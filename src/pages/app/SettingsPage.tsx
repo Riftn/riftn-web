@@ -167,6 +167,7 @@ import { PostLandingSetting } from '@/components/app/settings/PostLandingSetting
 import { FeedSeparatorSetting } from '@/components/app/settings/FeedSeparatorSetting';
 import { ShareIconSetting } from '@/components/app/settings/ShareIconSetting';
 import { ChatTextSizeSetting } from '@/components/app/settings/ChatTextSizeSetting';
+import { setActivityBarHidden, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
 import { ChatOwnBubbleSetting, MessagesPillsSetting } from '@/components/app/settings/ChatOwnBubbleSetting';
 import { LoginLookSetting } from '@/components/app/settings/LoginLookSetting';
 import { ArrivalLookSetting } from '@/components/app/settings/ArrivalLookSetting';
@@ -3965,6 +3966,7 @@ function SmartRepliesToggle() {
 }
 
 function MessagesSettings() {
+  const { statusesHidden } = useActivityShelfPreferences();
   const { t } = useTranslation();
   const { whoCanMessage, doNotDisturb, isUpdating: isDmUpdating, updateWhoCanMessage, updateDoNotDisturb } = useDmSettings();
 
@@ -4031,6 +4033,13 @@ function MessagesSettings() {
       <div>
         <h3 className="font-medium text-zinc-400 text-sm mb-4">{t('settings.preferences')}</h3>
         <div className="space-y-4">
+          <SettingsRow
+            as="label"
+            icon={<Eye />}
+            anchor="messages-status-bar"
+            title={t('notes.showStatusBar', 'Show status bar')}
+            action={<Switch checked={!statusesHidden} onCheckedChange={show => setActivityBarHidden(!show, 'status')} />}
+          />
           <SmartRepliesToggle />
           <SettingsRow
             icon={<Lock />}

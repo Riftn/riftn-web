@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { EyeOff, MessageCircle, Play } from 'lucide-react';
+import { Eye, EyeOff, MessageCircle, Play } from 'lucide-react';
 import { toast } from 'sonner';
 import { MessageMenu, type MessageMenuAction } from '@/components/app/chat/MessageMenu';
 import Blocked from '@/components/ui/cut-icons/blocked';
@@ -8,7 +8,7 @@ import Mic from '@/components/ui/cut-icons/mic';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBlockAuthor } from '@/hooks/use-block-author';
 import { useMuteAuthor } from '@/hooks/use-mute-author';
-import { setActivityBarHidden, setActivityItemsHidden } from '@/lib/activity-shelf-preferences';
+import { setActivityBarHidden, setActivityItemsHidden, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
 
 export type ActivityTarget = {
   kind: 'story' | 'stage' | 'stream' | 'status';
@@ -29,6 +29,8 @@ export function ActivityShelfMenu({ request, onClose, bar = 'activity', onModera
   onModerated?: () => void;
 }) {
   const { t } = useTranslation();
+  const { statusesHidden } = useActivityShelfPreferences();
+  const restoring = bar === 'status' && statusesHidden;
   const { isAuthenticated, walletAddress, openLoginModal } = useAuth();
   const { blockAuthor } = useBlockAuthor();
   const { muteAuthor } = useMuteAuthor();
@@ -36,9 +38,9 @@ export function ActivityShelfMenu({ request, onClose, bar = 'activity', onModera
   const creator = target?.creator;
   const actions: MessageMenuAction[] = [{
     key: 'hide-bar',
-    label: bar === 'status' ? t('notes.hideStatusBar', 'Hide status bar') : t('stories.activity.hideBar', 'Hide activity bar'),
-    icon: <EyeOff />,
-    onSelect: () => setActivityBarHidden(true, bar),
+    label: restoring ? t('notes.showStatusBar', 'Show status bar') : bar === 'status' ? t('notes.hideStatusBar', 'Hide status bar') : t('stories.activity.hideBar', 'Hide activity bar'),
+    icon: restoring ? <Eye /> : <EyeOff />,
+    onSelect: () => setActivityBarHidden(!restoring, bar),
   }];
 
   if (target) {
