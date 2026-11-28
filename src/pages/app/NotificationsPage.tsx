@@ -1550,6 +1550,7 @@ export const NotificationItem = memo(function NotificationItem({
   }, [selecting]);
 
   return (
+    <>
     <div
       onClick={selecting ? undefined : handleClick}
       onClickCapture={(event) => {
@@ -1741,22 +1742,17 @@ export const NotificationItem = memo(function NotificationItem({
         </p>
         
         {canOpenThreadSettings && (
-          <>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="mt-1 gap-2 text-muted-foreground"
-              onPointerDown={(event) => event.stopPropagation()}
-              onClick={(event) => { event.stopPropagation(); setThreadSettingsOpen(true); }}
-            >
-              <Bell className="size-4" />
-              {t('notifications.threadSettings', 'Thread notifications')}
-            </Button>
-            {threadSettingsOpen && postId != null && threadCommentId != null && (
-              <ReplyThreadSettings tokenId={postId} commentId={threadCommentId} onClose={() => setThreadSettingsOpen(false)} />
-            )}
-          </>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="mt-1 gap-2 text-muted-foreground"
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={(event) => { event.stopPropagation(); setThreadSettingsOpen(true); }}
+          >
+            <Bell className="size-4" />
+            {t('notifications.threadSettings', 'Thread notifications')}
+          </Button>
         )}
 
         {/* The comment itself, whole, with Reply / Like / Tip right here. */}
@@ -2010,6 +2006,10 @@ export const NotificationItem = memo(function NotificationItem({
       </Drawer>
       </div>
     </div>
+    {canOpenThreadSettings && threadSettingsOpen && postId != null && threadCommentId != null && (
+      <ReplyThreadSettings tokenId={postId} commentId={threadCommentId} onClose={() => setThreadSettingsOpen(false)} />
+    )}
+    </>
   );
 });
 
