@@ -23,7 +23,7 @@ export function ChatTextSizeButton({ className }: { className?: string }) {
           aria-label={label}
           title={label}
           className={cn(
-            'inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-1.5 text-zinc-400 transition-colors hover:bg-zinc-700/60 hover:text-white',
+            'inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-1.5 text-zinc-400 motion-safe:transition-transform motion-safe:enabled:hover:scale-105',
             className,
           )}
         >
