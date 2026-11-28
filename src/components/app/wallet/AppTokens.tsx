@@ -1,7 +1,7 @@
 import { tokenLabel } from '@/lib/token-label';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Loader2 } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -15,7 +15,7 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/u
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { APP_TOKENS_QUERY_KEY, useAppTokens } from '@/hooks/use-app-tokens';
 import {
-  findAppTokenRecipient, newAppTokenKey, sendAppTokens,
+  findAppTokenRecipient, getMyRiftTipCredits, newAppTokenKey, sendAppTokens,
   type AppTokenEntry, type AppTokenPerson,
 } from '@/lib/api/dehub/app-tokens';
 import dehubCoin from '@/assets/dehub-coin.png';
@@ -70,6 +70,13 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
   const { data, isLoading } = useAppTokens();
   const label = data?.symbol === 'RIFT' ? '$RIFT' : tokenLabel();
   const [open, setOpen] = useState(false);
+  const { walletAddress } = useAuth();
+  const { data: credits } = useQuery({
+    queryKey: ['rift-tip-credits', walletAddress],
+    queryFn: getMyRiftTipCredits,
+    enabled: open && !!walletAddress,
+    retry: false,
+  });
 
   return (
     <>
@@ -101,6 +108,20 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
               )}
               <p className="mt-2 text-xs leading-relaxed text-zinc-500">{t('appTokens.explainer')}</p>
             </div>
+            {credits && (credits.balance > 0 || credits.received > 0) && (
+              <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+                <p className="font-medium text-white">{t('riftTipCredits.title', { defaultValue: 'RIFT tip credits' })}</p>
+                <p className="mt-2 text-sm text-zinc-400">
+                  {t('riftTipCredits.balance', { defaultValue: '{{amount}} credits available', amount: fmt(credits.balance) })}
+                </p>
+                <p className="text-sm text-zinc-400">
+                  {t('riftTipCredits.received', { defaultValue: '{{amount}} credits received as tips', amount: fmt(credits.received) })}
+                </p>
+                <p className="mt-2 text-xs text-zinc-500">
+                  {t('riftTipCredits.terms', { defaultValue: 'Tip credits stay in Riftn. Purchased credits do not expire and cannot be withdrawn or converted into tokens.' })}
+                </p>
+              </div>
+            )}
             <Button variant="glass" className="w-full h-11 rounded-xl gap-2" onClick={() => { setOpen(false); onSend(); }}>
               <Send className="w-4 h-4" />
               {t('wallet.send')}
