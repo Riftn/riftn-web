@@ -1,3 +1,5 @@
+import Bell from '@/components/ui/cut-icons/alerts';
+import { ReplyThreadSettings } from '@/components/app/notifications/ReplyThreadSettings';
 import ArrowUpDown from '@/components/ui/cut-icons/sort';
 import Paperclip from '@/components/ui/cut-icons/attach';
 import { COMMENT_ATTACH_ACCEPT, COMMENT_ATTACH_LIMITS, commentAttachmentKind, dragHasFiles, firstAttachableFile, type CommentAttachmentKind } from '@/lib/comment-attachments';
@@ -584,6 +586,8 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
   // the foot of the comment, nowhere near the click).
   const rowRef = useRef<HTMLDivElement>(null);
   const [holdOpen, setHoldOpen] = useState(false);
+  const { isAuthenticated } = useAuth();
+  const [threadSettingsOpen, setThreadSettingsOpen] = useState(false);
   const menuPoint = useMenuPoint();
   const hold = useHoldMenu((point, target) => {
     if (isTouchHold()) { setHoldOpen(true); return; }
@@ -603,6 +607,14 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
     ? { key: 'original', icon: <RotateCcw />, label: i18n.t('chatHold.showOriginal', 'Original'), onSelect: () => { void translation.handleShowOriginal(); } }
     : { key: 'translate', icon: <Languages />, label: i18n.t('chatHold.translate', 'Translate'), onSelect: () => { void translation.handleTranslate(); } });
   holdActions.push({ key: 'link', icon: <Link />, label: i18n.t('chatHold.link', 'Link'), onSelect: () => { void navigator.clipboard?.writeText(commentUrl()); trackShare('copy_link', { kind: 'comment' }); toast.success(i18n.t('comments.linkCopied')); } });
+  if (isAuthenticated && !permalink && Number.isSafeInteger(Number(tokenId)) && /^\d+$/.test(comment.id)) {
+    holdActions.push({
+      key: 'thread-notifications',
+      icon: <Bell />,
+      label: i18n.t('notifications.threadSettings', 'Thread notifications'),
+      onSelect: () => setThreadSettingsOpen(true),
+    });
+  }
   if (onPin) holdActions.push({ key: 'pin', icon: comment.isPinned ? <PinOff /> : <Pin />, label: comment.isPinned ? i18n.t('chatHold.unpin', 'Unpin') : i18n.t('chatHold.pin', 'Pin'), onSelect: () => onPin(comment.id) });
   if (onHide && !isOwnComment) holdActions.push({ key: 'hide', icon: comment.hiddenByCreator ? <Eye /> : <EyeOff />, label: comment.hiddenByCreator ? i18n.t('hideReply.unhide', 'Unhide') : i18n.t('hideReply.hide', 'Hide reply'), onSelect: () => onHide(comment.id) });
   if (isOwnComment) {
@@ -616,6 +628,9 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
 
   return (
     <>
+    {threadSettingsOpen && (
+      <ReplyThreadSettings tokenId={tokenId} commentId={comment.id} onClose={() => setThreadSettingsOpen(false)} />
+    )}
     <ChatHoldSheet
       open={holdOpen}
       onOpenChange={setHoldOpen}
