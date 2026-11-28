@@ -2,10 +2,15 @@
  * One NFT tile in the market grid: the art, its name, and the price when it
  * is listed. Square art so a row of mixed collections lines up.
  */
-import { useState } from 'react';
+import { useContext, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { formatUnits } from 'ethers';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { CHAIN_LABEL } from '@/lib/market/market';
+import { AuthContext } from '@/contexts/AuthContext';
+import { getNFTInfo } from '@/lib/api/dehub/feed';
+import { fractionImageFor } from '@/lib/fraction-thumb';
+import { cdnImageSource } from '@/lib/media-url';
 
 export function formatPrice(amount: string, decimals: number): string {
   const n = Number(formatUnits(BigInt(amount), decimals));
@@ -15,14 +20,33 @@ export function formatPrice(amount: string, decimals: number): string {
   return n.toLocaleString(undefined, { maximumSignificantDigits: 3 });
 }
 
-export function NftArt({ src, fallback, alt, className }: { src: string | null; fallback?: string | null; alt: string; className?: string }) {
-  // Each source that fails to load is skipped; the icon shows once none is left.
-  const sources = [src, fallback].filter((s, i, all): s is string => !!s && all.indexOf(s) === i);
-  const [failed, setFailed] = useState(0);
-  const current = sources[failed];
+export function NftArt({ src, fallback, postTokenId, alt, className }: {
+  src: string | null;
+  fallback?: string | null;
+  postTokenId?: string;
+  alt: string;
+  className?: string;
+}) {
+  const walletAddress = useContext(AuthContext)?.walletAddress;
+  const [failed, setFailed] = useState<string[]>([]);
+  const canLoad = (url: string | null | undefined): url is string =>
+    !!url && !failed.includes(url) && !(postTokenId && /^https?:\/\/api\.dehub\.io\/undefined$/i.test(url));
+  const withOriginal = (url: string | null | undefined) => [url, url ? cdnImageSource(url) : undefined];
+  const snapshot = [...withOriginal(src), ...withOriginal(fallback)].find(canLoad);
+  const { data: postArtwork } = useQuery({
+    queryKey: ['nft-listing-post-art', postTokenId, walletAddress],
+    enabled: !!postTokenId && !snapshot,
+    staleTime: 60 * 60_000,
+    retry: false,
+    queryFn: async () => {
+      const post = await getNFTInfo(postTokenId!);
+      return post.isHidden || String(post.tokenId) !== postTokenId ? '' : fractionImageFor(post);
+    },
+  });
+  const current = snapshot ?? withOriginal(postArtwork).find(canLoad);
   if (!current) {
     return (
-      <div className={`flex items-center justify-center bg-white/5 ${className ?? ''}`}>
+      <div className={`flex items-center justify-center bg-muted ${className ?? ''}`}>
         <ThemedIcon icon="nfts" alt="" className="h-1/3 w-1/3 object-contain opacity-60" />
       </div>
     );
@@ -34,7 +58,7 @@ export function NftArt({ src, fallback, alt, className }: { src: string | null; 
       alt={alt}
       loading="lazy"
       decoding="async"
-      onError={() => setFailed((n) => n + 1)}
+      onError={() => setFailed((urls) => [...urls, current])}
       className={`object-cover ${className ?? ''}`}
     />
   );
@@ -48,6 +72,7 @@ export function NftCard({
   name,
   collection,
   image,
+  postTokenId,
   chainId,
   price,
   priceLabel,
@@ -67,6 +92,7 @@ export function NftCard({
   name: string;
   collection?: string | null;
   image: string | null;
+  postTokenId?: string;
   chainId: number;
   price?: { amount: string; decimals: number; symbol: string } | null;
   priceLabel?: string;
@@ -88,7 +114,7 @@ export function NftCard({
       style={{ animationDelay: `${Math.min(index, 18) * 35}ms` }}
     >
       <div className="relative aspect-square w-full overflow-hidden">
-        <NftArt src={image} alt={label} className="h-full w-full transition-transform duration-500 group-hover:scale-[1.06]" />
+        <NftArt src={image} postTokenId={postTokenId} alt={label} className="h-full w-full transition-transform duration-500 group-hover:scale-[1.06]" />
         {/* Inline colours: these sit on the art, so they must not follow the light themes' text remaps. */}
         <span
           aria-label={CHAIN_LABEL[chainId] ?? String(chainId)}
