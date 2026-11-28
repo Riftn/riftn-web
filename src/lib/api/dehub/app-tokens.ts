@@ -71,6 +71,10 @@ export function getMyAppTokens(): Promise<AppTokensAccount> {
   return apiCall<AppTokensAccount>('/api/app-tokens/me', { requiresAuth: true });
 }
 
+export function getMyRiftTipCredits(): Promise<{ balance: number; received: number }> {
+  return apiCall('/api/rift-tip-credits/wallet', { requiresAuth: true });
+}
+
 export function findAppTokenRecipient(to: string): Promise<AppTokenPerson> {
   return apiCall<AppTokenPerson>('/api/app-tokens/recipient', { params: { to }, requiresAuth: true });
 }
