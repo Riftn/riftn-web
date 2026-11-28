@@ -194,6 +194,24 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-story-tile] {
 [data-story-tile][data-kind='create'][aria-expanded='true'] [data-create-key] svg { transform: rotate(45deg); }
 [data-story-tile][data-kind='create'] [data-create-label] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+@media (max-width: 767px) {
+  [data-story-shelf] { --st-pill-height: 52px; gap: 6px; }
+  [data-story-tile] {
+    --st-face-inset: calc((var(--st-pill-height) - var(--st-avatar-size)) / 2);
+    height: var(--st-pill-height);
+    border-radius: calc(var(--st-avatar-radius) + var(--st-face-inset));
+    padding-inline-start: calc(var(--st-face-inset) - 1px);
+    gap: calc(6px + var(--st-ring-spread));
+  }
+  [data-story-tile][data-kind='create'] { width: var(--st-pill-height); }
+  [data-story-tile][data-kind='create'] [data-create-key] {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+  }
+  [data-story-tile][data-kind='create'] [data-create-key] svg { width: 24px; height: 24px; }
+}
+
 /* Your own Moment while it posts. */
 [data-story-tile] [data-st-fill] {
   position: absolute;
