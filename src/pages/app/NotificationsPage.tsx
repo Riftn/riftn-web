@@ -1381,7 +1381,8 @@ export const NotificationItem = memo(function NotificationItem({
   const [threadSettingsOpen, setThreadSettingsOpen] = useState(false);
   const threadCommentId = notification.parentCommentId ?? notification.commentId ?? notification.comment?.id;
   const canOpenThreadSettings = !!walletAddress && !selecting && hasSinglePost && threadCommentId != null &&
-    (notification.type === 'comment_reply' || notification.type === 'creator_comment_reply');
+    (notification.type === 'comment_reply' || notification.type === 'creator_comment_reply' ||
+      (notification.type === 'comment' && notification.parentCommentId != null));
   const isPostEngagement = !isMomentRow &&
     (notification.type === 'like' || COMMENT_NOTIFICATION_TYPES.has(notification.type));
   const rawThumbnail = isMomentRow ? undefined : notification.tokenThumbnail?.trim();
@@ -1746,6 +1747,7 @@ export const NotificationItem = memo(function NotificationItem({
               variant="ghost"
               size="sm"
               className="mt-1 gap-2 text-muted-foreground"
+              onPointerDown={(event) => event.stopPropagation()}
               onClick={(event) => { event.stopPropagation(); setThreadSettingsOpen(true); }}
             >
               <Bell className="size-4" />
