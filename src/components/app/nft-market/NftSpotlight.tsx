@@ -12,6 +12,7 @@ export interface SpotlightItem {
   key: string;
   name: string;
   image: string | null;
+  postTokenId?: string;
   chainId: number;
   price?: { amount: string; decimals: number; symbol: string } | null;
   onOpen: () => void;
@@ -50,7 +51,7 @@ export function NftSpotlight({ items }: { items: SpotlightItem[] }) {
           className="group relative block aspect-[4/3] w-full overflow-hidden sm:aspect-[5/4]"
           aria-label={item.name}
         >
-          <NftArt key={item.key} src={item.image} alt={item.name} className="h-full w-full transition-transform duration-700 group-hover:scale-[1.04] animate-in zoom-in-105 duration-700" />
+          <NftArt key={item.key} src={item.image} postTokenId={item.postTokenId} alt={item.name} className="h-full w-full transition-transform duration-700 group-hover:scale-[1.04] animate-in zoom-in-105 duration-700" />
           <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 sm:hidden" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0))' }} />
         </button>
         <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-4 sm:static sm:justify-center sm:gap-3 sm:p-7">

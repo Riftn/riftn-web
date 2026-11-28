@@ -46,6 +46,7 @@ export interface NftSheetTarget {
   standard?: 'erc721' | 'erc1155';
   name?: string | null;
   image?: string | null;
+  postTokenId?: string;
   collectionName?: string | null;
 }
 
@@ -340,7 +341,7 @@ export function NftSheet({
                 {bundle!.slice(0, 4).map((b) => <NftArt key={`${b.contract}:${b.tokenId}`} src={b.image ?? null} alt={b.name ?? ''} className="h-full w-full" />)}
               </div>
             ) : (
-              <NftArt key={`${target?.contract}:${target?.tokenId}`} src={image} fallback={nft?.image ?? null} alt={name} className="relative mx-auto aspect-square max-h-[42vh] w-full max-w-[22rem] !object-contain animate-in zoom-in-95 duration-500" />
+              <NftArt key={`${target?.contract}:${target?.tokenId}`} src={image} fallback={nft?.image ?? null} postTokenId={target?.postTokenId} alt={name} className="relative mx-auto aspect-square max-h-[42vh] w-full max-w-[22rem] !object-contain animate-in zoom-in-95 duration-500" />
             )}
           </div>
           <div className="mt-3 flex min-w-0 flex-col gap-1">

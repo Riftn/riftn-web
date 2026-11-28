@@ -23,7 +23,7 @@ import { CollectionsRow, formatVolume } from '@/components/app/nft-market/Collec
 import { OpenSeaSheet } from '@/components/app/nft-market/OpenSeaSheet';
 import { CreateNftPanel } from '@/components/app/nft-market/CreateNftPanel';
 import { NftSpotlight, type SpotlightItem } from '@/components/app/nft-market/NftSpotlight';
-import { CHAIN_LABEL, EXPLORER, MARKET_CHAINS, OPENSEA_CHAINS, fillListings, walletAddress, fetchBestOffers, fetchCollections, fetchOpenSea, fetchOrders, fetchShowcase, fetchWalletNfts, type MarketCollection, type MarketOrder, type OpenSeaListing, type ShowcaseNft } from '@/lib/market/market';
+import { CHAIN_LABEL, EXPLORER, MARKET_CHAINS, OPENSEA_CHAINS, fillListings, walletAddress, fetchBestOffers, fetchCollections, fetchOpenSea, fetchOrders, fetchShowcase, fetchWalletNfts, listingPostTokenId, type MarketCollection, type MarketOrder, type OpenSeaListing, type ShowcaseNft } from '@/lib/market/market';
 import SlidersHorizontal from '@/components/ui/cut-icons/settings';
 import { currentPrice } from '@/lib/market/seaport';
 
@@ -58,7 +58,7 @@ const JSON_LD = {
 const EmbeddedBody = ({ children }: { children: ReactNode }) => <>{children}</>;
 
 function targetOf(o: MarketOrder): NftSheetTarget {
-  return { chainId: o.chainId, contract: o.contract, tokenId: o.tokenId, standard: o.standard, name: o.nftName, image: o.nftImage, collectionName: o.collectionName };
+  return { chainId: o.chainId, contract: o.contract, tokenId: o.tokenId, standard: o.standard, name: o.nftName, image: o.nftImage, postTokenId: listingPostTokenId(o), collectionName: o.collectionName };
 }
 
 /**
@@ -363,6 +363,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
         key: o.orderHash,
         name: titleOf(o.nftName, o.tokenId),
         image: o.nftImage,
+        postTokenId: listingPostTokenId(o),
         chainId: o.chainId,
         price: { amount: o.endPrice && o.endPrice !== o.price ? currentPrice(o.components).toString() : o.price, decimals: o.currencyDecimals, symbol: o.currencySymbol },
         onOpen: () => setOpen(targetOf(o)),
@@ -631,6 +632,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
                             name={titleOf(o.nftName, o.tokenId)}
                             collection={o.collectionName}
                             image={o.nftImage}
+                            postTokenId={listingPostTokenId(o)}
                             chainId={o.chainId}
                             badge={
                               (o.items?.length ?? 1) > 1
@@ -815,7 +817,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
                 {activityRows.map(({ type, at, o }) => (
                   <div key={`${type}:${o.orderHash}`} data-nft-activity className="flex items-center gap-3 border-b border-white/10 px-3 py-2.5 last:border-b-0">
                     <button type="button" onClick={() => setOpen(targetOf(o))} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                      <NftArt src={o.nftImage} alt="" className="h-11 w-11 shrink-0 rounded-lg" />
+                      <NftArt src={o.nftImage} postTokenId={listingPostTokenId(o)} alt="" className="h-11 w-11 shrink-0 rounded-lg" />
                       <div className="min-w-0">
                         <p className="truncate text-[13.5px] font-semibold text-white">{o.isCollection ? (o.collectionName || t('nftMarket.anyInCollection', { defaultValue: 'Any in collection' })) : titleOf(o.nftName, o.tokenId)}</p>
                         <p className="truncate text-[12px] text-zinc-400">
@@ -859,7 +861,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
           <div data-page-bento className="flex w-full max-w-md items-center gap-3 rounded-2xl bg-zinc-900 px-4 py-3 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.7)]">
             <div className="flex -space-x-2">
               {cart.slice(0, 3).map((o) => (
-                <NftArt key={o.orderHash} src={o.nftImage} alt="" className="h-8 w-8 rounded-lg ring-2 ring-zinc-900" />
+                <NftArt key={o.orderHash} src={o.nftImage} postTokenId={listingPostTokenId(o)} alt="" className="h-8 w-8 rounded-lg ring-2 ring-zinc-900" />
               ))}
             </div>
             <div className="min-w-0 flex-1">
