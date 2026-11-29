@@ -33,7 +33,8 @@ import { backdropCss, composeOverlay, composePhoto, grabFrame, mentionBoxes, OUT
 import { CAPTION_FONTS, captionFonts, captionFontStyle, type CaptionFont } from "./caption-fonts";
 import { shareMoment } from './story-upload';
 import { loadPostMoment, PostMomentError, type PostMomentDetails } from './post-moment';
-import { SharedMomentCard, SHARED_MOMENT_CARD_FRACTION } from './SharedMomentCard';
+import { SharedMomentCard, clampMomentRatio, sharedCardWidth } from './SharedMomentCard';
+import { cn } from '@/lib/utils';
 import '@/styles/stories.css';
 
 const MAX_VIDEO_S = 60;
@@ -323,11 +324,16 @@ function Editor({ media, onBack, onClose, onShared, remixSourceId, remixLabel, c
   const { t } = useTranslation();
   const areaRef = useRef<HTMLDivElement>(null);
   const box = useStageBox(areaRef);
-  const sharedPhoto = !!media.details && media.kind === 'photo';
-  const cardSide = box.w * SHARED_MOMENT_CARD_FRACTION;
-  const canvasWidth = sharedPhoto ? cardSide : box.w;
-  const outputHeight = sharedPhoto ? OUT_W : OUT_H;
-  const [detailsOpen, setDetailsOpen] = useState(false);
+  // A shared post shows as a card. One tap on it makes it fill the Moment; another shrinks it back.
+  const postKind = media.details?.kind ?? (media.kind === 'video' ? 'video' : 'photo');
+  const [postFill, setPostFill] = useState(false);
+  const [mediaRatio, setMediaRatio] = useState<number | undefined>();
+  const cardRatio = clampMomentRatio(mediaRatio, postKind);
+  const sharedPhoto = !!media.details && media.kind === 'photo' && postKind !== 'text' && !postFill;
+  const cardWidth = sharedCardWidth(box.w, box.h, cardRatio);
+  const canvasWidth = sharedPhoto ? cardWidth : box.w;
+  const canvasHeight = sharedPhoto ? cardWidth / cardRatio : box.h;
+  const outputHeight = sharedPhoto ? Math.round(OUT_W / cardRatio) : OUT_H;
 
   const imgRef = useRef<HTMLImageElement>(null);
   const drawRef = useRef<HTMLCanvasElement>(null);
@@ -569,7 +575,7 @@ function Editor({ media, onBack, onClose, onShared, remixSourceId, remixLabel, c
           };
         }
       }
-      const fields = { audience, allowReplies, audienceAddresses: restrictPeople ? audiencePeople.map(user => user.address!) : undefined, expiresInHours: customLifetime ? lifetime : undefined, mentions, song: songField, muted: media.kind === 'video' ? muted : false, remixSourceId, postTokenId: media.postTokenId };
+      const fields = { audience, allowReplies, audienceAddresses: restrictPeople ? audiencePeople.map(user => user.address!) : undefined, expiresInHours: customLifetime ? lifetime : undefined, mentions, song: songField, muted: media.kind === 'video' ? muted : false, remixSourceId, postTokenId: media.postTokenId, postFill: media.postTokenId != null ? postFill : undefined };
       if (media.kind === 'photo') {
         const img = imgRef.current!;
         if (!img.complete) await new Promise(r => { img.onload = r; });
@@ -591,31 +597,42 @@ function Editor({ media, onBack, onClose, onShared, remixSourceId, remixLabel, c
       toast.error(t('stories.couldNotPrepare', { defaultValue: "Couldn't get your moment ready. Try again." }));
       setBusy(false);
     }
-  }, [busy, audience, allowReplies, audiencePeople, restrictPeople, audienceBlocked, customLifetime, lifetime, layers, song, media, muted, drew, trim, photoSeconds, customPhotoDuration, remixSourceId, onShared, onClose, look, backdrop, outputHeight, t]);
+  }, [busy, audience, allowReplies, audiencePeople, restrictPeople, audienceBlocked, customLifetime, lifetime, layers, song, media, muted, drew, trim, photoSeconds, customPhotoDuration, remixSourceId, onShared, onClose, look, backdrop, outputHeight, postFill, t]);
 
   const isVideo = media.kind === 'video';
   const duration = media.duration || MAX_VIDEO_S;
   const fontPx = (l: TextLayer) => l.size * canvasWidth;
   const preview = isVideo ? (
-    <video ref={videoRef} src={media.url} autoPlay loop playsInline muted={muted || !!song} className="absolute inset-0 w-full h-full object-cover" />
+    <video ref={videoRef} src={media.url} autoPlay loop playsInline muted={muted || !!song} className="absolute inset-0 w-full h-full object-cover"
+      onLoadedMetadata={e => { const v = e.currentTarget; if (v.videoWidth && v.videoHeight) setMediaRatio(v.videoWidth / v.videoHeight); }} />
   ) : (
-    <PhotoPreview imgRef={imgRef} url={media.url} look={look} backdrop={backdrop} square={sharedPhoto} />
+    <PhotoPreview imgRef={imgRef} url={media.url} look={look} backdrop={backdrop} square={sharedPhoto} onRatio={setMediaRatio} />
   );
+  const card = (children?: React.ReactNode) => (
+    <SharedMomentCard details={media.details} kind={postKind} ratio={cardRatio} fill={postFill}>{children}</SharedMomentCard>
+  );
+  const onPostTap = (e: React.MouseEvent) => {
+    if (!media.details || tool) return;
+    const target = e.target as Element;
+    if (target.closest('[data-sc-text], [data-sc-hidden-pill], [data-sv-song], button')) return;
+    if (!postFill && !target.closest('[data-sm-card]')) return;
+    setPostFill(fill => !fill);
+  };
 
   return (
     <>
       <div ref={areaRef} data-sc-stage style={{ background: 'transparent', display: 'grid', placeItems: 'center' }}>
+        <ConditionalCardStage on={sharedPhoto} width={box.w} height={box.h} wrap={card} onClick={onPostTap}>
         <div
           data-sc-canvas
-          className="relative overflow-hidden rounded-[20px] bg-black"
-          style={{ width: canvasWidth, height: sharedPhoto ? cardSide : box.h, containerType: 'size', borderRadius: sharedPhoto ? 16 : undefined }}
+          className={cn('overflow-hidden bg-black', sharedPhoto ? 'absolute inset-0' : 'relative rounded-[20px]')}
+          style={{ width: canvasWidth, height: canvasHeight, containerType: 'size' }}
           onPointerMove={onLayerMove}
+          onClick={sharedPhoto ? undefined : onPostTap}
         >
-          {media.details ? (
-            <SharedMomentCard details={media.details} expanded={detailsOpen} inline={sharedPhoto} onToggle={() => setDetailsOpen(open => !open)}>
-              {preview}
-            </SharedMomentCard>
-          ) : preview}
+          {!media.details || sharedPhoto ? preview
+            : postKind === 'text' ? <>{preview}{card()}</>
+            : card(preview)}
           <canvas
             ref={drawRef}
             data-sc-draw
@@ -668,6 +685,7 @@ function Editor({ media, onBack, onClose, onShared, remixSourceId, remixLabel, c
             </div>
           )}
         </div>
+        </ConditionalCardStage>
       </div>
 
       <div data-sc-top>
@@ -978,7 +996,24 @@ function Editor({ media, onBack, onClose, onShared, remixSourceId, remixLabel, c
   );
 }
 
-function PhotoPreview({ imgRef, url, look = 'none', backdrop = 'blur', square = false }: { imgRef: React.RefObject<HTMLImageElement>; url: string; look?: PhotoLook; backdrop?: PhotoBackdrop; square?: boolean }) {
+/** A shared photo post: its card sits on the 9:16 stage and the editable picture is the card's media. */
+function ConditionalCardStage({ on, width, height, wrap, onClick, children }: {
+  on: boolean;
+  width: number;
+  height: number;
+  wrap: (children: React.ReactNode) => React.ReactNode;
+  onClick: (e: React.MouseEvent) => void;
+  children: React.ReactNode;
+}) {
+  if (!on) return <>{children}</>;
+  return (
+    <div data-sc-card-stage className="relative" style={{ width, height, containerType: 'size' }} onClick={onClick}>
+      {wrap(children)}
+    </div>
+  );
+}
+
+function PhotoPreview({ imgRef, url, look = 'none', backdrop = 'blur', square = false, onRatio }: { imgRef: React.RefObject<HTMLImageElement>; url: string; look?: PhotoLook; backdrop?: PhotoBackdrop; square?: boolean; onRatio?: (ratio: number) => void }) {
   const [wide, setWide] = useState(false);
   const fill = backdropCss(backdrop);
   const letterbox = square || wide;
@@ -995,7 +1030,11 @@ function PhotoPreview({ imgRef, url, look = 'none', backdrop = 'blur', square = 
         draggable={false}
         className="absolute inset-0 w-full h-full"
         style={{ objectFit: letterbox ? 'contain' : 'cover', filter: PHOTO_LOOKS[look] === 'none' ? undefined : PHOTO_LOOKS[look] }}
-        onLoad={e => setWide(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight > 0.75)}
+        onLoad={e => {
+          const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+          setWide(w / h > 0.75);
+          if (w && h) onRatio?.(w / h);
+        }}
       />
     </>
   );

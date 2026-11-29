@@ -186,7 +186,7 @@ const OG_CARD_ROUTES = new Set([
   'arcade', 'arcade/kings-gambit', 'arcade/claude-of-duty', 'arcade/jungle-trail',
   'arcade/street-slayer',
   'arcade/trenchstar', 'arcade/love-lock-bridge',
-  'arcade/correspondence-chess', 'arcade/okey', 'arcade/sillycoin', 'arcade/gratitude', 'arcade/chestard', 'arcade/splurge', 'arcade/spend',
+  'arcade/correspondence-chess', 'arcade/okey', 'arcade/sillycoin', 'arcade/streamwich', 'arcade/gratitude', 'arcade/chestard', 'arcade/splurge', 'arcade/spend',
   'music/binary-metal',
   'apps', 'apps/dev',
   // App surfaces that had no card of their own and unfurled as the homepage.
@@ -1491,6 +1491,15 @@ const MARKETING_PAGES = {
     bodyHtml: `<p>An idle clicker game. Tap the coin to mine SillyCoins, then spend them on a bigger pick for more coins per tap, or on auto-miners that keep digging while you are away, for up to 8 hours.</p>
 <p>Send SillyCoins to anyone on Riftn by their username, with a short note, and see who has mined the most on the top 10. SillyCoins are just for fun and have no value: no blockchain, no token, nothing to buy or cash out.</p>
 <p><a href="${APP_URL}/arcade/sillycoin">Start mining</a> or <a href="${APP_URL}/arcade">see the whole arcade</a>.</p>`,
+  },
+  'arcade/streamwich': {
+    title: 'StreamWich: Coins For Streaming | Riftn Arcade',
+    description: 'Earn a coin every second you stream on Riftn. Buy boosts, skins and snacks for your stream pet, and send coins to friends. Just for fun: coins have no value. Free on Riftn.',
+    heading: 'StreamWich: Stream To Earn Arcade Coins',
+    ...arcadeGameLd('/og/arcade-streamwich.jpg'),
+    bodyHtml: `<p>An idle game for streamers. Every second you are live on Riftn earns a StreamWich coin, times your boosts. The server counts it from your stream's own start and end and pays you every minute, with a live meter on your stream, while at least one other person is watching. New streamers earn for their first 10 hours live even with nobody there.</p>
+<p>Spend coins on boosts (a better mic, a ring light, a 4K camera, a snack crew, a studio), four skins for the game (Classic, Paper, Neon, Synthwave) and snacks for your stream pet, or send them to anyone on Riftn. StreamWich coins are just for fun and have no value: no blockchain, no token, nothing to buy or cash out.</p>
+<p><a href="${APP_URL}/arcade/streamwich">Open StreamWich</a> or <a href="${APP_URL}/arcade">see the whole arcade</a>.</p>`,
   },
   'arcade/gratitude': {
     title: 'Gratitude Pen Pals | Riftn Arcade',
@@ -4944,6 +4953,35 @@ export function isScriptedClientUa(ua) {
   return SCRIPTED_CLIENT_UA_PATTERN.test(ua || '');
 }
 
+// TV browsers: Google TV / Android TV, Fire TV (Silk, AFT*), Samsung (Tizen),
+// LG (webOS), Sony BRAVIA, Philips, Roku, HbbTV sets and the TV browser apps.
+// Matches src/lib/tv-browser-pair.ts isTvBrowser.
+const TV_BROWSER_UA_PATTERN = /\b(?:GoogleTV|Google TV|Android TV|AndroidTV|BRAVIA|SmartTV|SMART-TV|SmartHub|Tizen|Web0S|webOS|NetCast|HbbTV|CrKey|AFT(?!ER\b)[A-Z0-9]{1,4}|Silk\/.*(?:AFT|TV)|Roku|PhilipsTV|AQUOS|VIERA|Opera TV|Vewd|TV Bro|Puffin TV|Large Screen|SHIELD Android TV|MiTV|MIBOX|Chromecast)\b/i;
+
+export function isTvBrowserUa(ua) {
+  return TV_BROWSER_UA_PATTERN.test(ua || '');
+}
+
+/**
+ * riftn.com/tv on a TV: the one-file TV screen (public/tv-lite/screen.html)
+ * instead of the full app, which a TV's CPU takes 20 s or more to start.
+ * Bare "/" on a TV goes to /tv. "Full site" on that page sets riftn_tv_full,
+ * which turns this off for that TV; ?lite=1 forces the TV screen on any
+ * browser and clears it. Returns null when the full app should answer.
+ */
+export function tvScreenDecision(request, url, path) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return null;
+  if (path !== '/' && path !== '/tv' && path !== '/app/tv') return null;
+  const forced = url.searchParams.get('lite') === '1';
+  if (!forced) {
+    if (!isTvBrowserUa(request.headers.get('User-Agent'))) return null;
+    if (url.searchParams.get('full') === '1') return null;
+    if (/(?:^|;\s*)riftn_tv_full=1(?:;|$)/.test(request.headers.get('Cookie') || '')) return null;
+  }
+  if (path === '/') return { redirect: '/tv' };
+  return { serve: true, clearFull: forced };
+}
+
 /**
  * Per-address limits at the edge, on Cloudflare's rate-limiting bindings
  * (wrangler.jsonc "ratelimits"). Each is counted per Cloudflare location and
@@ -7130,6 +7168,22 @@ async function handleRequest(request, env, ctx) {
   // target, so upgrading first would cost them a second hop.
   if (url.protocol === 'http:') {
     return redirect301(`https://${url.host}${url.pathname}${url.search}`);
+  }
+
+  // TV browsers get the light TV screen at /tv (see tvScreenDecision).
+  const tvScreen = tvScreenDecision(request, url, initialPath);
+  if (tvScreen?.redirect) {
+    return new Response(null, { status: 302, headers: { Location: tvScreen.redirect, 'Cache-Control': 'private, no-store', Vary: 'User-Agent, Cookie' } });
+  }
+  if (tvScreen?.serve) {
+    const asset = await env.ASSETS.fetch(new Request(new URL('/tv-lite/screen', url), request));
+    if (asset.ok) {
+      const out = new Response(asset.body, asset);
+      out.headers.set('Cache-Control', 'private, no-cache');
+      out.headers.set('Vary', 'User-Agent, Cookie');
+      if (tvScreen.clearFull) out.headers.append('Set-Cookie', 'riftn_tv_full=; Path=/; Max-Age=0; Secure; SameSite=Lax');
+      return out;
+    }
   }
 
   // Same-origin API relay for clients that reached the site but cannot open a

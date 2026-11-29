@@ -39,6 +39,26 @@ describe('bounded playback recovery', () => {
     expect(recovery.phase).toBe('failed');
     expect(options.play).toHaveBeenCalledTimes(2);
   });
+  it('waits for the network while offline instead of failing, then carries on', async () => {
+    let offline = false;
+    const options = { allowed: vi.fn(() => true), play: vi.fn((_reload: boolean, _allowed: () => boolean) => Promise.resolve()), pause: vi.fn(), changed: vi.fn(), report: vi.fn(), offline: () => offline };
+    const recovery = createPlaybackRecovery(options);
+    recovery.start();
+    await Promise.resolve();
+    recovery.progress();
+    offline = true;
+    recovery.waiting();
+    vi.advanceTimersByTime(60_000);
+    recovery.fail('media-2');
+    expect(recovery.phase).toBe('loading');
+    expect(options.pause).not.toHaveBeenCalled();
+    expect(options.play).toHaveBeenCalledTimes(1);
+    offline = false;
+    expect(recovery.online()).toBe(true);
+    expect(options.play).toHaveBeenCalledTimes(2);
+    expect(options.play.mock.calls[1][0]).toBe(true);
+    expect(recovery.online()).toBe(false);
+  });
   it('invalidates an asynchronous retry on pause or navigation away', () => {
     const { options, recovery } = setup();
     recovery.start();

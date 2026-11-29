@@ -67,6 +67,8 @@
     "brightness": "Brillo"
   },
   "ownKeys": {
+    "showProviders": "Mostrar proveedores de IA ({{count}})",
+    "hideProviders": "Ocultar proveedores de IA",
     "working": "Funcionando",
     "invalid": "Rechazado, reemplázalo",
     "noCredit": "Sin crédito",
@@ -213,7 +215,7 @@
     "mediaLinkCopied": "Enlace copiado",
     "copyFailed": "No se pudo copiar"
   },
-  "dmVideo": {
+  "dmVideo": {"text": "Texto", "textPlaceholder": "Escribe aquí", "split": "Dividir", "pieceDelete": "Eliminar", "pieceRestore": "Recuperar", "splitReset": "Unir todo", "splitHint": "Divide en la línea amarilla y toca una parte para eliminarla", "textBox": "Fondo", "textRemove": "Quitar texto", "textClean": "Limpio", "textBold": "Negrita", "textSerif": "Serif", "textMono": "Mono", "textSize": "Tamaño del texto", "textHint": "Añade palabras que se quedan en todo el vídeo. Arrastra para mover, pellizca para cambiar el tamaño.", "textAdd": "Añadir texto", 
     "edit": "Editar video",
     "timerOpenBody": "Se va para ambos {{value1}} después de que lo abran por primera vez.",
     "timerOnOpen": "Cuando lo abran",
@@ -3000,6 +3002,7 @@
     "returnHome": "Volver al inicio"
   },
   "profile": {
+    "videoOptions": "Opciones del video",
     "localTime": "Hora local {{time}}",
     "lastSeen": "Últ. vez {{when}}",
     "lastSeenJustNow": "Últ. vez hace un momento",
@@ -3166,7 +3169,19 @@
     "retryCount_one": "Reintentar (queda {{count}})",
     "retryCount_other": "Reintentar (quedan {{count}})",
     "liveChat": "Chat en directo",
-    "title": "TV"
+    "title": "TV",
+    "filterYourChannels": "Tus canales",
+    "filterMovies": "Películas",
+    "filterSports": "Deportes",
+    "starChannel": "Añadir {{name}} a Tus canales",
+    "unstarChannel": "Quitar {{name}} de Tus canales",
+    "pairPrompt": "¿Lo ves en una TV? Inicia sesión con un código desde tu móvil.",
+    "pairShowCode": "Mostrar código",
+    "pairTitle": "Inicia sesión en esta TV",
+    "pairSteps": "En tu móvil, escanea el código o abre riftn.com/link, o ve a Ajustes > Iniciar sesión en una TV en la app de Riftn, e introduce:",
+    "pairSigningIn": "Iniciando sesión…",
+    "pairRetry": "Obtener código",
+    "pairNewCodeIn": "Nuevo código en {{seconds}} s"
   },
   "buyCoins": {
     "title": "Comprar monedas",
@@ -7976,6 +7991,7 @@
     "momentChat": "Chat del momento",
     "upNext": "A continuación",
     "shareToMoment": "Compartir en Momento",
+    "openPostBy": "Abrir la publicación de {{name}}",
     "goToPost": "Ir a la publicación",
     "fromYourPost": "De tu publicación",
     "fromAPost": "De una publicación",
@@ -13760,7 +13776,18 @@
   },
   "dm": {
     "shareGroups": "Grupos",
-    "opened": {"photoA11y": "Foto, abierta {{time}}", "videoA11y": "Video, abierto {{time}}", "seenAt": "Visto {{time}}", "replyCamera": "Responder con la cámara", "quotePhoto": "Foto · Abierta", "quoteVideo": "Video · Abierto", "cameraTitle": "Responder a esta foto", "cameraOff": "El acceso a la cámara está desactivado. Sube una foto o un video.", "takePhoto": "Tomar foto", "uploadInstead": "Subir archivo"},
+    "opened": {
+      "photoA11y": "Foto, abierta {{time}}",
+      "videoA11y": "Video, abierto {{time}}",
+      "seenAt": "Visto {{time}}",
+      "replyCamera": "Responder con la cámara",
+      "quotePhoto": "Foto · Abierta",
+      "quoteVideo": "Video · Abierto",
+      "cameraTitle": "Responder a esta foto",
+      "cameraOff": "El acceso a la cámara está desactivado. Sube una foto o un video.",
+      "takePhoto": "Tomar foto",
+      "uploadInstead": "Subir archivo"
+    },
     "openTimer": {
       "sent": "Enviada",
       "secs": "{{n}} s",
@@ -23644,6 +23671,70 @@
       "boardEmpty": "Aún no hay puntuaciones. Sé el primero.",
       "howTitle": "Cómo se juega",
       "how": "Tira el dado y una ficha cae en esa columna. Llena la fila de abajo para limpiarla: todo lo de arriba baja una fila y ganas un bonus de línea. Cada línea también sube tus puntos por ficha. Si una columna llega arriba, se acaba el juego."
+    },
+    "streamwich": {
+      "title": "StreamWich",
+      "cardBlurb": "Gana una moneda por cada segundo que transmites. Mejoras, skins, comida para tu mascota y envíos a amigos. Sin valor.",
+      "intro": "Transmite para ganar monedas, mejora y envía a amigos.",
+      "seoTitle": "StreamWich: monedas por transmitir | Riftn Arcade",
+      "seoDescription": "Gana una moneda por cada segundo que transmites en Riftn. Compra mejoras, skins y comida para tu mascota, y envía monedas a amigos. Solo por diversión: las monedas no tienen valor. Gratis en Riftn.",
+      "balanceLabel": "Tus monedas StreamWich",
+      "rate": "{{n}} por minuto en directo · x{{m}} de mejora",
+      "statusSignedOut": "Inicia sesión y transmite en directo para empezar a ganar.",
+      "statusOffline": "Transmite en Riftn para ganar {{n}} monedas por minuto.",
+      "statusPaused": "Tu directo está en pausa. Las monedas vuelven cuando se reanude.",
+      "statusWaiting": "En directo, esperando a un espectador. Las monedas empiezan cuando alguien mira.",
+      "statusEarning": "En directo: +{{n}} este minuto, se paga en {{s}} s",
+      "thisStream": "Este directo: {{coins}} monedas · {{viewers}} mirando",
+      "goLive": "Transmitir",
+      "grace": "Nuevo streamer: te quedan {{time}} para ganar aunque nadie mire.",
+      "boostsTitle": "Mejoras",
+      "level": "Nv {{level}}",
+      "boostEach": "+{{n}}% monedas por nivel",
+      "bought": "{{name}} comprado",
+      "maxed": "Máx",
+      "onlyStreaming": "Las monedas solo vienen de transmitir. Las mejoras suben lo que paga cada segundo en directo.",
+      "upgrade": {
+        "mic": "Mejor micro",
+        "light": "Aro de luz",
+        "cam": "Cámara 4K",
+        "crew": "Equipo de snacks",
+        "studio": "Estudio"
+      },
+      "skinsTitle": "Skins",
+      "skin": {
+        "classic": "Clásico",
+        "paper": "Papel",
+        "neon": "Neón",
+        "synthwave": "Synthwave"
+      },
+      "wearing": "Puesto",
+      "wear": "Usar",
+      "cost": "{{n}} monedas",
+      "skinBought": "Skin {{name}} comprado",
+      "petTitle": "Alimenta a tu mascota",
+      "petToday": "{{done}} de {{cap}} snacks hoy",
+      "petButton": "Snack · {{n}}",
+      "petFed": "{{pet}} se comió un snack",
+      "petNone": "Haz eclosionar una mascota en Live Studio y cómprale snacks aquí cuando quieras.",
+      "petHatch": "Abrir Live Studio",
+      "sendTitle": "Enviar monedas",
+      "toPlaceholder": "@usuario",
+      "amountPlaceholder": "Cuántas",
+      "notePlaceholder": "Nota (opcional)",
+      "sendButton": "Enviar",
+      "sendMissing": "Elige a quién enviar y cuántas.",
+      "sent": "Enviaste {{coins}} monedas a {{name}}",
+      "transferNotifications": "Notificaciones de envíos",
+      "fromLine": "De {{name}}",
+      "toLine": "Para {{name}}",
+      "boardTitle": "Mejores streamers",
+      "boardEmpty": "Nadie ha ganado todavía. Transmite y sé el primero.",
+      "disclaimer": "Las monedas StreamWich son solo por diversión y no tienen valor. No son una criptomoneda, nunca tocan tu billetera y no se pueden comprar, vender ni cobrar. Solo vienen de transmitir en Riftn: una moneda por segundo mientras alguien mira (los nuevos streamers ganan en sus primeras 10 horas en directo aunque nadie mire).",
+      "chipEarning": "+{{n}} este minuto",
+      "chipPaused": "En pausa",
+      "chipWaiting": "Esperando a un espectador",
+      "chipLabel": "StreamWich: {{coins}} monedas. {{line}}"
     }
   },
   "hideReply": {
@@ -23810,8 +23901,22 @@
       "cost": "Puntos por bocado",
       "rules": "Cada espectador puede darle hasta 20 bocados al día. Los puntos no tienen valor en dinero.",
       "requests": "Tus solicitudes que siguen esperando en el tablero de Solicitudes también lo alimentan: 1 bocado al día cada una, hasta 3 al día, una vez que haya nacido.",
-      "feeders": "Quién más la alimentó"
-    }
+      "feeders": "Quién más la alimentó",
+      "chat": "Chatear también lo alimenta: cada mensaje que envías en el Chat público o en un grupo es un snack (uno por minuto, hasta 10 al día). Cualquiera puede tocarlo junto a tu nombre en el chat para darle un premio una vez al día, y puedes comprarle snacks con monedas StreamWich en el Arcade."
+    },
+    "chat": {
+      "open": "{{pet}}, mascota {{stage}}",
+      "happy": "Feliz",
+      "hungry": "Con hambre",
+      "asleep": "Dormido",
+      "treat": "Dar un premio",
+      "treated": "A {{pet}} le encantó el premio",
+      "treatedToday": "Premio dado hoy",
+      "alreadyToday": "Ya le diste un premio a {{pet}} hoy. Vuelve mañana.",
+      "signIn": "Inicia sesión para dar un premio",
+      "ownHint": "Tus mensajes aquí lo alimentan: un snack por minuto, hasta 10 al día. Otros pueden tocarlo para darle un premio."
+    },
+    "chatToday": "Snacks del chat hoy: {{done}} de {{cap}}"
   },
   "dmTranslateOut": {
     "showMine": "Mostrar lo que escribí",
@@ -24000,7 +24105,10 @@
     "add": "Añadir una canción",
     "cantUse": "Esa canción no se puede usar en un perfil. Prueba otra.",
     "play": "Reproducir {{title}}",
-    "pause": "Pausar {{title}}"
+    "pause": "Pausar {{title}}",
+    "partRange": "Parte de la canción",
+    "partHint": "Arrastra los extremos para elegir de 5 a 60 segundos",
+    "seek": "Posición de la canción"
   },
   "binaryMetal": {
     "title": "Binary Metal",

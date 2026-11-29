@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
 import { execSync, execFileSync } from "child_process";
-import { writeFileSync } from "fs";
+import { copyFileSync, mkdirSync, writeFileSync } from "fs";
 
 /**
  * Serve /war-game/* with `Access-Control-Allow-Origin: *` in dev and preview.
@@ -152,6 +152,25 @@ function buildVersionPlugin() {
   };
 }
 
+
+/**
+ * riftn.com/tv on TV browsers is a single static page (public/tv-lite/
+ * screen.html, served by the worker for TV user agents). It loads its two
+ * helpers by plain <script> from /tv-lite/, so copy them there from the
+ * installed packages rather than keeping vendored copies in the repo.
+ */
+function tvLiteAssetsPlugin() {
+  return {
+    name: 'tv-lite-assets',
+    apply: 'build' as const,
+    writeBundle(options: { dir?: string }) {
+      const outDir = path.join(options.dir || path.resolve(__dirname, 'dist'), 'tv-lite');
+      mkdirSync(outDir, { recursive: true });
+      copyFileSync(path.resolve(__dirname, 'node_modules/hls.js/dist/hls.light.min.js'), path.join(outDir, 'hls.light.min.js'));
+      copyFileSync(path.resolve(__dirname, 'node_modules/qrcode-generator/qrcode.js'), path.join(outDir, 'qrcode.js'));
+    },
+  };
+}
 
 /**
  * Every route's first paint waits on the WalletProviders chunk (it wraps the
@@ -587,6 +606,7 @@ export default defineConfig(({ mode }) => ({
     prerenderHomeIntroPlugin(),
     inlineCriticalCssPlugin(),
     startEntryAfterFirstPaintPlugin(),
+    tvLiteAssetsPlugin(),
     warGameCorsPlugin(),
     mcpPlugin(),
   ].filter(Boolean),

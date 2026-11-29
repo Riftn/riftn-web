@@ -64,6 +64,16 @@ const LINK_GAMES = [
     blurb: 'Tap to mine, buy upgrades, send coins to friends. Just for fun, no value.',
   },
   {
+    href: '/arcade/streamwich',
+    listingSlug: 'streamwich',
+    creator: COCHRANIZ3R,
+    art: '/og/arcade-streamwich.jpg',
+    titleKey: 'games.streamwich.title',
+    title: 'StreamWich',
+    blurbKey: 'games.streamwich.cardBlurb',
+    blurb: 'Earn a coin every second you stream. Boost, buy skins, feed your pet, send to friends. No value.',
+  },
+  {
     href: '/arcade/chestard',
     listingSlug: 'chestard',
     creator: COCHRANIZ3R,

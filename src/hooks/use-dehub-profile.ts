@@ -57,6 +57,11 @@ export interface ProfileData {
   following: number;
   followers: number;
   postsCount: number;
+  /**
+   * Likes this account's posts got from other people (the account's `likes`,
+   * updated daily, the same number the leaderboard shows).
+   */
+  likesReceived?: number;
   walletAddress?: string;
   /** Whether the current viewer follows this user */
   isFollowing?: boolean;
@@ -162,6 +167,7 @@ export function mapUserToProfile(user: DeHubUser): ProfileData {
     following: followingCount,
     followers: followerCount,
     postsCount: user.post_count || user.uploads || 0,
+    likesReceived: likesReceivedOf(user),
     walletAddress: user.address || user.wallet_address,
     isFollowing: user.isFollowing,
     followsYou: user.followsYou,
@@ -582,4 +588,9 @@ export function separateUserContent(items: UnifiedFeedItem[]): {
   });
 
   return { videos, lives, images, posts };
+}
+
+function likesReceivedOf(user: unknown): number | undefined {
+  const likes = (user as { likes?: unknown } | null | undefined)?.likes;
+  return typeof likes === 'number' && Number.isFinite(likes) && likes >= 0 ? likes : undefined;
 }

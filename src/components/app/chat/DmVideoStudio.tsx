@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useTranslation as _useCopy } from 'react-i18next';
 import type { StudioEdits } from '@/features/post/lib/studioPaint';
-import { Crop, Image as ImageIcon, Scissors, FlipHorizontal2, RotateCw, EyeOff, Lock, Eye, Timer, Plus, Play, Pause, Trash2, Check, Type, Palette, SlidersHorizontal, Music, Upload, Gauge, Pencil, Volume2, VolumeX, RotateCcw } from 'lucide-react';
+import { Crop, Image as ImageIcon, Scissors, FlipHorizontal2, RotateCw, EyeOff, Lock, Eye, Timer, Plus, Play, Pause, Trash2, Check, Type, Palette, SlidersHorizontal, Music, Upload, Gauge, Pencil, Volume2, VolumeX, RotateCcw, CaseSensitive, Undo2 } from 'lucide-react';
+import { VideoTextLayer } from '@/features/post/components/VideoTextLayer';
+import { VIDEO_TEXT_COLORS, VIDEO_TEXT_STYLES, clampTextSize, newVideoText, type VideoTextItem, type VideoTextStyle } from '@/features/post/lib/video-text';
+import { keptPieces, keptSeconds, nextKeptTime, pieceIndexAt, isDropped, splitAt, toggleDropped, videoPieces } from '@/features/post/lib/video-pieces';
 import { ADJUST_RANGES, DEFAULT_ADJUST, STUDIO_LOOKS, studioColorMatrix, type StudioAdjust, type StudioAdjustKey } from '@/features/post/lib/studioColor';
 import { POST_DESTRUCT_CHOICES, VIDEO_SPEEDS, postDestructLabel, svgMatrixValues, vignetteBackground } from '@/features/post/lib/video-edits';
 import { VIDEO_CROP_RATIOS, cropRatioValue, dragCropRect, fitCropRect, isFullCrop, type CropHandle, type CropRatioId, type VideoCropRect } from '@/features/post/lib/video-crop';
@@ -21,7 +24,7 @@ import { DmVideoFrame } from './DmVideo';
 import { LockPriceControl } from './LockPriceControl';
 import { LOCK_DEFAULT_USD, formatLockUsd } from '@/lib/dm-lock-price';
 
-export type Tab = 'cover' | 'trim' | 'crop' | 'speed' | 'mirror' | 'rotate' | 'looks' | 'adjust' | 'hide' | 'timer' | 'expire' | 'alt' | 'music';
+export type Tab = 'cover' | 'trim' | 'text' | 'crop' | 'speed' | 'mirror' | 'rotate' | 'looks' | 'adjust' | 'hide' | 'timer' | 'expire' | 'alt' | 'music';
 const ADJUST_ORDER: StudioAdjustKey[] = ['light', 'contrast', 'warmth', 'tint', 'colour', 'fade', 'vignette'];
 const FRAME_COUNT = 10;
 const MIN_KEEP = 1;
@@ -157,6 +160,13 @@ export interface DmStudioItem {
   /** Post videos: the part of the turned, mirrored frame to keep, and its shape. */
   crop?: VideoCropRect;
   cropRatio?: CropRatioId;
+  /** Post videos: Split points and the pieces taken out (a time inside each). */
+  splits?: number[];
+  dropped?: number[];
+  /** Post videos: words over the whole video. */
+  texts?: VideoTextItem[];
+  /** The video's own width / height, once loaded. */
+  aspect?: number;
 }
 
 export function DmMediaStudio({
@@ -181,7 +191,10 @@ export function DmMediaStudio({
   onUploadCover,
   onReplace,
   onEditPhoto,
+  allowSplit = false,
 }: {
+  /** Posts: Split at the playhead and Delete pieces on the Trim strip. */
+  allowSplit?: boolean;
   /** Photos: opens the full photo editor (crop, looks, draw, text) on item i. */
   onEditPhoto?: (i: number) => void;
   /** Posts: swap the video for another one from the device. */
@@ -277,7 +290,57 @@ export function DmMediaStudio({
   const dur = duration ?? 0;
   const start = options.trimStart ?? 0;
   const end = options.trimEnd ?? dur;
-  const kept = keptDuration(options, dur);
+  const splits = allowSplit ? item?.splits : undefined;
+  const dropped = allowSplit ? item?.dropped : undefined;
+  const pieces = allowSplit ? videoPieces(start, end, splits) : [];
+  const kept = allowSplit && dur ? keptSeconds(keptPieces(start, end, splits, dropped)) : keptDuration(options, dur);
+  const [pickedPiece, setPickedPiece] = useState<number | null>(null);
+  const piece = pickedPiece != null && pickedPiece < pieces.length ? pickedPiece : null;
+  // Taken-out pieces are skipped while the preview plays.
+  const playPieces = allowSplit && dropped?.length ? keptPieces(start, end, splits, dropped) : null;
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v || !playPieces?.length) return;
+    const skip = () => {
+      if (v.paused || v.seeking) return;
+      const next = nextKeptTime(playPieces, v.currentTime);
+      if (next == null) v.currentTime = playPieces[0][0];
+      else if (next - v.currentTime > 0.05) v.currentTime = next;
+    };
+    v.addEventListener('timeupdate', skip);
+    return () => v.removeEventListener('timeupdate', skip);
+  }, [JSON.stringify(playPieces)]); // eslint-disable-line react-hooks/exhaustive-deps
+  const splitHere = () => {
+    const at = videoRef.current?.currentTime ?? now;
+    const next = splitAt(start, end, splits, at);
+    if (!next) return;
+    onItemChange(active, { splits: next });
+    setPickedPiece(pieceIndexAt(videoPieces(start, end, next), at));
+  };
+  const dropPiece = () => {
+    if (piece == null) return;
+    onItemChange(active, { dropped: toggleDropped(pieces, dropped, piece) });
+  };
+  const undoSplits = () => { onItemChange(active, { splits: undefined, dropped: undefined }); setPickedPiece(null); };
+  // Text: the picked words and their controls.
+  const texts = allowSplit ? item?.texts ?? [] : [];
+  const [textId, setTextId] = useState<string | null>(null);
+  const pickedText = texts.find((t) => t.id === textId) ?? null;
+  const textInputRef = useRef<HTMLTextAreaElement | null>(null);
+  const patchText = (id: string, patch: Partial<VideoTextItem>) =>
+    onItemChange(active, { texts: texts.map((t) => (t.id === id ? { ...t, ...patch } : t)) });
+  const addText = () => {
+    const t = newVideoText(texts);
+    if (!t) return;
+    onItemChange(active, { texts: [...texts, t] });
+    setTextId(t.id);
+    setTimeout(() => textInputRef.current?.focus(), 30);
+  };
+  const removeText = (id: string) => {
+    const left = texts.filter((t) => t.id !== id);
+    onItemChange(active, { texts: left.length ? left : undefined });
+    setTextId(null);
+  };
   const set = (patch: Partial<DmVideoOptions>) => onOptionsChange({ ...options, ...patch });
   // Preview the picked speed (post composer only).
   useEffect(() => { const v = videoRef.current; if (v) v.playbackRate = options.speed ?? 1; }, [options.speed]);
@@ -313,6 +376,19 @@ export function DmMediaStudio({
     if (!dur) return;
     const t = timeAt(e.clientX);
     if (tab === 'cover') { set({ coverAt: Math.round(t * 10) / 10 }); seek(t); return; }
+    if (allowSplit && pieces.length > 1) {
+      // Near a handle drags it; anywhere else picks that piece.
+      const r = stripRef.current?.getBoundingClientRect();
+      const px = (s: number) => (r ? r.left + (s / dur) * r.width : 0);
+      const near = Math.min(Math.abs(e.clientX - px(start)), Math.abs(e.clientX - px(end))) <= 18;
+      if (!near) {
+        const i = pieceIndexAt(pieces, t);
+        setPickedPiece(i);
+        const p = pieces[i];
+        if (p) { const v = videoRef.current; if (v) { v.currentTime = p[0] + 0.01; setNow(p[0]); } }
+        return;
+      }
+    }
     drag.current = Math.abs(t - start) <= Math.abs(t - end) ? 'start' : 'end';
     (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
     onStripMove(e);
@@ -330,6 +406,7 @@ export function DmMediaStudio({
   const allTabs: { key: Tab; label: string; icon: typeof Scissors }[] = [
     { key: 'cover', label: _copy('dmVideo.cover', { defaultValue: 'Cover' }), icon: ImageIcon },
     { key: 'trim', label: _copy('dmVideo.trim', { defaultValue: 'Trim' }), icon: Scissors },
+    { key: 'text', label: _copy('dmVideo.text', { defaultValue: 'Text' }), icon: CaseSensitive },
     { key: 'speed', label: _copy('editor.video.speed', { defaultValue: 'Speed' }), icon: Gauge },
     { key: 'crop', label: _copy('copy.studio.crop', { defaultValue: 'Crop' }), icon: Crop },
     { key: 'mirror', label: _copy('dmVideo.mirror', { defaultValue: 'Mirror' }), icon: FlipHorizontal2 },
@@ -354,7 +431,7 @@ export function DmMediaStudio({
     })[k];
   // Photos keep Hide (price) and Timer; the rest only means something for a video.
   const tabs = allTabs.filter((t) => (!onlyTabs || onlyTabs.includes(t.key)) && (t.key !== 'crop' || !!onlyTabs?.includes('crop')) && (t.key !== 'alt' || allowAlt) &&
-    (t.key !== 'timer' || allowTimer) && (t.key !== 'expire' || !!postTimer) && (t.key !== 'music' || !!music)
+    (t.key !== 'timer' || allowTimer) && (t.key !== 'text' || allowSplit) && (t.key !== 'expire' || !!postTimer) && (t.key !== 'music' || !!music)
     && (isVideo || (t.key === 'hide' && allowLock) || t.key === 'timer'));
   if (!item || !file) return null;
 
@@ -448,6 +525,7 @@ export function DmMediaStudio({
               startWithSound();
               if (m.w && m.h && (videoSize?.w !== m.w || videoSize?.h !== m.h)) setVideoSize({ w: m.w, h: m.h });
               if (!item.duration && Number.isFinite(m.dur)) onItemChange(active, { duration: m.dur });
+              if (allowSplit && m.w && m.h && item.aspect !== m.w / m.h) onItemChange(active, { aspect: m.w / m.h });
             }}
             crop={tab === 'crop' ? null : crop}
             src={url}
@@ -495,6 +573,16 @@ export function DmMediaStudio({
                 </span>
               )}
             </button>
+            )}
+            {allowSplit && tab !== 'crop' && (
+              <VideoTextLayer
+                texts={texts}
+                editing={tab === 'text'}
+                selectedId={textId}
+                onSelect={setTextId}
+                onChange={patchText}
+                placeholder={_copy('dmVideo.textPlaceholder', { defaultValue: 'Type here' })}
+              />
             )}
             {tab !== 'crop' && (
               <button
@@ -619,6 +707,18 @@ export function DmMediaStudio({
                       <span className="pointer-events-none absolute inset-y-0 border-y-2 border-white" style={{ left: pct(start), width: `calc(${pct(end)} - ${pct(start)})` }} />
                       <span className="pointer-events-none absolute inset-y-0 w-2.5 rounded-l-md bg-white" style={{ left: pct(start) }} />
                       <span className="pointer-events-none absolute inset-y-0 w-2.5 -translate-x-full rounded-r-md bg-white" style={{ left: pct(end) }} />
+                      {allowSplit && pieces.map((p, i) => (
+                        <span key={`${p[0]}-${p[1]}`} data-video-piece={i} className="pointer-events-none absolute inset-y-0" style={{ left: pct(p[0]), width: `calc(${pct(p[1])} - ${pct(p[0])})` }}>
+                          {isDropped(p, dropped) && (
+                            <span className="absolute inset-0 bg-black/75 [background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.18)_0_2px,transparent_2px_8px)]" />
+                          )}
+                          {i > 0 && <span className="absolute inset-y-0 left-0 w-[3px] -translate-x-1/2 bg-white shadow-[0_0_0_1px_rgba(0,0,0,.6)]" />}
+                          {piece === i && pieces.length > 1 && <span className="absolute inset-0 rounded-sm border-2 border-[#FFD60A]" />}
+                        </span>
+                      ))}
+                      {allowSplit && now >= start && now <= end && (
+                        <span className="pointer-events-none absolute -inset-y-0.5 w-0.5 -translate-x-1/2 rounded bg-[#FFD60A]" style={{ left: pct(now) }} />
+                      )}
                     </>
                   ) : (
                     options.coverAt != null && (
@@ -640,6 +740,45 @@ export function DmMediaStudio({
                     </>
                   )}
                 </div>
+                {tab === 'trim' && allowSplit && (
+                  <div className="mt-1 flex items-center gap-2">
+                    <button
+                      type="button"
+                      data-testid="video-split"
+                      onClick={splitHere}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10"
+                    >
+                      <Scissors className="h-3.5 w-3.5" />
+                      {_copy('dmVideo.split', { defaultValue: 'Split' })}
+                    </button>
+                    {piece != null && pieces.length > 1 && (
+                      <button
+                        type="button"
+                        data-testid="video-piece-delete"
+                        onClick={dropPiece}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10"
+                      >
+                        {isDropped(pieces[piece], dropped) ? <Undo2 className="h-3.5 w-3.5" /> : <Trash2 className="h-3.5 w-3.5" />}
+                        {isDropped(pieces[piece], dropped)
+                          ? _copy('dmVideo.pieceRestore', { defaultValue: 'Put back' })
+                          : _copy('dmVideo.pieceDelete', { defaultValue: 'Delete' })}
+                      </button>
+                    )}
+                    {pieces.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={undoSplits}
+                        className="ml-auto inline-flex items-center gap-1.5 rounded-full px-2 py-1.5 text-xs text-zinc-400 hover:text-white"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" />
+                        {_copy('dmVideo.splitReset', { defaultValue: 'Join all' })}
+                      </button>
+                    )}
+                    {pieces.length <= 1 && (
+                      <span className="text-[11px] text-zinc-400">{_copy('dmVideo.splitHint', { defaultValue: 'Split at the yellow line, then tap a piece to delete it' })}</span>
+                    )}
+                  </div>
+                )}
                 {tab === 'cover' && onUploadCover && (
                   <button
                     type="button"
@@ -653,6 +792,95 @@ export function DmMediaStudio({
                   </button>
                 )}
               </>
+            )}
+            {tab === 'text' && (
+              <div className="flex flex-col gap-2">
+                {pickedText ? (
+                  <>
+                    <div className="flex items-start gap-2">
+                      <textarea
+                        ref={textInputRef}
+                        data-testid="video-text-input"
+                        value={pickedText.text}
+                        rows={1}
+                        maxLength={140}
+                        onChange={(e) => patchText(pickedText.id, { text: e.target.value })}
+                        placeholder={_copy('dmVideo.textPlaceholder', { defaultValue: 'Type here' })}
+                        className="min-h-9 min-w-0 flex-1 resize-none rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-white/40 focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => patchText(pickedText.id, { box: !pickedText.box })}
+                        aria-pressed={!!pickedText.box}
+                        title={_copy('dmVideo.textBox', { defaultValue: 'Background' })}
+                        aria-label={_copy('dmVideo.textBox', { defaultValue: 'Background' })}
+                        className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border text-sm font-bold', pickedText.box ? 'border-white bg-white text-black' : 'border-white/15 bg-white/5 text-white')}
+                      >
+                        A
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeText(pickedText.id)}
+                        aria-label={_copy('dmVideo.textRemove', { defaultValue: 'Remove text' })}
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-zinc-300 hover:text-white"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <div className="flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
+                      {VIDEO_TEXT_STYLES.map((st: VideoTextStyle) => (
+                        <button
+                          key={st}
+                          type="button"
+                          onClick={() => patchText(pickedText.id, { style: st })}
+                          aria-pressed={pickedText.style === st}
+                          className={cn('shrink-0 rounded-full border px-3 py-1.5 text-xs transition-colors', pickedText.style === st ? 'border-white bg-white text-black' : 'border-white/15 text-white/70 hover:text-white')}
+                          style={{ fontFamily: st === 'serif' ? 'Georgia, serif' : st === 'mono' ? 'ui-monospace, monospace' : undefined, fontWeight: st === 'bold' ? 800 : 600, fontStyle: st === 'serif' ? 'italic' : undefined }}
+                        >
+                          {{ clean: _copy('dmVideo.textClean', { defaultValue: 'Clean' }), bold: _copy('dmVideo.textBold', { defaultValue: 'Bold' }), serif: _copy('dmVideo.textSerif', { defaultValue: 'Serif' }), mono: _copy('dmVideo.textMono', { defaultValue: 'Mono' }) }[st]}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="flex shrink-0 gap-1.5">
+                        {VIDEO_TEXT_COLORS.map((c) => (
+                          <button
+                            key={c}
+                            type="button"
+                            onClick={() => patchText(pickedText.id, { color: c })}
+                            aria-label={c}
+                            aria-pressed={pickedText.color === c}
+                            className={cn('h-6 w-6 rounded-full border-2', pickedText.color === c ? 'border-white' : 'border-white/20')}
+                            style={{ background: c }}
+                          />
+                        ))}
+                      </div>
+                      <input
+                        type="range"
+                        min={0.03}
+                        max={0.22}
+                        step={0.005}
+                        value={pickedText.size}
+                        onChange={(e) => patchText(pickedText.id, { size: clampTextSize(Number(e.target.value)) })}
+                        aria-label={_copy('dmVideo.textSize', { defaultValue: 'Text size' })}
+                        className="h-1 min-w-0 flex-1 cursor-pointer accent-white"
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <span className="text-[11px] text-zinc-400">{_copy('dmVideo.textHint', { defaultValue: 'Add words that stay on the whole video. Drag to move, pinch to size.' })}</span>
+                )}
+                <button
+                  type="button"
+                  data-testid="video-text-add"
+                  onClick={addText}
+                  disabled={texts.length >= 8}
+                  className="inline-flex items-center gap-1.5 self-start rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10 disabled:opacity-40"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  {_copy('dmVideo.textAdd', { defaultValue: 'Add text' })}
+                </button>
+              </div>
             )}
             {tab === 'crop' && (
               <div className="flex items-center gap-2">

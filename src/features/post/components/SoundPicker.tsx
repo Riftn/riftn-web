@@ -29,6 +29,7 @@ import type { DeHubNFT } from '@/lib/api/dehub';
 import { DEHUB_API_BASE } from '@/lib/api/dehub/core';
 import { buildAvatarUrl, buildImageUrl } from '@/lib/media-url';
 import { outsideImage } from '@/lib/outside-image';
+import { PartRange, PART_MIN, fitPart } from './PartRange';
 import { bindSoundWindow, clock, soundWindow, suggestedSoundStart, withSoundWindow, SOUND_SOURCE_NAMES } from '@/lib/sound-window';
 import { AppState } from '@/components/app/AppState';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
@@ -71,6 +72,11 @@ interface SoundPickerProps {
   aboveMomentEditor?: boolean;
   /** Length of the attached video, in seconds: the part matches it. */
   clipSeconds?: number;
+  /**
+   * Profile song: pick any part with a start and an end handle (5 to 60 s)
+   * instead of a set length.
+   */
+  freePart?: boolean;
   /** Open straight on the part step for this song (state gallery). */
   initialPicked?: SoundCandidate;
   /** @deprecated The list shows every library at once; kept so callers compile. */
@@ -194,7 +200,7 @@ function waveFor(seed: string, count: number): number[] {
   });
 }
 
-export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSeconds, initialPicked, aboveMomentEditor = false, profileSongUploadWallet }: SoundPickerProps) {
+export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSeconds, initialPicked, aboveMomentEditor = false, profileSongUploadWallet, freePart = false }: SoundPickerProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const [search, setSearch] = useSurfaceDraft("features/post/components/SoundPicker.tsx:search", '');
@@ -203,6 +209,8 @@ export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSecon
   const [picked, setPicked] = useState<PickedSound | null>(initialPicked ?? null);
   const [start, setStart] = useState(initialPicked ? 42 : 0);
   const [length, setLength] = useState<number>(30);
+  /** Where a free part ends (profile song); fitted to the song when drawn. */
+  const [freeEnd, setFreeEnd] = useState(initialPicked ? 59 : 30);
   const audioRef = useRef<HTMLAudioElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const pendingUpload = useRef<AbortController | null>(null);
@@ -263,19 +271,26 @@ export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSecon
   // The part's length: the video's, or a chosen length for photos.
   const fixedLength = clipSeconds && clipSeconds > 0 ? Math.max(3, Math.round(clipSeconds)) : undefined;
   const duration = picked?.duration && picked.duration > 0 ? picked.duration : undefined;
-  const partLength = Math.min(fixedLength ?? length, duration ?? Infinity);
-  const wholeSong = !duration || duration <= partLength + 0.5;
+  // Profile song: any part from 5 to 60 s, picked with two handles.
+  const freeRange = freePart && !fixedLength && !!duration && duration >= PART_MIN + 0.5;
+  const free = freeRange ? fitPart(start, freeEnd, duration!) : null;
+  const partLength = free ? free.end - free.start : Math.min(fixedLength ?? length, duration ?? Infinity);
+  const wholeSong = free ? false : !duration || duration <= partLength + 0.5;
   const maxStart = duration && !wholeSong ? Math.max(0, duration - partLength) : 0;
-  const end = wholeSong ? undefined : start + partLength;
+  const partStart = free ? free.start : start;
+  const end = free ? free.end : wholeSong ? undefined : start + partLength;
 
   const pick = useCallback((track: PickedSound) => {
     stopPreview();
     setPicked(track);
-    const resumed = currentSound && currentSound.title === track.title && currentSound.url.split('#')[0] === track.url
-      ? soundWindow(currentSound.url)?.start ?? 0
+    const same = currentSound && currentSound.title === track.title && currentSound.url.split('#')[0] === track.url;
+    const kept = same ? soundWindow(currentSound!.url) : null;
+    const resumed = same
+      ? kept?.start ?? 0
       // A new song opens on its likely chorus rather than the intro.
       : suggestedSoundStart(track.duration, fixedLength ?? length);
     setStart(resumed);
+    setFreeEnd(kept?.end ?? resumed + 30);
   }, [currentSound, stopPreview, fixedLength, length]);
 
   const pickFile = async (file?: File) => {
@@ -315,9 +330,9 @@ export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSecon
 
   const partUrl = useCallback((track: SoundCandidate) => withSoundWindow(
     track.url,
-    wholeSong && start <= 0 ? null : { start, end },
+    wholeSong && partStart <= 0 ? null : { start: partStart, end },
     track.library === 'riftn' ? null : { source: track.library, page: track.pageUrl, license: track.license, licenseUrl: track.licenseUrl },
-  ), [wholeSong, start, end]);
+  ), [wholeSong, partStart, end]);
 
   const confirm = async () => {
     if (!picked || pendingUpload.current) return;
@@ -367,7 +382,7 @@ export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSecon
     }, 250);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [start, partLength]);
+  }, [partStart, partLength]);
 
   const bars = useMemo(() => waveFor(picked?.key ?? '', 56), [picked?.key]);
 
@@ -420,6 +435,18 @@ export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSecon
               </button>
             </div>
 
+            {free ? (
+              <div className="rounded-2xl bg-white/[0.06] px-3 pt-4 pb-3">
+                <PartRange
+                  seed={picked.key}
+                  duration={duration!}
+                  start={free.start}
+                  end={free.end}
+                  onChange={(s, e) => { setStart(s); setFreeEnd(e); }}
+                />
+              </div>
+            ) : (
+            <>
             {/* The song as a wave; the lit stretch is the part the post plays. */}
             <div className="rounded-2xl bg-white/[0.06] px-3 pt-4 pb-3">
               <div className="relative">
@@ -473,6 +500,8 @@ export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSecon
                   </button>
                 ))}
               </div>
+            )}
+            </>
             )}
 
             <button

@@ -47,6 +47,8 @@ import { useTapGestures } from '@/hooks/use-tap-gestures';
 import { useVideoScrubZone } from '@/hooks/use-video-scrub-zone';
 import { StoryboardPreview } from '@/components/app/video/StoryboardPreview';
 import { TapReactionBurst } from '@/components/app/cards/TapReactionBurst';
+import { HoldSpeedPill, HOLD_SPEED_RATE } from '@/components/app/video/HoldSpeedPill';
+import { useBrowserOnline } from '@/hooks/use-browser-online';
 import { useIsWatchedVideo } from '@/hooks/use-watched-videos';
 import { useVideoProcessingStatus } from '@/hooks/use-video-processing-status';
 import { useSkipSegments } from '@/lib/skip-segments';
@@ -1955,6 +1957,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
           ? isIntersectingRef.current
           : slotOnScreen(containerRef.current))) && isRendered(containerRef.current)) || isVideoInPictureInPicture(videoRef.current)),
   });
+  const browserOnline = useBrowserOnline();
   useEffect(() => {
     setHasError(playbackPhase === 'failed');
     // A buffer stall mid-play ('waiting') holds the last frame, as any player
@@ -2238,7 +2241,33 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
    * than making every play/pause wait for the gesture window. Fullscreen and
    * seeking stay on their visible controls.
    */
+  // Press and hold a playing video: 2x until let go, with a small "2x" pill.
+  // Nothing is saved; the viewer's own speed comes back on release.
+  const [speedHeld, setSpeedHeld] = useState(false);
+  const speedHoldBaseRef = useRef<number | null>(null);
+  /** The release that ended a hold must not also play/pause. */
+  const speedHoldReleaseRef = useRef(false);
+  const startSpeedHold = useCallback(() => {
+    const el = videoRef.current;
+    if (!el || !ownsVideoElement || el.paused || !isPlayingRef.current || video.isAudio || isContentGated) return false;
+    speedHoldBaseRef.current = el.playbackRate || 1;
+    el.playbackRate = Math.max(HOLD_SPEED_RATE, speedHoldBaseRef.current);
+    speedHoldReleaseRef.current = true;
+    setSpeedHeld(true);
+    return true;
+  }, [ownsVideoElement, video.isAudio, isContentGated]);
+  const endSpeedHold = useCallback(() => {
+    const base = speedHoldBaseRef.current;
+    speedHoldBaseRef.current = null;
+    setSpeedHeld(false);
+    if (base != null && videoRef.current) videoRef.current.playbackRate = base;
+    // The click/touchend that follows the release arrives in this same task.
+    setTimeout(() => { speedHoldReleaseRef.current = false; }, 400);
+  }, []);
+
   const tapGestures = useTapGestures({
+    onHoldStart: video.isAudio || liveFeedPreview ? undefined : startSpeedHold,
+    onHoldEnd: endSpeedHold,
     postId: video.id,
     reactionArea: 'surface',
     // A gated card (PPV, holdings/subscriber lock, mature warning) draws no
@@ -2290,6 +2319,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
   // Playback and reactions run from pointer events above. The compatibility
   // click only keeps the visible controls awake; it must never toggle twice.
   const handleVideoAreaClick = useCallback(() => {
+    if (speedHoldReleaseRef.current) return; // That press was a 2x hold.
     if (feedPreview) return; // Pointer release owns viewer navigation.
     if (liveFeedPreview) {
       openPost();
@@ -2342,6 +2372,12 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
     }
     if (start && Math.hypot(touch.clientX - start.x, touch.clientY - start.y) > TAP_SLOP_PX) {
       e.preventDefault(); // no compatibility click either
+      return;
+    }
+
+    if (speedHoldReleaseRef.current) {
+      // The finger that let go of a 2x hold: no tap, no compatibility click.
+      e.preventDefault();
       return;
     }
 
@@ -3170,6 +3206,13 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
         {isLoading && (
           <VideoGlitchLoader poster={thumbnail} />
         )}
+        {/* Offline: the frame stays, a small spinner waits for the network
+            and the clip carries on by itself when it is back. */}
+        {!isLoading && !browserOnline && playbackPhase === 'loading' && (
+          <div data-on-media data-video-offline-wait className="pointer-events-none absolute inset-0 z-20 grid place-items-center">
+            <span aria-hidden className="h-8 w-8 animate-spin rounded-full border-2 border-white/25 border-t-white" />
+          </div>
+        )}
         
         {showCenterPlay && (
           <button
@@ -3192,6 +3235,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
         {!hideActions && !video.isAudio && (
           <TapReactionBurst postId={video.id} />
         )}
+        {!video.isAudio && <HoldSpeedPill visible={speedHeld} />}
 
         {/* Top-aligned video controls (volume, PiP & fullscreen) - liquid glass.
             Never for audio posts: speed, loop, PiP and fullscreen have nothing
@@ -3789,15 +3833,6 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
             <DrawerTitle className="text-white text-lg">{t('postOptions.options')}</DrawerTitle>
           </DrawerHeader>
           <div className="flex flex-col gap-1">
-            {!video.isAudio && !video.isLivePost && !video.isAd && !isContentGated && !requiresVideoAccess && !accessFallback
-              && !contentWarning.hidden && (!video.visibility || video.visibility === 'public')
-              && playableVideoUrl && (
-              <RemixMenuItems source={{ videoUrl: playableVideoUrl, sourceUrl: `https://riftn.com/app/post/${video.id}`,
-                title: video.title || 'Video', creator: video.creatorUsername, tokenId: String(video.id), creatorAddress: video.creatorId,
-                quotePolicy: video.quotePolicy }}
-                isOwner={!!isOwnPost}
-                onStart={() => { videoRef.current?.pause(); setShowOptionsDrawer(false); }} />
-            )}
             {/* Bookmark / pin / post info. Also on the action bar as icons on
                 desktop — both surfaces read the same state, so the menu is a
                 reliable place to find them at every width. */}
@@ -3808,6 +3843,15 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
               tokenId={videoTokenId}
               isOwnPost={!!isOwnPost}
               canShareToMoment={!!video.videoUrl && !video.isAudio && canShareToMoment(video)}
+              afterShareToMoment={!video.isAudio && !video.isLivePost && !video.isAd && !isContentGated && !requiresVideoAccess && !accessFallback
+              && !contentWarning.hidden && (!video.visibility || video.visibility === 'public')
+              && playableVideoUrl && (
+              <RemixMenuItems source={{ videoUrl: playableVideoUrl, sourceUrl: `https://riftn.com/app/post/${video.id}`,
+                title: video.title || 'Video', creator: video.creatorUsername, tokenId: String(video.id), creatorAddress: video.creatorId,
+                quotePolicy: video.quotePolicy }}
+                isOwner={!!isOwnPost}
+                onStart={() => { videoRef.current?.pause(); setShowOptionsDrawer(false); }} />
+            )}
               onBeforeNavigate={() => setShowOptionsDrawer(false)}
               linkText={video.description}
               onClose={() => setShowOptionsDrawer(false)}

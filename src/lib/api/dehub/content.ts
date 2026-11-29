@@ -128,7 +128,9 @@ export interface MintPostParams {
   /** Alt text, one per uploaded image or video in file order. */
   mediaDescriptions?: string[];
   /** Draft video edits the server bakes in (mirror, turn, colour matrix, vignette). */
-  videoEdits?: { mirror?: boolean; rotate?: number; matrix?: number[]; vignette?: number };
+  videoEdits?: { mirror?: boolean; rotate?: number; matrix?: number[]; vignette?: number; keep?: Array<[number, number]> };
+  /** With draftVideoId: a see-through PNG of the creator's words, laid over the whole video. */
+  videoOverlay?: File;
   /** Seconds until the post deletes itself (1h, 12h, 1d, 7d or 30d). */
   destruct?: number;
   /** 'comic' lays the photos out as a comic (collector cards). */
@@ -288,6 +290,7 @@ export async function mintPost(
       formData.append('trimEnd', String(params.trimEnd));
     }
     if (params.videoEdits) formData.append('videoEdits', JSON.stringify(params.videoEdits));
+    if (params.videoOverlay) formData.append('videoOverlay', params.videoOverlay, 'video-text.png');
   }
 
   if (params.destruct) {

@@ -22,6 +22,7 @@ import { ProfilePostBgContext, ProfilePostBgMapContext, PostBgLayer, PostBgPicke
 import { ArticleTilePicker, ProfileArticleTileContext } from '@/components/app/profile/ArticleTile';
 import type { ArticleTileLook } from '@/lib/article-tile';
 import { ProfileMixedGrid, type MixedGridEntry } from '@/components/app/profile/ProfileMixedGrid';
+import { ProfileSongRow } from '@/components/app/profile/ProfileSong';
 import { FormatGlyph, type FormatKind } from '@/components/app/profile/FormatMark';
 import { PostCard as GalleryPostCard } from '@/components/app/cards/PostCard';
 import { ContentWarningGate } from '@/components/app/cards/ContentWarningGate';
@@ -826,7 +827,7 @@ function AssistantCardsGallery() {
 }
 
 /** ?sounds=1 — free songs: the picker (list or &soundstep=part) and the credit on posts. */
-function SoundsGallery({ step, library }: { step: string | null; library: string | null }) {
+function SoundsGallery({ step, library, free = false }: { step: string | null; library: string | null; free?: boolean }) {
   const [open, setOpen] = useState(true);
   const song = 'https://api.audius.co/v1/tracks/ZlwB7/stream?app_name=Riftn';
   const credited = withSoundWindow(song, { start: 42, end: 72 }, {
@@ -857,7 +858,39 @@ function SoundsGallery({ step, library }: { step: string | null; library: string
         onSelect={() => {}}
         initialPicked={step === 'part' ? picked : undefined}
         initialLibrary={library === 'riftn' || library === 'commons' ? library : 'audius'}
+        freePart={free}
       />
+    </section>
+  );
+}
+
+/** ?profilesong=1 — the song under a bio, with the bar you drag to jump in the part. */
+function ProfileSongGallery() {
+  const song = {
+    url: 'https://api.audius.co/v1/tracks/ZlwB7/stream?app_name=Riftn',
+    title: 'Instrumental chill', artist: 'Arly', artwork: pillAbs(pillArtB), start: 74, end: 104, autoplay: false,
+  };
+  return (
+    <section data-profile-song-gallery className="mb-5 max-w-[420px] space-y-3 rounded-2xl border border-white/10 bg-background/80 p-4">
+      <h2 className="text-lg font-semibold">Profile song</h2>
+      <ProfileSongRow song={song} isOwn={false} autoStart={false} />
+    </section>
+  );
+}
+
+/** ?tallvideos=1 — the profile Videos tab on a phone: tall tiles, two across. */
+function TallVideosGallery() {
+  const entries = [
+    pillVideo('tv-1', 'Sunset over the hills', pillArtA, { duration: '0:23', views: '1200' }),
+    pillVideo('tv-2', 'Night ride through the city', pillArtB, { duration: '0:28', views: '428' }),
+    pillVideo('tv-3', 'POV: first ride', pillArtC, { duration: '0:10', views: '1300' }),
+    pillVideo('tv-4', 'Moon over the sea', pillArtD, { duration: '1:08', views: '431' }),
+  ] as unknown as MixedGridEntry[];
+  return (
+    <section data-tall-videos-gallery className="mb-5 space-y-3">
+      <AuthContext.Provider value={GALLERY_AUTH}>
+        <div className="max-w-[420px]"><ProfileMixedGrid tallVideos entries={entries} /></div>
+      </AuthContext.Provider>
     </section>
   );
 }
@@ -2690,7 +2723,9 @@ export default function StateGalleryPage() {
             <ResetWalletSettings preview={(['ready', 'no-login', 'signed-in-with-wallet', 'done'] as const).find((s) => s === params.get('resetwallet')) ?? ('ready' as ResetWalletReadiness)} />
           </section>
         )}
-        {params.get('sounds') === '1' && <SoundsGallery step={params.get('soundstep')} library={params.get('library')} />}
+        {params.get('sounds') === '1' && <SoundsGallery step={params.get('soundstep')} library={params.get('library')} free={params.get('free') === '1'} />}
+        {params.get('profilesong') === '1' && <ProfileSongGallery />}
+        {params.get('tallvideos') === '1' && <TallVideosGallery />}
         {params.get('thread') === '1' && <AuthorThreadGallery />}
         {params.get('coauthors') && <CoAuthorsGallery mode={params.get('coauthors')} />}
         {params.get('bold') && <BoldTextGallery />}
@@ -3219,6 +3254,11 @@ const GALLERY_PET: StreamPet = {
   viewerFood: 8,
   requestFood: 2,
   requestFoodToday: 2,
+  chatFood: 14,
+  chatFoodToday: 3,
+  chatSnacksPerDay: 10,
+  treatFood: 6,
+  coinFood: 0,
   requestsWaiting: 2,
   stageFood: 60,
   nextStageFood: 240,

@@ -67,6 +67,8 @@
     "brightness": "Brightness"
   },
   "ownKeys": {
+    "showProviders": "Show AI providers ({{count}})",
+    "hideProviders": "Hide AI providers",
     "working": "Working",
     "invalid": "Rejected, replace it",
     "noCredit": "Out of credit",
@@ -213,7 +215,7 @@
     "mediaLinkCopied": "Link copied",
     "copyFailed": "Couldn't copy"
   },
-  "dmVideo": {
+  "dmVideo": {"text": "Text", "textPlaceholder": "Type here", "split": "Split", "pieceDelete": "Delete", "pieceRestore": "Put back", "splitReset": "Join all", "splitHint": "Split at the yellow line, then tap a piece to delete it", "textBox": "Background", "textRemove": "Remove text", "textClean": "Clean", "textBold": "Bold", "textSerif": "Serif", "textMono": "Mono", "textSize": "Text size", "textHint": "Add words that stay on the whole video. Drag to move, pinch to size.", "textAdd": "Add text", 
     "edit": "Edit video",
     "timerOpenBody": "Gone for both of you {{value1}} after they first open it.",
     "timerOnOpen": "Once they open it",
@@ -3000,6 +3002,7 @@
     "returnHome": "Return Home"
   },
   "profile": {
+    "videoOptions": "Video options",
     "localTime": "Local time {{time}}",
     "lastSeen": "Last seen {{when}}",
     "lastSeenJustNow": "Last seen just now",
@@ -3166,7 +3169,19 @@
     "retryCount_one": "Retry ({{count}} left)",
     "retryCount_other": "Retry ({{count}} left)",
     "liveChat": "Live chat",
-    "title": "TV"
+    "title": "TV",
+    "filterYourChannels": "Your channels",
+    "filterMovies": "Movies",
+    "filterSports": "Sports",
+    "starChannel": "Add {{name}} to Your channels",
+    "unstarChannel": "Remove {{name}} from Your channels",
+    "pairPrompt": "Watching on a TV? Sign it in with a code from your phone.",
+    "pairShowCode": "Show code",
+    "pairTitle": "Sign in this TV",
+    "pairSteps": "On your phone, scan the code or open riftn.com/link, or go to Settings > Sign in a TV in the Riftn app, and enter:",
+    "pairSigningIn": "Signing in…",
+    "pairRetry": "Get a code",
+    "pairNewCodeIn": "New code in {{seconds}} s"
   },
   "buyCoins": {
     "title": "Buy Coins",
@@ -7975,6 +7990,7 @@
     "momentChat": "Moment chat",
     "upNext": "Up next",
     "shareToMoment": "Share to Moment",
+    "openPostBy": "Open post by {{name}}",
     "goToPost": "Go to post",
     "fromYourPost": "From your post",
     "fromAPost": "From a post",
@@ -13759,7 +13775,18 @@
   },
   "dm": {
     "shareGroups": "Groups",
-    "opened": {"photoA11y": "Photo, opened {{time}}", "videoA11y": "Video, opened {{time}}", "seenAt": "Seen {{time}}", "replyCamera": "Reply with the camera", "quotePhoto": "Photo · Opened", "quoteVideo": "Video · Opened", "cameraTitle": "Reply to this photo", "cameraOff": "Camera access is off. Upload a photo or video instead.", "takePhoto": "Take photo", "uploadInstead": "Upload instead"},
+    "opened": {
+      "photoA11y": "Photo, opened {{time}}",
+      "videoA11y": "Video, opened {{time}}",
+      "seenAt": "Seen {{time}}",
+      "replyCamera": "Reply with the camera",
+      "quotePhoto": "Photo · Opened",
+      "quoteVideo": "Video · Opened",
+      "cameraTitle": "Reply to this photo",
+      "cameraOff": "Camera access is off. Upload a photo or video instead.",
+      "takePhoto": "Take photo",
+      "uploadInstead": "Upload instead"
+    },
     "openTimer": {
       "sent": "Sent",
       "secs": "{{n}} sec",
@@ -23618,6 +23645,70 @@
       "boardEmpty": "No scores yet. Be the first.",
       "howTitle": "How to play",
       "how": "Roll the die and a checker drops into that column. Fill the bottom row to clear it: everything above falls one row and you get a line bonus. Every line also raises your points per drop. If any column fills to the top, the game is over."
+    },
+    "streamwich": {
+      "title": "StreamWich",
+      "cardBlurb": "Earn a coin every second you stream. Boost, buy skins, feed your pet, send to friends. No value.",
+      "intro": "Stream to earn coins, boost, send to friends.",
+      "seoTitle": "StreamWich: coins for streaming | Riftn Arcade",
+      "seoDescription": "Earn a coin every second you stream on Riftn. Buy boosts, skins and snacks for your stream pet, and send coins to friends. Just for fun: coins have no value. Free on Riftn.",
+      "balanceLabel": "Your StreamWich coins",
+      "rate": "{{n}} a minute while live · x{{m}} boost",
+      "statusSignedOut": "Sign in, then go live to start earning.",
+      "statusOffline": "Go live on Riftn to earn {{n}} coins a minute.",
+      "statusPaused": "Your stream is paused. Coins start again when it resumes.",
+      "statusWaiting": "Live, waiting for a viewer. Coins start when someone is watching.",
+      "statusEarning": "Live: +{{n}} so far this minute, paid in {{s}}s",
+      "thisStream": "This stream: {{coins}} coins · {{viewers}} watching",
+      "goLive": "Go live",
+      "grace": "New streamer: {{time}} left to earn even with nobody watching.",
+      "boostsTitle": "Boosts",
+      "level": "Lv {{level}}",
+      "boostEach": "+{{n}}% coins a level",
+      "bought": "{{name}} bought",
+      "maxed": "Max",
+      "onlyStreaming": "Coins only come from streaming. Boosts raise what each live second pays.",
+      "upgrade": {
+        "mic": "Better mic",
+        "light": "Ring light",
+        "cam": "4K camera",
+        "crew": "Snack crew",
+        "studio": "Studio"
+      },
+      "skinsTitle": "Skins",
+      "skin": {
+        "classic": "Classic",
+        "paper": "Paper",
+        "neon": "Neon",
+        "synthwave": "Synthwave"
+      },
+      "wearing": "Wearing",
+      "wear": "Wear",
+      "cost": "{{n}} coins",
+      "skinBought": "{{name}} skin bought",
+      "petTitle": "Feed your pet",
+      "petToday": "{{done}} of {{cap}} snacks today",
+      "petButton": "Snack · {{n}}",
+      "petFed": "{{pet}} ate a snack",
+      "petNone": "Hatch a stream pet in Live Studio, then buy it snacks here any time.",
+      "petHatch": "Open Live Studio",
+      "sendTitle": "Send coins",
+      "toPlaceholder": "@username",
+      "amountPlaceholder": "How many",
+      "notePlaceholder": "Note (optional)",
+      "sendButton": "Send",
+      "sendMissing": "Pick who to send to and how many.",
+      "sent": "Sent {{coins}} coins to {{name}}",
+      "transferNotifications": "Transfer notifications",
+      "fromLine": "From {{name}}",
+      "toLine": "To {{name}}",
+      "boardTitle": "Top streamers",
+      "boardEmpty": "Nobody has earned yet. Go live and be the first.",
+      "disclaimer": "StreamWich coins are just for fun and have no value. They are not a cryptocurrency, never touch your wallet, and cannot be bought, sold or cashed out. They only come from streaming on Riftn: a coin a second while someone is watching (new streamers get their first 10 hours live even with nobody there).",
+      "chipEarning": "+{{n}} this minute",
+      "chipPaused": "Paused",
+      "chipWaiting": "Waiting for a viewer",
+      "chipLabel": "StreamWich: {{coins}} coins. {{line}}"
     }
   },
   "hideReply": {
@@ -23784,8 +23875,22 @@
       "cost": "Points per snack",
       "rules": "Each viewer can feed it up to 20 snacks a day. Points have no cash value.",
       "requests": "Your requests still waiting on the Requests board feed it too: 1 snack a day each, up to 3 a day, once it has hatched.",
-      "feeders": "Fed it the most"
-    }
+      "feeders": "Fed it the most",
+      "chat": "Chatting feeds it too: each message you send in Public Chat or a group is a snack (one a minute, up to 10 a day). Anyone can tap it by your name in chat to give it a treat once a day, and you can buy it snacks with StreamWich coins in the Arcade."
+    },
+    "chat": {
+      "open": "{{pet}}, {{stage}} pet",
+      "happy": "Happy",
+      "hungry": "Hungry",
+      "asleep": "Asleep",
+      "treat": "Give a treat",
+      "treated": "{{pet}} loved the treat",
+      "treatedToday": "Treat given today",
+      "alreadyToday": "You gave {{pet}} a treat today. Come back tomorrow.",
+      "signIn": "Sign in to give a treat",
+      "ownHint": "Your messages here feed it: one snack a minute, up to 10 a day. Others can tap it to give it a treat."
+    },
+    "chatToday": "Chat snacks today: {{done}} of {{cap}}"
   },
   "dmTranslateOut": {
     "showMine": "Show what I wrote",
@@ -23974,7 +24079,10 @@
     "add": "Add a song",
     "cantUse": "That song can't be used on a profile. Try another one.",
     "play": "Play {{title}}",
-    "pause": "Pause {{title}}"
+    "pause": "Pause {{title}}",
+    "partRange": "Part of the song",
+    "partHint": "Drag the ends to pick 5 to 60 seconds",
+    "seek": "Song position"
   },
   "binaryMetal": {
     "title": "Binary Metal",

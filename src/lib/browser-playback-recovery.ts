@@ -18,6 +18,9 @@ export function attachPlaybackRecovery(video: HTMLVideoElement, options: {
   let previousTime = video.currentTime;
   const recovery = createPlaybackRecovery({
     ...options,
+    // Offline: what is loaded keeps playing, then a spinner waits for the
+    // network instead of an error.
+    offline: () => typeof navigator !== 'undefined' && navigator.onLine === false,
     play: async (reload, allowed) => {
       const position = video.currentTime;
       const duration = video.duration;
@@ -70,9 +73,16 @@ export function attachPlaybackRecovery(video: HTMLVideoElement, options: {
   const stopFrameWatch = () => { detached = true; frameWatch?.(); };
   const listeners = { play, pause, waiting, stalled: waiting, error, playing, timeupdate: progress, ended: pause };
   Object.entries(listeners).forEach(([name, listener]) => video.addEventListener(name, listener));
+  // Back online: a play that waited on the network carries on by itself.
+  const online = () => {
+    if (recovery.online()) return;
+    if (recovery.wanted && video.paused && !video.ended && options.allowed()) void video.play().catch(() => {});
+  };
+  window.addEventListener('online', online);
   if (!video.paused) { recovery.watch(); if (video.readyState >= 3) recovery.progress(); }
   return () => {
     stopFrameWatch();
+    window.removeEventListener('online', online);
     Object.entries(listeners).forEach(([name, listener]) => video.removeEventListener(name, listener));
     if (recoveries.get(video) === recovery) recoveries.delete(video);
     recovery.stop();

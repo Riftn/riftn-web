@@ -63,6 +63,12 @@ export interface StoryItem {
   postTokenId?: number | null;
   /** Someone else's post shared to this moment: their handle, for the credit. */
   postAuthorName?: string | null;
+  /** Someone else's post: whose profile to open when the post can't be. */
+  postAuthorAddress?: string | null;
+  /** What the shared post is (photo, video, text, live), for its card. */
+  postKind?: 'photo' | 'video' | 'text' | 'live' | null;
+  /** The sharer made the post fill the Moment instead of a card. */
+  postFill?: boolean;
   shareable?: boolean;
   mentions: StoryMention[];
   song: StorySong | null;
@@ -153,6 +159,8 @@ export interface CreateStoryFields {
   remixSourceId?: string;
   /** One of your own photo or video posts. A video post sends no clip: the server cuts it from the post. */
   postTokenId?: number;
+  /** The shared post fills the Moment instead of showing as a card. */
+  postFill?: boolean;
   type?: 'photo' | 'video';
   mentions?: StoryMention[];
   song?: StorySong | null;
@@ -180,6 +188,7 @@ export function createStory(
   if (fields.caption) form.append('caption', fields.caption);
   if (fields.remixSourceId) form.append('remixSourceId', fields.remixSourceId);
   if (fields.postTokenId != null) form.append('postTokenId', String(fields.postTokenId));
+  if (fields.postTokenId != null && fields.postFill) form.append('postFill', 'true');
   if (fields.mentions?.length) form.append('mentions', JSON.stringify(fields.mentions));
   if (fields.song) form.append('song', JSON.stringify(fields.song));
   if (fields.draftVideoId || (fields.type === 'video' && fields.postTokenId != null)) {

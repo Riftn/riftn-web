@@ -67,6 +67,8 @@
     "brightness": "Parlaklık"
   },
   "ownKeys": {
+    "showProviders": "Yapay zeka sağlayıcılarını göster ({{count}})",
+    "hideProviders": "Yapay zeka sağlayıcılarını gizle",
     "working": "Çalışıyor",
     "invalid": "Reddedildi, değiştir",
     "noCredit": "Kredi bitti",
@@ -213,7 +215,7 @@
     "mediaLinkCopied": "Bağlantı kopyalandı",
     "copyFailed": "Kopyalanamadı"
   },
-  "dmVideo": {
+  "dmVideo": {"text": "Metin", "textPlaceholder": "Buraya yaz", "split": "Böl", "pieceDelete": "Sil", "pieceRestore": "Geri koy", "splitReset": "Hepsini birleştir", "splitHint": "Sarı çizgiden böl, sonra silmek için bir parçaya dokun", "textBox": "Arka plan", "textRemove": "Metni kaldır", "textClean": "Sade", "textBold": "Kalın", "textSerif": "Serif", "textMono": "Mono", "textSize": "Metin boyutu", "textHint": "Videonun tamamında kalacak yazı ekle. Taşımak için sürükle, boyut için iki parmakla sıkıştır.", "textAdd": "Metin ekle", 
     "edit": "Videoyu düzenle",
     "timerOpenBody": "İlk açtıktan {{value1}} sonra her ikiniz için de silinir.",
     "timerOnOpen": "Açtıktan sonra",
@@ -3000,6 +3002,7 @@
     "returnHome": "Ana Sayfaya Dön"
   },
   "profile": {
+    "videoOptions": "Video seçenekleri",
     "localTime": "Yerel saat {{time}}",
     "lastSeen": "Son görülme {{when}}",
     "lastSeenJustNow": "Son görülme az önce",
@@ -3166,7 +3169,19 @@
     "retryCount_one": "Tekrar dene ({{count}} hak kaldı)",
     "retryCount_other": "Tekrar dene ({{count}} hak kaldı)",
     "liveChat": "Canlı sohbet",
-    "title": "TV"
+    "title": "TV",
+    "filterYourChannels": "Kanallarım",
+    "filterMovies": "Filmler",
+    "filterSports": "Spor",
+    "starChannel": "{{name}} kanalını Kanallarım'a ekle",
+    "unstarChannel": "{{name}} kanalını Kanallarım'dan çıkar",
+    "pairPrompt": "TV'de mi izliyorsun? Telefonundaki kodla giriş yap.",
+    "pairShowCode": "Kodu göster",
+    "pairTitle": "Bu TV'de giriş yap",
+    "pairSteps": "Telefonunda kodu tara veya riftn.com/link adresini aç ya da Riftn uygulamasında Ayarlar > TV'de giriş yap bölümüne gidip şunu gir:",
+    "pairSigningIn": "Giriş yapılıyor…",
+    "pairRetry": "Kod al",
+    "pairNewCodeIn": "{{seconds}} sn sonra yeni kod"
   },
   "buyCoins": {
     "title": "Coin Satın Al",
@@ -7979,6 +7994,7 @@
     "momentChat": "An sohbeti",
     "upNext": "Sıradaki",
     "shareToMoment": "An'a paylaş",
+    "openPostBy": "{{name}} gönderisini aç",
     "goToPost": "Gönderiye git",
     "fromYourPost": "Gönderinden",
     "fromAPost": "Bir gönderiden",
@@ -13763,7 +13779,18 @@
   },
   "dm": {
     "shareGroups": "Gruplar",
-    "opened": {"photoA11y": "Fotoğraf, {{time}} açıldı", "videoA11y": "Video, {{time}} açıldı", "seenAt": "Görüldü {{time}}", "replyCamera": "Kamerayla yanıtla", "quotePhoto": "Fotoğraf · Açıldı", "quoteVideo": "Video · Açıldı", "cameraTitle": "Bu fotoğrafa yanıt ver", "cameraOff": "Kamera erişimi kapalı. Bunun yerine fotoğraf veya video yükle.", "takePhoto": "Fotoğraf çek", "uploadInstead": "Bunun yerine yükle"},
+    "opened": {
+      "photoA11y": "Fotoğraf, {{time}} açıldı",
+      "videoA11y": "Video, {{time}} açıldı",
+      "seenAt": "Görüldü {{time}}",
+      "replyCamera": "Kamerayla yanıtla",
+      "quotePhoto": "Fotoğraf · Açıldı",
+      "quoteVideo": "Video · Açıldı",
+      "cameraTitle": "Bu fotoğrafa yanıt ver",
+      "cameraOff": "Kamera erişimi kapalı. Bunun yerine fotoğraf veya video yükle.",
+      "takePhoto": "Fotoğraf çek",
+      "uploadInstead": "Bunun yerine yükle"
+    },
     "openTimer": {
       "sent": "Gönderildi",
       "secs": "{{n}} sn",
@@ -23647,6 +23674,70 @@
       "boardEmpty": "Henüz skor yok. İlk sen ol.",
       "howTitle": "Nasıl oynanır",
       "how": "Zarı at, pul o sütuna düşer. Alt sırayı doldurunca temizlenir: üstteki her şey bir sıra iner ve sıra bonusu kazanırsın. Her sıra pul başına puanını da artırır. Bir sütun tepeye ulaşırsa oyun biter."
+    },
+    "streamwich": {
+      "title": "StreamWich",
+      "cardBlurb": "Yayında geçen her saniye için bir jeton kazan. Güçlendir, görünüm al, evcil hayvanını besle, arkadaşlarına gönder. Değeri yok.",
+      "intro": "Yayın yap, jeton kazan, güçlendir, arkadaşlarına gönder.",
+      "seoTitle": "StreamWich: yayın için jetonlar | Riftn Arcade",
+      "seoDescription": "Riftn’de yayında geçen her saniye için bir jeton kazan. Güçlendirmeler, görünümler ve evcil hayvanın için atıştırmalık al, arkadaşlarına jeton gönder. Sadece eğlence için: jetonların değeri yok. Riftn’de ücretsiz.",
+      "balanceLabel": "StreamWich jetonların",
+      "rate": "Yayındayken dakikada {{n}} · x{{m}} güç",
+      "statusSignedOut": "Giriş yap, sonra kazanmaya başlamak için yayına geç.",
+      "statusOffline": "Dakikada {{n}} jeton kazanmak için Riftn’de yayına geç.",
+      "statusPaused": "Yayının duraklatıldı. Devam edince jetonlar yeniden başlar.",
+      "statusWaiting": "Yayındasın, izleyici bekleniyor. Biri izleyince jetonlar başlar.",
+      "statusEarning": "Yayında: bu dakika +{{n}}, {{s}} sn sonra ödenir",
+      "thisStream": "Bu yayın: {{coins}} jeton · {{viewers}} izliyor",
+      "goLive": "Yayına geç",
+      "grace": "Yeni yayıncı: kimse izlemese de kazanmak için {{time}} kaldı.",
+      "boostsTitle": "Güçlendirmeler",
+      "level": "Sv {{level}}",
+      "boostEach": "Seviye başına +%{{n}} jeton",
+      "bought": "{{name}} alındı",
+      "maxed": "Maks",
+      "onlyStreaming": "Jetonlar sadece yayından gelir. Güçlendirmeler her canlı saniyenin getirisini artırır.",
+      "upgrade": {
+        "mic": "Daha iyi mikrofon",
+        "light": "Halka ışık",
+        "cam": "4K kamera",
+        "crew": "Atıştırmalık ekibi",
+        "studio": "Stüdyo"
+      },
+      "skinsTitle": "Görünümler",
+      "skin": {
+        "classic": "Klasik",
+        "paper": "Kâğıt",
+        "neon": "Neon",
+        "synthwave": "Synthwave"
+      },
+      "wearing": "Kullanılıyor",
+      "wear": "Kullan",
+      "cost": "{{n}} jeton",
+      "skinBought": "{{name}} görünümü alındı",
+      "petTitle": "Evcil hayvanını besle",
+      "petToday": "Bugün {{cap}} atıştırmalıktan {{done}}",
+      "petButton": "Atıştırmalık · {{n}}",
+      "petFed": "{{pet}} bir atıştırmalık yedi",
+      "petNone": "Live Studio’da bir yayın evcil hayvanı çıkar, sonra ona burada istediğin zaman atıştırmalık al.",
+      "petHatch": "Live Studio’yu aç",
+      "sendTitle": "Jeton gönder",
+      "toPlaceholder": "@kullanıcıadı",
+      "amountPlaceholder": "Kaç tane",
+      "notePlaceholder": "Not (isteğe bağlı)",
+      "sendButton": "Gönder",
+      "sendMissing": "Kime ve kaç tane göndereceğini seç.",
+      "sent": "{{name}} kişisine {{coins}} jeton gönderildi",
+      "transferNotifications": "Transfer bildirimleri",
+      "fromLine": "{{name}} kişisinden",
+      "toLine": "{{name}} kişisine",
+      "boardTitle": "En iyi yayıncılar",
+      "boardEmpty": "Henüz kimse kazanmadı. Yayına geç ve ilk sen ol.",
+      "disclaimer": "StreamWich jetonları sadece eğlence içindir ve değeri yoktur. Kripto para değildir, cüzdanına asla dokunmaz; satın alınamaz, satılamaz veya bozdurulamaz. Sadece Riftn’de yayından gelir: biri izlerken saniyede bir jeton (yeni yayıncılar ilk 10 saatlik yayınlarında kimse izlemese de kazanır).",
+      "chipEarning": "Bu dakika +{{n}}",
+      "chipPaused": "Duraklatıldı",
+      "chipWaiting": "İzleyici bekleniyor",
+      "chipLabel": "StreamWich: {{coins}} jeton. {{line}}"
     }
   },
   "hideReply": {
@@ -23813,8 +23904,22 @@
       "cost": "Atıştırmalık başına puan",
       "rules": "Her izleyici günde en fazla 20 atıştırmalık verebilir. Puanların parasal değeri yoktur.",
       "requests": "İstekler panosunda hâlâ bekleyen isteklerin de onu besler: yumurtadan çıktıktan sonra her biri günde 1 atıştırmalık, günde en fazla 3.",
-      "feeders": "En çok besleyenler"
-    }
+      "feeders": "En çok besleyenler",
+      "chat": "Sohbet etmek de onu besler: Genel Sohbet’te veya bir grupta gönderdiğin her mesaj bir atıştırmalıktır (dakikada bir, günde en fazla 10). Herkes sohbette adının yanındaki ona dokunarak günde bir kez ödül verebilir; Arcade’de StreamWich jetonlarıyla ona atıştırmalık da alabilirsin."
+    },
+    "chat": {
+      "open": "{{pet}}, {{stage}} evcil hayvan",
+      "happy": "Mutlu",
+      "hungry": "Aç",
+      "asleep": "Uyuyor",
+      "treat": "Ödül ver",
+      "treated": "{{pet}} ödülü çok sevdi",
+      "treatedToday": "Bugün ödül verildi",
+      "alreadyToday": "Bugün {{pet}} için ödül verdin. Yarın tekrar gel.",
+      "signIn": "Ödül vermek için giriş yap",
+      "ownHint": "Buradaki mesajların onu besler: dakikada bir atıştırmalık, günde en fazla 10. Diğerleri dokunarak ödül verebilir."
+    },
+    "chatToday": "Bugünkü sohbet atıştırmalıkları: {{cap}} içinde {{done}}"
   },
   "dmTranslateOut": {
     "showMine": "Yazdığımı göster",
@@ -24003,7 +24108,10 @@
     "add": "Şarkı ekle",
     "cantUse": "Bu şarkı profilde kullanılamaz. Başka birini dene.",
     "play": "{{title}} çal",
-    "pause": "{{title}} duraklat"
+    "pause": "{{title}} duraklat",
+    "partRange": "Şarkının bölümü",
+    "partHint": "5 ile 60 saniye arasını seçmek için uçları sürükle",
+    "seek": "Şarkı konumu"
   },
   "binaryMetal": {
     "title": "Binary Metal",

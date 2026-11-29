@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 /**
  * Post Utility Menu Items
  * =======================
@@ -66,6 +67,8 @@ interface PostUtilityMenuItemsProps {
    * Moment editor with it. Leave out for paid, held or followers-only posts.
    */
   canShareToMoment?: boolean;
+  /** Rows that belong right under "Share to Moment" at the top (a video's Remix). */
+  afterShareToMoment?: ReactNode;
 }
 
 const ROW =
@@ -81,6 +84,7 @@ export function PostUtilityMenuItems({
   onClose,
   onActionBar = false,
   canShareToMoment = false,
+  afterShareToMoment,
 }: PostUtilityMenuItemsProps) {
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -113,6 +117,25 @@ export function PostUtilityMenuItems({
 
   return (
     <>
+      {/* First row: any public post can go on a Moment straight from its card; the server refuses private accounts' posts. */}
+      {canShareToMoment && !!tokenId && (
+        <button
+          onClick={() => {
+            onClose?.();
+            onBeforeNavigate?.();
+            const open = () => useStoriesStore.getState().openPostMoment(tokenId);
+            if (auth && !auth.isAuthenticated) auth.openLoginModal({ then: open });
+            else open();
+          }}
+          className={cn(ROW, 'text-white')}
+          data-share-to-moment
+        >
+          <MomentAdd className="w-5 h-5" />
+          {t('stories.shareToMoment', 'Share to Moment')}
+        </button>
+      )}
+      {afterShareToMoment}
+
       {onAskAI && (
         <button onClick={onAskAI} className={cn(ROW, 'text-white')}>
           <AssistantNavIcon className="w-5 h-5" /> {t('postOptions.aiOverview', 'AI overview')}
@@ -141,24 +164,6 @@ export function PostUtilityMenuItems({
         >
           <Pin className={cn('w-5 h-5', isPinned && 'fill-current')} />
           {isPinned ? t('postOptions.unpinPost', 'Unpin from your profile') : t('postOptions.pinPost', 'Pin to your profile')}
-        </button>
-      )}
-
-      {/* Any public post can go on a Moment; the server refuses private accounts' posts. */}
-      {canShareToMoment && !!tokenId && (
-        <button
-          onClick={() => {
-            onClose?.();
-            onBeforeNavigate?.();
-            const open = () => useStoriesStore.getState().openPostMoment(tokenId);
-            if (auth && !auth.isAuthenticated) auth.openLoginModal({ then: open });
-            else open();
-          }}
-          className={cn(ROW, 'text-white')}
-          data-share-to-moment
-        >
-          <MomentAdd className="w-5 h-5" />
-          {t('stories.shareToMoment', 'Share to Moment')}
         </button>
       )}
 

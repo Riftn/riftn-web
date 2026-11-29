@@ -24,6 +24,7 @@ import { createQuiz, isQuizDraftValid, type QuizDraft } from '@/lib/api/dehub/qu
 import { setPhotoTags as savePhotoTags, type PhotoTag } from '@/lib/api/dehub/photo-tags';
 import { mintPost, createPoll, getMintFee, getPostQuota, quotePostCharge, keepPostOffChain, AuthenticationError, PaymentRequiredError, UploadHttpError, type MintFeeQuoteResponse, type MintResponse, type PostQuotaStatus, type ShopLink } from '@/lib/api/dehub';
 import { videoEditsPayload, hasVideoEdits } from '../lib/video-edits';
+import { renderVideoTextOverlay } from '../lib/video-text';
 import { startDraftVideo, isDraftUsable, type DraftVideoUpload, type DraftVideoSnapshot } from '../lib/draft-video';
 import { usePostProcessingStore } from '@/store/postProcessingStore';
 // Cheap localStorage reads, no wallet stack — safe to import statically even
@@ -2278,6 +2279,7 @@ export function usePostForm(
               trimStart: media[0]?.trimStart,
               trimEnd: media[0]?.trimEnd,
               videoEdits: videoEditsPayload(media[0]?.videoEdits) ?? undefined,
+              videoOverlay: (await renderVideoTextOverlay(media[0]?.videoEdits?.texts, media[0]?.videoEdits?.textAspect ?? 9 / 16).catch(() => null)) ?? undefined,
             },
             (percent) => setUploadProgress(Math.max(55, Math.round(percent * 0.6))),
           );

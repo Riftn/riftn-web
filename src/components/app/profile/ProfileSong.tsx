@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Music2, Pause, Play } from 'lucide-react';
 import { getAudioPostPlaybackState, pauseAudioPost, useAudioPostPlayback } from '@/lib/audio-post-playback';
@@ -40,7 +40,12 @@ export function ProfileSongRow({ song, isOwn, autoStart = true }: { song: Song; 
   const ref = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
+  /** Where the bar is being dragged to, in seconds of the song. */
+  const [dragAt, setDragAt] = useState<number | null>(null);
+  const [now, setNow] = useState(song.start);
   const auto = useRef(false);
+  /** A jump asked for before the song had loaded: applied on loadedmetadata. */
+  const seekTarget = useRef<number | null>(null);
   const fade = useRef<number | null>(null);
   const corner = useAudioPostPlayback();
 
@@ -61,7 +66,7 @@ export function ProfileSongRow({ song, isOwn, autoStart = true }: { song: Song; 
     setPlaying(false);
   }, []);
 
-  const start = useCallback((byItself: boolean) => {
+  const start = useCallback((byItself: boolean, from?: number) => {
     const el = ref.current;
     if (!el) return;
     if (!byItself) {
@@ -72,7 +77,11 @@ export function ProfileSongRow({ song, isOwn, autoStart = true }: { song: Song; 
         if (m !== el && !m.paused && !m.muted) { try { m.pause(); } catch { /* released */ } }
       });
     }
-    if (el.currentTime < song.start || el.currentTime >= song.end - 0.25) {
+    if (from != null) {
+      seekTarget.current = from;
+      try { el.currentTime = from; } catch { /* not loaded: seeks on loadedmetadata */ }
+    } else if (el.currentTime < song.start || el.currentTime >= song.end - 0.25) {
+      seekTarget.current = null;
       try { el.currentTime = song.start; } catch { /* not loaded: seeks on loadedmetadata */ }
     }
     auto.current = byItself;
@@ -139,7 +148,8 @@ export function ProfileSongRow({ song, isOwn, autoStart = true }: { song: Song; 
     const el = ref.current;
     if (!el) return;
     const at = el.currentTime;
-    setProgress(Math.max(0, Math.min(1, (at - song.start) / (song.end - song.start))));
+    setNow(at);
+    if (dragAt == null) setProgress(Math.max(0, Math.min(1, (at - song.start) / (song.end - song.start))));
     // Soft ending at the end of the part.
     const left = song.end - at;
     if (left < FADE_OUT_S && left > 0 && fade.current == null) {
@@ -152,47 +162,108 @@ export function ProfileSongRow({ song, isOwn, autoStart = true }: { song: Song; 
     }
   };
 
+  // The bar under the row: drag (or tap) anywhere inside the picked part.
+  const partLen = Math.max(1, song.end - song.start);
+  const commitSeek = (at: number) => {
+    const el = ref.current;
+    setDragAt(null);
+    if (!el) return;
+    if (playing) {
+      try { el.currentTime = at; } catch { /* not seekable yet */ }
+    } else {
+      start(false, at);
+    }
+  };
+  const atPointer = (e: ReactPointerEvent<HTMLInputElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const k = box.width ? Math.max(0, Math.min(1, (e.clientX - box.left) / box.width)) : 0;
+    return song.start + k * partLen;
+  };
+  const shownAt = dragAt ?? (playing ? Math.max(song.start, Math.min(song.end, now)) : null);
+  const barValue = dragAt != null ? (dragAt - song.start) / partLen : progress;
+
   const label = playing
     ? t('profileSong.pause', { defaultValue: 'Pause {{title}}', title: song.title })
     : t('profileSong.play', { defaultValue: 'Play {{title}}', title: song.title });
 
   return (
-    <button
-      type="button"
+    <div
       data-profile-song
       data-playing={playing ? 'true' : 'false'}
-      aria-label={label}
-      aria-pressed={playing}
-      onClick={(e) => {
-        e.stopPropagation();
-        if (playing) pause(true);
-        else start(false);
-      }}
+      data-dragging={dragAt != null ? 'true' : undefined}
       className="text-white"
+      onClick={(e) => e.stopPropagation()}
     >
-      {song.artwork
-        ? <img src={song.artwork} alt="" className="ps-art" loading="lazy" />
-        : <span className="ps-art"><Music2 className="h-4 w-4" /></span>}
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-[14px] font-semibold text-white">{song.title}</span>
-        {song.artist && <span className="block truncate text-[12.5px] text-zinc-400">{song.artist}</span>}
-      </span>
-      {playing && <span className="ps-eq" aria-hidden><i /><i /><i /><i /></span>}
-      <span className="ps-btn" aria-hidden>{playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}</span>
-      <span className="ps-bar" aria-hidden style={{ transform: `scaleX(${progress})`, opacity: playing ? 1 : 0, transition: 'transform 260ms linear, opacity 200ms ease' }} />
+      <button
+        type="button"
+        className="ps-main"
+        aria-label={label}
+        aria-pressed={playing}
+        onClick={() => {
+          if (playing) pause(true);
+          else start(false);
+        }}
+      >
+        {song.artwork
+          ? <img src={song.artwork} alt="" className="ps-art" loading="lazy" />
+          : <span className="ps-art"><Music2 className="h-4 w-4" /></span>}
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[14px] font-semibold text-white">{song.title}</span>
+          {song.artist && <span className="block truncate text-[12.5px] text-zinc-400">{song.artist}</span>}
+        </span>
+        {playing && <span className="ps-eq" aria-hidden><i /><i /><i /><i /></span>}
+        <span className="ps-btn" aria-hidden>{playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}</span>
+      </button>
+      <div className="ps-scrub">
+        <input
+          type="range"
+          data-profile-song-bar
+          min={song.start}
+          max={song.end}
+          step={0.1}
+          value={dragAt ?? (song.start + progress * partLen)}
+          aria-label={t('profileSong.seek', { defaultValue: 'Song position' })}
+          aria-valuetext={clock(shownAt ?? song.start)}
+          style={{ ['--ps-fill' as string]: `${Math.round(Math.max(0, Math.min(1, barValue)) * 1000) / 10}%` }}
+          onPointerDown={(e) => {
+            // Taps on the track jump there too (iPhone Safari only moves the thumb).
+            try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* old browsers */ }
+            setDragAt(atPointer(e));
+          }}
+          onPointerMove={(e) => { if (dragAt != null) setDragAt(atPointer(e)); }}
+          onChange={(e) => {
+            const at = Number(e.currentTarget.value);
+            // Pointer drags commit on release; keys commit at once.
+            if (dragAt != null) setDragAt(at);
+            else commitSeek(at);
+          }}
+          onPointerUp={(e) => commitSeek(atPointer(e))}
+          onPointerCancel={() => setDragAt(null)}
+        />
+        {shownAt != null && <span className="ps-time" data-profile-song-time>{clock(shownAt)}</span>}
+      </div>
       <audio
         ref={ref}
         src={song.url}
         preload="none"
         onLoadedMetadata={(e) => {
           const el = e.currentTarget;
-          if (el.currentTime < song.start) { try { el.currentTime = song.start; } catch { /* not seekable yet */ } }
+          const target = seekTarget.current;
+          seekTarget.current = null;
+          if (target != null) { try { el.currentTime = target; } catch { /* not seekable yet */ } }
+          else if (el.currentTime < song.start) { try { el.currentTime = song.start; } catch { /* not seekable yet */ } }
         }}
         onTimeUpdate={onTime}
         onEnded={() => { pause(false); setProgress(0); }}
         onPause={() => setPlaying(false)}
         onPlay={() => setPlaying(true)}
       />
-    </button>
+    </div>
   );
+}
+
+/** "1:26" */
+function clock(seconds: number): string {
+  const s = Math.max(0, Math.round(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }

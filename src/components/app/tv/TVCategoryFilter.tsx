@@ -9,7 +9,14 @@
 
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
-import type { TVCategory, TVCountryFilter } from '@/lib/api/live-tv';
+import {
+  TV_FILTER_MOVIES,
+  TV_FILTER_SPORTS,
+  TV_FILTER_STARRED,
+  type TVCategory,
+  type TVCountryFilter,
+} from '@/lib/api/live-tv';
+import { Star } from 'lucide-react';
 import { SwipeableCarousel } from '@/components/app/SwipeableCarousel';
 
 import { formatCount } from '@/lib/format-count';
@@ -42,8 +49,20 @@ export function TVCategoryFilter({
                   : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'
               )}
             >
-              {/* Country names come from the channel data; only "All" is ours. */}
-              {cat.id === 'all' ? t('tv.filterAll') : cat.label}
+              {/* Country names come from the channel data; All and the pinned
+                  filters (Your channels, Movies, Sports) are ours. */}
+              {cat.id === TV_FILTER_STARRED && (
+                <Star className="inline-block w-3.5 h-3.5 mr-1 -mt-0.5 fill-current" aria-hidden />
+              )}
+              {cat.id === 'all'
+                ? t('tv.filterAll')
+                : cat.id === TV_FILTER_STARRED
+                  ? t('tv.filterYourChannels')
+                  : cat.id === TV_FILTER_MOVIES
+                    ? t('tv.filterMovies')
+                    : cat.id === TV_FILTER_SPORTS
+                      ? t('tv.filterSports')
+                      : cat.label}
               {cat.id !== 'all' && (
                 <span className={cn(
                   'ml-1 text-[10px]',
