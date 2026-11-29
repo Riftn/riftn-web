@@ -23,6 +23,7 @@
  */
 import type { WhipSession } from '@/lib/livepeer/whip';
 import { createLogger } from '@/lib/logger';
+import { startFrameClock } from '@/lib/studio/frame-clock';
 
 const logger = createLogger('GuestMixer');
 
@@ -182,7 +183,7 @@ export function createGuestMixer(): GuestMixer {
   let previewStream: MediaStream | null = null;
   let hostEl: HTMLVideoElement | null = null;
   const guestEls = new Map<string, { track: MediaStreamTrack; el: HTMLVideoElement }>();
-  let timer = 0;
+  let stopClock: (() => void) | null = null;
 
   let audioCtx: AudioContext | null = null;
   let mixOut: MediaStreamAudioDestinationNode | null = null;
@@ -337,7 +338,8 @@ export function createGuestMixer(): GuestMixer {
       wireHostAudio();
       syncGuestMedia();
       draw();
-      timer = window.setInterval(draw, 1000 / FRAME_RATE);
+      // Worker clock: keeps the mix at full rate while the host is on another tab.
+      stopClock = startFrameClock(FRAME_RATE, draw);
       try {
         await send(inner);
       } catch (error) {
@@ -355,7 +357,8 @@ export function createGuestMixer(): GuestMixer {
     async stop() {
       if (!active) return;
       active = false;
-      window.clearInterval(timer);
+      stopClock?.();
+      stopClock = null;
       try {
         await send(inner);
       } catch (error) {

@@ -38,6 +38,8 @@
     "brightness": "Brightness"
   },
   "ownKeys": {
+    "showProviders": "Show AI providers ({{count}})",
+    "hideProviders": "Hide AI providers",
     "working": "Working",
     "invalid": "Rejected, replace it",
     "noCredit": "Out of credit",
