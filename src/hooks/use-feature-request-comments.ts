@@ -19,7 +19,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { getAccountSummaries, getAccountSummariesByUsernames, type CommentLikersResponse } from '@/lib/api/dehub';
 import type { AccountSummary } from '@/lib/api/dehub/users';
-import { ensureFreshToken } from '@/lib/api/dehub/core';
+import { apiCall, ensureFreshToken } from '@/lib/api/dehub/core';
 import { dehubAuthHeaders } from '@/lib/ai-invoke';
 import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import type { PostReaction } from '@/lib/reactions';
@@ -192,6 +192,15 @@ const ASSISTANT_MENTION_RE = /(^|[^a-zA-Z0-9_])@assistant(?![a-zA-Z0-9_])/i;
  */
 async function requestAssistantReply(commentId: string): Promise<void> {
   await ensureFreshToken();
+  // "@assistant add this to requests" (in any wording) is filed by the API,
+  // which also writes the reply. Anything else gets the normal answer below.
+  const filed = await apiCall<{ handled?: boolean }>('/api/assistant-requests/board-mention', {
+    method: 'POST',
+    body: { commentId },
+    requiresAuth: true,
+    timeoutMs: 60_000,
+  }).catch(() => null);
+  if (filed?.handled) return;
   const { error } = await supabase.functions.invoke('feature-request-assistant', {
     body: { commentId },
     headers: dehubAuthHeaders(),
