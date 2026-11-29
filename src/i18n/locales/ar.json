@@ -38,6 +38,8 @@
     "brightness": "السطوع"
   },
   "ownKeys": {
+    "showProviders": "إظهار مزودي الذكاء الاصطناعي ({{count}})",
+    "hideProviders": "إخفاء مزودي الذكاء الاصطناعي",
     "working": "يعمل",
     "invalid": "مرفوض، استبدله",
     "noCredit": "نفد الرصيد",

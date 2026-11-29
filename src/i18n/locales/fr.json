@@ -38,6 +38,8 @@
     "brightness": "Luminosité"
   },
   "ownKeys": {
+    "showProviders": "Afficher les fournisseurs d'IA ({{count}})",
+    "hideProviders": "Masquer les fournisseurs d'IA",
     "working": "En cours",
     "invalid": "Rejeté, remplacez-le",
     "noCredit": "Crédit épuisé",

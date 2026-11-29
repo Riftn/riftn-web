@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 import { Smile } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { EmojiPanel } from '@/components/app/emoji/EmojiPanel';
 
 interface EmojiPickerProps {
@@ -22,8 +23,10 @@ export function EmojiPicker({ onEmojiSelect, label, overVideo }: EmojiPickerProp
           size="icon"
           aria-label={label}
           data-keep-dark={overVideo ? '' : undefined}
-          className="h-8 w-8 shrink-0 text-current hover:text-current hover:bg-current/10"
+          className={cn("h-8 w-8 shrink-0 hover:text-white", overVideo ? "text-white hover:bg-white/10" : "text-zinc-400 hover:bg-zinc-700")}
         >
+          {/* Same ink as the mic beside it: text-current picked up the
+              page ink, near-black on desktop dark themes. */}
           <Smile className="w-5 h-5" />
         </Button>
       </PopoverTrigger>

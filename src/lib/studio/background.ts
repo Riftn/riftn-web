@@ -33,6 +33,7 @@
 
 import { createLogger } from '@/lib/logger';
 import type { PersonSegmenter } from './segmenter';
+import { startFrameClock } from './frame-clock';
 
 const logger = createLogger('CameraBackground');
 
@@ -658,16 +659,18 @@ export async function startBackgroundStage(
   // A floor under the pump, as in the camera looks: if frame callbacks stop
   // (a paused source, a throttled tab) the output keeps moving, slowly,
   // rather than freezing. Skips itself while the pump is healthy.
-  const watchdog = window.setInterval(() => {
-    if (performance.now() - lastDrawAt > 200) drawFrame();
-  }, 250);
+  // In a background tab the pump stops; a worker clock fills in at full rate
+  // (frame-clock.ts) rather than a throttled once-a-second floor.
+  const stopClock = startFrameClock(frameRate, () => {
+    if (performance.now() - lastDrawAt > 1.5 * frameIntervalMs) drawFrame();
+  });
 
   drawFrame();
   const stream = canvas.captureStream(frameRate);
   const track = stream.getVideoTracks()[0];
   if (!track) {
     stopped = true;
-    window.clearInterval(watchdog);
+    stopClock();
     window.clearTimeout(timerHandle);
     video.srcObject = null;
     throw new Error('The background canvas produced no video track.');
@@ -696,7 +699,7 @@ export async function startBackgroundStage(
     stop: () => {
       if (stopped) return;
       stopped = true;
-      window.clearInterval(watchdog);
+      stopClock();
       window.clearTimeout(timerHandle);
       if (frameHandle && typeof pumpVideo.cancelVideoFrameCallback === 'function') {
         pumpVideo.cancelVideoFrameCallback(frameHandle);
