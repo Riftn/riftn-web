@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-// @ts-expect-error plain ES module vendored under public/
 import { Walker } from '../../public/jungle-game/src/player/controller.js';
 
 /* Flat ground, a straight trail, no corridor limit: only the input mapping is
