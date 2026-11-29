@@ -290,7 +290,6 @@ export async function mintPost(
       formData.append('trimEnd', String(params.trimEnd));
     }
     if (params.videoEdits) formData.append('videoEdits', JSON.stringify(params.videoEdits));
-    if (params.videoOverlay) formData.append('videoOverlay', params.videoOverlay, 'video-text.png');
   }
 
   if (params.destruct) {
@@ -388,6 +387,11 @@ export async function mintPost(
 
   if (params.thumbnail) {
     formData.append('file', params.thumbnail, 'thumbnail.jpg');
+  }
+  // After the thumbnail: a server that does not know the text layer yet
+  // keeps reading the thumbnail where it always has.
+  if (params.videoOverlay && params.draftVideoId && !params.quotedTokenId) {
+    formData.append('videoOverlay', params.videoOverlay, 'video-text.png');
   }
   if (params.articleBody) {
     if (params.articleImage) formData.append('file', params.articleImage);
