@@ -26,6 +26,19 @@ export interface ChatPref {
   translateOutAt?: string | null;
   /** Reactions to your lines you haven't seen; cleared when you open the chat. */
   reactions?: ChatReactionSummary | null;
+  /** Your own photo behind this chat (only you see it), or null for the theme. */
+  background?: ChatBackground | null;
+}
+
+/**
+ * A photo behind one chat. `scale` is the zoom (1 = just covers the chat);
+ * `x`/`y` move it, in percent of the chat's size (see ChatBackgroundLayer).
+ */
+export interface ChatBackground {
+  url: string;
+  scale: number;
+  x: number;
+  y: number;
 }
 
 /**
@@ -52,6 +65,8 @@ export interface ChatPrefPatch {
   translateOut?: boolean;
   /** You opened the chat: clear its waiting reactions. */
   seenReactions?: true;
+  /** Your own photo behind this chat, or null to go back to the theme. */
+  background?: ChatBackground | null;
 }
 
 export async function getChatPrefs(): Promise<ChatPref[]> {

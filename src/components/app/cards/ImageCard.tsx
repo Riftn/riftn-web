@@ -1025,6 +1025,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
     handleTranslate,
     handleShowOriginal,
     sourceLang,
+    textLang,
     isTooShort: nothingToTranslate,
   } = useTranslation(descriptionText, true, viewRef, true);
   // Glass rails show the caption in the panel beside the photo: same
@@ -1042,6 +1043,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
     onTranslate: handleTranslate,
     onShowOriginal: handleShowOriginal,
     sourceLang,
+    textLang,
   };
   const { isLoading: isTranslating, error: translationError, result: translationResult, translateImage, clearResult } = useImageTranslation();
 

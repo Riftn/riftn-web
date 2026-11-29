@@ -90,6 +90,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { ownKeyHeaders } from '@/lib/api/dehub/own-key-headers';
 import { AI_STYLE_OPTIONS } from '@/constants/ai-styles.constants';
 import { TranslatableText, useTranslation } from '../TranslatableText';
+import { DontTranslateLink } from '@/components/app/DontTranslateLink';
+import { baseLanguage } from '@/lib/read-languages';
 import { BannedAccountNotice } from '@/components/app/BannedAccountNotice';
 import { useBannedAccount } from '@/hooks/use-banned-account';
 import { DehubLinkEmbeds, useDehubLinks } from '@/components/app/cards/DehubLinkEmbedsLazy';
@@ -311,6 +313,12 @@ function useStableCallback<A extends unknown[], R>(fn: (...args: A) => R): (...a
  */
 function isAuthorThreadRoot(comment: Comment, authorAddress?: string | null): boolean {
   return !!authorAddress && !comment.replyToId && comment.address?.toLowerCase() === authorAddress.toLowerCase();
+}
+
+/** A comment's language is known and is not the reader's: offer Translate under it. */
+function isOtherLanguage(lang: string | null | undefined, readerLang: string): boolean {
+  if (!lang || ['auto', 'und', 'unknown'].includes(lang)) return false;
+  return baseLanguage(lang) !== baseLanguage(readerLang);
 }
 
 // How many replies a thread shows before it needs a tap to open up.
@@ -875,23 +883,38 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
                 />
               </div>
             )}
-            {/* No Translate button on the row — that is in the menu. The row
-                only says what happened: translating, or translated with the
-                way back. */}
+            {/* A comment or reply in another language offers a small Translate
+                under it; translated, it offers the way back and "Don't
+                translate <language>". The menu keeps Translate for any line. */}
             {canTranslate && (translation.isLoading || translation.isTranslated) && (
               translation.isLoading ? (
                 <span className="mt-0.5 flex items-center gap-1 text-xs text-white/60" role="status">
                   <Loader2 className="w-3 h-3 animate-spin" />{i18n.t('common.translating')}
                 </span>
               ) : (
-                <button
-                  type="button"
-                  onClick={translation.handleShowOriginal}
-                  className="mt-0.5 flex items-center gap-1 text-xs text-white/60 hover:text-white transition-colors"
-                >
-                  <RotateCcw className="w-3 h-3" />{i18n.t('common.showOriginal')}
-                </button>
+                <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <button
+                    type="button"
+                    data-comment-translate="original"
+                    onClick={translation.handleShowOriginal}
+                    className="flex items-center gap-1 text-xs text-white/60 hover:text-white transition-colors"
+                  >
+                    <RotateCcw className="w-3 h-3" />{i18n.t('common.showOriginal')}
+                  </button>
+                  <DontTranslateLink lang={translation.textLang} readerLang={translation.userLang} />
+                </span>
               )
+            )}
+            {canTranslate && !isOwnComment && !isPending && !translation.isLoading && !translation.isTranslated
+              && isOtherLanguage(translation.textLang, translation.userLang) && (
+              <button
+                type="button"
+                data-comment-translate="offer"
+                onClick={(e) => { e.stopPropagation(); void translation.handleTranslate(); }}
+                className="mt-0.5 flex w-fit items-center gap-1 text-xs text-white/60 hover:text-white transition-colors"
+              >
+                <Languages className="w-3 h-3" />{i18n.t('comments.translate')}
+              </button>
             )}
             <DehubLinkEmbeds links={commentLinks} />
             <FeedLinkPreviews text={commentBody} />

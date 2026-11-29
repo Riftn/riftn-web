@@ -322,6 +322,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
     handleTranslate,
     handleShowOriginal,
     sourceLang,
+    textLang,
     isTooShort: nothingToTranslate,
   } = useTranslation(post.content, true, viewRef, true);
 
@@ -898,6 +899,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
             onTranslate: handleTranslate,
             onShowOriginal: handleShowOriginal,
             sourceLang,
+            textLang,
           }}
         />
 

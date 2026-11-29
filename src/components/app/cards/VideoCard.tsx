@@ -1071,6 +1071,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
     handleTranslate: handleVideoTranslate,
     handleShowOriginal: handleVideoShowOriginal,
     sourceLang: videoSourceLang,
+    textLang: videoTextLang,
     isTooShort: nothingToTranslate,
   } = useTranslation(videoText, true, containerRef, true);
   // Glass rails show the caption in the panel beside the video, so they need
@@ -1088,6 +1089,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
     onTranslate: handleVideoTranslate,
     onShowOriginal: handleVideoShowOriginal,
     sourceLang: videoSourceLang,
+    textLang: videoTextLang,
   };
 
   // Repost handler

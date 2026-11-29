@@ -7,7 +7,8 @@
 
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ExternalLink } from 'lucide-react';
+import { useState } from 'react';
+import { ExternalLink, Image as ImageIcon } from 'lucide-react';
 import ArrowLeft from '@/components/ui/cut-icons/back';
 import Users from '@/components/ui/cut-icons/communities';
 import Megaphone from '@/components/ui/cut-icons/advertising';
@@ -16,6 +17,10 @@ import { useIsCommunityMember, isMembershipLoading, type Community } from '@/hoo
 import { isEffectivelyActive } from '@/hooks/use-community-admin';
 import { communityKindOf } from '@/lib/community-kinds';
 import { storageImage, deviceWidth } from '@/lib/media-url';
+import { useChatPrefs } from '@/hooks/use-chat-prefs';
+import { roomChatId } from '@/lib/api/dehub/chat-prefs';
+import { useAuth } from '@/contexts/AuthContext';
+import { ChatBackgroundEditor, ChatBackgroundLayer } from '@/components/app/chat/ChatBackground';
 
 import { formatCount } from '@/lib/format-count';
 export function RoomChatPane({ community, onBack }: { community: Community; onBack: () => void }) {
@@ -27,6 +32,12 @@ export function RoomChatPane({ community, onBack }: { community: Community; onBa
   const kind = communityKindOf(community);
   const KindIcon = kind === 'channel' ? Megaphone : Users;
   const pageUrl = `/app/communities/${community.slug}`;
+  // Your own photo behind this chat. Only you see it.
+  const { isAuthenticated } = useAuth();
+  const { byId: chatPrefs, update: updateChatPref } = useChatPrefs();
+  const prefId = roomChatId(community.id);
+  const background = chatPrefs.get(prefId)?.background ?? null;
+  const [editingBackground, setEditingBackground] = useState(false);
 
   return (
     <div data-room-chat-pane={kind} className="flex h-full min-h-0 flex-col">
@@ -56,6 +67,18 @@ export function RoomChatPane({ community, onBack }: { community: Community; onBa
             </span>
           </span>
         </button>
+        {isAuthenticated && (
+          <button
+            type="button"
+            data-room-chat-background
+            onClick={() => setEditingBackground(true)}
+            title={t('chatBackground.menu', 'Background')}
+            aria-label={t('chatBackground.menu', 'Background')}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-zinc-400 hover:bg-white/[0.06] hover:text-white"
+          >
+            <ImageIcon className="h-4 w-4" />
+          </button>
+        )}
         <button
           type="button"
           onClick={() => navigate(pageUrl)}
@@ -66,7 +89,8 @@ export function RoomChatPane({ community, onBack }: { community: Community; onBa
           <ExternalLink className="h-4 w-4" />
         </button>
       </div>
-      <div className="min-h-0 flex-1">
+      <div className="relative isolate min-h-0 flex-1">
+        <ChatBackgroundLayer background={background} />
         <CommunityChat
           key={community.id}
           fill
@@ -78,6 +102,12 @@ export function RoomChatPane({ community, onBack }: { community: Community; onBa
           onJoin={() => navigate(`${pageUrl}?tab=chat`)}
         />
       </div>
+      <ChatBackgroundEditor
+        open={editingBackground}
+        onOpenChange={setEditingBackground}
+        current={background}
+        onSave={(patch) => updateChatPref(prefId, patch)}
+      />
     </div>
   );
 }

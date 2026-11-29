@@ -25,7 +25,8 @@ import Languages from "@/components/ui/cut-icons/language";
 
 import { supabase } from '@/integrations/supabase/client';
 import { autoTranslateEnabled, setAutoTranslateEnabled, subscribeAutoTranslate } from '@/lib/auto-translate-setting';
-import { chatLineIsForeign, chatLineMatchesLanguage } from '@/lib/chat-language-hint';
+import { chatLineIsForeign, chatLineLanguage, chatLineMatchesLanguage } from '@/lib/chat-language-hint';
+import { getReadLanguages, isReadLanguage, subscribeReadLanguages } from '@/lib/read-languages';
 import { takeAutoTranslateSlot } from '@/lib/auto-translate-budget';
 import { useUserLanguage, LANGUAGE_NAMES } from '@/hooks/use-user-language';
 import { recordTickerSearch } from '@/lib/ticker-search-tracker';
@@ -563,7 +564,7 @@ function linkChatMentions(parts: ReactNode[]): ReactNode[] {
 // grows with every translated post scrolled past (same idiom as
 // lib/language-detection-cache.ts).
 const MAX_TRANSLATION_CACHE = 500;
-const translationCache = new Map<string, { translated: string; sourceLang: string }>();
+const translationCache = new Map<string, CachedTranslation>();
 
 // ...and mirrored into localStorage, so it also survives a reload.
 //
@@ -582,7 +583,8 @@ const LEGACY_TRANSLATION_STORE_KEYS = ['dehub-translation-cache-v1', 'dehub-tran
 // shares that budget with everything else the app keeps there.
 const MAX_PERSISTED_TRANSLATIONS = 300;
 
-type CachedTranslation = { translated: string; sourceLang: string };
+/** `lang` is the language the translator heard, even on text too short to trust it for a label. */
+type CachedTranslation = { translated: string; sourceLang: string; lang?: string };
 
 function loadPersistedTranslations(): void {
   try {
@@ -895,6 +897,18 @@ export function looksLikeReaderLanguage(text: string, readerLang: string): boole
   return ownHits >= 2 && ownHits / tokens.length >= 0.15 && ownHits >= otherHits * 2;
 }
 
+/**
+ * The language a line plainly reads as, judged on the device: its script, or
+ * for Latin text the small words only one language uses. Null when it does not
+ * say. Used to skip "Languages I read" without asking the server, and to offer
+ * Translate under a reply that is not in the reader's language.
+ */
+export function guessTextLanguage(text: string): string | null {
+  const script = detectNonLatinScript(text);
+  if (script) return isLatinText(text) ? null : script;
+  return chatLineLanguage(text);
+}
+
 // ============================================================================
 // Shared Translation Context
 // Allows multiple TranslatableText components to sync: when one triggers
@@ -990,8 +1004,13 @@ export function useTranslation(
   const [isTranslated, setIsTranslated] = useState(false);
   const [translatedText, setTranslatedText] = useState('');
   const [sourceLang, setSourceLang] = useState<string | null>(null);
+  // What the translator heard, even on a line too short to label with it.
+  // Drives "Don't translate <language>" and the "Languages I read" skip.
+  const [heardLang, setHeardLang] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const readLanguages = useSyncExternalStore(subscribeReadLanguages, getReadLanguages);
+  const guessedLang = useMemo(() => guessTextLanguage(text), [text]);
 
   // Whether a request is out, tracked in a ref rather than read off `isLoading`.
   //
@@ -1014,6 +1033,7 @@ export function useTranslation(
     setIsTranslated(false);
     setTranslatedText('');
     setSourceLang(null);
+    setHeardLang(null);
     setIsLoading(false);
     setError(null);
     return () => { generationRef.current += 1; };
@@ -1060,15 +1080,20 @@ export function useTranslation(
         const alreadyInLanguage = isChat && inTargetLanguage(cached.sourceLang);
         if (!isChat || silent || alreadyInLanguage) {
           setSourceLang(alreadyInLanguage ? targetLang : cached.sourceLang);
+          if (!isChat || alreadyInLanguage) setHeardLang(targetLang);
           if (isChat) showChatNoOp(alreadyInLanguage);
           return;
         }
         translationCache.delete(cacheKey);
         schedulePersist();
       } else {
+        const heard = cached.lang || (cached.sourceLang !== 'unknown' ? cached.sourceLang : null) || guessTextLanguage(text);
         setError(null);
-        setTranslatedText(cached.translated);
         setSourceLang(cached.sourceLang);
+        setHeardLang(heard);
+        // Auto-translate leaves a language the reader reads as written.
+        if (silent && isReadLanguage(heard)) return;
+        setTranslatedText(cached.translated);
         setIsTranslated(true);
         return;
       }
@@ -1115,15 +1140,22 @@ export function useTranslation(
         if (!isChat || silent || alreadyInLanguage) cacheTranslation(cacheKey, { translated, sourceLang: source });
         if (current()) {
           setSourceLang(source);
+          // Nothing to translate: stop offering Translate for it.
+          if (data.sameLanguage === true || alreadyInLanguage) setHeardLang(targetLang);
           if (isChat) showChatNoOp(alreadyInLanguage);
         }
         return;
       }
 
-      cacheTranslation(cacheKey, { translated, sourceLang: detected });
+      const heard = reported && !['auto', 'und'].includes(reported) ? reported : guessTextLanguage(text);
+      cacheTranslation(cacheKey, { translated, sourceLang: detected, ...(heard ? { lang: heard } : {}) });
       if (!current()) return;
-      setTranslatedText(translated);
       setSourceLang(detected);
+      setHeardLang(heard);
+      // A language on the reader's "Languages I read" list stays as written
+      // unless they ask. The translation is kept, so asking is instant.
+      if (silent && isReadLanguage(heard)) return;
+      setTranslatedText(translated);
       setIsTranslated(true);
     } catch (err) {
       console.error('[Translate] Translation failed:', err);
@@ -1188,6 +1220,10 @@ export function useTranslation(
     const key = `${text}-${userLang}`;
     if (autoDoneRef.current === key) return;
 
+    // Written in a language the reader reads ("Languages I read"): leave it.
+    // Not marked done, so taking the language off the list translates it.
+    if (readLanguages.length && isReadLanguage(guessedLang)) return;
+
     // Already in the reader's language: nothing to ask the server.
     if (looksLikeReaderLanguage(text, userLang)) {
       autoDoneRef.current = key;
@@ -1217,13 +1253,28 @@ export function useTranslation(
       autoDoneRef.current = key;
       return translateRef.current(true);
     });
-  }, [text, userLang, isTooShort, auto, autoEnabled, nearScreen, nearRef]);
+  }, [text, userLang, isTooShort, auto, autoEnabled, nearScreen, nearRef, readLanguages, guessedLang]);
+
+  // "Don't translate <language>" (or the settings list) took this line's
+  // language: every line on screen in it goes back to the original at once.
+  useEffect(() => {
+    if (isTranslated && isReadLanguage(heardLang)) {
+      generationRef.current += 1;
+      inFlightRef.current = false;
+      autoDoneRef.current = `${text}-${userLang}`;
+      setIsTranslated(false);
+    }
+    // Only a change to the list should undo a translation the reader asked for.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [readLanguages]);
 
   return {
     userLang,
     isTranslated,
     translatedText,
     sourceLang,
+    /** The language the text is in, as far as it is known (also on short text). */
+    textLang: heardLang || guessedLang,
     isLoading,
     error,
     isTooShort,

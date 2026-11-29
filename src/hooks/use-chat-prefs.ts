@@ -26,6 +26,7 @@ function applyPatch(prev: ChatPref | undefined, id: string, patch: ChatPrefPatch
     ...(patch.encrypted !== undefined ? { encryptedAt: patch.encrypted ? now : null } : {}),
     ...(patch.translateOut !== undefined ? { translateOutAt: patch.translateOut ? now : null } : {}),
     ...(patch.seenReactions ? { reactions: null } : {}),
+    ...(patch.background !== undefined ? { background: patch.background } : {}),
     ...(patch.mutedUntil !== undefined ? { mutedUntil: patch.mutedUntil === 'forever' ? FOREVER : patch.mutedUntil } : {}),
   };
 }

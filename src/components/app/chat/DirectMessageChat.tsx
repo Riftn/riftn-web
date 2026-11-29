@@ -62,6 +62,7 @@ import { DmViewOncePhoto } from './DmViewOncePhoto';
 import { OpenedBubble } from './OpenedMarker';
 import { DmUndecryptableMessages } from './DmLockedState';
 import { useChatPrefs } from '@/hooks/use-chat-prefs';
+import { ChatBackgroundEditor, ChatBackgroundLayer } from '@/components/app/chat/ChatBackground';
 import { DehubLinkEmbed } from '@/components/app/cards/DehubLinkEmbed';
 import { AssetRefCards, useAssetRefsInText } from '@/components/app/cards/AssetRefCards';
 import { MomentReplyPreview } from './MomentReplyPreview';
@@ -2224,6 +2225,9 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
   const hasUndecryptable = encryptionStatus !== 'ready'
     && messages.some(m => m.undecryptable && !m.isDeleted);
   const { byId: chatPrefsById, update: updateChatPref } = useChatPrefs();
+  // Your own photo behind this chat (Chat options > Background). Only you see it.
+  const chatBackground = chatPrefsById.get(conversation.id)?.background ?? null;
+  const [showBackgroundEditor, setShowBackgroundEditor] = useState(false);
   const canToggleEncryption = !isGroupChat && /^[0-9a-f]{24}$/i.test(conversation.id || '');
   const chatEncrypted = canToggleEncryption && !!chatPrefsById.get(conversation.id)?.encryptedAt;
   // "Send in their language": your lines go out translated into the language
@@ -3537,6 +3541,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
               {...options}
               onToggleEncryption={canToggleEncryption ? toggleEncryption : undefined}
               onToggleTranslateOut={canTranslateOut ? toggleTranslateOut : undefined}
+              onBackground={() => setShowBackgroundEditor(true)}
               isBlocked={isBlocked}
               onBlock={handleToggleBlock}
               onDelete={() => setShowDeleteDialog(true)}
@@ -3554,6 +3559,13 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
           </>
         ) : (
           <>
+        <DropdownMenuItem
+          className="text-zinc-300 focus:text-white focus:bg-zinc-700 cursor-pointer"
+          onClick={() => setShowBackgroundEditor(true)}
+          data-chat-menu-background
+        >
+          <ImageIcon className="w-4 h-4 mr-2" />{tr('chatBackground.menu', { defaultValue: 'Background' })}
+        </DropdownMenuItem>
         <DropdownMenuItem
           className="text-zinc-300 focus:text-white focus:bg-zinc-700 cursor-pointer"
           onClick={handleToggleBlock}
@@ -3858,12 +3870,13 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
             <RefreshCw className="w-3 h-3 mr-2" />{_copy("copy.df0fe9e00d35", { defaultValue: "Try Again" })}</Button>
         </div>
       ) : (
-        <div className="relative flex-1 min-h-0 flex flex-col">
+        <div className="relative isolate flex-1 min-h-0 flex flex-col">
+        <ChatBackgroundLayer background={chatBackground} />
         <div
           ref={scrollContainerRef}
           onScroll={handleScroll}
           onPointerDown={dismissKeyboard}
-          data-chat-wallpaper={cozy ? '' : undefined}
+          data-chat-wallpaper={cozy && !chatBackground ? '' : undefined}
           className="flex-1 min-h-0 chat-text-zone overflow-y-auto px-4"
         >
           <div className={cozy ? 'mx-auto w-full max-w-[47.5rem]' : 'contents'}>
@@ -4054,6 +4067,13 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
           onUpdated={() => {}}
         />
       )}
+
+      <ChatBackgroundEditor
+        open={showBackgroundEditor}
+        onOpenChange={setShowBackgroundEditor}
+        current={chatBackground}
+        onSave={(patch) => updateChatPref(conversation.id, patch)}
+      />
 
 
       {/* DM Tip Dialog */}

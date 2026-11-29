@@ -181,6 +181,7 @@ import { FollowRequestsDrawer } from '@/components/app/profile/FollowRequestsDra
 import dehubCoin from '@/assets/dehub-coin.png';
 import { useUserLanguage } from '@/hooks/use-user-language';
 import { SUPPORTED_LANGUAGES } from '@/i18n';
+import { ReadLanguagesSetting } from '@/components/app/settings/ReadLanguagesSetting';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 
@@ -2840,6 +2841,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
             description={t('settings.languageDesc')}
             action={<LanguageSelector />}
           />
+          <ReadLanguagesSetting />
           <GettingStartedSetting />
           <DesktopAppSetting />
         </div>
