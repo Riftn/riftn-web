@@ -3153,7 +3153,19 @@
     "retryCount_one": "أعد المحاولة (بقيت {{count}} محاولات)",
     "retryCount_other": "أعد المحاولة (بقيت {{count}} محاولات)",
     "liveChat": "دردشة مباشرة",
-    "title": "تلفزيون"
+    "title": "تلفزيون",
+    "filterYourChannels": "قنواتك",
+    "filterMovies": "أفلام",
+    "filterSports": "رياضة",
+    "starChannel": "أضف {{name}} إلى قنواتك",
+    "unstarChannel": "أزل {{name}} من قنواتك",
+    "pairPrompt": "تشاهد على التلفاز؟ سجّل الدخول برمز من هاتفك.",
+    "pairShowCode": "اعرض الرمز",
+    "pairTitle": "سجّل الدخول على هذا التلفاز",
+    "pairSteps": "على هاتفك، امسح الرمز أو افتح riftn.com/link، أو اذهب إلى الإعدادات > تسجيل الدخول على تلفاز في تطبيق Riftn، وأدخل:",
+    "pairSigningIn": "جارٍ تسجيل الدخول…",
+    "pairRetry": "احصل على رمز",
+    "pairNewCodeIn": "رمز جديد بعد {{seconds}} ث"
   },
   "buyCoins": {
     "title": "شراء عملات",

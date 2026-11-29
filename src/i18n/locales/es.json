@@ -3137,7 +3137,19 @@
     "retryCount_one": "Reintentar (queda {{count}})",
     "retryCount_other": "Reintentar (quedan {{count}})",
     "liveChat": "Chat en directo",
-    "title": "TV"
+    "title": "TV",
+    "filterYourChannels": "Tus canales",
+    "filterMovies": "Películas",
+    "filterSports": "Deportes",
+    "starChannel": "Añadir {{name}} a Tus canales",
+    "unstarChannel": "Quitar {{name}} de Tus canales",
+    "pairPrompt": "¿Lo ves en una TV? Inicia sesión con un código desde tu móvil.",
+    "pairShowCode": "Mostrar código",
+    "pairTitle": "Inicia sesión en esta TV",
+    "pairSteps": "En tu móvil, escanea el código o abre riftn.com/link, o ve a Ajustes > Iniciar sesión en una TV en la app de Riftn, e introduce:",
+    "pairSigningIn": "Iniciando sesión…",
+    "pairRetry": "Obtener código",
+    "pairNewCodeIn": "Nuevo código en {{seconds}} s"
   },
   "buyCoins": {
     "title": "Comprar monedas",

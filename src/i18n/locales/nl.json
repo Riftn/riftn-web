@@ -3326,7 +3326,19 @@
     "retryCount_one": "Opnieuw proberen ({{count}} resterend)",
     "retryCount_other": "Opnieuw proberen ({{count}} resterend)",
     "liveChat": "Livechat",
-    "title": "TV"
+    "title": "TV",
+    "filterYourChannels": "Jouw zenders",
+    "filterMovies": "Films",
+    "filterSports": "Sport",
+    "starChannel": "{{name}} toevoegen aan Jouw zenders",
+    "unstarChannel": "{{name}} verwijderen uit Jouw zenders",
+    "pairPrompt": "Kijk je op een tv? Log in met een code vanaf je telefoon.",
+    "pairShowCode": "Code tonen",
+    "pairTitle": "Log in op deze tv",
+    "pairSteps": "Scan op je telefoon de code of open riftn.com/link, of ga in de Riftn-app naar Instellingen > Inloggen op een tv, en vul in:",
+    "pairSigningIn": "Inloggen…",
+    "pairRetry": "Code ophalen",
+    "pairNewCodeIn": "Nieuwe code over {{seconds}} s"
   },
   "buyCoins": {
     "title": "Munten kopen",

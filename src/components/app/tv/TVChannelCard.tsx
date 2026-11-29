@@ -16,7 +16,8 @@ import { useRef, useEffect, useState, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
 import { releaseAfterPictureInPicture } from '@/lib/picture-in-picture';
 import { usePictureInPicture } from '@/hooks/use-picture-in-picture';
-import { Loader2, RotateCcw, Minimize, PictureInPicture2 } from "lucide-react";
+import { Loader2, RotateCcw, Minimize, PictureInPicture2, Star } from "lucide-react";
+import { toggleChannelStar, useStarredChannelIds } from '@/lib/tv-starred';
 import Volume2 from "@/components/ui/cut-icons/volume";
 import VolumeX from "@/components/ui/cut-icons/mute";
 import Maximize from "@/components/ui/cut-icons/fullscreen";
@@ -458,6 +459,7 @@ export function TVChannelCard({ channel }: TVChannelCardProps) {
   }, [channel.id, retryCount]);
   
   const countryFlag = getCountryFlag(channel.country);
+  const starred = useStarredChannelIds().includes(channel.id);
   const canRetry = retryCount < MAX_RETRIES;
   const isActive = isPlaying || isPaused;
   
@@ -668,6 +670,25 @@ export function TVChannelCard({ channel }: TVChannelCardProps) {
             </span>
           </div>
         </div>
+
+        {/* Star: adds the channel to "Your channels" at the front of the strip. */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            toggleChannelStar(channel.id);
+          }}
+          aria-pressed={starred}
+          aria-label={t(starred ? 'tv.unstarChannel' : 'tv.starChannel', { name: channel.name })}
+          title={t(starred ? 'tv.unstarChannel' : 'tv.starChannel', { name: channel.name })}
+          className={cn(
+            'w-10 h-10 flex-shrink-0 rounded-xl flex items-center justify-center transition-colors',
+            'hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60',
+            starred ? 'text-white' : 'text-zinc-500',
+          )}
+        >
+          <Star className={cn('w-5 h-5 transition-transform duration-200', starred && 'fill-current scale-110')} />
+        </button>
       </div>
 
       {/* Live chat — one room per channel.

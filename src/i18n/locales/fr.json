@@ -3137,7 +3137,19 @@
     "retryCount_one": "Réessayer ({{count}} restant)",
     "retryCount_other": "Réessayer ({{count}} restant)",
     "liveChat": "Chat en direct",
-    "title": "TV"
+    "title": "TV",
+    "filterYourChannels": "Vos chaînes",
+    "filterMovies": "Films",
+    "filterSports": "Sports",
+    "starChannel": "Ajouter {{name}} à Vos chaînes",
+    "unstarChannel": "Retirer {{name}} de Vos chaînes",
+    "pairPrompt": "Vous regardez sur une TV ? Connectez-la avec un code depuis votre téléphone.",
+    "pairShowCode": "Afficher le code",
+    "pairTitle": "Connecter cette TV",
+    "pairSteps": "Sur votre téléphone, scannez le code ou ouvrez riftn.com/link, ou allez dans Réglages > Connecter une TV dans l'app Riftn, et saisissez :",
+    "pairSigningIn": "Connexion…",
+    "pairRetry": "Obtenir un code",
+    "pairNewCodeIn": "Nouveau code dans {{seconds}} s"
   },
   "buyCoins": {
     "title": "Acheter des jetons",
