@@ -186,7 +186,7 @@ const OG_CARD_ROUTES = new Set([
   'arcade', 'arcade/kings-gambit', 'arcade/claude-of-duty', 'arcade/jungle-trail',
   'arcade/street-slayer',
   'arcade/trenchstar', 'arcade/love-lock-bridge',
-  'arcade/correspondence-chess', 'arcade/okey', 'arcade/sillycoin', 'arcade/gratitude', 'arcade/chestard', 'arcade/splurge', 'arcade/spend',
+  'arcade/correspondence-chess', 'arcade/okey', 'arcade/sillycoin', 'arcade/streamwich', 'arcade/gratitude', 'arcade/chestard', 'arcade/splurge', 'arcade/spend',
   'music/binary-metal',
   'apps', 'apps/dev',
   // App surfaces that had no card of their own and unfurled as the homepage.
@@ -1491,6 +1491,15 @@ const MARKETING_PAGES = {
     bodyHtml: `<p>An idle clicker game. Tap the coin to mine SillyCoins, then spend them on a bigger pick for more coins per tap, or on auto-miners that keep digging while you are away, for up to 8 hours.</p>
 <p>Send SillyCoins to anyone on Riftn by their username, with a short note, and see who has mined the most on the top 10. SillyCoins are just for fun and have no value: no blockchain, no token, nothing to buy or cash out.</p>
 <p><a href="${APP_URL}/arcade/sillycoin">Start mining</a> or <a href="${APP_URL}/arcade">see the whole arcade</a>.</p>`,
+  },
+  'arcade/streamwich': {
+    title: 'StreamWich: Coins For Streaming | Riftn Arcade',
+    description: 'Earn a coin every second you stream on Riftn. Buy boosts, skins and snacks for your stream pet, and send coins to friends. Just for fun: coins have no value. Free on Riftn.',
+    heading: 'StreamWich: Stream To Earn Arcade Coins',
+    ...arcadeGameLd('/og/arcade-streamwich.jpg'),
+    bodyHtml: `<p>An idle game for streamers. Every second you are live on Riftn earns a StreamWich coin, times your boosts. The server counts it from your stream's own start and end and pays you every minute, with a live meter on your stream, while at least one other person is watching. New streamers earn for their first 10 hours live even with nobody there.</p>
+<p>Spend coins on boosts (a better mic, a ring light, a 4K camera, a snack crew, a studio), four skins for the game (Classic, Paper, Neon, Synthwave) and snacks for your stream pet, or send them to anyone on Riftn. StreamWich coins are just for fun and have no value: no blockchain, no token, nothing to buy or cash out.</p>
+<p><a href="${APP_URL}/arcade/streamwich">Open StreamWich</a> or <a href="${APP_URL}/arcade">see the whole arcade</a>.</p>`,
   },
   'arcade/gratitude': {
     title: 'Gratitude Pen Pals | Riftn Arcade',

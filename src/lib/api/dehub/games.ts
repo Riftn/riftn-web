@@ -490,3 +490,76 @@ export const getSplurgeHistory = (owner: string, before: string | null) =>
   apiCall<SplurgeHistory>('/api/games/splurge', { params: { owner, before: before ?? undefined }, requiresAuth: true });
 export const saveSplurgeEntry = (owner: string, entry: SplurgeEntry) =>
   apiCall<{ entry: SplurgeEntry }>('/api/games/splurge', { method: 'POST', params: { owner }, body: { ...entry }, requiresAuth: true });
+
+// ------------------------------------------------------------------ StreamWich
+// Coins earned only by streaming on Riftn: the server pays every live minute
+// (1 a second times your boosts) while someone else watches, or during a new
+// streamer's first 10 hours live. No value, no wallet
+// (riftn-backend src/streamwich).
+
+export type StreamWichUpgradeKind = 'mic' | 'light' | 'cam' | 'crew' | 'studio';
+export type StreamWichSkin = 'classic' | 'paper' | 'neon' | 'synthwave';
+export type StreamWichReason = 'viewers' | 'grace' | 'no-viewers' | 'paused';
+
+export interface StreamWichLive {
+  streamId: string;
+  viewers: number;
+  earning: boolean;
+  reason: StreamWichReason;
+  coins: number;
+  nextPayAt: string;
+}
+
+export interface StreamWichMe {
+  balance: number;
+  totalEarned: number;
+  totalSent: number;
+  totalReceived: number;
+  multiplier: number;
+  perSecond: number;
+  perMinute: number;
+  streamedSeconds: number;
+  graceSecondsLeft: number;
+  upgrades: Array<{ kind: StreamWichUpgradeKind; level: number; boost: number; cost: number | null; maxed: boolean }>;
+  skin: StreamWichSkin;
+  skins: Array<{ id: StreamWichSkin; cost: number; owned: boolean }>;
+  pet: { has: boolean; cost: number; perDay: number; today: number };
+  live: StreamWichLive | null;
+  lastPaidAt: string | null;
+  lastPaidCoins: number;
+  serverTime: string;
+}
+
+export interface StreamWichState {
+  rules: { basePerSecond: number; graceHours: number; maxLevel: number; petSnackCost: number; petSnacksPerDay: number };
+  me: StreamWichMe | null;
+  transferNotificationsEnabled: boolean;
+  transfers: SillyTransfer[];
+  leaderboard: Array<{ rank: number; player: GamePlayer; totalEarned: number }>;
+}
+
+export interface StreamWichMeter {
+  balance: number;
+  perSecond: number;
+  perMinute: number;
+  graceSecondsLeft: number;
+  lastPaidAt: string | null;
+  lastPaidCoins: number;
+  skin: StreamWichSkin;
+  live: StreamWichLive | null;
+  serverTime: string;
+}
+
+const SW_API = '/api/games/streamwich';
+export const streamWichState = (signedIn: boolean) => apiCall<StreamWichState>(SW_API, { requiresAuth: signedIn });
+export const streamWichMeter = () => apiCall<StreamWichMeter>(`${SW_API}/meter`, { requiresAuth: true });
+export const streamWichSetTransferNotifications = (enabled: boolean) =>
+  apiCall<{ enabled: boolean }>(`${SW_API}/transfer-notifications`, { method: 'POST', body: { enabled }, requiresAuth: true });
+export const streamWichUpgrade = (kind: StreamWichUpgradeKind) =>
+  apiCall<{ me: StreamWichMe }>(`${SW_API}/upgrade`, { method: 'POST', body: { kind }, requiresAuth: true });
+export const streamWichSkin = (skin: StreamWichSkin) =>
+  apiCall<{ me: StreamWichMe }>(`${SW_API}/skin`, { method: 'POST', body: { skin }, requiresAuth: true });
+export const streamWichFeedPet = () =>
+  apiCall<{ me: StreamWichMe }>(`${SW_API}/pet-food`, { method: 'POST', requiresAuth: true });
+export const streamWichSend = (body: { to: string; amount: number; note?: string }) =>
+  apiCall<{ me: StreamWichMe; transfer: SillyTransfer }>(`${SW_API}/send`, { method: 'POST', body, requiresAuth: true });

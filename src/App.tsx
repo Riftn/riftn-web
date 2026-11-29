@@ -299,6 +299,8 @@ const ArcadeCorrespondenceChessPage = React.lazy(() => import("./pages/ArcadeCor
 const ArcadeOkeyPage = React.lazy(() => import("./pages/ArcadeOkeyPage"));
 // SillyCoin: tap-to-mine idle game with in-game sending (riftn-backend src/games).
 const ArcadeSillyCoinPage = React.lazy(() => import("./pages/ArcadeSillyCoinPage"));
+// StreamWich: coins earned by streaming, paid by the server each live minute.
+const ArcadeStreamWichPage = React.lazy(() => import("./pages/ArcadeStreamWichPage"));
 // Gratitude pen pals: turn-based, no repeats, miss your turn and lose (riftn-backend src/games).
 const ArcadeGratitudePage = React.lazy(() => import("./pages/ArcadeGratitudePage"));
 const ArcadeSpendPage = React.lazy(() => import("./pages/ArcadeSpendPage"));
@@ -784,6 +786,7 @@ function AppContent() {
           <Route path="/arcade/correspondence-chess" element={<Suspense fallback={<PageLoader />}><ArcadeCorrespondenceChessPage /></Suspense>} />
           <Route path="/arcade/okey" element={<Suspense fallback={<PageLoader />}><ArcadeOkeyPage /></Suspense>} />
           <Route path="/arcade/sillycoin" element={<Suspense fallback={<PageLoader />}><ArcadeSillyCoinPage /></Suspense>} />
+          <Route path="/arcade/streamwich" element={<Suspense fallback={<PageLoader />}><ArcadeStreamWichPage /></Suspense>} />
           <Route path="/arcade/gratitude" element={<Suspense fallback={<PageLoader />}><ArcadeGratitudePage /></Suspense>} />
           <Route path="/arcade/spend" element={<Suspense fallback={<PageLoader />}><ArcadeSpendPage /></Suspense>} />
           <Route path="/arcade/chestard" element={<Suspense fallback={<PageLoader />}><ArcadeChestardPage /></Suspense>} />

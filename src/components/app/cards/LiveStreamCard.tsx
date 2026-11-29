@@ -134,6 +134,8 @@ const TipPayWith = lazy(() => import('@/components/app/tips/TipPayWith'));
 // The creator's overlay; lazy, most streams have none.
 const LiveOverlayLayer = lazy(() => import('@/components/app/live/overlay/LiveOverlayLayer'));
 const StreamPetCorner = lazy(() => import('@/components/app/pet/StreamPetCorner'));
+// StreamWich live meter: only on your own live stream.
+const StreamWichMeterChip = lazy(() => import('@/components/app/arcade/StreamWichMeterChip'));
 const HypeTrainBar = lazy(() => import('@/components/app/live/overlay/hype-train').then((m) => ({ default: m.HypeTrainBar })));
 const CoStreamViewerLayer = lazy(() => import('@/components/app/live/costream/CoStreamViewerLayer'));
 const CoStreamAskButton = lazy(() => import('@/components/app/live/costream/CoStreamAskButton'));
@@ -2453,6 +2455,19 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               signedIn={!!isAuthenticated}
               className={cn(
                 'absolute right-3 z-20 transition-opacity duration-300',
+                immersive ? 'bottom-[calc(45%+0.75rem)]' : 'bottom-16',
+                chromeHidden && 'invisible pointer-events-none opacity-0',
+              )}
+            />
+          </Suspense>
+        )}
+        {/* StreamWich: your own live earns Arcade coins each minute; the meter
+            sits bottom-left, opposite the pet, and only you see it. */}
+        {stream.streamId && stream.isLive && !streamEnded && isOwnStream && isAuthenticated && (
+          <Suspense fallback={null}>
+            <StreamWichMeterChip
+              className={cn(
+                'absolute left-3 z-20 transition-opacity duration-300',
                 immersive ? 'bottom-[calc(45%+0.75rem)]' : 'bottom-16',
                 chromeHidden && 'invisible pointer-events-none opacity-0',
               )}

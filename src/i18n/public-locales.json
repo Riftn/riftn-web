@@ -1,5 +1,5 @@
 {
-  "version": "dd872484449f9666",
+  "version": "e0e1606ed366a8f3",
   "routes": {
     "/": [
       "ar",
@@ -142,6 +142,13 @@
       "tr"
     ],
     "/arcade/splurge": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/arcade/streamwich": [
       "ar",
       "es",
       "fr",
