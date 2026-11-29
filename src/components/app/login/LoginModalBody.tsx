@@ -124,7 +124,7 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
   const {
     connectWithProvider, connectWithEmail, cancelEmailMagicLink, verifyEmailOtp, connectWithSMS, verifyPhoneOtp,
     connectWithTelegram, connectWithPasskey, connectWithWallet, completeSmartWalletLogin, setWagmiAuthIntent, isConnecting,
-    supabaseUserId, disconnect, isAuthenticated, switchToProfile, closeLoginModal,
+    supabaseUserId, disconnect, isAuthenticated, switchToProfile, closeLoginModal, requiresUsername,
   } = useAuth();
   const {
     isConnected: isWagmiAlreadyConnected,
@@ -272,10 +272,13 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
     if (!open) return;
     if (step === 'wallets' && isConnecting && isWagmiAlreadyConnected && wagmiCurrentAddress) {
       setStep('wallet-signing');
-    } else if (step === 'wallet-signing' && !isConnecting) {
+    } else if (step === 'wallet-signing' && !isConnecting && !requiresUsername) {
+      // A brand-new wallet account lands here too, in the same commit that
+      // moves the sheet on to the profile step. Putting the list back over it
+      // left new sign-ups on the wallet picker until they refreshed.
       setStep('wallets');
     }
-  }, [open, step, isConnecting, isWagmiAlreadyConnected, wagmiCurrentAddress, setStep]);
+  }, [open, step, isConnecting, requiresUsername, isWagmiAlreadyConnected, wagmiCurrentAddress, setStep]);
 
   // Escape hatch from the wallet-unlock/create dead-end: sign out of the
   // half-established identity (clears the Supabase session + pending flag so it
