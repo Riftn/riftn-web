@@ -290,7 +290,6 @@ export async function mintPost(
       formData.append('trimEnd', String(params.trimEnd));
     }
     if (params.videoEdits) formData.append('videoEdits', JSON.stringify(params.videoEdits));
-    if (params.videoOverlay) formData.append('videoOverlay', params.videoOverlay, 'video-text.png');
   }
 
   if (params.destruct) {
