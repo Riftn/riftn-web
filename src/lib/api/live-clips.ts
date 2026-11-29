@@ -75,8 +75,24 @@ export async function listLiveClips(tokenId: string | number, signedIn: boolean)
   return (await call<{ clips: LiveClip[] }>({ action: 'list', tokenId: String(tokenId) }, signedIn)).clips ?? [];
 }
 
+/** A dropped connection (flaky network), not an answer from the server. */
+function isNetworkError(e: unknown): boolean {
+  const msg = String((e as Error)?.message || e);
+  return /failed to send a request|failed to fetch|network ?error|load failed|timed? ?out/i.test(msg);
+}
+
 export async function renderLiveClip(id: string, start: number, end: number, title: string): Promise<LiveClip> {
-  return (await call<{ clip: LiveClip }>({ action: 'render', id, start, end, title }, true)).clip;
+  try {
+    return (await call<{ clip: LiveClip }>({ action: 'render', id, start, end, title }, true)).clip;
+  } catch (e) {
+    if (!isNetworkError(e)) throw e;
+    // The request may have reached the server before the line dropped: if the
+    // clip is already cutting (or cut), carry on from there; otherwise ask once more.
+    await new Promise((r) => setTimeout(r, 1500));
+    const clip = await getLiveClip(id).catch(() => null);
+    if (clip && clip.status !== 'draft') return clip;
+    return (await call<{ clip: LiveClip }>({ action: 'render', id, start, end, title }, true)).clip;
+  }
 }
 
 export async function dismissLiveClip(id: string): Promise<void> {
@@ -95,9 +111,19 @@ export async function waitForClip(
   { timeoutMs = 180_000, everyMs = 2_000, signal }: { timeoutMs?: number; everyMs?: number; signal?: AbortSignal } = {},
 ): Promise<LiveClip> {
   const until = Date.now() + timeoutMs;
+  let misses = 0;
   for (;;) {
     if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
-    const clip = await getLiveClip(id);
+    let clip: LiveClip;
+    try {
+      clip = await getLiveClip(id);
+      misses = 0;
+    } catch (e) {
+      // One dropped check shouldn't end the clip: the server keeps cutting.
+      if (!isNetworkError(e) || ++misses > 6 || Date.now() > until) throw e;
+      await new Promise((r) => setTimeout(r, everyMs * misses));
+      continue;
+    }
     if (clip.status !== waiting) return clip;
     if (Date.now() > until) throw new Error('This is taking longer than usual. Try again in a minute.');
     await new Promise((r) => setTimeout(r, everyMs));
