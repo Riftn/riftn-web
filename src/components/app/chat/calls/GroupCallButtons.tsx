@@ -76,7 +76,7 @@ function GroupCallControls({ groupId, groupName, walletAddress, call, canStart }
         onClick={() => { void join(callType); }}
         aria-label={`${label} · ${inCallText}`}
         title={full ? t('calls.callFullHint', "It already has the most people a call can take. You can join once someone leaves.") : undefined}
-        className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/[0.1] px-3 py-1 text-[12px] font-semibold text-white transition-colors hover:bg-white/[0.16] disabled:opacity-50 data-[full=true]:bg-white/[0.06] data-[full=true]:text-white/70 data-[full=true]:opacity-100"
+        className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/[0.1] px-3 py-1 text-[12px] font-semibold text-white motion-safe:transition-transform motion-safe:enabled:hover:scale-105 disabled:opacity-50 data-[full=true]:bg-white/[0.06] data-[full=true]:text-white/70 data-[full=true]:opacity-100"
       >
         {full ? <Users className="h-3.5 w-3.5" /> : callType === 'video' ? <Video className="h-3.5 w-3.5" /> : <Phone className="h-3.5 w-3.5" />}
         {/* Phones: just the icon and how many are in (or "Full"), so the pill
@@ -91,7 +91,7 @@ function GroupCallControls({ groupId, groupName, walletAddress, call, canStart }
   // Who may start a call is a group setting (Permissions > Start group calls).
   if (!canStart) return null;
 
-  const button = 'flex h-7 w-7 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-white disabled:opacity-40';
+  const button = 'flex h-7 w-7 items-center justify-center rounded-lg text-zinc-400 motion-safe:transition-transform motion-safe:enabled:hover:scale-105 disabled:opacity-40';
   return (
     <div className="flex items-center gap-0.5" data-group-call-buttons>
       <button

@@ -1113,7 +1113,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
             <button
               data-community-chat-search
               onClick={openSearch}
-              className={`${isMember && walletAddress ? '' : 'ml-auto '}flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] text-zinc-500 hover:text-white hover:bg-white/[0.04] transition-colors`}
+              className={`${isMember && walletAddress ? '' : 'ml-auto '}flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] text-zinc-500 motion-safe:transition-transform motion-safe:enabled:hover:scale-105`}
             >
               <Search className="w-3.5 h-3.5" />
               {t('communities.searchMessages', 'Search')}

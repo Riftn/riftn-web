@@ -920,7 +920,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
           {/* Search and text size on the bar; calls, translate and room
               settings behind + so the top isn't crowded on phones. "24 online"
               sits under the title (2026-11-24). */}
-          <button type="button" className="inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-1.5 text-zinc-400 transition-colors hover:bg-zinc-700/60 hover:text-white" data-chat-search-open
+          <button type="button" className="inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-1.5 text-zinc-400" data-chat-search-open
             aria-label={t('publicChat.searchMessages')} onClick={() => openSearch()}>
             <Search className="w-4 h-4" />
           </button>
@@ -928,7 +928,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
           <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
               <button type="button" data-public-chat-plus aria-label={_copy('chatTabs.menu', { defaultValue: 'Chat options' })}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:text-white [&_svg]:h-5 [&_svg]:w-5">
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 [&_svg]:h-5 [&_svg]:w-5">
                 <Plus />
               </button>
             </DropdownMenuTrigger>
@@ -977,7 +977,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
           <ChatTextSizeButton />
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8 text-zinc-400 hover:text-white"
+              <Button variant="ghost" size="icon" className="h-8 w-8 text-zinc-400 hover:bg-transparent"
                 aria-label={t('postOptions.copyEmbedCode')} onClick={() => void copyChatEmbedCode(t)}>
                 <Code className="h-4 w-4" />
               </Button>
@@ -993,7 +993,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
               <Button
                 variant="ghost"
                 size="icon"
-                className={`h-8 w-8 ${isAllTranslated ? 'text-white bg-zinc-700' : 'text-zinc-400 hover:text-white'}`}
+                className={`h-8 w-8 ${isAllTranslated ? 'text-white bg-zinc-700 hover:bg-zinc-700' : 'text-zinc-400 hover:bg-transparent'}`}
                 onClick={handleTranslateAll}
               >
                 {isAllTranslated ? <RotateCcw className="w-4 h-4" /> : <Languages className="w-4 h-4" />}
@@ -1010,7 +1010,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 text-zinc-400 hover:text-white"
+                className="h-8 w-8 text-zinc-400 hover:bg-transparent"
                 data-chat-search-open
                 onClick={() => openSearch()}
               >
@@ -1025,7 +1025,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 text-zinc-400 hover:text-white"
+                  className="h-8 w-8 text-zinc-400 hover:bg-transparent"
                   onClick={() => setCreateRoomOpen(true)}
                 >
                   <MessageSquarePlus className="w-4 h-4" />
@@ -1040,7 +1040,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 text-zinc-400 hover:text-white"
+                  className="h-8 w-8 text-zinc-400 hover:bg-transparent"
                   onClick={() => setSettingsOpen(true)}
                 >
                   <Settings className="w-4 h-4" />

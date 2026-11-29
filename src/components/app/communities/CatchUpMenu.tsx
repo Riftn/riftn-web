@@ -11,7 +11,6 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import History from '@/components/ui/cut-icons/history';
-import Help from '@/components/ui/cut-icons/help';
 import * as Drop from '@/components/ui/dropdown-menu';
 import { CHAT_MENU_CONTENT } from '@/components/app/chat/ChatOptionsMenu';
 import { requestCatchUp, type CatchUpPeriod } from '@/lib/community-recap';
@@ -103,14 +102,10 @@ export function CatchUpMenu({ iconOnly = false, ...props }: CatchUpMenuProps & {
           data-community-catch-up
           aria-label={iconOnly ? label : undefined}
           title={iconOnly ? label : undefined}
-          className="ml-auto flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] text-zinc-500 hover:text-white hover:bg-white/[0.04] transition-colors"
+          className="ml-auto flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] text-zinc-500 motion-safe:transition-transform motion-safe:enabled:hover:scale-105"
         >
-          {iconOnly ? <Help aria-hidden="true" /> : (
-            <>
-              <History className="w-3.5 h-3.5" />
-              {label}
-            </>
-          )}
+          <History className="w-3.5 h-3.5" aria-hidden="true" />
+          {!iconOnly && label}
         </button>
       </Drop.DropdownMenuTrigger>
       <Drop.DropdownMenuContent align="end" data-chat-options-menu data-catch-up-menu className={CHAT_MENU_CONTENT}>
@@ -125,7 +120,7 @@ export function CatchUpSubmenu({ className, ...props }: CatchUpMenuProps & { cla
   return (
     <Drop.DropdownMenuSub>
       <Drop.DropdownMenuSubTrigger className={className}>
-        <Help aria-hidden="true" />{t('communities.catchUp.button', 'Catch me up')}
+        <History aria-hidden="true" />{t('communities.catchUp.button', 'Catch me up')}
       </Drop.DropdownMenuSubTrigger>
       <Drop.DropdownMenuPortal>
         <Drop.DropdownMenuSubContent sideOffset={4} data-chat-options-menu data-catch-up-menu className={CHAT_MENU_CONTENT}>
