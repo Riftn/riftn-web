@@ -5,6 +5,7 @@
  */
 import { supabase } from '@/integrations/supabase/client';
 import { withWalletHeader } from '@/lib/supabase-wallet-client';
+import { chatPetSnackPing } from '@/lib/api/dehub/stream-pet';
 
 export interface CommunityChatSender {
   username?: string;
@@ -51,6 +52,8 @@ export async function insertCommunityChatMessage<T = unknown>(d: CommunityChatDr
         .single(),
       d.walletAddress,
     );
+    // Chatting feeds your stream pet (the server caps it).
+    if (!error && data) chatPetSnackPing();
     return { data: (data as T) ?? null, error };
   } catch (thrown) {
     return { data: null, error: thrown };

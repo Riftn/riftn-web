@@ -51,6 +51,7 @@ import Copy from '@/components/ui/cut-icons/copy';
 import { toast } from 'sonner';
 import { profilePath } from '@/lib/profile-path';
 import { stripBold } from '@/lib/bold-markup';
+import { ChatPetBadge } from '@/components/app/pet/ChatPetBadge';
 
 /**
  * One row of any of the chat tables. The columns are the same across all of
@@ -455,6 +456,7 @@ export function RealtimeChatPanel({
                               lookupId={msg.username || msg.wallet_address}
                               className="w-[1em] h-[1em]"
                             />
+                            <ChatPetBadge address={msg.wallet_address} size={14} />
                           </span>
                           <span className="text-zinc-600 text-[10px]">{formatTimeAgo(msg.created_at)}</span>
                         </span>

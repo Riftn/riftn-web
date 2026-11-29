@@ -957,6 +957,9 @@ function customReferenceId(notification: DeHubNotification): string | undefined 
 const COMMENT_NOTIFICATION_TYPES = new Set(['comment', 'comment_reply', 'creator_comment_reply', 'comment_like']);
 
 function getNavigationLink(notification: DeHubNotification): string | null {
+  if (notification.type === 'game_turn' && notification.metadata?.game === 'streamwich') {
+    return '/arcade/streamwich';
+  }
   if (notification.type === 'game_turn' && notification.metadata?.game === 'sillycoin') {
     return '/arcade/sillycoin';
   }

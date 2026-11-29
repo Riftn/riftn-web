@@ -50,6 +50,7 @@ import { useDecryptedMedia } from '@/hooks/use-decrypted-media';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { ChatPetBadge } from '@/components/app/pet/ChatPetBadge';
 import { MomentFace } from '@/components/app/stories/MomentFace';
 import { ChatInput, type ChatInputSendArgs } from './ChatInput';
 import { DmVideoBubble } from './DmVideo';
@@ -618,6 +619,7 @@ const MessageBubble = memo(function MessageBubble({
   onDiscardSend,
   cozy,
   callPeerAddress,
+  showPet,
   allowDoubleTapLike = true,
   selecting = false,
   picked = false,
@@ -650,6 +652,8 @@ const MessageBubble = memo(function MessageBubble({
   onCopyLink?: (message: DmMessage) => void;
   /** The other person in a one-to-one chat, so a call card can call them back. */
   callPeerAddress?: string;
+  /** Draw the sender's stream pet on their photo (group chats). */
+  showPet?: boolean;
   allowDoubleTapLike?: boolean;
   /** Set in the cozy layout: where this bubble sits in its sender's run. */
   cozy?: CozyGroupPos;
@@ -1146,7 +1150,7 @@ const MessageBubble = memo(function MessageBubble({
             </Avatar>
           </MomentFace>
         );
-        return senderProfilePath ? (
+        const face = senderProfilePath ? (
           <Link
             to={senderProfilePath}
             className={`flex-shrink-0 ${cozy ? 'self-end mb-6' : 'self-start'}`}
@@ -1156,6 +1160,14 @@ const MessageBubble = memo(function MessageBubble({
             {avatar}
           </Link>
         ) : avatar;
+        // Group chats: the sender's stream pet sits on their photo's corner.
+        if (!showPet || !message.sender?.address) return face;
+        return (
+          <div className={`relative flex-shrink-0 ${cozy ? 'self-end mb-6' : 'self-start'}`}>
+            {face}
+            <ChatPetBadge address={message.sender.address} size={14} className="absolute -bottom-1.5 -right-1.5" />
+          </div>
+        );
       })()}
 
       {/* Shrinks to the bubble rather than filling 75% of the row, so the hover
@@ -3479,6 +3491,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         onRetrySend={handleRetrySend}
         onDiscardSend={handleDiscardSend}
         callPeerAddress={isGroupChat ? undefined : otherUser?.address}
+        showPet={isGroupChat}
         allowDoubleTapLike={!isGroupChat}
         selecting={pickedMsgs !== null}
         picked={!!pickedMsgs?.has(message._id)}

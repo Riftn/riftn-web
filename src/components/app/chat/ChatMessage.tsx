@@ -41,6 +41,7 @@ import { localTimeLine, useProfileLocalTime } from '@/hooks/use-profile-local-ti
 import { seedProfileCache } from '@/lib/profile-cache-seed';
 import type { BadgeLock } from '@/lib/staking-badges';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { ChatPetBadge } from '@/components/app/pet/ChatPetBadge';
 import { VoiceWaveformPlayer } from './VoiceWaveformPlayer';
 import { QUICK_CHAT_REACTIONS } from './reaction-options';
 import { ReactionGlyph, RollingCount, useReactionHost } from './ReactionArrival';
@@ -517,6 +518,7 @@ export const ChatMessage = memo(function ChatMessage({
               {message.userName}
             </button>
             <StakingBadgeInline badgeBalance={message.badgeBalance} badgeLock={message.badgeLock} username={message.userHandle} />
+            <ChatPetBadge address={message.userId} size={16} className="ml-0.5 translate-y-[3px]" />
           </span>
           <ModeratorBadge address={message.userId} moderators={moderators} />
 

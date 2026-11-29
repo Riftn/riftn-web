@@ -30,7 +30,7 @@ export const arcadeCard = (game: string, player: string) =>
 /** Arcade games with a share card of their own in public/og. */
 export const ARCADE_CARD_SLUGS = new Set([
   'chestard', 'claude-of-duty', 'correspondence-chess', 'gods-eye', 'gratitude', 'jungle-trail',
-  'kings-gambit', 'love-lock-bridge', 'okey', 'sillycoin', 'street-slayer', 'trenchstar',
+  'kings-gambit', 'love-lock-bridge', 'okey', 'sillycoin', 'streamwich', 'street-slayer', 'trenchstar',
 ]);
 
 /** The game slug a `/arcade/<slug>` page path names, or null. */

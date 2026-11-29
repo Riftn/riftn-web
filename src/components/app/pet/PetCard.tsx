@@ -73,6 +73,15 @@ export function PetCard({ pet, own = false, className }: { pet: StreamPet; own?:
               {requestLine}
             </p>
           )}
+          {(own || pet.chatFoodToday > 0) && pet.mood !== 'egg' && (
+            <p data-pet-chat className="mt-0.5 text-[11px] text-white/45">
+              {t('streamPet.chatToday', {
+                defaultValue: 'Chat snacks today: {{done}} of {{cap}}',
+                done: formatCount(pet.chatFoodToday),
+                cap: formatCount(pet.chatSnacksPerDay),
+              })}
+            </p>
+          )}
         </div>
       </div>
       {nextStage && (
