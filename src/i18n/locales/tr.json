@@ -38,6 +38,8 @@
     "brightness": "Parlaklık"
   },
   "ownKeys": {
+    "showProviders": "Yapay zeka sağlayıcılarını göster ({{count}})",
+    "hideProviders": "Yapay zeka sağlayıcılarını gizle",
     "working": "Çalışıyor",
     "invalid": "Reddedildi, değiştir",
     "noCredit": "Kredi bitti",

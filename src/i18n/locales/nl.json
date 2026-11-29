@@ -38,6 +38,8 @@
     "brightness": "Helderheid"
   },
   "ownKeys": {
+    "showProviders": "AI-aanbieders tonen ({{count}})",
+    "hideProviders": "AI-aanbieders verbergen",
     "working": "Werkt",
     "invalid": "Geweigerd, vervang het",
     "noCredit": "Geen tegoed meer",

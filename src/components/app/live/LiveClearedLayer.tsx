@@ -1,9 +1,14 @@
 /**
- * The phone live viewer once its chrome is cleared: nothing but the picture
- * and one small rotate button in the corner. A live can't be paused, so the
- * whole frame is the way back: a tap brings the controls back.
- * The app's LiveStreamPlayer draws the same thing.
+ * The phone live viewer once its chrome is cleared: nothing but the picture,
+ * a small rotate button in the top corner and the chat button in the bottom
+ * one. A live can't be paused, so the whole frame is the way back: a tap
+ * brings the controls back. The app's LiveStreamPlayer draws the same thing.
+ *
+ * Rotate used to sit bottom-right, where the like button is: tapping likes
+ * fast, one tap that missed cleared the screen and the next turned the live
+ * sideways. Taps in the first moment after this layer appears are ignored too.
  */
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RotateCw } from 'lucide-react';
 import MessageSquare from '@/components/ui/cut-icons/messages';
@@ -21,8 +26,13 @@ interface Props {
   chatOpen?: boolean;
 }
 
+/** A tap this soon after the layer appears was aimed at the button that was there. */
+export const CLEARED_ARM_MS = 700;
+
 export function LiveClearedLayer({ onRestore, onRotate, onTouchStart, onTouchEnd, onTouchCancel, swipeRooms, onToggleChat, chatOpen = false }: Props) {
   const { t } = useTranslation();
+  const shownAt = useRef(Date.now());
+  const armed = () => Date.now() - shownAt.current >= CLEARED_ARM_MS;
   return (
     <>
       <div
@@ -45,8 +55,8 @@ export function LiveClearedLayer({ onRestore, onRotate, onTouchStart, onTouchEnd
           data-live-cleared-chat-toggle
           aria-pressed={chatOpen}
           aria-label={chatOpen ? t('stages.hideChat', 'Hide chat') : t('stages.showChat', 'Show chat')}
-          onClick={(e) => { e.stopPropagation(); onToggleChat(); }}
-          className={cn('absolute bottom-[calc(max(1rem,env(safe-area-inset-bottom))+3.25rem)] right-4 z-50 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 text-white backdrop-blur-md', chatOpen ? 'bg-white/25' : 'bg-black/45')}
+          onClick={(e) => { e.stopPropagation(); if (armed()) onToggleChat(); }}
+          className={cn('absolute bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-50 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 text-white backdrop-blur-md', chatOpen ? 'bg-white/25' : 'bg-black/45')}
         >
           <MessageSquare className="h-[18px] w-[18px]" />
         </button>
@@ -56,8 +66,8 @@ export function LiveClearedLayer({ onRestore, onRotate, onTouchStart, onTouchEnd
         data-no-navigate
         data-live-rotate
         aria-label={t('liveAudience.rotate', 'Rotate screen')}
-        onClick={(e) => { e.stopPropagation(); onRotate(); }}
-        className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-50 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/45 text-white backdrop-blur-md"
+        onClick={(e) => { e.stopPropagation(); if (armed()) onRotate(); }}
+        className="absolute top-[calc(max(1rem,env(safe-area-inset-top))+0.5rem)] right-4 z-50 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/45 text-white backdrop-blur-md"
       >
         <RotateCw className="h-[18px] w-[18px]" />
       </button>

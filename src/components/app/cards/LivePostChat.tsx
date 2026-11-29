@@ -68,6 +68,7 @@ import { addStreamModerator, banFromStreams, pinLiveChatMessage, timeOutInStream
 import { VoiceRecorder } from '@/components/app/chat/VoiceRecorder';
 import { VoiceWaveformPlayer } from '@/components/app/chat/VoiceWaveformPlayer';
 import { EmojiPicker } from '@/components/app/chat/EmojiPicker';
+import { EmojiGifPicker } from '@/components/app/chat/EmojiGifPicker';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import type { SupabaseLiveChatMessage } from '@/hooks/use-livechat';
@@ -641,6 +642,17 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
     }
   }, [isAuthenticated, openLoginModal, send, _copy]);
 
+  const handleGifSelect = async (gifUrl: string) => {
+    if (!isAuthenticated) { openLoginModal(); return; }
+    const replyToId = replyTo?.id;
+    setReplyTo(null);
+    try {
+      await send('', 'gif', gifUrl, replyToId);
+    } catch {
+      toast.error(_copy('copy.f59dcbd274a8', { defaultValue: 'Failed to send GIF' }));
+    }
+  };
+
   const handleSend = async () => {
     if (!isAuthenticated) {
       openLoginModal();
@@ -1207,7 +1219,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
             className={cn(
               'live-chat-box chat-text-input max-h-32 resize-none text-white text-sm scrollbar-hide placeholder:whitespace-nowrap placeholder:overflow-hidden placeholder:text-ellipsis',
               canPickEmoji
-                ? (showInlinePoints ? 'pr-28' : showSend || !overlay ? 'pr-24' : 'pr-14')
+                ? (showInlinePoints ? 'pr-28' : !overlay ? 'pr-[7.5rem]' : showSend ? 'pr-24' : 'pr-14')
                 : (showInlinePoints ? 'pr-20' : showSend || !overlay ? 'pr-14' : 'pr-4'),
               replyTo && '!pt-9',
               overlay
@@ -1227,6 +1239,21 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
             onClose={mention.handleClose}
           />
           <div className="absolute bottom-[7px] right-2 flex items-center gap-1">
+            {/* GIFs from the chat panel, beside the smiley and the mic. Over
+                the picture (phone) the row is already full. */}
+            {canPickEmoji && !overlay && (
+              <EmojiGifPicker
+                startTab="gif"
+                triggerText={t('emojiPicker.tabGif', { defaultValue: 'GIF' })}
+                triggerLabel={t('emojiPicker.tabGif', { defaultValue: 'GIF' })}
+                triggerClassName="w-auto px-1.5 text-zinc-400 hover:text-white hover:bg-zinc-700"
+                onEmojiSelect={(emoji) => {
+                  setNewMessage((draft) => draft + emoji);
+                  mention.handleClose();
+                }}
+                onGifSelect={handleGifSelect}
+              />
+            )}
             {canPickEmoji && (
               <EmojiPicker
                 label={t('emojiPicker.tabEmoji', { defaultValue: 'Emoji' })}

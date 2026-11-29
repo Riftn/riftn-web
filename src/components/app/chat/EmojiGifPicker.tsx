@@ -56,9 +56,13 @@ interface EmojiGifPickerProps {
   /** Overrides the Smile glyph's default size, to match a neighbouring icon
    *  size other than the chat rail's w-5 h-5. */
   iconClassName?: string;
+  /** Opens on this tab instead of Emoji (a GIF button opens straight on GIFs). */
+  startTab?: 'emoji' | 'sticker' | 'gif';
+  /** Shows this text in the trigger instead of the smiley (e.g. "GIF"). */
+  triggerText?: string;
 }
 
-export function EmojiGifPicker({ onEmojiSelect, onGifSelect, triggerClassName, triggerLabel, iconClassName }: EmojiGifPickerProps) {
+export function EmojiGifPicker({ onEmojiSelect, onGifSelect, triggerClassName, triggerLabel, iconClassName, startTab, triggerText }: EmojiGifPickerProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   // Touch screens: the picker opens beside the keyboard instead of taking
@@ -136,7 +140,7 @@ export function EmojiGifPicker({ onEmojiSelect, onGifSelect, triggerClassName, t
   }, [open, setGifSearchQuery]);
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={(next) => { if (next && startTab) setActiveTab(startTab); setOpen(next); }}>
       <PopoverTrigger asChild>
         <Button
           type="button"
@@ -147,7 +151,7 @@ export function EmojiGifPicker({ onEmojiSelect, onGifSelect, triggerClassName, t
           onPointerDown={touch ? (e) => e.preventDefault() : undefined}
           onMouseDown={touch ? (e) => e.preventDefault() : undefined}
         >
-          <Smile className={cn("w-5 h-5", iconClassName)} />
+          {triggerText ? <span className="text-xs font-bold leading-none">{triggerText}</span> : <Smile className={cn("w-5 h-5", iconClassName)} />}
         </Button>
       </PopoverTrigger>
       <PopoverContent 
