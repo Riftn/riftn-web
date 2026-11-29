@@ -24,6 +24,7 @@ import { createLogger } from '@/lib/logger';
 import { ICE_SERVERS, waitForIceGathering, resolveSessionResource } from './ice';
 import { whepHangUpUrl } from '@/lib/live-ingest';
 import { NO_RELAY_CANDIDATE } from '@/lib/live/whep-memory';
+import { withStereoOpus } from './opus-sdp';
 
 const logger = createLogger('WHEP');
 
@@ -175,7 +176,7 @@ export async function subscribeToWhep({
 
     const offer = await pc.createOffer();
     checkOpen();
-    await pc.setLocalDescription(offer);
+    await pc.setLocalDescription({ type: offer.type, sdp: withStereoOpus(offer.sdp ?? '') });
     checkOpen();
     // A relayed run is only worth anything with its TURN candidate in the offer.
     const relayed = !!extraIceServers?.length;
@@ -202,7 +203,7 @@ export async function subscribeToWhep({
     checkOpen();
     if (!answer.trim()) throw new Error('The playback server returned an empty answer.');
 
-    await pc.setRemoteDescription({ type: 'answer', sdp: answer });
+    await pc.setRemoteDescription({ type: 'answer', sdp: withStereoOpus(answer) });
     checkOpen();
 
     signal?.removeEventListener('abort', abort);
