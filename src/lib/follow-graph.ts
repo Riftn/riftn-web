@@ -121,14 +121,37 @@ async function smartAccountSign(message: string, wallet: string): Promise<string
   }
 }
 
-async function upload(wallet: string, account: ReturnType<typeof privateKeyToAccount>, items: Pending[]) {
-  for (let i = 0; i < items.length; i += 500) {
-    const chunk = items.slice(i, i + 500);
-    const proofs = await Promise.all(chunk.map(async (p) => ({
-      ...p, signature: await account.signMessage({ message: proofMessage(p.action, wallet, p.target, p.at) }),
-    })));
+/**
+ * Signatures per run, and how they are spaced. Each signature is curve maths
+ * on the page's only thread; the once-a-day backlog used to sign every follow
+ * the account ever made (up to 2,000) in one Promise.all, which froze a phone
+ * for seconds right after a follow or on opening the site. Now a run signs a
+ * small handful with a breath between each, sends what it signed before
+ * signing more, and leaves the rest for the next run.
+ */
+const SIGNS_PER_RUN = 40;
+const PROOFS_PER_POST = 10;
+const BREATH_MS = 16;
+/** A backlog too big for one run carries on at the next run after this. */
+const BACKLOG_AGAIN_MS = 10 * 60_000;
+const breathe = () => new Promise<void>((resolve) => setTimeout(resolve, BREATH_MS));
+
+/** Signs and sends `items` a few at a time, within `budget`. Returns what went out. */
+async function upload(wallet: string, account: ReturnType<typeof privateKeyToAccount>, items: Pending[], budget: { left: number }): Promise<Pending[]> {
+  const sent: Pending[] = [];
+  for (let i = 0; i < items.length && budget.left > 0; i += PROOFS_PER_POST) {
+    const proofs: (Pending & { signature: string })[] = [];
+    for (const p of items.slice(i, i + PROOFS_PER_POST)) {
+      if (budget.left <= 0) break;
+      await breathe();
+      proofs.push({ ...p, signature: await account.signMessage({ message: proofMessage(p.action, wallet, p.target, p.at) }) });
+      budget.left--;
+    }
+    if (!proofs.length) break;
     await apiCall('/api/follow_graph/proofs', { method: 'POST', body: { proofs }, requiresAuth: true });
+    sent.push(...proofs.map(({ action, target, at }) => ({ action, target, at })));
   }
+  return sent;
 }
 
 let flushing: Promise<void> | null = null;
@@ -138,19 +161,31 @@ async function flush(mayAsk: boolean) {
   if (!wallet) return;
   const account = await followKey(wallet, mayAsk);
   if (!account) return;
+  const budget = { left: SIGNS_PER_RUN };
   const outbox = read<Pending[]>(OUTBOX(wallet), []);
   if (outbox.length) {
-    await upload(wallet, account, outbox);
-    const left = read<Pending[]>(OUTBOX(wallet), []).filter((p) => !outbox.some((q) => q.target === p.target && q.at === p.at));
-    write(OUTBOX(wallet), left);
+    // Newest first: the follow just made is the one worth proving now.
+    let sent: Pending[] = [];
+    try {
+      sent = await upload(wallet, account, [...outbox].reverse(), budget);
+    } finally {
+      // Whatever went out is off the list even if a later post failed.
+      if (sent.length) {
+        const left = read<Pending[]>(OUTBOX(wallet), []).filter((p) => !sent.some((q) => q.target === p.target && q.at === p.at));
+        write(OUTBOX(wallet), left);
+      }
+    }
   }
-  // Follows made before this existed (or on another device) get signed once, in bulk.
-  if (Date.now() - read<number>(BACKFILLED(wallet), 0) > 24 * 60 * 60_000) {
+  // Follows made before this existed (or on another device) get signed a few
+  // per run until none are left, then once a day.
+  if (budget.left > 0 && Date.now() - read<number>(BACKFILLED(wallet), 0) > 24 * 60 * 60_000) {
     const res = await apiCall<{ result: string[] }>('/api/follow_graph/me/unsigned', { requiresAuth: true }).catch(() => null);
     const at = Math.floor(Date.now() / 1000);
     const targets = (res?.result ?? []).filter((t) => ADDRESS.test(t));
-    if (targets.length) await upload(wallet, account, targets.map((target) => ({ action: 'follow' as const, target, at })));
-    write(BACKFILLED(wallet), Date.now());
+    const sent = targets.length
+      ? await upload(wallet, account, targets.map((target) => ({ action: 'follow' as const, target, at })), budget)
+      : [];
+    write(BACKFILLED(wallet), sent.length >= targets.length ? Date.now() : Date.now() - 24 * 60 * 60_000 + BACKLOG_AGAIN_MS);
   }
 }
 
