@@ -6,6 +6,7 @@ import { getNFTInfo } from '@/lib/api/dehub/feed';
 import { getMediaUrl } from '@/lib/api/dehub/core';
 import { buildAvatarCdnFallbackUrl, buildAvatarUrl, buildFeedImageUrls, buildImageUrl, cdnImageSource } from '@/lib/media-url';
 import { hasStreamEnded, isStreamLive } from '@/lib/live-status';
+import { resolveLikeCount, resolveViewCount } from '@/lib/engagement';
 
 export interface PostMomentMedia {
   kind: 'photo' | 'video';
@@ -16,11 +17,35 @@ export interface PostMomentMedia {
   postTokenId: number;
 }
 
+export type PostMomentKind = 'photo' | 'video' | 'text' | 'live';
+
 export interface PostMomentDetails {
   authorName?: string;
+  /** The @handle, when the post has one. */
+  authorHandle?: string;
+  authorAddress?: string;
   avatarUrl?: string;
   title?: string;
   description?: string;
+  kind?: PostMomentKind;
+  /** The creator's account is private: open their profile, not the post. */
+  authorPrivate?: boolean;
+  views?: number;
+  likes?: number;
+}
+
+/** Background picture a text post's Moment is drawn on; the card shows the words. */
+export const TEXT_MOMENT_BACKDROP = '/moment-text.jpg';
+
+const TEXT_TYPES = new Set(['feed-simple', 'article']);
+
+export function postMomentKind(postType: unknown): PostMomentKind | undefined {
+  const type = String(postType || '');
+  if (type === 'live') return 'live';
+  if (VIDEO_TYPES.has(type)) return 'video';
+  if (PHOTO_TYPES.has(type)) return 'photo';
+  if (TEXT_TYPES.has(type)) return 'text';
+  return undefined;
 }
 
 function firstText(...values: unknown[]): string | undefined {
@@ -36,9 +61,15 @@ function postDetails(post: Record<string, any>): PostMomentDetails {
   const description = firstText(stream?.description, post.description);
   return {
     authorName: firstText(user?.displayName, post.minterDisplayName, post.minterUsername, user?.username, post.mintername),
+    authorHandle: firstText(user?.username, post.minterUsername, post.mintername),
+    authorAddress: address?.toLowerCase(),
     avatarUrl: address ? buildAvatarUrl(address, avatar) ?? buildAvatarCdnFallbackUrl(address, avatar) : undefined,
     title,
     description: description === title ? undefined : description,
+    kind: postMomentKind(post.postType),
+    authorPrivate: user?.isPrivate === true || post.minterIsPrivate === true,
+    views: resolveViewCount(post),
+    likes: resolveLikeCount(post),
   };
 }
 
@@ -97,6 +128,13 @@ export async function loadPostMoment(tokenId: number): Promise<PostMomentMedia> 
     if (!url) throw new PostMomentError('load');
     const duration = Number(post.videoDuration);
     return { kind: 'video', url, duration: Number.isFinite(duration) && duration > 0 ? duration : undefined, postTokenId: tokenId, details };
+  }
+  // Text posts: the Moment is a plain background; the card draws the words.
+  if (TEXT_TYPES.has(type)) {
+    const res = await fetch(TEXT_MOMENT_BACKDROP).catch(() => null);
+    if (!res?.ok) throw new PostMomentError('load');
+    const blob = await res.blob();
+    return { kind: 'photo', url: URL.createObjectURL(blob), blob, postTokenId: tokenId, details };
   }
   // Photo posts' files live under feed-images/{filename}; the API's nfts/images/... path 403s.
   const listed = Array.isArray(post.imageUrls) && post.imageUrls[0] ? buildFeedImageUrls([post.imageUrls[0]])?.[0] : undefined;

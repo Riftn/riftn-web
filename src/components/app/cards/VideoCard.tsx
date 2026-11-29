@@ -3787,15 +3787,6 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
             <DrawerTitle className="text-white text-lg">{t('postOptions.options')}</DrawerTitle>
           </DrawerHeader>
           <div className="flex flex-col gap-1">
-            {!video.isAudio && !video.isLivePost && !video.isAd && !isContentGated && !requiresVideoAccess && !accessFallback
-              && !contentWarning.hidden && (!video.visibility || video.visibility === 'public')
-              && playableVideoUrl && (
-              <RemixMenuItems source={{ videoUrl: playableVideoUrl, sourceUrl: `https://riftn.com/app/post/${video.id}`,
-                title: video.title || 'Video', creator: video.creatorUsername, tokenId: String(video.id), creatorAddress: video.creatorId,
-                quotePolicy: video.quotePolicy }}
-                isOwner={!!isOwnPost}
-                onStart={() => { videoRef.current?.pause(); setShowOptionsDrawer(false); }} />
-            )}
             {/* Bookmark / pin / post info. Also on the action bar as icons on
                 desktop — both surfaces read the same state, so the menu is a
                 reliable place to find them at every width. */}
@@ -3806,6 +3797,15 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
               tokenId={videoTokenId}
               isOwnPost={!!isOwnPost}
               canShareToMoment={!!video.videoUrl && !video.isAudio && canShareToMoment(video)}
+              afterShareToMoment={!video.isAudio && !video.isLivePost && !video.isAd && !isContentGated && !requiresVideoAccess && !accessFallback
+              && !contentWarning.hidden && (!video.visibility || video.visibility === 'public')
+              && playableVideoUrl && (
+              <RemixMenuItems source={{ videoUrl: playableVideoUrl, sourceUrl: `https://riftn.com/app/post/${video.id}`,
+                title: video.title || 'Video', creator: video.creatorUsername, tokenId: String(video.id), creatorAddress: video.creatorId,
+                quotePolicy: video.quotePolicy }}
+                isOwner={!!isOwnPost}
+                onStart={() => { videoRef.current?.pause(); setShowOptionsDrawer(false); }} />
+            )}
               onBeforeNavigate={() => setShowOptionsDrawer(false)}
               linkText={video.description}
               onClose={() => setShowOptionsDrawer(false)}

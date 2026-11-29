@@ -19,7 +19,7 @@ import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Eye, Heart, Link2, Loader2, Repeat2, Star, Volume2, VolumeX } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Eye, Heart, Link2, Loader2, Repeat2, Star, Volume2, VolumeX } from 'lucide-react';
 import Close from '@/components/ui/cut-icons/close';
 import MoreVertical from '@/components/ui/cut-icons/morevertical';
 import Plus from '@/components/ui/cut-icons/add';
@@ -66,6 +66,8 @@ interface Props {
 }
 
 const HOLD_MS = 220;
+/** Taps this close to the left or right edge skip Moments, even on a shared post. */
+const POST_EDGE = 0.18;
 
 /** "21h left", "40m left": how long until the moment goes away. */
 function timeLeftLabel(expiresAt: string, t: (k: string, o: Record<string, unknown>) => string): string {
@@ -140,7 +142,6 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   // A Moment made from a post keeps its "Go to post" button out of the way
   // until the viewer taps the post in the middle of the screen; that tap
   // also holds the Moment so there is time to press it.
-  const [postPeekId, setPostPeekId] = useState<string | null>(null);
   const [typing, setTyping] = useState(false);
   const [sheet, setSheet] = useState<null | 'viewers' | 'comments' | 'more' | 'report' | 'delete' | 'share' | 'share-dm'>(openComments ? 'comments' : null);
   const [muted, setMuted] = useState(false);
@@ -202,8 +203,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     staleTime: 60_000,
     retry: false,
   });
-  const postPeek = item?.postTokenId != null && postPeekId === item.id;
-  const paused = held || postPeek || typing || sending || sheet !== null || openingOriginal || !loaded;
+  const paused = held || typing || sending || sheet !== null || openingOriginal || !loaded;
   const room = useMomentComments(item?.id, isAuthenticated, !!item && (item.commentCount ?? 1) > 0);
   const roomComments = room.data?.comments ?? [];
 
@@ -386,11 +386,11 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const onPointerDown = (e: React.PointerEvent) => {
     const target = e.target as Element;
     if (sheet || openingOriginal || typing || !e.isPrimary || e.button !== 0
-      || target.closest('button:not([data-sv-viewers-trigger], [data-sm-toggle]), input, a, [data-sm-details]')) return;
+      || target.closest('button:not([data-sv-viewers-trigger], [data-sm-open]), input, a')) return;
     const timer = window.setTimeout(() => setHeld(true), HOLD_MS);
     press.current = { x: e.clientX, y: e.clientY, t: performance.now(), timer,
       onViewers: !!target.closest('[data-sv-viewers-trigger]'),
-      onCard: !!target.closest('[data-sm-toggle]') };
+      onCard: !!target.closest('[data-sm-card]') };
   };
   const onPointerMove = (e: React.PointerEvent) => {
     const p = press.current;
@@ -425,14 +425,14 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     }
     if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy)) return goAuthor(dx < 0 ? 1 : -1);
     if (p.onViewers || wasHold || performance.now() - p.t > HOLD_MS || Math.abs(dx) > 10 || Math.abs(dy) > 10) return;
-    if (p.onCard && item) {
-      const id = item.id;
-      setPostPeekId(previous => previous === id ? null : id);
-      return;
-    }
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const page = (e.currentTarget as HTMLElement).querySelector('[data-sv-page]')?.getBoundingClientRect() ?? rect;
     const rel = (e.clientX - page.left) / page.width;
+    // One tap on a shared post opens it; the outer edges still skip.
+    if (p.onCard && item?.postTokenId != null && rel > POST_EDGE && rel < 1 - POST_EDGE) {
+      openLinkedPost();
+      return;
+    }
     goItem(rel < 0.33 ? -1 : 1);
   };
 
@@ -546,6 +546,15 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     navigate(`/app/post/${tokenId}`);
   };
 
+  /** The shared post, or its creator's profile when the post can't be opened (private account). */
+  const openLinkedPost = () => {
+    if (!item || item.postTokenId == null) return;
+    const details = linkedPost.data;
+    const author = details?.authorAddress || item.postAuthorAddress || (item.postAuthorName ? undefined : entry?.author.address);
+    if ((details?.authorPrivate || (!details && !linkedPost.isPending)) && author) openProfile(author);
+    else openPost(item.postTokenId);
+  };
+
   const followAuthor = () => {
     if (!entry) return;
     if (!isAuthenticated) return openLoginModal();
@@ -614,7 +623,8 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const face = a.avatarImageUrl ? buildAvatarUrl(a.address, a.avatarImageUrl) : buildAvatarCdnFallbackUrl(a.address, undefined);
   const nextEntry = entries[authorIdx + 1];
   const fit = fitFor(item.width, item.height, frameSize);
-  const boxedPhoto = linkedPostId != null && item.type === 'photo';
+  const linkedKind = item.postKind ?? linkedPost.data?.kind ?? (item.type === 'video' ? 'video' : 'photo');
+  const boxedPhoto = linkedPostId != null && item.type === 'photo' && linkedKind !== 'text' && !item.postFill;
   const photoRatio = item.width && item.height ? item.width / item.height : 9 / 16;
   const mentionTargets = item.mentions.length > 0 && (
     <div data-sv-mention-frame style={{ '--linked-photo-ratio': photoRatio } as React.CSSProperties}>
@@ -686,21 +696,25 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       >
         <div data-sv-media-frame ref={frameRef} data-fit={fit}>
           {linkedPostId != null ? (
-            <SharedMomentCard
-              details={linkedPost.data}
-              fallback={{
-                authorName: item.postAuthorName || nameOf(a),
-                avatarUrl: item.postAuthorName ? undefined : face ?? undefined,
-              }}
-              pending={linkedPost.isPending}
-              expanded={postPeek}
-              onToggle={event => {
-                if (event.detail === 0) setPostPeekId(previous => previous === item.id ? null : item.id);
-              }}
-            >
-              {media}
-              {boxedPhoto && mentionTargets}
-            </SharedMomentCard>
+            <>
+              {linkedKind === 'text' && media}
+              <SharedMomentCard
+                details={linkedPost.data}
+                fallback={{
+                  authorName: item.postAuthorName || nameOf(a),
+                  authorHandle: item.postAuthorName || a.username || undefined,
+                  avatarUrl: item.postAuthorName ? undefined : face ?? undefined,
+                }}
+                kind={linkedKind}
+                ratio={item.width && item.height ? item.width / item.height : undefined}
+                fill={item.postFill === true}
+                pending={linkedPost.isPending}
+                onActivate={event => { if (event.detail === 0) openLinkedPost(); }}
+              >
+                {linkedKind !== 'text' && media}
+                {boxedPhoto && mentionTargets}
+              </SharedMomentCard>
+            </>
           ) : media}
           {item.overlayUrl && <img data-sv-media src={item.overlayUrl} alt="" draggable={false} style={{ pointerEvents: 'none' }} />}
           {item.song && (
@@ -795,19 +809,12 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
           )}
         </div>
 
-        {(item.caption || item.remixSourceId || postPeek) && (
+        {(item.caption || item.remixSourceId) && (
           <div data-sv-caption data-with-room={roomComments.length > 0 && !docked ? 'true' : undefined}>
             {item.remixSourceId && (
               <button type="button" data-sv-original data-st-dark-glass onClick={openOriginal} disabled={openingOriginal}>
                 <Repeat2 className="w-4 h-4" />
                 {t('stories.watchOriginal', { defaultValue: 'Watch original moment' })}
-              </button>
-            )}
-            {postPeek && (
-              <button type="button" data-sv-original data-sv-go-post data-st-dark-glass onClick={() => openPost(item.postTokenId!)}>
-                {t('stories.goToPost', { defaultValue: 'Go to post' })}
-                {item.postAuthorName && <span data-sv-post-author dir="ltr">@{item.postAuthorName}</span>}
-                <ArrowUpRight className="w-4 h-4" />
               </button>
             )}
             {item.caption && <MomentCaption key={item.id} text={item.caption} publicContent={item.shareable === true} />}

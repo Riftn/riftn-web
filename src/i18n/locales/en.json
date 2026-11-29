@@ -7946,6 +7946,7 @@
     "momentChat": "Moment chat",
     "upNext": "Up next",
     "shareToMoment": "Share to Moment",
+    "openPostBy": "Open post by {{name}}",
     "goToPost": "Go to post",
     "fromYourPost": "From your post",
     "fromAPost": "From a post",

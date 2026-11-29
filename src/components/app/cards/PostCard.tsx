@@ -1,3 +1,4 @@
+import { canShareToMoment } from '@/lib/moment-share';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
 /**
@@ -582,6 +583,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
                 postId={post.id}
                 tokenId={postTokenId}
                 isOwnPost={isOwnPost}
+                canShareToMoment={canShareToMoment(post)}
                 onBeforeNavigate={() => setShowOptionsDrawer(false)}
                 linkText={dehubLinks.length === 0 ? post.content : undefined}
                 onClose={() => setShowOptionsDrawer(false)}
