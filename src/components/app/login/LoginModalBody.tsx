@@ -522,6 +522,16 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
     setActiveProvider(wallet);
     setWalletAccountUnchanged(false);
 
+    // Trust Wallet answers its own open_url deep link with "Deep Link is not
+    // supported" on iPhone, so a Safari user could never get in. Its
+    // WalletConnect hand-off opens the Trust app to approve and comes back
+    // to this page, signed in here.
+    if (wallet === 'trust' && isMobileDevice() && !isWalletInAppBrowser()) {
+      setWagmiAuthIntent(true, 'trust');
+      _connect();
+      return;
+    }
+
     // Mobile: Use deep link to open wallet app and load dapp in its in-app browser.
     if (isMobileDevice() && !isWalletInAppBrowser()) {
       const deepLink = getWalletDeepLink(wallet);
