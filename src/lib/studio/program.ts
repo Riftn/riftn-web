@@ -27,6 +27,7 @@
  */
 import type { WhipSession } from '@/lib/livepeer/whip';
 import { createLogger } from '@/lib/logger';
+import { startFrameClock } from './frame-clock';
 
 const logger = createLogger('ProgramOutput');
 
@@ -192,35 +193,6 @@ function playTrack(track: MediaStreamTrack): HTMLVideoElement {
   return video;
 }
 
-/**
- * A frame clock that keeps ticking in a background tab. A creator streaming a
- * game is looking at the game, not this tab, and the browser throttles rAF to
- * a stop and page timers to about once a second there — a frozen stream. A
- * dedicated worker's timers are not throttled that way, so it posts the beat
- * and the page draws on it. The page interval underneath is a floor for
- * engines that refuse a blob worker.
- */
-function startClock(onTick: () => void): () => void {
-  const interval = Math.round(1000 / FRAME_RATE);
-  let worker: Worker | null = null;
-  let url = '';
-  try {
-    url = URL.createObjectURL(
-      new Blob([`setInterval(function(){postMessage(0)},${interval});`], { type: 'text/javascript' }),
-    );
-    worker = new Worker(url);
-    worker.onmessage = onTick;
-  } catch {
-    worker = null;
-  }
-  const floor = window.setInterval(onTick, worker ? 250 : interval);
-  return () => {
-    window.clearInterval(floor);
-    worker?.terminate();
-    if (url) URL.revokeObjectURL(url);
-  };
-}
-
 export function createProgramOutput(): ProgramOutput {
   let raw: WhipSession | null = null;
   let wrapped: WhipSession | null = null;
@@ -367,7 +339,7 @@ export function createProgramOutput(): ProgramOutput {
     } catch {
       /* read-only on older engines */
     }
-    stopClock = startClock(drawFrame);
+    stopClock = startFrameClock(FRAME_RATE, drawFrame);
     logger.info('Program output started', { width, height });
   };
 
