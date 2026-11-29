@@ -51,7 +51,7 @@ import { NewMemberChip } from '@/components/app/NewMemberChip';
 import { OnboardingCompleteChip } from '@/components/app/OnboardingCompleteChip';
 import { EarlySupporterChip } from '@/components/app/EarlySupporterChip';
 import { BadgeMuseumPanel } from '@/components/app/profile/BadgeMuseum';
-import { CategoryBadge, NameMilestoneMedals } from '@/components/app/profile/ProfileNameBadges';
+import { CategoryBadge } from '@/components/app/profile/ProfileNameBadges';
 import { useMilestones } from '@/hooks/use-milestones';
 import { BadgePatronChip } from '@/components/app/BadgePatronChip';
 import { toast } from 'sonner';
@@ -477,11 +477,12 @@ export function ProfileHeader({
                     place that says whose badge it is. */}
                 <BadgePatronChip lookupId={profile.walletAddress} />
               </span>
-              {/* Colourful badges: the creator/business category (it used to
-                  be a grey line of text under the name), then the rarest
-                  museum medals while the Badge Museum is switched on. */}
+              {/* Beside the name's badge: one special badge for an early
+                  supporter, then the creator/business category (it used to
+                  be a grey line of text under the name). Milestone medals
+                  stay in the Badge Museum. */}
+              {showBadgeChips && <EarlySupporterChip address={profile.walletAddress} username={profile.handle} />}
               <CategoryBadge customs={profile.customs as Record<string, unknown> | undefined} />
-              {showBadgeChips && <NameMilestoneMedals address={profile.walletAddress} />}
               {showBadgeChips && (
                 <>
                   {/* Temporary — gone NEW_MEMBER_WINDOW_DAYS after signup, and
@@ -491,8 +492,6 @@ export function ProfileHeader({
                       finished — it is derived from your progress row, not from
                       anything stored on the profile. */}
                   <OnboardingCompleteChip address={profile.walletAddress} />
-                  {/* One of their requests on the Requests board shipped. */}
-                  <EarlySupporterChip address={profile.walletAddress} username={profile.handle} />
                 </>
               )}
             </div>

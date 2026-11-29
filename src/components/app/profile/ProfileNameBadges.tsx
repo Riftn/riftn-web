@@ -5,9 +5,8 @@
  *   grey line of text under the name. It is now a glossy badge in the
  *   category's own colour, right beside the name; tapping it (or hovering on
  *   a computer) slides its name out.
- * - When the Badge Museum is switched on, the three rarest earned milestone
- *   medals sit beside the name too, in their own colours. Tapping them opens
- *   the museum.
+ * - Milestone medals stay in the Badge Museum: the poster asked for the
+ *   name to keep just one special badge (EarlySupporterChip) beside it.
  *
  * Same in the app (components/Profile/ProfileNameBadges.tsx).
  *
@@ -48,8 +47,6 @@ import {
 } from 'lucide-react';
 import { readAccountCategory, readAccountType } from '@/lib/account-type';
 import { categoryColour, faceStops, glyphOn, rgbVars } from '@/lib/badge-colours';
-import { earnedByRarity, useMilestones } from '@/hooks/use-milestones';
-import { BadgeMuseumSheet, Medal } from '@/components/app/profile/BadgeMuseum';
 import { cn } from '@/lib/utils';
 import '@/styles/badge-museum.css';
 
@@ -146,39 +143,5 @@ export function CategoryBadge({ customs, className }: { customs: Record<string, 
       </span>
       <span className="bm-cat-label">{label}</span>
     </button>
-  );
-}
-
-/**
- * The three rarest earned milestone medals beside the name, only while the
- * Badge Museum is switched on. Tapping them opens the museum.
- */
-export function NameMilestoneMedals({ address, className }: { address?: string | null; className?: string }) {
-  const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-  const { data } = useMilestones(address);
-  if (!data || data.hidden) return null;
-  const top = earnedByRarity(data.milestones).slice(0, 3);
-  if (!top.length) return null;
-
-  return (
-    <>
-      <button
-        type="button"
-        data-name-medals
-        aria-label={t('badgeMuseum.open', 'Open Badge Museum')}
-        onClick={() => setOpen(true)}
-        className={cn(
-          'inline-flex h-8 flex-none items-center gap-1 rounded-lg px-0.5',
-          'focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/60',
-          className,
-        )}
-      >
-        {top.map((m) => (
-          <Medal key={m.id} m={m} size={DISC} />
-        ))}
-      </button>
-      <BadgeMuseumSheet address={address} open={open} onOpenChange={setOpen} />
-    </>
   );
 }
