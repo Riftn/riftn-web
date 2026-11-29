@@ -13,12 +13,19 @@
  *
  * Signed out, the coin still taps (nothing is saved) and the page asks to sign
  * in to keep the coins and send them.
+ *
+ * Look: Synthwave (picked by the request poster): purple dusk, a striped sun
+ * setting behind a chrome coin, a neon grid rolling in, neon pink buttons.
+ * The game keeps that look in every theme, like a cabinet in an arcade.
+ *
+ * Numbers read short (1.2M) by default; the 1.2M / 1,200,000 switch under the
+ * balance shows every number in full instead, remembered on this device.
  */
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowDownLeft, ArrowLeft, ArrowUpRight, Bot, Drill, Loader2, Pickaxe, Send } from 'lucide-react';
+import { ArrowDownLeft, ArrowLeft, ArrowUpRight, Atom, Bot, Cpu, Disc3, Drill, Flame, Hourglass, Infinity as InfinityIcon, Loader2, Moon, Orbit, Pickaxe, Send, Server, Sun, Truck } from 'lucide-react';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
 import { ArcadeShareMenu } from '@/components/app/arcade/ArcadeShareMenu';
@@ -40,36 +47,115 @@ const NOTE_MAX = 80;
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 const short = (n: number) => formatCount(Math.floor(n));
+/** 1,200,000: the full number, for players who switch it on. */
+const fullFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+const full = (n: number) => fullFormat.format(Math.floor(n)); // exact-number
+const NUMBERS_KEY = 'riftn:sillycoin:numbers';
+
+/** Short (1.2M) or full (1,200,000) numbers, remembered on this device. */
+function useNumberStyle() {
+  const [fullNumbers, setFullNumbers] = useState(() => {
+    try { return window.localStorage.getItem(NUMBERS_KEY) === 'full'; } catch { return false; }
+  });
+  const choose = useCallback((next: boolean) => {
+    setFullNumbers(next);
+    try { window.localStorage.setItem(NUMBERS_KEY, next ? 'full' : 'short'); } catch { /* private mode */ }
+  }, []);
+  return [fullNumbers, choose] as const;
+}
+
+/** Synthwave palette: the game looks the same in every theme. */
+const SW = {
+  pink: '#ff2bd6',
+  pinkInk: '#1d0029',
+  cyan: '#2de2ff',
+  sun: '#ffd23f',
+  lilac: '#e9c6ff',
+  dim: '#b79bd6',
+  faint: '#8f74b3',
+  panel: 'linear-gradient(180deg, rgba(43,15,82,0.96) 0%, rgba(20,4,46,0.96) 100%)',
+  glowPink: '0 0 8px rgba(255,43,214,0.85), 0 0 22px rgba(255,43,214,0.45)',
+  glowCyan: '0 0 6px rgba(45,226,255,0.8), 0 0 16px rgba(45,226,255,0.35)',
+};
+const neonButton = { background: SW.pink, color: SW.pinkInk, boxShadow: '0 0 10px rgba(255,43,214,0.65), inset 0 1px 0 rgba(255,255,255,0.35)' };
 const nameOf = (p: GamePlayer | null | undefined) =>
   !p ? '' : p.username ? `@${p.username}` : p.displayName || `${p.address.slice(0, 6)}…`;
 
-const UPGRADE_ICONS: Record<SillyUpgradeKind, typeof Pickaxe> = { pick: Pickaxe, miner: Bot, rig: Drill };
-const UPGRADE_NAMES: Record<SillyUpgradeKind, string> = { pick: 'Bigger pick', miner: 'Auto-miner', rig: 'Drill rig' };
-const BOUGHT: Record<SillyUpgradeKind, string> = { pick: 'Bigger pick bought', miner: 'Auto-miner bought', rig: 'Drill rig bought' };
+const UPGRADE_ICONS: Record<SillyUpgradeKind, typeof Pickaxe> = {
+  pick: Pickaxe, miner: Bot, rig: Drill, gpu: Cpu, excavator: Truck, farm: Server, quantum: Atom,
+  lava: Flame, moon: Moon, asteroid: Orbit, dyson: Sun, portal: Disc3, timeloop: Hourglass, multiverse: InfinityIcon,
+};
+const UPGRADE_NAMES: Record<SillyUpgradeKind, string> = {
+  pick: 'Bigger pick', miner: 'Auto-miner', rig: 'Drill rig', gpu: 'GPU rack', excavator: 'Excavator', farm: 'Server farm',
+  quantum: 'Quantum miner', lava: 'Lava drill', moon: 'Moon base', asteroid: 'Asteroid catcher', dyson: 'Dyson swarm',
+  portal: 'Neon portal', timeloop: 'Time loop', multiverse: 'Multiverse mine',
+};
 
 
-/** The coin itself: drawn here so it is crisp at any size and in every theme. */
+/** The coin itself: chrome with a neon rim, drawn here so it is crisp at any size. */
 function CoinArt() {
   return (
-    <svg viewBox="0 0 200 200" className="h-full w-full drop-shadow-[0_12px_30px_rgba(245,158,11,0.35)]" aria-hidden>
+    <svg viewBox="0 0 200 200" className="h-full w-full drop-shadow-[0_0_26px_rgba(255,43,214,0.55)]" aria-hidden>
       <defs>
-        <radialGradient id="sc-face" cx="38%" cy="32%" r="75%">
-          <stop offset="0%" stopColor="#FFF3B0" />
-          <stop offset="45%" stopColor="#FBBF24" />
-          <stop offset="100%" stopColor="#D97706" />
-        </radialGradient>
+        <linearGradient id="sc-chrome" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="38%" stopColor="#C9D3F0" />
+          <stop offset="49%" stopColor="#5B3F8C" />
+          <stop offset="53%" stopColor="#F5D0FE" />
+          <stop offset="78%" stopColor="#A5B4FC" />
+          <stop offset="100%" stopColor="#E0E7FF" />
+        </linearGradient>
         <linearGradient id="sc-rim" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#F59E0B" />
-          <stop offset="100%" stopColor="#92400E" />
+          <stop offset="0%" stopColor="#2DE2FF" />
+          <stop offset="50%" stopColor="#8B5CF6" />
+          <stop offset="100%" stopColor="#FF2BD6" />
+        </linearGradient>
+        <linearGradient id="sc-letter" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="48%" stopColor="#E9D5FF" />
+          <stop offset="52%" stopColor="#7C3AED" />
+          <stop offset="100%" stopColor="#F0ABFC" />
         </linearGradient>
       </defs>
       <circle cx="100" cy="100" r="96" fill="url(#sc-rim)" />
-      <circle cx="100" cy="100" r="84" fill="url(#sc-face)" />
-      <circle cx="100" cy="100" r="68" fill="none" stroke="#B45309" strokeOpacity="0.55" strokeWidth="3" />
-      <text x="102" y="104" textAnchor="middle" dominantBaseline="central" fontSize="92" fontWeight="900" fill="#92400E" fillOpacity="0.55" fontFamily="Inter, system-ui, sans-serif">S</text>
-      <text x="99" y="100" textAnchor="middle" dominantBaseline="central" fontSize="92" fontWeight="900" fill="#FFF7D6" fontFamily="Inter, system-ui, sans-serif">S</text>
-      <ellipse cx="72" cy="52" rx="26" ry="11" fill="#FFFFFF" fillOpacity="0.35" transform="rotate(-28 72 52)" />
+      <circle cx="100" cy="100" r="86" fill="url(#sc-chrome)" />
+      <circle cx="100" cy="100" r="70" fill="none" stroke="#FF2BD6" strokeOpacity="0.8" strokeWidth="3" />
+      <text x="104" y="104" textAnchor="middle" dominantBaseline="central" fontSize="96" fontWeight="900" fill="#2DE2FF" fillOpacity="0.75" fontFamily="Inter, system-ui, sans-serif">S</text>
+      <text x="99" y="100" textAnchor="middle" dominantBaseline="central" fontSize="96" fontWeight="900" fill="url(#sc-letter)" stroke="#FF2BD6" strokeWidth="2.5" fontFamily="Inter, system-ui, sans-serif">S</text>
+      <ellipse cx="70" cy="50" rx="28" ry="10" fill="#FFFFFF" fillOpacity="0.55" transform="rotate(-28 70 50)" />
     </svg>
+  );
+}
+
+const GRID_COLS = Array.from({ length: 29 }, (_, i) => i - 14);
+const GRID_ROWS = Array.from({ length: 10 }, (_, i) => 400 * Math.pow((i + 1) / 10, 1.8));
+
+/** The sunset behind the coin: a striped sun sinking into a neon grid. */
+function SynthStage() {
+  return (
+    <>
+      <div
+        className="pointer-events-none absolute left-1/2 top-0 h-72 w-72 -translate-x-1/2 rounded-full sm:h-80 sm:w-80"
+        style={{
+          background: 'linear-gradient(180deg, #ffd23f 0%, #ff8a3d 38%, #ff2bd6 72%, #9d00ff 100%)',
+          boxShadow: '0 0 60px rgba(255,43,214,0.45)',
+          WebkitMaskImage: 'linear-gradient(180deg, #000 0 54%, transparent 54% 57%, #000 57% 64%, transparent 64% 68%, #000 68% 74%, transparent 74% 80%, #000 80% 85%, transparent 85% 92%, #000 92%)',
+          maskImage: 'linear-gradient(180deg, #000 0 54%, transparent 54% 57%, #000 57% 64%, transparent 64% 68%, #000 68% 74%, transparent 74% 80%, #000 80% 85%, transparent 85% 92%, #000 92%)',
+        }}
+        aria-hidden
+      />
+      <div className="pointer-events-none absolute inset-x-[-40%] top-[250px] bottom-[-400px] z-0 overflow-hidden sm:top-[282px]" style={{ background: 'linear-gradient(180deg, #2b0a4f 0%, #12002b 70%)' }} aria-hidden>
+        <div className="absolute inset-x-0 top-0 h-[2px]" style={{ background: SW.pink, boxShadow: '0 0 12px 2px rgba(255,43,214,0.9)' }} />
+        <svg className="absolute inset-x-0 top-0 h-[280px] w-full" viewBox="0 0 1000 400" preserveAspectRatio="none">
+          {GRID_COLS.map((k) => (
+            <line key={`c${k}`} x1={500 + k * 34} y1={0} x2={500 + k * 230} y2={400} stroke="#ff2bd6" strokeOpacity={0.7} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
+          ))}
+          {GRID_ROWS.map((y, i) => (
+            <line key={`r${i}`} x1={0} y1={y} x2={1000} y2={y} stroke="#ff2bd6" strokeOpacity={0.3 + 0.06 * i} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
+          ))}
+        </svg>
+      </div>
+    </>
   );
 }
 
@@ -85,10 +171,10 @@ function useNow(active: boolean, ms = 200) {
   return now;
 }
 
-function Section({ title, icon, children }: { title: string; icon?: ReactNode; children: ReactNode }) {
+function Section({ title, icon, children, className = '' }: { title: string; icon?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className="rounded-2xl bg-zinc-900 p-4 ring-1 ring-white/[0.06]">
-      <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-white">{icon}{title}</h2>
+    <section data-keep-dark className={`rounded-2xl p-4 ${className}`} style={{ background: SW.panel, boxShadow: '0 0 0 1px rgba(255,43,214,0.28), 0 0 24px rgba(157,0,255,0.18)' }}>
+      <h2 className="mb-3 flex items-center gap-2 text-sm font-bold uppercase tracking-wider" style={{ color: SW.cyan, textShadow: SW.glowCyan }}>{icon}{title}</h2>
       {children}
     </section>
   );
@@ -99,7 +185,7 @@ function PlayerAvatar({ player }: { player: GamePlayer }) {
   return (
     <Avatar className="h-7 w-7 shrink-0">
       {player.avatarImageUrl ? <AvatarImage src={player.avatarImageUrl} alt="" /> : null}
-      <AvatarFallback className="bg-zinc-800 text-[11px] text-zinc-300">{name.replace('@', '').slice(0, 1).toUpperCase()}</AvatarFallback>
+      <AvatarFallback className="text-[11px]" style={{ background: '#3b1466', color: SW.lilac }}>{name.replace('@', '').slice(0, 1).toUpperCase()}</AvatarFallback>
     </Avatar>
   );
 }
@@ -133,6 +219,10 @@ function SillyGame({ wallet, data, onSignIn }: { wallet: string | null; data: Si
   const [demoCoins, setDemoCoins] = useState(0);
   const floaterId = useRef(0);
   const awayShown = useRef(false);
+  const [fullNumbers, setFullNumbers] = useNumberStyle();
+  const num = fullNumbers ? full : short;
+  const numRef = useRef(num);
+  numRef.current = num;
 
   useEffect(() => {
     if (!data?.me) return;
@@ -140,7 +230,7 @@ function SillyGame({ wallet, data, onSignIn }: { wallet: string | null; data: Si
     if (!awayShown.current && data.me.awayEarned > 0) {
       awayShown.current = true;
       const hours = Math.max(1, Math.round(data.me.awaySeconds / 3600));
-      toast.success(t('games.sillycoin.awayToast', { defaultValue: 'Your miners dug {{coins}} SillyCoins while you were away ({{hours}} h).', coins: short(data.me.awayEarned), hours }));
+      toast.success(t('games.sillycoin.awayToast', { defaultValue: 'Your miners dug {{coins}} SillyCoins while you were away ({{hours}} h).', coins: numRef.current(data.me.awayEarned), hours }));
     }
   }, [data?.me, t]);
 
@@ -231,7 +321,7 @@ function SillyGame({ wallet, data, onSignIn }: { wallet: string | null; data: Si
       const res = await sillyUpgrade(kind, taps);
       apply(res.me);
       doneTaps(taps, true);
-      toast.success(t(`games.sillycoin.bought.${kind}`, { defaultValue: BOUGHT[kind] }));
+      toast.success(t(`games.sillycoin.bought.${kind}`, { defaultValue: `${UPGRADE_NAMES[kind]} bought` }));
     } catch (e) {
       doneTaps(taps, false);
       toast.error(errorText(e));
@@ -258,7 +348,7 @@ function SillyGame({ wallet, data, onSignIn }: { wallet: string | null; data: Si
       const res = await sillySend({ to: to.trim(), amount: n, note: note.trim() || undefined, taps });
       apply(res.me);
       doneTaps(taps, true);
-      toast.success(t('games.sillycoin.sent', { defaultValue: 'Sent {{coins}} SillyCoins to {{name}}', coins: short(n), name: nameOf(res.transfer.other) }));
+      toast.success(t('games.sillycoin.sent', { defaultValue: 'Sent {{coins}} SillyCoins to {{name}}', coins: num(n), name: nameOf(res.transfer.other) }));
       setAmount('');
       setNote('');
       void queryClient.invalidateQueries({ queryKey: ['sillycoin'] });
@@ -270,103 +360,137 @@ function SillyGame({ wallet, data, onSignIn }: { wallet: string | null; data: Si
     }
   };
 
-  const upgrades = me?.upgrades ?? (Object.keys(SILLY_UPGRADES) as SillyUpgradeKind[]).map((kind) => ({
+  const upgrades = (me?.allUpgrades ?? me?.upgrades ?? (Object.keys(SILLY_UPGRADES) as SillyUpgradeKind[]).map((kind) => ({
     kind, level: 0, cost: SILLY_UPGRADES[kind].base, maxed: false, perTap: SILLY_UPGRADES[kind].perTap, perSecond: SILLY_UPGRADES[kind].perSecond,
-  }));
+  }))).filter((u) => u.kind in UPGRADE_ICONS);
   const transfers = data?.transfers ?? [];
   const board = data?.leaderboard ?? [];
+
+  const inputClass = 'rounded-lg px-3 py-2 text-sm text-white outline-none ring-1 ring-[#ff2bd6]/30 placeholder:text-[#8f74b3] focus:ring-2 focus:ring-[#2de2ff]/70';
+  const inputStyle = { background: 'rgba(10,0,26,0.55)' };
 
   return (
     <div className="flex flex-col gap-3">
       <style>{`
         @keyframes sc-pop { 0% { transform: scale(1) } 35% { transform: scale(0.9) } 70% { transform: scale(1.06) } 100% { transform: scale(1) } }
         @keyframes sc-float { 0% { opacity: 0; transform: translate(-50%, -20%) scale(0.8) } 15% { opacity: 1 } 100% { opacity: 0; transform: translate(-50%, -160%) scale(1.15) } }
-        @keyframes sc-ring { 0% { opacity: 0.55; transform: scale(0.85) } 100% { opacity: 0; transform: scale(1.35) } }
+        @keyframes sc-ring { 0% { opacity: 0.7; transform: scale(0.85) } 100% { opacity: 0; transform: scale(1.35) } }
         @media (prefers-reduced-motion: reduce) { .sc-anim { animation: none !important } }
       `}</style>
 
-      <section className="relative overflow-hidden rounded-2xl bg-zinc-900 px-4 pb-5 pt-5 text-center ring-1 ring-white/[0.06]">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_55%,rgba(245,158,11,0.16),transparent_60%)]" />
-        <p className="relative text-xs font-semibold uppercase tracking-wide text-amber-300/90">{t('games.sillycoin.balanceLabel', { defaultValue: 'Your SillyCoins' })}</p>
-        <p className="relative mt-1 text-4xl font-extrabold tabular-nums text-white sm:text-5xl" aria-live="polite">{short(live)}</p>
-        <p className="relative mt-1 text-xs text-zinc-400">
-          {t('games.sillycoin.rates', { defaultValue: '{{tap}} per tap · {{second}} a second', tap: short(me?.perTap ?? 1), second: short(me?.perSecond ?? 0) })}
+      <section
+        data-keep-dark
+        className="relative overflow-hidden rounded-2xl px-4 pb-5 pt-5 text-center"
+        style={{ background: 'linear-gradient(180deg, #0b0120 0%, #1f0a3d 45%, #3a0d5e 100%)', boxShadow: '0 0 0 1px rgba(255,43,214,0.35), 0 0 34px rgba(255,43,214,0.2)' }}
+      >
+        <div className="pointer-events-none absolute inset-0 opacity-70" style={{ backgroundImage: 'radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 78% 12%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 88% 34%, #f0abfc 50%, transparent 51%), radial-gradient(1px 1px at 30% 8%, #a5f3fc 50%, transparent 51%), radial-gradient(1px 1px at 62% 26%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 6% 40%, #fff 50%, transparent 51%)' }} aria-hidden />
+        <p className="relative text-xs font-bold uppercase tracking-[0.2em]" style={{ color: SW.cyan, textShadow: SW.glowCyan }}>{t('games.sillycoin.balanceLabel', { defaultValue: 'Your SillyCoins' })}</p>
+        <p className="relative mt-1 break-all text-4xl font-extrabold tabular-nums text-white sm:text-5xl" style={{ textShadow: SW.glowPink }} aria-live="polite">{num(live)}</p>
+        <p className="relative mt-1 text-xs" style={{ color: SW.lilac }}>
+          {t('games.sillycoin.rates', { defaultValue: '{{tap}} per tap · {{second}} a second', tap: num(me?.perTap ?? 1), second: num(me?.perSecond ?? 0) })}
         </p>
 
-        <div className="relative mx-auto mt-4 h-52 w-52 select-none sm:h-60 sm:w-60">
-          <span key={`ring-${pop}`} className="sc-anim pointer-events-none absolute inset-0 rounded-full ring-4 ring-amber-300/70" style={{ animation: pop ? 'sc-ring 450ms ease-out forwards' : 'none', opacity: 0 }} />
-          <button
-            type="button"
-            onPointerDown={(e) => { if (e.pointerType !== 'mouse' || e.button === 0) tap(e); }}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(e); } }}
-            aria-label={t('games.sillycoin.tapLabel', { defaultValue: 'Tap to mine' })}
-            className="relative h-full w-full touch-manipulation rounded-full outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60"
-            style={{ WebkitTapHighlightColor: 'transparent' }}
-          >
-            <span key={`coin-${pop}`} className="sc-anim block h-full w-full" style={{ animation: pop ? 'sc-pop 180ms ease-out' : 'none' }}>
-              <CoinArt />
-            </span>
-            <Pickaxe className="pointer-events-none absolute -right-1 -top-1 h-12 w-12 rotate-12 text-zinc-200 drop-shadow-[0_4px_8px_rgba(0,0,0,0.6)]" aria-hidden />
-            {floaters.map((f) => (
-              <span
-                key={f.id}
-                className="sc-anim pointer-events-none absolute text-lg font-extrabold text-amber-200 drop-shadow-[0_2px_4px_rgba(0,0,0,0.7)]"
-                style={{ left: f.x, top: f.y, animation: 'sc-float 800ms ease-out forwards' }}
+        <div role="radiogroup" aria-label={t('games.sillycoin.numberStyle', { defaultValue: 'Number style' })} className="relative mx-auto mt-3 inline-flex rounded-full p-0.5 ring-1 ring-[#ff2bd6]/50" style={{ background: 'rgba(10,0,26,0.6)' }}>
+          {([false, true] as const).map((option) => {
+            const on = fullNumbers === option;
+            return (
+              <button
+                key={String(option)}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                aria-label={option ? t('games.sillycoin.numbersFull', { defaultValue: 'Full numbers' }) : t('games.sillycoin.numbersShort', { defaultValue: 'Short numbers' })}
+                onClick={() => setFullNumbers(option)}
+                className="rounded-full px-3 py-1 text-xs font-bold tabular-nums transition-colors"
+                style={on ? neonButton : { color: SW.lilac }}
               >
-                +{short(f.n)}
-              </span>
-            ))}
-          </button>
+                {option ? '1,200,000' : '1.2M'}
+              </button>
+            );
+          })}
         </div>
-        <p className="relative mt-3 text-xs text-zinc-500">{t('games.sillycoin.tapHint', { defaultValue: 'Tap the coin to mine. Up to 15 taps a second count.' })}</p>
+
+        <div className="relative mx-auto mt-3 h-[300px] w-full select-none sm:h-[336px]">
+          <SynthStage />
+          <div className="absolute left-1/2 top-[56px] z-10 h-44 w-44 -translate-x-1/2 sm:top-[60px] sm:h-52 sm:w-52">
+            <span key={`ring-${pop}`} className="sc-anim pointer-events-none absolute inset-0 rounded-full ring-4 ring-[#2de2ff]/80" style={{ animation: pop ? 'sc-ring 450ms ease-out forwards' : 'none', opacity: 0 }} />
+            <button
+              type="button"
+              onPointerDown={(e) => { if (e.pointerType !== 'mouse' || e.button === 0) tap(e); }}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(e); } }}
+              aria-label={t('games.sillycoin.tapLabel', { defaultValue: 'Tap to mine' })}
+              className="relative h-full w-full touch-manipulation rounded-full outline-none focus-visible:ring-4 focus-visible:ring-[#2de2ff]/70"
+              style={{ WebkitTapHighlightColor: 'transparent' }}
+            >
+              <span key={`coin-${pop}`} className="sc-anim block h-full w-full" style={{ animation: pop ? 'sc-pop 180ms ease-out' : 'none' }}>
+                <CoinArt />
+              </span>
+              <Pickaxe className="pointer-events-none absolute -right-2 -top-2 h-11 w-11 rotate-12" style={{ color: SW.cyan, filter: 'drop-shadow(0 0 6px rgba(45,226,255,0.9))' }} aria-hidden />
+              {floaters.map((f) => (
+                <span
+                  key={f.id}
+                  className="sc-anim pointer-events-none absolute whitespace-nowrap text-lg font-extrabold"
+                  style={{ left: f.x, top: f.y, color: SW.sun, textShadow: '0 0 8px rgba(255,43,214,0.9), 0 2px 4px rgba(0,0,0,0.7)', animation: 'sc-float 800ms ease-out forwards' }}
+                >
+                  +{num(f.n)}
+                </span>
+              ))}
+            </button>
+          </div>
+          <p className="absolute inset-x-0 bottom-1 z-10 flex justify-center px-2">
+            <span className="rounded-full px-3 py-1 text-xs font-medium ring-1 ring-[#ff2bd6]/30" style={{ color: SW.lilac, background: 'rgba(18,0,43,0.88)' }}>{t('games.sillycoin.tapHint', { defaultValue: 'Tap the coin to mine. Up to 15 taps a second count.' })}</span>
+          </p>
+        </div>
 
         {!signedIn ? (
-          <div className="relative mx-auto mt-4 flex max-w-sm flex-col items-center gap-2 rounded-xl bg-black/30 p-3 ring-1 ring-white/10">
-            <p className="text-xs text-zinc-300">{t('games.sillycoin.signInPrompt', { defaultValue: 'Sign in to save your SillyCoins, buy upgrades and send coins to friends.' })}</p>
-            <button type="button" onClick={onSignIn} className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-black">
+          <div className="relative z-10 mx-auto mt-4 flex max-w-sm flex-col items-center gap-2 rounded-xl p-3 ring-1 ring-[#ff2bd6]/40" style={{ background: 'rgba(14,0,34,0.92)' }}>
+            <p className="text-xs" style={{ color: SW.lilac }}>{t('games.sillycoin.signInPrompt', { defaultValue: 'Sign in to save your SillyCoins, buy upgrades and send coins to friends.' })}</p>
+            <button type="button" onClick={onSignIn} className="rounded-lg px-4 py-2 text-sm font-bold" style={neonButton}>
               {t('games.signIn', { defaultValue: 'Sign in' })}
             </button>
           </div>
         ) : null}
       </section>
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        <Section title={t('games.sillycoin.upgradesTitle', { defaultValue: 'Upgrades' })} icon={<Pickaxe className="h-4 w-4 text-amber-300" />}>
-          <div className="flex flex-col gap-2">
-            {upgrades.map((u) => {
-              const Icon = UPGRADE_ICONS[u.kind];
-              const affordable = !!me && u.cost !== null && live >= u.cost;
-              return (
-                <div key={u.kind} className="flex items-center gap-3 rounded-xl bg-black/25 px-3 py-2.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-400/15 text-amber-300"><Icon className="h-5 w-5" /></span>
-                  <div className="min-w-0 flex-1 text-left">
-                    <p className="truncate text-sm font-semibold text-white">
-                      {t(`games.sillycoin.upgrade.${u.kind}`, { defaultValue: UPGRADE_NAMES[u.kind] })}
-                      <span className="ml-1.5 text-xs font-normal text-zinc-500">{t('games.sillycoin.level', { defaultValue: 'Lv {{level}}', level: u.level })}</span>
-                    </p>
-                    <p className="truncate text-xs text-zinc-400">
-                      {u.perTap
-                        ? t('games.sillycoin.effectTap', { defaultValue: '+{{n}} per tap', n: short(u.perTap) })
-                        : t('games.sillycoin.effectSecond', { defaultValue: '+{{n}} a second', n: short(u.perSecond) })}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={u.maxed || busy === u.kind || (signedIn && !affordable)}
-                    onClick={() => void buy(u.kind)}
-                    className="flex shrink-0 items-center gap-1.5 rounded-lg bg-amber-400 px-3 py-1.5 text-xs font-bold text-black transition-opacity disabled:opacity-40"
-                  >
-                    {busy === u.kind ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
-                    {u.maxed ? t('games.sillycoin.maxed', { defaultValue: 'Max' }) : short(u.cost ?? 0)}
-                  </button>
+      <Section title={t('games.sillycoin.upgradesTitle', { defaultValue: 'Upgrades' })} icon={<Pickaxe className="h-4 w-4" />}>
+        <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+          {upgrades.map((u) => {
+            const Icon = UPGRADE_ICONS[u.kind];
+            const affordable = !!me && u.cost !== null && live >= u.cost;
+            const canBuy = !(u.maxed || busy === u.kind || (signedIn && !affordable));
+            return (
+              <div key={u.kind} className="flex items-center gap-3 rounded-xl px-3 py-2.5 ring-1 ring-[#ff2bd6]/15" style={{ background: 'rgba(10,0,26,0.45)' }}>
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1 ring-[#2de2ff]/40" style={{ background: 'rgba(45,226,255,0.1)', color: SW.cyan, filter: 'drop-shadow(0 0 4px rgba(45,226,255,0.45))' }}><Icon className="h-5 w-5" /></span>
+                <div className="min-w-0 flex-1 text-left">
+                  <p className="truncate text-sm font-semibold text-white">
+                    {t(`games.sillycoin.upgrade.${u.kind}`, { defaultValue: UPGRADE_NAMES[u.kind] })}
+                    <span className="ml-1.5 text-xs font-normal" style={{ color: SW.faint }}>{t('games.sillycoin.level', { defaultValue: 'Lv {{level}}', level: u.level })}</span>
+                  </p>
+                  <p className="text-xs leading-snug" style={{ color: SW.dim }}>
+                    {u.perTap
+                      ? t('games.sillycoin.effectTap', { defaultValue: '+{{n}} per tap', n: num(u.perTap) })
+                      : t('games.sillycoin.effectSecond', { defaultValue: '+{{n}} a second', n: num(u.perSecond) })}
+                  </p>
                 </div>
-              );
-            })}
-          </div>
-          <p className="mt-3 text-xs text-zinc-500">{t('games.sillycoin.idleNote', { defaultValue: 'Auto-miners keep digging while you are away, for up to 8 hours.' })}</p>
-        </Section>
+                <button
+                  type="button"
+                  disabled={!canBuy}
+                  onClick={() => void buy(u.kind)}
+                  className="flex max-w-[48%] shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold tabular-nums transition-opacity disabled:opacity-40"
+                  style={canBuy ? neonButton : { ...neonButton, boxShadow: 'none' }}
+                >
+                  {busy === u.kind ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+                  <span className="truncate">{u.maxed ? t('games.sillycoin.maxed', { defaultValue: 'Max' }) : num(u.cost ?? 0)}</span>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+        <p className="mt-3 text-xs" style={{ color: SW.faint }}>{t('games.sillycoin.idleNote', { defaultValue: 'Auto-miners keep digging while you are away, for up to 8 hours.' })}</p>
+      </Section>
 
-        <Section title={t('games.sillycoin.sendTitle', { defaultValue: 'Send SillyCoins' })} icon={<Send className="h-4 w-4 text-amber-300" />}>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <Section title={t('games.sillycoin.sendTitle', { defaultValue: 'Send SillyCoins' })} icon={<Send className="h-4 w-4" />}>
           <div className="flex flex-col gap-2">
             <input
               value={to}
@@ -375,36 +499,40 @@ function SillyGame({ wallet, data, onSignIn }: { wallet: string | null; data: Si
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              className="rounded-lg bg-zinc-800 px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-white/20"
+              className={inputClass}
+              style={inputStyle}
             />
             <input
               value={amount}
               onChange={(e) => setAmount(e.target.value.replace(/[^\d]/g, ''))}
               inputMode="numeric"
               placeholder={t('games.sillycoin.amountPlaceholder', { defaultValue: 'How many' })}
-              className="rounded-lg bg-zinc-800 px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-white/20"
+              className={inputClass}
+              style={inputStyle}
             />
             <input
               value={note}
               onChange={(e) => setNote(e.target.value.slice(0, NOTE_MAX))}
               placeholder={t('games.sillycoin.notePlaceholder', { defaultValue: 'Note (optional)' })}
               maxLength={NOTE_MAX}
-              className="rounded-lg bg-zinc-800 px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-white/20"
+              className={inputClass}
+              style={inputStyle}
             />
             <button
               type="button"
               disabled={busy === 'send'}
               onClick={() => void send()}
-              className="mt-1 flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-black disabled:opacity-50"
+              className="mt-1 flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-bold disabled:opacity-50"
+              style={neonButton}
             >
               {busy === 'send' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
               {t('games.sillycoin.sendButton', { defaultValue: 'Send' })}
             </button>
           </div>
-          <p className="mt-3 text-xs text-zinc-500">{t('games.sillycoin.sendNote', { defaultValue: 'They get the coins straight away. SillyCoins stay in the game: no wallet, no token.' })}</p>
+          <p className="mt-3 text-xs" style={{ color: SW.faint }}>{t('games.sillycoin.sendNote', { defaultValue: 'They get the coins straight away. SillyCoins stay in the game: no wallet, no token.' })}</p>
           {signedIn && typeof data?.transferNotificationsEnabled === 'boolean' ? (
             <div className="mt-3 flex items-center justify-between gap-3">
-              <label htmlFor="sillycoin-transfer-notifications" className="text-sm text-zinc-300">
+              <label htmlFor="sillycoin-transfer-notifications" className="text-sm" style={{ color: SW.lilac }}>
                 {t('games.sillycoin.transferNotifications', { defaultValue: 'Transfer notifications' })}
               </label>
               <Switch
@@ -413,6 +541,7 @@ function SillyGame({ wallet, data, onSignIn }: { wallet: string | null; data: Si
                 onCheckedChange={(enabled) => transferNotifications.mutate(enabled)}
                 disabled={transferNotifications.isPending}
                 aria-busy={transferNotifications.isPending}
+                className="data-[state=checked]:bg-[#ff2bd6]"
               />
             </div>
           ) : null}
@@ -420,43 +549,43 @@ function SillyGame({ wallet, data, onSignIn }: { wallet: string | null; data: Si
             <ul className="mt-3 flex flex-col gap-1.5">
               {transfers.slice(0, 6).map((tr) => (
                 <li key={tr.id} className="flex items-center gap-2 text-xs">
-                  {tr.direction === 'in' ? <ArrowDownLeft className="h-3.5 w-3.5 shrink-0 text-emerald-400" /> : <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-zinc-400" />}
-                  <span className="min-w-0 flex-1 truncate text-zinc-300">
+                  {tr.direction === 'in' ? <ArrowDownLeft className="h-3.5 w-3.5 shrink-0" style={{ color: SW.cyan }} /> : <ArrowUpRight className="h-3.5 w-3.5 shrink-0" style={{ color: SW.pink }} />}
+                  <span className="min-w-0 flex-1 truncate" style={{ color: SW.lilac }}>
                     {tr.direction === 'in'
                       ? t('games.sillycoin.fromLine', { defaultValue: 'From {{name}}', name: nameOf(tr.other) })
                       : t('games.sillycoin.toLine', { defaultValue: 'To {{name}}', name: nameOf(tr.other) })}
-                    {tr.note ? <span className="text-zinc-500"> · {tr.note}</span> : null}
+                    {tr.note ? <span style={{ color: SW.faint }}> · {tr.note}</span> : null}
                   </span>
-                  <span className={`shrink-0 font-semibold tabular-nums ${tr.direction === 'in' ? 'text-emerald-400' : 'text-zinc-300'}`}>
-                    {tr.direction === 'in' ? '+' : '−'}{short(tr.amount)}
+                  <span className="shrink-0 font-semibold tabular-nums" style={{ color: tr.direction === 'in' ? SW.cyan : SW.lilac }}>
+                    {tr.direction === 'in' ? '+' : '−'}{num(tr.amount)}
                   </span>
                 </li>
               ))}
             </ul>
           ) : null}
         </Section>
-      </div>
 
-      <Section title={t('games.sillycoin.boardTitle', { defaultValue: 'Top miners' })} icon={<ThemedIcon icon="trophy" alt="" className="h-5 w-5 object-contain" />}>
-        {board.length ? (
-          <ol className="flex flex-col gap-1.5">
-            {board.map((row) => (
-              <li key={row.player.address} className={`flex items-center gap-2.5 rounded-lg px-2 py-1.5 ${row.player.address === wallet ? 'bg-amber-400/10 ring-1 ring-amber-400/40' : ''}`}>
-                <span className="w-5 shrink-0 text-center text-xs font-bold tabular-nums text-zinc-500">{row.rank}</span>
-                <PlayerAvatar player={row.player} />
-                {row.player.username ? (
-                  <Link to={`/${row.player.username}`} className="min-w-0 flex-1 truncate text-sm text-white hover:underline">{nameOf(row.player)}</Link>
-                ) : (
-                  <span className="min-w-0 flex-1 truncate text-sm text-white">{nameOf(row.player)}</span>
-                )}
-                <span className="shrink-0 text-xs font-semibold tabular-nums text-amber-300">{short(row.totalMined)}</span>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <p className="text-xs text-zinc-500">{t('games.sillycoin.boardEmpty', { defaultValue: 'Nobody has mined yet. Be the first.' })}</p>
-        )}
-      </Section>
+        <Section title={t('games.sillycoin.boardTitle', { defaultValue: 'Top miners' })} icon={<ThemedIcon icon="trophy" alt="" className="h-5 w-5 object-contain" />}>
+          {board.length ? (
+            <ol className="flex flex-col gap-1.5">
+              {board.map((row) => (
+                <li key={row.player.address} className={`flex items-center gap-2.5 rounded-lg px-2 py-1.5 ${row.player.address === wallet ? 'ring-1 ring-[#ff2bd6]/60' : ''}`} style={row.player.address === wallet ? { background: 'rgba(255,43,214,0.12)' } : undefined}>
+                  <span className="w-5 shrink-0 text-center text-xs font-bold tabular-nums" style={{ color: SW.faint }}>{row.rank}</span>
+                  <PlayerAvatar player={row.player} />
+                  {row.player.username ? (
+                    <Link to={`/${row.player.username}`} className="min-w-0 flex-1 truncate text-sm text-white hover:underline">{nameOf(row.player)}</Link>
+                  ) : (
+                    <span className="min-w-0 flex-1 truncate text-sm text-white">{nameOf(row.player)}</span>
+                  )}
+                  <span className="shrink-0 text-xs font-semibold tabular-nums" style={{ color: SW.sun, textShadow: '0 0 6px rgba(255,210,63,0.45)' }}>{num(row.totalMined)}</span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="text-xs" style={{ color: SW.faint }}>{t('games.sillycoin.boardEmpty', { defaultValue: 'Nobody has mined yet. Be the first.' })}</p>
+          )}
+        </Section>
+      </div>
     </div>
   );
 }
@@ -515,7 +644,7 @@ export default function ArcadeSillyCoinPage() {
           <SillyGame key={wallet ?? 'guest'} wallet={wallet} data={data} onSignIn={() => void connect()} />
         )}
 
-        <p className="mt-4 rounded-xl bg-amber-400/10 px-4 py-3 text-center text-xs leading-relaxed text-amber-200/90 ring-1 ring-amber-400/20">
+        <p data-keep-dark className="mt-4 rounded-xl px-4 py-3 text-center text-xs leading-relaxed ring-1 ring-[#9d00ff]/40" style={{ background: 'rgba(157,0,255,0.12)', color: SW.lilac }}>
           {t('games.sillycoin.disclaimer', { defaultValue: 'SillyCoins are just for fun and have no value. They are not a cryptocurrency, never touch your wallet, and cannot be bought, sold or cashed out.' })}
         </p>
       </div>
