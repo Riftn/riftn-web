@@ -1,3 +1,4 @@
+import { notificationKeys } from '@/hooks/use-notifications';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -1579,7 +1580,12 @@ function NotificationSettings() {
       const response = await updatePrivateMessagePushOnly(value);
       if (!response?.result) throw new Error('Could not save private message notification settings');
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: prefsKey }),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: prefsKey }),
+        queryClient.invalidateQueries({ queryKey: notificationKeys.all, refetchType: 'all' }),
+      ]);
+    },
     onError: () => toast.error(t('settings.failedUpdateProfile')),
   });
 
@@ -1673,7 +1679,7 @@ function NotificationSettings() {
             icon={MessageSquare}
             anchor="private-message-push-only"
             title={t('settings.privateMessagePushOnly', 'Private messages: push only')}
-            description={t('settings.privateMessagePushOnlyDesc', 'Send new one-to-one message alerts as push only. Alerts already in your inbox stay there.')}
+            description={t('settings.privateMessagePushOnlyDesc', 'Get one-to-one message alerts by push only. Existing private message alerts are hidden in Notifications while this is on.')}
             defaultChecked={notifPrefs?.privateMessagePushOnly === true}
             onCheckedChange={value => privateMessagePushOnlyMutation.mutate(value)}
             disabled={!notifPrefs || privateMessagePushOnlyMutation.isPending}
