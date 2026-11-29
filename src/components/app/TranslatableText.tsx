@@ -419,7 +419,7 @@ function renderTextRunWithLinks(text: string, opts?: { flagged?: boolean }): Rea
   // runs — see components/app/emoji/EmojiText.
   // `**bold**` last, so a bold run can hold any of the above.
   // Popular abbreviations (ICYMI, DYOR...) get their meaning on hover / tap.
-  const withHints = (parts.length > 0 ? parts : [text]).flatMap((part, partIndex) =>
+  const withHints = (parts.length > 0 ? parts : [text]).flatMap<ReactNode>((part, partIndex) =>
     typeof part === 'string'
       ? splitAcronyms(part).map((piece, i) =>
           typeof piece === 'string'
