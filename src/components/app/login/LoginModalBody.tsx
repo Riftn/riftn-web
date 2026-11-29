@@ -98,7 +98,7 @@ interface LoginModalBodyProps {
   /** Whether the sheet is open — the field reset hangs off this. */
   open: boolean;
   step: LoginStep;
-  setStep: (step: LoginStep) => void;
+  setStep: React.Dispatch<React.SetStateAction<LoginStep>>;
   /**
    * `stack`: the phone sheet's email-first list under the Shorts Stack hero
    * (email field up front, the other ways in as round buttons, crypto as a
@@ -273,7 +273,12 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
     if (step === 'wallets' && isConnecting && isWagmiAlreadyConnected && wagmiCurrentAddress) {
       setStep('wallet-signing');
     } else if (step === 'wallet-signing' && !isConnecting) {
-      setStep('wallets');
+      // Functional, so it only reverts a sheet still on the loader. A brand-new
+      // wallet account is routed to 'profile' by LoginModal's layout effect in
+      // the same commit that drops isConnecting; a plain setStep('wallets')
+      // here landed after it and left the new account stranded on the wallet
+      // list until a refresh.
+      setStep((s) => (s === 'wallet-signing' ? 'wallets' : s));
     }
   }, [open, step, isConnecting, isWagmiAlreadyConnected, wagmiCurrentAddress, setStep]);
 
