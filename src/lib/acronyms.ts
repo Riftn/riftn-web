@@ -45,7 +45,7 @@ export const ACRONYMS: Record<string, string> = {
 
 const escaped = Object.keys(ACRONYMS)
   .sort((a, b) => b.length - a.length)
-  .map((k) => k.replace(/[.*+?^${}()|[\]\;]/g, '\\$&'));
+  .map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 
 // Not glued to letters, digits or the tag/mention/cashtag marks on either side.
 const ACRONYM_SOURCE = `(?<![\\p{L}\\p{N}_@#$/:])(?:${escaped.join('|')})(?![\\p{L}\\p{N}_])`;
