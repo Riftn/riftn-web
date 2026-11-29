@@ -1,11 +1,11 @@
 import { tokenLabel } from '@/lib/token-label';
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Loader2 } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { useAuth } from '@/contexts/AuthContext';
+import { AuthContext } from '@/contexts/AuthContext';
 import Send from '@/components/ui/cut-icons/send';
 import User from '@/components/ui/cut-icons/profile';
 import { Button } from '@/components/ui/button';
@@ -70,7 +70,8 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
   const { data, isLoading } = useAppTokens();
   const label = data?.symbol === 'RIFT' ? '$RIFT' : tokenLabel();
   const [open, setOpen] = useState(false);
-  const { walletAddress } = useAuth();
+  // Not useAuth: the state gallery draws this without an AuthProvider.
+  const walletAddress = useContext(AuthContext)?.walletAddress;
   const { data: credits } = useQuery({
     queryKey: ['rift-tip-credits', walletAddress],
     queryFn: getMyRiftTipCredits,
@@ -148,7 +149,8 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { data } = useAppTokens(open);
-  const { walletAddress } = useAuth();
+  // Not useAuth: the state gallery draws this without an AuthProvider.
+  const walletAddress = useContext(AuthContext)?.walletAddress;
   const [to, setTo] = useState('');
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');

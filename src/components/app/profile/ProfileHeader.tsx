@@ -1,7 +1,7 @@
 import { ProfileFollowButton } from './ProfileFollowButton';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { Star, EllipsisVertical, Loader2, Mail } from "lucide-react";
-import { readAccountCategory, readContactEmail } from "@/lib/account-type";
+import { readContactEmail } from "@/lib/account-type";
 import Pencil from "@/components/ui/cut-icons/edit";
 import Copy from "@/components/ui/cut-icons/copy";
 import Wallet from "@/components/ui/cut-icons/wallet";
@@ -51,6 +51,7 @@ import { NewMemberChip } from '@/components/app/NewMemberChip';
 import { OnboardingCompleteChip } from '@/components/app/OnboardingCompleteChip';
 import { EarlySupporterChip } from '@/components/app/EarlySupporterChip';
 import { BadgeMuseumPanel } from '@/components/app/profile/BadgeMuseum';
+import { CategoryBadge, NameMilestoneMedals } from '@/components/app/profile/ProfileNameBadges';
 import { useMilestones } from '@/hooks/use-milestones';
 import { BadgePatronChip } from '@/components/app/BadgePatronChip';
 import { toast } from 'sonner';
@@ -476,6 +477,11 @@ export function ProfileHeader({
                     place that says whose badge it is. */}
                 <BadgePatronChip lookupId={profile.walletAddress} />
               </span>
+              {/* Colourful badges: the creator/business category (it used to
+                  be a grey line of text under the name), then the rarest
+                  museum medals while the Badge Museum is switched on. */}
+              <CategoryBadge customs={profile.customs as Record<string, unknown> | undefined} />
+              {showBadgeChips && <NameMilestoneMedals address={profile.walletAddress} />}
               {showBadgeChips && (
                 <>
                   {/* Temporary — gone NEW_MEMBER_WINDOW_DAYS after signup, and
@@ -545,13 +551,6 @@ export function ProfileHeader({
             );
           })()}
           
-          {/* Creator or Business category, Instagram style: a quiet line above the bio. */}
-          {(() => {
-            const category = readAccountCategory(profile.customs as Record<string, unknown> | undefined);
-            return category ? (
-              <p data-account-category className="mt-2 text-sm text-zinc-400">{t(`accountType.cat.${category}`)}</p>
-            ) : null;
-          })()}
           {profile.bio && (
             <TranslatableText publicContent text={translatedBio || profile.bio} className="mt-3 text-white/90 text-base leading-6 block" as="p" />
           )}
