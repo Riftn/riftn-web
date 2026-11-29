@@ -186,7 +186,7 @@
     "mediaLinkCopied": "Link copied",
     "copyFailed": "Couldn't copy"
   },
-  "dmVideo": {
+  "dmVideo": {"text": "Text", "textPlaceholder": "Type here", "split": "Split", "pieceDelete": "Delete", "pieceRestore": "Put back", "splitReset": "Join all", "splitHint": "Split at the yellow line, then tap a piece to delete it", "textBox": "Background", "textRemove": "Remove text", "textClean": "Clean", "textBold": "Bold", "textSerif": "Serif", "textMono": "Mono", "textSize": "Text size", "textHint": "Add words that stay on the whole video. Drag to move, pinch to size.", "textAdd": "Add text", 
     "edit": "Edit video",
     "timerOpenBody": "Gone for both of you {{value1}} after they first open it.",
     "timerOnOpen": "Once they open it",

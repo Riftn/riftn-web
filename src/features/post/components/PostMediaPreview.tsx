@@ -36,6 +36,9 @@ import type { DraftVideoSnapshot } from '../lib/draft-video';
 import { DmMediaStudio, type DmStudioItem } from '@/components/app/chat/DmVideoStudio';
 import { cropPayload } from '../lib/video-crop';
 import { cn } from '@/lib/utils';
+import { keepPlan } from '../lib/video-pieces';
+import { cleanVideoTexts, finishedAspect } from '../lib/video-text';
+import { VideoTextLayer } from './VideoTextLayer';
 import { hasVideoEdits, paintEditedFrame, svgMatrixValues, videoEditsMatrix, vignetteBackground, type PostVideoEdits } from '../lib/video-edits';
 import { isPaintingFile } from '@/lib/painting/engine';
 
@@ -219,6 +222,7 @@ export function PostMediaPreview({
         description: m.description ?? '',
         look: e?.look, strength: e?.strength, adjust: e?.adjust,
         crop: e?.crop, cropRatio: e?.cropRatio,
+        splits: e?.splits, dropped: e?.dropped, texts: e?.texts,
       },
     });
   }, [media]);
@@ -252,7 +256,13 @@ export function PostMediaPreview({
     const dur = item.duration ?? m?.duration ?? 0;
     const o = item.options;
     if (onSetDescription && (item.description ?? '').trim() !== (m?.description ?? '').trim()) onSetDescription(index, (item.description ?? '').trim());
-    if (o.trimStart != null || o.trimEnd != null) onApplyTrim?.(index, o.trimStart ?? 0, o.trimEnd ?? dur);
+    // Split / Delete: the kept pieces, and the trim that holds them.
+    const plan = keepPlan(o.trimStart ?? 0, o.trimEnd ?? dur, item.splits, item.dropped);
+    if (item.splits?.length && dur) {
+      if (plan.trimStart > 0.01 || plan.trimEnd < dur - 0.01 || o.trimStart != null || o.trimEnd != null) onApplyTrim?.(index, plan.trimStart, plan.trimEnd);
+    } else if (o.trimStart != null || o.trimEnd != null) onApplyTrim?.(index, o.trimStart ?? 0, o.trimEnd ?? dur);
+    const texts = cleanVideoTexts(item.texts);
+    const natural = item.aspect ?? (m ? videoRatios[m.preview] : undefined);
     const edits: PostVideoEdits = {
       mirror: o.mirror || undefined,
       rotate: (o.rotate || undefined) as PostVideoEdits['rotate'],
@@ -262,6 +272,11 @@ export function PostMediaPreview({
       crop: item.crop,
       cropRatio: item.crop ? item.cropRatio : undefined,
       speed: o.speed && o.speed !== 1 ? o.speed : undefined,
+      splits: item.splits?.length ? item.splits : undefined,
+      dropped: item.splits?.length ? item.dropped : undefined,
+      keep: plan.keep,
+      texts,
+      textAspect: texts ? finishedAspect(natural ?? 9 / 16, 1, o.rotate, item.crop) : undefined,
     };
     const editsOn = hasVideoEdits(edits);
     const editsChanged = JSON.stringify(videoEditsMatrix(edits)) !== JSON.stringify(videoEditsMatrix(m?.videoEdits))
@@ -1089,6 +1104,7 @@ export function PostMediaPreview({
                       {(m.videoEdits?.adjust?.vignette ?? 0) > 0 && (
                         <span className="pointer-events-none absolute inset-0 rounded-2xl" style={{ background: vignetteBackground(m.videoEdits!.adjust!.vignette) }} />
                       )}
+                      {m.videoEdits?.texts?.length ? <VideoTextLayer texts={m.videoEdits.texts} className="rounded-2xl" /> : null}
 
                       {/* One button. Tapping the video opens the same edit screen people
                           see when they first add it: cover, trim, crop, looks, timer, alt
@@ -1198,7 +1214,8 @@ export function PostMediaPreview({
           onRemoveItem={() => { const i = videoEdit.index; setVideoEdit(null); onRemove(i); }}
           onClose={() => setVideoEdit(null)}
           onConfirm={() => { void confirmVideoEdit(); }}
-          onlyTabs={['cover', 'trim', 'crop', 'speed', 'looks', 'adjust', 'expire', 'alt', 'music']}
+          onlyTabs={['cover', 'trim', 'text', 'crop', 'speed', 'looks', 'adjust', 'expire', 'alt', 'music']}
+          allowSplit
           allowAlt={!!onSetDescription}
           initialTab="cover"
           allowTimer={false}
