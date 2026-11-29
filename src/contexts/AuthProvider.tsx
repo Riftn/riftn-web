@@ -153,6 +153,18 @@ function authErrorText(error: unknown, fallback: string): string {
   return readsEnglish() ? message : fallback;
 }
 
+/** Supabase lets one email code go to an address per minute. */
+const EMAIL_CODE_RESEND_SECONDS = 60;
+
+/** Seconds left on Supabase's per-address email limit, or null for any other error. */
+function emailSendWaitSeconds(error: unknown): number | null {
+  const e = error as { code?: unknown; message?: unknown } | null;
+  const message = typeof e?.message === 'string' ? e.message : '';
+  const match = message.match(/request this after (\d+) seconds?/i);
+  if (e?.code !== 'over_email_send_rate_limit' && !match) return null;
+  return match ? Math.max(1, Number(match[1])) : EMAIL_CODE_RESEND_SECONDS;
+}
+
 function readsEnglish(): boolean {
   const language = i18n.resolvedLanguage || i18n.language || 'en';
   return language === 'en' || language.startsWith('en-');
@@ -2890,8 +2902,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         email,
         options: { shouldCreateUser: true, emailRedirectTo: redirectTo },
       });
-      if (error) throw error;
+      if (error) {
+        /* "you can only request this after N seconds" means a code went to
+         * this address under a minute ago and is still the live one. Treating
+         * it as a failure kept people on the email form tapping Continue until
+         * a NEW code went out, which silently killed the one already on its
+         * way: the "code only arrives on the third try" report. Send them to
+         * the code box instead. */
+        const wait = emailSendWaitSeconds(error);
+        if (wait !== null) return { alreadySent: true, retryInSeconds: wait };
+        throw error;
+      }
       toast.success(_copy("copy.a4dffb5c574f", { defaultValue: "Magic link sent — check your email" }));
+      return { alreadySent: false, retryInSeconds: EMAIL_CODE_RESEND_SECONDS };
     } catch (error: any) {
       console.error('Email login error:', error);
       authLogger.trace?.('identity-error', { reason: error?.message, code: error?.code });

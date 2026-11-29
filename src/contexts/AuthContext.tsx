@@ -45,7 +45,8 @@ export interface AuthContextType {
   connect: () => Promise<void>;
   // Social / email login (Supabase Auth)
   connectWithProvider: (provider: SocialProvider) => Promise<void>;
-  connectWithEmail: (email: string) => Promise<void>;
+  /** Sends the email code. `alreadySent`: one went out under a minute ago and is still valid. */
+  connectWithEmail: (email: string) => Promise<{ alreadySent: boolean; retryInSeconds: number }>;
   cancelEmailMagicLink: () => void;
   verifyEmailOtp: (email: string, code: string) => Promise<void>;
   connectWithSMS: (phone: string) => Promise<void>;
