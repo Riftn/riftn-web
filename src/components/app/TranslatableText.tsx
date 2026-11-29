@@ -33,6 +33,7 @@ import { clientNavigate } from '@/lib/client-navigate';
 import { setFilterValue } from '@/hooks/use-persisted-feed-filter';
 import { parseDehubLink, ownSitePath } from '@/lib/dehub-links';
 import { expandEmojiTokens } from '@/components/app/emoji/EmojiText';
+import { expandAcronyms } from '@/components/app/AcronymText';
 import { applyBold } from '@/lib/bold-markup';
 import { postTextRuns } from '@/lib/post-text-format';
 
@@ -415,7 +416,7 @@ function renderTextRunWithLinks(text: string, opts?: { flagged?: boolean }): Rea
   // Custom and shortcode emoji (`:fire:`, `<:pepe:123>`) inside the plain-text
   // runs — see components/app/emoji/EmojiText.
   // `**bold**` last, so a bold run can hold any of the above.
-  return applyBold(expandEmojiTokens(parts.length > 0 ? parts : [text]));
+  return applyBold(expandAcronyms(expandEmojiTokens(parts.length > 0 ? parts : [text])));
 }
 
 /**
@@ -505,7 +506,7 @@ export function renderChatTextWithLinks(text: string): ReactNode[] {
 
   // Custom and shortcode emoji (`:fire:`, `<:pepe:123>`) inside the plain-text
   // runs — see components/app/emoji/EmojiText.
-  return applyBold(expandEmojiTokens(linkChatMentions(parts.length > 0 ? parts : [text])));
+  return applyBold(expandAcronyms(expandEmojiTokens(linkChatMentions(parts.length > 0 ? parts : [text]))));
 }
 
 /** @name in a message; the character before the @ can't be part of a word, so name@mail.com stays text. */
