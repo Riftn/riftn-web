@@ -38,6 +38,14 @@ import { suggestEmailFix } from '@/lib/email-typo';
 import { toast } from 'sonner';
 import { PROFILE_MOVED_EVENT, WALLET_SIGNUP_BLOCKED_EVENT } from '@/lib/api/dehub/auth';
 
+/**
+ * The last email code sent from this page, kept outside the component so that
+ * closing and reopening the sheet, or "Wrong email? Go back", cannot quietly
+ * send a second code. Every new code replaces the previous one, so a second
+ * send while the first email is still on its way makes that first code fail.
+ */
+let lastEmailCode: { email: string; resendAt: number } | null = null;
+
 const flowLog = createLogger('LoginFlow');
 
 // The wallet list carries RainbowKit — ~270 KB that has to be evaluated before
@@ -176,6 +184,9 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
   const [email, setEmail] = useSurfaceDraft("src/components/app/login/LoginModalBody.tsx:email", '');
   const [emailCode, setEmailCode] = useState('');
   const [emailError, setEmailError] = useState('');
+  const [emailNotice, setEmailNotice] = useState('');
+  const [emailResendAt, setEmailResendAt] = useState(() => lastEmailCode?.resendAt ?? 0);
+  const [nowMs, setNowMs] = useState(() => Date.now());
   // "Did you mean name@gmail.com?" for a misspelled provider. Shown once per
   // typed address; pressing Continue again sends to it as typed.
   const [emailSuggestion, setEmailSuggestion] = useState<string | null>(null);
@@ -384,9 +395,22 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
     }
     setEmailSuggestion(null);
 
+    const address = typed.toLowerCase();
+    if (lastEmailCode && lastEmailCode.email === address && Date.now() < lastEmailCode.resendAt) {
+      // A code to this address is already on its way and is the live one.
+      setEmailResendAt(lastEmailCode.resendAt);
+      setEmailNotice(t('loginModal.codeAlreadySent', 'We already sent a code to this email. Use that one, it can take a minute to arrive.'));
+      setStep('email-waiting');
+      return;
+    }
+
     setActiveProvider('email');
     try {
-      await connectWithEmail(email.trim());
+      const sent = await connectWithEmail(typed);
+      rememberEmailCode(address, sent.retryInSeconds);
+      setEmailNotice(sent.alreadySent
+        ? t('loginModal.codeAlreadySent', 'We already sent a code to this email. Use that one, it can take a minute to arrive.')
+        : '');
       setStep('email-waiting');
     } catch (error) {
       console.error('Email login failed:', error);
@@ -394,6 +418,40 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
       setActiveProvider(null);
     }
   };
+
+  const rememberEmailCode = (address: string, retryInSeconds: number) => {
+    const resendAt = Date.now() + retryInSeconds * 1000;
+    lastEmailCode = { email: address, resendAt };
+    setEmailResendAt(resendAt);
+    setNowMs(Date.now());
+  };
+
+  const handleEmailResend = async () => {
+    setEmailError('');
+    setEmailNotice('');
+    setActiveProvider('email-resend');
+    try {
+      const address = email.trim().toLowerCase();
+      const sent = await connectWithEmail(email.trim());
+      rememberEmailCode(address, sent.retryInSeconds);
+      setEmailCode('');
+      setEmailNotice(sent.alreadySent
+        ? t('loginModal.codeAlreadySent', 'We already sent a code to this email. Use that one, it can take a minute to arrive.')
+        : t('loginModal.newCodeSent', 'New code sent. Only the code in the newest email works now.'));
+    } catch (error) {
+      console.error('Email code resend failed:', error);
+    } finally {
+      setActiveProvider(null);
+    }
+  };
+
+  const emailResendIn = Math.max(0, Math.ceil((emailResendAt - nowMs) / 1000));
+  const emailResendCounting = emailResendIn > 0;
+  useEffect(() => {
+    if (step !== 'email-waiting' || !emailResendCounting) return;
+    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [step, emailResendCounting]);
 
   const handleEmailCodeSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -407,7 +465,11 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
       await verifyEmailOtp(email, emailCode.trim());
     } catch (error: any) {
       console.error('Email OTP verification failed:', error);
-      setEmailError(error?.message || t("copy.d0a5eff9cf29", { defaultValue: "Invalid code. Please try again." }));
+      // Supabase says "Token has expired or is invalid" both for a typo and for
+      // a code a newer email replaced; the second is the common one.
+      setEmailError(/expired or is invalid/i.test(String(error?.message ?? ''))
+        ? t('loginModal.codeExpiredOrReplaced', 'That code has expired or a newer one replaced it. Use the code in the newest email.')
+        : error?.message || t("copy.d0a5eff9cf29", { defaultValue: "Invalid code. Please try again." }));
     } finally {
       setActiveProvider(null);
     }
@@ -1033,6 +1095,10 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
   const renderEmailWaitingStep = () => (
     <div className="space-y-5">
       <form onSubmit={handleEmailCodeSubmit} className="space-y-3">
+        <p className="text-white/60 text-sm text-center">
+          {t('loginModal.codeSentTo', 'Enter the 6-digit code sent to')}{' '}
+          <span className="text-white break-all">{email.trim()}</span>
+        </p>
         <label htmlFor="login-email-code" className="sr-only">
           {t('loginModal.enterCodeFromEmail', 'Enter the 6-digit code from the email')}
         </label>
@@ -1050,6 +1116,7 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
           className="h-12 text-center tracking-[0.4em] bg-white/10 border-white/10 text-white placeholder:text-white/30 rounded-xl"
         />
         {emailError && <p className="text-red-400 text-sm text-center">{emailError}</p>}
+        {!emailError && emailNotice && <p className="text-white/70 text-sm text-center">{emailNotice}</p>}
         <Button
           type="submit"
           disabled={isConnecting || emailCode.length !== 6}
@@ -1066,9 +1133,26 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
         </Button>
       </form>
 
+      <p className="text-white/40 text-xs text-center">
+        {t('loginModal.codeCanTakeAMinute', 'It can take a minute to arrive. Check Junk or Spam too.')}
+      </p>
+
       <button
         type="button"
-        onClick={() => { cancelEmailMagicLink(); setStep('email'); }}
+        onClick={handleEmailResend}
+        disabled={isConnecting || emailResendIn > 0}
+        className="w-full text-center text-sm text-white/70 hover:text-white disabled:text-white/30 disabled:hover:text-white/30 transition-colors"
+      >
+        {activeProvider === 'email-resend'
+          ? t('loginModal.sendingLink')
+          : emailResendIn > 0
+            ? t('loginModal.resendCodeIn', 'Send a new code in {{seconds}}s', { seconds: emailResendIn })
+            : t('loginModal.resendEmailCode', 'Send a new code')}
+      </button>
+
+      <button
+        type="button"
+        onClick={() => { cancelEmailMagicLink(); setEmailNotice(''); setStep('email'); }}
         className="w-full text-center text-xs text-white/40 hover:text-white/70 transition-colors"
       >
         {t('loginModal.wrongEmailGoBack', 'Wrong email? Go back')}

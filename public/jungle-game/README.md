@@ -62,14 +62,20 @@ All four are in `index.html` and all are commented in place:
    for. The stick and the buttons themselves are **not** in this directory —
    see below.
 
-Nothing under `src/` is modified. Re-vendoring is therefore a straight copy:
+One line under `src/` is modified: **the walk direction** in
+`src/player/controller.js` (`_updateInput`). Upstream turned WASD into world
+space with the inverse of the camera's yaw rotation, so W only walked straight
+ahead at yaw 0 and drifted, then reversed, as the player turned. It now uses
+the same rotation as the camera. `src/test/jungle-walker-controls.test.ts`
+fails if a re-vendor brings the old mapping back. Re-vendoring is otherwise a
+straight copy:
 
 ```bash
 git clone https://github.com/StarKnightt/jungle-trail.git
 ```
 
-Then replace `src/` here with upstream's `src/`, and re-apply nothing — all four
-changes above live only in `index.html`.
+Then replace `src/` here with upstream's `src/`, and re-apply the walk direction
+fix above — the other four changes live only in `index.html`.
 
 ## The touch layer is not in here
 

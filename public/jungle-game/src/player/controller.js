@@ -249,9 +249,14 @@ export class Walker {
     const wantsJog = mag > 0 && !!(k.ShiftLeft || k.ShiftRight);
     this._paceBlend += ((wantsJog ? 1 : 0) - this._paceBlend) * response(3.8, dt);
     const pace = lerp(WALK_SPEED, JOG_SPEED, this._paceBlend);
+    /* Local input to world space, rotated by yaw the same way Three rotates
+     * the camera: forward (0,-1) becomes (-sin, -cos), matching where the
+     * camera looks and the body's own world-to-local read. The old matrix was
+     * the inverse, so W only went straight ahead at yaw 0 and drifted the
+     * other way, then reversed, as the player turned. */
     const cos = Math.cos(this.yaw), sin = Math.sin(this.yaw);
-    const wx = fx * cos - fz * sin;
-    const wz = fx * sin + fz * cos;
+    const wx = fx * cos + fz * sin;
+    const wz = -fx * sin + fz * cos;
 
     /* A sidestep and a blind backward step are deliberately shorter than a
      * forward stride. The input was normalised first, so adding a second key
