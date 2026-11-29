@@ -1,7 +1,7 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AtSign, ChevronLeft, ChevronRight, Crop, DollarSign, FlipHorizontal2, Loader2, Palette, Pencil, RotateCw, SlidersHorizontal, Smile, Trash2, Type, Undo2, X } from 'lucide-react';
+import { AtSign, ChevronLeft, ChevronRight, Crop, DollarSign, Eraser, FlipHorizontal2, Loader2, Palette, Pencil, RotateCw, SlidersHorizontal, Smile, Trash2, Type, Undo2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { ADJUST_RANGES, STUDIO_LOOKS, type StudioAdjustKey } from '../lib/studioColor';
@@ -57,6 +57,8 @@ interface Props {
 
 const COLORS = ['#ffffff', '#000000', '#ff3b30', '#ff9500', '#ffcc00', '#34c759', '#0a84ff', '#bf5af2'];
 const BRUSH_SIZES = [0.006, 0.014, 0.028];
+/** The eraser runs wider than the pen at the same size step. */
+const ERASER_SCALE = 2.5;
 const TEXT_SIZES = [0.05, 0.08, 0.13];
 const FONTS: { id: StudioFont; label: string; css: React.CSSProperties }[] = [
   { id: 'clean', label: 'Clean', css: { fontWeight: 600 } },
@@ -171,7 +173,9 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', onClose, o
   const [comparing, setComparing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [adjustKey, setAdjustKey] = useState<StudioAdjustKey>('light');
-  const [tool, setTool] = useState<'draw' | 'text' | 'sticker'>('draw');
+  const [tool, setTool] = useState<'draw' | 'erase' | 'text' | 'sticker'>('draw');
+  /** Pen and eraser share the brush sizes and a pointer that paints. */
+  const brushTool = tool === 'draw' || tool === 'erase';
   const [font, setFont] = useState<StudioFont>('clean');
   const [textBg, setTextBg] = useState(false);
   /** The text or sticker layer picked to move or restyle. */
@@ -377,7 +381,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', onClose, o
     ev.preventDefault();
     commitText();
     // Text and stickers can be picked up and moved; a second tap edits the words.
-    const hit = tool === 'draw' ? null : hitText(p);
+    const hit = brushTool ? null : hitText(p);
     if (hit !== null) {
       const it = edits.items[hit] as StudioText;
       const wasSelected = selected === hit;
@@ -416,7 +420,13 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', onClose, o
       newPending(p);
       return;
     }
-    setEdits((e) => ({ ...e, items: [...e.items, { kind: 'stroke', points: [p], color, width: BRUSH_SIZES[sizeStep] }] }));
+    setEdits((e) => ({
+      ...e,
+      items: [...e.items, tool === 'erase'
+        // Wider than the pen, so rubbing a mark out takes one pass.
+        ? { kind: 'stroke', points: [p], color: '#000000', width: BRUSH_SIZES[sizeStep] * ERASER_SCALE, erase: true }
+        : { kind: 'stroke', points: [p], color, width: BRUSH_SIZES[sizeStep] }],
+    }));
     const move = (e: PointerEvent) => {
       const q = pointFrom(e);
       if (!q) return;
@@ -749,6 +759,9 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', onClose, o
               <ToolButton on={tool === 'draw'} onClick={() => { commitText(); setSelected(null); setTool('draw'); }} label={_copy('copy.studio.pen', { defaultValue: 'Pen' })}>
                 <Pencil className="h-4 w-4" />
               </ToolButton>
+              <ToolButton on={tool === 'erase'} disabled={!hasItems && tool !== 'erase'} onClick={() => { commitText(); setSelected(null); setTool('erase'); }} label={_copy('copy.studio.eraser', { defaultValue: 'Eraser' })}>
+                <Eraser className="h-4 w-4" />
+              </ToolButton>
               <ToolButton on={tool === 'text'} onClick={() => setTool('text')} label={_copy('copy.studio.text', { defaultValue: 'Text' })}>
                 <Type className="h-4 w-4" />
               </ToolButton>
@@ -757,8 +770,8 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', onClose, o
               </ToolButton>
               <div className="mx-auto flex gap-2">
                 {[0, 1, 2].map((i) => (
-                  <ToolButton key={i} on={sizeStep === i} onClick={() => { setSizeStep(i); if (tool !== 'draw') styleSelected({ size: TEXT_SIZES[i] }); }} label={_copy('copy.studio.size', { defaultValue: 'Size {{n}}', n: i + 1 })}>
-                    <span className="rounded-full bg-white" style={{ width: 4 + i * 4, height: 4 + i * 4 }} />
+                  <ToolButton key={i} on={sizeStep === i} onClick={() => { setSizeStep(i); if (!brushTool) styleSelected({ size: TEXT_SIZES[i] }); }} label={_copy('copy.studio.size', { defaultValue: 'Size {{n}}', n: i + 1 })}>
+                    <span className="rounded-full bg-white" style={tool === 'erase' ? { width: 8 + i * 6, height: 8 + i * 6 } : { width: 4 + i * 4, height: 4 + i * 4 }} />
                   </ToolButton>
                 ))}
               </div>
@@ -801,7 +814,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', onClose, o
               </div>
             ) : null}
 
-            {tool !== 'draw' ? (
+            {!brushTool ? (
               <div className="-mx-4 flex items-center gap-1.5 overflow-x-auto px-4 scrollbar-hide">
                 {FONTS.map((f) => (
                   <button
@@ -826,6 +839,9 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', onClose, o
               </div>
             ) : null}
 
+            {tool === 'erase' ? (
+              <p className="text-xs text-white/60">{_copy('copy.studio.eraserHint', { defaultValue: 'Rub over your drawing to take it away. The photo stays as it is.' })}</p>
+            ) : (
             <div className="flex gap-2">
               {COLORS.map((c) => (
                 <button
@@ -833,13 +849,14 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', onClose, o
                   type="button"
                   aria-label={c}
                   aria-pressed={color === c}
-                  onClick={() => { setColor(c); if (tool !== 'draw') styleSelected({ color: c }); }}
+                  onClick={() => { setColor(c); if (!brushTool) styleSelected({ color: c }); }}
                   className={cn('h-7 w-7 rounded-full border-2 transition-transform', color === c ? 'scale-110 border-white' : 'border-white/20')}
                   style={{ backgroundColor: c }}
                 />
               ))}
             </div>
-            {tool !== 'draw' ? (
+            )}
+            {!brushTool ? (
               <p className="text-[11px] text-white/45">{_copy('copy.studio.layerHint', { defaultValue: 'Drag words and stickers to move them. Tap twice to change the words.' })}</p>
             ) : null}
           </div>

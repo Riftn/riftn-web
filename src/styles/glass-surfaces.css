@@ -532,3 +532,16 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-kit-search-dr
   background: transparent !important;
   box-shadow: none !important;
 }
+
+/* Offline pill (OfflineConnectionToast): the toast glass, slim, on every theme. */
+[data-offline-pill] {
+  background-color: var(--float-glass);
+  backdrop-filter: var(--float-glass-blur);
+  color: #fff;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 8px 24px rgb(0 0 0 / 0.18);
+}
+html[data-theme='light'] [data-offline-pill],
+html[data-system-tone='light'] [data-offline-pill] {
+  color: #111114;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1), 0 8px 24px rgb(0 0 0 / 0.08);
+}
