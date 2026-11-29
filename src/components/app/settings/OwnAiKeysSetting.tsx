@@ -1,6 +1,6 @@
 import { useCallback, useContext, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyRound, Loader2 } from 'lucide-react';
+import { ChevronDown, KeyRound, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -31,6 +31,9 @@ export function OwnAiKeysSetting({ preview, previewEditing, previewShowAll }: { 
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(!!previewShowAll);
+  // Folded by default so the provider list doesn't fill Settings; someone
+  // with a saved key (or the gallery preview) sees it open.
+  const [open, setOpen] = useState<boolean | null>(preview ? true : null);
 
   const load = useCallback(() => {
     listProviderKeys().then(setRows).catch(() => setRows([]));
@@ -85,6 +88,7 @@ export function OwnAiKeysSetting({ preview, previewEditing, previewShowAll }: { 
 
   const saved = (rows ?? []).filter(row => row.saved);
   const visible = showAll || saved.length === 0 ? rows ?? [] : saved;
+  const expanded = open ?? saved.length > 0;
 
   return (
     <div data-setting-anchor="own-ai-keys" id="own-ai-keys">
@@ -97,6 +101,12 @@ export function OwnAiKeysSetting({ preview, previewEditing, previewShowAll }: { 
       </p>
       {rows === null ? (
         <Loader2 className="size-4 animate-spin text-zinc-500" />
+      ) : !expanded ? (
+        <button type="button" aria-expanded={false} data-own-keys-toggle onClick={() => setOpen(true)}
+          className="flex w-full items-center justify-between rounded-xl border border-zinc-700 bg-zinc-800 px-3 py-2.5 text-sm text-white">
+          {t('ownKeys.showProviders', 'Show AI providers ({{count}})', { count: rows.length })}
+          <ChevronDown className="size-4 text-zinc-400" />
+        </button>
       ) : (
         <ul className="space-y-2">
           {visible.map(row => (
@@ -171,7 +181,13 @@ export function OwnAiKeysSetting({ preview, previewEditing, previewShowAll }: { 
           ))}
         </ul>
       )}
-      {rows && saved.length > 0 && saved.length < rows.length ? (
+      {rows && expanded ? (
+        <button type="button" aria-expanded data-own-keys-toggle className="mt-2 mr-4 inline-flex items-center gap-1 text-xs text-zinc-400 underline" onClick={() => setOpen(false)}>
+          {t('ownKeys.hideProviders', 'Hide AI providers')}
+          <ChevronDown className="size-3 rotate-180" />
+        </button>
+      ) : null}
+      {rows && expanded && saved.length > 0 && saved.length < rows.length ? (
         <button type="button" className="mt-2 text-xs text-zinc-400 underline" onClick={() => setShowAll(v => !v)}>
           {showAll ? t('ownKeys.showLess', 'Show only my keys') : t('ownKeys.addAnother', 'Add another provider')}
         </button>
