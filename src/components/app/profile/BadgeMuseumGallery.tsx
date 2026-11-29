@@ -3,7 +3,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { Milestone, Milestones } from '@/hooks/use-milestones';
 import { BadgeMuseumPanel, BadgeMuseumSheet } from '@/components/app/profile/BadgeMuseum';
 import { BadgeMuseumSetting } from '@/components/app/settings/BadgeMuseumSetting';
-import { CategoryBadge, NameMilestoneMedals } from '@/components/app/profile/ProfileNameBadges';
+import { CategoryBadge } from '@/components/app/profile/ProfileNameBadges';
+import { EarlySupporterBadgeArt } from '@/components/app/EarlySupporterChip';
 
 /** State gallery (`?museum=1`, `?museum=sheet`): the Badge Museum on fixed data. */
 const STEPS: Array<[string, Milestone['kind'], number, number]> = [
@@ -48,8 +49,8 @@ export function BadgeMuseumGallery({ sheet }: { sheet: boolean }) {
       <h2 className="mb-3 text-xs font-semibold text-zinc-500">{label}</h2>
       <div data-gallery-name-row className="flex flex-wrap items-center gap-x-2">
         <p className="text-2xl font-bold leading-8 text-white">Mira Sol</p>
+        <span className="inline-flex h-8 items-center"><EarlySupporterBadgeArt size={22} /></span>
         <CategoryBadge customs={{ accountType: 'creator', accountCategory: 'video_creator' }} />
-        <NameMilestoneMedals address={address} />
       </div>
       <p className="text-sm text-zinc-400">@mirasol</p>
       <p className="mt-2 text-sm text-white/80">

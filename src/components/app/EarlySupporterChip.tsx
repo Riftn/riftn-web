@@ -1,9 +1,13 @@
 /**
- * Early supporter chip
- * ====================
+ * Early supporter badge
+ * =====================
  * Beside the name on a profile, for anyone with at least one request on the
  * Requests board that shipped (Requests 4dbc2296). Tapping it opens their
  * latest shipped request.
+ *
+ * It used to be a grey "Early supporter" text chip; it is now one special
+ * badge right by the name's badge, in the look the poster sent (Requests
+ * 9659bb18): a figure inside a glowing amber-pink-violet-cyan ring.
  *
  * The chip itself came out with a one-day head start for the person who
  * asked for it, so it rides useEarlyAccess like any feature built from a
@@ -12,13 +16,14 @@
  * @module components/app/EarlySupporterChip
  */
 
+import { useId, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import RequestsIcon from '@/components/ui/cut-icons/feature-requests';
 import { useEarlyAccess, useEarlySupporter } from '@/hooks/use-early-access';
 import { EARLY_SUPPORTER_OPEN_BY, EARLY_SUPPORTER_REQUEST_ID } from '@/lib/early-access';
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
+import '@/styles/badge-museum.css';
 
 interface EarlySupporterChipProps {
   /** Wallet of the person whose profile is on screen. */
@@ -47,14 +52,54 @@ export function EarlySupporterChip({ address, username, className }: EarlySuppor
       title={title}
       aria-label={title}
       className={cn(
-        'inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md',
-        'bg-white/[0.12] text-white/75 border border-white/[0.12] text-[10px] font-semibold leading-none whitespace-nowrap flex-shrink-0',
-        'transition-colors duration-200 hover:bg-white/[0.18] hover:text-white',
+        'inline-flex h-8 flex-none items-center rounded-lg',
+        'transition-transform duration-200 active:scale-[0.97]',
         className,
       )}
     >
-      <RequestsIcon className="w-2.5 h-2.5" />
-      {t('features.earlySupporter.chip', 'Early supporter')}
+      <EarlySupporterBadgeArt size={22} />
     </Link>
+  );
+}
+
+/** The badge itself: a glossy figure inside a glowing gradient ring. */
+export function EarlySupporterBadgeArt({ size }: { size: number }) {
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  return (
+    <span
+      aria-hidden
+      data-early-supporter-badge
+      className="bm-medal"
+      data-earned
+      style={{ width: size, height: size, '--bm-c': '200 90 240' } as CSSProperties}
+    >
+      <span className="bm-glow" />
+      <svg className="bm-face" width={size} height={size} viewBox="0 0 24 24">
+        <defs>
+          <linearGradient id={`${uid}r`} x1="0.1" y1="0.05" x2="0.9" y2="0.95">
+            <stop offset="0" stopColor="#fbbf24" />
+            <stop offset="0.35" stopColor="#ec4899" />
+            <stop offset="0.65" stopColor="#8b5cf6" />
+            <stop offset="1" stopColor="#22d3ee" />
+          </linearGradient>
+          <radialGradient id={`${uid}p`} cx="35%" cy="25%" r="85%">
+            <stop offset="0" stopColor="#bfe3ff" />
+            <stop offset="0.45" stopColor="#4f7dff" />
+            <stop offset="1" stopColor="#6d28d9" />
+          </radialGradient>
+          <clipPath id={`${uid}c`}>
+            <circle cx="12" cy="12" r="9.2" />
+          </clipPath>
+        </defs>
+        <circle cx="12" cy="12" r="10.4" fill="#0e0c1e" />
+        <g clipPath={`url(#${uid}c)`}>
+          <circle cx="12" cy="9.2" r="3.4" fill={`url(#${uid}p)`} />
+          <path d="M5.4 20.5C5.8 15.6 8.4 13.6 12 13.6S18.2 15.6 18.6 20.5Z" fill={`url(#${uid}p)`} />
+        </g>
+        <circle cx="12" cy="12" r="10.4" fill="none" stroke={`url(#${uid}r)`} strokeWidth="2" />
+        {/* The glint on the ring's top left, as in the poster's example. */}
+        <path d="M5.2 2.6 5.8 4.6 7.8 5.2 5.8 5.8 5.2 7.8 4.6 5.8 2.6 5.2 4.6 4.6Z" fill="#fff7d6" />
+      </svg>
+    </span>
   );
 }
