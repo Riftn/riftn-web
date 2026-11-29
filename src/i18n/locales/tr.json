@@ -3139,7 +3139,19 @@
     "retryCount_one": "Tekrar dene ({{count}} hak kaldı)",
     "retryCount_other": "Tekrar dene ({{count}} hak kaldı)",
     "liveChat": "Canlı sohbet",
-    "title": "TV"
+    "title": "TV",
+    "filterYourChannels": "Kanallarım",
+    "filterMovies": "Filmler",
+    "filterSports": "Spor",
+    "starChannel": "{{name}} kanalını Kanallarım'a ekle",
+    "unstarChannel": "{{name}} kanalını Kanallarım'dan çıkar",
+    "pairPrompt": "TV'de mi izliyorsun? Telefonundaki kodla giriş yap.",
+    "pairShowCode": "Kodu göster",
+    "pairTitle": "Bu TV'de giriş yap",
+    "pairSteps": "Telefonunda kodu tara veya riftn.com/link adresini aç ya da Riftn uygulamasında Ayarlar > TV'de giriş yap bölümüne gidip şunu gir:",
+    "pairSigningIn": "Giriş yapılıyor…",
+    "pairRetry": "Kod al",
+    "pairNewCodeIn": "{{seconds}} sn sonra yeni kod"
   },
   "buyCoins": {
     "title": "Coin Satın Al",
