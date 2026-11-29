@@ -3160,6 +3160,7 @@
     "returnHome": "Terug naar home"
   },
   "profile": {
+    "videoOptions": "Video-opties",
     "localTime": "Lokale tijd {{time}}",
     "lastSeen": "Laatst gezien {{when}}",
     "lastSeenJustNow": "Zojuist gezien",
@@ -24219,7 +24220,10 @@
     "add": "Nummer toevoegen",
     "cantUse": "Dat nummer kan niet op een profiel. Probeer een ander.",
     "play": "{{title}} afspelen",
-    "pause": "{{title}} pauzeren"
+    "pause": "{{title}} pauzeren",
+    "partRange": "Deel van het nummer",
+    "partHint": "Sleep de randen om 5 tot 60 seconden te kiezen",
+    "seek": "Positie in het nummer"
   },
   "binaryMetal": {
     "title": "Binary Metal",

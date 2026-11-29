@@ -545,7 +545,9 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
   // Likes: same rule, and private by default for everyone.
   const showLikesTab = canSeeLikesTab(!!isViewingOwnProfile, apiProfile?.customs as Record<string, unknown> | undefined);
   const likesQuery = useProfileLikes(apiProfile?.walletAddress, showLikesTab && secondaryEnabled);
-  const likesCount = likesQuery.data?.pages?.[0]?.totalCount ?? 0;
+  // The tab's number is the likes this account's posts GOT (the leaderboard
+  // number); the list under it is still the posts this account liked.
+  const likesCount = apiProfile?.likesReceived ?? likesQuery.data?.pages?.[0]?.totalCount ?? 0;
 
   // Fractions: the same portfolio read the tab itself lists (shared cache, so
   // opening the tab is instant). Blank until it answers, never a false 0.

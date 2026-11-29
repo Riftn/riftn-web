@@ -2971,6 +2971,7 @@
     "returnHome": "Retour à l'accueil"
   },
   "profile": {
+    "videoOptions": "Options de la vidéo",
     "localTime": "Heure locale {{time}}",
     "lastSeen": "Vu {{when}}",
     "lastSeenJustNow": "Vu à l'instant",
@@ -23975,7 +23976,10 @@
     "add": "Ajouter une chanson",
     "cantUse": "Cette chanson ne peut pas être utilisée sur un profil. Essaie-en une autre.",
     "play": "Lire {{title}}",
-    "pause": "Mettre {{title}} en pause"
+    "pause": "Mettre {{title}} en pause",
+    "partRange": "Partie de la chanson",
+    "partHint": "Fais glisser les bords pour choisir de 5 à 60 secondes",
+    "seek": "Position dans la chanson"
   },
   "binaryMetal": {
     "title": "Binary Metal",
