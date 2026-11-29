@@ -23,7 +23,7 @@ import ChevronRight from "@/components/ui/cut-icons/next";
 import { WalletButton, RainbowKitProvider, darkTheme } from '@rainbow-me/rainbowkit';
 import '@rainbow-me/rainbowkit/styles.css';
 import { Button } from '@/components/ui/button';
-import { isMobileDevice, isWalletInAppBrowser } from '@/lib/web3auth';
+import { isMobileDevice } from '@/lib/web3auth';
 import { METAMASK_LOGO, TRUST_LOGO } from './wallet-logos';
 import phantomLogo from '@/assets/phantom-logo.png';
 
@@ -165,7 +165,9 @@ export function LoginWalletsStep({
           )}
         </WalletButton.Custom>
 
-        <WalletButton.Custom wallet={isMobileDevice() && !isWalletInAppBrowser() ? "walletconnect" : "trust"}>
+        {/* Always Trust's own connector: on a phone outside a wallet browser it
+            hands off to the Trust app over WalletConnect and comes back here. */}
+        <WalletButton.Custom wallet="trust">
           {({ mounted, connect }) => (
             <Button
               disabled={isConnecting || !mounted}
