@@ -37,6 +37,7 @@ import {
 } from '@/lib/public-chat-alerts';
 import { NAV_ORDER_PREF_KEYS, sanitiseNavOrder, useNavOrder, writeNavOrder, type NavOrderSurface } from '@/lib/nav-order';
 import { MENU_GROUP_MOVES_PREF_KEY, sanitiseMenuGroupMoves, useMenuGroupMoves, writeMenuGroupMoves } from '@/lib/menu-group-moves';
+import { MENU_FAVORITES_PREF_KEY, sanitiseMenuFavorites, useMenuFavorites, writeMenuFavorites } from '@/lib/menu-favorites';
 
 // Renamed when the old pinned speeds were cleared (video-preferences
 // RATE_SCOPE 3), so the account copy of that map cannot bring them back.
@@ -153,8 +154,18 @@ function useMenuGroupMovesSync() {
   useSyncedPreference(MENU_GROUP_MOVES_PREF_KEY, moves, apply, {});
 }
 
+/** The menu's Favorites tab; written by the menu, inbound only here. */
+function useMenuFavoritesSync() {
+  const favorites = useMenuFavorites();
+  const apply = useCallback((value: unknown) => {
+    writeMenuFavorites(sanitiseMenuFavorites(value));
+  }, []);
+  useSyncedPreference(MENU_FAVORITES_PREF_KEY, favorites, apply, []);
+}
+
 export function ViewingPreferencesSync() {
   useMenuGroupMovesSync();
+  useMenuFavoritesSync();
   useNavOrderSync('menu');
   useNavOrderSync('rail');
   useNavOrderSync('bar');

@@ -14,7 +14,8 @@ import { NAV_ITEMS } from '@/constants/app.constants';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { MobileHeader } from './navigation/MobileHeader';
 import { DesktopSidebar } from './navigation/DesktopSidebar';
-import { groupMenuItems } from './navigation/menu-groups';
+import { favoritesGroup, groupMenuItems } from './navigation/menu-groups';
+import { useMenuFavorites } from '@/lib/menu-favorites';
 import { useMenuGroupMoves } from '@/lib/menu-group-moves';
 import { useMenuLayout } from '@/lib/menu-layout';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -104,9 +105,16 @@ export function AppSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
     [t, isKidsMode, walletAddress],
   );
   const menuGroupMoves = useMenuGroupMoves();
-  const menuGroups = useMemo(() => groupMenuItems(allNavItems, menuGroupMoves), [allNavItems, menuGroupMoves]);
+  const menuFavorites = useMenuFavorites();
+  const menuGroups = useMemo(() => {
+    const groups = groupMenuItems(allNavItems, menuGroupMoves);
+    // Kids Mode keeps its short flat list; everyone else gets Favorites first.
+    return isKidsMode || groups.length === 0 ? groups : [favoritesGroup(allNavItems, menuFavorites), ...groups];
+  }, [allNavItems, menuGroupMoves, menuFavorites, isKidsMode]);
+  // Opens on Favorites once it has something in it, otherwise on Main.
+  const firstMenuTab = menuGroups[0]?.id === 'favorites' && menuGroups[0].items.length === 0 ? 1 : 0;
   const menuLayout = useMenuLayout();
-  const [menuTab, setMenuTab] = useState(0);
+  const [menuTab, setMenuTab] = useState(firstMenuTab);
   // Tabs layout: search is a button on the tab row until tapped, then that
   // row turns into the search field (X turns it back).
   const tabsHeader = menuLayout === 'tabs' && !isKidsMode && menuGroups.length > 1;
@@ -133,9 +141,9 @@ export function AppSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
     if (!isOpen) {
       setMenuQuery('');
       setSearchOpen(false);
-      setMenuTab(0);
+      setMenuTab(firstMenuTab);
     }
-  }, [isOpen]);
+  }, [isOpen, firstMenuTab]);
 
   const runFullSearch = useCallback(() => {
     const query = menuQuery.trim();

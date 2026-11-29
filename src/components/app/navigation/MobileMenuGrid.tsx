@@ -22,6 +22,7 @@ import { navItemId } from './nav-item-id';
 import { defaultMenuGroupOf } from './menu-groups';
 import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 import { MENU_GROUP_MOVES_PREF_KEY, isMenuGroupId, moveMenuTile, useMenuGroupMoves, writeMenuGroupMoves } from '@/lib/menu-group-moves';
+import { MENU_FAVORITES_PREF_KEY, toggleMenuFavorite, writeMenuFavorites } from '@/lib/menu-favorites';
 
 const DEFAULT_MENU_IDS = NAV_ITEMS.map(navItemId);
 
@@ -143,9 +144,11 @@ interface MobileMenuGridProps {
   showHint?: boolean;
   /** Part of a grouped menu: tiles can be dropped on another group. */
   moveHint?: boolean;
+  /** The Favorites tab: its own order, and dropping elsewhere moves nothing. */
+  favorites?: boolean;
 }
 
-export function MobileMenuGrid({ items, searching = false, currentPath, notificationCount, messageCount, onNavigate, columns = 4, showHint = true, moveHint = false }: MobileMenuGridProps) {
+export function MobileMenuGrid({ items, searching = false, currentPath, notificationCount, messageCount, onNavigate, columns = 4, showHint = true, moveHint = false, favorites = false }: MobileMenuGridProps) {
   const big = columns === 3;
   const { t } = useTranslation();
   const onHome = isHomePath(currentPath);
@@ -154,14 +157,17 @@ export function MobileMenuGrid({ items, searching = false, currentPath, notifica
   // are ordered by how well they match, not by the person's order.
   const { order: savedOrder, customised, save, reset } = useNavOrderEditor('menu', DEFAULT_MENU_IDS);
   const ordered = useMemo(
-    () => (searching ? items : applyNavOrder(items, savedOrder, navItemId)),
-    [items, savedOrder, searching],
+    () => (searching || favorites ? items : applyNavOrder(items, savedOrder, navItemId)),
+    [items, savedOrder, searching, favorites],
   );
   const byId = useMemo(() => new Map(ordered.map((item) => [navItemId(item), item])), [ordered]);
   const ids = useMemo(() => ordered.map(navItemId), [ordered]);
-  const onCommit = useCallback((next: string[]) => save(next), [save]);
   const { pins, toggle } = useHomeShortcuts();
   const prefs = useUserPreferences();
+  const onCommit = useCallback((next: string[]) => {
+    if (!favorites) { save(next); return; }
+    prefs?.setPref(MENU_FAVORITES_PREF_KEY, [...writeMenuFavorites(next)]);
+  }, [save, favorites, prefs]);
   const homeTarget = useRef<HTMLDivElement>(null);
   const onDropOutside = (id: string, x: number, y: number) => {
     // Dropped on another group's tab, section header or folder: move it there.
@@ -169,6 +175,13 @@ export function MobileMenuGrid({ items, searching = false, currentPath, notifica
       .map((el) => (el as HTMLElement).closest?.('[data-menu-drop-group]') as HTMLElement | null)
       .find(Boolean);
     const groupId = target?.dataset.menuDropGroup;
+    // Dropped on Favorites: a copy goes there, the tile stays in its tab.
+    if (groupId === 'favorites') {
+      if (favorites || !byId.get(id)) return false;
+      prefs?.setPref(MENU_FAVORITES_PREF_KEY, [...toggleMenuFavorite(id, true)]);
+      return true;
+    }
+    if (groupId && favorites) return false;
     if (groupId && isMenuGroupId(groupId)) {
       const item = byId.get(id);
       if (!item || !items.some((i) => navItemId(i) === id)) return false;

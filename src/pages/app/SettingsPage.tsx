@@ -303,6 +303,7 @@ import { ThemePreviewCard } from '@/components/app/settings/ThemePreviewCard';
 import { KeywordFiltersSection } from '@/components/app/settings/KeywordFiltersSection';
 import { AccountAllowReactions } from '@/components/app/remix/AllowReactionsSwitch';
 import { NotificationFiltersSetting } from '@/components/app/settings/NotificationFiltersSetting';
+import { MutedNotificationAccounts } from '@/components/app/settings/MutedNotificationAccounts';
 import { AccountTypeSetting } from '@/components/app/settings/AccountTypeSetting';
 import { ProfileFieldsSetting } from '@/components/app/settings/ProfileFieldsSetting';
 import { FediverseHandleSetting } from '@/components/app/settings/FediverseHandleSetting';
@@ -1553,8 +1554,11 @@ function NotificationSettings() {
   });
 
   const updatePrefMutation = useMutation({
-    mutationFn: ({ key, value }: { key: NotificationKey; value: boolean }) =>
-      import('@/lib/api/dehub').then(m => m.updateInAppNotificationPref(key, value)),
+    // Turning a type back on also turns its push back on, so a type muted
+    // from a notification (in-app + push) comes fully back from here.
+    mutationFn: ({ key, value }: { key: NotificationKey; value: boolean }) => value
+      ? import('@/lib/notification-mute').then(m => m.setNotificationTypeEnabled(key, true))
+      : import('@/lib/api/dehub').then(m => m.updateInAppNotificationPref(key, value)),
     onMutate: async ({ key, value }) => {
       await queryClient.cancelQueries({ queryKey: prefsKey });
       const prev = queryClient.getQueryData(prefsKey);
@@ -1631,6 +1635,8 @@ function NotificationSettings() {
 
       {/* Who may reach you at all — Mastodon's notification filters */}
       <NotificationFiltersSetting />
+
+      <MutedNotificationAccounts />
 
       {/* Activity */}
       <div>
