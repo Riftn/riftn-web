@@ -7,7 +7,7 @@
  *
  * The photo covers the chat at zoom 1; `x`/`y` move it in percent of the chat's
  * size and never far enough to show an edge. The app draws it the same way
- * (riftn-mobile components/Messaging/ChatBackground.tsx).
+ * (riftn-mobile components/DM/ChatBackground.tsx).
  */
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
