@@ -22,6 +22,7 @@ export function ChessBoard2D({
   lastMove,
   checkSquare,
   disabled,
+  preview,
   onMove,
 }: {
   fen: string;
@@ -30,6 +31,8 @@ export function ChessBoard2D({
   lastMove?: { from: string; to: string } | null;
   checkSquare?: string | null;
   disabled?: boolean;
+  /** A move to show with an arrow before it is played (pick your move). */
+  preview?: { from: string; to: string } | null;
   onMove: (move: BoardMove) => void;
 }) {
   const { t } = useTranslation();
@@ -58,6 +61,15 @@ export function ChessBoard2D({
   };
 
   const whiteToMove = fen.split(' ')[1] === 'w';
+  // Square centre in board percent, for the preview arrow.
+  const centre = (sq: string) => {
+    const file = sq.charCodeAt(0) - 97;
+    const rank = Number(sq[1]);
+    const col = flipped ? 7 - file : file;
+    const row = flipped ? rank - 1 : 8 - rank;
+    return { x: col * 12.5 + 6.25, y: row * 12.5 + 6.25 };
+  };
+  const arrow = preview ? { a: centre(preview.from), b: centre(preview.to) } : null;
   return (
     <div className="relative w-full select-none" style={{ maxWidth: 'min(100%, 560px)' }}>
       <div
@@ -70,7 +82,7 @@ export function ChessBoard2D({
           const rank = Number(square[1]);
           const dark = (file + rank) % 2 === 0;
           const isLast = lastMove && (lastMove.from === square || lastMove.to === square);
-          const isSel = selected === square;
+          const isSel = selected === square || preview?.from === square || preview?.to === square;
           const isTarget = targets.has(square);
           const white = piece ? piece === piece.toUpperCase() : false;
           const showFile = flipped ? rank === 8 : rank === 1;
@@ -120,6 +132,25 @@ export function ChessBoard2D({
           );
         })}
       </div>
+      {arrow ? (
+        <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" aria-hidden>
+          <defs>
+            <marker id="chess-preview-head" markerWidth="4" markerHeight="4" refX="2.2" refY="2" orient="auto" markerUnits="strokeWidth">
+              <path d="M0,0 L4,2 L0,4 z" fill="rgba(16,185,129,0.9)" />
+            </marker>
+          </defs>
+          <line
+            x1={arrow.a.x}
+            y1={arrow.a.y}
+            x2={arrow.a.x + (arrow.b.x - arrow.a.x) * 0.86}
+            y2={arrow.a.y + (arrow.b.y - arrow.a.y) * 0.86}
+            stroke="rgba(16,185,129,0.9)"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            markerEnd="url(#chess-preview-head)"
+          />
+        </svg>
+      ) : null}
       {promo ? (
         <div className="absolute inset-0 z-10 flex items-center justify-center rounded-xl bg-black/60">
           <div className="flex gap-2 rounded-xl bg-zinc-900 p-3 ring-1 ring-white/10">
