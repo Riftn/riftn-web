@@ -1,10 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, useReducedMotion } from 'framer-motion';
+import { Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 import { MENU_GROUP_MOVES_PREF_KEY, moveMenuTile } from '@/lib/menu-group-moves';
+import { MENU_FAVORITES_PREF_KEY, toggleMenuFavorite, useMenuFavorites } from '@/lib/menu-favorites';
 import { navItemId } from './nav-item-id';
 import { NAV_LABEL_KEYS } from './SidebarNavItem';
 import { cn } from '@/lib/utils';
@@ -58,6 +60,9 @@ export function MobileMenuLayout({
   }, [openFolder, reduceMotion]);
 
   const gridProps = { currentPath, notificationCount, messageCount, onNavigate };
+  const favoritesPage = (group: MenuGroup, columns: 3 | 4) => (
+    <FavoritesPage group={group} groups={groups} columns={columns} gridProps={gridProps} />
+  );
 
   if (searching || kidsMode || groups.length === 0) {
     return <MobileMenuGrid {...gridProps} items={flatItems} searching={searching} columns={layout === 'sections' ? 4 : 3} />;
@@ -74,7 +79,9 @@ export function MobileMenuLayout({
               <span className="text-[12.5px] font-extrabold uppercase tracking-[0.06em] text-zinc-200">{t(group.labelKey, group.fallback)}</span>
               <span className="text-[12px] text-zinc-500 tabular-nums">{group.items.length}</span>
             </h3>
-            <MobileMenuGrid {...gridProps} items={group.items} columns={4} showHint={false} moveHint />
+            {group.id === 'favorites'
+              ? favoritesPage(group, 4)
+              : <MobileMenuGrid {...gridProps} items={group.items} columns={4} showHint={false} moveHint />}
           </section>
         ))}
         <MenuReorderHint />
@@ -84,7 +91,10 @@ export function MobileMenuLayout({
   }
 
   if (layout === 'folders') {
-    const [main, ...folders] = groups;
+    // Favorites is a folder here, beside the others; Main stays the open grid.
+    const hasFavorites = groups[0]?.id === 'favorites' && groups.length > 1;
+    const main = hasFavorites ? groups[1] : groups[0];
+    const folders = hasFavorites ? [groups[0], ...groups.slice(2)] : groups.slice(1);
     const open = folders.find((group) => group.id === openFolder) ?? null;
     return (
       <div data-menu-layout="folders">
@@ -132,7 +142,9 @@ export function MobileMenuLayout({
             className="mt-3 rounded-[18px] border border-white/[0.08] bg-white/[0.04] p-3"
           >
             <p className="mx-0.5 mb-2.5 text-[15px] font-extrabold text-zinc-100">{t(open.labelKey, open.fallback)}</p>
-            <MobileMenuGrid {...gridProps} items={open.items} columns={3} showHint={false} moveHint />
+            {open.id === 'favorites'
+              ? favoritesPage(open, 3)
+              : <MobileMenuGrid {...gridProps} items={open.items} columns={3} showHint={false} moveHint />}
           </motion.div>
         )}
         <MenuReorderHint />
@@ -150,8 +162,9 @@ export function MobileMenuLayout({
         activeTab={activeTab}
         onTabChange={onTabChange}
         reduceMotion={!!reduceMotion}
-        renderPage={(group) => (
-          <MobileMenuGrid {...gridProps} items={group.items} columns={3} showHint={false} moveHint />
+        renderPage={(group) => (group.id === 'favorites'
+          ? favoritesPage(group, 3)
+          : <MobileMenuGrid {...gridProps} items={group.items} columns={3} showHint={false} moveHint />
         )}
       />
       {movePicker}
@@ -168,7 +181,7 @@ function MenuShortcutPicker({ groups }: { groups: MenuGroup[] }) {
   const selected = source?.items.find((item) => navItemId(item) === selectedId);
   const label = (item: NavItem) => t(NAV_LABEL_KEYS[item.label] || item.label, item.label);
 
-  const move = (target: MenuGroup['id']) => {
+  const move = (target: Exclude<MenuGroup['id'], 'favorites'>) => {
     if (!selected || !selectedId) return;
     const moves = moveMenuTile(selectedId, target, defaultMenuGroupOf(selected) ?? 'riftn');
     if (moves) prefs?.setPref(MENU_GROUP_MOVES_PREF_KEY, moves);
@@ -188,7 +201,7 @@ function MenuShortcutPicker({ groups }: { groups: MenuGroup[] }) {
             ? MENU_GROUPS.filter((group) => group.id !== source?.id).map((group) => (
                 <Button key={group.id} variant="outline" onClick={() => move(group.id)}>{t(group.labelKey, group.fallback)}</Button>
               ))
-            : groups.map((group) => (
+            : groups.filter((group) => group.id !== 'favorites').map((group) => (
                 <div key={group.id} className="grid gap-1">
                   <h3 className="text-sm font-semibold text-muted-foreground">{t(group.labelKey, group.fallback)}</h3>
                   {group.items.map((item) => (
@@ -202,6 +215,87 @@ function MenuShortcutPicker({ groups }: { groups: MenuGroup[] }) {
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/**
+ * The Favorites tab: the starred pages in their own order (hold and drag to
+ * rearrange), an Edit button that lists every page with a + to add or a tick
+ * to take it off, and a hint while it's empty.
+ */
+function FavoritesPage({ group, groups, columns, gridProps }: {
+  group: MenuGroup;
+  groups: MenuGroup[];
+  columns: 3 | 4;
+  gridProps: { currentPath: string; notificationCount: number; messageCount?: number; onNavigate: () => void };
+}) {
+  const { t } = useTranslation();
+  const prefs = useUserPreferences();
+  const favoriteIds = useMenuFavorites();
+  const [editing, setEditing] = useState(false);
+  const label = (item: NavItem) => t(NAV_LABEL_KEYS[item.label] || item.label, item.label);
+  const toggle = (id: string) => prefs?.setPref(MENU_FAVORITES_PREF_KEY, [...toggleMenuFavorite(id)]);
+  const empty = group.items.length === 0;
+
+  return (
+    <div data-menu-favorites>
+      {empty ? (
+        <div data-menu-favorites-empty className="flex min-h-[200px] flex-col items-center justify-center gap-3 rounded-[18px] border border-dashed border-white/15 px-6 py-8 text-center">
+          <ThemedIcon icon="pinned" alt="" className="h-12 w-12 object-contain" loading="lazy" decoding="async" />
+          <p className="text-[15px] font-bold text-zinc-100">{t('nav.favoritesEmptyTitle', 'Add your favorites')}</p>
+          <p className="text-[13px] leading-snug text-zinc-400">{t('nav.favoritesEmptyHint', 'Tap Edit and press + on the pages you use most, or hold any icon and drop it on the star.')}</p>
+        </div>
+      ) : (
+        <MobileMenuGrid {...gridProps} items={group.items} columns={columns} showHint={false} favorites />
+      )}
+      <Dialog open={editing} onOpenChange={setEditing}>
+        <DialogTrigger asChild>
+          <Button variant={empty ? 'default' : 'ghost'} size="sm" data-menu-favorites-edit className="mx-auto mt-3 flex">
+            {t('nav.favoritesEdit', 'Edit favorites')}
+          </Button>
+        </DialogTrigger>
+        <DialogContent aria-describedby={undefined} className="z-[112]" overlayClassName="z-[111]">
+          <DialogTitle>{t('nav.favoritesEdit', 'Edit favorites')}</DialogTitle>
+          <div className="grid max-h-[60dvh] gap-3 overflow-y-auto">
+            {groups.filter((g) => g.id !== 'favorites').map((g) => (
+              <div key={g.id} className="grid gap-1">
+                <h3 className="text-sm font-semibold text-muted-foreground">{t(g.labelKey, g.fallback)}</h3>
+                {g.items.map((item) => {
+                  const id = navItemId(item);
+                  const on = favoriteIds.includes(id);
+                  const key = menuIconKey(item);
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={on}
+                      data-menu-favorite-toggle={id}
+                      onClick={() => toggle(id)}
+                      className="flex items-center gap-3 rounded-lg px-2 py-2 text-left text-sm text-foreground transition-colors hover:bg-white/10"
+                    >
+                      {key
+                        ? <ThemedIcon icon={key} alt="" className="h-7 w-7 shrink-0 object-contain" loading="lazy" decoding="async" />
+                        : <item.icon className="h-6 w-6 shrink-0" />}
+                      <span className="min-w-0 flex-1 truncate">{label(item)}</span>
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-base font-bold',
+                          on ? 'bg-primary text-primary-foreground' : 'border border-white/20 text-foreground',
+                        )}
+                      >
+                        {on ? '✓' : '+'}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+          <Button onClick={() => setEditing(false)}>{t('common.done', 'Done')}</Button>
+        </DialogContent>
+      </Dialog>
+    </div>
   );
 }
 
@@ -406,12 +500,17 @@ export function MenuTabs({ groups, activeTab, onTabChange, className }: MenuTabs
           data-menu-tab={group.id}
           data-menu-drop-group={group.id}
           onClick={() => { setGlide(glideOnTabClick()); onTabChange(i); }}
+          aria-label={group.id === 'favorites' ? t(group.labelKey, group.fallback) : undefined}
           className={cn(
-            'relative z-[1] flex h-[34px] min-w-0 flex-auto items-center justify-center whitespace-nowrap rounded-[9px] px-1.5 text-[13px] font-semibold transition-colors',
+            'relative z-[1] flex h-[34px] min-w-0 items-center justify-center whitespace-nowrap rounded-[9px] text-[13px] font-semibold transition-colors',
+            // Favorites is a star, so six tabs still fit beside search on a phone.
+            group.id === 'favorites' ? 'flex-none px-2.5' : 'flex-auto px-1.5',
             i === index ? 'text-white' : 'text-zinc-400',
           )}
         >
-          {t(group.labelKey, group.fallback)}
+          {group.id === 'favorites'
+            ? <Star aria-hidden="true" className="size-4" fill={i === index ? 'currentColor' : 'none'} strokeWidth={2} />
+            : t(group.labelKey, group.fallback)}
         </button>
       ))}
     </div>

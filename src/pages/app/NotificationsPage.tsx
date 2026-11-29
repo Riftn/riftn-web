@@ -1,4 +1,5 @@
 import { ReplyThreadSettings } from '@/components/app/notifications/ReplyThreadSettings';
+import { NotificationMuteMenu } from '@/components/app/notifications/NotificationMuteMenu';
 import { publicChatMentionPath } from '@/lib/chat-message-link-core';
 import { deleteNotificationIds } from '@/lib/delete-notifications';
 import { formatCount } from '@/lib/format-count';
@@ -1739,21 +1740,15 @@ export const NotificationItem = memo(function NotificationItem({
             canonicalActors.length,
           )}
           <span data-feed-time className="text-[13px] text-zinc-500 whitespace-nowrap">{' · '}{formatTimeAgo(String(notification.createdAt))}</span>
+          {!selecting && (
+            <NotificationMuteMenu
+              type={notification.type}
+              actorAddress={canonicalActors.length <= 1 ? notification.actorAddress : null}
+              actorName={notification.actorUsername}
+              onThread={canOpenThreadSettings ? () => setThreadSettingsOpen(true) : undefined}
+            />
+          )}
         </p>
-        
-        {canOpenThreadSettings && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="mt-1 gap-2 text-muted-foreground"
-            onPointerDown={(event) => event.stopPropagation()}
-            onClick={(event) => { event.stopPropagation(); setThreadSettingsOpen(true); }}
-          >
-            <Bell className="size-4" />
-            {t('notifications.threadSettings', 'Thread notifications')}
-          </Button>
-        )}
 
         {/* The comment itself, whole, with Reply / Like / Tip right here. */}
         {bundle.bundleType !== 'same-actor' && notificationHasComment(notification) && (

@@ -90,6 +90,7 @@ import { TopBuildersCard } from '@/components/app/features/TopBuildersCard';
 import { SEOHead } from '@/components/SEOHead';
 
 import { formatCount } from '@/lib/format-count';
+import { BuildPersonPicker } from '@/components/app/features/BuildPersonPicker';
 // Built per use so its messages are read in the reader's language at the time.
 const featureSchema = () => z.object({
   title: z.string().trim().min(1, _translateCopy("copy.d5b06872b556", { defaultValue: "Title is required" })).max(100, _translateCopy("copy.8b4f83e9c989", { defaultValue: "Title must be under 100 characters" })),
@@ -1007,7 +1008,9 @@ export default function FeaturesPage() {
   const { isAuthenticated, openLoginModal, walletAddress } = useAuth();
   const wallet = isAuthenticated ? walletAddress?.toLowerCase() : undefined;
   const [mineOnly, setMineOnly] = useState(false);
-  const authorWallet = mineOnly ? wallet : undefined;
+  // "By person": one poster's prompts on every tab. Wins over My prompts.
+  const [person, setPerson] = useState<{ wallet: string; username: string | null } | null>(null);
+  const authorWallet = person?.wallet ?? (mineOnly ? wallet : undefined);
   const [searchParams, setSearchParams] = useSearchParams();
   const { pathname, hash, state } = useLocation();
   const navigate = useNavigate();
@@ -1137,14 +1140,25 @@ export default function FeaturesPage() {
       if (listCategory !== 'all' && row.category !== listCategory) return false;
       const q = search.trim().toLowerCase();
       if (!q) return true;
-      return row.title.toLowerCase().includes(q) || row.description.toLowerCase().includes(q);
+      const handle = (row.author_username || '').toLowerCase();
+      // "@usd" finds that person's prompts; plain words also match a handle.
+      if (q.startsWith('@')) return q.length > 1 && handle.startsWith(q.slice(1));
+      return row.title.toLowerCase().includes(q) || row.description.toLowerCase().includes(q) || (!!handle && handle.includes(q));
     },
     [listCategory, search],
   );
   const isFiltering = !!authorWallet || search.trim().length > 0 || listCategory !== 'all';
+  // Queued and Shipped keep their ship-date order on Newest; Most liked
+  // re-sorts the rows already in memory.
+  const sortRows = useCallback(
+    (rows: FeatureRequest[]) => sort === 'most_voted'
+      ? [...rows].sort((a, b) => (b.vote_count ?? 0) - (a.vote_count ?? 0))
+      : rows,
+    [sort],
+  );
   const visibleInProgress = useMemo(
-    () => withoutFocused(inProgressFeatures).filter(matchesFilters),
-    [inProgressFeatures, withoutFocused, matchesFilters],
+    () => sortRows(withoutFocused(inProgressFeatures).filter(matchesFilters)),
+    [inProgressFeatures, withoutFocused, matchesFilters, sortRows],
   );
   // It sits at the far end of the chip row, so bring it into view when picked
   // (or deep linked) instead of leaving the selection off screen.
@@ -1160,14 +1174,14 @@ export default function FeaturesPage() {
   );
   const notFeasibleCount = notFeasibleFeatures?.length ?? 0;
   const visibleShipped = useMemo(
-    () => withoutFocused(shippedFeatures).filter(matchesFilters),
-    [shippedFeatures, withoutFocused, matchesFilters],
+    () => sortRows(withoutFocused(shippedFeatures).filter(matchesFilters)),
+    [shippedFeatures, withoutFocused, matchesFilters, sortRows],
   );
   // Shipped holds nearly the whole board. Mounting every card at once built
   // ~20k nodes and froze the tab switch, so it reveals a page at a time like the
   // Prompts list does. Linked requests are pinned separately above these rows.
   const [shippedLimit, setShippedLimit] = useState(SHIPPED_PAGE_SIZE);
-  useEffect(() => setShippedLimit(SHIPPED_PAGE_SIZE), [category, search, authorWallet]);
+  useEffect(() => setShippedLimit(SHIPPED_PAGE_SIZE), [category, search, authorWallet, sort]);
   const renderedShipped = useMemo(() => visibleShipped.slice(0, shippedLimit), [visibleShipped, shippedLimit]);
   const visibleRequests = showNotFeasible ? visibleNotFeasible
     : activeTab === 'shipped' ? renderedShipped
@@ -1261,7 +1275,7 @@ export default function FeaturesPage() {
           </div>
           {wallet && (
             <Button type="button" variant="glass" aria-pressed={mineOnly}
-              onClick={() => setMineOnly(previous => !previous)}
+              onClick={() => { setPerson(null); setMineOnly(previous => !previous); }}
               className={cn("max-w-[48%] rounded-xl", mineOnly && "bg-white/20 border-white/30")}>
               <span className="truncate">{t('features.myRequests', 'My prompts')}</span>
             </Button>
@@ -1337,7 +1351,7 @@ export default function FeaturesPage() {
         <div className="flex items-center gap-2">
             <div className="relative min-w-0 flex-1">
               <div ref={setFilterLayerRef} className="relative" style={{ overflowX: 'clip', overflowClipMargin: '8px' }}>
-                {activeTab === 'requests' && <GlassIndicator rect={featuresSortRect} borderRadius="0.5rem" />}
+                {!showNotFeasible && <GlassIndicator rect={featuresSortRect} borderRadius="0.5rem" />}
                 <GlassIndicator rect={featuresCatRect} borderRadius="0.5rem" />
                 <div
                   ref={featuresCatFadeRef}
@@ -1345,7 +1359,7 @@ export default function FeaturesPage() {
                   style={featuresCatFadeStyle}
                   onScroll={onFilterRowScroll}
                 >
-                  {activeTab === 'requests' && <>
+                  {!showNotFeasible && <>
                     {SORTS.map((s) => (
                       <button
                         key={s.id}
@@ -1360,6 +1374,11 @@ export default function FeaturesPage() {
                         <span className="relative z-10">{t(s.labelKey)}</span>
                       </button>
                     ))}
+                    <BuildPersonPicker
+                      person={person}
+                      onPick={(next) => { setPerson(next); if (next) setMineOnly(false); }}
+                      rows={[...(shippedFeatures ?? []), ...(inProgressFeatures ?? []), ...allFeatures]}
+                    />
                     <span aria-hidden="true" className="shrink-0 self-stretch w-px my-1.5 bg-white/10" />
                   </>}
                   {CATEGORIES.map((cat) => (

@@ -16,7 +16,7 @@ import type { NavItem } from '@/types/app.types';
 import type { MenuGroupMoves } from '@/lib/menu-group-moves';
 import { navItemId } from './nav-item-id';
 
-export type MenuGroupId = 'main' | 'create' | 'discover' | 'money' | 'riftn';
+export type MenuGroupId = 'favorites' | 'main' | 'create' | 'discover' | 'money' | 'riftn';
 
 export interface MenuGroupDef {
   id: MenuGroupId;
@@ -25,13 +25,30 @@ export interface MenuGroupDef {
   labels: readonly string[];
 }
 
-export const MENU_GROUPS: readonly MenuGroupDef[] = [
+export const MENU_GROUPS: readonly (MenuGroupDef & { id: Exclude<MenuGroupId, 'favorites'> })[] = [
   { id: 'main', labelKey: 'nav.groups.main', fallback: 'Main', labels: ['Profile', 'Explore', 'Notifications', 'Messages', 'Communities', 'Bookmarks', 'Assistant', 'Wallet', 'Settings'] },
   { id: 'create', labelKey: 'nav.groups.create', fallback: 'Create', labels: ['Creator', 'Editor', 'Stages', 'Live TV', 'Prompt', 'Command', 'Converter', 'Migrate', 'Packs'] },
   { id: 'discover', labelKey: 'nav.groups.discover', fallback: 'Discover', labels: ['Events', 'Arcade', 'Apps', 'Leaderboard', 'Stats', 'AI Agents', 'Creators'] },
   { id: 'money', labelKey: 'nav.groups.money', fallback: 'Money', labels: ['Staking', 'SuperPowers', 'Fractions', 'Usernames', 'Accounts', 'Bounties', 'Affiliate', 'Advertising', 'Stores'] },
   { id: 'riftn', labelKey: 'nav.groups.riftn', fallback: 'Riftn', labels: ['Feature Requests', 'Feedback', 'Governance', 'DAO', 'Careers', 'Guide', 'Glossary', 'Compare Riftn', 'Docs', 'Blog', 'Connect AI'] },
 ];
+
+/**
+ * The Favorites tab (lib/menu-favorites): first, before Main, holding the
+ * pages the person starred in their own order. Shown even when empty, with a
+ * hint, so people find it. Not part of MENU_GROUPS: pages never live there by
+ * default and are never moved into it, only copied.
+ */
+export function favoritesGroup(items: readonly NavItem[], favoriteIds: readonly string[]): MenuGroup {
+  const byId = new Map(items.map((item) => [navItemId(item), item]));
+  return {
+    id: 'favorites',
+    labelKey: 'nav.groups.favorites',
+    fallback: 'Favorites',
+    labels: [],
+    items: favoriteIds.map((id) => byId.get(id)).filter((item): item is NavItem => !!item),
+  };
+}
 
 /** Shown only by the menu search, never in a group. */
 export const MENU_UNGROUPED = new Set(['Home']);
@@ -41,7 +58,7 @@ export interface MenuGroup extends MenuGroupDef {
 }
 
 /** The group a page sits in by default, if any. */
-export function defaultMenuGroupOf(item: NavItem): MenuGroupId | null {
+export function defaultMenuGroupOf(item: NavItem): Exclude<MenuGroupId, 'favorites'> | null {
   return MENU_GROUPS.find((def) => def.labels.includes(item.label))?.id ?? null;
 }
 
