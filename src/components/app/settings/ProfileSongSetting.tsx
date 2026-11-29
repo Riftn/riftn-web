@@ -120,6 +120,7 @@ export function ProfileSongSetting({ previewSong }: { /** State gallery: show th
 
       {pickerOpen && (
         <SoundPicker
+          freePart
           isOpen={pickerOpen}
           profileSongUploadWallet={preview ? undefined : address}
           onClose={() => setPickerOpen(false)}

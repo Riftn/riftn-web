@@ -242,6 +242,8 @@ export function ProfileTabContent({
   setEditingPlan,
 }: ProfileTabContentProps) {
   const viewMode = useProfileViewMode();
+  // Phones get the tall two-across Videos gallery; desktop keeps its grid.
+  const isPhone = useIsMobile();
   const { t: _copy } = _useCopy();
   const navigate = useNavigate();
 
@@ -361,7 +363,7 @@ export function ProfileTabContent({
             ? <ProfileEmptyState iconSrc={filmstrip3dIcon} iconAlt={_copy("copy.c9a9639463c2", { defaultValue: "Videos" })} {...NO_MATCHES_COPY} />
             : <ProfileEmptyState iconSrc={filmstrip3dIcon} iconAlt={_copy("copy.c9a9639463c2", { defaultValue: "Videos" })} title={_copy("copy.7b1fd32345ce", { defaultValue: "No videos yet" })} subtitle={_copy("copy.e4cea00e921f", { defaultValue: "Video posts will appear here" })} />
         ) : viewMode === 'grid' ? (
-          <ProfileMixedGrid entries={ALL_PROFILE_VIDEOS.map(data => ({ key: data.id, type: 'video', data }))} />
+          <ProfileMixedGrid tallVideos={isPhone} entries={ALL_PROFILE_VIDEOS.map(data => ({ key: data.id, type: 'video', data }))} />
         ) : (
           <div className="space-y-3">
             {ALL_PROFILE_VIDEOS.map((video, index) => (

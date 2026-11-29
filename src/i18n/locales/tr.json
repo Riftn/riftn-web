@@ -2973,6 +2973,7 @@
     "returnHome": "Ana Sayfaya Dön"
   },
   "profile": {
+    "videoOptions": "Video seçenekleri",
     "localTime": "Yerel saat {{time}}",
     "lastSeen": "Son görülme {{when}}",
     "lastSeenJustNow": "Son görülme az önce",
@@ -23989,7 +23990,10 @@
     "add": "Şarkı ekle",
     "cantUse": "Bu şarkı profilde kullanılamaz. Başka birini dene.",
     "play": "{{title}} çal",
-    "pause": "{{title}} duraklat"
+    "pause": "{{title}} duraklat",
+    "partRange": "Şarkının bölümü",
+    "partHint": "5 ile 60 saniye arasını seçmek için uçları sürükle",
+    "seek": "Şarkı konumu"
   },
   "binaryMetal": {
     "title": "Binary Metal",

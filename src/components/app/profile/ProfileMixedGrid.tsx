@@ -23,7 +23,8 @@ import { warmPostData } from '@/lib/post-warm';
 import { cdnImage, deviceWidth } from '@/lib/media-url';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Loader2, Lock, Pin, RotateCcw } from 'lucide-react';
+import { EllipsisVertical, Loader2, Lock, Pin, RotateCcw } from 'lucide-react';
+import Play from '@/components/ui/cut-icons/play';
 import Languages from '@/components/ui/cut-icons/language';
 import Music from '@/components/ui/cut-icons/music';
 import MessageSquare from '@/components/ui/cut-icons/messages';
@@ -43,7 +44,7 @@ import { usePoll } from '@/hooks/use-polls';
 import { useTranslation as usePostTranslation } from '@/components/app/TranslatableText';
 import { FormatMark } from './FormatMark';
 import { mediaCardOf, textCardOf, wordsWithoutLinks } from '@/lib/grid-card';
-import { postTileMenuProps, type PostMenuTarget } from '@/lib/post-menu';
+import { openPostMenu, postTileMenuProps, type PostMenuTarget } from '@/lib/post-menu';
 import { imagePostMenuTarget, textPostMenuTarget, videoMenuTarget } from '@/lib/post-menu-targets';
 import './profile-mixed-grid.css';
 
@@ -66,6 +67,11 @@ interface ProfileMixedGridProps {
    * the posts now ahead of it, nearest first. The tile's own tap and hold are as before.
    */
   onMove?: (movedId: string, beforeIds: string[]) => Promise<void>;
+  /**
+   * Videos tab: tall 9:16 tiles two across, views bottom-left, length
+   * bottom-right and a ⋮ top-right that opens the post's menu.
+   */
+  tallVideos?: boolean;
 }
 
 /** The one key that changed place between two orders of the same keys. */
@@ -104,6 +110,12 @@ function compact(n: number | undefined): string {
  * ~1.8 MB of pictures for its first rows. Ask for the tile's own size instead,
  * with room for a wide picture cropped to the 3:4 tile.
  */
+/** A tall tile is half the column wide: a sharp picture at that size. */
+function tallImage(url: string | undefined): string | undefined {
+  if (!url || typeof window === 'undefined') return url;
+  return cdnImage(url, { width: deviceWidth(Math.ceil(Math.min(window.innerWidth, 720) / 2) * 1.2) });
+}
+
 function tileImage(url: string | undefined): string | undefined {
   if (!url || typeof window === 'undefined') return url;
   // The grid is never wider than the profile column (~720px on desktop).
@@ -194,7 +206,7 @@ function TextGridTile({ post, entry, bg, chip, grip, tileProps, onOpen }: {
   );
 }
 
-export const ProfileMixedGrid = memo(function ProfileMixedGrid({ entries, onMove }: ProfileMixedGridProps) {
+export const ProfileMixedGrid = memo(function ProfileMixedGrid({ entries, onMove, tallVideos = false }: ProfileMixedGridProps) {
   const { t } = useTranslation();
 
   // Pinned tiles, reposts and posts still uploading have no place in the order.
@@ -291,7 +303,7 @@ export const ProfileMixedGrid = memo(function ProfileMixedGrid({ entries, onMove
 
   return (
     <>
-      <div data-profile-mixed-grid className="pmg-grid">
+      <div data-profile-mixed-grid data-tall-videos={tallVideos ? '' : undefined} className="pmg-grid">
         {shown.map((entry, index) => {
           const pinChip = entry.isPinned ? (
             <span className="pmg-chip pmg-chip--pin"><Pin className="pmg-chip-icon" />{t('profile.pinnedShort', 'Pinned')}</span>
@@ -355,6 +367,40 @@ export const ProfileMixedGrid = memo(function ProfileMixedGrid({ entries, onMove
                   {pinChip}
                   {grip(entry)}
                 </button>
+              );
+            }
+
+            if (tallVideos) {
+              const hasDuration = !!video.duration && video.duration !== '0:00';
+              return (
+                <div key={entry.key} className="pmg-tall-cell">
+                  <button {...tileProps(entry)} type="button" data-tile={isLive ? 'live' : 'video'} className={isLive ? 'pmg-tile pmg-tall pmg-live' : 'pmg-tile pmg-tall'} disabled={entry.isOptimistic} onClick={() => openPost(video.id, video.articleSlug, entry)} aria-label={video.title}>
+                    {video.thumbnail ? <img src={tallImage(video.thumbnail)} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" className={locked ? 'pmg-img pmg-img--locked' : 'pmg-img'} /> : <span className="pmg-img pmg-img--empty" />}
+                    <span className="pmg-shade" />
+                    {isLive && <span data-on-media className="pmg-chip pmg-chip--live"><LiveDot className="size-[0.5em]" />{t('live.liveBadge', 'LIVE')}</span>}
+                    <span className="pmg-tall-foot">
+                      <span className="pmg-tall-views"><Play className="pmg-tall-play" />{formatCount(video.views || 0)}</span>
+                      {!isLive && hasDuration && <span className="pmg-tall-dur">{video.duration}</span>}
+                    </span>
+                    {locked && <span className="pmg-lock"><Lock /></span>}
+                    {!isLive && pinChip}
+                  </button>
+                  {!entry.isOptimistic && (
+                    <button
+                      type="button"
+                      className="pmg-tall-menu"
+                      aria-label={t('profile.videoOptions', 'Video options')}
+                      aria-haspopup="menu"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        const box = event.currentTarget.getBoundingClientRect();
+                        openPostMenu({ x: box.right, y: box.bottom }, videoMenuTarget(video));
+                      }}
+                    >
+                      <EllipsisVertical aria-hidden />
+                    </button>
+                  )}
+                </div>
               );
             }
 
