@@ -42,6 +42,9 @@ const REACTION_RESOLUTION_MS = 360;
 /** Hold time before the reaction tray opens. Matches ActionBar's own thumb. */
 const LONG_PRESS_MS = 400;
 
+/** Hold time before a playing video runs at 2x (the app uses the same). */
+const SPEED_HOLD_MS = 300;
+
 /**
  * Travel that turns a press into a scroll/drag/swipe. Deliberately small: on a
  * carousel the competing gesture starts almost immediately, and a "tap" that
@@ -98,6 +101,14 @@ export interface UseTapGesturesOptions {
   disabled?: boolean;
   /** Set false where a hold already means something else on this surface. */
   enableLongPress?: boolean;
+  /**
+   * A hold on a playing video speeds it up instead of opening reactions.
+   * Return true when the hold was taken (the video was playing); false lets
+   * the hold fall through to the reaction tray as before.
+   */
+  onHoldStart?: () => boolean;
+  /** The finger or button that started a taken hold was released. */
+  onHoldEnd?: () => void;
 }
 
 /**
@@ -117,6 +128,8 @@ export function useTapGestures({
   onUndoSingleTap,
   disabled,
   enableLongPress = true,
+  onHoldStart,
+  onHoldEnd,
 }: UseTapGesturesOptions) {
   const id = postId != null && String(postId).length > 0 ? String(postId) : '';
 
@@ -127,6 +140,17 @@ export function useTapGestures({
   const origin = useRef<{ x: number; y: number; id: number; central: boolean; single: boolean } | null>(null);
   /** A hold already acted, so the release that ends it must not also tap. */
   const held = useRef(false);
+  /** A speed hold is running; lifting anywhere (even off the video) ends it. */
+  const speedHold = useRef<(() => void) | null>(null);
+  const holdCallbacks = useRef({ onHoldStart, onHoldEnd });
+  holdCallbacks.current = { onHoldStart, onHoldEnd };
+
+  const endSpeedHold = useCallback(() => {
+    const stop = speedHold.current;
+    speedHold.current = null;
+    stop?.();
+  }, []);
+  useEffect(() => endSpeedHold, [endSpeedHold]);
 
   const clearTimers = useCallback(() => {
     if (tapTimer.current) {
@@ -153,6 +177,45 @@ export function useTapGestures({
         reset();
         return;
       }
+      endSpeedHold();
+      if (holdCallbacks.current.onHoldStart && !singleTapOnly) {
+        // The speed hold works even where reactions are off (gated or own
+        // posts), so it arms before the reaction checks below.
+        if (holdTimer.current) clearTimeout(holdTimer.current);
+        const pointerId = event.pointerId;
+        held.current = false;
+        origin.current = origin.current ?? { x: event.clientX, y: event.clientY, id: pointerId, central: true, single: false };
+        holdTimer.current = setTimeout(() => {
+          holdTimer.current = null;
+          if (holdCallbacks.current.onHoldStart?.()) {
+            held.current = true;
+            if (tapTimer.current) {
+              clearTimeout(tapTimer.current);
+              tapTimer.current = null;
+            }
+            taps.current = 0;
+            const lift = (e: PointerEvent) => { if (e.pointerId === pointerId) endSpeedHold(); };
+            window.addEventListener('pointerup', lift, true);
+            window.addEventListener('pointercancel', lift, true);
+            window.addEventListener('blur', endSpeedHold);
+            speedHold.current = () => {
+              window.removeEventListener('pointerup', lift, true);
+              window.removeEventListener('pointercancel', lift, true);
+              window.removeEventListener('blur', endSpeedHold);
+              holdCallbacks.current.onHoldEnd?.();
+            };
+            return;
+          }
+          if (!enableLongPress || !id || disabled) return;
+          held.current = true;
+          if (tapTimer.current) {
+            clearTimeout(tapTimer.current);
+            tapTimer.current = null;
+          }
+          taps.current = 0;
+          emitOpenReactions(id);
+        }, SPEED_HOLD_MS);
+      }
       if (!id || (disabled && !singleTapOnly)) return;
       // A second finger means a pinch or a two-finger scroll, never a tap.
       if (origin.current && origin.current.id !== event.pointerId) {
@@ -167,7 +230,7 @@ export function useTapGestures({
       const central = !rect || isInTapReactionCenter(event.clientX - rect.left, event.clientY - rect.top, rect.width, rect.height);
       origin.current = { x: event.clientX, y: event.clientY, id: event.pointerId, central, single };
 
-      if (!enableLongPress) return;
+      if (!enableLongPress || holdCallbacks.current.onHoldStart) return;
       if (holdTimer.current) clearTimeout(holdTimer.current);
       holdTimer.current = setTimeout(() => {
         holdTimer.current = null;
@@ -181,7 +244,7 @@ export function useTapGestures({
         emitOpenReactions(id);
       }, LONG_PRESS_MS);
     },
-    [disabled, id, enableLongPress, reactionArea, singleTapOnly, touchLadder, reset],
+    [disabled, id, enableLongPress, reactionArea, singleTapOnly, touchLadder, reset, endSpeedHold],
   );
 
   const onPointerMove = useCallback(
@@ -211,12 +274,19 @@ export function useTapGestures({
         holdTimer.current = null;
       }
 
+      // The release that ends a hold is not a tap.
+      if (held.current) {
+        endSpeedHold();
+        held.current = false;
+        origin.current = null;
+        return;
+      }
+
       if (!id || (disabled && !singleTapOnly)) {
         onSingleTap?.(event);
         return;
       }
 
-      // The release that ends a hold is not a tap.
       if (held.current) {
         held.current = false;
         origin.current = null;
@@ -296,13 +366,14 @@ export function useTapGestures({
       emitTapReactionFeedback(id, 'love', point);
       emitTapReaction(id, 'love', point);
     },
-    [disabled, id, singleTapOnly, onSingleTap, onUndoSingleTap, reset],
+    [disabled, id, singleTapOnly, onSingleTap, onUndoSingleTap, reset, endSpeedHold],
   );
 
   const onPointerCancel = useCallback(() => {
     held.current = false;
+    endSpeedHold();
     reset();
-  }, [reset]);
+  }, [reset, endSpeedHold]);
 
   return { onPointerDown, onPointerMove, onPointerUp, onPointerCancel, 'data-no-quick-actions': enableLongPress ? '' : undefined };
 }
