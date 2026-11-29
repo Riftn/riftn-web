@@ -12,19 +12,22 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Crown, Flag, Handshake, Loader2, Share2, Swords } from 'lucide-react';
+import { ArrowLeft, Check, Cpu, Crown, Flag, Handshake, ListChecks, Loader2, Share2, Swords } from 'lucide-react';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/contexts/AuthContext';
 import { ChessBoard2D, type BoardMove } from '@/components/app/games/ChessBoard2D';
 import {
-  chessAction, chessCreate, chessDraw, chessGet, chessList, chessMove, fenBoard,
-  type ChessGame, type GamePlayer,
+  chessAction, chessComputer, chessCreate, chessDraw, chessGet, chessList, chessMove, fenBoard,
+  type ChessGame, type ChessLevel, type ChessPickReveal, type GamePlayer,
 } from '@/lib/api/dehub/games';
 
 const PAGE_URL = 'https://riftn.com/arcade/correspondence-chess';
 const DAY_CHOICES = [1, 2, 3, 5, 7];
+const LEVELS: ChessLevel[] = ['easy', 'normal', 'strong'];
+const COMPUTER = 'computer';
 
 const nameOf = (p: GamePlayer | null | undefined) => (p ? p.displayName || (p.username ? `@${p.username}` : `${p.address.slice(0, 6)}…`) : '');
 
@@ -50,7 +53,9 @@ function PlayerChip({ player, active, clock }: { player: GamePlayer | null; acti
     <div className={`flex items-center gap-2 rounded-xl px-3 py-2 ${active ? 'bg-white/10 ring-1 ring-white/25' : ''}`}>
       <Avatar className="h-8 w-8 shrink-0">
         {player?.avatarImageUrl ? <AvatarImage src={player.avatarImageUrl} alt="" /> : null}
-        <AvatarFallback className="bg-zinc-800 text-xs text-white">{name.replace('@', '').charAt(0).toUpperCase() || '?'}</AvatarFallback>
+        <AvatarFallback className="bg-zinc-800 text-xs text-white">
+          {player?.address === COMPUTER ? <Cpu className="h-4 w-4" /> : name.replace('@', '').charAt(0).toUpperCase() || '?'}
+        </AvatarFallback>
       </Avatar>
       <span className="min-w-0 flex-1 truncate text-sm font-medium text-white">{name || '…'}</span>
       {clock ? <span className={`shrink-0 font-mono text-xs ${active ? 'text-white' : 'text-zinc-500'}`}>{clock}</span> : null}
@@ -67,6 +72,85 @@ function share(url: string, title: string, copied: string) {
   void navigator.clipboard?.writeText(url).then(() => toast.success(copied));
 }
 
+// --------------------------------------------------------------- pick your move
+
+/** The offered moves as big buttons. Tap one to see it on the board, tap Play. */
+function ChoicePanel({
+  choices, selected, busy, onSelect, onPlay,
+}: {
+  choices: NonNullable<ChessGame['choices']>;
+  selected: number | null;
+  busy: boolean;
+  onSelect: (index: number) => void;
+  onPlay: () => void;
+}) {
+  const { t } = useTranslation();
+  const pick = selected != null ? choices[selected] : null;
+  return (
+    <div className="rounded-xl bg-zinc-900 p-3 ring-1 ring-white/[0.06]" data-testid="chess-choices">
+      <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-white">
+        <ListChecks className="h-4 w-4" />{t('games.chess.pickTitle', { defaultValue: 'Pick your move' })}
+      </p>
+      <div className="grid grid-cols-2 gap-2">
+        {choices.map((c, i) => (
+          <button
+            key={`${c.from}${c.to}${c.promotion ?? ''}`}
+            type="button"
+            disabled={busy}
+            onClick={() => onSelect(i)}
+            aria-pressed={selected === i}
+            className={`rounded-lg px-3 py-3 font-mono text-base font-semibold transition-colors disabled:opacity-50 ${
+              selected === i ? 'bg-emerald-600 text-white ring-1 ring-emerald-300/60' : 'bg-zinc-800 text-zinc-100 hover:bg-zinc-700'
+            }`}
+          >
+            {c.san}
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        disabled={busy || !pick}
+        onClick={onPlay}
+        className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-black disabled:opacity-40"
+      >
+        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+        {pick
+          ? t('games.chess.playMove', { defaultValue: 'Play {{san}}', san: pick.san })
+          : t('games.chess.pickHint', { defaultValue: 'Tap a move to see it on the board' })}
+      </button>
+    </div>
+  );
+}
+
+/** After a pick: was it the best, what every option was worth, the engine's line. */
+function PickReveal({ pick, title }: { pick: ChessPickReveal; title: string }) {
+  const { t } = useTranslation();
+  const best = pick.options[0];
+  return (
+    <div className="rounded-xl bg-zinc-900 p-3 ring-1 ring-white/[0.06]" data-testid="chess-pick-reveal">
+      <p className="text-xs text-zinc-500">{title}</p>
+      <p className="mt-0.5 text-sm font-semibold text-white">
+        {pick.best
+          ? t('games.chess.pickBest', { defaultValue: '{{san}} was the best move', san: pick.san })
+          : t('games.chess.pickNotBest', { defaultValue: 'Best was {{best}}. You played {{san}}.', best: pick.bestSan, san: pick.san })}
+        <span className="ml-2 rounded-full bg-zinc-800 px-2 py-0.5 text-[11px] font-semibold text-zinc-200">
+          {t('games.chess.pickPoints', { defaultValue: '+{{n}} pts', n: pick.points })}
+        </span>
+      </p>
+      <div className="mt-2 flex flex-col gap-1">
+        {pick.options.map((o) => (
+          <div key={o.san} className={`flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs ${o.picked ? 'bg-white/10' : ''}`}>
+            <span className="w-14 shrink-0 font-mono font-semibold text-white">{o.san}</span>
+            <span className={`w-12 shrink-0 font-mono ${o === best ? 'text-emerald-400' : 'text-zinc-400'}`}>{o.eval}</span>
+            <span className="min-w-0 flex-1 truncate font-mono text-zinc-500">{o.line.slice(1).join(' ')}</span>
+            {o.picked ? <Check className="h-3.5 w-3.5 shrink-0 text-white" aria-label={t('games.chess.pickYou', { defaultValue: 'Your pick' })} /> : null}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // --------------------------------------------------------------- one game
 
 function GameView({ id, wallet }: { id: string; wallet: string | null }) {
@@ -74,6 +158,7 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(Date.now());
+  const [chosen, setChosen] = useState<number | null>(null);
   const { data, error, refetch } = useQuery({
     queryKey: ['corr-chess', id, wallet],
     queryFn: () => chessGet(id, !!wallet),
@@ -86,6 +171,9 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
     return () => window.clearInterval(timer);
   }, []);
   const game = data?.game;
+  // A new position clears the picked choice.
+  const ply = game?.moves.length ?? 0;
+  useEffect(() => setChosen(null), [ply]);
 
   const run = useCallback(async (work: () => Promise<{ game: ChessGame }>) => {
     setBusy(true);
@@ -116,7 +204,14 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
   const top = flipped ? game.white : game.black;
   const bottom = flipped ? game.black : game.white;
   const topSide = flipped ? 'w' : 'b';
-  const clock = game.status === 'active' ? timeLeft(game.moveDeadline, now) : '';
+  const computer = !!game.vsComputer;
+  const clock = game.status === 'active' && !computer ? timeLeft(game.moveDeadline, now) : '';
+  const choices = game.yourTurn && game.choices?.length ? game.choices : null;
+  const preview = choices && chosen != null ? choices[chosen] ?? null : null;
+  const levelName = (level?: ChessLevel | null) =>
+    t(`games.chess.level.${level ?? 'normal'}`, { defaultValue: level === 'easy' ? 'Easy' : level === 'strong' ? 'Strong' : 'Normal' });
+  const tally = game.pickScore && game.you ? game.pickScore[game.you] : null;
+  const theirTally = game.pickScore && game.you && !computer ? game.pickScore[game.you === 'w' ? 'b' : 'w'] : null;
   const opponentOffered = game.drawOfferBy && wallet && game.drawOfferBy !== wallet;
   const iOffered = game.drawOfferBy && wallet && game.drawOfferBy === wallet;
 
@@ -125,6 +220,10 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
     status = game.invitee && wallet === game.invitee.address
       ? t('games.chess.statusInvited', { defaultValue: '{{name}} challenged you, {{days}} days a move.', name: nameOf(game.createdBy), days: game.daysPerMove })
       : t('games.chess.statusWaiting', { defaultValue: 'Waiting for the challenge to be accepted.' });
+  } else if (game.status === 'active' && computer) {
+    status = game.yourTurn
+      ? t('games.chess.statusYourMoveNoClock', { defaultValue: 'Your move.' })
+      : t('games.chess.statusComputerThinking', { defaultValue: 'The computer is thinking.' });
   } else if (game.status === 'active') {
     status = game.yourTurn
       ? t('games.chess.statusYourMove', { defaultValue: 'Your move. {{time}} left.', time: clock })
@@ -152,6 +251,7 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
           lastMove={game.lastMove}
           checkSquare={checkSquare}
           disabled={busy || !game.yourTurn}
+          preview={preview}
           onMove={(move: BoardMove) => void run(() => chessMove(id, move))}
         />
         <PlayerChip player={bottom} active={game.status === 'active' && game.turn !== topSide} clock={game.status === 'active' && game.turn !== topSide ? clock : undefined} />
@@ -161,8 +261,19 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
         <div className="rounded-xl bg-zinc-900 p-4 ring-1 ring-white/[0.06]">
           <p className="text-sm font-medium text-white">{status}</p>
           <p className="mt-1 text-xs text-zinc-500">
-            {t('games.chess.daysEach', { defaultValue: '{{days}} days per move', days: game.daysPerMove })}
+            {computer
+              ? t('games.chess.vsComputerLevel', { defaultValue: 'vs computer, {{level}}', level: levelName(game.level) })
+              : t('games.chess.daysEach', { defaultValue: '{{days}} days per move', days: game.daysPerMove })}
+            {game.choiceMode ? ` · ${t('games.chess.pickTitle', { defaultValue: 'Pick your move' })}` : ''}
           </p>
+          {tally && tally.picks ? (
+            <p className="mt-1 text-xs text-zinc-400">
+              {t('games.chess.pickScore', { defaultValue: '{{points}} pts · best move {{best}} of {{picks}}', points: tally.points, best: tally.best, picks: tally.picks })}
+              {theirTally && theirTally.picks
+                ? ` · ${t('games.chess.pickScoreThem', { defaultValue: 'them {{points}} pts', points: theirTally.points })}`
+                : ''}
+            </p>
+          ) : null}
           <div className="mt-3 flex flex-wrap gap-2">
             {game.status === 'pending' && wallet && wallet !== game.createdBy?.address && (!game.invitee || game.invitee.address === wallet) ? (
               <>
@@ -183,7 +294,7 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
             ) : null}
             {game.status === 'active' && game.you ? (
               <>
-                {opponentOffered ? (
+                {computer ? null : opponentOffered ? (
                   <>
                     <button type="button" disabled={busy} onClick={() => void run(() => chessDraw(id, 'accept'))} className="flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-black disabled:opacity-50">
                       <Handshake className="h-3.5 w-3.5" />{t('games.chess.acceptDraw', { defaultValue: 'Accept draw' })}
@@ -218,6 +329,24 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
             </button>
           </div>
         </div>
+        {choices ? (
+          <ChoicePanel
+            choices={choices}
+            selected={chosen}
+            busy={busy}
+            onSelect={(i) => setChosen((cur) => (cur === i ? null : i))}
+            onPlay={() => {
+              if (!preview) return;
+              void run(() => chessMove(id, { from: preview.from, to: preview.to, ...(preview.promotion ? { promotion: preview.promotion } : {}) }));
+            }}
+          />
+        ) : null}
+        {game.yourLastPick ? (
+          <PickReveal pick={game.yourLastPick} title={t('games.chess.yourLastPick', { defaultValue: 'Your last pick' })} />
+        ) : null}
+        {game.opponentLastPick ? (
+          <PickReveal pick={game.opponentLastPick} title={t('games.chess.theirLastPick', { defaultValue: 'Their last pick' })} />
+        ) : null}
         {pairs.length ? (
           <div className="max-h-64 overflow-y-auto rounded-xl bg-zinc-900 p-3 font-mono text-xs text-zinc-300 ring-1 ring-white/[0.06]">
             {pairs.map(([n, w, b]) => (
@@ -250,12 +379,17 @@ function GameRow({ game, wallet }: { game: ChessGame; wallet: string | null }) {
     <Link to={`/arcade/correspondence-chess?game=${game.id}`} className="flex items-center gap-3 rounded-xl bg-zinc-900 px-4 py-3 ring-1 ring-white/[0.06] transition-colors hover:ring-white/20">
       <Avatar className="h-9 w-9 shrink-0">
         {opponent?.avatarImageUrl ? <AvatarImage src={opponent.avatarImageUrl} alt="" /> : null}
-        <AvatarFallback className="bg-zinc-800 text-xs text-white">{nameOf(opponent).replace('@', '').charAt(0).toUpperCase() || '?'}</AvatarFallback>
+        <AvatarFallback className="bg-zinc-800 text-xs text-white">
+          {opponent?.address === COMPUTER ? <Cpu className="h-4 w-4" /> : nameOf(opponent).replace('@', '').charAt(0).toUpperCase() || '?'}
+        </AvatarFallback>
       </Avatar>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-white">{opponent ? nameOf(opponent) : t('games.chess.anyone', { defaultValue: 'Open to anyone' })}</p>
         <p className="text-xs text-zinc-500">
-          {t('games.chess.daysEach', { defaultValue: '{{days}} days per move', days: game.daysPerMove })}
+          {game.vsComputer
+            ? t('games.chess.vsComputer', { defaultValue: 'vs computer' })
+            : t('games.chess.daysEach', { defaultValue: '{{days}} days per move', days: game.daysPerMove })}
+          {game.choiceMode ? ` · ${t('games.chess.pickTitle', { defaultValue: 'Pick your move' })}` : ''}
           {game.status === 'active' ? ` · ${t('games.chess.moveNumber', { defaultValue: 'move {{n}}', n: Math.floor(game.moves.length / 2) + 1 })}` : ''}
         </p>
       </div>
@@ -267,17 +401,26 @@ function GameRow({ game, wallet }: { game: ChessGame; wallet: string | null }) {
 function Lobby({ wallet }: { wallet: string }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const [, setSearchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [opponent, setOpponent] = useState('');
   const [days, setDays] = useState(3);
-  const [color, setColor] = useState<'white' | 'black' | 'random'>('random');
+  const [color, setColor] = useState<'white' | 'black' | 'random'>(searchParams.get('play') === 'computer' ? 'white' : 'random');
+  const [against, setAgainst] = useState<'friend' | 'computer'>(searchParams.get('play') === 'computer' ? 'computer' : 'friend');
+  const [level, setLevel] = useState<ChessLevel>('normal');
+  const [pickMode, setPickMode] = useState(searchParams.get('play') === 'computer');
   const [busy, setBusy] = useState(false);
   const { data, isLoading } = useQuery({ queryKey: ['corr-chess-list', wallet], queryFn: chessList, refetchInterval: 30_000 });
 
   const send = async () => {
     setBusy(true);
     try {
-      const { game } = await chessCreate({ opponent: opponent.trim() || undefined, days, color });
+      if (against === 'computer') {
+        const { game } = await chessComputer({ level, color, choiceMode: pickMode });
+        void queryClient.invalidateQueries({ queryKey: ['corr-chess-list'] });
+        setSearchParams({ game: game.id });
+        return;
+      }
+      const { game } = await chessCreate({ opponent: opponent.trim() || undefined, days, color, choiceMode: pickMode });
       toast.success(opponent.trim()
         ? t('games.chess.sent', { defaultValue: 'Challenge sent' })
         : t('games.chess.openPosted', { defaultValue: 'Open challenge posted' }));
@@ -312,22 +455,52 @@ function Lobby({ wallet }: { wallet: string }) {
     <div className="flex flex-col gap-6">
       <section className="rounded-2xl bg-zinc-900 p-4 ring-1 ring-white/[0.06]">
         <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-white"><Swords className="h-4 w-4" />{t('games.chess.newGame', { defaultValue: 'New game' })}</h2>
-        <input
-          value={opponent}
-          onChange={(e) => setOpponent(e.target.value)}
-          placeholder={t('games.chess.opponentPlaceholder', { defaultValue: '@username of a friend (empty = open to anyone)' })}
-          className="w-full rounded-lg bg-zinc-800 px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-white/30"
-          autoCapitalize="none"
-          autoCorrect="off"
-        />
-        <p className="mb-1.5 mt-3 text-xs text-zinc-500">{t('games.chess.daysLabel', { defaultValue: 'Days per move' })}</p>
-        <div className="flex flex-wrap gap-1.5">
-          {DAY_CHOICES.map((d) => (
-            <button key={d} type="button" className={chip(days === d)} onClick={() => setDays(d)}>
-              {t('games.chess.dayChip', { defaultValue: '{{days}}d', days: d })}
+        <div className="mb-3 grid grid-cols-2 gap-1 rounded-full bg-zinc-800 p-1" role="tablist">
+          {(['friend', 'computer'] as const).map((a) => (
+            <button
+              key={a}
+              type="button"
+              role="tab"
+              aria-selected={against === a}
+              onClick={() => setAgainst(a)}
+              className={`flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${against === a ? 'bg-white text-black' : 'text-zinc-300 hover:text-white'}`}
+            >
+              {a === 'computer' ? <Cpu className="h-3.5 w-3.5" /> : <Swords className="h-3.5 w-3.5" />}
+              {a === 'computer' ? t('games.chess.againstComputer', { defaultValue: 'The computer' }) : t('games.chess.againstFriend', { defaultValue: 'A friend' })}
             </button>
           ))}
         </div>
+        {against === 'friend' ? (
+          <>
+            <input
+              value={opponent}
+              onChange={(e) => setOpponent(e.target.value)}
+              placeholder={t('games.chess.opponentPlaceholder', { defaultValue: '@username of a friend (empty = open to anyone)' })}
+              className="w-full rounded-lg bg-zinc-800 px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-white/30"
+              autoCapitalize="none"
+              autoCorrect="off"
+            />
+            <p className="mb-1.5 mt-3 text-xs text-zinc-500">{t('games.chess.daysLabel', { defaultValue: 'Days per move' })}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {DAY_CHOICES.map((d) => (
+                <button key={d} type="button" className={chip(days === d)} onClick={() => setDays(d)}>
+                  {t('games.chess.dayChip', { defaultValue: '{{days}}d', days: d })}
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="mb-1.5 text-xs text-zinc-500">{t('games.chess.levelLabel', { defaultValue: 'Strength' })}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {LEVELS.map((l) => (
+                <button key={l} type="button" className={chip(level === l)} onClick={() => setLevel(l)}>
+                  {t(`games.chess.level.${l}`, { defaultValue: l === 'easy' ? 'Easy' : l === 'strong' ? 'Strong' : 'Normal' })}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
         <p className="mb-1.5 mt-3 text-xs text-zinc-500">{t('games.chess.colorLabel', { defaultValue: 'You play' })}</p>
         <div className="flex flex-wrap gap-1.5">
           {(['random', 'white', 'black'] as const).map((c) => (
@@ -336,9 +509,22 @@ function Lobby({ wallet }: { wallet: string }) {
             </button>
           ))}
         </div>
+        <label className="mt-3 flex items-center gap-3 rounded-lg bg-zinc-800/60 px-3 py-2.5">
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-medium text-white">{t('games.chess.pickTitle', { defaultValue: 'Pick your move' })}</span>
+            <span className="block text-xs text-zinc-500">
+              {against === 'friend'
+                ? t('games.chess.pickHelpFriend', { defaultValue: 'You both choose from 4 moves: the engine\'s top 3 and one tempting trap.' })
+                : t('games.chess.pickHelp', { defaultValue: 'Choose from 4 moves: the engine\'s top 3 and one tempting trap.' })}
+            </span>
+          </span>
+          <Switch checked={pickMode} onCheckedChange={setPickMode} aria-label={t('games.chess.pickTitle', { defaultValue: 'Pick your move' })} />
+        </label>
         <button type="button" disabled={busy} onClick={() => void send()} className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-black disabled:opacity-50">
-          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Swords className="h-4 w-4" />}
-          {opponent.trim() ? t('games.chess.sendChallenge', { defaultValue: 'Send challenge' }) : t('games.chess.postOpen', { defaultValue: 'Post open challenge' })}
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : against === 'computer' ? <Cpu className="h-4 w-4" /> : <Swords className="h-4 w-4" />}
+          {against === 'computer'
+            ? t('games.chess.startComputer', { defaultValue: 'Start game' })
+            : opponent.trim() ? t('games.chess.sendChallenge', { defaultValue: 'Send challenge' }) : t('games.chess.postOpen', { defaultValue: 'Post open challenge' })}
         </button>
       </section>
 
@@ -349,7 +535,7 @@ function Lobby({ wallet }: { wallet: string }) {
       {section(t('games.chess.openChallenges', { defaultValue: 'Open challenges' }), data?.open ?? [])}
       {section(t('games.chess.finished', { defaultValue: 'Finished' }), done)}
       {!isLoading && !games.length && !(data?.open ?? []).length ? (
-        <p className="text-center text-sm text-zinc-500">{t('games.chess.empty', { defaultValue: 'No games yet. Challenge a friend above.' })}</p>
+        <p className="text-center text-sm text-zinc-500">{t('games.chess.emptyComputer', { defaultValue: 'No games yet. Challenge a friend or play the computer above.' })}</p>
       ) : null}
     </div>
   );

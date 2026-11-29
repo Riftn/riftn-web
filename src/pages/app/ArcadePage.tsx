@@ -17,7 +17,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Hourglass, Swords } from "lucide-react";
+import { Hourglass, ListChecks, Swords } from "lucide-react";
 import Upload from "@/components/ui/cut-icons/upload";
 import Hidden from '@/components/ui/cut-icons/hidden';
 import Visibility from '@/components/ui/cut-icons/visibility';
@@ -190,6 +190,14 @@ function GameCard({ game }: { game: ArcadeGame }) {
               className="flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-800 px-4 py-2 text-xs font-semibold text-zinc-200 transition-colors hover:bg-zinc-700"
             >
               <Hourglass className="h-3.5 w-3.5" />{t('games.chess.slowButton', { defaultValue: 'Days per move, vs a friend' })}
+            </Link>
+          ) : null}
+          {game.slowHref ? (
+            <Link
+              to={`${game.slowHref}?play=computer`}
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-800 px-4 py-2 text-xs font-semibold text-zinc-200 transition-colors hover:bg-zinc-700"
+            >
+              <ListChecks className="h-3.5 w-3.5" />{t('games.chess.pickButton', { defaultValue: 'Pick your move, vs computer' })}
             </Link>
           ) : null}
         </div>
