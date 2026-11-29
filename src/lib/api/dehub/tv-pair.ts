@@ -28,7 +28,7 @@ export function isCompletePairingCode(code: string): boolean {
 /** The device behind a code; null when the code is wrong, expired or used. */
 export async function lookupTvPairing(code: string): Promise<TvPairingTarget | null> {
   try {
-    const res = await apiCall<{ deviceName?: string; expiresAt?: string }>('/tv/pair/lookup', {
+    const res = await apiCall<{ deviceName?: string; expiresAt?: string }>('/api/tv/pair/lookup', {
       params: { code },
       requiresAuth: true,
     });
@@ -41,7 +41,7 @@ export async function lookupTvPairing(code: string): Promise<TvPairingTarget | n
 }
 
 export async function resolveTvPairing(code: string, approve: boolean): Promise<void> {
-  await apiCall('/tv/pair/approve', {
+  await apiCall('/api/tv/pair/approve', {
     method: 'POST',
     body: approve ? { code } : { code, reject: true },
     requiresAuth: true,

@@ -4953,6 +4953,35 @@ export function isScriptedClientUa(ua) {
   return SCRIPTED_CLIENT_UA_PATTERN.test(ua || '');
 }
 
+// TV browsers: Google TV / Android TV, Fire TV (Silk, AFT*), Samsung (Tizen),
+// LG (webOS), Sony BRAVIA, Philips, Roku, HbbTV sets and the TV browser apps.
+// Matches src/lib/tv-browser-pair.ts isTvBrowser.
+const TV_BROWSER_UA_PATTERN = /\b(?:GoogleTV|Google TV|Android TV|AndroidTV|BRAVIA|SmartTV|SMART-TV|SmartHub|Tizen|Web0S|webOS|NetCast|HbbTV|CrKey|AFT(?!ER\b)[A-Z0-9]{1,4}|Silk\/.*(?:AFT|TV)|Roku|PhilipsTV|AQUOS|VIERA|Opera TV|Vewd|TV Bro|Puffin TV|Large Screen|SHIELD Android TV|MiTV|MIBOX|Chromecast)\b/i;
+
+export function isTvBrowserUa(ua) {
+  return TV_BROWSER_UA_PATTERN.test(ua || '');
+}
+
+/**
+ * riftn.com/tv on a TV: the one-file TV screen (public/tv-lite/screen.html)
+ * instead of the full app, which a TV's CPU takes 20 s or more to start.
+ * Bare "/" on a TV goes to /tv. "Full site" on that page sets riftn_tv_full,
+ * which turns this off for that TV; ?lite=1 forces the TV screen on any
+ * browser and clears it. Returns null when the full app should answer.
+ */
+export function tvScreenDecision(request, url, path) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return null;
+  if (path !== '/' && path !== '/tv' && path !== '/app/tv') return null;
+  const forced = url.searchParams.get('lite') === '1';
+  if (!forced) {
+    if (!isTvBrowserUa(request.headers.get('User-Agent'))) return null;
+    if (url.searchParams.get('full') === '1') return null;
+    if (/(?:^|;\s*)riftn_tv_full=1(?:;|$)/.test(request.headers.get('Cookie') || '')) return null;
+  }
+  if (path === '/') return { redirect: '/tv' };
+  return { serve: true, clearFull: forced };
+}
+
 /**
  * Per-address limits at the edge, on Cloudflare's rate-limiting bindings
  * (wrangler.jsonc "ratelimits"). Each is counted per Cloudflare location and
@@ -7139,6 +7168,22 @@ async function handleRequest(request, env, ctx) {
   // target, so upgrading first would cost them a second hop.
   if (url.protocol === 'http:') {
     return redirect301(`https://${url.host}${url.pathname}${url.search}`);
+  }
+
+  // TV browsers get the light TV screen at /tv (see tvScreenDecision).
+  const tvScreen = tvScreenDecision(request, url, initialPath);
+  if (tvScreen?.redirect) {
+    return new Response(null, { status: 302, headers: { Location: tvScreen.redirect, 'Cache-Control': 'private, no-store', Vary: 'User-Agent, Cookie' } });
+  }
+  if (tvScreen?.serve) {
+    const asset = await env.ASSETS.fetch(new Request(new URL('/tv-lite/screen', url), request));
+    if (asset.ok) {
+      const out = new Response(asset.body, asset);
+      out.headers.set('Cache-Control', 'private, no-cache');
+      out.headers.set('Vary', 'User-Agent, Cookie');
+      if (tvScreen.clearFull) out.headers.append('Set-Cookie', 'riftn_tv_full=; Path=/; Max-Age=0; Secure; SameSite=Lax');
+      return out;
+    }
   }
 
   // Same-origin API relay for clients that reached the site but cannot open a

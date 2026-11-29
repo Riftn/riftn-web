@@ -8,7 +8,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  */
 
 import { useTranslation } from 'react-i18next';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Search from "@/components/ui/cut-icons/search";
 
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
@@ -21,9 +21,12 @@ import {
   getTVChannelsByCountry, 
   getAvailableCountries,
   searchTVChannels,
+  TV_FILTER_STARRED,
   type TVCountryFilter,
 } from '@/lib/api/live-tv';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { getStarredChannelIds, useStarredChannelIds } from '@/lib/tv-starred';
+import { TvPairPanel } from './TvPairPanel';
 
 interface LiveTVSectionProps {
   showFilters?: boolean;
@@ -31,14 +34,20 @@ interface LiveTVSectionProps {
 
 export function LiveTVSection({ showFilters = false }: LiveTVSectionProps) {
   const { t } = useTranslation();
-  const [activeCountry, setActiveCountry] = useState<TVCountryFilter>('all');
+  // Opens on "Your channels" for anyone who has starred some.
+  const [activeCountry, setActiveCountry] = useState<TVCountryFilter>(
+    () => (getStarredChannelIds().length ? TV_FILTER_STARRED : 'all'),
+  );
+  const starredIds = useStarredChannelIds();
+  // Unstarring the last one leaves nothing to show on that tab.
+  const filter = activeCountry === TV_FILTER_STARRED && !starredIds.length ? 'all' : activeCountry;
   const [searchQuery, setSearchQuery] = useSurfaceDraft("components/app/tv/LiveTVSection.tsx:searchQuery", '');
   const debouncedSearch = useDebouncedValue(searchQuery, 300);
   
   const isSearching = debouncedSearch.length > 0;
 
   // Fetch available countries for the filter
-  const { data: countries = [] } = useQuery({
+  const { data: baseCountries = [] } = useQuery({
     queryKey: ['tv-countries'],
     queryFn: getAvailableCountries,
     staleTime: 5 * 60 * 1000,
@@ -50,8 +59,8 @@ export function LiveTVSection({ showFilters = false }: LiveTVSectionProps) {
     isLoading: isLoadingCountry,
     error: countryError 
   } = useQuery({
-    queryKey: ['tv-channels', activeCountry],
-    queryFn: () => getTVChannelsByCountry(activeCountry, 50),
+    queryKey: ['tv-channels', filter, filter === TV_FILTER_STARRED ? starredIds.join(',') : ''],
+    queryFn: () => getTVChannelsByCountry(filter, 50, starredIds),
     staleTime: 5 * 60 * 1000,
     enabled: !isSearching,
   });
@@ -68,6 +77,13 @@ export function LiveTVSection({ showFilters = false }: LiveTVSectionProps) {
     enabled: isSearching,
   });
   
+  // "Your channels" sits right after All once anything is starred.
+  const countries = useMemo(() => {
+    if (!starredIds.length || !baseCountries.length) return baseCountries;
+    const [all, ...rest] = baseCountries;
+    return [all, { id: TV_FILTER_STARRED, label: 'Your channels', count: starredIds.length }, ...rest];
+  }, [baseCountries, starredIds.length]);
+
   const channels = isSearching 
     ? (searchResults || []) 
     : (countryChannels || []);
@@ -77,6 +93,9 @@ export function LiveTVSection({ showFilters = false }: LiveTVSectionProps) {
   
   return (
     <div className="space-y-3">
+      {/* Signed out: the code a phone approves, so a TV signs in without a keyboard. */}
+      <TvPairPanel />
+
       {/* Search & Country Filter */}
       <div className="space-y-2.5">
         {/* Search Bar */}
@@ -94,7 +113,7 @@ export function LiveTVSection({ showFilters = false }: LiveTVSectionProps) {
         {/* Country Filter (hidden when searching) */}
         {!isSearching && countries.length > 0 && (
           <TVCategoryFilter 
-            activeCountry={activeCountry} 
+            activeCountry={filter}
             onCountryChange={setActiveCountry}
             countries={countries}
           />

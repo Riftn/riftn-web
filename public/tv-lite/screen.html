@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riftn Live TV</title>
+<meta name="description" content="Watch free live TV channels on Riftn. Movies, sports, news and more, made for your TV and remote.">
+<meta property="og:title" content="Riftn Live TV">
+<meta property="og:description" content="Free live TV channels from around the world, made for your TV and remote.">
+<meta property="og:image" content="https://riftn.com/og/tv.jpg">
+<meta property="og:url" content="https://riftn.com/tv">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://riftn.com/tv">
+<link rel="icon" href="/favicon.ico">
+<meta name="theme-color" content="#000000">
+<!--
+  riftn.com/tv for TV browsers (Google TV, Fire TV, Samsung, LG, Android TV).
+
+  The worker serves this page instead of the full app when the browser says it
+  is a TV (CLOUDFLARE_WORKER_SEO.js, isTvBrowserUa). The full app is ~1.2 MB of
+  script and 400+ requests before the first channel shows, which a TV's CPU
+  turns into 20 s or more; this page is one file plus the channel list.
+
+  Plain ES5 on purpose: TV browsers are often years-old engines. Everything is
+  reachable with the remote's arrows, OK and Back. It shares sign-in and
+  starred channels with the full site (same origin, same storage keys), and
+  "Full site" switches to the full app for this TV.
+-->
+<style>
+  :root { --bg:#050506; --card:rgba(255,255,255,.06); --line:rgba(255,255,255,.12); --text:#fff; --dim:rgba(255,255,255,.62); --faint:rgba(255,255,255,.4); --focus:#fff; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--text); font-family:Manrope, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { padding:24px 48px 48px; min-height:100vh; }
+  button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+  button:focus { outline:none; }
+  .top { display:flex; align-items:center; gap:16px; margin-bottom:18px; }
+  .brand { font-weight:800; letter-spacing:.14em; font-size:26px; }
+  .brand small { font-weight:600; letter-spacing:0; font-size:18px; color:var(--dim); margin-left:12px; }
+  .spacer { flex:1; }
+  .chip { display:inline-block; padding:10px 18px; border-radius:14px; background:var(--card); border:2px solid transparent; font-size:17px; color:var(--dim); white-space:nowrap; }
+  .chip.on { background:#fff; color:#000; }
+  .chip:focus, .tile:focus, .pbtn:focus { border-color:var(--focus); box-shadow:0 0 0 4px rgba(255,255,255,.18); color:#fff; }
+  .chip.on:focus { color:#000; }
+  .me { color:var(--dim); font-size:16px; }
+  .pair { display:flex; align-items:center; gap:28px; padding:18px 24px; border-radius:22px; background:var(--card); border:1px solid var(--line); margin-bottom:24px; }
+  .qr { width:140px; height:140px; background:#fff; border-radius:14px; padding:10px; flex-shrink:0; }
+  .qr svg, .qr img { width:100%; height:100%; display:block; }
+  .pair h2 { margin:0 0 6px; font-size:24px; }
+  .pair p { margin:0 0 4px; color:var(--dim); font-size:16px; line-height:1.4; max-width:760px; }
+  .code { font-family:"SF Mono", Menlo, Consolas, monospace; font-weight:700; font-size:48px; letter-spacing:.16em; margin:6px 0 4px; color:#fff; }
+  .left { color:var(--faint); font-size:15px; }
+  .tabs { display:flex; gap:10px; overflow:hidden; padding:6px 4px 14px; margin:0 -4px; flex-wrap:nowrap; }
+  .grid { display:flex; flex-wrap:wrap; margin:0 -9px; }
+  .tile { position:relative; width:calc(20% - 18px); margin:9px; border-radius:18px; background:var(--card); border:2px solid transparent; overflow:hidden; text-align:left; }
+  .tile .logo { height:96px; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.04); }
+  .tile .logo img { max-width:70%; max-height:76px; }
+  .tile .name { padding:10px 14px 2px; font-size:17px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tile .where { padding:0 14px 12px; font-size:14px; color:var(--faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tile .star { position:absolute; top:8px; right:10px; font-size:20px; color:#fff; }
+  .empty { color:var(--dim); font-size:20px; padding:40px 4px; }
+  .player { position:fixed; left:0; top:0; right:0; bottom:0; background:#000; display:none; }
+  .player.open { display:block; }
+  .player video { width:100%; height:100%; background:#000; }
+  .bar { position:absolute; left:0; right:0; top:0; padding:24px 40px 40px; display:flex; align-items:center; gap:14px; background:linear-gradient(rgba(0,0,0,.8), rgba(0,0,0,0)); transition:opacity .3s; }
+  .bar.hide { opacity:0; }
+  .bar .title { font-size:26px; font-weight:700; }
+  .bar .sub { font-size:16px; color:var(--dim); }
+  .pbtn { padding:10px 18px; border-radius:14px; background:rgba(255,255,255,.12); border:2px solid transparent; font-size:17px; }
+  .msg { position:absolute; left:0; right:0; top:45%; text-align:center; font-size:22px; color:var(--dim); }
+  .hint { position:absolute; left:40px; bottom:28px; color:var(--faint); font-size:15px; transition:opacity .3s; }
+  @media (max-width: 1100px) { .tile { width:calc(25% - 18px); } }
+  @media (max-width: 800px) { body { padding:20px; } .tile { width:calc(50% - 18px); } .pair { flex-direction:column; text-align:center; } .code { font-size:44px; } }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand">RIFTN<small id="title">Live TV</small></div>
+    <div class="spacer"></div>
+    <div class="me" id="me"></div>
+    <button class="chip" id="full" data-nav>Full site</button>
+  </div>
+
+  <section class="pair" id="pair" style="display:none" aria-labelledby="pairTitle">
+    <div class="qr" id="qr"></div>
+    <div>
+      <h2 id="pairTitle">Sign in this TV</h2>
+      <p id="pairSteps">On your phone, scan the code or open riftn.com/link, or go to Settings &gt; Sign in a TV in the Riftn app, and enter:</p>
+      <div class="code" id="code" aria-live="polite">····-····</div>
+      <div class="left" id="left"></div>
+    </div>
+  </section>
+
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="grid" id="grid"><div class="empty" id="loading">Loading channels…</div></div>
+
+  <div class="player" id="player" role="dialog" aria-label="Player">
+    <video id="video" playsinline autoplay></video>
+    <div class="msg" id="pmsg"></div>
+    <div class="bar" id="bar">
+      <div>
+        <div class="title" id="ptitle"></div>
+        <div class="sub" id="psub"></div>
+      </div>
+      <div class="spacer"></div>
+      <button class="pbtn" id="pstar" data-pnav></button>
+      <button class="pbtn" id="pclose" data-pnav>Back</button>
+    </div>
+    <div class="hint" id="phint">Up / Down: change channel · Back: channels</div>
+  </div>
+
+<script src="/tv-lite/qrcode.js" async></script>
+<script>
+(function () {
+  'use strict';
+  var SUPABASE_URL = 'https://aigxuutjaqsywioxjefr.supabase.co';
+  var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFpZ3h1dXRqYXFzeXdpb3hqZWZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc2MzY0MzIsImV4cCI6MjA4MzIxMjQzMn0.hjMx0kShuJlaZ26UoG7RFGu3OC_aLR0C1Sf1qdk3x0I';
+  var API = 'https://api.dehub.io/api';
+  var STAR_KEY = 'riftn.tv.starred';
+  var DEVICE_KEY = 'riftn.tv.deviceId';
+
+  // Same rows as the full site and the app (src/lib/api/live-tv.ts).
+  var SPORTS = /sport|calcio|football|soccer|racing|motori|motor ?trend|motor1|golf|tennis|fight|wrestl|kickbox|boxing|olymp|fishing|outdoor|fuel tv|futbol|fútbol|deport|esport|athlet|cricket|rugby|stadium|poker|billiard|спорт/i;
+  var MOVIES = /movie|cinema|ciné|\bcine\b|film|kino|кино|filmes|pel[ií]culas|western|hollywood|bollywood|horror|thriller|comedy|drama/i;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var store = {
+    get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} },
+    del: function (k) { try { window.localStorage.removeItem(k); } catch (e) {} }
+  };
+
+  function xhr(method, url, headers, body, done) {
+    var r = new XMLHttpRequest();
+    r.open(method, url, true);
+    for (var h in headers) if (headers.hasOwnProperty(h)) r.setRequestHeader(h, headers[h]);
+    r.onreadystatechange = function () {
+      if (r.readyState !== 4) return;
+      var json = null;
+      try { json = JSON.parse(r.responseText); } catch (e) {}
+      done(r.status, json);
+    };
+    r.onerror = function () { done(0, null); };
+    r.send(body || null);
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.appendChild(document.createTextNode(text));
+    return n;
+  }
+
+  // ── Stars ("Your channels") ──────────────────────────────────────────────
+  function starred() {
+    try { var a = JSON.parse(store.get(STAR_KEY) || '[]'); return a && a.length != null ? a : []; } catch (e) { return []; }
+  }
+  function isStarred(id) { return starred().indexOf(id) !== -1; }
+  function toggleStar(id) {
+    var a = starred(), i = a.indexOf(id);
+    if (i === -1) a.unshift(id); else a.splice(i, 1);
+    store.set(STAR_KEY, JSON.stringify(a.slice(0, 60)));
+    return i === -1;
+  }
+
+  // ── Session ──────────────────────────────────────────────────────────────
+  function signedIn() {
+    var exp = parseInt(store.get('dehub_token_expires_at') || '0', 10);
+    return !!store.get('dehub_wallet') && (!!store.get('dehub_refresh_token') || (!!store.get('dehub_token') && exp > Date.now()));
+  }
+  function showMe() {
+    var me = $('me');
+    if (!signedIn()) { me.textContent = ''; return; }
+    var cached = null;
+    try { cached = JSON.parse(store.get('dehub_user') || 'null'); } catch (e) {}
+    var name = cached && (cached.username || cached.displayName);
+    me.textContent = name ? 'Signed in as @' + name : 'Signed in';
+    if (!name) {
+      xhr('GET', API + '/account_info/' + encodeURIComponent(store.get('dehub_wallet')), {}, null, function (s, j) {
+        var u = j && (j.result || j);
+        if (u && u.username) me.textContent = 'Signed in as @' + u.username;
+      });
+    }
+  }
+
+  function deviceId() {
+    var id = store.get(DEVICE_KEY);
+    if (!id) { id = 'tvweb-' + Math.random().toString(36).slice(2) + Date.now().toString(36); store.set(DEVICE_KEY, id); }
+    return id;
+  }
+  function deviceName() {
+    var ua = navigator.userAgent;
+    var b = /GoogleTV|Google TV|Chromecast/i.test(ua) ? 'Google TV' : /AFT|Silk/i.test(ua) ? 'Fire TV' : /Tizen|SmartHub/i.test(ua) ? 'Samsung TV'
+      : /Web0S|webOS|NetCast/i.test(ua) ? 'LG TV' : /BRAVIA/i.test(ua) ? 'Sony TV' : /Android/i.test(ua) ? 'Android TV' : 'Smart TV';
+    return 'TV browser (' + b + ')';
+  }
+
+  // ── Pairing: a phone that is signed in approves the code ─────────────────
+  var pairing = null, pairTimer = null;
+  function drawQr(text) {
+    var box = $('qr');
+    box.innerHTML = '';
+    if (!window.qrcode) { setTimeout(function () { if (pairing) drawQr(text); }, 400); return; }
+    var q = window.qrcode(0, 'M'); q.addData(text); q.make();
+    box.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  }
+  function startPairing() {
+    if (signedIn()) { $('pair').style.display = 'none'; return; }
+    $('pair').style.display = '';
+    $('code').textContent = '····-····';
+    $('left').textContent = '';
+    xhr('POST', API + '/tv/pair/start', { 'Content-Type': 'application/json', 'X-Device-Id': deviceId(), 'X-Device-Name': deviceName(), 'X-Platform': 'web' }, '{}', function (s, j) {
+      if (s !== 200 || !j || !j.code) {
+        $('left').textContent = 'Could not get a code. Trying again…';
+        pairTimer = setTimeout(startPairing, 8000);
+        return;
+      }
+      pairing = { id: j.pairingId, code: j.code, until: Date.parse(j.expiresAt) || Date.now() + 120000 };
+      $('code').textContent = j.code;
+      drawQr('https://riftn.com/link?code=' + encodeURIComponent(j.code));
+      pollPairing();
+    });
+  }
+  function pollPairing() {
+    clearTimeout(pairTimer);
+    if (!pairing) return;
+    var secs = Math.max(0, Math.ceil((pairing.until - Date.now()) / 1000));
+    $('left').textContent = 'New code in ' + secs + ' s';
+    if (secs <= 0) { pairing = null; startPairing(); return; }
+    var mine = pairing;
+    xhr('GET', API + '/tv/pair/status?pairingId=' + encodeURIComponent(mine.id), {}, null, function (s, j) {
+      if (mine !== pairing) return;
+      if (j && j.state === 'approved' && j.token && j.refreshToken) {
+        pairing = null;
+        if (adopt(j)) { $('code').textContent = 'Signed in'; $('left').textContent = ''; setTimeout(function () { $('pair').style.display = 'none'; showMe(); }, 1200); }
+        else startPairing();
+        return;
+      }
+      if (j && (j.state === 'expired' || j.state === 'rejected' || j.state === 'consumed')) { pairing = null; startPairing(); return; }
+      pairTimer = setTimeout(pollPairing, 2500);
+    });
+  }
+  function adopt(j) {
+    var address = null;
+    try {
+      var p = j.token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      address = JSON.parse(atob(p)).address;
+    } catch (e) {}
+    if (!address) return false;
+    var stale = ['dehub_user', 'dehub_supabase_uid', 'dehub_connection_source', 'dehub_wallet_enc', 'dehub_solana_address'];
+    for (var i = 0; i < stale.length; i++) store.del(stale[i]);
+    store.set('dehub_token', j.token);
+    store.set('dehub_refresh_token', j.refreshToken);
+    store.set('dehub_token_expires_at', String(Date.now() + (Number(j.expiresIn) || 3600) * 1000));
+    store.set('dehub_token_timestamp', String(Date.now()));
+    store.set('dehub_wallet', String(address).toLowerCase());
+    return true;
+  }
+
+  // ── Channels ─────────────────────────────────────────────────────────────
+  var channels = [], tab = null, shown = [];
+  function genre(c) {
+    var tag = String(c.category || '').toLowerCase();
+    if (tag === 'movies' || tag === 'sports') return tag;
+    return SPORTS.test(c.name) ? 'sports' : MOVIES.test(c.name) ? 'movies' : null;
+  }
+  function loadChannels() {
+    var url = SUPABASE_URL + '/rest/v1/tv_channels_verified?select=id,name,logo,category,country,stream_url&is_active=eq.true&order=name&limit=3000';
+    xhr('GET', url, { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }, null, function (s, rows) {
+      if (s !== 200 || !rows || !rows.length) { $('loading').textContent = 'Channels did not load. Press OK to try again.'; $('loading').setAttribute('data-nav', ''); $('loading').setAttribute('tabindex', '0'); $('loading').onclick = function () { location.reload(); }; return; }
+      channels = [];
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var name = String(r.name || '').replace(/\s*\(\d+p\)/gi, '').trim();
+        channels.push({ id: r.id, name: name, logo: r.logo, country: r.country || '', url: r.stream_url, genre: genre({ name: name, category: r.category }) });
+      }
+      channels.sort(function (a, b) { return (a.logo ? 0 : 1) - (b.logo ? 0 : 1) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0); });
+      drawTabs(starred().length ? '@starred' : '@all');
+      var a = document.activeElement;
+      if (!a || a === document.body || a.id === 'full') focusFirst();
+    });
+  }
+  function tabList() {
+    var t = [];
+    if (starred().length) t.push({ id: '@starred', label: '★ Your channels' });
+    t.push({ id: '@movies', label: 'Movies' }, { id: '@sports', label: 'Sports' }, { id: '@all', label: 'All' });
+    var counts = {}, order = [];
+    for (var i = 0; i < channels.length; i++) { var c = channels[i].country; if (!counts[c]) { counts[c] = 0; order.push(c); } counts[c]++; }
+    order.sort(function (a, b) { return counts[b] - counts[a]; });
+    for (var k = 0; k < order.length && k < 14; k++) t.push({ id: order[k], label: order[k] });
+    return t;
+  }
+  function channelsFor(id) {
+    if (id === '@all') return channels;
+    if (id === '@starred') {
+      var ids = starred(), out = [];
+      for (var i = 0; i < ids.length; i++) for (var j = 0; j < channels.length; j++) if (channels[j].id === ids[i]) { out.push(channels[j]); break; }
+      return out;
+    }
+    var res = [];
+    for (var k = 0; k < channels.length; k++) {
+      var c = channels[k];
+      if (id === '@movies' ? c.genre === 'movies' : id === '@sports' ? c.genre === 'sports' : c.country === id) res.push(c);
+    }
+    return res;
+  }
+  function drawTabs(active) {
+    var box = $('tabs'); box.innerHTML = '';
+    var list = tabList(), found = false;
+    for (var i = 0; i < list.length; i++) if (list[i].id === active) found = true;
+    if (!found) active = '@all';
+    for (var j = 0; j < list.length; j++) {
+      (function (t) {
+        var b = el('button', 'chip' + (t.id === active ? ' on' : ''), t.label);
+        b.setAttribute('data-nav', ''); b.setAttribute('role', 'tab'); b.setAttribute('data-tab', t.id);
+        b.onclick = function () { drawTabs(t.id); };
+        box.appendChild(b);
+      })(list[j]);
+    }
+    if (tab !== active) { tab = active; drawGrid(); }
+  }
+  function drawGrid() {
+    var grid = $('grid'); grid.innerHTML = '';
+    shown = channelsFor(tab);
+    if (!shown.length) { grid.appendChild(el('div', 'empty', tab === '@starred' ? 'Star channels to keep them here.' : 'No channels here yet.')); return; }
+    for (var i = 0; i < shown.length && i < 300; i++) {
+      (function (c, index) {
+        var b = el('button', 'tile');
+        b.setAttribute('data-nav', '');
+        var logo = el('div', 'logo');
+        if (c.logo) { var img = el('img'); img.setAttribute('referrerpolicy', 'no-referrer'); img.setAttribute('loading', 'lazy'); img.alt = ''; img.src = c.logo; img.onerror = function () { img.style.display = 'none'; }; logo.appendChild(img); }
+        b.appendChild(logo);
+        b.appendChild(el('div', 'name', c.name));
+        b.appendChild(el('div', 'where', c.genre === 'movies' ? 'Movies · ' + c.country : c.genre === 'sports' ? 'Sports · ' + c.country : c.country));
+        if (isStarred(c.id)) b.appendChild(el('div', 'star', '★'));
+        b.onclick = function () { play(index); };
+        grid.appendChild(b);
+      })(shown[i], i);
+    }
+  }
+
+  // ── Player ───────────────────────────────────────────────────────────────
+  var hls = null, current = -1, lastTile = null, barTimer = null, hlsLoading = false;
+  var video = $('video');
+  function showBar() {
+    $('bar').className = 'bar'; $('phint').style.opacity = '1';
+    clearTimeout(barTimer);
+    barTimer = setTimeout(function () { $('bar').className = 'bar hide'; $('phint').style.opacity = '0'; }, 4000);
+  }
+  function stopVideo() {
+    if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
+    try { video.pause(); video.removeAttribute('src'); video.load(); } catch (e) {}
+  }
+  function attach(c) {
+    stopVideo();
+    $('pmsg').textContent = 'Loading…';
+    var native = video.canPlayType('application/vnd.apple.mpegurl');
+    if (!window.Hls && !native) {
+      if (!hlsLoading) {
+        hlsLoading = true;
+        var s = document.createElement('script');
+        s.src = '/tv-lite/hls.light.min.js';
+        s.onload = function () { if (current >= 0) attach(shown[current]); };
+        s.onerror = function () { $('pmsg').textContent = 'This TV cannot play live channels.'; };
+        document.head.appendChild(s);
+      }
+      return;
+    }
+    if (window.Hls && window.Hls.isSupported()) {
+      hls = new window.Hls({ maxBufferLength: 20, backBufferLength: 10 });
+      hls.on(window.Hls.Events.ERROR, function (e, d) { if (d && d.fatal) failed(c); });
+      hls.loadSource(c.url);
+      hls.attachMedia(video);
+    } else if (native) {
+      video.src = c.url;
+    } else {
+      $('pmsg').textContent = 'This TV cannot play live channels.';
+      return;
+    }
+    var p = video.play();
+    if (p && p['catch']) p['catch'](function () {});
+  }
+  function failed(c) {
+    $('pmsg').textContent = c.name + ' is not broadcasting right now. Press Up or Down for another channel.';
+    xhr('POST', SUPABASE_URL + '/functions/v1/report-broken-channel', { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' }, JSON.stringify({ channel_id: c.id }), function () {});
+  }
+  video.addEventListener('playing', function () { $('pmsg').textContent = ''; });
+  video.addEventListener('error', function () { if (current >= 0 && !hls) failed(shown[current]); });
+  function drawStarButton() {
+    var c = shown[current];
+    $('pstar').textContent = c && isStarred(c.id) ? '★ In Your channels' : '☆ Add to Your channels';
+  }
+  function play(index) {
+    if (!shown[index]) return;
+    if (!$('player').className.match(/open/)) lastTile = document.activeElement;
+    current = index;
+    var c = shown[index];
+    $('ptitle').textContent = c.name;
+    $('psub').textContent = c.country + ' · ' + (index + 1) + ' / ' + shown.length;
+    drawStarButton();
+    $('player').className = 'player open';
+    $('pclose').focus();
+    showBar();
+    attach(c);
+  }
+  function closePlayer() {
+    stopVideo();
+    $('player').className = 'player';
+    current = -1;
+    var keep = tab;
+    tab = null; drawTabs(keep);
+    if (lastTile && document.body.contains(lastTile)) lastTile.focus(); else focusFirst();
+  }
+  $('pclose').onclick = closePlayer;
+  $('pstar').onclick = function () { var c = shown[current]; if (c) { toggleStar(c.id); drawStarButton(); showBar(); } };
+
+  // ── Remote: arrows move focus to the nearest item in that direction ──────
+  function visible(n) { return n.offsetWidth > 0 && n.offsetHeight > 0; }
+  function focusables() {
+    var sel = $('player').className.match(/open/) ? '[data-pnav]' : '[data-nav]';
+    var all = document.querySelectorAll(sel), out = [];
+    for (var i = 0; i < all.length; i++) if (visible(all[i])) out.push(all[i]);
+    return out;
+  }
+  function focusFirst() {
+    var on = document.querySelector('#tabs .chip.on') || focusables()[0];
+    if (on) on.focus();
+  }
+  function move(dir) {
+    var list = focusables(), cur = document.activeElement;
+    if (list.indexOf(cur) === -1) { focusFirst(); return; }
+    var a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2, best = null, bestScore = Infinity;
+    for (var i = 0; i < list.length; i++) {
+      var n = list[i]; if (n === cur) continue;
+      var b = n.getBoundingClientRect(), bx = b.left + b.width / 2, by = b.top + b.height / 2;
+      var dx = bx - ax, dy = by - ay, main, cross;
+      if (dir === 'left') { main = -dx; cross = Math.abs(dy); }
+      else if (dir === 'right') { main = dx; cross = Math.abs(dy); }
+      else if (dir === 'up') { main = -dy; cross = Math.abs(dx); }
+      else { main = dy; cross = Math.abs(dx); }
+      if (main <= 4) continue;
+      var score = main + cross * 3;
+      if (score < bestScore) { bestScore = score; best = n; }
+    }
+    if (best) {
+      best.focus();
+      if (best.scrollIntoView) best.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      if (best.parentNode && best.parentNode.id === 'tabs') {
+        var t = $('tabs'); t.scrollLeft = Math.max(0, best.offsetLeft - t.offsetWidth / 2);
+      }
+    }
+  }
+  var BACK = { 8: 1, 27: 1, 461: 1, 10009: 1, 166: 1 };
+  document.addEventListener('keydown', function (e) {
+    var k = e.keyCode, open = !!$('player').className.match(/open/);
+    if (open) {
+      showBar();
+      if (BACK[k]) { e.preventDefault(); closePlayer(); return; }
+      if (k === 38 || k === 33 || k === 427) { e.preventDefault(); play((current - 1 + shown.length) % shown.length); return; }
+      if (k === 40 || k === 34 || k === 428) { e.preventDefault(); play((current + 1) % shown.length); return; }
+    }
+    if (k === 37) { e.preventDefault(); move('left'); }
+    else if (k === 39) { e.preventDefault(); move('right'); }
+    else if (!open && k === 38) { e.preventDefault(); move('up'); }
+    else if (!open && k === 40) { e.preventDefault(); move('down'); }
+  });
+  document.addEventListener('mousemove', function () { if ($('player').className.match(/open/)) showBar(); });
+
+  // ── Full site: remembered for this TV so it is not sent back here ────────
+  $('full').onclick = function () {
+    document.cookie = 'riftn_tv_full=1; path=/; max-age=31536000; samesite=lax; secure';
+    location.href = '/tv';
+  };
+
+  showMe();
+  startPairing();
+  loadChannels();
+  setTimeout(focusFirst, 50);
+})();
+</script>
+</body>
+</html>

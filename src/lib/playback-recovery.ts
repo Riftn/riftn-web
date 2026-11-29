@@ -6,6 +6,12 @@ type Options = {
   changed: (phase: PlaybackPhase) => void;
   report: (event: string, detail: Record<string, unknown>) => void;
   timeoutMs?: number;
+  /**
+   * The device is offline right now. A stall or error then waits for the
+   * network (spinner, no "unavailable" screen, no retry spent) and `online()`
+   * picks it up again where it stopped.
+   */
+  offline?: () => boolean;
 };
 
 /** Interrupted play() calls answered by asking again before one counts as a failure. */
@@ -22,6 +28,8 @@ export function createPlaybackRecovery(options: Options) {
   let recoveryReported = false;
   let interrupted = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  /** A failure arrived while offline: waiting for the network, not failed. */
+  let waitingForNetwork = false;
   const clear = () => { clearTimeout(timer); timer = undefined; };
   const allowed = () => wanted && options.allowed();
   const change = (next: PlaybackPhase) => {
@@ -34,6 +42,7 @@ export function createPlaybackRecovery(options: Options) {
   });
   const stop = () => {
     wanted = false;
+    waitingForNetwork = false;
     generation++;
     replacing = false;
     clear();
@@ -86,6 +95,14 @@ export function createPlaybackRecovery(options: Options) {
     // replace/load can emit the old item's error again while detaching it.
     if (replacing && reason !== 'timeout') return;
     clear();
+    if (options.offline?.()) {
+      // Keep what is on screen and the spinner; the network coming back
+      // (online()) carries on from here.
+      waitingForNetwork = true;
+      replacing = false;
+      change('loading');
+      return;
+    }
     if (retries === 0) {
       retries++;
       report('retry', reason);
@@ -124,6 +141,17 @@ export function createPlaybackRecovery(options: Options) {
     watch,
     stop,
     fail,
+    /** The network is back: a play that was waiting on it carries on. */
+    online() {
+      if (!waitingForNetwork) return false;
+      waitingForNetwork = false;
+      if (!allowed()) return false;
+      retries = 0;
+      change('retrying');
+      attempt(true);
+      return true;
+    },
+    get waitingForNetwork() { return waitingForNetwork; },
     waiting() {
       if (!allowed()) return;
       if (phase === 'playing') change('loading');
@@ -132,6 +160,7 @@ export function createPlaybackRecovery(options: Options) {
     progress() {
       if (!allowed()) return;
       clear();
+      waitingForNetwork = false;
       if (retries && !recoveryReported) { recoveryReported = true; report('recovered'); }
       change('playing');
     },

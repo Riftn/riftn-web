@@ -3139,7 +3139,19 @@
     "retryCount_one": "Retry ({{count}} left)",
     "retryCount_other": "Retry ({{count}} left)",
     "liveChat": "Live chat",
-    "title": "TV"
+    "title": "TV",
+    "filterYourChannels": "Your channels",
+    "filterMovies": "Movies",
+    "filterSports": "Sports",
+    "starChannel": "Add {{name}} to Your channels",
+    "unstarChannel": "Remove {{name}} from Your channels",
+    "pairPrompt": "Watching on a TV? Sign it in with a code from your phone.",
+    "pairShowCode": "Show code",
+    "pairTitle": "Sign in this TV",
+    "pairSteps": "On your phone, scan the code or open riftn.com/link, or go to Settings > Sign in a TV in the Riftn app, and enter:",
+    "pairSigningIn": "Signing in…",
+    "pairRetry": "Get a code",
+    "pairNewCodeIn": "New code in {{seconds}} s"
   },
   "buyCoins": {
     "title": "Buy Coins",

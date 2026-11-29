@@ -16,6 +16,8 @@ export interface StudioStroke {
   color: string;
   /** Line width as a fraction of the picture's shorter side. */
   width: number;
+  /** The eraser: rubs out the marks drawn before it, never the photo. */
+  erase?: boolean;
 }
 
 export type StudioFont = 'clean' | 'bold' | 'serif' | 'mono';
@@ -195,18 +197,41 @@ export function textBox(item: StudioText, w: number, h: number) {
 }
 
 export function paintMarks(ctx: CanvasRenderingContext2D, items: StudioMark[], w: number, h: number) {
+  // With an eraser stroke, the marks are drawn on their own sheet first so
+  // rubbing out takes away earlier marks and leaves the photo under them.
+  if (items.some((it) => it.kind === 'stroke' && it.erase) && typeof document !== 'undefined') {
+    const sheet = document.createElement('canvas');
+    sheet.width = Math.max(1, Math.round(ctx.canvas.width));
+    sheet.height = Math.max(1, Math.round(ctx.canvas.height));
+    const sctx = sheet.getContext('2d');
+    if (sctx) {
+      sctx.setTransform(ctx.getTransform());
+      paintMarksOn(sctx, items, w, h);
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(sheet, 0, 0);
+      ctx.restore();
+      return;
+    }
+  }
+  paintMarksOn(ctx, items, w, h);
+}
+
+function paintMarksOn(ctx: CanvasRenderingContext2D, items: StudioMark[], w: number, h: number) {
   const unit = Math.min(w, h);
   for (const item of items) {
     if (item.kind === 'stroke') {
       if (!item.points.length) continue;
       const width = Math.max(1, item.width * unit);
-      ctx.fillStyle = item.color;
-      ctx.strokeStyle = item.color;
+      ctx.globalCompositeOperation = item.erase ? 'destination-out' : 'source-over';
+      ctx.fillStyle = item.erase ? '#000' : item.color;
+      ctx.strokeStyle = item.erase ? '#000' : item.color;
       if (item.points.length === 1) {
         const p = item.points[0];
         ctx.beginPath();
         ctx.arc(p.x * w, p.y * h, width / 2, 0, Math.PI * 2);
         ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
         continue;
       }
       ctx.lineWidth = width;
@@ -216,6 +241,7 @@ export function paintMarks(ctx: CanvasRenderingContext2D, items: StudioMark[], w
       ctx.moveTo(item.points[0].x * w, item.points[0].y * h);
       for (let i = 1; i < item.points.length; i++) ctx.lineTo(item.points[i].x * w, item.points[i].y * h);
       ctx.stroke();
+      ctx.globalCompositeOperation = 'source-over';
     } else {
       const size = Math.max(8, item.size * unit);
       ctx.font = studioFontCss(item.font, size);
