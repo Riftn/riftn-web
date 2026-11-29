@@ -41,6 +41,8 @@ export { LANGUAGE_NAMES };
 import { cn } from '@/lib/utils';
 import { abbreviateUrl } from '@/lib/link-display';
 import { profilePath } from '@/lib/profile-path';
+import { splitAcronyms } from '@/lib/acronyms';
+import { AcronymHint } from '@/components/app/AcronymHint';
 
 
 // URL regex pattern for detecting links (with or without protocol)
@@ -416,7 +418,15 @@ function renderTextRunWithLinks(text: string, opts?: { flagged?: boolean }): Rea
   // Custom and shortcode emoji (`:fire:`, `<:pepe:123>`) inside the plain-text
   // runs — see components/app/emoji/EmojiText.
   // `**bold**` last, so a bold run can hold any of the above.
-  return applyBold(expandEmojiTokens(parts.length > 0 ? parts : [text]));
+  // Popular abbreviations (ICYMI, DYOR...) get their meaning on hover / tap.
+  const withHints = (parts.length > 0 ? parts : [text]).flatMap<ReactNode>((part, partIndex) =>
+    typeof part === 'string'
+      ? splitAcronyms(part).map((piece, i) =>
+          typeof piece === 'string'
+            ? piece
+            : <AcronymHint key={`acronym-${partIndex}-${i}`} acronym={piece.acronym} meaning={piece.meaning} />)
+      : [part]);
+  return applyBold(expandEmojiTokens(withHints));
 }
 
 /**
