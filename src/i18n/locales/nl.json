@@ -186,7 +186,7 @@
     "mediaLinkCopied": "Link gekopieerd",
     "copyFailed": "Kon niet kopiëren"
   },
-  "dmVideo": {
+  "dmVideo": {"text": "Tekst", "textPlaceholder": "Typ hier", "split": "Splitsen", "pieceDelete": "Verwijderen", "pieceRestore": "Terugzetten", "splitReset": "Alles samenvoegen", "splitHint": "Splits bij de gele lijn en tik op een stuk om het te verwijderen", "textBox": "Achtergrond", "textRemove": "Tekst verwijderen", "textClean": "Strak", "textBold": "Vet", "textSerif": "Serif", "textMono": "Mono", "textSize": "Tekstgrootte", "textHint": "Voeg woorden toe die de hele video blijven staan. Sleep om te verplaatsen, knijp voor de grootte.", "textAdd": "Tekst toevoegen", 
     "edit": "Video bewerken",
     "timerOpenBody": "Weg voor jullie beiden {{value1}} nadat ze het voor het eerst openen.",
     "timerOnOpen": "Zodra ze het openen",

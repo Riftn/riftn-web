@@ -186,7 +186,7 @@
     "mediaLinkCopied": "Enlace copiado",
     "copyFailed": "No se pudo copiar"
   },
-  "dmVideo": {
+  "dmVideo": {"text": "Texto", "textPlaceholder": "Escribe aquí", "split": "Dividir", "pieceDelete": "Eliminar", "pieceRestore": "Recuperar", "splitReset": "Unir todo", "splitHint": "Divide en la línea amarilla y toca una parte para eliminarla", "textBox": "Fondo", "textRemove": "Quitar texto", "textClean": "Limpio", "textBold": "Negrita", "textSerif": "Serif", "textMono": "Mono", "textSize": "Tamaño del texto", "textHint": "Añade palabras que se quedan en todo el vídeo. Arrastra para mover, pellizca para cambiar el tamaño.", "textAdd": "Añadir texto", 
     "edit": "Editar video",
     "timerOpenBody": "Se va para ambos {{value1}} después de que lo abran por primera vez.",
     "timerOnOpen": "Cuando lo abran",

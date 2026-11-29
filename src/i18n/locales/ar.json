@@ -186,7 +186,7 @@
     "mediaLinkCopied": "تم نسخ الرابط",
     "copyFailed": "تعذر النسخ"
   },
-  "dmVideo": {
+  "dmVideo": {"text": "نص", "textPlaceholder": "اكتب هنا", "split": "تقسيم", "pieceDelete": "حذف", "pieceRestore": "إرجاع", "splitReset": "دمج الكل", "splitHint": "قسّم عند الخط الأصفر، ثم اضغط على جزء لحذفه", "textBox": "خلفية", "textRemove": "إزالة النص", "textClean": "بسيط", "textBold": "عريض", "textSerif": "سيريف", "textMono": "أحادي", "textSize": "حجم النص", "textHint": "أضف كلمات تبقى على الفيديو كله. اسحب للتحريك، واقرص لتغيير الحجم.", "textAdd": "إضافة نص", 
     "edit": "تعديل الفيديو",
     "timerOpenBody": "سيختفي لكليكما بعد {{value1}} من فتحه لأول مرة.",
     "timerOnOpen": "بعد أن يفتحه",
