@@ -1,3 +1,4 @@
+import { ReplyThreadSettings } from '@/components/app/notifications/ReplyThreadSettings';
 import { publicChatMentionPath } from '@/lib/chat-message-link-core';
 import { deleteNotificationIds } from '@/lib/delete-notifications';
 import { formatCount } from '@/lib/format-count';
@@ -1377,6 +1378,11 @@ export const NotificationItem = memo(function NotificationItem({
   const { walletAddress } = useAuth();
   const postId = notification.tokenId ?? notification.comment?.tokenId;
   const hasSinglePost = postId != null && bundle.bundleType !== 'same-actor';
+  const [threadSettingsOpen, setThreadSettingsOpen] = useState(false);
+  const threadCommentId = notification.parentCommentId ?? notification.commentId ?? notification.comment?.id;
+  const canOpenThreadSettings = !!walletAddress && !selecting && hasSinglePost && threadCommentId != null &&
+    (notification.type === 'comment_reply' || notification.type === 'creator_comment_reply' ||
+      (notification.type === 'comment' && notification.parentCommentId != null));
   const isPostEngagement = !isMomentRow &&
     (notification.type === 'like' || COMMENT_NOTIFICATION_TYPES.has(notification.type));
   const rawThumbnail = isMomentRow ? undefined : notification.tokenThumbnail?.trim();
@@ -1544,6 +1550,7 @@ export const NotificationItem = memo(function NotificationItem({
   }, [selecting]);
 
   return (
+    <>
     <div
       onClick={selecting ? undefined : handleClick}
       onClickCapture={(event) => {
@@ -1734,6 +1741,20 @@ export const NotificationItem = memo(function NotificationItem({
           <span data-feed-time className="text-[13px] text-zinc-500 whitespace-nowrap">{' · '}{formatTimeAgo(String(notification.createdAt))}</span>
         </p>
         
+        {canOpenThreadSettings && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="mt-1 gap-2 text-muted-foreground"
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={(event) => { event.stopPropagation(); setThreadSettingsOpen(true); }}
+          >
+            <Bell className="size-4" />
+            {t('notifications.threadSettings', 'Thread notifications')}
+          </Button>
+        )}
+
         {/* The comment itself, whole, with Reply / Like / Tip right here. */}
         {bundle.bundleType !== 'same-actor' && notificationHasComment(notification) && (
           <>
@@ -1985,6 +2006,10 @@ export const NotificationItem = memo(function NotificationItem({
       </Drawer>
       </div>
     </div>
+    {canOpenThreadSettings && threadSettingsOpen && postId != null && threadCommentId != null && (
+      <ReplyThreadSettings tokenId={postId} commentId={threadCommentId} onClose={() => setThreadSettingsOpen(false)} />
+    )}
+    </>
   );
 });
 
