@@ -15,13 +15,15 @@
  * - `BadgeMuseumSheet` is the museum: the podium, then every other badge as
  *   a medal. Locked ones are engraved outlines with a progress ring.
  *
- * Medals take the theme's one accent (white on System, ink on System Light),
- * and every glyph is from the icon set: no emoji.
+ * Every badge has its own colour (lib/badge-colours, Requests 9659bb18):
+ * earned ones are glossy rosettes with a soft glow, locked ones an outline
+ * with a progress ring and bar in that colour. Every glyph is from the icon
+ * set: no emoji.
  *
  * @module components/app/profile/BadgeMuseum
  */
 
-import { useState, type CSSProperties } from 'react';
+import { useId, useState, type CSSProperties } from 'react';
 import {
   Award,
   Clapperboard,
@@ -46,6 +48,7 @@ import type { TFunction } from 'i18next';
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { earnedByRarity, useMilestones, type Milestone } from '@/hooks/use-milestones';
 import { formatCount } from '@/lib/format-count';
+import { faceStops, glyphOn, milestoneColour, rgbVars, rosettePath } from '@/lib/badge-colours';
 import { cn } from '@/lib/utils';
 import '@/styles/badge-museum.css';
 
@@ -117,40 +120,79 @@ interface MedalProps {
   ring?: boolean;
   /** Stagger slot for the entrance. */
   index?: number;
+  /** The glow behind an earned medal breathes (the museum's podium). */
+  breathe?: boolean;
   className?: string;
 }
 
-/** A round medal in the theme accent; locked ones are an engraved outline. */
-export function Medal({ m, size, ring, index, className }: MedalProps) {
+/**
+ * A medal in the badge's own colour. Earned: a glossy rosette with a soft
+ * glow. Locked: an outline with a progress ring in that colour.
+ */
+export function Medal({ m, size, ring, index, breathe, className }: MedalProps) {
   const Icon = iconFor(m.id);
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const colour = milestoneColour(m.id);
   const r = size / 2 - 1.5;
   const c = 2 * Math.PI * r;
   const pct = progressPct(m);
+  const [hi, mid, lo] = faceStops(colour);
+  const face = rosettePath(size);
   return (
     <span
       aria-hidden
       data-medal={m.id}
       data-earned={m.earned || undefined}
       className={cn('bm-medal', index !== undefined && 'bm-rise', className)}
-      style={{ width: size, height: size, '--bm-i': index ?? 0, '--bm-arc': c, '--bm-arc-to': c * (1 - pct / 100) } as CSSProperties}
+      style={{
+        width: size,
+        height: size,
+        '--bm-i': index ?? 0,
+        '--bm-arc': c,
+        '--bm-arc-to': c * (1 - pct / 100),
+        '--bm-c': rgbVars(colour),
+        '--bm-glyph': glyphOn(colour),
+      } as CSSProperties}
     >
-      {ring && !m.earned && (
-        <svg className="bm-ring" width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-          <circle className="bm-ring-track" cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={2.5} />
-          {pct > 0 && (
-            <circle
-              className="bm-ring-arc"
-              cx={size / 2}
-              cy={size / 2}
-              r={r}
-              fill="none"
-              strokeWidth={2.5}
-              strokeLinecap="round"
-              strokeDasharray={c}
-              strokeDashoffset={c * (1 - pct / 100)}
-            />
-          )}
-        </svg>
+      {m.earned ? (
+        <>
+          <span className="bm-glow" data-breathe={breathe || undefined} />
+          <svg className="bm-face" width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+            <defs>
+              <radialGradient id={`${uid}f`} cx="35%" cy="28%" r="80%">
+                <stop offset="0" stopColor={hi} />
+                <stop offset="0.48" stopColor={mid} />
+                <stop offset="1" stopColor={lo} />
+              </radialGradient>
+              <linearGradient id={`${uid}s`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#fff" stopOpacity="0.38" />
+                <stop offset="0.5" stopColor="#fff" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <path d={face} fill={`url(#${uid}f)`} />
+            <path d={face} fill={`url(#${uid}s)`} />
+            <circle cx={size / 2} cy={size / 2} r={size * 0.35} fill="none" stroke="#fff" strokeOpacity={0.5} strokeWidth={1.25} />
+          </svg>
+        </>
+      ) : (
+        ring && (
+          <svg className="bm-ring" width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+            <circle className="bm-ring-track" cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={2.5} />
+            {pct > 0 && (
+              <circle
+                className="bm-ring-arc"
+                cx={size / 2}
+                cy={size / 2}
+                r={r}
+                fill="none"
+                strokeWidth={2.5}
+                strokeLinecap="round"
+                strokeDasharray={c}
+                strokeDashoffset={c * (1 - pct / 100)}
+              />
+            )}
+          </svg>
+        )
       )}
       <Icon className="bm-medal-icon" style={{ width: Math.round(size * 0.42), height: Math.round(size * 0.42) }} strokeWidth={2} />
     </span>
@@ -167,12 +209,15 @@ export function MedalPodium({
   labels,
   t,
   stagger,
+  breathe,
 }: {
   medals: Milestone[];
   sizes: [number, number];
   labels?: boolean;
   t?: TFunction;
   stagger?: boolean;
+  /** The medals' glow breathes (the museum sheet). */
+  breathe?: boolean;
 }) {
   const [first, second, third] = medals;
   const slots = [second, first, third].filter((m): m is Milestone => !!m);
@@ -184,7 +229,7 @@ export function MedalPodium({
         const size = place === 1 ? sizes[1] : sizes[0];
         return (
           <div key={m.id} className={cn('flex flex-col items-center', labels ? 'gap-2' : 'gap-1')}>
-            <Medal m={m} size={size} index={stagger ? place : undefined} />
+            <Medal m={m} size={size} index={stagger ? place : undefined} breathe={breathe} />
             {labels && t && (
               <span className="max-w-[96px] text-center text-xs font-semibold leading-tight text-white">{milestoneName(t, m)}</span>
             )}
@@ -295,7 +340,7 @@ export function BadgeMuseumSheet({ address, open, onOpenChange }: BadgeMuseumShe
         <div className="overflow-y-auto px-4 pb-8">
           {podium.length > 0 && (
             <div className="pb-1 pt-4">
-              <MedalPodium medals={podium} sizes={[64, 80]} labels t={t} stagger />
+              <MedalPodium medals={podium} sizes={[64, 80]} labels t={t} stagger breathe />
             </div>
           )}
           {wall.length > 0 && (
@@ -320,17 +365,29 @@ export function BadgeMuseumSheet({ address, open, onOpenChange }: BadgeMuseumShe
 function WallMedal({ m, t, index }: { m: Milestone; t: TFunction; index: number }) {
   const name = milestoneName(t, m);
   return (
-    <li data-milestone={m.id} data-earned={m.earned || undefined} title={milestoneHint(t, m)} className="flex flex-col items-center gap-1.5 text-center">
+    <li
+      data-milestone={m.id}
+      data-earned={m.earned || undefined}
+      title={milestoneHint(t, m)}
+      className="flex flex-col items-center gap-1.5 text-center"
+      style={{ '--bm-c': rgbVars(milestoneColour(m.id)) } as CSSProperties}
+    >
       <Medal m={m} size={54} ring index={index} />
       <span className={cn('text-xs font-semibold leading-tight break-words', m.earned ? 'text-white' : 'text-white/60')}>{name}</span>
       {!m.earned && (
-        <span className="-mt-1 font-mono text-[10px] leading-tight text-white/45">
-          {t('badgeMuseum.progress', {
-            defaultValue: '{{value}} / {{goal}}',
-            value: formatCount(m.value),
-            goal: formatCount(m.goal),
-          })}
-        </span>
+        <>
+          {/* How far along, as a bar in the badge's colour. */}
+          <span aria-hidden className="bm-bar">
+            <span className="bm-bar-fill" style={{ width: `${progressPct(m)}%` }} />
+          </span>
+          <span className="-mt-0.5 font-mono text-[10px] leading-tight text-white/45">
+            {t('badgeMuseum.progress', {
+              defaultValue: '{{value}} / {{goal}}',
+              value: formatCount(m.value),
+              goal: formatCount(m.goal),
+            })}
+          </span>
+        </>
       )}
     </li>
   );
