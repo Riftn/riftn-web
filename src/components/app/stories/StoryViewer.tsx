@@ -139,9 +139,6 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const [itemIdx, setItemIdx] = useState(() => (startItem >= 0 ? startItem : startIndex(initial[startAuthor])));
   const [progress, setProgress] = useState(0);
   const [held, setHeld] = useState(false);
-  // A Moment made from a post keeps its "Go to post" button out of the way
-  // until the viewer taps the post in the middle of the screen; that tap
-  // also holds the Moment so there is time to press it.
   const [typing, setTyping] = useState(false);
   const [sheet, setSheet] = useState<null | 'viewers' | 'comments' | 'more' | 'report' | 'delete' | 'share' | 'share-dm'>(openComments ? 'comments' : null);
   const [muted, setMuted] = useState(false);
