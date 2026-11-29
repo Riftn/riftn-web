@@ -11,7 +11,7 @@
 import { lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { ChevronDown, Eye, Heart, Loader2, MapPin, Music2, Play, Plus, SendHorizontal, X } from 'lucide-react';
+import { ChevronDown, Heart, Loader2, MapPin, Music2, Play, Plus, SendHorizontal, X } from 'lucide-react';
 import Languages from '@/components/ui/cut-icons/language';
 import { supabase } from '@/integrations/supabase/client';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
@@ -33,7 +33,7 @@ import {
 } from '@/lib/api/dehub/notes';
 import { BoldText, stripBold } from '@/lib/bold-markup';
 import { activityMenuEvents, useActivityMenu } from '@/hooks/use-activity-menu';
-import { getActivityShelfPreferences, setActivityBarHidden, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
+import { getActivityShelfPreferences, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
 
 const StatusMenu = lazy(() => import('../stories/ActivityShelfMenu').then(module => ({ default: module.ActivityShelfMenu })));
 const statusKey = (entry: NoteEntry) => `status:${entry.note.id}`;
@@ -864,20 +864,19 @@ export function StatusRow({ me }: { me: StoryAuthor | null }) {
     statusScrollCleanup.current = () => row.removeEventListener('wheel', scrollSideways);
   }, []);
   if (!self) return null;
-  if (statusesHidden) {
-    return <button type="button" data-kit-chip data-size="sm" onClick={() => { close(); setActivityBarHidden(false, 'status'); }}>
-      <Eye size={16} aria-hidden />{t('notes.showStatusBar', 'Show status bar')}
-    </button>;
-  }
   return (
     <>
-      <div ref={bindStatusScroll} data-status-row {...activityMenuEvents(open)} className="-mx-0.5 flex gap-1 overflow-x-auto px-0.5 pb-1 pt-0.5 [scrollbar-width:none] [mask-image:linear-gradient(90deg,#000_calc(100%-28px),transparent)]">
-        <StatusTile own author={self} note={mine?.note ?? null} label={t('notes.yourStatus', { defaultValue: 'Your status' })} onClick={() => openNotesSheet()} onMenu={open} />
-        {notes.map(entry => (
-          <StatusTile key={entry.note.id} author={entry.author} note={entry.note} label={nameOf(entry.author)} onClick={() => openNotesSheet(entry)}
-            onMenu={event => open(event, { kind: 'status', ids: [statusKey(entry)], open: () => openNotesSheet(entry), creator: { address: entry.author.address, name: nameOf(entry.author) } })} />
-        ))}
-      </div>
+      {statusesHidden ? (
+        <div data-status-gap className="h-4 w-full" {...activityMenuEvents(open)} />
+      ) : (
+        <div ref={bindStatusScroll} data-status-row {...activityMenuEvents(open)} className="-mx-0.5 flex gap-1 overflow-x-auto px-0.5 pb-1 pt-0.5 [scrollbar-width:none] [mask-image:linear-gradient(90deg,#000_calc(100%-28px),transparent)]">
+          <StatusTile own author={self} note={mine?.note ?? null} label={t('notes.yourStatus', { defaultValue: 'Your status' })} onClick={() => openNotesSheet()} onMenu={open} />
+          {notes.map(entry => (
+            <StatusTile key={entry.note.id} author={entry.author} note={entry.note} label={nameOf(entry.author)} onClick={() => openNotesSheet(entry)}
+              onMenu={event => open(event, { kind: 'status', ids: [statusKey(entry)], open: () => openNotesSheet(entry), creator: { address: entry.author.address, name: nameOf(entry.author) } })} />
+          ))}
+        </div>
+      )}
       {request !== undefined && <Suspense fallback={null}><StatusMenu request={request} onClose={close} bar="status" onModerated={refreshNotes} /></Suspense>}
     </>
   );

@@ -71,7 +71,12 @@ describe('StatusRow', () => {
       fireEvent.click(screen.getByRole('menuitem', { name: 'Hide status bar' }));
       expect(getActivityShelfPreferences().hidden).toBe(false);
       expect(screen.queryByRole('button', { name: /sam/i })).toBeNull();
-      fireEvent.click(screen.getByRole('button', { name: 'Show status bar' }));
+      expect(screen.queryByText('Show status bar')).toBeNull();
+      const gap = view.container.querySelector('[data-status-gap]')!;
+      fireEvent.click(gap);
+      expect(getActivityShelfPreferences().statusesHidden).toBe(true);
+      fireEvent.contextMenu(gap);
+      fireEvent.click(await screen.findByRole('menuitem', { name: 'Show status bar' }));
       expect(screen.getByRole('button', { name: /sam/i })).toBeTruthy();
       expect(screen.queryByRole('button', { name: /araf/i })).toBeNull();
     } finally {
