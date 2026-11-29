@@ -16,6 +16,7 @@
  */
 
 import { createLogger } from '@/lib/logger';
+import { gapFiller, startFrameClock } from '@/lib/studio/frame-clock';
 
 const logger = createLogger('Compositor');
 
@@ -181,20 +182,23 @@ export async function composeCameraBubble({
   if (typeof pump.requestVideoFrameCallback === 'function') {
     const onFrame = () => {
       if (stopped) return;
-      drawFrame();
+      filler.draw();
       frameHandle = pump.requestVideoFrameCallback!(onFrame);
     };
     frameHandle = pump.requestVideoFrameCallback(onFrame);
   } else {
     const onRaf = () => {
       if (stopped) return;
-      drawFrame();
+      filler.draw();
       rafHandle = requestAnimationFrame(onRaf);
     };
     rafHandle = requestAnimationFrame(onRaf);
   }
 
-  const watchdog = window.setInterval(drawFrame, 250);
+  // Background tabs: a worker clock keeps the picture moving at full rate
+  // when rVFC/rAF stop (frame-clock.ts), instead of a throttled 1 fps floor.
+  const filler = gapFiller(FRAME_RATE, drawFrame);
+  const stopClock = startFrameClock(FRAME_RATE, filler.fill);
 
   drawFrame();
   const stream = canvas.captureStream(FRAME_RATE);
@@ -216,7 +220,7 @@ export async function composeCameraBubble({
     stop: () => {
       if (stopped) return;
       stopped = true;
-      window.clearInterval(watchdog);
+      stopClock();
       if (rafHandle) cancelAnimationFrame(rafHandle);
       if (frameHandle && typeof pump.cancelVideoFrameCallback === 'function') {
         pump.cancelVideoFrameCallback(frameHandle);
