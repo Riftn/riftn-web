@@ -16,6 +16,7 @@ import Languages from "@/components/ui/cut-icons/language";
 import { useTranslation } from 'react-i18next';
 import { formatPostAge, formatPostDate, parsePostTimestamp } from '@/i18n/post-timestamp';
 import { LANGUAGE_NAMES } from '@/hooks/use-user-language';
+import { DontTranslateLink } from '@/components/app/DontTranslateLink';
 import { cn } from '@/lib/utils';
 import { useNavigate } from 'react-router-dom';
 import { useBoostedPost } from './boosted-post';
@@ -43,6 +44,8 @@ interface PostMetadataProps {
     onShowOriginal: () => void;
     /** ISO code the post was detected as, known once a translation came back. */
     sourceLang?: string | null;
+    /** The language the post is in as far as it is known, for "Don't translate <language>". */
+    textLang?: string | null;
   };
   /** The viewer has played this video before: append to its view count. */
   watched?: boolean;
@@ -79,13 +82,16 @@ export function PostMetadata({ className, timestamp, viewCount, tokenId, isAd, i
 
     if (translateControl.isTranslated) {
       return (
-        <button
-          onClick={translateControl.onShowOriginal}
-          className="flex items-center gap-1 text-white hover:text-zinc-300 transition-colors"
-        >
-          <RotateCcw className="w-3 h-3" />
-          <span>{t('common.showOriginal')}</span>
-        </button>
+        <>
+          <button
+            onClick={translateControl.onShowOriginal}
+            className="flex items-center gap-1 text-white hover:text-zinc-300 transition-colors"
+          >
+            <RotateCcw className="w-3 h-3" />
+            <span>{t('common.showOriginal')}</span>
+          </button>
+          <DontTranslateLink lang={translateControl.textLang ?? translateControl.sourceLang} readerLang={i18n.language} className="text-zinc-500 hover:text-zinc-300" />
+        </>
       );
     }
 

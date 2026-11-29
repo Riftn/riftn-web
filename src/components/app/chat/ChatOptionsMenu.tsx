@@ -1,6 +1,6 @@
 import type { ComponentType, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, FolderPlus, Plus, Archive, ArchiveRestore, Bell, BellOff, CheckCircle2, Eraser, EyeOff, Hand, Languages, Lock, LockOpen, MessageCircle, MessageCircleDashed, Pin, PinOff, PictureInPicture2, Trash2 } from 'lucide-react';
+import { Check, FolderPlus, Plus, Archive, ArchiveRestore, Bell, BellOff, CheckCircle2, Eraser, EyeOff, Hand, Languages, Lock, LockOpen, MessageCircle, MessageCircleDashed, Pin, PinOff, PictureInPicture2, Trash2, Image as ImageIcon } from 'lucide-react';
 import * as Ctx from '@/components/ui/context-menu';
 import * as Drop from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
@@ -33,6 +33,8 @@ export interface ChatOptionsHandlers {
   onToggleEncryption?: () => void;
   /** DMs only: send your messages in the other person's language, or stop. */
   onToggleTranslateOut?: () => void;
+  /** Your own photo behind this chat (only you see it). */
+  onBackground?: () => void;
   /** Start picking several chats at once (right-click menu only). */
   onSelectMany?: () => void;
   /** The person's own Chat tabs, and whether this chat is in each. */
@@ -156,6 +158,11 @@ function ChatOptionItems({ kit, h }: { kit: Kit; h: ChatOptionsHandlers }) {
           </SubContent>
           </Portal>
         </Sub>
+      )}
+      {h.onBackground && (
+        <Item className={ROW} onSelect={h.onBackground}>
+          <ImageIcon />{t('chatBackground.menu', 'Background')}
+        </Item>
       )}
       {h.onToggleEncryption && (
         <Item className={ROW} onSelect={h.onToggleEncryption}>

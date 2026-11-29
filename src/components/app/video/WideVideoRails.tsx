@@ -12,6 +12,7 @@
  * one has: the card's translation (auto or tapped), clickable links, tags and
  * mentions, "See more", link cards, and its own Translate button.
  */
+import { DontTranslateLink } from '@/components/app/DontTranslateLink';
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Loader2, RotateCcw } from 'lucide-react';
 import Languages from '@/components/ui/cut-icons/language';
@@ -147,10 +148,12 @@ export interface RailTranslate {
   onTranslate: () => void;
   onShowOriginal: () => void;
   sourceLang?: string | null;
+  /** The language as far as it is known, for "Don't translate <language>". */
+  textLang?: string | null;
 }
 
 function RailTranslateButton({ control }: { control: RailTranslate }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const lang = control.sourceLang && !['unknown', 'auto', 'und'].includes(control.sourceLang) ? LANGUAGE_NAMES[control.sourceLang] : undefined;
   const base = 'flex w-fit items-center gap-1.5 text-[12.5px] font-semibold transition-colors';
   if (control.isTranslated) {
@@ -161,6 +164,7 @@ function RailTranslateButton({ control }: { control: RailTranslate }) {
           <RotateCcw className="h-3.5 w-3.5" />
           {t('common.showOriginal', 'Show original')}
         </button>
+        <DontTranslateLink lang={control.textLang ?? control.sourceLang} readerLang={i18n.language} className="text-[12.5px] font-semibold" />
       </div>
     );
   }

@@ -1,4 +1,9 @@
 import { SoundPicker, type SoundCandidate } from '@/features/post/components/SoundPicker';
+import { ChatBackgroundEditor, ChatBackgroundLayer } from '@/components/app/chat/ChatBackground';
+import { ReadLanguagesSetting } from '@/components/app/settings/ReadLanguagesSetting';
+import { DontTranslateLink } from '@/components/app/DontTranslateLink';
+import { RotateCcw } from 'lucide-react';
+import Languages from '@/components/ui/cut-icons/language';
 import { AssistantActionCard } from '@/components/app/assistant/AssistantActionCard';
 import type { AssistantAction } from '@/lib/api/dehub/assistant-actions';
 import { setCoAuthors, openCoAuthorSheet } from '@/lib/co-author-store';
@@ -223,6 +228,46 @@ const GALLERY_COMIC_CAPTIONS = [
   '...and Nemo tumbles back into his own room.',
 ];
 const GALLERY_COMIC_ALTS = GALLERY_COMIC_PAGES.map((_, i) => `Panel ${i + 1}: Nemo's bed walking through the city at night.`);
+/** Chat background photo (Chat options > Background) and "Languages I read". */
+const GALLERY_CHAT_PHOTO = 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=900&q=70';
+function ChatBackgroundGallery({ editorOpen }: { editorOpen: boolean }) {
+  const [open, setOpen] = useState(editorOpen);
+  const bg = { url: GALLERY_CHAT_PHOTO, scale: 1.4, x: 6, y: -4 };
+  return (
+    <section data-chat-background-gallery className="mb-5 grid gap-5 sm:grid-cols-2">
+      <div>
+        <h2 className="mb-3 text-sm font-semibold">Chat with your own background</h2>
+        <div className="relative isolate h-[420px] overflow-hidden rounded-2xl border border-white/10">
+          <ChatBackgroundLayer background={bg} />
+          <div className="flex h-full flex-col justify-end gap-2 p-4 text-[15px]">
+            <span className="max-w-[75%] self-start rounded-2xl rounded-bl-md bg-zinc-800 px-3 py-2 text-white">Did you see the sunset pic?</span>
+            <span className="max-w-[75%] self-end rounded-2xl rounded-br-md bg-white px-3 py-2 text-black">Made it my chat background 😄</span>
+          </div>
+        </div>
+        <button type="button" data-chat-background-gallery-open onClick={() => setOpen(true)} className="mt-3 rounded-xl border border-white/15 px-4 py-2 text-sm font-medium">Open Background editor</button>
+        <ChatBackgroundEditor open={open} onOpenChange={setOpen} current={bg} onSave={() => undefined} />
+      </div>
+      <div data-read-languages-gallery>
+        <h2 className="mb-3 text-sm font-semibold">Languages I read</h2>
+        <ReadLanguagesSetting />
+        <div className="mt-5 space-y-4 text-sm">
+          <div>
+            <p className="text-zinc-300">Καλημέρα σε όλους!</p>
+            <button type="button" className="mt-0.5 flex w-fit items-center gap-1 text-xs text-white/60"><Languages className="w-3 h-3" />Translate</button>
+          </div>
+          <div>
+            <p className="text-zinc-300">Good morning everyone!</p>
+            <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <button type="button" className="flex items-center gap-1 text-xs text-white/60"><RotateCcw className="w-3 h-3" />Show original</button>
+              <DontTranslateLink lang="el" readerLang="en" />
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /** dehub.io/<free name> for a signed-out visitor: Reserve now, held (1 minute), ended, someone else holding. */
 function UsernameReserveGallery() {
   const states = [
@@ -2712,6 +2757,7 @@ export default function StateGalleryPage() {
         <ProfileArrangeGallery />
         <ComicGallery />
         <UsernameReserveGallery />
+        <ChatBackgroundGallery editorOpen={params.get('sheet') === 'chat-background'} />
 
         <ReactionRowsGallery />
         <NameBadgesGallery />
