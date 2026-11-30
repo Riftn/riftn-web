@@ -98,7 +98,7 @@ export function ScenesPanel({
   return (
     <div className={cn('space-y-4', busy && 'pointer-events-none opacity-60')}>
       <Section title={t('studioDeck.scenes.title')}>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+        <div className="grid grid-cols-2 gap-2">
           {SCENE_IDS.map((id) => {
             const disabled = id === 'gameplay' && !canShareScreen;
             return (

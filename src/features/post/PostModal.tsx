@@ -18,6 +18,8 @@ import { ComicPagesEditor } from './components/ComicPagesEditor';
 import { ComicBorderPicker } from './components/ComicBorderPicker';
 import { getComicImageLimitForBadge } from '@/lib/post-image-allowance';
 import { useAuth } from '@/contexts/AuthContext';
+import { useQueryClient } from '@tanstack/react-query';
+import { preloadGoLive } from '@/lib/go-live-preload';
 import { CrossPostPicker } from './components/CrossPostPicker';
 import { CameraCaptureModal } from './components/CameraCaptureModal';
 import { SoundPicker } from './components/SoundPicker';
@@ -85,8 +87,11 @@ function PostModalForAccount({ isOpen, onClose, initialFiles, onFilesProcessed, 
   const [articleImage, setArticleImage] = useState<File | null>(null);
   const articleCoverEdited = useRef(false);
   const finishPost = () => { setArticleBody.complete(articleBody, ''); setArticleBody.clear(); setArticleMode(false); setArticleMode.clear(); setArticleImage(null); onClose(); };
-  const { user: authUser } = useAuth();
+  const { user: authUser, walletAddress } = useAuth();
   const { state, actions, computed, refs } = usePostForm(finishPost, setLiveStream, draftScope, quotedPost, onPosted, isOpen);
+  const queryClient = useQueryClient();
+  // Livestream setup: have the broadcaster, host chat and scheduled list ready before Go Live.
+  useEffect(() => { if (isOpen && state.liveMode) preloadGoLive(queryClient, walletAddress); }, [isOpen, state.liveMode, queryClient, walletAddress]);
   const { attachedSound, selectSound, clearSound } = usePostSound();
   const [categoryDrawerOpen, setCategoryDrawerOpen] = useState(false);
   const [taggerOpen, setTaggerOpen] = useState(false);
@@ -335,7 +340,6 @@ function PostModalForAccount({ isOpen, onClose, initialFiles, onFilesProcessed, 
         />
       ) : (
       <>
-      {isOpen && state.liveMode === 'video' && <Suspense fallback={null}><ScheduledLivestreams onStart={setLiveStream} /></Suspense>}
       <PostContentArea
         text={state.text}
         maxChars={postTextLimit(computed.postQuota)}
@@ -464,6 +468,9 @@ function PostModalForAccount({ isOpen, onClose, initialFiles, onFilesProcessed, 
           <QuotedPostEmbed quotedPost={quotedPost} />
         </div>
       )}
+      {/* Under the editor, not above it: if it arrives late it takes room
+          from the editor's box instead of pushing the editor down. */}
+      {isOpen && state.liveMode === 'video' && <Suspense fallback={null}><ScheduledLivestreams onStart={setLiveStream} /></Suspense>}
       <PostAccessToggles
         // While typing, the options shrink so the post itself (title and
         // every line) has room to show and scroll.
@@ -688,6 +695,10 @@ function PostModalForAccount({ isOpen, onClose, initialFiles, onFilesProcessed, 
             "max-h-[90dvh]",
             // The article writer is its own page, so it takes the full sheet.
             articleMode && "h-[92dvh] max-h-[92dvh] flex flex-col",
+            // Setting up a live: one height from the first frame, so toggles,
+            // the schedule and anything that loads late change what is inside
+            // the sheet, never the sheet.
+            !articleMode && state.liveMode && "h-[min(90dvh,46rem)]",
             state.isCameraModalOpen && "invisible pointer-events-none"
           )}
         >

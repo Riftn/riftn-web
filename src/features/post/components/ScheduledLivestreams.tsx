@@ -16,7 +16,8 @@ export default function ScheduledLivestreams({ onStart }: { onStart: (stream: Li
     queryKey: ['composer-scheduled-streams', walletAddress],
     queryFn: () => getUserScheduledStreams(walletAddress!),
     enabled: !!walletAddress,
-    staleTime: 0,
+    // Warmed by preloadGoLive before the sheet opens; 30 s keeps that copy.
+    staleTime: 30_000,
     retry: false,
   });
   const streams = data?.result.filter(stream => String(stream.status).toLowerCase() === 'scheduled') || [];

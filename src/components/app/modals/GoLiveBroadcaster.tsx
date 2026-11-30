@@ -15,7 +15,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { LiveDot } from '@/components/app/live/LiveDot';
 import { useState, useRef, useEffect, useCallback, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SwitchCamera, Cable, ScreenShare, ScreenShareOff, PictureInPicture2, Move, Wand2, Palette, Heart, Loader2, AlertTriangle, SignalLow, LayoutTemplate, Layers, SlidersHorizontal } from "lucide-react";
+import { SwitchCamera, Cable, ScreenShare, ScreenShareOff, PictureInPicture2, Move, Wand2, Palette, Heart, Loader2, AlertTriangle, SignalLow, LayoutTemplate, Layers, SlidersHorizontal, ChevronLeft } from "lucide-react";
 import UserPlus from "@/components/ui/cut-icons/add-account";
 import MicOff from "@/components/ui/cut-icons/mic-off";
 import Video from "@/components/ui/cut-icons/video";
@@ -2371,12 +2371,27 @@ export function GoLiveBroadcaster({
     baseSettings?.width && baseSettings?.height ? baseSettings.width / baseSettings.height : 16 / 9;
 
   return (
-    <div className={cn(fullBleed ? 'absolute inset-0 bg-black' : 'space-y-4 pb-4')}>
-      <div className={cn(!fullBleed && 'flex items-start gap-4')}>
+    // A computer gets two columns that never change size: the picture and its
+    // controls on the left, and on the right whichever board is open (the chat
+    // when none is). Panels used to open under the controls, which grew the
+    // sheet past the bottom of a laptop screen and threw the picture upwards
+    // every time one opened or closed.
+    <div
+      // Over the picture everything keeps its broadcast colours (white on
+      // black glass) in every theme; light themes only restyle the furniture.
+      data-media-full={fullBleed ? '' : undefined}
+      data-on-media={fullBleed ? '' : undefined}
+      data-keep-dark={fullBleed ? '' : undefined}
+      data-golive-onair={fullBleed ? '' : undefined}
+      className={cn(fullBleed ? 'absolute inset-0 bg-black' : 'grid grid-cols-[minmax(0,1fr)_340px] gap-x-4 gap-y-3 pb-4')}
+    >
+      <div className={cn(!fullBleed && 'col-start-1 row-start-1 flex min-w-0 flex-col gap-3')}>
       <div
+        data-media-full
+        data-on-media
         className={cn(
           'overflow-hidden bg-black',
-          fullBleed ? 'absolute inset-0' : 'relative aspect-video w-full min-w-0 flex-1 rounded-2xl'
+          fullBleed ? 'absolute inset-0' : 'relative aspect-video max-h-[calc(88dvh-15rem)] w-full min-w-0 rounded-2xl'
         )}
       >
         {/* muted + playsInline: iOS Safari refuses to autoplay otherwise, and
@@ -2495,32 +2510,21 @@ export function GoLiveBroadcaster({
             <Cable className="h-3 w-3" />{_copy("copy.4a1bd4a3aaf3", { defaultValue: "Capture card" })}</span>
         )}
       </div>
-        {/* On a computer the chat sits beside the picture. Under it, it
-            landed below the fold of the sheet and was clipped at 45vh, so a
-            host on a laptop could not read their own room. */}
-        {!fullBleed && openPanel === 'chat' && tokenId && (
-          <aside className="flex w-80 shrink-0 flex-col [&>div]:mt-0">
-            <Suspense
-              fallback={
-                <div className="flex items-center justify-center py-10">
-                  <Loader2 className="h-5 w-5 animate-spin text-white/60" />
-                </div>
-              }
-            >
-              <LivePostChat tokenId={tokenId} streamId={streamId ?? undefined} isHost menuInDrawer />
-            </Suspense>
-          </aside>
-        )}
-      </div>
 
       <div
         className={cn(
-          'flex items-center justify-center gap-3',
+          'flex items-center gap-2',
+          // Wraps on a computer, so the first button is never cut off.
+          !fullBleed && 'flex-wrap justify-center',
           // Floating over the picture, nothing behind them. The row can outgrow
           // a narrow phone once screen share, bubble and flip are all showing,
           // so it scrolls sideways rather than wrapping into the video.
           fullBleed &&
-            'absolute inset-x-0 bottom-0 z-10 overflow-x-auto px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+            // Centred while it fits, scrollable from the first button when it
+            // does not. justify-center on an overflowing row pushes the start
+            // off the left edge where no scroll reaches it, which hid the mic
+            // and camera buttons on a phone.
+            'absolute inset-x-0 bottom-0 z-10 justify-start overflow-x-auto px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>:first-child]:ml-auto [&>:last-child]:mr-auto'
         )}
       >
         <ControlButton
@@ -2620,7 +2624,7 @@ export function GoLiveBroadcaster({
         {!isWide && (
           <ControlButton
             floating={fullBleed}
-            active={openPanel !== 'looks'}
+            active pressed={openPanel === 'looks'}
             onClick={() => setOpenPanel((p) => (p === 'looks' ? 'none' : 'looks'))}
             disabled={phase === 'error'}
             label={t('videoLooks.button')}
@@ -2631,7 +2635,7 @@ export function GoLiveBroadcaster({
 
         <ControlButton
           floating={fullBleed}
-          active={openPanel !== 'voice'}
+          active pressed={openPanel === 'voice'}
           onClick={() => setOpenPanel((p) => (p === 'voice' ? 'none' : 'voice'))}
           disabled={phase === 'error' || !hasMic}
           label={hasMic ? _copy("copy.0aafad250841", { defaultValue: "Voice effects" }) : _copy("copy.b2accc174e44", { defaultValue: "Voice effects need a microphone" })}
@@ -2641,7 +2645,7 @@ export function GoLiveBroadcaster({
 
         <ControlButton
           floating={fullBleed}
-          active={openPanel !== 'sounds'}
+          active pressed={openPanel === 'sounds'}
           onClick={() => setOpenPanel((p) => (p === 'sounds' ? 'none' : 'sounds'))}
           disabled={phase === 'error' || !hasMic}
           label={hasMic ? _copy("copy.07ff885c843a", { defaultValue: "Soundboard" }) : _copy("copy.9cd12c3c2540", { defaultValue: "The soundboard needs a microphone" })}
@@ -2651,7 +2655,7 @@ export function GoLiveBroadcaster({
 
         <ControlButton
           floating={fullBleed}
-          active={openPanel !== 'scenes'}
+          active pressed={openPanel === 'scenes'}
           onClick={() => setOpenPanel((p) => (p === 'scenes' ? 'none' : 'scenes'))}
           disabled={phase === 'error' || !onAir}
           label={t('studioDeck.scenes.title')}
@@ -2661,7 +2665,7 @@ export function GoLiveBroadcaster({
 
         <ControlButton
           floating={fullBleed}
-          active={openPanel !== 'sources'}
+          active pressed={openPanel === 'sources'}
           onClick={() => setOpenPanel((p) => (p === 'sources' ? 'none' : 'sources'))}
           disabled={phase === 'error' || !onAir}
           label={t('studioDeck.sources.title')}
@@ -2671,7 +2675,7 @@ export function GoLiveBroadcaster({
 
         <ControlButton
           floating={fullBleed}
-          active={openPanel !== 'audio'}
+          active pressed={openPanel === 'audio'}
           onClick={() => setOpenPanel((p) => (p === 'audio' ? 'none' : 'audio'))}
           disabled={phase === 'error'}
           label={t('studioDeck.audio.title')}
@@ -2679,10 +2683,11 @@ export function GoLiveBroadcaster({
           <SlidersHorizontal className="h-5 w-5" />
         </ControlButton>
 
-        {streamId && (
+        {/* A computer always shows the chat in its own column. */}
+        {streamId && fullBleed && (
           <ControlButton
             floating={fullBleed}
-            active={openPanel !== 'chat'}
+            active pressed={openPanel === 'chat'}
             onClick={() => setOpenPanel((p) => (p === 'chat' ? 'none' : 'chat'))}
             disabled={phase === 'error'}
             label={_copy("copy.1c7cc7287ca8", { defaultValue: "Live chat" })}
@@ -2695,7 +2700,7 @@ export function GoLiveBroadcaster({
           <span className="relative inline-flex shrink-0">
             <ControlButton
               floating={fullBleed}
-              active={openPanel !== 'guests'}
+              active pressed={openPanel === 'guests'}
               onClick={() => setOpenPanel((p) => (p === 'guests' ? 'none' : 'guests'))}
               disabled={phase === 'error'}
               label={t('costream.title', { defaultValue: 'Guests' })}
@@ -2779,6 +2784,38 @@ export function GoLiveBroadcaster({
         </div>
       )}
 
+      </div>
+
+      {/* The board column. On a phone it is not a box at all (`contents`): each
+          board floats over the picture on its own. */}
+      <div className={cn(fullBleed ? 'contents' : 'relative col-start-2 row-span-2 row-start-1 min-h-[22rem]')}>
+      <div
+        data-broadcast-boards
+        className={cn(
+          !fullBleed && 'absolute inset-0 flex flex-col gap-3 overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-white/[0.03] p-3',
+          fullBleed && 'contents'
+        )}
+      >
+      {/* On a computer the chat is the column's resting state, beside the
+          picture, so the room is always in view and nothing jumps to show it. */}
+      {!fullBleed && (openPanel === 'none' || openPanel === 'chat') && tokenId && (
+        <div className="flex min-h-0 flex-1 flex-col [&>div]:mt-0 [&>div]:border-t-0 [&>div]:pt-0">
+          <Suspense fallback={<ChatSkeleton />}>
+            <LivePostChat tokenId={tokenId} streamId={streamId ?? undefined} isHost menuInDrawer />
+          </Suspense>
+        </div>
+      )}
+      {!fullBleed && openPanel !== 'none' && openPanel !== 'chat' && (
+        <button
+          type="button"
+          onClick={() => setOpenPanel('none')}
+          className="flex h-9 shrink-0 items-center gap-1.5 self-start rounded-lg px-2 text-xs font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+        >
+          <ChevronLeft className="h-4 w-4" />
+          {_copy("goLive.backToChat", { defaultValue: "Back to chat" })}
+        </button>
+      )}
+
       {/* A shade, not a slab. The chat used to open as a blurred black card
           sitting on top of the broadcast; on a phone that is a third of the
           picture gone. Instead the foot of the frame darkens into a gradient
@@ -2787,7 +2824,7 @@ export function GoLiveBroadcaster({
       {openPanel === 'chat' && tokenId && fullBleed && (
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-3/5 bg-gradient-to-t from-black/85 via-black/45 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[9] h-3/5 bg-gradient-to-t from-black/85 via-black/45 to-transparent"
         />
       )}
 
@@ -2927,6 +2964,8 @@ export function GoLiveBroadcaster({
         stopClip={stopInjectedSound}
         errorMessage="Could not play that — your microphone feed is not running"
       />
+      </div>
+      </div>
 
       {/* Leaving the broadcast, top-right, on the same baseline as the live
           chip opposite it.
@@ -2942,6 +2981,7 @@ export function GoLiveBroadcaster({
         onClick={() => setConfirmEnd(true)}
         disabled={isEnding}
         aria-label={_copy("copy.08c35c8d1c2c", { defaultValue: "End the broadcast" })}
+        data-golive-end={fullBleed ? undefined : ''}
         className={cn(
           'flex items-center justify-center gap-2 font-medium transition-colors disabled:opacity-60',
           fullBleed
@@ -2949,7 +2989,7 @@ export function GoLiveBroadcaster({
                 'absolute right-3 z-20 h-9 w-9 rounded-xl border border-white/20 bg-white/10 text-white backdrop-blur-xl active:bg-white/20',
                 TOP_CHROME_Y
               )
-            : 'h-14 w-full gap-2 rounded-xl border border-red-500/30 bg-red-500/10 text-sm text-red-300 hover:bg-red-500/20'
+            : 'col-start-1 row-start-2 h-12 w-full gap-2 rounded-xl border border-red-500/40 bg-red-500/15 text-sm text-red-300 hover:bg-red-500/25'
         )}
       >
         {isEnding ? (
@@ -2972,8 +3012,24 @@ export function GoLiveBroadcaster({
   );
 }
 
+/** The chat column's first frame: the shape of a quiet room, so nothing jumps when it loads. */
+function ChatSkeleton() {
+  return (
+    <div className="flex h-full min-h-[16rem] flex-col justify-end gap-3" aria-hidden>
+      {[72, 56, 84].map((w, i) => (
+        <div key={i} className="flex items-center gap-2">
+          <div className="size-6 shrink-0 animate-pulse rounded-full bg-white/10" />
+          <div className="h-3 animate-pulse rounded-full bg-white/10" style={{ width: `${w}%` }} />
+        </div>
+      ))}
+      <div className="mt-1 h-10 animate-pulse rounded-xl bg-white/[0.06]" />
+    </div>
+  );
+}
+
 function ControlButton({
   active,
+  pressed,
   onClick,
   disabled,
   label,
@@ -2981,6 +3037,8 @@ function ControlButton({
   children,
 }: {
   active: boolean;
+  /** Its board is open. White, not red: red on this row means "off". */
+  pressed?: boolean;
   onClick: () => void;
   disabled?: boolean;
   label: string;
@@ -2999,17 +3057,21 @@ function ControlButton({
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
+      aria-pressed={pressed}
       title={label}
+      data-golive-tool={pressed ? 'open' : active ? 'on' : 'off'}
       className={cn(
         'flex shrink-0 items-center justify-center rounded-xl transition-colors disabled:opacity-40',
         floating
           ? cn(
               'h-12 w-12 [filter:drop-shadow(0_1px_3px_rgb(0_0_0/0.9))]',
-              active ? 'text-white active:text-white/70' : 'text-red-400 active:text-red-300'
+              pressed ? 'bg-white/20 text-white' : active ? 'text-white active:text-white/70' : 'text-red-400 active:text-red-300'
             )
           : cn(
-              'h-12 w-12 border',
-              active
+              'h-11 w-11 border',
+              pressed
+                ? 'border-white/60 bg-white/25 text-white'
+                : active
                 ? 'border-white/20 bg-white/10 text-white hover:bg-white/20'
                 : 'border-red-500/40 bg-red-500/20 text-red-300 hover:bg-red-500/30'
             )

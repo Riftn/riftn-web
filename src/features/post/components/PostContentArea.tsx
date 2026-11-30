@@ -541,7 +541,10 @@ export function PostContentArea({
   return (
     <>
       <div 
-        className="p-4 min-h-0 max-h-[60vh] overflow-y-auto overscroll-contain [touch-action:pan-y] relative"
+        // A live setup sheet keeps one height (PostModal); this box takes the
+        // room that is left, so switching Title or Category on adds a field
+        // inside it instead of growing the sheet.
+        className={cn("p-4 min-h-0 overflow-y-auto overscroll-contain [touch-action:pan-y] relative", isLive ? "flex-1" : "max-h-[60vh]")}
         data-vaul-no-drag
         onDragEnter={handleDragEnter}
         onDragLeave={handleDragLeave}
@@ -560,8 +563,8 @@ export function PostContentArea({
           {/* Schedule/Drafts buttons - top right corner */}
           {!hideScheduleAndDrafts && (
           <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-          {/* Schedule indicator */}
-          {scheduledDate && (
+          {/* Schedule indicator. A live has its own Now / Later row below. */}
+          {scheduledDate && !isLive && (
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -594,7 +597,8 @@ export function PostContentArea({
             </span>
           )}
 
-          {/* Schedule button */}
+          {/* Schedule button. A live has its own Now / Later row below. */}
+          {!isLive && (
           <Tooltip>
             <TooltipTrigger asChild>
               <motion.button
@@ -616,6 +620,7 @@ export function PostContentArea({
               {scheduledDate ? _copy("copy.559b3708d9b1", { defaultValue: "Edit schedule" }) : liveMode === 'townhall' ? _copy("copy.e6c671395de3", { defaultValue: "Schedule stage" }) : liveMode === 'video' ? _copy("copy.e8b72dfec3eb", { defaultValue: "Schedule livestream" }) : _copy("copy.f88c723a216b", { defaultValue: "Schedule post" })}
             </TooltipContent>
           </Tooltip>
+          )}
 
           {/* Drafts button */}
           <Tooltip>
@@ -838,12 +843,30 @@ export function PostContentArea({
         </div>
 
         {isLive && (
-          <div className="mt-3 flex flex-wrap gap-2" aria-label={_copy("copy.39f3c85e7452", { defaultValue: "Broadcast timing" })}>
-            <button type="button" aria-pressed={!scheduledDate} onClick={() => onSchedule(null)} className={cn('rounded-xl border px-3 py-2 text-xs', !scheduledDate ? 'border-white/40 bg-white/15 text-white' : 'border-white/15 text-white/60')}>{_copy("copy.d1ebd650ec05", { defaultValue: "Go live now" })}</button>
-            <button type="button" aria-pressed={!!scheduledDate} onClick={() => setShowSchedule(true)} className={cn('flex items-center gap-2 rounded-xl border px-3 py-2 text-xs', scheduledDate ? 'border-amber-500/40 bg-amber-500/20 text-amber-400' : 'border-white/15 text-white/60')}>
-              <Calendar className="h-4 w-4" />
-              {liveMode === 'townhall' ? _copy("copy.e6c671395de3", { defaultValue: "Schedule stage" }) : _copy("copy.e8b72dfec3eb", { defaultValue: "Schedule livestream" })}
-            </button>
+          // One switch, two equal halves, and one line under it that always
+          // holds text, so picking a time never moves anything below. The
+          // chosen time sits inside the "Later" half instead of in a chip,
+          // an icon button and a red banner as well.
+          <div className="mt-3" data-live-timing>
+            <div role="radiogroup" aria-label={_copy("copy.39f3c85e7452", { defaultValue: "Broadcast timing" })} className="grid h-11 grid-cols-2 gap-1 rounded-xl border border-white/10 bg-white/[0.04] p-1">
+              <button type="button" role="radio" aria-checked={!scheduledDate} onClick={() => onSchedule(null)}
+                className={cn('flex min-w-0 items-center justify-center gap-1.5 rounded-lg text-xs font-medium transition-colors', !scheduledDate ? 'bg-white/15 text-white' : 'text-white/60 hover:text-white')}>
+                <span aria-hidden className={cn('size-1.5 rounded-full', !scheduledDate ? 'bg-red-500' : 'bg-white/30')} />
+                {liveMode === 'townhall' ? _copy("liveTiming.startNow", { defaultValue: "Start now" }) : _copy("copy.d1ebd650ec05", { defaultValue: "Go live now" })}
+              </button>
+              <button type="button" role="radio" aria-checked={!!scheduledDate} onClick={() => setShowSchedule(true)}
+                className={cn('flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-medium transition-colors', scheduledDate ? 'bg-white/15 text-white' : 'text-white/60 hover:text-white')}>
+                <Calendar className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{scheduledDate ? format(scheduledDate, 'EEE d MMM, h:mm a') : _copy("liveTiming.later", { defaultValue: "Schedule for later" })}</span>
+              </button>
+            </div>
+            <p className="mt-2 h-4 truncate text-[11px] leading-4 text-white/50">
+              {scheduledDate
+                ? _copy("liveTiming.laterHint", { defaultValue: "Followers can set a reminder. You start it yourself when it's time." })
+                : liveMode === 'townhall'
+                  ? _copy("liveTiming.nowHintStage", { defaultValue: "Your stage opens as soon as you tap Start." })
+                  : _copy("liveTiming.nowHint", { defaultValue: "Your camera comes on as soon as you tap Go Live." })}
+            </p>
           </div>
         )}
         {/* Link previews follow the same full-width column as the editor. */}
@@ -861,21 +884,7 @@ export function PostContentArea({
             }}
           />
 
-          <AnimatePresence>
-            {isLive && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                className="mt-2 p-3 bg-red-500/10 border border-red-500/30 rounded-xl flex items-center gap-2"
-              >
-                <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
-                <span className="text-red-400 text-sm font-medium">
-                  {scheduledDate ? _copy("copy.4b0528e1523d", { defaultValue: "{{value1}} will be scheduled", value1: liveMode === 'video' ? _copy("copy.9d4e6fe6676d", { defaultValue: "Livestream" }) : _copy("copy.de838855e4a6", { defaultValue: "Stage" }) }) : _copy("copy.d4e44dac1ed0", { defaultValue: "{{value1}} stream will be created", value1: liveMode === 'video' ? _copy("copy.8413551d20ff", { defaultValue: "Live Video" }) : _copy("copy.3a17aa4e4abb", { defaultValue: "Stages" }) })}
-                </span>
-              </motion.div>
-            )}
-          </AnimatePresence>
+
 
         </div>
 

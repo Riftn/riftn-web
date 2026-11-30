@@ -16,6 +16,8 @@ import Live from '@/components/ui/cut-icons/live';
 import Mic from '@/components/ui/cut-icons/mic';
 import Chat from '@/components/ui/cut-icons/chat';
 import { useAuth } from '@/contexts/AuthContext';
+import { useQueryClient } from '@tanstack/react-query';
+import { preloadGoLive } from '@/lib/go-live-preload';
 import { useGlobalDropZone } from '@/hooks/use-global-drop-zone';
 import { openStageModal } from '@/contexts/StageContext';
 import { useStoriesStore } from '@/store/storiesStore';
@@ -91,8 +93,12 @@ function useCreateMenu() {
     else if (kind === 'status') setStatusNonce(n => n + 1);
   };
 
+  const queryClient = useQueryClient();
+  const warmLive = () => preloadGoLive(queryClient, walletAddress);
+
   // Desktop drops the menu under the button that opened it.
   const openMenu = (from: HTMLElement | null, align: 'left' | 'right' = 'right') => {
+    warmLive();
     const r = from?.getBoundingClientRect();
     if (r) setAnchor(align === 'right'
       ? { top: r.bottom + 8, right: Math.max(12, window.innerWidth - r.right) }
@@ -121,7 +127,7 @@ function useCreateMenu() {
             <span data-ask-grab aria-hidden="true" />
             <div data-ask-title>{createLabel}</div>
             {OPTIONS.map(({ kind, icon: Icon, label: fallback, hint }) => (
-              <button key={kind} type="button" role="menuitem" data-ask-row={kind} onClick={() => pick(kind)}>
+              <button key={kind} type="button" role="menuitem" data-ask-row={kind} onPointerEnter={kind === 'live' ? warmLive : undefined} onClick={() => pick(kind)}>
                 <span data-ask-row-icon><Icon className="h-5 w-5" /></span>
                 <span data-ask-row-text>
                   <b>{label(kind, fallback)}</b>
@@ -146,14 +152,14 @@ function useCreateMenu() {
     </>
   );
 
-  return { menuOpen: menu === 'open', toggle, pick, label, createLabel, firstName, elements };
+  return { menuOpen: menu === 'open', toggle, pick, label, createLabel, firstName, elements, warmLive };
 }
 
 
 /** The ask bar that stands in for the row while nobody has a Moment up. */
 export function StoryCreatePill() {
   const { t } = useTranslation();
-  const { menuOpen, toggle, pick, label, createLabel, firstName, elements } = useCreateMenu();
+  const { menuOpen, toggle, pick, label, createLabel, firstName, elements, warmLive } = useCreateMenu();
   const addRef = useRef<HTMLButtonElement>(null);
 
   return (
@@ -167,7 +173,7 @@ export function StoryCreatePill() {
         <button type="button" data-ask-icon aria-label={label('moment', 'Moment')} onClick={() => pick('moment')}>
           <Camera className="h-5 w-5" />
         </button>
-        <button type="button" data-ask-icon aria-label={label('live', 'Live')} onClick={() => pick('live')}>
+        <button type="button" data-ask-icon aria-label={label('live', 'Live')} onPointerEnter={warmLive} onPointerDown={warmLive} onClick={() => pick('live')}>
           <Live className="h-5 w-5" />
         </button>
         <button
