@@ -4133,6 +4133,16 @@
     "chessOnlineIntro": "דו-קרב חי נגד שחקנים אחרים. הימורים באסימוני Riftn מגיעים."
   },
   "stats": {
+    "agents": {
+      "title": "סוכני MCP",
+      "open": "סוכנים פתוחים",
+      "view": "צפייה בסוכנים",
+      "total": "סה״כ",
+      "totalHint": "נוצרו עד כה",
+      "activeHint": "פעילים, ב־{{days}} הימים האחרונים",
+      "everUsed": "נעשה בהם שימוש אי פעם",
+      "everUsedHint": "הפעילו כלי לפחות פעם אחת"
+    },
     "community": {
       "title": "קהילה",
       "members": "חברים",

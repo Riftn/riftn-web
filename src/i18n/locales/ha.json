@@ -4128,6 +4128,16 @@
     "chessOnlineIntro": "Rababbu kai tsaye da sauran 'yan wasa. Zazzaɓi a cikin Riftn tokens na zuwa."
   },
   "stats": {
+    "agents": {
+      "title": "Wakilan MCP",
+      "open": "Wakilan da aka buɗe",
+      "view": "Duba wakilai",
+      "total": "Jimilla",
+      "totalHint": "da aka ƙirƙira zuwa yanzu",
+      "activeHint": "masu aiki a cikin {{days}} kwanakin da suka gabata",
+      "everUsed": "An taɓa amfani da su",
+      "everUsedHint": "an kira kayan aiki aƙalla sau ɗaya"
+    },
     "community": {
       "title": "Al'umma",
       "members": "Membobi",

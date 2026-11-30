@@ -98,3 +98,11 @@ html[data-theme]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
   border-color: transparent !important;
   box-shadow: none !important;
 }
+
+/* Riftn Whales tab beside Public Chat: while it shows, the header keeps
+   only the fluke (the other tools act on Public Chat). */
+[data-whale-active] [data-live-chat-toolbar] > :not([data-whale-chat-button]) { display: none; }
+[data-whale-chat-tabs] [data-chat-tab] > button { color: inherit; }
+.whale-pane-in { animation: whale-pane-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes whale-pane-in { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .whale-pane-in { animation: none; } }

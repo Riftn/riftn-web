@@ -36,6 +36,7 @@ import ExternalLink from "@/components/ui/cut-icons/open-externally";
 import ShieldCheck from "@/components/ui/cut-icons/security";
 import UserPlus from "@/components/ui/cut-icons/add-account";
 import Users from "@/components/ui/cut-icons/communities";
+import Agents from "@/components/ui/cut-icons/agents";
 
 
 import { SEOHead } from '@/components/SEOHead';
@@ -51,6 +52,7 @@ import { GroupHeading, ShareRow, StatTile } from '@/components/app/stats/StatsPi
 import { Skeleton } from '@/components/ui/skeleton';
 import { USER_STATS_ENDPOINT, useUserStats } from '@/hooks/use-user-stats';
 import { useFinanceStats } from '@/hooks/use-finance-stats';
+import { useAgentStats } from '@/hooks/use-agent-stats';
 import { cn } from '@/lib/utils';
 import { PageBody, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
 
@@ -481,6 +483,7 @@ const ACTIVE_LAYERS = [
 function CommunitySection({ range }: { range: Range }) {
   const { t } = useTranslation();
   const { data: stats } = useUserStats();
+  const { data: agentStats } = useAgentStats();
 
   const windowDays = communityWindowDays(range);
 
@@ -633,6 +636,43 @@ function CommunitySection({ range }: { range: Range }) {
           <StatTile key={p.key} label={p.label} value={formatCount(p.value)} />
         ))}
       </div>
+
+      {/* Agents people have made at /app/agents that log in over MCP. Active
+          means the agent called a tool in that window. */}
+      {agentStats && (
+        <>
+          <GroupHeading
+            icon={Agents}
+            title={t('stats.agents.title', 'MCP agents')}
+            titleHref="/app/agents"
+            titleLabel={t('stats.agents.open', 'Open agents')}
+            actionHref="/app/agents"
+            actionLabel={t('stats.agents.view', 'View agents')}
+          />
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+            <StatTile
+              label={t('stats.agents.total', 'Total')}
+              value={formatCount(agentStats.total)}
+              hint={t('stats.agents.totalHint', 'made so far')}
+            />
+            <StatTile
+              label={weekLabel}
+              value={formatCount(agentStats.activeWeek)}
+              hint={t('stats.agents.activeHint', 'active, last {{days}} days', { days: 7 })}
+            />
+            <StatTile
+              label={monthLabel}
+              value={formatCount(agentStats.activeMonth)}
+              hint={t('stats.agents.activeHint', 'active, last {{days}} days', { days: 30 })}
+            />
+            <StatTile
+              label={t('stats.agents.everUsed', 'Ever used')}
+              value={formatCount(agentStats.everUsed)}
+              hint={t('stats.agents.everUsedHint', 'called a tool at least once')}
+            />
+          </div>
+        </>
+      )}
 
       {/* The growth curve. Same currentColor treatment as the traffic chart, so
           every theme restyles it without a per-theme branch. */}

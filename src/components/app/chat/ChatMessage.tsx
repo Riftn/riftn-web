@@ -16,7 +16,7 @@ import { copyLinkLabel } from '@/lib/chat-message-link';
 import { menuIcons, messageMenuMeta, keepBrowserMenu, useMenuPoint, MessageMoreButton, copyMediaWithToast } from './message-menu-kit';
 import { copyableMediaUrl } from '@/lib/copy-media';
 import Images from '@/components/ui/cut-icons/images';
-import { ShieldBan, Loader2, CornerDownRight } from "lucide-react";
+import { ShieldBan, Loader2, CornerDownRight, ThumbsDown } from "lucide-react";
 import ShieldCheck from "@/components/ui/cut-icons/security";
 import Languages from "@/components/ui/cut-icons/language";
 import Reply from "@/components/ui/cut-icons/reply";
@@ -50,6 +50,7 @@ import { SendStatus } from './SendStatus';
 import { FullscreenImageViewerLazy } from '@/components/app/cards/FullscreenImageViewerLazy';
 import { profilePath } from '@/lib/profile-path';
 import { stripBold } from '@/lib/bold-markup';
+import { formatCount } from '@/lib/format-count';
 
 /** Avatar with cascading fallback: primary → CDN → initials */
 function ChatAvatar({ src, address, name, className }: { src?: string; address?: string; name: string; className?: string }) {
@@ -108,6 +109,9 @@ export interface Message {
   clientKey?: string;
   /** Local only: your line is still going out, or failed to. */
   sendState?: 'sending' | 'failed';
+  /** Public Chat: how many people downvoted it, and whether you did. */
+  downvotes?: number;
+  downvoted?: boolean;
 }
 
 interface ChatMessageProps {
@@ -137,6 +141,78 @@ interface ChatMessageProps {
   /** Moderators: pin or unpin this line for the room. */
   onTogglePin?: (message: Message) => void;
   isPinned?: boolean;
+  /** Public Chat: downvote this line, or take the downvote back. Never offered on your own line. */
+  onDownvote?: (messageId: string) => void;
+  /** Downvotes that hide a line (more than five). */
+  downvotesToHide?: number;
+}
+
+/**
+ * Public Chat's downvote: a small thumbs-down by the time, with the count once
+ * anyone has used it. On your own line it is just the count, so you can see
+ * how close the community is to hiding it.
+ */
+export function DownvoteControl({
+  count,
+  mine,
+  active,
+  onToggle,
+  toHide,
+}: {
+  count: number;
+  mine: boolean;
+  active: boolean;
+  onToggle?: () => void;
+  toHide: number;
+}) {
+  const { t: _copy } = _useCopy();
+  if (mine && count <= 0) return null;
+  if (!mine && !onToggle) return null;
+  const tip = _copy('publicChat.downvoteTip', {
+    defaultValue: '{{count}} downvotes hide a message and mute its author for 7 days',
+    count: toHide,
+  });
+  const body = (
+    <>
+      <ThumbsDown className={cn('w-3 h-3', active && 'fill-current')} aria-hidden />
+      {count > 0 && <span className="text-[10px] tabular-nums leading-none">{formatCount(count)}</span>}
+    </>
+  );
+  if (mine || !onToggle) {
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span data-chat-downvote data-downvote-count={count} className="inline-flex items-center gap-0.5 text-zinc-500">{body}</span>
+        </TooltipTrigger>
+        <TooltipContent>{tip}</TooltipContent>
+      </Tooltip>
+    );
+  }
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          data-chat-downvote
+          data-active={active || undefined}
+          aria-pressed={active}
+          aria-label={active
+            ? _copy('publicChat.removeDownvote', { defaultValue: 'Remove downvote' })
+            : _copy('publicChat.downvote', { defaultValue: 'Downvote' })}
+          onClick={(e) => { e.stopPropagation(); onToggle(); }}
+          onPointerDown={(e) => e.stopPropagation()}
+          className={cn(
+            'inline-flex items-center gap-0.5 rounded-full -my-1 px-1.5 py-1 transition-colors',
+            active ? 'text-red-400' : 'text-zinc-500 hover:text-zinc-300',
+            !active && count === 0 && 'opacity-60 group-hover:opacity-100',
+          )}
+        >
+          {body}
+        </button>
+      </TooltipTrigger>
+      <TooltipContent>{tip}</TooltipContent>
+    </Tooltip>
+  );
 }
 
 /** Inline moderator badge shown next to the username */
@@ -251,6 +327,8 @@ export const ChatMessage = memo(function ChatMessage({
   replying,
   onTogglePin,
   isPinned = false,
+  onDownvote,
+  downvotesToHide = 6,
 }: ChatMessageProps) {
   // Your own line carries a small ring while it is going out; when it lands
   // the ring stops in its fixed box, so the line never shifts.
@@ -420,6 +498,23 @@ export const ChatMessage = memo(function ChatMessage({
     label: isPinned ? _copy('copy.ee3c71613054', { defaultValue: 'Unpin' }) : _copy('chatHold.pin', { defaultValue: 'Pin' }),
     onSelect: () => onTogglePin(message),
   });
+  const canDownvote = !isMine && !!onDownvote && !message.sendState;
+  const downvoteLabel = message.downvoted
+    ? _copy('publicChat.removeDownvote', { defaultValue: 'Remove downvote' })
+    : _copy('publicChat.downvote', { defaultValue: 'Downvote' });
+  if (canDownvote) {
+    menuActions.push({ key: 'downvote', divided: true, icon: menuIcons.downvote, label: downvoteLabel, onSelect: () => onDownvote!(message.id) });
+    holdActions.push({ key: 'downvote', secondary: true, icon: menuIcons.downvote, label: downvoteLabel, onSelect: () => onDownvote!(message.id) });
+  }
+  const downvoteControl = (onDownvote || isMine) ? (
+    <DownvoteControl
+      count={message.downvotes ?? 0}
+      mine={isMine}
+      active={!!message.downvoted}
+      onToggle={canDownvote ? () => onDownvote!(message.id) : undefined}
+      toHide={downvotesToHide}
+    />
+  ) : null;
   const reactors = message.reactions ? { reactions: message.reactions, remoteMessageId: message.id } : null;
 
   // The sheet sits beside the row, not in it: its taps would otherwise bubble
@@ -556,6 +651,7 @@ export const ChatMessage = memo(function ChatMessage({
               <div className="flex items-center gap-1.5 mt-0.5">
                 <span className="text-zinc-500 text-[10px] whitespace-nowrap">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}</span>
                 {sendMark}
+                {downvoteControl}
                 {isTranslateLoading && <Loader2 className="w-2.5 h-2.5 text-zinc-500 animate-spin" />}
                 {translateError && (
                   <span className="text-zinc-500 text-[10px]">{translateError}</span>
@@ -587,6 +683,7 @@ export const ChatMessage = memo(function ChatMessage({
             <div className="flex items-center gap-1.5 mt-0.5">
               <span className="text-zinc-500 text-[10px] whitespace-nowrap">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}</span>
                 {sendMark}
+                {downvoteControl}
               {isTranslateLoading && <Loader2 className="w-2.5 h-2.5 text-zinc-500 animate-spin" />}
             </div>
           </div>
@@ -599,6 +696,7 @@ export const ChatMessage = memo(function ChatMessage({
               alt="GIF" 
               className="max-w-xs max-h-48 rounded-lg"
             />
+            {downvoteControl && <div className="flex items-center gap-1.5 mt-0.5">{downvoteControl}</div>}
           </div>
         )}
 
@@ -608,6 +706,7 @@ export const ChatMessage = memo(function ChatMessage({
             <div className="flex items-center gap-1.5 mt-0.5">
               <span className="text-zinc-500 text-[10px] whitespace-nowrap">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}</span>
                 {sendMark}
+                {downvoteControl}
             </div>
           </div>
         )}

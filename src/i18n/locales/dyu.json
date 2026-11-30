@@ -4128,6 +4128,16 @@
     "chessOnlineIntro": "A be to ka kɛlɛ kɛ ni mɔgɔ wɛrɛw ye. Wagers in Riftn ka tagamasiyɛnw be nana."
   },
   "stats": {
+    "agents": {
+      "title": "MCP agents",
+      "open": "Agentso siiralen",
+      "view": "Agentso lajɛ",
+      "total": "Bɛɛ",
+      "totalHint": "labɛn ka sɔrɔ",
+      "activeHint": "bɛ baara kɛ, a laban {{days}} don",
+      "everUsed": "A minnu ka baara kɛ kokura",
+      "everUsedHint": "A minnu ye baarakɛminɛn dɔ wele tugu daminɛ kelen kɔnɔ"
+    },
     "community": {
       "title": "Jamana",
       "members": "Tɔndenw",

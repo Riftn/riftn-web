@@ -19,7 +19,7 @@ import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { ChevronLeft, ChevronRight, Eye, Heart, Link2, Loader2, Repeat2, Star, Volume2, VolumeX } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Eye, Heart, Link2, Loader2, Repeat2, Star, Volume2, VolumeX, Wand2 } from 'lucide-react';
 import Close from '@/components/ui/cut-icons/close';
 import MoreVertical from '@/components/ui/cut-icons/morevertical';
 import Plus from '@/components/ui/cut-icons/add';
@@ -538,6 +538,11 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     navigate(`/app/profile?id=${address}`);
   };
 
+  const openFilter = (id: string) => {
+    close();
+    navigate(`/filter/${id}`);
+  };
+
   const openPost = (tokenId: number) => {
     close();
     navigate(`/app/post/${tokenId}`);
@@ -806,8 +811,15 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
           )}
         </div>
 
-        {(item.caption || item.remixSourceId) && (
+        {(item.caption || item.remixSourceId || item.filter) && (
           <div data-sv-caption data-with-room={roomComments.length > 0 && !docked ? 'true' : undefined}>
+            {item.filter && (
+              <button type="button" data-sv-original data-st-dark-glass onClick={() => openFilter(item.filter!.id)}
+                aria-label={t('madeFilters.openCredit', { name: item.filter.name, defaultValue: 'Filter: {{name}}. Open it to try it' })}>
+                <Wand2 className="w-4 h-4" />
+                <span className="truncate">{item.filter.name}</span>
+              </button>
+            )}
             {item.remixSourceId && (
               <button type="button" data-sv-original data-st-dark-glass onClick={openOriginal} disabled={openingOriginal}>
                 <Repeat2 className="w-4 h-4" />

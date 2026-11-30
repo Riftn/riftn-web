@@ -40,6 +40,8 @@ import { getAccountSummariesByUsernames } from '@/lib/api/dehub/users';
 import { getArcadeListings, setArcadeListing, type ArcadeListingState } from '@/lib/api/dehub/games';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { profilePath } from '@/lib/profile-path';
+import { fetchArcadeBuilds } from '@/lib/builder/arcade';
+import { useWalletProfiles } from '@/hooks/use-wallet-profiles';
 
 /** Arcade entries with their own routes outside the embedded-game registry. */
 const LINK_GAMES = [
@@ -72,6 +74,16 @@ const LINK_GAMES = [
     title: 'StreamWich',
     blurbKey: 'games.streamwich.cardBlurb',
     blurb: 'Earn a coin every second you stream. Boost, buy skins, feed your pet, send to friends. No value.',
+  },
+  {
+    href: '/app/playcoins',
+    listingSlug: 'playcoins',
+    creator: COCHRANIZ3R,
+    art: '/og/arcade-playcoins.jpg',
+    titleKey: 'games.playcoins.cardTitle',
+    title: 'Make a PlayCoin',
+    blurbKey: 'games.playcoins.cardBlurb',
+    blurb: 'Name your own play coin, get a coin picture, mine it like SillyCoin and send it to friends. No value.',
   },
   {
     href: '/arcade/chestard',
@@ -341,6 +353,57 @@ function CreatorShelves({ wallet }: { wallet: string | null }) {
   );
 }
 
+/**
+ * Games people made with Builder in their @assistant chat and published to
+ * the Arcade. Each opens in the app store's player (/apps/<slug>).
+ */
+function BuilderShelf() {
+  const { t } = useTranslation();
+  const { data: builds = [] } = useQuery({
+    queryKey: ['arcade-builds'],
+    queryFn: () => fetchArcadeBuilds(),
+    staleTime: 60_000,
+  });
+  const profiles = useWalletProfiles(builds.map((b) => b.owner_wallet ?? ''));
+  if (!builds.length) return null;
+  return (
+    <section data-arcade-builder-shelf aria-labelledby="arcade-made-with-builder" className="min-w-0">
+      <header className="mb-2 flex min-w-0 items-center justify-between gap-3">
+        <h2 id="arcade-made-with-builder" className="text-sm font-semibold text-white">
+          {t('builderSpace.shelfTitle', 'Made with Builder')}
+        </h2>
+        <span className="shrink-0 text-xs tabular-nums text-zinc-400">{t('arcade.gameCount', { count: builds.length })}</span>
+      </header>
+      <ul className="-mx-1 flex min-w-0 snap-x snap-proximity gap-3 overflow-x-auto overscroll-x-contain p-1">
+        {builds.map((build) => {
+          const owner = build.owner_wallet ? profiles[build.owner_wallet.toLowerCase()] : undefined;
+          const by = owner?.username ? `@${owner.username}` : owner?.displayName || null;
+          return (
+            <li key={build.id} className="flex min-w-0 shrink-0 basis-[44%] snap-start sm:basis-[calc(25%_-_0.5625rem)]">
+              <Link
+                to={`/apps/${build.slug}?from=arcade`}
+                data-feed-item
+                data-arcade-card
+                className="group flex flex-1 flex-col gap-2 overflow-hidden rounded-2xl bg-zinc-900 p-3 ring-1 ring-white/[0.06] transition-colors [@media(hover:hover)]:hover:ring-white/[0.14]"
+              >
+                <span className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl bg-black">
+                  {build.icon_url ? (
+                    <img src={build.icon_url} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                  ) : (
+                    <span aria-hidden className="text-3xl font-semibold text-zinc-400">{build.name.slice(0, 1).toUpperCase()}</span>
+                  )}
+                </span>
+                <span className="truncate text-sm font-semibold text-white">{build.name}</span>
+                {by && <span className="-mt-1.5 truncate text-xs text-zinc-400">{by}</span>}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 export default function ArcadePage() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
@@ -397,6 +460,7 @@ export default function ArcadePage() {
 
       <PageBody className="mx-auto max-w-4xl">
         <CreatorShelves wallet={wallet} />
+        <BuilderShelf />
 
         {RANKED_GAMES.length > 0 ? (
           <section data-feed-item data-kit-section className="bg-zinc-900/60 p-4 ring-1 ring-white/[0.06]">

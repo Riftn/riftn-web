@@ -4132,6 +4132,16 @@
     "chessOnlineIntro": "Élő párbajok más játékosok ellen. Hamarosan érkeznek a fogadások Riftn tokenekben."
   },
   "stats": {
+    "agents": {
+      "title": "MCP-ügynökök",
+      "open": "Nyitott ügynökök",
+      "view": "Ügynökök megtekintése",
+      "total": "Összesen",
+      "totalHint": "eddig létrehozva",
+      "activeHint": "aktív az elmúlt {{days}} napban",
+      "everUsed": "Valaha használt",
+      "everUsedHint": "legalább egyszer hívott meg egy eszközt"
+    },
     "community": {
       "title": "Közösség",
       "members": "Tagok",

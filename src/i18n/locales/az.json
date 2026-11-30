@@ -4128,6 +4128,16 @@
     "chessOnlineIntro": "Digər oyunçularla canlı duel. Riftn tokenlərində mərc gələcək."
   },
   "stats": {
+    "agents": {
+      "title": "MCP agentləri",
+      "open": "Agentləri aç",
+      "view": "Agentlərə bax",
+      "total": "Cəmi",
+      "totalHint": "indiyədək yaradılan",
+      "activeHint": "son {{days}} gündə aktiv",
+      "everUsed": "Nə vaxtsa istifadə edilib",
+      "everUsedHint": "ən azı bir dəfə alət çağırıb"
+    },
     "community": {
       "title": "İcma",
       "members": "Üzvlər",
