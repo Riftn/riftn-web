@@ -2804,6 +2804,7 @@
   "features": {
     "myRequests": "Mes prompts",
     "cropDraw": "Rogner et dessiner",
+    "penSize": "Taille du stylo",
     "crop": "Rogner",
     "cropHint": "Tracez un cadre sur la partie à garder. Faites-le glisser de l'intérieur pour le déplacer.",
     "drawHint": "Dessinez sur l'image pour montrer des éléments.",

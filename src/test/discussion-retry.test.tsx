@@ -35,8 +35,8 @@ vi.mock('@/lib/comment-threads', () => ({ countThreadComments: (threads: any[] |
 
 const { invoke } = vi.hoisted(() => ({ invoke: vi.fn() }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { functions: { invoke } } }));
-vi.mock('@/i18n', () => ({ SUPPORTED_LANGUAGES: [{ code: 'es', nativeName: 'Español' }, { code: 'fr', nativeName: 'Français' }] }));
-afterEach(() => { cleanup(); localStorage.removeItem('riftn.chat.translateTo'); invoke.mockReset(); });
+vi.mock('@/i18n', () => ({ SUPPORTED_LANGUAGES: [{ code: 'en', nativeName: 'English' }, { code: 'es', nativeName: 'Español' }, { code: 'fr', nativeName: 'Français' }] }));
+afterEach(() => { cleanup(); localStorage.removeItem('riftn.chat.translateTo'); localStorage.removeItem('riftn.requests.translateTo'); invoke.mockReset(); });
 const base: ThreadedCommentsProps<ThreadedComment> = {
   draftScope: 'test', threads: undefined, isLoading: false, isError: true, isFetching: false,
   onRetry: vi.fn(), entityAuthorAddress: '0xauthor', busy: false, submitting: false,
@@ -76,19 +76,21 @@ describe('discussion read failures', () => {
 });
 
 describe('request comment translation', () => {
-  it('uses the chosen language and puts the result in the editable draft without sending', async () => {
+  it('translates to English by default, keeps the chosen language, and Undo puts the typing back', async () => {
     invoke.mockResolvedValue({ data: { translatedText: 'Bonjour' } });
     render(<ThreadedComments {...base} translateDraft />);
     const field = screen.getByRole('textbox');
     fireEvent.change(field, { target: { value: 'Hello' } });
     const language = screen.getByRole('combobox');
-    expect(language).toHaveValue('es');
+    expect(language).toHaveValue('en');
     fireEvent.change(language, { target: { value: 'fr' } });
     fireEvent.click(screen.getByRole('button', { name: 'comments.translate' }));
     await waitFor(() => expect(field).toHaveValue('Bonjour'));
     expect(invoke).toHaveBeenCalledWith('translate-text', { body: { text: 'Hello', targetLang: 'fr' } });
-    expect(localStorage.getItem('riftn.chat.translateTo')).toBe('fr');
+    expect(localStorage.getItem('riftn.requests.translateTo')).toBe('fr');
     expect(base.onSubmit).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'common.undo' }));
+    expect(field).toHaveValue('Hello');
   });
 
   it('retains newer typing when a translation returns late', async () => {

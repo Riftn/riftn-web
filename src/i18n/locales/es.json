@@ -2804,6 +2804,7 @@
   "features": {
     "myRequests": "Mis prompts",
     "cropDraw": "Recortar y dibujar",
+    "penSize": "Tamaño del lápiz",
     "crop": "Recortar",
     "cropHint": "Arrastra un recuadro sobre la parte que quieres conservar. Arrastra dentro para moverlo.",
     "drawHint": "Dibuja sobre la imagen para señalar cosas.",

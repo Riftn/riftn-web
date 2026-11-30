@@ -2804,6 +2804,7 @@
   "features": {
     "myRequests": "İstemlerim",
     "cropDraw": "Kırp ve çiz",
+    "penSize": "Kalem kalınlığı",
     "crop": "Kırp",
     "cropHint": "Tutmak istediğin kısmın üzerine bir kutu sürükle. Taşımak için kutunun içinden sürükle.",
     "drawHint": "Bir şeyleri göstermek için resmin üzerine çiz.",
