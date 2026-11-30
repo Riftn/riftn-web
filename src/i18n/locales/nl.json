@@ -1205,6 +1205,14 @@
     "reorderHintGroups": "Houd een pictogram vast en sleep het om te herschikken, of naar een ander tabblad om het te verplaatsen",
     "reorderReset": "Resetten",
     "reorderResetLong": "Menuvolgorde opnieuw instellen",
+    "railEdit": "Menu bewerken",
+    "railEditDone": "Klaar",
+    "railEditHint": "Vink uit om onder Meer te zetten.",
+    "railMore": "Meer",
+    "railMoreCount": "Meer ({{count}})",
+    "railLess": "Minder",
+    "railHideItem": "{{name}} verbergen onder Meer",
+    "railShowItem": "{{name}} tonen in het menu",
     "home": "Home",
     "explore": "Ontdekken",
     "prompt": "Prompt",
@@ -2544,6 +2552,7 @@
     "downvoteTip": "{{count}} downvotes verbergen een bericht en dempen de schrijver 7 dagen",
     "downvoteSignIn": "Log in om te downvoten",
     "communityMuted": "Gedempt door gedecentraliseerde moderatie. De community vond je bericht niet leuk! Probeer het over {{wait}} opnieuw.",
+    "linksForMods": "Links in de openbare chat zijn alleen voor moderators. Haal de link weg om te versturen.",
     "muteHour": "1 uur",
     "muteHours": "{{count}} uur",
     "muteDay": "1 dag",
@@ -23653,6 +23662,11 @@
     "translateOutOff": "Versturen zoals ik typ"
   },
   "chat": {
+    "groupTyping": {
+      "many": "{{name}} en {{others}} anderen zijn aan het typen…",
+      "one": "{{name}} is aan het typen…",
+      "two": "{{first}} en {{second}} zijn aan het typen…"
+    },
     "buyAlert": {
       "title": "{{amount}} ${{symbol}} KOPEN"
     },

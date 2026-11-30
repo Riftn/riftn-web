@@ -1205,6 +1205,14 @@
     "reorderHintGroups": "اضغط مطولاً واسحب أي أيقونة لإعادة ترتيبها، أو إلى تبويب آخر لنقلها",
     "reorderReset": "إعادة تعيين",
     "reorderResetLong": "إعادة تعيين طلب القائمة",
+    "railEdit": "تعديل القائمة",
+    "railEditDone": "تم",
+    "railEditHint": "ألغِ التحديد للنقل إلى المزيد.",
+    "railMore": "المزيد",
+    "railMoreCount": "المزيد ({{count}})",
+    "railLess": "أقل",
+    "railHideItem": "إخفاء {{name}} تحت المزيد",
+    "railShowItem": "إظهار {{name}} في القائمة",
     "home": "الرئيسية",
     "explore": "استكشاف",
     "prompt": "موجه",
@@ -2355,6 +2363,7 @@
     "downvoteTip": "{{count}} أصوات سلبية تخفي الرسالة وتكتم كاتبها لمدة 7 أيام",
     "downvoteSignIn": "سجّل الدخول للتصويت السلبي",
     "communityMuted": "تم كتمك بواسطة الإشراف اللامركزي. لم يعجب المجتمع ما كتبته! حاول مرة أخرى بعد {{wait}}.",
+    "linksForMods": "الروابط في الدردشة العامة مخصصة للمشرفين. احذف الرابط لإرسال الرسالة.",
     "muteHour": "ساعة واحدة",
     "muteHours": "{{count}} ساعات",
     "muteDay": "يوم واحد",
@@ -23452,6 +23461,11 @@
     "translateOutOff": "أرسل كما أكتب"
   },
   "chat": {
+    "groupTyping": {
+      "many": "{{name}} و{{others}} آخرون يكتبون…",
+      "one": "{{name}} يكتب…",
+      "two": "{{first}} و{{second}} يكتبان…"
+    },
     "buyAlert": {
       "title": "{{amount}} ${{symbol}} شراء"
     },

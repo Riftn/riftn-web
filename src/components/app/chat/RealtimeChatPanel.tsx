@@ -456,7 +456,7 @@ export function RealtimeChatPanel({
                               lookupId={msg.username || msg.wallet_address}
                               className="w-[1em] h-[1em]"
                             />
-                            <ChatPetBadge address={msg.wallet_address} size={14} />
+                            <ChatPetBadge address={msg.wallet_address} size={14} fit />
                           </span>
                           <span className="text-zinc-600 text-[10px]">{formatTimeAgo(msg.created_at)}</span>
                         </span>

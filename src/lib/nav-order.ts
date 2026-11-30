@@ -23,7 +23,11 @@
 
 import { useSyncExternalStore } from 'react';
 
-export type NavOrderSurface = 'menu' | 'rail' | 'bar' | 'home';
+/**
+ * `railHidden` is not an order but rides the same store: the desktop rail
+ * rows a person unticked in the rail's Edit menu, which sit under More.
+ */
+export type NavOrderSurface = 'menu' | 'rail' | 'bar' | 'home' | 'railHidden';
 
 /** Keys in the account's preference blob. Same names in dehub-mobile. */
 export const NAV_ORDER_PREF_KEYS: Record<NavOrderSurface, string> = {
@@ -31,6 +35,7 @@ export const NAV_ORDER_PREF_KEYS: Record<NavOrderSurface, string> = {
   rail: 'railOrder',
   bar: 'barOrder',
   home: 'homeShortcuts',
+  railHidden: 'railHidden',
 };
 
 const STORAGE_PREFIX = 'dehub.navOrder.';

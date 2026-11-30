@@ -1205,6 +1205,14 @@
     "reorderHintGroups": "Maintenez et faites glisser une icône pour la réorganiser, ou vers un autre onglet pour l’y déplacer",
     "reorderReset": "Réinitialiser",
     "reorderResetLong": "Réinitialiser l'ordre du menu",
+    "railEdit": "Modifier le menu",
+    "railEditDone": "Terminé",
+    "railEditHint": "Décochez pour passer sous Plus.",
+    "railMore": "Plus",
+    "railMoreCount": "Plus ({{count}})",
+    "railLess": "Moins",
+    "railHideItem": "Masquer {{name}} sous Plus",
+    "railShowItem": "Afficher {{name}} dans le menu",
     "home": "Accueil",
     "explore": "Explorer",
     "prompt": "Invite",
@@ -2355,6 +2363,7 @@
     "downvoteTip": "{{count}} votes contre masquent un message et rendent son auteur muet pendant 7 jours",
     "downvoteSignIn": "Connecte-toi pour voter contre",
     "communityMuted": "Rendu muet par la modération décentralisée. La communauté n'a pas aimé ton message ! Réessaie dans {{wait}}.",
+    "linksForMods": "Les liens dans le Chat public sont réservés aux modérateurs. Retire le lien pour envoyer.",
     "muteHour": "1 heure",
     "muteHours": "{{count}} heures",
     "muteDay": "1 jour",
@@ -23409,6 +23418,11 @@
     "translateOutOff": "Envoyer tel que j'écris"
   },
   "chat": {
+    "groupTyping": {
+      "many": "{{name}} et {{others}} autres écrivent…",
+      "one": "{{name}} écrit…",
+      "two": "{{first}} et {{second}} écrivent…"
+    },
     "buyAlert": {
       "title": "{{amount}} ${{symbol}} ACHETER"
     },

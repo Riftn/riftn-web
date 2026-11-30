@@ -119,14 +119,16 @@ html:is([data-theme='light'], [data-system-tone='light']) .bm-plinth {
 html:is([data-theme='light'], [data-system-tone='light']) .bm-cat-label {
   color: color-mix(in srgb, rgb(var(--bm-c)) 40%, black);
 }
-[data-category-badge][aria-expanded='true'] .bm-cat-label {
-  max-width: 180px;
+[data-category-badge][aria-expanded='true'] .bm-cat-label,
+[data-early-supporter-chip]:has(> [aria-expanded='true']) .bm-cat-label {
+  max-width: 320px;
   opacity: 1;
   margin-inline: 2px 6px;
 }
 @media (hover: hover) {
-  [data-category-badge]:hover .bm-cat-label {
-    max-width: 180px;
+  [data-category-badge]:hover .bm-cat-label,
+  [data-early-supporter-chip]:hover .bm-cat-label {
+    max-width: 320px;
     opacity: 1;
     margin-inline: 2px 6px;
   }

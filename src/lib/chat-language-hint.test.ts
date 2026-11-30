@@ -33,6 +33,16 @@ describe('chat language hint', () => {
     expect(chatLineIsForeign('selam nasılsın kanka', 'tr')).toBe(false);
   });
 
+  it('reads Turkish lines carried by ş, ü and ö words', () => {
+    expect(chatLineLanguage('Güle güle kullanalım')).toBe('tr');
+    expect(chatLineLanguage('Günden güne Riftn gelişiyor')).toBe('tr');
+    expect(chatLineLanguage('Ekip harika işler çıkartıyor')).toBe('tr');
+    expect(chatLineLanguage('Hepimize hayırlı olsun')).toBe('tr');
+    expect(chatLineIsForeign('Günden güne Riftn gelişiyor', 'en')).toBe(true);
+    // ü/ö alone stay German, not Turkish
+    expect(chatLineLanguage('Ist es möglich für dich')).not.toBe('tr');
+  });
+
   it('flags lines in another language than the reader', () => {
     expect(chatLineIsForeign('bom dia galera', 'en-US')).toBe(true);
     expect(chatLineIsForeign('bom dia galera', 'pt-BR')).toBe(false);

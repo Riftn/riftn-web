@@ -1205,6 +1205,14 @@
     "reorderHintGroups": "Yeniden sıralamak için bir simgeye basılı tutup sürükle ya da taşımak için başka bir sekmeye bırak",
     "reorderReset": "Sıfırla",
     "reorderResetLong": "Menü sırasını sıfırla",
+    "railEdit": "Menüyü düzenle",
+    "railEditDone": "Bitti",
+    "railEditHint": "Daha fazla altına taşımak için işareti kaldır.",
+    "railMore": "Daha fazla",
+    "railMoreCount": "Daha fazla ({{count}})",
+    "railLess": "Daha az",
+    "railHideItem": "{{name}} öğesini Daha fazla altına gizle",
+    "railShowItem": "{{name}} öğesini menüde göster",
     "home": "Ana Sayfa",
     "explore": "Keşfet",
     "prompt": "Yönlendir",
@@ -2355,6 +2363,7 @@
     "downvoteTip": "{{count}} olumsuz oy bir mesajı gizler ve yazarını 7 gün susturur",
     "downvoteSignIn": "Olumsuz oy vermek için giriş yap",
     "communityMuted": "Merkeziyetsiz moderasyonla susturuldun. Topluluk yazdıklarını beğenmedi! {{wait}} sonra tekrar dene.",
+    "linksForMods": "Genel Sohbet'te bağlantıları yalnızca moderatörler paylaşabilir. Göndermek için bağlantıyı kaldır.",
     "muteHour": "1 saat",
     "muteHours": "{{count}} saat",
     "muteDay": "1 gün",
@@ -23408,6 +23417,11 @@
     "translateOutOff": "Yazdığım gibi gönder"
   },
   "chat": {
+    "groupTyping": {
+      "many": "{{name}} ve {{others}} kişi daha yazıyor…",
+      "one": "{{name}} yazıyor…",
+      "two": "{{first}} ve {{second}} yazıyor…"
+    },
     "buyAlert": {
       "title": "{{amount}} ${{symbol}} AL"
     },
