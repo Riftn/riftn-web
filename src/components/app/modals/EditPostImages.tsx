@@ -133,7 +133,9 @@ export function EditPostImages({ tokenId, disabled, onBusyChange }: {
     }
   };
 
-  if (loading) return <p className="text-sm text-zinc-400">{_copy("copy.0adcf927c8a1", { defaultValue: "Loading post images…" })}</p>;
+  // Nothing while the post loads: most posts have no images, and a loading
+  // line that showed and then vanished shoved every field under it up a row.
+  if (loading) return null;
   if (failed) return <button type="button" className="text-sm text-zinc-300" onClick={() => setAttempt(value => value + 1)}>{_copy("copy.868ffd193290", { defaultValue: "Could not load post images. Retry" })}</button>;
   if (!images.length) return null;
   const previews = buildFeedImageUrls(images) ?? [];
