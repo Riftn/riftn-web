@@ -915,14 +915,13 @@ function PromptComposer({ initialCategory, focusRequest, onPosted }: { initialCa
           <HoldToTalkButton disabled={submitMutation.isPending || description.length >= FEATURE_PROMPT_MAX_LENGTH}
             beforeStart={() => { if (isAuthenticated) return false; openLoginModal(); return true; }}
             onText={addSpoken} />
-          <span className="hidden sm:inline text-[11px] text-zinc-500">{t('features.promptDrop', 'Paste or drop images here')}</span>
-          <label data-private-switch className="ml-auto flex items-center gap-2 text-xs text-zinc-300">
-            <PrivateIcon className="h-4 w-4" />
-            {t('features.private.switch', 'Private')}
+          <label data-private-switch className="flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-3 text-xs text-zinc-300">
             <Switch checked={isPrivate} disabled={submitMutation.isPending} onCheckedChange={setIsPrivate}
               aria-label={t('features.private.switchLabel', 'Private: only you and the team see it')} />
+            <PrivateIcon className="h-4 w-4" />
+            {t('features.private.switch', 'Private')}
           </label>
-          <Button type="button" variant="glass" disabled={!description.trim() || submitMutation.isPending} onClick={handleSubmit}>
+          <Button type="button" variant="glass" className="ml-auto" disabled={!description.trim() || submitMutation.isPending} onClick={handleSubmit}>
             {submitMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
             {t('features.promptPost', 'Post prompt')}
           </Button>
