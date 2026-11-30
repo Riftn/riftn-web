@@ -143,6 +143,9 @@ const OnlinePresenceHost = React.lazy(() => import('@/components/app/OnlinePrese
 // queries are nothing to anyone who never makes the gesture.
 const BrainrotFeedHost = React.lazy(() => import('@/components/app/BrainrotFeedHost'));
 const StoriesHost = React.lazy(() => import('@/components/app/stories/StoriesHost'));
+// Only while a team member is helping run someone's account (lib/team-session.ts).
+const TeamSessionPill = React.lazy(() => import('@/components/app/TeamSessionPill'));
+const teamSessionLive = (() => { try { return !!localStorage.getItem('dehub_team_session'); } catch { return false; } })();
 import { useBrainrotEverOpened } from '@/lib/brainrot-feed';
 
 
@@ -685,6 +688,11 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
       <Suspense fallback={null}>
         <OnlinePresenceHost />
       </Suspense>
+      {teamSessionLive && (
+        <Suspense fallback={null}>
+          <TeamSessionPill />
+        </Suspense>
+      )}
       {brainrotOpened && (
         <Suspense fallback={null}>
           <BrainrotFeedHost />

@@ -57,7 +57,11 @@ interface CommentRow extends ThreadCommentRow {
  * of the list, and the list refetches whenever a card's comments are opened.
  * Two flat reads are smaller and cache independently.
  */
-export function useFeatureRequestComments(featureRequestId: string | null) {
+/**
+ * A private request's thread is readable only by its poster and the team, so
+ * that read names the signed-in wallet. Public threads stay anonymous reads.
+ */
+export function useFeatureRequestComments(featureRequestId: string | null, privateRequest = false) {
   const { walletAddress } = useAuth();
   const viewer = walletAddress?.toLowerCase() ?? null;
   const queryClient = useQueryClient();
@@ -71,15 +75,16 @@ export function useFeatureRequestComments(featureRequestId: string | null) {
   }, [featureRequestId, queryClient]);
 
   return useQuery({
-    queryKey: ['feature-request-comments', featureRequestId, viewer],
+    queryKey: ['feature-request-comments', featureRequestId, viewer, privateRequest],
     queryFn: async (): Promise<FeatureRequestThread[]> => {
       if (!featureRequestId) return [];
 
-      const { data, error } = await supabase
+      const read = supabase
         .from('feature_request_comments')
         .select('*')
         .eq('feature_request_id', featureRequestId)
         .order('created_at', { ascending: true });
+      const { data, error } = privateRequest && viewer ? await read.setHeader('x-wallet-address', viewer) : await read;
       if (error) throw error;
 
       const rows = (data || []) as unknown as CommentRow[];
