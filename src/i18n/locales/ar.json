@@ -6305,7 +6305,7 @@
       "to": "إلى",
       "with": "مع",
       "dropNumber": "الإصدار #{{number}}",
-      "copies_one": "نسخة واحدة",
+      "copies_one": "{{count}} نسخة",
       "copies_other": "{{count}} نسخ",
       "empty": "لا يوجد نشاط بعد",
       "loadMore": "عرض المزيد"
