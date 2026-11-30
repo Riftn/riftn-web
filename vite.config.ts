@@ -4,6 +4,7 @@ import path from "path";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
 import { execSync, execFileSync } from "child_process";
 import { copyFileSync, mkdirSync, writeFileSync } from "fs";
+import { ROUTE_SEGMENTS, WORKER_ASSET_ROUTES } from "./src/lib/reserved-usernames.js";
 
 /**
  * Serve /war-game/* with `Access-Control-Allow-Origin: *` in dev and preview.
@@ -19,6 +20,29 @@ import { copyFileSync, mkdirSync, writeFileSync } from "fs";
  * Keeping dev and production in step here matters more than usual, because the
  * failure is completely silent and cost several rounds of misdiagnosis.
  */
+/**
+ * Hands the boot script in index.html the list of first path segments that are
+ * pages rather than people (src/lib/reserved-usernames.js, the same list the
+ * edge worker uses). A one-segment path outside that list is a profile, so the
+ * first frame of riftn.com/<name> can already be the profile's shape.
+ */
+function bootProfileRoutesPlugin() {
+  const MARKER = '__BOOT_ROUTE_SEGMENTS__';
+  return {
+    name: 'boot-profile-routes',
+    transformIndexHtml: {
+      order: 'pre' as const,
+      handler(html: string) {
+        if (!html.includes(MARKER)) {
+          console.warn('[boot-profile-routes] marker not found in index.html: profile links open on a clear screen again');
+          return html;
+        }
+        return html.replace(MARKER, [...new Set([...ROUTE_SEGMENTS, ...WORKER_ASSET_ROUTES])].join('|'));
+      },
+    },
+  };
+}
+
 function warGameCorsPlugin() {
   const cors = (req: any, res: any, next: any) => {
     if (req.url && req.url.startsWith("/war-game/")) {
@@ -603,6 +627,7 @@ export default defineConfig(({ mode }) => ({
     buildVersionPlugin(),
     preloadWalletChunkPlugin(),
     postLinkCodePlugin(),
+    bootProfileRoutesPlugin(),
     prerenderHomeIntroPlugin(),
     inlineCriticalCssPlugin(),
     startEntryAfterFirstPaintPlugin(),

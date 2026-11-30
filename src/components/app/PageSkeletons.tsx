@@ -318,7 +318,7 @@ export function ProfileSkeleton({ seed }: { seed?: ProfileSkeletonSeed | null } 
                 {seed.name.charAt(0).toUpperCase()}
               </div>
             ) : (
-              <Skeleton className={`w-24 h-24 sm:w-28 sm:h-28 rounded-xl border-2 border-zinc-900 ${SK}`} />
+              <Skeleton data-profile-skeleton-avatar className={`w-24 h-24 sm:w-28 sm:h-28 rounded-xl border-2 border-zinc-900 ${SK}`} />
             )}
             <Skeleton className={`-mr-1 h-9 w-24 rounded-xl ${SK}`} />
           </div>
@@ -328,7 +328,9 @@ export function ProfileSkeleton({ seed }: { seed?: ProfileSkeletonSeed | null } 
               {handle && <div className="text-zinc-400 truncate leading-6">{handle}</div>}
             </div>
           ) : (
-            <div className="space-y-2">
+            // 52px, the height of the name and handle lines above, so the
+            // rows below stay put when the name arrives.
+            <div className="py-1 space-y-2">
               <Skeleton className={`h-5 w-40 ${SK}`} />
               <Skeleton className={`h-4 w-28 ${SK}`} />
             </div>
@@ -346,7 +348,7 @@ export function ProfileSkeleton({ seed }: { seed?: ProfileSkeletonSeed | null } 
 
       {/* Profile Tabs Bento — icon + count stacks */}
       <div className="bg-black/50 backdrop-blur-[24px] border border-white/[0.12] rounded-2xl p-1.5">
-        <div className="flex gap-0.5">
+        <div className="flex gap-0.5 overflow-hidden">
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="flex-1 flex flex-col items-center justify-center gap-0.5 h-11 min-w-14">
               <Skeleton className={`w-[18px] h-[18px] rounded ${SK}`} />
