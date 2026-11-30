@@ -349,9 +349,13 @@ export function EditPostModal({
           <DrawerDescription className="text-zinc-400">{_copy("copy.39d69f92a679", { defaultValue: "Update your post details" })}</DrawerDescription>
         </DrawerHeader>
 
+        {/* Sized by the drawer (flex + min-h-0), not by its own cap: the old
+            calc(90vh - 160px) measured the LARGE viewport, so on a phone the
+            list ran past the bottom of the drawer and the Save row was cut in
+            half. The bottom pad clears the home bar. */}
         <div
-          className="flex-1 px-4 pb-6 overflow-y-auto overscroll-contain space-y-4"
-          style={{ maxHeight: 'calc(90vh - 160px)', WebkitOverflowScrolling: 'touch' }}
+          className="min-h-0 flex-1 px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain space-y-4"
+          style={{ WebkitOverflowScrolling: 'touch' }}
           data-vaul-no-drag
         >
           {open && <EditPostImages tokenId={tokenId} disabled={isSubmitting || isReplacing} onBusyChange={setIsReplacing} />}
