@@ -4973,7 +4973,7 @@
   "stats": {
     "agents": {
       "title": "MCP-agenten",
-      "open": "Open medewerkers",
+      "open": "Agenten openen",
       "view": "Agenten bekijken",
       "total": "Totaal",
       "totalHint": "tot nu toe gemaakt",
