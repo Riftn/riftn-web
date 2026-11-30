@@ -1,7 +1,7 @@
 /**
  * Activity feed
  * =============
- * The market's activity as a social feed: who did it (avatar, name, badge),
+ * The market's activity, and every payment, as a social feed: who did it (avatar, name, badge),
  * what they did, the item and its picture, the amount and when.
  *
  * Every row is the same fixed height, and the loading rows are drawn at that
@@ -14,6 +14,7 @@ import type { TFunction } from 'i18next';
 import { BadgedName } from '@/components/app/BadgedName';
 import { FractionThumb } from './FractionThumb';
 import { NftArt } from '@/components/app/nft-market/NftCard';
+import coinArt from '@/assets/dehub-coin.png';
 import { buildAvatarUrl, deviceWidth } from '@/lib/media-url';
 import { profilePath } from '@/lib/profile-path';
 import { truncateAddress } from '@/lib/api/token-holders';
@@ -58,7 +59,23 @@ const VERB_KEY: Record<MarketActivityEvent['verb'], { key: string; en: string }>
   won: { key: 'fractions.feed.won', en: 'won the auction for' },
   dropped: { key: 'fractions.feed.dropped', en: 'dropped' },
   minted: { key: 'fractions.feed.minted', en: 'minted' },
+  tipped: { key: 'fractions.feed.tipped', en: 'tipped' },
+  sentTokens: { key: 'fractions.feed.sentTokens', en: 'sent tokens to' },
+  unlocked: { key: 'fractions.feed.unlocked', en: 'unlocked' },
+  staked: { key: 'fractions.feed.staked', en: 'staked tokens' },
+  unstaked: { key: 'fractions.feed.unstaked', en: 'unstaked tokens' },
+  earnedBounty: { key: 'fractions.feed.earnedBounty', en: 'earned a bounty on' },
+  boughtUsername: { key: 'fractions.feed.boughtUsername', en: 'bought the username' },
+  boughtAccount: { key: 'fractions.feed.boughtAccount', en: 'bought the account' },
 };
+
+/** Payments where the other person comes straight after the verb ("tipped @ana"). */
+const PERSON_FIRST = new Set<MarketActivityEvent['verb']>(['tipped', 'sentTokens']);
+/** Verbs that read "... on <post>" when the payment was for a post. */
+const ON_POST = new Set<MarketActivityEvent['verb']>(['tipped', 'staked']);
+
+/** Payments without a post or name have no item to show in the sentence. */
+const hasItem = (e: MarketActivityEvent) => e.market !== 'wallet' || !!(e.item.postId || e.item.name);
 
 function verbText(e: MarketActivityEvent, t: TFunction) {
   if (e.verb === 'listed' && e.market === 'fractions') return t('fractions.feed.listedFractions', { defaultValue: 'listed fractions of' });
@@ -71,6 +88,7 @@ function otherPrep(e: MarketActivityEvent, t: TFunction): string | null {
   if (!e.other) return null;
   if (e.verb === 'bought' || e.verb === 'claimed' || e.verb === 'won') return t('fractions.feed.from', { defaultValue: 'from' });
   if (e.verb === 'sent') return t('fractions.feed.to', { defaultValue: 'to' });
+  if (e.verb === 'boughtUsername' || e.verb === 'boughtAccount') return t('fractions.feed.from', { defaultValue: 'from' });
   if (e.verb === 'swapped') return t('fractions.feed.with', { defaultValue: 'with' });
   return null;
 }
@@ -92,6 +110,7 @@ function Avatar({ person }: { person: MarketActivityPerson }) {
 }
 
 function ItemArt({ item }: { item: MarketActivityItem }) {
+  if (!item.postId && !item.image) return <img src={coinArt} alt="" className="h-full w-full object-contain p-2.5" />;
   if (item.postId) return <FractionThumb tokenId={item.postId} imageUrl={item.image} title={item.name} width={120} className="h-full w-full" />;
   return <NftArt src={item.image} alt={item.name || ''} className="h-full w-full object-cover" />;
 }
@@ -109,10 +128,21 @@ export function ActivityRow({
     if (e.market === 'nft' && item.chainId && item.contract && item.tokenId && onOpenNft) {
       onOpenNft({ chainId: item.chainId, contract: item.contract, tokenId: item.tokenId });
     } else if (item.postId) {
-      navigate(`/app/post/${item.postId}/info`);
+      navigate(e.market === 'wallet' ? `/app/post/${item.postId}` : `/app/post/${item.postId}/info`);
+    } else if (e.market === 'wallet') {
+      // A bought name now belongs to the buyer; a send or tip goes to the other person.
+      const sale = e.verb === 'boughtUsername' || e.verb === 'boughtAccount';
+      navigate(profilePath(handleOf(sale ? e.actor : (e.other ?? e.actor))));
     }
   };
   const prep = otherPrep(e, t);
+  const otherLink = e.other ? (
+    <Link to={profilePath(handleOf(e.other))} className="font-semibold text-white [@media(hover:hover)]:hover:underline">
+      {e.other.username ? `@${e.other.username}` : nameOf(e.other)}
+    </Link>
+  ) : null;
+  const personFirst = PERSON_FIRST.has(e.verb);
+  const showItem = hasItem(e);
   const meta: ReactNode[] = [<span key="t">{ago(e.at, t)}</span>];
   if (e.dropNumber) meta.push(<span key="d">{t('fractions.feed.dropNumber', { defaultValue: 'Drop #{{number}}', number: e.dropNumber })}</span>);
   if (e.quantity && (e.market === 'fractions' || e.quantity > 1)) {
@@ -144,10 +174,17 @@ export function ActivityRow({
               {nameOf(e.actor)}
             </BadgedName>
           </Link>{' '}
-          {verbText(e, t)}{' '}
-          <button type="button" onClick={() => open(e.item)} className="font-semibold text-white [@media(hover:hover)]:hover:underline">
-            {itemTitle(e.item, t)}
-          </button>
+          {verbText(e, t)}
+          {personFirst && otherLink ? <>{' '}{otherLink}</> : null}
+          {showItem ? (
+            <>
+              {' '}
+              {personFirst || ON_POST.has(e.verb) ? <>{t('fractions.feed.on', { defaultValue: 'on' })}{' '}</> : null}
+              <button type="button" onClick={() => open(e.item)} className="font-semibold text-white [@media(hover:hover)]:hover:underline">
+                {itemTitle(e.item, t)}
+              </button>
+            </>
+          ) : null}
           {e.item2 ? (
             <>
               {' '}{t('fractions.feed.for', { defaultValue: 'for' })}{' '}
@@ -156,12 +193,9 @@ export function ActivityRow({
               </button>
             </>
           ) : null}
-          {prep && e.other ? (
+          {!personFirst && prep && otherLink ? (
             <>
-              {' '}{prep}{' '}
-              <Link to={profilePath(handleOf(e.other))} className="font-semibold text-white [@media(hover:hover)]:hover:underline">
-                {e.other.username ? `@${e.other.username}` : nameOf(e.other)}
-              </Link>
+              {' '}{prep}{' '}{otherLink}
             </>
           ) : null}
         </p>
