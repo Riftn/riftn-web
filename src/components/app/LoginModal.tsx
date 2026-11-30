@@ -203,8 +203,8 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
   const [sheetId] = useState(() => Symbol('login-sheet'));
   useLayoutEffect(() => {
     setSignInSheetState(sheetId, !open ? 'closed' : sheetWaiting ? 'waiting' : 'open');
-    return () => setSignInSheetState(sheetId, null);
   }, [sheetId, open, sheetWaiting]);
+  useLayoutEffect(() => () => setSignInSheetState(sheetId, null), [sheetId]);
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' && window.innerWidth < 768,
   );

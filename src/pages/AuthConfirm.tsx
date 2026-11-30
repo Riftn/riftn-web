@@ -58,19 +58,25 @@ export default function AuthConfirm() {
       try { localStorage.setItem(SUPA_LOGIN_PENDING_KEY, "1"); } catch { /* ignore */ }
       try { localStorage.setItem(SUPA_LOGIN_PENDING_AT_KEY, String(Date.now())); } catch { /* ignore */ }
 
-      const { error } = await supabase.auth.verifyOtp({
-        token_hash: tokenHash,
-        type: type as any,
-      });
-      if (error) {
-        try { localStorage.removeItem(SUPA_LOGIN_PENDING_KEY); } catch { /* ignore */ }
-        // Supabase words this in English; the sentence below says the same.
+      try {
+        const { error } = await supabase.auth.verifyOtp({
+          token_hash: tokenHash,
+          type: type as any,
+        });
+        if (!error) {
+          navigate(sameOriginPath(next), { replace: true });
+          return;
+        }
         setError(_translateCopy("copy.5998ac369aec", { defaultValue: "This link is invalid or has expired." }));
-        setState("error");
-        return;
+      } catch {
+        setError(_translateCopy("loginModal.confirmNetworkError", { defaultValue: "Couldn’t verify the link. Check your connection and try again." }));
       }
 
-      navigate(sameOriginPath(next), { replace: true });
+      try {
+        localStorage.removeItem(SUPA_LOGIN_PENDING_KEY);
+        localStorage.removeItem(SUPA_LOGIN_PENDING_AT_KEY);
+      } catch { /* ignore */ }
+      setState("error");
     })();
   }, [params, navigate]);
 

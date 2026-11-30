@@ -14,8 +14,8 @@
  * just closed, or never showed the waiting slit at all (a code typed in, a
  * wallet password). The picture is fetched the moment the account is known and
  * the rift opens when it is in, or after a short cap with the picture fading
- * in late, so the wait never grows (never before the spin has landed). An account without a picture gets its
- * initial.
+ * in late. An account without a photo, or with a failed photo, gets its
+ * initial as soon as the intro finishes.
  *
  * Log-ins only: a new account that goes on to pick a username is a sign-up,
  * and gets neither the arrival nor its picture.
@@ -28,7 +28,7 @@
  * plays and how the picture comes in change; the timing, the picture and its
  * flight home are the same for all of them.
  */
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useId, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
@@ -66,7 +66,7 @@ function findOwnPicture(): HTMLElement | null {
   let bestArea = 0;
   for (const node of document.querySelectorAll<HTMLElement>('[data-own-avatar]')) {
     const r = node.getBoundingClientRect();
-    if (r.width < 16 || r.height < 16) continue;
+    if (r.width < 16 || r.height < 16 || getComputedStyle(node).visibility !== 'visible') continue;
     if (r.bottom < 0 || r.top > window.innerHeight || r.right < 0 || r.left > window.innerWidth) continue;
     // The profile page's picture wins over the small one in the menu.
     if (r.width * r.height > bestArea) { best = node; bestArea = r.width * r.height; }
@@ -99,6 +99,7 @@ const LINE_PATH = 'M0 112L0 6Q0 0 6 0L6 106Q6 112 0 112Z';
 export const RIFT_INTRO_MS = 1100;
 
 export function RiftMarks() {
+  const gradientId = useId();
   return (
     <>
       <div className="signin-rift__glow" aria-hidden />
@@ -117,14 +118,14 @@ export function RiftMarks() {
       ))}
       <svg className="signin-rift__slit" viewBox="0 0 6 112" aria-hidden>
         <defs>
-          <linearGradient id="signin-rift-fill" x1="0" x2="1" y1="0" y2="0">
+          <linearGradient id={gradientId} x1="0" x2="1" y1="0" y2="0">
             <stop offset="0" style={{ stopColor: 'var(--rift-b)' }} />
             <stop offset="0.3" style={{ stopColor: '#fff' }} />
             <stop offset="0.7" style={{ stopColor: '#fff' }} />
             <stop offset="1" style={{ stopColor: 'var(--rift-b)' }} />
           </linearGradient>
         </defs>
-        <path d={LINE_PATH} fill="url(#signin-rift-fill)" />
+        <path d={LINE_PATH} fill={`url(#${gradientId})`} />
       </svg>
     </>
   );
@@ -132,7 +133,11 @@ export function RiftMarks() {
 
 /** The drawn arrivals are only for people who picked one, so they stay out of startup. */
 let conceptsChunk: Promise<typeof import('./arrival-concepts')> | null = null;
-const loadConcepts = () => (conceptsChunk ??= import('./arrival-concepts'));
+let conceptsLoaded = false;
+const loadConcepts = () => (conceptsChunk ??= import('./arrival-concepts').then(
+  (module) => { conceptsLoaded = true; return module; },
+  () => { conceptsChunk = null; return null; },
+));
 
 /**
  * Trace, Tune in, Deck and Glass drop: drawn frame by frame (arrival-concepts).
@@ -149,6 +154,7 @@ function ConceptMarks({ look, opened, picture, initial, keepPicture, playing = t
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const handle = useRef<ConceptHandle | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
   // The drawing code loads on demand (loadConcepts); whatever changed while it
   // was on its way is handed over the moment it mounts.
   const latest = useRef({ picture, initial, opened, playing });
@@ -158,8 +164,10 @@ function ConceptMarks({ look, opened, picture, initial, keepPicture, playing = t
     if (!root) return;
     let gone = false;
     let h: ConceptHandle | null = null;
-    void loadConcepts().then(({ mountConcept }) => {
+    void loadConcepts().then((module) => {
       if (gone) return;
+      if (!module) { setUnavailable(true); return; }
+      const { mountConcept } = module;
       const now = latest.current;
       const reduced = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       h = mountConcept(root, look, { picture: now.picture, initial: now.initial, keepPicture, reduced });
@@ -174,6 +182,7 @@ function ConceptMarks({ look, opened, picture, initial, keepPicture, playing = t
   useEffect(() => { handle.current?.setPicture(picture, initial); }, [picture, initial, look]);
   useEffect(() => { if (opened) handle.current?.open(); }, [opened, look]);
   useEffect(() => { handle.current?.play(playing); }, [playing, look]);
+  if (unavailable) return <RiftMarks />;
   return <div ref={ref} className="signin-concept" aria-hidden />;
 }
 
@@ -200,15 +209,23 @@ export function SignInHandoff() {
   const sheet = useSignInSheetState();
   const { isAuthenticated, user, requiresUsername } = useAuth();
   const { t } = useTranslation();
-  const look = useArrivalLook();
-  // Fetch the drawn arrival while the sheet is up, so it is there when the account is.
+  const preferredLook = useArrivalLook();
+  // Warm the drawn look while the sheet is up. If it is still unavailable when
+  // the handoff starts, keep the Rift for this run so reveal and flight stay in sync.
   useEffect(() => {
-    if (sheet !== 'closed' && isConceptLook(look)) void loadConcepts();
-  }, [sheet, look]);
-  const introMs = ARRIVAL_INTRO_MS[look];
+    if (sheet !== 'closed' && isConceptLook(preferredLook)) void loadConcepts();
+  }, [sheet, preferredLook]);
   const [phase, setPhase] = useState<Phase>('idle');
+  const [look, setLook] = useState<ArrivalLook>('rift');
+  const idle = phase === 'idle';
+  useLayoutEffect(() => {
+    if (!idle) setLook(conceptsLoaded ? preferredLook : 'rift');
+    // Read the preference at the start of a run, including when another tab changes it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idle]);
+  const introMs = ARRIVAL_INTRO_MS[look];
   const [flight, setFlight] = useState<CSSProperties | undefined>(undefined);
-  const [pictureReady, setPictureReady] = useState(false);
+  const [photo, setPhoto] = useState<{ url: string; loaded: boolean }>();
   /** A concept arrival has put the picture where the frame is. */
   const [revealed, setRevealed] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -219,13 +236,15 @@ export function SignInHandoff() {
   const sheetClosedAt = useRef(0);
   /** A sign-in from the sheet is in flight (or landed within ARMED_MS of it closing). */
   const armed = useRef(false);
-  const arrivedFor = useRef('');
+  const arrived = useRef(false);
 
   const signedIn = isAuthenticated && !!user && !requiresUsername;
   const address = user?.address || user?.wallet_address || '';
   const picture = signedIn && address && user?.avatarImageUrl
     ? buildAvatarUrl(address, user.avatarImageUrl, FRAME_PX * 2)
     : undefined;
+  const currentPhoto = photo?.url === picture ? photo : undefined;
+  const readyPicture = currentPhoto?.loaded ? currentPhoto.url : undefined;
   const name = signedIn ? (user?.displayName || user?.display_name || user?.username || '') : '';
   // Never a "?": an account with no name yet shows the plain frame.
   const initial = (name || user?.username || '').trim().charAt(0).toUpperCase();
@@ -237,7 +256,7 @@ export function SignInHandoff() {
     if (was === 'closed' && sheet !== 'closed') {
       signedInAtOpen.current = signedIn;
       armed.current = !signedIn;
-      if (!signedIn) arrivedFor.current = '';
+      if (!signedIn) arrived.current = false;
     }
     if (sheet === 'waiting') {
       setFlight(undefined);
@@ -260,26 +279,27 @@ export function SignInHandoff() {
 
   // The account landed: open the rift. Follows the account, so a sheet that
   // closed a beat early, or one that never showed the slit, still gets it.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!signedIn || signedInAtOpen.current || !armed.current) return;
     if (sheet === 'closed' && Date.now() - sheetClosedAt.current > ARMED_MS) { armed.current = false; return; }
-    if (arrivedFor.current === address) return;
-    arrivedFor.current = address;
+    arrived.current = true;
     armed.current = false;
-    setPictureReady(false);
+    setPhoto(undefined);
     setFlight(undefined);
     setPhase('arriving');
   }, [signedIn, sheet, address]);
 
-  // Fetch the picture the moment the account is known, so it is usually in
-  // before the rift has to open.
+  // Keep one request alive through reveal and flight so a slow photo can
+  // still fade in. Ignore results from a previous account or a finished run.
   useEffect(() => {
-    if (!picture || phase !== 'arriving') return;
+    if (!picture || idle) return;
     const img = new Image();
     img.decoding = 'async';
-    img.onload = () => setPictureReady(true);
+    img.onload = () => setPhoto({ url: picture, loaded: true });
+    img.onerror = () => setPhoto({ url: picture, loaded: false });
     img.src = picture;
-  }, [picture, phase]);
+    return () => { img.onload = null; img.onerror = null; };
+  }, [picture, idle]);
 
   // When the rift (and its spin) went on screen.
   const shownAt = useRef(0);
@@ -296,20 +316,20 @@ export function SignInHandoff() {
     if (phase !== 'arriving') return;
     const now = Date.now();
     const spun = shownAt.current + introMs;
-    const due = pictureReady ? Math.max(now, spun) : Math.max(arrivingAt.current + PICTURE_CAP_MS, spun);
-    const timer = window.setTimeout(() => setPhase('open'), Math.max(0, due - now));
+    const due = !picture || currentPhoto ? spun : Math.max(arrivingAt.current + PICTURE_CAP_MS, spun);
+    const timer = window.setTimeout(() => setPhase((p) => (p === 'arriving' ? 'open' : p)), Math.max(0, due - now));
     return () => window.clearTimeout(timer);
-  }, [phase, pictureReady, introMs]);
+  }, [phase, picture, currentPhoto, introMs]);
 
-  // The sheet went without an account: let the slit go.
+  // The sheet went without starting an arrival, including wallet unlocks.
   useEffect(() => {
-    if (phase !== 'waiting' || sheet !== 'closed' || signedIn) return;
+    if (phase !== 'waiting' || sheet !== 'closed') return;
     const left = ACCOUNT_GRACE_MS - (Date.now() - sheetClosedAt.current);
     const timer = window.setTimeout(() => {
       setPhase((p) => (p === 'waiting' ? 'leaving' : p));
     }, Math.max(0, left));
     return () => window.clearTimeout(timer);
-  }, [phase, sheet, signedIn]);
+  }, [phase, sheet]);
 
   // A concept arrival hands the picture to the frame once it stands still.
   const concept = isConceptLook(look);
@@ -400,14 +420,14 @@ export function SignInHandoff() {
     const timer = window.setTimeout(() => {
       setPhase('idle');
       setFlight(undefined);
-      setPictureReady(false);
+      setPhoto(undefined);
     }, phase === 'flying' ? FLY_MS + 200 : LEAVE_MS);
     return () => window.clearTimeout(timer);
   }, [phase]);
 
   if (phase === 'idle') return null;
 
-  const opened = phase === 'open' || phase === 'flying' || (phase === 'leaving' && arrivedFor.current !== '');
+  const opened = phase === 'open' || phase === 'flying' || (phase === 'leaving' && arrived.current);
 
   return createPortal(
     <div
@@ -426,20 +446,10 @@ export function SignInHandoff() {
           flies home even when the sheet (and its veil) has already gone. */}
       <div className="signin-rift__veil" aria-hidden />
       <div className="signin-rift__stage">
-        <ArrivalMarks look={look} opened={opened} picture={picture} initial={initial} />
+        <ArrivalMarks look={look} opened={opened} picture={readyPicture} initial={initial} />
         <div ref={frameRef} className="signin-rift__frame" style={flight} aria-hidden>
-          {/* Only an account with no picture shows its initial; one whose
-              picture is still on its way shows the dark frame it fades into. */}
-          {!picture && <span className="signin-rift__initial">{initial}</span>}
-          {picture && (
-            <img
-              src={picture}
-              alt=""
-              draggable={false}
-              data-ready={pictureReady ? '' : undefined}
-              onLoad={() => setPictureReady(true)}
-            />
-          )}
+          <span className="signin-rift__initial">{initial}</span>
+          {readyPicture && <img src={readyPicture} alt="" draggable={false} data-ready="" />}
         </div>
         {name && phase === 'open' && (
           // As on profiles: the name in bold with the badge after it, no pill.
