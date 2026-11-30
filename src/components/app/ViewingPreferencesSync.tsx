@@ -37,6 +37,7 @@ import {
 } from '@/lib/public-chat-alerts';
 import { NAV_ORDER_PREF_KEYS, sanitiseNavOrder, useNavOrder, writeNavOrder, type NavOrderSurface } from '@/lib/nav-order';
 import { MENU_GROUP_MOVES_PREF_KEY, sanitiseMenuGroupMoves, useMenuGroupMoves, writeMenuGroupMoves } from '@/lib/menu-group-moves';
+import { MENU_GROUP_ORDER_PREF_KEY, sanitiseMenuGroupOrder, useMenuGroupOrder, writeMenuGroupOrder } from '@/lib/menu-group-order';
 import { MENU_FAVORITES_PREF_KEY, sanitiseMenuFavorites, useMenuFavorites, writeMenuFavorites } from '@/lib/menu-favorites';
 
 // Renamed when the old pinned speeds were cleared (video-preferences
@@ -154,6 +155,15 @@ function useMenuGroupMovesSync() {
   useSyncedPreference(MENU_GROUP_MOVES_PREF_KEY, moves, apply, {});
 }
 
+/** The menu's tab order; written by the menu's tab bar, inbound only here. */
+function useMenuGroupOrderSync() {
+  const order = useMenuGroupOrder();
+  const apply = useCallback((value: unknown) => {
+    writeMenuGroupOrder(sanitiseMenuGroupOrder(value));
+  }, []);
+  useSyncedPreference(MENU_GROUP_ORDER_PREF_KEY, order, apply, []);
+}
+
 /** The menu's Favorites tab; written by the menu, inbound only here. */
 function useMenuFavoritesSync() {
   const favorites = useMenuFavorites();
@@ -165,6 +175,7 @@ function useMenuFavoritesSync() {
 
 export function ViewingPreferencesSync() {
   useMenuGroupMovesSync();
+  useMenuGroupOrderSync();
   useMenuFavoritesSync();
   useNavOrderSync('menu');
   useNavOrderSync('rail');

@@ -1,12 +1,15 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Star } from 'lucide-react';
+import { ArrowLeftRight, ChevronLeft, ChevronRight, Pencil, RotateCcw, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 import { MENU_GROUP_MOVES_PREF_KEY, moveMenuTile } from '@/lib/menu-group-moves';
 import { MENU_FAVORITES_PREF_KEY, toggleMenuFavorite, useMenuFavorites } from '@/lib/menu-favorites';
+import { MENU_GROUP_ORDER_PREF_KEY, writeMenuGroupOrder } from '@/lib/menu-group-order';
+import { dropPendingCarry, handOffDrag, onDragMove, queueDragCarry, useDragReorder } from '@/hooks/use-drag-reorder';
 import { navItemId } from './nav-item-id';
 import { NAV_LABEL_KEYS } from './SidebarNavItem';
 import { cn } from '@/lib/utils';
@@ -15,7 +18,7 @@ import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import type { MenuLayout } from '@/lib/menu-layout';
 import type { NavItem } from '@/types/app.types';
-import { MenuReorderHint, MobileMenuGrid, menuIconKey } from './MobileMenuGrid';
+import { MobileMenuGrid, menuIconKey, useMenuReset } from './MobileMenuGrid';
 import { defaultMenuGroupOf, MENU_GROUPS, type MenuGroup } from './menu-groups';
 
 /**
@@ -68,7 +71,7 @@ export function MobileMenuLayout({
     return <MobileMenuGrid {...gridProps} items={flatItems} searching={searching} columns={layout === 'sections' ? 4 : 3} />;
   }
 
-  const movePicker = <MenuShortcutPicker groups={groups} />;
+  const movePicker = <MenuEditActions groups={groups} />;
 
   if (layout === 'sections') {
     return (
@@ -84,7 +87,6 @@ export function MobileMenuLayout({
               : <MobileMenuGrid {...gridProps} items={group.items} columns={4} showHint={false} moveHint />}
           </section>
         ))}
-        <MenuReorderHint />
         {movePicker}
       </div>
     );
@@ -147,7 +149,6 @@ export function MobileMenuLayout({
               : <MobileMenuGrid {...gridProps} items={open.items} columns={3} showHint={false} moveHint />}
           </motion.div>
         )}
-        <MenuReorderHint />
         {movePicker}
       </div>
     );
@@ -172,9 +173,14 @@ export function MobileMenuLayout({
   );
 }
 
-function MenuShortcutPicker({ groups }: { groups: MenuGroup[] }) {
+/**
+ * Under the tiles: Move a shortcut (pick a page, then the tab it goes to) and,
+ * once anything was rearranged, Reset. Two quiet chips side by side.
+ */
+function MenuEditActions({ groups }: { groups: MenuGroup[] }) {
   const { t } = useTranslation();
   const prefs = useUserPreferences();
+  const { customised, reset } = useMenuReset();
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const source = groups.find((group) => group.items.some((item) => navItemId(item) === selectedId));
@@ -190,9 +196,13 @@ function MenuShortcutPicker({ groups }: { groups: MenuGroup[] }) {
   };
 
   return (
+    <div data-menu-edit-actions className="mt-3 flex items-center justify-center gap-2">
     <Dialog open={open} onOpenChange={(next) => { setOpen(next); if (!next) setSelectedId(null); }}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="sm" className="mx-auto mt-2 flex">{t('nav.moveShortcut')}</Button>
+        <button type="button" data-kit-chip data-menu-move-shortcut>
+          <ArrowLeftRight aria-hidden className="size-4" strokeWidth={2} />
+          {t('nav.moveShortcut')}
+        </button>
       </DialogTrigger>
       <DialogContent aria-describedby={undefined} className="z-[112]" overlayClassName="z-[111]">
         <DialogTitle>{selected ? t('nav.moveShortcutTo', { name: label(selected) }) : t('nav.moveShortcut')}</DialogTitle>
@@ -215,6 +225,13 @@ function MenuShortcutPicker({ groups }: { groups: MenuGroup[] }) {
         </div>
       </DialogContent>
     </Dialog>
+    {customised && (
+      <button type="button" data-kit-chip data-menu-reset onClick={reset}>
+        <RotateCcw aria-hidden className="size-4" strokeWidth={2} />
+        {t('nav.reorderReset', { defaultValue: 'Reset' })}
+      </button>
+    )}
+    </div>
   );
 }
 
@@ -249,11 +266,20 @@ function FavoritesPage({ group, groups, columns, gridProps }: {
         <MobileMenuGrid {...gridProps} items={group.items} columns={columns} showHint={false} favorites />
       )}
       <Dialog open={editing} onOpenChange={setEditing}>
-        <DialogTrigger asChild>
-          <Button variant={empty ? 'default' : 'ghost'} size="sm" data-menu-favorites-edit className="mx-auto mt-3 flex">
-            {t('nav.favoritesEdit', 'Edit favorites')}
-          </Button>
-        </DialogTrigger>
+        <div className="mt-3 flex justify-center">
+          <DialogTrigger asChild>
+            {empty ? (
+              <Button size="sm" data-menu-favorites-edit>
+                {t('nav.favoritesEdit', 'Edit favorites')}
+              </Button>
+            ) : (
+              <button type="button" data-kit-chip data-menu-favorites-edit>
+                <Pencil aria-hidden className="size-4" strokeWidth={2} />
+                {t('nav.favoritesEdit', 'Edit favorites')}
+              </button>
+            )}
+          </DialogTrigger>
+        </div>
         <DialogContent aria-describedby={undefined} className="z-[112]" overlayClassName="z-[111]">
           <DialogTitle>{t('nav.favoritesEdit', 'Edit favorites')}</DialogTitle>
           <div className="grid max-h-[60dvh] gap-3 overflow-y-auto">
@@ -304,6 +330,14 @@ type TabDragListener = (pos: number, settle: boolean) => void;
 const tabDragListeners = new Set<TabDragListener>();
 const emitTabDrag = (pos: number, settle = false) => tabDragListeners.forEach((fn) => fn(pos, settle));
 
+/** How long a held tile rests at the side before the next tab slides in. */
+const EDGE_HOLD_MS = 650;
+/** Width of the side strip that counts as "at the edge". */
+const EDGE_ZONE = 34;
+/** While a tile waits at the edge, the next tab peeks in by this much of a page. */
+const EDGE_PEEK = 0.05;
+const PAGE_SLIDE_MS = 320;
+
 function TabsPager({ groups, activeTab, onTabChange, reduceMotion, renderPage }: {
   groups: MenuGroup[];
   activeTab: number;
@@ -316,18 +350,106 @@ function TabsPager({ groups, activeTab, onTabChange, reduceMotion, renderPage }:
   const stripRef = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number; t: number; lastX: number; axis: 'x' | 'y' | null; width: number } | null>(null);
   const last = groups.length - 1;
+  const prefs = useUserPreferences();
 
   const place = (pos: number, animate: boolean) => {
     const strip = stripRef.current;
     if (!strip) return;
-    strip.style.transition = animate && !reduceMotion ? 'transform 0.32s cubic-bezier(0.16, 1, 0.3, 1)' : 'none';
+    strip.style.transition = animate && !reduceMotion ? `transform ${PAGE_SLIDE_MS}ms cubic-bezier(0.16, 1, 0.3, 1)` : 'none';
     strip.style.transform = `translate3d(${-pos * 100}%, 0, 0)`;
   };
-  // A tap on a tab word (or the end of a drag) settles on the new page.
+  // A tap on a tab word (or the end of a drag) settles on the new page. When
+  // the tabs were only rearranged, the page on show is the same one: no slide.
+  const activeId = groups[index]?.id;
+  const shownId = useRef(activeId);
   useLayoutEffect(() => {
-    place(index, !!stripRef.current?.style.transform);
+    const same = shownId.current === activeId;
+    shownId.current = activeId;
+    place(index, !same && !!stripRef.current?.style.transform);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index]);
+  }, [index, activeId]);
+
+  // Hold a lifted tile at the side of the menu and the next tab slides in
+  // under it, as on a phone's home screen; let go there to drop it in that
+  // tab. The tile never leaves the finger: the new tab's grid picks the press
+  // up (hooks/use-drag-reorder carry) and its tiles make room as usual.
+  const live = useRef({ index, groups, onTabChange });
+  live.current = { index, groups, onTabChange };
+  const [edge, setEdge] = useState<-1 | 0 | 1>(0);
+  const hold = useRef<{ dir: -1 | 1; timer: number } | null>(null);
+  const lastPoint = useRef<{ x: number; el: HTMLElement | null } | null>(null);
+  const sliding = useRef(0);
+  useEffect(() => {
+    const stopHold = () => {
+      if (hold.current) window.clearTimeout(hold.current.timer);
+      hold.current = null;
+    };
+    const flip = (dir: -1 | 1) => {
+      hold.current = null;
+      setEdge(0);
+      const { index: from, groups: gs, onTabChange: go } = live.current;
+      const to = from + dir;
+      const source = gs[from];
+      const target = gs[to];
+      if (!source || !target || target.id === 'favorites' || source.id === 'favorites') return;
+      const carry = handOffDrag();
+      if (!carry) return;
+      const item = source.items.find((i) => navItemId(i) === carry.id);
+      queueDragCarry(carry, viewportRef.current);
+      try { navigator.vibrate?.(10); } catch { /* not supported */ }
+      emitTabDrag(to, true);
+      // No new wait at the side until the page has landed.
+      sliding.current = -1;
+      // One synchronous render: the tile leaves this tab, joins the next one
+      // and is picked up there before the screen paints again.
+      flushSync(() => {
+        if (item) {
+          const moves = moveMenuTile(carry.id, target.id as Exclude<MenuGroup['id'], 'favorites'>, defaultMenuGroupOf(item) ?? 'riftn');
+          if (moves) prefs?.setPref(MENU_GROUP_MOVES_PREF_KEY, moves);
+        }
+        go(to);
+      });
+      dropPendingCarry();
+      // Still resting at the side once the page lands: keep going.
+      sliding.current = window.setTimeout(() => {
+        sliding.current = 0;
+        const p = lastPoint.current;
+        if (p) check(p.x, p.el);
+      }, reduceMotion ? 0 : PAGE_SLIDE_MS + 40);
+    };
+    const check = (x: number, el: HTMLElement | null) => {
+      const vp = viewportRef.current;
+      if (!vp || !el || !vp.contains(el)) { stopHold(); setEdge(0); return; }
+      if (sliding.current) return;
+      const r = vp.getBoundingClientRect();
+      const { index: at, groups: gs } = live.current;
+      const want: -1 | 0 | 1 = x < r.left + EDGE_ZONE ? -1 : x > r.right - EDGE_ZONE ? 1 : 0;
+      const next = gs[at + want];
+      const dir = want && next && next.id !== 'favorites' && gs[at]?.id !== 'favorites' ? want : 0;
+      if (hold.current?.dir === dir || (!hold.current && !dir)) return;
+      stopHold();
+      setEdge(dir);
+      place(at + dir * EDGE_PEEK, true);
+      if (dir) hold.current = { dir, timer: window.setTimeout(() => flip(dir), EDGE_HOLD_MS) };
+    };
+    const off = onDragMove((move) => {
+      if (!move) {
+        lastPoint.current = null;
+        if (hold.current) place(live.current.index, true);
+        stopHold();
+        setEdge(0);
+        return;
+      }
+      lastPoint.current = { x: move.x, el: move.el };
+      check(move.x, move.el);
+    });
+    return () => {
+      off();
+      stopHold();
+      if (sliding.current) window.clearTimeout(sliding.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefs, reduceMotion]);
 
   const onTouchStart = (e: React.TouchEvent) => {
     const t = e.touches[0];
@@ -372,7 +494,7 @@ function TabsPager({ groups, activeTab, onTabChange, reduceMotion, renderPage }:
   };
 
   return (
-    <div data-menu-layout="tabs">
+    <div data-menu-layout="tabs" className="relative">
       <div
         ref={viewportRef}
         data-menu-pager
@@ -399,12 +521,31 @@ function TabsPager({ groups, activeTab, onTabChange, reduceMotion, renderPage }:
           })}
         </div>
       </div>
+      {/* The side a held tile waits at: a soft glow and an arrow, filling
+          while the next tab gets ready to slide in. */}
+      {[-1, 1].map((side) => (
+        <span
+          key={side}
+          aria-hidden
+          data-menu-edge={side < 0 ? 'left' : 'right'}
+          data-active={edge === side ? 'true' : undefined}
+          className={cn(
+            'pointer-events-none absolute inset-y-0 z-[61] flex w-7 items-center justify-center transition-opacity duration-200',
+            side < 0 ? '-left-1 rounded-r-[12px] bg-gradient-to-r' : '-right-1 rounded-l-[12px] bg-gradient-to-l',
+            'from-white/[0.16] to-transparent',
+            edge === side ? 'opacity-100' : 'opacity-0',
+          )}
+        >
+          {side < 0
+            ? <ChevronLeft className={cn('size-5 text-white/90', edge === side && !reduceMotion && 'animate-[menu-edge-nudge-l_650ms_ease-in-out_infinite]')} />
+            : <ChevronRight className={cn('size-5 text-white/90', edge === side && !reduceMotion && 'animate-[menu-edge-nudge-r_650ms_ease-in-out_infinite]')} />}
+        </span>
+      ))}
       <div className="mt-3.5 flex justify-center gap-1.5" aria-hidden>
         {groups.map((g, i) => (
           <span key={g.id} className={cn('h-1.5 rounded-full bg-zinc-400 transition-all', i === index ? 'w-[18px] opacity-90' : 'w-1.5 opacity-35')} />
         ))}
       </div>
-      <MenuReorderHint />
     </div>
   );
 }
@@ -419,15 +560,35 @@ interface MenuTabsProps {
   groups: MenuGroup[];
   activeTab: number;
   onTabChange: (index: number) => void;
+  /** Hold a tab and drag it along the bar: the new order of the tabs (not Favorites). */
+  onReorder?: (ids: string[]) => void;
   className?: string;
 }
 
 /**
  * The group words, in the sheet's header beside the search button. Same 12px
  * corners as the search field; the lit word wears the feed tabs' glass.
+ * Hold a word and drag it along the bar to rearrange the tabs, with the same
+ * drag as the tiles (hooks/use-drag-reorder). Favorites stays first.
  */
-export function MenuTabs({ groups, activeTab, onTabChange, className }: MenuTabsProps) {
+export function MenuTabs({ groups, activeTab, onTabChange, onReorder, className }: MenuTabsProps) {
   const { t } = useTranslation();
+  const movableIds = groups.filter((group) => group.id !== 'favorites').map((group) => group.id);
+  const movableKey = movableIds.join(',');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const ids = useMemo(() => movableIds, [movableKey]);
+  const { order, draggingId, settling, itemProps } = useDragReorder({
+    ids,
+    axis: 'x',
+    liftScale: 1.05,
+    disabled: !onReorder || ids.length < 2,
+    onCommit: (next) => onReorder?.(next),
+  });
+  const shown = [
+    ...groups.filter((group) => group.id === 'favorites'),
+    ...order.map((id) => groups.find((group) => group.id === id)).filter((group): group is MenuGroup => !!group),
+  ];
+  const rearranging = !!draggingId || settling;
   const rowRef = useRef<HTMLDivElement>(null);
   const buttonRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const [rect, setRect] = useState({ x: 0, y: 0, width: 0, height: 0, ready: false });
@@ -479,7 +640,7 @@ export function MenuTabs({ groups, activeTab, onTabChange, className }: MenuTabs
     const ro = new ResizeObserver(measure);
     ro.observe(row);
     return () => ro.disconnect();
-  }, [index, groups]);
+  }, [index, groups, rearranging]);
 
   return (
     <div
@@ -487,32 +648,44 @@ export function MenuTabs({ groups, activeTab, onTabChange, className }: MenuTabs
       role="tablist"
       data-menu-tabs
       data-search-surface
+      data-vaul-no-drag
+      data-rearranging={rearranging ? 'true' : undefined}
       className={cn('relative flex min-w-0 flex-1 items-stretch rounded-xl border border-white/10 bg-white/5 p-[3px]', className)}
     >
-      <GlassIndicator ref={indicatorRef} rect={rect} borderRadius="9px" enableTransition={glide} className="left-0 top-0" />
-      {groups.map((group, i) => (
-        <button
-          key={group.id}
-          ref={(el) => { buttonRefs.current[i] = el; }}
-          type="button"
-          role="tab"
-          aria-selected={i === index}
-          data-menu-tab={group.id}
-          data-menu-drop-group={group.id}
-          onClick={() => { setGlide(glideOnTabClick()); onTabChange(i); }}
-          aria-label={group.id === 'favorites' ? t(group.labelKey, group.fallback) : undefined}
-          className={cn(
-            'relative z-[1] flex h-[34px] min-w-0 items-center justify-center whitespace-nowrap rounded-[9px] text-[13px] font-semibold transition-colors',
-            // Favorites is a star, so six tabs still fit beside search on a phone.
-            group.id === 'favorites' ? 'flex-none px-2.5' : 'flex-auto px-1.5',
-            i === index ? 'text-white' : 'text-zinc-400',
-          )}
-        >
-          {group.id === 'favorites'
-            ? <Star aria-hidden="true" className="size-4" fill={i === index ? 'currentColor' : 'none'} strokeWidth={2} />
-            : t(group.labelKey, group.fallback)}
-        </button>
-      ))}
+      {/* While a word is held the glass waits; it lands on the lit word once the row settles. */}
+      <GlassIndicator ref={indicatorRef} rect={rect} borderRadius="9px" enableTransition={glide} className={cn('left-0 top-0 transition-opacity duration-200', rearranging && 'opacity-0')} />
+      {shown.map((group) => {
+        const i = groups.indexOf(group);
+        const movable = group.id !== 'favorites';
+        const drag = movable ? itemProps(group.id) : null;
+        const lifted = draggingId === group.id;
+        return (
+          <button
+            key={group.id}
+            {...drag}
+            ref={(el) => { buttonRefs.current[i] = el; drag?.ref(el); }}
+            type="button"
+            role="tab"
+            aria-selected={i === index}
+            data-menu-tab={group.id}
+            data-menu-drop-group={group.id}
+            onClick={() => { setGlide(glideOnTabClick()); onTabChange(i); }}
+            aria-label={group.id === 'favorites' ? t(group.labelKey, group.fallback) : undefined}
+            className={cn(
+              'relative z-[1] flex h-[34px] min-w-0 items-center justify-center whitespace-nowrap rounded-[9px] text-[13px] font-semibold transition-colors',
+              // Favorites is a star, so six tabs still fit beside search on a phone.
+              group.id === 'favorites' ? 'flex-none px-2.5' : 'flex-auto px-1.5',
+              i === index ? 'text-white' : 'text-zinc-400',
+              rearranging && i === index && !lifted && 'bg-white/[0.08]',
+              lifted && 'bg-white/[0.16] text-white shadow-[0_8px_20px_rgba(0,0,0,0.45)]',
+            )}
+          >
+            {group.id === 'favorites'
+              ? <Star aria-hidden="true" className="size-4" fill={i === index ? 'currentColor' : 'none'} strokeWidth={2} />
+              : t(group.labelKey, group.fallback)}
+          </button>
+        );
+      })}
     </div>
   );
 }

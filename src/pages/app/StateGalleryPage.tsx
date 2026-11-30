@@ -209,7 +209,12 @@ import { NAV_ITEMS } from '@/constants/app.constants';
 import { filterNavItems } from '@/components/app/navigation/nav-search';
 import { MobileMenuLayout, MenuTabs } from '@/components/app/navigation/MobileMenuLayout';
 import { MenuAccountSwitcher } from '@/components/app/navigation/MenuAccountSwitcher';
-import { groupMenuItems } from '@/components/app/navigation/menu-groups';
+import { favoritesGroup, groupMenuItems } from '@/components/app/navigation/menu-groups';
+import { useMenuGroupMoves } from '@/lib/menu-group-moves';
+import { applyMenuGroupOrder, useMenuGroupOrder, writeMenuGroupOrder } from '@/lib/menu-group-order';
+import { useMenuFavorites } from '@/lib/menu-favorites';
+import { DhbCoin } from '@/components/app/DhbAmount';
+import { Eye, LogOut as MenuLogOutIcon } from 'lucide-react';
 import { normaliseMenuLayout, useMenuLayout, writeMenuLayout } from '@/lib/menu-layout';
 import { renderChatTextWithLinks } from '@/components/app/TranslatableText';
 import { BoldText } from '@/lib/bold-markup';
@@ -1254,7 +1259,19 @@ function MenuReorderGallery() {
     if (tabParam > 0) setTab(tabParam);
   }, []);
   const items = useMemo(() => filterNavItems(NAV_ITEMS, query, t, false), [query, t]);
-  const groups = useMemo(() => groupMenuItems(filterNavItems(NAV_ITEMS, '', t, false)), [t]);
+  // Same groups as the real menu: moved tiles, dragged tab order, Favorites first.
+  const moves = useMenuGroupMoves();
+  const groupOrder = useMenuGroupOrder();
+  const favorites = useMenuFavorites();
+  const groups = useMemo(() => {
+    const all = filterNavItems(NAV_ITEMS, '', t, false);
+    return [favoritesGroup(all, favorites), ...applyMenuGroupOrder(groupMenuItems(all, moves), groupOrder)];
+  }, [t, moves, groupOrder, favorites]);
+  const reorderTabs = (ids: string[]) => {
+    const activeId = groups[tab]?.id;
+    const at = applyMenuGroupOrder(groups, writeMenuGroupOrder(ids)).findIndex((group) => group.id === activeId);
+    if (at >= 0) setTab(at);
+  };
   return (
     <section data-page-bento data-menu-reorder-gallery className="mb-5 max-w-md rounded-3xl border border-white/10 bg-zinc-950 p-4">
       {/* The menu header: who is signed in, and the quick account switcher. */}
@@ -1280,7 +1297,7 @@ function MenuReorderGallery() {
             className="flex w-[42px] flex-none items-center justify-center rounded-xl border border-white/10 bg-white/5 text-zinc-200">
             <MenuSearchIcon className="h-[18px] w-[18px]" />
           </button>
-          <MenuTabs groups={groups} activeTab={tab} onTabChange={setTab} />
+          <MenuTabs groups={groups} activeTab={tab} onTabChange={setTab} onReorder={reorderTabs} />
         </div>
       ) : (
         <input
@@ -1296,6 +1313,21 @@ function MenuReorderGallery() {
       )}
       <MobileMenuLayout layout={layout} groups={groups} flatItems={items} searching={!!query.trim()} activeTab={tab} onTabChange={setTab}
         currentPath="/app" notificationCount={3} messageCount={12} onNavigate={() => {}} />
+      {/* The pinned footer: Log out, the balance in the middle, Post. */}
+      <div data-menu-footer className="-mx-4 mt-3 border-t border-white/10 px-4 pt-2">
+        <div className="-mx-1.5 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center">
+          <span className="flex h-12 items-center gap-2 justify-self-start whitespace-nowrap px-2.5 text-[15px] font-medium text-zinc-400">
+            <MenuLogOutIcon className="h-5 w-5" />{t('sidebar.logOut')}
+          </span>
+          <div data-menu-balance className="flex items-center gap-0.5">
+            <span className="grid h-11 w-9 place-items-center text-zinc-400"><Eye className="h-5 w-5" /></span>
+            <span data-menu-chip className="flex h-9 items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] px-3 text-[13px] font-semibold text-white tabular-nums">
+              <DhbCoin className="h-4 w-4 align-middle" />2,480
+            </span>
+          </div>
+          <span className="col-start-3 flex h-12 w-12 items-center justify-center justify-self-end text-white"><PenSquare className="h-5 w-5" /></span>
+        </div>
+      </div>
     </section>
   );
 }
@@ -2681,6 +2713,15 @@ export default function StateGalleryPage() {
     setTheme(nextTheme);
     setParams({ theme: nextTheme }, { replace: true });
   };
+
+  // ?menu=1: only the phone menu, at phone size, for checking its drags.
+  if (params.get('menu') === '1') {
+    return (
+      <main id="app-root" data-theme-gallery={theme} data-glass-page className="relative z-10 min-h-screen px-4 py-6 text-white">
+        <MenuReorderGallery />
+      </main>
+    );
+  }
 
   return (
     <main

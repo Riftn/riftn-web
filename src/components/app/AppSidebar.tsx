@@ -17,6 +17,8 @@ import { DesktopSidebar } from './navigation/DesktopSidebar';
 import { favoritesGroup, groupMenuItems } from './navigation/menu-groups';
 import { useMenuFavorites } from '@/lib/menu-favorites';
 import { useMenuGroupMoves } from '@/lib/menu-group-moves';
+import { MENU_GROUP_ORDER_PREF_KEY, applyMenuGroupOrder, useMenuGroupOrder, writeMenuGroupOrder } from '@/lib/menu-group-order';
+import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 import { useMenuLayout } from '@/lib/menu-layout';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { buildAvatarUrl } from '@/lib/media-url';
@@ -105,16 +107,27 @@ export function AppSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
     [t, isKidsMode, walletAddress],
   );
   const menuGroupMoves = useMenuGroupMoves();
+  const menuGroupOrder = useMenuGroupOrder();
   const menuFavorites = useMenuFavorites();
   const menuGroups = useMemo(() => {
-    const groups = groupMenuItems(allNavItems, menuGroupMoves);
+    // In the order the tabs were dragged into (lib/menu-group-order).
+    const groups = applyMenuGroupOrder(groupMenuItems(allNavItems, menuGroupMoves), menuGroupOrder);
     // Kids Mode keeps its short flat list; everyone else gets Favorites first.
     return isKidsMode || groups.length === 0 ? groups : [favoritesGroup(allNavItems, menuFavorites), ...groups];
-  }, [allNavItems, menuGroupMoves, menuFavorites, isKidsMode]);
+  }, [allNavItems, menuGroupMoves, menuGroupOrder, menuFavorites, isKidsMode]);
   // Opens on Favorites once it has something in it, otherwise on Main.
   const firstMenuTab = menuGroups[0]?.id === 'favorites' && menuGroups[0].items.length === 0 ? 1 : 0;
   const menuLayout = useMenuLayout();
   const [menuTab, setMenuTab] = useState(firstMenuTab);
+  // A tab dragged along the bar: save the order and stay on the same group.
+  const prefs = useUserPreferences();
+  const reorderMenuTabs = useCallback((ids: string[]) => {
+    const activeId = menuGroups[menuTab]?.id;
+    const saved = writeMenuGroupOrder(ids);
+    prefs?.setPref(MENU_GROUP_ORDER_PREF_KEY, [...saved]);
+    const at = applyMenuGroupOrder(menuGroups, saved).findIndex((group) => group.id === activeId);
+    if (at >= 0) setMenuTab(at);
+  }, [menuGroups, menuTab, prefs]);
   // Tabs layout: search is a button on the tab row until tapped, then that
   // row turns into the search field (X turns it back).
   const tabsHeader = menuLayout === 'tabs' && !isKidsMode && menuGroups.length > 1;
@@ -238,31 +251,6 @@ export function AppSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
               </p>
             ) : user.username && <p className="truncate text-[13px] text-zinc-400">@{user.username}</p>}
           </div>
-          {Number.isFinite(walletBalance) && (walletBalance > 0 || legacyBalance > 0) && (
-            <div data-vaul-no-drag className="flex shrink-0 items-center gap-1">
-              <button
-                type="button"
-                onClick={() => setBalanceHidden(!balanceHidden)}
-                aria-label={balanceHidden ? t('wallet.showBalance', 'Show balance') : t('wallet.hideBalance', 'Hide balance')}
-                aria-pressed={balanceHidden}
-                className="grid h-11 w-10 place-items-center rounded-xl text-foreground hover:bg-foreground/10"
-              >
-                {balanceHidden ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-              </button>
-              <button
-                type="button"
-                data-menu-chip
-                onClick={() => { closeMenu(); navigate('/app/wallet'); }}
-                aria-label={balanceHidden ? t('nav.wallet') : `${t('nav.wallet')} ${walletBalance.toLocaleString()}`}
-                className="flex h-9 items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] px-3 text-[13px] font-semibold text-white tabular-nums"
-              >
-                <DhbCoin className="h-4 w-4 align-middle" />
-                {/* Compact from 10k up, so the chip never pushes into the
-                    Followers / Following line beside it (Requests eaf824e2). */}
-                {balanceHidden ? HIDDEN_BALANCE : walletBalance >= 10_000 ? compactCount(walletBalance) : walletBalance.toLocaleString()}
-              </button>
-            </div>
-          )}
           {/* Every other account saved on this device, one tap away. */}
           <Suspense fallback={null}>
             <MenuAccountSwitcher onNavigate={closeMenu} />
@@ -287,7 +275,7 @@ export function AppSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
             <Search className="h-[18px] w-[18px]" />
           </button>
           <Suspense fallback={<div className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5" />}>
-            <MenuTabs groups={menuGroups} activeTab={menuTab} onTabChange={setMenuTab} />
+            <MenuTabs groups={menuGroups} activeTab={menuTab} onTabChange={setMenuTab} onReorder={reorderMenuTabs} />
           </Suspense>
         </div>
       ) : (
@@ -367,22 +355,47 @@ export function AppSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
       {/* Pinned bottom: account actions - only shown when authenticated */}
       {isAuthenticated && (
         <div data-vaul-no-drag data-menu-footer className="shrink-0 -mx-4 space-y-1 border-t border-white/10 px-4 pt-2">
-          <div className="-mx-1.5 flex items-center justify-between">
+          {/* Log out, your balance in the middle, and Post. */}
+          <div className="-mx-1.5 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center">
             <button
               type="button"
               onClick={requestSignOut}
               disabled={signOutPending}
-              className="flex h-12 items-center gap-3 rounded-xl px-3.5 text-[15px] font-medium text-zinc-400 hover:text-white transition-colors"
+              className="flex h-12 items-center gap-2 justify-self-start whitespace-nowrap rounded-xl px-2.5 text-[15px] font-medium text-zinc-400 hover:text-white transition-colors"
             >
               <LogOut className="w-5 h-5" />
               {t('sidebar.logOut')}
             </button>
+            {Number.isFinite(walletBalance) && (walletBalance > 0 || legacyBalance > 0) && (
+              <div data-menu-balance className="flex shrink-0 items-center gap-0.5">
+                <button
+                  type="button"
+                  onClick={() => setBalanceHidden(!balanceHidden)}
+                  aria-label={balanceHidden ? t('wallet.showBalance', 'Show balance') : t('wallet.hideBalance', 'Hide balance')}
+                  aria-pressed={balanceHidden}
+                  className="grid h-11 w-9 place-items-center rounded-xl text-zinc-400 transition-colors [@media(hover:hover)]:hover:text-white"
+                >
+                  {balanceHidden ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                </button>
+                <button
+                  type="button"
+                  data-menu-chip
+                  onClick={() => { closeMenu(); navigate('/app/wallet'); }}
+                  aria-label={balanceHidden ? t('nav.wallet') : `${t('nav.wallet')} ${walletBalance.toLocaleString()}`}
+                  className="flex h-9 items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] px-3 text-[13px] font-semibold text-white tabular-nums"
+                >
+                  <DhbCoin className="h-4 w-4 align-middle" />
+                  {/* Compact from 10k up, so it always fits between Log out and Post. */}
+                  {balanceHidden ? HIDDEN_BALANCE : walletBalance >= 10_000 ? compactCount(walletBalance) : walletBalance.toLocaleString()}
+                </button>
+              </div>
+            )}
             <button
               type="button"
               onClick={() => { closeMenu(); openPostModal(); }}
               aria-label={t('sidebar.post')}
               title={t('sidebar.post')}
-              className="flex h-12 w-12 items-center justify-center text-white hover:text-zinc-300 transition-colors"
+              className="col-start-3 flex h-12 w-12 items-center justify-center justify-self-end text-white hover:text-zinc-300 transition-colors"
             >
               <PenSquare className="w-5 h-5" />
             </button>

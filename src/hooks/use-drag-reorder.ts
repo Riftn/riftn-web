@@ -19,6 +19,11 @@
  * item crosses into another slot, and the items that move animate there.
  * The nearest scrolling ancestor scrolls when the pointer nears its edge.
  *
+ * Carrying between lists (the phone menu's tabs): `onDragMove` reports where
+ * the lifted item is, `handOffDrag()` lets go of it without a drop, and
+ * `queueDragCarry()` asks the list that renders it next (inside `scope`) to
+ * pick the same press up, so the finger never lets go.
+ *
  * @module hooks/use-drag-reorder
  */
 
@@ -65,6 +70,53 @@ interface DragState {
   pressTimer: number | null;
   scroller: HTMLElement | null;
   raf: number | null;
+  /**
+   * Carried in from another list: keep it under the finger every frame while
+   * its new page slides in, at least until this time and until its slot holds still.
+   */
+  followUntil: number;
+  followSlot: string;
+  followStill: number;
+}
+
+/** A lifted item on its way from one list to another. */
+export interface DragCarry {
+  id: string;
+  pointerId: number;
+  pointerType: string;
+  x: number;
+  y: number;
+  /** Where the finger holds the item, from its top-left corner. */
+  grabX: number;
+  grabY: number;
+}
+
+type DragMove = { id: string; x: number; y: number; el: HTMLElement | null } | null;
+const moveListeners = new Set<(move: DragMove) => void>();
+const emitMove = (move: DragMove) => moveListeners.forEach((fn) => fn(move));
+/** Where the lifted item is on every move; `null` once it is dropped. */
+export function onDragMove(fn: (move: DragMove) => void) {
+  moveListeners.add(fn);
+  return () => { moveListeners.delete(fn); };
+}
+
+let liveHandOff: (() => DragCarry | null) | null = null;
+/** Let go of the lifted item without dropping it, for another list to take. */
+export function handOffDrag(): DragCarry | null {
+  return liveHandOff?.() ?? null;
+}
+
+let pendingCarry: { carry: DragCarry; scope: HTMLElement | null } | null = null;
+/** The next list that renders `carry.id` inside `scope` picks the press up. */
+export function queueDragCarry(carry: DragCarry, scope: HTMLElement | null) {
+  pendingCarry = { carry, scope };
+}
+/** True when nothing picked the carry up; clears it either way. */
+export function dropPendingCarry() {
+  const left = !!pendingCarry;
+  pendingCarry = null;
+  if (left) document.documentElement.style.userSelect = '';
+  return left;
 }
 
 const TOUCH_SLOP = 8;
@@ -79,6 +131,8 @@ const LIFT_MS = 250;
 const SLIDE_MS = 320;
 const DROP_MS = 280;
 const STAGGER_MS = 40;
+/** How long a carried item rides along with its new page's slide. */
+const CARRY_FOLLOW_MS = 380;
 
 function reducedMotion() {
   try {
@@ -181,17 +235,19 @@ export function useDragReorder({ ids, onCommit, onDropOutside, disabled = false,
   }, []);
 
   /** Keep the lifted item under the pointer, wherever its slot now is. */
-  const place = useCallback(() => {
+  const place = useCallback((): string | undefined => {
     const d = drag.current;
     if (!d || !d.started) return;
     const el = els.current.get(d.id);
     if (!el) return;
     el.style.translate = '';
     const rect = unscaledRect(el);
+    const slot = `${Math.round(rect.left)},${Math.round(rect.top)}`;
     // Measured from the press point, so the grab offset never changes.
     const dx = d.x - d.startX - (rect.left - d.originLeft);
     const dy = axis === 'x' ? 0 : d.y - d.startY - (rect.top - d.originTop);
     el.style.translate = `${dx}px ${dy}px`;
+    return slot;
   }, [axis]);
 
   /** Which slot is under the pointer, by the other items' resting rects. */
@@ -293,6 +349,20 @@ export function useDragReorder({ ids, onCommit, onDropOutside, disabled = false,
   const tick = useCallback(() => {
     const d = drag.current;
     if (!d || !d.started) return;
+    if (d.followUntil) {
+      // Carried onto a page that is still sliding in: stay under the finger,
+      // then take the slots' places once it has landed.
+      const slot = place();
+      d.followStill = slot === d.followSlot ? d.followStill + 1 : 0;
+      d.followSlot = slot ?? '';
+      if (performance.now() >= d.followUntil && d.followStill >= 3) {
+        d.followUntil = 0;
+        measure();
+        hitTest();
+      }
+      d.raf = requestAnimationFrame(tick);
+      return;
+    }
     const s = d.scroller;
     if (s) {
       const r = s.getBoundingClientRect();
@@ -313,7 +383,7 @@ export function useDragReorder({ ids, onCommit, onDropOutside, disabled = false,
       }
     }
     d.raf = requestAnimationFrame(tick);
-  }, [hitTest, place]);
+  }, [hitTest, measure, place]);
 
   const begin = useCallback(() => {
     const d = drag.current;
@@ -351,6 +421,8 @@ export function useDragReorder({ ids, onCommit, onDropOutside, disabled = false,
     try { navigator.vibrate?.(12); } catch { /* not supported */ }
     setDraggingId(d.id);
     setLiveOrder(idsRef.current);
+    liveHandOff = () => handOffRef.current();
+    emitMove({ id: d.id, x: d.x, y: d.y, el });
     d.raf = requestAnimationFrame(tick);
   }, [measure, tick, liftScale]);
 
@@ -399,8 +471,83 @@ export function useDragReorder({ ids, onCommit, onDropOutside, disabled = false,
     const changed = final.length !== idsRef.current.length || final.some((id, i) => id !== idsRef.current[i]);
     setDraggingId(null);
     setLiveOrder(null);
+    liveHandOff = null;
+    emitMove(null);
     if (commit && changed) commitRef.current(final);
   }, [settleFor]);
+
+  /** Let go of the lifted item with no drop and no glide: another list takes it. */
+  const handOff = useCallback((): DragCarry | null => {
+    const d = drag.current;
+    if (!d || !d.started) return null;
+    drag.current = null;
+    if (d.raf) cancelAnimationFrame(d.raf);
+    const el = els.current.get(d.id);
+    let grabX = 0;
+    let grabY = 0;
+    if (el) {
+      const r = unscaledRect(el);
+      grabX = d.x - r.left;
+      grabY = d.y - r.top;
+      el.style.translate = '';
+      el.style.scale = '';
+      el.style.zIndex = '';
+      el.style.transition = '';
+    }
+    liveHandOff = null;
+    setDraggingId(null);
+    setLiveOrder(null);
+    return { id: d.id, pointerId: d.pointerId, pointerType: d.pointerType, x: d.x, y: d.y, grabX, grabY };
+  }, []);
+  const handOffRef = useRef(handOff);
+  handOffRef.current = handOff;
+
+  /** Pick up an item carried in from another list, already lifted, under the finger. */
+  const adopt = useCallback((c: DragCarry) => {
+    const el = els.current.get(c.id);
+    if (!el || drag.current) return false;
+    const d: DragState = {
+      id: c.id,
+      pointerId: c.pointerId,
+      pointerType: c.pointerType,
+      startX: c.x,
+      startY: c.y,
+      x: c.x,
+      y: c.y,
+      originLeft: c.x - c.grabX,
+      originTop: c.y - c.grabY,
+      started: true,
+      holdTimer: null,
+      pressTimer: null,
+      scroller: scrollParent(el),
+      raf: null,
+      followUntil: performance.now() + CARRY_FOLLOW_MS,
+      followSlot: '',
+      followStill: 0,
+    };
+    drag.current = d;
+    el.style.transition = reducedMotion() ? 'none' : `box-shadow ${LIFT_MS}ms ${EASE}, background-color ${LIFT_MS}ms ${EASE}`;
+    el.style.zIndex = '60';
+    el.style.scale = reducedMotion() ? '' : String(liftScale);
+    document.documentElement.style.userSelect = 'none';
+    place();
+    measure();
+    setDraggingId(c.id);
+    setLiveOrder(idsRef.current);
+    liveHandOff = () => handOffRef.current();
+    emitMove({ id: c.id, x: c.x, y: c.y, el });
+    d.raf = requestAnimationFrame(tick);
+    return true;
+  }, [liftScale, measure, place, tick]);
+
+  // A carried item landed in this list: take the press over.
+  useLayoutEffect(() => {
+    const pending = pendingCarry;
+    if (!pending || disabled || !ids.includes(pending.carry.id)) return;
+    const el = els.current.get(pending.carry.id);
+    if (!el || (pending.scope && !pending.scope.contains(el))) return;
+    if (adopt(pending.carry)) pendingCarry = null;
+  }, [ids, disabled, adopt]);
 
   // Document-level listeners while a press is live.
   useEffect(() => {
@@ -423,7 +570,8 @@ export function useDragReorder({ ids, onCommit, onDropOutside, disabled = false,
         return;
       }
       place();
-      hitTest();
+      if (!d.followUntil) hitTest();
+      emitMove({ id: d.id, x: d.x, y: d.y, el: els.current.get(d.id) ?? null });
     };
     const onUp = (e: PointerEvent) => {
       const d = drag.current;
@@ -483,6 +631,9 @@ export function useDragReorder({ ids, onCommit, onDropOutside, disabled = false,
       pressTimer: null,
       scroller: null,
       raf: null,
+      followUntil: 0,
+      followSlot: '',
+      followStill: 0,
     };
     drag.current = d;
     if (e.pointerType !== 'mouse') {
