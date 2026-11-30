@@ -476,3 +476,6 @@ verify_jwt = false
 # and every column is read back from the API's own record of it.
 [functions.tip-record]
 verify_jwt = false
+
+[functions.playcoin-draw]
+  verify_jwt = false
