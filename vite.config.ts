@@ -4,6 +4,7 @@ import path from "path";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
 import { execSync, execFileSync } from "child_process";
 import { copyFileSync, mkdirSync, writeFileSync } from "fs";
+// @ts-expect-error plain .js module shared with the edge worker, no types
 import { ROUTE_SEGMENTS, WORKER_ASSET_ROUTES } from "./src/lib/reserved-usernames.js";
 
 /**
