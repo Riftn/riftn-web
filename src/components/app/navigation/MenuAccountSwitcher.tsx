@@ -26,9 +26,13 @@ import {
   listProfiles,
   currentProfileId,
   canAddProfile,
+  readLiveTeamSession,
   PROFILES_CHANGED_EVENT,
   type StoredProfile,
 } from '@/lib/profiles';
+import { getTeam, type TeamMembershipRow } from '@/lib/api/dehub/team';
+import { switchIntoTeam } from '@/lib/team-session';
+import TeamIcon from '@/components/ui/cut-icons/team';
 
 /** Faces shown in the pill besides your own. */
 const MAX_OTHERS = 2;
@@ -66,6 +70,17 @@ export function MenuAccountSwitcher({ onNavigate, trigger, side, align = 'end' }
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [removeTarget, setRemoveTarget] = useState<StoredProfile | null>(null);
+  // Accounts this person helps run (Settings, Team) that are not saved here yet.
+  const [teams, setTeams] = useState<TeamMembershipRow[]>([]);
+
+  useEffect(() => {
+    if (!open || !auth?.isAuthenticated || readLiveTeamSession()) return;
+    let cancelled = false;
+    getTeam()
+      .then((overview) => { if (!cancelled) setTeams(overview.teams.filter((m) => m.status === 'active')); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [open, auth?.isAuthenticated]);
 
   useEffect(() => {
     const sync = () => {
@@ -102,6 +117,19 @@ export function MenuAccountSwitcher({ onNavigate, trigger, side, align = 'end' }
   };
 
   const rows = me ? [me, ...others] : others;
+  const unsavedTeams = teams.filter((m) => !profiles.some((p) => p.team && p.address.toLowerCase() === m.owner.address.toLowerCase()));
+
+  const openTeam = async (owner: string) => {
+    if (busy || !auth?.switchToProfile) return;
+    setBusy(true);
+    try {
+      setOpen(false);
+      onNavigate?.();
+      await switchIntoTeam(owner, { address: user?.address, username: user?.username }, auth.switchToProfile);
+    } catch {
+      setBusy(false);
+    }
+  };
 
   return (
     <Popover open={open} onOpenChange={(nextOpen) => {
@@ -165,10 +193,11 @@ export function MenuAccountSwitcher({ onNavigate, trigger, side, align = 'end' }
                 <Face address={profile.address} path={profile.avatarPath} name={label(profile)} className="h-8 w-8 flex-shrink-0 rounded-full" />
                 <span className="min-w-0 flex-1">
                   <SavedProfileName profile={profile} className="font-medium text-white" />
-                  {(profile.username || (!profile.session && !isActive)) && (
+                  {(profile.username || profile.team || (!profile.session && !isActive)) && (
                     <span className="block truncate text-[12px] text-zinc-500">
                       {[
                         profile.username && `@${profile.username}`,
+                        profile.team && t('teamAccess.switcherTeam', 'Team'),
                         !profile.session && !isActive && t('settings.profileSignedOut', 'sign in to switch'),
                       ].filter(Boolean).join(' · ')}
                     </span>
@@ -191,6 +220,25 @@ export function MenuAccountSwitcher({ onNavigate, trigger, side, align = 'end' }
             </div>
           );
         })}
+        {unsavedTeams.map((membership) => (
+          <button
+            key={`team-${membership.owner.address}`}
+            type="button"
+            data-menu-team-account
+            onClick={() => void openTeam(membership.owner.address)}
+            disabled={busy}
+            className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left text-sm text-zinc-200 transition-colors hover:bg-white/5 disabled:opacity-50"
+          >
+            <Face address={membership.owner.address} path={membership.owner.avatarImageUrl} name={membership.owner.displayName || membership.owner.username || ''} className="h-8 w-8 flex-shrink-0 rounded-full" />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-medium text-white">{membership.owner.displayName || membership.owner.username}</span>
+              <span className="block truncate text-[12px] text-zinc-500">
+                {[membership.owner.username && `@${membership.owner.username}`, t('teamAccess.switcherTeam', 'Team')].filter(Boolean).join(' · ')}
+              </span>
+            </span>
+            <TeamIcon className="h-4 w-4 flex-shrink-0 text-zinc-400" />
+          </button>
+        ))}
         {canAddProfile(profiles) && (
           <button
             type="button"

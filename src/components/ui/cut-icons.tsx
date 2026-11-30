@@ -95,6 +95,7 @@ export { default as Eye } from "./cut-icons/visibility";
 export { default as EyeOff } from "./cut-icons/hidden";
 export { default as UserPlus } from "./cut-icons/add-account";
 export { default as SwitchAccounts } from "./cut-icons/switch-accounts";
+export { default as Team } from "./cut-icons/team";
 export { default as LogOut } from "./cut-icons/sign-out";
 export { default as Languages } from "./cut-icons/language";
 export { default as Moon } from "./cut-icons/appearance";
