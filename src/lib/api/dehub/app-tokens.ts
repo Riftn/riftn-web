@@ -47,6 +47,17 @@ export function getAppTokenPreview(): Promise<AppTokenPreviewData> {
   return apiCall<AppTokenPreviewData>('/api/app-tokens/preview', { requiresAuth: true });
 }
 
+export interface AppTokenStakingStats {
+  symbol: string;
+  /** Decimal string, everyone's staked tokens. */
+  totalStaked: string;
+  stakers: number;
+}
+
+export function getAppTokenStakingStats(): Promise<AppTokenStakingStats> {
+  return apiCall<AppTokenStakingStats>('/api/app-tokens/staking/stats');
+}
+
 export interface AppTokenStakeRequest {
   direction: 'stake' | 'unstake';
   amount: string;
