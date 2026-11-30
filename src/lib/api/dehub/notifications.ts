@@ -33,6 +33,8 @@ export type NotificationType =
   | 'username_offer_declined'
   | 'fraction_purchased'
   | 'fraction_gift'
+  | 'card_trade'
+  | 'card_set'
   | 'story_like'
   | 'story_mention'
   | 'story_comment'

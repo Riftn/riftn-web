@@ -1,44 +1,112 @@
 /**
- * Profile Fractions Panel
- * =======================
- * The Fractions tab on a profile.
+ * Profile Cards Panel
+ * ===================
+ * The Cards tab on a profile (route key `fractions`): every post this account
+ * holds fractions of, drawn as a trading card.
  *
- * The tab has always existed and has always rendered a hardcoded "Fraction
- * holdings will appear here" — a promise with nothing behind it. It now shows
- * the real positions, read off the collection contract, and on your own
- * profile each one is a shortcut into selling it.
+ * - Rarity comes from how many of the post's fractions are out in the world,
+ *   so a post with 8 out is Legendary and one with 600 out is Common.
+ * - A creator's posts with fractions out make up their set. Holding one card
+ *   of each earns the set badge, shown at the top.
+ * - On someone else's profile every card has Trade: offer one of yours for
+ *   it, card for card, no money. On your own, every card keeps Sell, and your
+ *   trades (offers to you, offers you sent) sit above the cards.
+ *
+ * Holdings, rarity and sets come from the API (riftn-backend src/cards), which
+ * reads every balance on-chain.
  */
 
-import { useState } from 'react';
+import { useContext, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Loader2, Tag } from 'lucide-react';
+import { ArrowLeftRight, Award, Loader2, Tag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { FractionThumb } from './FractionThumb';
-import { useAuth } from '@/contexts/AuthContext';
-import { useFractionPortfolio, livePositions, type PortfolioPosition } from '@/hooks/use-fraction-portfolio';
-import { TOTAL_FRACTIONS } from '@/hooks/use-fraction-marketplace';
+import { AuthContext } from '@/contexts/AuthContext';
+import { useCardBinder } from '@/hooks/use-card-binder';
+import { formatCount } from '@/lib/format-count';
+import { CoAuthorFace } from '@/components/app/cards/CoAuthorByline';
+import { TradingCard, personName } from '@/components/app/cards-game/TradingCard';
+import { CardTradeDrawer } from '@/components/app/cards-game/CardTradeDrawer';
+import { CardTradesList } from '@/components/app/cards-game/CardTradesList';
+import type { CardBinder, CardPerson, CardSetData, CardTrade, TradingCardData } from '@/lib/cards/cards';
 import { SellFractionsDrawer } from './SellFractionsDrawer';
 import fractions3dIcon from '@/assets/icons/fractions-3d-icon.webp';
 
 interface ProfileFractionsPanelProps {
   profileAddress: string | undefined;
+  /** The profile's handle, for "Offer trade to @name". */
+  profileName?: string;
+  /** State gallery: fixed cards and trades instead of the API. */
+  preview?: { binder: CardBinder; own: boolean; trades?: CardTrade[] };
 }
 
-export function ProfileFractionsPanel({ profileAddress }: ProfileFractionsPanelProps) {
-  const { t } = useTranslation();
-  const { walletAddress } = useAuth();
-  const navigate = useNavigate();
-  const [selling, setSelling] = useState<PortfolioPosition | null>(null);
-  const [shelf, setShelf] = useState<'all' | 'created' | 'collected'>('all');
+const face = (p: CardPerson) => ({
+  address: p.address,
+  username: p.username ?? undefined,
+  displayName: p.displayName ?? undefined,
+  avatarImageUrl: p.avatarImageUrl ?? undefined,
+});
 
-  const { data: allPositions = [], isLoading } = useFractionPortfolio(profileAddress);
-  const everything = livePositions(allPositions);
-  const created = everything.filter((p) => p.isCreator);
-  const collected = everything.filter((p) => !p.isCreator);
-  const positions = shelf === 'created' ? created : shelf === 'collected' ? collected : everything;
-  const isOwnProfile =
-    !!profileAddress && profileAddress.toLowerCase() === walletAddress?.toLowerCase();
+function SetRow({ set, active, onPick }: { set: CardSetData; active: boolean; onPick: () => void }) {
+  const { t } = useTranslation();
+  const pct = Math.round((set.held / Math.max(1, set.size)) * 100);
+  return (
+    <button
+      type="button"
+      onClick={onPick}
+      aria-pressed={active}
+      data-card-set
+      data-complete={set.complete ? 'true' : undefined}
+      className="flex w-full items-center gap-3 rounded-[10px] px-1 py-2 text-left transition-colors [@media(hover:hover)]:hover:bg-white/5"
+    >
+      <CoAuthorFace user={face(set.creator)} className="h-9 w-9 shrink-0" />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2">
+          <p className="truncate text-sm font-semibold text-white">
+            {t('cards.setOf', { name: personName(set.creator), defaultValue: "{{name}}'s set" })}
+          </p>
+          {set.complete && (
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-white px-1.5 py-0.5 text-[10px] font-semibold text-black" data-keep-white>
+              <Award className="h-3 w-3" />
+              {t('cards.complete', { defaultValue: 'Complete' })}
+            </span>
+          )}
+        </div>
+        <div className="mt-1.5 flex items-center gap-2">
+          <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/10">
+            <div className="h-full rounded-full bg-white transition-[width] duration-300" style={{ width: `${pct}%` }} />
+          </div>
+          <span className="shrink-0 text-xs tabular-nums text-zinc-400">
+            {t('cards.setProgress', { held: formatCount(set.held), size: formatCount(set.size), defaultValue: '{{held}} of {{size}}' })}
+          </span>
+        </div>
+      </div>
+      {active && <span className="shrink-0 text-xs font-medium text-white">{t('cards.showing', { defaultValue: 'Showing' })}</span>}
+    </button>
+  );
+}
+
+export function ProfileFractionsPanel({ profileAddress, profileName, preview }: ProfileFractionsPanelProps) {
+  const { t } = useTranslation();
+  const auth = useContext(AuthContext);
+  const walletAddress = auth?.walletAddress ?? null;
+  const isAuthenticated = !!auth?.isAuthenticated;
+  const navigate = useNavigate();
+  const [selling, setSelling] = useState<TradingCardData | null>(null);
+  const [trading, setTrading] = useState<TradingCardData | null>(null);
+  const [shelf, setShelf] = useState<'all' | 'created' | 'collected'>('all');
+  const [setFilter, setSetFilter] = useState<string | null>(null);
+
+  const live = useCardBinder(preview ? null : profileAddress);
+  const data = preview?.binder ?? live.data;
+  const { isLoading, isError, refetch } = preview ? { isLoading: false, isError: false, refetch: () => undefined } : live;
+  const isOwnProfile = preview ? preview.own : !!profileAddress && profileAddress.toLowerCase() === walletAddress?.toLowerCase();
+  const everything = useMemo(() => data?.cards ?? [], [data]);
+  const created = everything.filter((c) => c.isCreator);
+  const collected = everything.filter((c) => !c.isCreator);
+  const shelved = shelf === 'created' ? created : shelf === 'collected' ? collected : everything;
+  const activeSet = setFilter ? data?.sets.find((s) => `${s.chainId}:${s.creator.address}` === setFilter) ?? null : null;
+  const cards = activeSet ? everything.filter((c) => c.chainId === activeSet.chainId && activeSet.tokenIds.includes(c.tokenId)) : shelved;
 
   if (isLoading) {
     return (
@@ -48,19 +116,32 @@ export function ProfileFractionsPanel({ profileAddress }: ProfileFractionsPanelP
     );
   }
 
+  if (isError) {
+    return (
+      <div className="text-center py-16 px-4">
+        <p className="text-white/60 text-sm">{t('fractions.loadFailed', { defaultValue: 'Could not load fractions' })}</p>
+        <Button variant="secondary" className="mt-4" onClick={() => refetch()}>
+          {t('common.retry', { defaultValue: 'Retry' })}
+        </Button>
+      </div>
+    );
+  }
+
   if (everything.length === 0) {
     return (
       <div className="text-center py-16 px-4">
+        {isOwnProfile && <div className="mb-6 text-left"><CardTradesList preview={preview?.trades} /></div>}
         <img src={fractions3dIcon} alt={t('fractions.title')} className="w-16 h-16 mx-auto mb-3 opacity-60" />
-        <p className="text-white/60 text-sm font-medium">{t('fractions.noFractionsYet')}</p>
-        <p className="text-white/35 text-xs mt-1 max-w-xs mx-auto">
-          {t(isOwnProfile ? 'fractions.profileEmptyOwn' : 'fractions.profileEmptyOther')}
+        <p className="text-white/60 text-sm font-medium">{t('cards.emptyTitle', { defaultValue: 'No cards yet' })}</p>
+        <p className="text-white/50 text-xs mt-1 max-w-xs mx-auto">
+          {t(isOwnProfile ? 'cards.emptyOwn' : 'cards.emptyOther', {
+            defaultValue: isOwnProfile
+              ? 'Every fraction you hold becomes a trading card. Buy one on the market to start your collection.'
+              : 'Cards show up here when they hold fractions of a post.',
+          })}
         </p>
         {isOwnProfile && (
-          <Button
-            onClick={() => navigate('/app/fractions')}
-            className="mt-4 bg-white/10 hover:bg-white/20 text-white border border-white/20"
-          >
+          <Button onClick={() => navigate('/app/fractions')} variant="secondary" className="mt-4">
             {t('fractions.browseTheMarket')}
           </Button>
         )}
@@ -68,25 +149,66 @@ export function ProfileFractionsPanel({ profileAddress }: ProfileFractionsPanelP
     );
   }
 
-  const totalHeld = positions.reduce((sum, p) => sum + p.balance, 0);
+  const sets = data?.sets ?? [];
+  const badges = data?.badges ?? [];
+  const canTrade = !isOwnProfile && (!!preview || (!!isAuthenticated && !!walletAddress));
 
   return (
-    <div className="p-3 space-y-3">
+    <div className="p-3 space-y-4" data-card-binder>
       {selling && (
         <SellFractionsDrawer
           tokenId={selling.tokenId}
           chainId={selling.chainId}
-          post={{
-            title: selling.title || undefined,
-            imageUrl: selling.imageUrl || undefined,
-            type: selling.postType || undefined,
-          }}
+          post={{ title: selling.title || undefined, imageUrl: selling.imageUrl || undefined, type: selling.postType || undefined }}
           open
           onOpenChange={(v) => { if (!v) setSelling(null); }}
         />
       )}
+      <CardTradeDrawer want={trading} owner={profileAddress || ''} ownerName={profileName} onClose={() => setTrading(null)} />
 
-      {created.length > 0 && collected.length > 0 && (
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <p className="text-xs text-zinc-400">
+          {t('cards.cardCount', { count: everything.length, value: formatCount(everything.length), defaultValue: '{{value}} cards' })}
+          {sets.length > 0 && (
+            <>
+              {' · '}
+              {t('cards.setsComplete', {
+                count: badges.length,
+                value: formatCount(badges.length),
+                defaultValue: '{{value}} sets complete',
+              })}
+            </>
+          )}
+        </p>
+        {badges.length > 0 && (
+          <div className="flex flex-wrap gap-1.5" data-card-badges>
+            {badges.slice(0, 6).map((b) => (
+              <span
+                key={`${b.chainId}:${b.creator.address}`}
+                title={t('cards.badgeTitle', { name: personName(b.creator), defaultValue: "Completed {{name}}'s set" })}
+                className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/5 px-1.5 py-0.5 text-[11px] font-medium text-white"
+              >
+                <Award className="h-3 w-3" />
+                {personName(b.creator)}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {isOwnProfile && <CardTradesList preview={preview?.trades} />}
+
+      {sets.length > 0 && (
+        <section className="flex flex-col" data-card-sets>
+          <h3 className="text-sm font-semibold text-white">{t('cards.setsTitle', { defaultValue: 'Sets' })}</h3>
+          {sets.slice(0, 6).map((s) => {
+            const key = `${s.chainId}:${s.creator.address}`;
+            return <SetRow key={key} set={s} active={setFilter === key} onPick={() => setSetFilter((v) => (v === key ? null : key))} />;
+          })}
+        </section>
+      )}
+
+      {!activeSet && created.length > 0 && collected.length > 0 && (
         <div className="flex gap-2" role="tablist" data-fraction-shelves>
           {([
             ['all', t('collect.shelfAll', { defaultValue: 'All' })],
@@ -109,58 +231,40 @@ export function ProfileFractionsPanel({ profileAddress }: ProfileFractionsPanelP
         </div>
       )}
 
-      <p className="text-xs text-white/40">
-        {t('fractions.fractionCount', { count: totalHeld })}{' '}
-        {t('fractions.acrossPosts', { count: positions.length })}
-      </p>
-
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        {positions.map((position) => {
-          return (
-            <div
-              key={`${position.chainId}-${position.tokenId}`}
-              className="rounded-xl border border-white/10 bg-white/5 overflow-hidden"
+        {cards.map((card) => (
+          <div key={`${card.chainId}-${card.tokenId}`} className="flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={() => navigate(`/app/post/${card.tokenId}/info`)}
+              className="block w-full rounded-xl text-left transition-transform active:scale-[0.97]"
             >
-              <button
-                onClick={() => navigate(`/app/post/${position.tokenId}/info`)}
-                className="w-full text-left"
-              >
-                <div className="aspect-square bg-white/5 relative overflow-hidden">
-                  <FractionThumb
-                    tokenId={String(position.tokenId)}
-                    imageUrl={position.imageUrl}
-                    title={position.title}
-                    postType={position.postType}
-                    width={300}
-                  />
-                  <span data-on-media className="absolute top-2 left-2 text-[10px] font-semibold bg-black/70 text-white/90 px-1.5 py-0.5 rounded backdrop-blur-sm">
-                    {position.balance} / {TOTAL_FRACTIONS}
-                  </span>
-                </div>
-                <div className="p-2.5 pb-1.5">
-                  <h3 className="text-xs font-medium text-white truncate">
-                    {position.title || t('fractions.postNumber', { id: position.tokenId })}
-                  </h3>
-                  <p className="text-[11px] text-zinc-400">
-                    {t('fractions.pctOfPost', { pct: position.percentage.toFixed(1) })}
-                  </p>
-                </div>
-              </button>
-              {isOwnProfile && (
-                <div className="px-2.5 pb-2.5">
-                  <Button
-                    size="sm"
-                    onClick={() => setSelling(position)}
-                    className="w-full bg-white/10 hover:bg-white/20 text-white border border-white/20 text-[11px] h-7"
-                  >
-                    <Tag className="w-3 h-3 mr-1" />
-                    {t('fractions.sell')}
-                  </Button>
-                </div>
-              )}
-            </div>
-          );
-        })}
+              <TradingCard {...card} count={card.balance} />
+            </button>
+            {isOwnProfile ? (
+              <Button size="sm" variant="secondary" onClick={() => setSelling(card)} className="h-8 w-full rounded-lg text-xs">
+                <Tag className="w-3.5 h-3.5 mr-1.5" />
+                {t('fractions.sell')}
+              </Button>
+            ) : canTrade ? (
+              <Button size="sm" variant="secondary" onClick={() => setTrading(card)} className="h-8 w-full rounded-lg text-xs" data-card-trade-button>
+                <ArrowLeftRight className="w-3.5 h-3.5 mr-1.5" />
+                {t('cards.trade', { defaultValue: 'Trade' })}
+              </Button>
+            ) : null}
+          </div>
+        ))}
+        {activeSet?.missing.map((m) => (
+          <button
+            key={`missing-${m.tokenId}`}
+            type="button"
+            onClick={() => navigate(`/app/post/${m.tokenId}/info`)}
+            className="block w-full rounded-xl text-left"
+            aria-label={t('cards.missingCard', { defaultValue: 'Missing from the set' })}
+          >
+            <TradingCard {...m} creator={activeSet.creator} rarity={null} missing />
+          </button>
+        ))}
       </div>
     </div>
   );

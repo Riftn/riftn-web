@@ -235,7 +235,7 @@ export const syncOrder = (orderHash: string, txHash?: string) =>
 
 // ─── Wallet steps ────────────────────────────────────────────────────────
 
-async function counterOf(address: string, chainId: number): Promise<string> {
+export async function counterOf(address: string, chainId: number): Promise<string> {
   const counter = await readContract<bigint>(SEAPORT_ADDRESS, SEAPORT_IFACE, 'getCounter', [address], chainId as ChainId);
   return counter.toString();
 }
@@ -259,7 +259,7 @@ export async function ensureTokenAllowance(token: string, owner: string, amount:
   await tx.wait();
 }
 
-async function signOrder(components: OrderComponents, chainId: number): Promise<string> {
+export async function signOrder(components: OrderComponents, chainId: number): Promise<string> {
   await ensureSignerOnChain(chainId as ChainId);
   if (isSmartWalletSession()) {
     const { provider } = await getActiveProvider(chainId);
