@@ -4292,6 +4292,17 @@ html[data-system-tone="light"] [data-vaul-drawer] nav > .border-white\/10,
 html[data-system-tone="light"] [data-menu-footer] {
   border-color: var(--hairline) !important;
 }
+/* A held tile waiting at the side of the menu: the arrow nudges toward the
+   next tab. On light themes the glow and arrow are ink, not white. */
+@keyframes menu-edge-nudge-l { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-3px); } }
+@keyframes menu-edge-nudge-r { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
+html:is([data-theme="light"], [data-system-tone="light"]) [data-menu-edge] {
+  --tw-gradient-from: rgb(17 17 20 / 0.12) var(--tw-gradient-from-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), transparent var(--tw-gradient-to-position) !important;
+}
+html:is([data-theme="light"], [data-system-tone="light"]) [data-menu-edge] svg {
+  color: var(--ink) !important;
+}
 /* The unread count keeps white on red. */
 html[data-theme="light"] [data-menu-badge] {
   color: #ffffff !important;

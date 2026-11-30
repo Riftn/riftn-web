@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { House } from 'lucide-react';
+import { House, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { LucideIcon } from 'lucide-react';
@@ -23,6 +23,7 @@ import { defaultMenuGroupOf } from './menu-groups';
 import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 import { MENU_GROUP_MOVES_PREF_KEY, isMenuGroupId, moveMenuTile, useMenuGroupMoves, writeMenuGroupMoves } from '@/lib/menu-group-moves';
 import { MENU_FAVORITES_PREF_KEY, toggleMenuFavorite, writeMenuFavorites } from '@/lib/menu-favorites';
+import { MENU_GROUP_ORDER_PREF_KEY, useMenuGroupOrder, writeMenuGroupOrder } from '@/lib/menu-group-order';
 
 const DEFAULT_MENU_IDS = NAV_ITEMS.map(navItemId);
 
@@ -140,7 +141,7 @@ interface MobileMenuGridProps {
   onNavigate: () => void;
   /** 3 = big tiles (tabs and folders layouts), 4 = the classic grid. */
   columns?: 3 | 4;
-  /** The "hold and drag" line under the grid; one per menu, not per group. */
+  /** The Reset chip under the grid, once rearranged; one per menu, not per group. */
   showHint?: boolean;
   /** Part of a grouped menu: tiles can be dropped on another group. */
   moveHint?: boolean;
@@ -148,7 +149,7 @@ interface MobileMenuGridProps {
   favorites?: boolean;
 }
 
-export function MobileMenuGrid({ items, searching = false, currentPath, notificationCount, messageCount, onNavigate, columns = 4, showHint = true, moveHint = false, favorites = false }: MobileMenuGridProps) {
+export function MobileMenuGrid({ items, searching = false, currentPath, notificationCount, messageCount, onNavigate, columns = 4, showHint = true, favorites = false }: MobileMenuGridProps) {
   const big = columns === 3;
   const { t } = useTranslation();
   const onHome = isHomePath(currentPath);
@@ -274,24 +275,16 @@ export function MobileMenuGrid({ items, searching = false, currentPath, notifica
             <House className="size-4" />{t(pins.includes(draggingId) ? 'communities.unpin' : 'communities.pin')} · {t('nav.home')}
           </span>
         </div>, document.body)}
-      {draggingId && moveHint && createPortal(
-        <div role="status" className="pointer-events-none fixed inset-x-0 bottom-0 z-[10000] flex justify-center pb-[calc(env(safe-area-inset-bottom)+16px)]">
-          <span className="rounded-full bg-background px-4 py-2 text-[13px] font-semibold text-foreground shadow-lg">
-            {t('nav.moveGroupHint', { defaultValue: 'Drop on another tab to move it there' })}
-          </span>
-        </div>, document.body)}
       <nav className={cn('grid gap-2', big ? 'grid-cols-3' : 'grid-cols-4')} data-menu-reorder={draggingId ? 'dragging' : 'idle'}>
         {order.map((id) => byId.get(id)).filter((item): item is NavItem => !!item).map(renderNavTile)}
       </nav>
-      {!searching && showHint && (
-        <p data-menu-reorder-hint className="mt-3 flex items-center justify-center gap-1 px-2 text-center text-[13px] leading-[1.35] text-zinc-500">
-          <span>{t('nav.reorderHint', { defaultValue: 'Hold and drag any icon to rearrange' })}</span>
-          {customised && (
-            <button type="button" onClick={onReset} className="-my-3 flex-none px-2 py-3 font-semibold text-zinc-300 underline-offset-2 hover:underline">
-              {t('nav.reorderReset', { defaultValue: 'Reset' })}
-            </button>
-          )}
-        </p>
+      {!searching && showHint && customised && (
+        <div data-menu-edit-actions className="mt-3 flex justify-center">
+          <button type="button" data-kit-chip data-menu-reset onClick={onReset}>
+            <RotateCcw aria-hidden className="size-4" strokeWidth={2} />
+            {t('nav.reorderReset', { defaultValue: 'Reset' })}
+          </button>
+        </div>
       )}
     </>
   );
@@ -300,29 +293,20 @@ export function MobileMenuGrid({ items, searching = false, currentPath, notifica
 const liftedClass = 'bg-white/[0.16] border-white/30 shadow-[0_12px_28px_rgba(0,0,0,0.45)]';
 
 /**
- * The "hold and drag" line with its Reset, for a layout made of several grids
- * (lib/menu-layout), where each grid would otherwise print its own copy.
+ * Whether the person rearranged the grouped menu (tile order, tiles moved to
+ * another tab, tab order), and Reset: every tile and tab back in place.
  */
-export function MenuReorderHint() {
-  const { t } = useTranslation();
+export function useMenuReset() {
   const { customised: reordered, reset: resetOrder } = useNavOrderEditor('menu', DEFAULT_MENU_IDS);
   const moves = useMenuGroupMoves();
+  const groupOrder = useMenuGroupOrder();
   const prefs = useUserPreferences();
   const moved = Object.keys(moves).length > 0;
-  const customised = reordered || moved;
-  // Reset puts every tile back in its own group and order.
+  const tabsMoved = groupOrder.length > 0;
   const reset = () => {
     resetOrder();
     if (moved) { writeMenuGroupMoves({}); prefs?.setPref(MENU_GROUP_MOVES_PREF_KEY, {}); }
+    if (tabsMoved) { writeMenuGroupOrder([]); prefs?.setPref(MENU_GROUP_ORDER_PREF_KEY, []); }
   };
-  return (
-    <p data-menu-reorder-hint className="mt-3 flex items-center justify-center gap-1 px-2 text-center text-[13px] leading-[1.35] text-zinc-500">
-      <span>{t('nav.reorderHintGroups', { defaultValue: 'Hold and drag any icon to rearrange, or onto another tab to move it' })}</span>
-      {customised && (
-        <button type="button" onClick={reset} className="-my-3 flex-none px-2 py-3 font-semibold text-zinc-300 underline-offset-2 hover:underline">
-          {t('nav.reorderReset', { defaultValue: 'Reset' })}
-        </button>
-      )}
-    </p>
-  );
+  return { customised: reordered || moved || tabsMoved, reset };
 }
