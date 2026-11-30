@@ -3312,7 +3312,12 @@
     },
     "earlySupporter": {
       "chip": "Vroege supporter",
-      "title": "Vroege supporter: {{value}} van hun verzoeken zijn live"
+      "title": "Vroege supporter: {{value}} van hun verzoeken zijn live",
+      "top": "Top supporters",
+      "shipped": "{{value}} live",
+      "place1": "1e",
+      "place2": "2e",
+      "place3": "3e"
     },
     "voiceHold": "Houd vast om te praten",
     "voiceLetGo": "Laat los om toe te voegen",

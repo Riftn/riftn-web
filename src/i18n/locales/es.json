@@ -3123,7 +3123,12 @@
     },
     "earlySupporter": {
       "chip": "Apoyo temprano",
-      "title": "Apoyo temprano: {{value}} de sus solicitudes ya salieron"
+      "title": "Apoyo temprano: {{value}} de sus solicitudes ya salieron",
+      "top": "Mejores colaboradores",
+      "shipped": "{{value}} publicadas",
+      "place1": "1.º",
+      "place2": "2.º",
+      "place3": "3.º"
     },
     "voiceHold": "Mantén para hablar",
     "voiceLetGo": "Suelta para añadir",
