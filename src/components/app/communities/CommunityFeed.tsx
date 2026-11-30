@@ -115,7 +115,7 @@ export function CommunityFeed({ communityId, wallet, canModerate, communitySlug,
         {Array.from({ length: 3 }).map((_, i) => (
           <div key={i} className="rounded-xl bg-white/[0.04] p-4 space-y-3">
             <div className="flex items-center gap-2">
-              <Skeleton className="w-8 h-8 rounded-full bg-white/[0.06]" />
+              <Skeleton className="w-8 h-8 rounded-avatar bg-white/[0.06]" />
               <Skeleton className="h-4 w-24 bg-white/[0.06]" />
             </div>
             <Skeleton className="h-16 w-full bg-white/[0.06]" />

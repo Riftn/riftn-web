@@ -1,6 +1,7 @@
 /**
  * Market activity: everything happening on the NFT and Fractions market,
- * newest first, with who did it. One server list (api /market/activity) so
+ * plus every payment (tips, sends, unlocks, staking...), newest first, with
+ * who did it. One server list (api /market/activity) so
  * every kind of event reads the same way on web and app.
  */
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -18,7 +19,15 @@ export type MarketActivityVerb =
   | 'auctioned'
   | 'won'
   | 'dropped'
-  | 'minted';
+  | 'minted'
+  | 'tipped'
+  | 'sentTokens'
+  | 'unlocked'
+  | 'staked'
+  | 'unstaked'
+  | 'earnedBounty'
+  | 'boughtUsername'
+  | 'boughtAccount';
 
 export interface MarketActivityPerson {
   address: string;
@@ -41,7 +50,8 @@ export interface MarketActivityItem {
 export interface MarketActivityEvent {
   id: string;
   verb: MarketActivityVerb;
-  market: 'fractions' | 'nft';
+  /** wallet = tips, sends, unlocks, staking, bounties and name/account sales. */
+  market: 'fractions' | 'nft' | 'wallet';
   at: string;
   actor: MarketActivityPerson;
   other: MarketActivityPerson | null;
@@ -62,10 +72,10 @@ export const MARKET_ACTIVITY_PAGE = 20;
 
 export function useMarketActivity(pageSize = MARKET_ACTIVITY_PAGE) {
   return useInfiniteQuery({
-    queryKey: ['market-activity', pageSize],
+    queryKey: ['market-activity', 'all', pageSize],
     initialPageParam: null as string | null,
     queryFn: ({ pageParam }) =>
-      apiCall<Page>('/api/market/activity', { params: { limit: pageSize, before: pageParam ?? undefined } }),
+      apiCall<Page>('/api/market/activity', { params: { all: 1, limit: pageSize, before: pageParam ?? undefined } }),
     getNextPageParam: (last) => last.nextBefore ?? undefined,
     staleTime: 20_000,
   });

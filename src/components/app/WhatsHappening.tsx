@@ -323,8 +323,8 @@ export const WhatsHappening = memo(function WhatsHappening({ showCountrySelector
                   onClick={() => navigate(`/app/post/${stream.id}`, { state: { fromFeed: true } })}
                   className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl hover:bg-zinc-800/60 transition-colors group text-left"
                 >
-                  <LiveRipple live size="sm" className="rounded-lg">
-                    <div className="w-8 h-8 rounded-lg bg-red-500/20 flex items-center justify-center shrink-0 overflow-hidden">
+                  <LiveRipple live size="sm" className="rounded-avatar">
+                    <div className="w-8 h-8 rounded-avatar bg-red-500/20 flex items-center justify-center shrink-0 overflow-hidden">
                       {stream.avatar ? (
                         <img src={stream.avatar} alt="" className="w-full h-full object-cover" loading="lazy" />
                       ) : (

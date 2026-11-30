@@ -157,8 +157,8 @@ export function Highlight({ text, query }: { text: string; query: string }) {
 function Face({ person, className = 'h-8 w-8' }: { person: Pick<ChatSearchPerson, 'address' | 'name' | 'avatarUrl'>; className?: string }) {
   return (
     <Avatar className={`${className} flex-shrink-0 rounded-lg`}>
-      <AvatarImage src={buildAvatarUrl(person.address, person.avatarUrl) || undefined} className="rounded-lg object-cover" />
-      <AvatarFallback className="rounded-lg bg-zinc-700 text-xs font-semibold text-white">{person.name.slice(0, 1).toUpperCase()}</AvatarFallback>
+      <AvatarImage src={buildAvatarUrl(person.address, person.avatarUrl) || undefined} className="object-cover" />
+      <AvatarFallback className="bg-zinc-700 text-xs font-semibold text-white">{person.name.slice(0, 1).toUpperCase()}</AvatarFallback>
     </Avatar>
   );
 }
@@ -349,7 +349,7 @@ export function ChatSearchPanel({ text, person, search, signedIn, activeId, onSi
           ) : waiting ? (
             [...Array(6)].map((_, i) => (
               <div key={i} className="flex items-center gap-3 px-4 py-2">
-                <Skeleton className="h-8 w-8 flex-shrink-0 rounded-lg bg-zinc-800" />
+                <Skeleton className="h-8 w-8 flex-shrink-0 rounded-avatar bg-zinc-800" />
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <Skeleton className="h-3 w-28 bg-zinc-800" />
                   <Skeleton className="h-3 w-16 bg-zinc-800" />
@@ -364,7 +364,7 @@ export function ChatSearchPanel({ text, person, search, signedIn, activeId, onSi
       ) : waiting ? (
         [...Array(5)].map((_, i) => (
           <div key={i} className="flex gap-3 px-4 py-2.5">
-            <Skeleton className="h-8 w-8 flex-shrink-0 rounded-lg bg-zinc-800" />
+            <Skeleton className="h-8 w-8 flex-shrink-0 rounded-avatar bg-zinc-800" />
             <div className="min-w-0 flex-1 space-y-1.5">
               <Skeleton className="h-3 w-24 bg-zinc-800" />
               <Skeleton className="h-4 w-48 bg-zinc-800" />

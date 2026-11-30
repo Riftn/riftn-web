@@ -471,7 +471,7 @@ function MobileCreatorInfo({
             <img 
               src={channelAvatar} 
               alt={channel}
-              className="w-9 h-9 rounded-md object-cover shrink-0"
+              className="w-9 h-9 rounded-avatar object-cover shrink-0"
               onError={() => setAvatarError(true)}
             />
           ) : (
@@ -3400,7 +3400,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
                 <TooltipTrigger asChild>
                   <button
               data-on-media
-                    className="h-8 w-8 text-white flex items-center justify-center "
+                    className="h-8 w-8 text-white flex items-center justify-center"
                     onClick={handlePictureInPicture}
                     aria-label={_copy("copy.c49677dc5ccd", { defaultValue: "Picture in picture" })}
                   >
@@ -3533,9 +3533,9 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
             }}
             className="cursor-pointer"
           >
-            <Avatar className="w-7 h-7 rounded-md">
-              {video.channelAvatar && <AvatarImage src={video.channelAvatar} className="rounded-md" />}
-              <AvatarFallback className="bg-zinc-700 text-white font-medium rounded-md text-xs">{video.channel?.[0]?.toUpperCase()}</AvatarFallback>
+            <Avatar className="w-7 h-7">
+              {video.channelAvatar && <AvatarImage src={video.channelAvatar} />}
+              <AvatarFallback className="bg-zinc-700 text-white font-medium text-xs">{video.channel?.[0]?.toUpperCase()}</AvatarFallback>
             </Avatar>
           </button>
           <div className="flex items-center gap-1">

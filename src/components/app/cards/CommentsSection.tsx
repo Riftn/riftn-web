@@ -3172,7 +3172,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, embedded = fa
                 <div className="px-3 py-2 space-y-5" aria-busy="true" data-comments-skeleton>
                   {[0.72, 0.5, 0.62].map((w, i) => (
                     <div key={i} className="flex items-start gap-3">
-                      <Skeleton className="w-8 h-8 rounded-full bg-white/[0.06] shrink-0" />
+                      <Skeleton className="w-8 h-8 rounded-avatar bg-white/[0.06] shrink-0" />
                       <div className="flex-1 space-y-2 pt-1">
                         <Skeleton className="h-3 w-24 rounded bg-white/[0.06]" />
                         <Skeleton className="h-3 rounded bg-white/[0.06]" style={{ width: `${w * 100}%` }} />
@@ -3247,9 +3247,9 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, embedded = fa
                       onClick={() => navigate(`/app/post/${post.tokenId}`)}
                       className="w-full flex items-start gap-3 p-3 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 transition-colors text-left"
                     >
-                      <Avatar className="w-9 h-9 rounded-lg flex-shrink-0">
+                      <Avatar className="w-9 h-9 flex-shrink-0">
                         {avatarUrl ? <AvatarImage src={avatarUrl} alt={displayName} /> : null}
-                        <AvatarFallback className="bg-zinc-800 text-white rounded-lg text-sm">
+                        <AvatarFallback className="bg-zinc-800 text-white text-sm">
                           {displayName[0].toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
@@ -3301,9 +3301,9 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, embedded = fa
                       }}
                       className="w-full flex items-center gap-3 p-3 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 transition-colors text-left"
                     >
-                      <Avatar className="w-10 h-10 rounded-lg">
+                      <Avatar className="w-10 h-10">
                         {avatarUrl ? <AvatarImage src={avatarUrl} alt={displayName} /> : null}
-                        <AvatarFallback className="bg-zinc-800 text-white rounded-lg text-sm">
+                        <AvatarFallback className="bg-zinc-800 text-white text-sm">
                           {displayName[0].toUpperCase()}
                         </AvatarFallback>
                       </Avatar>

@@ -110,7 +110,7 @@ export function ProposalLinkEmbed({ proposalId, path, fallback = null }: Proposa
         </div>
         )}
         <div className="mt-2 flex items-center gap-1.5 text-[11px] text-zinc-500">
-          {avatar && <img src={avatar} alt="" className="h-4 w-4 rounded-full object-cover" />}
+          {avatar && <img src={avatar} alt="" className="h-4 w-4 rounded-avatar object-cover" />}
           <span className="truncate">{author}</span>
         </div>
       </div>

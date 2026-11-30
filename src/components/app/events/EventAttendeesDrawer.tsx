@@ -173,7 +173,7 @@ export function EventAttendeesDrawer({ eventId, type, open, onOpenChange }: Even
             <div className="space-y-2 py-2">
               {[1, 2, 3].map(i => (
                 <div key={i} className="flex items-center gap-3 px-3">
-                  <Skeleton className="w-9 h-9 rounded-full bg-white/[0.06]" />
+                  <Skeleton className="w-9 h-9 rounded-avatar bg-white/[0.06]" />
                   <div className="space-y-1 flex-1">
                     <Skeleton className="h-3.5 w-24 bg-white/[0.06]" />
                     <Skeleton className="h-3 w-16 bg-white/[0.06]" />

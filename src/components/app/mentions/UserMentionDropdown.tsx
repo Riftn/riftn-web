@@ -242,9 +242,9 @@ const MentionRow = memo(function MentionRow({ user, index, selected, showHeading
               >
                 {kind === 'user' ? (
                   <>
-                    <Avatar className="w-10 h-10 flex-shrink-0 rounded-xl ring-1 ring-white/[0.06]">
+                    <Avatar className="w-10 h-10 flex-shrink-0 ring-1 ring-white/[0.06]">
                       <AvatarImage src={user.avatarUrl || undefined} className="object-cover" />
-                      <AvatarFallback className="bg-white/[0.06] text-white/50 text-sm rounded-xl">
+                      <AvatarFallback className="bg-white/[0.06] text-white/50 text-sm">
                         {(user.username || 'U').charAt(0).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
@@ -289,9 +289,9 @@ const MentionRow = memo(function MentionRow({ user, index, selected, showHeading
                   </>
                 ) : kind === 'community' ? (
                   <>
-                    <Avatar className="w-10 h-10 flex-shrink-0 rounded-xl ring-1 ring-white/[0.06]">
+                    <Avatar className="w-10 h-10 flex-shrink-0 ring-1 ring-white/[0.06]">
                       <AvatarImage src={user.avatarUrl || undefined} className="object-cover" />
-                      <AvatarFallback className="bg-white/[0.06] text-white/50 rounded-xl">
+                      <AvatarFallback className="bg-white/[0.06] text-white/50">
                         <CommunitiesIcon className="w-5 h-5" />
                       </AvatarFallback>
                     </Avatar>

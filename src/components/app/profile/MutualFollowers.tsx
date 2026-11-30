@@ -53,11 +53,11 @@ export function MutualFollowers({ profileAddress }: MutualFollowersProps) {
             <Avatar
               key={item.address}
               title={getDisplayName(item)}
-              className="w-5 h-5 !rounded-[6px] ring-1 ring-[color-mix(in_srgb,currentColor_14%,transparent)] cursor-pointer"
+              className="w-5 h-5 ring-1 ring-[color-mix(in_srgb,currentColor_14%,transparent)] cursor-pointer"
               onClick={() => handleNavigate(item)}
             >
-              {url && <AvatarImage src={url} alt={getDisplayName(item)} className="!rounded-[6px]" />}
-              <AvatarFallback className="!rounded-[6px] bg-zinc-700 text-white text-[8px] font-medium">
+              {url && <AvatarImage src={url} alt={getDisplayName(item)} />}
+              <AvatarFallback className="bg-zinc-700 text-white text-[8px] font-medium">
                 {(item.username || item.displayName || item.address).charAt(0).toUpperCase()}
               </AvatarFallback>
             </Avatar>

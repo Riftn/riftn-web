@@ -375,7 +375,7 @@ export function MembersTab({ community, membership }: MembersTabProps) {
               <div className="space-y-1.5 p-1">
                 {[0, 1, 2].map(row => (
                   <div key={row} className="flex items-center gap-3 p-2.5">
-                    <Skeleton className="w-9 h-9 rounded-full bg-white/[0.06]" />
+                    <Skeleton className="w-9 h-9 rounded-avatar bg-white/[0.06]" />
                     <div className="flex-1 space-y-1.5">
                       <Skeleton className="h-3 w-32 bg-white/[0.06]" />
                       <Skeleton className="h-2.5 w-20 bg-white/[0.06]" />

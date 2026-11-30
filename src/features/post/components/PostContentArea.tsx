@@ -555,9 +555,9 @@ export function PostContentArea({
             starts below it at every breakpoint, so text can never run behind
             the controls. */}
         <div className="flex min-h-10 items-start justify-between gap-3">
-          <Avatar className="w-10 h-10 shrink-0 rounded-xl">
-            <AvatarImage src={userAvatarUrl || undefined} className="rounded-xl" />
-            <AvatarFallback className="rounded-xl">{displayName.charAt(0).toUpperCase()}</AvatarFallback>
+          <Avatar className="w-10 h-10 shrink-0">
+            <AvatarImage src={userAvatarUrl || undefined} />
+            <AvatarFallback>{displayName.charAt(0).toUpperCase()}</AvatarFallback>
           </Avatar>
 
           {/* Schedule/Drafts buttons - top right corner */}

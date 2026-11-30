@@ -40,7 +40,7 @@ export function MinimizedAIChats({ onRestore }: MinimizedAIChatsProps) {
             <img
               src={chat.avatar || assistantAvatar}
               alt=""
-              className={`w-8 h-8 object-cover ${chat.type === 'dm' ? 'rounded-full' : 'rounded-lg'}`}
+              className="w-8 h-8 object-cover rounded-avatar"
             />
             {/* Tooltip on hover */}
             <div data-glass-tooltip className="absolute right-14 px-2 py-1 rounded-lg text-xs whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none max-w-[150px] truncate">

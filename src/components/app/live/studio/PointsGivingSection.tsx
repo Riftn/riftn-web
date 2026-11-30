@@ -107,7 +107,7 @@ export function PointsGivingSection() {
                   <img
                     src={buildAvatarUrl(g.from.address, g.from.avatarImageUrl)}
                     alt=""
-                    className="h-7 w-7 flex-none rounded-full object-cover"
+                    className="h-7 w-7 flex-none rounded-avatar object-cover"
                     loading="lazy"
                   />
                   <p className="min-w-0 flex-1 truncate text-white">

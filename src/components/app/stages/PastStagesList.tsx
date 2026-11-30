@@ -307,7 +307,7 @@ export function PastStagesList({
                         className="flex items-center gap-1.5 min-w-0 hover:text-white transition-colors cursor-pointer"
                       >
                         {avatar ? (
-                          <img src={avatar} alt="" className="w-5 h-5 rounded-md object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                          <img src={avatar} alt="" className="w-5 h-5 rounded-avatar object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
                         ) : (
                           <span className="w-5 h-5 rounded-md bg-zinc-700 flex items-center justify-center text-[9px] text-white font-medium">
                             {(space.host_username || 'A').charAt(0).toUpperCase()}

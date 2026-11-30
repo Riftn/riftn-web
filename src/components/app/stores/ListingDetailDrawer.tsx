@@ -246,9 +246,9 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
             onClick={() => { onClose(); navigate(`/app/stores/${listing.store_id}`); }}
             className="flex items-center gap-2 text-sm transition-colors text-foreground"
           >
-            <Avatar className="w-6 h-6 rounded">
+            <Avatar className="w-6 h-6">
               <AvatarImage src={listing.stores?.avatar_url || undefined} className="object-cover" alt="" />
-              <AvatarFallback className="rounded bg-white/10 text-[10px] font-bold text-foreground">
+              <AvatarFallback className="bg-white/10 text-[10px] font-bold text-foreground">
                 {(listing.stores?.name || 'S')[0].toUpperCase()}
               </AvatarFallback>
             </Avatar>

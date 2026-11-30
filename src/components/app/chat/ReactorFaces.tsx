@@ -15,7 +15,7 @@ export function ReactorFaces({ source, size = 20, max = 3 }: { source: ReactorsS
         return (
           <Avatar
             key={person.address}
-            className="rounded-full ring-2"
+            className="ring-2"
             data-reactor-face
             style={{ width: size, height: size, marginLeft: i ? -size * 0.3 : 0, zIndex: max - i }}
           >

@@ -99,7 +99,7 @@ export function ChatSearchDiscover({ query, users, usersLoading, onMessageUser, 
             {usersLoading && !users.length
               ? Array.from({ length: 5 }).map((_, i) => (
                   <div key={i} className="flex w-16 shrink-0 flex-col items-center gap-1.5">
-                    <Skeleton className="h-14 w-14 rounded-full" />
+                    <Skeleton className="h-14 w-14 rounded-avatar" />
                     <Skeleton className="h-3 w-12" />
                   </div>
                 ))
@@ -116,9 +116,9 @@ export function ChatSearchDiscover({ query, users, usersLoading, onMessageUser, 
                       title={closed ? _copy('copy.c20ed70dd868', { defaultValue: 'DMs disabled' }) : name}
                       className="flex w-16 shrink-0 flex-col items-center gap-1.5 text-[12px] text-zinc-200 disabled:opacity-40"
                     >
-                      <Avatar className="h-14 w-14 rounded-full shadow-[inset_0_0_0_1px_rgba(255,255,255,0.2),0_0_0_3px_rgba(255,255,255,0.08)]">
-                        {src && <AvatarImage src={src} alt="" className="rounded-full object-cover" />}
-                        <AvatarFallback className="rounded-full bg-zinc-700 text-lg font-semibold text-white">
+                      <Avatar className="h-14 w-14 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.2),0_0_0_3px_rgba(255,255,255,0.08)]">
+                        {src && <AvatarImage src={src} alt="" className="object-cover" />}
+                        <AvatarFallback className="bg-zinc-700 text-lg font-semibold text-white">
                           {name.charAt(0).toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
@@ -152,7 +152,7 @@ export function ChatSearchDiscover({ query, users, usersLoading, onMessageUser, 
                       />
                     )}
                     <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent to-black/80" />
-                    <span className="relative h-7 w-7 overflow-hidden rounded-lg bg-zinc-800 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.18)]">
+                    <span className="relative h-7 w-7 overflow-hidden rounded-avatar bg-zinc-800 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.18)]">
                       {c.avatar_url
                         ? <img src={storageImage(c.avatar_url, deviceWidth(56))} alt="" className="h-full w-full object-cover" />
                         : <span className="flex h-full w-full items-center justify-center text-xs font-bold text-white">{c.name.charAt(0).toUpperCase()}</span>}

@@ -81,7 +81,7 @@ export function GroupChatRow({ community, onClick, pref, reactions, selected, se
           {checked && <span className="block h-[6px] w-[10px] -translate-y-px -rotate-45 border-b-2 border-l-2" style={{ borderColor: 'hsl(var(--background))' }} />}
         </span>
       )}
-      <div className="relative w-12 h-12 shrink-0 rounded-lg overflow-hidden bg-white/[0.08] flex items-center justify-center">
+      <div className="relative w-12 h-12 shrink-0 rounded-avatar overflow-hidden bg-white/[0.08] flex items-center justify-center">
         {community.avatar_url
           ? <img src={storageImage(community.avatar_url, deviceWidth(48))} alt="" className="w-full h-full object-cover" loading="lazy" decoding="async" />
           : <KindIcon className="w-6 h-6 text-white/80" />}

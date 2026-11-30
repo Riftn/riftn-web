@@ -215,7 +215,7 @@ export function PetPanel() {
               <ol className="space-y-1.5">
                 {data.feeders.map((f) => (
                   <li key={f.address} className="flex items-center gap-3 text-sm">
-                    <img src={buildAvatarUrl(f.address, f.avatarImageUrl)} alt="" className="h-7 w-7 rounded-full object-cover" loading="lazy" />
+                    <img src={buildAvatarUrl(f.address, f.avatarImageUrl)} alt="" className="h-7 w-7 rounded-avatar object-cover" loading="lazy" />
                     <span className="min-w-0 flex-1 truncate text-white">{f.displayName || f.username || `${f.address.slice(0, 6)}…`}</span>
                     <span className="tabular-nums text-zinc-300">
                       {t('streamPet.snacks', { count: f.snacks ?? 0, formatted: formatCount(f.snacks ?? 0) })}

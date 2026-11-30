@@ -157,7 +157,7 @@ export function PhotoTagger({ open, onOpenChange, images, value, onDone }: Photo
                   onClick={() => choose(person.username, person.address)}
                   className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left hover:bg-white/10"
                 >
-                  {person.avatar ? <img src={person.avatar} alt="" className="h-8 w-8 rounded-full object-cover" /> : <span className="h-8 w-8 rounded-full bg-white/10" />}
+                  {person.avatar ? <img src={person.avatar} alt="" className="h-8 w-8 rounded-avatar object-cover" /> : <span className="h-8 w-8 rounded-avatar bg-white/10" />}
                   <span className="min-w-0 flex-1 truncate text-sm text-white">
                     {person.displayName || person.username}
                     <span className="ml-1.5 text-zinc-500">@{person.username}</span>

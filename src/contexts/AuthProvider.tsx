@@ -229,6 +229,32 @@ const SUPA_LOGIN_PENDING_AT_KEY = 'dehub_supa_login_pending_at';
 const PENDING_LOGIN_FRESH_MS = 2 * 60 * 1000;
 
 /**
+ * A profile switch ends in a page reload, so the "switched" confirmation has
+ * to be carried across it. Session storage keeps it to this tab and drops it
+ * if the tab is closed mid-switch.
+ */
+const PROFILE_SWITCH_TOAST_ID = 'profile-switch';
+const PROFILE_SWITCHED_KEY = 'riftn_profile_switched';
+
+function markProfileSwitched(name: string): void {
+  try { sessionStorage.setItem(PROFILE_SWITCHED_KEY, JSON.stringify({ name, at: Date.now() })); } catch { /* private mode */ }
+}
+
+function takeProfileSwitched(): { name: string } | null {
+  try {
+    const raw = sessionStorage.getItem(PROFILE_SWITCHED_KEY);
+    if (!raw) return null;
+    sessionStorage.removeItem(PROFILE_SWITCHED_KEY);
+    const parsed = JSON.parse(raw) as { name?: string; at?: number };
+    // A reload long after the switch is not the switch landing.
+    if (!parsed.at || Date.now() - parsed.at > 60_000) return null;
+    return { name: typeof parsed.name === 'string' ? parsed.name : '' };
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Show the API's explanation for a refused wallet signup, if that is what this
  * error is. Returns whether it handled the error.
  *
@@ -507,6 +533,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [connectionSource, setConnectionSource] = useState<'web3auth' | 'wagmi' | null>(
     readConnectionSource
   );
+
+  // Confirm a profile switch as soon as the page is back from its reload.
+  useEffect(() => {
+    const switched = takeProfileSwitched();
+    if (!switched) return;
+    // Next tick: the toaster subscribes in its own mount effect.
+    const timer = window.setTimeout(() => {
+      toast.success(
+        switched.name
+          ? _translateCopy("copy.af717b4ca2b5", { defaultValue: "Switched to {{value1}}", value1: switched.name })
+          : _translateCopy("copy.d6dad8f19561", { defaultValue: "Switched account" }),
+        { id: PROFILE_SWITCH_TOAST_ID, duration: 2500 },
+      );
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   // Clear cached engagement state whenever the active wallet changes.
   const prevWalletRef = useRef<string | null>(walletAddress);
@@ -3480,6 +3522,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       openLoginModal({ intent: 'add-profile', forProfileId: id });
       return;
     }
+    // Say so the moment the row is tapped: the session restore below is a
+    // network round trip and the reload after it is a full boot, and until now
+    // nothing on screen changed for that whole stretch.
+    const target = listProfiles().find((p) => p.id === id);
+    const targetName = target?.username ? `@${target.username}` : (target?.name || '');
+    toast.loading(
+      _translateCopy("copy.4b9b7fd3545c", { defaultValue: "Switching to {{value1}}...", value1: targetName || 'account' }),
+      { id: PROFILE_SWITCH_TOAST_ID, duration: Infinity },
+    );
     try {
       if (plan.supabase) {
         // Re-seats AND persists the stored session; a stale access token is
@@ -3505,9 +3556,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         ]);
       }
       if (plan.uid) writeLastSession(plan.uid, plan.address);
+      markProfileSwitched(targetName);
       window.location.reload();
     } catch (e) {
       console.warn('[Auth] Profile switch failed to restore its session:', e);
+      toast.dismiss(PROFILE_SWITCH_TOAST_ID);
       abortProfileSwitch(prevId);
       openLoginModal({ intent: 'add-profile', forProfileId: id });
     }

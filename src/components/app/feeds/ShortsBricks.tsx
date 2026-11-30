@@ -83,7 +83,7 @@ export function ShortTile({ short, viewerOpen, onOpen, className, still }: TileP
       <div className="absolute bottom-[6px] left-2 right-2">
         <div className="flex min-w-0 items-end gap-1">
           {/* Creator Avatar */}
-          <div className="w-6 h-6 rounded-[5px] bg-zinc-700 flex-shrink-0 overflow-hidden">
+          <div className="w-6 h-6 rounded-avatar bg-zinc-700 flex-shrink-0 overflow-hidden">
             {short.avatar ? (
               <img 
                 src={short.avatar} 

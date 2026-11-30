@@ -86,7 +86,7 @@ export function ArcadeLinkEmbed({ slug, pagePath, path }: ArcadeLinkEmbedProps) 
   const playPath = path.split('?')[0];
 
   const avatarEl = avatar ? (
-    <img src={avatar} alt="" loading="lazy" className="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-white/30" />
+    <img src={avatar} alt="" loading="lazy" className="h-9 w-9 shrink-0 rounded-avatar object-cover ring-1 ring-white/30" />
   ) : (
     <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-zinc-800 text-sm font-semibold text-white ring-1 ring-white/30">
       {(name ?? '?').replace('@', '').slice(0, 1).toUpperCase()}

@@ -205,7 +205,7 @@ export function ChatReactorsList({ reactions, remoteMessageId, onNavigate, compa
                     compact ? 'gap-2.5 rounded-xl px-2 py-1.5' : 'gap-3 rounded-xl p-3',
                   )}
                 >
-                  <Avatar className={cn('rounded-full', compact ? 'w-8 h-8' : 'w-10 h-10')}>
+                  <Avatar className={cn(compact ? 'w-8 h-8' : 'w-10 h-10')}>
                     {avatarUrl ? <AvatarImage src={avatarUrl} alt={displayName} /> : null}
                     <AvatarFallback className="bg-zinc-800 text-white text-sm">
                       {displayName[0].toUpperCase()}

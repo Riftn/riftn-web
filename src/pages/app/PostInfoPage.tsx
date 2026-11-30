@@ -539,7 +539,7 @@ export default function PostInfoPage() {
           <section className="bg-white/5 rounded-xl p-4 border border-white/10">
             <h2 className="text-sm font-medium text-white/60 mb-3">{t('postInfo.creator')}</h2>
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-zinc-700 flex items-center justify-center overflow-hidden shrink-0">
+              <div className="w-12 h-12 rounded-avatar bg-zinc-700 flex items-center justify-center overflow-hidden shrink-0">
                 {creatorAvatar && creatorAvatar !== '/placeholder.svg' ? (
                   <img 
                     src={creatorAvatar} 
@@ -681,7 +681,7 @@ export default function PostInfoPage() {
                 <>
                   {[1, 2, 3].map((i) => (
                     <div key={i} className="flex items-center gap-3">
-                      <Skeleton className="w-10 h-10 rounded-md" />
+                      <Skeleton className="w-10 h-10 rounded-avatar" />
                       <div className="flex-1 space-y-1.5">
                         <Skeleton className="h-4 w-24" />
                         <Skeleton className="h-3 w-32" />

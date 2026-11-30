@@ -272,8 +272,8 @@ export function ExplorePhoneHome({
         >
           {shownLive.map((s) => (
             <button key={s.key} type="button" onClick={s.open} className="flex w-full items-center gap-3 py-2 text-left">
-              <LiveRipple live size="sm" className="rounded-full">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-zinc-800">
+              <LiveRipple live size="sm" className="rounded-avatar">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-avatar bg-zinc-800">
                   {s.avatar ? <img src={s.avatar} alt="" loading="lazy" className="h-full w-full object-cover" /> : <Radio className="h-4 w-4 text-red-400" />}
                 </span>
               </LiveRipple>

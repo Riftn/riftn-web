@@ -569,7 +569,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
                   className="flex items-start gap-2"
                   style={{ paddingLeft: '10px', paddingRight: '10px' }}
                 >
-                  <Skeleton className="w-6 h-6 rounded-full bg-white/[0.06] flex-shrink-0" />
+                  <Skeleton className="w-6 h-6 rounded-avatar bg-white/[0.06] flex-shrink-0" />
                   <div className="space-y-1 flex-1 min-w-0">
                     <Skeleton className="h-3 w-16 bg-white/[0.06]" />
                     <Skeleton className="h-3 w-32 bg-white/[0.06]" />

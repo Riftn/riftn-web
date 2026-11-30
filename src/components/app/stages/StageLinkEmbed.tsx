@@ -164,7 +164,7 @@ export function StageLinkEmbed({ stageId, stageShortId, fallback = null }: Stage
         {/* Host + CTA */}
         <div className="flex items-center justify-between gap-2 pt-0.5">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-5 h-5 rounded-md overflow-hidden shrink-0 bg-zinc-700">
+            <div className="w-5 h-5 rounded-avatar overflow-hidden shrink-0 bg-zinc-700">
               {avatar && <img src={avatar} alt="" className="w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
             </div>
             <BadgedName
