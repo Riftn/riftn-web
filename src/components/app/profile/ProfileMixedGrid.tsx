@@ -23,9 +23,8 @@ import { warmPostData } from '@/lib/post-warm';
 import { cdnImage, deviceWidth } from '@/lib/media-url';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { EllipsisVertical, Loader2, Lock, Pin, RotateCcw } from 'lucide-react';
+import { EllipsisVertical, Lock, Pin } from 'lucide-react';
 import Play from '@/components/ui/cut-icons/play';
-import Languages from '@/components/ui/cut-icons/language';
 import Music from '@/components/ui/cut-icons/music';
 import MessageSquare from '@/components/ui/cut-icons/messages';
 import ThumbsUp from '@/components/ui/cut-icons/like';
@@ -163,13 +162,11 @@ function TextGridTile({ post, entry, bg, chip, grip, tileProps, onOpen }: {
   const hasPreview = (!card && !poll?.question) || card?.kind === 'quote' || card?.kind === 'sharedPost';
   const translatable = hasPreview && !!originalWords && !post.isLocked && !entry.isOptimistic &&
     (!post.visibility || post.visibility === 'public');
-  const { isTranslated, translatedText, error, isLoading, isTooShort, handleTranslate, handleShowOriginal } =
+  const { isTranslated, translatedText } =
     usePostTranslation(translatable ? original : '', !probePoll || !pollPending, previewRef, true);
   const words = translatable && isTranslated
     ? plainText(card ? wordsWithoutLinks(translatedText) : translatedText) || originalWords
     : originalWords;
-  const translationLabel = error || (isLoading ? t('common.translating') : isTranslated ? t('common.showOriginal') : t('copy.8fe147696fbf', { defaultValue: 'Translate' }));
-  const TranslationIcon = isLoading ? Loader2 : isTranslated ? RotateCcw : Languages;
   const poster = (
     <>
       <FormatMark kind={displayCard?.kind ?? 'text'} />
@@ -195,13 +192,6 @@ function TextGridTile({ post, entry, bg, chip, grip, tileProps, onOpen }: {
           : poster}
         {grip}
       </button>
-      {translatable && !isTooShort && (
-        <button type="button" className="pmg-translate" title={translationLabel} aria-label={translationLabel}
-          disabled={isLoading} onPointerDown={(event) => event.stopPropagation()}
-          onClick={isTranslated ? handleShowOriginal : handleTranslate}>
-          <TranslationIcon aria-hidden />
-        </button>
-      )}
     </div>
   );
 }
