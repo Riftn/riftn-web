@@ -19,9 +19,14 @@ import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ShoppingBag, Activity, Gem, Loader2, Sparkles } from "lucide-react";
 import Wallet from "@/components/ui/cut-icons/wallet";
+import Plus from "@/components/ui/cut-icons/add";
+import Diamond from "@/components/ui/cut-icons/diamond";
+import PieChart from "@/components/ui/cut-icons/fractions";
+import ChevronRight from "@/components/ui/cut-icons/next";
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 
 import { SEOHead } from '@/components/SEOHead';
-import { PageBody, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
+import { IslandAction, PageBody, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
 import { BrowseFractionsTab } from '@/components/app/fractions/BrowseFractionsTab';
 import { PortfolioTab } from '@/components/app/fractions/PortfolioTab';
 import { ActivityTab } from '@/components/app/fractions/ActivityTab';
@@ -36,6 +41,8 @@ const NftMarket = lazyWithRetry(() => import('@/pages/app/NftMarketPage'));
 
 type Tab = 'browse' | 'nfts' | 'drops' | 'portfolio' | 'activity';
 const TABS: Tab[] = ['browse', 'nfts', 'drops', 'portfolio', 'activity'];
+
+const PostModal = lazyWithRetry(() => import('@/features/post/PostModal').then((m) => ({ default: m.PostModal })));
 
 const NFT_JSON_LD = {
   '@context': 'https://schema.org',
@@ -63,7 +70,26 @@ export default function FractionsPage() {
     if (next !== 'nfts') ['view', 'chain', 'contract', 'token'].forEach((k) => p.delete(k));
     setParams(p, { replace: true });
   };
-  const { walletAddress } = useAuth();
+  const { walletAddress, isAuthenticated, openLoginModal } = useAuth();
+  // Create (top right): a fraction is a minted post, so it opens the post
+  // composer with Mint on; an NFT opens the market's own create flow.
+  const [createOpen, setCreateOpen] = useState(false);
+  const [fractionComposer, setFractionComposer] = useState(false);
+  const [nftKey, setNftKey] = useState(0);
+  const startFraction = () => {
+    setCreateOpen(false);
+    if (isAuthenticated) setFractionComposer(true);
+    else openLoginModal({ then: () => setFractionComposer(true) });
+  };
+  const startNft = () => {
+    setCreateOpen(false);
+    setTabState('nfts');
+    const p = new URLSearchParams(window.location.search);
+    p.set('tab', 'nfts');
+    p.set('view', 'create');
+    setParams(p, { replace: true });
+    setNftKey((k) => k + 1);
+  };
   const { data: openTrades } = useOpenTrades(walletAddress);
 
   // Anything with a clock on it gets a count on the tab, so a delivery window
@@ -111,6 +137,11 @@ export default function FractionsPage() {
           />
         }
         title={t('fractions.title')}
+        actions={
+          <IslandAction label={t('fractions.create', { defaultValue: 'Create' })} onClick={() => setCreateOpen(true)}>
+            <Plus className="h-[18px] w-[18px]" />
+          </IslandAction>
+        }
         subtitle={tab === 'nfts' ? t('fractions.nftsSubtitle', { defaultValue: 'Any NFT, one-step swaps' }) : t('fractions.perUpload')}
         tabs={
           <PageTabs
@@ -137,13 +168,46 @@ export default function FractionsPage() {
         {tab === 'browse' && <BrowseFractionsTab />}
         {tab === 'nfts' && (
           <Suspense fallback={<div className="flex justify-center py-16"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>}>
-            <NftMarket embedded islandSlot={slot} />
+            <NftMarket key={nftKey} embedded islandSlot={slot} />
           </Suspense>
         )}
         {tab === 'drops' && <DropsTab />}
         {tab === 'portfolio' && <PortfolioTab />}
         {tab === 'activity' && <ActivityTab />}
       </PageBody>
+
+      <Drawer open={createOpen} onOpenChange={setCreateOpen}>
+        <DrawerContent column glass className="border-t border-white/10">
+          <DrawerHeader className="border-b border-white/10">
+            <DrawerTitle>{t('fractions.create', { defaultValue: 'Create' })}</DrawerTitle>
+          </DrawerHeader>
+          <div className="p-4">
+            <button type="button" onClick={startFraction}
+              className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-white hover:bg-white/10">
+              <PieChart className="h-5 w-5 shrink-0" />
+              <span className="flex-1">
+                <span className="block text-sm font-semibold">{t('fractions.createFraction', { defaultValue: 'Fraction' })}</span>
+                <span className="block text-xs text-white/55">{t('fractions.createFractionHint', { defaultValue: 'Post it and split it into 1000 pieces' })}</span>
+              </span>
+              <ChevronRight className="h-4 w-4 text-white/40" />
+            </button>
+            <button type="button" onClick={startNft}
+              className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-white hover:bg-white/10">
+              <Diamond className="h-5 w-5 shrink-0" />
+              <span className="flex-1">
+                <span className="block text-sm font-semibold">{t('fractions.createNft', { defaultValue: 'NFT' })}</span>
+                <span className="block text-xs text-white/55">{t('fractions.createNftHint', { defaultValue: 'Make a one-of-a-kind or edition NFT' })}</span>
+              </span>
+              <ChevronRight className="h-4 w-4 text-white/40" />
+            </button>
+          </div>
+        </DrawerContent>
+      </Drawer>
+      {fractionComposer && (
+        <Suspense fallback={null}>
+          <PostModal isOpen={fractionComposer} onClose={() => setFractionComposer(false)} initialMint />
+        </Suspense>
+      )}
     </div>
   );
 }

@@ -60,6 +60,8 @@ interface PostModalProps {
   initialPoll?: PollData | null;
   /** Open on the Livestream tab instead of Post. */
   initialLiveMode?: 'video';
+  /** Open with "Mint" switched on, e.g. from Fractions > Create > Fraction. */
+  initialMint?: boolean;
   /**
    * Quote this post. Same composer — media, poll, rating, mint — minus what a
    * quote cannot be: a livestream, stage, article, scheduled or paywalled post.
@@ -69,7 +71,7 @@ interface PostModalProps {
   onPosted?: (tokenId: string) => void;
 }
 
-function PostModalForAccount({ isOpen, onClose, initialFiles, onFilesProcessed, initialText, initialCategory, initialSound, initialPoll, initialLiveMode, draftScope, quotedPost, onPosted }: PostModalProps & { draftScope: string }) {
+function PostModalForAccount({ isOpen, onClose, initialFiles, onFilesProcessed, initialText, initialCategory, initialSound, initialPoll, initialLiveMode, initialMint, draftScope, quotedPost, onPosted }: PostModalProps & { draftScope: string }) {
   const { t: _copy } = _useCopy();
   const isQuoting = !!quotedPost;
   const { style: keyboardStyle, keyboardOpen } = useKeyboardSafeSheet(isOpen);
@@ -185,6 +187,12 @@ function PostModalForAccount({ isOpen, onClose, initialFiles, onFilesProcessed, 
       actions.setSelectedCategory.initialize(initialCategory);
     }
   }, [isOpen, initialCategory]);
+
+  // Opened to make a fraction: the post is minted.
+  useEffect(() => {
+    if (isOpen && initialMint) actions.setShouldMint(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, initialMint]);
 
   // Pre-initialize poll when opened with initialPoll
   useEffect(() => {
