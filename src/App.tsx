@@ -301,6 +301,10 @@ const ArcadeOkeyPage = React.lazy(() => import("./pages/ArcadeOkeyPage"));
 const ArcadeSillyCoinPage = React.lazy(() => import("./pages/ArcadeSillyCoinPage"));
 // StreamWich: coins earned by streaming, paid by the server each live minute.
 const ArcadeStreamWichPage = React.lazy(() => import("./pages/ArcadeStreamWichPage"));
+// PlayCoins: coins people make in the Arcade, each played like SillyCoin, and
+// their play wallet (Discover > PlayCoins). Game points, never real tokens.
+const ArcadePlayCoinPage = React.lazy(() => import("./pages/ArcadePlayCoinPage"));
+const PlayCoinsPage = React.lazy(() => import("./pages/app/PlayCoinsPage"));
 // Gratitude pen pals: turn-based, no repeats, miss your turn and lose (riftn-backend src/games).
 const ArcadeGratitudePage = React.lazy(() => import("./pages/ArcadeGratitudePage"));
 const ArcadeSpendPage = React.lazy(() => import("./pages/ArcadeSpendPage"));
@@ -787,6 +791,9 @@ function AppContent() {
           <Route path="/arcade/okey" element={<Suspense fallback={<PageLoader />}><ArcadeOkeyPage /></Suspense>} />
           <Route path="/arcade/sillycoin" element={<Suspense fallback={<PageLoader />}><ArcadeSillyCoinPage /></Suspense>} />
           <Route path="/arcade/streamwich" element={<Suspense fallback={<PageLoader />}><ArcadeStreamWichPage /></Suspense>} />
+          <Route path="/arcade/playcoins" element={<Navigate to="/app/playcoins" replace />} />
+          <Route path="/playcoins" element={<Navigate to="/app/playcoins" replace />} />
+          <Route path="/arcade/playcoins/:symbol" element={<Suspense fallback={<PageLoader />}><ArcadePlayCoinPage /></Suspense>} />
           <Route path="/arcade/gratitude" element={<Suspense fallback={<PageLoader />}><ArcadeGratitudePage /></Suspense>} />
           <Route path="/arcade/spend" element={<Suspense fallback={<PageLoader />}><ArcadeSpendPage /></Suspense>} />
           <Route path="/arcade/chestard" element={<Suspense fallback={<PageLoader />}><ArcadeChestardPage /></Suspense>} />
@@ -889,6 +896,7 @@ function AppContent() {
               <Route path="packs/:slug" element={<Suspense fallback={<PageLoader />}><PackPage /></Suspense>} />
               <Route path="stake" element={null} />
               <Route path="superpowers" element={<Suspense fallback={<PageLoader />}><SuperPowersPage /></Suspense>} />
+              <Route path="playcoins" element={<Suspense fallback={<PageLoader />}><PlayCoinsPage /></Suspense>} />
               <Route path="bridge" element={null} />
               <Route path="top-100" element={null} />
               <Route path="jobs" element={null} />
