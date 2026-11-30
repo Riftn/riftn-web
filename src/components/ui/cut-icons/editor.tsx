@@ -1,1 +1,1 @@
-export { default } from "./shorts";
+export { default } from "./trim";
