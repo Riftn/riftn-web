@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import Blog from '@/components/ui/cut-icons/blog';
 import type { ArticleTileLook } from '@/lib/article-tile';
 import './profile-mixed-grid.css';
+import { lockBodyScroll } from '@/lib/body-scroll-lock';
 
 /** The article tile look for the profile being viewed. */
 export const ProfileArticleTileContext = createContext<ArticleTileLook>('cover');
@@ -67,9 +68,8 @@ export function ArticleTilePicker({ open, current, sample, saving, onCancel, onS
   useEffect(() => {
     if (!open) return;
     setSel(current);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = prev; };
+    const unlockScroll = lockBodyScroll('article-tile-picker');
+    return () => { unlockScroll(); };
   }, [open, current]);
   if (!open || typeof document === 'undefined') return null;
 

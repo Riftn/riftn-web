@@ -25,6 +25,7 @@ import {
   type Stroke,
 } from '@/lib/painting/engine';
 import { drawOps } from '@/lib/painting/draw2d';
+import { lockBodyScroll } from '@/lib/body-scroll-lock';
 
 /**
  * Painting: a full-screen canvas opened from the composer's post options.
@@ -207,10 +208,9 @@ export default function PaintingStudio({ onClose, onDone }: Props) {
     return () => window.removeEventListener('keydown', onKey);
   }, [cancel, confirmDiscard, undo, redo]);
   useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlockScroll = lockBodyScroll('painting-studio');
     return () => {
-      document.body.style.overflow = prev;
+      unlockScroll();
     };
   }, []);
 
