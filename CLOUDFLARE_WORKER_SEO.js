@@ -186,7 +186,7 @@ const OG_CARD_ROUTES = new Set([
   'arcade', 'arcade/kings-gambit', 'arcade/claude-of-duty', 'arcade/jungle-trail',
   'arcade/street-slayer',
   'arcade/trenchstar', 'arcade/love-lock-bridge',
-  'arcade/correspondence-chess', 'arcade/okey', 'arcade/sillycoin', 'arcade/streamwich', 'arcade/gratitude', 'arcade/chestard', 'arcade/splurge', 'arcade/spend',
+  'arcade/correspondence-chess', 'arcade/okey', 'arcade/sillycoin', 'arcade/streamwich', 'arcade/playcoins', 'arcade/gratitude', 'arcade/chestard', 'arcade/splurge', 'arcade/spend',
   'music/binary-metal',
   'apps', 'apps/dev',
   // App surfaces that had no card of their own and unfurled as the homepage.
@@ -1500,6 +1500,15 @@ const MARKETING_PAGES = {
     bodyHtml: `<p>An idle game for streamers. Every second you are live on Riftn earns a StreamWich coin, times your boosts. The server counts it from your stream's own start and end and pays you every minute, with a live meter on your stream, while at least one other person is watching. New streamers earn for their first 10 hours live even with nobody there.</p>
 <p>Spend coins on boosts (a better mic, a ring light, a 4K camera, a snack crew, a studio), four skins for the game (Classic, Paper, Neon, Synthwave) and snacks for your stream pet, or send them to anyone on Riftn. StreamWich coins are just for fun and have no value: no blockchain, no token, nothing to buy or cash out.</p>
 <p><a href="${APP_URL}/arcade/streamwich">Open StreamWich</a> or <a href="${APP_URL}/arcade">see the whole arcade</a>.</p>`,
+  },
+  'arcade/playcoins': {
+    title: 'PlayCoins: Make Your Own Play Coin | Riftn Arcade',
+    description: 'Make your own play coin on Riftn with a name, a symbol and a generated coin picture. Mine it like SillyCoin, send it to friends and climb the most held board. Just for fun: PlayCoins have no value.',
+    heading: 'PlayCoins: Make Your Own Play Coin',
+    ...arcadeGameLd('/og/arcade-playcoins.jpg'),
+    bodyHtml: `<p>Pick a name and a symbol, shuffle the coin picture until you like it, and your PlayCoin is ready. It plays like SillyCoin: tap to mine, buy upgrades and auto-miners that dig while you are away, and send coins to anyone on Riftn.</p>
+<p>The PlayCoins wallet keeps your SillyCoins, StreamWich coins and every PlayCoin you hold in one place, apart from your real wallet, with a board of the most held coins. One coin per person. PlayCoins are just for fun and have no value: no blockchain, no token, nothing to buy or cash out.</p>
+<p><a href="${APP_URL}/app/playcoins">Make your PlayCoin</a> or <a href="${APP_URL}/arcade">see the whole arcade</a>.</p>`,
   },
   'arcade/gratitude': {
     title: 'Gratitude Pen Pals | Riftn Arcade',

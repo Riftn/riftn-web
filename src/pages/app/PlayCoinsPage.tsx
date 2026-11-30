@@ -1,0 +1,287 @@
+/**
+ * PlayCoins
+ * =========
+ * `/app/playcoins` (Discover > PlayCoins, and the Arcade's PlayCoins card): a
+ * wallet for play coins, kept apart from the real wallet.
+ *
+ *  - Your play coins: SillyCoin, StreamWich and every PlayCoin you hold, with
+ *    what the auto-miners add each second.
+ *  - Make your PlayCoin: a name, a symbol and a generated coin picture (shuffle
+ *    until you like it). One per person. It then plays like SillyCoin at
+ *    /arcade/playcoins/<SYMBOL>.
+ *  - Most held: every PlayCoin, the ones the most people hold first.
+ *
+ * Game points only, never real tokens (riftn-backend src/games/playcoin.service.ts).
+ */
+import { useEffect, useState, type ReactNode } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { ChevronRight, Loader2, Shuffle } from 'lucide-react';
+import { toast } from 'sonner';
+import { SEOHead } from '@/components/SEOHead';
+import { KitButton, PageBody, PageEmpty, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
+import { Input } from '@/components/ui/input';
+import { useAuth } from '@/contexts/AuthContext';
+import { formatCount } from '@/lib/format-count';
+import {
+  playCoinArtUrl, playCoinCreate, playCoinSetLook, playCoinsOverview, randomPlayCoinSeed,
+  type GamePlayer, type PlayCoin, type PlayCoinsOverview,
+} from '@/lib/api/dehub/games';
+
+// Shared as the Arcade address: the SEO worker draws its card there.
+const PAGE_URL = 'https://riftn.com/arcade/playcoins';
+const OG_IMAGE = 'https://riftn.com/og/arcade-playcoins.jpg';
+
+const num = (n: number) => formatCount(Math.floor(n));
+const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const nameOf = (p: GamePlayer | null | undefined) =>
+  !p ? '' : p.username ? `@${p.username}` : p.displayName || `${p.address.slice(0, 6)}…`;
+
+/** SillyCoin and StreamWich: round cuts of their Arcade art. */
+const GAME_ART: Record<string, { art: string; href: string }> = {
+  sillycoin: { art: '/playcoins/sillycoin.webp', href: '/arcade/sillycoin' },
+  streamwich: { art: '/playcoins/streamwich.webp', href: '/arcade/streamwich' },
+};
+
+function CoinRow({ href, art, round, title, sub, value, valueSub }: { href: string; art: string; round?: boolean; title: ReactNode; sub?: ReactNode; value?: ReactNode; valueSub?: ReactNode }) {
+  return (
+    <li>
+      <Link to={href} className="flex items-center gap-3 rounded-lg px-1 py-2 [@media(hover:hover)]:hover:bg-white/5">
+        <img src={art} alt="" loading="lazy" className={`h-10 w-10 shrink-0 ${round ? 'rounded-full object-cover' : 'object-contain'}`} />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[14px] font-semibold text-white">{title}</p>
+          {sub ? <p className="truncate text-[12px] text-zinc-400">{sub}</p> : null}
+        </div>
+        {value !== undefined ? (
+          <div className="shrink-0 text-right">
+            <p className="text-[14px] font-semibold tabular-nums text-white">{value}</p>
+            {valueSub ? <p className="text-[12px] tabular-nums text-zinc-400">{valueSub}</p> : null}
+          </div>
+        ) : null}
+        <ChevronRight className="h-4 w-4 shrink-0 text-zinc-500" aria-hidden />
+      </Link>
+    </li>
+  );
+}
+
+function MakeCoin({ onMade }: { onMade: (coin: PlayCoin) => void }) {
+  const { t } = useTranslation();
+  const [seed, setSeed] = useState(randomPlayCoinSeed);
+  const [name, setName] = useState('');
+  const [symbol, setSymbol] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const make = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const { coin } = await playCoinCreate({ name: name.trim(), symbol: symbol.trim(), seed });
+      toast.success(t('games.playcoins.made', { defaultValue: '{{name}} is ready. Start mining!', name: coin.name }));
+      onMade(coin);
+    } catch (e) {
+      toast.error(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+      <div className="flex flex-col items-center gap-2">
+        <img src={playCoinArtUrl(seed)} alt={t('games.playcoins.pictureAlt', { defaultValue: 'Your coin picture' })} className="h-32 w-32 object-contain" />
+        <KitButton variant="quiet" onClick={() => setSeed(randomPlayCoinSeed())} className="flex items-center gap-1.5">
+          <Shuffle className="h-4 w-4" />
+          {t('games.playcoins.shuffle', { defaultValue: 'New picture' })}
+        </KitButton>
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <label className="text-[12px] font-semibold text-zinc-400" htmlFor="playcoin-name">{t('games.playcoins.nameLabel', { defaultValue: 'Name' })}</label>
+        <Input id="playcoin-name" value={name} maxLength={24} onChange={(e) => setName(e.target.value)} placeholder={t('games.playcoins.namePlaceholder', { defaultValue: 'Moon Pebble' })} />
+        <label className="mt-1 text-[12px] font-semibold text-zinc-400" htmlFor="playcoin-symbol">{t('games.playcoins.symbolLabel', { defaultValue: 'Symbol' })}</label>
+        <Input
+          id="playcoin-symbol"
+          value={symbol}
+          maxLength={6}
+          autoCapitalize="characters"
+          autoCorrect="off"
+          spellCheck={false}
+          onChange={(e) => setSymbol(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
+          placeholder={t('games.playcoins.symbolPlaceholder', { defaultValue: 'PEBL' })}
+        />
+        <p className="text-[12px] leading-snug text-zinc-400">{t('games.playcoins.makeRules', { defaultValue: 'One coin per person. 2 to 6 letters for the symbol. Names of real coins and of Riftn are taken.' })}</p>
+        <KitButton onClick={() => void make()} disabled={busy || name.trim().length < 2 || symbol.length < 2} className="mt-1 flex items-center justify-center gap-2">
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+          {t('games.playcoins.makeButton', { defaultValue: 'Make my PlayCoin' })}
+        </KitButton>
+      </div>
+    </div>
+  );
+}
+
+function OwnCoin({ coin, onChange }: { coin: PlayCoin; onChange: (coin: PlayCoin) => void }) {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const shuffle = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const res = await playCoinSetLook(coin.symbol, randomPlayCoinSeed());
+      onChange(res.coin);
+    } catch (e) {
+      toast.error(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="flex items-center gap-4">
+      <img src={playCoinArtUrl(coin.art)} alt="" className="h-20 w-20 shrink-0 object-contain" />
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[15px] font-semibold text-white">{coin.name} <span className="text-zinc-400">{coin.symbol}</span></p>
+        <p className="text-[12px] text-zinc-400">{t('games.playcoins.holders', { defaultValue: '{{formattedCount}} holders', count: coin.holders, formattedCount: num(coin.holders) })}</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Link to={`/arcade/playcoins/${coin.symbol}`} data-kit-button="primary" className="inline-flex items-center px-3">{t('games.playcoins.play', { defaultValue: 'Mine it' })}</Link>
+          <KitButton variant="quiet" onClick={() => void shuffle()} disabled={busy} className="flex items-center gap-1.5 px-3">
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Shuffle className="h-4 w-4" />}
+            {t('games.playcoins.shuffle', { defaultValue: 'New picture' })}
+          </KitButton>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function PlayCoinsPage() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { walletAddress, connect } = useAuth();
+  const wallet = walletAddress?.toLowerCase() ?? null;
+  const queryKey = ['playcoins', wallet];
+  const { data, isLoading } = useQuery({
+    queryKey,
+    queryFn: () => playCoinsOverview(!!wallet),
+    staleTime: 15_000,
+  });
+  const [, tick] = useState(0);
+  // Balances grow with the auto-miners; redraw once a second while any do.
+  const growing = !!data?.wallet && [...data.wallet.games, ...data.wallet.playcoins].some((c) => c.perSecond > 0);
+  const [loadedAt, setLoadedAt] = useState(() => Date.now());
+  useEffect(() => { setLoadedAt(Date.now()); }, [data]);
+  useEffect(() => {
+    if (!growing) return;
+    const timer = window.setInterval(() => tick((n) => n + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, [growing]);
+  const liveBalance = (balance: number, perSecond: number) => balance + (perSecond * (Date.now() - loadedAt)) / 1000;
+
+  const setMine = (coin: PlayCoin) => {
+    queryClient.setQueryData<PlayCoinsOverview>(queryKey, (current) => (current ? { ...current, mine: coin } : current));
+    void queryClient.invalidateQueries({ queryKey: ['playcoins'] });
+  };
+
+  const title = t('games.playcoins.title', { defaultValue: 'PlayCoins' });
+  const perSecondLine = (n: number) => (n > 0 ? t('games.playcoins.perSecond', { defaultValue: '+{{n}} a second', n: num(n) }) : undefined);
+
+  return (
+    <div className="min-h-screen">
+      <SEOHead
+        title={t('games.playcoins.seoTitle', { defaultValue: 'PlayCoins: make your own play coin | Riftn' })}
+        description={t('games.playcoins.seoDescription', { defaultValue: 'Make your own play coin with a name, a symbol and a generated coin picture, mine it like SillyCoin and send it to friends. Just for fun: PlayCoins have no value.' })}
+        image={OG_IMAGE}
+        url={PAGE_URL}
+      />
+      <div className="mx-auto max-w-3xl">
+        <PageIsland
+          back
+          onBack={() => navigate(-1)}
+          backFallback="/arcade"
+          icon="wallet"
+          title={title}
+          subtitle={t('games.playcoins.subtitle', { defaultValue: 'Play coins only. No money value.' })}
+        />
+        <PageBody>
+          <div className="flex flex-col gap-3">
+            {isLoading ? (
+              <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-zinc-500" /></div>
+            ) : null}
+
+            {!wallet && !isLoading ? (
+              <PageSection>
+                <PageEmpty
+                  icon="wallet"
+                  title={t('games.playcoins.signedOutTitle', { defaultValue: 'Your play coins live here' })}
+                  body={t('games.playcoins.signedOutBody', { defaultValue: 'Sign in to see your SillyCoins, StreamWich coins and PlayCoins, and to make your own coin.' })}
+                  action={<KitButton onClick={() => void connect()}>{t('games.signIn', { defaultValue: 'Sign in' })}</KitButton>}
+                />
+              </PageSection>
+            ) : null}
+
+            {data?.wallet ? (
+              <PageSection title={t('games.playcoins.walletTitle', { defaultValue: 'Your play coins' })}>
+                <ul className="flex flex-col">
+                  {data.wallet.games.map((g) => (
+                    <CoinRow
+                      key={g.kind}
+                      href={GAME_ART[g.kind].href}
+                      art={GAME_ART[g.kind].art}
+                      round
+                      title={g.name}
+                      sub={g.kind === 'sillycoin' ? t('games.playcoins.sillySub', { defaultValue: 'The first play coin' }) : t('games.playcoins.wichSub', { defaultValue: 'Earned by streaming' })}
+                      value={num(liveBalance(g.balance, g.perSecond))}
+                      valueSub={perSecondLine(g.perSecond)}
+                    />
+                  ))}
+                  {data.wallet.playcoins.map((c) => (
+                    <CoinRow
+                      key={c.symbol}
+                      href={`/arcade/playcoins/${c.symbol}`}
+                      art={playCoinArtUrl(c.art)}
+                      title={<>{c.name} <span className="font-normal text-zinc-400">{c.symbol}</span></>}
+                      sub={c.mine ? t('games.playcoins.yourCoin', { defaultValue: 'Your coin' }) : undefined}
+                      value={num(liveBalance(c.balance, c.perSecond))}
+                      valueSub={perSecondLine(c.perSecond)}
+                    />
+                  ))}
+                </ul>
+              </PageSection>
+            ) : null}
+
+            {wallet && data ? (
+              <PageSection title={data.mine ? t('games.playcoins.yourCoinTitle', { defaultValue: 'Your PlayCoin' }) : t('games.playcoins.makeTitle', { defaultValue: 'Make your PlayCoin' })}>
+                {data.mine ? <OwnCoin coin={data.mine} onChange={setMine} /> : <MakeCoin onMade={(coin) => { setMine(coin); navigate(`/arcade/playcoins/${coin.symbol}`); }} />}
+              </PageSection>
+            ) : null}
+
+            {data ? (
+              <PageSection title={t('games.playcoins.boardTitle', { defaultValue: 'Most held PlayCoins' })}>
+                {data.leaderboard.length ? (
+                  <ol className="flex flex-col">
+                    {data.leaderboard.map((c) => (
+                      <CoinRow
+                        key={c.symbol}
+                        href={`/arcade/playcoins/${c.symbol}`}
+                        art={playCoinArtUrl(c.art)}
+                        title={<><span className="mr-2 tabular-nums text-zinc-500">{c.rank}</span>{c.name} <span className="font-normal text-zinc-400">{c.symbol}</span></>}
+                        sub={t('games.playcoins.madeBy', { defaultValue: 'Made by {{name}}', name: nameOf(c.creator) })}
+                        value={num(c.holders)}
+                        valueSub={t('games.playcoins.holdersShort', { defaultValue: 'holders' })}
+                      />
+                    ))}
+                  </ol>
+                ) : (
+                  <p className="text-[13px] text-zinc-400">{t('games.playcoins.boardEmpty', { defaultValue: 'No PlayCoins yet. Make the first one.' })}</p>
+                )}
+              </PageSection>
+            ) : null}
+
+            <p className="px-1 text-center text-[12px] leading-relaxed text-zinc-400">
+              {t('games.playcoins.disclaimer', { defaultValue: 'PlayCoins are just for fun and have no value. They are not a cryptocurrency, never touch your wallet, and cannot be bought, sold or cashed out.' })}
+            </p>
+          </div>
+        </PageBody>
+      </div>
+    </div>
+  );
+}

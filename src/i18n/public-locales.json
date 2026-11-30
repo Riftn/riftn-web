@@ -1,5 +1,5 @@
 {
-  "version": "e0e1606ed366a8f3",
+  "version": "0927b8dad6df72b0",
   "routes": {
     "/": [
       "ar",
@@ -121,6 +121,13 @@
       "tr"
     ],
     "/arcade/okey": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/arcade/playcoins": [
       "ar",
       "es",
       "fr",

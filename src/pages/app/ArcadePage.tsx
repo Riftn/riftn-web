@@ -74,6 +74,16 @@ const LINK_GAMES = [
     blurb: 'Earn a coin every second you stream. Boost, buy skins, feed your pet, send to friends. No value.',
   },
   {
+    href: '/app/playcoins',
+    listingSlug: 'playcoins',
+    creator: COCHRANIZ3R,
+    art: '/og/arcade-playcoins.jpg',
+    titleKey: 'games.playcoins.cardTitle',
+    title: 'Make a PlayCoin',
+    blurbKey: 'games.playcoins.cardBlurb',
+    blurb: 'Name your own play coin, get a coin picture, mine it like SillyCoin and send it to friends. No value.',
+  },
+  {
     href: '/arcade/chestard',
     listingSlug: 'chestard',
     creator: COCHRANIZ3R,
