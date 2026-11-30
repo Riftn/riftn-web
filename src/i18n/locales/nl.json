@@ -344,6 +344,8 @@
     "title": "Tekstgrootte"
   },
   "msgMenu": {
+    "markUnreadFromHere": "Markeer als ongelezen vanaf hier",
+    "markedUnread": "Gemarkeerd als ongelezen vanaf hier",
     "copyText": "Tekst kopiëren",
     "copyMedia": "Media kopiëren",
     "deleteFailed": "Kon het bericht niet verwijderen",
@@ -24964,5 +24966,22 @@
     "setsTitle": "Sets",
     "trade": "Ruilen",
     "missingCard": "Ontbreekt in de set"
+  },
+  "chatMedia": {
+    "title": "Chatmedia",
+    "all": "Alles",
+    "photos": "Foto's",
+    "gifs": "GIF's",
+    "voice": "Spraak",
+    "allChats": "Alle chats",
+    "empty": "Hier nog geen media",
+    "noChats": "Word lid van een groep of community om de media hier te zien",
+    "more": "Meer tonen",
+    "goToMessage": "Naar bericht",
+    "settingDesc": "Foto's, GIF's en spraakberichten uit je groeps- en communitychats"
+  },
+  "publicQuote": {
+    "from": "Uit de openbare chat",
+    "sent": "Doorgestuurd"
   }
 }

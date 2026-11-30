@@ -21,7 +21,7 @@ function applyPatch(prev: ChatPref | undefined, id: string, patch: ChatPrefPatch
     ...next,
     ...(patch.pinned !== undefined ? { pinnedAt: patch.pinned ? now : null } : {}),
     ...(patch.archived !== undefined ? { archivedAt: patch.archived ? now : null, ...(patch.archived ? { pinnedAt: null } : {}) } : {}),
-    ...(patch.unread !== undefined ? { markedUnread: patch.unread } : {}),
+    ...(patch.unread !== undefined ? { markedUnread: patch.unread, markedUnreadCount: patch.unread && patch.unreadFrom ? patch.unreadFrom.count : 0 } : {}),
     ...(patch.listed !== undefined ? { listedAt: patch.listed ? now : null } : {}),
     ...(patch.encrypted !== undefined ? { encryptedAt: patch.encrypted ? now : null } : {}),
     ...(patch.translateOut !== undefined ? { translateOutAt: patch.translateOut ? now : null } : {}),

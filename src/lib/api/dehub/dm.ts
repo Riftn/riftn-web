@@ -156,6 +156,8 @@ export interface DmMessage {
   isEdited: boolean;
   editedAt: string | null;
   isForwarded: boolean;
+  /** A Public Chat line forwarded here: drawn as a quote card. */
+  publicQuote?: PublicChatQuote | null;
   replyTo: ReplyPreview | null;
   reactions?: Record<string, string[]>;
   /** How a plain video plays (trim, cover, mirror, rotate, hide until tapped). */
@@ -375,6 +377,7 @@ function parseDmMessage(raw: any, myAddress: string): DmMessage {
     isEdited: raw.isEdited ?? false,
     editedAt: raw.editedAt ?? null,
     isForwarded: raw.isForwarded ?? false,
+    publicQuote: readPublicQuote(raw.forwardedFrom),
     reactions: raw.reactions && typeof raw.reactions === 'object' ? raw.reactions : {},
     // Populated preview only — a bare id has nothing to render.
     replyTo: raw.replyTo && typeof raw.replyTo === 'object' ? raw.replyTo : null,
@@ -774,6 +777,46 @@ export async function getLockedMedia(messageId: string): Promise<DmLockStatus> {
 export async function unlockLockedMedia(messageId: string, txHash: string): Promise<DmLockStatus & { status: 'unlocked' | 'pending' }> {
   const res = await apiCall<DmLockStatus & { status: 'unlocked' | 'pending' }>(`/api/dm/locked/${messageId}/unlock`, { method: 'POST', body: { txHash }, requiresAuth: true });
   return { ...res, lock: parseDmLock(res?.lock, false) as DmLock };
+}
+
+/** A Public Chat line forwarded into a DM (the server's forwardedFrom). */
+export interface PublicChatQuote {
+  liveMessageId: string;
+  room: string;
+  authorAddress: string;
+  authorName: string | null;
+  authorUsername: string | null;
+  authorAvatar: string | null;
+  mediaUrl: string | null;
+  at: string | null;
+}
+
+export function readPublicQuote(raw: unknown): PublicChatQuote | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const f = raw as Record<string, unknown>;
+  if (f.source !== 'public-chat' || typeof f.liveMessageId !== 'string') return null;
+  const str = (v: unknown) => (typeof v === 'string' && v ? v : null);
+  const media = str(f.mediaUrl);
+  return {
+    liveMessageId: f.liveMessageId,
+    room: str(f.room) ?? 'global',
+    authorAddress: str(f.authorAddress) ?? '',
+    authorName: str(f.authorName),
+    authorUsername: str(f.authorUsername),
+    authorAvatar: str(f.authorAvatar),
+    mediaUrl: media && /^https:\/\//.test(media) ? media : null,
+    at: str(f.at),
+  };
+}
+
+/** Forward a Public Chat line into a DM as a quote card. */
+export async function forwardPublicChatLine(liveMessageId: string, conversationId: string): Promise<void> {
+  const res = await apiCall<{ status?: boolean; message?: string; result?: unknown }>('/api/dm/forward', {
+    method: 'POST',
+    body: { conversationId, liveMessageId },
+    requiresAuth: true,
+  });
+  if (res?.status === false || !res?.result) throw new Error(res?.message || _translateCopy("copy.60761edbfeb6", { defaultValue: "Could not forward the message." }));
 }
 
 /**

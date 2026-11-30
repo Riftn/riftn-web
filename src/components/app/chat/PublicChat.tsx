@@ -24,6 +24,7 @@ import { ChatTextSizeButton } from './ChatTextSizeButton';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { ChatMessage, Message } from './ChatMessage';
+import { ForwardMessageDialog } from './ForwardMessageDialog';
 import { TranslatableText, SharedTranslationContext } from '../TranslatableText';
 import { ChatInput, type ChatInputSendArgs } from './ChatInput';
 import { CreateTopicRoomModal } from './CreateTopicRoomModal';
@@ -32,7 +33,7 @@ import { useHiddenLines } from '@/lib/public-chat-hidden';
 import { RoomSettingsModal } from './RoomSettingsModal';
 import { CommunityMuteNotice, isCommunityMuted } from './CommunityMuteNotice';
 import { useLiveChatRooms, useLiveChatMessages, useLiveChatRoomDetails, useLiveChatPresence, type SupabaseLiveChatMessage } from '@/hooks/use-livechat';
-import { getMediaUrl, banLiveChatUser, unbanLiveChatUser, uploadChatImage, uploadLiveChatVoice, pinLiveChatMessage, unpinLiveChatMessage, type LiveChatRoom } from '@/lib/api/dehub';
+import { getMediaUrl, banLiveChatUser, unbanLiveChatUser, uploadChatImage, uploadLiveChatVoice, pinLiveChatMessage, unpinLiveChatMessage, forwardPublicChatLine, type LiveChatRoom } from '@/lib/api/dehub';
 import { getNFTInfo } from '@/lib/api/dehub/feed';
 import { canDraftPublicLivePost } from '@/lib/live-public-chat-share';
 import { PUBLIC_CHAT_PAGE_SIZE } from '@/lib/api/dehub/livechat';
@@ -469,6 +470,17 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
     copyChatMessageLink({ kind: 'public', roomId: selectedRoomId }, message.id);
   }, [selectedRoomId]);
 
+  // Forward a line to someone's DM: it lands there as a quote card.
+  const [forwardLine, setForwardLine] = useState<Message | null>(null);
+  const handleForwardTo = useCallback((conversationId: string) => {
+    const line = forwardLine;
+    if (!line) return;
+    forwardPublicChatLine(line.id, conversationId).then(
+      () => toast.success(_copy('publicQuote.sent', { defaultValue: 'Forwarded' })),
+      (e: unknown) => toast.error(e instanceof Error && e.message ? e.message : _copy('copy.60761edbfeb6', { defaultValue: 'Could not forward the message.' })),
+    );
+  }, [forwardLine, _copy]);
+
   /** Back to the newest lines after reading old history. */
   const goToLatest = useCallback(async () => {
     followLatest.current = true;
@@ -851,6 +863,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
         onDiscardSend={discardSend}
         onSeeMessages={handleSeeMessages}
         onCopyLink={canLinkMessage(message.id) ? handleCopyLink : undefined}
+        onForward={isAuthenticated && /^[0-9a-f]{24}$/i.test(message.id) ? setForwardLine : undefined}
         holdFrame
         replying={!!replyTo && replyTo.id === message.id}
         onTogglePin={isModerator ? handleTogglePin : undefined}
@@ -1269,6 +1282,11 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
 
       {/* Modals */}
       {deleteDialog}
+      <ForwardMessageDialog
+        open={!!forwardLine}
+        onOpenChange={(open) => { if (!open) setForwardLine(null); }}
+        onSelect={handleForwardTo}
+      />
       <CreateTopicRoomModal
         open={createRoomOpen}
         onOpenChange={setCreateRoomOpen}
