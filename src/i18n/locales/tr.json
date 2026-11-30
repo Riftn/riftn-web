@@ -4782,6 +4782,16 @@
     "chessOnlineIntro": "Diğer oyunculara karşı canlı düellolar. Riftn jetonlarında bahisler geliyor."
   },
   "stats": {
+    "agents": {
+      "title": "MCP ajanları",
+      "open": "Ajanları aç",
+      "view": "Ajanları gör",
+      "total": "Toplam",
+      "totalHint": "şimdiye kadar oluşturuldu",
+      "activeHint": "aktif, son {{days}} gün",
+      "everUsed": "Hiç kullanılan",
+      "everUsedHint": "en az bir kez araç çağırdı"
+    },
     "community": {
       "title": "Topluluk",
       "members": "Üyeler",

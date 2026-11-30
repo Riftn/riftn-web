@@ -4971,6 +4971,16 @@
     "chessOnlineIntro": "Live duels tegen andere spelers. Inzetten in Riftn tokens komen eraan."
   },
   "stats": {
+    "agents": {
+      "title": "MCP-agenten",
+      "open": "Open medewerkers",
+      "view": "Agenten bekijken",
+      "total": "Totaal",
+      "totalHint": "tot nu toe gemaakt",
+      "activeHint": "actief, afgelopen {{days}} dagen",
+      "everUsed": "Ooit gebruikt",
+      "everUsedHint": "heeft minstens één keer een tool aangeroepen"
+    },
     "community": {
       "title": "Gemeenschap",
       "members": "Leden",
