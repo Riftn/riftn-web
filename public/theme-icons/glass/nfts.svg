@@ -1,9 +1,11 @@
 <!-- @license lucide-static v0.468.0 - ISC -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="128" height="128" viewBox="-2 -2 28 28" fill="none" stroke-linecap="round" stroke-linejoin="round" data-material="liquid-prism">
   <defs>
-    <g id="prism-shape"><path d="M6 3h12l4 6-10 13L2 9Z" />
-  <path d="M11 3 8 9l4 13 4-13-3-6" />
-  <path d="M2 9h20" /></g>
+    <g id="prism-shape">
+      <path d="M14 21H5a1 1 0 0 1-1-1V4l2-2h11l2 2v8"/>
+      <path d="m7 8 2-2h5l2 2-4.5 5Z"/>
+      <path d="M7 17h4m7-3v8m-4-4h8"/>
+    </g>
     <linearGradient id="prism-rim" x1="2" y1="1" x2="21" y2="23" gradientUnits="userSpaceOnUse">
       <stop stop-color="#ffffff"/>
       <stop offset=".15" stop-color="#d3efff"/>

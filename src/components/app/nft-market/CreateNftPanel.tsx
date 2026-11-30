@@ -2,10 +2,11 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { ChevronLeft, ImagePlus, Loader2, Plus } from 'lucide-react';
+import { ChevronLeft, ImagePlus, Loader2 } from 'lucide-react';
 import Check from '@/components/ui/cut-icons/check';
 import { AuthContext } from '@/contexts/AuthContext';
 import { KitButton, PageEmpty } from '@/components/app/page-kit/PageKit';
+import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { NftArt, NftCard } from '@/components/app/nft-market/NftCard';
 import type { NftSheetTarget } from '@/components/app/nft-market/NftSheet';
 import { MINT_LATER_CHAINS, describeCost } from '@/components/app/mint/MintChainSheet';
@@ -220,7 +221,7 @@ export function CreateNftPanel({ onOpen, preview }: Props) {
           onClick={startNew}
           className="flex aspect-square flex-col items-center justify-center gap-1.5 rounded-xl bg-zinc-900 text-white transition-transform active:scale-[0.98]"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10"><Plus className="h-5 w-5" /></span>
+          <ThemedIcon icon="nfts" alt="" className="h-10 w-10 object-contain" />
           <span className="text-[12px] font-semibold">{t('nftCreate.newNft', { defaultValue: 'New NFT' })}</span>
         </button>
         {creations.isLoading && !preview
