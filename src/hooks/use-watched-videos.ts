@@ -24,16 +24,15 @@
 
 import { useCallback, useSyncExternalStore } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { getWatchHistory } from '@/lib/api/dehub';
+import { getWatchedPostIds } from '@/lib/api/dehub';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSyncedPreference } from '@/contexts/UserPreferencesContext';
 
 const HIDE_WATCHED_KEY = 'feed-hide-watched';
 const HIDE_WATCHED_EVENT = 'hide-watched-changed';
 
-/** How deep into the history to look. 3 × 100 = the last 300 videos played. */
-const HISTORY_PAGES = 3;
-const HISTORY_PAGE_SIZE = 100;
+/** How deep into the history to look: the last 300 videos played. */
+const HISTORY_DEPTH = 300;
 
 /** Stable identity so consumers do not re-render on every miss. */
 const EMPTY_SET: ReadonlySet<string> = new Set<string>();
@@ -96,26 +95,15 @@ export function useHideWatched(): [boolean, (value: boolean) => void] {
  * Token IDs of videos this account has actually played.
  *
  * Only fetched when something is going to use it — passing `enabled: false`
- * keeps the three history requests off the wire for the majority of readers,
- * who never turn the toggle on.
+ * keeps the history request off the wire for the majority of readers, who
+ * never turn the toggle on.
  */
 export function useWatchedVideoIds(enabled = true) {
   const { isAuthenticated, walletAddress } = useAuth();
 
   const { data, isLoading } = useQuery({
     queryKey: ['watched-video-ids', walletAddress?.toLowerCase() ?? null, 2],
-    queryFn: async () => {
-      const ids = new Set<string>();
-      for (let page = 0; page < HISTORY_PAGES; page++) {
-        const response = await getWatchHistory(page, HISTORY_PAGE_SIZE, undefined, 'video');
-        const items = response?.result ?? [];
-        items.forEach(item => {
-          if (item?.tokenId !== undefined && item?.tokenId !== null) ids.add(String(item.tokenId));
-        });
-        if (items.length < HISTORY_PAGE_SIZE) break;
-      }
-      return Array.from(ids);
-    },
+    queryFn: async () => Array.from(new Set(await getWatchedPostIds(HISTORY_DEPTH, 'video'))),
     select: selectWatchedIds,
     enabled: enabled && isAuthenticated,
     staleTime: 5 * 60 * 1000,
