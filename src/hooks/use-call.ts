@@ -17,6 +17,7 @@ import type { FaceFilterId, FaceFilterStage, StageLook } from '@/lib/studio/face
 import { countFilterUse, drawFilterOverlay, hasOverlay, loadFrameImage, lookCss, type MadeFilter } from '@/lib/made-filters';
 import { loadCallFaceFilter, saveCallFaceFilter } from '@/lib/calls/call-background';
 import { moderateCall, NO_CALL_MODERATION, readCallModeration, removedMinutesLeft, type CallModAction, type GroupCallModeration } from '@/lib/api/dehub/group-call-moderation';
+import { callScreenUid, canShareScreen, isCallScreenUid } from '@/lib/calls/screen-share';
 import { groupCallChannel, groupCallPresenceTopic, groupCallUid, presenceList, groupCallLoad, readGroupCallRoster, GROUP_CALL_MAX_RING } from '@/lib/group-call';
 
 export interface CallSession {
@@ -109,6 +110,16 @@ export interface UseCallReturn {
   /** A filter someone made, on your camera: its look, wash, edges and frame, plus its face prop. This call only. */
   callMadeFilter: MadeFilter | null;
   setCallMadeFilter: (filter: MadeFilter | null) => void;
+  /** You are sending your screen to the other person (1:1 calls). */
+  isSharingScreen: boolean;
+  /** The other person is sharing their screen. */
+  peerScreenOn: boolean;
+  /** This call and this browser can share a screen (a live 1:1 call on a computer). */
+  screenShareAvailable: boolean;
+  /** Start or stop sharing your screen. */
+  toggleScreenShare: () => void;
+  /** Where the other person's shared screen plays. */
+  attachPeerScreen: (node: HTMLDivElement | null) => void;
 }
 type GroupRemote = { audio: any; video: any; silenced?: boolean };
 type CallMedia = {
@@ -129,6 +140,10 @@ type CallMedia = {
   fx?: { raw: MediaStreamTrack; bg: BackgroundStage | null; face: FaceFilterStage | null } | null;
   /** Effect changes run one at a time. */
   fxQueue?: Promise<void>;
+  /** Your shared screen: its own client in the room, joined on the first share. */
+  screen?: { client: any; track: any | null } | null;
+  /** The other person's shared screen. */
+  peerScreen?: any;
 };
 /** The starter's own side of a group call has no row of its own. */
 const isSessionId = (id: string) => id !== 'pending' && !id.startsWith('group:');
@@ -158,6 +173,10 @@ export const useCall = (): UseCallReturn => {
   const [groupParticipants, setGroupParticipants] = useState<GroupParticipant[]>([]);
   const [selfSpeaking, setSelfSpeaking] = useState(false);
   const [groupCamerasFull, setGroupCamerasFull] = useState(false);
+  const [isSharingScreen, setIsSharingScreen] = useState(false);
+  const [peerScreenOn, setPeerScreenOn] = useState(false);
+  const shareStartingRef = useRef(false);
+  const peerScreenNodeRef = useRef<HTMLDivElement | null>(null);
   const camerasFullRef = useRef(false);
   /** Set for a group video call joined while every camera slot was taken. */
   const startCameraOffRef = useRef(false);
@@ -257,7 +276,12 @@ export const useCall = (): UseCallReturn => {
         try { fx.bg?.stop(); } catch {}
         try { fx.raw.stop(); } catch {}
       }
-      for (const track of [media.remoteAudio, media.remoteVideo]) { try { track?.stop(); } catch {} }
+      for (const track of [media.remoteAudio, media.remoteVideo, media.peerScreen]) { try { track?.stop(); } catch {} }
+      media.peerScreen = null;
+      const screenTrack = media.screen?.track;
+      if (screenTrack) { try { screenTrack.close(); } catch {} }
+      if (media.screen) media.screen.track = null;
+      try { media.screen?.client?.removeAllListeners(); } catch {}
       for (const remote of media.remotes.values()) {
         for (const track of [remote.audio, remote.video]) { try { track?.stop(); } catch {} }
       }
@@ -270,6 +294,7 @@ export const useCall = (): UseCallReturn => {
     }
     // Retry leaving if a pending join completed after the first teardown.
     try { await media.client?.leave(); } catch {}
+    try { await media.screen?.client?.leave(); } catch {}
   }, []);
   const finishCall = useCallback(async (reason?: Exclude<CallOutcome, 'ended'>, notifyPeer = true) => {
     const call = currentCallRef.current;
@@ -286,6 +311,7 @@ export const useCall = (): UseCallReturn => {
     setIsCallActive(false); setIsIncoming(false); setIsConnecting(false);
     setIsCameraOff(false); setIsMinimized(false);
     setGroupParticipants([]); setSelfSpeaking(false); setGroupCamerasFull(false);
+    setIsSharingScreen(false); setPeerScreenOn(false);
     camerasFullRef.current = false; startCameraOffRef.current = false;
     rosterRef.current = new Map(); speakingRef.current = new Set();
     moderationRef.current = NO_CALL_MODERATION; setGroupModeration(NO_CALL_MODERATION);
@@ -482,6 +508,11 @@ export const useCall = (): UseCallReturn => {
     const groupId = call.group_id || null;
     const channelName = groupId ? groupCallChannel(groupId) : `dm-call-${call.id}`;
     const ownUid = groupId && userAddress ? groupCallUid(userAddress.toLowerCase()) : 0;
+    const me = userAddress?.toLowerCase() ?? '';
+    const peerWallet = groupId ? '' : (call.caller_address.toLowerCase() === me ? call.recipient_address : call.caller_address).toLowerCase();
+    /** A shared screen in a 1:1 call: ours (never subscribed) or theirs (shown big). */
+    const ownScreen = (uid: unknown) => !groupId && isCallScreenUid(uid, me);
+    const peerScreen = (uid: unknown) => !groupId && isCallScreenUid(uid, peerWallet);
     let media: CallMedia | null = null;
     try {
       if (groupId && userAddress) {
@@ -526,12 +557,27 @@ export const useCall = (): UseCallReturn => {
       };
       if (!groupId) {
         // A peer can join with their microphone muted and have nothing to publish.
-        client.on('user-joined', () => {
+        client.on('user-joined', (remoteUser: any) => {
+          if (ownScreen(remoteUser?.uid) || peerScreen(remoteUser?.uid)) return;
           if (current() && !ownedMedia.closed) markLive();
         });
       }
       client.on('user-published', async (remoteUser: any, mediaType: 'audio' | 'video') => {
         if (!current() || ownedMedia.closed) return;
+        if (ownScreen(remoteUser.uid)) return;
+        if (peerScreen(remoteUser.uid)) {
+          if (mediaType !== 'video') return;
+          try {
+            await client.subscribe(remoteUser, 'video');
+            if (!current() || ownedMedia.closed) { remoteUser.videoTrack?.stop(); return; }
+            ownedMedia.peerScreen = remoteUser.videoTrack;
+            const node = peerScreenNodeRef.current;
+            if (node) { try { ownedMedia.peerScreen?.play(node, { fit: 'contain' }); } catch {} }
+            setPeerScreenOn(true);
+            setMediaRevision(revision => revision + 1);
+          } catch (error) { console.warn('Screen share subscription failed', error); }
+          return;
+        }
         try {
           await client.subscribe(remoteUser, mediaType);
           if (!current() || ownedMedia.closed) {
@@ -574,8 +620,16 @@ export const useCall = (): UseCallReturn => {
           else if (current()) console.warn('Group call subscription failed', error);
         }
       });
+      const dropPeerScreen = () => {
+        try { ownedMedia.peerScreen?.stop(); } catch {}
+        ownedMedia.peerScreen = null;
+        setPeerScreenOn(false);
+        setMediaRevision(revision => revision + 1);
+      };
       client.on('user-unpublished', (remoteUser: any, type: 'audio' | 'video') => {
         if (!current()) return;
+        if (ownScreen(remoteUser.uid)) return;
+        if (peerScreen(remoteUser.uid)) { if (type === 'video') dropPeerScreen(); return; }
         if (groupId) {
           const remote = ownedMedia.remotes.get(remoteUser.uid);
           if (!remote) return;
@@ -625,7 +679,11 @@ export const useCall = (): UseCallReturn => {
           syncGroup(ownedMedia);
         });
       } else {
-        client.on('user-left', () => { if (current()) void endCall(); });
+        client.on('user-left', (remoteUser: any) => {
+          if (ownScreen(remoteUser?.uid)) return;
+          if (peerScreen(remoteUser?.uid)) { if (current()) dropPeerScreen(); return; }
+          if (current()) void endCall();
+        });
       }
       // Start direct-call self-view before joining Agora or waiting for microphone access.
       if (!groupId && call.call_type === 'video') {
@@ -961,7 +1019,67 @@ export const useCall = (): UseCallReturn => {
     if (!media || media.closed || isMinimized) return;
     try { if (media.video && localVideoRef.current) media.video.play(localVideoRef.current); } catch {}
     try { if (media.remoteVideo && remoteVideoRef.current) media.remoteVideo.play(remoteVideoRef.current); } catch {}
+    try { if (media.peerScreen && peerScreenNodeRef.current) media.peerScreen.play(peerScreenNodeRef.current, { fit: 'contain' }); } catch {}
   }, [mediaRevision, isCallActive, isConnecting, isMinimized]);
+  const attachPeerScreen = useCallback((node: HTMLDivElement | null) => {
+    peerScreenNodeRef.current = node;
+    const media = mediaRef.current;
+    if (node && media && !media.closed && media.peerScreen) { try { media.peerScreen.play(node, { fit: 'contain' }); } catch {} }
+  }, []);
+  const stopScreenShare = useCallback(async (media: CallMedia) => {
+    const screen = media.screen;
+    const track = screen?.track;
+    if (!screen || !track) return;
+    screen.track = null;
+    setIsSharingScreen(false);
+    // The screen client stays in the room (see lib/calls/screen-share): only the picture stops.
+    try { await screen.client.unpublish(track); } catch {}
+    try { track.close(); } catch {}
+  }, []);
+  const toggleScreenShare = useCallback(async () => {
+    const media = mediaRef.current;
+    const call = currentCallRef.current;
+    if (!media || media.closed || !call || call.group_id || !isSessionId(call.id) || !userAddress) return;
+    if (media.screen?.track) { await stopScreenShare(media); return; }
+    if (shareStartingRef.current) return;
+    shareStartingRef.current = true;
+    let track: any = null;
+    try {
+      const AgoraRTC = (await import('agora-rtc-sdk-ng')).default;
+      const created: any = await AgoraRTC.createScreenVideoTrack({ encoderConfig: '1080p_2', optimizationMode: 'detail' }, 'disable');
+      track = Array.isArray(created) ? created[0] : created;
+      if (media.closed || mediaRef.current !== media) { try { track.close(); } catch {} return; }
+      if (!media.screen) {
+        const channelName = `dm-call-${call.id}`;
+        const uid = callScreenUid(userAddress);
+        const authToken = getAuthToken();
+        const headers = authToken ? { 'x-dehub-token': authToken, 'x-wallet-address': userAddress.toLowerCase() } : undefined;
+        const { data, error } = await supabase.functions.invoke('agora-token', {
+          body: { channelName, role: 'publisher', uid }, ...(headers ? { headers } : {}),
+        });
+        if (error || data?.error || !data?.appId || !data?.token) throw new Error('Could not get screen share credentials');
+        const client = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
+        media.screen = { client, track: null };
+        await client.join(data.appId, channelName, data.token, uid);
+      }
+      if (media.closed || mediaRef.current !== media) { try { track.close(); } catch {} void media.screen?.client?.leave().catch(() => {}); return; }
+      const shared = track;
+      // The browser's own "Stop sharing" button.
+      shared.on?.('track-ended', () => { if (media.screen?.track === shared) void stopScreenShare(media); });
+      await media.screen!.client.publish(shared);
+      media.screen!.track = shared;
+      setIsSharingScreen(true);
+    } catch (error: any) {
+      try { if (track && media.screen?.track !== track) track.close(); } catch {}
+      const cancelled = error?.code === 'PERMISSION_DENIED' || error?.name === 'NotAllowedError' || /Permission denied|NotAllowedError/i.test(String(error?.message ?? ''));
+      if (!cancelled) {
+        console.warn('Screen share failed', error);
+        toast.error(_copy('calls.shareScreenFailed', { defaultValue: "Couldn't share your screen. Try again." }));
+      }
+    } finally {
+      shareStartingRef.current = false;
+    }
+  }, [userAddress, stopScreenShare, _copy]);
   // Portal surfaces can mount after the publication effect has already run.
   const attachLocalVideo = useCallback((node: HTMLDivElement | null) => {
     (localVideoRef as React.MutableRefObject<HTMLDivElement | null>).current = node;
@@ -1168,7 +1286,9 @@ export const useCall = (): UseCallReturn => {
       try { track?.setVolume?.(volume); } catch { /* track already gone */ }
     }
   }, []);
+  const screenShareAvailable = isCallActive && !!currentCall && !currentCall.group_id && isSessionId(currentCall.id) && canShareScreen();
   return useMemo(() => ({
+    isSharingScreen, peerScreenOn, screenShareAvailable, toggleScreenShare, attachPeerScreen,
     captionRoom, captionSpeakers, getMicStream, setCallVolume,
     isGroupCall, groupParticipants, selfSpeaking, groupCamerasFull, attachGroupVideo, readGroupLevels, startGroupCall, joinGroupCall,
     groupModeration, modMuted, moderateGroupMember,
@@ -1178,7 +1298,7 @@ export const useCall = (): UseCallReturn => {
     attachLocalVideo, attachRemoteVideo, remoteAudioRef, playbackDevice, setPlaybackDevice, startCall, endCall, acceptCall, rejectCall: endCall, toggleMute, toggleCamera, switchCamera,
     localVideoTrack, debugCallState, checkForCalls, setCallMessageHandler,
     callBackground, callBackgroundBusy, setCallBackground, callFaceFilter, setCallFaceFilter, callMadeFilter, setCallMadeFilter,
-  }), [callBackground, callBackgroundBusy, setCallBackground, callFaceFilter, setCallFaceFilter, callMadeFilter, setCallMadeFilter, captionRoom, captionSpeakers, getMicStream, setCallVolume, isGroupCall, groupParticipants, selfSpeaking, groupCamerasFull, attachGroupVideo, readGroupLevels, startGroupCall, joinGroupCall,
+  }), [isSharingScreen, peerScreenOn, screenShareAvailable, toggleScreenShare, attachPeerScreen, callBackground, callBackgroundBusy, setCallBackground, callFaceFilter, setCallFaceFilter, callMadeFilter, setCallMadeFilter, captionRoom, captionSpeakers, getMicStream, setCallVolume, isGroupCall, groupParticipants, selfSpeaking, groupCamerasFull, attachGroupVideo, readGroupLevels, startGroupCall, joinGroupCall,
     groupModeration, modMuted, moderateGroupMember,
     isRinging, callSummary, dismissCallSummary, isCallActive, isIncoming, currentCall, isConnecting, isMuted, isCameraOff, isUserOffline, callFailureReason,
     clearCallFailure, isMinimized, minimizeCall, maximizeCall, callStartedAt, mediaRevision, peerAddress, startCall, endCall, acceptCall,

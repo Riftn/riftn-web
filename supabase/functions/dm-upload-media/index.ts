@@ -43,14 +43,17 @@ Deno.serve(async (req) => {
     }
 
     // Validate file type
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg'];
+    // Video is for round video notes in group chats (a minute, front camera).
+    const videoTypes = ['video/mp4', 'video/webm', 'video/quicktime'];
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg', ...videoTypes];
     if (!allowedTypes.includes(file.type)) {
       return jsonResponse({ ok: false, error: `Invalid file type: ${file.type}. Allowed: ${allowedTypes.join(', ')}` }, 400);
     }
 
-    // Max 10MB
-    if (file.size > 10 * 1024 * 1024) {
-      return jsonResponse({ ok: false, error: 'File too large. Max 10MB.' }, 400);
+    // Max 10MB (25MB for a video note)
+    const maxBytes = videoTypes.includes(file.type) ? 25 * 1024 * 1024 : 10 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      return jsonResponse({ ok: false, error: `File too large. Max ${maxBytes / 1024 / 1024}MB.` }, 400);
     }
 
     // Generate unique filename

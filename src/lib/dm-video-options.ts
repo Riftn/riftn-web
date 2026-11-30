@@ -16,6 +16,8 @@ export interface DmVideoOptions {
   mirror?: boolean;
   rotate?: QuarterTurn;
   hidden?: 'reveal';
+  /** A round video note: shown as a small circle that plays with sound on tap. */
+  round?: boolean;
   /** Post composer only: speed the server bakes into the file. Never sent with a DM. */
   speed?: number;
 }
@@ -37,6 +39,7 @@ export function cleanVideoOptions(o: DmVideoOptions | null | undefined, duration
   if (o.mirror === true) out.mirror = true;
   if (o.rotate === 90 || o.rotate === 180 || o.rotate === 270) out.rotate = o.rotate;
   if (o.hidden === 'reveal') out.hidden = 'reveal';
+  if (o.round === true) out.round = true;
   return Object.keys(out).length ? out : undefined;
 }
 

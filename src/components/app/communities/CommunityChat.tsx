@@ -46,7 +46,10 @@ import X from "@/components/ui/cut-icons/close";
 import MessageSquare from "@/components/ui/cut-icons/messages";
 import Search from "@/components/ui/cut-icons/search";
 
-import { VoiceRecorder } from '../chat/VoiceRecorder';
+import { NoteRecordButton } from '../chat/NoteRecordButton';
+import { RoundVideoNote } from '../chat/RoundVideoNote';
+import { VIDEO_NOTE_MESSAGE_TYPE } from '@/lib/video-note';
+import { VOICE_RECORDING_SECONDS } from '@/lib/voice-recording';
 import { voiceRecordingFile } from '@/lib/voice-recording';
 import { VoiceWaveformPlayer } from '../chat/VoiceWaveformPlayer';
 import { supabase } from '@/integrations/supabase/client';
@@ -1006,6 +1009,39 @@ export function CommunityChat({ communityId, community, membership, isMember, me
     }
   }, [isAuthenticated, walletAddress, sendMessage, replyTo, profileData, user, openLoginModal, startSlowModeCountdown, setReplyTo, _copy]);
 
+  const handleVideoNote = useCallback(async (file: File) => {
+    if (!isAuthenticated) { openLoginModal(); return; }
+    const toastId = 'community-video-note-upload';
+    toast.loading(_copy('dm.videoNoteSending', { defaultValue: 'Sending video note...' }), { id: toastId });
+    try {
+      const token = getAuthToken();
+      const formData = new FormData();
+      formData.append('file', file, file.name);
+      const { data, error } = await supabase.functions.invoke('dm-upload-media', {
+        body: formData,
+        headers: {
+          'x-wallet-address': walletAddress?.toLowerCase() || '',
+          'x-dehub-token': token || '',
+        },
+      });
+      if (error || !data?.ok || !data?.url) {
+        throw new Error(data?.error || error?.message || _copy("copy.6efc5d27f30b", { defaultValue: "Upload failed" }));
+      }
+      await sendMessage(data.url, VIDEO_NOTE_MESSAGE_TYPE, data.url, replyTo?.id, {
+        username: profileData?.handle || undefined,
+        displayName: profileData?.name || undefined,
+        avatarUrl: profileData?.avatarUrl || undefined,
+        badgeBalance: user?.badgeBalance || undefined,
+      });
+      setReplyTo.complete(replyTo, null);
+      startSlowModeCountdown();
+      toast.dismiss(toastId);
+    } catch (err: any) {
+      console.error('[CommunityChat] Video note failed:', err);
+      toast.error(err?.message || _copy('dm.videoNoteFailedSend', { defaultValue: "Couldn't send the video note" }), { id: toastId });
+    }
+  }, [isAuthenticated, walletAddress, sendMessage, replyTo, profileData, user, openLoginModal, startSlowModeCountdown, setReplyTo, _copy]);
+
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (mention.isOpen) {
       const handled = mention.handleKeyDown(e);
@@ -1392,6 +1428,10 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                               <p className="text-sm text-zinc-200 mt-1 whitespace-pre-wrap break-words"><BoldText text={msg.content} /></p>
                             )}
                           </div>
+                        ) : msg.message_type === VIDEO_NOTE_MESSAGE_TYPE && msg.image_url ? (
+                          <div className="mt-1">
+                            <RoundVideoNote src={msg.image_url} />
+                          </div>
                         ) : msg.message_type === 'voice' && msg.image_url ? (
                           <div className="mt-1">
                             <VoiceWaveformPlayer src={msg.image_url} />
@@ -1753,9 +1793,11 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                       onEmojiSelect={handleEmojiSelect}
                       onGifSelect={handleGifSelect}
                     />
-                    <VoiceRecorder
-                      onRecordingComplete={handleVoiceRecordingComplete}
-                      disabled={!isAuthenticated}
+                    <NoteRecordButton
+                      voiceMaxSeconds={VOICE_RECORDING_SECONDS}
+                      onVoice={(blob, duration) => { void handleVoiceRecordingComplete(blob, duration); }}
+                      onVideo={(file) => { void handleVideoNote(file); }}
+                      disabled={!isAuthenticated || slowModeRemaining > 0}
                     />
                   </>
                 )}

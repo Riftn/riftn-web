@@ -34,6 +34,7 @@ import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { Message } from './ChatMessage';
 import { VoiceRecorder } from './VoiceRecorder';
+import { NoteRecordButton } from './NoteRecordButton';
 import { voiceRecordingFile } from '@/lib/voice-recording';
 import { SmartReplyRail } from './SmartReplyRail';
 import { useSmartReplies, type SmartReplyTurn } from '@/hooks/use-smart-replies';
@@ -163,9 +164,11 @@ interface ChatInputProps {
   voiceMaxDuration?: number;
   /** Offer "Lock photo" (pay to unlock) on a picked photo or video. 1:1 DMs only. */
   allowLock?: boolean;
+  /** The mic also records round video notes: tap to switch, hold to record, slide up to lock. */
+  videoNotes?: boolean;
 }
 
-export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false, onTipClick, onScheduleClick, scheduledCount = 0, onPollClick, onNoteClick, sendDisabled, sendDisabledReason, isSendingFee, feeAmount, confirmBeforeSend, canSend, replyTo, onCancelReply, incomingFile, initialText, incomingLink, onIncomingLinkApplied, thread, peerName, draftKey, allowDocuments = true, voiceMaxDuration = 59, allowLock = false, autoFocus = false, phoneB = false, voiceAsPrimaryAction = phoneB }: ChatInputProps) {
+export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false, onTipClick, onScheduleClick, scheduledCount = 0, onPollClick, onNoteClick, sendDisabled, sendDisabledReason, isSendingFee, feeAmount, confirmBeforeSend, canSend, replyTo, onCancelReply, incomingFile, initialText, incomingLink, onIncomingLinkApplied, thread, peerName, draftKey, allowDocuments = true, voiceMaxDuration = 59, allowLock = false, videoNotes = false, autoFocus = false, phoneB = false, voiceAsPrimaryAction = phoneB }: ChatInputProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const [message, setMessage] = useDraft(draftKey, initialText ?? '');
@@ -659,6 +662,21 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
     },
   } as const;
 
+  // Hold-to-record notes send straight away, through the same checks as Send.
+  const sendNote = async (args: ChatInputSendArgs) => {
+    if (sendDisabled || isSendingFee || sendInFlight.current) return;
+    if (canSend && !canSend({ type: args.type, mediaFile: args.mediaFile })) return;
+    if (confirmBeforeSend && !(await confirmBeforeSend())) return;
+    sendInFlight.current = true;
+    try { await onSendMessage(args); } finally { sendInFlight.current = false; }
+  };
+  const handleVoiceNote = (blob: Blob, duration: number) => {
+    void sendNote({ content: '', type: 'voice', mediaFile: voiceRecordingFile(blob), duration });
+  };
+  const handleVideoNote = (file: File) => {
+    void sendNote({ content: '', type: 'media', mediaFile: file, mediaOptions: { round: true } });
+  };
+
   const handleVoiceRecordingComplete = (blob: Blob, duration: number) => {
     const file = voiceRecordingFile(blob);
     setAudioPreview({ file, blob, duration });
@@ -1069,6 +1087,15 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
                 onSelect={mention.handleSelect}
                 onClose={mention.handleClose}
               />
+              {videoNotes ? (showVoiceAction ? (
+                <NoteRecordButton
+                  voiceMaxSeconds={voiceMaxDuration}
+                  onVoice={handleVoiceNote}
+                  onVideo={handleVideoNote}
+                  disabled={sendDisabled || isSendingFee}
+                  className="mb-[3px] ml-1.5 h-[30px] w-[30px] shrink-0 rounded-lg bg-[var(--pb-accent)] text-[var(--pb-accent-ink)] [&>svg]:h-[17px] [&>svg]:w-[17px]"
+                />
+              ) : null) : (
               <VoiceRecorder
                 maxDuration={voiceMaxDuration}
                 onRecordingComplete={handleVoiceRecordingComplete}
@@ -1077,6 +1104,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
                 triggerLabel={_copy('dm.trayVoice', { defaultValue: 'Voice note' })}
                 triggerClassName="mb-[3px] ml-1.5 h-[30px] w-[30px] shrink-0 rounded-lg bg-[var(--pb-accent)] text-[var(--pb-accent-ink)] hover:bg-[var(--pb-accent)] hover:text-[var(--pb-accent-ink)] [&>svg]:h-[17px] [&>svg]:w-[17px]"
               />
+              )}
               {!showVoiceAction && (
                 <button
                   type="button"
@@ -1320,13 +1348,20 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
               : _copy("copy.21298c62c8e5", { defaultValue: "Attach a file" })}</TooltipContent>
           </Tooltip>
 
-          {!voiceAsPrimaryAction && (
+          {!voiceAsPrimaryAction && (videoNotes ? (
+            <NoteRecordButton
+              voiceMaxSeconds={voiceMaxDuration}
+              onVoice={handleVoiceNote}
+              onVideo={handleVideoNote}
+              disabled={sendDisabled}
+            />
+          ) : (
             <VoiceRecorder
               maxDuration={voiceMaxDuration}
               onRecordingComplete={handleVoiceRecordingComplete}
               disabled={sendDisabled}
             />
-          )}
+          ))}
 
 
           <Popover>
@@ -1412,7 +1447,14 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
             </PopoverContent>
           </Popover>
 
-          {voiceAsPrimaryAction && (
+          {voiceAsPrimaryAction && (videoNotes ? (showVoiceAction ? (
+            <NoteRecordButton
+              voiceMaxSeconds={voiceMaxDuration}
+              onVoice={handleVoiceNote}
+              onVideo={handleVideoNote}
+              disabled={sendDisabled || isSendingFee}
+            />
+          ) : null) : (
             <VoiceRecorder
               maxDuration={voiceMaxDuration}
               onRecordingComplete={handleVoiceRecordingComplete}
@@ -1420,7 +1462,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
               hideTrigger={!showVoiceAction}
               triggerLabel={_copy('dm.trayVoice', { defaultValue: 'Voice note' })}
             />
-          )}
+          ))}
           {!showVoiceAction && (
             <Button
               type="button"
