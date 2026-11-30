@@ -7,6 +7,7 @@
 import { useTranslation } from 'react-i18next';
 import ExploreFollowRows from '@/components/app/explore/ExploreFollowRows';
 import type { SuggestedAccount } from '@/lib/api/dehub';
+import { openFollowAllOffer } from '@/lib/follow-all-streak';
 
 export default function SuggestionRows({
   users,
@@ -27,6 +28,7 @@ export default function SuggestionRows({
       items={users.map((user) => ({ user, phase: phases.get(user.address) }))}
       onOpen={onOpen}
       onFollow={onFollow}
+      footer={{ label: t('follow.followAll.button', 'Follow all'), onClick: openFollowAllOffer }}
       data-who-to-follow
     />
   );

@@ -1,5 +1,6 @@
 import { apiCall, getAuthToken } from './core';
 import { noteUnfollow } from '@/lib/non-follower-streak';
+import { breakFollowRun, noteFollow } from '@/lib/follow-all-streak';
 import type { DeHubUser, DeHubNFT } from './types';
 import type { PostReaction, ReactionCounts } from '@/lib/reactions';
 import { normalizeCategoryList } from '@/lib/category-names';
@@ -102,6 +103,7 @@ export async function followUser(walletAddress: string): Promise<{ result: boole
     requiresAuth: true,
   });
   if (response?.result && response.status !== 'pending') signFollowLater('follow', [walletAddress]);
+  if (response?.result) noteFollow();
   return response;
 }
 
@@ -131,6 +133,7 @@ export async function unfollowUser(walletAddress: string): Promise<{ result: boo
   });
   // Cancelling a pending request is not unfollowing someone.
   if (!response?.wasPending) noteUnfollow(typeof response?.followsYou === 'boolean' ? response.followsYou : undefined);
+  breakFollowRun();
   if (response?.result && !response.wasPending) signFollowLater('unfollow', [walletAddress]);
   return response;
 }
@@ -156,6 +159,37 @@ export async function unfollowAllNonFollowers(): Promise<NonFollowerJob> {
 
 export async function getUnfollowNonFollowersStatus(): Promise<NonFollowerJob | null> {
   const response = await apiCall<{ result: boolean; job: NonFollowerJob | null }>("/api/non_followers/unfollow/status", { requiresAuth: true });
+  return response?.job ?? null;
+}
+
+export type BulkFollowAudience = 'active' | 'avatar' | 'badge' | 'everyone';
+
+export interface BulkFollowJob {
+  running: boolean;
+  audience: BulkFollowAudience;
+  total: number;
+  done: number;
+  failed: number;
+}
+
+/** How many people each "Follow all" group would add (already followed, blocked, muted and private accounts left out). */
+export async function getBulkFollowOptions(): Promise<{ options: Record<BulkFollowAudience, number>; job: BulkFollowJob | null }> {
+  const response = await apiCall<{ result: boolean; options: Record<BulkFollowAudience, number>; job: BulkFollowJob | null }>("/api/bulk_follow/options", { requiresAuth: true });
+  const o = response?.options ?? ({} as Record<BulkFollowAudience, number>);
+  return {
+    options: { active: Number(o.active) || 0, avatar: Number(o.avatar) || 0, badge: Number(o.badge) || 0, everyone: Number(o.everyone) || 0 },
+    job: response?.job ?? null,
+  };
+}
+
+/** Starts the server-side job that follows the whole group, quietly and in steps. */
+export async function startBulkFollow(audience: BulkFollowAudience): Promise<BulkFollowJob> {
+  const response = await apiCall<{ result: boolean; job: BulkFollowJob }>("/api/bulk_follow", { method: "POST", body: { audience }, requiresAuth: true });
+  return response.job;
+}
+
+export async function getBulkFollowStatus(): Promise<BulkFollowJob | null> {
+  const response = await apiCall<{ result: boolean; job: BulkFollowJob | null }>("/api/bulk_follow/status", { requiresAuth: true });
   return response?.job ?? null;
 }
 

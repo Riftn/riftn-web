@@ -42,6 +42,7 @@ import { useFollowOverrides, toggleFollowFor } from '@/hooks/use-follow';
 import { toast } from 'sonner';
 import { SwipeableCarousel } from '@/components/app/SwipeableCarousel';
 import { profilePath } from '@/lib/profile-path';
+import { openFollowAllOffer } from '@/lib/follow-all-streak';
 
 const BATCH_SIZE = 10;
 /** How long a followed card shows "Following" before it folds away. */
@@ -264,11 +265,16 @@ export function MobileWhoToFollowCarousel({ surface = 'feed', rows }: MobileWhoT
     >
       <div data-fc-head>
         <h2 data-fc-title>{_copy("copy.a94bfc8a15e8", { defaultValue: "Follow suggestions" })}</h2>
-        {surface === 'feed' && (
-          <button type="button" data-fc-see-all onClick={() => navigate('/app/explore')}>
-            {_copy("copy.44c9d36485b7", { defaultValue: "See All" })}<ChevronRight className="w-3.5 h-3.5" />
+        <div data-fc-actions className="flex items-center gap-4">
+          <button type="button" data-fc-see-all data-fc-follow-all onClick={openFollowAllOffer}>
+            {_copy('follow.followAll.button', { defaultValue: 'Follow all' })}
           </button>
-        )}
+          {surface === 'feed' && (
+            <button type="button" data-fc-see-all onClick={() => navigate('/app/explore')}>
+              {_copy("copy.44c9d36485b7", { defaultValue: "See All" })}<ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
       <SwipeableCarousel

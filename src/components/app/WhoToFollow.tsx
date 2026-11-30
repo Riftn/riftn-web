@@ -12,6 +12,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useReauthHandler } from '@/hooks/use-reauth-handler';
 import { useFollowedSuggestions } from '@/hooks/use-followed-suggestions';
 import { useFollowOverrides, toggleFollowFor } from '@/hooks/use-follow';
+import { openFollowAllOffer } from '@/lib/follow-all-streak';
 import { profilePath } from '@/lib/profile-path';
 
 const BATCH_SIZE = 10;
@@ -238,6 +239,14 @@ export function WhoToFollow() {
       <div className="relative">
         <div className="absolute -top-8 left-0 right-0 h-8 bg-gradient-to-t from-zinc-900 to-transparent pointer-events-none" />
       </div>
+      <button
+        type="button"
+        data-who-to-follow-all
+        onClick={() => openFollowAllOffer()}
+        className="mx-4 mb-3 mt-1 flex h-9 flex-shrink-0 items-center justify-center rounded-[10px] border border-white/10 bg-white/[0.06] text-[13px] font-semibold text-white/80 transition-colors hover:bg-white/10 hover:text-white active:scale-[0.97]"
+      >
+        {_copy('follow.followAll.button', { defaultValue: 'Follow all' })}
+      </button>
     </div>
   );
 }
