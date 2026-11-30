@@ -233,11 +233,13 @@ Deno.serve(async (req) => {
     // Rather than a second cron job to register by hand, this sweep drags a
     // few along with it every 15 minutes. Fire and forget: a categorization
     // that fails must not make a transcription run look failed.
-    fetch(`${SUPABASE_URL}/functions/v1/auto-categorize`, {
+    const kick = fetch(`${SUPABASE_URL}/functions/v1/auto-categorize`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${SERVICE_KEY}` },
       body: JSON.stringify({ backfill: true, limit: backfill ? BACKFILL_BUDGET : SWEEP_BUDGET }),
     }).catch((e) => console.warn('categorize sweep kick failed', e));
+    // @ts-ignore EdgeRuntime is provided by Supabase
+    if (typeof EdgeRuntime !== 'undefined') EdgeRuntime.waitUntil(kick);
 
     return json({
       ok: true,

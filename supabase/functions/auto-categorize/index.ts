@@ -50,11 +50,43 @@ function apiHeaders(): Record<string, string> {
   };
 }
 
+/**
+ * How many categories the model is shown. The full list is ~700 names, most
+ * of them a one-off tag on a single post, and sending all of it on every call
+ * was ~3k tokens of each request: it ran the free tiers' daily quotas out by
+ * midday. The most used names cover what the feed's chips actually show.
+ */
+const PROMPT_CATEGORY_CAP = 250;
+
 async function allowedCategories(): Promise<string[]> {
   const res = await fetch(`${DEHUB_API_BASE}/api/internal/categories`, { headers: apiHeaders() });
   if (!res.ok) throw new Error(`categories ${res.status}`);
   const body = await res.json();
-  return Array.isArray(body?.categories) ? body.categories.filter((c: any) => typeof c === 'string') : [];
+  const all: string[] = Array.isArray(body?.categories) ? body.categories.filter((c: any) => typeof c === 'string') : [];
+  if (all.length <= PROMPT_CATEGORY_CAP) return all;
+  // The public list is already ordered most used first (and cached there).
+  try {
+    const popular = await fetch(`${DEHUB_API_BASE}/api/get_categories`, { headers: { Accept: 'application/json' } });
+    if (popular.ok) {
+      const order: unknown = await popular.json();
+      const ranked = Array.isArray(order) ? order : Array.isArray((order as any)?.result) ? (order as any).result : [];
+      const allowed = new Set(all);
+      const top: string[] = (ranked as unknown[])
+        .map((c: unknown) => String(c ?? '').toLowerCase())
+        .filter((c: string) => allowed.has(c));
+      if (top.length) return [...new Set(top)].slice(0, PROMPT_CATEGORY_CAP);
+    }
+  } catch { /* fall through to the plain list */ }
+  return all.slice(0, PROMPT_CATEGORY_CAP);
+}
+
+/** Tell the API the classifier could not read this post, so it retries it later. */
+async function reportFailure(tokenId: string, reason: string): Promise<void> {
+  await fetch(`${DEHUB_API_BASE}/api/internal/categorize/failed`, {
+    method: 'POST',
+    headers: apiHeaders(),
+    body: JSON.stringify({ tokenId, reason: reason.slice(0, 200) }),
+  }).catch(() => {});
 }
 
 async function candidates(limit: number): Promise<string[]> {
@@ -212,8 +244,12 @@ Deno.serve(async (req) => {
     // Every caller is one of Riftn's own functions (the transcriber and its
     // sweeper), and each sends the service key. Nothing in a browser has it,
     // so nobody outside can pick a post and have the model paid to read it.
+    // The API (the admin panel's "AI Categorize Missing" button) holds the
+    // shared service secret instead of the service key.
     const auth = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '').trim();
-    if (!SERVICE_KEY || auth !== SERVICE_KEY) return json({ error: 'service key required' }, 401);
+    const viaService = !!SERVICE_KEY && auth === SERVICE_KEY;
+    const viaApi = !!SERVICE_SECRET && req.headers.get('x-assistant-secret') === SERVICE_SECRET;
+    if (!viaService && !viaApi) return json({ error: 'service key required' }, 401);
 
     const available = await allowedCategories();
     if (!available.length) return json({ error: 'no categories are defined' }, 409);
@@ -228,8 +264,13 @@ Deno.serve(async (req) => {
 
       // The single-post path is `transcribe` telling us the words are ready,
       // so it never waits for them.
-      const outcome = await categorizeOne(ref, available, true);
-      return json({ ok: true, ...outcome });
+      try {
+        const outcome = await categorizeOne(ref, available, true);
+        return json({ ok: true, ...outcome });
+      } catch (e: any) {
+        await reportFailure(ref, String(e?.message ?? e));
+        throw e;
+      }
     }
 
     /* ---- the catch-up pass ---- */
@@ -251,15 +292,23 @@ Deno.serve(async (req) => {
 
     for (let i = 0; i < ids.length && !providersUnavailable && spent < limit; i += WAVE) {
       const wave = ids.slice(i, i + WAVE);
+      let unavailable = 0;
       const settled = await Promise.all(wave.map(async (id): Promise<Outcome> => {
         try {
           return await categorizeOne(id, available);
         } catch (e: any) {
-          // Leave later candidates pending when the available tiers are down.
-          if (e instanceof CategorizationUnavailable) providersUnavailable = true;
-          return { tokenId: id, added: [], error: String(e?.message ?? e).slice(0, 200) };
+          const error = String(e?.message ?? e).slice(0, 200);
+          if (e instanceof CategorizationUnavailable) unavailable++;
+          // The post steps aside for a while instead of staying first in
+          // line: one post no model can read used to stop every run here,
+          // and nothing behind it was ever looked at.
+          await reportFailure(id, error);
+          return { tokenId: id, added: [], error };
         }
       }));
+      // Only a wave where every post found no model stops the run: the tiers
+      // are down, and the rest would fail the same way.
+      if (unavailable > 0 && unavailable === wave.length) providersUnavailable = true;
       spent += settled.filter((r) => r.skipped !== 'waiting for the transcript').length;
       results.push(...settled);
     }
