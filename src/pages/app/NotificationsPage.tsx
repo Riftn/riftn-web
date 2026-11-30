@@ -314,7 +314,7 @@ const filterTypeMap: Record<NotificationTypeFilter, string[] | null> = {
   stores: ['store_order', 'fraction_offer', 'fraction_offer_accepted', 'fraction_offer_rejected', 'fraction_purchased', 'fraction_gift', 'card_trade', 'card_set', 'fraction_sold', 'fraction_delivered', 'fraction_settled', 'username_offer', 'username_offer_accepted', 'username_offer_declined'],
   subscriptions: ['subscription', 'ppv_purchase'],
   tips: ['tip', 'bounty_available', 'bounty_claimed', 'work_application', 'work_submission'],
-  livestreams: ['livestream_start', 'stage_live', 'stage_reminder'],
+  livestreams: ['livestream_start', 'stage_live', 'stage_reminder', 'debate_challenge', 'debate_accepted'],
 };
 
 /**
@@ -436,6 +436,8 @@ function getNotificationIcon(type: string, reaction?: PostReaction) {
       return <Briefcase className="w-4 h-4 text-white/70" />;
     case 'stage_live':
     case 'stage_reminder':
+    case 'debate_challenge':
+    case 'debate_accepted':
       return <Radio className="w-4 h-4 text-white/70" />;
     case 'miniapp':
       return <Blocks className="w-4 h-4 text-white/70" />;
@@ -740,6 +742,14 @@ function getNotificationContent(
     const title = (notification as any)._customReferenceTitle || notification.tokenTitle;
     return stageReminderSentence(title, tr);
   }
+  if ((notification.type as string) === 'debate_challenge') {
+    const title = (notification as any)._customReferenceTitle || notification.tokenTitle;
+    return tr('notifications.custom.debateChallenge', { name: actorName, title, defaultValue: '{{name}} challenged you to a debate: “{{title}}”' });
+  }
+  if ((notification.type as string) === 'debate_accepted') {
+    const title = (notification as any)._customReferenceTitle || notification.tokenTitle;
+    return tr('notifications.custom.debateAccepted', { name: actorName, title, defaultValue: '{{name}} accepted your debate: “{{title}}”. Open the Stage.' });
+  }
   // A duet, stitch or reaction of the recipient's video; the kind is in the title slot.
   if ((notification.type as string) === 'remix') {
     const kind = (notification as any)._customReferenceTitle;
@@ -1038,6 +1048,14 @@ function getNavigationLink(notification: DeHubNotification): string | null {
   if ((notification.type as string).startsWith('dao_')) {
     const refId = customReferenceId(notification);
     return refId ? `/dao?proposal=${encodeURIComponent(refId)}` : '/dao';
+  }
+  if ((notification.type as string) === 'debate_challenge') {
+    const refId = customReferenceId(notification);
+    return refId ? `/debates?debate=${encodeURIComponent(refId)}` : '/debates';
+  }
+  if ((notification.type as string) === 'debate_accepted') {
+    const refId = customReferenceId(notification);
+    return refId ? `/stage/${encodeURIComponent(refId)}` : '/debates';
   }
   if ((notification.type as string) === 'stage_live' || (notification.type as string) === 'stage_reminder') {
     // Shared with the live toast and the OS notification so all three land on

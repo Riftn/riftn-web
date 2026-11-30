@@ -36,10 +36,13 @@ export function ChatPetBadge({
   address,
   size = 18,
   className,
+  fit = false,
 }: {
   address: string | null | undefined;
   size?: number;
   className?: string;
+  /** Fill the box with the pet at any stage, to sit level with the badges by a name. */
+  fit?: boolean;
 }) {
   const { t } = useTranslation();
   const auth = useContext(AuthContext);
@@ -92,12 +95,12 @@ export function ChatPetBadge({
           onClick={(e) => e.stopPropagation()}
           onPointerDown={(e) => e.stopPropagation()}
           className={cn(
-            'relative inline-flex flex-none items-end justify-center self-center rounded-full outline-none transition-transform active:scale-90 focus-visible:ring-2 focus-visible:ring-white/50',
+            'relative inline-flex flex-none justify-center self-center', fit ? 'items-center' : 'items-end', 'rounded-full outline-none transition-transform active:scale-90 focus-visible:ring-2 focus-visible:ring-white/50',
             className,
           )}
           style={{ width: size + 4, height: size + 4 }}
         >
-          <PetSprite color={pet.color} stage={pet.stage} mood={pet.mood} size={size + 2} chomp={chomp} />
+          <PetSprite color={pet.color} stage={pet.stage} mood={pet.mood} size={size + 2} chomp={chomp} fit={fit} />
         </button>
       </PopoverTrigger>
       <PopoverContent

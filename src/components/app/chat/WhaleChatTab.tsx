@@ -177,19 +177,51 @@ export function WhaleChatPanes({ whale, children }: { whale: WhaleChat; children
 }
 
 /** What someone under 10M sees on the Whales tab: who it is for and how big it is. */
+/**
+ * Stand-in rows drawn behind the lock. They are shapes, not text: no whale
+ * message is ever fetched for a non-member (the database refuses it), so
+ * there is nothing in the page to un-blur.
+ */
+const DECOY_ROWS = [
+  [38, 72], [22, 54, 30], [46, 64], [30, 80, 42], [26, 48], [40, 70, 56],
+  [34, 60], [20, 76], [44, 52, 36], [28, 66], [36, 58], [24, 74, 40],
+] as const;
+
+function WhaleDecoyChat() {
+  return (
+    <div aria-hidden="true" data-whale-decoy
+      className="pointer-events-none absolute inset-0 select-none overflow-hidden px-4 py-3 blur-[6px]">
+      {DECOY_ROWS.map((row, i) => (
+        <div key={i} className="mb-4 flex gap-3">
+          <span className="mt-0.5 h-8 w-8 shrink-0 rounded-full bg-white/[0.14]" />
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <span className="h-3 rounded-full bg-white/30" style={{ width: `${row[0] * 2}px` }} />
+            {row.slice(1).map((w, j) => (
+              <span key={j} className="h-3 rounded-full bg-white/[0.16]" style={{ width: `${w}%` }} />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function WhaleLocked({ whale }: { whale: WhaleChat }) {
   const { t } = useTranslation();
   const count = whale.community?.member_count ?? 0;
   return (
-    <div data-whale-locked className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-      <FlukeIcon className="h-14 w-14 text-white" />
-      <p className="text-lg font-bold text-white">{whale.community?.name}</p>
-      <p className="text-sm text-zinc-400 tabular-nums">
-        {t('communities.chat.paneMembers', { defaultValue: '{{formattedCount}} members', count, formattedCount: formatCount(count) })}
-      </p>
-      <p data-holder-gate className="inline-flex items-center rounded-full border border-white/[0.1] bg-white/[0.05] px-3 py-1 text-xs text-zinc-300">
-        {t('communities.holderGate.chip', { defaultValue: 'Holders only · {{amount}}+', amount: '10M' })}
-      </p>
+    <div data-whale-locked className="relative flex flex-1 flex-col items-center justify-center overflow-hidden px-6 text-center">
+      <WhaleDecoyChat />
+      <div className="relative flex flex-col items-center gap-3 rounded-3xl border border-white/[0.1] bg-black/60 px-8 py-7 backdrop-blur-md">
+        <FlukeIcon className="h-14 w-14 text-white" />
+        <p className="text-lg font-bold text-white">{whale.community?.name}</p>
+        <p className="text-sm text-zinc-400 tabular-nums">
+          {t('communities.chat.paneMembers', { defaultValue: '{{formattedCount}} members', count, formattedCount: formatCount(count) })}
+        </p>
+        <p data-holder-gate className="inline-flex items-center rounded-full border border-white/[0.1] bg-white/[0.05] px-3 py-1 text-xs text-zinc-300">
+          {t('communities.holderGate.chip', { defaultValue: 'Holders only · {{amount}}+', amount: '10M' })}
+        </p>
+      </div>
     </div>
   );
 }
