@@ -100,6 +100,21 @@ export function PostSelectionToolbar({ editorRef, onFormat, onLink }: {
     setShift(left < 8 ? 8 - left : left > max ? max - left : 0);
   }, [spot, linking]);
 
+  // The bar lives inside the composer's dialog: a modal dialog makes the rest
+  // of the page untouchable and keeps focus inside itself, so a bar on <body>
+  // could not be pressed or typed into. The dialog's blur makes it the frame
+  // `position: fixed` is measured from, so correct for wherever it sits.
+  const host = editorRef.current?.closest<HTMLElement>('[role="dialog"]') ?? (typeof document !== 'undefined' ? document.body : null);
+  const [frame, setFrame] = useState({ x: 0, y: 0 });
+  useLayoutEffect(() => {
+    const bar = barRef.current;
+    if (!bar || !spot) return;
+    const box = bar.getBoundingClientRect();
+    const dx = box.left + box.width / 2 - (spot.left + shift);
+    const dy = box.top - Math.max(8, spot.top);
+    if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) setFrame((f) => ({ x: f.x + dx, y: f.y + dy }));
+  }, [spot, shift, linking]);
+
   const close = () => {
     setLinking(false);
     setAddress('');
@@ -149,7 +164,7 @@ export function PostSelectionToolbar({ editorRef, onFormat, onLink }: {
     refresh();
   };
 
-  if (!spot || typeof document === 'undefined') return null;
+  if (!spot || !host) return null;
 
   // Keep the editor's selection when a button is pressed.
   const keep = (e: React.PointerEvent | React.MouseEvent) => e.preventDefault();
@@ -163,7 +178,7 @@ export function PostSelectionToolbar({ editorRef, onFormat, onLink }: {
       data-post-text-menu=""
       data-post-selection-toolbar=""
       className="fixed z-[210] flex items-center gap-0.5 rounded-xl border border-border bg-popover text-popover-foreground p-1 shadow-xl"
-      style={{ left: spot.left + shift, top: Math.max(8, spot.top), transform: 'translateX(-50%)', height: BAR_HEIGHT }}
+      style={{ left: spot.left + shift - frame.x, top: Math.max(8, spot.top) - frame.y, transform: 'translateX(-50%)', height: BAR_HEIGHT, pointerEvents: 'auto' }}
       onPointerDown={(e) => { if (!(e.target instanceof HTMLInputElement)) e.preventDefault(); }}
       onMouseDown={(e) => { if (!(e.target instanceof HTMLInputElement)) e.preventDefault(); }}
     >
@@ -216,6 +231,6 @@ export function PostSelectionToolbar({ editorRef, onFormat, onLink }: {
         </>
       )}
     </div>,
-    document.body,
+    host,
   );
 }
