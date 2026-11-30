@@ -2248,7 +2248,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
 
 
       <HomeShortcuts />
-      {!showFilterLoader && <StoryShelf />}
+      {!showFilterLoader && <StoryShelf showCreateAboveActivity={theme === 'immersive'} />}
       {showFilterLoader ? (
         <FeedFilterLoader />
       ) : (isLoadingState || isAutoRetrying) ? (
