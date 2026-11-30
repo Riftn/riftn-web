@@ -13,8 +13,8 @@
     "File pickers, sliders, colours, booleans and internal diagnostic fixtures"
   ],
   "verificationLimit": "This is a source ownership inventory, not a claim that every field has been exercised on a physical device.",
-  "inputFileCount": 235,
-  "persistedFieldCount": 418,
+  "inputFileCount": 233,
+  "persistedFieldCount": 416,
   "inputs": [
     {
       "file": "src/components/LanguageSelector.tsx",
@@ -1019,28 +1019,6 @@
           "line": 80,
           "value": "search",
           "label": "\"Search conversations…\""
-        }
-      ],
-      "owner": "Selected persisted fields below, controlled parent state, or existing composer/project store"
-    },
-    {
-      "file": "src/components/app/chat/GeneralAIChat.tsx",
-      "inputs": [
-        {
-          "line": 440,
-          "value": "input",
-          "label": "{attachedImage ? t('aiChat.describeEdits') : t('aiChat.askAnything')}"
-        }
-      ],
-      "owner": "Selected persisted fields below, controlled parent state, or existing composer/project store"
-    },
-    {
-      "file": "src/components/app/chat/GifPicker.tsx",
-      "inputs": [
-        {
-          "line": 64,
-          "value": "searchQuery",
-          "label": "\"Search GIFs...\""
         }
       ],
       "owner": "Selected persisted fields below, controlled parent state, or existing composer/project store"
@@ -4854,22 +4832,6 @@
       "setter": "setSearch",
       "owner": "useSurfaceDraft",
       "declaration": "const [search, setSearch] = useSurfaceDraft(\"components/app/chat/ForwardMessageDialog.tsx:search\", '');"
-    },
-    {
-      "file": "src/components/app/chat/GeneralAIChat.tsx",
-      "line": 105,
-      "field": "input",
-      "setter": "setInput",
-      "owner": "useSurfaceDraft",
-      "declaration": "const [input, setInput] = useSurfaceDraft(\"components/app/chat/GeneralAIChat.tsx:input\", '');"
-    },
-    {
-      "file": "src/components/app/chat/GifPicker.tsx",
-      "line": 33,
-      "field": "searchQuery",
-      "setter": "setSearchQuery",
-      "owner": "useSurfaceDraft",
-      "declaration": "const [searchQuery, setSearchQuery] = useSurfaceDraft(\"components/app/chat/GifPicker.tsx:searchQuery\", '');"
     },
     {
       "file": "src/components/app/chat/GroupSettingsDrawer.tsx",

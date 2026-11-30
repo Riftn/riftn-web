@@ -363,7 +363,6 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
     "king's gambit", 'chess', 'claude of duty', 'fps', 'shooter', 'jungle trail',
     'street slayer', 'beat em up', 'fighting', 'trenchstar', 'chartopia', 'trading floor',
   ],
-  PlayCoins: ['playcoins', 'play coins', 'play coin', 'make a play coin', 'sillycoin', 'streamwich', 'game coins', 'coin wallet', 'clicker', 'idle'],
   Glossary: ['terms', 'definitions', 'dictionary', 'jargon', 'meaning', 'what is', 'acronyms', 'abbreviations', 'words', 'explain'],
   'Compare Riftn': ['comparison', 'compare', 'vs', 'versus', 'alternative', 'alternatives', 'why riftn', 'difference', 'youtube', 'twitter', 'kick', 'twitch', 'facebook', 'instagram', 'tiktok', 'rumble', 'mastodon', 'bluesky', 'farcaster'],
   Guide: ['getting started', 'start here', 'how to', 'how does it work', 'tutorial', 'onboarding', 'walkthrough', 'learn', 'help', 'faq', 'beginner', 'basics', 'manual', 'new here'],

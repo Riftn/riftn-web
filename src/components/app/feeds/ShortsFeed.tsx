@@ -54,6 +54,7 @@ import type { ShortVideo } from '@/types/feed.types';
 import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
 import { ShortsBricks, ShortTile } from '@/components/app/feeds/ShortsBricks';
 import { brickShape, packBricks } from '@/lib/shorts-bricks';
+import { keepShownOrder } from '@/lib/shown-order';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { FILL_LAST_ROW_2, FILL_LAST_ROW_3 } from '@/components/app/feeds/ShortsBricks';
@@ -487,6 +488,15 @@ export function ShortsFeed({ showFilters = false, isRefreshing = false, refreshK
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allRawNFTs, selectedSort.value, selectedUploadDate.value, isFollowingMode, startShortId]);
 
+  // Phones: what is on screen stays where it is when another page lands.
+  // Videos and photos come from two feeds mixed one for one, so a late page
+  // of either slotted into the middle of the list and the rows above the
+  // fold reshuffled mid-scroll. A new first page (a refresh, another filter
+  // or sort) starts the order again.
+  const firstVideoPage = (isFollowingMode ? unifiedData : apiData)?.pages[0];
+  const firstPhotoPage = photosFeed.data?.pages[0];
+  const shownOrder = useRef<{ key: string; video: unknown; photo: unknown; ids: string[] } | null>(null);
+
   // Apply client-side duration filter
   const shorts = useMemo((): ShortVideo[] => {
     let list: typeof allShorts = allShorts;
@@ -496,8 +506,17 @@ export function ShortsFeed({ showFilters = false, isRefreshing = false, refreshK
         return short.durationSeconds >= selectedDuration.min && short.durationSeconds < selectedDuration.max;
       });
     }
-    return list;
-  }, [allShorts, selectedDuration]);
+    if (!isPhone || isApiLoading) {
+      shownOrder.current = null;
+      return list;
+    }
+    const key = `${isFollowingMode}|${selectedSort.value}|${selectedUploadDate.value}|${selectedDuration.label}`;
+    const last = shownOrder.current;
+    const same = !!last && last.key === key && last.video === firstVideoPage && last.photo === firstPhotoPage;
+    const held = same ? keepShownOrder(last.ids, list, (short) => String(short.id)) : list;
+    shownOrder.current = { key, video: firstVideoPage, photo: firstPhotoPage, ids: held.map((short) => String(short.id)) };
+    return held;
+  }, [allShorts, selectedDuration, isPhone, isApiLoading, isFollowingMode, selectedSort.value, selectedUploadDate.value, firstVideoPage, firstPhotoPage]);
 
   // Check if any client-side filters are active
   const hasActiveFilters = selectedDuration.label !== 'Any' || selectedUploadDate.value !== 'all';
