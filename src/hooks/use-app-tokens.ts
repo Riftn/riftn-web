@@ -1,7 +1,9 @@
 import { useContext } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AuthContext } from '@/contexts/AuthContext';
-import { getAppTokenPreview, getAppTokensConfig, getMyAppTokens } from '@/lib/api/dehub/app-tokens';
+import { getAppTokenPreview, getAppTokensConfig, getAppTokenStakingStats, getMyAppTokens } from '@/lib/api/dehub/app-tokens';
+
+export const APP_TOKEN_STAKING_STATS_KEY = 'app-token-staking-stats';
 
 export const APP_TOKENS_QUERY_KEY = 'app-tokens-me';
 
@@ -44,5 +46,16 @@ export function useAppTokenPreview(open: boolean) {
     enabled: open && !!auth?.isAuthenticated && !!address,
     staleTime: 15_000,
     retry: false,
+  });
+}
+
+/** Everyone's staked tokens and how many people stake, for the staking page. */
+export function useAppTokenStakingStats(enabled = true) {
+  return useQuery({
+    queryKey: [APP_TOKEN_STAKING_STATS_KEY],
+    queryFn: getAppTokenStakingStats,
+    enabled,
+    staleTime: 60_000,
+    retry: 1,
   });
 }

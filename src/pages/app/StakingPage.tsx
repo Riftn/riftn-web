@@ -42,7 +42,9 @@ import { useTranslation } from 'react-i18next';
 import { SEOHead } from '@/components/SEOHead';
 import { AppState } from '@/components/app/AppState';
 import { useAuth } from '@/contexts/AuthContext';
-import { useAppTokensConfig } from '@/hooks/use-app-tokens';
+import { useAppTokensConfig, useAppTokenStakingStats } from '@/hooks/use-app-tokens';
+import { useTokenPrices } from '@/hooks/use-token-prices';
+import { formatCount } from '@/lib/format-count';
 import { AppTokenStaking } from '@/components/app/wallet/AppTokenStaking';
 import { Button } from '@/components/ui/button';
 import { confirmStake, recoverStake, readStakeEvidence, refreshConfirmedStake, stakeFromReplacement, type StakeAttempt } from '@/lib/stake-confirmation';
@@ -173,13 +175,124 @@ export default function StakingPage() {
 
   return (
     <div className="min-h-screen max-w-5xl mx-auto">
-      <SEOHead title="Stake in-app tokens on Riftn" description="Stake and unstake from your Riftn wallet." url="https://riftn.com/stake" image="https://riftn.com/og/stake.jpg" />
-      <PageIsland icon="staking" title={t('staking.title')} />
+      <SEOHead title="Stake tokens on Riftn: badges, perks and profit share" description="Stake your Riftn tokens from your wallet to unlock badges, Super Powers and a share of platform fees. Unstake any time." url="https://riftn.com/stake" image="https://riftn.com/og/stake.jpg" />
+      <PageIsland icon="staking" title={t('staking.title')} subtitle={t('staking.subtitle')} />
       <h1 className="sr-only">{t('staking.title')}</h1>
       <PageBody>
-        <AppTokenStaking />
+        <div className="flex flex-col gap-4 sm:gap-5">
+          <AppStakingStats />
+          <AppTokenStaking />
+          <div data-kit-section><BadgeProgress /></div>
+          <WhyStake />
+        </div>
       </PageBody>
     </div>
+  );
+}
+
+/** Riftn-wide numbers for in-app staking: total staked, stakers, value locked. */
+function AppStakingStats() {
+  const { t } = useTranslation();
+  const stats = useAppTokenStakingStats();
+  const { data: prices } = useTokenPrices();
+  const total = Number(stats.data?.totalStaked ?? 0);
+  const price = prices?.DHB ?? 0;
+  const empty = !stats.data;
+  return (
+    <div data-kit-section className="grid grid-cols-3 divide-x divide-white/10 border border-white/10 bg-white/[0.03] rounded-2xl">
+      <StatTile label={t('staking.totalStaked')} value={empty ? '—' : formatNumber(total)}
+        sub={empty ? '' : `${((total / DHB_TOTAL_SUPPLY) * 100).toFixed(1)}% ${t('staking.ofSupply')}`} />
+      <StatTile label={t('staking.stakers', 'Stakers')} value={empty ? '—' : formatCount(stats.data?.stakers ?? 0)} />
+      <StatTile label={t('staking.totalValueLocked')} value={empty || price <= 0 ? '—' : formatUSD(total * price)} />
+    </div>
+  );
+}
+
+function StatTile({ label, value, sub }: { label: string; value: string; sub?: string }) {
+  return (
+    <div className="min-w-0 px-3 py-3.5 sm:px-5 sm:py-4">
+      <p className="text-xs leading-snug text-white/55">{label}</p>
+      <p className="mt-1 truncate text-lg font-bold text-white sm:text-xl">{value}</p>
+      {sub ? <p className="mt-0.5 truncate text-[11px] text-white/45 sm:text-xs">{sub}</p> : null}
+    </div>
+  );
+}
+
+/** The perks of staking, the same on the in-app and the old page. */
+function WhyStake() {
+  const { t } = useTranslation();
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.1 }}
+      data-kit-section
+      className="border border-white/10 bg-white/[0.03] backdrop-blur-xl overflow-hidden"
+    >
+      <div className="p-5 border-b border-white/5">
+        <h2 className="text-sm font-semibold text-white/70 uppercase tracking-wider">{t('staking.whyStake')}</h2>
+        <p className="text-xs text-white/30 mt-1">{t('staking.unlockBenefits')}</p>
+      </div>
+
+      <div className="p-5 columns-1 sm:columns-2 gap-4 space-y-4">
+        {/* Profit Share */}
+        <div className="break-inside-avoid rounded-xl border border-white/10 bg-white/[0.04] p-4 space-y-2">
+          <h3 className="text-sm font-semibold text-white">{t('staking.profitShare')}</h3>
+          <p className="text-xs text-white/50 leading-relaxed">
+            {t('staking.profitShareDesc')}
+          </p>
+        </div>
+
+        {/* Super Powers — this card has advertised the feature since it was
+            written and had nowhere to send anybody. It does now. */}
+        <Link
+          to="/app/superpowers"
+          className="block break-inside-avoid rounded-xl border border-white/10 bg-white/[0.04] p-4 space-y-2 hover:border-white/25 transition-colors"
+        >
+          <h3 className="text-sm font-semibold text-white flex items-center gap-1.5">
+            <ThemedIcon icon="superpowers" alt="" className="w-6 h-6 object-contain" />
+            {t('staking.superPowers')}
+            <ChevronRight className="w-3.5 h-3.5 text-white/40" />
+          </h3>
+          <ul className="space-y-1.5 text-xs text-white/50">
+            <li>• {t('staking.trendingBoosts')}</li>
+            <li>• {t('staking.timelineExposure')}</li>
+          </ul>
+        </Link>
+
+        {/* Increased Limits */}
+        <div className="break-inside-avoid rounded-xl border border-white/10 bg-white/[0.04] p-4 space-y-2">
+          <h3 className="text-sm font-semibold text-white">{t('staking.increasedLimits')}</h3>
+          <p className="text-xs text-white/50 leading-relaxed">
+            {t('staking.increasedLimitsDesc')}
+          </p>
+        </div>
+
+        {/* Early Access */}
+        <div className="break-inside-avoid rounded-xl border border-white/10 bg-white/[0.04] p-4 space-y-2">
+          <h3 className="text-sm font-semibold text-white">{t('staking.earlyAccess')}</h3>
+          <p className="text-xs text-white/50 leading-relaxed">
+            {t('staking.earlyAccessDesc')}
+          </p>
+        </div>
+
+        {/* Enhanced Experience */}
+        <div className="break-inside-avoid rounded-xl border border-white/10 bg-white/[0.04] p-4 space-y-2">
+          <h3 className="text-sm font-semibold text-white">{t('staking.enhancedExperience')}</h3>
+          <p className="text-xs text-white/50 leading-relaxed">
+            {t('staking.enhancedExperienceDesc')}
+          </p>
+        </div>
+
+        {/* Airdrops */}
+        <div className="break-inside-avoid rounded-xl border border-white/10 bg-white/[0.04] p-4 space-y-2">
+          <h3 className="text-sm font-semibold text-white">{t('staking.airdrops')}</h3>
+          <p className="text-xs text-white/50 leading-relaxed">
+            {t('staking.airdropsDesc')}
+          </p>
+        </div>
+      </div>
+    </motion.div>
   );
 }
 
@@ -1133,78 +1246,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
 
 
 
-      {/* Why Stake Section */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.5 }}
-        data-kit-section
-        className="border border-white/10 bg-white/[0.03] backdrop-blur-xl overflow-hidden"
-      >
-        <div className="p-5 border-b border-white/5">
-          <h2 className="text-sm font-semibold text-white/70 uppercase tracking-wider">{t('staking.whyStake')}</h2>
-          <p className="text-xs text-white/30 mt-1">{t('staking.unlockBenefits')}</p>
-        </div>
-
-        <div className="p-5 columns-1 sm:columns-2 gap-4 space-y-4">
-          {/* Profit Share */}
-          <div className="break-inside-avoid rounded-xl border border-white/10 bg-white/[0.04] p-4 space-y-2">
-            <h3 className="text-sm font-semibold text-white">{t('staking.profitShare')}</h3>
-            <p className="text-xs text-white/50 leading-relaxed">
-              {t('staking.profitShareDesc')}
-            </p>
-          </div>
-
-          {/* Super Powers — this card has advertised the feature since it was
-              written and had nowhere to send anybody. It does now. */}
-          <Link
-            to="/app/superpowers"
-            className="block break-inside-avoid rounded-xl border border-white/10 bg-white/[0.04] p-4 space-y-2 hover:border-white/25 transition-colors"
-          >
-            <h3 className="text-sm font-semibold text-white flex items-center gap-1.5">
-              <ThemedIcon icon="superpowers" alt="" className="w-6 h-6 object-contain" />
-              {t('staking.superPowers')}
-              <ChevronRight className="w-3.5 h-3.5 text-white/40" />
-            </h3>
-            <ul className="space-y-1.5 text-xs text-white/50">
-              <li>• {t('staking.trendingBoosts')}</li>
-              <li>• {t('staking.timelineExposure')}</li>
-            </ul>
-          </Link>
-
-          {/* Increased Limits */}
-          <div className="break-inside-avoid rounded-xl border border-white/10 bg-white/[0.04] p-4 space-y-2">
-            <h3 className="text-sm font-semibold text-white">{t('staking.increasedLimits')}</h3>
-            <p className="text-xs text-white/50 leading-relaxed">
-              {t('staking.increasedLimitsDesc')}
-            </p>
-          </div>
-
-          {/* Early Access */}
-          <div className="break-inside-avoid rounded-xl border border-white/10 bg-white/[0.04] p-4 space-y-2">
-            <h3 className="text-sm font-semibold text-white">{t('staking.earlyAccess')}</h3>
-            <p className="text-xs text-white/50 leading-relaxed">
-              {t('staking.earlyAccessDesc')}
-            </p>
-          </div>
-
-          {/* Enhanced Experience */}
-          <div className="break-inside-avoid rounded-xl border border-white/10 bg-white/[0.04] p-4 space-y-2">
-            <h3 className="text-sm font-semibold text-white">{t('staking.enhancedExperience')}</h3>
-            <p className="text-xs text-white/50 leading-relaxed">
-              {t('staking.enhancedExperienceDesc')}
-            </p>
-          </div>
-
-          {/* Airdrops */}
-          <div className="break-inside-avoid rounded-xl border border-white/10 bg-white/[0.04] p-4 space-y-2">
-            <h3 className="text-sm font-semibold text-white">{t('staking.airdrops')}</h3>
-            <p className="text-xs text-white/50 leading-relaxed">
-              {t('staking.airdropsDesc')}
-            </p>
-          </div>
-        </div>
-      </motion.div>
+      <WhyStake />
       </Body>
     </div>
   );
