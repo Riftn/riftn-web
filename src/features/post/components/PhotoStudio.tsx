@@ -22,6 +22,7 @@ import {
   type StudioEdits,
   type StudioPoint,
 } from '../lib/studioPaint';
+import { lockBodyScroll } from '@/lib/body-scroll-lock';
 
 /**
  * One editor for every photo in a post: Crop, Looks, Adjust and Draw tabs over
@@ -200,11 +201,10 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', onClose, o
       if (e.key === 'Escape' && !pendingRef.current) onClose();
     };
     window.addEventListener('keydown', onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlockScroll = lockBodyScroll('photo-studio');
     return () => {
       window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
+      unlockScroll();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

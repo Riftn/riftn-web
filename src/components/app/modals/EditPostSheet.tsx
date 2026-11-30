@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Loader2, X } from 'lucide-react';
 import { OverlayOpenTracker } from '@/lib/overlay-open';
 import '@/styles/edit-post-sheet.css';
+import { lockDocumentScroll } from '@/lib/body-scroll-lock';
 
 /** Open 280ms ease-out, close 200ms ease-in (house motion). */
 const CLOSE_MS = 200;
@@ -97,10 +98,9 @@ export function EditPostSheet({
   // The page behind does not scroll while the sheet is up.
   useEffect(() => {
     if (!mounted) return;
-    const root = document.documentElement;
-    const before = root.style.overflow;
-    root.style.overflow = 'hidden';
-    return () => { root.style.overflow = before; };
+    // Counted, not saved-and-restored: a sheet opened over another lock
+    // saved "hidden" as the value to restore and left the page stuck.
+    return lockDocumentScroll('edit-post-sheet');
   }, [mounted]);
 
   // Escape (and Android Back, which the overlay tracker turns into Escape).

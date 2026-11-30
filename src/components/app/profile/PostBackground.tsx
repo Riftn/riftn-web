@@ -19,6 +19,7 @@ import {
 } from '@/lib/post-backgrounds';
 import { useDeHubProfile } from '@/hooks/use-dehub-profile';
 import '@/styles/post-backgrounds.css';
+import { lockBodyScroll } from '@/lib/body-scroll-lock';
 
 /** The backdrop for the profile being viewed (null = plain posts). */
 export const ProfilePostBgContext = createContext<PostBg | null>(null);
@@ -340,12 +341,11 @@ export function PostBgPicker({ open, current: profileCurrent, name, handle, avat
     setFile(null);
     setFileError(null);
     const id = requestAnimationFrame(() => centre(current?.id ?? null, false));
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlockScroll = lockBodyScroll('post-background-picker');
     return () => {
       cancelAnimationFrame(id);
       window.clearTimeout(settle.current);
-      document.body.style.overflow = prev;
+      unlockScroll();
     };
   }, [open, current, scope, centre]);
 

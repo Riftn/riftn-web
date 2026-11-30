@@ -447,12 +447,43 @@ export function useDragReorder({ ids, onCommit, onDropOutside, disabled = false,
         finish(false);
       }
     };
+    // A lifted item blocks the page's touch scrolling until its release. Some
+    // releases never arrive as pointer events (a tap that opened a page, the
+    // tab hidden mid-hold, a system sheet taking the touch), which left the
+    // page unable to scroll until it was reloaded. The last finger leaving the
+    // screen, or the page losing focus, ends the hold whatever else happened.
+    const onTouchEnd = (e: TouchEvent) => {
+      const d = drag.current;
+      if (!d || d.pointerType === 'mouse' || e.touches.length) return;
+      // The pointerup normally lands first; give it a beat to do the drop.
+      window.setTimeout(() => {
+        if (drag.current !== d) return;
+        orderRef.current = idsRef.current;
+        finish(false);
+      }, 80);
+    };
+    const onLeave = () => {
+      if (!drag.current) return;
+      orderRef.current = idsRef.current;
+      finish(false);
+    };
+    const onVisibility = () => { if (document.visibilityState === 'hidden') onLeave(); };
+    document.addEventListener('touchend', onTouchEnd);
+    document.addEventListener('touchcancel', onTouchEnd);
+    window.addEventListener('blur', onLeave);
+    window.addEventListener('pagehide', onLeave);
+    document.addEventListener('visibilitychange', onVisibility);
     document.addEventListener('pointermove', onMove);
     document.addEventListener('pointerup', onUp);
     document.addEventListener('pointercancel', onCancel);
     document.addEventListener('touchmove', onTouchMove, { passive: false });
     document.addEventListener('keydown', onKey);
     return () => {
+      document.removeEventListener('touchend', onTouchEnd);
+      document.removeEventListener('touchcancel', onTouchEnd);
+      window.removeEventListener('blur', onLeave);
+      window.removeEventListener('pagehide', onLeave);
+      document.removeEventListener('visibilitychange', onVisibility);
       document.removeEventListener('pointermove', onMove);
       document.removeEventListener('pointerup', onUp);
       document.removeEventListener('pointercancel', onCancel);

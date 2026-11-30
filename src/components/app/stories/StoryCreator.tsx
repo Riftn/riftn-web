@@ -38,6 +38,7 @@ import { cn } from '@/lib/utils';
 import { drawFilterOverlay, hasOverlay, loadFrameImage, lookCss, takePendingFilter, type MadeFilter } from '@/lib/made-filters';
 import { emptyDraft, FilterMaker, FilterOverlay, FilterRow, FilterShareChip, type MakerDraft } from './MomentFilters';
 import '@/styles/stories.css';
+import { lockBodyScroll } from '@/lib/body-scroll-lock';
 
 const MAX_VIDEO_S = 60;
 const AUDIENCE_KEY = 'riftn.stories.audience';
@@ -94,9 +95,8 @@ export function StoryCreator({ onClose, remixSource, postTokenId }: { onClose: (
   }, [postTokenId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = prev; };
+    const unlockScroll = lockBodyScroll('story-creator');
+    return () => { unlockScroll(); };
   }, []);
 
   const body = (

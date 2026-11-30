@@ -56,6 +56,7 @@ import { toggleFollowFor } from '@/hooks/use-follow';
 import '@/styles/live-audience.css';
 import { MomentComment, MomentHeart, MomentShare } from './moment-icons';
 import '@/styles/stories.css';
+import { lockBodyScroll } from '@/lib/body-scroll-lock';
 
 interface Props {
   entries: ShelfEntry[];
@@ -373,9 +374,8 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
 
   // No page scroll behind the viewer.
   useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = prev; };
+    const unlockScroll = lockBodyScroll('story-viewer');
+    return () => { unlockScroll(); };
   }, []);
 
   // ── Touch: tap, hold, swipe ───────────────────────────────────────
