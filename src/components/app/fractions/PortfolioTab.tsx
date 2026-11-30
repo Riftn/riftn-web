@@ -13,8 +13,7 @@ import { tokenLabel } from '@/lib/token-label';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Loader2, Tag, ImageIcon, HandCoins } from "lucide-react";
-import Send from "@/components/ui/cut-icons/send";
+import { Loader2, ImageIcon, HandCoins } from "lucide-react";
 import Wallet from "@/components/ui/cut-icons/wallet";
 
 import X from "@/components/ui/cut-icons/close";
@@ -37,6 +36,9 @@ import { SettlementRail } from './SettlementRail';
 import { toast } from 'sonner';
 import dehubCoin from '@/assets/dehub-coin.png';
 
+const positionActionClass =
+  "min-h-11 min-w-0 rounded-xl border border-foreground/20 px-1 py-1 text-center text-xs font-medium leading-tight text-foreground [overflow-wrap:anywhere] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring motion-safe:transition-transform motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.98]";
+
 function PositionCard({
   position,
   onSell,
@@ -50,8 +52,8 @@ function PositionCard({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="rounded-xl border border-white/10 bg-white/5 overflow-hidden">
-      <button onClick={onOpen} className="w-full text-left">
+    <div className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-white/10 bg-white/5">
+      <button type="button" onClick={onOpen} className="block w-full text-left">
         <div className="aspect-square bg-white/5 relative overflow-hidden">
           <FractionThumb
             tokenId={String(position.tokenId)}
@@ -76,24 +78,13 @@ function PositionCard({
           <p className="text-xs text-zinc-400">{t('fractions.pctOfPost', { pct: position.percentage.toFixed(1) })}</p>
         </div>
       </button>
-      <div className="px-3 pb-3 flex gap-2">
-        <Button
-          size="sm"
-          onClick={onSell}
-          className="flex-1 min-w-0 px-2 bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs h-8"
-        >
-          <Tag className="w-3.5 h-3.5 mr-1.5 shrink-0" />
-          <span className="truncate">{t('fractions.sell')}</span>
-        </Button>
-        <Button
-          size="sm"
-          onClick={onSend}
-          data-send-fraction
-          className="flex-1 min-w-0 px-2 bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs h-8"
-        >
-          <Send className="w-3.5 h-3.5 mr-1.5 shrink-0" />
-          <span className="truncate">{t('fractions.giftSend', 'Send')}</span>
-        </Button>
+      <div className="mt-auto grid grid-cols-2 gap-1.5 px-2 pb-2">
+        <button type="button" onClick={onSell} className={positionActionClass}>
+          {t('fractions.sell')}
+        </button>
+        <button type="button" onClick={onSend} data-send-fraction className={positionActionClass}>
+          {t('fractions.giftSend', 'Send')}
+        </button>
       </div>
     </div>
   );
