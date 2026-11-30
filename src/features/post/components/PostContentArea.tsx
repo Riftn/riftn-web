@@ -41,7 +41,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { getEditorCaret, setEditorCaret, serializeEditor, editorTextNodes, replaceEditorSuggestion, restoreFormattedEditor, serializeFormattedEditor } from '@/lib/editor-text';
 import { PostTextContextMenu, postStyleShortcut } from './PostTextContextMenu';
-import type { PostTextStyle } from '@/lib/post-text-format';
+import { cleanPostLinkLabel, createPostLinkRegex, encodePostLink, stripPostTextStyles, type PostTextStyle } from '@/lib/post-text-format';
+import { toast } from 'sonner';
+import { PostSelectionToolbar } from './PostSelectionToolbar';
 import { paintCashtags, clearCashtags } from '@/lib/cashtag-highlight';
 
 interface PostContentAreaProps {
@@ -122,14 +124,22 @@ interface PostContentAreaProps {
 
 // Links the editor turns into chips: the same matcher the feed renders with
 // (so a bare `riftn.com` chips too), plus the `<url>` text form.
-type LinkMatch = { index: number; length: number; url: string; mode: 'icon' | 'text' };
+type LinkMatch = { index: number; length: number; url: string; mode: 'icon' | 'text' | 'label'; label?: string };
 function findLinks(text: string): LinkMatch[] {
   const out: LinkMatch[] = [];
+  // Linked words (`[label](https://…)`) first; the address inside one is not
+  // a bare link of its own.
+  const labelled: LinkMatch[] = [];
+  for (const m of text.matchAll(createPostLinkRegex())) {
+    labelled.push({ index: m.index ?? 0, length: m[0].length, url: m[2], mode: 'label', label: m[1] });
+  }
+  const insideLabelled = (at: number) => labelled.some((l) => at >= l.index && at < l.index + l.length);
   const re = createLinkScanRegex();
   let m: RegExpExecArray | null;
   while ((m = re.exec(text)) !== null) {
     const { leadingBoundary, url } = splitLeadingUrlBoundary(m[0]);
     const start = m.index + leadingBoundary.length;
+    if (insideLabelled(start)) continue;
     const wrapped = leadingBoundary.endsWith('<') && text[re.lastIndex] === '>';
     if (wrapped) {
       out.push({ index: start - 1, length: url.length + 2, url, mode: 'text' });
@@ -138,23 +148,32 @@ function findLinks(text: string): LinkMatch[] {
       out.push({ index: start, length: url.length, url, mode: 'icon' });
     }
   }
-  return out;
+  return [...out, ...labelled].sort((a, b) => a.index - b.index);
 }
 const hasLinks = (text: string) => findLinks(text).length > 0;
 
-// Create a link chip element. 'icon' shows 🔗; 'text' shows the address,
-// shortened in the middle, and is saved as `<url>` (see lib/link-display).
+// The house link icon (cut-icons/link), drawn into the chip as static markup.
+const LINK_GLYPH_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="1.05em" height="1.05em" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="inline-block text-white" style="vertical-align:-0.18em"><path d="M12 10L16 6Q22 0 27 5Q32 10 26 16L22 20 M10 12L6 16Q0 22 5 27Q10 32 16 26L20 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M12.8328 20.8642L21.8485 11.8485L21.1358 11.1358Q20.1515 10.1515 19.1672 11.1358L10.1515 20.1515L10.8642 20.8642Q11.8485 21.8485 12.8328 20.8642Z" fill="currentColor" fill-rule="evenodd"/></svg>';
+
+// Create a link chip element. 'icon' shows the link icon; 'text' shows the
+// address, shortened in the middle, and is saved as `<url>` (see
+// lib/link-display); 'label' shows linked words, saved as `[words](url)`.
 // Backspace on an icon chip turns it into a text chip; again removes it.
-function createLinkChip(url: string, mode: 'icon' | 'text' = 'icon'): HTMLSpanElement {
+// Backspace on linked words turns them back into plain words.
+export function createLinkChip(url: string, mode: 'icon' | 'text' | 'label' = 'icon', label = ''): HTMLSpanElement {
   const chip = document.createElement('span');
   chip.setAttribute('data-link-chip', 'true');
   chip.setAttribute('data-url', url);
   chip.setAttribute('data-link-mode', mode);
+  if (mode === 'label') chip.setAttribute('data-label', label);
   chip.contentEditable = 'false';
   chip.className = mode === 'icon'
     ? 'inline-flex items-center gap-1 px-2 py-0.5 mx-0.5 bg-white/10 text-white rounded-lg text-sm cursor-pointer hover:bg-white/20 transition-colors'
-    : 'inline mx-0.5 text-white underline underline-offset-2 decoration-white/40 cursor-pointer';
-  chip.textContent = mode === 'icon' ? '🔗' : abbreviateUrl(url);
+    : mode === 'label'
+      ? 'inline text-white underline underline-offset-2 cursor-pointer'
+      : 'inline mx-0.5 text-white underline underline-offset-2 decoration-white/40 cursor-pointer';
+  if (mode === 'icon') chip.innerHTML = LINK_GLYPH_SVG;
+  else chip.textContent = mode === 'label' ? label : abbreviateUrl(url);
   chip.title = mode === 'icon' ? _translateCopy("copy.42484309dc66", { defaultValue: "{{value1}} — Backspace to show the link", value1: url }) : url;
   chip.onclick = (e) => {
     e.preventDefault();
@@ -327,7 +346,7 @@ export function PostContentArea({
         if (match.index > lastIndex) {
           fragment.appendChild(document.createTextNode(nodeText.substring(lastIndex, match.index)));
         }
-        fragment.appendChild(createLinkChip(match.url, match.mode));
+        fragment.appendChild(createLinkChip(match.url, match.mode, match.label));
         lastIndex = match.index + match.length;
       }
       if (lastIndex < nodeText.length) {
@@ -384,6 +403,41 @@ export function PostContentArea({
     const command = { b: 'bold', i: 'italic', u: 'underline' }[style];
     document.execCommand(command);
     handleInput();
+  };
+
+  // Turn the selected words into linked words. `range` is the selection the
+  // toolbar saved before its address box took focus.
+  const linkSelection = (range: Range, url: string): boolean => {
+    const editor = editorRef.current;
+    if (!editor || !editor.contains(range.commonAncestorContainer) || range.collapsed) return false;
+    const words = serializeEditor(range.cloneContents());
+    const label = cleanPostLinkLabel(stripPostTextStyles(words));
+    if (!label) return false;
+    // Spaces at the edges of the selection stay outside the link.
+    const lead = words.match(/^\s*/)?.[0] ?? '';
+    const trail = words.match(/\s*$/)?.[0] ?? '';
+    const current = serializeFormattedEditor(editor);
+    const link = encodePostLink(label, url);
+    if (current.length - words.length + link.length > maxChars) {
+      toast.error(_copy('postComposer.linkTooLong', { defaultValue: 'That link would take the post over its limit.' }));
+      return false;
+    }
+    editor.focus({ preventScroll: true });
+    range.deleteContents();
+    const chip = createLinkChip(url, 'label', label);
+    const frag = document.createDocumentFragment();
+    if (lead) frag.appendChild(document.createTextNode(lead));
+    frag.appendChild(chip);
+    if (trail) frag.appendChild(document.createTextNode(trail));
+    range.insertNode(frag);
+    const selection = window.getSelection();
+    const caret = document.createRange();
+    caret.setStartAfter(trail ? chip.nextSibling ?? chip : chip);
+    caret.collapse(true);
+    selection?.removeAllRanges();
+    selection?.addRange(caret);
+    handleInput();
+    return true;
   };
 
   const pasteText = useCallback((text: string) => {
@@ -695,7 +749,15 @@ export function PostContentArea({
                     if (chip) {
                       e.preventDefault();
                       const url = chip.getAttribute('data-url') || '';
-                      if (chip.getAttribute('data-link-mode') === 'text') {
+                      if (chip.getAttribute('data-link-mode') === 'label') {
+                        const words = document.createTextNode(chip.getAttribute('data-label') || '');
+                        chip.replaceWith(words);
+                        const range = document.createRange();
+                        range.setStart(words, words.length);
+                        range.collapse(true);
+                        sel.removeAllRanges();
+                        sel.addRange(range);
+                      } else if (chip.getAttribute('data-link-mode') === 'text') {
                         chip.remove();
                       } else {
                         const textChip = createLinkChip(url, 'text');
@@ -730,6 +792,7 @@ export function PostContentArea({
               style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', caretColor: 'white' }}
             />
             </PostTextContextMenu>
+            <PostSelectionToolbar editorRef={editorRef} onFormat={formatSelection} onLink={linkSelection} />
         </div>
 
         {/* Media preview follows the same full-width column as the editor. */}

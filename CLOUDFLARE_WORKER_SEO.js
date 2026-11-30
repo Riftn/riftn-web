@@ -2364,11 +2364,22 @@ const DESCRIPTION_MAX = 200;
  * to cut safely, since slicing the escaped form can land inside a `&quot;` and
  * emit `&qu…`.
  */
+/**
+ * Post text carries light markup: `[b]…[/b]` style markers, `**bold**` and
+ * linked words `[words](https://…)`. A title or a share card shows the words.
+ */
+function stripPostMarkup(text) {
+  return String(text)
+    .replace(/\[([^\[\]\n]{1,200})\]\((https?:\/\/[^\s()<>\[\]"'`\\]{1,2000})\)/gi, '$1')
+    .replace(/\[\/?[biu]\]/g, '')
+    .replace(/\*\*(?=\S)([^*\n]+?)\*\*/g, '$1');
+}
+
 function reclamp(escaped, max, cut = truncate) {
-  const plain = String(escaped)
+  const plain = stripPostMarkup(String(escaped)
     .replace(/&quot;/g, '"')
     .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>');
+    .replace(/&gt;/g, '>'));
   return cut(plain, max)
     .replace(/"/g, '&quot;')
     .replace(/</g, '&lt;')

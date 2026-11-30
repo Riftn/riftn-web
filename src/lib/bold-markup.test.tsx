@@ -54,11 +54,25 @@ describe('in the post and chat renderers', () => {
   it('keeps mentions, tags and links working inside bold', async () => {
     const { renderTextWithLinks, renderChatTextWithLinks } = await import('@/components/app/TranslatableText');
     const post = renderToStaticMarkup(<>{renderTextWithLinks('**hey @bob #music riftn.com** done')}</>);
-    expect(post).toMatch(/^<strong>hey <a href="\/[^"]*bob[^"]*"[^>]*>@bob<\/a> <a [^>]*>#music<\/a> <a [^>]*>🔗<\/a><\/strong> done$/);
+    expect(post).toMatch(/^<strong>hey <a href="\/[^"]*bob[^"]*"[^>]*>@bob<\/a> <a [^>]*>#music<\/a> <a [^>]*><svg[^]*?<\/svg><\/a><\/strong> done$/);
     const chat = renderToStaticMarkup(<>{renderChatTextWithLinks('see **riftn.com** and **@bob**')}</>);
     expect(chat).toContain('<strong><a ');
     expect(chat).toContain('>riftn.com</a></strong>');
     expect(chat).toMatch(/<strong><a [^>]*>@bob<\/a><\/strong>$/);
     expect(chat).not.toContain('**');
+  });
+});
+
+describe('linked words in posts', () => {
+  it('shows the words as a link and never a script address', async () => {
+    const { renderTextWithLinks } = await import('@/components/app/TranslatableText');
+    const ok = renderToStaticMarkup(<>{renderTextWithLinks('see [my site](https://example.com/a) now')}</>);
+    expect(ok).toMatch(/^see <a href="https:\/\/example.com\/a"[^>]*data-post-link=""[^>]*>my site<\/a> now$/);
+    const bad = renderToStaticMarkup(<>{renderTextWithLinks('[x](javascript:alert(1)) [y](https://a.com/"onmouseover=1)')}</>);
+    expect(bad).not.toMatch(/href="javascript/);
+    expect(bad.startsWith('[x](javascript:alert(1))')).toBe(true);
+    expect(bad).not.toContain('onmouseover="');
+    const styled = renderToStaticMarkup(<>{renderTextWithLinks('[b][bold link](https://a.com/)[/b]')}</>);
+    expect(styled).toContain('>bold link</a>');
   });
 });

@@ -8,7 +8,12 @@ import { trimTrailingUrlPunctuation } from '@/components/app/TranslatableText';
 const DEHUB_WAVE =
   'A bunch of us helping Riftn grow—sharing it, bringing people in, and building something big together.  Click the link below to get started: \n\nhttps://docs.google.com/spreadsheets/d/19w68xX7zGJ7Ck7R-fKjLSxYmVNXT1opGc1B4SVWy2Dk/edit?gid=1213196961#gid=1213196961';
 
-const render = (ui: ReactElement) => rtlRender(<TooltipProvider>{ui}</TooltipProvider>);
+// The link mark is the house link icon now; read it as 🔗 to keep these readable.
+const render = (ui: ReactElement) => {
+  const out = rtlRender(<TooltipProvider>{ui}</TooltipProvider>);
+  out.container.querySelectorAll('[data-post-link-glyph]').forEach(el => el.replaceWith('🔗'));
+  return out;
+};
 
 const links = (c: HTMLElement) => Array.from(c.querySelectorAll('a')).map(a => ({ href: a.getAttribute('href'), text: a.textContent }));
 

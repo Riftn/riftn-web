@@ -11,7 +11,7 @@
  * address it stands for, a <br> or a new line block as one "\n".
  */
 
-import { encodePostText, POST_TEXT_STYLES, postTextRuns, type PostTextStyle } from './post-text-format';
+import { encodePostLink, encodePostText, POST_TEXT_STYLES, postTextRuns, type PostTextStyle } from './post-text-format';
 
 const STYLE_TAGS = { b: 'strong', i: 'em', u: 'u' } as const;
 
@@ -19,7 +19,9 @@ const STYLE_TAGS = { b: 'strong', i: 'em', u: 'u' } as const;
 export function chipText(el: Element): string | null {
   if (el.hasAttribute('data-link-chip')) {
     const url = el.getAttribute('data-url') || '';
-    return el.getAttribute('data-link-mode') === 'text' ? `<${url}>` : url;
+    const mode = el.getAttribute('data-link-mode');
+    if (mode === 'label') return encodePostLink(el.getAttribute('data-label') || '', url);
+    return mode === 'text' ? `<${url}>` : url;
   }
   if (el.hasAttribute('data-cashtag-chip')) {
     return el.getAttribute('data-cashtag') || el.textContent || '';
