@@ -2804,6 +2804,7 @@
   "features": {
     "myRequests": "My prompts",
     "cropDraw": "Crop & draw",
+    "penSize": "Pen size",
     "crop": "Crop",
     "cropHint": "Drag a box over the part to keep. Drag inside it to move it.",
     "drawHint": "Draw on the picture to point things out.",

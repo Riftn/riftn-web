@@ -878,7 +878,7 @@ function ProfileSongGallery() {
   );
 }
 
-/** ?tallvideos=1 — the profile Videos tab on a phone: tall tiles, two across. */
+/** ?tallvideos=1 — the profile Videos tab on a phone: tall tiles, three across. */
 function TallVideosGallery() {
   const entries = [
     pillVideo('tv-1', 'Sunset over the hills', pillArtA, { duration: '0:23', views: '1200' }),

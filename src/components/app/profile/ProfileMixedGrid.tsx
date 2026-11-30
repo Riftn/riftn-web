@@ -68,7 +68,7 @@ interface ProfileMixedGridProps {
    */
   onMove?: (movedId: string, beforeIds: string[]) => Promise<void>;
   /**
-   * Videos tab: tall 9:16 tiles two across, views bottom-left, length
+   * Videos tab: tall 9:16 tiles three across, views bottom-left, length
    * bottom-right and a ⋮ top-right that opens the post's menu.
    */
   tallVideos?: boolean;
@@ -110,10 +110,10 @@ function compact(n: number | undefined): string {
  * ~1.8 MB of pictures for its first rows. Ask for the tile's own size instead,
  * with room for a wide picture cropped to the 3:4 tile.
  */
-/** A tall tile is half the column wide: a sharp picture at that size. */
+/** A tall tile is a third of the column wide: a sharp picture at that size. */
 function tallImage(url: string | undefined): string | undefined {
   if (!url || typeof window === 'undefined') return url;
-  return cdnImage(url, { width: deviceWidth(Math.ceil(Math.min(window.innerWidth, 720) / 2) * 1.2) });
+  return cdnImage(url, { width: deviceWidth(Math.ceil(Math.min(window.innerWidth, 720) / 3) * 1.3) });
 }
 
 function tileImage(url: string | undefined): string | undefined {
