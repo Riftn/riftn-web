@@ -34,7 +34,7 @@ import '@/styles/live-ripple.css';
 
 const ActivityShelfMenu = lazy(() => import('./ActivityShelfMenu').then(module => ({ default: module.ActivityShelfMenu })));
 
-export function StoryShelf() {
+export function StoryShelf({ showCreateAboveActivity = false }: { showCreateAboveActivity?: boolean }) {
   const { t } = useTranslation();
   const { hidden, dismissed } = useActivityShelfPreferences();
   if (hidden) {
@@ -47,14 +47,17 @@ export function StoryShelf() {
       </div>
     );
   }
-  return <VisibleStoryShelf dismissed={dismissed} />;
+  return <VisibleStoryShelf dismissed={dismissed} showCreateAboveActivity={showCreateAboveActivity} />;
 }
 
 type OpenActivityMenu = Parameters<typeof menuEvents>[0];
 
 const liveKey = (item: LiveNowItem) => `${item.kind}:${item.id}`;
 
-function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
+function VisibleStoryShelf({ dismissed, showCreateAboveActivity }: {
+  dismissed: string[];
+  showCreateAboveActivity: boolean;
+}) {
   const { isAuthenticated, walletAddress, user, openLoginModal } = useAuth();
   const { items: live, open: openLive, loading: liveLoading } = useLiveNowItems();
   const { showMatureContent } = useMatureContent();
@@ -71,7 +74,8 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   const menuElement = menu !== undefined && (
     <Suspense fallback={null}><ActivityShelfMenu request={menu} onClose={closeMenu} /></Suspense>
   );
-  const createPill = () => <><div {...menuEvents(openMenu)}><StoryCreatePill /></div>{menuElement}</>;
+  const createBar = <div {...menuEvents(openMenu)}><StoryCreatePill /></div>;
+  const createPill = () => <>{createBar}{menuElement}</>;
 
   const shelf = useMemo(() => data?.shelf ?? [], [data]);
   const own = shelf.find(e => e.own) ?? null;
@@ -115,15 +119,16 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
   useEffect(() => {
     if (!holding) rememberShelfSeat(seat);
   }, [holding, seat]);
+  const showCreateBar = showCreateAboveActivity && storiesEnabled && isAuthenticated;
   if (holding) {
     const lastSeat = heldSeat.current;
-    if (lastSeat === 'none') return null;
-    if (lastSeat === 'ask' && isAuthenticated) return createPill();
-    if (lastSeat === 'ask') return null;
+    if (lastSeat === 'none') return showCreateBar ? createPill() : null;
+    if (lastSeat === 'ask') return isAuthenticated ? createPill() : null;
     return (
       <>
+        {showCreateBar && createBar}
         <div data-stories data-story-shelf data-no-swipe data-no-pull role="list" aria-busy="true" {...menuEvents(openMenu)}>
-          {isAuthenticated && <StoryCreateTile />}
+          {isAuthenticated && !showCreateBar && <StoryCreateTile />}
           {[0, 1, 2].map(index => <LoadingPill key={index} />)}
         </div>
         {menuElement}
@@ -154,8 +159,9 @@ function VisibleStoryShelf({ dismissed }: { dismissed: string[] }) {
 
   return (
     <>
+      {showCreateBar && createBar}
       <div data-stories data-story-shelf data-no-swipe data-no-pull role="list" data-up={upCount || undefined} {...menuEvents(openMenu)}>
-        {storiesEnabled && isAuthenticated && <StoryCreateTile />}
+        {storiesEnabled && isAuthenticated && !showCreateBar && <StoryCreateTile />}
         {showMe && (
           <MeTile
             address={walletAddress ?? ''}
