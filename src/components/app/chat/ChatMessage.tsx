@@ -150,26 +150,24 @@ interface ChatMessageProps {
 }
 
 /**
- * Public Chat's downvote: a small thumbs-down by the time, with the count once
- * anyone has used it. On your own line it is just the count, so you can see
- * how close the community is to hiding it.
+ * Public Chat's downvote count: a small thumbs-down by the time, shown only
+ * once someone has downvoted the line. Downvoting itself lives in the
+ * right-click / hold menu, so untouched lines stay clean.
  */
 export function DownvoteControl({
   count,
-  mine,
   active,
-  onToggle,
   toHide,
 }: {
   count: number;
-  mine: boolean;
+  mine?: boolean;
   active: boolean;
+  /** Unused: downvoting happens from the message menu. */
   onToggle?: () => void;
   toHide: number;
 }) {
   const { t: _copy } = _useCopy();
-  if (mine && count <= 0) return null;
-  if (!mine && !onToggle) return null;
+  if (count <= 0) return null;
   const tip = _copy('publicChat.downvoteTip', {
     defaultValue: '{{count}} downvotes hide a message and mute its author for 7 days',
     count: toHide,
@@ -177,40 +175,13 @@ export function DownvoteControl({
   const body = (
     <>
       <ThumbsDown className={cn('w-3 h-3', active && 'fill-current')} aria-hidden />
-      {count > 0 && <span className="text-[10px] tabular-nums leading-none">{formatCount(count)}</span>}
+      <span className="text-[10px] tabular-nums leading-none">{formatCount(count)}</span>
     </>
   );
-  if (mine || !onToggle) {
-    return (
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <span data-chat-downvote data-downvote-count={count} className="inline-flex items-center gap-0.5 text-zinc-500">{body}</span>
-        </TooltipTrigger>
-        <TooltipContent>{tip}</TooltipContent>
-      </Tooltip>
-    );
-  }
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <button
-          type="button"
-          data-chat-downvote
-          data-active={active || undefined}
-          aria-pressed={active}
-          aria-label={active
-            ? _copy('publicChat.removeDownvote', { defaultValue: 'Remove downvote' })
-            : _copy('publicChat.downvote', { defaultValue: 'Downvote' })}
-          onClick={(e) => { e.stopPropagation(); onToggle(); }}
-          onPointerDown={(e) => e.stopPropagation()}
-          className={cn(
-            'inline-flex items-center gap-0.5 rounded-full -my-1 px-1.5 py-1 transition-colors',
-            active ? 'text-red-400' : 'text-zinc-500 hover:text-zinc-300',
-            !active && count === 0 && 'opacity-60 group-hover:opacity-100',
-          )}
-        >
-          {body}
-        </button>
+        <span data-chat-downvote data-downvote-count={count} data-active={active || undefined} className={cn('inline-flex items-center gap-0.5', active ? 'text-red-400' : 'text-zinc-500')}>{body}</span>
       </TooltipTrigger>
       <TooltipContent>{tip}</TooltipContent>
     </Tooltip>
@@ -618,7 +589,7 @@ export const ChatMessage = memo(function ChatMessage({
               {message.userName}
             </button>
             <StakingBadgeInline badgeBalance={message.badgeBalance} badgeLock={message.badgeLock} username={message.userHandle} />
-            <ChatPetBadge address={message.userId} size={16} className="ml-0.5 translate-y-[3px]" />
+            <ChatPetBadge address={message.userId} size={15} fit className="ml-0.5" />
           </span>
           <ModeratorBadge address={message.userId} moderators={moderators} />
 

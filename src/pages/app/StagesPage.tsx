@@ -28,6 +28,7 @@ import Users from "@/components/ui/cut-icons/communities";
 import CalendarDays from "@/components/ui/cut-icons/events";
 
 import Plus from "@/components/ui/cut-icons/add";
+import ChatGlyph from "@/components/ui/cut-icons/chat";
 import Share2 from "@/components/ui/cut-icons/feedshare";
 import Bell from "@/components/ui/cut-icons/alerts";
 import Mic from "@/components/ui/cut-icons/mic";
@@ -697,12 +698,20 @@ export default function StagesPage() {
               : undefined
         }
         actions={
-          <IslandAction
-            label={isAuthenticated ? t('stages.startAStage') : t('stages.logInToStart')}
-            onClick={() => openModal('create')}
-          >
-            <Plus className="h-[18px] w-[18px]" />
-          </IslandAction>
+          <>
+            <IslandAction
+              label={t('debates.title', { defaultValue: 'Debates' })}
+              onClick={() => navigate('/debates')}
+            >
+              <ChatGlyph className="h-[18px] w-[18px]" />
+            </IslandAction>
+            <IslandAction
+              label={isAuthenticated ? t('stages.startAStage') : t('stages.logInToStart')}
+              onClick={() => openModal('create')}
+            >
+              <Plus className="h-[18px] w-[18px]" />
+            </IslandAction>
+          </>
         }
         tabs={
           <PageTabs

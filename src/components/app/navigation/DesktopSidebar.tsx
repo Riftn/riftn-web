@@ -16,14 +16,16 @@ import SwitchAccounts from "@/components/ui/cut-icons/switch-accounts";
 import Menu from "@/components/ui/cut-icons/menu";
 import Search from "@/components/ui/cut-icons/search";
 import X from "@/components/ui/cut-icons/close";
+import MoreIcon from "@/components/ui/cut-icons/more";
+import CheckIcon from "@/components/ui/cut-icons/check";
 
 import { NAV_ITEMS } from '@/constants/app.constants';
 import type { NavItem } from '@/types/app.types';
-import { SidebarNavItem } from './SidebarNavItem';
+import { SidebarNavItem, NAV_LABEL_KEYS } from './SidebarNavItem';
 import { filterNavItems, exploreSearchHref } from './nav-search';
 import { navItemId } from './nav-item-id';
 import { applyNavOrder } from '@/lib/nav-order';
-import { useNavOrderEditor } from '@/hooks/use-nav-order';
+import { useNavOrderEditor, useRailHidden } from '@/hooks/use-nav-order';
 import { useDragReorder } from '@/hooks/use-drag-reorder';
 import { canManageAgents } from '@/lib/agent-access';
 import { useSearchHistory } from '@/hooks/use-search-history';
@@ -393,23 +395,63 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
     [orderedRailItems, navQuery, isCollapsed, t, isKidsMode, walletAddress],
   );
   const railSearching = !isCollapsed && !!navQuery.trim();
-  const railIds = useMemo(() => visibleRailItems.map(navItemId), [visibleRailItems]);
+
+  // Rows hidden under More (Requests 73d4062a, option B). "Edit menu" puts a
+  // tick box on every row; unticked rows leave the main list and sit under a
+  // More row at the bottom. Search still finds them, and Edit shows them all
+  // in place. Home always stays, so the rail can never be emptied.
+  const { hidden: railHidden, setHidden: setRailHidden, reset: resetRailHidden } = useRailHidden();
+  const homeRailId = useMemo(() => {
+    const home = railItems.find((item) => item.path === '/app');
+    return home ? navItemId(home) : '';
+  }, [railItems]);
+  const hiddenRailSet = useMemo(
+    () => new Set(railHidden.filter((id) => id !== homeRailId)),
+    [railHidden, homeRailId],
+  );
+  const [railEditing, setRailEditing] = useState(false);
+  const [railMoreOpen, setRailMoreOpen] = useState(false);
+  // Ticks only make sense with labels to tick, so Edit ends when the rail folds.
+  useEffect(() => { if (isCollapsed) setRailEditing(false); }, [isCollapsed]);
+  const railSplitHidden = !railSearching && !railEditing && hiddenRailSet.size > 0;
+  const mainRailItems = useMemo(
+    () => (railSplitHidden ? visibleRailItems.filter((item) => !hiddenRailSet.has(navItemId(item))) : visibleRailItems),
+    [railSplitHidden, visibleRailItems, hiddenRailSet],
+  );
+  const moreRailItems = useMemo(
+    () => (railSplitHidden ? visibleRailItems.filter((item) => hiddenRailSet.has(navItemId(item))) : []),
+    [railSplitHidden, visibleRailItems, hiddenRailSet],
+  );
+  const toggleRailHidden = useCallback((id: string) => {
+    if (id === homeRailId) return;
+    const next = hiddenRailSet.has(id)
+      ? [...hiddenRailSet].filter((hiddenId) => hiddenId !== id)
+      : [...hiddenRailSet, id];
+    setRailHidden(next);
+  }, [homeRailId, hiddenRailSet, setRailHidden]);
+
+  const railIds = useMemo(() => mainRailItems.map(navItemId), [mainRailItems]);
   const onRailCommit = useCallback((next: string[]) => saveRailOrder(next), [saveRailOrder]);
   const { order: liveRailOrder, animateNextChange: animateRail, itemProps: railDragProps } = useDragReorder({
     ids: railIds,
     onCommit: onRailCommit,
-    disabled: railSearching,
+    disabled: railSearching || railEditing,
     // A wide row reads as lifted at a much smaller scale than an icon.
     liftScale: 1.02,
   });
-  const onRailReset = useCallback(() => { animateRail(); resetRailOrder(); }, [animateRail, resetRailOrder]);
+  const onRailReset = useCallback(() => {
+    animateRail();
+    resetRailOrder();
+    resetRailHidden();
+    setRailEditing(false);
+  }, [animateRail, resetRailOrder, resetRailHidden]);
   // A reorder moves the active row without resizing anything, so the
   // ResizeObserver above wouldn't re-place the glass on its own. Placed on the
   // active row's new slot straight away, so the glass glides there with it.
   useEffect(() => {
     const frame = requestAnimationFrame(updateIndicator);
     return () => cancelAnimationFrame(frame);
-  }, [updateIndicator, liveRailOrder]);
+  }, [updateIndicator, liveRailOrder, railMoreOpen, railEditing, hiddenRailSet]);
   // The lifted row needs its own fill, or the rows it passes show through it.
   const railLiftClass = cn(
     'rounded-2xl',
@@ -438,6 +480,15 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   }, []);
   const activePath = clickedPath ?? location.pathname;
   const isAIActive = activePath === '/app/assistant';
+  // Landing on a page that lives under More opens More, so its row (and the
+  // glass on it) is in view rather than folded away.
+  const activeIsInMore = useMemo(() => moreRailItems.some((item) => {
+    if (item.label === 'Assistant') return isAIActive;
+    if (item.external || item.action || !item.path) return false;
+    if (item.path === '/app/profile') return isOwnProfilePath(activePath);
+    return activePath.startsWith(item.path);
+  }), [moreRailItems, isAIActive, activePath]);
+  useEffect(() => { if (activeIsInMore) setRailMoreOpen(true); }, [activeIsInMore]);
 
   const runFullSearch = useCallback(() => {
     const query = navQuery.trim();
@@ -468,6 +519,115 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   const handleCollapsedSearchClick = () => {
     handleToggleCollapse();
     window.setTimeout(() => searchInputRef.current?.focus(), 80);
+  };
+
+  // Edit menu: a tick box laid over the whole row, so a click ticks instead of
+  // opening the page. Home has none, it always stays.
+  const rowProps = (item: NavItem, inMore: boolean) =>
+    inMore || railEditing ? { 'data-rail-row': navItemId(item) } : railDragProps(navItemId(item));
+  const rowClass = (item: NavItem) => cn(
+    railLiftClass,
+    railEditing && 'relative lg:pr-9 [&_.truncate]:min-w-0',
+    railEditing && hiddenRailSet.has(navItemId(item)) && '[&>*:first-child]:opacity-50',
+  );
+  const railTick = (item: NavItem) => {
+    if (!railEditing) return null;
+    const id = navItemId(item);
+    if (id === homeRailId) return null;
+    const shown = !hiddenRailSet.has(id);
+    const label = item.label === 'Assistant' ? t('nav.assistant') : t(NAV_LABEL_KEYS[item.label] || item.label, item.label);
+    return (
+      <button
+        type="button"
+        role="checkbox"
+        aria-checked={shown}
+        aria-label={shown
+          ? t('nav.railHideItem', { defaultValue: 'Hide {{name}} under More', name: label })
+          : t('nav.railShowItem', { defaultValue: 'Show {{name}} in the menu', name: label })}
+        data-rail-edit-tick
+        onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleRailHidden(id); }}
+        className="absolute inset-0 z-20 hidden lg:flex items-center justify-end pr-2.5 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+      >
+        <span
+          aria-hidden
+          className="flex h-5 w-5 items-center justify-center rounded-md border transition-colors"
+          style={shown
+            ? (isLightTheme
+              ? { background: '#111114', borderColor: '#111114', color: '#ffffff' }
+              : { background: '#ffffff', borderColor: '#ffffff', color: '#111114' })
+            : { background: 'transparent', borderColor: isLightTheme ? 'rgba(17,17,20,0.35)' : 'rgba(255,255,255,0.4)' }}
+        >
+          {shown && <CheckIcon className="h-3.5 w-3.5" />}
+        </span>
+      </button>
+    );
+  };
+
+  const renderRailRow = (item: NavItem, inMore = false) => {
+    if (item.label === 'Assistant') {
+      return (
+        <div key={item.label} {...rowProps(item, inMore)} className={rowClass(item)}>
+        <NavLink
+          draggable={false}
+          ref={isAIActive ? setActiveItemEl : undefined}
+          to="/app/assistant"
+          onPointerEnter={() => preloadRoute('/app/assistant')}
+          onTouchStart={() => preloadRoute('/app/assistant')}
+          onFocus={() => preloadRoute('/app/assistant')}
+          className={cn(
+            'relative flex items-center rounded-2xl text-left text-[15px]',
+            isLightTheme ? 'transition-[font-weight]' : 'transition-colors',
+            desktopNavTextColor,
+            isCollapsed ? 'w-9 h-9 justify-center' : 'w-9 h-9 lg:w-full lg:h-auto justify-center lg:justify-start lg:px-2.5 lg:py-2.5 lg:gap-3',
+            isAIActive ? 'font-semibold' : isLightTheme ? 'hover:font-semibold' : 'hover:bg-zinc-800/50'
+          )}
+        >
+          <div data-sidebar-assistant-icon className={cn(
+            "relative z-10 w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors",
+            isAIActive ? "bg-transparent" : isCollapsed ? "bg-transparent" : "lg:bg-zinc-800 bg-transparent"
+          )}>
+            <AssistantNavIcon className="w-5 h-5" />
+          </div>
+          <span className={cn("relative z-10 truncate", isCollapsed ? "hidden" : "hidden lg:inline")}>{t('nav.assistant')}</span>
+        </NavLink>
+        {railTick(item)}
+        </div>
+      );
+    }
+
+    const isHomeItem = item.path === '/app';
+    const isActive = !item.external && !item.action && (
+      isHomeItem
+        ? isHomePath(activePath)
+        : item.path === '/app/profile'
+          ? isOwnProfilePath(activePath)
+          : activePath.startsWith(item.path)
+    );
+    const isProfileItem = item.label === 'Profile';
+    const isNotificationsItem = item.label === 'Notifications';
+    const isMessagesItem = item.label === 'Messages';
+    const isStagesItem = item.action === 'open-stages';
+
+    return (
+      <div key={item.label} {...rowProps(item, inMore)} className={rowClass(item)}>
+      <SidebarNavItem
+        item={item}
+        isActive={isActive}
+        isHome={isHomeItem}
+        currentPath={location.pathname}
+        variant="desktop"
+        collapsed={true}
+        forceCollapsed={isCollapsed}
+        onClick={isStagesItem ? () => openStageModal() : isProfileItem ? handleProfileClick : undefined}
+        avatarUrl={isProfileItem && isAuthenticated ? userAvatarUrl : undefined}
+        avatarFallback={isProfileItem && isAuthenticated ? displayName.charAt(0).toUpperCase() : undefined}
+        notificationCount={isNotificationsItem ? totalNotifUnread : isMessagesItem ? messagesUnread : undefined}
+        layoutId={isCollapsed ? 'sidebar-nav-collapsed' : 'sidebar-nav-expanded'}
+        registerActiveRef={isActive ? setActiveItemEl : undefined}
+      />
+      {railTick(item)}
+      </div>
+    );
   };
 
   // Get user display info for avatar
@@ -734,82 +894,85 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
             "flex flex-col space-y-2 items-center",
             !isCollapsed && "lg:space-y-[2px] lg:items-stretch"
           )}>
-          {railRows.map((item) => {
-            if (item.label === 'Assistant') {
-              return (
-                <div key={item.label} {...railDragProps(navItemId(item))} className={railLiftClass}>
-                <NavLink
-                  draggable={false}
-                  ref={isAIActive ? setActiveItemEl : undefined}
-                  to="/app/assistant"
-                  onPointerEnter={() => preloadRoute('/app/assistant')}
-                  onTouchStart={() => preloadRoute('/app/assistant')}
-                  onFocus={() => preloadRoute('/app/assistant')}
+          {railRows.map((item) => renderRailRow(item))}
+          {moreRailItems.length > 0 && (
+            <>
+              <button
+                type="button"
+                data-rail-more
+                aria-expanded={railMoreOpen}
+                onClick={() => setRailMoreOpen((open) => !open)}
+                title={isCollapsed ? t('nav.railMore', { defaultValue: 'More' }) : undefined}
+                className={cn(
+                  'relative flex items-center rounded-2xl text-left text-[15px]',
+                  isLightTheme ? 'transition-[font-weight] hover:font-semibold' : 'transition-colors hover:bg-zinc-800/50',
+                  desktopNavTextColor,
+                  isCollapsed ? 'w-9 h-9 justify-center' : 'w-9 h-9 lg:w-full lg:h-auto justify-center lg:justify-start lg:px-2.5 lg:py-2.5 lg:gap-3',
+                )}
+              >
+                <div className={cn(
+                  'relative z-10 w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors',
+                  isCollapsed ? 'bg-transparent' : 'lg:bg-zinc-800 bg-transparent',
+                )}>
+                  <MoreIcon className="w-5 h-5" />
+                </div>
+                <span className={cn('relative z-10 truncate', isCollapsed ? 'hidden' : 'hidden lg:inline')}>
+                  {railMoreOpen
+                    ? t('nav.railLess', { defaultValue: 'Less' })
+                    : t('nav.railMoreCount', { defaultValue: 'More ({{count}})', count: moreRailItems.length })}
+                </span>
+              </button>
+              {railMoreOpen && (
+                <div data-rail-more-list className={cn('flex flex-col space-y-2 items-center', !isCollapsed && 'lg:space-y-[2px] lg:items-stretch')}>
+                  {moreRailItems.map((item) => renderRailRow(item, true))}
+                </div>
+              )}
+            </>
+          )}
+          {!navQuery && !isCollapsed && (
+            railEditing ? (
+              <div data-rail-edit-bar className="hidden lg:flex items-center justify-between gap-3 px-2.5 py-2">
+                <span className={cn('text-[12px] leading-snug', isLightTheme ? 'text-[rgba(11,11,13,0.76)]' : 'text-zinc-400')}>
+                  {t('nav.railEditHint', { defaultValue: 'Untick to move under More.' })}
+                </span>
+                <button
+                  type="button"
+                  data-rail-edit-done
+                  onClick={() => setRailEditing(false)}
+                  className="flex-shrink-0 h-8 rounded-[10px] px-3.5 text-[13px] font-semibold transition-transform active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                  style={isLightTheme ? { background: '#111114', color: '#ffffff' } : { background: '#ffffff', color: '#111114' }}
+                >
+                  {t('nav.railEditDone', { defaultValue: 'Done' })}
+                </button>
+              </div>
+            ) : (
+              <div className="hidden lg:flex flex-wrap items-center gap-x-1">
+                <button
+                  type="button"
+                  data-rail-edit
+                  onClick={() => { setRailEditing(true); setRailMoreOpen(false); }}
                   className={cn(
-                    'relative flex items-center rounded-2xl text-left text-[15px]',
-                    isLightTheme ? 'transition-[font-weight]' : 'transition-colors',
-                    desktopNavTextColor,
-                    isCollapsed ? 'w-9 h-9 justify-center' : 'w-9 h-9 lg:w-full lg:h-auto justify-center lg:justify-start lg:px-2.5 lg:py-2.5 lg:gap-3',
-                    isAIActive ? 'font-semibold' : isLightTheme ? 'hover:font-semibold' : 'hover:bg-zinc-800/50'
+                    'whitespace-nowrap rounded-xl px-2.5 py-1.5 text-left text-[12px]',
+                    isLightTheme ? 'text-zinc-500 hover:text-black' : 'text-zinc-500 hover:text-white',
                   )}
                 >
-                  <div data-sidebar-assistant-icon className={cn(
-                    "relative z-10 w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors",
-                    isAIActive ? "bg-transparent" : isCollapsed ? "bg-transparent" : "lg:bg-zinc-800 bg-transparent"
-                  )}>
-                    <AssistantNavIcon className="w-5 h-5" />
-                  </div>
-                  <span className={cn("relative z-10 truncate", isCollapsed ? "hidden" : "hidden lg:inline")}>{t('nav.assistant')}</span>
-                </NavLink>
-                </div>
-              );
-            }
-
-            const isHomeItem = item.path === '/app';
-            const isActive = !item.external && !item.action && (
-              isHomeItem
-                ? isHomePath(activePath)
-                : item.path === '/app/profile'
-                  ? isOwnProfilePath(activePath)
-                  : activePath.startsWith(item.path)
-            );
-            const isProfileItem = item.label === 'Profile';
-            const isNotificationsItem = item.label === 'Notifications';
-            const isMessagesItem = item.label === 'Messages';
-            const isStagesItem = item.action === 'open-stages';
-
-            return (
-              <div key={item.label} {...railDragProps(navItemId(item))} className={railLiftClass}>
-              <SidebarNavItem
-                item={item}
-                isActive={isActive}
-                isHome={isHomeItem}
-                currentPath={location.pathname}
-                variant="desktop"
-                collapsed={true}
-                forceCollapsed={isCollapsed}
-                onClick={isStagesItem ? () => openStageModal() : isProfileItem ? handleProfileClick : undefined}
-                avatarUrl={isProfileItem && isAuthenticated ? userAvatarUrl : undefined}
-                avatarFallback={isProfileItem && isAuthenticated ? displayName.charAt(0).toUpperCase() : undefined}
-                notificationCount={isNotificationsItem ? totalNotifUnread : isMessagesItem ? messagesUnread : undefined}
-                layoutId={isCollapsed ? 'sidebar-nav-collapsed' : 'sidebar-nav-expanded'}
-                registerActiveRef={isActive ? setActiveItemEl : undefined}
-              />
+                  {t('nav.railEdit', { defaultValue: 'Edit menu' })}
+                </button>
+                {(railCustomised || hiddenRailSet.size > 0) && (
+                  <button
+                    type="button"
+                    data-rail-reorder-reset
+                    onClick={onRailReset}
+                    className={cn(
+                      'whitespace-nowrap rounded-xl px-2.5 py-1.5 text-left text-[12px]',
+                      isLightTheme ? 'text-zinc-500 hover:text-black' : 'text-zinc-500 hover:text-white',
+                    )}
+                  >
+                    {t('nav.reorderResetLong', { defaultValue: 'Reset menu order' })}
+                  </button>
+                )}
               </div>
-            );
-          })}
-          {railCustomised && !navQuery && !isCollapsed && (
-            <button
-              type="button"
-              data-rail-reorder-reset
-              onClick={onRailReset}
-              className={cn(
-                "hidden lg:flex w-full items-center rounded-xl px-2.5 py-1.5 text-left text-[12px]",
-                isLightTheme ? "text-zinc-500 hover:text-black" : "text-zinc-500 hover:text-white",
-              )}
-            >
-              {t('nav.reorderResetLong', { defaultValue: 'Reset menu order' })}
-            </button>
+            )
           )}
           {navQuery && visibleRailItems.length === 0 && !isCollapsed && (
             navQuery.trim().length >= 2

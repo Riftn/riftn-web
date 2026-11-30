@@ -144,6 +144,7 @@ import { BuyAlertCard } from '../chat/BuyAlertCard';
 import { useBuyBotHidden } from '@/hooks/use-buy-bot-hidden';
 import { SendStatus } from '@/components/app/chat/SendStatus';
 import { profilePath } from '@/lib/profile-path';
+import { typingLine, useAnnounceTyping, useRoomTypers } from '@/lib/community-typing';
 import { BoldText, stripBold } from '@/lib/bold-markup';
 
 function ChatAvatar({ src, address, name }: { src?: string | null; address?: string; name: string }) {
@@ -230,12 +231,14 @@ interface CommunityChatProps {
   fill?: boolean;
   /** Back to the chat list (the chat opened inside Chat). "Mark unread from here" goes back too. */
   onLeave?: () => void;
+  /** The parent shows "Araf is typing…" under the chat's name, so the chat itself doesn't. */
+  typingInHeader?: boolean;
 }
 
 /** History pages (50 lines each) a chat may pull in at open to reach where you left off. */
 const MAX_READ_SPOT_PAGES = 10;
 
-export function CommunityChat({ communityId, community, membership, isMember, membershipLoading = false, active = true, onJoin, joining, fill = false, onLeave }: CommunityChatProps) {
+export function CommunityChat({ communityId, community, membership, isMember, membershipLoading = false, active = true, onJoin, joining, fill = false, onLeave, typingInHeader = false }: CommunityChatProps) {
   const { t: _copy, i18n } = _useCopy();
   const [newMessage, setNewMessage] = useSurfaceDraft("components/app/communities/CommunityChat.tsx:newMessage", '', communityId);
   const [replyTo, setReplyTo] = useDraftState<CommunityChatMessage | null>(`community:${communityId}:reply`, null);
@@ -323,6 +326,21 @@ export function CommunityChat({ communityId, community, membership, isMember, me
 
   const abilities = useCommunityAbilities(community, membership);
   const canPinMessages = abilities.can('pin_messages');
+
+  // Who is typing here, and telling the others when I am (Requests 627a12c9).
+  const typers = useRoomTypers(active ? communityId : null, walletAddress);
+  const typingText = typingLine(typers, _copy);
+  const announce = useAnnounceTyping(
+    active && isMember && walletAddress ? communityId : null,
+    walletAddress ? { address: walletAddress.toLowerCase(), name: profileData?.name || profileData?.handle || walletAddress.slice(0, 6) } : null,
+  );
+  const typedOnce = useRef(false);
+  useEffect(() => {
+    // A draft restored on open is not someone typing.
+    if (!typedOnce.current) { typedOnce.current = true; return; }
+    announce.typing(newMessage);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [newMessage]);
   const canDeleteAnyMessage = abilities.can('delete_messages');
   const canSendMedia = abilities.can('send_media');
   const canSendMessages = abilities.can('send_messages');
@@ -1637,6 +1655,9 @@ export function CommunityChat({ communityId, community, membership, isMember, me
         </div>
       ) : (
         <div className="px-1 py-2">
+          {!typingInHeader && typingText && (
+            <p data-group-typing className="truncate px-1 pb-1 text-xs text-zinc-400" aria-live="polite">{typingText}</p>
+          )}
           {slowModeApplies && (
             <p className="text-zinc-500 text-xs px-1 pb-1">
               {t('communities.chat.slowMode', {

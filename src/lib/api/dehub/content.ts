@@ -705,6 +705,26 @@ export async function replaceVideoFile(
   video: File,
   options: { thumbnail?: File | null; onProgress?: (percent: number) => void } = {},
 ): Promise<ReplaceVideoResponse> {
+  // Sent in resumable chunks like a new post's video, so a replacement has the
+  // same size limit (the creator's tier) instead of the 100 MB single-request
+  // cap. A poster frame still needs the multipart route.
+  if (!options.thumbnail) {
+    try {
+      const result = await resumableUpload<{ status?: string; tokenId?: number; replaced?: boolean; draftId?: string }>(
+        '/api/draft_video/resumable', video, {
+          metadata: { postType: 'video', replaceTokenId: Number(tokenId) },
+          onProgress: options.onProgress,
+        },
+      );
+      // An API that predates replacement makes a draft instead; send the file the old way.
+      if (result?.replaced) {
+        return { result: true, data: { tokenId: result.tokenId ?? Number(tokenId), status: 'queued' } } as ReplaceVideoResponse;
+      }
+    } catch (error) {
+      if (!(error instanceof ResumableUnsupportedError)) throw error;
+    }
+  }
+
   const formData = new FormData();
   // Field order is the contract: the server reads files[0] as the video and
   // files[1] as the optional poster frame, exactly as the mint path does.

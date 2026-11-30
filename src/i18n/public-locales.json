@@ -1,5 +1,5 @@
 {
-  "version": "5ac4f5d8909c5a9f",
+  "version": "2518e0692d239088",
   "routes": {
     "/": [
       "ar",
@@ -296,6 +296,13 @@
       "tr"
     ],
     "/dao": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/debates": [
       "ar",
       "es",
       "fr",
