@@ -560,7 +560,7 @@ function CornerWindow({
       {!hasPicture && (
         <div className="absolute inset-0 grid place-items-center" style={{ background: '#000' }}>
           {poster ? <img src={poster} alt="" className="absolute inset-0 h-full w-full object-cover" /> : null}
-          {!poster && avatar ? <img src={avatar} alt="" className="size-12 rounded-xl object-cover opacity-80" /> : null}
+          {!poster && avatar ? <img src={avatar} alt="" className="size-12 rounded-avatar object-cover opacity-80" /> : null}
           <Loader2 className="absolute size-5 animate-spin text-white/80" />
         </div>
       )}
@@ -669,7 +669,7 @@ function ListenBar({ mini, playing, loading, onOpen, onTogglePlay, onShowPicture
         style={{ background: 'var(--float-glass)', backdropFilter: 'var(--float-glass-blur)', WebkitBackdropFilter: 'var(--float-glass-blur)', boxShadow: '0 12px 36px rgb(0 0 0 / 0.16)' }}
       >
         <button type="button" onClick={onOpen} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label={t('liveMini.openLive', 'Open live')}>
-          <span className="size-9 shrink-0 overflow-hidden rounded-xl bg-white/10">
+          <span className="size-9 shrink-0 overflow-hidden rounded-avatar bg-white/10">
             {mini.avatar ? <img src={mini.avatar} alt="" className="h-full w-full object-cover" /> : null}
           </span>
           <span className="min-w-0 flex-1">

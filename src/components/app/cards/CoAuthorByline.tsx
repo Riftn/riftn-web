@@ -22,9 +22,9 @@ export function CoAuthorFace({ user, className }: { user: CoAuthorUser; classNam
   const src = failed ? undefined : coAuthorAvatarUrl(user);
   const name = coAuthorName(user);
   return (
-    <Avatar className={cn('rounded-[5px]', className)}>
-      {src && <AvatarImage src={src} onError={() => setFailed(true)} className="rounded-[5px] object-cover" />}
-      <AvatarFallback className="bg-zinc-700 text-white text-[9px] font-semibold rounded-[5px]">{name[0]?.toUpperCase()}</AvatarFallback>
+    <Avatar className={cn(className)}>
+      {src && <AvatarImage src={src} onError={() => setFailed(true)} className="object-cover" />}
+      <AvatarFallback className="bg-zinc-700 text-white text-[9px] font-semibold">{name[0]?.toUpperCase()}</AvatarFallback>
     </Avatar>
   );
 }

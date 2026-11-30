@@ -82,9 +82,9 @@ export function PostReactorsSection({ tokenId }: { tokenId: string | number }) {
                 }}
                 className="w-full flex items-center gap-3 p-2.5 rounded-lg bg-white/5 hover:bg-white/10 transition-colors text-left cursor-pointer"
               >
-                <Avatar className="w-9 h-9 rounded-lg">
+                <Avatar className="w-9 h-9">
                   {avatarUrl ? <AvatarImage src={avatarUrl} alt={displayName} /> : null}
-                  <AvatarFallback className="bg-zinc-800 text-white rounded-lg text-sm">
+                  <AvatarFallback className="bg-zinc-800 text-white text-sm">
                     {displayName[0].toUpperCase()}
                   </AvatarFallback>
                 </Avatar>

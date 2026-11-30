@@ -96,6 +96,9 @@ export default {
       },
       borderRadius: {
         lg: "var(--radius)",
+        /* Every avatar, its placeholder and any ring around it: one shape at
+           every size (a rounded square whose corner is a fifth of its side). */
+        avatar: "20%",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },

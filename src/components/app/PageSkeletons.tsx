@@ -301,9 +301,11 @@ export interface ProfileSkeletonSeed {
 export function ProfileSkeleton({ seed }: { seed?: ProfileSkeletonSeed | null } = {}) {
   const handle = seed?.handle ? `@${seed.handle.replace(/^@/, '')}` : '';
   return (
-    <div className="p-2 sm:p-3 space-y-2 sm:space-y-3">
-      {/* Profile Card Bento */}
-      <div data-page-bento data-glass-loading-surface className="max-sm:-mx-2 bg-zinc-900 rounded-2xl overflow-hidden">
+    <div className="p-2 max-sm:pt-px sm:p-3 sm:pt-2 space-y-2 sm:space-y-3">
+      {/* Profile Card Bento. Seated like the real header (top edge on phones,
+          8px down on wider screens, inside its 1px border), so the photo lands
+          in exactly the spot the placeholder held instead of 4-8px higher. */}
+      <div data-page-bento data-glass-loading-surface className="max-sm:-mx-[7px] sm:p-px bg-zinc-900 rounded-2xl overflow-hidden">
         {seed?.coverUrl ? (
           <img src={seed.coverUrl} alt="" className="aspect-[3/1] w-full object-cover" decoding="async" />
         ) : (
@@ -312,13 +314,13 @@ export function ProfileSkeleton({ seed }: { seed?: ProfileSkeletonSeed | null } 
         <div className="px-4 sm:px-6 pb-4">
           <div className="flex items-end justify-between -mt-12 sm:-mt-14 mb-4">
             {seed?.avatarUrl ? (
-              <img data-profile-seed-avatar src={seed.avatarUrl} alt="" className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl border-2 border-zinc-900 object-cover bg-zinc-800" decoding="async" />
+              <img data-profile-seed-avatar src={seed.avatarUrl} alt="" className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-avatar border-2 border-zinc-900 object-cover bg-zinc-800" decoding="async" />
             ) : seed?.name ? (
-              <div data-profile-seed-avatar className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl border-2 border-zinc-900 bg-zinc-700 flex items-center justify-center text-white text-2xl font-medium">
+              <div data-profile-seed-avatar className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-avatar border-2 border-zinc-900 bg-zinc-700 flex items-center justify-center text-white text-2xl font-medium">
                 {seed.name.charAt(0).toUpperCase()}
               </div>
             ) : (
-              <Skeleton className={`w-24 h-24 sm:w-28 sm:h-28 rounded-xl border-2 border-zinc-900 ${SK}`} />
+              <Skeleton className={`w-24 h-24 sm:w-28 sm:h-28 rounded-avatar border-2 border-zinc-900 ${SK}`} />
             )}
             <Skeleton className={`-mr-1 h-9 w-24 rounded-xl ${SK}`} />
           </div>

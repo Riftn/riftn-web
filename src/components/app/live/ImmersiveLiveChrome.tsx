@@ -293,7 +293,7 @@ export function ImmersiveLiveChrome({
           <span className="relative shrink-0">
             <button type="button" onClick={openCreatorProfile} aria-label={streamerName} className="block">
               {/* Same broadcast ripple every other live avatar wears. */}
-              <LiveRipple live={!!isLive && !isEnded} className="m-px rounded-lg">
+              <LiveRipple live={!!isLive && !isEnded} className="m-px rounded-avatar">
                 <Avatar className="h-9 w-9">
                   <AvatarImage src={avatar} alt={streamerName} />
                   <AvatarFallback className="bg-zinc-700 text-[12px] font-medium text-white">

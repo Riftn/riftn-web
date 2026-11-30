@@ -198,7 +198,7 @@ export function PostStatsPanel({ tokenId, views }: {
               const avatar = buildAvatarUrl(s.address, s.avatarImageUrl || undefined);
               return (
                 <li key={s.address} className="flex items-center gap-2.5 text-sm">
-                  {avatar ? <img src={avatar} alt="" className="w-7 h-7 rounded-lg object-cover" /> : <span className="w-7 h-7 rounded-lg bg-white/10" />}
+                  {avatar ? <img src={avatar} alt="" className="w-7 h-7 rounded-avatar object-cover" /> : <span className="w-7 h-7 rounded-avatar bg-white/10" />}
                   <span className="flex-1 min-w-0 truncate text-white">{name}</span>
                   <span className="font-semibold text-white tabular-nums">{fmt(s.amount)}</span>
                 </li>

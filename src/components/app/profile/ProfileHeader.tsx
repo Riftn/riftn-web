@@ -308,12 +308,12 @@ export function ProfileHeader({
         {featuredCommunity && <PinnedCommunityWash community={featuredCommunity} />}
         {/* Avatar */}
         <div className="relative -mt-12 sm:-mt-14 mb-1.5 flex items-end justify-between">
-          <div className="relative [--profile-avatar-size:6rem] sm:[--profile-avatar-size:7rem] [--profile-avatar-radius:calc(var(--profile-avatar-size)/3)]" data-profile-avatar>
+          <div className="relative [--profile-avatar-size:6rem] sm:[--profile-avatar-size:7rem] [--profile-avatar-radius:calc(var(--profile-avatar-size)/5)]" data-profile-avatar>
               <svg data-profile-pull-ring aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none">
-                <rect x="2" y="2" width="96" height="96" rx="33.3333%" pathLength="100" />
+                <rect x="2" y="2" width="96" height="96" rx="20%" pathLength="100" />
               </svg>
-              <MomentFace address={apiProfile?.walletAddress ?? profile.walletAddress} name={profile.name} className="rounded-[var(--profile-avatar-radius)]">
-                <LiveRipple ids={[apiProfile?.walletAddress ?? profile.walletAddress, profile.handle]} size="lg" orbit className="rounded-[var(--profile-avatar-radius)]">
+              <MomentFace address={apiProfile?.walletAddress ?? profile.walletAddress} name={profile.name} className="rounded-avatar">
+                <LiveRipple ids={[apiProfile?.walletAddress ?? profile.walletAddress, profile.handle]} size="lg" orbit className="rounded-avatar">
                 <button 
                   data-keep-dark
                   data-pull-through

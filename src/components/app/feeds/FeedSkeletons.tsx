@@ -64,7 +64,7 @@ export function MusicVideoCardSkeleton() {
     <div className="space-y-2">
       <Skeleton className="w-full aspect-video rounded-xl" />
       <div className="flex items-center gap-2">
-        <Skeleton className="w-8 h-8 rounded-md flex-shrink-0" />
+        <Skeleton className="w-8 h-8 rounded-avatar flex-shrink-0" />
         <div className="flex-1 space-y-1">
           <Skeleton className="h-3 w-3/4 rounded" />
           <Skeleton className="h-2 w-1/2 rounded" />
@@ -83,7 +83,7 @@ export function LiveStreamCardSkeleton() {
     <div className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3 flex-shrink-0 w-72 sm:w-80">
       {/* Header */}
       <div className="flex items-center gap-3 pb-3">
-        <Skeleton className="w-9 h-9 rounded-md flex-shrink-0" />
+        <Skeleton className="w-9 h-9 rounded-avatar flex-shrink-0" />
         <div className="flex-1 space-y-2">
           <Skeleton className="h-4 w-3/4 rounded" />
           <Skeleton className="h-3 w-1/2 rounded" />

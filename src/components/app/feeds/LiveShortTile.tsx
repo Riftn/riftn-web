@@ -67,7 +67,7 @@ export const LiveShortTile = memo(function LiveShortTile({ stream, disabled, onO
         {t('liveStudio.vertical.live')}
       </span>
       <div className="absolute bottom-[6px] left-2 right-2 flex min-w-0 items-end gap-1">
-        <div className="h-6 w-6 flex-shrink-0 overflow-hidden rounded-[5px] bg-zinc-700">
+        <div className="h-6 w-6 flex-shrink-0 overflow-hidden rounded-avatar bg-zinc-700">
           {stream.avatar && <img src={stream.avatar} alt="" className="h-full w-full object-cover" />}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1">

@@ -148,11 +148,11 @@ const FollowListRow = memo(function FollowListRow({
         isNew ? 'bg-white/10 border-white/30 ring-1 ring-white/40' : 'bg-white/5 border-white/10',
       )}
     >
-      <Avatar className="w-[4.25rem] h-[4.25rem] rounded-xl shrink-0 self-start">
+      <Avatar className="w-[4.25rem] h-[4.25rem] shrink-0 self-start">
         {user.avatarUrl ? (
           <AvatarImage src={user.avatarUrl} alt={user.displayName || _copy("copy.b512d97e7cbf", { defaultValue: "User" })} />
         ) : null}
-        <AvatarFallback className="bg-zinc-800 text-white rounded-xl text-lg">
+        <AvatarFallback className="bg-zinc-800 text-white text-lg">
           {(user.displayName || user.username || '?')[0].toUpperCase()}
         </AvatarFallback>
       </Avatar>

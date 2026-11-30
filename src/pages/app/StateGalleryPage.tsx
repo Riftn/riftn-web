@@ -1276,18 +1276,18 @@ function LiveAvatarsGallery() {
   const { t: _copy } = _useCopy();
   const face = (className: string, letter: string) => (
     <Avatar className={className}>
-      <AvatarFallback className={`bg-gradient-to-br from-orange-300 to-violet-700 font-semibold text-white ${className.includes('rounded-md') ? 'rounded-md' : ''}`}>{letter}</AvatarFallback>
+      <AvatarFallback className="bg-gradient-to-br from-orange-300 to-violet-700 font-semibold text-white">{letter}</AvatarFallback>
     </Avatar>
   );
   return (
     <section data-page-bento data-live-avatars-gallery className="mb-5 rounded-3xl border border-white/10 bg-white/[0.04] p-4">
       <h2 className="mb-5 text-sm font-semibold">{_copy("copy.7b97685eb19d", { defaultValue: "Live avatars" })}</h2>
       <div className="flex flex-wrap items-end gap-8 px-3 pb-3">
-        <LiveRipple live size="sm" className="rounded-lg">{face('w-8 h-8', 'K')}</LiveRipple>
-        <LiveRipple live orbit className="rounded-md">{face('w-9 h-9 rounded-md', 'M')}</LiveRipple>
-        <LiveRipple live className="rounded-lg">{face('w-10 h-10', 'D')}</LiveRipple>
-        <LiveRipple live className="rounded-lg">{face('w-12 h-12', 'L')}</LiveRipple>
-        <LiveRipple live size="lg" orbit className="[--profile-avatar-radius:calc(7rem/3)] rounded-[var(--profile-avatar-radius)]">{face('w-28 h-28 rounded-[var(--profile-avatar-radius)] text-3xl', 'S')}</LiveRipple>
+        <LiveRipple live size="sm" className="rounded-avatar">{face('w-8 h-8', 'K')}</LiveRipple>
+        <LiveRipple live orbit className="rounded-avatar">{face('w-9 h-9', 'M')}</LiveRipple>
+        <LiveRipple live className="rounded-avatar">{face('w-10 h-10', 'D')}</LiveRipple>
+        <LiveRipple live className="rounded-avatar">{face('w-12 h-12', 'L')}</LiveRipple>
+        <LiveRipple live size="lg" orbit className="rounded-avatar">{face('w-28 h-28 text-3xl', 'S')}</LiveRipple>
         <div className="flex flex-col items-center gap-2">
           {face('w-12 h-12', 'T')}
           <span className="text-[11px] text-zinc-500">{_copy("copy.cf7d0ae846cb", { defaultValue: "Not live" })}</span>

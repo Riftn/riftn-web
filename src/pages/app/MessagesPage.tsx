@@ -130,7 +130,7 @@ function ConversationsSkeleton() {
     <div className="space-y-1">
       {[...Array(5)].map((_, i) => (
         <div key={i} className="flex items-center gap-3 p-4">
-          <Skeleton className="w-12 h-12 rounded-lg bg-white/[0.06]" />
+          <Skeleton className="w-12 h-12 rounded-avatar bg-white/[0.06]" />
           <div className="flex-1 space-y-2">
             <Skeleton className="h-4 w-32 bg-white/[0.06]" />
             <Skeleton className="h-3 w-48 bg-white/[0.06]" />
@@ -247,12 +247,12 @@ export function ConversationItem({
           {checked && <span className="block h-[6px] w-[10px] -translate-y-px -rotate-45 border-b-2 border-l-2" style={{ borderColor: 'hsl(var(--background))' }} />}
         </span>
       )}
-      <span data-chat-row-avatar className="relative shrink-0 rounded-lg">
+      <span data-chat-row-avatar className="relative shrink-0 rounded-avatar">
         <MomentFace address={selecting ? null : otherUser?.address} name={displayName || fallbackName} className="rounded-[inherit]">
           <LiveRipple ids={selecting ? [] : [otherUser?.address, otherUser?.username]} className="relative rounded-[inherit]">
-            <Avatar className="w-12 h-12 rounded-[inherit]">
-              {avatarUrl && <AvatarImage src={avatarUrl} className="rounded-[inherit]" />}
-              <AvatarFallback className="bg-zinc-700 text-white font-medium rounded-[inherit]">
+            <Avatar className="w-12 h-12">
+              {avatarUrl && <AvatarImage src={avatarUrl} />}
+              <AvatarFallback className="bg-zinc-700 text-white font-medium">
                 {(fallbackName.startsWith('0x') ? fallbackName.charAt(2) : fallbackName.charAt(0)).toUpperCase()}
               </AvatarFallback>
             </Avatar>

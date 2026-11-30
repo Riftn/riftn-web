@@ -291,13 +291,13 @@ function SidebarNavItemInner({
       {glassIndicator}
       {showAvatar ? (
         <Avatar data-own-avatar className={cn(
-          "relative z-10 flex-shrink-0 rounded-xl",
+          "relative z-10 flex-shrink-0 ",
           isDesktop ? "w-9 h-9" : "w-10 h-10"
         )}>
           {avatarUrl && (
-            <AvatarImage src={avatarUrl} alt={_copy("copy.d696a35bdd18", { defaultValue: "Profile" })} className="object-cover rounded-xl" />
+            <AvatarImage src={avatarUrl} alt={_copy("copy.d696a35bdd18", { defaultValue: "Profile" })} className="object-cover" />
           )}
-          <AvatarFallback className="bg-zinc-700 text-white font-medium text-sm rounded-xl">
+          <AvatarFallback className="bg-zinc-700 text-white font-medium text-sm">
             {avatarFallback || 'U'}
           </AvatarFallback>
         </Avatar>

@@ -55,7 +55,7 @@ export function RoomChatPane({ community, onBack }: { community: Community; onBa
           onClick={() => navigate(pageUrl)}
           className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-1 py-0.5 text-left hover:bg-white/[0.04]"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white/[0.08]">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-avatar bg-white/[0.08]">
             {community.avatar_url
               ? <img src={storageImage(community.avatar_url, deviceWidth(36))} alt="" className="h-full w-full object-cover" />
               : <KindIcon className="h-5 w-5 text-white/80" />}

@@ -95,15 +95,15 @@ function LiveChatAvatar({ src, address, name }: { src?: string | null; address?:
   const cdnUrl = address ? buildAvatarCdnFallbackUrl(address, src ?? undefined) : undefined;
   const activeSrc = failed ? cdnUrl : (src ?? undefined);
   return (
-    <Avatar className="w-6 h-6 rounded-md flex-shrink-0 mt-0.5">
+    <Avatar className="w-6 h-6 flex-shrink-0 mt-0.5">
       {activeSrc && !cdnFailed && (
         <AvatarImage
           src={activeSrc}
-          className="rounded-md"
+         
           onError={() => failed ? setCdnFailed(true) : setFailed(true)}
         />
       )}
-      <AvatarFallback className="bg-zinc-700 text-white text-[10px] rounded-md">
+      <AvatarFallback className="bg-zinc-700 text-white text-[10px]">
         {name[0]?.toUpperCase()}
       </AvatarFallback>
     </Avatar>

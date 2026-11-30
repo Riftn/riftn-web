@@ -1249,13 +1249,13 @@ function ParticipantAvatar({
         "relative rounded-[14px] p-0.5",
         !participant.is_muted && "ring-2 ring-white/50 ring-offset-2 ring-offset-black/60",
       )}>
-        <Avatar className="w-12 h-12 rounded-xl">
+        <Avatar className="w-12 h-12">
           <AvatarImage
             src={activeSrc}
-            className="rounded-xl"
+           
             onError={() => setImgFailed(true)}
           />
-          <AvatarFallback className="rounded-xl bg-white/10 text-white">
+          <AvatarFallback className="bg-white/10 text-white">
             {participant.username?.[0]?.toUpperCase() || '?'}
           </AvatarFallback>
         </Avatar>

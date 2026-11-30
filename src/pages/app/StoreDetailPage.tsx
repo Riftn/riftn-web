@@ -133,9 +133,9 @@ export default function StoreDetailPage() {
 
         <div className="px-4 sm:px-6 pb-4">
           <div className="relative -mt-10 sm:-mt-12">
-            <Avatar className="w-20 h-20 sm:w-24 sm:h-24 rounded-[10px]">
+            <Avatar className="w-20 h-20 sm:w-24 sm:h-24">
               <AvatarImage src={store.avatar_url || undefined} alt={store.name || ''} className="object-cover" />
-              <AvatarFallback className="rounded-[10px] bg-white/10 text-xl sm:text-2xl font-bold text-foreground">
+              <AvatarFallback className="bg-white/10 text-xl sm:text-2xl font-bold text-foreground">
                 {storeInitial}
               </AvatarFallback>
             </Avatar>

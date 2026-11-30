@@ -68,20 +68,20 @@
 [data-live-orbit] {
   position: relative;
   flex: none;
-  --live-orbit-radius: 12px;
   --live-orbit-outset: 3.5px;
   --live-orbit-stroke: 1.5px;
   --live-orbit-base: #e7354a;
 }
-[data-live-orbit='md'] { --live-orbit-radius: calc(var(--radius) - 2px); }
-[data-live-orbit='lg'] { --live-orbit-radius: var(--profile-avatar-radius, 12px); }
 [data-live-orbit] > [data-live-orbit-ring] {
   position: absolute;
   inset: calc(-1 * var(--live-orbit-outset));
   z-index: 1;
   padding: var(--live-orbit-stroke);
   overflow: hidden;
-  border-radius: calc(var(--live-orbit-radius) + var(--live-orbit-outset));
+  /* Concentric with the avatar at any size: the ring box is the avatar plus
+     the outset on each side, so 20% of it is the avatar's 20% corner plus
+     0.4 x outset; the other 0.6 x outset makes up the gap. */
+  border-radius: calc(20% + 0.6 * var(--live-orbit-outset));
   background: var(--live-orbit-base);
   pointer-events: none;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);

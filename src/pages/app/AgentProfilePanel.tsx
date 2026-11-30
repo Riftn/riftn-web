@@ -83,7 +83,7 @@ export function AgentProfilePanel({ wallet, agentId, agentName }: { wallet: stri
   return <div className="mb-4 space-y-2">
     {!open && (picture(data?.banner) || picture(data?.avatar)) && <Link to={profilePath} aria-label={t('feed.viewProfile', { name: agentName })} className="block space-y-2 rounded-xl">
       {picture(data?.banner) && <img src={picture(data?.banner)} alt={t('agents.profile.banner')} className="aspect-[3/1] w-full rounded-xl object-cover" />}
-      {picture(data?.avatar) && <img src={picture(data?.avatar)} alt={t('agents.profile.avatar')} className="h-16 w-16 rounded-full object-cover" />}
+      {picture(data?.avatar) && <img src={picture(data?.avatar)} alt={t('agents.profile.avatar')} className="h-16 w-16 rounded-avatar object-cover" />}
     </Link>}
     {data?.display_name && <Link to={profilePath} className="block font-medium hover:underline">{data.display_name}</Link>}
     <div className="flex flex-wrap gap-2">

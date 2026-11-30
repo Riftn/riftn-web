@@ -48,9 +48,9 @@ function FollowRowInner({ user, phase, onOpen, onFollow, meta, followedLabel }: 
       onKeyDown={(e) => { if (e.key === 'Enter') onOpen(user); }}
       className="flex w-full cursor-pointer items-center gap-3 py-2 text-left"
     >
-      <Avatar className="h-10 w-10 shrink-0 rounded-full">
-        {avatar && <AvatarImage src={avatar} alt="" className="rounded-full object-cover" />}
-        <AvatarFallback className="rounded-full bg-zinc-800 text-[15px] font-semibold text-zinc-300">
+      <Avatar className="h-10 w-10 shrink-0">
+        {avatar && <AvatarImage src={avatar} alt="" className="object-cover" />}
+        <AvatarFallback className="bg-zinc-800 text-[15px] font-semibold text-zinc-300">
           {name.charAt(0).toUpperCase()}
         </AvatarFallback>
       </Avatar>

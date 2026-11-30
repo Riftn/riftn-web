@@ -124,7 +124,7 @@ function NotificationPostCards({ tokenIds }: { tokenIds: number[] }) {
         {tokenIds.map((id) => (
           <div key={id} className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3">
             <div className="flex items-center gap-3 pb-3">
-              <Skeleton className="w-10 h-10 rounded-md" />
+              <Skeleton className="w-10 h-10 rounded-avatar" />
               <div className="space-y-2 flex-1">
                 <Skeleton className="h-4 w-1/3 bg-white/[0.06]" />
                 <Skeleton className="h-3 w-1/4 bg-white/[0.06]" />

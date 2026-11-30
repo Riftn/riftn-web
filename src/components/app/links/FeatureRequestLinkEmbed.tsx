@@ -70,7 +70,7 @@ export function FeatureRequestLinkEmbed({ featureRequestId, path, fallback = nul
           <div className="mt-2 flex items-center gap-3 text-[11px] text-zinc-500">
             {author && (
               <span className="flex min-w-0 items-center gap-1.5">
-                {avatar && <img src={avatar} alt="" className="h-4 w-4 rounded-full object-cover" />}
+                {avatar && <img src={avatar} alt="" className="h-4 w-4 rounded-avatar object-cover" />}
                 <span className="truncate">{author}</span>
               </span>
             )}

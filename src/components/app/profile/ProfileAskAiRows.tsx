@@ -132,7 +132,7 @@ export function ProfileAskAiRows({ profile, isFollowing, onBack, onClose }: Prof
         <img
           src={profile.avatarUrl || '/placeholder.svg'}
           alt=""
-          className="w-11 h-11 rounded-full object-cover shrink-0 bg-white/10"
+          className="w-11 h-11 rounded-avatar object-cover shrink-0 bg-white/10"
         />
         <div className="min-w-0">
           <div className="text-white font-semibold truncate">
