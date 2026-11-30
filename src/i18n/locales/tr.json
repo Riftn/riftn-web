@@ -1124,9 +1124,33 @@
     "sponsorshipUnavailable": "Ücretsiz işlemler bizim tarafımızda duraklatıldı, cüzdanınızda değil. Lütfen birazdan tekrar deneyin.",
     "gasSponsorshipFailed": "Bu işlemin ücreti karşılanamadı. Lütfen birazdan tekrar deneyin."
   },
+  "myWeek": {
+    "title": "Kazançlar",
+    "subtitle": "Haftan",
+    "views": "Görüntülenme",
+    "likes": "Beğeni",
+    "tips": "Bahşiş",
+    "chartTitle": "Son 7 gün",
+    "today": "Bugün",
+    "up": "Geçen haftaya göre %{{pct}}",
+    "down": "Geçen haftaya göre %{{pct}}",
+    "same": "Geçen haftayla aynı",
+    "new": "Bu hafta yeni",
+    "tipAmount": "{{amount}} token",
+    "emptyTitle": "Şimdilik sakin bir hafta",
+    "emptyBody": "Bir şey paylaş, görüntülenmelerin, beğenilerin ve bahşişlerin burada görünsün.",
+    "loadFailed": "Haftan yüklenemedi",
+    "signIn": "Haftanı görmek için giriş yap",
+    "signInAction": "Giriş yap",
+    "dayA11y": "{{day}}: {{count}} {{metric}}",
+    "seoTitle": "Haftan: görüntülenme, beğeni ve bahşiş | Riftn",
+    "seoDescription": "Riftn gönderilerinin bu hafta aldığı görüntülenme, beğeni ve bahşişleri gün gün, geçen haftayla karşılaştırarak gör."
+  },
   "nav": {
+    "earnings": "Kazançlar",
     "launchpad": "Lanser Aracı",
     "findWords": {
+      "earnings": "kazançlar, gelir, haftam, bahşişler, beğeniler, görüntülenmeler, istatistikler",
       "playcoins": "oyun paraları, para yap, sillycoin, streamwich, oyun cüzdanı, tıklama oyunu",
       "home": "ana sayfa, akış, son gönderiler, senin için, takip edilenler, ön sayfa",
       "profile": "profilim, hesabım, sayfam, gönderilerim, profil fotoğrafı, biyografi, takipçiler",

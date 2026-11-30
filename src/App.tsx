@@ -309,6 +309,8 @@ const ArcadeStreamWichPage = React.lazy(() => import("./pages/ArcadeStreamWichPa
 // their play wallet (Discover > PlayCoins). Game points, never real tokens.
 const ArcadePlayCoinPage = React.lazy(() => import("./pages/ArcadePlayCoinPage"));
 const PlayCoinsPage = React.lazy(() => import("./pages/app/PlayCoinsPage"));
+// Your week (Money > Earnings): views, likes and tips on your posts, last 7 days.
+const MyWeekPage = React.lazy(() => import("./pages/app/MyWeekPage"));
 // Gratitude pen pals: turn-based, no repeats, miss your turn and lose (riftn-backend src/games).
 const ArcadeGratitudePage = React.lazy(() => import("./pages/ArcadeGratitudePage"));
 const ArcadeSpendPage = React.lazy(() => import("./pages/ArcadeSpendPage"));
@@ -796,6 +798,7 @@ function AppContent() {
           <Route path="/arcade/streamwich" element={<Suspense fallback={<PageLoader />}><ArcadeStreamWichPage /></Suspense>} />
           <Route path="/arcade/playcoins" element={<Navigate to="/app/playcoins" replace />} />
           <Route path="/playcoins" element={<Navigate to="/app/playcoins" replace />} />
+          <Route path="/week" element={<Navigate to="/app/week" replace />} />
           <Route path="/arcade/playcoins/:symbol" element={<Suspense fallback={<PageLoader />}><ArcadePlayCoinPage /></Suspense>} />
           <Route path="/arcade/gratitude" element={<Suspense fallback={<PageLoader />}><ArcadeGratitudePage /></Suspense>} />
           <Route path="/arcade/spend" element={<Suspense fallback={<PageLoader />}><ArcadeSpendPage /></Suspense>} />
@@ -900,6 +903,7 @@ function AppContent() {
               <Route path="stake" element={null} />
               <Route path="superpowers" element={<Suspense fallback={<PageLoader />}><SuperPowersPage /></Suspense>} />
               <Route path="playcoins" element={<Suspense fallback={<PageLoader />}><PlayCoinsPage /></Suspense>} />
+              <Route path="week" element={<Suspense fallback={<PageLoader />}><MyWeekPage /></Suspense>} />
               <Route path="bridge" element={null} />
               <Route path="top-100" element={null} />
               <Route path="jobs" element={null} />

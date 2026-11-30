@@ -1124,9 +1124,33 @@
     "sponsorshipUnavailable": "Free transactions are paused on our side, not on your wallet. Please try again shortly.",
     "gasSponsorshipFailed": "This transaction could not be sponsored. Please try again in a moment."
   },
+  "myWeek": {
+    "title": "Earnings",
+    "subtitle": "Your week",
+    "views": "Views",
+    "likes": "Likes",
+    "tips": "Tips",
+    "chartTitle": "Last 7 days",
+    "today": "Today",
+    "up": "{{pct}}% vs last week",
+    "down": "{{pct}}% vs last week",
+    "same": "Same as last week",
+    "new": "New this week",
+    "tipAmount": "{{amount}} tokens",
+    "emptyTitle": "Quiet week so far",
+    "emptyBody": "Post something and your views, likes and tips show up here.",
+    "loadFailed": "Couldn't load your week",
+    "signIn": "Sign in to see your week",
+    "signInAction": "Sign in",
+    "dayA11y": "{{day}}: {{count}} {{metric}}",
+    "seoTitle": "Your week: views, likes and tips | Riftn",
+    "seoDescription": "See the views, likes and tips your Riftn posts got this week, day by day, against last week."
+  },
   "nav": {
+    "earnings": "Earnings",
     "launchpad": "Launchpad",
     "findWords": {
+      "earnings": "earnings, income, my week, tips received, likes received, my views, insights, analytics",
       "playcoins": "play coins, make a coin, sillycoin, streamwich, game coins, coin wallet, clicker",
       "home": "feed, timeline, latest posts, for you, following, front page",
       "profile": "my profile, my account, my page, my posts, avatar, bio, followers",

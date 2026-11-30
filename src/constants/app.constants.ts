@@ -77,6 +77,8 @@ export const NAV_ITEMS: NavItem[] = [
   { icon: Trophy, label: 'Leaderboard', path: '/app/leaderboard' },
   { icon: Lightbulb, label: 'Feature Requests', path: '/build' },
   { icon: MessageSquare, label: 'Feedback', path: '/feedback' },
+  // Your week of views, likes and tips (Money > Earnings).
+  { icon: BarChart3, label: 'Earnings', path: '/app/week' },
   { icon: Vault, label: 'Staking', path: '/app/stake' },
   // Directly under Staking, because it is what staking buys. Without an entry
   // here a holder who has already staked has no route to the page at all.

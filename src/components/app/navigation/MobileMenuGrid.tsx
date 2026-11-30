@@ -44,7 +44,7 @@ const NAV_ICON_KEYS: Record<string, ThemeIconKey> = {
   Settings: 'settings', Stages: 'stages', Bookmarks: 'bookmarks', Command: 'command',
   Editor: 'videos', Creator: 'paint',
   Feedback: 'messages', Events: 'events', Leaderboard: 'trophy', 'Feature Requests': 'features', Staking: 'staking',
-  SuperPowers: 'superpowers', Governance: 'governance', DAO: 'dao', Bounties: 'bounties',
+  SuperPowers: 'superpowers', Earnings: 'stats', Governance: 'governance', DAO: 'dao', Bounties: 'bounties',
   Careers: 'careers', Stores: 'stores', Fractions: 'fractions', 'NFT Market': 'nfts', Usernames: 'usernames',
   Accounts: 'accounts', Advertising: 'ads', 'Live TV': 'tv', Prompt: 'wand',
   Glossary: 'glossary', 'Compare Riftn': 'glossary', Stats: 'stats', 'Buy Tokens': 'buy', Bridge: 'bridge',
