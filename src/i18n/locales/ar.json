@@ -24302,10 +24302,15 @@
     "dropsTab": "الإصدارات",
     "shelfAll": "الكل",
     "shelfCreated": "أنشأها",
-    "shelfCollected": "اقتناها"
+    "shelfCollected": "اقتناها",
+    "yourRoyaltyShort": "تربح من إعادة البيع"
   },
   "nftCreate": {
+    "addDescription": "أضف وصفًا",
+    "changeArt": "تغيير",
+    "copiesRow": "النسخ",
     "eyebrow": "إنشاء",
+    "showsSoon": "يظهر في السوق بعد دقيقة تقريبًا من السكّ.",
     "title": "أنشئ NFT",
     "intro": "الـ NFT ليس منشورًا. إنه هنا في السوق: اختر عدد النسخ ومن يربح من إعادة البيع وإضافات لا يفتحها إلا المالكون.",
     "pickArt": "اختر الصورة",

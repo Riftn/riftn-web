@@ -24243,10 +24243,15 @@
     "dropsTab": "Drops",
     "shelfAll": "Tout",
     "shelfCreated": "Créés",
-    "shelfCollected": "Collectionnés"
+    "shelfCollected": "Collectionnés",
+    "yourRoyaltyShort": "Tu gagnes sur les reventes"
   },
   "nftCreate": {
+    "addDescription": "Ajoute une description",
+    "changeArt": "Changer",
+    "copiesRow": "Copies",
     "eyebrow": "Créer",
+    "showsSoon": "Apparaît sur le marché environ une minute après la frappe.",
     "title": "Créer un NFT",
     "intro": "Un NFT n'est pas une publication. Il vit ici sur le marché : choisis le nombre d'exemplaires, qui gagne à la revente et des extras que seuls les propriétaires peuvent ouvrir.",
     "pickArt": "Choisir l'image",
