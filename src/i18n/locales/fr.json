@@ -1,4 +1,11 @@
 {
+  "autoSave": {
+    "saving": "Enregistrement…",
+    "saved": "Enregistré",
+    "failed": "Non enregistré",
+    "retry": "Réessayer",
+    "done": "Terminé"
+  },
   "madeFilters": {
     "linkCopied": "Lien copié. Toute personne qui l’a peut utiliser ton filtre.",
     "title": "Filtres créés par la communauté",
@@ -6264,6 +6271,29 @@
     "createFailed": "Échec de la création"
   },
   "fractions": {
+    "feed": {
+      "bought": "a acheté",
+      "claimed": "a obtenu gratuitement des fractions de",
+      "listed": "a mis en vente",
+      "listedFractions": "a mis en vente des fractions de",
+      "fractioned": "a fractionné",
+      "offered": "a fait une offre sur",
+      "sent": "a envoyé des fractions de",
+      "swapped": "a échangé",
+      "auctioned": "a lancé une enchère pour",
+      "won": "a remporté l'enchère pour",
+      "dropped": "a sorti",
+      "minted": "a créé",
+      "for": "contre",
+      "from": "de",
+      "to": "à",
+      "with": "avec",
+      "dropNumber": "Drop n°{{number}}",
+      "copies_one": "{{count}} copie",
+      "copies_other": "{{count}} copies",
+      "empty": "Rien ne s'est encore passé",
+      "loadMore": "Voir plus"
+    },
     "seeAll": "Tout voir",
     "signIn": "Se connecter",
     "create": "Créer",
@@ -9908,6 +9938,29 @@
       "doneAll": "Vous ne suivez plus {{done}} comptes qui ne vous suivaient pas.",
       "doneSome": "Vous ne suivez plus {{done}} comptes. {{failed}} n'ont pas pu être retirés.",
       "doneToast": "Vous ne suivez plus {{done}} comptes qui ne vous suivaient pas"
+    },
+    "followAll": {
+      "button": "Tout suivre",
+      "title": "Suivre plus de monde ?",
+      "body": "Choisis un groupe et suis tout le monde d'un coup.",
+      "optActive": "Tous les actifs ce mois-ci",
+      "optAvatar": "Tous ceux avec une photo de profil",
+      "optBadge": "Tous les détenteurs de badge",
+      "optEveryone": "Tout le monde",
+      "nobody": "Tu suis déjà tout le monde ici.",
+      "notNow": "Pas maintenant",
+      "confirmTitle": "Suivre {{n}} personnes ?",
+      "confirmBody": "Les comptes privés sont ignorés et personne ne reçoit de notification pour chaque abonnement. Tu peux te désabonner à tout moment.",
+      "confirm": "Oui, suivre {{n}}",
+      "cancel": "Annuler",
+      "working": "Abonnement {{done}} sur {{total}}...",
+      "background": "Continuer en arrière-plan",
+      "failed": "Impossible de démarrer. Réessaie dans une minute.",
+      "close": "Fermer",
+      "doneTitle": "Terminé",
+      "doneAll": "Tu suis maintenant {{done}} personnes de plus.",
+      "doneSome": "{{done}} suivis. {{failed}} n'ont pas pu être suivis.",
+      "doneToast": "{{done}} personnes suivies"
     }
   },
   "reactionInfo": {

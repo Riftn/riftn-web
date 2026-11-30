@@ -6,6 +6,7 @@ import { OfflineConnectionToast } from "@/components/OfflineConnectionToast";
 import { NotificationsPromptToast } from "@/components/app/NotificationsPromptToast";
 import { AvatarPrompt } from "@/components/app/AvatarPrompt";
 import { NonFollowerOffer } from "@/components/app/NonFollowerOffer";
+import { FollowAllOffer } from "@/components/app/FollowAllOffer";
 import { HalloweenGhostPrompt } from "@/components/app/halloween/HalloweenGhostPrompt";
 import { PushBlockedToast } from "@/components/app/PushBlockedToast";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -1232,6 +1233,7 @@ const App = () => (
                               a few times at most. Same provider requirement. */}
                           <AvatarPrompt />
                           <NonFollowerOffer />
+                          <FollowAllOffer />
 
                           {/* Halloween 2026 only: once per device while Horror is on. */}
                           <HalloweenGhostPrompt />

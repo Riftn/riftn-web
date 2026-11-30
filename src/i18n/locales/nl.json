@@ -1,4 +1,11 @@
 {
+  "autoSave": {
+    "saving": "Opslaan…",
+    "saved": "Opgeslagen",
+    "failed": "Niet opgeslagen",
+    "retry": "Opnieuw",
+    "done": "Klaar"
+  },
   "madeFilters": {
     "linkCopied": "Link gekopieerd. Iedereen met de link kan je filter gebruiken.",
     "title": "Filters gemaakt door mensen",
@@ -6449,6 +6456,29 @@
     "createFailed": "Kan niet maken"
   },
   "fractions": {
+    "feed": {
+      "bought": "kocht",
+      "claimed": "claimde gratis fracties van",
+      "listed": "zette te koop",
+      "listedFractions": "zette fracties te koop van",
+      "fractioned": "fractioneerde",
+      "offered": "deed een bod op",
+      "sent": "stuurde fracties van",
+      "swapped": "ruilde",
+      "auctioned": "startte een veiling voor",
+      "won": "won de veiling voor",
+      "dropped": "bracht uit",
+      "minted": "mintte",
+      "for": "voor",
+      "from": "van",
+      "to": "naar",
+      "with": "met",
+      "dropNumber": "Drop #{{number}}",
+      "copies_one": "{{count}} exemplaar",
+      "copies_other": "{{count}} exemplaren",
+      "empty": "Er is nog niets gebeurd",
+      "loadMore": "Meer laden"
+    },
     "seeAll": "Alles bekijken",
     "signIn": "Inloggen",
     "create": "Maken",
@@ -10093,6 +10123,29 @@
       "doneAll": "{{done}} accounts ontvolgd die jou niet terugvolgden.",
       "doneSome": "{{done}} accounts ontvolgd. {{failed}} konden niet worden ontvolgd.",
       "doneToast": "{{done}} accounts ontvolgd die jou niet terugvolgden"
+    },
+    "followAll": {
+      "button": "Iedereen volgen",
+      "title": "Meer mensen volgen?",
+      "body": "Kies een groep en volg iedereen erin in één keer.",
+      "optActive": "Iedereen die deze maand actief was",
+      "optAvatar": "Iedereen met een profielfoto",
+      "optBadge": "Elke badgehouder",
+      "optEveryone": "Iedereen",
+      "nobody": "Je volgt hier al iedereen.",
+      "notNow": "Niet nu",
+      "confirmTitle": "{{n}} mensen volgen?",
+      "confirmBody": "Privé-accounts worden overgeslagen en niemand krijgt een melding per volg. Je kunt iedereen later ontvolgen.",
+      "confirm": "Ja, volg {{n}}",
+      "cancel": "Annuleren",
+      "working": "{{done}} van {{total}} gevolgd...",
+      "background": "Ga door op de achtergrond",
+      "failed": "Kon niet starten. Probeer het over een minuut opnieuw.",
+      "close": "Sluiten",
+      "doneTitle": "Klaar",
+      "doneAll": "Je volgt nu {{done}} mensen meer.",
+      "doneSome": "{{done}} gevolgd. {{failed}} konden niet gevolgd worden.",
+      "doneToast": "{{done}} mensen gevolgd"
     }
   },
   "reactionInfo": {

@@ -1,4 +1,11 @@
 {
+  "autoSave": {
+    "saving": "Saving…",
+    "saved": "Saved",
+    "failed": "Not saved",
+    "retry": "Retry",
+    "done": "Done"
+  },
   "madeFilters": {
     "linkCopied": "Link copied. Anyone with it can use your filter.",
     "title": "Filters people made",
@@ -6259,6 +6266,29 @@
     "createFailed": "Failed to create"
   },
   "fractions": {
+    "feed": {
+      "bought": "bought",
+      "claimed": "claimed free fractions of",
+      "listed": "listed",
+      "listedFractions": "listed fractions of",
+      "fractioned": "fractioned",
+      "offered": "made an offer on",
+      "sent": "sent fractions of",
+      "swapped": "swapped",
+      "auctioned": "started an auction for",
+      "won": "won the auction for",
+      "dropped": "dropped",
+      "minted": "minted",
+      "for": "for",
+      "from": "from",
+      "to": "to",
+      "with": "with",
+      "dropNumber": "Drop #{{number}}",
+      "copies_one": "{{count}} copy",
+      "copies_other": "{{count}} copies",
+      "empty": "Nothing has happened yet",
+      "loadMore": "Load more"
+    },
     "seeAll": "See all",
     "signIn": "Sign in",
     "create": "Create",
@@ -9903,6 +9933,29 @@
       "doneAll": "Unfollowed {{done}} accounts that were not following you back.",
       "doneSome": "Unfollowed {{done}} accounts. {{failed}} could not be unfollowed.",
       "doneToast": "Unfollowed {{done}} accounts not following you back"
+    },
+    "followAll": {
+      "button": "Follow all",
+      "title": "Follow more people?",
+      "body": "Pick a group and follow everyone in it at once.",
+      "optActive": "Everyone active this month",
+      "optAvatar": "Everyone with a profile photo",
+      "optBadge": "Every badge holder",
+      "optEveryone": "Everyone",
+      "nobody": "You already follow everyone here.",
+      "notNow": "Not now",
+      "confirmTitle": "Follow {{n}} people?",
+      "confirmBody": "Private accounts are skipped and nobody gets a notification for each follow. You can unfollow anyone later.",
+      "confirm": "Yes, follow {{n}}",
+      "cancel": "Cancel",
+      "working": "Following {{done}} of {{total}}...",
+      "background": "Keep going in the background",
+      "failed": "Could not start. Try again in a minute.",
+      "close": "Close",
+      "doneTitle": "Done",
+      "doneAll": "You now follow {{done}} more people.",
+      "doneSome": "Followed {{done}}. {{failed}} could not be followed.",
+      "doneToast": "Followed {{done}} people"
     }
   },
   "reactionInfo": {

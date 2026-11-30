@@ -124,6 +124,7 @@ import { useSpotifyPlayer } from '@/lib/spotify-player';
 import { AgentWelcomePanel } from './AgentWelcomePanel';
 import { AvatarPromptSheet } from '@/components/app/AvatarPromptSheet';
 import { NonFollowerOfferSheet, type NonFollowerOfferStage } from '@/components/app/NonFollowerOfferSheet';
+import { FollowAllOfferSheet, type FollowAllOfferStage } from '@/components/app/FollowAllOfferSheet';
 import { FollowBackAllButton, FollowBackAllSheet, type FollowBackAllStage } from '@/components/app/profile/FollowBackAllSheet';
 import { playFollowBackChime } from '@/lib/follow-back-chime';
 import { PostStatsSheet } from '@/components/app/post-stats/PostStatsSheet';
@@ -2773,6 +2774,45 @@ function NonFollowerOfferGallery({ initialStage }: { initialStage: NonFollowerOf
   );
 }
 
+/** "Follow all": every stage of the group picker, nothing is followed. */
+function FollowAllOfferGallery({ initialStage }: { initialStage: FollowAllOfferStage | null }) {
+  const [open, setOpen] = useState(!!initialStage);
+  const [stage, setStage] = useState<FollowAllOfferStage>(initialStage ?? 'offer');
+  const options = { active: 812, avatar: 1430, badge: 96, everyone: 12480 };
+  const [audience, setAudience] = useState<'active' | 'avatar' | 'badge' | 'everyone'>('everyone');
+  const total = options[audience];
+  const [done, setDone] = useState(stage === 'done' ? total : stage === 'working' ? 4210 : 0);
+  const confirm = () => {
+    setStage('working');
+    setDone(0);
+    let n = 0;
+    const tick = window.setInterval(() => {
+      n = Math.min(total, n + Math.ceil(total / 8));
+      setDone(n);
+      if (n >= total) { window.clearInterval(tick); setStage('done'); }
+    }, 400);
+  };
+  return (
+    <section data-follow-all-gallery className="mb-5">
+      <Button onClick={() => { setStage('offer'); setDone(0); setOpen(true); }}>Follow all prompt</Button>
+      <FollowAllOfferSheet
+        open={open}
+        onOpenChange={setOpen}
+        stage={stage}
+        options={stage === 'loading' ? null : options}
+        audience={audience}
+        total={total}
+        done={done}
+        failed={0}
+        onPick={(a) => { setAudience(a); setStage('confirm'); }}
+        onConfirm={confirm}
+        onBack={() => setStage('offer')}
+        onNotNow={() => setOpen(false)}
+      />
+    </section>
+  );
+}
+
 /**
  * "Follow back all": the button arriving (shake + chime), the phone confirm
  * sheet in every stage, and the desktop toast. Nothing is followed.
@@ -2948,6 +2988,12 @@ export default function StateGalleryPage() {
         <NonFollowerOfferGallery
           initialStage={params.get('sheet') === 'non-followers'
             ? ((['offer', 'confirm', 'working', 'done', 'error'] as const).find((s) => s === params.get('stage')) ?? 'offer')
+            : null}
+        />
+
+        <FollowAllOfferGallery
+          initialStage={params.get('sheet') === 'follow-all'
+            ? ((['loading', 'offer', 'confirm', 'working', 'done', 'error'] as const).find((s) => s === params.get('stage')) ?? 'offer')
             : null}
         />
 

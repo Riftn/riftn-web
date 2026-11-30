@@ -34,6 +34,7 @@ export default function ExploreFollowRows({
   onFollow,
   onLoadMore,
   loadingMore,
+  footer,
   ...data
 }: {
   id?: string;
@@ -45,6 +46,8 @@ export default function ExploreFollowRows({
   /** Shown under the open list while the server has more. */
   onLoadMore?: () => void;
   loadingMore?: boolean;
+  /** One quiet action under the rows (Follow suggestions: "Follow all"). */
+  footer?: { label: string; onClick: () => void };
 } & Record<`data-${string}`, string | boolean | undefined>) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
@@ -82,6 +85,16 @@ export default function ExploreFollowRows({
         >
           {loadingMore && <Loader2 className="h-4 w-4 animate-spin" />}
           {t('common.loadMore', { defaultValue: 'Load more' })}
+        </button>
+      )}
+      {footer && (
+        <button
+          type="button"
+          data-follow-rows-footer
+          onClick={footer.onClick}
+          className="mt-1 flex h-11 w-full items-center justify-center rounded-[10px] text-[13px] font-semibold text-zinc-400 transition-colors [@media(hover:hover)]:hover:text-white active:scale-[0.97]"
+        >
+          {footer.label}
         </button>
       )}
     </ExploreListSection>
