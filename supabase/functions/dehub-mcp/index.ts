@@ -10,6 +10,7 @@ import { requireDeHubAuth } from "../_shared/auth.ts";
 import { agentOwnerAllowed } from "./task-plan.ts";
 import { handleTaskRequest, type TaskTool, type ProfileImages } from "./tasks.ts";
 import { anonymousViewerId, PublicReadRateLimit, recordPostViews } from "./post-views.ts";
+import { useDailyRead } from "./fee-allowance.ts";
 import { resolveVoteWeight } from "../_shared/badge-weight.ts";
 import { agentCapForBadgeWeight } from "./agent-cap.ts";
 import { agentPostType } from "./post-type.ts";
@@ -686,7 +687,9 @@ function buildServer(apiKey: string | null, req: Request, registry?: Map<string,
     const agent = await getAgentFromApiKey(apiKey, supabase);
     if (!agent) return null;
     const check = await checkRateLimit(supabase, agent.id, "default");
-    return check.allowed ? null : rateLimited("read operations", check.resetAt);
+    if (!check.allowed) return rateLimited("read operations", check.resetAt);
+    const daily = await useDailyRead(supabase, agent);
+    return daily.allowed ? null : rateLimited("today's read operations", daily.resetAt);
   }
 
   async function recordReadViews(ids: unknown[]): Promise<ToolResult | null> {

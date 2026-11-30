@@ -34,6 +34,9 @@ import { AgentLifePanel } from './AgentLifePanel';
 import { AgentWelcomePanel } from './AgentWelcomePanel';
 import { AgentWorkspacePanel } from './AgentWorkspacePanel';
 import { profilePath } from '@/lib/profile-path';
+import AgentFeeSheet, { agentFeesQueryKey } from '@/components/app/agents/AgentFeeSheet';
+import AgentFeeRow from '@/components/app/agents/AgentFeeRow';
+import { fetchAgentFees, feeTokens, type AgentFeeState } from '@/lib/agent-fees';
 
 interface AIAgent {
   id: string;
@@ -107,6 +110,14 @@ export default function AgentsPage() {
     },
   });
   const atCapacity = agentAllowance && (agents?.length ?? 0) >= agentAllowance.limit;
+  const { data: fees } = useQuery({
+    queryKey: agentFeesQueryKey(walletAddress), enabled: allowed && !!walletAddress,
+    queryFn: fetchAgentFees, staleTime: 30_000, retry: false,
+  });
+  const feesOn = !!fees?.enabled && !fees.exempt;
+  const [feeAgent, setFeeAgent] = useState<{ id: string; name: string } | null>(null);
+  const feeState = (id: string): AgentFeeState =>
+    fees?.agents.find((row) => row.id === id) ?? { id, paidUntil: null, active: false, autoRenew: true, renewError: null };
 
   // Keys registration just handed back. The list only carries a key for a
   // signed request, so a new agent's key would otherwise vanish on refetch
@@ -159,6 +170,9 @@ export default function AgentsPage() {
       toast.success(t('agents.agentCreated'), {
         description: t('agents.saveApiKey'),
       });
+      // A new agent runs once its first month is paid.
+      queryClient.invalidateQueries({ queryKey: agentFeesQueryKey(walletAddress) });
+      if (feesOn && data.agent?.id) setFeeAgent({ id: data.agent.id, name: data.agent.name ?? newAgentName });
       // Show the API key for the new agent
       if (data.agent?.id) {
         setVisibleKeys(prev => new Set([...prev, data.agent.id]));
@@ -314,7 +328,7 @@ export default function AgentsPage() {
         <AgentWorkspacePanel wallet={walletAddress} />
         <AgentTasksPanel wallet={walletAddress} agents={listedAgents ?? []} team={team} />
 
-        {agentAllowance && <p className="py-1 text-sm text-white/75">{t('agents.capacity', { used: agents?.length ?? 0, limit: agentAllowance.limit, badge: agentAllowance.badge ?? t('agents.noBadge') })}</p>}
+        {agentAllowance && <p className="py-1 text-sm text-white/75">{t('agents.capacity', { used: agents?.length ?? 0, limit: agentAllowance.limit, badge: agentAllowance.badge ?? t('agents.noBadge') })}{feesOn && fees ? ` ${t('agents.fee.capacityPrice', { defaultValue: 'Each agent runs for {{amount}} tokens a month.', amount: feeTokens(fees.price.tokens) })}` : ''}</p>}
 
         {/* Create new agent */}
         {isCreating ? (
@@ -422,6 +436,7 @@ export default function AgentsPage() {
                     </Button>
                   </div>
 
+                  {feesOn && fees && fees.agents.some((row) => row.id === agent.id) && <AgentFeeRow agent={feeState(agent.id)} overview={fees} onOpen={() => setFeeAgent({ id: agent.id, name: agent.name })} />}
                   {activityAgent === agent.id && <AgentActivity wallet={walletAddress} agentId={agent.id} lastActive={agent.last_active_at} />}
                   {/* API Key */}
                   <AgentProfilePanel wallet={walletAddress} agentId={agent.id} agentName={agent.name} />
@@ -585,6 +600,16 @@ export default function AgentsPage() {
           </>
         )}
       </PageBody>
+      {feesOn && fees && feeAgent && (
+        <AgentFeeSheet
+          open
+          onOpenChange={(open) => { if (!open) setFeeAgent(null); }}
+          agentName={feeAgent.name}
+          agent={feeState(feeAgent.id)}
+          overview={fees}
+          wallet={walletAddress}
+        />
+      )}
     </div>
   );
 }

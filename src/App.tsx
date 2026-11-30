@@ -218,6 +218,8 @@ export const preloadDocsSurface = () => DocsSurface.preload();
 const ProfilePage = React.lazy(() => import("./pages/app/ProfilePage"));
 const PostInfoPage = React.lazy(() => import("@/lib/preload-post-page").then(module => module.loadPostInfoPage()));
 const StoryPermalinkPage = React.lazy(() => import("./pages/app/StoryPermalinkPage"));
+const FilterPage = React.lazy(() => import("./pages/app/FilterPage"));
+const FiltersPage = React.lazy(() => import("./pages/app/FiltersPage"));
 const PostReactionsPage = React.lazy(() => import("./pages/app/PostReactionsPage"));
 // lazyWithRetry, so that once the page's code is in hand (main.tsx waits a
 // moment for it on a post link) the post is part of the first render instead
@@ -301,6 +303,10 @@ const ArcadeOkeyPage = React.lazy(() => import("./pages/ArcadeOkeyPage"));
 const ArcadeSillyCoinPage = React.lazy(() => import("./pages/ArcadeSillyCoinPage"));
 // StreamWich: coins earned by streaming, paid by the server each live minute.
 const ArcadeStreamWichPage = React.lazy(() => import("./pages/ArcadeStreamWichPage"));
+// PlayCoins: coins people make in the Arcade, each played like SillyCoin, and
+// their play wallet (Discover > PlayCoins). Game points, never real tokens.
+const ArcadePlayCoinPage = React.lazy(() => import("./pages/ArcadePlayCoinPage"));
+const PlayCoinsPage = React.lazy(() => import("./pages/app/PlayCoinsPage"));
 // Gratitude pen pals: turn-based, no repeats, miss your turn and lose (riftn-backend src/games).
 const ArcadeGratitudePage = React.lazy(() => import("./pages/ArcadeGratitudePage"));
 const ArcadeSpendPage = React.lazy(() => import("./pages/ArcadeSpendPage"));
@@ -467,8 +473,12 @@ const queryClient = new QueryClient({
       refetchOnWindowFocus: false,
       // Retrying an auth failure just burns a round trip — apiCall has already
       // tried to refresh by the time it throws AuthenticationError.
+      // Nor a "too many requests": asking again a second later only adds to
+      // the count that caused it and keeps the limit from clearing.
       retry: (failureCount, error) =>
-        !(error instanceof AuthenticationError) && failureCount < 1,
+        !(error instanceof AuthenticationError)
+        && (error as { httpStatus?: number } | null)?.httpStatus !== 429
+        && failureCount < 1,
     },
   },
 });
@@ -787,6 +797,9 @@ function AppContent() {
           <Route path="/arcade/okey" element={<Suspense fallback={<PageLoader />}><ArcadeOkeyPage /></Suspense>} />
           <Route path="/arcade/sillycoin" element={<Suspense fallback={<PageLoader />}><ArcadeSillyCoinPage /></Suspense>} />
           <Route path="/arcade/streamwich" element={<Suspense fallback={<PageLoader />}><ArcadeStreamWichPage /></Suspense>} />
+          <Route path="/arcade/playcoins" element={<Navigate to="/app/playcoins" replace />} />
+          <Route path="/playcoins" element={<Navigate to="/app/playcoins" replace />} />
+          <Route path="/arcade/playcoins/:symbol" element={<Suspense fallback={<PageLoader />}><ArcadePlayCoinPage /></Suspense>} />
           <Route path="/arcade/gratitude" element={<Suspense fallback={<PageLoader />}><ArcadeGratitudePage /></Suspense>} />
           <Route path="/arcade/spend" element={<Suspense fallback={<PageLoader />}><ArcadeSpendPage /></Suspense>} />
           <Route path="/arcade/chestard" element={<Suspense fallback={<PageLoader />}><ArcadeChestardPage /></Suspense>} />
@@ -889,6 +902,7 @@ function AppContent() {
               <Route path="packs/:slug" element={<Suspense fallback={<PageLoader />}><PackPage /></Suspense>} />
               <Route path="stake" element={null} />
               <Route path="superpowers" element={<Suspense fallback={<PageLoader />}><SuperPowersPage /></Suspense>} />
+              <Route path="playcoins" element={<Suspense fallback={<PageLoader />}><PlayCoinsPage /></Suspense>} />
               <Route path="bridge" element={null} />
               <Route path="top-100" element={null} />
               <Route path="jobs" element={null} />
@@ -922,6 +936,8 @@ function AppContent() {
               <Route path="video/:tokenId" element={<Suspense fallback={<PageLoader />}><SinglePostPage /></Suspense>} />
               <Route path="newpost/:n" element={<Suspense fallback={<PageLoader />}><NewPostPage /></Suspense>} />
               <Route path="moment/:id" element={<Suspense fallback={<PageLoader />}><StoryPermalinkPage /></Suspense>} />
+              <Route path="filter/:id" element={<Suspense fallback={<PageLoader />}><FilterPage /></Suspense>} />
+              <Route path="filters" element={<Suspense fallback={<PageLoader />}><FiltersPage /></Suspense>} />
               <Route path="post/:postId/info" element={<Suspense fallback={<PageLoader />}><PostInfoPage /></Suspense>} />
               <Route path="post/:postId/duets" element={<Suspense fallback={<PageLoader />}><DuetsPage /></Suspense>} />
               <Route path="post/:postId/reactions" element={<Suspense fallback={<PageLoader />}><PostReactionsPage /></Suspense>} />
@@ -1000,6 +1016,8 @@ function AppContent() {
             <Route path="/packs" element={<Suspense fallback={<PageLoader />}><PacksPage /></Suspense>} />
             <Route path="/packs/:slug" element={<Suspense fallback={<PageLoader />}><PackPage /></Suspense>} />
             <Route path="/moment/:id" element={<Suspense fallback={<PageLoader />}><StoryPermalinkPage /></Suspense>} />
+            <Route path="/filter/:id" element={<Suspense fallback={<PageLoader />}><FilterPage /></Suspense>} />
+            <Route path="/filters" element={<Suspense fallback={<PageLoader />}><FiltersPage /></Suspense>} />
             <Route path="/post/:postId" element={<Suspense fallback={<PageLoader />}><SinglePostPage /></Suspense>} />
             <Route path="/post/:postId/info" element={<Suspense fallback={<PageLoader />}><PostInfoPage /></Suspense>} />
             <Route path="/post/:postId/reactions" element={<Suspense fallback={<PageLoader />}><PostReactionsPage /></Suspense>} />

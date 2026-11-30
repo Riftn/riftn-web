@@ -16,14 +16,14 @@ import {
 import {
   getSocket, joinRoom, leaveRoom, emitSendMessage, waitForLiveChatSend,
   onLiveChatMessage, onRoomJoined, onMessageDeleted,
-  onUserBanned, onUserUnbanned, onReactionUpdated, onMessageEdited, onStreamModeration,
+  onUserBanned, onUserUnbanned, onReactionUpdated, onMessageEdited, onStreamModeration, onDownvoteUpdated, onCommunityMuted, emitDownvote,
   emitAddReaction, emitRemoveReaction, emitEditMessage, emitDeleteMessage,
   onLiveChatError, debugSocketEvents,
 } from '@/lib/api/dehub/socket';
 import { useAuth } from '@/contexts/AuthContext';
 import type { ReactionData, ReplyToData } from '@/components/app/chat/ChatMessage';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
-import { chatRefusalText, isAuthRefusal, ShownChatError, wasShownToUser } from '@/lib/chat-refusal';
+import { chatRefusalText, communityMuteText, isAuthRefusal, ShownChatError, wasShownToUser } from '@/lib/chat-refusal';
 import { ensureFreshToken, refreshTokenShared } from '@/lib/api/dehub/core';
 import { parseChatBadges, type ChatCreatorBadge } from '@/lib/live/chat-badges';
 import { parseBadgeLock, type BadgeLock } from '@/lib/staking-badges';
@@ -52,6 +52,9 @@ export interface SupabaseLiveChatMessage {
   is_edited?: boolean;
   created_at: string;
   reactions?: ReactionData;
+  /** Public Chat: how many people downvoted the line, and whether you did. */
+  downvotes?: number;
+  downvoted?: boolean;
   reply_to?: {
     id: string;
     content: string;
@@ -142,6 +145,14 @@ function normalizeMsgType(raw: string | undefined | null): string {
   return raw;
 }
 
+/** Public Chat downvotes on a server line; nothing on other rooms' lines. */
+function parseDownvotes(raw: Record<string, unknown>): Pick<SupabaseLiveChatMessage, 'downvotes' | 'downvoted'> {
+  const out: Pick<SupabaseLiveChatMessage, 'downvotes' | 'downvoted'> = {};
+  if (raw.downvotes != null) out.downvotes = Math.max(0, Number(raw.downvotes) || 0);
+  if (typeof raw.downvoted === 'boolean') out.downvoted = raw.downvoted;
+  return out;
+}
+
 /** Convert a Riftn API message to our internal format */
 function apiMsgToLocal(msg: LiveChatMessage & { gif?: { url?: string } }, roomId?: string): SupabaseLiveChatMessage {
   const raw = msg as unknown as Record<string, unknown>;
@@ -165,6 +176,7 @@ function apiMsgToLocal(msg: LiveChatMessage & { gif?: { url?: string } }, roomId
     is_edited: Boolean((raw as any).isEdited ?? (raw as any).is_edited),
     created_at: msg.createdAt,
     reactions: parseReactions(msg.reactions || (raw as any).reactions),
+    ...parseDownvotes(raw),
     reply_to: parseReplyTo((raw as any).replyTo || (raw as any).reply_to || (raw as any).parentMessage),
     audio_url: msg.audioUrl || (raw.audioUrl as string) || (raw.audio_url as string) || null,
     audio_duration: msg.audioDuration || (raw.audioDuration as number) || (raw.audio_duration as number) || null,
@@ -380,6 +392,7 @@ export function socketMsgToLocal(msg: unknown, roomId: string): SupabaseLiveChat
     is_edited: Boolean(m.isEdited ?? m.is_edited),
     created_at: (m.createdAt ?? m.created_at ?? new Date().toISOString()) as string,
     reactions: parseReactions(m.reactions),
+    ...parseDownvotes(m),
     reply_to: parseReplyTo(m.replyTo || m.reply_to || m.parentMessage),
     audio_url: (m.audioUrl ?? m.audio_url ?? null) as string | null,
     audio_duration: (m.audioDuration ?? m.audio_duration ?? null) as number | null,
@@ -421,6 +434,8 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
   const [isSuperModerator, setIsSuperModerator] = useState(false);
   /** Until when a stream timeout keeps this viewer quiet here, if one does. */
   const [mutedUntil, setMutedUntil] = useState<number | null>(null);
+  /** Public Chat: the community voted one of your lines out, so you can't post until `until`. */
+  const [communityMute, setCommunityMute] = useState<{ until: number; message?: string } | null>(null);
   const { isAuthenticated, user, walletAddress } = useAuth();
   const initialLoadDone = useRef(false);
   // Read inside the room's socket handlers, which are bound once per room.
@@ -742,6 +757,8 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
       setIsModerator(!!(data.yourUser as { isModerator?: boolean } | null)?.isModerator);
       setIsSuperModerator(!!(data.yourUser as { isSuperModerator?: boolean } | null)?.isSuperModerator);
       setStaff(Array.isArray(data.staff) ? data.staff.map((a) => String(a).toLowerCase()) : []);
+      const mutedAt = data.communityMutedUntil ? Date.parse(data.communityMutedUntil) : NaN;
+      setCommunityMute(Number.isFinite(mutedAt) && mutedAt > Date.now() ? { until: mutedAt, message: data.communityMuteMessage } : null);
       initialLoadDone.current = true;
     });
 
@@ -834,6 +851,11 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
       // sent again); only a session that is really over is shown, by the send.
       if (isAuthRefusal(data)) return;
       const message = chatRefusalText(data);
+      if (data?.code === 'COMMUNITY_MUTED' && typeof data.retryAfterSeconds === 'number') {
+        setCommunityMute({ until: Date.now() + data.retryAfterSeconds * 1000, message: data.message });
+      }
+      // A refused downvote: put the counts back the way the server has them.
+      if (data?.code === 'DOWNVOTE') fetchMessages(false);
       // One toast per refusal even if several sends come back refused at once.
       toast.error(message, { id: data?.code === 'SLOW_DOWN' ? 'chat-slow-down' : undefined });
       // The refused line itself is marked by its own send (below), which is
@@ -869,6 +891,24 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
       if (action === 'ban') setMessages((prev) => prev.filter((m) => m.sender_address.toLowerCase() !== address));
     });
 
+    // Public Chat downvotes. Your own vote's echo carries `downvoted`; other
+    // people's votes only move the count.
+    const unsubDownvote = onDownvoteUpdated(roomId, ({ messageId, downvotes, downvoted }) => {
+      setMessages((prev) => {
+        const next = prev.map((m) =>
+          m.id === messageId ? { ...m, downvotes, ...(downvoted !== undefined && { downvoted }) } : m
+        );
+        cacheRoomMessages(roomId, next);
+        return next;
+      });
+    });
+    const unsubCommunityMuted = onCommunityMuted(roomId, ({ until, message }) => {
+      const at = Date.parse(until);
+      if (!Number.isFinite(at)) return;
+      setCommunityMute({ until: at, message });
+      toast.error(communityMuteText({ until: at, message }), { id: 'community-muted', duration: 8000 });
+    });
+
     const unsubBanned = onUserBanned(roomId, (data) => {
       setIsBanned(true);
       toast.error(data.message || _translateCopy("copy.38e7a424a9d7", { defaultValue: "You have been banned from chat" }));
@@ -891,6 +931,8 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
       unsubBanned();
       unsubUnbanned();
       unsubModerated();
+      unsubDownvote();
+      unsubCommunityMuted();
       unsubDebug();
       socket.off('connect', onConnect);
       socket.off('disconnect', onDisconnect);
@@ -1181,6 +1223,26 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
     emitRemoveReaction(roomId, messageId, emoji);
   }, [roomId, walletAddress]);
 
+  /** Public Chat: downvote someone else's line, or take your downvote back. */
+  const toggleDownvote = useCallback((messageId: string) => {
+    if (!roomId) return;
+    if (!walletAddress) {
+      toast.error(_translateCopy('publicChat.downvoteSignIn', { defaultValue: 'Sign in to downvote' }));
+      return;
+    }
+    const line = messagesRef.current.find((m) => m.id === messageId);
+    if (!line || line.sender_address.toLowerCase() === walletAddress.toLowerCase()) return;
+    const on = !line.downvoted;
+    setMessages((prev) => {
+      const next = prev.map((m) => m.id === messageId
+        ? { ...m, downvoted: on, downvotes: Math.max(0, (m.downvotes ?? 0) + (on ? 1 : -1)) }
+        : m);
+      cacheRoomMessages(roomId, next);
+      return next;
+    });
+    void ensureFreshToken().catch(() => undefined).then(() => emitDownvote(roomId, messageId, on));
+  }, [roomId, walletAddress]);
+
   /** Send a failed line again, in place. */
   const retrySend = useCallback((clientKey: string) => {
     const args = pendingSendsRef.current.get(clientKey);
@@ -1204,6 +1266,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
 
   return {
     messages, isLoading, historyError, isSending, isConnected, isBanned, isModerator, mutedUntil, staff, isSuperModerator,
+    communityMute, toggleDownvote,
     send, retrySend, discardSend, addReaction, removeReaction, editMessage, deleteMessage,
     refetch,
     hasOlder, loadingOlder, loadOlder, signInWall,

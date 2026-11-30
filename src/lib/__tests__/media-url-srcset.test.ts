@@ -8,15 +8,15 @@ describe('cdnImageSrcSet', () => {
   it('issues one transform per width from a raw CDN URL', () => {
     const set = cdnImageSrcSet(RAW, [480, 1080]);
     expect(set).toBe(
-      `https://dehub.io/cdn-cgi/image/format=auto,quality=80,width=480/${RAW} 480w, ` +
-        `https://dehub.io/cdn-cgi/image/format=auto,quality=80,width=1080/${RAW} 1080w`,
+      `https://origin.dehub.io/cdn-cgi/image/format=auto,quality=80,width=480/${RAW} 480w, ` +
+        `https://origin.dehub.io/cdn-cgi/image/format=auto,quality=80,width=1080/${RAW} 1080w`,
     );
   });
 
   it('re-sizes a URL cdnImage() already wrapped and keeps its quality and fit', () => {
     const wrapped = cdnImage(RAW, { width: 1080, quality: 70, fit: 'cover' });
     const set = cdnImageSrcSet(wrapped, [720])!;
-    expect(set).toBe(`https://dehub.io/cdn-cgi/image/format=auto,quality=70,width=720,fit=cover/${RAW} 720w`);
+    expect(set).toBe(`https://origin.dehub.io/cdn-cgi/image/format=auto,quality=70,width=720,fit=cover/${RAW} 720w`);
     // the source is not double-wrapped
     expect(set.split('cdn-cgi').length).toBe(2);
   });
@@ -49,15 +49,31 @@ describe('cdnImage on an already-wrapped URL', () => {
   const wrapped = cdnImage(RAW, { width: 1080 });
 
   it('re-sizes to the width asked for instead of returning the 1080', () => {
-    expect(cdnImage(wrapped, { width: 160 })).toBe(`https://dehub.io/cdn-cgi/image/format=auto,quality=80,width=160/${RAW}`);
+    expect(cdnImage(wrapped, { width: 160 })).toBe(`https://origin.dehub.io/cdn-cgi/image/format=auto,quality=80,width=160/${RAW}`);
   });
 
   it('keeps the quality and fit the wrapper carried', () => {
     const cover = cdnImage(RAW, { width: 1080, quality: 70, fit: 'cover' });
-    expect(cdnImage(cover, { width: 64 })).toBe(`https://dehub.io/cdn-cgi/image/format=auto,quality=70,width=64,fit=cover/${RAW}`);
+    expect(cdnImage(cover, { width: 64 })).toBe(`https://origin.dehub.io/cdn-cgi/image/format=auto,quality=70,width=64,fit=cover/${RAW}`);
   });
 
   it('leaves it alone when no width is asked for', () => {
     expect(cdnImage(wrapped)).toBe(wrapped);
+  });
+});
+
+describe('a URL saved on the old transform address', () => {
+  // Saved feeds, drafts and pages hold these: they must move to the direct
+  // address instead of keeping the detour through the gateway.
+  const old = `https://dehub.io/cdn-cgi/image/format=auto,quality=80,width=1080/${RAW}`;
+
+  it('is served from the current address, sized or not', () => {
+    expect(cdnImage(old)).toBe(`https://origin.dehub.io/cdn-cgi/image/format=auto,quality=80,width=1080/${RAW}`);
+    expect(cdnImage(old, { width: 160 })).toBe(`https://origin.dehub.io/cdn-cgi/image/format=auto,quality=80,width=160/${RAW}`);
+  });
+
+  it('still gives up its source and its srcset', () => {
+    expect(cdnImageSource(old)).toBe(RAW);
+    expect(cdnImageSrcSet(old, [480])).toBe(`https://origin.dehub.io/cdn-cgi/image/format=auto,quality=80,width=480/${RAW} 480w`);
   });
 });

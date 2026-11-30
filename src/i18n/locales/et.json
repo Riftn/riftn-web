@@ -4128,6 +4128,16 @@
     "chessOnlineIntro": "Reaalsed duellid teiste mängijate vastu. Riftn märkide panused tulevad."
   },
   "stats": {
+    "agents": {
+      "title": "MCP-agendid",
+      "open": "Avatud agendid",
+      "view": "Vaata agente",
+      "total": "Kokku",
+      "totalHint": "seni loodud",
+      "activeHint": "aktiivsed viimase {{days}} päeva jooksul",
+      "everUsed": "Kunagi kasutatud",
+      "everUsedHint": "vähemalt korra tööriista kasutanud"
+    },
     "community": {
       "title": "Kogukond",
       "members": "Liikmed",

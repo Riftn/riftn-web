@@ -4128,6 +4128,16 @@
     "chessOnlineIntro": "مبارزات مباشرة ضد لاعبين آخرين. رهانات توكن Riftn قادمة."
   },
   "stats": {
+    "agents": {
+      "title": "وكالات MCP",
+      "open": "وكالات مفتوحة",
+      "view": "عرض الوكالات",
+      "total": "المجموع",
+      "totalHint": "المُنجز حتى الآن",
+      "activeHint": "نشط، آخر {{days}} أيام",
+      "everUsed": "استخدمت من قبل",
+      "everUsedHint": "اتصل بأداة مرة على الأقل"
+    },
     "community": {
       "title": "المجتمع",
       "members": "الأعضاء",

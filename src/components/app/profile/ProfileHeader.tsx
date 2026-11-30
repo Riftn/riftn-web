@@ -25,6 +25,7 @@ import { TranslatableText, hasTranslatableText } from '@/components/app/Translat
 import { BioTranslateButton } from '@/components/app/profile/BioTranslateButton';
 import { ProfileLinksPill } from '@/components/app/profile/ProfileSocialLinks';
 import { ProfileFieldsList } from '@/components/app/profile/ProfileFieldsList';
+import { ProfileExperience } from '@/components/app/profile/ProfileExperience';
 import { ProfileSong } from './ProfileSong';
 import { MomentArchive } from './MomentArchive';
 import { TotalReachPill } from '@/components/app/profile/TotalReachPill';
@@ -557,6 +558,8 @@ export function ProfileHeader({
           <ProfileSong customs={profile.customs as Record<string, unknown> | undefined} isOwn={!!isViewingOwnProfile} profileKey={profile.walletAddress} />
 
           <ProfileFieldsList fields={profile.profileFields} />
+          {/* Where they work: company logos, tap for every job and its dates. */}
+          <ProfileExperience experience={profile.experience} />
           {localTime && (
             <p className="mt-1 text-sm text-zinc-400" title={String(profile.customs?.publicTimeZone)}>
               {localTimeLine(t as never, localTime, profile.customs?.publicTimeZone)}

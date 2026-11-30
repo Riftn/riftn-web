@@ -87,7 +87,29 @@ function profileImageSource(url: string, address: string): string {
 // ever switched off, these URLs 404 — they do NOT silently fall back to the
 // original. That is the trade for not needing an upload-side migration, and
 // it is why only our own CDN host is rewritten: anything else is left alone.
-const IMAGE_TRANSFORM_ORIGIN = 'https://dehub.io';
+//
+// origin.dehub.io, not dehub.io: the bare domain stopped being a Cloudflare
+// address in Oct 2026 (it is the direct gateway on the London box, which
+// passes pages on to Cloudflare). Every picture addressed there travelled to
+// London and back out to Cloudflare before it reached the viewer. Measured
+// Nov 2026, a cached picture's connection plus first byte: Singapore 3.8 s
+// through the gateway against 0.4 s direct, Sydney 3.9 s against 0.3 s. Same
+// zone, same transform, same cached result; only the detour goes.
+export const IMAGE_TRANSFORM_ORIGIN = 'https://origin.dehub.io';
+/** Where transforms were addressed before. Saved feeds, drafts and pages still hold these. */
+const LEGACY_IMAGE_TRANSFORM_ORIGIN = 'https://dehub.io';
+const TRANSFORM_PREFIX = `${IMAGE_TRANSFORM_ORIGIN}/cdn-cgi/image/`;
+const LEGACY_TRANSFORM_PREFIX = `${LEGACY_IMAGE_TRANSFORM_ORIGIN}/cdn-cgi/image/`;
+
+/** True for one of our transform URLs, on either address. */
+export function isImageTransformUrl(url: string): boolean {
+  return url.startsWith(TRANSFORM_PREFIX) || url.startsWith(LEGACY_TRANSFORM_PREFIX);
+}
+
+/** A transform URL on the old address, moved to the current one. Anything else is returned as it came. */
+function onCurrentTransformOrigin(url: string): string {
+  return url.startsWith(LEGACY_TRANSFORM_PREFIX) ? TRANSFORM_PREFIX + url.slice(LEGACY_TRANSFORM_PREFIX.length) : url;
+}
 
 // SVG has nothing to gain and animated GIF loses its animation unless
 // `anim=true` is threaded through, so both are passed through untouched.
@@ -132,12 +154,13 @@ export function cdnImage(
   opts: CdnImageOptions = {},
 ): string | undefined {
   if (!url) return url;
+  url = onCurrentTransformOrigin(url);
   // Feed payloads arrive already wrapped at DEFAULT_IMAGE_WIDTH. Asking one of
   // those for a different width used to hand the 1080 back unchanged, so the
   // "160px" aspect probes and 64px blank-poster probes each pulled a full
   // poster: ~75 of them for every profile opened on a phone. Re-wrap the
   // source instead, keeping the quality and fit it carried.
-  const prefix = `${IMAGE_TRANSFORM_ORIGIN}/cdn-cgi/image/`;
+  const prefix = TRANSFORM_PREFIX;
   if (opts.width && url.startsWith(prefix)) {
     const rest = url.slice(prefix.length);
     const slash = rest.indexOf('/');
@@ -159,7 +182,7 @@ export function cdnImage(
   if (opts.fit) params.push(`fit=${opts.fit}`);
   // `scale-down`-style behaviour is the default for width-only transforms:
   // Cloudflare never upscales past the source, so a small original stays small.
-  return `${IMAGE_TRANSFORM_ORIGIN}/cdn-cgi/image/${params.join(',')}/${url}`;
+  return `${TRANSFORM_PREFIX}${params.join(',')}/${url}`;
 }
 
 /**
@@ -177,7 +200,8 @@ export function cdnImageSource(url: string): string;
 export function cdnImageSource(url: string | undefined): string | undefined;
 export function cdnImageSource(url: string | undefined): string | undefined {
   if (!url) return url;
-  const prefix = `${IMAGE_TRANSFORM_ORIGIN}/cdn-cgi/image/`;
+  const prefix = TRANSFORM_PREFIX;
+  url = onCurrentTransformOrigin(url);
   if (!url.startsWith(prefix)) return url;
   const rest = url.slice(prefix.length);
   const slash = rest.indexOf('/');
@@ -197,7 +221,8 @@ export function cdnImageSource(url: string | undefined): string | undefined {
  */
 export function cdnImageSrcSet(url: string | undefined, widths: number[]): string | undefined {
   if (!url || transformsDown) return undefined;
-  const prefix = `${IMAGE_TRANSFORM_ORIGIN}/cdn-cgi/image/`;
+  const prefix = TRANSFORM_PREFIX;
+  url = onCurrentTransformOrigin(url);
   let source = url;
   let quality: number | undefined;
   let fit: CdnImageOptions['fit'];
@@ -243,7 +268,9 @@ export function mediaImage(path: string, opts: CdnImageOptions = {}): string {
   const params = [`format=auto`, `quality=${opts.quality ?? 80}`];
   if (opts.width) params.push(`width=${opts.width}`);
   if (opts.fit) params.push(`fit=${opts.fit}`);
-  return `${IMAGE_TRANSFORM_ORIGIN}/cdn-cgi/image/${params.join(',')}/${IMAGE_TRANSFORM_ORIGIN}${path}`;
+  // The source keeps the bare domain: the transform only reads our own
+  // pictures by that name (it follows the forward to the live site).
+  return `${TRANSFORM_PREFIX}${params.join(',')}/${LEGACY_IMAGE_TRANSFORM_ORIGIN}${path}`;
 }
 
 /** `srcset` for a `/media/` image, or undefined wherever `mediaImage()` would not resize. */

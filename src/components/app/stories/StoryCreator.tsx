@@ -35,6 +35,8 @@ import { shareMoment } from './story-upload';
 import { loadPostMoment, PostMomentError, type PostMomentDetails } from './post-moment';
 import { SharedMomentCard, clampMomentRatio, sharedCardWidth } from './SharedMomentCard';
 import { cn } from '@/lib/utils';
+import { drawFilterOverlay, hasOverlay, loadFrameImage, lookCss, takePendingFilter, type MadeFilter } from '@/lib/made-filters';
+import { emptyDraft, FilterMaker, FilterOverlay, FilterRow, FilterShareChip, type MakerDraft } from './MomentFilters';
 import '@/styles/stories.css';
 
 const MAX_VIDEO_S = 60;
@@ -50,7 +52,7 @@ function readCloseFriends(): DeHubUser[] {
 
 /** `blob` is missing only for a video shared from a post: the server cuts it from the post's file. */
 type Media = { kind: 'photo' | 'video'; url: string; blob?: Blob; duration?: number; postTokenId?: number; details?: PostMomentDetails };
-type Tool = null | 'text' | 'draw' | 'mention' | 'trim' | 'timer' | 'lifetime' | 'audience' | 'sticker' | 'effects';
+type Tool = null | 'text' | 'draw' | 'mention' | 'trim' | 'timer' | 'lifetime' | 'audience' | 'sticker' | 'effects' | 'maker';
 
 /** Stickers are big glyph layers: emoji keep their own colours, the shapes take the text colour. */
 const STICKER_EMOJI = ['🔥', '😂', '😍', '🥳', '👀', '💯', '🎉', '❤️', '✨', '👏', '🙌', '😎', '🤯', '🫶', '🙏', '💀', '🚀', '⚡', '🌙', '☀️'];
@@ -349,6 +351,11 @@ function Editor({ media, onBack, onClose, onShared, remixSourceId, remixLabel, c
   const [muted, setMuted] = useState(false);
   const [photoSeconds, setPhotoSeconds] = useState(5);
   const [look, setLook] = useState<PhotoLook>('none');
+  // A filter someone made (or the one being made right now, which wins while the maker is open).
+  const [madeFilter, setMadeFilter] = useState<MadeFilter | null>(() => takePendingFilter());
+  const [draft, setDraft] = useState<MakerDraft>(emptyDraft);
+  const activeFilter = tool === 'maker' ? draft : madeFilter;
+  const filterLook = activeFilter ? lookCss(activeFilter.look) : undefined;
   const [backdrop, setBackdrop] = useState<PhotoBackdrop>('blur');
   const [trim, setTrim] = useState<[number, number]>([0, Math.min(MAX_VIDEO_S, media.duration || MAX_VIDEO_S)]);
   const [audience, setAudience] = useState<StoryAudience>(() => {
@@ -575,14 +582,19 @@ function Editor({ media, onBack, onClose, onShared, remixSourceId, remixLabel, c
           };
         }
       }
-      const fields = { audience, allowReplies, audienceAddresses: restrictPeople ? audiencePeople.map(user => user.address!) : undefined, expiresInHours: customLifetime ? lifetime : undefined, mentions, song: songField, muted: media.kind === 'video' ? muted : false, remixSourceId, postTokenId: media.postTokenId, postFill: media.postTokenId != null ? postFill : undefined };
+      // A filter someone made: its look goes into the photo; its wash, vignette and frame go on top (on a video, on its layer).
+      const frame = madeFilter?.frameUrl ? await loadFrameImage(madeFilter.frameUrl) : null;
+      const filterPaint = madeFilter && hasOverlay(madeFilter)
+        ? (ctx: CanvasRenderingContext2D, w: number, h: number) => drawFilterOverlay(ctx, madeFilter, frame, w, h)
+        : undefined;
+      const fields = { filterId: madeFilter?.id, audience, allowReplies, audienceAddresses: restrictPeople ? audiencePeople.map(user => user.address!) : undefined, expiresInHours: customLifetime ? lifetime : undefined, mentions, song: songField, muted: media.kind === 'video' ? muted : false, remixSourceId, postTokenId: media.postTokenId, postFill: media.postTokenId != null ? postFill : undefined };
       if (media.kind === 'photo') {
         const img = imgRef.current!;
         if (!img.complete) await new Promise(r => { img.onload = r; });
-        const blob = await composePhoto(img, drew ? drawRef.current : null, visible, look, backdrop, outputHeight);
+        const blob = await composePhoto(img, drew ? drawRef.current : null, visible, look, backdrop, outputHeight, madeFilter ? { css: lookCss(madeFilter.look) ?? 'none', paint: filterPaint } : undefined);
         shareMoment({ kind: 'photo', file: blob, preview: URL.createObjectURL(blob), fields: { ...fields, photoDurationSeconds: customPhotoDuration ? photoSeconds : undefined } }, onShared);
       } else {
-        const overlay = await composeOverlay(drawRef.current, drew, visible);
+        const overlay = await composeOverlay(drawRef.current, drew, visible, filterPaint ? { paint: filterPaint } : undefined);
         shareMoment({
           kind: 'video',
           file: media.blob ?? null,
@@ -597,7 +609,7 @@ function Editor({ media, onBack, onClose, onShared, remixSourceId, remixLabel, c
       toast.error(t('stories.couldNotPrepare', { defaultValue: "Couldn't get your moment ready. Try again." }));
       setBusy(false);
     }
-  }, [busy, audience, allowReplies, audiencePeople, restrictPeople, audienceBlocked, customLifetime, lifetime, layers, song, media, muted, drew, trim, photoSeconds, customPhotoDuration, remixSourceId, onShared, onClose, look, backdrop, outputHeight, postFill, t]);
+  }, [busy, audience, allowReplies, audiencePeople, restrictPeople, audienceBlocked, customLifetime, lifetime, layers, song, media, muted, drew, trim, photoSeconds, customPhotoDuration, remixSourceId, onShared, onClose, look, backdrop, outputHeight, postFill, madeFilter, t]);
 
   const isVideo = media.kind === 'video';
   const duration = media.duration || MAX_VIDEO_S;
@@ -606,7 +618,7 @@ function Editor({ media, onBack, onClose, onShared, remixSourceId, remixLabel, c
     <video ref={videoRef} src={media.url} autoPlay loop playsInline muted={muted || !!song} className="absolute inset-0 w-full h-full object-cover"
       onLoadedMetadata={e => { const v = e.currentTarget; if (v.videoWidth && v.videoHeight) setMediaRatio(v.videoWidth / v.videoHeight); }} />
   ) : (
-    <PhotoPreview imgRef={imgRef} url={media.url} look={look} backdrop={backdrop} square={sharedPhoto} onRatio={setMediaRatio} />
+    <PhotoPreview imgRef={imgRef} url={media.url} look={look} lookOverride={activeFilter ? filterLook ?? 'none' : undefined} backdrop={backdrop} square={sharedPhoto} onRatio={setMediaRatio} />
   );
   const card = (children?: React.ReactNode) => (
     <SharedMomentCard details={media.details} kind={postKind} ratio={cardRatio} fill={postFill}>{children}</SharedMomentCard>
@@ -633,6 +645,7 @@ function Editor({ media, onBack, onClose, onShared, remixSourceId, remixLabel, c
           {!media.details || sharedPhoto ? preview
             : postKind === 'text' ? <>{preview}{card()}</>
             : card(preview)}
+          <FilterOverlay filter={activeFilter} />
           <canvas
             ref={drawRef}
             data-sc-draw
@@ -713,9 +726,7 @@ function Editor({ media, onBack, onClose, onShared, remixSourceId, remixLabel, c
           </button>
         )}
         <button type="button" data-sc-btn data-st-dark-glass data-on={tool === 'text' ? 'true' : 'false'} onClick={addText} aria-label={t('stories.text', { defaultValue: 'Text' })}><Type className="w-5 h-5" /></button>
-        {!isVideo && (
-          <button type="button" data-sc-btn data-st-dark-glass data-on={tool === 'effects' || look !== 'none' ? 'true' : 'false'} onClick={() => setTool(tl => (tl === 'effects' ? null : 'effects'))} aria-label={t('stories.effects', { defaultValue: 'Effects' })}><Wand2 className="w-5 h-5" /></button>
-        )}
+        <button type="button" data-sc-btn data-st-dark-glass data-on={tool === 'effects' || tool === 'maker' || look !== 'none' || !!madeFilter ? 'true' : 'false'} onClick={() => setTool(tl => (tl === 'effects' || tl === 'maker' ? null : 'effects'))} aria-label={t('stories.effects', { defaultValue: 'Effects' })}><Wand2 className="w-5 h-5" /></button>
         <button type="button" data-sc-btn data-st-dark-glass data-on={tool === 'sticker' ? 'true' : 'false'} onClick={() => setTool(tl => (tl === 'sticker' ? null : 'sticker'))} aria-label={t('stories.stickers', { defaultValue: 'Stickers' })}><Sticker className="w-5 h-5" /></button>
         <button type="button" data-sc-btn data-st-dark-glass data-on={tool === 'draw' ? 'true' : 'false'} onClick={() => setTool(tl => (tl === 'draw' ? null : 'draw'))} aria-label={t('stories.draw', { defaultValue: 'Draw' })}><Pencil className="w-5 h-5" /></button>
         <button type="button" data-sc-btn data-st-dark-glass data-on={song ? 'true' : 'false'} onClick={() => setSoundOpen(true)} aria-label={t('stories.song', { defaultValue: 'Song' })}><Music className="w-5 h-5" /></button>
@@ -883,16 +894,43 @@ function Editor({ media, onBack, onClose, onShared, remixSourceId, remixLabel, c
         </div>
       )}
 
-      {tool === 'effects' && !isVideo && (
+      {tool === 'maker' && (
+        <div data-sc-panel data-st-dark-glass data-sc-effects onPointerDown={e => e.stopPropagation()}>
+          <FilterMaker
+            draft={draft}
+            onChange={setDraft}
+            onCancel={() => setTool('effects')}
+            onSaved={filter => { setMadeFilter(filter); setLook('none'); setDraft(emptyDraft()); setTool('effects'); }}
+          />
+        </div>
+      )}
+
+      {tool === 'effects' && (
         <div data-sc-panel data-st-dark-glass data-sc-effects onPointerDown={e => e.stopPropagation()}>
           <div className="flex items-center justify-between mb-2">
             <span className="text-white text-sm font-semibold">{t('stories.effects', { defaultValue: 'Effects' })}</span>
             <button type="button" data-sc-btn data-st-dark-glass onClick={() => setTool(null)} aria-label={t('common.done', { defaultValue: 'Done' })}><Check className="w-5 h-5" /></button>
           </div>
+          <span className="block text-white/70 text-xs mb-1">{t('madeFilters.title', { defaultValue: 'Filters people made' })}</span>
+          <FilterRow
+            selected={madeFilter}
+            videoOnly={isVideo}
+            onSelect={filter => { setMadeFilter(filter); if (filter) setLook('none'); }}
+            onMake={() => setTool('maker')}
+          />
+          {madeFilter && (
+            <div className="flex items-center gap-2 pb-2 text-white/80 text-xs min-w-0">
+              <span className="truncate">{madeFilter.author.username ? t('madeFilters.by', { name: `@${madeFilter.author.username}`, defaultValue: 'By {{name}}' }) : null}</span>
+              <span className="flex-1" />
+              <FilterShareChip filter={madeFilter} />
+            </div>
+          )}
+          {!isVideo && <>
+          <span className="block text-white/70 text-xs mb-1">{t('madeFilters.looks', { defaultValue: 'Looks' })}</span>
           <div className="flex gap-2 overflow-x-auto pb-2">
             {(Object.keys(PHOTO_LOOKS) as PhotoLook[]).map(key => (
-              <button key={key} type="button" data-sc-chip data-st-dark-glass aria-pressed={look === key} onClick={() => setLook(key)}>
-                {look === key && <Check className="size-4" />}{t(`stories.looks.${key}`, { defaultValue: key === 'none' ? 'Original' : key[0].toUpperCase() + key.slice(1) })}
+              <button key={key} type="button" data-sc-chip data-st-dark-glass aria-pressed={!madeFilter && look === key} onClick={() => { setLook(key); setMadeFilter(null); }}>
+                {!madeFilter && look === key && <Check className="size-4" />}{t(`stories.looks.${key}`, { defaultValue: key === 'none' ? 'Original' : key[0].toUpperCase() + key.slice(1) })}
               </button>
             ))}
           </div>
@@ -907,6 +945,7 @@ function Editor({ media, onBack, onClose, onShared, remixSourceId, remixLabel, c
               </button>
             ))}
           </div>
+          </>}
         </div>
       )}
 
@@ -1013,7 +1052,7 @@ function ConditionalCardStage({ on, width, height, wrap, onClick, children }: {
   );
 }
 
-function PhotoPreview({ imgRef, url, look = 'none', backdrop = 'blur', square = false, onRatio }: { imgRef: React.RefObject<HTMLImageElement>; url: string; look?: PhotoLook; backdrop?: PhotoBackdrop; square?: boolean; onRatio?: (ratio: number) => void }) {
+function PhotoPreview({ imgRef, url, look = 'none', lookOverride, backdrop = 'blur', square = false, onRatio }: { imgRef: React.RefObject<HTMLImageElement>; url: string; look?: PhotoLook; lookOverride?: string; backdrop?: PhotoBackdrop; square?: boolean; onRatio?: (ratio: number) => void }) {
   const [wide, setWide] = useState(false);
   const fill = backdropCss(backdrop);
   const letterbox = square || wide;
@@ -1029,7 +1068,7 @@ function PhotoPreview({ imgRef, url, look = 'none', backdrop = 'blur', square = 
         alt=""
         draggable={false}
         className="absolute inset-0 w-full h-full"
-        style={{ objectFit: letterbox ? 'contain' : 'cover', filter: PHOTO_LOOKS[look] === 'none' ? undefined : PHOTO_LOOKS[look] }}
+        style={{ objectFit: letterbox ? 'contain' : 'cover', filter: (lookOverride ?? PHOTO_LOOKS[look]) === 'none' ? undefined : lookOverride ?? PHOTO_LOOKS[look] }}
         onLoad={e => {
           const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
           setWide(w / h > 0.75);

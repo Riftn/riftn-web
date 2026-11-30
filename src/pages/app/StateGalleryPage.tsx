@@ -40,10 +40,15 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { CollectorPanel } from '@/components/app/collect/CollectorPanel';
 import { DropsTab } from '@/components/app/collect/DropsTab';
 import { AuctionBox } from '@/components/app/nft-market/AuctionBox';
+import { ProfileFractionsPanel } from '@/components/app/fractions/ProfileFractionsPanel';
+import type { CardBinder, CardPerson, CardTrade } from '@/lib/cards/cards';
 import type { Auction, Drop, MarketStats, Unlockable } from '@/lib/api/dehub/collect';
 import { MintChainSheet } from '@/components/app/mint/MintChainSheet';
 import { CreateNftPanel } from '@/components/app/nft-market/CreateNftPanel';
 import PayWithCoinSheet from '@/components/app/credits/PayWithCoinSheet';
+import AgentFeeSheet from '@/components/app/agents/AgentFeeSheet';
+import AgentFeeRow from '@/components/app/agents/AgentFeeRow';
+import type { AgentFeeOverview } from '@/lib/agent-fees';
 import { VoiceStripPlayer } from '@/components/app/audio/VoiceStripPlayer';
 import { LiveMicBars } from '@/components/app/audio/LiveMicBars';
 import { DmLockedState, DmUndecryptableRun } from '@/components/app/chat/DmLockedState';
@@ -196,6 +201,7 @@ import { MessageSelectBar } from '@/components/app/chat/MessageSelectBar';
 import { DeleteMessageDialog } from '@/components/app/chat/DeleteMessageDialog';
 import { ImageMarkupDialog } from '@/components/app/features/ImageMarkupDialog';
 import { ChatMessage as LiveChatLine, type Message as LiveChatLineMessage } from '@/components/app/chat/ChatMessage';
+import { CommunityMuteNotice } from '@/components/app/chat/CommunityMuteNotice';
 import { UnreadMarker, UnreadJumpButton } from '@/components/app/chat/UnreadJump';
 import { countLinesBelow, glideToBottom } from '@/lib/chat-lines-below';
 import type { DeHubUser } from '@/lib/api/dehub';
@@ -204,6 +210,8 @@ import { SignedFollowsSetting } from '@/components/app/settings/SignedFollowsSet
 import { ProfileLinksPill } from '@/components/app/profile/ProfileSocialLinks';
 import { ProfileFieldsList } from '@/components/app/profile/ProfileFieldsList';
 import { ProfileFieldsEditor, type FieldRow } from '@/components/app/settings/ProfileFieldsSetting';
+import { ExperienceFormSheet, ExperienceList } from '@/components/app/settings/ProfileExperienceSetting';
+import { ProfileExperience } from '@/components/app/profile/ProfileExperience';
 import type { SuggestedAccount } from '@/lib/api/dehub';
 import { NAV_ITEMS } from '@/constants/app.constants';
 import { filterNavItems } from '@/components/app/navigation/nav-search';
@@ -469,6 +477,46 @@ function NameBadgesGallery() {
  * bubbles, one avatar and one time line per run, a day pill, the wallpaper).
  * Laid out by hand from the real bubble, since the live chat needs a session.
  */
+/**
+ * Public Chat downvotes: the thumbs-down by the time, the count, your own
+ * line's count, and what someone voted out sees instead of the composer.
+ */
+function PublicChatDownvoteGallery() {
+  const me = '0x0000000000000000000000000000000000000001';
+  const ago = (m: number) => new Date(Date.now() - m * 60_000);
+  const [lines, setLines] = useState<LiveChatLineMessage[]>(() => [
+    { id: 'dv-1', userId: '0x00000000000000000000000000000000000000a1', userName: 'Luna', userHandle: 'xluna', content: 'gm everyone, the stream starts at 8pm UTC', timestamp: ago(9), type: 'text', downvotes: 0 },
+    { id: 'dv-2', userId: '0x00000000000000000000000000000000000000a2', userName: 'spam_king', userHandle: 'spamking', content: 'FREE AIRDROP click my link in bio!!!', timestamp: ago(7), type: 'text', downvotes: 4, downvoted: true },
+    { id: 'dv-3', userId: me, userName: 'me', userHandle: 'me', content: 'hot take: pineapple belongs on pizza', timestamp: ago(5), type: 'text', downvotes: 2 },
+    { id: 'dv-4', userId: '0x00000000000000000000000000000000000000a3', userName: 'Rafa', userHandle: 'rafa', content: 'anyone tried the new arcade game?', timestamp: ago(2), type: 'text', downvotes: 1240 },
+  ]);
+  const toggle = (id: string) => setLines((rows) => rows.map((r) => (r.id === id
+    ? { ...r, downvoted: !r.downvoted, downvotes: Math.max(0, (r.downvotes ?? 0) + (r.downvoted ? -1 : 1)) }
+    : r)));
+  const noop = () => {};
+  return (
+    <section data-downvote-gallery className="mb-5 space-y-3">
+      <h2 className="text-sm font-semibold">Public Chat downvotes (6 hide a message and mute its author for 7 days)</h2>
+      <div data-downvote-lines className="max-w-md overflow-hidden rounded-2xl border border-white/10 py-2">
+        {lines.map((line) => (
+          <LiveChatLine
+            key={line.id}
+            message={line}
+            currentUserAddress={me}
+            onReact={noop}
+            onRemoveReaction={noop}
+            onReply={noop}
+            onDownvote={toggle}
+          />
+        ))}
+      </div>
+      <div data-downvote-muted className="max-w-md rounded-2xl border border-white/10 p-3">
+        <CommunityMuteNotice mute={{ until: Date.now() + 7 * 86_400_000 - 60_000 }} />
+      </div>
+    </section>
+  );
+}
+
 /**
  * Right-click (computer) or hold (phone) a message: quick reactions, the
  * actions, and who reacted. Lines here carry reactions so the "N reactions"
@@ -879,6 +927,25 @@ function ProfileSongGallery() {
     <section data-profile-song-gallery className="mb-5 max-w-[420px] space-y-3 rounded-2xl border border-white/10 bg-background/80 p-4">
       <h2 className="text-lg font-semibold">Profile song</h2>
       <ProfileSongRow song={song} isOwn={false} autoStart={false} />
+    </section>
+  );
+}
+
+/** ?experience=1 — the jobs line under a bio, the settings list, and (=form) the add sheet. */
+function ExperienceGallery({ mode }: { mode: string | null }) {
+  const { i18n } = useTranslation();
+  const list = [
+    { company: 'Ant Soccer', title: 'CEO', start: '2023-04', end: null, logo: '/apple-touch-icon.png', account: '0x' + 'a'.repeat(40), accountUsername: 'antsoccergame' },
+    { company: 'Riftn', title: 'Community lead', start: '2021-02', end: '2023-03', logo: '/dehub-icon.png', account: null, accountUsername: null },
+    { company: 'Karınca Traders', title: 'Founder', start: '2018-06', end: '2021-01', logo: null, account: null, accountUsername: null },
+  ];
+  return (
+    <section data-experience-gallery className="mb-5 max-w-[420px] space-y-4 p-1">
+      <h2 className="text-lg font-semibold">Experience</h2>
+      <ProfileExperience experience={list} className="mt-0" />
+      <ExperienceList list={list} locale={i18n.language || 'en'} onOpen={() => {}} onRemove={() => {}} />
+      {mode === 'form' && <ExperienceFormSheet initial={list[0]} saving={false} onClose={() => {}} onSave={() => {}} onRemove={() => {}} />}
+      {mode === 'new' && <ExperienceFormSheet initial={null} saving={false} onClose={() => {}} onSave={() => {}} />}
     </section>
   );
 }
@@ -1896,6 +1963,52 @@ const GALLERY_ANY_INTENT = {
   usd: 1.89, expiresAt: 4102444800, settlement: 'PENDING_DEPOSIT', credited: false,
 };
 
+const GALLERY_FEE_LADDER = [
+  [null, 2000], ['Crab', 1900], ['Ghost Lobster', 1800], ['Piranha', 1700], ['Giant Tortoise', 1600], ['King Cobra', 1550],
+  ['Octopus', 1500], ['Crocodile', 1400], ['Dolphin', 1350], ['Tiger Shark', 1300], ['Great White Shark', 1200],
+  ['Killer Whale', 1150], ['Blue Whale', 1100], ['Megalodon', 1000],
+].map(([tier, usdCents]) => ({ tier: tier as string | null, usdCents: usdCents as number, tokens: (usdCents as number) * 10 }));
+const galleryFees = (tokenBalance: number, studioUsd = 0): AgentFeeOverview => ({
+  enabled: true, exempt: false, price: GALLERY_FEE_LADDER[6], ladder: GALLERY_FEE_LADDER, days: 30, writesPerDay: 10,
+  tokensEnabled: true, tokenBalance, studioUsd, agents: [],
+});
+const GALLERY_PAID_UNTIL = new Date(Date.UTC(2026, 11, 30)).toISOString();
+
+/** Agent running fee: the row under each agent and the pay sheet. */
+function AgentFeeGallery() {
+  const [view, setView] = useState<null | 'tokens' | 'short' | 'ladder' | 'coin' | 'renew'>(null);
+  const paused = { id: 'gallery-paused', paidUntil: null, active: false, autoRenew: true, renewError: null };
+  const running = { id: 'gallery-running', paidUntil: GALLERY_PAID_UNTIL, active: true, autoRenew: true, renewError: null };
+  const fees = galleryFees(view === 'short' || view === 'coin' ? 2400 : 1_250_000, view === 'short' ? 4 : 0);
+  return (
+    <section data-page-bento className="mb-5 rounded-3xl border border-white/10 bg-white/[0.04] p-4" data-agent-fee-gallery>
+      <h2 className="mb-3 text-sm font-semibold">Agent running fee</h2>
+      <AgentFeeRow agent={paused} overview={fees} onOpen={() => setView('tokens')} />
+      <AgentFeeRow agent={running} overview={fees} onOpen={() => setView('renew')} />
+      <div className="mt-3 flex flex-wrap gap-2">
+        {(['tokens', 'short', 'ladder', 'coin', 'renew'] as const).map((key) => (
+          <Button key={key} variant="glass" size="sm" data-open-agent-fee={key} onClick={() => setView(key)}>{key}</Button>
+        ))}
+      </div>
+      {view && (
+        <AgentFeeSheet
+          key={view}
+          open
+          onOpenChange={(o) => { if (!o) setView(null); }}
+          agentName="slowbrew"
+          agent={view === 'renew' ? running : paused}
+          overview={fees}
+          preview={{
+            ladderOpen: view === 'ladder',
+            coinOpen: view === 'coin',
+            coins: { coins: GALLERY_COINS.map((c) => ({ ...c })), balances: { 'USDT:56': 42.1, 'USDC:56': 0, 'BNB:56': 0.41, 'USDC:8453': 12, 'ETH:8453': 0.02, 'USDFC:314': 0 }, anyCoins: GALLERY_ANY_COINS },
+          }}
+        />
+      )}
+    </section>
+  );
+}
+
 function CoinPayGallery() {
   const [open, setOpen] = useState(false);
   const [anyView, setAnyView] = useState<null | 'list' | 'send'>(null);
@@ -1976,6 +2089,60 @@ const galleryStats: MarketStats = {
   sales: 1243, volume: [{ symbol: 'DHB', amount: 182450 }, { symbol: 'BNB', amount: 3.25 }], activeListings: 380, liveAuctions: 12, minted: 5600, collectors: 2870,
   topSellers: [{ address: '0x' + 'b'.repeat(40), profile: { username: 'aaron', displayName: null, avatarImageUrl: null }, sales: 1500, volume: [] }],
 };
+
+// ─── Trading cards (profile Cards tab) ──────────────────────────────────────
+const cardPerson = (username: string, c: string): CardPerson => ({ address: '0x' + c.repeat(40), username, displayName: null, avatarImageUrl: null });
+const CARD_PEOPLE = { jesse: cardPerson('c0chraniz3r', 'd'), araf: cardPerson('araf', 'e'), aaron: cardPerson('aaron', 'f') };
+const CARD_TITLES = ['Neon harbour', 'Quiet field', 'Night bus', 'Paper moon', 'Glass city', 'Low tide'];
+const galleryCardBinder: CardBinder = {
+  address: '0x' + 'c'.repeat(40),
+  cards: (
+    [
+      [1, 'legendary', 6, 3, CARD_PEOPLE.jesse],
+      [2, 'epic', 34, 1, CARD_PEOPLE.jesse],
+      [3, 'rare', 140, 12, CARD_PEOPLE.araf],
+      [4, 'common', 610, 40, CARD_PEOPLE.aaron],
+      [5, 'rare', 95, 2, CARD_PEOPLE.araf],
+      [6, 'common', 1800, 1250, CARD_PEOPLE.aaron],
+    ] as const
+  ).map(([i, rarity, out, balance, creator]) => ({
+    tokenId: String(1300 + i), chainId: 8453, balance, title: CARD_TITLES[i - 1], imageUrl: `${GALLERY_IMG}-${i}/400/560`, imageUrls: [],
+    postType: 'feed-images', creator, isCreator: false, supply: 1000, out, rarity,
+  })),
+  sets: [
+    { creator: CARD_PEOPLE.jesse, chainId: 8453, size: 2, held: 2, complete: true, tokenIds: ['1301', '1302'], missing: [] },
+    {
+      creator: CARD_PEOPLE.araf, chainId: 8453, size: 4, held: 2, complete: false, tokenIds: ['1303', '1305', '1307', '1308'],
+      missing: [7, 8].map((i) => ({ tokenId: String(1300 + i), title: `Set card ${i}`, imageUrl: `${GALLERY_IMG}-${i}/400/560`, imageUrls: [], postType: 'feed-images' })),
+    },
+  ],
+  badges: [{ creator: CARD_PEOPLE.jesse, chainId: 8453, size: 2, earnedAt: '2026-11-30T12:00:00Z' }],
+};
+const galleryTradeCard = (i: number, creator: CardPerson) => ({
+  tokenId: String(1300 + i), amount: 1, title: CARD_TITLES[(i - 1) % 6], imageUrl: `${GALLERY_IMG}-${i}/400/560`, imageUrls: [], postType: 'feed-images', creator, gone: false,
+});
+const galleryCardTrades: CardTrade[] = [
+  {
+    orderHash: '0x' + '1'.repeat(64), chainId: 8453, direction: 'in', status: 'open', from: CARD_PEOPLE.araf, to: galleryCardBinder.cards[0].creator,
+    give: galleryTradeCard(5, CARD_PEOPLE.araf), get: galleryTradeCard(4, CARD_PEOPLE.aaron), endTime: '2026-12-07T12:00:00Z', createdAt: '2026-11-30T12:00:00Z', fillTxHash: null,
+  },
+  {
+    orderHash: '0x' + '2'.repeat(64), chainId: 8453, direction: 'out', status: 'done', from: galleryCardBinder.cards[0].creator, to: CARD_PEOPLE.aaron,
+    give: galleryTradeCard(3, CARD_PEOPLE.araf), get: galleryTradeCard(6, CARD_PEOPLE.aaron), endTime: '2026-12-07T12:00:00Z', createdAt: '2026-11-29T12:00:00Z', fillTxHash: '0x' + '3'.repeat(64),
+  },
+];
+
+function CardsGallery() {
+  return (
+    <section data-page-bento className="mb-5 rounded-3xl border border-white/10 bg-white/[0.04] p-4" data-cards-gallery>
+      <h2 className="mb-3 text-sm font-semibold">Trading cards (profile Cards tab)</h2>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div data-cards-state="own" className="max-w-[420px]"><ProfileFractionsPanel profileAddress={galleryCardBinder.address} preview={{ binder: galleryCardBinder, own: true, trades: galleryCardTrades }} /></div>
+        <div data-cards-state="other" className="max-w-[420px]"><ProfileFractionsPanel profileAddress={galleryCardBinder.address} preview={{ binder: galleryCardBinder, own: false }} /></div>
+      </div>
+    </section>
+  );
+}
 
 function CollectGallery() {
   return (
@@ -2767,6 +2934,7 @@ export default function StateGalleryPage() {
         {params.get('sounds') === '1' && <SoundsGallery step={params.get('soundstep')} library={params.get('library')} free={params.get('free') === '1'} />}
         {params.get('profilesong') === '1' && <ProfileSongGallery />}
         {params.get('tallvideos') === '1' && <TallVideosGallery />}
+        {params.get('experience') && <ExperienceGallery mode={params.get('experience')} />}
         {params.get('thread') === '1' && <AuthorThreadGallery />}
         {params.get('coauthors') && <CoAuthorsGallery mode={params.get('coauthors')} />}
         {params.get('bold') && <BoldTextGallery />}
@@ -2805,6 +2973,7 @@ export default function StateGalleryPage() {
         <FullScreenChatGallery />
         <CatchUpGallery />
         <MessageMenuGallery />
+        <PublicChatDownvoteGallery />
         <ChatReactionArrivalGallery />
         <FollowCardsGallery />
         <AssistantCardsGallery />
@@ -2957,7 +3126,9 @@ export default function StateGalleryPage() {
         <UnlockRevealGallery />
         <MintChainGallery />
         <CollectGallery />
+        <CardsGallery />
         <CoinPayGallery />
+        <AgentFeeGallery />
         <WhenSheetGallery />
         <ScheduledDmGallery />
         <MessageRequestsGallery />

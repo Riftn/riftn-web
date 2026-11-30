@@ -47,7 +47,8 @@ import { BadgeIcon } from '@/components/app/BadgeIcon';
 import type { BadgeLock } from '@/lib/staking-badges';
 import { toast } from 'sonner';
 import { wasShownToUser } from '@/lib/chat-refusal';
-import type { ReactionData } from '../chat/ChatMessage';
+import { DownvoteControl, type ReactionData } from '../chat/ChatMessage';
+import { CommunityMuteNotice, isCommunityMuted } from '../chat/CommunityMuteNotice';
 import { useBuyAlerts, type BuyAlertMessage } from '@/hooks/use-buy-alerts';
 import { BuyAlertCard } from '../chat/BuyAlertCard';
 import { useBuyBotHidden } from '@/hooks/use-buy-bot-hidden';
@@ -254,6 +255,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
 
   const {
     messages, isLoading: messagesLoading, isSending, send, retrySend, discardSend, addReaction, removeReaction, editMessage, deleteMessage,
+    staff, communityMute, toggleDownvote,
     hasOlder, loadingOlder, loadOlder: loadOlderPage, signInWall,
   } = useLiveChatMessages(roomId, { pageSize: SIDE_CHAT_PAGE });
   const { onlineCount } = useLiveChatPresence(roomId);
@@ -508,6 +510,11 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
     const sideMediaUrl = menuMsg.message_type === 'image' ? copyableMediaUrl(getMediaUrl(menuMsg.image_url) || menuMsg.image_url)
       : menuMsg.message_type === 'gif' ? copyableMediaUrl(menuMsg.image_url || menuMsg.content) : null;
     if (sideMediaUrl) menuActions.push({ key: 'copy-media', icon: menuIcons.copyMedia, label: _copy('msgMenu.copyMedia', { defaultValue: 'Copy Media' }), onSelect: () => copyMediaWithToast(sideMediaUrl, menuMsg.message_type === 'gif' ? 'gif' : 'image', _copy) });
+    if (!own && roomId === 'global' && !staff.includes((menuMsg.sender_address || '').toLowerCase()) && !menuMsg.send_state) menuActions.push({
+      key: 'downvote', divided: true, icon: menuIcons.downvote,
+      label: menuMsg.downvoted ? _copy('publicChat.removeDownvote', { defaultValue: 'Remove downvote' }) : _copy('publicChat.downvote', { defaultValue: 'Downvote' }),
+      onSelect: () => (isAuthenticated ? toggleDownvote(menuMsg.id) : openLoginModal()),
+    });
     if (own) menuActions.push({ key: 'delete', divided: true, destructive: true, icon: menuIcons.delete, label: _copy('copy.e2d0a54968ea', { defaultValue: 'Delete' }), onSelect: () => requestDelete(menuMsg.id, true) });
   }
   const lineMenu = menuPoint.mounted && menuMsg ? (
@@ -746,6 +753,17 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
                         messageId={msg.id}
                         ownLine={!!walletAddress && msg.sender_address?.toLowerCase() === walletAddress.toLowerCase()}
                       />
+                      {(msg.downvotes ?? 0) > 0 && (
+                        <div className="mt-0.5 flex">
+                          <DownvoteControl
+                            count={msg.downvotes ?? 0}
+                            mine={!!walletAddress && msg.sender_address?.toLowerCase() === walletAddress.toLowerCase()}
+                            active={!!msg.downvoted}
+                            onToggle={isAuthenticated && !staff.includes((msg.sender_address || '').toLowerCase()) ? () => toggleDownvote(msg.id) : undefined}
+                            toHide={6}
+                          />
+                        </div>
+                      )}
                     </div>
                     {/* Every action lives in the line's menu (right-click, or this
                         "..." on hover for keyboard users). */}
@@ -788,6 +806,9 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
       {/* One 12px inset on every side. The 32px buttons keep their hit area but
           sit out by their 6px of air (-mr/-mb-1.5), so the glyphs land on that
           inset rather than 6px inside it. */}
+      {roomId === 'global' && isCommunityMuted(communityMute) ? (
+        <div className="p-3"><CommunityMuteNotice mute={communityMute} className="text-xs" /></div>
+      ) : (
       <div data-sidebar-chat-composer className="p-3">
         {imagePreview && (
           <div className="relative mb-2 w-fit">
@@ -919,6 +940,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
           </div>
         </div>
       </div>
+      )}
       <FullscreenImageViewerLazy
         images={viewingImage ? [viewingImage] : []}
         initialIndex={0}

@@ -181,7 +181,7 @@ export default function StakingPage() {
       <PageBody>
         <AppTokenStaking />
         <Button variant="glass" aria-expanded={showLegacy} onClick={() => setShowLegacy(value => !value)}>
-          {t('staking.legacyDhb', 'Legacy DHB staking')}
+          {t('staking.legacyDhb', 'Legacy RIFT staking')}
         </Button>
         {showLegacy && <LegacyStakingPage withdrawalsOnly embedded />}
       </PageBody>
@@ -804,7 +804,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
             <h2 className="text-sm font-semibold text-white/70 uppercase tracking-wider">{t('staking.stakeDhb')}</h2>
           </div>
           <p className="text-xs text-white/40 mb-4">
-            {!withdrawalsOnly ? t('staking.stakeDesc') : t('staking.legacyDhb', 'Legacy DHB staking')}
+            {!withdrawalsOnly ? t('staking.stakeDesc') : t('staking.legacyDhb', 'Legacy RIFT staking')}
           </p>
           {!isStaking && pendingStake && pendingStake.wallet.toLowerCase() === currentWallet?.toLowerCase() && (
             <div role="status" className="mb-4 rounded-xl border border-white/15 p-3 text-sm text-white/80">

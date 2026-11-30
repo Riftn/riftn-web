@@ -45,6 +45,8 @@ export function mastodonRelayHeaders(request, url) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
+  // Who the visitor is, so the API limits them by their own address.
+  headers.set('x-edge-client-ip', request.headers.get('cf-connecting-ip') || 'unknown');
   headers.set('x-mastodon-path', `${url.pathname}${url.search}`);
   return headers;
 }
