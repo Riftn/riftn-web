@@ -515,9 +515,9 @@ describe('robots.txt', () => {
       expect(robots).not.toMatch(new RegExp(`^User-agent: ${ua}$`, 'im'));
     }
   });
-  it('keeps everyone else out of the API relays and nothing else', () => {
+  it('keeps everyone else out of the API relays and the ?app=1 shell copies, and nothing else', () => {
     const disallows = everyone.match(/^Disallow: .*$/gm);
-    expect(disallows).toEqual(['Disallow: /_api/', 'Disallow: /_sb/', 'Disallow: /api/']);
+    expect(disallows).toEqual(['Disallow: /_api/', 'Disallow: /_sb/', 'Disallow: /api/', 'Disallow: /*?app=1', 'Disallow: /*&app=1']);
     expect(everyone).toContain('Content-Signal: search=yes, ai-input=yes, ai-train=no');
     expect(robots).toContain('Sitemap: https://riftn.com/sitemap.xml');
   });

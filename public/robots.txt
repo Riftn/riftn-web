@@ -63,5 +63,10 @@ Allow: /
 Disallow: /_api/
 Disallow: /_sb/
 Disallow: /api/
+# ?app=1 is the "open in the app" copy of a page: the same URL as the real one,
+# served as the bare app shell and marked noindex. Every page links one, so
+# crawlers were spending hundreds of fetches a day on copies they may not index.
+Disallow: /*?app=1
+Disallow: /*&app=1
 
 Sitemap: https://riftn.com/sitemap.xml
