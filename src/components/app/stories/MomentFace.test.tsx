@@ -76,3 +76,8 @@ it('outlines the avatar and opens Moments without triggering the conversation ro
   fireEvent.click(getByText('conversation'));
   expect(onRow).toHaveBeenCalledOnce();
 });
+
+it('gives profile faces the spinning ring only while the Moment is unwatched', async () => {
+  const { container } = render(<MomentFace address={ELLA} orbit><span>face</span></MomentFace>);
+  await waitFor(() => expect(container.querySelector('[data-moment-face="unseen"] > [data-moment-outline][data-moment-orbit]')).not.toBeNull());
+});
