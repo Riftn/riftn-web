@@ -1,0 +1,170 @@
+/**
+ * Riftn Whales beside Public Chat. Members of the whale community (every
+ * 10M+ holder is added automatically) get a fluke button in the Public Chat
+ * header. It opens the whale chat as a second tab in the same pane: no route
+ * change, and both chats stay mounted so flicking between them is instant.
+ */
+
+import { useCallback, useEffect, useRef, useState, type ReactNode, type TouchEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import { X as XIcon } from 'lucide-react';
+import { CommunityChat } from '@/components/app/communities/CommunityChat';
+import { useCommunity, useIsCommunityMember, isMembershipLoading } from '@/hooks/use-communities';
+import { isEffectivelyActive } from '@/hooks/use-community-admin';
+import { WHALES_COMMUNITY_ID } from '@/lib/whale-chat';
+import '@/styles/chat-tabs.css';
+import { formatCount } from '@/lib/format-count';
+
+/** RIFTN-style fluke: each lobe one straight edge + one curved, split stalk,
+ *  over one water bar cut like the bar in our mark (two opposite corners round). */
+const FLUKE_LOBE = 'M1.2 3.4 11.6 9V18.9H9.4C9.6 15.6 8.7 13.4 6.2 12.5 3 11.4 1.2 8.2 1.2 3.4Z';
+const FLUKE_WATER = 'M2.8 18.9H22V20.2A.8.8 0 0 1 21.2 21H2V19.7A.8.8 0 0 1 2.8 18.9Z';
+export function FlukeIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d={FLUKE_LOBE} />
+      <path d={FLUKE_LOBE} transform="matrix(-1 0 0 1 24 0)" />
+      <path d={FLUKE_WATER} />
+    </svg>
+  );
+}
+
+export type WhaleTab = 'public' | 'whales';
+const OPEN_KEY = 'riftn:whale-chat-tab';
+
+function readOpen(): boolean {
+  try { return localStorage.getItem(OPEN_KEY) === '1'; } catch { return false; }
+}
+function writeOpen(open: boolean) {
+  try { localStorage.setItem(OPEN_KEY, open ? '1' : '0'); } catch { /* private mode */ }
+}
+
+/** Whether the signed-in wallet is in Riftn Whales, plus the tab state. */
+export function useWhaleChat() {
+  const membershipQuery = useIsCommunityMember(WHALES_COMMUNITY_ID);
+  const isMember = isEffectivelyActive(membershipQuery.data);
+  const community = useCommunity(isMember ? WHALES_COMMUNITY_ID : undefined).data ?? null;
+  const [open, setOpen] = useState(readOpen);
+  const [tab, setTab] = useState<WhaleTab>('public');
+  const available = isMember && !!community;
+  const show = available && open;
+
+  const openWhales = useCallback(() => { setOpen(true); writeOpen(true); setTab('whales'); }, []);
+  const close = useCallback(() => { setOpen(false); writeOpen(false); setTab('public'); }, []);
+  const toggleFromButton = useCallback(() => {
+    if (show && tab === 'whales') setTab('public');
+    else openWhales();
+  }, [show, tab, openWhales]);
+
+  return {
+    available,
+    show,
+    tab: show ? tab : 'public' as WhaleTab,
+    setTab,
+    openWhales,
+    toggleFromButton,
+    close,
+    community,
+    membershipQuery,
+    isMember,
+  };
+}
+export type WhaleChat = ReturnType<typeof useWhaleChat>;
+
+/** Header button: the fluke. Lit while the whale tab is showing. */
+export function WhaleChatButton({ whale }: { whale: WhaleChat }) {
+  const { t } = useTranslation();
+  if (!whale.available) return null;
+  // Everyone in Riftn Whales: every account holding 10M+ is added automatically.
+  const count = whale.community?.member_count ?? 0;
+  const label = t('whaleChat.openCount', { count, defaultValue: 'Riftn Whales chat, {{count}} members' });
+  const on = whale.tab === 'whales';
+  return (
+    <button
+      type="button"
+      data-whale-chat-button
+      aria-label={label}
+      title={label}
+      aria-pressed={on}
+      onClick={whale.toggleFromButton}
+      className={`inline-flex h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-lg px-1.5 transition-colors ${on ? 'text-white' : 'text-zinc-400 hover:text-white'}`}
+    >
+      <FlukeIcon className="h-[18px] w-[18px]" />
+      {count > 0 && <span data-whale-chat-count className="text-sm font-semibold tabular-nums">{formatCount(count)}</span>}
+    </button>
+  );
+}
+
+/** Public Chat | Whales ×, same tab look as the Chat list tabs. */
+export function WhaleChatTabs({ whale }: { whale: WhaleChat }) {
+  const { t } = useTranslation();
+  if (!whale.show) return null;
+  return (
+    <div data-chat-tabs data-whale-chat-tabs role="tablist" className="flex h-11 shrink-0 items-center gap-1 border-b border-white/[0.07] px-3">
+      <button type="button" role="tab" data-chat-tab aria-selected={whale.tab === 'public'} onClick={() => whale.setTab('public')}>
+        {t('publicChat.title')}
+      </button>
+      <span data-chat-tab aria-selected={whale.tab === 'whales'} className="!pr-1.5">
+        <button type="button" role="tab" aria-selected={whale.tab === 'whales'} onClick={() => whale.setTab('whales')}
+          className="inline-flex items-center gap-1.5">
+          <FlukeIcon className="h-4 w-4" />
+          {whale.community?.name ?? t('whaleChat.name', 'Riftn Whales')}
+        </button>
+        <button type="button" data-whale-chat-close onClick={whale.close}
+          aria-label={t('whaleChat.close', 'Close whale chat tab')}
+          className="ml-0.5 inline-flex h-6 w-6 items-center justify-center rounded-md opacity-60 hover:opacity-100">
+          <XIcon className="h-3.5 w-3.5" />
+        </button>
+      </span>
+    </div>
+  );
+}
+
+/**
+ * Wraps both chats. Keeps each mounted once seen and hides the other, and a
+ * sideways flick switches tabs (left = Whales, right = Public Chat).
+ */
+export function WhaleChatPanes({ whale, children }: { whale: WhaleChat; children: ReactNode }) {
+  const [seen, setSeen] = useState(false);
+  useEffect(() => { if (whale.tab === 'whales') setSeen(true); }, [whale.tab]);
+  const start = useRef<{ x: number; y: number } | null>(null);
+
+  const onTouchStart = (e: TouchEvent) => {
+    if (!whale.show || e.touches.length !== 1) { start.current = null; return; }
+    start.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  };
+  const onTouchEnd = (e: TouchEvent) => {
+    const s = start.current;
+    start.current = null;
+    if (!s || !whale.show) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - s.x;
+    const dy = t.clientY - s.y;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    whale.setTab(dx < 0 ? 'whales' : 'public');
+  };
+
+  const whalesOn = whale.tab === 'whales';
+  return (
+    <>
+      <div data-whale-pane="public" className={whalesOn ? 'hidden' : 'contents'}
+        onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+        {children}
+      </div>
+      {whale.show && whale.community && (seen || whalesOn) && (
+        <div data-whale-pane="whales" className={whalesOn ? 'relative flex min-h-0 flex-1 flex-col whale-pane-in' : 'hidden'}
+          onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+          <CommunityChat
+            fill
+            active={whalesOn}
+            communityId={whale.community.id}
+            community={whale.community}
+            membership={whale.membershipQuery.data ?? null}
+            isMember={whale.isMember}
+            membershipLoading={isMembershipLoading(whale.membershipQuery)}
+          />
+        </div>
+      )}
+    </>
+  );
+}
