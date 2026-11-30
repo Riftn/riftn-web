@@ -36,6 +36,8 @@ import Search from "@/components/ui/cut-icons/search";
 import Plus from "@/components/ui/cut-icons/add";
 import X from "@/components/ui/cut-icons/close";
 import FullscreenIcon from "@/components/ui/cut-icons/fullscreen";
+import PrivateIcon from "@/components/ui/cut-icons/privacy";
+import { Switch } from '@/components/ui/switch';
 import { ImageMarkupDialog } from '@/components/app/features/ImageMarkupDialog';
 import { HoldToTalkButton } from '@/components/app/features/HoldToTalkButton';
 import { RequestStatusRow } from '@/components/app/features/RequestStatusRow';
@@ -69,6 +71,8 @@ import {
   useEditFeatureRequest,
   useDeleteFeatureRequest,
   useSetFeatureStatus,
+  useSetFeaturePrivate,
+  usePrivateFeatureRequests,
   useFeatureDeviceInfoIds,
   isFeatureStatusEditor,
   CATEGORY_LABELS,
@@ -301,6 +305,7 @@ function FeatureCard({
   const deleteMutation = useDeleteFeatureRequest();
 
   const statusMutation = useSetFeatureStatus();
+  const privacyMutation = useSetFeaturePrivate();
 
   const isAuthor = walletAddress && feature.author_wallet_address.toLowerCase() === walletAddress.toLowerCase();
   // The board's owners can move anyone's request to Queued or Shipped.
@@ -506,6 +511,28 @@ function FeatureCard({
           </div>
         )}
       </div>
+
+      {/* Private: only the poster and the team see it until the poster makes it public. */}
+      {feature.is_private && (
+        <div data-private-request className="mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2">
+          <PrivateIcon className="h-4 w-4 shrink-0 text-zinc-300" />
+          <p className="min-w-0 flex-1 text-xs text-zinc-300">
+            {isAuthor
+              ? t('features.private.bannerMine', 'Private. Only you and the team can see this.')
+              : t('features.private.bannerTeam', 'Private. Only the poster and the team can see this.')}
+          </p>
+          {(isAuthor || canSetStatus) && (
+            <Button
+              size="sm"
+              variant="glass"
+              disabled={privacyMutation.isPending}
+              onClick={() => privacyMutation.mutate({ id: feature.id, isPrivate: false })}
+            >
+              {privacyMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t('features.private.makePublic', 'Make public')}
+            </Button>
+          )}
+        </div>
+      )}
 
       {/* Delete confirmation */}
       {showDeleteConfirm && (
@@ -715,6 +742,7 @@ function FeatureCard({
                 featureTitle={feature.title}
                 featureAuthorAddress={feature.author_wallet_address}
                 focusCommentId={focusCommentId}
+                isPrivate={!!feature.is_private}
               />
             </motion.div>
           )}
@@ -750,6 +778,7 @@ function PromptComposer({ initialCategory, focusRequest, onPosted }: { initialCa
   const [description, setDescription] = useState('');
   const [deviceDetails, setDeviceDetails] = useState('');
   const [category, setCategory] = useState<FeatureCategory>('new_feature');
+  const [isPrivate, setIsPrivate] = useState(false);
   const [attachments, setAttachments] = useState<{ file: File; preview: string }[]>([]);
   const [error, setError] = useState('');
   const [dragging, setDragging] = useState(false);
@@ -826,6 +855,7 @@ function PromptComposer({ initialCategory, focusRequest, onPosted }: { initialCa
       category,
       description: featurePromptFields(prompt, title, deviceDetails).description,
       mediaFiles: attachments.map(a => a.file),
+      isPrivate,
     }, { onSuccess: () => {
       if (!draft.clear()) return;
       setTitle(''); setDescription(''); setDeviceDetails('');
@@ -879,11 +909,18 @@ function PromptComposer({ initialCategory, focusRequest, onPosted }: { initialCa
             beforeStart={() => { if (isAuthenticated) return false; openLoginModal(); return true; }}
             onText={addSpoken} />
           <span className="hidden sm:inline text-[11px] text-zinc-500">{t('features.promptDrop', 'Paste or drop images here')}</span>
-          <Button type="button" variant="glass" className="ml-auto" disabled={!description.trim() || submitMutation.isPending} onClick={handleSubmit}>
+          <label data-private-switch className="ml-auto flex items-center gap-2 text-xs text-zinc-300">
+            <PrivateIcon className="h-4 w-4" />
+            {t('features.private.switch', 'Private')}
+            <Switch checked={isPrivate} disabled={submitMutation.isPending} onCheckedChange={setIsPrivate}
+              aria-label={t('features.private.switchLabel', 'Private: only you and the team see it')} />
+          </label>
+          <Button type="button" variant="glass" disabled={!description.trim() || submitMutation.isPending} onClick={handleSubmit}>
             {submitMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
             {t('features.promptPost', 'Post prompt')}
           </Button>
         </div>
+        {isPrivate && <p data-private-hint className="mt-2 text-[11px] text-zinc-400">{t('features.private.hint', 'Only you and the team will see it. Make it public on Build whenever you want.')}</p>}
       </div>
       <div className="flex justify-between gap-3 mt-2 text-[11px] text-zinc-500">
         <span>{description.length}/{FEATURE_PROMPT_MAX_LENGTH}</span><span className="hidden sm:inline">{t('features.promptShortcut', 'Ctrl / ⌘ + Enter to post')}</span>
@@ -1091,6 +1128,7 @@ export default function FeaturesPage() {
   }, [searchParams, setSearchParams, handleSubmitClick, navigate, pathname, hash, state]);
 
   const { data: featuresData, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useFeatureRequests(sort, listCategory, search, authorWallet);
+  const { data: privateData } = usePrivateFeatureRequests();
   const allFeatures = useMemo(() => featuresData?.pages.flat() ?? [], [featuresData]);
   const { data: shippedFeatures, isLoading: isLoadingShipped, isLoadingError: isShippedLoadError, refetch: refetchShipped } = useShippedFeatures(authorWallet);
   const { data: inProgressFeatures, isLoading: isLoadingInProgress, isError: isErrorInProgress, refetch: refetchInProgress } = useInProgressFeatures(authorWallet);
@@ -1128,6 +1166,12 @@ export default function FeaturesPage() {
     [focusedId],
   );
   const features = useMemo(() => withoutFocused(allFeatures), [allFeatures, withoutFocused]);
+  // Private requests sit in their own section on Requests, never in the lists
+  // (row-level security keeps them out of every public read).
+  const privateRequests = useMemo(
+    () => withoutFocused(privateData).filter((row) => !authorWallet || row.author_wallet_address.toLowerCase() === authorWallet.toLowerCase()),
+    [privateData, withoutFocused, authorWallet],
+  );
 
   // Shipped and Shipping arrive as whole arrays rather than a paged query, so
   // the search box and category chips have to filter them here. Wiring the term
@@ -1440,6 +1484,25 @@ export default function FeaturesPage() {
       <div hidden={activeTab !== 'requests' || showNotFeasible}>
         <PromptComposer initialCategory={initialCategory} focusRequest={composerFocus} onPosted={() => { setCategory('all'); setSearchInput(''); setSort('newest'); }} />
         {!isFiltering && <TopBuildersCard compact />}
+        {privateRequests.length > 0 && (
+          <section data-private-requests aria-label={t('features.private.sectionTitle', 'Private')} className="mb-3 space-y-3">
+            <h2 className="flex items-center gap-2 px-1 text-sm font-semibold text-white">
+              <PrivateIcon className="h-4 w-4" />
+              {t('features.private.sectionTitle', 'Private')}
+            </h2>
+            {privateRequests.map((feature) => (
+              <SharedTranslationProvider key={feature.id}>
+                <FeatureCard
+                  feature={feature}
+                  authorDisplayName={authorProfiles[feature.author_wallet_address]?.displayName}
+                  currentVote={userVotes?.[feature.id]}
+                  onVote={handleVote}
+                  voteDisabled={voteMutation.isPending}
+                />
+              </SharedTranslationProvider>
+            ))}
+          </section>
+        )}
       </div>
       {/* Keep the linked request and its comment in the matching status section. */}
       {focusedRequest && showFocusedRequest && (
