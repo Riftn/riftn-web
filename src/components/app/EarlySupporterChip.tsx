@@ -2,8 +2,9 @@
  * Early supporter badge
  * =====================
  * Beside the name on a profile, for anyone with at least one request on the
- * Requests board that shipped (Requests 4dbc2296). Tapping it opens their
- * latest shipped request.
+ * Requests board that shipped (Requests 4dbc2296). Tapping it slides out
+ * what it means (Requests f4227ed5: a bare icon that jumped to Build made no
+ * sense); tapping that line opens their latest shipped request.
  *
  * It used to be a grey "Early supporter" text chip; it is now one special
  * badge right by the name's badge, in the look the poster sent (Requests
@@ -16,7 +17,7 @@
  * @module components/app/EarlySupporterChip
  */
 
-import { useId, type CSSProperties } from 'react';
+import { useId, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useEarlyAccess, useEarlySupporter } from '@/hooks/use-early-access';
@@ -37,6 +38,7 @@ export function EarlySupporterChip({ address, username, className }: EarlySuppor
   const { t } = useTranslation();
   const open = useEarlyAccess(EARLY_SUPPORTER_REQUEST_ID, EARLY_SUPPORTER_OPEN_BY);
   const { data } = useEarlySupporter(address, username, open);
+  const [shown, setShown] = useState(false);
 
   if (!open || !data || data.shipped < 1) return null;
 
@@ -46,19 +48,30 @@ export function EarlySupporterChip({ address, username, className }: EarlySuppor
   });
 
   return (
-    <Link
-      to={data.latestId ? `/build?feature=${data.latestId}` : '/build'}
+    <span
       data-early-supporter-chip
-      title={title}
-      aria-label={title}
-      className={cn(
-        'inline-flex h-8 flex-none items-center rounded-lg',
-        'transition-transform duration-200 active:scale-[0.97]',
-        className,
-      )}
+      className={cn('inline-flex h-8 flex-none items-center rounded-lg text-[13px] font-semibold leading-none', className)}
+      style={{ '--bm-c': '200 90 240' } as CSSProperties}
     >
-      <EarlySupporterBadgeArt size={22} />
-    </Link>
+      <button
+        type="button"
+        aria-label={title}
+        aria-expanded={shown}
+        title={title}
+        onClick={() => setShown(v => !v)}
+        className="inline-flex h-8 items-center rounded-lg transition-transform duration-200 active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/60"
+      >
+        <EarlySupporterBadgeArt size={22} />
+      </button>
+      <Link
+        to={data.latestId ? `/build?feature=${data.latestId}` : '/build'}
+        tabIndex={shown ? 0 : -1}
+        aria-hidden={!shown}
+        className="bm-cat-label hover:underline"
+      >
+        {title}
+      </Link>
+    </span>
   );
 }
 

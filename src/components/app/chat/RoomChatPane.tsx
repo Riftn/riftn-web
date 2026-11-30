@@ -23,6 +23,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { ChatBackgroundEditor, ChatBackgroundLayer } from '@/components/app/chat/ChatBackground';
 
 import { formatCount } from '@/lib/format-count';
+import { typingLine, useRoomTypers } from '@/lib/community-typing';
 export function RoomChatPane({ community, onBack }: { community: Community; onBack: () => void }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -33,7 +34,9 @@ export function RoomChatPane({ community, onBack }: { community: Community; onBa
   const KindIcon = kind === 'channel' ? Megaphone : Users;
   const pageUrl = `/app/communities/${community.slug}`;
   // Your own photo behind this chat. Only you see it.
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, walletAddress } = useAuth();
+  // "Araf is typing…" in place of the member count while someone types.
+  const typingText = typingLine(useRoomTypers(community.id, walletAddress), t);
   const { byId: chatPrefs, update: updateChatPref } = useChatPrefs();
   const prefId = roomChatId(community.id);
   const background = chatPrefs.get(prefId)?.background ?? null;
@@ -62,8 +65,8 @@ export function RoomChatPane({ community, onBack }: { community: Community; onBa
           </span>
           <span className="min-w-0">
             <span className="block truncate font-semibold text-white">{community.name}</span>
-            <span className="block truncate text-xs text-zinc-500">
-              {t('communities.chat.paneMembers', { defaultValue: '{{formattedCount}} members', count: community.member_count ?? 0, formattedCount: formatCount(community.member_count ?? 0) })}
+            <span className="block truncate text-xs text-zinc-500" data-group-typing={typingText ? '' : undefined} aria-live="polite">
+              {typingText ?? t('communities.chat.paneMembers', { defaultValue: '{{formattedCount}} members', count: community.member_count ?? 0, formattedCount: formatCount(community.member_count ?? 0) })}
             </span>
           </span>
         </button>
@@ -100,6 +103,7 @@ export function RoomChatPane({ community, onBack }: { community: Community; onBa
           isMember={isMember}
           membershipLoading={isMembershipLoading(membershipQuery)}
           onJoin={() => navigate(`${pageUrl}?tab=chat`)}
+          typingInHeader
         />
       </div>
       <ChatBackgroundEditor
