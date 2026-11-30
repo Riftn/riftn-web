@@ -792,6 +792,7 @@ function AppContent() {
           <Route path="/arcade/sillycoin" element={<Suspense fallback={<PageLoader />}><ArcadeSillyCoinPage /></Suspense>} />
           <Route path="/arcade/streamwich" element={<Suspense fallback={<PageLoader />}><ArcadeStreamWichPage /></Suspense>} />
           <Route path="/arcade/playcoins" element={<Navigate to="/app/playcoins" replace />} />
+          <Route path="/playcoins" element={<Navigate to="/app/playcoins" replace />} />
           <Route path="/arcade/playcoins/:symbol" element={<Suspense fallback={<PageLoader />}><ArcadePlayCoinPage /></Suspense>} />
           <Route path="/arcade/gratitude" element={<Suspense fallback={<PageLoader />}><ArcadeGratitudePage /></Suspense>} />
           <Route path="/arcade/spend" element={<Suspense fallback={<PageLoader />}><ArcadeSpendPage /></Suspense>} />
