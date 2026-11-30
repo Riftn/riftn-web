@@ -74,7 +74,6 @@ import { BadgeMuseumSetting } from '@/components/app/settings/BadgeMuseumSetting
 import { ProfileSongSetting } from '@/components/app/settings/ProfileSongSetting';
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
-import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { SettingDrawerSelect } from '@/components/app/settings/SettingDrawerSelect';
@@ -310,6 +309,8 @@ import { MutedNotificationAccounts } from '@/components/app/settings/MutedNotifi
 import { AccountTypeSetting } from '@/components/app/settings/AccountTypeSetting';
 import { ProfileFieldsSetting } from '@/components/app/settings/ProfileFieldsSetting';
 import { ProfileExperienceSetting } from '@/components/app/settings/ProfileExperienceSetting';
+import { AutoSaveStatus } from '@/components/app/settings/AutoSaveStatus';
+import { useAutoSave, AUTO_SAVE_TYPING_MS } from '@/hooks/use-auto-save';
 import { FediverseHandleSetting } from '@/components/app/settings/FediverseHandleSetting';
 import { SignedFollowsSetting } from '@/components/app/settings/SignedFollowsSetting';
 import { ConnectedAppsSetting } from '@/components/app/settings/ConnectedAppsSetting';
@@ -767,23 +768,6 @@ function ProfileSettings() {
     return () => { cancelled = true; };
   }, [debouncedUsername, originalValues.username]);
 
-  const hasChanges = 
-    displayName !== originalValues.displayName ||
-    username !== originalValues.username ||
-    bio !== originalValues.bio ||
-    publicTimeZone !== originalValues.publicTimeZone ||
-    twitterLink !== originalValues.twitterLink ||
-    discordLink !== originalValues.discordLink ||
-    instagramLink !== originalValues.instagramLink ||
-    tiktokLink !== originalValues.tiktokLink ||
-    youtubeLink !== originalValues.youtubeLink ||
-    telegramLink !== originalValues.telegramLink ||
-    facebookLink !== originalValues.facebookLink ||
-    !!avatarFile ||
-    !!coverFile ||
-    removeAvatar ||
-    removeCover;
-
   // A changed username must be positively cleared before Save unlocks. The old
   // gate was `usernameAvailable !== false`, which passes while it is still null
   // — and it is null for the whole 500ms debounce window, so typing a name and
@@ -798,7 +782,36 @@ function ProfileSettings() {
       !isCheckingUsername &&
       usernameAvailable === true &&
       !isReservedUsername(username));
-  const canSave = hasChanges && usernameCleared;
+  // Saved on their own: typing 5 s after the last key, a picture, banner or
+  // switch straight away. A username still being checked (or taken) is left
+  // out until it clears, and everything else still saves.
+  const usernameSavable = usernameChanged && usernameCleared;
+  const latestRef = useRef({ twitterLink, discordLink, instagramLink, tiktokLink, youtubeLink, telegramLink, facebookLink, avatarFile, coverFile, removeAvatar, removeCover });
+  latestRef.current = { twitterLink, discordLink, instagramLink, tiktokLink, youtubeLink, telegramLink, facebookLink, avatarFile, coverFile, removeAvatar, removeCover };
+  const fileKey = (file?: File) => (file ? `${file.name}:${file.size}:${file.lastModified}` : '');
+  const pickKey = JSON.stringify([fileKey(avatarFile), fileKey(coverFile), removeAvatar, removeCover, publicTimeZone]);
+  const lastPickKeyRef = useRef(pickKey);
+  const pickChanged = lastPickKeyRef.current !== pickKey;
+  useEffect(() => { lastPickKeyRef.current = pickKey; });
+  const otherChanges =
+    displayName !== originalValues.displayName ||
+    bio !== originalValues.bio ||
+    publicTimeZone !== originalValues.publicTimeZone ||
+    twitterLink !== originalValues.twitterLink ||
+    discordLink !== originalValues.discordLink ||
+    instagramLink !== originalValues.instagramLink ||
+    tiktokLink !== originalValues.tiktokLink ||
+    youtubeLink !== originalValues.youtubeLink ||
+    telegramLink !== originalValues.telegramLink ||
+    facebookLink !== originalValues.facebookLink ||
+    !!avatarFile ||
+    !!coverFile ||
+    removeAvatar ||
+    removeCover;
+  const savableChanges = otherChanges || usernameSavable;
+  const pendingKey = savableChanges
+    ? JSON.stringify([displayName, usernameSavable ? username : null, bio, twitterLink, discordLink, instagramLink, tiktokLink, youtubeLink, telegramLink, facebookLink, pickKey])
+    : null;
   
   const updateMutation = useMutation({
     mutationFn: async (data: UpdateProfileData) => {
@@ -810,9 +823,6 @@ function ProfileSettings() {
       return updateProfile(data);
     },
     onSuccess: async (_result, variables) => {
-      console.log('[Settings] updateProfile result:', JSON.stringify(_result));
-      console.log('[Settings] Had avatarImg:', !!variables.avatarImg, 'Had coverImg:', !!variables.coverImg);
-      toast.success(t('settings.profileUpdated'));
       
       // Bump CDN cache-bust for this address so future renders force a fresh fetch
       if ((variables.avatarImg || variables.coverImg) && authUser?.address) {
@@ -851,10 +861,12 @@ function ProfileSettings() {
       const savedAvatarPreview = variables.avatarImg ? avatarPreview : null;
       const savedCoverPreview = variables.coverImg ? coverPreview : null;
 
-      setAvatarFile(undefined);
-      setCoverFile(undefined);
-      setRemoveAvatar(false);
-      setRemoveCover(false);
+      // Only what this save carried: a picture picked while it was on the way
+      // is still waiting for the next one.
+      setAvatarFile((cur) => (cur === variables.avatarImg ? undefined : cur));
+      setCoverFile((cur) => (cur === variables.coverImg ? undefined : cur));
+      if (variables.removeAvatar) setRemoveAvatar(false);
+      if (variables.removeCover) setRemoveCover(false);
       if (variables.removeAvatar || variables.removeCover) {
         if (authUser?.address) bumpProfileImageVersion(authUser.address);
         const own = authUser?.address?.toLowerCase();
@@ -870,7 +882,7 @@ function ProfileSettings() {
       }
 
       // Reset file inputs so re-selecting the same file triggers onChange
-      if (avatarInputRef.current) avatarInputRef.current.value = '';
+      if (variables.avatarImg && avatarInputRef.current) avatarInputRef.current.value = '';
 
       await refreshUser();
       // Re-apply optimistic avatar/cover to AuthContext user (sidebar, navbar, etc.)
@@ -902,13 +914,16 @@ function ProfileSettings() {
           facebookLink: (refreshedRaw.facebookLink as string) || refreshedCustoms?.facebookLink || '',
         };
         setOriginalValues(newOriginals);
-        setTwitterLink(newOriginals.twitterLink);
-        setDiscordLink(newOriginals.discordLink);
-        setInstagramLink(newOriginals.instagramLink);
-        setTiktokLink(newOriginals.tiktokLink);
-        setYoutubeLink(newOriginals.youtubeLink);
-        setTelegramLink(newOriginals.telegramLink);
-        setFacebookLink(newOriginals.facebookLink);
+        // Show the link as the server stored it, unless it was typed over
+        // while this save was on the way.
+        const now = latestRef.current;
+        if (now.twitterLink === variables.twitterLink) setTwitterLink(newOriginals.twitterLink);
+        if (now.discordLink === variables.discordLink) setDiscordLink(newOriginals.discordLink);
+        if (now.instagramLink === variables.instagramLink) setInstagramLink(newOriginals.instagramLink);
+        if (now.tiktokLink === variables.tiktokLink) setTiktokLink(newOriginals.tiktokLink);
+        if (now.youtubeLink === variables.youtubeLink) setYoutubeLink(newOriginals.youtubeLink);
+        if (now.telegramLink === variables.telegramLink) setTelegramLink(newOriginals.telegramLink);
+        if (now.facebookLink === variables.facebookLink) setFacebookLink(newOriginals.facebookLink);
       }
       queryClient.invalidateQueries({ queryKey: ['dehub-user-content'] });
 
@@ -937,6 +952,12 @@ function ProfileSettings() {
     onError: (error: Error) => {
       toast.error(error.message || t('settings.failedUpdateProfile'));
     },
+  });
+
+  const autoSave = useAutoSave({
+    pendingKey,
+    delay: pickChanged ? 0 : AUTO_SAVE_TYPING_MS,
+    save: () => saveProfileNow(),
   });
   
   // Preview state holds either the server URL or a local blob: URL — revoke
@@ -998,32 +1019,17 @@ function ProfileSettings() {
     },
   });
 
-  const handleSave = () => {
-    if (usernameAvailable === false) {
-      toast.error(
-        isReservedUsername(username)
-          ? 'This username is reserved'
-          : t('settings.usernameTaken') || 'Username is already taken'
-      );
-      return;
-    }
-    if (isCheckingUsername) {
-      toast.error(_copy("copy.524bd0bb22d8", { defaultValue: "Please wait, checking username availability..." }));
-      return;
-    }
-    if (usernameChanged && isReservedUsername(username)) {
-      toast.error(_copy("copy.71bfd7fdb453", { defaultValue: "This username is reserved" }));
-      return;
-    }
+  const saveProfileNow = async (): Promise<boolean> => {
     const data: UpdateProfileData = {};
 
-    if (displayName) data.displayName = displayName;
-    // Only send the username when it actually changed. It used to go on every
-    // save, which meant any user already holding a now-reserved name (the real
-    // `admin` / `explore` / `creators` / `wallet` / `blog` accounts among them)
-    // would be refused by the guard in updateProfile while editing their bio.
-    if (username && usernameChanged) data.username = username;
-    if (bio) data.aboutMe = bio;
+    if (displayName && displayName !== originalValues.displayName) data.displayName = displayName;
+    // Only send the username when it changed AND has cleared the checks. It
+    // used to go on every save, which meant any user already holding a
+    // now-reserved name would be refused by the guard in updateProfile while
+    // editing their bio. A name still being checked waits for the next save.
+    if (username && usernameSavable) data.username = username;
+    // Sent when changed, empty too, so clearing the bio sticks.
+    if (bio !== originalValues.bio) data.aboutMe = bio;
     if (publicTimeZone !== originalValues.publicTimeZone) {
       // The server replaces the whole blob, so carry every other saved
       // setting (account type, follow visibility, ...) along with this one.
@@ -1049,21 +1055,25 @@ function ProfileSettings() {
     if (coverFile) data.coverImg = coverFile;
     if (removeAvatar && !avatarFile) data.removeAvatar = true;
     if (removeCover && !coverFile) data.removeCover = true;
-    
-    updateMutation.mutate(data, { onSuccess: () => {
-        if (data.displayName !== undefined) setDisplayName.complete(displayName, displayName);
-        if (data.username !== undefined) setUsername.complete(username, username);
-        if (data.aboutMe !== undefined) setBio.complete(bio, bio);
-        setTwitterLink.complete(twitterLink, twitterLink);
-        setDiscordLink.complete(discordLink, discordLink);
-        setInstagramLink.complete(instagramLink, instagramLink);
-        setTiktokLink.complete(tiktokLink, tiktokLink);
-        setYoutubeLink.complete(youtubeLink, youtubeLink);
-        setTelegramLink.complete(telegramLink, telegramLink);
-        setFacebookLink.complete(facebookLink, facebookLink);
-      } });
+
+    try {
+      await updateMutation.mutateAsync(data);
+    } catch {
+      return false;
+    }
+    if (data.displayName !== undefined) setDisplayName.complete(data.displayName, data.displayName);
+    if (data.username !== undefined) setUsername.complete(data.username, data.username);
+    if (data.aboutMe !== undefined) setBio.complete(data.aboutMe, data.aboutMe);
+    setTwitterLink.complete(data.twitterLink, data.twitterLink);
+    setDiscordLink.complete(data.discordLink, data.discordLink);
+    setInstagramLink.complete(data.instagramLink, data.instagramLink);
+    setTiktokLink.complete(data.tiktokLink, data.tiktokLink);
+    setYoutubeLink.complete(data.youtubeLink, data.youtubeLink);
+    setTelegramLink.complete(data.telegramLink, data.telegramLink);
+    setFacebookLink.complete(data.facebookLink, data.facebookLink);
+    return true;
   };
-  
+
   // Only block the form on the first-ever load — cached tab returns render
   // instantly. On a load ERROR, fall through and render the (empty) form
   // instead of spinning forever; the error toast above already fired.
@@ -1080,19 +1090,7 @@ function ProfileSettings() {
           <User className="w-5 h-5 text-zinc-400" />
           <h2 className="text-lg font-semibold text-white">{t('settings.profileSettings')}</h2>
         </div>
-        <LiquidGlassBubble2
-          label={t('settings.save', 'Save')}
-          icon={<Save className="w-4 h-4" />}
-          onClick={handleSave}
-          loading={updateMutation.isPending}
-          loadingLabel={t('settings.saving', 'Saving...')}
-          disabled={!canSave}
-          width="auto"
-          height="36px"
-          className={cn(
-            hasChanges ? 'opacity-100' : 'opacity-0 pointer-events-none'
-          )}
-        />
+        <AutoSaveStatus status={autoSave.status} onRetry={autoSave.retry} />
       </div>
 
       {/* Cover Image */}

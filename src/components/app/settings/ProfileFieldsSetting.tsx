@@ -28,7 +28,9 @@ import {
   type ProfileFieldPresetId,
 } from '@/lib/profile-field-presets';
 import { PROFILE_FIELD_ICONS } from '@/components/app/profile/profileFieldIcons';
-import { SETTINGS_HEADING_CLASS, SETTINGS_INLINE_ACTION_CLASS } from './SettingsRow';
+import { SETTINGS_HEADING_CLASS } from './SettingsRow';
+import { AutoSaveStatus } from './AutoSaveStatus';
+import { useAutoSave, AUTO_SAVE_TYPING_MS } from '@/hooks/use-auto-save';
 
 export const MAX_PROFILE_FIELDS = 4;
 
@@ -80,54 +82,73 @@ export function ProfileFieldsSetting() {
   const stored: ProfileField[] = Array.isArray(user?.profileFields) ? user.profileFields : [];
   const storedKey = JSON.stringify(stored);
   const [rows, setRows] = useState<FieldRow[]>(() => stored.slice(0, MAX_PROFILE_FIELDS).map(rowOf));
-  const [saving, setSaving] = useState(false);
+  // Set when the rows were changed here and not yet matched by a save, so a
+  // fresh copy of the account (after any save) never wipes what is typed.
+  const touchedRef = useRef(false);
 
   // Pick up the stored fields once the account has loaded (or after a save).
   useEffect(() => {
-    setRows(stored.slice(0, MAX_PROFILE_FIELDS).map(rowOf));
+    setRows((prev) =>
+      !touchedRef.current || keyOf(prev.map(rowToField)) === keyOf(stored)
+        ? stored.slice(0, MAX_PROFILE_FIELDS).map(rowOf)
+        : prev,
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storedKey]);
 
-  const dirty = keyOf(rows.map(rowToField)) !== keyOf(stored);
+  const rowsKey = keyOf(rows.map(rowToField));
+  const rowsKeyRef = useRef(rowsKey);
+  rowsKeyRef.current = rowsKey;
+  const dirty = rowsKey !== keyOf(stored);
+  // A custom row needs its label before it can go; it shows the hint inline.
+  const missingLabel = rows.some((r) => r.preset === 'custom' && r.value.trim() && !r.name.trim());
   const username = String(user?.username || user?.address || '').replace(/^@/, '');
 
-  const handleSave = async () => {
-    if (rows.some((r) => r.preset === 'custom' && r.value.trim() && !r.name.trim())) {
-      toast.error(t('profileFields.needsLabel', 'Give each custom field a label'));
-      return;
-    }
-    setSaving(true);
-    try {
-      const { saveProfileFields } = await import('@/lib/api/dehub/profile-fields');
-      const saved = await saveProfileFields(rows.map(rowToField).filter((f): f is { name: string; value: string } => !!f));
-      patchUser?.({ profileFields: saved } as Parameters<NonNullable<typeof patchUser>>[0]);
-      setRows(saved.map(rowOf));
-      // The profile page reads its own copy of the account; refresh it so the
-      // change (or the removal) shows there straight away.
-      void queryClient.invalidateQueries({ queryKey: ['dehub-profile'] });
-      toast.success(t('profileFields.saved'));
-    } catch (error) {
-      toast.error((error as Error)?.message || t('profileFields.failed'));
-    } finally {
-      setSaving(false);
-    }
-  };
+  // Saves on its own, 5 s after the last change. The server checks each link
+  // for its rel="me" on save, so the tick follows once it has gone.
+  const autoSave = useAutoSave({
+    pendingKey: dirty && !missingLabel ? rowsKey : null,
+    delay: AUTO_SAVE_TYPING_MS,
+    save: async () => {
+      const sent = rowsKey;
+      try {
+        const { saveProfileFields } = await import('@/lib/api/dehub/profile-fields');
+        const saved = await saveProfileFields(rows.map(rowToField).filter((f): f is { name: string; value: string } => !!f));
+        if (rowsKeyRef.current === sent) {
+          touchedRef.current = false;
+          setRows(saved.map(rowOf));
+        }
+        patchUser?.({ profileFields: saved } as Parameters<NonNullable<typeof patchUser>>[0]);
+        // The profile page reads its own copy of the account; refresh it so the
+        // change (or the removal) shows there straight away.
+        void queryClient.invalidateQueries({ queryKey: ['dehub-profile'] });
+        return true;
+      } catch (error) {
+        toast.error((error as Error)?.message || t('profileFields.failed'));
+        return false;
+      }
+    },
+  });
 
   return (
-    <div data-setting-anchor="profile-fields">
+    <div data-setting-anchor="profile-fields" className="relative">
       <h3 className={SETTINGS_HEADING_CLASS}>{t('profileFields.title')}</h3>
+      <AutoSaveStatus status={autoSave.status} onRetry={autoSave.retry} className="absolute right-0 top-0 h-6" />
       <p className="-mt-2 mb-4 text-xs text-zinc-500">{t('profileFields.descriptionPresets', 'Add a website, pronouns or anything else. Links show with your socials.')}</p>
-      <ProfileFieldsEditor rows={rows} onChange={setRows} username={username} />
-      {dirty && (
-        <Button
-          type="button"
-          className={cn(SETTINGS_INLINE_ACTION_CLASS, 'mt-4')}
-          onClick={() => void handleSave()}
-          loading={saving}
-        >
-          {t('profileFields.save')}
-        </Button>
+      <ProfileFieldsEditor
+        rows={rows}
+        onChange={(next) => {
+          touchedRef.current = true;
+          setRows(next);
+        }}
+        username={username}
+      />
+      {missingLabel && (
+        <p role="alert" className="mt-2 text-xs text-red-400">
+          {t('profileFields.needsLabel', 'Give each custom field a label')}
+        </p>
       )}
+
     </div>
   );
 }
