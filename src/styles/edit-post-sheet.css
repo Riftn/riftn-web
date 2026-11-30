@@ -1,0 +1,146 @@
+/* Edit post on phones (src/components/app/modals/EditPostSheet.tsx)
+   ==================================================================
+   A tall sheet with tabs. Inside it each tab is one list edge to edge between
+   hairlines, with no boxes. The same field markup draws boxed in the desktop
+   drawer; everything here is keyed on the sheet so desktop is untouched.
+   The theme sheets paint every button and field inside a dialog as a glass
+   control at a high specificity; the :not(#_) chains lift these over them. */
+
+/* Motion: the sheet slides, the scrim fades. */
+[data-edit-post-sheet] {
+  transform: translateY(100%);
+  transition: transform 200ms cubic-bezier(0.4, 0, 1, 1);
+  will-change: transform;
+}
+[data-edit-post-scrim] {
+  opacity: 0;
+  transition: opacity 200ms ease-in;
+}
+[data-edit-post-root][data-shown='true'] [data-edit-post-sheet] {
+  transform: none;
+  transition: transform 280ms cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+[data-edit-post-root][data-shown='true'] [data-edit-post-scrim] {
+  opacity: 1;
+  transition: opacity 280ms ease-out;
+}
+[data-edit-post-sheet] [data-ep-panel] { animation: ep-panel-in 160ms ease-out; }
+@keyframes ep-panel-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-edit-post-sheet],
+  [data-edit-post-scrim],
+  [data-edit-post-root][data-shown='true'] :is([data-edit-post-sheet], [data-edit-post-scrim]) { transition: none; }
+  [data-edit-post-sheet] [data-ep-panel] { animation: none; }
+}
+
+/* Tabs: one segmented control in the kit's chip colours. */
+html[data-theme] [data-edit-post-sheet] [data-ep-tabs]:not(#_) { background: var(--kit-chip-bg); }
+html[data-theme='minimal'] [data-edit-post-sheet] [data-ep-tabs]:not(#_) { box-shadow: inset 0 0 0 1px var(--kit-hairline); }
+html[data-theme] [data-edit-post-sheet] [data-ep-tabs] > button:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--kit-chip-ink) !important;
+  transition: background-color 150ms, color 150ms;
+}
+html[data-theme] [data-edit-post-sheet] [data-ep-tabs] > button[data-active='true']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  background: var(--kit-chip-active-bg) !important;
+  color: var(--kit-chip-active-ink) !important;
+}
+html[data-theme] [data-edit-post-sheet] [data-ep-close]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* The Cancel / Save bar under the list. */
+[data-edit-post-sheet] [data-ep-bar] { border-color: var(--kit-hairline); }
+[data-edit-post-sheet][data-keyboard='true'] [data-ep-bar] { padding-bottom: 10px; }
+html[data-theme] [data-edit-post-sheet] [data-ep-bar] > [data-kit-button='primary']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  /* The theme's accent, like the active tab: on the glass themes the plain
+     primary is the same glass as Cancel. */
+  background: var(--kit-chip-active-bg) !important;
+  color: var(--kit-chip-active-ink) !important;
+}
+
+/* Rows. */
+[data-edit-post-sheet] [data-ep-panel] > * { margin: 0; }
+[data-edit-post-sheet] [data-ep-media]:empty { display: none; }
+[data-edit-post-sheet] [data-ep-panel] > :is([data-ep-field], [data-ep-row], [data-ep-switch], [data-ep-choices], div:not([data-ep-field]):not([data-ep-row]):not([data-ep-switch]):not([data-ep-choices])) {
+  padding: 12px;
+  border-bottom: 1px solid var(--kit-hairline);
+}
+[data-edit-post-sheet] [data-ep-panel] > [data-ep-media] { border-bottom: 0; padding-bottom: 0; }
+[data-edit-post-sheet] [data-ep-panel] > [data-ep-choices] { border-bottom: 0; padding-bottom: 4px; }
+[data-edit-post-sheet] [data-ep-field] > * + * { margin-top: 4px; }
+[data-edit-post-sheet] :is([data-ep-field], [data-ep-choices]) > label {
+  display: block;
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--kit-chip-ink);
+}
+/* Switch rows read as their own title; the small heading above is dropped. */
+[data-edit-post-sheet] [data-ep-switch] > label { display: none; }
+
+/* Inputs sit on the sheet: no box, 16px so iPhone Safari does not zoom. */
+html[data-theme] [data-edit-post-sheet] [data-ep-field] :is(input:not([type='file']), textarea):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 2px 0 !important;
+  min-height: 0;
+  height: auto;
+  font-size: 16px;
+  line-height: 1.45;
+}
+html[data-theme] [data-edit-post-sheet] [data-ep-field] textarea:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { min-height: 96px; resize: none; }
+[data-edit-post-sheet] [data-ep-field] :is(input, textarea):focus-visible { outline: none; }
+
+/* Choice chips (who can see, reply, quote). */
+[data-edit-post-sheet] [data-ep-chips] { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+html[data-theme] [data-edit-post-sheet] [data-ep-chips] > [data-kit-chip]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  height: 2rem;
+  background: var(--kit-chip-bg) !important;
+  background-image: none !important;
+  color: var(--kit-chip-ink) !important;
+  border: 0 !important;
+  box-shadow: inset 0 0 0 1px var(--kit-hairline) !important;
+  border-radius: 8px !important;
+}
+html[data-theme] [data-edit-post-sheet] [data-ep-chips] > [data-kit-chip][data-active='true']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  background: var(--kit-chip-active-bg) !important;
+  color: var(--kit-chip-active-ink) !important;
+  box-shadow: none !important;
+}
+
+/* Choice rows that stay as menus (stitches, reactions): label left, value right. */
+[data-edit-post-sheet] [data-ep-row] { min-height: 48px; }
+[data-edit-post-sheet] [data-ep-row] > label { font-size: 14px; font-weight: 500; color: inherit; }
+html[data-theme] [data-edit-post-sheet] [data-ep-panel] select:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 6px 0 6px 8px;
+  font-size: 14px;
+  color: var(--kit-chip-ink);
+  text-align: right;
+  text-align-last: right;
+}
+
+/* Switch rows and the replace-file row: the boxed buttons become plain rows. */
+html[data-theme] [data-edit-post-sheet] :is([data-ep-switch] > button, [data-ep-field] > button[type='button']:not(#_)):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 4px 0 !important;
+}
+html[data-theme] [data-edit-post-sheet] [data-ep-bar] > [data-kit-button='quiet']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  color: var(--kit-chip-ink) !important;
+}
