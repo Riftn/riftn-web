@@ -204,6 +204,8 @@ import { SignedFollowsSetting } from '@/components/app/settings/SignedFollowsSet
 import { ProfileLinksPill } from '@/components/app/profile/ProfileSocialLinks';
 import { ProfileFieldsList } from '@/components/app/profile/ProfileFieldsList';
 import { ProfileFieldsEditor, type FieldRow } from '@/components/app/settings/ProfileFieldsSetting';
+import { ExperienceFormSheet, ExperienceList } from '@/components/app/settings/ProfileExperienceSetting';
+import { ProfileExperience } from '@/components/app/profile/ProfileExperience';
 import type { SuggestedAccount } from '@/lib/api/dehub';
 import { NAV_ITEMS } from '@/constants/app.constants';
 import { filterNavItems } from '@/components/app/navigation/nav-search';
@@ -874,6 +876,25 @@ function ProfileSongGallery() {
     <section data-profile-song-gallery className="mb-5 max-w-[420px] space-y-3 rounded-2xl border border-white/10 bg-background/80 p-4">
       <h2 className="text-lg font-semibold">Profile song</h2>
       <ProfileSongRow song={song} isOwn={false} autoStart={false} />
+    </section>
+  );
+}
+
+/** ?experience=1 — the jobs line under a bio, the settings list, and (=form) the add sheet. */
+function ExperienceGallery({ mode }: { mode: string | null }) {
+  const { i18n } = useTranslation();
+  const list = [
+    { company: 'Ant Soccer', title: 'CEO', start: '2023-04', end: null, logo: '/apple-touch-icon.png', account: '0x' + 'a'.repeat(40), accountUsername: 'antsoccergame' },
+    { company: 'Riftn', title: 'Community lead', start: '2021-02', end: '2023-03', logo: '/dehub-icon.png', account: null, accountUsername: null },
+    { company: 'Karınca Traders', title: 'Founder', start: '2018-06', end: '2021-01', logo: null, account: null, accountUsername: null },
+  ];
+  return (
+    <section data-experience-gallery className="mb-5 max-w-[420px] space-y-4 p-1">
+      <h2 className="text-lg font-semibold">Experience</h2>
+      <ProfileExperience experience={list} className="mt-0" />
+      <ExperienceList list={list} locale={i18n.language || 'en'} onOpen={() => {}} onRemove={() => {}} />
+      {mode === 'form' && <ExperienceFormSheet initial={list[0]} saving={false} onClose={() => {}} onSave={() => {}} onRemove={() => {}} />}
+      {mode === 'new' && <ExperienceFormSheet initial={null} saving={false} onClose={() => {}} onSave={() => {}} />}
     </section>
   );
 }
@@ -2726,6 +2747,7 @@ export default function StateGalleryPage() {
         {params.get('sounds') === '1' && <SoundsGallery step={params.get('soundstep')} library={params.get('library')} free={params.get('free') === '1'} />}
         {params.get('profilesong') === '1' && <ProfileSongGallery />}
         {params.get('tallvideos') === '1' && <TallVideosGallery />}
+        {params.get('experience') && <ExperienceGallery mode={params.get('experience')} />}
         {params.get('thread') === '1' && <AuthorThreadGallery />}
         {params.get('coauthors') && <CoAuthorsGallery mode={params.get('coauthors')} />}
         {params.get('bold') && <BoldTextGallery />}

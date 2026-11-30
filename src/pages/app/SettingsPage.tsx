@@ -306,6 +306,7 @@ import { NotificationFiltersSetting } from '@/components/app/settings/Notificati
 import { MutedNotificationAccounts } from '@/components/app/settings/MutedNotificationAccounts';
 import { AccountTypeSetting } from '@/components/app/settings/AccountTypeSetting';
 import { ProfileFieldsSetting } from '@/components/app/settings/ProfileFieldsSetting';
+import { ProfileExperienceSetting } from '@/components/app/settings/ProfileExperienceSetting';
 import { FediverseHandleSetting } from '@/components/app/settings/FediverseHandleSetting';
 import { SignedFollowsSetting } from '@/components/app/settings/SignedFollowsSetting';
 import { ConnectedAppsSetting } from '@/components/app/settings/ConnectedAppsSetting';
@@ -1226,6 +1227,9 @@ function ProfileSettings() {
 
       {/* Profile fields — label/value lines under the bio, links verified by rel="me" */}
       <ProfileFieldsSetting />
+
+      {/* Experience — jobs with company logos, shown as a strip under the bio */}
+      <ProfileExperienceSetting />
 
       <div className="flex items-center justify-between gap-4">
         <div>

@@ -45,6 +45,8 @@ export interface ProfileData {
    * link with `verifiedAt` was proven to link back to this profile by rel="me".
    */
   profileFields?: Array<{ name: string; value: string; verifiedAt?: string | null }>;
+  /** Jobs and company logos (riftn-backend src/profile-experience); read with readExperience. */
+  experience?: unknown;
   /**
    * The GitHub account this profile proved it owns by signing in to GitHub
    * (dehub-stream-backend src/github-link). Read only from the top-level
@@ -160,6 +162,7 @@ export function mapUserToProfile(user: DeHubUser): ProfileData {
     verified: user.isVerified || user.is_verified || false,
     bio: user.bio || user.aboutMe || '',
     profileFields: Array.isArray((user as any).profileFields) ? (user as any).profileFields : undefined,
+    experience: Array.isArray((user as any).experience) ? (user as any).experience : undefined,
     githubLogin: verifiedGithubLogin((user as { githubLogin?: unknown }).githubLogin),
     avatarUrl,
     coverUrl,
