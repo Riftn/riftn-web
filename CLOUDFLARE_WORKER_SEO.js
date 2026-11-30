@@ -3258,13 +3258,18 @@ function profileAddressOf(html) {
   return m ? m[1].toLowerCase() : '';
 }
 
-/** 'missing' only when the API answers 404 for the post; 'unknown' on a limit, error or timeout. */
+/** 'missing' only when the API answers 404 for the post; 'processing' when it
+ *  is a video that has not finished (or failed) encoding, which may still come
+ *  back; 'unknown' on a limit, error or timeout. */
 async function postLookupStatus(tokenId) {
   try {
     const res = await fetch(`https://api.dehub.io/api/nft_info/${encodeURIComponent(tokenId)}`, {
       signal: AbortSignal.timeout(5000),
     });
-    if (res.status === 404) return 'missing';
+    if (res.status === 404) {
+      const body = await res.json().catch(() => null);
+      return body && body.processing ? 'processing' : 'missing';
+    }
     if (!res.ok) return 'unknown';
     const data = await res.json();
     return data?.result || data?.tokenId ? 'found' : 'unknown';
@@ -6965,7 +6970,7 @@ async function handleRequest(request, env, ctx) {
     if (route === '/compare' && !requestedLocale(url)) {
       html = html.replace('</main>', comparisonHighlights() + '</main>');
     }
-    if (browserPublicDocument && (resp.status === 200 || resp.status === 404)) {
+    if (browserPublicDocument && (resp.status === 200 || resp.status === 404 || resp.status === 410)) {
       return withInitialPublicContent(await guardNext(), html, resp.status, isDocsDocument);
     }
     return new Response(html, {
@@ -8687,12 +8692,16 @@ async function handleRequest(request, env, ctx) {
     // real post missing. A 404 makes Google drop the page; only say it when
     // the API itself answers 404, otherwise ask the crawler to come back.
     const notFoundPostId = (ssrPath.match(/^\/app\/post\/(\d+)\/?$/) || [])[1];
-    if (looksNotFound && notFoundPostId && (await postLookupStatus(notFoundPostId)) !== 'missing') {
-      return entityUnavailable();
-    }
+    const postStatus = looksNotFound && notFoundPostId ? await postLookupStatus(notFoundPostId) : null;
+    // 'found' or 'unknown': the fn missed a post that is there (or may be).
+    if (postStatus === 'found' || postStatus === 'unknown') return entityUnavailable();
     if (looksNotFound) {
+      // A post the API confirms is gone (deleted or removed) is a 410, so
+      // search engines drop it on the first visit instead of re-checking a
+      // 404 for weeks. A video still encoding (or failed) and anything we
+      // could not confirm stay 404: those can still turn into a page.
       return guard(new Response(riftnFallbackCard(html), {
-        status: 404,
+        status: postStatus === 'missing' ? 410 : 404,
         headers: {
           'Content-Type': 'text/html; charset=utf-8',
           'Cache-Control': 'public, s-maxage=300',

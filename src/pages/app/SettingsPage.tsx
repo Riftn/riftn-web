@@ -38,6 +38,8 @@ import Wallet from "@/components/ui/cut-icons/wallet";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 import PieChart from "@/components/ui/cut-icons/fractions";
 import UserPlus from "@/components/ui/cut-icons/add-account";
+import TeamIcon from "@/components/ui/cut-icons/team";
+import { TeamSettings } from "@/components/app/settings/TeamSettings";
 import Check from "@/components/ui/cut-icons/check";
 import Copy from "@/components/ui/cut-icons/copy";
 import LogOut from "@/components/ui/cut-icons/sign-out";
@@ -275,6 +277,7 @@ const tabs = [
   { icon: Shield, value: 'privacy', label: "settings.privacy" },
   { icon: Eye, value: 'content', label: "settings.content" },
   { icon: MessageSquare, value: 'messages', label: "settings.messages" },
+  { icon: TeamIcon, value: 'team', label: "teamAccess.title" },
   { icon: Wallet, value: 'assets', label: "settings.assets" },
   { icon: Share2, value: 'multipost', label: "multiPost.tab" },
   { icon: Sparkles, value: 'skills', get label() { return _translateCopy("copy.626facc50d5a", { defaultValue: "settings.skills" }); } },
@@ -561,6 +564,7 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
         {activeTab === 'appearance' && <AppearanceSettings theme={theme} themeChoice={themeChoice} setTheme={setTheme} />}
         {activeTab === 'content' && <ContentSettings />}
         {activeTab === 'messages' && <MessagesSettings />}
+        {activeTab === 'team' && <TeamSettings />}
         {activeTab === 'assets' && <AssetsSettings />}
         {activeTab === 'multipost' && <MultiPostSettings />}
         {activeTab === 'skills' && <div data-setting-anchor="skills"><SkillsLibrary /></div>}
