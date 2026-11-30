@@ -6287,6 +6287,8 @@
     "createFailed": "تعذّر الإنشاء"
   },
   "fractions": {
+    "seeAll": "عرض الكل",
+    "signIn": "تسجيل الدخول",
     "create": "إنشاء",
     "createFraction": "جزء",
     "createFractionHint": "انشره وقسّمه إلى 1000 جزء",

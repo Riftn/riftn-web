@@ -6260,6 +6260,8 @@
     "createFailed": "No se pudo crear"
   },
   "fractions": {
+    "seeAll": "Ver todo",
+    "signIn": "Iniciar sesión",
     "create": "Crear",
     "createFraction": "Fracción",
     "createFractionHint": "Publícalo y divídelo en 1000 partes",

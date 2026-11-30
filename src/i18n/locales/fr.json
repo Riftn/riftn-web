@@ -6264,6 +6264,8 @@
     "createFailed": "Échec de la création"
   },
   "fractions": {
+    "seeAll": "Tout voir",
+    "signIn": "Se connecter",
     "create": "Créer",
     "createFraction": "Fraction",
     "createFractionHint": "Publie-le et divise-le en 1000 parts",
