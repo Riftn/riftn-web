@@ -19,7 +19,7 @@ html:is([data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data
 [data-moment-face='unseen'] > [data-moment-outline][data-close-friends] { box-shadow: 0 0 0 2px #22c55e; }
 [data-moment-face='seen'] > [data-moment-outline] { box-shadow: 0 0 0 2px rgb(161 161 170 / 0.6); }
 
-/* Profile headers: the live ring's shape and spin, white with a silver streak (ink on light themes). */
+/* Profile headers: the live ring's spin, white with a silver streak (ink on light themes), 3px thick with a 4px gap to the photo. */
 [data-moment-face] { --moment-orbit-base: #fff; --moment-orbit-silver: #c9ced6 301deg, #8f959e 326deg, #d7dbe1 339deg; }
 html:is([data-theme='light'], [data-system-tone='light']) [data-moment-face] {
   --moment-orbit-base: #18181b;
@@ -30,10 +30,10 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-moment-face] {
   --moment-orbit-silver: #4ade80 301deg, #bbf7d0 326deg, #4ade80 339deg;
 }
 [data-moment-face='unseen'] > [data-moment-outline][data-moment-orbit] {
-  inset: -3.5px;
-  padding: 1.5px;
+  inset: -7px;
+  padding: 3px;
   overflow: hidden;
-  border-radius: calc(var(--profile-avatar-radius, 12px) + 3.5px);
+  border-radius: calc(var(--profile-avatar-radius, 12px) + 7px);
   background: var(--moment-orbit-base);
   box-shadow: none;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
