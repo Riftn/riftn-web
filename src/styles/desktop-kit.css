@@ -242,6 +242,8 @@
   }
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)[data-theme='system'][data-system-tone='light'] [data-main-panel] [data-kit-body] :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), textarea) { background: rgb(255 255 255) !important; }
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'],[data-theme='jungle'])) [data-desktop-right-rail] [data-search-bento] input { background: none !important; box-shadow: none !important; }
+  /* A field typed straight onto the page (e.g. the NFT title) stays bare. */
+  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-main-panel] :is(input, textarea)[data-bare-field] { background: transparent !important; box-shadow: none !important; border-radius: 0 !important; }
 
   /* ---------- quiet controls ---------- */
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'],[data-theme='jungle'])) [data-explore-page] [data-no-swipe] > button,

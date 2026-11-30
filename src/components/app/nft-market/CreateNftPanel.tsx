@@ -328,18 +328,20 @@ export function CreateNftPanel({ onOpen, preview }: Props) {
                 value={name}
                 onChange={(e) => setName(e.target.value.slice(0, 120))}
                 disabled={busy}
+                data-bare-field
                 aria-label={t('nftCreate.name', { defaultValue: 'Title' })}
                 placeholder={t('nftCreate.namePlaceholder', { defaultValue: 'Name your NFT' })}
-                className="w-full box-border border-0 bg-transparent p-0 text-2xl font-bold leading-tight tracking-tight text-white placeholder:text-white/30 focus:outline-none"
+                className="w-full box-border !rounded-none !border-0 !bg-transparent !p-0 !shadow-none text-2xl font-bold leading-tight tracking-tight text-white placeholder:text-white/30 focus:outline-none"
               />
               <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value.slice(0, 2000))}
                 disabled={busy}
                 rows={1}
+                data-bare-field
                 aria-label={t('nftCreate.description', { defaultValue: 'Description (optional)' })}
                 placeholder={t('nftCreate.addDescription', { defaultValue: 'Add a description' })}
-                className="mt-1 w-full box-border resize-none border-0 bg-transparent p-0 text-[15px] text-white/70 placeholder:text-white/35 focus:outline-none"
+                className="mt-1 w-full box-border resize-none !rounded-none !border-0 !bg-transparent !p-0 !shadow-none text-[15px] text-white/70 placeholder:text-white/35 focus:outline-none"
               />
             </div>
           )}
@@ -405,11 +407,11 @@ export function CreateNftPanel({ onOpen, preview }: Props) {
                       className={cn('flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors disabled:opacity-60', on ? 'bg-white/10' : 'hover:bg-white/5')}
                     >
                       <img src={c.icon} alt="" className="h-6 w-6 shrink-0 rounded-md object-cover" />
-                      <span className="min-w-0 flex-1 truncate text-sm font-medium text-white">{c.name}</span>
+                      <span className="shrink-0 text-sm font-medium text-white">{c.name}</span>
                       {q?.isLoading && !preview ? (
-                        <span className="h-4 w-14 animate-pulse rounded bg-white/10" />
+                        <span className="ml-auto h-4 w-14 animate-pulse rounded bg-white/10" />
                       ) : (
-                        <span className="shrink-0 text-xs tabular-nums text-white/55">{rowCost ? rowCost.secondary : t('mintChain.priceUnavailable', { defaultValue: 'Price unavailable' })}</span>
+                        <span className="min-w-0 flex-1 truncate text-right text-xs tabular-nums text-white/55">{rowCost ? rowCost.secondary : t('mintChain.priceUnavailable', { defaultValue: 'Price unavailable' })}</span>
                       )}
                       <span className="flex w-5 shrink-0 justify-center">{on ? <Check className="h-4 w-4 text-white" /> : null}</span>
                     </button>
