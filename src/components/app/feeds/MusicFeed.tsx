@@ -158,7 +158,7 @@ function AudioChart({ items, isLoading, sort, onSort }: { items: VideoItem[]; is
       onSearchChange={setSearch}
       moreRows={videoRows(found.items, false)}
       isSearchingMore={found.isSearching}
-      renderSelected={id => { const item = find(id); return item ? <VideoCard key={item.id} video={item} hideActions /> : null; }}
+      renderSelected={id => { const item = find(id); return item ? <VideoCard key={item.id} video={item} hideActions playAudioInline /> : null; }}
     />
   );
 }

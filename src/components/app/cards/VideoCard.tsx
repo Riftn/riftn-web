@@ -823,6 +823,8 @@ interface VideoCardProps {
   disableAutoplay?: boolean;
   /** When true, hides the action bar (votes, comments, tips etc.) — useful for carousel thumbnails */
   hideActions?: boolean;
+  /** Start audio in this card. The separate pop-out control is still available. */
+  playAudioInline?: boolean;
   /** First few feed items — skip lazy loading so LCP thumbnail loads immediately */
   aboveFold?: boolean;
   /** On Home, keep nearby cards on posters until the visitor uses the feed. */
@@ -854,7 +856,7 @@ function WideRailsRow({ enabled, rails, panel, children }: { enabled: boolean; r
   );
 }
 
-const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, aboveFold = false, deferMediaOnBoot = false, firstFeedPost = false, onOpenComments }: VideoCardProps) {
+const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, playAudioInline = false, aboveFold = false, deferMediaOnBoot = false, firstFeedPost = false, onOpenComments }: VideoCardProps) {
   const { previewHandoff, openAudienceProfile } = usePreviewAudienceProfile(
     video.id, video.title, video.creatorUsername ? `@${video.creatorUsername}` : video.channel, video.channelAvatar,
   );
@@ -3009,7 +3011,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
                         artworkUrl: thumbnail || video.channelAvatar || null,
                       }}
                       onPopOutChange={handleAudioPopOutChange}
-                      cornerOnPlay={!postPage && !isImmersive}
+                      cornerOnPlay={!playAudioInline && !postPage && !isImmersive}
                       /* The feed card and the post page's card share one
                          player for this post, so opening it does not restart
                          the track — see lib/audio-handoff. */
