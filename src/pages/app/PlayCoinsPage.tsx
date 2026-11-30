@@ -226,7 +226,7 @@ function OwnCoin({ coin, onChange }: { coin: PlayCoin; onChange: (coin: PlayCoin
       setBusy(false);
     }
   };
-  const usePicture = async (picture: string) => {
+  const applyPicture = async (picture: string) => {
     if (busy) return;
     setBusy(true);
     try {
@@ -255,7 +255,7 @@ function OwnCoin({ coin, onChange }: { coin: PlayCoin; onChange: (coin: PlayCoin
         </div>
       </div>
     </div>
-    <DrawPictures name={coin.name} picked={null} onPick={(pic) => void usePicture(pic)} disabled={busy} />
+    <DrawPictures name={coin.name} picked={null} onPick={(pic) => void applyPicture(pic)} disabled={busy} />
     </div>
   );
 }
