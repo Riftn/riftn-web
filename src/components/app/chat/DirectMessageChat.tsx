@@ -176,6 +176,7 @@ import { isAssistantAddress } from '@/lib/assistant';
 import { assistantActionIds, withoutAssistantActionLinks } from '@/lib/assistant-action-links';
 import { AssistantActionCard } from '@/components/app/assistant/AssistantActionCard';
 import { AssistantDmMenu } from './AssistantDmMenu';
+import { BuilderSpaceButton } from './BuilderSpaceSheet';
 
 // Picking messages: only the ticked rows are shaded, the rest stay clear and
 // only hint on hover. Mixed from the text colour rather than bg-white/..., which
@@ -3677,7 +3678,10 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
           </Link>
           <div className="flex w-[108px] shrink-0 items-center justify-end gap-0.5 pt-1 [&_button]:h-8 [&_button]:w-8">
             {!isGroupChat && isAssistantAddress(otherUser?.address) && (
-              <AssistantDmMenu compact className="text-zinc-300 hover:text-white hover:bg-zinc-800" />
+              <>
+                <BuilderSpaceButton compact className="text-zinc-300 hover:text-white hover:bg-zinc-800" />
+                <AssistantDmMenu compact className="text-zinc-300 hover:text-white hover:bg-zinc-800" />
+              </>
             )}
             {!isGroupChat && otherUser?.address && !isAssistantAddress(otherUser.address) && (
               <>
@@ -3753,10 +3757,16 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
           )}
 
           {!isGroupChat && isAssistantAddress(otherUser?.address) && (
-            <AssistantDmMenu
-              compact={dock}
-              className={`text-zinc-400 hover:text-white hover:bg-zinc-800 ${dock ? 'h-8 w-8' : ''}`}
-            />
+            <>
+              <BuilderSpaceButton
+                compact={dock}
+                className={`text-zinc-400 hover:text-white hover:bg-zinc-800 ${dock ? 'h-8 w-8' : ''}`}
+              />
+              <AssistantDmMenu
+                compact={dock}
+                className={`text-zinc-400 hover:text-white hover:bg-zinc-800 ${dock ? 'h-8 w-8' : ''}`}
+              />
+            </>
           )}
 
           {!isGroupChat && otherUser?.address && !isAssistantAddress(otherUser.address) && (fullscreen ? (

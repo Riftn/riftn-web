@@ -30,6 +30,8 @@ interface FeatureRequestCommentsProps {
   featureAuthorAddress: string;
   /** A comment a notification pointed at — ringed and forced into view. */
   focusCommentId?: string | null;
+  /** Private request: only its poster and the team can read the thread. */
+  isPrivate?: boolean;
 }
 
 export function FeatureRequestComments({
@@ -37,11 +39,12 @@ export function FeatureRequestComments({
   featureTitle,
   featureAuthorAddress,
   focusCommentId,
+  isPrivate = false,
 }: FeatureRequestCommentsProps) {
   const { t } = useI18n();
   const { walletAddress } = useAuth();
 
-  const { data: threads, isLoading, isError, isFetching, refetch } = useFeatureRequestComments(featureRequestId);
+  const { data: threads, isLoading, isError, isFetching, refetch } = useFeatureRequestComments(featureRequestId, isPrivate);
   const submitComment = useSubmitComment();
   const editComment = useEditComment();
   const deleteComment = useDeleteComment();
