@@ -301,9 +301,9 @@ export interface ProfileSkeletonSeed {
 export function ProfileSkeleton({ seed }: { seed?: ProfileSkeletonSeed | null } = {}) {
   const handle = seed?.handle ? `@${seed.handle.replace(/^@/, '')}` : '';
   return (
-    <div className="p-2 max-sm:pt-px sm:p-3 sm:pt-2 space-y-2 sm:space-y-3">
+    <div className="p-2 max-sm:pt-px sm:p-3 lg:pt-2 space-y-2 sm:space-y-3">
       {/* Profile Card Bento. Seated like the real header (top edge on phones,
-          8px down on wider screens, inside its 1px border), so the photo lands
+          12px down on tablets, 8px on desktop, inside its 1px border), so the photo lands
           in exactly the spot the placeholder held instead of 4-8px higher. */}
       <div data-page-bento data-glass-loading-surface className="max-sm:-mx-[7px] sm:p-px bg-zinc-900 rounded-2xl overflow-hidden">
         {seed?.coverUrl ? (
