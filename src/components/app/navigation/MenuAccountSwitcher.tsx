@@ -9,7 +9,7 @@
  * vault, and AppSidebar is in the eager graph. A static import would drag the
  * wallet stack into the entry bundle and fail scripts/check-entry-bundle.mjs.
  */
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useState, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown } from 'lucide-react';
 import Check from '@/components/ui/cut-icons/check';
@@ -48,7 +48,15 @@ function Face({ address, path, name, className }: { address?: string | null; pat
   );
 }
 
-export function MenuAccountSwitcher({ onNavigate }: { onNavigate?: () => void }) {
+interface MenuAccountSwitcherProps {
+  onNavigate?: () => void;
+  /** Replaces the face pill, e.g. the desktop rail's "Switch account" row. */
+  trigger?: ReactElement;
+  side?: 'top' | 'right' | 'bottom' | 'left';
+  align?: 'start' | 'center' | 'end';
+}
+
+export function MenuAccountSwitcher({ onNavigate, trigger, side, align = 'end' }: MenuAccountSwitcherProps) {
   const { t } = useTranslation();
   // Read softly so the state gallery (no AuthProvider) can draw it too.
   const auth = useContext(AuthContext);
@@ -100,7 +108,7 @@ export function MenuAccountSwitcher({ onNavigate }: { onNavigate?: () => void })
       if (!removeTarget) setOpen(nextOpen);
     }}>
       <PopoverTrigger asChild>
-        <button
+        {trigger ?? <button
           type="button"
           aria-label={t('sidebar.switchAccount', 'Switch account')}
           data-menu-chip
@@ -129,12 +137,13 @@ export function MenuAccountSwitcher({ onNavigate }: { onNavigate?: () => void })
             </span>
           )}
           <ChevronDown className={`h-[15px] w-[15px] text-zinc-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
-        </button>
+        </button>}
       </PopoverTrigger>
       <PopoverContent
         data-glass-menu
         data-menu-account-list
-        align="end"
+        side={side}
+        align={align}
         sideOffset={8}
         collisionPadding={12}
         className="w-[min(288px,calc(100vw-32px))] rounded-2xl p-1.5"
