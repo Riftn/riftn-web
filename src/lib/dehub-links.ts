@@ -25,6 +25,7 @@
  *    still lands where it pointed even though the card is chosen by `kind`.
  */
 
+import { createPostAcronymRegex, createPostLinkRegex } from './post-text-format';
 import i18n from 'i18next';
 import { RESERVED_LINK_SEGMENTS } from '@/lib/reserved-usernames';
 import { cutFromText } from '@/lib/cut-from-text';
@@ -424,6 +425,11 @@ export function findDehubLinks(text?: string | null): DehubLinkMatch[] {
   const matches: DehubLinkMatch[] = [];
   const claimed: Array<[number, number]> = [];
   const isClaimed = (start: number) => claimed.some(([s, e]) => start >= s && start < e);
+  // Linked words (`[words](https://…)`) and own acronyms read inline as text;
+  // they never grow a card under the post.
+  for (const own of [...text.matchAll(createPostLinkRegex()), ...text.matchAll(createPostAcronymRegex())]) {
+    claimed.push([own.index ?? 0, (own.index ?? 0) + own[0].length]);
+  }
 
   // Pass 1 — whole URLs. The span is claimed whether or not it parsed, which is
   // the point: a URL on somebody else's host has already been judged, and the
