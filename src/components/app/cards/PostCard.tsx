@@ -58,6 +58,7 @@ import { QuotedPostEmbed, RemovedQuoteNotice } from './QuotedPostEmbed';
 import { FeedLinkPreviews } from './FeedLinkPreviews';
 import { DehubLinkEmbeds, useDehubLinks } from '@/components/app/cards/DehubLinkEmbedsLazy';
 import { AssetRefCards, useAssetRefsInText } from '@/components/app/cards/AssetRefCards';
+import { articlePlainText, articleSummaryFromBody } from '@/lib/article';
 import { TranslatableText, useTranslation, renderTextWithLinks } from '../TranslatableText';
 import { useTranslation as useI18n } from 'react-i18next';
 import { PostAIChatLazy } from './PostAIChatLazy';
@@ -823,6 +824,8 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
           const summary = displayBody?.trim()
             ? <TranslatableText publicContent text={displayBody} className="" as="p" auto={false} flagged={post.communityAlertPending} />
             : null;
+          const summaryRepeatsOpening = isPostPage && summary &&
+            articlePlainText(post.content || '') === articleSummaryFromBody(post.articleBody);
           return isPostPage ? (
             <Suspense fallback={<ArticleFeedCover title={post.title} body={post.articleBody} coverUrl={post.articleImageUrl} onOpen={openArticle}>{summary}</ArticleFeedCover>}>
             <ArticleReader
@@ -838,7 +841,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
               }}
               onTip={post.author.paymentsDisabled ? undefined : () => setShowTipModal(true)}
             >
-              {summary}
+              {summaryRepeatsOpening ? null : summary}
             </ArticleReader>
             </Suspense>
           ) : (
