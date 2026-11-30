@@ -6256,6 +6256,11 @@
     "createFailed": "Oluşturulamadı"
   },
   "fractions": {
+    "create": "Oluştur",
+    "createFraction": "Pay",
+    "createFractionHint": "Paylaş ve 1000 paya böl",
+    "createNft": "NFT",
+    "createNftHint": "Tek veya çok kopyalı bir NFT oluştur",
     "seoTitle": "Paylar | Riftn",
     "seoDescription": "Riftn gönderilerinin paylarını alıp satın. Basılmış bir gönderi 1000 zincir üstü paydır, bir videonun, parçanın ya da görselin bir dilimine sahip olun ve jeton ile takas edin.",
     "nftsSubtitle": "Her NFT, tek adımda takas",

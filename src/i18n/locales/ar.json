@@ -6280,6 +6280,11 @@
     "createFailed": "تعذّر الإنشاء"
   },
   "fractions": {
+    "create": "إنشاء",
+    "createFraction": "جزء",
+    "createFractionHint": "انشره وقسّمه إلى 1000 جزء",
+    "createNft": "NFT",
+    "createNftHint": "اصنع NFT فريدًا أو بعدة نسخ",
     "seoTitle": "الأجزاء | Riftn",
     "seoDescription": "اشترِ وبِع أجزاءً من منشورات Riftn. المنشور المسكوك هو 1000 جزء على السلسلة, امتلك حصة من فيديو أو مقطع صوتي أو صورة وتداولها بـ عملات.",
     "nftsSubtitle": "أي NFT، مبادلة بخطوة واحدة",
