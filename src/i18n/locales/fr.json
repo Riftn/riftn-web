@@ -4786,6 +4786,16 @@
     "chessOnlineIntro": "Duels en direct contre d'autres joueurs. Les mises en jetons Riftn arrivent."
   },
   "stats": {
+    "agents": {
+      "title": "Agents MCP",
+      "open": "Agents ouverts",
+      "view": "Afficher les agents",
+      "total": "Total",
+      "totalHint": "effectués jusqu'à présent",
+      "activeHint": "actif(s), {{days}} derniers jours",
+      "everUsed": "Déjà utilisé",
+      "everUsedHint": "a appelé un outil au moins une fois"
+    },
     "community": {
       "title": "Communauté",
       "members": "Membres",

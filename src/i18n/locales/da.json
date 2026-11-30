@@ -4122,6 +4122,16 @@
     "chessOnlineIntro": "Live dueller mod andre spillere. Indsatser i Riftn tokens kommer snart."
   },
   "stats": {
+    "agents": {
+      "title": "MCP-agenter",
+      "open": "Åbne agenter",
+      "view": "Se agenter",
+      "total": "I alt",
+      "totalHint": "oprettet indtil videre",
+      "activeHint": "aktive inden for de seneste {{days}} dage",
+      "everUsed": "Nogensinde brugt",
+      "everUsedHint": "har kaldt et værktøj mindst én gang"
+    },
     "community": {
       "title": "Fællesskab",
       "members": "Medlemmer",

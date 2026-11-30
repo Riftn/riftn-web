@@ -4128,6 +4128,16 @@
     "chessOnlineIntro": "दूसरे खिलाड़ियों के साथ लाइव द्वंद्व। Riftn टोकन में दांव आने वाले हैं।"
   },
   "stats": {
+    "agents": {
+      "title": "MCP एजेंट",
+      "open": "खुलल एजेंट",
+      "view": "एजेंट देखीं",
+      "total": "कुल",
+      "totalHint": "अब तक बनावल गइल",
+      "activeHint": "पिछला {{days}} दिन में सक्रिय",
+      "everUsed": "कबहूँ इस्तेमाल भइल",
+      "everUsedHint": "कम से कम एक बेर टूल चलवले बा"
+    },
     "community": {
       "title": "समुदाय",
       "members": "सदस्य",

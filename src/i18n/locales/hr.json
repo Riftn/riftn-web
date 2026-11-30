@@ -4128,6 +4128,16 @@
     "chessOnlineIntro": "Natjecanja uživo protiv drugih igrača. Uskoro stižu oklade u Riftn tokenima."
   },
   "stats": {
+    "agents": {
+      "title": "MCP agenti",
+      "open": "Otvoreni agenti",
+      "view": "Prikaži agente",
+      "total": "Ukupno",
+      "totalHint": "do sada izrađeno",
+      "activeHint": "aktivni tijekom posljednjih {{days}} dana",
+      "everUsed": "Ikad korišteni",
+      "everUsedHint": "pozvali alat barem jednom"
+    },
     "community": {
       "title": "Zajednica",
       "members": "Članovi",

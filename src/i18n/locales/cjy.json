@@ -4128,6 +4128,16 @@
     "chessOnlineIntro": "与其他玩家进行实时对决。Riftn 代币投注即将推出。"
   },
   "stats": {
+    "agents": {
+      "title": "MCP 智能体",
+      "open": "开放的智能体",
+      "view": "查看智能体",
+      "total": "总数",
+      "totalHint": "迄今创建",
+      "activeHint": "活跃，最近 {{days}} 天",
+      "everUsed": "曾经使用过",
+      "everUsedHint": "至少调用过一次工具"
+    },
     "community": {
       "title": "社区",
       "members": "成员",

@@ -4158,6 +4158,16 @@
     "chessOnlineIntro": "ከሌሎች ተጫዋቾች ጋር የቀጥታ ውድድር። በRiftn ቶከኖች ውርርድ እየመጣ ነው።"
   },
   "stats": {
+    "agents": {
+      "title": "MCP አገልግሎቶች",
+      "open": "ክፍተት አገልግሎቶች",
+      "view": "አገልግሎቶችን ይመልከቱ",
+      "total": "ጠቅላላ",
+      "totalHint": "እስኪዛም የተደረገው",
+      "activeHint": "ነበር፣ የቅርብ ዕለት {{days}} ቀናት ውስጥ ነበር",
+      "everUsed": "በግልጽ ጊዜ አጠቃላይ የተጠቀሙ",
+      "everUsedHint": "በአንድ ጊዜ ቢሆንም የተጠቀሙ መሣሪያ ተጠይቆ ይታወቃል"
+    },
     "community": {
       "title": "ማህበረሰብ",
       "members": "አባላት",

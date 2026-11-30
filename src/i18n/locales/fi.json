@@ -4128,6 +4128,16 @@
     "chessOnlineIntro": "Live-ottelut muita pelaajia vastaan. Panokset Riftn-tokeneina ovat tulossa."
   },
   "stats": {
+    "agents": {
+      "title": "MCP-agentit",
+      "open": "Avoimet agentit",
+      "view": "Näytä agentit",
+      "total": "Yhteensä",
+      "totalHint": "luotu tähän mennessä",
+      "activeHint": "aktiivisia viimeisten {{days}} päivän aikana",
+      "everUsed": "Käytetty koskaan",
+      "everUsedHint": "kutsunut työkalua vähintään kerran"
+    },
     "community": {
       "title": "Yhteisö",
       "members": "Jäsenet",

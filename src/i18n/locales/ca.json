@@ -4111,6 +4111,16 @@
     "chessOnlineIntro": "Dues en directe contra altres jugadors. Les apostes en testimonis Riftn arribaran aviat."
   },
   "stats": {
+    "agents": {
+      "title": "Agents de MCP",
+      "open": "Agents oberts",
+      "view": "Mostra els agents",
+      "total": "Total",
+      "totalHint": "creats fins ara",
+      "activeHint": "actius, en els últims {{days}} dies",
+      "everUsed": "Utilitzats alguna vegada",
+      "everUsedHint": "han cridat una eina almenys una vegada"
+    },
     "community": {
       "title": "Comunitat",
       "members": "Membres",
