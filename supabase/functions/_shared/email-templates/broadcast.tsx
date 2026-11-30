@@ -181,6 +181,9 @@ const code = {
   textIndent: '0.3em',
   color: '#ffffff',
   margin: '0 0 10px',
+  // One click or tap picks the whole code where the mail app allows it.
+  userSelect: 'all' as const,
+  WebkitUserSelect: 'all' as const,
 }
 const codeHint = {
   fontFamily: MONO,
