@@ -624,20 +624,31 @@ function PostsTabPanel({
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const bgFor = usePostBgResolver();
-  // Collect unique tokenIds from comments to batch-fetch parent posts
+  // The server sends the post behind each reply with the reply (`post.full`).
+  // Only a post it left out (a private account's, or an older server) is
+  // looked up here. That used to be one nft_info per reply, all at once: a
+  // page of replies was 20 lookups in a second, which alone hit the server's
+  // "too many requests" limit and broke the rest of the profile for a while.
+  const sentPosts = React.useMemo(() => {
+    const map: Record<string, DeHubNFT> = {};
+    allComments.forEach(c => {
+      if (c.tokenId && c.post?.full) map[String(c.tokenId)] = c.post as unknown as DeHubNFT;
+    });
+    return map;
+  }, [allComments]);
+
   const uniqueTokenIds = React.useMemo(() => {
     const ids = new Set<string>();
     allComments.forEach(c => {
-      if (c.tokenId) ids.add(String(c.tokenId));
+      if (c.tokenId && !sentPosts[String(c.tokenId)]) ids.add(String(c.tokenId));
     });
     return Array.from(ids);
-  }, [allComments]);
+  }, [allComments, sentPosts]);
 
-  // Batch fetch parent post info for all unique tokenIds
   const parentPostQueries = useQueries({
     queries: uniqueTokenIds.map(tokenId => ({
       queryKey: ['nft-info', tokenId],
-      queryFn: () => getNFTInfo(tokenId),
+      queryFn: () => lookupFewAtATime(() => getNFTInfo(tokenId)),
       staleTime: 5 * 60 * 1000,
       retry: 1,
     })),
@@ -645,13 +656,13 @@ function PostsTabPanel({
 
   // Build a map of tokenId -> DeHubNFT
   const parentPostsMap = React.useMemo(() => {
-    const map: Record<string, DeHubNFT> = {};
+    const map: Record<string, DeHubNFT> = { ...sentPosts };
     uniqueTokenIds.forEach((tokenId, i) => {
       const data = parentPostQueries[i]?.data;
       if (data) map[tokenId] = data;
     });
     return map;
-  }, [uniqueTokenIds, parentPostQueries]);
+  }, [sentPosts, uniqueTokenIds, parentPostQueries]);
 
   // Posts that could not be fetched (deleted, hidden, request failed) — the
   // card shows "unavailable" for these rather than a skeleton that never ends.
@@ -1303,6 +1314,26 @@ function ThreadUnavailableRow({ text }: { text: string }) {
 }
 
 /** The post a comment sits under: its author, its text and its media. */
+/** At most this many post lookups in flight for the replies list. */
+const PARENT_LOOKUPS_AT_ONCE = 3;
+let parentLookupsRunning = 0;
+const parentLookupQueue: Array<() => void> = [];
+
+/** Run a post lookup when one of the few slots is free. */
+function lookupFewAtATime<T>(run: () => Promise<T>): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const start = () => {
+      parentLookupsRunning++;
+      run().then(resolve, reject).finally(() => {
+        parentLookupsRunning--;
+        parentLookupQueue.shift()?.();
+      });
+    };
+    if (parentLookupsRunning < PARENT_LOOKUPS_AT_ONCE) start();
+    else parentLookupQueue.push(start);
+  });
+}
+
 function ThreadPostRow({ post }: { post: DeHubNFT }) {
   const minterUser = post.minterUser;
   const handle = minterUser?.username || post.minterUsername || post.mintername;
