@@ -3863,6 +3863,186 @@ export type Database = {
         }
         Relationships: []
       }
+      debate_matches: {
+        Row: {
+          a_avatar: string | null
+          a_username: string | null
+          a_wallet: string
+          b_avatar: string | null
+          b_username: string | null
+          b_wallet: string
+          challenger_wallet: string
+          created_at: string
+          debate_id: string
+          id: string
+          mod_avatar: string | null
+          mod_username: string | null
+          mod_wallet: string | null
+          responded_at: string | null
+          space_id: string | null
+          starts_at: string | null
+          status: string
+        }
+        Insert: {
+          a_avatar?: string | null
+          a_username?: string | null
+          a_wallet: string
+          b_avatar?: string | null
+          b_username?: string | null
+          b_wallet: string
+          challenger_wallet: string
+          created_at?: string
+          debate_id: string
+          id?: string
+          mod_avatar?: string | null
+          mod_username?: string | null
+          mod_wallet?: string | null
+          responded_at?: string | null
+          space_id?: string | null
+          starts_at?: string | null
+          status?: string
+        }
+        Update: {
+          a_avatar?: string | null
+          a_username?: string | null
+          a_wallet?: string
+          b_avatar?: string | null
+          b_username?: string | null
+          b_wallet?: string
+          challenger_wallet?: string
+          created_at?: string
+          debate_id?: string
+          id?: string
+          mod_avatar?: string | null
+          mod_username?: string | null
+          mod_wallet?: string | null
+          responded_at?: string | null
+          space_id?: string | null
+          starts_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "debate_matches_debate_id_fkey"
+            columns: ["debate_id"]
+            isOneToOne: false
+            referencedRelation: "debates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      debate_volunteers: {
+        Row: {
+          avatar: string | null
+          created_at: string
+          debate_id: string
+          side: string
+          username: string | null
+          wallet: string
+        }
+        Insert: {
+          avatar?: string | null
+          created_at?: string
+          debate_id: string
+          side: string
+          username?: string | null
+          wallet: string
+        }
+        Update: {
+          avatar?: string | null
+          created_at?: string
+          debate_id?: string
+          side?: string
+          username?: string | null
+          wallet?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "debate_volunteers_debate_id_fkey"
+            columns: ["debate_id"]
+            isOneToOne: false
+            referencedRelation: "debates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      debate_votes: {
+        Row: {
+          created_at: string
+          match_id: string
+          side: string
+          wallet: string
+        }
+        Insert: {
+          created_at?: string
+          match_id: string
+          side: string
+          wallet: string
+        }
+        Update: {
+          created_at?: string
+          match_id?: string
+          side?: string
+          wallet?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "debate_votes_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "debate_matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      debates: {
+        Row: {
+          active_at: string
+          audience_votes: boolean
+          created_at: string
+          creator_avatar: string | null
+          creator_username: string | null
+          creator_wallet: string
+          hidden: boolean
+          id: string
+          moderator: boolean
+          side_a: string
+          side_b: string
+          time_limit_minutes: number | null
+          title: string
+        }
+        Insert: {
+          active_at?: string
+          audience_votes?: boolean
+          created_at?: string
+          creator_avatar?: string | null
+          creator_username?: string | null
+          creator_wallet: string
+          hidden?: boolean
+          id?: string
+          moderator?: boolean
+          side_a: string
+          side_b: string
+          time_limit_minutes?: number | null
+          title: string
+        }
+        Update: {
+          active_at?: string
+          audience_votes?: boolean
+          created_at?: string
+          creator_avatar?: string | null
+          creator_username?: string | null
+          creator_wallet?: string
+          hidden?: boolean
+          id?: string
+          moderator?: boolean
+          side_a?: string
+          side_b?: string
+          time_limit_minutes?: number | null
+          title?: string
+        }
+        Relationships: []
+      }
       dex_market_tick: {
         Row: {
           id: boolean
@@ -11098,6 +11278,55 @@ export type Database = {
       creator_gallery_write: {
         Args: { p_action: string; p_data?: Json; p_id: string }
         Returns: Json
+      }
+      debate_caller: { Args: never; Returns: string }
+      debate_cancel: { Args: { p_match_id: string }; Returns: undefined }
+      debate_challenge: {
+        Args: {
+          p_avatar?: string
+          p_debate_id: string
+          p_opponent: string
+          p_username?: string
+        }
+        Returns: string
+      }
+      debate_create: {
+        Args: {
+          p_avatar?: string
+          p_moderator?: boolean
+          p_my_side?: string
+          p_side_a: string
+          p_side_b: string
+          p_time_limit?: number
+          p_title: string
+          p_username?: string
+          p_votes?: boolean
+        }
+        Returns: string
+      }
+      debate_remove: { Args: { p_debate_id: string }; Returns: undefined }
+      debate_respond: {
+        Args: {
+          p_accept: boolean
+          p_avatar?: string
+          p_match_id: string
+          p_starts_at?: string
+          p_username?: string
+        }
+        Returns: string
+      }
+      debate_set_side: {
+        Args: {
+          p_avatar?: string
+          p_debate_id: string
+          p_side: string
+          p_username?: string
+        }
+        Returns: undefined
+      }
+      debate_vote: {
+        Args: { p_match_id: string; p_side: string }
+        Returns: undefined
       }
       decrement_listing_stock: {
         Args: { p_listing_id: string }
