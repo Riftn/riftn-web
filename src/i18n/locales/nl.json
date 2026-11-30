@@ -6442,6 +6442,11 @@
     "createFailed": "Kan niet maken"
   },
   "fractions": {
+    "create": "Maken",
+    "createFraction": "Fractie",
+    "createFractionHint": "Plaats het en verdeel het in 1000 stukken",
+    "createNft": "NFT",
+    "createNftHint": "Maak een unieke NFT of een met meerdere exemplaren",
     "seoTitle": "Fracties | Riftn",
     "seoDescription": "Koop en verkoop fracties van Riftn-berichten. Een gemint bericht is 1000 on-chain fracties, bezit een deel van een video, nummer of afbeelding en handel het in tokens.",
     "nftsSubtitle": "Elke NFT, ruilen in één stap",

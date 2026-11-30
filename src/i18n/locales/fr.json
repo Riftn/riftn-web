@@ -6257,6 +6257,11 @@
     "createFailed": "Échec de la création"
   },
   "fractions": {
+    "create": "Créer",
+    "createFraction": "Fraction",
+    "createFractionHint": "Publie-le et divise-le en 1000 parts",
+    "createNft": "NFT",
+    "createNftHint": "Crée un NFT unique ou en plusieurs copies",
     "seoTitle": "Fractions | Riftn",
     "seoDescription": "Achetez et vendez des fractions de publications Riftn. Une publication frappée représente 1000 fractions on-chain, possédez une part d'une vidéo, d'une piste ou d'une image et échangez-la en jetons.",
     "nftsSubtitle": "N'importe quel NFT, échange en une étape",
