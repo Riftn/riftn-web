@@ -24,7 +24,7 @@ vi.mock('@/integrations/supabase/client', () => ({
         in: (_column: string, ids: number[]) => {
           mocks.reads.push({ table, ids });
           if (table === 'remix_links') {
-            return Promise.resolve({ data: [{ remix_token_id: 2, source_token_id: 1, source_username: 'maker', source_address: '0xabc' }], error: null });
+            return Promise.resolve({ data: [{ remix_token_id: 2, kind: 'stitch', source_token_id: 1, source_username: 'maker', source_address: '0xabc' }], error: null });
           }
           return Promise.resolve({ data: [{ source_token_id: 1, stitches: 3 }], error: null });
         },
