@@ -3123,7 +3123,12 @@
     },
     "earlySupporter": {
       "chip": "Early supporter",
-      "title": "Early supporter: {{value}} of their requests shipped"
+      "title": "Early supporter: {{value}} of their requests shipped",
+      "top": "Top supporters",
+      "shipped": "{{value}} shipped",
+      "place1": "1st",
+      "place2": "2nd",
+      "place3": "3rd"
     },
     "voiceHold": "Hold to talk",
     "voiceLetGo": "Let go to add",
