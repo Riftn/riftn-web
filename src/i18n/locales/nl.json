@@ -1054,9 +1054,33 @@
     "sponsorshipUnavailable": "Gratis transacties zijn bij ons gepauzeerd, niet bij je wallet. Probeer het zo meteen opnieuw.",
     "gasSponsorshipFailed": "Deze transactie kon niet worden vergoed. Probeer het zo meteen opnieuw."
   },
+  "myWeek": {
+    "title": "Inkomsten",
+    "subtitle": "Jouw week",
+    "views": "Weergaven",
+    "likes": "Likes",
+    "tips": "Fooien",
+    "chartTitle": "Laatste 7 dagen",
+    "today": "Vandaag",
+    "up": "{{pct}}% t.o.v. vorige week",
+    "down": "{{pct}}% t.o.v. vorige week",
+    "same": "Gelijk aan vorige week",
+    "new": "Nieuw deze week",
+    "tipAmount": "{{amount}} tokens",
+    "emptyTitle": "Rustige week tot nu toe",
+    "emptyBody": "Plaats iets en je weergaven, likes en fooien verschijnen hier.",
+    "loadFailed": "Je week kon niet worden geladen",
+    "signIn": "Log in om je week te zien",
+    "signInAction": "Inloggen",
+    "dayA11y": "{{day}}: {{count}} {{metric}}",
+    "seoTitle": "Jouw week: weergaven, likes en fooien | Riftn",
+    "seoDescription": "Bekijk de weergaven, likes en fooien die je Riftn-posts deze week kregen, per dag, vergeleken met vorige week."
+  },
   "nav": {
+    "earnings": "Inkomsten",
     "launchpad": "Launchpad",
     "findWords": {
+      "earnings": "inkomsten, verdiensten, mijn week, fooien, likes, weergaven, statistieken",
       "playcoins": "spelmunten, munt maken, sillycoin, streamwich, spelwallet, clicker",
       "home": "startpagina, tijdlijn, nieuwste berichten, voor jou, volgend, voorpagina",
       "profile": "mijn profiel, mijn account, mijn pagina, mijn berichten, profielfoto, bio, volgers",

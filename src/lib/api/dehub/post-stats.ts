@@ -85,6 +85,32 @@ export async function getBestTimes(): Promise<BestTimes> {
   return res.result;
 }
 
+export interface WeekDay {
+  /** Local day, `YYYY-MM-DD`. */
+  date: string;
+  tips: number;
+  /** Tokens received in tips (exact). */
+  tipAmount: number;
+  likes: number;
+  views: number;
+}
+
+export type WeekTotals = Omit<WeekDay, 'date'>;
+
+export interface MyWeek {
+  timeZone: string;
+  /** The last 7 days, oldest first, today last. */
+  days: WeekDay[];
+  totals: WeekTotals;
+  lastWeek: WeekTotals;
+}
+
+/** Money > Earnings: views, likes and tips on your posts per day this week. */
+export async function getMyWeek(timeZone: string): Promise<MyWeek> {
+  const res = await apiCall<{ result: MyWeek }>(`/api/post-stats/week?tz=${encodeURIComponent(timeZone)}`, { requiresAuth: true });
+  return res.result;
+}
+
 /**
  * Fire-and-forget POST that survives the page closing (keepalive), signed in or
  * signed out. Stats are never worth an error the person can see.
