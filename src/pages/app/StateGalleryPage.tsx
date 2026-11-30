@@ -35,6 +35,7 @@ import { MultiPostSheetView } from '@/features/post/components/MultiPostSheet';
 import { NewMessageDrawer } from '@/components/app/chat/NewMessageDrawer';
 import type { DeHubConversation } from '@/lib/api/dehub';
 import { GroupChatRow } from '@/components/app/chat/GroupChatRow';
+import type { ChatPref } from '@/lib/api/dehub/chat-prefs';
 import { CommunityKindChip } from '@/components/app/communities/CommunityKindChip';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { CollectorPanel } from '@/components/app/collect/CollectorPanel';
@@ -566,6 +567,7 @@ function MessageMenuGallery() {
               onForward={noop}
               onPin={noop}
               onEdit={noop}
+              onMarkUnread={noop}
               onDelete={() => setDeleting({ mine })}
               onStartPick={noop}
               onTogglePick={noop}
@@ -587,9 +589,23 @@ function MessageMenuGallery() {
             showActions
             onTogglePin={noop}
             onBan={noop}
+            onForward={noop}
             moderators={[others[0]]}
           />
         ))}
+      </div>
+      <div data-public-quote-dm className="overflow-hidden rounded-2xl border border-white/10">
+        <div data-chat-wallpaper className="chat-text-zone px-4 py-4">
+          <DmMessageBubble
+            message={{ ...msg('mm-q', false, 'gm chat, who is watching the stream tonight?', iso(2)), isForwarded: true, publicQuote: { liveMessageId: '0123456789abcdef01234567', room: 'global', authorAddress: others[0], authorName: 'Luna', authorUsername: 'xluna', authorAvatar: null, mediaUrl: null, at: iso(6) } } as unknown as DmMessage}
+            isOwnMessage={false}
+            cozy={{ first: true, last: true }}
+            currentUserAddress={me.address}
+            onReply={noop}
+            onReact={noop}
+            onRemoveReaction={noop}
+          />
+        </div>
       </div>
       <DeleteMessageDialog
         open={!!deleting}
@@ -3338,6 +3354,9 @@ function GroupsChannelsGallery() {
       <div data-group-rows-summary className="mt-3 rounded-2xl border border-white/10 overflow-hidden">
         <GroupChatRow community={GALLERY_GROUP} onClick={noop} me="0xme" summary={{ unread: 3, last: { content: 'Who is going live tonight?', display_name: 'Ella Verse', wallet_address: '0xella', created_at: new Date(Date.now() - 4 * 60_000).toISOString() } }} />
         <GroupChatRow community={GALLERY_CHANNEL} onClick={noop} me="0xme" summary={{ unread: 0, last: { content: '', message_type: 'image', image_url: 'x.jpg', wallet_address: '0xme', created_at: new Date(Date.now() - 3 * 3600_000).toISOString() } }} />
+      </div>
+      <div data-group-rows-marked className="mt-3 rounded-2xl border border-white/10 overflow-hidden">
+        <GroupChatRow community={GALLERY_GROUP} onClick={noop} me="0xme" pref={{ markedUnread: true, markedUnreadCount: 4 } as ChatPref} summary={{ unread: 0, last: { content: 'Who is going live tonight?', display_name: 'Ella Verse', wallet_address: '0xella', created_at: new Date(Date.now() - 4 * 60_000).toISOString() } }} />
       </div>
       <div className="flex flex-wrap gap-2 mt-3">
         <button type="button" data-open-chat-delete onClick={() => setChatDelete(true)} className="rounded-lg border border-white/10 px-3 py-1.5 text-xs">Delete chat</button>

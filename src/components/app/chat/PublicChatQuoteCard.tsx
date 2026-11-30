@@ -19,7 +19,7 @@ export function PublicChatQuoteCard({ quote, text }: { quote: PublicChatQuote; t
   const path = publicChatMentionPath({ mentionContext: 'public_chat', chatMessageId: quote.liveMessageId, roomId: quote.room });
   const placeholder = text === 'Photo' || text === 'GIF';
   return (
-    <div data-public-quote className="flex w-[280px] max-w-full flex-col gap-2 text-left">
+    <div data-public-quote className="flex w-[min(280px,58vw)] max-w-full flex-col gap-2 text-left">
       <div className="flex items-center gap-2">
         <Avatar className="h-5 w-5 shrink-0">
           {avatar && <AvatarImage src={avatar} alt="" className="object-cover" />}
