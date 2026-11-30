@@ -21,19 +21,32 @@ interface Props {
   size?: number;
   /** Bumped by the parent to play one happy chomp (a viewer's snack). */
   chomp?: number;
+  /**
+   * Crop to the pet itself, so a small young pet fills the box like a grown
+   * one. For badges by a name, where it has to match the other badges.
+   */
+  fit?: boolean;
   className?: string;
   title?: string;
 }
 
-export function PetSprite({ color, stage, mood, size = 96, chomp = 0, className, title }: Props) {
+/** The pet scales from its feet at (50, 92); `fit` crops to that scaled box. */
+export function petViewBox(scale: number, fit: boolean): string {
+  if (!fit) return '0 0 100 100';
+  const r = (n: number) => Math.round(n * 100) / 100;
+  return `${r(50 - 47 * scale)} ${r(92 - 90 * scale)} ${r(94 * scale)} ${r(94 * scale)}`;
+}
+
+export function PetSprite({ color, stage, mood, size = 96, chomp = 0, className, title, fit = false }: Props) {
   const id = useId().replace(/:/g, '');
   const p = PET_PALETTE[color] ?? PET_PALETTE.violet;
   const stageIndex = ['egg', 'baby', 'kid', 'teen', 'grown', 'legend'].indexOf(stage);
+  const viewBox = petViewBox(stage === 'egg' || mood === 'egg' ? 1 : SCALE[stage], fit);
 
   if (stage === 'egg' || mood === 'egg') {
     return (
       <svg
-        viewBox="0 0 100 100"
+        viewBox={viewBox}
         width={size}
         height={size}
         role={title ? 'img' : undefined}
@@ -69,7 +82,7 @@ export function PetSprite({ color, stage, mood, size = 96, chomp = 0, className,
 
   return (
     <svg
-      viewBox="0 0 100 100"
+      viewBox={viewBox}
       width={size}
       height={size}
       role={title ? 'img' : undefined}
