@@ -94,7 +94,10 @@ export function GroupChatRow({ community, onClick, pref, reactions, selected, se
           {lastAt && <span data-room-last-at className="ml-auto shrink-0 pl-1 text-sm font-normal text-zinc-500 tabular-nums">{lastAt}</span>}
           {isMuted(pref) && <BellOff data-chat-row-muted aria-hidden="true" className={`${lastAt ? 'ml-1' : 'ml-auto'} h-3.5 w-3.5 shrink-0 text-zinc-500`} />}
           {pref?.pinnedAt && <Pin data-chat-row-pinned aria-hidden="true" className={`${isMuted(pref) || lastAt ? 'ml-1' : 'ml-auto'} h-3.5 w-3.5 shrink-0 rotate-45 text-zinc-500`} />}
-          {pref?.markedUnread && !reactions && !(unread > 0) && (
+          {pref?.markedUnread && !reactions && !(unread > 0) && (pref.markedUnreadCount ?? 0) > 0 && (
+            <UnreadCountChip count={pref.markedUnreadCount ?? 0} className={pref?.pinnedAt || isMuted(pref) || lastAt ? 'ml-1' : 'ml-auto'} />
+          )}
+          {pref?.markedUnread && !reactions && !(unread > 0) && !((pref.markedUnreadCount ?? 0) > 0) && (
             <span data-count-badge data-chat-row-marked-unread aria-label="Unread" className={`${pref?.pinnedAt || isMuted(pref) || lastAt ? 'ml-1' : 'ml-auto'} h-2.5 w-2.5 shrink-0 rounded-[3px] bg-white`} />
           )}
           <ReactionAlertBadge reactions={reactions} rowKey={`room:${community.id}`} className={pref?.pinnedAt || isMuted(pref) || lastAt ? 'ml-1' : 'ml-auto'} />
@@ -103,7 +106,7 @@ export function GroupChatRow({ community, onClick, pref, reactions, selected, se
         {reactions ? (
           <p data-reaction-alert-line className="text-white font-bold text-sm truncate">{reactionAlertLine(t, reactions, { named: true })}</p>
         ) : preview ? (
-          <p data-room-preview className={`text-sm truncate text-white ${unread > 0 ? 'font-bold' : 'font-normal'}`}>{preview}</p>
+          <p data-room-preview className={`text-sm truncate text-white ${unread > 0 || pref?.markedUnread ? 'font-bold' : 'font-normal'}`}>{preview}</p>
         ) : (
         <p className="text-zinc-500 text-sm truncate flex items-center gap-1">
           {subtitle}

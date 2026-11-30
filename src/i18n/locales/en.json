@@ -276,6 +276,8 @@
     "title": "Text size"
   },
   "msgMenu": {
+    "markUnreadFromHere": "Mark unread from here",
+    "markedUnread": "Marked unread from here",
     "copyText": "Copy Text",
     "copyMedia": "Copy Media",
     "deleteFailed": "Could not delete the message",
@@ -24606,5 +24608,22 @@
     "setsTitle": "Sets",
     "trade": "Trade",
     "missingCard": "Missing from the set"
+  },
+  "chatMedia": {
+    "title": "Chat media",
+    "all": "All",
+    "photos": "Photos",
+    "gifs": "GIFs",
+    "voice": "Voice",
+    "allChats": "All chats",
+    "empty": "No media here yet",
+    "noChats": "Join a group or community to see its media here",
+    "more": "Show more",
+    "goToMessage": "Go to message",
+    "settingDesc": "Photos, GIFs and voice notes from your group and community chats"
+  },
+  "publicQuote": {
+    "from": "From Public Chat",
+    "sent": "Forwarded"
   }
 }

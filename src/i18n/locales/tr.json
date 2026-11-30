@@ -276,6 +276,8 @@
     "title": "Metin boyutu"
   },
   "msgMenu": {
+    "markUnreadFromHere": "Buradan itibaren okunmadı yap",
+    "markedUnread": "Buradan itibaren okunmadı yapıldı",
     "copyText": "Metni Kopyala",
     "copyMedia": "Medyayı Kopyala",
     "deleteFailed": "Mesaj silinemedi",
@@ -24635,5 +24637,22 @@
     "setsTitle": "Setler",
     "trade": "Takas",
     "missingCard": "Sette eksik"
+  },
+  "chatMedia": {
+    "title": "Sohbet medyası",
+    "all": "Tümü",
+    "photos": "Fotoğraflar",
+    "gifs": "GIF'ler",
+    "voice": "Ses",
+    "allChats": "Tüm sohbetler",
+    "empty": "Burada henüz medya yok",
+    "noChats": "Medyasını burada görmek için bir gruba veya topluluğa katıl",
+    "more": "Daha fazla göster",
+    "goToMessage": "Mesaja git",
+    "settingDesc": "Grup ve topluluk sohbetlerindeki fotoğraflar, GIF'ler ve sesli notlar"
+  },
+  "publicQuote": {
+    "from": "Genel Sohbet'ten",
+    "sent": "İletildi"
   }
 }

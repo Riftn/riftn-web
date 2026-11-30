@@ -174,6 +174,7 @@ import { ChatOwnBubbleSetting, MessagesPillsSetting } from '@/components/app/set
 import { LoginLookSetting } from '@/components/app/settings/LoginLookSetting';
 import { ArrivalLookSetting } from '@/components/app/settings/ArrivalLookSetting';
 import { ChatDeleteChoiceSetting } from '@/components/app/settings/ChatDeleteChoiceSetting';
+import { ChatMediaSetting } from '@/components/app/settings/ChatMediaSetting';
 import { ChatReactionStyleSetting } from '@/components/app/settings/ChatReactionStyleSetting';
 import { PublicChatAlertsSetting } from '@/components/app/settings/PublicChatAlertsSetting';
 import { WalletMenuContent } from '@/components/app/CoinBalanceMenu';
@@ -1802,6 +1803,7 @@ function NotificationSettings() {
         <div className="space-y-4">
           {/* Owns its own rate limit as well as its switch — see the component. */}
           <PublicChatAlertsSetting />
+          <ChatMediaSetting />
           <div data-setting-anchor="buy-bot">
             <BuyBotToggle />
           </div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { anchorFromReadSpot, isLaterSpot, type ReadLine } from '../chat-read-position';
+import { anchorFromReadSpot, countFromLine, isLaterSpot, isMarkedSpot, spotBefore, type ReadLine } from '../chat-read-position';
 
 const at = (min: number) => new Date(Date.UTC(2026, 10, 18, 12, min)).toISOString();
 const line = (id: string, min: number, own = false, skip = false): ReadLine => ({ id, own, at: at(min), skip });
@@ -55,5 +55,27 @@ describe('isLaterSpot', () => {
     expect(isLaterSpot({ messageId: 'b', at: at(2) }, { messageId: 'a', at: at(1) })).toBe(true);
     expect(isLaterSpot({ messageId: 'a', at: at(1) }, { messageId: 'b', at: at(2) })).toBe(false);
     expect(isLaterSpot({ messageId: 'a', at: at(1) }, { messageId: 'a', at: at(1) })).toBe(false);
+  });
+});
+
+describe('mark unread from here', () => {
+  const lines: ReadLine[] = [
+    { id: 'a', own: false, at: '2026-11-30T10:00:00.000Z' },
+    { id: 'b', own: true, at: '2026-11-30T10:01:00.000Z' },
+    { id: 'c', own: false, at: '2026-11-30T10:02:00.000Z' },
+    { id: 'd', own: true, at: '2026-11-30T10:03:00.000Z' },
+  ];
+
+  it('saves a spot just before the line, and opens on that exact line even if it is yours', () => {
+    const spot = spotBefore(lines[1])!;
+    expect(spot).toEqual({ messageId: 'before-b', at: '2026-11-30T10:00:59.999Z' });
+    expect(isMarkedSpot(spot)).toBe(true);
+    const found = anchorFromReadSpot(lines, spot, false);
+    expect(found).toEqual({ kind: 'anchor', anchor: { id: 'b', ids: ['b', 'c', 'd'], count: 3 } });
+  });
+
+  it('counts the lines from the picked one on', () => {
+    expect(countFromLine(lines, 'c')).toBe(2);
+    expect(countFromLine(lines, 'missing')).toBe(1);
   });
 });

@@ -135,6 +135,8 @@ interface ChatMessageProps {
   onSeeMessages?: (message: Message) => void;
   /** "Copy link": a riftn.com link that opens this chat on this line. */
   onCopyLink?: (message: Message) => void;
+  /** Public Chat: send this line to someone's DM as a quote card. */
+  onForward?: (message: Message) => void;
   /** Live chat on phones: frame the held line, and outline the line being answered. */
   holdFrame?: boolean;
   replying?: boolean;
@@ -323,6 +325,7 @@ export const ChatMessage = memo(function ChatMessage({
   onDiscardSend,
   onSeeMessages,
   onCopyLink,
+  onForward,
   holdFrame,
   replying,
   onTogglePin,
@@ -452,6 +455,7 @@ export const ChatMessage = memo(function ChatMessage({
   const mediaUrl = (message.type === 'image' || message.type === 'gif') ? copyableMediaUrl(message.imageUrl) : null;
   const copyMediaNow = mediaUrl ? () => copyMediaWithToast(mediaUrl, message.type === 'gif' ? 'gif' : 'image', _copy) : null;
   if (onCopyLink) holdActions.push({ key: 'copy-link', icon: menuIcons.link, label: copyLinkLabel(), onSelect: () => onCopyLink(message) });
+  if (onForward) holdActions.push({ key: 'forward', icon: menuIcons.forward, label: _copy('messages.forward', { defaultValue: 'Forward' }), onSelect: () => onForward(message) });
   if (onSeeMessages) holdActions.push({ key: 'their-messages', icon: <SearchIcon />, label: _copy('chatSearch.theirMessages', { defaultValue: 'Their messages' }), onSelect: () => onSeeMessages(message) });
   if (canTranslate) holdActions.push(
     isTranslated
@@ -483,6 +487,7 @@ export const ChatMessage = memo(function ChatMessage({
   if (showActions && onTogglePin) menuActions.push({ key: 'pin', icon: isPinned ? menuIcons.unpin : menuIcons.pin, label: isPinned ? _copy('copy.ee3c71613054', { defaultValue: 'Unpin' }) : _copy('chatHold.pin', { defaultValue: 'Pin' }), onSelect: () => onTogglePin(message), hint: 'P' });
   if (message.content?.trim()) menuActions.push({ key: 'copy', icon: menuIcons.copy, label: _copy('msgMenu.copyText', { defaultValue: 'Copy Text' }), onSelect: copyText, hint: 'C' });
   if (onCopyLink) menuActions.push({ key: 'copy-link', icon: menuIcons.link, label: copyLinkLabel(), onSelect: () => onCopyLink(message), hint: 'L' });
+  if (onForward) menuActions.push({ key: 'forward', icon: menuIcons.forward, label: _copy('messages.forward', { defaultValue: 'Forward' }), onSelect: () => onForward(message), hint: 'F' });
   if (copyMediaNow) menuActions.push({ key: 'copy-media', icon: menuIcons.copyMedia, label: _copy('msgMenu.copyMedia', { defaultValue: 'Copy Media' }), onSelect: copyMediaNow });
   if (canTranslate) menuActions.push(
     isTranslated

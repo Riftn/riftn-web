@@ -276,6 +276,8 @@
     "title": "حجم النص"
   },
   "msgMenu": {
+    "markUnreadFromHere": "تعيين كغير مقروء من هنا",
+    "markedUnread": "تم التعيين كغير مقروء من هنا",
     "copyText": "نسخ النص",
     "copyMedia": "نسخ الوسائط",
     "deleteFailed": "تعذر حذف الرسالة",
@@ -24707,5 +24709,22 @@
     "setsComplete_two": "{{value}} مجموعات مكتملة",
     "setsComplete_few": "{{value}} مجموعات مكتملة",
     "setsComplete_many": "{{value}} مجموعات مكتملة"
+  },
+  "chatMedia": {
+    "title": "وسائط الدردشة",
+    "all": "الكل",
+    "photos": "الصور",
+    "gifs": "صور GIF",
+    "voice": "صوت",
+    "allChats": "كل الدردشات",
+    "empty": "لا توجد وسائط هنا بعد",
+    "noChats": "انضم إلى مجموعة أو مجتمع لرؤية وسائطه هنا",
+    "more": "عرض المزيد",
+    "goToMessage": "الانتقال إلى الرسالة",
+    "settingDesc": "الصور وصور GIF والملاحظات الصوتية من دردشات مجموعاتك ومجتمعاتك"
+  },
+  "publicQuote": {
+    "from": "من الدردشة العامة",
+    "sent": "تمت إعادة التوجيه"
   }
 }

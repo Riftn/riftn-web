@@ -18,6 +18,8 @@ export interface ChatPref {
   archivedAt: string | null;
   mutedUntil: string | null;
   markedUnread: boolean;
+  /** "Mark unread from here": lines from that message on (0 or missing = a plain dot). */
+  markedUnreadCount?: number;
   /** Group/community chats: shown in the Chat list since then. */
   listedAt?: string | null;
   /** DMs: your messages in this chat are end-to-end encrypted since then. */
@@ -53,6 +55,11 @@ export interface ChatPrefPatch {
   pinned?: boolean;
   archived?: boolean;
   unread?: boolean;
+  /**
+   * "Mark unread from here" on one message (with `unread: true`): the chat
+   * shows `count` and its next open lands on that message.
+   */
+  unreadFrom?: { messageId: string; at: string; count: number };
   /** ISO time, 'forever', or null to unmute. */
   mutedUntil?: string | null;
   /** Accept a message request (one way). */

@@ -276,6 +276,8 @@
     "title": "Tamaño del texto"
   },
   "msgMenu": {
+    "markUnreadFromHere": "Marcar no leído desde aquí",
+    "markedUnread": "Marcado como no leído desde aquí",
     "copyText": "Copiar texto",
     "copyMedia": "Copiar contenido multimedia",
     "deleteFailed": "No se pudo eliminar el mensaje",
@@ -24632,5 +24634,22 @@
     "setsTitle": "Colecciones",
     "trade": "Intercambiar",
     "missingCard": "Falta en la colección"
+  },
+  "chatMedia": {
+    "title": "Multimedia de chats",
+    "all": "Todo",
+    "photos": "Fotos",
+    "gifs": "GIFs",
+    "voice": "Voz",
+    "allChats": "Todos los chats",
+    "empty": "Aún no hay multimedia aquí",
+    "noChats": "Únete a un grupo o comunidad para ver su multimedia aquí",
+    "more": "Mostrar más",
+    "goToMessage": "Ir al mensaje",
+    "settingDesc": "Fotos, GIFs y notas de voz de tus chats de grupos y comunidades"
+  },
+  "publicQuote": {
+    "from": "Del chat público",
+    "sent": "Reenviado"
   }
 }
