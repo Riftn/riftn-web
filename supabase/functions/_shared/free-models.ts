@@ -187,6 +187,12 @@ export interface FreeOptions {
   /** Image understanding only, never image generation or video input. */
   allowVision?: boolean;
   /**
+   * Let a plain-text request also try the image-reading model, after the text
+   * tiers. It has its own daily quota, so a job that must not stall (post
+   * categories) keeps going when the text tiers are spent for the day.
+   */
+  textAlsoOnVision?: boolean;
+  /**
    * The text is already public (a feed post, a bio, a public video's
    * transcript), so a provider that trains on its input may see it. Off by
    * default: DMs, drafts and assistant conversations never reach one.
@@ -226,7 +232,8 @@ export async function tryFree(
   body: Record<string, unknown>,
   opts: FreeOptions = {},
 ): Promise<Response | null> {
-  const providers = isTextOnly(body) ? PROVIDERS
+  const providers = isTextOnly(body)
+    ? (opts.textAlsoOnVision ? [...PROVIDERS, ...VISION_PROVIDERS] : PROVIDERS)
     : opts.allowVision && isImageRequest(body) ? VISION_PROVIDERS : [];
   if (!providers.length) return null;
   const tag = opts.label ? `[${opts.label}]` : '[free]';

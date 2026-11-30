@@ -29,8 +29,8 @@ const STRONG_CONFIDENCE = 0.6;
  * nothing. The tail is sampled rather than dropped so a video that changes
  * subject halfway is not read purely by its intro.
  */
-const TRANSCRIPT_HEAD = 6000;
-const TRANSCRIPT_TAIL = 2000;
+const TRANSCRIPT_HEAD = 3000;
+const TRANSCRIPT_TAIL = 1000;
 
 /* --------------------------- deterministic hints -------------------------- */
 

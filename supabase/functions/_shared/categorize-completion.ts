@@ -14,7 +14,7 @@ export async function categorizeCompletion(
   try {
     return await tryFree(body, {
       label: 'categorize', expectToolCall: 'categorize_post',
-      publicContent, allowVision: true, meter,
+      publicContent, allowVision: true, textAlsoOnVision: true, meter,
       signal: AbortSignal.timeout(20_000),
     });
   } catch (error) {

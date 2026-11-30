@@ -409,12 +409,15 @@ async function store(target: Target, result: EngineResult, jobId: string | null 
   // that has now been looked at, and the title and thumbnail are exactly
   // what the manual path had to work from anyway. A stage has no post and
   // therefore nothing to categorize.
+  //
+  // Kept alive past this response: a bare fetch left pending when the
+  // function returns can be dropped before it is sent.
   if (target.kind !== 'stage') {
-    fetch(`${SUPABASE_URL}/functions/v1/auto-categorize`, {
+    background(fetch(`${SUPABASE_URL}/functions/v1/auto-categorize`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${SERVICE_KEY}` },
       body: JSON.stringify({ kind: target.kind, ref: target.ref }),
-    }).catch((e) => console.warn('categorize kick failed', e));
+    }).catch((e) => console.warn('categorize kick failed', e)));
   }
   return true;
 }
