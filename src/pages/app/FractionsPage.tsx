@@ -179,7 +179,7 @@ export default function FractionsPage() {
       <Drawer open={createOpen} onOpenChange={setCreateOpen}>
         <DrawerContent column glass className="border-t border-white/10">
           <DrawerHeader className="border-b border-white/10">
-            <DrawerTitle>{t('fractions.create', { defaultValue: 'Create' })}</DrawerTitle>
+            <DrawerTitle className="text-white">{t('fractions.create', { defaultValue: 'Create' })}</DrawerTitle>
           </DrawerHeader>
           <div className="p-4">
             <button type="button" onClick={startFraction}
