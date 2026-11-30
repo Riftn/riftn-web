@@ -2680,7 +2680,7 @@ const THEMES = [
 
 const ICONS: ThemeIconKey[] = [
   'accounts', 'ads', 'arcade', 'assistant', 'audio', 'bookmarks', 'boost', 'bounties',
-  'bridge', 'buy', 'careers', 'command', 'comment-anchor', 'communities', 'dao', 'deep-current',
+  'bridge', 'buy', 'careers', 'command', 'comment-anchor', 'communities', 'dao', 'debates', 'deep-current',
   'email', 'events', 'features', 'flak-jacket', 'fractions', 'front-row', 'glossary', 'governance',
   'harpoon', 'home', 'images', 'live', 'lock', 'messages', 'notifications', 'pinned',
   'posts', 'precision-strike', 'profile', 'search', 'second-wind', 'settings', 'signal-flare', 'stages',

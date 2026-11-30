@@ -424,7 +424,7 @@ export default function DebatesPage() {
         className="max-w-2xl mx-auto"
         back
         backFallback="/stages"
-        icon={<ThemedIcon icon="stages" alt="" className="h-[18px] w-[18px] object-contain" />}
+        icon={<ThemedIcon icon="debates" alt="" className="h-[18px] w-[18px] object-contain" />}
         title={t('debates.title', { defaultValue: 'Debates' })}
       />
       <PageBody measure className="mx-auto">
@@ -501,7 +501,7 @@ export default function DebatesPage() {
           <PageSection><div className="h-48 animate-pulse rounded-[10px] bg-white/5" /></PageSection>
         ) : !board?.debates.length ? (
           <PageEmpty
-            icon="stages"
+            icon="debates"
             title={single ? t('debates.gone', { defaultValue: 'This debate is gone' }) : t('debates.none', { defaultValue: 'No debates yet' })}
             body={t('debates.noneBody', { defaultValue: 'Start one: pick a topic and its two sides.' })}
             action={<KitButton onClick={() => (me ? setCreating(true) : signIn(() => setCreating(true)))}>{t('debates.startTitle', { defaultValue: 'Start a debate' })}</KitButton>}
