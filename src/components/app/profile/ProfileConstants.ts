@@ -54,7 +54,7 @@ export const PROFILE_TAB_OPTIONS: { value: TabValue; label: string }[] = [
   { value: 'subscribers', get label() { return _translateCopy("copy.a151f2e912fe", { defaultValue: "Subscriptions" }); } },
   { value: 'songs', get label() { return _translateCopy("copy.bc1b88907d3b", { defaultValue: "Audio" }); } },
   { value: 'live', get label() { return _translateCopy("copy.b64ac05f17e6", { defaultValue: "Live" }); } },
-  { value: 'fractions', get label() { return _translateCopy("copy.487aaa977933", { defaultValue: "Fractions" }); } },
+  { value: 'fractions', get label() { return _translateCopy("cards.tab", { defaultValue: "Cards" }); } },
   { value: 'pinned', get label() { return _translateCopy("copy.f20c87946555", { defaultValue: "Pinned" }); } },
 ];
 

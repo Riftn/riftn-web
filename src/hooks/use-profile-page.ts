@@ -6,7 +6,7 @@ import { Film, Star, Pin, ListVideo, ThumbsDown, ThumbsUp } from "lucide-react";
 import Image from "@/components/ui/cut-icons/images";
 import Radio from "@/components/ui/cut-icons/live";
 import PieChart from "@/components/ui/cut-icons/fractions";
-import { useFractionPortfolio, livePositions } from "@/hooks/use-fraction-portfolio";
+import { useCardBinder } from "@/hooks/use-card-binder";
 
 import Home from "@/components/ui/cut-icons/home";
 import ArticleIcon from "@/components/ui/cut-icons/blog";
@@ -561,8 +561,9 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
     const timer = setTimeout(() => setFractionsWarm(true), 4000);
     return () => clearTimeout(timer);
   }, [apiProfile?.walletAddress]);
-  const fractionsQuery = useFractionPortfolio(apiProfile?.walletAddress, { enabled: secondaryEnabled && (fractionsWarm || activeTab === 'fractions') });
-  const fractionsCount: number | null = fractionsQuery.data ? livePositions(fractionsQuery.data).length : null;
+  // The Cards tab (key `fractions`) counts the trading cards the API reads on-chain.
+  const cardsQuery = useCardBinder(apiProfile?.walletAddress, { enabled: secondaryEnabled && (fractionsWarm || activeTab === 'fractions') });
+  const fractionsCount: number | null = cardsQuery.data ? cardsQuery.data.cards.length : null;
 
   const articleCount = tabCount('articles', activeTab === 'articles' ? PROFILE_POSTS.length : 0);
   const PROFILE_TABS: { icon: typeof Home; label: string; value: TabValue; count: number | null }[] = useMemo(() => {
@@ -576,7 +577,7 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
       { icon: Star, label: _copy("copy.17371507e9f7", { defaultValue: "Subs" }), value: 'subscribers' as TabValue, count: plans.length },
       { icon: Play, label: _copy("copy.bc1b88907d3b", { defaultValue: "Audio" }), value: 'songs' as TabValue, count: tabCount('songs', ALL_PROFILE_VIDEOS.length) },
       { icon: Radio, label: _copy("copy.b64ac05f17e6", { defaultValue: "Live" }), value: 'live' as TabValue, count: tabCount('live', PROFILE_LIVE.length) },
-      { icon: PieChart, label: _copy("copy.487aaa977933", { defaultValue: "Fractions" }), value: 'fractions' as TabValue, count: fractionsCount },
+      { icon: PieChart, label: _copy("cards.tab", { defaultValue: "Cards" }), value: 'fractions' as TabValue, count: fractionsCount },
       { icon: Pin, label: _copy("copy.f20c87946555", { defaultValue: "Pinned" }), value: 'pinned' as TabValue, count: pinnedCount },
       // Only once the profile has an article; kept while open so a search
       // with no matches does not pull the tab out from under the visitor.

@@ -40,6 +40,8 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { CollectorPanel } from '@/components/app/collect/CollectorPanel';
 import { DropsTab } from '@/components/app/collect/DropsTab';
 import { AuctionBox } from '@/components/app/nft-market/AuctionBox';
+import { ProfileFractionsPanel } from '@/components/app/fractions/ProfileFractionsPanel';
+import type { CardBinder, CardPerson, CardTrade } from '@/lib/cards/cards';
 import type { Auction, Drop, MarketStats, Unlockable } from '@/lib/api/dehub/collect';
 import { MintChainSheet } from '@/components/app/mint/MintChainSheet';
 import { CreateNftPanel } from '@/components/app/nft-market/CreateNftPanel';
@@ -2007,6 +2009,60 @@ const galleryStats: MarketStats = {
   topSellers: [{ address: '0x' + 'b'.repeat(40), profile: { username: 'aaron', displayName: null, avatarImageUrl: null }, sales: 1500, volume: [] }],
 };
 
+// ─── Trading cards (profile Cards tab) ──────────────────────────────────────
+const cardPerson = (username: string, c: string): CardPerson => ({ address: '0x' + c.repeat(40), username, displayName: null, avatarImageUrl: null });
+const CARD_PEOPLE = { jesse: cardPerson('c0chraniz3r', 'd'), araf: cardPerson('araf', 'e'), aaron: cardPerson('aaron', 'f') };
+const CARD_TITLES = ['Neon harbour', 'Quiet field', 'Night bus', 'Paper moon', 'Glass city', 'Low tide'];
+const galleryCardBinder: CardBinder = {
+  address: '0x' + 'c'.repeat(40),
+  cards: (
+    [
+      [1, 'legendary', 6, 3, CARD_PEOPLE.jesse],
+      [2, 'epic', 34, 1, CARD_PEOPLE.jesse],
+      [3, 'rare', 140, 12, CARD_PEOPLE.araf],
+      [4, 'common', 610, 40, CARD_PEOPLE.aaron],
+      [5, 'rare', 95, 2, CARD_PEOPLE.araf],
+      [6, 'common', 1800, 1250, CARD_PEOPLE.aaron],
+    ] as const
+  ).map(([i, rarity, out, balance, creator]) => ({
+    tokenId: String(1300 + i), chainId: 8453, balance, title: CARD_TITLES[i - 1], imageUrl: `${GALLERY_IMG}-${i}/400/560`, imageUrls: [],
+    postType: 'feed-images', creator, isCreator: false, supply: 1000, out, rarity,
+  })),
+  sets: [
+    { creator: CARD_PEOPLE.jesse, chainId: 8453, size: 2, held: 2, complete: true, tokenIds: ['1301', '1302'], missing: [] },
+    {
+      creator: CARD_PEOPLE.araf, chainId: 8453, size: 4, held: 2, complete: false, tokenIds: ['1303', '1305', '1307', '1308'],
+      missing: [7, 8].map((i) => ({ tokenId: String(1300 + i), title: `Set card ${i}`, imageUrl: `${GALLERY_IMG}-${i}/400/560`, imageUrls: [], postType: 'feed-images' })),
+    },
+  ],
+  badges: [{ creator: CARD_PEOPLE.jesse, chainId: 8453, size: 2, earnedAt: '2026-11-30T12:00:00Z' }],
+};
+const galleryTradeCard = (i: number, creator: CardPerson) => ({
+  tokenId: String(1300 + i), amount: 1, title: CARD_TITLES[(i - 1) % 6], imageUrl: `${GALLERY_IMG}-${i}/400/560`, imageUrls: [], postType: 'feed-images', creator, gone: false,
+});
+const galleryCardTrades: CardTrade[] = [
+  {
+    orderHash: '0x' + '1'.repeat(64), chainId: 8453, direction: 'in', status: 'open', from: CARD_PEOPLE.araf, to: galleryCardBinder.cards[0].creator,
+    give: galleryTradeCard(5, CARD_PEOPLE.araf), get: galleryTradeCard(4, CARD_PEOPLE.aaron), endTime: '2026-12-07T12:00:00Z', createdAt: '2026-11-30T12:00:00Z', fillTxHash: null,
+  },
+  {
+    orderHash: '0x' + '2'.repeat(64), chainId: 8453, direction: 'out', status: 'done', from: galleryCardBinder.cards[0].creator, to: CARD_PEOPLE.aaron,
+    give: galleryTradeCard(3, CARD_PEOPLE.araf), get: galleryTradeCard(6, CARD_PEOPLE.aaron), endTime: '2026-12-07T12:00:00Z', createdAt: '2026-11-29T12:00:00Z', fillTxHash: '0x' + '3'.repeat(64),
+  },
+];
+
+function CardsGallery() {
+  return (
+    <section data-page-bento className="mb-5 rounded-3xl border border-white/10 bg-white/[0.04] p-4" data-cards-gallery>
+      <h2 className="mb-3 text-sm font-semibold">Trading cards (profile Cards tab)</h2>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div data-cards-state="own" className="max-w-[420px]"><ProfileFractionsPanel profileAddress={galleryCardBinder.address} preview={{ binder: galleryCardBinder, own: true, trades: galleryCardTrades }} /></div>
+        <div data-cards-state="other" className="max-w-[420px]"><ProfileFractionsPanel profileAddress={galleryCardBinder.address} preview={{ binder: galleryCardBinder, own: false }} /></div>
+      </div>
+    </section>
+  );
+}
+
 function CollectGallery() {
   return (
     <section data-page-bento className="mb-5 rounded-3xl border border-white/10 bg-white/[0.04] p-4" data-collect-gallery>
@@ -2980,6 +3036,7 @@ export default function StateGalleryPage() {
         <UnlockRevealGallery />
         <MintChainGallery />
         <CollectGallery />
+        <CardsGallery />
         <CoinPayGallery />
         <WhenSheetGallery />
         <ScheduledDmGallery />
