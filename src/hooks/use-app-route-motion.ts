@@ -11,7 +11,9 @@ import { ROUTE_CONTENT_READY, showRouteLoadingShell, type RouteLoadingShell } fr
  * its body is heavy. Tabs, profiles and every other page switch commit straight
  * away and show their own skeleton, so a tab tap never flashes a cover first.
  */
-const COVERED_ROUTE = /^\/(?:app\/)?(?:post|posts|video|newpost)\//;
+// The post itself only: Info, Duets and Reactions under it never announce
+// readiness, so a cover there sat over their own header for seconds.
+const COVERED_ROUTE = /^\/(?:app\/)?(?:post|posts|video|newpost)\/[^/]+(?:\/b(?:\/[^/]+)?)?\/?$/;
 export function usesLoadingCover(pathname: string): boolean {
   return COVERED_ROUTE.test(pathname);
 }
@@ -66,7 +68,7 @@ export function useAppRouteMotion(location: Location, reducedMotion: boolean | n
       return;
     }
 
-    shell.current = showRouteLoadingShell(t('sidebar.post', { defaultValue: 'Post' }), t('common.back', { defaultValue: 'Back' }), backwards);
+    shell.current = showRouteLoadingShell(t('sidebar.post', { defaultValue: 'Post' }), backwards);
     if (!shell.current) {
       commit();
       return;

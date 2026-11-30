@@ -94,28 +94,9 @@ export function prefetchLoginModal(): void {
   void warmLoginStack();
 }
 
-/**
- * Guests only: fetch the sheet's chunks once the page has finished loading and
- * the main thread is idle, so the first tap on "Log in" or "+" opens straight
- * onto the real options instead of the skeleton. Waits for `load` plus an idle
- * slot so it never competes with the page itself, and stays off entirely on
- * data-saver or 2G connections, where the tap-time warm-up is enough.
- */
-let loginPrefetchScheduled = false;
-export function scheduleLoginPrefetch(): void {
-  if (loginPrefetchScheduled || typeof window === 'undefined') return;
-  loginPrefetchScheduled = true;
-  const conn = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  if (conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType ?? '')) return;
-  const ric = (window as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => void })
-    .requestIdleCallback;
-  const run = () => {
-    if (ric) ric(prefetchLoginModal, { timeout: 4000 });
-    else setTimeout(prefetchLoginModal, 1500);
-  };
-  if (document.readyState === 'complete') setTimeout(run, 1000);
-  else window.addEventListener('load', () => setTimeout(run, 1000), { once: true });
-}
+// No idle warm-up for guests: the sheet body carries the wallet stack (about
+// 25 files, 400 KB) and most visitors never open it. The header and sidebar
+// sign-in buttons warm it on hover / touch-start instead (warmLoginSheet).
 
 /**
  * Call from a login entry point's hover / pointerdown — BEFORE the click. Two
@@ -222,8 +203,8 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
   const [sheetId] = useState(() => Symbol('login-sheet'));
   useLayoutEffect(() => {
     setSignInSheetState(sheetId, !open ? 'closed' : sheetWaiting ? 'waiting' : 'open');
-    return () => setSignInSheetState(sheetId, null);
   }, [sheetId, open, sheetWaiting]);
+  useLayoutEffect(() => () => setSignInSheetState(sheetId, null), [sheetId]);
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' && window.innerWidth < 768,
   );

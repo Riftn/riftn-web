@@ -17,7 +17,7 @@ export function notifyRouteContentReady(key: string): void {
 const ENTRANCE_MS = 260;
 
 /** A small, independent layer can composite while the destination renders. */
-export function showRouteLoadingShell(title: string, backLabel: string, backwards = false): RouteLoadingShell | null {
+export function showRouteLoadingShell(title: string, backwards = false): RouteLoadingShell | null {
   const main = document.querySelector<HTMLElement>('[data-main-panel]');
   if (!main) return null;
   const rect = main.getBoundingClientRect();
@@ -30,7 +30,9 @@ export function showRouteLoadingShell(title: string, backLabel: string, backward
   node.style.width = `${rect.width}px`;
   node.style.color = style.color;
   node.style.backgroundColor = style.backgroundColor;
-  node.innerHTML = '<header><button type="button"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14 5-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><strong class="sr-only"></strong></header><div class="post-quiet-loader" aria-hidden="true"></div>';
+  // No Back of its own: every covered page (and the nav pill above it) already
+  // has one, so a second arrow only flashed in and out beside it.
+  node.innerHTML = '<header><strong class="sr-only"></strong></header><div class="post-quiet-loader" aria-hidden="true"></div>';
   const dots = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   dots.setAttribute('viewBox', '0 0 32 32');
   for (const path of MORE_DOT_PATHS) {
@@ -41,9 +43,6 @@ export function showRouteLoadingShell(title: string, backLabel: string, backward
     dots.appendChild(dot);
   }
   node.querySelector('.post-quiet-loader')!.appendChild(dots);
-  const button = node.querySelector('button')!;
-  button.setAttribute('aria-label', backLabel);
-  button.onclick = () => window.history.back();
   node.querySelector('strong')!.textContent = title;
   document.body.appendChild(node);
   // When the shell first reached a frame, so reveal() knows if its entrance
@@ -75,7 +74,6 @@ export function showRouteLoadingShell(title: string, backLabel: string, backward
         remove();
         return;
       }
-      button.disabled = true;
       // Leave from where the entrance got to. Once the entrance is over that
       // is simply "fully shown"; reading it back from the browser would lay
       // out the page that just landed underneath one more time.
