@@ -6,7 +6,7 @@ import { Film, Star, Pin, ListVideo, ThumbsDown, ThumbsUp } from "lucide-react";
 import Image from "@/components/ui/cut-icons/images";
 import Radio from "@/components/ui/cut-icons/live";
 import PieChart from "@/components/ui/cut-icons/fractions";
-import { useCardBinder } from "@/hooks/use-card-binder";
+import { useCardBinder, useCardCount } from "@/hooks/use-card-binder";
 
 import Home from "@/components/ui/cut-icons/home";
 import ArticleIcon from "@/components/ui/cut-icons/blog";
@@ -549,11 +549,11 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
   // number); the list under it is still the posts this account liked.
   const likesCount = apiProfile?.likesReceived ?? likesQuery.data?.pages?.[0]?.totalCount ?? 0;
 
-  // Fractions: the same portfolio read the tab itself lists (shared cache, so
-  // opening the tab is instant). Blank until it answers, never a false 0.
-  // The read is heavy (the creator's last 50 posts, three market tables, chain
-  // balances and a check per position), so it waits until the first rows and
-  // their pictures are in, unless the Fractions tab itself is opened.
+  // Cards (key `fractions`): a light count asked for as the profile opens,
+  // so the badge lands with the other tabs. The full binder (sets, badges,
+  // people) still waits until the first rows are in, unless the tab is
+  // opened, and its own length wins once it has answered. Blank until one of
+  // them answers, never a false 0.
   const [fractionsWarm, setFractionsWarm] = useState(false);
   useEffect(() => {
     setFractionsWarm(false);
@@ -561,9 +561,11 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
     const timer = setTimeout(() => setFractionsWarm(true), 4000);
     return () => clearTimeout(timer);
   }, [apiProfile?.walletAddress]);
-  // The Cards tab (key `fractions`) counts the trading cards the API reads on-chain.
+  const cardCountQuery = useCardCount(apiProfile?.walletAddress);
   const cardsQuery = useCardBinder(apiProfile?.walletAddress, { enabled: secondaryEnabled && (fractionsWarm || activeTab === 'fractions') });
-  const fractionsCount: number | null = cardsQuery.data ? cardsQuery.data.cards.length : null;
+  const fractionsCount: number | null = cardsQuery.data
+    ? cardsQuery.data.cards.length
+    : typeof cardCountQuery.data?.count === 'number' ? cardCountQuery.data.count : null;
 
   const articleCount = tabCount('articles', activeTab === 'articles' ? PROFILE_POSTS.length : 0);
   const PROFILE_TABS: { icon: typeof Home; label: string; value: TabValue; count: number | null }[] = useMemo(() => {

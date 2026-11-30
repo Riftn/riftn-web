@@ -97,6 +97,9 @@ export const RARITY_ORDER: CardRarity[] = ['legendary', 'epic', 'rare', 'common'
 
 export const fetchCardBinder = (address: string) => apiCall<CardBinder>(`/api/cards/${address.toLowerCase()}`);
 
+/** Just how many cards someone holds, for the profile tab badge. */
+export const fetchCardCount = (address: string) => apiCall<{ address: string; count: number }>(`/api/cards/${address.toLowerCase()}/count`);
+
 export const fetchCardTrades = () => apiCall<{ items: CardTrade[] }>('/api/cards/trades', { requiresAuth: true });
 
 const DAY = 24 * 60 * 60;
