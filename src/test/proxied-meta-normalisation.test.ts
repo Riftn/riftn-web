@@ -46,6 +46,7 @@ const { normalizeProxiedMeta, reclamp } = new Function(`
   ${decl('function truncate(text, max) {')}
   ${decl('function clipAtWord(text, max) {')}
   ${decl('function clampTitle(text, max) {')}
+  ${decl('function stripPostMarkup(text) {')}
   ${decl('function reclamp(escaped, max, cut = truncate) {')}
   ${decl('function normalizeProxiedMeta(html) {')}
   return { normalizeProxiedMeta, reclamp };
