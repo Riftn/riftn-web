@@ -344,6 +344,8 @@
     "title": "حجم النص"
   },
   "msgMenu": {
+    "markUnreadFromHere": "تعيين كغير مقروء من هنا",
+    "markedUnread": "تم التعيين كغير مقروء من هنا",
     "copyText": "نسخ النص",
     "copyMedia": "نسخ الوسائط",
     "deleteFailed": "تعذر حذف الرسالة",
@@ -23880,7 +23882,7 @@
       "gold": "الذهب (أونصة)"
     },
     "withFriends": "العب مع الأصدقاء",
-    "playcoins": {"title": "PlayCoins", "subtitle": "عملات لعب فقط. بلا قيمة مالية.", "seoTitle": "PlayCoins: اصنع عملة لعب خاصة بك | Riftn", "seoDescription": "اصنع عملة لعب باسم ورمز وصورة عملة مولّدة، وعدّنها مثل SillyCoin وأرسلها لأصدقائك. للمتعة فقط: عملات PlayCoins بلا قيمة.", "coinSeoTitle": "{{title}}: عملة PlayCoin | Riftn Arcade", "coinSeoDescription": "انقر لتعدين {{symbol}}، واشترِ تحسينات وأرسل العملات لأصدقائك. عملة PlayCoin صُنعت على Riftn. للمتعة فقط: بلا قيمة.", "cardTitle": "اصنع PlayCoin", "cardBlurb": "سمِّ عملة اللعب الخاصة بك واحصل على صورة عملة، وعدّنها مثل SillyCoin وأرسلها لأصدقائك. بلا قيمة.", "balanceLabel": "رصيدك من {{symbol}}", "awayToast": "عدّن عمّالك {{coins}} {{symbol}} أثناء غيابك ({{hours}} س).", "sent": "تم إرسال {{coins}} {{symbol}} إلى {{name}}", "signInPrompt": "سجّل الدخول لتحتفظ بـ {{symbol}} وتشتري التحسينات وترسل العملات لأصدقائك.", "sendTitle": "إرسال {{symbol}}", "sendNote": "تصلهم العملات فورًا. تبقى PlayCoins داخل اللعبة: لا محفظة ولا رمز مميز.", "holdersTitle": "أكبر الحائزين", "holdersEmpty": "لا أحد يملك منها بعد. كن الأول.", "holders_one": "{{formattedCount}} حائز", "holders_other": "{{formattedCount}} حائزين", "holdersShort": "حائزين", "madeBy": "صنعها {{name}}", "notFound": "لا توجد PlayCoin باسم {{symbol}}", "seeAll": "عرض كل PlayCoins", "disclaimer": "عملات PlayCoins للمتعة فقط وبلا قيمة. ليست عملة مشفرة، ولا تلمس محفظتك أبدًا، ولا يمكن شراؤها أو بيعها أو صرفها.", "made": "{{name}} جاهزة. ابدأ التعدين!", "pictureAlt": "صورة عملتك", "shuffle": "صورة جديدة", "nameLabel": "الاسم", "namePlaceholder": "حصاة القمر", "symbolLabel": "الرمز", "symbolPlaceholder": "MOON", "makeRules": "عملة واحدة لكل شخص. من 2 إلى 6 أحرف للرمز. أسماء العملات الحقيقية وRiftn محجوزة.", "makeButton": "اصنع عملتي", "play": "عدّنها", "signedOutTitle": "عملات اللعب الخاصة بك هنا", "signedOutBody": "سجّل الدخول لترى SillyCoins وعملات StreamWich وPlayCoins، ولتصنع عملتك.", "walletTitle": "عملات اللعب الخاصة بك", "sillySub": "أول عملة لعب", "wichSub": "تُكسب من البث", "yourCoin": "عملتك", "yourCoinTitle": "عملتك PlayCoin", "makeTitle": "اصنع عملتك PlayCoin", "boardTitle": "أكثر PlayCoins حيازة", "boardEmpty": "لا توجد PlayCoins بعد. اصنع الأولى.", "perSecond": "+{{n}} في الثانية"},
+    "playcoins": {"title": "PlayCoins", "subtitle": "عملات لعب فقط. بلا قيمة مالية.", "seoTitle": "PlayCoins: اصنع عملة لعب خاصة بك | Riftn", "seoDescription": "اصنع عملة لعب باسم ورمز وصورة عملة مولّدة، وعدّنها مثل SillyCoin وأرسلها لأصدقائك. للمتعة فقط: عملات PlayCoins بلا قيمة.", "coinSeoTitle": "{{title}}: عملة PlayCoin | Riftn Arcade", "coinSeoDescription": "انقر لتعدين {{symbol}}، واشترِ تحسينات وأرسل العملات لأصدقائك. عملة PlayCoin صُنعت على Riftn. للمتعة فقط: بلا قيمة.", "cardTitle": "اصنع PlayCoin", "cardBlurb": "سمِّ عملة اللعب الخاصة بك واحصل على صورة عملة، وعدّنها مثل SillyCoin وأرسلها لأصدقائك. بلا قيمة.", "balanceLabel": "رصيدك من {{symbol}}", "awayToast": "عدّن عمّالك {{coins}} {{symbol}} أثناء غيابك ({{hours}} س).", "sent": "تم إرسال {{coins}} {{symbol}} إلى {{name}}", "signInPrompt": "سجّل الدخول لتحتفظ بـ {{symbol}} وتشتري التحسينات وترسل العملات لأصدقائك.", "sendTitle": "إرسال {{symbol}}", "sendNote": "تصلهم العملات فورًا. تبقى PlayCoins داخل اللعبة: لا محفظة ولا رمز مميز.", "holdersTitle": "أكبر الحائزين", "holdersEmpty": "لا أحد يملك منها بعد. كن الأول.", "holders_one": "{{formattedCount}} حائز", "holders_other": "{{formattedCount}} حائزين", "holdersShort": "حائزين", "madeBy": "صنعها {{name}}", "notFound": "لا توجد PlayCoin باسم {{symbol}}", "seeAll": "عرض كل PlayCoins", "disclaimer": "عملات PlayCoins للمتعة فقط وبلا قيمة. ليست عملة مشفرة، ولا تلمس محفظتك أبدًا، ولا يمكن شراؤها أو بيعها أو صرفها.", "made": "{{name}} جاهزة. ابدأ التعدين!", "pictureAlt": "صورة عملتك", "shuffle": "صورة جديدة", "nameLabel": "الاسم", "namePlaceholder": "حصاة القمر", "symbolLabel": "الرمز", "symbolPlaceholder": "MOON", "makeRules": "عملة واحدة لكل شخص. من 2 إلى 6 أحرف للرمز. أسماء العملات الحقيقية وRiftn محجوزة.", "makeButton": "اصنع عملتي", "play": "عدّنها", "signedOutTitle": "عملات اللعب الخاصة بك هنا", "signedOutBody": "سجّل الدخول لترى SillyCoins وعملات StreamWich وPlayCoins، ولتصنع عملتك.", "walletTitle": "عملات اللعب الخاصة بك", "sillySub": "أول عملة لعب", "wichSub": "تُكسب من البث", "yourCoin": "عملتك", "yourCoinTitle": "عملتك PlayCoin", "makeTitle": "اصنع عملتك PlayCoin", "boardTitle": "أكثر PlayCoins حيازة", "boardEmpty": "لا توجد PlayCoins بعد. اصنع الأولى.", "perSecond": "+{{n}} في الثانية", "drawOpen": "ارسمها لي", "drawHint": "نرسم 4 صور من \"{{name}}\". أضف أسلوبًا إن أردت، ثم اضغط على الصورة التي تريدها.", "drawNeedName": "اكتب اسم عملتك أولًا، فنحن نرسم منه.", "drawStyle": "الأسلوب، مثل تنين ذهبي، نيون (اختياري)", "drawButton": "ارسم", "drawAgain": "ارسم مرة أخرى", "drawPick": "استخدم الصورة {{n}}", "drawSaved": "تم حفظ الصورة الجديدة"},
     "sillycoin": {
       "title": "SillyCoin",
       "cardBlurb": "انقر للتعدين، واشترِ الترقيات، وأرسل العملات إلى أصدقائك. للمتعة فقط، بلا قيمة.",
@@ -24809,5 +24811,22 @@
     "setsComplete_two": "{{value}} مجموعات مكتملة",
     "setsComplete_few": "{{value}} مجموعات مكتملة",
     "setsComplete_many": "{{value}} مجموعات مكتملة"
+  },
+  "chatMedia": {
+    "title": "وسائط الدردشة",
+    "all": "الكل",
+    "photos": "الصور",
+    "gifs": "صور GIF",
+    "voice": "صوت",
+    "allChats": "كل الدردشات",
+    "empty": "لا توجد وسائط هنا بعد",
+    "noChats": "انضم إلى مجموعة أو مجتمع لرؤية وسائطه هنا",
+    "more": "عرض المزيد",
+    "goToMessage": "الانتقال إلى الرسالة",
+    "settingDesc": "الصور وصور GIF والملاحظات الصوتية من دردشات مجموعاتك ومجتمعاتك"
+  },
+  "publicQuote": {
+    "from": "من الدردشة العامة",
+    "sent": "تمت إعادة التوجيه"
   }
 }

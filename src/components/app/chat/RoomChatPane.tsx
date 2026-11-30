@@ -7,7 +7,8 @@
 
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
+import Images from '@/components/ui/cut-icons/images';
 import { ExternalLink, Image as ImageIcon } from 'lucide-react';
 import ArrowLeft from '@/components/ui/cut-icons/back';
 import Users from '@/components/ui/cut-icons/communities';
@@ -24,6 +25,8 @@ import { ChatBackgroundEditor, ChatBackgroundLayer } from '@/components/app/chat
 
 import { formatCount } from '@/lib/format-count';
 import { typingLine, useRoomTypers } from '@/lib/community-typing';
+
+const ChatMediaSheet = lazy(() => import('@/components/app/chat/ChatMediaSheet').then((m) => ({ default: m.ChatMediaSheet })));
 export function RoomChatPane({ community, onBack }: { community: Community; onBack: () => void }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -41,6 +44,9 @@ export function RoomChatPane({ community, onBack }: { community: Community; onBa
   const prefId = roomChatId(community.id);
   const background = chatPrefs.get(prefId)?.background ?? null;
   const [editingBackground, setEditingBackground] = useState(false);
+  const [mediaOpen, setMediaOpen] = useState(false);
+  // Stays mounted after the first open so closing slides out.
+  const [mediaMounted, setMediaMounted] = useState(false);
 
   return (
     <div data-room-chat-pane={kind} className="flex h-full min-h-0 flex-col">
@@ -82,6 +88,18 @@ export function RoomChatPane({ community, onBack }: { community: Community; onBa
             <ImageIcon className="h-4 w-4" />
           </button>
         )}
+        {isAuthenticated && (
+          <button
+            type="button"
+            data-room-chat-media
+            onClick={() => { setMediaMounted(true); setMediaOpen(true); }}
+            title={t('chatMedia.title', 'Chat media')}
+            aria-label={t('chatMedia.title', 'Chat media')}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-zinc-400 hover:bg-white/[0.06] hover:text-white"
+          >
+            <Images className="h-4 w-4" />
+          </button>
+        )}
         <button
           type="button"
           onClick={() => navigate(pageUrl)}
@@ -103,6 +121,7 @@ export function RoomChatPane({ community, onBack }: { community: Community; onBa
           isMember={isMember}
           membershipLoading={isMembershipLoading(membershipQuery)}
           onJoin={() => navigate(`${pageUrl}?tab=chat`)}
+          onLeave={onBack}
           typingInHeader
         />
       </div>
@@ -112,6 +131,11 @@ export function RoomChatPane({ community, onBack }: { community: Community; onBa
         current={background}
         onSave={(patch) => updateChatPref(prefId, patch)}
       />
+      {mediaMounted && (
+        <Suspense fallback={null}>
+          <ChatMediaSheet open={mediaOpen} onOpenChange={setMediaOpen} communityId={community.id} />
+        </Suspense>
+      )}
     </div>
   );
 }

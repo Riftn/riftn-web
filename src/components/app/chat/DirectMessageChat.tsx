@@ -78,7 +78,7 @@ import { useMessages, useSendMessage, useDeleteConversation, useCreateAndStart, 
 import { SendStatus } from './SendStatus';
 import { UnreadMarker, UnreadJumpButton } from './UnreadJump';
 import { findUnreadAnchor, type UnreadAnchor } from '@/lib/chat-unread-anchor';
-import { anchorFromReadSpot, newestLineOnScreen } from '@/lib/chat-read-position';
+import { anchorFromReadSpot, countFromLine, spotBefore, newestLineOnScreen } from '@/lib/chat-read-position';
 import { useChatReadPosition } from '@/hooks/use-chat-read-position';
 import { glideToBottom } from '@/lib/chat-lines-below';
 import { useAuth } from '@/contexts/AuthContext';
@@ -152,6 +152,7 @@ import {
   onDmError,
 } from '@/lib/api/dehub/dm-socket';
 import { ForwardMessageDialog } from './ForwardMessageDialog';
+import { PublicChatQuoteCard } from './PublicChatQuoteCard';
 import { DeleteMessageDialog, type DeleteScope } from './DeleteMessageDialog';
 import { ReportModal } from '@/components/app/modals/ReportModal';
 import { MessagePickTick, MessageSelectBar } from './MessageSelectBar';
@@ -609,6 +610,7 @@ const MessageBubble = memo(function MessageBubble({
   isEditing = false,
   onPin,
   onForward,
+  onMarkUnread,
   onReply,
   onCameraReply,
   onEdit,
@@ -667,6 +669,8 @@ const MessageBubble = memo(function MessageBubble({
   isEditing?: boolean;
   onPin?: (messageId: string) => void;
   onForward?: (message: DmMessage) => void;
+  /** "Mark unread from here": the chat shows unread from this line on. */
+  onMarkUnread?: (message: DmMessage) => void;
   onReply?: (message: DmMessage) => void;
   /** Answer a view-once / on-open photo you got with a photo or video (a reply to it). */
   onCameraReply?: (message: DmMessage, file: File) => void;
@@ -1035,6 +1039,11 @@ const MessageBubble = memo(function MessageBubble({
       menuActions.push({ key: 'forward', icon: menuIcons.forward, label: L.forward, onSelect: () => onForward(message), hint: 'F' });
       holdActions.push({ key: 'forward', icon: menuIcons.forward, label: L.forward, onSelect: () => onForward(message) });
     }
+    if (onMarkUnread && !message.isDeleted && !message.sendState) {
+      const label = _copy('msgMenu.markUnreadFromHere', { defaultValue: 'Mark unread from here' });
+      menuActions.push({ key: 'mark-unread', icon: menuIcons.unread, label, onSelect: () => onMarkUnread(message), hint: 'U' });
+      holdActions.push({ key: 'mark-unread', icon: menuIcons.unread, label, onSelect: () => onMarkUnread(message) });
+    }
     if (downloadTarget) {
       menuActions.push({ key: 'download', icon: menuIcons.download, label: L.download, onSelect: () => void handleDownloadMedia() });
       holdActions.push({ key: 'download', icon: menuIcons.download, label: L.download, onSelect: () => void handleDownloadMedia() });
@@ -1300,6 +1309,8 @@ const MessageBubble = memo(function MessageBubble({
                     </button>
                   </div>
                 </div>
+              ) : message.publicQuote ? (
+                <PublicChatQuoteCard quote={message.publicQuote} text={isTranslated ? translatedText : (textContent || message.content || '')} />
               ) : momentReply ? (
                 <div className="flex w-52 max-w-full flex-col gap-2 text-start">
                   <MomentReplyPreview id={momentReply.id} mention={'mention' in momentReply} />
@@ -1646,7 +1657,7 @@ const MessageBubble = memo(function MessageBubble({
         )}
 
         {/* Forwarded label */}
-        {message.isForwarded && (
+        {message.isForwarded && !message.publicQuote && (
           <div className={`text-xs text-zinc-500 mb-0.5 ${isOwnMessage ? 'text-right' : ''}`}>{_copy("copy.2345d3702d65", { defaultValue: "↪ Forwarded" })}</div>
         )}
 
@@ -2669,6 +2680,27 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
     setForwardMessageTarget(message);
   }, []);
 
+  // "Mark unread from here": the chat goes back to the list bold with the
+  // count from this line, and the next open lands on it.
+  const handleMarkUnreadFrom = useCallback((message: DmMessage) => {
+    if (!readChatId) return;
+    const lines = messagesRef.current.map((m) => ({
+      id: m._id,
+      own: false,
+      at: m.createdAt,
+      skip: !!m.isDeleted || !!m.undecryptable || m._id.startsWith('temp-'),
+    }));
+    const spot = spotBefore({ id: message._id, at: message.createdAt });
+    if (!spot) return;
+    readSpot.hold(spot);
+    void updateChatPref(conversation.id, {
+      unread: true,
+      unreadFrom: { messageId: message._id, at: new Date(message.createdAt).toISOString(), count: countFromLine(lines, message._id) },
+    });
+    toast.success(tr('msgMenu.markedUnread', { defaultValue: 'Marked unread from here' }));
+    onBack();
+  }, [readChatId, readSpot.hold, updateChatPref, conversation.id, tr, onBack]);
+
   const handleReply = useCallback((message: DmMessage) => {
     setReplyTarget(message);
   }, [setReplyTarget]);
@@ -3487,6 +3519,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         isEditing={editingMessageId === message._id}
         onPin={canPinHere ? handlePinMessage : undefined}
         onForward={handleForward}
+        onMarkUnread={readChatId ? handleMarkUnreadFrom : undefined}
         onReply={handleReply}
         onCameraReply={handleCameraReply}
         onEdit={handleStartEdit}

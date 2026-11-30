@@ -282,7 +282,9 @@ export function ConversationItem({
           {pref && isMuted(pref) && <BellOff data-chat-row-muted aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-zinc-500" />}
           {pref?.pinnedAt && <Pin data-chat-row-pinned aria-hidden="true" className="h-3.5 w-3.5 shrink-0 rotate-45 text-zinc-500" />}
           {pref?.markedUnread && !(conversation.unreadCount > 0) && !reactions && (
-            <span data-count-badge data-chat-row-marked-unread aria-label="Unread" className="ml-1 h-2.5 w-2.5 shrink-0 rounded-[3px] bg-white" />
+            (pref.markedUnreadCount ?? 0) > 0
+              ? <UnreadCountChip count={pref.markedUnreadCount ?? 0} className="ml-0.5" />
+              : <span data-count-badge data-chat-row-marked-unread aria-label="Unread" className="ml-1 h-2.5 w-2.5 shrink-0 rounded-[3px] bg-white" />
           )}
           {/* Count rides in the name row rather than welded to the avatar corner,
               matching the mobile app. White-on-near-black instead of red-500:
@@ -299,7 +301,7 @@ export function ConversationItem({
         ) : reactionLine ? (
           <p data-reaction-alert-line className="text-sm truncate text-white font-bold">{reactionLine}</p>
         ) : (
-          <p className={`text-sm truncate text-white ${conversation.unreadCount > 0 ? 'font-bold' : 'font-normal'}`}>
+          <p className={`text-sm truncate text-white ${conversation.unreadCount > 0 || pref?.markedUnread ? 'font-bold' : 'font-normal'}`}>
             
             {conversation.lastMessage?.encMedia
               ? encryptedMediaLabel(conversation.lastMessage.encMedia, _copy) :

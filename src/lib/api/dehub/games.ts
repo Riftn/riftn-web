@@ -603,6 +603,8 @@ export interface PlayCoin {
   /** Server path of the generated picture; use `playCoinArtUrl`. */
   art: string;
   accent: PlayCoinAccent;
+  /** The picture was drawn from the name ("Draw it for me"), not a seed pattern. */
+  drawn?: boolean;
   creator: GamePlayer;
   holders: number;
   supply: number;
@@ -641,11 +643,23 @@ export const playCoinArtUrl = (seedOrPath: number | string) =>
 export const randomPlayCoinSeed = () => 1 + Math.floor(Math.random() * 2_147_483_646);
 
 export const playCoinsOverview = (signedIn: boolean) => apiCall<PlayCoinsOverview>(PC_API, { requiresAuth: signedIn });
-export const playCoinCreate = (body: { name: string; symbol: string; seed: number }) =>
+export const playCoinCreate = (body: { name: string; symbol: string; seed: number; picture?: string }) =>
   apiCall<{ coin: PlayCoin }>(PC_API, { method: 'POST', body, requiresAuth: true });
 export const playCoinState = (symbol: string, signedIn: boolean) => apiCall<PlayCoinState>(pcPath(symbol), { requiresAuth: signedIn });
-export const playCoinSetLook = (symbol: string, seed: number) =>
-  apiCall<{ coin: PlayCoin }>(pcPath(symbol, '/look'), { method: 'POST', body: { seed }, requiresAuth: true });
+export const playCoinSetLook = (symbol: string, look: { seed: number } | { picture: string }) =>
+  apiCall<{ coin: PlayCoin }>(pcPath(symbol, '/look'), { method: 'POST', body: look, requiresAuth: true });
+
+/**
+ * "Draw it for me": four coin pictures drawn from the coin's name plus an
+ * optional style line (riftn-web edge function playcoin-draw). Free, capped
+ * per day. Pass a picked one as `picture` to create or set-look.
+ */
+export async function playCoinDraw(name: string, style: string): Promise<{ pictures: string[]; left: number }> {
+  const { invokeAi, readFunctionError } = await import('@/lib/ai-invoke');
+  const { data, error } = await invokeAi<{ pictures?: string[]; left?: number; error?: string }>('playcoin-draw', { body: { name, style } });
+  if (error || !data?.pictures?.length) throw new Error(error ? await readFunctionError(error, data) : data?.error || 'Could not draw right now');
+  return { pictures: data.pictures, left: data.left ?? 0 };
+}
 export const playCoinMine = (symbol: string, taps: number) =>
   apiCall<{ me: SillyMe; accepted: number }>(pcPath(symbol, '/mine'), { method: 'POST', body: { taps }, requiresAuth: true });
 export const playCoinUpgrade = (symbol: string, kind: SillyUpgradeKind, taps: number) =>

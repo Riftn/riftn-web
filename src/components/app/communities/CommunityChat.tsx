@@ -20,7 +20,8 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, Fragment, useContext } from 'react';
 import { UnreadMarker, UnreadJumpButton } from '../chat/UnreadJump';
 import type { UnreadAnchor } from '@/lib/chat-unread-anchor';
-import { anchorFromReadSpot, newestLineOnScreen } from '@/lib/chat-read-position';
+import { anchorFromReadSpot, countFromLine, newestLineOnScreen, spotBefore } from '@/lib/chat-read-position';
+import { useChatPrefs } from '@/hooks/use-chat-prefs';
 import { useChatReadPosition } from '@/hooks/use-chat-read-position';
 import { glideToBottom } from '@/lib/chat-lines-below';
 import { roomChatId } from '@/lib/api/dehub/chat-prefs';
@@ -231,6 +232,8 @@ interface CommunityChatProps {
   joining?: boolean;
   /** Fill the parent's height (the chat opened inside Chat) instead of the community tab's fixed size. */
   fill?: boolean;
+  /** Back to the chat list (the chat opened inside Chat). "Mark unread from here" goes back too. */
+  onLeave?: () => void;
   /** The parent shows "Araf is typing…" under the chat's name, so the chat itself doesn't. */
   typingInHeader?: boolean;
 }
@@ -238,7 +241,7 @@ interface CommunityChatProps {
 /** History pages (50 lines each) a chat may pull in at open to reach where you left off. */
 const MAX_READ_SPOT_PAGES = 10;
 
-export function CommunityChat({ communityId, community, membership, isMember, membershipLoading = false, active = true, onJoin, joining, fill = false, typingInHeader = false }: CommunityChatProps) {
+export function CommunityChat({ communityId, community, membership, isMember, membershipLoading = false, active = true, onJoin, joining, fill = false, onLeave, typingInHeader = false }: CommunityChatProps) {
   const { t: _copy, i18n } = _useCopy();
   const [newMessage, setNewMessage] = useSurfaceDraft("components/app/communities/CommunityChat.tsx:newMessage", '', communityId);
   const [replyTo, setReplyTo] = useDraftState<CommunityChatMessage | null>(`community:${communityId}:reply`, null);
@@ -392,6 +395,20 @@ export function CommunityChat({ communityId, community, membership, isMember, me
     // Bot cards have no row of their own to land on.
     skip: !!m.send_state || m.message_type === 'buy_alert' || m.message_type === 'admin_response',
   })), [messages, myLowerAddress]);
+  // "Mark unread from here": the chat goes bold in the list with the count
+  // from this line, and the next open lands on it.
+  const { update: updateChatPref } = useChatPrefs();
+  const markUnreadFrom = useCallback((msg: CommunityChatMessage) => {
+    const spot = spotBefore({ id: msg.id, at: msg.created_at });
+    if (!spot) return;
+    readSpot.hold(spot);
+    void updateChatPref(roomChatId(communityId), {
+      unread: true,
+      unreadFrom: { messageId: msg.id, at: new Date(msg.created_at).toISOString(), count: countFromLine(readLines, msg.id) },
+    });
+    toast.success(_copy('msgMenu.markedUnread', { defaultValue: 'Marked unread from here' }));
+    onLeave?.();
+  }, [readSpot.hold, updateChatPref, communityId, readLines, _copy, onLeave]);
   const [unreadAnchor, setUnreadAnchor] = useState<UnreadAnchor | null>(null);
   const [unreadMarkerSeen, setUnreadMarkerSeen] = useState(false);
   const [unreadMarkerAbove, setUnreadMarkerAbove] = useState(false);
@@ -1092,6 +1109,11 @@ export function CommunityChat({ communityId, community, membership, isMember, me
       key: 'pin', icon: msg.pinned_at ? menuIcons.unpin : menuIcons.pin,
       label: msg.pinned_at ? t('communities.chat.unpin', { defaultValue: 'Unpin' }) : t('communities.chat.pin', { defaultValue: 'Pin' }),
       onSelect: () => void handleSetPinned(msg.id, !msg.pinned_at), hint: 'P',
+    });
+    if (isAuthenticated && readSpot.enabled && !msg.send_state) list.push({
+      key: 'mark-unread', icon: menuIcons.unread, hint: 'U',
+      label: _copy('msgMenu.markUnreadFromHere', { defaultValue: 'Mark unread from here' }),
+      onSelect: () => markUnreadFrom(msg),
     });
     if (isAuthenticated && isMember) list.push({ key: 'delete', divided: true, destructive: true, secondary: phone, icon: menuIcons.delete, label: t('communities.chat.delete', { defaultValue: 'Delete' }), onSelect: () => setDeleteTarget(msg) });
     return list;
