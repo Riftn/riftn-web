@@ -24247,10 +24247,15 @@
     "dropsTab": "Drop’lar",
     "shelfAll": "Tümü",
     "shelfCreated": "Oluşturulan",
-    "shelfCollected": "Toplanan"
+    "shelfCollected": "Toplanan",
+    "yourRoyaltyShort": "Yeniden satışlardan kazanırsın"
   },
   "nftCreate": {
+    "addDescription": "Açıklama ekle",
+    "changeArt": "Değiştir",
+    "copiesRow": "Kopyalar",
     "eyebrow": "Oluştur",
+    "showsSoon": "Basımdan yaklaşık bir dakika sonra pazarda görünür.",
     "title": "NFT oluştur",
     "intro": "NFT bir gönderi değildir. Burada, pazarda yaşar: kaç kopya olacağını, yeniden satışlardan kimin kazanacağını ve yalnızca sahiplerin açabileceği ekstraları seç.",
     "pickArt": "Görseli seç",
