@@ -53,7 +53,7 @@ function makeEnv() {
             return new Response(readFileSync(file, 'utf8'), { status: 200, headers: { 'Content-Type': 'application/json' } });
           }
         }
-        if (u.pathname.startsWith('/guides/') || u.pathname === '/docs/blog') {
+        if (u.pathname.startsWith('/guides/') || u.pathname === '/docs/blog' || u.pathname === '/explore') {
           return new Response(APP_SHELL, {
             headers: { 'Content-Type': 'text/html' },
           });
@@ -175,6 +175,16 @@ describe('blog post crawler markup', () => {
     const fallback = html.match(/<noscript><div class="edge-public-content">([\s\S]*?)<\/noscript>/)?.[1];
     expect(fallback).toContain('/guides/' + NEW_SLUG);
     expect(html).toContain('class="bskel-docs docs-loading-shell"');
+  });
+
+  it('keeps the readable copy of an app page out of sight of a browser that runs the app', async () => {
+    const res = await worker.fetch(new Request('https://riftn.com/explore', {
+      headers: { Accept: 'text/html', 'User-Agent': 'Mozilla/5.0 Chrome/149.0.0.0 Safari/537.36' },
+    }), makeEnv(), { waitUntil() {} });
+    const html = await res.text();
+    expect(html).toMatch(/<noscript><div class="edge-public-content">[\s\S]*?<\/noscript>/);
+    expect(html.replace(/<noscript>[\s\S]*?<\/noscript>/g, '')).not.toContain('edge-public-content"');
+    expect(html).toContain('src="/assets/app.js"');
   });
 
   it('has a short description, canonical, robots and BlogPosting data', async () => {
