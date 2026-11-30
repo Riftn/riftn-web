@@ -103,15 +103,24 @@ describe('subtitle menu on phones', () => {
     expect(localStorage.getItem('video-subs:enabled')).toBe('0');
   });
 
-  it('prepares foreign-language translation and audio without playing a dub', () => {
+  it('prepares the foreign-language translation and looks for a made dub, without ordering or playing one', () => {
     fixture.appLang = 'es'; fixture.sourceLang = 'en';
     const video = document.createElement('video');
     Object.defineProperty(video, 'paused', { value: false });
     render(<VideoSubtitleOverlay tokenId={123} videoRef={{ current: video }} />);
     expect(fixture.lookup).toHaveBeenCalledWith(123, true);
     expect(fixture.dubLookup).toHaveBeenCalledWith('transcript', 'es', true);
-    expect(useCachedVideoDub).toHaveBeenLastCalledWith('transcript', 'es', true);
+    // Fourth argument: ask the server to make one. Off until the viewer turns the dub on.
+    expect(useCachedVideoDub).toHaveBeenLastCalledWith('transcript', 'es', true, false);
     expect(fixture.engine).not.toHaveBeenCalled();
+  });
+
+  it('orders the dub once the viewer has turned it on', () => {
+    fixture.dub = true; fixture.appLang = 'es'; fixture.sourceLang = 'en';
+    const video = document.createElement('video');
+    Object.defineProperty(video, 'paused', { value: false });
+    render(<VideoSubtitleOverlay tokenId={123} videoRef={{ current: video }} />);
+    expect(useCachedVideoDub).toHaveBeenLastCalledWith('transcript', 'es', true, true);
   });
 
   it('does not fetch a transcript or translation for a muted card', () => {

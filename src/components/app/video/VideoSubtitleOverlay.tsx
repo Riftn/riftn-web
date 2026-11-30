@@ -256,9 +256,10 @@ export function VideoSubtitleOverlay({ tokenId, videoRef, buttonClassName, butto
     requestDubTranslation().catch(() => undefined);
   }, [prepareDub, transcript?.id, dubLang, enabled, normalizedLang, dubTranslationStatus, dubLookupPending, dubLookupFailed, requestDubTranslation]);
 
-  // Prepare/cache audio independently of the playback switch. Mounting a
-  // playback engine still requires the viewer's explicit opt-in.
-  const cachedDub = useCachedVideoDub(transcript?.id ?? null, dubLang, prepareDub && dubTranslationStatus === 'ready');
+  // A finished dub is looked up ahead of the playback switch, so it starts at
+  // once when switched on. A new one is only made for a viewer who has
+  // switched the dub on: a render takes the server minutes per video.
+  const cachedDub = useCachedVideoDub(transcript?.id ?? null, dubLang, prepareDub && dubTranslationStatus === 'ready', dubOn);
   const preferredLanguage = i18n?.resolvedLanguage || i18n?.language;
   const tipVoice = pickVoice(voices, preferredLanguage ?? null);
   useDubDiscovery(videoRef, numericId, sourceLang, preferredLanguage,
