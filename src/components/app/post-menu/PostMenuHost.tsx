@@ -23,6 +23,7 @@ import Ban from '@/components/ui/cut-icons/blocked';
 import VolumeX from '@/components/ui/cut-icons/mute';
 import UserPlus from '@/components/ui/cut-icons/add-account';
 import Link2 from '@/components/ui/cut-icons/link';
+import OpenExternally from '@/components/ui/cut-icons/open-externally';
 import ImagesIcon from '@/components/ui/cut-icons/images';
 import VideoIcon from '@/components/ui/cut-icons/video';
 import MessageSquare from '@/components/ui/cut-icons/messages';
@@ -287,6 +288,11 @@ function PostMenuBody({ open, target, sheet, setSheet }: {
     add({
       key: 'copy-link', label: t('postOptions.copyLink', 'Copy link'), icon: <Link2 />, hint: 'L', divided: !media,
       onSelect: () => { void copy(link(), t('postOptions.postUrlCopied', 'Post link copied')).then((ok) => { if (ok) trackLinkCopy(target.id, walletAddress, linkCopyCount); }); },
+    });
+    // Desktop: right-click hides the browser's own "Open link in new tab".
+    add(!phone && {
+      key: 'open-new-tab', label: t('postOptions.openInNewTab', 'Open in new tab'), icon: <OpenExternally />,
+      onSelect: () => { window.open(`${window.location.origin}${postPath(target)}`, '_blank', 'noopener'); },
     });
     add(!!words && { key: 'copy-text', label: t('comments.copyText', 'Copy text'), icon: <Type />, hint: 'X', onSelect: () => { void copy(words, t('common.copied', 'Copied')); } });
     add(canShare && {
