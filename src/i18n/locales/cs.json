@@ -4126,6 +4126,16 @@
     "chessOnlineIntro": "Živé duely proti jiným hráčům. Sázky v tokenech Riftn se blíží."
   },
   "stats": {
+    "agents": {
+      "title": "Agenti MCP",
+      "open": "Otevření agenti",
+      "view": "Zobrazit agenty",
+      "total": "Celkem",
+      "totalHint": "dosud vytvořeno",
+      "activeHint": "aktivní za posledních {{days}} dní",
+      "everUsed": "Někdy použito",
+      "everUsedHint": "alespoň jednou zavolali nástroj"
+    },
     "community": {
       "title": "Komunita",
       "members": "Členové",

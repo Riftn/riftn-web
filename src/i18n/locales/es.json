@@ -4809,6 +4809,16 @@
     "chessOnlineIntro": "Duelos en vivo contra otros jugadores. Pronto llegarán apuestas en tokens Riftn."
   },
   "stats": {
+    "agents": {
+      "title": "Agentes de MCP",
+      "open": "Agentes abiertos",
+      "view": "Ver agentes",
+      "total": "Total",
+      "totalHint": "realizadas hasta ahora",
+      "activeHint": "activo, últimos {{days}} días",
+      "everUsed": "Usado alguna vez",
+      "everUsedHint": "ha llamado a una herramienta al menos una vez"
+    },
     "community": {
       "title": "Comunidad",
       "members": "Miembros",

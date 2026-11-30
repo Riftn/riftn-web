@@ -4131,6 +4131,16 @@
     "chessOnlineIntro": "他のプレイヤーとのライブデュエル。Riftnトークンでの賭けが間もなく始まります。"
   },
   "stats": {
+    "agents": {
+      "title": "MCPエージェント",
+      "open": "エージェントを開く",
+      "view": "エージェントを表示",
+      "total": "合計",
+      "totalHint": "これまでに作成",
+      "activeHint": "{{days}} 日以内にアクティブ",
+      "everUsed": "使用経験あり",
+      "everUsedHint": "ツールを少なくとも1回呼び出した"
+    },
     "community": {
       "title": "コミュニティ",
       "members": "メンバー",

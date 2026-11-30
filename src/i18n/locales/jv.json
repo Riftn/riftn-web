@@ -4128,6 +4128,16 @@
     "chessOnlineIntro": "Duel langsung nglawan pemain liyane. Taruhan ing token Riftn bakal teka."
   },
   "stats": {
+    "agents": {
+      "title": "Agen MCP",
+      "open": "Agen sing kabuka",
+      "view": "Deleng agen",
+      "total": "Gunggung",
+      "totalHint": "sing wis digawé nganti saiki",
+      "activeHint": "aktif, sajrone {{days}} dina pungkasan",
+      "everUsed": "Tau digunakaké",
+      "everUsedHint": "wis tau nggunakake piranti paling ora sapisan"
+    },
     "community": {
       "title": "Komunitas",
       "members": "Anggota",

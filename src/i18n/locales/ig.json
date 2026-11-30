@@ -4128,6 +4128,16 @@
     "chessOnlineIntro": "Egwu ndụ megide ndị egwuregwu ndị ọzọ. Wagị na tokenịị Riftn na-abịa."
   },
   "stats": {
+    "agents": {
+      "title": "MCP ndị ọrụ",
+      "open": "Mepee ndị ọrụ",
+      "view": "Lee ndị ọrụ",
+      "total": "Nkeji",
+      "totalHint": "mepụtara ruo ugbu a",
+      "activeHint": "na-arụ ọrụ, ụbọchị ikpeazụ {{days}}",
+      "everUsed": "Ebe a na-eji",
+      "everUsedHint": "kpọrọ ngwaọrụ otu oge ma ọ dịkarịa ala"
+    },
     "community": {
       "title": "Obodo",
       "members": "Ndị Otu",
