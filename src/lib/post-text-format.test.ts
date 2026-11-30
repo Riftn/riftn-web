@@ -24,3 +24,23 @@ describe('post text formatting', () => {
     expect(stripPostTextStyles(text)).toBe(text);
   });
 });
+
+describe('linked words', () => {
+  it('only accepts web addresses', async () => {
+    const { safePostLinkUrl } = await import('./post-text-format');
+    expect(safePostLinkUrl('riftn.com/app')).toBe('https://riftn.com/app');
+    expect(safePostLinkUrl('http://a.com/x(1)')).toBe('http://a.com/x%281%29');
+    expect(safePostLinkUrl('javascript:alert(1)')).toBeNull();
+    expect(safePostLinkUrl('data:text/html,hi')).toBeNull();
+    expect(safePostLinkUrl('not a link')).toBeNull();
+    expect(safePostLinkUrl('localhost')).toBeNull();
+  });
+
+  it('wraps a selection and strips back to words', async () => {
+    const { applyPostLink, stripPostTextStyles } = await import('./post-text-format');
+    const out = applyPostLink('read my post ', { start: 5, end: 13 }, 'riftn.com', 500);
+    expect(out?.text).toBe('read [my post](https://riftn.com/) ');
+    expect(stripPostTextStyles('[b][hi](https://a.com/)[/b] there')).toBe('hi there');
+    expect(applyPostLink('x', { start: 0, end: 1 }, 'javascript:alert(1)', 500)).toBeNull();
+  });
+});

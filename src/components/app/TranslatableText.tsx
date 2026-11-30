@@ -35,7 +35,8 @@ import { setFilterValue } from '@/hooks/use-persisted-feed-filter';
 import { parseDehubLink, ownSitePath } from '@/lib/dehub-links';
 import { expandEmojiTokens } from '@/components/app/emoji/EmojiText';
 import { applyBold } from '@/lib/bold-markup';
-import { postTextRuns } from '@/lib/post-text-format';
+import { createPostLinkRegex, postTextRuns } from '@/lib/post-text-format';
+import CutLink from '@/components/ui/cut-icons/link';
 
 export { LANGUAGE_NAMES };
 import { cn } from '@/lib/utils';
@@ -124,6 +125,21 @@ interface TranslatableTextProps {
 }
 
 /**
+ * The link mark in post text: the house link icon, white on dark and ink on
+ * light (`.text-white` flips with the theme), in place of the 🔗 emoji.
+ */
+export function PostLinkGlyph({ className }: { className?: string }) {
+  return (
+    <CutLink
+      aria-hidden
+      data-post-link-glyph=""
+      size="1.05em"
+      className={cn('inline-block shrink-0 align-[-0.18em] text-white', className)}
+    />
+  );
+}
+
+/**
  * Inline email copy button - shows mail icon with tooltip, copies on click
  */
 function EmailCopyInline({ email }: { email: string }) {
@@ -191,6 +207,51 @@ export function renderTextWithLinks(text: string, opts?: { flagged?: boolean }):
   ));
 }
 
+/**
+ * `[label](https://…)` as the label, underlined, opening the address. The
+ * matcher only accepts http(s) addresses, and the address is parsed once more
+ * here, so a link can never run script. Riftn's own links open in place.
+ */
+function renderPostLink(source: string, index: number): ReactNode | null {
+  const m = createPostLinkRegex().exec(source);
+  if (!m || m.index !== 0 || m[0].length !== source.length) return null;
+  const [, label, href] = m;
+  let parsed: URL;
+  try {
+    parsed = new URL(href);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+  const dehub = parseDehubLink(href);
+  return (
+    <a
+      key={`post-link-${index}`}
+      href={dehub ? dehub.path : parsed.href}
+      target={dehub ? undefined : '_blank'}
+      rel={dehub ? undefined : 'noopener noreferrer nofollow ugc'}
+      className="underline underline-offset-2 hover:opacity-80 relative z-10 cursor-pointer"
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (dehub) {
+          clientNavigate(dehub.path);
+          return;
+        }
+        reportPostEvent(e.currentTarget.closest('[data-stats-token]')?.getAttribute('data-stats-token'), 'link');
+        window.open(parsed.href, '_blank', 'noopener,noreferrer');
+      }}
+      onPointerDown={(e) => e.stopPropagation()}
+      onMouseDown={(e) => e.stopPropagation()}
+      title={parsed.href}
+      data-no-navigate="true"
+      data-post-link=""
+    >
+      {label}
+    </a>
+  );
+}
+
 function renderTextRunWithLinks(text: string, opts?: { flagged?: boolean }): ReactNode[] {
   const flaggedLinkProps = opts?.flagged
     ? {
@@ -202,9 +263,11 @@ function renderTextRunWithLinks(text: string, opts?: { flagged?: boolean }): Rea
   const parts: ReactNode[] = [];
   let lastIndex = 0;
   
-  // Combined regex: match emails, URLs, @mentions, $cashtags, or #hashtags
+  // Combined regex: match linked words, emails, URLs, @mentions, $cashtags, or #hashtags.
+  // Linked words (`[label](https://…)`) go first so the address inside them is
+  // never read as a bare link at the same spot.
   const combinedRegex = new RegExp(
-      `([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,})|(${URL_WITH_BOUNDARY_REGEX.source})|(@${PROFILE_HANDLE_SOURCE})|(\\$[a-zA-Z]{1,20})|(#[a-zA-Z][a-zA-Z0-9_]*)`,
+      `(${createPostLinkRegex().source})|([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,})|(${URL_WITH_BOUNDARY_REGEX.source})|(@${PROFILE_HANDLE_SOURCE})|(\\$[a-zA-Z]{1,20})|(#[a-zA-Z][a-zA-Z0-9_]*)`,
     'gi'
   );
   
@@ -217,6 +280,15 @@ function renderTextRunWithLinks(text: string, opts?: { flagged?: boolean }): Rea
     }
     
     const fullMatch = match[0];
+
+    if (fullMatch.startsWith('[')) {
+      const linked = renderPostLink(fullMatch, match.index);
+      if (linked) {
+        parts.push(linked);
+        lastIndex = combinedRegex.lastIndex;
+        continue;
+      }
+    }
 
     // Check if this is an email address
     const isEmail = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(fullMatch);
@@ -375,8 +447,9 @@ function renderTextRunWithLinks(text: string, opts?: { flagged?: boolean }): Rea
             onMouseDown={(e) => e.stopPropagation()}
             title={flaggedLinkProps ? flaggedLinkProps.title(url) : url}
             data-no-navigate="true"
+            aria-label={url}
           >
-            🔗
+            <PostLinkGlyph />
           </a>
         );
         lastIndex = combinedRegex.lastIndex;
@@ -401,8 +474,9 @@ function renderTextRunWithLinks(text: string, opts?: { flagged?: boolean }): Rea
           onMouseDown={(e) => e.stopPropagation()}
           title={flaggedLinkProps ? flaggedLinkProps.title(url) : url}
           data-no-navigate="true"
+          aria-label={url}
         >
-          🔗
+          <PostLinkGlyph />
         </a>
       );
     }
