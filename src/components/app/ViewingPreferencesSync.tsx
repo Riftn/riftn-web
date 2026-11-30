@@ -181,6 +181,7 @@ export function ViewingPreferencesSync() {
   useNavOrderSync('rail');
   useNavOrderSync('bar');
   useNavOrderSync('home');
+  useNavOrderSync('railHidden');
   useFollowGroupSync();
   useAdLoadSync();
   useFeedVideoShapeSync();

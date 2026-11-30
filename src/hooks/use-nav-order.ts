@@ -51,3 +51,18 @@ export function useHomeShortcuts() {
   }, [prefs]);
   return { pins, toggle };
 }
+
+/**
+ * Desktop rail rows hidden under More (Edit menu tick boxes). `setHidden`
+ * saves the whole list; `reset` brings every row back.
+ */
+export function useRailHidden() {
+  const hidden = useNavOrder('railHidden');
+  const prefs = useUserPreferences();
+  const setHidden = useCallback((ids: string[]) => {
+    writeNavOrder('railHidden', ids);
+    prefs?.setPref(NAV_ORDER_PREF_KEYS.railHidden, ids);
+  }, [prefs]);
+  const reset = useCallback(() => setHidden([]), [setHidden]);
+  return { hidden, setHidden, reset };
+}
