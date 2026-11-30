@@ -65,6 +65,8 @@ export const NAV_ITEMS: NavItem[] = [
   { icon: Bell, label: 'Notifications', path: '/app/notifications' },
   { icon: MessageEnvelope, label: 'Messages', path: '/app/messages' },
   { icon: Gamepad2, label: 'Arcade', path: '/arcade' },
+  // Play coins only (SillyCoin, StreamWich, coins people make): never the real wallet.
+  { icon: Coins, label: 'PlayCoins', path: '/app/playcoins' },
   { icon: Users, label: 'Communities', path: '/app/communities' },
   { icon: Sparkles, label: 'Assistant', path: '/app/assistant' },
   { icon: Settings, label: 'Settings', path: '/app/settings' },

@@ -1034,6 +1034,7 @@
   "nav": {
     "launchpad": "Launchpad",
     "findWords": {
+      "playcoins": "monedas de juego, crear moneda, sillycoin, streamwich, billetera de juego, clicker",
       "home": "inicio, novedades, publicaciones recientes, para ti, siguiendo, portada",
       "profile": "mi perfil, mi cuenta, mi página, mis publicaciones, foto de perfil, biografía, seguidores",
       "explore": "buscar, descubrir, encontrar, tendencias, populares, hashtags, personas, creadores",
@@ -1136,6 +1137,7 @@
     "careers": "Empleo",
     "glossary": "Glosario",
     "arcade": "Arcade",
+    "playcoins": "PlayCoins",
     "create": "Crear",
     "login": "Iniciar sesión",
     "connecting": "Conectando...",
@@ -23614,6 +23616,7 @@
       "gold": "Oro (oz)"
     },
     "withFriends": "Juega con amigos",
+    "playcoins": {"title": "PlayCoins", "subtitle": "Solo monedas de juego. Sin valor en dinero.", "seoTitle": "PlayCoins: crea tu propia moneda de juego | Riftn", "seoDescription": "Crea tu moneda de juego con un nombre, un símbolo y una imagen de moneda generada, mínala como SillyCoin y envíala a tus amigos. Solo por diversión: las PlayCoins no tienen valor.", "coinSeoTitle": "{{title}}: una PlayCoin | Riftn Arcade", "coinSeoDescription": "Toca para minar {{symbol}}, compra mejoras y envía monedas a tus amigos. Una PlayCoin creada en Riftn. Solo por diversión: las PlayCoins no tienen valor.", "cardTitle": "Crea una PlayCoin", "cardBlurb": "Ponle nombre a tu moneda de juego, consigue una imagen de moneda, mínala como SillyCoin y envíala a tus amigos. Sin valor.", "balanceLabel": "Tus {{symbol}}", "awayToast": "Tus mineros sacaron {{coins}} {{symbol}} mientras no estabas ({{hours}} h).", "sent": "Enviaste {{coins}} {{symbol}} a {{name}}", "signInPrompt": "Inicia sesión para guardar tus {{symbol}}, comprar mejoras y enviar monedas a tus amigos.", "sendTitle": "Enviar {{symbol}}", "sendNote": "Reciben las monedas al instante. Las PlayCoins se quedan en el juego: sin billetera, sin token.", "holdersTitle": "Mayores poseedores", "holdersEmpty": "Nadie tiene todavía. Sé el primero.", "holders_one": "{{formattedCount}} poseedor", "holders_other": "{{formattedCount}} poseedores", "holdersShort": "poseedores", "madeBy": "Creada por {{name}}", "notFound": "No hay ninguna PlayCoin llamada {{symbol}}", "seeAll": "Ver todas las PlayCoins", "disclaimer": "Las PlayCoins son solo por diversión y no tienen valor. No son una criptomoneda, nunca tocan tu billetera y no se pueden comprar, vender ni cobrar.", "made": "{{name}} está lista. ¡Empieza a minar!", "pictureAlt": "La imagen de tu moneda", "shuffle": "Otra imagen", "nameLabel": "Nombre", "namePlaceholder": "Piedra Lunar", "symbolLabel": "Símbolo", "symbolPlaceholder": "PIED", "makeRules": "Una moneda por persona. De 2 a 6 letras para el símbolo. Los nombres de criptos reales y de Riftn están ocupados.", "makeButton": "Crear mi PlayCoin", "play": "Minarla", "signedOutTitle": "Tus monedas de juego viven aquí", "signedOutBody": "Inicia sesión para ver tus SillyCoins, monedas de StreamWich y PlayCoins, y para crear tu propia moneda.", "walletTitle": "Tus monedas de juego", "sillySub": "La primera moneda de juego", "wichSub": "Ganadas al transmitir", "yourCoin": "Tu moneda", "yourCoinTitle": "Tu PlayCoin", "makeTitle": "Crea tu PlayCoin", "boardTitle": "PlayCoins más poseídas", "boardEmpty": "Aún no hay PlayCoins. Crea la primera.", "perSecond": "+{{n}} por segundo"},
     "sillycoin": {
       "title": "SillyCoin",
       "cardBlurb": "Toca para minar, compra mejoras y envía monedas a tus amigos. Solo por diversión, sin valor.",
@@ -24421,5 +24424,41 @@
       "contributor": "Borradores y respuestas",
       "custom": "Tu propia combinación de interruptores"
     }
+  },
+  "experience": {
+    "title": "Experiencia",
+    "hint": "Dónde trabajas o trabajaste. Los logos se ven bajo tu biografía.",
+    "at": "{{title}} en {{company}}",
+    "present": "Actualidad",
+    "add": "Añadir experiencia",
+    "edit": "Editar experiencia",
+    "save": "Guardar",
+    "saved": "Experiencia guardada",
+    "removed": "Trabajo eliminado",
+    "remove": "Eliminar trabajo",
+    "failed": "No se guardó. Inténtalo de nuevo.",
+    "company": "Empresa",
+    "companyPlaceholder": "Nombre de la empresa",
+    "jobTitle": "Cargo",
+    "titlePlaceholder": "Fundador, diseñador, CEO…",
+    "start": "Inicio",
+    "end": "Fin",
+    "current": "Trabajo aquí ahora",
+    "month": "Mes",
+    "year": "Año",
+    "addLogo": "Añadir logo",
+    "changeLogo": "Cambiar logo",
+    "removeLogo": "Quitar",
+    "logoFailed": "El logo no se subió. Prueba con otra imagen.",
+    "tag": "Cuenta de Riftn de la empresa",
+    "tagPlaceholder": "Opcional: busca @usuario",
+    "tagHint": "Al tocar el logo se abre esa cuenta.",
+    "untag": "Quitar etiqueta",
+    "openCompany": "Abrir {{company}} en Riftn",
+    "needCompany": "Añade el nombre de la empresa",
+    "needTitle": "Añade tu cargo",
+    "needStart": "Elige cuándo empezaste",
+    "needEnd": "Elige cuándo terminaste o activa \"Trabajo aquí ahora\"",
+    "endBeforeStart": "La fecha de fin es anterior a la de inicio"
   }
 }

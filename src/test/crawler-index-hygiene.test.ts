@@ -353,6 +353,26 @@ describe('proxied render failures', () => {
   });
 });
 
+describe('post asked for by its slug', () => {
+  const page = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Sun and snow | a photo by mal on Riftn</title>
+<link rel="canonical" href="https://riftn.com/app/post/123">
+<meta property="og:url" content="https://riftn.com/app/post/123"></head>
+<body><h1>Sun and snow</h1></body></html>`;
+
+  it('keeps the slug as canonical when the record read is rate-limited', async () => {
+    upstream = (u) => {
+      if (u.pathname === '/api/article/sun-and-snow') return Response.json({ result: true, tokenId: 123 });
+      if (u.pathname.endsWith('/ssr-seo')) return new Response(page, { headers: { 'Content-Type': 'text/html' } });
+      if (u.pathname === '/api/nft_info/123') return new Response('{"statusCode":429}', { status: 429 });
+      return undefined;
+    };
+    const res = await get('/app/post/sun-and-snow');
+    expect(res.status).toBe(200);
+    expect(canonicalOf(res.body)).toBe('https://riftn.com/app/post/sun-and-snow');
+    expect(ogUrlOf(res.body)).toBe('https://riftn.com/app/post/sun-and-snow');
+  });
+});
+
 describe('files that are not there', () => {
   for (const path of ['/x.pdf', '/.env', '/index.php', '/wp-login.php', '/ads.txt', '/sitemap-blog.xml', '/.well-known/security.txt', '/og-missing.png', '/.git/config']) {
     it(`404s ${path} for crawlers and browsers alike`, async () => {
