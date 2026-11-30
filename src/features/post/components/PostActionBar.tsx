@@ -8,6 +8,7 @@ import { Eye, Loader2, SpellCheck, Palette, Paintbrush, ChevronLeft, Type, Hash,
 import BookOpen from "@/components/ui/cut-icons/docs";
 import Check from "@/components/ui/cut-icons/check";
 import More from "@/components/ui/cut-icons/more";
+import Diamond from "@/components/ui/cut-icons/diamond";
 import Paperclip from "@/components/ui/cut-icons/attach";
 import Calendar from "@/components/ui/cut-icons/events";
 import Radio from "@/components/ui/cut-icons/live";
@@ -760,6 +761,16 @@ export function PostActionBar({
                 >
                   <AlertTriangle className="h-5 w-5" />
                   {hasContentWarning ? t('contentWarning.remove') : t('contentWarning.add')}
+                </button>
+              )}
+              {!isLive && (
+                <button type="button"
+                  onClick={() => { setPostOptionsOpen(false); onCloseModal?.(); navigate('/fractions?tab=nfts&view=create'); }}
+                  className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10"
+                >
+                  <Diamond className="h-5 w-5" />
+                  <span className="flex-1">{t('nftMarket.createNft', { defaultValue: 'NFT' })}</span>
+                  <ChevronRight className="h-4 w-4 text-white/40" />
                 </button>
               )}
               {!isLive && extraTool}
