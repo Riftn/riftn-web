@@ -1,8 +1,9 @@
 /**
- * Riftn Whales beside Public Chat. Members of the whale community (every
- * 10M+ holder is added automatically) get a fluke button in the Public Chat
- * header. It opens the whale chat as a second tab in the same pane: no route
- * change, and both chats stay mounted so flicking between them is instant.
+ * Riftn Whales beside Public Chat. Every signed-in account gets a fluke
+ * button with the whale count in the Public Chat header. It opens the whale
+ * chat as a second tab in the same pane: no route change, and both chats stay
+ * mounted so flicking between them is instant. Members (every 10M+ holder is
+ * added automatically) get the chat; everyone else sees it is 10M+ only.
  */
 
 import { useCallback, useEffect, useRef, useState, type ReactNode, type TouchEvent } from 'react';
@@ -12,6 +13,7 @@ import { CommunityChat } from '@/components/app/communities/CommunityChat';
 import { useCommunity, useIsCommunityMember, isMembershipLoading } from '@/hooks/use-communities';
 import { isEffectivelyActive } from '@/hooks/use-community-admin';
 import { WHALES_COMMUNITY_ID } from '@/lib/whale-chat';
+import { useAuth } from '@/contexts/AuthContext';
 import '@/styles/chat-tabs.css';
 import { formatCount } from '@/lib/format-count';
 
@@ -43,10 +45,11 @@ function writeOpen(open: boolean) {
 export function useWhaleChat() {
   const membershipQuery = useIsCommunityMember(WHALES_COMMUNITY_ID);
   const isMember = isEffectivelyActive(membershipQuery.data);
-  const community = useCommunity(isMember ? WHALES_COMMUNITY_ID : undefined).data ?? null;
+  const { isAuthenticated } = useAuth();
+  const community = useCommunity(isAuthenticated ? WHALES_COMMUNITY_ID : undefined).data ?? null;
   const [open, setOpen] = useState(readOpen);
   const [tab, setTab] = useState<WhaleTab>('public');
-  const available = isMember && !!community;
+  const available = isAuthenticated && !!community;
   const show = available && open;
 
   const openWhales = useCallback(() => { setOpen(true); writeOpen(true); setTab('whales'); }, []);
@@ -154,6 +157,9 @@ export function WhaleChatPanes({ whale, children }: { whale: WhaleChat; children
       {whale.show && whale.community && (seen || whalesOn) && (
         <div data-whale-pane="whales" className={whalesOn ? 'relative flex min-h-0 flex-1 flex-col whale-pane-in' : 'hidden'}
           onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+          {!whale.isMember ? (
+            isMembershipLoading(whale.membershipQuery) ? null : <WhaleLocked whale={whale} />
+          ) : (
           <CommunityChat
             fill
             active={whalesOn}
@@ -163,8 +169,27 @@ export function WhaleChatPanes({ whale, children }: { whale: WhaleChat; children
             isMember={whale.isMember}
             membershipLoading={isMembershipLoading(whale.membershipQuery)}
           />
+          )}
         </div>
       )}
     </>
+  );
+}
+
+/** What someone under 10M sees on the Whales tab: who it is for and how big it is. */
+function WhaleLocked({ whale }: { whale: WhaleChat }) {
+  const { t } = useTranslation();
+  const count = whale.community?.member_count ?? 0;
+  return (
+    <div data-whale-locked className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
+      <FlukeIcon className="h-14 w-14 text-white" />
+      <p className="text-lg font-bold text-white">{whale.community?.name}</p>
+      <p className="text-sm text-zinc-400 tabular-nums">
+        {t('communities.chat.paneMembers', { defaultValue: '{{formattedCount}} members', count, formattedCount: formatCount(count) })}
+      </p>
+      <p data-holder-gate className="inline-flex items-center rounded-full border border-white/[0.1] bg-white/[0.05] px-3 py-1 text-xs text-zinc-300">
+        {t('communities.holderGate.chip', { defaultValue: 'Holders only · {{amount}}+', amount: '10M' })}
+      </p>
+    </div>
   );
 }
