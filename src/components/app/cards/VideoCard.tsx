@@ -3007,6 +3007,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
                         artworkUrl: thumbnail || video.channelAvatar || null,
                       }}
                       onPopOutChange={handleAudioPopOutChange}
+                      cornerOnPlay={!postPage && !isImmersive}
                       /* The feed card and the post page's card share one
                          player for this post, so opening it does not restart
                          the track — see lib/audio-handoff. */

@@ -148,6 +148,12 @@ interface AudioVisualizerProps {
    */
   onPopOutChange?: (poppedOut: boolean, playing: boolean) => void;
   /**
+   * Feed cards: pressing play hands the track straight to the corner player,
+   * which stays (playing or paused) until its X. Off on the post page, which
+   * has its own pinned player.
+   */
+  cornerOnPlay?: boolean;
+  /**
    * Post id. Cards showing the same post share one player through
    * lib/audio-handoff, so opening a post from the feed picks the track up
    * mid-track instead of restarting it. Without a key the card owns its
@@ -309,6 +315,7 @@ export function AudioVisualizer({
   onMuteChange,
   popoutTrack,
   onPopOutChange,
+  cornerOnPlay = false,
   handoffKey,
   onPlaybackAdopted,
   initialShowLyrics = false,
@@ -935,9 +942,15 @@ export function AudioVisualizer({
   // Play/pause runs synchronously off the user gesture: setupAudio + play()
   // land in the same call-stack as the click, which is what the autoplay policy
   // checks.
+  const popOutRef = useRef<() => void>(() => {});
   const handlePlayPause = useCallback(() => {
     if (isPoppedOutRef.current) {
       toggleAudioPost();
+      return;
+    }
+    if (!isPlayingRef.current && cornerOnPlay && popoutTrack && !isFullscreen) {
+      // Still inside the tap, so the corner player may start the sound.
+      popOutRef.current();
       return;
     }
     if (!isPlayingRef.current) {
@@ -948,7 +961,7 @@ export function AudioVisualizer({
       if (isConnectedRef.current && ctx?.state === 'suspended') void ctx.resume();
     }
     onPlayPauseRef.current();
-  }, [setupAudio]);
+  }, [setupAudio, cornerOnPlay, popoutTrack, isFullscreen]);
 
   /**
    * Pop out — or dock back. Popping out hands the element and its analyser
@@ -956,9 +969,8 @@ export function AudioVisualizer({
    * track if it was idle, and leaves fullscreen: a corner player you cannot
    * browse past is no corner player. Docking takes the same element back.
    */
-  const handlePopOut = useCallback(
-    (e: React.MouseEvent) => {
-      e.stopPropagation();
+  const popOutNow = useCallback(
+    (e?: React.MouseEvent) => {
       if (!popoutTrack) return;
       if (isPoppedOutRef.current) {
         const graph = takeBackAudioPost(popoutTrack.tokenId);
@@ -978,7 +990,7 @@ export function AudioVisualizer({
         onPopOutChange?.(false, !graph.el.paused);
         return;
       }
-      if (isFullscreen && onFullscreen) onFullscreen(e);
+      if (isFullscreen && onFullscreen && e) onFullscreen(e);
       const el = audioRef.current;
       const wasPlaying = isPlayingRef.current;
       handedOverRef.current = !!el;
@@ -1005,6 +1017,11 @@ export function AudioVisualizer({
       adoptAudioElement, releaseOffDocument, handoffKey,
     ],
   );
+  popOutRef.current = popOutNow;
+  const handlePopOut = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    popOutNow(e);
+  }, [popOutNow]);
 
   // The corner player closed on this track — its X, or something else took
   // the session — without handing the element back. Let go of it: the engine

@@ -19,12 +19,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation as useI18n } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Languages, Loader2, Square } from "lucide-react";
+import { Languages, Loader2, Square, Undo2 } from "lucide-react";
 import X from "@/components/ui/cut-icons/close";
 import Paperclip from '@/components/ui/cut-icons/attach';
 import Mic from "@/components/ui/cut-icons/mic";
 
-import { TRANSLATE_TO_KEY, translateTarget, useComposeTranslate } from '@/hooks/use-compose-translate';
+import { useComposeTranslate } from '@/hooks/use-compose-translate';
+
 import { SUPPORTED_LANGUAGES } from '@/i18n';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -61,6 +62,9 @@ import {
   type ThreadedComment,
 } from '@/lib/comment-threads';
 import { profilePath } from '@/lib/profile-path';
+
+/** The Requests reply box's own Translate language (English unless changed). */
+const REQUESTS_TRANSLATE_TO_KEY = 'riftn.requests.translateTo';
 
 /** Replies shown before the thread collapses behind "Show N more". */
 const VISIBLE_REPLIES = 1;
@@ -204,22 +208,31 @@ export function ThreadedComments<C extends ThreadedComment>({
   loadLikers,
   listMaxHeightClass = 'max-h-96',
 }: ThreadedCommentsProps<C>) {
-  const { t, i18n } = useI18n();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const { isAuthenticated, openLoginModal, walletAddress } = useAuth();
   const viewer = walletAddress?.toLowerCase() ?? null;
   const entityAuthor = entityAuthorAddress.toLowerCase();
 
   const [text, setText] = useDraftState(`${draftScope}:text`, '');
-  const [chosenTarget, setChosenTarget] = useState<string | null>(null);
-  const targetLang = chosenTarget ?? translateTarget(i18n.language?.split('-')[0] || 'en');
+  // The Requests board is read in English: the reply box translates to English
+  // unless the person picked another language for it.
+  const [chosenTarget, setChosenTarget] = useState<string | null>(() => {
+    try { return localStorage.getItem(REQUESTS_TRANSLATE_TO_KEY); } catch { return null; }
+  });
+  const targetLang = chosenTarget ?? 'en';
+  /** What was typed before Translate, so Undo can put it back. */
+  const [beforeTranslate, setBeforeTranslate] = useState<{ original: string; translated: string } | null>(null);
   const translator = useComposeTranslate(text, translated => {
     if (translated.length > 500) {
       toast.error(t('articles.bodyTooLong', { count: translated.length - 500 }));
       return;
     }
-    setText(current => current === text ? translated : current);
+    const original = text;
+    setText(current => current === original ? translated : current);
+    setBeforeTranslate({ original, translated });
   });
+  const undoTranslate = beforeTranslate && text === beforeTranslate.translated ? beforeTranslate : null;
   const [replyTo, setReplyTo] = useDraftState<C | null>(`${draftScope}:reply`, null);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [pendingDelete, setPendingDelete] = useState<C | null>(null);
@@ -705,7 +718,7 @@ export function ThreadedComments<C extends ThreadedComment>({
             </div>
           </div>
           {translateDraft && isAuthenticated && !!text.trim() && (
-            <div className="mt-1 flex items-center gap-2 text-xs text-zinc-400">
+            <div className="mt-1 flex items-center gap-2 text-xs text-zinc-400" data-reply-translate>
               <button
                 type="button"
                 disabled={submitting || translator.busy}
@@ -723,11 +736,23 @@ export function ThreadedComments<C extends ThreadedComment>({
                 onChange={event => {
                   const code = event.target.value;
                   setChosenTarget(code);
-                  try { localStorage.setItem(TRANSLATE_TO_KEY, code); } catch { /* The selection still works for this draft. */ }
+                  try { localStorage.setItem(REQUESTS_TRANSLATE_TO_KEY, code); } catch { /* The selection still works for this draft. */ }
                 }}
               >
                 {SUPPORTED_LANGUAGES.map(language => <option key={language.code} value={language.code}>{language.nativeName}</option>)}
               </select>
+              {undoTranslate && (
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => { setText(undoTranslate.original); setBeforeTranslate(null); }}
+                  className="inline-flex min-h-8 items-center gap-1 hover:text-white disabled:opacity-50"
+                  data-reply-translate-undo
+                >
+                  <Undo2 className="size-4" />
+                  {t('common.undo', 'Undo')}
+                </button>
+              )}
             </div>
           )}
           <UserMentionDropdown

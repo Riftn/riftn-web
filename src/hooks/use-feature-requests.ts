@@ -52,6 +52,8 @@ export interface FeatureRequest {
   status_note?: string | null;
   /** Shipped with a head start for its poster until this time (lib/early-access). */
   early_access_until?: string | null;
+  /** Seen only by its poster and the team until the poster makes it public. */
+  is_private?: boolean | null;
   vote_count: number;
   like_count: number;
   dislike_count: number;
@@ -148,6 +150,7 @@ const FEATURE_ROW_KEYS = [
   ['feature-requests-shipped'],
   ['feature-requests-in-progress'],
   ['feature-requests-not-feasible'],
+  ['feature-requests-private'],
   ['feature-request'],
 ] as const;
 
@@ -258,16 +261,25 @@ export function useFeatureRequests(sort: FeatureSort, category: FeatureCategory 
  * rather than throwing, and the page simply shows the normal board.
  */
 export function useFeatureRequest(id: string | null) {
+  const { walletAddress } = useAuth();
+  const wallet = walletAddress?.toLowerCase() ?? null;
   return useQuery({
-    queryKey: ['feature-request', id],
+    queryKey: ['feature-request', id, wallet],
     queryFn: async () => {
       if (!id) return null;
-      const { data, error } = await supabase
+      const read = () => supabase
         .from('feature_requests')
         .select('*')
         .eq('id', id)
         .maybeSingle();
-      if (error) throw error;
+      const first = await read();
+      if (first.error) throw first.error;
+      let data = first.data;
+      // A private request is only readable as its poster or the team.
+      if (!data && wallet) {
+        const signed = await read().setHeader('x-wallet-address', wallet);
+        if (!signed.error) data = signed.data;
+      }
       if (!data) return null;
       return normalizeRows([data as FeatureRequest])[0] ?? null;
     },
@@ -533,7 +545,7 @@ export function useSubmitFeatureRequest() {
   const { walletAddress, user } = useAuth();
 
   return useMutation({
-    mutationFn: async ({ title, description, category, mediaFiles }: { title: string; description: string; category: FeatureCategory; mediaFiles?: File[] | null }) => {
+    mutationFn: async ({ title, description, category, mediaFiles, isPrivate = false }: { title: string; description: string; category: FeatureCategory; mediaFiles?: File[] | null; isPrivate?: boolean }) => {
       if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
 
       const files = (mediaFiles ?? []).slice(0, MAX_FEATURE_ATTACHMENTS);
@@ -568,6 +580,7 @@ export function useSubmitFeatureRequest() {
         author_wallet_address: walletAddress.toLowerCase(),
         author_username: user?.username || null,
         author_avatar: avatarPath,
+        ...(isPrivate ? { is_private: true } : {}),
       };
 
       // image_urls postdates the generated types, so the payload is widened to
@@ -603,13 +616,18 @@ export function useSubmitFeatureRequest() {
       attachDeviceInfo(data?.id, walletAddress, user?.username);
       return data;
     },
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['feature-requests'] });
       queryClient.invalidateQueries({ queryKey: ['feature-requests-total-count'] });
+      queryClient.invalidateQueries({ queryKey: ['feature-requests-private'] });
       // A request posted without a title is named on the server a moment
       // later; look again so the new heading replaces the repeated first line.
       for (const ms of TITLE_REFRESH_DELAYS_MS) {
-        setTimeout(() => queryClient.invalidateQueries({ queryKey: ['feature-requests'] }), ms);
+        setTimeout(() => queryClient.invalidateQueries({ queryKey: [variables.isPrivate ? 'feature-requests-private' : 'feature-requests'] }), ms);
+      }
+      if (variables.isPrivate) {
+        toast.success(_copy('features.private.posted', { defaultValue: 'Posted privately. Only you and the team can see it.' }));
+        return;
       }
       toast.success(_copy("copy.27873a08f25d", { defaultValue: "Feature request submitted!" }));
     },
@@ -790,6 +808,65 @@ export function isFeatureStatusEditor(wallet: string | null | undefined): boolea
 
 /** Statuses the owners set from the page: Requests, Queued, Shipped, Not feasible. */
 export type EditableFeatureStatus = 'open' | 'in_progress' | 'shipped' | 'declined';
+
+/**
+ * Private requests the signed-in wallet may see: its own, or every private
+ * one for the team. Public lists never carry them (row-level security).
+ */
+export function usePrivateFeatureRequests() {
+  const { walletAddress } = useAuth();
+  const wallet = walletAddress?.toLowerCase() ?? null;
+  return useQuery({
+    queryKey: ['feature-requests-private', wallet],
+    queryFn: async () => {
+      if (!wallet) return [] as FeatureRequest[];
+      // is_private is newer than the generated types.
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { data, error } = await (supabase as any)
+        .from('feature_requests')
+        .select('*')
+        .eq('is_private', true)
+        .order('created_at', { ascending: false })
+        .limit(100)
+        .setHeader('x-wallet-address', wallet);
+      if (error) throw error;
+      return normalizeRows((data || []) as FeatureRequest[]);
+    },
+    enabled: !!wallet,
+    staleTime: 30_000,
+  });
+}
+
+/** The poster (or the team) makes a private request public, or private again. */
+export function useSetFeaturePrivate() {
+  const { t: _copy } = _useCopy();
+  const queryClient = useQueryClient();
+  const { walletAddress } = useAuth();
+
+  return useMutation({
+    mutationFn: async ({ id, isPrivate }: { id: string; isPrivate: boolean }) => {
+      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      // set_feature_request_private is newer than the generated types.
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { error } = await (supabase as any)
+        .rpc('set_feature_request_private', { p_id: id, p_private: isPrivate })
+        .setHeader('x-wallet-address', walletAddress.toLowerCase());
+      if (error) throw error;
+      return isPrivate;
+    },
+    onSuccess: (isPrivate) => {
+      invalidateFeatureRows(queryClient);
+      queryClient.invalidateQueries({ queryKey: ['feature-requests-private'] });
+      queryClient.invalidateQueries({ queryKey: ['feature-request'] });
+      toast.success(isPrivate
+        ? _copy('features.private.madePrivate', { defaultValue: 'Private. Only you and the team can see it.' })
+        : _copy('features.private.madePublic', { defaultValue: 'Public on Build' }));
+    },
+    onError: () => {
+      toast.error(_copy('features.private.changeFailed', { defaultValue: "Couldn't change who sees it" }));
+    },
+  });
+}
 
 export function useSetFeatureStatus() {
   const { t: _copy } = _useCopy();

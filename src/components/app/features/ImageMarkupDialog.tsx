@@ -19,6 +19,10 @@ import { cn } from '@/lib/utils';
 /** Long edge of the saved image; a phone screenshot keeps its detail. */
 const MAX_EDGE = 2000;
 const PEN_COLORS = ['#ff3b30', '#ffd60a', '#0a84ff', '#ffffff'];
+/** Pen size steps: line width = long edge x 0.2% x step (thin 1, thick 15). */
+const PEN_MIN = 1;
+const PEN_MAX = 15;
+const PEN_DEFAULT = 3;
 
 type Stroke = { color: string; width: number; points: Array<[number, number]> };
 type Rect = { x: number; y: number; w: number; h: number };
@@ -38,6 +42,7 @@ export function ImageMarkupDialog({ file, onClose, onSave }: ImageMarkupDialogPr
   const strokesRef = useRef<Stroke[]>([]);
   const drawingRef = useRef<Stroke | null>(null);
   const [color, setColor] = useState(PEN_COLORS[0]);
+  const [penSize, setPenSize] = useState(PEN_DEFAULT);
   const [strokeCount, setStrokeCount] = useState(0);
   const [ready, setReady] = useState(false);
   const [tool, setTool] = useState<'crop' | 'draw'>('crop');
@@ -143,8 +148,8 @@ export function ImageMarkupDialog({ file, onClose, onSave }: ImageMarkupDialogPr
       cropDragRef.current = { kind: inside ? 'move' : 'new', from: at, start: crop ? { ...crop } : null };
       return;
     }
-    // About 0.6% of the long edge: a clear mark on a phone screenshot and a laptop one.
-    const width = Math.max(4, Math.round(Math.max(canvas.width, canvas.height) * 0.006));
+    // Step 3 is about 0.6% of the long edge: a clear mark on a phone screenshot and a laptop one.
+    const width = Math.max(2, Math.round(Math.max(canvas.width, canvas.height) * 0.002 * penSize));
     drawingRef.current = { color, width, points: [pointFor(event)] };
     redraw();
   };
@@ -243,7 +248,32 @@ export function ImageMarkupDialog({ file, onClose, onSave }: ImageMarkupDialogPr
               : t('features.drawHint', 'Draw on the picture to point things out.')}
           </span>
         </div>
-        <div className="flex min-w-0 items-center justify-center rounded-lg bg-black/40 overflow-hidden max-h-[50vh] sm:max-h-[65vh]">
+        <div className="relative flex min-w-0 items-center justify-center rounded-lg bg-black/40 overflow-hidden max-h-[50vh] sm:max-h-[65vh]">
+          {tool === 'draw' && (
+            <div
+              className="absolute left-2 top-1/2 -translate-y-1/2 z-10 flex flex-col items-center gap-2 rounded-full bg-black/55 backdrop-blur-md border border-white/15 px-1.5 py-2.5"
+              data-markup-pen-size
+            >
+              <div className="relative w-7 h-32">
+                <input
+                  type="range"
+                  min={PEN_MIN}
+                  max={PEN_MAX}
+                  step={1}
+                  value={penSize}
+                  onChange={(e) => setPenSize(Number(e.target.value))}
+                  aria-label={t('features.penSize', 'Pen size')}
+                  className="absolute left-1/2 top-1/2 w-32 h-7 -translate-x-1/2 -translate-y-1/2 -rotate-90 cursor-pointer accent-white"
+                />
+              </div>
+              <span className="flex items-center justify-center w-7 h-7" aria-hidden>
+                <span
+                  className="block rounded-full border border-white/40"
+                  style={{ backgroundColor: color, width: 3 + penSize * 1.4, height: 3 + penSize * 1.4 }}
+                />
+              </span>
+            </div>
+          )}
           <canvas
             ref={canvasRef}
             onPointerDown={handleDown}

@@ -313,7 +313,7 @@ describe('proxied render failures', () => {
     }
   });
 
-  it('still 404s a post the API says is gone', async () => {
+  it('410s a post the API says is gone', async () => {
     upstream = (u) => {
       if (u.pathname.endsWith('/ssr-seo')) {
         return new Response('<html><head><title>Not Found | Riftn</title></head><body></body></html>', {
@@ -322,6 +322,23 @@ describe('proxied render failures', () => {
         });
       }
       if (u.pathname === '/api/nft_info/123') return Response.json({ error: 'Post not found' }, { status: 404 });
+      return undefined;
+    };
+    const res = await get('/app/post/123');
+    // Gone for good: 410, so search engines drop it on the first visit.
+    expect(res.status).toBe(410);
+    expect(res.robots).toBe('noindex');
+  });
+
+  it('keeps a 404 (not 410) for a video that is still encoding or failed', async () => {
+    upstream = (u) => {
+      if (u.pathname.endsWith('/ssr-seo')) {
+        return new Response('<html><head><title>Not Found | Riftn</title></head><body></body></html>', {
+          status: 404,
+          headers: { 'Content-Type': 'text/html', 'X-DeHub-NotFound': '1' },
+        });
+      }
+      if (u.pathname === '/api/nft_info/123') return Response.json({ error: 'Post not found', processing: true }, { status: 404 });
       return undefined;
     };
     const res = await get('/app/post/123');
@@ -498,9 +515,9 @@ describe('robots.txt', () => {
       expect(robots).not.toMatch(new RegExp(`^User-agent: ${ua}$`, 'im'));
     }
   });
-  it('keeps everyone else out of the API relays and nothing else', () => {
+  it('keeps everyone else out of the API relays and the ?app=1 shell copies, and nothing else', () => {
     const disallows = everyone.match(/^Disallow: .*$/gm);
-    expect(disallows).toEqual(['Disallow: /_api/', 'Disallow: /_sb/', 'Disallow: /api/']);
+    expect(disallows).toEqual(['Disallow: /_api/', 'Disallow: /_sb/', 'Disallow: /api/', 'Disallow: /*?app=1', 'Disallow: /*&app=1']);
     expect(everyone).toContain('Content-Signal: search=yes, ai-input=yes, ai-train=no');
     expect(robots).toContain('Sitemap: https://riftn.com/sitemap.xml');
   });
