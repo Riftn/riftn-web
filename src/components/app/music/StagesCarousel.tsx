@@ -88,7 +88,7 @@ function StageCard({ space, onClick, wide = false }: { space: AudioSpace; onClic
           className="group/host flex items-center gap-3 min-w-0 flex-1"
         >
           <div className="relative">
-            <div className="w-10 h-10 rounded-lg ring-2 ring-white/20 overflow-hidden">
+            <div className="w-10 h-10 rounded-avatar ring-2 ring-white/20 overflow-hidden">
               {avatar ? (
                 <img src={avatar} alt="" className="w-full h-full object-cover" onError={() => setAvatarFailed(true)} />
               ) : (

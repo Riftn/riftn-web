@@ -1868,9 +1868,9 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
                       onClick={() => handleNavigateToProfile()}
                       className="flex-shrink-0"
                     >
-                      <Avatar className="w-12 h-12 rounded-xl" key={currentShort.avatar || currentShort.id}>
-                        <AvatarImage src={currentShort.avatar} alt={currentShort.creatorUsername || currentShort.username} className="rounded-xl" />
-                        <AvatarFallback data-keep-dark className="bg-zinc-700 text-white font-medium rounded-xl">{(currentShort.creatorUsername || currentShort.username)[0]?.toUpperCase()}</AvatarFallback>
+                      <Avatar className="w-12 h-12" key={currentShort.avatar || currentShort.id}>
+                        <AvatarImage src={currentShort.avatar} alt={currentShort.creatorUsername || currentShort.username} />
+                        <AvatarFallback data-keep-dark className="bg-zinc-700 text-white font-medium">{(currentShort.creatorUsername || currentShort.username)[0]?.toUpperCase()}</AvatarFallback>
                       </Avatar>
                     </button>
                     <button
@@ -2436,9 +2436,9 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
                   )}>
                     <div className="flex items-center gap-3 mb-2">
                       <button onClick={() => handleNavigateToProfile()} className="flex-shrink-0">
-                        <Avatar className="w-11 h-11 rounded-xl border-2 border-white/20" key={currentShort.avatar || currentShort.id}>
-                          <AvatarImage src={currentShort.avatar} alt={currentShort.creatorUsername || currentShort.username} className="rounded-xl" />
-                          <AvatarFallback data-keep-dark className="bg-zinc-700 text-white font-medium rounded-xl">{(currentShort.creatorUsername || currentShort.username)[0]?.toUpperCase()}</AvatarFallback>
+                        <Avatar className="w-11 h-11 border-2 border-white/20" key={currentShort.avatar || currentShort.id}>
+                          <AvatarImage src={currentShort.avatar} alt={currentShort.creatorUsername || currentShort.username} />
+                          <AvatarFallback data-keep-dark className="bg-zinc-700 text-white font-medium">{(currentShort.creatorUsername || currentShort.username)[0]?.toUpperCase()}</AvatarFallback>
                         </Avatar>
                       </button>
                       <button onClick={() => handleNavigateToProfile()} className="flex flex-col items-start text-left min-w-0">
@@ -2774,9 +2774,9 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
                 onClick={() => handleNavigateToProfile()}
                 className="flex items-center gap-2 lg:gap-3 w-full text-left pr-20"
               >
-                <Avatar className="w-10 h-10 lg:w-12 lg:h-12 border-2 border-white/20 flex-shrink-0 rounded-xl" key={currentShort.avatar || currentShort.id}>
-                  <AvatarImage src={currentShort.avatar} alt={currentShort.creatorUsername || currentShort.username} className="rounded-xl" />
-                  <AvatarFallback data-keep-dark className="bg-zinc-700 text-white font-medium rounded-xl">{(currentShort.creatorUsername || currentShort.username)[0]?.toUpperCase()}</AvatarFallback>
+                <Avatar className="w-10 h-10 lg:w-12 lg:h-12 border-2 border-white/20 flex-shrink-0" key={currentShort.avatar || currentShort.id}>
+                  <AvatarImage src={currentShort.avatar} alt={currentShort.creatorUsername || currentShort.username} />
+                  <AvatarFallback data-keep-dark className="bg-zinc-700 text-white font-medium">{(currentShort.creatorUsername || currentShort.username)[0]?.toUpperCase()}</AvatarFallback>
                 </Avatar>
                 <div className="flex flex-col flex-1 min-w-0">
                   {currentShort.displayName && (

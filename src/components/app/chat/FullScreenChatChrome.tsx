@@ -203,9 +203,9 @@ function ChatMeMenu({ onOpenSettings }: { onOpenSettings?: () => void }) {
           title={profileLabel}
           className="ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-[filter,transform] duration-150 hover:scale-110 hover:brightness-125"
         >
-          <Avatar className="h-8 w-8 rounded-lg">
-            {avatarSrc && <AvatarImage src={avatarSrc} alt="" className="rounded-lg object-cover" />}
-            <AvatarFallback className="rounded-lg bg-zinc-700 text-sm font-medium text-white">
+          <Avatar className="h-8 w-8">
+            {avatarSrc && <AvatarImage src={avatarSrc} alt="" className="object-cover" />}
+            <AvatarFallback className="bg-zinc-700 text-sm font-medium text-white">
               {name.charAt(0).toUpperCase() || 'U'}
             </AvatarFallback>
           </Avatar>

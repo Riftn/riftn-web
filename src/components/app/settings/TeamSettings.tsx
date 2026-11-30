@@ -84,7 +84,7 @@ function roleCopy(t: T, role: TeamRole): { title: string; help: string } {
 function Face({ person, size = 40 }: { person: TeamPerson; size?: number }) {
   const name = person.displayName || person.username || '';
   return (
-    <Avatar className="flex-shrink-0 rounded-full" style={{ width: size, height: size }}>
+    <Avatar className="flex-shrink-0" style={{ width: size, height: size }}>
       {person.avatarImageUrl && (
         <AvatarImage src={buildAvatarUrl(person.address, person.avatarImageUrl, deviceWidth(size))} alt="" className="object-cover" />
       )}

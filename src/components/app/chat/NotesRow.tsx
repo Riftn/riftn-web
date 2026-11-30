@@ -188,9 +188,9 @@ export function NoteTile({ author, note, label, own, onClick, inCard }: { author
         {gif ? (
           <img data-note-gif-face src={gif} alt="" loading="lazy" className="h-14 w-14 rounded-xl object-cover" />
         ) : (
-          <Avatar className="h-14 w-14 rounded-xl">
-            {avatar && <AvatarImage src={avatar} className="rounded-xl" />}
-            <AvatarFallback className="rounded-xl bg-zinc-700 text-white">{nameOf(author).charAt(0).toUpperCase()}</AvatarFallback>
+          <Avatar className="h-14 w-14">
+            {avatar && <AvatarImage src={avatar} />}
+            <AvatarFallback className="bg-zinc-700 text-white">{nameOf(author).charAt(0).toUpperCase()}</AvatarFallback>
           </Avatar>
         )}
         {note && <NoteRing left={left} />}
@@ -551,7 +551,7 @@ function MyNoteStage({ entry, onEdit, onClose }: { entry: NoteEntry; onEdit: () 
               <Heart data-note-heart="on" className="h-5 w-5 shrink-0" style={{ color: '#ff3b5c', fill: '#ff3b5c' }} />
               <span className="flex shrink-0">
                 {likers.slice(0, 3).map((a, i) => (
-                  <img key={a.address} src={buildAvatarUrl(a.address, a.avatarImageUrl, 56)} alt="" className="h-[26px] w-[26px] rounded-[8px] object-cover" style={{ marginLeft: i ? -8 : 0, boxShadow: '0 0 0 2px rgba(0,0,0,0.55)' }} />
+                  <img key={a.address} src={buildAvatarUrl(a.address, a.avatarImageUrl, 56)} alt="" className="h-[26px] w-[26px] rounded-avatar object-cover" style={{ marginLeft: i ? -8 : 0, boxShadow: '0 0 0 2px rgba(0,0,0,0.55)' }} />
                 ))}
               </span>
               <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold text-white">

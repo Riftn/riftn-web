@@ -102,7 +102,7 @@ function StreamTile({ stream, onClick }: { stream: LiveStream; onClick: () => vo
           <>
             {stream.avatar && <img src={stream.avatar} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-125 object-cover opacity-60 blur-xl" />}
             <span className="absolute inset-0 flex items-center justify-center">
-              <Avatar src={stream.avatar} name={stream.streamer} className="h-10 w-10 rounded-lg ring-2 ring-white/30" />
+              <Avatar src={stream.avatar} name={stream.streamer} className="h-10 w-10 ring-2 ring-white/30" />
             </span>
           </>
         )}
@@ -118,7 +118,7 @@ function StreamTile({ stream, onClick }: { stream: LiveStream; onClick: () => vo
         ) : null}
       </span>
       <span className="mt-1.5 flex gap-1.5">
-        <Avatar src={stream.avatar} name={stream.streamer} className="h-[22px] w-[22px] shrink-0 rounded-md" />
+        <Avatar src={stream.avatar} name={stream.streamer} className="h-[22px] w-[22px] shrink-0" />
         <span className="min-w-0">
           <span className="block truncate text-[13px] font-semibold text-white">{stream.title || _copy("copy.558192c9f69f", { defaultValue: "{{value1}} is live", value1: stream.streamer })}</span>
           <span className="block truncate text-[11px] text-zinc-400">{stream.streamer} · {stream.game}</span>
@@ -171,7 +171,7 @@ export function CinematicLive({ streams, isLoading, tvChannels, emptyState, show
             {liveCreators.map((s) => (
               <button key={s.id} onClick={() => openStream(s)} className="w-[66px] shrink-0 text-center">
                 <span className="relative mx-auto block h-[62px] w-[62px] rounded-[14px] bg-[linear-gradient(135deg,#ef4444,#f97316)] p-[2px]">
-                  <Avatar src={s.avatar} name={s.streamer} className="h-full w-full rounded-xl border-2 border-black" />
+                  <Avatar src={s.avatar} name={s.streamer} className="h-full w-full border-2 border-black" />
                   <LiveBadge active={s.liveStatus?.toUpperCase() !== 'PAUSED'} className="absolute -bottom-[7px] left-1/2 -translate-x-1/2 text-[9px]" />
                 </span>
                 <span className="mt-2.5 block truncate text-[11px] text-zinc-300">{s.streamer}</span>

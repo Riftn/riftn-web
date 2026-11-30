@@ -84,7 +84,7 @@ export function FullscreenPostDetails({ author, onLeave }: { author: FullscreenP
             <img
               src={avatar}
               alt={name}
-              className="h-10 w-10 shrink-0 rounded-lg object-cover"
+              className="h-10 w-10 shrink-0 rounded-avatar object-cover"
               onError={() => setAvatarError(true)}
             />
           ) : (

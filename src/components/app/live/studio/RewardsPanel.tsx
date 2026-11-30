@@ -163,7 +163,7 @@ export function RewardsPanel() {
             const name = r.viewer.displayName || r.viewer.username || `${r.viewer.address.slice(0, 6)}…`;
             return (
               <li key={r.id} className={`flex items-start gap-3 rounded-xl border border-zinc-800 p-2.5 ${r.status === 'pending' ? '' : 'opacity-60'}`}>
-                <img src={buildAvatarUrl(r.viewer.address, r.viewer.avatarImageUrl)} alt="" className="h-8 w-8 flex-none rounded-full object-cover" loading="lazy" />
+                <img src={buildAvatarUrl(r.viewer.address, r.viewer.avatarImageUrl)} alt="" className="h-8 w-8 flex-none rounded-avatar object-cover" loading="lazy" />
                 <div className="min-w-0 flex-1 text-sm">
                   <p className="truncate text-white">
                     <span className="font-semibold">{name}</span> <span className="text-zinc-400">{t('livePoints.chatRedeemedShort')}</span>{' '}

@@ -95,11 +95,11 @@ export function StageCreatorRow({ name, avatar, handle, creatorId, badgeBalance,
               src={avatar}
               alt={name}
               data-stage-avatar
-              className="h-10 w-10 shrink-0 rounded-lg object-cover"
+              className="h-10 w-10 shrink-0 rounded-avatar object-cover"
               onError={() => setAvatarError(true)}
             />
           ) : (
-            <span data-stage-avatar data-stage-avatar-fallback className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-sm font-bold">
+            <span data-stage-avatar data-stage-avatar-fallback className="flex h-10 w-10 shrink-0 items-center justify-center rounded-avatar text-sm font-bold">
               {(name || '?').charAt(0).toUpperCase()}
             </span>
           )}

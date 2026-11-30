@@ -243,7 +243,7 @@ export default function DmMessageBanner() {
                 aria-label={t('quickReply.open', { defaultValue: 'Open chat' })}
               >
                 {avatar ? (
-                  <img src={avatar} alt="" className="h-10 w-10 flex-none rounded-lg object-cover" />
+                  <img src={avatar} alt="" className="h-10 w-10 flex-none rounded-avatar object-cover" />
                 ) : (
                   <span className="flex h-10 w-10 flex-none items-center justify-center rounded-lg bg-white/[0.06]">
                     <MessageCircle className="h-[18px] w-[18px]" />

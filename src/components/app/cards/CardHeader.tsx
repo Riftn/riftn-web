@@ -163,9 +163,9 @@ export function CardHeader({
   const warmProfilePage = () => preloadRoute('/app/profile');
   const face = (
     <span className="relative flex">
-      <Avatar className="w-9 h-9 rounded-md">
-        {avatarSrc && <AvatarImage src={avatarSrc} onError={() => setImageError(true)} className="rounded-md" />}
-        <AvatarFallback className="bg-zinc-700 text-white font-medium rounded-md">{username[0]?.toUpperCase()}</AvatarFallback>
+      <Avatar className="w-9 h-9">
+        {avatarSrc && <AvatarImage src={avatarSrc} onError={() => setImageError(true)} />}
+        <AvatarFallback className="bg-zinc-700 text-white font-medium">{username[0]?.toUpperCase()}</AvatarFallback>
       </Avatar>
       <CoAuthorAvatarBadge users={coAuthors} />
     </span>
@@ -198,9 +198,9 @@ export function CardHeader({
           className={`flex shrink-0 ${isClickable ? 'cursor-pointer' : 'cursor-default'}`}
         >
           {postPage ? face : (
-            <LiveRipple ids={[creatorId, creatorUsername, handle]} orbit className="rounded-md">
+            <LiveRipple ids={[creatorId, creatorUsername, handle]} orbit className="rounded-avatar">
               {/* The avatar ring opens Moments; co-authored posts keep their corner badge. */}
-              <MomentFace address={coAuthors.length ? null : creatorId} name={username} className="rounded-md">
+              <MomentFace address={coAuthors.length ? null : creatorId} name={username} className="rounded-avatar">
                 {face}
               </MomentFace>
             </LiveRipple>

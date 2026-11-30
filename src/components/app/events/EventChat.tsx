@@ -229,7 +229,7 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
               <div className="space-y-3 py-2 px-3">
                 {[...Array(3)].map((_, i) => (
                   <div key={i} className="flex items-start gap-2">
-                    <Skeleton className="w-7 h-7 rounded-full bg-white/[0.06]" />
+                    <Skeleton className="w-7 h-7 rounded-avatar bg-white/[0.06]" />
                     <div className="space-y-1 flex-1">
                       <Skeleton className="h-3 w-20 bg-white/[0.06]" />
                       <Skeleton className="h-3 w-40 bg-white/[0.06]" />

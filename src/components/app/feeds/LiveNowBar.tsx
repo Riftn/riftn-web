@@ -345,7 +345,7 @@ export function LiveNowList({ items, onOpen }: { items: LiveNowItem[]; onOpen: (
           ) : (
             <Video className="w-5 h-5 shrink-0 text-white/80" />
           )}
-          <LiveRipple live size="sm" className="rounded-lg">
+          <LiveRipple live size="sm" className="rounded-avatar">
             <LiveFace item={item} className="w-8 h-8" />
           </LiveRipple>
           <div className="flex-1 min-w-0 text-left">

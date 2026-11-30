@@ -35,9 +35,9 @@ export function ChatPinStrip({ conversations, selectedId, optionsFor, onOpen }: 
               className="flex w-16 shrink-0 flex-col items-center gap-1.5 text-[12px] text-zinc-200"
             >
               <span className="relative">
-                <Avatar data-chat-pin-avatar className="h-14 w-14 rounded-full">
-                  {src && <AvatarImage src={src} alt="" className="rounded-full object-cover" />}
-                  <AvatarFallback className="rounded-full bg-zinc-700 text-lg font-semibold text-white">
+                <Avatar data-chat-pin-avatar className="h-14 w-14">
+                  {src && <AvatarImage src={src} alt="" className="object-cover" />}
+                  <AvatarFallback className="bg-zinc-700 text-lg font-semibold text-white">
                     {(name.startsWith('0x') ? name.charAt(2) : name.charAt(0)).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>

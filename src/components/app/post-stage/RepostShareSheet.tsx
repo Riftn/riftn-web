@@ -70,7 +70,7 @@ function FaceStack({ faces }: { faces: Face[] }) {
   return (
     <span className="flex -space-x-1.5" aria-hidden="true">
       {faces.slice(0, 3).map((f) => (
-        <span key={f.key} data-stage-face className="flex h-[22px] w-[22px] items-center justify-center overflow-hidden rounded-md text-[10px] font-bold">
+        <span key={f.key} data-stage-face className="flex h-[22px] w-[22px] items-center justify-center overflow-hidden rounded-avatar text-[10px] font-bold">
           {f.avatar ? <img src={f.avatar} alt="" className="h-full w-full object-cover" /> : f.name.charAt(0).toUpperCase()}
         </span>
       ))}

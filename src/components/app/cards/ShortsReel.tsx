@@ -66,7 +66,7 @@ function ShortAvatar({ avatar, username }: { avatar?: string; username?: string 
   const [imgFailed, setImgFailed] = useState(false);
   const showImg = avatar && !imgFailed;
   return (
-    <div className="w-5 h-5 rounded-md bg-zinc-700 flex-shrink-0 overflow-hidden">
+    <div className="w-5 h-5 rounded-avatar bg-zinc-700 flex-shrink-0 overflow-hidden">
       {showImg ? (
         <img
           /* 20 CSS px. This came straight off the API untransformed, so the

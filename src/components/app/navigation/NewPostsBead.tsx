@@ -76,11 +76,11 @@ export function NewPostsBead({ count, authors, onShow, filters }: {
                   <Avatar
                     key={author.address}
                     data-feed-new-posts-face
-                    className="block shrink-0 overflow-hidden rounded-[7px]"
+                    className="block shrink-0 overflow-hidden"
                     style={{ width: FACE, height: FACE, marginLeft: i ? -FACE_OVERLAP : 0, zIndex: 3 - i }}
                   >
                     <AvatarImage src={author.avatarUrl} alt="" className="h-full w-full object-cover" />
-                    <AvatarFallback className="rounded-[7px] text-[10px] font-bold uppercase">{author.name.slice(0, 1)}</AvatarFallback>
+                    <AvatarFallback className="text-[10px] font-bold uppercase">{author.name.slice(0, 1)}</AvatarFallback>
                   </Avatar>
                 ))}
               </span>

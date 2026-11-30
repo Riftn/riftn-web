@@ -25,7 +25,7 @@ export function FeedCardSkeleton({ variant = 'video', first = false, className }
           36px avatar, media straight after it, then a 12px gap, a 23px
           caption line, the 16px time/views row and the 25px action row. */}
       <div className="home-skeleton-header flex items-start gap-3 h-11">
-        <div className="home-skeleton-block w-9 h-9 rounded-md shrink-0" />
+        <div className="home-skeleton-block w-9 h-9 rounded-avatar shrink-0" />
         <div className="flex-1 min-w-0 space-y-1.5 pt-0.5">
           <div className="home-skeleton-block h-3.5 w-32 max-w-[70%] rounded" />
           <div className="home-skeleton-block h-3 w-20 max-w-[50%] rounded" />

@@ -306,7 +306,7 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
           <div className="flex gap-3 overflow-x-auto px-1 scrollbar-hide">
             {accounts.map((a) => (
               <button key={a.id} type="button" onClick={() => navigate(profilePath(a.handle.replace('@', '')))} className="flex w-14 shrink-0 flex-col items-center gap-1">
-                <span className="h-12 w-12 overflow-hidden rounded-full border border-white/20 bg-white/10">
+                <span className="h-12 w-12 overflow-hidden rounded-avatar border border-white/20 bg-white/10">
                   {a.avatar && <img src={a.avatar} alt="" className="h-full w-full object-cover" loading="lazy" />}
                 </span>
                 <span className="w-full truncate text-center text-[10px] text-zinc-300">{a.handle}</span>

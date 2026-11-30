@@ -201,11 +201,11 @@ export function ProfileHoverCard({
             {/* Top row: Avatar + Follow button */}
             <div className="flex items-start justify-between mb-3">
               <button onClick={handleNavigate} className="cursor-pointer">
-                <Avatar className="w-14 h-14 rounded-xl">
+                <Avatar className="w-14 h-14">
                   {profile.avatarUrl && (
-                    <AvatarImage src={profile.avatarUrl} className="rounded-xl" />
+                    <AvatarImage src={profile.avatarUrl} />
                   )}
-                  <AvatarFallback className="bg-zinc-700 text-white font-medium rounded-xl text-lg">
+                  <AvatarFallback className="bg-zinc-700 text-white font-medium text-lg">
                     {(profile.displayName || profile.username || '?')[0]?.toUpperCase()}
                   </AvatarFallback>
                 </Avatar>

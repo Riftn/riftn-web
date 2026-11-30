@@ -31,7 +31,7 @@ export function PointsPanel({ address }: { address: string | null | undefined })
           {data.map((r, i) => (
             <li key={r.address} className="flex items-center gap-3 text-sm">
               <span className="w-5 text-center text-zinc-500">{i + 1}</span>
-              <img src={buildAvatarUrl(r.address, r.avatarImageUrl)} alt="" className="h-7 w-7 rounded-full object-cover" loading="lazy" />
+              <img src={buildAvatarUrl(r.address, r.avatarImageUrl)} alt="" className="h-7 w-7 rounded-avatar object-cover" loading="lazy" />
               <span className="min-w-0 flex-1 truncate text-white">{r.displayName || r.username || `${r.address.slice(0, 6)}…`}</span>
               <span className="tabular-nums text-zinc-300">{t('liveOverlay.points', { count: r.points, formatted: formatCount(r.points) })}</span>
             </li>

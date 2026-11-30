@@ -61,7 +61,7 @@ export function TwoFactorLoginStep({ account, onSubmit, onCancel, previewMode, p
     <div className="login-stack-method space-y-3" data-two-factor-login>
       <div className="flex items-center justify-center gap-2 text-sm text-white/60">
         {account.avatarUrl ? (
-          <img src={account.avatarUrl} alt="" className="size-6 rounded-full object-cover" />
+          <img src={account.avatarUrl} alt="" className="size-6 rounded-avatar object-cover" />
         ) : (
           <span className="grid size-6 place-items-center rounded-full bg-white/15 text-xs font-semibold text-white">
             {(name ?? '?').replace('@', '').slice(0, 1).toUpperCase()}

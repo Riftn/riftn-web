@@ -1192,7 +1192,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
               <div className="space-y-3 py-2 px-3">
                 {[...Array(5)].map((_, i) => (
                   <div key={i} className="flex items-start gap-2">
-                    <Skeleton className="w-7 h-7 rounded-full bg-white/[0.06]" />
+                    <Skeleton className="w-7 h-7 rounded-avatar bg-white/[0.06]" />
                     <div className="space-y-1 flex-1">
                       <Skeleton className="h-3 w-20 bg-white/[0.06]" />
                       <Skeleton className="h-3 w-40 bg-white/[0.06]" />
@@ -1257,7 +1257,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                       <img
                         src={assistantAvatar}
                         alt={_copy("copy.d544dcff425e", { defaultValue: "AI Admin" })}
-                        className="w-7 h-7 rounded-lg shrink-0 mt-0.5"
+                        className="w-7 h-7 rounded-avatar shrink-0 mt-0.5"
                       />
                       <div className="min-w-0 flex-1">
                         <span className="inline-flex items-baseline gap-1.5">
@@ -1536,7 +1536,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                 animate={{ opacity: 1, y: 0 }}
                 className="flex items-start gap-2 px-3"
               >
-                <img src={assistantAvatar} alt={_copy("copy.d544dcff425e", { defaultValue: "AI Admin" })} className="w-7 h-7 rounded-lg shrink-0 mt-0.5" />
+                <img src={assistantAvatar} alt={_copy("copy.d544dcff425e", { defaultValue: "AI Admin" })} className="w-7 h-7 rounded-avatar shrink-0 mt-0.5" />
                 <div className="mt-1 rounded-2xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] px-3 py-2 inline-flex items-center gap-1.5 text-white/80 text-xs">
                   <Sparkles className="w-3 h-3 animate-pulse" />
                   <span className="inline-flex gap-0.5">

@@ -266,15 +266,15 @@ export function MobileHeader({ isOpen, onOpenChange, children }: MobileHeaderPro
         onLogoPointerDown={warmSheetForLogin}
         visible={(!isAuthenticated || navVisible) && !isOpen && !anyOverlayOpen && !isPostPage}
         avatar={isAuthenticated && user ? (
-          <Avatar className="w-[28px] h-[28px] rounded-lg">
+          <Avatar className="w-[28px] h-[28px]">
             {user.avatarImageUrl && user.address && (
               <AvatarImage
                 src={buildAvatarUrl(user.address, user.avatarImageUrl)}
                 alt=""
-                className="object-cover rounded-lg"
+                className="object-cover"
               />
             )}
-            <AvatarFallback className="bg-zinc-700 text-white text-xs font-medium rounded-lg">
+            <AvatarFallback className="bg-zinc-700 text-white text-xs font-medium">
               {(user.displayName || user.username)?.charAt(0).toUpperCase() || 'U'}
             </AvatarFallback>
           </Avatar>

@@ -295,9 +295,9 @@ export function WideVideoPanel({ video, onOpenComments, walletAddress, onLogin, 
               const name = row.writor?.displayName || row.writor?.username || '';
               return (
                 <div key={row.id} className="flex min-w-0 gap-2.5 text-[13.5px] leading-snug">
-                  <Avatar className="h-7 w-7 shrink-0 rounded-full">
-                    {row.writor?.avatarUrl && <AvatarImage src={row.writor.avatarUrl} className="rounded-full" />}
-                    <AvatarFallback className="rounded-full bg-zinc-700 text-[10px] text-white">{name[0]?.toUpperCase()}</AvatarFallback>
+                  <Avatar className="h-7 w-7 shrink-0">
+                    {row.writor?.avatarUrl && <AvatarImage src={row.writor.avatarUrl} />}
+                    <AvatarFallback className="bg-zinc-700 text-[10px] text-white">{name[0]?.toUpperCase()}</AvatarFallback>
                   </Avatar>
                   {/* Comments translate on their own, as in the comments section. */}
                   <p className="line-clamp-3 min-w-0 break-words"><b className="mr-1 font-bold">{name}</b><TranslatableText publicContent text={row.content ?? ''} hideControls /></p>

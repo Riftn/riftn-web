@@ -826,7 +826,7 @@ export function WelcomeCard({
       <div className="relative z-10 px-5 pb-5">
         <div className="-mt-10 mb-2 flex items-end justify-between">
           {avatar
-            ? <img key={avatar} data-welcome-pop src={avatar} alt="" className="h-20 w-20 rounded-full object-cover ring-4 ring-black/60" />
+            ? <img key={avatar} data-welcome-pop src={avatar} alt="" className="h-20 w-20 rounded-avatar object-cover ring-4 ring-black/60" />
             : <div className="grid h-20 w-20 place-items-center rounded-full bg-zinc-800 text-[28px] font-bold text-white/70 ring-4 ring-black/60">{initial}</div>}
           {preview && <span className="mb-1 rounded-full border border-white/15 px-3 py-1 text-[11px] text-white/60">{_copy('welcome.preview', { defaultValue: 'Preview' })}</span>}
         </div>

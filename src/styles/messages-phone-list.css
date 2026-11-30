@@ -102,7 +102,7 @@
     width: 52px !important;
     height: 52px !important;
   }
-  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-phone-b] [data-chat-list-row] [data-chat-row-avatar] { border-radius: 10px !important; }
+  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-phone-b] [data-chat-list-row] [data-chat-row-avatar] { border-radius: 20% !important; }
   /* Text: name 16px, time 13px (theme colour when unread), preview up to two
      lines, softer once read. */
   [data-msg-phone-b] [data-chat-list-row] .font-semibold,

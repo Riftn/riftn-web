@@ -67,8 +67,8 @@ export function ExploreRadioShows({ boxed = false }: { boxed?: boolean }) {
           const when = !row.live && s.scheduled_at ? format(new Date(s.scheduled_at), 'EEE d MMM, p') : null;
           return (
             <button key={s.id} type="button" onClick={() => open(row)} className="flex w-full items-center gap-3 py-2 text-left" data-radio-show-row>
-              <LiveRipple live={row.live} size="sm" className="rounded-full">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-zinc-800">
+              <LiveRipple live={row.live} size="sm" className="rounded-avatar">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-avatar bg-zinc-800">
                   {s.cover_image_url || s.host_avatar ? (
                     <img src={s.cover_image_url || s.host_avatar || ''} alt="" loading="lazy" className="h-full w-full object-cover" />
                   ) : (

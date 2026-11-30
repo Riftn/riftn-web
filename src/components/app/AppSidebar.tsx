@@ -222,11 +222,11 @@ export function AppSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
       {/* Who is signed in, and what they hold. The chip opens the wallet. */}
       {isAuthenticated && user && (
         <div className="mb-3 flex items-center gap-3 px-1">
-          <Avatar className="h-11 w-11 flex-shrink-0 rounded-xl">
+          <Avatar className="h-11 w-11 flex-shrink-0">
             {user.avatarImageUrl && user.address && (
-              <AvatarImage src={buildAvatarUrl(user.address, user.avatarImageUrl)} alt="" className="object-cover rounded-xl" />
+              <AvatarImage src={buildAvatarUrl(user.address, user.avatarImageUrl)} alt="" className="object-cover" />
             )}
-            <AvatarFallback className="rounded-xl bg-zinc-700 text-white text-sm font-medium">
+            <AvatarFallback className="bg-zinc-700 text-white text-sm font-medium">
               {(user.displayName || user.username)?.charAt(0).toUpperCase() || 'U'}
             </AvatarFallback>
           </Avatar>

@@ -24,7 +24,8 @@ const Avatar = React.forwardRef<
       <AvatarStatusValue.Provider value={status}>
         <AvatarPrimitive.Root
           ref={ref}
-          className={cn("relative flex h-10 w-10 shrink-0 overflow-hidden rounded-lg", className)}
+          data-avatar
+          className={cn("relative flex h-10 w-10 shrink-0 overflow-hidden rounded-avatar", className)}
           {...props}
         />
       </AvatarStatusValue.Provider>
@@ -72,7 +73,7 @@ const AvatarImage = React.forwardRef<
   return (
     <AvatarPrimitive.Image
       ref={ref}
-      className={cn("aspect-square h-full w-full rounded-lg", className)}
+      className={cn("aspect-square h-full w-full rounded-[inherit]", className)}
       /* Lazy + async by default. A signed-out load of dehub.io in Aug 2026 had
          180 <img> elements, 73 of them offscreen AND eagerly fetched — mostly
          avatars, because Radix forwards to a bare <img> whose default is
@@ -111,7 +112,7 @@ const AvatarFallback = React.forwardRef<
        only place a theme can recolour the one element in a post header that
        would otherwise stay a flat opaque grey square. */
     data-avatar-fallback
-    className={cn("flex h-full w-full items-center justify-center rounded-lg bg-muted", className)}
+    className={cn("flex h-full w-full items-center justify-center rounded-[inherit] bg-muted", className)}
     {...props}
   >
     {photoPending ? null : children}
