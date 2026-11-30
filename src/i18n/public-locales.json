@@ -1,5 +1,5 @@
 {
-  "version": "0927b8dad6df72b0",
+  "version": "5ac4f5d8909c5a9f",
   "routes": {
     "/": [
       "ar",
@@ -665,6 +665,13 @@
       "tr"
     ],
     "/explore": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/filters": [
       "ar",
       "es",
       "fr",

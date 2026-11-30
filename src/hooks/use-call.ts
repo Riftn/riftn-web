@@ -13,7 +13,8 @@ import { leaseChannel, type ChannelLease } from '@/lib/realtime-channel-lease';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { callBackgroundSettings, loadCallBackground, loadCallBackgroundPhoto, saveCallBackground, type CallBackgroundId } from '@/lib/calls/call-background';
 import type { BackgroundStage } from '@/lib/studio/background';
-import type { FaceFilterId, FaceFilterStage } from '@/lib/studio/face-filters';
+import type { FaceFilterId, FaceFilterStage, StageLook } from '@/lib/studio/face-filters';
+import { countFilterUse, drawFilterOverlay, hasOverlay, loadFrameImage, lookCss, type MadeFilter } from '@/lib/made-filters';
 import { loadCallFaceFilter, saveCallFaceFilter } from '@/lib/calls/call-background';
 import { moderateCall, NO_CALL_MODERATION, readCallModeration, removedMinutesLeft, type CallModAction, type GroupCallModeration } from '@/lib/api/dehub/group-call-moderation';
 import { groupCallChannel, groupCallPresenceTopic, groupCallUid, presenceList, groupCallLoad, readGroupCallRoster, GROUP_CALL_MAX_RING } from '@/lib/group-call';
@@ -105,6 +106,9 @@ export interface UseCallReturn {
   /** Shades, cat, crown or hearts that follow your face on a video call. Remembered between calls. */
   callFaceFilter: FaceFilterId;
   setCallFaceFilter: (id: FaceFilterId) => void;
+  /** A filter someone made, on your camera: its look, wash, edges and frame, plus its face prop. This call only. */
+  callMadeFilter: MadeFilter | null;
+  setCallMadeFilter: (filter: MadeFilter | null) => void;
 }
 type GroupRemote = { audio: any; video: any; silenced?: boolean };
 type CallMedia = {
@@ -161,6 +165,8 @@ export const useCall = (): UseCallReturn => {
   const [callBackgroundBusy, setCallBackgroundBusy] = useState(false);
   const [callFaceFilter, setCallFaceFilterState] = useState<FaceFilterId>(() => loadCallFaceFilter());
   const callFaceFilterRef = useRef<FaceFilterId>(callFaceFilter);
+  const [callMadeFilter, setCallMadeFilterState] = useState<MadeFilter | null>(null);
+  const callMadeLookRef = useRef<StageLook | null>(null);
   const callBackgroundRef = useRef<{ id: CallBackgroundId; photo: string | null } | null>(null);
   if (!callBackgroundRef.current) {
     const id = loadCallBackground();
@@ -373,8 +379,9 @@ export const useCall = (): UseCallReturn => {
       if (!video || media.closed) return;
       const { id, photo } = callBackgroundRef.current ?? { id: 'none' as const, photo: null };
       const face = callFaceFilterRef.current;
+      const madeLook = callMadeLookRef.current;
       const fx = media.fx ?? null;
-      if (id === 'none' && face === 'none') { await restoreCamera(video); return; }
+      if (id === 'none' && face === 'none' && !madeLook) { await restoreCamera(video); return; }
       const raw: MediaStreamTrack | undefined = fx?.raw ?? video.getMediaStreamTrack?.();
       if (!raw) return;
       setCallBackgroundBusy(true);
@@ -396,15 +403,16 @@ export const useCall = (): UseCallReturn => {
         }
         let faceStage = fx?.face ?? null;
         const faceSource = bg?.track ?? raw;
-        if (face === 'none') {
+        if (face === 'none' && !madeLook) {
           if (faceStage) retired.push(faceStage);
           faceStage = null;
         } else if (faceStage && faceStage.source === faceSource) {
           faceStage.setFilter(face);
+          faceStage.setLook(madeLook);
         } else {
           if (faceStage) retired.push(faceStage);
           const { startFaceFilterStage } = await import('@/lib/studio/face-filters');
-          faceStage = await startFaceFilterStage(faceSource, face);
+          faceStage = await startFaceFilterStage(faceSource, face, madeLook);
           started.push(faceStage);
         }
         if (media.closed || media.video !== video) { started.forEach(stage => stage.stop()); return; }
@@ -426,8 +434,10 @@ export const useCall = (): UseCallReturn => {
       if (media.closed) return;
       callBackgroundRef.current = { id: 'none', photo: null };
       callFaceFilterRef.current = 'none';
+      callMadeLookRef.current = null;
       setCallBackgroundState('none');
       setCallFaceFilterState('none');
+      setCallMadeFilterState(null);
       if (media.video) await restoreCamera(media.video);
       toast.error(_copy('calls.backgroundFailed', { defaultValue: "Background effects can't run on this device." }));
     });
@@ -691,7 +701,7 @@ export const useCall = (): UseCallReturn => {
       await client.publish([media.audio, ...(media.video ? [media.video] : [])]);
       if (!current() || media.closed) { await disposeMedia(media); return false; }
       // The background picked on an earlier call comes back on its own.
-      if (media.video && (callBackgroundRef.current?.id !== 'none' || callFaceFilterRef.current !== 'none')) void applyEffects(media);
+      if (media.video && (callBackgroundRef.current?.id !== 'none' || callFaceFilterRef.current !== 'none' || callMadeLookRef.current)) void applyEffects(media);
       return true;
     } catch (error) {
       await disposeMedia(media);
@@ -1000,10 +1010,32 @@ export const useCall = (): UseCallReturn => {
   }, [applyEffects]);
   const setCallFaceFilter = useCallback((id: FaceFilterId) => {
     callFaceFilterRef.current = id;
+    callMadeLookRef.current = null;
+    setCallMadeFilterState(null);
     setCallFaceFilterState(id);
     saveCallFaceFilter(id);
     const media = mediaRef.current;
     if (media && !media.closed && media.video) void applyEffects(media);
+  }, [applyEffects]);
+  const setCallMadeFilter = useCallback((filter: MadeFilter | null) => {
+    const run = async () => {
+      let look: StageLook | null = null;
+      if (filter) {
+        const frame = filter.frameUrl ? await loadFrameImage(filter.frameUrl) : null;
+        look = {
+          css: lookCss(filter.look),
+          paint: hasOverlay(filter) ? (ctx, w, h) => drawFilterOverlay(ctx, filter, frame, w, h) : undefined,
+        };
+        void countFilterUse(filter.id).catch(() => undefined);
+      }
+      callMadeLookRef.current = look;
+      callFaceFilterRef.current = filter ? filter.face : 'none';
+      setCallFaceFilterState(filter ? filter.face : 'none');
+      setCallMadeFilterState(filter);
+      const media = mediaRef.current;
+      if (media && !media.closed && media.video) void applyEffects(media);
+    };
+    void run();
   }, [applyEffects]);
   const toggleMute = useCallback(() => {
     const media = mediaRef.current;
@@ -1145,8 +1177,8 @@ export const useCall = (): UseCallReturn => {
     clearCallFailure, isMinimized, minimizeCall, maximizeCall, callStartedAt, mediaRevision, peerAddress, localVideoRef, remoteVideoRef,
     attachLocalVideo, attachRemoteVideo, remoteAudioRef, playbackDevice, setPlaybackDevice, startCall, endCall, acceptCall, rejectCall: endCall, toggleMute, toggleCamera, switchCamera,
     localVideoTrack, debugCallState, checkForCalls, setCallMessageHandler,
-    callBackground, callBackgroundBusy, setCallBackground, callFaceFilter, setCallFaceFilter,
-  }), [callBackground, callBackgroundBusy, setCallBackground, callFaceFilter, setCallFaceFilter, captionRoom, captionSpeakers, getMicStream, setCallVolume, isGroupCall, groupParticipants, selfSpeaking, groupCamerasFull, attachGroupVideo, readGroupLevels, startGroupCall, joinGroupCall,
+    callBackground, callBackgroundBusy, setCallBackground, callFaceFilter, setCallFaceFilter, callMadeFilter, setCallMadeFilter,
+  }), [callBackground, callBackgroundBusy, setCallBackground, callFaceFilter, setCallFaceFilter, callMadeFilter, setCallMadeFilter, captionRoom, captionSpeakers, getMicStream, setCallVolume, isGroupCall, groupParticipants, selfSpeaking, groupCamerasFull, attachGroupVideo, readGroupLevels, startGroupCall, joinGroupCall,
     groupModeration, modMuted, moderateGroupMember,
     isRinging, callSummary, dismissCallSummary, isCallActive, isIncoming, currentCall, isConnecting, isMuted, isCameraOff, isUserOffline, callFailureReason,
     clearCallFailure, isMinimized, minimizeCall, maximizeCall, callStartedAt, mediaRevision, peerAddress, startCall, endCall, acceptCall,

@@ -5,6 +5,11 @@ import { toast } from 'sonner';
 import { CALL_BACKGROUNDS, CALL_FACE_FILTERS, loadCallBackgroundPhoto, storeCallBackgroundPhoto, type CallBackgroundId } from '@/lib/calls/call-background';
 import { faceFiltersSupported, type FaceFilterId } from '@/lib/studio/face-filters';
 import { backgroundRemovalSupported } from '@/lib/studio/background';
+import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { useAuth } from '@/contexts/AuthContext';
+import { listFilters, lookCss, myFilters, tintCss, vignetteCss, type MadeFilter } from '@/lib/made-filters';
+import { FILTER_SAMPLE_PHOTO } from '@/components/app/filters/FilterPreviewCard';
 
 /**
  * Background effects on a video call: the round button in the stage's top
@@ -41,6 +46,8 @@ export function CallBackgroundPanel({
   onClose,
   faceFilter,
   onPickFace,
+  madeFilter,
+  onPickMade,
 }: {
   value: CallBackgroundId;
   busy: boolean;
@@ -48,6 +55,8 @@ export function CallBackgroundPanel({
   onClose: () => void;
   faceFilter?: FaceFilterId;
   onPickFace?: (id: FaceFilterId) => void;
+  madeFilter?: MadeFilter | null;
+  onPickMade?: (filter: MadeFilter | null) => void;
 }) {
   const faceAvailable = React.useMemo(() => faceFiltersSupported(), []);
   const { t } = useTranslation();
@@ -132,7 +141,45 @@ export function CallBackgroundPanel({
           </div>
         </>
       ) : null}
+      {faceAvailable && onPickMade ? <MadeFilterRow selected={madeFilter ?? null} onPick={onPickMade} busy={busy} /> : null}
       <input ref={fileRef} type="file" accept="image/*" hidden onChange={pickPhoto} />
     </div>
+  );
+}
+
+/** Filters people made: yours first, then the most used. Each swatch is the filter on the sample picture. */
+function MadeFilterRow({ selected, onPick, busy }: { selected: MadeFilter | null; onPick: (filter: MadeFilter | null) => void; busy: boolean }) {
+  const { t } = useTranslation();
+  const { isAuthenticated } = useAuth();
+  const mine = useQuery({ queryKey: ['made-filters', 'mine'], queryFn: myFilters, enabled: isAuthenticated, staleTime: 60_000 });
+  const popular = useQuery({ queryKey: ['made-filters', 'popular'], queryFn: () => listFilters({ sort: 'popular' }, isAuthenticated), staleTime: 60_000 });
+  const seen = new Set<string>();
+  const list = [...(selected ? [selected] : []), ...(mine.data?.items ?? []), ...(popular.data?.items ?? [])].filter(f => !seen.has(f.id) && !!seen.add(f.id)).slice(0, 24);
+  if (!list.length) return null;
+  return (
+    <>
+      <div className="call-fx__head call-fx__head--sub">
+        <span>{t('madeFilters.title', { defaultValue: 'Filters people made' })}</span>
+        <Link to="/filters" className="ml-auto underline-offset-2 hover:underline">{t('madeFilters.seeAll', { defaultValue: 'See all' })}</Link>
+      </div>
+      <div className="call-fx__row">
+        {list.map(filter => {
+          const on = selected?.id === filter.id;
+          const tint = tintCss(filter.tint);
+          const vignette = vignetteCss(filter.vignette);
+          return (
+            <button key={filter.id} type="button" className="call-fx__opt" data-selected={on ? 'true' : 'false'} aria-pressed={on} onClick={() => onPick(on ? null : filter)} disabled={busy} title={filter.name}>
+              <span className="call-fx__swatch relative overflow-hidden" data-kind="made">
+                <img src={FILTER_SAMPLE_PHOTO} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ filter: lookCss(filter.look) }} />
+                {tint && <span className="absolute inset-0" style={{ background: tint }} />}
+                {vignette && <span className="absolute inset-0" style={{ background: vignette }} />}
+                {filter.frameUrl && <img src={filter.frameUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+              </span>
+              <span className="call-fx__label">{filter.name}</span>
+            </button>
+          );
+        })}
+      </div>
+    </>
   );
 }

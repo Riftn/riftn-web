@@ -68,6 +68,8 @@ const GroupCallModal: React.FC = () => {
     callBackgroundBusy,
     setCallBackground,
     callFaceFilter,
+    callMadeFilter,
+    setCallMadeFilter,
     setCallFaceFilter,
   } = useCall();
   const fxAvailable = useCallBackgroundAvailable();
@@ -146,7 +148,7 @@ const GroupCallModal: React.FC = () => {
         </div>
       </div>
       {isVideo && fxAvailable ? (
-        <CallFxButton open={fxOpen} onToggle={() => setFxOpen(open => !open)} active={callBackground !== 'none' || callFaceFilter !== 'none'} />
+        <CallFxButton open={fxOpen} onToggle={() => setFxOpen(open => !open)} active={callBackground !== 'none' || callFaceFilter !== 'none' || !!callMadeFilter} />
       ) : null}
 
       {/* Layout switch: town hall (talker on the big stage) or the even grid. */}
@@ -191,7 +193,7 @@ const GroupCallModal: React.FC = () => {
       <div className="call-stage__foot">
         <CallCaptionsOverlay />
         {isVideo && fxAvailable && fxOpen ? (
-          <CallBackgroundPanel value={callBackground} busy={callBackgroundBusy} onPick={setCallBackground} onClose={() => setFxOpen(false)} faceFilter={callFaceFilter} onPickFace={setCallFaceFilter} />
+          <CallBackgroundPanel value={callBackground} busy={callBackgroundBusy} onPick={setCallBackground} onClose={() => setFxOpen(false)} faceFilter={callMadeFilter ? 'none' : callFaceFilter} onPickFace={setCallFaceFilter} madeFilter={callMadeFilter} onPickMade={setCallMadeFilter} />
         ) : null}
         <CallDock crowded={isVideo}>
           <CallControl

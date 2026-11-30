@@ -47,6 +47,8 @@ const VideoCallModal: React.FC = () => {
     callBackgroundBusy,
     setCallBackground,
     callFaceFilter,
+    callMadeFilter,
+    setCallMadeFilter,
     setCallFaceFilter,
   } = useCall();
 
@@ -116,7 +118,7 @@ const VideoCallModal: React.FC = () => {
       )}
 
       {!isIncoming && fxAvailable ? (
-        <CallFxButton open={fxOpen} onToggle={() => setFxOpen(open => !open)} active={callBackground !== 'none' || callFaceFilter !== 'none'} />
+        <CallFxButton open={fxOpen} onToggle={() => setFxOpen(open => !open)} active={callBackground !== 'none' || callFaceFilter !== 'none' || !!callMadeFilter} />
       ) : null}
 
       {!isCallActive ? selfPreview : null}
@@ -124,7 +126,7 @@ const VideoCallModal: React.FC = () => {
         {isCallActive ? selfPreview : null}
         {isCallActive ? <CallCaptionsOverlay /> : null}
         {fxOpen && !isIncoming && fxAvailable ? (
-          <CallBackgroundPanel value={callBackground} busy={callBackgroundBusy} onPick={setCallBackground} onClose={() => setFxOpen(false)} faceFilter={callFaceFilter} onPickFace={setCallFaceFilter} />
+          <CallBackgroundPanel value={callBackground} busy={callBackgroundBusy} onPick={setCallBackground} onClose={() => setFxOpen(false)} faceFilter={callMadeFilter ? 'none' : callFaceFilter} onPickFace={setCallFaceFilter} madeFilter={callMadeFilter} onPickMade={setCallMadeFilter} />
         ) : null}
         {isRinging ? <CallPill icon={ChatIcon} label={t('messages.message')} onClick={openMessages} quiet /> : null}
         <CallDock crowded={!isIncoming}>
