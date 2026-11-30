@@ -17,7 +17,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { patchProfileChunks, profileSitemapXml } from '../../CLOUDFLARE_WORKER_SEO.js';
+import { PROFILE_SITEMAP_SKIP, patchProfileChunks, profileHasNoPosts, profileSitemapXml } from '../../CLOUDFLARE_WORKER_SEO.js';
 import { ROUTE_SEGMENTS } from '@/lib/reserved-usernames';
 
 const SYSTEM_ROUTES = new Set(ROUTE_SEGMENTS.map((s) => s.toLowerCase()));
@@ -155,5 +155,18 @@ describe('the edge route', () => {
 
   it('asks for the sitemap spec page size, so chunk N holds what the index promises', () => {
     expect(WORKER).toContain('const PROFILE_SITEMAP_PAGE_SIZE = 50000;');
+  });
+});
+
+describe('profiles Google can actually reach', () => {
+  it('leaves out a handle the edge redirects, like @support', () => {
+    const xml = profileSitemapXml([{ username: 'support' }, { username: 'alice' }], PROFILE_SITEMAP_SKIP);
+    expect(locs(xml)).toEqual(['https://riftn.com/alice']);
+  });
+
+  it('indexes a profile whose posts we listed even when its upload counter says 0', () => {
+    expect(profileHasNoPosts({ uploads: 0 }, [{ tokenId: 1 }])).toBe(false);
+    expect(profileHasNoPosts({ uploads: 3 }, [])).toBe(true);
+    expect(profileHasNoPosts({ uploads: 0 }, null)).toBe(true);
   });
 });
