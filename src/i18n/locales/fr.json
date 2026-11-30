@@ -1,4 +1,11 @@
 {
+  "autoSave": {
+    "saving": "Enregistrement…",
+    "saved": "Enregistré",
+    "failed": "Non enregistré",
+    "retry": "Réessayer",
+    "done": "Terminé"
+  },
   "madeFilters": {
     "linkCopied": "Lien copié. Toute personne qui l’a peut utiliser ton filtre.",
     "title": "Filtres créés par la communauté",

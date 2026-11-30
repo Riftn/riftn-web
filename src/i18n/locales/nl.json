@@ -1,4 +1,11 @@
 {
+  "autoSave": {
+    "saving": "Opslaan…",
+    "saved": "Opgeslagen",
+    "failed": "Niet opgeslagen",
+    "retry": "Opnieuw",
+    "done": "Klaar"
+  },
   "madeFilters": {
     "linkCopied": "Link gekopieerd. Iedereen met de link kan je filter gebruiken.",
     "title": "Filters gemaakt door mensen",

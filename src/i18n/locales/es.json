@@ -1,4 +1,11 @@
 {
+  "autoSave": {
+    "saving": "Guardando…",
+    "saved": "Guardado",
+    "failed": "No guardado",
+    "retry": "Reintentar",
+    "done": "Listo"
+  },
   "madeFilters": {
     "linkCopied": "Enlace copiado. Cualquiera que lo tenga puede usar tu filtro.",
     "title": "Filtros hechos por la gente",

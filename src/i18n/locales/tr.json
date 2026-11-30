@@ -1,4 +1,11 @@
 {
+  "autoSave": {
+    "saving": "Kaydediliyor…",
+    "saved": "Kaydedildi",
+    "failed": "Kaydedilmedi",
+    "retry": "Tekrar dene",
+    "done": "Bitti"
+  },
   "madeFilters": {
     "linkCopied": "Bağlantı kopyalandı. Bağlantıya sahip herkes filtreni kullanabilir.",
     "title": "Kullanıcıların yaptığı filtreler",
