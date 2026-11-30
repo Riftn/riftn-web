@@ -51,14 +51,18 @@ function spotFor(range: Range): Spot | null {
   };
 }
 
-export function PostSelectionToolbar({ editorRef, onFormat, onLink }: {
+export function PostSelectionToolbar({ editorRef, onFormat, onLink, onAcronym }: {
   editorRef: RefObject<HTMLDivElement | null>;
   onFormat: (style: PostTextStyle) => void;
   onLink: (range: Range, url: string) => boolean;
+  /** Your own acronym: the selected words get a meaning shown on hover. */
+  onAcronym?: (range: Range, meaning: string) => boolean;
 }) {
   const { t } = useTranslation();
   const [spot, setSpot] = useState<Spot | null>(null);
-  const [linking, setLinking] = useState(false);
+  // Which box is open in place of the buttons: an address or a meaning.
+  const [asking, setAsking] = useState<null | 'link' | 'acronym'>(null);
+  const linking = asking !== null;
   const [address, setAddress] = useState('');
   const [invalid, setInvalid] = useState(false);
   const savedRange = useRef<Range | null>(null);
@@ -116,7 +120,7 @@ export function PostSelectionToolbar({ editorRef, onFormat, onLink }: {
   }, [spot, shift, linking]);
 
   const close = () => {
-    setLinking(false);
+    setAsking(null);
     setAddress('');
     setInvalid(false);
     linkingRef.current = false;
@@ -139,17 +143,26 @@ export function PostSelectionToolbar({ editorRef, onFormat, onLink }: {
     refresh();
   };
 
-  const startLink = () => {
+  const startLink = (kind: 'link' | 'acronym' = 'link') => {
     if (!savedRange.current) return;
     linkingRef.current = true;
-    setLinking(true);
+    setAsking(kind);
     setInvalid(false);
     requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
   };
 
   const submitLink = () => {
-    const url = safePostLinkUrl(address);
     const range = savedRange.current;
+    if (asking === 'acronym') {
+      if (!range || !address.trim() || !onAcronym) {
+        setInvalid(true);
+        return;
+      }
+      close();
+      if (onAcronym(range, address)) setSpot(null);
+      return;
+    }
+    const url = safePostLinkUrl(address);
     if (!url || !range) {
       setInvalid(true);
       return;
@@ -189,23 +202,28 @@ export function PostSelectionToolbar({ editorRef, onFormat, onLink }: {
         >
           <input
             ref={inputRef}
-            type="url"
-            inputMode="url"
+            type={asking === 'acronym' ? 'text' : 'url'}
+            inputMode={asking === 'acronym' ? 'text' : 'url'}
+            maxLength={asking === 'acronym' ? 200 : undefined}
             autoComplete="off"
-            autoCapitalize="none"
-            spellCheck={false}
+            autoCapitalize={asking === 'acronym' ? 'sentences' : 'none'}
+            spellCheck={asking === 'acronym'}
             value={address}
             onChange={(e) => { setAddress(e.target.value); setInvalid(false); }}
             onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); cancelLink(); } }}
-            placeholder={t('postComposer.linkAddress', { defaultValue: 'Paste a link' })}
-            aria-label={t('postComposer.linkAddress', { defaultValue: 'Paste a link' })}
+            placeholder={asking === 'acronym'
+              ? t('postComposer.acronymMeaning', { defaultValue: 'What it means' })
+              : t('postComposer.linkAddress', { defaultValue: 'Paste a link' })}
+            aria-label={asking === 'acronym'
+              ? t('postComposer.acronymMeaning', { defaultValue: 'What it means' })
+              : t('postComposer.linkAddress', { defaultValue: 'Paste a link' })}
             aria-invalid={invalid}
             className={cn(
               'h-9 w-56 max-w-[60vw] rounded-lg bg-muted px-2 text-sm text-popover-foreground outline-none placeholder:text-muted-foreground',
               invalid && 'ring-1 ring-red-500',
             )}
           />
-          <button type="submit" className={buttonClass} aria-label={t('postComposer.addLink', { defaultValue: 'Add link' })}>
+          <button type="submit" className={buttonClass} aria-label={asking === 'acronym' ? t('postComposer.addAcronym', { defaultValue: 'Acronym' }) : t('postComposer.addLink', { defaultValue: 'Add link' })}>
             <Check size={18} />
           </button>
           <button type="button" className={buttonClass} onPointerDown={keep} onClick={cancelLink} aria-label={t('common.cancel', { defaultValue: 'Cancel' })}>
@@ -223,11 +241,18 @@ export function PostSelectionToolbar({ editorRef, onFormat, onLink }: {
             <Italic size={18} />
           </button>
           <span className="mx-0.5 h-5 w-px bg-border" aria-hidden />
-          <button type="button" className={cn(buttonClass, 'gap-1.5 text-sm')} onPointerDown={keep} onMouseDown={keep} onClick={startLink}
+          <button type="button" className={cn(buttonClass, 'gap-1.5 text-sm')} onPointerDown={keep} onMouseDown={keep} onClick={() => startLink('link')}
             aria-label={t('postComposer.addLink', { defaultValue: 'Add link' })}>
             <CutLink size={18} />
             <span>{t('postComposer.addLink', { defaultValue: 'Add link' })}</span>
           </button>
+          {onAcronym && (
+            <button type="button" className={cn(buttonClass, 'text-sm')} onPointerDown={keep} onMouseDown={keep} onClick={() => startLink('acronym')}
+              title={t('postComposer.acronymHint', { defaultValue: 'Give these words a meaning people see on hover' })}
+              aria-label={t('postComposer.addAcronym', { defaultValue: 'Acronym' })}>
+              <span className="underline decoration-dotted underline-offset-[3px]">{t('postComposer.addAcronym', { defaultValue: 'Acronym' })}</span>
+            </button>
+          )}
         </>
       )}
     </div>,

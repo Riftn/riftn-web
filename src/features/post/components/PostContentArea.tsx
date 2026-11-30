@@ -41,7 +41,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { getEditorCaret, setEditorCaret, serializeEditor, editorTextNodes, replaceEditorSuggestion, restoreFormattedEditor, serializeFormattedEditor } from '@/lib/editor-text';
 import { PostTextContextMenu, postStyleShortcut } from './PostTextContextMenu';
-import { cleanPostLinkLabel, createPostLinkRegex, encodePostLink, stripPostTextStyles, type PostTextStyle } from '@/lib/post-text-format';
+import { cleanAcronymMeaning, cleanPostLinkLabel, createPostAcronymRegex, createPostLinkRegex, encodePostAcronym, encodePostLink, stripPostTextStyles, type PostTextStyle } from '@/lib/post-text-format';
 import { toast } from 'sonner';
 import { PostSelectionToolbar } from './PostSelectionToolbar';
 import { paintCashtags, clearCashtags } from '@/lib/cashtag-highlight';
@@ -124,7 +124,7 @@ interface PostContentAreaProps {
 
 // Links the editor turns into chips: the same matcher the feed renders with
 // (so a bare `riftn.com` chips too), plus the `<url>` text form.
-type LinkMatch = { index: number; length: number; url: string; mode: 'icon' | 'text' | 'label'; label?: string };
+type LinkMatch = { index: number; length: number; url: string; mode: 'icon' | 'text' | 'label' | 'acronym'; label?: string; meaning?: string };
 function findLinks(text: string): LinkMatch[] {
   const out: LinkMatch[] = [];
   // Linked words (`[label](https://…)`) first; the address inside one is not
@@ -132,6 +132,10 @@ function findLinks(text: string): LinkMatch[] {
   const labelled: LinkMatch[] = [];
   for (const m of text.matchAll(createPostLinkRegex())) {
     labelled.push({ index: m.index ?? 0, length: m[0].length, url: m[2], mode: 'label', label: m[1] });
+  }
+  // Your own acronyms (`[GM]{Good morning}`) show as the term, underlined dotted.
+  for (const m of text.matchAll(createPostAcronymRegex())) {
+    labelled.push({ index: m.index ?? 0, length: m[0].length, url: '', mode: 'acronym', label: m[1], meaning: m[2] });
   }
   const insideLabelled = (at: number) => labelled.some((l) => at >= l.index && at < l.index + l.length);
   const re = createLinkScanRegex();
@@ -160,13 +164,21 @@ const LINK_GLYPH_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="1.05em" h
 // lib/link-display); 'label' shows linked words, saved as `[words](url)`.
 // Backspace on an icon chip turns it into a text chip; again removes it.
 // Backspace on linked words turns them back into plain words.
-export function createLinkChip(url: string, mode: 'icon' | 'text' | 'label' = 'icon', label = ''): HTMLSpanElement {
+function createLinkChip(url: string, mode: 'icon' | 'text' | 'label' | 'acronym' = 'icon', label = '', meaning = ''): HTMLSpanElement {
   const chip = document.createElement('span');
   chip.setAttribute('data-link-chip', 'true');
   chip.setAttribute('data-url', url);
   chip.setAttribute('data-link-mode', mode);
-  if (mode === 'label') chip.setAttribute('data-label', label);
+  if (mode === 'label' || mode === 'acronym') chip.setAttribute('data-label', label);
   chip.contentEditable = 'false';
+  if (mode === 'acronym') {
+    // An acronym is not a link: the term, underlined dotted, its meaning on hover.
+    chip.setAttribute('data-meaning', meaning);
+    chip.className = 'inline text-white underline decoration-dotted underline-offset-[3px] cursor-help';
+    chip.textContent = label;
+    chip.title = meaning;
+    return chip;
+  }
   chip.className = mode === 'icon'
     ? 'inline-flex items-center gap-1 px-2 py-0.5 mx-0.5 bg-white/10 text-white rounded-lg text-sm cursor-pointer hover:bg-white/20 transition-colors'
     : mode === 'label'
@@ -346,7 +358,7 @@ export function PostContentArea({
         if (match.index > lastIndex) {
           fragment.appendChild(document.createTextNode(nodeText.substring(lastIndex, match.index)));
         }
-        fragment.appendChild(createLinkChip(match.url, match.mode, match.label));
+        fragment.appendChild(createLinkChip(match.url, match.mode, match.label, match.meaning));
         lastIndex = match.index + match.length;
       }
       if (lastIndex < nodeText.length) {
@@ -407,24 +419,29 @@ export function PostContentArea({
 
   // Turn the selected words into linked words. `range` is the selection the
   // toolbar saved before its address box took focus.
-  const linkSelection = (range: Range, url: string): boolean => {
+  const linkSelection = (range: Range, url: string): boolean => wrapSelection(range, { url });
+  const acronymSelection = (range: Range, meaning: string): boolean => wrapSelection(range, { meaning });
+  const wrapSelection = (range: Range, what: { url: string } | { meaning: string }): boolean => {
     const editor = editorRef.current;
     if (!editor || !editor.contains(range.commonAncestorContainer) || range.collapsed) return false;
     const words = serializeEditor(range.cloneContents());
-    const label = cleanPostLinkLabel(stripPostTextStyles(words));
-    if (!label) return false;
+    const label = 'url' in what
+      ? cleanPostLinkLabel(stripPostTextStyles(words))
+      : stripPostTextStyles(words).replace(/[[\]{}]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    const meaning = 'meaning' in what ? cleanAcronymMeaning(what.meaning) : '';
+    if (!label || ('meaning' in what && !meaning)) return false;
     // Spaces at the edges of the selection stay outside the link.
     const lead = words.match(/^\s*/)?.[0] ?? '';
     const trail = words.match(/\s*$/)?.[0] ?? '';
     const current = serializeFormattedEditor(editor);
-    const link = encodePostLink(label, url);
+    const link = 'url' in what ? encodePostLink(label, what.url) : encodePostAcronym(label, meaning);
     if (current.length - words.length + link.length > maxChars) {
       toast.error(_copy('postComposer.linkTooLong', { defaultValue: 'That link would take the post over its limit.' }));
       return false;
     }
     editor.focus({ preventScroll: true });
     range.deleteContents();
-    const chip = createLinkChip(url, 'label', label);
+    const chip = 'url' in what ? createLinkChip(what.url, 'label', label) : createLinkChip('', 'acronym', label, meaning);
     const frag = document.createDocumentFragment();
     if (lead) frag.appendChild(document.createTextNode(lead));
     frag.appendChild(chip);
@@ -749,7 +766,7 @@ export function PostContentArea({
                     if (chip) {
                       e.preventDefault();
                       const url = chip.getAttribute('data-url') || '';
-                      if (chip.getAttribute('data-link-mode') === 'label') {
+                      if (chip.getAttribute('data-link-mode') === 'label' || chip.getAttribute('data-link-mode') === 'acronym') {
                         const words = document.createTextNode(chip.getAttribute('data-label') || '');
                         chip.replaceWith(words);
                         const range = document.createRange();
@@ -792,7 +809,7 @@ export function PostContentArea({
               style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', caretColor: 'white' }}
             />
             </PostTextContextMenu>
-            <PostSelectionToolbar editorRef={editorRef} onFormat={formatSelection} onLink={linkSelection} />
+            <PostSelectionToolbar editorRef={editorRef} onFormat={formatSelection} onLink={linkSelection} onAcronym={acronymSelection} />
         </div>
 
         {/* Media preview follows the same full-width column as the editor. */}

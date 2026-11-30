@@ -97,12 +97,6 @@ export function PostTextContextMenu({ children, fieldRef, onFormat, onPasteText 
         // The action may have already refocused the editor and changed its selection.
         if (fieldRef.current && document.activeElement === document.body) focusField();
       }}>
-        {formats.map(({ style, Icon, label }) => (
-          <ContextMenuItem key={style} className="gap-2" onSelect={() => run(() => onFormat(style))}>
-            <Icon size={16} />{label}
-          </ContextMenuItem>
-        ))}
-        <ContextMenuSeparator />
         <ContextMenuItem disabled={!hasSelection} onSelect={() => run(() => document.execCommand('cut'))}>
           {t('postComposer.cut', { defaultValue: 'Cut' })}
         </ContextMenuItem>
@@ -121,6 +115,14 @@ export function PostTextContextMenu({ children, fieldRef, onFormat, onPasteText 
         })}>
           {t('postComposer.selectAll', { defaultValue: 'Select all' })}
         </ContextMenuItem>
+        {/* Cut, copy and paste come first, like every other right-click menu;
+            the same styles also show on the bar over a highlight. */}
+        <ContextMenuSeparator />
+        {formats.map(({ style, Icon, label }) => (
+          <ContextMenuItem key={style} className="gap-2" onSelect={() => run(() => onFormat(style))}>
+            <Icon size={16} />{label}
+          </ContextMenuItem>
+        ))}
       </ContextMenuContent>
     </ContextMenu>
   );

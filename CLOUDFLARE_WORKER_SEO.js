@@ -2371,6 +2371,7 @@ const DESCRIPTION_MAX = 200;
 function stripPostMarkup(text) {
   return String(text)
     .replace(/\[([^\[\]\n]{1,200})\]\((https?:\/\/[^\s()<>\[\]"'`\\]{1,2000})\)/gi, '$1')
+    .replace(/\[([^\[\]{}\n]{1,60})\]\{([^{}\n]{1,200})\}/g, '$1')
     .replace(/\[\/?[biu]\]/g, '')
     .replace(/\*\*(?=\S)([^*\n]+?)\*\*/g, '$1');
 }

@@ -1,4 +1,5 @@
 import { ppvTokenLabel } from '@/lib/token-label';
+import { useOwnPostForAcronyms } from '@/lib/acronym-edit';
 import { canShareToMoment, getStreamMomentTokenId } from '@/lib/moment-share';
 import Minimize from "@/components/ui/cut-icons/exit-fullscreen";
 import FastForward from "@/components/ui/cut-icons/fast-forward";
@@ -935,6 +936,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
   const isOwnPost = !!video.isOwner || !!(
     walletAddress && video.creatorId?.toLowerCase() === walletAddress.toLowerCase()
   );
+  useOwnPostForAcronyms(video.id, isOwnPost, video.title ?? '', video.description ?? '');
   const { blockAuthor } = useBlockAuthor();
   const { muteAuthor } = useMuteAuthor();
   const handleBlockCreator = useCallback(() => {
