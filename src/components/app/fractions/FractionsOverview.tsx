@@ -23,10 +23,12 @@ import { BuyFractionDrawer } from './BuyFractionDrawer';
 import { NftArt, formatPrice } from '@/components/app/nft-market/NftCard';
 import { fetchAuctions, fetchCurrentDrop } from '@/lib/api/dehub/collect';
 import { fetchOrders, fetchShowcase, listingPostTokenId } from '@/lib/market/market';
-import { useMarketListings, useRecentTrades, TOTAL_FRACTIONS, type FractionListing } from '@/hooks/use-fraction-marketplace';
+import { useMarketListings, TOTAL_FRACTIONS, type FractionListing } from '@/hooks/use-fraction-marketplace';
 import { useFractionPortfolio, livePositions } from '@/hooks/use-fraction-portfolio';
 import { cn } from '@/lib/utils';
 import { tokenLabel } from '@/lib/token-label';
+import { useMarketActivity } from '@/hooks/use-market-activity';
+import { ActivityRow as ActivityFeedRow, ActivityRowSkeleton } from './ActivityFeed';
 
 export type OverviewSection = 'browse' | 'nfts' | 'drops' | 'portfolio' | 'activity';
 
@@ -347,28 +349,41 @@ function PortfolioRow() {
   );
 }
 
-function ActivityRow() {
+/** Rows the main view shows: three on phones, six (two columns) on desktop. */
+const FEED_ROWS = 6;
+
+function ActivityPart({ onOpenNft }: { onOpenNft: (n: NftTarget) => void }) {
   const { t } = useTranslation();
   // Same query (and cache) as the full Activity view.
-  const { data: trades = [], isLoading } = useRecentTrades(40);
-  if (isLoading) return <RowFrame loading />;
-  if (!trades.length) return <RowFrame empty={<Empty icon={<Activity />} text={t('fractions.nothingTradedYet')} />} />;
+  const { data, isLoading } = useMarketActivity();
+  const events = data?.pages[0]?.items ?? [];
+  // Fixed footprint: three rows on phones, three rows of two on desktop.
+  const frame = 'grid grid-cols-1 gap-x-6 sm:grid-cols-2 [&>*:nth-child(n+4)]:hidden sm:[&>*:nth-child(n+4)]:flex';
+  if (isLoading || !events.length) {
+    return (
+      <div className="relative" data-overview-row={isLoading ? 'loading' : 'empty'}>
+        <ul className={frame}>
+          {Array.from({ length: FEED_ROWS }, (_, i) => (
+            <ActivityRowSkeleton key={i} invisible={!isLoading} />
+          ))}
+        </ul>
+        {!isLoading ? (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center">
+            <Empty icon={<Activity />} text={t('fractions.feed.empty', { defaultValue: 'Nothing has happened yet' })} />
+          </div>
+        ) : null}
+      </div>
+    );
+  }
   return (
-    <div className={ROW_CLASS}>
-      {trades.slice(0, ROW_MAX).map((trade) => {
-        const total = trade.quantity * trade.price_per_fraction;
-        return (
-          <Tile
-            key={trade.id}
-            to={`/app/post/${trade.token_id}/info`}
-            art={<FractionThumb tokenId={String(trade.token_id)} />}
-            chip={ago(trade.created_at, t)}
-            title={t('fractions.fractionCount', { count: trade.quantity })}
-            sub={total > 0 ? `${money(total)} ${tokenLabel()}` : t('fractions.freeBadge')}
-          />
-        );
-      })}
-    </div>
+    <ul className={frame} data-overview-row="activity">
+      {events.slice(0, FEED_ROWS).map((e) => (
+        <ActivityFeedRow key={e.id} event={e} onOpenNft={onOpenNft} />
+      ))}
+      {Array.from({ length: Math.max(0, FEED_ROWS - events.length) }, (_, i) => (
+        <ActivityRowSkeleton key={`pad${i}`} invisible />
+      ))}
+    </ul>
   );
 }
 
@@ -388,7 +403,7 @@ export function FractionsOverview({
     nfts: <NftsRow onOpenNft={onOpenNft} />,
     drops: <DropsRow onOpenNft={onOpenNft} />,
     portfolio: <PortfolioRow />,
-    activity: <ActivityRow />,
+    activity: <ActivityPart onOpenNft={onOpenNft} />,
   };
   return (
     <div className="flex flex-col gap-3" data-fractions-overview>
