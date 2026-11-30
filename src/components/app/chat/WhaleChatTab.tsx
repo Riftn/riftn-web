@@ -77,7 +77,7 @@ export function WhaleChatButton({ whale }: { whale: WhaleChat }) {
   if (!whale.available) return null;
   // Everyone in Riftn Whales: every account holding 10M+ is added automatically.
   const count = whale.community?.member_count ?? 0;
-  const label = t('whaleChat.openCount', { count, defaultValue: 'Riftn Whales chat, {{count}} members' });
+  const label = `${whale.community?.name ?? ''}, ${t('communities.chat.paneMembers', { defaultValue: '{{formattedCount}} members', count, formattedCount: formatCount(count) })}`;
   const on = whale.tab === 'whales';
   return (
     <button
@@ -108,10 +108,10 @@ export function WhaleChatTabs({ whale }: { whale: WhaleChat }) {
         <button type="button" role="tab" aria-selected={whale.tab === 'whales'} onClick={() => whale.setTab('whales')}
           className="inline-flex items-center gap-1.5">
           <FlukeIcon className="h-4 w-4" />
-          {whale.community?.name ?? t('whaleChat.name', 'Riftn Whales')}
+          {whale.community?.name}
         </button>
         <button type="button" data-whale-chat-close onClick={whale.close}
-          aria-label={t('whaleChat.close', 'Close whale chat tab')}
+          aria-label={t('common.close', 'Close')}
           className="ml-0.5 inline-flex h-6 w-6 items-center justify-center rounded-md opacity-60 hover:opacity-100">
           <XIcon className="h-3.5 w-3.5" />
         </button>
