@@ -14,7 +14,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  * Post button. The two answers are private reflection: they never leave the
  * device and are not attached to the comment.
  *
- * Dialog on desktop, drawer on phone widths — the same split GeneralAIChat
+ * Dialog on desktop, drawer on phone widths — the same split the AI chat
  * uses. Completion is remembered per thread for the session by the caller.
  */
 import { useEffect, useRef, useState } from 'react';
