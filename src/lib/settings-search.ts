@@ -155,6 +155,8 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'content', anchor: 'ad-load', label: 'Ads in your feed', labelKey: 'settings.adLoad', keywords: 'advertising frequency sponsored' },
 
   // Messages
+  // Team
+  { tab: 'team', anchor: 'team', label: 'Team', labelKey: 'teamAccess.title', keywords: 'team members helpers manager assistant staff admin editor contributor roles permissions share account delegate access invite agency social media manager' },
   { tab: 'messages', anchor: 'allow-dms', label: 'Allow direct messages', labelKey: 'settings.allowDirectMessages', keywords: 'dm who can message inbox' },
   { tab: 'messages', anchor: 'message-fee', label: 'Message fee', labelKey: 'settings.messageFee', keywords: 'paid dm price dhb' },
   { tab: 'messages', anchor: 'free-dm-access', label: 'Free DM Access List', labelKey: 'settings.freeAccessList', keywords: 'free list bypass fee add remove username' },
