@@ -30,6 +30,9 @@ import { CardTradeDrawer } from '@/components/app/cards-game/CardTradeDrawer';
 import { CardTradesList } from '@/components/app/cards-game/CardTradesList';
 import type { CardBinder, CardPerson, CardSetData, CardTrade, TradingCardData } from '@/lib/cards/cards';
 import { SellFractionsDrawer } from './SellFractionsDrawer';
+import { SendFractionsDrawer } from './SendFractionsDrawer';
+import { CardActionsDrawer } from './CardActionsDrawer';
+import Send from '@/components/ui/cut-icons/send';
 import fractions3dIcon from '@/assets/icons/fractions-3d-icon.webp';
 
 interface ProfileFractionsPanelProps {
@@ -94,6 +97,9 @@ export function ProfileFractionsPanel({ profileAddress, profileName, preview }: 
   const navigate = useNavigate();
   const [selling, setSelling] = useState<TradingCardData | null>(null);
   const [trading, setTrading] = useState<TradingCardData | null>(null);
+  const [sending, setSending] = useState<TradingCardData | null>(null);
+  // Your own card tapped: List / Transfer sheet.
+  const [acting, setActing] = useState<TradingCardData | null>(null);
   const [shelf, setShelf] = useState<'all' | 'created' | 'collected'>('all');
   const [setFilter, setSetFilter] = useState<string | null>(null);
 
@@ -162,6 +168,24 @@ export function ProfileFractionsPanel({ profileAddress, profileName, preview }: 
           post={{ title: selling.title || undefined, imageUrl: selling.imageUrl || undefined, type: selling.postType || undefined }}
           open
           onOpenChange={(v) => { if (!v) setSelling(null); }}
+        />
+      )}
+      {sending && (
+        <SendFractionsDrawer
+          tokenId={sending.tokenId}
+          chainId={sending.chainId}
+          post={{ title: sending.title || undefined, imageUrl: sending.imageUrl || undefined, type: sending.postType || undefined }}
+          open
+          onOpenChange={(v) => { if (!v) setSending(null); }}
+        />
+      )}
+      {isOwnProfile && (
+        <CardActionsDrawer
+          card={acting}
+          onClose={() => setActing(null)}
+          onList={(c) => { setActing(null); setSelling(c); }}
+          onTransfer={(c) => { setActing(null); setSending(c); }}
+          onOpenPost={(c) => { setActing(null); navigate(`/app/post/${c.tokenId}/info`); }}
         />
       )}
       <CardTradeDrawer want={trading} owner={profileAddress || ''} ownerName={profileName} onClose={() => setTrading(null)} />
@@ -236,16 +260,24 @@ export function ProfileFractionsPanel({ profileAddress, profileName, preview }: 
           <div key={`${card.chainId}-${card.tokenId}`} className="flex flex-col gap-2">
             <button
               type="button"
-              onClick={() => navigate(`/app/post/${card.tokenId}/info`)}
+              onClick={() => (isOwnProfile ? setActing(card) : navigate(`/app/post/${card.tokenId}/info`))}
+              aria-haspopup={isOwnProfile ? 'dialog' : undefined}
+              data-own-card={isOwnProfile ? true : undefined}
               className="block w-full rounded-xl text-left transition-transform active:scale-[0.97]"
             >
               <TradingCard {...card} count={card.balance} />
             </button>
             {isOwnProfile ? (
-              <Button size="sm" variant="secondary" onClick={() => setSelling(card)} className="h-8 w-full rounded-lg text-xs">
-                <Tag className="w-3.5 h-3.5 mr-1.5" />
-                {t('fractions.sell')}
-              </Button>
+              <div className="flex gap-1.5">
+                <Button size="sm" variant="secondary" onClick={() => setSelling(card)} className="h-8 min-w-0 flex-1 rounded-lg px-2 text-xs" data-card-list-button>
+                  <Tag className="w-3.5 h-3.5 mr-1.5 shrink-0" />
+                  <span className="truncate">{t('nftMarket.list', { defaultValue: 'List' })}</span>
+                </Button>
+                <Button size="sm" variant="secondary" onClick={() => setSending(card)} className="h-8 min-w-0 flex-1 rounded-lg px-2 text-xs" data-card-transfer-button>
+                  <Send className="w-3.5 h-3.5 mr-1.5 shrink-0" />
+                  <span className="truncate">{t('copy.dde8bef78cbb', { defaultValue: 'Transfer' })}</span>
+                </Button>
+              </div>
             ) : canTrade ? (
               <Button size="sm" variant="secondary" onClick={() => setTrading(card)} className="h-8 w-full rounded-lg text-xs" data-card-trade-button>
                 <ArrowLeftRight className="w-3.5 h-3.5 mr-1.5" />
