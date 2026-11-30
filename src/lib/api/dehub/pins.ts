@@ -1,5 +1,5 @@
 import { apiCall } from './core';
-import type { DeHubPin, PinUser, PaginationMeta } from './types';
+import type { DeHubPin, PaginationMeta } from './types';
 
 // ─── Toggle Pin ───────────────────────────────────────────────────────
 
@@ -27,22 +27,5 @@ export async function getUserPins(
 
 // ─── Pin Count ────────────────────────────────────────────────────────
 
-export async function getPinCount(
-  tokenId: number,
-): Promise<{ status: boolean; count: number }> {
-  return apiCall('/api/pin/count', {
-    params: { tokenId },
-  });
-}
-
 // ─── Who Pinned ───────────────────────────────────────────────────────
 
-export async function getPinners(
-  tokenId: number,
-  page: number = 1,
-  limit: number = 20,
-): Promise<{ status: boolean; result: PinUser[]; pagination: PaginationMeta }> {
-  return apiCall('/api/pin/users', {
-    params: { tokenId, page, limit },
-  });
-}

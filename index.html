@@ -672,6 +672,7 @@
       html:is([data-boot-chat],[data-boot-docs]) .bskel { display: none; }
       html[data-boot-chat] .bskel-chat { display: flex; }
       .bskel-docs { display: none; }
+      @media (max-width: 1023px) { html[data-boot-page] .bskel-main > * { display: none; } }
       html[data-boot-docs] .bskel-docs { display: block; }
       .docs-loading-shell { min-height: 100dvh; }
       .docs-loading-header, .docs-loading-sidebar, .docs-loading-frame { box-sizing: border-box; }
@@ -842,6 +843,13 @@
         if (bootPath === '/chat') document.documentElement.setAttribute('data-boot-chat', '');
         if (/^\/(?:docs|guides)(?:\/|$)/.test(bootPath)) {
           document.documentElement.setAttribute('data-boot-docs', /^\/(?:guides|docs\/blog)\/[^/]+$/.test(bootPath) ? 'article' : 'page');
+        }
+        // The placeholder below is the Home feed's shape. Only the feed and a
+        // single post open into that shape; on a phone every other page waits
+        // on a clear screen for its own placeholder instead of showing feed
+        // cards that then swap for a different layout.
+        else if (bootPath !== '/chat' && !/^(?:|\/app|\/videos|\/images|\/shorts|\/(?:app\/)?(?:post|video|posts)\/\d+(?:\/.*)?)$/.test(bootPath)) {
+          document.documentElement.setAttribute('data-boot-page', '');
         }
       } catch(e) {}
     </script>

@@ -350,4 +350,3 @@ export const joinCoStreamQueue = (wallet: string, streamId: string, username?: s
   rpc<QueueAnswer>(wallet, 'costream_queue_join', { p_stream_id: streamId, p_username: username || null });
 export const pollCoStreamQueue = (wallet: string) => rpc<QueueAnswer>(wallet, 'costream_queue_poll');
 export const leaveCoStreamQueue = (wallet: string) => rpc<void>(wallet, 'costream_queue_leave');
-export const coStreamQueueSize = (wallet: string) => rpc<number>(wallet, 'costream_queue_size');

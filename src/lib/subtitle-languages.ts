@@ -44,11 +44,3 @@ export const SUBTITLE_LANGUAGES: SubtitleLanguage[] = [
   { code: 'hu', get name() { return _translateCopy('copy.58801e6907f0', { defaultValue: 'Hungarian' }); } },
 ];
 
-export function detectLocaleLang(): string {
-  if (typeof navigator === 'undefined') return 'original';
-  const raw = (navigator.language || 'en').toLowerCase();
-  if (raw.startsWith('zh-tw') || raw.startsWith('zh-hk')) return 'zh-TW';
-  const base = raw.split('-')[0];
-  const match = SUBTITLE_LANGUAGES.find((l) => l.code === base);
-  return match ? match.code : 'original';
-}

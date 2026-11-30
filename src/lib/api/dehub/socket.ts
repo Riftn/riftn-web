@@ -444,16 +444,6 @@ export function onCommunityMuted(
   });
 }
 
-/** Typing indicator */
-export function emitTyping(roomId: string | undefined, isTyping: boolean) {
-  getSocket(keyOf(roomId)).emit('typing', { isTyping });
-}
-
-/** Ping keep-alive */
-export function emitPing(roomId?: string) {
-  getSocket(keyOf(roomId)).emit('ping');
-}
-
 /** Subscribe to all of one room's socket events for debugging. */
 export function debugSocketEvents(roomId?: string): () => void {
   const key = keyOf(roomId);
@@ -466,23 +456,3 @@ export function debugSocketEvents(roomId?: string): () => void {
   return () => { s.offAny(handler); };
 }
 
-/** Disconnect every room's connection. */
-export function disconnectSocket() {
-  for (const [key, s] of sockets) {
-    s.disconnect();
-    console.log('[LiveChat Socket] Disconnected and cleared', key);
-  }
-  sockets.clear();
-  roomRefCounts.clear();
-  currentToken = null;
-}
-
-/** Request message history via REST (socket doesn't have a history event) */
-export function requestMessageHistory(_roomId: string, _limit?: number): Promise<unknown[]> {
-  // History is fetched via REST API, not socket
-  return Promise.resolve([]);
-}
-
-// Legacy exports for compatibility
-export const MSG_EVENTS = ['newMessage', 'livechat:newMessage'] as const;
-export const PRESENCE_EVENTS = ['userJoined', 'userLeft', 'livechat:userJoined', 'livechat:userLeft'] as const;

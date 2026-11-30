@@ -1,5 +1,4 @@
 import { createContext } from 'react';
-import { POST_STAGE_PHONE_QUERY } from '@/hooks/use-post-stage-phone';
 
 /**
  * Phone post pages show comments as a half-screen sheet under the post, the
@@ -20,11 +19,6 @@ export function closeCommentsSplit(): boolean {
   closer = null;
   close();
   return true;
-}
-
-/** Feed cards on a phone open their post with the comments already up. */
-export function opensCommentsSplit(): boolean {
-  return typeof window !== 'undefined' && window.matchMedia(POST_STAGE_PHONE_QUERY).matches;
 }
 
 /** Route state a feed card passes so the post page opens its comments sheet. */

@@ -114,20 +114,6 @@ export function holderGateMessage(result: HolderCheckResult, gate: HolderGate | 
   });
 }
 
-export function useHolderCheck(communityId: string | undefined) {
-  const { walletAddress } = useAuth();
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async () => {
-      if (!communityId) throw new Error('missing_community');
-      return runHolderCheck(communityId, walletAddress);
-    },
-    onSuccess: () => {
-      if (communityId) qc.invalidateQueries({ queryKey: ['communities', 'holders', communityId] });
-    },
-  });
-}
-
 export interface CommunityHolder {
   wallet_address: string;
   balance: number;

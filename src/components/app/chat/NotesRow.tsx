@@ -11,11 +11,9 @@
 import { lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { ChevronDown, Heart, Loader2, MapPin, Music2, Play, Plus, SendHorizontal, X } from 'lucide-react';
+import { Heart, Loader2, MapPin, Music2, Play, Plus, SendHorizontal, X } from 'lucide-react';
 import Languages from '@/components/ui/cut-icons/language';
-import { supabase } from '@/integrations/supabase/client';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
-import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { buildAvatarUrl } from '@/lib/media-url';
@@ -886,147 +884,6 @@ export function StatusRow({ me }: { me: StoryAuthor | null }) {
 // A person's note rides in their own chat card; notes from members of a
 // group ride in that group's card (and atop the open group chat). There is no
 // separate strip, so the cards stay one clean stack.
-
-const lower = (a?: string | null) => (a || '').toLowerCase();
-
-/** Notes by author wallet (lower case), from the shared notes store. */
-export function useNotesByAuthor(): Map<string, NoteEntry> {
-  const data = useNotes();
-  const [map, setMap] = useState<Map<string, NoteEntry>>(new Map());
-  useEffect(() => {
-    setMap(new Map((data?.notes ?? []).map(e => [lower(e.author.address), e])));
-  }, [data]);
-  return map;
-}
-
-/**
- * Which groups each note's author is in, for the groups you can see.
- * One small query: members of these groups who have a note up.
- */
-export function useGroupNotes(groupIds: string[], me: string | null): Record<string, NoteEntry[]> {
-  const byAuthor = useNotesByAuthor();
-  const [out, setOut] = useState<Record<string, NoteEntry[]>>({});
-  const key = `${groupIds.slice().sort().join(',')}|${[...byAuthor.keys()].sort().join(',')}`;
-  useEffect(() => {
-    if (!groupIds.length || !byAuthor.size) { setOut({}); return; }
-    let live = true;
-    const authors = [...byAuthor.keys()];
-    const wallets = [...new Set(authors.flatMap(a => [a, ...[...byAuthor.values()].filter(e => lower(e.author.address) === a).map(e => e.author.address)]))];
-    withWalletHeader(
-      supabase.from('community_members').select('community_id, wallet_address').in('community_id', groupIds).in('wallet_address', wallets).eq('status', 'active'),
-      me,
-    ).then(({ data }) => {
-      if (!live || !data) return;
-      const next: Record<string, NoteEntry[]> = {};
-      for (const row of data as { community_id: string; wallet_address: string }[]) {
-        const entry = byAuthor.get(lower(row.wallet_address));
-        if (!entry) continue;
-        const list = (next[row.community_id] ||= []);
-        if (!list.includes(entry)) list.push(entry);
-      }
-      setOut(next);
-    }, () => {});
-    return () => { live = false; };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, me]);
-  return out;
-}
-
-/** A span that acts as a button, for use inside a chat card (itself a button). */
-function cardPress(onPress: () => void) {
-  return {
-    role: 'button' as const,
-    tabIndex: 0,
-    onClick: (e: React.MouseEvent) => { e.stopPropagation(); onPress(); },
-    onPointerDown: (e: React.PointerEvent) => e.stopPropagation(),
-    onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onPress(); } },
-  };
-}
-
-/** What a note says in one line: its words, else its song or place. */
-function noteLine(note: Note): string {
-  return note.text || note.song?.title || note.location || '';
-}
-
-/** The note as a small tag at the start of a chat's preview line. */
-export function NoteTag({ entry }: { entry: NoteEntry }) {
-  const said = useNoteWords(entry.note.text).shown;
-  const line = entry.note.text ? stripBold(said) : noteLine(entry.note);
-  if (!line && !entry.note.gifUrl) return null;
-  return (
-    <span
-      data-note-tag
-      {...cardPress(() => openNotesSheet(entry))}
-      style={BUBBLE_STYLE}
-      className="mr-1.5 inline-flex h-5 max-w-[60%] items-center gap-1 overflow-hidden rounded-[6px] px-1.5 align-[-3px] text-[12px] font-semibold text-white"
-    >
-      {!entry.note.text && entry.note.song && <Music2 className="h-3 w-3 shrink-0" />}
-      {!entry.note.text && !entry.note.song && entry.note.location && <MapPin className="h-3 w-3 shrink-0" />}
-      <span className="truncate">{line || 'GIF'}</span>
-    </span>
-  );
-}
-
-/** The 24h ring around a chat card's face (a 48px rounded square). */
-export function NoteFaceRing({ note }: { note: Note }) {
-  const left = useNoteLeft(note);
-  return <NoteRing left={left} size={58} radius={16} />;
-}
-
-/**
- * Notes from members of a group, inside its chat card: the newest one or two
- * as tags, and a Notes button that drops the card down to show them all.
- */
-export function GroupCardNotes({ notes }: { notes: NoteEntry[] }) {
-  const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-  if (!notes.length) return null;
-  return (
-    <span data-group-notes={open ? 'open' : 'closed'} className="mt-2 flex flex-col gap-2">
-      <span className="flex min-w-0 items-center gap-2">
-        {!open && notes.slice(0, 2).map((e, i) => (
-          <span key={e.note.id} className={`min-w-0 items-center gap-1.5 ${i ? 'hidden sm:inline-flex' : 'inline-flex'}`}>
-            <img src={buildAvatarUrl(e.author.address, e.author.avatarImageUrl, 40)} alt="" className="h-5 w-5 shrink-0 rounded-[6px] object-cover" />
-            <NoteTag entry={e} />
-          </span>
-        ))}
-        {open && <span className="text-[12px] text-zinc-400">{t('notes.inGroup', { defaultValue: 'Notes from this group' })}</span>}
-        <span
-          data-kit-chip
-          data-size="sm"
-          data-active={open ? 'true' : undefined}
-          data-group-notes-toggle
-          aria-expanded={open}
-          {...cardPress(() => setOpen(v => !v))}
-          className="ml-auto"
-        >
-          {open ? t('notes.hide', { defaultValue: 'Hide' }) : t('notes.count', { defaultValue: 'Notes {{count}}', count: notes.length })}
-          <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
-        </span>
-      </span>
-      {open && (
-        <span data-group-notes-all className="-ml-1 flex flex-wrap gap-x-1 gap-y-2 animate-in fade-in slide-in-from-top-1 duration-200">
-          {notes.map(e => (
-            <NoteTile key={e.note.id} inCard author={e.author} note={e.note} label={nameOf(e.author)} onClick={() => openNotesSheet(e)} />
-          ))}
-        </span>
-      )}
-    </span>
-  );
-}
-
-/** Notes from the group's members, in a row across the top of the open group chat. */
-export function GroupChatNotesRow({ groupId, me }: { groupId: string; me: string | null }) {
-  const notes = useGroupNotes(groupId ? [groupId] : [], me)[groupId] ?? [];
-  if (!notes.length) return null;
-  return (
-    <div data-group-chat-notes className="flex shrink-0 gap-1 overflow-x-auto border-b border-white/[0.07] px-3 pb-2 pt-1 [scrollbar-width:none]">
-      {notes.map(e => (
-        <NoteTile key={e.note.id} author={e.author} note={e.note} label={nameOf(e.author)} onClick={() => openNotesSheet(e)} />
-      ))}
-    </div>
-  );
-}
 
 export function NotesSheetHost({ me, onMessage }: { me?: StoryAuthor | null; onMessage: (author: StoryAuthor, reply?: string) => void }) {
   const { t } = useTranslation();

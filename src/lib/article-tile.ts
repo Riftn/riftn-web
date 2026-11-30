@@ -9,8 +9,6 @@ export const ARTICLE_TILE_CUSTOMS_KEY = 'articleTile';
 
 export type ArticleTileLook = 'cover' | 'dropcap';
 
-export const ARTICLE_TILE_LOOKS: readonly ArticleTileLook[] = ['cover', 'dropcap'];
-
 export function parseArticleTile(customs: Record<string, unknown> | null | undefined): ArticleTileLook {
   const raw = customs?.[ARTICLE_TILE_CUSTOMS_KEY];
   return raw === 'dropcap' ? 'dropcap' : 'cover';

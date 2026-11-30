@@ -112,8 +112,6 @@ export interface AuctionBid {
 export const fetchAuctions = (params: Record<string, string | number | undefined> = {}) =>
   apiCall<{ items: Auction[] }>('/api/market/auctions', { params: params as Record<string, string> });
 
-export const fetchAuction = (id: string) => apiCall<{ auction: Auction; bids: AuctionBid[] }>(`/api/market/auctions/${id}`);
-
 export const fetchAuctionForNft = (chainId: number, contract: string, tokenId: string) =>
   apiCall<{ auction: Auction | null; bids: AuctionBid[] }>(`/api/market/auctions/nft/${chainId}/${contract.toLowerCase()}/${tokenId}`);
 
@@ -165,7 +163,6 @@ export interface Drop {
 }
 
 export const fetchCurrentDrop = () => apiCall<Drop>('/api/market/drops/current');
-export const fetchPastDrops = (limit = 6) => apiCall<{ items: Drop[] }>('/api/market/drops', { params: { limit: String(limit) } });
 
 export const applyToDrop = (tokenId: number, note?: string) =>
   apiCall<{ application: { tokenId: number; status: string } }>('/api/market/drops/apply', {

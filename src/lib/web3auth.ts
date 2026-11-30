@@ -125,11 +125,6 @@ export function getWalletDeepLink(wallet: string, targetUrl?: string): string | 
 
 // ── Session compat wrappers ─────────────────────────────────────────────────
 
-/** Old API: raw Web3Auth EOA provider. Now: the smart-wallet EOA provider. */
-export function getWeb3AuthProvider(): IProvider | null {
-  return getEoaProvider();
-}
-
 /** Old API: is a Web3Auth session live. Now: is the smart wallet unlocked. */
 export function isWeb3AuthConnected(): boolean {
   return isWalletUnlocked();
@@ -176,14 +171,6 @@ export async function getOrInitWeb3Auth(): Promise<CompatSession> {
       }
     },
   };
-}
-
-/**
- * Old API: refresh the Web3Auth provider after a keyring error. Now: rebuild
- * the EOA provider from the tab session; null when the wallet is locked.
- */
-export async function refreshWeb3AuthProvider(): Promise<IProvider | null> {
-  return restoreWalletSession();
 }
 
 /** Fiat on-ramp was a Web3Auth Wallet Services feature — no longer available. */

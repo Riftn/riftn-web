@@ -22,12 +22,6 @@ export async function createPoll(params: {
 
 // ─── Get Poll ─────────────────────────────────────────────────────────
 
-export async function getPoll(
-  tokenId: number,
-): Promise<{ status: boolean; result: DeHubPoll }> {
-  return apiCall(`/api/poll/${tokenId}`);
-}
-
 // ─── Get Polls (batch) ────────────────────────────────────────────────
 
 /** Upper bound the API enforces on one batch lookup. */

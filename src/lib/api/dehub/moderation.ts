@@ -39,9 +39,3 @@ export async function appealModerationDecision(params: {
   return response.data;
 }
 
-export async function getMyAppeals(): Promise<Appeal[]> {
-  const response = await apiCall<{ result: boolean; data: Appeal[] }>('/api/moderation/appeals', {
-    requiresAuth: true,
-  });
-  return response?.data ?? [];
-}

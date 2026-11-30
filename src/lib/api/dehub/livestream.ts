@@ -156,14 +156,6 @@ export interface SendGiftData {
   timestamp: number;
 }
 
-export async function createLiveStream(data: CreateLiveStreamData): Promise<{ result: LiveStream }> {
-  return apiCall<{ result: LiveStream }>("/api/live", {
-    method: "POST",
-    body: { ...data },
-    requiresAuth: true,
-  });
-}
-
 export async function getLiveStreams(params: GetLiveStreamsParams = {}): Promise<{ result: LiveStream[] }> {
   return apiCall<{ result: LiveStream[] }>("/api/live", {
     params: {
@@ -173,10 +165,6 @@ export async function getLiveStreams(params: GetLiveStreamsParams = {}): Promise
       sortMode: params.sortMode,
     },
   });
-}
-
-export async function getUserLiveStreams(address: string): Promise<{ result: LiveStream[] }> {
-  return apiCall<{ result: LiveStream[] }>(`/api/live/user/${address}`);
 }
 
 export async function getUserScheduledStreams(address: string): Promise<{ result: LiveStream[] }> {
@@ -322,9 +310,6 @@ export async function endLiveStream(streamId: string): Promise<{ result: boolean
   return { result: true };
 }
 
-// Legacy alias for backwards compatibility
-export const startLivestream = startLiveStream;
-export const endLivestream = async () => ({ success: true });
 
 // DHB Price — re-exported from payments for backward compatibility
 export { getDHBPrice } from './payments';

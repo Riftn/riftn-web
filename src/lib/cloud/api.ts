@@ -54,11 +54,6 @@ export const deleteCloudApp = (slug: string) => call<{ ok: true }>(`/apps/${slug
 export const setCloudSecrets = (slug: string, set: Record<string, string>, remove: string[] = []) =>
   call<{ secrets: string[] }>(`/apps/${slug}/secrets`, { method: 'PUT', body: JSON.stringify({ set, remove }) });
 export const createDeployKey = (slug: string) => call<{ key: string }>(`/apps/${slug}/keys`, { method: 'POST' });
-export const runCloudSql = (slug: string, sql: string) =>
-  call<{ rows: Record<string, unknown>[]; rowsRead: number; rowsWritten: number }>(`/apps/${slug}/sql`, {
-    method: 'POST',
-    body: JSON.stringify({ sql }),
-  });
 
 /** Turns an address typed by a person into the form the API accepts. */
 export function toCloudSlug(text: string): string {

@@ -51,7 +51,7 @@ import User from "@/components/ui/cut-icons/profile";
 import Play from "@/components/ui/cut-icons/play";
 import Mic from "@/components/ui/cut-icons/mic";
 
-import type { NavItem, User as UserType, TrendingTopic, SearchTab } from '@/types/app.types';
+import type { NavItem, User as UserType, SearchTab } from '@/types/app.types';
 
 // Order here is the order the MOBILE menu renders in, top to bottom. The
 // desktop rail lifts Home out and prepends it itself (DesktopSidebar), which
@@ -212,73 +212,6 @@ export const SUGGESTED_USERS: UserType[] = [
   { id: '3', name: 'Tailwind CSS', handle: '@tailwindcss', verified: false },
   { id: '4', name: 'Vite.js', handle: '@vitejs', verified: false },
   { id: '5', name: 'Web3 Builder', handle: '@web3builder', verified: false },
-];
-
-export const EXTENDED_SUGGESTED_USERS: UserType[] = [
-  { id: '6', name: 'Next.js', handle: '@nextjs', verified: false },
-  { id: '7', name: 'Ethereum', handle: '@ethereum', verified: false },
-  { id: '8', name: 'Solana', handle: '@solana', verified: false },
-  { id: '9', name: 'Figma', handle: '@figma', verified: false },
-  { id: '10', name: 'GitHub', handle: '@github', verified: false },
-  { id: '11', name: 'OpenAI', handle: '@openai', verified: false },
-  { id: '12', name: 'Vercel', handle: '@vercel', verified: false },
-  { id: '13', name: 'Cloudflare', handle: '@cloudflare', verified: false },
-  { id: '14', name: 'Prisma', handle: '@prisma', verified: false },
-  { id: '15', name: 'Supabase', handle: '@supabase', verified: false },
-];
-
-// Generate 100 more suggested users
-export const GENERATED_SUGGESTED_USERS: UserType[] = Array.from({ length: 100 }, (_, i) => {
-  const names = ['Alex', 'Jordan', 'Sam', 'Taylor', 'Morgan', 'Casey', 'Riley', 'Quinn', 'Avery', 'Blake'];
-  const techs = ['Web3', 'DeFi', 'NFT', 'AI', 'ML', 'Rust', 'Go', 'Swift', 'Kotlin', 'Python'];
-  const name = `${names[i % names.length]} ${techs[Math.floor(i / 10) % techs.length]}`;
-  return {
-    id: `${16 + i}`,
-    name,
-    handle: `@${name.toLowerCase().replace(' ', '_')}`,
-    verified: false,
-  };
-});
-
-export const TRENDING_TOPICS: TrendingTopic[] = [
-  { tag: '#WebDevelopment', postCount: '125K posts' },
-  { tag: '#React', postCount: '89K posts' },
-  { tag: '#AI', postCount: '234K posts' },
-  { tag: '#Crypto', postCount: '67K posts' },
-];
-
-export const EXTENDED_TRENDING_TOPICS: TrendingTopic[] = [
-  { tag: '#Gaming', postCount: '312K posts' },
-  { tag: '#NFT', postCount: '156K posts' },
-  { tag: '#DeFi', postCount: '98K posts' },
-  { tag: '#Solana', postCount: '145K posts' },
-  { tag: '#Ethereum', postCount: '278K posts' },
-  { tag: '#Web3', postCount: '189K posts' },
-  { tag: '#Metaverse', postCount: '76K posts' },
-  { tag: '#TypeScript', postCount: '112K posts' },
-  { tag: '#JavaScript', postCount: '203K posts' },
-  { tag: '#Design', postCount: '167K posts' },
-  { tag: '#Startup', postCount: '134K posts' },
-  { tag: '#Tech', postCount: '289K posts' },
-];
-
-// Generate 100 more trending topics
-export const GENERATED_TRENDING_TOPICS: TrendingTopic[] = Array.from({ length: 100 }, (_, i) => {
-  const topics = ['Blockchain', 'Cybersecurity', 'Cloud', 'DevOps', 'Frontend', 'Backend', 'Mobile', 'Data', 'IoT', 'AR'];
-  const subtopics = ['Tips', 'News', 'Trends', 'Updates', 'Guide', 'Tutorial', 'Deep', 'Pro', 'Live', 'Hot'];
-  return {
-    tag: `#${topics[i % topics.length]}${subtopics[Math.floor(i / 10) % subtopics.length]}`,
-    postCount: `${Math.floor(Math.random() * 500) + 10}K posts`,
-  };
-});
-
-export const RECENT_SEARCHES = ['fitness', 'cooking', 'music', 'art'];
-
-export const EXPLORE_TRENDING: Array<{ tag: string; postCount: string }> = [
-  { tag: '#fitness', postCount: '1035 posts' },
-  { tag: '#cooking', postCount: '449 posts' },
-  { tag: '#music', postCount: '745 posts' },
-  { tag: '#art', postCount: '527 posts' },
 ];
 
 // ============================================

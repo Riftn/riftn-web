@@ -6,7 +6,6 @@ import {
   updateBookmarkFolder,
   deleteBookmarkFolder,
   addItemToFolder,
-  addItemsToFolderBulk,
   removeItemFromFolder,
   getFolderItems,
   getPublicPlaylists,
@@ -188,21 +187,6 @@ export function useFolderItems(folderId: string) {
     },
     enabled: isAuthenticated && !!folderId,
     staleTime: 2 * 60 * 1000,
-  });
-}
-
-export function useBulkAddToFolder() {
-  const { t: _copy } = _useCopy();
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({ folderId, tokenIds }: { folderId: string; tokenIds: number[] }) =>
-      addItemsToFolderBulk(folderId, tokenIds),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: FOLDERS_KEY });
-      toast.success(_copy("copy.bc1bdd6b0d53", { defaultValue: "Posts added to folder" }));
-    },
-    onError: () => toast.error(_copy("copy.6770a4659c4e", { defaultValue: "Failed to add posts" })),
   });
 }
 

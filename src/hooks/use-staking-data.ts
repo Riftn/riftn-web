@@ -281,22 +281,6 @@ export function useUserStakingData() {
   });
 }
 
-// Keep backward compat
-export function useUserBNBStaking() {
-  const { data, ...rest } = useUserStakingData();
-  return {
-    data: data ? {
-      staked: data.bnbStaked,
-      stakedRaw: data.bnbStakedRaw,
-      earned: data.bnbEarned,
-      earnedRaw: data.bnbEarnedRaw,
-      allowance: data.bnbAllowance,
-      userAddress: data.userAddress,
-    } : undefined,
-    ...rest,
-  };
-}
-
 export function useUnstakeQueue() {
   const isStakeRouteActive = useIsStakeRouteActive();
   return useQuery({

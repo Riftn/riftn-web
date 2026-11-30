@@ -241,11 +241,6 @@ export function badgeThreshold(tier: string | null | undefined, scale: number = 
   return badgeThresholds(scale).find((b) => b.name === canonicalTierName(tier))?.min ?? null;
 }
 
-/** The entry requirement — below this there is no badge at all. */
-export function minBadgeThreshold(scale: number = activeScale): number {
-  return badgeThresholds(scale)[0].min;
-}
-
 /**
  * A tier a holder has already earned, and what it cost them to earn it.
  *

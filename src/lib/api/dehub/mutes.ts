@@ -82,18 +82,3 @@ export async function getMuteList(): Promise<MutedUser[]> {
   return data?.items ?? (Array.isArray(data) ? data : []);
 }
 
-/** Paginated, for the settings screen. */
-export async function getMuteListPaginated(page = 1, limit = 20): Promise<MuteListResponse> {
-  const response = await apiCall<any>(`/api/mute?page=${page}&limit=${limit}`, {
-    requiresAuth: true,
-  });
-  const data = response?.result ?? response;
-  return {
-    status: data?.status ?? true,
-    total: data?.total ?? 0,
-    page: data?.page ?? page,
-    limit: data?.limit ?? limit,
-    pages: data?.pages ?? 0,
-    items: data?.items ?? [],
-  };
-}

@@ -976,25 +976,6 @@ export async function blockUserInGroup(
 
 // ─── User Status ──────────────────────────────────────────────────────────────
 
-export async function getDMContacts(
-  address: string,
-  page: number = 0,
-  limit: number = 10
-): Promise<{ items: DeHubUser[]; hasMore: boolean }> {
-  const response = await apiCall<{ result: { items: DeHubUser[]; hasMore: boolean } }>(`/api/dm/contacts/${address}`, {
-    params: { page, limit },
-    requiresAuth: true,
-  });
-  return response.result || { items: [], hasMore: false };
-}
-
-export async function getDMUserStatus(address: string): Promise<{ online: boolean; lastSeen?: string }> {
-  const response = await apiCall<{ result: { online: boolean; lastSeen?: string } }>(`/api/dm/user-status/${address}`, {
-    requiresAuth: true,
-  });
-  return response.result || { online: false };
-}
-
 export async function getUserOnlineStatus(address: string): Promise<UserOnlineStatus> {
   try {
     const response = await apiCall<any>(`/api/dm/user-status/${address}`, {

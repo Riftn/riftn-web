@@ -126,10 +126,6 @@ let transformsDown = (() => {
   try { return sessionStorage.getItem(TRANSFORMS_DOWN_KEY) === '1'; } catch { return false; }
 })();
 
-export function areImageTransformsDown(): boolean {
-  return transformsDown;
-}
-
 export function markImageTransformsDown(): void {
   transformsDown = true;
   try { sessionStorage.setItem(TRANSFORMS_DOWN_KEY, '1'); } catch { /* session-only is fine */ }

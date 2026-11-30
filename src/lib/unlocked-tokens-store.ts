@@ -36,6 +36,3 @@ export function markTokenUnlocked(tokenId: string): void {
   setStored(set);
 }
 
-export function getUnlockedTokenIds(): string[] {
-  return [...getStored()];
-}

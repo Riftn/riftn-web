@@ -588,12 +588,6 @@ export function toggleStageRecording(space: StagePlayable) {
 // whether or not you were going anywhere. It is opened by hand now, from the
 // pop-out control beside play, and closed by its own X.
 
-/** Show the corner player for whatever is loaded. */
-export function openStagePopout() {
-  if (!state.spaceId) return;
-  publish({ popout: true });
-}
-
 /** Hide the corner player. Playback is untouched — the X stops as well. */
 export function closeStagePopout() {
   publish({ popout: false });

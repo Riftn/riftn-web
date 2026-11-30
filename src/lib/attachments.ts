@@ -68,41 +68,6 @@ export function formatAttachmentSize(bytes: number): string {
  */
 export type AttachmentKind = 'pdf' | 'document' | 'spreadsheet' | 'presentation' | 'archive' | 'code' | 'ebook' | 'file';
 
-export function getAttachmentKind(name: string): AttachmentKind {
-  switch (getAttachmentExtension(name)) {
-    case '.pdf':
-      return 'pdf';
-    case '.doc':
-    case '.docx':
-    case '.odt':
-    case '.rtf':
-    case '.txt':
-    case '.md':
-      return 'document';
-    case '.xls':
-    case '.xlsx':
-    case '.ods':
-    case '.csv':
-      return 'spreadsheet';
-    case '.ppt':
-    case '.pptx':
-    case '.odp':
-      return 'presentation';
-    case '.zip':
-    case '.rar':
-    case '.7z':
-    case '.gz':
-      return 'archive';
-    case '.json':
-    case '.xml':
-      return 'code';
-    case '.epub':
-      return 'ebook';
-    default:
-      return 'file';
-  }
-}
-
 /** Uppercase extension without the dot, for the card badge. e.g. "PDF". */
 export function getAttachmentLabel(name: string): string {
   return getAttachmentExtension(name).slice(1).toUpperCase() || 'FILE';

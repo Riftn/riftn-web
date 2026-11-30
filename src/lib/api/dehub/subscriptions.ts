@@ -243,11 +243,6 @@ export function monthlySpend(subscriptions: Subscription[], dhbUsd = 0): number 
   }, 0);
 }
 
-export async function getPlan(planId: string): Promise<SubscriptionPlan | undefined> {
-  const response = await apiCall<Envelope<SubscriptionPlan>>(`/api/plans/${planId}`);
-  return unwrap<SubscriptionPlan>(response, 'plan');
-}
-
 export async function getPlans(creatorAddress?: string): Promise<SubscriptionPlan[]> {
   const response = await apiCall<Envelope<SubscriptionPlan[]>>('/api/plans', {
     // Lowercased because plan addresses are stored lowercased; a checksummed
@@ -257,49 +252,12 @@ export async function getPlans(creatorAddress?: string): Promise<SubscriptionPla
   return (unwrap<SubscriptionPlan[]>(response, 'plans') || []).sort((a, b) => Number(b.isPinned === true) - Number(a.isPinned === true));
 }
 
-export async function getMyPlans(creatorAddress: string): Promise<SubscriptionPlan[]> {
-  // `GET /api/plans` carries no auth guard, so it cannot infer "mine" from a
-  // bearer token — without an address it returns every plan on the platform.
-  // The caller has to say whose.
-  return getPlans(creatorAddress);
-}
-
 export async function getMySubscriptions(): Promise<Subscription[]> {
   await reconcilePendingSubscriptionPayments();
   const response = await apiCall<Envelope<Subscription[]>>('/api/subscription/me', {
     requiresAuth: true,
   });
   return unwrap<Subscription[]>(response, 'subscription', 'subscriptions') || [];
-}
-
-export async function getSubscriptionEarnings(): Promise<SubscriptionEarnings> {
-  const response = await apiCall<Envelope<SubscriptionEarnings>>('/api/subscription/earnings', {
-    requiresAuth: true,
-  });
-  return unwrap<SubscriptionEarnings>(response, 'earnings') || {
-    currency: 'USDT',
-    payoutChainId: 8453,
-    pendingUsdt: 0,
-    processingUsdt: 0,
-    paidUsdt: 0,
-    totalEarnedUsdt: 0,
-    reserveCovered: false,
-    withdrawalAvailable: false,
-    withdrawalMessage: 'Subscription fees will be withdrawable soon',
-  };
-}
-
-export async function withdrawSubscriptionEarnings(): Promise<{
-  success: true;
-  amountUsdt: number;
-  txHash: string;
-  status: SubscriptionEarnings;
-}> {
-  return apiCall('/api/subscription/earnings/withdraw', {
-    method: 'POST',
-    body: {},
-    requiresAuth: true,
-  });
 }
 
 export async function getSubscription(subscriptionId: string): Promise<Subscription | undefined> {

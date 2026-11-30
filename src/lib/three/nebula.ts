@@ -202,55 +202,6 @@ export const createNebula = (scene: THREE.Scene, colorValue: number = THEME_COLO
   return system;
 };
 
-// Load easter eggs with fade-in effect (call after delay)
-export const loadEasterEggs = (nebulaSystem: NebulaSystem) => {
-  if (nebulaSystem.isDisposed) return;
-  
-  // Portrait easter eggs
-  nebulaSystem.easterEggs.forEach((sprite, index) => {
-    const timer = setTimeout(() => {
-      if (nebulaSystem.isDisposed) return;
-      let opacity = 0;
-      const fadeIn = setInterval(() => {
-        if (nebulaSystem.isDisposed) {
-          clearInterval(fadeIn);
-          return;
-        }
-        opacity += 0.025;
-        if (opacity >= 0.25) {
-          opacity = 0.25;
-          clearInterval(fadeIn);
-        }
-        (sprite.material as THREE.SpriteMaterial).opacity = opacity;
-      }, 50);
-      nebulaSystem.intervals.push(fadeIn);
-    }, index * 200);
-    nebulaSystem.timers.push(timer);
-  });
-
-  // Special nebula easter eggs (third eye) - staggered fade in
-  nebulaSystem.specialEasterEggs.forEach((sprite, index) => {
-    const timer = setTimeout(() => {
-      if (nebulaSystem.isDisposed) return;
-      let opacity = 0;
-      const fadeIn = setInterval(() => {
-        if (nebulaSystem.isDisposed) {
-          clearInterval(fadeIn);
-          return;
-        }
-        opacity += 0.02;
-        if (opacity >= 0.15) {
-          opacity = 0.15;
-          clearInterval(fadeIn);
-        }
-        (sprite.material as THREE.SpriteMaterial).opacity = opacity;
-      }, 40);
-      nebulaSystem.intervals.push(fadeIn);
-    }, 500 + index * 100);
-    nebulaSystem.timers.push(timer);
-  });
-};
-
 export const animateNebula = (nebulaSystem: NebulaSystem) => {
   nebulaSystem.nebulaGroup.rotation.y += 0.0002;
 };

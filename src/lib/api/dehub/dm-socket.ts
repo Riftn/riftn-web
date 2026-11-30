@@ -502,10 +502,6 @@ export function emitHideMessage(dmId: string, messageId: string): Promise<void> 
   return emitWhenConnected('hideMessage', { dmId, messageId });
 }
 
-export function emitDownloadReceipt(dmId: string, messageId: string): Promise<void> {
-  return emitWhenConnected('downloadReceipt', { dmId, messageId });
-}
-
 // ─── Event listeners (all return an unsubscribe fn for useEffect cleanup) ─────
 
 export function onDmPhotoUpload(cb: (message: DmMessage) => void): () => void {

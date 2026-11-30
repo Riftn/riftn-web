@@ -15,25 +15,9 @@ import { useTranslation } from 'react-i18next';
 import type { ReactNode } from 'react';
 import { useStoreById, useStoreListing } from '@/hooks/use-stores';
 import { useTokenPrices } from '@/hooks/use-token-prices';
-import { findDehubLinks } from '@/lib/dehub-links';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { storageImage, deviceWidth } from '@/lib/media-url';
-
-/**
- * @deprecated Use `findDehubLink` from `@/lib/dehub-links` — it is host-checked
- * and reads `?listing=` off the parsed query rather than out of the raw string.
- */
-export function extractStoreLinkInfo(text: string): { storeId: string; listingId: string | null } | null {
-  const match = findDehubLinks(text).find((l) => l.kind === 'store' || l.kind === 'listing');
-  if (!match) return null;
-  return { storeId: match.storeId!, listingId: match.listingId ?? null };
-}
-
-/** @deprecated Use `findDehubLink` from `@/lib/dehub-links`. */
-export function hasStoreLink(text: string): boolean {
-  return findDehubLinks(text).some((l) => l.kind === 'store' || l.kind === 'listing');
-}
 
 interface Props {
   storeId: string;

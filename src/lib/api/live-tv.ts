@@ -362,14 +362,6 @@ export async function getAvailableCountries(): Promise<TVCategory[]> {
 }
 
 /**
- * Get total count of available channels
- */
-export async function getTVChannelCount(): Promise<number> {
-  const allChannels = await fetchAllChannels();
-  return allChannels.length;
-}
-
-/**
  * Report a broken channel (called automatically on playback failure)
  */
 export async function reportBrokenChannel(channelId: string): Promise<void> {

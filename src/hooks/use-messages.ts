@@ -22,16 +22,7 @@ import {
   deleteConversation,
   searchUsersForDM,
   normalizeUserSearchQuery,
-  blockConversation,
-  unblockConversation,
-  createGroup,
-  getGroupInfo,
-  joinGroup,
-  updateGroup,
-  leaveGroup,
-  blockUserInGroup,
   getUserOnlineStatus,
-  getDMVideos,
   type DeHubConversation,
   type DmMessage,
   type DmMsgType,
@@ -1411,83 +1402,7 @@ export function useAcceptMessageRequest() {
 
 // ─── Block / Unblock ──────────────────────────────────────────────────────────
 
-export function useBlockConversation() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (conversationId: string) => blockConversation(conversationId),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: messagesKeys.conversations() }); },
-  });
-}
-
-export function useUnblockConversation() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (conversationId: string) => unblockConversation(conversationId),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: messagesKeys.conversations() }); },
-  });
-}
-
 // ─── Group Chat ───────────────────────────────────────────────────────────────
-
-export function useCreateGroup() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ name, memberAddresses, description }: {
-      name: string; memberAddresses: string[]; description?: string;
-    }) => createGroup(name, memberAddresses, description),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: messagesKeys.conversations() }); },
-  });
-}
-
-export function useGroupInfo(groupId: string | null) {
-  const { isAuthenticated } = useAuth();
-  return useQuery({
-    queryKey: [...messagesKeys.conversation(groupId || ''), 'groupInfo'],
-    queryFn: () => getGroupInfo(groupId!),
-    enabled: isAuthenticated && !!groupId,
-    staleTime: 5 * 60 * 1000,
-  });
-}
-
-export function useJoinGroup() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (groupId: string) => joinGroup(groupId),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: messagesKeys.conversations() }); },
-  });
-}
-
-export function useUpdateGroup() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ groupId, updates }: {
-      groupId: string; updates: { name?: string; description?: string; avatarUrl?: string };
-    }) => updateGroup(groupId, updates),
-    onSuccess: (_, { groupId }) => {
-      queryClient.invalidateQueries({ queryKey: messagesKeys.conversation(groupId) });
-      queryClient.invalidateQueries({ queryKey: messagesKeys.conversations() });
-    },
-  });
-}
-
-export function useLeaveGroup() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (groupId: string) => leaveGroup(groupId),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: messagesKeys.conversations() }); },
-  });
-}
-
-export function useBlockUserInGroup() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ groupId, userAddress }: { groupId: string; userAddress: string }) =>
-      blockUserInGroup(groupId, userAddress),
-    onSuccess: (_, { groupId }) => {
-      queryClient.invalidateQueries({ queryKey: messagesKeys.conversation(groupId) });
-    },
-  });
-}
 
 // ─── User Status ──────────────────────────────────────────────────────────────
 
@@ -1509,14 +1424,3 @@ export function useUserOnlineStatus(address: string | null) {
 
 // ─── DM Videos ────────────────────────────────────────────────────────────────
 
-export function useDMVideos() {
-  const { isAuthenticated } = useAuth();
-  return useInfiniteQuery({
-    queryKey: [...messagesKeys.all, 'dmVideos'],
-    queryFn: async ({ pageParam = 0 }) => getDMVideos(pageParam, 20),
-    getNextPageParam: (lastPage, allPages) => lastPage.hasMore ? allPages.length : undefined,
-    initialPageParam: 0,
-    enabled: isAuthenticated,
-    staleTime: 5 * 60 * 1000,
-  });
-}

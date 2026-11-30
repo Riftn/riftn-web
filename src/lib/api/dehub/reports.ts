@@ -8,20 +8,6 @@ export interface ReportReason {
 
 // v2 Reports API
 
-export async function getContentReportStatus(tokenId: number | string): Promise<{ reported: boolean }> {
-  const response = await apiCall<any>(`/api/report/content/status/${tokenId}`, {
-    requiresAuth: true,
-  });
-  return { reported: response?.result?.reported ?? response?.reported ?? false };
-}
-
-export async function getUserReportStatus(userId: string): Promise<{ reported: boolean }> {
-  const response = await apiCall<any>(`/api/report/user/status/${userId}`, {
-    requiresAuth: true,
-  });
-  return { reported: response?.result?.reported ?? response?.reported ?? false };
-}
-
 export async function getContentReportReasons(): Promise<ReportReason[]> {
   const response = await apiCall<{ result: ReportReason[] } | ReportReason[]>("/api/report/reasons/content");
   if (response && typeof response === 'object' && 'result' in response) {
@@ -87,13 +73,6 @@ export async function getCommentReportReasons(): Promise<ReportReason[]> {
   return rows
     .map((row: any) => ({ id: String(row?.value ?? row?.id ?? ''), label: String(row?.label ?? row?.value ?? '') }))
     .filter((row: ReportReason) => row.id);
-}
-
-export async function getCommentReportStatus(commentId: number | string): Promise<{ reported: boolean }> {
-  const response = await apiCall<any>(`/api/report/comment/status/${commentId}`, {
-    requiresAuth: true,
-  });
-  return { reported: response?.data?.hasReported ?? false };
 }
 
 export async function reportComment(params: {

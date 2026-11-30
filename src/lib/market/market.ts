@@ -228,8 +228,6 @@ export const fetchAlerts = () => apiCall<{ items: MarketAlert[] }>('/api/market/
 export const addAlert = (body: { chainId: number; contract: string; tokenId?: string | null; maxPrice?: number | null; currency?: string | null }) =>
   apiCall<{ alert: MarketAlert }>('/api/market/alerts', { method: 'POST', requiresAuth: true, body: body as unknown as Record<string, unknown> });
 
-export const removeAlert = (id: string) => apiCall<{ ok: boolean }>(`/api/market/alerts/${id}`, { method: 'DELETE', requiresAuth: true });
-
 export const syncOrder = (orderHash: string, txHash?: string) =>
   apiCall<{ order: MarketOrder }>(`/api/market/orders/${orderHash}/sync`, { method: 'POST', body: txHash ? { txHash } : {} });
 

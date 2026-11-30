@@ -47,7 +47,6 @@ export interface SceneCustom {
 }
 
 export const SCENE_BACKGROUNDS = ['#0b0b0f', '#1e1b4b', '#3b0764', '#052e16', '#7c2d12', '#0c4a6e'];
-export const MAX_SCENE_IMAGE_BYTES = 1_500_000;
 
 const STORAGE_KEY = 'dehub.studio.scenes.v1';
 

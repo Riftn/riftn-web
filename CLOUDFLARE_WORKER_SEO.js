@@ -7040,7 +7040,7 @@ const INITIAL_PUBLIC_ROUTES = new Set([
 
 const PAGE_META_TAGS = /<title>[^<]*<\/title>|<meta\b[^>]*(?:name|property)="(?:description|robots|og:[^"]+|twitter:[^"]+)"[^>]*>|<link\b[^>]*(?:rel="canonical"|hreflang="[^"]+")[^>]*>/gi;
 
-async function withInitialPublicContent(shell, page, pageStatus, useDocsSkeleton) {
+async function withInitialPublicContent(shell, page, pageStatus) {
   if (!shell.ok || !shell.headers.get('Content-Type')?.includes('text/html')) return shell;
   const html = await shell.text();
   const root = '<div id="root">';
@@ -7058,11 +7058,12 @@ async function withInitialPublicContent(shell, page, pageStatus, useDocsSkeleton
   const body = page.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1] || '';
   const language = page.match(/<html\b[^>]*\blang="([^"]+)"/i)?.[1];
   const style = '<style>#root .edge-public-content{box-sizing:border-box;max-width:74ch;margin:0 auto;padding:2rem 1rem;color:var(--boot-fg,CanvasText);background:var(--boot-bg,Canvas);line-height:1.55;overflow-wrap:anywhere}#root .edge-public-content img{max-width:100%;height:auto}#root .edge-public-content .dh-cta{display:none}</style>';
-  const fallbackStyle = useDocsSkeleton ? '<noscript><style>#root>.bskel,#root+noscript{display:none}</style></noscript>' : '';
-  const snapshot = '<div class="edge-public-content">' + body + '</div>';
-  // Docs has its own first paint. Keep the readable page as the fallback for
-  // browsers without JavaScript and keep its metadata in the initial head.
-  const initialBody = useDocsSkeleton ? '<noscript>' + snapshot + '</noscript>' : snapshot;
+  const fallbackStyle = '<noscript><style>#root>.bskel,#root+noscript{display:none}</style></noscript>';
+  // The app paints its own first screen on every one of these pages. Drawn
+  // in the open, the readable page sat there as plain text until the app
+  // started and then swapped for a different layout. It stays as the
+  // fallback for browsers without JavaScript, with its metadata in the head.
+  const initialBody = '<noscript><div class="edge-public-content">' + body + '</div></noscript>';
   const result = html.replace(PAGE_META_TAGS, '')
     .replace('<head>', () => '<head>' + meta + style + fallbackStyle)
     .replace(/<html\b[^>]*>/i, tag => language ? tag.replace(/\blang="[^"]*"/i, 'lang="' + language + '"') : tag)
@@ -7147,7 +7148,7 @@ async function handleRequest(request, env, ctx) {
       html = html.replace('</main>', comparisonHighlights() + '</main>');
     }
     if (browserPublicDocument && (resp.status === 200 || resp.status === 404 || resp.status === 410)) {
-      return withInitialPublicContent(await guardNext(), html, resp.status, isDocsDocument);
+      return withInitialPublicContent(await guardNext(), html, resp.status);
     }
     return new Response(html, {
       status: resp.status,

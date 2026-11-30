@@ -68,8 +68,6 @@ export const LOOK_RANGES: Record<keyof MadeFilterLook, [number, number]> = {
 /** Wash colours to pick from (one tap, no colour wheel). */
 export const TINT_COLORS = ['#ff8a3d', '#ff4f8b', '#a66bff', '#3d8bff', '#2fd4a7', '#ffd84d', '#ffffff', '#000000'] as const;
 
-export const MADE_FILTER_FACES: readonly FaceFilterId[] = ['none', 'shades', 'cat', 'crown', 'hearts'];
-
 /** The link people share. */
 export function filterLink(id: string): string {
   return `https://riftn.com/filter/${id}`;

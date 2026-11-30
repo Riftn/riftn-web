@@ -17,18 +17,7 @@ import Lock from "@/components/ui/cut-icons/privacy";
 import type { ReactNode } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useEventRsvps, type CommunityEvent } from '@/hooks/use-events';
-import { findDehubLinks } from '@/lib/dehub-links';
 import { FriendsAtEvent } from './FriendsAtEvent';
-
-/** @deprecated Use `findDehubLink` from `@/lib/dehub-links`. */
-export function extractEventNumber(text: string): string | null {
-  return findDehubLinks(text).find((l) => l.kind === 'event')?.eventNumber ?? null;
-}
-
-/** @deprecated Use `findDehubLink` from `@/lib/dehub-links`. */
-export function hasEventLink(text: string): boolean {
-  return findDehubLinks(text).some((l) => l.kind === 'event');
-}
 
 interface EventLinkEmbedProps {
   eventNumber: string;

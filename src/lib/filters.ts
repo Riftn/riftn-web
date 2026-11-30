@@ -1,4 +1,4 @@
-import type { FilterSettings, FilterPreset, CropSettings } from '@/features/post/types/filters';
+import type { FilterSettings, CropSettings } from '@/features/post/types/filters';
 import { DEFAULT_FILTER_SETTINGS } from '@/features/post/types/filters';
 
 /**
@@ -37,19 +37,6 @@ export function generateFilterCSS(settings: FilterSettings): string {
  */
 export function getDefaultSettings(): FilterSettings {
   return { ...DEFAULT_FILTER_SETTINGS };
-}
-
-/**
- * Blends a preset with custom adjustments
- */
-export function blendWithPreset(
-  preset: FilterPreset,
-  adjustments: Partial<FilterSettings>
-): FilterSettings {
-  return {
-    ...preset.settings,
-    ...adjustments,
-  };
 }
 
 /**
@@ -159,43 +146,3 @@ export async function applyEditsToImageFile(
   }
 }
 
-/**
- * Apply filter to an image using canvas and return a blob URL
- */
-export async function applyFilterToImage(
-  imageUrl: string,
-  settings: FilterSettings
-): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = img.naturalWidth;
-      canvas.height = img.naturalHeight;
-      
-      const ctx = canvas.getContext('2d');
-      if (!ctx) {
-        reject(new Error('Failed to get canvas context'));
-        return;
-      }
-      
-      // Apply the filter
-      ctx.filter = generateFilterCSS(settings);
-      ctx.drawImage(img, 0, 0);
-      
-      // Convert to blob
-      canvas.toBlob((blob) => {
-        if (blob) {
-          resolve(URL.createObjectURL(blob));
-        } else {
-          reject(new Error('Failed to create blob'));
-        }
-      }, 'image/jpeg', 0.92);
-    };
-    
-    img.onerror = () => reject(new Error('Failed to load image'));
-    img.src = imageUrl;
-  });
-}

@@ -4,7 +4,6 @@ export interface GraphNode { id: string; type?: string; data: Record<string, unk
 export interface GraphEdge { id: string; source: string; target: string; sourceHandle?: string | null; targetHandle?: string | null }
 export const AUDIO_TASKS = ['speech', 'sfx', 'transcribe', 'isolate'] as const;
 export type FlowAudioTask = typeof AUDIO_TASKS[number];
-export const GENERATORS = new Set(['imageGenNode', 'videoGenNode', 'assistantNode', 'audioGenNode']);
 export const GRAPH_NODE_TYPES = ['promptNode', 'imageInputNode', 'videoInputNode', 'audioInputNode', 'imageGenNode', 'videoGenNode', 'audioGenNode', 'assistantNode', 'groupNode'] as const;
 
 export function sourceMedia(node: GraphNode | undefined, handle?: string | null): GraphMedia | null {
@@ -55,12 +54,6 @@ export function graphOrder(nodes: GraphNode[], edges: GraphEdge[]): string[] {
   }
   if (order.length !== nodes.length) throw new Error('creatorFlow.invalidGraph');
   return order;
-}
-
-export function connectedText(node: GraphNode, nodes: GraphNode[], edges: GraphEdge[]): string {
-  const edge = edges.find(edge => edge.target === node.id && edge.targetHandle === 'prompt');
-  const source = nodes.find(source => source.id === edge?.source);
-  return String(source?.type === 'promptNode' ? source.data.prompt || '' : source?.data.outputText || (node.type === 'assistantNode' ? node.data.localPrompt || '' : ''));
 }
 
 /** Only a durable owned library reference is persisted for audio. */
