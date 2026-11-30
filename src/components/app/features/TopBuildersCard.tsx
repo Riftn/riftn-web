@@ -201,7 +201,8 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean } = {})
     };
   }, [me, myIndex, builders, limit]);
 
-  if (!isLoading && builders.length === 0) return null;
+  // A new month starts empty: keep the card and its This month / All time switch, so the ranking never vanishes.
+  if (!isLoading && builders.length === 0 && period === 'all') return null;
 
   const pinText = pin?.gap && pin.target
     ? t('features.topBuilders.gap', '{{n}} pts to pass {{name}}', { n: pin.gap, name: `@${displayName(pin.target)}` })
@@ -272,7 +273,10 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean } = {})
                 onToggle={() => setOpenKey((k) => (k === b.wallet ? null : b.wallet))}
               />
             ))}
-          {pin && !isLoading && <div className={cn('mt-1 rounded-xl bg-white/[0.06] p-2 ring-1 ring-white/10', compact ? 'block' : 'hidden md:block')}>{pinBody}</div>}
+          {!isLoading && builders.length === 0 && (
+            <p className="py-3 text-center text-[13px] text-zinc-400">{t('features.topBuilders.join', 'Post a prompt that ships to join the board')}</p>
+          )}
+          {pin && !isLoading && builders.length > 0 && <div className={cn('mt-1 rounded-xl bg-white/[0.06] p-2 ring-1 ring-white/10', compact ? 'block' : 'hidden md:block')}>{pinBody}</div>}
           {!isLoading && builders.length > base && (
             <div className="mt-1.5 flex items-center justify-center gap-2">
               {limit < builders.length && (
