@@ -673,6 +673,46 @@
       html[data-boot-chat] .bskel-chat { display: flex; }
       .bskel-docs { display: none; }
       @media (max-width: 1023px) { html[data-boot-page] .bskel-main > * { display: none; } }
+      /* riftn.com/<name> on a phone or tablet waits in the profile's own shape:
+         the sizes of ProfileSkeleton (src/components/app/PageSkeletons.tsx),
+         which is what the app draws next, so nothing moves when it takes over.
+         The script before #root picks it. */
+      .bprof { display: none; padding: 1px 8px 8px; }
+      .bprof i { display: block; background: var(--bprof, rgba(255,255,255,.08)); border-radius: 6px; }
+      .bprof-card { margin: 0 -7px; overflow: hidden; background: var(--bskel-card, rgba(255,255,255,.03)); border-radius: 16px; }
+      .bprof-cover { aspect-ratio: 3 / 1; }
+      .bprof-body { padding: 0 16px 16px; }
+      .bprof-top { display: flex; align-items: flex-end; justify-content: space-between; margin: -48px 0 20px; }
+      .bprof i.bprof-avatar { position: relative; width: 96px; height: 96px; border: 2px solid var(--bprof-ring, #18181b); border-radius: 20%; }
+      .bprof i.bprof-follow { width: 96px; height: 36px; margin-right: -4px; border-radius: 12px; }
+      .bprof i.bprof-name { width: 160px; height: 20px; margin-bottom: 8px; }
+      .bprof i.bprof-handle { width: 112px; height: 16px; margin-bottom: 16px; }
+      .bprof i.bprof-line { height: 16px; margin-bottom: 6px; }
+      .bprof i.bprof-line + i.bprof-line { width: 75%; margin-bottom: 12px; }
+      .bprof-stats { display: flex; gap: 16px; }
+      .bprof-stats i { width: 96px; height: 16px; }
+      .bprof-tabs { display: flex; gap: 2px; overflow: hidden; margin-top: 8px; padding: 6px; border: 1px solid var(--bprof-b, rgba(255,255,255,.12)); border-radius: 16px; background: var(--bprof-tabs, rgba(0,0,0,.5)); }
+      .bprof-tabs > div { flex: 1 0 56px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+      .bprof-tabs i { width: 18px; height: 18px; border-radius: 4px; }
+      .bprof-tabs i + i { width: 20px; height: 10px; }
+      html:is([data-theme="light"], [data-system-tone="light"]) { --bprof: rgba(11,11,13,.08); --bprof-ring: var(--boot-bg, #fff); }
+      html[data-system-tone="light"] { --bprof-b: rgba(11,11,13,.09); --bprof-tabs: transparent; }
+      html[data-theme="light"] { --bprof-b: transparent; --bprof-tabs: rgba(0,0,0,.05); }
+      html[data-theme="minimal"] { --bprof: rgba(255,255,255,.04); }
+      html:is([data-theme="system"],[data-theme="immersive"],[data-theme="light"],[data-theme="minimal"],[data-theme="war"],[data-theme="hacker"]) .bprof-card { border-radius: 0; }
+      html:is([data-theme="light"],[data-theme="minimal"],[data-theme="war"]) .bprof :is(i, .bprof-tabs) { border-radius: 0; }
+      @media (max-width: 1023px) {
+        html[data-boot-profile] .bskel { display: none; }
+        html[data-boot-profile] .bprof { display: block; }
+      }
+      @media (min-width: 640px) {
+        .bprof { padding: 8px 12px 12px; }
+        .bprof-card { margin: 0; padding: 1px; }
+        .bprof-body { padding: 0 24px 16px; }
+        .bprof-top { margin-top: -56px; }
+        .bprof i.bprof-avatar { width: 112px; height: 112px; }
+        .bprof-tabs { margin-top: 12px; }
+      }
       html[data-boot-docs] .bskel-docs { display: block; }
       .docs-loading-shell { min-height: 100dvh; }
       .docs-loading-header, .docs-loading-sidebar, .docs-loading-frame { box-sizing: border-box; }
@@ -767,7 +807,7 @@
       [data-prerendered-intro]:not(:has(> [data-intro-done])) { visibility: hidden; }
       html[data-home-intro="off"] [data-home-intro-slot] { display: none; }
       @media (prefers-reduced-motion: no-preference) {
-        .bskel-wash { animation: bskel-pulse 2s ease-in-out infinite; }
+        .bskel-wash, .bprof i { animation: bskel-pulse 2s ease-in-out infinite; }
         @keyframes bskel-pulse { 50% { opacity: .5; } }
       }
       @media (max-width: 1023px) {
@@ -850,6 +890,16 @@
         // cards that then swap for a different layout.
         else if (bootPath !== '/chat' && !/^(?:|\/app|\/videos|\/images|\/shorts|\/(?:app\/)?(?:post|video|posts)\/\d+(?:\/.*)?)$/.test(bootPath)) {
           document.documentElement.setAttribute('data-boot-page', '');
+          // riftn.com/<name> is a profile when <name> is not one of the app's
+          // own pages. The build fills the list in (vite.config.ts
+          // bootProfileRoutesPlugin); left unfilled, nothing is marked.
+          var bootPages = '__BOOT_ROUTE_SEGMENTS__';
+          var bootName = bootPath.slice(1).toLowerCase().replace(/^@/, '');
+          if (bootPages.charAt(0) !== '_' && bootName && bootName.indexOf('/') < 0 &&
+              (bootName.indexOf('.') < 0 || /.\.eth$/.test(bootName)) &&
+              ('|' + bootPages + '|').indexOf('|' + bootName + '|') < 0) {
+            document.documentElement.setAttribute('data-boot-profile', '');
+          }
         }
       } catch(e) {}
     </script>
@@ -864,7 +914,7 @@
           </div>
         </div></div>
       </div>
-    </div><div class="bskel-chat" aria-hidden="true"><div class="bskel-chat-list"><div class="bskel-chat-top"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div></div></div><div class="bskel" aria-hidden="true">
+    </div><div class="bskel-chat" aria-hidden="true"><div class="bskel-chat-list"><div class="bskel-chat-top"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div></div></div><div class="bprof" aria-hidden="true"><div class="bprof-card"><i class="bprof-cover"></i><div class="bprof-body"><div class="bprof-top"><i class="bprof-avatar"></i><i class="bprof-follow"></i></div><i class="bprof-name"></i><i class="bprof-handle"></i><i class="bprof-line"></i><i class="bprof-line"></i><div class="bprof-stats"><i></i><i></i></div></div></div><div class="bprof-tabs"><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div></div></div><div class="bskel" aria-hidden="true">
       <div class="bskel-rail">
         <div class="bskel-logo"><div class="bskel-wash" style="width:28px;height:28px"></div><div class="bskel-wash" style="width:135px;height:28px"></div></div>
         <div class="bskel-sidebar" data-desktop-sidebar-bento>
