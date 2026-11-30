@@ -53,6 +53,8 @@ export function apRelayHeaders(request, url) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
+  // Who the visitor is, so the API limits them by their own address.
+  headers.set('x-edge-client-ip', request.headers.get('cf-connecting-ip') || 'unknown');
   headers.set('x-ap-host', url.host);
   headers.set('x-ap-path', `${url.pathname}${url.search}`);
   return headers;

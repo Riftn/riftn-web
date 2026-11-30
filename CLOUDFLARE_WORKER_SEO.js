@@ -6346,6 +6346,11 @@ export async function proxyApiRequest(request) {
     upstreamHeaders.delete('cf-connecting-ip');
     upstreamHeaders.delete('cf-ray');
     upstreamHeaders.delete('cf-worker');
+    // The API sees every request from this worker arriving from a Cloudflare
+    // address. It treats the worker's own reads (page renders for crawlers) as
+    // unlimited, so a visitor relayed through here has to say who they are, or
+    // they would ride that exemption. Always overwritten, never passed through.
+    upstreamHeaders.set('x-edge-client-ip', request.headers.get('cf-connecting-ip') || 'unknown');
     const upstream = await fetch(upstreamUrl, {
       method,
       headers: upstreamHeaders,

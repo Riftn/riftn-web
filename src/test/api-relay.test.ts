@@ -29,6 +29,16 @@ describe('API relay', () => {
     await expect(response.json()).resolves.toEqual({ ok: true });
   });
 
+  it('tells the API who the visitor is, overwriting any value they sent', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}', { status: 200 }));
+    await proxyApiRequest(new Request('https://riftn.com/_api/api/feed', {
+      headers: { 'cf-connecting-ip': '203.0.113.9', 'x-edge-client-ip': '1.2.3.4' },
+    }));
+    const headers = new Headers(fetchSpy.mock.calls[0][1]?.headers);
+    expect(headers.get('x-edge-client-ip')).toBe('203.0.113.9');
+    expect(headers.get('cf-connecting-ip')).toBeNull();
+  });
+
   it('returns a bounded JSON error if the upstream connection fails', async () => {
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
 
