@@ -2287,6 +2287,7 @@
     "downvoteTip": "{{count}} votos en contra ocultan un mensaje y silencian a su autor durante 7 días",
     "downvoteSignIn": "Inicia sesión para votar en contra",
     "communityMuted": "Silenciado por moderación descentralizada. ¡A la comunidad no le gustó lo que escribiste! Inténtalo de nuevo en {{wait}}.",
+    "linksForMods": "Los enlaces en el Chat público son solo para moderadores. Quita el enlace para enviar.",
     "muteHour": "1 hora",
     "muteHours": "{{count}} horas",
     "muteDay": "1 día",
@@ -23335,6 +23336,11 @@
     "translateOutOff": "Enviar tal como escribo"
   },
   "chat": {
+    "groupTyping": {
+      "many": "{{name}} y {{others}} más están escribiendo…",
+      "one": "{{name}} está escribiendo…",
+      "two": "{{first}} y {{second}} están escribiendo…"
+    },
     "buyAlert": {
       "title": "{{amount}} ${{symbol}} COMPRAR"
     },

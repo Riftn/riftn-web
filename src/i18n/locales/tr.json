@@ -2287,6 +2287,7 @@
     "downvoteTip": "{{count}} olumsuz oy bir mesajı gizler ve yazarını 7 gün susturur",
     "downvoteSignIn": "Olumsuz oy vermek için giriş yap",
     "communityMuted": "Merkeziyetsiz moderasyonla susturuldun. Topluluk yazdıklarını beğenmedi! {{wait}} sonra tekrar dene.",
+    "linksForMods": "Genel Sohbet'te bağlantıları yalnızca moderatörler paylaşabilir. Göndermek için bağlantıyı kaldır.",
     "muteHour": "1 saat",
     "muteHours": "{{count}} saat",
     "muteDay": "1 gün",
@@ -23338,6 +23339,11 @@
     "translateOutOff": "Yazdığım gibi gönder"
   },
   "chat": {
+    "groupTyping": {
+      "many": "{{name}} ve {{others}} kişi daha yazıyor…",
+      "one": "{{name}} yazıyor…",
+      "two": "{{first}} ve {{second}} yazıyor…"
+    },
     "buyAlert": {
       "title": "{{amount}} ${{symbol}} AL"
     },

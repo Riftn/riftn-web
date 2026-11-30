@@ -2476,6 +2476,7 @@
     "downvoteTip": "{{count}} downvotes verbergen een bericht en dempen de schrijver 7 dagen",
     "downvoteSignIn": "Log in om te downvoten",
     "communityMuted": "Gedempt door gedecentraliseerde moderatie. De community vond je bericht niet leuk! Probeer het over {{wait}} opnieuw.",
+    "linksForMods": "Links in de openbare chat zijn alleen voor moderators. Haal de link weg om te versturen.",
     "muteHour": "1 uur",
     "muteHours": "{{count}} uur",
     "muteDay": "1 dag",
@@ -23583,6 +23584,11 @@
     "translateOutOff": "Versturen zoals ik typ"
   },
   "chat": {
+    "groupTyping": {
+      "many": "{{name}} en {{others}} anderen zijn aan het typen…",
+      "one": "{{name}} is aan het typen…",
+      "two": "{{first}} en {{second}} zijn aan het typen…"
+    },
     "buyAlert": {
       "title": "{{amount}} ${{symbol}} KOPEN"
     },
