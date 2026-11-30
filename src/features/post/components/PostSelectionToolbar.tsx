@@ -197,12 +197,15 @@ export function PostSelectionToolbar({ editorRef, onFormat, onLink, onAcronym }:
     >
       {linking ? (
         <form
+          noValidate
           className="flex items-center gap-1"
           onSubmit={(e) => { e.preventDefault(); submitLink(); }}
         >
           <input
             ref={inputRef}
-            type={asking === 'acronym' ? 'text' : 'url'}
+            // Plain text: the browser's own URL check refused `riftn.com/…`
+            // without https://, which safePostLinkUrl accepts and completes.
+            type="text"
             inputMode={asking === 'acronym' ? 'text' : 'url'}
             maxLength={asking === 'acronym' ? 200 : undefined}
             autoComplete="off"
@@ -219,7 +222,7 @@ export function PostSelectionToolbar({ editorRef, onFormat, onLink, onAcronym }:
               : t('postComposer.linkAddress', { defaultValue: 'Paste a link' })}
             aria-invalid={invalid}
             className={cn(
-              'h-9 w-56 max-w-[60vw] rounded-lg bg-muted px-2 text-sm text-popover-foreground outline-none placeholder:text-muted-foreground',
+              'h-9 w-56 max-w-[60vw] rounded-lg border border-border bg-transparent px-2 text-sm text-popover-foreground caret-current outline-none placeholder:text-muted-foreground',
               invalid && 'ring-1 ring-red-500',
             )}
           />
