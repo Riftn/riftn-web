@@ -28,11 +28,22 @@ export function isFaceFilterId(value: unknown): value is FaceFilterId {
   return FACE_FILTERS.includes(value as FaceFilterId);
 }
 
+/**
+ * A filter someone made, on the call camera: its colour look (a CSS filter
+ * string the camera is drawn through) and what it lays on top (wash,
+ * vignette, frame), drawn after the face props.
+ */
+export interface StageLook {
+  css?: string;
+  paint?: (ctx: CanvasRenderingContext2D, width: number, height: number) => void;
+}
+
 export interface FaceFilterStage {
   track: MediaStreamTrack;
   /** The track this stage reads from. */
   source: MediaStreamTrack;
   setFilter(filter: FaceFilterId): void;
+  setLook(look: StageLook | null): void;
   stop(): void;
 }
 
@@ -320,10 +331,15 @@ async function playTrack(track: MediaStreamTrack): Promise<HTMLVideoElement> {
 const MAX_DETECT_MS = 40;
 const MAX_SIDE = 1280;
 
-/** Loads the tracker lazily on first call. Rejects if unsupported or the model fails to load. */
-export async function startFaceFilterStage(source: MediaStreamTrack, filter: FaceFilterId): Promise<FaceFilterStage> {
+/**
+ * Loads the tracker lazily, only once a face prop is picked (a made filter
+ * with no prop is colour and frame only). Rejects if unsupported or the model
+ * fails to load for the first prop.
+ */
+export async function startFaceFilterStage(source: MediaStreamTrack, filter: FaceFilterId, initialLook: StageLook | null = null): Promise<FaceFilterStage> {
   if (!faceFiltersSupported()) throw new Error('Face filters are not supported in this browser.');
-  const [tracker, video] = await Promise.all([loadTracker(), playTrack(source)]);
+  const [firstTracker, video] = await Promise.all([filter === 'none' ? Promise.resolve(null) : loadTracker(), playTrack(source)]);
+  let tracker: FaceTracker | null = firstTracker;
 
   const settings = source.getSettings?.() ?? {};
   const srcW = settings.width || video.videoWidth || 1280;
@@ -341,6 +357,7 @@ export async function startFaceFilterStage(source: MediaStreamTrack, filter: Fac
   if (!ctx) throw new Error('Canvas 2D is unavailable, so face filters cannot run.');
 
   let current: FaceFilterId = filter;
+  let look: StageLook | null = initialLook;
   let stopped = false;
   let frames: (FaceFrame | null)[] = [];
   let skipNext = false;
@@ -355,12 +372,14 @@ export async function startFaceFilterStage(source: MediaStreamTrack, filter: Fac
       ctx.fillRect(0, 0, width, height);
       return;
     }
+    if (look?.css) ctx.filter = look.css;
     ctx.drawImage(video, 0, 0, width, height);
-    if (current === 'none' || failures >= 3) return;
+    ctx.filter = 'none';
+    if (current === 'none' || failures >= 3 || !tracker) { look?.paint?.(ctx, width, height); return; }
     if (!skipNext) {
       const started = performance.now();
       try {
-        const faces = tracker.detect(video, now);
+        const faces = tracker!.detect(video, now);
         const next = faces.map(points => faceFrame(points, width, height));
         frames = next.map((frame, index) => (frame ? smoothFrame(frames[index] ?? null, frame) : null));
         failures = 0;
@@ -373,6 +392,7 @@ export async function startFaceFilterStage(source: MediaStreamTrack, filter: Fac
       skipNext = false;
     }
     for (const frame of frames) if (frame) drawFaceFilter(ctx, current, frame, now);
+    look?.paint?.(ctx, width, height);
   };
 
   type FrameCallbackVideo = HTMLVideoElement & {
@@ -422,6 +442,13 @@ export async function startFaceFilterStage(source: MediaStreamTrack, filter: Fac
       if (stopped) return;
       current = next;
       frames = [];
+      if (next !== 'none' && !tracker) {
+        loadTracker().then(loaded => { tracker = loaded; }).catch(error => { failures = 3; logger.warn('Face tracker failed to load', error); });
+      }
+    },
+    setLook: next => {
+      if (stopped) return;
+      look = next;
     },
     stop: () => {
       if (stopped) return;

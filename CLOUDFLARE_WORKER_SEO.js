@@ -178,7 +178,7 @@ const OG_CARD_ROUTES = new Set([
   'connect', 'connect/chatgpt', 'connect/claude', 'communities',
   'stages', 'guide', 'build', 'pricing', 'depin',
   'builder', 'creator', 'editor', 'prompt', 'work',
-  'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs',
+  'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters',
   'top-100', 'music', 'tv', 'cinema',
   'glossary', 'bridge', 'agents', 'assistant',
   'creators', 'jobs', 'apk', 'admin-manual',
@@ -1791,6 +1791,13 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
     heading: 'Emoji, Sticker & GIF Packs',
     bodyHtml: `<p>Packs are custom emoji, stickers and GIFs published by Riftn badge holders. Anyone can add a pack to their picker and use it in chats, comments and reactions. Staking for a badge unlocks creating your own: a Crab badge runs one pack of each kind, and every tier up to Megalodon adds more packs and more room in each.</p>
 <p>Share a pack with its link and anyone who opens it can add it in one tap. <a href="${APP_URL}/stake">Get a badge</a> to start your own.</p>`,
+  },
+  'filters': {
+    title: 'Filters people made | Riftn',
+    description: 'Make your own filter for an event, a brand or just for fun, share the link, and use filters other people made on your Moments and video calls.',
+    heading: 'Filters people made',
+    bodyHtml: `<p>Make a filter in the Moment creator: name it, set its colours, add a wash, dark edges, a frame picture for your event or brand, and a face prop for video calls. Every filter is public and gets its own link, so anyone can try it on their own Moments.</p>
+<p>Browse the most used and newest filters, or report one that breaks the rules.</p>`,
   },
   'leaderboard': {
     title: 'Leaderboard: Top Creators & Earners',
@@ -4349,6 +4356,49 @@ function buildCoStreamHtml(room) {
   });
 }
 
+/** A filter someone made: its name, who made it and the Filters card. */
+const FILTER_PATH = /^\/filter\/([a-f\d]{24})\/?$/i;
+
+async function fetchMadeFilter(id) {
+  try {
+    const res = await fetch(`${DEHUB_API}/filters/${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(6000) });
+    if (res.status === 404 || res.status === 403) return null;
+    if (!res.ok) return undefined;
+    const data = await res.json();
+    return data && data.filter ? data.filter : null;
+  } catch {
+    return undefined;
+  }
+}
+
+function buildFilterHtml(id, filter) {
+  const canonicalUrl = `${APP_URL}/filter/${id}`;
+  const author = filter.author || {};
+  const by = author.username ? `@${String(author.username).replace(/^@/, '')}` : (author.displayName || 'someone');
+  const name = truncate(String(filter.name || 'A filter'), 60);
+  const title = `${name}: a filter by ${by} on Riftn`;
+  const description = `Try the ${name} filter on your Moments, or make and share your own filter on Riftn.`;
+  return entityHtml({
+    canonicalUrl,
+    title,
+    description,
+    image: shareImage('filters'),
+    heading: title,
+    breadcrumb: `<a href="${APP_URL}">Riftn</a> › <a href="${APP_URL}/filters">Filters</a>`,
+    bodyHtml: `<p>${escHtml(description)}</p>
+<p><a href="${APP_URL}/filters">See more filters people made</a>.</p>`,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'CreativeWork',
+      name,
+      description,
+      url: canonicalUrl,
+      author: { '@type': 'Person', name: by },
+      isPartOf: { '@type': 'WebSite', name: 'Riftn', url: APP_URL },
+    },
+  });
+}
+
 /** A moment (24-hour story): the poster as the card, never indexed. */
 const MOMENT_PATH = /^\/moment\/([a-f\d]{24})\/?$/i;
 
@@ -5783,6 +5833,8 @@ function shouldServeSSR(pathname) {
   if (LIVE_CLIP_PATH.test(pathname)) return true;
   // A moment link: `moment` is a reserved segment, so it needs its own yes here.
   if (MOMENT_PATH.test(pathname)) return true;
+  // A filter's link, the same reason.
+  if (FILTER_PATH.test(pathname)) return true;
   // A video's duets list: its own title and card, not the post page's.
   if (DUETS_PATH.test(pathname)) return true;
   // Same for its reactions list.
@@ -8383,6 +8435,14 @@ async function handleRequest(request, env, ctx) {
       }));
     }
     return entityMiss(event);
+  }
+
+  // A filter someone made: its name, maker and the Filters card.
+  const filterMatch = cleanPath.match(FILTER_PATH);
+  if (filterMatch) {
+    const madeFilter = await fetchMadeFilter(filterMatch[1]);
+    if (madeFilter) return guard(new Response(buildFilterHtml(filterMatch[1], madeFilter), { status: 200, headers: blogHeaders }));
+    return entityMiss(madeFilter);
   }
 
   // A moment (24-hour story): who shared it and its poster.

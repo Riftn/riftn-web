@@ -218,6 +218,8 @@ export const preloadDocsSurface = () => DocsSurface.preload();
 const ProfilePage = React.lazy(() => import("./pages/app/ProfilePage"));
 const PostInfoPage = React.lazy(() => import("@/lib/preload-post-page").then(module => module.loadPostInfoPage()));
 const StoryPermalinkPage = React.lazy(() => import("./pages/app/StoryPermalinkPage"));
+const FilterPage = React.lazy(() => import("./pages/app/FilterPage"));
+const FiltersPage = React.lazy(() => import("./pages/app/FiltersPage"));
 const PostReactionsPage = React.lazy(() => import("./pages/app/PostReactionsPage"));
 // lazyWithRetry, so that once the page's code is in hand (main.tsx waits a
 // moment for it on a post link) the post is part of the first render instead
@@ -922,6 +924,8 @@ function AppContent() {
               <Route path="video/:tokenId" element={<Suspense fallback={<PageLoader />}><SinglePostPage /></Suspense>} />
               <Route path="newpost/:n" element={<Suspense fallback={<PageLoader />}><NewPostPage /></Suspense>} />
               <Route path="moment/:id" element={<Suspense fallback={<PageLoader />}><StoryPermalinkPage /></Suspense>} />
+              <Route path="filter/:id" element={<Suspense fallback={<PageLoader />}><FilterPage /></Suspense>} />
+              <Route path="filters" element={<Suspense fallback={<PageLoader />}><FiltersPage /></Suspense>} />
               <Route path="post/:postId/info" element={<Suspense fallback={<PageLoader />}><PostInfoPage /></Suspense>} />
               <Route path="post/:postId/duets" element={<Suspense fallback={<PageLoader />}><DuetsPage /></Suspense>} />
               <Route path="post/:postId/reactions" element={<Suspense fallback={<PageLoader />}><PostReactionsPage /></Suspense>} />
@@ -1000,6 +1004,8 @@ function AppContent() {
             <Route path="/packs" element={<Suspense fallback={<PageLoader />}><PacksPage /></Suspense>} />
             <Route path="/packs/:slug" element={<Suspense fallback={<PageLoader />}><PackPage /></Suspense>} />
             <Route path="/moment/:id" element={<Suspense fallback={<PageLoader />}><StoryPermalinkPage /></Suspense>} />
+            <Route path="/filter/:id" element={<Suspense fallback={<PageLoader />}><FilterPage /></Suspense>} />
+            <Route path="/filters" element={<Suspense fallback={<PageLoader />}><FiltersPage /></Suspense>} />
             <Route path="/post/:postId" element={<Suspense fallback={<PageLoader />}><SinglePostPage /></Suspense>} />
             <Route path="/post/:postId/info" element={<Suspense fallback={<PageLoader />}><PostInfoPage /></Suspense>} />
             <Route path="/post/:postId/reactions" element={<Suspense fallback={<PageLoader />}><PostReactionsPage /></Suspense>} />

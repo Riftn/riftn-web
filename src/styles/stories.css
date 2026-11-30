@@ -1357,3 +1357,6 @@ html:is([data-theme='light'], [data-system-tone='light']) :is([data-create-ask],
 
 /* Mentions on a photo card cover the photo only. */
 [data-sv-media-frame] [data-sm-media] [data-sv-mention-frame] { inset: 0; width: 100%; height: 100%; transform: none; left: 0; top: 0; z-index: 3; }
+/* A Moment made with someone's filter: its name, tap to open and try it. */
+[data-sv-caption] [data-sv-original] { max-width: 100%; }
+[data-sv-original] + [data-sv-original] { margin-left: 6px; }

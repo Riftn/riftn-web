@@ -142,7 +142,7 @@ export function backdropCss(backdrop: PhotoBackdrop): string | null {
   return stops ? `linear-gradient(160deg, ${stops[0]}, ${stops[1]})` : null;
 }
 
-function drawMedia(ctx: CanvasRenderingContext2D, source: CanvasImageSource, sw: number, sh: number, look: PhotoLook = 'none', backdrop: PhotoBackdrop = 'blur', height = OUT_H) {
+function drawMedia(ctx: CanvasRenderingContext2D, source: CanvasImageSource, sw: number, sh: number, look: PhotoLook = 'none', backdrop: PhotoBackdrop = 'blur', height = OUT_H, lookOverride?: string) {
   const ratio = sw / sh;
   const cover = () => {
     const scale = Math.max(OUT_W / sw, height / sh);
@@ -150,7 +150,7 @@ function drawMedia(ctx: CanvasRenderingContext2D, source: CanvasImageSource, sw:
     const h = sh * scale;
     ctx.drawImage(source, (OUT_W - w) / 2, (height - h) / 2, w, h);
   };
-  const lookFilter = PHOTO_LOOKS[look] ?? 'none';
+  const lookFilter = lookOverride ?? PHOTO_LOOKS[look] ?? 'none';
   if (height === OUT_H && ratio <= 0.75) {
     ctx.save();
     ctx.filter = lookFilter;
@@ -189,28 +189,39 @@ function toBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Prom
   );
 }
 
+/**
+ * A filter someone made, for the shared file: its colour look as a CSS filter
+ * string, and what it lays over the picture (wash, vignette, frame).
+ */
+export interface ComposeFilter {
+  css?: string;
+  paint?: (ctx: CanvasRenderingContext2D, width: number, height: number) => void;
+}
+
 /** A photo moment: the photo, the drawing and the words, flattened into one JPEG. */
-export async function composePhoto(image: HTMLImageElement, drawing: HTMLCanvasElement | null, layers: TextLayer[], look: PhotoLook = 'none', backdrop: PhotoBackdrop = 'blur', height = OUT_H): Promise<Blob> {
+export async function composePhoto(image: HTMLImageElement, drawing: HTMLCanvasElement | null, layers: TextLayer[], look: PhotoLook = 'none', backdrop: PhotoBackdrop = 'blur', height = OUT_H, filter?: ComposeFilter): Promise<Blob> {
   const canvas = document.createElement('canvas');
   canvas.width = OUT_W;
   canvas.height = height;
   const ctx = canvas.getContext('2d')!;
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, OUT_W, height);
-  drawMedia(ctx, image, image.naturalWidth, image.naturalHeight, look, backdrop, height);
+  drawMedia(ctx, image, image.naturalWidth, image.naturalHeight, look, backdrop, height, filter?.css);
+  filter?.paint?.(ctx, OUT_W, height);
   if (drawing) ctx.drawImage(drawing, 0, 0, OUT_W, height);
   layers.forEach(l => drawTextLayer(ctx, l, height));
   return toBlob(canvas, 'image/jpeg', 0.9);
 }
 
 /** A video moment's layer: the drawing and the words on a transparent PNG, or null when there are none. */
-export async function composeOverlay(drawing: HTMLCanvasElement | null, drew: boolean, layers: TextLayer[]): Promise<Blob | null> {
+export async function composeOverlay(drawing: HTMLCanvasElement | null, drew: boolean, layers: TextLayer[], filter?: ComposeFilter): Promise<Blob | null> {
   const visible = layers.filter(l => l.text.trim());
-  if (!drew && !visible.length) return null;
+  if (!drew && !visible.length && !filter?.paint) return null;
   const canvas = document.createElement('canvas');
   canvas.width = OUT_W;
   canvas.height = OUT_H;
   const ctx = canvas.getContext('2d')!;
+  filter?.paint?.(ctx, OUT_W, OUT_H);
   if (drawing && drew) ctx.drawImage(drawing, 0, 0, OUT_W, OUT_H);
   visible.forEach(l => drawTextLayer(ctx, l));
   return toBlob(canvas, 'image/png');
