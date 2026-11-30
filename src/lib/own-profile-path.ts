@@ -26,10 +26,6 @@ export function setOwnProfileHandle(handle: string | null | undefined): void {
   ownHandle = clean(handle);
 }
 
-export function getOwnProfileHandle(): string | null {
-  return ownHandle;
-}
-
 const normalize = (pathname: string) => (pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname);
 
 /** /profile or /app/profile: the old addresses of your own profile. */

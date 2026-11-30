@@ -46,10 +46,6 @@ export function getVoteCache(postId: string): Omit<VoteCacheEntry, 'timestamp'> 
   return state;
 }
 
-export function clearVoteCache(postId: string): void {
-  cache.delete(postId);
-}
-
 /** Keep confirmed totals current without extending the optimistic cache lifetime. */
 export function reconcileVoteCache(postId: string, source: CountSource): void {
   const entry = cache.get(postId);

@@ -57,15 +57,6 @@ export const getImageCostUsd = (model: ImageModel): number => {
   return model.baseCostUsd * (1 + markup);
 };
 
-/**
- * Calculate the cost in DHB tokens
- */
-export const getImageCostDhb = (model: ImageModel, dhbPriceUsd: number): number => {
-  if (dhbPriceUsd <= 0) return 0;
-  const costUsd = getImageCostUsd(model);
-  return costUsd / dhbPriceUsd;
-};
-
 export const IMAGE_MODELS: Record<string, ImageModel> = {
   ...Object.fromEntries(Object.entries(VENICE_IMAGE_MODELS).map(([id, model]) => [id, {
     id, name: model.name, description: 'Venice provider cost · zero Riftn markup',

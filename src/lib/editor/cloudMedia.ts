@@ -159,15 +159,6 @@ export async function deleteEditorAsset(wallet: string, asset: Pick<CloudAsset, 
   await call(wallet, { action: "remove", id: asset.id });
 }
 
-/** Bump last_used_at so the 12-month unused clock resets. */
-export async function touchEditorAsset(wallet: string, id: string): Promise<void> {
-  try {
-    await call(wallet, { action: "touch", id });
-  } catch (e) {
-    console.warn("[editor] touch failed", e);
-  }
-}
-
 /** Mark a set of source assets as preserved because they're in a posted video. */
 export async function preserveEditorAssets(wallet: string, ids: string[], postedPostId: string): Promise<void> {
   if (!ids.length) return;

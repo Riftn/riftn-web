@@ -15,7 +15,6 @@ const MEDIA_HANDLES = new Set(['image', 'startFrame', 'endFrame']);
 const VIDEO_HANDLES = new Set(['referenceVideo']);
 
 export const EDGE_STROKE = 'rgba(255,255,255,0.42)';
-export const EDGE_STROKE_ACTIVE = 'rgba(255,255,255,0.9)';
 
 export function edgeStyle(targetHandle?: string | null): CSSProperties {
   const key = targetHandle ?? 'default';
@@ -28,20 +27,3 @@ export function edgeStyle(targetHandle?: string | null): CSSProperties {
   return style;
 }
 
-/** What a target handle accepts, for the tooltip and the picker. */
-export function handleRoleLabelKey(handle: string): string {
-  switch (handle) {
-    case 'prompt':
-      return 'creatorFlow.handlePrompt';
-    case 'image':
-      return 'creatorFlow.handleImage';
-    case 'startFrame':
-      return 'creatorFlow.handleStartFrame';
-    case 'endFrame':
-      return 'creatorFlow.handleEndFrame';
-    case 'referenceVideo':
-      return 'creatorFlow.handleReferenceVideo';
-    default:
-      return 'creatorFlow.handleInput';
-  }
-}

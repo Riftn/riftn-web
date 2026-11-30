@@ -31,21 +31,6 @@ export const simpleCallCheck = async (userAddress: string) => {
   }
 };
 
-// Test function to manually trigger call check
-export const testCallDetection = async (userAddress: string) => {
-  console.log('🧪 Testing call detection...');
-  
-  const call = await simpleCallCheck(userAddress);
-  
-  if (call) {
-    console.log('🎉 SUCCESS: Call detected!', call);
-    return call;
-  } else {
-    console.log('❌ FAILED: No call detected');
-    return null;
-  }
-};
-
 // Function to check all recent call sessions
 export const debugAllCalls = async (userAddress: string) => {
   console.log('🔍 Debugging all call sessions...');

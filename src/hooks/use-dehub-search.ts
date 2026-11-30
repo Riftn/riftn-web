@@ -7,12 +7,11 @@
  * @module hooks/use-dehub-search
  */
 
-import { useInfiniteQuery, useQuery, useMutation, keepPreviousData } from '@tanstack/react-query';
-import { 
+import { useInfiniteQuery, useMutation, keepPreviousData } from '@tanstack/react-query';
+import {
   universalSearch,
-  getSearchSuggestions,
   logSearchAnalytics,
-  type DeHubNFT, 
+  type DeHubNFT,
   type SearchAccount,
   type SearchLivestream,
   type UniversalSearchResponse,
@@ -20,7 +19,6 @@ import {
   type SearchLogParams,
 } from '@/lib/api/dehub';
 import { buildAvatarUrl, extractAvatarPath } from '@/lib/media-url';
-import { useDebouncedValue } from './use-debounced-value';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 
 export interface SearchCreator {
@@ -246,66 +244,8 @@ export function flattenSearchVideos(data: { pages: Array<SearchPageResult> } | u
   return data.pages.flatMap((page) => page.videos || []).filter(Boolean);
 }
 
-/**
- * Utility to get all livestreams from paginated search results
- */
-export function flattenSearchLivestreams(data: { pages: Array<SearchPageResult> } | undefined): SearchLivestream[] {
-  if (!data?.pages) return [];
-  return data.pages.flatMap((page) => page.livestreams || []).filter(Boolean);
-}
-
-/**
- * Legacy function - flattens video results for backwards compatibility
- */
-export function flattenSearchResults(data: { pages: Array<SearchPageResult> } | undefined): DeHubNFT[] {
-  return flattenSearchVideos(data);
-}
-
-/**
- * Map NFTs to appropriate content types (backwards compatibility)
- */
-export function mapNFTsToContent(nfts: DeHubNFT[]): {
-  videos: DeHubNFT[];
-  images: DeHubNFT[];
-  all: DeHubNFT[];
-}  {
-  const videos: DeHubNFT[] = [];
-  const images: DeHubNFT[] = [];
-
-  nfts.forEach((nft) => {
-    if (nft.media_type === 'video' || nft.media_type === 'audio') {
-      videos.push(nft);
-    } else if (nft.media_type === 'image') {
-      images.push(nft);
-    }
-  });
-
-  return { videos, images, all: nfts };
-}
-
 // Re-export types for convenience
 export type { SearchSuggestion, SearchLogParams };
-
-/**
- * Hook for search autocomplete suggestions
- */
-export function useSearchSuggestions(query: string, enabled = true) {
-  const debouncedQuery = useDebouncedValue(query, 200);
-  
-  // Only fetch if query is at least 2 characters
-  const shouldFetch = enabled && debouncedQuery.trim().length >= 2;
-
-  return useQuery({
-    queryKey: ['search-suggestions', debouncedQuery.trim()],
-    queryFn: () => getSearchSuggestions({ 
-      q: debouncedQuery.trim(),
-      limit: 8,
-    }),
-    enabled: shouldFetch,
-    staleTime: 1000 * 60 * 5, // 5 minutes
-    gcTime: 1000 * 60 * 10, // 10 minutes
-  });
-}
 
 /**
  * Hook for logging search analytics

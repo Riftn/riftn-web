@@ -91,13 +91,6 @@ function resolveRaw(url: string, width: number): Promise<string> {
   return run;
 }
 
-export async function resolveThumbnailUrl(
-  url: string,
-  width: number = DEFAULT_POSTER_WIDTH,
-): Promise<string> {
-  return cdnImage(await resolveRaw(url, width), { width });
-}
-
 /**
  * Returns the given thumbnail URL immediately, swapping to the shorts/
  * sibling if the primary turns out not to exist on the CDN.

@@ -156,11 +156,6 @@ export function isPositiveReaction(reaction: PostReaction): boolean {
   return META[reaction].positive;
 }
 
-/** The reaction a legacy boolean vote means. */
-export function voteToReaction(vote: boolean): PostReaction {
-  return vote ? DEFAULT_POSITIVE_REACTION : DEFAULT_NEGATIVE_REACTION;
-}
-
 const REACTION_SET = new Set<string>(POST_REACTIONS);
 
 /** Coerce an untrusted API value to a reaction, or null. */

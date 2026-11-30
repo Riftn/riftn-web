@@ -268,17 +268,6 @@ export async function createUsernameListing(input: {
   return res.result;
 }
 
-export async function updateUsernameListing(
-  listingId: string,
-  input: { priceUsd?: number; replacementUsername?: string; description?: string },
-): Promise<{ id: string; priceUsd: number; priceDhb: number }> {
-  const res = await apiCall<Envelope<{ id: string; priceUsd: number; priceDhb: number }>>(
-    `/api/username_market/listings/${listingId}`,
-    { method: 'PATCH', body: { ...input }, requiresAuth: true },
-  );
-  return res.result;
-}
-
 export async function cancelUsernameListing(listingId: string): Promise<void> {
   await apiCall<Envelope<unknown>>(`/api/username_market/listings/${listingId}`, {
     method: 'DELETE',

@@ -7,11 +7,9 @@ import {
   getLiveChatRoom,
   getLiveChatMessages as fetchApiMessages,
   getLiveChatMessagePage,
-  getLiveChatUserProfile,
   getLiveChatOnlineCount,
   type LiveChatRoom,
   type LiveChatMessage,
-  type LiveChatUserProfile,
 } from '@/lib/api/dehub';
 import {
   getSocket, joinRoom, leaveRoom, emitSendMessage, waitForLiveChatSend,
@@ -1328,24 +1326,3 @@ export function useLiveChatRoomDetails(roomId: string | null) {
   return { room, isLoading, refetch: fetch };
 }
 
-export function useLiveChatUser(address: string | null) {
-  const [profile, setProfile] = useState<LiveChatUserProfile | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-
-  const fetch = useCallback(async () => {
-    if (!address) { setProfile(null); return; }
-    setIsLoading(true);
-    try {
-      const data = await getLiveChatUserProfile(address);
-      setProfile(data);
-    } catch (err) {
-      console.error('[LiveChat] Failed to fetch user profile:', err);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [address]);
-
-  useEffect(() => { fetch(); }, [fetch]);
-
-  return { profile, isLoading, refetch: fetch };
-}

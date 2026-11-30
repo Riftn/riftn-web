@@ -12,7 +12,3 @@ export function useRouteContentReady(active = true): void {
   }, [active, visible, location.key]);
 }
 
-export function RouteContentReady({ active }: { active: boolean }) {
-  useRouteContentReady(active);
-  return null;
-}

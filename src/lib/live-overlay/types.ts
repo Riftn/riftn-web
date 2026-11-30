@@ -78,8 +78,6 @@ export interface OverlayControls {
   readAloudMuted: boolean;
 }
 
-export const NO_CONTROLS: OverlayControls = { alertsPaused: false, soundsMuted: false, readAloudMuted: false };
-
 export function parseControls(raw: unknown): OverlayControls {
   const c = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   return { alertsPaused: c.alertsPaused === true, soundsMuted: c.soundsMuted === true, readAloudMuted: c.readAloudMuted === true };

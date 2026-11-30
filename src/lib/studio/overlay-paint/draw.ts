@@ -476,9 +476,6 @@ export function drawCoin(ctx: Ctx, images: ImageStore, x: number, midY: number, 
   ctx.fill();
 }
 
-/** Width a coin takes after text, including the space before it. */
-export const coinWidth = (fontPx: number, space: number) => space + fontPx * 1.15;
-
 /**
  * Emoji, rasterised once per glyph and size bucket. A colour emoji is the
  * slowest thing fillText can draw; a gift celebration throws eighty of them

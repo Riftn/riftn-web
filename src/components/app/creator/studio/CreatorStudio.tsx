@@ -2417,15 +2417,3 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
   );
 });
 
-/** Small entry point used by the marketing rows further down /creator. */
-export function StudioJumpButton({ onClick }: { onClick: () => void }) {
-  const { t: _copy } = _useCopy();
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white backdrop-blur-xl transition hover:border-white/40 hover:bg-white/20"
-    >
-      <Wand2 className="h-4 w-4" />{_copy("copy.9dd53ae8f5e3", { defaultValue: "Open the composer" })}</button>
-  );
-}

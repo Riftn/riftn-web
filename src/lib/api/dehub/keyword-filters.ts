@@ -49,12 +49,6 @@ export async function createKeywordFilter(input: KeywordFilterInput): Promise<Ke
   return unwrap(await apiCall<any>('/api/keyword-filters', { method: 'POST', body: input, requiresAuth: true }));
 }
 
-export async function updateKeywordFilter(id: string, input: KeywordFilterInput): Promise<KeywordFilter> {
-  return unwrap(
-    await apiCall<any>(`/api/keyword-filters/${encodeURIComponent(id)}`, { method: 'PATCH', body: input, requiresAuth: true }),
-  );
-}
-
 export async function deleteKeywordFilter(id: string): Promise<void> {
   unwrap(await apiCall<any>(`/api/keyword-filters/${encodeURIComponent(id)}`, { method: 'DELETE', requiresAuth: true }));
 }

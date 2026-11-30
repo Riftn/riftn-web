@@ -4,4 +4,3 @@
  * refuses new purchases too (DHB_SALES_PAUSED), so this is only the face of it.
  */
 export const DHB_SALES_PAUSED = true;
-export const DHB_SALES_PAUSED_MESSAGE = 'Token sales are paused. Nothing is available to buy right now.';

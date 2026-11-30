@@ -48,12 +48,6 @@ export function useLiveTargets(): Map<string, LiveTarget> {
   }, [data, stages]);
 }
 
-/** Lowercased addresses and usernames of everyone live right now. */
-export function useLiveCreators(): Set<string> {
-  const targets = useLiveTargets();
-  return useMemo(() => new Set(targets.keys()), [targets]);
-}
-
 /** The stream or Stage the first matching address / username is live on, if any. */
 export function useLiveTarget(...ids: Array<string | null | undefined>): LiveTarget | null {
   const targets = useLiveTargets();

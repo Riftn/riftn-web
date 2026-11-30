@@ -9,7 +9,7 @@
  */
 
 import { cn } from '@/lib/utils';
-import { FeedCardSkeleton, FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
+import { FeedCardSkeleton } from '@/components/app/cards/FeedCardSkeleton';
 import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
 
 // ============================================================================
@@ -43,41 +43,17 @@ export function VideoCardSkeleton() {
 // IMAGE CARD SKELETON
 // ============================================================================
 
-export function ImageCardSkeleton() {
-  return <FeedCardSkeleton variant="image" />;
-}
-
 // ============================================================================
 // POST CARD SKELETON (Text posts)
 // ============================================================================
-
-export function PostCardSkeleton() {
-  return <FeedCardSkeleton variant="text" />;
-}
 
 // ============================================================================
 // SHORTS GRID SKELETON
 // ============================================================================
 
-export function ShortsGridSkeleton() {
-  return (
-    <div className="grid grid-cols-3 gap-1">
-      {Array.from({ length: 6 }).map((_, i) => (
-        <Skeleton key={i} className="aspect-[9/16] rounded-lg" />
-      ))}
-    </div>
-  );
-}
-
 // ============================================================================
 // SHORTS THUMBNAIL SKELETON
 // ============================================================================
-
-export function ShortsThumbnailSkeleton() {
-  return (
-    <Skeleton className="aspect-[9/16] rounded-xl" />
-  );
-}
 
 // ============================================================================
 // MUSIC VIDEO SKELETON
@@ -160,13 +136,6 @@ export function ImageCollageSkeleton({ cols = 3 }: { cols?: number }) {
 // ============================================================================
 // COMPOSITE SKELETONS - Full feed loading states (collapse-aware)
 // ============================================================================
-
-/**
- * Home feed skeleton - matches 3-column masonry in collapsed mode
- */
-export function HomeFeedSkeleton() {
-  return <FeedCardSkeletonList />;
-}
 
 /**
  * Videos feed skeleton - matches 2-column grid in collapsed mode

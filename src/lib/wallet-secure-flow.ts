@@ -18,10 +18,6 @@ export function finishWalletSecure(completed: boolean): void {
   for (const finish of [...waiters]) finish(completed);
 }
 
-export function isWalletSecurePending(): boolean {
-  return waiters.size > 0;
-}
-
 function waitForWalletSecure(): Promise<void> {
   return new Promise((resolve, reject) => {
     const finish = (completed: boolean) => {

@@ -183,17 +183,6 @@ export async function createAccountListing(input: {
   return res.result;
 }
 
-export async function updateAccountListing(
-  listingId: string,
-  input: { priceDhb?: number; description?: string },
-): Promise<{ id: string; priceDhb: number }> {
-  const res = await apiCall<Envelope<{ id: string; priceDhb: number }>>(
-    `/api/account_market/listings/${listingId}`,
-    { method: 'PATCH', body: { ...input }, requiresAuth: true },
-  );
-  return res.result;
-}
-
 export async function cancelAccountListing(listingId: string): Promise<void> {
   await apiCall<Envelope<unknown>>(`/api/account_market/listings/${listingId}`, {
     method: 'DELETE',

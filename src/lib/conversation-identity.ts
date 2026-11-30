@@ -19,12 +19,6 @@
 
 import type { DeHubConversation } from '@/lib/api/dehub';
 
-/** True for the client-side stand-in ids that precede a real conversation. */
-export function isVirtualConversationId(id: string | null | undefined): boolean {
-  if (!id) return false;
-  return id.startsWith('new_') || /^0x[0-9a-fA-F]{40}$/i.test(id);
-}
-
 /** The peer's address for a 1:1 thread, lower-cased. Null for groups. */
 export function conversationPeerAddress(conversation: DeHubConversation): string | null {
   if (conversation.isGroup || conversation.groupInfo) return null;

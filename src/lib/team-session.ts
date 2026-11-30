@@ -10,7 +10,7 @@
  * Lazily imported where possible: @/lib/profiles reaches the wallet vault.
  */
 import { useEffect, useState } from 'react';
-import { startTeamSession, type TeamPerm } from '@/lib/api/dehub/team';
+import { startTeamSession } from '@/lib/api/dehub/team';
 import { PROFILES_CHANGED_EVENT, listProfiles, readLiveTeamSession, stageTeamProfile } from '@/lib/profiles';
 
 export type LiveTeamSession = NonNullable<ReturnType<typeof readLiveTeamSession>>;
@@ -63,8 +63,3 @@ export function useLiveTeamSession(): LiveTeamSession | null {
   return session;
 }
 
-/** Whether the live team session may do something (always true outside one). */
-export function teamCan(session: LiveTeamSession | null, perm: TeamPerm): boolean {
-  if (!session) return true;
-  return session.perms?.[perm] === true;
-}

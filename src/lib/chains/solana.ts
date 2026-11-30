@@ -73,23 +73,7 @@ export function dhbSolanaMint(): string | null {
   return raw && raw.length >= 32 ? raw : null;
 }
 
-/**
- * Whether DHB actually exists on Solana. Everything DHB-denominated on this
- * chain — tips, PPV in DHB, token gating — is gated on it, because a picker
- * offering a token with no mint behind it is an option that fails the moment
- * somebody presses send.
- */
-export const IS_DHB_LIVE_ON_SOLANA = !!dhbSolanaMint();
-
 export function isSolanaChainId(chainId: number): boolean {
   return chainId === SOLANA_MAINNET_CHAIN_ID || chainId === SOLANA_DEVNET_CHAIN_ID;
 }
 
-/** Solscan wants an explicit cluster for anything that is not mainnet. */
-export function solanaExplorerAddressUrl(
-  address: string,
-  chainId: number = SOLANA_MAINNET_CHAIN_ID,
-): string {
-  const suffix = chainId === SOLANA_DEVNET_CHAIN_ID ? '?cluster=devnet' : '';
-  return `${SOLANA_EXPLORER_URL}/account/${address}${suffix}`;
-}

@@ -10,9 +10,8 @@
  * @module hooks/use-profile-avatar-cache
  */
 
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useMemo } from 'react';
-import { getAccountInfo, getAccountSummaries, type DeHubUser } from '@/lib/api/dehub';
+import { useQuery } from '@tanstack/react-query';
+import { getAccountInfo, type DeHubUser } from '@/lib/api/dehub';
 import { buildAvatarUrl, extractAvatarPath } from '@/lib/media-url';
 
 /** Cache time for avatar data - balanced for freshness vs API load */
@@ -64,61 +63,3 @@ export function useProfileAvatar(
   return avatarUrl ?? fallbackUrl;
 }
 
-/**
- * Hook to prefetch avatars for multiple wallet addresses at once.
- * Uses direct Riftn API calls — TanStack Query deduplicates automatically.
- */
-export function useAvatarPrefetch() {
-  const queryClient = useQueryClient();
-
-  const prefetchAvatars = useCallback(
-    async (walletAddresses: string[]) => {
-      const uniqueAddresses = [...new Set(walletAddresses.filter(Boolean))];
-
-      const uncachedAddresses = uniqueAddresses.filter(
-        (addr) => !queryClient.getQueryData([AVATAR_QUERY_KEY, addr])
-      );
-
-      const profiles = await getAccountSummaries(uncachedAddresses.slice(0, 100)).catch(() => []);
-      profiles.forEach(profile => {
-        queryClient.setQueryData(
-          [AVATAR_QUERY_KEY, profile.address],
-          buildAvatarUrl(profile.address, profile.avatarImageUrl || undefined) || null,
-        );
-      });
-    },
-    [queryClient]
-  );
-
-  return { prefetchAvatars };
-}
-
-/**
- * Get cached avatar URL synchronously (if available in cache).
- */
-export function useCachedAvatar(
-  walletAddress: string | undefined,
-  fallbackUrl?: string
-): string | undefined {
-  const queryClient = useQueryClient();
-
-  return useMemo(() => {
-    if (!walletAddress) return fallbackUrl;
-    const cached = queryClient.getQueryData<string>([AVATAR_QUERY_KEY, walletAddress]);
-    return cached ?? fallbackUrl;
-  }, [walletAddress, fallbackUrl, queryClient]);
-}
-
-/**
- * Invalidate avatar cache for a specific user.
- */
-export function useInvalidateAvatar() {
-  const queryClient = useQueryClient();
-
-  return useCallback(
-    (walletAddress: string) => {
-      queryClient.invalidateQueries({ queryKey: [AVATAR_QUERY_KEY, walletAddress] });
-    },
-    [queryClient]
-  );
-}

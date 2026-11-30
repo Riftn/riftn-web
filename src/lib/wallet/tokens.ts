@@ -227,12 +227,3 @@ export function saveCustomToken(chainId: WalletChainId, token: { address: string
   } catch { /* ignore */ }
 }
 
-export function removeCustomToken(chainId: WalletChainId, tokenAddress: string) {
-  try {
-    const raw = localStorage.getItem(CUSTOM_TOKENS_KEY);
-    if (!raw) return;
-    const all = JSON.parse(raw);
-    all[chainId] = (all[chainId] || []).filter((t: any) => t.address.toLowerCase() !== tokenAddress.toLowerCase());
-    localStorage.setItem(CUSTOM_TOKENS_KEY, JSON.stringify(all));
-  } catch { /* ignore */ }
-}

@@ -29,10 +29,6 @@ export function isSolanaChain(chainId: number): boolean {
   return SOLANA_CHAIN_IDS.includes(chainId);
 }
 
-export function isEvmChain(chainId: number): boolean {
-  return !isSolanaChain(chainId);
-}
-
 export interface SupportedLockToken {
   symbol: string;
   name: string;
@@ -109,10 +105,3 @@ export function isValidEvmAddress(address: string): boolean {
   return /^0x[0-9a-fA-F]{40}$/.test(address.trim());
 }
 
-/** EVM chains that support on-chain minting via StreamCollection */
-export const MINTING_EVM_CHAIN_IDS: ChainId[] = [
-  8453,
-  56,
-  1,
-  ...(ROBINHOOD_ENABLED ? [ROBINHOOD_CHAIN_ID] : []),
-];

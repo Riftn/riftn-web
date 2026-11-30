@@ -12,11 +12,9 @@
 import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { usePhonePill } from '@/components/app/page-kit/PageKit';
-import { ExploreListSection } from '@/components/app/explore/ExploreListSection';
 import { cn } from '@/lib/utils';
 
 import { formatCount } from '@/lib/format-count';
-export const CleanSection = ExploreListSection;
 
 /** True on phones, where pages draw their clean list. */
 export function useCleanPhone(): boolean {
@@ -90,50 +88,3 @@ export function CleanWords<T extends string>({
   );
 }
 
-/** One line of a clean list: lead, title over a quiet line, trail. */
-export function CleanRow({
-  rank,
-  lead,
-  title,
-  sub,
-  trail,
-  onClick,
-  className,
-}: {
-  rank?: ReactNode;
-  lead?: ReactNode;
-  title: ReactNode;
-  sub?: ReactNode;
-  trail?: ReactNode;
-  onClick?: () => void;
-  className?: string;
-}) {
-  const Tag = onClick ? 'button' : 'div';
-  return (
-    <Tag
-      type={onClick ? 'button' : undefined}
-      onClick={onClick}
-      data-clean-row
-      className={cn('flex w-full min-w-0 items-center gap-3 py-2.5 text-left', className)}
-    >
-      {rank !== undefined && (
-        <span className="w-5 shrink-0 text-center text-[13px] font-semibold tabular-nums text-zinc-500">{rank}</span>
-      )}
-      {lead}
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15px] font-semibold leading-tight text-white">{title}</span>
-        {sub ? <span className="mt-0.5 block truncate text-[12.5px] text-zinc-500">{sub}</span> : null}
-      </span>
-      {trail}
-    </Tag>
-  );
-}
-
-/** Quiet text button at the end of a list ("Show more"). */
-export function CleanMore({ children, onClick }: { children: ReactNode; onClick: () => void }) {
-  return (
-    <button type="button" onClick={onClick} className="mt-1 py-1.5 text-[13px] font-medium text-zinc-400">
-      {children}
-    </button>
-  );
-}

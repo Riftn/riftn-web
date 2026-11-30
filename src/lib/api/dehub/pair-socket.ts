@@ -202,10 +202,3 @@ export function onPairError(cb: (err: PairSocketError) => void): () => void {
 
 // ─── Connection management ───────────────────────────────────────────────────
 
-export function disconnectPairSocket(): void {
-  if (pairSocket) {
-    pairSocket.disconnect();
-    pairSocket = null;
-    currentToken = null;
-  }
-}

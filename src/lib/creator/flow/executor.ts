@@ -10,34 +10,6 @@ import type { FlowEdge, FlowNode } from './types';
 import { GEN_NODE_TYPES } from './types';
 import { inputRules } from './graphContract';
 
-/** Topological sort — node ids in execution order. */
-export function topoSort(nodes: FlowNode[], edges: FlowEdge[]): string[] {
-  const adj: Record<string, string[]> = {};
-  const inDegree: Record<string, number> = {};
-  for (const n of nodes) {
-    adj[n.id] = [];
-    inDegree[n.id] = 0;
-  }
-  for (const e of edges) {
-    if (!adj[e.source] || inDegree[e.target] === undefined) continue;
-    adj[e.source].push(e.target);
-    inDegree[e.target] += 1;
-  }
-  const queue = Object.entries(inDegree)
-    .filter(([, d]) => d === 0)
-    .map(([id]) => id);
-  const order: string[] = [];
-  while (queue.length) {
-    const id = queue.shift()!;
-    order.push(id);
-    for (const next of adj[id]) {
-      inDegree[next] -= 1;
-      if (inDegree[next] === 0) queue.push(next);
-    }
-  }
-  return order;
-}
-
 /**
  * Waves of generator node ids in dependency order. Nodes in the same wave have
  * no dependency on each other and run in parallel; each wave finishes before

@@ -28,7 +28,6 @@ export function isStreamLive(stream: unknown, fallback = false): boolean {
  * that window and only call it Offline once the answer has held this long.
  */
 export const UNCONFIRMED_REFRESH_MS = 8_000;
-export const OFFLINE_CONFIRM_MS = 20_000;
 
 /** Refresh on-air state and briefly wait for a newly ended recording. */
 export function streamRefreshInterval(stream: unknown, now = Date.now()): number | false {

@@ -25,7 +25,6 @@ import {
   createUsernameOffer,
   declineUsernameOffer,
   getMyUsernameOffers,
-  getOffersForUsername,
   withdrawUsernameOffer,
   type MyUsernameOffers,
   type UsernameOffer,
@@ -71,16 +70,6 @@ export function useMyUsernameOffers() {
     refetchInterval: 30 * 1000,
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: true,
-  });
-}
-
-/** Live bids for one handle — what it would take to outbid the room. */
-export function useOffersForUsername(username: string | null | undefined) {
-  return useQuery({
-    queryKey: ['username-offers-for', username || ''],
-    queryFn: () => getOffersForUsername(username as string),
-    enabled: !!username,
-    staleTime: 30 * 1000,
   });
 }
 

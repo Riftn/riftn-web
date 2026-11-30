@@ -125,10 +125,6 @@ export function disconnectDepinSocket(): void {
   }
 }
 
-export function isDepinSocketConnected(): boolean {
-  return !!depinSocket?.connected;
-}
-
 // ─── Emitters ─────────────────────────────────────────────────────────────────
 
 export function emitDepinStored(payload: DepinStoredPayload): void {

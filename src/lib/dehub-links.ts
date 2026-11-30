@@ -455,15 +455,6 @@ export function findDehubLinks(text?: string | null): DehubLinkMatch[] {
   return matches.sort((a, b) => text.indexOf(a.raw) - text.indexOf(b.raw));
 }
 
-/** The first Riftn entity link in a block of text, if any. */
-export function findDehubLink(text?: string | null): DehubLinkMatch | null {
-  return findDehubLinks(text)[0] ?? null;
-}
-
-export function hasDehubLink(text?: string | null): boolean {
-  return findDehubLinks(text).length > 0;
-}
-
 /**
  * Remove specific matched URLs from text for display, because a card replaced
  * them. Display only — never send the result back to an API, or editing a post
@@ -476,12 +467,6 @@ export function hasDehubLink(text?: string | null): boolean {
 export function stripDehubLinkMatches(text: string | null | undefined, matches: DehubLinkMatch[]): string {
   if (!text) return text ?? '';
   return cutFromText(text, matches.map(match => match.raw));
-}
-
-/** Remove every Riftn entity URL from text for display. */
-export function stripDehubLinks(text?: string | null): string {
-  if (!text) return text ?? '';
-  return stripDehubLinkMatches(text, findDehubLinks(text));
 }
 
 // ── Building ────────────────────────────────────────────────────────────────

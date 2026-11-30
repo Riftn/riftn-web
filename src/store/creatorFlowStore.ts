@@ -518,8 +518,3 @@ export const useCreatorFlowStore = create<FlowState>()((set, get) => {
   };
 });
 
-/** The active flow with the live graph folded in. */
-export function selectActiveFlow(s: FlowState): Flow | undefined {
-  const f = s.flows.find((x) => x.id === s.activeFlowId);
-  return f ? { ...f, nodes: s.nodes, edges: s.edges, nodeCounters: s.nodeCounters } : undefined;
-}

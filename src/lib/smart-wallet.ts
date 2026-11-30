@@ -666,14 +666,3 @@ export async function setupAAProviderForChain(
   return aaProvider;
 }
 
-/** Smart Account (Safe) address for the current session, or null when locked. */
-export async function getSmartAccountAddress(): Promise<string | null> {
-  const aa = await setupAAProvider();
-  if (!aa) return null;
-  try {
-    const accounts = await aa.request({ method: "eth_accounts" }) as string[];
-    return accounts?.[0]?.toLowerCase() || null;
-  } catch {
-    return null;
-  }
-}

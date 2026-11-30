@@ -117,21 +117,6 @@ async function searchDexScreenerMulti(query: string): Promise<DexPair[]> {
   return deduped;
 }
 
-export function useDexScreenerSearch(query: string, enabled: boolean) {
-  const isCashtag = query.trim().startsWith('$') && query.trim().length >= 2;
-
-  return useQuery({
-    queryKey: ['dexscreener', query.trim()],
-    queryFn: async () => {
-      const results = await searchDexScreenerMulti(query.trim());
-      return results[0] || null;
-    },
-    enabled: enabled && isCashtag,
-    staleTime: 30_000,
-    retry: 1,
-  });
-}
-
 export function useDexScreenerSearchMulti(query: string, enabled: boolean) {
   const isCashtag = query.trim().startsWith('$') && query.trim().length >= 2;
 

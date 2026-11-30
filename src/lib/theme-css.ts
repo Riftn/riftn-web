@@ -48,6 +48,3 @@ export function loadThemeCss(theme: string | null | undefined): Promise<void> | 
   return pending;
 }
 
-export function hasThemeCss(theme: string | null | undefined): boolean {
-  return !!theme && theme in loaders;
-}

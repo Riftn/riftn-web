@@ -15,7 +15,7 @@
  *
  * Runtime code must import '@/utils/blogUtils' (metadata-only) instead.
  */
-import { BlogPost, BlogTag } from '@/types/blog';
+import { BlogPost } from '@/types/blog';
 import { blogPosts } from '@/data/blogPosts';
 import { newPosts, excludedTitles } from '@/data/newPosts';
 
@@ -903,56 +903,6 @@ export const getFeaturedPosts = (): BlogPost[] => {
 
 export const getPostBySlug = (slug: string): BlogPost | undefined => {
   return getAllPostsWithOverrides().find(post => post.slug === slug && post.status === 'published');
-};
-
-export const getAllTags = (): BlogTag[] => {
-  const tagCounts: { [key: string]: number } = {};
-  
-  getPublishedPosts().forEach(post => {
-    post.tags.forEach(tag => {
-      tagCounts[tag] = (tagCounts[tag] || 0) + 1;
-    });
-  });
-  
-  const allTags = Object.entries(tagCounts).map(([name, count]) => ({ name, count }));
-
-  const qTagRegex = /^Q(\d)\s?(20\d{2})$/;
-  const qTags: BlogTag[] = [];
-  const otherTags: BlogTag[] = [];
-
-  allTags.forEach(tag => {
-    if (qTagRegex.test(tag.name)) {
-      qTags.push(tag);
-    } else {
-      otherTags.push(tag);
-    }
-  });
-
-  // Sort other tags: by count descending, then alphabetically ascending
-  otherTags.sort((a, b) => {
-    if (a.count !== b.count) {
-      return b.count - a.count;
-    }
-    return a.name.localeCompare(b.name);
-  });
-
-  // Sort Q-tags: by year ascending, then by quarter ascending
-  qTags.sort((a, b) => {
-    const aMatch = a.name.match(qTagRegex)!;
-    const bMatch = b.name.match(qTagRegex)!;
-
-    const aYear = parseInt(aMatch[2], 10);
-    const aQuarter = parseInt(aMatch[1], 10);
-    const bYear = parseInt(bMatch[2], 10);
-    const bQuarter = parseInt(bMatch[1], 10);
-
-    if (aYear !== bYear) {
-      return aYear - bYear;
-    }
-    return aQuarter - bQuarter;
-  });
-
-  return [...otherTags, ...qTags];
 };
 
 // The exact corpus the /docs/blog list renders: published posts + newPosts,

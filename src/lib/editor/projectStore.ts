@@ -45,9 +45,6 @@ export async function deleteProject(id: string): Promise<void> {
 }
 
 const LAST_KEY = "dehub-editor:last-project-id";
-export function getLastProjectId(): string | null {
-  try { return localStorage.getItem(LAST_KEY); } catch { return null; }
-}
 export function setLastProjectId(id: string | null): void {
   try {
     if (id) localStorage.setItem(LAST_KEY, id);

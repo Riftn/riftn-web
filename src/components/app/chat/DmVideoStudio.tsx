@@ -67,68 +67,6 @@ function useFilmstrip(url: string | null, duration: number | undefined, enabled:
 }
 
 /**
- * The picked video above the message box, at its real shape, with its kept
- * length and size on it. Tapping it opens the video sheet.
- */
-export function DmVideoCard({
-  url,
-  file,
-  options,
-  onOpen,
-  onRemove,
-  onMeta,
-  duration,
-  destruct,
-}: {
-  destruct?: DmDestructChoice | null;
-  url: string;
-  file: File;
-  options?: DmVideoOptions;
-  onOpen: () => void;
-  onRemove: () => void;
-  onMeta: (m: { w: number; h: number; dur: number }) => void;
-  duration?: number;
-}) {
-  const { t: _copy } = _useCopy();
-  const kept = keptDuration(options, duration);
-  return (
-    <div data-attach-preview="video" className="mb-2 flex items-end gap-2">
-      <button
-        type="button"
-        onClick={onOpen}
-        className="relative block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-        aria-label={_copy('dmVideo.edit', { defaultValue: 'Edit video' })}
-      >
-        <DmVideoFrame src={url} options={options} maxW={200} maxH={150} onMeta={onMeta} blurred={options?.hidden === 'reveal'}>
-          {options?.hidden === 'reveal' && (
-            <span className="absolute left-1/2 top-1/2 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 whitespace-nowrap rounded-full bg-black/60 px-2 py-1 text-[10px] font-bold text-white">
-              <EyeOff className="h-3 w-3" /> {_copy('dmVideo.hiddenTag', { defaultValue: 'Hidden' })}
-            </span>
-          )}
-          <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-white backdrop-blur-sm">
-            {kept != null ? `${formatClock(kept)} · ` : ''}{formatAttachmentSize(file.size)}
-          </span>
-          {destruct && <DestructChip choice={destruct} short />}
-        </DmVideoFrame>
-        <span
-          role="button"
-          tabIndex={0}
-          onClick={(e) => { e.stopPropagation(); onRemove(); }}
-          onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); onRemove(); } }}
-          className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full border border-white/35 bg-black/60 text-white backdrop-blur-sm hover:bg-black/80"
-          aria-label={_copy('copy.595b066a8838', { defaultValue: 'Remove attachment' })}
-        >
-          <X className="h-3 w-3" />
-        </span>
-      </button>
-      <button type="button" onClick={onOpen} className="pb-1 text-xs text-zinc-400 hover:text-white">
-        {_copy('dmVideo.tapToEdit', { defaultValue: 'Tap to edit' })}
-      </button>
-    </div>
-  );
-}
-
-/**
  * The edit screen for picked photos and videos: a big preview you can play and
  * scrub, Cover, Trim, Mirror, Rotate, Hide and Timer, a strip of everything
  * picked with + to add more, and Confirm to go back to where it was opened.

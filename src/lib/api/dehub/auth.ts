@@ -549,22 +549,3 @@ export async function logoutFromServer(): Promise<void> {
   }
 }
 
-/**
- * Revoke ALL refresh tokens for the current user (best-effort).
- */
-export async function logoutAllSessions(): Promise<void> {
-  const accessToken = getAuthToken();
-  if (!accessToken) return;
-
-  try {
-    await fetch(`${DEHUB_API_BASE}/api/auth/logout-all`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${accessToken}`,
-      },
-    });
-  } catch (e) {
-    console.warn('[Auth] Logout all sessions failed (non-blocking):', e);
-  }
-}

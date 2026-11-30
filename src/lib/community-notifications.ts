@@ -42,10 +42,6 @@ export function isCommunityNotificationType(type: string | null | undefined): ty
   return !!type && TYPE_SET.has(type);
 }
 
-export function isCommunityNotification(notification: DeHubNotification): boolean {
-  return isCommunityNotificationType(notification.type as string);
-}
-
 /** A community, as much of one as any of these helpers needs. */
 export interface CommunityRef {
   id?: string | null;

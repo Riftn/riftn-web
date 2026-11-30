@@ -56,10 +56,6 @@ export function getGiveawayPrizeFor(address?: string | null): GiveawayPrize | nu
   };
 }
 
-export function isGiveawayWinner(address?: string | null): boolean {
-  return !!address && !!WINNERS[address.toLowerCase()];
-}
-
 /** Formatted prize amount, e.g. "200,000". */
 export function formatPrizeAmount(amount: number = WORLD_CUP_GIVEAWAY.amount): string {
   return amount.toLocaleString('en-US');

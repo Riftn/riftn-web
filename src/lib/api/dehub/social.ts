@@ -1,8 +1,7 @@
-import { apiCall, getAuthToken } from './core';
+import { apiCall } from './core';
 import { noteUnfollow } from '@/lib/non-follower-streak';
 import type { DeHubUser, DeHubNFT } from './types';
 import type { PostReaction, ReactionCounts } from '@/lib/reactions';
-import { normalizeCategoryList } from '@/lib/category-names';
 
 export interface VoteResponse {
   success: boolean;
@@ -368,16 +367,6 @@ export async function reactToPost(params: {
   return response as ReactionResponse;
 }
 
-/** Per-reaction breakdown for a post, used by the reaction-detail sheet. */
-export async function getPostReactions(
-  tokenId: string | number,
-): Promise<PostReactionsResponse> {
-  return apiCall<PostReactionsResponse>('/api/post-reactions', {
-    params: { tokenId: String(tokenId) },
-    requiresAuth: !!getAuthToken(),
-  });
-}
-
 export async function toggleFollow(params: {
   targetAddress: string;
 }): Promise<FollowResponse> {
@@ -408,18 +397,6 @@ export async function toggleCommentLike(params: {
     return response.result;
   }
   return response as CommentLikeResponse;
-}
-
-// #11 — toggle dislike on a comment
-export async function toggleCommentDislike(params: {
-  commentId: string;
-}): Promise<{ result: boolean; disliked: boolean; dislikes: number }> {
-  const response = await apiCall<{ result: boolean; disliked: boolean; dislikes: number }>('/api/dislike_comment', {
-    method: 'POST',
-    body: { commentId: params.commentId },
-    requiresAuth: true,
-  });
-  return response as { result: boolean; disliked: boolean; dislikes: number };
 }
 
 /** What /react_comment answers with — enough to settle a row without refetching it. */
@@ -626,16 +603,6 @@ export async function getProposalRepostState(proposalId: string): Promise<Propos
   return { count: Number(res?.count) || 0, reposted: !!res?.reposted };
 }
 
-/** Who reposted a proposal. */
-export async function getProposalReposters(
-  proposalId: string,
-  page: number = 1,
-  limit: number = 50,
-): Promise<{ items: FollowListItem[]; pagination?: any }> {
-  const res = await apiCall<any>("/api/repost/proposal/users", { params: { proposalId, page, limit } });
-  return { items: (res?.result ?? []).map(normalizeReposter), pagination: res?.pagination };
-}
-
 export interface UserProposalRepost {
   proposalId: string;
   proposalTitle?: string;
@@ -781,53 +748,3 @@ export async function getPostQuotes(
   });
 }
 
-export async function quotePost(params: {
-  quotedTokenId: number;
-  content: string;
-  category?: string;
-  /**
-   * Same key on every attempt at one quote — a repeat returns the quote that
-   * already exists instead of posting it again. See MintPostParams.
-   */
-  idempotencyKey?: string;
-}): Promise<QuotePostMintResponse> {
-  const { authedUpload } = await import('./core');
-
-  // Hashtags the author typed become categories too, but the text is sent as
-  // written — see the same decision in usePostForm. Stripping them made a typed
-  // tag indistinguishable from a picked category and deleted it from the quote.
-  const hashtagRegex = /#([A-Za-z][A-Za-z0-9_]{0,49})/g;
-  const extractedTags = Array.from(params.content.matchAll(hashtagRegex)).map(m => m[1]);
-  const hashtagCategories = extractedTags.map(t => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase());
-  const baseCategory = params.category || 'general';
-  const mergedCategories = normalizeCategoryList([baseCategory, ...hashtagCategories]);
-
-  const formData = new FormData();
-  formData.append('quotedTokenId', String(params.quotedTokenId));
-  formData.append('description', params.content);
-  formData.append('postType', 'feed-simple');
-  formData.append('category', JSON.stringify(mergedCategories));
-  formData.append('chainId', '8453');
-  formData.append('streamInfo', JSON.stringify({}));
-  if (params.idempotencyKey) {
-    formData.append('idempotencyKey', params.idempotencyKey);
-  }
-
-  const result = await authedUpload<QuotePostMintResponse>('/api/quote_post', formData, {
-    unwrapResult: true,
-  });
-
-  // A repeat of a quote already posted AND minted comes back deliberately
-  // without a signature — that token cannot be minted twice — so the check
-  // below would read a correct response as a broken one.
-  if (result.duplicate && result.alreadyMinted && result.createdTokenId) {
-    return result as QuotePostMintResponse;
-  }
-
-  // Validate mint signature
-  if (!result.r || !result.s || !result.v || !result.createdTokenId) {
-    throw new Error('Invalid mint signature from backend');
-  }
-
-  return result as QuotePostMintResponse;
-}

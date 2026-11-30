@@ -295,5 +295,3 @@ export function ghostOverlayExit(node: HTMLElement | null | undefined): void {
   }
 }
 
-/** Test hook. */
-export const OVERLAY_GHOST_ATTR = GHOST_ATTR;
