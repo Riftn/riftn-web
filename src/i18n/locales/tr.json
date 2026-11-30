@@ -6256,6 +6256,8 @@
     "createFailed": "Oluşturulamadı"
   },
   "fractions": {
+    "seeAll": "Tümünü gör",
+    "signIn": "Giriş yap",
     "create": "Oluştur",
     "createFraction": "Pay",
     "createFractionHint": "Paylaş ve 1000 paya böl",
