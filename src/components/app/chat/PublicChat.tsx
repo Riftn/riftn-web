@@ -58,6 +58,7 @@ import { canLinkMessage, copyChatMessageLink, peekPendingChatLink, useLinkedMess
 import { useStickToBottom } from '@/hooks/use-stick-to-bottom';
 import { GroupCallButtons } from './calls/GroupCallButtons';
 import { PUBLIC_CHAT_CALL_ID } from '@/lib/group-call';
+import { useWhaleChat, WhaleChatButton, WhaleChatTabs, WhaleChatPanes } from './WhaleChatTab';
 import { ChatSearchBar, ChatSearchPanel, ChatSearchPill, rememberChatSearch, useChatSearch, type ChatSearchPerson } from './ChatSearch';
 import {
   DropdownMenu,
@@ -793,7 +794,9 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
   // Merge list-level room data with the richer single-room details
   const enrichedRoom = roomDetails || selectedRoom;
   const isLoading = (!selectedRoomId || messagesLoading) && apiMessages.length === 0;
-  const roomName = t('publicChat.title');
+  const whale = useWhaleChat();
+  const whalesOn = whale.tab === 'whales';
+  const roomName = whalesOn && whale.community ? whale.community.name : t('publicChat.title');
   const roomDescription = t('publicChat.allThingsDeHub');
 
   const handleRoomCreated = useCallback((room: LiveChatRoom) => {
@@ -862,9 +865,9 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
     }), [filteredMessages, buyBotHidden, hideBuyBot, isModerator, roomDetails?.moderators, walletAddress, handleBanUser, canBanSender, handleUnbanUser, handleDeleteMessage, handleEditMessage, isAuthenticated, addReaction, promptSignIn, removeReaction, handleReply, handleReplyPress, retrySend, discardSend, handleSeeMessages, handleCopyLink, replyTo, handleTogglePin, pinnedMessage?.id, unreadAnchor, selectedRoomId]);
 
   return (
-    <div data-page-bento data-bento-flat className="flex flex-col h-full overflow-hidden overflow-x-hidden">
+    <div data-page-bento data-bento-flat data-whale-active={whalesOn ? '' : undefined} className="flex flex-col h-full overflow-hidden overflow-x-hidden">
       {/* Header */}
-      {isSearchOpen ? (
+      {isSearchOpen && !whalesOn ? (
         <ChatSearchBar
           inputRef={searchInputRef}
           text={searchText}
@@ -891,7 +894,11 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
           
           <div className="min-w-0">
             <h2 className="font-bold text-white truncate">{roomName}</h2>
-            {phoneB ? (
+            {whalesOn ? (
+              <p data-whale-chat-members className="text-xs text-zinc-400 tabular-nums truncate">
+                {t('communities.chat.paneMembers', { defaultValue: '{{formattedCount}} members', count: whale.community?.member_count ?? 0, formattedCount: formatCount(whale.community?.member_count ?? 0) })}
+              </p>
+            ) : phoneB ? (
               selectedRoomId ? (
                 <p data-live-chat-online role="status" aria-label={t('publicChat.onlineHint', { count: onlineCount, defaultValue: '{{count}} people are in this chat right now' })}
                   className="flex items-center gap-1.5 text-xs text-zinc-400 tabular-nums">
@@ -914,6 +921,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
         
         {phoneB ? (
         <div data-live-chat-toolbar className="flex shrink-0 items-center gap-1">
+          <WhaleChatButton whale={whale} />
           {!isBanned && (
             <GroupCallButtons groupId={PUBLIC_CHAT_CALL_ID} groupName={t('publicChat.title')} joinOnly />
           )}
@@ -972,8 +980,10 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
         ) : (
         <div data-live-chat-toolbar data-public-chat-wide-tools className="flex shrink-0 items-center gap-1">
           {/* Online count first, so the call buttons sit with the other
-              buttons instead of being split from them by the number. */}
+              buttons instead of being split from them by the number. The
+              whale chat sits just after it. */}
           {selectedRoomId && <LiveChatOnlineCount count={onlineCount} />}
+          <WhaleChatButton whale={whale} />
           <ChatTextSizeButton />
           <Tooltip>
             <TooltipTrigger asChild>
@@ -1054,6 +1064,8 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
       </div>
       )}
 
+      <WhaleChatTabs whale={whale} />
+      <WhaleChatPanes whale={whale}>
       {pinnedMessage && !showSearchList && (
         <div data-chat-pinned-bar className="mx-3 mt-2 flex items-center gap-2.5 rounded-2xl px-3 py-2">
           <button
@@ -1242,6 +1254,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
           onIncomingLinkApplied={clearSharedLive}
         />
       </div>
+      </WhaleChatPanes>
 
       {/* Modals */}
       {deleteDialog}
