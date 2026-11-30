@@ -23,7 +23,6 @@ import { lockBodyScroll } from '@/lib/body-scroll-lock';
 
 /** The backdrop for the profile being viewed (null = plain posts). */
 export const ProfilePostBgContext = createContext<PostBg | null>(null);
-export const useProfilePostBg = () => useContext(ProfilePostBgContext);
 
 /**
  * Posts that carry their own backdrop (post id -> backdrop, null = back to the

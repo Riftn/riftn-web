@@ -308,13 +308,6 @@ export function useDeHubProfile({ userId, username, address, enabled = true }: U
   };
 }
 
-/**
- * Hook to fetch user profile by username only
- */
-export function useDeHubProfileByUsername(username?: string, enabled = true) {
-  return useDeHubProfile({ username, enabled: enabled && !!username });
-}
-
 /** Orderings a visitor can put a creator's own content in. */
 export type ProfileSortMode = 'newest' | 'oldest' | 'views' | 'likes' | 'custom';
 

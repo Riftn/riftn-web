@@ -2,7 +2,7 @@ import { forgetHold, holdFieldFor } from '@/lib/username-hold';
 import { apiCall, authedUpload } from './core';
 import { isReservedUsername } from '@/lib/reserved-usernames';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
-import type { DeHubUser, DeHubNFT, PaginatedResponse } from './types';
+import type { DeHubUser, PaginatedResponse } from './types';
 import type { ApiCommentResponse } from './comments';
 
 export async function getAccountInfo(userId: string, address?: string): Promise<DeHubUser> {
@@ -255,24 +255,6 @@ export async function updateProfile(data: UpdateProfileData): Promise<{ result: 
   console.log('[updateProfile] API response:', JSON.stringify(result));
   if (usernameHold) forgetHold();
   return result;
-}
-
-export async function getUserNFTs(
-  userId: string,
-  page: number = 1,
-  limit: number = 20,
-): Promise<PaginatedResponse<DeHubNFT>> {
-  return apiCall<PaginatedResponse<DeHubNFT>>(`/api/user/${userId}/nfts`, {
-    params: { page, limit },
-  });
-}
-
-export async function getUsersCount(): Promise<number> {
-  const response = await apiCall<{ result: number } | number>("/api/users_count");
-  if (response && typeof response === 'object' && 'result' in response) {
-    return response.result;
-  }
-  return response as number;
 }
 
 export interface SearchUsersParams {

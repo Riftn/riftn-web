@@ -222,10 +222,6 @@ export async function fetchPeerPublicKey(
   }
 }
 
-export function getCachedPeerPublicKey(address: string): string | null | undefined {
-  return peerKeys.get(norm(address))?.key;
-}
-
 /** Persist public keys already seen by this account so reloads retain history. */
 async function rememberPeerKey(address: string, peer: string, publicKey: string | null): Promise<void> {
   const operation = historyWrite.then(async () => {
@@ -376,12 +372,6 @@ export async function decryptFromPeer(peerAddress: string, envelope: string): Pr
   return current === identity ? openHistory(peer, envelope) : null;
 }
 
-
-/** Sync variant for hot paths; only works once the session key is cached. */
-export function decryptFromPeerSync(peerAddress: string, envelope: string): string | null {
-  if (!isEncryptedContent(envelope)) return envelope;
-  return openHistory(peerAddress, envelope);
-}
 
 /**
  * Shape shared by every message-like record we decrypt in place. `encrypted`

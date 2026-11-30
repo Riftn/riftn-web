@@ -707,7 +707,3 @@ export const useGenerationStore = create<GenerationState>((set, get) => {
   };
 });
 
-/** How many jobs are in flight, for the queue indicator. */
-export function selectRunningCount(s: GenerationState): number {
-  return s.jobs.filter((j) => j.status === 'running').length;
-}

@@ -129,12 +129,6 @@ export function getPlaybackRateFor(creatorId?: string | null): number {
   return typeof pinned === 'number' && pinned > 0 ? pinned : prefs.playbackRate;
 }
 
-/** Whether this creator has a rate of their own, for the settings summary. */
-export function hasCreatorPlaybackRate(creatorId?: string | null): boolean {
-  const key = normaliseCreator(creatorId);
-  return !!key && typeof getVideoPreferences().ratesByCreator[key] === 'number';
-}
-
 /** How many channels have a pinned rate — drives the settings row's count. */
 export function getCreatorPlaybackRateCount(): number {
   return Object.keys(getVideoPreferences().ratesByCreator).length;

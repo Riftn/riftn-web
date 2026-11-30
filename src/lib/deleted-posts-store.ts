@@ -23,10 +23,6 @@ export function markPostDeleted(tokenId: string | number) {
   save(ids);
 }
 
-export function isPostDeleted(tokenId: string | number): boolean {
-  return load().has(String(tokenId));
-}
-
 export function getDeletedPostIds(): Set<string> {
   return load();
 }

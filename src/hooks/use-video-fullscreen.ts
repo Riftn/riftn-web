@@ -2,11 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { RefObject } from 'react';
 import { lockDocumentScroll } from '@/lib/body-scroll-lock';
 
-export function canNativeFullscreen(): boolean {
-  if (typeof document === 'undefined') return false;
-  return !!(document.fullscreenEnabled || (document as any).webkitFullscreenEnabled
-    || typeof (HTMLVideoElement.prototype as any).webkitEnterFullscreen === 'function');
-}
 export interface VideoFullscreenOptions {
   allowSimulated?: boolean;
   /** Keep the fallback outside transformed or clipped feed ancestors. */

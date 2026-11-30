@@ -37,10 +37,6 @@ export function getStarredChannelIds(): string[] {
   return read();
 }
 
-export function isChannelStarred(id: string): boolean {
-  return read().includes(id);
-}
-
 /** Newest star first, so the channel just starred leads "Your channels". */
 export function toggleChannelStar(id: string): boolean {
   const ids = read();

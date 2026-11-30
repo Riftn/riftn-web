@@ -166,11 +166,6 @@ export function findAssetRefs(text?: string | null): AssetRef[] {
   return found.sort((a, b) => a.at - b.at).map(({ at: _at, ...ref }) => ref);
 }
 
-/** The first market reference in a block of text, if any. */
-export function findAssetRef(text?: string | null): AssetRef | null {
-  return findAssetRefs(text)[0] ?? null;
-}
-
 /**
  * Remove the refs a surface carded from the display text — only the ones that
  * asked to be stripped.

@@ -46,11 +46,6 @@ function readOption(): TipNetworkOption {
   }
 }
 
-/** Plain reader for the send path. null means "work it out from the balance". */
-export function getPinnedTipChainId(): ChainId | null {
-  return PINNED_CHAIN[readOption()];
-}
-
 export function useTipNetwork() {
   const [option, setOptionState] = useState<TipNetworkOption>(readOption);
 

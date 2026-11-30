@@ -14,14 +14,6 @@ export const buyTokensLabel = (
   </span>
 );
 
-/** Renders an inline coin icon + amount, replacing "DHB" text in toasts */
-export const DhbInline = ({ amount }: { amount: string | number }) => (
-  <span className="inline-flex items-center gap-1">
-    <span>{typeof amount === 'number' ? amount.toLocaleString() : amount}</span>
-    <img src={dehubCoin} alt={tokenLabel()} className="inline-block w-4 h-4 -mt-px" />
-  </span>
-);
-
 /**
  * Replace all occurrences of "DHB" in a string with the coin icon.
  * Returns a JSX element suitable for sonner toast title/description.

@@ -5,7 +5,7 @@
  */
 
 import { rejectCardPayment } from './card-payment';
-import { DHB_SALES_PAUSED, DHB_SALES_PAUSED_MESSAGE } from '@/lib/dhb-sales';
+import { DHB_SALES_PAUSED } from '@/lib/dhb-sales';
 import { getAuthToken } from './dehub';
 import { API_ORIGIN } from '@/lib/api/api-origin';
 
@@ -791,67 +791,6 @@ export interface CryptoIntentStatus {
   expiresAt?: number;
 }
 
-/** What the gateway accepts as payment. Unauthenticated. */
-export async function getCryptoPayableAssets(): Promise<CryptoPayableAsset[]> {
-  const response = await fetch(`${DEHUB_API_BASE}/api/dpay/crypto/tokens`);
-  if (!response.ok) throw new Error('Crypto payment options are temporarily unavailable.');
-  const data = await response.json();
-  return data?.tokens ?? [];
-}
-
-/**
- * Price a purchase without committing to it. Unauthenticated, so the drawer
- * can quote before sign-in. No deposit address is allocated.
- */
-export async function getCryptoQuote(params: {
-  originAsset: string;
-  tokensToReceive: number;
-  refundTo?: string;
-}): Promise<CryptoQuote> {
-  const response = await fetch(`${DEHUB_API_BASE}/api/dpay/crypto/quote`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(params),
-  });
-  const data = await response.json().catch(() => ({}));
-  // Per-route minimums surface here ("Amount is too low for bridge, try at
-  // least ...") and the buyer needs to read them, so pass the message through.
-  if (!response.ok) throw new Error(data?.message || 'Could not price this purchase.');
-  return data;
-}
-
-/** Commit: allocate the deposit address. Nothing is owed until funds are sent. */
-export async function createCryptoIntent(params: {
-  originAsset: string;
-  tokensToReceive: number;
-  receiverAddress: string;
-  refundTo: string;
-  termsAndServicesAccepted: boolean;
-}): Promise<CryptoIntent> {
-  if (DHB_SALES_PAUSED) throw new Error(DHB_SALES_PAUSED_MESSAGE);
-  const token = getAuthToken();
-  if (!token) throw new Error('Authentication required');
-  const response = await fetch(`${DEHUB_API_BASE}/api/dpay/crypto/intent`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify(params),
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data?.message || 'Could not open this purchase.');
-  return data;
-}
-
-/** Settlement state, then delivery state. */
-export async function getCryptoIntentStatus(id: string): Promise<CryptoIntentStatus> {
-  const token = getAuthToken();
-  if (!token) throw new Error('Authentication required');
-  const response = await fetch(`${DEHUB_API_BASE}/api/dpay/crypto/intent/${encodeURIComponent(id)}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  if (!response.ok) throw new Error(`Failed to fetch purchase status: ${response.status}`);
-  return response.json();
-}
-
 /* ────────────────────────────────────────────────────────────────────────
  * Direct Base ETH rail
  *
@@ -866,45 +805,3 @@ export interface DirectQuote extends CryptoQuote {
   ethUsd: number;
 }
 
-export async function getDirectQuote(params: { tokensToReceive: number; address?: string }): Promise<DirectQuote> {
-  const response = await fetch(`${DEHUB_API_BASE}/api/dpay/crypto/direct/quote`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(params),
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data?.message || 'Could not price this purchase.');
-  return data;
-}
-
-export async function createDirectIntent(params: {
-  tokensToReceive: number;
-  receiverAddress: string;
-  termsAndServicesAccepted: boolean;
-}): Promise<CryptoIntent> {
-  if (DHB_SALES_PAUSED) throw new Error(DHB_SALES_PAUSED_MESSAGE);
-  const token = getAuthToken();
-  if (!token) throw new Error('Authentication required');
-  const response = await fetch(`${DEHUB_API_BASE}/api/dpay/crypto/direct/intent`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify(params),
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data?.message || 'Could not open this purchase.');
-  return data;
-}
-
-/** Hand the gateway the hash; it verifies the transfer on chain and settles. */
-export async function confirmDirectDeposit(params: { id: string; txHash: string }): Promise<CryptoIntentStatus> {
-  const token = getAuthToken();
-  if (!token) throw new Error('Authentication required');
-  const response = await fetch(`${DEHUB_API_BASE}/api/dpay/crypto/direct/confirm`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify(params),
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data?.message || 'Could not confirm this purchase.');
-  return data;
-}

@@ -209,12 +209,6 @@ export async function endEventBadge(id: string): Promise<EventBadge> {
   return badge(unwrap(await apiCall(`/api/live-badges/mine/${encodeURIComponent(id)}`, { method: 'DELETE', requiresAuth: true })));
 }
 
-export async function getCreatorEventBadges(creator: string): Promise<EventBadge[]> {
-  if (!creator) return [];
-  const res: any = unwrap(await apiCall(`/api/live-badges/creator/${encodeURIComponent(creator)}`));
-  return Array.isArray(res) ? res.map(badge) : [];
-}
-
 export { parseChatBadges, type ChatCreatorBadge } from '@/lib/live/chat-badges';
 
 /**

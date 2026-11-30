@@ -296,24 +296,6 @@ export function useCreateCreative() {
   });
 }
 
-export function useUpdateCreative() {
-  const { walletAddress } = useAuth();
-  const wallet = walletAddress?.toLowerCase() ?? null;
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ id, campaign_id, ...patch }: Partial<CreativeDraft> & { id: string; campaign_id: string }) => {
-      const { error } = await withWalletHeader(
-        adsDb.from('ad_creatives').update(patch).eq('id', id),
-        wallet,
-      );
-      if (error) throw error;
-      return campaign_id;
-    },
-    onSuccess: (campaignId) => qc.invalidateQueries({ queryKey: keys.creatives(campaignId) }),
-    onError: (e: Error) => toast.error(e.message),
-  });
-}
-
 export function useDeleteCreative() {
   const { walletAddress } = useAuth();
   const wallet = walletAddress?.toLowerCase() ?? null;

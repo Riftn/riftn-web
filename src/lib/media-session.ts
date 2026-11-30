@@ -297,7 +297,3 @@ export function releaseMediaSession(ownerId: string): void {
   }
 }
 
-/** Which player owns the session right now, for debugging and tests. */
-export function getMediaSessionOwner(): string | null {
-  return owner;
-}

@@ -43,7 +43,6 @@ import {
   getUsernameMarketConfig,
   quoteUsername,
   releaseUsernameHolding,
-  updateUsernameListing,
   type BrowseUsernamesResult,
   type UsernameQuote,
 } from '@/lib/api/dehub/username-market';
@@ -182,21 +181,6 @@ export function useCreateUsernameListing() {
       qc.invalidateQueries({ queryKey: ['username-market-mine'] });
       qc.invalidateQueries({ queryKey: ['username-market-browse'] });
       toast.success(_copy("copy.134ed133424c", { defaultValue: "@{{value1}} is on the market", value1: result.username }));
-    },
-    onError: (err: Error) => toast.error(err.message),
-  });
-}
-
-export function useUpdateUsernameListing() {
-  const { t: _copy } = _useCopy();
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({ listingId, ...input }: { listingId: string; priceUsd?: number; replacementUsername?: string; description?: string }) =>
-      updateUsernameListing(listingId, input),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['username-market-mine'] });
-      qc.invalidateQueries({ queryKey: ['username-market-browse'] });
-      toast.success(_copy("copy.ce737095f636", { defaultValue: "Listing updated" }));
     },
     onError: (err: Error) => toast.error(err.message),
   });

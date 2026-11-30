@@ -69,19 +69,3 @@ export interface PodcastImportStatusResponse {
   failedReason?: string;
 }
 
-export async function getPodcastImportStatus(
-  jobId: string | number,
-): Promise<PodcastImportStatusResponse> {
-  return apiCall<PodcastImportStatusResponse>(`/api/podcast_import/${jobId}`, {
-    method: 'GET',
-    requiresAuth: true,
-  });
-}
-
-export async function listPodcastImports(): Promise<PodcastImportStatusResponse[]> {
-  const res = await apiCall<{ imports: PodcastImportStatusResponse[] }>('/api/podcast_import', {
-    method: 'GET',
-    requiresAuth: true,
-  });
-  return res?.imports ?? [];
-}

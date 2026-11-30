@@ -184,16 +184,6 @@ function owedRoyalties(terms: FeeTerms, seller: string): RoyaltyTerm[] {
   return royalties(terms).filter((r) => r.receiver.toLowerCase() !== seller.toLowerCase());
 }
 
-/** Total royalty owed by someone other than the seller. */
-function royaltyFor(terms: FeeTerms, seller: string): bigint {
-  return owedRoyalties(terms, seller).reduce((s, r) => s + BigInt(r.amount), 0n);
-}
-
-/** What the seller keeps from a sale at `price`. */
-export function sellerProceeds(price: bigint, terms: FeeTerms, seller: string): bigint {
-  return price - (price * BigInt(terms.feeBps)) / 10_000n - royaltyFor(terms, seller);
-}
-
 /**
  * Riftn fee and royalties. With `endPrice` below `price` every amount falls in
  * step (a price-drop auction), worked out the same way the backend checks it.

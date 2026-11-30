@@ -154,8 +154,6 @@ export function financeLedgerEndpoint(view: LedgerView): string {
   return `${FINANCE_STATS_ENDPOINT}?view=${view}`;
 }
 
-export const FINANCE_LEDGER_ENDPOINT = financeLedgerEndpoint('ledger');
-
 async function fetchFinanceLedger(view: LedgerView, language: 'tr' | 'en'): Promise<FinanceLedger> {
   const endpoint = financeLedgerEndpoint(view);
   const res = await fetch(language === 'tr' ? `${endpoint}&lang=tr` : endpoint, { headers: { Accept: 'application/json' }, cache: 'no-store' });

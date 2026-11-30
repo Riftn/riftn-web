@@ -445,27 +445,6 @@ export function useOpenTrades(address: string | null | undefined) {
   return query;
 }
 
-/** Settled trades on either side, newest first. */
-export function useTradeHistory(address: string | null | undefined) {
-  const key = (address || '').toLowerCase();
-  return useQuery({
-    queryKey: fractionKeys.history(key),
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('fraction_trades')
-        .select('*')
-        .or(`seller_address.ilike.${key},buyer_address.ilike.${key}`)
-        .eq('status', 'settled')
-        .order('created_at', { ascending: false })
-        .limit(50);
-      if (error) throw error;
-      return (data || []) as FractionTrade[];
-    },
-    enabled: !!key,
-    staleTime: 60_000,
-  });
-}
-
 /**
  * A seller's delivery record.
  *

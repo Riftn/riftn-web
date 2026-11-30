@@ -11,7 +11,6 @@ import Users from "@/components/ui/cut-icons/communities";
 
 import type { ReactNode } from 'react';
 import { useCommunity } from '@/hooks/use-communities';
-import { findDehubLinks, stripDehubLinks } from '@/lib/dehub-links';
 import { storageImage, deviceWidth } from '@/lib/media-url';
 import { DescriptionWithLinks } from '@/components/app/communities/DescriptionWithLinks';
 
@@ -21,22 +20,6 @@ import { formatCount } from '@/lib/format-count';
 // Detection moved to lib/dehub-links, which is host-checked and also matches
 // the /communities/<slug> form these regexes never saw. Kept as thin wrappers
 // so existing call sites keep working; prefer `useDehubLinks` in new code.
-
-/** @deprecated Use `findDehubLink` from `@/lib/dehub-links`. */
-export function extractCommunitySlug(text: string): string | null {
-  const match = findDehubLinks(text).find((l) => l.kind === 'community');
-  return match?.slug ?? null;
-}
-
-/** @deprecated Use `findDehubLink` from `@/lib/dehub-links`. */
-export function hasCommunityLink(text: string): boolean {
-  return findDehubLinks(text).some((l) => l.kind === 'community');
-}
-
-/** @deprecated Use `stripDehubLinks` from `@/lib/dehub-links`. */
-export function stripCommunityLinks(text: string): string {
-  return stripDehubLinks(text);
-}
 
 interface CommunityLinkEmbedProps {
   slug: string;

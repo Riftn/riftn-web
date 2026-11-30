@@ -4,7 +4,6 @@ import i18next from 'i18next';
 import { WorkCopyError } from '../types';
 import { workRpc, settleWorkPayment } from '../work-rpc';
 import { workEscrow, workSubmission, workJob } from '../work-escrow';
-import { getWorkConfig } from '@/lib/contracts/dehub-work';
 /**
  * /work — Jobs marketplace hooks
  * Reputation-backed bounties with signed actions and verified direct payments.
@@ -696,9 +695,6 @@ export function useMarkComplete() {
   });
 }
 
-export function useWorkConfig() {
- return useQuery({queryKey:['work-config'],queryFn:getWorkConfig,staleTime:60000});
-}
 export function usePublishJob() {
   const { t: _copy } = _useCopy();
  const {walletAddress}=useAuth(); const qc=useQueryClient();
@@ -706,18 +702,6 @@ export function usePublishJob() {
   if(!walletAddress) throw new WorkCopyError(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
   await workRpc(walletAddress,'work_publish',{p_job:jobId});
  },onSuccess:()=>{qc.invalidateQueries({queryKey:['work-job']});qc.invalidateQueries({queryKey:['work-my-posted']});qc.invalidateQueries({queryKey:['work-jobs-browse']});toast.success(_copy("copy.314844f99c7e", { defaultValue: "Bounty published" }));},onError:(e:any)=>toast.error(workErrorText(e, _translateCopy("copy.ab827e3fe17d", { defaultValue: "Something went wrong" })))});
-}
-export function useFundJob() {
- const {walletAddress}=useAuth(); const qc=useQueryClient();
- return useMutation({mutationFn:async(params:{job_id:string;hash?:string;release?:boolean})=>{
-  if(!walletAddress) throw new WorkCopyError(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
-  if(params.release) {
-   if(localStorage.getItem('work-funding:'+params.job_id)) throw new WorkCopyError(_translateCopy("copy.41a5c185e1ba", { defaultValue: "A funding transaction is saved. Check it first." }));
-   await workRpc(walletAddress,'work_record_funding',{p_job:params.job_id,p_cancel:true}); return 'released';
-  }
-  return workEscrow(walletAddress).fund(params.job_id,params.hash);
- },onSettled:()=>{qc.invalidateQueries({queryKey:['work-job']});qc.invalidateQueries({queryKey:['work-my-posted']});qc.invalidateQueries({queryKey:['work-jobs-browse']});},
- onSuccess:state=>toast.success(state==='confirmed'?_translateCopy("copy.bc866701b504", { defaultValue: "Bounty funded and published" }):state==='pending'?_translateCopy("copy.3b50d3ec7fcc", { defaultValue: "Funding submitted — check confirmation" }):_translateCopy("copy.948ccc5bad7f", { defaultValue: "Rejected signature released" })),onError:(e:any)=>toast.error(workErrorText(e, _translateCopy("copy.ab827e3fe17d", { defaultValue: "Something went wrong" })))});
 }
 export function useReleasePayment() {
  const {walletAddress}=useAuth(); const qc=useQueryClient();

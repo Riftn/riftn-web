@@ -42,7 +42,6 @@ import {
   getAccountMarketConfig,
   getMyAccountMarket,
   quoteAccount,
-  updateAccountListing,
   type AccountClaimResult,
   type AccountQuote,
   type BrowseAccountsResult,
@@ -105,21 +104,6 @@ export function useCreateAccountListing() {
       qc.invalidateQueries({ queryKey: ['account-market-mine'] });
       qc.invalidateQueries({ queryKey: ['account-market-browse'] });
       toast.success(_copy("copy.134ed133424c", { defaultValue: "@{{value1}} is on the market", value1: result.username }));
-    },
-    onError: (err: Error) => toast.error(err.message),
-  });
-}
-
-export function useUpdateAccountListing() {
-  const { t: _copy } = _useCopy();
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({ listingId, ...input }: { listingId: string; priceDhb?: number; description?: string }) =>
-      updateAccountListing(listingId, input),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['account-market-mine'] });
-      qc.invalidateQueries({ queryKey: ['account-market-browse'] });
-      toast.success(_copy("copy.ce737095f636", { defaultValue: "Listing updated" }));
     },
     onError: (err: Error) => toast.error(err.message),
   });

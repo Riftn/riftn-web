@@ -470,25 +470,6 @@ export function mapNFTToLiveStream(nft: DeHubNFT, index: number): LiveStream {
   };
 }
 
-/**
- * Map Riftn NFT creator to story user format
- */
-export function mapNFTToStoryUser(nft: DeHubNFT): { name: string; avatar: string } {
-  const name = nft.minterDisplayName ||
-    nft.mintername ||
-    nft.creator?.display_name ||
-    nft.creator?.username ||
-    _translateCopy("copy.b512d97e7cbf", { defaultValue: "User" });
-
-  // Build canonical avatar URL using minter address
-  const minterAddress = nft.minter || nft.creator?.id || '';
-  const avatar = buildAvatarUrl(minterAddress, nft.minterAvatarUrl) ||
-    buildAvatarUrl(minterAddress, nft.creator?.avatar_url) ||
-    '';
-
-  return { name, avatar };
-}
-
 interface UseDeHubFeedOptions extends SearchNFTsParams {
   enabled?: boolean;
 }
@@ -559,14 +540,6 @@ export function useDeHubFeed(options: UseDeHubFeedOptions = {}) {
     refetchOnMount: false, // Don't refetch when component remounts
     retry: 2,
   });
-}
-
-/**
- * Hook to fetch video content specifically
- * Note: postType is undefined for videos (same as home feed)
- */
-export function useDeHubVideos(options: Omit<UseDeHubFeedOptions, 'postType'> = {}) {
-  return useDeHubFeed(options);
 }
 
 /**

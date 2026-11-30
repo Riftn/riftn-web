@@ -79,16 +79,6 @@ export async function getMyUsernameOffers(): Promise<MyUsernameOffers> {
   return res.result;
 }
 
-/** Live bids for one handle. Public, and without the private notes. */
-export async function getOffersForUsername(
-  username: string,
-): Promise<{ username: string; offers: UsernameOffer[] }> {
-  const res = await apiCall<Envelope<{ username: string; offers: UsernameOffer[] }>>(
-    `/api/username_market/offers/${encodeURIComponent(username)}`,
-  );
-  return res.result;
-}
-
 /**
  * Offer for a handle, or raise an offer already made.
  *

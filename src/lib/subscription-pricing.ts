@@ -42,11 +42,6 @@ export function dhbForUsd(usd: number, dhbUsd: number): number | null {
   return usd / dhbUsd;
 }
 
-export function formatDhbEstimate(value: number | null): string {
-  if (value === null || !Number.isFinite(value)) return i18n.t('subscriptions.tokenQuoteUnavailable');
-  return i18n.t('subscriptions.tokenEstimate', { amount: value.toLocaleString(undefined, { maximumFractionDigits: 2 }) });
-}
-
 export function formatDhbPayment(value: number | null): string {
   if (value === null || !Number.isFinite(value)) return i18n.t('subscriptions.tokenAmountUnavailable');
   return i18n.t('subscriptions.tokenAmount', { amount: value.toLocaleString(undefined, { maximumFractionDigits: 3 }) });

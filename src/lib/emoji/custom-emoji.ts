@@ -84,6 +84,3 @@ export function mergeCustomEmojis(added: CustomEmoji[]) {
   publish(emojis.concat(added));
 }
 
-export function dropCustomEmoji(id: string) {
-  publish(emojis.filter((e) => e.id !== id));
-}

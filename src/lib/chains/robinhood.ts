@@ -34,25 +34,6 @@ export const robinhood = defineChain({
   },
 });
 
-export const robinhoodTestnet = defineChain({
-  id: ROBINHOOD_TESTNET_CHAIN_ID,
-  name: 'Robinhood Chain Testnet',
-  testnet: true,
-  nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
-  rpcUrls: {
-    default: {
-      http: ['https://rpc.testnet.chain.robinhood.com'],
-      webSocket: ['wss://feed.testnet.chain.robinhood.com'],
-    },
-  },
-  blockExplorers: {
-    default: { name: 'Blockscout', url: 'https://explorer.testnet.chain.robinhood.com' },
-  },
-  contracts: {
-    multicall3: { address: '0xcA11bde05977b3631167028862bE2a173976CA11' },
-  },
-});
-
 /**
  * Token addresses on Robinhood Chain.
  *

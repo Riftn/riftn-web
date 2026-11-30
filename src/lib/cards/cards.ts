@@ -93,8 +93,6 @@ export interface CardTrade {
   signature?: string;
 }
 
-export const RARITY_ORDER: CardRarity[] = ['legendary', 'epic', 'rare', 'common'];
-
 export const fetchCardBinder = (address: string) => apiCall<CardBinder>(`/api/cards/${address.toLowerCase()}`);
 
 /** Just how many cards someone holds, for the profile tab badge. */

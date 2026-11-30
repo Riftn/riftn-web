@@ -9,7 +9,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
 import { ThemedIcon, type ThemeIconKey } from '@/components/app/war/WarHudIcon';
 import { DHB_USD_PEG, formatDhb } from '@/hooks/use-ai-quote';
 import { IMAGE_MODELS, getImageCostUsd } from '@/constants/image-models.constants';
@@ -20,42 +19,6 @@ import { cn } from '@/lib/utils';
 import { useAppTheme } from '@/contexts/ThemeContext';
 
 export type GalleryItem = { id: string; image_url: string | null; video_url: string | null; created_at: string };
-
-/**
- * One request for the community gallery, shared by the hero wall and the
- * gallery section further down, so the page never asks twice.
- */
-let galleryRequest: Promise<GalleryItem[]> | null = null;
-export function loadCreatorGallery(): Promise<GalleryItem[]> {
-  if (!galleryRequest) {
-    galleryRequest = (async () => {
-      const { data, error } = await supabase.rpc('get_creator_gallery', { p_limit: 90 });
-      if (error) {
-        console.error('[creator gallery] rpc error', error);
-        galleryRequest = null;
-        return [];
-      }
-      return (data ?? []) as GalleryItem[];
-    })();
-  }
-  return galleryRequest;
-}
-
-// Supabase Storage public-object URLs go through the image resizer, so the
-// wall and grid download small thumbs instead of full-size originals.
-export function thumbUrl(url: string, width = 480): string {
-  if (!url) return url;
-  try {
-    if (url.includes('/storage/v1/object/public/')) {
-      const resized = url.replace('/storage/v1/object/public/', '/storage/v1/render/image/public/');
-      const sep = resized.includes('?') ? '&' : '?';
-      return `${resized}${sep}width=${width}&quality=65&resize=cover`;
-    }
-  } catch {
-    /* fall through */
-  }
-  return url;
-}
 
 /**
  * The hero's backdrop: a silent loop of Maboroshi before/after swaps (no text in

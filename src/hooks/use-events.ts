@@ -77,23 +77,6 @@ export function useEvents(communityId?: string | null, filter?: 'upcoming' | 'pa
   });
 }
 
-// Get a single event
-export function useEvent(eventId: string | undefined) {
-  return useQuery({
-    queryKey: ['event', eventId],
-    enabled: !!eventId,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('community_events')
-        .select('*')
-        .eq('id', eventId!)
-        .single();
-      if (error) throw error;
-      return data as CommunityEvent;
-    },
-  });
-}
-
 // Get user's RSVP for a specific event
 export function useEventRsvp(eventId: string | undefined) {
   const { walletAddress } = useAuth();

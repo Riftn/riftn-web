@@ -54,10 +54,6 @@ export function subscribeJunglePush(fn: (value: number) => void): () => void {
   return () => pushListeners.delete(fn);
 }
 
-export function getJunglePhase(): JunglePhase {
-  return phase;
-}
-
 /**
  * Set the phase. Also mirrored onto <html data-jungle-phase> so the CSS half of
  * the transition (panels sliding out, chrome fading) can be driven entirely by
@@ -76,7 +72,3 @@ export function setJunglePhase(value: JunglePhase): void {
   for (const fn of phaseListeners) fn(value);
 }
 
-export function subscribeJunglePhase(fn: (value: JunglePhase) => void): () => void {
-  phaseListeners.add(fn);
-  return () => phaseListeners.delete(fn);
-}

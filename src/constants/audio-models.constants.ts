@@ -385,9 +385,6 @@ export const TTS_MODEL_OPTIONS: TtsModel[] = [
   TTS_MODELS.eleven_flash_v2_5,
 ];
 
-/** Dialogue is a v3 capability; no other model accepts a multi-speaker input. */
-export const DIALOGUE_MODEL_ID = 'eleven_v3';
-
 // ── Voice settings ──────────────────────────────────────────────────────────
 
 export interface VoiceSettings {

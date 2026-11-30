@@ -210,10 +210,6 @@ export function deleteStory(id: string): Promise<{ ok: boolean }> {
   return apiCall(`/api/stories/${encodeURIComponent(id)}`, { method: 'DELETE', requiresAuth: true });
 }
 
-export function updateStory(id: string, body: { audience?: StoryAudience; allowReplies?: boolean }): Promise<StoryItem> {
-  return apiCall(`/api/stories/${encodeURIComponent(id)}`, { method: 'PATCH', body, requiresAuth: true });
-}
-
 export function markStoryViewed(id: string): Promise<{ ok: boolean }> {
   return apiCall(`/api/stories/${encodeURIComponent(id)}/view`, { method: 'POST', requiresAuth: true });
 }

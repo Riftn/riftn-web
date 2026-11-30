@@ -169,12 +169,6 @@ export function readLastSession(): LastSession | null {
   }
 }
 
-/** The last completed login's session address, only if that login was `uid`'s. */
-export function readLastSessionAddress(uid: string): string | null {
-  const last = readLastSession();
-  return last && last.uid === uid ? last.address : null;
-}
-
 export function clearLastSession(): void {
   try {
     localStorage.removeItem(LAST_SESSION_KEY);

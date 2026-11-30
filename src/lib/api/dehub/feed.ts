@@ -10,8 +10,6 @@ import type {
   UniversalSearchParams,
   UniversalSearchResponse,
   SearchAccount,
-  SearchSuggestionsParams,
-  SearchSuggestion,
   SearchLogParams,
 } from './types';
 
@@ -186,21 +184,6 @@ export async function universalSearch(params: UniversalSearchParams): Promise<Un
     has_more: pagination.hasMore ?? items.length >= (params.unit || 15),
     total: pagination.totalCount ?? items.length,
   };
-}
-
-export async function getSearchSuggestions(params: SearchSuggestionsParams): Promise<SearchSuggestion[]> {
-  const response = await apiCall<{ suggestions: SearchSuggestion[] } | SearchSuggestion[]>("/api/search/suggestions", {
-    params: {
-      q: params.q,
-      limit: params.limit,
-    },
-  });
-  
-  if (response && typeof response === 'object' && 'suggestions' in response) {
-    return response.suggestions;
-  }
-  
-  return response as SearchSuggestion[];
 }
 
 export async function logSearchAnalytics(params: SearchLogParams): Promise<void> {
@@ -394,17 +377,6 @@ export async function claimBounty(tokenId: number | string): Promise<{
     requiresAuth: true,
   });
   return response?.result || response;
-}
-
-export async function getUnlockedNFTs(
-  userId: string,
-  page: number = 0,
-  limit: number = 20
-): Promise<{ result: DeHubNFT[] }> {
-  return apiCall<{ result: DeHubNFT[] }>(`/api/unlocked_nfts/${userId}`, {
-    params: { page, limit },
-    requiresAuth: true,
-  });
 }
 
 export async function recordBatchViews(tokenIds: number[]): Promise<{ result: boolean }> {

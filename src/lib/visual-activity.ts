@@ -56,8 +56,6 @@ export const useLivePlaybackAllowed = () => {
   const appActive = useSyncExternalStore(visualActivity.subscribe, visualActivity.isLivePlaybackAllowed, () => true);
   return surfaceActive && appActive;
 };
-export const useCallInProgress = () =>
-  useSyncExternalStore(visualActivity.subscribe, visualActivity.isCallBusy, () => false);
 
 export function trackVisualActivity(): () => void {
   const visibility = () => visualActivity.setForeground(document.visibilityState !== 'hidden');

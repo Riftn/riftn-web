@@ -236,11 +236,6 @@ export function emitTapReactionCast(detail: DoubleTapLikeEventDetail) {
   });
 }
 
-/** Back-compat alias for the original double-tap-only callers. */
-export function emitDoubleTapLike(postId: string) {
-  emitTapReaction(postId, 'like');
-}
-
 export function emitOpenReactions(postId: string) {
   if (!postId) return;
   dispatch<OpenReactionsEventDetail>(OPEN_REACTIONS_EVENT, { postId: String(postId) });

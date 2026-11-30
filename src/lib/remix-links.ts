@@ -88,11 +88,6 @@ export async function endLiveReaction(id: string) {
   await call({ action: 'live-end', id }, true);
 }
 
-export async function attachLiveReaction(id: string, remixTokenId: string | number) {
-  const res = await call<{ link: any }>({ action: 'attach', id, remixTokenId: String(remixTokenId) }, true);
-  return toLink(res.link);
-}
-
 /** Newest first; `react` includes live reactions. */
 export async function listRemixes(sourceTokenId: string | number, kind?: RemixKind, page = 0) {
   const res = await call<{ links: any[]; hasMore: boolean }>({ action: 'list', sourceTokenId: String(sourceTokenId), kind, page });

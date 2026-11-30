@@ -12,16 +12,8 @@
  * Links do not count toward a post's character limit.
  */
 
-/** Links with a protocol, optionally wrapped as `<url>`. Used by the composer. */
-export const createComposerLinkRegex = () => /<(https?:\/\/[^\s<>]+)>|(https?:\/\/[^\s<>]+)/g;
-
 /** Any URL-ish run, wrapped or bare, with or without a protocol — for counting only. */
 const COUNT_LINK_REGEX = /<?(?:https?:\/\/)?(?:www\.)?[-a-zA-Z0-9@:%_+~#=]+(?:\.[-a-zA-Z0-9@:%_+~#=]+)*\.[a-zA-Z]{2,24}\b(?:[-a-zA-Z0-9()@:%_+.~#?&/=]*)>?/g;
-
-/** Wrap a URL so it renders as text rather than the 🔗 chip. */
-export function asTextLink(url: string): string {
-  return `<${url}>`;
-}
 
 /**
  * Shorten a URL for display: protocol and `www.` dropped, and anything past

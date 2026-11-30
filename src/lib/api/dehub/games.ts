@@ -266,8 +266,6 @@ export interface TickerItem {
   change24h: number | null;
 }
 
-export const marketTicker = () => apiCall<{ items: TickerItem[]; updatedAt: string }>('/api/markets/ticker');
-
 /**
  * Points of a run or set as the server will count them (preview only; the
  * server decides). Mirrors riftn-backend src/games/okey.engine.ts scoreMeld.
