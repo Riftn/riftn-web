@@ -6,7 +6,7 @@
  * Post, Live, Stage and Status. Phones get a sheet from the bottom; desktop
  * gets a menu under the +. Every option opens its real flow.
  */
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties } from 'react';
+import { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import Add from '@/components/ui/cut-icons/add';
@@ -16,7 +16,7 @@ import Live from '@/components/ui/cut-icons/live';
 import Mic from '@/components/ui/cut-icons/mic';
 import Chat from '@/components/ui/cut-icons/chat';
 import { useAuth } from '@/contexts/AuthContext';
-import { useQueryClient } from '@tanstack/react-query';
+import { QueryClientContext } from '@tanstack/react-query';
 import { preloadGoLive } from '@/lib/go-live-preload';
 import { useGlobalDropZone } from '@/hooks/use-global-drop-zone';
 import { openStageModal } from '@/contexts/StageContext';
@@ -93,7 +93,9 @@ function useCreateMenu() {
     else if (kind === 'status') setStatusNonce(n => n + 1);
   };
 
-  const queryClient = useQueryClient();
+  // Optional: a bare render (tests, previews) has no query client, and the
+  // warm-up is only a head start, so it simply skips the prefetch there.
+  const queryClient = useContext(QueryClientContext);
   const warmLive = () => preloadGoLive(queryClient, walletAddress);
 
   // Desktop drops the menu under the button that opened it.
