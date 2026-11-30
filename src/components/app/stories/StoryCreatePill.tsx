@@ -101,6 +101,9 @@ function useCreateMenu() {
   // Desktop drops the menu under the button that opened it.
   const openMenu = (from: HTMLElement | null, align: 'left' | 'right' = 'right') => {
     warmLive();
+    // The Moment creator is its own chunk now (not warmed with the viewer):
+    // start it while the menu is open so picking Moment opens at once.
+    void import('./StoriesHost').then(m => m.loadStoryCreator()).catch(() => {});
     const r = from?.getBoundingClientRect();
     if (r) setAnchor(align === 'right'
       ? { top: r.bottom + 8, right: Math.max(12, window.innerWidth - r.right) }
