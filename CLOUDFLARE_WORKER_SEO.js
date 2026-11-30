@@ -3133,12 +3133,12 @@ function shortsOf(rows, max = 12) {
     .slice(0, max);
 }
 
-async function sectionLiveHtml(key) {
-  if (key === 'videos') return postListHtml('Latest videos', await fetchFeedRows('postType=video'));
-  if (key === 'images') return postListHtml('Latest images', await fetchFeedRows('postType=feed-images'));
-  if (key === 'shorts') return postListHtml('Latest shorts', shortsOf(await fetchFeedRows('postType=video', 100)));
-  if (key === 'explore') return postListHtml('Latest on Riftn', await fetchFeedRows(''));
-  if (key === 'music') return postListHtml('Latest tracks', await fetchFeedRows('postType=feed-audio'));
+async function sectionLiveHtml(key, rowsOf = fetchFeedRows) {
+  if (key === 'videos') return postListHtml('Latest videos', await rowsOf('postType=video'));
+  if (key === 'images') return postListHtml('Latest images', await rowsOf('postType=feed-images'));
+  if (key === 'shorts') return postListHtml('Latest shorts', shortsOf(await rowsOf('postType=video', 100)));
+  if (key === 'explore') return postListHtml('Latest on Riftn', await rowsOf(''));
+  if (key === 'music') return postListHtml('Latest tracks', await rowsOf('postType=feed-audio'));
   return '';
 }
 
@@ -6888,6 +6888,91 @@ function ssrCachePut(ctx, key, resp) {
   }
 }
 
+/**
+ * API reads a browser's page waits on, held at the edge.
+ *
+ * /explore, /videos and /shorts list the feed, and a profile or article link
+ * is checked for existing, and each of those asked api.dehub.io before the
+ * first byte of the page left, on every visit, from every colo. Measured Nov
+ * 2026 with a browser's headers: /shorts sent nothing for 4 to 6 seconds
+ * anywhere in the world, /explore for 1 to 2, and a profile link for 0.4 s in
+ * London, 1.3 s in Mumbai and 2.8 s in Sydney, because the one API box is in
+ * London.
+ *
+ * So the answer is kept in `caches.default`. A fresh copy answers without
+ * asking; a stale one answers at once while the read is repeated behind it;
+ * and with nothing held a browser waits `waitMs` at most, then gets its page
+ * without the answer while the read finishes behind it for the next visitor.
+ *
+ * `load` resolves to the value, or `undefined` when it could not be read,
+ * which is never stored. `freshSeconds` and `keepSeconds` may be functions of
+ * the value, so an answer that can flip (a handle nobody has taken yet) is
+ * held only briefly.
+ */
+const EDGE_READ_FRESH_SECONDS = 300;
+const EDGE_READ_KEEP_SECONDS = 86400;
+const EDGE_READ_AT_HEADER = 'x-dh-read-at';
+/** Longest a browser's page is held for a list it can do without. */
+const BROWSER_LIST_WAIT_MS = 300;
+/** Longest a browser's page is held for an "is it there?" check. */
+const BROWSER_CHECK_WAIT_MS = 500;
+const secondsFor = (setting, value) => (typeof setting === 'function' ? setting(value) : setting);
+/** An answer that says "not there" is rechecked within a minute and never served stale. */
+const NOT_THERE_SECONDS = 60;
+
+/**
+ * @template T
+ * @param {{ waitUntil?: (p: Promise<unknown>) => void } | undefined} ctx
+ * @param {string} name
+ * @param {() => Promise<T | undefined>} load
+ * @param {{ freshSeconds?: number | ((value: T) => number), keepSeconds?: number | ((value: T) => number), waitMs?: number }} [hold]
+ * @returns {Promise<T | undefined>}
+ */
+export async function edgeHeldRead(ctx, name, load, hold = {}) {
+  const { freshSeconds = EDGE_READ_FRESH_SECONDS, keepSeconds = EDGE_READ_KEEP_SECONDS, waitMs = 0 } = hold;
+  const cache = typeof caches !== 'undefined' && caches.default ? caches.default : null;
+  const key = new Request(`${APP_URL}/__edge-read/${encodeURIComponent(name)}`, { method: 'GET' });
+  let held;
+  let ageSeconds = Infinity;
+  let hit = false;
+  if (cache) {
+    try {
+      const stored = await cache.match(key);
+      if (stored) {
+        held = (await stored.json()).value;
+        ageSeconds = (Date.now() - Number(stored.headers.get(EDGE_READ_AT_HEADER))) / 1000;
+        hit = Number.isFinite(ageSeconds);
+      }
+    } catch {
+      hit = false;
+    }
+  }
+  if (hit && ageSeconds < secondsFor(freshSeconds, held)) return held;
+
+  const read = (async () => {
+    const value = await load();
+    const keep = value === undefined ? 0 : secondsFor(keepSeconds, value);
+    if (cache && keep > 0) {
+      await cache.put(key, new Response(JSON.stringify({ value }), {
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': `public, s-maxage=${keep}`,
+          [EDGE_READ_AT_HEADER]: String(Date.now()),
+        },
+      }));
+    }
+    return value;
+  })().catch((e) => {
+    console.error(`[Edge] held read ${name} failed:`, e);
+    return undefined;
+  });
+  if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(read);
+
+  if (hit) return held;
+  if (!(waitMs > 0)) return read;
+  return Promise.race([read, new Promise((resolve) => setTimeout(() => resolve(undefined), waitMs))]);
+}
+
 // The standby copy of riftn.com on the DigitalOcean server (ops/STANDBY.md)
 // needs its own certificate so it can take over if Cloudflare goes down.
 // Let's Encrypt checks riftn.com/.well-known/acme-challenge/<token>, which
@@ -8041,6 +8126,14 @@ async function handleRequest(request, env, ctx) {
   const userAgent = request.headers.get('User-Agent') || '';
   const forceApp = url.searchParams.get(APP_ESCAPE_PARAM) === '1';
   const isBot = !forceApp && isCrawlerUa(userAgent);
+  // The feed rows a section page lists. Held at the edge, and a browser's
+  // page never waits long for them: a miss costs the list, never the page.
+  const heldFeedRows = async (query, limit = 12) => (await edgeHeldRead(
+    ctx,
+    `feed:${limit}:${query}`,
+    async () => (await fetchFeedRowsOrNull(query, limit)) ?? undefined,
+    { waitMs: isBot ? 0 : BROWSER_LIST_WAIT_MS },
+  )) || [];
 
   // The two ways an entity page can come up empty. A row that does not exist
   // is a 404 — answering 200 with the generic card minted an indexable
@@ -8086,15 +8179,34 @@ async function handleRequest(request, env, ctx) {
   // /app/post/x, /username, etc.). The React SPA handles all routing itself.
   if (!isBot && !browserPublicDocument) {
     if (!forceApp && request.method === 'GET' && request.headers.get('Accept')?.includes('text/html')) {
+      // Both checks are held at the edge (see edgeHeldRead): asked fresh on
+      // every visit, they put a round trip to the API in front of every
+      // profile and article link.
+      const checkHold = {
+        freshSeconds: (there) => (there ? 600 : NOT_THERE_SECONDS),
+        keepSeconds: (there) => (there ? EDGE_READ_KEEP_SECONDS : NOT_THERE_SECONDS),
+        waitMs: BROWSER_CHECK_WAIT_MS,
+      };
       const slug = articleSlugOf(pathname);
-      if (slug && await resolveArticleSlugTokenId(slug, 1200) === null) return entityNotFound();
+      if (slug) {
+        const there = await edgeHeldRead(ctx, `article:${slug.toLowerCase()}`, async () => {
+          const id = await resolveArticleSlugTokenId(slug, 1200);
+          return id === undefined ? undefined : id !== null;
+        }, checkHold);
+        if (there === false) return entityNotFound();
+      }
       const segment = pathname.split('/').filter(Boolean);
       if (segment.length === 1 && couldBeProfileSegment(segment[0], SYSTEM_ROUTES)) {
         const handle = segment[0].replace(/^(?:@|%40)/i, '');
-        const result = await fetch(DEHUB_API + '/account_info/' + encodeURIComponent(handle), {
-          signal: AbortSignal.timeout(1500),
-        }).catch(() => null);
-        if (result?.status === 404) return entityNotFound();
+        const there = await edgeHeldRead(ctx, `profile:${handle.toLowerCase()}`, async () => {
+          const result = await fetch(DEHUB_API + '/account_info/' + encodeURIComponent(handle), {
+            signal: AbortSignal.timeout(1500),
+          }).catch(() => null);
+          if (result?.body) result.body.cancel().catch(() => {});
+          if (result?.status === 404) return false;
+          return result?.ok ? true : undefined;
+        }, checkHold);
+        if (there === false) return entityNotFound();
       }
     }
     // These URLs serve different bodies per UA; without Vary a fronting CDN
@@ -8259,7 +8371,7 @@ async function handleRequest(request, env, ctx) {
     // costs the list, never the page (see sectionLiveHtml).
     const html = injectBeforeCta(
       buildSectionHtml(sectionKey, SECTION_PAGES[sectionKey]),
-      await sectionLiveHtml(sectionKey),
+      await sectionLiveHtml(sectionKey, heldFeedRows),
     );
     return guard(new Response(html, {
       status: 200,
@@ -8355,7 +8467,7 @@ async function handleRequest(request, env, ctx) {
     // Same for the music page: the latest tracks, from the same feed the
     // app's music lane reads.
     if (sectionKey === 'music') {
-      html = injectBeforeCta(html, await sectionLiveHtml('music'));
+      html = injectBeforeCta(html, await sectionLiveHtml('music', heldFeedRows));
     }
     // The localised variant when ?hl= names a language this page is served
     // in, otherwise the English page with its hreflang cluster (see

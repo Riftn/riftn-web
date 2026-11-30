@@ -1,7 +1,6 @@
-import { cdnImageSource, markImageTransformsDown } from './media-url';
+import { IMAGE_TRANSFORM_ORIGIN, cdnImageSource, isImageTransformUrl, markImageTransformsDown } from './media-url';
 
-const TRANSFORM_PREFIX = 'https://dehub.io/cdn-cgi/image/';
-/** One failure can be a single missing file; this many means dehub.io itself is out of reach. */
+/** One failure can be a single missing file; this many means the transform host itself is out of reach. */
 const FAILURES_BEFORE_SWITCH = 3;
 
 const PROBE_TIMEOUT_MS = 6000;
@@ -12,7 +11,7 @@ let failures = 0;
 
 function loadOriginal(img: HTMLImageElement): void {
   const current = img.currentSrc || img.src;
-  if (!current.startsWith(TRANSFORM_PREFIX)) return;
+  if (!isImageTransformUrl(current)) return;
   const original = cdnImageSource(current);
   if (!original || original === current) return;
   // srcset wins over src, so it has to go or the browser keeps asking for a transform.
@@ -44,7 +43,7 @@ export function installImageOriginFallback(): void {
     const img = event.target;
     if (!(img instanceof HTMLImageElement)) return;
     img.setAttribute(FAILED_ATTRIBUTE, '');
-    if (!(img.currentSrc || img.src).startsWith(TRANSFORM_PREFIX)) return;
+    if (!isImageTransformUrl(img.currentSrc || img.src)) return;
     loadOriginal(img);
     failures += 1;
     if (failures === FAILURES_BEFORE_SWITCH) switchAll();
@@ -54,7 +53,7 @@ export function installImageOriginFallback(): void {
   if (typeof fetch !== 'function' || typeof AbortController === 'undefined') return;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
-  fetch('https://dehub.io/cdn-cgi/trace', { cache: 'no-store', mode: 'no-cors', signal: controller.signal })
+  fetch(`${IMAGE_TRANSFORM_ORIGIN}/cdn-cgi/trace`, { cache: 'no-store', mode: 'no-cors', signal: controller.signal })
     .then(() => undefined, switchAll)
     .finally(() => clearTimeout(timer));
 }

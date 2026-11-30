@@ -204,8 +204,8 @@ describe('profile wallet', () => {
 
 describe('wiring', () => {
   it('feeds the section pages, the music page, the post page and the profile page', () => {
-    expect(WORKER).toContain('await sectionLiveHtml(sectionKey)');
-    expect(WORKER).toContain("await sectionLiveHtml('music')");
+    expect(WORKER).toContain('await sectionLiveHtml(sectionKey, heldFeedRows)');
+    expect(WORKER).toContain("await sectionLiveHtml('music', heldFeedRows)");
     expect(WORKER).toContain('postListHtml(\'Recent posts\', rows || []');
     expect(WORKER).toContain('commentsHtml(record)');
   });
