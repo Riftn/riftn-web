@@ -21,7 +21,7 @@ const FLUKE_LOBE = 'M1.2 3.4 11.6 9V18.9H9.4C9.6 15.6 8.7 13.4 6.2 12.5 3 11.4 1
 const FLUKE_WATER = 'M2.8 18.9H22V20.2A.8.8 0 0 1 21.2 21H2V19.7A.8.8 0 0 1 2.8 18.9Z';
 export function FlukeIcon({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={`shrink-0 ${className ?? ''}`}>
       <path d={FLUKE_LOBE} />
       <path d={FLUKE_LOBE} transform="matrix(-1 0 0 1 24 0)" />
       <path d={FLUKE_WATER} />
