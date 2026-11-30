@@ -51,6 +51,10 @@ const SESSION_KEYS = [
   // derives to. Left behind, it would offer the outgoing account's deposit
   // address to the incoming one.
   'dehub_solana_address',
+  // Set while this session is a team member acting on someone's account
+  // (see lib/team-session.ts). Travels with the session so switching away and
+  // back keeps it, and is wiped with everything else on a switch.
+  'dehub_team_session',
 ] as const;
 
 /** Same prefixes wagmi.ts clears on disconnect — kept in step with it. */
@@ -94,6 +98,30 @@ export interface StoredProfile {
   lastActiveAt: number;
   /** Null once the session is gone — switching to it asks for sign-in again. */
   session: StoredProfileSession | null;
+  /**
+   * Set when this row is a team session: the signed-in member (`actor`)
+   * running `address`, someone else's account. Never counts toward the
+   * device's profile allowance, and cannot be signed back into from the
+   * sheet: it is re-opened from Settings, Team.
+   */
+  team?: { owner: string; actor: string; actorUsername?: string | null } | null;
+}
+
+/** The team session the live keys belong to, when they are one. */
+export function readLiveTeamSession(): { owner: string; actor: string; actorUsername?: string | null; ownerUsername?: string | null; perms?: Record<string, boolean> } | null {
+  try {
+    const raw = localStorage.getItem('dehub_team_session');
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (typeof parsed?.owner !== 'string' || typeof parsed?.actor !== 'string') return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function teamProfileId(owner: string, actor: string): string {
+  return `team:${owner.toLowerCase()}:${actor.toLowerCase()}`;
 }
 
 function readStore(): StoredProfile[] {
@@ -148,6 +176,8 @@ function currentIdentity(): { id: string; uid: string | null; address: string } 
     uid = localStorage.getItem('dehub_supabase_uid');
   } catch { /* ignore */ }
   if (!address) return null;
+  const team = readLiveTeamSession();
+  if (team) return { id: teamProfileId(team.owner, team.actor), uid: null, address };
   return { id: uid ?? `addr:${address.toLowerCase()}`, uid, address };
 }
 
@@ -159,11 +189,12 @@ export function currentProfileId(): string | null {
 function withoutStaleDuplicates(profiles: StoredProfile[]): StoredProfile[] {
   const newest = new Map<string, StoredProfile>();
   for (const p of profiles) {
-    const key = p.address.toLowerCase();
+    // A team row shares its address with the owner's own account; both may be saved.
+    const key = p.team ? p.id : p.address.toLowerCase();
     const seen = newest.get(key);
     if (!seen || p.addedAt > seen.addedAt) newest.set(key, p);
   }
-  return profiles.filter((p) => newest.get(p.address.toLowerCase()) === p);
+  return profiles.filter((p) => newest.get(p.team ? p.id : p.address.toLowerCase()) === p);
 }
 
 export function listProfiles(): StoredProfile[] {
@@ -218,7 +249,8 @@ export function profileAllowance(
 
 /** True when another account can still be saved on this device. */
 export function canAddProfile(profiles: StoredProfile[] = readStore(), liveBadgeBalance?: number): boolean {
-  return profiles.length < profileAllowance(profiles, liveBadgeBalance).maxProfiles;
+  const own = profiles.filter((p) => !p.team);
+  return own.length < profileAllowance(own, liveBadgeBalance).maxProfiles;
 }
 
 export function getProfile(id: string): StoredProfile | null {
@@ -342,7 +374,7 @@ let switchGuarded = false;
  * false when an adoption was refused because the device is at its badge
  * allowance — the caller has UI to answer that with.
  */
-function snapshotSession(adopt: boolean): boolean {
+function snapshotSession(adopt: boolean, forceAdopt = false): boolean {
   if (switchGuarded) return false;
   const identity = currentIdentity();
   // A half-established flow (cleared wallet, no token yet) is not a profile.
@@ -357,7 +389,9 @@ function snapshotSession(adopt: boolean): boolean {
   // Adding a NEW profile is what the allowance gates; refreshing a row that is
   // already saved never is, or a tier drop would start silently starving the
   // snapshots that keep the other profiles switchable.
-  if (adopt && existingIndex < 0 && profiles.length >= profileAllowance(profiles).maxProfiles) {
+  const liveTeam = readLiveTeamSession();
+  const own = profiles.filter((p) => !p.team);
+  if (adopt && existingIndex < 0 && !liveTeam && !forceAdopt && own.length >= profileAllowance(own).maxProfiles) {
     return false;
   }
 
@@ -391,6 +425,9 @@ function snapshotSession(adopt: boolean): boolean {
     source,
     addedAt: existing?.addedAt ?? now,
     lastActiveAt: now,
+    team: liveTeam
+      ? { owner: liveTeam.owner, actor: liveTeam.actor, actorUsername: liveTeam.actorUsername ?? null }
+      : null,
     session: {
       tokens,
       wagmiKeys: readWagmiKeys(),
@@ -481,6 +518,56 @@ export function stageIncomingIdentity(options?: {
   if (!options?.keepSupabaseSession) wipeSupabaseStorageKeys();
   localStorage.removeItem(SUPA_LOGIN_PENDING_KEY);
   localStorage.removeItem(SUPA_LOGIN_PENDING_AT_KEY);
+}
+
+/**
+ * Save a team session as a profile row so AuthProvider's ordinary switch can
+ * open it: the member's own account is saved first (always, past the badge
+ * allowance) so switching back is one tap. Returns the row's id.
+ */
+export function stageTeamProfile(input: {
+  owner: string;
+  actor: string;
+  actorUsername?: string | null;
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+  perms: Record<string, boolean>;
+  account: { username?: string | null; displayName?: string | null; avatarImageUrl?: string | null; coverImageUrl?: string | null; address?: string };
+}): string {
+  snapshotSession(true, true);
+  const owner = input.owner.toLowerCase();
+  const actor = input.actor.toLowerCase();
+  const id = teamProfileId(owner, actor);
+  const now = Date.now();
+  const user = { ...input.account, address: owner };
+  const profiles = readStore().filter((p) => p.id !== id);
+  profiles.push({
+    id,
+    uid: null,
+    address: owner,
+    name: profileName(input.account.displayName, user as CachedUser),
+    username: profileName(input.account.username, user as CachedUser),
+    avatarPath: input.account.avatarImageUrl ?? null,
+    source: null,
+    addedAt: now,
+    lastActiveAt: now,
+    team: { owner, actor, actorUsername: input.actorUsername ?? null },
+    session: {
+      tokens: {
+        dehub_token: input.accessToken,
+        dehub_refresh_token: input.refreshToken,
+        dehub_token_expires_at: String(now + input.expiresIn * 1000),
+        dehub_token_timestamp: String(now),
+        dehub_wallet: owner,
+        dehub_user: JSON.stringify(user),
+        dehub_team_session: JSON.stringify({ owner, actor, actorUsername: input.actorUsername ?? null, ownerUsername: input.account.username ?? null, perms: input.perms }),
+      },
+      wagmiKeys: {},
+    },
+  });
+  writeStore(profiles);
+  return id;
 }
 
 let trackingStarted = false;
