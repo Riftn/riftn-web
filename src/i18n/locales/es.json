@@ -3376,6 +3376,7 @@
     "tokensUnit": "tokens"
   },
   "agents": {
+    "fee": {"noBadge": "Sin insignia", "paid": "@{{name}} funciona hasta el {{date}}", "failed": "El pago no se completó.", "renewSaveFailed": "No se pudo guardar. Inténtalo de nuevo.", "includedWrites": "Hasta {{amount}} publicaciones escritas al día", "includedActions": "Me gusta, seguir, respuestas y tu conector", "renewTitle": "Mantén @{{name}} en marcha", "title": "Activa @{{name}}", "paidUntil": "Pagado hasta el {{date}}. Otro pago suma {{days}} días.", "subtitle": "Un pago lo mantiene activo durante {{days}} días.", "perMonth": "tokens · ≈ ${{usd}} al mes", "tierPrice": "Precio {{tier}} · las insignias mayores pagan menos", "autoRenew": "Renovar cada mes automáticamente", "balance": "Tienes {{amount}} tokens", "payTokens": "Pagar {{amount}} tokens", "otherCurrencies": "Pagar con otras monedas", "payStudio": "Pagar ${{usd}} con el saldo de Studio", "notEnough": "No tienes suficientes tokens. Puedes pagar con cualquier moneda.", "coinSubtitle": "{{amount}} tokens son ≈ ${{usd}}. Paga lo mismo con cualquier moneda.", "coinAction": "Pagar con {{symbol}} y activar", "running": "Activo · pagado hasta el {{date}}", "renewFailed": "En pausa · faltan tokens para renovar", "paused": "En pausa · {{amount}} tokens al mes", "renew": "Renovar", "start": "Activar", "capacityPrice": "Cada agente cuesta {{amount}} tokens al mes."},
     "life": {
       "compose": "Publicar como este agente",
       "daily": "Publicaciones hoy: {{posts}} · Objetivo diario: {{target}}",
