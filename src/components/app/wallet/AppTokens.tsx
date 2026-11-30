@@ -318,7 +318,7 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
         <div className="space-y-4">
           <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-center">
             {recipient.avatarImageUrl && <img src={recipient.avatarImageUrl} alt="" className="mx-auto mb-2 h-10 w-10 rounded-full object-cover" />}
-            <p className="text-3xl font-semibold tabular-nums">{fmt(amount)} <span className="text-lg">{tokenSymbol}</span></p>
+            <p className="text-3xl font-semibold tabular-nums text-white">{fmt(amount)} <span className="text-lg">{tokenSymbol}</span></p>
             <p className="mt-1 break-words text-sm text-zinc-400">{recipient.displayName || personName(recipient)}{recipient.displayName && recipient.username ? ' · ' + personName(recipient) : ''}</p>
           </div>
           {note.trim() && <p className="break-words text-sm text-zinc-400">{note.trim()}</p>}
@@ -342,7 +342,7 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
             <Check className="h-8 w-8" aria-hidden="true" />
           </motion.div>
           <div role="status">
-            <p className="text-3xl font-semibold tabular-nums">{fmt(receipt.amount)} <span className="text-lg">{tokenSymbol}</span></p>
+            <p className="text-3xl font-semibold tabular-nums text-white">{fmt(receipt.amount)} <span className="text-lg">{tokenSymbol}</span></p>
             <p className="mt-1 text-sm text-zinc-400">{t('appTokens.sent', { amount: fmt(receipt.amount), name: personName(receipt.to) })}</p>
           </div>
           <p className="text-sm text-zinc-400">{t('appTokens.available', { amount: fmt(receipt.balance) })}</p>
