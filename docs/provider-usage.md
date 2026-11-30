@@ -77,6 +77,15 @@ The existing response retains `creditsExhausted: false` and adds
 server behavior. Deploy `auto-categorize` with its checked-in shared modules;
 a frontend publication does not deploy it. Other completion routes are unchanged.
 
+When the text tiers are out of quota for the day, a text request from
+categorization also tries the image model (it has its own quota); no other
+caller gets that. The model is shown the 250 most used categories, not all of
+them, and at most 4,000 characters of transcript. A post no model could read is
+reported to the API (`/internal/categorize/failed`) and steps out of the queue
+for 30 minutes, doubling up to a day, so one stuck post no longer stops a run.
+The admin panel's "AI Categorize Missing" button runs this same pass through
+`POST /api/admin/categorize/run` instead of its old paid copy.
+
 These calls still use hosted compute and the configured providers' quotas.
 This removes categorization's paid completion fallback, not its Cloud hosting.
 Reference: [Groq vision and tool use](https://console.groq.com/docs/vision).

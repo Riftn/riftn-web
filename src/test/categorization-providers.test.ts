@@ -77,8 +77,24 @@ it('does not send private transcripts to training providers when Groq fails', as
   const { classify, CategorizationUnavailable } = await import('../../supabase/functions/_shared/categorize');
   await expect(classify({ ...input, transcript: 'Private lecture', transcriptPublic: false }))
     .rejects.toBeInstanceOf(CategorizationUnavailable);
-  expect(requests).toHaveLength(2);
+  expect(requests).toHaveLength(3);
   expect(requests.every(r => r.url.includes('api.groq.com'))).toBe(true);
+});
+
+it('keeps categorizing text posts on the image model once the text tiers are spent', async () => {
+  answer = body => body.model.startsWith('openai/') ? new Response(null, { status: 429 }) : completion(body.model);
+  const { classify } = await import('../../supabase/functions/_shared/categorize');
+  const result = await classify(input);
+  expect(result.categories).toEqual(['Science']);
+  expect(result.model).toBe('qwen/qwen3.8-27b');
+  expect(typeof requests.at(-1)!.body.messages[1].content).toBe('string');
+});
+
+it('does not give other text callers the image model', async () => {
+  answer = () => new Response(null, { status: 429 });
+  const { tryFree } = await import('../../supabase/functions/_shared/free-models');
+  expect(await tryFree({ messages: [{ role: 'user', content: 'hello' }] })).toBeNull();
+  expect(requests.some(r => r.body.model === 'qwen/qwen3.8-27b')).toBe(false);
 });
 
 it('allows public transcript fallback to the existing training tier', async () => {
