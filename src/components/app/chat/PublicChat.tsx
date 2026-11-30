@@ -30,6 +30,7 @@ import { CreateTopicRoomModal } from './CreateTopicRoomModal';
 import { usePublicChatDelete } from './PublicChatDeleteDialog';
 import { useHiddenLines } from '@/lib/public-chat-hidden';
 import { RoomSettingsModal } from './RoomSettingsModal';
+import { CommunityMuteNotice, isCommunityMuted } from './CommunityMuteNotice';
 import { useLiveChatRooms, useLiveChatMessages, useLiveChatRoomDetails, useLiveChatPresence, type SupabaseLiveChatMessage } from '@/hooks/use-livechat';
 import { getMediaUrl, banLiveChatUser, unbanLiveChatUser, uploadChatImage, uploadLiveChatVoice, pinLiveChatMessage, unpinLiveChatMessage, type LiveChatRoom } from '@/lib/api/dehub';
 import { getNFTInfo } from '@/lib/api/dehub/feed';
@@ -126,6 +127,8 @@ function toLocalMessage(msg: SupabaseLiveChatMessage): Message {
     clientKey: msg.client_key,
     sendState: msg.send_state,
     reactions: msg.reactions,
+    downvotes: msg.downvotes,
+    downvoted: msg.downvoted,
     replyTo: msg.reply_to ? {
       id: msg.reply_to.id,
       content: msg.reply_to.content,
@@ -249,6 +252,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
 
   const {
     messages: apiMessages, isLoading: messagesLoading, historyError, isBanned,
+    staff, communityMute, toggleDownvote,
     send, retrySend, discardSend, addReaction, removeReaction, editMessage, deleteMessage, refetch,
     hasOlder, loadingOlder, loadOlder, signInWall,
     hasNewer, jumpTo, loadNewer, backToLatest,
@@ -848,6 +852,9 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
         replying={!!replyTo && replyTo.id === message.id}
         onTogglePin={isModerator ? handleTogglePin : undefined}
         isPinned={pinnedMessage?.id === message.id}
+        onDownvote={selectedRoomId === 'global' && !staff.includes(message.userId.toLowerCase())
+          ? (isAuthenticated ? toggleDownvote : promptSignIn)
+          : undefined}
       />
       )
       );
@@ -859,7 +866,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
           {row}
         </Fragment>
       );
-    }), [filteredMessages, buyBotHidden, hideBuyBot, isModerator, roomDetails?.moderators, walletAddress, handleBanUser, canBanSender, handleUnbanUser, handleDeleteMessage, handleEditMessage, isAuthenticated, addReaction, promptSignIn, removeReaction, handleReply, handleReplyPress, retrySend, discardSend, handleSeeMessages, handleCopyLink, replyTo, handleTogglePin, pinnedMessage?.id, unreadAnchor, selectedRoomId]);
+    }), [filteredMessages, buyBotHidden, hideBuyBot, isModerator, roomDetails?.moderators, walletAddress, handleBanUser, canBanSender, handleUnbanUser, handleDeleteMessage, handleEditMessage, isAuthenticated, addReaction, promptSignIn, removeReaction, handleReply, handleReplyPress, retrySend, discardSend, handleSeeMessages, handleCopyLink, replyTo, handleTogglePin, pinnedMessage?.id, unreadAnchor, selectedRoomId, staff, toggleDownvote]);
 
   return (
     <div data-page-bento data-bento-flat className="flex flex-col h-full overflow-hidden overflow-x-hidden">
@@ -1230,6 +1237,9 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
         {pendingShareId && (!sharedLiveUrl || !selectedRoomId) && (
           <p role="status" className="px-4 py-2 text-sm text-zinc-400">{t('common.loading')}</p>
         )}
+        {selectedRoomId === 'global' && isCommunityMuted(communityMute) ? (
+          <CommunityMuteNotice mute={communityMute} className="m-3" />
+        ) : (
         <ChatInput
         voiceMaxDuration={29}
           onSendMessage={handleSendMessage}
@@ -1241,6 +1251,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
           incomingLink={selectedRoomId && selectedRoomId === rooms[0]?.id ? sharedLiveUrl : undefined}
           onIncomingLinkApplied={clearSharedLive}
         />
+        )}
       </div>
 
       {/* Modals */}

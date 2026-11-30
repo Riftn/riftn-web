@@ -315,6 +315,11 @@ export function onRoomJoined(roomId: string | undefined, cb: (data: {
   staff?: string[];
   isBanned: boolean;
   canSendMessages: boolean;
+  /** Public Chat: downvotes that hide a line. */
+  downvotesToHide?: number;
+  /** Public Chat: the community voted one of your lines out; you can't post until then. */
+  communityMutedUntil?: string;
+  communityMuteMessage?: string;
 }) => void): () => void {
   return subscribe(roomId, ['roomJoined', 'livechat:roomJoined'], cb);
 }
@@ -405,6 +410,38 @@ export function emitRemoveReaction(roomId: string, messageId: string, emoji: str
   const payload = { roomId: key, room_id: key, messageId, emoji };
   s.emit('removeReaction', payload);
   s.emit('livechat:removeReaction', withToken(payload));
+}
+
+/** Public Chat: downvote someone else's line, or take your downvote back. */
+export function emitDownvote(roomId: string, messageId: string, on: boolean) {
+  getSocket(keyOf(roomId)).emit('livechat:downvote', withToken({ messageId, on }));
+}
+
+/** A line's downvote count changed. `downvoted` is only on your own vote's echo. */
+export function onDownvoteUpdated(
+  roomId: string | undefined,
+  cb: (data: { messageId: string; downvotes: number; downvoted?: boolean }) => void,
+): () => void {
+  return subscribe(roomId, ['livechat:downvoteUpdated'], (data: any) => {
+    const messageId = String(data?.messageId || '');
+    if (!messageId) return;
+    cb({
+      messageId,
+      downvotes: Math.max(0, Number(data?.downvotes) || 0),
+      ...(typeof data?.downvoted === 'boolean' && { downvoted: data.downvoted }),
+    });
+  });
+}
+
+/** The community voted one of your lines out of Public Chat. */
+export function onCommunityMuted(
+  roomId: string | undefined,
+  cb: (data: { until: string; message?: string }) => void,
+): () => void {
+  return subscribe(roomId, ['livechat:communityMuted'], (data: any) => {
+    if (!data?.until) return;
+    cb({ until: String(data.until), message: typeof data.message === 'string' ? data.message : undefined });
+  });
 }
 
 /** Typing indicator */
