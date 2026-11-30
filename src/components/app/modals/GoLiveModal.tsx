@@ -565,6 +565,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream }: G
    */
   const isMobile = useIsMobile();
   const liveFullScreen = isMobile && step === 'broadcasting';
+  const desktopBroadcast = !isMobile && step === 'broadcasting';
 
   /** Published plans only — an unpublished plan gates a stream nobody can open. */
   const { planIds: myPlanIds } = useCreatorPlansLite(walletAddress);
@@ -1207,9 +1208,12 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream }: G
     // explicit cancel.
     <Drawer open={isOpen} onOpenChange={handleDismiss} dismissible={!isLoading}>
       <DrawerContent
-        column
+        // On a computer the broadcast takes a wide window of its own (picture
+        // plus the chat / boards column) instead of the feed column.
+        column={!desktopBroadcast}
         glass
         className={cn(
+          desktopBroadcast && 'md:inset-x-0 md:mx-auto md:w-[min(1120px,calc(100vw-3rem))]',
           // Broadcasting from a phone takes the whole device. The sheet's own
           // chrome — height cap, padding, title bar — is what turned a portrait
           // camera into a wide strip with two thirds of the screen given over

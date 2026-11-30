@@ -48,8 +48,12 @@ export function useStudioScrollSpy(onGroup: (id: StudioGroupId) => void) {
         if (el && el.getBoundingClientRect().top <= line) current = id;
       }
       // At the very bottom the last group may be too short to reach the line.
-      const box = scroller instanceof Element ? scroller : document.scrollingElement;
-      if (box && box.scrollHeight > box.clientHeight && box.scrollTop + box.clientHeight >= box.scrollHeight - 4) {
+      // Only the scroller that holds the groups counts: side panels (the chat
+      // rail scrolls itself to its newest message on load) used to land here
+      // and light up the last tab before the creator had scrolled at all.
+      const first = groupEl(STUDIO_GROUPS[0]);
+      const box = scroller instanceof Element && first && scroller.contains(first) ? scroller : document.scrollingElement;
+      if (box && box.scrollTop > 0 && box.scrollHeight > box.clientHeight && box.scrollTop + box.clientHeight >= box.scrollHeight - 4) {
         current = STUDIO_GROUPS[STUDIO_GROUPS.length - 1];
       }
       if (current !== last.current) {

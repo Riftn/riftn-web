@@ -834,10 +834,14 @@ export function PostActionBar({
           // again — the composer already has them, and the mint provisions the
           // stream, so going live is just posting a live post.
           onClick={onPost}
+          data-golive-cta={isLive ? '' : undefined}
+          data-scheduled={isLive && isScheduled ? '' : undefined}
+          data-contrast-solid={isLive ? '' : undefined}
           aria-label={isScheduled ? _copy("copy.f4830a1dae29", { defaultValue: "Schedule" }) : isLive ? _copy("copy.9e28dbaeb7ac", { defaultValue: "Go Live" }) : _copy("copy.a5554622c655", { defaultValue: "Post" })}
           disabled={(!canPost && !isLive) || isPosting}
           className={cn(
             "rounded-xl px-3 h-8 sm:px-4 font-semibold disabled:opacity-50 text-sm",
+            isLive && "min-w-[6.5rem] disabled:opacity-80",
             isLive && !isScheduled
               ? "bg-red-500 text-white hover:bg-red-600" 
               : isScheduled
@@ -845,14 +849,22 @@ export function PostActionBar({
                 : "bg-white text-black hover:bg-zinc-200"
           )}
         >
-          {isPosting ? (
+          {isLive ? (
+            // Live keeps its icon + words on every screen and never changes
+            // width while the stream is being set up: the spinner takes the
+            // icon's place instead of collapsing the button.
+            <span className="flex items-center gap-1.5">
+              {isPosting ? <Loader2 className="w-4 h-4 animate-spin" /> : isScheduled ? <Calendar className="w-4 h-4" /> : <Radio className="w-4 h-4" />}
+              <span>{isScheduled ? _copy("copy.f4830a1dae29", { defaultValue: "Schedule" }) : _copy("copy.9e28dbaeb7ac", { defaultValue: "Go Live" })}</span>
+            </span>
+          ) : isPosting ? (
             <Loader2 className="w-4 h-4 animate-spin" />
           ) : (
             <>
               <span className="hidden sm:inline">
-                {isScheduled ? _copy("copy.f4830a1dae29", { defaultValue: "Schedule" }) : isLive ? _copy("copy.9e28dbaeb7ac", { defaultValue: "Go Live" }) : _copy("copy.a5554622c655", { defaultValue: "Post" })}
+                {isScheduled ? _copy("copy.f4830a1dae29", { defaultValue: "Schedule" }) : _copy("copy.a5554622c655", { defaultValue: "Post" })}
               </span>
-              {isScheduled ? <Calendar className="w-4 h-4 sm:hidden" /> : isLive ? <Radio className="w-4 h-4 sm:hidden" /> : <Send className="w-4 h-4 sm:hidden" />}
+              {isScheduled ? <Calendar className="w-4 h-4 sm:hidden" /> : <Send className="w-4 h-4 sm:hidden" />}
             </>
           )}
         </Button>

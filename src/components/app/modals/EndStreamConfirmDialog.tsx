@@ -31,10 +31,11 @@ export function EndStreamConfirmDialog({
   const { t } = useTranslation();
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="z-[10000]">
+      {/* A solid card: it opens over a moving, often bright, picture. */}
+      <AlertDialogContent className="z-[10000] border-white/10 bg-zinc-950/95 backdrop-blur-xl">
         <AlertDialogHeader>
-          <AlertDialogTitle>{t('goLive.endStreamConfirmTitle')}</AlertDialogTitle>
-          <AlertDialogDescription>
+          <AlertDialogTitle className="text-white">{t('goLive.endStreamConfirmTitle')}</AlertDialogTitle>
+          <AlertDialogDescription className="text-zinc-400">
             {t('goLive.endStreamConfirmBody')}
           </AlertDialogDescription>
         </AlertDialogHeader>
@@ -42,7 +43,8 @@ export function EndStreamConfirmDialog({
           <AlertDialogCancel>{t('goLive.keepStreaming')}</AlertDialogCancel>
           <AlertDialogAction
             onClick={onConfirm}
-            className="bg-red-500/90 text-white hover:bg-red-500"
+            data-golive-end-confirm
+            className="bg-red-600 text-white hover:bg-red-500"
           >
             {t('goLive.endStream')}
           </AlertDialogAction>

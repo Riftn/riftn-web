@@ -54,7 +54,7 @@ function ViewerList({ streamId, address, live }: { streamId: string; address: st
         ) : query.data.viewers.length === 0 ? (
           <p role="status" className="py-4 text-sm text-muted-foreground">{t('liveAudience.noViewersSharing', 'No viewers to show.')}</p>
         ) : (
-          <ul className="divide-y divide-border">
+          <ul className="divide-y divide-white/[0.08]">
             {query.data.viewers.map((viewer) => {
               const name = viewer.displayName || viewer.username || t('liveAudience.unnamedViewer', 'Riftn viewer');
               return (
@@ -64,7 +64,7 @@ function ViewerList({ streamId, address, live }: { streamId: string; address: st
                     <AvatarFallback>{name[0]?.toUpperCase()}</AvatarFallback>
                   </Avatar>
                   <span className="min-w-0">
-                    <span className="block truncate text-sm font-medium">{name}</span>
+                    <span className="block truncate text-sm font-medium text-white">{name}</span>
                     {viewer.username && viewer.username !== name && (
                       <span className="block truncate text-xs text-muted-foreground">@{viewer.username}</span>
                     )}
@@ -76,7 +76,7 @@ function ViewerList({ streamId, address, live }: { streamId: string; address: st
         )}
       </div>
       {(offset > 0 || next != null) && (
-        <div className="flex shrink-0 justify-between gap-2 border-t border-border pt-2">
+        <div className="flex shrink-0 justify-between gap-2 border-t border-white/[0.08] pt-2">
           <Button type="button" size="sm" variant="ghost" disabled={offset === 0}
             onClick={() => setOffsets((pages) => pages.slice(0, -1))}>{t('common.previous', 'Previous')}</Button>
           <Button type="button" size="sm" variant="ghost" disabled={next == null}
@@ -95,7 +95,7 @@ export function BroadcasterViewersSheet({ streamId, open, onOpenChange, live = f
   return (
     <Drawer open={open && !!address} onOpenChange={onOpenChange}>
       <DrawerContent column glass className="max-h-[82dvh] px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <DrawerTitle className="pt-2 text-base font-semibold">
+        <DrawerTitle className="pt-2 text-base font-semibold text-white">
           {live ? t('liveAudience.viewers', 'Viewers') : t('liveAudience.wasHere', 'Was here')}
         </DrawerTitle>
         <DrawerDescription className="pb-3 pt-1 text-sm text-muted-foreground">
