@@ -3080,10 +3080,13 @@ function noindexPage(html) {
  * one either. Only a definite zero counts — an API that did not answer
  * leaves the page as it was.
  */
-function profileHasNoPosts(account, rows) {
+export function profileHasNoPosts(account, rows) {
   if (!account) return false;
-  if (Number(account.uploads) === 0) return true;
-  return Array.isArray(rows) && rows.length === 0;
+  // The posts we just listed win over the account's upload counter, which
+  // lags: profiles with a visible post but uploads 0 were marked noindex
+  // while the profile sitemap offered them to Google.
+  if (Array.isArray(rows)) return rows.length === 0;
+  return Number(account.uploads) === 0;
 }
 
 /**
@@ -4937,6 +4940,25 @@ ${canonicalizePath(pathname) === '/' ? `  <meta name="google-site-verification" 
 const SYSTEM_ROUTES = new Set([
   ...ROUTE_SEGMENTS,
   ...WORKER_ASSET_ROUTES,
+]);
+
+// Fixed paths the edge 301s elsewhere. A user whose handle matches one can't be
+// reached at riftn.com/<handle>, so the profile sitemap leaves them out too
+// (riftn.com/support was listed for @support and answered a redirect).
+const SPA_REDIRECTS = {
+  '/radio': '/music',
+  '/app/radio': '/music',
+  '/mcp': '/connect',
+  '/app/mcp': '/connect',
+  // Short address for the developer hub (App.tsx redirects it the same way).
+  '/developers': '/docs/developers',
+  '/developer': '/docs/developers',
+  // The sign-in help link in the app opens /support.
+  '/support': '/docs/contact',
+};
+export const PROFILE_SITEMAP_SKIP = new Set([
+  ...SYSTEM_ROUTES,
+  ...Object.keys(SPA_REDIRECTS).filter((p) => !p.slice(1).includes('/')).map((p) => p.slice(1)),
 ]);
 
 
@@ -7527,17 +7549,6 @@ async function handleRequest(request, env, ctx) {
   // sees, and /mcp isn't in SYSTEM_ROUTES, so it was read as a username and
   // 404'd. 301 both to where a human actually ends up; the /app twins go too,
   // since canonicalizePath collapses /app/radio onto /radio.
-  const SPA_REDIRECTS = {
-    '/radio': '/music',
-    '/app/radio': '/music',
-    '/mcp': '/connect',
-    '/app/mcp': '/connect',
-    // Short address for the developer hub (App.tsx redirects it the same way).
-    '/developers': '/docs/developers',
-    '/developer': '/docs/developers',
-    // The sign-in help link in the app opens /support.
-    '/support': '/docs/contact',
-  };
   const spaTarget = SPA_REDIRECTS[trimmedPath.toLowerCase()];
   if (spaTarget) return redirect301(`${APP_URL}${spaTarget}`);
 
@@ -7870,7 +7881,7 @@ async function handleRequest(request, env, ctx) {
     const page = Number(profileSitemapMatch[1]) || 1;
     const cached = await cachedSitemap(sitemapRequest, ctx, async () => {
       const meta = await dehubProfileSitemap(page, PROFILE_SITEMAP_PAGE_SIZE);
-      return meta ? sitemapResponse(profileSitemapXml(meta.profiles, SYSTEM_ROUTES)) : null;
+      return meta ? sitemapResponse(profileSitemapXml(meta.profiles, PROFILE_SITEMAP_SKIP)) : null;
     });
     if (cached) return cached;
     console.error(`[Edge] profile sitemap unavailable for ${pathname}, falling back`);
