@@ -28,7 +28,7 @@ export function NewMessageSelector({ open, onOpenChange, onSelectDM, onSelectNot
     onSelectNote && {
       key: 'note',
       icon: Quote,
-      title: t('notes.yourNote', { defaultValue: 'Your note' }),
+      title: t('notes.addStatus', { defaultValue: 'Add status' }),
       detail: t('notes.optionDetail', { defaultValue: 'A short line, song or GIF for 24 hours' }),
       onSelect: onSelectNote,
     },

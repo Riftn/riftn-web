@@ -1249,7 +1249,7 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
         conversations={conversations ?? []}
         myAddress={walletAddress}
         onPick={pickFromDrawer}
-        onNote={() => { setShowNewMessageDrawer(false); openNotesSheet(); }}
+        onNote={() => { setShowNewMessageDrawer(false); openNotesSheet('write'); }}
         onGroup={() => { setShowNewMessageDrawer(false); setNewChatKind('group'); }}
         onChannel={() => { setShowNewMessageDrawer(false); setNewChatKind('channel'); }}
       />
@@ -1999,7 +1999,7 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
         open={showMessageSelector}
         onOpenChange={setShowMessageSelector}
         onSelectDM={() => setShowNewConversation(true)}
-        onSelectNote={() => openNotesSheet()}
+        onSelectNote={() => openNotesSheet('write')}
         onSelectGroup={() => setNewChatKind('group')}
         onSelectChannel={() => setNewChatKind('channel')}
       />

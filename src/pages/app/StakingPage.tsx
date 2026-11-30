@@ -160,8 +160,6 @@ function StatCard({
 export default function StakingPage() {
   const { t } = useTranslation();
   const config = useAppTokensConfig();
-  const [showLegacy, setShowLegacy] = useState(false);
-
   if (config.isPending) return <PageBody><Loader2 className="mx-auto h-5 w-5 animate-spin" /></PageBody>;
   if (config.isError && !config.data) {
     return (
@@ -180,10 +178,6 @@ export default function StakingPage() {
       <h1 className="sr-only">{t('staking.title')}</h1>
       <PageBody>
         <AppTokenStaking />
-        <Button variant="glass" aria-expanded={showLegacy} onClick={() => setShowLegacy(value => !value)}>
-          {t('staking.legacyDhb', 'Legacy RIFT staking')}
-        </Button>
-        {showLegacy && <LegacyStakingPage withdrawalsOnly embedded />}
       </PageBody>
     </div>
   );

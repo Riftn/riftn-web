@@ -50,10 +50,9 @@ function ActionRow({
       <span
         className={
           primary
-            ? 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-black'
+            ? 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-white/15 text-white'
             : 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white'
         }
-        data-keep-white={primary ? true : undefined}
       >
         {icon}
       </span>
@@ -68,7 +67,7 @@ function ActionRow({
 
 export function CardActionsDrawer({ card, onClose, onList, onTransfer, onOpenPost }: CardActionsDrawerProps) {
   const { t } = useTranslation();
-  const title = card?.title?.trim() || t('copy.f59ab8d1331b', { defaultValue: 'Untitled' });
+  const title = card?.title?.trim() || (card ? t('fractions.postNumber', { id: card.tokenId }) : '');
 
   return (
     <Drawer open={!!card} onOpenChange={(v) => { if (!v) onClose(); }}>

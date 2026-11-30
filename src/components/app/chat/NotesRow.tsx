@@ -739,8 +739,8 @@ let hosts = 0;
 const sheetListeners = new Set<() => void>();
 const emitSheet = () => sheetListeners.forEach(l => l());
 // A tile in the Messages strip opens the sheet straight onto that note.
-let pendingView: NoteEntry | null = null;
-export function openNotesSheet(entry?: NoteEntry): void { pendingView = entry ?? null; sheetOpen = true; emitSheet(); }
+let pendingView: NoteEntry | 'write' | null = null;
+export function openNotesSheet(entry?: NoteEntry | 'write'): void { pendingView = entry ?? null; sheetOpen = true; emitSheet(); }
 /** True while a host is mounted, so callers only offer Notes where it can open. */
 export function useNotesSheetAvailable(): boolean {
   return useSyncExternalStore(
@@ -863,14 +863,14 @@ export function StatusRow({ me }: { me: StoryAuthor | null }) {
     row.addEventListener('wheel', scrollSideways, { passive: false });
     statusScrollCleanup.current = () => row.removeEventListener('wheel', scrollSideways);
   }, []);
-  if (!self) return null;
+  if (!self || (!mine && notes.length === 0)) return null;
   return (
     <>
       {statusesHidden ? (
         <div data-status-gap className="h-4 w-full" {...activityMenuEvents(open)} />
       ) : (
         <div ref={bindStatusScroll} data-status-row {...activityMenuEvents(open)} className="-mx-0.5 flex gap-1 overflow-x-auto px-0.5 pb-1 pt-0.5 [scrollbar-width:none] [mask-image:linear-gradient(90deg,#000_calc(100%-28px),transparent)]">
-          <StatusTile own author={self} note={mine?.note ?? null} label={t('notes.yourStatus', { defaultValue: 'Your status' })} onClick={() => openNotesSheet()} onMenu={open} />
+          {mine && <StatusTile own author={self} note={mine.note} label={t('notes.yourStatus', { defaultValue: 'Your status' })} onClick={() => openNotesSheet()} onMenu={open} />}
           {notes.map(entry => (
             <StatusTile key={entry.note.id} author={entry.author} note={entry.note} label={nameOf(entry.author)} onClick={() => openNotesSheet(entry)}
               onMenu={event => open(event, { kind: 'status', ids: [statusKey(entry)], open: () => openNotesSheet(entry), creator: { address: entry.author.address, name: nameOf(entry.author) } })} />
@@ -1039,8 +1039,8 @@ export function NotesSheetHost({ me, onMessage }: { me?: StoryAuthor | null; onM
   useEffect(() => {
     const tapped = open ? pendingView : null;
     pendingView = null;
-    setWriting(false);
-    if (!tapped) { setViewing(null); return; }
+    setWriting(tapped === 'write');
+    if (!tapped || tapped === 'write') { setViewing(null); return; }
     // The list is taken once, so a refresh mid-view never moves the page.
     const list = visibleNotes(notesData?.notes ?? [], getActivityShelfPreferences().dismissed);
     const at = list.findIndex(e => e.note.id === tapped.note.id);
