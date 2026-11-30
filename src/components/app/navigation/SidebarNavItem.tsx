@@ -55,6 +55,7 @@ export const NAV_LABEL_KEYS: Record<string, string> = {
   // is already translated in all 110 locales, and the two controls should not be
   // able to drift into saying different things.
   'Log out': 'sidebar.logOut',
+  'Switch account': 'sidebar.switchAccount',
 };
 
 interface SidebarNavItemProps {

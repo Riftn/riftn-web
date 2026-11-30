@@ -11,6 +11,7 @@ import { motion } from 'framer-motion';
 
 import AssistantNavIcon from "@/components/ui/AssistantNavIcon";
 import LogOut from "@/components/ui/cut-icons/sign-out";
+import SwitchAccounts from "@/components/ui/cut-icons/switch-accounts";
 
 import Menu from "@/components/ui/cut-icons/menu";
 import Search from "@/components/ui/cut-icons/search";
@@ -71,6 +72,9 @@ const SearchRequestPrompt = lazy(() => import('./SearchRequestPrompt').then((m) 
  * the value is only a discriminator, since the handler is passed in.
  */
 const LOGOUT_ITEM: NavItem = { icon: LogOut, label: "Log out", path: '', action: 'logout' };
+const SWITCH_ITEM: NavItem = { icon: SwitchAccounts, label: "Switch account", path: '', action: 'switch-account' };
+// Lazy for the same reason as in AppSidebar: @/lib/profiles reaches the wallet vault.
+const MenuAccountSwitcher = lazy(() => import('./MenuAccountSwitcher').then((m) => ({ default: m.MenuAccountSwitcher })));
 
 /**
  * Expanded desktop wordmark: the Riftn mark, still. Same 135x40.6 slot the old
@@ -830,6 +834,28 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
               here that ends a session. */}
           {isAuthenticated && !navQuery && (
             <>
+              {/* Switch account sits right above Log out (Requests 6d8d58cd):
+                  opens the same saved-accounts list as the phone menu pill. */}
+              <Suspense fallback={null}>
+                <MenuAccountSwitcher
+                  side="right"
+                  align="end"
+                  trigger={
+                    <div data-rail-switch-account>
+                      <SidebarNavItem
+                        item={SWITCH_ITEM}
+                        isActive={false}
+                        isHome={false}
+                        currentPath={location.pathname}
+                        variant="desktop"
+                        collapsed={true}
+                        forceCollapsed={isCollapsed}
+                        layoutId={isCollapsed ? 'sidebar-nav-collapsed' : 'sidebar-nav-expanded'}
+                      />
+                    </div>
+                  }
+                />
+              </Suspense>
               <SidebarNavItem
                 item={LOGOUT_ITEM}
                 isActive={false}
