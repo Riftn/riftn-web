@@ -350,6 +350,12 @@ export interface UserCommentItem extends Omit<ApiCommentResponse, 'writor'> {
     postType?: string;
     minter?: string;
     status?: string;
+    /**
+     * The server sent the whole post card (same shape as a quoted post), so
+     * nothing needs looking up. Older servers send only the fields above.
+     */
+    full?: boolean;
+    [key: string]: unknown;
   };
   gifUrl?: string | null;
   audioUrl?: string | null;

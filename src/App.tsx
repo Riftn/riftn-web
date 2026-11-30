@@ -473,8 +473,12 @@ const queryClient = new QueryClient({
       refetchOnWindowFocus: false,
       // Retrying an auth failure just burns a round trip — apiCall has already
       // tried to refresh by the time it throws AuthenticationError.
+      // Nor a "too many requests": asking again a second later only adds to
+      // the count that caused it and keeps the limit from clearing.
       retry: (failureCount, error) =>
-        !(error instanceof AuthenticationError) && failureCount < 1,
+        !(error instanceof AuthenticationError)
+        && (error as { httpStatus?: number } | null)?.httpStatus !== 429
+        && failureCount < 1,
     },
   },
 });
