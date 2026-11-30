@@ -299,6 +299,22 @@ export async function getProfileLikes(
   });
 }
 
+/**
+ * Post numbers this account has watched, newest first. One light call: the
+ * API answers with numbers only instead of building every post.
+ */
+export async function getWatchedPostIds(limit: number = 300, postType?: string): Promise<string[]> {
+  const response = await apiCall<{ result: Array<{ tokenId?: number | string | null }> }>("/api/my_watched_nfts", {
+    params: { page: 1, limit, fields: 'ids', ...(postType && { postType }) },
+    requiresAuth: true,
+  });
+  const ids: string[] = [];
+  for (const item of response?.result ?? []) {
+    if (item?.tokenId !== undefined && item?.tokenId !== null) ids.push(String(item.tokenId));
+  }
+  return ids;
+}
+
 export async function getWatchHistory(
   page: number = 0,
   limit: number = 20,
