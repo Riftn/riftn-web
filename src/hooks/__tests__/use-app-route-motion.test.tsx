@@ -1,4 +1,4 @@
-import { act, fireEvent, renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { Location } from 'react-router-dom';
 import { notifyRouteContentReady } from '@/lib/route-loading-shell';
@@ -35,7 +35,7 @@ function paintThenRender() {
   });
 }
 
-it('shows the destination header and Back before scheduling post content', () => {
+it('shows the destination cover, with no Back of its own, before scheduling post content', () => {
   const from = location('/app', 'feed');
   const to = location('/app/post/1', 'post');
   const { result, rerender } = renderHook(({ route }) => useAppRouteMotion(route, false), { initialProps: { route: from } });
@@ -45,9 +45,7 @@ it('shows the destination header and Back before scheduling post content', () =>
   expect(document.querySelectorAll('.post-quiet-loader path')).toHaveLength(3);
   expect(document.querySelector('.app-route-loading-author, .app-route-loading-line, .app-route-loading-media')).toBeNull();
   expect(document.querySelector('main')?.style.opacity).toBe('0.8');
-  const back = vi.spyOn(history, 'back').mockImplementation(() => {});
-  fireEvent.click(document.querySelector('.app-route-loading-shell button')!);
-  expect(back).toHaveBeenCalledOnce();
+  expect(document.querySelector('.app-route-loading-shell button')).toBeNull();
   paintThenRender();
   expect(result.current).toBe(to);
   expect(document.querySelector('main')?.style.opacity).toBe('0.8');
@@ -149,5 +147,6 @@ it.each(['/app/messages', '/app/profile', '/r2r', '/music', '/editor'])('switche
 it('covers only post opens', () => {
   expect(usesLoadingCover('/app/post/1')).toBe(true);
   expect(usesLoadingCover('/video/2')).toBe(true);
-  for (const path of ['/app', '/app/profile', '/r2r', '/app/messages', '/editor']) expect(usesLoadingCover(path)).toBe(false);
+  expect(usesLoadingCover('/posts/3/b/9')).toBe(true);
+  for (const path of ['/app/post/1/info', '/post/1/duets', '/app/post/1/reactions', '/app', '/app/profile', '/r2r', '/app/messages', '/editor']) expect(usesLoadingCover(path)).toBe(false);
 });
