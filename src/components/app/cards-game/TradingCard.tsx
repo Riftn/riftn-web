@@ -76,6 +76,7 @@ export const TradingCard = memo(function TradingCard({
         <FractionThumb tokenId={tokenId} imageUrl={cover} title={title} postType={postType} width={400} />
       </div>
       <div data-on-media data-keep-dark className="absolute inset-x-0 top-0 flex items-start justify-between gap-1 p-1.5" style={{ color: '#fff' }}>
+        {missing ? <span /> : (
         <span className="inline-flex min-w-0 items-center gap-1 overflow-hidden whitespace-nowrap rounded-md px-1.5 py-1 text-[10px] font-semibold leading-none backdrop-blur-sm" style={CHIP}>
           {rarity && (
             <span className="flex shrink-0 gap-[2px]" aria-hidden>
@@ -86,6 +87,7 @@ export const TradingCard = memo(function TradingCard({
           )}
           {rarityLabel(t, rarity)}
         </span>
+        )}
         {count !== undefined && (
           <span className="shrink-0 rounded-md px-1.5 py-1 text-[10px] font-semibold leading-none tabular-nums backdrop-blur-sm" style={CHIP}>
             ×{formatCount(count)}
