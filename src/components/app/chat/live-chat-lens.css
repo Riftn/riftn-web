@@ -47,16 +47,29 @@
   --chat-header-action-gap: clamp(0.25rem, 1vw, 0.5rem);
   gap: var(--chat-header-action-gap);
 }
+/* Desktop: the row has room, so give each button a full 32px seat and 12px
+   between them instead of squeezing nine icons into a tight cluster. */
+@media (min-width: 1024px) {
+  [data-public-chat-wide-tools] {
+    --chat-header-action-size: 2rem;
+    --chat-header-action-gap: 0.75rem;
+  }
+}
 [data-public-chat-wide-tools] > :is(button, [data-live-chat-online]),
 [data-public-chat-wide-tools] > [data-group-call-buttons] > button {
   height: var(--chat-header-action-size);
   min-width: var(--chat-header-action-size);
   flex-shrink: 0;
 }
-[data-public-chat-wide-tools] > button:not([data-group-call-join]),
+[data-public-chat-wide-tools] > button:not([data-group-call-join], [data-whale-chat-button]),
 [data-public-chat-wide-tools] > [data-group-call-buttons] > button {
   width: var(--chat-header-action-size);
   padding-inline: 0;
+  justify-content: center;
+}
+/* The fluke carries the whale count, so it sizes to its label. */
+[data-public-chat-wide-tools] > [data-whale-chat-button] {
+  padding-inline: 0.25rem;
 }
 [data-public-chat-wide-tools] > [data-group-call-buttons] {
   gap: var(--chat-header-action-gap);
