@@ -8803,6 +8803,12 @@ async function handleRequest(request, env, ctx) {
           return guard(new Response(null, { status: 301, headers: { Location: `${APP_URL}/app/post/${recordSlug}${search}` } }));
         }
         html = html.split(`${APP_URL}/app/post/${proxiedPostId}"`).join(`${APP_URL}/app/post/${recordSlug}"`);
+      } else if (!record && articleSlug && articleSlug !== proxiedPostId) {
+        // The record read failed (limit or timeout) on a page asked for by its
+        // slug. The slug already resolved to this post, so the page still
+        // lives at the slug: without this its canonical pointed at
+        // /app/post/<id>, which 301s back here, on about a third of crawls.
+        html = html.split(`${APP_URL}/app/post/${proxiedPostId}"`).join(`${APP_URL}/app/post/${articleSlug}"`);
       }
       aiReserved = aiTrainingReserved(record && record.minterUser && record.minterUser.customs);
       html = enrichPostMeta(html, proxiedPostId, record);
