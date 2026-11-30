@@ -1,96 +1,27 @@
-import { tokenLabel } from '@/lib/token-label';
 /**
  * Activity
  * ========
- * The tape: what has actually traded, market-wide.
- *
- * A market with no visible trade history gives a first-time seller nothing to
- * price against — the listing grid only shows what people are *asking*, which
- * is exactly the number that is wrong when nothing is selling. Settled trades
- * are the only prices here that someone actually paid.
+ * Everything happening on the market as a social feed (see ActivityFeed),
+ * under the settled-trade totals: what people actually paid, not what they ask.
  */
 
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
 import { DhbCoin } from '@/components/app/DhbAmount';
-import { useNavigate } from 'react-router-dom';
-import { Loader2, Activity, ArrowRight, Clock } from 'lucide-react';
-import { useRecentTrades, type FractionTrade } from '@/hooks/use-fraction-marketplace';
-import { truncateAddress } from '@/lib/api/token-holders';
+import { Activity } from 'lucide-react';
+import { useRecentTrades } from '@/hooks/use-fraction-marketplace';
+import { useMarketActivity } from '@/hooks/use-market-activity';
+import { ActivityRow, ActivityRowSkeleton, type ActivityNftTarget } from './ActivityFeed';
+import { KitButton } from '@/components/app/page-kit/PageKit';
 import { AppState } from '@/components/app/AppState';
 import { useTokenPrices } from '@/hooks/use-token-prices';
-import { cn } from '@/lib/utils';
-import dehubCoin from '@/assets/dehub-coin.png';
-
 import { formatCount } from '@/lib/format-count';
-// Takes the translator rather than calling the hook: this is a plain helper,
-// not a component.
-function relativeTime(iso: string, t: TFunction): string {
-  const ms = Date.now() - new Date(iso).getTime();
-  const mins = Math.floor(ms / 60_000);
-  if (mins < 1) return t('fractions.justNow');
-  if (mins < 60) return t('fractions.minutesAgo', { count: mins });
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return t('fractions.hoursAgo', { count: hours });
-  return t('fractions.daysAgo', { count: Math.floor(hours / 24) });
-}
 
-const STATUS_LABEL: Record<string, { key: string; className: string }> = {
-  settled: { key: 'fractions.statusSettled', className: 'text-emerald-300/80' },
-  awaiting_delivery: { key: 'fractions.statusAwaitingFractions', className: 'text-amber-300/80' },
-  awaiting_payment: { key: 'fractions.statusAwaitingPayment', className: 'text-amber-300/80' },
-};
-
-function TradeRow({ trade, onOpen }: { trade: FractionTrade; onOpen: () => void }) {
+export function ActivityTab({ onOpenNft }: { onOpenNft?: (n: ActivityNftTarget) => void }) {
   const { t } = useTranslation();
-  const status = STATUS_LABEL[trade.status] || STATUS_LABEL.settled;
-  const total = trade.quantity * trade.price_per_fraction;
-
-  return (
-    <button
-      onClick={onOpen}
-      className="w-full text-left rounded-xl border border-white/10 bg-white/5 p-3 hover:border-white/20 transition-colors"
-    >
-      <div className="flex items-center justify-between gap-2 mb-1.5">
-        <span className="text-xs text-white/60 truncate">{t('fractions.postNumber', { id: trade.token_id })}</span>
-        <span className="text-[10px] text-white/30 flex items-center gap-1 shrink-0">
-          <Clock className="w-3 h-3" />
-          {relativeTime(trade.created_at, t)}
-        </span>
-      </div>
-
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-white font-medium text-sm">
-            {t('fractions.fractionCount', { count: trade.quantity })}
-          </p>
-          <p className="text-[11px] text-white/40 font-mono truncate flex items-center gap-1">
-            {truncateAddress(trade.seller_address)}
-            <ArrowRight className="w-3 h-3 shrink-0" />
-            {truncateAddress(trade.buyer_address)}
-          </p>
-        </div>
-        <div className="text-right shrink-0">
-          {total > 0 ? (
-            <p className="text-white font-semibold text-sm flex items-center gap-1 justify-end">
-              <img src={dehubCoin} alt={tokenLabel()} className="w-3.5 h-3.5" />
-              {total.toLocaleString(undefined, { maximumFractionDigits: 2 })}
-            </p>
-          ) : (
-            <p className="text-white font-semibold text-sm">{t('fractions.freeBadge')}</p>
-          )}
-          <p className={cn('text-[10px]', status.className)}>{t(status.key)}</p>
-        </div>
-      </div>
-    </button>
-  );
-}
-
-export function ActivityTab() {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-  const { data: trades = [], isLoading, isError, isFetching, refetch } = useRecentTrades(40);
+  const { data: trades = [] } = useRecentTrades(40);
+  const feed = useMarketActivity();
+  const events = feed.data?.pages.flatMap((p) => p.items) ?? [];
   const { data: prices } = useTokenPrices();
   const dhbUsd = prices?.DHB ?? 0;
 
@@ -141,33 +72,39 @@ export function ActivityTab() {
         </div>
       )}
 
-      {isLoading ? (
-        <div className="flex justify-center py-16">
-          <Loader2 className="w-6 h-6 text-white/30 animate-spin" />
-        </div>
-      ) : isError && trades.length === 0 ? (
-        // Cached trades stay on screen when a refresh fails; this is only for
-        // a first load that never arrived.
+      {feed.isLoading ? (
+        <ul className="divide-y divide-white/[0.06]">
+          {Array.from({ length: 8 }, (_, i) => <ActivityRowSkeleton key={i} />)}
+        </ul>
+      ) : feed.isError && events.length === 0 ? (
+        // Rows already shown stay when a refresh fails; this is only for a
+        // first load that never arrived.
         <AppState
           kind="error"
           title={t('common.failedToLoad')}
-          primaryAction={{ label: t('common.retry'), onClick: () => void refetch(), loading: isFetching }}
+          primaryAction={{ label: t('common.retry'), onClick: () => void feed.refetch(), loading: feed.isFetching }}
         />
-      ) : trades.length === 0 ? (
+      ) : events.length === 0 ? (
         <div className="text-center py-16">
           <Activity className="w-10 h-10 text-white/15 mx-auto mb-3" />
-          <p className="text-white/40 text-sm">{t('fractions.nothingTradedYet')}</p>
+          <p className="text-white/40 text-sm">{t('fractions.feed.empty', { defaultValue: 'Nothing has happened yet' })}</p>
         </div>
       ) : (
-        <div className="space-y-2">
-          {trades.map((trade) => (
-            <TradeRow
-              key={trade.id}
-              trade={trade}
-              onOpen={() => navigate(`/app/post/${trade.token_id}/info`)}
-            />
-          ))}
-        </div>
+        <>
+          <ul className="divide-y divide-white/[0.06]" data-activity-feed>
+            {events.map((e) => <ActivityRow key={e.id} event={e} onOpenNft={onOpenNft} />)}
+            {feed.isFetchingNextPage
+              ? Array.from({ length: 3 }, (_, i) => <ActivityRowSkeleton key={`more${i}`} />)
+              : null}
+          </ul>
+          {feed.hasNextPage && !feed.isFetchingNextPage ? (
+            <div className="flex justify-center pt-1">
+              <KitButton variant="quiet" onClick={() => void feed.fetchNextPage()}>
+                {t('fractions.feed.loadMore', { defaultValue: 'Load more' })}
+              </KitButton>
+            </div>
+          ) : null}
+        </>
       )}
     </div>
   );

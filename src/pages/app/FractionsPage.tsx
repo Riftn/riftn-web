@@ -300,7 +300,7 @@ export default function FractionsPage() {
         )}
         {tab === 'drops' && <DropsTab />}
         {tab === 'portfolio' && <PortfolioTab />}
-        {tab === 'activity' && <ActivityTab />}
+        {tab === 'activity' && <ActivityTab onOpenNft={openNft} />}
       </PageBody>
 
       <Drawer open={createOpen} onOpenChange={setCreateOpen}>
