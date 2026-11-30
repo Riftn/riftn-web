@@ -93,7 +93,7 @@ function StakingForm({ address }: { address: string }) {
         ))}
       </div>
       <div className="flex flex-wrap gap-2">
-        <Input className="min-w-28 flex-1" aria-label={t('appTokens.amount')} placeholder={t('appTokens.amount')}
+        <Input className="min-w-28 flex-1 bg-white/5 border-white/10 text-white placeholder:text-white/40" aria-label={t('appTokens.amount')} placeholder={t('appTokens.amount')}
           inputMode="decimal" value={amount} disabled={!!pending} maxLength={24}
           onChange={event => setAmount(event.target.value.replace(',', '.'))} />
         <Button type="button" variant="ghost" disabled={!!pending || !data} onClick={() => setAmount(max)}>{t('staking.max')}</Button>
