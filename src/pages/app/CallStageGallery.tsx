@@ -13,6 +13,7 @@
  * scripted conversation (one talks, then three at once, then another alone, then quiet) every 10 s;
  * `bg=blur|night|ocean|sunset|forest|photo` marks that call background as picked (tap the corner button to see the row); `face=shades|cat|crown|hearts` marks a face filter.
  */
+import { canShareScreen } from '@/lib/calls/screen-share';
 import { useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Phone, Search, MoreVertical } from 'lucide-react';
@@ -163,6 +164,10 @@ export default function CallStageGallery() {
       captionRoom: subs && live ? room : null,
       captionSpeakers: [ME, PEER],
       getMicStream: () => null, setCallVolume: noop,
+      // ?screen=peer: the other person is sharing their screen; ?screen=me: you are.
+      isSharingScreen: params.get('screen') === 'me', peerScreenOn: params.get('screen') === 'peer',
+      screenShareAvailable: live && !group && canShareScreen(), toggleScreenShare: noop,
+      attachPeerScreen: paint('center / contain no-repeat url("/media/fig-stream-group-call.jpg") #000'),
       peerAddress: PEER, isMuted: base === 'muted', isCameraOff: params.get('camfull') === '1', isMinimized: base === 'mini',
       callStartedAt: live ? Date.now() - 272_000 : null, mediaRevision: 0,
       remoteAudioRef: { current: null }, localVideoTrack: { current: null },

@@ -18,6 +18,7 @@ import {
   usePeerIdentity,
 } from './CallChrome';
 import { CallPlaybackControl } from './CallPlaybackControl';
+import { PeerScreenStage, ScreenShareBar, ScreenShareControl } from './CallScreenShare';
 import { CallCaptionsControl, CallCaptionsOverlay } from './CallCaptions';
 
 const VoiceCallModal: React.FC = () => {
@@ -36,6 +37,7 @@ const VoiceCallModal: React.FC = () => {
     toggleMute,
     isMinimized,
     minimizeCall,
+    peerScreenOn,
   } = useCall();
 
   const { t } = useTranslation();
@@ -81,6 +83,8 @@ const VoiceCallModal: React.FC = () => {
       minimizeLabel={t('calls.minimize')}
       onMessage={isCallActive ? openMessages : undefined}
       messageLabel={t('messages.message')}
+      live={isCallActive && peerScreenOn}
+      remote={isCallActive && peerScreenOn ? <PeerScreenStage peer={peer} /> : undefined}
     >
       <audio
         ref={remoteAudioRef}
@@ -91,7 +95,17 @@ const VoiceCallModal: React.FC = () => {
         onAbort={() => setAudioNeedsInteraction(true)}
       />
 
-      <div onClick={handleUserInteraction}>
+      {isCallActive ? <ScreenShareBar /> : null}
+      {isCallActive && peerScreenOn ? (
+        <div className="call-stage__top">
+          <div className="call-stage__chip">
+            <span>{peer.name}</span>
+            <span>{statusText}</span>
+          </div>
+        </div>
+      ) : null}
+
+      <div onClick={handleUserInteraction} hidden={isCallActive && peerScreenOn}>
         <CallIdentity
           kindIcon={Phone}
           kindLabel={t(isIncoming ? 'calls.incoming' : 'calls.voiceCall')}
@@ -124,6 +138,7 @@ const VoiceCallModal: React.FC = () => {
             }}
             active={isMuted}
           />
+          {isCallActive ? <ScreenShareControl /> : null}
           {isCallActive ? <CallCaptionsControl /> : null}
         </CallDock>
         {isIncoming ? (

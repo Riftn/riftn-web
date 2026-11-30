@@ -54,6 +54,7 @@ import { ChatPetBadge } from '@/components/app/pet/ChatPetBadge';
 import { MomentFace } from '@/components/app/stories/MomentFace';
 import { ChatInput, type ChatInputSendArgs } from './ChatInput';
 import { DmVideoBubble } from './DmVideo';
+import { RoundVideoNote } from './RoundVideoNote';
 import type { DmVideoOptions } from '@/lib/dm-video-options';
 import { isPrivatePhoto, isSeenOnce, type DmDestruct, type DmDestructChoice } from '@/lib/dm-destruct';
 import { markDmMessageViewed } from '@/lib/api/dehub/dm';
@@ -1503,6 +1504,8 @@ const MessageBubble = memo(function MessageBubble({
                           />
                         )}
                       </DmOpenTimerMedia>
+                    ) : (primaryMedia?.type === 'video' || primaryMedia?.mimeType?.startsWith('video/')) && message.mediaOptions?.round && !message.destruct ? (
+                      <RoundVideoNote src={getMediaUrl(primaryMediaUrl) || primaryMediaUrl} />
                     ) : primaryMedia?.type === 'video' || primaryMedia?.mimeType?.startsWith('video/') ? (
                       <DmVideoBubble
                         messageId={message._id}
@@ -4024,6 +4027,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         groupPhotos={!feeRequired}
         onTypingActivity={onTypingActivity}
         allowLock
+        videoNotes
         replyTo={composerReplyTo}
         incomingFile={cameraFile}
         onCancelReply={() => setReplyTarget.complete(replyTarget, null)}

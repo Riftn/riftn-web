@@ -20,6 +20,7 @@ import {
 } from './CallChrome';
 import { CallPlaybackControl } from './CallPlaybackControl';
 import { CallCaptionsControl, CallCaptionsOverlay } from './CallCaptions';
+import { PeerScreenStage, ScreenShareBar, ScreenShareControl } from './CallScreenShare';
 import { CallBackgroundPanel, CallFxButton, useCallBackgroundAvailable } from './CallBackgroundPicker';
 
 const VideoCallModal: React.FC = () => {
@@ -50,6 +51,7 @@ const VideoCallModal: React.FC = () => {
     callMadeFilter,
     setCallMadeFilter,
     setCallFaceFilter,
+    peerScreenOn,
   } = useCall();
 
   const { t } = useTranslation();
@@ -94,7 +96,7 @@ const VideoCallModal: React.FC = () => {
       onMessage={isCallActive ? openMessages : undefined}
       messageLabel={t('messages.message')}
       live={isCallActive}
-      remote={<div ref={attachRemoteVideo} />}
+      remote={peerScreenOn ? <PeerScreenStage peer={peer} face={<div ref={attachRemoteVideo} />} /> : <div ref={attachRemoteVideo} />}
       onMinimize={isIncoming ? undefined : minimizeCall}
       minimizeLabel={t('calls.minimize')}
     >
@@ -116,6 +118,8 @@ const VideoCallModal: React.FC = () => {
           announceStatus={!isCallActive}
         />
       )}
+
+      {isCallActive ? <ScreenShareBar /> : null}
 
       {!isIncoming && fxAvailable ? (
         <CallFxButton open={fxOpen} onToggle={() => setFxOpen(open => !open)} active={callBackground !== 'none' || callFaceFilter !== 'none' || !!callMadeFilter} />
@@ -148,6 +152,7 @@ const VideoCallModal: React.FC = () => {
               <CallControl icon={RotateCcw} label={t('calls.flip')} onClick={switchCamera} />
             </>
           ) : null}
+          {isCallActive ? <ScreenShareControl /> : null}
           {isCallActive ? <CallCaptionsControl /> : null}
         </CallDock>
         {isIncoming ? (
