@@ -87,3 +87,11 @@ describe('own acronyms in posts', () => {
     expect(html).not.toContain('{');
   });
 });
+
+describe('linked words grow no card', () => {
+  it('leaves a Riftn link written as words out of the cards', async () => {
+    const { findDehubLinks } = await import('@/lib/dehub-links');
+    expect(findDehubLinks('see [my page](https://riftn.com/app/features)')).toEqual([]);
+    expect(findDehubLinks('see https://riftn.com/app/features').length).toBe(1);
+  });
+});
