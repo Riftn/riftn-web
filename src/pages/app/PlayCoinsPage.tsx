@@ -7,7 +7,8 @@
  *  - Your play coins: SillyCoin, StreamWich and every PlayCoin you hold, with
  *    what the auto-miners add each second.
  *  - Make your PlayCoin: a name, a symbol and a generated coin picture (shuffle
- *    until you like it). One per person. It then plays like SillyCoin at
+ *    until you like it, or "Draw it for me": four pictures drawn from the name
+ *    and an optional style line, tap one). One per person. It then plays like SillyCoin at
  *    /arcade/playcoins/<SYMBOL>.
  *  - Most held: every PlayCoin, the ones the most people hold first.
  *
@@ -17,7 +18,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronRight, Loader2, Shuffle } from 'lucide-react';
+import { Check, ChevronRight, Loader2, Shuffle, WandSparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
 import { KitButton, PageBody, PageEmpty, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
@@ -25,7 +26,7 @@ import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatCount } from '@/lib/format-count';
 import {
-  playCoinArtUrl, playCoinCreate, playCoinSetLook, playCoinsOverview, randomPlayCoinSeed,
+  playCoinArtUrl, playCoinCreate, playCoinDraw, playCoinSetLook, playCoinsOverview, randomPlayCoinSeed,
   type GamePlayer, type PlayCoin, type PlayCoinsOverview,
 } from '@/lib/api/dehub/games';
 
@@ -65,18 +66,104 @@ function CoinRow({ href, art, round, title, sub, value, valueSub }: { href: stri
   );
 }
 
+/**
+ * "Draw it for me": a style line and a Draw button, then four pictures drawn
+ * from the coin's name. Tapping one hands it to `onPick`.
+ */
+function DrawPictures({ name, picked, onPick, disabled }: { name: string; picked: string | null; onPick: (url: string) => void; disabled?: boolean }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const [style, setStyle] = useState('');
+  const [drawing, setDrawing] = useState(false);
+  const [pictures, setPictures] = useState<string[]>([]);
+  const ready = name.trim().length >= 2;
+
+  const draw = async () => {
+    if (drawing || !ready) return;
+    setDrawing(true);
+    try {
+      const res = await playCoinDraw(name.trim(), style.trim());
+      setPictures(res.pictures);
+    } catch (e) {
+      toast.error(errorText(e));
+    } finally {
+      setDrawing(false);
+    }
+  };
+
+  if (!open) {
+    return (
+      <KitButton variant="quiet" onClick={() => setOpen(true)} disabled={disabled} className="flex items-center gap-1.5 px-3">
+        <WandSparkles className="h-4 w-4" />
+        {t('games.playcoins.drawOpen', { defaultValue: 'Draw it for me' })}
+      </KitButton>
+    );
+  }
+
+  return (
+    <div data-playcoin-draw className="flex w-full flex-col gap-3">
+      <p className="text-[13px] leading-snug text-zinc-400">
+        {ready
+          ? t('games.playcoins.drawHint', { defaultValue: 'We draw 4 pictures from "{{name}}". Add a style if you like, then tap the one you want.', name: name.trim() })
+          : t('games.playcoins.drawNeedName', { defaultValue: 'Type your coin name first, we draw from it.' })}
+      </p>
+      <div className="flex gap-2">
+        <Input
+          value={style}
+          maxLength={80}
+          onChange={(e) => setStyle(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') void draw(); }}
+          placeholder={t('games.playcoins.drawStyle', { defaultValue: 'Style, like gold dragon, neon (optional)' })}
+          className="min-w-0 flex-1 text-[16px] sm:text-[14px]"
+        />
+        <KitButton onClick={() => void draw()} disabled={drawing || !ready || disabled} className="flex shrink-0 items-center gap-1.5 px-3">
+          {drawing ? <Loader2 className="h-4 w-4 animate-spin" /> : <WandSparkles className="h-4 w-4" />}
+          {pictures.length ? t('games.playcoins.drawAgain', { defaultValue: 'Draw again' }) : t('games.playcoins.drawButton', { defaultValue: 'Draw' })}
+        </KitButton>
+      </div>
+      {drawing || pictures.length ? (
+        <div className="grid grid-cols-4 gap-2 sm:max-w-[360px]">
+          {(drawing ? [0, 1, 2, 3] : pictures).map((pic, i) =>
+            typeof pic === 'number' ? (
+              <div key={i} className="aspect-square animate-pulse rounded-full bg-white/[0.06]" />
+            ) : (
+              <button
+                key={pic}
+                type="button"
+                disabled={disabled}
+                onClick={() => onPick(pic)}
+                aria-pressed={picked === pic}
+                aria-label={t('games.playcoins.drawPick', { defaultValue: 'Use picture {{n}}', n: i + 1 })}
+                className="relative aspect-square rounded-full transition-transform active:scale-[0.97] disabled:opacity-45"
+              >
+                <img src={pic} alt="" className={`h-full w-full rounded-full object-cover ${picked && picked !== pic ? 'opacity-60' : ''}`} />
+                {picked === pic ? (
+                  <span data-keep-white className="absolute bottom-0 right-0 flex h-6 w-6 items-center justify-center rounded-full bg-white text-black">
+                    <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                  </span>
+                ) : null}
+              </button>
+            ),
+          )}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function MakeCoin({ onMade }: { onMade: (coin: PlayCoin) => void }) {
   const { t } = useTranslation();
   const [seed, setSeed] = useState(randomPlayCoinSeed);
   const [name, setName] = useState('');
   const [symbol, setSymbol] = useState('');
+  const [picture, setPicture] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const make = async () => {
     if (busy) return;
     setBusy(true);
     try {
-      const { coin } = await playCoinCreate({ name: name.trim(), symbol: symbol.trim(), seed });
+      const { coin } = await playCoinCreate({ name: name.trim(), symbol: symbol.trim(), seed, ...(picture ? { picture } : {}) });
       toast.success(t('games.playcoins.made', { defaultValue: '{{name}} is ready. Start mining!', name: coin.name }));
       onMade(coin);
     } catch (e) {
@@ -89,8 +176,12 @@ function MakeCoin({ onMade }: { onMade: (coin: PlayCoin) => void }) {
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
       <div className="flex flex-col items-center gap-2">
-        <img src={playCoinArtUrl(seed)} alt={t('games.playcoins.pictureAlt', { defaultValue: 'Your coin picture' })} className="h-32 w-32 object-contain" />
-        <KitButton variant="quiet" onClick={() => setSeed(randomPlayCoinSeed())} className="flex items-center gap-1.5">
+        {picture ? (
+          <span className="flex h-32 w-32 items-center justify-center"><img src={picture} alt={t('games.playcoins.pictureAlt', { defaultValue: 'Your coin picture' })} className="h-[104px] w-[104px] rounded-full object-cover" /></span>
+        ) : (
+          <img src={playCoinArtUrl(seed)} alt={t('games.playcoins.pictureAlt', { defaultValue: 'Your coin picture' })} className="h-32 w-32 object-contain" />
+        )}
+        <KitButton variant="quiet" onClick={() => { setPicture(null); setSeed(randomPlayCoinSeed()); }} className="flex items-center gap-1.5">
           <Shuffle className="h-4 w-4" />
           {t('games.playcoins.shuffle', { defaultValue: 'New picture' })}
         </KitButton>
@@ -109,6 +200,7 @@ function MakeCoin({ onMade }: { onMade: (coin: PlayCoin) => void }) {
           onChange={(e) => setSymbol(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
           placeholder={t('games.playcoins.symbolPlaceholder', { defaultValue: 'PEBL' })}
         />
+        <div className="mt-1 flex"><DrawPictures name={name} picked={picture} onPick={setPicture} disabled={busy} /></div>
         <p className="text-[12px] leading-snug text-zinc-400">{t('games.playcoins.makeRules', { defaultValue: 'One coin per person. 2 to 6 letters for the symbol. Names of real coins and of Riftn are taken.' })}</p>
         <KitButton onClick={() => void make()} disabled={busy || name.trim().length < 2 || symbol.length < 2} className="mt-1 flex items-center justify-center gap-2">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
@@ -126,7 +218,7 @@ function OwnCoin({ coin, onChange }: { coin: PlayCoin; onChange: (coin: PlayCoin
     if (busy) return;
     setBusy(true);
     try {
-      const res = await playCoinSetLook(coin.symbol, randomPlayCoinSeed());
+      const res = await playCoinSetLook(coin.symbol, { seed: randomPlayCoinSeed() });
       onChange(res.coin);
     } catch (e) {
       toast.error(errorText(e));
@@ -134,7 +226,21 @@ function OwnCoin({ coin, onChange }: { coin: PlayCoin; onChange: (coin: PlayCoin
       setBusy(false);
     }
   };
+  const applyPicture = async (picture: string) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const res = await playCoinSetLook(coin.symbol, { picture });
+      onChange(res.coin);
+      toast.success(t('games.playcoins.drawSaved', { defaultValue: 'New picture saved' }));
+    } catch (e) {
+      toast.error(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
+    <div className="flex flex-col gap-4">
     <div className="flex items-center gap-4">
       <img src={playCoinArtUrl(coin.art)} alt="" className="h-20 w-20 shrink-0 object-contain" />
       <div className="min-w-0 flex-1">
@@ -148,6 +254,8 @@ function OwnCoin({ coin, onChange }: { coin: PlayCoin; onChange: (coin: PlayCoin
           </KitButton>
         </div>
       </div>
+    </div>
+    <DrawPictures name={coin.name} picked={null} onPick={(pic) => void applyPicture(pic)} disabled={busy} />
     </div>
   );
 }
