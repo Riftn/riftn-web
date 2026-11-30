@@ -86,7 +86,14 @@ export default function PayWithCoinSheet({
   walletDhb,
   onFunded,
   preview,
+  title,
+  subtitle,
+  actionLabel,
 }: {
+  /** Copy for callers that aren't the Create button (agent fees). Defaults keep the Studio wording. */
+  title?: string;
+  subtitle?: string;
+  actionLabel?: (symbol: string) => string;
   /** State gallery only: fixed coins and balances, nothing is read or sent. */
   preview?: {
     coins: TopUpCoin[];
@@ -186,10 +193,10 @@ export default function PayWithCoinSheet({
         className="z-[120] max-w-md gap-0 border border-white/10 bg-zinc-950/80 p-4 backdrop-blur-[28px] sm:p-5"
       >
         <DialogTitle className="text-[19px] font-extrabold text-white">
-          {t('coinPay.title', { defaultValue: 'Not enough tokens' })}
+          {title ?? t('coinPay.title', { defaultValue: 'Not enough tokens' })}
         </DialogTitle>
         <DialogDescription className="mt-1 text-[13px] text-zinc-400">
-          {t('coinPay.subtitle', {
+          {subtitle ?? t('coinPay.subtitle', {
             defaultValue: 'This costs {{cost}} tokens and you hold {{held}}. Pay the same amount with another coin.',
             cost: dhbText(costDhb),
             held: dhbText(walletDhb ?? 0),
@@ -308,7 +315,7 @@ export default function PayWithCoinSheet({
             : stage === 'arriving'
               ? t('coinPay.arriving', { defaultValue: 'Payment on its way…' })
               : selected
-                ? t('coinPay.payWith', { defaultValue: 'Pay with {{symbol}} and create', symbol: selected.symbol })
+                ? (actionLabel?.(selected.symbol) ?? t('coinPay.payWith', { defaultValue: 'Pay with {{symbol}} and create', symbol: selected.symbol }))
                 : t('coinPay.pickCoin', { defaultValue: 'Pick a coin' })}
         </button>
         <p className="mt-2 text-center text-[11px] text-zinc-500">
