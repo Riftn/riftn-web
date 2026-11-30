@@ -34,3 +34,9 @@ describe('isAuthRefusal', () => {
     expect(isAuthRefusal({ message: 'You are banned from chat' })).toBe(false);
   });
 });
+
+describe('Public Chat links', () => {
+  it('says links are for moderators', () => {
+    expect(chatRefusalText({ code: 'AUTOMOD', rule: 'links', message: 'x' })).toMatch(/moderators/);
+  });
+});
