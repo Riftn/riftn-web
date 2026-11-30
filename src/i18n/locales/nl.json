@@ -6443,6 +6443,8 @@
     "createFailed": "Kan niet maken"
   },
   "fractions": {
+    "seeAll": "Alles bekijken",
+    "signIn": "Inloggen",
     "create": "Maken",
     "createFraction": "Fractie",
     "createFractionHint": "Plaats het en verdeel het in 1000 stukken",

@@ -12,10 +12,14 @@
  *
  * The NFT market lives here too, as the NFTs tab (`?tab=nfts`, sub views in
  * `?view=`). /nfts and /app/nfts redirect to it.
+ *
+ * The main view (no `?tab=`) is one scrolling page with every part in tab
+ * order, each in a fixed row with "See all"; the tab bar follows the scroll
+ * and a tab tap scrolls to its part. `?tab=<id>` is that part's full view.
  */
 
-import { Suspense, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ShoppingBag, Activity, Gem, Loader2, Sparkles } from "lucide-react";
 import Wallet from "@/components/ui/cut-icons/wallet";
@@ -31,6 +35,7 @@ import { BrowseFractionsTab } from '@/components/app/fractions/BrowseFractionsTa
 import { PortfolioTab } from '@/components/app/fractions/PortfolioTab';
 import { ActivityTab } from '@/components/app/fractions/ActivityTab';
 import { DropsTab } from '@/components/app/collect/DropsTab';
+import { FractionsOverview, type NftTarget } from '@/components/app/fractions/FractionsOverview';
 import { useOpenTrades } from '@/hooks/use-fraction-marketplace';
 import { useAuth } from '@/contexts/AuthContext';
 import { BrandIcon } from '@/components/app/war/WarHudIcon';
@@ -41,6 +46,33 @@ const NftMarket = lazyWithRetry(() => import('@/pages/app/NftMarketPage'));
 
 type Tab = 'browse' | 'nfts' | 'drops' | 'portfolio' | 'activity';
 const TABS: Tab[] = ['browse', 'nfts', 'drops', 'portfolio', 'activity'];
+/** The main view, every part on one page, or one part in full. */
+type View = 'overview' | Tab;
+const MARKET_PARAMS = ['view', 'chain', 'contract', 'token'];
+const viewOf = (p: URLSearchParams): View => {
+  const asked = p.get('tab') as Tab | null;
+  return asked && TABS.includes(asked) ? asked : 'overview';
+};
+/**
+ * Which part is current at scroll position `y`. Parts too near the bottom to
+ * ever reach the bar share the last stretch of the page evenly, so each still
+ * gets its turn before the end.
+ */
+function activeAt(y: number, starts: number[], max: number): number {
+  const at = starts.map((v, i) => (i === 0 ? 0 : Math.max(0, v)));
+  let stuck = at.findIndex((v) => v > max - 1);
+  if (stuck > 0) {
+    // Start sharing earlier when the stretch left is too short to notice each turn.
+    while (stuck > 1 && (max - at[stuck - 1]) / (at.length - stuck) < 72) stuck--;
+    const from = at[stuck - 1];
+    const share = (Math.max(max, from) - from) / (at.length - stuck);
+    for (let i = stuck; i < at.length; i++) at[i] = from + (i - stuck + 1) * share;
+  }
+  let current = 0;
+  for (let i = 0; i < at.length; i++) if (at[i] <= y + 1) current = i;
+  return current;
+}
+const ON_PAGE = /^\/(app\/)?fractions\/?$/;
 
 const PostModal = lazyWithRetry(() => import('@/features/post/PostModal').then((m) => ({ default: m.PostModal })));
 
@@ -55,21 +87,103 @@ const NFT_JSON_LD = {
 export default function FractionsPage() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
-  const [tab, setTabState] = useState<Tab>(() => {
-    const asked = params.get('tab') as Tab | null;
-    return asked && TABS.includes(asked) ? asked : 'browse';
-  });
+  const [view, setViewState] = useState<View>(() => viewOf(params));
+  const tab: Tab | null = view === 'overview' ? null : view;
   // The island slot the NFT market portals its own tabs and filters into.
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
-  const setTab = (next: Tab) => {
-    setTabState(next);
+  const location = useLocation();
+  // The page stays mounted (hidden) on other routes, so only follow the URL
+  // while it is the page on screen: a link into the open page, like a tile
+  // that opens an NFT, or the browser's back button.
+  const onPage = ON_PAGE.test(location.pathname);
+  useEffect(() => {
+    if (onPage) setViewState(viewOf(new URLSearchParams(location.search)));
+  }, [onPage, location.search]);
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  // The part the tab bar shows on the main view: follows the scroll, or the
+  // tab just tapped until the person scrolls again themselves.
+  const [spy, setSpy] = useState<Tab>('browse');
+  const lockRef = useRef<Tab | null>(null);
+  const pendingScroll = useRef<Tab | null>(null);
+  const reduceMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+  const scrollToSection = useCallback((id: Tab, smooth: boolean) => {
+    const el = rootRef.current?.querySelector<HTMLElement>(`[data-fr-section="${id}"]`);
+    if (!el) return;
+    lockRef.current = id;
+    setSpy(id);
+    if (id === 'browse') window.scrollTo({ top: 0, behavior: smooth && !reduceMotion ? 'smooth' : 'instant' });
+    else el.scrollIntoView({ behavior: smooth && !reduceMotion ? 'smooth' : 'instant', block: 'start' });
+  }, [reduceMotion]);
+
+  const setView = (next: View, extra?: Record<string, string>) => {
+    setViewState(next);
     const p = new URLSearchParams(window.location.search);
-    if (next === 'browse') p.delete('tab');
+    if (next === 'overview') p.delete('tab');
     else p.set('tab', next);
-    // Market-only params do not belong to the other tabs.
-    if (next !== 'nfts') ['view', 'chain', 'contract', 'token'].forEach((k) => p.delete(k));
+    // Market-only params do not belong to the other views.
+    if (next !== 'nfts') MARKET_PARAMS.forEach((k) => p.delete(k));
+    for (const [k, v] of Object.entries(extra ?? {})) p.set(k, v);
     setParams(p, { replace: true });
   };
+  const openFull = (next: Tab, extra?: Record<string, string>) => {
+    setView(next, extra);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+  const backToOverview = (at: Tab) => {
+    pendingScroll.current = at;
+    setView('overview');
+  };
+  const openNft = (n: NftTarget) => openFull('nfts', { chain: String(n.chainId), contract: n.contract, token: n.tokenId });
+  // A tab tap on the main view scrolls to its part; from a full view it goes
+  // back to the main view, at that part.
+  const onTab = (next: Tab) => {
+    if (view === 'overview') scrollToSection(next, true);
+    else backToOverview(next);
+  };
+
+  useLayoutEffect(() => {
+    if (view !== 'overview' || !pendingScroll.current) return;
+    const at = pendingScroll.current;
+    pendingScroll.current = null;
+    scrollToSection(at, false);
+  }, [view, scrollToSection]);
+
+  useEffect(() => {
+    if (view !== 'overview' || !onPage) return;
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      const root = rootRef.current;
+      if (!root) return;
+      const island = root.querySelector<HTMLElement>('[data-feed-nav-outer]');
+      const stick = island ? (parseFloat(getComputedStyle(island).top) || 0) + island.offsetHeight : 0;
+      root.style.setProperty('--fr-stick', `${Math.round(stick + 8)}px`);
+      if (lockRef.current) return;
+      const sections = Array.from(root.querySelectorAll<HTMLElement>('[data-fr-section]'));
+      if (!sections.length) return;
+      const y = window.scrollY;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      // Where each part would start being current: as it passes just under the bar.
+      const starts = sections.map((el) => el.getBoundingClientRect().top + y - stick - 48);
+      setSpy(sections[activeAt(y, starts, max)].dataset.frSection as Tab);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(measure); };
+    // The person scrolling themselves hands the bar back to the scroll.
+    const release = () => { lockRef.current = null; };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    const inputs = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+    inputs.forEach((e) => window.addEventListener(e, release, { passive: true }));
+    measure();
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      inputs.forEach((e) => window.removeEventListener(e, release));
+    };
+  }, [view, onPage]);
   const { walletAddress, isAuthenticated, openLoginModal } = useAuth();
   // Create (top right): a fraction is a minted post, so it opens the post
   // composer with Mint on; an NFT opens the market's own create flow.
@@ -83,11 +197,7 @@ export default function FractionsPage() {
   };
   const startNft = () => {
     setCreateOpen(false);
-    setTabState('nfts');
-    const p = new URLSearchParams(window.location.search);
-    p.set('tab', 'nfts');
-    p.set('view', 'create');
-    setParams(p, { replace: true });
+    openFull('nfts', { view: 'create' });
     setNftKey((k) => k + 1);
   };
   const { data: openTrades } = useOpenTrades(walletAddress);
@@ -98,7 +208,7 @@ export default function FractionsPage() {
     (openTrades?.toDeliver.length || 0) + (openTrades?.toPay.length || 0);
 
   return (
-    <div className="min-h-screen">
+    <div ref={rootRef} className="min-h-screen">
       {tab === 'drops' ? (
         <SEOHead
           title={t('collect.seoTitle', { defaultValue: 'Weekly NFT drop: hand-picked Riftn posts to collect | Riftn' })}
@@ -142,11 +252,14 @@ export default function FractionsPage() {
             <Plus className="h-[18px] w-[18px]" />
           </IslandAction>
         }
+        back={tab ? true : undefined}
+        onBack={tab ? () => backToOverview(tab) : undefined}
         subtitle={tab === 'nfts' ? t('fractions.nftsSubtitle', { defaultValue: 'Any NFT, one-step swaps' }) : t('fractions.perUpload')}
         tabs={
           <PageTabs
-            value={tab}
-            onChange={setTab}
+            value={tab ?? spy}
+            onChange={onTab}
+            followSelection
             tabs={[
               { id: 'browse', label: t('fractions.title'), icon: <ShoppingBag className="h-4 w-4" /> },
               { id: 'nfts', label: t('nftMarket.shortTitle', { defaultValue: 'NFTs' }), icon: <Gem className="h-4 w-4" /> },
@@ -165,6 +278,20 @@ export default function FractionsPage() {
       </PageIsland>
 
       <PageBody className="max-w-4xl mx-auto">
+        {view === 'overview' && (
+          <FractionsOverview
+            sections={TABS}
+            titles={{
+              browse: t('fractions.title'),
+              nfts: t('nftMarket.shortTitle', { defaultValue: 'NFTs' }),
+              drops: t('collect.dropsTab', { defaultValue: 'Drops' }),
+              portfolio: needsAction > 0 ? t('fractions.tabPortfolioCount', { count: needsAction }) : t('fractions.tabPortfolio'),
+              activity: t('fractions.tabActivity'),
+            }}
+            onSeeAll={openFull}
+            onOpenNft={openNft}
+          />
+        )}
         {tab === 'browse' && <BrowseFractionsTab />}
         {tab === 'nfts' && (
           <Suspense fallback={<div className="flex justify-center py-16"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>}>

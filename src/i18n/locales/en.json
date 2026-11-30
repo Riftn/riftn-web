@@ -6253,6 +6253,8 @@
     "createFailed": "Failed to create"
   },
   "fractions": {
+    "seeAll": "See all",
+    "signIn": "Sign in",
     "create": "Create",
     "createFraction": "Fraction",
     "createFractionHint": "Post it and split it into 1000 pieces",
