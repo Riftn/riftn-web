@@ -798,11 +798,11 @@ export async function authedUpload<T>(
       });
       throw new UploadHttpError(message, 413, "UPLOAD_TOO_LARGE");
     }
-    if ((value.type.startsWith("image/") && value.size > 42_069_000) || bytes > totalLimit) {
-      throw new UploadHttpError(
-        "Images must be 42.069 MB or smaller; this upload must total 100 MB or less. Larger videos require resumable upload. Please retry when it is available.",
-        413, "UPLOAD_TOO_LARGE",
-      );
+    if (value.type.startsWith("image/") && value.size > 42_069_000) {
+      throw new UploadHttpError("Images must be 42.069 MB or smaller.", 413, "UPLOAD_TOO_LARGE");
+    }
+    if (bytes > totalLimit) {
+      throw new UploadHttpError("This upload is over 100 MB. Please try again.", 413, "UPLOAD_TOO_LARGE");
     }
   });
 
