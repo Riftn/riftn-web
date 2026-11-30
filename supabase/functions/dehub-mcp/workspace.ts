@@ -5,6 +5,7 @@ import { currentNews, newsReaction, newsTopicsFor } from './news.ts';
 import { aiChat } from '../_shared/ai-chat.ts';
 import { reversalLabel, reverseReceipt } from './workspace-actions.ts';
 import { lifeStatus } from './life.ts';
+import { useWriting } from './fee-allowance.ts';
 
 const STARTERS = [
   { id: 'daily', name: 'Daily poster', prompt: 'Post once per day about music with a conversational voice.' },
@@ -47,10 +48,10 @@ export async function handleWorkspace(req: Request, context: Context, wallet: st
     const count = await db.from('ai_agent_templates').select('id', { count: 'exact', head: true }).eq('owner_wallet', wallet); checked(count);
     if (count.count >= 100) return error('Your library already contains 100 templates.', 409);
     if (!uuid(input.agent_id)) return error('Select an agent to evaluate this template.');
-    const evaluator = checked(await db.from('ai_agents').select('api_key').eq('id', input.agent_id).eq('human_owner_wallet', wallet).maybeSingle());
+    const evaluator = checked(await db.from('ai_agents').select('id,api_key,human_owner_wallet').eq('id', input.agent_id).eq('human_owner_wallet', wallet).maybeSingle());
     if (!evaluator) return error('Agent not found.', 404);
     let plan;
-    try { plan = await planPrompt(input.prompt.trim(), 'UTC', context.tools(evaluator.api_key, req)); }
+    try { plan = await planPrompt(input.prompt.trim(), 'UTC', context.tools(evaluator.api_key, req), () => useWriting(db, evaluator)); }
     catch (reason) { return error(reason instanceof Error ? reason.message : 'This template could not be evaluated.', 422); }
     const evaluation = { checked_at: new Date().toISOString(), tools: [...new Set(plan.steps.map(step => step.tool))], summary: plan.summary,
       checks: ['Supported actions', 'Valid targets and time windows', 'Schedule within posting limits'], scope: 'Plan validation only; not a quality or safety certification.' };
@@ -122,7 +123,7 @@ export async function handleWorkspace(req: Request, context: Context, wallet: st
     let timezone = typeof input.timezone === 'string' ? input.timezone : 'UTC';
     try { new Intl.DateTimeFormat('en', { timeZone: timezone }); } catch { timezone = 'UTC'; }
     try {
-      const plan = await planPrompt(input.prompt, timezone, context.tools(agent.api_key, req));
+      const plan = await planPrompt(input.prompt, timezone, context.tools(agent.api_key, req), () => useWriting(db, { id: agent.id, human_owner_wallet: wallet }));
       const settings = await agentSettings(db, agent.id);
       const checks = plan.steps.map(step => ({ tool: step.tool, audience: step.audience, generated: !!step.topic,
         permission: step.tool === 'dehub_view' ? null : blockedReason(settings, step.tool, step.arguments) }));
