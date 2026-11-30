@@ -312,7 +312,7 @@ export function ProfileHeader({
               <svg data-profile-pull-ring aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none">
                 <rect x="2" y="2" width="96" height="96" rx="20%" pathLength="100" />
               </svg>
-              <MomentFace address={apiProfile?.walletAddress ?? profile.walletAddress} name={profile.name} className="rounded-avatar">
+              <MomentFace address={apiProfile?.walletAddress ?? profile.walletAddress} name={profile.name} orbit className="rounded-avatar">
                 <LiveRipple ids={[apiProfile?.walletAddress ?? profile.walletAddress, profile.handle]} size="lg" orbit className="rounded-avatar">
                 <button 
                   data-keep-dark

@@ -5,7 +5,7 @@ it('never makes the page under the post cover inert (that restyles the whole fee
   const main = document.createElement('main');
   main.setAttribute('data-main-panel', '');
   document.body.appendChild(main);
-  const shell = showRouteLoadingShell('Post', 'Back')!;
+  const shell = showRouteLoadingShell('Post')!;
   shell.cover();
   expect(main.hasAttribute('inert')).toBe(false);
   expect((main as HTMLElement & { inert?: boolean }).inert).not.toBe(true);

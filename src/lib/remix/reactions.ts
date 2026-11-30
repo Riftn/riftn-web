@@ -4,7 +4,7 @@
  * is reacting to right now.
  */
 import { supabase } from '@/integrations/supabase/client';
-import { getRemixCounts, getRemixLinks } from '@/lib/remix-links';
+import { loadRemixCounts, loadRemixLink } from '@/lib/remix/remix-reads';
 
 /** The post id at the end of a Riftn post URL, or null. */
 export function tokenIdFromPostUrl(url: string): number | null {
@@ -21,46 +21,26 @@ export interface ReactionSummary {
 
 const EMPTY: ReactionSummary = { reactionOf: null, reactions: 0 };
 const cache = new Map<number, Promise<ReactionSummary>>();
-let queue = new Map<number, (s: ReactionSummary) => void>();
-let timer: ReturnType<typeof setTimeout> | null = null;
 
-async function flush() {
-  const batch = queue;
-  queue = new Map();
-  timer = null;
-  const ids = [...batch.keys()];
-  for (let i = 0; i < ids.length; i += 100) {
-    const chunk = ids.slice(i, i + 100);
-    let ok = true;
-    const [links, counts] = await Promise.all([
-      getRemixLinks(chunk).catch(() => { ok = false; return {}; }),
-      getRemixCounts(chunk).catch(() => { ok = false; return {}; }),
-    ]);
-    for (const id of chunk) {
-      const link = links[String(id)];
-      const summary: ReactionSummary = {
-        reactionOf: link && (link.kind === 'react' || link.kind === 'react_live')
-          ? { tokenId: link.sourceTokenId, username: link.sourceUsername }
-          : null,
-        reactions: counts[String(id)]?.reactions ?? 0,
-      };
-      // A failed lookup only hides a chip; it is asked again next time.
-      if (!ok) cache.delete(id);
-      batch.get(id)?.(summary);
-    }
-  }
+async function read(id: number): Promise<ReactionSummary> {
+  const [link, counts] = await Promise.all([loadRemixLink(id), loadRemixCounts(id)]);
+  // A failed lookup only hides a chip; it is asked again next time.
+  if (link === undefined || counts === undefined) cache.delete(id);
+  return {
+    reactionOf: link && (link.kind === 'react' || link.kind === 'react_live')
+      ? { tokenId: link.sourceTokenId, username: link.sourceUsername }
+      : null,
+    reactions: counts?.reactions ?? 0,
+  };
 }
 
-/** What a post is a reaction to and how many reactions it has. Posts asked for in the same tick share one call. */
+/** What a post is a reaction to and how many reactions it has. Posts asked for in the same tick share one read. */
 export function reactionSummary(tokenId: number | string): Promise<ReactionSummary> {
   const id = Number(tokenId);
   if (!Number.isSafeInteger(id) || id <= 0) return Promise.resolve(EMPTY);
   const hit = cache.get(id);
   if (hit) return hit;
-  const pending = new Promise<ReactionSummary>((resolve) => {
-    queue.set(id, resolve);
-    if (!timer) timer = setTimeout(() => void flush(), 30);
-  });
+  const pending = read(id);
   cache.set(id, pending);
   return pending;
 }

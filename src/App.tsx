@@ -38,7 +38,7 @@ import { restoreQueryCache, startQueryPersist } from "@/lib/query-persist";
 import { setBackgroundPaused, scheduleBackgroundResume } from "@/lib/background-gate";
 import { QuickActionsHost } from "./components/app/QuickActionsHost";
 import { PostMenuGate } from "./components/app/post-menu/PostMenuGate";
-import { LoginModal, scheduleLoginPrefetch } from "@/components/app/LoginModal";
+import { LoginModal } from "@/components/app/LoginModal";
 import { AfterSignIn } from "@/components/app/AfterSignIn";
 import { SignInHandoff } from "@/components/app/login/SignInHandoff";
 import { getTwoFactorPrompt, useTwoFactorPrompt } from "@/lib/two-factor-login";
@@ -566,13 +566,8 @@ function LoginSheetHost() {
 function AppContent() {
   useSwipeBack();
   const { t: _copy } = _useCopy();
-  const { user, walletAddress, isAuthenticated, isLoading: authLoading, isConnecting, isProcessingRedirect, requiresUsername } = useAuth();
+  const { user, walletAddress, isAuthenticated, isConnecting, isProcessingRedirect, requiresUsername } = useAuth();
   const queryClient = useQueryClient();
-  // Guests get the sign-in sheet's chunks after the page has fully loaded, so
-  // their first tap opens onto the real options, not the skeleton.
-  useEffect(() => {
-    if (!authLoading && !isAuthenticated) scheduleLoginPrefetch();
-  }, [authLoading, isAuthenticated]);
   // Views are recorded by <PageViewTracker /> above <Routes>; this only
   // attaches the signed-in address to them.
   usePageViewAddress(walletAddress);

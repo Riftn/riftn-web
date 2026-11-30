@@ -12,18 +12,6 @@
 }
 .app-route-loading-shell[data-direction='back'] { animation-name: app-route-shell-return; animation-duration: 180ms; }
 .app-route-loading-shell > header { display: flex; align-items: center; gap: 16px; height: 56px; padding: 8px 16px; }
-.app-route-loading-shell > header button {
-  pointer-events: auto;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 12px;
-  color: inherit;
-  background: color-mix(in srgb, currentColor 8%, transparent);
-}
-.app-route-loading-shell > header svg { width: 22px; height: 22px; }
 /* Quick trips never flash the dots before the page's own skeleton. */
 .app-route-loading-shell .post-quiet-loader { animation: app-route-dots-in 160ms ease-out 350ms both; }
 @keyframes app-route-dots-in { from { opacity: 0; } to { opacity: 1; } }

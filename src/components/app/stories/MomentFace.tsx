@@ -60,12 +60,14 @@ interface MomentFaceProps {
   className?: string;
   /** Name for the button label. */
   name?: string;
+  /** Profile headers: the live ring's spinning light, white with a silver streak. */
+  orbit?: boolean;
 }
 
 /**
  * A tap on the outlined avatar opens the person's active Moments.
  */
-export function MomentFace({ address, children, className, name }: MomentFaceProps) {
+export function MomentFace({ address, children, className, name, orbit = false }: MomentFaceProps) {
   const { t } = useTranslation();
   const peek = useFaceMoment(address);
   const open = useOpenMoments(address);
@@ -92,7 +94,14 @@ export function MomentFace({ address, children, className, name }: MomentFacePro
       className={cn('relative inline-flex shrink-0 align-top', peek && 'cursor-pointer', className)}
     >
       {children}
-      {peek && <span aria-hidden data-moment-outline data-close-friends={peek.closeFriends ? '' : undefined} />}
+      {peek && (
+        <span
+          aria-hidden
+          data-moment-outline
+          data-moment-orbit={orbit && peek.state === 'unseen' ? '' : undefined}
+          data-close-friends={peek.closeFriends ? '' : undefined}
+        />
+      )}
     </span>
   );
 }

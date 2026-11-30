@@ -91,7 +91,7 @@ function VisibleStoryShelf({ dismissed, showCreateAboveActivity }: {
   const hasMoments = watchable.length > 0;
   useEffect(() => {
     if (!storiesEnabled || !hasMoments) return;
-    const id = window.setTimeout(() => void import('./StoriesHost'), 1500);
+    const id = window.setTimeout(() => void import('./StoriesHost').then(m => m.loadStoryViewer()), 1500);
     return () => window.clearTimeout(id);
   }, [storiesEnabled, hasMoments]);
 
