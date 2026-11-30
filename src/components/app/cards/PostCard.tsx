@@ -1,4 +1,5 @@
 import { canShareToMoment } from '@/lib/moment-share';
+import { useOwnPostForAcronyms } from '@/lib/acronym-edit';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
 /**
@@ -246,6 +247,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
   const isOwnPost = !!post.isOwner || !!(
     walletAddress && post.author.id?.toLowerCase() === walletAddress.toLowerCase()
   );
+  useOwnPostForAcronyms(post.id, isOwnPost, post.rawName ?? post.title ?? '', post.rawDescription ?? post.content ?? '');
 
   // The warning is for whoever is looking at the screen, so it covers the
   // author's own post too.

@@ -1,4 +1,5 @@
 import { ppvTokenLabel } from '@/lib/token-label';
+import { useOwnPostForAcronyms } from '@/lib/acronym-edit';
 import { canShareToMoment } from '@/lib/moment-share';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
@@ -953,6 +954,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
   const isOwnPost = !!post.isOwner || !!(
     walletAddress && post.creatorId?.toLowerCase() === walletAddress.toLowerCase()
   );
+  useOwnPostForAcronyms(post.id, isOwnPost, post.title ?? '', editDescription);
   const { blockAuthor } = useBlockAuthor();
   const { muteAuthor } = useMuteAuthor();
   const handleBlockCreator = useCallback(() => {

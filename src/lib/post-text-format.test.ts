@@ -44,3 +44,14 @@ describe('linked words', () => {
     expect(applyPostLink('x', { start: 0, end: 1 }, 'javascript:alert(1)', 500)).toBeNull();
   });
 });
+
+describe('own acronyms', () => {
+  it('wraps, strips and edits a meaning', async () => {
+    const { applyPostAcronym, stripPostTextStyles, replaceAcronymMeaning } = await import('./post-text-format');
+    const out = applyPostAcronym('gm all ', { start: 0, end: 2 }, 'good {morning}', 500);
+    expect(out?.text).toBe('[gm]{good morning} all ');
+    expect(stripPostTextStyles(out!.text)).toBe('gm all ');
+    expect(replaceAcronymMeaning(out!.text, 'gm', 'good morning', 'Good morning!')).toBe('[gm]{Good morning!} all ');
+    expect(replaceAcronymMeaning(out!.text, 'gm', 'other', 'x')).toBeNull();
+  });
+});

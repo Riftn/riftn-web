@@ -76,3 +76,14 @@ describe('linked words in posts', () => {
     expect(styled).toContain('>bold link</a>');
   });
 });
+
+describe('own acronyms in posts', () => {
+  it('shows the term with its meaning and no markup', async () => {
+    const { renderTextWithLinks } = await import('@/components/app/TranslatableText');
+    const { TooltipProvider } = await import('@/components/ui/tooltip');
+    const html = renderToStaticMarkup(<TooltipProvider>{renderTextWithLinks('[GM]{Good morning <b>x</b>} all')}</TooltipProvider>);
+    expect(html).toContain('aria-label="GM: Good morning &lt;b&gt;x&lt;/b&gt;"');
+    expect(html).toContain('>GM</span> all');
+    expect(html).not.toContain('{');
+  });
+});

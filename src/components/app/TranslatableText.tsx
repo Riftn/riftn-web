@@ -35,7 +35,7 @@ import { setFilterValue } from '@/hooks/use-persisted-feed-filter';
 import { parseDehubLink, ownSitePath } from '@/lib/dehub-links';
 import { expandEmojiTokens } from '@/components/app/emoji/EmojiText';
 import { applyBold } from '@/lib/bold-markup';
-import { createPostLinkRegex, postTextRuns } from '@/lib/post-text-format';
+import { createPostAcronymRegex, createPostLinkRegex, postTextRuns } from '@/lib/post-text-format';
 import CutLink from '@/components/ui/cut-icons/link';
 
 export { LANGUAGE_NAMES };
@@ -267,7 +267,7 @@ function renderTextRunWithLinks(text: string, opts?: { flagged?: boolean }): Rea
   // Linked words (`[label](https://…)`) go first so the address inside them is
   // never read as a bare link at the same spot.
   const combinedRegex = new RegExp(
-      `(${createPostLinkRegex().source})|([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,})|(${URL_WITH_BOUNDARY_REGEX.source})|(@${PROFILE_HANDLE_SOURCE})|(\\$[a-zA-Z]{1,20})|(#[a-zA-Z][a-zA-Z0-9_]*)`,
+      `(${createPostLinkRegex().source})|(${createPostAcronymRegex().source})|([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,})|(${URL_WITH_BOUNDARY_REGEX.source})|(@${PROFILE_HANDLE_SOURCE})|(\\$[a-zA-Z]{1,20})|(#[a-zA-Z][a-zA-Z0-9_]*)`,
     'gi'
   );
   
@@ -285,6 +285,12 @@ function renderTextRunWithLinks(text: string, opts?: { flagged?: boolean }): Rea
       const linked = renderPostLink(fullMatch, match.index);
       if (linked) {
         parts.push(linked);
+        lastIndex = combinedRegex.lastIndex;
+        continue;
+      }
+      const acronym = createPostAcronymRegex().exec(fullMatch);
+      if (acronym && acronym.index === 0 && acronym[0].length === fullMatch.length) {
+        parts.push(<AcronymHint key={`own-acronym-${match.index}`} acronym={acronym[1]} meaning={acronym[2]} custom />);
         lastIndex = combinedRegex.lastIndex;
         continue;
       }
