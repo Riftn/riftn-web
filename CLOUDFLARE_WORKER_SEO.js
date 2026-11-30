@@ -178,7 +178,7 @@ const OG_CARD_ROUTES = new Set([
   'connect', 'connect/chatgpt', 'connect/claude', 'communities',
   'stages', 'guide', 'build', 'pricing', 'depin',
   'builder', 'creator', 'editor', 'prompt', 'work',
-  'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters',
+  'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates',
   'top-100', 'music', 'tv', 'cinema',
   'glossary', 'bridge', 'agents', 'assistant',
   'creators', 'jobs', 'apk', 'admin-manual',
@@ -1807,6 +1807,14 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
     heading: 'Filters people made',
     bodyHtml: `<p>Make a filter in the Moment creator: name it, set its colours, add a wash, dark edges, a frame picture for your event or brand, and a face prop for video calls. Every filter is public and gets its own link, so anyone can try it on their own Moments.</p>
 <p>Browse the most used and newest filters, or report one that breaks the rules.</p>`,
+  },
+  'debates': {
+    title: 'Debates: find someone to argue the other side | Riftn',
+    description: 'Pick a topic, take a side and challenge someone on the other side to a live debate on a Riftn Stage. Optional moderator, time limit and audience votes.',
+    heading: 'Debates: Pick a Side, Find an Opponent',
+    bodyHtml: `<p>Every debate is a topic with two sides, and each side shows the faces of the people ready to argue it. Put yourself on a side, or tap someone on the other side to challenge them. When they accept, a Stage is set up with you both as speakers, straight away or at a time you pick.</p>
+<p>Each debate sets its own rules: a moderator to run it and keep time, a time limit, and audience votes on who won. Anyone can start a debate, and every debate has its own link to share.</p>
+<p><a href="${APP_URL}/debates">See the debates</a> or <a href="${APP_URL}/stages">see live Stages</a>.</p>`,
   },
   'leaderboard': {
     title: 'Leaderboard: Top Creators & Earners',
