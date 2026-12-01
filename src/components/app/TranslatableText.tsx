@@ -1,4 +1,5 @@
 import { hasUnexpectedHan } from '../../../supabase/functions/_shared/translation-target-script';
+import { stripTranslatorNote } from '../../../supabase/functions/_shared/translator-note';
 import { reportPostEvent } from '@/lib/api/dehub/post-stats';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { TranslationCooldown } from '@/lib/translation-cooldown';
@@ -878,7 +879,11 @@ function requestTranslation(text: string, targetLang: string, isPublic: boolean,
       await translationCooldown.observe(key, error);
       throw error;
     }
-    return (data ?? {}) as TranslateResult;
+    const result = (data ?? {}) as TranslateResult;
+    // Never show a model's note about the translation as the author's words.
+    return typeof result.translatedText === 'string'
+      ? { ...result, translatedText: stripTranslatorNote(text, result.translatedText) }
+      : result;
   })();
 
   inFlightRequests.set(key, request);
@@ -1189,7 +1194,8 @@ export function useTranslation(
     };
 
     if (translationCache.has(cacheKey)) {
-      const cached = translationCache.get(cacheKey)!;
+      const stored = translationCache.get(cacheKey)!;
+      const cached = { ...stored, translated: stripTranslatorNote(text, stored.translated) };
       // Poison from before the garbage guard existed must not outlive this
       // session: drop it here and the next persist writes it out of
       // localStorage too, then fall through to ask the server afresh.
