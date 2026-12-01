@@ -1947,14 +1947,14 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
     // A boosted card marks itself (lit corner bolt, "Boosted" in the time row).
     const boosted = (section === 'pinned' && isBoosted)
       || (index >= 0 && queuedBoostIds.includes(String((item.data as any)?.id)));
-    // List view: the same frame around a thumbnail, title and one meta line.
+    // List view: a video-site cell (thumbnail, title, one meta line). No post
+    // frame: canvas themes give it a thin pane in feed-view.css, the rest none.
     if (viewMode === 'list' && item.type !== 'ad') {
       return (
         <WindowedFeedItem
           key={`list-${key}`}
-          {...frameProps}
-          data-cinematic={undefined}
-          data-cinematic-first={undefined}
+          data-feed-list-item=""
+          data-feed-token-id={frameProps['data-feed-token-id']}
           eager={index < eagerCardCount} estimatedHeight={LIST_CARD_ESTIMATE}
           vanishOnDislike={(item.data as any)?.id}
         >
@@ -2019,6 +2019,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
   }, [isCollapsed]);
 
   const renderMasonryGrid = (nodes: ReactNode[], feedItems?: FeedItemType[], padEnd = false, beforeShorts = false, afterShorts = false) => {
+    if (viewMode === 'list') return <div data-feed-view-list-grid="">{nodes}</div>;
     if (colCount <= 1) {
       return <div className="space-y-3" data-feed-before-shorts={beforeShorts ? '' : undefined} data-feed-after-shorts={afterShorts ? '' : undefined}>{nodes}</div>;
     }
@@ -2027,7 +2028,6 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
     // residual hole before a following carousel (padEnd) is covered by ads
     // sized to the exact gap; adjacent short columns share one wide ad.
     const estimatePx = (item?: FeedItemType): number => {
-      if (viewMode === 'list' && item && item.type !== 'ad') return LIST_CARD_ESTIMATE;
       switch (item?.type) {
         case 'video': return 520;
         case 'image': return 640;
@@ -2112,10 +2112,11 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
     // after it, so React rebuilt those cards from scratch: an open comments
     // sheet vanished with its card, and the windowed cards came back at their
     // estimated heights, throwing the reader thousands of pixels up the feed.
-    if (colCount <= 1) {
+    if (colCount <= 1 || viewMode === 'list') {
       return (
-        // List view on a wide desktop column: two thumbnails a row, like a video site.
-        <div className={viewMode === 'list' ? 'mb-3 grid grid-cols-1 gap-3 xl:grid-cols-2' : 'mb-3 space-y-3'}>
+        // List view: one flowing grid, one video a row on phones and up to
+        // four on desktop, like a video site (feed-view.css).
+        <div data-feed-view-list-grid={viewMode === 'list' ? '' : undefined} className={viewMode === 'list' ? 'mb-3' : 'mb-3 space-y-3'}>
           {segments.flatMap((segment, index) => [
             ...segment.items.map((item, offset) => renderFeedItem(item, segment.start + offset, 'feed',
               segment.shorts && offset === segment.items.length - 1,

@@ -897,10 +897,10 @@ export function VideosFeed({ showFilters = false, refreshKey = 0, searchQuery = 
         </div>
       ) : (
         <div key={`${selectedSort.value}-${selectedUploadDate.value}`}>
-          <div className={viewMode === 'list'
-            // List view on a wide desktop column: two or three thumbnails a row.
-            ? cn("grid grid-cols-1 gap-3", isCollapsed ? "sm:grid-cols-2 xl:grid-cols-3" : "xl:grid-cols-2")
-            : cn("space-y-5", isCollapsed && "sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0")}>
+          <div
+            // List view: one video a row on phones, up to four on desktop (feed-view.css).
+            data-feed-view-list-grid={viewMode === 'list' ? '' : undefined}
+            className={viewMode === 'list' ? undefined : cn("space-y-5", isCollapsed && "sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0")}>
             {/* Skip first 3 videos ONLY if featured row is shown (only for "Latest" sort), then insert carousels at intervals */}
             {(videos.length >= 3 && selectedSort.value === 'latest' ? videos.slice(3) : videos).map((video, index) => {
               const elements: React.ReactNode[] = [];
@@ -909,12 +909,14 @@ export function VideosFeed({ showFilters = false, refreshKey = 0, searchQuery = 
               elements.push(
                 <WindowedFeedItem
                   key={video.id}
-                  data-feed-item
+                  // List cells carry no post frame (canvas themes get a pane in feed-view.css).
+                  data-feed-item={viewMode === 'list' ? undefined : true}
+                  data-feed-list-item={viewMode === 'list' ? '' : undefined}
                   data-feed-before-shorts={index === SHORTS_INSERT_AFTER - 1 && shorts.length > 0 ? '' : undefined}
                   data-feed-after-shorts={index === SHORTS_INSERT_AFTER && shorts.length > 0 ? '' : undefined}
                   data-cinematic={viewMode === 'list' ? undefined : 'video'}
                   data-cinematic-first={index === 0 && viewMode !== 'list' ? '' : undefined}
-                  className="rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] p-3"
+                  className={viewMode === 'list' ? undefined : "rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] p-3"}
                   eager={index < 3} estimatedHeight={viewMode === 'list' ? 330 : 520}
                   vanishOnDislike={video.id}
                 >

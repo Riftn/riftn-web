@@ -116,6 +116,7 @@ import { PersistentPageCache, isCachedPageRoute } from './PersistentPageCache';
 import { useOwnProfileUrl } from '@/hooks/use-own-profile-url';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { isHomeFeedRoute } from '@/lib/home-routes';
+import { useFeedWide } from '@/lib/feed-view-mode';
 import { useRetainedPost, type RetainedPostEntry } from '@/lib/retained-post-surface';
 import { RetainedPostDock } from '@/components/app/feeds/RetainedPostSurface';
 import { QuietPostLoading } from '@/components/app/QuietPostLoading';
@@ -480,6 +481,11 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   // Posts opened from communities/profiles/explore must not stack home underneath.
   const cameFromHomeOverlay = sessionStorage.getItem(POST_OVERLAY_ORIGIN_KEY) === 'home';
   const showHomePagePersisted = isPostRoute && isFromFeed && (navigatingFromHomeToPost || cameFromHomeOverlay || cameFromHome);
+  // Home or Videos drawn as List or Grid reads like a video site: the right
+  // rail steps aside and the shell opens to the full width. Kept while a post
+  // opened from that feed sits on top, so the feed behind it never re-lays out.
+  const feedWide = useFeedWide();
+  const feedWideShell = feedWide && (isHomeFeedRoute(location.pathname) || showHomePagePersisted);
 
   // Swallow the post overlay (post card + related feed) at the home nav pill's
   // top edge under the glass themes — the pill peeks above this overlay, so its
@@ -518,7 +524,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
           // second — during the navigation that most needs to feel immediate.
           // `will-change` could not help either, since the property is not
           // compositable. The width now changes on the same frame as the route.
-          maxWidth: isWideMainRoute ? '112rem' : isCollapsed && (isHomeFeedRoute(location.pathname) || showHomePagePersisted) ? '100%' : '80rem',
+          maxWidth: isWideMainRoute ? '112rem' : feedWideShell || (isCollapsed && (isHomeFeedRoute(location.pathname) || showHomePagePersisted)) ? '100%' : '80rem',
         }}
       >
         <AppSidebar isOpen={sidebarOpen} onOpenChange={setSidebarOpen} />
@@ -644,7 +650,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
           )}
         </main>
 
-        {!isWideMainRoute && <DesktopRightRail />}
+        {!isWideMainRoute && !feedWideShell && <DesktopRightRail />}
       </div>
       
       <NotificationsDrawer />

@@ -142,6 +142,13 @@
           if (localStorage.getItem('riftn.chat.ownBubble') === 'true') d.dataset.chatOwnBubble = '';
           d.dataset.shortsEnabled = localStorage.getItem('shorts-enabled') === 'false' ? 'false' : 'true';
           d.dataset.sidebarCollapsed = localStorage.getItem('sidebar-collapsed') === 'true' ? 'true' : 'false';
+          // Home or Videos in List/Grid has no right rail (src/lib/feed-view-mode.ts).
+          try {
+            var fvPath = location.pathname, fvTab = fvPath === '/videos' ? 'videos' : 'home';
+            if (fvPath !== '/videos') { var fvSaved = JSON.parse(sessionStorage.getItem('home-feed-state') || 'null'); if (fvSaved && fvSaved.tab) fvTab = fvSaved.tab; }
+            var fvModes = JSON.parse(localStorage.getItem('feed-view-mode') || 'null');
+            if (['/', '/app', '/app/', '/videos'].indexOf(fvPath) >= 0 && fvModes && (fvTab === 'home' || fvTab === 'videos') && (fvModes[fvTab] === 'list' || fvModes[fvTab] === 'grid')) d.dataset.feedWide = '';
+          } catch (e) {}
 
           // color-scheme is what the browser paints the CANVAS with — the
           // backdrop it shows for a document before that document's own styles
@@ -845,6 +852,8 @@
         html[data-sidebar-collapsed="true"] .bskel-feed { column-count: 3; column-gap: 12px; padding-top: 8px; }
       }
       @media (min-width: 1280px) { .bskel-rrail { width: 320px; } }
+      html[data-feed-wide] .bskel { max-width: none; }
+      html[data-feed-wide] .bskel-rrail { display: none !important; }
       /* No wider step at 1536px: the real rail tops out at w-80 (320px). */
       /* The light theme needs dark blocks, not white ones. data-theme is
          already on <html> by this point — the script at the top of <head>
