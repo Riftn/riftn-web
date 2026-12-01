@@ -83,7 +83,7 @@ function useFeedVideoShapeSync() {
   useSyncedPreference(FEED_VIDEO_SHAPE_KEY, shape, apply, DEFAULT_FEED_VIDEO_SHAPE);
 }
 
-/** Home and Videos view (posts / list / grid); written by FeedViewSwitch, inbound only here. */
+/** Home and Videos view (posts / list / grid); written by FeedViewSetting, inbound only here. */
 function useFeedViewModeSync() {
   const modes = useFeedViewModes();
   const apply = useCallback((value: unknown) => {
