@@ -10763,6 +10763,10 @@
       "rewards": {
         "title": "Découvrez le fonctionnement des revenus",
         "body": "Découvrez comment les conseils, les badges et les SuperPowers transforment ce que vous faites ici en quelque chose que vous gagnez."
+      },
+      "invite": {
+        "title": "Invitez vos amis et gagnez",
+        "body": "Regardez le guide de 2 minutes, puis copiez votre lien d’invitation et partagez-le."
       }
     }
   },
@@ -24948,5 +24952,13 @@
   "publicQuote": {
     "from": "Du chat public",
     "sent": "Transféré"
+  },
+  "affiliateGuide": {
+    "title": "Nouveau ici ? Regardez le guide de 2 minutes",
+    "body": "Où trouver votre lien d’invitation, comment le copier et le partager, et ce que vous gagnez.",
+    "watch": "Regarder",
+    "videoLabel": "Comment partager votre lien d’invitation",
+    "copy": "Copier le lien",
+    "close": "Fermer"
   }
 }

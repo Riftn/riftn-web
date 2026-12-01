@@ -33,6 +33,7 @@ import Trophy from "@/components/ui/cut-icons/leaderboard";
 import UserRound from "@/components/ui/cut-icons/profile";
 import UsersRound from "@/components/ui/cut-icons/communities";
 import Wallet from "@/components/ui/cut-icons/wallet";
+import Share from "@/components/ui/cut-icons/share";
 
 import MessageCircle from "@/components/ui/cut-icons/messages";
 import ThumbsUp from "@/components/ui/cut-icons/like";
@@ -57,6 +58,7 @@ const ICONS = {
   UsersRound,
   MessageCircle,
   Trophy,
+  Share,
 } as const;
 
 /** Same chrome as the panels either side of it in the rail. */
