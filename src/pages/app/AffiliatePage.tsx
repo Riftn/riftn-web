@@ -1,7 +1,7 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import i18n from '@/i18n';
 import Users from "@/components/ui/cut-icons/communities";
@@ -36,6 +36,7 @@ import { streamerInviteLink } from "@/lib/streamer-page.js";
 import { Input } from "@/components/ui/input";
 import { PageBody } from "@/components/app/page-kit/PageKit";
 import { trackEvent } from "@/lib/analytics";
+import { AffiliateGuideCard } from "@/components/app/affiliate/AffiliateGuideCard";
 
 import { formatCount } from '@/lib/format-count';
 const SITE = typeof window !== "undefined" ? window.location.origin : "https://riftn.com";
@@ -52,6 +53,8 @@ export default function AffiliatePage() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const { user } = useAuth();
+  const [searchParams] = useSearchParams();
+  const guideRequested = searchParams.get("guide") === "1";
   const wallet = (user as { walletAddress?: string | null; address?: string | null } | null)
     ?.walletAddress
     ?? (user as { address?: string | null } | null)?.address
@@ -239,6 +242,72 @@ export default function AffiliatePage() {
             </div>
           </div>
 
+          {/* Beginner guide, then the link itself: the two things a newcomer came for */}
+          <AffiliateGuideCard autoOpen={guideRequested} />
+
+          {/* Share section */}
+          <Card data-kit-section className="border-white/10 bg-white/[0.03] backdrop-blur">
+            <CardContent className="p-5 md:p-6 space-y-5">
+              <div className="flex items-start justify-between gap-3 flex-wrap">
+                <div>
+                  <h2 className="text-lg font-semibold text-white">{_copy("copy.1ed61b786730", { defaultValue: "Your invite link" })}</h2>
+                  <p className="text-sm text-white/60">{_copy("copy.c0ac0f73ce8d", { defaultValue: "Share anywhere. You earn " })}{AFFILIATE_L1_COMMISSION_PCT}{_copy("copy.29c0b3cf5ea2", { defaultValue: "% of every dollar your invites ever spend on Riftn, plus " })}{AFFILIATE_L2_COMMISSION_PCT}{_copy("copy.ffaa95c939fc", { defaultValue: "% from everyone " })}<em>{_copy("copy.151e58a83130", { defaultValue: "they" })}</em>{_copy("copy.d82b694585c4", { defaultValue: " invite." })}</p>
+                </div>
+              </div>
+
+              {loading ? (
+                <Skeleton className="h-12 w-full" />
+              ) : stats?.code ? (
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="flex flex-wrap items-center gap-2 text-sm min-w-0">
+                    <Link
+                      to={`/r/${stats.code}`}
+                      className="px-3 py-1.5 rounded-md bg-white/10 text-white font-mono truncate hover:bg-white/15 inline-flex items-center gap-2"
+                    >
+                      {buildInviteUrl(typeof window !== "undefined" ? window.location.origin : "https://riftn.com", stats.code, inviteName)}
+                      <ExternalLink className="w-3 h-3 opacity-70" />
+                    </Link>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setRefreshing(true);
+                        void load({ refreshImage: true }).finally(() => setRefreshing(false));
+                      }}
+                      disabled={loading || refreshing}
+                    >
+                      <RefreshCw className={`w-4 h-4 mr-2 ${loading || refreshing ? "animate-spin" : ""}`} />{_copy("copy.7ce64141b163", { defaultValue: " Refresh" })}</Button>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="secondary"
+                      onClick={() => void copy(shareUrl, _copy("copy.bd769dab6c4d", { defaultValue: "Invite link copied" }))}
+                      className="h-[42px] shrink-0 rounded-[10px]"
+                    >
+                      <Copy className="w-4 h-4 mr-2" />{_copy("affiliateGuide.copy", { defaultValue: "Copy link" })}
+                    </Button>
+                    <LiquidGlassBubble2
+                      label={_copy("copy.29887a5ff984", { defaultValue: "Share" })}
+                      icon={<Share2 className="w-4 h-4" />}
+                      width="140px"
+                      onClick={nativeShare}
+                    />
+                  </div>
+                </div>
+
+              ) : (
+                <p className="text-sm text-white/60">{_copy("copy.7b639a3b9005", { defaultValue: "Could not generate a code. Try refreshing." })}</p>
+              )}
+
+              {stats?.code && (
+                <>
+                  <DeepLinkBuilder code={stats.code} onCopy={copy} />
+                  <StreamerInviteKit code={stats.code} onCopy={copy} />
+                </>
+              )}
+            </CardContent>
+          </Card>
+
           {/* Stats grid */}
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
             <StatCard
@@ -376,60 +445,6 @@ export default function AffiliatePage() {
                     ))}
                   </ul>
                 </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Share section */}
-          <Card data-kit-section className="border-white/10 bg-white/[0.03] backdrop-blur">
-            <CardContent className="p-5 md:p-6 space-y-5">
-              <div className="flex items-start justify-between gap-3 flex-wrap">
-                <div>
-                  <h2 className="text-lg font-semibold text-white">{_copy("copy.1ed61b786730", { defaultValue: "Your invite link" })}</h2>
-                  <p className="text-sm text-white/60">{_copy("copy.c0ac0f73ce8d", { defaultValue: "Share anywhere. You earn " })}{AFFILIATE_L1_COMMISSION_PCT}{_copy("copy.29c0b3cf5ea2", { defaultValue: "% of every dollar your invites ever spend on Riftn, plus " })}{AFFILIATE_L2_COMMISSION_PCT}{_copy("copy.ffaa95c939fc", { defaultValue: "% from everyone " })}<em>{_copy("copy.151e58a83130", { defaultValue: "they" })}</em>{_copy("copy.d82b694585c4", { defaultValue: " invite." })}</p>
-                </div>
-              </div>
-
-              {loading ? (
-                <Skeleton className="h-12 w-full" />
-              ) : stats?.code ? (
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div className="flex flex-wrap items-center gap-2 text-sm min-w-0">
-                    <Link
-                      to={`/r/${stats.code}`}
-                      className="px-3 py-1.5 rounded-md bg-white/10 text-white font-mono truncate hover:bg-white/15 inline-flex items-center gap-2"
-                    >
-                      {buildInviteUrl(typeof window !== "undefined" ? window.location.origin : "https://riftn.com", stats.code, inviteName)}
-                      <ExternalLink className="w-3 h-3 opacity-70" />
-                    </Link>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        setRefreshing(true);
-                        void load({ refreshImage: true }).finally(() => setRefreshing(false));
-                      }}
-                      disabled={loading || refreshing}
-                    >
-                      <RefreshCw className={`w-4 h-4 mr-2 ${loading || refreshing ? "animate-spin" : ""}`} />{_copy("copy.7ce64141b163", { defaultValue: " Refresh" })}</Button>
-                  </div>
-                  <LiquidGlassBubble2
-                    label={_copy("copy.29887a5ff984", { defaultValue: "Share" })}
-                    icon={<Share2 className="w-4 h-4" />}
-                    width="140px"
-                    onClick={nativeShare}
-                  />
-                </div>
-
-              ) : (
-                <p className="text-sm text-white/60">{_copy("copy.7b639a3b9005", { defaultValue: "Could not generate a code. Try refreshing." })}</p>
-              )}
-
-              {stats?.code && (
-                <>
-                  <DeepLinkBuilder code={stats.code} onCopy={copy} />
-                  <StreamerInviteKit code={stats.code} onCopy={copy} />
-                </>
               )}
             </CardContent>
           </Card>
