@@ -73,7 +73,9 @@ import { findDehubLinks, stripDehubLinkMatches } from '@/lib/dehub-links';
 import { conversationIdentity } from '@/lib/conversation-identity';
 import { useTranslation, renderChatTextWithLinks } from '../TranslatableText';
 import { useTranslateUp } from '@/hooks/use-translate-up';
-import { useOwnLineTranslate } from './own-line-translate';
+import { useOwnLineTranslate, usePickedTranslate } from './own-line-translate';
+import { TranslateLanguagePicker, TranslateLanguageSheet } from './TranslateLanguagePicker';
+import { translateTarget } from '@/hooks/use-compose-translate';
 import { useMessages, useSendMessage, useDeleteConversation, useCreateAndStart, messagesKeys, registerOpenConversation, createTransientBlobUrl, peerAddressForConversation, failedSendRetry, discardFailedSend } from '@/hooks/use-messages';
 import { SendStatus } from './SendStatus';
 import { UnreadMarker, UnreadJumpButton } from './UnreadJump';
@@ -880,7 +882,7 @@ const MessageBubble = memo(function MessageBubble({
     // read as another language change. Sent as private text (never a training
     // tier), and the Auto-translate setting turns it off. Your own messages
     // stay as you wrote them.
-  } = useTranslation(textContent, isOwnMessage || sentPair ? false : 'chat');
+  } = useTranslation(textContent, isOwnMessage || sentPair ? false : 'chat', undefined, false, message.sender?.address);
   // A line that already went out in their language carries both versions, so
   // flipping is local: no translator call.
   // Your own line translates only when you ask (menu or the button under it),
@@ -893,18 +895,29 @@ const MessageBubble = memo(function MessageBubble({
     translate: ownTranslate,
     showOriginal: ownShowOriginal,
   } = useOwnLineTranslate(textContent, ownLine && !message.isDeleted && !message.undecryptable);
-  const isTranslated = sentPair ? pairFlipped : ownLine ? ownTranslated : autoTranslated;
-  const translatedText = sentPair ? (isOwnMessage ? message.content : sentPair.content) : ownLine ? ownTranslatedText : autoTranslatedText;
-  const isTranslating = ownLine ? ownTranslating : autoTranslating;
+  const { t: tr, i18n } = useI18n();
+  // "Translate to…": any line, any language, from the picker. While it is
+  // showing it wins over the other translations; Original undoes all of them.
+  const languageLabel = useCallback((code: string) => languageName(code.replace('_', '-'), i18n.language), [i18n.language]);
+  const transTo = usePickedTranslate(textContent, languageLabel);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerMounted, setPickerMounted] = useState(false);
+  const isTranslated = transTo.isTranslated || (sentPair ? pairFlipped : ownLine ? ownTranslated : autoTranslated);
+  const translatedText = transTo.isTranslated
+    ? transTo.translatedText
+    : sentPair ? (isOwnMessage ? message.content : sentPair.content) : ownLine ? ownTranslatedText : autoTranslatedText;
+  const isTranslating = transTo.isLoading || (ownLine ? ownTranslating : autoTranslating);
   const handleTranslate = useCallback(
     () => (sentPair ? setPairFlipped(true) : ownLine ? void ownTranslate() : autoTranslate()),
     [sentPair, ownLine, ownTranslate, autoTranslate],
   );
-  const handleShowOriginal = useCallback(
-    () => (sentPair ? setPairFlipped(false) : ownLine ? ownShowOriginal() : autoShowOriginal()),
-    [sentPair, ownLine, ownShowOriginal, autoShowOriginal],
-  );
-  const { t: tr, i18n } = useI18n();
+  const pickedShowOriginal = transTo.showOriginal;
+  const handleShowOriginal = useCallback(() => {
+    pickedShowOriginal();
+    if (sentPair) setPairFlipped(false);
+    else if (ownLine) ownShowOriginal();
+    else autoShowOriginal();
+  }, [pickedShowOriginal, sentPair, ownLine, ownShowOriginal, autoShowOriginal]);
 
   // A contract address or a $TICKER in a plain message cards up the same way it
   // does in a post. Entity shares are left alone — they already have a card, and
@@ -964,6 +977,8 @@ const MessageBubble = memo(function MessageBubble({
   const copyMediaNow = () => { if (copyMediaTarget) copyMediaWithToast(copyMediaTarget.url, copyMediaTarget.kind, _copy); };
   const canTranslate = !!sentPair
     || ((message.msgType === 'msg' || ownLine) && !!textContent.trim() && !isTooShort && !message.undecryptable);
+  const canTranslateTo = (message.msgType === 'msg' || (message.msgType === 'media' && !!message.content))
+    && /\p{L}/u.test(textContent) && !message.undecryptable && !message.isDeleted;
   // Translate also translates every message above this one that still needs it.
   // Your own lines never join that, and a Translate on one only does that one.
   const theirs = !isOwnMessage && !sentPair;
@@ -1035,6 +1050,30 @@ const MessageBubble = memo(function MessageBubble({
       menuActions.push({ key: 'translate', icon: menuIcons.translate, label: L.translate, onSelect: go, hint: 'T' });
       holdActions.push({ key: 'translate', icon: menuIcons.translate, label: L.translate, onSelect: go });
     }
+    if (canTranslateTo) {
+      const label = _copy('dmTranslateTo.menu', { defaultValue: 'Translate to…' });
+      const pickTo = (code: string) => void transTo.translateTo(code);
+      menuActions.push({
+        key: 'translate-to',
+        icon: menuIcons.translateTo,
+        label,
+        onSelect: () => undefined,
+        panel: {
+          title: _copy('dmTranslateTo.title', { defaultValue: 'Translate to' }),
+          render: (close) => (
+            <TranslateLanguagePicker
+              inMenu
+              autoFocus
+              readerLang={transTo.readerLang}
+              current={transTo.lang}
+              extra={[translateTarget()]}
+              onPick={(code) => { close(); pickTo(code); }}
+            />
+          ),
+        },
+      });
+      holdActions.push({ key: 'translate-to', icon: menuIcons.translateTo, label: _copy('dmTranslateTo.short', { defaultValue: 'Languages' }), onSelect: () => { setPickerMounted(true); setPickerOpen(true); } });
+    }
     if (onForward && !privatePhoto) {
       menuActions.push({ key: 'forward', icon: menuIcons.forward, label: L.forward, onSelect: () => onForward(message), hint: 'F' });
       holdActions.push({ key: 'forward', icon: menuIcons.forward, label: L.forward, onSelect: () => onForward(message) });
@@ -1090,6 +1129,16 @@ const MessageBubble = memo(function MessageBubble({
           actions={menuActions}
           reactors={reactors}
           meta={messageMenuMeta(message.createdAt, !!(message as { isEdited?: boolean }).isEdited)}
+        />
+      )}
+      {pickerMounted && (
+        <TranslateLanguageSheet
+          open={pickerOpen}
+          onOpenChange={setPickerOpen}
+          readerLang={transTo.readerLang}
+          current={transTo.lang}
+          extra={[translateTarget()]}
+          onPick={(code) => void transTo.translateTo(code)}
         />
       )}
     </>
@@ -1681,13 +1730,13 @@ const MessageBubble = memo(function MessageBubble({
               <Languages className="w-3 h-3" />
               <span>{pairNote}</span>
             </button>
-          ) : !isTooShort && !message.isDeleted &&
+          ) : (!isTooShort || transTo.isTranslated || transTo.isLoading) && !message.isDeleted &&
             (message.msgType === 'msg' || (message.msgType === 'media' && !!message.content)) && (
             <button
               type="button"
               onClick={isTranslated ? handleShowOriginal : translateUp}
               disabled={isTranslating}
-              className="inline-flex items-center gap-0.5 p-1.5 -m-1 text-zinc-500 hover:text-zinc-300 transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-1 p-1.5 -m-1 text-zinc-500 hover:text-zinc-300 transition-colors disabled:opacity-50"
               title={isTranslated ? _copy("copy.16194a69c43d", { defaultValue: "Show original" }) : _copy("copy.8fe147696fbf", { defaultValue: "Translate" })}
             >
               {isTranslating ? (
@@ -1696,6 +1745,9 @@ const MessageBubble = memo(function MessageBubble({
                 <RotateCcw className="w-3.5 h-3.5" />
               ) : (
                 <Languages className="w-3.5 h-3.5" />
+              )}
+              {transTo.lang && transTo.isTranslated && (
+                <span data-dm-translated-to className="text-[11px] leading-none">{languageLabel(transTo.lang)}</span>
               )}
             </button>
           )}

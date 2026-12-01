@@ -24449,6 +24449,17 @@
     },
     "chatToday": "وجبات الدردشة اليوم: {{done}} من {{cap}}"
   },
+  "dmTranslateTo": {
+    "short": "اللغات",
+    "menu": "ترجمة إلى…",
+    "title": "ترجمة إلى",
+    "search": "ابحث عن لغة",
+    "suggested": "مقترحة",
+    "all": "كل اللغات",
+    "none": "لم يتم العثور على لغة",
+    "already": "مكتوبة بالفعل بـ{{language}}",
+    "yours": "لغتك"
+  },
   "dmTranslateOut": {
     "showMine": "اعرض ما كتبته",
     "showTheirs": "اعرض ما يرونه",

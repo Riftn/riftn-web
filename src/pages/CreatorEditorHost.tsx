@@ -14,6 +14,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import React, { Suspense, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { lazyWithRetry } from "@/lib/lazy-with-retry";
+import { DeHubPageLoader } from "@/components/app/DeHubLoader";
 import { SEOHead } from "@/components/SEOHead";
 import { emitSurfaceSwitch } from "@/hooks/use-surface-switch";
 import { useGenerationStore } from "@/store/generationStore";
@@ -22,13 +23,6 @@ import { useAuth } from "@/contexts/AuthContext";
 
 const CreatorPage = lazyWithRetry(() => import("@/pages/app/CreatorPage"));
 const EditorPage = lazyWithRetry(() => import("@/pages/Editor"));
-
-function PageLoader() {
-  const { t: _copy } = _useCopy();
-  return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black text-white/60 text-sm">{_copy("copy.ba3bbbe10d8b", { defaultValue: "Loading…" })}</div>
-  );
-}
 
 export default function CreatorEditorHost() {
   const { t: _copy } = _useCopy();
@@ -120,14 +114,14 @@ export default function CreatorEditorHost() {
       )}
       {mounted.creator && (
         <div style={isCreator ? undefined : { display: "none" }}>
-          <Suspense fallback={isCreator ? <PageLoader /> : null}>
+          <Suspense fallback={isCreator ? <DeHubPageLoader fullScreen /> : null}>
             <CreatorPage />
           </Suspense>
         </div>
       )}
       {mounted.editor && (
         <div style={isEditor ? undefined : { display: "none" }}>
-          <Suspense fallback={isEditor ? <PageLoader /> : null}>
+          <Suspense fallback={isEditor ? <DeHubPageLoader fullScreen /> : null}>
             <EditorPage />
           </Suspense>
         </div>

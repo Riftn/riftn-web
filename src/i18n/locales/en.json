@@ -24360,6 +24360,17 @@
     },
     "chatToday": "Chat snacks today: {{done}} of {{cap}}"
   },
+  "dmTranslateTo": {
+    "short": "Languages",
+    "menu": "Translate to…",
+    "title": "Translate to",
+    "search": "Search languages",
+    "suggested": "Suggested",
+    "all": "All languages",
+    "none": "No language found",
+    "already": "Already in {{language}}",
+    "yours": "Your language"
+  },
   "dmTranslateOut": {
     "showMine": "Show what I wrote",
     "showTheirs": "Show what they see",
