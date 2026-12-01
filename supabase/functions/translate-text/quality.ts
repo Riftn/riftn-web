@@ -31,3 +31,20 @@ export function preservesProtectedText(input: string, output: string): boolean {
   const actual = tokens(output);
   return expected.length === actual.length && expected.every((token, index) => token === actual[index]);
 }
+
+// A small model sometimes answers the text instead of translating it: a post
+// that asks for better translations came back as a bulleted essay in bold
+// about the phrase it quoted, and that essay was cached as the post. A real
+// translation never adds markdown the author did not write, and never grows
+// to several times the length of the original.
+const WIDE_SCRIPT = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}]/u;
+const BOLD = /\*\*[^*\n]+\*\*/;
+const LIST_LINE = /^\s*(?:[-*•]|\d+[.)])\s+\S/m;
+
+export function answersInsteadOfTranslating(input: string, output: string): boolean {
+  if (BOLD.test(output) && !BOLD.test(input)) return true;
+  if (LIST_LINE.test(output) && !LIST_LINE.test(input)) return true;
+  const inLength = input.trim().length;
+  if (inLength < 20 || WIDE_SCRIPT.test(input)) return false;
+  return output.trim().length > inLength * 3;
+}
