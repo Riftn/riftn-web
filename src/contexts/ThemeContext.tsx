@@ -40,12 +40,24 @@ function normaliseThemeColor(value: number): number {
  * <html data-system-tone="light"> switches the palette (styles/system-light.css).
  */
 export const SYSTEM_LIGHT = 'system-light';
+/**
+ * Colourful is System with colour turned up: every category, voice room and
+ * the bottom bar get their own colours (styles/colourful.css). Like System
+ * Light it runs as System everywhere; <html data-colourful> adds the colour.
+ */
+export const COLOURFUL = 'colourful';
 export function effectiveTheme(choice: string): string {
-  return choice === SYSTEM_LIGHT ? 'system' : choice;
+  return choice === SYSTEM_LIGHT || choice === COLOURFUL ? 'system' : choice;
+}
+/** The stylesheet chunk a choice needs (Colourful's sits on top of System). */
+export function themeCssKey(choice: string): string {
+  return choice === COLOURFUL ? COLOURFUL : effectiveTheme(choice);
 }
 function stampTheme(choice: string) {
   const root = document.documentElement;
   root.dataset.theme = effectiveTheme(choice);
+  if (choice === COLOURFUL) root.dataset.colourful = '';
+  else delete root.dataset.colourful;
   root.dataset.systemTone = choice === SYSTEM_LIGHT ? 'light' : 'dark';
   root.style.colorScheme = choice === 'light' || choice === SYSTEM_LIGHT ? 'light' : 'dark';
 }
@@ -300,7 +312,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     // chrome for a beat. The token guards against a slow fetch landing after a
     // later switch.
     let cancelled = false;
-    const pending = loadThemeCss(effectiveTheme(theme));
+    const pending = loadThemeCss(themeCssKey(theme));
     if (!pending) {
       stampTheme(theme);
       return;
@@ -356,7 +368,7 @@ export function ThemePreviewProvider({ children, initialTheme = 'system' }: { ch
 
   useLayoutEffect(() => {
     let cancelled = false;
-    const pending = loadThemeCss(effectiveTheme(theme));
+    const pending = loadThemeCss(themeCssKey(theme));
     const apply = () => {
       if (!cancelled) stampTheme(theme);
     };

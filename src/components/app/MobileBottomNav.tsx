@@ -458,6 +458,7 @@ export function MobileBottomNav() {
                   key={id}
                   {...drag}
                   to={item.path}
+                  data-nav-active={isActive || undefined}
                   // State as well as the query: a second tap after leaving the
                   // room has the same URL, and only fresh state reopens it.
                   state={item.path === LIVE_CHAT_PATH ? { openPublicChat: true } : undefined}

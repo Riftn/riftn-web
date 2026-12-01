@@ -26,6 +26,8 @@ type Swatch = {
   square?: boolean;
   /** Minimal: bentos dissolve into the canvas, hairlines separate. */
   flat?: boolean;
+  /** Colourful: a painted wash over the page instead of a canvas still. */
+  wash?: string;
 };
 
 const GLASS = { bento: 'rgba(9,9,11,0.82)', border: 'rgba(255,255,255,0.12)', line: 'rgba(255,255,255,0.78)', faint: 'rgba(255,255,255,0.28)', accent: '#ffffff' };
@@ -33,6 +35,7 @@ const GLASS = { bento: 'rgba(9,9,11,0.82)', border: 'rgba(255,255,255,0.12)', li
 export const THEME_SWATCHES: Record<string, Swatch> = {
   system: { page: '#000000', bento: '#18181b', border: 'rgba(255,255,255,0.06)', line: 'rgba(255,255,255,0.8)', faint: 'rgba(255,255,255,0.22)', accent: '#ffffff' },
   'system-light': { page: '#ffffff', bento: 'transparent', border: 'rgba(11,11,13,0.09)', line: '#0b0b0d', faint: 'rgba(11,11,13,0.18)', accent: '#0b0b0d', flat: true },
+  colourful: { page: '#05030c', bento: '#171226', border: 'rgba(168,116,255,0.35)', line: 'rgba(255,255,255,0.85)', faint: 'rgba(255,154,60,0.45)', accent: '#ff4fa3', wash: 'radial-gradient(80% 45% at 15% 100%, rgba(168,116,255,0.55), transparent 70%), radial-gradient(70% 40% at 95% 85%, rgba(255,79,163,0.45), transparent 70%), radial-gradient(60% 30% at 70% 0%, rgba(74,168,255,0.35), transparent 70%)' },
   light: { page: '#f4f4f5', bento: '#ffffff', border: '#e4e4e7', line: '#18181b', faint: '#d4d4d8', accent: '#18181b' },
   immersive: { page: '#000000', bento: 'rgba(16,16,18,0.9)', border: 'rgba(255,255,255,0.12)', line: 'rgba(255,255,255,0.8)', faint: 'rgba(255,255,255,0.22)', accent: '#ffffff', flat: true },
   minimal: { page: '#000000', bento: 'transparent', border: 'rgba(255,255,255,0.1)', line: 'rgba(255,255,255,0.8)', faint: 'rgba(255,255,255,0.22)', accent: '#ffffff', square: true, flat: true },
@@ -102,6 +105,7 @@ export function ThemePreviewCard({ value, label, active, available, onSelect }: 
         {/* Page colour on a layer, not the frame: the war and jungle picker
             rules repaint the frame's own background with !important. */}
         <div className="absolute inset-0" style={{ backgroundColor: s.page }} />
+        {s.wash ? <div className="absolute inset-0" style={{ background: s.wash }} /> : null}
         {s.image ? (
           <img
             src={`/theme-previews/${s.image}.webp`}

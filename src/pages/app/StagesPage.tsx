@@ -40,6 +40,7 @@ import { SEOHead } from '@/components/SEOHead';
 import { useStage } from '@/contexts/StageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { ShareEntityDrawer } from '@/components/app/ShareEntityDrawer';
+import { stageRoomStyle } from '@/lib/stage-room-colour';
 import { PastStagesList } from '@/components/app/stages/PastStagesList';
 import { PastStageCard } from '@/components/app/stages/PastStageCard';
 import { StageHostLink } from '@/components/app/stages/StageHostLink';
@@ -114,6 +115,8 @@ function ScheduledStageCard({
   return (
     <div
       data-page-bento
+      data-stage-card="scheduled"
+      style={stageRoomStyle(space.id)}
       className="relative rounded-2xl overflow-hidden flex flex-col border border-transparent bg-zinc-900"
     >
       <StageCoverArt src={space.cover_image_url} title={space.title} stage={space} />
@@ -265,6 +268,8 @@ function LiveStageCard({
   return (
     <article
       data-page-bento
+      data-stage-card="live"
+      style={stageRoomStyle(space.id)}
       className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 overflow-hidden rounded-2xl border border-transparent bg-zinc-900 p-3 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:items-center sm:gap-4"
     >
       <div aria-hidden="true" className="mt-0.5 self-start overflow-hidden rounded-lg sm:mt-0 sm:self-center">
@@ -280,7 +285,7 @@ function LiveStageCard({
         {space.description && <p className="mt-1.5 line-clamp-1 text-xs text-muted-foreground">{space.description}</p>}
       </div>
       <div className="flex flex-col items-end gap-1.5">
-        <KitButton onClick={onOpen} disabled={isLoading} className="whitespace-nowrap">
+        <KitButton onClick={onOpen} disabled={isLoading} data-stage-join className="whitespace-nowrap">
           {isLoading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
           <span className={isLoading ? 'sr-only' : undefined}>{action}</span>
         </KitButton>
@@ -298,7 +303,7 @@ function LiveStageCard({
         </div>
       </div>
       <div className="col-span-full flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground sm:col-start-2">
-        <span className={cn('inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 font-semibold',
+        <span data-stage-live-chip className={cn('inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 font-semibold',
           isRadio ? 'bg-sky-500/15 text-sky-400' : 'bg-rose-500/15 text-rose-400')}>
           <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
           {isRadio ? stageRoomLabel(t, 'liveRadio') : t('stages.live')}
@@ -310,7 +315,7 @@ function LiveStageCard({
           {formatCount(total)}
         </span>
         {total > 1 && participants.length > 0 && (
-          <div className="flex -space-x-1.5" aria-hidden="true">
+          <div data-stage-faces className="flex -space-x-1.5" aria-hidden="true">
             {participants.map((person) => (
               <StageAvatar key={person.id} address={person.wallet_address} avatar={person.avatar}
                 name={person.username} size={22} className="h-[22px] w-[22px] rounded-full ring-1 ring-background text-[9px]" />

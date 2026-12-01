@@ -182,7 +182,7 @@ const render = () => {
   );
 };
 const finishMobileBootWait = beginMobileBootWait();
-const bootThemeCss = loadThemeCss(document.documentElement.dataset.theme);
+const bootThemeCss = loadThemeCss(document.documentElement.hasAttribute('data-colourful') ? 'colourful' : document.documentElement.dataset.theme);
 // Docs and full-screen chat own their viewport without the feed layout.
 const preloadRoute = document.documentElement.hasAttribute('data-boot-docs')
   ? preloadDocsSurface

@@ -2757,6 +2757,7 @@ function ThemeColorPicker({ theme }: { theme: string }) {
 const THEME_OPTIONS = [
   { value: 'system', labelKey: 'settings.system', available: true },
   { value: 'system-light', labelKey: 'settings.systemLight', available: true },
+  { value: 'colourful', labelKey: 'settings.colourful', available: true },
   { value: 'immersive', labelKey: 'settings.immersive', available: true },
   { value: 'minimal', labelKey: 'settings.minimal', available: true },
   { value: 'light', labelKey: 'settings.minimalLight', available: true },

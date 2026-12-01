@@ -24,6 +24,7 @@ import { buildAvatarUrl, buildAvatarCdnFallbackUrl } from '@/lib/media-url';
 import type { AudioSpace } from '@/types/audio-spaces.types';
 
 import { formatCount } from '@/lib/format-count';
+import { stageRoomStyle } from '@/lib/stage-room-colour';
 export function PastStageCard({ space, className }: { space: AudioSpace; className?: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -38,6 +39,8 @@ export function PastStageCard({ space, className }: { space: AudioSpace; classNa
         navigate(space.short_id != null ? `/stages/${space.short_id}` : `/stage/${space.id}`)
       }
       data-no-navigate
+      data-stage-card="past"
+      style={stageRoomStyle(space.id)}
       className={cn(
         'relative w-full rounded-xl border border-white/[0.08] overflow-hidden text-left',
         'transition-colors group bg-white/[0.03] hover:bg-white/[0.06]',

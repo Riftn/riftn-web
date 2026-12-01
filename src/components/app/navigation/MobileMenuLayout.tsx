@@ -494,7 +494,7 @@ function TabsPager({ groups, activeTab, onTabChange, reduceMotion, renderPage }:
   };
 
   return (
-    <div data-menu-layout="tabs" className="relative">
+    <div data-menu-layout="tabs" data-active-group={groups[index]?.id} className="relative">
       <div
         ref={viewportRef}
         data-menu-pager
@@ -543,7 +543,7 @@ function TabsPager({ groups, activeTab, onTabChange, reduceMotion, renderPage }:
       ))}
       <div className="mt-3.5 flex justify-center gap-1.5" aria-hidden>
         {groups.map((g, i) => (
-          <span key={g.id} className={cn('h-1.5 rounded-full bg-zinc-400 transition-all', i === index ? 'w-[18px] opacity-90' : 'w-1.5 opacity-35')} />
+          <span key={g.id} data-menu-dot={g.id} data-active={i === index ? 'true' : undefined} className={cn('h-1.5 rounded-full bg-zinc-400 transition-all', i === index ? 'w-[18px] opacity-90' : 'w-1.5 opacity-35')} />
         ))}
       </div>
     </div>
@@ -647,6 +647,7 @@ export function MenuTabs({ groups, activeTab, onTabChange, onReorder, className 
       ref={rowRef}
       role="tablist"
       data-menu-tabs
+      data-active-group={groups[index]?.id}
       data-search-surface
       data-vaul-no-drag
       data-rearranging={rearranging ? 'true' : undefined}
