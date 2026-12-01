@@ -145,8 +145,17 @@ describe('auto-translate', () => {
   });
 
   it('translates a short caption shared with the mobile regression', async () => {
-    await renderTranslatable('Buenos dias amigos');
+    await renderTranslatable('Bom dia pessoal');
     await waitFor(() => expect(invoke).toHaveBeenCalledTimes(1));
+  });
+
+  it('leaves text plainly in the reader\'s own language as written', async () => {
+    localStorage.setItem('user-preferred-language', 'tr');
+    const text = 'Bugün yeni özellikleri deniyoruz, herkese teşekkürler';
+    await renderTranslatable(text);
+    await new Promise(resolve => setTimeout(resolve, 50));
+    expect(invoke).not.toHaveBeenCalled();
+    expect(screen.getByText(text)).toBeInTheDocument();
   });
 
   it('asks for Traditional Chinese when the source already uses Han characters', async () => {
