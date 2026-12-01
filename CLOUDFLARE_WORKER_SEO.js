@@ -158,7 +158,7 @@ const GOOGLE_SITE_VERIFICATION = 'fCbsM2lCr6JdQuMh1uHAHwzbLC1OoXzvK-VKFnkbZnQ';
 
 // The Riftn TV app's APK (GitHub release asset, newest build) and the short
 // addresses people type on a TV remote to get it. Matches src/lib/tv-app.ts.
-export const TV_APK_URL = 'https://github.com/Riftn/riftn-tv/releases/latest/download/riftn-tv.apk';
+const TV_APK_URL = 'https://github.com/Riftn/riftn-tv/releases/latest/download/riftn-tv.apk';
 const TV_APK_SHORT_LINKS = new Set(['/tvapk', '/tv-apk', '/tv/apk']);
 
 // Per-route share cards, rendered from the banner kit into public/og/ and
