@@ -24322,6 +24322,17 @@
     },
     "chatToday": "Snacks del chat hoy: {{done}} de {{cap}}"
   },
+  "dmTranslateTo": {
+    "short": "Idiomas",
+    "menu": "Traducir a…",
+    "title": "Traducir a",
+    "search": "Buscar idiomas",
+    "suggested": "Sugeridos",
+    "all": "Todos los idiomas",
+    "none": "No se encontró ningún idioma",
+    "already": "Ya está en {{language}}",
+    "yours": "Tu idioma"
+  },
   "dmTranslateOut": {
     "showMine": "Mostrar lo que escribí",
     "showTheirs": "Mostrar lo que ven",

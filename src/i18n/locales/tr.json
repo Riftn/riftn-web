@@ -24325,6 +24325,17 @@
     },
     "chatToday": "Bugünkü sohbet atıştırmalıkları: {{cap}} içinde {{done}}"
   },
+  "dmTranslateTo": {
+    "short": "Diller",
+    "menu": "Şu dile çevir…",
+    "title": "Şu dile çevir",
+    "search": "Dil ara",
+    "suggested": "Önerilen",
+    "all": "Tüm diller",
+    "none": "Dil bulunamadı",
+    "already": "Zaten {{language}}",
+    "yours": "Senin dilin"
+  },
   "dmTranslateOut": {
     "showMine": "Yazdığımı göster",
     "showTheirs": "Onların gördüğünü göster",

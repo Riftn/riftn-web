@@ -24570,6 +24570,17 @@
     },
     "chatToday": "Chatsnacks vandaag: {{done}} van {{cap}}"
   },
+  "dmTranslateTo": {
+    "short": "Talen",
+    "menu": "Vertalen naar…",
+    "title": "Vertalen naar",
+    "search": "Talen zoeken",
+    "suggested": "Voorgesteld",
+    "all": "Alle talen",
+    "none": "Geen taal gevonden",
+    "already": "Staat al in het {{language}}",
+    "yours": "Jouw taal"
+  },
   "dmTranslateOut": {
     "showMine": "Toon wat ik schreef",
     "showTheirs": "Toon wat zij zien",

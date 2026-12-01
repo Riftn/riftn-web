@@ -576,6 +576,24 @@ function MessageMenuGallery() {
           ))}
         </div>
       </div>
+      {/* Two lines in a row from someone writing Turkish: both translate, not just the
+          one long enough to tell. Right-click or hold either for Translate to…. */}
+      <div data-translate-dm className="overflow-hidden rounded-2xl border border-white/10">
+        <div data-chat-wallpaper className="chat-text-zone px-4 py-4">
+          {[msg('tr-a', false, 'merhaba nasılsın kardeşim', iso(3)), msg('tr-b', false, 'yarın geliyorum', iso(2))].map((m) => (
+            <DmMessageBubble
+              key={m._id}
+              message={m}
+              isOwnMessage={false}
+              cozy={{ first: m._id === 'tr-a', last: m._id === 'tr-b' }}
+              currentUserAddress={me.address}
+              onReply={noop}
+              onReact={noop}
+              onRemoveReaction={noop}
+            />
+          ))}
+        </div>
+      </div>
       <div data-msg-menu-live className="overflow-hidden rounded-2xl border border-white/10 py-2">
         {live.map((line) => (
           <LiveChatLine
