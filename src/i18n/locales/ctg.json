@@ -2124,6 +2124,7 @@
       "bountyReplyNamed": "{{name}} আপনার বৌণ্টি “{{title}}” এর উত্তর দিয়েছে",
       "bountyReply": "{{name}} আপনার বৌণ্টির উত্তর",
       "bountyAppliedNamed": "{{name}} আপনার বৌণ্টি “{{title}}” এর প্রয়োগ করেছে",
+      "affiliateJoined": "{{name}} তোঁয়ার দাওয়াত লিংক দি Riftn-ত যোগ দিছে",
       "bountyApplied": "{{name}} তোমার বাউন্টিতে কাজ করা হয়েছে",
       "bountySubmittedNamed": "{{name}} তোমার বাউন্টি “{{title}}” এর কাজ সাবমিট করা হয়েছে",
       "bountySubmitted": "{{name}} তোমার বাউন্টিতে কাজ সাবমিট করা হয়েছে",

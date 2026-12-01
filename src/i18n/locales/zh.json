@@ -2088,6 +2088,7 @@
       "bountyReplyNamed": "{{name}}回复了您的赏金“{{title}}”",
       "bountyReply": "{{name}}回复了您的赏金",
       "bountyAppliedNamed": "{{name}}已应用于您的奖金“{{title}}”",
+      "affiliateJoined": "{{name}} 通过你的邀请链接加入了 Riftn",
       "bountyApplied": "{{name}}已应用于您的奖励",
       "bountySubmittedNamed": "{{name}}已提交关于您的赏金“{{title}}”的工作",
       "bountySubmitted": "{{name}}提交了您的赏金工作",

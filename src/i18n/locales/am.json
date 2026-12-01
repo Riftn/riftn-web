@@ -2073,6 +2073,7 @@
       "bountyReplyNamed": "{{name}} ለሽልማትህ “{{title}}” መልስ ሰጥቷል",
       "bountyReply": "{{name}} ለሽልማትህ መልስ ሰጥቷል",
       "bountyAppliedNamed": "{{name}} ለሽልማትህ “{{title}}” አመልክቷል",
+      "affiliateJoined": "{{name}} በእርስዎ የግብዣ ሊንክ Riftnን ተቀላቀሉ",
       "bountyApplied": "{{name}} ለሽልማትህ አመልክቷል",
       "bountySubmittedNamed": "{{name}} ለሽልማትህ “{{title}}” ስራ አስገብቷል",
       "bountySubmitted": "{{name}} ለሽልማትህ ስራ አስገብቷል",

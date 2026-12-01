@@ -2070,6 +2070,7 @@
       "bountyReplyNamed": "{{name}} ने तुझारी बाउंटी “{{title}}” पर रिप्लाई कियो",
       "bountyReply": "{{name}} ने तुझारी बाउंटी पर रिप्लाई कियो",
       "bountyAppliedNamed": "{{name}} ने तुझारी बाउंटी “{{title}}” पर अप्लाई कियो",
+      "affiliateJoined": "{{name}} तोहर इनवाइट लिंक से Riftn ज्वाइन कइलक",
       "bountyApplied": "{{name}} ने तुझारी बाउंटी पर अप्लाई कियो",
       "bountySubmittedNamed": "{{name}} ने तुझारी बाउंटी “{{title}}” पर वर्क सबमिट कियो",
       "bountySubmitted": "{{name}} ने तुझारी बाउंटी पर वर्क सबमिट कियो",

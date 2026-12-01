@@ -2073,6 +2073,7 @@
       "bountyReplyNamed": "{{name}} је одговорио/ла на вашу награду „{{title}}“",
       "bountyReply": "{{name}} је одговорио/ла на вашу награду",
       "bountyAppliedNamed": "{{name}} је примењен на вашу награду „{{title}}“",
+      "affiliateJoined": "{{name}} се придружио/ла Riftn-у преко вашег линка за позивницу",
       "bountyApplied": "{{name}} се примењује на вашу награду",
       "bountySubmittedNamed": "{{name}} је послао/ла рад на вашој награди „{{title}}“",
       "bountySubmitted": "{{name}} је послао/ла рад на вашој награди",

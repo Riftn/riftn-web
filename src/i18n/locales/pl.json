@@ -2075,6 +2075,7 @@
       "bountyReplyNamed": "{{name}} odpowiedział na Twoją nagrodę „{{title}}”",
       "bountyReply": "{{name}} odpowiedział na Twoją nagrodę",
       "bountyAppliedNamed": "{{name}} złożył wniosek o nagrodę „{{title}}”",
+      "affiliateJoined": "{{name}} dołączył do Riftn przez Twój link z zaproszeniem",
       "bountyApplied": "{{name}} złożył wniosek o nagrodę",
       "bountySubmittedNamed": "{{name}} złożył prace na Twoją nagrodę „{{title}}”",
       "bountySubmitted": "{{name}} złożył prace na Twoją nagrodę",

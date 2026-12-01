@@ -2073,6 +2073,7 @@
       "bountyReplyNamed": "{{name}} ਨੇ ਤੁਹਾਡੇ ਬੌਂਟੀ ਦਾ ਜਵਾਬ ਦਿੱਤਾ “{{title}}”",
       "bountyReply": "{{name}} ਤੁਹਾਡੇ ਬੌਂਟੀ ਦਾ ਜਵਾਬ ਦਿੱਤਾ",
       "bountyAppliedNamed": "{{name}} ਤੁਹਾਡੇ ਬੌਂਟੀ 'ਤੇ ਲਾਗੂ ਕੀਤਾ ਗਿਆ “{{title}}”",
+      "affiliateJoined": "{{name}} ਤੁਹਾਡੇ ਸੱਦਾ ਲਿੰਕ ਰਾਹੀਂ Riftn ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਏ",
       "bountyApplied": "{{name}} ਤੁਹਾਡੇ ਬਾਉਂਟੀ ਤੇ ਲਾਗੂ ਕੀਤਾ ਗਿਆ",
       "bountySubmittedNamed": "{{name}} ਤੁਹਾਡੇ ਬੌਂਟੀ 'ਤੇ ਕੰਮ ਜਮ੍ਹਾਂ ਕੀਤਾ “{{title}}”",
       "bountySubmitted": "{{name}} ਤੁਹਾਡੇ ਬੌਂਟੀ 'ਤੇ ਕੰਮ ਜਮ੍ਹਾਂ ਕੀਤਾ",

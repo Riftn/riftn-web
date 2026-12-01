@@ -2070,6 +2070,7 @@
       "bountyReplyNamed": "{{name}} y’a jaabi i ka bunti “{{title}}”",
       "bountyReply": "{{name}} y’a jaabi i ka bunti",
       "bountyAppliedNamed": "{{name}} y’a ka baara kɛ i ka bunti “{{title}}”",
+      "affiliateJoined": "{{name}} don na Riftn kɔnɔ i ka welekan lien fɛ",
       "bountyApplied": "{{name}} y’a ka baara kɛ i ka bunti",
       "bountySubmittedNamed": "{{name}} y’a ka baara bila i ka bunti “{{title}}”",
       "bountySubmitted": "{{name}} y’a ka baara bila i ka bunti",

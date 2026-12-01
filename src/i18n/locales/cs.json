@@ -2067,6 +2067,7 @@
       "bountyReplyNamed": "{{name}} odpověděl/a na vaši odměnu „{{title}}“",
       "bountyReply": "{{name}} odpověděl/a na vaši odměnu",
       "bountyAppliedNamed": "{{name}} se přihlásil/a na vaši odměnu „{{title}}“",
+      "affiliateJoined": "{{name}} se připojil k Riftn přes váš zvací odkaz",
       "bountyApplied": "{{name}} se přihlásil/a na vaši odměnu",
       "bountySubmittedNamed": "{{name}} předložil/a práci na vaší odměně „{{title}}“",
       "bountySubmitted": "{{name}} předložil/a práci na vaší odměně",

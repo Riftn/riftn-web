@@ -2073,6 +2073,7 @@
       "bountyReplyNamed": "{{name}} jawab di bountymu “{{title}}”",
       "bountyReply": "{{name}} jawab di bounty",
       "bountyAppliedNamed": "{{name}} lamun di bountymu “{{title}}”",
+      "affiliateJoined": "{{name}} gabung ing Riftn lewat link undanganmu",
       "bountyApplied": "{{name}} lamun di bounty",
       "bountySubmittedNamed": "{{name}} ngajalan kerja di bountymu “{{title}}”",
       "bountySubmitted": "{{name}} ngajalan kerja di bounty",

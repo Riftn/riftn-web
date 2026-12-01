@@ -2073,6 +2073,7 @@
       "bountyReplyNamed": "{{name}} válaszolt a díjkeresőedre: “{{title}}”",
       "bountyReply": "{{name}} válaszolt a díjkeresőedre",
       "bountyAppliedNamed": "{{name}} jelentkezett a díjkeresőedre: “{{title}}”",
+      "affiliateJoined": "{{name}} a meghívó linkeddel csatlakozott a Riftnhez",
       "bountyApplied": "{{name}} jelentkezett a díjkeresőedre",
       "bountySubmittedNamed": "{{name}} benyújtotta a munkáját a díjkeresőedre: “{{title}}”",
       "bountySubmitted": "{{name}} benyújtotta a munkáját a díjkeresőedre",

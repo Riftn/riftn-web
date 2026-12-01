@@ -2072,6 +2072,7 @@
       "bountyReplyNamed": "{{name}} ຕອບກັບ bounty ຂອງທ່ານ \"{{title}}\"",
       "bountyReply": "{{name}} ຕອບກັບ bounty ຂອງທ່ານ",
       "bountyAppliedNamed": "{{name}} ສະ ຫມັກ ເຂົ້າໃນການອຸດົມສົມບູນຂອງທ່ານ \"{{title}}\"",
+      "affiliateJoined": "{{name}} ເຂົ້າຮ່ວມ Riftn ຜ່ານລິ້ງເຊີນຂອງທ່ານ",
       "bountyApplied": "{{name}} ນໍາ ໃຊ້ກັບ bounty ຂອງທ່ານ",
       "bountySubmittedNamed": "{{name}} ສົ່ງວຽກໃນ bounty ຂອງທ່ານ \"{{title}}\"",
       "bountySubmitted": "{{name}} ກ້ານການສະແດງການສະແດງສະຖານ",

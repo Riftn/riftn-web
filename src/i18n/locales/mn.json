@@ -2073,6 +2073,7 @@
       "bountyReplyNamed": "{{name}} таны “{{title}}” шагналд хариу бичлээ",
       "bountyReply": "{{name}} таны шагналд хариу бичлээ",
       "bountyAppliedNamed": "{{name}} таны “{{title}}” шагналд бүртгүүллээ",
+      "affiliateJoined": "{{name}} таны урилгын холбоосоор Riftn-д нэгдлээ",
       "bountyApplied": "{{name}} таны шагналд бүртгүүллээ",
       "bountySubmittedNamed": "{{name}} таны “{{title}}” шагналд ажил ирүүллээ",
       "bountySubmitted": "{{name}} таны шагналд ажил ирүүллээ",

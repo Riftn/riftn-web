@@ -2083,6 +2083,7 @@
       "bountyReplyNamed": "{{name}} geantwoord op jou oorvloed “{{title}}”",
       "bountyReply": "{{name}} reageer op jou oorvloed",
       "bountyAppliedNamed": "{{name}} toegepas op jou oorvloed \"{{title}}\"",
+      "affiliateJoined": "{{name}} het by Riftn aangesluit met jou uitnodigingskakel",
       "bountyApplied": "{{name}} toegepas op jou oorvloed",
       "bountySubmittedNamed": "{{name}} ingedien werk op jou oorvloed \"{{title}}\"",
       "bountySubmitted": "{{name}} ingedien werk op jou oorvloed",

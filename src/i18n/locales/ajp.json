@@ -2072,6 +2072,7 @@
       "bountyReplyNamed": "{{name}} ردت على مناقشة {{title}}",
       "bountyReply": "{{name}} ردت على مناقشة",
       "bountyAppliedNamed": "{{name}} سجلت طلباً على مناقشة {{title}}",
+      "affiliateJoined": "{{name}} انضم لـ Riftn برابط دعوتك",
       "bountyApplied": "{{name}} سجلت طلباً على مناقشة",
       "bountySubmittedNamed": "{{name}} قدمت عمل على مناقشة {{title}}",
       "bountySubmitted": "{{name}} قدمت عمل على مناقشة",

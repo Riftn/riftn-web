@@ -2070,6 +2070,7 @@
       "bountyReplyNamed": "{{name}} bersiva peywira te ya xelatdar “{{title}}” da",
       "bountyReply": "{{name}} bersiva peywira te ya xelatdar da",
       "bountyAppliedNamed": "{{name}} ji bo peywira te ya xelatdar “{{title}}” serlêdan kir",
+      "affiliateJoined": "{{name}} bi lînka vexwendina te tevlî Riftn bû",
       "bountyApplied": "{{name}} ji bo peywira te ya xelatdar serlêdan kir",
       "bountySubmittedNamed": "{{name}} li ser peywira te ya xelatdar “{{title}}” kar şand",
       "bountySubmitted": "{{name}} li ser peywira te ya xelatdar kar şand",

@@ -2067,6 +2067,7 @@
       "bountyReplyNamed": "{{name}} ستاسو انعام (bounty) \"{{title}}\" ته ځواب درکړ",
       "bountyReply": "{{name}} ستاسو انعام ته ځواب درکړ",
       "bountyAppliedNamed": "{{name}} ستاسو په انعام \"{{title}}\" کې غوښتنلیک ورکړ",
+      "affiliateJoined": "{{name}} ستاسو د بلنې لینک له لارې Riftn سره یوځای شو",
       "bountyApplied": "{{name}} ستاسو په انعام کې غوښتنلیک ورکړ",
       "bountySubmittedNamed": "{{name}} ستاسو په انعام \"{{title}}\" کې کار وسپاره",
       "bountySubmitted": "{{name}} ستاسو په انعام کې کار وسپاره",

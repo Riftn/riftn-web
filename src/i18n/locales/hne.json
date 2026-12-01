@@ -2070,6 +2070,7 @@
       "bountyReplyNamed": "{{name}} ने आपकी बाउंटी “{{title}}” पर रिप्लाई की",
       "bountyReply": "{{name}} ने आपकी बाउंटी पर रिप्लाई की",
       "bountyAppliedNamed": "{{name}} ने बाउंटी “{{title}}” पर अप्लाई की",
+      "affiliateJoined": "{{name}} तोर इनवाइट लिंक ले Riftn म जुड़गे",
       "bountyApplied": "{{name}} ने बाउंटी पर अप्लाई की",
       "bountySubmittedNamed": "{{name}} ने बाउंटी “{{title}}” पर वर्क सबमिट किया",
       "bountySubmitted": "{{name}} ने बाउंटी पर वर्क सबमिट किया",

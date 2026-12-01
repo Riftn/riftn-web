@@ -2066,6 +2066,7 @@
       "bountyReplyNamed": "{{name}} svarade på din belöning “{{title}}”",
       "bountyReply": "{{name}} svarade på din belöning",
       "bountyAppliedNamed": "{{name}} ansökte om din belöning “{{title}}”",
+      "affiliateJoined": "{{name}} gick med i Riftn via din inbjudningslänk",
       "bountyApplied": "{{name}} ansökte om din belöning",
       "bountySubmittedNamed": "{{name}} skickade in arbete på din belöning “{{title}}”",
       "bountySubmitted": "{{name}} skickade in arbete på din belöning",

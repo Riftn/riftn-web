@@ -2066,6 +2066,7 @@
       "bountyReplyNamed": "{{name}} t'ha respondut sobre el teu bounty “{{title}}”",
       "bountyReply": "{{name}} t'ha respondut sobre el teu bounty",
       "bountyAppliedNamed": "{{name}} s'ha presentat al teu bounty “{{title}}”",
+      "affiliateJoined": "{{name}} s'ha unit a Riftn amb el teu enllaç d'invitació",
       "bountyApplied": "{{name}} s'ha presentat al teu bounty",
       "bountySubmittedNamed": "{{name}} ha enviat treball per al teu bounty “{{title}}”",
       "bountySubmitted": "{{name}} ha enviat treball per al teu bounty",

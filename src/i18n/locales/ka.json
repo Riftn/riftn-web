@@ -2091,6 +2091,7 @@
       "bountyReplyNamed": "{{name}} უპასუხა თქვენს „{{title}}“ -ს",
       "bountyReply": "{{name}} გიპასუხეთ",
       "bountyAppliedNamed": "{{name}} გამოყენებულია თქვენს „{{title}}“ -ზე",
+      "affiliateJoined": "{{name}} შემოუერთდა Riftn-ს თქვენი მოწვევის ბმულით",
       "bountyApplied": "{{name}} თქვენს პრემიასთან დაკავშირებით გამოყენდა",
       "bountySubmittedNamed": "{{name}} წარადგინეთ ნამუშევარი თქვენს „{{title}}“ -ზე",
       "bountySubmitted": "{{name}} გადაგზავნილი ნამუშევარი თქვენს საშეღავათო პირობებზე",

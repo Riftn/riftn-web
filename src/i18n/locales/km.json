@@ -2086,6 +2086,7 @@
       "bountyReplyNamed": "{{name}} បានឆ្លើយតបទៅនឹងរង្វាន់របស់អ្នក “{{title}}”",
       "bountyReply": "{{name}} បានឆ្លើយតបទៅនឹងរង្វាន់របស់អ្នក",
       "bountyAppliedNamed": "{{name}} បានដាក់ពាក្យសម្រាប់រង្វាន់របស់អ្នក “{{title}}”",
+      "affiliateJoined": "{{name}} បានចូលរួម Riftn តាមតំណអញ្ជើញរបស់អ្នក",
       "bountyApplied": "{{name}} បានដាក់ពាក្យសម្រាប់រង្វាន់របស់អ្នក",
       "bountySubmittedNamed": "{{name}} បានដាក់ស្នើការងារលើរង្វាន់របស់អ្នក “{{title}}”",
       "bountySubmitted": "{{name}} បានដាក់ស្នើការងារលើរង្វាន់របស់អ្នក",

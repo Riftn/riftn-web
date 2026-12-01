@@ -2074,6 +2074,7 @@
       "bountyReplyNamed": "{{name}} απάντησε στην επιταγή σας “{{title}}”",
       "bountyReply": "{{name}} απάντησε στην επιταγή σας",
       "bountyAppliedNamed": "{{name}} ζήτησε να συμμετάσχει στην επιταγή σας “{{title}}”",
+      "affiliateJoined": "Ο/Η {{name}} μπήκε στο Riftn με τον σύνδεσμο πρόσκλησής σας",
       "bountyApplied": "{{name}} ζήτησε να συμμετάσχει στην επιταγή σας",
       "bountySubmittedNamed": "{{name}} υποβάλε την εργασία σας στην επιταγή σας “{{title}}”",
       "bountySubmitted": "{{name}} υποβάλε την εργασία σας στην επιταγή σας",

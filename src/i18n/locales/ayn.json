@@ -2069,6 +2069,7 @@
       "bountyReplyNamed": "{{name}} ردت على مناقبتك “{{title}}”",
       "bountyReply": "{{name}} ردت على مناقبتك",
       "bountyAppliedNamed": "تم تطبيق {{name}} على جائزة {{title}}",
+      "affiliateJoined": "{{name}} دخل Riftn برابط دعوتك",
       "bountyApplied": "{{name}} سجلت على مناقبتك",
       "bountySubmittedNamed": "{{name}} قدمت عمل على مناقبتك “{{title}}”",
       "bountySubmitted": "{{name}} قدمت عمل على مناقبتك",

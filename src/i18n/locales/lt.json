@@ -2073,6 +2073,7 @@
       "bountyReplyNamed": "{{name}} atsakė jūsų „{{title}}” premijai",
       "bountyReply": "{{name}} atsakė jūsų premijai",
       "bountyAppliedNamed": "{{name}} pateikė prašymą dalyvauti jūsų premijai „{{title}}”",
+      "affiliateJoined": "{{name}} prisijungė prie Riftn per jūsų kvietimo nuorodą",
       "bountyApplied": "{{name}} pateikė prašymą dalyvauti jūsų premijai",
       "bountySubmittedNamed": "{{name}} pateikė darbą jūsų premijai „{{title}}”",
       "bountySubmitted": "{{name}} pateikė darbą jūsų premijai",

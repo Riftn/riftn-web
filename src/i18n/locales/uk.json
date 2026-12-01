@@ -2432,6 +2432,7 @@
       "bountyReplyNamed": "{{name}} відповів на ваш бонус «{{title}}»",
       "bountyReply": "{{name}} відповів (-ла) на вашу винагороду",
       "bountyAppliedNamed": "{{name}} застосовано до вашої баунти «{{title}}»",
+      "affiliateJoined": "{{name}} приєднався до Riftn за вашим посиланням-запрошенням",
       "bountyApplied": "{{name}} застосовано до вашої баунти",
       "bountySubmittedNamed": "{{name}} надіслав (-ла) роботу за вашою премією «{{title}}»",
       "bountySubmitted": "{{name}} надіслав (-ла) роботу щодо вашої винагороди",

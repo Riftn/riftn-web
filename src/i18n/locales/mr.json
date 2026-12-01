@@ -2072,6 +2072,7 @@
       "bountyReplyNamed": "{{name}} यांनी आपल्या बाऊंटीला “{{title}}” असे उत्तर दिले",
       "bountyReply": "{{name}} आपल्या बाउंटीला प्रत्युत्तर दिले",
       "bountyAppliedNamed": "{{name}} तुमच्या बाऊंटीवर “{{title}}” लागू केले",
+      "affiliateJoined": "{{name}} तुमच्या आमंत्रण लिंकने Riftn मध्ये सामील झाले",
       "bountyApplied": "{{name}} आपल्या बाऊंटीवर लागू केले",
       "bountySubmittedNamed": "{{name}} यांनी आपल्या बाऊंटीवर काम सबमिट केले “{{title}}”",
       "bountySubmitted": "{{name}} आपल्या बाउंटीवर काम सबमिट केले",

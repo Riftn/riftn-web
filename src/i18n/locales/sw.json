@@ -2075,6 +2075,7 @@
       "bountyReplyNamed": "{{name}} alijibu fadhila yako \"{{title}}\"",
       "bountyReply": "{{name}} alijibu fadhila yako",
       "bountyAppliedNamed": "{{name}} imetumika kwenye fadhila yako \"{{title}}\"",
+      "affiliateJoined": "{{name}} amejiunga na Riftn kupitia kiungo chako cha mwaliko",
       "bountyApplied": "{{name}} imetumika kwenye fadhila yako",
       "bountySubmittedNamed": "{{name}} ilipokea kazi yake kwenye bai ya “{{title}}”",
       "bountySubmitted": "{{name}} ilipokea kazi yake kwenye bai",

@@ -2072,6 +2072,7 @@
       "bountyReplyNamed": "{{name}} hat auf deine Prämie „{{title}}“ geantwortet",
       "bountyReply": "{{name}} hat auf dein Kopfgeld geantwortet",
       "bountyAppliedNamed": "{{name}} angewendet auf Ihre Prämie „{{title}}“",
+      "affiliateJoined": "{{name}} ist Riftn über deinen Einladungslink beigetreten",
       "bountyApplied": "{{name}} angewendet auf Ihre Prämie",
       "bountySubmittedNamed": "{{name}} eingereichte Arbeit auf Ihre Prämie „{{title}}“",
       "bountySubmitted": "{{name}} eingereichte Arbeit auf Ihre Prämie",

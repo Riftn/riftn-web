@@ -2085,6 +2085,7 @@
       "bountyReplyNamed": "{{name}} đã trả lời tiền thưởng của bạn “{{title}}”",
       "bountyReply": "{{name}} đã trả lời tiền thưởng của bạn",
       "bountyAppliedNamed": "{{name}} đã áp dụng cho tiền thưởng của bạn “{{title}}”",
+      "affiliateJoined": "{{name}} đã tham gia Riftn qua liên kết mời của bạn",
       "bountyApplied": "{{name}} đã áp dụng cho tiền thưởng của bạn",
       "bountySubmittedNamed": "{{name}} đã gửi tác phẩm về tiền thưởng của bạn “{{title}}”",
       "bountySubmitted": "{{name}} đã gửi công việc về tiền thưởng của bạn",

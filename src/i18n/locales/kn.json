@@ -2072,6 +2072,7 @@
       "bountyReplyNamed": "{{name}} ನಿಮ್ಮ ಕೊಡುಗೆಗೆ \"{{title}}\" ಎಂದು ಉತ್ತರಿಸಿದ್ದಾರೆ",
       "bountyReply": "{{name}} ನಿಮ್ಮ ಕೊಡುಗೆಗೆ ಉತ್ತರಿಸಿದ್ದಾರೆ",
       "bountyAppliedNamed": "{{name}} ನಿಮ್ಮ ಕೊಡುಗೆಗೆ ಅನ್ವಯಿಸಲಾಗಿದೆ \"{{title}}\"",
+      "affiliateJoined": "{{name}} ನಿಮ್ಮ ಆಹ್ವಾನ ಲಿಂಕ್ ಮೂಲಕ Riftn ಗೆ ಸೇರಿದ್ದಾರೆ",
       "bountyApplied": "{{name}} ನಿಮ್ಮ ಕೊಡುಗೆಗೆ ಅನ್ವಯಿಸಲಾಗಿದೆ",
       "bountySubmittedNamed": "{{name}} ನಿಮ್ಮ ಕೊಡುಗೆಯ ಮೇಲೆ \"{{title}}\" ಕೆಲಸವನ್ನು ಸಲ್ಲಿಸಲಾಗಿದೆ",
       "bountySubmitted": "{{name}} ನಿಮ್ಮ ಬೌಂಟಿ ಮೇಲೆ ಕೆಲಸವನ್ನು ಸಲ್ಲಿಸಲಾಗಿದೆ",

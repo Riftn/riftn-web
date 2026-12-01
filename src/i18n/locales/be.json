@@ -2086,6 +2086,7 @@
       "bountyReplyNamed": "{{name}} адказваў на вашу бонту “{{title}}”",
       "bountyReply": "{{name}} адказваў на вашу бонту",
       "bountyAppliedNamed": "{{name}} запытаў пра ўдзел у вашай бонце “{{title}}”",
+      "affiliateJoined": "{{name}} далучыўся да Riftn па вашай спасылцы-запрашэнні",
       "bountyApplied": "{{name}} запытаў пра ўдзел у вашай бонце",
       "bountySubmittedNamed": "{{name}} падала працу на вашу бонту “{{title}}”",
       "bountySubmitted": "{{name}} падала працу на вашу бонту",

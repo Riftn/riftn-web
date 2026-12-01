@@ -2072,6 +2072,7 @@
       "bountyReplyNamed": "{{name}} 回覆咗你嘅淨佣金 “{{title}}”",
       "bountyReply": "{{name}} 回覆咗你嘅淨佣金",
       "bountyAppliedNamed": "{{name}} 申請咗你嘅淨佣金 “{{title}}”",
+      "affiliateJoined": "{{name}} 用你嘅邀請連結加入咗 Riftn",
       "bountyApplied": "{{name}} 申請咗你嘅淨佣金",
       "bountySubmittedNamed": "{{name}} 提交咗工喺你嘅淨佣金 “{{title}}”",
       "bountySubmitted": "{{name}} 提交咗工喺你嘅淨佣金",

@@ -2069,6 +2069,7 @@
       "bountyReplyNamed": "{{name}} ने आपके बाउंटी \" {{title}}\" पर प्रतिक्रिया दी",
       "bountyReply": "{{name}} ने आपकी बाउंटी पर रिप्लाई की",
       "bountyAppliedNamed": "{{name}} ने आपकी बाउंटी “{{title}}” पर अप्लाई की",
+      "affiliateJoined": "{{name}} रउआ के इनवाइट लिंक से Riftn ज्वाइन कइलें",
       "bountyApplied": "{{name}} ने आपकी बाउंटी पर अप्लाई की",
       "bountySubmittedNamed": "{{name}} ने आपकी बाउंटी “{{title}}” पर काम जमा किया",
       "bountySubmitted": "{{name}} ने आपकी बाउंटी पर काम जमा किया",

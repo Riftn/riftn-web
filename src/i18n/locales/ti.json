@@ -2062,6 +2062,7 @@
       "bountyReplyNamed": "{{name}} ኣብ ሽልማትካ “{{title}}” መሊሱልካ",
       "bountyReply": "{{name}} ኣብ ሽልማትካ መሊሱልካ",
       "bountyAppliedNamed": "{{name}} ኣብ ሽልማትካ “{{title}}” ኣመልኪቱ",
+      "affiliateJoined": "{{name}} ብመዕደሚ ሊንክኻ ናብ Riftn ተጸምቢሩ",
       "bountyApplied": "{{name}} ኣብ ሽልማትካ ኣመልኪቱ",
       "bountySubmittedNamed": "{{name}} ኣብ ሽልማትካ “{{title}}” ስራሕ ኣቕሪቡ",
       "bountySubmitted": "{{name}} ኣብ ሽልማትካ ስራሕ ኣቕሪቡ",

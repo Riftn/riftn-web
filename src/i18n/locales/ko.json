@@ -2075,6 +2075,7 @@
       "bountyReplyNamed": "{{name}}는 보너티 \"{{title}}\"에 대한 답변을 보냈습니다",
       "bountyReply": "{{name}}는 보너티에 대한 답변을 보냈습니다",
       "bountyAppliedNamed": "{{name}}는 보너티 \"{{title}}\"에 지원했습니다",
+      "affiliateJoined": "{{name}} 님이 회원님의 초대 링크로 Riftn에 가입했습니다",
       "bountyApplied": "{{name}}는 보너티에 지원했습니다",
       "bountySubmittedNamed": "{{name}}는 보너티 \"{{title}}\"에 대한 작업을 제출했습니다",
       "bountySubmitted": "{{name}}는 보너티에 대한 작업을 제출했습니다",

@@ -2072,6 +2072,7 @@
       "bountyReplyNamed": "{{name}} உங்கள் வெகுமதி (bounty) “{{title}}”-க்கு பதிலளித்துள்ளார்",
       "bountyReply": "{{name}} உங்கள் வெகுமதிக்கு பதிலளித்துள்ளார்",
       "bountyAppliedNamed": "{{name}} உங்கள் வெகுமதி “{{title}}”-க்கு விண்ணப்பித்துள்ளார்",
+      "affiliateJoined": "{{name}} உங்கள் அழைப்பு இணைப்பின் மூலம் Riftn-இல் சேர்ந்தார்",
       "bountyApplied": "{{name}} உங்கள் வெகுமதிக்கு விண்ணப்பித்துள்ளார்",
       "bountySubmittedNamed": "{{name}} உங்கள் வெகுமதி “{{title}}”-இல் பணியைச் சமர்ப்பித்துள்ளார்",
       "bountySubmitted": "{{name}} உங்கள் வெகுமதியில் பணியைச் சமர்ப்பித்துள்ளார்",

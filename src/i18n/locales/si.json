@@ -2085,6 +2085,7 @@
       "bountyReplyNamed": "{{name}} ඔබේ දීමනාවට ප්‍රතිචාර දැක්වීය “{{title}}”",
       "bountyReply": "{{name}} ඔබේ බවුන්ටයට පිළිතුරු දුන්නේය",
       "bountyAppliedNamed": "{{name}} ඔබේ දීමනාවට “{{title}}” යොදන්න",
+      "affiliateJoined": "{{name}} ඔබේ ආරාධනා සබැඳියෙන් Riftn වෙත එක් විය",
       "bountyApplied": "{{name}} ඔබේ බවුන්ටයට අයදුම් කර ඇත",
       "bountySubmittedNamed": "{{name}} ඔබේ දීමනාව මත වැඩ ඉදිරිපත් කර ඇත “{{title}}”",
       "bountySubmitted": "{{name}} ඔබේ ත්‍යාග කාර්යයට වැඩ ඉදිරිපත් කළා",
