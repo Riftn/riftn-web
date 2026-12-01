@@ -72,6 +72,7 @@ export const APP_PAGE_PATHS: readonly string[] = [
   '/pricing',
   '/creators',
   '/apk',
+  '/tv-app',
   '/connect',
   '/packs',
   '/chat',
