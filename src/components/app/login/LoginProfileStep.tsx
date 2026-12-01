@@ -83,7 +83,7 @@ const STEPS: WelcomeStep[] = ['about', 'name', 'username', 'photo', 'interests',
 /** Store rules: nobody under 13 holds an account. Under 18 starts with mature content off. */
 const MIN_AGE = 13;
 const ADULT_AGE = 18;
-const THEME_CHOICES = Object.keys(THEME_SWATCHES);
+const THEME_CHOICES = Object.keys(THEME_SWATCHES).filter((value) => value !== 'colourful');
 const themeLabelKey = (value: string) => `settings.${value.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())}`;
 
 /** Whole years between a birth date and today. */

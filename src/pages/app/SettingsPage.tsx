@@ -2758,7 +2758,6 @@ function ThemeColorPicker({ theme }: { theme: string }) {
 const THEME_OPTIONS = [
   { value: 'system', labelKey: 'settings.system', available: true },
   { value: 'system-light', labelKey: 'settings.systemLight', available: true },
-  { value: 'colourful', labelKey: 'settings.colourful', available: true },
   { value: 'immersive', labelKey: 'settings.immersive', available: true },
   { value: 'minimal', labelKey: 'settings.minimal', available: true },
   { value: 'light', labelKey: 'settings.minimalLight', available: true },
@@ -2774,6 +2773,7 @@ const THEME_OPTIONS = [
   { value: 'island', labelKey: 'settings.island', available: true },
   { value: 'hacker', labelKey: 'settings.hacker', available: true },
   { value: 'horror', labelKey: 'settings.horror', available: true },
+  { value: 'colourful', labelKey: 'settings.colourful', available: true },
 ];
 
 function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; themeChoice: string; setTheme: (v: string) => void }) {

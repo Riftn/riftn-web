@@ -90,7 +90,7 @@ export function ThemePreviewCard({ value, label, active, available, onSelect }: 
       type="button"
       onClick={onSelect}
       aria-pressed={active}
-      aria-label={label}
+      aria-label={value === 'colourful' ? `${label}: Building` : label}
       className={cn('group flex shrink-0 flex-col items-center gap-2', !available && 'cursor-not-allowed opacity-40')}
     >
       <div
@@ -152,6 +152,9 @@ export function ThemePreviewCard({ value, label, active, available, onSelect }: 
             <div style={{ width: 10, height: 6, borderRadius: s.square ? 0 : 2, background: s.accent }} />
           </div>
         </div>
+        {value === 'colourful' && (
+          <span className="absolute right-1 top-1 rounded-full bg-zinc-950 px-2 py-0.5 text-[10px] font-semibold text-white">Building</span>
+        )}
       </div>
       <span className={cn('max-w-[112px] truncate text-sm', active ? 'font-medium text-white' : 'text-zinc-400')}>{label}</span>
     </button>
