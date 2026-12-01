@@ -1,6 +1,6 @@
 /* Home and Videos "List" view (FeedListCard). Ink and posters come from
    tokens so the light themes and Osaka restyle the rows without per-row rules;
-   the frame around each row is the feed card's own (data-feed-item). */
+   list cells carry no post frame (canvas themes add a glass pane below). */
 [data-feed-list-card] {
   --fvl-ink: #fff;
   --fvl-sub: rgba(255, 255, 255, 0.62);
@@ -155,17 +155,56 @@ html[data-theme='hazy'] [data-feed-list-card] { --fvl-poster: rgba(255, 255, 255
   .fvl-more:hover { background: var(--fvl-press); color: var(--fvl-ink); }
 }
 
-/* Grid view: the profile grid's tiles, a little wider apart on big screens. */
+/* Grid view: the profile grid's tiles. List and Grid drop the desktop right
+   rail (AppLayout), so the tiles get the whole width. */
 @media (min-width: 1024px) {
   [data-feed-view-grid] [data-profile-mixed-grid] { gap: 4px; }
   [data-feed-view-grid][data-cols='3'] [data-profile-mixed-grid] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+@media (min-width: 1280px) {
+  [data-feed-view-grid][data-cols='3'] [data-profile-mixed-grid] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
 [data-feed-view-grid][data-cols='4'] [data-profile-mixed-grid] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 [data-feed-view-grid][data-cols='5'] [data-profile-mixed-grid] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (min-width: 1536px) {
+  [data-feed-view-grid][data-cols='5'] [data-profile-mixed-grid] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
 
-/* List view on a wide desktop column: YouTube rows of three. */
+/* List view: a video site's grid. One video a row on phones, then 2, 3 and 4
+   across as the screen widens (5 on very wide screens). Cells carry no post
+   frame: the thumbnail and words sit straight on the page. */
 [data-feed-view-list-grid] {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px 16px;
+}
+@media (min-width: 768px) { [data-feed-view-list-grid] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; } }
+@media (min-width: 1024px) { [data-feed-view-list-grid] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { [data-feed-view-list-grid] { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 2200px) { [data-feed-view-list-grid] { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+[data-feed-view-list-grid] > :not([data-feed-list-item]) { grid-column: 1 / -1; }
+[data-feed-view-list-grid] > [data-feed-item] { grid-column: auto; }
+
+/* Canvas themes: words over a live background need a pane, so each cell sits
+   on the same thin glass as a post. */
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-feed-view-list-grid] { gap: 12px; }
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-feed-list-item] {
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--glass-highlight), rgb(var(--glass-tint) / var(--glass-thin));
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge-flat);
+}
+
+/* Phones on the plain themes: the thumbnail runs edge to edge, like the video
+   apps; the words keep a 12px inset (feed padding 8 + 4). */
+@media (max-width: 639px) {
+  html:not(:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror'])) [data-feed-list-item] .fvl-thumb {
+    width: calc(100% + 16px);
+    margin: 0 -8px;
+    border-radius: 0;
+  }
+  html:not(:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror'])) [data-feed-list-item] .fvl-body {
+    padding: 0 4px;
+  }
 }
