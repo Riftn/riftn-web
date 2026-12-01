@@ -41,9 +41,10 @@ function writeMetadata(prefix, source) {
   return manifest;
 }
 
-function writePacks(source, client, expectedVersion, sourcePolicyText = policyText) {
+function writePacks(source, client, expectedVersion, sourcePolicyText = policyText, publishAs) {
   const { manifest } = metadata(source, sourcePolicyText);
   if (expectedVersion && manifest.version !== expectedVersion) throw new Error(`${client}: pinned language source does not match its manifest`);
+  if (publishAs) manifest.version = publishAs;
   for (const { name, text } of source) {
     const packs = Object.fromEntries(groups.map(group => [group, {}]));
     for (const [key, value] of Object.entries(JSON.parse(text))) packs[manifest.groups[key] || 'features'][key] = value;
@@ -64,10 +65,8 @@ async function fetchText(url) {
   }
 }
 
-async function pinnedMobileSource() {
-  const pin = JSON.parse(fs.readFileSync('scripts/mobile-locale-source.json', 'utf8'));
-  if (!/^[a-f0-9]{40}$/.test(pin.ref)) throw new Error('An immutable mobile source commit is required');
-  const origin = `https://raw.githubusercontent.com/Riftn/riftn-mobile/${pin.ref}/i18n`;
+async function mobileSourceAt(ref) {
+  const origin = `https://raw.githubusercontent.com/Riftn/riftn-mobile/${ref}/i18n`;
   const manifest = JSON.parse(await fetchText(`${origin}/locale-manifest.json`));
   const source = new Array(manifest.languages.length);
   let next = 0;
@@ -79,8 +78,14 @@ async function pinnedMobileSource() {
     }
   }));
   source.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
-  const sourcePolicyText = await fetchText(`https://raw.githubusercontent.com/Riftn/riftn-mobile/${pin.ref}/scripts/locale-policy.json`);
+  const sourcePolicyText = await fetchText(`https://raw.githubusercontent.com/Riftn/riftn-mobile/${ref}/scripts/locale-policy.json`);
   return { source, version: manifest.version, sourcePolicyText };
+}
+
+async function pinnedMobileSource() {
+  const pin = JSON.parse(fs.readFileSync('scripts/mobile-locale-source.json', 'utf8'));
+  if (!/^[a-f0-9]{40}$/.test(pin.ref)) throw new Error('An immutable mobile source commit is required');
+  return mobileSourceAt(pin.ref);
 }
 
 const isWeb = fs.existsSync('src/i18n/locales');
@@ -97,5 +102,18 @@ if (isWeb && !process.argv.includes('--metadata-only')) {
   } else {
     const mobile = await pinnedMobileSource();
     writePacks(mobile.source, 'mobile', mobile.version, mobile.sourcePolicyText);
+    // The app asks riftn.com for the packs of the version its update carries.
+    // The pin above only moves by hand, so every app update that changed copy
+    // got 404s here and fell back to raw.githubusercontent.com, which many
+    // networks (mainland China without a VPN) cannot reach: the app stayed in
+    // English. Also publish the app's current main, best effort.
+    try {
+      const latest = await mobileSourceAt('main');
+      // Published under the version the app's committed manifest names (the
+      // one its update asks for), even when the copy moved on since.
+      if (latest.version !== mobile.version) writePacks(latest.source, 'mobile', null, latest.sourcePolicyText, latest.version);
+    } catch (error) {
+      console.warn(`mobile: latest language packs skipped (${error.message})`);
+    }
   }
 }
