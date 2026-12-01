@@ -9,7 +9,8 @@ const read = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8');
 function appThemes(): string[] {
   const src = read('pages/app/SettingsPage.tsx');
   const block = src.slice(src.indexOf('const THEME_OPTIONS'), src.indexOf('];', src.indexOf('const THEME_OPTIONS')));
-  return [...block.matchAll(/value: '([a-z]+)'/g)].map((m) => m[1]);
+  // Colourful runs as System (ThemeContext effectiveTheme), so docs treat it as System.
+  return [...block.matchAll(/value: '([a-z]+)'/g)].map((m) => m[1]).filter((t) => t !== 'colourful');
 }
 
 /** The theme lists inside each `html:is(...)` scope in docs-glass.css. */
