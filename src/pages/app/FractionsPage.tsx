@@ -48,7 +48,7 @@ type Tab = 'browse' | 'nfts' | 'drops' | 'portfolio' | 'activity';
 const TABS: Tab[] = ['browse', 'nfts', 'drops', 'portfolio', 'activity'];
 /** The main view, every part on one page, or one part in full. */
 type View = 'overview' | Tab;
-const MARKET_PARAMS = ['view', 'chain', 'contract', 'token'];
+const MARKET_PARAMS = ['view', 'chain', 'contract', 'token', 'make'];
 const viewOf = (p: URLSearchParams): View => {
   const asked = p.get('tab') as Tab | null;
   return asked && TABS.includes(asked) ? asked : 'overview';
@@ -74,7 +74,6 @@ function activeAt(y: number, starts: number[], max: number): number {
 }
 const ON_PAGE = /^\/(app\/)?fractions\/?$/;
 
-const PostModal = lazyWithRetry(() => import('@/features/post/PostModal').then((m) => ({ default: m.PostModal })));
 
 const NFT_JSON_LD = {
   '@context': 'https://schema.org',
@@ -99,6 +98,14 @@ export default function FractionsPage() {
   useEffect(() => {
     if (onPage) setViewState(viewOf(new URLSearchParams(location.search)));
   }, [onPage, location.search]);
+  // "Create NFT" from the + menu lands here with ?make=. The page may already
+  // be open in the background, so start the market fresh on its maker.
+  // The market drops ?make= once it has opened the maker.
+  const make = onPage ? new URLSearchParams(location.search).get('make') : null;
+  const firstKey = useRef(location.key);
+  useEffect(() => {
+    if (make && location.key !== firstKey.current) setNftKey((k) => k + 1);
+  }, [make, location.key]);
 
   const rootRef = useRef<HTMLDivElement>(null);
   // The part the tab bar shows on the main view: follows the scroll, or the
@@ -184,21 +191,19 @@ export default function FractionsPage() {
       inputs.forEach((e) => window.removeEventListener(e, release));
     };
   }, [view, onPage]);
-  const { walletAddress, isAuthenticated, openLoginModal } = useAuth();
+  const { walletAddress } = useAuth();
   // Create (top right): a fraction is a minted post, so it opens the post
   // composer with Mint on; an NFT opens the market's own create flow.
   const [createOpen, setCreateOpen] = useState(false);
-  const [fractionComposer, setFractionComposer] = useState(false);
   const [nftKey, setNftKey] = useState(0);
+  // Both make the NFT first, without posting it; posting is asked after.
   const startFraction = () => {
     setCreateOpen(false);
-    if (isAuthenticated) setFractionComposer(true);
-    else openLoginModal({ then: () => setFractionComposer(true) });
+    openFull('nfts', { view: 'create', make: 'fraction' });
   };
   const startNft = () => {
     setCreateOpen(false);
-    openFull('nfts', { view: 'create' });
-    setNftKey((k) => k + 1);
+    openFull('nfts', { view: 'create', make: 'nft' });
   };
   const { data: openTrades } = useOpenTrades(walletAddress);
 
@@ -314,7 +319,7 @@ export default function FractionsPage() {
               <PieChart className="h-5 w-5 shrink-0" />
               <span className="flex-1">
                 <span className="block text-sm font-semibold">{t('fractions.createFraction', { defaultValue: 'Fraction' })}</span>
-                <span className="block text-xs text-white/55">{t('fractions.createFractionHint', { defaultValue: 'Post it and split it into 1000 pieces' })}</span>
+                <span className="block text-xs text-white/55">{t('nftCreate.kindFractionHint', { defaultValue: 'Split into 1K pieces people can buy and sell' })}</span>
               </span>
               <ChevronRight className="h-4 w-4 text-white/40" />
             </button>
@@ -323,18 +328,13 @@ export default function FractionsPage() {
               <Diamond className="h-5 w-5 shrink-0" />
               <span className="flex-1">
                 <span className="block text-sm font-semibold">{t('fractions.createNft', { defaultValue: 'NFT' })}</span>
-                <span className="block text-xs text-white/55">{t('fractions.createNftHint', { defaultValue: 'Make a one-of-a-kind or edition NFT' })}</span>
+                <span className="block text-xs text-white/55">{t('nftCreate.kindNftHint', { defaultValue: '1 of 1, or as many copies as you like' })}</span>
               </span>
               <ChevronRight className="h-4 w-4 text-white/40" />
             </button>
           </div>
         </DrawerContent>
       </Drawer>
-      {fractionComposer && (
-        <Suspense fallback={null}>
-          <PostModal isOpen={fractionComposer} onClose={() => setFractionComposer(false)} initialMint />
-        </Suspense>
-      )}
     </div>
   );
 }
