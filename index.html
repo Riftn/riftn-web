@@ -657,6 +657,7 @@
          It sits under the frost sheet (#root::after, z-120) with no z-index of
          its own, so it is blurred like everything else while the welcome panel
          above it stays sharp. */
+      :root { --bskel: rgba(255,255,255,.15); }
       .bskel { display: flex; width: 100%; max-width: 80rem; margin: 0 auto; }
       /* The rails must be DRAWN, not merely reserved. They shipped as empty
          width-only spacers, so the first frame was middle blocks floating in
@@ -848,13 +849,13 @@
       /* The light theme needs dark blocks, not white ones. data-theme is
          already on <html> by this point — the script at the top of <head>
          sets it synchronously, before this stylesheet is even matched. */
-      html:is([data-theme="light"], [data-system-tone="light"]) { --bskel: rgba(0,0,0,.07); --bskel-b: rgba(0,0,0,.10); --bskel-surface: rgba(0,0,0,.02); --bskel-card: transparent; }
+      html:is([data-theme="light"], [data-system-tone="light"]) { --bskel: rgba(11,11,13,.18); --bskel-b: rgba(0,0,0,.10); --bskel-surface: rgba(11,11,13,.075); --bskel-card: transparent; }
       html:is([data-theme="system"], [data-theme="immersive"]) { --bskel-surface: transparent; --bskel-card: transparent; }
       html[data-system-tone="light"] { --bskel-nav: rgba(11,11,13,.045); }
       html[data-system-tone="light"] .bskel-feed-card {
         border: 0; border-bottom: 1px solid var(--bskel-b); border-radius: 0;
       }
-      html[data-theme="minimal"] { --bskel: rgba(255,255,255,.04); --bskel-surface: transparent; --bskel-card: transparent; }
+      html[data-theme="minimal"] { --bskel: rgba(255,255,255,.10); --bskel-surface: transparent; --bskel-card: transparent; }
       html:is([data-theme="minimal"],[data-theme="war"],[data-theme="hacker"]) .bskel * { border-radius: 0; }
     </style>
   
