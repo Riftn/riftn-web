@@ -10,7 +10,8 @@
  * One choice per tab, so Home can stay on posts while Videos is a list. Read on
  * the feed's hot path (localStorage, synchronously) and saved to the account as
  * `feedViewMode`, the same key the app reads, so the pick follows the reader.
- * ViewingPreferencesSync owns the inbound half; the switch pushes its writes.
+ * Picked in Settings (FeedViewSetting, Posts by default); ViewingPreferencesSync
+ * owns the inbound half.
  *
  * @module lib/feed-view-mode
  */

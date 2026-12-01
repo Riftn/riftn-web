@@ -39,7 +39,8 @@ import { VideoCard } from '@/components/app/cards/VideoCard';
 import { ShortsReel } from '@/components/app/cards/ShortsReel';
 import { uniqueShortsCreators } from '@/lib/shorts-rotation';
 import { AutoplayVideo } from '@/components/app/AutoplayVideo';
-import { FeedViewSwitch } from '@/components/app/feeds/FeedViewSwitch';
+import '@/components/app/feeds/feed-view.css';
+import { FeedViewFilterRow } from '@/components/app/feeds/FeedViewFilterRow';
 import { useFeedViewMode } from '@/lib/feed-view-mode';
 // List and Grid views (lib/feed-view-mode): only loaded once a reader picks one.
 const FeedListCard = lazy(() => import('@/components/app/feeds/FeedListCard').then((m) => ({ default: m.FeedListCard })));
@@ -851,6 +852,7 @@ export function VideosFeed({ showFilters = false, refreshKey = 0, searchQuery = 
                   </div>
                 </div>
               </div>
+              <FeedViewFilterRow tab="videos" />
               {/* Reset filters - bottom right */}
               <button
                 onClick={resetAllFilters}
@@ -866,7 +868,6 @@ export function VideosFeed({ showFilters = false, refreshKey = 0, searchQuery = 
 
 
 
-      {!searchQuery && <FeedViewSwitch tab="videos" />}
 
       {/* Video Grid, filter loader or Empty State. The loader sits BELOW the
           filter panel, not in place of the whole feed, so the chips the user is

@@ -140,7 +140,8 @@ const LeaderboardCarousel = lazy(() => import('@/components/app/feeds/Leaderboar
 // List and Grid views (lib/feed-view-mode): only loaded once a reader picks one.
 const FeedListCard = lazy(() => import('./FeedListCard').then((m) => ({ default: m.FeedListCard })));
 const ProfileMixedGrid = lazy(() => import('@/components/app/profile/ProfileMixedGrid').then((m) => ({ default: m.ProfileMixedGrid })));
-import { FeedViewSwitch } from './FeedViewSwitch';
+import './feed-view.css';
+import { FeedViewFilterRow } from './FeedViewFilterRow';
 import { useFeedViewMode } from '@/lib/feed-view-mode';
 import type { MixedGridEntry } from '@/components/app/profile/ProfileMixedGrid';
 import {
@@ -373,6 +374,9 @@ function SortFilterSection({
           />
         </div>
       </div>
+
+      {/* View: Posts / List / Grid */}
+      <FeedViewFilterRow tab="home" />
 
       {/* Content Type Filters */}
       <div className="flex flex-col gap-2">
@@ -2299,7 +2303,6 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
 
       <HomeShortcuts />
       {!showFilterLoader && <StoryShelf showCreateAboveActivity={theme === 'immersive'} />}
-      <FeedViewSwitch tab="home" />
       {showFilterLoader ? (
         <FeedFilterLoader />
       ) : (isLoadingState || isAutoRetrying) ? (
