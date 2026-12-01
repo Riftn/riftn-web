@@ -1,4 +1,3 @@
-import { MORE_DOT_PATHS } from '@/components/ui/cut-icons/more-paths';
 import '@/styles/quiet-post-loading.css';
 
 export interface RouteLoadingShell {
@@ -33,16 +32,6 @@ export function showRouteLoadingShell(title: string, backwards = false): RouteLo
   // No Back of its own: every covered page (and the nav pill above it) already
   // has one, so a second arrow only flashed in and out beside it.
   node.innerHTML = '<header><strong class="sr-only"></strong></header><div class="post-quiet-loader" aria-hidden="true"></div>';
-  const dots = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  dots.setAttribute('viewBox', '0 0 32 32');
-  for (const path of MORE_DOT_PATHS) {
-    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    dot.setAttribute('d', path);
-    dot.setAttribute('fill', 'currentColor');
-    dot.setAttribute('fill-rule', 'evenodd');
-    dots.appendChild(dot);
-  }
-  node.querySelector('.post-quiet-loader')!.appendChild(dots);
   node.querySelector('strong')!.textContent = title;
   document.body.appendChild(node);
   // When the shell first reached a frame, so reveal() knows if its entrance

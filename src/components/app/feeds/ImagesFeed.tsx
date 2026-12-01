@@ -25,7 +25,6 @@ import MessageSquare from "@/components/ui/cut-icons/messages";
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { AppState } from '@/components/app/AppState';
 import { ImagesFeedSkeleton } from '@/components/app/feeds/FeedSkeletons';
-import { FeedFilterLoader } from '@/components/app/feeds/FeedFilterLoader';
 import { FeedSearchResults } from '@/components/app/feeds/FeedSearchResults';
 import { useFeedFilterTransition } from '@/hooks/use-feed-filter-transition';
 import { cn } from '@/lib/utils';
@@ -733,10 +732,8 @@ export function ImagesFeed({
           and clickable while the request runs. */}
       {searchQuery ? (
         <FeedSearchResults tab="images" query={searchQuery} />
-      ) : isLoading || isAutoRetrying ? (
+      ) : isLoading || isAutoRetrying || filterTransition.active ? (
         <ImagesFeedSkeleton />
-      ) : filterTransition.active ? (
-        <FeedFilterLoader className="mt-3" />
       ) : imagePosts.length === 0 ? (
         <EmptyState />
       ) : (

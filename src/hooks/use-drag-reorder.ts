@@ -29,7 +29,6 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type React from 'react';
-import { clearTapPendingLogo } from '@/lib/tap-pending-logo';
 
 interface Options {
   /** Current on-screen order. */
@@ -415,9 +414,6 @@ export function useDragReorder({ ids, onCommit, onDropOutside, disabled = false,
     el.style.translate = '0px 0px';
     el.style.scale = reduce ? '' : String(liftScale);
     document.documentElement.style.userSelect = 'none';
-    // The press on a link armed the "page is opening" logo (lib/tap-pending-
-    // logo); a lift is a move, not a page change, so take it down.
-    clearTapPendingLogo();
     try { navigator.vibrate?.(12); } catch { /* not supported */ }
     setDraggingId(d.id);
     setLiveOrder(idsRef.current);

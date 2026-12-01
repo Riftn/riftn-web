@@ -1,11 +1,7 @@
 @import './skeleton.css';
-.home-skeleton-block {
-  background: hsl(var(--foreground) / 0.07);
-}
 @media (prefers-reduced-motion: no-preference) {
   .home-skeleton-block { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
 }
-html[data-theme="minimal"] .home-skeleton-block { background: rgb(255 255 255 / 0.04); }
 .home-skeleton-island { display: none; }
 @media (max-width: 1023px) {
   html[data-theme="immersive"] [data-home-skeleton-nav] { display: none; }

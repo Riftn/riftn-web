@@ -47,7 +47,6 @@ import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { AppState } from '@/components/app/AppState';
 import { FeedBodySkeleton } from '@/components/app/PageSkeletons';
 import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
-import { FeedFilterLoader } from '@/components/app/feeds/FeedFilterLoader';
 import { useFeedFilterTransition } from '@/hooks/use-feed-filter-transition';
 import { useFeedIslandPortal } from '@/lib/feed-island-portal';
 import { useAppTheme } from '@/contexts/ThemeContext';
@@ -2300,9 +2299,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
       <HomeShortcuts />
       {!showFilterLoader && <StoryShelf showCreateAboveActivity={theme === 'immersive'} />}
       <FeedViewSwitch tab="home" />
-      {showFilterLoader ? (
-        <FeedFilterLoader />
-      ) : (isLoadingState || isAutoRetrying) ? (
+      {(showFilterLoader || isLoadingState || isAutoRetrying) ? (
         <FeedCardSkeletonList count={6} columns={colCount} />
       ) : (
         <>

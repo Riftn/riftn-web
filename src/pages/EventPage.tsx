@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { EventDetailDrawer } from '@/components/app/events/EventDetailDrawer';
 import type { CommunityEvent } from '@/hooks/use-events';
-import { Loader2 } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
 import { SEOHead } from '@/components/SEOHead';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 
@@ -43,8 +43,10 @@ export default function EventPage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <Loader2 className="w-6 h-6 animate-spin text-zinc-400" />
+      <div className="mx-auto w-full max-w-xl space-y-3 p-4" aria-busy="true">
+        <Skeleton className="aspect-video w-full rounded-xl" />
+        <Skeleton className="h-5 w-2/3" />
+        <Skeleton className="h-3 w-1/3" />
       </div>
     );
   }
