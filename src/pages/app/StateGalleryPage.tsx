@@ -2693,7 +2693,7 @@ function VideoProcessingGallery({ docked }: { docked: PostProcessingPhase | null
 }
 
 const THEMES = [
-  'system', 'system-light', 'minimal', 'light', 'glass', 'cosmic', 'hazy', 'swarms',
+  'system', 'system-light', 'colourful', 'minimal', 'light', 'glass', 'cosmic', 'hazy', 'swarms',
   'lavalamp', 'winter', 'war', 'osaka', 'jungle', 'island', 'hacker', 'horror',
 ] as const;
 

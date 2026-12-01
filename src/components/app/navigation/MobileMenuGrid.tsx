@@ -19,6 +19,9 @@ import { applyNavOrder } from '@/lib/nav-order';
 import { useHomeShortcuts, useNavOrderEditor } from '@/hooks/use-nav-order';
 import { useDragReorder } from '@/hooks/use-drag-reorder';
 import { navItemId } from './nav-item-id';
+import { menuIconKey } from './nav-icon-keys';
+
+export { menuIconKey };
 import { defaultMenuGroupOf } from './menu-groups';
 import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 import { MENU_GROUP_MOVES_PREF_KEY, isMenuGroupId, moveMenuTile, useMenuGroupMoves, writeMenuGroupMoves } from '@/lib/menu-group-moves';
@@ -36,29 +39,6 @@ const DEFAULT_MENU_IDS = NAV_ITEMS.map(navItemId);
  * a flat glyph beside the glossy renders reads as a broken tile, so the glyph
  * is only the fallback for artwork that fails to load.
  */
-
-// Rail row → artwork. Rows without a bespoke render borrow the closest one.
-const NAV_ICON_KEYS: Record<string, ThemeIconKey> = {
-  Home: 'home', Profile: 'profile', Explore: 'search', Notifications: 'notifications',
-  Messages: 'messages', Arcade: 'arcade', PlayCoins: 'wallet', Apps: 'stores', Communities: 'communities', Assistant: 'assistant',
-  Settings: 'settings', Stages: 'stages', Bookmarks: 'bookmarks', Command: 'command',
-  Editor: 'videos', Creator: 'paint',
-  Feedback: 'messages', Events: 'events', Leaderboard: 'trophy', 'Feature Requests': 'features', Staking: 'staking',
-  SuperPowers: 'superpowers', Earnings: 'stats', Governance: 'governance', DAO: 'dao', Bounties: 'bounties',
-  Careers: 'careers', Stores: 'stores', Fractions: 'fractions', 'NFT Market': 'nfts', Usernames: 'usernames',
-  Accounts: 'accounts', Advertising: 'ads', 'Live TV': 'tv', Prompt: 'wand',
-  Glossary: 'glossary', 'Compare Riftn': 'glossary', Stats: 'stats', 'Buy Tokens': 'buy', Bridge: 'bridge',
-  Wallet: 'buy', Affiliate: 'subscriptions', Converter: 'videos', Migrate: 'bridge',
-  Guide: 'pinned', Docs: 'posts', Blog: 'email',
-  // Search-only rows (nav-search.ts): only shown once something is typed.
-  Videos: 'videos', Shorts: 'videos', Music: 'audio', 'Top 100': 'trophy', 'AI Agents': 'assistant',
-  'My Bounties': 'bounties', Premium: 'superpowers', Pricing: 'buy', Creators: 'subscriptions',
-  'Connect AI': 'command', Packs: 'images', 'Public Chat': 'messages', Planned: 'events',
-  'Live Studio': 'live', Launchpad: 'buy',
-};
-
-/** The glossy artwork for a menu row, or undefined to fall back to its glyph. */
-export const menuIconKey = (item: NavItem): ThemeIconKey | undefined => item.themedIcon ?? NAV_ICON_KEYS[item.label];
 
 interface TileShellProps {
   /** Three-column grids (tabs, folders) get bigger art and names. */

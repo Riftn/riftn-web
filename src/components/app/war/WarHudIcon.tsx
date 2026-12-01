@@ -277,6 +277,17 @@ const THEME_KEY_GLYPHS: Record<ThemeIconKey, LucideIcon> = {
   wallet: WalletGlyph,
 };
 
+/** Colourful's own glossy pack (one colour per menu group). Keys it lacks use System's. */
+const COLOURFUL_KEYS = new Set<string>([
+  'accounts', 'ads', 'arcade', 'assistant', 'audio', 'bookmarks', 'bounties', 'bridge',
+  'buy', 'careers', 'command', 'communities', 'dao', 'debates', 'email', 'events',
+  'features', 'fractions', 'glossary', 'governance', 'home', 'images', 'live', 'lock',
+  'messages', 'nfts', 'notifications', 'paint', 'pinned', 'posts', 'profile', 'search',
+  'settings', 'stages', 'staking', 'stats', 'stores', 'subscriptions', 'superpowers', 'trophy',
+  'tv', 'usernames', 'videos', 'wallet', 'wand',
+]);
+const colourfulAsset = (key: string) => (COLOURFUL_KEYS.has(key) ? `/theme-icons/colourful/${key}.webp` : null);
+
 export function resolveThemeIconKey(src: string): ThemeIconKey | null {
   // Semantic URLs must resolve every key, including page identities and PNG powers.
   const semanticKey = src.match(/\/theme-icons\/[^/]+\/([^/?]+)\.(?:webp|png|svg)(?:\?|$)/)?.[1];
@@ -381,7 +392,7 @@ type BrandIconProps = React.ImgHTMLAttributes<HTMLImageElement> & {
  * for an inline-flex glyph and would not apply anyway.
  */
 export function BrandIcon({ src, alt = '', className, ...imgProps }: BrandIconProps) {
-  const { theme } = useAppTheme();
+  const { theme, themeChoice } = useAppTheme();
 
   if (theme === 'war' && resolveWarGlyph(src)) {
     return (
@@ -393,7 +404,8 @@ export function BrandIcon({ src, alt = '', className, ...imgProps }: BrandIconPr
     );
   }
 
-  const asset = resolveThemeIconAsset(src, theme);
+  const key = themeChoice === 'colourful' ? resolveThemeIconKey(src) : null;
+  const asset = (key && colourfulAsset(key)) || resolveThemeIconAsset(src, theme);
   const themedSrc = asset ? `${asset}?v=${THEME_ICON_REVISION}` : src;
   return <img src={themedSrc} alt={alt} className={className} data-theme-icon-family={theme} {...imgProps} />;
 }
@@ -410,7 +422,9 @@ type ThemedIconProps = Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'src'> & 
  * War keeps its tactical HUD frame around its custom holograms.
  */
 export function ThemedIcon({ icon, alt = '', className, ...imgProps }: ThemedIconProps) {
-  const { theme } = useAppTheme();
+  const { theme, themeChoice } = useAppTheme();
+  const colourful = themeChoice === 'colourful' ? colourfulAsset(icon) : null;
+  if (colourful) return <img src={`${colourful}?v=${THEME_ICON_REVISION}`} alt={alt} className={className} data-theme-icon-family="colourful" {...imgProps} />;
 
   if (theme === 'glass') return <img src={`/theme-icons/glass/${icon}.svg?v=${THEME_ICON_REVISION}`} alt={alt} className={className} data-theme-icon-family="glass" {...imgProps} />;
 
