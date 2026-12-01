@@ -5,6 +5,7 @@ import Film from "@/components/ui/cut-icons/editor";
 import ListOrdered from "@/components/ui/cut-icons/rank";
 import Plug from "@/components/ui/cut-icons/connect";
 import Smartphone from "@/components/ui/cut-icons/get-the-app";
+import Tv from "@/components/ui/cut-icons/live-tv";
 import Star from "@/components/ui/cut-icons/new-members";
 import Tag from "@/components/ui/cut-icons/pricing";
 
@@ -386,6 +387,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   Pricing: ['pricing', 'plans', 'cost', 'price', 'credits', 'subscription', 'how much', 'fees'],
   Creators: ['creator program', 'creator programme', 'creator fund', 'ambassadors', 'partners', 'apply as creator', 'monetise', 'monetize', 'influencer'],
   'Get the App': ['apk', 'android', 'download', 'mobile app', 'phone app', 'install', 'play store', 'ios', 'iphone', 'app store', 'testflight'],
+  'TV App': ['tv app', 'android tv', 'google tv', 'fire tv', 'firestick', 'television', 'smart tv', 'downloader', 'tv apk'],
   'Connect AI': ['mcp', 'chatgpt', 'claude', 'api', 'integration', 'connect ai', 'model context protocol'],
   Packs: ['emoji', 'emojis', 'stickers', 'sticker', 'gif', 'gifs', 'emoji packs', 'sticker packs', 'custom emoji', 'reactions'],
   'Public Chat': ['chat', 'global chat', 'chat room', 'chatroom', 'lobby', 'trollbox', 'community chat', 'talk'],
@@ -424,7 +426,7 @@ export const NAV_FIND_WORDS: Record<string, string> = {
   Docs: 'docs', Blog: 'blog', Videos: 'videos', Shorts: 'shorts', Music: 'music', 'Live TV': 'liveTv',
   'Buy Tokens': 'buyTokens', Bridge: 'bridge', 'Top 100': 'top100', 'AI Agents': 'agents',
   Advertising: 'advertising', Premium: 'premium', Pricing: 'pricing', Creators: 'creators',
-  'Get the App': 'getTheApp', 'Connect AI': 'connectAi', Packs: 'packs', 'Public Chat': 'publicChat',
+  'Get the App': 'getTheApp', 'TV App': 'tvApp', 'Connect AI': 'connectAi', Packs: 'packs', 'Public Chat': 'publicChat',
   Planned: 'planned', 'Live Studio': 'liveStudio', Launchpad: 'launchpad',
 };
 
@@ -481,6 +483,7 @@ export const SEARCH_ONLY_ITEMS: readonly NavItem[] = [
   { icon: Tag, label: "Pricing", path: '/pricing' },
   { icon: Star, label: "Creators", path: '/creators' },
   { icon: Smartphone, label: "Get the App", path: '/apk' },
+  { icon: Tv, label: "TV App", path: '/tv-app' },
   { icon: Plug, label: "Connect AI", path: '/connect' },
   { icon: Chat, label: "Public Chat", path: '/chat' },
   { icon: Clock, label: "Planned", path: '/planned' },

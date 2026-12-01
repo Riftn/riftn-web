@@ -242,6 +242,7 @@ const ClipPage = React.lazy(() => import("./pages/app/ClipPage"));
 const DuetsPage = React.lazy(() => import("./pages/app/DuetsPage"));
 const CoStreamJoinPage = React.lazy(() => import("./pages/app/CoStreamJoinPage"));
 const LinkTvPage = React.lazy(() => import("./pages/app/LinkTvPage"));
+const TvAppPage = React.lazy(() => import("./pages/app/TvAppPage"));
 // Binary Metal: type text, hear it as a metal riff, download WAV or MP3 (engine in public/binary-metal).
 const BinaryMetalPage = React.lazy(() => import("./pages/app/BinaryMetalPage"));
 const MobilePreview = React.lazy(() => import("./pages/MobilePreview"));
@@ -397,6 +398,16 @@ function BuildRedirect() {
 function LegacyBuilderRedirect() {
   const { pathname, search, hash } = useLocation();
   return <Navigate to={`${pathname.replace('/app/builder', '/builder')}${search}${hash}`} replace />;
+}
+
+/** riftn.com/tvapk inside the app: hand the browser the newest TV APK.
+ *  Same address as TV_APK_URL in lib/tv-app (written out to keep that module
+ *  off the boot path). */
+function TvApkRedirect() {
+  useEffect(() => {
+    window.location.replace('https://github.com/Riftn/riftn-tv/releases/latest/download/riftn-tv.apk');
+  }, []);
+  return null;
 }
 
 /**
@@ -771,6 +782,9 @@ function AppContent() {
               single non-scrolling screen that owns the viewport, and it is
               reached from outside the app far more often than from inside it. */}
           <Route path="/apk" element={<Suspense fallback={<PageLoader />}><ApkPage /></Suspense>} />
+          {/* Short link typed into the Downloader app on a TV. The edge 302s it to
+              the newest TV APK; this only runs after an in-app navigation. */}
+          <Route path="/tvapk" element={<TvApkRedirect />} />
           {/* Messages full screen, Telegram-style: list and chat side by side,
               no app chrome. Standalone for the same reason as /apk: it owns
               the viewport. Reached from the button in Messages. */}
@@ -892,6 +906,7 @@ function AppContent() {
               <Route path="buy" element={null} />
               <Route path="agents" element={null} />
               <Route path="tv" element={null} />
+              <Route path="tv-app" element={<Suspense fallback={<PageLoader />}><TvAppPage /></Suspense>} />
               <Route path="feedback" element={null} />
               <Route path="planned" element={null} />
               <Route path="governance" element={null} />
@@ -1076,6 +1091,8 @@ function AppContent() {
             <Route path="/tv" element={null} />
             {/* Where the TV app sends people to sign it in ("or visit riftn.com/link"). */}
             <Route path="/link" element={<Suspense fallback={<PageLoader />}><LinkTvPage /></Suspense>} />
+            {/* The Riftn TV app: what it is and how to put it on a TV. */}
+            <Route path="/tv-app" element={<Suspense fallback={<PageLoader />}><TvAppPage /></Suspense>} />
             <Route path="/music/binary-metal" element={<Suspense fallback={<PageLoader />}><BinaryMetalPage /></Suspense>} />
             <Route path="/bridge" element={null} />
             <Route path="/agents" element={null} />
