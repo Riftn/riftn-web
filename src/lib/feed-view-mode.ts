@@ -140,3 +140,25 @@ function subscribeWide(onChange: () => void) {
 export function useFeedWide(): boolean {
   return useSyncExternalStore(subscribeWide, readFeedWide, () => false);
 }
+
+// ── List columns ────────────────────────────────────────────────────────────
+// How many videos a List row holds at this width. Mirrors the breakpoints of
+// [data-feed-view-list-grid] in feed-view.css, so shelves (Shorts, carousels)
+// land after a full row instead of leaving a row half empty.
+
+export function listColumnsFor(width: number): number {
+  if (width >= 2200) return 5;
+  if (width >= 1280) return 4;
+  if (width >= 1024) return 3;
+  if (width >= 768) return 2;
+  return 1;
+}
+
+function subscribeResize(onChange: () => void) {
+  window.addEventListener('resize', onChange);
+  return () => window.removeEventListener('resize', onChange);
+}
+
+export function useListColumns(): number {
+  return useSyncExternalStore(subscribeResize, () => listColumnsFor(window.innerWidth), () => 1);
+}

@@ -40,7 +40,7 @@ import { uniqueShortsCreators } from '@/lib/shorts-rotation';
 import { AutoplayVideo } from '@/components/app/AutoplayVideo';
 import '@/components/app/feeds/feed-view.css';
 import { FeedViewFilterRow } from '@/components/app/feeds/FeedViewFilterRow';
-import { useFeedViewMode } from '@/lib/feed-view-mode';
+import { useFeedViewMode, useListColumns } from '@/lib/feed-view-mode';
 // List and Grid views (lib/feed-view-mode): only loaded once a reader picks one.
 const FeedListCard = lazy(() => import('@/components/app/feeds/FeedListCard').then((m) => ({ default: m.FeedListCard })));
 const ProfileMixedGrid = lazy(() => import('@/components/app/profile/ProfileMixedGrid').then((m) => ({ default: m.ProfileMixedGrid })));
@@ -455,6 +455,9 @@ function CategoryFilterSection({
 export function VideosFeed({ showFilters = false, refreshKey = 0, searchQuery = '' }: VideosFeedProps) {
   // Posts, List or Grid (lib/feed-view-mode), picked in the View row.
   const viewMode = useFeedViewMode('videos');
+  // List rows hold several videos: shelves wait for the end of a row.
+  const listCols = useListColumns();
+  const rowEnd = (after: number) => viewMode === 'list' && listCols > 1 ? Math.ceil(after / listCols) * listCols : after;
   const { t: _copy } = _useCopy();
   const navigate = useNavigate();
   const { t } = useI18n();
@@ -931,7 +934,7 @@ export function VideosFeed({ showFilters = false, refreshKey = 0, searchQuery = 
               );
               
               // Insert live categories carousel after 6 posts (index 5, since 0-indexed)
-              if (index === LIVE_CATEGORIES_INSERT_AFTER - 1) {
+              if (index === rowEnd(LIVE_CATEGORIES_INSERT_AFTER) - 1) {
                 elements.push(
                   <div key="live-categories-carousel" className={cn((isCollapsed || viewMode === 'list') && "col-span-full")}>
                     <LiveCategoriesCarousel />
@@ -940,7 +943,7 @@ export function VideosFeed({ showFilters = false, refreshKey = 0, searchQuery = 
               }
               
               // Insert shorts carousel after 10 posts (index 9)
-              if (index === SHORTS_INSERT_AFTER - 1 && shorts.length > 0) {
+              if (index === rowEnd(SHORTS_INSERT_AFTER) - 1 && shorts.length > 0) {
                 elements.push(<div key="shorts-carousel" className={cn((isCollapsed || viewMode === 'list') && "col-span-full")}><ShortsReel shorts={shorts} pool={shortsPool}
                   onLoadMore={() => { if (!scrollFeed.isFetching) void scrollFeed.fetchNextPage(); }}
                   hasMore={!!scrollFeed.hasNextPage} isLoadingMore={scrollFeed.isFetchingNextPage} /></div>);

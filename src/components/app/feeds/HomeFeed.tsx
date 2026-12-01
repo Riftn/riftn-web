@@ -141,7 +141,7 @@ const FeedListCard = lazy(() => import('./FeedListCard').then((m) => ({ default:
 const ProfileMixedGrid = lazy(() => import('@/components/app/profile/ProfileMixedGrid').then((m) => ({ default: m.ProfileMixedGrid })));
 import './feed-view.css';
 import { FeedViewFilterRow } from './FeedViewFilterRow';
-import { useFeedViewMode } from '@/lib/feed-view-mode';
+import { useFeedViewMode, useListColumns } from '@/lib/feed-view-mode';
 import type { MixedGridEntry } from '@/components/app/profile/ProfileMixedGrid';
 import {
   FEED_PRESETS_CHANGED_EVENT,
@@ -638,6 +638,7 @@ const FEED_RESUME_REFRESH_MS = 5 * 60_000;
 export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters = false, pinnedPostId, filtersPortalRef, chipsPortalRef }: HomeFeedProps) {
   // Posts, List or Grid (lib/feed-view-mode), picked in the View row.
   const viewMode = useFeedViewMode('home');
+  const listCols = useListColumns();
   const { t: _copy } = _useCopy();
   const navigate = useNavigate();
   const { t } = useI18n();
@@ -2057,11 +2058,20 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
     const segments: Segment[] = [];
     let posts = 0;
     let start = 0;
+    // List view lays videos out in rows (feed-view.css): count shelves in rows
+    // and only place one after a full row, so no row is left half empty.
+    const rowUnit = viewMode === 'list' ? listCols : 1;
+    // The featured post opens the List grid as its first cell.
+    const pinnedInList = viewMode === 'list' && !!pinnedItem;
+    let cells = pinnedInList ? 1 : 0;
     listedItems.forEach((item, index) => {
+      cells++;
       if (item.type === 'ad') return;
       posts++;
+      if (rowUnit > 1 && cells % rowUnit !== 0) return;
+      const slot = rowUnit > 1 ? cells / rowUnit : posts;
       const inserts: ReactElement[] = [];
-      const batchIndex = homeReelBatchIndex(posts, colCount, organicCount);
+      const batchIndex = homeReelBatchIndex(slot, colCount, Math.ceil(organicCount / rowUnit));
       const batch = batchIndex >= 0 ? shortsBatches[batchIndex] : undefined;
       const hasShorts = !!batch?.length && !isKidsMode;
       if (!isKidsMode) {
@@ -2072,11 +2082,11 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
           </div>,
         );
         // Keep other inserts at least two posts away from a Shorts boundary.
-        if (posts === homeSuggestedAfter(colCount) && isAuthenticated) inserts.push(<MobileWhoToFollowCarousel key="who-to-follow" />);
-        if (posts === RADIO_INSERT_AFTER && radioStations.length) inserts.push(
+        if (slot === homeSuggestedAfter(colCount) && isAuthenticated) inserts.push(<MobileWhoToFollowCarousel key="who-to-follow" />);
+        if (slot === RADIO_INSERT_AFTER && radioStations.length) inserts.push(
           <RadioCarouselSection key="radio" stations={radioStations} />,
         );
-        if (posts === LIVE_INSERT_AFTER && liveNowStreams.length) inserts.push(
+        if (slot === LIVE_INSERT_AFTER && liveNowStreams.length) inserts.push(
           <div key="live-now" className="space-y-2">
             <div className="flex items-center gap-2 px-1">
               {liveNowStreams.some(stream => stream.isLive) && <span data-live-pulse className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />}
@@ -2089,8 +2099,8 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
             </SwipeableCarousel>
           </div>,
         );
-        if (posts === NEW_MEMBERS_INSERT_AFTER) inserts.push(<NewMembersCarousel key="new-members" />);
-        if (posts === LEADERBOARD_INSERT_AFTER) inserts.push(<LeaderboardCarousel key="leaderboard" />);
+        if (slot === NEW_MEMBERS_INSERT_AFTER) inserts.push(<NewMembersCarousel key="new-members" />);
+        if (slot === LEADERBOARD_INSERT_AFTER) inserts.push(<LeaderboardCarousel key="leaderboard" />);
       }
       if (inserts.length) {
         segments.push({ items: listedItems.slice(start, index + 1), start, inserts, shorts: hasShorts });
@@ -2117,6 +2127,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
         // List view: one flowing grid, one video a row on phones and up to
         // four on desktop, like a video site (feed-view.css).
         <div data-feed-view-list-grid={viewMode === 'list' ? '' : undefined} className={viewMode === 'list' ? 'mb-3' : 'mb-3 space-y-3'}>
+          {pinnedInList && renderFeedItem(pinnedItem!, 0, 'pinned')}
           {segments.flatMap((segment, index) => [
             ...segment.items.map((item, offset) => renderFeedItem(item, segment.start + offset, 'feed',
               segment.shorts && offset === segment.items.length - 1,
@@ -2354,7 +2365,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
               )}
               
               {/* Render the featured post — pinned by link, or boosted */}
-              {pinnedItem && (
+              {pinnedItem && viewMode !== 'list' && (
                 <div className="mb-3">
                   {renderMasonryGrid([renderFeedItem(pinnedItem, 0, 'pinned')], [pinnedItem])}
                 </div>
