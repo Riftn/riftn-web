@@ -26,7 +26,7 @@ import Languages from "@/components/ui/cut-icons/language";
 import { supabase } from '@/integrations/supabase/client';
 import { autoTranslateEnabled, setAutoTranslateEnabled, subscribeAutoTranslate } from '@/lib/auto-translate-setting';
 import { chatLineIsForeign, chatLineLanguage, chatLineMatchesLanguage } from '@/lib/chat-language-hint';
-import { getReadLanguages, isReadLanguage, subscribeReadLanguages } from '@/lib/read-languages';
+import { baseLanguage, getReadLanguages, isReadLanguage, subscribeReadLanguages } from '@/lib/read-languages';
 import { takeAutoTranslateSlot } from '@/lib/auto-translate-budget';
 import { useUserLanguage, LANGUAGE_NAMES } from '@/hooks/use-user-language';
 import { recordTickerSearch } from '@/lib/ticker-search-tracker';
@@ -993,6 +993,12 @@ export function looksLikeReaderLanguage(text: string, readerLang: string): boole
  * say. Used to skip "Languages I read" without asking the server, and to offer
  * Translate under a reply that is not in the reader's language.
  */
+/** True when a guessed language is the reader's own (base codes compared). */
+export function isOwnLanguage(lang: string | null | undefined, readerLang: string): boolean {
+  if (!lang || ['auto', 'und', 'unknown'].includes(lang)) return false;
+  return baseLanguage(lang) === baseLanguage(readerLang);
+}
+
 export function guessTextLanguage(text: string): string | null {
   const script = detectNonLatinScript(text);
   if (script) return isLatinText(text) ? null : script;
@@ -1181,8 +1187,9 @@ export function useTranslation(
         setError(null);
         setSourceLang(cached.sourceLang);
         setHeardLang(heard);
-        // Auto-translate leaves a language the reader reads as written.
-        if (silent && isReadLanguage(heard)) return;
+        // Auto-translate leaves a language the reader reads as written, and
+        // never rewrites text already in the reader's own language.
+        if (silent && (isReadLanguage(heard) || isOwnLanguage(heard, targetLang))) return;
         setTranslatedText(cached.translated);
         setIsTranslated(true);
         return;
@@ -1244,7 +1251,7 @@ export function useTranslation(
       setHeardLang(heard);
       // A language on the reader's "Languages I read" list stays as written
       // unless they ask. The translation is kept, so asking is instant.
-      if (silent && isReadLanguage(heard)) return;
+      if (silent && (isReadLanguage(heard) || isOwnLanguage(heard, targetLang))) return;
       setTranslatedText(translated);
       setIsTranslated(true);
     } catch (err) {
@@ -1313,6 +1320,14 @@ export function useTranslation(
     // Written in a language the reader reads ("Languages I read"): leave it.
     // Not marked done, so taking the language off the list translates it.
     if (readLanguages.length && isReadLanguage(guessedLang)) return;
+
+    // Plainly written in the reader's own language (Turkish for a Turkish
+    // reader): leave it exactly as written. Sending it would only invite the
+    // translator to reword it.
+    if (isOwnLanguage(guessedLang, userLang)) {
+      autoDoneRef.current = key;
+      return;
+    }
 
     // Already in the reader's language: nothing to ask the server.
     if (looksLikeReaderLanguage(text, userLang)) {
