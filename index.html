@@ -134,6 +134,8 @@
           // System Light runs as System with a light tone (ThemeContext SYSTEM_LIGHT).
           var tone = t === 'system-light' ? 'light' : 'dark';
           if (tone === 'light') t = 'system';
+          // Colourful runs as System with colour on top (ThemeContext COLOURFUL).
+          if (t === 'colourful') { t = 'system'; d.dataset.colourful = ''; }
           d.dataset.theme = t;
           d.dataset.systemTone = tone;
           // Post separator: thin lines instead of cards (src/lib/feed-separator.ts).

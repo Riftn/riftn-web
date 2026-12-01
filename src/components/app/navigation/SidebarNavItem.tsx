@@ -14,6 +14,7 @@ import { scrollDocumentToSmooth } from '@/lib/document-scroll';
 import type { NavItem } from '@/types/app.types';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
+import { menuIconKey } from './nav-icon-keys';
 import AssistantNavIcon from '@/components/ui/AssistantNavIcon';
 import { NotificationBell } from './NotificationBell';
 import { MessagesNavGlyph } from './MessagesNavGlyph';
@@ -159,7 +160,11 @@ function SidebarNavItemInner({
   const isNotifications = item.path === '/app/notifications' || item.path === '/notifications';
   // Desktop Messages rings the envelope like the bell instead of showing a count chip.
   const isDesktopMessages = isDesktop && item.path === '/app/messages';
-  const navIcon = (className: string) => isNotifications ? (
+  // Colourful swaps the desktop rail's line glyphs for its glossy group-coloured pack.
+  const colourfulKey = isDesktop && themeChoice === 'colourful' ? menuIconKey(item) : undefined;
+  const navIcon = (className: string) => colourfulKey ? (
+    <ThemedIcon icon={colourfulKey} alt="" data-rail-art className={cn(className, 'object-contain scale-[1.2]')} />
+  ) : isNotifications ? (
     <NotificationBell unread={notificationCount} size={isDesktop ? 20 : 22} />
   ) : isDesktopMessages ? (
     <MessagesNavGlyph unread={notificationCount ?? 0} className={className} />

@@ -24,6 +24,7 @@ import type { NavItem } from '@/types/app.types';
 import { SidebarNavItem, NAV_LABEL_KEYS } from './SidebarNavItem';
 import { filterNavItems, exploreSearchHref } from './nav-search';
 import { navItemId } from './nav-item-id';
+import { defaultMenuGroupOf } from './menu-groups';
 import { applyNavOrder } from '@/lib/nav-order';
 import { useNavOrderEditor, useRailHidden } from '@/hooks/use-nav-order';
 import { useDragReorder } from '@/hooks/use-drag-reorder';
@@ -566,7 +567,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   const renderRailRow = (item: NavItem, inMore = false) => {
     if (item.label === 'Assistant') {
       return (
-        <div key={item.label} {...rowProps(item, inMore)} className={rowClass(item)}>
+        <div key={item.label} {...rowProps(item, inMore)} data-rail-group={defaultMenuGroupOf(item) ?? undefined} className={rowClass(item)}>
         <NavLink
           draggable={false}
           ref={isAIActive ? setActiveItemEl : undefined}
@@ -609,7 +610,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
     const isStagesItem = item.action === 'open-stages';
 
     return (
-      <div key={item.label} {...rowProps(item, inMore)} className={rowClass(item)}>
+      <div key={item.label} {...rowProps(item, inMore)} data-rail-group={defaultMenuGroupOf(item) ?? undefined} className={rowClass(item)}>
       <SidebarNavItem
         item={item}
         isActive={isActive}

@@ -54,6 +54,7 @@ import stagesMicIcon from '@/assets/icons/stages-mic-icon.webp';
 import type { AudioSpace } from '@/types/audio-spaces.types';
 import { toast } from 'sonner';
 import { profilePath } from '@/lib/profile-path';
+import { stageRoomStyle } from '@/lib/stage-room-colour';
 
 function timeAgo(ended?: string | null): string {
   if (!ended) return '';
@@ -245,6 +246,8 @@ export function PastStagesList({
               key={space.id}
               data-page-bento
               data-recorded-stage
+              data-stage-card="past"
+              style={stageRoomStyle(space.id)}
               // The whole card opens the stage's own page. Anything that does
               // its own thing on press (play, the bar, host, speed, comments)
               // is left alone, so a scrub never turns into a page change.
