@@ -208,7 +208,13 @@ export interface Creation {
   minting: boolean;
   supply: number;
   royaltyBps: number;
+  /** Made here, then put on the feed as a post too. */
+  posted?: boolean;
   createdAt: string | null;
 }
 
 export const fetchCreations = () => apiCall<{ items: Creation[] }>('/api/collect/creations', { requiresAuth: true });
+
+/** "Post it to your feed?" after making an NFT: the same NFT, shown as a post. */
+export const postCreation = (tokenId: number) =>
+  apiCall<{ tokenId: number; posted: boolean }>(`/api/collect/creations/${tokenId}/post`, { method: 'POST', requiresAuth: true });

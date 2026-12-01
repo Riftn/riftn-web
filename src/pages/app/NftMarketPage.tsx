@@ -21,7 +21,7 @@ import { NftSheet, errorText, type NftSheetTarget } from '@/components/app/nft-m
 import { toast } from 'sonner';
 import { CollectionsRow, formatVolume } from '@/components/app/nft-market/CollectionsRow';
 import { OpenSeaSheet } from '@/components/app/nft-market/OpenSeaSheet';
-import { CreateNftPanel } from '@/components/app/nft-market/CreateNftPanel';
+import { CreateNftPanel, type NftMakeStart } from '@/components/app/nft-market/CreateNftPanel';
 import { NftSpotlight, type SpotlightItem } from '@/components/app/nft-market/NftSpotlight';
 import { CHAIN_LABEL, EXPLORER, MARKET_CHAINS, OPENSEA_CHAINS, fillListings, walletAddress, fetchBestOffers, fetchCollections, fetchOpenSea, fetchOrders, fetchShowcase, fetchWalletNfts, listingPostTokenId, type MarketCollection, type MarketOrder, type OpenSeaListing, type ShowcaseNft } from '@/lib/market/market';
 import SlidersHorizontal from '@/components/ui/cut-icons/settings';
@@ -86,6 +86,18 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
     else p.set('view', next);
     setParams(p, { replace: true });
   };
+  // "Create NFT" from the + menu opens the maker at once (?make=1|nft|fraction).
+  const [makeStart] = useState<NftMakeStart | null>(() => {
+    const m = params.get('make');
+    return m === 'nft' || m === 'fraction' ? m : m ? 'pick' : null;
+  });
+  useEffect(() => {
+    if (!params.has('make')) return;
+    const p = new URLSearchParams(window.location.search);
+    p.delete('make');
+    setParams(p, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [chain, setChain] = useState<number | 'all'>(() => {
     const c = Number(params.get('chain'));
     return (MARKET_CHAINS as readonly number[]).includes(c) ? c : 'all';
@@ -723,7 +735,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
             </>
           ) : null}
 
-          {tab === 'create' ? <CreateNftPanel onOpen={setOpen} /> : null}
+          {tab === 'create' ? <CreateNftPanel onOpen={setOpen} start={makeStart} /> : null}
 
           {tab === 'sell' ? (
             !me ? signedOut : (

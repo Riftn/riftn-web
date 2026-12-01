@@ -2,8 +2,8 @@
  * The ask bar that takes the shelf's place while nobody has a Moment up.
  *
  * "What's on today?" starts a post, the camera and live buttons go straight
- * to a Moment or a livestream, and + lists all five ways to create: Moment,
- * Post, Live, Stage and Status. Phones get a sheet from the bottom; desktop
+ * to a Moment or a livestream, and + lists every way to create: Moment,
+ * Post, Create NFT, Live, Stage and Status. Phones get a sheet from the bottom; desktop
  * gets a menu under the +. Every option opens its real flow.
  */
 import { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties } from 'react';
@@ -15,6 +15,8 @@ import Edit from '@/components/ui/cut-icons/edit';
 import Live from '@/components/ui/cut-icons/live';
 import Mic from '@/components/ui/cut-icons/mic';
 import Chat from '@/components/ui/cut-icons/chat';
+import Diamond from '@/components/ui/cut-icons/diamond';
+import { UNSAFE_NavigationContext, useInRouterContext } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { QueryClientContext } from '@tanstack/react-query';
 import { preloadGoLive } from '@/lib/go-live-preload';
@@ -27,12 +29,13 @@ import '@/styles/stories.css';
 const PostModal = lazy(() => import('@/features/post/PostModal').then(m => ({ default: m.PostModal })));
 const StoryStatusLauncher = lazy(() => import('./StoryStatusLauncher'));
 
-type Kind = 'moment' | 'post' | 'live' | 'stage' | 'status';
+type Kind = 'moment' | 'post' | 'nft' | 'live' | 'stage' | 'status';
 type IconType = ComponentType<{ className?: string }>;
 
 const OPTIONS: ReadonlyArray<{ kind: Kind; icon: IconType; label: string; hint: string }> = [
   { kind: 'moment', icon: Camera, label: 'Moment', hint: 'Photo or video for 24 hours' },
   { kind: 'post', icon: Edit, label: 'Post', hint: 'Words, photos or video on your feed' },
+  { kind: 'nft', icon: Diamond, label: 'Create NFT', hint: 'An NFT or fractions, posted only if you want' },
   { kind: 'live', icon: Live, label: 'Live', hint: 'Go live with video right now' },
   { kind: 'stage', icon: Mic, label: 'Stage', hint: 'Talk live with voices' },
   { kind: 'status', icon: Chat, label: 'Status', hint: 'A short note your followers see' },
@@ -81,8 +84,21 @@ function useCreateMenu() {
   }, [walletAddress, user]);
   const firstName = (me?.displayName || me?.username || '').trim().split(/\s+/)[0] || '';
 
+  // The NFT maker is a page. A bare render (tests) has no router: plain link.
+  const inRouter = useInRouterContext();
+  const nav = useContext(UNSAFE_NavigationContext);
+  const go = (to: string) => {
+    if (inRouter && nav?.navigator) nav.navigator.push(to);
+    else window.location.assign(to);
+  };
+
   const pick = (kind: Kind) => {
     closeMenu();
+    if (kind === 'nft') {
+      if (isAuthenticated) go('/fractions?tab=nfts&view=create&make=1');
+      else openLoginModal();
+      return;
+    }
     if (kind === 'moment') {
       if (isAuthenticated) openCreator();
       else openLoginModal();
@@ -135,8 +151,8 @@ function useCreateMenu() {
               <button key={kind} type="button" role="menuitem" data-ask-row={kind} onPointerEnter={kind === 'live' ? warmLive : undefined} onClick={() => pick(kind)}>
                 <span data-ask-row-icon><Icon className="h-5 w-5" /></span>
                 <span data-ask-row-text>
-                  <b>{label(kind, fallback)}</b>
-                  <span>{t(`stories.ask.${kind}Hint`, { defaultValue: hint })}</span>
+                  <b>{kind === 'nft' ? t('nftCreate.kindTitle', { defaultValue: fallback }) : label(kind, fallback)}</b>
+                  <span>{kind === 'nft' ? t('nftCreate.menuHint', { defaultValue: hint }) : t(`stories.ask.${kind}Hint`, { defaultValue: hint })}</span>
                 </span>
               </button>
             ))}

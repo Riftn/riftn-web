@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ChevronLeft, ImagePlus, Loader2 } from 'lucide-react';
 import Check from '@/components/ui/cut-icons/check';
@@ -14,7 +15,8 @@ import { MINT_LATER_CHAINS, describeCost } from '@/components/app/mint/MintChain
 import { useMintExistingPost } from '@/hooks/use-mint-existing-post';
 import { getMintFee, type MintFeeQuoteResponse } from '@/lib/api/dehub';
 import { mintPost } from '@/lib/api/dehub/content';
-import { fetchCreations, MAX_ROYALTY_TOTAL_BPS, type Creation } from '@/lib/api/dehub/collect';
+import { fetchCreations, postCreation, MAX_ROYALTY_TOTAL_BPS, type Creation } from '@/lib/api/dehub/collect';
+import { renderTextArt, TEXT_ART_STYLE } from '@/lib/nft/text-art';
 import { isSmartWalletSession } from '@/lib/connection-source';
 import { getDefaultChainId } from '@/lib/chains/default-chain';
 import { formatCount } from '@/lib/format-count';
@@ -23,10 +25,24 @@ import { cn } from '@/lib/utils';
 
 const MAX_ART_BYTES = 42 * 1024 * 1024;
 const MAX_SUPPLY = 1_000_000_000;
-const COPY_CHOICES = [1, 10, 100, 1000];
+/** A fraction is the same token split into this many pieces, like a minted post. */
+const FRACTION_PIECES = 1000;
 const EARN_CHOICES = [0, 250, 500, 1000];
 const CHAINS = MINT_LATER_CHAINS.filter((c) => (MARKET_CHAINS as readonly number[]).includes(c.id as number));
 const pctLabel = (bps: number) => `${(bps / 100).toFixed(bps % 100 ? 1 : 0)}%`;
+
+/** Normal NFT (1 of 1 or copies) or Fraction (1K pieces to trade). */
+export type NftKind = 'nft' | 'fraction';
+/** Where the maker opens: the kind choice, or straight on one kind. */
+export type NftMakeStart = 'pick' | NftKind;
+
+/** Just made: the "Post it to your feed?" step. */
+interface Made {
+  tokenId: number;
+  name: string;
+  image: string | null;
+  kind: NftKind;
+}
 
 /** A Create-tab NFT not yet on-chain: made again from its saved upload. */
 interface Pending {
@@ -39,8 +55,18 @@ interface Pending {
 interface Props {
   /** Open a minted NFT in the market sheet (auction, owner extras, list for sale). */
   onOpen: (target: NftSheetTarget) => void;
+  /** Open the maker at once (the + Create menu's "Create NFT"). */
+  start?: NftMakeStart | null;
   /** Override for the state gallery. */
-  preview?: { creations: Creation[]; making?: boolean; art?: string; quotes?: Record<number, MintFeeQuoteResponse> };
+  preview?: {
+    creations: Creation[];
+    making?: boolean;
+    kind?: NftKind | null;
+    art?: string;
+    text?: string;
+    made?: boolean;
+    quotes?: Record<number, MintFeeQuoteResponse>;
+  };
 }
 
 /**
@@ -54,23 +80,27 @@ interface Props {
  * creator's copies and royalties, so a mint that fails is finished later from
  * its tile without uploading again.
  */
-export function CreateNftPanel({ onOpen, preview }: Props) {
+export function CreateNftPanel({ onOpen, start = null, preview }: Props) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const auth = useContext(AuthContext);
   const me = String(auth?.walletAddress ?? '').toLowerCase();
   const queryClient = useQueryClient();
   const { mint, isMinting } = useMintExistingPost();
   const fileInput = useRef<HTMLInputElement>(null);
 
-  const [making, setMaking] = useState(!!preview?.making);
+  const [making, setMaking] = useState(!!preview?.making || !!start);
+  const [kind, setKind] = useState<NftKind | null>(preview ? (preview.kind !== undefined ? preview.kind : preview.making ? 'nft' : null) : start === 'nft' || start === 'fraction' ? start : null);
+  const [made, setMade] = useState<Made | null>(preview?.made ? { tokenId: 0, name: 'Neon harbour', image: preview.art ?? null, kind: preview.kind ?? 'nft' } : null);
+  const [posting, setPosting] = useState(false);
   const [pending, setPending] = useState<Pending | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [art, setArt] = useState<string | null>(preview?.art ?? null);
-  const [name, setName] = useState(preview?.making ? 'Neon harbour' : '');
-  const [description, setDescription] = useState('');
-  const [supply, setSupply] = useState(1);
-  const [otherOpen, setOtherOpen] = useState(false);
-  const [otherText, setOtherText] = useState('');
+  const [name, setName] = useState(preview?.making && preview.art ? 'Neon harbour' : '');
+  const [description, setDescription] = useState(preview?.text ?? '');
+  // Normal NFT: "1 of 1", or "Set number of copies" and type the amount.
+  const [setCopies, setSetCopies] = useState(false);
+  const [copiesText, setCopiesText] = useState('');
   const [earnBps, setEarnBps] = useState(500);
   const defaultChain = CHAINS.some((c) => c.id === getDefaultChainId()) ? (getDefaultChainId() as number) : (CHAINS[0]?.id as number);
   const [chainId, setChainId] = useState<number>(defaultChain);
@@ -111,36 +141,55 @@ export function CreateNftPanel({ onOpen, preview }: Props) {
   };
 
   const busy = uploading || isMinting;
-  const typedOther = Number(otherText.replace(/[^\d]/g, ''));
-  const copies = otherOpen ? (Number.isInteger(typedOther) && typedOther >= 1 && typedOther <= MAX_SUPPLY ? typedOther : null) : supply;
-  const ready = !!copies && earnBps <= MAX_ROYALTY_TOTAL_BPS && (pending ? true : (!!file || !!preview) && name.trim().length > 0);
+  const typedCopies = Number(copiesText.replace(/[^\d]/g, ''));
+  const copies = kind === 'fraction'
+    ? FRACTION_PIECES
+    : setCopies ? (Number.isInteger(typedCopies) && typedCopies >= 1 && typedCopies <= MAX_SUPPLY ? typedCopies : null) : 1;
+  const text = description.trim();
+  // A picture, some words, or both.
+  const ready = !!copies && earnBps <= MAX_ROYALTY_TOTAL_BPS && (pending ? true : !!file || text.length > 0 || !!preview);
+  // No title typed: the first words of the text, or "Untitled".
+  const finalName = name.trim() || text.split(/\r?\n/)[0].slice(0, 60).trim() || t('nftCreate.untitled', { defaultValue: 'Untitled' });
   const chainName = CHAINS.find((c) => c.id === chainId)?.name ?? CHAIN_LABEL[chainId] ?? '';
   const cost = costOf(chainId);
-  const copiesText = copies === 1
-    ? t('collect.oneOfOne', { defaultValue: '1 of 1' })
-    : t('collect.copiesPill', { copies: formatCount(copies ?? 0), defaultValue: '{{copies}} copies' });
+  const copiesLabel = kind === 'fraction'
+    ? t('nftCreate.fractionPieces', { pieces: formatCount(FRACTION_PIECES), defaultValue: '{{pieces}} fractions' })
+    : copies === 1
+      ? t('collect.oneOfOne', { defaultValue: '1 of 1' })
+      : t('collect.copiesPill', { copies: formatCount(copies ?? 0), defaultValue: '{{copies}} copies' });
 
   const reset = () => {
     setFile(null);
     setArt(null);
     setName('');
     setDescription('');
-    setSupply(1);
-    setOtherOpen(false);
-    setOtherText('');
+    setSetCopies(false);
+    setCopiesText('');
     setEarnBps(500);
     setPending(null);
+    setOpenRow(null);
   };
 
   const startNew = () => {
     if (!me && !preview) { auth?.openLoginModal?.(); return; }
     reset();
+    setKind(null);
+    setMade(null);
     setChainId(defaultChain);
     setMaking(true);
   };
 
+  const backToGrid = () => {
+    reset();
+    setKind(null);
+    setMade(null);
+    setMaking(false);
+  };
+
   const finish = (c: Creation) => {
     reset();
+    setMade(null);
+    setKind(c.supply === FRACTION_PIECES ? 'fraction' : 'nft');
     setPending({ tokenId: c.tokenId, chainId: c.chainId, name: c.name, image: c.image });
     setName(c.name);
     setArt(c.image);
@@ -165,33 +214,38 @@ export function CreateNftPanel({ onOpen, preview }: Props) {
     if (!ready || busy || !copies || preview) return;
     const edition = { supply: copies, royalties: me && earnBps > 0 ? [{ address: me, bps: earnBps }] : [] };
     let tokenId = pending?.tokenId ?? null;
+    const madeName = pending?.name ?? finalName;
+    let madeImage = art;
     try {
       if (tokenId == null) {
-        if (!file || !me) return;
+        if (!me || (!file && !text)) return;
         setUploading(true);
+        // Words only: they are drawn on a card that becomes the art.
+        const upload = file ?? await renderTextArt(text);
+        if (!file) madeImage = URL.createObjectURL(upload);
         const res = await mintPost({
-          name: name.trim(),
-          description: description.trim(),
+          name: madeName,
+          description: text,
           postType: 'feed-images',
           chainId,
           category: [],
           minterAddress: me,
           mintOptOut: true,
           nftOnly: true,
-          files: [file],
+          files: [upload],
           idempotencyKey: crypto.randomUUID(),
         } as Parameters<typeof mintPost>[0]);
         tokenId = Number(res.createdTokenId);
         setUploading(false);
         // From here the upload is safe: a failed mint is finished from its tile.
-        setPending({ tokenId, chainId, name: name.trim(), image: art });
+        setPending({ tokenId, chainId, name: madeName, image: madeImage });
         void queryClient.invalidateQueries({ queryKey: ['nft-creations', me] });
       }
       const ok = await mint(tokenId, chainId, chainId, edition);
       if (ok) {
         reset();
-        setMaking(false);
-        toast.success(t('nftCreate.minted', { defaultValue: 'NFT minted. It shows on the market in a minute.' }));
+        // Made. Posting it is the person's choice, asked next.
+        setMade({ tokenId, name: madeName, image: madeImage, kind: kind ?? 'nft' });
       }
     } catch (e) {
       setUploading(false);
@@ -199,6 +253,24 @@ export function CreateNftPanel({ onOpen, preview }: Props) {
     } finally {
       void queryClient.invalidateQueries({ queryKey: ['nft-creations', me] });
       void queryClient.invalidateQueries({ queryKey: ['nft-market'] });
+    }
+  };
+
+  const postIt = async () => {
+    if (!made || posting || preview) return;
+    setPosting(true);
+    try {
+      await postCreation(made.tokenId);
+      const id = made.tokenId;
+      toast.success(t('nftCreate.posted', { defaultValue: 'Posted to your feed' }), {
+        action: { label: t('nftCreate.viewPost', { defaultValue: 'View' }), onClick: () => navigate(`/app/post/${id}`) },
+      });
+      void queryClient.invalidateQueries({ queryKey: ['nft-creations', me] });
+      backToGrid();
+    } catch (e) {
+      toast.error((e as Error)?.message || t('nftCreate.postFailed', { defaultValue: 'Could not post it. Try again.' }));
+    } finally {
+      setPosting(false);
     }
   };
 
@@ -281,16 +353,104 @@ export function CreateNftPanel({ onOpen, preview }: Props) {
     );
   };
 
-  return (
-    <div data-nft-create data-nft-create-making className="mx-auto w-full max-w-[920px]">
+  // Back from the form goes to the kind choice; from there (or a pending
+  // finish) back to your NFTs.
+  const back = () => {
+    if (busy) return;
+    if (made || pending || !kind) backToGrid();
+    else setKind(null);
+  };
+  const backLink = (
+    <button
+      type="button"
+      onClick={back}
+      className="mb-3 flex items-center gap-1 text-[13px] font-medium text-white/70"
+    >
+      <ChevronLeft className="h-4 w-4" />
+      {made || !kind || pending
+        ? t('nftCreate.yours', { defaultValue: 'Your NFTs' })
+        : t('nftCreate.back', { defaultValue: 'Back' })}
+    </button>
+  );
+  const textCard = (words: string) => (
+    <span data-keep-dark data-nft-text-art className="absolute inset-0 flex items-center px-[9%]" style={TEXT_ART_STYLE}>
+      <span className="line-clamp-[9] whitespace-pre-wrap break-words text-[clamp(18px,4.2vw,34px)] font-bold leading-[1.25]">{words}</span>
+    </span>
+  );
+
+  // 1. What to make.
+  if (!kind && !made) {
+    const choice = (id: NftKind, icon: 'nfts' | 'fractions', title: string, hint: string) => (
       <button
         type="button"
-        onClick={() => { if (!busy) { reset(); setMaking(false); } }}
-        className="mb-3 flex items-center gap-1 text-[13px] font-medium text-white/70"
+        data-nft-kind={id}
+        onClick={() => setKind(id)}
+        className="flex min-h-[72px] w-full items-center gap-3 border-b border-white/[0.08] px-4 py-3 text-left last:border-b-0 [@media(hover:hover)]:hover:bg-white/[0.04] active:opacity-85"
       >
-        <ChevronLeft className="h-4 w-4" />
-        {t('nftCreate.yours', { defaultValue: 'Your NFTs' })}
+        <ThemedIcon icon={icon} alt="" className="h-10 w-10 shrink-0 object-contain" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-semibold text-white">{title}</span>
+          <span className="mt-0.5 block text-[13px] leading-snug text-white/60">{hint}</span>
+        </span>
+        <ChevronRight className="h-4 w-4 shrink-0 text-white/35" />
       </button>
+    );
+    return (
+      <div data-nft-create data-nft-create-making data-step="kind" className="mx-auto w-full max-w-[560px]">
+        {backLink}
+        <h2 className="px-1 pb-3 text-2xl font-bold leading-tight tracking-tight text-white">
+          {t('nftCreate.kindTitle', { defaultValue: 'Create NFT' })}
+        </h2>
+        <div className="overflow-hidden rounded-2xl border border-white/[0.09] bg-white/[0.05]">
+          {choice('nft', 'nfts', t('nftCreate.kindNft', { defaultValue: 'Normal NFT' }), t('nftCreate.kindNftHint', { defaultValue: '1 of 1, or as many copies as you like' }))}
+          {choice('fraction', 'fractions', t('nftCreate.kindFraction', { defaultValue: 'Fraction' }), t('nftCreate.kindFractionHint', { defaultValue: 'Split into 1K pieces people can buy and sell' }))}
+        </div>
+        <p className="mt-2.5 px-1 text-[12px] text-white/50">
+          {t('nftCreate.notPosted', { defaultValue: 'It is not posted to your feed. You can post it after it is made.' })}
+        </p>
+      </div>
+    );
+  }
+
+  // 3. Made: post it or not.
+  if (made) {
+    return (
+      <div data-nft-create data-nft-create-making data-step="made" className="mx-auto w-full max-w-[920px]">
+        {backLink}
+        <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center md:gap-8">
+          <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-white/5">
+            {made.image ? <NftArt src={made.image} alt="" className="h-full w-full" /> : null}
+          </div>
+          <div className="flex min-w-0 flex-col">
+            <div className="px-1 text-[13px] font-medium text-white/60">
+              {made.kind === 'fraction'
+                ? t('nftCreate.madeFraction', { defaultValue: 'Your fractions are made' })
+                : t('nftCreate.madeNft', { defaultValue: 'Your NFT is made' })}
+            </div>
+            <div className="mt-1 truncate px-1 text-2xl font-bold leading-tight tracking-tight text-white">{made.name}</div>
+            <p className="mt-1 px-1 text-[13px] text-white/60">{t('nftCreate.showsSoon', { defaultValue: 'Shows on the market about a minute after minting.' })}</p>
+            <div className="mt-6 px-1 text-[17px] font-semibold text-white">{t('nftCreate.postAsk', { defaultValue: 'Post it to your feed?' })}</div>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <KitButton variant="quiet" disabled={posting} onClick={backToGrid}>
+                {t('nftCreate.notNow', { defaultValue: 'Not now' })}
+              </KitButton>
+              <KitButton disabled={posting} onClick={() => void postIt()}>
+                {posting ? <Loader2 className="h-4 w-4 animate-spin" /> : t('nftCreate.post', { defaultValue: 'Post' })}
+              </KitButton>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 2. Picture, words or both, then copies and Generate.
+  const generateLabel = kind === 'fraction'
+    ? t('nftCreate.generateFractions', { defaultValue: 'Generate fractions' })
+    : t('nftCreate.generate', { defaultValue: 'Generate NFT' });
+  return (
+    <div data-nft-create data-nft-create-making data-step="form" data-kind={kind} className="mx-auto w-full max-w-[920px]">
+      {backLink}
       <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-8">
         <div>
           <button
@@ -298,25 +458,36 @@ export function CreateNftPanel({ onOpen, preview }: Props) {
             data-nft-create-art
             disabled={busy || !!pending}
             onClick={() => fileInput.current?.click()}
-            className="relative block aspect-square w-full overflow-hidden rounded-3xl bg-white/5 text-left"
+            className="relative block aspect-square w-full overflow-hidden rounded-2xl bg-white/5 text-left"
             aria-label={t('nftCreate.pickArt', { defaultValue: 'Pick the art' })}
           >
-            {art ? <NftArt src={art} alt="" className="h-full w-full" /> : (
-              <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/60">
+            {art ? <NftArt src={art} alt="" className="h-full w-full" /> : text ? textCard(text) : (
+              <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center text-white/60">
                 <ImagePlus className="h-7 w-7" />
                 <span className="text-[13px]">{t('nftCreate.addArt', { defaultValue: 'Add a picture or GIF' })}</span>
-                <span className="text-[11px] text-white/40">{t('nftCreate.pickArtHint', { defaultValue: 'Picture or GIF, 42 MB max' })}</span>
+                <span className="text-[12px] text-white/50">{t('nftCreate.pickArtOrText', { defaultValue: 'Or just write something: your words become the art' })}</span>
               </span>
             )}
-            {art && !pending ? (
+            {(art || text) && !pending ? (
               <span
-                className="absolute right-3 top-3 rounded-full px-3 py-1.5 text-[12px] font-semibold backdrop-blur-md"
+                data-on-media
+                className="absolute right-3 top-3 rounded-lg px-3 py-1.5 text-[12px] font-semibold backdrop-blur-md"
                 style={{ background: 'rgba(0,0,0,0.5)', color: '#fff' }}
               >
-                {t('nftCreate.changeArt', { defaultValue: 'Change' })}
+                {art ? t('nftCreate.changeArt', { defaultValue: 'Change' }) : t('nftCreate.addPicture', { defaultValue: 'Add picture' })}
               </span>
             ) : null}
           </button>
+          {art && file && !pending ? (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setFile(null)}
+              className="mt-2 px-1 text-[13px] font-medium text-white/60"
+            >
+              {t('nftCreate.removePicture', { defaultValue: 'Remove picture' })}
+            </button>
+          ) : null}
           <input ref={fileInput} type="file" accept="image/*" className="hidden" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} />
         </div>
 
@@ -338,45 +509,47 @@ export function CreateNftPanel({ onOpen, preview }: Props) {
                 value={description}
                 onChange={(e) => setDescription(e.target.value.slice(0, 2000))}
                 disabled={busy}
-                rows={1}
+                rows={3}
                 data-bare-field
-                aria-label={t('nftCreate.description', { defaultValue: 'Description (optional)' })}
-                placeholder={t('nftCreate.addDescription', { defaultValue: 'Add a description' })}
-                className="mt-1 w-full box-border resize-none !rounded-none !border-0 !bg-transparent !p-0 !shadow-none text-[15px] text-white/70 placeholder:text-white/35 focus:outline-none"
+                aria-label={t('nftCreate.text', { defaultValue: 'Text' })}
+                placeholder={t('nftCreate.writeSomething', { defaultValue: 'Write something' })}
+                className="mt-2 w-full box-border resize-none !rounded-none !border-0 !bg-transparent !p-0 !shadow-none text-[16px] leading-snug text-white/80 placeholder:text-white/40 focus:outline-none lg:text-[15px]"
               />
             </div>
           )}
 
           <div className="overflow-hidden rounded-2xl border border-white/[0.09] bg-white/[0.05]">
-            {row('copies', t('nftCreate.copiesRow', { defaultValue: 'Copies' }), copies ? copiesText : '-', (
-              <>
+            {kind === 'fraction' ? (
+              <div data-nft-create-row="copies" className="flex h-[52px] items-center justify-between gap-3 border-b border-white/[0.08] px-4 text-[15px] text-white">
+                <span className="min-w-0 truncate">{t('nftCreate.piecesRow', { defaultValue: 'Pieces' })}</span>
+                <span className="shrink-0 text-white/60">{copiesLabel}</span>
+              </div>
+            ) : (
+              <div data-nft-create-row="copies" className="border-b border-white/[0.08] px-4 py-3">
+                <div className="mb-2 text-[15px] text-white">{t('nftCreate.copiesRow', { defaultValue: 'Copies' })}</div>
                 <div className="flex flex-wrap gap-2">
-                  {COPY_CHOICES.map((n) => {
-                    const on = !otherOpen && supply === n;
-                    return (
-                      <button key={n} type="button" data-kit-chip data-size="sm" data-active={on ? 'true' : undefined} aria-pressed={on} disabled={busy} onClick={() => { setOtherOpen(false); setSupply(n); }}>
-                        <span>{n === 1 ? t('collect.oneOfOne', { defaultValue: '1 of 1' }) : formatCount(n)}</span>
-                      </button>
-                    );
-                  })}
-                  <button type="button" data-kit-chip data-size="sm" data-active={otherOpen ? 'true' : undefined} aria-pressed={otherOpen} disabled={busy} onClick={() => setOtherOpen(true)}>
-                    <span>{t('nftCreate.otherCopies', { defaultValue: 'Other' })}</span>
+                  <button type="button" data-kit-chip data-size="sm" data-active={!setCopies ? 'true' : undefined} aria-pressed={!setCopies} disabled={busy} onClick={() => setSetCopies(false)}>
+                    <span>{t('collect.oneOfOne', { defaultValue: '1 of 1' })}</span>
+                  </button>
+                  <button type="button" data-kit-chip data-size="sm" data-active={setCopies ? 'true' : undefined} aria-pressed={setCopies} disabled={busy} onClick={() => setSetCopies(true)}>
+                    <span>{t('nftCreate.setCopies', { defaultValue: 'Set number of copies' })}</span>
                   </button>
                 </div>
-                {otherOpen ? (
+                {setCopies ? (
                   <input
                     autoFocus
                     inputMode="numeric"
-                    value={otherText}
-                    onChange={(e) => setOtherText(e.target.value.replace(/[^\d]/g, '').slice(0, 10))}
+                    value={copiesText}
+                    onChange={(e) => setCopiesText(e.target.value.replace(/[^\d]/g, '').slice(0, 10))}
                     disabled={busy}
+                    aria-label={t('nftCreate.copiesAmount', { defaultValue: 'How many copies' })}
                     placeholder={t('nftCreate.otherPlaceholder', { defaultValue: 'Any number, like 250 or 50000' })}
-                    className="mt-2 w-full box-border rounded-lg border border-white/15 bg-white/5 px-3 py-2.5 text-[16px] tabular-nums text-white placeholder:text-white/35 focus:border-white/40 focus:outline-none lg:text-[15px]"
+                    className="mt-2 w-full box-border rounded-lg border border-white/15 bg-white/5 px-3 py-2.5 text-[16px] tabular-nums text-white placeholder:text-white/40 focus:border-white/40 focus:outline-none lg:text-[15px]"
                     aria-invalid={!copies}
                   />
                 ) : null}
-              </>
-            ))}
+              </div>
+            )}
             {row('earn', t('collect.yourRoyaltyShort', { defaultValue: 'You earn on resales' }), earnText, (
               <div className="flex flex-wrap gap-2">
                 {EARN_CHOICES.map((bps) => (
@@ -427,8 +600,8 @@ export function CreateNftPanel({ onOpen, preview }: Props) {
 
           <KitButton disabled={!ready || busy} onClick={() => void confirm()} className="mt-5 w-full">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : cost
-              ? t('mintChain.confirmWithCost', { defaultValue: 'Mint on {{chain}} · {{cost}}', chain: chainName, cost: cost.primary })
-              : t('mintChain.confirm', { defaultValue: 'Mint on {{chain}}', chain: chainName })}
+              ? t('nftCreate.generateWithCost', { defaultValue: '{{label}} · {{cost}}', label: generateLabel, cost: cost.primary })
+              : generateLabel}
           </KitButton>
         </div>
       </div>

@@ -2208,6 +2208,15 @@ function CollectGallery() {
           }}
         />
       </div>
+      <div className="mt-4" data-collect-state="create-kind">
+        <CreateNftPanel onOpen={() => undefined} preview={{ creations: [], making: true, kind: null }} />
+      </div>
+      <div className="mt-4" data-collect-state="create-text">
+        <CreateNftPanel onOpen={() => undefined} preview={{ creations: [], making: true, kind: 'fraction', text: 'Every sunrise is a fresh start. Make something today.' }} />
+      </div>
+      <div className="mt-4" data-collect-state="create-made">
+        <CreateNftPanel onOpen={() => undefined} preview={{ creations: [], making: true, made: true, art: `${GALLERY_IMG}-1/600/600` }} />
+      </div>
       <div className="mt-4" data-collect-state="create">
         <CreateNftPanel
           onOpen={() => undefined}
