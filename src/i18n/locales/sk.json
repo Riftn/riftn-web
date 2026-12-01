@@ -2106,6 +2106,7 @@
       "bountyReplyNamed": "{{name}} odpovedal na vašu odmenu „{{title}}“",
       "bountyReply": "{{name}} odpovedal na vašu ponuku",
       "bountyAppliedNamed": "{{name}} uplatnené na vašu odmenu „{{title}}“",
+      "affiliateJoined": "{{name}} sa pripojil k Riftn cez váš pozývací odkaz",
       "bountyApplied": "{{name}} uplatnené na vašu odmenu",
       "bountySubmittedNamed": "{{name}} odoslali prácu na vašu odmenu „{{title}}“",
       "bountySubmitted": "{{name}} odoslané práce na vašej odmene",

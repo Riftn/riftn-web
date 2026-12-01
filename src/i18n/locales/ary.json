@@ -2073,6 +2073,7 @@
       "bountyReplyNamed": "{{name}} ردت عليك في منحة “{{title}}”",
       "bountyReply": "{{name}} ردت عليك في منحة",
       "bountyAppliedNamed": "{{name}} سألت على منحة “{{title}}”",
+      "affiliateJoined": "{{name}} دخل لـ Riftn بالرابط ديال الدعوة ديالك",
       "bountyApplied": "{{name}} سألت على منحة",
       "bountySubmittedNamed": "{{name}} قدمت عمل على منحة “{{title}}”",
       "bountySubmitted": "{{name}} قدمت عمل على منحة",

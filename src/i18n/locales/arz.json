@@ -2073,6 +2073,7 @@
       "bountyReplyNamed": "{{name}} رد على مناقصةك “{{title}}”",
       "bountyReply": "رد {{name}} على مكافأتك",
       "bountyAppliedNamed": "تم تطبيق {{name}} على مكافأتك \\\"{{title}}\\\"",
+      "affiliateJoined": "{{name}} انضم لـ Riftn برابط الدعوة بتاعك",
       "bountyApplied": "تم تطبيق {{name}} على مكافأتك",
       "bountySubmittedNamed": "قدم {{name}} عملًا على مكافأتك \\\"{{title}}\\\"",
       "bountySubmitted": "قدم {{name}} عملًا على مكافأتك",

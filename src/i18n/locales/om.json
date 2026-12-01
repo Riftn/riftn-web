@@ -2085,6 +2085,7 @@
       "bountyReplyNamed": "{{name}} badhaasa kee “{{title}}” irratti deebii kenneera",
       "bountyReply": "{{name}} badhaasa kee irratti deebii kenneera",
       "bountyAppliedNamed": "{{name}} badhaasa kee “{{title}}” irratti iyyateera",
+      "affiliateJoined": "{{name}} liinkii affeerraa keessaniin Riftn-tti makame",
       "bountyApplied": "{{name}} badhaasa kee irratti iyyateera",
       "bountySubmittedNamed": "{{name}} badhaasa kee “{{title}}” irratti hojii dhiyeesseera",
       "bountySubmitted": "{{name}} badhaasa kee irratti hojii dhiyeesseera",

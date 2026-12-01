@@ -2071,6 +2071,7 @@
       "bountyReplyNamed": "{{name}} ने आपकी बाउंटी “{{title}}” पर उत्तर दिया",
       "bountyReply": "{{name}} ने बाउंटी पर उत्तर दिया",
       "bountyAppliedNamed": "{{name}} ने बाउंटी “{{title}}” पर आवेदन किया",
+      "affiliateJoined": "{{name}} भवतः आमन्त्रणसूत्रेण Riftn इत्यत्र सम्मिलितः",
       "bountyApplied": "{{name}} ने बाउंटी पर आवेदन किया",
       "bountySubmittedNamed": "{{name}} ने बाउंटी “{{title}}” पर कार्य प्रस्तुत किया",
       "bountySubmitted": "{{name}} ने बाउंटी पर कार्य प्रस्तुत किया",

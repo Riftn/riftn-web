@@ -2073,6 +2073,7 @@
       "bountyReplyNamed": "{{name}} vastas sinu boonusele „{{title}}“",
       "bountyReply": "{{name}} vastas sinu boonusele",
       "bountyAppliedNamed": "{{name}} rakendatud sinu boonusele „{{title}}“",
+      "affiliateJoined": "{{name}} liitus Riftniga sinu kutselingi kaudu",
       "bountyApplied": "{{name}} rakendatud sinu boonusele",
       "bountySubmittedNamed": "{{name}} esitas töö sinu pearahaga „{{title}}“",
       "bountySubmitted": "{{name}} esitas sinu pearaha kohta töö",

@@ -2329,6 +2329,7 @@
       "bountyReplyNamed": "{{name}} menjawab hadiah anda “{{title}}”",
       "bountyReply": "{{name}} menjawab hadiah anda",
       "bountyAppliedNamed": "{{name}} memohon untuk hadiah anda “{{title}}”",
+      "affiliateJoined": "{{name}} menyertai Riftn melalui pautan jemputan anda",
       "bountyApplied": "{{name}} memohon untuk hadiah anda",
       "bountySubmittedNamed": "{{name}} menghantar kerja pada hadiah anda “{{title}}”",
       "bountySubmitted": "{{name}} menghantar kerja pada hadiah anda",

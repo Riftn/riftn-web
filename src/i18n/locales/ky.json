@@ -2073,6 +2073,7 @@
       "bountyReplyNamed": "{{name}} сиздин \"{{title}}\" сыйлыгына жооп берди",
       "bountyReply": "{{name}} сиздин сыйлыгына жооп берди",
       "bountyAppliedNamed": "{{name}} сиздин \"{{title}}\" сыйлыгына өтүнүш жасады",
+      "affiliateJoined": "{{name}} сиздин чакыруу шилтемеңиз аркылуу Riftn'ге кошулду",
       "bountyApplied": "{{name}} сиздин сыйлыгына өтүнүш жасады",
       "bountySubmittedNamed": "{{name}} сиздин \"{{title}}\" сыйлыгында иш жүргүзүп жиберди",
       "bountySubmitted": "{{name}} сиздин сыйлыгында иш жүргүзүп жиберди",

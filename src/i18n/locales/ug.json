@@ -2069,6 +2069,7 @@
       "bountyReplyNamed": "{{name}} sizning “{{title}}” bountingizga javob berdi",
       "bountyReply": "{{name}} sizning bountingizga javob berdi",
       "bountyAppliedNamed": "{{name}} sizning “{{title}}” bountingizga da’wa qildi",
+      "affiliateJoined": "{{name}} تەكلىپ ئۇلىنىشىڭىز ئارقىلىق Riftn غا قوشۇلدى",
       "bountyApplied": "{{name}} sizning bountingizga da’wa qildi",
       "bountySubmittedNamed": "{{name}} sizning “{{title}}” bountingizga ish berdi",
       "bountySubmitted": "{{name}} sizning bountingizga ish berdi",

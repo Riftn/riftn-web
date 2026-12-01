@@ -1974,6 +1974,7 @@
       "bountyReplyNamed": "{{name}} आपके bounty \"{{title}}\" पर reply किया",
       "bountyReply": "{{name}} आपके bounty पर reply किया",
       "bountyAppliedNamed": "{{name}} आपके bounty \"{{title}}\" के लिए apply किया",
+      "affiliateJoined": "{{name}} तोर इनवाइट लिंक से Riftn में जुड़लक",
       "bountyApplied": "{{name}} आपके bounty के लिए apply किया",
       "bountySubmitted": "{{name}} आपके bounty पर काम submit किया",
       "followRequest": "{{name}} आपको फॉलो करने का अनुरोध किया",

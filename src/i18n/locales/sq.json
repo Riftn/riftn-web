@@ -2073,6 +2073,7 @@
       "bountyReplyNamed": "{{name}} ka përgjigjur në ofertën tuaj “{{title}}”",
       "bountyReply": "{{name}} ka përgjigjur në ofertën tuaj",
       "bountyAppliedNamed": "{{name}} ka aplikuar për ofertën tuaj “{{title}}”",
+      "affiliateJoined": "{{name}} u bashkua me Riftn përmes lidhjes tënde të ftesës",
       "bountyApplied": "{{name}} ka aplikuar për ofertën tuaj",
       "bountySubmittedNamed": "{{name}} ka dërguar punën e tij në ofertën tuaj “{{title}}”",
       "bountySubmitted": "{{name}} ka dërguar punën e tij në ofertën tuaj",

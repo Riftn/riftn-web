@@ -2102,6 +2102,7 @@
       "bountyReplyNamed": "{{name}} ตอบกลับค่าหัวของคุณ “{{title}}”",
       "bountyReply": "{{name}}ตอบรับบอทรางวัลของคุณ",
       "bountyAppliedNamed": "{{name}} ใช้กับค่าหัวของคุณ “{{title}}”",
+      "affiliateJoined": "{{name}} เข้าร่วม Riftn ผ่านลิงก์เชิญของคุณ",
       "bountyApplied": "{{name}} ยื่นข้อเสนอให้กับบาวนี่ของคุณ",
       "bountySubmittedNamed": "{{name}} ส่งผลงานในค่าหัวของคุณ “{{title}}”",
       "bountySubmitted": "{{name}} เสนอผลงานของคุณให้กับบาวน์ตั้งแต่เมื่อ",

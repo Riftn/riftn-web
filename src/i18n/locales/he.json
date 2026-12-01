@@ -2074,6 +2074,7 @@
       "bountyReplyNamed": "{{name}} השיבה לבונוס שלך “{{title}}”",
       "bountyReply": "{{name}} השיבה לבונוס שלך",
       "bountyAppliedNamed": "{{name}} הגישה את הבקשה שלה לבונוס “{{title}}”",
+      "affiliateJoined": "{{name}} הצטרף ל-Riftn דרך קישור ההזמנה שלך",
       "bountyApplied": "{{name}} הגישה את הבקשה שלה לבונוס",
       "bountySubmittedNamed": "{{name}} הגישה את העבודה שלה על הבונוס “{{title}}”",
       "bountySubmitted": "{{name}} הגישה את העבודה שלה על הבונוס",

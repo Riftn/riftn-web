@@ -2074,6 +2074,7 @@
       "bountyReplyNamed": "{{name}} به بونتی شما “{{title}}” پاسخ داد",
       "bountyReply": "{{name}} به بونتی شما پاسخ داد",
       "bountyAppliedNamed": "{{name}} به بونتی خود “{{title}}” درخواست کرد",
+      "affiliateJoined": "{{name}} با لینک دعوت شما به Riftn پیوست",
       "bountyApplied": "{{name}} به بونتی خود درخواست کرد",
       "bountySubmittedNamed": "{{name}} کار روی بونتی شما “{{title}}” را ارسال کرد",
       "bountySubmitted": "{{name}} کار روی بونتی شما را ارسال کرد",

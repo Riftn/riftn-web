@@ -2073,6 +2073,7 @@
       "bountyReplyNamed": "{{name}} պատասխանել է ձեր առատաձեռնությանը «{{title}}»",
       "bountyReply": "{{name}} պատասխանել է ձեր առատաձեռնությանը",
       "bountyAppliedNamed": "{{name}}-ը կիրառվել է ձեր «{{title}}» առատաձեռնության համար",
+      "affiliateJoined": "{{name}}-ը միացավ Riftn-ին ձեր հրավերի հղումով",
       "bountyApplied": "{{name}} կիրառվում է ձեր առատաձեռնության համար",
       "bountySubmittedNamed": "{{name}} ներկայացրեց աշխատանքը ձեր բոնուսային խնդիրի համար „{{title}}”",
       "bountySubmitted": "{{name}}-ը ներկայացրել է ձեր առատաձեռնության վերաբերյալ աշխատանքը",

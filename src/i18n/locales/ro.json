@@ -2067,6 +2067,7 @@
       "bountyReplyNamed": "{{name}} a răspuns la bursa dvs. “{{title}}”",
       "bountyReply": "{{name}} a răspuns la bursa dvs.",
       "bountyAppliedNamed": "{{name}} a solicitat bursa dvs. “{{title}}”",
+      "affiliateJoined": "{{name}} s-a alăturat Riftn prin linkul tău de invitație",
       "bountyApplied": "{{name}} a solicitat bursa dvs.",
       "bountySubmittedNamed": "{{name}} a trimis lucrarea la bursa dvs. “{{title}}”",
       "bountySubmitted": "{{name}} a trimis lucrarea la bursa dvs.",

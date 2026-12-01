@@ -2073,6 +2073,7 @@
       "bountyReplyNamed": "{{name}} നിങ്ങളുടെ ഔദാര്യത്തിന് മറുപടി നൽകി “{{title}}”",
       "bountyReply": "{{name}} പിഴവ് നിങ്ങളുടെ ബൗണ്ടി പ്രതികരിച്ചു",
       "bountyAppliedNamed": "{{name}} നിങ്ങളുടെ ബൗണ്ടി “{{title}}”-ൽ ഉപയോഗിച്ചു",
+      "affiliateJoined": "{{name}} നിങ്ങളുടെ ക്ഷണ ലിങ്ക് വഴി Riftn-ൽ ചേർന്നു",
       "bountyApplied": "{{name}} നിങ്ങളുടെ ഔദാര്യത്തിന് ബാധകമാണ്",
       "bountySubmittedNamed": "{{name}} നിങ്ങളുടെ ബൗണ്ടി “{{title}}”-ൽ സമർപ്പിച്ച പ്രവർത്തനം",
       "bountySubmitted": "{{name}} നിങ്ങളുടെ ഔദാര്യത്തിൽ ജോലി സമർപ്പിച്ചു",

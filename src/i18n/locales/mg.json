@@ -2096,6 +2096,7 @@
       "bountyReplyNamed": "{{name}} namaly ny bounty \"{{title}}\" nao",
       "bountyReply": "{{name}} namaly ny bounty nao",
       "bountyAppliedNamed": "{{name}} nandray ny bounty \"{{title}}\" nao",
+      "affiliateJoined": "{{name}} niditra tao amin'ny Riftn tamin'ny rohy fanasanao",
       "bountyApplied": "{{name}} nandray ny bounty nao",
       "bountySubmittedNamed": "{{name}} nandefa asa amin'ny bounty \"{{title}}\" nao",
       "bountySubmitted": "{{name}} nandefa asa amin'ny bounty nao",

@@ -2072,6 +2072,7 @@
       "bountyReplyNamed": "I whakautu a {{name}} ki tō utu “{{title}}”",
       "bountyReply": "I whakautu a {{name}} ki tō utu",
       "bountyAppliedNamed": "I tono a {{name}} ki tō utu “{{title}}”",
+      "affiliateJoined": "Kua hono mai a {{name}} ki Riftn mā tō hono pōwhiri",
       "bountyApplied": "I tono a {{name}} ki tō utu",
       "bountySubmittedNamed": "I tuku mahi a {{name}} ki tō utu “{{title}}”",
       "bountySubmitted": "I tuku mahi a {{name}} ki tō utu",

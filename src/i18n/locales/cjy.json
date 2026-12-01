@@ -2073,6 +2073,7 @@
       "bountyReplyNamed": "{{name}} 回复了你的悬赏“{{title}}”",
       "bountyReply": "{{name}} 回复了你的悬赏",
       "bountyAppliedNamed": "{{name}} 申请了你的悬赏“{{title}}”",
+      "affiliateJoined": "{{name}} 用你的邀请链接加入了 Riftn",
       "bountyApplied": "{{name}} 申请了你的悬赏",
       "bountySubmittedNamed": "{{name}} 提交了你悬赏的任务“{{title}}”",
       "bountySubmitted": "{{name}} 提交了你悬赏的任务",

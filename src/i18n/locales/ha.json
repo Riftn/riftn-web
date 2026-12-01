@@ -2071,6 +2071,7 @@
       "bountyReplyNamed": "{{name}} ya amsa wa falalar ka \"{{title}}\"",
       "bountyReply": "{{name}} ya amsawa ga falalar ku",
       "bountyAppliedNamed": "{{name}} ya nemi aikin ladanka “{{title}}”",
+      "affiliateJoined": "{{name}} ya shiga Riftn ta hanyar link ɗin gayyatar ku",
       "bountyApplied": "{{name}} da aka yi amfani da shi zuwa ga falalar ku",
       "bountySubmittedNamed": "{{name}} ya kasa aiki a kan kudaden \"{{title}}\"",
       "bountySubmitted": "{{name}} aika aiki a kan falalar ku",

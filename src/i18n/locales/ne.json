@@ -2086,6 +2086,7 @@
       "bountyReplyNamed": "{{name}}ले तपाईको इनाम “{{title}}” मा प्रतिक्रिया दिएको छ",
       "bountyReply": "{{name}}ले तपाईको इनाममा प्रतिक्रिया दिएको छ",
       "bountyAppliedNamed": "{{name}}ले तपाईको इनाम “{{title}}” मा आवेदन गरेको छ",
+      "affiliateJoined": "{{name}} तपाईंको निमन्त्रणा लिङ्कबाट Riftn मा सामेल हुनुभयो",
       "bountyApplied": "{{name}}ले तपाईको इनाममा आवेदन गरेको छ",
       "bountySubmittedNamed": "{{name}}ले तपाईको इनाम “{{title}}” मा काम सबमिट गरेको छ",
       "bountySubmitted": "{{name}}ले तपाईको इनाममा काम सबमिट गरेको छ",

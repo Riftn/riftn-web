@@ -2090,6 +2090,7 @@
       "bountyReplyNamed": "{{name}} сізге талапқа жауап берді “{{title}}”",
       "bountyReply": "{{name}} сізге талапқа жауап берді",
       "bountyAppliedNamed": "{{name}} сізге талапқа қатысты қосылды “{{title}}”",
+      "affiliateJoined": "{{name}} сіздің шақыру сілтемеңіз арқылы Riftn-ге қосылды",
       "bountyApplied": "{{name}} сізге талапқа қатысты қосылды",
       "bountySubmittedNamed": "{{name}} сізге талапқа қатысты жұмысты тапсырды “{{title}}”",
       "bountySubmitted": "{{name}} сізге талапқа қатысты жұмысты тапсырды",

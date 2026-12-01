@@ -2088,6 +2088,7 @@
       "bountyReplyNamed": "{{name}} sizning “{{title}}” nomli taklifingizga javob berdi",
       "bountyReply": "{{name}} sizning taklifingizga javob berdi",
       "bountyAppliedNamed": "{{name}} sizning “{{title}}” nomli taklifingizga ariza bergan",
+      "affiliateJoined": "{{name}} taklif havolangiz orqali Riftn'ga qo'shildi",
       "bountyApplied": "{{name}} sizning taklifingizga ariza bergan",
       "bountySubmittedNamed": "{{name}} sizning “{{title}}” nomli taklifingizga ish yubordi",
       "bountySubmitted": "{{name}} sizning taklifingizga ish yubordi",

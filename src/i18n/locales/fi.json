@@ -2073,6 +2073,7 @@
       "bountyReplyNamed": "{{name}} vastasi palkkioosi \"{{title}}\"",
       "bountyReply": "{{name}} vastasi palkkionne",
       "bountyAppliedNamed": "{{name}} käytetty palkkioosi \"{{title}}\"",
+      "affiliateJoined": "{{name}} liittyi Riftniin kutsulinkkisi kautta",
       "bountyApplied": "{{name}} sovelsi hakemuksensa bountylle",
       "bountySubmittedNamed": "{{name}} lähetti palkkioosi \"{{title}}\" liittyvän työn",
       "bountySubmitted": "{{name}} lähetti palkkioosi liittyvän työn",

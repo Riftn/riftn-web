@@ -2071,6 +2071,7 @@
       "bountyReplyNamed": "{{name}} మీ బౌంటీ “{{title}}”కి సమాధానం ఇచ్చారు",
       "bountyReply": "{{name}} మీ బౌంటీకి సమాధానం ఇచ్చారు",
       "bountyAppliedNamed": "{{name}} మీ బౌంటీ “{{title}}”కి అర్హత పొందారు",
+      "affiliateJoined": "{{name}} మీ ఆహ్వాన లింక్‌తో Riftn లో చేరారు",
       "bountyApplied": "{{name}} మీ బౌంటీకి అర్హత పొందారు",
       "bountySubmittedNamed": "{{name}} మీ బౌంటీకి పని చేశారు “{{title}}”",
       "bountySubmitted": "{{name}} మీ బౌంటీకి పని చేశారు",

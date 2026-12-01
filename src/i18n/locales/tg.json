@@ -2071,6 +2071,7 @@
       "bountyReplyNamed": "{{name}} ба ҷоизаи шумо “{{title}}” ҷавоб дод",
       "bountyReply": "{{name}} ба ҷоизаи шумо ҷавоб дод",
       "bountyAppliedNamed": "{{name}} ба ҷоизаи шумо “{{title}}” муроҷиат кард",
+      "affiliateJoined": "{{name}} бо пайванди даъвати шумо ба Riftn ҳамроҳ шуд",
       "bountyApplied": "{{name}} ба ҷоизаи шумо муроҷиат кард",
       "bountySubmittedNamed": "{{name}} корро дар ҷоизаи шумо “{{title}}” пешниҳод кард",
       "bountySubmitted": "{{name}} корро дар ҷоизаи шумо пешниҳод кард",

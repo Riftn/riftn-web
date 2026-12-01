@@ -2069,6 +2069,7 @@
       "bountyReplyNamed": "{{name}} ตอบกลับบอนัสของคุณ “{{title}}”",
       "bountyReply": "{{name}} ตอบคำขอรางวัลของคุณ",
       "bountyAppliedNamed": "{{name}} ใช้กับบอนัสของคุณ “{{title}}”",
+      "affiliateJoined": "{{name}} เข้าร่วม Riftn ผ่านลิงก์ชวนของเจ้า",
       "bountyApplied": "{{name}} ที่บอกรางวัล",
       "bountySubmittedNamed": "{{name}} เสนอผลงานบนบอนที่ {{title}}",
       "bountySubmitted": "{{name}} เสนอผลงานของคุณให้กับงานโบนัส",

@@ -2075,6 +2075,7 @@
       "bountyReplyNamed": "{{name}} ha risposto al tuo bando “{{title}}”",
       "bountyReply": "{{name}} ha risposto al tuo bando",
       "bountyAppliedNamed": "{{name}} ha presentato domanda al tuo bando “{{title}}”",
+      "affiliateJoined": "{{name}} si è unito a Riftn con il tuo link di invito",
       "bountyApplied": "{{name}} ha presentato domanda al tuo bando",
       "bountySubmittedNamed": "{{name}} ha inviato il lavoro sul tuo bando “{{title}}”",
       "bountySubmitted": "{{name}} ha inviato il lavoro sul tuo bando",

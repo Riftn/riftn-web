@@ -306,7 +306,7 @@ const tabs: { value: NotificationTypeFilter; icon: React.ElementType }[] = [
 const filterTypeMap: Record<NotificationTypeFilter, string[] | null> = {
   all: null,
   likes: ['generation_like', 'generation_comment_like', 'like', 'comment_like', 'story_like', 'feature_request_like', 'feature_request_comment_like', 'governance_vote', 'governance_comment_like'],
-  follows: ['following', 'follow_request', 'follow_request_accepted', 'followRequest', 'follow-request'],
+  follows: ['following', 'follow_request', 'follow_request_accepted', 'followRequest', 'follow-request', 'affiliate_joined'],
   comments: ['generation_comment', 'generation_reply', 'comment', 'comment_reply', 'mention', 'story_mention', 'story_comment', 'community_mention', 'feature_request_comment', 'feature_request_reply', 'feature_request_mention', 'feature_request_activity', 'governance_comment', 'governance_reply', 'work_application_reply'],
   reposts: ['repost', 'quote', 'remix'],
   features: ['feature_request_like', 'feature_request_comment', 'feature_request_reply', 'feature_request_mention', 'feature_request_activity', 'feature_request_new', 'feature_request_comment_like', 'feature_request_status'],
@@ -453,6 +453,7 @@ function getNotificationIcon(type: string, reaction?: PostReaction) {
     case 'follow_request_accepted':
     case 'followRequest':
     case 'follow-request':
+    case 'affiliate_joined':
       return <UserPlus className="w-4 h-4 text-white/70" />;
     case 'bounty_available':
     case 'bounty_claimed':
@@ -887,6 +888,9 @@ function getNotificationContent(
   // Naming the bounty matters here in a way it doesn't for a like: a poster with
   // several open bounties can't act on "someone applied" alone.
   if (typeStr === 'new_message') return tr('reactionInfo.newMessage', { name: actorName });
+  // Someone signed up through the reader's invite link. The row carries only
+  // their address; the name comes from the profile the page already resolved.
+  if (typeStr === 'affiliate_joined') return tr('notifications.custom.affiliateJoined', { name: actorName });
   if (typeStr === 'work_application_reply') {
     const jobTitle = (notification as DeHubNotification & { _customReferenceTitle?: string })._customReferenceTitle;
     return tr(jobTitle ? 'notifications.custom.bountyReplyNamed' : 'notifications.custom.bountyReply', { name: actorName, title: jobTitle });
@@ -1095,6 +1099,12 @@ function getNavigationLink(notification: DeHubNotification): string | null {
         ? profilePath(notification.actorAddress)
         : notification.actorUsername ? profilePath(notification.actorUsername) : null;
     }
+  }
+
+  // Someone who joined through the reader's invite link: open their profile.
+  if ((notification.type as string) === 'affiliate_joined') {
+    const who = notification.actorAddress || customReferenceId(notification);
+    return who ? profilePath(who) : null;
   }
 
   // A comment alert opens the thread directly, with playback paused.

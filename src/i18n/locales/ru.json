@@ -2088,6 +2088,7 @@
       "bountyReplyNamed": "{{name}} ответил на вашу премию “{{title}}”",
       "bountyReply": "{{name}} ответил на вашу премию",
       "bountyAppliedNamed": "{{name}} подал заявку на вашу премию “{{title}}”",
+      "affiliateJoined": "{{name}} присоединился к Riftn по вашей ссылке-приглашению",
       "bountyApplied": "{{name}} подал заявку на вашу премию",
       "bountySubmittedNamed": "{{name}} представил работу на вашу премию “{{title}}”",
       "bountySubmitted": "{{name}} представил работу на вашу премию",

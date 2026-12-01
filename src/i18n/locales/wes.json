@@ -2060,6 +2060,7 @@
       "bountyReplyNamed": "{{name}} replai to yu bounty “{{title}}”",
       "bountyReply": "{{name}} replai to yu bounty",
       "bountyAppliedNamed": "{{name}} aplai to yu bounty “{{title}}”",
+      "affiliateJoined": "{{name}} don join Riftn with your invite link",
       "bountyApplied": "{{name}} aplai to yu bounty",
       "bountySubmittedNamed": "{{name}} submit work blong yu bounty “{{title}}”",
       "bountySubmitted": "{{name}} submit work blong yu bounty",

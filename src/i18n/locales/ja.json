@@ -2075,6 +2075,7 @@
       "bountyReplyNamed": "{{name}}はあなたのボーナス「{{title}}」への返信をしました",
       "bountyReply": "{{name}}はあなたのボーナスへの返信をしました",
       "bountyAppliedNamed": "{{name}}はあなたのボーナス「{{title}}」への応募をしました",
+      "affiliateJoined": "{{name}}さんがあなたの招待リンクからRiftnに参加しました",
       "bountyApplied": "{{name}}はあなたのボーナスへの応募をしました",
       "bountySubmittedNamed": "{{name}}はあなたのボーナス「{{title}}」への提出をしました",
       "bountySubmitted": "{{name}}はあなたのボーナスへの提出をしました",

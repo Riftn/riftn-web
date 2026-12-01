@@ -2073,6 +2073,7 @@
       "bountyReplyNamed": "{{name}} svarte på din premie “{{title}}”",
       "bountyReply": "{{name}} svarte på din premie",
       "bountyAppliedNamed": "{{name}} søkte på din premie “{{title}}”",
+      "affiliateJoined": "{{name}} ble med i Riftn via invitasjonslenken din",
       "bountyApplied": "{{name}} søkte på din premie",
       "bountySubmittedNamed": "{{name}} innleverte arbeid på din premie “{{title}}”",
       "bountySubmitted": "{{name}} innleverte arbeid på din premie",

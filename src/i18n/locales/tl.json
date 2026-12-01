@@ -2113,6 +2113,7 @@
       "bountyReplyNamed": "{{name}} sumagot sa iyong bounty “{{title}}”",
       "bountyReply": "{{name}} sumagot sa iyong bounty",
       "bountyAppliedNamed": "{{name}} nag-apply sa iyong bounty “{{title}}”",
+      "affiliateJoined": "Sumali si {{name}} sa Riftn gamit ang iyong invite link",
       "bountyApplied": "{{name}} nag-apply sa iyong bounty",
       "bountySubmittedNamed": "{{name}} nagmuling gawa sa iyong bounty “{{title}}”",
       "bountySubmitted": "{{name}} nagmuling gawa sa iyong bounty",

@@ -2070,6 +2070,7 @@
       "bountyReplyNamed": "{{name}} أجاب على مكافأتك “{{title}}”",
       "bountyReply": "{{name}} رد على جوائزك",
       "bountyAppliedNamed": "{{name}} تطلب جوائزك “{{title}}”",
+      "affiliateJoined": "{{name}} انضم لـ Riftn برابط دعوتك",
       "bountyApplied": "{{name}} تطلب جوائزك",
       "bountySubmittedNamed": "{{name}} قدم عمل على جوائزك “{{title}}”",
       "bountySubmitted": "{{name}} قدم عمل على جوائزك",

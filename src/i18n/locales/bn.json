@@ -2074,6 +2074,7 @@
       "bountyReplyNamed": "{{name}} আপনার পুরস্কার \"{{title}}\"-এ উত্তর দিয়েছে",
       "bountyReply": "{{name}} আপনার পুরস্কারে উত্তর দিয়েছে",
       "bountyAppliedNamed": "{{name}} আপনার পুরস্কার \"{{title}}\"-এ আবেদন করেছে",
+      "affiliateJoined": "{{name}} আপনার আমন্ত্রণ লিঙ্ক দিয়ে Riftn-এ যোগ দিয়েছেন",
       "bountyApplied": "{{name}} আপনার পুরস্কারে আবেদন করেছে",
       "bountySubmittedNamed": "{{name}} আপনার পুরস্কার \"{{title}}\"-এ কাজ জমা দিয়েছে",
       "bountySubmitted": "{{name}} আপনার পুরস্কারে কাজ জমা দিয়েছে",

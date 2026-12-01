@@ -2069,6 +2069,7 @@
       "bountyReplyNamed": "{{name}} رد على بونتك “{{title}}”",
       "bountyReply": "{{name}} رد على بونتك",
       "bountyAppliedNamed": "{{name}} تطلب لونتك “{{title}}”",
+      "affiliateJoined": "{{name}} انضم لـ Riftn برابط دعوتك",
       "bountyApplied": "{{name}} تطلب لونتك",
       "bountySubmittedNamed": "{{name}} أرسل عمله على بونتك “{{title}}”",
       "bountySubmitted": "{{name}} أرسل عمله على بونتك",
