@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -20,6 +20,8 @@ import type { MenuLayout } from '@/lib/menu-layout';
 import type { NavItem } from '@/types/app.types';
 import { MobileMenuGrid, menuIconKey, useMenuReset } from './MobileMenuGrid';
 import { defaultMenuGroupOf, MENU_GROUPS, type MenuGroup } from './menu-groups';
+
+const FanBadgeEntry = lazy(() => import('@/components/app/fan-badge/FanBadgeEntry').then((m) => ({ default: m.FanBadgeEntry })));
 
 /**
  * The phone menu's body, in the layout picked in Settings (lib/menu-layout):
@@ -67,6 +69,18 @@ export function MobileMenuLayout({
     <FavoritesPage group={group} groups={groups} columns={columns} gridProps={gridProps} />
   );
 
+  // The Money tab also holds the fan badge for RIFT stakers (Requests c82c50aa).
+  const groupGrid = (group: MenuGroup, columns: 3 | 4) => (
+    <>
+      <MobileMenuGrid {...gridProps} items={group.items} columns={columns} showHint={false} moveHint />
+      {group.id === 'money' && (
+        <Suspense fallback={null}>
+          <FanBadgeEntry className="mt-3" />
+        </Suspense>
+      )}
+    </>
+  );
+
   if (searching || kidsMode || groups.length === 0) {
     return <MobileMenuGrid {...gridProps} items={flatItems} searching={searching} columns={layout === 'sections' ? 4 : 3} />;
   }
@@ -84,7 +98,7 @@ export function MobileMenuLayout({
             </h3>
             {group.id === 'favorites'
               ? favoritesPage(group, 4)
-              : <MobileMenuGrid {...gridProps} items={group.items} columns={4} showHint={false} moveHint />}
+              : groupGrid(group, 4)}
           </section>
         ))}
         {movePicker}
@@ -146,7 +160,7 @@ export function MobileMenuLayout({
             <p className="mx-0.5 mb-2.5 text-[15px] font-extrabold text-zinc-100">{t(open.labelKey, open.fallback)}</p>
             {open.id === 'favorites'
               ? favoritesPage(open, 3)
-              : <MobileMenuGrid {...gridProps} items={open.items} columns={3} showHint={false} moveHint />}
+              : groupGrid(open, 3)}
           </motion.div>
         )}
         {movePicker}
@@ -165,7 +179,7 @@ export function MobileMenuLayout({
         reduceMotion={!!reduceMotion}
         renderPage={(group) => (group.id === 'favorites'
           ? favoritesPage(group, 3)
-          : <MobileMenuGrid {...gridProps} items={group.items} columns={3} showHint={false} moveHint />
+          : groupGrid(group, 3)
         )}
       />
       {movePicker}

@@ -1,3 +1,4 @@
+import { refreshFanBadge } from '@/hooks/use-fan-badge';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -125,6 +126,7 @@ function StakingForm({ address }: { address: string }) {
       setPhase('done');
       void queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY, address] });
       void queryClient.invalidateQueries({ queryKey: [APP_TOKEN_STAKING_STATS_KEY] });
+      refreshFanBadge();
     } catch (error) {
       const failure = error as { httpStatus?: number; message?: string; errorCode?: string };
       const rejected = [400, 402, 403].includes(failure.httpStatus ?? 0) || failure.errorCode === 'KEY_REUSED';

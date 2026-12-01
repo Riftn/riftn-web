@@ -24582,6 +24582,48 @@
     "encrypted": "Versleuteld bericht",
     "sentAttachment": "Heeft een bijlage gestuurd"
   },
+  "fanBadge": {
+    "title": "Fanbadge",
+    "about": "De kleuren van je club en je land, alleen voor wie RIFT staket. Geen clubnamen of logo's.",
+    "mainColour": "Hoofdkleur",
+    "secondColour": "Tweede kleur",
+    "pattern": "Patroon",
+    "country": "Land",
+    "error": "Opslaan mislukt. Probeer het opnieuw.",
+    "checking": "Je stake wordt gecontroleerd…",
+    "removing": "Verwijderen…",
+    "remove": "Verwijderen",
+    "saving": "Opslaan…",
+    "saved": "Opgeslagen",
+    "save": "Badge opslaan",
+    "stakersOnly": "Alleen wie RIFT staket kan een fanbadge kiezen.",
+    "stakeToUnlock": "Stake RIFT om te ontgrendelen",
+    "lockedHint": "Alleen voor wie RIFT staket",
+    "pickHint": "Kies de kleuren van je club",
+    "patterns": {
+      "stripes": "Strepen",
+      "halves": "Helften",
+      "hoops": "Banen",
+      "sash": "Sjerp",
+      "plain": "Effen"
+    },
+    "colour": {
+      "red": "Rood",
+      "maroon": "Kastanjebruin",
+      "orange": "Oranje",
+      "yellow": "Geel",
+      "gold": "Goud",
+      "green": "Groen",
+      "darkgreen": "Donkergroen",
+      "sky": "Hemelsblauw",
+      "blue": "Blauw",
+      "navy": "Marineblauw",
+      "purple": "Paars",
+      "pink": "Roze",
+      "black": "Zwart",
+      "white": "Wit"
+    }
+  },
   "badgeMuseum": {
     "title": "Badgemuseum",
     "saveFailed": "Opslaan mislukt. Probeer het opnieuw.",
