@@ -27,7 +27,7 @@ const VALUES: Record<Milestone['kind'], number> = { views: 35_600, videos: 62, f
 function sample(address: string, hidden: boolean): Milestones {
   const milestones = STEPS.map(([id, kind, goal, rarity]) => ({ id, kind, goal, rarity, value: VALUES[kind], earned: VALUES[kind] >= goal }));
   const earned = milestones.filter((m) => m.earned).sort((a, b) => b.rarity - a.rarity);
-  return { address, milestones, top: earned.slice(0, 3).map((m) => m.id), earned: earned.length, total: milestones.length, hidden, updatedAt: new Date().toISOString() };
+  return { address, milestones, top: earned.slice(0, 3).map((m) => m.id), earned: earned.length, total: milestones.length, hidden, updatedAt: new Date().toISOString(), fanBadge: { primary: 'black', secondary: 'white', pattern: 'stripes', country: 'tr' } };
 }
 
 const ON = '0x7777777777777777777777777777777777777771';

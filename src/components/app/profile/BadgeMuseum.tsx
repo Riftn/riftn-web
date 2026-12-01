@@ -50,6 +50,10 @@ import { earnedByRarity, useMilestones, type Milestone } from '@/hooks/use-miles
 import { formatCount } from '@/lib/format-count';
 import { faceStops, glyphOn, milestoneColour, rgbVars, rosettePath } from '@/lib/badge-colours';
 import { cn } from '@/lib/utils';
+import { FanBadgeArt } from '@/components/app/fan-badge/FanBadgeArt';
+import { FanBadgeEntry } from '@/components/app/fan-badge/FanBadgeEntry';
+import { useMyFanBadge } from '@/hooks/use-fan-badge';
+import { fanCountryName, isFanBadge, type FanBadge } from '@/lib/fan-badge';
 import '@/styles/badge-museum.css';
 
 /** One glyph per step, so each medal reads apart from its neighbours. */
@@ -259,10 +263,11 @@ export function BadgeMuseumPanel({ address, className }: BadgeMuseumPanelProps) 
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const { data } = useMilestones(address);
+  const fanBadge = useShownFanBadge(address, data?.fanBadge);
 
   if (!data || data.hidden) return null;
   const earned = earnedByRarity(data.milestones);
-  if (!earned.length) return null;
+  if (!earned.length && !fanBadge) return null;
 
   const title = t('badgeMuseum.title', 'Badge Museum');
 
@@ -278,7 +283,8 @@ export function BadgeMuseumPanel({ address, className }: BadgeMuseumPanelProps) 
           'transition-colors duration-200 hover:bg-white/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/60',
         )}
       >
-        <MedalPodium medals={earned.slice(0, 3)} sizes={[40, 50]} stagger />
+        {fanBadge && <FanBadgeArt badge={fanBadge} size={50} className="flex-none self-center" />}
+        {earned.length > 0 && <MedalPodium medals={earned.slice(0, 3)} sizes={[40, 50]} stagger />}
         <span className="ml-auto min-w-0 pb-1 text-right">
           <span className="block text-sm font-semibold text-white">{title}</span>
           <span className="mt-0.5 block text-xs text-white/50">
@@ -300,8 +306,11 @@ interface BadgeMuseumSheetProps {
 }
 
 export function BadgeMuseumSheet({ address, open, onOpenChange }: BadgeMuseumSheetProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data } = useMilestones(open ? address : null);
+  const { address: me } = useMyFanBadge();
+  const isOwner = !!me && !!address && me === address.toLowerCase();
+  const fanBadge = useShownFanBadge(address, data?.fanBadge);
 
   const earned = earnedByRarity(data?.milestones ?? []);
   const podium = earned.slice(0, 3);
@@ -338,6 +347,17 @@ export function BadgeMuseumSheet({ address, open, onOpenChange }: BadgeMuseumShe
           </DrawerDescription>
         </DrawerHeader>
         <div className="overflow-y-auto px-4 pb-8">
+          {/* The fan badge sits first (Requests c82c50aa). The owner can pick or change it here. */}
+          {isOwner ? (
+            <div data-museum-fan-badge className="mx-auto mt-3 max-w-lg"><FanBadgeEntry /></div>
+          ) : fanBadge ? (
+            <div data-museum-fan-badge className="flex flex-col items-center gap-1.5 pt-4">
+              <FanBadgeArt badge={fanBadge} size={88} breathe />
+              <span className="text-xs font-semibold text-white">
+                {t('fanBadge.title', 'Fan badge')} · {fanCountryName(fanBadge.country, i18n.language)}
+              </span>
+            </div>
+          ) : null}
           {podium.length > 0 && (
             <div className="pb-1 pt-4">
               <MedalPodium medals={podium} sizes={[64, 80]} labels t={t} stagger breathe />
@@ -360,6 +380,16 @@ export function BadgeMuseumSheet({ address, open, onOpenChange }: BadgeMuseumShe
       </DrawerContent>
     </Drawer>
   );
+}
+
+/**
+ * The fan badge a profile shows. On your own profile it follows what you just
+ * saved (the museum's answer is cached a few minutes); others see the server's.
+ */
+function useShownFanBadge(address: string | null | undefined, fromServer: FanBadge | null | undefined): FanBadge | null {
+  const { address: me, state } = useMyFanBadge();
+  if (me && address && me === address.toLowerCase() && state) return state.staker ? state.badge : null;
+  return isFanBadge(fromServer) ? fromServer : null;
 }
 
 function WallMedal({ m, t, index }: { m: Milestone; t: TFunction; index: number }) {

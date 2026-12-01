@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { getAuthToken } from '@/lib/api/dehub';
 import { API_ORIGIN } from '@/lib/api/api-origin';
+import type { FanBadge } from '@/lib/fan-badge';
 
 const DEHUB_API_BASE = API_ORIGIN;
 
@@ -30,6 +31,8 @@ export interface Milestones {
    */
   hidden?: boolean;
   updatedAt: string;
+  /** Football fan badge, only while the account stakes RIFT (Requests c82c50aa). */
+  fanBadge?: FanBadge | null;
 }
 
 /** Profile setting in `customs`: `public`, or `hidden` (also when absent). */
