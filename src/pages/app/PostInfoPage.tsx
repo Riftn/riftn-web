@@ -661,7 +661,7 @@ export default function PostInfoPage() {
                 <span className="text-xs text-white/60">{t('postInfo.distribution')}</span>
                 <span className="text-xs font-medium text-white">
                   {isLoadingHolders 
-                    ? <Loader2 className="w-3.5 h-3.5 animate-spin text-white/60" aria-label={t('postInfo.loading')} />
+                    ? <span className="sr-only" role="status">{t('postInfo.loading')}</span>
                     : holders.length > 0 
                       ? t('postInfo.owner', { count: holders.length })
                       : t('postInfo.unavailable')

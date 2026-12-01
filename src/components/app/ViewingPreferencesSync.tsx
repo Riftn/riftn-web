@@ -21,6 +21,7 @@ import { getCreatorPlaybackRates, setCreatorPlaybackRates } from '@/lib/video-pr
 import { sanitiseGroups, useFollowGroupList, writeGroups } from '@/lib/follow-groups';
 import { DEFAULT_AD_LOAD, normaliseAdLoad, useAdLoad, writeAdLoad } from '@/lib/ad-load';
 import { DEFAULT_FEED_VIDEO_SHAPE, normaliseFeedVideoShape, useFeedVideoShape, writeFeedVideoShape } from '@/lib/feed-video-shape';
+import { DEFAULT_FEED_VIEW_MODES, FEED_VIEW_PREF_KEY, normaliseFeedViewModes, useFeedViewModes, writeFeedViewModes } from '@/lib/feed-view-mode';
 import { useSkipSegments, writeSkipSegments } from '@/lib/skip-segments';
 import { DEFAULT_MENU_LAYOUT, MENU_LAYOUT_PREF_KEY, normaliseMenuLayout, useMenuLayout, writeMenuLayout } from '@/lib/menu-layout';
 import { useVideoGlitch, writeVideoGlitch } from '@/lib/video-glitch';
@@ -80,6 +81,15 @@ function useFeedVideoShapeSync() {
     writeFeedVideoShape(normaliseFeedVideoShape(value));
   }, []);
   useSyncedPreference(FEED_VIDEO_SHAPE_KEY, shape, apply, DEFAULT_FEED_VIDEO_SHAPE);
+}
+
+/** Home and Videos view (posts / list / grid); written by FeedViewSetting, inbound only here. */
+function useFeedViewModeSync() {
+  const modes = useFeedViewModes();
+  const apply = useCallback((value: unknown) => {
+    writeFeedViewModes(normaliseFeedViewModes(value));
+  }, []);
+  useSyncedPreference(FEED_VIEW_PREF_KEY, modes, apply, DEFAULT_FEED_VIEW_MODES);
 }
 
 /** Phone menu layout (tabs / sections / folders) is one string; same as above. */
@@ -185,6 +195,7 @@ export function ViewingPreferencesSync() {
   useFollowGroupSync();
   useAdLoadSync();
   useFeedVideoShapeSync();
+  useFeedViewModeSync();
   useMenuLayoutSync();
   useSkipSegmentsSync();
   useVideoGlitchSync();

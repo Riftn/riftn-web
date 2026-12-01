@@ -46,6 +46,7 @@ import { useAppTokensConfig, useAppTokenStakingStats } from '@/hooks/use-app-tok
 import { useTokenPrices } from '@/hooks/use-token-prices';
 import { formatCount } from '@/lib/format-count';
 import { AppTokenStaking } from '@/components/app/wallet/AppTokenStaking';
+import { FanBadgeEntry } from '@/components/app/fan-badge/FanBadgeEntry';
 import { Button } from '@/components/ui/button';
 import { confirmStake, recoverStake, readStakeEvidence, refreshConfirmedStake, stakeFromReplacement, type StakeAttempt } from '@/lib/stake-confirmation';
 import { createLogger } from '@/lib/logger';
@@ -182,6 +183,7 @@ export default function StakingPage() {
         <div className="flex flex-col gap-4 sm:gap-5">
           <AppStakingStats />
           <AppTokenStaking />
+          <FanBadgeEntry />
           <div data-kit-section><BadgeProgress /></div>
           <WhyStake />
         </div>

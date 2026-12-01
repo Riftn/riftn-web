@@ -1,4 +1,14 @@
 {
+  "feedView": {
+    "label": "View",
+    "posts": "Posts",
+    "list": "List",
+    "grid": "Grid",
+    "views": "{{views}} views",
+    "live": "LIVE",
+    "more": "More options",
+    "untitled": "Post"
+  },
   "debates": {
     "title": "Debates",
     "metaTitle": "Debates: find someone to argue the other side | Riftn",
@@ -3124,7 +3134,12 @@
     },
     "earlySupporter": {
       "chip": "Early supporter",
-      "title": "Early supporter: {{value}} of their requests shipped"
+      "title": "Early supporter: {{value}} of their requests shipped",
+      "top": "Top supporters",
+      "shipped": "{{value}} shipped",
+      "place1": "1st",
+      "place2": "2nd",
+      "place3": "3rd"
     },
     "voiceHold": "Hold to talk",
     "voiceLetGo": "Let go to add",
@@ -24282,6 +24297,17 @@
     },
     "chatToday": "Chat snacks today: {{done}} of {{cap}}"
   },
+  "dmTranslateTo": {
+    "short": "Languages",
+    "menu": "Translate to…",
+    "title": "Translate to",
+    "search": "Search languages",
+    "suggested": "Suggested",
+    "all": "All languages",
+    "none": "No language found",
+    "already": "Already in {{language}}",
+    "yours": "Your language"
+  },
   "dmTranslateOut": {
     "showMine": "Show what I wrote",
     "showTheirs": "Show what they see",
@@ -24303,6 +24329,48 @@
     "open": "Open chat",
     "encrypted": "Encrypted message",
     "sentAttachment": "Sent an attachment"
+  },
+  "fanBadge": {
+    "title": "Fan badge",
+    "about": "Your club colours and country, only for RIFT stakers. No club names or crests.",
+    "mainColour": "Main colour",
+    "secondColour": "Second colour",
+    "pattern": "Pattern",
+    "country": "Country",
+    "error": "Couldn't save. Try again.",
+    "checking": "Checking your stake…",
+    "removing": "Removing…",
+    "remove": "Remove",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "save": "Save badge",
+    "stakersOnly": "Only RIFT stakers can pick a fan badge.",
+    "stakeToUnlock": "Stake RIFT to unlock",
+    "lockedHint": "Only for RIFT stakers",
+    "pickHint": "Pick your club colours",
+    "patterns": {
+      "stripes": "Stripes",
+      "halves": "Halves",
+      "hoops": "Hoops",
+      "sash": "Sash",
+      "plain": "Plain"
+    },
+    "colour": {
+      "red": "Red",
+      "maroon": "Maroon",
+      "orange": "Orange",
+      "yellow": "Yellow",
+      "gold": "Gold",
+      "green": "Green",
+      "darkgreen": "Dark green",
+      "sky": "Sky blue",
+      "blue": "Blue",
+      "navy": "Navy",
+      "purple": "Purple",
+      "pink": "Pink",
+      "black": "Black",
+      "white": "White"
+    }
   },
   "badgeMuseum": {
     "title": "Badge Museum",

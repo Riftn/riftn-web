@@ -1,4 +1,14 @@
 {
+  "feedView": {
+    "label": "Vue",
+    "posts": "Publications",
+    "list": "Liste",
+    "grid": "Grille",
+    "views": "{{views}} vues",
+    "live": "EN DIRECT",
+    "more": "Plus d'options",
+    "untitled": "Publication"
+  },
   "debates": {
     "title": "Débats",
     "metaTitle": "Débats : trouvez quelqu’un pour défendre l’autre camp | Riftn",
@@ -3124,7 +3134,12 @@
     },
     "earlySupporter": {
       "chip": "Soutien de la première heure",
-      "title": "Soutien de la première heure : {{value}} de ses demandes sont sorties"
+      "title": "Soutien de la première heure : {{value}} de ses demandes sont sorties",
+      "top": "Meilleurs soutiens",
+      "shipped": "{{value}} livrées",
+      "place1": "1er",
+      "place2": "2e",
+      "place3": "3e"
     },
     "voiceHold": "Maintenir pour parler",
     "voiceLetGo": "Relâcher pour ajouter",
@@ -24312,6 +24327,17 @@
     },
     "chatToday": "Snacks du chat aujourd’hui : {{done}} sur {{cap}}"
   },
+  "dmTranslateTo": {
+    "short": "Langues",
+    "menu": "Traduire en…",
+    "title": "Traduire en",
+    "search": "Rechercher une langue",
+    "suggested": "Suggestions",
+    "all": "Toutes les langues",
+    "none": "Aucune langue trouvée",
+    "already": "Déjà en {{language}}",
+    "yours": "Votre langue"
+  },
   "dmTranslateOut": {
     "showMine": "Voir ce que j'ai écrit",
     "showTheirs": "Voir ce qu'il ou elle voit",
@@ -24333,6 +24359,48 @@
     "open": "Ouvrir le chat",
     "encrypted": "Message chiffré",
     "sentAttachment": "A envoyé une pièce jointe"
+  },
+  "fanBadge": {
+    "title": "Badge de supporter",
+    "about": "Les couleurs de ton club et ton pays, réservé à ceux qui stakent des RIFT. Aucun nom ni blason de club.",
+    "mainColour": "Couleur principale",
+    "secondColour": "Deuxième couleur",
+    "pattern": "Motif",
+    "country": "Pays",
+    "error": "Impossible d'enregistrer. Réessaie.",
+    "checking": "Vérification de ton staking…",
+    "removing": "Suppression…",
+    "remove": "Retirer",
+    "saving": "Enregistrement…",
+    "saved": "Enregistré",
+    "save": "Enregistrer le badge",
+    "stakersOnly": "Seuls ceux qui stakent des RIFT peuvent choisir un badge de supporter.",
+    "stakeToUnlock": "Stake des RIFT pour débloquer",
+    "lockedHint": "Réservé à ceux qui stakent des RIFT",
+    "pickHint": "Choisis les couleurs de ton club",
+    "patterns": {
+      "stripes": "Rayures",
+      "halves": "Moitiés",
+      "hoops": "Cerceaux",
+      "sash": "Écharpe",
+      "plain": "Uni"
+    },
+    "colour": {
+      "red": "Rouge",
+      "maroon": "Bordeaux",
+      "orange": "Orange",
+      "yellow": "Jaune",
+      "gold": "Or",
+      "green": "Vert",
+      "darkgreen": "Vert foncé",
+      "sky": "Bleu ciel",
+      "blue": "Bleu",
+      "navy": "Bleu marine",
+      "purple": "Violet",
+      "pink": "Rose",
+      "black": "Noir",
+      "white": "Blanc"
+    }
   },
   "badgeMuseum": {
     "title": "Musée des badges",

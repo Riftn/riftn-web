@@ -12,9 +12,6 @@
 }
 .app-route-loading-shell[data-direction='back'] { animation-name: app-route-shell-return; animation-duration: 180ms; }
 .app-route-loading-shell > header { display: flex; align-items: center; gap: 16px; height: 56px; padding: 8px 16px; }
-/* Quick trips never flash the dots before the page's own skeleton. */
-.app-route-loading-shell .post-quiet-loader { animation: app-route-dots-in 160ms ease-out 350ms both; }
-@keyframes app-route-dots-in { from { opacity: 0; } to { opacity: 1; } }
 .app-route-loading-shell[data-leaving] { animation: app-route-shell-leave 120ms ease-out both; }
 @keyframes app-route-shell-enter { from { opacity: 0; transform: translateY(12px) scale(.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes app-route-shell-return { from { opacity: .35; transform: scale(1.03); } to { opacity: 1; transform: scale(1); } }

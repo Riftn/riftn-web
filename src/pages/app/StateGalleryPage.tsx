@@ -92,6 +92,7 @@ import { ArticleComposer } from '@/features/post/components/ArticleComposer';
 import { BADGE_ORDER, badgeImage } from '@/lib/staking-badges';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
 import { BadgeMuseumGallery } from '@/components/app/profile/BadgeMuseumGallery';
+import { FanBadgeGallery } from '@/components/app/fan-badge/FanBadgeGallery';
 import { BadgedName } from '@/components/app/BadgedName';
 import { preloadBadgeShowcase } from '@/lib/badge-showcase';
 import { badgeAnimationStyle } from '@/lib/badge-animation-style';
@@ -571,6 +572,24 @@ function MessageMenuGallery() {
               onDelete={() => setDeleting({ mine })}
               onStartPick={noop}
               onTogglePick={noop}
+            />
+          ))}
+        </div>
+      </div>
+      {/* Two lines in a row from someone writing Turkish: both translate, not just the
+          one long enough to tell. Right-click or hold either for Translate to…. */}
+      <div data-translate-dm className="overflow-hidden rounded-2xl border border-white/10">
+        <div data-chat-wallpaper className="chat-text-zone px-4 py-4">
+          {[msg('tr-a', false, 'merhaba nasılsın kardeşim', iso(3)), msg('tr-b', false, 'yarın geliyorum', iso(2))].map((m) => (
+            <DmMessageBubble
+              key={m._id}
+              message={m}
+              isOwnMessage={false}
+              cozy={{ first: m._id === 'tr-a', last: m._id === 'tr-b' }}
+              currentUserAddress={me.address}
+              onReply={noop}
+              onReact={noop}
+              onRemoveReaction={noop}
             />
           ))}
         </div>
@@ -2998,6 +3017,7 @@ export default function StateGalleryPage() {
         {params.get('notifs') === '1' && <NotificationRowsGallery />}
         {params.get('links') === '1' && <LinkCardsGallery mention={params.get('mention')} />}
         {params.get('museum') && <BadgeMuseumGallery sheet={params.get('museum') === 'sheet'} />}
+        {params.get('fanbadge') && <FanBadgeGallery mode={params.get('fanbadge') ?? ''} />}
 
         <AvatarPromptGallery initiallyOpen={params.get('sheet') === 'avatar-prompt'} />
 

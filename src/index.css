@@ -5844,26 +5844,7 @@ input[data-hue-slider]:focus-visible {
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6);
 }
 
-/*
-================================================================================
-RIFTN PRELOADER — the animated Riftn mark used for page-level waits.
-================================================================================
-See components/app/DeHubLoader.tsx. Two things the component can't express
-inline:
-
-1. Colour. The GIF is white-on-transparent, which is invisible on the light
-   surfaces. Inverting it (white → black, transparent stays transparent) is
-   exact for pure monochrome art, so one filter covers every light surface:
-   the app's `light` theme, and the docs surface, which next-themes pins to
-   `html.light` for both the `light` and `minimal` app themes (lib/docs-theme.ts).
-   `minimal` itself is a DARK app theme — it must NOT invert.
-
-2. Flash guard. A route chunk that resolves in 80 ms should show no loading
-   stage at all, so the mark holds at opacity 0 for 250 ms first (`both` keeps
-   the from-state during the delay), then fades in. Under reduce-motion the
-   blanket rule below collapses the fade to ~0 s; the delay still applies, so
-   the behaviour is "nothing, then it's just there" — which is the point.
-*/
+/* Keep the inline action mark visible on light surfaces. */
 html[data-theme="light"] [data-dehub-loader],
 html.light [data-dehub-loader] {
   filter: invert(1);
@@ -5882,9 +5863,6 @@ html[data-system-tone="light"] [data-keep-dark] [data-dehub-loader] {
   filter: none;
 }
 
-.dehub-loader-mark {
-  animation: dehub-loader-in 200ms ease-out 250ms both;
-}
 /* Feed photos fade in once when they first finish downloading (HandoffImage).
    Opacity only, so it runs on the compositor. */
 @media (prefers-reduced-motion: no-preference) {
@@ -5896,19 +5874,7 @@ html[data-system-tone="light"] [data-keep-dark] [data-dehub-loader] {
   to { opacity: 1; }
 }
 
-/* Replacing a loader that was just on screen: already visible, no blink. */
-.dehub-loader-mark--handoff {
-  animation: none;
-}
 
-@keyframes dehub-loader-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
 
 /*
 ================================================================================

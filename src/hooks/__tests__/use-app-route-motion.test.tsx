@@ -42,7 +42,7 @@ it('shows the destination cover, with no Back of its own, before scheduling post
   rerender({ route: to });
   expect(result.current).toBe(from);
   expect(document.querySelector('.app-route-loading-shell strong')?.textContent).toBe('Post');
-  expect(document.querySelectorAll('.post-quiet-loader path')).toHaveLength(3);
+  expect(document.querySelectorAll('.post-quiet-loader')).toHaveLength(1);
   expect(document.querySelector('.app-route-loading-author, .app-route-loading-line, .app-route-loading-media')).toBeNull();
   expect(document.querySelector('main')?.style.opacity).toBe('0.8');
   expect(document.querySelector('.app-route-loading-shell button')).toBeNull();

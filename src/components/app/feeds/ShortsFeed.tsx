@@ -26,7 +26,6 @@ import Play from "@/components/ui/cut-icons/play";
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { AppState } from '@/components/app/AppState';
 import { ShortsFeedSkeleton } from '@/components/app/feeds/FeedSkeletons';
-import { FeedFilterLoader } from '@/components/app/feeds/FeedFilterLoader';
 import { useFeedFilterTransition } from '@/hooks/use-feed-filter-transition';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
@@ -667,10 +666,8 @@ export function ShortsFeed({ showFilters = false, isRefreshing = false, refreshK
             is working with stay on screen and clickable while the request runs. */}
         {searchQuery ? (
           <FeedSearchResults tab="shorts" query={searchQuery} />
-        ) : isLoading || isAutoRetrying ? (
+        ) : isLoading || isAutoRetrying || filterTransition.active ? (
           <ShortsFeedSkeleton />
-        ) : filterTransition.active ? (
-          <FeedFilterLoader className="mt-3" />
         ) : allShorts.length === 0 ? (
           <EmptyState />
         ) : shorts.length === 0 && hasActiveFilters ? (

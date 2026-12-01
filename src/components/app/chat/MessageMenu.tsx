@@ -21,6 +21,11 @@ export interface MessageMenuAction {
   divided?: boolean;
   /** Keyboard hint on the right, e.g. "R". */
   hint?: string;
+  /**
+   * Opens a panel inside the menu instead of acting at once (Translate to…
+   * turns the card into a language picker). `render` gets the menu's close.
+   */
+  panel?: { title: string; render: (close: () => void) => ReactNode };
 }
 
 export interface MessageMenuProps {
@@ -74,7 +79,9 @@ export function MessageMenu({ point, onClose, quickReactions, mine = [], onReact
   const wrapRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
-  const [view, setView] = useState<'main' | 'emoji' | 'people'>('main');
+  const [view, setView] = useState<'main' | 'emoji' | 'people' | 'panel'>('main');
+  const [panelKey, setPanelKey] = useState<string | null>(null);
+  const panelAction = view === 'panel' ? actions.find((a) => a.key === panelKey && a.panel) : undefined;
   const [focus, setFocus] = useState(-1);
   const [pos, setPos] = useState<{ left: number; top: number; originX: string; originY: string } | null>(null);
 
@@ -114,6 +121,11 @@ export function MessageMenu({ point, onClose, quickReactions, mine = [], onReact
   }, [point, view, actions.length, showReactors, width, container]);
 
   const close = useCallback(() => onClose(), [onClose]);
+  const choose = (a: MessageMenuAction) => {
+    if (a.panel) { setPanelKey(a.key); setView('panel'); setFocus(-1); return; }
+    a.onSelect();
+    close();
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -150,14 +162,13 @@ export function MessageMenu({ point, onClose, quickReactions, mine = [], onReact
       }
       if (e.key === 'Enter' && focus >= 0 && actions[focus] && (!container || cardRef.current?.contains(document.activeElement))) {
         e.preventDefault();
-        actions[focus].onSelect();
-        close();
+        choose(actions[focus]);
         return;
       }
       // Single-letter shortcuts shown on the right of a row.
       if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.length === 1) {
         const hit = actions.find((a) => a.hint && a.hint.toLowerCase() === e.key.toLowerCase());
-        if (hit) { e.preventDefault(); hit.onSelect(); close(); }
+        if (hit) { e.preventDefault(); choose(hit); }
       }
     };
     window.addEventListener('pointerdown', onDown, true);
@@ -202,12 +213,14 @@ export function MessageMenu({ point, onClose, quickReactions, mine = [], onReact
         role="menuitem"
         data-msg-menu-item={a.destructive ? 'danger' : ''}
         onMouseEnter={() => setFocus(i)}
-        onClick={() => { a.onSelect(); close(); }}
+        onClick={() => choose(a)}
+        aria-haspopup={a.panel ? 'true' : undefined}
         className="group flex w-full items-center gap-3 rounded-[10px] px-3 py-[7px] text-left text-[14px] font-medium outline-none"
       >
         <span className="grid h-[18px] w-[18px] shrink-0 place-items-center opacity-85 [&>svg]:h-[18px] [&>svg]:w-[18px]">{a.icon}</span>
         <span className="min-w-0 flex-1 truncate">{a.label}</span>
         {a.hint && <kbd className="ml-2 font-sans text-[11px] font-semibold opacity-40">{a.hint}</kbd>}
+        {a.panel && <ChevronRight className="h-4 w-4 shrink-0 opacity-50" />}
       </button>
     </div>
   ));
@@ -233,7 +246,7 @@ export function MessageMenu({ point, onClose, quickReactions, mine = [], onReact
             position: container ? 'absolute' : 'fixed',
             left: pos?.left,
             top: pos?.top,
-            width: view === 'emoji' ? Math.max(340, width) : width,
+            width: view === 'emoji' || view === 'panel' ? Math.max(340, width) : width,
             maxWidth: container ? 'calc(100% - 20px)' : undefined,
             maxHeight: container ? 'calc(100% - 20px)' : undefined,
             zIndex: 260,
@@ -287,6 +300,16 @@ export function MessageMenu({ point, onClose, quickReactions, mine = [], onReact
                 <div className="overflow-hidden rounded-xl">
                   <EmojiPanel selected={[...mine]} onSelect={(emoji) => pick(emoji)} />
                 </div>
+              </div>
+            )}
+
+            {view === 'panel' && panelAction?.panel && (
+              <div className="flex max-h-[440px] min-h-0 flex-col" data-msg-menu-panel={panelAction.key}>
+                <button type="button" onClick={() => { setView('main'); wrapRef.current?.focus({ preventScroll: true }); }} className="mb-1 flex shrink-0 items-center gap-1 rounded-[10px] px-2 py-1.5 text-[13px] font-semibold" data-msg-menu-item>
+                  <ChevronLeft className="h-4 w-4" />
+                  {panelAction.panel.title}
+                </button>
+                {panelAction.panel.render(close)}
               </div>
             )}
 

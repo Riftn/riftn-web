@@ -47,7 +47,6 @@ import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { AppState } from '@/components/app/AppState';
 import { FeedBodySkeleton } from '@/components/app/PageSkeletons';
 import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
-import { FeedFilterLoader } from '@/components/app/feeds/FeedFilterLoader';
 import { useFeedFilterTransition } from '@/hooks/use-feed-filter-transition';
 import { useFeedIslandPortal } from '@/lib/feed-island-portal';
 import { useAppTheme } from '@/contexts/ThemeContext';
@@ -137,6 +136,13 @@ const RadioStationCard = lazy(() => import('@/components/app/radio/RadioStationC
 const MobileWhoToFollowCarousel = lazy(() => import('@/components/app/mobile/MobileWhoToFollowCarousel').then((m) => ({ default: m.MobileWhoToFollowCarousel })));
 const NewMembersCarousel = lazy(() => import('@/components/app/NewMembersCarousel').then((m) => ({ default: m.NewMembersCarousel })));
 const LeaderboardCarousel = lazy(() => import('@/components/app/feeds/LeaderboardCarousel'));
+// List and Grid views (lib/feed-view-mode): only loaded once a reader picks one.
+const FeedListCard = lazy(() => import('./FeedListCard').then((m) => ({ default: m.FeedListCard })));
+const ProfileMixedGrid = lazy(() => import('@/components/app/profile/ProfileMixedGrid').then((m) => ({ default: m.ProfileMixedGrid })));
+import './feed-view.css';
+import { FeedViewFilterRow } from './FeedViewFilterRow';
+import { useFeedViewMode, useListColumns } from '@/lib/feed-view-mode';
+import type { MixedGridEntry } from '@/components/app/profile/ProfileMixedGrid';
 import {
   FEED_PRESETS_CHANGED_EVENT,
   deleteFeedPreset,
@@ -151,6 +157,10 @@ import { orderByInterests, useFeedInterests } from '@/lib/feed-interests';
 // ============================================================================
 // TYPES & CONSTANTS
 // ============================================================================
+
+/** A List card's height before it has measured: a 16:9 thumbnail plus two lines. */
+const LIST_CARD_ESTIMATE = 330;
+type FeedListItem = Extract<FeedItemType, { type: 'post' | 'video' | 'image' }>;
 
 type FeedItemType =
   | { type: 'post'; data: TextPost }
@@ -363,6 +373,9 @@ function SortFilterSection({
           />
         </div>
       </div>
+
+      {/* View: Posts / List / Grid */}
+      <FeedViewFilterRow tab="home" />
 
       {/* Content Type Filters */}
       <div className="flex flex-col gap-2">
@@ -623,6 +636,9 @@ function nftToFeedItem(pinnedPost: any): FeedItemType {
 const FEED_RESUME_REFRESH_MS = 5 * 60_000;
 
 export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters = false, pinnedPostId, filtersPortalRef, chipsPortalRef }: HomeFeedProps) {
+  // Posts, List or Grid (lib/feed-view-mode), picked in the View row.
+  const viewMode = useFeedViewMode('home');
+  const listCols = useListColumns();
   const { t: _copy } = _useCopy();
   const navigate = useNavigate();
   const { t } = useI18n();
@@ -1862,6 +1878,25 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
   }, [landPending, optimisticIdsKey]);
   useEffect(() => onPostLandingBegin(() => { landPending(); }), [landPending]);
 
+  // Grid view: every post of the feed as one tile list (no carousels), the
+  // newest of the reader's own first, then the featured post, then the feed.
+  const gridEntries = useMemo<MixedGridEntry[]>(() => {
+    if (viewMode !== 'grid') return [];
+    const entries: MixedGridEntry[] = [];
+    const seen = new Set<string>();
+    const add = (item: FeedItemType, optimistic = false) => {
+      if (item.type !== 'post' && item.type !== 'video' && item.type !== 'image') return;
+      const key = `${item.type}-${(item.data as { id: string }).id}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      entries.push({ key, type: item.type, data: item.data, isOptimistic: optimistic || undefined });
+    };
+    visibleOptimisticPosts.forEach((op) => add({ type: op.type, data: op.data as any } as FeedItemType, true));
+    if (pinnedItem) add(pinnedItem);
+    listedItems.forEach((item) => add(item));
+    return entries;
+  }, [viewMode, visibleOptimisticPosts, pinnedItem, listedItems]);
+
   // Desktop can show a row of cards. On narrow screens let viewport
   // observation mount the next cards after the first one commits.
   const eagerCardCount = useIsDesktopViewport() ? 3 : 1;
@@ -1913,6 +1948,23 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
     // A boosted card marks itself (lit corner bolt, "Boosted" in the time row).
     const boosted = (section === 'pinned' && isBoosted)
       || (index >= 0 && queuedBoostIds.includes(String((item.data as any)?.id)));
+    // List view: a video-site cell (thumbnail, title, one meta line). No post
+    // frame: canvas themes give it a thin pane in feed-view.css, the rest none.
+    if (viewMode === 'list' && item.type !== 'ad') {
+      return (
+        <WindowedFeedItem
+          key={`list-${key}`}
+          data-feed-list-item=""
+          data-feed-token-id={frameProps['data-feed-token-id']}
+          eager={index < eagerCardCount} estimatedHeight={LIST_CARD_ESTIMATE}
+          vanishOnDislike={(item.data as any)?.id}
+        >
+          <Suspense fallback={<div className="aspect-video w-full" />}>
+            <FeedListCard entry={item as FeedListItem} eager={index < 3} />
+          </Suspense>
+        </WindowedFeedItem>
+      );
+    }
     return (
       <WindowedFeedItem
         key={key}
@@ -1968,6 +2020,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
   }, [isCollapsed]);
 
   const renderMasonryGrid = (nodes: ReactNode[], feedItems?: FeedItemType[], padEnd = false, beforeShorts = false, afterShorts = false) => {
+    if (viewMode === 'list') return <div data-feed-view-list-grid="">{nodes}</div>;
     if (colCount <= 1) {
       return <div className="space-y-3" data-feed-before-shorts={beforeShorts ? '' : undefined} data-feed-after-shorts={afterShorts ? '' : undefined}>{nodes}</div>;
     }
@@ -2005,11 +2058,20 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
     const segments: Segment[] = [];
     let posts = 0;
     let start = 0;
+    // List view lays videos out in rows (feed-view.css): count shelves in rows
+    // and only place one after a full row, so no row is left half empty.
+    const rowUnit = viewMode === 'list' ? listCols : 1;
+    // The featured post opens the List grid as its first cell.
+    const pinnedInList = viewMode === 'list' && !!pinnedItem;
+    let cells = pinnedInList ? 1 : 0;
     listedItems.forEach((item, index) => {
+      cells++;
       if (item.type === 'ad') return;
       posts++;
+      if (rowUnit > 1 && cells % rowUnit !== 0) return;
+      const slot = rowUnit > 1 ? cells / rowUnit : posts;
       const inserts: ReactElement[] = [];
-      const batchIndex = homeReelBatchIndex(posts, colCount, organicCount);
+      const batchIndex = homeReelBatchIndex(slot, colCount, Math.ceil(organicCount / rowUnit));
       const batch = batchIndex >= 0 ? shortsBatches[batchIndex] : undefined;
       const hasShorts = !!batch?.length && !isKidsMode;
       if (!isKidsMode) {
@@ -2020,11 +2082,11 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
           </div>,
         );
         // Keep other inserts at least two posts away from a Shorts boundary.
-        if (posts === homeSuggestedAfter(colCount) && isAuthenticated) inserts.push(<MobileWhoToFollowCarousel key="who-to-follow" />);
-        if (posts === RADIO_INSERT_AFTER && radioStations.length) inserts.push(
+        if (slot === homeSuggestedAfter(colCount) && isAuthenticated) inserts.push(<MobileWhoToFollowCarousel key="who-to-follow" />);
+        if (slot === RADIO_INSERT_AFTER && radioStations.length) inserts.push(
           <RadioCarouselSection key="radio" stations={radioStations} />,
         );
-        if (posts === LIVE_INSERT_AFTER && liveNowStreams.length) inserts.push(
+        if (slot === LIVE_INSERT_AFTER && liveNowStreams.length) inserts.push(
           <div key="live-now" className="space-y-2">
             <div className="flex items-center gap-2 px-1">
               {liveNowStreams.some(stream => stream.isLive) && <span data-live-pulse className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />}
@@ -2037,8 +2099,8 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
             </SwipeableCarousel>
           </div>,
         );
-        if (posts === NEW_MEMBERS_INSERT_AFTER) inserts.push(<NewMembersCarousel key="new-members" />);
-        if (posts === LEADERBOARD_INSERT_AFTER) inserts.push(<LeaderboardCarousel key="leaderboard" />);
+        if (slot === NEW_MEMBERS_INSERT_AFTER) inserts.push(<NewMembersCarousel key="new-members" />);
+        if (slot === LEADERBOARD_INSERT_AFTER) inserts.push(<LeaderboardCarousel key="leaderboard" />);
       }
       if (inserts.length) {
         segments.push({ items: listedItems.slice(start, index + 1), start, inserts, shorts: hasShorts });
@@ -2049,7 +2111,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
     const renderInsert = (node: ReactElement) => {
       const height = insertEstimate(String(node.key));
       return (
-        <WindowedFeedItem key={node.key} className="my-3" estimatedHeight={height}>
+        <WindowedFeedItem key={node.key} className="my-3 col-span-full" estimatedHeight={height}>
           <Suspense fallback={<div aria-hidden="true" style={{ height }} />}>{node}</Suspense>
         </WindowedFeedItem>
       );
@@ -2060,9 +2122,12 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
     // after it, so React rebuilt those cards from scratch: an open comments
     // sheet vanished with its card, and the windowed cards came back at their
     // estimated heights, throwing the reader thousands of pixels up the feed.
-    if (colCount <= 1) {
+    if (colCount <= 1 || viewMode === 'list') {
       return (
-        <div className="mb-3 space-y-3">
+        // List view: one flowing grid, one video a row on phones and up to
+        // four on desktop, like a video site (feed-view.css).
+        <div data-feed-view-list-grid={viewMode === 'list' ? '' : undefined} className={viewMode === 'list' ? 'mb-3' : 'mb-3 space-y-3'}>
+          {pinnedInList && renderFeedItem(pinnedItem!, 0, 'pinned')}
           {segments.flatMap((segment, index) => [
             ...segment.items.map((item, offset) => renderFeedItem(item, segment.start + offset, 'feed',
               segment.shorts && offset === segment.items.length - 1,
@@ -2249,9 +2314,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
 
       <HomeShortcuts />
       {!showFilterLoader && <StoryShelf showCreateAboveActivity={theme === 'immersive'} />}
-      {showFilterLoader ? (
-        <FeedFilterLoader />
-      ) : (isLoadingState || isAutoRetrying) ? (
+      {(showFilterLoader || isLoadingState || isAutoRetrying) ? (
         <FeedCardSkeletonList count={6} columns={colCount} />
       ) : (
         <>
@@ -2284,6 +2347,13 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
             <EmptyState isFollowing={selectedSort.value === 'following'} failed={isError || retriesExhausted} onRetry={refetch} />
           ) : (
             <div key={`${selectedSort.value}-${selectedDate.value}-${selectedPostType}`}>
+              {viewMode === 'grid' ? (
+                <Suspense fallback={<FeedCardSkeletonList count={3} columns={colCount} />}>
+                  <div data-feed-view-grid="home" data-cols={colCount > 1 ? '5' : '3'} className="mb-3">
+                    <ProfileMixedGrid entries={gridEntries} />
+                  </div>
+                </Suspense>
+              ) : (<>
               {/* Render optimistic posts */}
               {visibleOptimisticPosts.length > 0 && (
                 <div ref={optimisticSlotRef} className="mb-3">
@@ -2295,7 +2365,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
               )}
               
               {/* Render the featured post — pinned by link, or boosted */}
-              {pinnedItem && (
+              {pinnedItem && viewMode !== 'list' && (
                 <div className="mb-3">
                   {renderMasonryGrid([renderFeedItem(pinnedItem, 0, 'pinned')], [pinnedItem])}
                 </div>
@@ -2303,6 +2373,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
               
               {/* Rest of the feed */}
               {renderFeedWithShorts()}
+              </>)}
               
               {/* Infinite scroll loader */}
               <div

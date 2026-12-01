@@ -18,7 +18,7 @@ export const MagicLinkEmail = ({ confirmationUrl, token }: MagicLinkEmailProps) 
   >
     <Title>Log in to Riftn</Title>
     <Lede>Enter this code in the app to finish logging in.</Lede>
-    {token ? <Code value={token} hint="TAP AND HOLD TO COPY · EXPIRES SHORTLY" /> : null}
+    {token ? <Code value={token} hint="DOUBLE-CLICK OR HOLD TO COPY · EXPIRES SHORTLY" /> : null}
     <Action href={confirmationUrl}>Log in with one tap</Action>
     <Fine>The link works once, in this device's browser.</Fine>
   </BroadcastShell>

@@ -26,7 +26,8 @@ import Languages from "@/components/ui/cut-icons/language";
 import { supabase } from '@/integrations/supabase/client';
 import { autoTranslateEnabled, setAutoTranslateEnabled, subscribeAutoTranslate } from '@/lib/auto-translate-setting';
 import { chatLineIsForeign, chatLineLanguage, chatLineMatchesLanguage } from '@/lib/chat-language-hint';
-import { getReadLanguages, isReadLanguage, subscribeReadLanguages } from '@/lib/read-languages';
+import { noteSpeakerLanguage, speakerLanguage, speakerLanguagesVersion, subscribeSpeakerLanguages } from '@/lib/chat-speaker-language';
+import { baseLanguage, getReadLanguages, isReadLanguage, subscribeReadLanguages } from '@/lib/read-languages';
 import { takeAutoTranslateSlot } from '@/lib/auto-translate-budget';
 import { useUserLanguage, LANGUAGE_NAMES } from '@/hooks/use-user-language';
 import { recordTickerSearch } from '@/lib/ticker-search-tracker';
@@ -905,6 +906,20 @@ const MIN_TEXT_LENGTH_FOR_DETECTION = 15;
 // written). The translate control stays either way.
 const MIN_CHAT_LETTERS_FOR_AUTO = 4;
 
+/**
+ * A short chat line from someone who writes in another language: translate it
+ * with their other lines, unless it plainly reads as the reader's own.
+ */
+export function followsSpeakerLanguage(text: string, speakerLang: string | null, readerLang: string): boolean {
+  if (!speakerLang || isOwnLanguage(speakerLang, readerLang)) return false;
+  const words = text
+    .replace(/https?:\/\/\S+|www\.\S+/gi, ' ')
+    .replace(/[@#$][\p{L}\p{N}_.-]+/gu, ' ');
+  if ((words.match(/\p{L}/gu)?.length ?? 0) < MIN_CHAT_LETTERS_FOR_AUTO) return false;
+  if (isOwnLanguage(guessTextLanguage(text), readerLang)) return false;
+  return !chatLineMatchesLanguage(text, readerLang);
+}
+
 function skipsAutoTranslate(text: string, chat = false, readerLang = 'en'): boolean {
   const ownScript = !!detectNonLatinScript(text);
   if (!chat) return !ownScript && text.trim().length < MIN_TEXT_LENGTH_FOR_DETECTION;
@@ -993,6 +1008,12 @@ export function looksLikeReaderLanguage(text: string, readerLang: string): boole
  * say. Used to skip "Languages I read" without asking the server, and to offer
  * Translate under a reply that is not in the reader's language.
  */
+/** True when a guessed language is the reader's own (base codes compared). */
+export function isOwnLanguage(lang: string | null | undefined, readerLang: string): boolean {
+  if (!lang || ['auto', 'und', 'unknown'].includes(lang)) return false;
+  return baseLanguage(lang) === baseLanguage(readerLang);
+}
+
 export function guessTextLanguage(text: string): string | null {
   const script = detectNonLatinScript(text);
   if (script) return isLatinText(text) ? null : script;
@@ -1087,6 +1108,11 @@ export function useTranslation(
   nearRef?: RefObject<Element>,
   /** Public text (post, comment, bio) may reach a training tier; chats never. */
   publicContent = false,
+  /**
+   * Chat only: who wrote the line (their address). Once one of their lines
+   * shows the language they write in, their short lines translate too.
+   */
+  speaker?: string | null,
 ) {
   const { t: _copy } = _useCopy();
   const { language: userLang } = useUserLanguage();
@@ -1101,6 +1127,10 @@ export function useTranslation(
   const [error, setError] = useState<string | null>(null);
   const readLanguages = useSyncExternalStore(subscribeReadLanguages, getReadLanguages);
   const guessedLang = useMemo(() => guessTextLanguage(text), [text]);
+  // Re-read when any sender's language is learned, so a line skipped as too
+  // short to tell gets another look once its sender's other lines have spoken.
+  useSyncExternalStore(subscribeSpeakerLanguages, speakerLanguagesVersion);
+  const speakerLang = speaker ? speakerLanguage(speaker) : null;
 
   // Whether a request is out, tracked in a ref rather than read off `isLoading`.
   //
@@ -1181,8 +1211,10 @@ export function useTranslation(
         setError(null);
         setSourceLang(cached.sourceLang);
         setHeardLang(heard);
-        // Auto-translate leaves a language the reader reads as written.
-        if (silent && isReadLanguage(heard)) return;
+        if (isChat && heard && !isOwnLanguage(heard, targetLang)) noteSpeakerLanguage(speaker, heard);
+        // Auto-translate leaves a language the reader reads as written, and
+        // never rewrites text already in the reader's own language.
+        if (silent && (isReadLanguage(heard) || isOwnLanguage(heard, targetLang))) return;
         setTranslatedText(cached.translated);
         setIsTranslated(true);
         return;
@@ -1242,9 +1274,10 @@ export function useTranslation(
       if (!current()) return;
       setSourceLang(detected);
       setHeardLang(heard);
+      if (isChat && heard && !isOwnLanguage(heard, targetLang)) noteSpeakerLanguage(speaker, heard);
       // A language on the reader's "Languages I read" list stays as written
       // unless they ask. The translation is kept, so asking is instant.
-      if (silent && isReadLanguage(heard)) return;
+      if (silent && (isReadLanguage(heard) || isOwnLanguage(heard, targetLang))) return;
       setTranslatedText(translated);
       setIsTranslated(true);
     } catch (err) {
@@ -1258,7 +1291,7 @@ export function useTranslation(
         setIsLoading(false);
       }
     }
-  }, [text, userLang, publicContent, isChat, _copy]);
+  }, [text, userLang, publicContent, isChat, speaker, _copy]);
 
   const handleTranslate = useCallback(() => runTranslate(false), [runTranslate]);
   const handleTranslateSilently = useCallback(() => runTranslate(true), [runTranslate]);
@@ -1297,6 +1330,13 @@ export function useTranslation(
   const translateRef = useRef(runTranslate);
   useEffect(() => { translateRef.current = runTranslate; }, [runTranslate]);
 
+  // A chat line whose own words name a language other than the reader's
+  // tells us what its sender writes in, before any request goes out.
+  useEffect(() => {
+    if (auto !== 'chat' || !speaker || !guessedLang || isOwnLanguage(guessedLang, userLang)) return;
+    noteSpeakerLanguage(speaker, guessedLang);
+  }, [auto, speaker, guessedLang, userLang]);
+
   useEffect(() => {
     if (!auto) return;
     if (!autoEnabled) return;
@@ -1305,7 +1345,11 @@ export function useTranslation(
     // language, so auto-translating it is as likely wrong as right — and it is
     // the exact shape of query that pulls junk out of a shared translation
     // memory. The translate control stays; only the unasked-for pass skips.
-    if (skipsAutoTranslate(text, auto === 'chat', userLang)) return;
+    // The exception: its sender's other lines already showed they write in
+    // another language, so this one goes with them (two lines in a row both
+    // translate, not just the one long enough to tell).
+    if (skipsAutoTranslate(text, auto === 'chat', userLang)
+      && !(auto === 'chat' && followsSpeakerLanguage(text, speakerLang, userLang))) return;
 
     const key = `${text}-${userLang}`;
     if (autoDoneRef.current === key) return;
@@ -1313,6 +1357,14 @@ export function useTranslation(
     // Written in a language the reader reads ("Languages I read"): leave it.
     // Not marked done, so taking the language off the list translates it.
     if (readLanguages.length && isReadLanguage(guessedLang)) return;
+
+    // Plainly written in the reader's own language (Turkish for a Turkish
+    // reader): leave it exactly as written. Sending it would only invite the
+    // translator to reword it.
+    if (isOwnLanguage(guessedLang, userLang)) {
+      autoDoneRef.current = key;
+      return;
+    }
 
     // Already in the reader's language: nothing to ask the server.
     if (looksLikeReaderLanguage(text, userLang)) {
@@ -1343,7 +1395,7 @@ export function useTranslation(
       autoDoneRef.current = key;
       return translateRef.current(true);
     });
-  }, [text, userLang, isTooShort, auto, autoEnabled, nearScreen, nearRef, readLanguages, guessedLang]);
+  }, [text, userLang, isTooShort, auto, autoEnabled, nearScreen, nearRef, readLanguages, guessedLang, speakerLang]);
 
   // "Don't translate <language>" (or the settings list) took this line's
   // language: every line on screen in it goes back to the original at once.

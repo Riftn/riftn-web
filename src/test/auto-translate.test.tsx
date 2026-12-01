@@ -145,8 +145,17 @@ describe('auto-translate', () => {
   });
 
   it('translates a short caption shared with the mobile regression', async () => {
-    await renderTranslatable('Buenos dias amigos');
+    await renderTranslatable('Bom dia pessoal');
     await waitFor(() => expect(invoke).toHaveBeenCalledTimes(1));
+  });
+
+  it('leaves text plainly in the reader\'s own language as written', async () => {
+    localStorage.setItem('user-preferred-language', 'tr');
+    const text = 'Bugün yeni özellikleri deniyoruz, herkese teşekkürler';
+    await renderTranslatable(text);
+    await new Promise(resolve => setTimeout(resolve, 50));
+    expect(invoke).not.toHaveBeenCalled();
+    expect(screen.getByText(text)).toBeInTheDocument();
   });
 
   it('asks for Traditional Chinese when the source already uses Han characters', async () => {
@@ -273,6 +282,33 @@ describe('auto-translate', () => {
     await waitFor(() => expect(invoke).toHaveBeenCalled());
     // Chat is private unless the call site marks it public.
     expect(invoke).toHaveBeenCalledWith('translate-text', { body: { text: LINE, targetLang: 'es', purpose: 'chat' } });
+  });
+
+  it('translates every line in a burst once one of them shows the sender writes another language', async () => {
+    localStorage.setItem('user-preferred-language', 'en');
+    // Turkish on its own words, then a line too short to tell by itself.
+    const FIRST = 'merhaba nasılsın kardeşim';
+    const SECOND = 'yarın geliyorum';
+    invoke.mockResolvedValue({ data: { translatedText: 'hello', detectedLanguage: { language: 'tr' } }, error: null });
+    const { useTranslation } = await import('@/components/app/TranslatableText');
+    // The short line from someone else stays as typed.
+    renderHook(() => useTranslation(SECOND, 'chat', undefined, false, '0xother'));
+    renderHook(() => useTranslation(FIRST, 'chat', undefined, false, '0xsender'));
+    renderHook(() => useTranslation(SECOND, 'chat', undefined, false, '0xsender'));
+
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith('translate-text', { body: { text: SECOND, targetLang: 'en', purpose: 'chat' } }));
+    expect(invoke).toHaveBeenCalledWith('translate-text', { body: { text: FIRST, targetLang: 'en', purpose: 'chat' } });
+    // One request per text: the other sender's copy of the short line shares it.
+    expect(invoke).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not follow a sender's language into a line plainly in the reader's own", async () => {
+    localStorage.setItem('user-preferred-language', 'en');
+    const { followsSpeakerLanguage } = await import('@/components/app/TranslatableText');
+    expect(followsSpeakerLanguage('yarın geliyorum', 'tr', 'en')).toBe(true);
+    expect(followsSpeakerLanguage('see you at the gym tomorrow', 'tr', 'en')).toBe(false);
+    expect(followsSpeakerLanguage('ok', 'tr', 'en')).toBe(false);
+    expect(followsSpeakerLanguage('yarın geliyorum', 'en', 'en')).toBe(false);
   });
 
   it('leaves a chat line with almost no letters alone', async () => {

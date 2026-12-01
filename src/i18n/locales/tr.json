@@ -1,4 +1,14 @@
 {
+  "feedView": {
+    "label": "Görünüm",
+    "posts": "Gönderiler",
+    "list": "Liste",
+    "grid": "Izgara",
+    "views": "{{views}} görüntüleme",
+    "live": "CANLI",
+    "more": "Diğer seçenekler",
+    "untitled": "Gönderi"
+  },
   "debates": {
     "title": "Tartışmalar",
     "metaTitle": "Tartışmalar: karşı tarafı savunacak birini bul | Riftn",
@@ -3124,7 +3134,12 @@
     },
     "earlySupporter": {
       "chip": "Erken destekçi",
-      "title": "Erken destekçi: {{value}} isteği yayında"
+      "title": "Erken destekçi: {{value}} isteği yayında",
+      "top": "En iyi geliştiriciler",
+      "shipped": "{{value}} yayında",
+      "place1": "1.",
+      "place2": "2.",
+      "place3": "3."
     },
     "voiceHold": "Konuşmak için basılı tut",
     "voiceLetGo": "Eklemek için bırak",
@@ -24311,6 +24326,17 @@
     },
     "chatToday": "Bugünkü sohbet atıştırmalıkları: {{cap}} içinde {{done}}"
   },
+  "dmTranslateTo": {
+    "short": "Diller",
+    "menu": "Şu dile çevir…",
+    "title": "Şu dile çevir",
+    "search": "Dil ara",
+    "suggested": "Önerilen",
+    "all": "Tüm diller",
+    "none": "Dil bulunamadı",
+    "already": "Zaten {{language}}",
+    "yours": "Senin dilin"
+  },
   "dmTranslateOut": {
     "showMine": "Yazdığımı göster",
     "showTheirs": "Onların gördüğünü göster",
@@ -24332,6 +24358,48 @@
     "open": "Sohbeti aç",
     "encrypted": "Şifreli mesaj",
     "sentAttachment": "Bir ek gönderdi"
+  },
+  "fanBadge": {
+    "title": "Taraftar rozeti",
+    "about": "Takımının renkleri ve ülken, yalnızca RIFT stake edenlere özel. Kulüp adı ya da arma yok.",
+    "mainColour": "Ana renk",
+    "secondColour": "İkinci renk",
+    "pattern": "Desen",
+    "country": "Ülke",
+    "error": "Kaydedilemedi. Tekrar dene.",
+    "checking": "Stake durumun kontrol ediliyor…",
+    "removing": "Kaldırılıyor…",
+    "remove": "Kaldır",
+    "saving": "Kaydediliyor…",
+    "saved": "Kaydedildi",
+    "save": "Rozeti kaydet",
+    "stakersOnly": "Taraftar rozetini yalnızca RIFT stake edenler seçebilir.",
+    "stakeToUnlock": "Açmak için RIFT stake et",
+    "lockedHint": "Yalnızca RIFT stake edenlere",
+    "pickHint": "Takımının renklerini seç",
+    "patterns": {
+      "stripes": "Çubuklu",
+      "halves": "İki renk",
+      "hoops": "Yatay çizgili",
+      "sash": "Kuşaklı",
+      "plain": "Düz"
+    },
+    "colour": {
+      "red": "Kırmızı",
+      "maroon": "Bordo",
+      "orange": "Turuncu",
+      "yellow": "Sarı",
+      "gold": "Altın",
+      "green": "Yeşil",
+      "darkgreen": "Koyu yeşil",
+      "sky": "Açık mavi",
+      "blue": "Mavi",
+      "navy": "Lacivert",
+      "purple": "Mor",
+      "pink": "Pembe",
+      "black": "Siyah",
+      "white": "Beyaz"
+    }
   },
   "badgeMuseum": {
     "title": "Rozet Müzesi",

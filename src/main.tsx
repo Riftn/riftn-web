@@ -14,7 +14,6 @@ import "./lib/pwa-install"; // Catch the browser's one-time install offer for th
 import { installScrollFreezeWatchdog } from "./lib/scroll-freeze-watchdog";
 import { installOverlayClickGuard } from "./lib/overlay-click-guard";
 import { overlayRoot } from "./lib/overlay-root";
-import { installTapPendingLogo } from "./lib/tap-pending-logo";
 import { installFocusKeys } from "./lib/focus-keys";
 import { installScrollStopTap } from "./lib/scroll-stop-tap";
 import { installSupabaseInterceptor } from "./lib/supabase-interceptor";
@@ -214,7 +213,4 @@ document.addEventListener('touchstart', () => {}, { passive: true });
 // See lib/scroll-stop-tap.ts.
 installScrollStopTap();
 
-// Press a profile, post, link or Back and the logo is ready before the page
-// builds. See lib/tap-pending-logo.ts.
-installTapPendingLogo();
 installFocusKeys();

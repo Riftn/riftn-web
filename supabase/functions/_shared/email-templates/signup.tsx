@@ -22,7 +22,7 @@ export const SignupEmail = ({ recipient, confirmationUrl, token }: SignupEmailPr
       Enter this code in the app to finish creating your account
       {recipient ? ` for ${recipient}` : ''}.
     </Lede>
-    {token ? <Code value={token} hint="TAP AND HOLD TO COPY · EXPIRES SHORTLY" /> : null}
+    {token ? <Code value={token} hint="DOUBLE-CLICK OR HOLD TO COPY · EXPIRES SHORTLY" /> : null}
     <Action href={confirmationUrl}>Sign up with one tap</Action>
     <Fine>The link works once, in this device's browser.</Fine>
   </BroadcastShell>

@@ -203,13 +203,10 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-story-tile] {
     padding-inline-start: calc(var(--st-face-inset) - 1px);
     gap: calc(6px + var(--st-ring-spread));
   }
-  [data-story-tile][data-kind='create'] { width: var(--st-pill-height); }
-  [data-story-tile][data-kind='create'] [data-create-key] {
-    width: 100%;
-    height: 100%;
-    border-radius: inherit;
-  }
-  [data-story-tile][data-kind='create'] [data-create-key] svg { width: 24px; height: 24px; }
+  /* Same size as the faces inside the pills next to it, not the whole pill
+     (Requests ba1ad605). */
+  [data-story-tile][data-kind='create'] { width: var(--st-ring-size); padding: 0; }
+  [data-story-tile][data-kind='create'] [data-create-key] svg { width: 18px; height: 18px; }
 }
 
 /* Your own Moment while it posts. */
