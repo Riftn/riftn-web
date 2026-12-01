@@ -13,6 +13,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useUserLanguage } from '@/hooks/use-user-language';
 import { translateTarget } from '@/hooks/use-compose-translate';
+import { pushRecentTarget } from '@/lib/translate-targets';
 
 const HAS_LETTERS = /\p{L}/u;
 const TIMEOUT_MS = 8000;
@@ -34,6 +35,13 @@ async function ask(text: string, lang: string): Promise<Answer> {
   if (!out) return null;
   if (data.sameLanguage === true || sameWords(out, text)) return 'same';
   return { text: out, lang };
+}
+
+/** Any chat line into a language you picked ("Translate to…"). Private, like the rest. */
+export async function translateLineTo(text: string, lang: string): Promise<Answer> {
+  const typed = text.trim();
+  if (!typed || !HAS_LETTERS.test(typed)) return 'same';
+  return ask(typed, lang);
 }
 
 /** Your line in your language, or in your composer language when it already reads in yours. */
@@ -93,6 +101,65 @@ export function useOwnLineTranslate(text: string, enabled: boolean) {
     lang: result?.lang ?? null,
     isLoading: busy,
     translate,
+    showOriginal,
+  };
+}
+
+/**
+ * "Translate to…" on any chat line, yours or theirs: the language comes from
+ * the picker. Each language asked for is kept, so going back to one is instant.
+ */
+export function usePickedTranslate(text: string, languageLabel: (code: string) => string) {
+  const { t } = useI18n();
+  const { language } = useUserLanguage();
+  const [lang, setLang] = useState<string | null>(null);
+  const [shown, setShown] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const answers = useRef(new Map<string, string>());
+  const generation = useRef(0);
+
+  useEffect(() => {
+    generation.current += 1;
+    answers.current.clear();
+    setLang(null);
+    setShown(false);
+    setBusy(false);
+  }, [text]);
+
+  const translateTo = useCallback(async (code: string) => {
+    pushRecentTarget(code);
+    const known = answers.current.get(code);
+    if (known) { setLang(code); setShown(true); return; }
+    const mine = ++generation.current;
+    setBusy(true);
+    try {
+      const answer = await translateLineTo(text, code);
+      if (mine !== generation.current) return;
+      if (answer === 'same') {
+        toast(t('dmTranslateTo.already', { defaultValue: 'Already in {{language}}', language: languageLabel(code) }));
+      } else if (!answer) {
+        toast.error(t('copy.037091068590', { defaultValue: 'Translation failed' }));
+      } else {
+        answers.current.set(code, answer.text);
+        setLang(code);
+        setShown(true);
+      }
+    } catch {
+      if (mine === generation.current) toast.error(t('copy.037091068590', { defaultValue: 'Translation failed' }));
+    } finally {
+      if (mine === generation.current) setBusy(false);
+    }
+  }, [text, t, languageLabel]);
+
+  const showOriginal = useCallback(() => setShown(false), []);
+
+  return {
+    readerLang: language,
+    isTranslated: shown && !!lang && answers.current.has(lang),
+    translatedText: lang ? answers.current.get(lang) ?? '' : '',
+    lang: shown ? lang : null,
+    isLoading: busy,
+    translateTo,
     showOriginal,
   };
 }
