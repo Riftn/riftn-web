@@ -156,6 +156,11 @@ const SHARE_IMAGE = `${APP_URL}/og/riftn-share.png`;
 const GOOGLE_SITE_VERIFICATION = 'fCbsM2lCr6JdQuMh1uHAHwzbLC1OoXzvK-VKFnkbZnQ';
 
 
+// The Riftn TV app's APK (GitHub release asset, newest build) and the short
+// addresses people type on a TV remote to get it. Matches src/lib/tv-app.ts.
+export const TV_APK_URL = 'https://github.com/Riftn/riftn-tv/releases/latest/download/riftn-tv.apk';
+const TV_APK_SHORT_LINKS = new Set(['/tvapk', '/tv-apk', '/tv/apk']);
+
 // Per-route share cards, rendered from the banner kit into public/og/ and
 // served by the ASSETS binding. Key = the canonical route path without its
 // leading slash; 'home' and 'fallback' are the two pages with no route of
@@ -178,7 +183,7 @@ const OG_CARD_ROUTES = new Set([
   'connect', 'connect/chatgpt', 'connect/claude', 'communities',
   'stages', 'guide', 'build', 'pricing', 'depin',
   'builder', 'creator', 'editor', 'prompt', 'work',
-  'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates',
+  'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates', 'tv-app',
   'top-100', 'music', 'tv', 'cinema',
   'glossary', 'bridge', 'agents', 'assistant',
   'creators', 'jobs', 'apk', 'admin-manual',
@@ -1815,6 +1820,33 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
     bodyHtml: `<p>Every debate is a topic with two sides, and each side shows the faces of the people ready to argue it. Put yourself on a side, or tap someone on the other side to challenge them. When they accept, a Stage is set up with you both as speakers, straight away or at a time you pick.</p>
 <p>Each debate sets its own rules: a moderator to run it and keep time, a time limit, and audience votes on who won. Anyone can start a debate, and every debate has its own link to share.</p>
 <p><a href="${APP_URL}/debates">See the debates</a> or <a href="${APP_URL}/stages">see live Stages</a>.</p>`,
+  },
+  // The Riftn TV app (Android TV, Google TV, Fire TV) and how to install it.
+  // Copy mirrors en.json tvAppPage, which TvAppPage.tsx renders. The APK link
+  // is written out (not TV_APK_URL): build-public-locales evaluates this table
+  // on its own.
+  'tv-app': {
+    title: 'Riftn TV app for Android TV, Google TV and Fire TV | Riftn',
+    description: 'Watch Riftn videos, lives, Stages and free TV channels on your television. Get the Riftn TV app for Android TV, Google TV and Fire TV in three steps.',
+    heading: 'Riftn on your TV',
+    jsonLdExtra: {
+      significantLink: 'https://github.com/Riftn/riftn-tv/releases/latest/download/riftn-tv.apk',
+      about: { '@type': 'Thing', name: 'Riftn TV for Android TV, Google TV and Fire TV' },
+    },
+    bodyHtml: `<p>Videos, Shorts, lives with chat, Stages and hundreds of free TV channels, made for your remote. No account needed to watch.</p>
+<p><a href="https://github.com/Riftn/riftn-tv/releases/latest/download/riftn-tv.apk">Download the Riftn TV APK</a> for Android TV, Google TV and Fire TV.</p>
+<h2>Install in 3 steps</h2>
+<ol><li>Get the Downloader app by AFTVnews from your TV's app store. It's free.</li>
+<li>Let Downloader install apps. On Fire TV: Settings, My Fire TV, Developer options, Install unknown apps. On Google TV and Android TV: Settings, Apps, Security &amp; restrictions, Unknown sources.</li>
+<li>Open Downloader, type riftn.com/tvapk and press Go. Choose Install, then Open.</li></ol>
+<h2>Sign in with your phone</h2>
+<p>You can watch without an account. To follow, like and save, choose Sign in on the TV and enter the code it shows at <a href="${APP_URL}/link">riftn.com/link</a>.</p>
+<h2>Questions</h2>
+<h3>Is it on Google Play or Apple TV?</h3>
+<p>Not yet. For now it installs from our own download on Android TV, Google TV and Fire TV. Apple TV is planned.</p>
+<h3>My TV isn't Android. Can I still watch?</h3>
+<p>Yes. Open <a href="${APP_URL}/tv">riftn.com/tv</a> in your TV's web browser for a light version made for remotes.</p>
+<p>Want Riftn on your phone or computer? <a href="${APP_URL}/apk">Get the Riftn app</a>.</p>`,
   },
   'leaderboard': {
     title: 'Leaderboard: Top Creators & Earners',
@@ -7572,6 +7604,12 @@ async function handleRequest(request, env, ctx) {
   // since canonicalizePath collapses /app/radio onto /radio.
   const spaTarget = SPA_REDIRECTS[trimmedPath.toLowerCase()];
   if (spaTarget) return redirect301(`${APP_URL}${spaTarget}`);
+
+  // Short links typed into the Downloader app on a TV, straight to the newest
+  // TV APK. 302, not 301: the target is "latest", so nothing may cache it.
+  if (TV_APK_SHORT_LINKS.has(trimmedPath.toLowerCase())) {
+    return guard(new Response(null, { status: 302, headers: { Location: TV_APK_URL, 'Cache-Control': 'no-store' } }));
+  }
 
   // The Build board has lived at /features and /requests (and their /app
   // twins). It is /build now; every older address 301s there with its query

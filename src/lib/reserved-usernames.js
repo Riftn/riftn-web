@@ -46,7 +46,7 @@ export const ROUTE_SEGMENTS = [
   'maintenance', 'mcp', 'mobile-preview', 'music', 'newpost', 'overlay', 'packs', 'posts', 'premium', 'pricing',
   'prompt', 'r',
   'radio', 'raffle', 'requests', 'shorts', 'stage', 'stages', 'stake', 'stats', 'stream', 'top-100',
-  'tv',
+  'tv', 'tv-app', 'tvapk', 'tv-apk',
   'accounts', 'usernames', 'nfts', 'videos', 'images', 'work', 'yt-dlp', 'playcoins', 'week',
 
   // --- /app children. Not top-level routes, but the worker canonicalises

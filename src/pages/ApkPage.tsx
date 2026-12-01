@@ -21,6 +21,8 @@ import {
   subscribeInstall,
 } from "@/lib/pwa-install";
 import { cn } from "@/lib/utils";
+import { TV_APP_PAGE } from "@/lib/tv-app";
+import { TV_APP_COPY } from "@/lib/tv-app-copy";
 import riftnWordmark from "@/assets/riftn-wordmark-flat-white.png";
 
 const PAGE_URL = "https://riftn.com/apk";
@@ -310,6 +312,13 @@ export default function ApkPage() {
       >
         <ArrowLeft className="h-4 w-4" />
         {t("apk.back")}
+      </Link>
+
+      <Link
+        to={TV_APP_PAGE}
+        className="absolute right-4 top-4 z-20 text-xs text-white/50 transition-colors hover:text-white sm:right-6 sm:top-6 sm:text-sm"
+      >
+        {t("tvAppPage.apkLink", { defaultValue: TV_APP_COPY.apkLink })}
       </Link>
 
       {/* Every vertical gap and the headline itself are clamped against vh, not
