@@ -12,7 +12,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  * @module components/app/feeds/VideosFeed
  */
 
-import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import { useState, useMemo, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
 import { toast } from 'sonner';
 import { useTranslation as useI18n } from 'react-i18next';
@@ -39,6 +39,11 @@ import { VideoCard } from '@/components/app/cards/VideoCard';
 import { ShortsReel } from '@/components/app/cards/ShortsReel';
 import { uniqueShortsCreators } from '@/lib/shorts-rotation';
 import { AutoplayVideo } from '@/components/app/AutoplayVideo';
+import { FeedViewSwitch } from '@/components/app/feeds/FeedViewSwitch';
+import { useFeedViewMode } from '@/lib/feed-view-mode';
+// List and Grid views (lib/feed-view-mode): only loaded once a reader picks one.
+const FeedListCard = lazy(() => import('@/components/app/feeds/FeedListCard').then((m) => ({ default: m.FeedListCard })));
+const ProfileMixedGrid = lazy(() => import('@/components/app/profile/ProfileMixedGrid').then((m) => ({ default: m.ProfileMixedGrid })));
 
 import { useUnifiedFeed, mapToVideoItem, type UnifiedFeedParams, type UnifiedFeedItem } from '@/hooks/use-unified-feed';
 import { useAuth } from '@/contexts/AuthContext';
@@ -448,6 +453,8 @@ function CategoryFilterSection({
 // ============================================================================
 
 export function VideosFeed({ showFilters = false, refreshKey = 0, searchQuery = '' }: VideosFeedProps) {
+  // Posts, List or Grid (lib/feed-view-mode), picked in the View row.
+  const viewMode = useFeedViewMode('videos');
   const { t: _copy } = _useCopy();
   const navigate = useNavigate();
   const { t } = useI18n();
@@ -749,7 +756,8 @@ export function VideosFeed({ showFilters = false, refreshKey = 0, searchQuery = 
 
     observer.observe(loaderRef.current);
     return () => observer.disconnect();
-  }, [hasNextPage, fetchNextPage]);
+    // viewMode: Grid draws its own loader row, so watch the one now on screen.
+  }, [hasNextPage, fetchNextPage, viewMode]);
 
   // Reset client-side filters to defaults
   const clearFilters = () => {
@@ -858,6 +866,8 @@ export function VideosFeed({ showFilters = false, refreshKey = 0, searchQuery = 
 
 
 
+      {!searchQuery && <FeedViewSwitch tab="videos" />}
+
       {/* Video Grid, filter loader or Empty State. The loader sits BELOW the
           filter panel, not in place of the whole feed, so the chips the user is
           working with stay on screen and clickable while the request runs. */}
@@ -871,9 +881,28 @@ export function VideosFeed({ showFilters = false, refreshKey = 0, searchQuery = 
         <EmptyState />
       ) : videos.length === 0 && hasActiveFilters ? (
         <FilteredEmptyState />
+      ) : viewMode === 'grid' ? (
+        <div key={`grid-${selectedSort.value}-${selectedUploadDate.value}`}>
+          <Suspense fallback={<VideosFeedSkeleton />}>
+            <div data-feed-view-grid="videos" data-cols={isCollapsed ? '5' : '3'}>
+              <ProfileMixedGrid entries={videos.map((video) => ({ key: `video-${video.id}`, type: 'video' as const, data: video }))} />
+            </div>
+          </Suspense>
+          <div ref={loaderRef} className="py-4 flex justify-center">
+            {isFetchingNextPage && (
+              <div className="flex items-center gap-2 text-zinc-400">
+                <Loader2 className="w-5 h-5 animate-spin" />
+                <span className="text-sm">{t('common.loadingMore')}</span>
+              </div>
+            )}
+          </div>
+        </div>
       ) : (
         <div key={`${selectedSort.value}-${selectedUploadDate.value}`}>
-          <div className={cn("space-y-5", isCollapsed && "sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0")}>
+          <div className={viewMode === 'list'
+            // List view on a wide desktop column: two or three thumbnails a row.
+            ? cn("grid grid-cols-1 gap-3", isCollapsed ? "sm:grid-cols-2 xl:grid-cols-3" : "xl:grid-cols-2")
+            : cn("space-y-5", isCollapsed && "sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0")}>
             {/* Skip first 3 videos ONLY if featured row is shown (only for "Latest" sort), then insert carousels at intervals */}
             {(videos.length >= 3 && selectedSort.value === 'latest' ? videos.slice(3) : videos).map((video, index) => {
               const elements: React.ReactNode[] = [];
@@ -885,20 +914,26 @@ export function VideosFeed({ showFilters = false, refreshKey = 0, searchQuery = 
                   data-feed-item
                   data-feed-before-shorts={index === SHORTS_INSERT_AFTER - 1 && shorts.length > 0 ? '' : undefined}
                   data-feed-after-shorts={index === SHORTS_INSERT_AFTER && shorts.length > 0 ? '' : undefined}
-                  data-cinematic="video"
-                  data-cinematic-first={index === 0 ? '' : undefined}
+                  data-cinematic={viewMode === 'list' ? undefined : 'video'}
+                  data-cinematic-first={index === 0 && viewMode !== 'list' ? '' : undefined}
                   className="rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] p-3"
-                  eager={index < 3} estimatedHeight={520}
+                  eager={index < 3} estimatedHeight={viewMode === 'list' ? 330 : 520}
                   vanishOnDislike={video.id}
                 >
-                  <VideoCard video={video} />
+                  {viewMode === 'list' ? (
+                    <Suspense fallback={<div className="aspect-video w-full" />}>
+                      <FeedListCard entry={{ type: 'video', data: video }} eager={index < 3} />
+                    </Suspense>
+                  ) : (
+                    <VideoCard video={video} />
+                  )}
                 </WindowedFeedItem>
               );
               
               // Insert live categories carousel after 6 posts (index 5, since 0-indexed)
               if (index === LIVE_CATEGORIES_INSERT_AFTER - 1) {
                 elements.push(
-                  <div key="live-categories-carousel" className={cn(isCollapsed && "sm:col-span-2")}>
+                  <div key="live-categories-carousel" className={cn((isCollapsed || viewMode === 'list') && "col-span-full")}>
                     <LiveCategoriesCarousel />
                   </div>
                 );
@@ -906,7 +941,7 @@ export function VideosFeed({ showFilters = false, refreshKey = 0, searchQuery = 
               
               // Insert shorts carousel after 10 posts (index 9)
               if (index === SHORTS_INSERT_AFTER - 1 && shorts.length > 0) {
-                elements.push(<div key="shorts-carousel" className={cn(isCollapsed && "sm:col-span-2")}><ShortsReel shorts={shorts} pool={shortsPool}
+                elements.push(<div key="shorts-carousel" className={cn((isCollapsed || viewMode === 'list') && "col-span-full")}><ShortsReel shorts={shorts} pool={shortsPool}
                   onLoadMore={() => { if (!scrollFeed.isFetching) void scrollFeed.fetchNextPage(); }}
                   hasMore={!!scrollFeed.hasNextPage} isLoadingMore={scrollFeed.isFetchingNextPage} /></div>);
               }

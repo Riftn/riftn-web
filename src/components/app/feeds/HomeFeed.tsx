@@ -137,6 +137,12 @@ const RadioStationCard = lazy(() => import('@/components/app/radio/RadioStationC
 const MobileWhoToFollowCarousel = lazy(() => import('@/components/app/mobile/MobileWhoToFollowCarousel').then((m) => ({ default: m.MobileWhoToFollowCarousel })));
 const NewMembersCarousel = lazy(() => import('@/components/app/NewMembersCarousel').then((m) => ({ default: m.NewMembersCarousel })));
 const LeaderboardCarousel = lazy(() => import('@/components/app/feeds/LeaderboardCarousel'));
+// List and Grid views (lib/feed-view-mode): only loaded once a reader picks one.
+const FeedListCard = lazy(() => import('./FeedListCard').then((m) => ({ default: m.FeedListCard })));
+const ProfileMixedGrid = lazy(() => import('@/components/app/profile/ProfileMixedGrid').then((m) => ({ default: m.ProfileMixedGrid })));
+import { FeedViewSwitch } from './FeedViewSwitch';
+import { useFeedViewMode } from '@/lib/feed-view-mode';
+import type { MixedGridEntry } from '@/components/app/profile/ProfileMixedGrid';
 import {
   FEED_PRESETS_CHANGED_EVENT,
   deleteFeedPreset,
@@ -151,6 +157,10 @@ import { orderByInterests, useFeedInterests } from '@/lib/feed-interests';
 // ============================================================================
 // TYPES & CONSTANTS
 // ============================================================================
+
+/** A List card's height before it has measured: a 16:9 thumbnail plus two lines. */
+const LIST_CARD_ESTIMATE = 330;
+type FeedListItem = Extract<FeedItemType, { type: 'post' | 'video' | 'image' }>;
 
 type FeedItemType =
   | { type: 'post'; data: TextPost }
@@ -623,6 +633,8 @@ function nftToFeedItem(pinnedPost: any): FeedItemType {
 const FEED_RESUME_REFRESH_MS = 5 * 60_000;
 
 export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters = false, pinnedPostId, filtersPortalRef, chipsPortalRef }: HomeFeedProps) {
+  // Posts, List or Grid (lib/feed-view-mode), picked in the View row.
+  const viewMode = useFeedViewMode('home');
   const { t: _copy } = _useCopy();
   const navigate = useNavigate();
   const { t } = useI18n();
@@ -1862,6 +1874,25 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
   }, [landPending, optimisticIdsKey]);
   useEffect(() => onPostLandingBegin(() => { landPending(); }), [landPending]);
 
+  // Grid view: every post of the feed as one tile list (no carousels), the
+  // newest of the reader's own first, then the featured post, then the feed.
+  const gridEntries = useMemo<MixedGridEntry[]>(() => {
+    if (viewMode !== 'grid') return [];
+    const entries: MixedGridEntry[] = [];
+    const seen = new Set<string>();
+    const add = (item: FeedItemType, optimistic = false) => {
+      if (item.type !== 'post' && item.type !== 'video' && item.type !== 'image') return;
+      const key = `${item.type}-${(item.data as { id: string }).id}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      entries.push({ key, type: item.type, data: item.data, isOptimistic: optimistic || undefined });
+    };
+    visibleOptimisticPosts.forEach((op) => add({ type: op.type, data: op.data as any } as FeedItemType, true));
+    if (pinnedItem) add(pinnedItem);
+    listedItems.forEach((item) => add(item));
+    return entries;
+  }, [viewMode, visibleOptimisticPosts, pinnedItem, listedItems]);
+
   // Desktop can show a row of cards. On narrow screens let viewport
   // observation mount the next cards after the first one commits.
   const eagerCardCount = useIsDesktopViewport() ? 3 : 1;
@@ -1913,6 +1944,23 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
     // A boosted card marks itself (lit corner bolt, "Boosted" in the time row).
     const boosted = (section === 'pinned' && isBoosted)
       || (index >= 0 && queuedBoostIds.includes(String((item.data as any)?.id)));
+    // List view: the same frame around a thumbnail, title and one meta line.
+    if (viewMode === 'list' && item.type !== 'ad') {
+      return (
+        <WindowedFeedItem
+          key={`list-${key}`}
+          {...frameProps}
+          data-cinematic={undefined}
+          data-cinematic-first={undefined}
+          eager={index < eagerCardCount} estimatedHeight={LIST_CARD_ESTIMATE}
+          vanishOnDislike={(item.data as any)?.id}
+        >
+          <Suspense fallback={<div className="aspect-video w-full" />}>
+            <FeedListCard entry={item as FeedListItem} eager={index < 3} />
+          </Suspense>
+        </WindowedFeedItem>
+      );
+    }
     return (
       <WindowedFeedItem
         key={key}
@@ -1976,6 +2024,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
     // residual hole before a following carousel (padEnd) is covered by ads
     // sized to the exact gap; adjacent short columns share one wide ad.
     const estimatePx = (item?: FeedItemType): number => {
+      if (viewMode === 'list' && item && item.type !== 'ad') return LIST_CARD_ESTIMATE;
       switch (item?.type) {
         case 'video': return 520;
         case 'image': return 640;
@@ -2049,7 +2098,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
     const renderInsert = (node: ReactElement) => {
       const height = insertEstimate(String(node.key));
       return (
-        <WindowedFeedItem key={node.key} className="my-3" estimatedHeight={height}>
+        <WindowedFeedItem key={node.key} className="my-3 col-span-full" estimatedHeight={height}>
           <Suspense fallback={<div aria-hidden="true" style={{ height }} />}>{node}</Suspense>
         </WindowedFeedItem>
       );
@@ -2062,7 +2111,8 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
     // estimated heights, throwing the reader thousands of pixels up the feed.
     if (colCount <= 1) {
       return (
-        <div className="mb-3 space-y-3">
+        // List view on a wide desktop column: two thumbnails a row, like a video site.
+        <div className={viewMode === 'list' ? 'mb-3 grid grid-cols-1 gap-3 xl:grid-cols-2' : 'mb-3 space-y-3'}>
           {segments.flatMap((segment, index) => [
             ...segment.items.map((item, offset) => renderFeedItem(item, segment.start + offset, 'feed',
               segment.shorts && offset === segment.items.length - 1,
@@ -2249,6 +2299,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
 
       <HomeShortcuts />
       {!showFilterLoader && <StoryShelf showCreateAboveActivity={theme === 'immersive'} />}
+      <FeedViewSwitch tab="home" />
       {showFilterLoader ? (
         <FeedFilterLoader />
       ) : (isLoadingState || isAutoRetrying) ? (
@@ -2284,6 +2335,13 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
             <EmptyState isFollowing={selectedSort.value === 'following'} failed={isError || retriesExhausted} onRetry={refetch} />
           ) : (
             <div key={`${selectedSort.value}-${selectedDate.value}-${selectedPostType}`}>
+              {viewMode === 'grid' ? (
+                <Suspense fallback={<FeedCardSkeletonList count={3} columns={colCount} />}>
+                  <div data-feed-view-grid="home" data-cols={colCount > 1 ? '5' : '3'} className="mb-3">
+                    <ProfileMixedGrid entries={gridEntries} />
+                  </div>
+                </Suspense>
+              ) : (<>
               {/* Render optimistic posts */}
               {visibleOptimisticPosts.length > 0 && (
                 <div ref={optimisticSlotRef} className="mb-3">
@@ -2303,6 +2361,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
               
               {/* Rest of the feed */}
               {renderFeedWithShorts()}
+              </>)}
               
               {/* Infinite scroll loader */}
               <div

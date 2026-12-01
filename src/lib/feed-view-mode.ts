@@ -1,0 +1,87 @@
+/**
+ * Feed View
+ * =========
+ * How Home and Videos draw their posts:
+ *
+ * - `posts`: full posts one under the other (the look the feed always had).
+ * - `list`: a big thumbnail with the title, the channel, views and date under it.
+ * - `grid`: small tiles three across, like a profile grid.
+ *
+ * One choice per tab, so Home can stay on posts while Videos is a list. Read on
+ * the feed's hot path (localStorage, synchronously) and saved to the account as
+ * `feedViewMode`, the same key the app reads, so the pick follows the reader.
+ * ViewingPreferencesSync owns the inbound half; the switch pushes its writes.
+ *
+ * @module lib/feed-view-mode
+ */
+
+import { useSyncExternalStore } from 'react';
+
+export type FeedViewMode = 'posts' | 'list' | 'grid';
+export type FeedViewTab = 'home' | 'videos';
+export type FeedViewModes = Record<FeedViewTab, FeedViewMode>;
+
+export const FEED_VIEW_PREF_KEY = 'feedViewMode';
+export const DEFAULT_FEED_VIEW_MODES: FeedViewModes = { home: 'posts', videos: 'posts' };
+
+const STORAGE_KEY = 'feed-view-mode';
+const CHANGE_EVENT = 'feed-view-mode-changed';
+
+function normaliseMode(value: unknown): FeedViewMode {
+  return value === 'list' || value === 'grid' ? value : 'posts';
+}
+
+export function normaliseFeedViewModes(value: unknown): FeedViewModes {
+  const raw = value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+  return { home: normaliseMode(raw.home), videos: normaliseMode(raw.videos) };
+}
+
+// useSyncExternalStore wants the same object back while nothing changed.
+let cachedRaw: string | null | undefined;
+let cachedModes: FeedViewModes = DEFAULT_FEED_VIEW_MODES;
+
+export function readFeedViewModes(): FeedViewModes {
+  let raw: string | null = null;
+  try {
+    raw = localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return cachedModes;
+  }
+  if (raw === cachedRaw) return cachedModes;
+  cachedRaw = raw;
+  try {
+    cachedModes = normaliseFeedViewModes(raw ? JSON.parse(raw) : null);
+  } catch {
+    cachedModes = DEFAULT_FEED_VIEW_MODES;
+  }
+  return cachedModes;
+}
+
+export function writeFeedViewModes(modes: FeedViewModes) {
+  const next = normaliseFeedViewModes(modes);
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // Private mode / quota: keep the pick for this session.
+    cachedRaw = undefined;
+    cachedModes = next;
+  }
+  window.dispatchEvent(new CustomEvent(CHANGE_EVENT));
+}
+
+function subscribe(onChange: () => void) {
+  window.addEventListener(CHANGE_EVENT, onChange);
+  window.addEventListener('storage', onChange);
+  return () => {
+    window.removeEventListener(CHANGE_EVENT, onChange);
+    window.removeEventListener('storage', onChange);
+  };
+}
+
+export function useFeedViewModes(): FeedViewModes {
+  return useSyncExternalStore(subscribe, readFeedViewModes, () => DEFAULT_FEED_VIEW_MODES);
+}
+
+export function useFeedViewMode(tab: FeedViewTab): FeedViewMode {
+  return useFeedViewModes()[tab];
+}
