@@ -1,19 +1,4 @@
-/**
- * Page Skeletons
- * ==============
- * Lightweight skeleton screens shown on first load of each page.
- *
- * Split of responsibilities: the page's STRUCTURAL chrome — nav pills, tab
- * bentos, sticky headers, sidebars — still renders as skeleton, because that is
- * what holds the layout still across the boot HTML → Suspense fallback → real
- * component handoff. The CONTENT area does not: a stack of grey blocks
- * pretending to be posts reads as a broken page, so it shows the animated Riftn
- * mark instead (ContentLoader below). Content is the part whose shape we can't
- * know anyway.
- *
- * Liquid glass aesthetic: bg-white/[0.06] shimmer, border-white/[0.08] outlines.
- */
-
+/** Route fallbacks reserve space for the page chrome and its first content. */
 import { Skeleton } from '@/components/ui/skeleton';
 import '@/styles/home-skeleton.css';
 import { useAppTheme } from '@/contexts/ThemeContext';
@@ -28,16 +13,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useSyncExternalStore, type ComponentType } from 'react';
 
 const SK = "theme-skeleton";
-const SK_LIGHT = "theme-skeleton";
 
-/**
- * Content-area stand-in: the animated Riftn mark, centred in whatever box the
- * page's chrome leaves for it.
- *
- * The mark fades in on a 250 ms delay (see index.css `.dehub-loader-mark`), so
- * a page whose data is already cached still shows nothing at all rather than
- * blipping a loader — the same flash guard the route-level fallback relies on.
- */
 function ContentLoader({ minHeight = '46vh' }: { minHeight?: string }) {
   return <DeHubPageLoader minHeight={minHeight} />;
 }
