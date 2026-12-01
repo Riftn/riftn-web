@@ -35,7 +35,7 @@ export function placeholderSince(): number {
 }
 
 /** Anything a page draws while its own first data is still on the way. */
-const BUSY = '[data-skeleton], .theme-skeleton, [data-dehub-loader], .dehub-loader-mark, [data-page-loading]';
+const BUSY = '[data-skeleton], .theme-skeleton, .home-skeleton-block, [data-page-loading]';
 
 /** A loader the visitor would see on the first screen; one further down the page holds nothing. */
 function loaderInView(root: HTMLElement | null): boolean {
@@ -124,7 +124,7 @@ export function CopyGate({ skeleton: Skeleton, children, skeletonShown }: {
       if (!alive) return;
       window.clearTimeout(timer);
       cancelAnimationFrame(frame);
-      if (!seen()) { finish(); return; }
+      if (!seen() || loaderInView(content.current)) { finish(); return; }
       setPhase('reveal');
       timer = window.setTimeout(finish, REVEAL_MS);
     };

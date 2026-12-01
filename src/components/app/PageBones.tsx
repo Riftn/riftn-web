@@ -7,7 +7,7 @@
  *
  * This file and its data are one lazy chunk (see PageBonesLoader).
  */
-import { useContext, useMemo, useSyncExternalStore, type ComponentType, type CSSProperties } from 'react';
+import { useContext, useMemo, useSyncExternalStore, type ComponentType } from 'react';
 import { AuthContext } from '@/contexts/AuthContext';
 import { PhonePillSkeleton } from './PageSkeletons';
 import bones from '@/data/page-bones.json';
@@ -43,14 +43,6 @@ const FALLBACKS: Record<Size, Size[]> = {
   wide: ['wide', 'desktop'],
 };
 
-/** Length of one pass of the shine in skeleton.css. */
-const SHINE_MS = 1300;
-/** Every placeholder's shine runs on one clock, so a swap between two never restarts it. */
-export function shinePhase(): string {
-  if (typeof performance === 'undefined') return '0ms';
-  return `${-Math.round(performance.now() % SHINE_MS)}ms`;
-}
-
 const parsed = new Map<string, (string | number)[][]>();
 function shapes(raw: string) {
   let list = parsed.get(raw);
@@ -76,13 +68,12 @@ export function PageBones({ page, fallback: Fallback }: { page: string; fallback
     for (const s of FALLBACKS[size]) if (sizes[s]) return sizes[s]!;
     return null;
   }, [page, size]);
-  const delay = useMemo(shinePhase, []);
   const signedIn = !!useContext(AuthContext)?.isAuthenticated;
   if (!entry || (signedIn && VISITOR_ONLY.has(page))) return <Fallback />;
   const [, height, pill, raw] = entry;
   return (
-    <div data-page-bones={page} data-skeleton-shine aria-hidden="true" className="page-bones"
-      style={{ height, '--shine-delay': delay } as CSSProperties}>
+    <div data-page-bones={page} aria-hidden="true" className="page-bones"
+      style={{ height }}>
       {pill ? <PhonePillSkeleton /> : null}
       {shapes(raw).map(([x, y, w, h, r, kind], i) => (
         <i key={i} className={kind as string}

@@ -28,7 +28,6 @@ import ChevronRight from "@/components/ui/cut-icons/next";
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { AppState } from '@/components/app/AppState';
 import { VideosFeedSkeleton } from '@/components/app/feeds/FeedSkeletons';
-import { FeedFilterLoader } from '@/components/app/feeds/FeedFilterLoader';
 import { FeedSearchResults } from '@/components/app/feeds/FeedSearchResults';
 import { useFeedFilterTransition } from '@/hooks/use-feed-filter-transition';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -874,10 +873,8 @@ export function VideosFeed({ showFilters = false, refreshKey = 0, searchQuery = 
           working with stay on screen and clickable while the request runs. */}
       {searchQuery ? (
         <FeedSearchResults tab="videos" query={searchQuery} />
-      ) : isApiLoading || isAutoFetching || isAutoRetrying ? (
+      ) : isApiLoading || isAutoFetching || isAutoRetrying || filterTransition.active ? (
         <VideosFeedSkeleton />
-      ) : filterTransition.active ? (
-        <FeedFilterLoader className="mt-3" />
       ) : allVideos.length === 0 ? (
         <EmptyState />
       ) : videos.length === 0 && hasActiveFilters ? (
