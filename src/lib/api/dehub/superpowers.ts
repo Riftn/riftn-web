@@ -259,6 +259,10 @@ export async function leaveTeamUp(): Promise<void> {
   await apiCall('/api/superpowers/team-up', { method: 'DELETE', requiresAuth: true });
 }
 
+export async function deleteTeamUp(teamId: string): Promise<void> {
+  await apiCall(`/api/superpowers/team-up/${encodeURIComponent(teamId)}`, { method: 'DELETE', requiresAuth: true });
+}
+
 export async function removeTeamUpMember(teamId: string, address: string): Promise<TeamUpTeam> {
   const response = await apiCall<{ result: TeamUpTeam }>(
     `/api/superpowers/team-up/${encodeURIComponent(teamId)}/members/${encodeURIComponent(address)}`,

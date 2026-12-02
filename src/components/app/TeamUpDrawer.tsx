@@ -18,6 +18,7 @@ import {
   useDenyTeamUpRequest,
   useJoinTeamUp,
   useLeaveTeamUp,
+  useDeleteTeamUp,
   useRemoveTeamUpMember,
   useTeamUp,
   useTeamUpTeams,
@@ -111,9 +112,10 @@ export function TeamUpDrawer({ open, onOpenChange }: { open: boolean; onOpenChan
   const approve = useApproveTeamUpRequest();
   const deny = useDenyTeamUpRequest();
   const leave = useLeaveTeamUp();
+  const disband = useDeleteTeamUp();
   const remove = useRemoveTeamUpMember();
   const busy = create.isPending || update.isPending || join.isPending || cancelRequest.isPending
-    || approve.isPending || deny.isPending || leave.isPending || remove.isPending;
+    || approve.isPending || deny.isPending || leave.isPending || remove.isPending || disband.isPending;
   const myAddress = walletAddress?.toLowerCase() ?? '';
   const team = mine.data;
   const [editDescription, setEditDescription] = useSurfaceDraft("components/app/TeamUpDrawer.tsx:editDescription", '', team?.id ?? null);
@@ -373,6 +375,24 @@ export function TeamUpDrawer({ open, onOpenChange }: { open: boolean; onOpenChan
             >
               {t('superpowers.teamUp.leave')}
             </Button>
+            {isOwner && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={busy}
+                data-team-up-delete
+                onClick={() => {
+                  if (!window.confirm(t('superpowers.teamUp.deleteBody', { name: team.name }))) return;
+                  disband.mutate(team.id, {
+                    onSuccess: () => toast.success(t('superpowers.teamUp.deleted')),
+                    onError: error => toast.error(errorMessage(error, t('superpowers.teamUp.deleteFailed'))),
+                  });
+                }}
+                className="self-start border-red-500/40 text-red-400 hover:bg-red-500/10 hover:text-red-300"
+              >
+                {t('superpowers.teamUp.deleteTeam')}
+              </Button>
+            )}
           </div>
         ) : (
           <div className="max-h-[68vh] overflow-y-auto flex flex-col gap-5">
