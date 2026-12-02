@@ -16,34 +16,13 @@ import Pause from "@/components/ui/cut-icons/pause";
 import { cn } from '@/lib/utils';
 import { useRadioPlayer } from '@/hooks/use-radio-player';
 import type { RadioStation } from '@/lib/api/radio-browser';
+import { RadioFavoriteButton } from './RadioFavorites';
+import { getCustomLogo } from './radio-logos';
 import { getCountryFlag, getPrimaryTags, formatBitrate } from '@/lib/api/radio-browser';
 
-// Radio station logos — served from /public/radio/ so they are NOT bundled into JS
-// and only fetched by the browser when an <img> renders them (lazy by default).
-const CUSTOM_LOGOS: Record<string, string> = {
-  'reyfm': '/radio/reyfm-logo.jpg',
-  'rey fm': '/radio/reyfm-logo.jpg',
-  'lofi 24': '/radio/lofi247-logo.jpg',
-  'lofi girl': '/radio/lofi247-logo.jpg',
-  'lofi hip hop': '/radio/lofi247-logo.jpg',
-  'moe wifi': '/radio/moewifi-logo.jpg',
-  'moewifi': '/radio/moewifi-logo.jpg',
-  'moe lofi': '/radio/moewifi-logo.jpg',
-  'nia radio': '/radio/nia-lofi-logo.jpg',
-  'nia lofi': '/radio/nia-lofi-logo.jpg',
-  'nightwave plaza': '/radio/nightwave-plaza-logo.jpg',
-  'nightwave': '/radio/nightwave-plaza-logo.jpg',
-};
 
-export function getCustomLogo(stationName: string): string | null {
-  const nameLower = stationName.toLowerCase();
-  for (const [pattern, logo] of Object.entries(CUSTOM_LOGOS)) {
-    if (nameLower.includes(pattern)) {
-      return logo;
-    }
-  }
-  return null;
-}
+// Shared with the Favourites row; re-exported for the files that import it from here.
+export { getCustomLogo };
 
 interface RadioStationCardProps {
   station: RadioStation;
@@ -71,8 +50,18 @@ export function RadioStationCard({ station }: RadioStationCardProps) {
   const logoSrc = customLogo || station.favicon;
   
   return (
-    <button
+    // A div, not a button: the favourite heart inside is a button of its own.
+    <div
+      role="button"
+      tabIndex={0}
       onClick={handleClick}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          handleClick();
+        }
+      }}
       className={cn(
         'w-full bg-white/5 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/10',
         'rounded-2xl p-3 sm:p-4 flex gap-3 sm:gap-4 items-center',
@@ -134,6 +123,8 @@ export function RadioStationCard({ station }: RadioStationCardProps) {
         )}
       </div>
       
+      <RadioFavoriteButton station={station} className="-mr-1 sm:mr-0" />
+
       {/* Play/Pause Button */}
       <div className={cn(
         'w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center flex-shrink-0',
@@ -148,6 +139,6 @@ export function RadioStationCard({ station }: RadioStationCardProps) {
           <Play className="w-5 h-5 sm:w-6 sm:h-6 text-white fill-white ml-0.5" />
         )}
       </div>
-    </button>
+    </div>
   );
 }

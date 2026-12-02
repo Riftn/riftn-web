@@ -12,7 +12,7 @@ import { useMemo, useState } from 'react';
 import { GlassFilterRow } from '@/components/app/feeds/GlassFilterRow';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Heart, Headphones, Loader2 } from "lucide-react";
+import { Headphones, Loader2 } from "lucide-react";
 import Radio from "@/components/ui/cut-icons/live";
 
 import Pause from "@/components/ui/cut-icons/pause";
@@ -26,7 +26,8 @@ import { getPrimaryTags, type RadioStation } from '@/lib/api/radio-browser';
 import { searchAllMusic, searchMusicVideos, searchRadio } from '@/lib/music-search';
 import { useChartSearch } from '@/hooks/use-chart-search';
 import { Input } from '@/components/ui/input';
-import { getCustomLogo } from '@/components/app/radio/RadioStationCard';
+import { getCustomLogo } from '@/components/app/radio/radio-logos';
+import { RadioFavoriteButton, RadioFavoritesRow } from '@/components/app/radio/RadioFavorites';
 import { StagesChart } from '@/components/app/music/StagesCarousel';
 import { openStageModal } from '@/contexts/StageContext';
 import { searchNFTs, type DeHubNFT } from '@/lib/api/dehub';
@@ -49,16 +50,6 @@ const CHIPS: { key: Chip; label: string }[] = [
   { key: 'new', get label() { return _translateCopy("copy.18fdd549b2ed", { defaultValue: "New" }); } },
 ];
 
-const LIKED_STATIONS_KEY = 'dehub.likedStations';
-
-function readLikedStations(): string[] {
-  try {
-    return JSON.parse(localStorage.getItem(LIKED_STATIONS_KEY) || '[]');
-  } catch {
-    return [];
-  }
-}
-
 function stationLogo(station: RadioStation): string | undefined {
   return getCustomLogo(station.name) || station.favicon || undefined;
 }
@@ -70,7 +61,6 @@ function stationLogo(station: RadioStation): string | undefined {
 function RadioHero({ station }: { station: RadioStation }) {
   const { t: _copy } = _useCopy();
   const { currentStation, isPlaying, isLoading, play, togglePlayPause } = useRadioPlayer();
-  const [liked, setLiked] = useState(() => readLikedStations().includes(station.stationuuid));
   const [logoFailed, setLogoFailed] = useState(false);
 
   const isCurrent = currentStation?.stationuuid === station.stationuuid;
@@ -80,18 +70,6 @@ function RadioHero({ station }: { station: RadioStation }) {
   const tags = getPrimaryTags(station.tags, 3);
 
   const listen = () => (isCurrent ? togglePlayPause() : play(station));
-
-  const toggleLike = () => {
-    const next = !liked;
-    setLiked(next);
-    try {
-      const ids = readLikedStations().filter((id) => id !== station.stationuuid);
-      if (next) ids.push(station.stationuuid);
-      localStorage.setItem(LIKED_STATIONS_KEY, JSON.stringify(ids));
-    } catch {
-      // Private mode: the heart still toggles for this visit.
-    }
-  };
 
   const share = async () => {
     const url = viewerShareUrl(`${window.location.origin}/app`);
@@ -161,15 +139,7 @@ function RadioHero({ station }: { station: RadioStation }) {
             )}
             {playing ? _copy("copy.858e4ba7a29f", { defaultValue: "Pause" }) : _copy("copy.225d29f6201e", { defaultValue: "Listen" })}
           </button>
-          <button
-            onClick={toggleLike}
-            aria-label={liked ? _copy("copy.350650e80de8", { defaultValue: "Unlike station" }) : _copy("copy.e31da4912a6a", { defaultValue: "Like station" })}
-            aria-pressed={liked}
-            data-cinematic-glass
-            className="flex h-11 w-11 items-center justify-center rounded-[10px] text-white"
-          >
-            <Heart className={cn('h-5 w-5', liked && 'fill-red-500 text-red-500')} />
-          </button>
+          <RadioFavoriteButton station={station} glass iconClassName="text-white" />
           <button onClick={share} aria-label={_copy("copy.b38881c3328a", { defaultValue: "Share station" })} data-cinematic-glass className="flex h-11 w-11 items-center justify-center rounded-[10px] text-white">
             <Share2 className="h-5 w-5" />
           </button>
@@ -183,7 +153,7 @@ function RadioHero({ station }: { station: RadioStation }) {
 // CHART
 // ============================================================================
 
-function ChartRow({ rank, image, title, subtitle, trailing, onClick, active }: {
+function ChartRow({ rank, image, title, subtitle, trailing, onClick, active, aside }: {
   /** Chart position; null for a search match from outside the chart. */
   rank: number | null;
   image?: string;
@@ -192,10 +162,12 @@ function ChartRow({ rank, image, title, subtitle, trailing, onClick, active }: {
   trailing?: React.ReactNode;
   onClick: () => void;
   active?: boolean;
+  /** A control beside the row (the station heart): outside the row's button. */
+  aside?: React.ReactNode;
 }) {
   const [failed, setFailed] = useState(false);
-  return (
-    <button onClick={onClick} className="flex w-full items-center gap-3 border-b border-white/[0.12] px-3.5 py-2.5 text-left active:bg-white/5">
+  const row = (
+    <button onClick={onClick} className={cn('flex w-full items-center gap-3 px-3.5 py-2.5 text-left active:bg-white/5', aside ? 'min-w-0 flex-1 pr-1' : 'border-b border-white/[0.12]')}>
       <span className={cn('w-[22px] shrink-0 text-center text-base font-bold', rank != null && rank <= 3 ? 'text-white' : 'text-zinc-500')}>{rank ?? '–'}</span>
       <span className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-zinc-800">
         {image && !failed ? (
@@ -210,6 +182,13 @@ function ChartRow({ rank, image, title, subtitle, trailing, onClick, active }: {
       </span>
       {trailing && <span className="shrink-0 text-xs text-zinc-400">{trailing}</span>}
     </button>
+  );
+  if (!aside) return row;
+  return (
+    <div className="flex items-center border-b border-white/[0.12] pr-2">
+      {row}
+      {aside}
+    </div>
   );
 }
 
@@ -383,6 +362,7 @@ export function CinematicMusic({ radioStations, blockedAddresses, showFilters = 
       ))}
       {chip === 'radio' && (
         <>
+          {!radioQuery && <RadioFavoritesRow className="pt-5" inset="px-3.5" />}
           <SectionTitle title={_copy("copy.38be740dac96", { defaultValue: "Radio stations" })} />
           <div className="-mx-2 border-t border-white/[0.12]">
             {searchingRadio ? (
@@ -402,6 +382,7 @@ export function CinematicMusic({ radioStations, blockedAddresses, showFilters = 
                     active={current && isPlaying}
                     trailing={current && isPlaying ? <Pause className="h-4 w-4 fill-current" /> : <Play className="h-4 w-4 fill-current" />}
                     onClick={() => (current ? togglePlayPause() : play(station))}
+                    aside={<RadioFavoriteButton station={station} />}
                   />
                 );
               })

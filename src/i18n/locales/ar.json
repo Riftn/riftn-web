@@ -3299,6 +3299,11 @@
     "undecryptableRun_many": "لا يمكن فتح {{count}} رسائل على هذا الجهاز"
   },
   "music": {
+    "radioFavorites": "المفضلة",
+    "radioFavoriteAdded": "أُضيفت إلى المفضلة",
+    "radioFavoriteRemoved": "أُزيلت من المفضلة",
+    "radioAddFavorite": "أضف {{name}} إلى المفضلة",
+    "radioRemoveFavorite": "أزل {{name}} من المفضلة",
     "listeningCount_one": "{{count}} يستمع",
     "listeningCount_other": "{{count}} يستمع",
     "all": "الكل",

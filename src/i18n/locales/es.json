@@ -3283,6 +3283,11 @@
     "jumpToLatest": "Ir al mensaje más reciente"
   },
   "music": {
+    "radioFavorites": "Favoritas",
+    "radioFavoriteAdded": "Añadida a favoritas",
+    "radioFavoriteRemoved": "Quitada de favoritas",
+    "radioAddFavorite": "Añadir {{name}} a favoritas",
+    "radioRemoveFavorite": "Quitar {{name}} de favoritas",
     "listeningCount_one": "{{count}} escuchando",
     "listeningCount_other": "{{count}} escuchando",
     "all": "Todo",

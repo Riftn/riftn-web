@@ -40,6 +40,7 @@ import { NAV_ORDER_PREF_KEYS, sanitiseNavOrder, useNavOrder, writeNavOrder, type
 import { MENU_GROUP_MOVES_PREF_KEY, sanitiseMenuGroupMoves, useMenuGroupMoves, writeMenuGroupMoves } from '@/lib/menu-group-moves';
 import { MENU_GROUP_ORDER_PREF_KEY, sanitiseMenuGroupOrder, useMenuGroupOrder, writeMenuGroupOrder } from '@/lib/menu-group-order';
 import { MENU_FAVORITES_PREF_KEY, sanitiseMenuFavorites, useMenuFavorites, writeMenuFavorites } from '@/lib/menu-favorites';
+import { RADIO_FAVORITES_PREF_KEY, sanitiseRadioFavorites, useRadioFavorites, writeRadioFavorites } from '@/lib/radio-favorites';
 
 // Renamed when the old pinned speeds were cleared (video-preferences
 // RATE_SCOPE 3), so the account copy of that map cannot bring them back.
@@ -183,8 +184,18 @@ function useMenuFavoritesSync() {
   useSyncedPreference(MENU_FAVORITES_PREF_KEY, favorites, apply, []);
 }
 
+/** Hearted radio stations; written by the heart (RadioFavorites), inbound only here. */
+function useRadioFavoritesSync() {
+  const favorites = useRadioFavorites();
+  const apply = useCallback((value: unknown) => {
+    writeRadioFavorites(sanitiseRadioFavorites(value));
+  }, []);
+  useSyncedPreference(RADIO_FAVORITES_PREF_KEY, favorites, apply, []);
+}
+
 export function ViewingPreferencesSync() {
   useMenuGroupMovesSync();
+  useRadioFavoritesSync();
   useMenuGroupOrderSync();
   useMenuFavoritesSync();
   useNavOrderSync('menu');
