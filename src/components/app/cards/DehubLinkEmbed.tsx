@@ -228,7 +228,7 @@ export function DehubLinkEmbed({ link, compact = false, className }: DehubLinkEm
         />
       );
     case 'profile':
-      return <ProfileLinkEmbed username={link.username!} fallback={fallback} />;
+      return <ProfileLinkEmbed username={link.username!} playlistId={link.playlistId} fallback={fallback} />;
     case 'community':
       return <CommunityLinkEmbed slug={link.slug!} fallback={fallback} />;
     case 'communityInvite':

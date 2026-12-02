@@ -119,11 +119,13 @@ export function TeamUpDrawer({ open, onOpenChange }: { open: boolean; onOpenChan
   const myAddress = walletAddress?.toLowerCase() ?? '';
   const team = mine.data;
   const [editDescription, setEditDescription] = useSurfaceDraft("components/app/TeamUpDrawer.tsx:editDescription", '', team?.id ?? null);
+  const [editName, setEditName] = useState('');
   const isOwner = !!team && team.ownerAddress.toLowerCase() === myAddress;
   const tierLabel = (tier: string | null) => tier ? badgeLabel(tier) : t('superpowers.teamUp.noBadgeYet');
 
   const startEditing = () => {
     setEditDescription.initialize(team?.description ?? '');
+    setEditName(team?.name ?? '');
     setEditPrivate(team?.isPrivate ?? false);
     setEditing(true);
   };
@@ -202,6 +204,14 @@ export function TeamUpDrawer({ open, onOpenChange }: { open: boolean; onOpenChan
 
               {editing ? (
                 <div className="flex flex-col gap-3 border-t border-white/10 pt-3">
+                  <Input
+                    value={editName}
+                    onChange={event => setEditName(event.target.value)}
+                    maxLength={40}
+                    placeholder={t('superpowers.teamUp.namePlaceholder')}
+                    aria-label={t('superpowers.teamUp.namePlaceholder')}
+                    className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600"
+                  />
                   <Textarea
                     value={editDescription}
                     onChange={event => setEditDescription(event.target.value)}
@@ -215,9 +225,13 @@ export function TeamUpDrawer({ open, onOpenChange }: { open: boolean; onOpenChan
                   <div className="flex gap-2">
                     <Button
                       size="sm"
-                      disabled={busy}
+                      disabled={busy || editName.trim().length < 3}
                       onClick={() => update.mutate(
-                        { description: editDescription, isPrivate: editPrivate },
+                        {
+                          description: editDescription,
+                          isPrivate: editPrivate,
+                          ...(editName.trim().replace(/\s+/g, ' ') !== team.name ? { name: editName.trim() } : {}),
+                        },
                         {
                           onSuccess: () => { setEditing(false); toast.success(t('superpowers.teamUp.updated')); },
                           onError: error => toast.error(errorMessage(error, t('superpowers.teamUp.updateFailed'))),
