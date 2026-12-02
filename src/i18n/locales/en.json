@@ -24375,7 +24375,10 @@
       "signIn": "Sign in to give a treat",
       "ownHint": "Your messages here feed it: one snack a minute, up to 10 a day. Others can tap it to give it a treat."
     },
-    "chatToday": "Chat snacks today: {{done}} of {{cap}}"
+    "chatToday": "Chat snacks today: {{done}} of {{cap}}",
+    "postFedOwn": "Fed by your post today",
+    "postFed": "Fed by today's post",
+    "postHint": "Your first post today is a big meal"
   },
   "dmTranslateTo": {
     "short": "Languages",
