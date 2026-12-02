@@ -62,6 +62,8 @@ export interface DehubLinkMatch {
   /** Set when a post link used an article's readable slug (/app/post/<title-slug>). */
   articleSlug?: string;
   username?: string;
+  /** Set when a profile link points at one of its public playlists (`?playlist=<id>`). */
+  playlistId?: string;
   slug?: string;
   code?: string;
   storeId?: string;
@@ -404,6 +406,12 @@ export function parseDehubLink(input: string): DehubLinkMatch | null {
     const username = decodeURIComponent(segments[0]).replace(/^@/, '');
     if (!username || RESERVED_ROOT_SEGMENTS.has(username.toLowerCase())) return null;
     if (!/^[a-zA-Z0-9_.-]{2,40}$/.test(username)) return null;
+    // A copied playlist link (`/<handle>?tab=playlists&playlist=<id>`) cards
+    // as that playlist, not as the person who made it.
+    const playlistId = new URLSearchParams(search).get('playlist');
+    if (playlistId && /^[a-zA-Z0-9_-]{1,64}$/.test(playlistId)) {
+      return { ...base, kind: 'profile', username, playlistId };
+    }
     return { ...base, kind: 'profile', username };
   }
 
