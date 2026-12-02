@@ -2718,7 +2718,7 @@
     "loginDescription": "Kayıtlı yer imlerinizi görüntülemek ve yönetmek için giriş yapın.",
     "playlist": {
       "makePublic": "Herkese açık çalma listesi",
-      "makePublicHint": "Bu klasörü profilinizde herkes görebilir.",
+      "makePublicHint": "Bu klasörü profilinizde herkes görebilir.", "remove": "Oynatma listesinden çıkar", "removeShort": "Çıkar",
       "publicBadge": "Kamu",
       "copyLink": "Oynatma listesi bağlantısını kopyala",
       "linkCopied": "Oynatma listesi bağlantısı kopyalandı",

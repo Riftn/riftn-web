@@ -9,7 +9,7 @@ import Repeat2 from "@/components/ui/cut-icons/repost";
 import { ProposalLinkEmbed } from '@/components/app/governance/ProposalLinkEmbed';
 import type { ProfileContentItem } from '@/hooks/use-profile-page';
 
-import { Loader2, Heart, ArrowUpRight, Pin, ListVideo, ChevronLeft } from "lucide-react";
+import { Loader2, Heart, ArrowUpRight, Pin, ListVideo, ChevronLeft, X } from "lucide-react";
 import Info from "@/components/ui/cut-icons/information";
 import Image from "@/components/ui/cut-icons/images";
 import Pencil from "@/components/ui/cut-icons/edit";
@@ -49,7 +49,7 @@ import { useProfileLikes } from '@/hooks/use-profile-likes';
 import { mapNFTToFeedItem } from '@/lib/nft-to-feed-item';
 import { PlaylistPlayButtons } from '@/components/app/bookmarks/PlaylistPlayButtons';
 import { loadAllPublicPlaylistItems } from '@/lib/playlist-play';
-import { usePublicPlaylists, usePublicPlaylistItems } from '@/hooks/use-bookmark-folders';
+import { useBookmarkFolders, usePublicPlaylists, usePublicPlaylistItems } from '@/hooks/use-bookmark-folders';
 import type { PublicPlaylist } from '@/lib/api/dehub';
 import { buildImageUrl, buildFeedImageUrls, buildAvatarUrl, extractAvatarPath, buildVideoUrl, buildHlsUrl } from '@/lib/media-url';
 import { formatTimeAgo, formatViews } from '@/lib/feed-utils';
@@ -895,6 +895,7 @@ function PlaylistsTabPanel({ profileAddress, isOwnProfile }: { profileAddress: s
   if (openId) {
     return (
       <PlaylistPostsPanel
+        isOwnProfile={isOwnProfile}
         profileAddress={profileAddress}
         playlistId={openId}
         summary={playlists.find((p) => p.id === openId) ?? null}
@@ -973,14 +974,30 @@ function PlaylistPostsPanel({
   playlistId,
   summary,
   onBack,
+  isOwnProfile = false,
 }: {
   profileAddress: string;
   playlistId: string;
   summary: PublicPlaylist | null;
   onBack: () => void;
+  isOwnProfile?: boolean;
 }) {
   const { t } = useTranslation();
   const query = usePublicPlaylistItems(profileAddress, playlistId);
+  // The owner can take a post out right here, not only from Saved.
+  const { removeFromFolderAsync } = useBookmarkFolders();
+  const [removing, setRemoving] = useState<number | null>(null);
+  const removeItem = async (tokenId: number) => {
+    setRemoving(tokenId);
+    try {
+      await removeFromFolderAsync({ folderId: playlistId, tokenId });
+      await query.refetch();
+    } catch {
+      // the hook shows the error toast
+    } finally {
+      setRemoving(null);
+    }
+  };
   const firstPage = query.data?.pages[0];
   const items = query.data?.pages.flatMap((page) => page.result) ?? [];
   const name = firstPage?.playlist.name ?? summary?.name ?? '';
@@ -1024,7 +1041,24 @@ function PlaylistPostsPanel({
       ) : (
         <div className="space-y-3">
           {items.map((item) => (
-            <PinnedPostCard key={item._id} pin={item} />
+            isOwnProfile && typeof item.tokenId === 'number' ? (
+              <div key={item._id} className="relative">
+                <PinnedPostCard pin={item} />
+                <button
+                  type="button"
+                  onClick={() => removeItem(item.tokenId as number)}
+                  disabled={removing === item.tokenId}
+                  className="absolute top-2 right-2 z-10 inline-flex h-8 items-center gap-1 rounded-lg border border-white/15 bg-black/70 px-2.5 text-xs font-medium text-white backdrop-blur-sm hover:bg-black/85 disabled:opacity-60"
+                  aria-label={t('bookmarks.playlist.remove')}
+                  title={t('bookmarks.playlist.remove')}
+                >
+                  {removing === item.tokenId ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <X className="h-3.5 w-3.5" />}
+                  <span>{t('bookmarks.playlist.removeShort')}</span>
+                </button>
+              </div>
+            ) : (
+              <PinnedPostCard key={item._id} pin={item} />
+            )
           ))}
           {query.hasNextPage && (
             <div className="flex justify-center pt-1">
