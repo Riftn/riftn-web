@@ -1128,7 +1128,8 @@ function ThreadedComposerGallery() {
     replyingTo: (name) => `Replying to ${name}`, edited: 'edited', empty: 'No comments yet',
     showMoreReplies: (count) => `Show ${formatCount(count)} more replies`,
   }), []);
-  const media = useMemo(() => ({ upload: () => Promise.reject(new Error('gallery')) }), []);
+  // Picked files stay local, so the attachment preview and the photo editor can be tried.
+  const media = useMemo(() => ({ upload: (file: File) => Promise.resolve(URL.createObjectURL(file)) }), []);
   const noop = () => Promise.resolve();
   // One of your own comments with a reply of yours under it: tap the words
   // to edit in place and check the typing line shows in every theme.

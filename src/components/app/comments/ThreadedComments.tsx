@@ -53,6 +53,7 @@ import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import type { Comment } from '@/lib/comment-mapper';
 import type { CommentLikersResponse } from '@/lib/api/dehub';
+import { CommentPhotoEditor, EditPhotoBadge, useEditPhotoLabel, type CommentPhotoEdit, type CommentPhotoSource } from './CommentPhotoEditor';
 import { COMMENT_ATTACH_ACCEPT, COMMENT_ATTACH_LIMITS, commentAttachmentKind, dragHasFiles, firstAttachableFile } from '@/lib/comment-attachments';
 import { createVoiceRecorder, voiceRecordingBlob, voiceRecordingFile, VOICE_RECORDING_SECONDS } from '@/lib/voice-recording';
 import {
@@ -142,6 +143,8 @@ function audioDuration(file: File): Promise<number> {
 interface PendingMedia extends CommentMediaInput {
   /** Local preview while it is attached. */
   preview: string;
+  /** A photo keeps its untouched original so the editor can reopen it as left. */
+  photo?: CommentPhotoSource;
 }
 
 /** The attachment side of a surface: where files go, and who liked what. */
@@ -385,6 +388,7 @@ export function ThreadedComments<C extends ThreadedComment>({
         type: voice ? 'voice' : kind,
         duration,
         preview: URL.createObjectURL(file),
+        ...(kind === 'image' && !voice && file.type !== 'image/gif' ? { photo: { original: file } } : {}),
       });
     } catch {
       toast.error(t('governance.uploadFailed'));
@@ -392,6 +396,24 @@ export function ThreadedComments<C extends ThreadedComment>({
       setUploading(false);
     }
   }, [media, isAuthenticated, openLoginModal, t]);
+
+  // Tapping an attached photo opens the message photo editor; the edited copy
+  // replaces the upload, and the original is kept for the next edit.
+  const [editingPhoto, setEditingPhoto] = useState(false);
+  const editPhotoLabel = useEditPhotoLabel();
+  const applyPhotoEdit = useCallback(async (edit: CommentPhotoEdit) => {
+    setEditingPhoto(false);
+    setUploading(true);
+    try {
+      const url = await media.upload(edit.file);
+      // The old preview is let go by the cleanup effect above.
+      setAttachment({ url, type: 'image', preview: URL.createObjectURL(edit.file), photo: { original: edit.original, edits: edit.edits } });
+    } catch {
+      toast.error(t('governance.uploadFailed'));
+    } finally {
+      setUploading(false);
+    }
+  }, [media, t]);
 
   const stopRecording = useCallback(() => {
     const recorder = recorderRef.current;
@@ -574,6 +596,9 @@ export function ThreadedComments<C extends ThreadedComment>({
         )}
       </AnimatePresence>
 
+      {editingPhoto && attachment?.photo && (
+        <CommentPhotoEditor source={attachment.photo} onClose={() => setEditingPhoto(false)} onDone={(edit) => { void applyPhotoEdit(edit); }} />
+      )}
       {(attachment || uploading || recording) && (
         <div className="relative mb-2 inline-flex max-w-full items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-1.5" data-comment-attachment>
           {uploading ? (
@@ -585,6 +610,18 @@ export function ThreadedComments<C extends ThreadedComment>({
               <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" aria-hidden />
               {`0:${String(recordSeconds).padStart(2, '0')} / 0:${VOICE_RECORDING_SECONDS}`}
             </span>
+          ) : attachment?.photo ? (
+            <button
+              type="button"
+              onClick={() => setEditingPhoto(true)}
+              aria-label={editPhotoLabel}
+              title={editPhotoLabel}
+              data-comment-photo-edit
+              className="relative block shrink-0 overflow-hidden rounded-lg"
+            >
+              <img src={attachment.preview} alt="" className="h-16 max-w-[160px] object-cover" />
+              <EditPhotoBadge />
+            </button>
           ) : attachment && (attachment.type === 'image' || attachment.type === 'gif') ? (
             <img src={attachment.type === 'gif' ? attachment.url : attachment.preview} alt="" className="h-16 max-w-[160px] rounded-lg object-cover" />
           ) : attachment && attachment.type === 'video' ? (
@@ -596,6 +633,7 @@ export function ThreadedComments<C extends ThreadedComment>({
             <button
               type="button"
               onClick={() => setAttachment(null)}
+              data-keep-dark
               className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-black/60 text-white"
               aria-label={t('common.remove')}
             >
