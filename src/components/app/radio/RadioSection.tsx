@@ -19,6 +19,7 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { RadioStationCard } from './RadioStationCard';
 import { RadioGenreFilter } from './RadioGenreFilter';
+import { RadioFavoritesRow } from './RadioFavorites';
 import { 
   getStationsByGenre, 
   searchStationsAdvanced,
@@ -120,6 +121,9 @@ export function RadioSection({ showFilters = false }: RadioSectionProps) {
       
       {/* Scrollable Station List */}
       <div className="flex-1 overflow-y-auto space-y-2 pb-32">
+        {/* Hearted stations first; hidden while searching and until the first heart. */}
+        {!isSearching && <RadioFavoritesRow className="pb-3" />}
+
         {/* Loading State */}
         {isLoading && (
           <>
