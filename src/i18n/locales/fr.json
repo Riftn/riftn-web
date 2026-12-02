@@ -24406,7 +24406,10 @@
       "signIn": "Connectez-vous pour donner une friandise",
       "ownHint": "Vos messages ici le nourrissent : un snack par minute, jusqu’à 10 par jour. Les autres peuvent le toucher pour lui donner une friandise."
     },
-    "chatToday": "Snacks du chat aujourd’hui : {{done}} sur {{cap}}"
+    "chatToday": "Snacks du chat aujourd’hui : {{done}} sur {{cap}}",
+    "postFedOwn": "Nourri par ta publication du jour",
+    "postFed": "Nourri par la publication du jour",
+    "postHint": "Ta première publication du jour est un gros repas"
   },
   "dmTranslateTo": {
     "short": "Langues",
