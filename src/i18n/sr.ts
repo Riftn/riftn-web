@@ -1,5 +1,6 @@
 export const sr = {
   nav: {
+    playcoins: 'Новчићи за игру',
     main: 'Главно',
     home: 'Почетна',
     overview: 'Преглед',

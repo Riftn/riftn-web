@@ -1,5 +1,6 @@
 export const uk = {
   nav: {
+    playcoins: 'Ігрові монети',
     main: 'Головне Меню',
     home: 'Головна',
     overview: 'Огляд',

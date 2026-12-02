@@ -372,6 +372,7 @@ export const ku = {
     yahooFinanceReach: 'Platforma herî mezin a nûçeyên karsaziyê ya cîhanê',
   },
   nav: {
+    playcoins: 'Pereyên lîstikê',
     communityGuidelines: 'Rêbazên civakê',
     docsChatAssistant: 'Alîkar',
     main: 'Sereke',

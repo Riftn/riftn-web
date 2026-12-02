@@ -1,5 +1,6 @@
 export const hu = {
   nav: {
+    playcoins: 'Játékérmék',
     main: 'Főmenü',
     home: 'Kezdőlap',
     overview: 'Áttekintés',

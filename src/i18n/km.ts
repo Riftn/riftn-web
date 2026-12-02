@@ -1,5 +1,6 @@
 export const km = {
   nav: {
+    playcoins: 'កាក់លេង',
     main: 'មេ',
     home: 'ទំព័រដើម',
     overview: 'ទិដ្ឋភាពទូទៅ',

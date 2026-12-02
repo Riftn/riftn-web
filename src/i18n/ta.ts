@@ -1,5 +1,6 @@
 export const ta = {
   nav: {
+    playcoins: 'விளையாட்டு நாணயங்கள்',
     main: 'முதன்மை மெனு',
     home: 'முகப்பு',
     overview: 'கண்ணோட்டம்',

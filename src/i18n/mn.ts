@@ -1,5 +1,6 @@
 export const mn = {
   nav: {
+    playcoins: 'Тоглоомын зоос',
     main: 'Үндсэн цэс',
     home: 'Нүүр',
     overview: 'Тойм',

@@ -1,5 +1,6 @@
 export const sk = {
   nav: {
+    playcoins: 'Herné mince',
     main: 'Hlavné',
     home: 'Domov',
     overview: 'Prehľad',

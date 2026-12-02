@@ -1,5 +1,6 @@
 export const lo = {
   nav: {
+    playcoins: 'ຫຼຽນເກມ',
     main: 'ຫຼັກ',
     home: 'ໜ້າຫຼັກ',
     overview: 'ພາບລວມ',

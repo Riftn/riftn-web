@@ -1,5 +1,6 @@
 export const bho = {
   nav: {
+    playcoins: 'खेल के सिक्का',
     main: 'मुख्य',
     home: 'होम',
     overview: 'अवलोकन',

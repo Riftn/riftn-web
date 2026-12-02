@@ -1,5 +1,6 @@
 export const fi = {
   nav: {
+    playcoins: 'Pelikolikot',
     main: 'Päävalikko',
     home: 'Koti',
     overview: 'Yleiskatsaus',

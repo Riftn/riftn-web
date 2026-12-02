@@ -1,5 +1,6 @@
 export const mi = {
   nav: {
+    playcoins: 'Moni tākaro',
     main: 'Tahua matua',
     home: 'Kāinga',
     overview: 'Tirohanga whānui',

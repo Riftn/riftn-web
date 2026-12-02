@@ -1,5 +1,6 @@
 export const sv = {
   nav: {
+    playcoins: 'Spelmynt',
     main: 'Huvudmeny',
     home: 'Hem',
     overview: 'Översikt',

@@ -1,5 +1,6 @@
 export const ko = {
   nav: {
+    playcoins: '플레이 코인',
     main: '메인 메뉴',
     home: '홈',
     overview: '개요',

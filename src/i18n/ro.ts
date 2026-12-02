@@ -1,5 +1,6 @@
 export const ro = {
   nav: {
+    playcoins: 'Monede de joc',
     main: 'Meniu Principal',
     home: 'Acasă',
     overview: 'Prezentare Generală',

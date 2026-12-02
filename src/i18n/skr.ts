@@ -1,5 +1,6 @@
 export const skr = {
   nav: {
+    playcoins: 'کھیݙ دے سکے',
     main: 'مکھ',
     home: 'گھر',
     overview: 'جائزہ',

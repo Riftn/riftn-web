@@ -1,5 +1,6 @@
 export const et = {
   nav: {
+    playcoins: 'Mängumündid',
     main: 'Peamenüü',
     home: 'Avaleht',
     overview: 'Ülevaade',

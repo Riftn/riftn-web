@@ -1,5 +1,6 @@
 export const so = {
   nav: {
+    playcoins: 'Lacag ciyaar',
     main: 'Ugu weyn',
     home: 'Guriga',
     overview: 'Dulmar',

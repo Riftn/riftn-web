@@ -1,5 +1,6 @@
 export const hr = {
   nav: {
+    playcoins: 'Kovanice za igru',
     main: 'Glavni izbornik',
     home: 'Početna',
     overview: 'Pregled',

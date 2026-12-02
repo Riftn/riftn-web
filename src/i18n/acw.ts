@@ -1,5 +1,6 @@
 export const acw = {
   nav: {
+    playcoins: 'عملات اللعب',
     main: 'رئيسي',
     home: 'الصفحة الرئيسية',
     overview: 'نظرة عامة',

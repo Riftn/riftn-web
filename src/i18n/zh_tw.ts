@@ -1,5 +1,6 @@
 export const zh_tw = {
   nav: {
+    playcoins: '遊戲幣',
     main: '主選單',
     home: '首頁',
     overview: '概覽',

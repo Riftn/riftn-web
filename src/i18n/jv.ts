@@ -1,5 +1,6 @@
 export const jv = {
   nav: {
+    playcoins: 'Koin dolanan',
     communityGuidelines: 'Pedoman Komunitas',
     main: 'Utama',
     home: 'Beranda',

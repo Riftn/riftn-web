@@ -1,5 +1,6 @@
 export const mag = {
   nav: {
+    playcoins: 'खेल के सिक्का',
     main: 'मुख्य',
     home: 'घर',
     overview: 'अवलोकन',
