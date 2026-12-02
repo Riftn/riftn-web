@@ -15,26 +15,31 @@
 
 /* ---------- group colour, as an "r g b" triple ---------- */
 :root[data-colourful] [data-menu-page='main'],
+:root[data-colourful] [data-menu-folder='main'],
 :root[data-colourful] [data-rail-group='main'],
 :root[data-colourful] [data-menu-tabs][data-active-group='main'],
 :root[data-colourful] [data-menu-layout][data-active-group='main'],
 :root[data-colourful] [data-menu-dot='main'] { --cf-g: 245 185 66; }
 :root[data-colourful] [data-menu-page='create'],
+:root[data-colourful] [data-menu-folder='create'],
 :root[data-colourful] [data-rail-group='create'],
 :root[data-colourful] [data-menu-tabs][data-active-group='create'],
 :root[data-colourful] [data-menu-layout][data-active-group='create'],
 :root[data-colourful] [data-menu-dot='create'] { --cf-g: 168 116 255; }
 :root[data-colourful] [data-menu-page='discover'],
+:root[data-colourful] [data-menu-folder='discover'],
 :root[data-colourful] [data-rail-group='discover'],
 :root[data-colourful] [data-menu-tabs][data-active-group='discover'],
 :root[data-colourful] [data-menu-layout][data-active-group='discover'],
 :root[data-colourful] [data-menu-dot='discover'] { --cf-g: 255 154 60; }
 :root[data-colourful] [data-menu-page='money'],
+:root[data-colourful] [data-menu-folder='money'],
 :root[data-colourful] [data-rail-group='money'],
 :root[data-colourful] [data-menu-tabs][data-active-group='money'],
 :root[data-colourful] [data-menu-layout][data-active-group='money'],
 :root[data-colourful] [data-menu-dot='money'] { --cf-g: 54 208 124; }
 :root[data-colourful] [data-menu-page='riftn'],
+:root[data-colourful] [data-menu-folder='riftn'],
 :root[data-colourful] [data-rail-group='riftn'],
 :root[data-colourful] [data-menu-tabs][data-active-group='riftn'],
 :root[data-colourful] [data-menu-layout][data-active-group='riftn'],
@@ -49,12 +54,14 @@
   --control-shadow: inset 0 0 0 1px rgb(var(--cf-g) / 0.55), 0 0 14px rgb(var(--cf-g) / 0.25);
 }
 
-:root[data-colourful] [data-menu-page] [data-menu-tile] {
+:root[data-colourful] [data-menu-page] [data-menu-tile],
+:root[data-colourful] [data-menu-folder]:not([data-menu-folder='favorites']) {
   background: linear-gradient(160deg, rgb(var(--cf-g) / 0.34), rgb(var(--cf-g) / 0.1)) !important;
   border-color: rgb(var(--cf-g) / 0.45) !important;
   box-shadow: inset 0 1px 0 rgb(var(--cf-g) / 0.35);
 }
-:root[data-colourful] [data-menu-page] [data-menu-tile='active'] {
+:root[data-colourful] [data-menu-page] [data-menu-tile='active'],
+:root[data-colourful] [data-menu-folder]:not([data-menu-folder='favorites'])[aria-expanded='true'] {
   background: linear-gradient(160deg, rgb(var(--cf-g) / 0.55), rgb(var(--cf-g) / 0.2)) !important;
   border-color: rgb(var(--cf-g) / 0.8) !important;
   box-shadow: inset 0 1px 0 rgb(var(--cf-g) / 0.5), 0 0 18px rgb(var(--cf-g) / 0.3);
