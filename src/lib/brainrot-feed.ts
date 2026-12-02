@@ -294,6 +294,11 @@ export interface BrainrotSession {
    * order, not only its videos, starting at the tapped one (lib/profile-reel).
    */
   reel?: { bgId?: string | null };
+  /**
+   * Play all on a playlist: exactly these videos, in this order, and nothing
+   * after the last one (lib/playlist-play).
+   */
+  list?: ShortVideo[];
 }
 
 let session: BrainrotSession | null = null;
@@ -306,6 +311,14 @@ function emit() {
 
 export function openBrainrotFeed(fromId?: string, first?: ShortVideo, reel?: BrainrotSession['reel']): void {
   session = { key: Date.now(), fromId, first, reel };
+  everOpened = true;
+  emit();
+}
+
+/** Plays a fixed list of videos one after another, from the first. */
+export function openPlaylistShorts(list: ShortVideo[]): void {
+  if (!list.length) return;
+  session = { key: Date.now(), list };
   everOpened = true;
   emit();
 }

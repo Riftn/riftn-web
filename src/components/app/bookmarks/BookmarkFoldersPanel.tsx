@@ -45,6 +45,7 @@ import { getFolderItems, addItemsToFolderBulk, removeItemFromFolder, publicPlayl
 import { buildImageUrl, buildFeedImageUrls } from '@/lib/media-url';
 import { formatTimeAgo } from '@/lib/feed-utils';
 import { AppState } from '@/components/app/AppState';
+import { PlaylistPlayButtons } from '@/components/app/bookmarks/PlaylistPlayButtons';
 
 import { formatCount } from '@/lib/format-count';
 type FolderSort = 'newest' | 'oldest' | 'channel';
@@ -410,6 +411,10 @@ export function BookmarkFoldersPanel() {
           {SORT_LABELS[sort]}
         </Button>
       </div>
+
+      {/* Play all: music to the corner player, videos one after another,
+          in the order shown. */}
+      {!isLoadingItems && <PlaylistPlayButtons posts={sortedItems} />}
 
       {isLoadingItems ? (
         <div className="space-y-2">

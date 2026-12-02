@@ -10403,7 +10403,9 @@
     "lyricsNone": "Geen songtekst gevonden",
     "shuffle": "Shuffle",
     "crossfade": "Crossfade",
-    "playAll": "Alles afspelen"
+    "playAll": "Alles afspelen",
+    "playMusic": "Muziek afspelen",
+    "playVideos": "Video's afspelen"
   },
   "converter": {
     "seoTitle": "Converter: importeer een video naar Riftn",

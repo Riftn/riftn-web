@@ -10241,7 +10241,9 @@
     "lyricsNone": "لا توجد كلمات",
     "shuffle": "ترتيب عشوائي",
     "crossfade": "مزج الانتقال",
-    "playAll": "تشغيل الكل"
+    "playAll": "تشغيل الكل",
+    "playMusic": "تشغيل الموسيقى",
+    "playVideos": "تشغيل الفيديوهات"
   },
   "converter": {
     "seoTitle": "محول: استيراد فيديو إلى Riftn",
