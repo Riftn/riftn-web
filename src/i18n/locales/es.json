@@ -10209,7 +10209,9 @@
     "lyricsNone": "No se encontró la letra",
     "shuffle": "Aleatorio",
     "crossfade": "Fundido",
-    "playAll": "Reproducir todo"
+    "playAll": "Reproducir todo",
+    "playMusic": "Reproducir música",
+    "playVideos": "Reproducir vídeos"
   },
   "converter": {
     "seoTitle": "Convertidor: importar un video a Riftn",

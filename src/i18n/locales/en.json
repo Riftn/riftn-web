@@ -10208,7 +10208,9 @@
     "lyricsNone": "No lyrics found",
     "shuffle": "Shuffle",
     "crossfade": "Crossfade",
-    "playAll": "Play all"
+    "playAll": "Play all",
+    "playMusic": "Play music",
+    "playVideos": "Play videos"
   },
   "converter": {
     "seoTitle": "Converter: import a video to Riftn",

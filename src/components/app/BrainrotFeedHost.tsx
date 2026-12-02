@@ -69,6 +69,7 @@ function toList(query: FeedQuery): BrainrotListInput<UnifiedFeedItem> {
 export default function BrainrotFeedHost() {
   const session = useBrainrotSession();
   const origin = useMemo(() => (session?.fromId ? peekProfileFeedOrigin(session.fromId) : null), [session]);
+  if (session?.list?.length) return <PlaylistFeed key={session.key} session={session} list={session.list} />;
   if (session && origin && session.reel) return <ProfileReelFeed key={session.key} session={session} origin={origin} />;
   if (session && origin) return <ProfileShortsFeed key={session.key} session={session} origin={origin} />;
   return <MixedBrainrotFeed session={session} />;
@@ -317,6 +318,24 @@ function ProfileReelFeed({ session, origin }: { session: BrainrotSession; origin
       ) : (
         <BrainrotPlaceholder key="profile-reel-loading" closeLabel={t('common.close', 'Close')} />
       )}
+    </AnimatePresence>
+  );
+}
+
+/**
+ * Play all on a playlist: its videos in order, each starting when the last
+ * ends, and nothing after the last one.
+ */
+function PlaylistFeed({ session, list }: { session: BrainrotSession; list: ShortVideo[] }) {
+  return (
+    <AnimatePresence>
+      <ShortsViewer
+        key={`playlist-${session.key}`}
+        shorts={list}
+        initialIndex={0}
+        onClose={closeBrainrotFeed}
+        hasMore={false}
+      />
     </AnimatePresence>
   );
 }
