@@ -31,6 +31,8 @@ export function WalletWaitHelp({ active }: { active: boolean }) {
   useEffect(() => {
     if (!active) {
       setShown(false);
+      setWalletName(null);
+      setLink(null);
       return;
     }
     const timer = window.setTimeout(() => setShown(true), HELP_AFTER_MS);

@@ -86,11 +86,12 @@ export function getWalletBrowserName(): string | null {
   const ethereum = (window as any).ethereum;
   if (!ethereum) return null;
 
-  if (ethereum.isMetaMask) return 'MetaMask';
+  if (ethereum.isRabby || ua.includes('rabby')) return 'Rabby';
   if (ethereum.isTrust || ua.includes('trust')) return 'Trust Wallet';
   if (ethereum.isCoinbaseWallet || ua.includes('coinbasebrowser')) return 'Coinbase Wallet';
   if (ethereum.isPhantom || ua.includes('phantom')) return 'Phantom';
   if (ua.includes('tokenpocket')) return 'TokenPocket';
+  if (ethereum.isMetaMask) return 'MetaMask';
 
   if (isMobileDevice() && ethereum) return 'Wallet';
   return null;

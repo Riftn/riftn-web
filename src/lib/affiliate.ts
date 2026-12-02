@@ -265,7 +265,7 @@ export async function loadAffiliateStats(ownerAddress: string, shareName?: strin
   // count at zero. With no code and the reads failing, throw so the caller
   // keeps the last good stats instead of saving zeros over them.
   const failed = (res: unknown) => !!(res as { error?: unknown } | null)?.error;
-  if (!codeRes && [refRes, l2RefRes, earnRes, viewRes].some(failed)) {
+  if (failed(refRes) || failed(l2RefRes) || (!codeRes && (failed(earnRes) || failed(viewRes)))) {
     throw new Error("Affiliate stats are unavailable");
   }
   const code = codeRes?.code ?? null;
