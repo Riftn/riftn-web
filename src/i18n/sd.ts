@@ -1,5 +1,6 @@
 export const sd = {
   nav: {
+    playcoins: 'راند جا سڪا',
     main: 'مکيه',
     home: 'گھر',
     overview: 'جائزو',

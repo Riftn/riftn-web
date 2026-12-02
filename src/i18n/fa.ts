@@ -1,5 +1,6 @@
 export const fa = {
   nav: {
+    playcoins: 'سکه‌های بازی',
     main: 'منوی اصلی',
     home: 'خانه',
     overview: 'نمای کلی',

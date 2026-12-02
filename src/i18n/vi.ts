@@ -1,5 +1,6 @@
 export const vi = {
   nav: {
+    playcoins: 'Xu chơi',
     main: 'Menu Chính',
     home: 'Trang Chủ',
     overview: 'Tổng Quan',

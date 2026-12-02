@@ -1,5 +1,6 @@
 export const pa = {
   nav: {
+    playcoins: 'ਖੇਡ ਦੇ ਸਿੱਕੇ',
     main: 'ਮੁੱਖ',
     home: 'ਘਰ',
     overview: 'ਸੰਖੇਪ ਜਾਣਕਾਰੀ',

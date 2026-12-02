@@ -358,6 +358,7 @@ export const dcc = {
     xTitle: 'X انٹیگریشن — Riftn ڈاکس',
   },
   nav: {
+    playcoins: 'खेल के सिक्के',
     communityGuidelines: 'کمیونٹی کے رہنما اصول',
     docsChatAssistant: 'مددگار',
     main: 'مین مینو',

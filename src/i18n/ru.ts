@@ -1,5 +1,6 @@
 export const ru = {
   nav: {
+    playcoins: 'Игровые монеты',
     main: 'Главная',
     home: 'Домой',
     overview: 'Обзор',

@@ -1,5 +1,6 @@
 export const sw = {
   nav: {
+    playcoins: 'Sarafu za mchezo',
     main: 'Menyu Kuu',
     home: 'Nyumbani',
     overview: 'Muhtasari',

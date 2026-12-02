@@ -1,5 +1,6 @@
 export const si = {
   nav: {
+    playcoins: 'ක්‍රීඩා කාසි',
     main: 'ප්‍රධාන මෙනුව',
     home: 'මුල් පිටුව',
     overview: 'දළ විසිතුරුව',

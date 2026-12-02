@@ -1,5 +1,6 @@
 export const cs = {
   nav: {
+    playcoins: 'Herní mince',
     main: 'Hlavní Menu',
     home: 'Domů',
     overview: 'Přehled',

@@ -1336,7 +1336,7 @@
     "careers": "Vacatures",
     "glossary": "Woordenlijst",
     "arcade": "Arcade",
-    "playcoins": "PlayCoins",
+    "playcoins": "Speelmunten",
     "create": "Maken",
     "login": "Inloggen",
     "connecting": "Verbinden...",
@@ -2907,7 +2907,7 @@
     "loginDescription": "Log in om je opgeslagen bladwijzers te bekijken en beheren.",
     "playlist": {
       "makePublic": "Openbare afspeellijst",
-      "makePublicHint": "Iedereen kan deze map op je profiel zien.",
+      "makePublicHint": "Iedereen kan deze map op je profiel zien.", "remove": "Uit afspeellijst halen", "removeShort": "Verwijderen",
       "publicBadge": "Openbaar",
       "copyLink": "Afspeellijstlink kopiëren",
       "linkCopied": "Afspeellijstlink gekopieerd",

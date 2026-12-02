@@ -1,5 +1,6 @@
 export const lt = {
   nav: {
+    playcoins: 'Žaidimo monetos',
     main: 'Pagrindinis meniu',
     home: 'Pradžia',
     overview: 'Apžvalga',

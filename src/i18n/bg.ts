@@ -1,5 +1,6 @@
 export const bg = {
   nav: {
+    playcoins: 'Игрови монети',
     main: 'Главно',
     home: 'Начало',
     overview: 'Преглед',

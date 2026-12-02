@@ -1,5 +1,6 @@
 export const ar = {
   nav: {
+    playcoins: 'عملات اللعب',
     main: 'الرئيسية',
     home: 'الصفحة الرئيسية',
     overview: 'نظرة عامة',

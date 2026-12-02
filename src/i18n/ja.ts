@@ -1,5 +1,6 @@
 export const ja = {
   nav: {
+    playcoins: 'プレイコイン',
     main: 'メインメニュー',
     home: 'ホーム',
     overview: '概要',

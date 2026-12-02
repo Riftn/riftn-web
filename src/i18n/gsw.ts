@@ -1,5 +1,6 @@
 export const gsw = {
   nav: {
+    playcoins: 'Spielmünze',
     main: 'Hauptmenü',
     home: 'Startsiite',
     overview: 'Überblick',

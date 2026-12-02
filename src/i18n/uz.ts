@@ -1,5 +1,6 @@
 export const uz = {
   nav: {
+    playcoins: 'O\'yin tangalari',
     docsChatAssistant: 'Yordamchi',
     main: 'Asosiy menyu',
     home: 'Bosh sahifa',

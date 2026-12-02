@@ -1,5 +1,6 @@
 export const rkt = {
   nav: {
+    playcoins: 'খেলার কয়েন',
     communityGuidelines: 'কমিউনিটি নির্দেশিকা',
     docsChatAssistant: 'সহকারী',
     main: 'মূল মেনু',

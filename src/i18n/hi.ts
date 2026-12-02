@@ -1,5 +1,6 @@
 export const hi = {
   nav: {
+    playcoins: 'खेल के सिक्के',
     main: 'मुख्य मेनू',
     home: 'होम',
     overview: 'अवलोकन',

@@ -1,5 +1,6 @@
 export const tl = {
   nav: {
+    playcoins: 'Mga play coin',
     main: 'Pangunahing Menu',
     home: 'Home',
     overview: 'Pangkalahatang-ideya',

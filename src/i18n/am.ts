@@ -1,5 +1,6 @@
 export const am = {
   nav: {
+    playcoins: 'የጨዋታ ሳንቲሞች',
     main: 'ዋና ምናሌ',
     home: 'መነሻ',
     overview: 'አጠቃላይ እይታ',

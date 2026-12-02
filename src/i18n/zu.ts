@@ -1,5 +1,6 @@
 export const zu = {
   nav: {
+    playcoins: 'Izinhlamvu zemali zomdlalo',
     main: 'Imenyu Eyinhloko',
     home: 'Ikhaya',
     overview: 'Ukubuka konke',

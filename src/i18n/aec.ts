@@ -13,6 +13,7 @@ export const aec = {
     title: 'الأمان',
   },
   nav: {
+    playcoins: 'عملات اللعب',
     communityGuidelines: 'إرشادات المجتمع',
     docsChatAssistant: 'المساعد',
     main: 'رئيسي',

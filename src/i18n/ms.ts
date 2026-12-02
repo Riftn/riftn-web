@@ -1,5 +1,6 @@
 export const ms = {
   nav: {
+    playcoins: 'Syiling main',
     main: 'Menu Utama',
     home: 'Laman Utama',
     overview: 'Gambaran Keseluruhan',

@@ -1,5 +1,6 @@
 export const tr = {
   nav: {
+    playcoins: 'Oyun Paraları',
     main: 'Ana',
     home: 'Ana Sayfa',
     overview: 'Genel Bakış',

@@ -1,5 +1,6 @@
 export const yo = {
   nav: {
+    playcoins: 'Owó eré',
     main: 'Àkójọ Àkọ́kọ́',
     home: 'Ilé',
     overview: 'Àkópọ̀',

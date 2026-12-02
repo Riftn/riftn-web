@@ -1,5 +1,6 @@
 export const yue = {
   nav: {
+    playcoins: '遊戲幣',
     communityGuidelines: '社群守則',
     main: '主要',
     home: '主頁',

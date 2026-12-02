@@ -1,5 +1,6 @@
 export const th = {
   nav: {
+    playcoins: 'เหรียญเล่น',
     main: 'เมนูหลัก',
     home: 'หน้าแรก',
     overview: 'ภาพรวม',

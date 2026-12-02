@@ -1,5 +1,6 @@
 export const da = {
   nav: {
+    playcoins: 'Spilmønter',
     main: 'Hovedmenu',
     home: 'Hjem',
     overview: 'Oversigt',

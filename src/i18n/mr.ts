@@ -1,5 +1,6 @@
 export const mr = {
   nav: {
+    playcoins: 'खेळाची नाणी',
     main: 'मुख्य',
     home: 'मुख्यपृष्ठ',
     overview: 'आढावा',

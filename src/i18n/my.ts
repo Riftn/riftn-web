@@ -1,5 +1,6 @@
 export const my = {
   nav: {
+    playcoins: 'ကစားဒင်္ဂါးများ',
     main: 'ပင်မမီနူး',
     home: 'ပင်မစာမျက်နှာ',
     overview: 'ခြုံငုံသုံးသပ်ချက်',

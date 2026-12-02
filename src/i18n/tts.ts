@@ -1,5 +1,6 @@
 export const tts = {
   nav: {
+    playcoins: 'เหรียญเล่น',
     communityGuidelines: 'ข้อกำหนดชุมชน',
     docsChatAssistant: 'ผู้ช่วย',
     main: 'เมนูหลัก',
