@@ -109,9 +109,13 @@ if (isWeb && !process.argv.includes('--metadata-only')) {
     // English. Also publish the app's current main, best effort.
     try {
       const latest = await mobileSourceAt('main');
-      // Published under the version the app's committed manifest names (the
-      // one its update asks for), even when the copy moved on since.
-      if (latest.version !== mobile.version) writePacks(latest.source, 'mobile', null, latest.sourcePolicyText, latest.version);
+      // App updates rebuild their manifest on install, so they ask for the
+      // version hashed from the copy itself, not the one committed in the
+      // manifest (which goes stale between commits). Publish under both.
+      const hashed = metadata(latest.source, latest.sourcePolicyText).manifest.version;
+      for (const version of new Set([latest.version, hashed])) {
+        if (version !== mobile.version) writePacks(latest.source, 'mobile', null, latest.sourcePolicyText, version);
+      }
     } catch (error) {
       console.warn(`mobile: latest language packs skipped (${error.message})`);
     }
