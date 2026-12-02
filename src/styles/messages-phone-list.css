@@ -39,6 +39,10 @@
     --pb-them: #efeff1;
     --pb-them-ink: #0b0b0c;
   }
+  /* Minimal is a black page: the + drawer's icons and names stay white. */
+  html[data-theme='minimal']:not([data-system-tone='light']) [data-msg-phone-b] {
+    --pb-tile-ink: #fff;
+  }
   html[data-theme='hazy'] [data-msg-phone-b] {
     --pb-accent: #b9abff;
     --pb-me: #7569b5;
@@ -164,12 +168,7 @@
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-phone-b] [data-dm-bubble='them'][data-dm-bubble-last] { border-bottom-left-radius: 4px !important; }
   [data-msg-phone-b] [data-cozy-meta] { font-size: 11.5px; margin-top: 4px; }
 
-  /* ---- The + bar and its drawer ---- */
-  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-phone-b] [data-chat-plus]:not([aria-expanded='true']) {
-    background: var(--pb-tile) !important;
-    color: var(--pb-tile-ink) !important;
-  }
-  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-phone-b] [data-chat-plus] { border-radius: 10px !important; }
+  /* ---- The + drawer ---- */
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-phone-b] [data-chat-tray] [data-tray-cell],
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-phone-b] [data-chat-tray] [data-tray-cell] > button {
     background: transparent !important;
@@ -189,10 +188,7 @@
     backdrop-filter: blur(18px) saturate(150%) !important;
   }
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-phone-b] [data-chat-jump] [data-jump-orb] { background: transparent !important; }
-  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-phone-b] [data-chat-bar-b] > div { border-radius: 12px !important; }
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-phone-b] [data-chat-tray] [data-tray-cell] > span { color: var(--pb-tile-ink) !important; }
-  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-phone-b] [data-chat-bar-b] > div { border-color: var(--pb-field-line) !important; background: transparent !important; }
-  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-phone-b] [data-chat-send] { border-radius: 8px !important; background: var(--pb-accent) !important; color: var(--pb-accent-ink) !important; }
 }
 
 html:is([data-system-tone='light'], [data-theme='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)

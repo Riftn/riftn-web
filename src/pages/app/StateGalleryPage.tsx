@@ -2277,6 +2277,27 @@ function WhenSheetGallery() {
 }
 
 /** Schedule a DM: the clock beside the tip gem, the strip above the composer, and the list. */
+/** Phones: the DM and Public Chat composers, side by side. They are one
+ *  layout (text on top, +, emoji, photo, mic, translate, AI, send under it). */
+function PhoneComposerGallery() {
+  const { t } = useTranslation();
+  return (
+    <section data-page-bento data-phone-composer-gallery className="mb-5 rounded-3xl border border-white/10 bg-white/[0.04] p-4">
+      <h2 className="mb-3 text-sm font-semibold">{t('messages.title', { defaultValue: 'Messages' })}</h2>
+      <AuthContext.Provider value={GALLERY_AUTH}>
+        <div data-msg-phone-b className="mx-auto flex max-w-[640px] flex-col gap-3">
+          <div data-phone-composer="dm" className="overflow-hidden rounded-2xl border border-white/10 px-3 pb-2 pt-2">
+            <ChatInput onSendMessage={async () => true} onTipClick={() => {}} onPollClick={() => {}} onNoteClick={() => {}} onScheduleClick={() => {}} videoNotes allowLock phoneB voiceAsPrimaryAction />
+          </div>
+          <div data-phone-composer="public" className="overflow-hidden rounded-2xl border border-white/10 px-3 pb-2 pt-2">
+            <ChatInput onSendMessage={async () => true} voiceMaxDuration={29} allowDocuments={false} phoneB />
+          </div>
+        </div>
+      </AuthContext.Provider>
+    </section>
+  );
+}
+
 function ScheduledDmGallery() {
   const { t } = useTranslation();
   const at = (hours: number) => new Date(Date.now() + hours * 3_600_000).toISOString();
@@ -3221,6 +3242,7 @@ export default function StateGalleryPage() {
         <CoinPayGallery />
         <AgentFeeGallery />
         <WhenSheetGallery />
+        <PhoneComposerGallery />
         <ScheduledDmGallery />
         <MessageRequestsGallery />
         <ChatBulkGallery />

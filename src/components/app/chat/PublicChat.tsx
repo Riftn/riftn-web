@@ -1275,6 +1275,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
           draftKey={selectedRoomId ? `room:${selectedRoomId}` : null}
           incomingLink={selectedRoomId && selectedRoomId === rooms[0]?.id ? sharedLiveUrl : undefined}
           onIncomingLinkApplied={clearSharedLive}
+          phoneB={phoneB}
         />
         )}
       </div>
