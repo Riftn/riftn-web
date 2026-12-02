@@ -82,7 +82,7 @@ export const NAV_ITEMS: NavItem[] = [
   { icon: BarChart3, label: 'Earnings', path: '/app/week' },
   // Everything happening on Riftn right now (trades, mints, drops): the
   // Fractions Activity part on its own, so it isn't hidden down that page.
-  { icon: TrendingUp, label: 'Activity', path: '/fractions?tab=activity' },
+  { icon: TrendingUp, label: 'Activity', path: '/app/activity' },
   { icon: Vault, label: 'Staking', path: '/app/stake' },
   // Directly under Staking, because it is what staking buys. Without an entry
   // here a holder who has already staked has no route to the page at all.
