@@ -166,7 +166,7 @@ export function AuctionBox({ target, me, isAuthenticated, held, standard, dhb, o
         );
         await tellBidPosted(auction.id, order.orderHash).catch(() => undefined);
       },
-      t('collect.bidPlaced', { defaultValue: 'Bid placed. Your DHB stays in your wallet until the seller accepts.' }),
+      t('collect.bidPlaced', { defaultValue: 'Bid placed. Your RIFT stays in your wallet until the seller accepts.' }),
     );
 
   const acceptTop = () =>
@@ -181,7 +181,7 @@ export function AuctionBox({ target, me, isAuthenticated, held, standard, dhb, o
         await fillOrder(order, seller, auction.tokenId);
         await settleAuction(auction.id, order.orderHash).catch(() => undefined);
       },
-      t('collect.auctionSold', { defaultValue: 'Sold to the top bidder. The DHB is in your wallet.' }),
+      t('collect.auctionSold', { defaultValue: 'Sold to the top bidder. The RIFT is in your wallet.' }),
     );
 
   const cancel = () =>
@@ -201,7 +201,7 @@ export function AuctionBox({ target, me, isAuthenticated, held, standard, dhb, o
       <div data-page-bento className="flex flex-col gap-3 rounded-xl bg-zinc-900 p-3" data-auction-form>
         <p className="text-[15px] font-semibold text-white">{t('collect.startAuction', { defaultValue: 'Start an auction' })}</p>
         <label className="flex flex-col gap-1.5">
-          <span className="text-[12px] text-zinc-500">{t('collect.startPrice', { defaultValue: 'Lowest bid you accept (DHB)' })}</span>
+          <span className="text-[12px] text-zinc-500">{t('collect.startPrice', { defaultValue: 'Lowest bid you accept (RIFT)' })}</span>
           <input
             inputMode="decimal"
             value={priceText}
@@ -228,7 +228,7 @@ export function AuctionBox({ target, me, isAuthenticated, held, standard, dhb, o
           </div>
         </div>
         <p className="text-[12px] text-zinc-500">
-          {t('collect.auctionHow', { defaultValue: 'Each new bid must beat the last by 5%. When time is up you pick the winner and the NFT and DHB swap in one step.' })}
+          {t('collect.auctionHow', { defaultValue: 'Each new bid must beat the last by 5%. When time is up you pick the winner and the NFT and RIFT swap in one step.' })}
         </p>
         <div className="flex gap-2">
           <KitButton variant="quiet" disabled={!!busy} onClick={() => setForm('none')}>{t('nftMarket.back', { defaultValue: 'Back' })}</KitButton>

@@ -98,7 +98,7 @@ export function CardActionsDrawer({ card, onClose, onList, onTransfer, onOpenPos
                 data-card-action="list"
                 icon={<Tag className="h-5 w-5" />}
                 title={t('nftMarket.list', { defaultValue: 'List' })}
-                hint={t('fractions.modeSell', { defaultValue: 'Sell for DHB' })}
+                hint={t('fractions.modeSell', { defaultValue: 'Sell for RIFT' })}
                 onClick={() => onList(card)}
               />
               <ActionRow
