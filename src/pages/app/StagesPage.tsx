@@ -286,7 +286,7 @@ function LiveStageCard({
       </div>
       <div className="flex flex-col items-end gap-1.5">
         <KitButton onClick={onOpen} disabled={isLoading} data-stage-join className="whitespace-nowrap">
-          {isLoading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+          {isLoading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Mic aria-hidden="true" className="hidden h-4 w-4 [[data-colourful]_&]:block" />}
           <span className={isLoading ? 'sr-only' : undefined}>{action}</span>
         </KitButton>
         <div className="flex items-center gap-1">

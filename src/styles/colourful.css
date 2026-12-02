@@ -4,7 +4,7 @@
  * colours. Loaded on top of System only when <html data-colourful> is set.
  *
  * Group colours: Main gold, Create violet, Discover orange, Money green, Riftn
- * blue. Signature gradient violet -> pink for the Create key and Join buttons.
+ * blue. The Create key uses violet to pink. Live-room actions stay violet.
  */
 
 :root[data-colourful] {
@@ -126,10 +126,10 @@
   opacity: 0.92;
 }
 :root[data-colourful] [data-stage-card] [data-stage-join]:not(#_):not(#_):not(#_) {
-  background: linear-gradient(135deg, var(--room-a, #8b5cff), var(--room-b, #ff4fa3)) !important;
+  background: linear-gradient(90deg, #5947cd, #7136b8) !important;
   color: #fff !important;
   border-color: transparent !important;
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--room-b, #ff4fa3) 45%, transparent);
+  box-shadow: 0 4px 14px rgb(103 65 197 / 35%);
 }
 :root[data-colourful] [data-stage-card='scheduled']:not(#_):not(#_):not(#_) {
   border: 1.5px solid transparent !important;
