@@ -1174,11 +1174,6 @@ export default function FeaturesPage() {
   const features = useMemo(() => withoutFocused(allFeatures), [allFeatures, withoutFocused]);
   // Private requests sit in their own section on Requests, never in the lists
   // (row-level security keeps them out of every public read).
-  const privateRequests = useMemo(
-    () => withoutFocused(privateData).filter((row) => !authorWallet || row.author_wallet_address.toLowerCase() === authorWallet.toLowerCase()),
-    [privateData, withoutFocused, authorWallet],
-  );
-
   // Shipped and Shipping arrive as whole arrays rather than a paged query, so
   // the search box and category chips have to filter them here. Wiring the term
   // into those queries instead would buy nothing -- the rows are already in
@@ -1206,6 +1201,11 @@ export default function FeaturesPage() {
       : rows,
     [sort],
   );
+  const privateRequests = useMemo(
+    () => sortRows(withoutFocused(privateData).filter(row =>
+      (!authorWallet || row.author_wallet_address.toLowerCase() === authorWallet.toLowerCase()) && matchesFilters(row))),
+    [privateData, withoutFocused, authorWallet, matchesFilters, sortRows],
+  );
   const visibleInProgress = useMemo(
     () => sortRows(withoutFocused(inProgressFeatures).filter(matchesFilters)),
     [inProgressFeatures, withoutFocused, matchesFilters, sortRows],
@@ -1219,8 +1219,8 @@ export default function FeaturesPage() {
     });
   }, [showNotFeasible]);
   const visibleNotFeasible = useMemo(
-    () => withoutFocused(notFeasibleFeatures).filter(matchesFilters),
-    [notFeasibleFeatures, withoutFocused, matchesFilters],
+    () => sortRows(withoutFocused(notFeasibleFeatures).filter(matchesFilters)),
+    [notFeasibleFeatures, withoutFocused, matchesFilters, sortRows],
   );
   const notFeasibleCount = notFeasibleFeatures?.length ?? 0;
   const visibleShipped = useMemo(
@@ -1237,6 +1237,7 @@ export default function FeaturesPage() {
     : activeTab === 'shipped' ? renderedShipped
       : activeTab === 'shipping' ? visibleInProgress : features;
   const authorWallets = visibleRequests.map((feature) => feature.author_wallet_address);
+  if (activeTab === 'requests' && !showNotFeasible) authorWallets.push(...privateRequests.map(row => row.author_wallet_address));
   if (focusedId && focusedRequest) authorWallets.push(focusedRequest.author_wallet_address);
   const authorProfiles = useWalletProfiles(authorWallets);
   const showMoreShipped = useCallback(() => setShippedLimit((limit) => limit + SHIPPED_PAGE_SIZE), []);
@@ -1488,7 +1489,7 @@ export default function FeaturesPage() {
 <div ref={contentRef} className="px-2 sm:px-3 pt-2 pb-3">
 <FeedSwallowMotion>
       <div hidden={activeTab !== 'requests' || showNotFeasible}>
-        <PromptComposer initialCategory={initialCategory} focusRequest={composerFocus} onPosted={() => { setCategory('all'); setSearchInput(''); setSort('newest'); }} />
+        <PromptComposer initialCategory={initialCategory} focusRequest={composerFocus} onPosted={() => { setPerson(null); setCategory('all'); setSearchInput(''); setSort('newest'); }} />
         {!isFiltering && <TopBuildersCard compact />}
         {privateRequests.length > 0 && (
           <section data-private-requests aria-label={t('features.private.sectionTitle', 'Private')} className="mb-3 space-y-3">
@@ -1534,7 +1535,7 @@ export default function FeaturesPage() {
             <FeatureSkeletons />
           ) : isErrorNotFeasible ? (
             <RequestLoadError retry={() => refetchNotFeasible()} />
-          ) : visibleNotFeasible.length > 0 ? (
+          ) : visibleNotFeasible.length > 0 || focusedId ? (
             <div className="space-y-3">
               {visibleNotFeasible.map((feature) => (
                 <SharedTranslationProvider key={feature.id}>
@@ -1568,7 +1569,7 @@ export default function FeaturesPage() {
             <FeatureSkeletons />
           ) : isError ? (
             <RequestLoadError retry={() => refetch()} />
-          ) : features.length > 0 ? (
+          ) : features.length > 0 || privateRequests.length > 0 || focusedId || hasNextPage ? (
             <div className="space-y-3">
               {features.map((feature) => (
                 <SharedTranslationProvider key={feature.id}>
@@ -1615,7 +1616,7 @@ export default function FeaturesPage() {
             <FeatureSkeletons />
           ) : isErrorInProgress ? (
             <RequestLoadError retry={() => refetchInProgress()} />
-          ) : visibleInProgress.length > 0 ? (
+          ) : visibleInProgress.length > 0 || focusedId ? (
             <div className="space-y-3">
               {visibleInProgress.map((feature) => (
                 <SharedTranslationProvider key={feature.id}>
@@ -1651,7 +1652,7 @@ export default function FeaturesPage() {
             <FeatureSkeletons />
           ) : isShippedLoadError ? (
             <RequestLoadError retry={() => refetchShipped()} />
-          ) : visibleShipped.length > 0 ? (
+          ) : visibleShipped.length > 0 || focusedId ? (
             <div className="space-y-3">
               {renderedShipped.map((feature) => (
                 <SharedTranslationProvider key={feature.id}>

@@ -1845,10 +1845,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       sessionStorage.setItem('dehub_wallet_auto_connect_attempted', 'true');
 
-      const injectedConnector = connectors.find(c => c.id === 'injected')
-        || connectors.find(c => c.id === 'io.metamask')
-        || connectors.find(c => c.id === 'metaMaskSDK')
-        || connectors.find(c => c.id === 'app.phantom');
+      const browserWallet = getWalletBrowserName();
+      const namedConnector = browserWallet === 'Rabby'
+        ? connectors.find(c => c.id === 'io.rabby' || /rabby/i.test(c.name))
+        : undefined;
+      const injectedConnector = namedConnector ?? connectors.find(c => c.id === 'injected')
+        ?? connectors.find(c => browserWallet === 'MetaMask' && connectorMatchesWallet(c, 'metamask'))
+        ?? connectors.find(c => browserWallet === 'Phantom' && connectorMatchesWallet(c, 'phantom'));
       if (!injectedConnector) return;
 
       setWagmiAuthIntent(true);
@@ -1992,6 +1995,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const requestSignature = (): Promise<string> => {
       const signPromise = signMessageAsync({
+        connector: wagmiConnector,
         message,
         account: authAddress as `0x${string}`,
       });
