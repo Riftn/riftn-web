@@ -23,6 +23,7 @@ import { tokenLabel } from '@/lib/token-label';
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useStableNavigate } from '@/hooks/use-stable-navigate';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
@@ -50,6 +51,7 @@ interface BuyFractionDrawerProps {
 export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: BuyFractionDrawerProps) {
   const { t } = useTranslation();
   const { walletAddress, openLoginModal } = useAuth();
+  const navigate = useStableNavigate();
   const [quantity, setQuantity] = useSurfaceDraft("src/components/app/fractions/BuyFractionDrawer.tsx:quantity", 1, listing?.id ?? null);
   const [quote, setQuote] = useState<FractionQuote | null>(null);
   const { getQuote, buy, claim } = useFractionPurchase();
@@ -118,6 +120,35 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
         </DrawerHeader>
 
         <div className="space-y-5">
+          {/* See what is being sold first: the post's picture, and a way to
+              open the post itself to watch, look or listen before buying. */}
+          <button
+            type="button"
+            data-fraction-view-post
+            onClick={() => {
+              onOpenChange(false);
+              navigate(`/app/post/${listing.token_id}`);
+            }}
+            className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-2 text-left transition-colors hover:bg-white/10"
+          >
+            {listing.post_image_url ? (
+              <img
+                src={listing.post_image_url}
+                alt=""
+                loading="lazy"
+                className="h-14 w-14 flex-shrink-0 rounded-xl object-cover"
+              />
+            ) : (
+              <div className="h-14 w-14 flex-shrink-0 rounded-xl bg-white/10" />
+            )}
+            <span className="min-w-0 flex-1 truncate text-sm font-medium text-white">
+              {listing.post_title || t('fractions.postNumber', { id: listing.token_id })}
+            </span>
+            <span className="flex-shrink-0 rounded-xl bg-white/10 px-3 py-1.5 text-xs font-semibold text-white">
+              {t('converter.viewPost')}
+            </span>
+          </button>
+
           {/* Quantity */}
           <div className="space-y-3">
             <div className="flex items-baseline justify-between">

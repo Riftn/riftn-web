@@ -22,6 +22,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import { useStableNavigate } from '@/hooks/use-stable-navigate';
 import { cn } from '@/lib/utils';
+import { topicLabel } from '@/lib/topic-label';
 import { ExploreListSection } from '@/components/app/explore/ExploreListSection';
 import { ExploreRadioShows } from '@/components/app/explore/ExploreRadioShows';
 import { TickerLogo } from '@/components/app/TickerLogo';
@@ -64,7 +65,7 @@ export function ExploreCategoryWords({
   onChange: (id: string | null) => void;
 }) {
   const { t: _copy } = _useCopy();
-  const items = [{ id: null as string | null, name: _copy('filters.for-you', { defaultValue: 'For You' }) }, ...categories.filter((c) => c.name.toLowerCase() !== 'all').map((c) => ({ id: c.id as string | null, name: c.name }))];
+  const items = [{ id: null as string | null, name: _copy('filters.for-you', { defaultValue: 'For You' }) }, ...categories.filter((c) => c.name.toLowerCase() !== 'all').map((c) => ({ id: c.id as string | null, name: topicLabel(c.name, _copy) }))];
   return (
     <div data-explore-category-words data-fade-edges className="border-b border-zinc-800/60">
       <div className="flex gap-5 overflow-x-auto px-1 scrollbar-hide" role="tablist">
