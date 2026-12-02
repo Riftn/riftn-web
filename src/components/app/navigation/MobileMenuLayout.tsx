@@ -91,7 +91,7 @@ export function MobileMenuLayout({
     return (
       <div data-menu-layout="sections">
         {groups.map((group, i) => (
-          <section key={group.id} data-menu-group={group.id}>
+          <section key={group.id} data-menu-group={group.id} data-menu-page={group.id === 'favorites' ? undefined : group.id}>
             <h3 data-menu-drop-group={group.id} className={cn('mx-0.5 mb-2 flex items-baseline justify-between', i === 0 ? 'mt-0.5' : 'mt-4')}>
               <span className="text-[12.5px] font-extrabold uppercase tracking-[0.06em] text-zinc-200">{t(group.labelKey, group.fallback)}</span>
               <span className="text-[12px] text-zinc-500 tabular-nums">{group.items.length}</span>
@@ -114,7 +114,9 @@ export function MobileMenuLayout({
     const open = folders.find((group) => group.id === openFolder) ?? null;
     return (
       <div data-menu-layout="folders">
-        <MobileMenuGrid {...gridProps} items={main.items} columns={3} showHint={false} moveHint />
+        <div data-menu-page={main.id === 'favorites' ? undefined : main.id}>
+          <MobileMenuGrid {...gridProps} items={main.items} columns={3} showHint={false} moveHint />
+        </div>
         <div className="grid grid-cols-4 gap-2 mt-2">
           {folders.map((group) => {
             const isOpen = group.id === openFolder;
@@ -152,6 +154,7 @@ export function MobileMenuLayout({
             key={open.id}
             ref={openPanelRef}
             data-menu-folder-open={open.id}
+            data-menu-page={open.id === 'favorites' ? undefined : open.id}
             initial={reduceMotion ? false : { opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.18 }}
