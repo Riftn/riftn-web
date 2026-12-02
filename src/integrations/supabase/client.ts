@@ -26,3 +26,23 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABL
   },
   global: { fetch: withSimpleAnonReads(supabaseRelayFetch, SUPABASE_PUBLISHABLE_KEY) },
 });
+// Some browsers (privacy extensions, locked-down or embedded browsers) refuse to
+// open a WebSocket at all, and the realtime client turns that into a throw from
+// channel.subscribe(). Inside an effect that throw reached the root error
+// boundary and blanked whole pages (/dao, /bridge) for signed-out visitors. Live
+// updates are a nice-to-have there, so swallow the failure and keep the page.
+{
+  const realtime = supabase.realtime as unknown as { connect: () => void };
+  const connect = realtime.connect.bind(realtime);
+  let warned = false;
+  realtime.connect = () => {
+    try {
+      connect();
+    } catch (error) {
+      if (!warned) {
+        warned = true;
+        console.warn('[realtime] live updates unavailable in this browser', error);
+      }
+    }
+  };
+}
