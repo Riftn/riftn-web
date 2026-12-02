@@ -36,6 +36,9 @@ import { SuperPowerIcon } from '@/components/app/SuperPowerIcon';
 import { DhbAmount } from '@/components/app/DhbAmount';
 
 const compactNumber = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+// Pooled totals decide the team badge, so show the exact whole amount, never rounded up.
+const exactTokens = new Intl.NumberFormat('en', { maximumFractionDigits: 0 });
+const formatPooled = (n: number) => exactTokens.format(Math.floor(Number(n) || 0));
 // Mirrors the server's caps so the counter and the refusal never disagree.
 const DESCRIPTION_MAX = 280;
 const REQUEST_MESSAGE_MAX = 200;
@@ -197,7 +200,7 @@ export function TeamUpDrawer({ open, onOpenChange }: { open: boolean; onOpenChan
                 <div className="text-right shrink-0">
                   <p className="text-sm font-semibold text-white">{tierLabel(team.tier)}</p>
                   <p className="text-[11px] text-zinc-500 tabular-nums">
-                    {t('superpowers.teamUp.pooled', { amount: compactNumber.format(team.pooledBadgeBalance) })}
+                    {t('superpowers.teamUp.pooled', { amount: formatPooled(team.pooledBadgeBalance) })}
                   </p>
                 </div>
               </div>
@@ -498,7 +501,7 @@ export function TeamUpDrawer({ open, onOpenChange }: { open: boolean; onOpenChan
                                 count: candidate.memberCount,
                                 max: candidate.maxMembers,
                                 tier: tierLabel(candidate.tier),
-                                amount: compactNumber.format(candidate.pooledBadgeBalance),
+                                amount: formatPooled(candidate.pooledBadgeBalance),
                               })}
                             </p>
                           </div>

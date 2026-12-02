@@ -37,6 +37,7 @@ import {
 } from '@/components/app/search/SearchFilterPanel';
 import { applySorting, filterByDate, filterByContentType } from '@/lib/feed-utils';
 import { cn } from '@/lib/utils';
+import { topicLabel } from '@/lib/topic-label';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
@@ -1087,7 +1088,7 @@ export default function ExplorePage() {
                             : 'bg-zinc-800 text-zinc-400 hover:bg-zinc-700 hover:text-white'
                         )}
                       >
-                        {cat.name}
+                        {topicLabel(cat.name, _copy)}
                       </button>
                     ))}
                     {categoryLimit < exploreCategories.length && (

@@ -320,6 +320,9 @@ function normalizeUser(userData: Partial<DeHubUser> | null | undefined, fallback
     coverImageUrl: safe.coverImageUrl || null,
     aboutMe: safe.aboutMe || null,
     followers: typeof safe.followers === 'number' ? safe.followers : 0,
+    // The menu header shows how many accounts you follow; without this the
+    // allowlist dropped it and the count read 0.
+    followings: typeof safe.followings === 'number' ? safe.followings : Array.isArray(safe.followings) ? safe.followings.length : undefined,
     likes: typeof safe.likes === 'number' ? safe.likes : 0,
     uploads: safe.uploads ?? 0,
     sentTips: safe.sentTips ?? 0,
