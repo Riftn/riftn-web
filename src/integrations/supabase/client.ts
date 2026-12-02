@@ -31,8 +31,8 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABL
 // channel.subscribe(). Inside an effect that throw reached the root error
 // boundary and blanked whole pages (/dao, /bridge) for signed-out visitors. Live
 // updates are a nice-to-have there, so swallow the failure and keep the page.
-{
-  const realtime = supabase.realtime as unknown as { connect: () => void };
+const realtime = (supabase as unknown as { realtime?: { connect?: () => void } }).realtime;
+if (realtime && typeof realtime.connect === 'function') {
   const connect = realtime.connect.bind(realtime);
   let warned = false;
   realtime.connect = () => {
