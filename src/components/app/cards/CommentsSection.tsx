@@ -64,6 +64,7 @@ import { createPortal, flushSync } from 'react-dom';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { POST_STAGE_COMPOSE_EVENT } from '@/components/app/post-stage/post-stage-context';
 import { VoiceStripPlayer } from '../audio/VoiceStripPlayer';
+import { CommentPhotoEditor, EditPhotoBadge, useEditPhotoLabel, type CommentPhotoEdit, type CommentPhotoSource } from '@/components/app/comments/CommentPhotoEditor';
 import { LiveMicBars } from '../audio/LiveMicBars';
 import { useFocusComment } from '@/lib/focus-comment';
 import { bringIntoView } from '@/lib/focus-scroll';
@@ -1455,6 +1456,11 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, embedded = fa
   const [commentImagePreview, setCommentImagePreview] = useState<string | null>(null);
   // What the paperclip picked: commentImage holds the file whatever it is.
   const [commentAttachKind, setCommentAttachKind] = useState<CommentAttachmentKind>('image');
+  // The untouched photo + its edits, so tapping the thumbnail reopens the
+  // message photo editor where it was left.
+  const [commentPhotoBase, setCommentPhotoBase] = useState<CommentPhotoSource | null>(null);
+  const [editingCommentPhoto, setEditingCommentPhoto] = useState(false);
+  const editPhotoLabel = useEditPhotoLabel();
   const [composerDropHover, setComposerDropHover] = useState(false);
   // A GIF is already hosted (GIPHY), so unlike commentImage it needs no
   // upload step — just the URL, carried straight through to comment_image.
@@ -2093,7 +2099,16 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, embedded = fa
     setCommentAttachKind(kind);
     setCommentImage(file);
     setCommentImagePreview(URL.createObjectURL(file));
+    setCommentPhotoBase(kind === 'image' && file.type !== 'image/gif' ? { original: file } : null);
     setIsInputExpanded(true);
+  };
+
+  const applyCommentPhotoEdit = (edit: CommentPhotoEdit) => {
+    setEditingCommentPhoto(false);
+    if (commentImagePreview) URL.revokeObjectURL(commentImagePreview);
+    setCommentImage(edit.file);
+    setCommentImagePreview(URL.createObjectURL(edit.file));
+    setCommentPhotoBase({ original: edit.original, edits: edit.edits });
   };
 
   // Dropping a photo, clip or song on the box attaches it here, instead of
@@ -2149,6 +2164,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, embedded = fa
     }
     setCommentImage(null);
     setCommentImagePreview(null);
+    setCommentPhotoBase(null);
     if (imageInputRef.current) imageInputRef.current.value = '';
   };
 
@@ -3520,12 +3536,35 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, embedded = fa
                   preload="metadata"
                   className="max-h-32 max-w-[220px] rounded-xl bg-black"
                 />
+              ) : commentPhotoBase ? (
+                <button
+                  type="button"
+                  onClick={() => setEditingCommentPhoto(true)}
+                  aria-label={editPhotoLabel}
+                  title={editPhotoLabel}
+                  data-comment-photo-edit
+                  className="relative block overflow-hidden rounded-xl"
+                >
+                  <img
+                    src={commentImagePreview}
+                    alt={t('comments.imageAttachmentAlt')}
+                    className="max-h-32 object-cover"
+                  />
+                  <EditPhotoBadge />
+                </button>
               ) : (
               <img 
                 src={commentImagePreview} 
                 alt={t('comments.imageAttachmentAlt')}
                 className="max-h-32 rounded-xl object-cover"
               />
+              )}
+              {editingCommentPhoto && commentPhotoBase && (
+                <CommentPhotoEditor
+                  source={commentPhotoBase}
+                  onClose={() => setEditingCommentPhoto(false)}
+                  onDone={applyCommentPhotoEdit}
+                />
               )}
               <button
                 onClick={removeCommentImage}
