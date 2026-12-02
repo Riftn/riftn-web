@@ -18,7 +18,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * attributes below, so a page never paints itself per theme.
  */
 
-import { Fragment, createContext, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type HTMLAttributes, type ReactNode } from 'react';
+import { Fragment, createContext, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Search, X } from 'lucide-react';
 import ArrowLeft from "@/components/ui/cut-icons/back";
@@ -636,21 +636,15 @@ export function PageEmpty({
 /** The main call to action: white on System, the theme colour elsewhere. */
 export function KitButton({
   children,
-  onClick,
   variant = 'primary',
-  disabled,
-  className,
   type = 'button',
-}: {
+  ...buttonProps
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
   children: ReactNode;
-  onClick?: () => void;
   variant?: 'primary' | 'quiet';
-  disabled?: boolean;
-  className?: string;
-  type?: 'button' | 'submit';
 }) {
   return (
-    <button type={type} data-kit-button={variant} onClick={onClick} disabled={disabled} className={className}>
+    <button {...buttonProps} type={type} data-kit-button={variant}>
       {children}
     </button>
   );
