@@ -8,10 +8,11 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import '@/styles/chat-hold.css';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, Wand2, MessageCircleQuestion, FileText, Play, Lock, EyeOff, Timer, Plus, Languages, ArrowUp } from "lucide-react";
+import { Loader2, Wand2, MessageCircleQuestion, FileText, Play, Lock, EyeOff, Timer, Plus, Languages } from "lucide-react";
 import Sparkles from "@/components/ui/cut-icons/assistant";
 import Reply from "@/components/ui/cut-icons/reply";
 import Paperclip from "@/components/ui/cut-icons/attach";
+import Images from "@/components/ui/cut-icons/images";
 
 import Send from "@/components/ui/cut-icons/send";
 import X from "@/components/ui/cut-icons/close";
@@ -242,6 +243,11 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
 
   const [composerFocused, setComposerFocused] = useState(false);
   const [trayOpen, setTrayOpen] = useState(false);
+  // The phone row's translate: tap translates, hold picks the language.
+  const [translatePickOpen, setTranslatePickOpen] = useState(false);
+  const translateHeld = useRef(false);
+  const translateHoldTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (translateHoldTimer.current) clearTimeout(translateHoldTimer.current); }, []);
 
   // Where the rail hangs is the ONLY thing the viewport decides now: below the
   // composer on phones, where it fills the band the bottom nav vacates, and as
@@ -1036,104 +1042,163 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
       />
       {phoneB ? (
         <>
-          {/* B bar: + on the left, the field with send inside it. Every other
-              button lives in the drawer the + opens under it. */}
-          <div className="flex items-end gap-2" data-chat-bar-b>
-            <button
-              type="button"
-              data-chat-plus
-              aria-label={_copy('liveChat.attachTitle', { defaultValue: 'Add to message' })}
-              aria-expanded={trayOpen}
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => { if (!trayOpen) textareaRef.current?.blur(); setTrayOpen((v) => !v); }}
-              className={cn('grid h-[38px] w-[38px] shrink-0 place-items-center rounded-[10px] transition-colors [&>svg]:h-[22px] [&>svg]:w-[22px]', trayOpen ? 'bg-[var(--pb-accent)] text-[var(--pb-accent-ink)]' : 'bg-[var(--pb-tile)] text-[var(--pb-tile-ink)]')}
-            >
-              {trayOpen ? <X /> : <Plus strokeWidth={2.2} />}
-            </button>
-            <div className="relative flex min-w-0 flex-1 items-end rounded-xl border border-white/[0.14] pl-3.5 pr-1">
-              <Textarea
-                ref={textareaRef}
-                data-chat-composer-input
-                placeholder={replyTo ? _copy("governance.discussion.writeReply", { defaultValue: "Write a reply" }) : _copy('messages.composerB', { defaultValue: 'Message' })}
-                value={message}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setMessage(val);
-                  onTypingActivity?.(!sendDisabled && !!val.trim());
-                  mention.handleInput(val, e.target.selectionStart);
-                  const ta = e.target;
-                  requestAnimationFrame(() => {
-                    ta.style.height = 'auto';
-                    ta.style.height = `${Math.min(ta.scrollHeight, 128)}px`;
-                  });
-                }}
-                onKeyDown={handleKeyDown}
-                onPaste={handlePaste}
-                onFocus={() => { setComposerFocused(true); setTrayOpen(false); }}
-                onBlur={() => {
-                  setComposerFocused(false);
-                  onTypingActivity?.(false);
-                }}
-                className="chat-text-input min-h-[36px] max-h-32 flex-1 resize-none border-none bg-transparent px-0 py-[7px] text-base leading-[22px] text-white placeholder:text-zinc-500 focus-visible:ring-0 focus-visible:ring-offset-0"
-                rows={1}
+          {/* Phones: the Public Chat composer, line for line (same as the
+              app's). The words on top, one row of tools under them: +, emoji,
+              photo, mic, translate, AI, send. What a DM has on top of that
+              (tip, poll, schedule, note, ask) lives in the drawer the + opens. */}
+          <div data-chat-bar-a>
+            <Textarea
+              ref={textareaRef}
+              data-chat-composer-input
+              placeholder={replyTo ? _copy("governance.discussion.writeReply", { defaultValue: "Write a reply" }) : _copy("copy.69518e684f06", { defaultValue: "Type a message..." })}
+              value={message}
+              onChange={(e) => {
+                const val = e.target.value;
+                setMessage(val);
+                onTypingActivity?.(!sendDisabled && !!val.trim());
+                mention.handleInput(val, e.target.selectionStart);
+                const ta = e.target;
+                requestAnimationFrame(() => {
+                  ta.style.height = 'auto';
+                  ta.style.height = `${Math.min(ta.scrollHeight, 128)}px`;
+                });
+              }}
+              onKeyDown={handleKeyDown}
+              onPaste={handlePaste}
+              onFocus={() => { setComposerFocused(true); setTrayOpen(false); }}
+              onBlur={() => {
+                setComposerFocused(false);
+                onTypingActivity?.(false);
+              }}
+              className="chat-text-input min-h-[52px] max-h-32 resize-none border-none bg-transparent p-0 pt-1 pr-1 text-base text-white placeholder:text-zinc-500 focus-visible:ring-0 focus-visible:ring-offset-0"
+              rows={1}
+            />
+            <UserMentionDropdown
+              query={mention.query}
+              isOpen={mention.isOpen}
+              position={mention.position}
+              armed={mention.armed}
+              selectedIndex={mention.selectedIndex}
+              onSelectedIndexChange={mention.setSelectedIndex}
+              onSelect={mention.handleSelect}
+              onClose={mention.handleClose}
+            />
+            <div data-chat-row-a className="-mx-1.5 flex items-center justify-between pt-1">
+              <button
+                type="button"
+                data-chat-plus
+                aria-label={_copy('liveChat.attachTitle', { defaultValue: 'Add to message' })}
+                aria-expanded={trayOpen}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => { if (!trayOpen) textareaRef.current?.blur(); setTrayOpen((v) => !v); }}
+                className={cn(ROW_A_BUTTON, trayOpen ? 'text-white' : 'text-zinc-400', '[&>svg]:h-[22px] [&>svg]:w-[22px]')}
+              >
+                {trayOpen ? <X /> : <Plus strokeWidth={2} />}
+              </button>
+              <EmojiGifPicker
+                onEmojiSelect={handleEmojiSelect}
+                onGifSelect={handleGifSelect}
+                triggerLabel={_copy('dm.trayGif', { defaultValue: 'GIF & emoji' })}
+                triggerClassName={cn(ROW_A_BUTTON, 'text-zinc-400 hover:bg-transparent hover:text-zinc-400')}
               />
-              <UserMentionDropdown
-                query={mention.query}
-                isOpen={mention.isOpen}
-                position={mention.position}
-                armed={mention.armed}
-                selectedIndex={mention.selectedIndex}
-                onSelectedIndexChange={mention.setSelectedIndex}
-                onSelect={mention.handleSelect}
-                onClose={mention.handleClose}
-              />
-              {videoNotes ? (showVoiceAction ? (
+              <button
+                type="button"
+                data-chat-tool="attach"
+                aria-label={allowDocuments ? _copy('dm.attachPhotoOrVideoOrFile', { defaultValue: 'Photo, video or file' }) : _copy("copy.1aa4cb0bcca7", { defaultValue: "Image" })}
+                onClick={() => fileInputRef.current?.click()}
+                className={cn(ROW_A_BUTTON, 'text-zinc-400')}
+              >
+                <Images />
+              </button>
+              {videoNotes ? (
                 <NoteRecordButton
                   voiceMaxSeconds={voiceMaxDuration}
                   onVoice={handleVoiceNote}
                   onVideo={handleVideoNote}
                   disabled={sendDisabled || isSendingFee}
-                  className="mb-[3px] ml-1.5 h-[30px] w-[30px] shrink-0 rounded-lg bg-[var(--pb-accent)] text-[var(--pb-accent-ink)] [&>svg]:h-[17px] [&>svg]:w-[17px]"
+                  className={cn(ROW_A_BUTTON, 'text-zinc-400')}
                 />
-              ) : null) : (
-              <VoiceRecorder
-                maxDuration={voiceMaxDuration}
-                onRecordingComplete={handleVoiceRecordingComplete}
-                disabled={sendDisabled || isSendingFee}
-                hideTrigger={!showVoiceAction}
-                triggerLabel={_copy('dm.trayVoice', { defaultValue: 'Voice note' })}
-                triggerClassName="mb-[3px] ml-1.5 h-[30px] w-[30px] shrink-0 rounded-lg bg-[var(--pb-accent)] text-[var(--pb-accent-ink)] hover:bg-[var(--pb-accent)] hover:text-[var(--pb-accent-ink)] [&>svg]:h-[17px] [&>svg]:w-[17px]"
-              />
+              ) : (
+                <VoiceRecorder
+                  maxDuration={voiceMaxDuration}
+                  onRecordingComplete={handleVoiceRecordingComplete}
+                  disabled={sendDisabled || isSendingFee}
+                  triggerLabel={_copy('dm.trayVoice', { defaultValue: 'Voice note' })}
+                  triggerClassName={cn(ROW_A_BUTTON, 'text-zinc-400')}
+                />
               )}
-              {!showVoiceAction && (
-                <button
-                  type="button"
-                  data-chat-send
-                  aria-label={_copy('dm.sendMessage', { defaultValue: 'Send message' })}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={handleSend}
-                  disabled={sendDisabled || isSendingFee || !hasSomethingToSend}
-                  title={sendDisabled ? sendDisabledReason : feeAmount ? t('messages.feePerMessage', { amount: feeAmount.toLocaleString() }) : undefined}
-                  className={cn('mb-[3px] ml-1.5 flex h-[30px] shrink-0 items-center justify-center gap-1 rounded-lg bg-[var(--pb-accent)] text-[var(--pb-accent-ink)] transition-opacity disabled:opacity-35 [&>svg]:h-[17px] [&>svg]:w-[17px]', feeAmount ? 'px-2.5' : 'w-[30px]')}
-                >
-                  {isSendingFee ? <Loader2 className="animate-spin" /> : (
-                    <>
-                      {!!feeAmount && <span className="text-[11px] font-bold leading-none">{feeAmount.toLocaleString()}</span>}
-                      <ArrowUp strokeWidth={2.6} />
-                    </>
-                  )}
-                </button>
-              )}
+              <Popover open={translatePickOpen} onOpenChange={setTranslatePickOpen}>
+                <PopoverTrigger asChild>
+                  <button
+                    type="button"
+                    data-testid="chat-translate-tile"
+                    aria-label={_copy('copy.8fe147696fbf', { defaultValue: 'Translate' })}
+                    title={SUPPORTED_LANGUAGES.find(l => l.code === translateTo)?.nativeName ?? translateTo}
+                    disabled={!message.trim() || isTranslating}
+                    onMouseDown={(e) => e.preventDefault()}
+                    // Tap translates; hold (or right-click) picks the language, as in the app.
+                    onPointerDown={() => {
+                      translateHeld.current = false;
+                      if (translateHoldTimer.current) clearTimeout(translateHoldTimer.current);
+                      translateHoldTimer.current = setTimeout(() => { translateHeld.current = true; setTranslatePickOpen(true); }, 450);
+                    }}
+                    onPointerUp={() => { if (translateHoldTimer.current) clearTimeout(translateHoldTimer.current); }}
+                    onPointerLeave={() => { if (translateHoldTimer.current) clearTimeout(translateHoldTimer.current); }}
+                    onContextMenu={(e) => { e.preventDefault(); translateHeld.current = true; setTranslatePickOpen(true); }}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      if (translateHeld.current) { translateHeld.current = false; return; }
+                      void handleTranslate();
+                    }}
+                    className={cn(ROW_A_BUTTON, message.trim() ? 'text-zinc-400' : 'text-zinc-600')}
+                  >
+                    {isTranslating ? <Loader2 className="animate-spin" /> : <Languages />}
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent align="center" side="top" sideOffset={6} className="w-56 p-1 bg-black/80 backdrop-blur-[24px] border border-white/10 text-white">
+                  <select
+                    aria-label={_copy('copy.a4fe65264ef7', { defaultValue: 'Language' })}
+                    value={translateTo}
+                    onChange={(e) => { chooseTranslateTo(e.target.value); setTranslatePickOpen(false); void handleTranslate(e.target.value); }}
+                    className="w-full rounded-md border border-white/10 bg-white/10 px-2 py-1.5 text-[13px] text-white focus:outline-none"
+                  >
+                    {SUPPORTED_LANGUAGES.map(l => (
+                      <option key={l.code} value={l.code} className="bg-zinc-900 text-white">{l.nativeName}</option>
+                    ))}
+                  </select>
+                </PopoverContent>
+              </Popover>
+              <button
+                type="button"
+                aria-label={_copy("copy.a91c19f54936", { defaultValue: "Enhance" })}
+                disabled={!message.trim() || isEnhancing}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => void handleEnhanceText()}
+                className={cn(ROW_A_BUTTON, message.trim() ? 'text-white' : 'text-zinc-600', '[&>svg]:h-[22px] [&>svg]:w-[22px]')}
+              >
+                {isEnhancing ? <Loader2 className="animate-spin" /> : <Sparkles />}
+              </button>
+              <button
+                type="button"
+                data-chat-send-a
+                aria-label={_copy('dm.sendMessage', { defaultValue: 'Send message' })}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={handleSend}
+                disabled={sendDisabled || isSendingFee || !hasSomethingToSend}
+                title={sendDisabled ? sendDisabledReason : feeAmount ? t('messages.feePerMessage', { amount: feeAmount.toLocaleString() }) : undefined}
+                className={cn(ROW_A_BUTTON, 'gap-1 [&>svg]:h-[22px] [&>svg]:w-[22px]', feeAmount ? 'flex w-auto px-2' : '', hasSomethingToSend && !sendDisabled ? 'text-white' : 'text-zinc-600')}
+              >
+                {isSendingFee ? <Loader2 className="animate-spin" /> : (
+                  <>
+                    {!!feeAmount && <span className="text-[11px] font-semibold leading-none">{feeAmount.toLocaleString()}</span>}
+                    <Send />
+                  </>
+                )}
+              </button>
             </div>
           </div>
           {trayOpen && (
             <div data-chat-tray className="grid grid-cols-4 gap-x-1 gap-y-3 px-0.5 pb-1 pt-3">
-              <TrayCell label={allowDocuments ? _copy('dm.attachPhotoOrVideoOrFile', { defaultValue: 'Photo, video or file' }) : _copy("copy.1aa4cb0bcca7", { defaultValue: "Image" })}>
-                <button type="button" data-chat-tool="attach" onClick={() => fileInputRef.current?.click()}><Paperclip /></button>
-              </TrayCell>
-              <TrayCell label={_copy('dm.trayGif', { defaultValue: 'GIF & emoji' })}>
-                <EmojiGifPicker onEmojiSelect={handleEmojiSelect} onGifSelect={handleGifSelect} />
-              </TrayCell>
               {onTipClick && (
                 <TrayCell label={_copy('dm.trayTip', { defaultValue: 'Tip' })}>
                   <button type="button" onClick={() => { setTrayOpen(false); onTipClick(); }}><Gem /></button>
@@ -1157,36 +1222,6 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
                   <button type="button" data-chat-tool="note" onClick={() => { setTrayOpen(false); onNoteClick(); }}><Quote /></button>
                 </TrayCell>
               )}
-              <TrayCell label={_copy('copy.8fe147696fbf', { defaultValue: 'Translate' })}>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <button type="button" data-testid="chat-translate-tile" disabled={!message.trim() || isTranslating}>
-                      {isTranslating ? <Loader2 className="animate-spin" /> : <Languages />}
-                    </button>
-                  </PopoverTrigger>
-                  <PopoverContent align="center" side="top" sideOffset={6} className="w-56 p-1 bg-black/80 backdrop-blur-[24px] border border-white/10 text-white">
-                    <button type="button" data-testid="chat-translate" onClick={() => void handleTranslate()} className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm hover:bg-white/10">
-                      <Languages className="h-4 w-4 text-zinc-300" />
-                      {_copy('copy.8fe147696fbf', { defaultValue: 'Translate' })}
-                    </button>
-                    <select
-                      aria-label={_copy('copy.a4fe65264ef7', { defaultValue: 'Language' })}
-                      value={translateTo}
-                      onChange={(e) => chooseTranslateTo(e.target.value)}
-                      className="mt-1 w-full rounded-md border border-white/10 bg-white/10 px-2 py-1.5 text-[13px] text-white focus:outline-none"
-                    >
-                      {SUPPORTED_LANGUAGES.map(l => (
-                        <option key={l.code} value={l.code} className="bg-zinc-900 text-white">{l.nativeName}</option>
-                      ))}
-                    </select>
-                  </PopoverContent>
-                </Popover>
-              </TrayCell>
-              <TrayCell label={_copy('dm.trayFix', { defaultValue: 'Fix with AI' })}>
-                <button type="button" disabled={!message.trim() || isEnhancing} onClick={() => void handleEnhanceText()}>
-                  {isEnhancing ? <Loader2 className="animate-spin" /> : <Wand2 />}
-                </button>
-              </TrayCell>
               <TrayCell label={_copy('dm.trayAsk', { defaultValue: 'Ask @assistant' })}>
                 <button type="button" onClick={() => { setTrayOpen(false); handleAskAssistant(); }}><MessageCircleQuestion /></button>
               </TrayCell>
@@ -1510,6 +1545,9 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
     </>
   );
 }
+
+/** One tool in the phone row under the field: 38px square, icon 20px, like the app. */
+const ROW_A_BUTTON = 'grid h-[38px] w-[38px] shrink-0 place-items-center rounded-[10px] bg-transparent p-0 transition-opacity disabled:cursor-default disabled:opacity-45 active:opacity-60 [&>svg]:h-5 [&>svg]:w-5';
 
 /** One tile in the phone composer's + drawer: the icon with its name under it. */
 function TrayCell({ label, children }: { label: string; children: ReactNode }) {
