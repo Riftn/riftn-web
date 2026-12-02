@@ -10,7 +10,11 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * Visual layout MUST match ChatMessage exactly (spacing, avatar size, timestamp format)
  * so it sits inline naturally with surrounding messages.
  */
+import { useRef } from "react";
 import { CornerDownRight } from "lucide-react";
+import Reply from "@/components/ui/cut-icons/reply";
+import { useSwipeReply } from '@/hooks/use-swipe-reply';
+import { dblClickReply } from '@/lib/dblclick-reply';
 import Sparkles from "@/components/ui/cut-icons/assistant";
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -25,6 +29,8 @@ interface AssistantReplyCardProps {
   timestamp: Date;
   replyToName?: string;
   onReplyPress?: () => void;
+  /** Quote this reply in the composer, same as a member's line. */
+  onReply?: () => void;
 }
 
 
@@ -35,11 +41,31 @@ const formatDate = (date: Date) => {
   return `${dd}/${mm}/${yy}`;
 };
 
-export function AssistantReplyCard({ rowId, content, timestamp, replyToName, onReplyPress }: AssistantReplyCardProps) {
+export function AssistantReplyCard({ rowId, content, timestamp, replyToName, onReplyPress, onReply }: AssistantReplyCardProps) {
   const { t: _copy } = _useCopy();
+  const rowRef = useRef<HTMLDivElement>(null);
+  useSwipeReply(rowRef, onReply);
   const ReplyTag = onReplyPress ? 'button' : 'div';
   return (
-    <div id={rowId} className="flex gap-3 py-2 px-4 hover:bg-zinc-800/30 transition-colors group">
+    <div
+      ref={rowRef}
+      id={rowId}
+      data-assistant-row
+      className="relative flex gap-3 py-2 px-4 hover:bg-zinc-800/30 transition-colors group"
+      onDoubleClick={(e) => dblClickReply(e, onReply)}
+    >
+      {onReply && (
+        <button
+          type="button"
+          data-assistant-reply
+          onClick={onReply}
+          aria-label={_copy('copy.c253f451bdd5', { defaultValue: 'Reply' })}
+          title={_copy('copy.c253f451bdd5', { defaultValue: 'Reply' })}
+          className="absolute right-3 top-1.5 hidden h-7 w-7 items-center justify-center rounded-lg bg-zinc-900/90 text-zinc-300 opacity-0 transition-opacity hover:text-white focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:inline-flex [&_svg]:h-4 [&_svg]:w-4"
+        >
+          <Reply />
+        </button>
+      )}
       <Link to={ASSISTANT_PROFILE_PATH} className="flex-shrink-0" aria-label={_copy("copy.a39a7ffad4a3", { defaultValue: "assistant" })}>
         <Avatar className="w-8 h-8">
           <AvatarImage src={assistantAvatar} alt={_copy("copy.a39a7ffad4a3", { defaultValue: "assistant" })} />

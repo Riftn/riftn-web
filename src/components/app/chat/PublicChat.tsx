@@ -843,6 +843,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
           timestamp={message.timestamp}
           replyToName={message.replyTo?.senderName}
           onReplyPress={replyTargetId ? () => handleReplyPress(replyTargetId) : undefined}
+          onReply={isAuthenticated && /^[0-9a-f]{24}$/i.test(message.id) ? () => handleReply(message) : undefined}
         />
       ) : (
       <ChatMessage
