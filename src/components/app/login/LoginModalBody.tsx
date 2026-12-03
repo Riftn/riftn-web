@@ -434,7 +434,7 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
       const address = email.trim().toLowerCase();
       const sent = await connectWithEmail(email.trim());
       rememberEmailCode(address, sent.retryInSeconds);
-      setEmailCode('');
+      if (!sent.alreadySent) setEmailCode('');
       setEmailNotice(sent.alreadySent
         ? t('loginModal.codeAlreadySent', 'We already sent a code to this email. Use that one, it can take a minute to arrive.')
         : t('loginModal.newCodeSent', 'New code sent. Only the code in the newest email works now.'));
@@ -462,7 +462,7 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
     }
     setActiveProvider('email-code');
     try {
-      await verifyEmailOtp(email, emailCode.trim());
+      await verifyEmailOtp(email.trim(), emailCode.trim());
     } catch (error: any) {
       console.error('Email OTP verification failed:', error);
       // Supabase says "Token has expired or is invalid" both for a typo and for
@@ -505,7 +505,7 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
     }
     setActiveProvider('phone');
     try {
-      await verifyPhoneOtp(phone.trim(), phoneCode);
+      await verifyPhoneOtp(phone.trim(), phoneCode.trim());
     } catch (error: any) {
       console.error('Phone OTP verification failed:', error);
       setPhoneError(error?.message || t("copy.d0a5eff9cf29", { defaultValue: "Invalid code. Please try again." }));
@@ -1108,7 +1108,6 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
           type="text"
           inputMode="numeric"
           autoComplete="one-time-code"
-          maxLength={6}
           placeholder="000000"
           value={emailCode}
           onChange={(e) => setEmailCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
@@ -1119,7 +1118,7 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
         {!emailError && emailNotice && <p className="text-white/70 text-sm text-center">{emailNotice}</p>}
         <Button
           type="submit"
-          disabled={isConnecting || emailCode.length !== 6}
+          disabled={isConnecting || !!activeProvider || emailCode.length !== 6}
           className="w-full h-12 bg-white hover:bg-white/90 text-black font-semibold rounded-xl"
         >
           {activeProvider === 'email-code' ? (
@@ -1140,7 +1139,7 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
       <button
         type="button"
         onClick={handleEmailResend}
-        disabled={isConnecting || emailResendIn > 0}
+        disabled={isConnecting || !!activeProvider || emailResendIn > 0}
         className="w-full text-center text-sm text-white/70 hover:text-white disabled:text-white/30 disabled:hover:text-white/30 transition-colors"
       >
         {activeProvider === 'email-resend'
@@ -1152,7 +1151,8 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
 
       <button
         type="button"
-        onClick={() => { cancelEmailMagicLink(); setEmailNotice(''); setStep('email'); }}
+        disabled={isConnecting || !!activeProvider}
+        onClick={() => { cancelEmailMagicLink(); setEmailCode(''); setEmailError(''); setEmailNotice(''); setStep('email'); }}
         className="w-full text-center text-xs text-white/40 hover:text-white/70 transition-colors"
       >
         {t('loginModal.wrongEmailGoBack', 'Wrong email? Go back')}
@@ -1212,10 +1212,9 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
             type="text"
             inputMode="numeric"
             autoComplete="one-time-code"
-            maxLength={6}
             placeholder="123456"
             value={phoneCode}
-            onChange={(e) => setPhoneCode(e.target.value.replace(/\D/g, ''))}
+            onChange={(e) => setPhoneCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
             disabled={isConnecting}
             className="h-12 bg-white/10 border-white/10 text-white placeholder:text-white/40 rounded-xl text-center text-lg tracking-[0.5em]"
             autoFocus

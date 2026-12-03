@@ -69,3 +69,15 @@ it('clears the waiting animation after closing a signed-in wallet sheet', () => 
   act(() => vi.advanceTimersByTime(260));
   expect(screen.queryByRole('status')).toBeNull();
 });
+
+it('continues a redirect that was waiting before the handoff mounted', () => {
+  setSignInSheetState(sheet, 'waiting');
+  const view = render(<SignInHandoff />);
+  act(() => vi.advanceTimersByTime(1500));
+  auth.isAuthenticated = true;
+  auth.user = { address: 'alice', username: 'alice' };
+  act(() => setSignInSheetState(sheet, 'closed'));
+  view.rerender(<SignInHandoff />);
+  act(() => vi.advanceTimersByTime(1));
+  expect(screen.getByRole('status', { name: 'alice' })).toHaveAttribute('data-phase', 'open');
+});
