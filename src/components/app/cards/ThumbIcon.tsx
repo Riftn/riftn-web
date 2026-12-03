@@ -7,18 +7,21 @@
  * Safari. The motion lives in index.css (.dehub-thumb-nod).
  */
 
+import { Heart } from 'lucide-react';
 import ThumbsDown from '@/components/ui/cut-icons/dislike';
 import ThumbsUp from '@/components/ui/cut-icons/like';
 import { cn } from '@/lib/utils';
 
 interface ThumbIconProps {
   down?: boolean;
+  heart?: boolean;
   /** Your own vote: it nods. Fill is left to the caller's className. */
   nod?: boolean;
   className?: string;
 }
 
-export function ThumbIcon({ down = false, nod = false, className }: ThumbIconProps) {
+export function ThumbIcon({ heart = false, down = false, nod = false, className }: ThumbIconProps) {
+  if (heart) return <Heart className={className} />;
   const Icon = down ? ThumbsDown : ThumbsUp;
   return <Icon className={cn(className, nod && 'dehub-thumb-nod', nod && down && 'dehub-thumb-nod--down')} />;
 }

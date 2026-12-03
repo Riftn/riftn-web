@@ -114,7 +114,8 @@ import { useAuth as useAuthContext } from '@/contexts/AuthContext';
 import { useMatureContent } from '@/hooks/use-mature-content';
 import { useKidsMode } from '@/hooks/use-kids-mode';
 import { KidsModeDrawer } from '@/components/app/settings/KidsModeDrawer';
-import { Baby, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint } from 'lucide-react';
+import { usePostHeart, setPostHeart } from "@/lib/post-heart";
+import { Baby, Heart, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint } from 'lucide-react';
 import { getMyPet, saveMyPet } from '@/lib/api/dehub/stream-pet';
 import type { FreeAccessUser } from '@/lib/api/dehub/dm';
 import { JungleMoodToggle } from '@/components/app/jungle/JungleMoodToggle';
@@ -2512,6 +2513,22 @@ function ShowAnimationsToggle() {
   );
 }
 
+function PostHeartSetting() {
+  const { t } = useTranslation();
+  const checked = usePostHeart();
+  return (
+    <SettingsRow
+      as="label"
+      className="cursor-pointer"
+      icon={<Heart />}
+      anchor="post-heart"
+      title={t('settings.postHeart', 'Heart button on posts')}
+      description={t('settings.postHeartDesc', 'Tap to send Love on posts and Shorts. Hold to pick another reaction.')}
+      action={<Switch checked={checked} onCheckedChange={setPostHeart} />}
+    />
+  );
+}
+
 function LeftHandedToggle() {
   const { t } = useTranslation();
   const { leftHanded, setLeftHanded } = useLeftHanded();
@@ -2897,6 +2914,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
             />}
           />
           <FeedSeparatorSetting />
+          <PostHeartSetting />
           <ShareIconSetting />
           <MenuLayoutRow />
           <DefaultFeedSetting />
