@@ -120,20 +120,35 @@
 }
 
 /* ---------- voice rooms: each room in its own colour (lib/stage-room-colour) ---------- */
-:root[data-colourful] [data-stage-card='live']:not(#_):not(#_):not(#_),
-:root[data-colourful] [data-stage-card='past']:not(#_):not(#_):not(#_) {
+:root[data-colourful] [data-stage-card='live']:not(#_):not(#_):not(#_) {
   border: 1.5px solid transparent !important;
   background:
     linear-gradient(135deg, color-mix(in srgb, var(--room-a, #8b5cff) 18%, #0c0a12), color-mix(in srgb, var(--room-b, #ff4fa3) 8%, #0c0a12)) padding-box,
     linear-gradient(135deg, var(--room-a, #8b5cff), var(--room-b, #ff4fa3)) border-box !important;
-}
-:root[data-colourful] [data-stage-card='live']:not(#_):not(#_):not(#_) {
   border-radius: 16px !important;
   animation: cf-room-breathe 3.2s ease-in-out infinite;
 }
 :root[data-colourful] [data-stage-card='past']:not(#_):not(#_):not(#_) {
-  opacity: 0.92;
+  display: grid;
+  grid-template-columns: minmax(0, 27%) minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 12px;
+  padding: 10px 8px;
+  border: 0 !important;
+  border-bottom: 1px solid rgb(255 255 255 / 12%) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
 }
+:root[data-colourful] [data-stage-card='past'] > :first-child {
+  grid-area: 1 / 1 / 4 / 2;
+  overflow: hidden;
+  border-radius: 8px;
+}
+:root[data-colourful] [data-recording-details] { display: contents; }
+:root[data-colourful] [data-recording-details] > * { grid-column: 2; margin-block: 0; min-width: 0; }
+:root[data-colourful] [data-recording-details] > h3 { grid-row: 1; }
+:root[data-colourful] [data-recording-stats] { grid-row: 3; }
+:root[data-colourful] [data-recording-details] > [data-audio-player] { grid-column: 1 / -1; }
 :root[data-colourful] [data-stage-card] [data-stage-join]:not(#_):not(#_):not(#_) {
   background: linear-gradient(90deg, #5947cd, #7136b8) !important;
   color: #fff !important;

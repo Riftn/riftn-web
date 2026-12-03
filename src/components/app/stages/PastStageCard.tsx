@@ -50,8 +50,8 @@ export function PastStageCard({ space, className }: { space: AudioSpace; classNa
     >
       <StageCoverArt src={space.cover_image_url} title={space.title} stage={space} />
 
-      <div className="relative p-3 space-y-1.5">
-        <div className="flex items-center justify-between gap-2">
+      <div data-recording-details className="relative p-3 space-y-1.5">
+        <div data-recording-stats className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-lg bg-white/10">
             <Clock className="w-3 h-3 text-zinc-400" />
             <span className="text-zinc-400 text-[10px] font-medium">{t('stages.ended')}</span>
