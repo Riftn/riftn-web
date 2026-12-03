@@ -232,7 +232,7 @@ export function SignInHandoff() {
   // Signed in before the sheet opened means "add a profile" or a wallet
   // unlock, neither of which is an arrival.
   const signedInAtOpen = useRef(false);
-  const prevSheet = useRef(sheet);
+  const prevSheet = useRef<typeof sheet>('closed');
   const sheetClosedAt = useRef(0);
   /** A sign-in from the sheet is in flight (or landed within ARMED_MS of it closing). */
   const armed = useRef(false);
