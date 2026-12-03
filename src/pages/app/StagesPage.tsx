@@ -17,7 +17,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  */
 
 import { BrandIcon } from '@/components/app/war/WarHudIcon';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -227,6 +227,40 @@ function ScheduledStageCard({
   );
 }
 
+function ColourfulLiveArt() {
+  const id = useId();
+  return (
+    <div style={{ position: 'relative', maxWidth: 128, margin: 'auto', aspectRatio: '1' }}>
+      <svg width="100%" height="100%" viewBox="0 0 120 120">
+        <defs>
+          <radialGradient id={id + '-pink'} cx="50%" cy="50%" r="50%">
+            <stop offset="0" stopColor="#ff39ba" />
+            <stop offset="1" stopColor="#a71aff" stopOpacity={0} />
+          </radialGradient>
+          <radialGradient id={id + '-blue'} cx="50%" cy="50%" r="50%">
+            <stop offset="0" stopColor="#39eeff" />
+            <stop offset="1" stopColor="#006aff" stopOpacity={0} />
+          </radialGradient>
+        </defs>
+        <ellipse cx="46" cy="59" rx="48" ry="58" fill={'url(#' + id + '-pink)'} />
+        <ellipse cx="82" cy="54" rx="39" ry="54" fill={'url(#' + id + '-blue)'} />
+        <path d="M1 61h38 M5 59v4 M9 56v10 M13 52v18 M17 55v12 M21 45v32 M25 50v22 M29 39v44 M33 49v24 M37 53v16"
+          stroke="#ff9e62" strokeWidth={2} strokeLinecap="round" />
+        <path d="M78 61h41 M81 51v20 M85 45v32 M89 50v22 M93 42v38 M97 53v16 M101 48v26 M105 54v14 M109 57v8 M113 59v4"
+          stroke="#66eeff" strokeWidth={2} strokeLinecap="round" />
+      </svg>
+      <img
+        src="/brand-kit/icons/mic-240.webp"
+        alt=""
+        style={{
+          position: 'absolute', top: '6%', left: '20%', width: '70%', height: '88%',
+          objectFit: 'contain', transform: 'scaleX(-1) rotate(18deg)',
+        }}
+      />
+    </div>
+  );
+}
+
 function LiveStageCard({
   space,
   isCurrent,
@@ -314,7 +348,11 @@ function LiveStageCard({
       className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 overflow-hidden rounded-2xl border border-transparent bg-zinc-900 p-3 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:items-center sm:gap-4"
     >
       <div data-room-art aria-hidden="true" className="mt-0.5 self-start overflow-hidden rounded-lg sm:mt-0 sm:self-center">
-        <StageCoverArt src={space.cover_image_url} stage={space} />
+        {colourful && !space.cover_image_url ? (
+          <ColourfulLiveArt />
+        ) : (
+          <StageCoverArt src={space.cover_image_url} stage={space} />
+        )}
       </div>
       <div data-room-info className="min-w-0">
         {colourful && liveBadge}
