@@ -169,6 +169,24 @@
 :root[data-colourful] [data-recording-details] > h3 { grid-row: 1; }
 :root[data-colourful] [data-recording-stats] { grid-row: 3; }
 :root[data-colourful] [data-recording-details] > [data-audio-player] { grid-column: 1 / -1; }
+/* Keep the full seek bar and put the round play control at the trailing edge. */
+:root[data-colourful] :is([data-recording-details] > [data-audio-player], [data-recording-controls]) {
+  flex-direction: row-reverse;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+:root[data-colourful] :is([data-recording-details] > [data-audio-player], [data-recording-controls]) > :first-child {
+  border-radius: 50%;
+  color: #fff;
+  background: rgb(255 255 255 / 12%);
+}
+:root[data-colourful] [data-recording-controls] > :first-child:disabled {
+  opacity: 0.4;
+}
+:root[data-colourful] :is([data-recording-details] > [data-audio-player], [data-recording-controls]) > :first-child:not(:disabled):hover {
+  background: rgb(255 255 255 / 20%);
+}
 :root[data-colourful] [data-stage-card] [data-stage-join]:not(#_):not(#_):not(#_) {
   background: linear-gradient(90deg, #5947cd, #7136b8) !important;
   color: #fff !important;
