@@ -23,6 +23,7 @@ import { buildAvatarUrl, buildAvatarCdnFallbackUrl, deviceWidth } from '@/lib/me
 import type { ShelfEntry } from '@/lib/api/dehub/stories';
 import { handleOf, localAge, nameOf, playable } from './story-utils';
 import { expectedShelfSeat, rememberShelfSeat, type ShelfSeat } from '@/lib/story-shelf-seat';
+import { useTodayBarHidden } from '@/lib/today-bar';
 import { StoryCreatePill, StoryCreateTile } from './StoryCreatePill';
 import { formatCount } from '@/lib/format-count';
 import { useLiveAudience } from '@/hooks/use-live-audience';
@@ -74,7 +75,8 @@ function VisibleStoryShelf({ dismissed, showCreateAboveActivity }: {
   const menuElement = menu !== undefined && (
     <Suspense fallback={null}><ActivityShelfMenu request={menu} onClose={closeMenu} /></Suspense>
   );
-  const createBar = <div {...menuEvents(openMenu)}><StoryCreatePill /></div>;
+  const todayHidden = useTodayBarHidden();
+  const createBar = todayHidden ? null : <StoryCreatePill />;
   const createPill = () => <>{createBar}{menuElement}</>;
 
   const shelf = useMemo(() => data?.shelf ?? [], [data]);
@@ -105,7 +107,7 @@ function VisibleStoryShelf({ dismissed, showCreateAboveActivity }: {
   const hasOwnMoment = !!own?.items.some(item => !dismissed.includes(`story:${item.id}`));
   const bare = storiesEnabled && isAuthenticated && !isLoading && !pending && !hasOwnMoment
     && others.length === 0 && eligibleLive.length === 0;
-  const seat: ShelfSeat = hidden ? 'none' : bare ? 'ask' : 'row';
+  const seat: ShelfSeat = hidden || (bare && todayHidden) ? 'none' : bare ? 'ask' : 'row';
   // Lives arrive a beat after the shelf, and the shelf then checks their
   // hosts again. Until both are in, "nothing up" is not an answer yet.
   const vetting = !!data && !isError && (data.askedHosts ?? '') !== liveHosts;
@@ -119,7 +121,7 @@ function VisibleStoryShelf({ dismissed, showCreateAboveActivity }: {
   useEffect(() => {
     if (!holding) rememberShelfSeat(seat);
   }, [holding, seat]);
-  const showCreateBar = showCreateAboveActivity && storiesEnabled && isAuthenticated;
+  const showCreateBar = showCreateAboveActivity && storiesEnabled && isAuthenticated && !todayHidden;
   if (holding) {
     const lastSeat = heldSeat.current;
     if (lastSeat === 'none') return showCreateBar ? createPill() : null;

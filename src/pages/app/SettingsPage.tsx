@@ -109,6 +109,7 @@ import { isReservedUsername } from '@/lib/reserved-usernames';
 import { buildAvatarUrl, buildCoverUrl, bumpProfileImageVersion, deviceWidth } from '@/lib/media-url';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useStoriesEnabled } from '@/hooks/use-stories-enabled';
+import { setTodayBarHidden, useTodayBarHidden } from '@/lib/today-bar';
 import { useAuth as useAuthContext } from '@/contexts/AuthContext';
 import { useMatureContent } from '@/hooks/use-mature-content';
 import { useKidsMode } from '@/hooks/use-kids-mode';
@@ -3055,6 +3056,7 @@ function LanguageSelector() {
 
 function ContentSettings() {
   const { storiesEnabled, canChange, setStoriesEnabled } = useStoriesEnabled();
+  const todayHidden = useTodayBarHidden();
   const { t } = useTranslation();
   const { chainId, setChainId, saving } = usePostingChain();
 
@@ -3111,6 +3113,14 @@ function ContentSettings() {
             defaultChecked={storiesEnabled}
             onCheckedChange={setStoriesEnabled}
             disabled={!canChange}
+          />
+          <SettingToggle
+            icon={Eye}
+            anchor="today-bar"
+            title={t('settings.todayBar', 'Show What’s on today?')}
+            description={t('settings.todayBarDesc', 'Swipe the bar to change its background. Hold it to choose a style or hide it.')}
+            defaultChecked={!todayHidden}
+            onCheckedChange={shown => setTodayBarHidden(!shown)}
           />
           <HideWatchedToggle />
           <SkipSegmentsToggle />
