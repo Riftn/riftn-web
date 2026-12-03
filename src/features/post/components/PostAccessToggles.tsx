@@ -366,9 +366,15 @@ export function PostAccessToggles({
   const handleTokenToggle = (checked: boolean) => {
     if (checked) {
       setTempTokenAmount.initialize(tokenAmount);
-      setTempTokenSymbol.initialize(tokenSymbol || lockTokens[0]?.symbol || 'DHB');
+      const preset = lockTokens.find(token => token.symbol === tokenSymbol && (
+        !tokenContract || (solanaChain
+          ? token.address === tokenContract
+          : token.address.toLowerCase() === tokenContract.toLowerCase())
+      ));
+      const custom = !!tokenContract && !preset;
+      setTempTokenSymbol.initialize(custom ? tokenSymbol : preset?.symbol ?? lockTokens[0]?.symbol ?? '');
       setTempTokenContract.initialize(tokenContract);
-      setUseCustomToken(!!tokenContract);
+      setUseCustomToken(custom);
       setTokenDrawerOpen(true);
     } else {
       setIsTokenGated(false);
@@ -1248,7 +1254,7 @@ export function PostAccessToggles({
                           : 'bg-white/5 text-zinc-400 border-white/10 hover:bg-white/10',
                       )}
                     >
-                      {tok.symbol}
+                      {ppvTokenLabel(tok.symbol)}
                     </button>
                   ))}
                 </div>
