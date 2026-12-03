@@ -314,8 +314,8 @@ importers:
         specifier: ^1.4.1
         version: 1.4.1
       i18next:
-        specifier: ^26.3.6
-        version: 26.3.6(typescript@5.8.3)
+        specifier: ^26.4.0
+        version: 26.4.0(typescript@5.8.3)
       idb:
         specifier: ^8.0.3
         version: 8.0.3
@@ -363,7 +363,7 @@ importers:
         version: 7.61.1(react@18.3.1)
       react-i18next:
         specifier: ^16.5.4
-        version: 16.5.4(i18next@26.3.6(typescript@5.8.3))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@5.8.3)
+        version: 16.5.4(i18next@26.4.0(typescript@5.8.3))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@5.8.3)
       react-markdown:
         specifier: ^10.1.0
         version: 10.1.0(@types/react@18.3.23)(react@18.3.1)
@@ -3665,6 +3665,7 @@ packages:
   '@web3auth/modal@10.5.6':
     resolution: {integrity: sha512-CEFPisfpT4Nq00igw02cQjRlm3Cx40hy3OIanz2mqNM66FEOxUJDVfk9AfL8CTF4LjrtVEDm6CP+XukxyWNR2g==}
     engines: {node: '>=20.x', npm: '>=9.x'}
+    deprecated: Web3Auth v9 and v10 are deprecated. Install the latest version.
     peerDependencies:
       '@babel/runtime': ^7.x
       '@coinbase/wallet-sdk': ^4.3.x
@@ -3684,6 +3685,7 @@ packages:
   '@web3auth/no-modal@10.5.6':
     resolution: {integrity: sha512-KI1i2YuFAdjwKl9oYKafezbYusOsT5E9ffgw6ixQJdBJcV6tHrQZKZtYVGT6mDm2DpPB7F8zEzJEcVDEDwfRQA==}
     engines: {node: '>=20.x', npm: '>=9.x'}
+    deprecated: Web3Auth v9 and v10 are deprecated. Install the latest version.
     peerDependencies:
       '@babel/runtime': ^7.x
       '@coinbase/wallet-sdk': ^4.3.x
@@ -5091,8 +5093,8 @@ packages:
       typescript:
         optional: true
 
-  i18next@26.3.6:
-    resolution: {integrity: sha512-Bu5Z2nAXgfVyM8xvW3jk9EKRIuX37PudsrBViThNFx7CR7aaYTpP01cxNB/E4c4UUzTDiAZRstEhsRfPOL/8xA==}
+  i18next@26.4.0:
+    resolution: {integrity: sha512-rsmK5bFqsD1AetSFSIa43wtNR4WpvvH4p0tLEsTxkC7QTrfdFm06nbQ95bh8Og4wwaCnUEcm9DVYL2cgxitiQg==}
     peerDependencies:
       typescript: ^5 || ^6 || ^7
     peerDependenciesMeta:
@@ -14759,7 +14761,7 @@ snapshots:
     optionalDependencies:
       typescript: 5.8.3
 
-  i18next@26.3.6(typescript@5.8.3):
+  i18next@26.4.0(typescript@5.8.3):
     optionalDependencies:
       typescript: 5.8.3
 
@@ -16065,11 +16067,11 @@ snapshots:
       react-dom: 18.3.1(react@18.3.1)
       typescript: 5.8.3
 
-  react-i18next@16.5.4(i18next@26.3.6(typescript@5.8.3))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@5.8.3):
+  react-i18next@16.5.4(i18next@26.4.0(typescript@5.8.3))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@5.8.3):
     dependencies:
       '@babel/runtime': 7.28.6
       html-parse-stringify: 3.0.1
-      i18next: 26.3.6(typescript@5.8.3)
+      i18next: 26.4.0(typescript@5.8.3)
       react: 18.3.1
       use-sync-external-store: 1.6.0(react@18.3.1)
     optionalDependencies:
