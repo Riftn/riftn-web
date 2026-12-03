@@ -78,7 +78,7 @@ export function DehubLinkFallback({ link }: { link: DehubLinkMatch }) {
     switch (link.kind) {
       case 'skill': return _copy('skills.useInAssistant');
       case 'post': return _copy("copy.fe9715bcd31d", { defaultValue: "View post" });
-      case 'profile': return _copy("copy.d4788f256f73", { defaultValue: "View profile" });
+      case 'profile': return link.playlistId ? _copy('profile.tabs.playlists', { defaultValue: 'Playlists' }) : _copy("copy.d4788f256f73", { defaultValue: "View profile" });
       case 'community': return _copy("copy.1b46d5d1250d", { defaultValue: "View community" });
       case 'communityInvite': return _copy("copy.d9a48368402a", { defaultValue: "View community invite" });
       case 'store': return _copy("copy.8ebcf526fab5", { defaultValue: "View store" });

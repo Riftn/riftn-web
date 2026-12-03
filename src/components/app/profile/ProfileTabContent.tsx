@@ -461,7 +461,7 @@ export function ProfileTabContent({
 
       {/* PLAYLISTS TAB — the profile's public bookmark folders */}
       <TabPanel activeTab={activeTab} visitedTabs={visitedTabs.current} tab="playlists">
-        <PlaylistsTabPanel profileAddress={profileAddress} isOwnProfile={!!isViewingOwnProfile} />
+        <PlaylistsTabPanel key={profileAddress} profileAddress={profileAddress} isOwnProfile={!!isViewingOwnProfile} />
       </TabPanel>
 
       {/* LIKES TAB — private unless the owner made it public */}
@@ -873,18 +873,15 @@ function PlaylistsTabPanel({ profileAddress, isOwnProfile }: { profileAddress: s
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: playlists = [], isLoading } = usePublicPlaylists(profileAddress);
-  const [openId, setOpenId] = useState<string | null>(null);
-
-  // `?playlist=<id>` is how a copied link lands on one playlist. Read in an
-  // effect rather than a useState initializer: the profile page stays mounted
-  // in the page cache, so a later link would otherwise be ignored.
   const linkedId = searchParams.get('playlist');
+  const [localId, setLocalId] = useState<string | null>(null);
+  const openId = linkedId || localId;
   useEffect(() => {
-    if (linkedId) setOpenId(linkedId);
+    if (linkedId) setLocalId(null);
   }, [linkedId]);
 
   const closePlaylist = () => {
-    setOpenId(null);
+    setLocalId(null);
     if (searchParams.has('playlist')) {
       const next = new URLSearchParams(searchParams);
       next.delete('playlist');
@@ -929,7 +926,7 @@ function PlaylistsTabPanel({ profileAddress, isOwnProfile }: { profileAddress: s
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {playlists.map((playlist) => (
-        <PlaylistCard key={playlist.id} playlist={playlist} onOpen={() => setOpenId(playlist.id)} />
+        <PlaylistCard key={playlist.id} playlist={playlist} onOpen={() => setLocalId(playlist.id)} />
       ))}
     </div>
   );
