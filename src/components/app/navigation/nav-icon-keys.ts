@@ -22,4 +22,8 @@ export const NAV_ICON_KEYS: Record<string, ThemeIconKey> = {
 };
 
 /** The glossy artwork for a menu row, or undefined to fall back to its glyph. */
-export const menuIconKey = (item: NavItem): ThemeIconKey | undefined => item.themedIcon ?? NAV_ICON_KEYS[item.label];
+export function menuIconKey(item: NavItem, themeChoice?: string): ThemeIconKey | undefined {
+  if (item.themedIcon) return item.themedIcon;
+  if (themeChoice === 'colourful' && item.label === 'Wallet') return 'wallet';
+  return NAV_ICON_KEYS[item.label];
+}
