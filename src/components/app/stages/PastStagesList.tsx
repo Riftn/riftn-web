@@ -359,6 +359,7 @@ export function PastStagesList({
               {/* The player: its own full-width line on every screen. */}
               <div
                 data-no-navigate
+                data-recording-controls
                 // A dark well on dark themes so the bars read even over a
                 // textured card (Jungle's wood); a faint ink wash on paper.
                 className={cn(
