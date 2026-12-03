@@ -23,6 +23,7 @@ import NextTrack from '@/components/ui/cut-icons/next-track';
 import Share from '@/components/ui/cut-icons/share';
 import { useRadioPlayer } from '@/hooks/use-radio-player';
 import { getCustomLogo } from '@/components/app/radio/RadioStationCard';
+import { RadioFavoriteButton } from '@/components/app/radio/RadioFavorites';
 import { getCountryFlag, getPrimaryTags, type RadioStation } from '@/lib/api/radio-browser';
 
 const compact = new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 });
@@ -94,6 +95,7 @@ export function RadioStage({ station, onNext }: { station: RadioStation; onNext?
               <NextTrack className="h-5 w-5" />
             </button>
           )}
+          <RadioFavoriteButton station={station} className="h-[52px] w-[52px] rounded-full border border-white/[0.28] bg-white/[0.12]" />
           <button type="button" data-radio-stage-round onClick={share} aria-label={_copy('music.shareStation', { defaultValue: 'Share station' })} title={_copy('music.shareStation', { defaultValue: 'Share station' })}>
             <Share className="h-5 w-5" />
           </button>
