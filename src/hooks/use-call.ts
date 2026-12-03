@@ -18,7 +18,7 @@ import { countFilterUse, drawFilterOverlay, hasOverlay, loadFrameImage, lookCss,
 import { loadCallFaceFilter, saveCallFaceFilter } from '@/lib/calls/call-background';
 import { moderateCall, NO_CALL_MODERATION, readCallModeration, removedMinutesLeft, type CallModAction, type GroupCallModeration } from '@/lib/api/dehub/group-call-moderation';
 import { callScreenUid, canShareScreen, isCallScreenUid } from '@/lib/calls/screen-share';
-import { groupCallChannel, groupCallPresenceTopic, groupCallUid, presenceList, groupCallLoad, readGroupCallRoster, GROUP_CALL_MAX_RING } from '@/lib/group-call';
+import { groupCallChannel, groupCallPresenceTopic, groupCallUid, presenceList, groupCallLoad, readGroupCallRoster, GROUP_CALL_MAX_RING, PUBLIC_CHAT_CALL_ID } from '@/lib/group-call';
 
 export interface CallSession {
   id: string; caller_address: string; recipient_address: string;
@@ -758,6 +758,8 @@ export const useCall = (): UseCallReturn => {
       media.audioReady = true;
       await client.publish([media.audio, ...(media.video ? [media.video] : [])]);
       if (!current() || media.closed) { await disposeMedia(media); return false; }
+      // Public rooms have no outgoing invitations to wait for.
+      if (groupId === PUBLIC_CHAT_CALL_ID) markLive();
       // The background picked on an earlier call comes back on its own.
       if (media.video && (callBackgroundRef.current?.id !== 'none' || callFaceFilterRef.current !== 'none' || callMadeLookRef.current)) void applyEffects(media);
       return true;
