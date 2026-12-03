@@ -17,7 +17,8 @@ import { useAppTheme } from '@/contexts/ThemeContext';
 import { STREAMER_BADGE_IDS, badgeMaterial, streamerBadgeSvg } from '@/lib/streamer-badge-art';
 import { useTranslation } from 'react-i18next';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Flame, Layers } from "lucide-react";
+import { EyeOff, Flame, Layers } from "lucide-react";
+import { usePrivacySettings } from '@/hooks/use-privacy-settings';
 import Lock from "@/components/ui/cut-icons/privacy";
 import Radio from "@/components/ui/cut-icons/live";
 
@@ -70,8 +71,11 @@ export function StreamerLevelCard({ address, className }: StreamerLevelCardProps
   const selection = useSelectStreamerBadge();
   const { theme } = useAppTheme();
   const instance = useId();
+  // Only ever rendered on your own profile, so these are your own settings.
+  const { showStreamerLevel, updateSettings, isUpdating } = usePrivacySettings();
 
   if (!data || !(data.totalStreams > 0)) return null;
+  if (!showStreamerLevel) return null;
 
   const percent = Math.round(Math.min(1, Math.max(0, data.progressToNext)) * 100);
   const minutesToNext = Math.max(0, data.nextLevelXp - data.xp);
@@ -117,6 +121,16 @@ export function StreamerLevelCard({ address, className }: StreamerLevelCardProps
             <Layers className="w-3.5 h-3.5" />
             <span>{t('live.progress.viewCards')}</span>
             <span className="font-mono text-white/50">{formatCount(earnedCount)}/{STREAMER_BADGE_IDS.length}</span>
+          </button>
+          <button
+            type="button"
+            disabled={isUpdating}
+            onClick={() => updateSettings({ show_streamer_level: false })}
+            aria-label={t('profileCards.hideFromProfile')}
+            title={t('profileCards.hideFromProfile')}
+            className="shrink-0 inline-flex h-8 w-8 items-center justify-center rounded-full text-white/55 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-50"
+          >
+            <EyeOff className="h-4 w-4" />
           </button>
         </div>
 

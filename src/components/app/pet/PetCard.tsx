@@ -4,6 +4,7 @@
  */
 import { useTranslation } from 'react-i18next';
 import { motion, useReducedMotion } from 'framer-motion';
+import { EyeOff } from 'lucide-react';
 import type { StreamPet } from '@/lib/api/dehub/stream-pet';
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
@@ -39,7 +40,7 @@ export function petPostLine(t: (k: string, o?: Record<string, unknown>) => strin
   return null;
 }
 
-export function PetCard({ pet, own = false, className }: { pet: StreamPet; own?: boolean; className?: string }) {
+export function PetCard({ pet, own = false, className, onHide }: { pet: StreamPet; own?: boolean; className?: string; onHide?: () => void }) {
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
   const percent = Math.round(pet.progress * 100);
@@ -65,6 +66,17 @@ export function PetCard({ pet, own = false, className }: { pet: StreamPet; own?:
             <span className="rounded-full border border-white/15 bg-white/[0.06] px-2 py-0.5 text-[11px] text-white/80">
               {t(`streamPet.stage.${pet.stage}`)}
             </span>
+            {onHide && (
+              <button
+                type="button"
+                onClick={onHide}
+                aria-label={t('profileCards.hideFromProfile')}
+                title={t('profileCards.hideFromProfile')}
+                className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-full text-white/55 transition-colors hover:bg-white/10 hover:text-white"
+              >
+                <EyeOff className="h-4 w-4" />
+              </button>
+            )}
           </div>
           <p className="mt-1 text-sm leading-snug text-white/70">{petMoodLine(t, pet, own)}</p>
           <p className="mt-1 text-[11px] text-white/45">
