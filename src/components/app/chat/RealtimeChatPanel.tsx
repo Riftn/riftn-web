@@ -32,7 +32,7 @@ import MessageSquare from "@/components/ui/cut-icons/message-envelope";
 import { BadgeIcon } from '@/components/app/BadgeIcon';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
+import { ChatLinkTextarea } from '@/components/app/chat/ChatLinkTextarea';
 import { formatTimeAgo } from '@/lib/feed-utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { useDraft } from '@/hooks/use-draft';
@@ -576,7 +576,7 @@ export function RealtimeChatPanel({
           <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2">
             <div className="relative">
               <span className="absolute top-1 right-0 text-[10px] text-zinc-600 z-10">{newMessage.length}/{maxLength}</span>
-              <Textarea
+              <ChatLinkTextarea
                 ref={textareaRef}
                 placeholder={placeholder}
                 value={newMessage}

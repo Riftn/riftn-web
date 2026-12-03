@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useIsMobile } from '@/hooks/use-mobile';
 import '@/styles/chat-hold.css';
 import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
+import { ChatLinkTextarea } from '@/components/app/chat/ChatLinkTextarea';
 import { Loader2, Wand2, MessageCircleQuestion, FileText, Play, Lock, EyeOff, Timer, Plus, Languages } from "lucide-react";
 import Sparkles from "@/components/ui/cut-icons/assistant";
 import Reply from "@/components/ui/cut-icons/reply";
@@ -1054,7 +1054,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
               textareaRef.current?.focus({ preventScroll: true });
             }}
           >
-            <Textarea
+            <ChatLinkTextarea
               ref={textareaRef}
               data-chat-composer-input
               placeholder={replyTo ? _copy("governance.discussion.writeReply", { defaultValue: "Write a reply" }) : _copy("copy.69518e684f06", { defaultValue: "Type a message..." })}
@@ -1238,7 +1238,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
       ) : (
       // Input Area
       <div>
-        <Textarea
+        <ChatLinkTextarea
           ref={textareaRef}
           data-chat-composer-input
           placeholder={replyTo && phone ? _copy("governance.discussion.writeReply", { defaultValue: "Write a reply" }) : _copy("copy.69518e684f06", { defaultValue: "Type a message..." })}
