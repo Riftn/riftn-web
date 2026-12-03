@@ -48,7 +48,7 @@ vi.mock('@/components/app/navigation/MobileHeader', () => ({
 function Harness() {
   const [open, setOpen] = useState(true);
   const location = useLocation();
-  return <><output data-testid="path">{location.pathname}</output><AppSidebar isOpen={open} onOpenChange={setOpen} /></>;
+  return <><output data-testid="path">{location.pathname}{location.search}</output><AppSidebar isOpen={open} onOpenChange={setOpen} /></>;
 }
 
 beforeEach(() => {

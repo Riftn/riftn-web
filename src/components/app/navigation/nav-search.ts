@@ -295,6 +295,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   Migrate: ['migrate all', 'import channel', 'youtube channel', 'bulk import', 'back catalogue', 'move channel', 'move my channel', 'youtube', 'yt'],
   Notifications: ['alerts', 'activity', 'mentions', 'replies', 'likes', 'bell', 'notifs', 'pings', 'updates', 'new followers', 'tips'],
   Messages: ['dm', 'dms', 'direct messages', 'message', 'chat', 'chats', 'inbox', 'conversations', 'pm', 'private message', 'text', 'group chat', 'talk', 'contact'],
+  Friends: ['friends', 'family', 'acquaintances', 'following', 'follow groups'],
   Communities: ['groups', 'group', 'community', 'rooms', 'servers', 'clubs', 'forums', 'tribes', 'members', 'channels', 'join a group'],
   Assistant: ['ai', 'chatbot', 'bot', 'ask', 'help', 'copilot', 'agent', 'gpt', 'chatgpt', 'ai chat', 'questions', 'helper'],
   Settings: [
@@ -420,7 +421,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
 export const NAV_FIND_WORDS: Record<string, string> = {
   Home: 'home', Profile: 'profile', Explore: 'explore', Prompt: 'prompt', Editor: 'editor',
   Creator: 'creator', Converter: 'converter', Migrate: 'migrate', Notifications: 'notifications',
-  Messages: 'messages', Communities: 'communities', Assistant: 'assistant', Settings: 'settings',
+  Messages: 'messages', Friends: 'profile', Communities: 'communities', Assistant: 'assistant', Settings: 'settings',
   Leaderboard: 'leaderboard', Bookmarks: 'bookmarks', Command: 'command', Wallet: 'wallet',
   Events: 'events', Stages: 'stages', 'Feature Requests': 'featureRequests', Feedback: 'feedback',
   Staking: 'staking', SuperPowers: 'superpowers', Earnings: 'earnings', Activity: 'activity', Governance: 'governance', DAO: 'dao',

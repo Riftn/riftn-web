@@ -131,6 +131,7 @@ import { storedVideoAspect } from '@/lib/video-aspect';
 import { useFollowTag } from './FollowTagBar';
 import type { FeedFilterLineItem } from './FeedFilterLine';
 // Inside the filter panel: kept off the boot path.
+const FriendsDrawer = lazy(() => import('@/components/app/profile/FollowersListDrawer').then(m => ({ default: m.FollowersListDrawer })));
 const FeedPresetsRow = lazy(() => import('./FeedFilterLine').then((m) => ({ default: m.FeedPresetsRow })));
 const RadioStationCard = lazy(() => import('@/components/app/radio/RadioStationCard').then((m) => ({ default: m.RadioStationCard })));
 const MobileWhoToFollowCarousel = lazy(() => import('@/components/app/mobile/MobileWhoToFollowCarousel').then((m) => ({ default: m.MobileWhoToFollowCarousel })));
@@ -669,7 +670,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
   const queryClient = useQueryClient();
   // PersistentPageCache never unmounts this component once home has been
   // visited, so anything on a timer here has to ask whether home is on screen.
-  const { pathname } = useLocation();
+  const { pathname, search, hash } = useLocation();
   const isHomeActive = active && isHomeFeedRoute(pathname);
   const [shortsVisit, setShortsVisit] = useState(0);
   const previousHome = useRef({ active: isHomeActive, pathname });
@@ -981,7 +982,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
     enabled: railsEnabled,
   });
 
-  const { walletAddress, isAuthenticated, openLoginModal } = useAuth();
+  const { walletAddress, isAuthenticated, isLoading: authLoading, openLoginModal } = useAuth();
   // Set in Settings → Content, read here. A standing viewing preference, not a
   // per-visit filter, so it lives in localStorage and not the filter store.
   const [hideWatched] = useHideWatched();
@@ -1054,6 +1055,23 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
     if (option.value === optimisticSort.value) return;
     setSelectedSort(option);
   }, [isAuthenticated, openLoginModal, optimisticSort.value, setSelectedSort, _copy]);
+
+  const [friendsOpen, setFriendsOpen] = useState(false);
+  useEffect(() => {
+    if (!isHomeActive || authLoading) return;
+    const params = new URLSearchParams(search);
+    if (params.get('friends') !== '1') return;
+    params.delete('friends');
+    navigate({ pathname, search: params.toString(), hash }, { replace: true });
+    if (isKidsMode) return;
+    if (!isAuthenticated) {
+      openLoginModal();
+      return;
+    }
+    const following = SORT_OPTIONS.find(option => option.value === 'following');
+    if (following && !isFollowingMode) setSelectedSort(following);
+    setFriendsOpen(true);
+  }, [isHomeActive, authLoading, search, navigate, pathname, hash, isKidsMode, isAuthenticated, openLoginModal, isFollowingMode, setSelectedSort]);
 
   // Defer heavy filter-derived values so chip clicks paint instantly.
   // The chip buttons read `selectedSort`/`selectedCategories`/etc. directly (urgent),
@@ -2313,6 +2331,17 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
 
 
       <HomeShortcuts />
+      {friendsOpen && isHomeActive && isAuthenticated && walletAddress && !isKidsMode && (
+        <Suspense fallback={null}>
+          <FriendsDrawer
+            key={walletAddress}
+            open={friendsOpen}
+            onOpenChange={setFriendsOpen}
+            profileAddress={walletAddress}
+            listType="following"
+          />
+        </Suspense>
+      )}
       {!showFilterLoader && <StoryShelf showCreateAboveActivity={theme === 'immersive'} />}
       {(showFilterLoader || isLoadingState || isAutoRetrying) ? (
         <FeedCardSkeletonList count={6} columns={colCount} />

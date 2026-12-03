@@ -65,6 +65,7 @@ export const NAV_ITEMS: NavItem[] = [
   { icon: Bell, label: 'Notifications', path: '/app/notifications' },
   { icon: MessageEnvelope, label: 'Messages', path: '/app/messages' },
   { icon: Gamepad2, label: 'Arcade', path: '/arcade' },
+  { icon: Users, label: 'Friends', path: '/app?friends=1' },
   { icon: Users, label: 'Communities', path: '/app/communities' },
   { icon: Sparkles, label: 'Assistant', path: '/app/assistant' },
   { icon: Settings, label: 'Settings', path: '/app/settings' },
