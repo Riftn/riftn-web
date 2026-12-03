@@ -218,8 +218,7 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
   const [probes, setProbes] = useState<LoginProbes | null>(() => loginProbesSnapshot());
   const passkeyAvailable = probes?.passkey ?? false;
   const [passkeyError, setPasskeyError] = useState('');
-  // Set when a sign-in attempt found a passkey with no account behind it, so
-  // the step can lead with "create one instead".
+  // A different passkey or sign-in method may still open the existing profile.
   const [passkeyUnknown, setPasskeyUnknown] = useState(false);
   useEffect(() => {
     if (open && (emailError || phoneError || passkeyError)) {
@@ -359,7 +358,7 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
         setPasskeyError(t('loginModal.passkeyUnsupported', "This device can't sign in with a fingerprint or face. Use another option."));
       } else if (error instanceof PasskeyLoginError && error.code === 'UNKNOWN_CREDENTIAL') {
         setPasskeyUnknown(true);
-        setPasskeyError(t('loginModal.passkeyNotLinked', 'No account is linked to that fingerprint yet. Create a new account instead.'));
+        setPasskeyError(t('loginModal.passkeyFailed', 'Fingerprint sign-in failed. Please try again.'));
       } else if (error instanceof PasskeyLoginError && error.code === 'ALREADY_REGISTERED') {
         setPasskeyError(t('loginModal.passkeyAlreadyRegistered', 'That fingerprint already has an account. Use Sign in instead.'));
       } else if (isChunkLoadError(error) && recoverFromChunkError(error) === 'reloading') {
@@ -810,38 +809,52 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
     </div>
   );
 
+  const createWithPasskey = signingUp && !passkeyUnknown;
   const renderPasskeyStep = (compact = false) => (
     <div className="space-y-4">
       {!compact && <p className="text-white/60 text-sm">
         {t('loginModal.passkeyIntro', 'Your fingerprint or face is your account. Nothing to remember, nothing to type.')}
       </p>}
       <Button
-        onClick={() => handlePasskey(signingUp ? 'signup' : 'signin')}
+        onClick={() => handlePasskey(createWithPasskey ? 'signup' : 'signin')}
         disabled={isConnecting}
         className="w-full h-12 bg-white text-black hover:bg-white/90 rounded-xl flex items-center justify-center gap-3"
       >
-        {activeProvider === (signingUp ? 'passkey-signup' : 'passkey-signin') ? (
+        {activeProvider === (createWithPasskey ? 'passkey-signup' : 'passkey-signin') ? (
           <Loader2 className="w-5 h-5 animate-spin" />
         ) : (
           <Fingerprint className="w-5 h-5" />
         )}
-        <span>{signingUp ? t('loginModal.passkeyCreate', 'Create a new account') : t('loginModal.passkeySignIn', 'Sign in with Bio')}</span>
+        <span>{createWithPasskey ? t('loginModal.passkeyCreate', 'Create a new account') : t('loginModal.passkeySignIn', 'Sign in with Bio')}</span>
       </Button>
-      <Button
-        onClick={() => handlePasskey(signingUp ? 'signin' : 'signup')}
-        disabled={isConnecting}
-        variant="outline"
-        className={!signingUp && passkeyUnknown
-          ? 'w-full h-12 bg-white text-black hover:bg-white/90 rounded-xl flex items-center justify-center gap-3 border-transparent'
-          : 'w-full h-12 bg-transparent hover:bg-white/5 text-white rounded-xl flex items-center justify-center gap-3 border-white/10'}
-      >
-        {activeProvider === (signingUp ? 'passkey-signin' : 'passkey-signup') ? (
-          <Loader2 className="w-5 h-5 animate-spin" />
-        ) : (
-          <Fingerprint className="w-5 h-5" />
-        )}
-        <span>{signingUp ? t('loginModal.passkeySignIn', 'Sign in with Bio') : t('loginModal.passkeyCreate', 'Create a new account')}</span>
-      </Button>
+      {passkeyUnknown ? (
+        <Button
+          variant="outline"
+          disabled={isConnecting}
+          className="w-full h-12 rounded-xl"
+          onClick={() => {
+            setPasskeyError('');
+            setPasskeyUnknown(false);
+            setStep('main');
+          }}
+        >
+          {t('loginModal.useAnotherLogin', 'Use a different login')}
+        </Button>
+      ) : (
+        <Button
+          onClick={() => handlePasskey(createWithPasskey ? 'signin' : 'signup')}
+          disabled={isConnecting}
+          variant="outline"
+          className="w-full h-12 bg-transparent hover:bg-white/5 text-white rounded-xl flex items-center justify-center gap-3 border-white/10"
+        >
+          {activeProvider === (createWithPasskey ? 'passkey-signin' : 'passkey-signup') ? (
+            <Loader2 className="w-5 h-5 animate-spin" />
+          ) : (
+            <Fingerprint className="w-5 h-5" />
+          )}
+          <span>{createWithPasskey ? t('loginModal.passkeySignIn', 'Sign in with Bio') : t('loginModal.passkeyCreate', 'Create a new account')}</span>
+        </Button>
+      )}
       {passkeyError && (
         <p className="text-red-400 text-sm">{passkeyError}</p>
       )}
