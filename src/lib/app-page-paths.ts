@@ -19,6 +19,7 @@ export const APP_PAGE_PATHS: readonly string[] = [
   '/app/explore',
   '/app/notifications',
   '/app/messages',
+  '/app/friends',
   '/arcade',
   '/app/playcoins',
   '/app/communities',
