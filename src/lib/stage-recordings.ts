@@ -1,9 +1,22 @@
 import { supabase } from '@/integrations/supabase/client';
+import { formatDuration } from '@/lib/feed-utils';
 import type { AudioSpace } from '@/types/audio-spaces.types';
 
 /** Ended rooms without audio are history, not recordings listeners can play. */
 export function hasStageRecording(space: Pick<AudioSpace, 'status' | 'recording_url'>): boolean {
   return space.status === 'ended' && !!space.recording_url?.trim();
+}
+
+export function stageDuration(space: AudioSpace, clock = false): string | null {
+  if (!space.started_at || !space.ended_at) return null;
+  const dur = Math.round(
+    (new Date(space.ended_at).getTime() - new Date(space.started_at).getTime()) / 1000,
+  );
+  if (!Number.isFinite(dur) || dur <= 0) return null;
+  if (clock) return formatDuration(dur);
+  const m = Math.floor(dur / 60);
+  const s = dur % 60;
+  return m > 0 ? `${m}m ${s}s` : `${s}s`;
 }
 
 /** Shared by every public replay listing; filter before the twenty-row limit. */
