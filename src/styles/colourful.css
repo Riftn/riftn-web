@@ -128,6 +128,7 @@
     linear-gradient(135deg, var(--room-a, #8b5cff), var(--room-b, #ff4fa3)) border-box !important;
 }
 :root[data-colourful] [data-stage-card='live']:not(#_):not(#_):not(#_) {
+  border-radius: 16px !important;
   animation: cf-room-breathe 3.2s ease-in-out infinite;
 }
 :root[data-colourful] [data-stage-card='past']:not(#_):not(#_):not(#_) {
@@ -154,3 +155,17 @@
 @media (prefers-reduced-motion: reduce) {
   :root[data-colourful] [data-stage-card='live']:not(#_):not(#_):not(#_) { animation: none; }
 }
+
+/* Keep room information above a single action row, as in the Colourful room design. */
+:root[data-colourful] [data-stage-card='live'] {
+  grid-template-columns: minmax(0, 1fr) minmax(5rem, 34%);
+}
+:root[data-colourful] [data-room-info] { grid-area: 1 / 1; }
+:root[data-colourful] [data-room-art] { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+:root[data-colourful] [data-room-meta] { grid-area: 2 / 1; }
+:root[data-colourful] [data-room-actions] {
+  grid-area: 3 / 1 / 4 / -1;
+  flex-direction: row;
+  align-items: center;
+}
+:root[data-colourful] [data-room-actions] [data-stage-join] { flex: 1; }
