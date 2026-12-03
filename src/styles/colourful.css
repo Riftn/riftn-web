@@ -178,8 +178,9 @@
 :root[data-colourful] [data-room-info] { grid-area: 1 / 1; }
 :root[data-colourful] [data-room-art] { grid-area: 1 / 2 / 3 / 3; align-self: center; }
 :root[data-colourful] [data-room-meta] { grid-area: 2 / 1; }
+:root[data-colourful] [data-room-audience] { grid-area: 3 / 1 / 4 / -1; }
 :root[data-colourful] [data-room-actions] {
-  grid-area: 3 / 1 / 4 / -1;
+  grid-column: 1 / -1;
   flex-direction: row;
   align-items: center;
 }
