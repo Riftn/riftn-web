@@ -18,7 +18,7 @@ export const EmailLinkCodeEmail = ({ code }: EmailLinkCodeEmailProps) => (
   >
     <Title>Link your email to Riftn</Title>
     <Lede>Enter this code to link this email to your Riftn account. After that you can sign in with a code sent here.</Lede>
-    <Code value={code} hint="EXPIRES IN 10 MINUTES" />
+    <Code value={code} expiry="Expires in 10 minutes." />
   </BroadcastShell>
 )
 
