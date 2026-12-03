@@ -148,7 +148,8 @@ export default function FractionsPage() {
   // A tab tap on the main view scrolls to its part; from a full view it goes
   // back to the main view, at that part.
   const onTab = (next: Tab) => {
-    if (view === 'overview') scrollToSection(next, true);
+    if (next === 'nfts' && view !== 'nfts') openFull('nfts');
+    else if (view === 'overview') scrollToSection(next, true);
     else backToOverview(next);
   };
 
@@ -245,7 +246,7 @@ export default function FractionsPage() {
       )}
 
       <PageIsland
-        className="max-w-4xl mx-auto"
+        className={tab === 'nfts' ? 'max-w-7xl mx-auto' : 'max-w-4xl mx-auto'}
         icon={
           <BrandIcon
             src="/theme-icons/system/fractions.webp"
@@ -253,7 +254,7 @@ export default function FractionsPage() {
             className="h-8 w-8 shrink-0 object-contain"
           />
         }
-        title={t('fractions.title')}
+        title={tab === 'nfts' ? t('market.title', { defaultValue: 'Market' }) : t('fractions.title')}
         actions={
           <IslandAction label={t('fractions.create', { defaultValue: 'Create' })} onClick={() => setCreateOpen(true)}>
             <Plus className="h-[18px] w-[18px]" />
@@ -261,7 +262,7 @@ export default function FractionsPage() {
         }
         back={tab ? true : undefined}
         onBack={tab ? () => backToOverview(tab) : undefined}
-        subtitle={tab === 'nfts' ? t('fractions.nftsSubtitle', { defaultValue: 'Any NFT, one-step swaps' }) : t('fractions.perUpload')}
+        subtitle={tab === 'nfts' ? undefined : t('fractions.perUpload')}
         tabs={
           <PageTabs
             value={tab ?? spy}
@@ -284,7 +285,7 @@ export default function FractionsPage() {
         {tab === 'nfts' ? <div ref={setSlot} data-nft-island-slot className="space-y-2.5" /> : null}
       </PageIsland>
 
-      <PageBody className="max-w-4xl mx-auto">
+      <PageBody className={tab === 'nfts' ? 'max-w-7xl mx-auto' : 'max-w-4xl mx-auto'}>
         {view === 'overview' && (
           <FractionsOverview
             sections={TABS}
