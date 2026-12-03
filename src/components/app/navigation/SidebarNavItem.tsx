@@ -161,7 +161,7 @@ function SidebarNavItemInner({
   // Desktop Messages rings the envelope like the bell instead of showing a count chip.
   const isDesktopMessages = isDesktop && item.path === '/app/messages';
   // Colourful swaps the desktop rail's line glyphs for its glossy group-coloured pack.
-  const colourfulKey = isDesktop && themeChoice === 'colourful' ? menuIconKey(item) : undefined;
+  const colourfulKey = isDesktop && themeChoice === 'colourful' ? menuIconKey(item, themeChoice) : undefined;
   const navIcon = (className: string) => colourfulKey ? (
     <ThemedIcon icon={colourfulKey} alt="" data-rail-art className={cn(className, 'object-contain scale-[1.2]')} />
   ) : isNotifications ? (
