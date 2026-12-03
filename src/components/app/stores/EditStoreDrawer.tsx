@@ -81,7 +81,7 @@ export function EditStoreDrawer({ store, open, onClose }: Props) {
     <Drawer open={open} onOpenChange={v => !v && onClose()}>
       <DrawerContent column className={GLASS_STYLES.drawer}>
         <DrawerHeader>
-          <DrawerTitle>{t('stores.editStore')}</DrawerTitle>
+          <DrawerTitle className="text-white">{t('stores.editStore')}</DrawerTitle>
         </DrawerHeader>
         <div className="px-4 pb-6 space-y-5 max-h-[75vh] overflow-y-auto">
           {/* Banner */}
@@ -126,7 +126,7 @@ export function EditStoreDrawer({ store, open, onClose }: Props) {
             </div>
             <div className="flex-1">
               <Label className="text-zinc-300 text-xs">{t('stores.storeNameLabel')}</Label>
-              <Input value={name} onChange={e => setName(e.target.value)} className="bg-white/5 border-white/10 text-foreground" />
+              <Input value={name} onChange={e => setName(e.target.value)} className="bg-white/5 border-white/10 text-white" />
             </div>
           </div>
 
@@ -137,7 +137,7 @@ export function EditStoreDrawer({ store, open, onClose }: Props) {
               value={description}
               onChange={e => setDescription(e.target.value)}
               placeholder={t('stores.sellPlaceholder')}
-              className="bg-white/5 border-white/10 min-h-[80px] resize-none text-foreground"
+              className="bg-white/5 border-white/10 min-h-[80px] resize-none text-white"
             />
           </div>
 
