@@ -268,7 +268,8 @@ function LiveStageCard({
 
   const { themeChoice } = useAppTheme();
   const hasFaces = total > 1 && participants.length > 0;
-  const separateAudience = themeChoice === COLOURFUL && hasFaces;
+  const colourful = themeChoice === COLOURFUL;
+  const separateAudience = colourful && hasFaces;
   const audienceLabel = (
     <span className="inline-flex items-center gap-1" aria-label={stageHeadcount(t, total)}>
       <Users className="h-3.5 w-3.5" aria-hidden="true" />
@@ -285,6 +286,26 @@ function LiveStageCard({
     </div>
   );
 
+  const liveBadge = (
+    <span data-stage-live-chip data-radio={isRadio || undefined} className={cn('inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 font-semibold',
+      isRadio ? 'bg-sky-500/15 text-sky-400' : 'bg-rose-500/15 text-rose-400')}>
+      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
+      {isRadio ? stageRoomLabel(t, 'liveRadio') : t('stages.live')}
+    </span>
+  );
+  const roomMeta = (!separateAudience || space.entry_locked || space.topic) && (
+    <div data-room-meta className={cn(
+      'flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground',
+      colourful ? 'mt-1' : 'col-span-full sm:col-start-2',
+    )}>
+      {!colourful && liveBadge}
+      {space.entry_locked && <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 font-semibold text-amber-400">{stageRoomLabel(t, 'entryLocked')}</span>}
+      {space.topic && <span className="rounded-md bg-foreground/10 px-1.5 py-0.5">{stageTopicLabel(t, space.topic)}</span>}
+      {!separateAudience && audienceLabel}
+      {!separateAudience && faces}
+    </div>
+  );
+
   return (
     <article
       data-page-bento
@@ -296,7 +317,9 @@ function LiveStageCard({
         <StageCoverArt src={space.cover_image_url} stage={space} />
       </div>
       <div data-room-info className="min-w-0">
+        {colourful && liveBadge}
         <h3 className="line-clamp-2 text-sm font-semibold text-foreground sm:text-base">{space.title}</h3>
+        {colourful && roomMeta}
         <StageHostLink space={space} avatarUrl={buildAvatarUrl(space.host_wallet_address, space.host_avatar) || undefined} className="mt-1 flex w-fit max-w-full items-center gap-1.5 text-xs text-muted-foreground hover:underline">
           <StageAvatar address={space.host_wallet_address} avatar={space.host_avatar} name={host} size={20}
             className="h-5 w-5 shrink-0 rounded-full text-[9px]" />
@@ -322,17 +345,7 @@ function LiveStageCard({
           )}
         </div>
       </div>
-      <div data-room-meta className="col-span-full flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground sm:col-start-2">
-        <span data-stage-live-chip className={cn('inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 font-semibold',
-          isRadio ? 'bg-sky-500/15 text-sky-400' : 'bg-rose-500/15 text-rose-400')}>
-          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
-          {isRadio ? stageRoomLabel(t, 'liveRadio') : t('stages.live')}
-        </span>
-        {space.entry_locked && <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 font-semibold text-amber-400">{stageRoomLabel(t, 'entryLocked')}</span>}
-        {space.topic && <span className="rounded-md bg-foreground/10 px-1.5 py-0.5">{stageTopicLabel(t, space.topic)}</span>}
-        {!separateAudience && audienceLabel}
-        {!separateAudience && faces}
-      </div>
+      {!colourful && roomMeta}
       {separateAudience && (
         <div data-room-audience className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
           {faces}
