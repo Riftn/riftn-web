@@ -1,3 +1,4 @@
+import { ppvTokenLabel } from '@/lib/token-label';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Verify & Unlock Button for hold-gated content drawers.
@@ -117,7 +118,7 @@ export function VerifyUnlockButton({
       }
 
       setMessage(
-        _copy("copy.7365d92b5455", { defaultValue: "You hold {{value1}} {{value2}}. This post needs {{value3}}.", value1: formatAmount(balance), value2: currency, value3: formatAmount(requiredAmount) }),
+        _copy("copy.7365d92b5455", { defaultValue: "You hold {{value1}} {{value2}}. This post needs {{value3}}.", value1: formatAmount(balance), value2: ppvTokenLabel(currency), value3: formatAmount(requiredAmount) }),
       );
     } catch (err) {
       console.error('[HoldGate] Balance check failed:', err);

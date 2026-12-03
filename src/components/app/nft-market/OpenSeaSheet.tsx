@@ -1,3 +1,4 @@
+import { ppvTokenLabel } from '@/lib/token-label';
 /**
  * Buy an OpenSea listing without leaving Riftn. OpenSea signs the order and
  * hands back the transaction; the wallet sends it straight to Seaport.
@@ -58,7 +59,7 @@ export function OpenSeaSheet({ item, onClose }: { item: OpenSeaListing | null; o
               <div>
                 <p className="text-[12px] text-zinc-500">{t('nftMarket.price', { defaultValue: 'Price' })}</p>
                 <p className="text-[22px] font-bold tabular-nums text-white">
-                  {formatPrice(item.price, item.currencyDecimals)} <span className="text-[15px] text-zinc-400">{item.currencySymbol}</span>
+                  {formatPrice(item.price, item.currencyDecimals)} <span className="text-[15px] text-zinc-400">{ppvTokenLabel(item.currencySymbol)}</span>
                 </p>
               </div>
               <span className="text-[12px] text-zinc-500">{CHAIN_LABEL[item.chainId]}</span>
