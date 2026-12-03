@@ -449,9 +449,9 @@ export function SignInHandoff() {
         <ArrivalMarks look={look} opened={opened} picture={readyPicture} initial={initial} />
         <div ref={frameRef} className="signin-rift__frame" style={flight} aria-hidden>
           <span className="signin-rift__initial">{initial}</span>
-          {readyPicture && <img src={readyPicture} alt="" draggable={false} data-ready="" />}
+          {readyPicture && <img key={readyPicture} src={readyPicture} alt="" draggable={false} data-ready="" />}
         </div>
-        {name && phase === 'open' && (
+        {name && opened && (
           // As on profiles: the name in bold with the badge after it, no pill.
           // White on the sheet's dark veil; the theme's own text colour once
           // the page shows through.
