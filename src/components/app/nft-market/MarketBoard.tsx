@@ -27,6 +27,7 @@ interface Props {
   switchCart: () => void;
   reset: () => void;
   hasMore: boolean;
+  listingsLoading: boolean;
 }
 
 function Analytics({ book }: { book: MarketBook }) {
@@ -34,7 +35,7 @@ function Analytics({ book }: { book: MarketBook }) {
   const { history, levels, top, points, group } = book.stats;
   const peak = Math.max(1, ...levels.map(([, count]) => count));
   return (
-    <aside className="flex min-w-0 flex-col gap-3">
+    <aside className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-3">
       <section data-page-bento className="rounded-2xl bg-zinc-900 p-4">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-sm font-semibold">{t('market.sales', { defaultValue: 'Sale prices' })}</h3>
@@ -42,7 +43,7 @@ function Analytics({ book }: { book: MarketBook }) {
             {[1, 7, 30].map(n => <button type="button" key={n} aria-pressed={n === book.days} className="rounded-lg px-2 py-1 text-xs aria-pressed:bg-blue-600 aria-pressed:text-white" onClick={() => book.setDays(n)}>{n}D</button>)}
           </div>
         </div>
-        {group && <div className="mt-1 truncate text-xs text-zinc-400">{group.collectionName || group.contract} · {CHAIN_LABEL[group.chainId]}</div>}
+        {group && <div className="mt-1 truncate text-xs text-zinc-400">{group.isDehub ? book.postsName : group.collectionName || group.contract} · {CHAIN_LABEL[group.chainId]}</div>}
         <p className="mt-2 text-xl font-bold tabular-nums">{price(history[history.length - 1])}</p>
         {history.length > 1 ? (
           <svg viewBox="0 0 300 82" role="img" aria-label={t('market.sales', { defaultValue: 'Sale prices' })} className="mt-2 w-full">
@@ -65,7 +66,7 @@ function Analytics({ book }: { book: MarketBook }) {
   );
 }
 
-export function MarketBoard({ book, collection, collections, onCollection, listings, image, viewer, onOpen, onOffer, canOffer, cart, toggle, cartMode, switchCart, reset, hasMore }: Props) {
+export function MarketBoard({ book, collection, collections, onCollection, listings, image, viewer, onOpen, onOffer, canOffer, cart, toggle, cartMode, switchCart, reset, hasMore, listingsLoading }: Props) {
   const { t } = useTranslation();
   const { pro, section, stats, rows } = book;
   const { savedOnly, setSavedOnly } = book;
@@ -82,8 +83,10 @@ export function MarketBoard({ book, collection, collections, onCollection, listi
     try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch { /* Session-only when storage is unavailable. */ }
   };
   const visible = savedOnly ? rows.filter(o => saved.includes(assetKey(o))) : rows;
-  const cover = collection?.image || listings[0]?.nftImage || image;
+  const cover = collection?.image || (!collection && collections[0]?.image) || listings[0]?.nftImage || image;
+  const coverPost = listings[0] && cover === listings[0].nftImage ? listingPostTokenId(listings[0]) : undefined;
   const title = collection?.name || t('nftMarket.collections', { defaultValue: 'Collections' });
+  const loading = section === 'items' ? listingsLoading : book.query?.isLoading;
   const table = pro || section !== 'items';
   const showStats = !!collection?.chainId || pro;
   const header = [
@@ -94,21 +97,21 @@ export function MarketBoard({ book, collection, collections, onCollection, listi
   return (
     <div className="flex min-w-0 flex-col gap-3 text-white">
       <div className={'relative isolate overflow-hidden rounded-2xl bg-zinc-900 ' + (pro ? 'min-h-24' : 'min-h-40 sm:min-h-52')}>
-        {cover && <NftArt src={cover} alt="" className="absolute inset-0 -z-20 h-full w-full" />}
+        {cover && <NftArt src={cover} postTokenId={coverPost} fallback={image} alt="" className="absolute inset-0 -z-20 h-full w-full" />}
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/95 via-black/50 to-black/5" />
         <div className="flex min-h-[inherit] flex-col items-start justify-center gap-2 p-4 sm:p-6" style={{ color: '#fff' }}>
           <h2 className="line-clamp-2 text-2xl font-bold tracking-tight sm:text-3xl">{title}</h2>
-          <p className="text-xs font-medium">{collection?.chainId ? CHAIN_LABEL[collection.chainId] : listings[0]?.collectionName || 'Riftn'}</p>
-          {canOffer && <button type="button" className="mt-1 rounded-full bg-white px-4 py-2 text-sm font-semibold text-black" onClick={onOffer}>{t('nftMarket.collectionOffer', { defaultValue: 'Offer on any' })}</button>}
+          <p className="text-xs font-medium">{collection?.chainId ? CHAIN_LABEL[collection.chainId] : 'Riftn'}</p>
+          {canOffer && <button type="button" data-kit-chip data-active="true" className="mt-1" onClick={onOffer}><span>{t('nftMarket.collectionOffer', { defaultValue: 'Offer on any' })}</span></button>}
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         {showStats ? <div className="flex min-w-0 flex-1 justify-between gap-3 overflow-x-auto sm:justify-start sm:gap-8">
           {header.map(([label, value]) => <div key={label} className="whitespace-nowrap"><div className="text-xs text-zinc-400">{label}</div><strong className="text-sm tabular-nums sm:text-base">{value}</strong></div>)}
         </div> : null}
-        <div className="flex w-full gap-1 rounded-xl bg-zinc-800/80 p-1 sm:w-48">
+        <div className="flex w-full gap-1 sm:w-auto">
           {[false, true].map(mode => <button type="button" key={String(mode)} aria-pressed={pro === mode} onClick={() => { if (pro !== mode) { reset(); book.setSection('items'); book.setPro(mode); } }}
-            className="flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-zinc-300 aria-pressed:bg-white aria-pressed:text-black">{mode ? t('market.pro', { defaultValue: 'Pro' }) : t('market.collect', { defaultValue: 'Collect' })}</button>)}
+            data-kit-chip data-active={pro === mode ? 'true' : undefined} className="flex-1 justify-center sm:min-w-20"><span>{mode ? t('market.pro', { defaultValue: 'Pro' }) : t('market.collect', { defaultValue: 'Collect' })}</span></button>)}
         </div>
       </div>
       <div className="flex min-w-0 gap-2 overflow-x-auto pb-1">
@@ -124,20 +127,20 @@ export function MarketBoard({ book, collection, collections, onCollection, listi
         <button type="button" aria-pressed={savedOnly} aria-label={t('market.watch', { defaultValue: 'Watchlist' })} onClick={() => setSavedOnly(!savedOnly)} className="p-2"><Heart size={18} fill={savedOnly ? 'currentColor' : 'none'} /></button>
         {section === 'items' && !pro && (listings.length > 1 || cartMode) && <button type="button" onClick={switchCart} data-kit-chip><span>{cartMode ? t('nftMarket.cancel', { defaultValue: 'Cancel' }) : t('nftMarket.buySeveral', { defaultValue: 'Buy several' })}</span></button>}
       </div>
-      <div className={pro ? 'grid min-w-0 items-start gap-3 min-[1100px]:grid-cols-[minmax(0,1fr)_minmax(230px,30%)]' : ''}>
-        {pro && <div className="min-[1100px]:order-2"><Analytics book={book} /></div>}
-        <div className="min-w-0">
+      <div className={pro ? 'flex min-w-0 flex-wrap items-start gap-3' : ''}>
+        {pro && <div className="min-w-0 flex-[1_1_220px] sm:order-2"><Analytics book={book} /></div>}
+        <div className={pro ? 'min-w-0 flex-[3_1_520px]' : 'min-w-0'}>
           <div className="mb-3 flex items-center gap-5 border-b border-zinc-500/25">
             {(['items', 'bids', 'sales'] as const).map((id, i) => <button type="button" key={id} onClick={() => { if (section !== id) { reset(); book.setSection(id); } }} aria-pressed={id === section}
               className="border-b-2 border-transparent py-2 text-sm font-semibold aria-pressed:border-blue-500">{[pro ? t('market.listings', { defaultValue: 'Listings' }) : t('market.items', { defaultValue: 'Items' }), t('market.bids', { defaultValue: 'Bids' }), t('nftMarket.actSales', { defaultValue: 'Sales' })][i]}</button>)}
           </div>
-          {book.query?.isLoading ? <p className="py-4 text-center">…</p> : book.query?.isError ? <button type="button" onClick={() => book.query?.refetch()}>{t('market.retry', { defaultValue: 'Retry' })}</button> : null}
-          {!visible.length && (savedOnly || section !== 'items' || !!book.search || pro) && !book.query?.isLoading && !book.query?.isError && <p className="py-4 text-center text-sm text-zinc-400">{t('market.noMatches', { defaultValue: 'No matching orders' })}</p>}
+          {loading ? <p className="py-4 text-center">…</p> : book.query?.isError ? <button type="button" onClick={() => book.query?.refetch()}>{t('market.retry', { defaultValue: 'Retry' })}</button> : null}
+          {!visible.length && (savedOnly || section !== 'items' || !!book.search || pro) && !loading && !book.query?.isError && <p className="py-4 text-center text-sm text-zinc-400">{t('market.noMatches', { defaultValue: 'No matching orders' })}</p>}
           {table && visible.length > 0 && <div className="flex gap-2 px-1 py-2 text-xs text-zinc-400">
             <span className="flex-1">{t('market.item', { defaultValue: 'Item' })}</span>
-            <span className="w-[25%] text-right">{t('market.price', { defaultValue: 'Price' })}</span>
-            <span className="w-[25%] text-right">{section === 'items' ? t('market.topBid', { defaultValue: 'Top bid' }) : t('market.network', { defaultValue: 'Network' })}</span>
-            {section === 'items' && <span className="hidden w-[20%] text-right xl:block">{t('market.lastSale', { defaultValue: 'Last sale' })}</span>}
+            <span className="w-[22%] text-right">{t('market.price', { defaultValue: 'Price' })}</span>
+            <span className="w-[22%] text-right">{section === 'items' ? t('market.topBid', { defaultValue: 'Top bid' }) : t('market.network', { defaultValue: 'Network' })}</span>
+            {section === 'items' && <span className="hidden w-[16%] text-right xl:block">{t('market.lastSale', { defaultValue: 'Last sale' })}</span>}
           </div>}
           <div data-nft-grid={table ? undefined : ''} className={table ? 'divide-y divide-zinc-500/20' : 'grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 xl:grid-cols-4'}>
             {visible.map(o => {
@@ -152,11 +155,11 @@ export function MarketBoard({ book, collection, collections, onCollection, listi
                   {pick && <input type="checkbox" aria-label={label} checked={selected} onChange={() => toggle(o)} className="h-4 w-4 shrink-0 accent-blue-600" />}
                   <button type="button" className="flex min-w-0 flex-1 items-center gap-2 text-left" disabled={o.isCollection} onClick={() => onOpen(o)}>
                     <NftArt src={o.nftImage} postTokenId={listingPostTokenId(o)} alt="" className="h-9 w-9 shrink-0 rounded-lg" />
-                    <span className="min-w-0"><span className="block truncate text-sm font-semibold">{label}</span><span className="block truncate text-xs text-zinc-400">{badge} {o.collectionName || CHAIN_LABEL[o.chainId]}</span></span>
+                    <span className="min-w-0"><span title={label} className="line-clamp-2 break-words text-sm font-semibold">{label}</span><span className="block truncate text-xs text-zinc-400">{badge} {o.collectionName || CHAIN_LABEL[o.chainId]}</span></span>
                   </button>
-                  <span className="w-[25%] text-right text-xs font-semibold tabular-nums">{section === 'sales' && o.endPrice && o.endPrice !== o.price ? '—' : price(o)}</span>
-                  <span className="w-[25%] text-right text-xs tabular-nums">{section === 'items' ? price(stats.best(o)) : CHAIN_LABEL[o.chainId]}</span>
-                  {section === 'items' && <span className="hidden w-[20%] text-right text-xs tabular-nums xl:block">{price(stats.last.get(id))}</span>}
+                  <span className="w-[22%] text-right text-xs font-semibold tabular-nums">{section === 'sales' && o.endPrice && o.endPrice !== o.price ? '—' : price(o)}</span>
+                  <span className="w-[22%] text-right text-xs tabular-nums">{section === 'items' ? price(stats.best(o)) : CHAIN_LABEL[o.chainId]}</span>
+                  {section === 'items' && <span className="hidden w-[16%] text-right text-xs tabular-nums xl:block">{price(stats.last.get(id))}</span>}
                 </div>
               );
               return (
