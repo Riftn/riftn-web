@@ -94,6 +94,9 @@ function fold(value: string): string {
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
+    // Letters NFD does not split: Turkish dotless ı ("canlı" typed as "canli"),
+    // ł, ø, đ and ß. Without this "canli tv" never reaches "Canlı TV".
+    .replace(/ı/g, 'i').replace(/ł/g, 'l').replace(/ø/g, 'o').replace(/đ/g, 'd').replace(/ß/g, 'ss')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 }
@@ -378,7 +381,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   Videos: ['watch', 'video feed', 'clips', 'long form', 'long videos'],
   Shorts: ['reels', 'short videos', 'vertical', 'vertical videos', 'swipe', 'feed', 'tiktok'],
   Music: ['audio', 'songs', 'song', 'tracks', 'listen', 'radio', 'playlist', 'spotify'],
-  'Live TV': ['tv', 'television', 'streams', 'streaming', 'live', 'broadcast', 'channels', 'watch live', 'iptv', 'news channels', 'sports'],
+  'Live TV': ['tv', 'television', 'streams', 'streaming', 'live', 'broadcast', 'channels', 'watch live', 'iptv', 'news channels', 'sports', 'canli tv', 'televizyon', 'tv en vivo', 'television en vivo', 'tv en direct', 'fernsehen', 'tv ao vivo', 'televisao', 'televisie', 'diretta tv', 'телевидение', 'тв', 'تلفزيون'],
   'Buy Tokens': ['buy tokens', 'buy dhb', 'buy rift', 'purchase', 'top up', 'card', 'fiat', 'on ramp', 'credit card', 'apple pay'],
   Bridge: ['cross chain', 'swap chain', 'transfer chain', 'move tokens', 'bnb', 'base', 'chains'],
   'Top 100': ['top 100', 'cryptos', 'cryptocurrencies', 'coins', 'market cap', 'prices', 'tickers'],
