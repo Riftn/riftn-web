@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, 
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowLeftRight, ChevronLeft, ChevronRight, Pencil, RotateCcw, Star } from 'lucide-react';
+import { ArrowLeftRight, ChevronLeft, ChevronRight, Coins, Compass, House, Pencil, Plus, RotateCcw, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useUserPreferences } from '@/contexts/UserPreferencesContext';
@@ -576,6 +576,8 @@ const tabsMinHeight = (groups: MenuGroup[]) => {
   return rows * 104 + Math.max(0, rows - 1) * 8;
 };
 
+const categoryIcons = { main: House, create: Plus, discover: Compass, money: Coins };
+
 interface MenuTabsProps {
   groups: MenuGroup[];
   activeTab: number;
@@ -593,6 +595,8 @@ interface MenuTabsProps {
  */
 export function MenuTabs({ groups, activeTab, onTabChange, onReorder, className }: MenuTabsProps) {
   const { t } = useTranslation();
+  const { themeChoice } = useAppTheme();
+  const colourful = themeChoice === 'colourful';
   const movableIds = groups.filter((group) => group.id !== 'favorites').map((group) => group.id);
   const movableKey = movableIds.join(',');
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -660,7 +664,7 @@ export function MenuTabs({ groups, activeTab, onTabChange, onReorder, className 
     const ro = new ResizeObserver(measure);
     ro.observe(row);
     return () => ro.disconnect();
-  }, [index, groups, rearranging]);
+  }, [index, groups, rearranging, colourful]);
 
   return (
     <div
@@ -677,6 +681,7 @@ export function MenuTabs({ groups, activeTab, onTabChange, onReorder, className 
       <GlassIndicator ref={indicatorRef} rect={rect} borderRadius="9px" enableTransition={glide} className={cn('left-0 top-0 transition-opacity duration-200', rearranging && 'opacity-0')} />
       {shown.map((group) => {
         const i = groups.indexOf(group);
+        const CategoryIcon = group.id === 'favorites' || group.id === 'riftn' ? null : categoryIcons[group.id];
         const movable = group.id !== 'favorites';
         const drag = movable ? itemProps(group.id) : null;
         const lifted = draggingId === group.id;
@@ -695,7 +700,7 @@ export function MenuTabs({ groups, activeTab, onTabChange, onReorder, className 
             className={cn(
               'relative z-[1] flex h-[34px] min-w-0 items-center justify-center whitespace-nowrap rounded-[9px] text-[13px] font-semibold transition-colors',
               // Favorites is a star, so six tabs still fit beside search on a phone.
-              group.id === 'favorites' ? 'flex-none px-2.5' : 'flex-auto px-1.5',
+              group.id === 'favorites' ? 'flex-none px-2.5' : colourful ? 'flex-auto flex-col px-0.5' : 'flex-auto px-1.5',
               i === index ? 'text-white' : 'text-zinc-400',
               rearranging && i === index && !lifted && 'bg-white/[0.08]',
               lifted && 'bg-white/[0.16] text-white shadow-[0_8px_20px_rgba(0,0,0,0.45)]',
@@ -703,7 +708,22 @@ export function MenuTabs({ groups, activeTab, onTabChange, onReorder, className 
           >
             {group.id === 'favorites'
               ? <Star aria-hidden="true" className="size-4" fill={i === index ? 'currentColor' : 'none'} strokeWidth={2} />
-              : t(group.labelKey, group.fallback)}
+              : colourful ? (
+                <>
+                  {CategoryIcon ? (
+                    <CategoryIcon aria-hidden="true" size={15} />
+                  ) : (
+                    <img
+                      src="/brand/riftn-icon-white.png"
+                      alt=""
+                      width={20}
+                      height={15}
+                      className={cn('h-[15px] w-5 object-contain', i !== index && 'opacity-70')}
+                    />
+                  )}
+                  <span className="max-w-full truncate text-[10px] leading-3">{t(group.labelKey, group.fallback)}</span>
+                </>
+              ) : t(group.labelKey, group.fallback)}
           </button>
         );
       })}
