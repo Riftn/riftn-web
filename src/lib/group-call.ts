@@ -118,6 +118,8 @@ export function useGroupCallRoster(groupId: string | null | undefined): GroupCal
         handler: (_payload, channel) => setRoster(presenceList(channel.presenceState() as Record<string, unknown[]>)),
       }],
     });
+    // A shared channel may have synced before this header mounted.
+    setRoster(presenceList(lease.channel.presenceState() as Record<string, unknown[]>));
     return () => lease.release();
   }, [groupId]);
   return roster;
