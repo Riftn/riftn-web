@@ -96,7 +96,7 @@
 :root[data-colourful] :is([data-menu-page='discover'], [data-rail-group='discover']) img[src*='/colourful/subscriptions.'] {
   filter: hue-rotate(-105deg) drop-shadow(0 4px 10px rgb(var(--cf-g) / 0.5));
 }
-:root[data-colourful] :is([data-menu-page='money'], [data-rail-group='money']) img:is([src*='/colourful/stats.'], [src*='/colourful/stores.'], [src*='/colourful/buy.']) {
+:root[data-colourful] :is([data-menu-page='money'], [data-rail-group='money']) img:is([src*='/colourful/stats.'], [src*='/colourful/stores.'], [src*='/colourful/buy.'], [src*='/colourful/live.']) {
   filter: hue-rotate(105deg) drop-shadow(0 4px 10px rgb(var(--cf-g) / 0.5));
 }
 :root[data-colourful] :is([data-menu-page='riftn'], [data-rail-group='riftn']) img[src*='/colourful/messages.'] {
