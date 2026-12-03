@@ -127,35 +127,44 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
     if (apiProfile?.handle) {
       const cleanHandle = apiProfile.handle.replace('@', '');
       if (!cleanHandle) return;
+      // Canonicalizing the owner must keep the destination within their profile.
+      const replaceProfile = (path: string) => {
+        const target = new URL(path, window.location.origin);
+        for (const key of ['tab', 'playlist']) {
+          const value = searchParams.get(key);
+          if (value) target.searchParams.set(key, value);
+        }
+        navigate(target.pathname + target.search, { replace: true });
+      };
       // @assistant's profile stays on its address link (see profile-path).
       if (isAssistantHandle(cleanHandle)) {
-        if (routeUsername) navigate(ASSISTANT_PROFILE_PATH, { replace: true });
+        if (routeUsername) replaceProfile(ASSISTANT_PROFILE_PATH);
         return;
       }
 
       // Route like /0xABC... → /username
       if (routeUsername && /^0x[a-fA-F0-9]{40}$/i.test(routeUsername)) {
         if (cleanHandle.toLowerCase() !== routeUsername.toLowerCase()) {
-          navigate(profilePath(cleanHandle), { replace: true });
+          replaceProfile(profilePath(cleanHandle));
         }
       }
       // Route like /sableraven_9847 where canonical is /SableRaven_9847 → normalize casing
       else if (routeUsername && cleanHandle.toLowerCase() === routeUsername.toLowerCase() && cleanHandle !== routeUsername) {
-        navigate(profilePath(cleanHandle), { replace: true });
+        replaceProfile(profilePath(cleanHandle));
       }
       // Route like /app/profile?id=0xABC... → /username
       else if (userId && !routeUsername) {
-        navigate(profilePath(cleanHandle), { replace: true });
+        replaceProfile(profilePath(cleanHandle));
       }
       // Old handle after a rename (/d → /riftn): the API answered with whoever
       // wore it last. Wait for the real answer, never a cached placeholder from
       // the previous page, and leave ENS names (mal.eth) alone.
       else if (routeUsername && !isProfileFromCache && !routeUsername.includes('.')
         && cleanHandle.toLowerCase() !== routeUsername.replace(/^@/, '').toLowerCase()) {
-        navigate(profilePath(cleanHandle), { replace: true });
+        replaceProfile(profilePath(cleanHandle));
       }
     }
-  }, [routeUsername, userId, apiProfile?.handle, isProfileFromCache, navigate]);
+  }, [routeUsername, userId, apiProfile?.handle, isProfileFromCache, navigate, searchParams]);
 
   // If the URL lookup key is already a wallet address, we can start fetching content
   // immediately without waiting for the profile query to resolve first.

@@ -2,6 +2,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { tokenLabel } from '@/lib/token-label';
 import { fitIconInk } from '@/lib/optical-icon';
+import { useLocation } from 'react-router-dom';
 import { useState, useMemo, useRef, useCallback, useEffect, useLayoutEffect, lazy, Suspense } from 'react';
 import { SEOHead } from '@/components/SEOHead';
 import { getAiScrapingPreference } from '@/lib/ai-scraping';
@@ -189,7 +190,13 @@ export default function ProfilePage() {
   const { t } = useTranslation();
   const { theme } = useAppTheme();
   // UI-only state managed in orchestrator
-  const [activeTab, setActiveTab] = useState<TabValue>('home');
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  const linkedPlaylist = params.get('playlist');
+  const requestedTab = linkedPlaylist ? 'playlists' : params.get('tab');
+  const [activeTab, setActiveTab] = useState<TabValue>(() =>
+    isProfileTabValue(requestedTab) ? requestedTab : 'home'
+  );
   const tabContentRef = useRef<HTMLDivElement>(null);
   const [tabContentMinHeight, setTabContentMinHeight] = useState(0);
   const nextTabScroll = useRef<number | null>(null);
@@ -246,7 +253,7 @@ export default function ProfilePage() {
   // Land on the tab the profile owner chose to show first. Applied once per
   // profile (keyed by wallet address) so a visitor's own tab clicks afterwards
   // aren't clobbered, and navigating to a different profile re-applies theirs.
-  const appliedDefaultTabFor = useRef<string | null>(null);
+  const appliedDefaultTabFor = useRef<{ owner: string; entry: string } | null>(null);
   const profileKey = data.apiProfile?.walletAddress || null;
 
   const { defaultProfileView, readerProfileView, updateSettings } = usePrivacySettings({
@@ -409,22 +416,22 @@ export default function ProfilePage() {
     }
   }, [profileKey, articleTile, data.apiProfile?.customs, queryClient, t]);
   useEffect(() => {
-    if (!profileKey || appliedDefaultTabFor.current === profileKey) return;
-    appliedDefaultTabFor.current = profileKey;
-    setTabContentMinHeight(0);
-    // ?tab= wins over the saved default: it is only ever set by something that
-    // sent the user here to do one specific thing (the composer's Subscribers
-    // row pointing at plan creation), and landing them on Home instead makes
-    // that link a dead end.
-    const requestedTab = new URLSearchParams(window.location.search).get('tab');
+    if (!profileKey) return;
+    const previous = appliedDefaultTabFor.current;
+    const sameProfile = previous?.owner === profileKey;
+    if (sameProfile && previous.entry === location.key) return;
+    appliedDefaultTabFor.current = { owner: profileKey, entry: location.key };
     if (requestedTab && isProfileTabValue(requestedTab)) {
+      if (!linkedPlaylist) setTabContentMinHeight(0);
       setActiveTab(requestedTab);
       return;
     }
+    if (sameProfile) return;
+    setTabContentMinHeight(0);
     setActiveTab(parseDefaultProfileTab(
       (data.apiProfile?.customs as Record<string, unknown> | undefined)?.defaultProfileTab
     ));
-  }, [profileKey, data.apiProfile?.customs]);
+  }, [profileKey, requestedTab, linkedPlaylist, location.key, data.apiProfile?.customs]);
 
 
   // Swallow the tab content at the sticky tabs bento's upper rim, exactly
@@ -500,6 +507,20 @@ export default function ProfilePage() {
       window.scrollTo({ top: target, behavior: 'instant' });
     }
   }, [activeTab]);
+
+  useLayoutEffect(() => {
+    if (!linkedPlaylist || activeTab !== 'playlists' || holdForReveal || !profileKey) return;
+    const content = tabContentRef.current;
+    const rail = profileTabsRef.current;
+    if (!content || !rail) return;
+    const offset = rail.offsetHeight + PROFILE_TABS_STICKY_TOP;
+    setTabContentMinHeight(Math.max(0, window.innerHeight - offset));
+    const frame = requestAnimationFrame(() => {
+      const top = content.getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [linkedPlaylist, activeTab, holdForReveal, profileKey, location.key]);
 
   const { layerRef: tabsIndicatorLayerRef, setRef: setTabRef, rect: tabIndicator, onScroll: handleTabsScroll } = useTabIndicator(activeTab, isTabsStuck);
   const { ref: tabsFadeRef, style: tabsFadeStyle } = useScrollFadeMask<HTMLDivElement>();

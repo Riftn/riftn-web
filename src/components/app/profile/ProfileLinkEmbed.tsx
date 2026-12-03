@@ -73,6 +73,7 @@ export function ProfileLinkEmbed({ username, playlistId, fallback = null }: Prof
   const bio = user.bio || user.aboutMe || '';
 
   const playlist = playlistId ? playlists?.result?.find((p) => p.id === playlistId) : undefined;
+  if (playlistId && !playlist) return <>{fallback}</>;
   if (playlist) {
     const cover = playlist.coverTokenId != null && playlist.coverImageUrl
       ? buildImageUrl(playlist.coverTokenId, playlist.coverImageUrl, 240)
