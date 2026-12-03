@@ -1108,7 +1108,6 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
           type="text"
           inputMode="numeric"
           autoComplete="one-time-code"
-          maxLength={6}
           placeholder="000000"
           value={emailCode}
           onChange={(e) => setEmailCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
@@ -1152,7 +1151,8 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
 
       <button
         type="button"
-        onClick={() => { cancelEmailMagicLink(); setEmailNotice(''); setStep('email'); }}
+        disabled={isConnecting || !!activeProvider}
+        onClick={() => { cancelEmailMagicLink(); setEmailCode(''); setEmailError(''); setEmailNotice(''); setStep('email'); }}
         className="w-full text-center text-xs text-white/40 hover:text-white/70 transition-colors"
       >
         {t('loginModal.wrongEmailGoBack', 'Wrong email? Go back')}
@@ -1212,10 +1212,9 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
             type="text"
             inputMode="numeric"
             autoComplete="one-time-code"
-            maxLength={6}
             placeholder="123456"
             value={phoneCode}
-            onChange={(e) => setPhoneCode(e.target.value.replace(/\D/g, ''))}
+            onChange={(e) => setPhoneCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
             disabled={isConnecting}
             className="h-12 bg-white/10 border-white/10 text-white placeholder:text-white/40 rounded-xl text-center text-lg tracking-[0.5em]"
             autoFocus
