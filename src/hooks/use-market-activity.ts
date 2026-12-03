@@ -1,6 +1,6 @@
 /**
  * Market activity: everything happening on the NFT and Fractions market,
- * plus every payment (tips, sends, unlocks, staking...), newest first, with
+ * optionally including every payment (tips, sends, unlocks, staking...), newest first, with
  * who did it. One server list (api /market/activity) so
  * every kind of event reads the same way on web and app.
  */
@@ -70,12 +70,14 @@ interface Page {
 
 export const MARKET_ACTIVITY_PAGE = 20;
 
-export function useMarketActivity(pageSize = MARKET_ACTIVITY_PAGE) {
+export function useMarketActivity(pageSize = MARKET_ACTIVITY_PAGE, includePayments = false) {
   return useInfiniteQuery({
-    queryKey: ['market-activity', 'all', pageSize],
+    queryKey: ['market-activity', includePayments ? 'all' : 'market', pageSize],
     initialPageParam: null as string | null,
     queryFn: ({ pageParam }) =>
-      apiCall<Page>('/api/market/activity', { params: { all: 1, limit: pageSize, before: pageParam ?? undefined } }),
+      apiCall<Page>('/api/market/activity', {
+        params: { all: includePayments ? 1 : undefined, limit: pageSize, before: pageParam ?? undefined },
+      }),
     getNextPageParam: (last) => last.nextBefore ?? undefined,
     staleTime: 20_000,
   });

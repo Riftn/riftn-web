@@ -129,6 +129,8 @@ export default function FractionsPage() {
     const p = new URLSearchParams(window.location.search);
     if (next === 'overview') p.delete('tab');
     else p.set('tab', next);
+    // Only the main menu's Activity link includes wallet payments.
+    p.delete('scope');
     // Market-only params do not belong to the other views.
     if (next !== 'nfts') MARKET_PARAMS.forEach((k) => p.delete(k));
     for (const [k, v] of Object.entries(extra ?? {})) p.set(k, v);
@@ -305,7 +307,7 @@ export default function FractionsPage() {
         )}
         {tab === 'drops' && <DropsTab />}
         {tab === 'portfolio' && <PortfolioTab />}
-        {tab === 'activity' && <ActivityTab onOpenNft={openNft} />}
+        {tab === 'activity' && <ActivityTab includePayments={params.get('scope') === 'all'} onOpenNft={openNft} />}
       </PageBody>
 
       <Drawer open={createOpen} onOpenChange={setCreateOpen}>
