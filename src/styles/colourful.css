@@ -14,7 +14,8 @@
 }
 
 /* ---------- group colour, as an "r g b" triple ---------- */
-:root[data-colourful] [data-menu-page='main'],
+/* Main pairs cool slate tiles with a gold tab and page indicator. */
+:root[data-colourful] [data-menu-page='main'] { --cf-g: 101 134 169; }
 :root[data-colourful] [data-menu-folder='main'],
 :root[data-colourful] [data-rail-group='main'],
 :root[data-colourful] [data-menu-tabs][data-active-group='main'],
