@@ -554,6 +554,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
                     cartMode={cartMode}
                     switchCart={() => cartMode ? exitCart() : setCartMode(true)}
                     reset={exitCart}
+                    listingsLoading={browse.isLoading}
                     hasMore={!!browse.hasNextPage}
                   />
                   {browse.isError && <KitButton variant="quiet" onClick={() => browse.refetch()}>{t('market.retry', { defaultValue: 'Retry' })}</KitButton>}
