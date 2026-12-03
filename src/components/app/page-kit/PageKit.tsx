@@ -27,6 +27,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useFeedSwallowClip } from '@/hooks/use-feed-swallow-clip';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
+import { TabBeam } from '@/components/app/page-kit/TabBeam';
 import { GlassIndicator } from '@/components/app/feeds/GlassIndicator';
 import { useTabIndicator } from '@/hooks/use-tab-indicator';
 
@@ -365,6 +366,7 @@ export function PageTabs<T extends string>({
   className,
   size = 'md',
   beforeTabs,
+  pillUnderline = false,
   followSelection = false,
 }: {
   tabs: PageTab<NoInfer<T>>[];
@@ -374,6 +376,7 @@ export function PageTabs<T extends string>({
   size?: 'sm' | 'md';
   /** Leading controls on the same row, before the category tabs. */
   beforeTabs?: ReactNode;
+  pillUnderline?: boolean;
   /** Keep the active pill visible and animate it when selection can change outside the tab row. */
   followSelection?: boolean;
 }) {
@@ -427,7 +430,11 @@ export function PageTabs<T extends string>({
         {beforeTabs ? <div data-kit-pill-before className="flex shrink-0 items-center [&_[data-kit-square]]:contents">{beforeTabs}</div> : null}
         <div ref={layerRef} className="relative min-w-0 flex-1 overflow-visible">
           <div className="pointer-events-none absolute inset-0">
+            {pillUnderline ? (
+              <TabBeam rect={rect} enableTransition={glide && !reduceMotion} />
+            ) : (
               <GlassIndicator rect={rect} borderRadius="0.75rem" layoutKey={`kit-pill-${layoutId}-${value}`} enableTransition={glide || (followSelection && !reduceMotion)} fixedHeightPx={35} variant="nav" />
+            )}
           </div>
           <div
             ref={scrollRef}
