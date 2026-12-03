@@ -513,8 +513,7 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
   const pinnedCount = isViewingOwnProfile && myPinnedIds ? myPinnedIds.length : pinsData?.items?.length ?? 0;
 
   // Public bookmark folders. The same query feeds the Playlists panel, so the
-  // tab's badge and its content can never disagree; the tab only exists while
-  // there is at least one.
+  // owner can create the first playlist even on an empty profile.
   const { data: publicPlaylists } = usePublicPlaylists(apiProfile?.walletAddress);
   const playlistCount = publicPlaylists?.length ?? 0;
 
@@ -595,7 +594,7 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
       ...(articleCount > 0 || activeTab === 'articles'
         ? [{ icon: ArticleIcon, label: _copy("profile.tabs.articles", { defaultValue: "Articles" }), value: 'articles' as TabValue, count: articleCount }]
         : []),
-      ...(playlistCount > 0
+      ...(isViewingOwnProfile || playlistCount > 0
         ? [{ icon: ListVideo, label: _copy("copy.dcd0a4d2c65a", { defaultValue: "Playlists" }), value: 'playlists' as TabValue, count: playlistCount }]
         : []),
     ].sort((a, b) => (b.count ?? 0) - (a.count ?? 0));
@@ -615,7 +614,7 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
       tab.count === 0 && !answered(tab.value) ? { ...tab, count: null } : tab);
     // tabCount reads only the values listed here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isCountsSettled, secondaryEnabled, isLoadingPlans, serverCounts, activeTab, isContentFiltered, contentTotal, ALL_CONTENT.length, PROFILE_POSTS.length, PROFILE_IMAGES.length, ALL_PROFILE_VIDEOS.length, PROFILE_LIVE.length, commentCount, plans.length, pinnedCount, playlistCount, articleCount, fractionsCount, showDislikesTab, dislikesCount, showLikesTab, likesCount, _copy]);
+  }, [isCountsSettled, secondaryEnabled, isLoadingPlans, serverCounts, activeTab, isContentFiltered, contentTotal, ALL_CONTENT.length, PROFILE_POSTS.length, PROFILE_IMAGES.length, ALL_PROFILE_VIDEOS.length, PROFILE_LIVE.length, commentCount, plans.length, pinnedCount, playlistCount, isViewingOwnProfile, articleCount, fractionsCount, showDislikesTab, dislikesCount, showLikesTab, likesCount, _copy]);
   const { isSubscribed, isLoading: isLoadingSubscription } = useIsSubscribed(
     !isViewingOwnProfile ? apiProfile?.walletAddress : undefined,
     secondaryEnabled

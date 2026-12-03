@@ -350,6 +350,7 @@ export function usePostForm(
 ): UsePostFormReturn {
   const { t: _copy } = _useCopy();
   const isQuoting = !!quotedPost;
+  const playlistUpload = draftScope.startsWith('post:playlist:');
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { addOptimisticPost } = useOptimisticPosts();
@@ -1638,6 +1639,10 @@ export function usePostForm(
 
   const handlePost = useCallback(async (extra?: { soundtrackTag?: string; articleBody?: string; articleImage?: File; socialImage?: File }) => {
     if (isPosting) return;
+    if (playlistUpload && (!hasAudio || hasVideo || hasImage || liveMode || visibility !== 'public' || extra?.articleBody)) {
+      toast.error(_copy('bookmarks.playlist.audioRequired', { defaultValue: 'Choose a public audio post for this playlist.' }));
+      return;
+    }
 
     if (scheduledDate && (!Number.isFinite(scheduledDate.getTime()) || scheduledDate.getTime() <= Date.now())) {
       toast.error(_copy("copy.ebfef07e2d2b", { defaultValue: "Pick a time in the future." }));
@@ -2918,7 +2923,7 @@ export function usePostForm(
 
       // The new post lands at the top of the feed in the viewer's chosen
       // style (lib/post-landing); a morph starts from the composer itself.
-      if (!isQuoting) beginPostLanding(optimisticId, document.querySelector<HTMLElement>('[data-post-modal]'));
+      if (!isQuoting && !playlistUpload) beginPostLanding(optimisticId, document.querySelector<HTMLElement>('[data-post-modal]'));
 
       // The phone keyboard goes with the composer, so the feed is not left
       // shifted up under it while the new post lands.
@@ -2927,7 +2932,7 @@ export function usePostForm(
 
       // A quote stays where it was written: the optimistic card above already
       // shows it at the top of the feed or the creator's own profile.
-      if (isQuoting) return;
+      if (isQuoting || playlistUpload) return;
 
       // Navigate to home to show the new post
       navigate('/app');
@@ -3093,7 +3098,7 @@ export function usePostForm(
     effectiveShouldMint, mintFee, isMature, isForKids,
     selectedCategory, shopLinks, shopListingIds, myPlanIds,
     postQuota?.outstandingDhb, refreshPostQuota, onLiveStreamReady,
-    isQuoting, quotedPost, contentWarning, hideAssetCards, hiddenLinkPreviews, postLayout, comicBorder, quotePolicy, replyPolicy, visibility, stitchPolicy,
+    isQuoting, quotedPost, playlistUpload, onPosted, contentWarning, hideAssetCards, hiddenLinkPreviews, postLayout, comicBorder, quotePolicy, replyPolicy, visibility, stitchPolicy,
     , _copy
   ]);
 

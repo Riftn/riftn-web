@@ -25,6 +25,8 @@ import Bookmark from "@/components/ui/cut-icons/save";
 import { useInfiniteQuery, useQueries, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { toast } from 'sonner';
 import { CardHeader } from '@/components/app/cards/CardHeader';
 import { PostMetadata } from '@/components/app/cards/PostMetadata';
 import { renderTextWithLinks } from '@/components/app/TranslatableText';
@@ -868,6 +870,93 @@ function SubscribersTabPanel({
 // Playlists Tab Panel — a profile's public bookmark folders
 // ============================================================================
 
+const PlaylistComposer = React.lazy(() => import('@/features/post').then(({ PostModal }) => ({ default: PostModal })));
+
+function NewPlaylist({ onCreated }: { onCreated: (id: string) => void }) {
+  const { t } = useTranslation();
+  const [name, setName] = useState('');
+  const [editing, setEditing] = useState(false);
+  const { createFolderAsync, isCreating } = useBookmarkFolders();
+  const saving = useRef(false);
+  const label = t('bookmarks.playlist.new', { defaultValue: 'New playlist' });
+  if (!editing) {
+    return <Button variant="outline" onClick={() => setEditing(true)}><Plus className="h-4 w-4 mr-2" />{label}</Button>;
+  }
+  return (
+    <form className="space-y-2" onSubmit={async event => {
+      event.preventDefault();
+      if (!name.trim() || saving.current) return;
+      saving.current = true;
+      try {
+        const { result } = await createFolderAsync({ name: name.trim(), isPublic: true, suppressToast: true });
+        if (!result?._id) throw new Error();
+        onCreated(String(result._id));
+      } catch {
+        toast.error(t('bookmarks.playlist.createFailed', { defaultValue: 'Could not create the playlist. Try again.' }));
+      } finally {
+        saving.current = false;
+      }
+    }}>
+      <Input autoFocus value={name} maxLength={50} disabled={isCreating} aria-label={label}
+        placeholder={t('bookmarks.playlist.name', { defaultValue: 'Playlist name' })}
+        onChange={event => setName(event.target.value)} />
+      <p className="text-xs text-muted-foreground">{t('bookmarks.playlist.makePublicHint')}</p>
+      <div className="flex gap-2">
+        <Button type="submit" disabled={isCreating || !name.trim()}>{t('bookmarks.playlist.create', { defaultValue: 'Create playlist' })}</Button>
+        <Button type="button" variant="ghost" disabled={isCreating} onClick={() => setEditing(false)}>{t('common.cancel')}</Button>
+      </div>
+    </form>
+  );
+}
+
+function PlaylistAudioUpload({ playlistId }: { playlistId: string }) {
+  const { t } = useTranslation();
+  const picker = useRef<HTMLInputElement>(null);
+  const [tracks, setTracks] = useState<File[]>([]);
+  const [files, setFiles] = useState<FileList | null>(null);
+  const posted = useRef(false);
+  const { addToFolderAsync } = useBookmarkFolders();
+  const start = (selection: File[]) => {
+    posted.current = false;
+    setTracks(selection);
+    if (!selection.length) return;
+    const transfer = new DataTransfer();
+    transfer.items.add(selection[0]);
+    setFiles(transfer.files);
+  };
+  return (
+    <>
+      <input type="file" hidden multiple accept="audio/*" ref={picker} onChange={event => {
+        // The newest save is displayed first. Review in reverse to keep picker order.
+        const selected = Array.from(event.target.files ?? []).filter(file => file.type.startsWith('audio/'));
+        event.target.value = '';
+        if (selected.length) start(selected.reverse());
+      }} />
+      <Button variant="outline" onClick={() => picker.current?.click()}>
+        <Plus className="h-4 w-4 mr-2" />{t('bookmarks.playlist.addSongs', { defaultValue: 'Add songs' })}
+      </Button>
+      {tracks.length > 0 && (
+        <React.Suspense fallback={<Loader2 className="animate-spin" />}>
+          <PlaylistComposer
+            key={tracks.length}
+            playlistDraftKey={`${playlistId}:${tracks[0].name}:${tracks[0].lastModified}`}
+            isOpen
+            initialFiles={files}
+            onFilesProcessed={() => setFiles(null)}
+            onPosted={tokenId => {
+              posted.current = true;
+              void addToFolderAsync({ folderId: playlistId, tokenId: Number(tokenId), suppressToast: true })
+                .then(result => { if (!result.status) throw new Error(); })
+                .catch(() => toast.error(t('bookmarks.playlist.saveFailed', { defaultValue: 'Audio posted. Use Save on the post to add it to the playlist.' })));
+            }}
+            onClose={() => start(posted.current ? tracks.slice(1) : [])}
+          />
+        </React.Suspense>
+      )}
+    </>
+  );
+}
+
 function PlaylistsTabPanel({ profileAddress, isOwnProfile }: { profileAddress: string; isOwnProfile: boolean }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -909,22 +998,25 @@ function PlaylistsTabPanel({ profileAddress, isOwnProfile }: { profileAddress: s
     );
   }
 
-  if (playlists.length === 0) {
-    // Visitors never see this tab while it is empty (it is only listed once
-    // there is a playlist); the owner does, as the nudge that populates it.
+  if (playlists.length === 0 && !isOwnProfile) {
     return (
       <AppState
         icon="bookmarks"
         title={t('profile.tabs.playlists')}
-        description={isOwnProfile ? t('bookmarks.playlist.emptyOwnerHint') : t('bookmarks.playlist.emptyVisitor')}
+        description={t('bookmarks.playlist.emptyVisitor')}
         size="section"
-        primaryAction={isOwnProfile ? { label: t('bookmarks.playlist.openBookmarks'), onClick: () => navigate('/app/bookmarks') } : undefined}
       />
     );
   }
 
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      {isOwnProfile && <div className="col-span-full"><NewPlaylist onCreated={setLocalId} /></div>}
+      {isOwnProfile && !playlists.length && (
+        <Button className="col-span-full" variant="ghost" onClick={() => navigate('/app/bookmarks')}>
+          {t('bookmarks.playlist.openBookmarks')}
+        </Button>
+      )}
       {playlists.map((playlist) => (
         <PlaylistCard key={playlist.id} playlist={playlist} onOpen={() => setLocalId(playlist.id)} />
       ))}
@@ -1023,6 +1115,7 @@ function PlaylistPostsPanel({
         )}
       </div>
 
+      {isOwnProfile && query.isSuccess && <PlaylistAudioUpload key={playlistId} playlistId={playlistId} />}
       {/* Music to the corner player, videos one after another (lib/playlist-play). */}
       <PlaylistPlayButtons posts={items} loadAll={() => loadAllPublicPlaylistItems(profileAddress.toLowerCase(), playlistId)} />
 
