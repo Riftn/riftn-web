@@ -37,6 +37,7 @@ import { format, formatDistanceToNowStrict } from 'date-fns';
 import { dehubLinkFor } from '@/lib/dehub-links';
 import { cn } from '@/lib/utils';
 import { SEOHead } from '@/components/SEOHead';
+import { COLOURFUL, useAppTheme } from '@/contexts/ThemeContext';
 import { useStage } from '@/contexts/StageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { ShareEntityDrawer } from '@/components/app/ShareEntityDrawer';
@@ -350,15 +351,14 @@ export default function StagesPage() {
   const [busyScheduledId, setBusyScheduledId] = useState<string | null>(null);
   const [shareSpace, setShareSpace] = useState<AudioSpace | null>(null);
 
-  // Feeds the Live tab's empty state — a few recent recordings to show in
-  // place of the live grid when nothing is running. Same ['past-stages']
-  // query PastStagesList uses, so switching to the Recorded tab doesn't
-  // re-fetch. Only enabled once we know there's nothing live to show instead.
+  const { themeChoice } = useAppTheme();
+  const showPastWithLive = themeChoice === COLOURFUL && !roomFilter && !roomSearch.trim();
+  // Share the Recorded tab's query and reuse its cached results.
   const hasLiveNow =
     liveSpaces.length > 0 || (!!currentSpace && !liveSpaces.some((s) => s.id === currentSpace.id));
   const { data: recentPastStages = [] } = useQuery({
     queryKey: ['past-stages'],
-    enabled: activeTab === 'live' && !hasLiveNow,
+    enabled: activeTab === 'live' && (!hasLiveNow || showPastWithLive),
     queryFn: () => fetchStageRecordings(),
     select: (stages: AudioSpace[]) => stages.filter(hasStageRecording),
     staleTime: 5 * 60_000,
@@ -503,6 +503,25 @@ export default function StagesPage() {
     );
   };
 
+  const recentRecordings = recentPastStages.length > 0 && (
+    <div>
+      <div className="flex items-center justify-between px-1 mb-2">
+        <h3 className="text-white font-semibold text-sm">{t('stages.pastStages')}</h3>
+        <button
+          onClick={() => chooseTab('recorded')}
+          className="text-zinc-400 hover:text-white text-sm transition-colors"
+        >
+          {t('stages.seeAll')}
+        </button>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 sm:gap-3">
+        {recentPastStages.slice(0, 6).map((space) => (
+          <PastStageCard key={space.id} space={space} />
+        ))}
+      </div>
+    </div>
+  );
+
   const renderLive = () => {
     const resume =
       currentSpace && !liveSpaces.some((s) => s.id === currentSpace.id) ? currentSpace : null;
@@ -524,24 +543,7 @@ export default function StagesPage() {
             </KitButton>
           </div>
 
-          {recentPastStages.length > 0 && (
-            <div>
-              <div className="flex items-center justify-between px-1 mb-2">
-                <h3 className="text-white font-semibold text-sm">{t('stages.pastStages')}</h3>
-                <button
-                  onClick={() => chooseTab('recorded')}
-                  className="text-zinc-400 hover:text-white text-sm transition-colors"
-                >
-                  {t('stages.seeAll')}
-                </button>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 sm:gap-3">
-                {recentPastStages.slice(0, 6).map((space) => (
-                  <PastStageCard key={space.id} space={space} />
-                ))}
-              </div>
-            </div>
-          )}
+          {recentRecordings}
         </>
       );
     }
@@ -590,6 +592,7 @@ export default function StagesPage() {
             onEnd={canEndFromOutside(space) ? () => handleEndLive(space) : undefined}
           />
         ))}
+        {showPastWithLive && recentRecordings}
       </div>
     );
   };
