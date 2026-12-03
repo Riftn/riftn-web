@@ -9,6 +9,8 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { BrandIcon, ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Star } from 'lucide-react';
+import { useGroupDirectory, type GroupSort } from '@/hooks/use-group-directory';
 import Plus from "@/components/ui/cut-icons/add";
 import Search from "@/components/ui/cut-icons/search";
 
@@ -39,7 +41,9 @@ export default function CommunitiesPage() {
   const { data: activityScores = {} } = useCommunityActivityScores();
   const [sortMode, setSortMode] = useState<'top' | 'new' | 'hot'>('top');
 
-  const [tab, setTab] = useState<'communities' | 'activity'>('communities');
+  const [tab, setTab] = useState<'communities' | 'groups' | 'activity'>('communities');
+  const [groupSort, setGroupSort] = useState<GroupSort>('trending');
+  const { groups, favorites, toggle, directory } = useGroupDirectory(tab === 'groups', walletAddress, groupSort, search);
   // Phones sort with words under the pill; desktop keeps its two buttons.
   const phone = usePhonePill();
 
@@ -162,19 +166,20 @@ export default function CommunitiesPage() {
           </IslandAction>
         }
         tabs={
-          isAuthenticated && (activityGroups.length > 0 || totalUnread > 0) ? (
-            <PageTabs
-              value={tab}
-              onChange={setTab}
-              tabs={[
-                { id: 'communities', label: t('communities.title') },
-                { id: 'activity', label: t('communities.activity', 'Activity'), count: totalUnread > 0 ? totalUnread : undefined },
-              ]}
-            />
-          ) : undefined
+          <PageTabs
+            value={tab}
+            onChange={setTab}
+            tabs={[
+              { id: 'communities', label: t('communities.title') },
+              { id: 'groups', label: t('dm.shareGroups') },
+              ...(isAuthenticated && (activityGroups.length > 0 || totalUnread > 0 || tab === 'activity')
+                ? [{ id: 'activity' as const, label: t('communities.activity', 'Activity'), count: totalUnread > 0 ? totalUnread : undefined }]
+                : []),
+            ]}
+          />
         }
       >
-        {tab === 'communities' ? (
+        {tab !== 'activity' ? (
           <div className="flex items-center gap-1.5">
             <div className="relative flex-1 min-w-0">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
@@ -182,11 +187,11 @@ export default function CommunitiesPage() {
                 type="search"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                placeholder={t('communities.searchPlaceholder')}
+                placeholder={tab === 'groups' ? t('dm.shareGroups') : t('communities.searchPlaceholder')}
                 className="w-full h-10 pl-10 pr-4 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder:text-zinc-600 outline-none focus:border-white/20 text-sm"
               />
             </div>
-            {!phone && (<>
+            {!phone && tab === 'communities' && (<>
             <IslandAction label={_copy("copy.18fdd549b2ed", { defaultValue: "New" })} active={sortMode === 'new'} onClick={() => setSortMode(sortMode === 'new' ? 'top' : 'new')}>
               <span className="text-base leading-none">💎</span>
             </IslandAction>
@@ -215,7 +220,53 @@ export default function CommunitiesPage() {
 
       {/* Content */}
       <PageBody measure className="mx-auto">
-      {tab === 'activity' ? (
+      {tab === 'groups' ? (
+        <div className="space-y-2">
+          <CleanWords<GroupSort>
+            layoutId="community-groups-sort"
+            value={groupSort}
+            onChange={setGroupSort}
+            items={[
+              { id: 'trending', label: t('explorePage.trending') },
+              { id: 'new', label: t('copy.18fdd549b2ed') },
+              { id: 'favorites', label: t('nav.groups.favorites') },
+            ]}
+          />
+          {directory.isLoading ? (
+            <div className="h-20 rounded-xl theme-skeleton animate-pulse" />
+          ) : directory.isError && !directory.data ? (
+            <button type="button" className="w-full py-6 text-sm" onClick={() => void directory.refetch()}>
+              {t('common.somethingWentWrong')} · {t('common.tryAgain')}
+            </button>
+          ) : groups.length === 0 ? (
+            <p className="py-6 text-center text-sm text-muted-foreground">{t('filters.noMatches')}</p>
+          ) : groups.map(group => {
+            const starred = favorites.includes(group.id);
+            return (
+              <div key={group.id} className="flex items-center gap-1">
+                <div className="min-w-0 flex-1">
+                  <CommunityCard
+                    community={group}
+                    isMember={userCommunityIds.has(group.id)}
+                    role={roleMap[group.id]}
+                    unreadCount={countFor(group)}
+                    onClick={() => navigate(`/app/communities/${group.slug}?tab=chat`)}
+                  />
+                </div>
+                <button
+                  type="button"
+                  aria-pressed={starred}
+                  aria-label={t(starred ? 'music.radioRemoveFavorite' : 'music.radioAddFavorite', { name: group.name })}
+                  className="flex h-11 w-11 shrink-0 items-center justify-center transition-transform hover:scale-105"
+                  onClick={() => toggle(group.id)}
+                >
+                  <Star className={starred ? 'h-5 w-5 fill-current text-yellow-500' : 'h-5 w-5 text-muted-foreground'} />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      ) : tab === 'activity' ? (
         activityGroups.length > 0 ? (
           <div className="space-y-4">
             {activityGroups.map(group => (
