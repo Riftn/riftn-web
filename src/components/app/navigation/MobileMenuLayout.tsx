@@ -14,6 +14,7 @@ import { navItemId } from './nav-item-id';
 import { NAV_LABEL_KEYS } from './SidebarNavItem';
 import { cn } from '@/lib/utils';
 import { GlassIndicator, glideOnTabClick } from '@/components/app/feeds/GlassIndicator';
+import { useAppTheme } from '@/contexts/ThemeContext';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import type { MenuLayout } from '@/lib/menu-layout';
@@ -54,6 +55,7 @@ export function MobileMenuLayout({
   layout, groups, flatItems, searching, activeTab, onTabChange,
   currentPath, notificationCount, messageCount, onNavigate,
 }: MobileMenuLayoutProps) {
+  const { themeChoice } = useAppTheme();
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
   const [openFolder, setOpenFolder] = useState<string | null>(null);
@@ -137,7 +139,7 @@ export function MobileMenuLayout({
               >
                 <span data-menu-folder-icons className="grid grid-cols-2 gap-[3px] rounded-[10px] bg-white/[0.06] p-[4px]">
                   {group.items.slice(0, 4).map((item) => {
-                    const key = menuIconKey(item);
+                    const key = menuIconKey(item, themeChoice);
                     return key
                       ? <ThemedIcon key={item.label} icon={key} alt="" className="h-[20px] w-[20px] object-contain" loading="lazy" decoding="async" />
                       : <span key={item.label} className="h-[20px] w-[20px]" />;
@@ -264,6 +266,7 @@ function FavoritesPage({ group, groups, columns, gridProps }: {
   gridProps: { currentPath: string; notificationCount: number; messageCount?: number; onNavigate: () => void };
 }) {
   const { t } = useTranslation();
+  const { themeChoice } = useAppTheme();
   const prefs = useUserPreferences();
   const favoriteIds = useMenuFavorites();
   const [editing, setEditing] = useState(false);
@@ -306,7 +309,7 @@ function FavoritesPage({ group, groups, columns, gridProps }: {
                 {g.items.map((item) => {
                   const id = navItemId(item);
                   const on = favoriteIds.includes(id);
-                  const key = menuIconKey(item);
+                  const key = menuIconKey(item, themeChoice);
                   return (
                     <button
                       key={id}
