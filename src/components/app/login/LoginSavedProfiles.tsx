@@ -73,7 +73,7 @@ export function LoginSavedProfiles({ disabled, onSwitch }: LoginSavedProfilesPro
             </AvatarFallback>
           </Avatar>
           <span className="min-w-0 flex-1">
-            <SavedProfileName profile={profile} className="text-sm text-white" />
+            <SavedProfileName profile={profile} rows={restorable} className="text-sm text-white" />
             {profile.username && (
               <span className="block text-white/40 text-[11px] truncate">@{profile.username}</span>
             )}

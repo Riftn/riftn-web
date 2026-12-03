@@ -192,7 +192,7 @@ export function MenuAccountSwitcher({ onNavigate, trigger, side, align = 'end' }
               >
                 <Face address={profile.address} path={profile.avatarPath} name={label(profile)} className="h-8 w-8 flex-shrink-0 rounded-full" />
                 <span className="min-w-0 flex-1">
-                  <SavedProfileName profile={profile} className="font-medium text-white" />
+                  <SavedProfileName profile={profile} rows={rows} className="font-medium text-white" />
                   {(profile.username || profile.team || (!profile.session && !isActive)) && (
                     <span className="block truncate text-[12px] text-zinc-500">
                       {[
