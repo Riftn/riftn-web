@@ -266,6 +266,25 @@ function LiveStageCard({
     },
   });
 
+  const { themeChoice } = useAppTheme();
+  const hasFaces = total > 1 && participants.length > 0;
+  const separateAudience = themeChoice === COLOURFUL && hasFaces;
+  const audienceCount = (
+    <span className="inline-flex items-center gap-1" aria-label={stageHeadcount(t, total)}>
+      <Users className="h-3.5 w-3.5" aria-hidden="true" />
+      {formatCount(total)}
+    </span>
+  );
+  const faces = hasFaces && (
+    <div data-stage-faces className={separateAudience ? 'flex gap-2' : 'flex -space-x-1.5'} aria-hidden="true">
+      {participants.map((person) => (
+        <StageAvatar key={person.id} address={person.wallet_address} avatar={person.avatar}
+          name={person.username} size={separateAudience ? 32 : 22}
+          className={cn('rounded-full ring-1 ring-background text-[9px]', separateAudience ? 'h-8 w-8' : 'h-[22px] w-[22px]')} />
+      ))}
+    </div>
+  );
+
   return (
     <article
       data-page-bento
@@ -311,19 +330,15 @@ function LiveStageCard({
         </span>
         {space.entry_locked && <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 font-semibold text-amber-400">{stageRoomLabel(t, 'entryLocked')}</span>}
         {space.topic && <span className="rounded-md bg-foreground/10 px-1.5 py-0.5">{stageTopicLabel(t, space.topic)}</span>}
-        <span className="inline-flex items-center gap-1" aria-label={stageHeadcount(t, total)}>
-          <Users className="h-3.5 w-3.5" aria-hidden="true" />
-          {formatCount(total)}
-        </span>
-        {total > 1 && participants.length > 0 && (
-          <div data-stage-faces className="flex -space-x-1.5" aria-hidden="true">
-            {participants.map((person) => (
-              <StageAvatar key={person.id} address={person.wallet_address} avatar={person.avatar}
-                name={person.username} size={22} className="h-[22px] w-[22px] rounded-full ring-1 ring-background text-[9px]" />
-            ))}
-          </div>
-        )}
+        {!separateAudience && audienceCount}
+        {!separateAudience && faces}
       </div>
+      {separateAudience && (
+        <div data-room-audience className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+          {faces}
+          {audienceCount}
+        </div>
+      )}
     </article>
   );
 }
