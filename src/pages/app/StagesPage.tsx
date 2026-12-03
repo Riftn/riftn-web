@@ -304,19 +304,26 @@ function LiveStageCard({
   const hasFaces = total > 1 && participants.length > 0;
   const colourful = themeChoice === COLOURFUL;
   const separateAudience = colourful && hasFaces;
+  // The host is shown above and is included in the room total.
+  const extraParticipants = total - 1 - participants.length;
   const audienceLabel = (
-    <span className="inline-flex items-center gap-1" aria-label={stageHeadcount(t, total)}>
+    <span className={cn('inline-flex items-center gap-1', separateAudience && 'ms-auto font-semibold text-white')} aria-label={stageHeadcount(t, total)}>
       <Users className="h-3.5 w-3.5" aria-hidden="true" />
       {formatCount(total)}
     </span>
   );
   const faces = hasFaces && (
-    <div data-stage-faces className={separateAudience ? 'flex gap-2' : 'flex -space-x-1.5'} aria-hidden="true">
+    <div data-stage-faces className={separateAudience ? 'flex items-center gap-1' : 'flex -space-x-1.5'} aria-hidden="true">
       {participants.map((person) => (
         <StageAvatar key={person.id} address={person.wallet_address} avatar={person.avatar}
           name={person.username} size={separateAudience ? 32 : 22}
-          className={cn('rounded-full ring-1 ring-background text-[9px]', separateAudience ? 'h-8 w-8' : 'h-[22px] w-[22px]')} />
+          className={cn('rounded-full ring-1 text-[9px]', separateAudience ? 'h-8 w-8 ring-violet-400/60' : 'h-[22px] w-[22px] ring-background')} />
       ))}
+      {separateAudience && extraParticipants > 0 && (
+        <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-full border border-white/15 bg-white/10 px-1 text-[10px] font-semibold text-white" dir="ltr">
+          {extraParticipants > 99 ? '99+' : `+${formatCount(extraParticipants)}`}
+        </span>
+      )}
     </div>
   );
 
@@ -385,7 +392,7 @@ function LiveStageCard({
       </div>
       {!colourful && roomMeta}
       {separateAudience && (
-        <div data-room-audience className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+        <div data-room-audience className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
           {faces}
           {audienceLabel}
         </div>
