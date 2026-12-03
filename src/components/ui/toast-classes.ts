@@ -36,6 +36,11 @@ export const TOAST_CLASSES = [
   // a direct self-selector rather than a `group-*` descendant selector.
   '[&[data-type=loading]]:flex-row [&[data-type=loading]]:items-center',
   '[&[data-type=loading]_[data-title]]:whitespace-nowrap',
+  // A full-width action (e.g. Cancel download) needs its own flex line.
+  '[&[data-type=loading]:has([data-button])]:flex-wrap',
+  '[&[data-type=loading]:has([data-button])_[data-content]]:flex-1',
+  '[&[data-type=loading]:has([data-button])_[data-title]]:whitespace-normal',
+  '[&[data-type=loading]_[data-button]]:basis-full',
 ].join(' ');
 
 /**
