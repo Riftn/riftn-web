@@ -262,7 +262,8 @@ export function CommunityChat({ communityId, community, membership, isMember, me
   const PAGE_SIZE = 15;
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [showJumpToLatest, setShowJumpToLatest] = useState(false);
-  const [newMessageCount, setNewMessageCount] = useState(0);
+  const pendingUnread = useRef(new Set<string>());
+  const followLatest = useRef(true);
   const [highlight, setHighlight] = useState<{ id: string; nonce: number } | null>(null);
   const [pinPendingId, setPinPendingId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<CommunityChatMessage | null>(null);
@@ -273,7 +274,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const didInitialScrollRef = useRef(false);
-  const prevScrollHeightRef = useRef<number | null>(null);
+  const prevScrollHeightRef = useRef<{ height: number; top: number } | null>(null);
   const messageRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const pendingJumpRef = useRef<string | null>(null);
   const prevLastMessageIdRef = useRef<string | null>(null);
@@ -554,6 +555,8 @@ export function CommunityChat({ communityId, community, membership, isMember, me
       const index = messages.findIndex((m) => m.id === anchor!.id);
       // Show enough history that the marker and a few lines above it render.
       if (index >= 0) setVisibleCount((c) => Math.max(c, messages.length - index + 3));
+      pendingUnread.current = new Set(anchor.ids);
+      followLatest.current = false;
       setUnreadAnchor(anchor);
       didInitialScrollRef.current = true;
       prevLastMessageIdRef.current = messages[messages.length - 1]?.id ?? null;
@@ -570,21 +573,26 @@ export function CommunityChat({ communityId, community, membership, isMember, me
   /** How many unread lines sit below the fold, and whether the marker is above it. */
   const refreshUnreadJump = useCallback(() => {
     const container = scrollRef.current;
-    if (!container || !unreadAnchor) return;
+    if (!container || !didInitialScrollRef.current || searchQuery.trim()) return;
     const box = container.getBoundingClientRect();
-    let below = 0;
-    for (const id of unreadAnchor.ids) {
-      const el = messageRefs.current[id];
-      if (el && el.getBoundingClientRect().top > box.bottom - 4) below++;
+    const distance = container.scrollHeight - container.clientHeight - container.scrollTop;
+    followLatest.current = distance <= 4;
+    setShowJumpToLatest(distance > 40);
+    const pending = pendingUnread.current;
+    if (followLatest.current) pending.clear();
+    for (const id of pending) {
+      const row = messageRefs.current[id];
+      if (row && row.getBoundingClientRect().top >= box.bottom - 4) break;
+      pending.delete(id);
     }
-    setUnreadBelow(below);
+    setUnreadBelow(pending.size);
     const marker = container.querySelector<HTMLElement>('[data-chat-unread-marker]');
     if (!marker) { setUnreadMarkerAbove(false); return; }
     const r = marker.getBoundingClientRect();
     const above = r.bottom < box.top;
     setUnreadMarkerAbove(above);
     if (!above && r.top < box.bottom) setUnreadMarkerSeen(true);
-  }, [unreadAnchor]);
+  }, [searchQuery]);
 
   /** Saves the newest line on screen as where you left off. */
   const reportReadSpot = useCallback(() => {
@@ -611,11 +619,13 @@ export function CommunityChat({ communityId, community, membership, isMember, me
       reportReadSpot();
     });
   }, [refreshUnreadJump, reportReadSpot]);
-  useEffect(() => () => cancelAnimationFrame(scrollFrame.current), []);
+  useEffect(() => () => {
+    cancelAnimationFrame(scrollFrame.current);
+    scrollFrame.current = 0;
+  }, [scheduleScrollWork]);
   // Lines landing while you sit at the bottom are read as they arrive.
   useEffect(() => {
-    const timer = window.setTimeout(scheduleScrollWork, 400);
-    return () => window.clearTimeout(timer);
+    scheduleScrollWork();
   }, [messages, scheduleScrollWork]);
   useEffect(() => {
     const onVisible = () => { if (document.visibilityState === 'visible') scheduleScrollWork(); };
@@ -668,16 +678,13 @@ export function CommunityChat({ communityId, community, membership, isMember, me
     prevLastMessageIdRef.current = lastMessageId ?? null;
     if (appended <= 0) return;
 
-    const distanceFromBottom = scrollContainer.scrollHeight - scrollContainer.scrollTop - scrollContainer.clientHeight;
-    if (distanceFromBottom < 120) {
-      requestAnimationFrame(() => {
-        scrollContainer.scrollTop = scrollContainer.scrollHeight;
-      });
+    if (followLatest.current && !isHistoryWindow) {
+      scrollContainer.scrollTop = scrollContainer.scrollHeight;
     } else {
-      // New message arrived while the user is scrolled up — surface the
-      // "jump to latest" button with an unread count (matches DM behaviour).
-      setNewMessageCount((c) => c + appended);
-      setShowJumpToLatest(true);
+      for (const line of readLines.slice(prevIndex + 1)) {
+        if (!line.own && !line.skip) pendingUnread.current.add(line.id);
+      }
+      scheduleScrollWork();
     }
     // `messages` is read but deliberately not a dependency: only a change of
     // tail is a new message, and re-running on every list identity change is
@@ -690,8 +697,10 @@ export function CommunityChat({ communityId, community, membership, isMember, me
     const scrollContainer = scrollRef.current;
     if (!scrollContainer) return;
     if (prevScrollHeightRef.current != null) {
-      const diff = scrollContainer.scrollHeight - prevScrollHeightRef.current;
-      scrollContainer.scrollTop = diff;
+      const { height, top } = prevScrollHeightRef.current;
+      if (Math.abs(scrollContainer.scrollTop - top) <= 4) {
+        scrollContainer.scrollTop = top + scrollContainer.scrollHeight - height;
+      }
       prevScrollHeightRef.current = null;
     }
   }, [visibleCount]);
@@ -783,7 +792,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
   const loadEarlier = useCallback(async () => {
     if (isLoadingOlder) return;
     const el = scrollRef.current;
-    if (el) prevScrollHeightRef.current = el.scrollHeight;
+      if (el) prevScrollHeightRef.current = { height: el.scrollHeight, top: el.scrollTop };
     try {
       if (visibleCount >= messages.length && !(await loadOlder())) {
         prevScrollHeightRef.current = null;
@@ -796,13 +805,19 @@ export function CommunityChat({ communityId, community, membership, isMember, me
     }
   }, [isLoadingOlder, visibleCount, messages.length, loadOlder, t]);
 
+  const takeScrollControl = () => {
+    if (didInitialScrollRef.current || !messages.length) return;
+    didInitialScrollRef.current = true;
+    readTrackingRef.current = true;
+    prevLastMessageIdRef.current = lastMessageId ?? null;
+  };
+
   const handleScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
     const el = e.currentTarget;
     const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
-    setShowJumpToLatest(distanceFromBottom > 100);
-    if (distanceFromBottom < 50) setNewMessageCount(0);
+    followLatest.current = distanceFromBottom <= 4;
     scheduleScrollWork();
-    if (el.scrollTop <= 0 && hasMore) void loadEarlier();
+    if (didInitialScrollRef.current && el.scrollTop <= 0 && hasMore) void loadEarlier();
   }, [hasMore, loadEarlier, scheduleScrollWork]);
 
   const scrollToBottom = useCallback(async () => {
@@ -816,7 +831,6 @@ export function CommunityChat({ communityId, community, membership, isMember, me
         const el = scrollRef.current;
         if (el) glideToBottom(el);
       });
-      setNewMessageCount(0);
       setShowJumpToLatest(false);
     } catch { toast.error(t('common.failedToLoad')); }
   }, [showLatest, setSearchQuery, t, isHistoryWindow, searchQuery]);
@@ -1225,7 +1239,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
               onNewer={() => void openResult(activeHit - 1)}
             />
           )}
-          <div ref={scrollRef} onScroll={handleScroll} className={`absolute inset-0 chat-text-zone overflow-y-auto py-2 space-y-2 ${showSearchList ? 'invisible' : ''}`} {...hold}>
+          <div ref={scrollRef} onScroll={handleScroll} onWheel={takeScrollControl} onTouchMove={takeScrollControl} className={`absolute inset-0 chat-text-zone overflow-y-auto py-2 space-y-2 ${showSearchList ? 'invisible' : ''}`} {...hold}>
             {historyError && (
               <button onClick={() => void refreshHistory()} className="mx-3 px-3 py-2 text-sm" role="alert">
                 {t('common.failedToLoad')} — {t('common.retry')}
@@ -1638,9 +1652,9 @@ export function CommunityChat({ communityId, community, membership, isMember, me
             const up = !!unreadAnchor && !unreadMarkerSeen && unreadMarkerAbove;
             return (
               <UnreadJumpButton
-                show={up || showJumpToLatest || newMessageCount > 0 || isHistoryWindow}
+                show={up || showJumpToLatest || unreadBelow > 0 || isHistoryWindow}
                 up={up}
-                count={unreadBelow + newMessageCount}
+                count={unreadBelow}
                 onClick={up ? jumpToUnreadMarker : () => void scrollToBottom()}
                 className="absolute bottom-3 right-3 z-10"
               />
@@ -1707,8 +1721,12 @@ export function CommunityChat({ communityId, community, membership, isMember, me
             </p>
           )}
           <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2">
-            <div className="relative">
-              <span className="absolute top-1 right-0 text-[10px] text-zinc-600 z-10">{newMessage.length}/500</span>
+              <div className="relative" onPointerDown={(event) => {
+                if (event.target !== event.currentTarget) return;
+                event.preventDefault();
+                textareaRef.current?.focus({ preventScroll: true });
+              }}>
+                <span className="pointer-events-none absolute top-1 right-0 text-[10px] text-zinc-600 z-10">{newMessage.length}/500</span>
               <Textarea
                 ref={textareaRef}
                 placeholder={_copy("copy.8cbff9ea966c", { defaultValue: "Type here..." })}
@@ -1728,7 +1746,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                 onKeyDown={handleKeyDown}
                 onPaste={handlePaste}
                 maxLength={500}
-                className="chat-text-input min-h-[36px] max-h-32 resize-none text-sm bg-transparent border-none text-white placeholder:text-zinc-500 p-0 pt-1 pr-12 focus-visible:ring-0 focus-visible:ring-offset-0 leading-[1.35]"
+                className="chat-text-input min-h-[44px] max-h-32 resize-none text-sm bg-transparent border-none text-white placeholder:text-zinc-500 p-0 pt-1 pr-12 focus-visible:ring-0 focus-visible:ring-offset-0 leading-[1.35]"
                 rows={1}
                 style={{ fieldSizing: 'content' } as React.CSSProperties}
               />

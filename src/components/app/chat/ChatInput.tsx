@@ -1046,7 +1046,14 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
               app's). The words on top, one row of tools under them: +, emoji,
               photo, mic, translate, AI, send. What a DM has on top of that
               (tip, poll, schedule, note, ask) lives in the drawer the + opens. */}
-          <div data-chat-bar-a>
+          <div
+            data-chat-bar-a
+            onPointerDown={(event) => {
+              if (event.target !== event.currentTarget) return;
+              event.preventDefault();
+              textareaRef.current?.focus({ preventScroll: true });
+            }}
+          >
             <Textarea
               ref={textareaRef}
               data-chat-composer-input
