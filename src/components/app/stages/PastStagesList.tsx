@@ -1,4 +1,4 @@
-import { fetchStageRecordings, hasStageRecording } from '@/lib/stage-recordings';
+import { fetchStageRecordings, hasStageRecording, stageDuration } from '@/lib/stage-recordings';
 /**
  * PastStagesList — recorded (ended) stages with inline playback
  * =============================================================
@@ -31,7 +31,7 @@ import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { deleteStageRecordings } from '@/lib/stage-recording-delete';
 import { useAuth } from '@/contexts/AuthContext';
-import { useAppTheme } from '@/contexts/ThemeContext';
+import { COLOURFUL, useAppTheme } from '@/contexts/ThemeContext';
 import { StaticWaveform } from '@/components/app/audio/StaticWaveform';
 import { ProfileHoverCard } from '@/components/app/ProfileHoverCard';
 import { BadgedName } from '@/components/app/BadgedName';
@@ -59,16 +59,6 @@ import { stageRoomStyle } from '@/lib/stage-room-colour';
 function timeAgo(ended?: string | null): string {
   if (!ended) return '';
   return formatRelativeTime(ended, i18n.language, 'short');
-}
-
-function stageDuration(space: AudioSpace): string | null {
-  if (!space.started_at || !space.ended_at) return null;
-  const dur = Math.round(
-    (new Date(space.ended_at).getTime() - new Date(space.started_at).getTime()) / 1000,
-  );
-  const m = Math.floor(dur / 60);
-  const s = dur % 60;
-  return m > 0 ? `${m}m ${s}s` : `${s}s`;
 }
 
 /**
@@ -235,7 +225,8 @@ export function PastStagesList({
           const avatar =
             buildAvatarUrl(space.host_wallet_address || '', space.host_avatar) ||
             buildAvatarCdnFallbackUrl(space.host_wallet_address || '');
-          const duration = stageDuration(space);
+          const showCoverTime = themeChoice === COLOURFUL && !!space.recording_url;
+          const duration = stageDuration(space, showCoverTime);
 
           const stagePath = space.short_id != null ? `/stages/${space.short_id}` : `/stage/${space.id}`;
           const openStage = () => navigate(stagePath);
@@ -266,6 +257,7 @@ export function PastStagesList({
                     bar: the bar used to share its row with the artwork and got
                     squeezed to a sliver nobody could drag. */}
                 <StageCoverArt
+                  durationLabel={showCoverTime ? duration : null}
                   src={space.cover_image_url}
                   title={space.title}
                   stage={space}
@@ -326,7 +318,7 @@ export function PastStagesList({
                       <Users className="w-3 h-3" />
                       {Math.max(1, (space.speaker_count || 0) + (space.listener_count || 0))}
                     </span>
-                    {duration && (
+                    {!showCoverTime && duration && (
                       <span className="flex items-center gap-1">
                         <Clock className="w-3 h-3" />
                         {duration}
