@@ -272,10 +272,10 @@ function LiveStageCard({
       style={stageRoomStyle(space.id)}
       className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 overflow-hidden rounded-2xl border border-transparent bg-zinc-900 p-3 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:items-center sm:gap-4"
     >
-      <div aria-hidden="true" className="mt-0.5 self-start overflow-hidden rounded-lg sm:mt-0 sm:self-center">
+      <div data-room-art aria-hidden="true" className="mt-0.5 self-start overflow-hidden rounded-lg sm:mt-0 sm:self-center">
         <StageCoverArt src={space.cover_image_url} stage={space} />
       </div>
-      <div className="min-w-0">
+      <div data-room-info className="min-w-0">
         <h3 className="line-clamp-2 text-sm font-semibold text-foreground sm:text-base">{space.title}</h3>
         <StageHostLink space={space} avatarUrl={buildAvatarUrl(space.host_wallet_address, space.host_avatar) || undefined} className="mt-1 flex w-fit max-w-full items-center gap-1.5 text-xs text-muted-foreground hover:underline">
           <StageAvatar address={space.host_wallet_address} avatar={space.host_avatar} name={host} size={20}
@@ -284,7 +284,7 @@ function LiveStageCard({
         </StageHostLink>
         {space.description && <p className="mt-1.5 line-clamp-1 text-xs text-muted-foreground">{space.description}</p>}
       </div>
-      <div className="flex flex-col items-end gap-1.5">
+      <div data-room-actions className="flex flex-col items-end gap-1.5">
         <KitButton onClick={onOpen} disabled={isLoading} data-stage-join className="whitespace-nowrap">
           {isLoading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Mic aria-hidden="true" className="hidden h-4 w-4 [[data-colourful]_&]:block" />}
           <span className={isLoading ? 'sr-only' : undefined}>{action}</span>
@@ -302,7 +302,7 @@ function LiveStageCard({
           )}
         </div>
       </div>
-      <div className="col-span-full flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground sm:col-start-2">
+      <div data-room-meta className="col-span-full flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground sm:col-start-2">
         <span data-stage-live-chip className={cn('inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 font-semibold',
           isRadio ? 'bg-sky-500/15 text-sky-400' : 'bg-rose-500/15 text-rose-400')}>
           <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
