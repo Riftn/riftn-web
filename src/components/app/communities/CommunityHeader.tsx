@@ -32,7 +32,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useGlobalDropZone } from '@/hooks/use-global-drop-zone';
 import { dehubLinkFor } from '@/lib/dehub-links';
 import { toast } from 'sonner';
-import { useChatPrefs, isMuted } from '@/hooks/use-chat-prefs';
+import { type useChatPrefs, isMuted } from '@/hooks/use-chat-prefs';
 import { roomChatId } from '@/lib/api/dehub/chat-prefs';
 import { useTranslation } from 'react-i18next';
 import { DescriptionWithLinks } from './DescriptionWithLinks';
@@ -61,6 +61,8 @@ interface CommunityHeaderProps {
    */
   canInvite: boolean;
   onManage: () => void;
+  onOpenAbout?: () => void;
+  preferences: ReturnType<typeof useChatPrefs>;
   isPending: boolean;
   onJoinLeave: () => void;
   /** Open the invite picker on arrival (a group or channel that was just made). */
@@ -82,7 +84,7 @@ function formatRelativeTime(dateString: string): string {
   return `${years}y`;
 }
 
-export function CommunityHeader({ community, isMember, isPendingMember, membershipLoading = false, isOwner, canEdit, canManage, canInvite, onManage, isPending, onJoinLeave, autoInvite }: CommunityHeaderProps) {
+export function CommunityHeader({ community, isMember, isPendingMember, membershipLoading = false, isOwner, canEdit, canManage, canInvite, onManage, onOpenAbout, preferences, isPending, onJoinLeave, autoInvite }: CommunityHeaderProps) {
   const { walletAddress } = useAuth();
   const { openPostModal } = useGlobalDropZone();
   const bannerInputRef = useRef<HTMLInputElement>(null);
@@ -150,7 +152,7 @@ export function CommunityHeader({ community, isMember, isPendingMember, membersh
   const joinPrimary = !holdJoin && !isOwner && !isMember && !isPendingMember;
   // Optional: a member can put this community's chat in their Messages list.
   // Groups and channels are always there, so they get no button.
-  const { byId: chatPrefs, update: updateChatPref } = useChatPrefs();
+  const { byId: chatPrefs, update: updateChatPref } = preferences;
   const canAddToMessages = !!walletAddress && (isMember || isOwner) && communityKindOf(community) === 'community' && !isPublicChatCommunity(community.id);
   const inMessages = !!chatPrefs.get(roomChatId(community.id))?.listedAt;
   // Stops this community's chat alerts on every device; the chat itself stays
@@ -302,7 +304,13 @@ export function CommunityHeader({ community, isMember, isPendingMember, membersh
             </div>
           ) : (
             <div className="flex items-center justify-center gap-1.5 group/name">
-              <h1 className="text-2xl font-bold tracking-tight text-white truncate">{community.name}</h1>
+              <h1 className="text-2xl font-bold tracking-tight text-white truncate">
+                {onOpenAbout ? (
+                  <button type="button" className="block max-w-full truncate" onClick={onOpenAbout} title={t('communities.about')}>
+                    {community.name}
+                  </button>
+                ) : community.name}
+              </h1>
               {canEdit && (
                 <button onClick={() => setEditingName(true)} className="opacity-0 group-hover/name:opacity-100 text-zinc-500 hover:text-white transition-all">
                   <Pencil className="w-3.5 h-3.5" />
