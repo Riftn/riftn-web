@@ -10,7 +10,11 @@ const MARK = '\u0000';
 export function cutFromText(text: string, pieces: readonly string[]): string {
   let out = text;
   for (const piece of pieces) {
-    if (piece) out = out.split(piece).join(MARK);
+    if (!piece) continue;
+    // A card can accompany an explicit <url>. Keep that occurrence inline
+    // even when the same URL was also pasted bare elsewhere in the message.
+    const wrapped = `<${piece}>`;
+    out = out.split(wrapped).map(part => part.split(piece).join(MARK)).join(wrapped);
   }
   if (!out.includes(MARK)) return text;
   return out
