@@ -98,10 +98,10 @@ export const Lede = ({ children }: { children: React.ReactNode }) => (
 )
 
 /** The one-time code, big and spaced, between two thin rules. */
-export const Code = ({ value, hint }: { value: string; hint?: string }) => (
+export const Code = ({ value, expiry }: { value: string; expiry: string }) => (
   <Section style={codeWrap}>
-    <Text style={code}>{value}</Text>
-    {hint ? <Text style={codeHint}>{hint}</Text> : null}
+    <Text dir="ltr" style={code}>{value}</Text>
+    <Text style={codeHint}>Select the code, then choose Copy. {expiry}</Text>
   </Section>
 )
 
@@ -181,15 +181,16 @@ const code = {
   textIndent: '0.3em',
   color: '#ffffff',
   margin: '0 0 10px',
-  // One click or tap picks the whole code where the mail app allows it.
+  // Keep the digits together even in clients that ignore selection styles.
+  whiteSpace: 'nowrap' as const,
   userSelect: 'all' as const,
   WebkitUserSelect: 'all' as const,
 }
 const codeHint = {
-  fontFamily: MONO,
-  fontSize: '10px',
-  letterSpacing: '0.12em',
-  color: '#6d6c68',
+  fontFamily: BODY,
+  fontSize: '13px',
+  lineHeight: '1.5',
+  color: '#bcbcb8',
   margin: 0,
 }
 const actionWrap = { margin: '0 0 18px' }
