@@ -269,7 +269,7 @@ function LiveStageCard({
   const { themeChoice } = useAppTheme();
   const hasFaces = total > 1 && participants.length > 0;
   const separateAudience = themeChoice === COLOURFUL && hasFaces;
-  const audienceCount = (
+  const audienceLabel = (
     <span className="inline-flex items-center gap-1" aria-label={stageHeadcount(t, total)}>
       <Users className="h-3.5 w-3.5" aria-hidden="true" />
       {formatCount(total)}
@@ -330,13 +330,13 @@ function LiveStageCard({
         </span>
         {space.entry_locked && <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 font-semibold text-amber-400">{stageRoomLabel(t, 'entryLocked')}</span>}
         {space.topic && <span className="rounded-md bg-foreground/10 px-1.5 py-0.5">{stageTopicLabel(t, space.topic)}</span>}
-        {!separateAudience && audienceCount}
+        {!separateAudience && audienceLabel}
         {!separateAudience && faces}
       </div>
       {separateAudience && (
         <div data-room-audience className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
           {faces}
-          {audienceCount}
+          {audienceLabel}
         </div>
       )}
     </article>
