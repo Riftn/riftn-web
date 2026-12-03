@@ -156,6 +156,8 @@ export interface UnifiedFeedItem {
   minterStaked?: number;
   is_w2e?: boolean;
   streamInfo?: {
+    allowLyricSongs?: boolean;
+    lyricSong?: boolean;
     isLockContent: boolean;
     lockContentAmount?: number;
     lockContentTokenSymbol?: string;
@@ -578,6 +580,7 @@ function mapTextPost(item: UnifiedFeedItem, index: number): TextPost {
     imageTags: item.imageTags,
     hasQuiz: item.hasQuiz,
     spoilerText: item.spoilerText,
+    allowLyricSongs: item.streamInfo?.allowLyricSongs === true,
     quotePolicy: item.quotePolicy,
     visibility: item.visibility,
     quoteRevoked: item.quoteRevoked,

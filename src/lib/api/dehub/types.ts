@@ -238,6 +238,8 @@ export interface DeHubNFT {
   locked_price?: number;
   locked_currency?: string;
   streamInfo?: {
+    allowLyricSongs?: boolean;
+    lyricSong?: boolean;
     isLockContent?: boolean;
     lockContentAmount?: number;
     lockContentTokenSymbol?: string;

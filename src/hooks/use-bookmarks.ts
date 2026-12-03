@@ -191,6 +191,7 @@ function mapNFTToTextPost(nft: DeHubNFT): TextPost {
     imageTags: nft.imageTags,
     hasQuiz: nft.hasQuiz,
     spoilerText: nft.spoilerText,
+    allowLyricSongs: nft.streamInfo?.allowLyricSongs === true,
     quotePolicy: nft.quotePolicy,
     visibility: nft.visibility,
     quoteRevoked: nft.quoteRevoked,

@@ -28,6 +28,7 @@ interface MusicConfirmDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   userPrompt: string;
+  sourceLyrics?: string;
   onConfirm: (params: MusicParams) => void;
 }
 
@@ -66,7 +67,7 @@ function detectVoiceGender(prompt: string): 'male' | 'female' | 'auto' {
   return 'auto';
 }
 
-export function MusicConfirmDialog({ open, onOpenChange, userPrompt, onConfirm }: MusicConfirmDialogProps) {
+export function MusicConfirmDialog({ open, onOpenChange, userPrompt, sourceLyrics, onConfirm }: MusicConfirmDialogProps) {
   const { t: _copy } = _useCopy();
   const [title, setTitle] = useSurfaceDraft("components/app/assistant/MusicConfirmDialog.tsx:title", '');
   const [lyrics, setLyrics] = useSurfaceDraft("components/app/assistant/MusicConfirmDialog.tsx:lyrics", '');
@@ -83,8 +84,8 @@ export function MusicConfirmDialog({ open, onOpenChange, userPrompt, onConfirm }
   }, [open, userPrompt, setLyrics, setStyle, setTitle]);
 
   const handleConfirm = useCallback(() => {
-    onConfirm({ title, lyrics, style, voiceGender });
-  }, [title, lyrics, style, voiceGender, onConfirm]);
+    onConfirm({ title, lyrics: sourceLyrics ?? lyrics, style, voiceGender });
+  }, [title, lyrics, sourceLyrics, style, voiceGender, onConfirm]);
 
   const handleGenerateLyrics = useCallback(async () => {
     setIsGeneratingLyrics(true);
@@ -177,17 +178,18 @@ export function MusicConfirmDialog({ open, onOpenChange, userPrompt, onConfirm }
 
           {/* Lyrics */}
           <div>
-            <label className="text-xs font-medium text-white/60 mb-1.5 block">{_copy("copy.e9f96afd5448", { defaultValue: "Lyrics " })}<span className="text-white/25">{_copy("copy.37c4c0a62315", { defaultValue: "(optional — AI writes if blank)" })}</span>
+            <label className="text-xs font-medium text-white/60 mb-1.5 block">{_copy("copy.e9f96afd5448", { defaultValue: "Lyrics " })}{!sourceLyrics && <span className="text-white/25">{_copy("copy.37c4c0a62315", { defaultValue: "(optional — AI writes if blank)" })}</span>}
             </label>
             <div className="relative">
               <textarea
-                value={lyrics}
+                value={sourceLyrics ?? lyrics}
+                readOnly={!!sourceLyrics}
                 onChange={(e) => setLyrics(e.target.value)}
                 placeholder={_copy("copy.431bc73eb60b", { defaultValue: "[verse]\nYour lyrics here...\n\n[chorus]\nChorus lyrics..." })}
                 rows={5}
                 className="w-full px-3 py-2.5 pb-10 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-white/25 transition-colors resize-none"
               />
-              <button
+              {!sourceLyrics && <button
                 onClick={handleGenerateLyrics}
                 disabled={isGeneratingLyrics}
                 className={cn(
@@ -204,7 +206,7 @@ export function MusicConfirmDialog({ open, onOpenChange, userPrompt, onConfirm }
                 ) : (
                   _copy("copy.98b4adfad956", { defaultValue: "✨ Enhance Lyrics" })
                 )}
-              </button>
+              </button>}
             </div>
           </div>
 
