@@ -789,6 +789,7 @@ function AppContent() {
               no app chrome. Standalone for the same reason as /apk: it owns
               the viewport. Reached from the button in Messages. */}
           <Route path="/chat" element={<Suspense fallback={<ChatPageLoader />}><FullScreenChatPage /></Suspense>} />
+          <Route path="/app/friends" element={<Navigate to="/app?friends=1" replace />} />
           <Route path="/app/chat" element={<Navigate to="/chat" replace />} />
           <Route path="/stream" element={<Suspense fallback={<PageLoader />}><StreamPage /></Suspense>} />
 
