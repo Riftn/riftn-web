@@ -18,6 +18,7 @@ export function StageCoverArt({
   src,
   title,
   stage,
+  durationLabel,
   className,
 }: {
   src?: string | null;
@@ -25,20 +26,31 @@ export function StageCoverArt({
   stage?: StageCoverSource;
   /** Used for the alt text; a cover with no stage title is decorative. */
   title?: string | null;
+  durationLabel?: string | null;
   className?: string;
 }) {
   const { t: _copy } = _useCopy();
-  if (!src) {
-    return stage ? <GeneratedStageCover stage={stage} className={className} /> : null;
-  }
-  return (
-    <div className={cn('relative w-full aspect-video overflow-hidden bg-black', className)}>
+  const frameClass = durationLabel ? undefined : className;
+  const artwork = src ? (
+    <div className={cn('relative w-full aspect-video overflow-hidden bg-black', frameClass)}>
       <img
         src={src}
         alt={title ? _copy("copy.99ca327a47b5", { defaultValue: "Cover graphic for {{value1}}", value1: title }) : ''}
         loading="lazy"
         className="absolute inset-0 block h-full w-full object-cover object-center"
       />
+    </div>
+  ) : stage ? (
+    <GeneratedStageCover stage={stage} className={frameClass} />
+  ) : null;
+
+  if (!artwork || !durationLabel) return artwork;
+  return (
+    <div className={cn('relative w-full overflow-hidden', className)}>
+      {artwork}
+      <span className="absolute bottom-1 right-1 rounded bg-black/80 px-1 py-0.5 text-[10px] font-semibold leading-none tabular-nums text-white">
+        {durationLabel}
+      </span>
     </div>
   );
 }
