@@ -16,7 +16,7 @@ import {
   parseTxError,
   switchChain,
 } from './aa-utils';
-import { DHB_TOKEN, toWei, getChainConfig, BASE_CHAIN_ID } from './dhb-token';
+import { DHB_TOKEN, fromWei, toWei, getChainConfig, BASE_CHAIN_ID } from './dhb-token';
 import { isV3Chain } from '@/lib/chains/robinhood';
 import type { ChainId } from '@/components/app/ChainSelector';
 import { apiCall } from '@/lib/api/dehub/core';
@@ -372,6 +372,36 @@ export function calculateTotalBounty(
 }
 
 /**
+ * A bounty locks one integer token amount per recipient. Multiplying floats
+ * before converting to wei can reject a fully funded bounty (0.1 × 3).
+ */
+export async function checkBountyBalance(
+  owner: string,
+  chainId: ChainId,
+  amount: number,
+  viewers: number,
+  commenters: number,
+) {
+  const chain = getChainConfig(chainId).name;
+  if (!Number.isFinite(amount) || amount < 1e-18 || viewers + commenters <= 0 ||
+      ![viewers, commenters].every(n => Number.isInteger(n) && n >= 0 && n <= 0xffffffff)) {
+    throw new Error(_translateCopy('copy.038a8e5ff421', { defaultValue: 'Invalid bounty terms. Funding cannot be skipped.' }));
+  }
+  const decimal = amount.toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: DHB_TOKEN.decimals });
+  const bountyAmountWei = toWei(decimal, DHB_TOKEN.decimals);
+  const totalBountyWei = bountyAmountWei * BigInt(viewers + commenters);
+  const balance = await getDHBBalance(owner, chainId).catch(() => {
+    throw new Error(chain + ' · ' + i18n.t('nearBuy.balanceUnknown'));
+  });
+  if (balance < totalBountyWei) {
+    throw new Error(chain + ' · ' + i18n.t('tokenPayments.notEnoughInWallet', {
+      amount: fromWei(totalBountyWei), held: fromWei(balance),
+    }));
+  }
+  return { bountyAmountWei, totalBountyWei };
+}
+
+/**
  * Execute mintWithBounty on StreamController contract
  * Requires prior DHB approval for the total bounty amount
  */
@@ -387,24 +417,10 @@ export async function mintWithBounty(params: MintWithBountyParams): Promise<stri
   const signerAddress = await getWalletAddress();
   console.log('[StreamController] Signer address:', signerAddress);
   
-  // Calculate total bounty needed
-  const totalBounty = calculateTotalBounty(
-    params.bountyAmount,
-    params.countOfViewers,
-    params.countOfCommentors
+  const { bountyAmountWei, totalBountyWei } = await checkBountyBalance(
+    signerAddress, chainId, params.bountyAmount, params.countOfViewers, params.countOfCommentors,
   );
-  const totalBountyWei = toWei(totalBounty, DHB_TOKEN.decimals);
-  
-  console.log('[StreamController] Total bounty needed:', totalBounty, 'DHB (', totalBountyWei.toString(), 'wei)');
-  
-  // Check balance
-  const balance = await getDHBBalance(signerAddress, chainId);
-  console.log('[StreamController] DHB balance:', balance.toString());
-  
-  if (balance < totalBountyWei) {
-    throw new Error(i18n.t('tokenPayments.insufficientBalance', { needed: totalBounty, held: Number(balance) / 1e18 }));
-  }
-  
+
   // Check allowance and approve if needed
   const allowance = await getDHBAllowance(signerAddress, chainId);
   console.log('[StreamController] Current allowance:', allowance.toString());
@@ -423,7 +439,6 @@ export async function mintWithBounty(params: MintWithBountyParams): Promise<stri
   const r = params.r.startsWith('0x') ? params.r : `0x${params.r}`;
   const s = params.s.startsWith('0x') ? params.s : `0x${params.s}`;
   const uri = params.uri ?? `/${params.tokenId}.json`;
-  const bountyAmountWei = toWei(params.bountyAmount, DHB_TOKEN.decimals);
   
   console.log('[StreamController] Calling mintWithBounty:', {
     contract: chainConfig.streamController,
