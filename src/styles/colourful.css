@@ -214,3 +214,10 @@
   align-items: center;
 }
 :root[data-colourful] [data-room-actions] [data-stage-join] { flex: 1; }
+:root[data-colourful] [data-room-actions] button:not([data-stage-join]) {
+  color: #fff;
+  background-color: rgb(255 255 255 / 8%);
+}
+:root[data-colourful] [data-room-actions] button:not([data-stage-join]):hover {
+  background-color: rgb(255 255 255 / 14%);
+}
