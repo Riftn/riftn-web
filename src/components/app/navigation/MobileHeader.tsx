@@ -12,7 +12,8 @@ import { NotificationBell } from './NotificationBell';
 
 import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger } from '@/components/ui/drawer';
 import { useTranslation } from 'react-i18next';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarImage } from '@/components/ui/avatar';
+import { Fallback as MenuFallback } from '@radix-ui/react-avatar';
 import { useAuth } from '@/contexts/AuthContext';
 
 import { useUnreadNotificationCount } from '@/hooks/use-notifications';
@@ -161,6 +162,26 @@ export function MobileHeader({ isOpen, onOpenChange, children }: MobileHeaderPro
     };
   }, [showBar, islandBar, theme, location.pathname]);
 
+  // The avatar is the only way into the account menu here. Rabby's iOS
+  // webview can leave the photo blank even though the button still works.
+  const rabbyBrowser = typeof window !== 'undefined' && (
+    /rabby/i.test(window.navigator.userAgent) ||
+    (window as Window & { ethereum?: { isRabby?: boolean } }).ethereum?.isRabby
+  );
+  const menuPhoto = isAuthenticated && !rabbyBrowser && user?.address && user.avatarImageUrl
+    ? buildAvatarUrl(user.address, user.avatarImageUrl)
+    : null;
+  const menuIcon = <Menu className="h-[26px] w-[26px] text-white" aria-hidden="true" />;
+  const menuFace = menuPhoto ? (
+    <Avatar key={menuPhoto} data-own-avatar className={islandBar ? 'h-7 w-7' : 'h-[30px] w-[30px]'}>
+      <AvatarImage src={menuPhoto} alt="" className="object-cover" loading="eager" />
+      {/* Unlike feed initials, the control must stay visible during loading. */}
+      <MenuFallback className="flex h-full w-full items-center justify-center">
+        {menuIcon}
+      </MenuFallback>
+    </Avatar>
+  ) : menuIcon;
+
   // The centre logo opens the login drawer for guests. Warm it on touch-start
   // so the sheet is ready before the tap completes.
   const warmSheetForLogin = useCallback(() => {
@@ -181,33 +202,13 @@ export function MobileHeader({ isOpen, onOpenChange, children }: MobileHeaderPro
           <Drawer open={isOpen} onOpenChange={onOpenChange} repositionInputs={false}>
 
             <DrawerTrigger asChild>
-              {user ? (
-                <button
-                  className="flex h-11 w-11 shrink-0 items-center justify-start rounded-lg hover:opacity-80 transition-opacity"
-                  aria-label={_copy("copy.c02651240c87", { defaultValue: "Toggle menu" })}
-                >
-                  <Avatar data-own-avatar className="w-[30px] h-[30px]">
-                    {user.avatarImageUrl && user.address && (
-                      <AvatarImage
-                        src={buildAvatarUrl(user.address, user.avatarImageUrl)}
-                        alt={_copy("copy.f66ca816cb1e", { defaultValue: "{{value1}}'s avatar", value1: user.displayName || user.username })}
-                        className="object-cover"
-                        loading="eager"
-                      />
-                    )}
-                    <AvatarFallback className="bg-zinc-700 text-white text-xs font-medium">
-                      {(user.displayName || user.username)?.charAt(0).toUpperCase() || 'U'}
-                    </AvatarFallback>
-                  </Avatar>
-                </button>
-              ) : (
-                <button
-                  className="flex h-11 w-11 shrink-0 items-center justify-start rounded-lg transition-colors"
-                  aria-label={_copy("copy.c02651240c87", { defaultValue: "Toggle menu" })}
-                >
-                  <Menu className="w-[26px] h-[26px] text-white" />
-                </button>
-              )}
+              <button
+                type="button"
+                className="flex h-11 w-11 shrink-0 items-center justify-start rounded-lg hover:opacity-80 transition-opacity"
+                aria-label={_copy("copy.c02651240c87", { defaultValue: "Toggle menu" })}
+              >
+                {menuFace}
+              </button>
             </DrawerTrigger>
             {/* 85dvh, not 85vh: `vh` is the LARGE viewport, measured as if the
                 browser chrome were hidden, while the sheet's `bottom-0` sits at
@@ -265,20 +266,7 @@ export function MobileHeader({ isOpen, onOpenChange, children }: MobileHeaderPro
         isAuthenticated={isAuthenticated}
         onLogoPointerDown={warmSheetForLogin}
         visible={(!isAuthenticated || navVisible) && !isOpen && !anyOverlayOpen && !isPostPage}
-        avatar={isAuthenticated && user ? (
-          <Avatar className="w-[28px] h-[28px]">
-            {user.avatarImageUrl && user.address && (
-              <AvatarImage
-                src={buildAvatarUrl(user.address, user.avatarImageUrl)}
-                alt=""
-                className="object-cover"
-              />
-            )}
-            <AvatarFallback className="bg-zinc-700 text-white text-xs font-medium">
-              {(user.displayName || user.username)?.charAt(0).toUpperCase() || 'U'}
-            </AvatarFallback>
-          </Avatar>
-        ) : null}
+        avatar={menuFace}
         onAvatarClick={() => (isAuthenticated ? onOpenChange(true) : openLoginModal({ intent: 'signup' }))}
         onCreatePost={() => (isAuthenticated ? openPostModal() : openLoginModal())}
         logoSrc={dehubMark}
