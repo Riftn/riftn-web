@@ -26,6 +26,7 @@ import { buildAvatarUrl, buildAvatarCdnFallbackUrl } from '@/lib/media-url';
 import type { AudioSpace } from '@/types/audio-spaces.types';
 
 import { formatCount } from '@/lib/format-count';
+import { stageDuration } from '@/lib/stage-recordings';
 import { stageRoomStyle } from '@/lib/stage-room-colour';
 export function PastStageCard({ space, className }: { space: AudioSpace; className?: string }) {
   const { t, i18n } = useTranslation();
@@ -54,7 +55,12 @@ export function PastStageCard({ space, className }: { space: AudioSpace; classNa
         className,
       )}
     >
-      <StageCoverArt src={space.cover_image_url} title={space.title} stage={space} />
+      <StageCoverArt
+        src={space.cover_image_url}
+        title={space.title}
+        stage={space}
+        durationLabel={endedAt && space.recording_url ? stageDuration(space, true) : null}
+      />
 
       <div data-recording-details className="relative p-3 space-y-1.5">
         <div data-recording-stats className="flex items-center justify-between gap-2">
