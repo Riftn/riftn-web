@@ -22,7 +22,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { IslandAction, KitButton, PageBody, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
-import { Clock, Loader2, BellRing } from "lucide-react";
+import { Clock, Loader2, BellRing, History, ChevronRight } from "lucide-react";
 import Radio from "@/components/ui/cut-icons/live";
 import Users from "@/components/ui/cut-icons/communities";
 import CalendarDays from "@/components/ui/cut-icons/events";
@@ -425,7 +425,8 @@ export default function StagesPage() {
   const [shareSpace, setShareSpace] = useState<AudioSpace | null>(null);
 
   const { themeChoice } = useAppTheme();
-  const showPastWithLive = themeChoice === COLOURFUL && !roomFilter && !roomSearch.trim();
+  const colourful = themeChoice === COLOURFUL;
+  const showPastWithLive = colourful && !roomFilter && !roomSearch.trim();
   // Share the Recorded tab's query and reuse its cached results.
   const hasLiveNow =
     liveSpaces.length > 0 || (!!currentSpace && !liveSpaces.some((s) => s.id === currentSpace.id));
@@ -579,12 +580,16 @@ export default function StagesPage() {
   const recentRecordings = recentPastStages.length > 0 && (
     <div>
       <div className="flex items-center justify-between px-1 mb-2">
-        <h3 className="text-white font-semibold text-sm">{t('stages.pastStages')}</h3>
+        <h3 className={cn('text-white font-semibold text-sm', colourful && 'flex items-center gap-2')}>
+          {colourful && <History size={17} className="shrink-0 text-violet-400" aria-hidden="true" />}
+          {t('stages.pastStages')}
+        </h3>
         <button
           onClick={() => chooseTab('recorded')}
-          className="text-zinc-400 hover:text-white text-sm transition-colors"
+          className={cn('text-zinc-400 hover:text-white text-sm transition-colors', colourful && 'flex max-w-[45%] shrink-0 items-center gap-1')}
         >
           {t('stages.seeAll')}
+          {colourful && <ChevronRight size={14} className="shrink-0 rtl:rotate-180" aria-hidden="true" />}
         </button>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 sm:gap-3">
