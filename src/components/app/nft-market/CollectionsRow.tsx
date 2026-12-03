@@ -1,3 +1,4 @@
+import { ppvTokenLabel } from '@/lib/token-label';
 /**
  * "Trending collections": the busiest collections for sale, each with its
  * floor price. Tapping one narrows the market to that collection.
@@ -10,7 +11,7 @@ import { CHAIN_LABEL, type MarketCollection } from '@/lib/market/market';
 export function formatVolume(v: { amount: number; symbol: string }): string {
   const n = v.amount;
   const s = n >= 1000 ? n.toLocaleString(undefined, { maximumFractionDigits: 0 }) : n.toLocaleString(undefined, { maximumSignificantDigits: 3 });
-  return `${s} ${v.symbol}`;
+  return `${s} ${ppvTokenLabel(v.symbol)}`;
 }
 
 export function CollectionsRow({
@@ -54,7 +55,7 @@ export function CollectionsRow({
                 <p className="truncate text-[13px] font-semibold text-white">{c.name || `${c.contract.slice(0, 6)}…${c.contract.slice(-4)}`}</p>
                 <p className="truncate text-[11.5px] tabular-nums text-zinc-400">
                   {c.floor
-                    ? `${t('nftMarket.floor', { defaultValue: 'Floor' })} ${formatPrice(c.floor.amount, c.floor.decimals)} ${c.floor.symbol}`
+                    ? `${t('nftMarket.floor', { defaultValue: 'Floor' })} ${formatPrice(c.floor.amount, c.floor.decimals)} ${ppvTokenLabel(c.floor.symbol)}`
                     : t('nftMarket.offersOpen', { defaultValue: 'Open to offers' })}
                 </p>
                 <p className="truncate text-[11px] text-zinc-500">

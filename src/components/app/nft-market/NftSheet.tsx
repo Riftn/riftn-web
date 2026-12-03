@@ -1,3 +1,4 @@
+import { ppvTokenLabel } from '@/lib/token-label';
 /**
  * NFT sheet: everything you can do with one NFT on the market.
  *
@@ -320,7 +321,7 @@ export function NftSheet({
   const fee = priceWei > 0n && cur ? (priceWei * BigInt(cur.feeBps)) / 10_000n : 0n;
   const royalty = royaltyTotal(terms.data?.royalty, mode === 'list' ? me : '0x0');
   const proceeds = terms.data && priceWei > 0n ? priceWei - fee - royalty : 0n;
-  const fmt = (v: bigint) => (cur ? `${formatPrice(v.toString(), cur.decimals)} ${cur.symbol}` : '');
+  const fmt = (v: bigint) => (cur ? `${formatPrice(v.toString(), cur.decimals)} ${ppvTokenLabel(cur.symbol)}` : '');
   const ready = isAuthenticated && priceWei > 0n && endValid && !!terms.data?.feeRecipient && !terms.isFetching;
   const priceNow = (o: MarketOrder) => (o.endPrice && o.endPrice !== o.price ? currentPrice(o.components).toString() : o.price);
 
@@ -368,14 +369,14 @@ export function NftSheet({
                   <div className="min-w-0">
                     <p className="text-[12px] text-zinc-500">{t('nftMarket.buyNow', { defaultValue: 'Buy now' })}</p>
                     <p className="text-[18px] font-bold tabular-nums text-white">
-                      {formatPrice(priceNow(cheapest), cheapest.currencyDecimals)} {cheapest.currencySymbol}
+                      {formatPrice(priceNow(cheapest), cheapest.currencyDecimals)} {ppvTokenLabel(cheapest.currencySymbol)}
                     </p>
                     {cheapest.amount !== '1' ? <p className="text-[12px] text-zinc-500">× {cheapest.amount}</p> : null}
                     {cheapest.endPrice && cheapest.endPrice !== cheapest.price ? (
                       <p className="text-[12px] text-zinc-500">
                         {t('nftMarket.dropsTo', {
                           defaultValue: 'Price drops to {{price}} by {{date}}',
-                          price: `${formatPrice(cheapest.endPrice, cheapest.currencyDecimals)} ${cheapest.currencySymbol}`,
+                          price: `${formatPrice(cheapest.endPrice, cheapest.currencyDecimals)} ${ppvTokenLabel(cheapest.currencySymbol)}`,
                           date: new Date(cheapest.endTime).toLocaleDateString(),
                         })}
                       </p>
@@ -439,7 +440,7 @@ export function NftSheet({
                   {offers.map((o) => (
                     <div key={o.orderHash} className="flex items-center justify-between gap-3 border-t border-white/10 pt-2">
                       <div className="min-w-0 text-[13px]">
-                        <span className="tabular-nums text-white">{formatPrice(o.price, o.currencyDecimals)} {o.currencySymbol}</span>
+                        <span className="tabular-nums text-white">{formatPrice(o.price, o.currencyDecimals)} {ppvTokenLabel(o.currencySymbol)}</span>
                         {o.isCollection ? <span className="ml-2 text-zinc-400">{t('nftMarket.anyInCollection', { defaultValue: 'Any in collection' })}</span> : null}
                         <span className="ml-2 text-zinc-500">{o.makerProfile?.username ? `@${o.makerProfile.username}` : `${o.maker.slice(0, 6)}…${o.maker.slice(-4)}`}</span>
                       </div>
@@ -462,7 +463,7 @@ export function NftSheet({
                   <h3 className="text-[13px] font-semibold text-white">{t('nftMarket.yourListings', { defaultValue: 'Your listings' })}</h3>
                   {mine.filter((o) => o.kind === 'listing').map((o) => (
                     <div key={o.orderHash} className="flex items-center justify-between gap-3 border-t border-white/10 pt-2">
-                      <span className="text-[13px] tabular-nums text-white">{formatPrice(o.price, o.currencyDecimals)} {o.currencySymbol}</span>
+                      <span className="text-[13px] tabular-nums text-white">{formatPrice(o.price, o.currencyDecimals)} {ppvTokenLabel(o.currencySymbol)}</span>
                       <KitButton variant="quiet" disabled={!!busy} onClick={() => cancel(o)}>
                         {busy === `cancel:${o.orderHash}` ? <Loader2 className="h-4 w-4 animate-spin" /> : t('nftMarket.cancel', { defaultValue: 'Cancel' })}
                       </KitButton>
@@ -482,7 +483,7 @@ export function NftSheet({
                       rel="noreferrer"
                       className="flex items-center justify-between gap-3 border-t border-white/10 pt-2 text-[13px]"
                     >
-                      <span className="tabular-nums text-white">{formatPrice(s.price, s.currencyDecimals)} {s.currencySymbol}</span>
+                      <span className="tabular-nums text-white">{formatPrice(s.price, s.currencyDecimals)} {ppvTokenLabel(s.currencySymbol)}</span>
                       <span className="text-zinc-500">{s.filledAt ? new Date(s.filledAt).toLocaleDateString() : ''}</span>
                     </a>
                   ))}
@@ -514,9 +515,9 @@ export function NftSheet({
                     ]}
                     onChange={(v) => setAlertScope(v as 'token' | 'collection')}
                   />
-                  <Chips value={currency} options={currencies.map((c) => ({ id: c.address, label: c.symbol }))} onChange={(v) => setCurrency(String(v))} />
+                  <Chips value={currency} options={currencies.map((c) => ({ id: c.address, label: ppvTokenLabel(c.symbol) }))} onChange={(v) => setCurrency(String(v))} />
                   <label className="flex flex-col gap-1">
-                    <span className="text-[12px] text-zinc-500">{t('nftMarket.alertUnder', { defaultValue: 'Tell me when listed at or under ({{symbol}}, optional)', symbol: cur?.symbol ?? '' })}</span>
+                    <span className="text-[12px] text-zinc-500">{t('nftMarket.alertUnder', { defaultValue: 'Tell me when listed at or under ({{symbol}}, optional)', symbol: cur ? ppvTokenLabel(cur.symbol) : '' })}</span>
                     <input
                       id="nft-market-alert"
                       inputMode="decimal"
@@ -546,13 +547,13 @@ export function NftSheet({
               ) : null}
               {mode !== 'alert' ? <>
               {mode === 'list' ? (
-                <Chips value={currency} options={currencies.map((c) => ({ id: c.address, label: c.symbol }))} onChange={(v) => setCurrency(String(v))} />
+                <Chips value={currency} options={currencies.map((c) => ({ id: c.address, label: ppvTokenLabel(c.symbol) }))} onChange={(v) => setCurrency(String(v))} />
               ) : null}
               <label className="flex flex-col gap-1">
                 <span className="text-[12px] text-zinc-500">
                   {mode === 'list'
-                    ? t('nftMarket.priceBuyerPays', { defaultValue: 'Price the buyer pays ({{symbol}})', symbol: cur?.symbol ?? '' })
-                    : t('nftMarket.yourOffer', { defaultValue: 'Your offer ({{symbol}})', symbol: cur?.symbol ?? '' })}
+                    ? t('nftMarket.priceBuyerPays', { defaultValue: 'Price the buyer pays ({{symbol}})', symbol: cur ? ppvTokenLabel(cur.symbol) : '' })
+                    : t('nftMarket.yourOffer', { defaultValue: 'Your offer ({{symbol}})', symbol: cur ? ppvTokenLabel(cur.symbol) : '' })}
                 </span>
                 <input
                   id="nft-market-price"
@@ -575,7 +576,7 @@ export function NftSheet({
                   />
                   {dropping ? (
                     <label className="flex flex-col gap-1">
-                      <span className="text-[12px] text-zinc-500">{t('nftMarket.endPrice', { defaultValue: 'Lowest price, reached at the end ({{symbol}})', symbol: cur?.symbol ?? '' })}</span>
+                      <span className="text-[12px] text-zinc-500">{t('nftMarket.endPrice', { defaultValue: 'Lowest price, reached at the end ({{symbol}})', symbol: cur ? ppvTokenLabel(cur.symbol) : '' })}</span>
                       <input
                         id="nft-market-end-price"
                         inputMode="decimal"
@@ -620,7 +621,7 @@ export function NftSheet({
               ) : null}
               {mode === 'offer' && cur ? (
                 <p className="text-[12px] text-zinc-500">
-                  {t('nftMarket.offerNote', { defaultValue: 'Your {{symbol}} stays in your wallet until the holder accepts. Cancel any time.', symbol: cur.symbol })}
+                  {t('nftMarket.offerNote', { defaultValue: 'Your {{symbol}} stays in your wallet until the holder accepts. Cancel any time.', symbol: ppvTokenLabel(cur.symbol) })}
                 </p>
               ) : (
                 <p className="text-[12px] text-zinc-500">

@@ -1,3 +1,4 @@
+import { ppvTokenLabel } from '@/lib/token-label';
 /**
  * NFT Market
  * ==========
@@ -578,7 +579,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
                           {coll.floor ? (
                             <span>
                               {t('nftMarket.floor', { defaultValue: 'Floor' })}{' '}
-                              <span className="font-semibold text-white">{formatPrice(coll.floor.amount, coll.floor.decimals)} {coll.floor.symbol}</span>
+                              <span className="font-semibold text-white">{formatPrice(coll.floor.amount, coll.floor.decimals)} {ppvTokenLabel(coll.floor.symbol)}</span>
                             </span>
                           ) : null}
                           {coll.volume && coll.sales ? (
@@ -812,7 +813,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
                         {o.kind === 'listing' ? t('nftMarket.listing', { defaultValue: 'Listing' }) : t('nftMarket.offer', { defaultValue: 'Offer' })} · {CHAIN_LABEL[o.chainId]}
                       </p>
                     </div>
-                    <span className="shrink-0 text-[13px] tabular-nums text-white">{formatPrice(o.price, o.currencyDecimals)} {o.currencySymbol}</span>
+                    <span className="shrink-0 text-[13px] tabular-nums text-white">{formatPrice(o.price, o.currencyDecimals)} {ppvTokenLabel(o.currencySymbol)}</span>
                   </button>
                 ))}
               </PageSection>
@@ -851,10 +852,10 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
                     <div className="flex shrink-0 flex-col items-end">
                       {type === 'sale' && o.fillTxHash ? (
                         <a href={`${EXPLORER[o.chainId]}/tx/${o.fillTxHash}`} target="_blank" rel="noreferrer" className="text-[13.5px] font-semibold tabular-nums text-white underline-offset-2 hover:underline">
-                          {formatPrice(o.price, o.currencyDecimals)} {o.currencySymbol}
+                          {formatPrice(o.price, o.currencyDecimals)} {ppvTokenLabel(o.currencySymbol)}
                         </a>
                       ) : (
-                        <span className="text-[13.5px] font-semibold tabular-nums text-white">{formatPrice(o.price, o.currencyDecimals)} {o.currencySymbol}</span>
+                        <span className="text-[13.5px] font-semibold tabular-nums text-white">{formatPrice(o.price, o.currencyDecimals)} {ppvTokenLabel(o.currencySymbol)}</span>
                       )}
                       <span className="text-[11px] tabular-nums text-zinc-400">{ago(at)}</span>
                     </div>

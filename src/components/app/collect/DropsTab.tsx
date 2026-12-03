@@ -1,3 +1,4 @@
+import { ppvTokenLabel } from '@/lib/token-label';
 /**
  * The weekly drop: a handful of minted posts picked each Monday, the market's
  * numbers for the week, live auctions, and a way for creators to put their own
@@ -51,7 +52,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 export function StatsStrip({ stats }: { stats: MarketStats }) {
   const { t } = useTranslation();
   const volume = stats.volume.length
-    ? stats.volume.slice(0, 2).map((v) => `${money(v.amount)} ${v.symbol}`).join('\n')
+    ? stats.volume.slice(0, 2).map((v) => `${money(v.amount)} ${ppvTokenLabel(v.symbol)}`).join('\n')
     : '0';
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-market-stats>
@@ -107,7 +108,7 @@ function AuctionCard({ auction, now }: { auction: Auction; now: number }) {
       <div className="flex flex-col gap-0.5 p-2">
         <p className="truncate text-[13px] font-semibold text-white">{auction.nftName || `#${auction.tokenId}`}</p>
         <p className="truncate text-[12px] tabular-nums text-zinc-300">
-          {formatPrice(auction.topBid ?? auction.startPrice, auction.currencyDecimals)} {auction.currencySymbol}
+          {formatPrice(auction.topBid ?? auction.startPrice, auction.currencyDecimals)} {ppvTokenLabel(auction.currencySymbol)}
         </p>
         <p className="text-[11.5px] tabular-nums text-zinc-500">
           {left > 0 ? t('collect.endsInShort', { defaultValue: '{{time}} left', time: timeLeft(left) }) : t('collect.auctionEnded', { defaultValue: 'Ended' })}

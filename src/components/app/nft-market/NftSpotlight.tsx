@@ -1,3 +1,4 @@
+import { ppvTokenLabel } from '@/lib/token-label';
 /**
  * The market's opening shot: one NFT at full width, its art blurred behind it,
  * cycling through the newest few. Listings lead; minted posts fill in when
@@ -71,7 +72,7 @@ export function NftSpotlight({ items }: { items: SpotlightItem[] }) {
               style={{ background: '#fff', color: '#000' }}
             >
               {item.price
-                ? t('nftMarket.buyFor', { defaultValue: 'Buy for {{price}}', price: `${formatPrice(item.price.amount, item.price.decimals)} ${item.price.symbol}` })
+                ? t('nftMarket.buyFor', { defaultValue: 'Buy for {{price}}', price: `${formatPrice(item.price.amount, item.price.decimals)} ${ppvTokenLabel(item.price.symbol)}` })
                 : t('nftMarket.makeOffer', { defaultValue: 'Make an offer' })}
             </button>
             {count > 1 ? (

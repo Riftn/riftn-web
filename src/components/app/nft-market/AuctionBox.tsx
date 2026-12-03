@@ -1,3 +1,4 @@
+import { ppvTokenLabel } from '@/lib/token-label';
 /**
  * Auctions inside the NFT sheet. A bid is an ordinary DHB offer that meets the
  * auction's minimum, so the money never leaves the bidder's wallet until the
@@ -91,7 +92,7 @@ export function AuctionBox({ target, me, isAuthenticated, held, standard, dhb, o
   }, [target.chainId, target.contract, target.tokenId]);
 
   const decimals = auction?.currencyDecimals ?? dhb?.decimals ?? 18;
-  const symbol = auction?.currencySymbol ?? dhb?.symbol ?? 'DHB';
+  const symbol = ppvTokenLabel(auction?.currencySymbol ?? dhb?.symbol ?? 'DHB');
   const fmt = (wei: string | null | undefined) => (wei ? `${formatPrice(wei, decimals)} ${symbol}` : '-');
   let priceWei = 0n;
   try {

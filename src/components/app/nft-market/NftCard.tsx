@@ -1,3 +1,4 @@
+import { ppvTokenLabel } from '@/lib/token-label';
 /**
  * One NFT tile in the market grid: the art, its name, and the price when it
  * is listed. Square art so a row of mixed collections lines up.
@@ -141,7 +142,7 @@ export function NftCard({
             <span className="truncate text-[11.5px] font-semibold leading-tight">{label}</span>
             {price ? (
               <span className="truncate text-[11px] font-bold tabular-nums leading-tight" style={{ color: '#fff' }}>
-                {formatPrice(price.amount, price.decimals)} {price.symbol}
+                {formatPrice(price.amount, price.decimals)} {ppvTokenLabel(price.symbol)}
               </span>
             ) : priceLabel ? (
               <span className="truncate text-[10.5px] leading-tight" style={{ color: 'rgba(255,255,255,0.7)' }}>{priceLabel}</span>
@@ -155,7 +156,7 @@ export function NftCard({
         {price ? (
           <p className="mt-0.5 text-[13px] tabular-nums text-white">
             {priceLabel ? <span className="mr-1 text-[11px] text-zinc-500">{priceLabel}</span> : null}
-            {formatPrice(price.amount, price.decimals)} <span className="text-zinc-400">{price.symbol}</span>
+            {formatPrice(price.amount, price.decimals)} <span className="text-zinc-400">{ppvTokenLabel(price.symbol)}</span>
           </p>
         ) : null}
       </div>}
