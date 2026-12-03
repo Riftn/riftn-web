@@ -150,8 +150,8 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
     <>
     <Drawer open={open} onOpenChange={v => !v && onClose()}>
       <DrawerContent column className={GLASS_STYLES.drawer}>
-        <DrawerHeader className="flex flex-row items-center justify-between gap-3">
-          <DrawerTitle className="truncate">{listing.title}</DrawerTitle>
+        <DrawerHeader className="flex flex-row items-center justify-between gap-3 pr-14">
+          <DrawerTitle className="truncate text-white">{listing.title}</DrawerTitle>
           <button
             type="button"
             onClick={() => setShareOpen(true)}
@@ -168,7 +168,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
               {images[imgIdx] && images[imgIdx] !== failedImage ? (
                 <img src={images[imgIdx]} alt={listing.title} className="w-full h-full object-cover" onError={() => setFailedImage(images[imgIdx])} />
               ) : (
-                <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                <div className="w-full h-full flex items-center justify-center text-zinc-400">
                   <ThemedIcon icon="images" alt="" className="w-14 h-14 object-contain opacity-70" />
                 </div>
               )}
@@ -197,15 +197,15 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
                   it is loading, or if pricing is down, the listing shows its
                   USD price — which is a display value and not something the
                   wallet can be asked to send. */}
-              <span className="text-xl font-bold flex items-center gap-1.5 text-foreground">
+              <span className="text-xl font-bold flex items-center gap-1.5 text-white">
                 {quote ? (<><img src={dehubCoin} alt={tokenLabel()} className="w-5 h-5" />{quote.dhbAmount.toLocaleString()}</>) : `$${priceUsd.toLocaleString()}`}
               </span>
               <p className="text-xs text-zinc-500">${priceUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD</p>
             </div>
             <div className="flex gap-2">
-              {listing.is_digital && <span className="text-xs bg-primary/20 text-primary px-2 py-0.5 rounded">{t('stores.digital')}</span>}
-              <span className="text-xs bg-white/10 px-2 py-0.5 rounded capitalize text-foreground">{t(CONDITION_KEYS[listing.condition] ?? 'stores.condUsed')}</span>
-              <span className="text-xs bg-white/10 px-2 py-0.5 rounded capitalize text-foreground">{t(CATEGORY_KEYS[listing.category] ?? 'stores.catOther')}</span>
+              {listing.is_digital && <span className="text-xs bg-white/10 text-white px-2 py-0.5 rounded">{t('stores.digital')}</span>}
+              <span className="text-xs bg-white/10 px-2 py-0.5 rounded capitalize text-white">{t(CONDITION_KEYS[listing.condition] ?? 'stores.condUsed')}</span>
+              <span className="text-xs bg-white/10 px-2 py-0.5 rounded capitalize text-white">{t(CATEGORY_KEYS[listing.category] ?? 'stores.catOther')}</span>
             </div>
           </div>
 
@@ -220,11 +220,11 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
 
           {/* Description */}
           {listing.description && (
-            <p className="text-sm whitespace-pre-wrap text-foreground">{listing.description}</p>
+            <p className="text-sm whitespace-pre-wrap text-white">{listing.description}</p>
           )}
 
           {/* Stock */}
-          <div className="flex items-center gap-2 text-xs text-foreground">
+          <div className="flex items-center gap-2 text-xs text-white">
             <Package className="w-3.5 h-3.5" />
             {listing.stock_quantity === null
               ? t('stores.unlimitedStock')
@@ -235,7 +235,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
 
           {/* Shipping */}
           {!listing.is_digital && listing.shipping_info && (
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <div className="flex items-center gap-2 text-xs text-zinc-400">
               <Truck className="w-3.5 h-3.5" />
               {listing.shipping_info}
             </div>
@@ -244,11 +244,11 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
           {/* Seller */}
           <button
             onClick={() => { onClose(); navigate(`/app/stores/${listing.store_id}`); }}
-            className="flex items-center gap-2 text-sm transition-colors text-foreground"
+            className="flex items-center gap-2 text-sm transition-colors text-white"
           >
             <Avatar className="w-6 h-6">
               <AvatarImage src={listing.stores?.avatar_url || undefined} className="object-cover" alt="" />
-              <AvatarFallback className="bg-white/10 text-[10px] font-bold text-foreground">
+              <AvatarFallback className="bg-white/10 text-[10px] font-bold text-white">
                 {(listing.stores?.name || 'S')[0].toUpperCase()}
               </AvatarFallback>
             </Avatar>
@@ -292,8 +292,8 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
                 <ShippingAddressForm onChange={setShippingAddress} />
               )}
               <div>
-                <Label>{t('stores.noteToSeller')}</Label>
-                <Input value={notes} onChange={e => setNotes(e.target.value)} placeholder={t('stores.notePlaceholder')} className="bg-white/5 border-white/10" />
+                <Label className="text-zinc-300">{t('stores.noteToSeller')}</Label>
+                <Input value={notes} onChange={e => setNotes(e.target.value)} placeholder={t('stores.notePlaceholder')} className="bg-white/5 border-white/10 text-white placeholder:text-zinc-400" />
               </div>
             </>
           )}

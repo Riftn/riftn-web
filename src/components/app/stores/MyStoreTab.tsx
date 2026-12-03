@@ -77,14 +77,14 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
   if (!isAuthenticated) {
     return (
       <div className="text-center py-16">
-        <p className="text-muted-foreground text-sm mb-4">{t('stores.signInToManage')}</p>
+        <p className="text-zinc-400 text-sm mb-4">{t('stores.signInToManage')}</p>
         <Button onClick={() => openLoginModal()}>{t('stores.signIn')}</Button>
       </div>
     );
   }
 
   if (loadingStores) {
-    return <div className="py-16 text-center text-muted-foreground text-sm">{t('stores.loading')}</div>;
+    return <div className="py-16 text-center text-zinc-400 text-sm">{t('stores.loading')}</div>;
   }
 
   // A failed read with nothing cached must not look like "no store yet": that
@@ -212,8 +212,8 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
                   {(l.images as string[])?.[0] && <img src={(l.images as string[])[0]} className="w-full h-full object-cover" alt="" />}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate text-foreground">{l.title}</p>
-                  <p className="text-xs text-muted-foreground flex items-center gap-1">
+                  <p className="text-sm font-medium truncate text-white">{l.title}</p>
+                  <p className="text-xs text-zinc-400 flex items-center gap-1">
                     {(() => {
                       const usd = Number(l.price);
                       const dhb = prices?.DHB && prices.DHB > 0 ? Math.ceil(usd / prices.DHB) : null;
@@ -246,7 +246,7 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
 
       {subTab === 'orders' && (
         sellerOrders.length === 0 ? (
-          <div className="text-center py-12 text-muted-foreground text-sm">{t('stores.noOrders')}</div>
+          <div className="text-center py-12 text-zinc-400 text-sm">{t('stores.noOrders')}</div>
         ) : (
           <div className="space-y-2">
             {sellerOrders.map((o: any) => (
@@ -258,7 +258,7 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
 
       {subTab === 'purchases' && (
         buyerOrders.length === 0 ? (
-          <div className="text-center py-12 text-muted-foreground text-sm">{t('stores.noPurchases')}</div>
+          <div className="text-center py-12 text-zinc-400 text-sm">{t('stores.noPurchases')}</div>
         ) : (
           <div className="space-y-2">
             {buyerOrders.map((o: any) => (
@@ -305,10 +305,10 @@ function OrderRow({ order, type, onUpdateStatus }: { order: any; type: 'buyer' |
         {(listing?.images as string[])?.[0] && <img src={(listing.images as string[])[0]} className="w-full h-full object-cover" alt="" />}
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium truncate text-foreground">{listing?.title || t('stores.listing')}</p>
-        <p className="text-xs text-muted-foreground">{Number(order.amount).toLocaleString()} <DhbCoin /></p>
+        <p className="text-sm font-medium truncate text-white">{listing?.title || t('stores.listing')}</p>
+        <p className="text-xs text-zinc-400">{Number(order.amount).toLocaleString()} <DhbCoin /></p>
       </div>
-      <span className={`text-[10px] px-2 py-0.5 rounded-full capitalize ${statusColors[order.status] || 'bg-white/10 text-muted-foreground'}`}>
+      <span className={`text-[10px] px-2 py-0.5 rounded-full capitalize ${statusColors[order.status] || 'bg-white/10 text-zinc-400'}`}>
         {statusKeys[order.status] ? t(statusKeys[order.status]) : order.status}
       </span>
       {type === 'seller' && order.status === 'paid' && (

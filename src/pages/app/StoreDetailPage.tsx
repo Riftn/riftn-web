@@ -135,17 +135,17 @@ export default function StoreDetailPage() {
           <div className="relative -mt-10 sm:-mt-12">
             <Avatar className="w-20 h-20 sm:w-24 sm:h-24">
               <AvatarImage src={store.avatar_url || undefined} alt={store.name || ''} className="object-cover" />
-              <AvatarFallback className="bg-white/10 text-xl sm:text-2xl font-bold text-foreground">
+              <AvatarFallback className="bg-white/10 text-xl sm:text-2xl font-bold text-white">
                 {storeInitial}
               </AvatarFallback>
             </Avatar>
           </div>
 
           <div className="mt-3">
-            <h2 className="text-lg sm:text-xl font-bold text-foreground">{store.name || t('stores.store')}</h2>
-            <p className="text-xs text-muted-foreground">{t('stores.listingCount', { count: listings.length })}</p>
+            <h2 className="text-lg sm:text-xl font-bold text-white">{store.name || t('stores.store')}</h2>
+            <p className="text-xs text-zinc-400">{t('stores.listingCount', { count: listings.length })}</p>
             {store.description && (
-              <p className="mt-2 text-sm text-foreground/80">{store.description}</p>
+              <p className="mt-2 text-sm text-white/80">{store.description}</p>
             )}
           </div>
         </div>
@@ -153,7 +153,7 @@ export default function StoreDetailPage() {
 
       {/* Listings grid */}
       <div className="px-2 sm:px-1">
-        <h2 className="text-sm font-semibold text-foreground mb-3">{t('stores.listings')}</h2>
+        <h2 className="text-sm font-semibold text-white mb-3">{t('stores.listings')}</h2>
         {listingsLoading ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {Array.from({ length: 4 }).map((_, i) => (
@@ -167,7 +167,7 @@ export default function StoreDetailPage() {
             ))}
           </div>
         ) : listings.length === 0 ? (
-          <p className="text-center py-12 text-muted-foreground text-sm">{t('stores.noListingsYet')}</p>
+          <p className="text-center py-12 text-zinc-400 text-sm">{t('stores.noListingsYet')}</p>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {listings.map((listing: any) => (
