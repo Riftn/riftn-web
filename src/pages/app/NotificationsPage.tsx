@@ -352,10 +352,7 @@ const API_BACKED_TYPES = new Set([
 const DEHUB_MARK_SRC = dehubMarkWhite;
 
 /**
- * Calls `onReach` once its children come within a screen and a half of the
- * scroller's bottom, so the next page is already there when the reader gets
- * to the end. Watches the nearest scrolling ancestor (the bell drawer's
- * sheet) or the page itself.
+ * Observe the nearest scroller and keep the mobile lookahead short.
  */
 function LoadMoreSentinel({ onReach, busy, children }: { onReach: () => unknown; busy: boolean; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -367,9 +364,10 @@ function LoadMoreSentinel({ onReach, busy, children }: { onReach: () => unknown;
     let root: HTMLElement | null = el.parentElement;
     while (root && !/(auto|scroll)/.test(getComputedStyle(root).overflowY)) root = root.parentElement;
     const height = root?.clientHeight || window.innerHeight;
+    const lookahead = window.matchMedia('(max-width: 767px)').matches ? 0.35 : 1.5;
     const io = new IntersectionObserver(
       (entries) => { if (entries.some((e) => e.isIntersecting)) void reach.current(); },
-      { root, rootMargin: `0px 0px ${Math.round(height * 1.5)}px 0px` },
+      { root, rootMargin: `0px 0px ${Math.round(height * lookahead)}px 0px` },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -1350,10 +1348,8 @@ export const NotificationItem = memo(function NotificationItem({
   // Use fresh if available, otherwise fall back to stale (don't discard stale just because enrichment ran with null)
   const effectiveAvatarPath = freshAvatarPath || staleAvatarPath;
   
-  // If enriched avatar is already a full URL, use it directly with cache-busting
-  const cacheBust = Math.floor(Date.now() / 300000);
   const avatarUrl = effectiveAvatarPath?.startsWith('http')
-    ? `${effectiveAvatarPath}${effectiveAvatarPath.includes('?') ? '&' : '?'}v=${cacheBust}`
+    ? effectiveAvatarPath
     : notification.actorAddress && effectiveAvatarPath
       ? buildAvatarUrl(notification.actorAddress, effectiveAvatarPath)
       : undefined;
@@ -2332,7 +2328,7 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
   // switching tabs shows rows at once rather than waiting on a request.
   const prefetchClient = useQueryClient();
   useEffect(() => {
-    if (!isAuthenticated || !isNotificationListActive) return;
+    if (!isAuthenticated || !isNotificationListActive || window.matchMedia('(max-width: 767px)').matches) return;
     const id = window.setTimeout(() => {
       // The leading tabs only: they are the ones with unread rows, and the
       // ones a thumb reaches first.
