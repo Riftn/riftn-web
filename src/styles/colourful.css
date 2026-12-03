@@ -129,17 +129,26 @@
   animation: cf-room-breathe 3.2s ease-in-out infinite;
 }
 :root[data-colourful] [data-stage-card='past']:not(#_):not(#_):not(#_) {
-  display: grid;
-  grid-template-columns: minmax(0, 27%) minmax(0, 1fr);
-  align-items: center;
-  gap: 4px 12px;
   padding: 10px 8px;
   border: 0 !important;
   border-bottom: 1px solid rgb(255 255 255 / 12%) !important;
   border-radius: 0 !important;
   background: transparent !important;
 }
-:root[data-colourful] [data-stage-card='past'] > :first-child {
+/* The Recorded tab wraps its art and details together. Keep its player,
+   actions and open chat outside the two-column layout. */
+:root[data-colourful] [data-stage-card='past']:not([data-recorded-stage]),
+:root[data-colourful] [data-recorded-stage] > :first-child {
+  display: grid;
+  grid-template-columns: minmax(0, 27%) minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 12px;
+}
+:root[data-colourful] [data-recorded-stage] > :first-child > :first-child {
+  width: 100%;
+  align-self: center;
+}
+:root[data-colourful] [data-stage-card='past']:not([data-recorded-stage]) > :first-child {
   grid-area: 1 / 1 / 4 / 2;
   overflow: hidden;
   border-radius: 8px;
