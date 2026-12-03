@@ -2943,17 +2943,20 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
             </div>
           ) : (
             <PageTabs
+              pillUnderline={phonePill}
               beforeTabs={
                 <div className="flex shrink-0 items-center gap-1.5">
                   {settingsControl}
-                  <Button type="button" variant="ghost" ref={selectButton} className="min-h-11 px-2"
-                    disabled={!selectableIds.length}
-                    onClick={(event) => {
-                      restoreSelectionFocus.current = event.detail === 0;
-                      setSelection(new Set());
-                    }}>
-                    {t('notifications.select', { defaultValue: 'Select' })}
-                  </Button>
+                  {!phonePill && (
+                    <Button type="button" variant="ghost" ref={selectButton} className="min-h-11 px-2"
+                      disabled={!selectableIds.length}
+                      onClick={(event) => {
+                        restoreSelectionFocus.current = event.detail === 0;
+                        setSelection(new Set());
+                      }}>
+                      {t('notifications.select', { defaultValue: 'Select' })}
+                    </Button>
+                  )}
                   {phonePill && (
                     <IslandAction
                       label={t('notifications.searchPlaceholder', { defaultValue: 'Search notifications' })}

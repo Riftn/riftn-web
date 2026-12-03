@@ -13,6 +13,7 @@ import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { isReservedUsername } from '@/lib/reserved-usernames';
 import { UsernameReserve } from '@/components/app/profile/UsernameReserve';
 import { motion } from 'framer-motion';
+import { TabBeam } from '@/components/app/page-kit/TabBeam';
 import { useTabIndicator } from '@/hooks/use-tab-indicator';
 import { useFeedSwallowClip } from '@/hooks/use-feed-swallow-clip';
 import { FeedSwallowMotion } from '@/components/app/feeds/FeedSwallowMotion';
@@ -80,38 +81,6 @@ const ProfileArrangeSheet = lazy(() => import('@/components/app/profile/ProfileA
 
 /** Tabs served by the creator's own /api/feed content query. */
 const CONTENT_BACKED_TABS: TabValue[] = ['home', 'posts', 'images', 'videos', 'articles'];
-
-/**
- * The profile tabs' selected mark: a short glowing line under the active tab
- * ("Beam"), in place of the glass box other tab rows use. It takes the tab's
- * own text colour, so every theme's ink (white on dark, near-black on light)
- * carries through. Light surfaces use a softer shadow.
- */
-function ProfileTabBeam({ rect, enableTransition }: {
-  rect: { x: number; y: number; width: number; height: number; ready: boolean };
-  enableTransition: boolean;
-}) {
-  if (!rect.ready) return null;
-  const width = Math.max(16, Math.round(rect.width * 0.4));
-  return (
-    <div
-      aria-hidden
-      data-profile-tab-beam
-      className="pointer-events-none absolute left-0 top-0 z-20 text-white [html[data-theme=light]_&]:[--profile-tab-glow:color-mix(in_srgb,currentColor_31%,transparent)] [html[data-system-tone=light]_&]:[--profile-tab-glow:color-mix(in_srgb,currentColor_31%,transparent)]"
-      style={{
-        width,
-        height: 3,
-        borderRadius: 3,
-        background: 'currentColor',
-        boxShadow: '0 0 10px var(--profile-tab-glow, currentColor), 0 0 2px var(--profile-tab-glow, currentColor)',
-        transform: `translate(${rect.x + (rect.width - width) / 2}px, ${rect.y + rect.height - 4}px)`,
-        transition: enableTransition
-          ? 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), width 0.4s cubic-bezier(0.16, 1, 0.3, 1)'
-          : 'none',
-      }}
-    />
-  );
-}
 
 function PinnedPostItem({ pin }: { pin: any }) {
   const { t: _copy } = _useCopy();
@@ -896,7 +865,7 @@ return () => rail.removeEventListener('wheel', onWheel);
           </>}
           <div className="relative min-w-0 flex-1 overflow-hidden rounded-xl">
           <div ref={tabsIndicatorLayerRef} className="relative overflow-visible">
-            <ProfileTabBeam rect={profileDragDisplayRect} enableTransition={!isProfileDragging && tabTransition} />
+            <TabBeam rect={profileDragDisplayRect} enableTransition={!isProfileDragging && tabTransition} />
             {/* Drag handle overlay */}
             {profileDragDisplayRect.ready && (
               <div
