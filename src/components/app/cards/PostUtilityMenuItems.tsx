@@ -17,7 +17,8 @@ import type { ReactNode } from 'react';
  * so a row and the icon button for the same post always agree.
  */
 
-import { Pin } from "lucide-react";
+import { listenToPost } from '@/lib/post-listen';
+import { Headphones, Pin } from "lucide-react";
 import Info from "@/components/ui/cut-icons/information";
 import AssistantNavIcon from "@/components/ui/AssistantNavIcon";
 
@@ -58,6 +59,7 @@ interface PostUtilityMenuItemsProps {
    * link so a site's new share image, title and description show up.
    */
   linkText?: string | null;
+  listenText?: string;
   /** Closes the host's menu, so the refreshed card is visible underneath. */
   onClose?: () => void;
   /** The host card shows the post's action bar (bookmark, info) under the post. */
@@ -81,6 +83,7 @@ export function PostUtilityMenuItems({
   onBeforeNavigate,
   onAskAI,
   linkText,
+  listenText,
   onClose,
   onActionBar = false,
   canShareToMoment = false,
@@ -136,6 +139,14 @@ export function PostUtilityMenuItems({
       )}
       {afterShareToMoment}
 
+      {listenText?.trim() && typeof window !== 'undefined' && window.speechSynthesis && (
+        <button
+          className={cn(ROW, 'text-white')}
+          onClick={() => { onClose?.(); listenToPost(listenText); }}
+        >
+          <Headphones className="w-5 h-5" /> {t('postOptions.listen', 'Listen')}
+        </button>
+      )}
       {onAskAI && (
         <button onClick={onAskAI} className={cn(ROW, 'text-white')}>
           <AssistantNavIcon className="w-5 h-5" /> {t('postOptions.aiOverview', 'AI overview')}
