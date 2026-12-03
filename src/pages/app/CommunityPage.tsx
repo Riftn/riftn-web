@@ -14,6 +14,9 @@ import ArrowLeft from "@/components/ui/cut-icons/back";
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCommunity, useCommunityMembers, useIsCommunityMember, isMembershipLoading, useJoinCommunity, useLeaveCommunity } from '@/hooks/use-communities';
+import { useChatPrefs, isMuted } from '@/hooks/use-chat-prefs';
+import { roomChatId } from '@/lib/api/dehub/chat-prefs';
+import { Switch } from '@/components/ui/switch';
 import { useCommunityAbilities, isEffectivelyActive, isActivelyBanned } from '@/hooks/use-community-admin';
 import { CommunityManageSheet } from '@/components/app/communities/manage/CommunityManageSheet';
 import { holderGateOf, holderGateMessage, runHolderCheck } from '@/hooks/use-holder-gate';
@@ -58,6 +61,7 @@ export default function CommunityPage() {
 
   const { data: community, isLoading, isError, isFetching, refetch } = useCommunity(slug);
   const { data: members = [] } = useCommunityMembers(community?.id);
+  const preferences = useChatPrefs();
   const membershipQuery = useIsCommunityMember(community?.id);
   const membership = membershipQuery.data;
   const membershipLoading = isMembershipLoading(membershipQuery);
@@ -79,6 +83,8 @@ export default function CommunityPage() {
 
   // Groups and channels open on their chat, unless a link asked for a tab.
   const kind = communityKindOf(community);
+  const chatId = community ? roomChatId(community.id) : '';
+  const chatMuted = isMuted(preferences.byId.get(chatId));
   const askedTab = searchParams.get('tab');
   useEffect(() => {
     if (kind !== 'community' && !askedTab) activateTab('chat');
@@ -184,6 +190,8 @@ export default function CommunityPage() {
 
       <CommunityHeader
         community={community}
+        preferences={preferences}
+        onOpenAbout={kind === 'group' ? () => activateTab('about') : undefined}
         isMember={isMember}
         isPendingMember={isPendingMember}
         membershipLoading={membershipLoading}
@@ -289,6 +297,7 @@ export default function CommunityPage() {
             {visitedTabs.has('members') && (
               <div className={tab === 'members' ? '' : 'hidden'}>
                 <CommunityMembers
+                  showPresence={tab === 'members' && kind === 'group'}
                   members={members}
                   community={community}
                   membership={membership}
@@ -299,6 +308,20 @@ export default function CommunityPage() {
             {visitedTabs.has('about') && (
               <div className={tab === 'about' ? '' : 'hidden'}>
                 <CommunityAbout community={community} canManageSettings={abilities.canManageSettings} />
+                {kind === 'group' && walletAddress && (isMember || abilities.isOwner) && !isPublicChatCommunity(community.id) && (
+                  <label className="mt-5 flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/10 p-3.5">
+                    <span className="text-sm font-medium text-white">
+                      {t('communities.muteChat')}
+                      <span className="mt-0.5 block text-xs font-normal text-zinc-400">
+                        {t(chatMuted ? 'communities.unmuteChatHint' : 'communities.muteChatHint')}
+                      </span>
+                    </span>
+                    <Switch
+                      checked={chatMuted}
+                      onCheckedChange={muted => void preferences.update(chatId, { mutedUntil: muted ? 'forever' : null })}
+                    />
+                  </label>
+                )}
               </div>
             )}
           </>
