@@ -113,7 +113,8 @@ import { useAuth as useAuthContext } from '@/contexts/AuthContext';
 import { useMatureContent } from '@/hooks/use-mature-content';
 import { useKidsMode } from '@/hooks/use-kids-mode';
 import { KidsModeDrawer } from '@/components/app/settings/KidsModeDrawer';
-import { Baby, RectangleHorizontal, ThumbsDown, UserCheck, Hash } from 'lucide-react';
+import { Baby, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint } from 'lucide-react';
+import { getMyPet, saveMyPet } from '@/lib/api/dehub/stream-pet';
 import type { FreeAccessUser } from '@/lib/api/dehub/dm';
 import { JungleMoodToggle } from '@/components/app/jungle/JungleMoodToggle';
 import { useJungleMood } from '@/lib/jungle-mood';
@@ -180,6 +181,7 @@ import { ChatReactionStyleSetting } from '@/components/app/settings/ChatReaction
 import { PublicChatAlertsSetting } from '@/components/app/settings/PublicChatAlertsSetting';
 import { WalletMenuContent } from '@/components/app/CoinBalanceMenu';
 import { useDhbHoldings } from '@/hooks/use-dhb-holdings';
+import { useAppTokens, useAppTokensEnabled } from '@/hooks/use-app-tokens';
 import { FollowRequestsDrawer } from '@/components/app/profile/FollowRequestsDrawer';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { useUserLanguage } from '@/hooks/use-user-language';
@@ -1891,7 +1893,7 @@ function QuietHoursSection() {
 function PrivacySettings() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, defaultPostVisibility, aiScraping, showOnline, showLastSeen, showDislikes, showLikes, updateSettings, isUpdating, isLoading } = usePrivacySettings();
+  const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, defaultPostVisibility, aiScraping, showOnline, showLastSeen, showDislikes, showLikes, showStreamerLevel, updateSettings, isUpdating, isLoading } = usePrivacySettings();
   const { option: walletUnlockInterval, setOption: setWalletUnlockInterval } = useWalletUnlockInterval();
   const [isUpdatingVisibility, setIsUpdatingVisibility] = useState(false);
   const { user } = useAuthContext();
@@ -2093,6 +2095,17 @@ function PrivacySettings() {
             onCheckedChange={(checked) => updateSettings({ show_dislikes: checked })}
             disabled={isUpdating || isLoading}
           />
+          {/* Stream cards under your own profile (Requests c131a094). */}
+          <SettingToggle
+            icon={Radio}
+            anchor="show-streamer-level"
+            title={t('profileCards.level')}
+            description={t('profileCards.levelHint')}
+            defaultChecked={showStreamerLevel}
+            onCheckedChange={(checked) => updateSettings({ show_streamer_level: checked })}
+            disabled={isUpdating || isLoading}
+          />
+          <StreamPetProfileToggle />
           {/* Only rendered while it still does something. Outside the 30-day
               window there is no row to update and no chip to hide, and a toggle
               that silently changes nothing is worse than no toggle. */}
@@ -3262,6 +3275,36 @@ function FreeAccessListSection() {
   );
 }
 
+/** Your stream pet on your profile. Only once a pet has hatched. */
+function StreamPetProfileToggle() {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const { data, isLoading } = useQuery({ queryKey: ['my-stream-pet'], queryFn: getMyPet, staleTime: 30_000 });
+  const pet = data?.pet ?? null;
+  const save = useMutation({
+    mutationFn: (show: boolean) => saveMyPet({ showOnProfile: show }),
+    onSuccess: (next) => {
+      if (next) qc.setQueryData(['my-stream-pet'], (prev: typeof data) => ({ feeders: prev?.feeders ?? [], pet: next }));
+      void qc.invalidateQueries({ queryKey: ['creator-pet'] });
+      toast.success(next?.showOnProfile === false ? t('profileCards.hidden') : t('profileCards.shown'));
+    },
+    onError: () => toast.error(t('streamPet.errors.failed')),
+  });
+  if (!pet) return null;
+  return (
+    <SettingToggle
+      key={String(pet.showOnProfile)}
+      icon={PawPrint}
+      anchor="show-stream-pet"
+      title={t('profileCards.pet')}
+      description={t('profileCards.petHint')}
+      defaultChecked={pet.showOnProfile}
+      onCheckedChange={(checked) => save.mutate(checked)}
+      disabled={save.isPending || isLoading}
+    />
+  );
+}
+
 function SettingToggle({
   icon: Icon, 
   title, 
@@ -3769,7 +3812,16 @@ function AssetsSettings() {
   const isGasSponsored = connectionSource === 'web3auth';
   // Was hardcoded to 0, so this row read "0" for everyone no matter what they
   // held. Same hook as the wallet page, so the two always agree.
-  const { total: coinBalance, isLoading: balanceLoading } = useDhbHoldings();
+  const { total: chainBalance, isLoading: chainLoading } = useDhbHoldings();
+  // With app tokens on, the wallet page's figure is the in-app balance plus
+  // in-app staked (tips land there, not on chain). Read the same thing here,
+  // or this row lags every tip (Requests 378b4de2).
+  const appTokensOn = useAppTokensEnabled();
+  const { data: appTokens, isLoading: appLoading } = useAppTokens(appTokensOn);
+  const coinBalance = appTokensOn
+    ? Number(appTokens?.balance ?? 0) + Number(appTokens?.staked ?? 0)
+    : chainBalance;
+  const balanceLoading = appTokensOn ? appLoading : chainLoading;
 
   const truncatedAddress = walletAddress 
     ? `${walletAddress.slice(0, 6)}...${walletAddress.slice(-4)}`

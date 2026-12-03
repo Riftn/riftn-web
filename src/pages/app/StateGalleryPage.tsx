@@ -3643,7 +3643,7 @@ function StreamPetGallery() {
           <PetCard pet={{ ...GALLERY_PET, streamingNow: false }} />
         </div>
         <div data-stream-pet-profile-asleep>
-          <PetCard pet={{ ...GALLERY_PET, name: 'Pip', color: 'coral', stage: 'kid', stageIndex: 2, food: 30, stageFood: 12, nextStageFood: 60, progress: 18 / 48, mood: 'asleep', streamingNow: false, sleepsAt: null, requestFoodToday: 0, requestsWaiting: 1, postMealToday: false }} own />
+          <PetCard pet={{ ...GALLERY_PET, name: 'Pip', color: 'coral', stage: 'kid', stageIndex: 2, food: 30, stageFood: 12, nextStageFood: 60, progress: 18 / 48, mood: 'asleep', streamingNow: false, sleepsAt: null, requestFoodToday: 0, requestsWaiting: 1, postMealToday: false }} own onHide={() => {}} />
         </div>
       </div>
       <AuthContext.Provider value={GALLERY_POINTS_AUTH}>

@@ -10,6 +10,7 @@ import { parseDefaultProfileTab } from '@/components/app/profile/ProfileConstant
 import { getAiScrapingPreference, mergeAiScrapingPreference, type AiScrapingPreference } from '@/lib/ai-scraping';
 import { getShowOnline, mergeShowOnline } from '@/lib/online-presence';
 import { getShowLastSeen, mergeShowLastSeen } from '@/lib/last-seen';
+import { STREAMER_LEVEL_VISIBILITY_KEY, streamerLevelShown } from '@/lib/profile-cards';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { PROFILE_VIEW_DEFAULT_KEY, PROFILE_VIEW_READER_KEY, parseProfileViewDefault, parseProfileViewReaderPref, type ProfileViewMode, type ProfileViewReaderPref } from '@/lib/profile-view-mode';
 
@@ -125,6 +126,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
       show_following_list?: boolean;
       show_follower_counts?: boolean;
       show_likes?: boolean;
+      show_streamer_level?: boolean;
     }) => {
       let listUpdates: Record<string, string> = {};
       if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
@@ -199,6 +201,9 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
       if (updates.show_likes !== undefined) {
         customsUpdates[LIKES_VISIBILITY_KEY] = updates.show_likes ? 'public' : 'private';
       }
+      if (updates.show_streamer_level !== undefined) {
+        customsUpdates[STREAMER_LEVEL_VISIBILITY_KEY] = updates.show_streamer_level ? 'shown' : 'hidden';
+      }
 
       let mergedCustoms: Record<string, string> | undefined;
       if (Object.keys(customsUpdates).length > 0) {
@@ -250,6 +255,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
     show_following_list?: boolean;
     show_follower_counts?: boolean;
     show_likes?: boolean;
+    show_streamer_level?: boolean;
   }) => {
     updateMutation.mutate(updates);
   };
@@ -268,6 +274,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
     showFollowersList,
     showFollowingList,
     showLikes: likesArePublic(customs as Record<string, unknown> | undefined),
+    showStreamerLevel: streamerLevelShown(customs as Record<string, unknown> | undefined),
     defaultPostVisibility: (customs?.defaultPostVisibility as 'public' | 'private') ?? 'public',
     defaultProfileTab: parseDefaultProfileTab(customs?.defaultProfileTab),
     defaultProfileView: parseProfileViewDefault(savedDefaultView),
