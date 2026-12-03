@@ -812,7 +812,7 @@ function AppContent() {
           <Route path="/arcade/playcoins" element={<Navigate to="/app/playcoins" replace />} />
           <Route path="/playcoins" element={<Navigate to="/app/playcoins" replace />} />
           <Route path="/week" element={<Navigate to="/app/week" replace />} />
-          <Route path="/activity" element={<Navigate to="/fractions?tab=activity" replace />} />
+          <Route path="/activity" element={<Navigate to="/fractions?tab=activity&scope=all" replace />} />
           <Route path="/arcade/playcoins/:symbol" element={<Suspense fallback={<PageLoader />}><ArcadePlayCoinPage /></Suspense>} />
           <Route path="/arcade/gratitude" element={<Suspense fallback={<PageLoader />}><ArcadeGratitudePage /></Suspense>} />
           <Route path="/arcade/spend" element={<Suspense fallback={<PageLoader />}><ArcadeSpendPage /></Suspense>} />
@@ -928,8 +928,8 @@ function AppContent() {
               <Route path="events/:eventNumber" element={<Suspense fallback={<PageLoader />}><EventPage /></Suspense>} />
               <Route path="communities" element={null} />
               <Route path="fractions" element={null} />
-              {/* Menu row: the Fractions Activity part as its own stop. */}
-              <Route path="activity" element={<Navigate to="/fractions?tab=activity" replace />} />
+              {/* Menu Activity includes payments alongside NFT and fraction trades. */}
+              <Route path="activity" element={<Navigate to="/fractions?tab=activity&scope=all" replace />} />
               <Route path="stores" element={null} />
               <Route path="stores/:storeId" element={<Suspense fallback={<PageLoader />}><StoreDetailPage /></Suspense>} />
               <Route path="usernames" element={null} />

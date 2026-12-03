@@ -10,17 +10,20 @@ import { useTranslation } from 'react-i18next';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { Activity } from 'lucide-react';
 import { useRecentTrades } from '@/hooks/use-fraction-marketplace';
-import { useMarketActivity } from '@/hooks/use-market-activity';
+import { MARKET_ACTIVITY_PAGE, useMarketActivity } from '@/hooks/use-market-activity';
 import { ActivityRow, ActivityRowSkeleton, type ActivityNftTarget } from './ActivityFeed';
 import { KitButton } from '@/components/app/page-kit/PageKit';
 import { AppState } from '@/components/app/AppState';
 import { useTokenPrices } from '@/hooks/use-token-prices';
 import { formatCount } from '@/lib/format-count';
 
-export function ActivityTab({ onOpenNft }: { onOpenNft?: (n: ActivityNftTarget) => void }) {
+export function ActivityTab({ onOpenNft, includePayments }: {
+  onOpenNft?: (n: ActivityNftTarget) => void;
+  includePayments: boolean;
+}) {
   const { t } = useTranslation();
   const { data: trades = [] } = useRecentTrades(40);
-  const feed = useMarketActivity();
+  const feed = useMarketActivity(MARKET_ACTIVITY_PAGE, includePayments);
   const events = feed.data?.pages.flatMap((p) => p.items) ?? [];
   const { data: prices } = useTokenPrices();
   const dhbUsd = prices?.DHB ?? 0;
