@@ -42,5 +42,6 @@ export function usePostHeart() {
 export function useHeartTap(held: PostReaction | null, liked: boolean, disliked: boolean): 'love' | 'like' | null {
   const preferred = usePostHeart();
   if (!preferred || disliked || (held && held !== 'like' && held !== 'love')) return null;
-  return held ?? (liked ? 'like' : 'love');
+  if (held === 'like' || held === 'love') return held;
+  return liked ? 'like' : 'love';
 }
