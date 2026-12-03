@@ -176,9 +176,18 @@
   grid-template-columns: minmax(0, 1fr) minmax(5rem, 34%);
 }
 :root[data-colourful] [data-room-info] { grid-area: 1 / 1; }
-:root[data-colourful] [data-room-art] { grid-area: 1 / 2 / 3 / 3; align-self: center; }
-:root[data-colourful] [data-room-meta] { grid-area: 2 / 1; }
-:root[data-colourful] [data-room-audience] { grid-area: 3 / 1 / 4 / -1; }
+:root[data-colourful] [data-room-art] { grid-area: 1 / 2; align-self: center; }
+:root[data-colourful] [data-room-info] [data-stage-live-chip] {
+  background: #c71942;
+  color: white;
+  border-radius: 999px;
+  margin-bottom: 4px;
+  padding: 2px 8px;
+  font-size: 11px;
+  line-height: 16px;
+}
+:root[data-colourful] [data-room-info] [data-stage-live-chip][data-radio] { background: #036797; }
+:root[data-colourful] [data-room-audience] { grid-area: 2 / 1 / 3 / -1; }
 :root[data-colourful] [data-room-actions] {
   grid-column: 1 / -1;
   flex-direction: row;
