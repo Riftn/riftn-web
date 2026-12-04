@@ -18,7 +18,7 @@ import { dblClickReply } from '@/lib/dblclick-reply';
 import Sparkles from "@/components/ui/cut-icons/assistant";
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { renderTextWithLinks } from '../TranslatableText';
+import { renderTextWithLinks, useTranslation as useTextTranslation } from '../TranslatableText';
 import { Link } from 'react-router-dom';
 import { ASSISTANT_AVATAR as assistantAvatar } from '@/lib/assistant';
 import { ASSISTANT_PROFILE_PATH } from '@/lib/profile-path';
@@ -43,6 +43,7 @@ const formatDate = (date: Date) => {
 
 export function AssistantReplyCard({ rowId, content, timestamp, replyToName, onReplyPress, onReply }: AssistantReplyCardProps) {
   const { t: _copy } = _useCopy();
+  const translation = useTextTranslation(content, 'chat');
   const rowRef = useRef<HTMLDivElement>(null);
   useSwipeReply(rowRef, onReply);
   const ReplyTag = onReplyPress ? 'button' : 'div';
@@ -96,12 +97,20 @@ export function AssistantReplyCard({ rowId, content, timestamp, replyToName, onR
 
         <div>
           <p className="text-zinc-300 text-sm break-words whitespace-pre-wrap">
-            {renderTextWithLinks(content)}
+            {renderTextWithLinks(translation.isTranslated ? translation.translatedText : content)}
           </p>
           <div className="flex items-center gap-1.5 mt-0.5">
             <span className="text-zinc-500 text-[10px] whitespace-nowrap">
               {formatDate(timestamp)} {formatMessageTime(timestamp)}
             </span>
+            {!translation.isTooShort && content.trim() && (
+              <button type="button" disabled={translation.isLoading}
+                className="text-[11px] font-medium text-zinc-400 hover:text-white"
+                onClick={translation.isTranslated ? translation.handleShowOriginal : () => void translation.handleTranslate()}>
+                {translation.isTranslated ? _copy('common.showOriginal') : _copy('chatHold.translate', { defaultValue: 'Translate' })}
+              </button>
+            )}
+            {translation.error && <span role="status" className="text-[11px] text-zinc-400">{translation.error}</span>}
           </div>
         </div>
       </div>
