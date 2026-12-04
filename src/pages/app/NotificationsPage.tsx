@@ -23,6 +23,7 @@ import { notificationHasComment } from '@/lib/notification-comment';
 import { NotificationRequestCard } from '@/components/app/notifications/NotificationRequestCard';
 import { notificationHasRequestCard } from '@/lib/notification-request';
 import { useFollow } from '@/hooks/use-follow';
+import { useFollowStatus } from '@/hooks/use-follow-status';
 import { AtSign, Heart, Loader2, AlertTriangle, Zap, Star, ShoppingBag, PieChart, Scale, Siren, Award, ChevronDown, Sparkles, Filter as FilterIcon } from "lucide-react";
 import MessageSquareText from "@/components/ui/cut-icons/messages";
 import Users from "@/components/ui/cut-icons/communities";
@@ -1236,6 +1237,36 @@ function announcementTarget(notification: DeHubNotification): AnnouncementTarget
   return { kind: 'external', url: url.href };
 }
 
+// Notification snapshots can outlive a profile visit. Only single-actor follow
+// rows need the viewer's batched relationship check and optimistic updates.
+function NotificationFollowBack({ address, notification, onEngaged }: {
+  address: string;
+  notification: DeHubNotification;
+  onEngaged: () => void;
+}) {
+  const { t } = useTranslation();
+  const { isFollowing: override, toggleFollow } = useFollow(address);
+  const { data: status, isLoading } = useFollowStatus(address);
+  const following = override ?? status?.isFollowing ?? notification.actor?.isFollowing;
+  const requested = status?.isFollowRequestPending ?? notification.actor?.isFollowRequestPending;
+  if (following || requested || (isLoading && override === undefined)) return null;
+
+  return (
+    <button
+      type="button"
+      onClick={(event) => {
+        event.stopPropagation();
+        onEngaged();
+        void toggleFollow(false, { name: notification.actor?.username || notification.actorUsername });
+      }}
+      data-feed-pill="primary"
+      className="mt-2.5 h-[30px] px-3.5 rounded-full text-[13px] font-semibold flex items-center gap-1 transition-opacity"
+    >
+      <UserPlus className="w-3 h-3" />{t('follow.followBack', { defaultValue: 'Follow back' })}
+    </button>
+  );
+}
+
 // Memoized: the page stays mounted forever (PersistentPageCache), so any parent
 // re-render used to re-run every row's per-render work (canonical-actor
 // building, date formatting). All props are kept referentially stable in the
@@ -1447,18 +1478,14 @@ export const NotificationItem = memo(function NotificationItem({
   const compactThumbnail = directThumbnail ? cdnImage(directThumbnail, { width: thumbnailWidth }) : postThumbnail;
   const [failedThumbnail, setFailedThumbnail] = useState<string>();
 
-  // Follow back, right on the row. A follow row names one person; the shared
-  // override keeps this pill in step with every other Follow button.
   const followActor = notification.actor?.address || notification.actorAddress;
-  const { isFollowing: followOverride, toggleFollow } = useFollow(followActor);
-  const followsActor = followOverride ?? !!notification.actor?.isFollowing;
   const showFollowBack =
     (notification.type as string) === 'following' &&
+    !isFollowRequest &&
     !isBackendAggregatedMultiActor &&
     bundle.bundleType === 'single' &&
     !!followActor &&
-    followActor.toLowerCase() !== walletAddress?.toLowerCase() &&
-    !notification.actor?.isFollowRequestPending;
+    followActor.toLowerCase() !== walletAddress?.toLowerCase();
   // A live row is a door: Watch goes straight in.
   const watchLink = (notification.type as string) === 'livestream_start' && notification.tokenId
     ? `/app/post/${notification.tokenId}`
@@ -1851,34 +1878,18 @@ export const NotificationItem = memo(function NotificationItem({
           </Link>
         )}
 
-        {(showFollowBack || watchLink) && (
-          <div className="flex items-center gap-2 mt-2.5" onClick={(e) => e.stopPropagation()}>
-            {showFollowBack && (
-              <button
-                type="button"
-                onClick={() => {
-                  markEngaged();
-                  void toggleFollow(followsActor, { name: notification.actor?.username || notification.actorUsername });
-                }}
-                data-feed-pill={followsActor ? 'ghost' : 'primary'}
-                className={`h-[30px] px-3.5 rounded-full text-[13px] font-semibold flex items-center gap-1 transition-opacity ${followsActor ? 'border border-white/20 text-white' : ''}`}
-              >
-                {followsActor
-                  ? <><Check className="w-3 h-3" />{t('follow.following', { defaultValue: 'Following' })}</>
-                  : <><UserPlus className="w-3 h-3" />{t('follow.followBack', { defaultValue: 'Follow back' })}</>}
-              </button>
-            )}
-            {watchLink && (
-              <button
-                type="button"
-                onClick={() => { markEngaged(); navigate(watchLink); }}
-                data-feed-pill="primary"
-                className="h-[30px] px-3.5 rounded-full text-[13px] font-semibold flex items-center gap-1 transition-opacity"
-              >
-                <Radio className="w-3 h-3" />{t('copy.42f3cc7b5f71', { defaultValue: 'Watch now' })}
-              </button>
-            )}
-          </div>
+        {showFollowBack && followActor && (
+          <NotificationFollowBack address={followActor} notification={notification} onEngaged={markEngaged} />
+        )}
+        {watchLink && (
+          <button
+            type="button"
+            onClick={(event) => { event.stopPropagation(); markEngaged(); navigate(watchLink); }}
+            data-feed-pill="primary"
+            className="mt-2.5 h-[30px] px-3.5 rounded-full text-[13px] font-semibold flex items-center gap-1 transition-opacity"
+          >
+            <Radio className="w-3 h-3" />{t('copy.42f3cc7b5f71', { defaultValue: 'Watch now' })}
+          </button>
         )}
 
         {/* Show individual actor names below backend-aggregated follows */}
