@@ -98,6 +98,27 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   const { attachedSound, selectSound, clearSound } = usePostSound();
   const [categoryDrawerOpen, setCategoryDrawerOpen] = useState(false);
   const [taggerOpen, setTaggerOpen] = useState(false);
+  const renderingImage = useRef(false);
+  const draftRevision = useRef(0);
+  useEffect(() => {
+    return () => { draftRevision.current++; };
+  }, [isOpen, state.text, state.media, state.liveMode, state.poll, state.quiz, articleMode]);
+  async function attachTextImage() {
+    if (renderingImage.current) return;
+    renderingImage.current = true;
+    const revision = draftRevision.current;
+    try {
+      const { makeTextPostImage } = await import('./lib/text-post-image');
+      const file = await makeTextPostImage(state.text);
+      if (revision !== draftRevision.current) return;
+      if (file) await actions.addImageFiles([file]);
+      else toast.error(_copy('upload.textImageTooLong', { defaultValue: 'Shorten the text to fit it on one image.' }));
+    } catch {
+      if (revision === draftRevision.current) toast.error(_copy('upload.textImageFailed', { defaultValue: 'Could not create the image. Your draft is saved.' }));
+    } finally {
+      renderingImage.current = false;
+    }
+  }
   const [paintingOpen, setPaintingOpen] = useState(false);
   const [freeImagesTarget, setFreeImagesTarget] = useState<'post' | 'article-cover' | null>(null);
   const articleFreeImagesButton = useRef<HTMLButtonElement | null>(null);
@@ -608,6 +629,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         tagCount={state.photoTags.length}
         onToggleComic={isQuoting ? undefined : () => (comicMode ? exitComicMode() : selectComicMode())}
         isComic={comicMode}
+        onTextImage={state.text.trim() && !state.media.length && !state.liveMode && !state.poll && !state.quiz && !articleMode && !state.isPosting ? attachTextImage : undefined}
         onOpenPainting={isQuoting ? undefined : () => setPaintingOpen(true)}
         onOpenFreeImages={() => setFreeImagesTarget('post')}
         onToggleContentWarning={() => actions.setContentWarning(state.contentWarning === null ? '' : null)}
