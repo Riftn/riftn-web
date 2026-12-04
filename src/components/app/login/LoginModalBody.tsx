@@ -827,7 +827,7 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
         )}
         <span>{createWithPasskey ? t('loginModal.passkeyCreate', 'Create a new account') : t('loginModal.passkeySignIn', 'Sign in with Bio')}</span>
       </Button>
-      {passkeyUnknown ? (
+      {!createWithPasskey ? (
         <Button
           variant="outline"
           disabled={isConnecting}
@@ -842,17 +842,17 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
         </Button>
       ) : (
         <Button
-          onClick={() => handlePasskey(createWithPasskey ? 'signin' : 'signup')}
+          onClick={() => handlePasskey('signin')}
           disabled={isConnecting}
           variant="outline"
           className="w-full h-12 bg-transparent hover:bg-white/5 text-white rounded-xl flex items-center justify-center gap-3 border-white/10"
         >
-          {activeProvider === (createWithPasskey ? 'passkey-signin' : 'passkey-signup') ? (
+          {activeProvider === 'passkey-signin' ? (
             <Loader2 className="w-5 h-5 animate-spin" />
           ) : (
             <Fingerprint className="w-5 h-5" />
           )}
-          <span>{createWithPasskey ? t('loginModal.passkeySignIn', 'Sign in with Bio') : t('loginModal.passkeyCreate', 'Create a new account')}</span>
+          <span>{t('loginModal.passkeySignIn', 'Sign in with Bio')}</span>
         </Button>
       )}
       {passkeyError && (
