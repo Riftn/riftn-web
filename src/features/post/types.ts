@@ -191,7 +191,7 @@ export interface PostFormActions {
   handleTranslateDraft: (lang: string) => Promise<void>;
   undoTranslateDraft: () => void;
   insertFormatting: (format: 'bold' | 'italic' | 'mention') => void;
-  handlePost: (extra?: { soundtrackTag?: string; articleBody?: string; articleImage?: File; socialImage?: File }) => void;
+  handlePost: (extra?: { allowLyricSongs?: boolean; lyricSong?: boolean; soundtrackTag?: string; articleBody?: string; articleImage?: File; socialImage?: File }) => void;
   /** Give up on the wallet and publish the post off-chain. */
   abandonMint: () => void;
   resetForm: () => void;

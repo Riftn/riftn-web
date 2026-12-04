@@ -1637,7 +1637,7 @@ export function usePostForm(
     }
   }, []);
 
-  const handlePost = useCallback(async (extra?: { soundtrackTag?: string; articleBody?: string; articleImage?: File; socialImage?: File }) => {
+  const handlePost = useCallback(async (extra?: { allowLyricSongs?: boolean; lyricSong?: boolean; soundtrackTag?: string; articleBody?: string; articleImage?: File; socialImage?: File }) => {
     if (isPosting) return;
     if (playlistUpload && (!hasAudio || hasVideo || hasImage || liveMode || visibility !== 'public' || extra?.articleBody)) {
       toast.error(_copy('bookmarks.playlist.audioRequired', { defaultValue: 'Choose a public audio post for this playlist.' }));
@@ -1832,6 +1832,14 @@ export function usePostForm(
       }
 
       const { streamInfo, subscriberPlanIds } = access;
+      if (extra?.allowLyricSongs && postType === 'feed-simple' && !isQuoting && !extra.articleBody
+        && !isSubscribersOnly && !isTokenGated && !isPPV && !user?.isPrivate
+        && visibility === 'public' && quotePolicy === 'public' && text.trim()) {
+        Object.assign(streamInfo, { allowLyricSongs: true });
+      }
+      if (extra?.lyricSong && postType === 'feed-audio' && quotedPost?.streamInfo?.allowLyricSongs) {
+        Object.assign(streamInfo, { lyricSong: true });
+      }
       const previewSeconds = parsePpvPreviewSeconds(ppvPreviewSeconds);
       if (canConfigurePpvPreview && streamInfo.isPayPerView && previewSeconds) {
         streamInfo.payPerViewPreviewSeconds = previewSeconds;
@@ -2112,6 +2120,9 @@ export function usePostForm(
        * retry and deduplicate nothing.
        */
       const attemptSignature = [
+        extra?.allowLyricSongs ? 'lyrics' : '',
+        extra?.lyricSong ? 'song' : '',
+        quotedPost?.tokenId ?? '',
         postType,
         chainId,
         submittedTitle,

@@ -94,6 +94,8 @@ interface PostAccessTogglesProps {
   isMature: boolean;
   setIsMature: (value: boolean) => void;
   /** Who may quote the post. The row is left out where this is not passed (a live stream). */
+  allowLyricSongs?: boolean;
+  setAllowLyricSongs?: (value: boolean) => void;
   quotePolicy?: QuotePolicy;
   setQuotePolicy?: (value: QuotePolicy) => void;
   /** Who may stitch this video; null follows the account setting. Only passed for video posts. */
@@ -185,6 +187,8 @@ export function PostAccessToggles({
   setShowTitle,
   isMature,
   setIsMature,
+  allowLyricSongs,
+  setAllowLyricSongs,
   quotePolicy = 'public',
   setQuotePolicy,
   stitchPolicy = null,
@@ -798,6 +802,17 @@ export function PostAccessToggles({
           />
         )}
 
+        {setAllowLyricSongs && (
+          <label className="flex items-center justify-between gap-3 py-1 cursor-pointer">
+            <span className="text-sm text-white">
+              {t('lyricSongs.label', { defaultValue: 'Lyrics' })}
+              <span className="block text-xs text-white/65">
+                {t('lyricSongs.allow', { defaultValue: 'Allow others to make and post AI songs with these words, crediting you.' })}
+              </span>
+            </span>
+            <Switch checked={allowLyricSongs} onCheckedChange={setAllowLyricSongs} className="data-[state=checked]:bg-white scale-75" />
+          </label>
+        )}
         {setQuotePolicy && visibility === 'public' && (
           <ChoiceRow
             icon={<Quote className="w-4 h-4 text-white shrink-0" />}

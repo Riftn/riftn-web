@@ -16,6 +16,7 @@ import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
 import { useState, memo, useEffect, useCallback, useRef, lazy, Suspense, type ReactNode } from 'react';
 import { DhbAmount } from '@/components/app/DhbAmount';
 import { useAutoOpenComments } from '@/hooks/use-auto-open-comments';
+import { LyricSongs } from './LyricSongs';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Globe, UserCheck, BarChart2, Star } from "lucide-react";
@@ -874,6 +875,14 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
           )
         ) : null}
         </>
+        )}
+
+        {post.allowLyricSongs && (post.visibility ?? 'public') === 'public'
+          && (post.quotePolicy ?? 'public') === 'public' && !post.isLocked && !post.subscriberPlans?.length && (
+          <LyricSongs tokenId={post.id} viewer={walletAddress} onMakeSong={() => {
+            if (!walletAddress) { openLoginModal(); return; }
+            navigate(`/app/assistant#preset=song&lyricsPost=${post.id}`);
+          }} />
         )}
 
         {/* Quoted post embed (Twitter-style) */}
