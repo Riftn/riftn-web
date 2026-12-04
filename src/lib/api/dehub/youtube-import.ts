@@ -64,7 +64,8 @@ export async function importFromYoutube(
 
 export interface YoutubeImportStatusResponse {
   jobId: string | number;
-  state: 'waiting' | 'active' | 'completed' | 'failed' | 'delayed' | 'paused';
+  state: 'waiting' | 'active' | 'completed' | 'failed' | 'delayed' | 'paused' | 'cancelled';
+  canCancel?: boolean;
   /** The link that was pasted. */
   url?: string;
   /** Which of the supported sources it came from — `youtube`, `tiktok`, … */
@@ -104,6 +105,13 @@ export interface YoutubeImportStatusResponse {
     [key: string]: unknown;
   };
   failedReason?: string;
+}
+
+export async function cancelYoutubeImport(jobId: string | number): Promise<void> {
+  await apiCall(`/api/youtube_import/${encodeURIComponent(String(jobId))}/cancel`, {
+    method: 'POST',
+    requiresAuth: true,
+  });
 }
 
 export async function getYoutubeImportStatus(
