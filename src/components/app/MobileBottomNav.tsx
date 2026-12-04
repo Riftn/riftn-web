@@ -4,7 +4,6 @@ import { getFeedSearchState, parkFeedSearch } from '@/lib/feed-search';
 import Film from "@/components/ui/cut-icons/editor";
 import Wand2 from "@/components/ui/cut-icons/prompt";
 import Zap from "@/components/ui/cut-icons/superpowers";
-import Scroll from "@/components/ui/cut-icons/glossary";
 import { useTranslation as _useCopy } from 'react-i18next';
 import React, { Suspense, useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { StageNavChip } from './spaces/StageNavChip';
@@ -149,7 +148,6 @@ const SCROLL_NAV_ITEMS = [
   { icon: BookOpen, label: 'Docs', path: '/docs' },
   { icon: FileText, label: 'Blog', path: '/docs/blog' },
   { icon: Briefcase, label: 'Careers', path: '/app/jobs' },
-  { icon: Scroll, label: 'Glossary', path: '/app/glossary' },
   { icon: Wand2, label: 'Prompt', path: '/prompt' },
   { icon: Users, label: 'Communities', path: '/app/communities' },
 ] satisfies MobileNavItem[];
