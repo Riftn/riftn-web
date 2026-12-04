@@ -54,6 +54,8 @@ interface PostModalProps {
   isOpen: boolean;
   onClose: () => void;
   initialFiles?: FileList | null;
+  /** One reviewed audio file in a profile playlist upload. */
+  playlistDraftKey?: string;
   onFilesProcessed?: () => void;
   initialText?: string;
   initialCategory?: string;
@@ -741,6 +743,7 @@ function PostModalForAccount({ isOpen, onClose, initialFiles, onFilesProcessed, 
 export function PostModal(props: PostModalProps) {
   const draftScope = props.quotedPost
     ? `post:quote:${props.quotedPost.tokenId}`
+    : props.playlistDraftKey ? `post:playlist:${props.playlistDraftKey}`
     : props.initialText ? `post:share:${props.initialText}` : 'post:new';
   const accountKey = useAccountDraftKey(draftScope);
   return <PostModalForAccount key={accountKey ?? 'guest'} {...props} draftScope={draftScope} />;
