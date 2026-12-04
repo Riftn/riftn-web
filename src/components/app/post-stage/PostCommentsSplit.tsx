@@ -145,7 +145,8 @@ export function PostCommentsSplit({ onClose, children, closeOnTapAbove = false }
       <motion.div
         data-comments-split-handle
         style={{ touchAction: 'none' }}
-        onPanEnd={(_, info) => {
+        onPanEnd={(event, info) => {
+          if ('pointerType' in event && event.pointerType === 'touch') return;
           if (info.offset.y > 60 || info.velocity.y > 500) onClose();
         }}
       >

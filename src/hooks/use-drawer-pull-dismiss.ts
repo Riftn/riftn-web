@@ -11,7 +11,7 @@ function scrolled(target: Element, root: HTMLElement) {
 }
 
 /** Follow a downward touch from the top of a list, including a touch on a row. */
-export function useDrawerPullDismiss<T extends HTMLElement>(onClose: (() => void) | null) {
+export function useDrawerPullDismiss<T extends HTMLElement>(onClose: (() => void) | null, surface: 'drawer' | 'comments' = 'drawer') {
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   const enabled = !!onClose;
@@ -21,7 +21,12 @@ export function useDrawerPullDismiss<T extends HTMLElement>(onClose: (() => void
     detach.current?.();
     detach.current = null;
     if (!root || !enabled) return;
-    const sheet = root.closest<HTMLElement>('[data-vaul-drawer]');
+    // Split comments animate transform through Framer Motion, so compose
+    // their finger offset with that motion using the individual translate.
+    const comments = surface === 'comments';
+    const sheet = comments ? root : root.closest<HTMLElement>('[data-vaul-drawer]');
+    const property = comments ? 'translate' : 'transform';
+    const position = (y: number) => comments ? `0 ${y}px` : `translate3d(0, ${y}px, 0)`;
     if (!sheet) return;
     let start: { x: number; y: number; origin: Element } | null = null;
     let dragging = false;
@@ -40,12 +45,12 @@ export function useDrawerPullDismiss<T extends HTMLElement>(onClose: (() => void
       if (!recovering) return;
       recovering = false;
       sheet.style.transition = transition;
-      sheet.style.transform = transform;
+      sheet.style[property] = transform;
     };
     const settle = () => {
       recovering = true;
-      sheet.style.transition = 'transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1)';
-      sheet.style.transform = transform || 'translate3d(0, 0, 0)';
+      sheet.style.transition = `${property} 220ms cubic-bezier(0.2, 0.8, 0.2, 1)`;
+      sheet.style[property] = transform || position(0);
       restoreTimer = window.setTimeout(restore, 240);
     };
     const cancel = () => {
@@ -72,9 +77,10 @@ export function useDrawerPullDismiss<T extends HTMLElement>(onClose: (() => void
       }
       const target = event.target;
       if (event.touches.length !== 1 || !(target instanceof Element) ||
-          target.closest('[data-vaul-drawer]') !== sheet || target.closest(CONTROL)) return;
+          (!comments && target.closest('[data-vaul-drawer]') !== sheet) || target.closest(CONTROL) ||
+          (comments && target.closest('button, a'))) return;
       const reserved = target.closest('[data-vaul-no-drag]');
-      if (reserved && reserved !== root && !reserved.hasAttribute('data-drawer-pull')) return;
+      if (reserved && root.contains(reserved) && reserved !== root && !reserved.hasAttribute('data-drawer-pull')) return;
       if (scrolled(target, root)) return;
       const touch = event.touches[0];
       start = { x: touch.clientX, y: touch.clientY, origin: target };
@@ -95,14 +101,16 @@ export function useDrawerPullDismiss<T extends HTMLElement>(onClose: (() => void
             start.origin.closest(CONTROL) || scrolled(start.origin, root)) return cancel();
         if (recovering) {
           // Take over an interrupted return at its current visual position.
-          const current = getComputedStyle(sheet).transform;
-          if (current && current !== 'none' && typeof DOMMatrixReadOnly !== 'undefined') {
+          const current = getComputedStyle(sheet)[property];
+          if (comments) {
+            start.y -= parseFloat(current.split(' ')[1]) || 0;
+          } else if (current && current !== 'none' && typeof DOMMatrixReadOnly !== 'undefined') {
             start.y -= Math.max(0, new DOMMatrixReadOnly(current).m42);
           }
           restore();
         }
         transition = sheet.style.transition;
-        transform = sheet.style.transform;
+        transform = sheet.style[property];
         sheet.style.transition = 'none';
         dragging = true;
       }
@@ -114,11 +122,18 @@ export function useDrawerPullDismiss<T extends HTMLElement>(onClose: (() => void
       }
       lastTime = event.timeStamp;
       lastY = touch.clientY;
-      sheet.style.transform = `translate3d(0, ${Math.max(0, lastY - start.y)}px, 0)`;
+      sheet.style[property] = position(Math.max(0, lastY - start.y));
     };
 
     const onEnd = (event: TouchEvent) => {
-      if (!start || !dragging) return cancel();
+      if (!start) return;
+      if (!dragging) {
+        const end = event.changedTouches?.[0];
+        if (comments && end && end.clientY - start.y > Math.max(60, Math.abs(end.clientX - start.x) * 1.5)) {
+          closeRef.current?.();
+        }
+        return cancel();
+      }
       const distance = lastY - start.y;
       const velocity = event.timeStamp - lastTime > 65 ? 0 : speed;
       dragging = false;
@@ -126,7 +141,11 @@ export function useDrawerPullDismiss<T extends HTMLElement>(onClose: (() => void
       // Suppress the synthesized click, but allow a new tap immediately.
       root.addEventListener('click', swallow, { capture: true, once: true });
       clickTimer = window.setTimeout(allowClick, 350);
-      if (velocity > -0.5 && (distance >= 76 || (distance >= 24 && velocity >= 0.55))) {
+      if (velocity > -0.5 && (distance >= (comments ? 60 : 76) || (distance >= 24 && velocity >= 0.55))) {
+        if (comments) {
+          closeRef.current?.();
+          return;
+        }
         requestedClose = true;
         closeRef.current?.();
         // A controlled owner may ask for confirmation and keep the sheet up.
@@ -152,5 +171,5 @@ export function useDrawerPullDismiss<T extends HTMLElement>(onClose: (() => void
       if (dragging || requestedClose) recovering = true;
       restore();
     };
-  }, [enabled]);
+  }, [enabled, surface]);
 }

@@ -2716,7 +2716,8 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
                 <motion.div
                   className="relative h-5 flex items-center justify-center flex-shrink-0 cursor-grab active:cursor-grabbing"
                   style={{ touchAction: 'none' }}
-                  onPanEnd={(_, info) => {
+                  onPanEnd={(event, info) => {
+                    if ('pointerType' in event && event.pointerType === 'touch') return;
                     if (info.offset.y > 60 || info.velocity.y > 500) setShowComments(false);
                   }}
                 >
