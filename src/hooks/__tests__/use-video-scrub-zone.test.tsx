@@ -14,6 +14,7 @@ function setup(expanded = false) {
     <div data-testid="post" ref={eventRef} onClick={openPost} {...(expanded ? handlers : {})}>
     <div data-testid="media" ref={mediaRef} {...(expanded ? {} : handlers)}>
       <div data-video-controls><button onClick={event => { event.stopPropagation(); buttonPress(); }}>Play</button></div>
+      <div data-volume-hover><div role="slider"><span data-testid="volume-thumb" /></div></div>
       <div data-testid="strip" />
       <div data-testid="track" data-scrub-track />
       <div data-audio-style-picker><button>Preset</button></div>
@@ -101,6 +102,22 @@ describe('video scrub priority', () => {
     expect(s.onFinish).toHaveBeenCalledTimes(1);
     expect(s.onCancel).not.toHaveBeenCalled();
     expect(s.openPost).not.toHaveBeenCalled();
+  });
+
+  it.each(['mouse', 'touch'])('leaves volume drags to the slider with %s', pointerType => {
+    const s = setup(true);
+    const thumb = s.getByTestId('volume-thumb');
+    const volumeDown = vi.fn();
+    thumb.addEventListener('pointerdown', volumeDown);
+    fireEvent.touchStart(thumb, { touches: [{ clientX: 20, clientY: 80 }] });
+    expect(s.tabTouch).toHaveBeenCalledOnce();
+    s.pointer(thumb, 'pointerdown', 20, 80, pointerType);
+    s.pointer(thumb, 'pointermove', 90, 80, pointerType);
+    s.pointer(thumb, 'pointerup', 90, 80, pointerType);
+    expect(volumeDown).toHaveBeenCalledOnce();
+    expect(s.post.setPointerCapture).not.toHaveBeenCalled();
+    expect(s.onStart).not.toHaveBeenCalled();
+    expect(s.onCommit).not.toHaveBeenCalled();
   });
 
   it('leaves audio preset scrolling outside the transport scrub gesture', () => {
