@@ -53,6 +53,41 @@ describe('drawer pull dismissal', () => {
     expect(getByTestId('sheet').style.transform).toBe('translate3d(0, 0, 0)');
   });
 
+  it('returns from a cancelled pull or a second finger without closing', () => {
+    const { close, getByTestId } = setup();
+    const row = getByTestId('row');
+    const point = { clientX: 120, clientY: 80 };
+    for (const multi of [false, true]) {
+      fireEvent.touchStart(row, { touches: [point] });
+      fireEvent.touchMove(row, { touches: [{ ...point, clientY: 210 }] });
+      if (multi) fireEvent.touchStart(row, { touches: [point, point] });
+      else fireEvent.touchCancel(row);
+      fireEvent.touchEnd(row);
+      expect(getByTestId('sheet').style.transform).toBe('translate3d(0, 0, 0)');
+    }
+    expect(close).not.toHaveBeenCalled();
+  });
+
+  it('protects editors, sliders, reserved regions and the next deliberate tap', () => {
+    const { close, getByTestId } = setup();
+    const row = getByTestId('row');
+    for (const control of ['input', 'textarea', 'select', 'div']) {
+      const el = document.createElement(control);
+      if (control === 'div') el.setAttribute('role', 'slider');
+      row.appendChild(el);
+      drag(el, [[0, 120]]);
+    }
+    row.setAttribute('data-vaul-no-drag', '');
+    drag(row, [[0, 120]]);
+    row.removeAttribute('data-vaul-no-drag');
+    expect(close).not.toHaveBeenCalled();
+    drag(row, [[0, 12]]);
+    expect(fireEvent.click(row)).toBe(false);
+    fireEvent.touchStart(row, { touches: [{ clientX: 20, clientY: 20 }] });
+    fireEvent.touchEnd(row);
+    expect(fireEvent.click(row)).toBe(true);
+  });
+
   it('leaves a scrolled list, an upward swipe and a sideways swipe alone', () => {
     const { close, getByTestId } = setup();
     const list = getByTestId('list');

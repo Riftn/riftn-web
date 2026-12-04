@@ -81,7 +81,7 @@ export function GivePointsSheet({ open, onOpenChange, streamId, balance, dailyCa
             {target ? t('livePoints.give.titleTo', { name: target.name }) : t('livePoints.give.title')}
           </DrawerTitle>
         </DrawerHeader>
-        <div data-vaul-no-drag className="min-h-0 space-y-4 overflow-y-auto overscroll-contain">
+        <div data-vaul-no-drag data-drawer-pull className="min-h-0 space-y-4 overflow-y-auto overscroll-contain">
           {balance != null && (
             <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 py-2.5">
               <span className="text-xs text-zinc-400">{t('livePoints.yourPoints')}</span>

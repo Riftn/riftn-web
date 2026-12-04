@@ -2682,7 +2682,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             <DrawerTitle className="text-white flex items-center gap-2">
               <Gem className="w-5 h-5 text-white" />{_copy("copy.2ba9ebf4b84b", { defaultValue: "Send a Gift" })}</DrawerTitle>
           </DrawerHeader>
-          <div data-vaul-no-drag className="space-y-4 min-h-0 overflow-y-auto overscroll-contain">
+          <div data-vaul-no-drag data-drawer-pull className="space-y-4 min-h-0 overflow-y-auto overscroll-contain">
             {/* Balance display — gifts move real DHB, so show the real balance */}
             <div className="flex items-center justify-between bg-white/5 rounded-xl px-3 py-2.5 border border-white/10">
               <span className="text-xs text-zinc-400">{_copy("copy.dc8089593385", { defaultValue: "Your balance" })}</span>

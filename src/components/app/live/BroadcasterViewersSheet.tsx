@@ -43,7 +43,7 @@ function ViewerList({ streamId, address, live }: { streamId: string; address: st
           ))}
         </div>
       )}
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" key={`${period}:${offset}`} data-vaul-no-drag>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" key={`${period}:${offset}`} data-vaul-no-drag data-drawer-pull>
         {query.isPending ? (
           <p role="status" className="py-4 text-sm text-muted-foreground">{t('common.loading', 'Loading…')}</p>
         ) : query.isError ? (

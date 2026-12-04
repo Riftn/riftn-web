@@ -12,7 +12,7 @@ export default function TodayBarPicker({ index, onClose }: { index: number; onCl
           <DrawerTitle>{index < 0 ? t('stories.ask.prompt', "What's on today?") : t('stories.ask.appearance', 'Bar background')}</DrawerTitle>
         </DrawerHeader>
         {index >= 0 && (
-          <div className="grid grid-cols-2 gap-2 overflow-y-auto overscroll-contain p-1" data-vaul-no-drag>
+          <div className="grid grid-cols-2 gap-2 overflow-y-auto overscroll-contain p-1" data-vaul-no-drag data-drawer-pull>
             <button type="button" className="rounded-xl border border-current px-3 text-left text-sm font-semibold"
               onClick={() => { selectTodayBackground(-1); onClose(); }}>
               {t('stories.looks.none', 'Original')}

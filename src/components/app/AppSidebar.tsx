@@ -311,10 +311,9 @@ export function AppSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
 
       </div>
 
-      {/* Only the tiles scroll. No-drag, as in the app: the sheet drags from
-          its top only, so a swipe on the tiles never nudges the whole sheet
-          (which also smeared the pinned footer while it moved). */}
-      <div data-vaul-no-drag className="-mx-1 -mt-1 pt-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-2 [touch-action:pan-y]">
+      {/* A downward pull can dismiss from the top of the grid. A held tile
+          keeps its reorder gesture. */}
+      <div data-vaul-no-drag data-drawer-pull className="-mx-1 -mt-1 pt-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-2 [touch-action:pan-y]">
       {/* Navigation tiles */}
       <Suspense fallback={null}>
       <MobileMenuLayout
