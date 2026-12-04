@@ -50,7 +50,7 @@ export function useDrawerPullDismiss<T extends HTMLElement>(onClose: (() => void
     const settle = () => {
       recovering = true;
       sheet.style.transition = `${property} 220ms cubic-bezier(0.2, 0.8, 0.2, 1)`;
-      sheet.style[property] = transform || position(0);
+      sheet.style[property] = transform || (comments ? '0 0px' : 'translate3d(0, 0, 0)');
       restoreTimer = window.setTimeout(restore, 240);
     };
     const cancel = () => {
