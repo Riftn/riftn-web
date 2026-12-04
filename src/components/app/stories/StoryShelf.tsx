@@ -7,7 +7,6 @@
  * when the shelf is quiet. A Moment pill opens the full-screen viewer.
  */
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { Eye } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import Refresh from '@/components/ui/cut-icons/refresh';
@@ -27,7 +26,7 @@ import { useTodayBarHidden } from '@/lib/today-bar';
 import { StoryCreatePill, StoryCreateTile } from './StoryCreatePill';
 import { formatCount } from '@/lib/format-count';
 import { useLiveAudience } from '@/hooks/use-live-audience';
-import { setActivityBarHidden, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
+import { useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
 import { activityMenuEvents as menuEvents, useActivityMenu } from '@/hooks/use-activity-menu';
 import type { ActivityTarget } from './ActivityShelfMenu';
 import '@/styles/stories.css';
@@ -36,27 +35,19 @@ import '@/styles/live-ripple.css';
 const ActivityShelfMenu = lazy(() => import('./ActivityShelfMenu').then(module => ({ default: module.ActivityShelfMenu })));
 
 export function StoryShelf({ showCreateAboveActivity = false }: { showCreateAboveActivity?: boolean }) {
-  const { t } = useTranslation();
   const { hidden, dismissed } = useActivityShelfPreferences();
-  if (hidden) {
-    return (
-      <div data-stories data-activity-restore>
-        <button type="button" onClick={() => setActivityBarHidden(false)}>
-          <Eye size={16} aria-hidden />
-          {t('stories.activity.showBar', 'Show activity bar')}
-        </button>
-      </div>
-    );
-  }
-  return <VisibleStoryShelf dismissed={dismissed} showCreateAboveActivity={showCreateAboveActivity} />;
+  const todayHidden = useTodayBarHidden();
+  if (hidden) return todayHidden ? null : <StoryCreatePill />;
+  return <VisibleStoryShelf dismissed={dismissed} todayHidden={todayHidden} showCreateAboveActivity={showCreateAboveActivity} />;
 }
 
 type OpenActivityMenu = Parameters<typeof menuEvents>[0];
 
 const liveKey = (item: LiveNowItem) => `${item.kind}:${item.id}`;
 
-function VisibleStoryShelf({ dismissed, showCreateAboveActivity }: {
+function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: {
   dismissed: string[];
+  todayHidden: boolean;
   showCreateAboveActivity: boolean;
 }) {
   const { isAuthenticated, walletAddress, user, openLoginModal } = useAuth();
@@ -75,7 +66,6 @@ function VisibleStoryShelf({ dismissed, showCreateAboveActivity }: {
   const menuElement = menu !== undefined && (
     <Suspense fallback={null}><ActivityShelfMenu request={menu} onClose={closeMenu} /></Suspense>
   );
-  const todayHidden = useTodayBarHidden();
   const createBar = todayHidden ? null : <StoryCreatePill />;
   const createPill = () => <>{createBar}{menuElement}</>;
 
