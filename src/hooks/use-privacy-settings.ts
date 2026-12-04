@@ -118,6 +118,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
       reader_profile_view?: ProfileViewReaderPref;
       is_private?: boolean;
       hide_badge_and_balance?: boolean;
+    hide_market_activity?: boolean;
       ai_scraping?: AiScrapingPreference;
       show_online?: boolean;
       show_last_seen?: boolean;
@@ -172,6 +173,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
 
       // Keep customs for follow visibility granularity and default post visibility
       const customsUpdates: Record<string, string> = { ...listUpdates };
+      if (updates.hide_market_activity !== undefined) customsUpdates.marketActivity = updates.hide_market_activity ? 'hidden' : 'public';
       if (updates.show_followers_following !== undefined || updates.hide_follower_counts !== undefined) {
         let visibility: FollowVisibility;
         if (updates.hide_follower_counts) {
@@ -247,6 +249,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
     reader_profile_view?: ProfileViewReaderPref;
     is_private?: boolean;
     hide_badge_and_balance?: boolean;
+    hide_market_activity?: boolean;
     ai_scraping?: AiScrapingPreference;
     show_online?: boolean;
     show_last_seen?: boolean;
@@ -267,6 +270,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
     hideFollowerCounts,
     isPrivate,
     hideBadgeAndBalance,
+    hideMarketActivity: customs?.marketActivity === 'hidden',
     aiScraping,
     showOnline,
     showLastSeen,
