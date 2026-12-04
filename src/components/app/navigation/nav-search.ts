@@ -1,4 +1,6 @@
 import ArrowLeftRight from "@/components/ui/cut-icons/bridge";
+import GlossaryIcon from "@/components/ui/cut-icons/glossary";
+import Mic from "@/components/ui/cut-icons/mic";
 import Bot from "@/components/ui/cut-icons/agents";
 import Crown from "@/components/ui/cut-icons/premium";
 import Film from "@/components/ui/cut-icons/editor";
@@ -476,6 +478,8 @@ function translatedFindWords(label: string, t: TranslateFn): string[] {
  * gains a game that has no row here.
  */
 export const SEARCH_ONLY_ITEMS: readonly NavItem[] = [
+  { icon: GlossaryIcon, label: 'Glossary', path: '/app/glossary' },
+  { icon: Mic, label: 'Stages', path: '/stages' },
   { icon: Video, label: "Videos", path: '/videos' },
   { icon: Film, label: "Shorts", path: '/shorts' },
   { icon: Music2, label: "Music", path: '/music' },

@@ -59,6 +59,9 @@ import { toast } from 'sonner';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent } from '@/components/ui/dropdown-menu';
+import { CHAT_MENU_CONTENT } from '@/components/app/chat/ChatOptionsMenu';
+import Plus from '@/components/ui/cut-icons/add';
 import { ChatTextSizeButton } from '@/components/app/chat/ChatTextSizeButton';
 import { ChatSearchBar, ChatSearchPanel, ChatSearchPill, rememberChatSearch, useChatSearch, type ChatSearchPerson, type ChatSearchSource } from '@/components/app/chat/ChatSearch';
 import { searchCommunityChat } from '@/lib/community-chat-search';
@@ -80,7 +83,7 @@ import { DeleteMessageDialog, type DeleteScope } from '@/components/app/chat/Del
 import { MemberActionsDialog } from './manage/MemberActionsDialog';
 import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import { useNavigate } from 'react-router-dom';
-import { CatchUpMenu, runCatchUp } from '@/components/app/communities/CatchUpMenu';
+import { CatchUpSubmenu, runCatchUp } from '@/components/app/communities/CatchUpMenu';
 import { isCatchUpCommand } from '@/lib/community-recap';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TranslatableText, SharedTranslationContext } from '../TranslatableText';
@@ -1181,7 +1184,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
     <div data-room-chat={fill ? 'pane' : 'tab'} className={fill ? 'flex h-full min-h-0 flex-col' : 'flex flex-col'} style={fill ? undefined : { height: 'calc(100vh - 340px)', minHeight: '300px' }}>
       <SharedTranslationContext.Provider value={{ translateSignal, originalSignal, requestTranslate: () => {}, requestOriginal: () => {} }}>
         {/* Search bar */}
-        <div className="px-1 pb-1 flex items-center gap-1">
+        <div data-live-chat-toolbar className="px-1 pb-1 flex items-center justify-end gap-1">
           {!showSearch && isMember && communityKindOf(community) === 'group' ? (
             <GroupCallButtons groupId={communityId} groupName={community?.name ?? ''} groupTopic={community?.description} canStart={abilities.isOwner || abilities.isAdmin || abilities.can('start_calls')} />
           ) : null}
@@ -1199,15 +1202,30 @@ export function CommunityChat({ communityId, community, membership, isMember, me
             </div>
           ) : (
             <>
-            {isMember && walletAddress ? <CatchUpMenu communityId={communityId} walletAddress={walletAddress} /> : null}
             <button
               data-community-chat-search
               onClick={openSearch}
-              className={`${isMember && walletAddress ? '' : 'ml-auto '}flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] text-zinc-500 motion-safe:transition-transform motion-safe:enabled:hover:scale-105`}
+              type="button"
+              aria-label={t('communities.searchMessages', 'Search')}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 hover:text-white"
             >
-              <Search className="w-3.5 h-3.5" />
-              {t('communities.searchMessages', 'Search')}
+              <Search className="h-4 w-4" />
             </button>
+            <ChatTextSizeButton />
+            {isMember && walletAddress && (
+              <DropdownMenu modal={false}>
+                <DropdownMenuTrigger asChild>
+                  <button type="button" aria-label={t('chatTabs.menu', { defaultValue: 'Chat options' })}
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 hover:text-white">
+                    <Plus className="h-5 w-5" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" sideOffset={6} data-chat-options-menu className={CHAT_MENU_CONTENT}>
+                  <CatchUpSubmenu communityId={communityId} walletAddress={walletAddress}
+                    className="flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm text-zinc-100" />
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
             </>
           )}
         </div>
@@ -1762,7 +1780,6 @@ export function CommunityChat({ communityId, community, membership, isMember, me
               />
             </div>
             <div className="flex items-center justify-end pt-1">
-              <ChatTextSizeButton className="mr-auto" />
               <div className="flex items-center gap-1">
                 <Button
                   variant="ghost"
