@@ -45,11 +45,12 @@ export interface EventRsvp {
 // Fetch events, optionally filtered by community
 export function useEvents(communityId?: string | null, filter?: 'upcoming' | 'past' | 'my') {
   const { walletAddress } = useAuth();
-  const now = new Date().toISOString();
+
 
   return useQuery({
     queryKey: ['events', communityId ?? 'global', filter ?? 'all', walletAddress],
     queryFn: async () => {
+      const now = new Date().toISOString();
       let query = supabase
         .from('community_events')
         .select('*');
@@ -61,9 +62,9 @@ export function useEvents(communityId?: string | null, filter?: 'upcoming' | 'pa
       }
 
       if (filter === 'upcoming') {
-        query = query.gte('starts_at', now).order('starts_at', { ascending: true });
+        query = query.or(`ends_at.gt.${now},and(ends_at.is.null,starts_at.gte.${now})`).order('starts_at', { ascending: true });
       } else if (filter === 'past') {
-        query = query.lt('starts_at', now).order('starts_at', { ascending: false });
+        query = query.or(`ends_at.lte.${now},and(ends_at.is.null,starts_at.lt.${now})`).order('starts_at', { ascending: false });
       } else if (filter === 'my' && walletAddress) {
         query = query.eq('creator_wallet_address', walletAddress.toLowerCase()).order('starts_at', { ascending: false });
       } else {
