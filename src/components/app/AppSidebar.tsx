@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { flushSync } from 'react-dom';
 import { PenSquare, LogIn, CornerDownLeft, Eye, EyeOff } from "lucide-react";
 import LogOut from "@/components/ui/cut-icons/sign-out";
@@ -72,6 +72,10 @@ interface AppSidebarProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
 }
+
+// Key by the exact history entry so a new visit to the same URL stays closed.
+// Keep this outside the layout because pages such as Guide unmount the sidebar.
+const menuReturns = new Map<string, { account: string | undefined; tab: string | undefined; query: string; top: number }>();
 
 export function AppSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
   const closeMenu = useCallback(() => onOpenChange(false), [onOpenChange]);
@@ -148,15 +152,47 @@ export function AppSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
       if (idle && cancel) cancel(id); else window.clearTimeout(id);
     };
   }, []);
-  // Reset whenever the sheet closes, so it never reopens mid-filter, and
-  // always reopens on the first group.
-  useEffect(() => {
+  const navigationType = useNavigationType();
+  const lastEntry = useRef<string | null>(null);
+  const gridRef = useRef<HTMLDivElement | null>(null);
+  const restoreTop = useRef<number | null>(null);
+  const account = walletAddress?.toLowerCase();
+  const rememberMenu = () => {
+    menuReturns.set(location.key, {
+      account, tab: menuGroups[menuTab]?.id, query: menuQuery, top: gridRef.current?.scrollTop ?? 0,
+    });
+    if (menuReturns.size > 32) menuReturns.delete(menuReturns.keys().next().value!);
+  };
+
+  // Consume the saved state once. Dismissing the menu normally resets it.
+  React.useLayoutEffect(() => {
+    const saved = lastEntry.current !== location.key ? menuReturns.get(location.key) : undefined;
+    lastEntry.current = location.key;
+    if (saved && navigationType === 'POP' && !isOpen) {
+      menuReturns.delete(location.key);
+      if (!isDesktop && saved.account === account) {
+        const index = menuGroups.findIndex(group => group.id === saved.tab);
+        setMenuTab(index < 0 ? firstMenuTab : index);
+        setMenuQuery(saved.query);
+        restoreTop.current = saved.top;
+        onOpenChange(true);
+        return;
+      }
+    }
     if (!isOpen) {
       setMenuQuery('');
       setSearchOpen(false);
       setMenuTab(firstMenuTab);
     }
-  }, [isOpen, firstMenuTab]);
+  }, [location.key, navigationType, isOpen, isDesktop, account, menuGroups, firstMenuTab, onOpenChange]);
+
+  const attachGrid = useCallback((node: HTMLDivElement | null) => {
+    gridRef.current = node;
+    if (node && restoreTop.current !== null) {
+      node.scrollTop = restoreTop.current;
+      restoreTop.current = null;
+    }
+  }, []);
 
   const runFullSearch = useCallback(() => {
     const query = menuQuery.trim();
@@ -313,7 +349,15 @@ export function AppSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
 
       {/* A downward pull can dismiss from the top of the grid. A held tile
           keeps its reorder gesture. */}
-      <div data-vaul-no-drag data-drawer-pull className="-mx-1 -mt-1 pt-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-2 [touch-action:pan-y]">
+      <div ref={attachGrid} data-vaul-no-drag data-drawer-pull
+        onClickCapture={event => {
+          if (event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+          const link = (event.target as Element).closest<HTMLAnchorElement>('a[href]');
+          if (link && !link.target && link.origin === window.location.origin && link.href !== window.location.href) {
+            rememberMenu();
+          }
+        }}
+        className="-mx-1 -mt-1 pt-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-2 [touch-action:pan-y]">
       {/* Navigation tiles */}
       <Suspense fallback={null}>
       <MobileMenuLayout
@@ -379,7 +423,7 @@ export function AppSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
                 <button
                   type="button"
                   data-menu-chip
-                  onClick={() => { closeMenu(); navigate('/app/wallet'); }}
+                  onClick={() => { rememberMenu(); closeMenu(); navigate('/app/wallet'); }}
                   aria-label={balanceHidden ? t('nav.wallet') : `${t('nav.wallet')} ${walletBalance.toLocaleString()}`}
                   className="flex h-9 items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] px-3 text-[13px] font-semibold text-white tabular-nums"
                 >

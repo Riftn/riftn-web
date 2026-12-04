@@ -14,7 +14,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { format } from 'date-fns';
+import { format, isSameDay } from 'date-fns';
 import { Flame, CheckCircle2, Globe, Clock, UserCheck, UserX } from "lucide-react";
 import MapPin from "@/components/ui/cut-icons/location";
 import Calendar from "@/components/ui/cut-icons/events";
@@ -260,7 +260,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                   <p className="text-sm text-zinc-400 flex items-center gap-1 mt-0.5">
                     <Calendar className="w-3.5 h-3.5" />
                     {format(startDate, 'EEEE, MMMM d · h:mm a')}
-                    {event.ends_at && ` – ${format(new Date(event.ends_at), 'h:mm a')}`}
+                    {event.ends_at && ` – ${format(new Date(event.ends_at), isSameDay(startDate, new Date(event.ends_at)) ? 'h:mm a' : 'MMM d, yyyy · h:mm a')}`}
                   </p>
                   {event.location && (
                     <p className="text-sm text-zinc-400 flex items-center gap-1 mt-0.5">
