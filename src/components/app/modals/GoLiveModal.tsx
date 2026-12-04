@@ -844,19 +844,11 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream }: G
         // before the stream exists — a stream advertising a bounty with
         // nothing behind it is worse than one that never started.
         if (access.bounty) {
-          const { calculateTotalBounty, getDHBBalance } = await import('@/lib/contracts/stream-controller');
-          const totalBounty = calculateTotalBounty(
-            access.bounty.amount,
-            access.bounty.viewers,
-            access.bounty.commenters,
+          const { checkBountyBalance } = await import('@/lib/contracts/stream-controller');
+          await checkBountyBalance(
+            minterAddress, BASE_CHAIN_ID,
+            access.bounty.amount, access.bounty.viewers, access.bounty.commenters,
           );
-          const balance = await getDHBBalance(minterAddress, BASE_CHAIN_ID);
-          const balanceNum = Number(balance) / 1e18;
-          if (balanceNum < totalBounty) {
-            throw new Error(
-              t('goLive.notEnoughTokensForBounty', { need: totalBounty, have: balanceNum.toFixed(2) }),
-            );
-          }
           if (wasDismissed()) return;
         }
       }

@@ -1782,7 +1782,7 @@ export function usePostForm(
       // Wallet/contract modules load on demand (see import note at top).
       const [
         { getWeb3AuthSigner, mintOnChain, mintOnChainWithFee },
-        { mintWithBounty, calculateTotalBounty, getDHBBalance },
+        { mintWithBounty, checkBountyBalance },
       ] = await Promise.all([
         import('@/lib/contracts/stream-collection'),
         import('@/lib/contracts/stream-controller'),
@@ -1842,16 +1842,13 @@ export function usePostForm(
       // to be there before anything is uploaded — a post that advertises a
       // bounty with nothing behind it is worse than a post that never went out.
       if (access.bounty) {
-        const totalBounty = calculateTotalBounty(
-          access.bounty.amount,
-          access.bounty.viewers,
-          access.bounty.commenters,
-        );
-        const balance = await getDHBBalance(minterAddress, chainId as import('@/components/app/ChainSelector').ChainId);
-        const balanceNum = Number(balance) / 1e18;
-
-        if (balanceNum < totalBounty) {
-          toast.error(dhbText(_copy("copy.ba0ad677202d", { defaultValue: "Insufficient DHB balance. Need {{value1}} DHB but have {{value2}} DHB", value1: totalBounty, value2: balanceNum.toFixed(2) })));
+        try {
+          await checkBountyBalance(
+            minterAddress, chainId as import('@/components/app/ChainSelector').ChainId,
+            access.bounty.amount, access.bounty.viewers, access.bounty.commenters,
+          );
+        } catch (error) {
+          toast.error(error instanceof Error ? error.message : t('nearBuy.balanceUnknown'));
           setIsPosting(false);
           return;
         }
