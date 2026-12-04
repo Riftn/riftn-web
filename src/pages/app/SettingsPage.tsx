@@ -1895,7 +1895,7 @@ function QuietHoursSection() {
 function PrivacySettings() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, defaultPostVisibility, aiScraping, showOnline, showLastSeen, showDislikes, showLikes, showStreamerLevel, updateSettings, isUpdating, isLoading } = usePrivacySettings();
+  const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, hideMarketActivity, defaultPostVisibility, aiScraping, showOnline, showLastSeen, showDislikes, showLikes, showStreamerLevel, updateSettings, isUpdating, isLoading } = usePrivacySettings();
   const { option: walletUnlockInterval, setOption: setWalletUnlockInterval } = useWalletUnlockInterval();
   const [isUpdatingVisibility, setIsUpdatingVisibility] = useState(false);
   const { user } = useAuthContext();
@@ -2039,6 +2039,15 @@ function PrivacySettings() {
             defaultChecked={hideBadgeAndBalance}
             onCheckedChange={(checked) => updateSettings({ hide_badge_and_balance: checked })}
             disabled={isUpdating || isLoading}
+          />
+          <SettingToggle
+            icon={EyeOff}
+            anchor="private-market-activity"
+            title={t('settings.privateMarketActivity', 'Hide my transactions from Activity')}
+            description={t('settings.privateMarketActivityDesc', 'Hide transactions involving you from the public market Activity feed. Your wallet history stays available to you.')}
+            defaultChecked={hideMarketActivity || hideBadgeAndBalance}
+            onCheckedChange={checked => updateSettings({ hide_market_activity: checked })}
+            disabled={isUpdating || isLoading || hideBadgeAndBalance}
           />
           {hideBadgeAndBalance && !isLoading && (
             <div role="status" className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-xs font-medium leading-relaxed text-zinc-200">
