@@ -33,6 +33,19 @@ html[data-feed-sep='line']:not([data-theme='minimal'], [data-theme='light'], [da
   padding-right: 0 !important;
 }
 
+/* The ask bar already leaves 12px before the first post. Match the nav's
+   bottom padding plus the bar's 2px top margin on phones. */
+@media (max-width: 1023.98px) {
+  html[data-feed-sep='line']:where(:not([data-theme='minimal'], [data-theme='light'], [data-theme='immersive']))
+    [data-feed-root] > [data-create-ask] + div [data-feed-item][data-cinematic-first] {
+    padding-top: 2px !important;
+  }
+  html[data-feed-sep='line'][data-theme='system'][data-system-tone='light']
+    [data-feed-root] > [data-create-ask] + div [data-feed-item][data-cinematic-first] {
+    padding-top: 0 !important;
+  }
+}
+
 /* A theme's hover lift and hover fill stay off too: there is no card to lift. */
 html[data-feed-sep='line']:not([data-theme='minimal'], [data-theme='light'], [data-theme='immersive']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-feed-root] [data-feed-item]:hover {
   background: transparent !important;
