@@ -11,7 +11,7 @@ function TodayMotion({ id }: { id: string }) {
   }, []);
   return ready ? (
     <img data-today-motion alt="" aria-hidden draggable={false}
-      src={'/today-bar/v1/' + id + '.webp'} fetchPriority="low" onError={e => { e.currentTarget.hidden = true; }} />
+      src={'/today-bar/v2/' + id + '.webp'} fetchPriority="low" onError={e => { e.currentTarget.hidden = true; }} />
   ) : null;
 }
 
@@ -134,7 +134,7 @@ export function TodayBar({ children, paused }: { children: ReactNode; paused: bo
             stepTodayBackground(event.key === 'ArrowRight' ? 1 : -1);
           }
         }}
-        style={style ? { backgroundPositionY: (100 * index / (todayBackgrounds.length - 1)) + '%' } : undefined}
+        style={style ? { backgroundImage: 'url(/today-bar/v2/' + style.id + '-still.webp)' } : undefined}
       >
         {style && animate && !open && !paused && <TodayMotion key={style.id} id={style.id} />}
         {children}
