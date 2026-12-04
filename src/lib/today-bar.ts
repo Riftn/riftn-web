@@ -28,7 +28,7 @@ export const todayBackgrounds = [
 ] as const;
 
 const key = 'riftn.todayBar.v1';
-type TodayPreference = { hidden: boolean; index: number };
+type TodayPreference = { hidden: boolean; index: number; createIndex: number };
 
 function read(): TodayPreference {
   try {
@@ -37,10 +37,11 @@ function read(): TodayPreference {
     const background = saved?.background === 'wave' && !saved?.swiped ? null : saved?.background;
     return {
       hidden: saved?.hidden === true,
+      createIndex: todayBackgrounds.findIndex(item => item.id === saved?.createBackground),
       index: todayBackgrounds.findIndex(item => item.id === background),
     };
   } catch {
-    return { hidden: false, index: -1 };
+    return { hidden: false, index: -1, createIndex: -1 };
   }
 }
 
@@ -53,10 +54,15 @@ function subscribe(listener: () => void) {
 }
 
 function save(next: TodayPreference) {
-  if (current.index === next.index && current.hidden === next.hidden) return;
+  if (current.index === next.index && current.createIndex === next.createIndex && current.hidden === next.hidden) return;
   current = next;
   try {
-    localStorage.setItem(key, JSON.stringify({ hidden: next.hidden, background: todayBackgrounds[next.index]?.id ?? null, swiped: next.index >= 0 }));
+    localStorage.setItem(key, JSON.stringify({
+      hidden: next.hidden,
+      background: todayBackgrounds[next.index]?.id ?? null,
+      swiped: next.index >= 0,
+      createBackground: todayBackgrounds[next.createIndex]?.id ?? null,
+    }));
   } catch { /* Keep the choice in memory when device storage is unavailable. */ }
   listeners.forEach(listener => listener());
 }
@@ -67,6 +73,17 @@ export function useTodayBarHidden() {
 
 export function useTodayBackground() {
   return useSyncExternalStore(subscribe, () => current.index, () => -1);
+}
+
+// The standalone Create key is opt-in independently of swiping the full bar.
+export function useCreateBackground() {
+  return useSyncExternalStore(subscribe, () => current.createIndex, () => -1);
+}
+
+export function selectCreateBackground(createIndex: number) {
+  if (Number.isInteger(createIndex) && (createIndex === -1 || todayBackgrounds[createIndex])) {
+    save({ ...current, createIndex });
+  }
 }
 
 export function setTodayBarHidden(hidden: boolean) {

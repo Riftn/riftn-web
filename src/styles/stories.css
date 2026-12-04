@@ -156,6 +156,9 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-story-tile] {
 
 /* The visible key matches the profile ring inside a full-height tap target. */
 [data-story-tile][data-kind='create'] {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   --st-ring-size: calc(var(--st-avatar-size) + 2 * var(--st-ring-spread));
   flex: 0 0 auto;
   width: max(44px, var(--st-ring-size));
@@ -174,6 +177,23 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-story-tile] {
   border-radius: calc(var(--st-avatar-radius) + var(--st-ring-spread));
   box-shadow: inset 0 0 0 var(--st-ring-width) var(--st-ring);
 }
+[data-story-tile][data-kind='create'] [data-create-key][data-today-art] {
+  position: relative;
+  overflow: hidden;
+  background: #101c38 center / cover no-repeat;
+  color: white;
+  box-shadow: none;
+}
+[data-create-key][data-today-art]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.26);
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 var(--st-ring-width) rgb(255 255 255 / 0.2);
+  pointer-events: none;
+}
+[data-create-key][data-today-art] svg { position: relative; z-index: 1; }
 [data-story-tile][data-kind='create'] [data-create-key] svg { width: 16px; height: 16px; transition: transform 200ms cubic-bezier(0.25, 0.8, 0.25, 1); }
 [data-story-tile][data-kind='create'][aria-expanded='true'] [data-create-key] svg { transform: rotate(45deg); }
 [data-story-tile][data-kind='create'] [data-create-label] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -1066,7 +1086,8 @@ html:is([data-theme='light'], [data-system-tone='light']) :is([data-create-ask],
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-[data-today-motion] {
+[data-today-motion],
+[data-today-motion] > img {
   position: absolute;
   inset: 0;
   width: 100%;
