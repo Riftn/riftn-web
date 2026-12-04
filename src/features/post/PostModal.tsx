@@ -352,6 +352,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
       ) : (
       <>
       <PostContentArea
+        quoteMode={isQuoting}
         text={state.text}
         maxChars={postTextLimit(computed.postQuota)}
         dictation={isOpen && authUser && !state.isPosting && !state.isRecording && !state.isCameraModalOpen && !state.liveMode && (
