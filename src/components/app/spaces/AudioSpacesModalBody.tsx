@@ -62,6 +62,7 @@ import { VoiceEffectSelector } from '@/components/app/stages/VoiceEffectSelector
 import { StageAvatar } from '@/components/app/stages/StageAvatar';
 import { ScheduleStagePanel } from '@/components/app/stages/ScheduleStagePanel';
 import { StaticWaveform } from '@/components/app/audio/StaticWaveform';
+import { TipModalLazy } from '@/components/app/modals/TipModalLazy';
 import { StageRateButton } from '@/components/app/stages/StageRateButton';
 import { LiveWaveform } from '@/components/app/audio/LiveWaveform';
 import { StageReactions, type AvatarReactions } from './StageReactions';
@@ -152,6 +153,7 @@ export function AudioSpacesModalBody() {
   // voice that account does not have, and the host would go live believing
   // they were being dubbed as themselves.
   const [dubVoice, setDubVoice] = useState(() => dubVoiceConsentGiven());
+  const [tipSpaceId, setTipSpaceId] = useState<string | null>(null);
   const [avatarReactions, setAvatarReactions] = useState<AvatarReactions>({});
   // The recording player is app-wide now (lib/stage-playback), so this modal
   // reads its state rather than owning it.
@@ -1006,6 +1008,19 @@ export function AudioSpacesModalBody() {
               {(myRole === 'host' || myRole === 'speaker') && (
                 <StageTTS />
               )}
+
+              {walletAddress && currentSpace.host_wallet_address &&
+                currentSpace.host_wallet_address.toLowerCase() !== walletAddress.toLowerCase() && (
+                  <>
+                    <Button variant="glass" onClick={() => setTipSpaceId(currentSpace.id)}>
+                      {t('tip.toCreator', { name: currentSpace.host_username || t('stages.anonymous') })}
+                    </Button>
+                    <TipModalLazy key={currentSpace.id} open={tipSpaceId === currentSpace.id}
+                      onOpenChange={open => setTipSpaceId(open ? currentSpace.id : null)}
+                      creatorAddress={currentSpace.host_wallet_address}
+                      creatorName={currentSpace.host_username || undefined} tokenId="0" />
+                  </>
+                )}
 
               {/* Reactions bento card */}
               <StageReactions
