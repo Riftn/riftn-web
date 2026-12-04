@@ -1,0 +1,27 @@
+name: Render Today bar artwork
+on:
+  push:
+    branches: [artwork/today-hd-render-5200]
+    paths: ['artwork/today.cpp', 'artwork/encode.py']
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+      - name: Render and verify the 23 named styles on an isolated asset branch
+        run: |
+          set -euo pipefail
+          cp artwork/sunset.webp artwork/today.cpp artwork/encode.py "$RUNNER_TEMP/"
+          git switch --detach 9c69741e09f5608609c444440fff3b2a5551cea3
+          git switch -c fix/today-bar-hd-5200
+          python3 -m pip install --quiet Pillow==11.3.0
+          g++ -std=c++17 -O3 -ffast-math "$RUNNER_TEMP/today.cpp" -o "$RUNNER_TEMP/render"
+          python3 "$RUNNER_TEMP/encode.py"
+          git add -- public/today-bar/v2
+          git -c user.name="maldoteth" -c user.email="dev@dehub.io" commit -m "Render and verify high-density Today posters and animation loops"
+          git push origin HEAD:refs/heads/fix/today-bar-hd-5200
