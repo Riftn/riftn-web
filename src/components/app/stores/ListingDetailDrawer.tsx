@@ -18,7 +18,7 @@ import { tokenLabel } from '@/lib/token-label';
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
+import { Drawer, DrawerClose, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -29,6 +29,7 @@ import ExternalLink from "@/components/ui/cut-icons/open-externally";
 
 import MessageSquare from "@/components/ui/cut-icons/messages";
 import ChevronRight from "@/components/ui/cut-icons/next";
+import Close from "@/components/ui/cut-icons/close";
 import Share2 from "@/components/ui/cut-icons/feedshare";
 
 import { ShareEntityDrawer } from '@/components/app/ShareEntityDrawer';
@@ -149,17 +150,20 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
   return (
     <>
     <Drawer open={open} onOpenChange={v => !v && onClose()}>
-      <DrawerContent column className={GLASS_STYLES.drawer}>
-        <DrawerHeader className="flex flex-row items-center justify-between gap-3 pr-14">
-          <DrawerTitle className="truncate text-white">{listing.title}</DrawerTitle>
+      <DrawerContent column hideClose className={GLASS_STYLES.drawer}>
+        <DrawerHeader className="flex flex-row items-center gap-2">
+          <DrawerTitle className="min-w-0 flex-1 truncate text-left text-white">{listing.title}</DrawerTitle>
           <button
             type="button"
             onClick={() => setShareOpen(true)}
             aria-label={t('stores.shareItem')}
-            className="shrink-0 w-9 h-9 flex items-center justify-center rounded-xl bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white transition-colors"
+            className="shrink-0 w-9 h-9 flex items-center justify-center rounded-lg text-white hover:scale-105 transition-transform"
           >
             <Share2 className="w-4 h-4" />
           </button>
+          <DrawerClose aria-label={t('common.close')} className="shrink-0 flex h-9 w-9 items-center justify-center rounded-lg text-white hover:scale-105">
+            <Close className="h-5 w-5" />
+          </DrawerClose>
         </DrawerHeader>
         <div className="px-4 pb-6 space-y-4 max-h-[75vh] overflow-y-auto">
           {/* Image carousel */}
@@ -200,7 +204,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
               <span className="text-xl font-bold flex items-center gap-1.5 text-white">
                 {quote ? (<><img src={dehubCoin} alt={tokenLabel()} className="w-5 h-5" />{quote.dhbAmount.toLocaleString()}</>) : `$${priceUsd.toLocaleString()}`}
               </span>
-              <p className="text-xs text-zinc-500">${priceUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD</p>
+              <p className="text-xs text-zinc-300">${priceUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD</p>
             </div>
             <div className="flex gap-2">
               {listing.is_digital && <span className="text-xs bg-white/10 text-white px-2 py-0.5 rounded">{t('stores.digital')}</span>}
@@ -323,7 +327,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
           </div>
 
           {buy.isPending && (
-            <p className="text-[11px] text-center text-zinc-500">{_copy("copy.30e0ca60e549", { defaultValue: "Don't close this — the order is written once the transfer is confirmed on Base." })}</p>
+            <p className="text-[11px] text-center text-zinc-300">{_copy("copy.30e0ca60e549", { defaultValue: "Don't close this — the order is written once the transfer is confirmed on Base." })}</p>
           )}
         </div>
       </DrawerContent>
