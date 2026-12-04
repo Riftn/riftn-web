@@ -7,7 +7,7 @@ import { selectCreateBackground, selectTodayBackground, setTodayBarHidden, today
 export default function TodayBarPicker({ index, onClose, icon = false }: { index: number; onClose: () => void; icon?: boolean }) {
   const { t } = useTranslation();
   const select = icon ? selectCreateBackground : selectTodayBackground;
-  const title = icon ? t('stories.ask.createBackground', 'Create button background')
+  const title = icon ? t('stories.backdrop', 'Background')
     : index < 0 ? t('stories.ask.prompt', "What's on today?") : t('stories.ask.appearance', 'Bar background');
   return (
     <Drawer open onOpenChange={value => { if (!value) onClose(); }}>
