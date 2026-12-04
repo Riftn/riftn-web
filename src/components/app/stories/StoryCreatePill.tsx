@@ -26,7 +26,7 @@ import { useStoriesStore } from '@/store/storiesStore';
 import type { StoryAuthor } from '@/lib/api/dehub/stories';
 import { getPostQuota, type PostQuotaStatus } from '@/lib/api/dehub';
 import { formatCount } from '@/lib/format-count';
-import { TodayBar } from './TodayBar';
+import { TodayBar, TodayCreateButton } from './TodayBar';
 import '@/styles/stories.css';
 
 const PostModal = lazy(() => import('@/features/post/PostModal').then(m => ({ default: m.PostModal })));
@@ -243,23 +243,11 @@ export function StoryCreatePill() {
 /** First tile of the row while Moments or lives are up: a centred + that opens the same menu. */
 export function StoryCreateTile() {
   const { menuOpen, toggle, createLabel, elements } = useCreateMenu();
-  const ref = useRef<HTMLButtonElement>(null);
   return (
     <>
-      <button
-        ref={ref}
-        type="button"
-        role="listitem"
-        data-story-tile
-        data-kind="create"
-        aria-haspopup="menu"
-        aria-expanded={menuOpen}
-        aria-label={createLabel}
-        onClick={() => toggle(ref.current, 'left')}
-      >
-        <span data-create-key aria-hidden="true"><Add /></span>
-        <span data-create-label>{createLabel}</span>
-      </button>
+      <TodayCreateButton menuOpen={menuOpen} label={createLabel} onCreate={button => toggle(button, 'left')}>
+        <Add />
+      </TodayCreateButton>
       {elements}
     </>
   );
