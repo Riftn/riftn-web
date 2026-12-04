@@ -821,7 +821,7 @@ export function PostContentArea({
               }}
               data-placeholder={(showTitle || hasVideo || hasAudio) ? _copy('postComposer.descriptionOptional', { defaultValue: 'Description (optional)' }) : _copy('postComposer.whatsHappening', { defaultValue: "What's happening?" })}
               className={cn(
-                "w-full bg-transparent text-white text-base sm:text-lg resize-none outline-none min-h-[72px] sm:min-h-[72px] empty:before:content-[attr(data-placeholder)] empty:before:text-white/50 sm:empty:before:text-white/70 empty:before:pointer-events-none empty:before:cursor-text focus:empty:before:content-['\200b'] block",
+                "w-full bg-transparent text-white text-base sm:text-lg resize-none outline-none min-h-[72px] sm:min-h-[72px] empty:before:content-[attr(data-placeholder)] empty:before:text-white/50 sm:empty:before:text-white/70 empty:before:pointer-events-none empty:before:cursor-text focus:empty:before:content-['\\200b'] block",
                 quoteMode && "sm:rounded-xl sm:bg-foreground/5 sm:px-3 sm:py-2 sm:ring-1 sm:ring-foreground/25 sm:focus:ring-foreground/60",
               )}
               style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', caretColor: 'currentColor' }}
