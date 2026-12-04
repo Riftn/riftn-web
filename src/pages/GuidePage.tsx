@@ -1,3 +1,4 @@
+import englishSections from '@/data/guide-english-sections.json';
 import { FeedSwallowMotion } from '@/components/app/feeds/FeedSwallowMotion';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -52,7 +53,7 @@ import { useFeedSwallowClip } from "@/hooks/use-feed-swallow-clip";
 /* ------------------------------------------------------------------ */
 
 interface GuideSection {
-  id: string;
+  id: keyof typeof englishSections;
   title: string;
   icon: React.ElementType;
   intro: string;
@@ -64,7 +65,7 @@ interface GuideSection {
 /** Copy lives in the locale files under guide.sections.<id>; steps and tips
  *  are numbered from 1, so the counts here must match en.json. */
 interface GuideSectionDef {
-  id: string;
+  id: keyof typeof englishSections;
   icon: React.ElementType;
   screenshot?: string;
   steps: number;
@@ -110,14 +111,17 @@ const numbered = (n = 0) => Array.from({ length: n }, (_, i) => i + 1);
 function buildSections(t: TFunction): GuideSection[] {
   return sectionDefs.map(d => {
     const base = `guide.sections.${d.id}`;
+    const english = englishSections[d.id];
+    const steps: Record<string, string> = english.steps;
+    const tips: Record<string, string> = english.tips;
     return {
       id: d.id,
       icon: d.icon,
       screenshot: d.screenshot,
-      title: t(`${base}.title`),
-      intro: t(`${base}.intro`),
-      steps: numbered(d.steps).map(i => t(`${base}.steps.${i}`)),
-      tips: d.tips ? numbered(d.tips).map(i => t(`${base}.tips.${i}`)) : undefined,
+      title: t(`${base}.title`, { defaultValue: english.title }),
+      intro: t(`${base}.intro`, { defaultValue: english.intro }),
+      steps: numbered(d.steps).map(i => t(`${base}.steps.${i}`, { defaultValue: steps[i] })),
+      tips: d.tips ? numbered(d.tips).map(i => t(`${base}.tips.${i}`, { defaultValue: tips[i] })) : undefined,
     };
   });
 }
@@ -275,7 +279,7 @@ const GuidePage: React.FC = () => {
   const { t: _copy } = _useCopy();
   const { t, i18n } = useTranslation();
   const sections = useMemo(() => buildSections(t), [t, i18n.language]);
-  const [activeId, setActiveId] = useState(sectionDefs[0].id);
+  const [activeId, setActiveId] = useState<string>(sectionDefs[0].id);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useSurfaceDraft("pages/GuidePage.tsx:searchQuery", "");
   const searchInputRef = useRef<HTMLInputElement>(null);

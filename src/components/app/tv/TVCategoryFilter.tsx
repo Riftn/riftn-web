@@ -32,12 +32,21 @@ export function TVCategoryFilter({
   countries,
 }: TVCategoryFilterProps) {
   const { t } = useTranslation();
+  const label = (cat: TVCategory) => {
+    switch (cat.id) {
+      case 'all': return t('tv.filterAll');
+      case TV_FILTER_STARRED: return t('tv.filterYourChannels');
+      case TV_FILTER_MOVIES: return t('tv.filterMovies');
+      case TV_FILTER_SPORTS: return t('tv.filterSports');
+      default: return cat.label;
+    }
+  };
   return (
-    <div className="relative">
+    <div className="flex min-w-0 items-center gap-2">
       {/* The scroll classes live on the carousel itself so it is the element
           that overflows — the edge fade measures the scroller it is applied
           to, and the wrapper never scrolled. */}
-      <SwipeableCarousel fadeEdges className="flex gap-2 overflow-x-auto scrollbar-hide pr-8">
+      <SwipeableCarousel fadeEdges className="flex min-w-0 flex-1 gap-2 overflow-x-auto scrollbar-hide">
         {countries.map((cat) => (
             <button
               key={cat.id}
@@ -54,15 +63,7 @@ export function TVCategoryFilter({
               {cat.id === TV_FILTER_STARRED && (
                 <Star className="inline-block w-3.5 h-3.5 mr-1 -mt-0.5 fill-current" aria-hidden />
               )}
-              {cat.id === 'all'
-                ? t('tv.filterAll')
-                : cat.id === TV_FILTER_STARRED
-                  ? t('tv.filterYourChannels')
-                  : cat.id === TV_FILTER_MOVIES
-                    ? t('tv.filterMovies')
-                    : cat.id === TV_FILTER_SPORTS
-                      ? t('tv.filterSports')
-                      : cat.label}
+              {label(cat)}
               {cat.id !== 'all' && (
                 <span className={cn(
                   'ml-1 text-[10px]',
@@ -74,6 +75,11 @@ export function TVCategoryFilter({
             </button>
         ))}
       </SwipeableCarousel>
+      <select aria-label={t('tv.allFilters', { defaultValue: 'All channel filters' })}
+        value={activeCountry} onChange={event => onCountryChange(event.target.value)}
+        className="max-w-32 rounded-xl bg-zinc-800 px-2 py-1.5 text-sm text-white">
+        {countries.map(cat => <option key={cat.id} value={cat.id}>{label(cat)}</option>)}
+      </select>
     </div>
   );
 }

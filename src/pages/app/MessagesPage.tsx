@@ -1522,6 +1522,7 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
   const phoneTop = phonePill ? (
     <PhoneChatListTop
       title={fullscreen ? _copy('settings.chat', { defaultValue: 'Chat' }) : _copy('messages.title', { defaultValue: 'Messages' })}
+      onBack={() => location.key === 'default' ? navigate('/app', { replace: true }) : navigate(-1)}
       big={!fullscreen}
       chips={tabBar}
       searchValue={searchQuery}
@@ -1539,6 +1540,7 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
 
   const deskTop = deskCards ? (
     <PageIsland
+      back
       className="shrink-0"
       icon="messages"
       title={picking
@@ -1607,6 +1609,7 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
         <div data-page-bento data-bento-flat data-msg-phone-b={phonePill && !fullscreen ? '' : undefined} data-msg-cards={cards ? '' : undefined} data-msg-plain={plainList ? '' : undefined} data-msg-cards-picking={deskCards && picking ? '' : undefined} className="relative w-full h-full flex flex-col overflow-hidden">
           {/* Header */}
           {fullscreenTop ?? deskTop ?? phoneTop ?? (<PageIsland
+            back
             className={fullscreen ? 'shrink-0 top-0 lg:top-0 px-2 pt-2' : 'shrink-0'}
             icon="messages"
             title={_copy('settings.chat', { defaultValue: 'Chat' })}

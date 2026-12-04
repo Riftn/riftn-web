@@ -44,7 +44,6 @@ import Bookmark from "@/components/ui/cut-icons/save";
 import Settings from "@/components/ui/cut-icons/settings-cog";
 import Creator from "@/components/ui/cut-icons/creator";
 import Bell from "@/components/ui/cut-icons/alerts";
-import Mic from "@/components/ui/cut-icons/mic";
 
 import { cn } from '@/lib/utils';
 import { preloadRoute } from '@/lib/route-preload';
@@ -132,7 +131,6 @@ const SCROLL_NAV_ITEMS = [
   { icon: Bell, label: 'Notifications', path: '/app/notifications' },
   { icon: Gamepad2, label: 'Arcade', path: '/arcade' },
   { icon: CalendarDays, label: 'Events', path: '/app/events' },
-  { icon: Mic, label: 'Stages', path: '/stages' },
   { icon: LayoutDashboard, label: 'Command', path: '/app/command-centre' },
   { icon: Wallet, label: 'Wallet', path: '/app/wallet' },
   { icon: Vault, label: 'Staking', path: '/app/stake' },
