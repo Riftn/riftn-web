@@ -118,3 +118,9 @@ it('switches phone and fingerprint in place, swapping their slot for Email, with
   expect(screen.getByPlaceholderText('loginModal.emailPlaceholder')).toHaveValue('person@example.com');
   expect(screen.queryByRole('button', { name: 'loginModal.passkeySignIn' })).toBeNull();
 });
+
+it.each(['default', 'stack'] as const)('keeps biometric sign-in on the existing-account path in %s layout', layout => {
+  render(<SheetBody layout={layout} initialStep="passkey" />);
+  expect(screen.getByRole('button', { name: 'loginModal.passkeySignIn' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'loginModal.passkeyCreate' })).toBeNull();
+});
