@@ -20,6 +20,7 @@ const slop = 10;
 
 export function TodayBar({ children, paused }: { children: ReactNode; paused: boolean }) {
   const index = useTodayBackground();
+  const hasArtwork = index >= 0;
   const bar = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [animate, setAnimate] = useState(false);
@@ -28,7 +29,7 @@ export function TodayBar({ children, paused }: { children: ReactNode; paused: bo
 
   useEffect(() => {
     const element = bar.current;
-    if (!element || typeof IntersectionObserver === 'undefined' || !window.matchMedia) return;
+    if (!hasArtwork || !element || typeof IntersectionObserver === 'undefined' || !window.matchMedia) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let visible = false;
     const update = () => setAnimate(visible && !document.hidden && !reduced.matches);
@@ -44,7 +45,7 @@ export function TodayBar({ children, paused }: { children: ReactNode; paused: bo
       document.removeEventListener('visibilitychange', update);
       reduced.removeEventListener('change', update);
     };
-  }, []);
+  }, [hasArtwork]);
 
   const cancel = useCallback(() => {
     if (gesture.current) window.clearTimeout(gesture.current.timer);
@@ -103,6 +104,7 @@ export function TodayBar({ children, paused }: { children: ReactNode; paused: bo
       <div
         ref={bar}
         data-ask-bar
+        data-today-art={hasArtwork || undefined}
         data-no-swipe
         onPointerDown={begin}
         onPointerMove={track}
@@ -127,14 +129,14 @@ export function TodayBar({ children, paused }: { children: ReactNode; paused: bo
           if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
             event.preventDefault();
             setOpen(true);
-          } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          } else if (hasArtwork && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
             event.preventDefault();
             stepTodayBackground(event.key === 'ArrowRight' ? 1 : -1);
           }
         }}
-        style={{ backgroundPositionY: (100 * index / (todayBackgrounds.length - 1)) + '%' }}
+        style={style ? { backgroundPositionY: (100 * index / (todayBackgrounds.length - 1)) + '%' } : undefined}
       >
-        {animate && !open && !paused && <TodayMotion key={style.id} id={style.id} />}
+        {style && animate && !open && !paused && <TodayMotion key={style.id} id={style.id} />}
         {children}
       </div>
       {open && <Suspense fallback={null}><TodayBarPicker index={index} onClose={() => setOpen(false)} /></Suspense>}
