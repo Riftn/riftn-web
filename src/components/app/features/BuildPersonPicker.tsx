@@ -82,15 +82,15 @@ export function BuildPersonPicker({ person, onPick, rows }: {
               <button
                 type="button"
                 onClick={() => { onPick({ wallet: p.wallet, username: p.username }); setOpen(false); setQuery(''); }}
-                className="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-2 text-left text-sm text-foreground transition-colors hover:bg-white/10"
+                className="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-2 text-left text-sm text-popover-foreground transition-colors hover:bg-white/10"
               >
                 <span className="min-w-0 truncate">{label(p)}</span>
-                <span className="shrink-0 text-xs text-muted-foreground">{formatCount(p.count)}</span>
+                <span className="shrink-0 text-xs text-popover-foreground/80">{formatCount(p.count)}</span>
               </button>
             </li>
           ))}
           {shown.length === 0 && (
-            <li className="px-2 py-3 text-sm text-muted-foreground">{t('features.noPeople', 'Nobody found')}</li>
+            <li className="px-2 py-3 text-sm text-popover-foreground/80">{t('features.noPeople', 'Nobody found')}</li>
           )}
         </ul>
       </PopoverContent>
