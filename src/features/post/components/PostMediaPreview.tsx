@@ -1047,7 +1047,7 @@ export function PostMediaPreview({
                     {/* Same height as a 16:9 preview always had, with the width taken
                         from the video itself, so tall, square and extra-wide
                         clips show whole instead of cropped into a 16:9 box. */}
-                    <div className={cn('relative self-start max-w-full h-[158px] sm:h-[180px] md:h-[214px] rounded-2xl overflow-hidden bg-zinc-900', videoTileGeometry(videoRatios[m.preview] ?? 16 / 9, m.videoEdits).placed ? 'min-w-[88px]' : 'min-w-[150px]')} style={{ aspectRatio: videoTileGeometry(videoRatios[m.preview] ?? 16 / 9, m.videoEdits).aspect }}>
+                    <div className={cn('relative self-start max-w-full h-[158px] sm:h-[180px] md:h-[214px] rounded-2xl overflow-hidden bg-zinc-900', 'min-w-0')} style={{ aspectRatio: videoTileGeometry(videoRatios[m.preview] ?? 16 / 9, m.videoEdits).aspect }}>
                       {/* Processing overlay */}
                       {processingVideos.has(index) && (
                         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/80 rounded-2xl">

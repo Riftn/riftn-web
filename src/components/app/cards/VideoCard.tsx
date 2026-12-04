@@ -1830,6 +1830,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
   // Settings > Video size in your feed: a tall clip letterboxes inside a
   // square or 16:9 frame instead of filling the screen. Feed frame only.
   const feedVideoShape = useFeedVideoShape();
+  const showWholePhoneVideo = isPhone && !video.isAudio && !video.isLivePost && (measuredAspect < 1 || feedVideoShape !== 'original');
   const feedFrameAspect = Math.max(mediaAspect, FEED_VIDEO_MIN_ASPECT[feedVideoShape]);
 
   // Long form media on wide screens (Settings > Appearance > Media). Desktop
@@ -1887,7 +1888,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
     preload: videoPreload,
     // Phones crop tall footage to fill the column; desktop shows the whole
     // picture on the left (a short stays a short, not a stretched wide crop).
-    className: `dehub-inline-video w-full h-full ${isFullscreen ? 'object-contain' : isPhone ? 'object-cover' : wideCentered ? 'object-contain' : 'object-contain object-left'}`,
+    className: `dehub-inline-video w-full h-full ${(isFullscreen || showWholePhoneVideo) ? 'object-contain' : isPhone ? 'object-cover' : wideCentered ? 'object-contain' : 'object-contain object-left'}`,
     onEnded: handleVideoEnded,
     onError: handleVideoError,
     onTimeUpdate: handleTimeUpdate,
@@ -2737,8 +2738,8 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
                 }
               : phoneFeedFrame
                 ? {
-                    // Tall previews crop vertically instead of narrowing the frame.
-                    aspectRatio: mediaAspect,
+                    // Keep the viewer’s chosen frame and letterbox portrait footage within it.
+                    aspectRatio: feedFrameAspect,
                     width: '100%',
                     maxHeight: FEED_PREVIEW_MAX_HEIGHT,
                     marginLeft: 0,
@@ -3066,7 +3067,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
                     // player: a cover of another shape used to spill out behind
                     // a tall clip, filling the screen on both sides of it. A cover that is not the clip's shape
                     // fills the inline frame instead of sitting in it with bars.
-                    className={`absolute inset-0 w-full h-full ${isFullscreen ? (ownsVideoElement ? 'object-contain opacity-0' : 'object-contain') : isPhone || posterOffShape ? 'object-cover' : wideCentered ? 'object-contain' : 'object-contain object-left'}`}
+                    className={`absolute inset-0 w-full h-full ${isFullscreen ? (ownsVideoElement ? 'object-contain opacity-0' : 'object-contain') : showWholePhoneVideo ? 'object-contain' : isPhone || posterOffShape ? 'object-cover' : wideCentered ? 'object-contain' : 'object-contain object-left'}`}
                     loading={aboveFold ? 'eager' : 'lazy'}
                     fetchPriority={aboveFold ? 'high' : 'auto'}
                   />
