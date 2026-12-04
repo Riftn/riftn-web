@@ -3858,6 +3858,9 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
                 onStart={() => { videoRef.current?.pause(); setShowOptionsDrawer(false); }} />
             )}
               onBeforeNavigate={() => setShowOptionsDrawer(false)}
+              listenText={!isContentGated && !accessFallback
+                ? [video.title, video.description].filter(Boolean).join('\n')
+                : undefined}
               linkText={video.description}
               onClose={() => setShowOptionsDrawer(false)}
             />

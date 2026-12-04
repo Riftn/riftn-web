@@ -2,6 +2,7 @@ import { LanguageRouteSync } from '@/components/LanguageRouteSync';
 import MaintenanceGate from '@/components/MaintenanceGate';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { Toaster as Sonner } from "@/components/ui/sonner";
+import { PostReader } from '@/components/app/PostReader';
 import { OfflineConnectionToast } from "@/components/OfflineConnectionToast";
 import { NotificationsPromptToast } from "@/components/app/NotificationsPromptToast";
 import { AvatarPrompt } from "@/components/app/AvatarPrompt";
@@ -1254,6 +1255,7 @@ const App = () => (
                               notifications; renders nothing itself. Reads
                               auth, so it must stay inside WalletProviders. */}
                           <NotificationsPromptToast />
+                          <PostReader />
 
                           {/* Asks accounts with no profile picture to add one,
                               a few times at most. Same provider requirement. */}

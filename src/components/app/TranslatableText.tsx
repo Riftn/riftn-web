@@ -891,6 +891,17 @@ function requestTranslation(text: string, targetLang: string, isPublic: boolean,
   return request;
 }
 
+export async function translateForReading(text: string, language: string) {
+  if (looksLikeReaderLanguage(text, language)) return text;
+  // The reader also handles private and subscriber-only posts.
+  const data = await requestTranslation(text, language, false, false);
+  const line = data.translatedText;
+  if (!line || looksLikeTranslationGarbage(line) || hasUnexpectedHan(text, line, language)) {
+    throw new Error('Translation unavailable');
+  }
+  return line;
+}
+
 // Auto-translate skips Latin-script bodies shorter than this. Language cannot
 // be guessed from a word or two of Latin script — "no" is Portuguese, Italian
 // and English, "nice" could be anything — so a short post translated at all is
