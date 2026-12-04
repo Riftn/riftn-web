@@ -1031,6 +1031,7 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-story-viewer], [d
    boxes), theme glass on canvas themes. + opens the create menu: a sheet
    from the bottom on phones, a menu under the + on desktop. */
 [data-create-ask] {
+  --ask-fill: transparent;
   --ask-line: rgb(255 255 255 / 0.14);
   margin: 2px 0 12px;
 }
@@ -1048,11 +1049,19 @@ html:is([data-theme='light'], [data-system-tone='light']) :is([data-create-ask],
 }
 :is([data-theme='hazy'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='cosmic'], [data-theme='glass'], [data-theme='lavalamp'], [data-theme='swarms'], [data-theme='winter'], [data-theme='island'], [data-theme='horror'], [data-theme='hacker']) :is([data-create-ask], [data-ask-layer]) {
   --ask-line: rgb(255 255 255 / 0.18);
+  --ask-fill: rgb(255 255 255 / 0.07);
   --ask-sheet: var(--st-glass);
 }
 [data-create-ask] button,
 [data-ask-layer] button { -webkit-tap-highlight-color: transparent; }
-[data-ask-bar],
+[data-ask-bar]:not([data-today-art]) {
+  background: var(--ask-fill);
+  color: var(--st-ink);
+  border-color: var(--ask-line);
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+[data-ask-bar]:not([data-today-art]) > [data-ask-prompt] { color: var(--st-sub); }
+[data-ask-bar][data-today-art],
 [data-today-choice] {
   background: #101c38 url('/today-bar/v1/previews.webp') no-repeat;
   background-size: 100% 2300%;
@@ -1066,6 +1075,7 @@ html:is([data-theme='light'], [data-system-tone='light']) :is([data-create-ask],
   align-items: center;
   gap: 2px;
   height: 48px;
+  border-radius: 12px;
   padding: 0 6px 0 4px;
   border: 1px solid rgb(255 255 255 / 0.16);
   touch-action: pan-y pinch-zoom;
@@ -1094,7 +1104,7 @@ html:is([data-theme='light'], [data-system-tone='light']) :is([data-create-ask],
 [data-ask-bar] > button {
   position: relative;
   flex: none;
-  color: white;
+  color: inherit;
   background: transparent;
   box-shadow: none;
 }
