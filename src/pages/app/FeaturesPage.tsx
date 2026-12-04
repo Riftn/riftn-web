@@ -1,4 +1,5 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { FullscreenImageViewerLazy } from '@/components/app/cards/FullscreenImageViewerLazy';
 import { FeedSwallowMotion } from '@/components/app/feeds/FeedSwallowMotion';
 import { useTranslation as _useCopy } from 'react-i18next';
 import i18n from '@/i18n';
@@ -155,7 +156,7 @@ const ATTACHMENT_GRID_WIDTH = 640;
  * capped at) until `onLoad` also stops every card below it jumping down the
  * page as attachments arrive.
  */
-function LazyAttachmentImage({ url }: { url: string }) {
+function LazyAttachmentImage({ url, onOpen }: { url: string; onOpen: () => void }) {
   const { t: _copy } = _useCopy();
   const [loaded, setLoaded] = useState(false);
   // The box is 16rem tall at most, so a list-sized copy is plenty; the
@@ -163,7 +164,7 @@ function LazyAttachmentImage({ url }: { url: string }) {
   const [useOriginal, setUseOriginal] = useState(false);
   const sized = useOriginal ? url : storageImage(url, ATTACHMENT_LIST_WIDTH);
   return (
-    <div className={cn('relative w-full', !loaded && 'h-64 animate-pulse bg-white/[0.04]')}>
+    <button type="button" onClick={onOpen} className={cn('relative block w-full cursor-zoom-in', !loaded && 'h-64 animate-pulse bg-white/[0.04]')}>
       <img
         src={sized}
         alt={_copy("copy.040d2b3689dd", { defaultValue: "Attachment" })}
@@ -177,7 +178,7 @@ function LazyAttachmentImage({ url }: { url: string }) {
           loaded ? 'opacity-100' : 'absolute inset-0 h-full opacity-0'
         )}
       />
-    </div>
+    </button>
   );
 }
 
@@ -216,8 +217,20 @@ function FeatureVideo({ url, className }: { url: string; className: string }) {
 
 function FeatureAttachments({ feature }: { feature: FeatureRequest }) {
   const { t: _copy } = _useCopy();
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const urls = featureAttachments(feature);
   if (urls.length === 0) return null;
+
+  const images = urls.filter(url => !isVideoAttachment(url));
+  const activeIndex = selectedImage === null ? -1 : images.indexOf(selectedImage);
+  const viewer = (
+    <FullscreenImageViewerLazy
+      images={images}
+      initialIndex={Math.max(0, activeIndex)}
+      isOpen={activeIndex >= 0}
+      onClose={() => setSelectedImage(null)}
+    />
+  );
 
   if (urls.length === 1) {
     const url = urls[0];
@@ -226,8 +239,9 @@ function FeatureAttachments({ feature }: { feature: FeatureRequest }) {
         {isVideoAttachment(url) ? (
           <FeatureVideo url={url} className="w-full max-h-64 object-contain bg-black" />
         ) : (
-          <LazyAttachmentImage url={url} />
+          <LazyAttachmentImage url={url} onOpen={() => setSelectedImage(url)} />
         )}
+        {viewer}
       </div>
     );
   }
@@ -239,7 +253,7 @@ function FeatureAttachments({ feature }: { feature: FeatureRequest }) {
           {isVideoAttachment(url) ? (
             <FeatureVideo url={url} className="w-full h-full object-cover" />
           ) : (
-            <a href={url} target="_blank" rel="noopener noreferrer" className="block w-full h-full">
+            <button type="button" onClick={() => setSelectedImage(url)} className="block w-full h-full cursor-zoom-in">
               <img
                 src={storageImage(url, ATTACHMENT_GRID_WIDTH)}
                 onError={(e) => { if (e.currentTarget.src !== url) e.currentTarget.src = url; }}
@@ -247,10 +261,11 @@ function FeatureAttachments({ feature }: { feature: FeatureRequest }) {
                 className="w-full h-full object-cover"
                 loading="lazy"
               />
-            </a>
+            </button>
           )}
         </div>
       ))}
+      {viewer}
     </div>
   );
 }
