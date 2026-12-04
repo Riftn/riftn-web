@@ -117,7 +117,7 @@ function SectionBlock({ title, entries, id }: GlossarySection & { id?: string })
   );
 }
 
-export default function GlossaryPage() {
+export default function GlossaryPage({ embedded = false }: { embedded?: boolean } = {}) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const location = useLocation();
@@ -131,11 +131,11 @@ export default function GlossaryPage() {
   // the glass themes, exactly like the home feed cuts at its nav pill.
 
   useEffect(() => {
-    if (location.hash) {
+    if (!embedded && location.hash) {
       const el = document.getElementById(location.hash.slice(1));
       if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
     }
-  }, [location.hash]);
+  }, [embedded, location.hash]);
 
   // Memoized: this ~140-entry array (with JSX icons) was rebuilt on every
   // render — including each keystroke in the search box — and its fresh
@@ -305,6 +305,35 @@ export default function GlossaryPage() {
       .filter(section => section.entries.length > 0);
   }, [searchQuery, sections]);
 
+  const searchField = (
+    <div className="relative">
+      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+      <Input
+        value={searchQuery}
+        onChange={(e) => setSearchQuery(e.target.value)}
+        placeholder={_copy("copy.06b670994b28", { defaultValue: "Search glossary..." })}
+        className="pl-9 bg-white/[0.04] border-white/[0.08] text-white placeholder:text-zinc-500 h-9 text-sm rounded-xl"
+      />
+    </div>
+  );
+  const definitions = filteredSections.length > 0 ? (
+    filteredSections.map((section, i) => (
+      <SectionBlock key={i} {...section} />
+    ))
+  ) : (
+    <AppState
+      icon="search"
+      title={_copy("copy.71d37c72e19b", { defaultValue: "No results for \"{{value1}}\"", value1: searchQuery })}
+      description={_copy("copy.ce18e358bf01", { defaultValue: "Try a different term." })}
+      kind="search-empty"
+      size="section"
+    />
+  );
+
+  if (embedded) {
+    return <div className="space-y-3">{searchField}{definitions}</div>;
+  }
+
   return (
     <div className="min-h-screen">
       <SEOHead title={_copy("copy.278632c72021", { defaultValue: "Glossary: Icons, Features & Web3 Terms" })} description={_copy("copy.f36d0d409464", { defaultValue: "Learn what every icon, button and feature means on Riftn. A complete guide to the platform's UI, Web3 terms, staking badges and more." })} url="https://riftn.com/app/glossary" jsonLd={{ '@context': 'https://schema.org', '@type': 'DefinedTermSet', name: 'Riftn Glossary', url: 'https://riftn.com/app/glossary', description: _copy("copy.0e6ebb58c64c", { defaultValue: "Complete guide to Riftn icons, features and Web3 terms." }) }} />
@@ -315,32 +344,12 @@ export default function GlossaryPage() {
         subtitle={t('glossary.subtitle', 'Learn what every icon and feature means')}
       >
         {/* Search */}
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
-          <Input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={_copy("copy.06b670994b28", { defaultValue: "Search glossary..." })}
-            className="pl-9 bg-white/[0.04] border-white/[0.08] text-white placeholder:text-zinc-500 h-9 text-sm rounded-xl"
-          />
-        </div>
+        {searchField}
       </PageIsland>
 
       {/* Sections */}
       <PageBody>
-        {filteredSections.length > 0 ? (
-          filteredSections.map((section, i) => (
-            <SectionBlock key={i} {...section} />
-          ))
-        ) : (
-          <AppState
-            icon="search"
-            title={_copy("copy.71d37c72e19b", { defaultValue: "No results for \"{{value1}}\"", value1: searchQuery })}
-            description={_copy("copy.ce18e358bf01", { defaultValue: "Try a different term." })}
-            kind="search-empty"
-            size="section"
-          />
-        )}
+        {definitions}
       </PageBody>
     </div>
   );

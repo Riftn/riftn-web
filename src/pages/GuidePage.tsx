@@ -185,15 +185,9 @@ const HighlightText: React.FC<{ text: string; tokens: string[] }> = ({ text, tok
 /*  Sub-components                                                     */
 /* ------------------------------------------------------------------ */
 
+const Glossary = React.lazy(() => import('./app/GlossaryPage'));
 const ScreenshotImage = ({ src, alt }: { src?: string; alt: string }) => {
-  const { t } = useTranslation();
-  if (!src) {
-    return (
-      <div className="w-full h-48 rounded-xl border-2 border-dashed border-white/10 flex items-center justify-center text-white/30 text-sm select-none mt-4">
-        {t("guide.screenshotComingSoon")}
-      </div>
-    );
-  }
+  if (!src) return null;
   return (
     <div className="mt-4 rounded-xl overflow-hidden border border-white/10">
       <img src={src} alt={alt} className="w-full h-auto" loading="lazy" />
@@ -205,6 +199,7 @@ const SectionCard = React.forwardRef<HTMLDivElement, { section: GuideSection; to
   ({ section, tokens }, ref) => {
     const { t } = useTranslation();
     const Icon = section.icon;
+    const [showDefinitions, setShowDefinitions] = useState(false);
     return (
       <div
         ref={ref}
@@ -215,7 +210,7 @@ const SectionCard = React.forwardRef<HTMLDivElement, { section: GuideSection; to
           <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
             <Icon className="w-5 h-5 text-white" />
           </div>
-          <h2 className="text-xl md:text-2xl font-bold text-white">
+          <h2 className="min-w-0 break-words text-xl md:text-2xl font-bold text-white">
             <HighlightText text={section.title} tokens={tokens} />
           </h2>
         </div>
@@ -224,13 +219,23 @@ const SectionCard = React.forwardRef<HTMLDivElement, { section: GuideSection; to
           <HighlightText text={section.intro} tokens={tokens} />
         </p>
 
+        {section.id === "glossary" ? (
+          <details onToggle={event => setShowDefinitions(event.currentTarget.open)}>
+            <summary className="cursor-pointer text-sm font-medium">{t("glossary.title", "Glossary")}</summary>
+            {showDefinitions && (
+              <React.Suspense fallback={null}>
+                <div className="mt-4"><Glossary embedded /></div>
+              </React.Suspense>
+            )}
+          </details>
+        ) : <>
         <div className="space-y-3 mb-6">
           {section.steps.map((step, i) => (
             <div key={i} className="flex gap-3">
               <span className="shrink-0 w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-xs text-white/60 mt-0.5">
                 {i + 1}
               </span>
-              <p className="text-white/80 text-sm leading-relaxed">
+              <p className="min-w-0 break-words text-white/80 text-sm leading-relaxed">
                 <HighlightText text={step} tokens={tokens} />
               </p>
             </div>
@@ -254,6 +259,7 @@ const SectionCard = React.forwardRef<HTMLDivElement, { section: GuideSection; to
           </div>
         )}
 
+        </>}
         <ScreenshotImage src={section.screenshot} alt={t("guide.screenshotAlt", { title: section.title })} />
       </div>
     );

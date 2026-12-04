@@ -8,7 +8,6 @@ import AtSign from "@/components/ui/cut-icons/usernames";
 import Tv from "@/components/ui/cut-icons/live-tv";
 import ArrowDownToLine from "@/components/ui/cut-icons/converter";
 import FolderInput from "@/components/ui/cut-icons/migrate";
-import Scroll from "@/components/ui/cut-icons/glossary";
 import Blog from "@/components/ui/cut-icons/blog";
 import Hammer from "@/components/ui/cut-icons/work";
 import Shorts from "@/components/ui/cut-icons/shorts";
@@ -105,7 +104,6 @@ export const NAV_ITEMS: NavItem[] = [
   // The converter's batch twin: one link there, a whole channel here.
   { icon: FolderInput, label: 'Migrate', path: '/migrate-youtube' },
   { icon: Packs, label: 'Packs', path: '/packs' },
-  { icon: Scroll, label: 'Glossary', path: '/app/glossary' },
   { icon: BarChart3, label: 'Compare Riftn', path: '/compare' },
   { icon: Map, label: 'Guide', path: '/guide' },
   { icon: BarChart3, label: 'Stats', path: '/stats' },
