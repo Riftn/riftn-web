@@ -10,6 +10,7 @@ import { useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { Package, ShoppingBag, MoreVertical, Archive, CheckCircle } from "lucide-react";
+import Trash from "@/components/ui/cut-icons/delete";
 import Pencil from "@/components/ui/cut-icons/edit";
 import StoreIcon from "@/components/ui/cut-icons/store";
 
@@ -235,6 +236,15 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => handleArchive(l.id)}>
                       <Archive className="w-4 h-4 mr-2" /> {t('stores.archive')}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem disabled={updateListing.isPending} onClick={() => {
+                      if (!window.confirm(t('stores.confirmRemoveListing', { defaultValue: 'Remove “{{title}}” from your store?', title: l.title }))) return;
+                      updateListing.mutate({ id: l.id, status: 'deleted' }, {
+                        onSuccess: () => toast.success(t('stores.listingRemoved', { defaultValue: 'Listing removed.' })),
+                        onError: () => toast.error(t('common.tryAgain')),
+                      });
+                    }}>
+                      <Trash className="w-4 h-4 mr-2" /> {t('common.delete')}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>

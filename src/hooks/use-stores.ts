@@ -107,6 +107,7 @@ export function useStoreListing(listingId: string | undefined) {
         .from('store_listings')
         .select('*, stores(name, avatar_url, wallet_address)')
         .eq('id', listingId!)
+        .neq('status', 'deleted')
         .maybeSingle();
       if (error) throw error;
       return data;
@@ -152,7 +153,7 @@ export function useMyListings() {
     queryKey: ['my-store-listings', walletAddress],
     queryFn: async () => {
       const { data, error } = await withWalletHeader(
-        supabase.from('store_listings').select('*').eq('wallet_address', walletAddress!.toLowerCase()).order('created_at', { ascending: false }),
+        supabase.from('store_listings').select('*').eq('wallet_address', walletAddress!.toLowerCase()).neq('status', 'deleted').order('created_at', { ascending: false }),
         walletAddress!
       );
       if (error) throw error;
@@ -211,12 +212,14 @@ export function useUpdateListing() {
     mutationFn: async ({ id, ...updates }: { id: string; [key: string]: any }) => {
       if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
       const { error } = await withWalletHeader(
-        supabase.from('store_listings').update(updates as any).eq('id', id),
+        supabase.from('store_listings').update(updates as any).eq('id', id).eq('wallet_address', walletAddress.toLowerCase()).neq('status', 'deleted').select('id').single(),
         walletAddress
       );
       if (error) throw error;
     },
-    onSuccess: () => {
+    onSuccess: (_, { id }) => {
+      qc.invalidateQueries({ queryKey: ['store-listing', id] });
+      qc.invalidateQueries({ queryKey: ['store-listings'] });
       qc.invalidateQueries({ queryKey: ['my-store-listings'] });
       qc.invalidateQueries({ queryKey: ['store-listings-browse'] });
     },
