@@ -19,7 +19,7 @@ export default function TodayBarPicker({ index, onClose }: { index: number; onCl
             </button>
             {todayBackgrounds.map((option, i) => (
               <button type="button" key={option.id} aria-pressed={index === i} data-today-choice
-                style={{ backgroundImage: 'url(/today-bar/v2/' + option.id + '-still.webp)' }}
+                style={{ backgroundImage: 'url(/today-bar/v2/' + option.id + '-still.webp?rev=3)' }}
                 onClick={() => { selectTodayBackground(i); onClose(); }}>
                 <span>{t('stories.ask.backgrounds.' + option.id, option.label)}</span>
                 {index === i && <Check size={16} aria-hidden />}
