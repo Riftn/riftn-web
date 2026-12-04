@@ -70,7 +70,6 @@ export const NAV_ITEMS: NavItem[] = [
   { icon: Settings, label: 'Settings', path: '/app/settings' },
   { icon: Film, label: 'Editor', path: '/editor' },
   { icon: Creator, label: 'Creator', path: '/creator' },
-  { icon: Mic, label: 'Stages', path: '/stages' },
   { icon: Bookmark, label: 'Bookmarks', path: '/app/bookmarks' },
   { icon: LayoutDashboard, label: 'Command', path: '/app/command-centre' },
   { icon: Wallet, label: 'Wallet', path: '/app/wallet' },

@@ -806,6 +806,7 @@ export default function ExplorePage() {
           header left. See the "Mobile chrome" block in index.css. */}
       <div ref={islandHostRef} className="contents">
         <PageIsland
+          back
           icon="search"
           title={t('nav.explore')}
           tabs={phonePill ? undefined : exploreTabs}
