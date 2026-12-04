@@ -46,6 +46,7 @@ import { PostSelectionToolbar } from './PostSelectionToolbar';
 import { paintCashtags, clearCashtags } from '@/lib/cashtag-highlight';
 
 interface PostContentAreaProps {
+  quoteMode?: boolean;
   text: string;
   /** Longest text this author may post — scales with their badge tier. */
   maxChars?: number;
@@ -196,6 +197,7 @@ function createLinkChip(url: string, mode: 'icon' | 'text' | 'label' | 'acronym'
 }
 
 export function PostContentArea({
+  quoteMode = false,
   maxChars = BASE_POST_TEXT_CHARS,
   text,
   setText,
@@ -520,6 +522,15 @@ export function PostContentArea({
     }
   }, [onFileDrop]);
 
+  // Put desktop users directly in the quote field without opening a phone keyboard.
+  useEffect(() => {
+    if (!quoteMode || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const editor = editorRef.current;
+    if (!editor) return;
+    editor.focus({ preventScroll: true });
+    setEditorCaret(editor, serializeEditor(editor).length);
+  }, [quoteMode, editorRef]);
+
   // Write text that came from outside into the editor (draft restore, form
   // reset after posting, share text, removing a community link).
   useEffect(() => {
@@ -809,8 +820,11 @@ export function PostContentArea({
                 }
               }}
               data-placeholder={(showTitle || hasVideo || hasAudio) ? _copy('postComposer.descriptionOptional', { defaultValue: 'Description (optional)' }) : _copy('postComposer.whatsHappening', { defaultValue: "What's happening?" })}
-              className="w-full bg-transparent text-white text-base sm:text-lg resize-none outline-none min-h-[72px] sm:min-h-[72px] empty:before:content-[attr(data-placeholder)] empty:before:text-white/50 sm:empty:before:text-white/70 empty:before:pointer-events-none empty:before:cursor-text focus:empty:before:content-['\200b'] caret-white block"
-              style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', caretColor: 'white' }}
+              className={cn(
+                "w-full bg-transparent text-white text-base sm:text-lg resize-none outline-none min-h-[72px] sm:min-h-[72px] empty:before:content-[attr(data-placeholder)] empty:before:text-white/50 sm:empty:before:text-white/70 empty:before:pointer-events-none empty:before:cursor-text focus:empty:before:content-['\\200b'] block",
+                quoteMode && "sm:rounded-xl sm:bg-foreground/5 sm:px-3 sm:py-2 sm:ring-1 sm:ring-foreground/25 sm:focus:ring-foreground/60",
+              )}
+              style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', caretColor: 'currentColor' }}
             />
             </PostTextContextMenu>
             <PostSelectionToolbar editorRef={editorRef} onFormat={formatSelection} onLink={linkSelection} onAcronym={acronymSelection} />
