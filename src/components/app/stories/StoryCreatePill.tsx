@@ -26,6 +26,7 @@ import { useStoriesStore } from '@/store/storiesStore';
 import type { StoryAuthor } from '@/lib/api/dehub/stories';
 import { getPostQuota, type PostQuotaStatus } from '@/lib/api/dehub';
 import { formatCount } from '@/lib/format-count';
+import { TodayBar } from './TodayBar';
 import '@/styles/stories.css';
 
 const PostModal = lazy(() => import('@/features/post/PostModal').then(m => ({ default: m.PostModal })));
@@ -210,7 +211,7 @@ export function StoryCreatePill() {
 
   return (
     <div data-stories data-create-ask>
-      <div data-ask-bar>
+      <TodayBar paused={menuOpen}>
         <button type="button" data-ask-prompt onClick={() => pick('post')}>
           {firstName
             ? t('stories.ask.promptNamed', { name: firstName, defaultValue: "What's on today, {{name}}?" })
@@ -219,7 +220,7 @@ export function StoryCreatePill() {
         <button type="button" data-ask-icon aria-label={label('moment', 'Moment')} onClick={() => pick('moment')}>
           <Camera className="h-5 w-5" />
         </button>
-        <button type="button" data-ask-icon aria-label={label('live', 'Live')} onPointerEnter={warmLive} onPointerDown={warmLive} onClick={() => pick('live')}>
+        <button type="button" data-ask-icon aria-label={label('live', 'Live')} onPointerEnter={event => { if (event.pointerType === 'mouse') warmLive(); }} onClick={() => pick('live')}>
           <Live className="h-5 w-5" />
         </button>
         <button
@@ -231,9 +232,9 @@ export function StoryCreatePill() {
           aria-label={createLabel}
           onClick={() => toggle(addRef.current)}
         >
-          <span data-ask-key><Add className="h-4 w-4" /></span>
+          <span data-ask-key><Add className="h-5 w-5" /></span>
         </button>
-      </div>
+      </TodayBar>
       {elements}
     </div>
   );

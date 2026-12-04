@@ -2,7 +2,7 @@
  * How a link in user text is shown.
  *
  * A bare URL renders as the 🔗 chip. A URL wrapped in angle brackets —
- * `<riftn.com>` — renders as its own text, shortened in the middle when long.
+ * `<riftn.com>` — renders as its full text.
  * The brackets are the markdown autolink convention, so text stays plain and
  * old posts keep rendering exactly as before.
  *

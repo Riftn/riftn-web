@@ -1,6 +1,8 @@
 import { useContext, useState, type ContextType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Phone, Users } from 'lucide-react';
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 import Video from '@/components/ui/cut-icons/video';
 import { AuthContext } from '@/contexts/AuthContext';
 import { CallContext } from '@/contexts/CallContext';
@@ -17,15 +19,15 @@ import { formatCount } from '@/lib/format-count';
  * room. A room at its limit shows "Call full".
  */
 /** `joinOnly`: just the "Join call" pill while a call is on, nothing otherwise (Public Chat on phones starts calls from its + menu). */
-export function GroupCallButtons({ groupId, groupName, canStart = true, joinOnly = false }: { groupId: string; groupName: string; canStart?: boolean; joinOnly?: boolean }) {
+export function GroupCallButtons({ groupId, groupName, groupTopic, canStart = true, joinOnly = false }: { groupId: string; groupName: string; groupTopic?: string | null; canStart?: boolean; joinOnly?: boolean }) {
   // Context reads, not the throwing hooks: the chat also renders in previews with no call or auth provider.
   const call = useContext(CallContext);
   const walletAddress = useContext(AuthContext)?.walletAddress ?? null;
-  return call && walletAddress ? <GroupCallControls groupId={groupId} groupName={groupName} walletAddress={walletAddress} call={call} canStart={canStart && !joinOnly} /> : null;
+  return call && walletAddress ? <GroupCallControls groupId={groupId} groupName={groupName} groupTopic={groupTopic} walletAddress={walletAddress} call={call} canStart={canStart && !joinOnly} /> : null;
 }
 
-function GroupCallControls({ groupId, groupName, walletAddress, call, canStart }: {
-  groupId: string; groupName: string; walletAddress: string; call: NonNullable<ContextType<typeof CallContext>>; canStart: boolean;
+function GroupCallControls({ groupId, groupName, groupTopic, walletAddress, call, canStart }: {
+  groupId: string; groupName: string; groupTopic?: string | null; walletAddress: string; call: NonNullable<ContextType<typeof CallContext>>; canStart: boolean;
 }) {
   const { t } = useTranslation();
   const { startGroupCall, joinGroupCall, currentCall } = call;
@@ -74,8 +76,8 @@ function GroupCallControls({ groupId, groupName, walletAddress, call, canStart }
         data-full={full ? 'true' : undefined}
         disabled={busy || full}
         onClick={() => { void join(callType); }}
-        aria-label={`${label} · ${inCallText}`}
-        title={full ? t('calls.callFullHint', "It already has the most people a call can take. You can join once someone leaves.") : undefined}
+        aria-label={`${groupName} · ${label} · ${inCallText}`}
+        title={full ? t('calls.callFullHint', "It already has the most people a call can take. You can join once someone leaves.") : [groupName, groupTopic].filter(Boolean).join(' · ')}
         className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/[0.1] px-3 py-1 text-[12px] font-semibold text-white motion-safe:transition-transform motion-safe:enabled:hover:scale-105 disabled:opacity-50 data-[full=true]:bg-white/[0.06] data-[full=true]:text-white/70 data-[full=true]:opacity-100"
       >
         {full ? <Users className="h-3.5 w-3.5" /> : callType === 'video' ? <Video className="h-3.5 w-3.5" /> : <Phone className="h-3.5 w-3.5" />}
@@ -91,6 +93,7 @@ function GroupCallControls({ groupId, groupName, walletAddress, call, canStart }
   // Who may start a call is a group setting (Permissions > Start group calls).
   if (!canStart) return null;
 
+  const roomLabel = t('calls.videoRoom', { defaultValue: 'Video room' });
   const button = 'flex h-7 w-7 items-center justify-center rounded-lg text-zinc-400 motion-safe:transition-transform motion-safe:enabled:hover:scale-105 disabled:opacity-40';
   return (
     <div className="flex items-center gap-0.5" data-group-call-buttons>
@@ -114,6 +117,34 @@ function GroupCallControls({ groupId, groupName, walletAddress, call, canStart }
       >
         <Video className="h-4 w-4" />
       </button>
+      {groupId !== PUBLIC_CHAT_CALL_ID && (
+        <Dialog key={groupId}>
+          <DialogTrigger asChild>
+            <button
+              type="button"
+              disabled={busy}
+              className={`${button} lg:w-auto lg:gap-1 lg:px-2`}
+              aria-label={`${roomLabel} · ${groupName}`}
+              title={roomLabel}
+            >
+              <Users className="h-4 w-4" />
+              <span className="hidden text-xs lg:inline">{roomLabel}</span>
+            </button>
+          </DialogTrigger>
+          <DialogContent className="max-w-sm">
+            <DialogTitle className="break-words pr-6">{groupName}</DialogTitle>
+            {groupTopic?.trim() && <p className="max-h-32 overflow-y-auto whitespace-pre-wrap break-words text-sm">{groupTopic}</p>}
+            <DialogDescription>
+              {t('calls.videoRoomHint', { defaultValue: 'Open a room with your camera and microphone. Other members can join without their phones ringing.' })}
+            </DialogDescription>
+            <DialogClose asChild>
+              <Button disabled={busy || full} onClick={() => { void join('video'); }}>
+                {t('calls.openVideoRoom', { defaultValue: 'Open video room' })}
+              </Button>
+            </DialogClose>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }

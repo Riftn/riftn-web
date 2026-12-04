@@ -54,6 +54,7 @@ import {
   type ReactionCounts,
 } from '@/lib/reactions';
 import { ReactionEmoji } from './ReactionEmoji';
+import { useHeartTap } from '@/lib/post-heart';
 import { ThumbIcon } from './ThumbIcon';
 import { ReactionPicker } from './ReactionPicker';
 import { maybeShowReactionTip } from '@/lib/reaction-tip';
@@ -768,6 +769,7 @@ export function ActionBar({
     }
   }, [onLiveReaction]);
 
+  const heartTap = useHeartTap(myReaction, isLiked, isDisliked);
   const handleVote = useCallback((vote: boolean) => {
     if (vote && onLiveReaction && isAuthenticated && !externalDisabled && isLiked) {
       return repeatLiveReaction(myReaction && isPositiveReaction(myReaction) ? myReaction : 'like');
@@ -777,10 +779,10 @@ export function ActionBar({
     // rather than casting a like over it — see reactionForThumbTap.
     if (vote && reactionsEnabledRef.current) {
       if (!isLiked && !isDisliked && isAuthenticated) void maybeShowReactionTip(walletAddress);
-      return handleReaction(reactionForThumbTap(myReaction, localReactionCounts));
+      return handleReaction(heartTap ?? reactionForThumbTap(myReaction, localReactionCounts));
     }
     return handleReaction(reactionForTap(vote, myReaction, localReactionCounts));
-  }, [handleReaction, myReaction, localReactionCounts, isLiked, isDisliked, isAuthenticated, walletAddress, onLiveReaction, externalDisabled, repeatLiveReaction]);
+  }, [handleReaction, heartTap, myReaction, localReactionCounts, isLiked, isDisliked, isAuthenticated, walletAddress, onLiveReaction, externalDisabled, repeatLiveReaction]);
 
   // Listen for double-tap-to-like events dispatched by photo thumbnails / fullscreen viewer.
   // Instagram-style: double-tap always likes (never unlikes) and only for this post's ID.
@@ -867,7 +869,7 @@ export function ActionBar({
    * reactions are off the thumbs-down is still there and keeps its own vote.
    */
   const leadReaction = reactionsEnabled
-    ? resolveThumbReaction(localReactionCounts, myReaction)
+    ? heartTap ?? resolveThumbReaction(localReactionCounts, myReaction)
     : resolveLeadReaction(localReactionCounts, myReaction);
   const thumbCount = resolveThumbCount(localLikeCount, localDislikeCount, leadReaction);
   /**
@@ -876,7 +878,8 @@ export function ActionBar({
    * the lead shows as its emoji, moving when it is yours.
    */
   const thumbDown = leadReaction === 'dislike';
-  const thumbGlyph = leadReaction && !thumbDown ? leadReaction : null;
+  const showHeart = reactionsEnabled && !!heartTap;
+  const thumbGlyph = leadReaction && !thumbDown && !showHeart ? leadReaction : null;
   const thumbMine = thumbDown ? myReaction === 'dislike' : isLiked;
   /** The viewer's own reaction, split by side. */
   const myPositiveReaction = myReaction && isPositiveReaction(myReaction) ? myReaction : null;
@@ -1293,7 +1296,7 @@ export function ActionBar({
           aria-label={
             myPositiveReaction || (reactionsEnabled && myNegativeReaction)
               ? _copy("copy.a3156ed263d2", { defaultValue: "{{value1}} — hold to change your reaction", value1: reactionLabel((myPositiveReaction ?? myNegativeReaction)!) })
-              : _copy("copy.12b91b0ac5dd", { defaultValue: "{{value1}} — hold to react", value1: reactionLabel(resolveLeadReaction(localReactionCounts, myReaction) ?? "like") })
+              : _copy("copy.12b91b0ac5dd", { defaultValue: "{{value1}} — hold to react", value1: reactionLabel(showHeart ? "love" : resolveLeadReaction(localReactionCounts, myReaction) ?? "like") })
           }
           aria-haspopup={reactionsEnabled ? 'menu' : undefined}
           aria-expanded={reactionsEnabled ? likeTray.open : undefined}
@@ -1314,7 +1317,7 @@ export function ActionBar({
               <ReactionEmoji reaction={thumbGlyph} animate={thumbGlyph === myReaction} />
             </span>
           ) : (
-            <ThumbIcon down={thumbDown} nod={thumbMine} className={cn(FEED_ICON_CLASS.like, thumbMine && "fill-current")} />
+            <ThumbIcon heart={showHeart} down={thumbDown} nod={thumbMine} className={cn(FEED_ICON_CLASS.like, thumbMine && "fill-current")} />
           )}
           {!compact && (
             <span className="text-xs text-zinc-400">{formatCount(thumbCount)}</span>

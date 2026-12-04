@@ -590,6 +590,9 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
                 isOwnPost={isOwnPost}
                 canShareToMoment={canShareToMoment(post)}
                 onBeforeNavigate={() => setShowOptionsDrawer(false)}
+                listenText={!isLocked && !isSubGated && !matureGate.isGated && !contentWarning.hidden
+                  ? [post.title, post.articleBody || post.content].filter(Boolean).join('\n')
+                  : undefined}
                 linkText={dehubLinks.length === 0 ? post.content : undefined}
                 onClose={() => setShowOptionsDrawer(false)}
               />

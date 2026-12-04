@@ -46,6 +46,18 @@ describe('comments pull dismissal', () => {
     expect(close).not.toHaveBeenCalled();
   });
 
+  it('tracks a finger over the thread and returns smoothly on cancellation', () => {
+    const { close, getByTestId, container } = setup();
+    const panel = container.firstElementChild as HTMLElement;
+    const comment = getByTestId('comment');
+    fireEvent.touchStart(comment, { touches: [{ clientX: 100, clientY: 100 }] });
+    fireEvent.touchMove(comment, { touches: [{ clientX: 102, clientY: 142 }] });
+    expect(panel.style.translate).toBe('0 42px');
+    fireEvent.touchCancel(comment);
+    expect(panel.style.translate).toBe('0 0px');
+    expect(close).not.toHaveBeenCalled();
+  });
+
   it('does not close after a cancelled gesture', () => {
     const { close, getByTestId } = setup();
     const target = getByTestId('comment');

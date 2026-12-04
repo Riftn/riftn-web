@@ -1,4 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { useQuery } from '@tanstack/react-query';
+import { useAppTokens, useAppTokensConfig } from '@/hooks/use-app-tokens';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { DIRECT_TIP_TOKENS } from '@/lib/direct-tip-tokens';
 import { useState, useEffect, useId, useMemo, type ReactNode } from 'react';
@@ -41,7 +43,7 @@ import {
   isValidEvmAddress,
 } from '@/lib/chains/constants';
 import { isValidSolanaAddress } from '@/lib/solana/wallet';
-import type { PostChainId } from '@/components/app/ChainSelector';
+import type { ChainId, PostChainId } from '@/components/app/ChainSelector';
 import { getChainById } from '@/components/app/ChainSelector';
 import { useNavigate } from 'react-router-dom';
 import { useCreatorPlansLite } from '@/hooks/use-creator-plans';
@@ -370,9 +372,15 @@ export function PostAccessToggles({
   const handleTokenToggle = (checked: boolean) => {
     if (checked) {
       setTempTokenAmount.initialize(tokenAmount);
-      setTempTokenSymbol.initialize(tokenSymbol || lockTokens[0]?.symbol || 'DHB');
+      const preset = lockTokens.find(token => token.symbol === tokenSymbol && (
+        !tokenContract || (solanaChain
+          ? token.address === tokenContract
+          : token.address.toLowerCase() === tokenContract.toLowerCase())
+      ));
+      const custom = !!tokenContract && !preset;
+      setTempTokenSymbol.initialize(custom ? tokenSymbol : preset?.symbol ?? lockTokens[0]?.symbol ?? '');
       setTempTokenContract.initialize(tokenContract);
-      setUseCustomToken(!!tokenContract);
+      setUseCustomToken(custom);
       setTokenDrawerOpen(true);
     } else {
       setIsTokenGated(false);
@@ -393,7 +401,7 @@ export function PostAccessToggles({
   };
 
   const confirmBounty = () => {
-    setW2eViews(tempW2eViews);
+    setW2eViews(tempW2eViews || '0');
     setW2eComments(tempW2eComments);
     setW2eTotal(tempW2eTotal);
     setW2eCurrency('DHB'); // Always DHB
@@ -440,10 +448,28 @@ export function PostAccessToggles({
     setTokenDrawerOpen(false);
   };
 
+  // Read the selected network without opening the signer. The mint rechecks
+  // its actual signing address in case the wallet changed since this preview.
+  const appTokensOn = useAppTokensConfig(bountyDrawerOpen).data?.enabled === true;
+  const { data: appTokens } = useAppTokens(bountyDrawerOpen && appTokensOn);
+  const bountyWallet = useQuery({
+    queryKey: ['bounty-wallet', walletAddress, postChainId],
+    enabled: bountyDrawerOpen && !!walletAddress && !solanaChain,
+    staleTime: 0,
+    retry: 1,
+    queryFn: async () => {
+      const { getDHBBalance } = await import('@/lib/contracts/stream-controller');
+      const raw = await getDHBBalance(walletAddress!, postChainId as ChainId);
+      return Number(raw) / 1e18;
+    },
+  });
+
   // Calculate total bounty for preview
-  const totalBounty = tempW2eTotal && tempW2eViews 
-    ? parseFloat(tempW2eTotal) * (parseInt(tempW2eViews) + parseInt(tempW2eComments || '0'))
-    : 0;
+  const viewers = Number(tempW2eViews);
+  const commenters = Number(tempW2eComments);
+  const totalBounty = Number(tempW2eTotal) * (viewers + commenters);
+  const validBounty = [viewers, commenters].every(n => Number.isInteger(n) && n >= 0 && n <= 0xffffffff)
+    && Number(tempW2eTotal) >= 1e-18 && Number.isFinite(totalBounty) && totalBounty > 0;
 
   const inputClass = "w-full h-12 px-4 text-base bg-zinc-800/50 border border-white/20 rounded-xl text-white placeholder:text-zinc-500 outline-none focus:border-white/50";
 
@@ -1205,11 +1231,31 @@ export function PostAccessToggles({
                 className={cn(inputClass, "[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none")}
               />
             </div>
-            {totalBounty > 0 && (
+            <div className="space-y-1 text-xs text-white/75" aria-live="polite">
+              <p className="font-medium text-white">{t('mintChain.paidFromWalletPlain')} · {chainLabel}</p>
+              {bountyWallet.isError ? (
+                <button type="button" onClick={() => void bountyWallet.refetch()} className="underline">
+                  {t('nearBuy.balanceUnknown')} · {t('common.retry')}
+                </button>
+              ) : bountyWallet.data != null ? (
+                <p>{t('nearBuy.balanceAmount', {
+                  amount: bountyWallet.data.toLocaleString(undefined, { maximumFractionDigits: 8 }),
+                  symbol: ppvTokenLabel('DHB'),
+                })}</p>
+              ) : bountyWallet.isFetching ? <p>{t('common.loading')}</p> : null}
+              {appTokensOn && appTokens && (
+                <p>{t('appTokens.rowHint')} · {Number(appTokens.balance).toLocaleString()} {ppvTokenLabel('DHB')}</p>
+              )}
+              {validBounty && !bountyWallet.isError && bountyWallet.data != null &&
+                Number(totalBounty.toPrecision(15)) > bountyWallet.data && (
+                  <p className="text-white">{t('bridge.onChainBalanceTooLow', { chain: chainLabel })}</p>
+              )}
+            </div>
+            {validBounty && (
               <div className="flex items-center gap-2 p-3 rounded-lg bg-zinc-800/30 border border-white/10">
                 <Info className="w-4 h-4 text-white/50 shrink-0" />
                 <span className="text-xs text-white/50">
-                  {t('drawers.totalLocked', { amount: totalBounty.toFixed(2) })}
+                  {t('drawers.totalLocked', { amount: totalBounty.toLocaleString(undefined, { maximumFractionDigits: 8 }) })}
                 </span>
               </div>
             )}
@@ -1220,7 +1266,7 @@ export function PostAccessToggles({
             </Button>
             <Button 
               onClick={confirmBounty} 
-              disabled={!tempW2eViews.trim() || !tempW2eTotal.trim()}
+              disabled={!validBounty}
               variant="glass"
               className="flex-1 rounded-xl min-h-[48px] touch-manipulation disabled:opacity-50 disabled:cursor-not-allowed"
             >
@@ -1263,7 +1309,7 @@ export function PostAccessToggles({
                           : 'bg-white/5 text-zinc-400 border-white/10 hover:bg-white/10',
                       )}
                     >
-                      {tok.symbol}
+                      {ppvTokenLabel(tok.symbol)}
                     </button>
                   ))}
                 </div>

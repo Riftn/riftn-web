@@ -39,6 +39,7 @@ import FullscreenIcon from "@/components/ui/cut-icons/fullscreen";
 import PrivateIcon from "@/components/ui/cut-icons/privacy";
 import { Switch } from '@/components/ui/switch';
 import { ImageMarkupDialog } from '@/components/app/features/ImageMarkupDialog';
+import { usePromptExpansion } from '@/hooks/use-prompt-expansion';
 import { HoldToTalkButton } from '@/components/app/features/HoldToTalkButton';
 import { RequestStatusRow } from '@/components/app/features/RequestStatusRow';
 
@@ -787,6 +788,7 @@ function PromptComposer({ initialCategory, focusRequest, onPosted }: { initialCa
   const previewsRef = useRef(attachments);
   previewsRef.current = attachments;
   const submitMutation = useSubmitFeatureRequest();
+  const expansion = usePromptExpansion(description, setDescription, () => setError(t('conversation.coach.rewriteFailed')));
   const draft = useFormDraft('feature-request', { title, description, deviceDetails }, (saved) => {
     if (saved.title !== undefined) setTitle(saved.title);
     if (saved.description !== undefined) setDescription(saved.description);
@@ -842,7 +844,7 @@ function PromptComposer({ initialCategory, focusRequest, onPosted }: { initialCa
     });
   };
   const handleSubmit = () => {
-    if (!description.trim() || submitMutation.isPending) return;
+    if (!description.trim() || submitMutation.isPending || expansion.busy) return;
     if (!isAuthenticated) { openLoginModal(); return; }
     const prompt = description.trim();
     const result = featureSchema().safeParse({
@@ -888,6 +890,17 @@ function PromptComposer({ initialCategory, focusRequest, onPosted }: { initialCa
           onKeyDown={e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); handleSubmit(); } }}
           onPaste={e => { const files = Array.from(e.clipboardData.files); if (files.length) { e.preventDefault(); addFiles(files); } }}
           className="w-full bg-transparent text-white placeholder:text-zinc-500 text-sm leading-relaxed resize-y min-h-24 max-h-80 overflow-y-auto overscroll-y-contain outline-none disabled:opacity-60" />
+        {description.trim() && (
+          <Button type="button" variant="ghost" size="sm" className="px-1" disabled={submitMutation.isPending || expansion.busy}
+            onClick={() => {
+              if (!isAuthenticated) { openLoginModal(); return; }
+              setError('');
+              void expansion.toggle();
+            }}>
+            {expansion.busy ? <Loader2 className="w-4 h-4 animate-spin" /> : !expansion.canUndo && <Sparkles className="w-4 h-4" />}
+            {expansion.canUndo ? t('common.undo', 'Undo') : t('calls.expand', 'Expand')}
+          </Button>
+        )}
         {attachments.length > 0 && <div className="flex gap-2 overflow-x-auto py-2">
           {attachments.map((attachment, index) => <div key={attachment.preview} className="relative shrink-0 w-28">
             <div className="h-20 rounded-lg overflow-hidden border border-white/15 bg-black/20">
@@ -921,7 +934,7 @@ function PromptComposer({ initialCategory, focusRequest, onPosted }: { initialCa
             <PrivateIcon className="h-4 w-4" />
             {t('features.private.switch', 'Private')}
           </label>
-          <Button type="button" variant="glass" className="ml-auto" disabled={!description.trim() || submitMutation.isPending} onClick={handleSubmit}>
+          <Button type="button" variant="glass" className="ml-auto" disabled={!description.trim() || submitMutation.isPending || expansion.busy} onClick={handleSubmit}>
             {submitMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
             {t('features.promptPost', 'Post prompt')}
           </Button>

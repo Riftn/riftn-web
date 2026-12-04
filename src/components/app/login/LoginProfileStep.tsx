@@ -66,18 +66,6 @@ import {
   resolveLanguage,
 } from '@/lib/user-language-store';
 
-// Debounce helper
-function useDebounce<T>(value: T, delay: number): T {
-  const [debouncedValue, setDebouncedValue] = useState<T>(value);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setDebouncedValue(value), delay);
-    return () => clearTimeout(timer);
-  }, [value, delay]);
-
-  return debouncedValue;
-}
-
 type WelcomeStep = 'about' | 'name' | 'username' | 'photo' | 'interests' | 'people' | 'done';
 const STEPS: WelcomeStep[] = ['about', 'name', 'username', 'photo', 'interests', 'people', 'done'];
 /** Store rules: nobody under 13 holds an account. Under 18 starts with mature content off. */
@@ -178,10 +166,8 @@ export function LoginProfileStep() {
   const [interests, setInterests] = useState<string[]>([]);
   const [followed, setFollowed] = useState<Set<string>>(() => new Set());
 
-  const debouncedUsername = useDebounce(username, 500);
-
   // Check username availability
-  const checkUsername = useCallback(async (usernameToCheck: string) => {
+  const checkUsername = useCallback(async (usernameToCheck: string, signal: AbortSignal) => {
     // No minimum length. The API has never had one — 43 accounts already hold
     // names shorter than three characters — and short handles are wanted.
     if (!usernameToCheck) {
@@ -213,6 +199,7 @@ export function LoginProfileStep() {
 
     try {
       const response = await checkUsernameAvailability(usernameToCheck);
+      if (signal.aborted) return;
 
       if (response.available) {
         setUsernameAvailable(true);
@@ -222,24 +209,28 @@ export function LoginProfileStep() {
         setUsernameError(_copy("copy.34141f3f22aa", { defaultValue: "Username is already taken" }));
       }
     } catch (err) {
+      if (signal.aborted) return;
       console.error('Username check failed:', err);
       const errorMessage = err instanceof Error ? err.message : _copy("copy.c8e20022262b", { defaultValue: "Failed to check username" });
       setUsernameAvailable(false);
       setUsernameError(errorMessage);
     } finally {
-      setIsCheckingUsername(false);
+      if (!signal.aborted) setIsCheckingUsername(false);
     }
   }, [_copy]);
 
-  // Check username when debounced value changes
   useEffect(() => {
-    if (debouncedUsername) {
-      checkUsername(debouncedUsername);
-    } else {
-      setUsernameAvailable(null);
-      setUsernameError(null);
-    }
-  }, [debouncedUsername, checkUsername]);
+    setUsernameAvailable(null);
+    setUsernameError(null);
+    setIsCheckingUsername(false);
+    if (!username) return;
+    const request = new AbortController();
+    const timer = window.setTimeout(() => void checkUsername(username, request.signal), 500);
+    return () => {
+      window.clearTimeout(timer);
+      request.abort();
+    };
+  }, [username, checkUsername]);
 
   // Revoke the last blob: preview when it is replaced or the step goes away.
   // Re-picking a picture a few times otherwise leaks one object URL per pick.

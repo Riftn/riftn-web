@@ -294,6 +294,18 @@ html[data-theme="glass"] .signin-rift { --rift-a: #6ad8ff; --rift-b: #e2f7ff; }
   from { opacity: 0.9; transform: translate(calc(var(--x) * 0.3), calc(var(--y) * 0.3)); }
   to { opacity: 0; transform: translate(calc(var(--x) * 1.6), calc(var(--y) * 1.6)); }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .signin-rift__frame img[data-ready] {
+    animation: signin-photo-in 160ms ease-out both;
+  }
+  .signin-rift[data-phase="flying"] .signin-rift__name {
+    animation: signin-photo-in 140ms ease-in reverse both;
+  }
+}
+@keyframes signin-photo-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 @keyframes signin-rift-name {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
@@ -303,6 +315,8 @@ html[data-theme="glass"] .signin-rift { --rift-a: #6ad8ff; --rift-b: #e2f7ff; }
   .signin-rift__slit,
   .signin-rift__glow,
   .signin-rift__specks i { animation: none !important; opacity: 1; }
+  .signin-rift__name { animation: none !important; }
+  .signin-rift[data-opened] .signin-rift__frame { transition: opacity 120ms ease; }
   .signin-rift__logo { display: none; }
   .signin-rift__specks { display: none; }
   .signin-rift[data-opened] .signin-rift__slit,

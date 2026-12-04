@@ -135,7 +135,7 @@ export function GiftSubsDrawer({ open, onOpenChange, creatorAddress, creatorName
             {t('liveHype.gift.title')}
           </DrawerTitle>
         </DrawerHeader>
-        <div data-vaul-no-drag className="space-y-4 min-h-0 overflow-y-auto overscroll-contain">
+        <div data-vaul-no-drag data-drawer-pull className="space-y-4 min-h-0 overflow-y-auto overscroll-contain">
           {isLoading ? (
             <div className="flex justify-center py-6">
               <Loader2 className="w-5 h-5 animate-spin text-zinc-500" />

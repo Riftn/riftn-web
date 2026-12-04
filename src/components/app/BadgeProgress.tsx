@@ -85,7 +85,7 @@ export function BadgeProgress({ balance, username, lock, variant = 'full', class
   const ownBalance = preferLiveBalance(auth?.user?.badgeBalance, self.balance);
   const effectiveBalance = balance ?? ownBalance;
   const effectiveName = username ?? auth?.user?.username ?? null;
-  const effectiveLock = lock ?? self.lock ?? null;
+  const effectiveLock = lock === undefined ? self.lock ?? null : lock;
 
   const ladder = useMemo(() => badgeThresholds(scale), [scale]);
   const standing = useMemo(

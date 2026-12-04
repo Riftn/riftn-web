@@ -15,7 +15,7 @@ export const ReauthenticationEmail = ({ token }: ReauthenticationEmailProps) => 
   >
     <Title>Confirm it's you</Title>
     <Lede>Enter this code to confirm your identity.</Lede>
-    <Code value={token} hint="EXPIRES SHORTLY" />
+    <Code value={token} expiry="Expires shortly." />
   </BroadcastShell>
 )
 

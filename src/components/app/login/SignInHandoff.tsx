@@ -232,7 +232,7 @@ export function SignInHandoff() {
   // Signed in before the sheet opened means "add a profile" or a wallet
   // unlock, neither of which is an arrival.
   const signedInAtOpen = useRef(false);
-  const prevSheet = useRef(sheet);
+  const prevSheet = useRef<typeof sheet>('closed');
   const sheetClosedAt = useRef(0);
   /** A sign-in from the sheet is in flight (or landed within ARMED_MS of it closing). */
   const armed = useRef(false);
@@ -449,9 +449,9 @@ export function SignInHandoff() {
         <ArrivalMarks look={look} opened={opened} picture={readyPicture} initial={initial} />
         <div ref={frameRef} className="signin-rift__frame" style={flight} aria-hidden>
           <span className="signin-rift__initial">{initial}</span>
-          {readyPicture && <img src={readyPicture} alt="" draggable={false} data-ready="" />}
+          {readyPicture && <img key={readyPicture} src={readyPicture} alt="" draggable={false} data-ready="" />}
         </div>
-        {name && phase === 'open' && (
+        {name && opened && (
           // As on profiles: the name in bold with the badge after it, no pill.
           // White on the sheet's dark veil; the theme's own text colour once
           // the page shows through.

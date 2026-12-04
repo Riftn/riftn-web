@@ -1301,6 +1301,9 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
                 isOwnPost={isOwnPost}
                 canShareToMoment={canShareToMoment(post)}
                 onBeforeNavigate={() => setShowOptionsDrawer(false)}
+                listenText={mediaAccessible && !contentWarning.hidden
+                  ? [post.title, post.description].filter(Boolean).join('\n')
+                  : undefined}
                 linkText={[post.title, post.description].filter(Boolean).join('\n')}
                 onClose={() => setShowOptionsDrawer(false)}
               />

@@ -54,16 +54,16 @@ export type DrawerPullOptions = {
    */
   snap?: boolean;
   /**
-   * Only a drag that starts inside this selector (the header, around the grab
-   * bar) moves the sheet, wherever the list is scrolled; drags on the list are
-   * always the list's own scroll. Use with `snap: false` for a sheet that
-   * closes in one swipe or a small flick.
+   * The header can always pull, including when the list is scrolled.
+   * Elsewhere the list must already be at the top when the gesture begins.
    */
   grab?: string;
 };
 
 export function bindDrawerPullClose(sheet: HTMLElement, scroller: HTMLElement, close: () => void, { snap = true, grab }: DrawerPullOptions = {}) {
-  let lastScrollAt = 0;
+  let lastScrollAt = -Infinity;
+  let fromGrab = false;
+  let sheetHeight = 0;
   let mode: 'idle' | 'pending' | 'drag' | 'off' = 'idle';
   let startX = 0;
   let startY = 0;
@@ -99,7 +99,7 @@ export function bindDrawerPullClose(sheet: HTMLElement, scroller: HTMLElement, c
     return prev?.hasAttribute('data-vaul-overlay') ? prev : null;
   };
   const fadeFor = (y: number) => {
-    const visible = Math.max(1, (sheet.offsetHeight || window.innerHeight) - partOpen());
+    const visible = Math.max(1, sheetHeight - partOpen());
     return Math.max(0, Math.min(1, 1 - (y - partOpen()) / visible));
   };
   const place = (y: number) => {
@@ -144,11 +144,12 @@ export function bindDrawerPullClose(sheet: HTMLElement, scroller: HTMLElement, c
     handedOff = false;
     const target = e.target as Element | null;
     atTop = scroller.scrollTop <= 0 && performance.now() - lastScrollAt > SCROLL_SETTLE_MS;
-    const blocked = !!target?.closest?.('[data-vaul-no-drag], input, textarea, select, [contenteditable="true"]');
-    const outsideGrab = !!grab && !target?.closest?.(grab);
-    mode = blocked || outsideGrab ? 'off' : 'pending';
+    const blocked = !!target?.closest?.('[data-vaul-no-drag], [role="slider"], input, textarea, select, [contenteditable="true"]');
+    fromGrab = !!grab && !!target?.closest?.(grab);
+    mode = blocked ? 'off' : 'pending';
+    sheetHeight = sheet.offsetHeight || window.innerHeight;
     // A pull on the header moves the sheet wherever the list is scrolled.
-    if (grab) atTop = true;
+    if (fromGrab) atTop = true;
     const t = e.touches[0];
     startX = t.clientX;
     startY = t.clientY;
@@ -167,7 +168,7 @@ export function bindDrawerPullClose(sheet: HTMLElement, scroller: HTMLElement, c
       // Decided on the first move: iOS Safari only lets the first touchmove
       // stop the list's own scroll (and its rubber band).
       const vertical = Math.abs(dy) >= Math.abs(dx);
-      const takes = vertical && (!expanded || (dy > 0 && atTop && (!!grab || scroller.scrollTop <= 0)));
+      const takes = vertical && (!expanded || (dy > 0 && atTop && (fromGrab || scroller.scrollTop <= 0)));
       if (takes) {
         mode = 'drag';
       } else if (!vertical && Math.abs(dx) < SLOP) {
@@ -177,7 +178,8 @@ export function bindDrawerPullClose(sheet: HTMLElement, scroller: HTMLElement, c
         return;
       }
     }
-    if (e.cancelable) e.preventDefault();
+    if (!e.cancelable) return onCancel();
+    e.preventDefault();
     let y = base() + (t.clientY - startY);
     if (y < 0 && snap && !expanded) {
       // Part open and pushed up past full: the sheet stays full and the list
@@ -210,9 +212,11 @@ export function bindDrawerPullClose(sheet: HTMLElement, scroller: HTMLElement, c
       if (speed < -FLICK_SPEED) glideList(-speed);
       return;
     }
-    const visible = Math.max(1, (sheet.offsetHeight || window.innerHeight) - mid);
+    const visible = Math.max(1, sheetHeight - mid);
     const belowMid = offset - mid;
-    const shut = grab
+    const shut = !snap && !fromGrab
+      ? speed > -0.5 && (belowMid >= 76 || (belowMid >= 24 && speed >= 0.55))
+      : fromGrab
       ? belowMid >= visible * GRAB_CLOSE_SHARE || (belowMid >= GRAB_FLICK_MIN_PULL && speed >= FLICK_SPEED)
       : belowMid >= visible * CLOSE_SHARE || (belowMid >= FLICK_MIN_PULL && speed >= FLICK_SPEED);
     if (shut) {

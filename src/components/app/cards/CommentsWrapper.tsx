@@ -408,7 +408,7 @@ export function CommentsWrapper({ open, onOpenChange, tokenId, initialTab, immer
           <div
             className="flex-1 min-h-0 px-3 h-full"
             style={{ paddingBottom: keyboardStyle ? 4 : 12 }}
-            data-vaul-no-drag
+            data-vaul-no-drag data-drawer-pull
           >
             <Suspense fallback={null}>
               <CommentsSection

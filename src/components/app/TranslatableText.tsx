@@ -42,7 +42,6 @@ import CutLink from '@/components/ui/cut-icons/link';
 
 export { LANGUAGE_NAMES };
 import { cn } from '@/lib/utils';
-import { abbreviateUrl } from '@/lib/link-display';
 import { profilePath } from '@/lib/profile-path';
 import { splitAcronyms } from '@/lib/acronyms';
 import { AcronymHint } from '@/components/app/AcronymHint';
@@ -381,8 +380,7 @@ function renderTextRunWithLinks(text: string, opts?: { flagged?: boolean }): Rea
       // URL — render as link emoji, or as its text when written `<url>`
       const { leadingBoundary, url: rawUrl } = splitLeadingUrlBoundary(fullMatch);
       // `<url>` is the author choosing to show the link itself (see
-      // lib/link-display): drop the brackets and print the address, shortened
-      // in the middle when long.
+      // lib/link-display): drop the brackets and preserve the whole address.
       const showAsText = leadingBoundary.endsWith('<') && text[combinedRegex.lastIndex] === '>';
       const url = showAsText ? rawUrl : trimTrailingUrlPunctuation(rawUrl);
       const boundary = showAsText ? leadingBoundary.slice(0, -1) : leadingBoundary;
@@ -409,7 +407,7 @@ function renderTextRunWithLinks(text: string, opts?: { flagged?: boolean }): Rea
             href={target}
             target={dehub ? undefined : '_blank'}
             rel={dehub ? undefined : 'noopener noreferrer'}
-            className="underline underline-offset-2 decoration-white/40 hover:decoration-white text-white relative z-10"
+            className="underline underline-offset-2 decoration-white/40 hover:decoration-white text-white relative z-10 [overflow-wrap:anywhere]"
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -421,7 +419,7 @@ function renderTextRunWithLinks(text: string, opts?: { flagged?: boolean }): Rea
             title={url}
             data-no-navigate="true"
           >
-            {abbreviateUrl(url)}
+            {url}
           </a>
         );
         combinedRegex.lastIndex += 1; // consume the closing '>'
@@ -891,6 +889,17 @@ function requestTranslation(text: string, targetLang: string, isPublic: boolean,
   // attempt at this text replay the same rejection.
   request.catch(() => {}).then(() => { inFlightRequests.delete(key); });
   return request;
+}
+
+export async function translateForReading(text: string, language: string) {
+  if (looksLikeReaderLanguage(text, language)) return text;
+  // The reader also handles private and subscriber-only posts.
+  const data = await requestTranslation(text, language, false, false);
+  const line = data.translatedText;
+  if (!line || looksLikeTranslationGarbage(line) || hasUnexpectedHan(text, line, language)) {
+    throw new Error('Translation unavailable');
+  }
+  return line;
 }
 
 // Auto-translate skips Latin-script bodies shorter than this. Language cannot

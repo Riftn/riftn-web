@@ -79,8 +79,7 @@ export function NotificationsDrawer() {
   const sheetRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
-  // One resting height (full) and the header is the only grab: one swipe or a
-  // small flick down on it closes the sheet; the list just scrolls.
+  // The header remains draggable even when the list is scrolled.
   useDrawerPullClose(sheetRef, scrollRef, open, close, DRAWER_PULL);
   return (
     <Drawer open={open} onOpenChange={setOpen} handleOnly animatedExit>

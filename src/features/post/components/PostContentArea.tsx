@@ -4,7 +4,6 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { BASE_POST_TEXT_CHARS } from '@/lib/post-text-limit';
-import { abbreviateUrl } from '@/lib/link-display';
 import { createLinkScanRegex, splitLeadingUrlBoundary } from '@/components/app/TranslatableText';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -160,7 +159,7 @@ const hasLinks = (text: string) => findLinks(text).length > 0;
 const LINK_GLYPH_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="1.05em" height="1.05em" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="inline-block text-white" style="vertical-align:-0.18em"><path d="M12 10L16 6Q22 0 27 5Q32 10 26 16L22 20 M10 12L6 16Q0 22 5 27Q10 32 16 26L20 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M12.8328 20.8642L21.8485 11.8485L21.1358 11.1358Q20.1515 10.1515 19.1672 11.1358L10.1515 20.1515L10.8642 20.8642Q11.8485 21.8485 12.8328 20.8642Z" fill="currentColor" fill-rule="evenodd"/></svg>';
 
 // Create a link chip element. 'icon' shows the link icon; 'text' shows the
-// address, shortened in the middle, and is saved as `<url>` (see
+// full address and is saved as `<url>` (see
 // lib/link-display); 'label' shows linked words, saved as `[words](url)`.
 // Backspace on an icon chip turns it into a text chip; again removes it.
 // Backspace on linked words turns them back into plain words.
@@ -185,7 +184,7 @@ function createLinkChip(url: string, mode: 'icon' | 'text' | 'label' | 'acronym'
       ? 'inline text-white underline underline-offset-2 cursor-pointer'
       : 'inline mx-0.5 text-white underline underline-offset-2 decoration-white/40 cursor-pointer';
   if (mode === 'icon') chip.innerHTML = LINK_GLYPH_SVG;
-  else chip.textContent = mode === 'label' ? label : abbreviateUrl(url);
+  else chip.textContent = mode === 'label' ? label : url;
   chip.title = mode === 'icon' ? _translateCopy("copy.42484309dc66", { defaultValue: "{{value1}} — Backspace to show the link", value1: url }) : url;
   chip.onclick = (e) => {
     e.preventDefault();

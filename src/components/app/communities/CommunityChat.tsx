@@ -62,7 +62,7 @@ import { Button } from '@/components/ui/button';
 import { ChatTextSizeButton } from '@/components/app/chat/ChatTextSizeButton';
 import { ChatSearchBar, ChatSearchPanel, ChatSearchPill, rememberChatSearch, useChatSearch, type ChatSearchPerson, type ChatSearchSource } from '@/components/app/chat/ChatSearch';
 import { searchCommunityChat } from '@/lib/community-chat-search';
-import { Textarea } from '@/components/ui/textarea';
+import { ChatLinkTextarea } from '@/components/app/chat/ChatLinkTextarea';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { AppState } from '@/components/app/AppState';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -83,7 +83,7 @@ import { useNavigate } from 'react-router-dom';
 import { CatchUpMenu, runCatchUp } from '@/components/app/communities/CatchUpMenu';
 import { isCatchUpCommand } from '@/lib/community-recap';
 import { Skeleton } from '@/components/ui/skeleton';
-import { replaceLinksWithEmoji, TranslatableText, SharedTranslationContext } from '../TranslatableText';
+import { TranslatableText, SharedTranslationContext } from '../TranslatableText';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { MarkdownText } from '@/lib/markdown';
@@ -1183,7 +1183,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
         {/* Search bar */}
         <div className="px-1 pb-1 flex items-center gap-1">
           {!showSearch && isMember && communityKindOf(community) === 'group' ? (
-            <GroupCallButtons groupId={communityId} groupName={community?.name ?? ''} canStart={abilities.isOwner || abilities.isAdmin || abilities.can('start_calls')} />
+            <GroupCallButtons groupId={communityId} groupName={community?.name ?? ''} groupTopic={community?.description} canStart={abilities.isOwner || abilities.isAdmin || abilities.can('start_calls')} />
           ) : null}
           {showSearch ? (
             <div className="flex-1 min-w-0">
@@ -1727,7 +1727,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                 textareaRef.current?.focus({ preventScroll: true });
               }}>
                 <span className="pointer-events-none absolute top-1 right-0 text-[10px] text-zinc-600 z-10">{newMessage.length}/500</span>
-              <Textarea
+              <ChatLinkTextarea
                 ref={textareaRef}
                 placeholder={_copy("copy.8cbff9ea966c", { defaultValue: "Type here..." })}
                 value={newMessage}

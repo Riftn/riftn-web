@@ -1,6 +1,7 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CachedPageActiveContext } from "@/contexts/CachedPageActiveContext";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import i18n from '@/i18n';
@@ -50,15 +51,19 @@ function formatMoney(cents: number, currency = "USD") {
 }
 
 export default function AffiliatePage() {
+  const { user, walletAddress, isAuthenticated } = useAuth();
+  const wallet = isAuthenticated ? walletAddress || user?.address || user?.wallet_address || null : null;
+  return <WalletAffiliatePage key={wallet?.toLowerCase()} wallet={wallet} />;
+}
+
+function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
+  const active = useContext(CachedPageActiveContext);
+  const requestId = useRef(0);
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const guideRequested = searchParams.get("guide") === "1";
-  const wallet = (user as { walletAddress?: string | null; address?: string | null } | null)
-    ?.walletAddress
-    ?? (user as { address?: string | null } | null)?.address
-    ?? null;
   const displayName = (user as { username?: string | null; displayName?: string | null } | null)
     ?.displayName ?? (user as { username?: string | null } | null)?.username ?? null;
   const username = (user as { username?: string | null } | null)?.username ?? null;
@@ -108,14 +113,16 @@ export default function AffiliatePage() {
 
   const load = useCallback(async (opts?: { refreshImage?: boolean }) => {
     if (!wallet) { setLoading(false); return; }
+    const request = ++requestId.current;
     // Only show skeletons when there's nothing to show — cached stats stay
     // visible while fresh numbers load in the background.
     if (!statsRef.current) setLoading(true);
     try {
       const fallbackName = wallet ? `${wallet.slice(0, 6)}…${wallet.slice(-4)}` : null;
       const s = await loadAffiliateStats(wallet, displayName ?? fallbackName);
+      if (request !== requestId.current) return;
       setStats(s);
-      setLanding(s.landing);
+      setLanding.initialize(s.landing);
       try { window.localStorage.setItem(`affiliate-stats:${wallet.toLowerCase()}`, JSON.stringify(s)); } catch { /* ignore */ }
       if (opts?.refreshImage && s?.code) {
         const next = String(Date.now());
@@ -123,15 +130,27 @@ export default function AffiliatePage() {
         try { window.localStorage.setItem(`affiliate-img-v:${s.code}`, next); } catch { /* ignore */ }
       }
     } catch (e) {
+      if (request !== requestId.current) return;
       toast.error(t("affiliate.loadFailed"));
       // eslint-disable-next-line no-console
       console.error(e);
     } finally {
-      setLoading(false);
+      if (request === requestId.current) setLoading(false);
     }
   }, [displayName, t, wallet, setLanding]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    if (!active || !wallet) return;
+    const refresh = () => {
+      if (document.visibilityState === "visible") void load();
+    };
+    void load();
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      requestId.current++;
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [active, wallet, load]);
 
   const retry = () => {
     setRefreshing(true);
@@ -180,6 +199,7 @@ export default function AffiliatePage() {
     setSavingLanding(true);
     try {
       await saveAffiliateLanding(wallet, stats.code, landing);
+      setLanding.complete(landing, landing);
       setStats((current) => current ? { ...current, landing } : current);
       toast.success(t('affiliateLanding.published'));
     } catch (error) {
