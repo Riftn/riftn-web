@@ -92,6 +92,7 @@ export function StreamKeySettings() {
     setRotating(true);
     try {
       const next = await rotateEncoderKey();
+      window.dispatchEvent(new Event('riftn:encoder-key-reset'));
       setCredentials(next);
       setRevealed(true);
       toast.success(t('settings.streamKey.rotated', 'New stream key issued'));
