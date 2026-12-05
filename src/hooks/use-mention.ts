@@ -56,16 +56,12 @@ export function extractMentionQuery(text: string, cursorPos: number): { query: s
   
   // The @ has to start a word. One in the middle of a word is an email
   // address (name@example.com), not a tag.
-  if (startIndex > 0 && !/\s/.test(text[startIndex - 1])) return null;
+  if (startIndex > 0 && /[\w@./]/.test(text[startIndex - 1])) return null;
   
   // Extract query (characters after @)
   const query = text.substring(startIndex + 1, cursorPos);
   
-  // Must have at least 1 character after @
-  if (query.length < 1) return null;
-  
-  // Query shouldn't contain spaces
-  if (/\s/.test(query)) return null;
+  if (!/^[\w.-]*$/.test(query)) return null;
   
   return { query, startIndex };
 }
@@ -97,6 +93,7 @@ export function useMention({ inputRef, onMentionInsert }: UseMentionOptions): Us
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const mentionStartRef = useRef<number>(-1);
+  const mentionEndRef = useRef(0);
   const textRef = useRef<string>('');
   // Set while the person is deleting: the list stays shut until they type
   // a new character.
@@ -153,6 +150,7 @@ export function useMention({ inputRef, onMentionInsert }: UseMentionOptions): Us
         if (first) void fetchPeople(first).catch(() => undefined);
       }
       mentionStartRef.current = mention.startIndex;
+      mentionEndRef.current = cursorPos;
       // Not urgent next to the letter itself: the key shows in the box first,
       // then the list follows, instead of the key waiting on the list.
       startTransition(() => {
@@ -206,16 +204,10 @@ export function useMention({ inputRef, onMentionInsert }: UseMentionOptions): Us
     
     if (startIndex === -1) return;
     
-    // Get cursor position to find end of mention
+    // The drawer can own focus by the time a result is picked.
     const input = inputRef.current;
-    let cursorPos = text.length;
-    
-    if (input instanceof HTMLTextAreaElement || input instanceof HTMLInputElement) {
-      cursorPos = input.selectionStart ?? text.length;
-    } else if (input instanceof HTMLDivElement) {
-      cursorPos = getEditorCaret(input) ?? cursorPos;
-    }
-    
+    const cursorPos = mentionEndRef.current;
+
     // Build new text with @username inserted. A community or a page types its
     // link instead, which the sent message shows as a card.
     const before = text.substring(0, startIndex);
