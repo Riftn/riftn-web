@@ -376,7 +376,7 @@ export function UserMentionDropdown({
   // already knows that matches, so the list is never left empty to wait.
   const settled = q && peopleAnswer?.q === q ? peopleAnswer.people : q ? settledPeople(q) : null;
   const people = useMemo(
-    () => (!isOpen || !q ? [] : settled ?? guessPeople(q)),
+    () => (!isOpen ? [] : settled ?? guessPeople(q)),
     // `known`: the guess reads the short list, which can arrive while open.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [isOpen, q, settled, known],
