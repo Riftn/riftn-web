@@ -2273,7 +2273,7 @@ function PrivacySettings() {
       {/* Geo-Blocking */}
       <div data-setting-anchor="geo-blocking">
         <h3 className={SETTINGS_HEADING_CLASS}>{t('settings.geoBlocking')}</h3>
-        <p className="text-zinc-500 text-sm mb-4">{t('settings.geoBlockingDesc')}</p>
+        <p className="text-foreground text-sm mb-4">{t('settings.geoBlockingDesc')}</p>
         <GeoBlockingSelector />
       </div>
 
@@ -4270,18 +4270,17 @@ function GeoBlockingSelector() {
         onClick={() => setIsOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
-        data-keep-dark
-        className={cn(SETTINGS_CONTROL_CLASS, 'flex h-10 w-full items-center justify-between gap-2 px-4 font-normal')}
+        className="flex h-10 w-full items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 text-card-foreground hover:bg-accent"
       >
         <span className="flex min-w-0 items-center gap-2">
-          <MapPin className="size-4 shrink-0 text-zinc-500" />
-          <span className="truncate text-zinc-400">
+          <MapPin className="size-4 shrink-0 text-current" />
+          <span className="truncate text-current">
             {blockedCountries.length === 0
               ? t('settings.selectCountries')
               : `${blockedCountries.length} ${blockedCountries.length === 1 ? t('settings.countryBlocked') : t('settings.countriesBlocked')}`}
           </span>
         </span>
-        <ChevronDown className="size-4 shrink-0 text-zinc-500" aria-hidden="true" />
+        <ChevronDown className="size-4 shrink-0 text-current" aria-hidden="true" />
       </button>
 
       {/* Drawer */}
