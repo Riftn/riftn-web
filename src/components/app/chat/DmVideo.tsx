@@ -97,6 +97,7 @@ export function DmVideoFrame({
     const v = ref.current;
     if (!v) return;
     const onTime = () => {
+      if (v.paused) { onTimeUpdate?.(v.currentTime); return; }
       if (end != null && v.currentTime >= end) {
         if (loop) v.currentTime = start;
         else { v.pause(); v.currentTime = start; }
@@ -128,7 +129,7 @@ export function DmVideoFrame({
     if (v.readyState >= 1) seek();
     else v.addEventListener('loadedmetadata', seek, { once: true });
     return () => v.removeEventListener('loadedmetadata', seek);
-  }, [ref, src, autoPlay, options]);
+  }, [ref, src, autoPlay, options?.coverAt, start]);
 
   return (
     <div
