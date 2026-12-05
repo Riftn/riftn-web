@@ -126,7 +126,7 @@ import { overlayOwnsCelebration as overlayReplacesCelebration } from '@/lib/live
 import { LiveReactionFlow, type SelfReaction } from '@/components/app/live/LiveReactionFlow';
 import { useEngagementWeight } from '@/hooks/use-engagement-weight';
 import type { PostReaction } from '@/lib/reactions';
-import { GIFT_TIERS, tierFromAmount } from '@/lib/live/gift-tiers';
+import { BASE_GIFT_TIER, GIFT_TIERS, tierFromAmount } from '@/lib/live/gift-tiers';
 
 const LiveGiftBuyDrawer = lazy(() => import('@/components/app/live/LiveGiftBuyDrawer').then(m => ({ default: m.LiveGiftBuyDrawer })));
 const GiftSubsDrawer = lazy(() => import('@/components/app/live/GiftSubsDrawer').then(m => ({ default: m.GiftSubsDrawer })));
@@ -147,7 +147,7 @@ import { usePostTipCount } from '@/hooks/use-post-tip-count';
 // The gift drawer's send is a REAL on-chain DHB tip (StreamController.sendTip
 // via useTipPayment — wallet modules load dynamically inside tip()); the
 // /api/live gift endpoint only records it afterwards for the activity feed.
-import { useTipPayment, MIN_TIP_DHB } from '@/hooks/use-tip-payment';
+import { useTipPayment, MIN_TIP_DHB, MIN_DIRECT_TIP } from '@/hooks/use-tip-payment';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { fundTipFromSource } from '@/lib/tip-funding-run';
@@ -486,7 +486,10 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // reports the stablecoin amount; the room counts the DHB it stands for).
   const sendingGiftToken = useRef<DirectTipToken | null>(null);
   const [fundingGift, setFundingGift] = useState(false);
-  const [dhbBalance, setDhbBalance] = useState<string | null>(null);
+  const [dhbBalance, setDhbBalance] = useState<number | null>(null);
+  const minimumGift = giftDirect ? Math.max(MIN_TIP_DHB, Math.ceil(MIN_DIRECT_TIP / DHB_PRELISTING_USD)) : MIN_TIP_DHB;
+  const displayedGiftBalance = giftPayWith ? Number(fromWei(giftPayWith.balance, giftPayWith.decimals)) : dhbBalance;
+  useEffect(() => { setGiftPayWith(null); }, [walletAddress, showGiftDrawer]);
   const [balanceLoading, setBalanceLoading] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [portraitLive, setPortraitLive] = useState(false);
@@ -779,7 +782,11 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
 
   // Fetch DHB balance when gift drawer opens
   useEffect(() => {
-    if (!showGiftDrawer || !walletAddress) return;
+    setDhbBalance(null);
+    if (!showGiftDrawer || !walletAddress) {
+      setBalanceLoading(false);
+      return;
+    }
     let cancelled = false;
     setBalanceLoading(true);
     import('@/lib/contracts/stream-controller')
@@ -787,7 +794,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       .then((bal) => {
         if (!cancelled) {
           const formatted = fromWei(bal);
-          setDhbBalance(Number(formatted).toLocaleString(undefined, { maximumFractionDigits: 2 }));
+          setDhbBalance(Number(formatted));
         }
       })
       .catch(() => {
@@ -1759,9 +1766,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       toast.error(_copy("copy.e1d1843963c8", { defaultValue: "Gifting is unavailable for this stream" }));
       return;
     }
-    const amount = parseFloat(giftAmount);
-    if (!amount || amount < MIN_TIP_DHB) {
-      toast.error(dhbText(_copy("copy.645b3cac6cc1", { defaultValue: "Minimum gift is {{value1}} DHB", value1: MIN_TIP_DHB })));
+    const amount = Number(giftAmount);
+    if (!Number.isFinite(amount) || amount < minimumGift) {
+      toast.error(dhbText(_copy("copy.645b3cac6cc1", { defaultValue: "Minimum gift is {{value1}} DHB", value1: minimumGift })));
       return;
     }
     // The drawer goes away on the tap. The chain work runs behind it with
@@ -1791,7 +1798,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     void fundTipFromSource(giftPayWith, amount, walletAddress, t)
       .then(ready => { if (ready) return sendGiftTip(amount); })
       .finally(() => setFundingGift(false));
-  }, [isAuthenticated, openLoginModal, streamEnded, numericTokenId, giftAmount, sendGiftTip, giftPayWith, giftDirect, walletAddress, t, _copy]);
+  }, [isAuthenticated, openLoginModal, streamEnded, numericTokenId, giftAmount, sendGiftTip, giftPayWith, giftDirect, minimumGift, walletAddress, t, _copy]);
 
   const handleEndStream = useCallback(async () => {
     if (!isAuthenticated) return;
@@ -2687,9 +2694,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             <div className="flex items-center justify-between bg-white/5 rounded-xl px-3 py-2.5 border border-white/10">
               <span className="text-xs text-zinc-400">{_copy("copy.dc8089593385", { defaultValue: "Your balance" })}</span>
               <div className="flex items-center gap-1.5">
-                <img src={dehubCoin} alt={tokenLabel()} className="w-4 h-4" />
-                <span className="text-sm font-medium text-white">
-                  {balanceLoading ? '...' : (dhbBalance ?? '—')}
+                <span className="text-sm font-medium text-white tabular-nums">
+                  {!giftPayWith && balanceLoading ? '…' : displayedGiftBalance?.toLocaleString(undefined, { maximumFractionDigits: 6 }) ?? '—'}
+                  {' '}{giftPayWith?.symbol ?? tokenLabel()}{!giftPayWith && ' · Base'}
                 </span>
               </div>
             </div>
@@ -2703,6 +2710,13 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 {t('liveGift.pickTier', 'Pick a celebration')}
               </label>
               <div className="grid grid-cols-2 gap-2 max-h-52 overflow-y-auto overscroll-contain pr-1 [touch-action:pan-y]">
+                {minimumGift < BASE_GIFT_TIER.min && (
+                  <button type="button" onClick={() => setGiftAmount(String(minimumGift))}
+                    aria-pressed={Number(giftAmount) === minimumGift}
+                    className="flex items-center gap-2 rounded-xl border border-white/15 px-3 py-2 text-sm text-white aria-pressed:border-white/60">
+                    {dhbText(_copy("copy.645b3cac6cc1", { defaultValue: "Minimum gift is {{value1}} DHB", value1: minimumGift }))}
+                  </button>
+                )}
                 {[...GIFT_TIERS].reverse().map((tier) => {
                   const selected = Number(giftAmount) === tier.min;
 
@@ -2752,7 +2766,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 onChange={(e) => setGiftAmount(e.target.value)}
                 placeholder={_copy("copy.2d700ab23246", { defaultValue: "Enter amount" })}
                 className="bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500"
-                min={MIN_TIP_DHB}
+                min={minimumGift}
                 step="1"
               />
               <p className="text-[11px] text-zinc-500">{_copy("copy.50413ca0f259", { defaultValue: "Sent on-chain to the streamer's wallet and shown in the stream activity." })}</p>
@@ -2855,7 +2869,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           <LiveGiftBuyDrawer
             open={showBuyDrawer}
             onOpenChange={setShowBuyDrawer}
-            neededDhb={Math.max(1, Number(giftAmount) - Number((dhbBalance || '0').replace(/,/g, '')))}
+            neededDhb={Math.max(1, Number(giftAmount) - (dhbBalance ?? 0))}
             onFunded={() => { setShowBuyDrawer(false); setGiftBalanceVersion(v => v + 1); }}
           />
         </Suspense>
