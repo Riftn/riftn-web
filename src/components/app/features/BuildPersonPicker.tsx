@@ -47,7 +47,7 @@ export function BuildPersonPicker({ person, onPick, rows }: {
         data-chip="by-person"
         onClick={() => onPick(null)}
         aria-label={t('features.clearPerson', 'Show everyone')}
-        className="relative z-40 flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-white/15 px-3 py-1.5 text-sm font-medium text-white"
+        className="relative z-40 flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-accent-foreground"
       >
         {label(person)}
         <X className="size-3.5" aria-hidden="true" />
@@ -61,20 +61,20 @@ export function BuildPersonPicker({ person, onPick, rows }: {
         <button
           type="button"
           data-chip="by-person"
-          className="relative z-40 flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium text-zinc-400 transition-colors duration-200 hover:text-white"
+          className="relative z-40 flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium text-foreground transition-colors duration-200 hover:bg-accent hover:text-accent-foreground"
         >
           <Profile className="size-3.5" aria-hidden="true" />
           {t('features.byPerson', 'By person')}
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-[min(300px,calc(100vw-32px))] p-2">
+      <PopoverContent align="start" className="w-[min(300px,calc(100vw-32px))] bg-popover p-2 text-popover-foreground">
         <Input
           autoFocus
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('features.findPerson', 'Find a person…')}
           aria-label={t('features.findPerson', 'Find a person…')}
-          className="mb-2 h-9 rounded-lg"
+          className="mb-2 h-9 rounded-lg text-foreground"
         />
         <ul className="max-h-72 overflow-y-auto">
           {shown.map(p => (
@@ -82,7 +82,7 @@ export function BuildPersonPicker({ person, onPick, rows }: {
               <button
                 type="button"
                 onClick={() => { onPick({ wallet: p.wallet, username: p.username }); setOpen(false); setQuery(''); }}
-                className="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-2 text-left text-sm text-foreground transition-colors hover:bg-white/10"
+                className="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-2 text-left text-sm text-popover-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
               >
                 <span className="min-w-0 truncate">{label(p)}</span>
                 <span className="shrink-0 text-xs text-muted-foreground">{formatCount(p.count)}</span>
