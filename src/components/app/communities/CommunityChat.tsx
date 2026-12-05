@@ -129,7 +129,7 @@ function CommunityMessageBody({ content }: { content: string }) {
         </div>
       )}
       {displayText.trim() && (
-        <TranslatableText text={displayText} className="chat-body text-xs text-zinc-300 break-words" as="p" />
+        <TranslatableText text={displayText} className="chat-body text-sm leading-5 text-zinc-100 whitespace-pre-wrap [overflow-wrap:anywhere]" as="p" />
       )}
     </>
   );
@@ -1368,11 +1368,11 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                         className="w-7 h-7 rounded-avatar shrink-0 mt-0.5"
                       />
                       <div className="min-w-0 flex-1">
-                        <span className="inline-flex items-baseline gap-1.5">
+                        <span className="inline-flex max-w-full flex-wrap items-baseline gap-1.5">
                           <span className="text-xs font-semibold text-white">{_copy("copy.d544dcff425e", { defaultValue: "AI Admin" })}</span>
                           <span className="inline-flex items-center gap-0.5 text-[9px] uppercase tracking-wide text-white/70 px-1.5 py-[1px] rounded-md bg-white/10 border border-white/15">
                             <Sparkles className="w-2.5 h-2.5" />{_copy("copy.4603c6da1d5a", { defaultValue: " bot" })}</span>
-                          <span className="text-zinc-600 text-[10px]">{formatTimeAgo(msg.created_at)}</span>
+                          <span className="text-zinc-400 text-[11px]">{formatTimeAgo(msg.created_at)}</span>
                         </span>
                         <div className="mt-1 rounded-2xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] px-3 py-2 text-white">
                           <MarkdownText content={msg.content} className="text-xs" />
@@ -1405,33 +1405,41 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                   <div
                     ref={(node) => { messageRefs.current[msg.id] = node; }}
                     data-cc-msg={msg.id}
-                    className={`group relative px-3 py-0.5 rounded-xl transition-shadow duration-300 ${isMine ? 'bg-white/5 py-1' : ''} ${isHighlighted ? 'ring-1 ring-white/30' : ''}`}
+                    className={`group relative flex flex-wrap items-end gap-2 px-3 py-1 ${isMine ? 'justify-end' : 'justify-start'}`}
                   >
+                    {!isMine && (
+                      <button onClick={goToProfile} disabled={!goToProfile} className={`shrink-0 ${goToProfile ? 'cursor-pointer' : 'cursor-default'}`}>
+                        <ChatAvatar src={avatarUrl} address={msg.wallet_address} name={name} />
+                      </button>
+                    )}
+                    <div
+                      data-dm-bubble={isMine ? 'me' : 'them'}
+                      data-dm-bubble-first=""
+                      data-dm-bubble-last=""
+                      className={`min-w-0 max-w-[75%] rounded-xl px-4 py-2 transition-shadow max-sm:rounded-[20px] ${isMine
+                        ? 'bg-white/[0.11] text-white !rounded-br-sm'
+                        : 'border border-white/[0.16] text-zinc-100 !rounded-bl-sm'} ${isHighlighted ? 'ring-1 ring-white/30' : ''}`}
+                    >
                     {msg.reply_to && (
                       <button
                         type="button"
                         onClick={() => void jumpToMessage(msg.reply_to!.id)}
                         aria-label={t('communities.chat.jumpToReply', { defaultValue: 'Jump to replied message' })}
-                        className="flex max-w-full items-center gap-1 text-left text-[10px] text-zinc-500 hover:text-zinc-300 focus-visible:outline focus-visible:outline-2 ml-9 mb-0.5"
+                        className="flex max-w-full items-center gap-1 text-left text-[10px] text-zinc-500 hover:text-zinc-300 focus-visible:outline focus-visible:outline-2 mb-1"
                       >
                         <CornerDownRight className="w-2.5 h-2.5" />
                         <span className="font-medium">{msg.reply_to.sender_name}</span>
-                        <span className="truncate max-w-[200px]">{stripBold(msg.reply_to.content)}</span>
+                        <span className="min-w-0 truncate max-w-[200px]">{stripBold(msg.reply_to.content)}</span>
                       </button>
                     )}
-                    <div className="flex items-start gap-2">
-                      <button onClick={goToProfile} disabled={!goToProfile} className={`flex-shrink-0 ${goToProfile ? 'cursor-pointer' : 'cursor-default'}`}>
-                        <ChatAvatar src={avatarUrl} address={msg.wallet_address} name={name} />
-                      </button>
-                       <div className="min-w-0 flex-1">
-                        <span className="inline-flex items-baseline gap-1.5">
+                        <span className="inline-flex max-w-full flex-wrap items-baseline gap-1.5">
                           <span className="inline-flex items-baseline gap-1 shrink min-w-0">
                             <button onClick={goToProfile} disabled={!goToProfile} className={`text-xs font-semibold text-white truncate ${goToProfile ? 'hover:underline cursor-pointer' : 'cursor-default'}`}>
                               {name}
                             </button>
                             <BadgeIcon badgeBalance={(msg as any).badge_balance} username={msg.username} className="w-[1em] h-[1em]" />
                           </span>
-                          <span className="text-zinc-600 text-[10px]">{formatTimeAgo(msg.created_at)}</span>
+                          <span className="text-zinc-400 text-[11px]">{formatTimeAgo(msg.created_at)}</span>
                           {isMine && msg.client_key && (
                             <SendStatus
                               state={msg.send_state}
@@ -1450,11 +1458,11 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                           )}
                         </span>
                         {msg.message_type === 'gif' && (msg.image_url || msg.content) ? (
-                          <img src={outsideImage(msg.image_url || msg.content)} alt="GIF" className="max-w-[280px] max-h-32 rounded mt-0.5" loading="lazy" />
+                          <img src={outsideImage(msg.image_url || msg.content)} alt="GIF" className="max-w-full w-auto max-h-32 rounded mt-0.5" loading="lazy" />
                         ) : msg.message_type === 'image' && msg.image_url ? (
                           <div className="mt-1" data-community-chat-image>
-                            <a href={msg.image_url} target="_blank" rel="noopener noreferrer" className="block w-fit">
-                              <img src={msg.image_url} alt={msg.content || t('communities.chat.photo', { defaultValue: 'Photo' })} className="max-w-[280px] max-h-72 rounded-lg object-cover" loading="lazy" />
+                            <a href={msg.image_url} target="_blank" rel="noopener noreferrer" className="block w-fit max-w-full">
+                              <img src={msg.image_url} alt={msg.content || t('communities.chat.photo', { defaultValue: 'Photo' })} className="max-w-full w-auto max-h-72 rounded-lg object-cover" loading="lazy" />
                             </a>
                             {!!msg.content && (
                               <p className="text-sm text-zinc-200 mt-1 whitespace-pre-wrap break-words"><BoldText text={msg.content} /></p>
@@ -1511,7 +1519,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                         )}
                       </div>
                       {isAuthenticated && isMember && (
-                        <div className="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex items-center gap-0.5 flex-shrink-0 mt-0.5">
+                        <div className={`flex max-w-full flex-wrap items-center gap-0.5 self-center opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 ${isMine ? 'sm:order-first justify-end' : ''}`}>
                           {isMine && msg.message_type !== 'gif' && (
                             <Tooltip>
                               <TooltipTrigger asChild>
@@ -1627,7 +1635,6 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                           </Popover>
                         </div>
                       )}
-                    </div>
                   </div>
                   </SwipeReplyRow>
                 );
