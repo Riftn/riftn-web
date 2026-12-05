@@ -916,16 +916,12 @@ export function usePostForm(
         toast.error(_copy("copy.4b91a991a6d5", { defaultValue: "Could not generate thumbnail automatically. You can add one manually." }));
       }
 
-      // Update the media entry with duration + thumbnail
-      setMedia(prev => prev.map(m => 
-        m.file === file ? { 
-          ...m, 
-          duration,
-          thumbnail: thumbnailUrl,
-          thumbnailBlob,
-          isAutoThumbnail: !!thumbnailUrl,
-        } : m
-      ));
+      // Metadata can arrive after a cover was confirmed or the clip replaced.
+      setMedia(prev => prev.map(m => {
+        if (m.preview !== preview) return m;
+        if (m.thumbnail && !m.isAutoThumbnail) return { ...m, duration };
+        return { ...m, duration, thumbnail: thumbnailUrl, thumbnailBlob, isAutoThumbnail: !!thumbnailUrl };
+      }));
     } catch (err) {
       console.warn('[Video] Failed to load video metadata:', err);
       toast.error(_copy("copy.6925145d1695", { defaultValue: "Could not process video. Try a different file." }));
@@ -1044,33 +1040,20 @@ export function usePostForm(
   }, []);
 
   const addThumbnailToMedia = useCallback(async (index: number, thumbnailUrl: string) => {
-    // Fetch the blob from URL for upload and create a NEW blob URL
-    let thumbnailBlob: Blob | undefined;
-    let newThumbnailUrl = thumbnailUrl;
-    
+    // The editor hands us a local object URL. Show it immediately, and bind
+    // the upload bytes to that same URL even if another cover is picked.
+    setMedia(prev => prev.map((m, i) => {
+      if (i !== index || (m.type !== 'video' && m.type !== 'audio')) return m;
+      if (m.thumbnail !== thumbnailUrl && m.thumbnail?.startsWith('blob:')) URL.revokeObjectURL(m.thumbnail);
+      return { ...m, thumbnail: thumbnailUrl, thumbnailBlob: undefined, isAutoThumbnail: false };
+    }));
     try {
       const response = await fetch(thumbnailUrl);
-      thumbnailBlob = await response.blob();
-      newThumbnailUrl = URL.createObjectURL(thumbnailBlob);
+      const thumbnailBlob = await response.blob();
+      setMedia(prev => prev.map(m => m.thumbnail === thumbnailUrl ? { ...m, thumbnailBlob } : m));
     } catch (err) {
       console.warn('[Thumbnail] Failed to fetch blob:', err);
     }
-    
-    setMedia(prev => prev.map((m, i) => {
-      if (i === index && (m.type === 'video' || m.type === 'audio')) {
-        // Only revoke if we have a previous thumbnail that we created
-        if (m.thumbnail && m.thumbnailBlob) {
-          URL.revokeObjectURL(m.thumbnail);
-        }
-        return { 
-          ...m, 
-          thumbnail: newThumbnailUrl, 
-          thumbnailBlob,
-          isAutoThumbnail: false,
-        };
-      }
-      return m;
-    }));
   }, []);
 
   const removeThumbnailFromMedia = useCallback((index: number) => {

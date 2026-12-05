@@ -54,7 +54,8 @@ export function PostPreviewSheet({ open, onOpenChange, text, title, media }: Pro
         creatorBadgeBalance: user?.badgeBalance, createdAt: now,
         isLiked: false, likeCount: 0, dislikeCount: 0, commentCount: 0, isOptimistic: true,
       };
-      return <VideoCard video={v} />;
+      // Keep the read-only preview on its cover even if feed autoplay is on.
+      return <div className={video.thumbnail ? '[&_video]:hidden' : undefined}><VideoCard video={v} disableAutoplay /></div>;
     }
     if (images.length) {
       const p: ImagePost = {
