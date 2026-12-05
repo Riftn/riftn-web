@@ -81,6 +81,7 @@ import dehubLogo from '@/assets/dehub-logo.png';
 import { SEOHead } from '@/components/SEOHead';
 import { blockUser } from '@/lib/api/dehub/blocks';
 import { toast } from 'sonner';
+import { SavedMessages } from '@/components/app/chat/SavedMessages';
 import { NotesSheetHost, openNotesSheet, StatusRow } from '@/components/app/chat/NotesRow';
 import type { StoryAuthor } from '@/lib/api/dehub/stories';
 import { LiveRipple } from '@/components/app/LiveRipple';
@@ -1718,6 +1719,7 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
             {!guest && walletAddress && !inRequests && !showArchived && (
               <StatusRow me={statusMe} />
             )}
+            {!guest && walletAddress && !inRequests && !showArchived && !searchQuery.trim() && activeTab === 'all' && <SavedMessages key={walletAddress} address={walletAddress} chats={tabCandidates} />}
             <ChatPinStrip
               conversations={pinStrip}
               selectedId={selectedConversation?.id}

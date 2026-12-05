@@ -153,6 +153,7 @@ import {
   onForwardMessage,
   onDmError,
 } from '@/lib/api/dehub/dm-socket';
+import { setSavedMessage } from '@/lib/api/dehub/saved-messages';
 import { ForwardMessageDialog } from './ForwardMessageDialog';
 import { PublicChatQuoteCard } from './PublicChatQuoteCard';
 import { DeleteMessageDialog, type DeleteScope } from './DeleteMessageDialog';
@@ -4279,6 +4280,13 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         open={!!forwardMessageTarget || !!bulkForward}
         onOpenChange={(open) => { if (!open) { setForwardMessageTarget(null); setBulkForward(null); } }}
         onSelect={handleForwardSelect}
+        onSave={forwardMessageTarget && !forwardMessageTarget.destruct && /^[a-f0-9]{24}$/i.test(forwardMessageTarget._id) && linkableChat ? async () => {
+          try {
+            await setSavedMessage(resolvedConversationId, forwardMessageTarget._id, true);
+            setForwardMessageTarget(null);
+            toast.success(_copy('dm.messageSaved', { defaultValue: 'Message saved' }));
+          } catch { toast.error(_copy('dm.saveFailed', { defaultValue: 'Could not save this message' })); }
+        } : undefined}
         excludeConversationId={resolvedConversationId}
       />
     </div>
