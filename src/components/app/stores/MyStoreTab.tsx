@@ -1,3 +1,4 @@
+import { StoreImport } from "./StoreImport";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { tokenLabel } from '@/lib/token-label';
 /**
@@ -105,7 +106,7 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
   if (stores.length === 0 || createStoreOpen || showSetupFlow) {
     return (
       <SetupStoreFlow
-        onComplete={() => { setShowSetupFlow(false); onCreateStoreClose?.(); }}
+        onComplete={(id) => { setSelectedStoreId(id); setSubTab("listings"); setShowSetupFlow(false); onCreateStoreClose?.(); }}
         onCancel={stores.length > 0 ? () => { setShowSetupFlow(false); onCreateStoreClose?.(); } : undefined}
       />
     );
@@ -202,6 +203,9 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
       </div>
 
       {/* Content */}
+      {subTab === "listings" && activeStore && (
+        <StoreImport key={activeStore.id} store={activeStore} listings={storeListings} />
+      )}
       {subTab === 'listings' && (
         storeListings.length === 0 ? (
           <AppState icon="stores" title={_copy("copy.38975ad4e835", { defaultValue: "No listings yet" })} description={_copy("copy.791685ccbc92", { defaultValue: "Create your first listing to start selling." })} size="section" />

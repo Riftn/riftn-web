@@ -23,7 +23,7 @@ import { toast } from 'sonner';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 
 interface SetupStoreFlowProps {
-  onComplete?: () => void;
+  onComplete?: (id: string) => void;
   onCancel?: () => void;
 }
 
@@ -71,7 +71,7 @@ export function SetupStoreFlow({ onComplete, onCancel }: SetupStoreFlowProps) {
     if (!name.trim()) return;
     createStore.mutate(
       { name: name.trim(), description: description.trim(), avatar_url: avatarUrl || undefined, banner_url: bannerUrl || undefined } as any,
-      { onSuccess: () => onComplete?.() }
+      { onSuccess: store => onComplete?.(store.id) }
     );
   };
 
