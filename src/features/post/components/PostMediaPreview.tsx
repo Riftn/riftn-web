@@ -50,9 +50,11 @@ function grabVideoFrame(url: string, at: number, edits?: PostVideoEdits | null):
     v.playsInline = true;
     v.preload = 'auto';
     v.src = url;
-    const done = (out: string | null) => { v.removeAttribute('src'); v.load(); resolve(out); };
+    let settled = false;
+    const done = (out: string | null) => { if (settled) return; settled = true; clearTimeout(timeout); v.removeAttribute('src'); v.load(); resolve(out); };
+    const timeout = setTimeout(() => done(null), 12000);
     v.addEventListener('error', () => done(null), { once: true });
-    v.addEventListener('loadedmetadata', () => { v.currentTime = Math.min(Math.max(0, at), Math.max(0, (v.duration || at) - 0.05)); }, { once: true });
+    v.addEventListener('loadedmetadata', () => { v.currentTime = Math.min(Math.max(0, at), Math.max(0, (v.duration || at) - 0.001)); }, { once: true });
     v.addEventListener('seeked', () => {
       if (!v.videoWidth) return done(null);
       const c = paintEditedFrame(v, v.videoWidth, v.videoHeight, edits);
@@ -207,6 +209,7 @@ export function PostMediaPreview({
   // The video edit screen (Cover and Trim). It opens by itself when a video
   // is added, on Cover, and Confirm brings the choices back to the post.
   const [videoEdit, setVideoEdit] = useState<{ index: number; item: DmStudioItem; timer: number | null; music: boolean } | null>(null);
+  const coverTimes = useRef(new Map<string, number>());
   const openVideoEdit = useCallback((index: number) => {
     const m = media[index];
     if (!m || m.type !== 'video') return;
@@ -217,7 +220,7 @@ export function PostMediaPreview({
       music: !!m.isMusicVideo,
       item: {
         id: m.preview, file: m.file, url: m.preview, kind: 'video', duration: m.duration,
-        options: { trimStart: m.trimStart, trimEnd: m.trimEnd, mirror: e?.mirror, rotate: e?.rotate || undefined, speed: e?.speed },
+        options: { coverAt: coverTimes.current.get(m.preview), trimStart: m.trimStart, trimEnd: m.trimEnd, mirror: e?.mirror, rotate: e?.rotate || undefined, speed: e?.speed },
         destruct: null, lockPrice: null,
         description: m.description ?? '',
         look: e?.look, strength: e?.strength, adjust: e?.adjust,
@@ -251,7 +254,6 @@ export function PostMediaPreview({
   const confirmVideoEdit = async () => {
     if (!videoEdit) return;
     const { index, item, timer, music } = videoEdit;
-    setVideoEdit(null);
     const m = media[index];
     const dur = item.duration ?? m?.duration ?? 0;
     const o = item.options;
@@ -284,18 +286,28 @@ export function PostMediaPreview({
       || (edits.adjust?.vignette ?? 0) !== (m?.videoEdits?.adjust?.vignette ?? 0)
       || JSON.stringify(edits.crop ?? null) !== JSON.stringify(m?.videoEdits?.crop ?? null);
     onUpdateMedia?.(index, { videoEdits: editsOn ? edits : undefined, destructSeconds: timer, isMusicVideo: music });
-    if (!onAddThumbnail) return;
+    if (!onAddThumbnail) { setVideoEdit(null); return; }
     if (item.coverUrl) {
+      coverTimes.current.delete(item.url);
       ownCovers.current.add(item.coverUrl);
       onAddThumbnail(index, item.coverUrl);
+      setVideoEdit(null);
       return;
     }
     // A picked frame, or edits that change how the auto cover looks.
     const ownCover = !!m?.thumbnail && ownCovers.current.has(m.thumbnail);
     if (o.coverAt != null || (editsChanged && !ownCover)) {
       const frame = await grabVideoFrame(item.url, o.coverAt ?? Math.max(0.1, o.trimStart ?? 0), edits);
-      if (frame) onAddThumbnail(index, frame);
+      if (!frame && o.coverAt != null) {
+        toast.error(_copy("post.media.coverFailed", { defaultValue: "Couldn’t load that frame. Try selecting it again." }));
+        return;
+      }
+      if (frame) {
+        if (o.coverAt != null) coverTimes.current.set(item.url, o.coverAt);
+        onAddThumbnail(index, frame);
+      }
     }
+    setVideoEdit(null);
   };
   const [videoFrames, setVideoFrames] = useState<Map<number, string[]>>(new Map());
   // Width / height of each attached video, by preview URL, so its frame can match it.
@@ -804,7 +816,7 @@ export function PostMediaPreview({
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}
           >
             {media.map((m, index) => (
-              <div key={m.preview} data-audio-preview-item={m.type === 'audio' || undefined} data-photo-index={m.type === 'image' ? index : undefined} className={`relative flex-shrink-0 snap-center ${dropIndex === index && draggingIndex !== index ? 'ring-2 ring-white rounded-2xl' : ''}`}>
+              <div key={m.preview} data-audio-preview-item={m.type === 'audio' || undefined} data-photo-index={m.type === 'image' ? index : undefined} className={`relative flex-shrink-0 snap-center ${m.type === 'video' ? 'max-w-full' : ''} ${dropIndex === index && draggingIndex !== index ? 'ring-2 ring-white rounded-2xl' : ''}`}>
                 {m.type === 'image' ? (
                   /* ==================== IMAGE PREVIEW ==================== */
                   <div className="relative h-[160px] sm:h-[200px] md:h-[240px] rounded-2xl overflow-hidden bg-zinc-900">
@@ -1043,11 +1055,10 @@ export function PostMediaPreview({
                 ) : m.type === 'video' ? (
                   /* ==================== VIDEO + THUMBNAIL STACKED ==================== */
                   <div className="flex flex-col gap-3">
-                    {/* Video preview container */}
-                    {/* Same height as a 16:9 preview always had, with the width taken
-                        from the video itself, so tall, square and extra-wide
-                        clips show whole instead of cropped into a 16:9 box. */}
-                    <div className={cn('relative self-start max-w-full h-[158px] sm:h-[180px] md:h-[214px] rounded-2xl overflow-hidden bg-zinc-900', 'min-w-0')} style={{ aspectRatio: videoTileGeometry(videoRatios[m.preview] ?? 16 / 9, m.videoEdits).aspect }}>
+                    <div className="relative max-w-full self-start overflow-hidden rounded-2xl bg-zinc-900" style={{
+                      aspectRatio: videoTileGeometry(videoRatios[m.preview] ?? 1, m.videoEdits).aspect,
+                      width: Math.min(216, 180 * videoTileGeometry(videoRatios[m.preview] ?? 1, m.videoEdits).aspect),
+                    }}>
                       {/* Processing overlay */}
                       {processingVideos.has(index) && (
                         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/80 rounded-2xl">
@@ -1071,13 +1082,13 @@ export function PostMediaPreview({
                         src={m.preview} 
                         playsInline
                         {...{"webkit-playsinline": ""}}
-                        poster={videoTileGeometry(videoRatios[m.preview] ?? 16 / 9, m.videoEdits).placed ? undefined : m.thumbnail}
-                        className={cn('pointer-events-none', videoTileGeometry(videoRatios[m.preview] ?? 16 / 9, m.videoEdits).placed ? 'absolute max-w-none object-cover' : 'w-full h-full object-contain rounded-2xl')}
+                        poster={videoTileGeometry(videoRatios[m.preview] ?? 1, m.videoEdits).placed ? undefined : m.thumbnail}
+                        className={cn('pointer-events-none', videoTileGeometry(videoRatios[m.preview] ?? 1, m.videoEdits).placed ? 'absolute max-w-none object-cover' : 'w-full h-full object-contain rounded-2xl')}
                         style={{ 
                           filter: videoEditsMatrix(m.videoEdits) ? `url(#post-video-fx-${index})` : m.filterSettings ? generateFilterCSS(m.filterSettings) : undefined,
-                          ...videoTileGeometry(videoRatios[m.preview] ?? 16 / 9, m.videoEdits).style,
+                          ...videoTileGeometry(videoRatios[m.preview] ?? 1, m.videoEdits).style,
                           transform: [
-                            videoTileGeometry(videoRatios[m.preview] ?? 16 / 9, m.videoEdits).placed ? 'translate(-50%, -50%)' : '',
+                            videoTileGeometry(videoRatios[m.preview] ?? 1, m.videoEdits).placed ? 'translate(-50%, -50%)' : '',
                             m.videoEdits?.rotate ? `rotate(${m.videoEdits.rotate}deg)` : '',
                             m.videoEdits?.mirror ? 'scaleX(-1)' : '',
                             generateCropTransform(m.cropSettings) ?? '',
@@ -1091,8 +1102,8 @@ export function PostMediaPreview({
                       />
                       
                       {/* The cover is already turned and cropped: show it as is until the video plays. */}
-                      {videoTileGeometry(videoRatios[m.preview] ?? 16 / 9, m.videoEdits).placed && m.thumbnail && playingVideoIndex !== index && (
-                        <img src={m.thumbnail} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
+                      {m.thumbnail && playingVideoIndex !== index && (
+                        <img src={m.thumbnail} alt="" className="pointer-events-none absolute inset-0 h-full w-full bg-zinc-900 object-contain" />
                       )}
                       {videoEditsMatrix(m.videoEdits) && (
                         <svg aria-hidden width="0" height="0" className="absolute">
@@ -1114,7 +1125,7 @@ export function PostMediaPreview({
                           type="button"
                           data-video-edit-tile
                           onClick={(e) => { e.stopPropagation(); openVideoEdit(index); }}
-                          className="absolute inset-0 flex cursor-pointer items-end justify-center pb-2.5 focus-visible:outline-none"
+                          className="absolute inset-0 flex cursor-pointer items-end justify-center pb-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
                           aria-label={_copy("post.media.editVideo", { defaultValue: "Edit video" })}
                         >
                           <span data-keep-dark className="dh-edit-glass flex h-8 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-white">
