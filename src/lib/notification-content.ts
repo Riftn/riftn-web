@@ -30,6 +30,15 @@ export function localizedNotificationContent(
   item: NotificationContent,
   t: (key: string, options?: any) => string,
 ): string | null {
+  if (item.type === 'system' && item.metadata?.kind === 'team_invite') {
+    // Older invitations only included the sender's handle in the English copy.
+    const sender = typeof item.metadata.ownerUsername === 'string'
+      ? item.metadata.ownerUsername : item.content?.match(/^@([^\s]+) invited you /)?.[1];
+    const title = t('teamAccess.title', { defaultValue: 'Team' });
+    const invites = t('teamAccess.invitesHeading', { defaultValue: 'Invites for you' });
+    return sender ? `${title} · ${invites} · @${sender}` : `${title} · ${invites}`;
+  }
+
   // Climbing a rung has no actor — nobody did it to the reader — so it is
   // answered above the guard below, which exists to hand anything without a
   // name back to the server's own English sentence.

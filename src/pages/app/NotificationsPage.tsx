@@ -1215,6 +1215,10 @@ const ANNOUNCEMENT_TYPES = new Set(['system', 'video_removal', 'account_warning'
 function announcementTarget(notification: DeHubNotification): AnnouncementTarget | null {
   if (!ANNOUNCEMENT_TYPES.has(notification.type as string)) return null;
 
+  if (notification.type === 'system' && notification.metadata?.kind === 'team_invite') {
+    return { kind: 'internal', path: '/app/settings?tab=team' };
+  }
+
   const raw = notification.metadata?.articleUrl;
   if (typeof raw !== 'string' || !raw.trim()) return null;
   const value = raw.trim();
