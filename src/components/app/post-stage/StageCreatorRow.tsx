@@ -15,7 +15,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useDeHubProfile } from '@/hooks/use-dehub-profile';
 import { toggleFollowFor, useFollowOverrides } from '@/hooks/use-follow';
 import { BadgedName } from '@/components/app/BadgedName';
-import { VerifiedBadge } from '@/components/app/VerifiedBadge';
 import MoreHorizontal from "@/components/ui/cut-icons/more";
 
 import { usePostStage } from './post-stage-context';
@@ -108,6 +107,7 @@ export function StageCreatorRow({ name, avatar, handle, creatorId, badgeBalance,
         <span className="flex min-w-0 flex-col">
           <span className="flex min-w-0 items-center gap-1">
             <BadgedName
+              verified={verified}
               badgeBalance={badgeBalance}
               username={cleanHandle || name}
               className="truncate text-[15px] font-bold leading-tight"
@@ -115,7 +115,6 @@ export function StageCreatorRow({ name, avatar, handle, creatorId, badgeBalance,
             >
               <span data-stage-ink>{name}</span>
             </BadgedName>
-            {verified && <VerifiedBadge className="h-3.5 w-3.5 self-center" />}
             <CoAuthorNames users={coAuthors} nameClassName="text-[15px] leading-tight" />
           </span>
           <span data-stage-muted className="truncate text-[13px] leading-tight">

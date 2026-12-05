@@ -482,17 +482,13 @@ function MobileCreatorInfo({
           <div className="flex flex-col items-start min-w-0">
             <div className="flex items-center gap-1.5">
               <BadgedName
+                verified={verified}
                 badgeBalance={badgeBalance}
                 username={creatorUsername || channel}
                 className="font-semibold text-white text-sm leading-tight"
               >
                 {channel}
               </BadgedName>
-              {verified && (
-                <svg className="w-3.5 h-3.5 text-white shrink-0 self-end" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
-                </svg>
-              )}
             </div>
             {creatorUsername && (
               <span className="text-zinc-400 text-xs truncate">@{creatorUsername.replace('@', '')}</span>

@@ -46,6 +46,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { readAccountCategory, readAccountType } from '@/lib/account-type';
+import { PROFILE_BADGE_SIZE as DISC } from '@/lib/badge-poster-bounds';
 import { categoryColour, faceStops, glyphOn, rgbVars } from '@/lib/badge-colours';
 import { cn } from '@/lib/utils';
 import '@/styles/badge-museum.css';
@@ -89,8 +90,6 @@ export function categoryBadgeFor(customs: Record<string, unknown> | null | undef
   if (category) return { id: category === 'other' ? (type === 'business' ? 'business' : 'other') : category, labelKey: `accountType.cat.${category}` };
   return { id: type, labelKey: `accountType.type.${type}` };
 }
-
-const DISC = 22;
 
 /** The category badge: a glossy disc; its name slides out on tap or hover. */
 export function CategoryBadge({ customs, className }: { customs: Record<string, unknown> | null | undefined; className?: string }) {

@@ -26,6 +26,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useEarlyAccess, useEarlySupporter, useTopSupporters } from '@/hooks/use-early-access';
 import { EARLY_SUPPORTER_OPEN_BY, EARLY_SUPPORTER_REQUEST_ID } from '@/lib/early-access';
+import { PROFILE_BADGE_SIZE } from '@/lib/badge-poster-bounds';
 import { formatCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
@@ -73,7 +74,7 @@ export function EarlySupporterChip({ address, username, className }: EarlySuppor
         title={title}
         className="inline-flex h-8 items-center rounded-lg transition-transform duration-200 active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/60"
       >
-        <EarlySupporterBadgeArt size={22} />
+        <EarlySupporterBadgeArt size={PROFILE_BADGE_SIZE} />
       </button>
       </PopoverTrigger>
       <PopoverContent
@@ -140,7 +141,7 @@ export function EarlySupporterBadgeArt({ size }: { size: number }) {
       style={{ width: size, height: size, '--bm-c': '200 90 240' } as CSSProperties}
     >
       <span className="bm-glow" />
-      <svg className="bm-face" width={size} height={size} viewBox="0 0 24 24">
+      <svg className="bm-face" width={size} height={size} viewBox="0.6 0.6 22.8 22.8">
         <defs>
           <linearGradient id={`${uid}r`} x1="0.1" y1="0.05" x2="0.9" y2="0.95">
             <stop offset="0" stopColor="#fbbf24" />

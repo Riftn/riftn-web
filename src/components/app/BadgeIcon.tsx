@@ -46,6 +46,8 @@ interface BadgeIconProps {
   badgeLock?: BadgeLock | null;
   /** Or pass a pre-resolved badgeUrl directly */
   src?: string | null;
+  /** Grouped badges use one full artwork height and a common center. */
+  artworkSize?: string;
   /** Extra classes (positioning, sizing) */
   className?: string;
 }
@@ -89,7 +91,7 @@ function badgeNameFromAssetUrl(url: string | null): string | undefined {
   return Object.keys(BADGE_OPTICS).find((tier) => decodedUrl.includes(tier));
 }
 
-export function BadgeIcon({ badgeBalance, username, lookupId, badgeLock, src, className = 'w-[1em] h-[1em]' }: BadgeIconProps) {
+export function BadgeIcon({ badgeBalance, username, lookupId, badgeLock, src, artworkSize, className = 'w-[1em] h-[1em]' }: BadgeIconProps) {
   const { t: _copy } = _useCopy();
   const tierLabel = useBadgeTierLabel();
   const badgeRef = useInlineBadgeFont();
@@ -126,17 +128,15 @@ export function BadgeIcon({ badgeBalance, username, lookupId, badgeLock, src, cl
   // Each tier's optical resting line (its body, not a dangling claw or tail tip).
   const sitRow = gold ? GOLD_SIT : !visualName ? bounds.bottom
     : (originalStill || !art ? BADGE_SIT[visualName] : badgePosterSit[visualName]) ?? bounds.bottom;
-  const sit = Math.min(1, Math.max(0, (sitRow - bounds.top) / artworkHeight));
-  // Full artwork height: 1.27x the adjacent font's cap height (cap height,
-  // +10%, +10% on 2026-11-04, +5% on 2026-11-05). Every tier's measured bounds
-  // scale from this one number. The box ends on the tier's resting line, so
-  // that line sits on the name's baseline and thin tips overshoot just below.
+  const sit = artworkSize ? 1 : Math.min(1, Math.max(0, (sitRow - bounds.top) / artworkHeight));
+  // A lone badge rests on the name baseline. In groups, fit the entire
+  // silhouette in the shared height so tails cannot pull the center down.
   const tierScale = badgeTierScale[visualName ?? ''] ?? 1;
-  const cap = typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('height', '1cap')
-    ? `${1.27 * tierScale}cap` : `${0.93 * tierScale}em`;
+  const cap = artworkSize ?? (typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('height', '1cap')
+    ? `${1.27 * tierScale}cap` : `${0.93 * tierScale}em`);
   const opticalStyle: CSSProperties = {
     width: `calc(${(bounds.right - bounds.left) / artworkHeight} * ${cap})`,
-    height: `calc(${sit} * ${cap})`,
+    height: artworkSize ?? `calc(${sit} * ${cap})`,
     position: 'relative',
     display: 'inline-block',
     marginInlineStart: 0,
@@ -206,7 +206,7 @@ export function BadgeIcon({ badgeBalance, username, lookupId, badgeLock, src, cl
         <span
           ref={badgeRef}
           style={opticalStyle}
-          className={`shrink-0 self-baseline align-baseline cursor-pointer ${className}`}
+          className={`shrink-0 ${artworkSize ? 'self-center' : 'self-baseline align-baseline'} cursor-pointer ${className}`}
           role="button"
           tabIndex={0}
           aria-label={displayName}

@@ -21,7 +21,6 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from '@/components/ui/drawer';
-import { VerifiedBadge } from '@/components/app/VerifiedBadge';
 import { getFollowList, followUser, followUsersBatch, isFollowing as checkIsFollowing, type FollowListItem, type FollowBatchResult } from '@/lib/api/dehub';
 import { useFollowOverrides, toggleFollowFor, markFollowedFor } from '@/hooks/use-follow';
 import { buildAvatarUrl } from '@/lib/media-url';
@@ -164,13 +163,13 @@ const FollowListRow = memo(function FollowListRow({
       <div className="flex-1 min-w-0">
         <div className="flex items-start gap-1.5">
           <BadgedName
+            verified={user.isVerified}
             badgeBalance={user.badgeBalance}
             username={user.username}
             className="font-semibold text-white break-words line-clamp-2"
           >
             {user.displayName || user.username || truncateAddress(user.address)}
           </BadgedName>
-          {user.isVerified && <VerifiedBadge className="w-4 h-4 shrink-0 mt-1" />}
         </div>
         {user.username ? (
           <div className="text-zinc-500 text-sm break-all">@{user.username.replace('@', '')}</div>

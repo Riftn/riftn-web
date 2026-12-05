@@ -64,6 +64,7 @@ import { PageHeader } from '@/components/app/PageHeader';
 import { ProfileFollowButton } from '@/components/app/profile/ProfileFollowButton';
 import { UserAvatar } from '@/components/app/UserAvatar';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { PINNED_BADGE_SIZE } from '@/lib/badge-poster-bounds';
 import { StreamerBadge } from '@/components/app/live/StreamerBadge';
 import { POST_LOOK_EVENT, type PostLook } from '@/lib/post-menu';
 import { ProfilePostBgContext, ProfilePostBgArtContext, ProfilePostBgMapContext, PostBgPicker, usePostBgHold, type PostBgSave } from '@/components/app/profile/PostBackground';
@@ -875,10 +876,10 @@ return () => rail.removeEventListener('wheel', onWheel);
             {!data.isViewingOwnProfile && <div className="flex shrink-0 items-center gap-2 pr-1" title={`${data.profile.name} ${data.profile.handle}`}>
               <UserAvatar name={data.profile.name} handle={data.profile.handle} avatarUrl={data.profile.avatarUrl} size="sm" />
               <div className="hidden min-w-0 max-w-24 md:block">
-                <div className="flex items-baseline gap-1 text-xs sm:text-sm font-bold leading-tight text-white">
+                <div className="flex items-center gap-1 text-xs sm:text-sm font-bold leading-tight text-white">
                   <p className="min-w-0 truncate">{data.profile.name}</p>
-                  <BadgeIcon src={data.badgeUrl} className="w-[1em] h-[1em]" />
-                  <StreamerBadge address={data.profile.walletAddress} />
+                  <BadgeIcon src={data.badgeUrl} artworkSize={PINNED_BADGE_SIZE} />
+                  <StreamerBadge address={data.profile.walletAddress} artworkSize={PINNED_BADGE_SIZE} />
                 </div>
                 <p className="truncate text-[10px] sm:text-xs leading-tight text-zinc-400">{data.profile.handle}</p>
               </div>

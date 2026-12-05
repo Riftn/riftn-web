@@ -27,6 +27,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { LiquidGlassBubble2 } from "@/components/ui/liquid-glass-bubble-2";
 import { SEOHead } from "@/components/SEOHead";
 import { BadgeIcon } from "@/components/app/BadgeIcon";
+import { VERIFIED_BADGE_SIZE } from "@/lib/badge-poster-bounds";
 import { VerifiedBadge } from "@/components/app/VerifiedBadge";
 import { useDeHubProfile } from "@/hooks/use-dehub-profile";
 import { AFFILIATE_COMMISSION_PCT, AFFILIATE_L1_COMMISSION_PCT, AFFILIATE_L2_COMMISSION_PCT, DEFAULT_AFFILIATE_LANDING, AFFILIATE_CTA_PRESETS, MAX_AFFILIATE_LANDING_CTAS, isSafeLandingDestination, loadAffiliateStats, saveAffiliateLanding, type AffiliateLandingCustomization, type AffiliateLandingCta, type AffiliateStats, type AffiliateReferralEntry } from "@/lib/affiliate";
@@ -752,8 +753,8 @@ function AffiliateRow({ entry, viewerWallet }: { entry: AffiliateReferralEntry; 
           ) : (
             <span className="font-medium text-white truncate">{name}</span>
           )}
-          {profile?.verified && <VerifiedBadge className="w-3.5 h-3.5 shrink-0" />}
-          <BadgeIcon badgeBalance={profile?.badgeBalance ?? undefined} username={username} className="w-[1em] h-[1em]" />
+          {profile?.verified && <VerifiedBadge />}
+          <BadgeIcon artworkSize={profile?.verified ? VERIFIED_BADGE_SIZE : undefined} badgeBalance={profile?.badgeBalance ?? undefined} username={username} className="w-[1em] h-[1em]" />
         </div>
         <div className="text-xs text-white/45 truncate">
           {username ? `@${username}` : truncateAddress(entry.address)}

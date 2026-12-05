@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BadgeIcon } from './BadgeIcon';
+import { BadgedName } from './BadgedName';
 import { badgeHoverArt } from '@/lib/badge-hover-art';
 import { openBadgeShowcase, preloadBadgeShowcase } from '@/lib/badge-showcase';
 
@@ -45,6 +46,27 @@ describe('badge hover playback', () => {
     await act(() => new Promise<void>(resolve => requestAnimationFrame(() => resolve())));
     expect(screen.getByRole('button').style.fontSize).toBe('24px');
     expect(screen.getByRole('button').style.verticalAlign).toBe('baseline');
+  });
+
+  it('uses a shared height and center when verification is present', () => {
+    render(<BadgedName verified>Profile</BadgedName>);
+    const badge = screen.getByRole('button');
+    const tick = badge.nextElementSibling!;
+    expect(tick.tagName.toLowerCase()).toBe('svg');
+    expect(tick.getAttribute('height')).toBe(badge.style.height);
+    expect(tick.classList.contains('self-center')).toBe(true);
+    expect(badge.classList.contains('self-center')).toBe(true);
+  });
+
+  it.each(['Crab', 'Killer Whale', 'Megalodon'])('centers all of %s inside a shared badge height', (tier) => {
+    badgeTier = tier;
+    render(<BadgeIcon artworkSize="22px" />);
+    const badge = screen.getByRole('button');
+    expect(badge.style.height).toBe('22px');
+    expect(badge.classList.contains('self-center')).toBe(true);
+    expect(badge.querySelector('[data-badge-still]')?.childElementCount).toBe(0);
+    fireEvent.pointerEnter(badge);
+    expect(badge.style.height).toBe('22px');
   });
 
   it('offers the small still per screen density and keeps the full one as the source', () => {

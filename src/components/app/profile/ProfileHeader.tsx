@@ -45,7 +45,7 @@ import {
   DrawerTrigger,
 } from '@/components/ui/drawer';
 import { cn } from '@/lib/utils';
-import { isBigBadgeUrl } from '@/lib/staking-badges';
+import { PROFILE_BADGE_SIZE } from '@/lib/badge-poster-bounds';
 import { buildAvatarCdnFallbackUrl, cdnImageSrcSet } from '@/lib/media-url';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
 import { NewMemberChip } from '@/components/app/NewMemberChip';
@@ -457,19 +457,19 @@ export function ProfileHeader({
                 links used to share this row, so a long name was cut or
                 crushed beside them; they now sit as small icons at the
                 bottom of the header. The badge stays glued to the last word. */}
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 mt-1">
               <span className="group min-w-0 inline-flex items-baseline gap-1">
                 <h2 data-profile-identity className="text-2xl font-bold leading-8 text-white break-words line-clamp-2 [text-wrap:balance]">
                   {nameHead}
-                  <span className="whitespace-nowrap">
-                    {nameTail}
+                  <span className="inline-flex max-w-full items-center align-baseline whitespace-nowrap">
+                    <span className="min-w-0 truncate">{nameTail}</span>
                     {/* The ceremony flies the badge out of this slot and back
                         into it, so it needs an element to measure. */}
-                    <span data-inline-name-badges className="inline-flex items-end align-baseline">
-                      <span ref={badgeSlotRef} className="inline-flex ml-1">
-                        <BadgeIcon src={badgeUrl} className="w-[1em] h-[1em]" />
+                    <span data-inline-name-badges className="inline-flex shrink-0 items-center">
+                      <span ref={badgeSlotRef} className="inline-flex ml-1 empty:ml-0">
+                        <BadgeIcon src={badgeUrl} artworkSize={`${PROFILE_BADGE_SIZE}px`} />
                       </span>
-                      <StreamerBadge address={profile.walletAddress} canSelect={!!isViewingOwnProfile} className="ml-1 !self-end" />
+                      <StreamerBadge address={profile.walletAddress} canSelect={!!isViewingOwnProfile} className="ml-1.5" />
                     </span>
                   </span>
                 </h2>
@@ -482,8 +482,8 @@ export function ProfileHeader({
                   supporter, then the creator/business category (it used to
                   be a grey line of text under the name). Milestone medals
                   stay in the Badge Museum. */}
-              {showBadgeChips && <EarlySupporterChip address={profile.walletAddress} username={profile.handle} />}
-              <CategoryBadge customs={profile.customs as Record<string, unknown> | undefined} />
+              {showBadgeChips && <EarlySupporterChip className="self-end" address={profile.walletAddress} username={profile.handle} />}
+              <CategoryBadge className="self-end" customs={profile.customs as Record<string, unknown> | undefined} />
               {showBadgeChips && (
                 <>
                   {/* Temporary — gone NEW_MEMBER_WINDOW_DAYS after signup, and
