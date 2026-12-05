@@ -304,6 +304,8 @@ function renderTextRunWithLinks(text: string, opts?: { flagged?: boolean }): Rea
       parts.push(
         <EmailCopyInline key={`email-${match.index}`} email={fullMatch} />
       );
+    } else if (fullMatch.startsWith('@') && match.index > 0 && /[\w@./]/.test(text[match.index - 1])) {
+      parts.push(fullMatch);
     } else if (fullMatch.startsWith('@')) {
       // @mention — render as a clickable profile link
       const username = fullMatch.slice(1); // Remove @
