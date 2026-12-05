@@ -249,7 +249,6 @@ export function settledPeople(q: string): MentionUser[] | null {
  */
 export function guessPeople(q: string): MentionUser[] {
   enterScope();
-  if (!q) return [];
   const seen = new Set<string>();
   const scored: Array<{ user: MentionUser; source: number; rank: number; order: number }> = [];
   const add = (users: MentionUser[], source: number) => {
@@ -264,8 +263,10 @@ export function guessPeople(q: string): MentionUser[] {
   };
   add(recent, 0);
   add(seed, 1);
-  add(answers.fromPrefix(q), 2);
-  add(answers.all(), 3);
+  if (q) {
+    add(answers.fromPrefix(q), 2);
+    add(answers.all(), 3);
+  }
   // The assistant leads its own matches, then the handle typed in full, then
   // the viewer's own people before strangers, a closer spelling first.
   const lead = (row: { user: MentionUser; rank: number }) => (row.user.isAssistant ? 0 : row.rank === 0 ? 1 : 2);
