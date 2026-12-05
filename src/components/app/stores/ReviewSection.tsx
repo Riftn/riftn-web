@@ -70,10 +70,10 @@ export function ReviewSection({ listingId, sellerAddress }: ReviewSectionProps) 
       >
         <div className="flex items-center gap-2">
           <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
-          <span className="text-sm font-semibold text-white">{_copy("copy.84cb7871b741", { defaultValue: "Reviews" })}</span>
-          <span className="text-xs text-zinc-500">({reviews.length})</span>
+          <span className="text-sm font-semibold text-foreground">{_copy("copy.84cb7871b741", { defaultValue: "Reviews" })}</span>
+          <span className="text-xs text-muted-foreground">({reviews.length})</span>
         </div>
-        {expanded ? <ChevronUp className="w-4 h-4 text-zinc-500" /> : <ChevronDown className="w-4 h-4 text-zinc-500" />}
+        {expanded ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
       </button>
 
       {expanded && (
@@ -84,15 +84,15 @@ export function ReviewSection({ listingId, sellerAddress }: ReviewSectionProps) 
               <div className="flex gap-4 p-3">
                 {/* Big average */}
                 <div className="flex flex-col items-center justify-center min-w-[72px]">
-                  <span className="text-3xl font-bold text-white">{avgRating.toFixed(1)}</span>
+                  <span className="text-3xl font-bold text-foreground">{avgRating.toFixed(1)}</span>
                   <StarRating value={avgRating} readonly size="sm" />
-                  <span className="text-[10px] text-zinc-500 mt-0.5">{reviews.length}{_copy("copy.68338686d5cd", { defaultValue: " review" })}{reviews.length !== 1 ? 's' : ''}</span>
+                  <span className="text-[10px] text-muted-foreground mt-0.5">{reviews.length}{_copy("copy.68338686d5cd", { defaultValue: " review" })}{reviews.length !== 1 ? 's' : ''}</span>
                 </div>
                 {/* Distribution bars */}
                 <div className="flex-1 flex flex-col justify-center gap-1">
                   {distribution.map(d => (
                     <div key={d.star} className="flex items-center gap-1.5">
-                      <span className="text-[10px] text-zinc-400 w-3 text-right">{d.star}</span>
+                      <span className="text-[10px] text-muted-foreground w-3 text-right">{d.star}</span>
                       <Star className="w-2.5 h-2.5 text-amber-400 fill-amber-400" />
                       <div className="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
                         <div
@@ -100,7 +100,7 @@ export function ReviewSection({ listingId, sellerAddress }: ReviewSectionProps) 
                           style={{ width: `${d.pct}%` }}
                         />
                       </div>
-                      <span className="text-[10px] text-zinc-500 w-4">{formatCount(d.count)}</span>
+                      <span className="text-[10px] text-muted-foreground w-4">{formatCount(d.count)}</span>
                     </div>
                   ))}
                 </div>
@@ -123,7 +123,7 @@ export function ReviewSection({ listingId, sellerAddress }: ReviewSectionProps) 
           {showForm && (
             <LiquidGlassBubble shimmer noBorder className="[&>div]:!rounded-xl">
               <div className="p-3 space-y-3">
-                <p className="text-xs font-medium text-white">{t('stores.yourRating')}</p>
+                <p className="text-xs font-medium text-foreground">{t('stores.yourRating')}</p>
                 <div className="flex justify-center">
                   <StarRating value={rating} onChange={setRating} size="lg" />
                 </div>
@@ -131,11 +131,11 @@ export function ReviewSection({ listingId, sellerAddress }: ReviewSectionProps) 
                   value={comment}
                   onChange={e => setComment(e.target.value)}
                   placeholder={t('stores.reviewPlaceholder')}
-                  className="bg-white/5 border-white/10 min-h-[80px] text-sm text-white placeholder:text-zinc-400 resize-none"
+                  className="bg-white/5 border-white/10 min-h-[80px] text-sm text-foreground placeholder:text-muted-foreground resize-none"
                   maxLength={500}
                 />
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-zinc-500">{comment.length}/500</span>
+                  <span className="text-[10px] text-muted-foreground">{comment.length}/500</span>
                   <div className="flex gap-2">
                     <LiquidGlassBubble2
                       label={t('stores.cancel')}
@@ -162,10 +162,10 @@ export function ReviewSection({ listingId, sellerAddress }: ReviewSectionProps) 
           {/* Review list */}
           {isLoading ? (
             <div className="flex justify-center py-4">
-              <Loader2 className="w-5 h-5 animate-spin text-zinc-500" />
+              <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
             </div>
           ) : reviews.length === 0 ? (
-            <p className="text-xs text-zinc-500 text-center py-3">{t('stores.noReviews')}</p>
+            <p className="text-xs text-muted-foreground text-center py-3">{t('stores.noReviews')}</p>
           ) : (
             <div className="space-y-2">
               {reviews.map(review => (
@@ -173,20 +173,20 @@ export function ReviewSection({ listingId, sellerAddress }: ReviewSectionProps) 
                   <div className="p-3 space-y-1.5">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-[10px] font-bold text-white">
+                        <div className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-[10px] font-bold text-foreground">
                           {review.reviewer_address.slice(2, 4).toUpperCase()}
                         </div>
-                        <span className="text-xs text-zinc-400 font-mono">
+                        <span className="text-xs text-muted-foreground font-mono">
                           {review.reviewer_address.slice(0, 6)}...{review.reviewer_address.slice(-4)}
                         </span>
                       </div>
-                      <span className="text-[10px] text-zinc-500">
+                      <span className="text-[10px] text-muted-foreground">
                         {formatDistanceToNow(new Date(review.created_at), { addSuffix: true })}
                       </span>
                     </div>
                     <StarRating value={review.rating} readonly size="sm" />
                     {review.comment && (
-                      <p className="text-sm text-white leading-relaxed">{review.comment}</p>
+                      <p className="text-sm text-foreground leading-relaxed">{review.comment}</p>
                     )}
                     {review.seller_response && (
                       <div className="mt-2 pl-3 border-l-2 border-amber-400/30">
