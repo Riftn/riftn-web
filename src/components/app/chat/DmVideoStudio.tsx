@@ -224,6 +224,7 @@ export function DmMediaStudio({
     if (v.paused) void v.play().catch(() => undefined); else v.pause();
   };
   const stripRef = useRef<HTMLDivElement | null>(null);
+  const coverDrag = useRef<{ id: number; x: number; at: number; ms: number } | null>(null);
   const drag = useRef<'start' | 'end' | null>(null);
   const dur = duration ?? 0;
   const start = options.trimStart ?? 0;
@@ -313,7 +314,12 @@ export function DmMediaStudio({
   const onStripDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (!dur) return;
     const t = timeAt(e.clientX);
-    if (tab === 'cover') { set({ coverAt: Math.round(t * 10) / 10 }); seek(t); return; }
+    if (tab === 'cover') {
+      const at = Math.min(t, Math.max(0, dur - 0.001));
+      e.currentTarget.setPointerCapture(e.pointerId);
+      coverDrag.current = { id: e.pointerId, x: e.clientX, at, ms: e.timeStamp };
+      set({ coverAt: at }); seek(at); return;
+    }
     if (allowSplit && pieces.length > 1) {
       // Near a handle drags it; anywhere else picks that piece.
       const r = stripRef.current?.getBoundingClientRect();
@@ -332,12 +338,23 @@ export function DmMediaStudio({
     onStripMove(e);
   };
   const onStripMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const g = coverDrag.current;
+    if (g && g.id === e.pointerId && dur) {
+      const dx = e.clientX - g.x;
+      if (!dx) return;
+      const scale = dur / Math.max(1, e.currentTarget.clientWidth);
+      const speed = Math.abs(dx) / Math.max(1, e.timeStamp - g.ms);
+      const at = Math.max(0, Math.min(dur - 0.001, g.at + dx * (speed < 0.22 ? Math.min(scale, 1 / 120) : scale)));
+      coverDrag.current = { id: g.id, at, x: e.clientX, ms: e.timeStamp };
+      seek(at); set({ coverAt: at }); return;
+    }
     if (!drag.current || !dur) return;
     const t = Math.round(timeAt(e.clientX) * 10) / 10;
     if (drag.current === 'start') { const s = Math.min(t, end - MIN_KEEP); set({ trimStart: Math.max(0, s) }); seek(Math.max(0, s)); }
     else { const en = Math.max(t, start + MIN_KEEP); set({ trimEnd: Math.min(dur, en) }); seek(Math.min(dur, en) - 0.05); }
   };
   const onStripUp = () => {
+    if (coverDrag.current) { coverDrag.current = null; return; }
     if (drag.current) { drag.current = null; const v = videoRef.current; if (v) { v.currentTime = start; void v.play().catch(() => undefined); } }
   };
 
@@ -460,18 +477,18 @@ export function DmMediaStudio({
             onTimeUpdate={setNow}
             onPlayState={setPlaying}
             onMeta={(m) => {
-              startWithSound();
+              if (tab !== 'cover' || options.coverAt == null) startWithSound();
               if (m.w && m.h && (videoSize?.w !== m.w || videoSize?.h !== m.h)) setVideoSize({ w: m.w, h: m.h });
               if (!item.duration && Number.isFinite(m.dur)) onItemChange(active, { duration: m.dur });
               if (allowSplit && m.w && m.h && item.aspect !== m.w / m.h) onItemChange(active, { aspect: m.w / m.h });
             }}
             crop={tab === 'crop' ? null : crop}
             src={url}
-            options={{ ...options, coverAt: undefined }}
+            options={options}
             maxW={Math.min(360, typeof window !== 'undefined' ? window.innerWidth - 24 : 360)}
             maxH={typeof window !== 'undefined' ? Math.max(200, Math.round(window.innerHeight * 0.42)) : 320}
             videoRef={videoRef}
-            autoPlay={open}
+            autoPlay={open && !(tab === 'cover' && options.coverAt != null)}
             muted={!soundOn}
             loop
             blurred={options.hidden === 'reveal' || lockPrice != null}
@@ -547,9 +564,9 @@ export function DmMediaStudio({
                 type="range"
                 min={start}
                 max={end}
-                step={0.05}
+                step="any"
                 value={Math.min(end, Math.max(start, now))}
-                onChange={(e) => { const v = videoRef.current; const t = Number(e.target.value); if (v) { v.currentTime = t; setNow(t); } }}
+                onChange={(e) => { const v = videoRef.current; const t = Number(e.target.value); if (v) { seek(t); setNow(t); if (tab === 'cover') set({ coverAt: t }); } }}
                 aria-label={_copy('dmVideo.scrub', { defaultValue: 'Scrub through the video' })}
                 className="h-1 min-w-0 flex-1 cursor-pointer accent-white"
               />
