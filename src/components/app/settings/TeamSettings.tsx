@@ -9,6 +9,8 @@
  * The server enforces every switch (riftn-backend common/util/team-access.ts);
  * this screen only edits them and explains them.
  */
+import { searchUsers } from '@/lib/api/dehub/users';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useContext, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -253,6 +255,33 @@ function InviteForm({ overview, onSaved }: { overview: TeamOverview; onSaved: (n
   const [saving, setSaving] = useState(false);
   const full = overview.members.length >= overview.maxMembers;
 
+  const ownerAddress = useContext(AuthContext)?.walletAddress?.toLowerCase();
+  const [picked, setPicked] = useState(false);
+  const term = username.trim().replace(/^@/, '');
+  const debounced = useDebouncedValue(term, 250);
+  const searching = !picked && !saving && !full && term.length >= 2 && term === debounced;
+  const matches = useQuery({
+    queryKey: ['team-invite-people', debounced],
+    enabled: searching,
+    staleTime: 30_000,
+    queryFn: async () => {
+      const users = (await searchUsers({ q: debounced, limit: 6 })).data ?? [];
+      return users.flatMap(user => {
+        const address = user.address || user.wallet_address;
+        if (!user.username || !address) return [];
+        return [{ address, username: user.username, displayName: user.displayName ?? null, avatarImageUrl: user.avatarImageUrl ?? null }];
+      });
+    },
+  });
+  const suggestions = searching ? (matches.data ?? []).filter(person =>
+    person.address.toLowerCase() !== ownerAddress &&
+    !overview.members.some(member => member.address.toLowerCase() === person.address.toLowerCase())
+  ) : [];
+  const editUsername = (value: string) => {
+    setPicked(false);
+    setUsername(value);
+  };
+
   const pickRole = (next: TeamRole) => {
     setRole(next);
     if (next !== 'custom') setPerms({ ...overview.presets[next], money: perms.money });
@@ -260,7 +289,7 @@ function InviteForm({ overview, onSaved }: { overview: TeamOverview; onSaved: (n
 
   const send = async () => {
     const name = username.trim().replace(/^@/, '');
-    if (!name || saving) return;
+    if (!name || saving || full) return;
     setSaving(true);
     try {
       onSaved(await inviteTeamMember({ username: name, role, perms }));
@@ -278,20 +307,27 @@ function InviteForm({ overview, onSaved }: { overview: TeamOverview; onSaved: (n
       <div className="flex gap-2">
         <Input
           value={username}
-          onChange={(e) => setUsername(e.target.value)}
+          onChange={(e) => editUsername(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') void send(); }}
           placeholder={t('teamAccess.invitePlaceholder', 'Their username')}
           aria-label={t('teamAccess.invitePlaceholder', 'Their username')}
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}
-          disabled={full}
+          disabled={saving || full}
           className={cn(SETTINGS_FIELD_CLASS, 'text-base sm:text-sm')}
         />
         <Button type="button" onClick={() => void send()} disabled={!username.trim() || saving || full} loading={saving} className={SETTINGS_INLINE_ACTION_CLASS}>
           {t('teamAccess.invite', 'Invite')}
         </Button>
       </div>
+      {suggestions.map(person => (
+        <button type="button" key={person.address} className="flex w-full items-center gap-2 rounded-lg px-2 py-1 text-left hover:bg-accent"
+          onClick={() => { setUsername(person.username); setPicked(true); }}>
+          <Face person={person} size={32} />
+          <PersonLine person={person} />
+        </button>
+      ))}
       <RolePicker value={role} onChange={pickRole} disabled={saving} />
       {role === 'custom' ? (
         <PermSwitches perms={perms} disabled={saving} onChange={(perm, value) => setPerms((prev) => ({ ...prev, [perm]: value }))} />
