@@ -104,6 +104,7 @@ export function AudioSpacesModalBody() {
   const {
     liveSpaces,
     currentSpace,
+    refreshSpaces,
     participants,
     handRequests,
     isLoading,
@@ -868,7 +869,7 @@ export function AudioSpacesModalBody() {
               </div>
 
               {myRole === 'host' && walletAddress && (
-                <StageEntryControls key={currentSpace.id} spaceId={currentSpace.id} wallet={walletAddress} />
+                <StageEntryControls refreshSpaces={refreshSpaces} key={currentSpace.id} spaceId={currentSpace.id} wallet={walletAddress} />
               )}
 
               {/* Shared screen — only rendered while someone is actually
