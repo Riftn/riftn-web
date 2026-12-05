@@ -21,6 +21,7 @@ import { NftArt, NftCard, formatPrice } from '@/components/app/nft-market/NftCar
 import { NftSheet, errorText, type NftSheetTarget } from '@/components/app/nft-market/NftSheet';
 import { toast } from 'sonner';
 import { MarketBoard, SweepReview } from '@/components/app/nft-market/MarketBoard';
+import { Discovery } from '@/components/app/nft-market/Discovery';
 import { OpenSeaSheet } from '@/components/app/nft-market/OpenSeaSheet';
 import { CreateNftPanel, type NftMakeStart } from '@/components/app/nft-market/CreateNftPanel';
 import { orderByPrice, useMarketBook } from '@/lib/market/useMarketBook';
@@ -28,7 +29,7 @@ import { CHAIN_LABEL, EXPLORER, MARKET_CHAINS, OPENSEA_CHAINS, fillListings, wal
 import SlidersHorizontal from '@/components/ui/cut-icons/settings';
 import { currentPrice } from '@/lib/market/seaport';
 
-type Tab = 'browse' | 'create' | 'sell' | 'mine' | 'activity';
+type Tab = 'rankings' | 'browse' | 'create' | 'sell' | 'mine' | 'activity';
 type ActivityKind = 'all' | 'sale' | 'listing' | 'offer';
 
 /** How long ago, short: 5m, 3h, 2d. */
@@ -74,6 +75,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
   const tabParam = embedded ? 'view' : 'tab';
   const [tab, setTabState] = useState<Tab>(() => {
     const asked = params.get(tabParam);
+    if (asked === 'rankings' || (!asked && !params.has('contract') && !params.has('chain') && !params.has('make'))) return 'rankings';
     if (asked === 'sales' || asked === 'activity') return 'activity';
     return asked === 'sell' || asked === 'mine' || asked === 'create' ? asked : 'browse';
   });
@@ -82,7 +84,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
     setTabState(next);
     if (!embedded) return;
     const p = new URLSearchParams(window.location.search);
-    if (next === 'browse') p.delete('view');
+    if (next === 'rankings') p.delete('view');
     else p.set('view', next);
     setParams(p, { replace: true });
   };
@@ -482,6 +484,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
       value={tab}
       onChange={setTab}
       tabs={[
+        { id: 'rankings', label: t('market.rankings', { defaultValue: 'Rankings' }) },
         { id: 'browse', label: t('nftMarket.tabBrowse', { defaultValue: 'Browse' }) },
         { id: 'create', label: t('nftMarket.tabCreate', { defaultValue: 'Create' }) },
         { id: 'sell', label: t('nftMarket.tabSell', { defaultValue: 'Sell' }) },
@@ -526,6 +529,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
 
       <Body>
         <div className="flex flex-col gap-3">
+          {tab === 'rankings' && <Discovery viewer={me} onBuy={setOsOpen} onNative={r => setOpen({ chainId: r.chainId!, contract: r.contract!, tokenId: r.tokenId!, image: r.image, postTokenId: r.tokenId })} />}
           {tab === 'browse' ? (
             <>
               {browse.isLoading && showcase.isLoading ? (
@@ -594,10 +598,10 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
                     <section data-nft-opensea className="flex flex-col gap-2">
                       <div data-page-bento className="flex items-center justify-between gap-2 rounded-xl bg-zinc-900 px-3 py-2">
                         <h2 className="text-[15px] font-bold text-white">{t('nftMarket.fromOpenSea', { defaultValue: 'Top collections on OpenSea' })}</h2>
-                        <span className="text-[11.5px] text-zinc-500">{t('nftMarket.buyHere', { defaultValue: 'Buy them here' })}</span>
+                        <button type="button" data-kit-chip onClick={() => setTab('rankings')}>{t('market.discovery.allCollections', { defaultValue: 'All collections' })}</button>
                       </div>
                       <div data-nft-grid className={gridClass}>
-                        {openSea.data.slice(0, 24).map((l, i) => (
+                        {openSea.data.map((l, i) => (
                           <NftCard
                             key={l.orderHash}
                             compact

@@ -396,6 +396,7 @@ export async function buyOpenSea(l: OpenSeaListing, me: string): Promise<string>
     method: 'POST',
     body: { chainId: l.chainId, orderHash: l.orderHash, protocolAddress: l.protocolAddress, fulfiller: me },
   });
+  if (tx.chainId !== l.chainId || BigInt(tx.value) !== BigInt(l.price)) throw new Error('Listing changed. Refresh and review the price again.');
   if (tx.to.toLowerCase() !== l.protocolAddress.toLowerCase()) throw new Error('That listing cannot be bought here');
   const sent = await writeContractAA(tx.to, SEAPORT_IFACE, '', [], {
     chainId: l.chainId,
