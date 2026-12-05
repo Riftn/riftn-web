@@ -32,6 +32,7 @@ interface ForwardMessageDialogProps {
   /** Called with the target conversation id when the user picks one. */
   onSelect: (targetConversationId: string) => void;
   /** Conversation id the message is being forwarded FROM (excluded from the list). */
+  onSave?: () => Promise<void>;
   excludeConversationId?: string;
 }
 
@@ -51,11 +52,13 @@ export function ForwardMessageDialog({
   onOpenChange,
   onSelect,
   excludeConversationId,
+  onSave,
 }: ForwardMessageDialogProps) {
   const { t: _copy } = _useCopy();
   const { conversations, isLoading } = useConversations();
   const [search, setSearch] = useSurfaceDraft("components/app/chat/ForwardMessageDialog.tsx:search", '');
 
+  const [saving, setSaving] = useState(false);
   const filtered = useMemo(() => {
     const list = conversations.filter(
       (c) => (c.id || (c as any)._id) !== excludeConversationId,
@@ -79,6 +82,11 @@ export function ForwardMessageDialog({
         <DialogHeader className="px-4 pt-4 pb-2">
           <DialogTitle className="text-white text-base">{_copy("copy.1850b44d877b", { defaultValue: "Forward to" })}</DialogTitle>
         </DialogHeader>
+
+        {onSave && <button type="button" className="mx-4 text-left py-2 font-medium" disabled={saving} onClick={async () => {
+          setSaving(true);
+          try { await onSave(); } finally { setSaving(false); }
+        }}>{_copy('dm.savedMessages', { defaultValue: 'Saved messages' })}</button>}
 
         {/* Search */}
         <div data-search-surface className="mx-4 mb-2 flex items-center gap-2 rounded-xl bg-zinc-800 px-3 py-2">
