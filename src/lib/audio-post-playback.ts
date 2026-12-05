@@ -24,6 +24,7 @@
  */
 
 import { useEffect, useState } from 'react';
+import { getMediaVolume, openedVideoMuted, subscribeMedia } from '@/lib/video-preferences';
 import { setAudioPostPoppedOut } from '@/lib/audio-post-popout';
 import {
   claimMediaSession,
@@ -131,6 +132,8 @@ const durationOf = (el: HTMLAudioElement) =>
 
 function attach(el: HTMLAudioElement) {
   detach?.();
+  applyPlaybackVolume();
+  const unsubscribeVolume = subscribeMedia(applyPlaybackVolume);
   const onTime = () => {
     const total = durationOf(el) || state.duration;
     if (queue && state.crossfade > 0 && total > 0 && fadeTriedFor !== el && total - el.currentTime <= state.crossfade && hasNext()) {
@@ -181,6 +184,7 @@ function attach(el: HTMLAudioElement) {
   el.addEventListener('playing', onPlaying);
   el.addEventListener('ended', onEnded);
   detach = () => {
+    unsubscribeVolume();
     el.removeEventListener('timeupdate', onTime);
     el.removeEventListener('seeked', onTime);
     el.removeEventListener('loadedmetadata', onMeta);
@@ -324,11 +328,11 @@ export function popOutAudioPost(handover: AudioPostHandover) {
 export function takeBackAudioPost(tokenId: string): AudioPostGraph | null {
   if (state.tokenId !== tokenId || !graph) return null;
   const g = graph;
+  endFade();
   detach?.();
   graph = null;
   pendingSeek = null;
   queue = null;
-  endFade();
   releaseMediaSession(OWNER_ID);
   publish({ ...IDLE, crossfade: state.crossfade });
   return g;
@@ -421,6 +425,21 @@ const shuffled = (n: number, first?: number) => {
 
 const hasNext = () => !!queue && state.queuePos + 1 < queue.order.length;
 
+let fadeMix = 1;
+
+function applyPlaybackVolume() {
+  const volume = getMediaVolume();
+  const muted = openedVideoMuted() || volume === 0;
+  if (graph) {
+    graph.el.muted = muted;
+    graph.el.volume = volume * fadeMix;
+  }
+  if (fading) {
+    fading.muted = muted;
+    fading.volume = volume * (1 - fadeMix);
+  }
+}
+
 function endFade() {
   if (fadeTimer) clearInterval(fadeTimer);
   fadeTimer = null;
@@ -429,15 +448,17 @@ function endFade() {
     fading.removeAttribute('src');
     fading = null;
   }
-  if (graph?.el) graph.el.volume = 1;
+  fadeMix = 1;
+  applyPlaybackVolume();
 }
 
 /** Whether this browser lets a page set an element's volume (iPhone Safari does not). */
 function volumeWorks(el: HTMLAudioElement) {
   try {
+    const previous = el.volume;
     el.volume = 0.5;
     const ok = Math.abs(el.volume - 0.5) < 0.01;
-    el.volume = 1;
+    el.volume = previous;
     return ok;
   } catch { return false; }
 }
@@ -463,7 +484,6 @@ function playAt(pos: number, opts: { fadeInFrom?: HTMLAudioElement } = {}) {
   attach(el);
   publish({ tokenId: track.tokenId, track, isPlaying: true, isLoading: true, duration: 0, currentTime: 0, progress: 0, queuePos: pos });
   claim(track, el);
-  if (opts.fadeInFrom) el.volume = 0;
   el.play().catch(() => publish({ isPlaying: false, isLoading: false }));
   setMediaSessionPlaying(OWNER_ID, true);
 }
@@ -475,15 +495,15 @@ function startCrossfade(from: HTMLAudioElement) {
   if (!volumeWorks(from)) return;
   endFade();
   fading = from;
+  fadeMix = 0;
   const seconds = Math.max(0.5, Math.min(state.crossfade, durationOf(from) - from.currentTime || state.crossfade));
   playAt(state.queuePos + 1, { fadeInFrom: from });
-  const next = graph!.el;
   const started = Date.now();
   fadeTimer = setInterval(() => {
     const k = Math.min(1, (Date.now() - started) / (seconds * 1000));
     try {
-      next.volume = k;
-      if (fading) fading.volume = 1 - k;
+      fadeMix = k;
+      applyPlaybackVolume();
     } catch { /* released */ }
     if (k >= 1) {
       if (fadeTimer) clearInterval(fadeTimer);

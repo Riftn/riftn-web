@@ -188,7 +188,7 @@ export function formatRate(rate: number): string {
 
 export const PLAYBACK_RATES = [0.5, 1, 1.25, 1.5, 2] as const;
 
-const subscribeMedia = (fn: () => void) => { mediaListeners.add(fn); return () => mediaListeners.delete(fn); };
+export const subscribeMedia = (fn: () => void) => { mediaListeners.add(fn); return () => mediaListeners.delete(fn); };
 export function getMediaVolume(): number {
   const v = getVideoPreferences().volume;
   return typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : DEFAULTS.volume;
