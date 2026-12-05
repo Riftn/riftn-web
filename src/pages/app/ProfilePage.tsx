@@ -933,7 +933,7 @@ return () => rail.removeEventListener('wheel', onWheel);
                       isTabsStuck ? 'shrink-0 w-14 h-11' : 'flex-1 min-w-14 h-11',
                     )}
                   >
-                    <tab.icon data-tab-glyph className="w-[18px] h-[18px] relative z-10" />
+                    <tab.icon data-tab-glyph className="w-7 h-7 shrink-0 relative z-10" />
                     <span className="text-[10px] leading-tight font-medium relative z-10">{tab.count ?? '\u00a0'}</span>
                   </button>
                 );
