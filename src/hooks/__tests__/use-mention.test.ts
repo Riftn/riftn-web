@@ -14,8 +14,9 @@ describe('extractMentionQuery', () => {
     expect(extractMentionQuery('mail me at name@example.com', 27)).toBeNull();
   });
 
-  it('needs a character after the @', () => {
-    expect(extractMentionQuery('hi @', 4)).toBeNull();
+  it('recognizes a standalone @ as the start of a mention', () => {
+    expect(extractMentionQuery('hi @', 4)).toEqual({ query: '', startIndex: 3 });
+    expect(extractMentionQuery('hi name@', 8)).toBeNull();
   });
 });
 
