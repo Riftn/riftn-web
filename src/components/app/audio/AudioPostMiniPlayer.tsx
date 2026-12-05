@@ -18,13 +18,14 @@
  */
 
 import { useTranslation } from 'react-i18next';
-import { AudioLines, Loader2, Shuffle, SkipBack, SkipForward } from "lucide-react";
+import { AudioLines, Loader2, Shuffle, Volume2, VolumeX, SkipBack, SkipForward } from "lucide-react";
 import Pause from "@/components/ui/cut-icons/pause";
 import Play from "@/components/ui/cut-icons/play";
 import X from "@/components/ui/cut-icons/close";
 
 import { cn } from '@/lib/utils';
 import { StaticWaveform } from '@/components/app/audio/StaticWaveform';
+import { setMediaMuted, setVolume, useMediaMuted, useMediaVolume } from '@/lib/video-preferences';
 import { useStagePlayback } from '@/lib/stage-playback';
 import {
   CROSSFADE_STEPS,
@@ -49,6 +50,8 @@ export function AudioPostMiniPlayer() {
   const { tokenId, track, isPlaying, isLoading, progress, currentTime, duration, queueLength, queuePos, shuffle, crossfade } =
     useAudioPostPlayback();
   const stage = useStagePlayback();
+  const volume = useMediaVolume();
+  const muted = useMediaMuted() || volume === 0;
 
   if (!tokenId || !track) return null;
 
@@ -122,6 +125,24 @@ export function AudioPostMiniPlayer() {
             progress={progress}
             onSeek={seekAudioPost}
           />
+        </div>
+
+        <div className="flex items-center gap-2 text-white">
+          <button type="button" className="grid size-9 shrink-0 place-items-center rounded-lg hover:bg-white/10"
+            aria-label={muted ? t('copy.ce4ee4efc5e3', 'Unmute') : t('copy.8dd6857baf02', 'Mute')}
+            onClick={() => {
+              if (muted && volume === 0) setVolume(0.8);
+              setMediaMuted(!muted);
+            }}>
+            {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
+          </button>
+          <input type="range" min={0} max={100} value={muted ? 0 : Math.round(volume * 100)}
+            aria-label={t('copy.b10fb966d720', 'Volume')} className="h-8 min-w-0 flex-1 accent-current"
+            onChange={(event) => {
+              const next = event.currentTarget.valueAsNumber / 100;
+              setVolume(next);
+              if (muted && next > 0) setMediaMuted(false);
+            }} />
         </div>
 
         {queueLength > 1 && (
