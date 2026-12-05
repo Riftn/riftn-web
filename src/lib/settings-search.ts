@@ -120,6 +120,7 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
 
   // Privacy
   { tab: 'privacy', anchor: 'private-account', label: 'Private Account', labelKey: 'settings.privateAccount', keywords: 'private lock approve followers requests' },
+  { tab: 'privacy', anchor: 'private-activity', label: 'Hide transactions from Activity', labelKey: 'settings.activityPrivacy' },
   { tab: 'privacy', anchor: 'private-balance', label: 'Hide badge and balance', labelKey: 'copy.e3043f1c05b3' },
   { tab: 'privacy', anchor: 'show-online', label: "Show when I'm online", labelKey: 'settings.showOnline', keywords: 'online status presence green dot active messages' },
   { tab: 'privacy', anchor: 'show-last-seen', label: 'Show when I was last seen', labelKey: 'settings.showLastSeen', keywords: 'last seen active ago online status privacy son görülme son görünme görülme ultima vez visto vu dernière connexion laatst gezien آخر ظهور' },
