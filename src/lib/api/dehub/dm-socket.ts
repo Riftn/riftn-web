@@ -524,6 +524,10 @@ export function emitDmTyping(dmId: string, typing: boolean): void {
   if (socket.connected) socket.emit(typing ? 'typing' : 'stopTyping', { dmId });
 }
 
+export function onDmScreenshot(cb: (data: { dmId: string; userId: string }) => void): () => void {
+  return addPersistentListener('dmScreenshot', cb as AnyFn);
+}
+
 export function onDmTyping(cb: (data: { dmId: string; userId: string }, typing: boolean) => void): () => void {
   const start = addPersistentListener('typing', (data) => cb(data, true));
   const stop = addPersistentListener('stopTyping', (data) => cb(data, false));

@@ -150,6 +150,7 @@ import {
   waitForDmSocket,
   onConversationDeleted,
   onDmSendMessage,
+  onDmScreenshot,
   onForwardMessage,
   onDmError,
 } from '@/lib/api/dehub/dm-socket';
@@ -2354,6 +2355,13 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
   const typingChatId = isChatActive && typingUserId && !isGroupChat && otherUser?.address
     && !isAssistantAddress(otherUser.address) ? readChatId : null;
   const { remoteTyping, onTypingActivity } = useDmTyping(typingChatId, typingUserId);
+  useEffect(() => {
+    if (!typingChatId) return;
+    return onDmScreenshot((event) => {
+      if (document.hidden || event?.dmId !== typingChatId || !event.userId || event.userId === String(typingUserId)) return;
+      toast.info(tr('dm.screenshotReceived', { defaultValue: 'The other device reported a screenshot in this chat.' }));
+    });
+  }, [typingChatId, typingUserId, tr]);
   const typingStatus = remoteTyping && (
     <span role="status" className="block truncate text-xs text-zinc-400">
       {dmTypingLabel(i18n.languages)}
