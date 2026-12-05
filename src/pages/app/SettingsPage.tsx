@@ -99,6 +99,7 @@ import Search from "@/components/ui/cut-icons/search";
 import Share2 from "@/components/ui/cut-icons/feedshare";
 
 import { useBuyBotHidden } from '@/hooks/use-buy-bot-hidden';
+import { apiCall } from '@/lib/api/dehub/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { updateProfile, getAccountInfo, type UpdateProfileData, type DeHubUser } from '@/lib/api/dehub';
@@ -1892,6 +1893,42 @@ function QuietHoursSection() {
   );
 }
 
+function ActivityPrivacyToggle() {
+  const { t } = useTranslation();
+  const { walletAddress } = useAuthContext();
+  const client = useQueryClient();
+  const queryKey = ['activity-privacy', walletAddress?.toLowerCase()];
+  const path = '/api/market/activity/privacy';
+  const preference = useQuery({
+    queryKey,
+    enabled: !!walletAddress,
+    queryFn: () => apiCall<{ hidden: boolean }>(path, { requiresAuth: true }),
+  });
+  const save = useMutation({
+    mutationFn: (hidden: boolean) => apiCall<{ hidden: boolean }>(path, {
+      method: 'POST', body: { hidden }, requiresAuth: true,
+    }),
+    onSuccess: async (updated) => {
+      await client.cancelQueries({ queryKey });
+      client.setQueryData(queryKey, updated);
+      void client.resetQueries({ queryKey: ['market-activity'] });
+    },
+    onError: () => toast.error(t('settings.failedUpdateSetting', 'Could not update privacy settings')),
+  });
+  if (typeof preference.data?.hidden !== 'boolean') return null;
+  return (
+    <SettingToggle
+      icon={EyeOff}
+      anchor="private-activity"
+      title={t('settings.activityPrivacy', 'Hide transactions from Activity')}
+      description={t('settings.activityPrivacyHelp', 'Hide past and future transactions from the public Activity feed. On-chain records stay public.')}
+      defaultChecked={preference.data.hidden}
+      onCheckedChange={(hidden) => save.mutate(hidden)}
+      disabled={save.isPending || preference.isFetching}
+    />
+  );
+}
+
 function PrivacySettings() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
@@ -2040,6 +2077,7 @@ function PrivacySettings() {
             onCheckedChange={(checked) => updateSettings({ hide_badge_and_balance: checked })}
             disabled={isUpdating || isLoading}
           />
+          <ActivityPrivacyToggle />
           {hideBadgeAndBalance && !isLoading && (
             <div role="status" className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-xs font-medium leading-relaxed text-zinc-200">
               {t('settings.tipsOffNote', 'Tips and sends to you are off while this is on. Turn it off to get tipped again.')}
