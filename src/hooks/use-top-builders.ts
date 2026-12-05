@@ -8,13 +8,23 @@ import {
 } from '@/lib/top-builders';
 
 /** Read the activity needed to rank both periods. */
-export function useTopBuilderRows(enabled = true) {
+export function useTopBuilderRows(enabled = true, since = 0) {
   return useQuery({
-    queryKey: ['feature-top-builders', 'profiles'],
+    queryKey: ['feature-top-builders', 'activity', since],
     enabled,
     queryFn: async () => {
+      // Older database deployments still serve the board during rollout.
+      let legacy = false;
       const [requests, commentRows]: [BuilderRequestRow[], BuilderCommentRow[]] = await Promise.all([
-        fetchBuilderRows((limit, afterId) => {
+        fetchBuilderRows(async (limit, afterId) => {
+          if (!legacy) {
+            const activity = supabase.rpc('builder_request_activity', {
+              p_since: since ? new Date(since).toISOString() : null,
+            }).order('id').limit(limit);
+            const result = await (afterId === null ? activity : activity.gt('id', afterId));
+            if (result.error?.code !== 'PGRST202') return result;
+            legacy = true;
+          }
           const query = supabase
             .from('feature_requests')
             .select('id,author_wallet_address,status,vote_count,created_at,updated_at')
@@ -43,10 +53,11 @@ export function useTopBuilderRows(enabled = true) {
 }
 
 export function useTopBuilders(period: BuilderPeriod, enabled = true) {
-  const query = useTopBuilderRows(enabled);
+  const since = periodStart(period);
+  const query = useTopBuilderRows(enabled, since);
   const builders = useMemo<TopBuilder[]>(
-    () => (query.data ? rankBuilders(query.data.requests, query.data.comments, periodStart(period), query.data.profiles) : []),
-    [query.data, period],
+    () => (query.data ? rankBuilders(query.data.requests, query.data.comments, since, query.data.profiles) : []),
+    [query.data, since],
   );
   return { builders, isLoading: query.isLoading };
 }
