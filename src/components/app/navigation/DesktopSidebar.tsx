@@ -1,3 +1,6 @@
+import { Sun } from 'lucide-react';
+import Moon from '@/components/ui/cut-icons/appearance';
+import { useThemeToggle } from '@/hooks/use-theme-toggle';
 import PenSquare from "@/components/ui/cut-icons/edit";
 import LogIn from "@/components/ui/cut-icons/sign-in";
 import CornerDownLeft from "@/components/ui/cut-icons/reply";
@@ -116,6 +119,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   
   const { isCollapsed, toggleCollapse } = useSidebarCollapse();
   const { theme, themeChoice } = useAppTheme();
+  const mode = useThemeToggle();
   const isLightTheme = (theme === 'light' || themeChoice === 'system-light');
   const isWarTheme = theme === 'war';
   const isMinimal = theme === 'minimal';
@@ -998,6 +1002,19 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
               here that ends a session. */}
           {isAuthenticated && !navQuery && (
             <>
+              <button
+                type="button"
+                aria-label={mode.label}
+                title={mode.label}
+                onClick={mode.toggle}
+                className={cn('flex w-full items-center gap-3 rounded-2xl py-1.5 text-[15px] hover:font-semibold',
+                  desktopNavTextColor, isCollapsed ? 'justify-center' : 'px-3')}
+              >
+                <span className="flex size-9 shrink-0 items-center justify-center">
+                  {mode.light ? <Moon className="size-5" /> : <Sun className="size-5" />}
+                </span>
+                {!isCollapsed && <span className="truncate">{mode.label}</span>}
+              </button>
               {/* Switch account sits right above Log out (Requests 6d8d58cd):
                   opens the same saved-accounts list as the phone menu pill. */}
               <Suspense fallback={null}>
