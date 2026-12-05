@@ -42,6 +42,7 @@ import { useSmartReplies, type SmartReplyTurn } from '@/hooks/use-smart-replies'
 import { setSmartRepliesEnabled, useSmartRepliesEnabled } from '@/hooks/use-smart-replies-enabled';
 import {
   ATTACHMENT_ACCEPT,
+  MAX_ATTACHMENT_SIZE,
   formatAttachmentSize,
   getAttachmentLabel,
   validateAttachment,
@@ -208,6 +209,15 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
   studioOpenRef.current = studioOpen;
   const studioBase = useRef(0);
   const [dropHover, setDropHover] = useState(false);
+  const packing = useRef<AbortController | null>(null);
+  const [packingName, setPackingName] = useState('');
+  useEffect(() => {
+    setPackingName('');
+    return () => {
+      packing.current?.abort();
+      packing.current = null;
+    };
+  }, [draftKey, allowDocuments]);
   const [docFile, setDocFile] = useState<File | null>(null);
   // A document can go out locked too: they pay to download it.
   const [docLockPrice, setDocLockPrice] = useState<number | null>(null);
@@ -358,7 +368,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
 
   const sendInFlight = useRef(false);
   const handleSend = async () => {
-    if (sendDisabled || isSendingFee || sendInFlight.current) return;
+    if (packing.current || sendDisabled || isSendingFee || sendInFlight.current) return;
     const pendingFile = studioItems[0]?.file || imageFile || docFile || undefined;
     const pendingType: ChatInputSendArgs['type'] = audioPreview ? 'voice' : pendingFile ? 'media' : 'msg';
     if (pendingType === 'msg' && !message.trim()) return;
@@ -509,6 +519,33 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
    * DM) a document. Each goes to the slot it is sent from.
    */
   const attachFile = (file: File) => {
+    packing.current?.abort();
+    packing.current = null;
+    setPackingName('');
+    if (allowDocuments && /\.html?$/i.test(file.name)) {
+      if (!file.size || file.size > MAX_ATTACHMENT_SIZE) {
+        toast.error(t('dm.htmlSize', 'Choose a non-empty HTML file under 200 MB.'));
+        return;
+      }
+      const controller = new AbortController();
+      packing.current = controller;
+      setPackingName(file.name);
+      void import('@/lib/chat-html-archive')
+        .then(({ archiveHtml }) => archiveHtml(file, controller.signal))
+        .then(archive => {
+          if (!controller.signal.aborted) attachFile(archive);
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) toast.error(t('common.tryAgain'));
+        })
+        .finally(() => {
+          if (packing.current === controller) {
+            packing.current = null;
+            setPackingName('');
+          }
+        });
+      return;
+    }
     const top = (file.type || '').split('/')[0];
     const kind = top === 'image' || top === 'video' || top === 'audio' ? top : null;
     if (kind && (kind === 'image' || allowDocuments)) {
@@ -670,7 +707,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
 
   // Hold-to-record notes send straight away, through the same checks as Send.
   const sendNote = async (args: ChatInputSendArgs) => {
-    if (sendDisabled || isSendingFee || sendInFlight.current) return;
+    if (packing.current || sendDisabled || isSendingFee || sendInFlight.current) return;
     if (canSend && !canSend({ type: args.type, mediaFile: args.mediaFile })) return;
     if (confirmBeforeSend && !(await confirmBeforeSend())) return;
     sendInFlight.current = true;
@@ -801,6 +838,9 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
 
   // No object URL to revoke — a document has no preview to render.
   const clearDoc = () => {
+    packing.current?.abort();
+    packing.current = null;
+    setPackingName('');
     setDocFile(null);
     setDocLockPrice(null);
   };
@@ -990,6 +1030,13 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
           </button>
         </div>
       )}
+      {packingName && (
+        <button type="button" onClick={() => { packing.current?.abort(); packing.current = null; setPackingName(''); }}
+          className="flex max-w-full items-center gap-2 py-2 text-sm text-foreground">
+          <span className="truncate">{packingName} → ZIP…</span>
+          <span>{t('common.cancel')}</span>
+        </button>
+      )}
       {/* Document Preview */}
       {docFile && (
         <div className="mb-2 relative inline-flex items-center gap-2 px-3 py-2 bg-zinc-800 rounded-lg max-w-[260px]">
@@ -1035,7 +1082,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
       <input
         ref={fileInputRef}
         type="file"
-        accept={allowDocuments ? `image/*,video/*,audio/*,${ATTACHMENT_ACCEPT}` : 'image/*'}
+        accept={allowDocuments ? `image/*,video/*,audio/*,.html,.htm,${ATTACHMENT_ACCEPT}` : 'image/*'}
         onChange={handleAttachPick}
         multiple
         className="hidden"
