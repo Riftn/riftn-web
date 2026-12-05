@@ -489,7 +489,6 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const [dhbBalance, setDhbBalance] = useState<number | null>(null);
   const minimumGift = giftDirect ? Math.max(MIN_TIP_DHB, Math.ceil(MIN_DIRECT_TIP / DHB_PRELISTING_USD)) : MIN_TIP_DHB;
   const displayedGiftBalance = giftPayWith ? Number(fromWei(giftPayWith.balance, giftPayWith.decimals)) : dhbBalance;
-  useEffect(() => { setGiftPayWith(null); }, [walletAddress, showGiftDrawer]);
   const [balanceLoading, setBalanceLoading] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [portraitLive, setPortraitLive] = useState(false);
@@ -643,6 +642,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // Read here rather than below the presence hook: whether this viewer is the
   // creator decides whether presence runs at all.
   const { isAuthenticated, walletAddress, openLoginModal } = useAuth();
+  useEffect(() => { setGiftPayWith(null); }, [walletAddress, showGiftDrawer]);
   const isOwnStream = Boolean(
     walletAddress &&
       stream.creatorId &&
