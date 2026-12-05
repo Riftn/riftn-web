@@ -1346,7 +1346,7 @@ export function PostAccessToggles({
             )}
 
             <div className="space-y-2">
-              <label className="text-sm text-white/70">{t('drawers.minimumDhb', 'Minimum balance')}</label>
+              <label className="text-sm text-white/70">{t('drawers.minimumAmount')} · {useCustomToken ? tempTokenSymbol.trim() || 'TOKEN' : ppvTokenLabel(tempTokenSymbol)}</label>
               <input
                 type="number"
                 value={tempTokenAmount}
