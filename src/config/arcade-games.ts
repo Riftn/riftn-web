@@ -348,6 +348,21 @@ export const FIRST_PARTY_SANDBOX = `${ARCADE_SANDBOX} allow-same-origin`;
 
 export const ARCADE_GAMES: ArcadeGame[] = [
   {
+    slug: 'faultline',
+    title: 'Faultline',
+    tagline: 'Drop crystal pairs into a grid of your own size.',
+    description: 'Steer falling crystal pairs, connect four of a colour, and set off chain reactions on a grid you can resize before each run.',
+    action: 'Play',
+    art: '/og/arcade-faultline.jpg',
+    artAlt: 'Coloured crystal pairs on the Faultline playing field',
+    credit: { name: 'Faultline', author: 'Riftn', url: 'https://github.com/Riftn/riftn-web', licence: 'MIT', licenceFile: 'LICENSE' },
+    bootTauMs: 200,
+    buildUrl: () => '/faultline-game/index.html',
+    exitSource: 'faultline-game',
+    allow: 'fullscreen',
+    checkCapability: () => ({ ok: true, reason: '', detail: '' }),
+  },
+  {
     slug: 'gods-eye',
     get title() { return _translateCopy("copy.925917aad5b0", { defaultValue: "God's Eye" }); },
     get tagline() { return _translateCopy("copy.d81e05376674", { defaultValue: "Find the Riftn community across a living 3D Earth." }); },
