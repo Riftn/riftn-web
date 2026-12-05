@@ -18,6 +18,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getAgentAvatarFallback } from '@/constants/agent-avatars.constants';
+import { VERIFIED_BADGE_SIZE } from '@/lib/badge-poster-bounds';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
 import { NewMemberChip } from '@/components/app/NewMemberChip';
 import { seedProfileCache } from '@/lib/profile-cache-seed';
@@ -226,10 +227,10 @@ export function CardHeader({
             className={`inline-flex items-baseline gap-1 shrink min-w-0 max-w-full text-base leading-5 text-left ${isClickable ? 'cursor-pointer' : 'cursor-default'}`}
           >
             <span className="font-semibold text-white truncate min-w-0 leading-5">{username}</span>
-            <BadgeIcon badgeBalance={badgeBalance} lookupId={badgeLookupId} username={handle || username} badgeLock={badgeLock} className="w-[1em] h-[1em]" />
+            <BadgeIcon artworkSize={verified ? VERIFIED_BADGE_SIZE : undefined} badgeBalance={badgeBalance} lookupId={badgeLookupId} username={handle || username} badgeLock={badgeLock} className="w-[1em] h-[1em]" />
             <NewMemberChip address={creatorId} className="shrink-0 ml-0.5" />
           </button>
-          {verified && <CheckCircle className="w-3.5 h-3.5 text-white shrink-0 self-end" />}
+          {verified && <CheckCircle size={VERIFIED_BADGE_SIZE} viewBox="1 1 22 22" className="text-white shrink-0 self-center" />}
           <CoAuthorNames users={coAuthors} />
         </div>
         {(formattedHandle || timestamp || visibilityLabel) && (

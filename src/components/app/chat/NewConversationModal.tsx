@@ -43,8 +43,7 @@ import { getAccountInfo, type DeHubUser, type DeHubConversation } from '@/lib/ap
 import { buildAvatarUrl, extractAvatarPath } from '@/lib/media-url';
 import { toast } from 'sonner';
 import { dhbText } from '@/lib/dhb-toast';
-import { VerifiedBadge } from '../VerifiedBadge';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { BadgedName } from '@/components/app/BadgedName';
 import { DM_FEE_WARNING_SEEN_KEY } from './DirectMessageChat';
 import {
   getWalletAddress,
@@ -118,11 +117,15 @@ function UserSearchResult({
 
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5 min-w-0">
-          <span className="inline-flex items-baseline gap-1 shrink min-w-0">
-            <span className="font-semibold text-white text-sm truncate leading-tight">{displayName}</span>
-            <BadgeIcon badgeBalance={badgeBalance} badgeLock={(user as any).badgeLock} username={user.username || displayName} className="w-[1em] h-[1em]" />
-          </span>
-          {isVerified && <VerifiedBadge className="w-3.5 h-3.5 shrink-0" />}
+          <BadgedName
+            verified={isVerified}
+            badgeBalance={badgeBalance}
+            badgeLock={(user as any).badgeLock}
+            username={user.username || displayName}
+            className="font-semibold text-white text-sm truncate leading-tight"
+          >
+            {displayName}
+          </BadgedName>
         </div>
         {showHandle && (
           <p className="text-xs text-zinc-500 truncate">@{user.username}</p>

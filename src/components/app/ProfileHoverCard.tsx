@@ -16,6 +16,7 @@ import UserPlus from "@/components/ui/cut-icons/add-account";
 import { CheckCircle } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { HoverCard, HoverCardTrigger, HoverCardContent } from '@/components/ui/hover-card';
+import { VERIFIED_BADGE_SIZE } from '@/lib/badge-poster-bounds';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
 import { NewMemberChip } from '@/components/app/NewMemberChip';
 import { getBadgeUrl } from '@/lib/staking-badges';
@@ -232,12 +233,13 @@ export function ProfileHoverCard({
                     {profile.displayName || profile.username || _copy("copy.b764cdc0eab7", { defaultValue: "Unknown" })}
                   </span>
                   <BadgeIcon
+                    artworkSize={profile.verified ? VERIFIED_BADGE_SIZE : undefined}
                     badgeBalance={profile.badgeBalance}
                     username={profile.username || ''}
                     className="w-[1em] h-[1em]"
                   />
                 </span>
-                {profile.verified && <CheckCircle className="w-3.5 h-3.5 text-white shrink-0 self-end ml-1" />}
+                {profile.verified && <CheckCircle size={VERIFIED_BADGE_SIZE} viewBox="1 1 22 22" className="text-white shrink-0 self-center" />}
                 <NewMemberChip address={profile.address} className="ml-1" />
               </div>
               {profile.username && (

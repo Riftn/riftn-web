@@ -38,7 +38,6 @@ import '@/styles/messages-cards.css';
 import '@/styles/messages-phone-list.css';
 import { useFeedSeparator } from '@/lib/feed-separator';
 
-import { VerifiedBadge } from '@/components/app/VerifiedBadge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { collapseChat, cameFromPanel } from '@/lib/chat-expand';
@@ -112,9 +111,10 @@ const NewConversationModal = lazyWithRetry(() =>
  * BadgedName system the feed uses. The badge rides straight after the name
  * (before the online dot) so it reads as part of the name.
  */
-function ConversationName({ user, children }: { user?: DeHubUser; children: React.ReactNode }) {
+function ConversationName({ user, verified, children }: { user?: DeHubUser; verified?: boolean; children: React.ReactNode }) {
   return (
     <BadgedName
+      verified={verified}
       badgeBalance={user?.badgeBalance}
       badgeLock={user?.badgeLock}
       username={user?.username}
@@ -1926,8 +1926,7 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
                       </Avatar>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <ConversationName user={user}>{displayName}</ConversationName>
-                          {isVerified && <VerifiedBadge className="w-3.5 h-3.5" />}
+                          <ConversationName user={user} verified={isVerified}>{displayName}</ConversationName>
                         </div>
                         {user.username && (
                           <p className="text-sm text-zinc-500 truncate">@{user.username}</p>

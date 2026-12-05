@@ -1,8 +1,8 @@
 /**
  * BadgedName — a display name with its staking badge inline beside it.
  *
- * It follows the familiar social verification pattern: one text-em square,
- * immediately after the display name and aligned to its baseline.
+ * A single badge sits on the name baseline. When a verification tick is
+ * present, both pieces of artwork share a height and vertical center.
  *
  * Pass `badgeBalance` when the payload carries one (feed cards), or `lookupId`
  * — a username or wallet address — when it does not (stage hosts, community
@@ -10,12 +10,15 @@
  */
 
 import { cn } from '@/lib/utils';
+import { VERIFIED_BADGE_SIZE } from '@/lib/badge-poster-bounds';
+import { VerifiedBadge } from './VerifiedBadge';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
 import type { BadgeLock } from '@/lib/staking-badges';
 
 interface BadgedNameProps {
   /** The name text. */
   children: React.ReactNode;
+  verified?: boolean;
   badgeBalance?: number | string | null;
   /** Username or address to resolve the balance from, when none was passed. */
   lookupId?: string | null;
@@ -35,6 +38,7 @@ interface BadgedNameProps {
 
 export function BadgedName({
   children,
+  verified,
   badgeBalance,
   lookupId,
   username,
@@ -53,12 +57,14 @@ export function BadgedName({
           ellipsise — a flex child defaults to min-width:auto and would not. */}
       <span className={cn('truncate min-w-0', className)}>{children}</span>
       <BadgeIcon
+        artworkSize={verified ? VERIFIED_BADGE_SIZE : undefined}
         badgeBalance={badgeBalance}
         lookupId={lookupId}
         username={username}
         badgeLock={badgeLock}
         className="w-[1em] h-[1em]"
       />
+      {verified && <VerifiedBadge />}
     </span>
   );
 }
