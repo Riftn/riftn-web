@@ -598,7 +598,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
                     <section data-nft-opensea className="flex flex-col gap-2">
                       <div data-page-bento className="flex items-center justify-between gap-2 rounded-xl bg-zinc-900 px-3 py-2">
                         <h2 className="text-[15px] font-bold text-white">{t('nftMarket.fromOpenSea', { defaultValue: 'Top collections on OpenSea' })}</h2>
-                        <button type="button" data-kit-chip onClick={() => setTab('rankings')}>All collections</button>
+                        <button type="button" data-kit-chip onClick={() => setTab('rankings')}>{t('market.discovery.allCollections', { defaultValue: 'All collections' })}</button>
                       </div>
                       <div data-nft-grid className={gridClass}>
                         {openSea.data.map((l, i) => (
