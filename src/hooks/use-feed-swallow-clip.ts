@@ -100,13 +100,13 @@ export function useFeedSwallowClip(
       // resampled between pixels as the sticky edge moves.
       const dpr = window.devicePixelRatio || 1;
       if (y !== null) y = Math.round(y * dpr) / dpr;
-      const value = y === null ? '' : `0 ${y.toFixed(4)}px`;
+      const value = y === null ? '' : `0 ${y.toFixed(2)}px`;
       if (value === lastShift) return;
       lastShift = value;
-      shiftPx = y === null ? 0 : Number(y.toFixed(4));
+      shiftPx = y === null ? 0 : Number(y.toFixed(2));
       cutLayer.style.translate = value;
       cutLayer.style.overflow = y === null ? '' : 'clip';
-      motion.style.translate = y === null ? '' : `0 ${(-y).toFixed(4)}px`;
+      motion.style.translate = y === null ? '' : `0 ${(-y).toFixed(2)}px`;
       const lift = y !== null && y < 0 ? -y : 0;
       if (lift) {
         cutLayer.style.paddingBottom = `${lift.toFixed(2)}px`;
