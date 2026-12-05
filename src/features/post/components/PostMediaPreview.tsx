@@ -51,14 +51,34 @@ function grabVideoFrame(url: string, at: number, edits?: PostVideoEdits | null):
     v.preload = 'auto';
     v.src = url;
     let settled = false;
-    const done = (out: string | null) => { if (settled) return; settled = true; clearTimeout(timeout); v.removeAttribute('src'); v.load(); resolve(out); };
+    const done = (out: string | null) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      v.removeAttribute('src');
+      v.load();
+      resolve(out);
+    };
     const timeout = setTimeout(() => done(null), 12000);
     v.addEventListener('error', () => done(null), { once: true });
-    v.addEventListener('loadedmetadata', () => { v.currentTime = Math.min(Math.max(0, at), Math.max(0, (v.duration || at) - 0.001)); }, { once: true });
-    v.addEventListener('seeked', () => {
-      if (!v.videoWidth) return done(null);
-      const c = paintEditedFrame(v, v.videoWidth, v.videoHeight, edits);
-      c.toBlob((b) => done(b ? URL.createObjectURL(b) : null), 'image/jpeg', 0.9);
+    const capture = () => {
+      if (settled || !v.videoWidth) return done(null);
+      try {
+        const c = paintEditedFrame(v, v.videoWidth, v.videoHeight, edits);
+        c.toBlob((b) => { if (!settled) done(b?.size ? URL.createObjectURL(b) : null); }, 'image/jpeg', 0.9);
+      } catch { done(null); }
+    };
+    v.addEventListener('loadedmetadata', () => {
+      if (settled) return;
+      const target = Math.min(Math.max(0, at), Math.max(0, (v.duration || at) - 0.001));
+      // Some mobile browsers skip seeked when already at the first frame.
+      if (target === 0) {
+        if (v.readyState >= 2) capture();
+        else v.addEventListener('loadeddata', capture, { once: true });
+      } else {
+        v.addEventListener('seeked', capture, { once: true });
+        v.currentTime = target;
+      }
     }, { once: true });
   });
 }
@@ -210,6 +230,10 @@ export function PostMediaPreview({
   // is added, on Cover, and Confirm brings the choices back to the post.
   const [videoEdit, setVideoEdit] = useState<{ index: number; item: DmStudioItem; timer: number | null; music: boolean } | null>(null);
   const coverTimes = useRef(new Map<string, number>());
+  const coverRequest = useRef(0);
+  useEffect(() => () => { coverRequest.current++; }, [videoEdit]);
+  // Covers the creator uploaded, so a later edit does not paint over them.
+  const ownCovers = useRef<Set<string>>(new Set());
   const openVideoEdit = useCallback((index: number) => {
     const m = media[index];
     if (!m || m.type !== 'video') return;
@@ -220,6 +244,7 @@ export function PostMediaPreview({
       music: !!m.isMusicVideo,
       item: {
         id: m.preview, file: m.file, url: m.preview, kind: 'video', duration: m.duration,
+        coverUrl: m.thumbnail && ownCovers.current.has(m.thumbnail) ? m.thumbnail : undefined,
         options: { coverAt: coverTimes.current.get(m.preview), trimStart: m.trimStart, trimEnd: m.trimEnd, mirror: e?.mirror, rotate: e?.rotate || undefined, speed: e?.speed },
         destruct: null, lockPrice: null,
         description: m.description ?? '',
@@ -229,8 +254,6 @@ export function PostMediaPreview({
       },
     });
   }, [media]);
-  // Covers the creator uploaded, so a later edit does not paint over them.
-  const ownCovers = useRef<Set<string>>(new Set());
   const coverInputRef = useRef<HTMLInputElement | null>(null);
   const videoReplaceInputRef = useRef<HTMLInputElement | null>(null);
   const seenVideos = useRef<Set<string> | null>(null);
@@ -257,12 +280,9 @@ export function PostMediaPreview({
     const m = media[index];
     const dur = item.duration ?? m?.duration ?? 0;
     const o = item.options;
-    if (onSetDescription && (item.description ?? '').trim() !== (m?.description ?? '').trim()) onSetDescription(index, (item.description ?? '').trim());
+    const request = ++coverRequest.current;
     // Split / Delete: the kept pieces, and the trim that holds them.
     const plan = keepPlan(o.trimStart ?? 0, o.trimEnd ?? dur, item.splits, item.dropped);
-    if (item.splits?.length && dur) {
-      if (plan.trimStart > 0.01 || plan.trimEnd < dur - 0.01 || o.trimStart != null || o.trimEnd != null) onApplyTrim?.(index, plan.trimStart, plan.trimEnd);
-    } else if (o.trimStart != null || o.trimEnd != null) onApplyTrim?.(index, o.trimStart ?? 0, o.trimEnd ?? dur);
     const texts = cleanVideoTexts(item.texts);
     const natural = item.aspect ?? (m ? videoRatios[m.preview] : undefined);
     const edits: PostVideoEdits = {
@@ -285,27 +305,32 @@ export function PostMediaPreview({
       || !!edits.mirror !== !!m?.videoEdits?.mirror || (edits.rotate ?? 0) !== (m?.videoEdits?.rotate ?? 0)
       || (edits.adjust?.vignette ?? 0) !== (m?.videoEdits?.adjust?.vignette ?? 0)
       || JSON.stringify(edits.crop ?? null) !== JSON.stringify(m?.videoEdits?.crop ?? null);
-    onUpdateMedia?.(index, { videoEdits: editsOn ? edits : undefined, destructSeconds: timer, isMusicVideo: music });
-    if (!onAddThumbnail) { setVideoEdit(null); return; }
-    if (item.coverUrl) {
-      coverTimes.current.delete(item.url);
-      ownCovers.current.add(item.coverUrl);
-      onAddThumbnail(index, item.coverUrl);
-      setVideoEdit(null);
-      return;
-    }
-    // A picked frame, or edits that change how the auto cover looks.
-    const ownCover = !!m?.thumbnail && ownCovers.current.has(m.thumbnail);
-    if (o.coverAt != null || (editsChanged && !ownCover)) {
+    let cover = item.coverUrl;
+    if (onAddThumbnail && !cover && (o.coverAt != null || editsChanged)) {
       const frame = await grabVideoFrame(item.url, o.coverAt ?? Math.max(0.1, o.trimStart ?? 0), edits);
+      if (request !== coverRequest.current) {
+        if (frame) URL.revokeObjectURL(frame);
+        return;
+      }
       if (!frame && o.coverAt != null) {
         toast.error(_copy("post.media.coverFailed", { defaultValue: "Couldn’t load that frame. Try selecting it again." }));
         return;
       }
-      if (frame) {
-        if (o.coverAt != null) coverTimes.current.set(item.url, o.coverAt);
-        onAddThumbnail(index, frame);
+      cover = frame ?? undefined;
+    }
+    if (onSetDescription && (item.description ?? '').trim() !== (m?.description ?? '').trim()) onSetDescription(index, (item.description ?? '').trim());
+    if (item.splits?.length && dur) {
+      if (plan.trimStart > 0.01 || plan.trimEnd < dur - 0.01 || o.trimStart != null || o.trimEnd != null) onApplyTrim?.(index, plan.trimStart, plan.trimEnd);
+    } else if (o.trimStart != null || o.trimEnd != null) onApplyTrim?.(index, o.trimStart ?? 0, o.trimEnd ?? dur);
+    onUpdateMedia?.(index, { videoEdits: editsOn ? edits : undefined, destructSeconds: timer, isMusicVideo: music });
+    if (cover && cover !== m?.thumbnail && onAddThumbnail) {
+      if (item.coverUrl) {
+        coverTimes.current.delete(item.url);
+        ownCovers.current.add(cover);
+      } else if (o.coverAt != null) {
+        coverTimes.current.set(item.url, o.coverAt);
       }
+      onAddThumbnail(index, cover);
     }
     setVideoEdit(null);
   };
@@ -1112,7 +1137,7 @@ export function PostMediaPreview({
                           </filter>
                         </svg>
                       )}
-                      {(m.videoEdits?.adjust?.vignette ?? 0) > 0 && (
+                      {(!m.thumbnail || playingVideoIndex === index) && (m.videoEdits?.adjust?.vignette ?? 0) > 0 && (
                         <span className="pointer-events-none absolute inset-0 rounded-2xl" style={{ background: vignetteBackground(m.videoEdits!.adjust!.vignette) }} />
                       )}
                       {m.videoEdits?.texts?.length ? <VideoTextLayer texts={m.videoEdits.texts} className="rounded-2xl" /> : null}
