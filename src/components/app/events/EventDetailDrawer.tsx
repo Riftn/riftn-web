@@ -1,3 +1,6 @@
+import { useQuery } from '@tanstack/react-query';
+import { useAppTokens, useAppTokensConfig } from '@/hooks/use-app-tokens';
+import { ppvTokenLabel } from '@/lib/token-label';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useTranslation } from 'react-i18next';
 import { useState, useCallback } from 'react';
@@ -139,6 +142,20 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
     !!isCreator || resolvePermission(null, eventCommunityRow, 'manage_events');
   const { data: hasPaid = false, isLoading: checkingPayment } = useHasPaidGate(hasGateFee ? event?.id : undefined);
   const isGated = hasGateFee && !isCreator && !hasPaid;
+  const showBalance = open && isGated && !!walletAddress;
+  const creditsEnabled = useAppTokensConfig(showBalance).data?.enabled === true;
+  const { data: credits } = useAppTokens(showBalance && creditsEnabled);
+  const walletBalance = useQuery({
+    queryKey: ['event-entry-base-balance', walletAddress],
+    enabled: showBalance,
+    staleTime: 0,
+    retry: 1,
+    queryFn: async () => {
+      const { getDHBBalance } = await import('@/lib/contracts/stream-controller');
+      const { fromWei } = await import('@/lib/contracts/dhb-token');
+      return fromWei(await getDHBBalance(walletAddress!));
+    },
+  });
 
   // Private event access: creator always has access, approved users have access
   const isApproved = myRsvp?.status === 'approved' || myRsvp?.status === 'going';
@@ -316,6 +333,17 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                       </Button>
                     )}
                   </div>
+                  {showBalance && (
+                    <div className="mt-2 space-y-1 text-xs text-foreground" aria-live="polite">
+                      <p>{t('mintChain.paidFromWalletPlain')} · Base</p>
+                      {walletBalance.isError ? (
+                        <button type="button" onClick={() => void walletBalance.refetch()} className="underline">
+                          {t('nearBuy.balanceUnknown')} · {t('common.retry')}
+                        </button>
+                      ) : <p>{walletBalance.data ?? '…'} {ppvTokenLabel('DHB')}</p>}
+                      {creditsEnabled && credits && <p>{t('appTokens.rowHint')} · {credits.balance} {ppvTokenLabel('DHB')}</p>}
+                    </div>
+                  )}
                 </div>
               )}
 
