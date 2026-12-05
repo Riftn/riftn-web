@@ -80,7 +80,7 @@ function updateStickyNavVisibility(y: number) {
   if (y <= STICKY_NAV_TOP_THRESHOLD) setStickyNavVisible(true);
   // Once hidden, only reaching the top can show it. Measuring it again on
   // every event cannot change the result and forces needless style/layout.
-  else if (!holdUntilInput && stickyNavVisible && y >= getStickyNavHideThreshold()) setStickyNavVisible(false);
+  else if (!holdUntilInput && stickyNavVisible && y >= TOP_THRESHOLD && y >= getStickyNavHideThreshold()) setStickyNavVisible(false);
 }
 
 function attachListeners(): () => void {
@@ -141,7 +141,24 @@ function attachListeners(): () => void {
   };
 
   // ── touch events: most reliable on iOS/Android ──────────────────────────
+  let trackingPageTouch = false;
   const onTouchStart = (e: TouchEvent) => {
+    trackingPageTouch = false;
+    if (e.touches.length !== 1) return;
+    // Resolve ownership once per gesture. Nested lists, tab strips and
+    // drawers can move independently of the page behind them.
+    let owner: HTMLElement | null = null;
+    for (let node = e.target instanceof Element ? e.target : null;
+         node && node !== document.body && node !== document.documentElement; node = node.parentElement) {
+      if (!(node instanceof HTMLElement)) continue;
+      if (node.matches('[role="dialog"], [role="alertdialog"], [data-vaul-drawer]')) return;
+      if (node.matches(SCROLL_NAV_SOURCE_SELECTOR)) { owner = node; break; }
+      const style = window.getComputedStyle(node);
+      if ((/auto|scroll/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1) ||
+          (/auto|scroll/.test(style.overflowX) && node.scrollWidth > node.clientWidth + 1)) return;
+    }
+    activeScroller = owner;
+    trackingPageTouch = true;
     holdUntilInput = false;
     touchLastY = e.touches[0].clientY;
     lastScrollY = getY();
@@ -153,6 +170,7 @@ function attachListeners(): () => void {
   };
 
   const onTouchMove = (e: TouchEvent) => {
+    if (!trackingPageTouch || e.touches.length !== 1) return;
     const y = getY();
     // Keep the scroll baseline fresh while the finger is down. iOS defers
     // `scroll` events during an active drag, so without this the first

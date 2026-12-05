@@ -110,6 +110,26 @@ describe('useStickyNavVisibility', () => {
     unmount();
   });
 
+  it('leaves the page bars alone while a dialog owns a touch', async () => {
+    const { useScrollDirection } = await import('../use-scroll-direction');
+    const { result, unmount } = renderHook(() => useScrollDirection());
+    const dialog = document.createElement('div');
+    dialog.setAttribute('role', 'dialog');
+    const row = dialog.appendChild(document.createElement('button'));
+    document.body.appendChild(dialog);
+    const swipe = (el: HTMLElement) => {
+      for (const [type, y] of [['touchstart', 500], ['touchmove', 470]] as const) {
+        el.dispatchEvent(Object.assign(new Event(type, { bubbles: true }), { touches: [{ clientY: y }] }));
+      }
+    };
+    scrollY = 300;
+    act(() => swipe(row));
+    expect(result.current).toBe(true);
+    act(() => swipe(document.body));
+    expect(result.current).toBe(false);
+    unmount();
+  });
+
   it('leaves desktop alone', async () => {
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: false, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
     const { useScrollDirection, revealNavChrome } = await import('../use-scroll-direction');

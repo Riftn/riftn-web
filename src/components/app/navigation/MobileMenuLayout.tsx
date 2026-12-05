@@ -480,6 +480,7 @@ function TabsPager({ groups, activeTab, onTabChange, reduceMotion, renderPage }:
     const start = touch.current;
     const t = e.touches[0];
     if (!start || !t) return;
+    if (start.axis === 'y') return;
     // A held tile is being dragged (use-drag-reorder): leave it alone.
     if (viewportRef.current?.querySelector('[data-reorder-dragging="true"]')) { touch.current = null; return; }
     start.lastX = t.clientX;
@@ -522,7 +523,13 @@ function TabsPager({ groups, activeTab, onTabChange, reduceMotion, renderPage }:
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
-        onTouchCancel={onTouchEnd}
+        onTouchCancel={() => {
+          const moved = touch.current?.axis === 'x';
+          touch.current = null;
+          if (!moved) return;
+          place(index, true);
+          emitTabDrag(index, true);
+        }}
       >
         <div ref={stripRef} className="flex will-change-transform" style={{ minHeight: tabsMinHeight(groups) }}>
           {groups.map((group, i) => {
