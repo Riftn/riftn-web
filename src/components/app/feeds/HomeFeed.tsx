@@ -1,3 +1,4 @@
+import { namedFeedLabel } from '@/i18n/named-feed-label';
 import { BoostedPostContext } from '@/components/app/cards/boosted-post';
 import { shouldSkipInlineAutoplay } from '@/lib/embedded-browser';
 import { renamedCategory } from '@/lib/category-names';
@@ -648,7 +649,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
   // Posts, List or Grid (lib/feed-view-mode), picked in the View row.
   const viewMode = useFeedViewMode('home');
   const listCols = useListColumns();
-  const { t: _copy } = _useCopy();
+  const { t: _copy, i18n } = _useCopy();
   const navigate = useNavigate();
   const { t } = useI18n();
   const loaderRef = useRef<HTMLDivElement>(null);
@@ -831,7 +832,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
       items.push({
         key: 'type',
         group: t('feedFilters.groupType', 'Type'),
-        label: `${named.name} · ${t(named.purposeKey, named.purpose)}`,
+        label: `${namedFeedLabel(named.value, i18n.language)} · ${t(named.purposeKey, named.purpose)}`,
         onRemove: () => setSelectedPostType('all'),
       });
     } else if (optimisticPostType !== 'all') {
@@ -871,7 +872,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
       });
     });
     return items;
-  }, [t, optimisticPostType, optimisticCategories, optimisticDate, optimisticSort, optimisticContentFilters, setSelectedPostType, setSelectedCategories, setSelectedDate, setSelectedSort, toggleContentFilter]);
+  }, [t, i18n.language, optimisticPostType, optimisticCategories, optimisticDate, optimisticSort, optimisticContentFilters, setSelectedPostType, setSelectedCategories, setSelectedDate, setSelectedSort, toggleContentFilter]);
   // One hashtag and nothing else keeps the hashtag bar with its Follow button.
   const onlyTag = filterLineItems.length === 1 && optimisticCategories.length === 1 ? optimisticCategories[0] : '';
   const tagFollow = useFollowTag(onlyTag);
