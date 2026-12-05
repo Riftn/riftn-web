@@ -598,18 +598,43 @@ function AppContent() {
   const referralAccountCreatedAt = user?.username ? user.createdAt : undefined;
   const { search } = useLocation();
 
-  // Capture ?ref=CODE / ?aff=CODE on first load (first-touch wins, 90-day cookie).
-  // Passing the signed-in wallet lets the shared RPC remove an owner's own
-  // test visit from their affiliate analytics.
+  // Capture this navigation before trying to attribute its first-touch cookie.
   useEffect(() => {
-    import("@/lib/affiliateRef").then(m => m.captureAffiliateRefFromUrl(wallet, search));
-  }, [wallet, search]);
-
-  // When a wallet signs in, self-attribute any pending cookie referral.
-  useEffect(() => {
-    if (!wallet || !isAuthenticated || requiresUsername || isConnecting || isProcessingRedirect) return;
-    import("@/lib/affiliate").then(m => m.attributeReferralIfPending(wallet, referralAccountCreatedAt)).catch(() => undefined);
-  }, [wallet, isAuthenticated, requiresUsername, isConnecting, isProcessingRedirect, referralAccountCreatedAt]);
+    let active = true;
+    let attempts = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    let running = false;
+    let finished = false;
+    const captured = import("@/lib/affiliateRef").then(m => {
+      if (active) m.captureAffiliateRefFromUrl(wallet, search);
+    });
+    const attempt = async () => {
+      if (!active || running || finished) return;
+      running = true;
+      clearTimeout(timer);
+      try {
+        await captured;
+        if (!active || !wallet || !isAuthenticated || requiresUsername || isConnecting || isProcessingRedirect) return;
+        const { attributeReferralIfPending } = await import("@/lib/affiliate");
+        if (!active) return;
+        await attributeReferralIfPending(wallet, referralAccountCreatedAt);
+        finished = true;
+      } catch {
+        if (active && attempts < 3) timer = setTimeout(attempt, 2000 * 2 ** attempts++);
+      } finally {
+        running = false;
+      }
+    };
+    void attempt();
+    window.addEventListener("online", attempt);
+    window.addEventListener("focus", attempt);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      window.removeEventListener("online", attempt);
+      window.removeEventListener("focus", attempt);
+    };
+  }, [wallet, search, isAuthenticated, requiresUsername, isConnecting, isProcessingRedirect, referralAccountCreatedAt]);
 
   useEffect(() => {
     if (!wallet || !isAuthenticated || requiresUsername || isConnecting || isProcessingRedirect) return;
