@@ -59,7 +59,8 @@ import { bringIntoViewAndFlash } from '@/lib/focus-scroll';
 import { canLinkMessage, copyChatMessageLink, peekPendingChatLink, useLinkedMessage } from '@/lib/chat-message-link';
 import { useStickToBottom } from '@/hooks/use-stick-to-bottom';
 import { GroupCallButtons } from './calls/GroupCallButtons';
-import { PUBLIC_CHAT_CALL_ID } from '@/lib/group-call';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { groupCallLoad, useGroupCallRoster, PUBLIC_CHAT_CALL_ID } from '@/lib/group-call';
 import { useWhaleChat, WhaleChatButton, WhaleChatTabs, WhaleChatPanes } from './WhaleChatTab';
 import { ChatSearchBar, ChatSearchPanel, ChatSearchPill, rememberChatSearch, useChatSearch, type ChatSearchPerson } from './ChatSearch';
 import {
@@ -211,6 +212,13 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
   // shows the room on the result that was opened.
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const call = useContext(CallContext);
+  const roomRequested = !embedded && new URLSearchParams(location.search).get('videoRoom') === '1';
+  const roomRoster = useGroupCallRoster(roomRequested ? PUBLIC_CHAT_CALL_ID : null);
+  const closeVideoRoom = () => {
+    const query = new URLSearchParams(location.search);
+    query.delete('videoRoom');
+    navigate({ pathname: location.pathname, search: query.toString(), hash: location.hash }, { replace: true, state: location.state });
+  };
   const [searchText, setSearchText] = useState('');
   const [searchPerson, setSearchPerson] = useState<ChatSearchPerson | null>(null);
   const [searchView, setSearchView] = useState<'list' | 'chat'>('list');
@@ -1300,6 +1308,21 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
       </WhaleChatPanes>
 
       {/* Modals */}
+      {roomRequested && call && walletAddress && !isBanned && (
+        <Dialog open onOpenChange={open => { if (!open) closeVideoRoom(); }}>
+          <DialogContent className="max-w-sm">
+            <DialogTitle>{t('calls.groupVideoCall')} · {t('publicChat.title')}</DialogTitle>
+            <DialogDescription>{t('calls.videoRoomHint', 'Open a room with your camera and microphone. Other members can join without their phones ringing.')}</DialogDescription>
+            <Button disabled={!!call.currentCall || groupCallLoad(roomRoster, walletAddress).full}
+              onClick={() => {
+                closeVideoRoom();
+                void call.joinGroupCall({ id: PUBLIC_CHAT_CALL_ID, name: t('publicChat.title') }, 'video');
+              }}>
+              {groupCallLoad(roomRoster, walletAddress).full ? t('calls.callFull') : t('calls.joinCall')}
+            </Button>
+          </DialogContent>
+        </Dialog>
+      )}
       {deleteDialog}
       <ForwardMessageDialog
         open={!!forwardLine}
