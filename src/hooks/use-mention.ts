@@ -212,7 +212,7 @@ export function useMention({ inputRef, onMentionInsert }: UseMentionOptions): Us
     // link instead, which the sent message shows as a card.
     const before = text.substring(0, startIndex);
     const after = text.substring(cursorPos);
-    const mention = `${user.insertText ?? `@${user.username}`} `;
+    const mention = (user.insertText ?? `@${user.username}`) + (/^[\s.,!?;:)\]}]/.test(after) ? '' : ' ');
     const newText = before + mention + after;
     
     // Call callback with new text
