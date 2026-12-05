@@ -169,7 +169,7 @@ const TV_APK_SHORT_LINKS = new Set(['/tvapk', '/tv-apk', '/tv/apk']);
 // image. Anything absent here still falls back to SHARE_IMAGE, so adding a
 // route without its card is safe.
 const OG_CARD_ROUTES = new Set([
-  'arcade/gods-eye', 'compare', 'link',
+  'arcade/gods-eye', 'arcade/faultline', 'compare', 'link',
   'home', 'fallback', 'blog', 'docs',
   'docs/overview', 'docs/dapps', 'docs/games', 'docs/token/overview',
   'docs/token/economics', 'docs/token/stake', 'docs/token/utility', 'docs/token/where-to-buy',
@@ -1387,6 +1387,7 @@ const MARKETING_PAGES = {
     heading: 'Riftn Arcade',
     bodyHtml: `<p>A collection of Riftn built and open sourced games, worlds or experiences. They run in the browser tab, nothing to install, nothing to buy, all served from Riftn itself.</p>
 <ul>
+<li><a href="${APP_URL}/arcade/faultline">Faultline</a>, a falling-crystal puzzle with a custom grid.</li>
 <li><a href="${APP_URL}/arcade/gods-eye">God's Eye</a>, a live spatial-intelligence globe where you can find the Riftn community across a 3D Earth.</li>
 <li><a href="${APP_URL}/arcade/kings-gambit">King's Gambit</a>, cinematic 3D chess with three rigged civilisations, four battlegrounds and three engine strengths.</li>
 <li><a href="${APP_URL}/arcade/claude-of-duty">Claude of Duty</a>, a first-person shooter that generates every mesh, texture and sound on your machine as it loads.</li>
@@ -1538,6 +1539,13 @@ const MARKETING_PAGES = {
     bodyHtml: `<p>Type a word, a name or a whole sentence. Every letter becomes its 8-bit binary code and plays as one bar of eight notes: on the low string, 0 is the open string and 1 is the first fret. The bass doubles the guitar, the kick drum follows the 1s and the snare keeps the beat.</p>
 <p>Pick Thrash, Doom, Blast or Groove, set the tempo and the tuning, and turn on power chords. Watch the binary and the guitar tab light up as it plays, then download the riff as WAV or MP3 or post it to your feed. It is all made in your browser and in the Riftn app, and nothing is uploaded unless you post it.</p>
 <p><a href="${APP_URL}/music/binary-metal">Make a riff</a> or <a href="${APP_URL}/music">listen to Riftn Music</a>.</p>`,
+  },
+  'arcade/faultline': {
+    title: 'Faultline Crystal Puzzle | Riftn Arcade',
+    heading: 'Faultline',
+    description: 'Drop crystal pairs, join four matching colours, and score chain reactions on a custom grid.',
+    ...arcadeGameLd('/og/arcade-faultline.jpg'),
+    bodyHtml: `<p>Choose your grid, rotate the falling pair and join four crystals of one colour. When a group breaks, the crystals above fall and can start another chain.</p>`,
   },
   'arcade/chestard': {
     title: 'Chestard Dice Drop Game | Riftn Arcade',
