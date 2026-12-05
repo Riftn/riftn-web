@@ -302,6 +302,7 @@ import {
   revealSettingAnchor,
   type SettingsSearchHit,
 } from '@/lib/settings-search';
+import { useThemeToggle } from '@/hooks/use-theme-toggle';
 import { useAppTheme, DEFAULT_THEME_HUES } from '@/contexts/ThemeContext';
 import { THEME_COLOR, isSpecialThemeColor } from '@/lib/theme-color';
 import { extractBrandColors } from '@/lib/brand-colors';
@@ -345,6 +346,7 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
   const { layerRef: settingsTabLayerRef, setRef: setSettingsTabRef, rect: settingsTabRect, onScroll: onSettingsTabScroll } = useTabIndicator(activeTab, undefined, settingsIsDraggingRef);
 
   const { theme, themeChoice, setTheme } = useAppTheme();
+  const mode = useThemeToggle();
   const { isAuthenticated } = useAuth();
 
   const { t } = useTranslation();
@@ -469,10 +471,15 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
         title={t('settings.title')}
         subtitle={t('settings.manageAccount')}
         actions={
-          <div className="hidden md:flex items-center">
+          <div className="flex items-center gap-1">
+            <IslandAction label={mode.label} onClick={mode.toggle}>
+              {mode.light ? <Moon className="size-[18px]" /> : <Sun className="size-[18px]" />}
+            </IslandAction>
+            <div className="hidden md:flex">
             <IslandAction label={t('settings.logOut')} onClick={requestSignOut} disabled={isLoggingOut}>
               {isLoggingOut ? <ButtonLoader /> : <LogOut className="h-[18px] w-[18px]" />}
             </IslandAction>
+            </div>
           </div>
         }
       >
