@@ -7,7 +7,10 @@
 // secret (x-email-link-secret header) — not a Supabase JWT, so verify_jwt is
 // off in config.toml.
 //
-// The backend owns all policy: exclusivity checks against Mongo accounts,
+// Phone signups already have an identity. A phoneSubject request may only
+// replace its confirmed phone placeholder, never create or transfer an ID.
+//
+// For wallet signups the backend owns all policy: exclusivity checks against Mongo accounts,
 // what gets written to web3AuthMeta. This function answers one question —
 // "which auth.users row does this email belong to?" — creating the row when
 // nobody has it yet. The created user intentionally gets NO password, so it
@@ -50,14 +53,17 @@ Deno.serve(async (req) => {
     return json(401, { error: 'Unauthorized' })
   }
 
-  let body: { email?: string }
+  let body: { email?: string; phoneSubject?: string; newEmail?: string }
   try {
     body = await req.json()
   } catch {
     return json(400, { error: 'Invalid JSON' })
   }
 
-  const email = (body.email || '').trim().toLowerCase()
+  const phoneLink = body?.phoneSubject !== undefined || body?.newEmail !== undefined
+  const target = phoneLink ? body?.newEmail : body?.email
+  const email = typeof target === 'string' ? target.trim().toLowerCase() : ''
+  if (email.endsWith('.dehub.internal')) return json(400, { error: 'Invalid email' })
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return json(400, { error: 'Invalid email' })
   }
@@ -67,6 +73,37 @@ Deno.serve(async (req) => {
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     { auth: { autoRefreshToken: false, persistSession: false } },
   )
+
+  if (phoneLink) {
+    const subject = body.phoneSubject
+    if (typeof subject !== 'string' || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(subject)) {
+      return json(400, { error: 'Invalid subject' })
+    }
+    const { data, error } = await supabase.auth.admin.getUserById(subject)
+    const user = data?.user
+    if (error || !user || user.id !== subject) return json(503, { error: 'Identity unavailable' })
+    const digits = user.phone?.replace(/^\+/, '')
+    if (!digits || !/^\d{7,15}$/.test(digits) || !user.phone_confirmed_at) {
+      return json(409, { error: 'Confirmed phone required' })
+    }
+    // Recover from a lost response after the first successful write.
+    if (user.email === email && user.email_confirmed_at) {
+      return json(200, { userId: subject, phoneLinked: true })
+    }
+    if (user.email !== 'p' + digits + '@phone.dehub.internal' || user.new_email) {
+      return json(409, { error: 'Email already set' })
+    }
+    const updated = await supabase.auth.admin.updateUserById(subject, { email, email_confirm: true })
+    if (updated.error) {
+      const taken = updated.error.code === 'email_exists' || updated.error.code === 'user_already_exists'
+      return json(taken ? 409 : 503, { error: 'Could not attach email' })
+    }
+    const linked = updated.data?.user
+    if (linked?.id !== subject || linked.email !== email || !linked.email_confirmed_at) {
+      return json(503, { error: 'Email confirmation incomplete' })
+    }
+    return json(200, { userId: subject, phoneLinked: true })
+  }
 
   const created = await supabase.auth.admin.createUser({
     email,

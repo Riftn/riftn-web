@@ -14,7 +14,7 @@ import {
   SETTINGS_INLINE_ACTION_CLASS,
 } from './SettingsRow';
 import {
-  getEmailLinkStatus,
+  syncEmailLinkStatus,
   requestEmailLinkCode,
   confirmEmailLink,
   unlinkEmailLogin,
@@ -44,7 +44,7 @@ export function EmailSignInSettings() {
 
   useEffect(() => {
     let alive = true;
-    getEmailLinkStatus()
+    syncEmailLinkStatus()
       .then((s) => alive && setStatus(s))
       .catch(
         () =>
@@ -74,16 +74,16 @@ export function EmailSignInSettings() {
     if (!email.trim() || !code.trim()) return;
     setBusy(true);
     try {
-      const result = await confirmEmailLink(email.trim(), code.trim());
+      const result = await confirmEmailLink(email.trim(), code.trim(), status?.source === 'phone');
       setAwaitingCode(false);
       setCode('');
       setEmail.complete(email, '');
       setStatus({
         status: true,
-        linked: true,
+        linked: result.linked,
         email: result.email ?? maskLocal(email.trim()),
-        canLink: true,
-        source: 'wallet-email',
+        canLink: result.linked,
+        source: result.linked ? 'wallet-email' : 'other',
       });
       toast.success(t('settings.emailSignInDone', 'You can now sign in with this email'));
     } catch (e) {
@@ -136,7 +136,9 @@ export function EmailSignInSettings() {
                     'settings.emailSignInExistingUnknown',
                     'This account already signs in without a wallet.',
                   )
-              : t(
+              : status?.source === 'phone'
+        ? t('settings.phoneEmailDesc', 'Add an email to sign in with either your phone or your email.')
+        : t(
                   'settings.emailSignInDesc',
                   'Attach an email address to sign in without your wallet.',
                 )
