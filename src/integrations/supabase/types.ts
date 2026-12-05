@@ -8721,6 +8721,19 @@ export type Database = {
       }
     }
     Functions: {
+      builder_request_activity: {
+        Args: { p_since: string | null }
+        Returns: {
+          id: string
+          author_wallet_address: string
+          status: string
+          vote_count: number | null
+          created_at: string
+          updated_at: string
+          shipped_at: string | null
+          period_votes: number
+        }[]
+      }
       account_erasure_storage: {
         Args: { p_user_id?: string; p_wallet: string }
         Returns: {
