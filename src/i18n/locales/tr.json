@@ -414,7 +414,12 @@
     "keyCopied": "Kurulum anahtarı kopyalandı"
   },
   "chatTextSize": {
-    "title": "Metin boyutu"
+    "title": "Metin boyutu",
+    "small": "Küçük",
+    "default": "Varsayılan",
+    "large": "Büyük",
+    "larger": "Daha büyük",
+    "largest": "En büyük"
   },
   "msgMenu": {
     "markUnreadFromHere": "Buradan itibaren okunmadı yap",
@@ -11388,7 +11393,9 @@
       "search": "Katmanları ara",
       "searchOverlap": "Çakışan katmanları ara",
       "stackOrder": "Önce üst katman",
-      "startAt": "Başlama saati"
+      "startAt": "Başlama saati",
+      "previousLayer": "Önceki katman",
+      "nextLayer": "Sonraki katman"
     },
     "blend": {
       "normal": "Normal",
@@ -12435,7 +12442,9 @@
       "thirds": "Üçte",
       "title": "Kılavuzlar ve kenar boşlukları",
       "vertical": "Dikey",
-      "visible": "Rehberleri göster"
+      "visible": "Rehberleri göster",
+      "edit": "Kılavuzları düzenle",
+      "done": "Düzenlemeyi bitir"
     },
     "help": {
       "keyboardHint": "Klavye kısayolları metin alanlarının ve iletişim kutularının dışında uygulanır. Tuval eylemleri, tuvalin odaklanmasını gerektirir. Cmd, Mac'te Ctrl'nin yerini alır.",
