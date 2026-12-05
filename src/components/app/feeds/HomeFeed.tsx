@@ -35,6 +35,14 @@ import { shortsBatchCount } from '@/lib/shorts-rotation';
 import { homeReelBatchIndex, homeSuggestedAfter } from '@/lib/feed-carousel-layout';
 import { useShortsRotation, type ShortsHistoryStore } from '@/hooks/use-shorts-rotation';
 
+const homeDateLabelKeys = {
+  all: 'filters.all',
+  today: 'leaderboard.day',
+  week: 'leaderboard.week',
+  month: 'leaderboard.month',
+  year: 'leaderboard.year',
+} as const;
+
 const shortsHistoryStore: ShortsHistoryStore = {
   read: async key => localStorage.getItem(key),
   write: async (key, value) => { localStorage.setItem(key, value); },
@@ -352,7 +360,7 @@ function SortFilterSection({
         <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.uploadDate')}</span>
         <div className="relative">
           <GlassFilterRow
-            items={DATE_FILTER_OPTIONS.map((o) => ({ key: o.value, label: o.label }))}
+            items={DATE_FILTER_OPTIONS.map((o) => ({ key: o.value, label: t(homeDateLabelKeys[o.value], o.label) }))}
             activeKey={selectedDate.value}
             onSelect={(key) => { const o = DATE_FILTER_OPTIONS.find(x => x.value === key); if (o) onDateSelect(o); }}
             borderRadius="0.75rem"
@@ -844,7 +852,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
     if (optimisticDate.value !== 'all') items.push({
       key: 'date',
       group: t('feedFilters.groupDate', 'Date'),
-      label: optimisticDate.label,
+      label: t(homeDateLabelKeys[optimisticDate.value], optimisticDate.label),
       onRemove: () => setSelectedDate(DATE_FILTER_OPTIONS[0]),
     });
     if (optimisticSort.value !== DEFAULT_HOME_SORT.value) items.push({
