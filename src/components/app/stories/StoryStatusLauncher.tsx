@@ -13,7 +13,7 @@ export default function StoryStatusLauncher({ me, nonce }: { me: StoryAuthor; no
   const available = useNotesSheetAvailable();
   const [ownHost] = useState(() => !available);
   // Runs after the host below has registered (child effects run first).
-  useEffect(() => { if (nonce > 0) openNotesSheet(); }, [nonce]);
+  useEffect(() => { if (nonce > 0) openNotesSheet('write'); }, [nonce]);
   if (!ownHost) return null;
   return (
     <NotesSheetHost

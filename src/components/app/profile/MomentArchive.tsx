@@ -1,13 +1,12 @@
 import { useId, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { Archive, Eye, Film, Lock } from 'lucide-react';
+import { Archive, Film, Lock, Eye, Heart, MessageCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { useMatureContent } from '@/hooks/use-mature-content';
 import { getStoryArchive } from '@/lib/api/dehub/stories';
-import { formatCount } from '@/lib/feed-utils';
 
 export function MomentArchive({ profileAddress }: { profileAddress: string }) {
   const { walletAddress, isAuthenticated } = useAuth();
@@ -49,17 +48,20 @@ function ArchiveItems({ address }: { address: string }) {
   return (
     <div className="flex items-center gap-2 overflow-x-auto py-2">
       {items.map(item => {
-        const date = new Date(item.createdAt).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' });
-        const views = formatCount(item.viewCount ?? 0);
+        const date = new Date(item.createdAt).toLocaleDateString(i18n.language);
+        const stats = ([
+          [Eye, item.viewCount, t('stories.viewsCount', { formatted: item.viewCount })],
+          [Heart, item.likeCount, t('postInfo.likes', { defaultValue: 'Likes' })],
+          [MessageCircle, item.replyCount, t('stories.replies')],
+        ] as const).filter(([, count]) => typeof count === 'number');
         return (
-          <Link key={item.id} to={`/app/moment/${item.id}`} state={{ fromMomentArchive: true }}
-            aria-label={`${date} · ${t('badgeMuseum.name.views', { defaultValue: '{{value}} views', value: views })}`}
-            className="relative grid h-36 w-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-zinc-800 text-white">
-            <Film aria-hidden />
-            <span aria-hidden className="absolute inset-x-0 top-0 flex items-center gap-1 bg-gradient-to-b from-black/75 to-transparent px-2 pb-3 pt-1.5 text-xs font-semibold text-white">
-              <Eye size={13} strokeWidth={2.4} />{formatCount(item.viewCount ?? 0)}
-            </span>
-            <span aria-hidden className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-2 pb-1.5 pt-4 text-[11px] font-semibold text-white">{date}</span>
+          <Link key={item.id} to={`/app/moment/${item.id}`} state={{ fromMomentArchive: true }} aria-label={[date, ...stats.map(([Icon, count, label]) => Icon === Eye ? label : label + ' ' + count)].join(', ')}
+            data-keep-dark className="flex min-w-36 shrink-0 flex-col gap-2 rounded-2xl bg-zinc-900 p-4 text-sm font-semibold tabular-nums text-white">
+            <span className="font-bold">{date}</span>
+            {stats.map(([Icon, count, label]) => (
+              <span key={label} className="flex items-center gap-2"><Icon aria-hidden size={16} />{count?.toLocaleString(i18n.language)}</span>
+            ))}
+            {!stats.length && <Film aria-hidden />}
           </Link>
         );
       })}

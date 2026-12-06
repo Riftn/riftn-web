@@ -139,7 +139,7 @@ export function streamAgentLoop(opts: AgentOptions): ReadableStream<Uint8Array> 
 
           let res: Response;
           try {
-            res = await postCompletion(
+            const request = () => postCompletion(
               {
                 model,
                 messages: convo,
@@ -151,6 +151,23 @@ export function streamAgentLoop(opts: AgentOptions): ReadableStream<Uint8Array> 
               abort.signal,
               ownKeyWallet,
             );
+            // Only retry a completion before reading a single streamed token.
+            // Previously executed tools stay in convo and are never replayed here.
+            const canRetry = () => !abort.signal.aborted && deadline - Date.now() > 3000;
+            let retried = false;
+            try {
+              res = await request();
+            } catch (err) {
+              if (!canRetry() || !(err instanceof TypeError)) throw err;
+              retried = true;
+              await new Promise(resolve => setTimeout(resolve, 350));
+              res = await request();
+            }
+            if (!retried && [408, 502, 503, 504].includes(res.status) && canRetry()) {
+              await res.body?.cancel().catch(() => {});
+              await new Promise(resolve => setTimeout(resolve, 350));
+              res = await request();
+            }
           } finally {
             clearTimeout(timer);
           }

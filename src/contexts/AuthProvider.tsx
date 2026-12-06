@@ -708,6 +708,48 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setWagmiAuthIntentState(prev => (prev === value ? !prev : value));
   }, []);
 
+  // Safari can suspend the WalletConnect transport during the Trust handoff.
+  // Resume only this explicit attempt, and only if Trust already authorized it.
+  useEffect(() => {
+    if (isWagmiConnected || wagmiAuthIntentWalletRef.current !== 'trust') return;
+    let disposed = false;
+    let busy = false;
+    let timers: number[] = [];
+    const active = () => !disposed && !document.hidden && !connectionAbortedRef.current &&
+      wagmiAuthIntentRef.current && wagmiAuthIntentWalletRef.current === 'trust';
+    const resume = async () => {
+      if (!active() || busy) return;
+      busy = true;
+      try {
+        const [{ wagmiConfig }, { getAccount, reconnect }] = await Promise.all([
+          import('@/lib/wagmi'), import('@wagmi/core'),
+        ]);
+        if (!active() || getAccount(wagmiConfig).isConnected) return;
+        const trust = wagmiConfig.connectors.find(c => connectorMatchesWallet(c, 'trust') && (c.id === 'trust' || c.id === 'trustWallet' || c.id === 'walletConnect'));
+        if (!trust || !(await trust.isAuthorized()) || !active() || getAccount(wagmiConfig).isConnected) return;
+        await reconnect(wagmiConfig, { connectors: [trust] });
+      } catch {
+        // The original WalletConnect request can still settle normally.
+      } finally {
+        busy = false;
+      }
+    };
+    const returned = () => {
+      timers.forEach(id => window.clearTimeout(id));
+      if (active()) timers = [350, 1600, 4200].map(ms => window.setTimeout(resume, ms));
+    };
+    document.addEventListener('visibilitychange', returned);
+    window.addEventListener('pageshow', returned);
+    window.addEventListener('focus', returned);
+    return () => {
+      disposed = true;
+      timers.forEach(id => window.clearTimeout(id));
+      document.removeEventListener('visibilitychange', returned);
+      window.removeEventListener('pageshow', returned);
+      window.removeEventListener('focus', returned);
+    };
+  }, [isWagmiConnected, wagmiAuthIntentState]);
+
   const openLoginModal = useCallback((options?: {
     intent?: 'login' | 'signup' | 'add-profile';
     /**
@@ -1827,7 +1869,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     handleWagmiConnect();
-  }, [isWagmiConnected, wagmiAddress, isAuthenticated, isConnecting, isLoading, walletAddress, connectionSource, isProcessingRedirect, wagmiAuthIntentState]);
+  }, [isWagmiConnected, wagmiAddress, isAuthenticated, isConnecting, isLoading, walletAddress, connectionSource, isProcessingRedirect, wagmiAuthIntentState, wagmiConnector?.id]);
 
   // Auto-connect in wallet in-app browsers (Trust Wallet, MetaMask mobile, etc.)
   useEffect(() => {

@@ -114,6 +114,18 @@ describe('group calls', () => {
     expect(mocks.update).toHaveBeenCalledWith({ status: 'ended' }, ['ring-1', 'ring-2']);
   });
 
+  it('shows the host in a named drop-in video room before another person arrives', async () => {
+    const { result } = renderHook(useCall);
+    await act(async () => {
+      void result.current.joinGroupCall({ id: GROUP, name: 'Town Hall' }, 'video');
+      await flush();
+    });
+    expect(mocks.insert).not.toHaveBeenCalled();
+    expect(result.current.isCallActive).toBe(true);
+    expect(result.current.isRinging).toBe(false);
+    expect(result.current.currentCall?.status).toBe('connected');
+  });
+
   it('opens the Public Chat room without ringing anyone and keeps it up while you wait', async () => {
     const { result } = renderHook(useCall);
     await act(async () => {
