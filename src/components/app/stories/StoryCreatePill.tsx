@@ -110,8 +110,9 @@ function useCreateMenu() {
     else if (kind === 'live') { setLiveMounted(true); setLiveOpen(true); }
     else if (kind === 'stage') openStageModal('create');
     else if (kind === 'status') {
-      if (!isAuthenticated || !me) openLoginModal();
-      else setStatusNonce(n => n + 1);
+      // Without an account there is no Status to write: the tap did nothing.
+      if (isAuthenticated && walletAddress) setStatusNonce(n => n + 1);
+      else openLoginModal();
     }
   };
 
