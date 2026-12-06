@@ -10,7 +10,8 @@ vi.mock('@/contexts/AuthContext', async () => {
   const { createContext } = await import('react');
   return { AuthContext: createContext({ user: account }) };
 });
-vi.mock('@/lib/api/dehub', () => ({ getAuthToken: () => null, updateProfile }));
+vi.mock('@/lib/api/dehub', () => ({ getAuthToken: () => null, getAccountInfo: vi.fn(async () => null), updateProfile }));
+vi.mock('@/hooks/use-early-access', () => ({ useEarlySupporter: () => ({ data: null }) }));
 vi.mock('@/components/app/profile/BadgeMuseum', () => ({
   BadgeMuseumSheet: () => null,
   MedalPodium: () => null,

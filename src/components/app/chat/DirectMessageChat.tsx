@@ -1717,6 +1717,9 @@ const MessageBubble = memo(function MessageBubble({
           <span>{cozy
             ? formatMessageTime(new Date(message.createdAt))
             : formatDistanceToNow(new Date(message.createdAt), { addSuffix: true })}</span>
+          {(message as { isEdited?: boolean }).isEdited && !message.isDeleted && (
+            <span data-dm-edited>· {_copy('msgMenu.edited', { defaultValue: 'edited' })}</span>
+          )}
           {/* Image captions get the control too. They had none: the gate was
               msgType === 'msg', so a caption was auto-translated on mount and
               could not be put back. */}

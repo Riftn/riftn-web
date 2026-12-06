@@ -51,6 +51,7 @@ import { BadgeIcon } from '@/components/app/BadgeIcon';
 import { NewMemberChip } from '@/components/app/NewMemberChip';
 import { OnboardingCompleteChip } from '@/components/app/OnboardingCompleteChip';
 import { EarlySupporterChip } from '@/components/app/EarlySupporterChip';
+import { showEarlySupporterBadge } from '@/lib/early-supporter-pref';
 import { BadgeMuseumPanel } from '@/components/app/profile/BadgeMuseum';
 import { CategoryBadge } from '@/components/app/profile/ProfileNameBadges';
 import { useMilestones } from '@/hooks/use-milestones';
@@ -482,7 +483,7 @@ export function ProfileHeader({
                   supporter, then the creator/business category (it used to
                   be a grey line of text under the name). Milestone medals
                   stay in the Badge Museum. */}
-              {showBadgeChips && <EarlySupporterChip className="self-end" address={profile.walletAddress} username={profile.handle} />}
+              {showEarlySupporterBadge(profile.customs as Record<string, unknown> | undefined, showBadgeChips) && <EarlySupporterChip className="self-end" address={profile.walletAddress} username={profile.handle} />}
               <CategoryBadge className="self-end" customs={profile.customs as Record<string, unknown> | undefined} />
               {showBadgeChips && (
                 <>

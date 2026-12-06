@@ -625,7 +625,7 @@ export const ChatMessage = memo(function ChatMessage({
               <DehubLinkEmbeds links={chatDehubLinks} />
               <AssetRefCards refs={chatAssetRefs} />
               <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="text-zinc-500 text-[10px] whitespace-nowrap">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}</span>
+                <span className="text-zinc-500 text-[10px] whitespace-nowrap">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}{message.isEdited ? ` · ${_copy('msgMenu.edited', { defaultValue: 'edited' })}` : ''}</span>
                 {sendMark}
                 {downvoteControl}
                 {isTranslateLoading && <Loader2 className="w-2.5 h-2.5 text-zinc-500 animate-spin" />}
@@ -657,7 +657,7 @@ export const ChatMessage = memo(function ChatMessage({
               </p>
             )}
             <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="text-zinc-500 text-[10px] whitespace-nowrap">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}</span>
+              <span className="text-zinc-500 text-[10px] whitespace-nowrap">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}{message.isEdited ? ` · ${_copy('msgMenu.edited', { defaultValue: 'edited' })}` : ''}</span>
                 {sendMark}
                 {downvoteControl}
               {isTranslateLoading && <Loader2 className="w-2.5 h-2.5 text-zinc-500 animate-spin" />}
@@ -680,7 +680,7 @@ export const ChatMessage = memo(function ChatMessage({
           <div className="mt-1 flex flex-col gap-1">
             <VoiceWaveformPlayer src={message.audioUrl} />
             <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="text-zinc-500 text-[10px] whitespace-nowrap">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}</span>
+              <span className="text-zinc-500 text-[10px] whitespace-nowrap">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}{message.isEdited ? ` · ${_copy('msgMenu.edited', { defaultValue: 'edited' })}` : ''}</span>
                 {sendMark}
                 {downvoteControl}
             </div>
