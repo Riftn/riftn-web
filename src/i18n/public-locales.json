@@ -1,5 +1,5 @@
 {
-  "version": "037306064da1468e",
+  "version": "f7376a8595c8790c",
   "routes": {
     "/": [
       "ar",
@@ -86,6 +86,13 @@
       "tr"
     ],
     "/arcade/correspondence-chess": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/arcade/faultline": [
       "ar",
       "es",
       "fr",
@@ -813,6 +820,13 @@
       "tr"
     ],
     "/guides/bnb-pool-update-recovery-876-bnb-stuck-2022-pool": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/bomb-shelter-inu-rift-airdrop": [
       "ar",
       "es",
       "fr",
