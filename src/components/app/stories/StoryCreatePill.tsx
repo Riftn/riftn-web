@@ -109,7 +109,11 @@ function useCreateMenu() {
     else if (kind === 'post') openPostModal();
     else if (kind === 'live') { setLiveMounted(true); setLiveOpen(true); }
     else if (kind === 'stage') openStageModal('create');
-    else if (kind === 'status') setStatusNonce(n => n + 1);
+    else if (kind === 'status') {
+      // Without an account there is no Status to write: the tap did nothing.
+      if (isAuthenticated && walletAddress) setStatusNonce(n => n + 1);
+      else openLoginModal();
+    }
   };
 
   // Optional: a bare render (tests, previews) has no query client, and the

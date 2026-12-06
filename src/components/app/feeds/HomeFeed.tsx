@@ -1,4 +1,5 @@
 import { namedFeedLabel } from '@/i18n/named-feed-label';
+import { topicLabel } from '@/lib/topic-label';
 import { BoostedPostContext } from '@/components/app/cards/boosted-post';
 import { shouldSkipInlineAutoplay } from '@/lib/embedded-browser';
 import { renamedCategory } from '@/lib/category-names';
@@ -298,7 +299,7 @@ function SortFilterSection({
     let filtered = categories;
     if (categorySearch.trim()) {
       const q = categorySearch.toLowerCase();
-      filtered = categories.filter(cat => cat.name.toLowerCase().includes(q));
+      filtered = categories.filter(cat => (cat.name.toLowerCase().includes(q) || topicLabel(cat.name, t).toLowerCase().includes(q)));
     }
     return filtered;
   }, [categories, categorySearch]);
@@ -336,7 +337,7 @@ function SortFilterSection({
           <GlassFilterRow
             items={[
               { key: 'all', label: t('filters.all') },
-              ...filteredCategories.map((cat) => ({ key: cat.id, label: cat.name })),
+              ...filteredCategories.map((cat) => ({ key: cat.id, label: topicLabel(cat.name, t) })),
             ]}
             activeKeys={selectedCategories.length === 0 ? ['all'] : selectedCategories}
             onSelect={(key) => {
