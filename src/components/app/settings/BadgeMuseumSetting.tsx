@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from 'react';
+import { lazy, Suspense, useContext, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -14,6 +14,10 @@ import { earnedByRarity, useMilestones } from '@/hooks/use-milestones';
 import { BadgeMuseumSheet, MedalPodium } from '@/components/app/profile/BadgeMuseum';
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
+import { getBadgeUrl } from '@/lib/staking-badges';
+import { preferLiveBalance, useSelfBadge } from '@/hooks/use-self-badge-balance';
+
+const BadgeOrderSheet = lazy(() => import('@/components/app/profile/BadgeOrderSheet').then((m) => ({ default: m.BadgeOrderSheet })));
 import { SETTINGS_LABEL_CLASS } from './SettingsRow';
 
 const FOCUS_RING_CLASS = 'focus-visible:ring-[color:var(--control-ink,white)] focus-visible:ring-offset-transparent';
@@ -123,8 +127,47 @@ export function BadgeMuseumSetting({ previewAddress }: { /** State gallery: draw
         <ChevronRight aria-hidden className="ml-auto flex-none text-zinc-400" />
       </Button>
 
+      {!previewAddress && <ArrangeBadgesRow address={address} />}
+
       <BadgeMuseumSheet address={address} open={open} onOpenChange={setOpen} />
     </div>
+  );
+}
+
+/**
+ * "Arrange badges by my name" (Requests 0c38db9c): opens the drag list that
+ * puts the badges beside and under the name in your own order.
+ */
+function ArrangeBadgesRow({ address }: { address: string }) {
+  const { t } = useTranslation();
+  const auth = useContext(AuthContext);
+  const selfBadge = useSelfBadge();
+  const [open, setOpen] = useState(false);
+  const user = auth?.user;
+  const badgeUrl = getBadgeUrl(
+    preferLiveBalance(user?.badgeBalance as number | string | undefined, selfBadge.balance),
+    user?.username,
+    { lock: selfBadge.lock },
+  );
+  return (
+    <>
+      <Button
+        type="button"
+        variant="ghost"
+        data-badge-order-open
+        onClick={() => setOpen(true)}
+        className={cn('-mx-2 h-auto min-h-11 w-[calc(100%+1rem)] justify-start gap-2.5 whitespace-normal px-2 py-2.5 text-left', FOCUS_RING_CLASS)}
+      >
+        <ThemedIcon icon="trophy" aria-hidden className="size-[18px] flex-none text-zinc-400" />
+        {t('badgeOrder.open', 'Arrange badges by my name')}
+        <ChevronRight aria-hidden className="ml-auto flex-none text-zinc-400" />
+      </Button>
+      {open && (
+        <Suspense fallback={null}>
+          <BadgeOrderSheet open={open} onOpenChange={setOpen} address={address} username={user?.username} badgeUrl={badgeUrl} />
+        </Suspense>
+      )}
+    </>
   );
 }
 

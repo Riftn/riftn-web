@@ -155,6 +155,10 @@ import { UnlockConfirmSheet, type UnlockPhase } from '@/components/app/unlock/Un
 import type { UnlockRevealKind } from '@/components/app/unlock/unlock-reveal-kind';
 import { LockPriceControl } from '@/components/app/chat/LockPriceControl';
 import { ProfileHeader } from '@/components/app/profile/ProfileHeader';
+import { BadgeOrderSheet } from '@/components/app/profile/BadgeOrderSheet';
+import { getBadgeUrl } from '@/lib/staking-badges';
+import { streamerProgressKey } from '@/hooks/use-streamer-progress';
+import { posterFilter } from '@/lib/early-access';
 import type { ProfileData } from '@/hooks/use-dehub-profile';
 import type { Community, PinnedCommunity } from '@/hooks/use-communities';
 import { holderGateOf } from '@/hooks/use-holder-gate';
@@ -3077,6 +3081,7 @@ export default function StateGalleryPage() {
         <OwnKeysGallery />
         <McpKeysGallery />
         <ProfileArrangeGallery />
+        <BadgeOrderGallery startOpen={params.get('badgeorder') === 'open'} />
         <ComicGallery />
         <UsernameReserveGallery />
         <ChatBackgroundGallery editorOpen={params.get('sheet') === 'chat-background'} />
@@ -4110,6 +4115,66 @@ function ArticleTilesGallery({ initialLook, initiallyOpen }: { initialLook: stri
           onSave={(next) => { setLook(next); setOpen(false); }}
         />
       </AuthContext.Provider>
+    </section>
+  );
+}
+
+/**
+ * Arrange your badges (Requests 0c38db9c): the profile name row in the order
+ * the drag list sets, beside and under the name. `?badgeorder=open` opens the
+ * list straight away; a drop re-draws the header above it.
+ */
+function BadgeOrderGallery({ startOpen }: { startOpen: boolean }) {
+  const queryClient = useQueryClient();
+  const [open, setOpen] = useState(startOpen);
+  const [customs, setCustoms] = useState<Record<string, unknown>>({ accountType: 'creator', accountCategory: 'video_creator', earlySupporterBadge: 'shown' });
+  useState(() => {
+    queryClient.setQueryData(streamerProgressKey(GALLERY_PROFILE_WALLET), { totalStreams: 12, selectedBadgeId: 'crowd', cards: [{ id: 'crowd', earnedAt: '2026-01-01T00:00:00Z' }] });
+    queryClient.setQueryData(['early-supporter', posterFilter(GALLERY_PROFILE_WALLET, 'marco_v')], { shipped: 4, latestId: null });
+    queryClient.setQueryData(['profile-milestones', GALLERY_PROFILE_WALLET.toLowerCase()], { hidden: false, milestones: [], earned: 0, total: 0 });
+  });
+  const profile = { ...GALLERY_PROFILE, customs } as ProfileData;
+  const badgeUrl = getBadgeUrl(2_000_000, 'marco_v');
+  return (
+    <section data-page-bento data-badge-order-gallery className="mb-5 rounded-3xl border border-white/10 bg-white/[0.04] p-4">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2 className="text-sm font-semibold">Arrange badges by the name</h2>
+        <button type="button" data-badge-order-gallery-open onClick={() => setOpen(true)} className="rounded-xl border border-white/15 px-4 py-2 text-sm font-medium">
+          Arrange badges
+        </button>
+      </div>
+      <AuthContext.Provider value={GALLERY_AUTH}>
+        <div className="max-w-[680px]">
+          <ProfileHeader
+            profile={profile}
+            apiProfile={profile}
+            isViewingOwnProfile={false}
+            isAuthenticated={false}
+            badgeUrl={badgeUrl}
+            isFollowing
+            isPending={false}
+            isTargetPrivate={false}
+            isFollowLoading={false}
+            handleFollow={noop}
+            handleUnfollow={noop}
+            isSubscribed={false}
+            hasPlans={false}
+            setFullscreenImage={noop}
+            setActiveTab={noop}
+            shareSheetOpen={false}
+            setShareSheetOpen={noop}
+            setLoginModalOpen={noop}
+            ShareOptions={() => null}
+            showFollowersFollowing
+            hideFollowerCounts={false}
+            setFollowListType={noop}
+            setFollowListDrawerOpen={noop}
+            translatedBio={null}
+            setTranslatedBio={noop}
+          />
+        </div>
+      </AuthContext.Provider>
+      <BadgeOrderSheet open={open} onOpenChange={setOpen} address="" badgeUrl={badgeUrl} preview={customs} onPreviewSave={setCustoms} />
     </section>
   );
 }

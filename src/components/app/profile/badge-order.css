@@ -1,0 +1,34 @@
+/* Arrange your badges: a short drag list. Colours come from currentColor so
+   every theme's sheet text carries through. */
+[data-badge-order] .bo-hint { font-size: 13px; line-height: 1.35; opacity: 0.72; color: inherit; }
+[data-badge-order] .bo-scroll { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 4px 0 0; }
+[data-badge-order] .bo-lane { padding: 4px 12px 6px; font-size: 12px; font-weight: 600; opacity: 0.72; }
+[data-badge-order] .bo-list { display: flex; flex-direction: column; gap: 6px; list-style: none; margin: 0; padding: 0 0 8px; }
+[data-badge-order] .bo-row {
+  position: relative; display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 8px 0 12px;
+  border-radius: 12px; cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; user-select: none;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+}
+[data-badge-order] .bo-row--lifted { cursor: grabbing; border-color: color-mix(in srgb, currentColor 30%, transparent); box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4); }
+/* The "Under your name" line: no box, just the lane name over a hairline. */
+[data-badge-order] .bo-row--line { background: none; border-color: transparent; border-radius: 0; }
+[data-badge-order] .bo-row--line.bo-row--lifted { border-radius: 12px; background: color-mix(in srgb, currentColor 8%, transparent); }
+[data-badge-order] .bo-line-label { flex: none; font-size: 12px; font-weight: 600; opacity: 0.72; }
+[data-badge-order] .bo-line-rule { flex: 1 1 auto; border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent); }
+[data-badge-order] .bo-art { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: 32px; height: 32px; pointer-events: none; }
+/* The category badge keeps its name tucked away here; the row says it. */
+[data-badge-order] .bo-art .bm-cat-label { display: none; }
+[data-badge-order] .bo-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; }
+[data-badge-order] .bo-grip { flex: none; width: 18px; height: 18px; margin-left: auto; opacity: 0.6; }
+[data-badge-order] .bo-note { padding: 28px 8px; text-align: center; font-size: 14px; opacity: 0.72; }
+[data-badge-order] .bo-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 4px 0; flex: none; }
+[data-badge-order] .bo-chip {
+  height: 32px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 600; color: inherit;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+[data-badge-order] .bo-chip:disabled { opacity: 0.45; }
+@media (hover: hover) {
+  [data-badge-order] .bo-chip:not(:disabled):hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+}

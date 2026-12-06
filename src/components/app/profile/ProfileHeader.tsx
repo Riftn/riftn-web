@@ -54,6 +54,7 @@ import { EarlySupporterChip } from '@/components/app/EarlySupporterChip';
 import { showEarlySupporterBadge } from '@/lib/early-supporter-pref';
 import { BadgeMuseumPanel } from '@/components/app/profile/BadgeMuseum';
 import { CategoryBadge } from '@/components/app/profile/ProfileNameBadges';
+import { readBadgeLayout, type NameBadgeId } from '@/lib/badge-order';
 import { useMilestones } from '@/hooks/use-milestones';
 import { BadgePatronChip } from '@/components/app/BadgePatronChip';
 import { toast } from 'sonner';
@@ -208,6 +209,33 @@ export function ProfileHeader({
   const [avatarCdnFailed, setAvatarCdnFailed] = useState(false);
   // The badge rides on the last word so a wrapping name never leaves it
   // alone on a line of its own.
+  // Badges by the name, in the order the owner arranged them (Requests
+  // 0c38db9c): some beside the name, some under it.
+  const profileCustoms = profile.customs as Record<string, unknown> | undefined;
+  const badgeLayout = readBadgeLayout(profileCustoms);
+  const firstLoose = badgeLayout.beside.findIndex((id) => id !== 'nft' && id !== 'streamer');
+  const gluedBadges = firstLoose < 0 ? badgeLayout.beside : badgeLayout.beside.slice(0, firstLoose);
+  const looseBadges = firstLoose < 0 ? [] : badgeLayout.beside.slice(firstLoose);
+  const nameBadge = (id: NameBadgeId, className?: string) => {
+    switch (id) {
+      case 'nft':
+        return (
+          <span key={id} ref={badgeSlotRef} className={cn('inline-flex items-center empty:ml-0', className)}>
+            <BadgeIcon src={badgeUrl} artworkSize={`${PROFILE_BADGE_SIZE}px`} />
+          </span>
+        );
+      case 'streamer':
+        return <StreamerBadge key={id} address={profile.walletAddress} canSelect={!!isViewingOwnProfile} className={className} />;
+      case 'early':
+        return showEarlySupporterBadge(profileCustoms, showBadgeChips)
+          ? <EarlySupporterChip key={id} className={className} address={profile.walletAddress} username={profile.handle} />
+          : null;
+      case 'category':
+        return <CategoryBadge key={id} className={className} customs={profileCustoms} />;
+      default:
+        return null;
+    }
+  };
   const nameSplit = (profile.name ?? '').lastIndexOf(' ');
   const nameHead = nameSplit > 0 ? profile.name.slice(0, nameSplit + 1) : '';
   const nameTail = nameSplit > 0 ? profile.name.slice(nameSplit + 1) : profile.name;
@@ -467,10 +495,7 @@ export function ProfileHeader({
                     {/* The ceremony flies the badge out of this slot and back
                         into it, so it needs an element to measure. */}
                     <span data-inline-name-badges className="inline-flex shrink-0 items-center">
-                      <span ref={badgeSlotRef} className="inline-flex ml-1 empty:ml-0">
-                        <BadgeIcon src={badgeUrl} artworkSize={`${PROFILE_BADGE_SIZE}px`} />
-                      </span>
-                      <StreamerBadge address={profile.walletAddress} canSelect={!!isViewingOwnProfile} className="ml-1.5" />
+                      {gluedBadges.map((id, i) => nameBadge(id, i === 0 ? 'ml-1' : 'ml-1.5'))}
                     </span>
                   </span>
                 </h2>
@@ -479,7 +504,12 @@ export function ProfileHeader({
                     place that says whose badge it is. */}
                 <BadgePatronChip lookupId={profile.walletAddress} />
               </span>
-              {showEarlySupporterBadge(profile.customs as Record<string, unknown> | undefined, showBadgeChips) && <EarlySupporterChip className="self-end" address={profile.walletAddress} username={profile.handle} />}
+              {/* The owner's own order (Settings > Badge Museum > Arrange
+                  badges): the icon badges at its start ride on the last word
+                  above, the rest follow here. */}
+              {looseBadges.map((id) => (
+                <span key={id} className="inline-flex h-8 flex-none items-center self-end">{nameBadge(id)}</span>
+              ))}
               {showBadgeChips && (
                 <>
                   {/* Temporary — gone NEW_MEMBER_WINDOW_DAYS after signup, and
@@ -493,7 +523,7 @@ export function ProfileHeader({
               )}
             </div>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <CategoryBadge customs={profile.customs as Record<string, unknown> | undefined} />
+              {badgeLayout.under.map((id) => nameBadge(id))}
               <button
                 onClick={() => {
                   const username = profile.handle.replace('@', '');
