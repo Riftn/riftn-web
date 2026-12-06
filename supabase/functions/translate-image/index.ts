@@ -274,6 +274,7 @@ Important:
           ]
         }
       ],
+      response_format: { type: 'json_object' },
       temperature: 0.1,
     }, { label: 'translate-image' });
 
@@ -305,7 +306,7 @@ Important:
     const data = await response.json();
     const content = data.choices?.[0]?.message?.content || '';
 
-    console.log('Gemini response:', content.slice(0, 200));
+
 
     // Parse the JSON response
     let result: { hasText: boolean; extractedText: string; sourceLang: string; translatedText: string };
@@ -318,7 +319,19 @@ Important:
         jsonStr = jsonMatch[1].trim();
       }
       
-      result = JSON.parse(jsonStr);
+      const raw = jsonStr.trim();
+      const noText = /^(?:no (?:visible |readable |legible )?text(?: (?:found|detected))?(?: in (?:the |this )?image)?[.!]?)$/i.test(raw);
+      const parsed = noText ? { hasText: false } : JSON.parse(raw);
+      const extracted = typeof parsed?.extractedText === 'string' ? parsed.extractedText.trim() : '';
+      const translated = typeof parsed?.translatedText === 'string' ? parsed.translatedText.trim() : '';
+      if (parsed?.hasText === false && !extracted && !translated) {
+        result = { hasText: false, extractedText: '', translatedText: '', sourceLang: '' };
+      } else if (extracted && translated) {
+        result = { hasText: true, extractedText: extracted, translatedText: translated,
+          sourceLang: typeof parsed.sourceLang === 'string' ? parsed.sourceLang : '' };
+      } else {
+        throw new Error('Incomplete OCR result');
+      }
     } catch (parseError) {
       console.error('Failed to parse Gemini response:', parseError);
       

@@ -277,11 +277,11 @@ function FavoritesPage({ group, groups, columns, gridProps }: {
   return (
     <div data-menu-favorites>
       {empty ? (
-        <div data-menu-favorites-empty className="flex min-h-[200px] flex-col items-center justify-center gap-3 rounded-[18px] border border-dashed border-white/15 px-6 py-8 text-center">
-          <ThemedIcon icon="pinned" alt="" className="h-12 w-12 object-contain" loading="lazy" decoding="async" />
-          <p className="text-[15px] font-bold text-zinc-100">{t('nav.favoritesEmptyTitle', 'Add your favorites')}</p>
-          <p className="text-[13px] leading-snug text-zinc-400">{t('nav.favoritesEmptyHint', 'Tap Edit and press + on the pages you use most, or hold any icon and drop it on the star.')}</p>
-        </div>
+        <button type="button" onClick={() => setEditing(true)} data-menu-favorites-empty className="flex w-full flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-foreground/20 px-3 py-3 text-center">
+          <ThemedIcon icon="pinned" alt="" className="h-6 w-6 object-contain" loading="lazy" decoding="async" />
+          <p className="text-sm font-bold text-foreground">{t('nav.favoritesEmptyTitle', 'Add your favorites')}</p>
+          <p className="text-xs leading-snug text-muted-foreground">{t('nav.favoritesEmptyHint', 'Tap Edit and press + on the pages you use most, or hold any icon and drop it on the star.')}</p>
+        </button>
       ) : (
         <MobileMenuGrid {...gridProps} items={group.items} columns={columns} showHint={false} favorites />
       )}
@@ -365,7 +365,7 @@ function TabsPager({ groups, activeTab, onTabChange, reduceMotion, renderPage }:
   reduceMotion: boolean;
   renderPage: (group: MenuGroup) => ReactNode;
 }) {
-  const index = Math.min(activeTab, groups.length - 1);
+  const index = Math.max(0, Math.min(Number.isInteger(activeTab) ? activeTab : 0, groups.length - 1));
   const viewportRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number; t: number; lastX: number; axis: 'x' | 'y' | null; width: number } | null>(null);
@@ -383,6 +383,8 @@ function TabsPager({ groups, activeTab, onTabChange, reduceMotion, renderPage }:
   const activeId = groups[index]?.id;
   const shownId = useRef(activeId);
   useLayoutEffect(() => {
+    touch.current = null;
+    if (viewportRef.current) viewportRef.current.scrollLeft = 0;
     const same = shownId.current === activeId;
     shownId.current = activeId;
     place(index, !same && !!stripRef.current?.style.transform);
@@ -482,7 +484,7 @@ function TabsPager({ groups, activeTab, onTabChange, reduceMotion, renderPage }:
     if (!start || !t) return;
     if (start.axis === 'y') return;
     // A held tile is being dragged (use-drag-reorder): leave it alone.
-    if (viewportRef.current?.querySelector('[data-reorder-dragging="true"]')) { touch.current = null; return; }
+    if (viewportRef.current?.querySelector('[data-reorder-dragging="true"]')) { touch.current = null; place(index, false); return; }
     start.lastX = t.clientX;
     const dx = t.clientX - start.x;
     const dy = t.clientY - start.y;
@@ -495,6 +497,7 @@ function TabsPager({ groups, activeTab, onTabChange, reduceMotion, renderPage }:
     // Past the first or last group the row only gives a little.
     if (pos < 0) pos /= 3;
     else if (pos > last) pos = last + (pos - last) / 3;
+    pos = Math.max(index - 1, Math.min(index + 1, pos));
     place(pos, false);
     emitTabDrag(pos);
   };
@@ -519,7 +522,8 @@ function TabsPager({ groups, activeTab, onTabChange, reduceMotion, renderPage }:
       <div
         ref={viewportRef}
         data-menu-pager
-        className="-mx-1 overflow-hidden px-1 [touch-action:pan-y]"
+        className="-mx-1 overflow-clip px-1 [touch-action:pan-y]"
+        onScroll={event => { if (event.currentTarget.scrollLeft) event.currentTarget.scrollLeft = 0; }}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
@@ -624,7 +628,7 @@ export function MenuTabs({ groups, activeTab, onTabChange, onReorder, className 
   const buttonRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const [rect, setRect] = useState({ x: 0, y: 0, width: 0, height: 0, ready: false });
   const [glide, setGlide] = useState(false);
-  const index = Math.min(activeTab, groups.length - 1);
+  const index = Math.max(0, Math.min(Number.isInteger(activeTab) ? activeTab : 0, groups.length - 1));
 
   // While a finger drags the pages, the glass sits between the two words.
   const indicatorRef = useRef<HTMLDivElement>(null);

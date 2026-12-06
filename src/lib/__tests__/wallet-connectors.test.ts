@@ -32,6 +32,13 @@ describe('connectorMatchesWallet', () => {
     expect(connectorMatchesWallet(connector('walletConnect', 'WalletConnect'), 'walletconnect')).toBe(true);
   });
 
+  it('accepts the Trust handoff without accepting arbitrary WalletConnect sessions', () => {
+    const transport = connector('walletConnect', 'WalletConnect');
+    expect(connectorMatchesWallet(transport, 'trust')).toBe(false);
+    expect(connectorMatchesWallet({ ...transport, rkDetails: { id: 'other', isRainbowKitConnector: true } }, 'trust')).toBe(false);
+    expect(connectorMatchesWallet({ ...transport, rkDetails: { id: 'trust', isRainbowKitConnector: true } }, 'trust')).toBe(true);
+  });
+
   it('falls back to an exact id match for a wallet discovered over EIP-6963', () => {
     expect(connectorMatchesWallet(connector('io.rabby', 'Rabby Wallet'), 'io.rabby')).toBe(true);
     expect(connectorMatchesWallet(connector('io.rabby', 'Rabby Wallet'), 'com.okex.wallet')).toBe(false);

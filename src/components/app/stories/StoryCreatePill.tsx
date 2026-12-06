@@ -109,7 +109,10 @@ function useCreateMenu() {
     else if (kind === 'post') openPostModal();
     else if (kind === 'live') { setLiveMounted(true); setLiveOpen(true); }
     else if (kind === 'stage') openStageModal('create');
-    else if (kind === 'status') setStatusNonce(n => n + 1);
+    else if (kind === 'status') {
+      if (!isAuthenticated || !me) openLoginModal();
+      else setStatusNonce(n => n + 1);
+    }
   };
 
   // Optional: a bare render (tests, previews) has no query client, and the
