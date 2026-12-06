@@ -1,4 +1,6 @@
 import { useContext, useEffect, useState } from 'react';
+import { AUTO_SAVE_TYPING_MS, useAutoSave } from '@/hooks/use-auto-save';
+import { AutoSaveStatus } from './AutoSaveStatus';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
@@ -6,7 +8,6 @@ import { Briefcase, Star, User } from 'lucide-react';
 import { AuthContext } from '@/contexts/AuthContext';
 import { getAccountInfo, updateProfile } from '@/lib/api/dehub';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import {
   BUSINESS_CATEGORIES,
@@ -17,7 +18,7 @@ import {
   readContactEmail,
   type AccountType,
 } from '@/lib/account-type';
-import { SETTINGS_FIELD_CLASS, SETTINGS_INLINE_ACTION_CLASS, SETTINGS_LABEL_CLASS } from './SettingsRow';
+import { SETTINGS_FIELD_CLASS, SETTINGS_LABEL_CLASS } from './SettingsRow';
 
 const TYPES: { id: AccountType; icon: typeof User }[] = [
   { id: 'personal', icon: User },
@@ -39,7 +40,6 @@ export function AccountTypeSetting() {
   const [type, setType] = useState<AccountType>('personal');
   const [category, setCategory] = useState<string | null>(null);
   const [email, setEmail] = useState('');
-  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!address) return;
@@ -57,18 +57,19 @@ export function AccountTypeSetting() {
     return () => { cancelled = true; };
   }, [address]);
 
-  if (!address || !customs) return null;
-
-  const savedType = readAccountType(customs);
-  const savedCategory = readAccountCategory(customs);
-  const savedEmail = readContactEmail(customs) ?? '';
-  const dirty = type !== savedType || category !== savedCategory || (type === 'business' && email.trim() !== savedEmail);
+  // Saves on its own like the rest of the profile: a pick goes at once, the
+  // contact email after typing stops. Nothing is lost by leaving the page.
+  const stored = customs ?? {};
+  const savedType = readAccountType(stored);
+  const savedCategory = readAccountCategory(stored);
+  const savedEmail = readContactEmail(stored) ?? '';
+  const dirty = !!customs && (type !== savedType || category !== savedCategory || (type === 'business' && email.trim() !== savedEmail));
   const categories: readonly string[] = type === 'creator' ? CREATOR_CATEGORIES : type === 'business' ? BUSINESS_CATEGORIES : [];
   const emailOk = isValidContactEmail(email);
+  const onlyEmail = type === savedType && category === savedCategory;
 
-  const save = async () => {
-    if (!emailOk) return;
-    setSaving(true);
+  const save = async (): Promise<boolean> => {
+    if (!customs || !emailOk) return false;
     // Merged onto what is stored: the server replaces the whole blob.
     const next: Record<string, string | number | boolean> = {};
     for (const [key, value] of Object.entries(customs)) {
@@ -83,13 +84,19 @@ export function AccountTypeSetting() {
       setCustoms(next);
       auth?.patchUser?.({ customs: next } as never);
       queryClient.invalidateQueries({ queryKey: ['profile'] });
-      toast.success(t('accountType.saved', 'Account type saved'));
+      return true;
     } catch {
       toast.error(t('accountType.saveFailed', 'Could not save your account type'));
-    } finally {
-      setSaving(false);
+      return false;
     }
   };
+  const autoSave = useAutoSave({
+    pendingKey: dirty && emailOk ? JSON.stringify([type, category, type === 'business' ? email.trim() : '']) : null,
+    delay: onlyEmail ? AUTO_SAVE_TYPING_MS : 0,
+    save,
+  });
+
+  if (!address || !customs) return null;
 
   return (
     <div data-setting-anchor="account-type" className="space-y-3">
@@ -160,11 +167,7 @@ export function AccountTypeSetting() {
           {!emailOk && <p className="mt-1 text-sm text-red-400">{t('accountType.badEmail', 'That email does not look right')}</p>}
         </div>
       )}
-      {dirty && (
-        <Button type="button" onClick={save} disabled={saving || !emailOk} className={SETTINGS_INLINE_ACTION_CLASS}>
-          {saving ? t('accountType.saving', 'Saving…') : t('accountType.save', 'Save account type')}
-        </Button>
-      )}
+      <AutoSaveStatus status={autoSave.status} onRetry={autoSave.retry} className="h-6" />
     </div>
   );
 }
