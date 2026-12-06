@@ -502,7 +502,7 @@ export const useCall = (): UseCallReturn => {
     readCallModeration(groupId).then(next => applyModeration(media, next)).catch(error => console.warn('Call moderation read failed', error));
   }, [applyModeration]);
 
-  const joinAgoraChannel = useCallback(async (call: CallSession, generation: number): Promise<boolean> => {
+  const joinAgoraChannel = useCallback(async (call: CallSession, generation: number, dropIn = false): Promise<boolean> => {
     const current = () => generationRef.current === generation && currentCallRef.current?.id === call.id;
     if (!current()) return false;
     const groupId = call.group_id || null;
@@ -758,8 +758,8 @@ export const useCall = (): UseCallReturn => {
       media.audioReady = true;
       await client.publish([media.audio, ...(media.video ? [media.video] : [])]);
       if (!current() || media.closed) { await disposeMedia(media); return false; }
-      // Public rooms have no outgoing invitations to wait for.
-      if (groupId === PUBLIC_CHAT_CALL_ID) markLive();
+      // Named drop-in rooms also go live as soon as the host joins.
+      if (groupId && (dropIn || groupId === PUBLIC_CHAT_CALL_ID)) markLive();
       // The background picked on an earlier call comes back on its own.
       if (media.video && (callBackgroundRef.current?.id !== 'none' || callFaceFilterRef.current !== 'none' || callMadeLookRef.current)) void applyEffects(media);
       return true;
@@ -840,7 +840,7 @@ export const useCall = (): UseCallReturn => {
           }).catch(error => console.warn('Group ring push failed', error));
         }
       }
-      const joined = await joinAgoraChannel(call, generation);
+      const joined = await joinAgoraChannel(call, generation, !rang);
       if (generationRef.current !== generation) return;
       if (!joined) { await endCall(); return; }
       // A rung group stops ringing after the ring window. An open room (Public
