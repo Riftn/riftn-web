@@ -26,7 +26,7 @@ import { BrandIcon } from '@/components/app/war/WarHudIcon';
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Hand, ChevronLeft, Loader2, Minimize2, PictureInPicture2, Clock, FileText, ScreenShare, ScreenShareOff, Crown } from "lucide-react";
+import { Hand, Gem, ChevronLeft, Loader2, Minimize2, PictureInPicture2, Clock, FileText, ScreenShare, ScreenShareOff, Crown } from "lucide-react";
 import MicOff from "@/components/ui/cut-icons/mic-off";
 import Users from "@/components/ui/cut-icons/communities";
 import Volume2 from "@/components/ui/cut-icons/volume";
@@ -1010,19 +1010,6 @@ export function AudioSpacesModalBody() {
                 <StageTTS />
               )}
 
-              {walletAddress && currentSpace.host_wallet_address &&
-                currentSpace.host_wallet_address.toLowerCase() !== walletAddress.toLowerCase() && (
-                  <>
-                    <Button variant="glass" onClick={() => setTipSpaceId(currentSpace.id)}>
-                      {t('tip.toCreator', { name: currentSpace.host_username || t('stages.anonymous') })}
-                    </Button>
-                    <TipModalLazy key={currentSpace.id} open={tipSpaceId === currentSpace.id}
-                      onOpenChange={open => setTipSpaceId(open ? currentSpace.id : null)}
-                      creatorAddress={currentSpace.host_wallet_address}
-                      creatorName={currentSpace.host_username || undefined} tokenId="0" />
-                  </>
-                )}
-
               {/* Reactions bento card */}
               <StageReactions
                 spaceId={currentSpace.id}
@@ -1086,6 +1073,21 @@ export function AudioSpacesModalBody() {
                 </Button>
               )}
 
+              {/* Tip the host. In the bar, next to the hand, so a listener
+                  finds it the same way they find the tip on a live stream. */}
+              {walletAddress && currentSpace.host_wallet_address &&
+                currentSpace.host_wallet_address.toLowerCase() !== walletAddress.toLowerCase() && (
+                <Button
+                  onClick={() => setTipSpaceId(currentSpace.id)}
+                  size="lg"
+                  className="rounded-xl w-12 h-12 bg-white/10 backdrop-blur-md border border-white/10 hover:bg-white/20 text-white"
+                  title={t('tip.toCreator', { name: currentSpace.host_username || t('stages.anonymous') })}
+                  aria-label={t('tip.toCreator', { name: currentSpace.host_username || t('stages.anonymous') })}
+                >
+                  <Gem className="w-5 h-5" />
+                </Button>
+              )}
+
               {/* Share screen (host, desktop only — canScreenShare is false
                   wherever getDisplayMedia isn't real, so no dead button). */}
               {myRole === 'host' && canScreenShare && (
@@ -1136,6 +1138,13 @@ export function AudioSpacesModalBody() {
         )}
       </DrawerContent>
     </Drawer>
+
+      {currentSpace?.host_wallet_address && (
+        <TipModalLazy key={currentSpace.id} open={tipSpaceId === currentSpace.id}
+          onOpenChange={open => setTipSpaceId(open ? currentSpace.id : null)}
+          creatorAddress={currentSpace.host_wallet_address}
+          creatorName={currentSpace.host_username || undefined} tokenId="0" />
+      )}
 
       <StageTranscriptDrawer
         space={transcriptStage}
