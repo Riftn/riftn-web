@@ -299,7 +299,6 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   Messages: ['dm', 'dms', 'direct messages', 'message', 'chat', 'chats', 'inbox', 'conversations', 'pm', 'private message', 'text', 'group chat', 'talk', 'contact'],
   Friends: ['friends', 'family', 'acquaintances', 'following', 'follow groups'],
   'NFT Market': ['nft', 'nfts', 'nft market', 'marketplace', 'collectibles', 'collections', 'buy nft', 'sell nft', 'opensea'],
-  'Video room': ['video rooms', 'group video call', 'video chat', 'public call'],
   Communities: ['groups', 'group', 'community', 'rooms', 'servers', 'clubs', 'forums', 'tribes', 'members', 'channels', 'join a group'],
   Assistant: ['ai', 'chatbot', 'bot', 'ask', 'help', 'copilot', 'agent', 'gpt', 'chatgpt', 'ai chat', 'questions', 'helper'],
   Settings: [
@@ -438,7 +437,7 @@ export const NAV_FIND_WORDS: Record<string, string> = {
   Advertising: 'advertising', Premium: 'premium', Pricing: 'pricing', Creators: 'creators',
   'Get the App': 'getTheApp', 'TV App': 'tvApp', 'Connect AI': 'connectAi', Packs: 'packs', 'Public Chat': 'publicChat',
   Planned: 'planned', 'Live Studio': 'liveStudio', Launchpad: 'launchpad',
-  'Video room': 'publicChat', 'NFT Market': 'fractions',
+  'NFT Market': 'fractions',
 };
 
 /** Commas in every script a translation came back in, plus semicolons. */

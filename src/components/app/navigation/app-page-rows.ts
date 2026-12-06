@@ -11,8 +11,8 @@ import { appPageParent } from '@/lib/app-page-paths';
 
 /** Every page someone can link to: the menu, then the search-only rows. */
 export const LINKABLE_PAGE_ROWS: NavItem[] = [...NAV_ITEMS, ...SEARCH_ONLY_ITEMS].filter(
-  // Rows that open a view of another page (Video room, NFT Market: a query on
-  // Messages / Fractions) card as that page, not as a page of their own.
+  // Rows that open a view of another page (such as NFT Market on Fractions)
+  // use the parent page's card.
   (item) => !item.external && !item.action && item.path.startsWith('/') && !item.path.includes('?'),
 );
 
