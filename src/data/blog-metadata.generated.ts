@@ -2989,6 +2989,28 @@ export const blogPostsMetadata: BlogPost[] = [
 // arrays at runtime in blogUtils.ts — metadata-only logic, no third copy here.
 export const newPostsMetadata: BlogPost[] = [
   {
+    "id": "bomb-shelter-inu-rift-airdrop",
+    "slug": "bomb-shelter-inu-rift-airdrop",
+    "title": "BOOM! Your RIFT airdrop has landed",
+    "excerpt": "A small airdrop for the community that backed Bomb Shelter Inu. RIFT credits have landed for all 47 wallets that took part in the BOOM migration.",
+    "content": "",
+    "bannerImage": "/media/boom-airdrop-riftn.jpg",
+    "bannerImageAlt": "A Shiba Inu at a shelter watches a supply crate parachute down beside the orange BOOM! lettering.",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-01T00:00:00.000Z",
+    "tags": [
+      "Bomb Shelter Inu",
+      "BOOM",
+      "RIFT",
+      "Airdrop"
+    ],
+    "readingTime": 1,
+    "featured": false,
+    "status": "published"
+  },
+  {
     "id": "riftn-acquires-fansite",
     "slug": "riftn-acquires-fansite",
     "title": "Riftn.com has acquired the Fansite ecosystem",
@@ -4175,24 +4197,24 @@ export const newPostsMetadata: BlogPost[] = [
 
 // getLatestPost() result — docs home hero.
 export const latestPostMetadata: BlogPost | undefined = {
-  "id": "riftn-acquires-fansite",
-  "slug": "riftn-acquires-fansite",
-  "title": "Riftn.com has acquired the Fansite ecosystem",
-  "excerpt": "Riftn.com has acquired the Fansite ecosystem, including any of its assets and all associated intellectual property.",
+  "id": "bomb-shelter-inu-rift-airdrop",
+  "slug": "bomb-shelter-inu-rift-airdrop",
+  "title": "BOOM! Your RIFT airdrop has landed",
+  "excerpt": "A small airdrop for the community that backed Bomb Shelter Inu. RIFT credits have landed for all 47 wallets that took part in the BOOM migration.",
   "content": "",
-  "bannerImage": "/media/riftn-fansite-prism-banner.png",
-  "bannerImageAlt": "Riftn wordmark beside a beam of light splitting into a rainbow",
+  "bannerImage": "/media/boom-airdrop-riftn.jpg",
+  "bannerImageAlt": "A Shiba Inu at a shelter watches a supply crate parachute down beside the orange BOOM! lettering.",
   "author": {
     "name": "Mal Jan"
   },
-  "publishedAt": "2026-11-27T00:00:00.000Z",
+  "publishedAt": "2026-12-01T00:00:00.000Z",
   "tags": [
-    "Fan.site",
-    "BJ",
+    "Bomb Shelter Inu",
+    "BOOM",
     "RIFT",
     "Airdrop"
   ],
-  "readingTime": 2,
+  "readingTime": 1,
   "featured": false,
   "status": "published"
 };

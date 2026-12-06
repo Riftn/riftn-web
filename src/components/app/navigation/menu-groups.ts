@@ -26,9 +26,9 @@ export interface MenuGroupDef {
 }
 
 export const MENU_GROUPS: readonly (MenuGroupDef & { id: Exclude<MenuGroupId, 'favorites'> })[] = [
-  { id: 'main', labelKey: 'nav.groups.main', fallback: 'Main', labels: ['Profile', 'Explore', 'Notifications', 'Messages', 'Video room', 'Communities', 'Bookmarks', 'Assistant', 'Wallet', 'Settings'] },
+  { id: 'main', labelKey: 'nav.groups.main', fallback: 'Main', labels: ['Profile', 'Explore', 'Notifications', 'Messages', 'Communities', 'Bookmarks', 'Assistant', 'Wallet', 'Settings'] },
   { id: 'create', labelKey: 'nav.groups.create', fallback: 'Create', labels: ['Creator', 'Editor', 'Live TV', 'Prompt', 'Command', 'Converter', 'Migrate', 'Packs'] },
-  { id: 'discover', labelKey: 'nav.groups.discover', fallback: 'Discover', labels: ['Friends', 'Events', 'Arcade', 'PlayCoins', 'Apps', 'Leaderboard', 'Stats', 'AI Agents', 'Creators'] },
+  { id: 'discover', labelKey: 'nav.groups.discover', fallback: 'Discover', labels: ['Video room', 'Friends', 'Events', 'Arcade', 'PlayCoins', 'Apps', 'Leaderboard', 'Stats', 'AI Agents', 'Creators'] },
   { id: 'money', labelKey: 'nav.groups.money', fallback: 'Money', labels: ['Earnings', 'Activity', 'Staking', 'SuperPowers', 'Fractions', 'NFT Market', 'Usernames', 'Accounts', 'Bounties', 'Affiliate', 'Advertising', 'Stores'] },
   { id: 'riftn', labelKey: 'nav.groups.riftn', fallback: 'Riftn', labels: ['Feature Requests', 'Feedback', 'Governance', 'DAO', 'Careers', 'Guide', 'Compare Riftn', 'Docs', 'Blog', 'Connect AI'] },
 ];

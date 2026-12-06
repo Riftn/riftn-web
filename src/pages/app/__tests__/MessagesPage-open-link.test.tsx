@@ -42,6 +42,7 @@ vi.mock('@/components/app/chat/DirectMessageChat', () => ({
 vi.mock('@/components/app/chat/PublicChat', () => ({
   PublicChat: ({ onBack }: { onBack: () => void }) => <button onClick={onBack}>Public room is open</button>,
 }));
+vi.mock('@/components/app/chat/SavedMessages', () => ({ SavedMessages: () => null }));
 vi.mock('@/components/app/chat/NewConversationModal', () => ({ NewConversationModal: () => null }));
 vi.mock('@/components/app/chat/NewMessageSelector', () => ({ NewMessageSelector: () => null }));
 vi.mock('@/components/app/chat/NewMessageDrawer', () => ({ NewMessageDrawer: () => null }));

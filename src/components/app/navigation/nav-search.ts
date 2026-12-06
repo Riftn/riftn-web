@@ -298,6 +298,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   Notifications: ['alerts', 'activity', 'mentions', 'replies', 'likes', 'bell', 'notifs', 'pings', 'updates', 'new followers', 'tips'],
   Messages: ['dm', 'dms', 'direct messages', 'message', 'chat', 'chats', 'inbox', 'conversations', 'pm', 'private message', 'text', 'group chat', 'talk', 'contact'],
   Friends: ['friends', 'family', 'acquaintances', 'following', 'follow groups'],
+  'NFT Market': ['nft', 'nfts', 'nft market', 'marketplace', 'collectibles', 'collections', 'buy nft', 'sell nft', 'opensea'],
   'Video room': ['video rooms', 'group video call', 'video chat', 'public call'],
   Communities: ['groups', 'group', 'community', 'rooms', 'servers', 'clubs', 'forums', 'tribes', 'members', 'channels', 'join a group'],
   Assistant: ['ai', 'chatbot', 'bot', 'ask', 'help', 'copilot', 'agent', 'gpt', 'chatgpt', 'ai chat', 'questions', 'helper'],
@@ -371,7 +372,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   Arcade: [
     'games', 'game', 'play', 'gaming', 'play to earn', 'p2e', 'arcade', 'fun', 'mini games', 'minigames', 'bored',
     "king's gambit", 'chess', 'claude of duty', 'fps', 'shooter', 'jungle trail',
-    'street slayer', 'beat em up', 'fighting', 'trenchstar', 'chartopia', 'trading floor',
+    'street slayer', 'beat em up', 'fighting', 'trenchstar', 'chartopia', 'trading floor', 'faultline',
   ],
   Glossary: ['terms', 'definitions', 'dictionary', 'jargon', 'meaning', 'what is', 'acronyms', 'abbreviations', 'words', 'explain'],
   'Compare Riftn': ['comparison', 'compare', 'vs', 'versus', 'alternative', 'alternatives', 'why riftn', 'difference', 'youtube', 'twitter', 'kick', 'twitch', 'facebook', 'instagram', 'tiktok', 'rumble', 'mastodon', 'bluesky', 'farcaster'],
@@ -409,6 +410,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   'Claude of Duty': ['fps', 'shooter', 'first person', 'war', 'shooting game', 'call of duty'],
   'Jungle Trail': ['walk', 'rainforest', 'jungle', 'exploration', 'first person', 'nature'],
   'Street Slayer': ['beat em up', 'brawler', 'fighting', 'fighter', 'side scroller', 'arcade fighter'],
+  Faultline: ['crystal', 'crystals', 'puzzle', 'falling blocks', 'match four', 'chain reaction', 'puyo'],
   Chartopia: ['trenchstar', 'trading floor', 'trading', 'charts', 'markets', 'binance', 'dexscreener', 'trenches', 'vr'],
 };
 
@@ -436,6 +438,7 @@ export const NAV_FIND_WORDS: Record<string, string> = {
   Advertising: 'advertising', Premium: 'premium', Pricing: 'pricing', Creators: 'creators',
   'Get the App': 'getTheApp', 'TV App': 'tvApp', 'Connect AI': 'connectAi', Packs: 'packs', 'Public Chat': 'publicChat',
   Planned: 'planned', 'Live Studio': 'liveStudio', Launchpad: 'launchpad',
+  'Video room': 'publicChat', 'NFT Market': 'fractions',
 };
 
 /** Commas in every script a translation came back in, plus semicolons. */
@@ -505,6 +508,7 @@ export const SEARCH_ONLY_ITEMS: readonly NavItem[] = [
   { icon: Gamepad2, label: "Jungle Trail", path: '/arcade/jungle-trail' },
   { icon: Gamepad2, label: "Street Slayer", path: '/arcade/street-slayer' },
   { icon: Gamepad2, label: "Chartopia", path: '/arcade/trenchstar' },
+  { icon: Gamepad2, label: "Faultline", path: '/arcade/faultline' },
 ];
 
 // ---------------------------------------------------------------------------
