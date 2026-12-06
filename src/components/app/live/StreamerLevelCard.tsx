@@ -13,6 +13,7 @@
  */
 
 import { useId, useState } from 'react';
+import { toast } from 'sonner';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { STREAMER_BADGE_IDS, badgeMaterial, streamerBadgeSvg } from '@/lib/streamer-badge-art';
 import { useTranslation } from 'react-i18next';
@@ -125,7 +126,14 @@ export function StreamerLevelCard({ address, className }: StreamerLevelCardProps
           <button
             type="button"
             disabled={isUpdating}
-            onClick={() => updateSettings({ show_streamer_level: false })}
+            onClick={() => {
+              updateSettings({ show_streamer_level: false });
+              // Say where it went: hidden from desktop with no word, it looked
+              // gone for good (Requests ea45321a).
+              toast.success(t('profileCards.hidden'), {
+                action: { label: t('common.undo', 'Undo'), onClick: () => updateSettings({ show_streamer_level: true }) },
+              });
+            }}
             aria-label={t('profileCards.hideFromProfile')}
             title={t('profileCards.hideFromProfile')}
             className="shrink-0 inline-flex h-8 w-8 items-center justify-center rounded-full text-white/55 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-50"
@@ -190,7 +198,7 @@ export function StreamerLevelCard({ address, className }: StreamerLevelCardProps
   );
 }
 
-function StreamerCardGrid({ progress, locale, saving, onSelect, onOpen }: { progress: StreamerProgress; locale: string; saving: boolean; onSelect: (id: StreamerCardId) => void; onOpen: (id: StreamerCardId, anchor: HTMLElement) => void }) {
+function StreamerCardGrid({ progress, locale, saving, onSelect, onOpen }: { progress: StreamerProgress; locale: string; saving: boolean; onSelect: (id: StreamerCardId | null) => void; onOpen: (id: StreamerCardId, anchor: HTMLElement) => void }) {
   const { t } = useTranslation();
   const { theme, themeChoice } = useAppTheme();
   const instance = useId();
@@ -215,11 +223,11 @@ function StreamerCardGrid({ progress, locale, saving, onSelect, onOpen }: { prog
               {!earned && <Lock className="h-3 w-3 shrink-0" />}
               {earned ? t('live.progress.earnedOn', { date: formatDate(card!.earnedAt, locale) }) : t('live.progress.locked')}
             </div>
-            {earned && <button type="button" onClick={() => onSelect(id)} disabled={saving || progress.selectedBadgeId === id}
-              aria-pressed={progress.selectedBadgeId === id}
+            {/* The badge in use takes itself off on a second tap (Requests d4aa3b51). */}
+            {earned && <button type="button" onClick={() => onSelect(progress.selectedBadgeId === id ? null : id)} disabled={saving}
               className="mt-1 min-h-9 w-full rounded-lg border px-2 py-2 text-xs font-medium disabled:cursor-default"
               style={{ color: material.text, borderColor: material.edge, borderWidth: progress.selectedBadgeId === id ? 2 : 1, background: material.face }}>
-              {progress.selectedBadgeId === id ? t('live.progress.selectedBadge') : t('live.progress.useBadge')}
+              {progress.selectedBadgeId === id ? t('live.progress.removeBadge', { defaultValue: 'Remove badge' }) : t('live.progress.useBadge')}
             </button>}
           </div>
         );

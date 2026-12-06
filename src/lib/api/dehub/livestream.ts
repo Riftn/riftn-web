@@ -461,8 +461,9 @@ export async function getStreamerProgress(address: string): Promise<StreamerProg
   });
 }
 
-export function selectStreamerBadge(badgeId: StreamerCardId): Promise<{ selectedBadgeId: StreamerCardId }> {
-  return apiCall<{ selectedBadgeId: StreamerCardId }>('/api/live/creator/badge', { method: 'PATCH', body: { badgeId }, requiresAuth: true });
+/** null takes the badge off the profile without picking another. */
+export function selectStreamerBadge(badgeId: StreamerCardId | null): Promise<{ selectedBadgeId: StreamerCardId | null }> {
+  return apiCall<{ selectedBadgeId: StreamerCardId | null }>('/api/live/creator/badge', { method: 'PATCH', body: { badgeId }, requiresAuth: true });
 }
 
 /** One face in the live room's "Who's here" sheet. */

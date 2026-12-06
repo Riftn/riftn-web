@@ -9,7 +9,7 @@ import { getStreamerProgress, selectStreamerBadge, type StreamerCardId, type Str
 export function useSelectStreamerBadge() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ badgeId }: { address: string; badgeId: StreamerCardId }) => selectStreamerBadge(badgeId),
+    mutationFn: ({ badgeId }: { address: string; badgeId: StreamerCardId | null }) => selectStreamerBadge(badgeId),
     onSuccess: (selection, { address }) => {
       client.setQueryData<StreamerProgress>(streamerProgressKey(address), (progress) =>
         progress ? { ...progress, selectedBadgeId: selection.selectedBadgeId } : progress);
