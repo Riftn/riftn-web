@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Music2, Pause, Play } from 'lucide-react';
 import { getAudioPostPlaybackState, pauseAudioPost, useAudioPostPlayback } from '@/lib/audio-post-playback';
@@ -8,6 +8,7 @@ import {
   setProfileSongAutoplayAllowed,
   type ProfileSong as Song,
 } from '@/lib/profile-song';
+import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import './profile-song.css';
 
 const FADE_IN_MS = 2000;
@@ -31,7 +32,9 @@ function pageIsPlaying(except: HTMLMediaElement | null): boolean {
  */
 export function ProfileSong({ customs, isOwn, profileKey }: { customs?: Record<string, unknown> | null; isOwn?: boolean; profileKey?: string }) {
   const song = useMemo(() => readProfileSong(customs ?? null), [customs]);
-  if (!song) return null;
+  // Cached profiles stay mounted behind the feed. Drop only the song player.
+  const active = useContext(CachedPageActiveContext);
+  if (!active || !song) return null;
   return <ProfileSongRow key={`${profileKey ?? ''}:${song.url}:${song.start}`} song={song} isOwn={!!isOwn} />;
 }
 
@@ -91,6 +94,7 @@ export function ProfileSongRow({ song, isOwn, autoStart = true }: { song: Song; 
       try { el.volume = 0; canFade = el.volume === 0; } catch { canFade = false; }
     }
     el.play().then(() => {
+      if (ref.current !== el || el.paused) return;
       setPlaying(true);
       if (!canFade) return;
       const began = performance.now();
@@ -132,8 +136,8 @@ export function ProfileSongRow({ song, isOwn, autoStart = true }: { song: Song; 
     if (corner.isPlaying && ref.current && !ref.current.paused) pause(false);
   }, [corner.isPlaying, pause]);
 
-  // Leaving the profile or the tab stops it.
-  useEffect(() => {
+  // Pause before the next page paints, even if play() is still pending.
+  useLayoutEffect(() => {
     const onHide = () => { if (document.visibilityState === 'hidden') pause(false); };
     document.addEventListener('visibilitychange', onHide);
     const el = ref.current;
