@@ -253,9 +253,11 @@ function StreamerActions({
   const id = STREAMER_BADGE_IDS[api.index];
   const earned = !!progress?.cards.find((c) => c.id === id)?.earnedAt;
   const selected = progress?.selectedBadgeId === id;
+  // The badge in use takes itself off on a second tap, so the profile can go
+  // back to no streamer badge without picking another one.
   const useBadge = () => {
-    if (!earned || selected || selection.isPending) return;
-    selection.mutate({ address, badgeId: id });
+    if (!earned || selection.isPending) return;
+    selection.mutate({ address, badgeId: selected ? null : id });
   };
   return (
     <>
@@ -264,18 +266,17 @@ function StreamerActions({
           <button
             type="button"
             onClick={useBadge}
-            disabled={!earned || selected || selection.isPending}
-            aria-pressed={selected}
+            disabled={!earned || selection.isPending}
             className="bs-chrome inline-flex h-10 min-w-0 items-center justify-center gap-1.5 truncate rounded-2xl px-3 text-[13px] font-bold"
           >
-            {!earned ? <Lock className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} /> : selected ? <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={3} /> : null}
+            {!earned ? <Lock className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} /> : null}
             <span className="truncate">
               {!earned
                 ? t('live.progress.locked')
                 : selection.isPending
                   ? t('live.progress.savingBadge')
                   : selected
-                    ? t('live.progress.selectedBadge')
+                    ? t('live.progress.removeBadge', { defaultValue: 'Remove badge' })
                     : t('live.progress.useBadge')}
             </span>
           </button>

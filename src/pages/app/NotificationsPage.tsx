@@ -2560,20 +2560,11 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
   // Bundling is O(n²) over ~130 rows; memoized so the avatar-enrichment
   // drip (one state update per resolved actor) doesn't recompute it every
   // render — it re-runs only when the list or avatar map actually changes.
-  // Whether each bundle was unread when it was first listed. New is one block
-  // at the top (a reaction bundle bumped today sat among older read rows, so
-  // the headings ran New, This week, New), and a bundle you open stays where
-  // it was rather than dropping out from under you.
-  const listedUnreadRef = useRef(new Map<string, boolean>());
-  const listedUnread = useCallback((bundle: BundledNotification) => {
-    const key = String(bundle.primary.id);
-    if (!listedUnreadRef.current.has(key)) listedUnreadRef.current.set(key, !bundle.allNotifications.every((n) => n.read));
-    return listedUnreadRef.current.get(key)!;
-  }, []);
   const bundledNotifications = useMemo(
-    () => [...bundleNotifications(notifications.filter(n => n && n.id), enrichedAvatars)]
-      .sort((a, b) => Number(listedUnread(b)) - Number(listedUnread(a))),
-    [notifications, enrichedAvatars, listedUnread]
+    // Strictly newest first: unread rows keep their place in time and only
+    // carry the unread dot (lifting them to the top read as a random order).
+    () => bundleNotifications(notifications.filter(n => n && n.id), enrichedAvatars),
+    [notifications, enrichedAvatars]
   );
 
   const selectableIds = bundledNotifications.flatMap(bundle => bundle.allIds);
@@ -2892,10 +2883,8 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
     </Drawer>
   );
 
-  // Day headings for the feed: everything unread leads with no heading, the rest by
-  // when it happened.
+  // Day headings for the feed, strictly by when it happened.
   const feedGroupOf = (bundle: BundledNotification): 'new' | 'today' | 'week' | 'earlier' => {
-    if (listedUnread(bundle)) return 'new';
     const at = new Date(bundle.primary.createdAt).getTime();
     const startOfToday = new Date();
     startOfToday.setHours(0, 0, 0, 0);
