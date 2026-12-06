@@ -29,7 +29,8 @@ it('opens the owner’s expired Moments on demand, paginates, and excludes other
   expect(link).toHaveAttribute('href', '/app/moment/expired');
   expect(link).not.toHaveAccessibleName(/yesterday/);
   expect(link.querySelector('img')).toBeNull();
-  expect(link).toHaveTextContent('1,234,567');
+  expect(link).toHaveTextContent('1.2M');
+  expect(screen.getByTitle('1234567')).toBeVisible();
   expect(screen.getByText('0')).toBeVisible();
   expect(screen.getByText('42')).toBeVisible();
   expect(screen.getAllByRole('link')).toHaveLength(1);

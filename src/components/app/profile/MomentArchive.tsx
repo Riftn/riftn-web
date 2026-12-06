@@ -1,3 +1,4 @@
+import { formatCount } from '@/lib/format-count';
 import { useId, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Archive, Film, Lock, Eye, Heart, MessageCircle } from 'lucide-react';
@@ -59,7 +60,7 @@ function ArchiveItems({ address }: { address: string }) {
             data-keep-dark className="flex min-w-36 shrink-0 flex-col gap-2 rounded-2xl bg-zinc-900 p-4 text-sm font-semibold tabular-nums text-white">
             <span className="font-bold">{date}</span>
             {stats.map(([Icon, count, label]) => (
-              <span key={label} className="flex items-center gap-2"><Icon aria-hidden size={16} />{count?.toLocaleString(i18n.language)}</span>
+              <span key={label} title={String(count)} className="flex items-center gap-2"><Icon aria-hidden size={16} />{formatCount(count)}</span>
             ))}
             {!stats.length && <Film aria-hidden />}
           </Link>
