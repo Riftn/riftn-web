@@ -27,6 +27,7 @@ export const WALLET_CONNECTOR_IDS: Record<WalletConnectorKey, string[]> = {
 interface ConnectorLike {
   id: string;
   name: string;
+  rkDetails?: { id?: string; isRainbowKitConnector?: boolean };
 }
 
 export function connectorMatchesWallet(
@@ -34,6 +35,11 @@ export function connectorMatchesWallet(
   wallet: string,
 ): boolean {
   if (!connector) return false;
+  // On Safari, RainbowKit's Trust button uses the shared WalletConnect
+  // transport. A generic session must never satisfy a Trust-specific tap.
+  if (wallet === 'trust' && connector.id === 'walletConnect') {
+    return connector.rkDetails?.isRainbowKitConnector === true && connector.rkDetails.id === 'trust';
+  }
   const ids = WALLET_CONNECTOR_IDS[wallet as WalletConnectorKey];
   // Not one of the curated three: the sheet also lists whatever else the
   // machine announced over EIP-6963 (Rabby, Coinbase, OKX, Brave…), and those

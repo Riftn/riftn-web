@@ -479,12 +479,7 @@ export function ProfileHeader({
                     place that says whose badge it is. */}
                 <BadgePatronChip lookupId={profile.walletAddress} />
               </span>
-              {/* Beside the name's badge: one special badge for an early
-                  supporter, then the creator/business category (it used to
-                  be a grey line of text under the name). Milestone medals
-                  stay in the Badge Museum. */}
               {showEarlySupporterBadge(profile.customs as Record<string, unknown> | undefined, showBadgeChips) && <EarlySupporterChip className="self-end" address={profile.walletAddress} username={profile.handle} />}
-              <CategoryBadge className="self-end" customs={profile.customs as Record<string, unknown> | undefined} />
               {showBadgeChips && (
                 <>
                   {/* Temporary — gone NEW_MEMBER_WINDOW_DAYS after signup, and
@@ -498,6 +493,7 @@ export function ProfileHeader({
               )}
             </div>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <CategoryBadge customs={profile.customs as Record<string, unknown> | undefined} />
               <button
                 onClick={() => {
                   const username = profile.handle.replace('@', '');
