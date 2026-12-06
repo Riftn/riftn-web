@@ -1,4 +1,5 @@
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
+import { topicLabel } from '@/lib/topic-label';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { TranslationText } from '@/components/TranslationText';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -436,7 +437,7 @@ function CategoryFilterSection({
                 selectedCategory === cat.id ? activeFilterClass : INACTIVE_FILTER_CLASS
               )}
             >
-              {cat.name}
+              {topicLabel(cat.name, t)}
             </button>
           ))}
           {filtered.length === 0 && search.trim() && (

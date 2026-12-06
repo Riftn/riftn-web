@@ -39,6 +39,12 @@ import { supabase } from '@/integrations/supabase/client';
 import { formatTimestamp, formatSrt, downloadFile } from '@/lib/transcript-format';
 import { toast } from 'sonner';
 
+/** The speech service rejects videos with no usable sound track. That is not
+ * worth a retry, and its raw reply must never reach the screen. */
+function unreadableAudio(error?: string | null) {
+  return /invalid_audio|corrupt|no audio|audio stream|playable audio/i.test(error || '');
+}
+
 function escapeRegex(s: string) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -334,8 +340,12 @@ export function TranscriptSection({ tokenId, durationSeconds, onSeek }: Props) {
 
           {status === 'failed' && (
             <div className="space-y-2">
-              <p className="text-sm text-red-300">{_copy("copy.9fddb94edef5", { defaultValue: "Transcription failed: " })}{transcript?.error}</p>
-              {canRetry && (
+              <p className="text-sm text-white/70">
+                {unreadableAudio(transcript?.error)
+                  ? _copy("copy.4c2ea0ddf64b", { defaultValue: "This video has no speech in it, so there is nothing to transcribe." })
+                  : _copy("copy.3129e320b599", { defaultValue: "We couldn't make a transcript for this video yet." })}
+              </p>
+              {canRetry && !unreadableAudio(transcript?.error) && (
                 <Button variant="secondary" className="rounded-xl" onClick={() => start.mutate()}>
                   <RefreshCw className="w-4 h-4 mr-2" />{_copy("copy.55de39f882a3", { defaultValue: " Try again" })}</Button>
               )}

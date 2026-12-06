@@ -1,4 +1,5 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { topicLabel } from '@/lib/topic-label';
 import { TranslationText } from '@/components/TranslationText';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -255,7 +256,7 @@ function CategoryFilterSection({
                 selectedCategory === cat.id ? activeFilterClass : INACTIVE_FILTER_CLASS
               )}
             >
-              {cat.name}
+              {topicLabel(cat.name, t)}
             </button>
           ))}
           {filtered.length === 0 && search.trim() && (

@@ -16,6 +16,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  * @module components/app/search/SearchFilterPanel
  */
 
+import { topicLabel } from '@/lib/topic-label';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import RefreshCw from "@/components/ui/cut-icons/refresh";
@@ -97,7 +98,7 @@ export function SearchFilterPanel({ filters, onChange, onReset }: SearchFilterPa
   const filteredCategories = useMemo(() => {
     const q = categorySearch.trim().toLowerCase();
     if (!q) return categories;
-    return categories.filter((cat) => cat.name.toLowerCase().includes(q));
+    return categories.filter((cat) => (cat.name.toLowerCase().includes(q) || topicLabel(cat.name, t).toLowerCase().includes(q)));
   }, [categories, categorySearch]);
 
   return (
@@ -136,7 +137,7 @@ export function SearchFilterPanel({ filters, onChange, onReset }: SearchFilterPa
             <GlassFilterRow
               items={[
                 { key: 'all', label: t('filters.all') },
-                ...filteredCategories.map((cat) => ({ key: cat.id, label: cat.name })),
+                ...filteredCategories.map((cat) => ({ key: cat.id, label: topicLabel(cat.name, t) })),
               ]}
               activeKey={filters.category ?? 'all'}
               onSelect={(key) => {
