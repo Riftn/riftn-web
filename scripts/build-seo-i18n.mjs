@@ -127,8 +127,9 @@ export function withSitemapAlternates(xml, table) {
     const indent = block[1];
     // The worker emits the full reciprocal cluster in HTML. For larger
     // clusters, list every URL here without repeating the links on each row.
+    // A row written on one line (<url><loc>…</loc></url>) gets its links too.
     const english = served.length > SITEMAP_ALTERNATE_LIMIT ? block[0] : block[0].replace(
-      /\n[ \t]*<\/url>$/,
+      /(?:\n[ \t]*)?<\/url>$/,
       () => '\n' + makeAlternateLinks(route, served, indent, loc) + '\n' + indent + '</url>',
     );
     const variants = served.map((l) =>
