@@ -17,7 +17,7 @@
 import { useCallback, useContext, useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { GripVertical } from 'lucide-react';
+import { Grip } from 'lucide-react';
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { AuthContext } from '@/contexts/AuthContext';
@@ -195,7 +195,7 @@ export function BadgeOrderSheet({ open, onOpenChange, address, username, badgeUr
                     <li key={id} {...itemProps(id)} data-badge-order-line className={cn('bo-row bo-row--line', lifted && 'bo-row--lifted')}>
                       <span className="bo-line-label">{t('badgeOrder.under', 'Under your name')}</span>
                       <span aria-hidden className="bo-line-rule" />
-                      <GripVertical aria-hidden className="bo-grip" />
+                      <Grip aria-hidden className="bo-grip" />
                     </li>
                   );
                 }
@@ -204,7 +204,7 @@ export function BadgeOrderSheet({ open, onOpenChange, address, username, badgeUr
                   <li key={id} {...itemProps(id)} data-badge-order-row={id} aria-label={label(badge)} className={cn('bo-row', lifted && 'bo-row--lifted')}>
                     <span aria-hidden className="bo-art">{art(badge)}</span>
                     <span className="bo-label">{label(badge)}</span>
-                    <GripVertical aria-hidden className="bo-grip" />
+                    <Grip aria-hidden className="bo-grip" />
                   </li>
                 );
               })}
