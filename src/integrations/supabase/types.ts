@@ -5276,11 +5276,36 @@ export type Database = {
           },
         ]
       }
+      feature_request_ship_dates: {
+        Row: {
+          request_id: string
+          shipped_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          request_id: string
+          shipped_at: string
+        }
+        Update: {
+          request_id?: string
+          shipped_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feature_request_ship_dates_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: true
+            referencedRelation: "feature_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       feature_request_votes: {
         Row: {
           created_at: string
           feature_request_id: string
           id: string
+          recast_at: string | null
           vote_type: number
           wallet_address: string
         }
@@ -5289,6 +5314,7 @@ export type Database = {
           created_at?: string
           feature_request_id: string
           id?: string
+          recast_at?: string | null
           vote_type: number
           wallet_address: string
         }
@@ -5296,6 +5322,7 @@ export type Database = {
           created_at?: string
           feature_request_id?: string
           id?: string
+          recast_at?: string | null
           vote_type?: number
           wallet_address?: string
         }
@@ -11051,6 +11078,19 @@ export type Database = {
         Returns: undefined
       }
       builder_openai_key: { Args: Record<PropertyKey, never>; Returns: string }
+      builder_request_activity: {
+        Args: { p_since: string }
+        Returns: {
+          author_wallet_address: string
+          created_at: string
+          id: string
+          period_votes: number
+          shipped_at: string
+          status: string
+          updated_at: string
+          vote_count: number
+        }[]
+      }
       bulk_insert_category_log: { Args: { entries: Json }; Returns: number }
       byok_delete: {
         Args: { p_provider: string; p_wallet: string }
