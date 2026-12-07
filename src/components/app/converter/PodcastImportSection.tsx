@@ -201,7 +201,9 @@ export function PodcastImportSection() {
                 }}
                 className="flex items-start gap-2 text-sm text-zinc-400 cursor-pointer select-none"
               >
-                <Checkbox checked={ownershipConfirmed} className={cn(CHECKBOX_CLASS, 'pointer-events-none')} />
+                <Checkbox checked={ownershipConfirmed} className={cn(CHECKBOX_CLASS, 'pointer-events-none')}
+                // Black box, white tick in every theme: Light's ink pass turned the tick black, so a ticked box read as a filled square.
+                data-keep-dark />
                 <span>{t('converter.ownership')}</span>
               </div>
 
@@ -269,6 +271,7 @@ function EpisodeRow({
         checked={checked || episode.alreadyImported}
         disabled={episode.alreadyImported}
         className={cn(CHECKBOX_CLASS, 'pointer-events-none mt-0.5')}
+        data-keep-dark
       />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm text-white">{episode.title}</p>

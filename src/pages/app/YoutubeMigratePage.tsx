@@ -653,6 +653,8 @@ export default function YoutubeMigratePage() {
                 checked={ownershipConfirmed}
                 disabled={stage === 'fetching'}
                 className={cn(CHECKBOX_CLASS, 'pointer-events-none')}
+                // Black box, white tick in every theme: Light's ink pass turned the tick black, so a ticked box read as a filled square.
+                data-keep-dark
               />
               <span>
                 {t('migrate.ownership')}
@@ -737,6 +739,7 @@ export default function YoutubeMigratePage() {
                         checked={checked}
                         disabled={v.alreadyImported}
                         className={cn(CHECKBOX_CLASS, 'pointer-events-none absolute top-2 left-2 shadow-lg')}
+        data-keep-dark
                       />
 
                       {duration && (
