@@ -543,49 +543,6 @@ const Dapp = () => {
             <PostingAllowanceChart />
           </div>
 
-          <div className="docs-glass p-6 rounded-lg mb-6">
-            <h3 className="text-xl font-semibold text-foreground mb-3 font-exo">{t('dapp.allowanceHowTitle')}</h3>
-            <p className="text-foreground/80 leading-relaxed font-exo">{t('dapp.allowanceHowDesc')}</p>
-          </div>
-
-          <div className="grid gap-6 md:grid-cols-3 mb-6">
-            <Card className="docs-glass">
-              <CardHeader>
-                <CardTitle className="text-foreground font-exo text-base flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-full bg-muted border border-border flex items-center justify-center text-xs font-semibold flex-shrink-0">1</span>
-                  {t('dapp.allowanceStep1Title')}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground font-exo leading-relaxed">{t('dapp.allowanceStep1')}</p>
-              </CardContent>
-            </Card>
-
-            <Card className="docs-glass">
-              <CardHeader>
-                <CardTitle className="text-foreground font-exo text-base flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-full bg-muted border border-border flex items-center justify-center text-xs font-semibold flex-shrink-0">2</span>
-                  {t('dapp.allowanceStep2Title')}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground font-exo leading-relaxed">{t('dapp.allowanceStep2')}</p>
-              </CardContent>
-            </Card>
-
-            <Card className="docs-glass">
-              <CardHeader>
-                <CardTitle className="text-foreground font-exo text-base flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-full bg-muted border border-border flex items-center justify-center text-xs font-semibold flex-shrink-0">3</span>
-                  {t('dapp.allowanceStep3Title')}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground font-exo leading-relaxed">{t('dapp.allowanceStep3')}</p>
-              </CardContent>
-            </Card>
-          </div>
-
           <div className="grid gap-6 md:grid-cols-2">
             <Card className="docs-glass">
               <CardHeader>
@@ -596,18 +553,13 @@ const Dapp = () => {
                   <li>• {t('dapp.allowanceCounts1')}</li>
                   <li>• {t('dapp.allowanceCounts2')}</li>
                   <li>• {t('dapp.allowanceCounts3')}</li>
-                  <li>• {t('dapp.allowanceCounts4')}</li>
                   <li>• {t('dapp.allowanceCounts5')}</li>
                 </ul>
               </CardContent>
             </Card>
 
             <Card className="docs-glass">
-              <CardHeader>
-                <CardTitle className="text-foreground font-exo">{t('dapp.allowanceUnpaidTitle')}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <p className="text-sm text-muted-foreground font-exo leading-relaxed">{t('dapp.allowanceUnpaidDesc')}</p>
+              <CardContent className="pt-6">
                 <p className="text-sm text-muted-foreground font-exo leading-relaxed">{t('dapp.allowanceBadgeNote')}</p>
               </CardContent>
             </Card>
