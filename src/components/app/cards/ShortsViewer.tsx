@@ -2211,6 +2211,10 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
                 : "shrink-0 h-full aspect-[9/16] w-auto max-w-[calc(100vw-8rem)] bg-zinc-900 rounded-none"
           )}
           // Comments get 75%: at half height the sheet held barely two comments.
+          // The player opens at its full height. Without `initial={false}` it
+          // grew from zero on every open, dragging the caption and spinner
+          // down the screen for a third of a second.
+          initial={false}
           animate={isMobile ? { height: showComments ? '25%' : '100%' } : undefined}
           transition={SMOOTH_TRANSITION}
           onPointerDownCapture={() => { holdOwnsGesture.current = false; }}
