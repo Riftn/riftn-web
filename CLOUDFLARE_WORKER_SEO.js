@@ -9337,5 +9337,20 @@ async function handleRequest(request, env, ctx) {
 }
 
 export default {
-  fetch: handleRequest,
+  async fetch(request, env, ctx) {
+    const response = await handleRequest(request, env, ctx);
+    if (!response.headers.get('content-type')?.toLowerCase().startsWith('text/html')) return response;
+    const url = new URL(request.url);
+    if (url.hostname !== 'riftn.com' || url.protocol !== 'https:') return response;
+    // Apply the same policy after cache hits and rendering. Embeds and relay
+    // responses have their own framing contracts.
+    if (embedRoute(url.pathname) || chatEmbedRoute(url.pathname) || url.pathname.startsWith('/_sb/')) return response;
+    const headers = new Headers(response.headers);
+    if (!headers.has('Strict-Transport-Security')) headers.set('Strict-Transport-Security', 'max-age=31536000');
+    if (!headers.has('Content-Security-Policy')) {
+      headers.set('Content-Security-Policy', "base-uri 'self'; object-src 'none'; frame-ancestors 'self'");
+      if (!headers.has('X-Frame-Options')) headers.set('X-Frame-Options', 'SAMEORIGIN');
+    }
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+  },
 };
