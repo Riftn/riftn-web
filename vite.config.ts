@@ -638,9 +638,11 @@ export default defineConfig(({ mode }) => ({
   ].filter(Boolean),
 
   resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
-    },
+    alias: [
+      { find: "@", replacement: path.resolve(__dirname, "./src") },
+      { find: /^react-dom$/, replacement: "react-dom/profiling" },
+      { find: /^react-dom\/client$/, replacement: "react-dom/profiling" },
+    ],
     dedupe: [
       "@web3auth/modal",
       "@web3auth/no-modal",
@@ -671,6 +673,7 @@ export default defineConfig(({ mode }) => ({
     pure: ['console.log', 'console.debug'],
   },
   build: {
+    minify: false,
     target: ['es2020', 'safari14'],
     // Gzip-size reporting over this many chunks exhausted the build heap.
     reportCompressedSize: false,
