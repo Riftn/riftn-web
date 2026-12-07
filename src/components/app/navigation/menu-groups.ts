@@ -54,7 +54,7 @@ export function favoritesGroup(items: readonly NavItem[], favoriteIds: readonly 
 export const MENU_UNGROUPED = new Set(['Home']);
 
 /**
- * Pages that are off by default: no tile in their group (and under More on
+ * Pages that are off by default: no tile in their group (and hidden on
  * the desktop rail) until the person adds them. They stay in Edit favorites,
  * the menu search, and the group they are moved to. NFT Market lives on the
  * Fractions page (its NFTs part), so it no longer needs a button of its own.
