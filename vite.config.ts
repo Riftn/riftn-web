@@ -731,6 +731,14 @@ export default defineConfig(({ mode }) => ({
     chunkSizeWarningLimit: 1500,
     rollupOptions: {
       output: {
+        // A stylesheet's name is fixed from its text before
+        // dropLegacyAnySelectorsPlugin trims it, so the day that step shipped
+        // the trimmed sheets kept the names of the untrimmed ones and the CDN,
+        // which holds /assets/* for a year, went on serving the old bytes.
+        // The suffix names the trimmed generation. Raise it whenever a build
+        // step starts changing stylesheet text after the name is taken.
+        assetFileNames: (asset: { names?: string[] }) =>
+          asset.names?.some((name) => name.endsWith('.css')) ? 'assets/[name]-[hash].s2[extname]' : 'assets/[name]-[hash][extname]',
         // Vite 8 bundles with Rolldown, which (unlike Rollup under Vite 5) does
         // not fold modules shared between the entry and lazy routes back into
         // the entry. Left on its own it split the boot path into ~280 chunks,
