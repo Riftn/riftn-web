@@ -248,8 +248,6 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
           event.preventDefault();
           if (canSend) { setSendError(''); setStep('review'); }
         }}>
-          <p className="text-xs leading-relaxed text-zinc-400">{t('appTokens.sendAbout')}</p>
-
           <div className="space-y-2">
             <label className="text-sm text-zinc-400" htmlFor="app-token-to">{t('appTokens.to')}</label>
             <Input
