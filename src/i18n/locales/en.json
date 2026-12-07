@@ -2752,6 +2752,9 @@
       "addFailed": "Could not add that song. Try again.",
       "fromDevice": "From my device",
       "fromRiftn": "From songs and music videos on Riftn",
+      "delete": "Delete playlist",
+      "deleteTitle": "Delete playlist?",
+      "deleteBody": "\"{{name}}\" will be removed from your profile. The songs and posts in it stay on Riftn.",
       "added": "Added",
       "add": "Add"
     }

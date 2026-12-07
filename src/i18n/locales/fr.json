@@ -2752,6 +2752,9 @@
       "addFailed": "Impossible d'ajouter ce titre. Réessayez.",
       "fromDevice": "Depuis mon appareil",
       "fromRiftn": "Depuis les titres et clips sur Riftn",
+      "delete": "Supprimer la playlist",
+      "deleteTitle": "Supprimer la playlist ?",
+      "deleteBody": "\"{{name}}\" sera retirée de ton profil. Les morceaux et posts restent sur Riftn.",
       "added": "Ajouté",
       "add": "Ajouter"
     }

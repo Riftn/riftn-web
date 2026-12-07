@@ -2941,6 +2941,9 @@
       "addFailed": "Kon dat nummer niet toevoegen. Probeer het opnieuw.",
       "fromDevice": "Vanaf mijn apparaat",
       "fromRiftn": "Uit nummers en muziekvideo's op Riftn",
+      "delete": "Afspeellijst verwijderen",
+      "deleteTitle": "Afspeellijst verwijderen?",
+      "deleteBody": "\"{{name}}\" wordt van je profiel gehaald. De nummers en posts blijven op Riftn.",
       "added": "Toegevoegd",
       "add": "Toevoegen"
     }

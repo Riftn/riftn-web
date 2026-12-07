@@ -27,6 +27,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { PlaylistSongPicker } from '@/components/app/profile/PlaylistSongPicker';
 import { toast } from 'sonner';
 import { CardHeader } from '@/components/app/cards/CardHeader';
@@ -1091,7 +1092,9 @@ function PlaylistPostsPanel({
   const { t } = useTranslation();
   const query = usePublicPlaylistItems(profileAddress, playlistId);
   // The owner can take a post out right here, not only from Saved.
-  const { removeFromFolderAsync } = useBookmarkFolders();
+  const { removeFromFolderAsync, deleteFolder, isDeleting } = useBookmarkFolders();
+  // Owner only, always behind a confirm: the playlist goes, its posts stay.
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [removing, setRemoving] = useState<number | null>(null);
   const removeItem = async (tokenId: number) => {
     setRemoving(tokenId);
@@ -1130,7 +1133,41 @@ function PlaylistPostsPanel({
             {t('bookmarks.playlist.itemsCount', { count: summary.itemCount })}
           </span>
         )}
+        {isOwnProfile && (
+          <button
+            type="button"
+            onClick={() => setConfirmDelete(true)}
+            disabled={isDeleting}
+            data-testid="playlist-delete"
+            className="shrink-0 p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 disabled:opacity-60"
+            aria-label={t('bookmarks.playlist.delete', { defaultValue: 'Delete playlist' })}
+            title={t('bookmarks.playlist.delete', { defaultValue: 'Delete playlist' })}
+          >
+            {isDeleting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+          </button>
+        )}
       </div>
+      {isOwnProfile && (
+        <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t('bookmarks.playlist.deleteTitle', { defaultValue: 'Delete playlist?' })}</AlertDialogTitle>
+              <AlertDialogDescription>
+                {t('bookmarks.playlist.deleteBody', { name, defaultValue: '"{{name}}" will be removed from your profile. The songs and posts in it stay on Riftn.' })}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{t('common.cancel', { defaultValue: 'Cancel' })}</AlertDialogCancel>
+              <AlertDialogAction
+                className="bg-red-600 text-white hover:bg-red-700"
+                onClick={() => deleteFolder(playlistId, { onSuccess: onBack })}
+              >
+                {t('common.delete', { defaultValue: 'Delete' })}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
 
       {isOwnProfile && query.isSuccess && <PlaylistAudioUpload key={playlistId} playlistId={playlistId} />}
       {/* Music to the corner player, videos one after another (lib/playlist-play). */}
