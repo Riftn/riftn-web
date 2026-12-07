@@ -80,6 +80,7 @@ const SearchRequestPrompt = lazy(() => import('./SearchRequestPrompt').then((m) 
 const LOGOUT_ITEM: NavItem = { icon: LogOut, label: "Log out", path: '', action: 'logout' };
 const SWITCH_ITEM: NavItem = { icon: SwitchAccounts, label: "Switch account", path: '', action: 'switch-account' };
 // Lazy for the same reason as in AppSidebar: @/lib/profiles reaches the wallet vault.
+const ColourfulRail = lazy(() => import('./ColourfulRail'));
 const MenuAccountSwitcher = lazy(() => import('./MenuAccountSwitcher').then((m) => ({ default: m.MenuAccountSwitcher })));
 
 /**
@@ -422,6 +423,8 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
     return set;
   }, [railHidden, homeRailId, offByDefaultRailIds]);
   const [railEditing, setRailEditing] = useState(false);
+  // Colourful swaps the expanded rail's rows for the group tabs and coloured tiles.
+  const colourfulRail = themeChoice === 'colourful' && !isCollapsed && !navQuery && !railEditing;
   const [railMoreOpen, setRailMoreOpen] = useState(false);
   // Ticks only make sense with labels to tick, so Edit ends when the rail folds.
   useEffect(() => { if (isCollapsed) setRailEditing(false); }, [isCollapsed]);
@@ -900,6 +903,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
             <div
               data-sidebar-active-indicator
               className={cn(
+                colourfulRail && 'lg:hidden',
                 "pointer-events-none absolute left-0 top-0 z-0 bg-gradient-to-br from-white/20 via-white/10 to-white/5 border border-white/30",
                 isLightTheme
                   ? "shadow-[0_2px_8px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.25),inset_0_-1px_0_rgba(255,255,255,0.06)]"
@@ -915,9 +919,22 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
           )}
           {/* Rows live one level in, so `space-y` never lands a stray margin on
               the absolutely-positioned glass above. */}
+          {colourfulRail && (
+            <div className="hidden lg:block">
+              <Suspense fallback={null}>
+                <ColourfulRail
+                  walletAddress={walletAddress}
+                  currentPath={location.pathname}
+                  notificationCount={totalNotifUnread}
+                  messageCount={messagesUnread}
+                />
+              </Suspense>
+            </div>
+          )}
           <div onClickCapture={onRailClickCapture} className={cn(
             "flex flex-col space-y-2 items-center",
-            !isCollapsed && "lg:space-y-[2px] lg:items-stretch"
+            !isCollapsed && "lg:space-y-[2px] lg:items-stretch",
+            colourfulRail && "lg:hidden"
           )}>
           {railRows.map((item) => renderRailRow(item))}
           {moreRailItems.length > 0 && (
