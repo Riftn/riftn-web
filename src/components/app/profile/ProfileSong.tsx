@@ -208,17 +208,16 @@ export function ProfileSongRow({ song, isOwn, autoStart = true }: { song: Song; 
           else start(false);
         }}
       >
-        {song.artwork
-          ? <img src={song.artwork} alt="" className="ps-art" loading="lazy" />
-          : <span className="ps-art"><Music2 className="h-4 w-4" /></span>}
+        {/* Compact at rest: just the name and a small play button. */}
+        <Music2 className="h-3.5 w-3.5 shrink-0 text-zinc-400" aria-hidden />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[14px] font-semibold text-white">{song.title}</span>
-          {song.artist && <span className="block truncate text-[12.5px] text-zinc-400">{song.artist}</span>}
+          <span className="block truncate text-[13.5px] font-semibold text-white">{song.title}</span>
         </span>
         {playing && <span className="ps-eq" aria-hidden><i /><i /><i /><i /></span>}
-        <span className="ps-btn" aria-hidden>{playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}</span>
+        <span className="ps-btn" aria-hidden>{playing ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}</span>
       </button>
-      <div className="ps-scrub">
+      {/* The bar shows only while the song plays, so the row stays small. */}
+      {(playing || dragAt != null) && <div className="ps-scrub">
         <input
           type="range"
           data-profile-song-bar
@@ -245,7 +244,7 @@ export function ProfileSongRow({ song, isOwn, autoStart = true }: { song: Song; 
           onPointerCancel={() => setDragAt(null)}
         />
         {shownAt != null && <span className="ps-time" data-profile-song-time>{clock(shownAt)}</span>}
-      </div>
+      </div>}
       <audio
         ref={ref}
         src={song.url}
