@@ -179,7 +179,9 @@ export function ActivityRow({
           {showItem ? (
             <>
               {' '}
-              {personFirst || ON_POST.has(e.verb) ? <>{t('fractions.feed.on', { defaultValue: 'on' })}{' '}</> : null}
+              {e.commentId
+                ? <>{t('fractions.feed.onComment', { defaultValue: 'for a comment on' })}{' '}</>
+                : personFirst || ON_POST.has(e.verb) ? <>{t('fractions.feed.on', { defaultValue: 'on' })}{' '}</> : null}
               <button type="button" onClick={() => open(e.item)} className="font-semibold text-white [@media(hover:hover)]:hover:underline">
                 {itemTitle(e.item, t)}
               </button>
