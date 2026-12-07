@@ -1,6 +1,6 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Heart, ShoppingBag } from "lucide-react";
+import { Heart } from "lucide-react";
 import Coins from "@/components/ui/cut-icons/coins";
 import Lock from "@/components/ui/cut-icons/privacy";
 import Sparkles from "@/components/ui/cut-icons/assistant";
@@ -16,7 +16,6 @@ const TokenOverview = () => {
     { icon: Lock, title: t('tokenOverview.useContentTitle'), desc: t('tokenOverview.useContentDesc') },
     { icon: Trophy, title: t('tokenOverview.useRewardsTitle'), desc: t('tokenOverview.useRewardsDesc') },
     { icon: Sparkles, title: t('tokenOverview.useAiTitle'), desc: t('tokenOverview.useAiDesc') },
-    { icon: ShoppingBag, title: t('tokenOverview.useCommerceTitle'), desc: t('tokenOverview.useCommerceDesc') },
     { icon: Coins, title: t('tokenGovernance.title'), desc: t('tokenGovernance.subtitleCurrent') },
   ];
 

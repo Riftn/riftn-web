@@ -10,7 +10,8 @@ const FAQ = () => {
   const { t: _copy } = _useCopy();
   const { t } = useLanguage();
 
-  const faqKeys = Array.from({ length: 30 }, (_, i) => i + 1);
+  // 16 (the Phygital marketplace) is retired: stores no longer exist.
+  const faqKeys = Array.from({ length: 30 }, (_, i) => i + 1).filter((i) => i !== 16);
 
   // The FAQPage markup for this route is emitted by the edge worker
   // (`faqJsonLd` in CLOUDFLARE_WORKER_SEO.js), not from here: react-helmet's
