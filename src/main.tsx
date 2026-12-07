@@ -7,6 +7,7 @@ import { seedDefaultFeedTab } from "./lib/feed-defaults";
 import { applyChatTextSize } from "./lib/chat-text-size";
 import { beginMobileBootWait } from "./lib/mobile-boot-cover";
 import { createRoot } from "react-dom/client";
+import { Profiler } from "react";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { isChunkLoadError, recoverFromChunkError } from "./lib/lazy-with-retry";
 import { registerServiceWorker } from "./lib/register-sw";
@@ -175,9 +176,14 @@ applyChatTextSize();
 
 const render = () => {
   createRoot(document.getElementById("root")!).render(
+    <Profiler id="root" onRender={(_id, phase, actual, _base, start, commit) => {
+      const w = window as unknown as { __commits?: unknown[] };
+      (w.__commits ||= []).push([phase, Math.round(actual), Math.round(start), Math.round(commit)]);
+    }}>
     <ErrorBoundary>
       <App />
     </ErrorBoundary>
+    </Profiler>
   );
 };
 const finishMobileBootWait = beginMobileBootWait();
