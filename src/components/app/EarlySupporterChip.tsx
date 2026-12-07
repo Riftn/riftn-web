@@ -130,7 +130,7 @@ export function EarlySupporterChip({ address, username, className }: EarlySuppor
   );
 }
 
-/** The badge itself: a glossy hammer inside a glowing gradient ring. */
+/** The badge itself: a glossy hammer inside a glowing gradient ring, no star (Requests 0b2d2acd). */
 export function EarlySupporterBadgeArt({ size }: { size: number }) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   return (
@@ -179,8 +179,6 @@ export function EarlySupporterBadgeArt({ size }: { size: number }) {
           </g>
         </g>
         <circle cx="12" cy="12" r="10.4" fill="none" stroke={`url(#${uid}r)`} strokeWidth="2" />
-        {/* The glint on the ring's top left, as in the poster's example. */}
-        <path d="M5.2 2.6 5.8 4.6 7.8 5.2 5.8 5.8 5.2 7.8 4.6 5.8 2.6 5.2 4.6 4.6Z" fill="#fff7d6" />
       </svg>
     </span>
   );
