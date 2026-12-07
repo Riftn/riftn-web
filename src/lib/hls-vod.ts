@@ -29,6 +29,7 @@
  */
 import type Hls from 'hls.js';
 import type { HlsConfig } from 'hls.js';
+import { cdnMediaUrl } from './media-cdn';
 
 type Engine = 'hlsjs' | 'native' | 'file';
 
@@ -181,7 +182,11 @@ export interface VideoSourceOptions {
  * the element already has is a no-op, so the hand-off pool can re-apply a
  * card's props without restarting the download.
  */
-export function setVideoSource(el: HTMLVideoElement, { src, hls, startLow = false, aspect }: VideoSourceOptions): void {
+export function setVideoSource(el: HTMLVideoElement, options: VideoSourceOptions): void {
+  const { startLow = false, aspect } = options;
+  // While the Spaces CDN is out of reach, files come from the bucket's direct address.
+  const src = cdnMediaUrl(options.src);
+  const hls = cdnMediaUrl(options.hls);
   const current = sessions.get(el);
   const ladder = isHlsUrl(hls) && !failedLadders.has(hls) ? hls : undefined;
   // Same post: keep what is running. A card whose copy of the post has no
