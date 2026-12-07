@@ -18,7 +18,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * attributes below, so a page never paints itself per theme.
  */
 
-import { Fragment, createContext, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type HTMLAttributes, type ReactNode } from 'react';
+import { Fragment, createContext, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Search, X } from 'lucide-react';
 import ArrowLeft from "@/components/ui/cut-icons/back";
@@ -27,6 +27,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useFeedSwallowClip } from '@/hooks/use-feed-swallow-clip';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
+import { TabBeam } from '@/components/app/page-kit/TabBeam';
+import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { GlassIndicator } from '@/components/app/feeds/GlassIndicator';
 import { useTabIndicator } from '@/hooks/use-tab-indicator';
 
@@ -365,7 +367,9 @@ export function PageTabs<T extends string>({
   className,
   size = 'md',
   beforeTabs,
+  pillUnderline = false,
   followSelection = false,
+  variant = 'chip',
 }: {
   tabs: PageTab<NoInfer<T>>[];
   value: T;
@@ -374,8 +378,11 @@ export function PageTabs<T extends string>({
   size?: 'sm' | 'md';
   /** Leading controls on the same row, before the category tabs. */
   beforeTabs?: ReactNode;
+  pillUnderline?: boolean;
   /** Keep the active pill visible and animate it when selection can change outside the tab row. */
   followSelection?: boolean;
+  /** Outside a pill: 'underline' marks the open tab with the glowing line (GlowTabs) instead of a filled chip. */
+  variant?: 'chip' | 'underline';
 }) {
   const inPill = useContext(PillContext);
   const layoutId = useId();
@@ -427,7 +434,11 @@ export function PageTabs<T extends string>({
         {beforeTabs ? <div data-kit-pill-before className="flex shrink-0 items-center [&_[data-kit-square]]:contents">{beforeTabs}</div> : null}
         <div ref={layerRef} className="relative min-w-0 flex-1 overflow-visible">
           <div className="pointer-events-none absolute inset-0">
+            {pillUnderline ? (
+              <TabBeam rect={rect} enableTransition={glide && !reduceMotion} />
+            ) : (
               <GlassIndicator rect={rect} borderRadius="0.75rem" layoutKey={`kit-pill-${layoutId}-${value}`} enableTransition={glide || (followSelection && !reduceMotion)} fixedHeightPx={35} variant="nav" />
+            )}
           </div>
           <div
             ref={scrollRef}
@@ -483,6 +494,27 @@ export function PageTabs<T extends string>({
           </div>
         </div>
       </div>
+    );
+  }
+  if (variant === 'underline') {
+    return (
+      <GlowTabs
+        className={className}
+        before={beforeTabs}
+        value={value}
+        onChange={onChange}
+        tabs={tabs.map((tab) => ({
+          id: tab.id,
+          hint: tab.hint,
+          label: (
+            <>
+              {tab.icon ? (typeof tab.icon === 'string' ? <ThemedIcon icon={tab.icon as IconKey} alt="" className="h-4 w-4 object-contain" /> : tab.icon) : null}
+              <span>{tab.label}</span>
+              {typeof tab.count === 'number' ? <span data-chat-tab-unread data-quiet>{formatCount(tab.count)}</span> : null}
+            </>
+          ),
+        }))}
+      />
     );
   }
   return (
@@ -636,21 +668,15 @@ export function PageEmpty({
 /** The main call to action: white on System, the theme colour elsewhere. */
 export function KitButton({
   children,
-  onClick,
   variant = 'primary',
-  disabled,
-  className,
   type = 'button',
-}: {
+  ...buttonProps
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
   children: ReactNode;
-  onClick?: () => void;
   variant?: 'primary' | 'quiet';
-  disabled?: boolean;
-  className?: string;
-  type?: 'button' | 'submit';
 }) {
   return (
-    <button type={type} data-kit-button={variant} onClick={onClick} disabled={disabled} className={className}>
+    <button {...buttonProps} type={type} data-kit-button={variant}>
       {children}
     </button>
   );

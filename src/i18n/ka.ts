@@ -1,5 +1,6 @@
 export const ka = {
   nav: {
+    playcoins: 'სათამაშო მონეტები',
     main: 'მთავარი მენიუ',
     home: 'მთავარი',
     overview: 'მიმოხილვა',

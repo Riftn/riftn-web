@@ -2,6 +2,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { tokenLabel } from '@/lib/token-label';
 import { fitIconInk } from '@/lib/optical-icon';
+import { useLocation } from 'react-router-dom';
 import { useState, useMemo, useRef, useCallback, useEffect, useLayoutEffect, lazy, Suspense } from 'react';
 import { SEOHead } from '@/components/SEOHead';
 import { getAiScrapingPreference } from '@/lib/ai-scraping';
@@ -13,6 +14,7 @@ import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { isReservedUsername } from '@/lib/reserved-usernames';
 import { UsernameReserve } from '@/components/app/profile/UsernameReserve';
 import { motion } from 'framer-motion';
+import { TabBeam } from '@/components/app/page-kit/TabBeam';
 import { useTabIndicator } from '@/hooks/use-tab-indicator';
 import { useFeedSwallowClip } from '@/hooks/use-feed-swallow-clip';
 import { FeedSwallowMotion } from '@/components/app/feeds/FeedSwallowMotion';
@@ -62,6 +64,7 @@ import { PageHeader } from '@/components/app/PageHeader';
 import { ProfileFollowButton } from '@/components/app/profile/ProfileFollowButton';
 import { UserAvatar } from '@/components/app/UserAvatar';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { PINNED_BADGE_SIZE } from '@/lib/badge-poster-bounds';
 import { StreamerBadge } from '@/components/app/live/StreamerBadge';
 import { POST_LOOK_EVENT, type PostLook } from '@/lib/post-menu';
 import { ProfilePostBgContext, ProfilePostBgArtContext, ProfilePostBgMapContext, PostBgPicker, usePostBgHold, type PostBgSave } from '@/components/app/profile/PostBackground';
@@ -80,38 +83,6 @@ const ProfileArrangeSheet = lazy(() => import('@/components/app/profile/ProfileA
 
 /** Tabs served by the creator's own /api/feed content query. */
 const CONTENT_BACKED_TABS: TabValue[] = ['home', 'posts', 'images', 'videos', 'articles'];
-
-/**
- * The profile tabs' selected mark: a short glowing line under the active tab
- * ("Beam"), in place of the glass box other tab rows use. It takes the tab's
- * own text colour, so every theme's ink (white on dark, near-black on light)
- * carries through. Light surfaces use a softer shadow.
- */
-function ProfileTabBeam({ rect, enableTransition }: {
-  rect: { x: number; y: number; width: number; height: number; ready: boolean };
-  enableTransition: boolean;
-}) {
-  if (!rect.ready) return null;
-  const width = Math.max(16, Math.round(rect.width * 0.4));
-  return (
-    <div
-      aria-hidden
-      data-profile-tab-beam
-      className="pointer-events-none absolute left-0 top-0 z-20 text-white [html[data-theme=light]_&]:[--profile-tab-glow:color-mix(in_srgb,currentColor_31%,transparent)] [html[data-system-tone=light]_&]:[--profile-tab-glow:color-mix(in_srgb,currentColor_31%,transparent)]"
-      style={{
-        width,
-        height: 3,
-        borderRadius: 3,
-        background: 'currentColor',
-        boxShadow: '0 0 10px var(--profile-tab-glow, currentColor), 0 0 2px var(--profile-tab-glow, currentColor)',
-        transform: `translate(${rect.x + (rect.width - width) / 2}px, ${rect.y + rect.height - 4}px)`,
-        transition: enableTransition
-          ? 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), width 0.4s cubic-bezier(0.16, 1, 0.3, 1)'
-          : 'none',
-      }}
-    />
-  );
-}
 
 function PinnedPostItem({ pin }: { pin: any }) {
   const { t: _copy } = _useCopy();
@@ -220,7 +191,13 @@ export default function ProfilePage() {
   const { t } = useTranslation();
   const { theme } = useAppTheme();
   // UI-only state managed in orchestrator
-  const [activeTab, setActiveTab] = useState<TabValue>('home');
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  const linkedPlaylist = params.get('playlist');
+  const requestedTab = linkedPlaylist ? 'playlists' : params.get('tab');
+  const [activeTab, setActiveTab] = useState<TabValue>(() =>
+    isProfileTabValue(requestedTab) ? requestedTab : 'home'
+  );
   const tabContentRef = useRef<HTMLDivElement>(null);
   const [tabContentMinHeight, setTabContentMinHeight] = useState(0);
   const nextTabScroll = useRef<number | null>(null);
@@ -277,7 +254,7 @@ export default function ProfilePage() {
   // Land on the tab the profile owner chose to show first. Applied once per
   // profile (keyed by wallet address) so a visitor's own tab clicks afterwards
   // aren't clobbered, and navigating to a different profile re-applies theirs.
-  const appliedDefaultTabFor = useRef<string | null>(null);
+  const appliedDefaultTabFor = useRef<{ owner: string; entry: string } | null>(null);
   const profileKey = data.apiProfile?.walletAddress || null;
 
   const { defaultProfileView, readerProfileView, updateSettings } = usePrivacySettings({
@@ -440,22 +417,22 @@ export default function ProfilePage() {
     }
   }, [profileKey, articleTile, data.apiProfile?.customs, queryClient, t]);
   useEffect(() => {
-    if (!profileKey || appliedDefaultTabFor.current === profileKey) return;
-    appliedDefaultTabFor.current = profileKey;
-    setTabContentMinHeight(0);
-    // ?tab= wins over the saved default: it is only ever set by something that
-    // sent the user here to do one specific thing (the composer's Subscribers
-    // row pointing at plan creation), and landing them on Home instead makes
-    // that link a dead end.
-    const requestedTab = new URLSearchParams(window.location.search).get('tab');
+    if (!profileKey) return;
+    const previous = appliedDefaultTabFor.current;
+    const sameProfile = previous?.owner === profileKey;
+    if (sameProfile && previous.entry === location.key) return;
+    appliedDefaultTabFor.current = { owner: profileKey, entry: location.key };
     if (requestedTab && isProfileTabValue(requestedTab)) {
+      if (!linkedPlaylist) setTabContentMinHeight(0);
       setActiveTab(requestedTab);
       return;
     }
+    if (sameProfile) return;
+    setTabContentMinHeight(0);
     setActiveTab(parseDefaultProfileTab(
       (data.apiProfile?.customs as Record<string, unknown> | undefined)?.defaultProfileTab
     ));
-  }, [profileKey, data.apiProfile?.customs]);
+  }, [profileKey, requestedTab, linkedPlaylist, location.key, data.apiProfile?.customs]);
 
 
   // Swallow the tab content at the sticky tabs bento's upper rim, exactly
@@ -531,6 +508,20 @@ export default function ProfilePage() {
       window.scrollTo({ top: target, behavior: 'instant' });
     }
   }, [activeTab]);
+
+  useLayoutEffect(() => {
+    if (!linkedPlaylist || activeTab !== 'playlists' || holdForReveal || !profileKey) return;
+    const content = tabContentRef.current;
+    const rail = profileTabsRef.current;
+    if (!content || !rail) return;
+    const offset = rail.offsetHeight + PROFILE_TABS_STICKY_TOP;
+    setTabContentMinHeight(Math.max(0, window.innerHeight - offset));
+    const frame = requestAnimationFrame(() => {
+      const top = content.getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [linkedPlaylist, activeTab, holdForReveal, profileKey, location.key]);
 
   const { layerRef: tabsIndicatorLayerRef, setRef: setTabRef, rect: tabIndicator, onScroll: handleTabsScroll } = useTabIndicator(activeTab, isTabsStuck);
   const { ref: tabsFadeRef, style: tabsFadeStyle } = useScrollFadeMask<HTMLDivElement>();
@@ -885,10 +876,10 @@ return () => rail.removeEventListener('wheel', onWheel);
             {!data.isViewingOwnProfile && <div className="flex shrink-0 items-center gap-2 pr-1" title={`${data.profile.name} ${data.profile.handle}`}>
               <UserAvatar name={data.profile.name} handle={data.profile.handle} avatarUrl={data.profile.avatarUrl} size="sm" />
               <div className="hidden min-w-0 max-w-24 md:block">
-                <div className="flex items-baseline gap-1 text-xs sm:text-sm font-bold leading-tight text-white">
+                <div className="flex items-center gap-1 text-xs sm:text-sm font-bold leading-tight text-white">
                   <p className="min-w-0 truncate">{data.profile.name}</p>
-                  <BadgeIcon src={data.badgeUrl} className="w-[1em] h-[1em]" />
-                  <StreamerBadge address={data.profile.walletAddress} />
+                  <BadgeIcon src={data.badgeUrl} artworkSize={PINNED_BADGE_SIZE} />
+                  <StreamerBadge address={data.profile.walletAddress} artworkSize={PINNED_BADGE_SIZE} />
                 </div>
                 <p className="truncate text-[10px] sm:text-xs leading-tight text-zinc-400">{data.profile.handle}</p>
               </div>
@@ -896,7 +887,7 @@ return () => rail.removeEventListener('wheel', onWheel);
           </>}
           <div className="relative min-w-0 flex-1 overflow-hidden rounded-xl">
           <div ref={tabsIndicatorLayerRef} className="relative overflow-visible">
-            <ProfileTabBeam rect={profileDragDisplayRect} enableTransition={!isProfileDragging && tabTransition} />
+            <TabBeam rect={profileDragDisplayRect} enableTransition={!isProfileDragging && tabTransition} />
             {/* Drag handle overlay */}
             {profileDragDisplayRect.ready && (
               <div
@@ -941,7 +932,7 @@ return () => rail.removeEventListener('wheel', onWheel);
                       isTabsStuck ? 'shrink-0 w-14 h-11' : 'flex-1 min-w-14 h-11',
                     )}
                   >
-                    <tab.icon data-tab-glyph className="w-[22px] h-[22px] relative z-10" />
+                    <tab.icon data-tab-glyph className="relative z-10 size-7 shrink-0" />
                     <span className="text-[11px] leading-tight font-medium relative z-10">{tab.count ?? '\u00a0'}</span>
                   </button>
                 );

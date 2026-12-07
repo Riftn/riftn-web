@@ -1,3 +1,4 @@
+import { ppvTokenLabel } from '@/lib/token-label';
 /**
  * One NFT tile in the market grid: the art, its name, and the price when it
  * is listed. Square art so a row of mixed collections lines up.
@@ -30,7 +31,8 @@ export function NftArt({ src, fallback, postTokenId, alt, className }: {
   const walletAddress = useContext(AuthContext)?.walletAddress;
   const [failed, setFailed] = useState<string[]>([]);
   const canLoad = (url: string | null | undefined): url is string =>
-    !!url && !failed.includes(url) && !(postTokenId && /^https?:\/\/api\.dehub\.io\/undefined$/i.test(url));
+    // A missing path joined onto a host ("…/undefined") is a broken picture, never art.
+    !!url && !failed.includes(url) && !/\/(undefined|null)$/i.test(url);
   const withOriginal = (url: string | null | undefined) => [url, url ? cdnImageSource(url) : undefined];
   const snapshot = [...withOriginal(src), ...withOriginal(fallback)].find(canLoad);
   const { data: postArtwork } = useQuery({
@@ -141,7 +143,7 @@ export function NftCard({
             <span className="truncate text-[11.5px] font-semibold leading-tight">{label}</span>
             {price ? (
               <span className="truncate text-[11px] font-bold tabular-nums leading-tight" style={{ color: '#fff' }}>
-                {formatPrice(price.amount, price.decimals)} {price.symbol}
+                {formatPrice(price.amount, price.decimals)} {ppvTokenLabel(price.symbol)}
               </span>
             ) : priceLabel ? (
               <span className="truncate text-[10.5px] leading-tight" style={{ color: 'rgba(255,255,255,0.7)' }}>{priceLabel}</span>
@@ -155,7 +157,7 @@ export function NftCard({
         {price ? (
           <p className="mt-0.5 text-[13px] tabular-nums text-white">
             {priceLabel ? <span className="mr-1 text-[11px] text-zinc-500">{priceLabel}</span> : null}
-            {formatPrice(price.amount, price.decimals)} <span className="text-zinc-400">{price.symbol}</span>
+            {formatPrice(price.amount, price.decimals)} <span className="text-zinc-400">{ppvTokenLabel(price.symbol)}</span>
           </p>
         ) : null}
       </div>}

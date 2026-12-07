@@ -16,4 +16,9 @@ describe('cutFromText', () => {
     expect(cutFromText('Hi\nhttps://riftn.com/x\nBye', ['https://riftn.com/x'])).toBe('Hi\nBye');
     expect(cutFromText('Hi\n\nhttps://riftn.com/x', ['https://riftn.com/x'])).toBe('Hi');
   });
+
+  it('preserves a visible address alongside its card while stripping a bare duplicate', () => {
+    const link = 'https://riftn.com/posts/1';
+    expect(cutFromText(`Read <${link}> here ${link}`, [link])).toBe(`Read <${link}> here`);
+  });
 });

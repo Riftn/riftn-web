@@ -1,4 +1,5 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { FullscreenImageViewerLazy } from '@/components/app/cards/FullscreenImageViewerLazy';
 import { FeedSwallowMotion } from '@/components/app/feeds/FeedSwallowMotion';
 import { useTranslation as _useCopy } from 'react-i18next';
 import i18n from '@/i18n';
@@ -39,6 +40,7 @@ import FullscreenIcon from "@/components/ui/cut-icons/fullscreen";
 import PrivateIcon from "@/components/ui/cut-icons/privacy";
 import { Switch } from '@/components/ui/switch';
 import { ImageMarkupDialog } from '@/components/app/features/ImageMarkupDialog';
+import { usePromptExpansion } from '@/hooks/use-prompt-expansion';
 import { HoldToTalkButton } from '@/components/app/features/HoldToTalkButton';
 import { RequestStatusRow } from '@/components/app/features/RequestStatusRow';
 
@@ -154,7 +156,7 @@ const ATTACHMENT_GRID_WIDTH = 640;
  * capped at) until `onLoad` also stops every card below it jumping down the
  * page as attachments arrive.
  */
-function LazyAttachmentImage({ url }: { url: string }) {
+function LazyAttachmentImage({ url, onOpen }: { url: string; onOpen: () => void }) {
   const { t: _copy } = _useCopy();
   const [loaded, setLoaded] = useState(false);
   // The box is 16rem tall at most, so a list-sized copy is plenty; the
@@ -162,7 +164,7 @@ function LazyAttachmentImage({ url }: { url: string }) {
   const [useOriginal, setUseOriginal] = useState(false);
   const sized = useOriginal ? url : storageImage(url, ATTACHMENT_LIST_WIDTH);
   return (
-    <div className={cn('relative w-full', !loaded && 'h-64 animate-pulse bg-white/[0.04]')}>
+    <button type="button" onClick={onOpen} className={cn('relative block w-full cursor-zoom-in', !loaded && 'h-64 animate-pulse bg-white/[0.04]')}>
       <img
         src={sized}
         alt={_copy("copy.040d2b3689dd", { defaultValue: "Attachment" })}
@@ -176,7 +178,7 @@ function LazyAttachmentImage({ url }: { url: string }) {
           loaded ? 'opacity-100' : 'absolute inset-0 h-full opacity-0'
         )}
       />
-    </div>
+    </button>
   );
 }
 
@@ -215,8 +217,20 @@ function FeatureVideo({ url, className }: { url: string; className: string }) {
 
 function FeatureAttachments({ feature }: { feature: FeatureRequest }) {
   const { t: _copy } = _useCopy();
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const urls = featureAttachments(feature);
   if (urls.length === 0) return null;
+
+  const images = urls.filter(url => !isVideoAttachment(url));
+  const activeIndex = selectedImage === null ? -1 : images.indexOf(selectedImage);
+  const viewer = (
+    <FullscreenImageViewerLazy
+      images={images}
+      initialIndex={Math.max(0, activeIndex)}
+      isOpen={activeIndex >= 0}
+      onClose={() => setSelectedImage(null)}
+    />
+  );
 
   if (urls.length === 1) {
     const url = urls[0];
@@ -225,8 +239,9 @@ function FeatureAttachments({ feature }: { feature: FeatureRequest }) {
         {isVideoAttachment(url) ? (
           <FeatureVideo url={url} className="w-full max-h-64 object-contain bg-black" />
         ) : (
-          <LazyAttachmentImage url={url} />
+          <LazyAttachmentImage url={url} onOpen={() => setSelectedImage(url)} />
         )}
+        {viewer}
       </div>
     );
   }
@@ -238,7 +253,7 @@ function FeatureAttachments({ feature }: { feature: FeatureRequest }) {
           {isVideoAttachment(url) ? (
             <FeatureVideo url={url} className="w-full h-full object-cover" />
           ) : (
-            <a href={url} target="_blank" rel="noopener noreferrer" className="block w-full h-full">
+            <button type="button" onClick={() => setSelectedImage(url)} className="block w-full h-full cursor-zoom-in">
               <img
                 src={storageImage(url, ATTACHMENT_GRID_WIDTH)}
                 onError={(e) => { if (e.currentTarget.src !== url) e.currentTarget.src = url; }}
@@ -246,10 +261,11 @@ function FeatureAttachments({ feature }: { feature: FeatureRequest }) {
                 className="w-full h-full object-cover"
                 loading="lazy"
               />
-            </a>
+            </button>
           )}
         </div>
       ))}
+      {viewer}
     </div>
   );
 }
@@ -261,6 +277,8 @@ function formatTimeAgo(dateStr: string): string {
 // ──────────────────────────────────────────────────
 // Feature Card Component (PostCard-style UI)
 // ──────────────────────────────────────────────────
+const MOVED_STATUSES = new Set<string>(['shipped', 'completed', 'in_progress']);
+
 function FeatureCard({
   feature,
   authorDisplayName,
@@ -441,7 +459,9 @@ function FeatureCard({
           creatorId={feature.author_wallet_address}
           creatorUsername={feature.author_username || undefined}
           badgeLookupId={feature.author_username || feature.author_wallet_address}
-          timestamp={formatTimeAgo(feature.created_at)}
+          // Queued and Shipped are listed by when they moved, so the header
+          // shows that time; the posting date stays in the footer.
+          timestamp={formatTimeAgo(MOVED_STATUSES.has(feature.status) ? feature.updated_at || feature.created_at : feature.created_at)}
         />
         {(isAuthor || canSetStatus) && (
           <div className="relative shrink-0" ref={menuRef}>
@@ -787,6 +807,7 @@ function PromptComposer({ initialCategory, focusRequest, onPosted }: { initialCa
   const previewsRef = useRef(attachments);
   previewsRef.current = attachments;
   const submitMutation = useSubmitFeatureRequest();
+  const expansion = usePromptExpansion(description, setDescription, () => setError(t('conversation.coach.rewriteFailed')));
   const draft = useFormDraft('feature-request', { title, description, deviceDetails }, (saved) => {
     if (saved.title !== undefined) setTitle(saved.title);
     if (saved.description !== undefined) setDescription(saved.description);
@@ -842,7 +863,7 @@ function PromptComposer({ initialCategory, focusRequest, onPosted }: { initialCa
     });
   };
   const handleSubmit = () => {
-    if (!description.trim() || submitMutation.isPending) return;
+    if (!description.trim() || submitMutation.isPending || expansion.busy) return;
     if (!isAuthenticated) { openLoginModal(); return; }
     const prompt = description.trim();
     const result = featureSchema().safeParse({
@@ -868,7 +889,7 @@ function PromptComposer({ initialCategory, focusRequest, onPosted }: { initialCa
   };
 
   return (
-    <section data-page-bento data-feature-composer className="rounded-2xl bg-zinc-900 p-4 sm:p-6 mb-3"
+    <section data-page-bento data-feature-composer data-drop-attach className="rounded-2xl bg-zinc-900 p-4 sm:p-6 mb-3"
       onDragOver={e => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDragging(true); } }}
       onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false); }}
       onDrop={e => { e.preventDefault(); setDragging(false); addFiles(Array.from(e.dataTransfer.files)); }}>
@@ -888,6 +909,17 @@ function PromptComposer({ initialCategory, focusRequest, onPosted }: { initialCa
           onKeyDown={e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); handleSubmit(); } }}
           onPaste={e => { const files = Array.from(e.clipboardData.files); if (files.length) { e.preventDefault(); addFiles(files); } }}
           className="w-full bg-transparent text-white placeholder:text-zinc-500 text-sm leading-relaxed resize-y min-h-24 max-h-80 overflow-y-auto overscroll-y-contain outline-none disabled:opacity-60" />
+        {description.trim() && (
+          <Button type="button" variant="ghost" size="sm" className="px-1" disabled={submitMutation.isPending || expansion.busy}
+            onClick={() => {
+              if (!isAuthenticated) { openLoginModal(); return; }
+              setError('');
+              void expansion.toggle();
+            }}>
+            {expansion.busy ? <Loader2 className="w-4 h-4 animate-spin" /> : !expansion.canUndo && <Sparkles className="w-4 h-4" />}
+            {expansion.canUndo ? t('common.undo', 'Undo') : t('calls.expand', 'Expand')}
+          </Button>
+        )}
         {attachments.length > 0 && <div className="flex gap-2 overflow-x-auto py-2">
           {attachments.map((attachment, index) => <div key={attachment.preview} className="relative shrink-0 w-28">
             <div className="h-20 rounded-lg overflow-hidden border border-white/15 bg-black/20">
@@ -921,7 +953,7 @@ function PromptComposer({ initialCategory, focusRequest, onPosted }: { initialCa
             <PrivateIcon className="h-4 w-4" />
             {t('features.private.switch', 'Private')}
           </label>
-          <Button type="button" variant="glass" className="ml-auto" disabled={!description.trim() || submitMutation.isPending} onClick={handleSubmit}>
+          <Button type="button" variant="glass" className="ml-auto" disabled={!description.trim() || submitMutation.isPending || expansion.busy} onClick={handleSubmit}>
             {submitMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
             {t('features.promptPost', 'Post prompt')}
           </Button>
@@ -1174,11 +1206,6 @@ export default function FeaturesPage() {
   const features = useMemo(() => withoutFocused(allFeatures), [allFeatures, withoutFocused]);
   // Private requests sit in their own section on Requests, never in the lists
   // (row-level security keeps them out of every public read).
-  const privateRequests = useMemo(
-    () => withoutFocused(privateData).filter((row) => !authorWallet || row.author_wallet_address.toLowerCase() === authorWallet.toLowerCase()),
-    [privateData, withoutFocused, authorWallet],
-  );
-
   // Shipped and Shipping arrive as whole arrays rather than a paged query, so
   // the search box and category chips have to filter them here. Wiring the term
   // into those queries instead would buy nothing -- the rows are already in
@@ -1206,6 +1233,11 @@ export default function FeaturesPage() {
       : rows,
     [sort],
   );
+  const privateRequests = useMemo(
+    () => sortRows(withoutFocused(privateData).filter(row =>
+      (!authorWallet || row.author_wallet_address.toLowerCase() === authorWallet.toLowerCase()) && matchesFilters(row))),
+    [privateData, withoutFocused, authorWallet, matchesFilters, sortRows],
+  );
   const visibleInProgress = useMemo(
     () => sortRows(withoutFocused(inProgressFeatures).filter(matchesFilters)),
     [inProgressFeatures, withoutFocused, matchesFilters, sortRows],
@@ -1219,8 +1251,8 @@ export default function FeaturesPage() {
     });
   }, [showNotFeasible]);
   const visibleNotFeasible = useMemo(
-    () => withoutFocused(notFeasibleFeatures).filter(matchesFilters),
-    [notFeasibleFeatures, withoutFocused, matchesFilters],
+    () => sortRows(withoutFocused(notFeasibleFeatures).filter(matchesFilters)),
+    [notFeasibleFeatures, withoutFocused, matchesFilters, sortRows],
   );
   const notFeasibleCount = notFeasibleFeatures?.length ?? 0;
   const visibleShipped = useMemo(
@@ -1237,6 +1269,7 @@ export default function FeaturesPage() {
     : activeTab === 'shipped' ? renderedShipped
       : activeTab === 'shipping' ? visibleInProgress : features;
   const authorWallets = visibleRequests.map((feature) => feature.author_wallet_address);
+  if (activeTab === 'requests' && !showNotFeasible) authorWallets.push(...privateRequests.map(row => row.author_wallet_address));
   if (focusedId && focusedRequest) authorWallets.push(focusedRequest.author_wallet_address);
   const authorProfiles = useWalletProfiles(authorWallets);
   const showMoreShipped = useCallback(() => setShippedLimit((limit) => limit + SHIPPED_PAGE_SIZE), []);
@@ -1488,7 +1521,7 @@ export default function FeaturesPage() {
 <div ref={contentRef} className="px-2 sm:px-3 pt-2 pb-3">
 <FeedSwallowMotion>
       <div hidden={activeTab !== 'requests' || showNotFeasible}>
-        <PromptComposer initialCategory={initialCategory} focusRequest={composerFocus} onPosted={() => { setCategory('all'); setSearchInput(''); setSort('newest'); }} />
+        <PromptComposer initialCategory={initialCategory} focusRequest={composerFocus} onPosted={() => { setPerson(null); setCategory('all'); setSearchInput(''); setSort('newest'); }} />
         {!isFiltering && <TopBuildersCard compact />}
         {privateRequests.length > 0 && (
           <section data-private-requests aria-label={t('features.private.sectionTitle', 'Private')} className="mb-3 space-y-3">
@@ -1534,7 +1567,7 @@ export default function FeaturesPage() {
             <FeatureSkeletons />
           ) : isErrorNotFeasible ? (
             <RequestLoadError retry={() => refetchNotFeasible()} />
-          ) : visibleNotFeasible.length > 0 ? (
+          ) : visibleNotFeasible.length > 0 || focusedId ? (
             <div className="space-y-3">
               {visibleNotFeasible.map((feature) => (
                 <SharedTranslationProvider key={feature.id}>
@@ -1568,7 +1601,7 @@ export default function FeaturesPage() {
             <FeatureSkeletons />
           ) : isError ? (
             <RequestLoadError retry={() => refetch()} />
-          ) : features.length > 0 ? (
+          ) : features.length > 0 || privateRequests.length > 0 || focusedId || hasNextPage ? (
             <div className="space-y-3">
               {features.map((feature) => (
                 <SharedTranslationProvider key={feature.id}>
@@ -1615,7 +1648,7 @@ export default function FeaturesPage() {
             <FeatureSkeletons />
           ) : isErrorInProgress ? (
             <RequestLoadError retry={() => refetchInProgress()} />
-          ) : visibleInProgress.length > 0 ? (
+          ) : visibleInProgress.length > 0 || focusedId ? (
             <div className="space-y-3">
               {visibleInProgress.map((feature) => (
                 <SharedTranslationProvider key={feature.id}>
@@ -1651,7 +1684,7 @@ export default function FeaturesPage() {
             <FeatureSkeletons />
           ) : isShippedLoadError ? (
             <RequestLoadError retry={() => refetchShipped()} />
-          ) : visibleShipped.length > 0 ? (
+          ) : visibleShipped.length > 0 || focusedId ? (
             <div className="space-y-3">
               {renderedShipped.map((feature) => (
                 <SharedTranslationProvider key={feature.id}>

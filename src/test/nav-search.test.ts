@@ -290,3 +290,11 @@ describe('menu search — the joins nothing else checks', () => {
     }
   });
 });
+
+describe('menu search: Turkish and other-language Live TV', () => {
+  const english = (_key: string, fallback: string) => fallback;
+  it.each(['canlı tv', 'canli tv', 'Canlı TV', 'televizyon', 'tv en vivo'])('"%s" finds Live TV in an English menu', (q) => {
+    const rows = filterNavItems(NAV_ITEMS, q, english);
+    expect(rows.map(r => r.label)).toContain('Live TV');
+  });
+});

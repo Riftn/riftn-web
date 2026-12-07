@@ -45,22 +45,6 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-story-shelf] {
 }
 [data-story-shelf]::-webkit-scrollbar { display: none; }
 
-[data-activity-restore] { margin-block: 6px; }
-[data-activity-restore] button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding-inline: 12px;
-  border: 1px solid hsl(var(--border));
-  border-radius: 999px;
-  color: hsl(var(--foreground));
-  font-size: 13px;
-  font-weight: 600;
-}
-[data-activity-restore] button:hover { background: hsl(var(--accent)); }
-[data-activity-restore] button:focus-visible { outline: 2px solid hsl(var(--ring)); }
-
 /* Slim pills: Create is an outlined + key, then one pill per live or person
    (face, name, one line). Pills share the row's width, so 1 to 3 up never
    leave empty space; with just 1 up the pill also shows who is watching or
@@ -172,6 +156,9 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-story-tile] {
 
 /* The visible key matches the profile ring inside a full-height tap target. */
 [data-story-tile][data-kind='create'] {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   --st-ring-size: calc(var(--st-avatar-size) + 2 * var(--st-ring-spread));
   flex: 0 0 auto;
   width: max(44px, var(--st-ring-size));
@@ -190,6 +177,23 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-story-tile] {
   border-radius: calc(var(--st-avatar-radius) + var(--st-ring-spread));
   box-shadow: inset 0 0 0 var(--st-ring-width) var(--st-ring);
 }
+[data-story-tile][data-kind='create'] [data-create-key][data-today-art] {
+  position: relative;
+  overflow: hidden;
+  background: #101c38 center / cover no-repeat;
+  color: white;
+  box-shadow: none;
+}
+[data-create-key][data-today-art]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.26);
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 var(--st-ring-width) rgb(255 255 255 / 0.2);
+  pointer-events: none;
+}
+[data-create-key][data-today-art] svg { position: relative; z-index: 1; }
 [data-story-tile][data-kind='create'] [data-create-key] svg { width: 16px; height: 16px; transition: transform 200ms cubic-bezier(0.25, 0.8, 0.25, 1); }
 [data-story-tile][data-kind='create'][aria-expanded='true'] [data-create-key] svg { transform: rotate(45deg); }
 [data-story-tile][data-kind='create'] [data-create-label] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -1031,21 +1035,18 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-story-viewer], [d
    boxes), theme glass on canvas themes. + opens the create menu: a sheet
    from the bottom on phones, a menu under the + on desktop. */
 [data-create-ask] {
-  --ask-line: rgb(255 255 255 / 0.14);
   --ask-fill: transparent;
-  --ask-press: rgb(255 255 255 / 0.08);
+  --ask-line: rgb(255 255 255 / 0.14);
   margin: 2px 0 12px;
 }
 [data-ask-layer] {
   --ask-line: rgb(255 255 255 / 0.12);
-  --ask-press: rgb(255 255 255 / 0.06);
   --ask-sheet: rgb(20 20 24 / 0.78);
   --ask-scrim: rgb(0 0 0 / 0.45);
   --ask-shadow: 0 18px 50px rgb(0 0 0 / 0.45);
 }
 html:is([data-theme='light'], [data-system-tone='light']) :is([data-create-ask], [data-ask-layer]) {
   --ask-line: rgb(11 11 13 / 0.12);
-  --ask-press: rgb(11 11 13 / 0.05);
   --ask-sheet: rgb(255 255 255 / 0.92);
   --ask-scrim: rgb(11 11 13 / 0.2);
   --ask-shadow: 0 18px 50px rgb(11 11 13 / 0.14);
@@ -1057,32 +1058,64 @@ html:is([data-theme='light'], [data-system-tone='light']) :is([data-create-ask],
 }
 [data-create-ask] button,
 [data-ask-layer] button { -webkit-tap-highlight-color: transparent; }
+[data-ask-bar]:not([data-today-art]) {
+  background: var(--ask-fill);
+  color: var(--st-ink);
+  border-color: var(--ask-line);
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+[data-ask-bar]:not([data-today-art]) > [data-ask-prompt] { color: var(--st-sub); }
+[data-ask-bar][data-today-art],
+[data-today-choice] {
+  background: #101c38 center / cover no-repeat;
+  color: white;
+  border-radius: 12px;
+  overflow: hidden;
+}
 [data-ask-bar] {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 2px;
   height: 48px;
-  padding: 0 6px 0 4px;
-  border: 1px solid var(--ask-line);
   border-radius: 12px;
-  background: var(--ask-fill);
-  backdrop-filter: blur(18px) saturate(1.4);
-  color: var(--st-ink);
+  padding: 0 6px 0 4px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
-[data-ask-bar] > button { position: relative; flex: none; }
-[data-ask-bar] > button::after {
-  content: '';
+[data-today-motion],
+[data-today-motion] > img {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
-  background: var(--ask-press);
-  opacity: 0;
-  transition: opacity 160ms ease;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   pointer-events: none;
 }
-[data-ask-bar] > button:active::after { opacity: 1; }
+[data-today-choice] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  min-height: 48px;
+  font-size: 14px;
+  font-weight: 600;
+}
+[data-today-choice][aria-pressed='true'] { outline: 2px solid currentColor; outline-offset: -3px; }
+[data-ask-bar] > button {
+  position: relative;
+  flex: none;
+  color: inherit;
+  background: transparent;
+  box-shadow: none;
+}
+[data-ask-bar] > button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+[data-ask-bar] > button:active { transform: scale(0.97); }
 @media (hover: hover) {
-  [data-ask-bar] > button:hover::after { opacity: 1; }
+  [data-ask-bar] > button:not([data-ask-prompt]):hover { transform: scale(1.06); }
 }
 /* Create menu rows grow a touch on hover and settle on press, no grey fill. */
 [data-ask-row] { transition: transform 150ms ease; }
@@ -1098,7 +1131,6 @@ html:is([data-theme='light'], [data-system-tone='light']) :is([data-create-ask],
   text-align: left;
   font-size: 15px;
   font-weight: 500;
-  color: var(--st-sub);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1110,17 +1142,8 @@ html:is([data-theme='light'], [data-system-tone='light']) :is([data-create-ask],
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  color: var(--st-ink);
 }
-[data-ask-key] {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  background: var(--st-acc);
-  color: var(--st-btn-ink);
-}
+[data-ask-key] { display: grid; place-items: center; }
 [data-ask-key] svg { transition: transform 200ms cubic-bezier(0.25, 0.8, 0.25, 1); }
 [data-ask-add][aria-expanded='true'] [data-ask-key] svg { transform: rotate(45deg); }
 

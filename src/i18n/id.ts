@@ -1,5 +1,6 @@
 export const id = {
   nav: {
+    playcoins: 'Koin main',
     main: 'Menu Utama',
     home: 'Beranda',
     overview: 'Ikhtisar',

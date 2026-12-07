@@ -1,3 +1,5 @@
+import { namedFeedLabel } from '@/i18n/named-feed-label';
+import { topicLabel } from '@/lib/topic-label';
 import { BoostedPostContext } from '@/components/app/cards/boosted-post';
 import { shouldSkipInlineAutoplay } from '@/lib/embedded-browser';
 import { renamedCategory } from '@/lib/category-names';
@@ -34,6 +36,14 @@ import { isHomeFeedRoute } from '@/lib/home-routes';
 import { shortsBatchCount } from '@/lib/shorts-rotation';
 import { homeReelBatchIndex, homeSuggestedAfter } from '@/lib/feed-carousel-layout';
 import { useShortsRotation, type ShortsHistoryStore } from '@/hooks/use-shorts-rotation';
+
+const homeDateLabelKeys = {
+  all: 'filters.all',
+  today: 'leaderboard.day',
+  week: 'leaderboard.week',
+  month: 'leaderboard.month',
+  year: 'leaderboard.year',
+} as const;
 
 const shortsHistoryStore: ShortsHistoryStore = {
   read: async key => localStorage.getItem(key),
@@ -131,6 +141,7 @@ import { storedVideoAspect } from '@/lib/video-aspect';
 import { useFollowTag } from './FollowTagBar';
 import type { FeedFilterLineItem } from './FeedFilterLine';
 // Inside the filter panel: kept off the boot path.
+const FriendsDrawer = lazy(() => import('@/components/app/profile/FollowersListDrawer').then(m => ({ default: m.FollowersListDrawer })));
 const FeedPresetsRow = lazy(() => import('./FeedFilterLine').then((m) => ({ default: m.FeedPresetsRow })));
 const RadioStationCard = lazy(() => import('@/components/app/radio/RadioStationCard').then((m) => ({ default: m.RadioStationCard })));
 const MobileWhoToFollowCarousel = lazy(() => import('@/components/app/mobile/MobileWhoToFollowCarousel').then((m) => ({ default: m.MobileWhoToFollowCarousel })));
@@ -288,7 +299,7 @@ function SortFilterSection({
     let filtered = categories;
     if (categorySearch.trim()) {
       const q = categorySearch.toLowerCase();
-      filtered = categories.filter(cat => cat.name.toLowerCase().includes(q));
+      filtered = categories.filter(cat => (cat.name.toLowerCase().includes(q) || topicLabel(cat.name, t).toLowerCase().includes(q)));
     }
     return filtered;
   }, [categories, categorySearch]);
@@ -326,7 +337,7 @@ function SortFilterSection({
           <GlassFilterRow
             items={[
               { key: 'all', label: t('filters.all') },
-              ...filteredCategories.map((cat) => ({ key: cat.id, label: cat.name })),
+              ...filteredCategories.map((cat) => ({ key: cat.id, label: topicLabel(cat.name, t) })),
             ]}
             activeKeys={selectedCategories.length === 0 ? ['all'] : selectedCategories}
             onSelect={(key) => {
@@ -351,7 +362,7 @@ function SortFilterSection({
         <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.uploadDate')}</span>
         <div className="relative">
           <GlassFilterRow
-            items={DATE_FILTER_OPTIONS.map((o) => ({ key: o.value, label: o.label }))}
+            items={DATE_FILTER_OPTIONS.map((o) => ({ key: o.value, label: t(homeDateLabelKeys[o.value], o.label) }))}
             activeKey={selectedDate.value}
             onSelect={(key) => { const o = DATE_FILTER_OPTIONS.find(x => x.value === key); if (o) onDateSelect(o); }}
             borderRadius="0.75rem"
@@ -639,7 +650,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
   // Posts, List or Grid (lib/feed-view-mode), picked in the View row.
   const viewMode = useFeedViewMode('home');
   const listCols = useListColumns();
-  const { t: _copy } = _useCopy();
+  const { t: _copy, i18n } = _useCopy();
   const navigate = useNavigate();
   const { t } = useI18n();
   const loaderRef = useRef<HTMLDivElement>(null);
@@ -669,7 +680,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
   const queryClient = useQueryClient();
   // PersistentPageCache never unmounts this component once home has been
   // visited, so anything on a timer here has to ask whether home is on screen.
-  const { pathname } = useLocation();
+  const { pathname, search, hash } = useLocation();
   const isHomeActive = active && isHomeFeedRoute(pathname);
   const [shortsVisit, setShortsVisit] = useState(0);
   const previousHome = useRef({ active: isHomeActive, pathname });
@@ -822,7 +833,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
       items.push({
         key: 'type',
         group: t('feedFilters.groupType', 'Type'),
-        label: `${named.name} · ${t(named.purposeKey, named.purpose)}`,
+        label: `${namedFeedLabel(named.value, i18n.language)} · ${t(named.purposeKey, named.purpose)}`,
         onRemove: () => setSelectedPostType('all'),
       });
     } else if (optimisticPostType !== 'all') {
@@ -843,7 +854,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
     if (optimisticDate.value !== 'all') items.push({
       key: 'date',
       group: t('feedFilters.groupDate', 'Date'),
-      label: optimisticDate.label,
+      label: t(homeDateLabelKeys[optimisticDate.value], optimisticDate.label),
       onRemove: () => setSelectedDate(DATE_FILTER_OPTIONS[0]),
     });
     if (optimisticSort.value !== DEFAULT_HOME_SORT.value) items.push({
@@ -862,7 +873,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
       });
     });
     return items;
-  }, [t, optimisticPostType, optimisticCategories, optimisticDate, optimisticSort, optimisticContentFilters, setSelectedPostType, setSelectedCategories, setSelectedDate, setSelectedSort, toggleContentFilter]);
+  }, [t, i18n.language, optimisticPostType, optimisticCategories, optimisticDate, optimisticSort, optimisticContentFilters, setSelectedPostType, setSelectedCategories, setSelectedDate, setSelectedSort, toggleContentFilter]);
   // One hashtag and nothing else keeps the hashtag bar with its Follow button.
   const onlyTag = filterLineItems.length === 1 && optimisticCategories.length === 1 ? optimisticCategories[0] : '';
   const tagFollow = useFollowTag(onlyTag);
@@ -981,7 +992,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
     enabled: railsEnabled,
   });
 
-  const { walletAddress, isAuthenticated, openLoginModal } = useAuth();
+  const { walletAddress, isAuthenticated, isLoading: authLoading, openLoginModal } = useAuth();
   // Set in Settings → Content, read here. A standing viewing preference, not a
   // per-visit filter, so it lives in localStorage and not the filter store.
   const [hideWatched] = useHideWatched();
@@ -1054,6 +1065,40 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
     if (option.value === optimisticSort.value) return;
     setSelectedSort(option);
   }, [isAuthenticated, openLoginModal, optimisticSort.value, setSelectedSort, _copy]);
+
+  const [friendsOpen, setFriendsOpen] = useState(false);
+  const friendsSortBefore = useRef<typeof selectedSort | null>(null);
+  useEffect(() => {
+    if (!isHomeActive || authLoading) return;
+    const params = new URLSearchParams(search);
+    if (params.get('friends') !== '1') return;
+    params.delete('friends');
+    navigate({ pathname, search: params.toString(), hash }, { replace: true });
+    if (isKidsMode) return;
+    if (!isAuthenticated) {
+      openLoginModal();
+      return;
+    }
+    const following = SORT_OPTIONS.find(option => option.value === 'following');
+    if (following && !isFollowingMode) {
+      // Friends shows the Following feed only while it is open: remember the
+      // feed it replaced, so Home goes back to everyone's posts afterwards.
+      friendsSortBefore.current = selectedSort;
+      setSelectedSort(following);
+    }
+    setFriendsOpen(true);
+  }, [isHomeActive, authLoading, search, navigate, pathname, hash, isKidsMode, isAuthenticated, openLoginModal, isFollowingMode, setSelectedSort, selectedSort]);
+  const closeFriends = useCallback((open: boolean) => {
+    setFriendsOpen(open);
+    if (open) return;
+    const before = friendsSortBefore.current;
+    friendsSortBefore.current = null;
+    if (before) setSelectedSort(before);
+  }, [setSelectedSort]);
+  // Leaving Home with Friends open (another page) also ends the Following view.
+  useEffect(() => {
+    if (!isHomeActive && friendsOpen) closeFriends(false);
+  }, [isHomeActive, friendsOpen, closeFriends]);
 
   // Defer heavy filter-derived values so chip clicks paint instantly.
   // The chip buttons read `selectedSort`/`selectedCategories`/etc. directly (urgent),
@@ -2313,6 +2358,17 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
 
 
       <HomeShortcuts />
+      {friendsOpen && isHomeActive && isAuthenticated && walletAddress && !isKidsMode && (
+        <Suspense fallback={null}>
+          <FriendsDrawer
+            key={walletAddress}
+            open={friendsOpen}
+            onOpenChange={closeFriends}
+            profileAddress={walletAddress}
+            listType="following"
+          />
+        </Suspense>
+      )}
       {!showFilterLoader && <StoryShelf showCreateAboveActivity={theme === 'immersive'} />}
       {(showFilterLoader || isLoadingState || isAutoRetrying) ? (
         <FeedCardSkeletonList count={6} columns={colCount} />

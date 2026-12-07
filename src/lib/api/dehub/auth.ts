@@ -388,7 +388,7 @@ export interface EmailLinkStatusResponse {
    */
   canLink?: boolean;
   /** 'wallet-email' for a link from this flow, 'other' for a social signup. */
-  source?: 'wallet-email' | 'other' | null;
+  source?: 'wallet-email' | 'other' | 'phone' | null;
 }
 
 /** Whether the signed-in account already carries an email login. */
@@ -397,6 +397,18 @@ export async function getEmailLinkStatus(): Promise<EmailLinkStatusResponse> {
   return apiCall<EmailLinkStatusResponse>('/api/account/email-link/status', {
     requiresAuth: true,
   });
+}
+
+async function emailSessionToken(): Promise<string | null> {
+  let supabaseAccessToken: string | null = null;
+  try {
+    const { supabase } = await import('@/integrations/supabase/client');
+    const { data } = await supabase.auth.getSession();
+    supabaseAccessToken = data?.session?.access_token ?? null;
+  } catch {
+    // No Supabase session to offer — the status call below still answers.
+  }
+  return supabaseAccessToken;
 }
 
 /**
@@ -425,14 +437,7 @@ export async function getEmailLinkStatus(): Promise<EmailLinkStatusResponse> {
 export async function syncEmailLinkStatus(): Promise<EmailLinkStatusResponse> {
   const { apiCall } = await import('./core');
 
-  let supabaseAccessToken: string | null = null;
-  try {
-    const { supabase } = await import('@/integrations/supabase/client');
-    const { data } = await supabase.auth.getSession();
-    supabaseAccessToken = data?.session?.access_token ?? null;
-  } catch {
-    // No Supabase session to offer — the status call below still answers.
-  }
+  const supabaseAccessToken = await emailSessionToken();
 
   try {
     return await apiCall<EmailLinkStatusResponse>('/api/account/email-link/sync', {
@@ -472,13 +477,15 @@ export async function requestEmailLinkCode(email: string): Promise<{ status: boo
 export async function confirmEmailLink(
   email: string,
   code: string,
+  phoneAccount = false,
 ): Promise<{ status: boolean; linked: boolean; email: string | null }> {
   const { apiCall } = await import('./core');
+  const proof = phoneAccount ? { supabaseAccessToken: await emailSessionToken() } : {};
   return apiCall<{ status: boolean; linked: boolean; email: string | null }>(
     '/api/account/email-link/confirm',
     {
       method: 'POST',
-      body: { email, code },
+      body: { email, code, ...proof },
       requiresAuth: true,
     },
   );

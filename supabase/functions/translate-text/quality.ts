@@ -1,3 +1,5 @@
+import { stripTranslatorNote } from '../_shared/translator-note.ts';
+
 // Use the shared translation memory only for standard language pairs. Dialect
 // codes can silently resolve to a different language or script upstream.
 const MEMORY_LANGUAGES = new Set([
@@ -44,6 +46,8 @@ const LIST_LINE = /^\s*(?:[-*•]|\d+[.)])\s+\S/m;
 export function answersInsteadOfTranslating(input: string, output: string): boolean {
   if (BOLD.test(output) && !BOLD.test(input)) return true;
   if (LIST_LINE.test(output) && !LIST_LINE.test(input)) return true;
+  // A note about the translation tacked on under it (see translator-note.ts).
+  if (stripTranslatorNote(input, output).trim() !== output.trim()) return true;
   const inLength = input.trim().length;
   if (inLength < 20 || WIDE_SCRIPT.test(input)) return false;
   return output.trim().length > inLength * 3;

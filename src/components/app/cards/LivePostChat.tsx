@@ -35,7 +35,7 @@ import MessageSquare from "@/components/ui/cut-icons/messages";
 import Mic from "@/components/ui/cut-icons/mic";
 import X from "@/components/ui/cut-icons/close";
 
-import { Textarea } from '@/components/ui/textarea';
+import { ChatLinkTextarea } from '@/components/app/chat/ChatLinkTextarea';
 import { StreamBotCommands } from './StreamBotCommands';
 import { UserMentionDropdown } from '@/components/app/mentions';
 import { useMention } from '@/hooks/use-mention';
@@ -48,7 +48,7 @@ import { getStreamRewards } from '@/lib/api/dehub/live-rewards';
 import { PointsButton } from '@/components/app/live/points/PointsButton';
 import { StreamChatRewards } from '@/components/app/live/points/StreamChatRewards';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { replaceLinksWithEmoji, renderTextWithLinks } from '@/components/app/TranslatableText';
+import { renderTextWithLinks } from '@/components/app/TranslatableText';
 import { DehubLinkEmbeds, useDehubLinks } from '@/components/app/cards/DehubLinkEmbedsLazy';
 import { stripDehubLinkMatches } from '@/lib/dehub-links';
 import { InlineEmoji } from '@/components/app/emoji/EmojiText';
@@ -1193,7 +1193,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
               </button>
             </div>
           )}
-          <Textarea
+          <ChatLinkTextarea
             ref={textareaRef}
             value={newMessage}
             onChange={(e) => {

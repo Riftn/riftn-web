@@ -37,7 +37,6 @@ import { toast } from 'sonner';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { VerifiedBadge } from '@/components/app/VerifiedBadge';
 import { DehubLinkEmbed } from '@/components/app/cards/DehubLinkEmbed';
 import { useConversations, useUserSearchForDM } from '@/hooks/use-messages';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
@@ -429,6 +428,7 @@ function RecipientRow({
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5">
           <BadgedName
+            verified={verified}
             badgeBalance={badgeBalance}
             lookupId={badgeLookupId}
             username={username}
@@ -436,7 +436,6 @@ function RecipientRow({
           >
             {name}
           </BadgedName>
-          {verified && <VerifiedBadge className="w-3.5 h-3.5" />}
         </div>
         {username && <p className="text-xs text-zinc-500 truncate">@{username}</p>}
         {!username && subtitle && <p className="text-xs text-zinc-500 truncate">{subtitle}</p>}

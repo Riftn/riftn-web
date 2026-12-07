@@ -220,7 +220,7 @@ const authorOf = (p: ApiPost) =>
 export function creatorOfDay(post: FeaturedPost, at: Date): Draft {
   const tips = Number(post.totalTips ?? 0);
   const likes = Number(post.likes ?? 0);
-  const stats = [tips > 0 ? `${compact(tips)} DHB in tips` : '', likes > 0 ? `${compact(likes)} likes` : ''].filter(Boolean).join(' and ');
+  const stats = [tips > 0 ? `${compact(tips)} tokens in tips` : '', likes > 0 ? `${compact(likes)} likes` : ''].filter(Boolean).join(' and ');
   const quote = plainText(post.name) || plainText(post.description);
   return {
     kind: 'creator_of_day',
@@ -357,7 +357,7 @@ function podium(entries: BoardEntry[]): string {
   return entries
     .filter((e) => !e.hideBadgeAndBalance && (e.delta ?? 0) > 0 && (e.userDisplayName || e.username))
     .slice(0, 3)
-    .map((e, i) => `${i + 1}. ${plainText(e.userDisplayName || e.username)} (${compact(e.delta ?? 0)} DHB)`)
+    .map((e, i) => `${i + 1}. ${plainText(e.userDisplayName || e.username)} (${compact(e.delta ?? 0)} tokens)`)
     .join('\n');
 }
 

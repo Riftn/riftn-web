@@ -11,8 +11,8 @@ import usdtLogo from '@/assets/usdt-logo.png';
 import ethLogo from '@/assets/eth-logo.png';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
-import { useDeHubProfile } from '@/hooks/use-dehub-profile';
 import { useAllChainsTokens } from '@/hooks/use-wallet-tokens';
+import { useAppTokens, useAppTokensConfig } from '@/hooks/use-app-tokens';
 import { getGiveawayPrizeFor } from '@/lib/worldCupGiveaway';
 import { cn } from '@/lib/utils';
 
@@ -22,14 +22,10 @@ const NAMES: Record<string, string> = { ETH: 'Ethereum', BTC: 'Bitcoin', USDT: '
 
 const cardClass = "rounded-2xl p-5 bg-zinc-900 border border-zinc-800";
 
-export function BalanceCard() {
+export function BalanceCard({ ownBalance, badgeLoading }: { ownBalance?: number; badgeLoading: boolean }) {
   const { walletAddress, isAuthenticated } = useAuth();
   const { t } = useTranslation();
   const navigate = useNavigate();
-
-  // DHB balance from API profile (no edge function needed)
-  const { data: profile, isLoading: badgeLoading } = useDeHubProfile({ userId: walletAddress || undefined, enabled: !!walletAddress });
-  const badgeBalance = profile?.badgeBalance;
 
   // Real on-chain token balances across Base, BNB Chain, Ethereum
   const { allTokens, isLoading: tokensLoading } = useAllChainsTokens();
@@ -61,9 +57,18 @@ export function BalanceCard() {
   // Include the World Cup giveaway credit (custodial; transfers when the DHB
   // contract goes live) so the balance reads normally for winners.
   const giveawayBal = getGiveawayPrizeFor(walletAddress)?.amount ?? 0;
-  const rawBalance = (badgeBalance ?? 0) + giveawayBal;
+  // With app tokens on, show what you hold yourself, like the menu does.
+  // badgeBalance also counts tokens Teamed up / lent to you, so a Team up
+  // member saw the whole team's pool here.
+  const { data: appTokensConfig, isLoading: configLoading } = useAppTokensConfig(!!walletAddress);
+  const appTokensOn = appTokensConfig?.enabled === true;
+  const { data: appTokens, isLoading: appTokensLoading } = useAppTokens(appTokensOn);
+  const ownApp = Number(appTokens?.balance);
+  const rawBalance = appTokensOn
+    ? (Number.isFinite(ownApp) ? ownApp : 0)
+    : (ownBalance ?? 0) + giveawayBal;
   const formattedBalance = rawBalance === 0 ? '0' : rawBalance > 0 && rawBalance < 0.01 ? '<0.01' : Math.round(rawBalance).toLocaleString();
-  const isLoading = badgeLoading || tokensLoading;
+  const isLoading = badgeLoading || tokensLoading || configLoading || (appTokensOn && appTokensLoading);
 
   if (!isAuthenticated) {
     return (

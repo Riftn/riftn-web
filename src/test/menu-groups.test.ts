@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { NAV_ITEMS } from '@/constants/app.constants';
-import { MENU_GROUPS, MENU_UNGROUPED, groupMenuItems } from '@/components/app/navigation/menu-groups';
+import { MENU_GROUPS, MENU_UNGROUPED, favoritesGroup, groupMenuItems } from '@/components/app/navigation/menu-groups';
 import { normaliseMenuLayout } from '@/lib/menu-layout';
 import { sanitiseMenuGroupMoves } from '@/lib/menu-group-moves';
 import { navItemId } from '@/components/app/navigation/nav-item-id';
@@ -48,6 +48,16 @@ describe('menu groups', () => {
     expect(groups.find((g) => g.id === 'main')!.items.map((i) => i.label)).not.toContain('Wallet');
     expect(groups.find((g) => g.id === 'create')!.items.map((i) => i.label)).toContain('Wallet');
     expect(groups.flatMap((g) => g.items).filter((i) => i.label === 'Wallet')).toHaveLength(1);
+  });
+
+  it('keeps NFT Market off the menu until someone adds it', () => {
+    const groups = groupMenuItems(NAV_ITEMS);
+    expect(groups.flatMap((g) => g.items).map((i) => i.label)).not.toContain('NFT Market');
+    expect(groups.find((g) => g.id === 'money')!.extras?.map((i) => i.label)).toEqual(['NFT Market']);
+    const nft = NAV_ITEMS.find((item) => item.label === 'NFT Market')!;
+    const moved = groupMenuItems(NAV_ITEMS, { [navItemId(nft)]: 'main' });
+    expect(moved.find((g) => g.id === 'main')!.items.map((i) => i.label)).toContain('NFT Market');
+    expect(favoritesGroup(NAV_ITEMS, [navItemId(nft)]).items.map((i) => i.label)).toEqual(['NFT Market']);
   });
 
   it('drops moves that are not a real group', () => {

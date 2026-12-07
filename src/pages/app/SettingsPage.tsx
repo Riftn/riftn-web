@@ -99,6 +99,7 @@ import Search from "@/components/ui/cut-icons/search";
 import Share2 from "@/components/ui/cut-icons/feedshare";
 
 import { useBuyBotHidden } from '@/hooks/use-buy-bot-hidden';
+import { apiCall } from '@/lib/api/dehub/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { updateProfile, getAccountInfo, type UpdateProfileData, type DeHubUser } from '@/lib/api/dehub';
@@ -109,11 +110,14 @@ import { isReservedUsername } from '@/lib/reserved-usernames';
 import { buildAvatarUrl, buildCoverUrl, bumpProfileImageVersion, deviceWidth } from '@/lib/media-url';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useStoriesEnabled } from '@/hooks/use-stories-enabled';
+import { setTodayBarHidden, useTodayBarHidden } from '@/lib/today-bar';
 import { useAuth as useAuthContext } from '@/contexts/AuthContext';
 import { useMatureContent } from '@/hooks/use-mature-content';
 import { useKidsMode } from '@/hooks/use-kids-mode';
 import { KidsModeDrawer } from '@/components/app/settings/KidsModeDrawer';
-import { Baby, RectangleHorizontal, ThumbsDown, UserCheck, Hash } from 'lucide-react';
+import { usePostHeart, setPostHeart } from "@/lib/post-heart";
+import { Baby, Heart, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint } from 'lucide-react';
+import { getMyPet, saveMyPet } from '@/lib/api/dehub/stream-pet';
 import type { FreeAccessUser } from '@/lib/api/dehub/dm';
 import { JungleMoodToggle } from '@/components/app/jungle/JungleMoodToggle';
 import { useJungleMood } from '@/lib/jungle-mood';
@@ -180,6 +184,7 @@ import { ChatReactionStyleSetting } from '@/components/app/settings/ChatReaction
 import { PublicChatAlertsSetting } from '@/components/app/settings/PublicChatAlertsSetting';
 import { WalletMenuContent } from '@/components/app/CoinBalanceMenu';
 import { useDhbHoldings } from '@/hooks/use-dhb-holdings';
+import { useAppTokens, useAppTokensEnabled } from '@/hooks/use-app-tokens';
 import { FollowRequestsDrawer } from '@/components/app/profile/FollowRequestsDrawer';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { useUserLanguage } from '@/hooks/use-user-language';
@@ -297,6 +302,7 @@ import {
   revealSettingAnchor,
   type SettingsSearchHit,
 } from '@/lib/settings-search';
+import { useThemeToggle } from '@/hooks/use-theme-toggle';
 import { useAppTheme, DEFAULT_THEME_HUES } from '@/contexts/ThemeContext';
 import { THEME_COLOR, isSpecialThemeColor } from '@/lib/theme-color';
 import { extractBrandColors } from '@/lib/brand-colors';
@@ -340,6 +346,7 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
   const { layerRef: settingsTabLayerRef, setRef: setSettingsTabRef, rect: settingsTabRect, onScroll: onSettingsTabScroll } = useTabIndicator(activeTab, undefined, settingsIsDraggingRef);
 
   const { theme, themeChoice, setTheme } = useAppTheme();
+  const mode = useThemeToggle();
   const { isAuthenticated } = useAuth();
 
   const { t } = useTranslation();
@@ -464,10 +471,15 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
         title={t('settings.title')}
         subtitle={t('settings.manageAccount')}
         actions={
-          <div className="hidden md:flex items-center">
+          <div className="flex items-center gap-1">
+            <IslandAction label={mode.label} onClick={mode.toggle}>
+              {mode.light ? <Moon className="size-[18px]" /> : <Sun className="size-[18px]" />}
+            </IslandAction>
+            <div className="hidden md:flex">
             <IslandAction label={t('settings.logOut')} onClick={requestSignOut} disabled={isLoggingOut}>
               {isLoggingOut ? <ButtonLoader /> : <LogOut className="h-[18px] w-[18px]" />}
             </IslandAction>
+            </div>
           </div>
         }
       >
@@ -1888,10 +1900,46 @@ function QuietHoursSection() {
   );
 }
 
+function ActivityPrivacyToggle() {
+  const { t } = useTranslation();
+  const { walletAddress } = useAuthContext();
+  const client = useQueryClient();
+  const queryKey = ['activity-privacy', walletAddress?.toLowerCase()];
+  const path = '/api/market/activity/privacy';
+  const preference = useQuery({
+    queryKey,
+    enabled: !!walletAddress,
+    queryFn: () => apiCall<{ hidden: boolean }>(path, { requiresAuth: true }),
+  });
+  const save = useMutation({
+    mutationFn: (hidden: boolean) => apiCall<{ hidden: boolean }>(path, {
+      method: 'POST', body: { hidden }, requiresAuth: true,
+    }),
+    onSuccess: async (updated) => {
+      await client.cancelQueries({ queryKey });
+      client.setQueryData(queryKey, updated);
+      void client.resetQueries({ queryKey: ['market-activity'] });
+    },
+    onError: () => toast.error(t('settings.failedUpdateSetting', 'Could not update privacy settings')),
+  });
+  if (typeof preference.data?.hidden !== 'boolean') return null;
+  return (
+    <SettingToggle
+      icon={EyeOff}
+      anchor="private-activity"
+      title={t('settings.activityPrivacy', 'Hide transactions from Activity')}
+      description={t('settings.activityPrivacyHelp', 'Hide past and future transactions from the public Activity feed. On-chain records stay public.')}
+      defaultChecked={preference.data.hidden}
+      onCheckedChange={(hidden) => save.mutate(hidden)}
+      disabled={save.isPending || preference.isFetching}
+    />
+  );
+}
+
 function PrivacySettings() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, defaultPostVisibility, aiScraping, showOnline, showLastSeen, showDislikes, showLikes, updateSettings, isUpdating, isLoading } = usePrivacySettings();
+  const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, defaultPostVisibility, aiScraping, showOnline, showLastSeen, showDislikes, showLikes, showStreamerLevel, updateSettings, isUpdating, isLoading } = usePrivacySettings();
   const { option: walletUnlockInterval, setOption: setWalletUnlockInterval } = useWalletUnlockInterval();
   const [isUpdatingVisibility, setIsUpdatingVisibility] = useState(false);
   const { user } = useAuthContext();
@@ -2036,6 +2084,7 @@ function PrivacySettings() {
             onCheckedChange={(checked) => updateSettings({ hide_badge_and_balance: checked })}
             disabled={isUpdating || isLoading}
           />
+          <ActivityPrivacyToggle />
           {hideBadgeAndBalance && !isLoading && (
             <div role="status" className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-xs font-medium leading-relaxed text-zinc-200">
               {t('settings.tipsOffNote', 'Tips and sends to you are off while this is on. Turn it off to get tipped again.')}
@@ -2093,6 +2142,17 @@ function PrivacySettings() {
             onCheckedChange={(checked) => updateSettings({ show_dislikes: checked })}
             disabled={isUpdating || isLoading}
           />
+          {/* Stream cards under your own profile (Requests c131a094). */}
+          <SettingToggle
+            icon={Radio}
+            anchor="show-streamer-level"
+            title={t('profileCards.level')}
+            description={t('profileCards.levelHint')}
+            defaultChecked={showStreamerLevel}
+            onCheckedChange={(checked) => updateSettings({ show_streamer_level: checked })}
+            disabled={isUpdating || isLoading}
+          />
+          <StreamPetProfileToggle />
           {/* Only rendered while it still does something. Outside the 30-day
               window there is no row to update and no chip to hide, and a toggle
               that silently changes nothing is worse than no toggle. */}
@@ -2258,7 +2318,7 @@ function PrivacySettings() {
       {/* Geo-Blocking */}
       <div data-setting-anchor="geo-blocking">
         <h3 className={SETTINGS_HEADING_CLASS}>{t('settings.geoBlocking')}</h3>
-        <p className="text-zinc-500 text-sm mb-4">{t('settings.geoBlockingDesc')}</p>
+        <p className="text-foreground text-sm mb-4">{t('settings.geoBlockingDesc')}</p>
         <GeoBlockingSelector />
       </div>
 
@@ -2494,6 +2554,22 @@ function ShowAnimationsToggle() {
       title={t('settings.showAnimations')}
       description={t('settings.showAnimationsDesc')}
       action={<Switch checked={animationsEnabled} onCheckedChange={setAnimationsEnabled} />}
+    />
+  );
+}
+
+function PostHeartSetting() {
+  const { t } = useTranslation();
+  const checked = usePostHeart();
+  return (
+    <SettingsRow
+      as="label"
+      className="cursor-pointer"
+      icon={<Heart />}
+      anchor="post-heart"
+      title={t('settings.postHeart', 'Heart button on posts')}
+      description={t('settings.postHeartDesc', 'Tap to send Love on posts and Shorts. Hold to pick another reaction.')}
+      action={<Switch checked={checked} onCheckedChange={setPostHeart} />}
     />
   );
 }
@@ -2758,7 +2834,6 @@ function ThemeColorPicker({ theme }: { theme: string }) {
 const THEME_OPTIONS = [
   { value: 'system', labelKey: 'settings.system', available: true },
   { value: 'system-light', labelKey: 'settings.systemLight', available: true },
-  { value: 'colourful', labelKey: 'settings.colourful', available: true },
   { value: 'immersive', labelKey: 'settings.immersive', available: true },
   { value: 'minimal', labelKey: 'settings.minimal', available: true },
   { value: 'light', labelKey: 'settings.minimalLight', available: true },
@@ -2774,6 +2849,7 @@ const THEME_OPTIONS = [
   { value: 'island', labelKey: 'settings.island', available: true },
   { value: 'hacker', labelKey: 'settings.hacker', available: true },
   { value: 'horror', labelKey: 'settings.horror', available: true },
+  { value: 'colourful', labelKey: 'settings.colourful', available: true },
 ];
 
 function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; themeChoice: string; setTheme: (v: string) => void }) {
@@ -2883,6 +2959,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
             />}
           />
           <FeedSeparatorSetting />
+          <PostHeartSetting />
           <ShareIconSetting />
           <MenuLayoutRow />
           <DefaultFeedSetting />
@@ -3042,6 +3119,7 @@ function LanguageSelector() {
 
 function ContentSettings() {
   const { storiesEnabled, canChange, setStoriesEnabled } = useStoriesEnabled();
+  const todayHidden = useTodayBarHidden();
   const { t } = useTranslation();
   const { chainId, setChainId, saving } = usePostingChain();
 
@@ -3098,6 +3176,14 @@ function ContentSettings() {
             defaultChecked={storiesEnabled}
             onCheckedChange={setStoriesEnabled}
             disabled={!canChange}
+          />
+          <SettingToggle
+            icon={Eye}
+            anchor="today-bar"
+            title={t('settings.todayBar', 'Show What’s on today?')}
+            description={t('settings.todayBarDesc', 'Swipe the bar to change its background. Hold it to choose a style or hide it.')}
+            defaultChecked={!todayHidden}
+            onCheckedChange={shown => setTodayBarHidden(!shown)}
           />
           <HideWatchedToggle />
           <SkipSegmentsToggle />
@@ -3259,6 +3345,36 @@ function FreeAccessListSection() {
         </div>
       )}
     </div>
+  );
+}
+
+/** Your stream pet on your profile. Only once a pet has hatched. */
+function StreamPetProfileToggle() {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const { data, isLoading } = useQuery({ queryKey: ['my-stream-pet'], queryFn: getMyPet, staleTime: 30_000 });
+  const pet = data?.pet ?? null;
+  const save = useMutation({
+    mutationFn: (show: boolean) => saveMyPet({ showOnProfile: show }),
+    onSuccess: (next) => {
+      if (next) qc.setQueryData(['my-stream-pet'], (prev: typeof data) => ({ feeders: prev?.feeders ?? [], pet: next }));
+      void qc.invalidateQueries({ queryKey: ['creator-pet'] });
+      toast.success(next?.showOnProfile === false ? t('profileCards.hidden') : t('profileCards.shown'));
+    },
+    onError: () => toast.error(t('streamPet.errors.failed')),
+  });
+  if (!pet) return null;
+  return (
+    <SettingToggle
+      key={String(pet.showOnProfile)}
+      icon={PawPrint}
+      anchor="show-stream-pet"
+      title={t('profileCards.pet')}
+      description={t('profileCards.petHint')}
+      defaultChecked={pet.showOnProfile}
+      onCheckedChange={(checked) => save.mutate(checked)}
+      disabled={save.isPending || isLoading}
+    />
   );
 }
 
@@ -3769,7 +3885,16 @@ function AssetsSettings() {
   const isGasSponsored = connectionSource === 'web3auth';
   // Was hardcoded to 0, so this row read "0" for everyone no matter what they
   // held. Same hook as the wallet page, so the two always agree.
-  const { total: coinBalance, isLoading: balanceLoading } = useDhbHoldings();
+  const { total: chainBalance, isLoading: chainLoading } = useDhbHoldings();
+  // With app tokens on, the wallet page's figure is the in-app balance plus
+  // in-app staked (tips land there, not on chain). Read the same thing here,
+  // or this row lags every tip (Requests 378b4de2).
+  const appTokensOn = useAppTokensEnabled();
+  const { data: appTokens, isLoading: appLoading } = useAppTokens(appTokensOn);
+  const coinBalance = appTokensOn
+    ? Number(appTokens?.balance ?? 0) + Number(appTokens?.staked ?? 0)
+    : chainBalance;
+  const balanceLoading = appTokensOn ? appLoading : chainLoading;
 
   const truncatedAddress = walletAddress 
     ? `${walletAddress.slice(0, 6)}...${walletAddress.slice(-4)}`
@@ -4190,18 +4315,17 @@ function GeoBlockingSelector() {
         onClick={() => setIsOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
-        data-keep-dark
-        className={cn(SETTINGS_CONTROL_CLASS, 'flex h-10 w-full items-center justify-between gap-2 px-4 font-normal')}
+        className="flex h-10 w-full items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 text-card-foreground hover:bg-accent"
       >
         <span className="flex min-w-0 items-center gap-2">
-          <MapPin className="size-4 shrink-0 text-zinc-500" />
-          <span className="truncate text-zinc-400">
+          <MapPin className="size-4 shrink-0 text-current" />
+          <span className="truncate text-current">
             {blockedCountries.length === 0
               ? t('settings.selectCountries')
               : `${blockedCountries.length} ${blockedCountries.length === 1 ? t('settings.countryBlocked') : t('settings.countriesBlocked')}`}
           </span>
         </span>
-        <ChevronDown className="size-4 shrink-0 text-zinc-500" aria-hidden="true" />
+        <ChevronDown className="size-4 shrink-0 text-current" aria-hidden="true" />
       </button>
 
       {/* Drawer */}

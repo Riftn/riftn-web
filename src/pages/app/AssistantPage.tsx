@@ -88,6 +88,9 @@ import { ElevenLabsVoicePicker } from '@/components/app/shared/ElevenLabsVoicePi
 import { VoiceTrainingDrawer } from '@/components/app/shared/VoiceTrainingDrawer';
 import { CHAT_MODEL_OPTIONS, type ChatModelKey } from '@/constants/chat-models.constants';
 import { PostModal } from '@/features/post';
+import { useQueryClient } from '@tanstack/react-query';
+import type { DeHubNFT } from '@/lib/api/dehub';
+import { lyricAuthor, readLyrics } from '@/lib/lyric-songs';
 import { getBadgeName } from '@/lib/staking-badges';
 import { VideoPaywallModal, type VideoGenerationOptions } from '@/components/app/video/VideoPaywallModal';
 import { ImagePaywallModal } from '@/components/app/image/ImagePaywallModal';
@@ -143,6 +146,7 @@ interface SwapAction {
 }
 
 interface Message {
+  lyricsPostId?: number;
   id: string;
   role: 'user' | 'assistant';
   content: string;
@@ -495,6 +499,10 @@ function AssistantPageForAccount() {
   const [settingsSheetOpen, setSettingsSheetOpen] = useState(false);
   const [styleSheetOpen, setStyleSheetOpen] = useState(false);
   const [attachedImage, setAttachedImage] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const [songPost, setSongPost] = useState<{ source: DeHubNFT; file: File } | null>(null);
+  const [preparingSong, setPreparingSong] = useState(false);
+  const [lyricsSource, setLyricsSource] = useState<DeHubNFT | null>(null);
   const [postModalOpen, setPostModalOpen] = useState(false);
   const [postModalFiles, setPostModalFiles] = useState<FileList | null>(null);
   const [paywallOpen, setPaywallOpen] = useState(false);
@@ -519,11 +527,13 @@ function AssistantPageForAccount() {
 
   // Handle preset hash (?/# from /creator tiles): e.g. #preset=image | poster | skills | video | song | edit | chat
   useEffect(() => {
+    let currentPreset = 0;
     const applyPreset = () => {
       const hash = typeof window !== 'undefined' ? window.location.hash : '';
       const match = hash.match(/preset=([a-z]+)/i);
       if (!match) return;
       const preset = match[1].toLowerCase();
+      const request = ++currentPreset;
       // Optional ?prompt=... pre-fill from /creator composer
       const promptMatch = hash.match(/prompt=([^&]+)/i);
       const prefill = promptMatch ? decodeURIComponent(promptMatch[1]) : '';
@@ -550,10 +560,25 @@ function AssistantPageForAccount() {
           setPendingPosterPrompt(prefill || '');
           setPosterConfigOpen(true);
           break;
-        case 'song':
+        case 'song': {
+          setLyricsSource(null);
+          setAiToolCategory('music');
+          const sourceId = new URLSearchParams(hash.slice(1)).get('lyricsPost');
+          if (sourceId) {
+            void readLyrics(Number(sourceId)).then(source => {
+              if (request !== currentPreset) return;
+              setLyricsSource(source);
+              setPendingMusicPrompt('');
+              setMusicConfirmOpen(true);
+            }).catch(() => {
+              if (request === currentPreset) toast.error(_copy('lyricSongs.unavailable', { defaultValue: 'These lyrics are no longer available.' }));
+            });
+            break;
+          }
           setPendingMusicPrompt(prefill || '');
           setMusicConfirmOpen(true);
           break;
+        }
         case 'edit':
           fileInputRef.current?.click();
           break;
@@ -583,7 +608,7 @@ function AssistantPageForAccount() {
     };
     applyPreset();
     window.addEventListener('hashchange', applyPreset);
-    return () => window.removeEventListener('hashchange', applyPreset);
+    return () => { currentPreset++; window.removeEventListener('hashchange', applyPreset); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setInput]);
   // AI Tools state
@@ -595,6 +620,9 @@ function AssistantPageForAccount() {
     prompt: string;
     tool: string;
     category: AiToolCategory;
+    lyricsPostId?: number;
+    lyrics?: string;
+    style?: string;
     sourceImage?: string;
     audioUrl?: string;
   } | null>(null);
@@ -661,7 +689,7 @@ function AssistantPageForAccount() {
   const PENDING_TOOL_KEY = 'dehub-pending-ai-tool';
   const savePendingTool = useCallback((data: {
     requestId: string; appId: string; messageId: string; toolKey: string;
-    statusUrl?: string; responseUrl?: string; content: string;
+    statusUrl?: string; responseUrl?: string; content: string; lyricsPostId?: number;
   }) => {
     try { localStorage.setItem(PENDING_TOOL_KEY, JSON.stringify(data)); } catch {}
   }, []);
@@ -1107,7 +1135,7 @@ function AssistantPageForAccount() {
       if (!raw) return;
       const pending = JSON.parse(raw) as {
         requestId: string; appId: string; messageId: string; toolKey: string;
-        statusUrl?: string; responseUrl?: string; content: string;
+        statusUrl?: string; responseUrl?: string; content: string; lyricsPostId?: number;
       };
       // Re-inject the processing message
       const restoredMessage: Message = {
@@ -1130,11 +1158,11 @@ function AssistantPageForAccount() {
       if (!pollingRef.current[pending.requestId]) {
         startBoundedPoll(
           pending.requestId,
-          () => pollAiToolStatus(pending.requestId, pending.appId, pending.messageId, pending.toolKey, pending.statusUrl, pending.responseUrl),
+          () => pollAiToolStatus(pending.requestId, pending.appId, pending.messageId, pending.toolKey, pending.statusUrl, pending.responseUrl, pending.lyricsPostId),
           () => giveUpOnTool(pending.messageId),
         );
         // Fire one immediately
-        pollAiToolStatus(pending.requestId, pending.appId, pending.messageId, pending.toolKey, pending.statusUrl, pending.responseUrl);
+        pollAiToolStatus(pending.requestId, pending.appId, pending.messageId, pending.toolKey, pending.statusUrl, pending.responseUrl, pending.lyricsPostId);
       }
       console.log('[AI Tool] Restored pending request from localStorage:', pending.requestId);
     } catch {}
@@ -1510,7 +1538,7 @@ function AssistantPageForAccount() {
 
   // ─── AI Tool Handlers ───
 
-  const pollAiToolStatus = useCallback(async (requestId: string, appId: string, messageId: string, toolKey: string, statusUrl?: string, responseUrl?: string) => {
+  const pollAiToolStatus = useCallback(async (requestId: string, appId: string, messageId: string, toolKey: string, statusUrl?: string, responseUrl?: string, lyricsPostId?: number) => {
     try {
       const { data, error } = await invokeAi('fal-ai-tools', {
         body: { requestId, appId, statusUrl, responseUrl }
@@ -1529,11 +1557,12 @@ function AssistantPageForAccount() {
         const completedMessage: Message = {
           id: messageId,
           role: 'assistant',
-          content: '',
+          content: lyricsPostId ? `[${_translateCopy('lyricSongs.original', { defaultValue: 'Original lyrics' })}](/app/post/${lyricsPostId}#lyrics)` : '',
           isToolProcessing: false,
         };
         if (data.audioUrl) {
           completedMessage.audioUrl = data.audioUrl;
+          completedMessage.lyricsPostId = lyricsPostId;
         } else if (data.imageUrl) {
           completedMessage.imageUrl = data.imageUrl;
         }
@@ -1568,7 +1597,7 @@ function AssistantPageForAccount() {
     const finishDraft = pendingDraftCompletion.current;
     if (!pendingAiToolRequest) return;
 
-    const { prompt, tool, category, sourceImage } = pendingAiToolRequest;
+    const { prompt, tool, category, sourceImage, lyricsPostId, lyrics, style } = pendingAiToolRequest;
     const toolModel = AI_TOOL_MODELS[tool];
 
     setAiToolPaywallOpen(false);
@@ -1580,9 +1609,8 @@ function AssistantPageForAccount() {
       if (sourceImage) body.image_url = sourceImage;
       if (category === 'tts') body.text = prompt;
       // Pass lyrics separately for music tools
-      if ((pendingAiToolRequest as any)?.lyrics) {
-        body.lyrics = (pendingAiToolRequest as any).lyrics;
-      }
+      if (lyrics) body.lyrics = lyrics;
+      if (style && tool === 'ace-step') body.tags = style;
 
       const { data, error } = await invokeAi('fal-ai-tools', { body });
 
@@ -1605,7 +1633,7 @@ function AssistantPageForAccount() {
           id: (Date.now() + 1).toString(),
           role: 'assistant',
           content: '',
-          ...(data.audioUrl ? { audioUrl: data.audioUrl } : data.imageUrl ? { imageUrl: data.imageUrl } : {}),
+          ...(data.audioUrl ? { audioUrl: data.audioUrl, lyricsPostId } : data.imageUrl ? { imageUrl: data.imageUrl } : {}),
           ...(data.text && { content: `${_translateCopy("copy.0a66a5f0f8ba", { defaultValue: "📝 **Transcription:**" })}\n\n${data.text}` }),
         };
         if (!assistantMessage.audioUrl && !assistantMessage.imageUrl && !assistantMessage.content) {
@@ -1636,7 +1664,7 @@ function AssistantPageForAccount() {
         // Persist pending request for reload recovery
         savePendingTool({
           requestId: data.requestId, appId: data.appId, messageId,
-          toolKey: tool,
+          toolKey: tool, lyricsPostId,
           statusUrl: data.statusUrl, responseUrl: data.responseUrl,
           content: assistantMessage.content,
         });
@@ -1644,7 +1672,7 @@ function AssistantPageForAccount() {
         if (data.requestId) finishDraft();
         startBoundedPoll(
           data.requestId,
-          () => pollAiToolStatus(data.requestId, data.appId, messageId, tool, data.statusUrl, data.responseUrl),
+          () => pollAiToolStatus(data.requestId, data.appId, messageId, tool, data.statusUrl, data.responseUrl, lyricsPostId),
           () => giveUpOnTool(messageId),
         );
       }
@@ -2066,6 +2094,31 @@ function AssistantPageForAccount() {
 
   const handleChatModelSelect = (modelId: string) => {
     setSelectedChatModel(modelId);
+  };
+
+  const prepareSongPost = async (audioUrl: string, tokenId: number) => {
+    setPreparingSong(true);
+    try {
+      const source = await readLyrics(tokenId);
+      const response = await fetch(audioUrl);
+      if (!response.ok) throw new Error('Audio unavailable');
+      const blob = await response.blob();
+      if (!blob.size || (blob.type && !blob.type.startsWith('audio/') && blob.type !== 'application/octet-stream')) {
+        throw new Error('Invalid audio');
+      }
+      const type = blob.type.startsWith('audio/') ? blob.type : 'audio/mpeg';
+      const extension = type.includes('wav') ? 'wav' : type === 'audio/mp4' ? 'm4a' : 'mp3';
+      const file = new File([blob], `song.${extension}`, { type });
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      setSongPost({ source, file });
+      setPostModalFiles(transfer.files);
+      setPostModalOpen(true);
+    } catch {
+      toast.error(_copy('lyricSongs.prepareFailed', { defaultValue: 'Could not load the song or its original lyrics. Try again.' }));
+    } finally {
+      setPreparingSong(false);
+    }
   };
 
   // Convert base64 image to FileList for PostModal
@@ -2930,6 +2983,12 @@ function AssistantPageForAccount() {
                             </div>
                           )}
                           <GeneratedAudioPlayer audioUrl={message.audioUrl} />
+                          {message.lyricsPostId && (
+                            <button type="button" disabled={preparingSong} className="self-start rounded-full bg-white px-4 py-2 text-sm font-semibold text-black disabled:opacity-50"
+                              onClick={() => void prepareSongPost(message.audioUrl!, message.lyricsPostId!)}>
+                              {_copy('lyricSongs.post', { defaultValue: 'Post song with lyrics credit' })}
+                            </button>
+                          )}
                         </div>
                       ) : message.role === 'assistant' && message.isToolProcessing ? (
                         /* AI tool processing skeleton */
@@ -3283,7 +3342,15 @@ function AssistantPageForAccount() {
 
       <PostModal
         isOpen={postModalOpen}
-        onClose={() => setPostModalOpen(false)}
+        onClose={() => { setPostModalOpen(false); setSongPost(null); }}
+        quotedPost={songPost?.source}
+        lyricSongFile={songPost?.file}
+        initialText={songPost ? _copy('lyricSongs.credit', {
+          defaultValue: 'Lyrics by @{{author}}', author: lyricAuthor(songPost.source),
+        }) : undefined}
+        onPosted={songPost ? () => {
+          void queryClient.invalidateQueries({ queryKey: ['lyric-songs', String(songPost.source.tokenId)] });
+        } : undefined}
         initialFiles={postModalFiles}
         onFilesProcessed={() => setPostModalFiles(null)}
       />
@@ -3405,9 +3472,10 @@ function AssistantPageForAccount() {
         open={musicConfirmOpen}
         onOpenChange={(open) => {
           setMusicConfirmOpen(open);
-          if (!open) setPendingMusicPrompt('');
+          if (!open) { setPendingMusicPrompt(''); setLyricsSource(null); }
         }}
         userPrompt={pendingMusicPrompt}
+        sourceLyrics={lyricsSource?.description}
         onConfirm={(params: MusicParams) => {
           setMusicConfirmOpen(false);
           // Build a structured prompt from the confirmed params
@@ -3415,7 +3483,7 @@ function AssistantPageForAccount() {
           if (params.title) parts.push(`Title: ${params.title}`);
           if (params.style) parts.push(`Style: ${params.style}`);
           if (params.voiceGender !== 'auto') parts.push(`Voice: ${params.voiceGender}`);
-          const structuredPrompt = parts.join('. ') || pendingMusicPrompt;
+          const structuredPrompt = parts.join('. ') || pendingMusicPrompt || 'Create a song';
           const lyricsValue = params.lyrics || '';
 
           const defaultTool = DEFAULT_TOOL_FOR_CATEGORY[aiToolCategory];
@@ -3425,7 +3493,10 @@ function AssistantPageForAccount() {
             category: aiToolCategory,
             // Pass lyrics separately so edge function uses them correctly
             ...(lyricsValue && { lyrics: lyricsValue }),
-          } as any);
+            style: params.style,
+            lyricsPostId: lyricsSource?.tokenId,
+          });
+          setLyricsSource(null);
           setSelectedAiToolId(defaultTool);
           setAiToolPaywallOpen(true);
         }}
@@ -3457,7 +3528,10 @@ function AssistantPageForAccount() {
         onOpenChange={setHistoryDrawerOpen}
         onLoadConversation={(id, loadedMessages) => {
           loadConversation(id);
-          setMessages(loadedMessages);
+          setMessages(loadedMessages.map(message => {
+            const sourceId = message.role === 'assistant' && message.content?.match(/\(\/app\/post\/(\d+)#lyrics\)$/)?.[1];
+            return sourceId ? { ...message, lyricsPostId: Number(sourceId) } : message;
+          }));
         }}
         currentConversationId={conversationId}
       />

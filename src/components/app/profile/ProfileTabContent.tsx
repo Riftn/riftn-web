@@ -9,7 +9,7 @@ import Repeat2 from "@/components/ui/cut-icons/repost";
 import { ProposalLinkEmbed } from '@/components/app/governance/ProposalLinkEmbed';
 import type { ProfileContentItem } from '@/hooks/use-profile-page';
 
-import { Loader2, Heart, ArrowUpRight, Pin, ListVideo, ChevronLeft, Play, Shuffle } from "lucide-react";
+import { Loader2, Heart, ArrowUpRight, Pin, ListVideo, ChevronLeft, X } from "lucide-react";
 import Info from "@/components/ui/cut-icons/information";
 import Image from "@/components/ui/cut-icons/images";
 import Pencil from "@/components/ui/cut-icons/edit";
@@ -25,6 +25,11 @@ import Bookmark from "@/components/ui/cut-icons/save";
 import { useInfiniteQuery, useQueries, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { PlaylistSongPicker } from '@/components/app/profile/PlaylistSongPicker';
+import { toast } from 'sonner';
 import { CardHeader } from '@/components/app/cards/CardHeader';
 import { PostMetadata } from '@/components/app/cards/PostMetadata';
 import { renderTextWithLinks } from '@/components/app/TranslatableText';
@@ -47,8 +52,9 @@ import { useUserPins } from '@/hooks/use-pins';
 import { useProfileDislikes } from '@/hooks/use-profile-dislikes';
 import { useProfileLikes } from '@/hooks/use-profile-likes';
 import { mapNFTToFeedItem } from '@/lib/nft-to-feed-item';
-import type { AudioPostTrack } from '@/lib/audio-post-playback';
-import { usePublicPlaylists, usePublicPlaylistItems } from '@/hooks/use-bookmark-folders';
+import { PlaylistPlayButtons } from '@/components/app/bookmarks/PlaylistPlayButtons';
+import { loadAllPublicPlaylistItems } from '@/lib/playlist-play';
+import { useBookmarkFolders, usePublicPlaylists, usePublicPlaylistItems } from '@/hooks/use-bookmark-folders';
 import type { PublicPlaylist } from '@/lib/api/dehub';
 import { buildImageUrl, buildFeedImageUrls, buildAvatarUrl, extractAvatarPath, buildVideoUrl, buildHlsUrl } from '@/lib/media-url';
 import { formatTimeAgo, formatViews } from '@/lib/feed-utils';
@@ -460,7 +466,7 @@ export function ProfileTabContent({
 
       {/* PLAYLISTS TAB — the profile's public bookmark folders */}
       <TabPanel activeTab={activeTab} visitedTabs={visitedTabs.current} tab="playlists">
-        <PlaylistsTabPanel profileAddress={profileAddress} isOwnProfile={!!isViewingOwnProfile} />
+        <PlaylistsTabPanel key={profileAddress} profileAddress={profileAddress} isOwnProfile={!!isViewingOwnProfile} />
       </TabPanel>
 
       {/* LIKES TAB — private unless the owner made it public */}
@@ -867,23 +873,122 @@ function SubscribersTabPanel({
 // Playlists Tab Panel — a profile's public bookmark folders
 // ============================================================================
 
+const PlaylistComposer = React.lazy(() => import('@/features/post').then(({ PostModal }) => ({ default: PostModal })));
+
+function NewPlaylist({ onCreated }: { onCreated: (id: string) => void }) {
+  const { t } = useTranslation();
+  const [name, setName] = useState('');
+  const [editing, setEditing] = useState(false);
+  const { createFolderAsync, isCreating } = useBookmarkFolders();
+  const saving = useRef(false);
+  const label = t('bookmarks.playlist.new', { defaultValue: 'New playlist' });
+  if (!editing) {
+    return <Button variant="outline" onClick={() => setEditing(true)}><Plus className="h-4 w-4 mr-2" />{label}</Button>;
+  }
+  return (
+    <form className="space-y-2" onSubmit={async event => {
+      event.preventDefault();
+      if (!name.trim() || saving.current) return;
+      saving.current = true;
+      try {
+        const { result } = await createFolderAsync({ name: name.trim(), isPublic: true, suppressToast: true });
+        if (!result?._id) throw new Error();
+        onCreated(String(result._id));
+      } catch {
+        toast.error(t('bookmarks.playlist.createFailed', { defaultValue: 'Could not create the playlist. Try again.' }));
+      } finally {
+        saving.current = false;
+      }
+    }}>
+      <Input autoFocus value={name} maxLength={50} disabled={isCreating} aria-label={label}
+        placeholder={t('bookmarks.playlist.name', { defaultValue: 'Playlist name' })}
+        onChange={event => setName(event.target.value)} />
+      <p className="text-xs text-muted-foreground">{t('bookmarks.playlist.makePublicHint')}</p>
+      <div className="flex gap-2">
+        <Button type="submit" disabled={isCreating || !name.trim()}>{t('bookmarks.playlist.create', { defaultValue: 'Create playlist' })}</Button>
+        <Button type="button" variant="ghost" disabled={isCreating} onClick={() => setEditing(false)}>{t('common.cancel')}</Button>
+      </div>
+    </form>
+  );
+}
+
+function PlaylistAudioUpload({ playlistId }: { playlistId: string }) {
+  const { t } = useTranslation();
+  const picker = useRef<HTMLInputElement>(null);
+  const [tracks, setTracks] = useState<File[]>([]);
+  const [files, setFiles] = useState<FileList | null>(null);
+  const posted = useRef(false);
+  const [picking, setPicking] = useState(false);
+  const { addToFolderAsync } = useBookmarkFolders();
+  const start = (selection: File[]) => {
+    posted.current = false;
+    setTracks(selection);
+    if (!selection.length) return;
+    const transfer = new DataTransfer();
+    transfer.items.add(selection[0]);
+    setFiles(transfer.files);
+  };
+  return (
+    <>
+      <input type="file" hidden multiple accept="audio/*" ref={picker} onChange={event => {
+        // The newest save is displayed first. Review in reverse to keep picker order.
+        const selected = Array.from(event.target.files ?? []).filter(file => file.type.startsWith('audio/'));
+        event.target.value = '';
+        if (selected.length) start(selected.reverse());
+      }} />
+      {/* Two sources: a file from this device (posted as audio first), or a song already on Riftn. */}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline" data-testid="playlist-add-songs">
+            <Plus className="h-4 w-4 mr-2" />{t('bookmarks.playlist.addSongs', { defaultValue: 'Add songs' })}
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start">
+          <DropdownMenuItem onSelect={() => picker.current?.click()}>
+            {t('bookmarks.playlist.fromDevice', { defaultValue: 'From my device' })}
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setPicking(true)}>
+            {t('bookmarks.playlist.fromRiftn', { defaultValue: 'From songs and music videos on Riftn' })}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {picking && <PlaylistSongPicker playlistId={playlistId} open onOpenChange={setPicking} />}
+      {tracks.length > 0 && (
+        <React.Suspense fallback={<Loader2 className="animate-spin" />}>
+          <PlaylistComposer
+            key={tracks.length}
+            playlistDraftKey={`${playlistId}:${tracks[0].name}:${tracks[0].lastModified}`}
+            isOpen
+            initialFiles={files}
+            onFilesProcessed={() => setFiles(null)}
+            onPosted={tokenId => {
+              posted.current = true;
+              void addToFolderAsync({ folderId: playlistId, tokenId: Number(tokenId), suppressToast: true })
+                .then(result => { if (!result.status) throw new Error(); })
+                .catch(() => toast.error(t('bookmarks.playlist.saveFailed', { defaultValue: 'Audio posted. Use Save on the post to add it to the playlist.' })));
+            }}
+            onClose={() => start(posted.current ? tracks.slice(1) : [])}
+          />
+        </React.Suspense>
+      )}
+    </>
+  );
+}
+
 function PlaylistsTabPanel({ profileAddress, isOwnProfile }: { profileAddress: string; isOwnProfile: boolean }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: playlists = [], isLoading } = usePublicPlaylists(profileAddress);
-  const [openId, setOpenId] = useState<string | null>(null);
-
-  // `?playlist=<id>` is how a copied link lands on one playlist. Read in an
-  // effect rather than a useState initializer: the profile page stays mounted
-  // in the page cache, so a later link would otherwise be ignored.
   const linkedId = searchParams.get('playlist');
+  const [localId, setLocalId] = useState<string | null>(null);
+  const openId = linkedId || localId;
   useEffect(() => {
-    if (linkedId) setOpenId(linkedId);
+    if (linkedId) setLocalId(null);
   }, [linkedId]);
 
   const closePlaylist = () => {
-    setOpenId(null);
+    setLocalId(null);
     if (searchParams.has('playlist')) {
       const next = new URLSearchParams(searchParams);
       next.delete('playlist');
@@ -894,6 +999,7 @@ function PlaylistsTabPanel({ profileAddress, isOwnProfile }: { profileAddress: s
   if (openId) {
     return (
       <PlaylistPostsPanel
+        isOwnProfile={isOwnProfile}
         profileAddress={profileAddress}
         playlistId={openId}
         summary={playlists.find((p) => p.id === openId) ?? null}
@@ -910,24 +1016,27 @@ function PlaylistsTabPanel({ profileAddress, isOwnProfile }: { profileAddress: s
     );
   }
 
-  if (playlists.length === 0) {
-    // Visitors never see this tab while it is empty (it is only listed once
-    // there is a playlist); the owner does, as the nudge that populates it.
+  if (playlists.length === 0 && !isOwnProfile) {
     return (
       <AppState
         icon="bookmarks"
         title={t('profile.tabs.playlists')}
-        description={isOwnProfile ? t('bookmarks.playlist.emptyOwnerHint') : t('bookmarks.playlist.emptyVisitor')}
+        description={t('bookmarks.playlist.emptyVisitor')}
         size="section"
-        primaryAction={isOwnProfile ? { label: t('bookmarks.playlist.openBookmarks'), onClick: () => navigate('/app/bookmarks') } : undefined}
       />
     );
   }
 
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      {isOwnProfile && <div className="col-span-full"><NewPlaylist onCreated={setLocalId} /></div>}
+      {isOwnProfile && !playlists.length && (
+        <Button className="col-span-full" variant="ghost" onClick={() => navigate('/app/bookmarks')}>
+          {t('bookmarks.playlist.openBookmarks')}
+        </Button>
+      )}
       {playlists.map((playlist) => (
-        <PlaylistCard key={playlist.id} playlist={playlist} onOpen={() => setOpenId(playlist.id)} />
+        <PlaylistCard key={playlist.id} playlist={playlist} onOpen={() => setLocalId(playlist.id)} />
       ))}
     </div>
   );
@@ -972,27 +1081,36 @@ function PlaylistPostsPanel({
   playlistId,
   summary,
   onBack,
+  isOwnProfile = false,
 }: {
   profileAddress: string;
   playlistId: string;
   summary: PublicPlaylist | null;
   onBack: () => void;
+  isOwnProfile?: boolean;
 }) {
   const { t } = useTranslation();
   const query = usePublicPlaylistItems(profileAddress, playlistId);
+  // The owner can take a post out right here, not only from Saved.
+  const { removeFromFolderAsync, deleteFolder, isDeleting } = useBookmarkFolders();
+  // Owner only, always behind a confirm: the playlist goes, its posts stay.
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [removing, setRemoving] = useState<number | null>(null);
+  const removeItem = async (tokenId: number) => {
+    setRemoving(tokenId);
+    try {
+      await removeFromFolderAsync({ folderId: playlistId, tokenId });
+      await query.refetch();
+    } catch {
+      // the hook shows the error toast
+    } finally {
+      setRemoving(null);
+    }
+  };
   const firstPage = query.data?.pages[0];
   const items = query.data?.pages.flatMap((page) => page.result) ?? [];
   const name = firstPage?.playlist.name ?? summary?.name ?? '';
   const description = firstPage?.playlist.description ?? summary?.description ?? '';
-  // The audio posts on it that play for anyone, as a list for the corner player.
-  const tracks = items.flatMap((item): AudioPostTrack[] => {
-    const post: any = (item as any).post || item;
-    const v: any = mapNFTToFeedItem(post);
-    const gated = !!v.isPPV || !!v.isLocked || !!v.subscriberPlans?.length || (!!v.visibility && v.visibility !== 'public');
-    if (!v.audioUrl || gated) return [];
-    return [{ tokenId: v.id, audioUrl: v.audioUrl, title: v.title || t('audioPost.untitled'), artist: v.channel || t('audioPost.creator'), artworkUrl: v.thumbnail || v.channelAvatar || null }];
-  });
-
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
@@ -1015,20 +1133,45 @@ function PlaylistPostsPanel({
             {t('bookmarks.playlist.itemsCount', { count: summary.itemCount })}
           </span>
         )}
+        {isOwnProfile && (
+          <button
+            type="button"
+            onClick={() => setConfirmDelete(true)}
+            disabled={isDeleting}
+            data-testid="playlist-delete"
+            className="shrink-0 p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 disabled:opacity-60"
+            aria-label={t('bookmarks.playlist.delete', { defaultValue: 'Delete playlist' })}
+            title={t('bookmarks.playlist.delete', { defaultValue: 'Delete playlist' })}
+          >
+            {isDeleting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+          </button>
+        )}
       </div>
-
-      {tracks.length > 0 && (
-        <div className="flex items-center gap-2" data-playlist-play>
-          <Button onClick={() => void import('@/lib/audio-post-playback').then(m => m.playAudioQueue(tracks))}
-            className="h-9 rounded-full bg-white text-black hover:bg-white/90 text-xs font-semibold gap-1.5">
-            <Play className="w-3.5 h-3.5" fill="currentColor" />{t('audioPost.playAll', { defaultValue: 'Play all' })}
-          </Button>
-          <Button variant="ghost" onClick={() => void import('@/lib/audio-post-playback').then(m => m.playAudioQueue(tracks, { shuffle: true }))}
-            className="h-9 rounded-full bg-white/5 border border-white/10 text-zinc-200 hover:bg-white/10 hover:text-white text-xs font-semibold gap-1.5">
-            <Shuffle className="w-3.5 h-3.5" />{t('audioPost.shuffle', { defaultValue: 'Shuffle' })}
-          </Button>
-        </div>
+      {isOwnProfile && (
+        <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t('bookmarks.playlist.deleteTitle', { defaultValue: 'Delete playlist?' })}</AlertDialogTitle>
+              <AlertDialogDescription>
+                {t('bookmarks.playlist.deleteBody', { name, defaultValue: '"{{name}}" will be removed from your profile. The songs and posts in it stay on Riftn.' })}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{t('common.cancel', { defaultValue: 'Cancel' })}</AlertDialogCancel>
+              <AlertDialogAction
+                className="bg-red-600 text-white hover:bg-red-700"
+                onClick={() => deleteFolder(playlistId, { onSuccess: onBack })}
+              >
+                {t('common.delete', { defaultValue: 'Delete' })}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       )}
+
+      {isOwnProfile && query.isSuccess && <PlaylistAudioUpload key={playlistId} playlistId={playlistId} />}
+      {/* Music to the corner player, videos one after another (lib/playlist-play). */}
+      <PlaylistPlayButtons posts={items} loadAll={() => loadAllPublicPlaylistItems(profileAddress.toLowerCase(), playlistId)} />
 
       {query.isLoading ? (
         <div className="flex items-center justify-center py-10">
@@ -1042,7 +1185,24 @@ function PlaylistPostsPanel({
       ) : (
         <div className="space-y-3">
           {items.map((item) => (
-            <PinnedPostCard key={item._id} pin={item} />
+            isOwnProfile && typeof item.tokenId === 'number' ? (
+              <div key={item._id} className="relative">
+                <PinnedPostCard pin={item} />
+                <button
+                  type="button"
+                  onClick={() => removeItem(item.tokenId as number)}
+                  disabled={removing === item.tokenId}
+                  className="absolute top-2 right-2 z-10 inline-flex h-8 items-center gap-1 rounded-lg border border-white/15 bg-black/70 px-2.5 text-xs font-medium text-white backdrop-blur-sm hover:bg-black/85 disabled:opacity-60"
+                  aria-label={t('bookmarks.playlist.remove')}
+                  title={t('bookmarks.playlist.remove')}
+                >
+                  {removing === item.tokenId ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <X className="h-3.5 w-3.5" />}
+                  <span>{t('bookmarks.playlist.removeShort')}</span>
+                </button>
+              </div>
+            ) : (
+              <PinnedPostCard key={item._id} pin={item} />
+            )
           ))}
           {query.hasNextPage && (
             <div className="flex justify-center pt-1">

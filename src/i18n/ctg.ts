@@ -1,5 +1,6 @@
 export const ctg = {
   nav: {
+    playcoins: 'খেলার কয়েন',
     communityGuidelines: 'কমিউনিটি নির্দেশিকা',
     docsChatAssistant: 'সহকারী',
     docsChatTitle: 'AI অ্যাসিস্ট্যান্ট',

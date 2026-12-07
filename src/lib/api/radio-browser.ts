@@ -442,3 +442,9 @@ export async function getCuratedCarouselStations(): Promise<RadioStation[]> {
     .filter(s => order.has(s.stationuuid) && s.lastcheckok !== 0)
     .sort((a, b) => order.get(a.stationuuid)! - order.get(b.stationuuid)!);
 }
+
+/** Look stations up by id, in one request (radio favourites saved as ids only). */
+export async function getStationsByUuid(uuids: readonly string[]): Promise<RadioStation[]> {
+  if (!uuids.length) return [];
+  return fetchWithFallback<RadioStation[]>(`/stations/byuuid?uuids=${uuids.map(encodeURIComponent).join(',')}`);
+}

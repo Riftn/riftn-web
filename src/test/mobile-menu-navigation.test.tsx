@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppSidebar } from '@/components/app/AppSidebar';
 import { NAV_ITEMS } from '@/constants/app.constants';
 import { NAV_LABEL_KEYS } from '@/components/app/navigation/SidebarNavItem';
+import { MENU_OFF_BY_DEFAULT } from '@/components/app/navigation/menu-groups';
 
 const { openStage, disconnect, counts, wallet } = vi.hoisted(() => ({
   openStage: vi.fn(), disconnect: vi.fn(), counts: { dm: 0, publicChat: 0 },
@@ -48,7 +49,7 @@ vi.mock('@/components/app/navigation/MobileHeader', () => ({
 function Harness() {
   const [open, setOpen] = useState(true);
   const location = useLocation();
-  return <><output data-testid="path">{location.pathname}</output><AppSidebar isOpen={open} onOpenChange={setOpen} /></>;
+  return <><output data-testid="path">{location.pathname}{location.search}{location.hash}</output><AppSidebar isOpen={open} onOpenChange={setOpen} /></>;
 }
 
 beforeEach(() => {
@@ -100,11 +101,12 @@ describe('mobile menu dismissal', () => {
     counts.dm = 2;
     counts.publicChat = 3;
     await mount();
-    const messages = screen.getByText('settings.chat').closest('a');
+    const messages = screen.getByText('nav.messages').closest('a');
     expect(messages?.querySelector('[data-menu-badge]')?.textContent).toBe('5');
   });
 
-  it.each(NAV_ITEMS.filter(item => !item.external && !item.action && item.label !== 'Home').map(item => [NAV_LABEL_KEYS[item.label] || item.label, item.path]))('opens %s and closes the menu', async (label, path) => {
+  // Off-by-default pages (NFT Market) have no tile until someone adds them.
+  it.each(NAV_ITEMS.filter(item => !item.external && !item.action && item.label !== 'Home' && !MENU_OFF_BY_DEFAULT.has(item.label)).map(item => [NAV_LABEL_KEYS[item.label] || item.label, item.path]))('opens %s and closes the menu', async (label, path) => {
     await mount();
     fireEvent.click(screen.getByText(label));
     expect(screen.getByTestId('path').textContent).toBe(path);

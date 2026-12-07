@@ -107,6 +107,7 @@ export interface BaseFeedItem {
  * Text post content
  */
 export interface TextPost extends BaseFeedItem {
+  allowLyricSongs?: boolean;
   articleBody?: string;
   /** An article's readable URL: /app/post/<articleSlug> (first ten words of its title). */
   articleSlug?: string;

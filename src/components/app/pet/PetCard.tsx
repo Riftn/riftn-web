@@ -4,6 +4,7 @@
  */
 import { useTranslation } from 'react-i18next';
 import { motion, useReducedMotion } from 'framer-motion';
+import { EyeOff } from 'lucide-react';
 import type { StreamPet } from '@/lib/api/dehub/stream-pet';
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
@@ -32,7 +33,14 @@ export function petRequestLine(t: (k: string, o?: Record<string, unknown>) => st
   return null;
 }
 
-export function PetCard({ pet, own = false, className }: { pet: StreamPet; own?: boolean; className?: string }) {
+/** The owner's first post of the day is a big meal. Null when there is nothing to say. */
+export function petPostLine(t: (k: string, o?: Record<string, unknown>) => string, pet: StreamPet, own: boolean): string | null {
+  if (pet.postMealToday) return own ? t('streamPet.postFedOwn', { defaultValue: 'Fed by your post today' }) : t('streamPet.postFed', { defaultValue: "Fed by today's post" });
+  if (own && pet.postMealSnacks) return t('streamPet.postHint', { defaultValue: 'Your first post today is a big meal' });
+  return null;
+}
+
+export function PetCard({ pet, own = false, className, onHide }: { pet: StreamPet; own?: boolean; className?: string; onHide?: () => void }) {
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
   const percent = Math.round(pet.progress * 100);
@@ -40,6 +48,7 @@ export function PetCard({ pet, own = false, className }: { pet: StreamPet; own?:
   const nextStage = pet.nextStageFood == null ? null : ['egg', 'baby', 'kid', 'teen', 'grown', 'legend'][pet.stageIndex + 1];
   const hours = Math.floor(pet.streamedMinutes / 60);
   const requestLine = petRequestLine(t, pet, own);
+  const postLine = petPostLine(t, pet, own);
 
   return (
     <div
@@ -57,6 +66,17 @@ export function PetCard({ pet, own = false, className }: { pet: StreamPet; own?:
             <span className="rounded-full border border-white/15 bg-white/[0.06] px-2 py-0.5 text-[11px] text-white/80">
               {t(`streamPet.stage.${pet.stage}`)}
             </span>
+            {onHide && (
+              <button
+                type="button"
+                onClick={onHide}
+                aria-label={t('profileCards.hideFromProfile')}
+                title={t('profileCards.hideFromProfile')}
+                className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-full text-white/55 transition-colors hover:bg-white/10 hover:text-white"
+              >
+                <EyeOff className="h-4 w-4" />
+              </button>
+            )}
           </div>
           <p className="mt-1 text-sm leading-snug text-white/70">{petMoodLine(t, pet, own)}</p>
           <p className="mt-1 text-[11px] text-white/45">
@@ -68,6 +88,11 @@ export function PetCard({ pet, own = false, className }: { pet: StreamPet; own?:
               </>
             )}
           </p>
+          {postLine && (
+            <p data-pet-post={pet.postMealToday ? 'fed' : 'hint'} className={cn('mt-0.5 text-[11px]', pet.postMealToday ? 'text-white/75' : 'text-white/45')}>
+              {postLine}
+            </p>
+          )}
           {requestLine && (
             <p data-pet-requests className="mt-0.5 text-[11px] text-white/45">
               {requestLine}

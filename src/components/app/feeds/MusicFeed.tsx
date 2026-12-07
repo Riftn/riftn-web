@@ -40,6 +40,7 @@ import { useCinematicPhone } from '@/hooks/use-cinematic-phone';
 import { openStageModal } from '@/contexts/StageContext';
 
 import { RadioStage } from '@/components/app/music/RadioStage';
+import { RadioFavoritesRow } from '@/components/app/radio/RadioFavorites';
 import { useRadioPlayer } from '@/hooks/use-radio-player';
 import { VideoCard } from '@/components/app/cards/VideoCard';
 import { searchNFTs, getBlockList, type DeHubNFT } from '@/lib/api/dehub';
@@ -275,7 +276,10 @@ function AllSection({
     <div className="space-y-10 pb-32">
       {audioChart}
       {videoChart}
-      <RadioChart picks={radioStations} />
+      <div>
+        <RadioFavoritesRow className="pb-3" />
+        <RadioChart picks={radioStations} />
+      </div>
       <StagesChart onOpenStages={onOpenStages} />
     </div>
   );

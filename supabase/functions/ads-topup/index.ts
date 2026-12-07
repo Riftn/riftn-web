@@ -114,7 +114,7 @@ Deno.serve(async (req) => {
     // here.
     if (quote === true) {
       const price = await getDhbPriceUsd();
-      if (!price) return jsonResponse({ error: 'DHB price unavailable, try again shortly' }, 503);
+      if (!price) return jsonResponse({ error: 'Token price unavailable, try again shortly' }, 503);
       const { data: cfg } = await supabase.from('ad_config').select('value').eq('key', 'min_topup_usd').maybeSingle();
       return jsonResponse({
         ok: true,
@@ -174,7 +174,7 @@ Deno.serve(async (req) => {
     }
 
     const price = await getDhbPriceUsd();
-    if (!price) return jsonResponse({ error: 'DHB price unavailable, try again shortly' }, 503);
+    if (!price) return jsonResponse({ error: 'Token price unavailable, try again shortly' }, 503);
 
     const usdValue = Math.round(dhbAmount * price * 1e6) / 1e6;
 

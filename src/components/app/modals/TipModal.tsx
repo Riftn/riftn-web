@@ -27,6 +27,7 @@ import { useOpenedOnce } from '@/hooks/use-opened-once';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
+import X from "@/components/ui/cut-icons/close";
 import Gem from "@/components/ui/cut-icons/diamond";
 
 import { ButtonLoader } from '@/components/app/DeHubLoader';
@@ -36,6 +37,7 @@ import { Input } from '@/components/ui/input';
 
 import {
   Drawer,
+  DrawerClose,
   DrawerContent,
   DrawerHeader,
   DrawerTitle,
@@ -373,6 +375,7 @@ function TipModalBody({
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent
         column
+        hideClose
         glass
         /* `scrollable`, never `overflow-y-auto` on the content itself: vaul
            ships `[data-vaul-drawer]{touch-action:none}` on exactly this
@@ -383,7 +386,14 @@ function TipModalBody({
         scrollable
         className="max-h-[85dvh] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
       >
-        <DrawerHeader className="pb-3">
+        <DrawerHeader className="relative px-10 pb-3">
+          <DrawerClose
+            data-drawer-close
+            aria-label={t('common.close', 'Close')}
+            className="absolute right-0 top-3 flex h-9 w-9 items-center justify-center text-current transition-transform hover:scale-105"
+          >
+            <X className="h-5 w-5" />
+          </DrawerClose>
           <DrawerTitle className="text-white text-lg flex items-center justify-center gap-2">
             <Gem className="w-5 h-5 text-white" />
             {t('tip.title', 'Send Tip')}

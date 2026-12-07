@@ -8,7 +8,6 @@ import AtSign from "@/components/ui/cut-icons/usernames";
 import Tv from "@/components/ui/cut-icons/live-tv";
 import ArrowDownToLine from "@/components/ui/cut-icons/converter";
 import FolderInput from "@/components/ui/cut-icons/migrate";
-import Scroll from "@/components/ui/cut-icons/glossary";
 import Blog from "@/components/ui/cut-icons/blog";
 import Hammer from "@/components/ui/cut-icons/work";
 import Shorts from "@/components/ui/cut-icons/shorts";
@@ -27,7 +26,7 @@ import LayoutDashboard from "@/components/ui/cut-icons/command";
 import Sparkles from "@/components/ui/cut-icons/assistant";
 import Wallet from "@/components/ui/cut-icons/wallet";
 import BookOpen from "@/components/ui/cut-icons/docs";
-import Lightbulb from "@/components/ui/cut-icons/feature-requests";
+import BuildHammer from "@/components/ui/cut-icons/build";
 import Briefcase from "@/components/ui/cut-icons/bounties";
 import Vote from "@/components/ui/cut-icons/governance";
 import Landmark from "@/components/ui/cut-icons/dao";
@@ -35,7 +34,9 @@ import Vault from "@/components/ui/cut-icons/staking";
 import Map from "@/components/ui/cut-icons/guide";
 import BarChart3 from "@/components/ui/cut-icons/stats";
 import Gamepad2 from "@/components/ui/cut-icons/arcade";
+import { Gem } from "lucide-react";
 import PieChart from "@/components/ui/cut-icons/fractions";
+import TrendingUp from "@/components/ui/cut-icons/trending";
 import Megaphone from "@/components/ui/cut-icons/advertising";
 
 import Home from "@/components/ui/cut-icons/home";
@@ -64,21 +65,24 @@ export const NAV_ITEMS: NavItem[] = [
   { icon: Bell, label: 'Notifications', path: '/app/notifications' },
   { icon: MessageEnvelope, label: 'Messages', path: '/app/messages' },
   { icon: Gamepad2, label: 'Arcade', path: '/arcade' },
+  { icon: Users, label: 'Friends', path: '/app/friends' },
   { icon: Users, label: 'Communities', path: '/app/communities' },
   { icon: Sparkles, label: 'Assistant', path: '/app/assistant' },
   { icon: Settings, label: 'Settings', path: '/app/settings' },
   { icon: Film, label: 'Editor', path: '/editor' },
   { icon: Creator, label: 'Creator', path: '/creator' },
-  { icon: Mic, label: 'Stages', path: '/stages' },
   { icon: Bookmark, label: 'Bookmarks', path: '/app/bookmarks' },
   { icon: LayoutDashboard, label: 'Command', path: '/app/command-centre' },
   { icon: Wallet, label: 'Wallet', path: '/app/wallet' },
   { icon: CalendarDays, label: 'Events', path: '/app/events' },
   { icon: Trophy, label: 'Leaderboard', path: '/app/leaderboard' },
-  { icon: Lightbulb, label: 'Feature Requests', path: '/build' },
+  { icon: BuildHammer, label: 'Feature Requests', path: '/build' },
   { icon: MessageSquare, label: 'Feedback', path: '/feedback' },
   // Your week of views, likes and tips (Money > Earnings).
   { icon: BarChart3, label: 'Earnings', path: '/app/week' },
+  // Everything happening on Riftn right now (trades, mints, drops): the
+  // Fractions Activity part on its own, so it isn't hidden down that page.
+  { icon: TrendingUp, label: 'Activity', path: '/app/activity' },
   { icon: Vault, label: 'Staking', path: '/app/stake' },
   // Directly under Staking, because it is what staking buys. Without an entry
   // here a holder who has already staked has no route to the page at all.
@@ -90,6 +94,7 @@ export const NAV_ITEMS: NavItem[] = [
   { icon: Briefcase, label: 'Careers', path: '/app/jobs' },
   { icon: Store, label: 'Stores', path: '/app/stores' },
   { icon: PieChart, label: 'Fractions', path: '/app/fractions' },
+  { icon: Gem, label: 'NFT Market', path: '/fractions?tab=nfts' },
   { icon: AtSign, label: 'Usernames', path: '/usernames' },
   { icon: Users, label: 'Accounts', path: '/accounts' },
   { icon: Megaphone, label: 'Advertising', path: '/app/ads' },
@@ -100,7 +105,6 @@ export const NAV_ITEMS: NavItem[] = [
   // The converter's batch twin: one link there, a whole channel here.
   { icon: FolderInput, label: 'Migrate', path: '/migrate-youtube' },
   { icon: Packs, label: 'Packs', path: '/packs' },
-  { icon: Scroll, label: 'Glossary', path: '/app/glossary' },
   { icon: BarChart3, label: 'Compare Riftn', path: '/compare' },
   { icon: Map, label: 'Guide', path: '/guide' },
   { icon: BarChart3, label: 'Stats', path: '/stats' },

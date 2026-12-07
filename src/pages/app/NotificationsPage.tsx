@@ -23,6 +23,7 @@ import { notificationHasComment } from '@/lib/notification-comment';
 import { NotificationRequestCard } from '@/components/app/notifications/NotificationRequestCard';
 import { notificationHasRequestCard } from '@/lib/notification-request';
 import { useFollow } from '@/hooks/use-follow';
+import { useFollowStatus } from '@/hooks/use-follow-status';
 import { AtSign, Heart, Loader2, AlertTriangle, Zap, Star, ShoppingBag, PieChart, Scale, Siren, Award, ChevronDown, Sparkles, Filter as FilterIcon } from "lucide-react";
 import MessageSquareText from "@/components/ui/cut-icons/messages";
 import Users from "@/components/ui/cut-icons/communities";
@@ -32,7 +33,7 @@ import Trophy from "@/components/ui/cut-icons/leaderboard";
 import Video from "@/components/ui/cut-icons/video";
 import Store from "@/components/ui/cut-icons/store";
 import UsersRound from "@/components/ui/cut-icons/communities";
-import Lightbulb from "@/components/ui/cut-icons/feature-requests";
+import BuildHammer from "@/components/ui/cut-icons/build";
 import Radio from "@/components/ui/cut-icons/live";
 import Briefcase from "@/components/ui/cut-icons/bounties";
 import Blocks from "@/components/ui/cut-icons/apps";
@@ -287,7 +288,7 @@ const tabs: { value: NotificationTypeFilter; icon: React.ElementType }[] = [
   { value: 'follows', icon: UserPlus },
   { value: 'comments', icon: MessageSquareText },
   { value: 'reposts', icon: Repeat2 },
-  { value: 'features', icon: Lightbulb },
+  { value: 'features', icon: BuildHammer },
   { value: 'communities', icon: UsersRound },
   { value: 'stores', icon: Store },
   { value: 'subscriptions', icon: Users },
@@ -306,7 +307,7 @@ const tabs: { value: NotificationTypeFilter; icon: React.ElementType }[] = [
 const filterTypeMap: Record<NotificationTypeFilter, string[] | null> = {
   all: null,
   likes: ['generation_like', 'generation_comment_like', 'like', 'comment_like', 'story_like', 'feature_request_like', 'feature_request_comment_like', 'governance_vote', 'governance_comment_like'],
-  follows: ['following', 'follow_request', 'follow_request_accepted', 'followRequest', 'follow-request'],
+  follows: ['following', 'follow_request', 'follow_request_accepted', 'followRequest', 'follow-request', 'affiliate_joined'],
   comments: ['generation_comment', 'generation_reply', 'comment', 'comment_reply', 'mention', 'story_mention', 'story_comment', 'community_mention', 'feature_request_comment', 'feature_request_reply', 'feature_request_mention', 'feature_request_activity', 'governance_comment', 'governance_reply', 'work_application_reply'],
   reposts: ['repost', 'quote', 'remix'],
   features: ['feature_request_like', 'feature_request_comment', 'feature_request_reply', 'feature_request_mention', 'feature_request_activity', 'feature_request_new', 'feature_request_comment_like', 'feature_request_status'],
@@ -352,10 +353,7 @@ const API_BACKED_TYPES = new Set([
 const DEHUB_MARK_SRC = dehubMarkWhite;
 
 /**
- * Calls `onReach` once its children come within a screen and a half of the
- * scroller's bottom, so the next page is already there when the reader gets
- * to the end. Watches the nearest scrolling ancestor (the bell drawer's
- * sheet) or the page itself.
+ * Observe the nearest scroller and keep the mobile lookahead short.
  */
 function LoadMoreSentinel({ onReach, busy, children }: { onReach: () => unknown; busy: boolean; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -367,9 +365,10 @@ function LoadMoreSentinel({ onReach, busy, children }: { onReach: () => unknown;
     let root: HTMLElement | null = el.parentElement;
     while (root && !/(auto|scroll)/.test(getComputedStyle(root).overflowY)) root = root.parentElement;
     const height = root?.clientHeight || window.innerHeight;
+    const lookahead = window.matchMedia('(max-width: 767px)').matches ? 0.35 : 1.5;
     const io = new IntersectionObserver(
       (entries) => { if (entries.some((e) => e.isIntersecting)) void reach.current(); },
-      { root, rootMargin: `0px 0px ${Math.round(height * 1.5)}px 0px` },
+      { root, rootMargin: `0px 0px ${Math.round(height * lookahead)}px 0px` },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -453,6 +452,7 @@ function getNotificationIcon(type: string, reaction?: PostReaction) {
     case 'follow_request_accepted':
     case 'followRequest':
     case 'follow-request':
+    case 'affiliate_joined':
       return <UserPlus className="w-4 h-4 text-white/70" />;
     case 'bounty_available':
     case 'bounty_claimed':
@@ -887,6 +887,9 @@ function getNotificationContent(
   // Naming the bounty matters here in a way it doesn't for a like: a poster with
   // several open bounties can't act on "someone applied" alone.
   if (typeStr === 'new_message') return tr('reactionInfo.newMessage', { name: actorName });
+  // Someone signed up through the reader's invite link. The row carries only
+  // their address; the name comes from the profile the page already resolved.
+  if (typeStr === 'affiliate_joined') return tr('notifications.custom.affiliateJoined', { name: actorName });
   if (typeStr === 'work_application_reply') {
     const jobTitle = (notification as DeHubNotification & { _customReferenceTitle?: string })._customReferenceTitle;
     return tr(jobTitle ? 'notifications.custom.bountyReplyNamed' : 'notifications.custom.bountyReply', { name: actorName, title: jobTitle });
@@ -1097,6 +1100,12 @@ function getNavigationLink(notification: DeHubNotification): string | null {
     }
   }
 
+  // Someone who joined through the reader's invite link: open their profile.
+  if ((notification.type as string) === 'affiliate_joined') {
+    const who = notification.actorAddress || customReferenceId(notification);
+    return who ? profilePath(who) : null;
+  }
+
   // A comment alert opens the thread directly, with playback paused.
   if (['story_like', 'story_mention', 'story_comment'].includes(notification.type as string)) {
     const storyId = notification.metadata?.storyId;
@@ -1206,6 +1215,10 @@ const ANNOUNCEMENT_TYPES = new Set(['system', 'video_removal', 'account_warning'
 function announcementTarget(notification: DeHubNotification): AnnouncementTarget | null {
   if (!ANNOUNCEMENT_TYPES.has(notification.type as string)) return null;
 
+  if (notification.type === 'system' && notification.metadata?.kind === 'team_invite') {
+    return { kind: 'internal', path: '/app/settings?tab=team' };
+  }
+
   const raw = notification.metadata?.articleUrl;
   if (typeof raw !== 'string' || !raw.trim()) return null;
   const value = raw.trim();
@@ -1226,6 +1239,36 @@ function announcementTarget(notification: DeHubNotification): AnnouncementTarget
     return { kind: 'internal', path: `${url.pathname}${url.search}${url.hash}` };
   }
   return { kind: 'external', url: url.href };
+}
+
+// Notification snapshots can outlive a profile visit. Only single-actor follow
+// rows need the viewer's batched relationship check and optimistic updates.
+function NotificationFollowBack({ address, notification, onEngaged }: {
+  address: string;
+  notification: DeHubNotification;
+  onEngaged: () => void;
+}) {
+  const { t } = useTranslation();
+  const { isFollowing: override, toggleFollow } = useFollow(address);
+  const { data: status, isLoading } = useFollowStatus(address);
+  const following = override ?? status?.isFollowing ?? notification.actor?.isFollowing;
+  const requested = status?.isFollowRequestPending ?? notification.actor?.isFollowRequestPending;
+  if (following || requested || (isLoading && override === undefined)) return null;
+
+  return (
+    <button
+      type="button"
+      onClick={(event) => {
+        event.stopPropagation();
+        onEngaged();
+        void toggleFollow(false, { name: notification.actor?.username || notification.actorUsername });
+      }}
+      data-feed-pill="primary"
+      className="mt-2.5 h-[30px] px-3.5 rounded-full text-[13px] font-semibold flex items-center gap-1 transition-opacity"
+    >
+      <UserPlus className="w-3 h-3" />{t('follow.followBack', { defaultValue: 'Follow back' })}
+    </button>
+  );
 }
 
 // Memoized: the page stays mounted forever (PersistentPageCache), so any parent
@@ -1340,10 +1383,8 @@ export const NotificationItem = memo(function NotificationItem({
   // Use fresh if available, otherwise fall back to stale (don't discard stale just because enrichment ran with null)
   const effectiveAvatarPath = freshAvatarPath || staleAvatarPath;
   
-  // If enriched avatar is already a full URL, use it directly with cache-busting
-  const cacheBust = Math.floor(Date.now() / 300000);
   const avatarUrl = effectiveAvatarPath?.startsWith('http')
-    ? `${effectiveAvatarPath}${effectiveAvatarPath.includes('?') ? '&' : '?'}v=${cacheBust}`
+    ? effectiveAvatarPath
     : notification.actorAddress && effectiveAvatarPath
       ? buildAvatarUrl(notification.actorAddress, effectiveAvatarPath)
       : undefined;
@@ -1441,18 +1482,14 @@ export const NotificationItem = memo(function NotificationItem({
   const compactThumbnail = directThumbnail ? cdnImage(directThumbnail, { width: thumbnailWidth }) : postThumbnail;
   const [failedThumbnail, setFailedThumbnail] = useState<string>();
 
-  // Follow back, right on the row. A follow row names one person; the shared
-  // override keeps this pill in step with every other Follow button.
   const followActor = notification.actor?.address || notification.actorAddress;
-  const { isFollowing: followOverride, toggleFollow } = useFollow(followActor);
-  const followsActor = followOverride ?? !!notification.actor?.isFollowing;
   const showFollowBack =
     (notification.type as string) === 'following' &&
+    !isFollowRequest &&
     !isBackendAggregatedMultiActor &&
     bundle.bundleType === 'single' &&
     !!followActor &&
-    followActor.toLowerCase() !== walletAddress?.toLowerCase() &&
-    !notification.actor?.isFollowRequestPending;
+    followActor.toLowerCase() !== walletAddress?.toLowerCase();
   // A live row is a door: Watch goes straight in.
   const watchLink = (notification.type as string) === 'livestream_start' && notification.tokenId
     ? `/app/post/${notification.tokenId}`
@@ -1845,34 +1882,18 @@ export const NotificationItem = memo(function NotificationItem({
           </Link>
         )}
 
-        {(showFollowBack || watchLink) && (
-          <div className="flex items-center gap-2 mt-2.5" onClick={(e) => e.stopPropagation()}>
-            {showFollowBack && (
-              <button
-                type="button"
-                onClick={() => {
-                  markEngaged();
-                  void toggleFollow(followsActor, { name: notification.actor?.username || notification.actorUsername });
-                }}
-                data-feed-pill={followsActor ? 'ghost' : 'primary'}
-                className={`h-[30px] px-3.5 rounded-full text-[13px] font-semibold flex items-center gap-1 transition-opacity ${followsActor ? 'border border-white/20 text-white' : ''}`}
-              >
-                {followsActor
-                  ? <><Check className="w-3 h-3" />{t('follow.following', { defaultValue: 'Following' })}</>
-                  : <><UserPlus className="w-3 h-3" />{t('follow.followBack', { defaultValue: 'Follow back' })}</>}
-              </button>
-            )}
-            {watchLink && (
-              <button
-                type="button"
-                onClick={() => { markEngaged(); navigate(watchLink); }}
-                data-feed-pill="primary"
-                className="h-[30px] px-3.5 rounded-full text-[13px] font-semibold flex items-center gap-1 transition-opacity"
-              >
-                <Radio className="w-3 h-3" />{t('copy.42f3cc7b5f71', { defaultValue: 'Watch now' })}
-              </button>
-            )}
-          </div>
+        {showFollowBack && followActor && (
+          <NotificationFollowBack address={followActor} notification={notification} onEngaged={markEngaged} />
+        )}
+        {watchLink && (
+          <button
+            type="button"
+            onClick={(event) => { event.stopPropagation(); markEngaged(); navigate(watchLink); }}
+            data-feed-pill="primary"
+            className="mt-2.5 h-[30px] px-3.5 rounded-full text-[13px] font-semibold flex items-center gap-1 transition-opacity"
+          >
+            <Radio className="w-3 h-3" />{t('copy.42f3cc7b5f71', { defaultValue: 'Watch now' })}
+          </button>
         )}
 
         {/* Show individual actor names below backend-aggregated follows */}
@@ -1984,7 +2005,7 @@ export const NotificationItem = memo(function NotificationItem({
               {(notification.type as string) === 'like' ? _copy("copy.0cd09d44006a", { defaultValue: "Reacted by" }) : (notification.type as string) === 'repost' ? _copy("copy.5b79c5daab9d", { defaultValue: "Reposted by" }) : (notification.type as string) === 'comment' ? _copy("copy.03a8c852177a", { defaultValue: "Commented by" }) : _copy("copy.6b0cc904d081", { defaultValue: "Users" })}
             </DrawerTitle>
           </DrawerHeader>
-          <div className="px-4 pb-6 space-y-1 overflow-y-auto max-h-[50vh]" data-vaul-no-drag>
+          <div className="px-4 pb-6 space-y-1 overflow-y-auto max-h-[50vh]" data-vaul-no-drag data-drawer-pull>
             {canonicalActors.map((actor) => {
               const actorLink = resolveActorProfileLink(actor, enrichedAvatars);
               const actorAvatar = resolveActorAvatar(actor);
@@ -2023,7 +2044,7 @@ export const NotificationItem = memo(function NotificationItem({
               {notification.type === 'like' ? _copy("copy.376bde01356c", { defaultValue: "Reacted posts" }) : notification.type === 'comment' ? _copy("copy.25eee375e3f4", { defaultValue: "Commented posts" }) : (notification.type as string) === 'repost' ? _copy("copy.1318b0271dac", { defaultValue: "Reposted posts" }) : _copy("copy.a80811cf6889", { defaultValue: "Posts" })}
             </DrawerTitle>
           </DrawerHeader>
-          <div className="px-4 pb-6 overflow-y-auto max-h-[65vh] space-y-4" data-vaul-no-drag>
+          <div className="px-4 pb-6 overflow-y-auto max-h-[65vh] space-y-4" data-vaul-no-drag data-drawer-pull>
             <NotificationPostCards tokenIds={bundle.allNotifications.map(n => n.tokenId).filter((id): id is number => id != null)} />
           </div>
         </DrawerContent>
@@ -2322,7 +2343,7 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
   // switching tabs shows rows at once rather than waiting on a request.
   const prefetchClient = useQueryClient();
   useEffect(() => {
-    if (!isAuthenticated || !isNotificationListActive) return;
+    if (!isAuthenticated || !isNotificationListActive || window.matchMedia('(max-width: 767px)').matches) return;
     const id = window.setTimeout(() => {
       // The leading tabs only: they are the ones with unread rows, and the
       // ones a thumb reaches first.
@@ -2539,20 +2560,11 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
   // Bundling is O(n²) over ~130 rows; memoized so the avatar-enrichment
   // drip (one state update per resolved actor) doesn't recompute it every
   // render — it re-runs only when the list or avatar map actually changes.
-  // Whether each bundle was unread when it was first listed. New is one block
-  // at the top (a reaction bundle bumped today sat among older read rows, so
-  // the headings ran New, This week, New), and a bundle you open stays where
-  // it was rather than dropping out from under you.
-  const listedUnreadRef = useRef(new Map<string, boolean>());
-  const listedUnread = useCallback((bundle: BundledNotification) => {
-    const key = String(bundle.primary.id);
-    if (!listedUnreadRef.current.has(key)) listedUnreadRef.current.set(key, !bundle.allNotifications.every((n) => n.read));
-    return listedUnreadRef.current.get(key)!;
-  }, []);
   const bundledNotifications = useMemo(
-    () => [...bundleNotifications(notifications.filter(n => n && n.id), enrichedAvatars)]
-      .sort((a, b) => Number(listedUnread(b)) - Number(listedUnread(a))),
-    [notifications, enrichedAvatars, listedUnread]
+    // Strictly newest first: unread rows keep their place in time and only
+    // carry the unread dot (lifting them to the top read as a random order).
+    () => bundleNotifications(notifications.filter(n => n && n.id), enrichedAvatars),
+    [notifications, enrichedAvatars]
   );
 
   const selectableIds = bundledNotifications.flatMap(bundle => bundle.allIds);
@@ -2871,10 +2883,8 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
     </Drawer>
   );
 
-  // Day headings for the feed: everything unread leads with no heading, the rest by
-  // when it happened.
+  // Day headings for the feed, strictly by when it happened.
   const feedGroupOf = (bundle: BundledNotification): 'new' | 'today' | 'week' | 'earlier' => {
-    if (listedUnread(bundle)) return 'new';
     const at = new Date(bundle.primary.createdAt).getTime();
     const startOfToday = new Date();
     startOfToday.setHours(0, 0, 0, 0);
@@ -2933,17 +2943,20 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
             </div>
           ) : (
             <PageTabs
+              pillUnderline={phonePill}
               beforeTabs={
                 <div className="flex shrink-0 items-center gap-1.5">
                   {settingsControl}
-                  <Button type="button" variant="ghost" ref={selectButton} className="min-h-11 px-2"
-                    disabled={!selectableIds.length}
-                    onClick={(event) => {
-                      restoreSelectionFocus.current = event.detail === 0;
-                      setSelection(new Set());
-                    }}>
-                    {t('notifications.select', { defaultValue: 'Select' })}
-                  </Button>
+                  {!phonePill && (
+                    <Button type="button" variant="ghost" ref={selectButton} className="min-h-11 px-2"
+                      disabled={!selectableIds.length}
+                      onClick={(event) => {
+                        restoreSelectionFocus.current = event.detail === 0;
+                        setSelection(new Set());
+                      }}>
+                      {t('notifications.select', { defaultValue: 'Select' })}
+                    </Button>
+                  )}
                   {phonePill && (
                     <IslandAction
                       label={t('notifications.searchPlaceholder', { defaultValue: 'Search notifications' })}

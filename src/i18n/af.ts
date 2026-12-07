@@ -1,5 +1,6 @@
 export const af = {
   nav: {
+    playcoins: 'Speelmunte',
     main: 'Hoof',
     home: 'Tuis',
     overview: 'Oorsig',

@@ -59,10 +59,13 @@ import { toast } from 'sonner';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent } from '@/components/ui/dropdown-menu';
+import { CHAT_MENU_CONTENT } from '@/components/app/chat/ChatOptionsMenu';
+import Plus from '@/components/ui/cut-icons/add';
 import { ChatTextSizeButton } from '@/components/app/chat/ChatTextSizeButton';
 import { ChatSearchBar, ChatSearchPanel, ChatSearchPill, rememberChatSearch, useChatSearch, type ChatSearchPerson, type ChatSearchSource } from '@/components/app/chat/ChatSearch';
 import { searchCommunityChat } from '@/lib/community-chat-search';
-import { Textarea } from '@/components/ui/textarea';
+import { ChatLinkTextarea } from '@/components/app/chat/ChatLinkTextarea';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { AppState } from '@/components/app/AppState';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -80,10 +83,10 @@ import { DeleteMessageDialog, type DeleteScope } from '@/components/app/chat/Del
 import { MemberActionsDialog } from './manage/MemberActionsDialog';
 import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import { useNavigate } from 'react-router-dom';
-import { CatchUpMenu, runCatchUp } from '@/components/app/communities/CatchUpMenu';
+import { CatchUpSubmenu, runCatchUp } from '@/components/app/communities/CatchUpMenu';
 import { isCatchUpCommand } from '@/lib/community-recap';
 import { Skeleton } from '@/components/ui/skeleton';
-import { replaceLinksWithEmoji, TranslatableText, SharedTranslationContext } from '../TranslatableText';
+import { TranslatableText, SharedTranslationContext } from '../TranslatableText';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { MarkdownText } from '@/lib/markdown';
@@ -126,7 +129,7 @@ function CommunityMessageBody({ content }: { content: string }) {
         </div>
       )}
       {displayText.trim() && (
-        <TranslatableText text={displayText} className="chat-body text-xs text-zinc-300 break-words" as="p" />
+        <TranslatableText text={displayText} className="chat-body text-sm leading-5 text-zinc-100 whitespace-pre-wrap [overflow-wrap:anywhere]" as="p" />
       )}
     </>
   );
@@ -262,7 +265,8 @@ export function CommunityChat({ communityId, community, membership, isMember, me
   const PAGE_SIZE = 15;
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [showJumpToLatest, setShowJumpToLatest] = useState(false);
-  const [newMessageCount, setNewMessageCount] = useState(0);
+  const pendingUnread = useRef(new Set<string>());
+  const followLatest = useRef(true);
   const [highlight, setHighlight] = useState<{ id: string; nonce: number } | null>(null);
   const [pinPendingId, setPinPendingId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<CommunityChatMessage | null>(null);
@@ -273,7 +277,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const didInitialScrollRef = useRef(false);
-  const prevScrollHeightRef = useRef<number | null>(null);
+  const prevScrollHeightRef = useRef<{ height: number; top: number } | null>(null);
   const messageRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const pendingJumpRef = useRef<string | null>(null);
   const prevLastMessageIdRef = useRef<string | null>(null);
@@ -554,6 +558,8 @@ export function CommunityChat({ communityId, community, membership, isMember, me
       const index = messages.findIndex((m) => m.id === anchor!.id);
       // Show enough history that the marker and a few lines above it render.
       if (index >= 0) setVisibleCount((c) => Math.max(c, messages.length - index + 3));
+      pendingUnread.current = new Set(anchor.ids);
+      followLatest.current = false;
       setUnreadAnchor(anchor);
       didInitialScrollRef.current = true;
       prevLastMessageIdRef.current = messages[messages.length - 1]?.id ?? null;
@@ -570,21 +576,26 @@ export function CommunityChat({ communityId, community, membership, isMember, me
   /** How many unread lines sit below the fold, and whether the marker is above it. */
   const refreshUnreadJump = useCallback(() => {
     const container = scrollRef.current;
-    if (!container || !unreadAnchor) return;
+    if (!container || !didInitialScrollRef.current || searchQuery.trim()) return;
     const box = container.getBoundingClientRect();
-    let below = 0;
-    for (const id of unreadAnchor.ids) {
-      const el = messageRefs.current[id];
-      if (el && el.getBoundingClientRect().top > box.bottom - 4) below++;
+    const distance = container.scrollHeight - container.clientHeight - container.scrollTop;
+    followLatest.current = distance <= 4;
+    setShowJumpToLatest(distance > 40);
+    const pending = pendingUnread.current;
+    if (followLatest.current) pending.clear();
+    for (const id of pending) {
+      const row = messageRefs.current[id];
+      if (row && row.getBoundingClientRect().top >= box.bottom - 4) break;
+      pending.delete(id);
     }
-    setUnreadBelow(below);
+    setUnreadBelow(pending.size);
     const marker = container.querySelector<HTMLElement>('[data-chat-unread-marker]');
     if (!marker) { setUnreadMarkerAbove(false); return; }
     const r = marker.getBoundingClientRect();
     const above = r.bottom < box.top;
     setUnreadMarkerAbove(above);
     if (!above && r.top < box.bottom) setUnreadMarkerSeen(true);
-  }, [unreadAnchor]);
+  }, [searchQuery]);
 
   /** Saves the newest line on screen as where you left off. */
   const reportReadSpot = useCallback(() => {
@@ -611,11 +622,13 @@ export function CommunityChat({ communityId, community, membership, isMember, me
       reportReadSpot();
     });
   }, [refreshUnreadJump, reportReadSpot]);
-  useEffect(() => () => cancelAnimationFrame(scrollFrame.current), []);
+  useEffect(() => () => {
+    cancelAnimationFrame(scrollFrame.current);
+    scrollFrame.current = 0;
+  }, [scheduleScrollWork]);
   // Lines landing while you sit at the bottom are read as they arrive.
   useEffect(() => {
-    const timer = window.setTimeout(scheduleScrollWork, 400);
-    return () => window.clearTimeout(timer);
+    scheduleScrollWork();
   }, [messages, scheduleScrollWork]);
   useEffect(() => {
     const onVisible = () => { if (document.visibilityState === 'visible') scheduleScrollWork(); };
@@ -668,16 +681,13 @@ export function CommunityChat({ communityId, community, membership, isMember, me
     prevLastMessageIdRef.current = lastMessageId ?? null;
     if (appended <= 0) return;
 
-    const distanceFromBottom = scrollContainer.scrollHeight - scrollContainer.scrollTop - scrollContainer.clientHeight;
-    if (distanceFromBottom < 120) {
-      requestAnimationFrame(() => {
-        scrollContainer.scrollTop = scrollContainer.scrollHeight;
-      });
+    if (followLatest.current && !isHistoryWindow) {
+      scrollContainer.scrollTop = scrollContainer.scrollHeight;
     } else {
-      // New message arrived while the user is scrolled up — surface the
-      // "jump to latest" button with an unread count (matches DM behaviour).
-      setNewMessageCount((c) => c + appended);
-      setShowJumpToLatest(true);
+      for (const line of readLines.slice(prevIndex + 1)) {
+        if (!line.own && !line.skip) pendingUnread.current.add(line.id);
+      }
+      scheduleScrollWork();
     }
     // `messages` is read but deliberately not a dependency: only a change of
     // tail is a new message, and re-running on every list identity change is
@@ -690,8 +700,10 @@ export function CommunityChat({ communityId, community, membership, isMember, me
     const scrollContainer = scrollRef.current;
     if (!scrollContainer) return;
     if (prevScrollHeightRef.current != null) {
-      const diff = scrollContainer.scrollHeight - prevScrollHeightRef.current;
-      scrollContainer.scrollTop = diff;
+      const { height, top } = prevScrollHeightRef.current;
+      if (Math.abs(scrollContainer.scrollTop - top) <= 4) {
+        scrollContainer.scrollTop = top + scrollContainer.scrollHeight - height;
+      }
       prevScrollHeightRef.current = null;
     }
   }, [visibleCount]);
@@ -783,7 +795,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
   const loadEarlier = useCallback(async () => {
     if (isLoadingOlder) return;
     const el = scrollRef.current;
-    if (el) prevScrollHeightRef.current = el.scrollHeight;
+      if (el) prevScrollHeightRef.current = { height: el.scrollHeight, top: el.scrollTop };
     try {
       if (visibleCount >= messages.length && !(await loadOlder())) {
         prevScrollHeightRef.current = null;
@@ -796,13 +808,19 @@ export function CommunityChat({ communityId, community, membership, isMember, me
     }
   }, [isLoadingOlder, visibleCount, messages.length, loadOlder, t]);
 
+  const takeScrollControl = () => {
+    if (didInitialScrollRef.current || !messages.length) return;
+    didInitialScrollRef.current = true;
+    readTrackingRef.current = true;
+    prevLastMessageIdRef.current = lastMessageId ?? null;
+  };
+
   const handleScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
     const el = e.currentTarget;
     const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
-    setShowJumpToLatest(distanceFromBottom > 100);
-    if (distanceFromBottom < 50) setNewMessageCount(0);
+    followLatest.current = distanceFromBottom <= 4;
     scheduleScrollWork();
-    if (el.scrollTop <= 0 && hasMore) void loadEarlier();
+    if (didInitialScrollRef.current && el.scrollTop <= 0 && hasMore) void loadEarlier();
   }, [hasMore, loadEarlier, scheduleScrollWork]);
 
   const scrollToBottom = useCallback(async () => {
@@ -816,7 +834,6 @@ export function CommunityChat({ communityId, community, membership, isMember, me
         const el = scrollRef.current;
         if (el) glideToBottom(el);
       });
-      setNewMessageCount(0);
       setShowJumpToLatest(false);
     } catch { toast.error(t('common.failedToLoad')); }
   }, [showLatest, setSearchQuery, t, isHistoryWindow, searchQuery]);
@@ -1167,9 +1184,9 @@ export function CommunityChat({ communityId, community, membership, isMember, me
     <div data-room-chat={fill ? 'pane' : 'tab'} className={fill ? 'flex h-full min-h-0 flex-col' : 'flex flex-col'} style={fill ? undefined : { height: 'calc(100vh - 340px)', minHeight: '300px' }}>
       <SharedTranslationContext.Provider value={{ translateSignal, originalSignal, requestTranslate: () => {}, requestOriginal: () => {} }}>
         {/* Search bar */}
-        <div className="px-1 pb-1 flex items-center gap-1">
+        <div data-live-chat-toolbar className="px-1 pb-1 flex items-center justify-end gap-1">
           {!showSearch && isMember && communityKindOf(community) === 'group' ? (
-            <GroupCallButtons groupId={communityId} groupName={community?.name ?? ''} canStart={abilities.isOwner || abilities.isAdmin || abilities.can('start_calls')} />
+            <GroupCallButtons groupId={communityId} groupName={community?.name ?? ''} groupTopic={community?.description} canStart={abilities.isOwner || abilities.isAdmin || abilities.can('start_calls')} />
           ) : null}
           {showSearch ? (
             <div className="flex-1 min-w-0">
@@ -1185,15 +1202,30 @@ export function CommunityChat({ communityId, community, membership, isMember, me
             </div>
           ) : (
             <>
-            {isMember && walletAddress ? <CatchUpMenu communityId={communityId} walletAddress={walletAddress} /> : null}
             <button
               data-community-chat-search
               onClick={openSearch}
-              className={`${isMember && walletAddress ? '' : 'ml-auto '}flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] text-zinc-500 motion-safe:transition-transform motion-safe:enabled:hover:scale-105`}
+              type="button"
+              aria-label={t('communities.searchMessages', 'Search')}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 hover:text-white"
             >
-              <Search className="w-3.5 h-3.5" />
-              {t('communities.searchMessages', 'Search')}
+              <Search className="h-4 w-4" />
             </button>
+            <ChatTextSizeButton />
+            {isMember && walletAddress && (
+              <DropdownMenu modal={false}>
+                <DropdownMenuTrigger asChild>
+                  <button type="button" aria-label={t('chatTabs.menu', { defaultValue: 'Chat options' })}
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 hover:text-white">
+                    <Plus className="h-5 w-5" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" sideOffset={6} data-chat-options-menu className={CHAT_MENU_CONTENT}>
+                  <CatchUpSubmenu communityId={communityId} walletAddress={walletAddress}
+                    className="flex items-center gap-3 rounded-xl px-2.5 py-2 text-sm text-zinc-100" />
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
             </>
           )}
         </div>
@@ -1225,7 +1257,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
               onNewer={() => void openResult(activeHit - 1)}
             />
           )}
-          <div ref={scrollRef} onScroll={handleScroll} className={`absolute inset-0 chat-text-zone overflow-y-auto py-2 space-y-2 ${showSearchList ? 'invisible' : ''}`} {...hold}>
+          <div ref={scrollRef} onScroll={handleScroll} onWheel={takeScrollControl} onTouchMove={takeScrollControl} className={`absolute inset-0 chat-text-zone overflow-y-auto py-2 space-y-2 ${showSearchList ? 'invisible' : ''}`} {...hold}>
             {historyError && (
               <button onClick={() => void refreshHistory()} className="mx-3 px-3 py-2 text-sm" role="alert">
                 {t('common.failedToLoad')} — {t('common.retry')}
@@ -1336,11 +1368,11 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                         className="w-7 h-7 rounded-avatar shrink-0 mt-0.5"
                       />
                       <div className="min-w-0 flex-1">
-                        <span className="inline-flex items-baseline gap-1.5">
+                        <span className="inline-flex max-w-full flex-wrap items-baseline gap-1.5">
                           <span className="text-xs font-semibold text-white">{_copy("copy.d544dcff425e", { defaultValue: "AI Admin" })}</span>
                           <span className="inline-flex items-center gap-0.5 text-[9px] uppercase tracking-wide text-white/70 px-1.5 py-[1px] rounded-md bg-white/10 border border-white/15">
                             <Sparkles className="w-2.5 h-2.5" />{_copy("copy.4603c6da1d5a", { defaultValue: " bot" })}</span>
-                          <span className="text-zinc-600 text-[10px]">{formatTimeAgo(msg.created_at)}</span>
+                          <span className="text-zinc-400 text-[11px]">{formatTimeAgo(msg.created_at)}</span>
                         </span>
                         <div className="mt-1 rounded-2xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] px-3 py-2 text-white">
                           <MarkdownText content={msg.content} className="text-xs" />
@@ -1373,33 +1405,41 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                   <div
                     ref={(node) => { messageRefs.current[msg.id] = node; }}
                     data-cc-msg={msg.id}
-                    className={`group relative px-3 py-0.5 rounded-xl transition-shadow duration-300 ${isMine ? 'bg-white/5 py-1' : ''} ${isHighlighted ? 'ring-1 ring-white/30' : ''}`}
+                    className={`group relative flex flex-wrap items-end gap-2 px-3 py-1 ${isMine ? 'justify-end' : 'justify-start'}`}
                   >
+                    {!isMine && (
+                      <button onClick={goToProfile} disabled={!goToProfile} className={`shrink-0 ${goToProfile ? 'cursor-pointer' : 'cursor-default'}`}>
+                        <ChatAvatar src={avatarUrl} address={msg.wallet_address} name={name} />
+                      </button>
+                    )}
+                    <div
+                      data-dm-bubble={isMine ? 'me' : 'them'}
+                      data-dm-bubble-first=""
+                      data-dm-bubble-last=""
+                      className={`min-w-0 max-w-[75%] rounded-xl px-4 py-2 transition-shadow max-sm:rounded-[20px] ${isMine
+                        ? 'bg-white/[0.11] text-white !rounded-br-sm'
+                        : 'border border-white/[0.16] text-zinc-100 !rounded-bl-sm'} ${isHighlighted ? 'ring-1 ring-white/30' : ''}`}
+                    >
                     {msg.reply_to && (
                       <button
                         type="button"
                         onClick={() => void jumpToMessage(msg.reply_to!.id)}
                         aria-label={t('communities.chat.jumpToReply', { defaultValue: 'Jump to replied message' })}
-                        className="flex max-w-full items-center gap-1 text-left text-[10px] text-zinc-500 hover:text-zinc-300 focus-visible:outline focus-visible:outline-2 ml-9 mb-0.5"
+                        className="flex max-w-full items-center gap-1 text-left text-[10px] text-zinc-500 hover:text-zinc-300 focus-visible:outline focus-visible:outline-2 mb-1"
                       >
                         <CornerDownRight className="w-2.5 h-2.5" />
                         <span className="font-medium">{msg.reply_to.sender_name}</span>
-                        <span className="truncate max-w-[200px]">{stripBold(msg.reply_to.content)}</span>
+                        <span className="min-w-0 truncate max-w-[200px]">{stripBold(msg.reply_to.content)}</span>
                       </button>
                     )}
-                    <div className="flex items-start gap-2">
-                      <button onClick={goToProfile} disabled={!goToProfile} className={`flex-shrink-0 ${goToProfile ? 'cursor-pointer' : 'cursor-default'}`}>
-                        <ChatAvatar src={avatarUrl} address={msg.wallet_address} name={name} />
-                      </button>
-                       <div className="min-w-0 flex-1">
-                        <span className="inline-flex items-baseline gap-1.5">
+                        <span className="inline-flex max-w-full flex-wrap items-baseline gap-1.5">
                           <span className="inline-flex items-baseline gap-1 shrink min-w-0">
                             <button onClick={goToProfile} disabled={!goToProfile} className={`text-xs font-semibold text-white truncate ${goToProfile ? 'hover:underline cursor-pointer' : 'cursor-default'}`}>
                               {name}
                             </button>
                             <BadgeIcon badgeBalance={(msg as any).badge_balance} username={msg.username} className="w-[1em] h-[1em]" />
                           </span>
-                          <span className="text-zinc-600 text-[10px]">{formatTimeAgo(msg.created_at)}</span>
+                          <span className="text-zinc-400 text-[11px]">{formatTimeAgo(msg.created_at)}</span>
                           {isMine && msg.client_key && (
                             <SendStatus
                               state={msg.send_state}
@@ -1418,11 +1458,11 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                           )}
                         </span>
                         {msg.message_type === 'gif' && (msg.image_url || msg.content) ? (
-                          <img src={outsideImage(msg.image_url || msg.content)} alt="GIF" className="max-w-[280px] max-h-32 rounded mt-0.5" loading="lazy" />
+                          <img src={outsideImage(msg.image_url || msg.content)} alt="GIF" className="max-w-full w-auto max-h-32 rounded mt-0.5" loading="lazy" />
                         ) : msg.message_type === 'image' && msg.image_url ? (
                           <div className="mt-1" data-community-chat-image>
-                            <a href={msg.image_url} target="_blank" rel="noopener noreferrer" className="block w-fit">
-                              <img src={msg.image_url} alt={msg.content || t('communities.chat.photo', { defaultValue: 'Photo' })} className="max-w-[280px] max-h-72 rounded-lg object-cover" loading="lazy" />
+                            <a href={msg.image_url} target="_blank" rel="noopener noreferrer" className="block w-fit max-w-full">
+                              <img src={msg.image_url} alt={msg.content || t('communities.chat.photo', { defaultValue: 'Photo' })} className="max-w-full w-auto max-h-72 rounded-lg object-cover" loading="lazy" />
                             </a>
                             {!!msg.content && (
                               <p className="text-sm text-zinc-200 mt-1 whitespace-pre-wrap break-words"><BoldText text={msg.content} /></p>
@@ -1479,7 +1519,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                         )}
                       </div>
                       {isAuthenticated && isMember && (
-                        <div className="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex items-center gap-0.5 flex-shrink-0 mt-0.5">
+                        <div className={`flex max-w-full flex-wrap items-center gap-0.5 self-center opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 ${isMine ? 'sm:order-first justify-end' : ''}`}>
                           {isMine && msg.message_type !== 'gif' && (
                             <Tooltip>
                               <TooltipTrigger asChild>
@@ -1595,7 +1635,6 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                           </Popover>
                         </div>
                       )}
-                    </div>
                   </div>
                   </SwipeReplyRow>
                 );
@@ -1638,9 +1677,9 @@ export function CommunityChat({ communityId, community, membership, isMember, me
             const up = !!unreadAnchor && !unreadMarkerSeen && unreadMarkerAbove;
             return (
               <UnreadJumpButton
-                show={up || showJumpToLatest || newMessageCount > 0 || isHistoryWindow}
+                show={up || showJumpToLatest || unreadBelow > 0 || isHistoryWindow}
                 up={up}
-                count={unreadBelow + newMessageCount}
+                count={unreadBelow}
                 onClick={up ? jumpToUnreadMarker : () => void scrollToBottom()}
                 className="absolute bottom-3 right-3 z-10"
               />
@@ -1707,9 +1746,13 @@ export function CommunityChat({ communityId, community, membership, isMember, me
             </p>
           )}
           <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2">
-            <div className="relative">
-              <span className="absolute top-1 right-0 text-[10px] text-zinc-600 z-10">{newMessage.length}/500</span>
-              <Textarea
+              <div className="relative" onPointerDown={(event) => {
+                if (event.target !== event.currentTarget) return;
+                event.preventDefault();
+                textareaRef.current?.focus({ preventScroll: true });
+              }}>
+                <span className="pointer-events-none absolute top-1 right-0 text-[10px] text-zinc-600 z-10">{newMessage.length}/500</span>
+              <ChatLinkTextarea
                 ref={textareaRef}
                 placeholder={_copy("copy.8cbff9ea966c", { defaultValue: "Type here..." })}
                 value={newMessage}
@@ -1728,7 +1771,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                 onKeyDown={handleKeyDown}
                 onPaste={handlePaste}
                 maxLength={500}
-                className="chat-text-input min-h-[36px] max-h-32 resize-none text-sm bg-transparent border-none text-white placeholder:text-zinc-500 p-0 pt-1 pr-12 focus-visible:ring-0 focus-visible:ring-offset-0 leading-[1.35]"
+                className="chat-text-input min-h-[44px] max-h-32 resize-none text-sm bg-transparent border-none text-white placeholder:text-zinc-500 p-0 pt-1 pr-12 focus-visible:ring-0 focus-visible:ring-offset-0 leading-[1.35]"
                 rows={1}
                 style={{ fieldSizing: 'content' } as React.CSSProperties}
               />
@@ -1744,7 +1787,6 @@ export function CommunityChat({ communityId, community, membership, isMember, me
               />
             </div>
             <div className="flex items-center justify-end pt-1">
-              <ChatTextSizeButton className="mr-auto" />
               <div className="flex items-center gap-1">
                 <Button
                   variant="ghost"

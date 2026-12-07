@@ -9,6 +9,7 @@ export const wuu = {
     title: '安全',
   },
   nav: {
+    playcoins: '游戏币',
     communityGuidelines: '社区指南',
     docsChatAssistant: '助手',
     main: '主要',

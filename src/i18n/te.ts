@@ -1,5 +1,6 @@
 export const te = {
   nav: {
+    playcoins: 'ఆట నాణేలు',
     main: 'ప్రధాన',
     home: 'హోమ్',
     overview: 'అవలోకనం',

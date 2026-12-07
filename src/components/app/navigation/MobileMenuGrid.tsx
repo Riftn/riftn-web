@@ -130,6 +130,7 @@ interface MobileMenuGridProps {
 }
 
 export function MobileMenuGrid({ items, searching = false, currentPath, notificationCount, messageCount, onNavigate, columns = 4, showHint = true, favorites = false }: MobileMenuGridProps) {
+  const { themeChoice } = useAppTheme();
   const big = columns === 3;
   const { t } = useTranslation();
   const onHome = isHomePath(currentPath);
@@ -193,7 +194,7 @@ export function MobileMenuGrid({ items, searching = false, currentPath, notifica
       <TileBody
         big={big}
         label={label}
-        iconKey={menuIconKey(item)}
+        iconKey={menuIconKey(item, themeChoice)}
         glyph={item.icon}
         active={active}
         badge={item.path === '/app/notifications' ? notificationCount : item.path === '/app/messages' ? messageCount : undefined}

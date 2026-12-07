@@ -92,7 +92,7 @@ export function AppealDrawer({
           </DrawerDescription>
         </DrawerHeader>
 
-        <div className="px-4 pb-6 space-y-3" data-vaul-no-drag>
+        <div className="px-4 pb-6 space-y-3" data-vaul-no-drag data-drawer-pull>
           <Textarea
             value={reason}
             onChange={(e) => setReason(e.target.value)}

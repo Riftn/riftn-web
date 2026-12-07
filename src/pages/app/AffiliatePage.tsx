@@ -1,7 +1,8 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { CachedPageActiveContext } from "@/contexts/CachedPageActiveContext";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import i18n from '@/i18n';
 import Users from "@/components/ui/cut-icons/communities";
@@ -26,6 +27,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { LiquidGlassBubble2 } from "@/components/ui/liquid-glass-bubble-2";
 import { SEOHead } from "@/components/SEOHead";
 import { BadgeIcon } from "@/components/app/BadgeIcon";
+import { VERIFIED_BADGE_SIZE } from "@/lib/badge-poster-bounds";
 import { VerifiedBadge } from "@/components/app/VerifiedBadge";
 import { useDeHubProfile } from "@/hooks/use-dehub-profile";
 import { AFFILIATE_COMMISSION_PCT, AFFILIATE_L1_COMMISSION_PCT, AFFILIATE_L2_COMMISSION_PCT, DEFAULT_AFFILIATE_LANDING, AFFILIATE_CTA_PRESETS, MAX_AFFILIATE_LANDING_CTAS, isSafeLandingDestination, loadAffiliateStats, saveAffiliateLanding, type AffiliateLandingCustomization, type AffiliateLandingCta, type AffiliateStats, type AffiliateReferralEntry } from "@/lib/affiliate";
@@ -36,6 +38,7 @@ import { streamerInviteLink } from "@/lib/streamer-page.js";
 import { Input } from "@/components/ui/input";
 import { PageBody } from "@/components/app/page-kit/PageKit";
 import { trackEvent } from "@/lib/analytics";
+import { AffiliateGuideCard } from "@/components/app/affiliate/AffiliateGuideCard";
 
 import { formatCount } from '@/lib/format-count';
 const SITE = typeof window !== "undefined" ? window.location.origin : "https://riftn.com";
@@ -49,13 +52,19 @@ function formatMoney(cents: number, currency = "USD") {
 }
 
 export default function AffiliatePage() {
+  const { user, walletAddress, isAuthenticated } = useAuth();
+  const wallet = isAuthenticated ? walletAddress || user?.address || user?.wallet_address || null : null;
+  return <WalletAffiliatePage key={wallet?.toLowerCase()} wallet={wallet} />;
+}
+
+function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
+  const active = useContext(CachedPageActiveContext);
+  const requestId = useRef(0);
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const { user } = useAuth();
-  const wallet = (user as { walletAddress?: string | null; address?: string | null } | null)
-    ?.walletAddress
-    ?? (user as { address?: string | null } | null)?.address
-    ?? null;
+  const [searchParams] = useSearchParams();
+  const guideRequested = searchParams.get("guide") === "1";
   const displayName = (user as { username?: string | null; displayName?: string | null } | null)
     ?.displayName ?? (user as { username?: string | null } | null)?.username ?? null;
   const username = (user as { username?: string | null } | null)?.username ?? null;
@@ -105,14 +114,16 @@ export default function AffiliatePage() {
 
   const load = useCallback(async (opts?: { refreshImage?: boolean }) => {
     if (!wallet) { setLoading(false); return; }
+    const request = ++requestId.current;
     // Only show skeletons when there's nothing to show — cached stats stay
     // visible while fresh numbers load in the background.
     if (!statsRef.current) setLoading(true);
     try {
       const fallbackName = wallet ? `${wallet.slice(0, 6)}…${wallet.slice(-4)}` : null;
       const s = await loadAffiliateStats(wallet, displayName ?? fallbackName);
+      if (request !== requestId.current) return;
       setStats(s);
-      setLanding(s.landing);
+      setLanding.initialize(s.landing);
       try { window.localStorage.setItem(`affiliate-stats:${wallet.toLowerCase()}`, JSON.stringify(s)); } catch { /* ignore */ }
       if (opts?.refreshImage && s?.code) {
         const next = String(Date.now());
@@ -120,15 +131,27 @@ export default function AffiliatePage() {
         try { window.localStorage.setItem(`affiliate-img-v:${s.code}`, next); } catch { /* ignore */ }
       }
     } catch (e) {
+      if (request !== requestId.current) return;
       toast.error(t("affiliate.loadFailed"));
       // eslint-disable-next-line no-console
       console.error(e);
     } finally {
-      setLoading(false);
+      if (request === requestId.current) setLoading(false);
     }
   }, [displayName, t, wallet, setLanding]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    if (!active || !wallet) return;
+    const refresh = () => {
+      if (document.visibilityState === "visible") void load();
+    };
+    void load();
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      requestId.current++;
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [active, wallet, load]);
 
   const retry = () => {
     setRefreshing(true);
@@ -177,6 +200,7 @@ export default function AffiliatePage() {
     setSavingLanding(true);
     try {
       await saveAffiliateLanding(wallet, stats.code, landing);
+      setLanding.complete(landing, landing);
       setStats((current) => current ? { ...current, landing } : current);
       toast.success(t('affiliateLanding.published'));
     } catch (error) {
@@ -238,6 +262,72 @@ export default function AffiliatePage() {
               <p className="mt-2 text-sm md:text-base text-white/60 max-w-3xl">{_copy("copy.5d677d55b064", { defaultValue: "Every time someone uses any Riftn revenue-generating feature, you earn residually and perpetually." })}</p>
             </div>
           </div>
+
+          {/* Beginner guide, then the link itself: the two things a newcomer came for */}
+          <AffiliateGuideCard autoOpen={guideRequested} />
+
+          {/* Share section */}
+          <Card data-kit-section className="border-white/10 bg-white/[0.03] backdrop-blur">
+            <CardContent className="p-5 md:p-6 space-y-5">
+              <div className="flex items-start justify-between gap-3 flex-wrap">
+                <div>
+                  <h2 className="text-lg font-semibold text-white">{_copy("copy.1ed61b786730", { defaultValue: "Your invite link" })}</h2>
+                  <p className="text-sm text-white/60">{_copy("copy.c0ac0f73ce8d", { defaultValue: "Share anywhere. You earn " })}{AFFILIATE_L1_COMMISSION_PCT}{_copy("copy.29c0b3cf5ea2", { defaultValue: "% of every dollar your invites ever spend on Riftn, plus " })}{AFFILIATE_L2_COMMISSION_PCT}{_copy("copy.ffaa95c939fc", { defaultValue: "% from everyone " })}<em>{_copy("copy.151e58a83130", { defaultValue: "they" })}</em>{_copy("copy.d82b694585c4", { defaultValue: " invite." })}</p>
+                </div>
+              </div>
+
+              {loading ? (
+                <Skeleton className="h-12 w-full" />
+              ) : stats?.code ? (
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="flex flex-wrap items-center gap-2 text-sm min-w-0">
+                    <Link
+                      to={`/r/${stats.code}`}
+                      className="px-3 py-1.5 rounded-md bg-white/10 text-white font-mono truncate hover:bg-white/15 inline-flex items-center gap-2"
+                    >
+                      {buildInviteUrl(typeof window !== "undefined" ? window.location.origin : "https://riftn.com", stats.code, inviteName)}
+                      <ExternalLink className="w-3 h-3 opacity-70" />
+                    </Link>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setRefreshing(true);
+                        void load({ refreshImage: true }).finally(() => setRefreshing(false));
+                      }}
+                      disabled={loading || refreshing}
+                    >
+                      <RefreshCw className={`w-4 h-4 mr-2 ${loading || refreshing ? "animate-spin" : ""}`} />{_copy("copy.7ce64141b163", { defaultValue: " Refresh" })}</Button>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="secondary"
+                      onClick={() => void copy(shareUrl, _copy("copy.bd769dab6c4d", { defaultValue: "Invite link copied" }))}
+                      className="h-[42px] shrink-0 rounded-[10px]"
+                    >
+                      <Copy className="w-4 h-4 mr-2" />{_copy("affiliateGuide.copy", { defaultValue: "Copy link" })}
+                    </Button>
+                    <LiquidGlassBubble2
+                      label={_copy("copy.29887a5ff984", { defaultValue: "Share" })}
+                      icon={<Share2 className="w-4 h-4" />}
+                      width="140px"
+                      onClick={nativeShare}
+                    />
+                  </div>
+                </div>
+
+              ) : (
+                <p className="text-sm text-white/60">{_copy("copy.7b639a3b9005", { defaultValue: "Could not generate a code. Try refreshing." })}</p>
+              )}
+
+              {stats?.code && (
+                <>
+                  <DeepLinkBuilder code={stats.code} onCopy={copy} />
+                  <StreamerInviteKit code={stats.code} onCopy={copy} />
+                </>
+              )}
+            </CardContent>
+          </Card>
 
           {/* Stats grid */}
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -376,60 +466,6 @@ export default function AffiliatePage() {
                     ))}
                   </ul>
                 </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Share section */}
-          <Card data-kit-section className="border-white/10 bg-white/[0.03] backdrop-blur">
-            <CardContent className="p-5 md:p-6 space-y-5">
-              <div className="flex items-start justify-between gap-3 flex-wrap">
-                <div>
-                  <h2 className="text-lg font-semibold text-white">{_copy("copy.1ed61b786730", { defaultValue: "Your invite link" })}</h2>
-                  <p className="text-sm text-white/60">{_copy("copy.c0ac0f73ce8d", { defaultValue: "Share anywhere. You earn " })}{AFFILIATE_L1_COMMISSION_PCT}{_copy("copy.29c0b3cf5ea2", { defaultValue: "% of every dollar your invites ever spend on Riftn, plus " })}{AFFILIATE_L2_COMMISSION_PCT}{_copy("copy.ffaa95c939fc", { defaultValue: "% from everyone " })}<em>{_copy("copy.151e58a83130", { defaultValue: "they" })}</em>{_copy("copy.d82b694585c4", { defaultValue: " invite." })}</p>
-                </div>
-              </div>
-
-              {loading ? (
-                <Skeleton className="h-12 w-full" />
-              ) : stats?.code ? (
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div className="flex flex-wrap items-center gap-2 text-sm min-w-0">
-                    <Link
-                      to={`/r/${stats.code}`}
-                      className="px-3 py-1.5 rounded-md bg-white/10 text-white font-mono truncate hover:bg-white/15 inline-flex items-center gap-2"
-                    >
-                      {buildInviteUrl(typeof window !== "undefined" ? window.location.origin : "https://riftn.com", stats.code, inviteName)}
-                      <ExternalLink className="w-3 h-3 opacity-70" />
-                    </Link>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        setRefreshing(true);
-                        void load({ refreshImage: true }).finally(() => setRefreshing(false));
-                      }}
-                      disabled={loading || refreshing}
-                    >
-                      <RefreshCw className={`w-4 h-4 mr-2 ${loading || refreshing ? "animate-spin" : ""}`} />{_copy("copy.7ce64141b163", { defaultValue: " Refresh" })}</Button>
-                  </div>
-                  <LiquidGlassBubble2
-                    label={_copy("copy.29887a5ff984", { defaultValue: "Share" })}
-                    icon={<Share2 className="w-4 h-4" />}
-                    width="140px"
-                    onClick={nativeShare}
-                  />
-                </div>
-
-              ) : (
-                <p className="text-sm text-white/60">{_copy("copy.7b639a3b9005", { defaultValue: "Could not generate a code. Try refreshing." })}</p>
-              )}
-
-              {stats?.code && (
-                <>
-                  <DeepLinkBuilder code={stats.code} onCopy={copy} />
-                  <StreamerInviteKit code={stats.code} onCopy={copy} />
-                </>
               )}
             </CardContent>
           </Card>
@@ -717,8 +753,8 @@ function AffiliateRow({ entry, viewerWallet }: { entry: AffiliateReferralEntry; 
           ) : (
             <span className="font-medium text-white truncate">{name}</span>
           )}
-          {profile?.verified && <VerifiedBadge className="w-3.5 h-3.5 shrink-0" />}
-          <BadgeIcon badgeBalance={profile?.badgeBalance ?? undefined} username={username} className="w-[1em] h-[1em]" />
+          {profile?.verified && <VerifiedBadge />}
+          <BadgeIcon artworkSize={profile?.verified ? VERIFIED_BADGE_SIZE : undefined} badgeBalance={profile?.badgeBalance ?? undefined} username={username} className="w-[1em] h-[1em]" />
         </div>
         <div className="text-xs text-white/45 truncate">
           {username ? `@${username}` : truncateAddress(entry.address)}

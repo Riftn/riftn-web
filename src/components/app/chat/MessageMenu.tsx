@@ -238,17 +238,18 @@ export function MessageMenu({ point, onClose, quickReactions, mine = [], onReact
           data-no-navigate
           data-vaul-no-drag={container ? true : undefined}
           {...KEEP}
-          initial={{ opacity: 0, scale: 0.92 }}
-          animate={{ opacity: pos ? 1 : 0, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.1 } }}
+          initial={{ scale: 0.92 }}
+          animate={{ scale: 1 }}
+          exit={{ scale: 0.96, transition: { duration: 0.1 } }}
           transition={{ duration: 0.16, ease: EASE }}
           style={{
             position: container ? 'absolute' : 'fixed',
+            visibility: pos ? 'visible' : 'hidden',
             left: pos?.left,
             top: pos?.top,
             width: view === 'emoji' || view === 'panel' ? Math.max(340, width) : width,
-            maxWidth: container ? 'calc(100% - 20px)' : undefined,
-            maxHeight: container ? 'calc(100% - 20px)' : undefined,
+            maxWidth: container ? 'calc(100% - 20px)' : 'calc(100vw - 20px)',
+            maxHeight: container ? 'calc(100% - 20px)' : 'calc(100dvh - 20px)',
             zIndex: 260,
             transformOrigin: pos ? `${pos.originX} ${pos.originY}` : 'left top',
           }}
@@ -291,7 +292,7 @@ export function MessageMenu({ point, onClose, quickReactions, mine = [], onReact
             </div>
           )}
 
-          <div ref={cardRef} className={container ? "min-h-0 overflow-y-auto overscroll-contain rounded-[16px] p-1" : "overflow-hidden rounded-[16px] p-1"} data-msg-menu-surface>
+          <div ref={cardRef} className="min-h-0 overflow-y-auto overscroll-contain rounded-[16px] p-1" data-msg-menu-surface>
             {view === 'emoji' && (
               <div>
                 <button type="button" onClick={() => setView('main')} className="mb-1 flex items-center gap-1 rounded-[10px] px-2 py-1.5 text-[13px] font-semibold" data-msg-menu-item>

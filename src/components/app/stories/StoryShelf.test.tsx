@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { StoryShelf } from './StoryShelf';
 import { useStoriesStore } from '@/store/storiesStore';
@@ -73,7 +73,10 @@ it('hides a story without hiding live activity and can restore the full bar', as
     fireEvent.contextMenu(live);
     fireEvent.click(screen.getByRole('menuitem', { name: 'Hide activity bar' }));
     expect(screen.queryByRole('listitem', { name: 'Live now' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Show activity bar' }));
+    expect(view.container.querySelector('[data-create-ask]')).toBeTruthy();
+    expect(view.container.querySelector('[data-story-shelf]')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Show activity bar' })).toBeNull();
+    act(() => setActivityBarHidden(false));
     expect(screen.getByRole('listitem', { name: 'Live now' })).toBeTruthy();
     expect(screen.queryByRole('listitem', { name: 'River Song' })).toBeNull();
   } finally {

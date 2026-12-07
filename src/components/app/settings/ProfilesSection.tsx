@@ -133,7 +133,7 @@ export function ProfilesSection({ onSelect }: { onSelect?: () => void } = {}) {
                   </AvatarFallback>
                 </Avatar>
                 <span className="min-w-0 flex-1">
-                  <SavedProfileName profile={profile} className="text-sm font-medium text-white" />
+                  <SavedProfileName profile={profile} rows={profiles} className="text-sm font-medium text-white" />
                   {(profile.username || !profile.session) && (
                     <span className="block text-xs text-zinc-500 truncate">
                       {[

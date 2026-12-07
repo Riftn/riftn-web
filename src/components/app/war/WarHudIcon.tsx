@@ -1,5 +1,5 @@
 import type React from 'react';
-import { AudioLines, AtSign, Crosshair, Gem, Film, Layers, Mail, Rocket, Star, Wand2, Palette, Clapperboard, Flame, Lamp, Ticket, Tv, type LucideIcon, Zap, Anchor, Armchair, Bomb, Handshake, Hourglass, Shield, Siren, TrendingUp, Waves, Target, MessagesSquare } from "lucide-react";
+import { AudioLines, AtSign, Crosshair, Gem, Film, Layers, Mail, Rocket, Star, Wand2, Palette, Clapperboard, Flame, Lamp, Ticket, Tv, type LucideIcon, Zap, Anchor, Armchair, Bomb, Handshake, Hourglass, Shield, Siren, TrendingUp, Waves, Target, MessagesSquare, CandlestickChart } from "lucide-react";
 import BarChart3 from "@/components/ui/cut-icons/stats";
 import CalendarDays from "@/components/ui/cut-icons/events";
 import Coins from "@/components/ui/cut-icons/coins";
@@ -13,7 +13,7 @@ import BookOpen from "@/components/ui/cut-icons/docs";
 import Briefcase from "@/components/ui/cut-icons/bounties";
 import Hammer from "@/components/ui/cut-icons/work";
 import Gamepad2 from "@/components/ui/cut-icons/arcade";
-import Lightbulb from "@/components/ui/cut-icons/feature-requests";
+import BuildHammer from "@/components/ui/cut-icons/build";
 import LayoutDashboard from "@/components/ui/cut-icons/command";
 import Lock from "@/components/ui/cut-icons/privacy";
 import Megaphone from "@/components/ui/cut-icons/advertising";
@@ -97,7 +97,7 @@ const GLYPHS: ReadonlyArray<readonly [string, LucideIcon]> = [
   ['trophy-icon', Trophy],
   ['stages-mic-icon', Mic],
   ['careers-briefcase', Briefcase],
-  ['features-lightbulb', Lightbulb],
+  ['features-lightbulb', BuildHammer],
   ['trending-fire-icon', Flame],
   ['ppv-ticket-icon', Ticket],
   ['lava-lamp-icon', Lamp],
@@ -131,7 +131,7 @@ export type ThemeIconKey =
   | 'governance' | 'trophy' | 'notifications' | 'settings' | 'stages'
   | 'assistant' | 'lock' | 'profile' | 'arcade' | 'stores' | 'bounties'
   | 'events' | 'stats' | 'ads' | 'command' | 'email' | 'accounts'
-  | 'usernames' | 'tv' | 'superpowers' | 'boost' | 'dao' | 'debates' | 'staking' | 'bridge' | 'buy' | 'nfts' | 'wallet'
+  | 'usernames' | 'tv' | 'superpowers' | 'boost' | 'dao' | 'debates' | 'staking' | 'bridge' | 'buy' | 'nfts' | 'nftmarket' | 'wallet'
   | 'second-wind' | 'comment-anchor' | 'trend-jacker' | 'timeline-bomber'
   | 'signal-flare' | 'flak-jacket' | 'precision-strike' | 'harpoon'
   | 'team-up' | 'front-row' | 'deep-current';
@@ -202,14 +202,14 @@ const SYSTEM_REFRESHED_KEYS = new Set<ThemeIconKey>([
   'trophy', 'notifications', 'settings', 'stages', 'assistant', 'lock', 'profile',
   'arcade', 'stores', 'bounties', 'events', 'stats', 'ads', 'command',
   'email', 'accounts', 'usernames', 'tv', 'superpowers', 'boost',
-  'dao', 'debates', 'staking', 'bridge', 'buy', 'nfts', 'wallet',
+  'dao', 'debates', 'staking', 'bridge', 'buy', 'nfts', 'nftmarket', 'wallet',
   'second-wind', 'comment-anchor', 'trend-jacker', 'timeline-bomber',
   'signal-flare', 'flak-jacket', 'precision-strike', 'harpoon',
   'team-up', 'front-row', 'deep-current',
 ]);
 
 /** Bump when a file is redrawn in place, or browsers and the app keep the old art. */
-export const THEME_ICON_REVISION = '13';
+export const THEME_ICON_REVISION = '14';
 
 const TRANSPARENT_PNG_KEYS = new Set<ThemeIconKey>([
   'boost', 'second-wind', 'comment-anchor', 'trend-jacker', 'timeline-bomber',
@@ -234,7 +234,7 @@ const THEME_KEY_GLYPHS: Record<ThemeIconKey, LucideIcon> = {
   paint: Palette,
   communities: Users,
   careers: Briefcase,
-  features: Lightbulb,
+  features: BuildHammer,
   glossary: BookOpen,
   governance: ShieldCheck,
   trophy: Trophy,
@@ -274,6 +274,7 @@ const THEME_KEY_GLYPHS: Record<ThemeIconKey, LucideIcon> = {
   bridge: Link2,
   buy: Coins,
   nfts: Gem,
+  nftmarket: CandlestickChart,
   wallet: WalletGlyph,
 };
 
@@ -282,7 +283,7 @@ const COLOURFUL_KEYS = new Set<string>([
   'accounts', 'ads', 'arcade', 'assistant', 'audio', 'bookmarks', 'bounties', 'bridge',
   'buy', 'careers', 'command', 'communities', 'dao', 'debates', 'email', 'events',
   'features', 'fractions', 'glossary', 'governance', 'home', 'images', 'live', 'lock',
-  'messages', 'nfts', 'notifications', 'paint', 'pinned', 'posts', 'profile', 'search',
+  'messages', 'nftmarket', 'nfts', 'notifications', 'paint', 'pinned', 'posts', 'profile', 'search',
   'settings', 'stages', 'staking', 'stats', 'stores', 'subscriptions', 'superpowers', 'trophy',
   'tv', 'usernames', 'videos', 'wallet', 'wand',
 ]);

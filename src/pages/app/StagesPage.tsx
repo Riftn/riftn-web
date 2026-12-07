@@ -17,12 +17,12 @@ import { useTranslation as _useCopy } from 'react-i18next';
  */
 
 import { BrandIcon } from '@/components/app/war/WarHudIcon';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { IslandAction, KitButton, PageBody, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
-import { Clock, Loader2, BellRing } from "lucide-react";
+import { Clock, Loader2, BellRing, History, ChevronRight } from "lucide-react";
 import Radio from "@/components/ui/cut-icons/live";
 import Users from "@/components/ui/cut-icons/communities";
 import CalendarDays from "@/components/ui/cut-icons/events";
@@ -37,6 +37,7 @@ import { format, formatDistanceToNowStrict } from 'date-fns';
 import { dehubLinkFor } from '@/lib/dehub-links';
 import { cn } from '@/lib/utils';
 import { SEOHead } from '@/components/SEOHead';
+import { COLOURFUL, useAppTheme } from '@/contexts/ThemeContext';
 import { useStage } from '@/contexts/StageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { ShareEntityDrawer } from '@/components/app/ShareEntityDrawer';
@@ -226,6 +227,40 @@ function ScheduledStageCard({
   );
 }
 
+function ColourfulLiveArt() {
+  const id = useId();
+  return (
+    <div style={{ position: 'relative', maxWidth: 128, margin: 'auto', aspectRatio: '1' }}>
+      <svg width="100%" height="100%" viewBox="0 0 120 120">
+        <defs>
+          <radialGradient id={id + '-pink'} cx="50%" cy="50%" r="50%">
+            <stop offset="0" stopColor="#ff39ba" />
+            <stop offset="1" stopColor="#a71aff" stopOpacity={0} />
+          </radialGradient>
+          <radialGradient id={id + '-blue'} cx="50%" cy="50%" r="50%">
+            <stop offset="0" stopColor="#39eeff" />
+            <stop offset="1" stopColor="#006aff" stopOpacity={0} />
+          </radialGradient>
+        </defs>
+        <ellipse cx="46" cy="59" rx="48" ry="58" fill={'url(#' + id + '-pink)'} />
+        <ellipse cx="82" cy="54" rx="39" ry="54" fill={'url(#' + id + '-blue)'} />
+        <path d="M1 61h38 M5 59v4 M9 56v10 M13 52v18 M17 55v12 M21 45v32 M25 50v22 M29 39v44 M33 49v24 M37 53v16"
+          stroke="#ff9e62" strokeWidth={2} strokeLinecap="round" />
+        <path d="M78 61h41 M81 51v20 M85 45v32 M89 50v22 M93 42v38 M97 53v16 M101 48v26 M105 54v14 M109 57v8 M113 59v4"
+          stroke="#66eeff" strokeWidth={2} strokeLinecap="round" />
+      </svg>
+      <img
+        src="/brand-kit/icons/mic-240.webp"
+        alt=""
+        style={{
+          position: 'absolute', top: '6%', left: '20%', width: '70%', height: '88%',
+          objectFit: 'contain', transform: 'scaleX(-1) rotate(18deg)',
+        }}
+      />
+    </div>
+  );
+}
+
 function LiveStageCard({
   space,
   isCurrent,
@@ -265,6 +300,53 @@ function LiveStageCard({
     },
   });
 
+  const { themeChoice } = useAppTheme();
+  const hasFaces = total > 1 && participants.length > 0;
+  const colourful = themeChoice === COLOURFUL;
+  const separateAudience = colourful && hasFaces;
+  // The host is shown above and is included in the room total.
+  const extraParticipants = total - 1 - participants.length;
+  const audienceLabel = (
+    <span className={cn('inline-flex items-center gap-1', separateAudience && 'ms-auto font-semibold text-white')} aria-label={stageHeadcount(t, total)}>
+      <Users className="h-3.5 w-3.5" aria-hidden="true" />
+      {formatCount(total)}
+    </span>
+  );
+  const faces = hasFaces && (
+    <div data-stage-faces className={separateAudience ? 'flex items-center gap-1' : 'flex -space-x-1.5'} aria-hidden="true">
+      {participants.map((person) => (
+        <StageAvatar key={person.id} address={person.wallet_address} avatar={person.avatar}
+          name={person.username} size={separateAudience ? 32 : 22}
+          className={cn('rounded-full ring-1 text-[9px]', separateAudience ? 'h-8 w-8 ring-violet-400/60' : 'h-[22px] w-[22px] ring-background')} />
+      ))}
+      {separateAudience && extraParticipants > 0 && (
+        <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-full border border-white/15 bg-white/10 px-1 text-[10px] font-semibold text-white" dir="ltr">
+          {extraParticipants > 99 ? '99+' : `+${formatCount(extraParticipants)}`}
+        </span>
+      )}
+    </div>
+  );
+
+  const liveBadge = (
+    <span data-stage-live-chip data-radio={isRadio || undefined} className={cn('inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 font-semibold',
+      isRadio ? 'bg-sky-500/15 text-sky-400' : 'bg-rose-500/15 text-rose-400')}>
+      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
+      {isRadio ? stageRoomLabel(t, 'liveRadio') : t('stages.live')}
+    </span>
+  );
+  const roomMeta = (!separateAudience || space.entry_locked || space.topic) && (
+    <div data-room-meta className={cn(
+      'flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground',
+      colourful ? 'mt-1' : 'col-span-full sm:col-start-2',
+    )}>
+      {!colourful && liveBadge}
+      {space.entry_locked && <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 font-semibold text-amber-400">{stageRoomLabel(t, 'entryLocked')}</span>}
+      {space.topic && <span className="rounded-md bg-foreground/10 px-1.5 py-0.5">{stageTopicLabel(t, space.topic)}</span>}
+      {!separateAudience && audienceLabel}
+      {!separateAudience && faces}
+    </div>
+  );
+
   return (
     <article
       data-page-bento
@@ -272,11 +354,17 @@ function LiveStageCard({
       style={stageRoomStyle(space.id)}
       className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 overflow-hidden rounded-2xl border border-transparent bg-zinc-900 p-3 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:items-center sm:gap-4"
     >
-      <div aria-hidden="true" className="mt-0.5 self-start overflow-hidden rounded-lg sm:mt-0 sm:self-center">
-        <StageCoverArt src={space.cover_image_url} stage={space} />
+      <div data-room-art aria-hidden="true" className="mt-0.5 self-start overflow-hidden rounded-lg sm:mt-0 sm:self-center">
+        {colourful && !space.cover_image_url ? (
+          <ColourfulLiveArt />
+        ) : (
+          <StageCoverArt src={space.cover_image_url} stage={space} />
+        )}
       </div>
-      <div className="min-w-0">
+      <div data-room-info className="min-w-0">
+        {colourful && liveBadge}
         <h3 className="line-clamp-2 text-sm font-semibold text-foreground sm:text-base">{space.title}</h3>
+        {colourful && roomMeta}
         <StageHostLink space={space} avatarUrl={buildAvatarUrl(space.host_wallet_address, space.host_avatar) || undefined} className="mt-1 flex w-fit max-w-full items-center gap-1.5 text-xs text-muted-foreground hover:underline">
           <StageAvatar address={space.host_wallet_address} avatar={space.host_avatar} name={host} size={20}
             className="h-5 w-5 shrink-0 rounded-full text-[9px]" />
@@ -284,9 +372,9 @@ function LiveStageCard({
         </StageHostLink>
         {space.description && <p className="mt-1.5 line-clamp-1 text-xs text-muted-foreground">{space.description}</p>}
       </div>
-      <div className="flex flex-col items-end gap-1.5">
+      <div data-room-actions className="flex flex-col items-end gap-1.5">
         <KitButton onClick={onOpen} disabled={isLoading} data-stage-join className="whitespace-nowrap">
-          {isLoading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+          {isLoading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Mic aria-hidden="true" className="hidden h-4 w-4 [[data-colourful]_&]:block" />}
           <span className={isLoading ? 'sr-only' : undefined}>{action}</span>
         </KitButton>
         <div className="flex items-center gap-1">
@@ -302,27 +390,13 @@ function LiveStageCard({
           )}
         </div>
       </div>
-      <div className="col-span-full flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground sm:col-start-2">
-        <span data-stage-live-chip className={cn('inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 font-semibold',
-          isRadio ? 'bg-sky-500/15 text-sky-400' : 'bg-rose-500/15 text-rose-400')}>
-          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
-          {isRadio ? stageRoomLabel(t, 'liveRadio') : t('stages.live')}
-        </span>
-        {space.entry_locked && <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 font-semibold text-amber-400">{stageRoomLabel(t, 'entryLocked')}</span>}
-        {space.topic && <span className="rounded-md bg-foreground/10 px-1.5 py-0.5">{stageTopicLabel(t, space.topic)}</span>}
-        <span className="inline-flex items-center gap-1" aria-label={stageHeadcount(t, total)}>
-          <Users className="h-3.5 w-3.5" aria-hidden="true" />
-          {formatCount(total)}
-        </span>
-        {total > 1 && participants.length > 0 && (
-          <div data-stage-faces className="flex -space-x-1.5" aria-hidden="true">
-            {participants.map((person) => (
-              <StageAvatar key={person.id} address={person.wallet_address} avatar={person.avatar}
-                name={person.username} size={22} className="h-[22px] w-[22px] rounded-full ring-1 ring-background text-[9px]" />
-            ))}
-          </div>
-        )}
-      </div>
+      {!colourful && roomMeta}
+      {separateAudience && (
+        <div data-room-audience className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+          {faces}
+          {audienceLabel}
+        </div>
+      )}
     </article>
   );
 }
@@ -350,15 +424,15 @@ export default function StagesPage() {
   const [busyScheduledId, setBusyScheduledId] = useState<string | null>(null);
   const [shareSpace, setShareSpace] = useState<AudioSpace | null>(null);
 
-  // Feeds the Live tab's empty state — a few recent recordings to show in
-  // place of the live grid when nothing is running. Same ['past-stages']
-  // query PastStagesList uses, so switching to the Recorded tab doesn't
-  // re-fetch. Only enabled once we know there's nothing live to show instead.
+  const { themeChoice } = useAppTheme();
+  const colourful = themeChoice === COLOURFUL;
+  const showPastWithLive = colourful && !roomFilter && !roomSearch.trim();
+  // Share the Recorded tab's query and reuse its cached results.
   const hasLiveNow =
     liveSpaces.length > 0 || (!!currentSpace && !liveSpaces.some((s) => s.id === currentSpace.id));
   const { data: recentPastStages = [] } = useQuery({
     queryKey: ['past-stages'],
-    enabled: activeTab === 'live' && !hasLiveNow,
+    enabled: activeTab === 'live' && (!hasLiveNow || showPastWithLive),
     queryFn: () => fetchStageRecordings(),
     select: (stages: AudioSpace[]) => stages.filter(hasStageRecording),
     staleTime: 5 * 60_000,
@@ -503,6 +577,29 @@ export default function StagesPage() {
     );
   };
 
+  const recentRecordings = recentPastStages.length > 0 && (
+    <div>
+      <div className="flex items-center justify-between px-1 mb-2">
+        <h3 className={cn('text-white font-semibold text-sm', colourful && 'flex items-center gap-2')}>
+          {colourful && <History size={17} className="shrink-0 text-violet-400" aria-hidden="true" />}
+          {t('stages.pastStages')}
+        </h3>
+        <button
+          onClick={() => chooseTab('recorded')}
+          className={cn('text-zinc-400 hover:text-white text-sm transition-colors', colourful && 'flex max-w-[45%] shrink-0 items-center gap-1')}
+        >
+          {t('stages.seeAll')}
+          {colourful && <ChevronRight size={14} className="shrink-0 rtl:rotate-180" aria-hidden="true" />}
+        </button>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 sm:gap-3">
+        {recentPastStages.slice(0, 6).map((space) => (
+          <PastStageCard key={space.id} space={space} />
+        ))}
+      </div>
+    </div>
+  );
+
   const renderLive = () => {
     const resume =
       currentSpace && !liveSpaces.some((s) => s.id === currentSpace.id) ? currentSpace : null;
@@ -524,24 +621,7 @@ export default function StagesPage() {
             </KitButton>
           </div>
 
-          {recentPastStages.length > 0 && (
-            <div>
-              <div className="flex items-center justify-between px-1 mb-2">
-                <h3 className="text-white font-semibold text-sm">{t('stages.pastStages')}</h3>
-                <button
-                  onClick={() => chooseTab('recorded')}
-                  className="text-zinc-400 hover:text-white text-sm transition-colors"
-                >
-                  {t('stages.seeAll')}
-                </button>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 sm:gap-3">
-                {recentPastStages.slice(0, 6).map((space) => (
-                  <PastStageCard key={space.id} space={space} />
-                ))}
-              </div>
-            </div>
-          )}
+          {recentRecordings}
         </>
       );
     }
@@ -556,7 +636,7 @@ export default function StagesPage() {
           <input type="search" value={roomSearch} onChange={(event) => setRoomSearch(event.target.value)}
             aria-label={stageRoomLabel(t, 'searchRooms')} placeholder={stageRoomLabel(t, 'searchRooms')}
             className="w-full rounded-xl border border-foreground/15 bg-foreground/5 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground" />
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label={stageRoomLabel(t, 'roomTopic')}>
+          <div data-room-topics className="flex flex-wrap gap-1.5" role="group" aria-label={stageRoomLabel(t, 'roomTopic')}>
             {([null, ...STAGE_TOPICS] as const).map((topic) => (
               <button type="button" key={topic ?? 'all'} aria-pressed={roomFilter === topic} onClick={() => setRoomFilter(topic)}
                 className={cn('rounded-lg border px-2.5 py-1.5 text-xs font-medium',
@@ -590,6 +670,7 @@ export default function StagesPage() {
             onEnd={canEndFromOutside(space) ? () => handleEndLive(space) : undefined}
           />
         ))}
+        {showPastWithLive && recentRecordings}
       </div>
     );
   };

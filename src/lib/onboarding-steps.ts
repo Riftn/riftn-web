@@ -1,7 +1,7 @@
 /**
  * Guided onboarding — the steps, and the arithmetic over them
  * ===========================================================
- * The "Getting started" checklist is seven things, in the order they stop
+ * The "Getting started" checklist is eight things, in the order they stop
  * blocking each other: you cannot sensibly post before you have a name, and
  * "how earning works" only means anything once you have seen a feed.
  *
@@ -44,7 +44,8 @@ export type OnboardingStepId =
   | 'first-post'
   | 'follow'
   | 'comment'
-  | 'rewards';
+  | 'rewards'
+  | 'invite';
 
 export interface OnboardingStepDef {
   id: OnboardingStepId;
@@ -54,11 +55,11 @@ export interface OnboardingStepDef {
    */
   route: string | null;
   /** Lucide icon name, resolved by the component so this file stays data. */
-  icon: 'UserRound' | 'Wallet' | 'Sparkles' | 'PenLine' | 'UsersRound' | 'MessageCircle' | 'Trophy';
+  icon: 'UserRound' | 'Wallet' | 'Sparkles' | 'PenLine' | 'UsersRound' | 'MessageCircle' | 'Trophy' | 'Share';
 }
 
 /**
- * The seven steps. Titles and bodies live in `onboarding.steps.<id>.*` —
+ * The eight steps. Titles and bodies live in `onboarding.steps.<id>.*` —
  * every destination below is an existing route, checked against App.tsx.
  */
 export const ONBOARDING_STEPS: readonly OnboardingStepDef[] = [
@@ -72,6 +73,8 @@ export const ONBOARDING_STEPS: readonly OnboardingStepDef[] = [
   { id: 'follow', route: '/app/explore', icon: 'UsersRound' },
   { id: 'comment', route: '/app', icon: 'MessageCircle' },
   { id: 'rewards', route: '/app/superpowers', icon: 'Trophy' },
+  // Opens the affiliate page with its 2-minute beginner guide already playing.
+  { id: 'invite', route: '/app/affiliate?guide=1', icon: 'Share' },
 ] as const;
 
 export const ONBOARDING_TOTAL_STEPS = ONBOARDING_STEPS.length;

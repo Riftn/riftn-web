@@ -1,3 +1,4 @@
+import { readProducts } from "@/lib/store-csv";
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Stores Hooks
@@ -107,6 +108,7 @@ export function useStoreListing(listingId: string | undefined) {
         .from('store_listings')
         .select('*, stores(name, avatar_url, wallet_address)')
         .eq('id', listingId!)
+        .neq('status', 'deleted')
         .maybeSingle();
       if (error) throw error;
       return data;
@@ -152,13 +154,42 @@ export function useMyListings() {
     queryKey: ['my-store-listings', walletAddress],
     queryFn: async () => {
       const { data, error } = await withWalletHeader(
-        supabase.from('store_listings').select('*').eq('wallet_address', walletAddress!.toLowerCase()).order('created_at', { ascending: false }),
+        supabase.from('store_listings').select('*').eq('wallet_address', walletAddress!.toLowerCase()).neq('status', 'deleted').order('created_at', { ascending: false }),
         walletAddress!
       );
       if (error) throw error;
       return data || [];
     },
     enabled: !!walletAddress,
+  });
+}
+
+export function useStoreImport() {
+  const wallet = useAuth().walletAddress;
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ store, csv }: { store: { id: string; wallet_address: string }; csv: string }) => {
+      if (!wallet || wallet.toLowerCase() !== store.wallet_address.toLowerCase()) throw new Error('Check the selected store.');
+      const products = readProducts(csv);
+      const hash = (await import('ethers')).id;
+      // Stable store-scoped identifiers protect against retries after a lost response.
+      const batch = products.map(product => {
+        const key = hash(store.id + ':' + product.title.toLowerCase()).slice(2, 34);
+        const id = [key.slice(0, 8), key.slice(8, 12), key.slice(12, 16), key.slice(16, 20), key.slice(20)].join('-');
+        return {
+          ...product, id, store_id: store.id, wallet_address: wallet.toLowerCase(),
+          status: 'active', category: 'other', condition: 'new', images: [], is_digital: false,
+        };
+      });
+      const { error } = await withWalletHeader(supabase.from('store_listings').insert(batch), wallet);
+      if (error?.code === '23505') throw new Error('A product was already imported. Remove duplicate titles and retry.');
+      if (error) throw new Error(error.message);
+      return batch.length;
+    },
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: ['my-store-listings'] });
+      qc.invalidateQueries({ queryKey: ['store-listings-browse'] });
+    },
   });
 }
 
@@ -211,12 +242,14 @@ export function useUpdateListing() {
     mutationFn: async ({ id, ...updates }: { id: string; [key: string]: any }) => {
       if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
       const { error } = await withWalletHeader(
-        supabase.from('store_listings').update(updates as any).eq('id', id),
+        supabase.from('store_listings').update(updates as any).eq('id', id).eq('wallet_address', walletAddress.toLowerCase()).neq('status', 'deleted').select('id').single(),
         walletAddress
       );
       if (error) throw error;
     },
-    onSuccess: () => {
+    onSuccess: (_, { id }) => {
+      qc.invalidateQueries({ queryKey: ['store-listing', id] });
+      qc.invalidateQueries({ queryKey: ['store-listings'] });
       qc.invalidateQueries({ queryKey: ['my-store-listings'] });
       qc.invalidateQueries({ queryKey: ['store-listings-browse'] });
     },

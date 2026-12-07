@@ -7,7 +7,6 @@
  * when the shelf is quiet. A Moment pill opens the full-screen viewer.
  */
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { Eye } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import Refresh from '@/components/ui/cut-icons/refresh';
@@ -23,10 +22,11 @@ import { buildAvatarUrl, buildAvatarCdnFallbackUrl, deviceWidth } from '@/lib/me
 import type { ShelfEntry } from '@/lib/api/dehub/stories';
 import { handleOf, localAge, nameOf, playable } from './story-utils';
 import { expectedShelfSeat, rememberShelfSeat, type ShelfSeat } from '@/lib/story-shelf-seat';
+import { useTodayBarHidden } from '@/lib/today-bar';
 import { StoryCreatePill, StoryCreateTile } from './StoryCreatePill';
 import { formatCount } from '@/lib/format-count';
 import { useLiveAudience } from '@/hooks/use-live-audience';
-import { setActivityBarHidden, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
+import { useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
 import { activityMenuEvents as menuEvents, useActivityMenu } from '@/hooks/use-activity-menu';
 import type { ActivityTarget } from './ActivityShelfMenu';
 import '@/styles/stories.css';
@@ -35,27 +35,19 @@ import '@/styles/live-ripple.css';
 const ActivityShelfMenu = lazy(() => import('./ActivityShelfMenu').then(module => ({ default: module.ActivityShelfMenu })));
 
 export function StoryShelf({ showCreateAboveActivity = false }: { showCreateAboveActivity?: boolean }) {
-  const { t } = useTranslation();
   const { hidden, dismissed } = useActivityShelfPreferences();
-  if (hidden) {
-    return (
-      <div data-stories data-activity-restore>
-        <button type="button" onClick={() => setActivityBarHidden(false)}>
-          <Eye size={16} aria-hidden />
-          {t('stories.activity.showBar', 'Show activity bar')}
-        </button>
-      </div>
-    );
-  }
-  return <VisibleStoryShelf dismissed={dismissed} showCreateAboveActivity={showCreateAboveActivity} />;
+  const todayHidden = useTodayBarHidden();
+  if (hidden) return todayHidden ? null : <StoryCreatePill />;
+  return <VisibleStoryShelf dismissed={dismissed} todayHidden={todayHidden} showCreateAboveActivity={showCreateAboveActivity} />;
 }
 
 type OpenActivityMenu = Parameters<typeof menuEvents>[0];
 
 const liveKey = (item: LiveNowItem) => `${item.kind}:${item.id}`;
 
-function VisibleStoryShelf({ dismissed, showCreateAboveActivity }: {
+function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: {
   dismissed: string[];
+  todayHidden: boolean;
   showCreateAboveActivity: boolean;
 }) {
   const { isAuthenticated, walletAddress, user, openLoginModal } = useAuth();
@@ -74,7 +66,7 @@ function VisibleStoryShelf({ dismissed, showCreateAboveActivity }: {
   const menuElement = menu !== undefined && (
     <Suspense fallback={null}><ActivityShelfMenu request={menu} onClose={closeMenu} /></Suspense>
   );
-  const createBar = <div {...menuEvents(openMenu)}><StoryCreatePill /></div>;
+  const createBar = todayHidden ? null : <StoryCreatePill />;
   const createPill = () => <>{createBar}{menuElement}</>;
 
   const shelf = useMemo(() => data?.shelf ?? [], [data]);
@@ -105,7 +97,7 @@ function VisibleStoryShelf({ dismissed, showCreateAboveActivity }: {
   const hasOwnMoment = !!own?.items.some(item => !dismissed.includes(`story:${item.id}`));
   const bare = storiesEnabled && isAuthenticated && !isLoading && !pending && !hasOwnMoment
     && others.length === 0 && eligibleLive.length === 0;
-  const seat: ShelfSeat = hidden ? 'none' : bare ? 'ask' : 'row';
+  const seat: ShelfSeat = hidden || (bare && todayHidden) ? 'none' : bare ? 'ask' : 'row';
   // Lives arrive a beat after the shelf, and the shelf then checks their
   // hosts again. Until both are in, "nothing up" is not an answer yet.
   const vetting = !!data && !isError && (data.askedHosts ?? '') !== liveHosts;
@@ -119,7 +111,7 @@ function VisibleStoryShelf({ dismissed, showCreateAboveActivity }: {
   useEffect(() => {
     if (!holding) rememberShelfSeat(seat);
   }, [holding, seat]);
-  const showCreateBar = showCreateAboveActivity && storiesEnabled && isAuthenticated;
+  const showCreateBar = showCreateAboveActivity && storiesEnabled && isAuthenticated && !todayHidden;
   if (holding) {
     const lastSeat = heldSeat.current;
     if (lastSeat === 'none') return showCreateBar ? createPill() : null;

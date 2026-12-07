@@ -1,5 +1,6 @@
 export const pl = {
   nav: {
+    playcoins: 'Monety do gry',
     main: 'Menu Główne',
     home: 'Strona Główna',
     overview: 'Przegląd',

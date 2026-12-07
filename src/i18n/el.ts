@@ -1,5 +1,6 @@
 export const el = {
   nav: {
+    playcoins: 'Νομίσματα παιχνιδιού',
     main: 'Κύριο Μενού',
     home: 'Αρχική',
     overview: 'Επισκόπηση',

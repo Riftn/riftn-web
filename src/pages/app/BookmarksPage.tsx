@@ -6,6 +6,7 @@ import { Clock, FileText, Loader2, Ticket, FolderOpen } from "lucide-react";
 import LayoutGrid from "@/components/ui/cut-icons/apps";
 import Image from "@/components/ui/cut-icons/images";
 import Video from "@/components/ui/cut-icons/video";
+import Music from "@/components/ui/cut-icons/music";
 import RefreshCw from "@/components/ui/cut-icons/refresh";
 import History from "@/components/ui/cut-icons/history";
 import Trash2 from "@/components/ui/cut-icons/delete";
@@ -39,6 +40,7 @@ const tabKeys = [
   { labelKey: 'bookmarks.paidPpv', value: 'ppv' as BookmarkType, icon: Ticket },
   { labelKey: 'bookmarks.images', value: 'images' as BookmarkType, icon: Image },
   { labelKey: 'bookmarks.videos', value: 'videos' as BookmarkType, icon: Video },
+  { labelKey: 'bookmarks.music', value: 'music' as BookmarkType, icon: Music },
   { labelKey: 'bookmarks.textPosts', value: 'text' as BookmarkType, icon: FileText },
 ];
 

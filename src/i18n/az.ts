@@ -1,5 +1,6 @@
 export const az = {
   nav: {
+    playcoins: 'Oyun pulları',
     main: 'Əsas',
     home: 'Ana səhifə',
     overview: 'İcmal',

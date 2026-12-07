@@ -114,14 +114,15 @@ export function SubscriptionCreditsPill() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-label={t('credits.subscriptionTokens')}
-        className="flex h-7 items-center gap-1.5 rounded-full bg-white/10 border border-white/10 pl-1 pr-2.5"
+        aria-label={t('credits.canSpend', { defaultValue: 'Can spend {{usd}}', usd: usdFormat(usable.usd ?? usage.left) })}
+        className="flex h-7 items-center gap-1.5 rounded-full bg-white/10 border border-white/10 px-2.5"
       >
-        <img src={dehubCoin} alt="" className="w-[18px] h-[18px]" />
         {/* One line: what the wallet can spend here, in dollars — Studio
-            balance, DHB and every coin a job can be paid with. */}
+            balance, DHB and every coin a job can be paid with. A coin next to
+            a bare "≈ $" read as a token price (Requests eec48ee4), so it says
+            what it is instead. */}
         <span className="text-xs font-semibold leading-none text-white tabular-nums">
-          ≈ {usdFormat(usable.usd ?? usage.left)}
+          {t('credits.canSpend', { defaultValue: 'Can spend {{usd}}', usd: usdFormat(usable.usd ?? usage.left) })}
         </span>
       </button>
       {open && (
@@ -133,6 +134,9 @@ export function SubscriptionCreditsPill() {
             onClick={() => setOpen(false)}
           />
           <div data-glass-menu className="absolute right-0 top-full mt-2 z-[71] w-64 rounded-2xl bg-zinc-950/95 backdrop-blur-md border border-white/10 p-3 shadow-2xl">
+            <p className="mb-3 text-[11px] leading-snug text-zinc-400">
+              {t('credits.canSpendHint', { defaultValue: 'What you can spend in Creator: your Studio balance plus tokens, USDT and USDC in your wallet.' })}
+            </p>
             <UsageCard
               usage={usage}
               onOpenWallet={() => {

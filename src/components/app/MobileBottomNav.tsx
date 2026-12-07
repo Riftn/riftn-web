@@ -4,7 +4,6 @@ import { getFeedSearchState, parkFeedSearch } from '@/lib/feed-search';
 import Film from "@/components/ui/cut-icons/editor";
 import Wand2 from "@/components/ui/cut-icons/prompt";
 import Zap from "@/components/ui/cut-icons/superpowers";
-import Scroll from "@/components/ui/cut-icons/glossary";
 import { useTranslation as _useCopy } from 'react-i18next';
 import React, { Suspense, useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { StageNavChip } from './spaces/StageNavChip';
@@ -22,7 +21,7 @@ import LayoutDashboard from "@/components/ui/cut-icons/command";
 import AssistantNavIcon from '@/components/ui/AssistantNavIcon';
 import Wallet from "@/components/ui/cut-icons/wallet";
 import BookOpen from "@/components/ui/cut-icons/docs";
-import Lightbulb from "@/components/ui/cut-icons/feature-requests";
+import BuildHammer from "@/components/ui/cut-icons/build";
 import Briefcase from "@/components/ui/cut-icons/bounties";
 import Users from "@/components/ui/cut-icons/communities";
 import CalendarDays from "@/components/ui/cut-icons/events";
@@ -45,7 +44,6 @@ import Bookmark from "@/components/ui/cut-icons/save";
 import Settings from "@/components/ui/cut-icons/settings-cog";
 import Creator from "@/components/ui/cut-icons/creator";
 import Bell from "@/components/ui/cut-icons/alerts";
-import Mic from "@/components/ui/cut-icons/mic";
 
 import { cn } from '@/lib/utils';
 import { preloadRoute } from '@/lib/route-preload';
@@ -133,7 +131,6 @@ const SCROLL_NAV_ITEMS = [
   { icon: Bell, label: 'Notifications', path: '/app/notifications' },
   { icon: Gamepad2, label: 'Arcade', path: '/arcade' },
   { icon: CalendarDays, label: 'Events', path: '/app/events' },
-  { icon: Mic, label: 'Stages', path: '/stages' },
   { icon: LayoutDashboard, label: 'Command', path: '/app/command-centre' },
   { icon: Wallet, label: 'Wallet', path: '/app/wallet' },
   { icon: Vault, label: 'Staking', path: '/app/stake' },
@@ -142,14 +139,13 @@ const SCROLL_NAV_ITEMS = [
   { icon: Landmark, label: 'DAO', path: '/dao' },
   { icon: Trophy, label: 'Leaderboard', path: '/app/leaderboard' },
   { icon: Bookmark, label: 'Bookmarks', path: '/app/bookmarks' },
-  { icon: Lightbulb, label: 'Features', path: '/build' },
+  { icon: BuildHammer, label: 'Features', path: '/build' },
   { icon: MessageSquare, label: 'Feedback', path: '/feedback' },
   { icon: Map, label: 'Guide', path: '/guide' },
   { icon: BarChart3, label: 'Stats', path: '/stats' },
   { icon: BookOpen, label: 'Docs', path: '/docs' },
   { icon: FileText, label: 'Blog', path: '/docs/blog' },
   { icon: Briefcase, label: 'Careers', path: '/app/jobs' },
-  { icon: Scroll, label: 'Glossary', path: '/app/glossary' },
   { icon: Wand2, label: 'Prompt', path: '/prompt' },
   { icon: Users, label: 'Communities', path: '/app/communities' },
 ] satisfies MobileNavItem[];

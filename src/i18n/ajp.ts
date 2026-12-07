@@ -1,5 +1,6 @@
 export const ajp = {
   nav: {
+    playcoins: 'عملات اللعب',
     communityGuidelines: 'إرشادات المجتمع',
     docsChatAssistant: 'المساعد',
     main: 'رئيسي',

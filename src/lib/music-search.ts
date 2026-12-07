@@ -64,3 +64,26 @@ export async function searchRadio(query: string): Promise<RadioStation[]> {
   const seen = new Set<string>();
   return [...byName, ...byTag].filter(station => !seen.has(station.stationuuid) && (seen.add(station.stationuuid), true));
 }
+
+/**
+ * Songs to add to a playlist: audio uploads plus music videos.
+ * With `creator` only that wallet's posts; an empty query lists the newest
+ * (own) or the trending ones (everyone).
+ */
+export async function searchPlaylistSongs(query: string, creator?: string): Promise<VideoItem[]> {
+  const base = {
+    search: query || undefined,
+    creator_id: creator || undefined,
+    unit: MUSIC_SEARCH_SIZE,
+    sortMode: (creator && !query ? 'new' : 'trending') as 'new' | 'trending',
+  };
+  const [audio, feedAudio, videos] = await Promise.all([
+    searchNFTs({ ...base, postType: 'audio' }).catch(() => none),
+    searchNFTs({ ...base, postType: 'feed-audio' }).catch(() => none),
+    searchNFTs({ ...base, category: 'Music', postType: 'video' }).catch(() => none),
+  ]);
+  const songs = toItems([audio.data || [], feedAudio.data || []], true);
+  const clips = toItems([videos.data || []]);
+  const seen = new Set(songs.map(song => song.id));
+  return [...songs, ...clips.filter(clip => !seen.has(clip.id))];
+}

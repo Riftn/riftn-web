@@ -143,7 +143,7 @@ const wrappedActions: WalletRuntimeActions = {
   }) as WalletRuntimeActions['disconnectAsync'],
   signMessageAsync: (async (...args: SignArgs) => {
     await ensureWalletRuntime();
-    const provider = await state.connector?.getProvider();
+    const provider = await (args[0].connector ?? state.connector)?.getProvider();
     await prepareWalletRelay(provider);
     return actions!.signMessageAsync(...args);
   }) as WalletRuntimeActions['signMessageAsync'],

@@ -12,6 +12,7 @@ const tabConfig: Record<BookmarkType, { icon: ThemeIconKey; titleKey: string; de
   ppv: { icon: 'lock', titleKey: 'bookmarks.noPpvYet', descKey: 'bookmarks.ppvStartSaving' },
   images: { icon: 'images', titleKey: 'bookmarks.noImagesYet', descKey: 'bookmarks.imagesStartSaving' },
   videos: { icon: 'videos', titleKey: 'bookmarks.noVideosYet', descKey: 'bookmarks.videosStartSaving' },
+  music: { icon: 'audio', titleKey: 'bookmarks.noMusicYet', descKey: 'bookmarks.musicStartSaving' },
   text: { icon: 'posts', titleKey: 'bookmarks.noTextYet', descKey: 'bookmarks.textStartSaving' },
 };
 

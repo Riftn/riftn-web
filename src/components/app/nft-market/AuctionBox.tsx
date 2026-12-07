@@ -1,3 +1,5 @@
+import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
+import { ppvTokenLabel } from '@/lib/token-label';
 /**
  * Auctions inside the NFT sheet. A bid is an ordinary DHB offer that meets the
  * auction's minimum, so the money never leaves the bidder's wallet until the
@@ -91,7 +93,7 @@ export function AuctionBox({ target, me, isAuthenticated, held, standard, dhb, o
   }, [target.chainId, target.contract, target.tokenId]);
 
   const decimals = auction?.currencyDecimals ?? dhb?.decimals ?? 18;
-  const symbol = auction?.currencySymbol ?? dhb?.symbol ?? 'DHB';
+  const symbol = ppvTokenLabel(auction?.currencySymbol ?? dhb?.symbol ?? 'DHB');
   const fmt = (wei: string | null | undefined) => (wei ? `${formatPrice(wei, decimals)} ${symbol}` : '-');
   let priceWei = 0n;
   try {
@@ -166,7 +168,7 @@ export function AuctionBox({ target, me, isAuthenticated, held, standard, dhb, o
         );
         await tellBidPosted(auction.id, order.orderHash).catch(() => undefined);
       },
-      t('collect.bidPlaced', { defaultValue: 'Bid placed. Your DHB stays in your wallet until the seller accepts.' }),
+      t('collect.bidPlaced', { defaultValue: 'Bid placed. Your RIFT stays in your wallet until the seller accepts.' }),
     );
 
   const acceptTop = () =>
@@ -181,7 +183,7 @@ export function AuctionBox({ target, me, isAuthenticated, held, standard, dhb, o
         await fillOrder(order, seller, auction.tokenId);
         await settleAuction(auction.id, order.orderHash).catch(() => undefined);
       },
-      t('collect.auctionSold', { defaultValue: 'Sold to the top bidder. The DHB is in your wallet.' }),
+      t('collect.auctionSold', { defaultValue: 'Sold to the top bidder. The RIFT is in your wallet.' }),
     );
 
   const cancel = () =>
@@ -201,7 +203,7 @@ export function AuctionBox({ target, me, isAuthenticated, held, standard, dhb, o
       <div data-page-bento className="flex flex-col gap-3 rounded-xl bg-zinc-900 p-3" data-auction-form>
         <p className="text-[15px] font-semibold text-white">{t('collect.startAuction', { defaultValue: 'Start an auction' })}</p>
         <label className="flex flex-col gap-1.5">
-          <span className="text-[12px] text-zinc-500">{t('collect.startPrice', { defaultValue: 'Lowest bid you accept (DHB)' })}</span>
+          <span className="text-[12px] text-zinc-500">{t('collect.startPrice', { defaultValue: 'Lowest bid you accept (RIFT)' })}</span>
           <input
             inputMode="decimal"
             value={priceText}
@@ -212,23 +214,14 @@ export function AuctionBox({ target, me, isAuthenticated, held, standard, dhb, o
         </label>
         <div className="flex flex-col gap-1.5">
           <span className="text-[12px] text-zinc-500">{t('collect.runsFor', { defaultValue: 'Runs for' })}</span>
-          <div className="flex gap-2">
-            {DURATIONS.map((h) => (
-              <button
-                key={h}
-                type="button"
-                data-kit-chip
-                data-size="sm"
-                data-active={hours === h ? 'true' : undefined}
-                onClick={() => setHours(h)}
-              >
-                <span>{t('collect.nDays', { defaultValue: '{{n}} days', n: h / 24 })}</span>
-              </button>
-            ))}
-          </div>
+          <GlowTabs
+            value={String(hours)}
+            onChange={(v) => setHours(Number(v) as typeof hours)}
+            tabs={DURATIONS.map((h) => ({ id: String(h), label: t('collect.nDays', { defaultValue: '{{n}} days', n: h / 24 }) }))}
+          />
         </div>
         <p className="text-[12px] text-zinc-500">
-          {t('collect.auctionHow', { defaultValue: 'Each new bid must beat the last by 5%. When time is up you pick the winner and the NFT and DHB swap in one step.' })}
+          {t('collect.auctionHow', { defaultValue: 'Each new bid must beat the last by 5%. When time is up you pick the winner and the NFT and RIFT swap in one step.' })}
         </p>
         <div className="flex gap-2">
           <KitButton variant="quiet" disabled={!!busy} onClick={() => setForm('none')}>{t('nftMarket.back', { defaultValue: 'Back' })}</KitButton>

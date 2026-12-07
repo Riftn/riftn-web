@@ -1,3 +1,4 @@
+import { ppvTokenLabel } from '@/lib/token-label';
 /**
  * NFT Market
  * ==========
@@ -19,15 +20,16 @@ import { AuthContext } from '@/contexts/AuthContext';
 import { NftArt, NftCard, formatPrice } from '@/components/app/nft-market/NftCard';
 import { NftSheet, errorText, type NftSheetTarget } from '@/components/app/nft-market/NftSheet';
 import { toast } from 'sonner';
-import { CollectionsRow, formatVolume } from '@/components/app/nft-market/CollectionsRow';
+import { MarketBoard, SweepReview } from '@/components/app/nft-market/MarketBoard';
+import { Discovery } from '@/components/app/nft-market/Discovery';
 import { OpenSeaSheet } from '@/components/app/nft-market/OpenSeaSheet';
 import { CreateNftPanel, type NftMakeStart } from '@/components/app/nft-market/CreateNftPanel';
-import { NftSpotlight, type SpotlightItem } from '@/components/app/nft-market/NftSpotlight';
+import { orderByPrice, useMarketBook } from '@/lib/market/useMarketBook';
 import { CHAIN_LABEL, EXPLORER, MARKET_CHAINS, OPENSEA_CHAINS, fillListings, walletAddress, fetchBestOffers, fetchCollections, fetchOpenSea, fetchOrders, fetchShowcase, fetchWalletNfts, listingPostTokenId, type MarketCollection, type MarketOrder, type OpenSeaListing, type ShowcaseNft } from '@/lib/market/market';
 import SlidersHorizontal from '@/components/ui/cut-icons/settings';
 import { currentPrice } from '@/lib/market/seaport';
 
-type Tab = 'browse' | 'create' | 'sell' | 'mine' | 'activity';
+type Tab = 'rankings' | 'browse' | 'create' | 'sell' | 'mine' | 'activity';
 type ActivityKind = 'all' | 'sale' | 'listing' | 'offer';
 
 /** How long ago, short: 5m, 3h, 2d. */
@@ -44,8 +46,6 @@ type Sort = 'new' | 'price_asc' | 'price_desc';
 
 /** The one card that stands for Riftn Posts on every chain. */
 const DEHUB_ALL = 'dehub:all';
-
-const compactNumber = (n: number) => n.toLocaleString(undefined, { notation: 'compact', maximumFractionDigits: 1 });
 
 const JSON_LD = {
   '@context': 'https://schema.org',
@@ -75,14 +75,16 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
   const tabParam = embedded ? 'view' : 'tab';
   const [tab, setTabState] = useState<Tab>(() => {
     const asked = params.get(tabParam);
+    if (asked === 'rankings' || (!asked && !params.has('contract') && !params.has('chain') && !params.has('make'))) return 'rankings';
     if (asked === 'sales' || asked === 'activity') return 'activity';
     return asked === 'sell' || asked === 'mine' || asked === 'create' ? asked : 'browse';
   });
   const setTab = (next: Tab) => {
+    if (next !== tab) exitCart();
     setTabState(next);
     if (!embedded) return;
     const p = new URLSearchParams(window.location.search);
-    if (next === 'browse') p.delete('view');
+    if (next === 'rankings') p.delete('view');
     else p.set('view', next);
     setParams(p, { replace: true });
   };
@@ -145,7 +147,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
   };
 
   const browse = useInfiniteQuery({
-    queryKey: ['nft-market', 'browse', chain, sort, dehubOnly, coll?.chainId, coll?.contract],
+    queryKey: ['nft-market', 'browse', chain, sort, dehubOnly, coll?.chainId, coll?.contract, me],
     queryFn: ({ pageParam }) =>
       fetchOrders({
         kind: 'listing',
@@ -160,6 +162,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
     getNextPageParam: (last, pages) => (last.hasMore ? pages.length * 24 : undefined),
     enabled: tab === 'browse',
     staleTime: 20_000,
+    refetchInterval: 45_000,
   });
 
   const collections = useQuery({
@@ -261,9 +264,16 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
   const [cartMode, setCartMode] = useState(false);
   const [cart, setCart] = useState<MarketOrder[]>([]);
   const [buying, setBuying] = useState(false);
+  const [review, setReview] = useState(false);
+  useEffect(() => {
+    setCart([]);
+    setCartMode(false);
+    setReview(false);
+  }, [me, chain, coll, dehubOnly]);
   const cartFits = (o: MarketOrder) =>
     o.maker.toLowerCase() !== me && (!cart.length || (o.chainId === cart[0].chainId && o.currency === cart[0].currency));
   const toggleCart = (o: MarketOrder) => {
+    if (buying || review) return;
     if (cart.some((c) => c.orderHash === o.orderHash)) {
       setCart((list) => list.filter((c) => c.orderHash !== o.orderHash));
       return;
@@ -285,18 +295,28 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
   const priceOf = (o: MarketOrder) => (o.endPrice && o.endPrice !== o.price ? currentPrice(o.components) : BigInt(o.price));
   const cartTotal = cart.reduce((sum, o) => sum + priceOf(o), 0n);
   const exitCart = () => {
+    setReview(false);
     setCartMode(false);
     setCart([]);
   };
   const buyCart = async () => {
+    if (buying || !cart.length) return;
+    setReview(false);
     if (!me) {
       auth?.openLoginModal?.();
       return;
     }
     setBuying(true);
     try {
-      await fillListings(cart, await walletAddress());
-      toast.success(t('nftMarket.cartBought', { defaultValue: 'Bought {{n}}. They are in your wallet now.', n: cart.length }));
+      const buyer = await walletAddress();
+      if (buyer.toLowerCase() !== me) throw new Error(t('market.changedWallet', { defaultValue: 'Wallet changed. Review your selection again.' }));
+      let confirmed = 0;
+      await fillListings(cart, buyer, count => { confirmed = count; });
+      if (confirmed === cart.length) {
+        toast.success(t('nftMarket.cartBought', { defaultValue: 'Bought {{n}}. They are in your wallet now.', n: confirmed }));
+      } else {
+        toast(t('market.partial', { defaultValue: '{{n}} of {{total}} purchases confirmed. Check activity for details.', n: confirmed, total: cart.length }));
+      }
       exitCart();
       qc.invalidateQueries({ queryKey: ['nft-market'] });
     } catch (e) {
@@ -306,7 +326,11 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
     }
   };
 
-  const listings = useMemo(() => browse.data?.pages.flatMap((p) => p.items) ?? [], [browse.data]);
+  const listings = useMemo(() => {
+    const items = browse.data?.pages.flatMap(p => p.items) ?? [];
+    return sort === 'new' ? items : orderByPrice(items, sort === 'price_desc');
+  }, [browse.data, sort]);
+  const book = useMarketBook(listings, coll, chain, dehubOnly, tab === 'browse', me);
 
   // Riftn Posts live on every chain as one contract each; show them as one
   // collection, not one card per chain. Other collections keep their own card.
@@ -338,6 +362,8 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
   }, [collections.data, dehubTotals, t]);
 
   const pickCollection = (c: MarketCollection | null) => {
+    book.setSearch('');
+    book.setSavedOnly(false);
     if (c?.contract === DEHUB_ALL) {
       setColl(null);
       setDehubOnly((v) => !v);
@@ -346,9 +372,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
     setDehubOnly(false);
     setColl(c);
   };
-  const pickedCollection = dehubOnly ? { chainId: 0, contract: DEHUB_ALL } : coll;
-  const forSaleTotal = useMemo(() => (collections.data?.items ?? []).reduce((s, c) => s + c.listed, 0), [collections.data]);
-
+  const pickedCollection = dehubOnly ? allCollections.find(c => c.contract === DEHUB_ALL) ?? null : coll;
   const showcaseItems = useMemo<ShowcaseNft[]>(() => {
     const items = showcase.data?.items ?? [];
     return coll ? items.filter((n) => n.chainId === coll.chainId && n.contract === coll.contract) : items;
@@ -365,38 +389,14 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
   });
   const titleOf = (name: string | null | undefined, tokenId: string) => name?.trim() || `#${tokenId}`;
 
-  // The spotlight: newest listings when there are any, newest mints otherwise.
-  // Whatever it shows is left out of the grid below, so nothing appears twice.
-  const spotlightFromListings = !coll && listings.length > 0;
-  const spotlight = useMemo<SpotlightItem[]>(() => {
-    if (coll) return [];
-    if (listings.length) {
-      return listings.slice(0, 5).map((o) => ({
-        key: o.orderHash,
-        name: titleOf(o.nftName, o.tokenId),
-        image: o.nftImage,
-        postTokenId: listingPostTokenId(o),
-        chainId: o.chainId,
-        price: { amount: o.endPrice && o.endPrice !== o.price ? currentPrice(o.components).toString() : o.price, decimals: o.currencyDecimals, symbol: o.currencySymbol },
-        onOpen: () => setOpen(targetOf(o)),
-      }));
-    }
-    return showcaseItems.filter((n) => n.image).slice(0, 5).map((n) => ({
-      key: `${n.chainId}:${n.contract}:${n.tokenId}`,
-      name: titleOf(n.name, n.tokenId),
-      image: n.image,
-      chainId: n.chainId,
-      onOpen: () => setOpen(showcaseTarget(n)),
-    }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [coll, listings, showcaseItems]);
-  const inSpotlight = useMemo(() => new Set(spotlight.map((s) => s.key)), [spotlight]);
-  const gridListings = spotlightFromListings ? listings.filter((o) => !inSpotlight.has(o.orderHash)) : listings;
-  const gridMints = spotlightFromListings ? showcaseItems : showcaseItems.filter((n) => !inSpotlight.has(`${n.chainId}:${n.contract}:${n.tokenId}`));
-  const gridClass = 'grid grid-cols-3 gap-1.5 sm:gap-2.5 lg:grid-cols-4 xl:grid-cols-5';
+  const gridMints = showcaseItems.filter(n => book.matches(n.name, n.contract, '#' + n.tokenId));
+  const gridClass = 'grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 xl:grid-cols-4';
+  const showExtras = !book.savedOnly && !book.pro && book.section === 'items' && !cartMode && !book.search.trim();
+  const offerTarget = coll && !coll.isDehub ? listings.find(o => (o.items?.length ?? 1) === 1) : undefined;
 
   const chainChips = (
     <PageTabs
+      variant="underline"
       size="sm"
       value={String(chain)}
       onChange={(v) => setChain(v === 'all' ? 'all' : Number(v))}
@@ -415,6 +415,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
       <>
         {chainChips}
         <PageTabs
+          variant="underline"
           size="sm"
           value={sort}
           onChange={setSort}
@@ -424,8 +425,8 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
             { id: 'price_desc', label: t('nftMarket.sortHigh', { defaultValue: 'Highest price' }) },
           ]}
           beforeTabs={
-            <button type="button" data-kit-chip data-size="sm" data-active={dehubOnly ? 'true' : undefined} onClick={() => setDehubOnly((v) => !v)}>
-              <span>{t('nftMarket.dehubPosts', { defaultValue: 'Riftn posts' })}</span>
+            <button type="button" data-chat-tab aria-pressed={dehubOnly} aria-selected={dehubOnly} onClick={() => { setColl(null); setDehubOnly(v => !v); }}>
+              {t('nftMarket.dehubPosts', { defaultValue: 'Riftn posts' })}
             </button>
           }
         />
@@ -433,6 +434,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
       ) : null
     ) : tab === 'sell' && me ? (
       <PageTabs
+        variant="underline"
         size="sm"
         value={String(sellChain)}
         onChange={(v) => setSellChain(Number(v))}
@@ -442,6 +444,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
       <>
         {chainChips}
         <PageTabs
+          variant="underline"
           size="sm"
           value={activityKind}
           onChange={setActivityKind}
@@ -481,10 +484,12 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
 
   const subTabs = (
     <PageTabs
+      variant="underline"
       size="sm"
       value={tab}
       onChange={setTab}
       tabs={[
+        { id: 'rankings', label: t('market.rankings', { defaultValue: 'Rankings' }) },
         { id: 'browse', label: t('nftMarket.tabBrowse', { defaultValue: 'Browse' }) },
         { id: 'create', label: t('nftMarket.tabCreate', { defaultValue: 'Create' }) },
         { id: 'sell', label: t('nftMarket.tabSell', { defaultValue: 'Sell' }) },
@@ -529,6 +534,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
 
       <Body>
         <div className="flex flex-col gap-3">
+          {tab === 'rankings' && <Discovery viewer={me} onBuy={setOsOpen} onNative={r => setOpen({ chainId: r.chainId!, contract: r.contract!, tokenId: r.tokenId!, image: r.image, postTokenId: r.tokenId })} />}
           {tab === 'browse' ? (
             <>
               {browse.isLoading && showcase.isLoading ? (
@@ -540,141 +546,36 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
                 </>
               ) : (
                 <>
-                  <NftSpotlight items={spotlight} />
-
-                  {!coll ? (
-                    <div data-nft-stats className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
-                      <div data-page-bento className="flex flex-col justify-center rounded-xl bg-zinc-900 px-3 py-2.5">
-                        <span className="text-[19px] font-extrabold tabular-nums leading-none text-white sm:text-[24px]">{compactNumber(dehubTotals.minted)}</span>
-                        <span className="mt-1 text-[11px] text-zinc-500">{t('nftMarket.statMinted', { defaultValue: 'Minted' })}</span>
-                      </div>
-                      <div data-page-bento className="flex flex-col justify-center rounded-xl bg-zinc-900 px-3 py-2.5">
-                        <span className="text-[19px] font-extrabold tabular-nums leading-none text-white sm:text-[24px]">{compactNumber(forSaleTotal)}</span>
-                        <span className="mt-1 text-[11px] text-zinc-500">{t('nftMarket.statForSale', { defaultValue: 'For sale' })}</span>
-                      </div>
-                      <button
-                        type="button"
-                        data-page-bento
-                        onClick={() => setTab('sell')}
-                        className="flex flex-col justify-center rounded-xl bg-zinc-900 px-3 py-2.5 text-left transition-transform active:scale-[0.98]"
-                      >
-                        <span className="text-[14px] font-bold leading-tight text-white sm:text-[16px]">{t('nftMarket.sellYours', { defaultValue: 'Sell yours' })} →</span>
-                        <span className="mt-1 text-[11px] text-zinc-500">{t('nftMarket.sellYoursHint', { defaultValue: 'List from your wallet' })}</span>
-                      </button>
+                  <MarketBoard
+                    key={me}
+                    book={book}
+                    collections={allCollections}
+                    collection={pickedCollection}
+                    onCollection={pickCollection}
+                    listings={listings}
+                    image={showcaseItems[0]?.image}
+                    viewer={me}
+                    onOpen={o => setOpen(targetOf(o))}
+                    onOffer={() => offerTarget && setCollOffer(targetOf(offerTarget))}
+                    canOffer={!!offerTarget}
+                    cart={cart}
+                    toggle={toggleCart}
+                    cartMode={cartMode}
+                    switchCart={() => cartMode ? exitCart() : setCartMode(true)}
+                    reset={exitCart}
+                    listingsLoading={browse.isLoading}
+                    hasMore={!!browse.hasNextPage}
+                  />
+                  {browse.isError && <KitButton variant="quiet" onClick={() => browse.refetch()}>{t('market.retry', { defaultValue: 'Retry' })}</KitButton>}
+                  {book.section === 'items' && browse.hasNextPage && (
+                    <div className="flex justify-center pt-2">
+                      <KitButton variant="quiet" disabled={browse.isFetchingNextPage} onClick={() => browse.fetchNextPage()}>
+                        {browse.isFetchingNextPage ? <Loader2 className="h-4 w-4 animate-spin" /> : t('nftMarket.loadMore', { defaultValue: 'Load more' })}
+                      </KitButton>
                     </div>
-                  ) : null}
+                  )}
 
-                  {allCollections.length > 1 ? (
-                    <CollectionsRow items={allCollections} selected={pickedCollection} onSelect={pickCollection} />
-                  ) : null}
-
-                  {coll ? (
-                    <div data-page-bento className="flex items-center justify-between gap-2 rounded-xl bg-zinc-900 px-3 py-2">
-                      <div className="min-w-0">
-                        <p className="truncate text-[15px] font-bold text-white">
-                          {coll.name || t('nftMarket.thisCollection', { defaultValue: 'This collection' })}
-                        </p>
-                        <p data-nft-coll-stats className="flex flex-wrap gap-x-3 text-[12px] tabular-nums text-zinc-500">
-                          {coll.floor ? (
-                            <span>
-                              {t('nftMarket.floor', { defaultValue: 'Floor' })}{' '}
-                              <span className="font-semibold text-white">{formatPrice(coll.floor.amount, coll.floor.decimals)} {coll.floor.symbol}</span>
-                            </span>
-                          ) : null}
-                          {coll.volume && coll.sales ? (
-                            <span>
-                              {t('nftMarket.volume', { defaultValue: 'Volume' })}{' '}
-                              <span className="font-semibold text-white">{formatVolume(coll.volume)}</span>
-                            </span>
-                          ) : null}
-                          {coll.sales ? <span>{t('nftMarket.salesCount', { defaultValue: '{{n}} sold', n: coll.sales })}</span> : null}
-                          <span>
-                            {coll.listed
-                              ? t('nftMarket.listedCount', { defaultValue: '{{n}} for sale', n: coll.listed })
-                              : t('nftMarket.mintedCount', { defaultValue: '{{n}} minted', n: coll.minted ?? 0 })}
-                          </span>
-                        </p>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-1.5">
-                        {listings[0] || showcaseItems[0] ? (
-                          <button
-                            type="button"
-                            data-kit-chip
-                            data-size="sm"
-                            onClick={() => setCollOffer(listings[0] ? targetOf(listings[0]) : showcaseTarget(showcaseItems[0]))}
-                          >
-                            <span>{t('nftMarket.collectionOffer', { defaultValue: 'Offer on any' })}</span>
-                          </button>
-                        ) : null}
-                        <button type="button" data-kit-chip data-size="sm" onClick={() => setColl(null)}>
-                          <span>{t('nftMarket.showAll', { defaultValue: 'Show all' })}</span>
-                        </button>
-                      </div>
-                    </div>
-                  ) : null}
-
-                  {gridListings.length ? (
-                    <section className="flex flex-col gap-2">
-                      <div data-page-bento className="flex items-center justify-between gap-2 rounded-xl bg-zinc-900 px-3 py-2">
-                        <h2 className="text-[15px] font-bold text-white">
-                          {cartMode
-                            ? t('nftMarket.cartPick', { defaultValue: 'Tap to add to cart' })
-                            : coll
-                              ? t('nftMarket.forSaleHere', { defaultValue: 'For sale here' })
-                              : t('nftMarket.forSale', { defaultValue: 'For sale' })}
-                        </h2>
-                        {gridListings.length > 1 || cartMode ? (
-                          <button
-                            type="button"
-                            data-kit-chip
-                            data-size="sm"
-                            data-active={cartMode ? 'true' : undefined}
-                            onClick={() => (cartMode ? exitCart() : setCartMode(true))}
-                          >
-                            <span>{cartMode ? t('nftMarket.cancel', { defaultValue: 'Cancel' }) : t('nftMarket.buySeveral', { defaultValue: 'Buy several' })}</span>
-                          </button>
-                        ) : null}
-                      </div>
-                      <div data-nft-grid className={gridClass}>
-                        {gridListings.map((o, i) => (
-                          <NftCard
-                            key={o.orderHash}
-                            compact
-                            index={i}
-                            name={titleOf(o.nftName, o.tokenId)}
-                            collection={o.collectionName}
-                            image={o.nftImage}
-                            postTokenId={listingPostTokenId(o)}
-                            chainId={o.chainId}
-                            badge={
-                              (o.items?.length ?? 1) > 1
-                                ? t('nftMarket.bundleBadge', { defaultValue: 'Bundle ×{{n}}', n: o.items!.length })
-                                : o.endPrice && o.endPrice !== o.price
-                                  ? t('nftMarket.dropBadge', { defaultValue: 'Price drop' })
-                                  : o.amount !== '1' ? `×${o.amount}` : null
-                            }
-                            price={{
-                              amount: o.endPrice && o.endPrice !== o.price ? currentPrice(o.components).toString() : o.price,
-                              decimals: o.currencyDecimals,
-                              symbol: o.currencySymbol,
-                            }}
-                            selected={cartMode ? cart.some((c) => c.orderHash === o.orderHash) : undefined}
-                            dimmed={cartMode && !cart.some((c) => c.orderHash === o.orderHash) && !cartFits(o)}
-                            onClick={() => (cartMode ? toggleCart(o) : setOpen(targetOf(o)))}
-                          />
-                        ))}
-                      </div>
-                      {browse.hasNextPage ? (
-                        <div className="flex justify-center pt-2">
-                          <KitButton variant="quiet" disabled={browse.isFetchingNextPage} onClick={() => browse.fetchNextPage()}>
-                            {browse.isFetchingNextPage ? <Loader2 className="h-4 w-4 animate-spin" /> : t('nftMarket.loadMore', { defaultValue: 'Load more' })}
-                          </KitButton>
-                        </div>
-                      ) : null}
-                    </section>
-                  ) : null}
-
-                  {gridMints.length && (!coll || !listings.length) ? (
+                  {!book.savedOnly && !book.pro && book.section === 'items' && !cartMode && gridMints.length && (!coll || !listings.length) ? (
                     <section className="flex flex-col gap-2">
                       <div data-page-bento className="flex items-center justify-between gap-2 rounded-xl bg-zinc-900 px-3 py-2">
                         <h2 className="text-[15px] font-bold text-white">
@@ -698,14 +599,14 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
                     </section>
                   ) : null}
 
-                  {!coll && !dehubOnly && !cartMode && openSea.data?.length ? (
+                  {showExtras && !coll && !dehubOnly && openSea.data?.length ? (
                     <section data-nft-opensea className="flex flex-col gap-2">
                       <div data-page-bento className="flex items-center justify-between gap-2 rounded-xl bg-zinc-900 px-3 py-2">
                         <h2 className="text-[15px] font-bold text-white">{t('nftMarket.fromOpenSea', { defaultValue: 'Top collections on OpenSea' })}</h2>
-                        <span className="text-[11.5px] text-zinc-500">{t('nftMarket.buyHere', { defaultValue: 'Buy them here' })}</span>
+                        <button type="button" data-kit-chip onClick={() => setTab('rankings')}>{t('market.discovery.allCollections', { defaultValue: 'All collections' })}</button>
                       </div>
                       <div data-nft-grid className={gridClass}>
-                        {openSea.data.slice(0, 24).map((l, i) => (
+                        {openSea.data.map((l, i) => (
                           <NftCard
                             key={l.orderHash}
                             compact
@@ -722,7 +623,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
                     </section>
                   ) : null}
 
-                  {!listings.length && !showcaseItems.length ? (
+                  {showExtras && !browse.isError && !listings.length && !showcaseItems.length && !openSea.data?.length ? (
                     <PageEmpty
                       icon="nfts"
                       title={t('nftMarket.emptyTitle', { defaultValue: 'Nothing listed yet' })}
@@ -812,7 +713,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
                         {o.kind === 'listing' ? t('nftMarket.listing', { defaultValue: 'Listing' }) : t('nftMarket.offer', { defaultValue: 'Offer' })} · {CHAIN_LABEL[o.chainId]}
                       </p>
                     </div>
-                    <span className="shrink-0 text-[13px] tabular-nums text-white">{formatPrice(o.price, o.currencyDecimals)} {o.currencySymbol}</span>
+                    <span className="shrink-0 text-[13px] tabular-nums text-white">{formatPrice(o.price, o.currencyDecimals)} {ppvTokenLabel(o.currencySymbol)}</span>
                   </button>
                 ))}
               </PageSection>
@@ -851,10 +752,10 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
                     <div className="flex shrink-0 flex-col items-end">
                       {type === 'sale' && o.fillTxHash ? (
                         <a href={`${EXPLORER[o.chainId]}/tx/${o.fillTxHash}`} target="_blank" rel="noreferrer" className="text-[13.5px] font-semibold tabular-nums text-white underline-offset-2 hover:underline">
-                          {formatPrice(o.price, o.currencyDecimals)} {o.currencySymbol}
+                          {formatPrice(o.price, o.currencyDecimals)} {ppvTokenLabel(o.currencySymbol)}
                         </a>
                       ) : (
-                        <span className="text-[13.5px] font-semibold tabular-nums text-white">{formatPrice(o.price, o.currencyDecimals)} {o.currencySymbol}</span>
+                        <span className="text-[13.5px] font-semibold tabular-nums text-white">{formatPrice(o.price, o.currencyDecimals)} {ppvTokenLabel(o.currencySymbol)}</span>
                       )}
                       <span className="text-[11px] tabular-nums text-zinc-400">{ago(at)}</span>
                     </div>
@@ -868,9 +769,10 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
         </div>
       </Body>
 
-      {cartMode && cart.length ? (
-        <div data-nft-cart className="fixed inset-x-0 bottom-24 z-[60] flex justify-center px-4 lg:bottom-6">
-          <div data-page-bento className="flex w-full max-w-md items-center gap-3 rounded-2xl bg-zinc-900 px-4 py-3 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.7)]">
+      {review && cart.length > 0 && <SweepReview cart={cart} busy={buying} close={() => setReview(false)} buy={buyCart} />}
+      {(cartMode || book.pro) && cart.length ? (
+        <div data-nft-cart className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex justify-center px-4 lg:bottom-6">
+          <div data-page-bento className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-2xl bg-zinc-900 px-4 py-3 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.7)]">
             <div className="flex -space-x-2">
               {cart.slice(0, 3).map((o) => (
                 <NftArt key={o.orderHash} src={o.nftImage} postTokenId={listingPostTokenId(o)} alt="" className="h-8 w-8 rounded-lg ring-2 ring-zinc-900" />
@@ -879,11 +781,11 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
             <div className="min-w-0 flex-1">
               <p className="text-[13.5px] font-bold text-white">{t('nftMarket.cartCount', { defaultValue: '{{n}} in cart', n: cart.length })}</p>
               <p className="truncate text-[12px] tabular-nums text-zinc-400">
-                {formatPrice(cartTotal.toString(), cart[0].currencyDecimals)} {cart[0].currencySymbol} · {CHAIN_LABEL[cart[0].chainId]}
+                {formatPrice(cartTotal.toString(), cart[0].currencyDecimals)} {ppvTokenLabel(cart[0].currencySymbol)} · {CHAIN_LABEL[cart[0].chainId]}
               </p>
             </div>
-            <KitButton disabled={buying} onClick={buyCart}>
-              {buying ? <Loader2 className="h-4 w-4 animate-spin" /> : t('nftMarket.buyAll', { defaultValue: 'Buy all' })}
+            <KitButton disabled={buying} onClick={() => setReview(true)}>
+              {buying ? <Loader2 className="h-4 w-4 animate-spin" /> : t('market.review', { defaultValue: 'Review sweep' })}
             </KitButton>
           </div>
         </div>

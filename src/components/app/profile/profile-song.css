@@ -3,10 +3,12 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  width: 100%;
-  max-width: 420px;
-  margin-top: 12px;
-  border-radius: 14px;
+  /* At rest the row hugs the name, so the play button sits right after it
+     and a long name ends in "…" before it. Same size while playing. */
+  width: fit-content;
+  max-width: min(100%, 420px);
+  margin-top: 10px;
+  border-radius: 12px;
   overflow: hidden;
   text-align: left;
   background: var(--kit-chip-bg);
@@ -15,97 +17,18 @@
 [data-profile-song] .ps-main {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
-  padding: 8px 8px 2px;
+  padding: 6px 6px 6px 12px;
   text-align: left;
   color: inherit;
   transition: transform 160ms ease;
 }
 [data-profile-song] .ps-main:active { transform: scale(0.985); }
-/* Desktop: only as wide as the song name needs. */
+[data-profile-song] .ps-main > .min-w-0 { flex: 0 1 auto; }
 @media (min-width: 768px) {
-  [data-profile-song] { width: fit-content; min-width: 240px; }
   [data-profile-song] .ps-main { padding-right: 10px; }
-  [data-profile-song] .ps-main > .min-w-0 { flex: 0 1 auto; }
 }
-/* Drag or tap the bar to jump anywhere in the picked part. */
-[data-profile-song] .ps-scrub {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 22px;
-  padding: 0 10px;
-}
-[data-profile-song] .ps-scrub input {
-  flex: 1;
-  min-width: 0;
-  height: 22px;
-  margin: 0;
-  background: transparent;
-  cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
-  touch-action: pan-y;
-}
-/* Themes paint fields (Osaka, Hazy); the bar stays a bare line in every one. */
-html:not(#_):not(#_):not(#_) [data-profile-song] .ps-scrub input[type='range'],
-html:not(#_):not(#_):not(#_) [data-profile-song] .ps-scrub input[type='range']:is(:focus, :focus-visible, :hover, :active) {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  padding: 0 !important;
-}
-[data-profile-song] .ps-scrub input:focus-visible { outline: 2px solid var(--kit-chip-active-bg); outline-offset: 2px; border-radius: 4px; }
-[data-profile-song] .ps-scrub input::-webkit-slider-runnable-track {
-  height: 3px;
-  border-radius: 2px;
-  background: linear-gradient(to right, currentColor var(--ps-fill, 0%), var(--kit-hairline) var(--ps-fill, 0%));
-}
-[data-profile-song] .ps-scrub input::-moz-range-track {
-  height: 3px;
-  border-radius: 2px;
-  background: linear-gradient(to right, currentColor var(--ps-fill, 0%), var(--kit-hairline) var(--ps-fill, 0%));
-}
-[data-profile-song] .ps-scrub input::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 12px;
-  height: 12px;
-  margin-top: -4.5px;
-  border: 0;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0;
-  transition: opacity 160ms ease, transform 160ms ease;
-}
-[data-profile-song] .ps-scrub input::-moz-range-thumb {
-  width: 12px;
-  height: 12px;
-  border: 0;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0;
-  transition: opacity 160ms ease, transform 160ms ease;
-}
-[data-profile-song][data-playing='true'] .ps-scrub input::-webkit-slider-thumb,
-[data-profile-song][data-dragging='true'] .ps-scrub input::-webkit-slider-thumb,
-[data-profile-song] .ps-scrub input:hover::-webkit-slider-thumb,
-[data-profile-song] .ps-scrub input:focus-visible::-webkit-slider-thumb { opacity: 1; }
-[data-profile-song][data-playing='true'] .ps-scrub input::-moz-range-thumb,
-[data-profile-song][data-dragging='true'] .ps-scrub input::-moz-range-thumb,
-[data-profile-song] .ps-scrub input:hover::-moz-range-thumb,
-[data-profile-song] .ps-scrub input:focus-visible::-moz-range-thumb { opacity: 1; }
-[data-profile-song][data-dragging='true'] .ps-scrub input::-webkit-slider-thumb { transform: scale(1.25); }
-[data-profile-song][data-dragging='true'] .ps-scrub input::-moz-range-thumb { transform: scale(1.25); }
-[data-profile-song] .ps-time {
-  min-width: 30px;
-  text-align: right;
-  font-size: 11.5px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  color: rgb(161 161 170);
-}
-[data-profile-song][data-dragging='true'] .ps-time { font-weight: 700; color: currentColor; }
 [data-profile-song] .ps-art {
   width: 38px;
   height: 38px;
@@ -118,10 +41,10 @@ html:not(#_):not(#_):not(#_) [data-profile-song] .ps-scrub input[type='range']:i
   background: var(--kit-square-bg);
 }
 [data-profile-song] .ps-btn {
-  width: 34px;
-  height: 34px;
+  width: 26px;
+  height: 26px;
   flex: none;
-  border-radius: 10px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;

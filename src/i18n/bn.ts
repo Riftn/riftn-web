@@ -1,5 +1,6 @@
 export const bn = {
   nav: {
+    playcoins: 'খেলার কয়েন',
     main: 'প্রধান',
     home: 'হোম',
     overview: 'সংক্ষিপ্ত বিবরণ',

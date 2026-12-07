@@ -1,5 +1,5 @@
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
-import { useDeferredValue, useState } from 'react';
+import { useDeferredValue, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useBadgeTierLabel } from '@/i18n/badge-tier-label';
 import { Loader2 } from "lucide-react";
@@ -18,6 +18,7 @@ import {
   useDenyTeamUpRequest,
   useJoinTeamUp,
   useLeaveTeamUp,
+  useDeleteTeamUp,
   useRemoveTeamUpMember,
   useTeamUp,
   useTeamUpTeams,
@@ -35,6 +36,9 @@ import { SuperPowerIcon } from '@/components/app/SuperPowerIcon';
 import { DhbAmount } from '@/components/app/DhbAmount';
 
 const compactNumber = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+// Pooled totals decide the team badge, so show the exact whole amount, never rounded up.
+const exactTokens = new Intl.NumberFormat('en', { maximumFractionDigits: 0 });
+const formatPooled = (n: number) => exactTokens.format(Math.floor(Number(n) || 0));
 // Mirrors the server's caps so the counter and the refusal never disagree.
 const DESCRIPTION_MAX = 280;
 const REQUEST_MESSAGE_MAX = 200;
@@ -103,7 +107,8 @@ export function TeamUpDrawer({ open, onOpenChange }: { open: boolean; onOpenChan
   const [editPrivate, setEditPrivate] = useState(false);
   const deferredSearch = useDeferredValue(search);
   const mine = useTeamUp(open);
-  const teams = useTeamUpTeams(deferredSearch, open && isAuthenticated && !mine.data);
+  const [browsing, setBrowsing] = useState(false);
+  const teams = useTeamUpTeams(deferredSearch, open && isAuthenticated && (!mine.data || browsing));
   const create = useCreateTeamUp();
   const update = useUpdateTeamUp();
   const join = useJoinTeamUp();
@@ -111,17 +116,21 @@ export function TeamUpDrawer({ open, onOpenChange }: { open: boolean; onOpenChan
   const approve = useApproveTeamUpRequest();
   const deny = useDenyTeamUpRequest();
   const leave = useLeaveTeamUp();
+  const disband = useDeleteTeamUp();
   const remove = useRemoveTeamUpMember();
   const busy = create.isPending || update.isPending || join.isPending || cancelRequest.isPending
-    || approve.isPending || deny.isPending || leave.isPending || remove.isPending;
+    || approve.isPending || deny.isPending || leave.isPending || remove.isPending || disband.isPending;
   const myAddress = walletAddress?.toLowerCase() ?? '';
   const team = mine.data;
+  useEffect(() => { setBrowsing(false); }, [open, team?.id]);
   const [editDescription, setEditDescription] = useSurfaceDraft("components/app/TeamUpDrawer.tsx:editDescription", '', team?.id ?? null);
+  const [editName, setEditName] = useState('');
   const isOwner = !!team && team.ownerAddress.toLowerCase() === myAddress;
   const tierLabel = (tier: string | null) => tier ? badgeLabel(tier) : t('superpowers.teamUp.noBadgeYet');
 
   const startEditing = () => {
     setEditDescription.initialize(team?.description ?? '');
+    setEditName(team?.name ?? '');
     setEditPrivate(team?.isPrivate ?? false);
     setEditing(true);
   };
@@ -177,8 +186,9 @@ export function TeamUpDrawer({ open, onOpenChange }: { open: boolean; onOpenChan
             <div className="h-14 rounded-xl theme-skeleton animate-pulse" />
             <div className="h-14 rounded-xl theme-skeleton animate-pulse" />
           </div>
-        ) : team ? (
+        ) : team && !browsing ? (
           <div className="max-h-[68vh] overflow-y-auto flex flex-col gap-4">
+            <Button variant="outline" onClick={() => setBrowsing(true)}>{t('superpowers.teamUp.searchPlaceholder')}</Button>
             <section className="rounded-xl border border-white/15 bg-white/[0.05] p-4 flex flex-col gap-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -193,13 +203,21 @@ export function TeamUpDrawer({ open, onOpenChange }: { open: boolean; onOpenChan
                 <div className="text-right shrink-0">
                   <p className="text-sm font-semibold text-white">{tierLabel(team.tier)}</p>
                   <p className="text-[11px] text-zinc-500 tabular-nums">
-                    {t('superpowers.teamUp.pooled', { amount: compactNumber.format(team.pooledBadgeBalance) })}
+                    {t('superpowers.teamUp.pooled', { amount: formatPooled(team.pooledBadgeBalance) })}
                   </p>
                 </div>
               </div>
 
               {editing ? (
                 <div className="flex flex-col gap-3 border-t border-white/10 pt-3">
+                  <Input
+                    value={editName}
+                    onChange={event => setEditName(event.target.value)}
+                    maxLength={40}
+                    placeholder={t('superpowers.teamUp.namePlaceholder')}
+                    aria-label={t('superpowers.teamUp.namePlaceholder')}
+                    className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600"
+                  />
                   <Textarea
                     value={editDescription}
                     onChange={event => setEditDescription(event.target.value)}
@@ -213,9 +231,13 @@ export function TeamUpDrawer({ open, onOpenChange }: { open: boolean; onOpenChan
                   <div className="flex gap-2">
                     <Button
                       size="sm"
-                      disabled={busy}
+                      disabled={busy || editName.trim().length < 3}
                       onClick={() => update.mutate(
-                        { description: editDescription, isPrivate: editPrivate },
+                        {
+                          description: editDescription,
+                          isPrivate: editPrivate,
+                          ...(editName.trim().replace(/\s+/g, ' ') !== team.name ? { name: editName.trim() } : {}),
+                        },
                         {
                           onSuccess: () => { setEditing(false); toast.success(t('superpowers.teamUp.updated')); },
                           onError: error => toast.error(errorMessage(error, t('superpowers.teamUp.updateFailed'))),
@@ -373,58 +395,80 @@ export function TeamUpDrawer({ open, onOpenChange }: { open: boolean; onOpenChan
             >
               {t('superpowers.teamUp.leave')}
             </Button>
+            {isOwner && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={busy}
+                data-team-up-delete
+                onClick={() => {
+                  if (!window.confirm(t('superpowers.teamUp.deleteBody', { name: team.name }))) return;
+                  disband.mutate(team.id, {
+                    onSuccess: () => toast.success(t('superpowers.teamUp.deleted')),
+                    onError: error => toast.error(errorMessage(error, t('superpowers.teamUp.deleteFailed'))),
+                  });
+                }}
+                className="self-start border-red-500/40 text-red-400 hover:bg-red-500/10 hover:text-red-300"
+              >
+                {t('superpowers.teamUp.deleteTeam')}
+              </Button>
+            )}
           </div>
         ) : (
           <div className="max-h-[68vh] overflow-y-auto flex flex-col gap-5">
-            <section className="rounded-xl border border-white/10 bg-white/[0.03] p-4 flex flex-col gap-3">
-              <div>
-                <h3 className="text-sm font-semibold text-white">{t('superpowers.teamUp.make')}</h3>
-                <p className="text-[12px] text-zinc-500 mt-1">{t('superpowers.teamUp.makeHint')}</p>
-              </div>
-              <Input
-                value={name}
-                onChange={event => setName(event.target.value)}
-                maxLength={40}
-                placeholder={t('superpowers.teamUp.namePlaceholder')}
-                aria-label={t('superpowers.teamUp.namePlaceholder')}
-                className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600"
-              />
-              <div>
-                <Textarea
-                  value={description}
-                  onChange={event => setDescription(event.target.value)}
-                  maxLength={DESCRIPTION_MAX}
-                  rows={2}
-                  placeholder={t('superpowers.teamUp.descriptionPlaceholder')}
-                  aria-label={t('superpowers.teamUp.descriptionPlaceholder')}
-                  className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600 resize-none"
+            {team ? (
+              <Button variant="outline" onClick={() => setBrowsing(false)}>{team.name}</Button>
+            ) : (
+              <section className="rounded-xl border border-white/10 bg-white/[0.03] p-4 flex flex-col gap-3">
+                <div>
+                  <h3 className="text-sm font-semibold text-white">{t('superpowers.teamUp.make')}</h3>
+                  <p className="text-[12px] text-zinc-500 mt-1">{t('superpowers.teamUp.makeHint')}</p>
+                </div>
+                <Input
+                  value={name}
+                  onChange={event => setName(event.target.value)}
+                  maxLength={40}
+                  placeholder={t('superpowers.teamUp.namePlaceholder')}
+                  aria-label={t('superpowers.teamUp.namePlaceholder')}
+                  className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600"
                 />
-                <p className="text-[11px] text-zinc-500 mt-1">{t('superpowers.teamUp.descriptionHint')}</p>
-              </div>
-              <PrivacyToggle checked={isPrivate} onCheckedChange={setIsPrivate} disabled={busy} />
-              <Button
-                className="self-start"
-                disabled={busy || name.trim().length < 3}
-                onClick={() => create.mutate(
-                  { name, description, isPrivate },
-                  {
-                    onSuccess: () => {
-                      setName.complete(name, '');
-                      setDescription.complete(description, '');
-                      setIsPrivate(false);
-                      toast.success(t('superpowers.teamUp.created'));
+                <div>
+                  <Textarea
+                    value={description}
+                    onChange={event => setDescription(event.target.value)}
+                    maxLength={DESCRIPTION_MAX}
+                    rows={2}
+                    placeholder={t('superpowers.teamUp.descriptionPlaceholder')}
+                    aria-label={t('superpowers.teamUp.descriptionPlaceholder')}
+                    className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600 resize-none"
+                  />
+                  <p className="text-[11px] text-zinc-500 mt-1">{t('superpowers.teamUp.descriptionHint')}</p>
+                </div>
+                <PrivacyToggle checked={isPrivate} onCheckedChange={setIsPrivate} disabled={busy} />
+                <Button
+                  className="self-start"
+                  disabled={busy || name.trim().length < 3}
+                  onClick={() => create.mutate(
+                    { name, description, isPrivate },
+                    {
+                      onSuccess: () => {
+                        setName.complete(name, '');
+                        setDescription.complete(description, '');
+                        setIsPrivate(false);
+                        toast.success(t('superpowers.teamUp.created'));
+                      },
+                      onError: error => toast.error(errorMessage(error, t('superpowers.teamUp.createFailed'))),
                     },
-                    onError: error => toast.error(errorMessage(error, t('superpowers.teamUp.createFailed'))),
-                  },
-                )}
-              >
-                {t('superpowers.teamUp.create')}
-              </Button>
-            </section>
+                  )}
+                >
+                  {t('superpowers.teamUp.create')}
+                </Button>
+              </section>
+            )}
 
             <section className="flex flex-col gap-3">
               <div>
-                <h3 className="text-sm font-semibold text-white">{t('superpowers.teamUp.join')}</h3>
+                <h3 className="text-sm font-semibold text-white">{team ? t('superpowers.teamUp.searchPlaceholder') : t('superpowers.teamUp.join')}</h3>
                 <p className="text-[12px] text-zinc-500 mt-1">{t('superpowers.teamUp.joinHint')}</p>
               </div>
               <div className="relative">
@@ -449,8 +493,8 @@ export function TeamUpDrawer({ open, onOpenChange }: { open: boolean; onOpenChan
                 <div className="flex flex-col gap-2">
                   {(teams.data ?? []).map(candidate => {
                     const full = candidate.memberCount >= candidate.maxMembers;
-                    const pending = candidate.myRequestPending === true;
-                    const composing = requesting === candidate.id;
+                    const pending = !team && candidate.myRequestPending === true;
+                    const composing = !team && requesting === candidate.id;
                     return (
                       <div key={candidate.id} className="rounded-xl bg-white/[0.03] px-3.5 py-3 flex flex-col gap-2">
                         <div className="flex items-center gap-3">
@@ -464,13 +508,13 @@ export function TeamUpDrawer({ open, onOpenChange }: { open: boolean; onOpenChan
                                 count: candidate.memberCount,
                                 max: candidate.maxMembers,
                                 tier: tierLabel(candidate.tier),
-                                amount: compactNumber.format(candidate.pooledBadgeBalance),
+                                amount: formatPooled(candidate.pooledBadgeBalance),
                               })}
                             </p>
                           </div>
                           {full ? (
                             <Button size="sm" variant="outline" disabled>{t('superpowers.teamUp.full')}</Button>
-                          ) : pending ? (
+                          ) : team ? null : pending ? (
                             <Button
                               size="sm"
                               variant="outline"
@@ -498,7 +542,7 @@ export function TeamUpDrawer({ open, onOpenChange }: { open: boolean; onOpenChan
                           )}
                         </div>
                         {candidate.description && (
-                          <p className="text-[12px] text-zinc-400 line-clamp-2 whitespace-pre-line">{candidate.description}</p>
+                          <p className="text-[12px] text-zinc-400 whitespace-pre-line">{candidate.description}</p>
                         )}
                         {pending ? (
                           <p className="text-[11px] text-zinc-500">{t('superpowers.teamUp.requestPending')}</p>

@@ -14,6 +14,8 @@
 
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { COLOURFUL, useAppTheme } from '@/contexts/ThemeContext';
+import { formatRelativeTime } from '@/i18n/date-locale';
 import { Clock, Headphones } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { BadgedName } from '@/components/app/BadgedName';
@@ -24,9 +26,14 @@ import { buildAvatarUrl, buildAvatarCdnFallbackUrl } from '@/lib/media-url';
 import type { AudioSpace } from '@/types/audio-spaces.types';
 
 import { formatCount } from '@/lib/format-count';
+import { stageDuration } from '@/lib/stage-recordings';
 import { stageRoomStyle } from '@/lib/stage-room-colour';
 export function PastStageCard({ space, className }: { space: AudioSpace; className?: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { themeChoice } = useAppTheme();
+  const endedAt = themeChoice === COLOURFUL && space.ended_at && Number.isFinite(Date.parse(space.ended_at))
+    ? space.ended_at
+    : null;
   const navigate = useNavigate();
   const avatar =
     buildAvatarUrl(space.host_wallet_address || '', space.host_avatar) ||
@@ -48,14 +55,25 @@ export function PastStageCard({ space, className }: { space: AudioSpace; classNa
         className,
       )}
     >
-      <StageCoverArt src={space.cover_image_url} title={space.title} stage={space} />
+      <StageCoverArt
+        src={space.cover_image_url}
+        title={space.title}
+        stage={space}
+        durationLabel={endedAt && space.recording_url ? stageDuration(space, true) : null}
+      />
 
-      <div className="relative p-3 space-y-1.5">
-        <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-lg bg-white/10">
-            <Clock className="w-3 h-3 text-zinc-400" />
-            <span className="text-zinc-400 text-[10px] font-medium">{t('stages.ended')}</span>
-          </span>
+      <div data-recording-details className="relative p-3 space-y-1.5">
+        <div data-recording-stats className="flex items-center justify-between gap-2">
+          {endedAt ? (
+            <time dateTime={endedAt} className="truncate text-zinc-400 text-[11px]">
+              {formatRelativeTime(endedAt, i18n.language, 'short')}
+            </time>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-lg bg-white/10">
+              <Clock className="w-3 h-3 text-zinc-400" />
+              <span className="text-zinc-400 text-[10px] font-medium">{t('stages.ended')}</span>
+            </span>
+          )}
           {!!space.total_listens && (
             <span className="flex items-center gap-1 text-zinc-400 text-[11px]">
               <Headphones className="w-3 h-3" />

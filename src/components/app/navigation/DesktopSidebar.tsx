@@ -16,7 +16,6 @@ import SwitchAccounts from "@/components/ui/cut-icons/switch-accounts";
 import Menu from "@/components/ui/cut-icons/menu";
 import Search from "@/components/ui/cut-icons/search";
 import X from "@/components/ui/cut-icons/close";
-import MoreIcon from "@/components/ui/cut-icons/more";
 import CheckIcon from "@/components/ui/cut-icons/check";
 
 import { NAV_ITEMS } from '@/constants/app.constants';
@@ -24,7 +23,7 @@ import type { NavItem } from '@/types/app.types';
 import { SidebarNavItem, NAV_LABEL_KEYS } from './SidebarNavItem';
 import { filterNavItems, exploreSearchHref } from './nav-search';
 import { navItemId } from './nav-item-id';
-import { defaultMenuGroupOf } from './menu-groups';
+import { defaultMenuGroupOf, MENU_OFF_BY_DEFAULT } from './menu-groups';
 import { applyNavOrder } from '@/lib/nav-order';
 import { useNavOrderEditor, useRailHidden } from '@/hooks/use-nav-order';
 import { useDragReorder } from '@/hooks/use-drag-reorder';
@@ -77,6 +76,7 @@ const SearchRequestPrompt = lazy(() => import('./SearchRequestPrompt').then((m) 
 const LOGOUT_ITEM: NavItem = { icon: LogOut, label: "Log out", path: '', action: 'logout' };
 const SWITCH_ITEM: NavItem = { icon: SwitchAccounts, label: "Switch account", path: '', action: 'switch-account' };
 // Lazy for the same reason as in AppSidebar: @/lib/profiles reaches the wallet vault.
+const ColourfulRail = lazy(() => import('./ColourfulRail'));
 const MenuAccountSwitcher = lazy(() => import('./MenuAccountSwitcher').then((m) => ({ default: m.MenuAccountSwitcher })));
 
 /**
@@ -397,21 +397,28 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   );
   const railSearching = !isCollapsed && !!navQuery.trim();
 
-  // Rows hidden under More (Requests 73d4062a, option B). "Edit menu" puts a
-  // tick box on every row; unticked rows leave the main list and sit under a
-  // More row at the bottom. Search still finds them, and Edit shows them all
-  // in place. Home always stays, so the rail can never be emptied.
+  // Hidden rows (Requests 73d4062a). "Edit menu" puts a tick box on every
+  // row; unticked rows leave the rail, which just scrolls. Search still finds
+  // them, and Edit shows them all in place. Home always stays, so the rail can never be emptied.
   const { hidden: railHidden, setHidden: setRailHidden, reset: resetRailHidden } = useRailHidden();
   const homeRailId = useMemo(() => {
     const home = railItems.find((item) => item.path === '/app');
     return home ? navItemId(home) : '';
   }, [railItems]);
-  const hiddenRailSet = useMemo(
-    () => new Set(railHidden.filter((id) => id !== homeRailId)),
-    [railHidden, homeRailId],
+  // Off-by-default pages (menu-groups MENU_OFF_BY_DEFAULT, e.g. NFT Market)
+  // start hidden. Ticking one on is saved as `!id`, so it stays shown.
+  const offByDefaultRailIds = useMemo(
+    () => railItems.filter((item) => MENU_OFF_BY_DEFAULT.has(item.label)).map(navItemId),
+    [railItems],
   );
+  const hiddenRailSet = useMemo(() => {
+    const set = new Set(railHidden.filter((id) => id !== homeRailId && !id.startsWith('!')));
+    for (const id of offByDefaultRailIds) if (!railHidden.includes(`!${id}`)) set.add(id);
+    return set;
+  }, [railHidden, homeRailId, offByDefaultRailIds]);
   const [railEditing, setRailEditing] = useState(false);
-  const [railMoreOpen, setRailMoreOpen] = useState(false);
+  // Colourful swaps the expanded rail's rows for the group tabs and coloured tiles.
+  const colourfulRail = themeChoice === 'colourful' && !isCollapsed && !navQuery && !railEditing;
   // Ticks only make sense with labels to tick, so Edit ends when the rail folds.
   useEffect(() => { if (isCollapsed) setRailEditing(false); }, [isCollapsed]);
   const railSplitHidden = !railSearching && !railEditing && hiddenRailSet.size > 0;
@@ -419,17 +426,19 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
     () => (railSplitHidden ? visibleRailItems.filter((item) => !hiddenRailSet.has(navItemId(item))) : visibleRailItems),
     [railSplitHidden, visibleRailItems, hiddenRailSet],
   );
-  const moreRailItems = useMemo(
-    () => (railSplitHidden ? visibleRailItems.filter((item) => hiddenRailSet.has(navItemId(item))) : []),
-    [railSplitHidden, visibleRailItems, hiddenRailSet],
-  );
   const toggleRailHidden = useCallback((id: string) => {
     if (id === homeRailId) return;
-    const next = hiddenRailSet.has(id)
+    const hidden = hiddenRailSet.has(id)
       ? [...hiddenRailSet].filter((hiddenId) => hiddenId !== id)
       : [...hiddenRailSet, id];
-    setRailHidden(next);
-  }, [homeRailId, hiddenRailSet, setRailHidden]);
+    // Saved: hidden rows that are normally shown, plus `!id` for each
+    // off-by-default row the person turned on.
+    const offByDefault = new Set(offByDefaultRailIds);
+    setRailHidden([
+      ...hidden.filter((hiddenId) => !offByDefault.has(hiddenId)),
+      ...offByDefaultRailIds.filter((offId) => !hidden.includes(offId)).map((offId) => `!${offId}`),
+    ]);
+  }, [homeRailId, hiddenRailSet, setRailHidden, offByDefaultRailIds]);
 
   const railIds = useMemo(() => mainRailItems.map(navItemId), [mainRailItems]);
   const onRailCommit = useCallback((next: string[]) => saveRailOrder(next), [saveRailOrder]);
@@ -452,7 +461,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   useEffect(() => {
     const frame = requestAnimationFrame(updateIndicator);
     return () => cancelAnimationFrame(frame);
-  }, [updateIndicator, liveRailOrder, railMoreOpen, railEditing, hiddenRailSet]);
+  }, [updateIndicator, liveRailOrder, railEditing, hiddenRailSet]);
   // The lifted row needs its own fill, or the rows it passes show through it.
   const railLiftClass = cn(
     'rounded-2xl',
@@ -481,15 +490,6 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   }, []);
   const activePath = clickedPath ?? location.pathname;
   const isAIActive = activePath === '/app/assistant';
-  // Landing on a page that lives under More opens More, so its row (and the
-  // glass on it) is in view rather than folded away.
-  const activeIsInMore = useMemo(() => moreRailItems.some((item) => {
-    if (item.label === 'Assistant') return isAIActive;
-    if (item.external || item.action || !item.path) return false;
-    if (item.path === '/app/profile') return isOwnProfilePath(activePath);
-    return activePath.startsWith(item.path);
-  }), [moreRailItems, isAIActive, activePath]);
-  useEffect(() => { if (activeIsInMore) setRailMoreOpen(true); }, [activeIsInMore]);
 
   const runFullSearch = useCallback(() => {
     const query = navQuery.trim();
@@ -543,7 +543,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
         role="checkbox"
         aria-checked={shown}
         aria-label={shown
-          ? t('nav.railHideItem', { defaultValue: 'Hide {{name}} under More', name: label })
+          ? t('nav.railHideItem', { defaultValue: 'Hide {{name}} from the menu', name: label })
           : t('nav.railShowItem', { defaultValue: 'Show {{name}} in the menu', name: label })}
         data-rail-edit-tick
         onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleRailHidden(id); }}
@@ -876,6 +876,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
             <div
               data-sidebar-active-indicator
               className={cn(
+                colourfulRail && 'lg:hidden',
                 "pointer-events-none absolute left-0 top-0 z-0 bg-gradient-to-br from-white/20 via-white/10 to-white/5 border border-white/30",
                 isLightTheme
                   ? "shadow-[0_2px_8px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.25),inset_0_-1px_0_rgba(255,255,255,0.06)]"
@@ -891,90 +892,24 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
           )}
           {/* Rows live one level in, so `space-y` never lands a stray margin on
               the absolutely-positioned glass above. */}
+          {colourfulRail && (
+            <div className="hidden lg:block">
+              <Suspense fallback={null}>
+                <ColourfulRail
+                  walletAddress={walletAddress}
+                  currentPath={location.pathname}
+                  notificationCount={totalNotifUnread}
+                  messageCount={messagesUnread}
+                />
+              </Suspense>
+            </div>
+          )}
           <div onClickCapture={onRailClickCapture} className={cn(
             "flex flex-col space-y-2 items-center",
-            !isCollapsed && "lg:space-y-[2px] lg:items-stretch"
+            !isCollapsed && "lg:space-y-[2px] lg:items-stretch",
+            colourfulRail && "lg:hidden"
           )}>
           {railRows.map((item) => renderRailRow(item))}
-          {moreRailItems.length > 0 && (
-            <>
-              <button
-                type="button"
-                data-rail-more
-                aria-expanded={railMoreOpen}
-                onClick={() => setRailMoreOpen((open) => !open)}
-                title={isCollapsed ? t('nav.railMore', { defaultValue: 'More' }) : undefined}
-                className={cn(
-                  'relative flex items-center rounded-2xl text-left text-[15px]',
-                  isLightTheme ? 'transition-[font-weight] hover:font-semibold' : 'transition-colors hover:bg-zinc-800/50',
-                  desktopNavTextColor,
-                  isCollapsed ? 'w-9 h-9 justify-center' : 'w-9 h-9 lg:w-full lg:h-auto justify-center lg:justify-start lg:px-2.5 lg:py-2.5 lg:gap-3',
-                )}
-              >
-                <div className={cn(
-                  'relative z-10 w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors',
-                  isCollapsed ? 'bg-transparent' : 'lg:bg-zinc-800 bg-transparent',
-                )}>
-                  <MoreIcon className="w-5 h-5" />
-                </div>
-                <span className={cn('relative z-10 truncate', isCollapsed ? 'hidden' : 'hidden lg:inline')}>
-                  {railMoreOpen
-                    ? t('nav.railLess', { defaultValue: 'Less' })
-                    : t('nav.railMoreCount', { defaultValue: 'More ({{count}})', count: moreRailItems.length })}
-                </span>
-              </button>
-              {railMoreOpen && (
-                <div data-rail-more-list className={cn('flex flex-col space-y-2 items-center', !isCollapsed && 'lg:space-y-[2px] lg:items-stretch')}>
-                  {moreRailItems.map((item) => renderRailRow(item, true))}
-                </div>
-              )}
-            </>
-          )}
-          {!navQuery && !isCollapsed && (
-            railEditing ? (
-              <div data-rail-edit-bar className="hidden lg:flex items-center justify-between gap-3 px-2.5 py-2">
-                <span className={cn('text-[12px] leading-snug', isLightTheme ? 'text-[rgba(11,11,13,0.76)]' : 'text-zinc-400')}>
-                  {t('nav.railEditHint', { defaultValue: 'Untick to move under More.' })}
-                </span>
-                <button
-                  type="button"
-                  data-rail-edit-done
-                  onClick={() => setRailEditing(false)}
-                  className="flex-shrink-0 h-8 rounded-[10px] px-3.5 text-[13px] font-semibold transition-transform active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
-                  style={isLightTheme ? { background: '#111114', color: '#ffffff' } : { background: '#ffffff', color: '#111114' }}
-                >
-                  {t('nav.railEditDone', { defaultValue: 'Done' })}
-                </button>
-              </div>
-            ) : (
-              <div className="hidden lg:flex flex-wrap items-center gap-x-1">
-                <button
-                  type="button"
-                  data-rail-edit
-                  onClick={() => { setRailEditing(true); setRailMoreOpen(false); }}
-                  className={cn(
-                    'whitespace-nowrap rounded-xl px-2.5 py-1.5 text-left text-[12px]',
-                    isLightTheme ? 'text-zinc-500 hover:text-black' : 'text-zinc-500 hover:text-white',
-                  )}
-                >
-                  {t('nav.railEdit', { defaultValue: 'Edit menu' })}
-                </button>
-                {(railCustomised || hiddenRailSet.size > 0) && (
-                  <button
-                    type="button"
-                    data-rail-reorder-reset
-                    onClick={onRailReset}
-                    className={cn(
-                      'whitespace-nowrap rounded-xl px-2.5 py-1.5 text-left text-[12px]',
-                      isLightTheme ? 'text-zinc-500 hover:text-black' : 'text-zinc-500 hover:text-white',
-                    )}
-                  >
-                    {t('nav.reorderResetLong', { defaultValue: 'Reset menu order' })}
-                  </button>
-                )}
-              </div>
-            )
-          )}
           {navQuery && visibleRailItems.length === 0 && !isCollapsed && (
             navQuery.trim().length >= 2
               ? <Suspense fallback={null}><SearchRequestPrompt query={navQuery} source="menu" compact className="mx-1 my-2" /></Suspense>
@@ -1036,9 +971,55 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
                   the end of the panel, so this would be dead space. Removing it
                   while pinned to the bottom cannot un-pin the scroll, so there
                   is no flicker back and forth. */}
-              {!navAtBottom && <div aria-hidden className="h-14 flex-shrink-0" />}
             </>
           )}
+          {/* Edit menu and Reset sit at the very bottom, under Log out. */}
+          {!navQuery && !isCollapsed && (
+            railEditing ? (
+              <div data-rail-edit-bar className="hidden lg:flex items-center justify-between gap-3 px-2.5 py-2">
+                <span className={cn('text-[12px] leading-snug', isLightTheme ? 'text-[rgba(11,11,13,0.76)]' : 'text-zinc-400')}>
+                  {t('nav.railEditHint', { defaultValue: 'Untick to hide from the menu.' })}
+                </span>
+                <button
+                  type="button"
+                  data-rail-edit-done
+                  onClick={() => setRailEditing(false)}
+                  className="flex-shrink-0 h-8 rounded-[10px] px-3.5 text-[13px] font-semibold transition-transform active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                  style={isLightTheme ? { background: '#111114', color: '#ffffff' } : { background: '#ffffff', color: '#111114' }}
+                >
+                  {t('nav.railEditDone', { defaultValue: 'Done' })}
+                </button>
+              </div>
+            ) : (
+              <div className="hidden lg:flex flex-wrap items-center gap-x-1">
+                <button
+                  type="button"
+                  data-rail-edit
+                  onClick={() => setRailEditing(true)}
+                  className={cn(
+                    'whitespace-nowrap rounded-xl px-2.5 py-1.5 text-left text-[12px]',
+                    isLightTheme ? 'text-zinc-500 hover:text-black' : 'text-zinc-500 hover:text-white',
+                  )}
+                >
+                  {t('nav.railEdit', { defaultValue: 'Edit menu' })}
+                </button>
+                {(railCustomised || railHidden.length > 0) && (
+                  <button
+                    type="button"
+                    data-rail-reorder-reset
+                    onClick={onRailReset}
+                    className={cn(
+                      'whitespace-nowrap rounded-xl px-2.5 py-1.5 text-left text-[12px]',
+                      isLightTheme ? 'text-zinc-500 hover:text-black' : 'text-zinc-500 hover:text-white',
+                    )}
+                  >
+                    {t('nav.reorderResetLong', { defaultValue: 'Reset menu order' })}
+                  </button>
+                )}
+              </div>
+            )
+          )}
+          {!navAtBottom && !navQuery && <div aria-hidden className="h-14 flex-shrink-0" />}
           </div>
           </div>
           {/* Hand-off, bottom variant. Last thing in the panel while a query

@@ -1,5 +1,6 @@
 export const ig = {
   nav: {
+    playcoins: 'Ego egwuregwu',
     main: 'Isi Menu',
     home: 'Ụlọ',
     overview: 'Nchịkọta',

@@ -41,6 +41,7 @@ import {
 import { applyCorrections, useTranscriptCorrections } from '@/hooks/use-transcript-corrections';
 import { SUBTITLE_LANGUAGES } from '@/lib/subtitle-languages';
 import { splitSegmentsIntoLines, rechunkVtt } from '@/lib/transcript-format';
+import { containedPicture } from '@/lib/live-overlay/layout';
 import { useIsTouchDevice } from '@/hooks/use-touch-device';
 import { useMediaVolume } from '@/lib/video-preferences';
 import { useDubPreference, useSpeechVoices, pickVoice, primeSpeech } from '@/hooks/dub-preference';
@@ -362,8 +363,54 @@ export function VideoSubtitleOverlay({ tokenId, videoRef, buttonClassName, butto
     };
   }, [videoRef, useNativeTrack, vttBlobUrl, sourceLang]);
 
-  // Inject ::cue size styles globally (only once per size change)
-  // applies to all native <track> renders in the document.
+  // A wide clip in a tall desktop viewer can have hundreds of pixels of
+  // letterboxing. Put both renderers just under the picture when there is
+  // room for two lines plus the player's bottom controls.
+  const isTouch = useIsTouchDevice();
+  const sizePx = SIZE_PRESETS.find((s) => s.key === size)?.px ?? 15;
+  const [captionTop, setCaptionTop] = useState<number | null>(null);
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!enabled || !video) {
+      setCaptionTop(null);
+      return;
+    }
+    const track = video.querySelector<HTMLTrackElement>('track[data-dh-subtitle]');
+    const position = () => {
+      const { clientWidth, clientHeight, videoWidth, videoHeight } = video;
+      const picture = containedPicture(clientWidth, clientHeight, videoWidth, videoHeight);
+      const top = Math.round(picture.top + picture.height + sizePx);
+      const fits = !isTouch && getComputedStyle(video).objectFit === 'contain'
+        && top + Math.ceil(2 * sizePx * 1.3) + 56 <= clientHeight;
+      setCaptionTop(fits ? top : null);
+
+      // WebVTT uses a percentage of the video element's height. Restore
+      // automatic placement when rotating or expanding removes the bars.
+      const cues = track?.track?.cues;
+      if (!cues) return;
+      const line = fits ? 100 * top / clientHeight : 'auto';
+      for (let i = 0; i < cues.length; i++) {
+        const cue = cues[i];
+        if (!('snapToLines' in cue) || !('line' in cue)) continue;
+        if (cue.line === line && cue.snapToLines === !fits) continue;
+        cue.snapToLines = !fits;
+        cue.line = line;
+      }
+    };
+    position();
+    if (isTouch) return;
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(position);
+    observer?.observe(video);
+    video.addEventListener('loadedmetadata', position);
+    video.addEventListener('resize', position);
+    track?.addEventListener('load', position);
+    return () => {
+      observer?.disconnect();
+      video.removeEventListener('loadedmetadata', position);
+      video.removeEventListener('resize', position);
+      track?.removeEventListener('load', position);
+    };
+  }, [videoRef, enabled, isTouch, sizePx, useNativeTrack, vttBlobUrl, sourceLang]);
 
   // Custom overlay timing — only used when NOT using native track (translations)
   const indexRef = useRef(0);
@@ -447,7 +494,6 @@ export function VideoSubtitleOverlay({ tokenId, videoRef, buttonClassName, butto
   };
 
   // Inject ::cue size styles for native <track> rendering
-  const sizePxValue = SIZE_PRESETS.find((s) => s.key === size)?.px ?? 15;
   useEffect(() => {
     const id = 'dh-cue-size-style';
     let el = document.getElementById(id) as HTMLStyleElement | null;
@@ -456,8 +502,8 @@ export function VideoSubtitleOverlay({ tokenId, videoRef, buttonClassName, butto
       el.id = id;
       document.head.appendChild(el);
     }
-    el.textContent = `video::cue { font-size: ${sizePxValue}px; background: rgba(0,0,0,0.4); color: #fff; line-height: 1.3; }`;
-  }, [sizePxValue]);
+    el.textContent = `video::cue { font-size: ${sizePx}px; background: rgba(0,0,0,0.4); color: #fff; line-height: 1.3; }`;
+  }, [sizePx]);
 
   const filteredLangs = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -491,8 +537,6 @@ export function VideoSubtitleOverlay({ tokenId, videoRef, buttonClassName, butto
   const langLabel =
     SUBTITLE_LANGUAGES.find((l) => l.code === lang)?.name ?? _copy("copy.88d759ea02ce", { defaultValue: "Original" });
 
-  const sizePx = SIZE_PRESETS.find((s) => s.key === size)?.px ?? 15;
-
   return (
     <>
       {wantDub && (
@@ -513,7 +557,7 @@ export function VideoSubtitleOverlay({ tokenId, videoRef, buttonClassName, butto
       {enabled && currentText && (
         <div
           className="absolute left-0 right-0 z-20 pointer-events-none px-3 text-center"
-          style={{ bottom: `${48 + Math.max(0, sizePx - 11) * 2}px` }}
+          style={captionTop === null ? { bottom: 48 + Math.max(0, sizePx - 11) * 2 } : { top: captionTop }}
         >
           <span
             className="inline-block max-w-[90%] bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/10 text-white px-1.5 py-0.5 rounded"
@@ -526,6 +570,7 @@ export function VideoSubtitleOverlay({ tokenId, videoRef, buttonClassName, butto
 
       {/* CC button + language menu */}
       <SubtitleMenu
+        isTouch={isTouch}
         open={open}
         setOpen={setOpen}
         handleToggle={handleToggle}
@@ -561,6 +606,7 @@ export function VideoSubtitleOverlay({ tokenId, videoRef, buttonClassName, butto
 }
 
 interface SubtitleMenuProps {
+  isTouch: boolean;
   open: boolean;
   setOpen: (v: boolean) => void;
   handleToggle: (e: React.MouseEvent) => void;
@@ -596,12 +642,11 @@ interface SubtitleMenuProps {
 function SubtitleMenu(props: SubtitleMenuProps) {
   const { t: _copy } = _useCopy();
   const {
-    open, setOpen, handleToggle, buttonVisible, plainButton, buttonClassName, buttonPortalTarget, buttonState,
+    isTouch, open, setOpen, handleToggle, buttonVisible, plainButton, buttonClassName, buttonPortalTarget, buttonState,
     enabled, setEnabled, showSettings, setShowSettings, size, setSize, sizePx,
     isReady, isWorking, isEmpty, isFailed, langLabel, query, setQuery, filteredLangs, lang, setLang,
     dubOn, setDubOn, dubHint, dubPossible,
   } = props;
-  const isTouch = useIsTouchDevice();
   const { t } = useTranslation();
   const touchOrigin = useRef<{ x: number; y: number } | null>(null);
 

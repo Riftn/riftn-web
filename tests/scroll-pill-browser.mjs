@@ -71,6 +71,34 @@ try {
   for (const [name, engine] of [['chromium', chromium], ['webkit', webkit]]) {
     const browser = await engine.launch();
     try {
+      // Shared gesture checks are distinct from the painted cutoff checks below.
+      const menu = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2.625, hasTouch: true });
+      await menu.goto(url + '?menu');
+      await menu.locator('[data-bars]').waitFor({ state: 'attached' });
+      await menu.evaluate(() => window.scrollTo(0, 360));
+      await menu.waitForFunction(() => document.querySelector('[data-bars]').dataset.bars === 'false');
+      const settings = await readFile('src/pages/app/SettingsPage.tsx', 'utf8');
+      const options = settings.split('const THEME_OPTIONS = [')[1].split('];')[0];
+      const choices = [...options.matchAll(/value: '([^']+)'/g)].map(m => m[1]);
+      assert(choices.includes('system') && choices.includes('colourful'));
+      for (const choice of choices) {
+        const state = await menu.evaluate(async choice => {
+          const root = document.documentElement;
+          root.dataset.theme = ['system-light','colourful'].includes(choice) ? 'system' : choice;
+          root.toggleAttribute('data-colourful', choice === 'colourful');
+          root.dataset.systemTone = choice === 'system-light' ? 'light' : 'dark';
+          const dialog = document.querySelector('[role=dialog]');
+          const before = window.scrollY;
+          const touch = (type, y) => dialog.dispatchEvent(Object.assign(new Event(type, { bubbles: true }), { touches: [{ clientY: y }] }));
+          touch('touchstart', 220); touch('touchmove', 255);
+          dialog.scrollTop = dialog.scrollTop === 0 ? 240 : 0;
+          await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+          return [before, window.scrollY, document.querySelector('[data-bars]').dataset.bars];
+        }, choice);
+        assert.deepEqual(state, [360, 360, 'false'], name + '/menu/' + choice);
+      }
+      evidence.push({browser: name, menuScrollChoices: choices});
+      await menu.close();
       const welcome = await browser.newPage({ viewport: { width: 1280, height: 800 } });
       await welcome.goto(`${url}?welcome`);
       await welcome.locator('.dehub-intro').waitFor();

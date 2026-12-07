@@ -1,5 +1,6 @@
 export const qu = {
   nav: {
+    playcoins: 'Pukllana qullqi',
     main: 'Hatun Menú',
     home: 'Qallariy',
     overview: 'Qhaway',

@@ -1,5 +1,6 @@
 export const he = {
   nav: {
+    playcoins: 'מטבעות משחק',
     main: 'תפריט ראשי',
     home: 'דף הבית',
     overview: 'סקירה',

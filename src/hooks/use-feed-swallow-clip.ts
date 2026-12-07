@@ -96,6 +96,10 @@ export function useFeedSwallowClip(
     const originalDisplay = el.style.display;
     const writeShift = (y: number | null) => {
       if (!cutLayer || !motion) return;
+      // Keep inverse translations on physical pixels so text is not
+      // resampled between pixels as the sticky edge moves.
+      const dpr = window.devicePixelRatio || 1;
+      if (y !== null) y = Math.round(y * dpr) / dpr;
       const value = y === null ? '' : `0 ${y.toFixed(2)}px`;
       if (value === lastShift) return;
       lastShift = value;

@@ -8,7 +8,10 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ i18n: { language: 'es
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: true, walletAddress: '0xviewer', openLoginModal: vi.fn() }) }));
 vi.mock('@/hooks/use-draft-state', async () => {
   const { useState } = await import('react');
-  return { useDraftState: (_key: string, initial: unknown) => useState(initial) };
+  return { useDraftState: (_key: string, initial: unknown) => {
+    const [value, set] = useState(initial);
+    return [value, Object.assign(set, { complete: (_sent: unknown, next: unknown) => { set(next); return true; } })];
+  } };
 });
 vi.mock('@/hooks/use-mention', () => ({ useMention: () => ({ isOpen: false, handleInput: vi.fn() }) }));
 vi.mock('@/hooks/use-reaction-tray', () => ({ useReactionTray: () => ({ open: false, areaProps: {}, buttonProps: {} }) }));
@@ -104,5 +107,41 @@ describe('request comment translation', () => {
     await act(async () => finish({ data: { translatedText: 'Hola' } }));
     expect(field).toHaveValue('Hello again');
     expect(base.onSubmit).not.toHaveBeenCalled();
+  });
+});
+
+describe('several screenshots in one reply', () => {
+  it('pastes several photos, sends the first with the text and the rest as replies under it', async () => {
+    const saved = { id: 'new-comment', parent_id: null };
+    const onSubmit = vi.fn().mockResolvedValueOnce(saved).mockResolvedValue({ id: 'extra' });
+    let n = 0;
+    const upload = vi.fn(async () => `https://cdn/shot-${++n}.png`);
+    const createObjectURL = vi.fn(() => 'blob:preview');
+    Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() });
+    render(<ThreadedComments {...base} isError={false} threads={[]} onSubmit={onSubmit} media={{ upload }} maxImages={6} maxLength={5000} />);
+    const box = screen.getByRole('textbox');
+    expect(box).toHaveAttribute('maxLength', '5000');
+    const shots = [1, 2, 3].map((i) => new File(['x'], `shot-${i}.png`, { type: 'image/png' }));
+    fireEvent.paste(box, { clipboardData: { files: shots } });
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(3));
+    await waitFor(() => expect(document.querySelectorAll('[data-comment-extra-photo]')).toHaveLength(2));
+    fireEvent.change(box, { target: { value: 'Here are the screens' } });
+    await act(async () => { fireEvent.submit(box.closest('form')!); });
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(3));
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({ content: 'Here are the screens', parent: null, media: { url: 'https://cdn/shot-1.png', type: 'image' } });
+    expect(onSubmit.mock.calls[1][0]).toMatchObject({ content: '', parent: saved, media: { url: 'https://cdn/shot-2.png' } });
+    expect(onSubmit.mock.calls[2][0]).toMatchObject({ content: '', parent: saved, media: { url: 'https://cdn/shot-3.png' } });
+  });
+
+  it('keeps one attachment where a surface takes one', async () => {
+    const upload = vi.fn(async () => 'https://cdn/one.png');
+    Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:preview'), revokeObjectURL: vi.fn() });
+    render(<ThreadedComments {...base} isError={false} threads={[]} media={{ upload }} />);
+    const box = screen.getByRole('textbox');
+    expect(box).toHaveAttribute('maxLength', '500');
+    const shots = [1, 2].map((i) => new File(['x'], `shot-${i}.png`, { type: 'image/png' }));
+    fireEvent.paste(box, { clipboardData: { files: shots } });
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(1));
+    expect(document.querySelectorAll('[data-comment-extra-photo]')).toHaveLength(0);
   });
 });

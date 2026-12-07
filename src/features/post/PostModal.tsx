@@ -54,6 +54,9 @@ interface PostModalProps {
   isOpen: boolean;
   onClose: () => void;
   initialFiles?: FileList | null;
+  /** One reviewed audio file in a profile playlist upload. */
+  playlistDraftKey?: string;
+  lyricSongFile?: File;
   onFilesProcessed?: () => void;
   initialText?: string;
   initialCategory?: string;
@@ -73,7 +76,7 @@ interface PostModalProps {
   onPosted?: (tokenId: string) => void;
 }
 
-function PostModalForAccount({ isOpen, onClose, initialFiles, onFilesProcessed, initialText, initialCategory, initialSound, initialPoll, initialLiveMode, initialMint, draftScope, quotedPost, onPosted }: PostModalProps & { draftScope: string }) {
+function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onFilesProcessed, initialText, initialCategory, initialSound, initialPoll, initialLiveMode, initialMint, draftScope, quotedPost, onPosted }: PostModalProps & { draftScope: string }) {
   const { t: _copy } = _useCopy();
   const isQuoting = !!quotedPost;
   const { style: keyboardStyle, keyboardOpen } = useKeyboardSafeSheet(isOpen);
@@ -95,9 +98,38 @@ function PostModalForAccount({ isOpen, onClose, initialFiles, onFilesProcessed, 
   const { attachedSound, selectSound, clearSound } = usePostSound();
   const [categoryDrawerOpen, setCategoryDrawerOpen] = useState(false);
   const [taggerOpen, setTaggerOpen] = useState(false);
+  const renderingImage = useRef(false);
+  const draftRevision = useRef(0);
+  useEffect(() => {
+    return () => { draftRevision.current++; };
+  }, [isOpen, state.text, state.media, state.liveMode, state.poll, state.quiz, articleMode]);
+  async function attachTextImage() {
+    if (renderingImage.current) return;
+    renderingImage.current = true;
+    const revision = draftRevision.current;
+    try {
+      const { makeTextPostImage } = await import('./lib/text-post-image');
+      const file = await makeTextPostImage(state.text);
+      if (revision !== draftRevision.current) return;
+      if (file) await actions.addImageFiles([file]);
+      else toast.error(_copy('upload.textImageTooLong', { defaultValue: 'Shorten the text to fit it on one image.' }));
+    } catch {
+      if (revision === draftRevision.current) toast.error(_copy('upload.textImageFailed', { defaultValue: 'Could not create the image. Your draft is saved.' }));
+    } finally {
+      renderingImage.current = false;
+    }
+  }
   const [paintingOpen, setPaintingOpen] = useState(false);
   const [freeImagesTarget, setFreeImagesTarget] = useState<'post' | 'article-cover' | null>(null);
   const articleFreeImagesButton = useRef<HTMLButtonElement | null>(null);
+  const [allowLyricSongs, setAllowLyricSongs] = useState(false);
+  const canOfferLyrics = isOpen && !articleMode && !attachedSound && !isQuoting && !state.liveMode && !state.media.length
+    && !state.poll && !state.quiz && !state.isSubscribersOnly && !state.isPPV && !state.isTokenGated
+    && !state.isMature && !state.contentWarning && !authUser?.isPrivate
+    && state.visibility === 'public' && state.quotePolicy === 'public';
+  useEffect(() => {
+    if (!canOfferLyrics) setAllowLyricSongs(false);
+  }, [canOfferLyrics]);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [soundPickerOpen, setSoundPickerOpen] = useState(false);
   const [planDrawerOpen, setPlanDrawerOpen] = useState(false);
@@ -341,6 +373,7 @@ function PostModalForAccount({ isOpen, onClose, initialFiles, onFilesProcessed, 
       ) : (
       <>
       <PostContentArea
+        quoteMode={isQuoting}
         text={state.text}
         maxChars={postTextLimit(computed.postQuota)}
         dictation={isOpen && authUser && !state.isPosting && !state.isRecording && !state.isCameraModalOpen && !state.liveMode && (
@@ -405,6 +438,7 @@ function PostModalForAccount({ isOpen, onClose, initialFiles, onFilesProcessed, 
           handleClose();
         }}
         onLoadDraft={draft => {
+          setAllowLyricSongs(false);
           const opened = { id: draft.id, text: draft.text, body: draft.articleBody || '' };
           openedDraftRef.current = opened;
           articleCoverEdited.current = false;
@@ -513,6 +547,8 @@ function PostModalForAccount({ isOpen, onClose, initialFiles, onFilesProcessed, 
         setShowTitle={actions.setShowTitlePref}
         isMature={state.isMature}
         setIsMature={actions.setIsMature}
+        allowLyricSongs={allowLyricSongs}
+        setAllowLyricSongs={canOfferLyrics ? setAllowLyricSongs : undefined}
         quotePolicy={state.quotePolicy}
         setQuotePolicy={actions.setQuotePolicy}
         replyPolicy={state.replyPolicy}
@@ -560,7 +596,11 @@ function PostModalForAccount({ isOpen, onClose, initialFiles, onFilesProcessed, 
         onTranslate={actions.handleTranslateDraft}
         onPost={() => {
           const soundtrackTag = attachedSound ? buildSoundtrackTag(attachedSound) : undefined;
-          actions.handlePost({ ...(soundtrackTag ? { soundtrackTag } : {}) });
+          actions.handlePost({
+            soundtrackTag,
+            allowLyricSongs: canOfferLyrics && allowLyricSongs,
+            lyricSong: !!lyricSongFile && state.media.some(item => item.file === lyricSongFile),
+          });
         }}
         // Photos, a video or plain text: what the feed card can show as it will post.
         onPreview={articleMode || computed.hasAudio || state.poll ? undefined : () => setPreviewOpen(true)}
@@ -589,6 +629,7 @@ function PostModalForAccount({ isOpen, onClose, initialFiles, onFilesProcessed, 
         tagCount={state.photoTags.length}
         onToggleComic={isQuoting ? undefined : () => (comicMode ? exitComicMode() : selectComicMode())}
         isComic={comicMode}
+        onTextImage={state.text.trim() && !state.media.length && !state.liveMode && !state.poll && !state.quiz && !articleMode && !state.isPosting ? attachTextImage : undefined}
         onOpenPainting={isQuoting ? undefined : () => setPaintingOpen(true)}
         onOpenFreeImages={() => setFreeImagesTarget('post')}
         onToggleContentWarning={() => actions.setContentWarning(state.contentWarning === null ? '' : null)}
@@ -740,7 +781,8 @@ function PostModalForAccount({ isOpen, onClose, initialFiles, onFilesProcessed, 
 
 export function PostModal(props: PostModalProps) {
   const draftScope = props.quotedPost
-    ? `post:quote:${props.quotedPost.tokenId}`
+    ? `post:${props.lyricSongFile ? "song" : "quote"}:${props.quotedPost.tokenId}`
+    : props.playlistDraftKey ? `post:playlist:${props.playlistDraftKey}`
     : props.initialText ? `post:share:${props.initialText}` : 'post:new';
   const accountKey = useAccountDraftKey(draftScope);
   return <PostModalForAccount key={accountKey ?? 'guest'} {...props} draftScope={draftScope} />;

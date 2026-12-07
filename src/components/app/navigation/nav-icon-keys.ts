@@ -8,7 +8,7 @@ export const NAV_ICON_KEYS: Record<string, ThemeIconKey> = {
   Settings: 'settings', Stages: 'stages', Bookmarks: 'bookmarks', Command: 'command',
   Editor: 'videos', Creator: 'paint',
   Feedback: 'messages', Events: 'events', Leaderboard: 'trophy', 'Feature Requests': 'features', Staking: 'staking',
-  SuperPowers: 'superpowers', Earnings: 'stats', Governance: 'governance', DAO: 'dao', Bounties: 'bounties',
+  SuperPowers: 'superpowers', Earnings: 'buy', Activity: 'live', Governance: 'governance', DAO: 'dao', Bounties: 'bounties',
   Careers: 'careers', Stores: 'stores', Fractions: 'fractions', 'NFT Market': 'nfts', Usernames: 'usernames',
   Accounts: 'accounts', Advertising: 'ads', 'Live TV': 'tv', Prompt: 'wand',
   Glossary: 'glossary', 'Compare Riftn': 'glossary', Stats: 'stats', 'Buy Tokens': 'buy', Bridge: 'bridge',
@@ -22,4 +22,8 @@ export const NAV_ICON_KEYS: Record<string, ThemeIconKey> = {
 };
 
 /** The glossy artwork for a menu row, or undefined to fall back to its glyph. */
-export const menuIconKey = (item: NavItem): ThemeIconKey | undefined => item.themedIcon ?? NAV_ICON_KEYS[item.label];
+export function menuIconKey(item: NavItem, themeChoice?: string): ThemeIconKey | undefined {
+  if (item.themedIcon) return item.themedIcon;
+  if (themeChoice === 'colourful' && item.label === 'Wallet') return 'wallet';
+  return NAV_ICON_KEYS[item.label];
+}

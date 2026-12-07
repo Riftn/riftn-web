@@ -79,18 +79,17 @@ export function NotificationsDrawer() {
   const sheetRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
-  // One resting height (full) and the header is the only grab: one swipe or a
-  // small flick down on it closes the sheet; the list just scrolls.
+  // The header remains draggable even when the list is scrolled.
   useDrawerPullClose(sheetRef, scrollRef, open, close, DRAWER_PULL);
   return (
     <Drawer open={open} onOpenChange={setOpen} handleOnly animatedExit>
       <DrawerContent ref={sheetRef} glass hideClose overlayClassName="backdrop-blur-[24px] backdrop-saturate-[1.6]" data-notifications-drawer data-notifications-page data-notification-surface data-expanded="" className="!mt-0 h-[100dvh] max-h-[100dvh] !border-x-0 !border-b-0 flex flex-col" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
         <DrawerTitle className="sr-only">{_copy("copy.788011833a5a", { defaultValue: "Notifications" })}</DrawerTitle>
         <DrawerDescription className="sr-only">{_copy("copy.efe4bbcc61b3", { defaultValue: "Your notifications" })}</DrawerDescription>
-        <div data-drawer-grab className="relative flex h-12 shrink-0 items-center px-4">
+        <div data-drawer-grab className="relative flex h-7 shrink-0 items-center px-4 lg:h-12">
           <span data-bell-handle aria-hidden className="pointer-events-none absolute left-1/2 top-3 h-1 w-9 -translate-x-1/2 rounded-full bg-current opacity-25" />
           <DrawerClose aria-label={_copy('notifications.drawerClose', { defaultValue: 'Close notifications' })}
-            className="notification-drawer-action absolute right-3 top-1 inline-flex w-11 items-center justify-center rounded-xl">
+            className="notification-drawer-action absolute right-3 top-1 inline-flex w-11 items-center justify-center rounded-xl max-lg:sr-only max-lg:focus-visible:not-sr-only">
             <X className="size-5" aria-hidden />
           </DrawerClose>
         </div>

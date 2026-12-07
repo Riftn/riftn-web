@@ -244,6 +244,30 @@ All colors MUST be HSL.
     --sidebar-border: 240 3.7% 15.9%;
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
+
+  /* The app never sets the .dark class, so every dark theme painted with the
+     light-mode tokens above: text-foreground came out navy on black (Stores
+     listing, Make an offer / Price alert, dialog titles) and bg-muted chips
+     came out white. Dark themes get neutral dark tokens. Light themes, System
+     Light, docs paper and themes that set their own tokens (Glass, Colourful,
+     loaded later or more specific) keep theirs. */
+  html:not([data-theme='light']):not([data-system-tone='light']) {
+    --background: 240 6% 4%;
+    --foreground: 0 0% 98%;
+    --card: 240 6% 6%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 6% 6%;
+    --popover-foreground: 0 0% 98%;
+    --secondary: 240 4% 16%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 4% 16%;
+    --muted-foreground: 240 5% 70%;
+    --accent: 240 4% 16%;
+    --accent-foreground: 0 0% 98%;
+    --border: 240 4% 18%;
+    --input: 240 4% 18%;
+    --ring: 240 5% 65%;
+  }
 }
 
 @layer base {

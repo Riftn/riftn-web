@@ -169,24 +169,24 @@ export default function AppsPage() {
 
       <PageBody className="mx-auto max-w-4xl">
         <div data-feed-item className="space-y-2">
-          <div data-kit-section className="flex items-center gap-2 rounded-xl bg-zinc-900/60 pl-3 pr-2 ring-1 ring-white/[0.06]">
+          <div data-kit-section className="flex min-w-0 flex-wrap items-center gap-x-2 rounded-xl bg-zinc-900/60 px-3 ring-1 ring-white/[0.06]">
             <Search className="h-4 w-4 shrink-0 text-zinc-500" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('miniApps.store.search')}
               aria-label={t('miniApps.store.search')}
-              className="h-10 min-w-0 flex-1 bg-transparent text-sm text-white placeholder:text-zinc-500 focus:outline-none"
+              className="h-10 min-w-0 flex-[1_1_10rem] border-0 bg-transparent p-0 text-start text-sm leading-5 text-white placeholder:text-zinc-500 focus:outline-none"
             />
           {categories.length > 0 ? (
-            <div className="flex shrink-0 items-center gap-0.5 border-l border-white/10 pl-2" role="group">
+            <div className="flex max-w-full items-center gap-0.5 overflow-x-auto py-1" role="group">
               {['all', ...categories].map((c) => (
                 <button
                   key={c}
                   type="button"
                   onClick={() => setCategory(c)}
                   aria-pressed={category === c}
-                  className={`rounded-md px-2 py-1 text-xs font-medium transition-colors ${
+                  className={`shrink-0 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium transition-colors ${
                     category === c ? 'text-white' : 'text-zinc-500 hover:text-zinc-300'
                   }`}
                 >

@@ -25,6 +25,11 @@ const fromPortal = (event: { currentTarget: Element; target: EventTarget | null 
 
 /** Invisible target: 64px above the rail, plus 24px below inside its post. */
 export function useVideoScrubZone(args: ScrubArgs): HTMLAttributes<HTMLDivElement> {
+  // The expanded seek area overlaps the speaker and its slider. Leave both
+  // pointer and touch events to the volume control before taking capture.
+  const ignoreSelector = args.ignoreSelector
+    ? `[data-volume-hover], ${args.ignoreSelector}`
+    : '[data-volume-hover]';
   const gesture = useRef<{
     id: number; x: number; y: number; button: boolean; dragging: boolean;
   } | null>(null);
@@ -76,7 +81,7 @@ export function useVideoScrubZone(args: ScrubArgs): HTMLAttributes<HTMLDivElemen
         return;
       }
       if (!inZone(event.currentTarget, event.clientX, event.clientY)) return;
-      if (args.ignoreSelector && (event.target as Element).closest(args.ignoreSelector)) return;
+      if ((event.target as Element).closest(ignoreSelector)) return;
       const target = event.target as Element;
       const button = !!target.closest('button, [role="button"]')
         && (!args.mediaRef || !!target.closest('[data-video-controls], [data-audio-controls]'));
@@ -134,7 +139,7 @@ export function useVideoScrubZone(args: ScrubArgs): HTMLAttributes<HTMLDivElemen
       if (fromPortal(event)) return;
       const touch = event.touches[0];
       bottomTouch.current = !!touch && inZone(event.currentTarget, touch.clientX, touch.clientY)
-        && !(args.ignoreSelector && (event.target as Element).closest(args.ignoreSelector));
+        && !(event.target as Element).closest(ignoreSelector);
       if (bottomTouch.current) event.stopPropagation();
     },
     onTouchEndCapture(event) {

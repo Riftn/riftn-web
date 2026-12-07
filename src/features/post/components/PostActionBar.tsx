@@ -104,6 +104,7 @@ interface PostActionBarProps {
   onToggleComic?: () => void;
   isComic?: boolean;
   /** Open the Painting canvas; the finished painting joins the post as a photo. */
+  onTextImage?: () => void;
   onOpenPainting?: () => void;
   /** Search the free photo library and add a picture to the post. */
   onOpenFreeImages?: () => void;
@@ -163,6 +164,7 @@ export function PostActionBar({
   onToggleComic,
   isComic,
   onOpenPainting,
+  onTextImage,
   onOpenFreeImages,
   extraTool,
   hideLive = false,
@@ -734,6 +736,15 @@ export function PostActionBar({
                   <BookOpen className="h-5 w-5" />
                   <span className="flex-1">{_copy('comic.tab', { defaultValue: 'Comic' })}</span>
                   {isComic && <Check className="h-4 w-4" />}
+                </button>
+              )}
+              {onTextImage && (
+                <button type="button"
+                  onClick={() => { setPostOptionsOpen(false); onTextImage(); }}
+                  className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm text-white hover:bg-white/10"
+                >
+                  <Type className="h-5 w-5" />
+                  {t('upload.textToImage', { defaultValue: 'Turn text into an image' })}
                 </button>
               )}
               {!isLive && !hasVideo && onOpenPainting && (

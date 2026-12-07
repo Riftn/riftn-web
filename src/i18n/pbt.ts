@@ -1,5 +1,6 @@
 export const pbt = {
   nav: {
+    playcoins: 'د لوبې سکې',
     main: 'اصلي مینو',
     home: 'کور',
     overview: 'لنډیز',

@@ -343,13 +343,17 @@ export async function fillOrder(order: MarketOrder, me: string, tokenId?: string
  * lot; a listing that sold in the meantime is skipped and its share of the
  * payment comes back. All listings must be on one chain and in one currency.
  */
-export async function fillListings(orders: MarketOrder[], me: string): Promise<string> {
+export async function fillListings(orders: MarketOrder[], me: string, onConfirmed?: (count: number) => void): Promise<string> {
   if (!orders.length) throw new Error('Nothing to buy');
   const chainId = orders[0].chainId;
   if (orders.some((o) => o.kind !== 'listing' || o.chainId !== chainId || o.currency !== orders[0].currency)) {
     throw new Error('Pick listings on one chain, in one currency');
   }
-  if (orders.length === 1) return fillOrder(orders[0], me);
+  if (orders.length === 1) {
+    const hash = await fillOrder(orders[0], me);
+    onConfirmed?.(1);
+    return hash;
+  }
   await ensureSignerOnChain(chainId as ChainId);
   const value = orders.reduce((sum, o) => sum + nativeValue(o.components), 0n);
   let tokenSpend: { token: string; amount: bigint } | null = null;
@@ -376,7 +380,12 @@ export async function fillListings(orders: MarketOrder[], me: string): Promise<s
   );
   const receipt = await tx.wait();
   if (receipt.status !== 1) throw new Error('The transaction failed');
-  await Promise.all(orders.map((o) => syncOrder(o.orderHash, tx.hash).catch(() => undefined)));
+  // Seaport can skip unavailable orders. Count only fills matched to this transaction.
+  const synced = await Promise.all(orders.map(o => syncOrder(o.orderHash, tx.hash).catch(() => undefined)));
+  const transaction = tx.hash.toLowerCase();
+  const confirmed = synced.filter(result => transaction && result?.order.status === "filled"
+    && result.order.fillTxHash?.toLowerCase() === transaction);
+  onConfirmed?.(confirmed.length);
   return tx.hash;
 }
 
@@ -387,6 +396,7 @@ export async function buyOpenSea(l: OpenSeaListing, me: string): Promise<string>
     method: 'POST',
     body: { chainId: l.chainId, orderHash: l.orderHash, protocolAddress: l.protocolAddress, fulfiller: me },
   });
+  if (tx.chainId !== l.chainId || BigInt(tx.value) !== BigInt(l.price)) throw new Error('Listing changed. Refresh and review the price again.');
   if (tx.to.toLowerCase() !== l.protocolAddress.toLowerCase()) throw new Error('That listing cannot be bought here');
   const sent = await writeContractAA(tx.to, SEAPORT_IFACE, '', [], {
     chainId: l.chainId,

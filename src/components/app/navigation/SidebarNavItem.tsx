@@ -31,10 +31,10 @@ import { formatCount } from '@/lib/format-count';
 // anywhere else in the app either.
 export const NAV_LABEL_KEYS: Record<string, string> = {
   Home: 'nav.home', Explore: 'nav.explore', Prompt: 'nav.prompt', Notifications: 'nav.notifications',
-  Messages: 'settings.chat', Assistant: 'nav.assistant', Leaderboard: 'nav.leaderboard',
+  Messages: 'nav.messages', Assistant: 'nav.assistant', Leaderboard: 'nav.leaderboard',
   Editor: 'creator.editor', Creator: 'commandCentre.creator',
   Bookmarks: 'nav.bookmarks', Settings: 'nav.settings', Profile: 'nav.profile', Blog: 'nav.blog',
-  Feedback: 'stats.feedback.title', 'Command': 'nav.command', 'Command Centre': 'nav.commandCentre', Wallet: 'nav.wallet', Docs: 'nav.docs', 'Feature Requests': 'nav.featureRequests', Staking: 'nav.staking', SuperPowers: 'superpowers.title', Earnings: 'nav.earnings', Governance: 'nav.governance', DAO: 'nav.dao', Communities: 'nav.communities', Events: 'nav.events', Careers: 'nav.careers', Converter: 'nav.converter', Migrate: 'migrate.title', Fractions: 'fractions.title', Glossary: 'nav.glossary', Guide: 'nav.guide', Stats: 'nav.stats', Arcade: 'nav.arcade', PlayCoins: 'nav.playcoins', Apps: 'miniApps.store.title',
+  Friends: 'chatTabs.sFriends', Feedback: 'stats.feedback.title', 'Command': 'nav.command', 'Command Centre': 'nav.commandCentre', Wallet: 'nav.wallet', Docs: 'nav.docs', 'Feature Requests': 'nav.featureRequests', Staking: 'nav.staking', SuperPowers: 'superpowers.title', Earnings: 'nav.earnings', Activity: 'nav.activity', Governance: 'nav.governance', DAO: 'nav.dao', Communities: 'nav.communities', Events: 'nav.events', Careers: 'nav.careers', Converter: 'nav.converter', Migrate: 'migrate.title', Fractions: 'fractions.title', Glossary: 'nav.glossary', Guide: 'nav.guide', Stats: 'nav.stats', Arcade: 'nav.arcade', PlayCoins: 'nav.playcoins', Apps: 'miniApps.store.title',
   // Search-only destinations (nav-search.ts). The three feed surfaces reuse the
   // keys the feed tabs already ship, so they arrive translated for free.
   Videos: 'feed.videos', Shorts: 'feed.shorts', Music: 'feed.music',
@@ -161,7 +161,7 @@ function SidebarNavItemInner({
   // Desktop Messages rings the envelope like the bell instead of showing a count chip.
   const isDesktopMessages = isDesktop && item.path === '/app/messages';
   // Colourful swaps the desktop rail's line glyphs for its glossy group-coloured pack.
-  const colourfulKey = isDesktop && themeChoice === 'colourful' ? menuIconKey(item) : undefined;
+  const colourfulKey = isDesktop && themeChoice === 'colourful' ? menuIconKey(item, themeChoice) : undefined;
   const navIcon = (className: string) => colourfulKey ? (
     <ThemedIcon icon={colourfulKey} alt="" data-rail-art className={cn(className, 'object-contain scale-[1.2]')} />
   ) : isNotifications ? (

@@ -82,6 +82,7 @@ import {
   type ReactionCounts,
 } from '@/lib/reactions';
 import { ReactionEmoji } from './ReactionEmoji';
+import { useHeartTap } from '@/lib/post-heart';
 import { ThumbIcon } from './ThumbIcon';
 import { useReactionTray } from '@/hooks/use-reaction-tray';
 import { resolveMyReaction } from '@/lib/engagement';
@@ -1053,9 +1054,10 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
    * no thumbs-down beside it, a 👎 you hold is worn here and a tap removes it.
    * Same contract as the feed card's bar — see ActionBar.handleVote.
    */
+  const heartTap = useHeartTap(myReaction, isLiked, isDisliked);
   const handleVote = useCallback(() => {
-    return handleReaction(reactionForThumbTap(myReaction, localReactionCounts));
-  }, [handleReaction, myReaction, localReactionCounts]);
+    return handleReaction(heartTap ?? reactionForThumbTap(myReaction, localReactionCounts));
+  }, [handleReaction, heartTap, myReaction, localReactionCounts]);
 
   /**
    * The tap ladder on the slide itself — double 👍, triple ❤️, hold for the
@@ -1113,7 +1115,7 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
    * One glyph on the thumb: your own reaction (a 👎 included — there is no
    * thumbs-down beside it), else the post's most-used positive one.
    */
-  const leadReaction = resolveThumbReaction(localReactionCounts, myReaction);
+  const leadReaction = heartTap ?? resolveThumbReaction(localReactionCounts, myReaction);
   const thumbCount = resolveThumbCount(localLikeCount, localDislikeCount, leadReaction);
   /** A 👍 or 👎 stays the plain thumb icon; your own fills and nods. */
   const thumbDown = leadReaction === 'dislike';
@@ -1979,16 +1981,16 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
                       className="flex min-w-10 items-center justify-center gap-1 select-none touch-none"
                       animate={justVoted ? { scale: [1, 1.3, 1] } : {}}
                       transition={{ duration: 0.3, ease: "easeOut" }}
-                      aria-label={myReaction ? _copy("copy.a3156ed263d2", { defaultValue: "{{value1}} — hold to change your reaction", value1: reactionMeta(myReaction).label }) : _copy("copy.12b91b0ac5dd", { defaultValue: "{{value1}} — hold to react", value1: reactionMeta(reactionForThumbTap(myReaction, localReactionCounts)).label })}
+                      aria-label={myReaction ? _copy("copy.a3156ed263d2", { defaultValue: "{{value1}} — hold to change your reaction", value1: reactionMeta(myReaction).label }) : _copy("copy.12b91b0ac5dd", { defaultValue: "{{value1}} — hold to react", value1: reactionMeta(heartTap ?? reactionForThumbTap(myReaction, localReactionCounts)).label })}
                       aria-haspopup="menu"
                       aria-expanded={likeTray.open}
                     >
-                      {leadReaction && !thumbDown ? (
+                      {leadReaction && !thumbDown && !heartTap ? (
                         <span data-engaged-glyph className="w-5 h-5 flex items-center justify-center text-[1.05rem] leading-none drop-shadow-lg" aria-hidden="true">
                           <ReactionEmoji reaction={leadReaction} animate={leadReaction === myReaction} />
                         </span>
                       ) : (
-                        <ThumbIcon down={thumbDown} nod={thumbMine} className={cn(
+                        <ThumbIcon heart={!!heartTap} down={thumbDown} nod={thumbMine} className={cn(
                           "w-5 h-5 drop-shadow-lg",
                           thumbMine ? "fill-white text-white" : "text-white"
                         )} />
@@ -2209,6 +2211,10 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
                 : "shrink-0 h-full aspect-[9/16] w-auto max-w-[calc(100vw-8rem)] bg-zinc-900 rounded-none"
           )}
           // Comments get 75%: at half height the sheet held barely two comments.
+          // The player opens at its full height. Without `initial={false}` it
+          // grew from zero on every open, dragging the caption and spinner
+          // down the screen for a third of a second.
+          initial={false}
           animate={isMobile ? { height: showComments ? '25%' : '100%' } : undefined}
           transition={SMOOTH_TRANSITION}
           onPointerDownCapture={() => { holdOwnsGesture.current = false; }}
@@ -2531,16 +2537,16 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
                       className="flex items-center gap-1 select-none touch-none"
                       animate={justVoted ? { scale: [1, 1.3, 1] } : {}}
                       transition={{ duration: 0.3, ease: "easeOut" }}
-                      aria-label={myReaction ? _copy("copy.a3156ed263d2", { defaultValue: "{{value1}} — hold to change your reaction", value1: reactionMeta(myReaction).label }) : _copy("copy.12b91b0ac5dd", { defaultValue: "{{value1}} — hold to react", value1: reactionMeta(reactionForThumbTap(myReaction, localReactionCounts)).label })}
+                      aria-label={myReaction ? _copy("copy.a3156ed263d2", { defaultValue: "{{value1}} — hold to change your reaction", value1: reactionMeta(myReaction).label }) : _copy("copy.12b91b0ac5dd", { defaultValue: "{{value1}} — hold to react", value1: reactionMeta(heartTap ?? reactionForThumbTap(myReaction, localReactionCounts)).label })}
                       aria-haspopup="menu"
                       aria-expanded={likeTray.open}
                     >
-                      {leadReaction && !thumbDown ? (
+                      {leadReaction && !thumbDown && !heartTap ? (
                         <span data-engaged-glyph className="w-5 h-5 flex items-center justify-center text-[1.05rem] leading-none drop-shadow-lg" aria-hidden="true">
                           <ReactionEmoji reaction={leadReaction} animate={leadReaction === myReaction} />
                         </span>
                       ) : (
-                        <ThumbIcon down={thumbDown} nod={thumbMine} className={cn(
+                        <ThumbIcon heart={!!heartTap} down={thumbDown} nod={thumbMine} className={cn(
                           "w-5 h-5 drop-shadow-lg",
                           thumbMine ? "fill-white text-white" : "text-white"
                         )} />
@@ -2714,7 +2720,8 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
                 <motion.div
                   className="relative h-5 flex items-center justify-center flex-shrink-0 cursor-grab active:cursor-grabbing"
                   style={{ touchAction: 'none' }}
-                  onPanEnd={(_, info) => {
+                  onPanEnd={(event, info) => {
+                    if ('pointerType' in event && event.pointerType === 'touch') return;
                     if (info.offset.y > 60 || info.velocity.y > 500) setShowComments(false);
                   }}
                 >

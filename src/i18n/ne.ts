@@ -1,5 +1,6 @@
 export const ne = {
   nav: {
+    playcoins: 'खेलका सिक्का',
     main: 'मुख्य',
     home: 'गृहपृष्ठ',
     overview: 'अवलोकन',

@@ -27,10 +27,10 @@ export interface MenuGroupDef {
 
 export const MENU_GROUPS: readonly (MenuGroupDef & { id: Exclude<MenuGroupId, 'favorites'> })[] = [
   { id: 'main', labelKey: 'nav.groups.main', fallback: 'Main', labels: ['Profile', 'Explore', 'Notifications', 'Messages', 'Communities', 'Bookmarks', 'Assistant', 'Wallet', 'Settings'] },
-  { id: 'create', labelKey: 'nav.groups.create', fallback: 'Create', labels: ['Creator', 'Editor', 'Stages', 'Live TV', 'Prompt', 'Command', 'Converter', 'Migrate', 'Packs'] },
-  { id: 'discover', labelKey: 'nav.groups.discover', fallback: 'Discover', labels: ['Events', 'Arcade', 'PlayCoins', 'Apps', 'Leaderboard', 'Stats', 'AI Agents', 'Creators'] },
-  { id: 'money', labelKey: 'nav.groups.money', fallback: 'Money', labels: ['Earnings', 'Staking', 'SuperPowers', 'Fractions', 'Usernames', 'Accounts', 'Bounties', 'Affiliate', 'Advertising', 'Stores'] },
-  { id: 'riftn', labelKey: 'nav.groups.riftn', fallback: 'Riftn', labels: ['Feature Requests', 'Feedback', 'Governance', 'DAO', 'Careers', 'Guide', 'Glossary', 'Compare Riftn', 'Docs', 'Blog', 'Connect AI'] },
+  { id: 'create', labelKey: 'nav.groups.create', fallback: 'Create', labels: ['Creator', 'Editor', 'Live TV', 'Prompt', 'Command', 'Converter', 'Migrate', 'Packs'] },
+  { id: 'discover', labelKey: 'nav.groups.discover', fallback: 'Discover', labels: ['Friends', 'Events', 'Arcade', 'PlayCoins', 'Apps', 'Leaderboard', 'Stats', 'AI Agents', 'Creators'] },
+  { id: 'money', labelKey: 'nav.groups.money', fallback: 'Money', labels: ['Earnings', 'Activity', 'Staking', 'SuperPowers', 'Fractions', 'NFT Market', 'Usernames', 'Accounts', 'Bounties', 'Affiliate', 'Advertising', 'Stores'] },
+  { id: 'riftn', labelKey: 'nav.groups.riftn', fallback: 'Riftn', labels: ['Feature Requests', 'Feedback', 'Governance', 'DAO', 'Careers', 'Guide', 'Compare Riftn', 'Docs', 'Blog', 'Connect AI'] },
 ];
 
 /**
@@ -53,8 +53,19 @@ export function favoritesGroup(items: readonly NavItem[], favoriteIds: readonly 
 /** Shown only by the menu search, never in a group. */
 export const MENU_UNGROUPED = new Set(['Home']);
 
+/**
+ * Pages that are off by default: no tile in their group (and hidden on
+ * the desktop rail) until the person adds them. They stay in Edit favorites,
+ * the menu search, and the group they are moved to. NFT Market lives on the
+ * Fractions page (its NFTs part), so it no longer needs a button of its own.
+ * Same list in the app (riftn-mobile libs/menuGroups.ts MENU_OFF_BY_DEFAULT).
+ */
+export const MENU_OFF_BY_DEFAULT = new Set(['NFT Market']);
+
 export interface MenuGroup extends MenuGroupDef {
   items: NavItem[];
+  /** Off-by-default pages that belong here: listed in Edit favorites only. */
+  extras?: NavItem[];
 }
 
 /** The group a page sits in by default, if any. */
@@ -73,14 +84,16 @@ export function groupMenuItems(items: readonly NavItem[], moves: MenuGroupMoves 
   const placed = new Set<string>(MENU_UNGROUPED);
   const groups = MENU_GROUPS.map((def) => {
     const groupItems: NavItem[] = [];
+    const extras: NavItem[] = [];
     for (const label of def.labels) {
       const item = byLabel.get(label);
       if (!item) continue;
       const target = movedTo(item);
       if (target && target !== def.id) continue;
+      if (!target && MENU_OFF_BY_DEFAULT.has(label)) { extras.push(item); placed.add(label); continue; }
       groupItems.push(item); placed.add(label);
     }
-    return { ...def, items: groupItems };
+    return extras.length ? { ...def, items: groupItems, extras } : { ...def, items: groupItems };
   });
   for (const item of items) {
     if (placed.has(item.label)) continue;

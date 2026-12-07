@@ -346,7 +346,7 @@ export function BadgeMuseumSheet({ address, open, onOpenChange }: BadgeMuseumShe
             )}
           </DrawerDescription>
         </DrawerHeader>
-        <div className="overflow-y-auto px-4 pb-8">
+        <div className="overflow-y-auto scrollbar-hide px-4 pb-8">
           {/* The fan badge sits first (Requests c82c50aa). The owner can pick or change it here. */}
           {isOwner ? (
             <div data-museum-fan-badge className="mx-auto mt-3 max-w-lg"><FanBadgeEntry /></div>

@@ -1,5 +1,6 @@
 export const kn = {
   nav: {
+    playcoins: 'ಆಟದ ನಾಣ್ಯಗಳು',
     main: 'ಮುಖ್ಯ',
     home: 'ಮುಖಪುಟ',
     overview: 'ಅವಲೋಕನ',

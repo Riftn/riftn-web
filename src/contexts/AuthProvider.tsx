@@ -320,6 +320,9 @@ function normalizeUser(userData: Partial<DeHubUser> | null | undefined, fallback
     coverImageUrl: safe.coverImageUrl || null,
     aboutMe: safe.aboutMe || null,
     followers: typeof safe.followers === 'number' ? safe.followers : 0,
+    // The menu header shows how many accounts you follow; without this the
+    // allowlist dropped it and the count read 0.
+    followings: typeof safe.followings === 'number' ? safe.followings : Array.isArray(safe.followings) ? safe.followings.length : undefined,
     likes: typeof safe.likes === 'number' ? safe.likes : 0,
     uploads: safe.uploads ?? 0,
     sentTips: safe.sentTips ?? 0,
@@ -704,6 +707,48 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // same-value setState). The effect only reads wagmiAuthIntentRef.current.
     setWagmiAuthIntentState(prev => (prev === value ? !prev : value));
   }, []);
+
+  // Safari can suspend the WalletConnect transport during the Trust handoff.
+  // Resume only this explicit attempt, and only if Trust already authorized it.
+  useEffect(() => {
+    if (isWagmiConnected || wagmiAuthIntentWalletRef.current !== 'trust') return;
+    let disposed = false;
+    let busy = false;
+    let timers: number[] = [];
+    const active = () => !disposed && !document.hidden && !connectionAbortedRef.current &&
+      wagmiAuthIntentRef.current && wagmiAuthIntentWalletRef.current === 'trust';
+    const resume = async () => {
+      if (!active() || busy) return;
+      busy = true;
+      try {
+        const [{ wagmiConfig }, { getAccount, reconnect }] = await Promise.all([
+          import('@/lib/wagmi'), import('@wagmi/core'),
+        ]);
+        if (!active() || getAccount(wagmiConfig).isConnected) return;
+        const trust = wagmiConfig.connectors.find(c => connectorMatchesWallet(c, 'trust') && (c.id === 'trust' || c.id === 'trustWallet' || c.id === 'walletConnect'));
+        if (!trust || !(await trust.isAuthorized()) || !active() || getAccount(wagmiConfig).isConnected) return;
+        await reconnect(wagmiConfig, { connectors: [trust] });
+      } catch {
+        // The original WalletConnect request can still settle normally.
+      } finally {
+        busy = false;
+      }
+    };
+    const returned = () => {
+      timers.forEach(id => window.clearTimeout(id));
+      if (active()) timers = [350, 1600, 4200].map(ms => window.setTimeout(resume, ms));
+    };
+    document.addEventListener('visibilitychange', returned);
+    window.addEventListener('pageshow', returned);
+    window.addEventListener('focus', returned);
+    return () => {
+      disposed = true;
+      timers.forEach(id => window.clearTimeout(id));
+      document.removeEventListener('visibilitychange', returned);
+      window.removeEventListener('pageshow', returned);
+      window.removeEventListener('focus', returned);
+    };
+  }, [isWagmiConnected, wagmiAuthIntentState]);
 
   const openLoginModal = useCallback((options?: {
     intent?: 'login' | 'signup' | 'add-profile';
@@ -1824,7 +1869,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     handleWagmiConnect();
-  }, [isWagmiConnected, wagmiAddress, isAuthenticated, isConnecting, isLoading, walletAddress, connectionSource, isProcessingRedirect, wagmiAuthIntentState]);
+  }, [isWagmiConnected, wagmiAddress, isAuthenticated, isConnecting, isLoading, walletAddress, connectionSource, isProcessingRedirect, wagmiAuthIntentState, wagmiConnector?.id]);
 
   // Auto-connect in wallet in-app browsers (Trust Wallet, MetaMask mobile, etc.)
   useEffect(() => {
@@ -1842,10 +1887,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       sessionStorage.setItem('dehub_wallet_auto_connect_attempted', 'true');
 
-      const injectedConnector = connectors.find(c => c.id === 'injected')
-        || connectors.find(c => c.id === 'io.metamask')
-        || connectors.find(c => c.id === 'metaMaskSDK')
-        || connectors.find(c => c.id === 'app.phantom');
+      const browserWallet = getWalletBrowserName();
+      const namedConnector = browserWallet === 'Rabby'
+        ? connectors.find(c => c.id === 'io.rabby' || /rabby/i.test(c.name))
+        : undefined;
+      const injectedConnector = namedConnector ?? connectors.find(c => c.id === 'injected')
+        ?? connectors.find(c => browserWallet === 'MetaMask' && connectorMatchesWallet(c, 'metamask'))
+        ?? connectors.find(c => browserWallet === 'Phantom' && connectorMatchesWallet(c, 'phantom'));
       if (!injectedConnector) return;
 
       setWagmiAuthIntent(true);
@@ -1989,6 +2037,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const requestSignature = (): Promise<string> => {
       const signPromise = signMessageAsync({
+        connector: wagmiConnector,
         message,
         account: authAddress as `0x${string}`,
       });

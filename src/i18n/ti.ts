@@ -1,5 +1,6 @@
 export const ti = {
   nav: {
+    playcoins: 'ሳንቲማት ጸወታ',
     main: 'ቀንዲ',
     home: 'ገዛ',
     overview: 'ጽሟቕ',

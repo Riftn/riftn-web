@@ -1,0 +1,26 @@
+const BOT_ASSETS = new Map([
+  ['/bots', ['/bots/dashboard.htm', 'text/html']],
+  ['/bots/', ['/bots/dashboard.htm', 'text/html']],
+  ['/bots/style.css', ['/bots/style.css', 'text/css']],
+  ['/bots/app.js', ['/bots/app.js', 'text/javascript']],
+]);
+
+export async function serveBroadcastDashboard(request, env, url) {
+  if (url.hostname !== 'dehub.io' || !BOT_ASSETS.has(url.pathname)) return null;
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
+  }
+  const [path, contentType] = BOT_ASSETS.get(url.pathname);
+  const target = new URL(path, request.url);
+  const asset = await env.ASSETS.fetch(new Request(target, { method: request.method }));
+  if (!asset.ok) return new Response('Dashboard unavailable', { status: 503 });
+  const headers = new Headers({
+    'Content-Type': contentType + '; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Robots-Tag': 'noindex, nofollow',
+    'Referrer-Policy': 'no-referrer',
+    'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+  });
+  return new Response(request.method === 'HEAD' ? null : asset.body, { headers });
+}

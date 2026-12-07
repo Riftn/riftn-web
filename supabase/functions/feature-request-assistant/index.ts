@@ -40,6 +40,12 @@ import {
   serviceClient,
   checkRateLimit,
 } from "../_shared/auth.ts";
+import {
+  inventedClaim,
+  plainBoardText,
+  stripLeadingMentions,
+  teamHandoffReply,
+} from "../_shared/platform-rules.ts";
 
 /**
  * The assistant's real account. Not a placeholder — @assistant is a live
@@ -230,8 +236,29 @@ serve(async (req) => {
     }
 
     const brain = await brainRes.json();
-    const reply = String(brain?.response ?? "").trim();
+    let reply = plainBoardText(stripLeadingMentions(String(brain?.response ?? "")));
     if (!reply) return jsonResponse({ error: "Assistant returned nothing" }, 502);
+
+    // Last check before anything is posted under Riftn's name: a reply that
+    // describes a money or moderation mechanism Riftn does not have is
+    // replaced by a hand-off, whatever path wrote it.
+    const invented = inventedClaim(reply);
+    if (invented) {
+      console.warn(`[feature-request-assistant] replaced a reply that described "${invented}"`);
+      reply = teamHandoffReply(mention.content);
+    }
+
+    // A question the assistant could not fully answer goes back on the open
+    // list, which is what the hourly Requests sweep works through. Moving to
+    // open sends no notification.
+    const needsTeam = Boolean(invented) || brain?.needsTeam === true;
+    if (needsTeam && request && request.status !== "open") {
+      const { error: reopenError } = await sb
+        .from("feature_requests")
+        .update({ status: "open" })
+        .eq("id", mention.feature_request_id);
+      if (reopenError) console.error("[feature-request-assistant] reopen failed:", reopenError.message);
+    }
 
     const { data: inserted, error: insertError } = await sb
       .from("feature_request_comments")
@@ -249,7 +276,7 @@ serve(async (req) => {
       .single();
     if (insertError) throw insertError;
 
-    return jsonResponse({ ok: true, commentId: inserted.id });
+    return jsonResponse({ ok: true, commentId: inserted.id, needsTeam });
   } catch (error) {
     console.error("[feature-request-assistant] failed:", error);
     return new Response(

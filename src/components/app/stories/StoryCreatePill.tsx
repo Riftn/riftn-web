@@ -24,6 +24,9 @@ import { useGlobalDropZone } from '@/hooks/use-global-drop-zone';
 import { openStageModal } from '@/contexts/StageContext';
 import { useStoriesStore } from '@/store/storiesStore';
 import type { StoryAuthor } from '@/lib/api/dehub/stories';
+import { getPostQuota, type PostQuotaStatus } from '@/lib/api/dehub';
+import { formatCount } from '@/lib/format-count';
+import { TodayBar, TodayCreateButton } from './TodayBar';
 import '@/styles/stories.css';
 
 const PostModal = lazy(() => import('@/features/post/PostModal').then(m => ({ default: m.PostModal })));
@@ -106,7 +109,11 @@ function useCreateMenu() {
     else if (kind === 'post') openPostModal();
     else if (kind === 'live') { setLiveMounted(true); setLiveOpen(true); }
     else if (kind === 'stage') openStageModal('create');
-    else if (kind === 'status') setStatusNonce(n => n + 1);
+    else if (kind === 'status') {
+      // Without an account there is no Status to write: the tap did nothing.
+      if (isAuthenticated && walletAddress) setStatusNonce(n => n + 1);
+      else openLoginModal();
+    }
   };
 
   // Optional: a bare render (tests, previews) has no query client, and the
@@ -114,12 +121,35 @@ function useCreateMenu() {
   const queryClient = useContext(QueryClientContext);
   const warmLive = () => preloadGoLive(queryClient, walletAddress);
 
+  // How many of today's posts still reach the home feed, shown under Post.
+  // Read when the menu opens (same cache key the mint sheet uses); nothing
+  // shows until it lands or when it can't be read, never a made-up zero.
+  const [quota, setQuota] = useState<{ address: string; quota: PostQuotaStatus } | null>(null);
+  const readQuota = () => {
+    const address = walletAddress?.toLowerCase();
+    if (!isAuthenticated || !address) return;
+    const read = queryClient
+      ? queryClient.fetchQuery({ queryKey: ['post-quota', address], queryFn: getPostQuota, staleTime: 15_000 })
+      : getPostQuota();
+    read.then(q => { if (q) setQuota({ address, quota: q }); }).catch(() => {});
+  };
+  const myQuota = quota && quota.address === walletAddress?.toLowerCase() ? quota.quota : null;
+  const postHint = (() => {
+    const total = myQuota?.textPostsPerDay;
+    if (!isAuthenticated || typeof total !== 'number' || total <= 0) return null;
+    const left = Math.max(0, Math.min(total, total - (myQuota?.textPostsUsed ?? 0)));
+    return left > 0
+      ? t('mintChain.homePostsLeft', { defaultValue: '{{left}} of {{total}} home feed posts left today', left: formatCount(left), total: formatCount(total) })
+      : t('mintChain.homePostsNone', { defaultValue: 'No home feed posts left today. New posts go to your profile' });
+  })();
+
   // Desktop drops the menu under the button that opened it.
   const openMenu = (from: HTMLElement | null, align: 'left' | 'right' = 'right') => {
     warmLive();
     // The Moment creator is its own chunk now (not warmed with the viewer):
     // start it while the menu is open so picking Moment opens at once.
     void import('./StoriesHost').then(m => m.loadStoryCreator()).catch(() => {});
+    readQuota();
     const r = from?.getBoundingClientRect();
     if (r) setAnchor(align === 'right'
       ? { top: r.bottom + 8, right: Math.max(12, window.innerWidth - r.right) }
@@ -152,7 +182,7 @@ function useCreateMenu() {
                 <span data-ask-row-icon><Icon className="h-5 w-5" /></span>
                 <span data-ask-row-text>
                   <b>{kind === 'nft' ? t('nftCreate.kindTitle', { defaultValue: fallback }) : label(kind, fallback)}</b>
-                  <span>{kind === 'nft' ? t('nftCreate.menuHint', { defaultValue: hint }) : t(`stories.ask.${kind}Hint`, { defaultValue: hint })}</span>
+                  <span data-ask-hint={kind === 'post' && postHint ? 'home-allowance' : undefined}>{kind === 'nft' ? t('nftCreate.menuHint', { defaultValue: hint }) : kind === 'post' && postHint ? postHint : t(`stories.ask.${kind}Hint`, { defaultValue: hint })}</span>
                 </span>
               </button>
             ))}
@@ -185,7 +215,7 @@ export function StoryCreatePill() {
 
   return (
     <div data-stories data-create-ask>
-      <div data-ask-bar>
+      <TodayBar paused={menuOpen}>
         <button type="button" data-ask-prompt onClick={() => pick('post')}>
           {firstName
             ? t('stories.ask.promptNamed', { name: firstName, defaultValue: "What's on today, {{name}}?" })
@@ -194,7 +224,7 @@ export function StoryCreatePill() {
         <button type="button" data-ask-icon aria-label={label('moment', 'Moment')} onClick={() => pick('moment')}>
           <Camera className="h-5 w-5" />
         </button>
-        <button type="button" data-ask-icon aria-label={label('live', 'Live')} onPointerEnter={warmLive} onPointerDown={warmLive} onClick={() => pick('live')}>
+        <button type="button" data-ask-icon aria-label={label('live', 'Live')} onPointerEnter={event => { if (event.pointerType === 'mouse') warmLive(); }} onClick={() => pick('live')}>
           <Live className="h-5 w-5" />
         </button>
         <button
@@ -206,9 +236,9 @@ export function StoryCreatePill() {
           aria-label={createLabel}
           onClick={() => toggle(addRef.current)}
         >
-          <span data-ask-key><Add className="h-4 w-4" /></span>
+          <span data-ask-key><Add className="h-5 w-5" /></span>
         </button>
-      </div>
+      </TodayBar>
       {elements}
     </div>
   );
@@ -217,23 +247,11 @@ export function StoryCreatePill() {
 /** First tile of the row while Moments or lives are up: a centred + that opens the same menu. */
 export function StoryCreateTile() {
   const { menuOpen, toggle, createLabel, elements } = useCreateMenu();
-  const ref = useRef<HTMLButtonElement>(null);
   return (
     <>
-      <button
-        ref={ref}
-        type="button"
-        role="listitem"
-        data-story-tile
-        data-kind="create"
-        aria-haspopup="menu"
-        aria-expanded={menuOpen}
-        aria-label={createLabel}
-        onClick={() => toggle(ref.current, 'left')}
-      >
-        <span data-create-key aria-hidden="true"><Add /></span>
-        <span data-create-label>{createLabel}</span>
-      </button>
+      <TodayCreateButton menuOpen={menuOpen} label={createLabel} onCreate={button => toggle(button, 'left')}>
+        <Add />
+      </TodayCreateButton>
       {elements}
     </>
   );

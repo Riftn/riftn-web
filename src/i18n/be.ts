@@ -1,5 +1,6 @@
 export const be = {
   nav: {
+    playcoins: 'Гульнявыя манеты',
     main: 'Галоўнае',
     home: 'Галоўная',
     overview: 'Агляд',

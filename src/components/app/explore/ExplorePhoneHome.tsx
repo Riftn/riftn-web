@@ -17,11 +17,12 @@ import { useTranslation as _useCopy } from 'react-i18next';
  *
  * @module components/app/explore/ExplorePhoneHome
  */
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import { useStableNavigate } from '@/hooks/use-stable-navigate';
 import { cn } from '@/lib/utils';
+import { topicLabel } from '@/lib/topic-label';
 import { ExploreListSection } from '@/components/app/explore/ExploreListSection';
 import { ExploreRadioShows } from '@/components/app/explore/ExploreRadioShows';
 import { TickerLogo } from '@/components/app/TickerLogo';
@@ -64,7 +65,7 @@ export function ExploreCategoryWords({
   onChange: (id: string | null) => void;
 }) {
   const { t: _copy } = _useCopy();
-  const items = [{ id: null as string | null, name: _copy('filters.for-you', { defaultValue: 'For You' }) }, ...categories.filter((c) => c.name.toLowerCase() !== 'all').map((c) => ({ id: c.id as string | null, name: c.name }))];
+  const items = [{ id: null as string | null, name: _copy('filters.for-you', { defaultValue: 'For You' }) }, ...categories.filter((c) => c.name.toLowerCase() !== 'all').map((c) => ({ id: c.id as string | null, name: topicLabel(c.name, _copy) }))];
   return (
     <div data-explore-category-words data-fade-edges className="border-b border-zinc-800/60">
       <div className="flex gap-5 overflow-x-auto px-1 scrollbar-hide" role="tablist">
@@ -107,6 +108,7 @@ export function ExplorePhoneHome({
   onSearch,
   onRemoveSearch,
   onClearSearches,
+  children,
 }: {
   categories: DeHubCategory[];
   onCategory: (id: string) => void;
@@ -114,6 +116,8 @@ export function ExplorePhoneHome({
   onSearch: (term: string) => void;
   onRemoveSearch: (term: string) => void;
   onClearSearches: () => void;
+  /** What follows the lists on the page. It waits for them like they wait for each other. */
+  children?: ReactNode;
 }) {
   const { t: _copy } = _useCopy();
   const navigate = useStableNavigate();
@@ -125,12 +129,12 @@ export function ExplorePhoneHome({
   const [liveOpen, setLiveOpen] = useState(false);
 
   // This week's tags; the all-time list stands in while the week is thin.
-  const { data: weekTopics = [] } = useTrendingCategories('1w');
-  const { data: allTopics = [] } = useTrendingCategories('all');
+  const { data: weekTopics = [], isLoading: weekTopicsLoading } = useTrendingCategories('1w');
+  const { data: allTopics = [], isLoading: allTopicsLoading } = useTrendingCategories('all');
   const weekly = weekTopics.length >= TOPICS_COLLAPSED;
   const topics = weekly ? weekTopics : allTopics;
 
-  const { data: tickers = [] } = useQuery({
+  const { data: tickers = [], isLoading: tickersLoading } = useQuery({
     queryKey: ['trending-tickers', 'all'],
     queryFn: () => getTopTickers(10, 'all'),
     staleTime: 120_000,
@@ -139,7 +143,14 @@ export function ExplorePhoneHome({
   });
 
   const liveStages = useLiveSpaces();
-  const { data: liveData } = useDeHubLive({ ...DEFAULT_DEHUB_LIVE_QUERY_OPTIONS });
+  const { data: liveData, isLoading: liveLoading } = useDeHubLive({ ...DEFAULT_DEHUB_LIVE_QUERY_OPTIONS });
+
+  // The lists fill top to bottom. Each one waits for the lists above it to
+  // have their answer, so a list that loads late is added underneath what is
+  // already on screen instead of pushing it down the page.
+  const belowTrending = !weekTopicsLoading && !allTopicsLoading;
+  const belowLive = belowTrending && !liveLoading;
+  const belowTokens = belowLive && !tickersLoading;
   const live = useMemo(() => {
     const streams = (liveData?.pages.flatMap((p) => p.data || []) ?? [])
       .map((s, i) => mapApiLiveStreamToLocal(s, i))
@@ -177,6 +188,7 @@ export function ExplorePhoneHome({
   const shownLive = liveOpen ? live : live.slice(0, LIVE_COLLAPSED);
 
   return (
+    <>
     <div data-explore-phone-home className="divide-y divide-zinc-800/60">
       {recentSearches.length > 0 && (
         <ExploreListSection
@@ -261,7 +273,7 @@ export function ExplorePhoneHome({
         </ExploreListSection>
       )}
 
-      {live.length > 0 && (
+      {belowTrending && live.length > 0 && (
         <ExploreListSection
           icon="live"
           title={_copy('stages.liveNow', { defaultValue: 'Live now' })}
@@ -289,9 +301,9 @@ export function ExplorePhoneHome({
         </ExploreListSection>
       )}
 
-      <ExploreRadioShows />
+      {belowLive && <ExploreRadioShows />}
 
-      {tickers.length > 0 && (
+      {belowLive && tickers.length > 0 && (
         <ExploreListSection
           icon="buy"
           title={_copy('copy.a039dfb9628b', { defaultValue: 'Tokens' })}
@@ -317,8 +329,10 @@ export function ExplorePhoneHome({
         </ExploreListSection>
       )}
 
-      <MobileWhoToFollowCarousel surface="explore" rows />
-      <NewMembersCarousel surface="explore" rows />
+      {belowTokens && <MobileWhoToFollowCarousel surface="explore" rows />}
+      {belowTokens && <NewMembersCarousel surface="explore" rows />}
     </div>
+    {belowTokens && children}
+    </>
   );
 }

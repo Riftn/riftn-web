@@ -1,5 +1,6 @@
 export const kk = {
   nav: {
+    playcoins: 'Ойын монеталары',
     main: 'Басты мәзір',
     home: 'Басты бет',
     overview: 'Шолу',

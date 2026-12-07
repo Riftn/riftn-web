@@ -6,6 +6,7 @@ import { useEditorStore } from "@/store/editorStore";
 import { LiquidGlassBubble2 } from "@/components/ui/liquid-glass-bubble-2";
 import { Button } from "@/components/ui/button";
 import { Save, FilePlus2 } from "lucide-react";
+import ArrowLeft from "@/components/ui/cut-icons/back";
 import Undo2 from "@/components/ui/cut-icons/undo";
 import Redo2 from "@/components/ui/cut-icons/redo";
 import Info from "@/components/ui/cut-icons/information";
@@ -15,7 +16,7 @@ import Download from "@/components/ui/cut-icons/download";
 
 import { useCallback, useState, useEffect } from "react";
 import { useCloseOnSurfaceSwitch, useSurfaceEpoch } from "@/hooks/use-surface-switch";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { listProjects, deleteProject, setLastProjectId } from "@/lib/editor/projectStore";
 import type { ProjectSnapshot } from "@/lib/editor/types";
@@ -31,6 +32,7 @@ export function EditorTopBar() {
   const draftFocus = useEditorDraftFocus("title", false);
   const recoveryScope = useAccountDraftKey('editor:recovery') ?? 'guest|editor:recovery';
   const navigate = useNavigate();
+  const location = useLocation();
   const title = useEditorStore((s) => s.projectTitle);
   const setTitle = useEditorStore((s) => s.setProjectTitle);
   const undo = useEditorStore((s) => s.undo);
@@ -67,6 +69,11 @@ export function EditorTopBar() {
     <>
     <header {...draftFocus.props} className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-black/60 px-4 backdrop-blur-[24px]">
       <div className="flex items-center gap-2">
+        <button type="button" data-swipe-back aria-label={_copy('common.goBack', { defaultValue: 'Go back' })}
+          onClick={() => location.key === 'default' ? navigate('/app', { replace: true }) : navigate(-1)}
+          className="flex h-8 w-8 shrink-0 items-center justify-center text-white">
+          <ArrowLeft className="h-4 w-4" />
+        </button>
         <Popover key={surfaceEpoch} open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
             <Button size="sm" variant="ghost"

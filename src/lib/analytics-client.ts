@@ -17,7 +17,7 @@
 
 type PostHog = typeof import('posthog-js').default;
 
-export type AnalyticsEvent = 'signup' | 'first_post' | 'share' | 'invite_link_copied';
+export type AnalyticsEvent = 'signup' | 'first_post' | 'share' | 'invite_link_copied' | 'affiliate_guide_play';
 
 type Call = (ph: PostHog) => void;
 

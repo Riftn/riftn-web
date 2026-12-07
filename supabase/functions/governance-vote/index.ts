@@ -120,10 +120,10 @@ Deno.serve(async (req) => {
     // `code` lets the apps swap in their own wording and a Buy DHB button.
     return lent
       ? jsonResponse({
-        error: "Your badge is lent to you, and lent badges can't vote. Buy DHB to earn your own badge.",
+        error: "Your badge is lent to you, and lent badges can't vote. Buy tokens to earn your own badge.",
         code: "LENT_BADGE",
       }, 403)
-      : jsonResponse({ error: "You need a staking badge to vote. Buy DHB to earn one.", code: "NO_BADGE" }, 403);
+      : jsonResponse({ error: "You need a staking badge to vote. Buy tokens to earn one.", code: "NO_BADGE" }, 403);
   }
 
   const { error } = await supabase

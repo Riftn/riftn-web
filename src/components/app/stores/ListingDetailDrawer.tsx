@@ -18,7 +18,7 @@ import { tokenLabel } from '@/lib/token-label';
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
+import { Drawer, DrawerClose, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -37,7 +37,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useProductCheckout, type ProductQuote } from '@/hooks/use-product-checkout';
 import { useNavigate } from 'react-router-dom';
 import { openDmDock } from '@/hooks/use-dm-dock';
-import { GLASS_STYLES } from '@/constants/app.constants';
+import X from '@/components/ui/cut-icons/close';
 import { ReviewSection } from './ReviewSection';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
@@ -149,22 +149,27 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
   return (
     <>
     <Drawer open={open} onOpenChange={v => !v && onClose()}>
-      <DrawerContent column className={GLASS_STYLES.drawer}>
-        <DrawerHeader className="flex flex-row items-center justify-between gap-3">
-          <DrawerTitle className="truncate">{listing.title}</DrawerTitle>
+      <DrawerContent column hideClose className="bg-background text-foreground">
+        <DrawerHeader className="flex flex-row items-center gap-2">
+          <DrawerTitle className="min-w-0 flex-1 truncate text-left text-foreground">{listing.title}</DrawerTitle>
           <button
             type="button"
             onClick={() => setShareOpen(true)}
             aria-label={t('stores.shareItem')}
-            className="shrink-0 w-9 h-9 flex items-center justify-center rounded-xl bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white transition-colors"
+            className="shrink-0 w-9 h-9 flex items-center justify-center rounded-xl hover:bg-accent text-foreground transition-colors"
           >
             <Share2 className="w-4 h-4" />
           </button>
+          <DrawerClose asChild>
+            <button type="button" aria-label={t('common.close')} className="grid size-9 shrink-0 place-items-center rounded-xl text-foreground hover:bg-accent">
+              <X className="size-4" />
+            </button>
+          </DrawerClose>
         </DrawerHeader>
         <div className="px-4 pb-6 space-y-4 max-h-[75vh] overflow-y-auto">
           {/* Image carousel */}
           {images.length > 0 && (
-            <div className="relative mx-auto aspect-square rounded-xl overflow-hidden bg-white/5 max-h-[40vh]">
+            <div className="relative mx-auto aspect-square rounded-xl overflow-hidden bg-muted max-h-[40vh]">
               {images[imgIdx] && images[imgIdx] !== failedImage ? (
                 <img src={images[imgIdx]} alt={listing.title} className="w-full h-full object-cover" onError={() => setFailedImage(images[imgIdx])} />
               ) : (
@@ -174,10 +179,10 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
               )}
               {images.length > 1 && (
                 <>
-                  <button onClick={() => setImgIdx(i => (i - 1 + images.length) % images.length)} className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 rounded-full p-1">
+                  <button onClick={() => setImgIdx(i => (i - 1 + images.length) % images.length)} className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/60 text-white rounded-full p-1">
                     <ChevronLeft className="w-4 h-4" />
                   </button>
-                  <button onClick={() => setImgIdx(i => (i + 1) % images.length)} className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 rounded-full p-1">
+                  <button onClick={() => setImgIdx(i => (i + 1) % images.length)} className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/60 text-white rounded-full p-1">
                     <ChevronRight className="w-4 h-4" />
                   </button>
                   <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
@@ -200,19 +205,19 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
               <span className="text-xl font-bold flex items-center gap-1.5 text-foreground">
                 {quote ? (<><img src={dehubCoin} alt={tokenLabel()} className="w-5 h-5" />{quote.dhbAmount.toLocaleString()}</>) : `$${priceUsd.toLocaleString()}`}
               </span>
-              <p className="text-xs text-zinc-500">${priceUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD</p>
+              <p className="text-xs text-muted-foreground">${priceUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD</p>
             </div>
             <div className="flex gap-2">
-              {listing.is_digital && <span className="text-xs bg-primary/20 text-primary px-2 py-0.5 rounded">{t('stores.digital')}</span>}
-              <span className="text-xs bg-white/10 px-2 py-0.5 rounded capitalize text-foreground">{t(CONDITION_KEYS[listing.condition] ?? 'stores.condUsed')}</span>
-              <span className="text-xs bg-white/10 px-2 py-0.5 rounded capitalize text-foreground">{t(CATEGORY_KEYS[listing.category] ?? 'stores.catOther')}</span>
+              {listing.is_digital && <span className="text-xs bg-muted text-foreground px-2 py-0.5 rounded">{t('stores.digital')}</span>}
+              <span className="text-xs bg-muted px-2 py-0.5 rounded capitalize text-foreground">{t(CONDITION_KEYS[listing.condition] ?? 'stores.condUsed')}</span>
+              <span className="text-xs bg-muted px-2 py-0.5 rounded capitalize text-foreground">{t(CATEGORY_KEYS[listing.category] ?? 'stores.catOther')}</span>
             </div>
           </div>
 
           {podUrl && (
-            <div className="flex gap-2.5 p-3 rounded-xl border border-white/10 bg-white/5">
-              <Package className="w-4 h-4 text-zinc-300 shrink-0 mt-0.5" />
-              <p className="text-xs text-zinc-300">
+            <div className="flex gap-2.5 p-3 rounded-xl border border-border bg-muted">
+              <Package className="w-4 h-4 text-foreground shrink-0 mt-0.5" />
+              <p className="text-xs text-foreground">
                 {t('stores.podNote', { provider: podProviderLabel(listing.pod_provider) ?? podUrl.hostname })}
               </p>
             </div>
@@ -248,7 +253,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
           >
             <Avatar className="w-6 h-6">
               <AvatarImage src={listing.stores?.avatar_url || undefined} className="object-cover" alt="" />
-              <AvatarFallback className="bg-white/10 text-[10px] font-bold text-foreground">
+              <AvatarFallback className="bg-muted text-[10px] font-bold text-foreground">
                 {(listing.stores?.name || 'S')[0].toUpperCase()}
               </AvatarFallback>
             </Avatar>
@@ -265,7 +270,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
             quoteError ? (
               <p className="text-sm text-red-400">{quoteError}</p>
             ) : (
-              <div className="flex items-center gap-2 text-sm text-zinc-400">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.ac1528d83ae7", { defaultValue: " Getting price…" })}</div>
             )
           )}
@@ -292,8 +297,8 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
                 <ShippingAddressForm onChange={setShippingAddress} />
               )}
               <div>
-                <Label>{t('stores.noteToSeller')}</Label>
-                <Input value={notes} onChange={e => setNotes(e.target.value)} placeholder={t('stores.notePlaceholder')} className="bg-white/5 border-white/10" />
+                <Label className="text-foreground">{t('stores.noteToSeller')}</Label>
+                <Input value={notes} onChange={e => setNotes(e.target.value)} placeholder={t('stores.notePlaceholder')} className="bg-muted border-border text-foreground placeholder:text-muted-foreground" />
               </div>
             </>
           )}
@@ -323,7 +328,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
           </div>
 
           {buy.isPending && (
-            <p className="text-[11px] text-center text-zinc-500">{_copy("copy.30e0ca60e549", { defaultValue: "Don't close this — the order is written once the transfer is confirmed on Base." })}</p>
+            <p className="text-[11px] text-center text-muted-foreground">{_copy("copy.30e0ca60e549", { defaultValue: "Don't close this — the order is written once the transfer is confirmed on Base." })}</p>
           )}
         </div>
       </DrawerContent>

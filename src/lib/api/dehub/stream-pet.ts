@@ -53,6 +53,10 @@ export interface StreamPet {
   /** Treats other people gave it from chat, and snacks bought with StreamWich coins. */
   treatFood: number;
   coinFood: number;
+  /** Big meals from the owner's first post of each day; whether today's post already fed it, and the meal size. Older servers leave these out. */
+  postFood?: number;
+  postMealToday?: boolean;
+  postMealSnacks?: number;
   /** The owner's waiting requests that can still feed it. */
   requestsWaiting: number;
   stageFood: number;

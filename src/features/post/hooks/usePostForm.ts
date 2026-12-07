@@ -350,6 +350,7 @@ export function usePostForm(
 ): UsePostFormReturn {
   const { t: _copy } = _useCopy();
   const isQuoting = !!quotedPost;
+  const playlistUpload = draftScope.startsWith('post:playlist:');
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { addOptimisticPost } = useOptimisticPosts();
@@ -915,16 +916,12 @@ export function usePostForm(
         toast.error(_copy("copy.4b91a991a6d5", { defaultValue: "Could not generate thumbnail automatically. You can add one manually." }));
       }
 
-      // Update the media entry with duration + thumbnail
-      setMedia(prev => prev.map(m => 
-        m.file === file ? { 
-          ...m, 
-          duration,
-          thumbnail: thumbnailUrl,
-          thumbnailBlob,
-          isAutoThumbnail: !!thumbnailUrl,
-        } : m
-      ));
+      // Metadata can arrive after a cover was confirmed or the clip replaced.
+      setMedia(prev => prev.map(m => {
+        if (m.preview !== preview) return m;
+        if (m.thumbnail && !m.isAutoThumbnail) return { ...m, duration };
+        return { ...m, duration, thumbnail: thumbnailUrl, thumbnailBlob, isAutoThumbnail: !!thumbnailUrl };
+      }));
     } catch (err) {
       console.warn('[Video] Failed to load video metadata:', err);
       toast.error(_copy("copy.6925145d1695", { defaultValue: "Could not process video. Try a different file." }));
@@ -1043,33 +1040,20 @@ export function usePostForm(
   }, []);
 
   const addThumbnailToMedia = useCallback(async (index: number, thumbnailUrl: string) => {
-    // Fetch the blob from URL for upload and create a NEW blob URL
-    let thumbnailBlob: Blob | undefined;
-    let newThumbnailUrl = thumbnailUrl;
-    
+    // The editor hands us a local object URL. Show it immediately, and bind
+    // the upload bytes to that same URL even if another cover is picked.
+    setMedia(prev => prev.map((m, i) => {
+      if (i !== index || (m.type !== 'video' && m.type !== 'audio')) return m;
+      if (m.thumbnail !== thumbnailUrl && m.thumbnail?.startsWith('blob:')) URL.revokeObjectURL(m.thumbnail);
+      return { ...m, thumbnail: thumbnailUrl, thumbnailBlob: undefined, isAutoThumbnail: false };
+    }));
     try {
       const response = await fetch(thumbnailUrl);
-      thumbnailBlob = await response.blob();
-      newThumbnailUrl = URL.createObjectURL(thumbnailBlob);
+      const thumbnailBlob = await response.blob();
+      setMedia(prev => prev.map(m => m.thumbnail === thumbnailUrl ? { ...m, thumbnailBlob } : m));
     } catch (err) {
       console.warn('[Thumbnail] Failed to fetch blob:', err);
     }
-    
-    setMedia(prev => prev.map((m, i) => {
-      if (i === index && (m.type === 'video' || m.type === 'audio')) {
-        // Only revoke if we have a previous thumbnail that we created
-        if (m.thumbnail && m.thumbnailBlob) {
-          URL.revokeObjectURL(m.thumbnail);
-        }
-        return { 
-          ...m, 
-          thumbnail: newThumbnailUrl, 
-          thumbnailBlob,
-          isAutoThumbnail: false,
-        };
-      }
-      return m;
-    }));
   }, []);
 
   const removeThumbnailFromMedia = useCallback((index: number) => {
@@ -1636,8 +1620,12 @@ export function usePostForm(
     }
   }, []);
 
-  const handlePost = useCallback(async (extra?: { soundtrackTag?: string; articleBody?: string; articleImage?: File; socialImage?: File }) => {
+  const handlePost = useCallback(async (extra?: { allowLyricSongs?: boolean; lyricSong?: boolean; soundtrackTag?: string; articleBody?: string; articleImage?: File; socialImage?: File }) => {
     if (isPosting) return;
+    if (playlistUpload && (!hasAudio || hasVideo || hasImage || liveMode || visibility !== 'public' || extra?.articleBody)) {
+      toast.error(_copy('bookmarks.playlist.audioRequired', { defaultValue: 'Choose a public audio post for this playlist.' }));
+      return;
+    }
 
     if (scheduledDate && (!Number.isFinite(scheduledDate.getTime()) || scheduledDate.getTime() <= Date.now())) {
       toast.error(_copy("copy.ebfef07e2d2b", { defaultValue: "Pick a time in the future." }));
@@ -1777,7 +1765,7 @@ export function usePostForm(
       // Wallet/contract modules load on demand (see import note at top).
       const [
         { getWeb3AuthSigner, mintOnChain, mintOnChainWithFee },
-        { mintWithBounty, calculateTotalBounty, getDHBBalance },
+        { mintWithBounty, checkBountyBalance },
       ] = await Promise.all([
         import('@/lib/contracts/stream-collection'),
         import('@/lib/contracts/stream-controller'),
@@ -1827,6 +1815,14 @@ export function usePostForm(
       }
 
       const { streamInfo, subscriberPlanIds } = access;
+      if (extra?.allowLyricSongs && postType === 'feed-simple' && !isQuoting && !extra.articleBody
+        && !isSubscribersOnly && !isTokenGated && !isPPV && !user?.isPrivate
+        && visibility === 'public' && quotePolicy === 'public' && text.trim()) {
+        Object.assign(streamInfo, { allowLyricSongs: true });
+      }
+      if (extra?.lyricSong && postType === 'feed-audio' && quotedPost?.streamInfo?.allowLyricSongs) {
+        Object.assign(streamInfo, { lyricSong: true });
+      }
       const previewSeconds = parsePpvPreviewSeconds(ppvPreviewSeconds);
       if (canConfigurePpvPreview && streamInfo.isPayPerView && previewSeconds) {
         streamInfo.payPerViewPreviewSeconds = previewSeconds;
@@ -1837,16 +1833,13 @@ export function usePostForm(
       // to be there before anything is uploaded — a post that advertises a
       // bounty with nothing behind it is worse than a post that never went out.
       if (access.bounty) {
-        const totalBounty = calculateTotalBounty(
-          access.bounty.amount,
-          access.bounty.viewers,
-          access.bounty.commenters,
-        );
-        const balance = await getDHBBalance(minterAddress, chainId as import('@/components/app/ChainSelector').ChainId);
-        const balanceNum = Number(balance) / 1e18;
-
-        if (balanceNum < totalBounty) {
-          toast.error(dhbText(_copy("copy.ba0ad677202d", { defaultValue: "Insufficient DHB balance. Need {{value1}} DHB but have {{value2}} DHB", value1: totalBounty, value2: balanceNum.toFixed(2) })));
+        try {
+          await checkBountyBalance(
+            minterAddress, chainId as import('@/components/app/ChainSelector').ChainId,
+            access.bounty.amount, access.bounty.viewers, access.bounty.commenters,
+          );
+        } catch (error) {
+          toast.error(error instanceof Error ? error.message : t('nearBuy.balanceUnknown'));
           setIsPosting(false);
           return;
         }
@@ -2110,6 +2103,9 @@ export function usePostForm(
        * retry and deduplicate nothing.
        */
       const attemptSignature = [
+        extra?.allowLyricSongs ? 'lyrics' : '',
+        extra?.lyricSong ? 'song' : '',
+        quotedPost?.tokenId ?? '',
         postType,
         chainId,
         submittedTitle,
@@ -2918,7 +2914,7 @@ export function usePostForm(
 
       // The new post lands at the top of the feed in the viewer's chosen
       // style (lib/post-landing); a morph starts from the composer itself.
-      if (!isQuoting) beginPostLanding(optimisticId, document.querySelector<HTMLElement>('[data-post-modal]'));
+      if (!isQuoting && !playlistUpload) beginPostLanding(optimisticId, document.querySelector<HTMLElement>('[data-post-modal]'));
 
       // The phone keyboard goes with the composer, so the feed is not left
       // shifted up under it while the new post lands.
@@ -2927,7 +2923,7 @@ export function usePostForm(
 
       // A quote stays where it was written: the optimistic card above already
       // shows it at the top of the feed or the creator's own profile.
-      if (isQuoting) return;
+      if (isQuoting || playlistUpload) return;
 
       // Navigate to home to show the new post
       navigate('/app');
@@ -3093,7 +3089,7 @@ export function usePostForm(
     effectiveShouldMint, mintFee, isMature, isForKids,
     selectedCategory, shopLinks, shopListingIds, myPlanIds,
     postQuota?.outstandingDhb, refreshPostQuota, onLiveStreamReady,
-    isQuoting, quotedPost, contentWarning, hideAssetCards, hiddenLinkPreviews, postLayout, comicBorder, quotePolicy, replyPolicy, visibility, stitchPolicy,
+    isQuoting, quotedPost, playlistUpload, onPosted, contentWarning, hideAssetCards, hiddenLinkPreviews, postLayout, comicBorder, quotePolicy, replyPolicy, visibility, stitchPolicy,
     , _copy
   ]);
 

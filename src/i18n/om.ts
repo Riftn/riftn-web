@@ -1,5 +1,6 @@
 export const om = {
   nav: {
+    playcoins: 'Saantima taphaa',
     main: 'Mana Ijoo',
     home: 'Fuula Jalqabaa',
     overview: 'Cuunfaa',

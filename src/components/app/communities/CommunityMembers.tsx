@@ -21,6 +21,8 @@ import type { Community, CommunityMember } from '@/hooks/use-communities';
 import { usePendingCommunityMembers } from '@/hooks/use-communities';
 import { useCommunityAbilities, isAdminBadgeHidden } from '@/hooks/use-community-admin';
 import { useDeHubProfile } from '@/hooks/use-dehub-profile';
+import { OnlineDot } from '@/components/app/chat/OnlineDot';
+import { LastSeenLine } from '@/components/app/chat/LastSeenLine';
 import { BadgedName } from '@/components/app/BadgedName';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -32,11 +34,12 @@ interface CommunityMembersProps {
   community: Community;
   membership: CommunityMember | null | undefined;
   onManage: () => void;
+  showPresence?: boolean;
 }
 
 const PAGE_SIZE = 30;
 
-function MemberRow({ member, anonymous }: { member: CommunityMember; anonymous: boolean }) {
+function MemberRow({ member, anonymous, showPresence }: { member: CommunityMember; anonymous: boolean; showPresence: boolean }) {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { data: profile } = useDeHubProfile({ userId: member.wallet_address });
@@ -76,6 +79,7 @@ function MemberRow({ member, anonymous }: { member: CommunityMember; anonymous: 
           >
             {displayName}
           </BadgedName>
+          {showPresence && <OnlineDot address={member.wallet_address} />}
           {roleIcon}
           {isMuted && (
             <span className="flex items-center gap-1 text-amber-400 text-[10px] px-1.5 py-0.5 rounded-md bg-amber-500/10">
@@ -85,6 +89,7 @@ function MemberRow({ member, anonymous }: { member: CommunityMember; anonymous: 
           )}
         </div>
         {handle && <span className="text-zinc-500 text-xs">{handle}</span>}
+        {showPresence && <LastSeenLine address={member.wallet_address} customs={profile?.customs} />}
       </div>
       {title ? (
         <span className="text-zinc-500 text-xs flex-shrink-0">{title}</span>
@@ -95,7 +100,7 @@ function MemberRow({ member, anonymous }: { member: CommunityMember; anonymous: 
   );
 }
 
-export function CommunityMembers({ members, community, membership, onManage }: CommunityMembersProps) {
+export function CommunityMembers({ members, community, membership, onManage, showPresence = false }: CommunityMembersProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const abilities = useCommunityAbilities(community, membership);
@@ -169,7 +174,7 @@ export function CommunityMembers({ members, community, membership, onManage }: C
 
       <div className="space-y-1">
         {filtered.slice(0, visible).map(member => (
-          <MemberRow key={member.id} member={member} anonymous={isAdminBadgeHidden(member, abilities)} />
+          <MemberRow key={member.id} member={member} showPresence={showPresence} anonymous={isAdminBadgeHidden(member, abilities)} />
         ))}
       </div>
 

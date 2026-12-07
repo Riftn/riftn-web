@@ -23,7 +23,7 @@ import { toast } from 'sonner';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 
 interface SetupStoreFlowProps {
-  onComplete?: () => void;
+  onComplete?: (id: string) => void;
   onCancel?: () => void;
 }
 
@@ -71,7 +71,7 @@ export function SetupStoreFlow({ onComplete, onCancel }: SetupStoreFlowProps) {
     if (!name.trim()) return;
     createStore.mutate(
       { name: name.trim(), description: description.trim(), avatar_url: avatarUrl || undefined, banner_url: bannerUrl || undefined } as any,
-      { onSuccess: () => onComplete?.() }
+      { onSuccess: store => onComplete?.(store.id) }
     );
   };
 
@@ -122,17 +122,17 @@ export function SetupStoreFlow({ onComplete, onCancel }: SetupStoreFlowProps) {
       <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={e => e.target.files?.[0] && handleAvatarUpload(e.target.files[0])} />
 
       <div className="text-center space-y-2">
-        <h2 className="text-xl font-bold text-foreground">{onCancel ? t('stores.createNewStore') : t('stores.setUpYourStore')}</h2>
+        <h2 className="text-xl font-bold text-white">{onCancel ? t('stores.createNewStore') : t('stores.setUpYourStore')}</h2>
         <p className="text-sm text-zinc-400">{t('stores.createStoreBlurb')}</p>
       </div>
       <div className="w-full space-y-3">
         <div>
           <Label className="text-zinc-300">{t('stores.storeNameLabel')}</Label>
-          <Input value={name} onChange={e => setName(e.target.value)} placeholder={t('stores.storeNamePlaceholder')} className="bg-white/5 border-white/10 placeholder:text-zinc-500" />
+          <Input value={name} onChange={e => setName(e.target.value)} placeholder={t('stores.storeNamePlaceholder')} className="bg-white/5 border-white/10 text-white placeholder:text-zinc-400" />
         </div>
         <div>
           <Label className="text-zinc-300">{t('stores.descriptionLabel')}</Label>
-          <Textarea value={description} onChange={e => setDescription(e.target.value)} placeholder={t('stores.sellPlaceholder')} className="bg-white/5 border-white/10 placeholder:text-zinc-500" />
+          <Textarea value={description} onChange={e => setDescription(e.target.value)} placeholder={t('stores.sellPlaceholder')} className="bg-white/5 border-white/10 text-white placeholder:text-zinc-400" />
         </div>
         <LiquidGlassBubble2
           label={t('stores.createStore')}

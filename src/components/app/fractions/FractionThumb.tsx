@@ -89,6 +89,23 @@ export const FractionThumb = memo(function FractionThumb({
   const kind = postType || post?.postType || '';
   const isAudio = /audio/.test(kind);
 
+  // A small tile (activity rows) can't fit the card's top gap and two lines:
+  // the words fell below its edge and the tile read as an empty picture.
+  if (width <= 160) {
+    return (
+      <div
+        data-fraction-text-card
+        className={`w-full h-full flex items-center justify-center overflow-hidden p-1.5 text-center bg-gradient-to-br from-white/[0.12] to-white/[0.04] ${className}`}
+      >
+        {isAudio ? (
+          <Music className="w-5 h-5 text-white/60" />
+        ) : (
+          <p className="font-serif text-[10px] leading-tight font-semibold text-white/85 line-clamp-3 break-words">{heading || body || '#' + tokenId}</p>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div
       data-fraction-text-card

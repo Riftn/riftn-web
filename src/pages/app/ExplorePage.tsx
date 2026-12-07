@@ -37,6 +37,7 @@ import {
 } from '@/components/app/search/SearchFilterPanel';
 import { applySorting, filterByDate, filterByContentType } from '@/lib/feed-utils';
 import { cn } from '@/lib/utils';
+import { topicLabel } from '@/lib/topic-label';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
@@ -805,6 +806,7 @@ export default function ExplorePage() {
           header left. See the "Mobile chrome" block in index.css. */}
       <div ref={islandHostRef} className="contents">
         <PageIsland
+          back
           icon="search"
           title={t('nav.explore')}
           tabs={phonePill ? undefined : exploreTabs}
@@ -1087,7 +1089,7 @@ export default function ExplorePage() {
                             : 'bg-zinc-800 text-zinc-400 hover:bg-zinc-700 hover:text-white'
                         )}
                       >
-                        {cat.name}
+                        {topicLabel(cat.name, _copy)}
                       </button>
                     ))}
                     {categoryLimit < exploreCategories.length && (
@@ -1163,7 +1165,6 @@ export default function ExplorePage() {
                   )}
                 </div>
               ) : phonePill ? (
-                <>
                 <ExplorePhoneHome
                   categories={exploreCategories}
                   onCategory={(id) => {
@@ -1174,10 +1175,10 @@ export default function ExplorePage() {
                   onSearch={setSearchQuery}
                   onRemoveSearch={removeFromHistory}
                   onClearSearches={clearHistory}
-                />
-                {/* The week's top videos by reactions, PPV or tips. */}
-                <TrendingEarned phone />
-                </>
+                >
+                  {/* The week's top videos by reactions, PPV or tips. */}
+                  <TrendingEarned phone />
+                </ExplorePhoneHome>
               ) : (
                 <>
                   {/* Recent Searches Bento — only once there is a search to

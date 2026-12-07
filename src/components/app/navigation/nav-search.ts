@@ -1,4 +1,6 @@
 import ArrowLeftRight from "@/components/ui/cut-icons/bridge";
+import GlossaryIcon from "@/components/ui/cut-icons/glossary";
+import Mic from "@/components/ui/cut-icons/mic";
 import Bot from "@/components/ui/cut-icons/agents";
 import Crown from "@/components/ui/cut-icons/premium";
 import Film from "@/components/ui/cut-icons/editor";
@@ -94,6 +96,9 @@ function fold(value: string): string {
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
+    // Letters NFD does not split: Turkish dotless ı ("canlı" typed as "canli"),
+    // ł, ø, đ and ß. Without this "canli tv" never reaches "Canlı TV".
+    .replace(/ı/g, 'i').replace(/ł/g, 'l').replace(/ø/g, 'o').replace(/đ/g, 'd').replace(/ß/g, 'ss')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 }
@@ -292,6 +297,8 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   Migrate: ['migrate all', 'import channel', 'youtube channel', 'bulk import', 'back catalogue', 'move channel', 'move my channel', 'youtube', 'yt'],
   Notifications: ['alerts', 'activity', 'mentions', 'replies', 'likes', 'bell', 'notifs', 'pings', 'updates', 'new followers', 'tips'],
   Messages: ['dm', 'dms', 'direct messages', 'message', 'chat', 'chats', 'inbox', 'conversations', 'pm', 'private message', 'text', 'group chat', 'talk', 'contact'],
+  Friends: ['friends', 'family', 'acquaintances', 'following', 'follow groups'],
+  'NFT Market': ['nft', 'nfts', 'nft market', 'marketplace', 'collectibles', 'collections', 'buy nft', 'sell nft', 'opensea'],
   Communities: ['groups', 'group', 'community', 'rooms', 'servers', 'clubs', 'forums', 'tribes', 'members', 'channels', 'join a group'],
   Assistant: ['ai', 'chatbot', 'bot', 'ask', 'help', 'copilot', 'agent', 'gpt', 'chatgpt', 'ai chat', 'questions', 'helper'],
   Settings: [
@@ -316,6 +323,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
     'vote', 'upvote', 'wishlist', 'contribute',
   ],
   Staking: ['stake', 'unstake', 'deposit', 'apy', 'apr', 'yield', 'interest', 'rewards', 'earn', 'passive income', 'profit share', 'vault', 'lock', 'pool', 'badge', 'badges', 'tier', 'tiers', 'holder'],
+  Activity: ['activity', 'whats happening', "what's happening", 'live activity', 'recent trades', 'trades', 'sales', 'mints', 'drops', 'market activity'],
   Earnings: ['earnings', 'income', 'my week', 'tips', 'tips received', 'likes received', 'my views', 'insights', 'analytics', 'how am i doing', 'creator stats'],
   SuperPowers: ['boost', 'boosts', 'second wind', 'promote', 'amplify', 'reach', 'top of feed', 'badge perks', 'perks', 'powers', 'abilities', 'unlock', 'upgrades'],
   Governance: ['vote', 'voting', 'votes', 'proposals', 'proposal', 'propose', 'dao', 'poll', 'ballot', 'referendum', 'decide', 'community vote'],
@@ -363,7 +371,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   Arcade: [
     'games', 'game', 'play', 'gaming', 'play to earn', 'p2e', 'arcade', 'fun', 'mini games', 'minigames', 'bored',
     "king's gambit", 'chess', 'claude of duty', 'fps', 'shooter', 'jungle trail',
-    'street slayer', 'beat em up', 'fighting', 'trenchstar', 'chartopia', 'trading floor',
+    'street slayer', 'beat em up', 'fighting', 'trenchstar', 'chartopia', 'trading floor', 'faultline',
   ],
   Glossary: ['terms', 'definitions', 'dictionary', 'jargon', 'meaning', 'what is', 'acronyms', 'abbreviations', 'words', 'explain'],
   'Compare Riftn': ['comparison', 'compare', 'vs', 'versus', 'alternative', 'alternatives', 'why riftn', 'difference', 'youtube', 'twitter', 'kick', 'twitch', 'facebook', 'instagram', 'tiktok', 'rumble', 'mastodon', 'bluesky', 'farcaster'],
@@ -377,7 +385,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   Videos: ['watch', 'video feed', 'clips', 'long form', 'long videos'],
   Shorts: ['reels', 'short videos', 'vertical', 'vertical videos', 'swipe', 'feed', 'tiktok'],
   Music: ['audio', 'songs', 'song', 'tracks', 'listen', 'radio', 'playlist', 'spotify'],
-  'Live TV': ['tv', 'television', 'streams', 'streaming', 'live', 'broadcast', 'channels', 'watch live', 'iptv', 'news channels', 'sports'],
+  'Live TV': ['tv', 'television', 'streams', 'streaming', 'live', 'broadcast', 'channels', 'watch live', 'iptv', 'news channels', 'sports', 'canli tv', 'televizyon', 'tv en vivo', 'television en vivo', 'tv en direct', 'fernsehen', 'tv ao vivo', 'televisao', 'televisie', 'diretta tv', 'телевидение', 'тв', 'تلفزيون'],
   'Buy Tokens': ['buy tokens', 'buy dhb', 'buy rift', 'purchase', 'top up', 'card', 'fiat', 'on ramp', 'credit card', 'apple pay'],
   Bridge: ['cross chain', 'swap chain', 'transfer chain', 'move tokens', 'bnb', 'base', 'chains'],
   'Top 100': ['top 100', 'cryptos', 'cryptocurrencies', 'coins', 'market cap', 'prices', 'tickers'],
@@ -401,6 +409,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   'Claude of Duty': ['fps', 'shooter', 'first person', 'war', 'shooting game', 'call of duty'],
   'Jungle Trail': ['walk', 'rainforest', 'jungle', 'exploration', 'first person', 'nature'],
   'Street Slayer': ['beat em up', 'brawler', 'fighting', 'fighter', 'side scroller', 'arcade fighter'],
+  Faultline: ['crystal', 'crystals', 'puzzle', 'falling blocks', 'match four', 'chain reaction', 'puyo'],
   Chartopia: ['trenchstar', 'trading floor', 'trading', 'charts', 'markets', 'binance', 'dexscreener', 'trenches', 'vr'],
 };
 
@@ -416,10 +425,10 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
 export const NAV_FIND_WORDS: Record<string, string> = {
   Home: 'home', Profile: 'profile', Explore: 'explore', Prompt: 'prompt', Editor: 'editor',
   Creator: 'creator', Converter: 'converter', Migrate: 'migrate', Notifications: 'notifications',
-  Messages: 'messages', Communities: 'communities', Assistant: 'assistant', Settings: 'settings',
+  Messages: 'messages', Friends: 'profile', Communities: 'communities', Assistant: 'assistant', Settings: 'settings',
   Leaderboard: 'leaderboard', Bookmarks: 'bookmarks', Command: 'command', Wallet: 'wallet',
   Events: 'events', Stages: 'stages', 'Feature Requests': 'featureRequests', Feedback: 'feedback',
-  Staking: 'staking', SuperPowers: 'superpowers', Earnings: 'earnings', Governance: 'governance', DAO: 'dao',
+  Staking: 'staking', SuperPowers: 'superpowers', Earnings: 'earnings', Activity: 'activity', Governance: 'governance', DAO: 'dao',
   Bounties: 'bounties', 'My Bounties': 'myBounties', Affiliate: 'affiliate', Careers: 'careers',
   Stores: 'stores', Fractions: 'fractions', Usernames: 'usernames', Accounts: 'accounts', Apps: 'apps',
   Arcade: 'arcade', PlayCoins: 'playcoins', Glossary: 'glossary', 'Compare Riftn': 'compare', Guide: 'guide', Stats: 'stats',
@@ -428,6 +437,7 @@ export const NAV_FIND_WORDS: Record<string, string> = {
   Advertising: 'advertising', Premium: 'premium', Pricing: 'pricing', Creators: 'creators',
   'Get the App': 'getTheApp', 'TV App': 'tvApp', 'Connect AI': 'connectAi', Packs: 'packs', 'Public Chat': 'publicChat',
   Planned: 'planned', 'Live Studio': 'liveStudio', Launchpad: 'launchpad',
+  'NFT Market': 'fractions',
 };
 
 /** Commas in every script a translation came back in, plus semicolons. */
@@ -471,6 +481,8 @@ function translatedFindWords(label: string, t: TranslateFn): string[] {
  * gains a game that has no row here.
  */
 export const SEARCH_ONLY_ITEMS: readonly NavItem[] = [
+  { icon: GlossaryIcon, label: 'Glossary', path: '/app/glossary' },
+  { icon: Mic, label: 'Stages', path: '/stages' },
   { icon: Video, label: "Videos", path: '/videos' },
   { icon: Film, label: "Shorts", path: '/shorts' },
   { icon: Music2, label: "Music", path: '/music' },
@@ -495,6 +507,7 @@ export const SEARCH_ONLY_ITEMS: readonly NavItem[] = [
   { icon: Gamepad2, label: "Jungle Trail", path: '/arcade/jungle-trail' },
   { icon: Gamepad2, label: "Street Slayer", path: '/arcade/street-slayer' },
   { icon: Gamepad2, label: "Chartopia", path: '/arcade/trenchstar' },
+  { icon: Gamepad2, label: "Faultline", path: '/arcade/faultline' },
 ];
 
 // ---------------------------------------------------------------------------

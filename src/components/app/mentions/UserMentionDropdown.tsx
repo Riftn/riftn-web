@@ -9,7 +9,6 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { memo, useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from 'react';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { VerifiedBadge } from '@/components/app/VerifiedBadge';
 import { Loader2, AtSign } from "lucide-react";
 import Search from "@/components/ui/cut-icons/search";
 import CommunitiesIcon from "@/components/ui/cut-icons/communities";
@@ -252,6 +251,7 @@ const MentionRow = memo(function MentionRow({ user, index, selected, showHeading
                     <div className="flex-1 min-w-0 flex flex-col gap-0.5">
                       <div className="flex items-center gap-1.5">
                         <BadgedName
+                          verified={user.isVerified}
                           badgeBalance={user.badgeBalance}
                           badgeLock={user.badgeLock}
                           username={user.username}
@@ -259,7 +259,6 @@ const MentionRow = memo(function MentionRow({ user, index, selected, showHeading
                         >
                           {user.displayName || user.username}
                         </BadgedName>
-                        {user.isVerified && <VerifiedBadge className="w-3.5 h-3.5 flex-shrink-0" />}
                         {user.isAssistant && (
                           <span className="px-1.5 py-0.5 rounded-md bg-white/[0.12] border border-white/[0.12] text-[10px] font-semibold text-white/75 leading-none flex-shrink-0">
                             AI
@@ -376,7 +375,7 @@ export function UserMentionDropdown({
   // already knows that matches, so the list is never left empty to wait.
   const settled = q && peopleAnswer?.q === q ? peopleAnswer.people : q ? settledPeople(q) : null;
   const people = useMemo(
-    () => (!isOpen || !q ? [] : settled ?? guessPeople(q)),
+    () => (!isOpen ? [] : settled ?? guessPeople(q)),
     // `known`: the guess reads the short list, which can arrive while open.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [isOpen, q, settled, known],

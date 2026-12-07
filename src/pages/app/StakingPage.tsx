@@ -42,7 +42,8 @@ import { useTranslation } from 'react-i18next';
 import { SEOHead } from '@/components/SEOHead';
 import { AppState } from '@/components/app/AppState';
 import { useAuth } from '@/contexts/AuthContext';
-import { useAppTokensConfig, useAppTokenStakingStats } from '@/hooks/use-app-tokens';
+import { preferLiveBalance } from '@/hooks/use-self-badge-balance';
+import { useAppTokens, useAppTokensConfig, useAppTokenStakingStats } from '@/hooks/use-app-tokens';
 import { useTokenPrices } from '@/hooks/use-token-prices';
 import { formatCount } from '@/lib/format-count';
 import { AppTokenStaking } from '@/components/app/wallet/AppTokenStaking';
@@ -184,12 +185,23 @@ export default function StakingPage() {
           <AppStakingStats />
           <AppTokenStaking />
           <FanBadgeEntry />
-          <div data-kit-section><BadgeProgress /></div>
+          <div data-kit-section><AppStakingBadgeProgress /></div>
           <WhyStake />
         </div>
       </PageBody>
     </div>
   );
+}
+
+function AppStakingBadgeProgress() {
+  const { user, walletAddress, isAuthenticated } = useAuth();
+  const { data, isPending } = useAppTokens(!!walletAddress);
+  const position = data ? Number(data.balance) + Number(data.staked ?? 0) : undefined;
+  const balance = preferLiveBalance(user?.badgeBalance, Number.isFinite(position) ? position : undefined);
+  if (isAuthenticated && walletAddress && isPending && !balance) {
+    return <Loader2 aria-label="Loading badge" className="mx-auto h-5 w-5 animate-spin" />;
+  }
+  return <BadgeProgress balance={balance} />;
 }
 
 /** Riftn-wide numbers for in-app staking: total staked, stakers, value locked. */

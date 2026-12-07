@@ -241,7 +241,13 @@ describe('notifications drawer: one swipe from the header', () => {
     expect(close).toHaveBeenCalledTimes(1);
   });
 
-  it('a pull on the list never moves the sheet', () => {
+  it('closes from any row at the top', () => {
+    gesture(scroller.querySelector('[data-row]') as HTMLElement, 300, 10, 10, 16);
+    expect(close).toHaveBeenCalledOnce();
+  });
+
+  it('a pull starting on a scrolled list stays a scroll', () => {
+    scroller.scrollTop = 75;
     const row = scroller.querySelector('[data-row]') as HTMLElement;
     gesture(row, 300, 20, 14, 16);
     expect(close).not.toHaveBeenCalled();

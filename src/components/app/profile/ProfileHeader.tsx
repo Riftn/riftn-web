@@ -1,6 +1,7 @@
 import { ProfileFollowButton } from './ProfileFollowButton';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { Star, EllipsisVertical, Loader2, Mail } from "lucide-react";
+import { JoinedInfo } from "./JoinedInfo";
 import { readContactEmail } from "@/lib/account-type";
 import Pencil from "@/components/ui/cut-icons/edit";
 import Copy from "@/components/ui/cut-icons/copy";
@@ -45,14 +46,16 @@ import {
   DrawerTrigger,
 } from '@/components/ui/drawer';
 import { cn } from '@/lib/utils';
-import { isBigBadgeUrl } from '@/lib/staking-badges';
+import { PROFILE_BADGE_SIZE } from '@/lib/badge-poster-bounds';
 import { buildAvatarCdnFallbackUrl, cdnImageSrcSet } from '@/lib/media-url';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
 import { NewMemberChip } from '@/components/app/NewMemberChip';
 import { OnboardingCompleteChip } from '@/components/app/OnboardingCompleteChip';
 import { EarlySupporterChip } from '@/components/app/EarlySupporterChip';
+import { showEarlySupporterBadge } from '@/lib/early-supporter-pref';
 import { BadgeMuseumPanel } from '@/components/app/profile/BadgeMuseum';
 import { CategoryBadge } from '@/components/app/profile/ProfileNameBadges';
+import { readBadgeLayout, type NameBadgeId } from '@/lib/badge-order';
 import { useMilestones } from '@/hooks/use-milestones';
 import { BadgePatronChip } from '@/components/app/BadgePatronChip';
 import { toast } from 'sonner';
@@ -207,6 +210,33 @@ export function ProfileHeader({
   const [avatarCdnFailed, setAvatarCdnFailed] = useState(false);
   // The badge rides on the last word so a wrapping name never leaves it
   // alone on a line of its own.
+  // Badges by the name, in the order the owner arranged them (Requests
+  // 0c38db9c): some beside the name, some under it.
+  const profileCustoms = profile.customs as Record<string, unknown> | undefined;
+  const badgeLayout = readBadgeLayout(profileCustoms);
+  const firstLoose = badgeLayout.beside.findIndex((id) => id !== 'nft' && id !== 'streamer');
+  const gluedBadges = firstLoose < 0 ? badgeLayout.beside : badgeLayout.beside.slice(0, firstLoose);
+  const looseBadges = firstLoose < 0 ? [] : badgeLayout.beside.slice(firstLoose);
+  const nameBadge = (id: NameBadgeId, className?: string) => {
+    switch (id) {
+      case 'nft':
+        return (
+          <span key={id} ref={badgeSlotRef} className={cn('inline-flex items-center empty:ml-0', className)}>
+            <BadgeIcon src={badgeUrl} artworkSize={`${PROFILE_BADGE_SIZE}px`} />
+          </span>
+        );
+      case 'streamer':
+        return <StreamerBadge key={id} address={profile.walletAddress} canSelect={!!isViewingOwnProfile} className={className} />;
+      case 'early':
+        return showEarlySupporterBadge(profileCustoms, showBadgeChips)
+          ? <EarlySupporterChip key={id} className={className} address={profile.walletAddress} username={profile.handle} />
+          : null;
+      case 'category':
+        return <CategoryBadge key={id} className={className} customs={profileCustoms} />;
+      default:
+        return null;
+    }
+  };
   const nameSplit = (profile.name ?? '').lastIndexOf(' ');
   const nameHead = nameSplit > 0 ? profile.name.slice(0, nameSplit + 1) : '';
   const nameTail = nameSplit > 0 ? profile.name.slice(nameSplit + 1) : profile.name;
@@ -457,19 +487,16 @@ export function ProfileHeader({
                 links used to share this row, so a long name was cut or
                 crushed beside them; they now sit as small icons at the
                 bottom of the header. The badge stays glued to the last word. */}
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 mt-1">
               <span className="group min-w-0 inline-flex items-baseline gap-1">
                 <h2 data-profile-identity className="text-2xl font-bold leading-8 text-white break-words line-clamp-2 [text-wrap:balance]">
                   {nameHead}
-                  <span className="whitespace-nowrap">
-                    {nameTail}
+                  <span className="inline-flex max-w-full items-center align-baseline whitespace-nowrap">
+                    <span className="min-w-0 truncate">{nameTail}</span>
                     {/* The ceremony flies the badge out of this slot and back
                         into it, so it needs an element to measure. */}
-                    <span data-inline-name-badges className="inline-flex items-end align-baseline">
-                      <span ref={badgeSlotRef} className="inline-flex ml-1">
-                        <BadgeIcon src={badgeUrl} className="w-[1em] h-[1em]" />
-                      </span>
-                      <StreamerBadge address={profile.walletAddress} canSelect={!!isViewingOwnProfile} className="ml-1 !self-end" />
+                    <span data-inline-name-badges className="inline-flex shrink-0 items-center">
+                      {gluedBadges.map((id, i) => nameBadge(id, i === 0 ? 'ml-1' : 'ml-1.5'))}
                     </span>
                   </span>
                 </h2>
@@ -478,12 +505,12 @@ export function ProfileHeader({
                     place that says whose badge it is. */}
                 <BadgePatronChip lookupId={profile.walletAddress} />
               </span>
-              {/* Beside the name's badge: one special badge for an early
-                  supporter, then the creator/business category (it used to
-                  be a grey line of text under the name). Milestone medals
-                  stay in the Badge Museum. */}
-              {showBadgeChips && <EarlySupporterChip address={profile.walletAddress} username={profile.handle} />}
-              <CategoryBadge customs={profile.customs as Record<string, unknown> | undefined} />
+              {/* The owner's own order (Settings > Badge Museum > Arrange
+                  badges): the icon badges at its start ride on the last word
+                  above, the rest follow here. */}
+              {looseBadges.map((id) => (
+                <span key={id} className="inline-flex h-8 flex-none items-center self-end">{nameBadge(id)}</span>
+              ))}
               {showBadgeChips && (
                 <>
                   {/* Temporary — gone NEW_MEMBER_WINDOW_DAYS after signup, and
@@ -497,6 +524,7 @@ export function ProfileHeader({
               )}
             </div>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              {badgeLayout.under.map((id) => nameBadge(id))}
               <button
                 onClick={() => {
                   const username = profile.handle.replace('@', '');
@@ -579,17 +607,6 @@ export function ProfileHeader({
             />
           )}
           
-          <div className="flex items-center gap-2 mt-3 text-zinc-500 text-sm">
-            <span>{t('profile.joined')} {profile.joinedDate}</span>
-            {hasTranslatableText(profile.bio) && !isViewingOwnProfile && (
-              <BioTranslateButton
-                bio={profile.bio}
-                isTranslated={!!translatedBio}
-                onTranslated={(t) => setTranslatedBio(t)}
-                onShowOriginal={() => setTranslatedBio(null)}
-              />
-            )}
-          </div>
           
 
           {/* Followers/Following */}
@@ -645,13 +662,24 @@ export function ProfileHeader({
                   socials (verified, else entered in the app). Absent until
                   one carries a count. */}
               <TotalReachPill wallet={apiProfile?.walletAddress ?? profile.walletAddress} followers={profile.followers} customs={profile.customs} />
-              {/* The links ride at the end of the counts line and
-                  only wrap below when the line is genuinely full. */}
-              {linksOnCountsRow && (
-                <ProfileLinksPill customs={profile.customs} githubLogin={profile.githubLogin} fields={profile.profileFields} className="ml-auto shrink-0" />
-              )}
             </div>
           ) : null}
+
+          {/* Under the counts: the joined (i), bio translate and the social links. */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-2 text-zinc-500 text-sm">
+            <JoinedInfo date={profile.joinedDate} />
+            {hasTranslatableText(profile.bio) && !isViewingOwnProfile && (
+              <BioTranslateButton
+                bio={profile.bio}
+                isTranslated={!!translatedBio}
+                onTranslated={(t) => setTranslatedBio(t)}
+                onShowOriginal={() => setTranslatedBio(null)}
+              />
+            )}
+            {linksOnCountsRow && (
+              <ProfileLinksPill customs={profile.customs} githubLogin={profile.githubLogin} fields={profile.profileFields} className="shrink-0" />
+            )}
+          </div>
 
           {/* The bottom row: mutual followers on the left, the creator's
               social icons tucked into the right-hand corner. The icons

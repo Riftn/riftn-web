@@ -1,5 +1,6 @@
 export const dyu = {
   nav: {
+    playcoins: 'Tulon wari',
     main: 'Menu kunba',
     home: 'So',
     overview: 'Kunnafoni',

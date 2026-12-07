@@ -1,9 +1,10 @@
-import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
+import { lazy, Suspense, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { ChevronLeft, ImagePlus, Loader2 } from 'lucide-react';
+import { ChevronLeft, ImagePlus, Loader2, Wand2 } from 'lucide-react';
 import Check from '@/components/ui/cut-icons/check';
 import ChevronRight from '@/components/ui/cut-icons/next';
 import { AuthContext } from '@/contexts/AuthContext';
@@ -17,6 +18,15 @@ import { getMintFee, type MintFeeQuoteResponse } from '@/lib/api/dehub';
 import { mintPost } from '@/lib/api/dehub/content';
 import { fetchCreations, postCreation, MAX_ROYALTY_TOTAL_BPS, type Creation } from '@/lib/api/dehub/collect';
 import { renderTextArt, TEXT_ART_STYLE } from '@/lib/nft/text-art';
+import { useFreeImages } from '@/hooks/use-ai-quote';
+import { IMAGE_MODELS, type ImageModelKey } from '@/constants/image-models.constants';
+
+// Paying for a picture is the heavier path (wallet, quotes); load it on first use.
+const ImagePaywallModal = lazy(() => import('@/components/app/image/ImagePaywallModal').then((m) => ({ default: m.ImagePaywallModal })));
+/** The picture model the assistant uses by default. */
+const PICTURE_MODEL: ImageModelKey = 'gemini-2.5-flash' in IMAGE_MODELS ? 'gemini-2.5-flash' : Object.keys(IMAGE_MODELS)[0];
+/** The words are the brief; the picture should carry them without printing them. */
+const picturePrompt = (words: string) => `Square artwork for a collectible NFT, no words or letters in the picture. ${words}`;
 import { isSmartWalletSession } from '@/lib/connection-source';
 import { getDefaultChainId } from '@/lib/chains/default-chain';
 import { formatCount } from '@/lib/format-count';
@@ -105,6 +115,14 @@ export function CreateNftPanel({ onOpen, start = null, preview }: Props) {
   const defaultChain = CHAINS.some((c) => c.id === getDefaultChainId()) ? (getDefaultChainId() as number) : (CHAINS[0]?.id as number);
   const [chainId, setChainId] = useState<number>(defaultChain);
   const [uploading, setUploading] = useState(false);
+  // "Make a picture from my words": free starter images first, else the usual paywall.
+  const [drawing, setDrawing] = useState(false);
+  const [payOpen, setPayOpen] = useState(false);
+  const [pictureModel, setPictureModel] = useState<ImageModelKey>(PICTURE_MODEL);
+  const freeImages = useFreeImages(preview ? null : me || null);
+  const freeModel = freeImages.remaining > 0
+    ? (freeImages.models.find((m) => m === 'gemini-3.1-flash-image' && m in IMAGE_MODELS) ?? freeImages.models.find((m) => m in IMAGE_MODELS))
+    : undefined;
   const [openRow, setOpenRow] = useState<'copies' | 'earn' | 'chain' | null>(null);
 
   useEffect(() => {
@@ -140,7 +158,7 @@ export function CreateNftPanel({ onOpen, start = null, preview }: Props) {
     return q ? describeCost(q, preview ? true : sponsored, t) : null;
   };
 
-  const busy = uploading || isMinting;
+  const busy = uploading || isMinting || drawing;
   const typedCopies = Number(copiesText.replace(/[^\d]/g, ''));
   const copies = kind === 'fraction'
     ? FRACTION_PIECES
@@ -208,6 +226,42 @@ export function CreateNftPanel({ onOpen, start = null, preview }: Props) {
       return;
     }
     setFile(f);
+  };
+
+  /** Turn the generated picture into the NFT's art, as if it had been picked. */
+  const takePicture = async (url: string) => {
+    let blob: Blob;
+    try {
+      blob = await (await fetch(url)).blob();
+    } catch {
+      const { outsideImage } = await import('@/lib/outside-image');
+      blob = await (await fetch(outsideImage(url))).blob();
+    }
+    const type = blob.type.startsWith('image/') ? blob.type : 'image/png';
+    setFile(new File([blob], `nft-picture.${type.split('/')[1] || 'png'}`, { type }));
+  };
+
+  const draw = async (pay: { txHash?: string; useFree?: boolean; model: string }) => {
+    if (!text || preview) return;
+    setPayOpen(false);
+    setDrawing(true);
+    try {
+      const { generateImage } = await import('@/lib/creator/generationEngine');
+      const url = await generateImage({ prompt: picturePrompt(text), model: pay.model, aspectRatio: '1:1', ...(pay.txHash ? { txHash: pay.txHash } : { useFree: true }) });
+      await takePicture(url);
+      if (pay.useFree) void freeImages.refetch();
+    } catch (e) {
+      toast.error((e as Error)?.message || t('nftCreate.pictureFailed', { defaultValue: 'Could not make the picture. Try again.' }));
+    } finally {
+      setDrawing(false);
+    }
+  };
+
+  const makePicture = () => {
+    if (!text || busy || preview) return;
+    if (!me) { auth?.openLoginModal?.(); return; }
+    if (freeModel) void draw({ useFree: true, model: freeModel });
+    else setPayOpen(true);
   };
 
   const confirm = async () => {
@@ -509,12 +563,28 @@ export function CreateNftPanel({ onOpen, start = null, preview }: Props) {
                 value={description}
                 onChange={(e) => setDescription(e.target.value.slice(0, 2000))}
                 disabled={busy}
-                rows={3}
-                data-bare-field
+                rows={6}
+                data-nft-create-text
                 aria-label={t('nftCreate.text', { defaultValue: 'Text' })}
                 placeholder={t('nftCreate.writeSomething', { defaultValue: 'Write something' })}
-                className="mt-2 w-full box-border resize-none !rounded-none !border-0 !bg-transparent !p-0 !shadow-none text-[16px] leading-snug text-white/80 placeholder:text-white/40 focus:outline-none lg:text-[15px]"
+                className="mt-3 block min-h-[160px] w-full box-border resize-y rounded-xl border border-white/[0.12] bg-white/[0.04] px-3 py-3 text-[16px] leading-[1.45] text-white placeholder:text-white/45 focus:border-white/30 focus:outline-none lg:min-h-[180px] lg:text-[15px]"
               />
+              <div className="mt-2 flex items-center justify-between gap-3">
+                <KitButton
+                  variant="quiet"
+                  disabled={!text || busy}
+                  onClick={makePicture}
+                  className="h-10 px-3 text-[14px]"
+                >
+                  {drawing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
+                  {drawing
+                    ? t('nftCreate.makingPicture', { defaultValue: 'Making the picture…' })
+                    : file ? t('nftCreate.remakePicture', { defaultValue: 'Make another picture' }) : t('nftCreate.makePicture', { defaultValue: 'Make a picture from this' })}
+                </KitButton>
+                {freeModel && !drawing ? (
+                  <span className="shrink-0 text-[12px] text-white/60">{t('nftCreate.freePictures', { left: formatCount(freeImages.remaining), defaultValue: '{{left}} free left' })}</span>
+                ) : null}
+              </div>
             </div>
           )}
 
@@ -527,14 +597,14 @@ export function CreateNftPanel({ onOpen, start = null, preview }: Props) {
             ) : (
               <div data-nft-create-row="copies" className="border-b border-white/[0.08] px-4 py-3">
                 <div className="mb-2 text-[15px] text-white">{t('nftCreate.copiesRow', { defaultValue: 'Copies' })}</div>
-                <div className="flex flex-wrap gap-2">
-                  <button type="button" data-kit-chip data-size="sm" data-active={!setCopies ? 'true' : undefined} aria-pressed={!setCopies} disabled={busy} onClick={() => setSetCopies(false)}>
-                    <span>{t('collect.oneOfOne', { defaultValue: '1 of 1' })}</span>
-                  </button>
-                  <button type="button" data-kit-chip data-size="sm" data-active={setCopies ? 'true' : undefined} aria-pressed={setCopies} disabled={busy} onClick={() => setSetCopies(true)}>
-                    <span>{t('nftCreate.setCopies', { defaultValue: 'Set number of copies' })}</span>
-                  </button>
-                </div>
+                <GlowTabs
+                  value={setCopies ? 'set' : 'one'}
+                  onChange={(v) => { if (!busy) setSetCopies(v === 'set'); }}
+                  tabs={[
+                    { id: 'one', label: t('collect.oneOfOne', { defaultValue: '1 of 1' }) },
+                    { id: 'set', label: t('nftCreate.setCopies', { defaultValue: 'Set number of copies' }) },
+                  ]}
+                />
                 {setCopies ? (
                   <input
                     autoFocus
@@ -551,13 +621,11 @@ export function CreateNftPanel({ onOpen, start = null, preview }: Props) {
               </div>
             )}
             {row('earn', t('collect.yourRoyaltyShort', { defaultValue: 'You earn on resales' }), earnText, (
-              <div className="flex flex-wrap gap-2">
-                {EARN_CHOICES.map((bps) => (
-                  <button key={bps} type="button" data-kit-chip data-size="sm" data-active={earnBps === bps ? 'true' : undefined} aria-pressed={earnBps === bps} disabled={busy} onClick={() => setEarnBps(bps)}>
-                    <span>{bps === 0 ? t('collect.noRoyalty', { defaultValue: 'Nothing' }) : pctLabel(bps)}</span>
-                  </button>
-                ))}
-              </div>
+              <GlowTabs
+                value={String(earnBps)}
+                onChange={(v) => { if (!busy) setEarnBps(Number(v) as typeof earnBps); }}
+                tabs={EARN_CHOICES.map((bps) => ({ id: String(bps), label: bps === 0 ? t('collect.noRoyalty', { defaultValue: 'Nothing' }) : pctLabel(bps) }))}
+              />
             ))}
             {row('chain', t('nftCreate.chain', { defaultValue: 'Chain' }), (
               <span className="flex items-center gap-2">
@@ -598,8 +666,21 @@ export function CreateNftPanel({ onOpen, start = null, preview }: Props) {
             {cost?.secondary ? `${cost.secondary}. ` : ''}{t('nftCreate.showsSoon', { defaultValue: 'Shows on the market about a minute after minting.' })}
           </p>
 
+          {payOpen ? (
+            <Suspense fallback={null}>
+              <ImagePaywallModal
+                open={payOpen}
+                onOpenChange={setPayOpen}
+                model={IMAGE_MODELS[pictureModel]}
+                selectedModelKey={pictureModel}
+                onModelChange={setPictureModel}
+                onConfirm={(txHash) => void draw({ txHash, model: pictureModel })}
+                isGenerating={drawing}
+              />
+            </Suspense>
+          ) : null}
           <KitButton disabled={!ready || busy} onClick={() => void confirm()} className="mt-5 w-full">
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : cost
+            {busy && !drawing ? <Loader2 className="h-4 w-4 animate-spin" /> : cost
               ? t('nftCreate.generateWithCost', { defaultValue: '{{label}} · {{cost}}', label: generateLabel, cost: cost.primary })
               : generateLabel}
           </KitButton>

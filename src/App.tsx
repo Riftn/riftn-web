@@ -2,6 +2,7 @@ import { LanguageRouteSync } from '@/components/LanguageRouteSync';
 import MaintenanceGate from '@/components/MaintenanceGate';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { Toaster as Sonner } from "@/components/ui/sonner";
+import { PostReader } from '@/components/app/PostReader';
 import { OfflineConnectionToast } from "@/components/OfflineConnectionToast";
 import { NotificationsPromptToast } from "@/components/app/NotificationsPromptToast";
 import { AvatarPrompt } from "@/components/app/AvatarPrompt";
@@ -221,6 +222,7 @@ const StoryPermalinkPage = React.lazy(() => import("./pages/app/StoryPermalinkPa
 const FilterPage = React.lazy(() => import("./pages/app/FilterPage"));
 const FiltersPage = React.lazy(() => import("./pages/app/FiltersPage"));
 const DebatesPage = React.lazy(() => import("./pages/app/DebatesPage"));
+const NftMarketProPage = React.lazy(() => import("./pages/app/NftMarketProPage"));
 const PostReactionsPage = React.lazy(() => import("./pages/app/PostReactionsPage"));
 // lazyWithRetry, so that once the page's code is in hand (main.tsx waits a
 // moment for it on a post link) the post is part of the first render instead
@@ -597,18 +599,43 @@ function AppContent() {
   const referralAccountCreatedAt = user?.username ? user.createdAt : undefined;
   const { search } = useLocation();
 
-  // Capture ?ref=CODE / ?aff=CODE on first load (first-touch wins, 90-day cookie).
-  // Passing the signed-in wallet lets the shared RPC remove an owner's own
-  // test visit from their affiliate analytics.
+  // Capture this navigation before trying to attribute its first-touch cookie.
   useEffect(() => {
-    import("@/lib/affiliateRef").then(m => m.captureAffiliateRefFromUrl(wallet, search));
-  }, [wallet, search]);
-
-  // When a wallet signs in, self-attribute any pending cookie referral.
-  useEffect(() => {
-    if (!wallet || !isAuthenticated || requiresUsername || isConnecting || isProcessingRedirect) return;
-    import("@/lib/affiliate").then(m => m.attributeReferralIfPending(wallet, referralAccountCreatedAt)).catch(() => undefined);
-  }, [wallet, isAuthenticated, requiresUsername, isConnecting, isProcessingRedirect, referralAccountCreatedAt]);
+    let active = true;
+    let attempts = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    let running = false;
+    let finished = false;
+    const captured = import("@/lib/affiliateRef").then(m => {
+      if (active) m.captureAffiliateRefFromUrl(wallet, search);
+    });
+    const attempt = async () => {
+      if (!active || running || finished) return;
+      running = true;
+      clearTimeout(timer);
+      try {
+        await captured;
+        if (!active || !wallet || !isAuthenticated || requiresUsername || isConnecting || isProcessingRedirect) return;
+        const { attributeReferralIfPending } = await import("@/lib/affiliate");
+        if (!active) return;
+        await attributeReferralIfPending(wallet, referralAccountCreatedAt);
+        finished = true;
+      } catch {
+        if (active && attempts < 3) timer = setTimeout(attempt, 2000 * 2 ** attempts++);
+      } finally {
+        running = false;
+      }
+    };
+    void attempt();
+    window.addEventListener("online", attempt);
+    window.addEventListener("focus", attempt);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      window.removeEventListener("online", attempt);
+      window.removeEventListener("focus", attempt);
+    };
+  }, [wallet, search, isAuthenticated, requiresUsername, isConnecting, isProcessingRedirect, referralAccountCreatedAt]);
 
   useEffect(() => {
     if (!wallet || !isAuthenticated || requiresUsername || isConnecting || isProcessingRedirect) return;
@@ -789,6 +816,7 @@ function AppContent() {
               no app chrome. Standalone for the same reason as /apk: it owns
               the viewport. Reached from the button in Messages. */}
           <Route path="/chat" element={<Suspense fallback={<ChatPageLoader />}><FullScreenChatPage /></Suspense>} />
+          <Route path="/app/friends" element={<Navigate to="/app?friends=1" replace />} />
           <Route path="/app/chat" element={<Navigate to="/chat" replace />} />
           <Route path="/stream" element={<Suspense fallback={<PageLoader />}><StreamPage /></Suspense>} />
 
@@ -812,6 +840,7 @@ function AppContent() {
           <Route path="/arcade/playcoins" element={<Navigate to="/app/playcoins" replace />} />
           <Route path="/playcoins" element={<Navigate to="/app/playcoins" replace />} />
           <Route path="/week" element={<Navigate to="/app/week" replace />} />
+          <Route path="/activity" element={<Navigate to="/fractions?tab=activity&scope=all" replace />} />
           <Route path="/arcade/playcoins/:symbol" element={<Suspense fallback={<PageLoader />}><ArcadePlayCoinPage /></Suspense>} />
           <Route path="/arcade/gratitude" element={<Suspense fallback={<PageLoader />}><ArcadeGratitudePage /></Suspense>} />
           <Route path="/arcade/spend" element={<Suspense fallback={<PageLoader />}><ArcadeSpendPage /></Suspense>} />
@@ -927,6 +956,8 @@ function AppContent() {
               <Route path="events/:eventNumber" element={<Suspense fallback={<PageLoader />}><EventPage /></Suspense>} />
               <Route path="communities" element={null} />
               <Route path="fractions" element={null} />
+              {/* Menu Activity includes payments alongside NFT and fraction trades. */}
+              <Route path="activity" element={<Navigate to="/fractions?tab=activity&scope=all" replace />} />
               <Route path="stores" element={null} />
               <Route path="stores/:storeId" element={<Suspense fallback={<PageLoader />}><StoreDetailPage /></Suspense>} />
               <Route path="usernames" element={null} />
@@ -954,6 +985,7 @@ function AppContent() {
               <Route path="filter/:id" element={<Suspense fallback={<PageLoader />}><FilterPage /></Suspense>} />
               <Route path="filters" element={<Suspense fallback={<PageLoader />}><FiltersPage /></Suspense>} />
               <Route path="debates" element={<Suspense fallback={<PageLoader />}><DebatesPage /></Suspense>} />
+              <Route path="nftmarket" element={<Suspense fallback={<PageLoader />}><NftMarketProPage /></Suspense>} />
               <Route path="post/:postId/info" element={<Suspense fallback={<PageLoader />}><PostInfoPage /></Suspense>} />
               <Route path="post/:postId/duets" element={<Suspense fallback={<PageLoader />}><DuetsPage /></Suspense>} />
               <Route path="post/:postId/reactions" element={<Suspense fallback={<PageLoader />}><PostReactionsPage /></Suspense>} />
@@ -1035,6 +1067,7 @@ function AppContent() {
             <Route path="/filter/:id" element={<Suspense fallback={<PageLoader />}><FilterPage /></Suspense>} />
             <Route path="/filters" element={<Suspense fallback={<PageLoader />}><FiltersPage /></Suspense>} />
             <Route path="/debates" element={<Suspense fallback={<PageLoader />}><DebatesPage /></Suspense>} />
+            <Route path="/nftmarket" element={<Suspense fallback={<PageLoader />}><NftMarketProPage /></Suspense>} />
             <Route path="/post/:postId" element={<Suspense fallback={<PageLoader />}><SinglePostPage /></Suspense>} />
             <Route path="/post/:postId/info" element={<Suspense fallback={<PageLoader />}><PostInfoPage /></Suspense>} />
             <Route path="/post/:postId/reactions" element={<Suspense fallback={<PageLoader />}><PostReactionsPage /></Suspense>} />
@@ -1250,6 +1283,7 @@ const App = () => (
                               notifications; renders nothing itself. Reads
                               auth, so it must stay inside WalletProviders. */}
                           <NotificationsPromptToast />
+                          <PostReader />
 
                           {/* Asks accounts with no profile picture to add one,
                               a few times at most. Same provider requirement. */}

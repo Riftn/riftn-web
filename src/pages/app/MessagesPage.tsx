@@ -38,7 +38,6 @@ import '@/styles/messages-cards.css';
 import '@/styles/messages-phone-list.css';
 import { useFeedSeparator } from '@/lib/feed-separator';
 
-import { VerifiedBadge } from '@/components/app/VerifiedBadge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { collapseChat, cameFromPanel } from '@/lib/chat-expand';
@@ -81,6 +80,7 @@ import dehubLogo from '@/assets/dehub-logo.png';
 import { SEOHead } from '@/components/SEOHead';
 import { blockUser } from '@/lib/api/dehub/blocks';
 import { toast } from 'sonner';
+import { SavedMessages } from '@/components/app/chat/SavedMessages';
 import { NotesSheetHost, openNotesSheet, StatusRow } from '@/components/app/chat/NotesRow';
 import type { StoryAuthor } from '@/lib/api/dehub/stories';
 import { LiveRipple } from '@/components/app/LiveRipple';
@@ -111,9 +111,10 @@ const NewConversationModal = lazyWithRetry(() =>
  * BadgedName system the feed uses. The badge rides straight after the name
  * (before the online dot) so it reads as part of the name.
  */
-function ConversationName({ user, children }: { user?: DeHubUser; children: React.ReactNode }) {
+function ConversationName({ user, verified, children }: { user?: DeHubUser; verified?: boolean; children: React.ReactNode }) {
   return (
     <BadgedName
+      verified={verified}
       badgeBalance={user?.badgeBalance}
       badgeLock={user?.badgeLock}
       username={user?.username}
@@ -1417,6 +1418,7 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
       }}
       className={deskCards ? 'px-0 pb-0 pt-0' : phonePill ? 'pl-3 pr-1 pb-0 pt-0' : undefined}
       bare={phonePill}
+      afterTabs={walletAddress ? <SavedMessages key={walletAddress} address={walletAddress} chats={tabCandidates} /> : undefined}
       trailing={(deskCards || phonePill) && (archivedCount > 0 || showArchived) ? (
         <button type="button" role="tab" data-chat-tab="archived" data-msg-cards-archived aria-selected={showArchived}
           onClick={() => { setShowRequests(false); setActiveTab('all'); setShowArchived(!showArchived); }}>
@@ -1522,6 +1524,7 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
   const phoneTop = phonePill ? (
     <PhoneChatListTop
       title={fullscreen ? _copy('settings.chat', { defaultValue: 'Chat' }) : _copy('messages.title', { defaultValue: 'Messages' })}
+      onBack={() => location.key === 'default' ? navigate('/app', { replace: true }) : navigate(-1)}
       big={!fullscreen}
       chips={tabBar}
       searchValue={searchQuery}
@@ -1539,6 +1542,7 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
 
   const deskTop = deskCards ? (
     <PageIsland
+      back
       className="shrink-0"
       icon="messages"
       title={picking
@@ -1607,6 +1611,7 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
         <div data-page-bento data-bento-flat data-msg-phone-b={phonePill && !fullscreen ? '' : undefined} data-msg-cards={cards ? '' : undefined} data-msg-plain={plainList ? '' : undefined} data-msg-cards-picking={deskCards && picking ? '' : undefined} className="relative w-full h-full flex flex-col overflow-hidden">
           {/* Header */}
           {fullscreenTop ?? deskTop ?? phoneTop ?? (<PageIsland
+            back
             className={fullscreen ? 'shrink-0 top-0 lg:top-0 px-2 pt-2' : 'shrink-0'}
             icon="messages"
             title={_copy('settings.chat', { defaultValue: 'Chat' })}
@@ -1921,8 +1926,7 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
                       </Avatar>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <ConversationName user={user}>{displayName}</ConversationName>
-                          {isVerified && <VerifiedBadge className="w-3.5 h-3.5" />}
+                          <ConversationName user={user} verified={isVerified}>{displayName}</ConversationName>
                         </div>
                         {user.username && (
                           <p className="text-sm text-zinc-500 truncate">@{user.username}</p>

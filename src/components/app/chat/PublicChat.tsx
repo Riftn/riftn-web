@@ -518,6 +518,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
     const anchor = olderAnchor.current;
     if (!el || !anchor || loadingOlder) return;
     olderAnchor.current = null;
+    if (Math.abs(el.scrollTop - anchor.top) > 4) return;
     el.scrollTop = el.scrollHeight - anchor.height + anchor.top;
   }, [filteredMessages.length, loadingOlder, signInWall]);
   // A first page too short to scroll can never be scrolled up from: keep
@@ -580,26 +581,33 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedRoomId, messages.length, messagesLoading, readSpot.ready, hasOlder, loadingOlder, signInWall]);
 
-  /** Every line below the fold (the scroll-down count), not just the unread ones. */
+  const lineIds = useMemo(() => filteredMessages
+    .filter(message => !message.id.startsWith('buy-alert-'))
+    .map(message => message.id), [filteredMessages]);
 
-  /** How many unread lines sit below the fold, and whether the marker is above it. */
   const refreshUnreadJump = useCallback(() => {
     const container = scrollContainerRef.current;
-    if (!container || !unreadAnchor) return;
+    if (!container) return;
     const box = container.getBoundingClientRect();
-    let below = 0;
-    for (const id of unreadAnchor.ids) {
-      const el = document.getElementById(chatMessageDomId(id));
-      if (el && el.getBoundingClientRect().top > box.bottom - 4) below++;
+    const distance = container.scrollHeight - container.clientHeight - container.scrollTop;
+    // The rows are chronological. Locate the fold without measuring every message.
+    let low = distance <= 4 ? lineIds.length : 0;
+    let high = lineIds.length;
+    while (low < high) {
+      const mid = (low + high) >>> 1;
+      const row = document.getElementById(chatMessageDomId(lineIds[mid]));
+      if (!row || !container.contains(row) || row.getBoundingClientRect().top < box.bottom - 4) low = mid + 1;
+      else high = mid;
     }
-    setUnreadBelow(below);
+    setUnreadBelow(lineIds.length - low);
+    setScrolledUp(distance > 40);
     const marker = container.querySelector<HTMLElement>('[data-chat-unread-marker]');
     if (!marker) { setUnreadMarkerAbove(false); return; }
     const r = marker.getBoundingClientRect();
     const above = r.bottom < box.top;
     setUnreadMarkerAbove(above);
     if (!above && r.top < box.bottom) setUnreadMarkerSeen(true);
-  }, [unreadAnchor]);
+  }, [lineIds]);
 
   /** Saves the newest line on screen as where you left off. */
   const reportReadSpot = useCallback(() => {
@@ -622,10 +630,12 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
       reportReadSpot();
     });
   }, [refreshUnreadJump, reportReadSpot]);
-  useEffect(() => () => cancelAnimationFrame(scrollFrame.current), []);
+  useEffect(() => () => {
+    cancelAnimationFrame(scrollFrame.current);
+    scrollFrame.current = 0;
+  }, [scheduleScrollWork]);
   useEffect(() => {
-    const timer = window.setTimeout(scheduleScrollWork, 400);
-    return () => window.clearTimeout(timer);
+    scheduleScrollWork();
   }, [messages, scheduleScrollWork]);
   useEffect(() => {
     const onVisible = () => { if (document.visibilityState === 'visible') scheduleScrollWork(); };
@@ -645,7 +655,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
     container.scrollTop = Math.max(0, container.scrollTop + offset - 8);
     const fromEnd = container.scrollHeight - container.clientHeight - container.scrollTop;
     // Few enough unread lines to fit: the clamp left us at the bottom, so follow it.
-    followLatest.current = fromEnd < 120;
+    followLatest.current = fromEnd <= 4;
     readTrackingRef.current = true;
     scheduleScrollWork();
   }, [unreadAnchor, filteredMessages.length, scheduleScrollWork]);
@@ -843,6 +853,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
           timestamp={message.timestamp}
           replyToName={message.replyTo?.senderName}
           onReplyPress={replyTargetId ? () => handleReplyPress(replyTargetId) : undefined}
+          onReply={isAuthenticated && /^[0-9a-f]{24}$/i.test(message.id) ? () => handleReply(message) : undefined}
         />
       ) : (
       <ChatMessage
@@ -1127,13 +1138,20 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
             const el = event.currentTarget;
             const fromEnd = el.scrollHeight - el.clientHeight - el.scrollTop;
             // In old history the end of the list is not the newest line yet.
-            followLatest.current = !hasNewer && fromEnd < 120;
-            setScrolledUp(fromEnd > 160);
+              followLatest.current = !hasNewer && fromEnd <= 4;
             scheduleScrollWork();
             if (el.scrollTop < LOAD_OLDER_AT) requestOlder();
             if (hasNewer && fromEnd < LOAD_OLDER_AT) void loadNewer();
           }}
-          onPointerDown={dismissKeyboard}
+            onPointerDown={dismissKeyboard}
+            onTouchMove={() => {
+              readDecidedRoom.current = selectedRoomId;
+              readTrackingRef.current = true;
+            }}
+            onWheel={() => {
+              readDecidedRoom.current = selectedRoomId;
+              readTrackingRef.current = true;
+            }}
           className={`absolute inset-0 chat-text-zone overflow-y-auto py-2 ${showSearchList ? 'invisible' : ''}`}
         >
           {roomsError && rooms.length === 0 ? (
@@ -1275,6 +1293,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
           draftKey={selectedRoomId ? `room:${selectedRoomId}` : null}
           incomingLink={selectedRoomId && selectedRoomId === rooms[0]?.id ? sharedLiveUrl : undefined}
           onIncomingLinkApplied={clearSharedLive}
+          phoneB={phoneB}
         />
         )}
       </div>

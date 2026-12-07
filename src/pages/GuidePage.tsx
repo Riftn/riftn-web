@@ -1,3 +1,4 @@
+import englishSections from '@/data/guide-english-sections.json';
 import { FeedSwallowMotion } from '@/components/app/feeds/FeedSwallowMotion';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -52,7 +53,7 @@ import { useFeedSwallowClip } from "@/hooks/use-feed-swallow-clip";
 /* ------------------------------------------------------------------ */
 
 interface GuideSection {
-  id: string;
+  id: keyof typeof englishSections;
   title: string;
   icon: React.ElementType;
   intro: string;
@@ -64,7 +65,7 @@ interface GuideSection {
 /** Copy lives in the locale files under guide.sections.<id>; steps and tips
  *  are numbered from 1, so the counts here must match en.json. */
 interface GuideSectionDef {
-  id: string;
+  id: keyof typeof englishSections;
   icon: React.ElementType;
   screenshot?: string;
   steps: number;
@@ -110,14 +111,17 @@ const numbered = (n = 0) => Array.from({ length: n }, (_, i) => i + 1);
 function buildSections(t: TFunction): GuideSection[] {
   return sectionDefs.map(d => {
     const base = `guide.sections.${d.id}`;
+    const english = englishSections[d.id];
+    const steps: Record<string, string> = english.steps;
+    const tips: Record<string, string> = english.tips;
     return {
       id: d.id,
       icon: d.icon,
       screenshot: d.screenshot,
-      title: t(`${base}.title`),
-      intro: t(`${base}.intro`),
-      steps: numbered(d.steps).map(i => t(`${base}.steps.${i}`)),
-      tips: d.tips ? numbered(d.tips).map(i => t(`${base}.tips.${i}`)) : undefined,
+      title: t(`${base}.title`, { defaultValue: english.title }),
+      intro: t(`${base}.intro`, { defaultValue: english.intro }),
+      steps: numbered(d.steps).map(i => t(`${base}.steps.${i}`, { defaultValue: steps[i] })),
+      tips: d.tips ? numbered(d.tips).map(i => t(`${base}.tips.${i}`, { defaultValue: tips[i] })) : undefined,
     };
   });
 }
@@ -185,15 +189,9 @@ const HighlightText: React.FC<{ text: string; tokens: string[] }> = ({ text, tok
 /*  Sub-components                                                     */
 /* ------------------------------------------------------------------ */
 
+const Glossary = React.lazy(() => import('./app/GlossaryPage'));
 const ScreenshotImage = ({ src, alt }: { src?: string; alt: string }) => {
-  const { t } = useTranslation();
-  if (!src) {
-    return (
-      <div className="w-full h-48 rounded-xl border-2 border-dashed border-white/10 flex items-center justify-center text-white/30 text-sm select-none mt-4">
-        {t("guide.screenshotComingSoon")}
-      </div>
-    );
-  }
+  if (!src) return null;
   return (
     <div className="mt-4 rounded-xl overflow-hidden border border-white/10">
       <img src={src} alt={alt} className="w-full h-auto" loading="lazy" />
@@ -205,6 +203,7 @@ const SectionCard = React.forwardRef<HTMLDivElement, { section: GuideSection; to
   ({ section, tokens }, ref) => {
     const { t } = useTranslation();
     const Icon = section.icon;
+    const [showDefinitions, setShowDefinitions] = useState(false);
     return (
       <div
         ref={ref}
@@ -215,7 +214,7 @@ const SectionCard = React.forwardRef<HTMLDivElement, { section: GuideSection; to
           <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
             <Icon className="w-5 h-5 text-white" />
           </div>
-          <h2 className="text-xl md:text-2xl font-bold text-white">
+          <h2 className="min-w-0 break-words text-xl md:text-2xl font-bold text-white">
             <HighlightText text={section.title} tokens={tokens} />
           </h2>
         </div>
@@ -224,13 +223,23 @@ const SectionCard = React.forwardRef<HTMLDivElement, { section: GuideSection; to
           <HighlightText text={section.intro} tokens={tokens} />
         </p>
 
+        {section.id === "glossary" ? (
+          <details onToggle={event => setShowDefinitions(event.currentTarget.open)}>
+            <summary className="cursor-pointer text-sm font-medium">{t("glossary.title", "Glossary")}</summary>
+            {showDefinitions && (
+              <React.Suspense fallback={null}>
+                <div className="mt-4"><Glossary embedded /></div>
+              </React.Suspense>
+            )}
+          </details>
+        ) : <>
         <div className="space-y-3 mb-6">
           {section.steps.map((step, i) => (
             <div key={i} className="flex gap-3">
               <span className="shrink-0 w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-xs text-white/60 mt-0.5">
                 {i + 1}
               </span>
-              <p className="text-white/80 text-sm leading-relaxed">
+              <p className="min-w-0 break-words text-white/80 text-sm leading-relaxed">
                 <HighlightText text={step} tokens={tokens} />
               </p>
             </div>
@@ -254,6 +263,7 @@ const SectionCard = React.forwardRef<HTMLDivElement, { section: GuideSection; to
           </div>
         )}
 
+        </>}
         <ScreenshotImage src={section.screenshot} alt={t("guide.screenshotAlt", { title: section.title })} />
       </div>
     );
@@ -269,7 +279,7 @@ const GuidePage: React.FC = () => {
   const { t: _copy } = _useCopy();
   const { t, i18n } = useTranslation();
   const sections = useMemo(() => buildSections(t), [t, i18n.language]);
-  const [activeId, setActiveId] = useState(sectionDefs[0].id);
+  const [activeId, setActiveId] = useState<string>(sectionDefs[0].id);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useSurfaceDraft("pages/GuidePage.tsx:searchQuery", "");
   const searchInputRef = useRef<HTMLInputElement>(null);

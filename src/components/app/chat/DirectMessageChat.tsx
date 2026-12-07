@@ -150,9 +150,11 @@ import {
   waitForDmSocket,
   onConversationDeleted,
   onDmSendMessage,
+  onDmScreenshot,
   onForwardMessage,
   onDmError,
 } from '@/lib/api/dehub/dm-socket';
+import { setSavedMessage } from '@/lib/api/dehub/saved-messages';
 import { ForwardMessageDialog } from './ForwardMessageDialog';
 import { PublicChatQuoteCard } from './PublicChatQuoteCard';
 import { DeleteMessageDialog, type DeleteScope } from './DeleteMessageDialog';
@@ -1715,6 +1717,9 @@ const MessageBubble = memo(function MessageBubble({
           <span>{cozy
             ? formatMessageTime(new Date(message.createdAt))
             : formatDistanceToNow(new Date(message.createdAt), { addSuffix: true })}</span>
+          {(message as { isEdited?: boolean }).isEdited && !message.isDeleted && (
+            <span data-dm-edited>· {_copy('msgMenu.edited', { defaultValue: 'edited' })}</span>
+          )}
           {/* Image captions get the control too. They had none: the gate was
               msgType === 'msg', so a caption was auto-translated on mount and
               could not be put back. */}
@@ -1907,7 +1912,9 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const [showJumpToLatest, setShowJumpToLatest] = useState(false);
-  const [newMessageCount, setNewMessageCount] = useState(0);
+  const pendingUnread = useRef(new Set<string>());
+  const followingLatest = useRef(true);
+  const manualScroll = useRef(false);
   // "Unread messages" marker: fixed at open, before the read receipt clears
   // the flags. The conversation's count is read here, on the first render,
   // because opening the chat zeroes it in the list cache right after.
@@ -2351,6 +2358,13 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
   const typingChatId = isChatActive && typingUserId && !isGroupChat && otherUser?.address
     && !isAssistantAddress(otherUser.address) ? readChatId : null;
   const { remoteTyping, onTypingActivity } = useDmTyping(typingChatId, typingUserId);
+  useEffect(() => {
+    if (!typingChatId) return;
+    return onDmScreenshot((event) => {
+      if (document.hidden || event?.dmId !== typingChatId || !event.userId || event.userId === String(typingUserId)) return;
+      toast.info(tr('dm.screenshotReceived', { defaultValue: 'The other device reported a screenshot in this chat.' }));
+    });
+  }, [typingChatId, typingUserId, tr]);
   const typingStatus = remoteTyping && (
     <span role="status" className="block truncate text-xs text-zinc-400">
       {dmTypingLabel(i18n.languages)}
@@ -2466,11 +2480,13 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
       // With unread lines the layout effect below opens on the marker instead.
       const container = scrollContainerRef.current;
       if (anchor) {
+        pendingUnread.current = new Set(anchor.ids);
+        followingLatest.current = false;
         setUnreadAnchor(anchor);
         // The marker normally places itself at once; never leave saving off.
         window.setTimeout(() => { readTrackingRef.current = true; }, 1500);
       } else {
-        if (container) container.scrollTop = container.scrollHeight;
+        if (container && !manualScroll.current) container.scrollTop = container.scrollHeight;
         readTrackingRef.current = true;
       }
       isInitialMount.current = false;
@@ -2526,21 +2542,31 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
   /** How many unread lines sit below the fold, and whether the marker is above it. */
   const refreshUnreadJump = useCallback(() => {
     const container = scrollContainerRef.current;
-    if (!container || !unreadAnchor) return;
+    if (!container || isInitialMount.current) return;
     const box = container.getBoundingClientRect();
-    let below = 0;
-    for (const id of unreadAnchor.ids) {
-      const el = container.querySelector<HTMLElement>(`[id="dm-msg-${id}"]`);
-      if (el && el.getBoundingClientRect().top > box.bottom - 4) below++;
+    const atEnd = container.scrollHeight - container.scrollTop - container.clientHeight <= 4;
+    followingLatest.current = atEnd;
+    setShowJumpToLatest(!atEnd && container.scrollHeight - container.scrollTop - container.clientHeight > 40);
+    const pending = pendingUnread.current;
+    if (atEnd) pending.clear();
+    // Keep only messages still below the fold. Passing one consumes it once.
+    for (const id of pending) {
+      const row = container.querySelector<HTMLElement>(`[id="dm-msg-${CSS.escape(id)}"]`);
+      if (!row || row.getBoundingClientRect().top < box.bottom - 4) {
+        pending.delete(id);
+      } else {
+        // Opening and appended IDs are inserted in thread order.
+        break;
+      }
     }
-    setUnreadBelow(below);
+    setUnreadBelow(pending.size);
     const marker = container.querySelector<HTMLElement>('[data-chat-unread-marker]');
     if (!marker) { setUnreadMarkerAbove(false); return; }
     const r = marker.getBoundingClientRect();
     const above = r.bottom < box.top;
     setUnreadMarkerAbove(above);
     if (!above && r.top < box.bottom) setUnreadMarkerSeen(true);
-  }, [unreadAnchor]);
+  }, []);
 
   // Open on the marker: it lands just under the top edge with the unread lines
   // below it. Few enough to fit and the clamp leaves you at the newest line.
@@ -2550,7 +2576,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
     const offset = unreadMarkerOffset();
     if (!container || offset === null) return;
     unreadPlacedRef.current = true;
-    container.scrollTop = Math.max(0, container.scrollTop + offset - UNREAD_MARKER_TOP_GAP);
+    if (!manualScroll.current) container.scrollTop = Math.max(0, container.scrollTop + offset - UNREAD_MARKER_TOP_GAP);
     refreshUnreadJump();
     readTrackingRef.current = true;
     scheduleReadReport();
@@ -2567,10 +2593,16 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
     });
   }, [refreshUnreadJump]);
   useEffect(() => () => cancelAnimationFrame(unreadJumpFrame.current), []);
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(scheduleUnreadJump);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [scheduleUnreadJump, isChatActive, messages.length > 0]);
   // Lines arriving (or older pages landing) while you're up the thread.
   useEffect(() => {
-    const timer = window.setTimeout(scheduleUnreadJump, 120);
-    return () => window.clearTimeout(timer);
+    scheduleUnreadJump();
   }, [messages, scheduleUnreadJump]);
 
   const jumpToUnreadMarker = useCallback(() => {
@@ -2618,22 +2650,32 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
     // real one — count nothing rather than guess, so the pill can't lie.
     const appended = prevIndex === -1 ? 0 : messages.length - 1 - prevIndex;
 
+    if (pendingUnread.current.size) {
+      const loaded = new Set(messages.map(message => message._id));
+      for (const id of pendingUnread.current) {
+        if (!loaded.has(id)) pendingUnread.current.delete(id);
+      }
+    }
     if (appended > 0) {
       // Auto-read: user is actively viewing this chat
       markAsRead();
       const container = scrollContainerRef.current;
       if (container) {
-        const distanceFromBottom = container.scrollHeight - container.scrollTop - container.clientHeight;
-        if (distanceFromBottom < 150) {
-          // Container-scoped, like every other pin here — never the page.
-          setTimeout(() => container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' }), 50);
+        if (followingLatest.current) {
+          container.scrollTop = container.scrollHeight;
         } else {
-          setNewMessageCount(prev => prev + appended);
+          for (const message of messages.slice(prevIndex + 1)) {
+            if (message.author === 'me' || message._id.startsWith('temp-') || message.isDeleted || message.undecryptable) continue;
+            if (user?._id && message.sender?._id === user._id) continue;
+            if (walletAddress && message.sender?.address?.toLowerCase() === walletAddress.toLowerCase()) continue;
+            pendingUnread.current.add(message._id);
+          }
         }
+        scheduleUnreadJump();
       }
     }
     prevLastMessageIdRef.current = messages[messages.length - 1]?._id ?? null;
-  }, [isChatActive, messages, markAsRead]);
+  }, [isChatActive, messages, markAsRead, scheduleUnreadJump, user?._id, walletAddress]);
 
   // Keep the newest messages pinned above the on-screen keyboard. With
   // `interactive-widget=resizes-content` the layout (and this flex column)
@@ -2652,13 +2694,13 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
       // The container already lost ~delta px when this fires, so treat anyone
       // who was within delta+150px of the bottom as "at the bottom".
       const distanceFromBottom = container.scrollHeight - container.scrollTop - container.clientHeight;
-      if (distanceFromBottom <= delta + 150) {
+      if (followingLatest.current && !isInitialMount.current && distanceFromBottom <= delta + 150) {
         // Scroll ONLY this container — scrollIntoView also scrolls the page,
         // which shoved the composer down behind the keyboard. Double rAF so
         // React has applied the keyboard-open height before we measure.
         requestAnimationFrame(() => requestAnimationFrame(() => {
           const c = scrollContainerRef.current;
-          if (c) c.scrollTop = c.scrollHeight;
+          if (c && followingLatest.current) c.scrollTop = c.scrollHeight;
         }));
       }
     };
@@ -3109,22 +3151,17 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
     if (!container) return;
 
     const distanceFromBottom = container.scrollHeight - container.scrollTop - container.clientHeight;
-    setShowJumpToLatest(distanceFromBottom > 100);
-    if (distanceFromBottom < 50) setNewMessageCount(0);
+    if (!isInitialMount.current) followingLatest.current = distanceFromBottom <= 4;
     scheduleUnreadJump();
     scheduleReadReport();
 
-    if (container.scrollTop < 100 && hasNextPage && !isFetchingNextPage) {
+    if (!isInitialMount.current && container.scrollTop < 100 && hasNextPage && !isFetchingNextPage) {
       const previousHeight = container.scrollHeight;
       const previousTop = container.scrollTop;
       fetchNextPage().then(() => {
         requestAnimationFrame(() => {
-          // Restore the reading position. Prepended history grows the
-          // scrollHeight from the top, so the content the user was looking at
-          // moves down by exactly that growth. Dropping previousTop left them
-          // pinned within 100px of the top, which immediately re-fired this
-          // fetch and walked them backwards through the thread.
-          container.scrollTop = container.scrollHeight - previousHeight + previousTop;
+          if (container !== scrollContainerRef.current || Math.abs(container.scrollTop - previousTop) > 4) return;
+          container.scrollTop += container.scrollHeight - previousHeight;
         });
       });
     }
@@ -3134,7 +3171,6 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
     // Container-scoped — scrollIntoView would drag the page down with it.
     const container = scrollContainerRef.current;
     if (container) glideToBottom(container);
-    setNewMessageCount(0);
   };
 
   const handleSendMessage = async ({
@@ -3986,7 +4022,9 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         <div
           ref={scrollContainerRef}
           onScroll={handleScroll}
-          onPointerDown={dismissKeyboard}
+              onPointerDown={dismissKeyboard}
+              onTouchMove={() => { manualScroll.current = true; }}
+              onWheel={() => { manualScroll.current = true; }}
           data-chat-wallpaper={cozy && !chatBackground ? '' : undefined}
           className="flex-1 min-h-0 chat-text-zone overflow-y-auto px-4"
         >
@@ -4024,10 +4062,10 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
           down to the newest line. The count is unread lines still below. */}
       {(() => {
         const up = !!unreadAnchor && !unreadMarkerSeen && unreadMarkerAbove;
-        const count = unreadBelow + newMessageCount;
+              const count = unreadBelow;
         return (
           <UnreadJumpButton
-            show={up || showJumpToLatest || newMessageCount > 0}
+                  show={up || showJumpToLatest || count > 0}
             up={up}
             count={count}
             onClick={up ? jumpToUnreadMarker : scrollToBottom}
@@ -4253,6 +4291,13 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         open={!!forwardMessageTarget || !!bulkForward}
         onOpenChange={(open) => { if (!open) { setForwardMessageTarget(null); setBulkForward(null); } }}
         onSelect={handleForwardSelect}
+        onSave={forwardMessageTarget && !forwardMessageTarget.destruct && /^[a-f0-9]{24}$/i.test(forwardMessageTarget._id) && linkableChat ? async () => {
+          try {
+            await setSavedMessage(resolvedConversationId, forwardMessageTarget._id, true);
+            setForwardMessageTarget(null);
+            toast.success(_copy('dm.messageSaved', { defaultValue: 'Message saved' }));
+          } catch { toast.error(_copy('dm.saveFailed', { defaultValue: 'Could not save this message' })); }
+        } : undefined}
         excludeConversationId={resolvedConversationId}
       />
     </div>

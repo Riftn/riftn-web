@@ -1,5 +1,6 @@
 export const ha = {
   nav: {
+    playcoins: 'Kuɗin wasa',
     main: 'Babban Menu',
     home: 'Gida',
     overview: 'Bayyani',

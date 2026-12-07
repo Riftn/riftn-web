@@ -10,6 +10,7 @@ import { guardOutsideDismiss } from "@/lib/overlay-dismiss";
 import { useWalletUnlockPrompt } from '@/lib/wallet-unlock-flow';
 import { settleAfterOverlayClose } from '@/lib/scroll-freeze-watchdog';
 import { OverlayContentPresent, useOverlayLifetime } from '@/hooks/use-overlay-lifetime';
+import { useDrawerPullDismiss } from '@/hooks/use-drawer-pull-dismiss';
 import { OverlayExit, useOverlayExitRef } from '@/components/ui/overlay-exit';
 
 // Shared guard against the vaul "ghost click": dismissing a sheet — tapping the
@@ -39,6 +40,7 @@ export function wasDrawerJustDismissed(withinMs = 400) {
  * literal or wrapped, rather than trying to spot the wrappers from outside.
  */
 const DrawerRootMounted = React.createContext(false);
+const TouchDismiss = React.createContext<(() => void) | null>(null);
 
 /**
  * vaul parts that only work inside a Root, because they read its context. If a
@@ -157,6 +159,17 @@ type CustomDrawerProps = React.ComponentProps<typeof DrawerPrimitive.Root> & {
 const Drawer = ({ shouldScaleBackground = false, modal = true, onOpenChange, warmable = false, warm = false, walletPrompt = false, animatedExit = false, children, ...props }: CustomDrawerProps) => {
   const unlockOpen = useWalletUnlockPrompt();
   const lifetime = useOverlayLifetime(props.open, props.defaultOpen, onOpenChange, animatedExit ? 550 : 0);
+  const changeOpen = (open: boolean) => {
+    if (!open && unlockOpen && !walletPrompt) return;
+    if (!open) lastDrawerDismissAt = Date.now();
+    lifetime.onChange(open);
+  };
+  // Scrollable content uses pan-y, which can cancel Vaul's pointer stream
+  // before it recognizes a downward pull. Give just one handler the gesture.
+  const touchPull = lifetime.open && !props.handleOnly && props.dismissible !== false &&
+    (!props.direction || props.direction === "bottom") && !props.snapPoints &&
+    !props.onDrag && !props.onRelease && !props.onClose && (!unlockOpen || walletPrompt) &&
+    typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)")?.matches;
   const canDeferRef = React.useRef<boolean | null>(null);
   if (canDeferRef.current === null) {
     canDeferRef.current =
@@ -241,16 +254,15 @@ const Drawer = ({ shouldScaleBackground = false, modal = true, onOpenChange, war
        * does not read this flag and still runs.
        */
       noBodyStyles
-      onOpenChange={(open) => {
-        if (!open && unlockOpen && !walletPrompt) return;
-        if (!open) lastDrawerDismissAt = Date.now();
-        lifetime.onChange(open);
-      }}
+      onOpenChange={changeOpen}
       {...props}
+      handleOnly={touchPull || props.handleOnly}
       open={phase === "mounting" ? false : lifetime.open}
     >
       <DrawerRootMounted.Provider value={true}>
-        {children}
+        <TouchDismiss.Provider value={touchPull ? () => changeOpen(false) : null}>
+          {children}
+        </TouchDismiss.Provider>
       </DrawerRootMounted.Provider>
     </DrawerPrimitive.Root>
     </OverlayExit>
@@ -364,6 +376,11 @@ const DrawerContent = React.forwardRef<
   const rootMounted = React.useContext(DrawerRootMounted);
   const present = React.useContext(OverlayContentPresent);
   const surfaceRef = useOverlayExitRef(ref);
+  const dismissRef = useDrawerPullDismiss<HTMLDivElement>(React.useContext(TouchDismiss));
+  const contentRef = React.useCallback((node: HTMLDivElement | null) => {
+    surfaceRef(node);
+    dismissRef(node);
+  }, [surfaceRef, dismissRef]);
   // No Root above us — this sheet is dormant (or the content escaped its
   // Drawer entirely). Render nothing rather than portalling into no Dialog.
   if (!rootMounted || !present) return null;
@@ -379,7 +396,7 @@ const DrawerContent = React.forwardRef<
         page marked modal (index.css), so a non-modal sheet is unaffected. */}
     {noOverlay && <div data-overlay-shield aria-hidden className="fixed inset-0 z-[100]" />}
     <DrawerPrimitive.Content
-      ref={surfaceRef}
+      ref={contentRef}
       className={cn(
         "fixed inset-x-0 bottom-0 z-[100] mt-24 flex h-auto flex-col rounded-t-[20px]",
         /* Ceiling for a sheet that names no height of its own, in the unit that

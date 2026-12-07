@@ -1,5 +1,6 @@
 export const ml = {
   nav: {
+    playcoins: 'കളി നാണയങ്ങൾ',
     main: 'പ്രധാനം',
     home: 'ഹോം',
     overview: 'അവലോകനം',

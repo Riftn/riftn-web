@@ -169,6 +169,11 @@ export function encoderCredentials(
   streamKey: string
 ): { server: string; key: string } {
   if (!ingestUrl) return { server: '', key: streamKey };
+  // Scheduled broadcasts can arrive with a complete publish URL. The
+  // encoder appends the separate key, so never leave a key in Server.
+  if (/^rtmp:\/\/(?:livepeer\.studio|rtmp\.livepeer\.com)\/live(?:\/[^?#]*)?$/i.test(ingestUrl)) {
+    return { server: 'rtmp://rtmp.livepeer.com/live', key: streamKey };
+  }
   try {
     const url = new URL(ingestUrl);
     // No query means nothing is hiding in the URL — the classic two-field shape.
@@ -272,7 +277,8 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream }: G
    * Fetched when the encoder is actually being set up rather than on open: it
    * is one request that most people going live never need.
    */
-  const [encoderKey, setEncoderKey] = useState<EncoderCredentials | null>(null);
+  const [encoderPair, setEncoderPair] = useState<{ owner: string; credentials: EncoderCredentials } | null>(null);
+  const encoderKey = encoderPair && encoderPair.owner === walletAddress ? encoderPair.credentials : null;
   /*
    * Optional cover image.
    *
@@ -844,19 +850,11 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream }: G
         // before the stream exists — a stream advertising a bounty with
         // nothing behind it is worse than one that never started.
         if (access.bounty) {
-          const { calculateTotalBounty, getDHBBalance } = await import('@/lib/contracts/stream-controller');
-          const totalBounty = calculateTotalBounty(
-            access.bounty.amount,
-            access.bounty.viewers,
-            access.bounty.commenters,
+          const { checkBountyBalance } = await import('@/lib/contracts/stream-controller');
+          await checkBountyBalance(
+            minterAddress, BASE_CHAIN_ID,
+            access.bounty.amount, access.bounty.viewers, access.bounty.commenters,
           );
-          const balance = await getDHBBalance(minterAddress, BASE_CHAIN_ID);
-          const balanceNum = Number(balance) / 1e18;
-          if (balanceNum < totalBounty) {
-            throw new Error(
-              t('goLive.notEnoughTokensForBounty', { need: totalBounty, have: balanceNum.toFixed(2) }),
-            );
-          }
           if (wasDismissed()) return;
         }
       }
@@ -1037,7 +1035,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream }: G
           const ingestRes = await getStreamIngestUrl(streamId);
           ingestUrl = ingestRes?.result?.ingestUrl || '';
         }
-        if (ingestUrl) logger.info('Ingest URL obtained', { ingestUrl });
+        if (ingestUrl) logger.info('Ingest URL obtained');
       } catch (e) {
         logger.warn('getStreamIngestUrl failed, trying Edge Function...', e);
         try {
@@ -1168,25 +1166,30 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream }: G
     }
   };
 
-  /*
-   * Load the permanent credentials the moment an encoder is in play — the
-   * creator picking the OBS card, or a stream that has been provisioned and is
-   * waiting for one. Fetched once and kept: they do not change, which is the
-   * entire point of them.
-   */
+  // A reset in Settings invalidates the previous key even if this modal stays mounted.
+  const needsEncoder = isOpen && (source === 'rtmp' || step === 'ready');
   useEffect(() => {
-    if (!isOpen || encoderKey) return;
-    if (source !== 'rtmp' && step !== 'ready') return;
-    let alive = true;
-    getEncoderCredentials()
-      .then(next => {
-        if (alive && next.server && next.streamKey) setEncoderKey(next);
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
+    setEncoderPair(null);
+    if (!needsEncoder || !walletAddress) return;
+    let generation = 0;
+    const refresh = () => {
+      const request = ++generation;
+      setEncoderPair(null);
+      void getEncoderCredentials().then(credentials => {
+        if (generation === request && credentials.server && credentials.streamKey) {
+          setEncoderPair({ owner: walletAddress, credentials });
+        }
+      }).catch(() => undefined);
     };
-  }, [isOpen, source, step, encoderKey]);
+    refresh();
+    window.addEventListener('focus', refresh);
+    window.addEventListener('riftn:encoder-key-reset', refresh);
+    return () => {
+      generation++;
+      window.removeEventListener('focus', refresh);
+      window.removeEventListener('riftn:encoder-key-reset', refresh);
+    };
+  }, [needsEncoder, walletAddress]);
 
   const copyToClipboard = async (text: string, field: string) => {
     try {
@@ -1785,7 +1788,7 @@ function EncoderFields({
         <label className="text-sm text-white font-medium">{keyLabel}</label>
         <div className="flex gap-2">
           <Input value={streamKey} readOnly type="password" className="bg-zinc-800 border-zinc-700 font-mono" />
-          <Button variant="outline" size="icon" onClick={() => onCopy(streamKey, 'key')}>
+          <Button variant="outline" size="icon" disabled={!streamKey || !server} onClick={() => onCopy(streamKey, 'key')}>
             {copiedField === 'key' ? <Check className="w-4 h-4 text-green-400" /> : <Copy className="w-4 h-4" />}
           </Button>
         </div>
@@ -1795,7 +1798,7 @@ function EncoderFields({
         <label className="text-sm text-white font-medium">{serverLabel}</label>
         <div className="flex gap-2">
           <Input value={server} readOnly className="bg-zinc-800 border-zinc-700 font-mono text-xs" />
-          <Button variant="outline" size="icon" onClick={() => onCopy(server, 'url')}>
+          <Button variant="outline" size="icon" disabled={!streamKey || !server} onClick={() => onCopy(server, 'url')}>
             {copiedField === 'url' ? <Check className="w-4 h-4 text-green-400" /> : <Copy className="w-4 h-4" />}
           </Button>
         </div>

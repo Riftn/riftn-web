@@ -12,7 +12,13 @@ import { resolveViewCount } from '@/lib/engagement';
 import type { VideoItem, ImagePost, TextPost, FeedItem } from '@/types/feed.types';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 
-export type BookmarkType = 'all' | 'liked' | 'history' | 'folders' | 'recent' | 'ppv' | 'images' | 'videos' | 'text';
+export type BookmarkType = 'all' | 'liked' | 'history' | 'folders' | 'recent' | 'ppv' | 'images' | 'videos' | 'music' | 'text';
+
+// Songs and other audio posts map to video cards, so they need their own check
+// to get a Music filter instead of sitting under Videos (Requests 12b1c9e0).
+function isMusicNFT(nft: DeHubNFT): boolean {
+  return /audio/.test(String(nft.postType || nft.media_type || ''));
+}
 
 const PAGE_SIZE = 20;
 
@@ -185,6 +191,7 @@ function mapNFTToTextPost(nft: DeHubNFT): TextPost {
     imageTags: nft.imageTags,
     hasQuiz: nft.hasQuiz,
     spoilerText: nft.spoilerText,
+    allowLyricSongs: nft.streamInfo?.allowLyricSongs === true,
     quotePolicy: nft.quotePolicy,
     visibility: nft.visibility,
     quoteRevoked: nft.quoteRevoked,
@@ -353,6 +360,8 @@ export function useBookmarks(type: BookmarkType = 'all', searchQuery: string = '
     allNFTs = savedNFTs;
   }
   
+  const musicIds = new Set(allNFTs.filter(isMusicNFT).map(n => String(n.tokenId)));
+
   // Map to feed items
   let feedItems = allNFTs.map(mapNFTToFeedItem);
   
@@ -379,7 +388,9 @@ export function useBookmarks(type: BookmarkType = 'all', searchQuery: string = '
   if (type === 'images') {
     feedItems = feedItems.filter(item => item.type === 'image');
   } else if (type === 'videos') {
-    feedItems = feedItems.filter(item => item.type === 'video');
+    feedItems = feedItems.filter(item => item.type === 'video' && !musicIds.has(String(item.id)));
+  } else if (type === 'music') {
+    feedItems = feedItems.filter(item => musicIds.has(String(item.id)));
   } else if (type === 'text') {
     feedItems = feedItems.filter(item => item.type === 'post');
   } else if (type === 'recent') {

@@ -1,3 +1,8 @@
+// Shared visible height for artwork grouped beside a profile name.
+export const PROFILE_BADGE_SIZE = 22;
+export const VERIFIED_BADGE_SIZE = '0.875rem';
+export const PINNED_BADGE_SIZE = '0.93em';
+
 /**
  * Upper-tier scales account for the opaque area inside each silhouette.
  * Fins and tails make Tiger Shark and Killer Whale read smaller at equal

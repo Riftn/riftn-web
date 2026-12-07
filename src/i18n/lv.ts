@@ -1,5 +1,6 @@
 export const lv = {
   nav: {
+    playcoins: 'Spēles monētas',
     main: 'Galvenā izvēlne',
     home: 'Sākums',
     overview: 'Pārskats',

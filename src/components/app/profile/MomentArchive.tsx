@@ -1,6 +1,7 @@
+import { formatCount } from '@/lib/format-count';
 import { useId, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { Archive, Film, Lock } from 'lucide-react';
+import { Archive, Film, Lock, Eye, Heart, MessageCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
@@ -49,11 +50,19 @@ function ArchiveItems({ address }: { address: string }) {
     <div className="flex items-center gap-2 overflow-x-auto py-2">
       {items.map(item => {
         const date = new Date(item.createdAt).toLocaleDateString(i18n.language);
+        const stats = ([
+          [Eye, item.viewCount, t('stories.viewsCount', { formatted: item.viewCount })],
+          [Heart, item.likeCount, t('postInfo.likes', { defaultValue: 'Likes' })],
+          [MessageCircle, item.replyCount, t('stories.replies')],
+        ] as const).filter(([, count]) => typeof count === 'number');
         return (
-          <Link key={item.id} to={`/app/moment/${item.id}`} state={{ fromMomentArchive: true }} aria-label={date}
-            className="relative grid h-28 w-20 shrink-0 place-items-center overflow-hidden rounded-xl bg-zinc-800 text-white">
-            <Film aria-hidden />
-            <span className="absolute inset-x-0 bottom-0 bg-black/70 px-1 py-1 text-center text-xs">{date}</span>
+          <Link key={item.id} to={`/app/moment/${item.id}`} state={{ fromMomentArchive: true }} aria-label={[date, ...stats.map(([Icon, count, label]) => Icon === Eye ? label : label + ' ' + count)].join(', ')}
+            data-keep-dark className="flex min-w-36 shrink-0 flex-col gap-2 rounded-2xl bg-zinc-900 p-4 text-sm font-semibold tabular-nums text-white">
+            <span className="font-bold">{date}</span>
+            {stats.map(([Icon, count, label]) => (
+              <span key={label} title={String(count)} className="flex items-center gap-2"><Icon aria-hidden size={16} />{formatCount(count)}</span>
+            ))}
+            {!stats.length && <Film aria-hidden />}
           </Link>
         );
       })}

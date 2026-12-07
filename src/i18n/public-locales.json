@@ -1,5 +1,5 @@
 {
-  "version": "037306064da1468e",
+  "version": "5f9ac7dbea5c13be",
   "routes": {
     "/": [
       "ar",
@@ -86,6 +86,13 @@
       "tr"
     ],
     "/arcade/correspondence-chess": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/arcade/faultline": [
       "ar",
       "es",
       "fr",
@@ -813,6 +820,13 @@
       "tr"
     ],
     "/guides/bnb-pool-update-recovery-876-bnb-stuck-2022-pool": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/bomb-shelter-inu-rift-airdrop": [
       "ar",
       "es",
       "fr",
@@ -1877,6 +1891,13 @@
       "tr"
     ],
     "/music/binary-metal": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/nftmarket": [
       "ar",
       "es",
       "fr",

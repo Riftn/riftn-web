@@ -1,5 +1,6 @@
 export const ur = {
   nav: {
+    playcoins: 'کھیل کے سکے',
     main: 'مین مینو',
     home: 'ہوم',
     overview: 'جائزہ',

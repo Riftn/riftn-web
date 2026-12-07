@@ -1,3 +1,4 @@
+import { topicLabel } from '@/lib/topic-label';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * Search Filter Panel
@@ -97,8 +98,8 @@ export function SearchFilterPanel({ filters, onChange, onReset }: SearchFilterPa
   const filteredCategories = useMemo(() => {
     const q = categorySearch.trim().toLowerCase();
     if (!q) return categories;
-    return categories.filter((cat) => cat.name.toLowerCase().includes(q));
-  }, [categories, categorySearch]);
+    return categories.filter((cat) => cat.name.toLowerCase().includes(q) || topicLabel(cat.name, t).toLowerCase().includes(q));
+  }, [categories, categorySearch, t]);
 
   return (
     <div
@@ -136,7 +137,7 @@ export function SearchFilterPanel({ filters, onChange, onReset }: SearchFilterPa
             <GlassFilterRow
               items={[
                 { key: 'all', label: t('filters.all') },
-                ...filteredCategories.map((cat) => ({ key: cat.id, label: cat.name })),
+                ...filteredCategories.map((cat) => ({ key: cat.id, label: topicLabel(cat.name, t) })),
               ]}
               activeKey={filters.category ?? 'all'}
               onSelect={(key) => {
@@ -158,7 +159,7 @@ export function SearchFilterPanel({ filters, onChange, onReset }: SearchFilterPa
         <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.uploadDate')}</span>
         <div className="relative">
           <GlassFilterRow
-            items={DATE_FILTER_OPTIONS.map((o) => ({ key: o.value, label: o.label }))}
+            items={DATE_FILTER_OPTIONS.map((o) => ({ key: o.value, label: t(o.value === "all" ? "filters.all" : "leaderboard." + (o.value === "today" ? "day" : o.value), o.label) }))}
             activeKey={filters.date}
             onSelect={(key) => onChange({ ...filters, date: key as DateFilterValue })}
             borderRadius="0.75rem"

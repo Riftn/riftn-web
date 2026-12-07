@@ -26,7 +26,7 @@ import { fetchOrders, fetchShowcase, listingPostTokenId } from '@/lib/market/mar
 import { useMarketListings, TOTAL_FRACTIONS, type FractionListing } from '@/hooks/use-fraction-marketplace';
 import { useFractionPortfolio, livePositions } from '@/hooks/use-fraction-portfolio';
 import { cn } from '@/lib/utils';
-import { tokenLabel } from '@/lib/token-label';
+import { ppvTokenLabel } from '@/lib/token-label';
 import { useMarketActivity } from '@/hooks/use-market-activity';
 import { ActivityRow as ActivityFeedRow, ActivityRowSkeleton } from './ActivityFeed';
 
@@ -227,7 +227,7 @@ function NftsRow({ onOpenNft }: { onOpenNft: (n: NftTarget) => void }) {
         name: o.nftName?.trim() || `#${o.tokenId}`,
         image: o.nftImage,
         postTokenId: listingPostTokenId(o),
-        sub: `${formatPrice(o.price, o.currencyDecimals)} ${o.currencySymbol}`,
+        sub: `${formatPrice(o.price, o.currencyDecimals)} ${ppvTokenLabel(o.currencySymbol)}`,
       });
     }
     for (const n of showcase.data?.items ?? []) {
@@ -299,7 +299,7 @@ function DropsRow({ onOpenNft }: { onOpenNft: (n: NftTarget) => void }) {
             art={<NftArt src={a.nftImage} alt={a.nftName || ''} className="h-full w-full" />}
             chip={t('collect.auctionChip', { defaultValue: 'Auction' })}
             title={a.nftName || `#${a.tokenId}`}
-            sub={`${formatPrice(a.topBid ?? a.startPrice, a.currencyDecimals)} ${a.currencySymbol}`}
+            sub={`${formatPrice(a.topBid ?? a.startPrice, a.currencyDecimals)} ${ppvTokenLabel(a.currencySymbol)}`}
           />
         ))}
       </div>

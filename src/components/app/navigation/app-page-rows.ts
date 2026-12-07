@@ -11,7 +11,9 @@ import { appPageParent } from '@/lib/app-page-paths';
 
 /** Every page someone can link to: the menu, then the search-only rows. */
 export const LINKABLE_PAGE_ROWS: NavItem[] = [...NAV_ITEMS, ...SEARCH_ONLY_ITEMS].filter(
-  (item) => !item.external && !item.action && item.path.startsWith('/'),
+  // Rows that open a view of another page (such as NFT Market on Fractions)
+  // use the parent page's card.
+  (item) => !item.external && !item.action && item.path.startsWith('/') && !item.path.includes('?'),
 );
 
 function swap(path: string): string {

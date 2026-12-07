@@ -1,4 +1,5 @@
 import { serveLocaleAsset } from './server/locale-assets.js';
+import { serveBroadcastDashboard } from './server/broadcast-dashboard.mjs';
 import { localizePublicChrome, localizeStructuredData } from './server/public-page-locales.js';
 import { handleWorkReceipt } from './server/work-receipts.ts';
 import { handleEditorPresence } from './server/editor-presence.ts';
@@ -169,7 +170,7 @@ const TV_APK_SHORT_LINKS = new Set(['/tvapk', '/tv-apk', '/tv/apk']);
 // image. Anything absent here still falls back to SHARE_IMAGE, so adding a
 // route without its card is safe.
 const OG_CARD_ROUTES = new Set([
-  'arcade/gods-eye', 'compare', 'link',
+  'arcade/gods-eye', 'arcade/faultline', 'compare', 'link',
   'home', 'fallback', 'blog', 'docs',
   'docs/overview', 'docs/dapps', 'docs/games', 'docs/token/overview',
   'docs/token/economics', 'docs/token/stake', 'docs/token/utility', 'docs/token/where-to-buy',
@@ -183,7 +184,7 @@ const OG_CARD_ROUTES = new Set([
   'connect', 'connect/chatgpt', 'connect/claude', 'communities',
   'stages', 'guide', 'build', 'pricing', 'depin',
   'builder', 'creator', 'editor', 'prompt', 'work',
-  'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates', 'tv-app',
+  'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates', 'nftmarket', 'tv-app',
   'top-100', 'music', 'tv', 'cinema',
   'glossary', 'bridge', 'agents', 'assistant',
   'creators', 'jobs', 'apk', 'admin-manual',
@@ -1387,6 +1388,7 @@ const MARKETING_PAGES = {
     heading: 'Riftn Arcade',
     bodyHtml: `<p>A collection of Riftn built and open sourced games, worlds or experiences. They run in the browser tab, nothing to install, nothing to buy, all served from Riftn itself.</p>
 <ul>
+<li><a href="${APP_URL}/arcade/faultline">Faultline</a>, a falling-crystal puzzle with a custom grid.</li>
 <li><a href="${APP_URL}/arcade/gods-eye">God's Eye</a>, a live spatial-intelligence globe where you can find the Riftn community across a 3D Earth.</li>
 <li><a href="${APP_URL}/arcade/kings-gambit">King's Gambit</a>, cinematic 3D chess with three rigged civilisations, four battlegrounds and three engine strengths.</li>
 <li><a href="${APP_URL}/arcade/claude-of-duty">Claude of Duty</a>, a first-person shooter that generates every mesh, texture and sound on your machine as it loads.</li>
@@ -1538,6 +1540,13 @@ const MARKETING_PAGES = {
     bodyHtml: `<p>Type a word, a name or a whole sentence. Every letter becomes its 8-bit binary code and plays as one bar of eight notes: on the low string, 0 is the open string and 1 is the first fret. The bass doubles the guitar, the kick drum follows the 1s and the snare keeps the beat.</p>
 <p>Pick Thrash, Doom, Blast or Groove, set the tempo and the tuning, and turn on power chords. Watch the binary and the guitar tab light up as it plays, then download the riff as WAV or MP3 or post it to your feed. It is all made in your browser and in the Riftn app, and nothing is uploaded unless you post it.</p>
 <p><a href="${APP_URL}/music/binary-metal">Make a riff</a> or <a href="${APP_URL}/music">listen to Riftn Music</a>.</p>`,
+  },
+  'arcade/faultline': {
+    title: 'Faultline Crystal Puzzle | Riftn Arcade',
+    heading: 'Faultline',
+    description: 'Drop crystal pairs, join four matching colours, and score chain reactions on a custom grid.',
+    ...arcadeGameLd('/og/arcade-faultline.jpg'),
+    bodyHtml: `<p>Choose your grid, rotate the falling pair and join four crystals of one colour. When a group breaks, the crystals above fall and can start another chain.</p>`,
   },
   'arcade/chestard': {
     title: 'Chestard Dice Drop Game | Riftn Arcade',
@@ -1812,6 +1821,14 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
     heading: 'Filters people made',
     bodyHtml: `<p>Make a filter in the Moment creator: name it, set its colours, add a wash, dark edges, a frame picture for your event or brand, and a face prop for video calls. Every filter is public and gets its own link, so anyone can try it on their own Moments.</p>
 <p>Browse the most used and newest filters, or report one that breaks the rules.</p>`,
+  },
+  'nftmarket': {
+    title: 'NFT Market: floors, offers and live sales | Riftn',
+    description: 'Trade NFTs like a pro on Riftn: every collection with floor, 1-day change, top offer and volume, a live tape of sales, and sweep the cheapest listings in one go.',
+    heading: 'Riftn NFT Market',
+    bodyHtml: `<p>The NFT Market puts every collection in one table: floor price, the change over the hour, day, week or month, the best offer, volume, sales, owners and a floor line, with a live tape of sales, listings, offers and mints beside it. Star a collection to keep it in your watchlist.</p>
+<p>Open a collection to see what is for sale, cheapest first, how many listings sit at each price and every open offer. Pick items one by one, or slide the sweep bar to buy the cheapest few in one go. Riftn Posts are pinned at the top and a sweep of them is a single wallet payment.</p>
+<p><a href="${APP_URL}/nftmarket">Open the NFT Market</a> or <a href="${APP_URL}/fractions">see Fractions</a>.</p>`,
   },
   'debates': {
     title: 'Debates: find someone to argue the other side | Riftn',
@@ -5370,7 +5387,7 @@ const SSR_STATIC_ROUTES = new Set([
   // Same again: each of these is one page with a top-level route AND an /app
   // twin, both rendered from MARKETING_PAGES.
   'accounts', 'converter', 'events', 'launchpad', 'stats', 'live-studio',
-  'migrate-youtube',
+  'migrate-youtube', 'nftmarket',
   // These three used to be the exception — /app-only pages that named their own
   // `path` in MARKETING_PAGES so the canonical would not point at a URL the
   // router did not have. The router has it now: every /app child answers at the
@@ -7140,6 +7157,8 @@ async function handleRequest(request, env, ctx) {
   request = canonicalOriginRequest(request);
   const url = new URL(request.url);
   const pathname = url.pathname;
+  const broadcastDashboard = await serveBroadcastDashboard(request, env, url);
+  if (broadcastDashboard) return broadcastDashboard;
   const handoff = handleDomainHandoff(url);
   if (handoff) return handoff;
   // Video and audio files need byte ranges or Safari will not play them.

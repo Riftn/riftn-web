@@ -15,7 +15,7 @@ import { useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { isHomeFeedRoute } from '@/lib/home-routes';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
@@ -68,6 +68,7 @@ export function useLiveNowItems(): { items: LiveNowItem[]; open: (item: LiveNowI
   const { walletAddress, isAuthenticated } = useAuth();
   const { openModal, joinSpace } = useStage();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   // HomeFeed is kept mounted forever by PersistentPageCache, so the
   // participants poll runs only while home is actually on screen.
   const { pathname } = useLocation();
@@ -167,6 +168,9 @@ export function useLiveNowItems(): { items: LiveNowItem[]; open: (item: LiveNowI
       openModal('live');
       joinSpace(item.id);
     } else {
+      // The tile may be a live that has just ended: ask again so it is gone
+      // from the row on the way back (Requests f76574ab).
+      void queryClient.invalidateQueries({ queryKey: ['dehub-live'] });
       navigate(`/app/post/${item.id}`, { state: { fromFeed: true } });
     }
   };

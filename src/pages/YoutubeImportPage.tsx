@@ -52,6 +52,7 @@ import {
   type MediaKind,
 } from '@/lib/converter-sources';
 import {
+  cancelYoutubeImport,
   importFromYoutube,
   listYoutubeImports,
   type YoutubeImportStatusResponse,
@@ -151,6 +152,7 @@ export default function YoutubeImportPage() {
     if (pickedKind && pastedSource.media.includes(pickedKind)) return pickedKind;
     return defaultMediaKind(pastedSource);
   })();
+  const [stopping, setStopping] = useState<Set<string>>(new Set());
   const [submitting, setSubmitting] = useState(false);
   const [imports, setImports] = useState<YoutubeImportStatusResponse[]>([]);
   const [dismissed, setDismissed] = useState<Set<string>>(readDismissed);
@@ -167,6 +169,7 @@ export default function YoutubeImportPage() {
    * enough to be worth reading twice. */
   const statusLabel = useCallback(
     (job: YoutubeImportStatusResponse): string => {
+      if (job.state === 'cancelled') return t('converter.stopped', 'Stopped');
       if (job.state === 'completed') {
         return job.result?.duplicate ? t('converter.statusAlreadyHere') : t('converter.statusImported');
       }
@@ -188,6 +191,7 @@ export default function YoutubeImportPage() {
    * with no reason is the state people re-paste a link over. */
   const statusDetail = useCallback(
     (job: YoutubeImportStatusResponse): string | null => {
+      if (job.state === 'cancelled') return null;
       if (job.state === 'failed') return job.failedReason || t('converter.detailFailed');
       if (job.rateLimited && isLive(job)) {
         return t('converter.detailRateLimited', { source: sourceLabelFor(job) ?? t('converter.thatSource') });
@@ -322,6 +326,20 @@ export default function YoutubeImportPage() {
     // does not: that link was already reviewed once, and re-opening the dialog
     // to retype the same thing would be a worse retry than no retry.
     setReviewing(url.trim());
+  };
+
+  const stopDownload = async (id: string) => {
+    setStopping(current => new Set(current).add(id));
+    try {
+      await cancelYoutubeImport(id);
+      setImports(current => current.map(job => String(job.jobId) === id
+        ? { ...job, state: 'cancelled', canCancel: false } : job));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t('common.tryAgain'));
+    } finally {
+      await refresh();
+      setStopping(current => { const next = new Set(current); next.delete(id); return next; });
+    }
   };
 
   const handleDismiss = (jobId: string) => {
@@ -493,6 +511,8 @@ export default function YoutubeImportPage() {
             <Checkbox
               checked={ownershipConfirmed}
               className={cn(CHECKBOX_CLASS, 'pointer-events-none')}
+                // Black box, white tick in every theme: Light's ink pass turned the tick black, so a ticked box read as a filled square.
+                data-keep-dark
             />
             <span>{t('converter.ownership')}</span>
           </div>
@@ -533,7 +553,7 @@ export default function YoutubeImportPage() {
                 const id = String(job.jobId);
                 const tokenId = job.result?.createdTokenId;
                 const percent = job.state === 'completed' ? 100 : job.percent ?? 0;
-                const done = job.state === 'completed' || job.state === 'failed';
+                const done = job.state === 'completed' || job.state === 'failed' || job.state === 'cancelled';
                 const detail = statusDetail(job);
                 const thumbnail = thumbnailFor(job);
                 const source = sourceLabelFor(job);
@@ -592,7 +612,7 @@ export default function YoutubeImportPage() {
                           data-keep-dark
                           className={cn(
                             'absolute bottom-2 left-2 rounded bg-black/70 px-2 py-0.5 text-[11px] font-medium text-white/90',
-                            job.state !== 'failed' && 'bottom-3',
+                            job.state !== 'failed' && job.state !== 'cancelled' && 'bottom-3',
                           )}
                         >
                           {/* Source alone stopped being enough once one link
@@ -624,7 +644,7 @@ export default function YoutubeImportPage() {
                           a video's own scrubber would be. Left in place at
                           100% on a finished import rather than removed, so the
                           tile does not change shape as it lands. */}
-                      {job.state !== 'failed' && (
+                      {job.state !== 'failed' && job.state !== 'cancelled' && (
                         <div className="absolute inset-x-0 bottom-0 h-1 bg-white/15">
                           <div
                             className={cn(
@@ -644,6 +664,12 @@ export default function YoutubeImportPage() {
                       <span className="line-clamp-2 text-sm font-medium text-white leading-snug">
                         {job.title || job.url || t('converter.untitled')}
                       </span>
+                      {job.canCancel && isLive(job) && (
+                        <button type="button" disabled={stopping.has(id)} onClick={() => stopDownload(id)}
+                          className="self-start text-xs text-white underline disabled:opacity-60">
+                          {t('converter.stopDownload', 'Stop download')}
+                        </button>
+                      )}
                       {detail && <span className="text-xs text-zinc-400 line-clamp-3">{detail}</span>}
                       {(job.state === 'completed' && tokenId) || (job.state === 'failed' && job.url) ? (
                         <div className="flex items-center gap-3 pt-1">

@@ -18,7 +18,7 @@ import coinArt from '@/assets/dehub-coin.png';
 import { buildAvatarUrl, deviceWidth } from '@/lib/media-url';
 import { profilePath } from '@/lib/profile-path';
 import { truncateAddress } from '@/lib/api/token-holders';
-import { tokenLabel } from '@/lib/token-label';
+import { ppvTokenLabel } from '@/lib/token-label';
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
 import type { MarketActivityEvent, MarketActivityItem, MarketActivityPerson } from '@/hooks/use-market-activity';
@@ -157,7 +157,7 @@ export function ActivityRow({
   if (e.amount !== null) {
     meta.push(
       <span key="a" className="font-semibold text-white">
-        {e.amount > 0 ? `${money(e.amount)} ${e.symbol || tokenLabel()}` : t('fractions.freeBadge')}
+        {e.amount > 0 ? `${money(e.amount)} ${ppvTokenLabel(e.symbol || "DHB")}` : t('fractions.freeBadge')}
       </span>,
     );
   }
@@ -179,7 +179,9 @@ export function ActivityRow({
           {showItem ? (
             <>
               {' '}
-              {personFirst || ON_POST.has(e.verb) ? <>{t('fractions.feed.on', { defaultValue: 'on' })}{' '}</> : null}
+              {e.commentId
+                ? <>{t('fractions.feed.onComment', { defaultValue: 'for a comment on' })}{' '}</>
+                : personFirst || ON_POST.has(e.verb) ? <>{t('fractions.feed.on', { defaultValue: 'on' })}{' '}</> : null}
               <button type="button" onClick={() => open(e.item)} className="font-semibold text-white [@media(hover:hover)]:hover:underline">
                 {itemTitle(e.item, t)}
               </button>

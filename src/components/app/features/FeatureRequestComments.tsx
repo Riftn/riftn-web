@@ -21,8 +21,15 @@ import {
   uploadFeatureCommentMedia,
   getFeatureCommentLikers,
   type FeatureRequestComment,
+  type FeatureRequestThread,
 } from '@/hooks/use-feature-request-comments';
 import { useAuth } from '@/contexts/AuthContext';
+import { ASSISTANT_MENTION, isAssistantAddress } from '@/lib/assistant';
+
+/** Build threads hold long write-ups, so a reply can run well past a post comment. */
+const FEATURE_COMMENT_MAX_LENGTH = 5000;
+/** Screenshots one reply can carry (the extras follow as replies under it). */
+const FEATURE_COMMENT_MAX_IMAGES = 6;
 
 interface FeatureRequestCommentsProps {
   featureRequestId: string;
@@ -32,6 +39,26 @@ interface FeatureRequestCommentsProps {
   focusCommentId?: string | null;
   /** Private request: only its poster and the team can read the thread. */
   isPrivate?: boolean;
+}
+
+/**
+ * A reply in a thread the assistant just answered is meant for it: tag it so
+ * the person doesn't have to type @assistant on every turn. Only when the
+ * reply is straight to the assistant, or the assistant had the last word in
+ * that thread, and nobody else is tagged.
+ */
+export function addressAssistantInThread(
+  content: string,
+  parent: { id: string; wallet_address?: string | null } | null | undefined,
+  threads: FeatureRequestThread[] | undefined,
+): string {
+  const text = content.trim();
+  if (!parent || !text || ASSISTANT_MENTION.test(text) || /(^|\s)@[a-zA-Z0-9_.-]{2,}/.test(text)) return content;
+  if (isAssistantAddress(parent.wallet_address)) return `@assistant ${text}`;
+  const thread = threads?.find((t) => t.comment.id === parent.id || t.replies.some((r) => r.id === parent.id));
+  if (!thread) return content;
+  const last = thread.replies.length ? thread.replies[thread.replies.length - 1] : thread.comment;
+  return isAssistantAddress(last.wallet_address) ? `@assistant ${text}` : content;
 }
 
 export function FeatureRequestComments({
@@ -90,12 +117,14 @@ export function FeatureRequestComments({
       busy={reactToComment.isPending}
       submitting={submitComment.isPending}
       media={media}
+      maxLength={FEATURE_COMMENT_MAX_LENGTH}
+      maxImages={FEATURE_COMMENT_MAX_IMAGES}
       permalink={permalink}
       loadLikers={getFeatureCommentLikers}
       onSubmit={({ content, parent, media: attached }) =>
         submitComment.mutateAsync({
           featureRequestId,
-          content,
+          content: addressAssistantInThread(content, parent, threads),
           media: attached,
           parentId: parent?.id ?? null,
           featureTitle,

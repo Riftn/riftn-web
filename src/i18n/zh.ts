@@ -1,5 +1,6 @@
 export const zh = {
   nav: {
+    playcoins: '游戏币',
     main: '主要',
     home: '首页',
     overview: '概述',
