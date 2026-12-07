@@ -3,8 +3,10 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  width: 100%;
-  max-width: 420px;
+  /* At rest the row hugs the name, so the play button sits right after it
+     and a long name ends in "…" before it. While playing it widens for the bar. */
+  width: fit-content;
+  max-width: min(100%, 420px);
   margin-top: 10px;
   border-radius: 12px;
   overflow: hidden;
@@ -23,11 +25,11 @@
   transition: transform 160ms ease;
 }
 [data-profile-song] .ps-main:active { transform: scale(0.985); }
-/* Desktop: only as wide as the song name needs. */
+[data-profile-song] .ps-main > .min-w-0 { flex: 0 1 auto; }
+[data-profile-song]:is([data-playing='true'], [data-dragging='true']) { width: 100%; }
 @media (min-width: 768px) {
-  [data-profile-song] { width: fit-content; min-width: 240px; }
+  [data-profile-song]:is([data-playing='true'], [data-dragging='true']) { width: fit-content; min-width: 240px; }
   [data-profile-song] .ps-main { padding-right: 10px; }
-  [data-profile-song] .ps-main > .min-w-0 { flex: 0 1 auto; }
 }
 /* Drag or tap the bar to jump anywhere in the picked part. */
 [data-profile-song] .ps-scrub {
