@@ -148,7 +148,7 @@ Deno.serve(async (req) => {
       const credits = Math.floor(Number(body.credits ?? body.posts));
       if (!Number.isFinite(credits) || credits < 1 || credits > MAX_TOPUP_CREDITS) return jsonResponse({ error: 'Invalid number of credits' }, 400);
       const price = await getDhbPriceUsd();
-      if (!price) return jsonResponse({ error: 'DHB price unavailable, try again shortly' }, 503);
+      if (!price) return jsonResponse({ error: 'Token price unavailable, try again shortly' }, 503);
       const usd = bundlePriceUsd(credits);
       return jsonResponse({
         credits,
@@ -165,7 +165,7 @@ Deno.serve(async (req) => {
       const txHash = String(body.txHash ?? '');
       if (!Number.isFinite(credits) || credits < 1 || credits > MAX_TOPUP_CREDITS) return jsonResponse({ error: 'Invalid number of credits' }, 400);
       const price = await getDhbPriceUsd();
-      if (!price) return jsonResponse({ error: 'DHB price unavailable, try again shortly' }, 503);
+      if (!price) return jsonResponse({ error: 'Token price unavailable, try again shortly' }, 503);
       const usd = bundlePriceUsd(credits);
       const minimumDhb = Math.floor((usd / price) * PRICE_SLACK);
       const payment = await claimDhbPayment(txHash, wallet, minimumDhb, 'social', admin);
