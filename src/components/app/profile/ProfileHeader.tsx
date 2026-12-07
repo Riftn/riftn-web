@@ -607,17 +607,6 @@ export function ProfileHeader({
             />
           )}
           
-          <div className="flex items-center gap-2 mt-3 text-zinc-500 text-sm">
-            <JoinedInfo date={profile.joinedDate} />
-            {hasTranslatableText(profile.bio) && !isViewingOwnProfile && (
-              <BioTranslateButton
-                bio={profile.bio}
-                isTranslated={!!translatedBio}
-                onTranslated={(t) => setTranslatedBio(t)}
-                onShowOriginal={() => setTranslatedBio(null)}
-              />
-            )}
-          </div>
           
 
           {/* Followers/Following */}
@@ -673,13 +662,24 @@ export function ProfileHeader({
                   socials (verified, else entered in the app). Absent until
                   one carries a count. */}
               <TotalReachPill wallet={apiProfile?.walletAddress ?? profile.walletAddress} followers={profile.followers} customs={profile.customs} />
-              {/* The links ride at the end of the counts line and
-                  only wrap below when the line is genuinely full. */}
-              {linksOnCountsRow && (
-                <ProfileLinksPill customs={profile.customs} githubLogin={profile.githubLogin} fields={profile.profileFields} className="ml-auto shrink-0" />
-              )}
             </div>
           ) : null}
+
+          {/* Under the counts: the joined (i), bio translate and the social links. */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-2 text-zinc-500 text-sm">
+            <JoinedInfo date={profile.joinedDate} />
+            {hasTranslatableText(profile.bio) && !isViewingOwnProfile && (
+              <BioTranslateButton
+                bio={profile.bio}
+                isTranslated={!!translatedBio}
+                onTranslated={(t) => setTranslatedBio(t)}
+                onShowOriginal={() => setTranslatedBio(null)}
+              />
+            )}
+            {linksOnCountsRow && (
+              <ProfileLinksPill customs={profile.customs} githubLogin={profile.githubLogin} fields={profile.profileFields} className="shrink-0" />
+            )}
+          </div>
 
           {/* The bottom row: mutual followers on the left, the creator's
               social icons tucked into the right-hand corner. The icons
