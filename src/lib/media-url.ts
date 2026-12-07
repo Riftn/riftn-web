@@ -9,6 +9,7 @@
 
 import { noteImageSizes } from '@/lib/image-size-hints';
 import { DEHUB_CDN_BASE } from '@/lib/api/dehub';
+import { cdnMediaUrl, directSpacesUrl, isMediaCdnDown, markMediaCdnDown } from '@/lib/media-cdn';
 import { ASSISTANT_AVATAR, isAssistantAddress } from '@/lib/assistant';
 
 /**
@@ -131,6 +132,23 @@ export function markImageTransformsDown(): void {
   try { sessionStorage.setItem(TRANSFORMS_DOWN_KEY, '1'); } catch { /* session-only is fine */ }
 }
 
+// Media moves to the bucket's direct address while the Spaces CDN host is out
+// of reach (see media-cdn.ts).
+export { isMediaCdnDown, markMediaCdnDown, cdnMediaUrl };
+
+/**
+ * The same file on the bucket's direct address: a Spaces CDN URL, or a
+ * transform of one (the original is taken; the direct address cannot resize).
+ * Anything else comes back untouched.
+ */
+export function directMediaUrl(url: string): string;
+export function directMediaUrl(url: string | undefined): string | undefined;
+export function directMediaUrl(url: string | undefined): string | undefined {
+  if (!url) return url;
+  const source = cdnImageSource(url);
+  return source.startsWith(DEHUB_CDN_BASE) ? directSpacesUrl(source) : url;
+}
+
 export interface CdnImageOptions {
   /** Target width in DEVICE pixels — i.e. CSS px x DPR, not CSS px. */
   width?: number;
@@ -170,6 +188,7 @@ export function cdnImage(
     return cdnImage(rest.slice(slash + 1), { ...carried, ...opts });
   }
   if (!url.startsWith(DEHUB_CDN_BASE)) return url;
+  if (isMediaCdnDown()) return directMediaUrl(url);
   if (NON_TRANSFORMABLE.test(url)) return url;
   if (transformsDown) return url;
 
@@ -216,7 +235,7 @@ export function cdnImageSource(url: string | undefined): string | undefined {
  * delivery" savings on the 2026-09-02 Lighthouse run.
  */
 export function cdnImageSrcSet(url: string | undefined, widths: number[]): string | undefined {
-  if (!url || transformsDown) return undefined;
+  if (!url || transformsDown || isMediaCdnDown()) return undefined;
   const prefix = TRANSFORM_PREFIX;
   url = onCurrentTransformOrigin(url);
   let source = url;
