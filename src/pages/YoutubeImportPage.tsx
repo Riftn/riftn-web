@@ -511,6 +511,8 @@ export default function YoutubeImportPage() {
             <Checkbox
               checked={ownershipConfirmed}
               className={cn(CHECKBOX_CLASS, 'pointer-events-none')}
+                // Black box, white tick in every theme: Light's ink pass turned the tick black, so a ticked box read as a filled square.
+                data-keep-dark
             />
             <span>{t('converter.ownership')}</span>
           </div>
