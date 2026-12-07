@@ -1418,6 +1418,7 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
       }}
       className={deskCards ? 'px-0 pb-0 pt-0' : phonePill ? 'pl-3 pr-1 pb-0 pt-0' : undefined}
       bare={phonePill}
+      afterTabs={walletAddress ? <SavedMessages key={walletAddress} address={walletAddress} chats={tabCandidates} /> : undefined}
       trailing={(deskCards || phonePill) && (archivedCount > 0 || showArchived) ? (
         <button type="button" role="tab" data-chat-tab="archived" data-msg-cards-archived aria-selected={showArchived}
           onClick={() => { setShowRequests(false); setActiveTab('all'); setShowArchived(!showArchived); }}>
@@ -1719,7 +1720,6 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
             {!guest && walletAddress && !inRequests && !showArchived && (
               <StatusRow me={statusMe} />
             )}
-            {!guest && walletAddress && !inRequests && !showArchived && !searchQuery.trim() && activeTab === 'all' && <SavedMessages key={walletAddress} address={walletAddress} chats={tabCandidates} />}
             <ChatPinStrip
               conversations={pinStrip}
               selectedId={selectedConversation?.id}
