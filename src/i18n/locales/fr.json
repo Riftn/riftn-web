@@ -2741,7 +2741,19 @@
       "back": "Toutes les playlists",
       "noPosts": "Cette liste de lecture n'a pas encore d'articles.",
       "unavailable": "Cette liste de lecture n'est plus disponible.",
-      "loadMore": "Afficher plus d'articles"
+      "loadMore": "Afficher plus d'articles",
+      "fromRiftnTitle": "Ajouter des titres depuis Riftn",
+      "scopeAll": "Tout le monde",
+      "scopeMine": "Mes posts",
+      "searchSongs": "Rechercher des titres, clips ou artistes",
+      "noSongs": "Aucun titre ni clip trouvé.",
+      "kindSong": "Titre",
+      "kindVideo": "Clip",
+      "addFailed": "Impossible d'ajouter ce titre. Réessayez.",
+      "fromDevice": "Depuis mon appareil",
+      "fromRiftn": "Depuis les titres et clips sur Riftn",
+      "added": "Ajouté",
+      "add": "Ajouter"
     }
   },
   "notifications": {

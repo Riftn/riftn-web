@@ -2741,7 +2741,19 @@
       "back": "All playlists",
       "noPosts": "This playlist has no posts yet.",
       "unavailable": "This playlist is not available anymore.",
-      "loadMore": "Show more posts"
+      "loadMore": "Show more posts",
+      "fromRiftnTitle": "Add songs from Riftn",
+      "scopeAll": "Everyone",
+      "scopeMine": "My posts",
+      "searchSongs": "Search songs, music videos or artists",
+      "noSongs": "No songs or music videos found.",
+      "kindSong": "Song",
+      "kindVideo": "Music video",
+      "addFailed": "Could not add that song. Try again.",
+      "fromDevice": "From my device",
+      "fromRiftn": "From songs and music videos on Riftn",
+      "added": "Added",
+      "add": "Add"
     }
   },
   "notifications": {

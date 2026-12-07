@@ -2746,7 +2746,19 @@
       "back": "Tüm çalma listeleri",
       "noPosts": "Bu oynatma listesinin henüz bir yayını yok.",
       "unavailable": "Bu oynatma listesi artık mevcut değil.",
-      "loadMore": "Daha fazla gönderi göster"
+      "loadMore": "Daha fazla gönderi göster",
+      "fromRiftnTitle": "Riftn'den şarkı ekle",
+      "scopeAll": "Herkes",
+      "scopeMine": "Gönderilerim",
+      "searchSongs": "Şarkı, müzik videosu veya sanatçı ara",
+      "noSongs": "Şarkı veya müzik videosu bulunamadı.",
+      "kindSong": "Şarkı",
+      "kindVideo": "Müzik videosu",
+      "addFailed": "Bu şarkı eklenemedi. Tekrar dene.",
+      "fromDevice": "Cihazımdan",
+      "fromRiftn": "Riftn'deki şarkılar ve müzik videolarından",
+      "added": "Eklendi",
+      "add": "Ekle"
     }
   },
   "notifications": {

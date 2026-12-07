@@ -2930,7 +2930,19 @@
       "back": "Alle afspeellijsten",
       "noPosts": "Deze afspeellijst heeft nog geen berichten.",
       "unavailable": "Deze afspeellijst is niet meer beschikbaar.",
-      "loadMore": "Meer berichten weergeven"
+      "loadMore": "Meer berichten weergeven",
+      "fromRiftnTitle": "Nummers toevoegen vanaf Riftn",
+      "scopeAll": "Iedereen",
+      "scopeMine": "Mijn posts",
+      "searchSongs": "Zoek nummers, muziekvideo's of artiesten",
+      "noSongs": "Geen nummers of muziekvideo's gevonden.",
+      "kindSong": "Nummer",
+      "kindVideo": "Muziekvideo",
+      "addFailed": "Kon dat nummer niet toevoegen. Probeer het opnieuw.",
+      "fromDevice": "Vanaf mijn apparaat",
+      "fromRiftn": "Uit nummers en muziekvideo's op Riftn",
+      "added": "Toegevoegd",
+      "add": "Toevoegen"
     }
   },
   "notifications": {

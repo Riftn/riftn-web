@@ -26,6 +26,8 @@ import { useInfiniteQuery, useQueries, useQueryClient } from '@tanstack/react-qu
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { PlaylistSongPicker } from '@/components/app/profile/PlaylistSongPicker';
 import { toast } from 'sonner';
 import { CardHeader } from '@/components/app/cards/CardHeader';
 import { PostMetadata } from '@/components/app/cards/PostMetadata';
@@ -915,6 +917,7 @@ function PlaylistAudioUpload({ playlistId }: { playlistId: string }) {
   const [tracks, setTracks] = useState<File[]>([]);
   const [files, setFiles] = useState<FileList | null>(null);
   const posted = useRef(false);
+  const [picking, setPicking] = useState(false);
   const { addToFolderAsync } = useBookmarkFolders();
   const start = (selection: File[]) => {
     posted.current = false;
@@ -932,9 +935,23 @@ function PlaylistAudioUpload({ playlistId }: { playlistId: string }) {
         event.target.value = '';
         if (selected.length) start(selected.reverse());
       }} />
-      <Button variant="outline" onClick={() => picker.current?.click()}>
-        <Plus className="h-4 w-4 mr-2" />{t('bookmarks.playlist.addSongs', { defaultValue: 'Add songs' })}
-      </Button>
+      {/* Two sources: a file from this device (posted as audio first), or a song already on Riftn. */}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline" data-testid="playlist-add-songs">
+            <Plus className="h-4 w-4 mr-2" />{t('bookmarks.playlist.addSongs', { defaultValue: 'Add songs' })}
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start">
+          <DropdownMenuItem onSelect={() => picker.current?.click()}>
+            {t('bookmarks.playlist.fromDevice', { defaultValue: 'From my device' })}
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setPicking(true)}>
+            {t('bookmarks.playlist.fromRiftn', { defaultValue: 'From songs and music videos on Riftn' })}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {picking && <PlaylistSongPicker playlistId={playlistId} open onOpenChange={setPicking} />}
       {tracks.length > 0 && (
         <React.Suspense fallback={<Loader2 className="animate-spin" />}>
           <PlaylistComposer
