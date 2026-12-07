@@ -185,6 +185,14 @@ export interface ThreadedCommentsProps<C extends ThreadedComment> {
   loadLikers?: (commentId: string | number, page?: number, limit?: number) => Promise<CommentLikersResponse>;
   /** Tailwind cap on the list before it scrolls; the card variant is shorter. */
   listMaxHeightClass?: string;
+  /** Longest comment in characters. */
+  maxLength?: number;
+  /**
+   * Photos one send can carry. Past the first, each extra photo goes out as
+   * its own reply under the comment, so pasting several screenshots keeps
+   * them together in one thread.
+   */
+  maxImages?: number;
 }
 
 const NOOP = () => {};
@@ -210,6 +218,8 @@ export function ThreadedComments<C extends ThreadedComment>({
   permalink,
   loadLikers,
   listMaxHeightClass = 'max-h-96',
+  maxLength = 500,
+  maxImages = 1,
 }: ThreadedCommentsProps<C>) {
   const { t } = useI18n();
   const navigate = useNavigate();
@@ -227,8 +237,8 @@ export function ThreadedComments<C extends ThreadedComment>({
   /** What was typed before Translate, so Undo can put it back. */
   const [beforeTranslate, setBeforeTranslate] = useState<{ original: string; translated: string } | null>(null);
   const translator = useComposeTranslate(text, translated => {
-    if (translated.length > 500) {
-      toast.error(t('articles.bodyTooLong', { count: translated.length - 500 }));
+    if (translated.length > maxLength) {
+      toast.error(t('articles.bodyTooLong', { count: translated.length - maxLength }));
       return;
     }
     const original = text;
@@ -241,6 +251,8 @@ export function ThreadedComments<C extends ThreadedComment>({
   const [pendingDelete, setPendingDelete] = useState<C | null>(null);
   const [likersFor, setLikersFor] = useState<string | null>(null);
   const [attachment, setAttachment] = useState<PendingMedia | null>(null);
+  /** Photos after the first, when this surface takes several. */
+  const [extraImages, setExtraImages] = useState<PendingMedia[]>([]);
   const [uploading, setUploading] = useState(false);
   const [recording, setRecording] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
@@ -267,7 +279,7 @@ export function ThreadedComments<C extends ThreadedComment>({
 
   const mention = useMention({
     inputRef,
-    onMentionInsert: (_user, newText) => setText(newText.slice(0, 500)),
+    onMentionInsert: (_user, newText) => setText(newText.slice(0, maxLength)),
   });
 
   // Every row id to its own comment, so the post row's id-based callbacks
@@ -397,6 +409,46 @@ export function ThreadedComments<C extends ThreadedComment>({
     }
   }, [media, isAuthenticated, openLoginModal, t]);
 
+  /**
+   * Several photos at once (paste, drop or the picker). The first fills the
+   * empty attachment slot, the rest queue as extra photos. Anything that isn't
+   * a still photo, or a surface that takes one file, goes the one-file way.
+   */
+  const imageRoom = maxImages - (attachment ? 1 : 0) - extraImages.length;
+  const canAddImages = maxImages > 1 && imageRoom > 0 && (!attachment || attachment.type === 'image');
+  const attachFiles = useCallback(async (list: FileList | File[] | null | undefined) => {
+    const files = Array.from(list ?? []);
+    const photos = files.filter((file) => commentAttachmentKind(file) === 'image' && file.type !== 'image/gif');
+    if (!media || !canAddImages || photos.length === 0 || photos.length !== files.length) {
+      const file = firstAttachableFile(list);
+      if (file && !attachment) await attachFile(file);
+      return;
+    }
+    if (!isAuthenticated) { openLoginModal(); return; }
+    const take = photos.slice(0, imageRoom);
+    if (photos.length > take.length) toast.error(t('features.promptMediaLimit', 'Up to {{max}} attachments.', { max: maxImages }));
+    const ok = take.filter((file) => file.size <= COMMENT_ATTACH_LIMITS.image);
+    if (ok.length < take.length) toast.error(t('comments.attachTooLarge', { size: Math.round(COMMENT_ATTACH_LIMITS.image / (1024 * 1024)) }));
+    if (!ok.length) return;
+    setUploading(true);
+    try {
+      const uploaded = await Promise.all(ok.map(async (file): Promise<PendingMedia> => ({
+        url: await media.upload(file),
+        type: 'image',
+        duration: null,
+        preview: URL.createObjectURL(file),
+        photo: { original: file },
+      })));
+      const [first, ...rest] = attachment ? [null, ...uploaded] : uploaded;
+      if (first) setAttachment(first);
+      if (rest.length) setExtraImages((current) => [...current, ...rest as PendingMedia[]].slice(0, maxImages - 1));
+    } catch {
+      toast.error(t('governance.uploadFailed'));
+    } finally {
+      setUploading(false);
+    }
+  }, [media, canAddImages, imageRoom, maxImages, attachment, attachFile, isAuthenticated, openLoginModal, t]);
+
   // Tapping an attached photo opens the message photo editor; the edited copy
   // replaces the upload, and the original is kept for the next edit.
   const [editingPhoto, setEditingPhoto] = useState(false);
@@ -463,15 +515,25 @@ export function ThreadedComments<C extends ThreadedComment>({
     if (translator.busy || (!text.trim() && !attachment)) return;
     const parent = replyTo;
     const sent = attachment;
+    const extras = extraImages;
     onSubmit({
       content: text,
       parent,
       media: sent ? { url: sent.url, type: sent.type, duration: sent.duration ?? null } : null,
     })
-      .then(() => {
-        if (parent) setExpanded((prev) => new Set(prev).add(parent.parent_id ?? parent.id));
+      .then(async (saved) => {
+        // Extra photos follow as replies under the comment just sent (or in
+        // the same thread when it was itself a reply), in the order picked.
+        const savedRow = saved && typeof saved === 'object' && 'id' in saved ? (saved as C) : null;
+        const extraParent = parent ?? savedRow;
+        const root = extraParent ? extraParent.parent_id ?? extraParent.id : null;
+        if (root) setExpanded((prev) => new Set(prev).add(root));
         if (setText.complete(text, '')) setReplyTo.complete(parent, null);
         setAttachment(null);
+        setExtraImages([]);
+        for (const extra of extras) {
+          await onSubmit({ content: '', parent: extraParent, media: { url: extra.url, type: extra.type, duration: null } }).catch(() => {});
+        }
       })
       .catch(() => {
         // The hook toasts; the draft stays so nothing typed is lost.
@@ -517,8 +579,7 @@ export function ThreadedComments<C extends ThreadedComment>({
         e.preventDefault();
         e.stopPropagation();
         setDragOver(false);
-        const file = firstAttachableFile(e.dataTransfer.files);
-        if (file) void attachFile(file);
+        if (firstAttachableFile(e.dataTransfer.files)) void attachFiles(e.dataTransfer.files);
       } : undefined}
     >
       {isError && (
@@ -600,7 +661,7 @@ export function ThreadedComments<C extends ThreadedComment>({
         <CommentPhotoEditor source={attachment.photo} onClose={() => setEditingPhoto(false)} onDone={(edit) => { void applyPhotoEdit(edit); }} />
       )}
       {(attachment || uploading || recording) && (
-        <div className="relative mb-2 inline-flex max-w-full items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-1.5" data-comment-attachment>
+        <div className="relative mb-2 inline-flex max-w-full items-center gap-2 overflow-x-auto rounded-xl border border-white/10 bg-white/5 p-1.5" data-comment-attachment>
           {uploading ? (
             <span className="flex items-center gap-2 px-2 py-1 text-xs text-zinc-400">
               <Loader2 className="w-3.5 h-3.5 animate-spin" />{t('toasts.uploading')}
@@ -632,7 +693,11 @@ export function ThreadedComments<C extends ThreadedComment>({
           {attachment && !uploading && (
             <button
               type="button"
-              onClick={() => setAttachment(null)}
+              onClick={() => {
+                // The next queued photo moves up into the main slot.
+                setAttachment(extraImages[0] ?? null);
+                setExtraImages((current) => current.slice(1));
+              }}
               data-keep-dark
               className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-black/60 text-white"
               aria-label={t('common.remove')}
@@ -640,6 +705,20 @@ export function ThreadedComments<C extends ThreadedComment>({
               <X className="w-3 h-3" />
             </button>
           )}
+          {extraImages.map((extra) => (
+            <span key={extra.url} className="relative shrink-0" data-comment-extra-photo>
+              <img src={extra.preview} alt="" className="h-16 max-w-[120px] rounded-lg object-cover" />
+              <button
+                type="button"
+                onClick={() => setExtraImages((current) => current.filter((item) => item.url !== extra.url))}
+                data-keep-dark
+                className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-white"
+                aria-label={t('common.remove')}
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </span>
+          ))}
         </div>
       )}
 
@@ -673,8 +752,10 @@ export function ThreadedComments<C extends ThreadedComment>({
                 mention.handleInput(val, e.target.selectionStart ?? val.length);
               }}
               onPaste={media ? (e) => {
-                const file = firstAttachableFile(e.clipboardData?.files);
-                if (file && !attachment) { e.preventDefault(); void attachFile(file); }
+                const files = e.clipboardData?.files;
+                const file = firstAttachableFile(files);
+                if (!file) return;
+                if (canAddImages || !attachment) { e.preventDefault(); void attachFiles(files); }
               } : undefined}
               onKeyDown={(e) => {
                 if (mention.isOpen) {
@@ -693,7 +774,7 @@ export function ThreadedComments<C extends ThreadedComment>({
                 }
               }}
               placeholder={replyTo ? labels.writeReply : labels.addComment}
-              maxLength={500}
+              maxLength={maxLength}
               rows={1}
               className={cn(
                 'h-8 min-h-8 max-h-[140px] min-w-0 resize-none rounded-none border-0 bg-transparent px-0 py-1.5 text-sm leading-5 text-white shadow-none placeholder:text-zinc-500 focus-visible:ring-0 focus-visible:ring-offset-0',
@@ -707,24 +788,25 @@ export function ThreadedComments<C extends ThreadedComment>({
                   ref={fileInputRef}
                   type="file"
                   accept={COMMENT_ATTACH_ACCEPT}
+                  multiple={maxImages > 1}
                   className="hidden"
                   onChange={(e) => {
-                    const file = e.target.files?.[0];
+                    const files = Array.from(e.target.files ?? []);
                     e.target.value = '';
-                    if (file) void attachFile(file);
+                    if (files.length) void attachFiles(files);
                   }}
                 />
                 <button
                   type="button"
                   onClick={() => { if (!isAuthenticated) { openLoginModal(); return; } fileInputRef.current?.click(); }}
-                  disabled={uploading || recording || !!attachment}
+                  disabled={uploading || recording || (!!attachment && !canAddImages)}
                   className="w-8 h-8 shrink-0 flex items-center justify-center rounded-lg bg-white/[0.08] backdrop-blur-xl border border-white/[0.12] text-zinc-400 hover:text-white disabled:opacity-30 transition-colors"
                   aria-label={t('comments.attachMedia')}
                 >
                   <Paperclip className="w-4 h-4" />
                 </button>
                 <EmojiGifPicker
-                  onEmojiSelect={(emoji) => setText((current) => (current + emoji).slice(0, 500))}
+                  onEmojiSelect={(emoji) => setText((current) => (current + emoji).slice(0, maxLength))}
                   onGifSelect={(gifUrl) => {
                     if (!isAuthenticated) { openLoginModal(); return; }
                     setAttachment({ url: gifUrl, type: 'gif', preview: gifUrl });
