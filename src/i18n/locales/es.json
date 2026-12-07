@@ -2741,7 +2741,19 @@
       "back": "Todas las listas de reproducción",
       "noPosts": "Esta lista de reproducción aún no tiene publicaciones.",
       "unavailable": "Esta lista de reproducción ya no está disponible.",
-      "loadMore": "Mostrar más publicaciones"
+      "loadMore": "Mostrar más publicaciones",
+      "fromRiftnTitle": "Añadir canciones desde Riftn",
+      "scopeAll": "Todos",
+      "scopeMine": "Mis publicaciones",
+      "searchSongs": "Busca canciones, videoclips o artistas",
+      "noSongs": "No se encontraron canciones ni videoclips.",
+      "kindSong": "Canción",
+      "kindVideo": "Videoclip",
+      "addFailed": "No se pudo añadir la canción. Inténtalo de nuevo.",
+      "fromDevice": "Desde mi dispositivo",
+      "fromRiftn": "Desde canciones y videoclips en Riftn",
+      "added": "Añadida",
+      "add": "Añadir"
     }
   },
   "notifications": {
