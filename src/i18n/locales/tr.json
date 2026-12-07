@@ -2757,6 +2757,9 @@
       "addFailed": "Bu şarkı eklenemedi. Tekrar dene.",
       "fromDevice": "Cihazımdan",
       "fromRiftn": "Riftn'deki şarkılar ve müzik videolarından",
+      "delete": "Çalma listesini sil",
+      "deleteTitle": "Çalma listesi silinsin mi?",
+      "deleteBody": "\"{{name}}\" profilinden kaldırılacak. İçindeki şarkılar ve gönderiler Riftn'de kalır.",
       "added": "Eklendi",
       "add": "Ekle"
     }
