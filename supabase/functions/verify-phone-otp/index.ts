@@ -126,9 +126,17 @@ serve(async (req) => {
   // An account that already has its own email (Google, Apple, email sign-up)
   // keeps it, and keeps its password: sign it in with a one-time link for that
   // email instead of rewriting either.
+  let needsPlaceholder = false;
   if (existingUserId) {
     const { data: existing } = await supabaseAdmin.auth.admin.getUserById(existingUserId);
-    const ownEmail = existing?.user?.email;
+    if (!existing?.user || existing.user.id !== existingUserId) {
+      return errorResponse("Sign-in failed. Please try again.");
+    }
+    const ownEmail = existing.user.email;
+    needsPlaceholder = !ownEmail;
+    if (ownEmail?.endsWith("@phone.dehub.internal") && ownEmail !== syntheticEmail) {
+      return errorResponse("Sign-in failed. Please try again.");
+    }
     if (ownEmail && !ownEmail.endsWith("@phone.dehub.internal")) {
       const { data: link, error: linkError } = await supabaseAdmin.auth.admin.generateLink({
         type: "magiclink",
@@ -146,7 +154,7 @@ serve(async (req) => {
         token_hash: tokenHash,
         type: "magiclink",
       });
-      if (verifyError || !linked?.session) {
+      if (verifyError || !linked?.session || linked.session.user.id !== existingUserId) {
         console.error("verify-phone-otp: link sign-in failed", verifyError);
         return errorResponse("Sign-in failed. Please try again.");
       }
@@ -160,9 +168,9 @@ serve(async (req) => {
 
   if (existingUserId) {
     const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(existingUserId, {
+      // Only older phone identities with no mailbox need one assigned.
       password: oneShotPassword,
-      email: syntheticEmail,
-      email_confirm: true,
+      ...(needsPlaceholder ? { email: syntheticEmail, email_confirm: true } : {}),
     });
     if (updateError) {
       console.error("verify-phone-otp: updateUserById failed", updateError);
