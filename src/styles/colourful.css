@@ -51,7 +51,7 @@
    white name: one colour per group, never a mix inside a page. */
 :root[data-colourful] [data-menu-page='main'],
 :root[data-colourful] [data-menu-folder='main'],
-:root[data-colourful] [data-cf-group='main'] { --cf-t1: #2b3d5a; --cf-t2: #111a2b; --cf-rim: 150 180 225; }
+:root[data-colourful] [data-cf-group='main'] { --cf-t1: #3d4fb0; --cf-t2: #1b2066; --cf-rim: 165 178 255; }
 :root[data-colourful] [data-menu-page='create'],
 :root[data-colourful] [data-menu-folder='create'],
 :root[data-colourful] [data-cf-group='create'] { --cf-t1: #8b3dff; --cf-t2: #4a14a6; --cf-rim: 205 160 255; }
@@ -71,7 +71,7 @@
   border: 1px solid rgb(var(--cf-rim, 255 255 255) / 0.45) !important;
   background:
     radial-gradient(130% 60% at 50% 0%, rgb(255 255 255 / 0.2), transparent 60%),
-    linear-gradient(180deg, var(--cf-t1, #2b3d5a), var(--cf-t2, #111a2b)) !important;
+    linear-gradient(180deg, var(--cf-t1, #3d4fb0), var(--cf-t2, #1b2066)) !important;
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.35),
     inset 0 -3px 8px rgb(0 0 0 / 0.35),
@@ -171,7 +171,7 @@
   border: 1px solid rgb(var(--cf-rim, 255 255 255) / 0.7);
   background:
     radial-gradient(120% 80% at 50% 0%, rgb(255 255 255 / 0.18), transparent 60%),
-    linear-gradient(180deg, var(--cf-t1, #2b3d5a), var(--cf-t2, #111a2b));
+    linear-gradient(180deg, var(--cf-t1, #3d4fb0), var(--cf-t2, #1b2066));
   box-shadow: 0 0 16px rgb(var(--cf-rim, 255 255 255) / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.3);
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
 }
@@ -389,3 +389,155 @@
   border-color: transparent !important;
   background: linear-gradient(90deg, #6a5cff, #8f3fd9) !important;
 }
+
+/* =====================================================================
+   Colourful page paint: no black page and no grey panels. A midnight
+   indigo page lit with violet, pink and blue glows; every panel is indigo
+   glass with a violet-to-blue rim; greys become lavender; primary buttons
+   are the violet gradient. (Same approach as system-light.css: System's
+   layout, this palette on top. :not(#_) runs are specificity only.)
+   ===================================================================== */
+html[data-colourful] {
+  --cf-page: #110d33;
+  --cf-panel: rgb(24 19 58 / 0.72);
+  --cf-panel-solid: #15123a;
+  --cf-panel-2: rgb(39 31 92 / 0.6);
+  --cf-line: rgb(167 139 250 / 0.22);
+  --cf-line-strong: rgb(167 139 250 / 0.4);
+  --cf-wash: rgb(139 92 255 / 0.12);
+  --cf-ink-2: #c4bdf0;
+  --cf-ink-3: #9a92d1;
+  --cf-violet: linear-gradient(90deg, #6a5cff, #8b3dff 55%, #c13fd9);
+  --cf-rim: linear-gradient(135deg, rgb(139 92 255 / 0.75), rgb(74 168 255 / 0.45) 50%, rgb(255 79 163 / 0.55));
+  --background: 246 52% 6%;
+  --card: 247 50% 15%;
+  --popover: 247 50% 12%;
+  --muted: 250 40% 20%;
+  --muted-foreground: 250 50% 84%;
+  --secondary: 250 40% 20%;
+  --accent: 258 60% 30%;
+  --border: 255 60% 70% / 0.22;
+  --input: 255 60% 70% / 0.25;
+  --primary: 262 100% 66%;
+  --primary-foreground: 0 0% 100%;
+  --ring: 262 100% 66%;
+  --hairline: var(--cf-line);
+  --hairline-strong: var(--cf-line-strong);
+  --immersive-hairline: var(--cf-line);
+  --float-glass: rgb(24 19 58 / 0.86);
+  background-color: var(--cf-page) !important;
+}
+html[data-colourful] body {
+  background:
+    radial-gradient(60vw 50vh at 8% -5%, rgb(139 92 255 / 0.28), transparent 70%),
+    radial-gradient(55vw 45vh at 100% 10%, rgb(74 168 255 / 0.18), transparent 70%),
+    radial-gradient(70vw 55vh at 50% 110%, rgb(255 79 163 / 0.18), transparent 70%),
+    radial-gradient(50vw 40vh at 50% 45%, rgb(106 92 255 / 0.12), transparent 75%),
+    linear-gradient(180deg, #15103d, #100c30 55%, #1a0f3c) !important;
+  background-attachment: fixed !important;
+}
+html[data-colourful] body::after { display: none !important; }
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(#root, #app-root, main, #app-root > div:not([data-bottom-nav]), main > div) {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Black and near-black blocks inside the app become indigo glass. */
+html[data-colourful] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) :is(.bg-black, .bg-zinc-950, .bg-zinc-900, .bg-background, .bg-card, .bg-popover, [class*="bg-black/"], [class*="bg-zinc-900/"], [class*="bg-zinc-950/"]):not([data-media-full]):not([data-media-full] *):not([data-feed-video-frame]):not([data-feed-video-frame] *):not(video):not(img):not([data-keep-dark]):not([data-keep-dark] *):not([data-menu-tile]):not([data-stage-card]) {
+  background-color: var(--cf-panel) !important;
+}
+html[data-colourful] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) :is(.bg-zinc-800, .bg-zinc-700, .bg-muted, .bg-secondary, [class*="bg-zinc-800/"]):not([data-keep-dark]):not([data-keep-dark] *):not([data-menu-tile]) {
+  background-color: var(--cf-panel-2) !important;
+}
+/* Grey washes, lines and text turn violet and lavender. */
+html[data-colourful] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) :is([class^="bg-white/"], [class*=" bg-white/"]):not([data-on-media]):not([data-on-media] *):not([data-menu-tile]):not([data-menu-tile] *) {
+  background-color: var(--cf-wash) !important;
+}
+html[data-colourful] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) :is([class*="border-white/"], [class*="border-zinc-"], .border-border, [class*="border-foreground/"]):not([data-menu-tile]) {
+  border-color: var(--cf-line) !important;
+}
+html[data-colourful] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) :is(.text-muted-foreground, .text-zinc-400, .text-zinc-500, .text-zinc-600, [class*="text-white/5"], [class*="text-white/6"], [class*="text-white/4"]):not([data-keep-dark] *) {
+  color: var(--cf-ink-2) !important;
+}
+html[data-colourful] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) :is(.text-foreground, .text-zinc-300, .text-zinc-200, .text-zinc-100) {
+  color: #fff !important;
+}
+
+/* Every panel (bentos, side panel, feed cards, drawers): indigo glass with a lit rim. */
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-page-bento], [data-side-panel], [data-feed-item], [data-sidebar-glass-surface]):not([data-stage-card]):not([data-feed-nav]):not([data-keep-dark]) {
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(180deg, rgb(38 30 92 / 0.78), rgb(24 18 64 / 0.84)) padding-box,
+    var(--cf-rim) border-box !important;
+  box-shadow: 0 10px 30px rgb(10 6 40 / 0.55), 0 0 24px rgb(139 92 255 / 0.12) !important;
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sidebar-glass-backdrop] { display: none !important; }
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-vaul-drawer], [role="dialog"], [data-radix-popper-content-wrapper] > *):not([data-keep-dark]) {
+  background-color: var(--float-glass) !important;
+  border-color: var(--cf-line-strong) !important;
+  backdrop-filter: blur(24px) saturate(1.5) !important;
+}
+
+/* Pills and bars (feed tabs, bottom dock, search fields). */
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-feed-nav], [data-bottom-nav] > nav, [data-search-surface]:not([data-menu-tabs])) {
+  background: rgb(30 24 74 / 0.7) !important;
+  border: 1px solid var(--cf-line-strong) !important;
+  box-shadow: 0 8px 24px rgb(10 6 40 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.08) !important;
+  backdrop-filter: blur(20px) saturate(1.5) !important;
+}
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-feed-nav], [data-bottom-nav] > nav, [data-desktop-nav-list]) :is([data-glass-indicator], [data-sidebar-active-indicator]),
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-feed-nav] [data-feed-tab-btn][data-active="true"] {
+  background: linear-gradient(160deg, rgb(139 92 255 / 0.55), rgb(74 168 255 / 0.3)) !important;
+  border-color: rgb(196 170 255 / 0.6) !important;
+  box-shadow: 0 0 16px rgb(139 92 255 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.25) !important;
+}
+
+/* Primary buttons: the violet gradient instead of white. */
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(.bg-white, .bg-primary, [data-kit-button]:not([data-variant]), [data-kit-button][data-variant="primary"]):is(button, a):not([data-keep-dark]):not([data-menu-tile]) {
+  background: var(--cf-violet) !important;
+  color: #fff !important;
+  border-color: transparent !important;
+  box-shadow: 0 6px 20px rgb(106 92 255 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.25) !important;
+}
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(.bg-white, .bg-primary):is(button, a) :is(svg, span) { color: #fff !important; }
+/* The rail's Create / Log in button and every primary call to action. */
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-primary-cta], [data-nav-create]):not([data-menu-tile]) {
+  background: var(--cf-violet) !important;
+  color: #fff !important;
+  border-color: rgb(214 190 255 / 0.5) !important;
+  box-shadow: 0 6px 22px rgb(139 61 255 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.3) !important;
+}
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-primary-cta], [data-nav-create]) :is(svg, span, div) { color: #fff !important; }
+/* Active chips (page tabs, filters): violet glow instead of a white pill. */
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-kit-chip], [data-chip], [role="tab"])[data-active]:not([data-active="false"]):not([data-menu-tile]),
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-kit-chip], [data-chip], [role="tab"])[aria-selected="true"]:not([data-menu-tile]) {
+  background: linear-gradient(160deg, rgb(139 92 255 / 0.85), rgb(193 63 217 / 0.7)) !important;
+  color: #fff !important;
+  border-color: rgb(214 190 255 / 0.55) !important;
+  box-shadow: 0 0 18px rgb(139 92 255 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.25) !important;
+}
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-kit-chip], [data-chip], [role="tab"])[data-active]:not([data-active="false"]) * { color: #fff !important; }
+/* Inactive chips: indigo glass, not grey. */
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-kit-chip]:not([data-active]) {
+  background: rgb(39 31 92 / 0.55) !important;
+  border-color: var(--cf-line) !important;
+  color: var(--cf-ink-2) !important;
+}
+/* Fades and sticky headers that paint black over the page. */
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-feed-nav-outer], [data-kit-island-outer], [data-desktop-nav-list], [data-side-panel] > div) {
+  --tw-gradient-from: transparent !important;
+  --tw-gradient-to: transparent !important;
+  --tw-gradient-stops: transparent, transparent !important;
+}
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-feed-nav-outer], [data-kit-island-outer])::before,
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-feed-nav-outer], [data-kit-island-outer])::after { background: none !important; }
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-cf-rail] [data-menu-edit-actions],
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-cf-rail] [data-menu-move] { display: none !important; }
+/* Search fields: keep the magnifier and clear icons above the lit field. */
+html[data-colourful]:not(#_):not(#_):not(#_) :has(> input[data-search-surface]) > :is(svg, button, span) { z-index: 2 !important; }
+/* System's black scroll fade and silver rim are not part of this look. */
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sidebar-fade] { display: none !important; }
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-side-panel], [data-sidebar-glass-surface], [data-page-bento])::after { background: none !important; }
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-feed-nav-outer], [data-kit-island-outer]) { background-color: transparent !important; }
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-feed-nav]::after { background: none !important; }
