@@ -308,12 +308,12 @@ function FavoritesPage({ group, groups, columns, gridProps }: {
           </div>
         )}
         <DialogContent aria-describedby={undefined} className="z-[112]" overlayClassName="z-[111]">
-          <DialogTitle>{t('nav.favoritesEdit', 'Edit favorites')}</DialogTitle>
+          <DialogTitle className="text-zinc-100">{t('nav.favoritesEdit', 'Edit favorites')}</DialogTitle>
           <div className="grid max-h-[60dvh] gap-3 overflow-y-auto">
             {groups.filter((g) => g.id !== 'favorites').map((g) => (
               <div key={g.id} className="grid gap-1">
                 <h3 className="text-sm font-semibold text-muted-foreground">{t(g.labelKey, g.fallback)}</h3>
-                {g.items.map((item) => {
+                {[...g.items, ...(g.extras ?? [])].map((item) => {
                   const id = navItemId(item);
                   const on = favoriteIds.includes(id);
                   const key = menuIconKey(item, themeChoice);
@@ -324,7 +324,7 @@ function FavoritesPage({ group, groups, columns, gridProps }: {
                       aria-pressed={on}
                       data-menu-favorite-toggle={id}
                       onClick={() => toggle(id)}
-                      className="flex items-center gap-3 rounded-lg px-2 py-2 text-left text-sm text-foreground transition-colors hover:bg-white/10"
+                      className="flex items-center gap-3 rounded-lg px-2 py-2 text-left text-sm text-zinc-100 transition-colors hover:bg-white/10"
                     >
                       {key
                         ? <ThemedIcon icon={key} alt="" className="h-7 w-7 shrink-0 object-contain" loading="lazy" decoding="async" />
@@ -334,7 +334,7 @@ function FavoritesPage({ group, groups, columns, gridProps }: {
                         aria-hidden="true"
                         className={cn(
                           'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-base font-bold',
-                          on ? 'bg-primary text-primary-foreground' : 'border border-white/20 text-foreground',
+                          on ? 'bg-primary text-primary-foreground' : 'border border-white/20 text-zinc-100',
                         )}
                       >
                         {on ? '✓' : '+'}

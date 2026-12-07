@@ -27,7 +27,7 @@ import type { NavItem } from '@/types/app.types';
 import { SidebarNavItem, NAV_LABEL_KEYS } from './SidebarNavItem';
 import { filterNavItems, exploreSearchHref } from './nav-search';
 import { navItemId } from './nav-item-id';
-import { defaultMenuGroupOf } from './menu-groups';
+import { defaultMenuGroupOf, MENU_OFF_BY_DEFAULT } from './menu-groups';
 import { applyNavOrder } from '@/lib/nav-order';
 import { useNavOrderEditor, useRailHidden } from '@/hooks/use-nav-order';
 import { useDragReorder } from '@/hooks/use-drag-reorder';
@@ -410,10 +410,17 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
     const home = railItems.find((item) => item.path === '/app');
     return home ? navItemId(home) : '';
   }, [railItems]);
-  const hiddenRailSet = useMemo(
-    () => new Set(railHidden.filter((id) => id !== homeRailId)),
-    [railHidden, homeRailId],
+  // Off-by-default pages (menu-groups MENU_OFF_BY_DEFAULT, e.g. NFT Market)
+  // start under More. Ticking one on is saved as `!id`, so it stays shown.
+  const offByDefaultRailIds = useMemo(
+    () => railItems.filter((item) => MENU_OFF_BY_DEFAULT.has(item.label)).map(navItemId),
+    [railItems],
   );
+  const hiddenRailSet = useMemo(() => {
+    const set = new Set(railHidden.filter((id) => id !== homeRailId && !id.startsWith('!')));
+    for (const id of offByDefaultRailIds) if (!railHidden.includes(`!${id}`)) set.add(id);
+    return set;
+  }, [railHidden, homeRailId, offByDefaultRailIds]);
   const [railEditing, setRailEditing] = useState(false);
   const [railMoreOpen, setRailMoreOpen] = useState(false);
   // Ticks only make sense with labels to tick, so Edit ends when the rail folds.
@@ -423,17 +430,30 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
     () => (railSplitHidden ? visibleRailItems.filter((item) => !hiddenRailSet.has(navItemId(item))) : visibleRailItems),
     [railSplitHidden, visibleRailItems, hiddenRailSet],
   );
+  // More holds only what the person hid. Off-by-default rows they never
+  // turned on stay out of the rail (Edit menu and search still list them).
   const moreRailItems = useMemo(
-    () => (railSplitHidden ? visibleRailItems.filter((item) => hiddenRailSet.has(navItemId(item))) : []),
-    [railSplitHidden, visibleRailItems, hiddenRailSet],
+    () => (railSplitHidden
+      ? visibleRailItems.filter((item) => {
+        const id = navItemId(item);
+        return hiddenRailSet.has(id) && !offByDefaultRailIds.includes(id);
+      })
+      : []),
+    [railSplitHidden, visibleRailItems, hiddenRailSet, offByDefaultRailIds],
   );
   const toggleRailHidden = useCallback((id: string) => {
     if (id === homeRailId) return;
-    const next = hiddenRailSet.has(id)
+    const hidden = hiddenRailSet.has(id)
       ? [...hiddenRailSet].filter((hiddenId) => hiddenId !== id)
       : [...hiddenRailSet, id];
-    setRailHidden(next);
-  }, [homeRailId, hiddenRailSet, setRailHidden]);
+    // Saved: hidden rows that are normally shown, plus `!id` for each
+    // off-by-default row the person turned on.
+    const offByDefault = new Set(offByDefaultRailIds);
+    setRailHidden([
+      ...hidden.filter((hiddenId) => !offByDefault.has(hiddenId)),
+      ...offByDefaultRailIds.filter((offId) => !hidden.includes(offId)).map((offId) => `!${offId}`),
+    ]);
+  }, [homeRailId, hiddenRailSet, setRailHidden, offByDefaultRailIds]);
 
   const railIds = useMemo(() => mainRailItems.map(navItemId), [mainRailItems]);
   const onRailCommit = useCallback((next: string[]) => saveRailOrder(next), [saveRailOrder]);
@@ -963,7 +983,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
                 >
                   {t('nav.railEdit', { defaultValue: 'Edit menu' })}
                 </button>
-                {(railCustomised || hiddenRailSet.size > 0) && (
+                {(railCustomised || railHidden.length > 0) && (
                   <button
                     type="button"
                     data-rail-reorder-reset
