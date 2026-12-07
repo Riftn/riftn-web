@@ -1,5 +1,5 @@
 {
-  "version": "f7376a8595c8790c",
+  "version": "ea37f2e6c8ddd754",
   "routes": {
     "/": [
       "ar",
@@ -1891,6 +1891,13 @@
       "tr"
     ],
     "/music/binary-metal": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/nftmarket": [
       "ar",
       "es",
       "fr",

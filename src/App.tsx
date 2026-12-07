@@ -222,6 +222,7 @@ const StoryPermalinkPage = React.lazy(() => import("./pages/app/StoryPermalinkPa
 const FilterPage = React.lazy(() => import("./pages/app/FilterPage"));
 const FiltersPage = React.lazy(() => import("./pages/app/FiltersPage"));
 const DebatesPage = React.lazy(() => import("./pages/app/DebatesPage"));
+const NftMarketProPage = React.lazy(() => import("./pages/app/NftMarketProPage"));
 const PostReactionsPage = React.lazy(() => import("./pages/app/PostReactionsPage"));
 // lazyWithRetry, so that once the page's code is in hand (main.tsx waits a
 // moment for it on a post link) the post is part of the first render instead
@@ -984,6 +985,7 @@ function AppContent() {
               <Route path="filter/:id" element={<Suspense fallback={<PageLoader />}><FilterPage /></Suspense>} />
               <Route path="filters" element={<Suspense fallback={<PageLoader />}><FiltersPage /></Suspense>} />
               <Route path="debates" element={<Suspense fallback={<PageLoader />}><DebatesPage /></Suspense>} />
+              <Route path="nftmarket" element={<Suspense fallback={<PageLoader />}><NftMarketProPage /></Suspense>} />
               <Route path="post/:postId/info" element={<Suspense fallback={<PageLoader />}><PostInfoPage /></Suspense>} />
               <Route path="post/:postId/duets" element={<Suspense fallback={<PageLoader />}><DuetsPage /></Suspense>} />
               <Route path="post/:postId/reactions" element={<Suspense fallback={<PageLoader />}><PostReactionsPage /></Suspense>} />
@@ -1065,6 +1067,7 @@ function AppContent() {
             <Route path="/filter/:id" element={<Suspense fallback={<PageLoader />}><FilterPage /></Suspense>} />
             <Route path="/filters" element={<Suspense fallback={<PageLoader />}><FiltersPage /></Suspense>} />
             <Route path="/debates" element={<Suspense fallback={<PageLoader />}><DebatesPage /></Suspense>} />
+            <Route path="/nftmarket" element={<Suspense fallback={<PageLoader />}><NftMarketProPage /></Suspense>} />
             <Route path="/post/:postId" element={<Suspense fallback={<PageLoader />}><SinglePostPage /></Suspense>} />
             <Route path="/post/:postId/info" element={<Suspense fallback={<PageLoader />}><PostInfoPage /></Suspense>} />
             <Route path="/post/:postId/reactions" element={<Suspense fallback={<PageLoader />}><PostReactionsPage /></Suspense>} />
