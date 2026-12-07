@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compose and track Telegram broadcasts for your subscriber community.">
+  <title>Relayboard · Telegram Broadcasts</title>
+  <link rel="stylesheet" href="/bots/style.css">
+  <script defer src="/bots/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="top">
+      <a class="brand" href="/bots">Relayboard<span> / </span><small>Telegram broadcasts</small></a>
+      <span class="connection" id="connection">Demo mode</span>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <div>
+        <h1>Broadcasts</h1>
+        <p>Try broadcast scheduling and delivery tracking with a sample Telegram audience.</p>
+      </div>
+      <div class="invite">
+        <a id="bot-link" class="button secondary" target="_blank" rel="noopener noreferrer" hidden>Open subscription link</a>
+      </div>
+    </div>
+    <div class="metrics" aria-label="Audience and campaign activity">
+      <div><span>Active subscribers</span><strong id="active">—</strong></div>
+      <div><span>Campaigns in progress</span><strong id="pending">—</strong></div>
+      <div><span id="sent-label">Messages delivered</span><strong id="sent">—</strong></div>
+    </div>
+    <div class="workspace">
+      <section class="panel composer" aria-labelledby="composer-title">
+        <h2 id="composer-title">New broadcast</h2>
+        <form id="compose">
+          <label for="title">Campaign name</label>
+          <input id="title" maxlength="80" placeholder="Community update" required>
+          <div class="label-row"><label for="body">Message</label><span id="length">0 / 4,070</span></div>
+          <textarea id="body" rows="5" placeholder="Write your Telegram announcement…" required></textarea>
+          <div class="schedule">
+            <label class="check"><input type="checkbox" id="schedule"> Schedule for later</label>
+            <div id="schedule-field" hidden>
+              <label for="run-at">Send time in your local timezone</label>
+              <input type="datetime-local" id="run-at" disabled>
+            </div>
+          </div>
+          <div class="form-actions"><span id="audience-note"></span><button class="primary" type="submit" id="submit" disabled>Review broadcast</button></div>
+        </form>
+      </section>
+      <section class="panel preview" aria-labelledby="preview-title">
+        <h2 id="preview-title">Telegram preview</h2>
+        <div class="messenger">
+          <div class="message-header"><span class="avatar" aria-hidden="true">R</span><div><strong id="bot-name">Your bot</strong><small>bot</small></div></div>
+          <div class="chat">
+            <div class="bubble"><div id="preview-body">Your message will appear here.</div><small>Send /stop to unsubscribe.</small></div>
+          </div>
+        </div>
+        <p class="hint">This demo simulates scheduled delivery while you use the dashboard.</p>
+      </section>
+    </div>
+    <section class="panel records" aria-label="Campaign and subscriber records">
+      <div class="tabs" role="tablist" aria-label="Records">
+        <button id="campaign-tab" role="tab" aria-selected="true" aria-controls="campaign-panel">Campaign history</button>
+        <button id="subscriber-tab" role="tab" aria-selected="false" aria-controls="subscriber-panel" tabindex="-1">Subscribers</button>
+      </div>
+      <div id="campaign-panel" role="tabpanel" aria-labelledby="campaign-tab" tabindex="0">
+        <div id="campaigns" class="list"></div>
+      </div>
+      <div id="subscriber-panel" role="tabpanel" aria-labelledby="subscriber-tab" tabindex="0" hidden>
+        <div id="subscribers" class="list"></div>
+      </div>
+    </section>
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
+  <dialog id="review">
+    <h2>Review broadcast</h2>
+    <p id="confirmation"></p>
+    <div class="dialog-actions">
+      <button id="back" class="secondary">Back</button>
+      <button id="confirm" class="primary">Queue broadcast</button>
+    </div>
+  </dialog>
+</body>
+</html>

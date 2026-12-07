@@ -1,4 +1,5 @@
 import { serveLocaleAsset } from './server/locale-assets.js';
+import { serveBroadcastDashboard } from './server/broadcast-dashboard.mjs';
 import { localizePublicChrome, localizeStructuredData } from './server/public-page-locales.js';
 import { handleWorkReceipt } from './server/work-receipts.ts';
 import { handleEditorPresence } from './server/editor-presence.ts';
@@ -7156,6 +7157,8 @@ async function handleRequest(request, env, ctx) {
   request = canonicalOriginRequest(request);
   const url = new URL(request.url);
   const pathname = url.pathname;
+  const broadcastDashboard = await serveBroadcastDashboard(request, env, url);
+  if (broadcastDashboard) return broadcastDashboard;
   const handoff = handleDomainHandoff(url);
   if (handoff) return handoff;
   // Video and audio files need byte ranges or Safari will not play them.
