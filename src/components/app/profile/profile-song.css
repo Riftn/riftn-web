@@ -5,8 +5,8 @@
   flex-direction: column;
   width: 100%;
   max-width: 420px;
-  margin-top: 12px;
-  border-radius: 14px;
+  margin-top: 10px;
+  border-radius: 12px;
   overflow: hidden;
   text-align: left;
   background: var(--kit-chip-bg);
@@ -15,9 +15,9 @@
 [data-profile-song] .ps-main {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
-  padding: 8px 8px 2px;
+  padding: 6px 6px 6px 12px;
   text-align: left;
   color: inherit;
   transition: transform 160ms ease;
@@ -34,8 +34,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 22px;
-  padding: 0 10px;
+  height: 26px;
+  padding: 0 10px 4px;
 }
 [data-profile-song] .ps-scrub input {
   flex: 1;
@@ -118,10 +118,10 @@ html:not(#_):not(#_):not(#_) [data-profile-song] .ps-scrub input[type='range']:i
   background: var(--kit-square-bg);
 }
 [data-profile-song] .ps-btn {
-  width: 34px;
-  height: 34px;
+  width: 26px;
+  height: 26px;
   flex: none;
-  border-radius: 10px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;

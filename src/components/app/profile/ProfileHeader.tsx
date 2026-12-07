@@ -1,6 +1,7 @@
 import { ProfileFollowButton } from './ProfileFollowButton';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { Star, EllipsisVertical, Loader2, Mail } from "lucide-react";
+import { JoinedInfo } from "./JoinedInfo";
 import { readContactEmail } from "@/lib/account-type";
 import Pencil from "@/components/ui/cut-icons/edit";
 import Copy from "@/components/ui/cut-icons/copy";
@@ -607,7 +608,7 @@ export function ProfileHeader({
           )}
           
           <div className="flex items-center gap-2 mt-3 text-zinc-500 text-sm">
-            <span>{t('profile.joined')} {profile.joinedDate}</span>
+            <JoinedInfo date={profile.joinedDate} />
             {hasTranslatableText(profile.bio) && !isViewingOwnProfile && (
               <BioTranslateButton
                 bio={profile.bio}
