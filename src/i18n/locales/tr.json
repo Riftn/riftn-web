@@ -22140,7 +22140,6 @@
     "followFailed": "Takip edilemedi. Tekrar dene."
   },
   "appTokens": {
-    "about": "Jetonların Riftn içinde durur. Göndermek, bahşiş vermek ve harcamak anında ve ücretsizdir.",
     "sendAbout": "Başka bir Riftn hesabına jeton gönderir. Anında ve ücretsiz.",
     "reviewTransfer": "Transferi incele",
     "transferComplete": "Transfer tamamlandı",
