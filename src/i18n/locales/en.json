@@ -22102,7 +22102,6 @@
     "followFailed": "Could not follow. Try again."
   },
   "appTokens": {
-    "about": "Your tokens live inside Riftn. Sending, tipping and spending are instant and free.",
     "sendAbout": "Sends tokens to another Riftn account. Instant and free.",
     "reviewTransfer": "Review transfer",
     "transferComplete": "Transfer complete",

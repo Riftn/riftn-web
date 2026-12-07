@@ -22128,7 +22128,6 @@
     "followFailed": "No se pudo seguir. Inténtalo de nuevo."
   },
   "appTokens": {
-    "about": "Tus tokens viven dentro de Riftn. Enviar, dar propinas y gastar es instantáneo y gratis.",
     "sendAbout": "Envía tokens a otra cuenta de Riftn. Instantáneo y gratis.",
     "reviewTransfer": "Revisar transferencia",
     "transferComplete": "Transferencia completada",
