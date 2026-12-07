@@ -1,0 +1,223 @@
+/**
+ * The money, ownership, legal and moderation rules the assistant may state.
+ * ========================================================================
+ *
+ * Every line here was checked against the code that runs it. Anything not in
+ * this list is, for the assistant, unknown: on the Requests board it says the
+ * team will answer and leaves the question for a person.
+ *
+ * Why a list and not a prompt rule: a rule that says "don't invent payout
+ * policy" still leaves the model a question it wants to answer and nothing
+ * true to answer it with, so it fills the gap. Give it the true answer, name
+ * what does not exist, and check what it wrote before posting it.
+ *
+ * When a rule changes in the code, change it here in the same pull request.
+ */
+
+export const CHECKED_PLATFORM_RULES = `
+## CHECKED RULES: MONEY, OWNERSHIP, MODERATION
+These are the only money, ownership, legal and moderation facts you know. Each one is true today.
+
+Fractions
+- A creator can mint a post and sell fractions of it. A post has 1,000 fractions by default.
+- Each fraction is a real on-chain token (ERC-1155, the standard type for editions) held in the owner's wallet. That is the proof of ownership.
+- Fractions can be sent, gifted or sold anywhere that supports that token type, OpenSea included. Riftn watches every transfer of its collection on-chain, so a new owner is picked up automatically, wherever the sale happened.
+- If you hold fractions of a post, you earn from that post for as long as you hold them.
+- Whenever the post earns in-app tokens (tips today), that earning is split straight away between everyone holding fractions at that moment: each holder gets the earning times the fractions they hold, divided by the post's total fractions. The share is sent from the creator's balance to the holder's balance.
+- There is nothing to claim and no snapshot: whoever holds the fractions when the post earns gets that share. The old holder keeps what was already paid; a new holder gets everything after the transfer.
+- Each share is recorded once with its own key, so it can never be paid twice. If the creator's balance is short when the post earns, the share stays owed and is retried every 5 minutes until it is paid.
+- Splitting started on 7 December 2026 at 20:00 UTC. Earnings before then were not split.
+- Tips sent directly wallet to wallet on-chain are not split. Only in-app token earnings are.
+- There are no ads running on Riftn yet, so no ad money is paid to anyone yet. When ads start, a post's ad earnings will be split with its fraction holders the same way, automatically.
+- A creator cannot delete a post, or let it self-destruct, while anyone else holds fractions of it.
+
+Fees
+- Riftn takes 0% of a tip. The person tipped gets all of it.
+
+Duplicate posts
+- The only duplicate check today stops the same creator accidentally posting the same file twice within 5 minutes.
+- There is no check across different accounts, no content fingerprinting, and no duplicate or copyright dispute process.
+
+Not decided, so never describe them (the team answers these):
+- What happens to fractions or earnings after a takedown, copyright claim, suspension, ban or fraudulent mint.
+- Refunds, escrow, a treasury, insurance, buyer protection beyond the delete lock, arbitration or appeals.
+- Anything about legal rights, copyright ownership, taxes, or how a moderation decision is made about a person or post.
+- Fees on anything other than tips, and any payout or reward rate not written above.
+- Dates for anything not live yet.
+`;
+
+/**
+ * Does this message ask about money, ownership, legal or moderation rules?
+ *
+ * Deliberately wide: a false hit costs one extra check that hands ordinary
+ * questions back to the normal reply. A miss lets the model answer a money
+ * question from nothing.
+ */
+const RULE_TOPIC_PATTERNS: RegExp[] = [
+  // English
+  /\b(pay(s|ing|ment|ments|out|outs|ed)?|paid|earn(s|ing|ings|ed)?|revenue|income|royalt\w*|profit\w*|money|fees?|commission|tips?|tipp(ed|ing)|refund\w*|escrow|treasury|withdraw\w*|cash ?out|balance|price|cost)\b/i,
+  /\b(fraction\w*|nfts?|mint(s|ed|ing)?|holders?|ownership|own(s|ed)? (a|the|my|this)|resell|resale|re-?sold|opensea|transfer(s|red)?|gift(ed)?|on-?chain|contract|tokens?|\$?rift|dhb|wallet)\b/i,
+  /\b(legal|lawyer|law|lawsuit|copyright|infring\w*|dmca|licen[cs]\w*|rights|tax(es)?|kyc|gdpr|terms of service)\b/i,
+  /\b(take ?down|removal|removed|suspen\w*|ban(s|ned)?|moderat\w*|fraud\w*|scam\w*|dispute\w*|duplicate\w*|stolen|steal\w*|plagiar\w*|re-?upload\w*|appeal\w*)\b/i,
+  // Dutch, Turkish, Spanish, French, German, Arabic (the board's other languages)
+  /(betaling|uitbetal|verdien|inkomsten|vergoeding|kosten|terugbetal|fooi|eigendom|eigenaar|fractie|auteursrecht|juridisch|belasting|schorsing|verbann|oplichting)/i,
+  /(ödeme|para |kazanç|gelir|ücret|komisyon|iade|bahşiş|sahiplik|hisse|telif|hukuk|vergi|yasakla|askıya|dolandırıc|kopya)/i,
+  /(pago|dinero|ganancia|ingreso|comisi[oó]n|reembolso|propina|propiedad|fracci[oó]n|derechos de autor|impuesto|suspensi[oó]n|fraude|estafa)/i,
+  /(paiement|argent|gains?|revenu|frais|rembourse|pourboire|propri[ée]t[ée]|droit d'auteur|imp[ôo]t|suspension|fraude|arnaque)/i,
+  /(zahlung|auszahl|einnahmen|gebühr|rückerstatt|trinkgeld|eigentum|urheberrecht|steuer|sperre|betrug)/i,
+  /(دفع|أرباح|ربح|رسوم|استرداد|ملكية|حقوق|ضريبة|حظر|احتيال|إكرامية)/,
+];
+
+export function isRuleQuestion(text: string): boolean {
+  const t = (text || '').normalize('NFKC');
+  return RULE_TOPIC_PATTERNS.some((re) => re.test(t));
+}
+
+/**
+ * Words that only appear in a reply when it is describing a mechanism Riftn
+ * does not have. A hit that is negated ("there is no escrow") is fine.
+ */
+const INVENTED_MECHANISMS: RegExp[] = [
+  /escrow/i,
+  /treasur(y|ies)/i,
+  /perceptual/i,
+  /fingerprint(ing)?/i,
+  /content (hash|identity system)/i,
+  /snapshot/i,
+  /\bclaim (window|period|page|button|your|their|the|it|them|earnings|payouts?|rewards?|shares?)|claimable|unclaimed/i,
+  /refund/i,
+  /insurance/i,
+  /arbitrat/i,
+  /dispute (resolution|process|system)/i,
+  /redistribut/i,
+  /(funds?|payments?|payouts?|earnings?) (will be |are |get )?(frozen|held|paused|locked)/i,
+  /guarantee/i,
+  /slash(ed|ing)/i,
+  /legal team|our lawyers/i,
+  /(contract|technical) specs?|finaliz(ing|e) the|actively designing|we('| a)re designing|drafting the/i,
+  // Same ideas in the board's other languages
+  /emanet|hazine|iade|parmak izi/i,
+  /derdengeld|schatkist|terugbetaling|vingerafdruk/i,
+  /dep[oó]sito en garant[ií]a|tesorer[ií]a|reembolso|huella digital/i,
+  /s[ée]questre|tr[ée]sorerie|remboursement|empreinte/i,
+  /treuhand|rückerstattung|fingerabdruck/i,
+];
+
+const NEGATION = /\b(no|not|n't|never|without|none|nor|geen|niet|nooit|yok|değil|yoktur|sin|ni|pas|aucun|kein|keine|nicht|لا|ليس)\b|n't\b/i;
+
+/** The first invented mechanism this reply describes as real, or null. */
+export function inventedClaim(reply: string): string | null {
+  const text = (reply || '').normalize('NFKC');
+  for (const re of INVENTED_MECHANISMS) {
+    const global = new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`);
+    for (const m of text.matchAll(global)) {
+      const before = text.slice(Math.max(0, (m.index ?? 0) - 40), m.index ?? 0);
+      // "there is no escrow" / "we don't hold funds in escrow" are true statements.
+      const sentenceStart = Math.max(before.lastIndexOf('.'), before.lastIndexOf('!'), before.lastIndexOf('?'));
+      const clause = sentenceStart >= 0 ? before.slice(sentenceStart + 1) : before;
+      if (NEGATION.test(clause)) continue;
+      return m[0];
+    }
+  }
+  return null;
+}
+
+/** Rough language guess for the fixed fallback reply. The model's own handoff is preferred. */
+export function guessLanguage(text: string): 'en' | 'nl' | 'tr' | 'es' | 'fr' | 'de' | 'ar' {
+  const t = ` ${(text || '').toLowerCase()} `;
+  if (/[؀-ۿ]/.test(t)) return 'ar';
+  if (/[ğışçöü]/.test(t) && /( ve | bir | bu | için | ne | mı | mi )/.test(t)) return 'tr';
+  const score = (words: string[]) => words.reduce((n, w) => n + (t.includes(` ${w} `) ? 1 : 0), 0);
+  const scores = {
+    nl: score(['de', 'het', 'een', 'en', 'ik', 'je', 'niet', 'wat', 'hoe', 'van', 'voor', 'zijn', 'wordt']),
+    es: score(['el', 'la', 'los', 'las', 'que', 'por', 'para', 'una', 'es', 'como', 'cómo', 'pero']),
+    fr: score(['le', 'la', 'les', 'des', 'est', 'une', 'pour', 'que', 'pas', 'comment', 'avec', 'je']),
+    de: score(['der', 'die', 'das', 'und', 'ist', 'nicht', 'ich', 'wie', 'mit', 'für', 'ein', 'eine']),
+    en: score(['the', 'and', 'is', 'are', 'what', 'how', 'will', 'can', 'do', 'i', 'my', 'it', 'to']),
+  };
+  const best = (Object.entries(scores) as Array<[keyof typeof scores, number]>).sort((a, b) => b[1] - a[1])[0];
+  return best[1] > scores.en ? best[0] : 'en';
+}
+
+const HANDOFF: Record<ReturnType<typeof guessLanguage>, string> = {
+  en: "Good question. This one is about the exact rules, so the team will answer it here themselves rather than me guessing.",
+  nl: 'Goede vraag. Dit gaat over de precieze regels, dus het team beantwoordt hem hier zelf in plaats van dat ik ga gokken.',
+  tr: 'Güzel soru. Bu tam kurallarla ilgili, o yüzden tahmin yürütmek yerine ekip burada kendisi yanıtlayacak.',
+  es: 'Buena pregunta. Trata de las reglas exactas, así que el equipo la responderá aquí en lugar de que yo adivine.',
+  fr: "Bonne question. Elle porte sur les règles exactes, donc l'équipe y répondra ici elle-même plutôt que de deviner.",
+  de: 'Gute Frage. Es geht um die genauen Regeln, deshalb beantwortet das Team sie hier selbst, statt dass ich rate.',
+  ar: 'سؤال جيد. يتعلق بالقواعد الدقيقة، لذلك سيجيب الفريق عليه هنا بنفسه بدلاً من التخمين.',
+};
+
+export function teamHandoffReply(question: string): string {
+  return HANDOFF[guessLanguage(question)];
+}
+
+/** Drop a leading "@handle " the model wrote; the board adds its own. */
+export function stripLeadingMentions(reply: string): string {
+  return (reply || '').replace(/^(\s*@[a-z0-9_.-]+[,:]?\s+)+/i, '').trim();
+}
+
+/** Markdown the board renders as literal characters. */
+export function plainBoardText(reply: string): string {
+  return (reply || '')
+    .replace(/\*\*(.+?)\*\*/g, '$1')
+    .replace(/__(.+?)__/g, '$1')
+    .replace(/^#{1,6}\s+/gm, '')
+    .trim();
+}
+
+/**
+ * The prompt for a rule question on the board: the checked rules and nothing
+ * else to answer from. The model also says whether the question was really a
+ * rule question, so an ordinary bug report that happens to say "tip" goes back
+ * to the normal reply.
+ */
+export function ruleAnswerPrompt(input: {
+  title?: string | null;
+  body?: string | null;
+  conversation?: string;
+  question: string;
+  maxChars: number;
+}): string {
+  return `You write one reply for Riftn's team on its public Requests board. Somebody tagged @assistant.
+
+${CHECKED_PLATFORM_RULES}
+
+## THE THREAD
+Request: "${input.title || 'untitled'}"
+${input.body ? `What was asked for: ${input.body}\n` : ''}${input.conversation ? `Said so far:\n${input.conversation}\n` : ''}
+## THE MESSAGE TO ANSWER
+${input.question}
+
+## WHAT TO DO
+1. Decide the kind. "rule" = the message asks how money, earnings, payouts, fees, fractions, NFTs, ownership, transfers, deleting posts, duplicates, copyright, legal matters or moderation WORK. "other" = anything else (a bug, a screen, a thank-you, a feature idea), even if it uses one of those words.
+2. For "rule": answer ONLY with facts from the checked rules above, in your own plain words. Every sentence you write must be backed by a line above. If any part of the message is not answered by those lines, answer the parts that are, then say in one sentence that the team will answer the rest here. If none of it is covered, only say the team will answer it here. Never describe how something will work, might work, or is being designed. Never say you passed it on to developers, and never promise an update or a date.
+3. Plain text, no markdown, no bullets. Under ${input.maxChars} characters. Do not start with an @mention. Reply in the language of the message.
+
+Return only JSON: {"kind":"rule"|"other","fully_answered":true|false,"reply":"..."}
+For "other", reply may be an empty string.`;
+}
+
+export interface RuleAnswer {
+  kind: 'rule' | 'other';
+  fullyAnswered: boolean;
+  reply: string;
+}
+
+export function parseRuleAnswer(raw: string): RuleAnswer | null {
+  const match = (raw || '').match(/\{[\s\S]*\}/);
+  if (!match) return null;
+  try {
+    const parsed = JSON.parse(match[0]);
+    const kind = parsed.kind === 'other' ? 'other' : parsed.kind === 'rule' ? 'rule' : null;
+    if (!kind) return null;
+    return {
+      kind,
+      fullyAnswered: parsed.fully_answered === true,
+      reply: typeof parsed.reply === 'string' ? parsed.reply : '',
+    };
+  } catch {
+    return null;
+  }
+}

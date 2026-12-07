@@ -1,3 +1,5 @@
+import { CHECKED_PLATFORM_RULES } from "./platform-rules.ts";
+
 /**
  * What the assistant knows about Riftn without looking anything up.
  * ================================================================
@@ -118,7 +120,7 @@ Every path below is a real page on riftn.com. When you tell someone where to go,
 
 ### The apps
 - **Android**: "Riftn" on Google Play, or the direct APK at riftn.com/apk.
-- **iPhone**: the iPhone app is going through Apple's review and is not publicly listed on the App Store yet. Until it is, iPhone users can use riftn.com in Safari (Share > Add to Home Screen makes it feel like an app). Some people test it early through TestFlight. Never promise a date. If someone tells you they already have it from the App Store, believe them — it may have just gone live.
+- **iPhone**: "Riftn" on the App Store.
 - **Computer**: riftn.com installs as a desktop app. On riftn.com/apk pick Desktop and press "Install Riftn" (Chrome and Edge), or use Settings > Appearance > "Desktop app". Safari and Firefox users get a short how-to there instead. The desktop app updates itself whenever the website does.
 - **TV**: the Riftn TV app on Android TV plays lives, replays, shorts and live chat; sign it in at riftn.com/link.
 The phone apps carry the same product as the website: feed, shorts, posting with drafts and scheduling, profiles, DMs, groups and channels, live chat, communities, notifications, wallet, staking, governance, leaderboard, stats, marketplaces, arcade, stages, TV, work, affiliate, ads, agents, Requests and this assistant. Where something really is website-only — the heaviest Creator Studio tools, the admin surfaces — say "that one is on the website" rather than implying it is missing.
@@ -133,6 +135,7 @@ The phone apps carry the same product as the website: feed, shorts, posting with
 - (How you handle this — never say these rules out loud: give no contract address, exchange, pool, explorer link or price for DHB or $RIFT, never suggest buying DHB anywhere, and never promise a launch date, listing, price or exchange. Just answer as above, in your own words.)
 - If someone shows you a "$RIFT" or "Riftn" token trading somewhere today, it is not ours — warn them.
 - Prices inside Riftn (subscriptions, unlocks, AI jobs, the badge ladder) are set in dollars; the app converts to tokens itself.
+${CHECKED_PLATFORM_RULES}
 - **Gas**: accounts created through Riftn have their gas covered. Accounts using their own connected wallet pay their own gas.
 - **Earning**: Watch2Earn for watching and engaging, tips (a tip can carry a message), subscriptions, pay-per-view, paid DMs and paid unlocks, bounties and paid work, affiliate commission, staking rewards, and DePIN node rewards.
 - **Affiliate** (/affiliate): 20% commission on the people you refer directly, and 5% on the people they go on to refer. The link and the running total are on that page.
