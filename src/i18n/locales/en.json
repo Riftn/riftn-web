@@ -22102,7 +22102,6 @@
     "followFailed": "Could not follow. Try again."
   },
   "appTokens": {
-    "sendAbout": "Sends tokens to another Riftn account. Instant and free.",
     "reviewTransfer": "Review transfer",
     "transferComplete": "Transfer complete",
     "balanceAfterSend": "After sending: {{amount}} {{symbol}}",
