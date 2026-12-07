@@ -74,14 +74,16 @@ html:is([data-theme='light'], [data-system-tone='light']):not(#_):not(#_) body >
 /* Hand-built pop-ups (survey, what's new, group call, drop zone...): the dark
    scrim was repainted as a solid white page on System Light and a 5% wash on
    Minimal Light. Same dim as the dialogs; their card gets an edge. Photo
-   viewers (/90 and up) keep their own room. */
+   viewers (/90 and up) keep their own room. The desktop shorts viewer has its
+   own frosted page (system-light.css); this 28% dim let the feed and side
+   panels show straight through its post panel. */
 html:is([data-theme='light'], [data-system-tone='light']):not(#_):not(#_):not(#_):not(#_)
-  [class~='fixed'][class~='inset-0']:is([class~='bg-black/50'], [class~='bg-black/55'], [class~='bg-black/60'], [class~='bg-black/70'], [class~='bg-black/80']):not([data-state]):not([data-keep-dark]):not([data-media-full]):not([data-vaul-overlay]) {
+  [class~='fixed'][class~='inset-0']:is([class~='bg-black/50'], [class~='bg-black/55'], [class~='bg-black/60'], [class~='bg-black/70'], [class~='bg-black/80']):not([data-state]):not([data-keep-dark]):not([data-media-full]):not([data-shorts-viewer]):not([data-vaul-overlay]) {
   background-color: var(--light-scrim-strong) !important;
   backdrop-filter: blur(6px) !important;
 }
 html:is([data-theme='light'], [data-system-tone='light']):not(#_):not(#_):not(#_):not(#_)
-  [class~='fixed'][class~='inset-0']:is([class~='bg-black/50'], [class~='bg-black/55'], [class~='bg-black/60'], [class~='bg-black/70'], [class~='bg-black/80']):not([data-state]):not([data-keep-dark]):not([data-media-full]) > :is([class*='bg-zinc-9'], [class*='bg-black'], [class*='bg-background'], [class*='bg-card']):not([data-keep-dark]) {
+  [class~='fixed'][class~='inset-0']:is([class~='bg-black/50'], [class~='bg-black/55'], [class~='bg-black/60'], [class~='bg-black/70'], [class~='bg-black/80']):not([data-state]):not([data-keep-dark]):not([data-media-full]):not([data-shorts-viewer]) > :is([class*='bg-zinc-9'], [class*='bg-black'], [class*='bg-background'], [class*='bg-card']):not([data-keep-dark]) {
   box-shadow: var(--light-card-shadow) !important;
 }
 
