@@ -62,6 +62,11 @@ function DeletePostModalBody({
       }
     } catch (error: any) {
       console.error('[DeletePostModal] Error:', error);
+      if (error?.errorCode === 'FRACTION_HOLDERS') {
+        // People who bought fractions earn from the post for as long as they hold.
+        toast.error(_copy("copy.8bee577cd6f5", { defaultValue: "People own fractions of this post, so it can't be deleted." }));
+        return;
+      }
       toast.error(error.message || _copy("copy.95ff1729b2c2", { defaultValue: "Failed to delete post" }));
     } finally {
       setIsDeleting(false);
