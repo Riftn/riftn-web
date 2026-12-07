@@ -2,9 +2,10 @@
  * Early supporter badge
  * =====================
  * Beside the name on a profile, for anyone with at least one request on the
- * Requests board that shipped (Requests 4dbc2296). Tapping it slides out
- * what it means (Requests f4227ed5: a bare icon that jumped to Build made no
- * sense); tapping that line opens their latest shipped request.
+ * Requests board that shipped (Requests 4dbc2296). Tapping it opens a card
+ * that says what it means (Requests f4227ed5) at the top; tapping that line
+ * opens their latest shipped request. Nothing slides out beside the badge any
+ * more (Requests 4f382bc0: the line sat next to the name).
  *
  * It used to be a grey "Early supporter" text chip; it is now one special
  * badge right by the name's badge, in the look the poster sent (Requests
@@ -86,6 +87,14 @@ export function EarlySupporterChip({ address, username, className }: EarlySuppor
         onOpenAutoFocus={e => e.preventDefault()}
         className="w-64 rounded-2xl p-2"
       >
+        <Link
+          to={data.latestId ? `/build?feature=${data.latestId}` : '/build'}
+          onClick={() => setShown(false)}
+          data-early-supporter-line
+          className="block rounded-xl px-2 pb-2 pt-1 text-sm font-semibold hover:underline"
+        >
+          {myPlace >= 0 ? `${title} · ${placeLabel(myPlace)}` : title}
+        </Link>
         <p className="px-2 pb-1.5 pt-1 text-xs font-semibold uppercase tracking-wide opacity-70">
           {t('features.earlySupporter.top', 'Top supporters')}
         </p>
@@ -117,14 +126,6 @@ export function EarlySupporterChip({ address, username, className }: EarlySuppor
         </ol>
       </PopoverContent>
       </Popover>
-      <Link
-        to={data.latestId ? `/build?feature=${data.latestId}` : '/build'}
-        tabIndex={shown ? 0 : -1}
-        aria-hidden={!shown}
-        className="bm-cat-label hover:underline"
-      >
-        {myPlace >= 0 ? `${title} · ${placeLabel(myPlace)}` : title}
-      </Link>
     </span>
   );
 }
