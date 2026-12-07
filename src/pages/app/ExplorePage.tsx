@@ -1165,7 +1165,6 @@ export default function ExplorePage() {
                   )}
                 </div>
               ) : phonePill ? (
-                <>
                 <ExplorePhoneHome
                   categories={exploreCategories}
                   onCategory={(id) => {
@@ -1176,10 +1175,10 @@ export default function ExplorePage() {
                   onSearch={setSearchQuery}
                   onRemoveSearch={removeFromHistory}
                   onClearSearches={clearHistory}
-                />
-                {/* The week's top videos by reactions, PPV or tips. */}
-                <TrendingEarned phone />
-                </>
+                >
+                  {/* The week's top videos by reactions, PPV or tips. */}
+                  <TrendingEarned phone />
+                </ExplorePhoneHome>
               ) : (
                 <>
                   {/* Recent Searches Bento — only once there is a search to
