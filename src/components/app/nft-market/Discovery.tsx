@@ -2,17 +2,15 @@ import { useTranslation } from 'react-i18next';
 import { useEffect, useRef } from 'react';
 import { Star, ChevronLeft, Search, BadgeCheck } from 'lucide-react';
 import { NftArt, formatPrice } from './NftCard';
+import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { boards, networks, orders, keyOf, changeText, display, dateText, useDiscovery, type Entry } from '@/lib/market/useDiscovery';
 import type { OpenSeaListing } from '@/lib/market/market';
 
 function Tabs({ options, value, select }: { options: string[][]; value: string; select: (value: string) => void }) {
-  return <div className="flex min-w-0 gap-2 overflow-x-auto pb-1">
-    {options.map(([id, label]) => <button type="button" key={id} data-kit-chip data-active={value === id ? 'true' : undefined}
-      aria-pressed={value === id} onClick={() => select(id)}><span className="whitespace-nowrap">{label}</span></button>)}
-  </div>;
+  return <GlowTabs tabs={options.map(([id, label]) => ({ id, label }))} value={value} onChange={select} />;
 }
 const fields = [['trait', 'Trait type'], ['value', 'Trait value'], ['rarity', 'Max rarity rank']] as const;
-const field = 'min-w-0 rounded-xl border border-current/20 bg-transparent px-3 py-2 text-sm text-inherit placeholder:text-current/60';
+const field = 'min-w-0 rounded-xl border border-[color-mix(in_srgb,currentColor_18%,transparent)] bg-transparent px-3 py-2 text-sm text-inherit placeholder:text-current/60';
 const line = 'flex items-center gap-1.5 sm:gap-3 min-w-0';
 const metric = 'break-words text-right text-xs sm:text-sm tabular-nums font-semibold';
 function Chart({ values }: { values: number[] }) {
@@ -71,8 +69,8 @@ export function Discovery({ viewer, onBuy, onNative }: { viewer: string; onBuy: 
       {!collection ? <>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-bold">{t('market.discovery.title', { defaultValue: 'Collection rankings' })}</h2>
-          <label className={line + ' w-full rounded-xl border border-current/20 px-3 sm:w-80'}><Search size={17} />
-            <input type="search" maxLength={100} className="w-full min-w-0 bg-transparent py-2 text-sm outline-none" placeholder={t('market.discovery.search', { defaultValue: 'Search collections and NFTs' })} aria-label={t('market.discovery.search', { defaultValue: 'Search collections and NFTs' })} value={d.input} onChange={e => d.setInput(e.target.value)} />
+          <label data-search-surface className={line + ' w-full rounded-xl px-3 sm:w-80'}><Search size={17} className="shrink-0 opacity-70" />
+            <input type="search" data-bare-field maxLength={100} className="w-full min-w-0 bg-transparent py-2 text-sm outline-none" placeholder={t('market.discovery.search', { defaultValue: 'Search collections and NFTs' })} aria-label={t('market.discovery.search', { defaultValue: 'Search collections and NFTs' })} value={d.input} onChange={e => d.setInput(e.target.value)} />
           </label>
         </div>
         <Tabs options={localize(boards)} value={mode} select={d.select} />
@@ -105,7 +103,7 @@ export function Discovery({ viewer, onBuy, onNative }: { viewer: string; onBuy: 
         {showMetrics && <><span className="w-[19%] sm:w-24 text-right">{t('market.discovery.floorPrice', { defaultValue: 'Floor' })}</span><span className="w-[19%] sm:w-24 text-right">{d.movers ? t('market.discovery.change', { defaultValue: 'Change' }) : mode === 'sales' ? t('nftMarket.actSales', { defaultValue: 'Sales' }) : t('market.discovery.volumeLabel', { defaultValue: 'Volume' })}</span>
           {!d.movers && <span className="hidden w-20 text-right md:block">{mode === 'sales' ? t('market.discovery.volumeLabel', { defaultValue: 'Volume' }) : t('nftMarket.actSales', { defaultValue: 'Sales' })}</span>}<span className="w-8 sm:w-10" /></>}
       </div>}
-      <div className={grid ? 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5' : 'divide-y divide-current/10'}>
+      <div className={grid ? 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5' : 'divide-y divide-[color-mix(in_srgb,currentColor_10%,transparent)]'}>
         {d.rows.map((r, i) => grid ? <button type="button" key={keyOf(r)} className="min-w-0 text-left" onClick={() => go(r)}>
           <NftArt src={r.image} alt="" className="aspect-square w-full rounded-xl" />
           <div className="mt-2 truncate text-sm font-semibold">{r.name}</div>
@@ -113,8 +111,8 @@ export function Discovery({ viewer, onBuy, onNative }: { viewer: string; onBuy: 
         </button> : <div key={keyOf(r)} className={line}>
           <button type="button" className={line + ' flex-1 py-3 text-left'} onClick={() => go(r)}>
             {mode !== 'activity' && <span className="w-4 sm:w-6 text-xs tabular-nums opacity-75">{i + 1}</span>}
-            <NftArt src={r.image} alt="" className="h-8 w-8 sm:h-10 sm:w-10 shrink-0 rounded-xl" />
-            <div className="min-w-0 flex-1"><div className="flex items-center gap-1"><span className="truncate text-sm font-bold">{r.name}</span>{r.verified && <BadgeCheck size={15} className="shrink-0 text-blue-500" />}</div>
+            <NftArt src={r.image} postTokenId={r.mints ? r.tokenId : undefined} alt="" className="h-8 w-8 sm:h-10 sm:w-10 shrink-0 rounded-xl" />
+            <div className="min-w-0 flex-1"><div className="flex min-w-0 items-center gap-1"><span className="min-w-0 truncate text-sm font-bold">{r.name}</span>{r.verified && <BadgeCheck size={15} className="shrink-0 text-blue-500" />}</div>
               <div className="truncate text-xs capitalize opacity-80">{r.type ? r.type + ' · ' + dateText(r.at) : r.mints ? 'Riftn' : r.chain || r.slug}</div></div>
             {r.mints ? <span className={metric}>{t('market.discovery.minted', { n: r.mints, defaultValue: '{{n}} minted' })}</span> : r.type ? <span className={metric}>{display(r.price, r.unit)}</span> : showMetrics && <>
               <span className={metric + ' w-[19%] sm:w-24'}>{display(r.floor, r.unit)}</span>

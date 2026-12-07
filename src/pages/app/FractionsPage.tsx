@@ -265,6 +265,7 @@ export default function FractionsPage() {
         subtitle={tab === 'nfts' ? undefined : t('fractions.perUpload')}
         tabs={
           <PageTabs
+            variant="underline"
             value={tab ?? spy}
             onChange={onTab}
             followSelection

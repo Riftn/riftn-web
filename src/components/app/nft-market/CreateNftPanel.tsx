@@ -1,3 +1,4 @@
+import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { lazy, Suspense, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -596,14 +597,14 @@ export function CreateNftPanel({ onOpen, start = null, preview }: Props) {
             ) : (
               <div data-nft-create-row="copies" className="border-b border-white/[0.08] px-4 py-3">
                 <div className="mb-2 text-[15px] text-white">{t('nftCreate.copiesRow', { defaultValue: 'Copies' })}</div>
-                <div className="flex flex-wrap gap-2">
-                  <button type="button" data-kit-chip data-size="sm" data-active={!setCopies ? 'true' : undefined} aria-pressed={!setCopies} disabled={busy} onClick={() => setSetCopies(false)}>
-                    <span>{t('collect.oneOfOne', { defaultValue: '1 of 1' })}</span>
-                  </button>
-                  <button type="button" data-kit-chip data-size="sm" data-active={setCopies ? 'true' : undefined} aria-pressed={setCopies} disabled={busy} onClick={() => setSetCopies(true)}>
-                    <span>{t('nftCreate.setCopies', { defaultValue: 'Set number of copies' })}</span>
-                  </button>
-                </div>
+                <GlowTabs
+                  value={setCopies ? 'set' : 'one'}
+                  onChange={(v) => { if (!busy) setSetCopies(v === 'set'); }}
+                  tabs={[
+                    { id: 'one', label: t('collect.oneOfOne', { defaultValue: '1 of 1' }) },
+                    { id: 'set', label: t('nftCreate.setCopies', { defaultValue: 'Set number of copies' }) },
+                  ]}
+                />
                 {setCopies ? (
                   <input
                     autoFocus
@@ -620,13 +621,11 @@ export function CreateNftPanel({ onOpen, start = null, preview }: Props) {
               </div>
             )}
             {row('earn', t('collect.yourRoyaltyShort', { defaultValue: 'You earn on resales' }), earnText, (
-              <div className="flex flex-wrap gap-2">
-                {EARN_CHOICES.map((bps) => (
-                  <button key={bps} type="button" data-kit-chip data-size="sm" data-active={earnBps === bps ? 'true' : undefined} aria-pressed={earnBps === bps} disabled={busy} onClick={() => setEarnBps(bps)}>
-                    <span>{bps === 0 ? t('collect.noRoyalty', { defaultValue: 'Nothing' }) : pctLabel(bps)}</span>
-                  </button>
-                ))}
-              </div>
+              <GlowTabs
+                value={String(earnBps)}
+                onChange={(v) => { if (!busy) setEarnBps(Number(v) as typeof earnBps); }}
+                tabs={EARN_CHOICES.map((bps) => ({ id: String(bps), label: bps === 0 ? t('collect.noRoyalty', { defaultValue: 'Nothing' }) : pctLabel(bps) }))}
+              />
             ))}
             {row('chain', t('nftCreate.chain', { defaultValue: 'Chain' }), (
               <span className="flex items-center gap-2">

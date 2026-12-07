@@ -396,6 +396,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
 
   const chainChips = (
     <PageTabs
+      variant="underline"
       size="sm"
       value={String(chain)}
       onChange={(v) => setChain(v === 'all' ? 'all' : Number(v))}
@@ -414,6 +415,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
       <>
         {chainChips}
         <PageTabs
+          variant="underline"
           size="sm"
           value={sort}
           onChange={setSort}
@@ -423,8 +425,8 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
             { id: 'price_desc', label: t('nftMarket.sortHigh', { defaultValue: 'Highest price' }) },
           ]}
           beforeTabs={
-            <button type="button" data-kit-chip data-size="sm" data-active={dehubOnly ? 'true' : undefined} onClick={() => { setColl(null); setDehubOnly(v => !v); }}>
-              <span>{t('nftMarket.dehubPosts', { defaultValue: 'Riftn posts' })}</span>
+            <button type="button" data-chat-tab aria-pressed={dehubOnly} aria-selected={dehubOnly} onClick={() => { setColl(null); setDehubOnly(v => !v); }}>
+              {t('nftMarket.dehubPosts', { defaultValue: 'Riftn posts' })}
             </button>
           }
         />
@@ -432,6 +434,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
       ) : null
     ) : tab === 'sell' && me ? (
       <PageTabs
+        variant="underline"
         size="sm"
         value={String(sellChain)}
         onChange={(v) => setSellChain(Number(v))}
@@ -441,6 +444,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
       <>
         {chainChips}
         <PageTabs
+          variant="underline"
           size="sm"
           value={activityKind}
           onChange={setActivityKind}
@@ -480,6 +484,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
 
   const subTabs = (
     <PageTabs
+      variant="underline"
       size="sm"
       value={tab}
       onChange={setTab}
