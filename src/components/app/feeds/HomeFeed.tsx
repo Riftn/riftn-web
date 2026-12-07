@@ -1067,6 +1067,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
   }, [isAuthenticated, openLoginModal, optimisticSort.value, setSelectedSort, _copy]);
 
   const [friendsOpen, setFriendsOpen] = useState(false);
+  const friendsSortBefore = useRef<typeof selectedSort | null>(null);
   useEffect(() => {
     if (!isHomeActive || authLoading) return;
     const params = new URLSearchParams(search);
@@ -1079,9 +1080,25 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
       return;
     }
     const following = SORT_OPTIONS.find(option => option.value === 'following');
-    if (following && !isFollowingMode) setSelectedSort(following);
+    if (following && !isFollowingMode) {
+      // Friends shows the Following feed only while it is open: remember the
+      // feed it replaced, so Home goes back to everyone's posts afterwards.
+      friendsSortBefore.current = selectedSort;
+      setSelectedSort(following);
+    }
     setFriendsOpen(true);
-  }, [isHomeActive, authLoading, search, navigate, pathname, hash, isKidsMode, isAuthenticated, openLoginModal, isFollowingMode, setSelectedSort]);
+  }, [isHomeActive, authLoading, search, navigate, pathname, hash, isKidsMode, isAuthenticated, openLoginModal, isFollowingMode, setSelectedSort, selectedSort]);
+  const closeFriends = useCallback((open: boolean) => {
+    setFriendsOpen(open);
+    if (open) return;
+    const before = friendsSortBefore.current;
+    friendsSortBefore.current = null;
+    if (before) setSelectedSort(before);
+  }, [setSelectedSort]);
+  // Leaving Home with Friends open (another page) also ends the Following view.
+  useEffect(() => {
+    if (!isHomeActive && friendsOpen) closeFriends(false);
+  }, [isHomeActive, friendsOpen, closeFriends]);
 
   // Defer heavy filter-derived values so chip clicks paint instantly.
   // The chip buttons read `selectedSort`/`selectedCategories`/etc. directly (urgent),
@@ -2346,7 +2363,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
           <FriendsDrawer
             key={walletAddress}
             open={friendsOpen}
-            onOpenChange={setFriendsOpen}
+            onOpenChange={closeFriends}
             profileAddress={walletAddress}
             listType="following"
           />

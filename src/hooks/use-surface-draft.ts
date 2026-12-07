@@ -17,6 +17,11 @@ export function draftIdentity(entity: unknown): string | null {
   return null;
 }
 
+/** A search box's field name ("…:search", "…:searchQuery", "wallet:search"). */
+export function isSearchField(field: string): boolean {
+  return /(?:^|[:.])[a-z]*search(?:Query|Text)?$/i.test(field);
+}
+
 /** Source field plus route/entity identity; never use translated labels or render order. */
 export function useSurfaceDraft<T>(field: string, initial: T | (() => T), identity?: string | number | null): [T, DraftSetter<T>] {
   const location = useContext(UNSAFE_LocationContext);
@@ -28,5 +33,8 @@ export function useSurfaceDraft<T>(field: string, initial: T | (() => T), identi
   const ownPath = useRef(pathname);
   if (active) ownPath.current = pathname;
   const place = identity === undefined ? ownPath.current : identity;
-  return useDraftState(place === null ? null : `field:${JSON.stringify([field, place])}`, initial);
+  // Search boxes start empty every time: a saved search came back days later
+  // and kept filtering a list (Friends) that looked unsearched.
+  const kept = place !== null && !isSearchField(field);
+  return useDraftState(kept ? `field:${JSON.stringify([field, place])}` : null, initial);
 }
