@@ -165,7 +165,7 @@ Deno.serve(async (req) => {
     if (kind === "buy") {
       const dhbAmount = positiveNumber(body.dhbAmount);
       const priceUsd = positiveNumber(body.priceUsd);
-      if (!dhbAmount || !priceUsd) return jsonResponse({ error: "Enter a DHB amount and price." }, 400);
+      if (!dhbAmount || !priceUsd) return jsonResponse({ error: "Enter a token amount and price." }, 400);
       const totalUsd = Math.round(dhbAmount * priceUsd * 100) / 100;
       if (!Number.isFinite(totalUsd) || totalUsd <= 0 || totalUsd > 1_000_000_000) {
         return jsonResponse({ error: "That offer total is outside the supported range." }, 400);

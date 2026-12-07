@@ -155,7 +155,7 @@ Deno.serve(async (req) => {
   if (!token) return jsonResponse({ error: "No token was found at that address on this network." }, 404);
 
   const dhbUsd = await dhbUsdPrice(admin);
-  if (!dhbUsd) return jsonResponse({ error: "The DHB price is unavailable right now. Your fee is safe; retry." }, 503);
+  if (!dhbUsd) return jsonResponse({ error: "The token price is unavailable right now. Your fee is safe; retry." }, 503);
   const minimumDhb = Math.floor(FEE_USD / dhbUsd * PRICE_TOLERANCE);
 
   const payment = await claimDhbPayment(txHash, auth.wallet, minimumDhb, "dex-pool", admin);

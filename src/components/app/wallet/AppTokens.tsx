@@ -107,7 +107,7 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
               {Number(data?.staked) > 0 && (
                 <p className="mt-2 text-sm text-zinc-400">{t('appTokens.stakedBalance', { amount: fmt(data?.staked ?? 0), defaultValue: '{{amount}} staked' })}</p>
               )}
-              <p className="mt-2 text-xs leading-relaxed text-zinc-500">{t('appTokens.explainer')}</p>
+              <p className="mt-2 text-xs leading-relaxed text-zinc-500">{t('appTokens.about')}</p>
             </div>
             {credits && (credits.balance > 0 || credits.received > 0) && (
               <div className="rounded-xl border border-white/10 bg-white/5 p-4">
@@ -249,7 +249,7 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
           event.preventDefault();
           if (canSend) { setSendError(''); setStep('review'); }
         }}>
-          <p className="text-xs leading-relaxed text-zinc-400">{t('appTokens.sendHint')}</p>
+          <p className="text-xs leading-relaxed text-zinc-400">{t('appTokens.sendAbout')}</p>
 
           <div className="space-y-2">
             <label className="text-sm text-zinc-400" htmlFor="app-token-to">{t('appTokens.to')}</label>

@@ -108,7 +108,7 @@ Deno.serve(async (req) => {
   let feeHash: string | null = null;
   if (weight <= 0) {
     if (!txHash) {
-      return jsonResponse({ error: `Proposals cost ${PROPOSAL_FEE_DHB.toLocaleString()} DHB without a staking badge.`, feeRequired: true }, 402);
+      return jsonResponse({ error: `Proposals cost ${PROPOSAL_FEE_DHB.toLocaleString()} tokens without a staking badge.`, feeRequired: true }, 402);
     }
     const payment = await claimDhbPayment(txHash, wallet, PROPOSAL_FEE_DHB, "governance", supabase);
     if (!payment.ok) return jsonResponse({ error: payment.reason, feeRequired: true }, 402);

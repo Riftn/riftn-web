@@ -201,7 +201,7 @@ async function markPaid(db: Db, who: Reviewer, weekStart: string, appId: string,
       l.address?.toLowerCase() === DHB_BNB && l.topics?.[0] === TRANSFER_TOPIC && l.topics?.[2]?.toLowerCase() === `0x${to}`)
     .reduce((sum: bigint, l: { data: string }) => sum + BigInt(l.data), 0n);
   if (sent < toUnits(row.amount_dhb)) {
-    return { status: 400, body: { error: 'That transaction does not send this reward\'s DHB to the owner wallet.' } };
+    return { status: 400, body: { error: 'That transaction does not send this reward\'s tokens to the owner wallet.' } };
   }
 
   const now = new Date().toISOString();
@@ -217,7 +217,7 @@ async function markPaid(db: Db, who: Reviewer, weekStart: string, appId: string,
     actor_username: 'Riftn Apps',
     actor_avatar: row.miniapp_apps?.icon_url ?? null,
     type: 'miniapp',
-    content: `${row.miniapp_apps?.name ?? 'Your app'} earned ${amount} DHB in app rewards for the week of ${weekStart}. It is in your wallet.`,
+    content: `${row.miniapp_apps?.name ?? 'Your app'} earned ${amount} tokens in app rewards for the week of ${weekStart}. It is in your wallet.`,
     reference_id: row.miniapp_apps?.slug ?? null,
     reference_title: `https://bscscan.com/tx/${txHash}`,
   });

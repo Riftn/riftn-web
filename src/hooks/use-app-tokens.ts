@@ -1,7 +1,7 @@
 import { useContext } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AuthContext } from '@/contexts/AuthContext';
-import { getAppTokenPreview, getAppTokensConfig, getAppTokenStakingStats, getMyAppTokens } from '@/lib/api/dehub/app-tokens';
+import { getAppTokensConfig, getAppTokenStakingStats, getMyAppTokens } from '@/lib/api/dehub/app-tokens';
 
 export const APP_TOKEN_STAKING_STATS_KEY = 'app-token-staking-stats';
 
@@ -32,18 +32,6 @@ export function useAppTokens(enabled = true) {
     queryKey: [APP_TOKENS_QUERY_KEY, walletAddress?.toLowerCase()],
     queryFn: getMyAppTokens,
     enabled: enabled && isAuthenticated,
-    staleTime: 15_000,
-    retry: false,
-  });
-}
-
-export function useAppTokenPreview(open: boolean) {
-  const auth = useContext(AuthContext);
-  const address = auth?.walletAddress?.toLowerCase();
-  return useQuery({
-    queryKey: ['app-token-preview', address],
-    queryFn: getAppTokenPreview,
-    enabled: open && !!auth?.isAuthenticated && !!address,
     staleTime: 15_000,
     retry: false,
   });

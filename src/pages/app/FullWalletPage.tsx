@@ -67,7 +67,6 @@ import { CopyAddressRows } from '@/components/app/wallet/CopyAddressRows';
 import { TradeSheet } from '@/components/app/wallet/TradeSheet';
 import { SubscriptionTokensRow } from '@/components/app/wallet/SubscriptionTokensRow';
 import { AppTokensRow, AppTokenSendDialog } from '@/components/app/wallet/AppTokens';
-import { AppTokenPreview } from '@/components/app/wallet/AppTokenPreview';
 import { useAppTokens, useAppTokensEnabled } from '@/hooks/use-app-tokens';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
@@ -396,7 +395,7 @@ export default function FullWalletPage() {
             className="mt-3 pt-3 border-t border-zinc-800 space-y-1.5"
           >
             {appTokensOn ? (
-              <p className="text-xs leading-relaxed text-zinc-500">{t('appTokens.explainer')}</p>
+              <p className="text-xs leading-relaxed text-zinc-500">{t('appTokens.about')}</p>
             ) : (() => {
               const dhb = groupedTokens.find(t => t.symbol === 'DHB');
               const baseBal = dhb?.chains.find(c => c.chainId === BASE_CHAIN_ID);
@@ -465,7 +464,6 @@ export default function FullWalletPage() {
         </Button>
       </div>
 
-      {appTokensOn && <AppTokenPreview key={walletAddress} />}
 
       {/* Search */}
       <div className="relative">

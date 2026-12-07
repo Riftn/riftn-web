@@ -20568,7 +20568,6 @@
   "appTokens": {
     "title": "您的代幣",
     "rowHint": "應用內餘額",
-    "explainer": "你的代幣現已存入 Riftn。你的初始餘額為你發佈時在鏈上持有和質押的數量。傳送、打賞和消費均可即時完成，無手續費，且不涉及鏈上操作。餘額將在空投時結轉至新代幣。",
     "history": "歷史",
     "noHistory": "尚無活動",
     "kindOpening": "初始餘額",
@@ -20579,7 +20578,6 @@
     "kindDeposit": "存入",
     "kindAdjust": "Riftn 調整",
     "sendTitle": "傳送代幣",
-    "sendHint": "在 Riftn 內向另一個賬戶傳送代幣。即時且免費，不涉及鏈上操作。",
     "to": "到",
     "toPlaceholder": "@使用者名稱 或 0x 地址",
     "looking": "正在查詢…",

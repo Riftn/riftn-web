@@ -34,7 +34,7 @@ test('a long quote gives way before the credit, the numbers and the link', () =>
   const x = textFor(creatorOfDay(longPost, at), 'twitter');
   assert.ok(x.length <= 280);
   assert.match(x, /^Creator of the day: Maya Lens/);
-  assert.match(x, /125K DHB in tips and 812 likes/);
+  assert.match(x, /125K tokens in tips and 812 likes/);
   assert.match(x, /…”/);
   assert.ok(x.endsWith('https://riftn.com/post/6552?utm_source=twitter&utm_medium=social&utm_campaign=autopost_creator_of_day'));
 });
@@ -94,7 +94,7 @@ test('leaderboard keeps hidden balances and empty weeks out', () => {
     at,
   )!;
   const text = textFor(draft, 'twitter');
-  assert.match(text, /1\. Ana \(5,000 DHB\)/);
+  assert.match(text, /1\. Ana \(5,000 tokens\)/);
   assert.doesNotMatch(text, /ghost|tipper/);
   assert.equal(leaderboard([], [], at), null);
 });
