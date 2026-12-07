@@ -31,7 +31,8 @@ export function NftArt({ src, fallback, postTokenId, alt, className }: {
   const walletAddress = useContext(AuthContext)?.walletAddress;
   const [failed, setFailed] = useState<string[]>([]);
   const canLoad = (url: string | null | undefined): url is string =>
-    !!url && !failed.includes(url) && !(postTokenId && /^https?:\/\/api\.dehub\.io\/undefined$/i.test(url));
+    // A missing path joined onto a host ("…/undefined") is a broken picture, never art.
+    !!url && !failed.includes(url) && !/\/(undefined|null)$/i.test(url);
   const withOriginal = (url: string | null | undefined) => [url, url ? cdnImageSource(url) : undefined];
   const snapshot = [...withOriginal(src), ...withOriginal(fallback)].find(canLoad);
   const { data: postArtwork } = useQuery({

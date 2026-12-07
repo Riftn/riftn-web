@@ -1,3 +1,4 @@
+import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { ppvTokenLabel } from '@/lib/token-label';
 /**
  * Auctions inside the NFT sheet. A bid is an ordinary DHB offer that meets the
@@ -213,20 +214,11 @@ export function AuctionBox({ target, me, isAuthenticated, held, standard, dhb, o
         </label>
         <div className="flex flex-col gap-1.5">
           <span className="text-[12px] text-zinc-500">{t('collect.runsFor', { defaultValue: 'Runs for' })}</span>
-          <div className="flex gap-2">
-            {DURATIONS.map((h) => (
-              <button
-                key={h}
-                type="button"
-                data-kit-chip
-                data-size="sm"
-                data-active={hours === h ? 'true' : undefined}
-                onClick={() => setHours(h)}
-              >
-                <span>{t('collect.nDays', { defaultValue: '{{n}} days', n: h / 24 })}</span>
-              </button>
-            ))}
-          </div>
+          <GlowTabs
+            value={String(hours)}
+            onChange={(v) => setHours(Number(v) as typeof hours)}
+            tabs={DURATIONS.map((h) => ({ id: String(h), label: t('collect.nDays', { defaultValue: '{{n}} days', n: h / 24 }) }))}
+          />
         </div>
         <p className="text-[12px] text-zinc-500">
           {t('collect.auctionHow', { defaultValue: 'Each new bid must beat the last by 5%. When time is up you pick the winner and the NFT and RIFT swap in one step.' })}

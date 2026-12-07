@@ -6,6 +6,8 @@ import { CHAIN_LABEL, listingPostTokenId, type MarketCollection, type MarketOrde
 import { assetKey, quote, type MarketBook } from '@/lib/market/useMarketBook';
 import { ppvTokenLabel } from '@/lib/token-label';
 import { NftArt, formatPrice } from './NftCard';
+import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
+import { KitButton } from '@/components/app/page-kit/PageKit';
 
 const nameOf = (o: MarketOrder) => o.nftName || (o.isCollection ? o.collectionName : null) || '#' + o.tokenId;
 const price = (o?: MarketOrder) => o ? formatPrice(quote(o).toString(), o.currencyDecimals) + ' ' + ppvTokenLabel(o.currencySymbol) : '—';
@@ -39,9 +41,7 @@ function Analytics({ book }: { book: MarketBook }) {
       <section data-page-bento className="rounded-2xl bg-zinc-900 p-4">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-sm font-semibold">{t('market.sales', { defaultValue: 'Sale prices' })}</h3>
-          <div className="flex gap-1">
-            {[1, 7, 30].map(n => <button type="button" key={n} aria-pressed={n === book.days} className="rounded-lg px-2 py-1 text-xs aria-pressed:bg-blue-600 aria-pressed:text-white" onClick={() => book.setDays(n)}>{n}D</button>)}
-          </div>
+          <GlowTabs className="mx-0 -mr-3 w-auto pb-1" tabs={[1, 7, 30].map(n => ({ id: String(n), label: n + 'D' }))} value={String(book.days)} onChange={v => book.setDays(Number(v))} />
         </div>
         {group && <div className="mt-1 truncate text-xs text-zinc-400">{group.isDehub ? book.postsName : group.collectionName || group.contract} · {CHAIN_LABEL[group.chainId]}</div>}
         <p className="mt-2 text-xl font-bold tabular-nums">{price(history[history.length - 1])}</p>
@@ -105,35 +105,40 @@ export function MarketBoard({ book, collection, collections, onCollection, listi
           {canOffer && <button type="button" data-kit-chip data-active="true" className="mt-1" onClick={onOffer}><span>{t('nftMarket.collectionOffer', { defaultValue: 'Offer on any' })}</span></button>}
         </div>
       </div>
+      {/* The controls sit on one pane so they read over every theme's backdrop
+          (on Jungle they were bare words on the forest). */}
+      <section data-page-bento className="flex min-w-0 flex-col gap-3 rounded-2xl p-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {showStats ? <div className="flex min-w-0 flex-1 justify-between gap-3 overflow-x-auto sm:justify-start sm:gap-8">
           {header.map(([label, value]) => <div key={label} className="whitespace-nowrap"><div className="text-xs text-zinc-400">{label}</div><strong className="text-sm tabular-nums sm:text-base">{value}</strong></div>)}
         </div> : null}
-        <div className="flex w-full gap-1 sm:w-auto">
-          {[false, true].map(mode => <button type="button" key={String(mode)} aria-pressed={pro === mode} onClick={() => { if (pro !== mode) { reset(); book.setSection('items'); book.setPro(mode); } }}
-            data-kit-chip data-active={pro === mode ? 'true' : undefined} className="flex-1 justify-center sm:min-w-20"><span>{mode ? t('market.pro', { defaultValue: 'Pro' }) : t('market.collect', { defaultValue: 'Collect' })}</span></button>)}
-        </div>
+        <GlowTabs className="sm:mx-0 sm:w-auto" value={pro ? 'pro' : 'collect'}
+          tabs={[{ id: 'collect', label: t('market.collect', { defaultValue: 'Collect' }) }, { id: 'pro', label: t('market.pro', { defaultValue: 'Pro' }) }]}
+          onChange={v => { const mode = v === 'pro'; if (pro !== mode) { reset(); book.setSection('items'); book.setPro(mode); } }} />
       </div>
-      <div className="flex min-w-0 gap-2 overflow-x-auto pb-1">
-        <button type="button" data-kit-chip data-active={!collection ? 'true' : undefined} onClick={() => onCollection(null)}><span>{t('nftMarket.showAll', { defaultValue: 'Show all' })}</span></button>
-        {collections.map(c => <button type="button" data-kit-chip key={c.chainId + c.contract} data-active={collection?.contract === c.contract && collection?.chainId === c.chainId ? 'true' : undefined} onClick={() => onCollection(c)}>
-          <NftArt src={c.image} alt="" className="h-6 w-6 shrink-0 rounded-md" /><span>{c.name || c.contract.slice(0, 8)}{c.chainId ? ' · ' + CHAIN_LABEL[c.chainId] : ''}</span>
-        </button>)}
-      </div>
+      <GlowTabs value={collection ? collection.chainId + ':' + collection.contract : 'all'}
+        onChange={id => onCollection(id === 'all' ? null : collections.find(c => c.chainId + ':' + c.contract === id) ?? null)}
+        tabs={[{ id: 'all', label: t('nftMarket.showAll', { defaultValue: 'Show all' }) }, ...collections.map(c => ({
+          id: c.chainId + ':' + c.contract,
+          label: <><NftArt src={c.image} alt="" className="h-5 w-5 shrink-0 rounded-md" /><span>{c.name || c.contract.slice(0, 8)}{c.chainId ? ' · ' + CHAIN_LABEL[c.chainId] : ''}</span></>,
+        }))]} />
       <div className="flex flex-wrap items-center gap-2">
-        <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-zinc-500/30 px-3 py-2">
-          <Search size={16} className="shrink-0" /><input type="search" value={book.search} className="min-w-0 flex-1 bg-transparent text-sm outline-none" placeholder={t('market.search', { defaultValue: 'Search loaded items and creators' })} onChange={e => book.setSearch(e.target.value)} />
+        <label data-search-surface className="flex min-w-0 flex-1 items-center gap-2 rounded-xl px-3 py-2">
+          <Search size={16} className="shrink-0 opacity-70" /><input type="search" data-bare-field value={book.search} className="min-w-0 flex-1 bg-transparent text-sm outline-none" placeholder={t('market.search', { defaultValue: 'Search loaded items and creators' })} onChange={e => book.setSearch(e.target.value)} />
         </label>
         <button type="button" aria-pressed={savedOnly} aria-label={t('market.watch', { defaultValue: 'Watchlist' })} onClick={() => setSavedOnly(!savedOnly)} className="p-2"><Heart size={18} fill={savedOnly ? 'currentColor' : 'none'} /></button>
         {section === 'items' && !pro && (listings.length > 1 || cartMode) && <button type="button" onClick={switchCart} data-kit-chip><span>{cartMode ? t('nftMarket.cancel', { defaultValue: 'Cancel' }) : t('nftMarket.buySeveral', { defaultValue: 'Buy several' })}</span></button>}
       </div>
+      <GlowTabs className="-mb-1.5" value={section} onChange={id => { if (section !== id) { reset(); book.setSection(id); } }}
+        tabs={[
+          { id: 'items', label: pro ? t('market.listings', { defaultValue: 'Listings' }) : t('market.items', { defaultValue: 'Items' }) },
+          { id: 'bids', label: t('market.bids', { defaultValue: 'Bids' }) },
+          { id: 'sales', label: t('nftMarket.actSales', { defaultValue: 'Sales' }) },
+        ]} />
+      </section>
       <div className={pro ? 'flex min-w-0 flex-wrap items-start gap-3' : ''}>
         {pro && <div className="min-w-0 flex-[1_1_220px] sm:order-2"><Analytics book={book} /></div>}
-        <div className={pro ? 'min-w-0 flex-[3_1_520px]' : 'min-w-0'}>
-          <div className="mb-3 flex items-center gap-5 border-b border-zinc-500/25">
-            {(['items', 'bids', 'sales'] as const).map((id, i) => <button type="button" key={id} onClick={() => { if (section !== id) { reset(); book.setSection(id); } }} aria-pressed={id === section}
-              className="border-b-2 border-transparent py-2 text-sm font-semibold aria-pressed:border-blue-500">{[pro ? t('market.listings', { defaultValue: 'Listings' }) : t('market.items', { defaultValue: 'Items' }), t('market.bids', { defaultValue: 'Bids' }), t('nftMarket.actSales', { defaultValue: 'Sales' })][i]}</button>)}
-          </div>
+        <div data-page-bento={table ? '' : undefined} className={(pro ? 'min-w-0 flex-[3_1_520px]' : 'min-w-0') + (table ? ' rounded-2xl px-3 py-1' : '')}>
           {loading ? <p className="py-4 text-center">…</p> : book.query?.isError ? <button type="button" onClick={() => book.query?.refetch()}>{t('market.retry', { defaultValue: 'Retry' })}</button> : null}
           {!visible.length && (savedOnly || section !== 'items' || !!book.search || pro) && !loading && !book.query?.isError && <p className="py-4 text-center text-sm text-zinc-400">{t('market.noMatches', { defaultValue: 'No matching orders' })}</p>}
           {table && visible.length > 0 && <div className="flex gap-2 px-1 py-2 text-xs text-zinc-400">
@@ -151,7 +156,7 @@ export function MarketBoard({ book, collection, collections, onCollection, listi
               const badge = (o.items?.length ?? 1) > 1 ? t('nftMarket.bundleBadge', { defaultValue: 'Bundle ×{{n}}', n: o.items!.length }) : o.amount !== '1' ? '×' + o.amount : '';
               const label = o.isCollection ? t('nftMarket.anyInCollection', { defaultValue: 'Any in collection' }) : nameOf(o);
               if (table) return (
-                <div key={o.orderHash} className={'flex items-center gap-2 px-1 py-3 ' + (selected ? 'bg-blue-500/10' : '')}>
+                <div key={o.orderHash} className={'flex items-center gap-2 px-1 py-3 ' + (selected ? 'bg-white/[0.06]' : '')}>
                   {pick && <input type="checkbox" aria-label={label} checked={selected} onChange={() => toggle(o)} className="h-4 w-4 shrink-0 accent-blue-600" />}
                   <button type="button" className="flex min-w-0 flex-1 items-center gap-2 text-left" disabled={o.isCollection} onClick={() => onOpen(o)}>
                     <NftArt src={o.nftImage} postTokenId={listingPostTokenId(o)} alt="" className="h-9 w-9 shrink-0 rounded-lg" />
@@ -163,16 +168,16 @@ export function MarketBoard({ book, collection, collections, onCollection, listi
                 </div>
               );
               return (
-                <article key={o.orderHash} data-page-bento className={'relative min-w-0 overflow-hidden rounded-2xl border bg-zinc-900 ' + (selected ? 'border-blue-500' : 'border-zinc-500/20')}>
+                <article key={o.orderHash} data-page-bento className={'relative min-w-0 overflow-hidden rounded-2xl border bg-zinc-900 ' + (selected ? 'border-current' : 'border-zinc-500/20')}>
                   <button type="button" aria-pressed={pick ? selected : undefined} onClick={() => pick ? toggle(o) : onOpen(o)} className="block w-full text-left">
                     <NftArt src={o.nftImage} postTokenId={listingPostTokenId(o)} alt="" className="aspect-square w-full" />
                     <span className="block truncate px-2.5 pt-2 text-sm font-semibold">{nameOf(o)}</span>
                     <span className="flex flex-wrap items-center justify-between gap-1 p-2.5 pt-1 text-sm font-bold tabular-nums">{price(o)}
-                      {!cartMode && !own && <span className="rounded-lg bg-blue-600 px-2 py-1 text-xs text-white">{t('nftMarket.buy', { defaultValue: 'Buy' })}</span>}
+                      {!cartMode && !own && <span data-kit-chip data-size="sm" data-static>{t('nftMarket.buy', { defaultValue: 'Buy' })}</span>}
                     </span>
-                    <span className="absolute left-2 top-2 rounded-md bg-black/65 px-1.5 py-1 text-[10px]" style={{ color: '#fff' }}>{CHAIN_LABEL[o.chainId]} {badge}</span>
+                    <span data-on-media data-keep-dark className="absolute left-2 top-2 rounded-md px-1.5 py-1 text-[10px] font-semibold" style={{ color: '#fff', background: 'rgba(0,0,0,0.62)' }}>{CHAIN_LABEL[o.chainId]} {badge}</span>
                   </button>
-                  {cartMode ? selected && <Check className="absolute right-2 top-2 rounded-md bg-blue-600" /> :
+                  {cartMode ? selected && <Check className="absolute right-2 top-2 rounded-md bg-white p-0.5 text-black" data-keep-white /> :
                     <button type="button" onClick={() => save(id)} aria-label={t('market.watch', { defaultValue: 'Watchlist' })} aria-pressed={saved.includes(id)} className="absolute right-1 top-1 p-2" style={{ color: '#fff', filter: 'drop-shadow(0 1px 2px #111)' }}><Heart size={19} fill={saved.includes(id) ? 'currentColor' : 'none'} /></button>}
                 </article>
               );
@@ -204,7 +209,7 @@ export function SweepReview({ cart, busy, close, buy }: { cart: MarketOrder[]; b
         {cart.map(o => <div className="flex justify-between gap-2 py-2 text-sm" key={o.orderHash}><span className="min-w-0 break-words">{nameOf(o)} ×{o.amount}{o.items && o.items.length > 1 && <small className="block">{o.items.map(i => '#' + i.tokenId + ' ×' + i.amount).join(', ')}</small>}</span><span>{amount(BigInt(o.price))}</span></div>)}
       </div>
       <p className="mb-4 text-sm">{CHAIN_LABEL[first.chainId]} · {t('market.max', { defaultValue: 'Maximum before gas' })} {amount(cart.reduce((a, o) => a + BigInt(o.price), 0n))}</p>
-      <button type="button" disabled={busy} onClick={buy} className="w-full rounded-xl bg-blue-600 p-3 font-semibold text-white">{busy ? '…' : t('nftMarket.buyAll', { defaultValue: 'Buy all' })}</button>
+      <KitButton disabled={busy} onClick={buy} className="w-full">{busy ? '…' : t('nftMarket.buyAll', { defaultValue: 'Buy all' })}</KitButton>
     </dialog>
   );
 }
