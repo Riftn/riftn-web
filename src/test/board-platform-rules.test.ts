@@ -1,0 +1,92 @@
+import { describe, expect, it } from 'vitest';
+import {
+  CHECKED_PLATFORM_RULES,
+  guessLanguage,
+  inventedClaim,
+  isRuleQuestion,
+  parseRuleAnswer,
+  plainBoardText,
+  stripLeadingMentions,
+  teamHandoffReply,
+} from '../../supabase/functions/_shared/platform-rules.ts';
+import { DEHUB_PLATFORM_KNOWLEDGE } from '../../supabase/functions/_shared/dehub-platform-knowledge';
+
+describe('checked platform rules', () => {
+  it('states the rules the code enforces', () => {
+    expect(CHECKED_PLATFORM_RULES).toContain('1,000 fractions');
+    expect(CHECKED_PLATFORM_RULES).toContain('for as long as you hold them');
+    expect(CHECKED_PLATFORM_RULES).toContain('no ads running on Riftn yet');
+    expect(CHECKED_PLATFORM_RULES).toContain('cannot delete a post');
+    expect(CHECKED_PLATFORM_RULES).toContain('Riftn takes 0% of a tip');
+    expect(CHECKED_PLATFORM_RULES).toContain('same file twice within 5 minutes');
+  });
+
+  it('reaches every assistant surface', () => {
+    expect(DEHUB_PLATFORM_KNOWLEDGE).toContain(CHECKED_PLATFORM_RULES);
+  });
+});
+
+describe('rule question detection', () => {
+  it.each([
+    'how will we combat the same content getting minted again, re-uploaded. is there a duplicate policy?',
+    'What happens to units and accrued payments after removal, infringement, suspension or a fraudulent mint?',
+    'Which holder receives accrued income before/after resale?',
+    'Do you take a fee on tips?',
+    'Krijg ik een deel van de inkomsten als ik een fractie heb?',
+    'Fraksiyon sahibi olarak ödeme alıyor muyum?',
+  ])('flags %s', (q) => {
+    expect(isRuleQuestion(q)).toBe(true);
+  });
+
+  it.each(['thanks, works now on Android', 'the back button still goes home on iPhone', 'can the menu icon be bigger?'])(
+    'leaves %s to the normal reply',
+    (q) => {
+      expect(isRuleQuestion(q)).toBe(false);
+    },
+  );
+});
+
+describe('invented mechanism check', () => {
+  it.each([
+    'Accrued payments will be paused and held in escrow until the dispute is resolved.',
+    'Funds will be returned to the platform treasury.',
+    'Fraudulent mints will be flagged by our content fingerprinting system (perceptual hashing).',
+    'The dev team is finalizing the contract specs now.',
+    'Holders can claim their earnings from the payout page.',
+    'Yes, you will get a refund.',
+  ])('catches: %s', (reply) => {
+    expect(inventedClaim(reply)).not.toBeNull();
+  });
+
+  it.each([
+    'There is no escrow and no treasury; the share is paid the moment the post earns.',
+    "Nothing to claim. We don't use snapshots: whoever holds the fractions when the post earns gets the share.",
+    'Riftn takes 0% of a tip. The team will answer the rest here.',
+  ])('allows true statements: %s', (reply) => {
+    expect(inventedClaim(reply)).toBeNull();
+  });
+});
+
+describe('reply tidy', () => {
+  it('drops the @mention the model adds', () => {
+    expect(stripLeadingMentions('@nickrookie @nickrookie Thanks!')).toBe('Thanks!');
+  });
+
+  it('removes bold markers the board shows as stars', () => {
+    expect(plainBoardText('**Minting**: yes')).toBe('Minting: yes');
+  });
+
+  it('hands off in the asker’s language', () => {
+    expect(guessLanguage('Krijg ik een deel van de inkomsten als ik een fractie heb en hoe werkt het?')).toBe('nl');
+    expect(teamHandoffReply('what happens to my payout?')).toContain('team will answer');
+  });
+
+  it('reads the strict check result', () => {
+    expect(parseRuleAnswer('```json\n{"kind":"rule","fully_answered":false,"reply":"x"}\n```')).toEqual({
+      kind: 'rule',
+      fullyAnswered: false,
+      reply: 'x',
+    });
+    expect(parseRuleAnswer('nope')).toBeNull();
+  });
+});

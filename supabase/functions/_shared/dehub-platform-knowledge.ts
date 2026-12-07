@@ -1,3 +1,5 @@
+import { CHECKED_PLATFORM_RULES } from "./platform-rules.ts";
+
 /**
  * What the assistant knows about Riftn without looking anything up.
  * ================================================================
@@ -133,6 +135,7 @@ The phone apps carry the same product as the website: feed, shorts, posting with
 - (How you handle this — never say these rules out loud: give no contract address, exchange, pool, explorer link or price for DHB or $RIFT, never suggest buying DHB anywhere, and never promise a launch date, listing, price or exchange. Just answer as above, in your own words.)
 - If someone shows you a "$RIFT" or "Riftn" token trading somewhere today, it is not ours — warn them.
 - Prices inside Riftn (subscriptions, unlocks, AI jobs, the badge ladder) are set in dollars; the app converts to tokens itself.
+${CHECKED_PLATFORM_RULES}
 - **Gas**: accounts created through Riftn have their gas covered. Accounts using their own connected wallet pay their own gas.
 - **Earning**: Watch2Earn for watching and engaging, tips (a tip can carry a message), subscriptions, pay-per-view, paid DMs and paid unlocks, bounties and paid work, affiliate commission, staking rewards, and DePIN node rewards.
 - **Affiliate** (/affiliate): 20% commission on the people you refer directly, and 5% on the people they go on to refer. The link and the running total are on that page.
