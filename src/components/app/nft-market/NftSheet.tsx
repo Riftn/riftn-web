@@ -34,6 +34,7 @@ import {
   type MarketOrder,
 } from '@/lib/market/market';
 import { NATIVE, buildListing, buildOffer, currentPrice, type RoyaltyTerm } from '@/lib/market/seaport';
+import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { NftArt, formatPrice } from './NftCard';
 import { AuctionBox } from './AuctionBox';
 import { CollectorPanel } from '@/components/app/collect/CollectorPanel';
@@ -89,20 +90,11 @@ function Row({ label, value, strong }: { label: string; value: string; strong?: 
 
 function Chips<T extends string | number>({ value, options, onChange }: { value: T; options: { id: T; label: string }[]; onChange: (v: T) => void }) {
   return (
-    <div className="flex flex-wrap gap-1.5">
-      {options.map((o) => (
-        <button
-          key={String(o.id)}
-          type="button"
-          data-kit-chip
-          data-size="sm"
-          data-active={o.id === value ? 'true' : undefined}
-          onClick={() => onChange(o.id)}
-        >
-          <span>{o.label}</span>
-        </button>
-      ))}
-    </div>
+    <GlowTabs
+      value={String(value)}
+      onChange={(id) => { const o = options.find((x) => String(x.id) === id); if (o) onChange(o.id); }}
+      tabs={options.map((o) => ({ id: String(o.id), label: o.label }))}
+    />
   );
 }
 
@@ -333,7 +325,7 @@ export function NftSheet({
         </DrawerHeader>
         <div className="mx-auto w-full max-w-xl overflow-y-auto px-4 pb-8">
           {/* The art leads, big, with its own colours glowing behind it. */}
-          <div className="relative mt-1 overflow-hidden rounded-2xl" style={{ background: '#09090b' }}>
+          <div className="relative mt-12 overflow-hidden rounded-2xl" style={{ background: '#09090b' }}>
             {!isBundle && image ? (
               <img src={image} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-50 blur-2xl" />
             ) : null}
@@ -355,7 +347,7 @@ export function NftSheet({
                 <span data-kit-chip data-size="sm" data-static><span className="max-w-[12rem] truncate">{collection}</span></span>
               ) : null}
               {held > 0n ? (
-                <span data-kit-chip data-size="sm" data-active="true" data-static><span>{t('nftMarket.youHold', { defaultValue: 'You hold {{n}}', n: held.toString() })}</span></span>
+                <span data-kit-chip data-size="sm" data-static><span>{t('nftMarket.youHold', { defaultValue: 'You hold {{n}}', n: held.toString() })}</span></span>
               ) : null}
             </div>
           </div>

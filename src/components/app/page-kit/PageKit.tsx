@@ -28,6 +28,7 @@ import { cn } from '@/lib/utils';
 import { useFeedSwallowClip } from '@/hooks/use-feed-swallow-clip';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { TabBeam } from '@/components/app/page-kit/TabBeam';
+import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { GlassIndicator } from '@/components/app/feeds/GlassIndicator';
 import { useTabIndicator } from '@/hooks/use-tab-indicator';
 
@@ -368,6 +369,7 @@ export function PageTabs<T extends string>({
   beforeTabs,
   pillUnderline = false,
   followSelection = false,
+  variant = 'chip',
 }: {
   tabs: PageTab<NoInfer<T>>[];
   value: T;
@@ -379,6 +381,8 @@ export function PageTabs<T extends string>({
   pillUnderline?: boolean;
   /** Keep the active pill visible and animate it when selection can change outside the tab row. */
   followSelection?: boolean;
+  /** Outside a pill: 'underline' marks the open tab with the glowing line (GlowTabs) instead of a filled chip. */
+  variant?: 'chip' | 'underline';
 }) {
   const inPill = useContext(PillContext);
   const layoutId = useId();
@@ -490,6 +494,27 @@ export function PageTabs<T extends string>({
           </div>
         </div>
       </div>
+    );
+  }
+  if (variant === 'underline') {
+    return (
+      <GlowTabs
+        className={className}
+        before={beforeTabs}
+        value={value}
+        onChange={onChange}
+        tabs={tabs.map((tab) => ({
+          id: tab.id,
+          hint: tab.hint,
+          label: (
+            <>
+              {tab.icon ? (typeof tab.icon === 'string' ? <ThemedIcon icon={tab.icon as IconKey} alt="" className="h-4 w-4 object-contain" /> : tab.icon) : null}
+              <span>{tab.label}</span>
+              {typeof tab.count === 'number' ? <span data-chat-tab-unread data-quiet>{formatCount(tab.count)}</span> : null}
+            </>
+          ),
+        }))}
+      />
     );
   }
   return (
