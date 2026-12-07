@@ -13,8 +13,10 @@ export function SavedMessages({ address, chats }: { address: string; chats: { id
   const title = t('dm.savedMessages', { defaultValue: 'Saved messages' });
   const items = list.data?.pages.flatMap(page => page.items) ?? [];
   return <>
-    <button type="button" className="flex items-center gap-2 px-4 py-2 text-sm" onClick={() => setOpen(true)}>
-      <Bookmark size={16} />{title}
+    {/* A chip in the chat tabs row; it opens a sheet, it never filters the list. */}
+    <button type="button" role="tab" aria-selected={false} data-chat-tab="saved" onClick={() => setOpen(true)}>
+      <Bookmark className="h-3.5 w-3.5" />
+      <span className="whitespace-nowrap">{title}</span>
     </button>
     <Dialog open={open} onOpenChange={setOpen}><DialogContent>
       <DialogTitle>{title}</DialogTitle>

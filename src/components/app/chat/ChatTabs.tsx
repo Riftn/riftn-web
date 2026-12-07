@@ -39,6 +39,8 @@ export interface ChatTabBarProps {
   /** Extra classes for the row (padding where it sits inside a header). */
   className?: string;
   /** Pinned to the right end of the row (Archived on /app/messages). */
+  /** Chips right after the tabs (Saved messages), before the edit button. */
+  afterTabs?: ReactNode;
   trailing?: ReactNode;
   /** Phones: only the chips. The tab menu button sits pinned beside the row instead. */
   bare?: boolean;
@@ -147,6 +149,7 @@ export function ChatTabBar(p: ChatTabBarProps) {
           </Ctx.ContextMenu>
         );
       })}
+      {p.afterTabs}
       {!p.bare && (<>
       <button
         type="button"
