@@ -44,7 +44,7 @@ export function FollowAllOfferSheet({ open, onOpenChange, stage, options, audien
     active: t('follow.followAll.optActive', 'Everyone active this month'),
     avatar: t('follow.followAll.optAvatar', 'Everyone with a profile photo'),
     badge: t('follow.followAll.optBadge', 'Every badge holder'),
-    everyone: t('follow.followAll.optEveryone', 'Everyone'),
+    everyone: t('follow.followAll.optEveryone', 'Everyone active this year'),
   })[a];
 
   const nobody = stage === 'offer' && !!options && FOLLOW_ALL_AUDIENCES.every(a => options[a] === 0);
