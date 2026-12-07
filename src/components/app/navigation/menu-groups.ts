@@ -53,8 +53,19 @@ export function favoritesGroup(items: readonly NavItem[], favoriteIds: readonly 
 /** Shown only by the menu search, never in a group. */
 export const MENU_UNGROUPED = new Set(['Home']);
 
+/**
+ * Pages that are off by default: no tile in their group (and under More on
+ * the desktop rail) until the person adds them. They stay in Edit favorites,
+ * the menu search, and the group they are moved to. NFT Market lives on the
+ * Fractions page (its NFTs part), so it no longer needs a button of its own.
+ * Same list in the app (riftn-mobile libs/menuGroups.ts MENU_OFF_BY_DEFAULT).
+ */
+export const MENU_OFF_BY_DEFAULT = new Set(['NFT Market']);
+
 export interface MenuGroup extends MenuGroupDef {
   items: NavItem[];
+  /** Off-by-default pages that belong here: listed in Edit favorites only. */
+  extras?: NavItem[];
 }
 
 /** The group a page sits in by default, if any. */
@@ -73,14 +84,16 @@ export function groupMenuItems(items: readonly NavItem[], moves: MenuGroupMoves 
   const placed = new Set<string>(MENU_UNGROUPED);
   const groups = MENU_GROUPS.map((def) => {
     const groupItems: NavItem[] = [];
+    const extras: NavItem[] = [];
     for (const label of def.labels) {
       const item = byLabel.get(label);
       if (!item) continue;
       const target = movedTo(item);
       if (target && target !== def.id) continue;
+      if (!target && MENU_OFF_BY_DEFAULT.has(label)) { extras.push(item); placed.add(label); continue; }
       groupItems.push(item); placed.add(label);
     }
-    return { ...def, items: groupItems };
+    return extras.length ? { ...def, items: groupItems, extras } : { ...def, items: groupItems };
   });
   for (const item of items) {
     if (placed.has(item.label)) continue;
