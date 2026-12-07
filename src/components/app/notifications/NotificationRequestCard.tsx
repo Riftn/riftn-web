@@ -258,7 +258,7 @@ export function NotificationRequestCard({ notification, onEngaged }: Props) {
             ref={inputRef}
             value={draft}
             rows={1}
-            maxLength={2000}
+            maxLength={5000}
             onChange={(e) => {
               setDraft(e.target.value);
               e.currentTarget.style.height = 'auto';
