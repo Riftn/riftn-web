@@ -10,7 +10,7 @@ import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ThumbsUp, MessageCircle } from 'lucide-react';
-import FeatureRequests from '@/components/ui/cut-icons/feature-requests';
+import FeatureRequests from '@/components/ui/cut-icons/build';
 import { useFeatureRequest, STATUS_LABELS, type FeatureStatus } from '@/hooks/use-feature-requests';
 import { featureAttachments } from '@/lib/feature-attachments';
 import { storageImage, buildAvatarUrl } from '@/lib/media-url';

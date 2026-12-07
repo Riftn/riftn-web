@@ -33,7 +33,7 @@ import Trophy from "@/components/ui/cut-icons/leaderboard";
 import Video from "@/components/ui/cut-icons/video";
 import Store from "@/components/ui/cut-icons/store";
 import UsersRound from "@/components/ui/cut-icons/communities";
-import Lightbulb from "@/components/ui/cut-icons/feature-requests";
+import BuildHammer from "@/components/ui/cut-icons/build";
 import Radio from "@/components/ui/cut-icons/live";
 import Briefcase from "@/components/ui/cut-icons/bounties";
 import Blocks from "@/components/ui/cut-icons/apps";
@@ -288,7 +288,7 @@ const tabs: { value: NotificationTypeFilter; icon: React.ElementType }[] = [
   { value: 'follows', icon: UserPlus },
   { value: 'comments', icon: MessageSquareText },
   { value: 'reposts', icon: Repeat2 },
-  { value: 'features', icon: Lightbulb },
+  { value: 'features', icon: BuildHammer },
   { value: 'communities', icon: UsersRound },
   { value: 'stores', icon: Store },
   { value: 'subscriptions', icon: Users },

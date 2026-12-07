@@ -26,7 +26,7 @@ import LayoutDashboard from "@/components/ui/cut-icons/command";
 import Sparkles from "@/components/ui/cut-icons/assistant";
 import Wallet from "@/components/ui/cut-icons/wallet";
 import BookOpen from "@/components/ui/cut-icons/docs";
-import Lightbulb from "@/components/ui/cut-icons/feature-requests";
+import BuildHammer from "@/components/ui/cut-icons/build";
 import Briefcase from "@/components/ui/cut-icons/bounties";
 import Vote from "@/components/ui/cut-icons/governance";
 import Landmark from "@/components/ui/cut-icons/dao";
@@ -76,7 +76,7 @@ export const NAV_ITEMS: NavItem[] = [
   { icon: Wallet, label: 'Wallet', path: '/app/wallet' },
   { icon: CalendarDays, label: 'Events', path: '/app/events' },
   { icon: Trophy, label: 'Leaderboard', path: '/app/leaderboard' },
-  { icon: Lightbulb, label: 'Feature Requests', path: '/build' },
+  { icon: BuildHammer, label: 'Feature Requests', path: '/build' },
   { icon: MessageSquare, label: 'Feedback', path: '/feedback' },
   // Your week of views, likes and tips (Money > Earnings).
   { icon: BarChart3, label: 'Earnings', path: '/app/week' },
