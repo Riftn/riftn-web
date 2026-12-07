@@ -636,7 +636,7 @@ export default function StagesPage() {
           <input type="search" value={roomSearch} onChange={(event) => setRoomSearch(event.target.value)}
             aria-label={stageRoomLabel(t, 'searchRooms')} placeholder={stageRoomLabel(t, 'searchRooms')}
             className="w-full rounded-xl border border-foreground/15 bg-foreground/5 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground" />
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label={stageRoomLabel(t, 'roomTopic')}>
+          <div data-room-topics className="flex flex-wrap gap-1.5" role="group" aria-label={stageRoomLabel(t, 'roomTopic')}>
             {([null, ...STAGE_TOPICS] as const).map((topic) => (
               <button type="button" key={topic ?? 'all'} aria-pressed={roomFilter === topic} onClick={() => setRoomFilter(topic)}
                 className={cn('rounded-lg border px-2.5 py-1.5 text-xs font-medium',
