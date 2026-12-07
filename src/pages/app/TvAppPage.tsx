@@ -149,6 +149,7 @@ export default function TvAppPage() {
     { src: '/tv-app/channels.webp', caption: tx('shotChannels') },
     { src: '/tv-app/videos.webp', caption: tx('shotVideos') },
     { src: '/tv-app/stages.webp', caption: tx('shotStages') },
+    { src: '/tv-app/music.webp', caption: tx('shotMusic') },
     { src: '/tv-app/themes.webp', caption: tx('shotThemes') },
   ];
 
@@ -157,6 +158,9 @@ export default function TvAppPage() {
     { icon: 'live', title: tx('fLiveT'), body: tx('fLive') },
     { icon: 'tv', title: tx('fTvT'), body: tx('fTv') },
     { icon: 'stages', title: tx('fStagesT'), body: tx('fStages') },
+    { icon: 'audio', title: tx('fMusicT'), body: tx('fMusic') },
+    { icon: 'images', title: tx('fMomentsT'), body: tx('fMoments') },
+    { icon: 'paint', title: tx('fLangT'), body: tx('fLang') },
   ];
 
   const faq = [1, 2, 3, 4].map(i => ({
