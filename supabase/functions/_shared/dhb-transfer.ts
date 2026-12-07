@@ -104,7 +104,7 @@ export async function verifyDhbPayment(
   const dhb = Number(match.value);
   if (!Number.isFinite(dhb) || dhb <= 0) return { ok: false, reason: 'That transfer had no value.' };
   if (dhb + 0.5 < minimumDhb) {
-    return { ok: false, reason: `That transfer was ${Math.floor(dhb)} DHB but ${minimumDhb} was due.` };
+    return { ok: false, reason: `That transfer was ${Math.floor(dhb)} tokens but ${minimumDhb} was due.` };
   }
 
   // A missing timestamp is treated as unclaimable rather than fresh, so a

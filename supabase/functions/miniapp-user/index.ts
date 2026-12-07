@@ -172,7 +172,7 @@ Deno.serve(async (req: Request) => {
       const transfer = await dhbTransferTo(chainId, txHash, app.owner_wallet);
       // Allow for the rounding payDhb applies (it sends whole DHB, rounded up).
       if (!transfer || transfer.amount + 1e-6 < amount) {
-        return jsonResponse({ error: "No matching DHB transfer to this app was found on chain." }, 422);
+        return jsonResponse({ error: "No matching token transfer to this app was found on chain." }, 422);
       }
       const { error } = await db.from("miniapp_payments").insert({
         app_id: app.id,

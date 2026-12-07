@@ -678,13 +678,13 @@ Deno.serve(async (req) => {
 
       if (paidUnits === 0n) {
         return jsonResponse(
-          { error: "No DHB payment to the seller was found in that transaction" },
+          { error: "No token payment to the seller was found in that transaction" },
           400,
         );
       }
       if (paidUnits < minUnits) {
         return jsonResponse({
-          error: `Underpaid: sent ${unitsToDhb(paidUnits)} DHB, expected ${expected} DHB`,
+          error: `Underpaid: sent ${unitsToDhb(paidUnits)} tokens, expected ${expected} tokens`,
         }, 400);
       }
 
@@ -1091,13 +1091,13 @@ Deno.serve(async (req) => {
 
       if (paidUnits === 0n) {
         return jsonResponse(
-          { error: "No DHB payment to the seller was found in that transaction" },
+          { error: "No token payment to the seller was found in that transaction" },
           400,
         );
       }
       if (paidUnits < minUnits) {
         return jsonResponse({
-          error: `Underpaid: sent ${unitsToDhb(paidUnits)} DHB, expected ${expected} DHB`,
+          error: `Underpaid: sent ${unitsToDhb(paidUnits)} tokens, expected ${expected} tokens`,
         }, 400);
       }
 

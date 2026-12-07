@@ -518,8 +518,8 @@ function formatProfileForContext(profile: any): string {
   if (profile.subscribers !== undefined) parts.push(`Subscribers: ${profile.subscribers}`);
   if (profile.likesReceived !== undefined) parts.push(`Likes Received: ${profile.likesReceived}`);
   if (profile.postsCount !== undefined || profile.nftsCount !== undefined) parts.push(`Posts: ${profile.postsCount ?? profile.nftsCount ?? 0}`);
-  if (profile.totalTipsReceived !== undefined) parts.push(`Tips Received: ${profile.totalTipsReceived} DHB`);
-  if (profile.totalTipsSent !== undefined) parts.push(`Tips Sent: ${profile.totalTipsSent} DHB`);
+  if (profile.totalTipsReceived !== undefined) parts.push(`Tips Received: ${profile.totalTipsReceived} tokens`);
+  if (profile.totalTipsSent !== undefined) parts.push(`Tips Sent: ${profile.totalTipsSent} tokens`);
   if (profile.isVerified) parts.push(`Verified: Yes`);
   if (profile.badges?.length) parts.push(`Badges: ${profile.badges.map((b: any) => b.name || b).join(', ')}`);
   if (profile.twitterLink) parts.push(`Twitter: ${profile.twitterLink}`);
@@ -736,9 +736,9 @@ async function fetchPlatformContext(): Promise<string> {
       const entries = parsed?.result?.byWalletBalance || [];
       if (entries.length > 0) {
         const top10 = entries.slice(0, 10).map((e: any, i: number) => 
-          `${i + 1}. ${e.username || e.account?.slice(0, 8)} — ${Math.round(e.total || 0).toLocaleString()} DHB`
+          `${i + 1}. ${e.username || e.account?.slice(0, 8)} — ${Math.round(e.total || 0).toLocaleString()} tokens`
         ).join('\n');
-        parts.push(`### Top 10 Leaderboard (by DHB holdings)\n${top10}`);
+        parts.push(`### Top 10 Leaderboard (by token holdings)\n${top10}`);
       }
     }
 
@@ -1036,7 +1036,7 @@ serve(async (req) => {
       const { amount, recipient } = transfer;
       const txHash = generateMockTxHash();
       const timestamp = new Date().toISOString();
-      const simulationResponse = `**Transfer Request**\n\n**Type:** Token Transfer\n**Amount:** ${amount} DHB\n**Recipient:** @${recipient}`;
+      const simulationResponse = `**Transfer Request**\n\n**Type:** Token Transfer\n**Amount:** ${amount} tokens\n**Recipient:** @${recipient}`;
 
       return new Response(
         JSON.stringify({ 
@@ -1243,12 +1243,12 @@ ${requestedSurface === 'chat' ? `- The chat rules at the top of this prompt win:
       if (userContext.following !== undefined) parts.push(`Following: ${userContext.following.toLocaleString()}`);
       if (userContext.postsCount !== undefined) parts.push(`Posts: ${userContext.postsCount.toLocaleString()}`);
       if (userContext.likesReceived !== undefined) parts.push(`Likes Received: ${userContext.likesReceived.toLocaleString()}`);
-      if (userContext.badgeBalance !== undefined) parts.push(`Badge Balance: ${userContext.badgeBalance.toLocaleString()} DHB`);
-      if (userContext.tipsReceived !== undefined) parts.push(`Tips Received: ${userContext.tipsReceived.toLocaleString()} DHB`);
-      if (userContext.tipsSent !== undefined) parts.push(`Tips Sent: ${userContext.tipsSent.toLocaleString()} DHB`);
-      if (userContext.staked !== undefined) parts.push(`Staked: ${userContext.staked.toLocaleString()} DHB`);
+      if (userContext.badgeBalance !== undefined) parts.push(`Badge Balance: ${userContext.badgeBalance.toLocaleString()} tokens`);
+      if (userContext.tipsReceived !== undefined) parts.push(`Tips Received: ${userContext.tipsReceived.toLocaleString()} tokens`);
+      if (userContext.tipsSent !== undefined) parts.push(`Tips Sent: ${userContext.tipsSent.toLocaleString()} tokens`);
+      if (userContext.staked !== undefined) parts.push(`Staked: ${userContext.staked.toLocaleString()} tokens`);
       if (userContext.leaderboardRank !== undefined) parts.push(`Leaderboard Rank: #${userContext.leaderboardRank}`);
-      if (userContext.leaderboardBalance !== undefined) parts.push(`Total DHB Balance (on-chain): ${userContext.leaderboardBalance.toLocaleString()} DHB`);
+      if (userContext.leaderboardBalance !== undefined) parts.push(`Total token balance: ${userContext.leaderboardBalance.toLocaleString()} tokens`);
 
       // Add historical snapshot data for delta questions
       if (userContext.snapshots && userContext.snapshots.length > 0) {
