@@ -183,7 +183,7 @@ const OG_CARD_ROUTES = new Set([
   'connect', 'connect/chatgpt', 'connect/claude', 'communities',
   'stages', 'guide', 'build', 'pricing', 'depin',
   'builder', 'creator', 'editor', 'prompt', 'work',
-  'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates', 'tv-app',
+  'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates', 'nftmarket', 'tv-app',
   'top-100', 'music', 'tv', 'cinema',
   'glossary', 'bridge', 'agents', 'assistant',
   'creators', 'jobs', 'apk', 'admin-manual',
@@ -1820,6 +1820,14 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
     heading: 'Filters people made',
     bodyHtml: `<p>Make a filter in the Moment creator: name it, set its colours, add a wash, dark edges, a frame picture for your event or brand, and a face prop for video calls. Every filter is public and gets its own link, so anyone can try it on their own Moments.</p>
 <p>Browse the most used and newest filters, or report one that breaks the rules.</p>`,
+  },
+  'nftmarket': {
+    title: 'NFT Market: floors, offers and live sales | Riftn',
+    description: 'Trade NFTs like a pro on Riftn: every collection with floor, 1-day change, top offer and volume, a live tape of sales, and sweep the cheapest listings in one go.',
+    heading: 'Riftn NFT Market',
+    bodyHtml: `<p>The NFT Market puts every collection in one table: floor price, the change over the hour, day, week or month, the best offer, volume, sales, owners and a floor line, with a live tape of sales, listings, offers and mints beside it. Star a collection to keep it in your watchlist.</p>
+<p>Open a collection to see what is for sale, cheapest first, how many listings sit at each price and every open offer. Pick items one by one, or slide the sweep bar to buy the cheapest few in one go. Riftn Posts are pinned at the top and a sweep of them is a single wallet payment.</p>
+<p><a href="${APP_URL}/nftmarket">Open the NFT Market</a> or <a href="${APP_URL}/fractions">see Fractions</a>.</p>`,
   },
   'debates': {
     title: 'Debates: find someone to argue the other side | Riftn',
@@ -5378,7 +5386,7 @@ const SSR_STATIC_ROUTES = new Set([
   // Same again: each of these is one page with a top-level route AND an /app
   // twin, both rendered from MARKETING_PAGES.
   'accounts', 'converter', 'events', 'launchpad', 'stats', 'live-studio',
-  'migrate-youtube',
+  'migrate-youtube', 'nftmarket',
   // These three used to be the exception — /app-only pages that named their own
   // `path` in MARKETING_PAGES so the canonical would not point at a URL the
   // router did not have. The router has it now: every /app child answers at the

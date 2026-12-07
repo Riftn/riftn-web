@@ -43,7 +43,7 @@ export const ROUTE_SEGMENTS = [
   'auth', 'bounty', 'bridge', 'build', 'builder', 'cinema', 'clip', 'communities', 'compare', 'connect', 'converter', 'creator', 'creators', 'filter', 'filters',
   'debates', 'dehub-app', 'delete-account', 'depin', 'desktop-logo-preview', 'developer', 'developers', 'dex', 'docs', 'editor', 'events', 'explore', 'features', 'feedback',
   'governance', 'dao', 'guide', 'guides', 'jobs', 'launchpad', 'leaderboard', 'link', 'live-studio',
-  'maintenance', 'mcp', 'mobile-preview', 'music', 'newpost', 'overlay', 'packs', 'posts', 'premium', 'pricing',
+  'maintenance', 'mcp', 'mobile-preview', 'music', 'newpost', 'nftmarket', 'overlay', 'packs', 'posts', 'premium', 'pricing',
   'prompt', 'r',
   'radio', 'raffle', 'requests', 'shorts', 'stage', 'stages', 'stake', 'stats', 'stream', 'top-100',
   'tv', 'tv-app', 'tvapk', 'tv-apk',
