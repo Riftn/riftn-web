@@ -4,9 +4,10 @@ import type { PostReaction } from './reactions';
 const key = 'riftn.posts.heart';
 const listeners = new Set<() => void>();
 
+// On by default: only an explicit "off" in Settings turns the heart off.
 function read() {
-  try { return localStorage.getItem(key) === 'true'; }
-  catch { return false; }
+  try { return localStorage.getItem(key) !== 'false'; }
+  catch { return true; }
 }
 
 let enabled = read();
@@ -35,7 +36,7 @@ export function setPostHeart(value: boolean) {
 }
 
 export function usePostHeart() {
-  return useSyncExternalStore(subscribe, () => enabled, () => false);
+  return useSyncExternalStore(subscribe, () => enabled, () => true);
 }
 
 // Preserve the exact reaction for undo, including older boolean-only likes.
