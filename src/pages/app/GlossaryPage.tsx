@@ -42,7 +42,7 @@ import Sparkles from "@/components/ui/cut-icons/assistant";
 import Trophy from "@/components/ui/cut-icons/leaderboard";
 import Wallet from "@/components/ui/cut-icons/wallet";
 import ShieldCheck from "@/components/ui/cut-icons/security";
-import Lightbulb from "@/components/ui/cut-icons/feature-requests";
+import BuildHammer from "@/components/ui/cut-icons/build";
 import Radio from "@/components/ui/cut-icons/live";
 import Video from "@/components/ui/cut-icons/video";
 import Image from "@/components/ui/cut-icons/images";
@@ -242,7 +242,7 @@ export default function GlossaryPage({ embedded = false }: { embedded?: boolean 
       title: t('glossary.sections.governance', 'Governance & Community'),
       entries: [
         { icon: <ShieldCheck size={iconSize} />, title: t('glossary.governance', 'Governance'), description: t('glossary.governanceDesc') },
-        { icon: <Lightbulb size={iconSize} />, title: t('glossary.featureRequests', 'Build'), description: t('glossary.featureRequestsDesc', 'Suggest new features and vote on community ideas. Popular requests get prioritized for development.') },
+        { icon: <BuildHammer size={iconSize} />, title: t('glossary.featureRequests', 'Build'), description: t('glossary.featureRequestsDesc', 'Suggest new features and vote on community ideas. Popular requests get prioritized for development.') },
         { icon: <ChevronUp size={iconSize} />, title: t('glossary.upvote', 'Upvote'), description: t('glossary.upvoteDesc', 'Vote in favor of a governance proposal or feature request. Helps signal community support.') },
         { icon: <ChevronDown size={iconSize} />, title: t('glossary.downvote', 'Downvote'), description: t('glossary.downvoteDesc', 'Vote against a governance proposal or feature request. Helps signal community opposition.') },
       ],
