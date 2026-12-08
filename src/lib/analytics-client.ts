@@ -19,7 +19,7 @@ import { scrubAnalyticsProperties } from './analytics-privacy';
 
 type PostHog = typeof import('posthog-js').default;
 
-export type AnalyticsEvent = 'signup' | 'first_post' | 'share' | 'invite_link_copied' | 'affiliate_guide_play' | 'live_start';
+export type AnalyticsEvent = 'signup' | 'first_post' | 'share' | 'invite_link_copied' | 'affiliate_guide_play' | 'live_start' | 'web_vitals';
 
 type Call = (ph: PostHog) => void;
 
@@ -99,6 +99,14 @@ export function identifyAnalytics(address: string | null | undefined): void {
 
 export function trackEvent(event: AnalyticsEvent, properties?: Record<string, unknown>): void {
   run((ph) => { ph.capture(event, properties); });
+}
+
+/**
+ * The page-speed report (web-vitals-report.ts). It goes out as the tab is
+ * hidden, so it is handed to the browser to deliver after the page is gone.
+ */
+export function trackVitals(properties: Record<string, unknown>): void {
+  run((ph) => { ph.capture('web_vitals' satisfies AnalyticsEvent, properties, { transport: 'sendBeacon' }); });
 }
 
 /** `event` once per wallet on this browser. */
