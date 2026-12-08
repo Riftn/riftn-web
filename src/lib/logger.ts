@@ -1,3 +1,4 @@
+import { redactDiagnostic } from './redactDiagnostic';
 /**
  * Client-Side Logging Utility
  * ===========================
@@ -129,6 +130,7 @@ function signedInWallet(): string | undefined {
  * Send a log entry to the backend (batched for error/warn, console-only for info/debug)
  */
 export async function logToBackend(data: LogData, persist = false) {
+    try { data = redactDiagnostic(data); } catch { return; }
     // Always log to console
     const consoleMethod = data.level === 'error' ? 'error' : data.level === 'warn' ? 'warn' : 'log';
     console[consoleMethod](`[${data.component}] ${data.message}`, data.metadata || '');
