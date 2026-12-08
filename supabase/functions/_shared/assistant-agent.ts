@@ -18,6 +18,7 @@
 
 import { aiChat } from './ai-chat.ts';
 import { meteredCompletionFetch } from './ai-usage.ts';
+import { OPENAI_CHAT_MODEL, openAiChat } from './openai-chat.ts';
 
 const DEHUB_API_BASE = (Deno.env.get('DEHUB_API_BASE') || 'https://api.dehub.io').replace(/\/$/, '');
 const SERVICE_SECRET = Deno.env.get('ASSISTANT_SERVICE_SECRET') || '';
@@ -26,18 +27,30 @@ export const GATEWAY_URL = 'https://ai.gateway.lovable.dev/v1/chat/completions';
 /** The default tier — nearly all assistant traffic. */
 export const DEFAULT_MODEL = 'google/gemini-2.5-flash';
 
+/** Where the OpenAI chat route lands when OpenAI cannot answer. */
+export const CHAT_FALLBACK_MODEL = 'google/gemini-2.5-pro';
+
 /**
  * One model round. The default tier goes Google-direct through aiChat like
  * every other text feature. Pro uses the exact requested model directly when
  * available, then the same model through the gateway. Other unsupported models
  * keep the existing gateway route. Shared rounds record provider usage.
  */
-export function postCompletion(
+export async function postCompletion(
   body: Record<string, unknown>,
   lovableApiKey: string,
   signal: AbortSignal,
   ownKeyWallet?: string | null,
 ): Promise<Response> {
+  // Public Chat's bot runs on Riftn's OpenAI account. If that is unavailable
+  // it falls back to Pro, never to the free tiers it was moved off.
+  if (body.model === OPENAI_CHAT_MODEL) {
+    const answered = await openAiChat(body, signal);
+    if (answered) return answered.response;
+    return aiChat({ ...body, model: CHAT_FALLBACK_MODEL }, {
+      signal, label: 'assistant', publicContent: false, noFree: true, gatewayKey: lovableApiKey,
+    });
+  }
   // Assistant conversations may use the training free tier (owner's call);
   // DMs, suggested replies and the coach stay private.
   return aiChat(body, {

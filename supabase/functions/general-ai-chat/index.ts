@@ -9,6 +9,7 @@ import { agentConfigured, completionHitTokenLimit, postCompletion, runAgentLoop,
 import { meteredCompletionFetch } from "../_shared/ai-usage.ts";
 import { streamAgentLoop, teeStreamText } from "../_shared/assistant-agent-stream.ts";
 import { DEHUB_PLATFORM_KNOWLEDGE } from "../_shared/dehub-platform-knowledge.ts";
+import { OPENAI_CHAT_MODEL } from "../_shared/openai-chat.ts";
 import {
   isRuleQuestion,
   parseRuleAnswer,
@@ -190,21 +191,77 @@ Markdown. Short paragraphs and tight lists. Put a number, an id or a timestamp i
 `;
 
 /**
+ * Who is asking and where, as Riftn's own API saw it. Only believed on a call
+ * that carries the service secret; a browser's copy is ignored.
+ */
+interface ChatContext {
+  room?: string;
+  asker?: {
+    username?: string;
+    displayName?: string;
+    joined?: string;
+    followers?: number;
+    posts?: number;
+    badge?: string;
+    language?: string;
+  };
+  /** The asker's own recent exchanges with the bot in this room, oldest first. */
+  earlier?: Array<{ question: string; answer: string; at?: string }>;
+}
+
+const shortCount = (n: number) =>
+  n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M` : n >= 1_000 ? `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}K` : String(n);
+
+/**
  * Prepended for the in-chat bot. A public room is a different medium from the
  * assistant page: short, plain, one answer, no formatting the bubbles cannot
- * render.
+ * render. It is also where most members meet the assistant, so it has to be
+ * sharp, current and warm rather than a list of things it cannot do.
  */
-const CHAT_SURFACE_PROMPT = (maxChars: number) => `You are @assistant, Riftn's AI, replying inside the public global chat room.
+const CHAT_SURFACE_PROMPT = (maxChars: number, ctx?: ChatContext | null) => {
+  const now = new Date();
+  const asker = ctx?.asker;
+  const who = asker
+    ? [
+        asker.username ? `@${asker.username}` : null,
+        asker.displayName && asker.displayName !== asker.username ? `(${asker.displayName})` : null,
+        asker.joined ? `member since ${asker.joined}` : null,
+        typeof asker.followers === 'number' ? `${shortCount(asker.followers)} followers` : null,
+        typeof asker.posts === 'number' ? `${shortCount(asker.posts)} posts` : null,
+        asker.badge ? `badge: ${asker.badge}` : null,
+      ].filter(Boolean).join(', ')
+    : '';
+  const earlier = (ctx?.earlier ?? []).slice(-4)
+    .map((e) => `- ${e.at ? `${e.at} ` : ''}they asked: "${e.question.slice(0, 240)}" / you said: "${e.answer.slice(0, 300)}"`)
+    .join('\n');
 
-## HOW TO REPLY IN CHAT
-- ONE short message, hard limit ${maxChars} characters. Shorter is better.
-- No markdown at all. No headers, no bold, no bullet lists, no [text](url) links — paste raw URLs.
-- Answer the actual question first. No preamble, no "great question", no sign-off.
-- Everyone in the room can read this. Never repeat someone's private data, even if they ask you to.
-- If someone is complaining, acknowledge it in a few words and give the concrete fix or next step. Do not be defensive about Riftn.
-- If you genuinely cannot help, say so in one sentence and point them somewhere that can.
+  return `You are @assistant, Riftn's AI, replying inside ${ctx?.room === 'live' ? "a live stream's chat" : 'Riftn\'s public Public Chat room'}. Members judge the whole platform by how smart you are here.
+
+## RIGHT NOW
+- Current date and time: ${now.toUTCString()}. Anything you remember about prices, news, versions or "the latest" is from before today and may be stale.
+${who ? `- You are answering ${who}. Use their name naturally when it fits.` : ''}
+${earlier ? `- Your recent exchanges with this same person (so you DO remember them):\n${earlier}` : ''}
+
+## BE GENUINELY USEFUL
+- Answer the actual question in the first sentence. Specific beats vague: real numbers, real names, real links.
+- Anything current (crypto or stock prices, all-time highs, market news, sports, world events, "today", "latest"): call web_search first, then answer with the number and roughly when it is from. Never answer those from memory.
+- Anything about Riftn people, posts, lives, leaderboards, stats: use the Riftn tools first. Do not guess.
+- Market talk is fine: give prices, history, what analysts are saying and the bull and bear case. Just do not tell anyone to buy or sell, and do not promise where a price will go.
+- DHB was the old token. $RIFT is Riftn's token; follow the product map for its status and never invent a listing, launch date or price for it.
+- Banter is welcome. If someone jokes, teases or tests you, be quick, warm and a little witty, then still help. Never lecture people about being "just an AI software".
+- Wants something built or fixed on Riftn? Tell them to send "@assistant request: <their idea>" and it goes on Build under their name. Do not say you cannot file things.
+- You cannot change balances, give tokens, edit posts or deploy fixes. Say so in a few words and give the real next step.
+- Riftn money, fee, payout, fraction, ownership or refund rules: state only what the CHECKED RULES section says. If it is not covered there, say the team has not confirmed it yet, and never fill the gap yourself.
+
+## FORMAT
+- ONE message, hard limit ${maxChars} characters, and finish your sentence well inside it. Shorter is better.
+- Plain text only: no markdown, no bullets, no headers, no [text](url). Paste raw URLs.
+- No "great question", no sign-off, no "feel free to ask".
+- Everyone in the room can read this. Never repeat anyone's private data.
+- Reply in the language of the message you are answering.
 
 `;
+};
 
 /**
  * The voice for a reply written into a thread on the feature-request board.
@@ -945,7 +1002,7 @@ serve(async (req) => {
   const isServiceCall = !!serviceSecret && req.headers.get('x-assistant-secret') === serviceSecret;
 
   try {
-    const { messages, style = 'normal', postContext, model: requestedModel = 'auto', isAuthenticated = false, userLanguage, userContext, dehubToken, stream: streamRequested = false, surface: requestedSurface = 'assistant', callerAddress, maxReplyChars, adminToken, adminContext, threadContext } = await req.json() as {
+    const { messages, style = 'normal', postContext, model: requestedModel = 'auto', isAuthenticated = false, userLanguage, userContext, dehubToken, stream: streamRequested = false, surface: requestedSurface = 'assistant', callerAddress, maxReplyChars, adminToken, adminContext, threadContext, chatContext: rawChatContext } = await req.json() as {
       messages: Message[];
       style?: string;
       postContext?: PostContext;
@@ -963,6 +1020,8 @@ serve(async (req) => {
        * thread on the feature-request board. Changes the voice, nothing else.
        */
       threadContext?: ThreadContext;
+      /** Who is asking in Public Chat. Set by Riftn's API only. */
+      chatContext?: ChatContext;
       userContext?: {
         username?: string;
         displayName?: string;
@@ -1082,6 +1141,9 @@ serve(async (req) => {
     // threadContext is ignored and the ordinary chat voice answers.
     const isThreadReply =
       surface === 'chat' && isServiceCall && threadContext?.kind === 'feature_request';
+    // The room bot: Public Chat and live chats, answered by Riftn's API.
+    const isRoomChat = surface === 'chat' && !isThreadReply;
+    const chatContext = isServiceCall && rawChatContext && typeof rawChatContext === 'object' ? rawChatContext : null;
 
     // A public support thread can quote a payment command as part of a report.
     // A board question about money, ownership, legal matters or moderation is
@@ -1224,7 +1286,9 @@ serve(async (req) => {
     });
 
     // If Perplexity was selected by auto-model and key is available, use it
-    if (effectiveModel === 'perplexity' && perplexityKey) {
+    // The room bot has web_search as a tool and its own voice; a raw search
+    // answer would skip both.
+    if (effectiveModel === 'perplexity' && perplexityKey && !isRoomChat) {
       try {
         const searchResult = await searchWithPerplexity(userQuery, perplexityKey, isThreadReply);
         return new Response(
@@ -1446,9 +1510,14 @@ ${requestedSurface === 'chat' ? `- The chat rules at the top of this prompt win:
           // keeps — it sits under their bug report forever and reads as Riftn
           // answering them. The room's throwaway bubbles can have the cheap
           // model; this cannot.
+          // Public Chat is where most members meet the assistant, and the free
+          // tier the default model falls to answered it badly. It runs on
+          // Riftn's OpenAI account instead (Pro if that is unavailable).
+          // Only Riftn's own API (service secret) spends on it, so a browser
+          // posting surface 'chat' cannot run up the OpenAI bill.
           ? isThreadReply
             ? 'google/gemini-2.5-pro'
-            : 'google/gemini-2.5-flash'
+            : isServiceCall ? OPENAI_CHAT_MODEL : 'google/gemini-2.5-flash'
           // Godmode always gets the strongest model regardless of what the
           // picker says. These are multi-hop questions over diffs, log lines
           // and audit rows, answered under an incident — the cheap model
@@ -1499,7 +1568,7 @@ ${requestedSurface === 'chat' ? `- The chat rules at the top of this prompt win:
           : `${surface === 'chat'
               ? isThreadReply
                 ? THREAD_SUPPORT_PROMPT(threadContext!, maxReplyChars ?? 700)
-                : CHAT_SURFACE_PROMPT(maxReplyChars ?? 460)
+                : CHAT_SURFACE_PROMPT(maxReplyChars ?? 460, chatContext)
               : ''}${systemPrompt}${TOOL_USE_PROMPT}${surface === 'assistant' ? CODE_PROMPT : ''}${SUPPORT_PROMPT}`;
       // Carry multimodal content through instead of flattening it to its text
       // part. The old `.find(c => c.type === 'text')` quietly threw away every
@@ -1579,6 +1648,9 @@ ${requestedSurface === 'chat' ? `- The chat rules at the top of this prompt win:
           perplexityKey: perplexityKey || undefined,
           ownKeyWallet,
           requireCompleteReply: isThreadReply,
+          // A web search then a Riftn lookup is common in the room, so it gets
+          // a round more and the time to use it. The API waits 40 s.
+          ...(isRoomChat && isServiceCall && { maxRounds: 4, timeoutMs: 32_000, maxTokens: 2500 }),
         });
 
         if (agentResult.text) {
