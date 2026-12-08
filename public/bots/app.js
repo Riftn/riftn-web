@@ -13,8 +13,12 @@ const body = byId('body')
 const sendTime = byId('run-at')
 const schedule = byId('schedule')
 
-const API_URL = 'https://aigxuutjaqsywioxjefr.supabase.co/functions/v1/telegram-broadcast'
-const SESSION_KEY = 'dehub_token'
+const API_ORIGIN = 'https://api.dehub.io'
+const API_URL = API_ORIGIN + '/api/telegram-broadcast'
+const TOKEN_KEY = 'dehub_token'
+const REFRESH_KEY = 'dehub_refresh_token'
+const EXPIRES_KEY = 'dehub_token_expires_at'
+const REFRESH_LOCK = 'dehub-refresh-token'
 const UNSUBSCRIBE = '\n\nSend /stop to unsubscribe.'
 
 const statuses = {
@@ -114,32 +118,103 @@ function cancelDemoBroadcast(id) {
 }
 
 // ─── Live mode ──────────────────────────────────────────────────────────────
+//
+// The bot lives in the platform API (api.dehub.io), not in this page: the token,
+// the subscriber list and the sending are all server-side. The page sends the
+// same session the app already stores, and refreshes it under the same
+// origin-wide Web Lock the app uses — a second, unscoped refresh would replay a
+// rotated token and trip the server's reuse detection.
 
-function sessionToken() {
+function readStore(key) {
   try {
-    return localStorage.getItem(SESSION_KEY) || ''
+    return localStorage.getItem(key) || ''
   } catch {
     return ''
   }
 }
 
-async function callApi(payload) {
-  const token = sessionToken()
-  if (!token) throw new Error('Sign in to Riftn to manage a live bot.')
-  const response = await fetch(API_URL, {
-    method: payload ? 'POST' : 'GET',
-    headers: { 'Content-Type': 'application/json', 'x-dehub-token': token },
-    body: payload ? JSON.stringify(payload) : undefined,
+function writeStore(key, value) {
+  try {
+    if (value) localStorage.setItem(key, value)
+    else localStorage.removeItem(key)
+  } catch {
+    // Private mode with storage disabled: the next request just 401s.
+  }
+}
+
+function sessionToken() {
+  return readStore(TOKEN_KEY)
+}
+
+async function rawCall(path, token, payload) {
+  const response = await fetch(path ? API_URL + '/' + path : API_URL, {
+    method: path ? 'POST' : 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: 'Bearer ' + token } : {}),
+    },
+    body: path ? JSON.stringify(payload || {}) : undefined,
   })
   const data = await response.json().catch(() => ({}))
-  if (response.status === 401) {
+  return { status: response.status, ok: response.ok, data }
+}
+
+/** The API answers errors as { statusCode, message }, sometimes a list of them. */
+function messageOf(data, fallback) {
+  const message = data && data.message
+  if (Array.isArray(message)) return message[0] || fallback
+  return message || fallback
+}
+
+async function rotateSession(before) {
+  const current = readStore(REFRESH_KEY)
+  // A sibling tab in the app refreshed while we waited for the lock. Its pair
+  // is already in storage; submitting the spent token would look like a replay.
+  if (current && before && current !== before) return readStore(TOKEN_KEY)
+  if (!current) return ''
+
+  try {
+    const response = await fetch(API_ORIGIN + '/api/auth/refresh', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken: current }),
+    })
+    if (!response.ok) return ''
+    const data = await response.json().catch(() => ({}))
+    if (!data.accessToken) return ''
+    writeStore(TOKEN_KEY, data.accessToken)
+    if (data.refreshToken) writeStore(REFRESH_KEY, data.refreshToken)
+    if (data.expiresIn) writeStore(EXPIRES_KEY, String(Date.now() + Number(data.expiresIn) * 1000))
+    return data.accessToken
+  } catch {
+    return ''
+  }
+}
+
+async function refreshSession() {
+  const before = readStore(REFRESH_KEY)
+  if (typeof navigator !== 'undefined' && navigator.locks && navigator.locks.request) {
+    return navigator.locks.request(REFRESH_LOCK, () => rotateSession(before))
+  }
+  return rotateSession(before)
+}
+
+async function callApi(path, payload) {
+  let token = sessionToken()
+  if (!token) throw new Error('Sign in to Riftn to manage a live bot.')
+
+  let result = await rawCall(path, token, payload)
+  if (result.status === 401) {
+    token = await refreshSession()
+    if (token) result = await rawCall(path, token, payload)
+  }
+  if (result.status === 401) {
     const error = new Error('Your session expired. Open the app, then reload this page.')
     error.status = 401
     throw error
   }
-  if (!response.ok) throw new Error(data.error || 'The bot is not answering right now.')
-  if (data.error) throw new Error(data.error)
-  return data
+  if (!result.ok) throw new Error(messageOf(result.data, 'The bot is not answering right now.'))
+  return result.data
 }
 
 async function refresh() {
@@ -208,7 +283,7 @@ function renderCampaigns() {
         if (!window.confirm('Cancel the remaining queued messages for this broadcast?')) return
         button.disabled = true
         try {
-          if (mode === 'live') await callApi({ action: 'cancel', id: campaign.id })
+          if (mode === 'live') await callApi('cancel', { id: campaign.id })
           else cancelDemoBroadcast(campaign.id)
           notify('Pending messages cancelled.')
           await refresh()
@@ -357,7 +432,7 @@ byId('confirm').addEventListener('click', async () => {
   confirm.disabled = true
   byId('back').disabled = true
   try {
-    if (mode === 'live') await callApi({ action: 'queue', ...draft })
+    if (mode === 'live') await callApi('queue', draft)
     else queueDemoBroadcast(draft)
     reviewer.close()
     draft = undefined
@@ -383,7 +458,7 @@ byId('connect-form').addEventListener('submit', async (event) => {
   if (!token) return
   button.disabled = true
   try {
-    await callApi({ action: 'connect', token })
+    await callApi('connect', { token })
     input.value = ''
     notify('Bot connected. Sending is live.')
     await refresh()
@@ -397,7 +472,7 @@ byId('connect-form').addEventListener('submit', async (event) => {
 byId('disconnect').addEventListener('click', async () => {
   if (!window.confirm('Disconnect this bot? Queued broadcasts stop and the webhook is removed.')) return
   try {
-    await callApi({ action: 'disconnect' })
+    await callApi('disconnect')
     notify('Bot disconnected.')
     await refresh()
   } catch (error) {
