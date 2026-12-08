@@ -23,12 +23,14 @@ Fractions
 - Each fraction is a real on-chain token (ERC-1155, the standard type for editions) held in the owner's wallet. That is the proof of ownership.
 - Fractions can be sent, gifted or sold anywhere that supports that token type, OpenSea included. Riftn watches every transfer of its collection on-chain, so a new owner is picked up automatically, wherever the sale happened.
 - If you hold fractions of a post, you earn from that post for as long as you hold them.
-- Whenever the post earns in-app tokens (tips today), that earning is split straight away between everyone holding fractions at that moment: each holder gets the earning times the fractions they hold, divided by the post's total fractions. The share is sent from the creator's balance to the holder's balance.
+- Whenever the post earns in-app tokens (tips and pay-per-view unlocks paid in tokens), that earning is split straight away between everyone holding fractions at that moment: each holder gets the earning times the fractions they hold, divided by the post's total fractions. The share is sent from the creator's balance to the holder's balance.
 - There is nothing to claim and no snapshot: whoever holds the fractions when the post earns gets that share. The old holder keeps what was already paid; a new holder gets everything after the transfer.
 - Each share is recorded once with its own key, so it can never be paid twice. If the creator's balance is short when the post earns, the share stays owed and is retried every 5 minutes until it is paid.
 - Splitting started on 7 December 2026 at 20:00 UTC. Earnings before then were not split.
 - Tips sent directly wallet to wallet on-chain are not split. Only in-app token earnings are.
-- There are no ads running on Riftn yet, so no ad money is paid to anyone yet. When ads start, a post's ad earnings will be split with its fraction holders the same way, automatically.
+- There are no ads running on Riftn yet, so no ad money is paid to anyone yet. Ad earnings are paid out in tokens every 10 minutes ($1 = 1,000 tokens), with no Riftn fee. Ad earnings that are tied to a post the creator minted are split with its fraction holders the same way, automatically.
+- The split is worked out on the full payment. Riftn's fee, where there is one, is then taken from the creator's own part, so holders' shares are not reduced by it.
+- Holders see what they earned under Market > Fractions > Portfolio > Fraction earnings. The guide is at riftn.com/guide#fraction-ownership.
 - A creator cannot delete a post, or let it self-destruct, while anyone else holds fractions of it.
 
 Fees
@@ -38,8 +40,9 @@ Fees
 - The fee applies to payments from 8 December 2026 00:00 UTC. Earlier tips and pay-per-view had no fee. Tips sent directly wallet to wallet on-chain have no Riftn fee.
 
 Duplicate posts
-- The only duplicate check today stops the same creator accidentally posting the same file twice within 5 minutes.
-- There is no check across different accounts, no content fingerprinting, and no duplicate or copyright dispute process.
+- The same creator posting the same file twice within 5 minutes is stopped.
+- Minting a picture or video that another account has already minted is refused, for an exact copy and for a close look-alike (a resized or re-encoded copy). The same account may mint its own file again. Posting without minting is not blocked.
+- There is no duplicate or copyright dispute process.
 
 Not decided, so never describe them (the team answers these):
 - What happens to fractions or earnings after a takedown, copyright claim, suspension, ban or fraudulent mint.
