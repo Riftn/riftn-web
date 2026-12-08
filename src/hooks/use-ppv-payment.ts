@@ -31,6 +31,9 @@ import { isSolanaChain } from '@/lib/chains/constants';
 import { useAuth } from '@/contexts/AuthContext';
 import type { ChainId } from '@/components/app/ChainSelector';
 import { DIRECT_TIP_TOKENS } from '@/lib/direct-tip-tokens';
+import { APP_TOKENS_QUERY_KEY, useAppTokensEnabled } from '@/hooks/use-app-tokens';
+import { payPpvWithAppTokens } from '@/lib/api/dehub/app-tokens';
+import { isDhbSymbol } from '@/lib/market/dhb-symbols';
 
 interface UsePPVPaymentOptions {
   tokenId: string;
@@ -84,6 +87,7 @@ export function usePPVPayment({
   const [shortfall, setShortfall] = useState<PPVShortfall | null>(null);
   const { walletAddress, openLoginModal } = useAuth();
   const queryClient = useQueryClient();
+  const appTokens = useAppTokensEnabled();
 
   const clearShortfall = useCallback(() => setShortfall(null), []);
 
@@ -104,6 +108,35 @@ export function usePPVPayment({
 
     if (price <= 0) {
       toast.error(_copy("copy.746c520a928e", { defaultValue: "Invalid PPV price" }));
+      return;
+    }
+
+    // RIFT-priced posts are paid from the in-app balance: nothing goes on
+    // chain, the server takes the price from the post and charges once.
+    if (appTokens && !isSolanaChain(postChainId) && isDhbSymbol(currency)) {
+      setIsPaying(true);
+      try {
+        toast.loading(_copy("copy.46d0718fb64a", { defaultValue: "Unlocking content..." }), { id: 'ppv-payment' });
+        const res = await payPpvWithAppTokens(String(tokenId));
+        const balanceKey = [APP_TOKENS_QUERY_KEY, walletAddress.toLowerCase()];
+        queryClient.setQueryData(balanceKey, (old: any) => (old ? { ...old, balance: res.balance } : old));
+        queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
+        markTokenUnlocked(tokenId);
+        toast.success(_copy("copy.44cca707086c", { defaultValue: "Content unlocked!" }), { id: 'ppv-payment' });
+        queryClient.invalidateQueries({ queryKey: ['bookmarks', 'ppv'] });
+        queryClient.invalidateQueries({ queryKey: ['feed'] });
+        onSuccess?.();
+      } catch (error: any) {
+        const code = error?.errorCode;
+        toast.error(
+          code === 'INSUFFICIENT' ? i18n.t('appTokens.errorInsufficient')
+            : code === 'RATE_LIMIT' ? i18n.t('appTokens.errorRateLimit')
+            : _copy("copy.0aaf7b88565d", { defaultValue: "PPV payment failed" }),
+          { id: 'ppv-payment' },
+        );
+      } finally {
+        setIsPaying(false);
+      }
       return;
     }
 
@@ -268,6 +301,7 @@ export function usePPVPayment({
     openLoginModal,
     onSuccess,
     queryClient,
+    appTokens,
   , _copy]);
 
   return { pay, isPaying, shortfall, clearShortfall };

@@ -101,6 +101,16 @@ export function tipWithAppTokens(input: {
   return apiCall('/api/app-tokens/tip', { method: 'POST', body: input, requiresAuth: true });
 }
 
+/**
+ * Unlock a pay-per-view post with RIFT from the app balance. The server reads
+ * the price and creator from the post and charges one viewer once per post.
+ */
+export function payPpvWithAppTokens(tokenId: string): Promise<{
+  ok: true; unlocked: true; tokenId: number; balance: string; amount?: string; already?: boolean;
+}> {
+  return apiCall('/api/app-tokens/ppv', { method: 'POST', body: { tokenId }, requiresAuth: true });
+}
+
 /** A DHB number as the exact decimal string the server reads (up to 6 decimals). */
 export function toTokenAmount(value: number): string {
   return (Math.floor(value * 1e6) / 1e6).toFixed(6).replace(/\.?0+$/, '');
