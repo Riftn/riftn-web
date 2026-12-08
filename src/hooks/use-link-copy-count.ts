@@ -31,6 +31,7 @@
  * reposts alone, exactly as it did before.
  */
 
+import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import { useCallback, useSyncExternalStore } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -180,11 +181,11 @@ export function trackPostLinkCopy(
 
   raiseFloor(tokenId, currentCount);
 
-  return (supabase.rpc as any)('track_post_link_copy', {
+  return withWalletHeader((supabase.rpc as any)('track_post_link_copy', {
     p_token_id: id,
     p_actor: actorIdFor(walletAddress),
     p_wallet: walletAddress?.toLowerCase() ?? null,
-  }).then(
+  }), walletAddress ?? null).then(
     () => {},
     () => {},
   );
