@@ -132,18 +132,6 @@ const AdvertisingPricing = () => {
               <h4 className="font-semibold text-sm">{_copy("copy.6ad75697d792", { defaultValue: "Multi-Tier Targeting" })}</h4>
               <p className="text-xs text-muted-foreground">{_copy("copy.1bfeb30ab593", { defaultValue: "Target multiple badge tiers with blended CPM rates" })}</p>
             </div>
-            <div className="p-3 rounded-lg border bg-muted/20">
-              <h4 className="font-semibold text-sm">{_copy("copy.872432219d89", { defaultValue: "Volume Discounts" })}</h4>
-              <p className="text-xs text-muted-foreground">{_copy("copy.2acba32389a4", { defaultValue: "5-15% discounts for campaigns over $10K spend" })}</p>
-            </div>
-            <div className="p-3 rounded-lg border bg-muted/20">
-              <h4 className="font-semibold text-sm">{_copy("copy.2d051bbe182f", { defaultValue: "Premium Placement" })}</h4>
-              <p className="text-xs text-muted-foreground">{_copy("copy.f244929c34dc", { defaultValue: "Featured positioning with 1.5x CPM premium" })}</p>
-            </div>
-            <div className="p-3 rounded-lg border bg-muted/20">
-              <h4 className="font-semibold text-sm">{_copy("copy.c842101a969b", { defaultValue: "Real-time Bidding" })}</h4>
-              <p className="text-xs text-muted-foreground">{_copy("copy.3df736236c96", { defaultValue: "Dynamic pricing based on competition and demand" })}</p>
-            </div>
           </CardContent>
         </Card>
       </div>

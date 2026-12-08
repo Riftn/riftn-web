@@ -29,6 +29,10 @@ import {
   tierForBalance,
 } from '../_shared/povr.ts';
 import { rateLimitByIp, requireDeHubAuth } from '../_shared/auth.ts';
+import { resolveVoteWeight } from '../_shared/badge-weight.ts';
+
+/** Crocodile is the 7th rung from the top of thirteen: it and every tier above get Premium free. */
+const FREE_PREMIUM_MIN_TIER = 7;
 
 interface ServeRequest {
   supportPostId?: string;
@@ -94,6 +98,21 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     );
+
+    // Premium members see no promoted posts, and the top seven staking tiers
+    // (Crocodile and up, on their own stake) get Premium free. Support ads
+    // stay: the viewer asks for those to pay a creator.
+    if (wallet && !support) {
+      const { data: premium } = await supabase
+        .from('premium_subscriptions')
+        .select('id')
+        .ilike('wallet_address', wallet)
+        .in('status', ['active', 'trialing'])
+        .limit(1);
+      if (premium?.length) return jsonResponse({ ads: [] });
+      const { weight } = await resolveVoteWeight(wallet, false, { ownOnly: true });
+      if (weight >= FREE_PREMIUM_MIN_TIER) return jsonResponse({ ads: [] });
+    }
 
     // ---- viewer snapshot (tier + followers) --------------------------------
     let viewerBalance = 0;
