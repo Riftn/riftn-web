@@ -10,7 +10,7 @@ const BOT_ASSETS = new Map([
 // signed in on — which for most people is the canonical one, riftn.com. Serving
 // it only under dehub.io left the page permanently in demo mode for everyone
 // who had never signed in on the mirror host.
-const BOT_HOSTS = new Set(['dehub.io', 'riftn.com']);
+const BOT_HOSTS = new Set(['dehub.io', 'riftn.com', 'staging.dehub.io']);
 
 export async function serveBroadcastDashboard(request, env, url) {
   if (!BOT_HOSTS.has(url.hostname) || !BOT_ASSETS.has(url.pathname)) return null;
