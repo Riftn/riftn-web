@@ -1,5 +1,5 @@
 {
-  "revision": 14,
+  "revision": 15,
   "vectorThemes": {
     "glass": { "material": "liquid-prism", "extension": "svg" }
   },
@@ -50,6 +50,7 @@
     "images",
     "live",
     "lock",
+    "market",
     "messages",
     "nftmarket",
     "nfts",

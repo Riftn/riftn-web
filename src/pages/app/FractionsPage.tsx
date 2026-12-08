@@ -278,7 +278,7 @@ export default function FractionsPage() {
         className={tab === 'nfts' ? 'max-w-7xl mx-auto' : 'max-w-4xl mx-auto'}
         icon={
           <BrandIcon
-            src="/theme-icons/system/fractions.webp"
+            src="/theme-icons/system/market.webp"
             alt=""
             className="h-8 w-8 shrink-0 object-contain"
           />

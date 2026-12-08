@@ -116,6 +116,7 @@ export { default as Landmark } from "./cut-icons/dao";
 export { default as Vault } from "./cut-icons/staking";
 export { default as PieChart } from "./cut-icons/fractions";
 export { default as ChartPie } from "./cut-icons/fractions";
+export { default as MarketBasket } from "./cut-icons/market";
 export { default as Gift } from "./cut-icons/gifts";
 export { default as MapPin } from "./cut-icons/location";
 export { default as History } from "./cut-icons/history";
