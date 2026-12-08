@@ -5,7 +5,7 @@
  * normal private group (a community with kind 'group') carrying the plan's id
  * in `subscriber_plan_id`. The API adds everyone with a live subscription to
  * that plan, and takes them out when it ends (see
- * supabase/migrations/20261208130000_community_subscriber_groups.sql).
+ * supabase/migrations/20261208141000_community_subscriber_groups.sql).
  */
 
 import { supabase } from '@/integrations/supabase/client';
