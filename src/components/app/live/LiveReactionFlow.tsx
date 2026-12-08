@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useReducedMotion } from 'framer-motion';
 import { useReactionFlow } from '@/hooks/use-reaction-flow';
-import { LIVE_REACTION_EMOJI, REACTION_LANE_WIDTH, REACTION_MOTION, REACTION_SIZE, REACTION_SIZE_BIG, reactionColumn, reactionPose, type ReactionParticle } from '@/lib/live/reaction-flow';
+import { COMBO_GAP_MS, LIVE_REACTION_EMOJI, REACTION_LANE_WIDTH, fountainDuration, fountainPose, fountainSize, type FountainLane, type ReactionParticle } from '@/lib/live/reaction-flow';
 import { useAuth } from '@/contexts/AuthContext';
 
 /**
@@ -53,11 +53,22 @@ export function LiveReactionFlow({ streamId, enabled, bottom = 24, self }: {
   }, [streamId, enabled, addReaction, clearReactions, isAuthenticated, walletAddress]);
 
   const lastSelfNonce = useRef<number | null>(null);
+  const [combo, setCombo] = useState<{ n: number; at: number; on: boolean } | null>(null);
+  const comboTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (comboTimer.current !== null) clearTimeout(comboTimer.current); }, []);
   useEffect(() => {
     if (!self || self.nonce === lastSelfNonce.current) return;
     lastSelfNonce.current = self.nonce;
     // Up at once, one per tap: tapping again sends another, like applause.
     launchReaction(self.type, self.weight ?? 1);
+    // Taps in quick succession count up beside the button.
+    const now = Date.now();
+    setCombo(current => ({ n: current && now - current.at < COMBO_GAP_MS ? current.n + 1 : 1, at: now, on: true }));
+    if (comboTimer.current !== null) clearTimeout(comboTimer.current);
+    comboTimer.current = setTimeout(() => {
+      comboTimer.current = null;
+      setCombo(current => (current ? { ...current, on: false } : current));
+    }, COMBO_GAP_MS);
   }, [self, launchReaction]);
 
   // The lane stays in the picture as an empty anchor: it says where the
@@ -129,50 +140,115 @@ export function LiveReactionFlow({ streamId, enabled, bottom = 24, self }: {
       <div ref={layer} aria-hidden="true" data-live-reaction-layer
         className={`pointer-events-none left-0 top-0 ${host.fixed ? 'fixed z-40' : 'absolute z-[60]'}`}>
         {reactions.map(item => <ReactionParticleView key={item.id} item={item} lane={lane} still={!!reducedMotion} />)}
+        {combo && combo.n >= 2 && <ComboCount n={combo.n} on={combo.on} lane={lane} still={!!reducedMotion} />}
       </div>,
       host.el,
     )}
   </>;
 }
 
-/** Frames sampled from reactionPose per climb; the browser eases between them. */
+/**
+ * Where the fountain starts: the middle of the like button nearest the lane,
+ * in the lane's own coordinates. A live with no like button on screen (the
+ * broadcaster's own view) starts from the foot of the lane instead.
+ */
+function launchPoint(lane: HTMLElement | null): FountainLane {
+  const box = lane?.getBoundingClientRect();
+  const w = box?.width || REACTION_LANE_WIDTH;
+  const h = box?.height || 300;
+  const fallback = { w, h, fromX: w - 34, fromY: h };
+  if (!box || typeof document === 'undefined') return fallback;
+  let best: { x: number; y: number; d: number } | null = null;
+  document.querySelectorAll<HTMLElement>('[data-live-like]').forEach(button => {
+    const r = button.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    const d = Math.hypot(x - box.right, y - box.bottom);
+    if (!best || d < best.d) best = { x, y, d };
+  });
+  // Another card's button further down the feed is not this live's.
+  const near = best as { x: number; y: number; d: number } | null;
+  if (!near || near.d > 520 || near.y < box.top) return fallback;
+  return { w, h, fromX: near.x - box.left, fromY: near.y - box.top };
+}
+
+/** Frames sampled from fountainPose per climb; the browser eases between them. */
 const POSE_FRAMES = 36;
 
 /**
- * One emoji on its climb, driven by reactionPose (the same curve the app
+ * One emoji on its climb, driven by fountainPose (the same curve the app
  * draws) but handed to the browser as a Web Animation of transform and
  * opacity only. The browser runs that on the compositor, off the main thread,
- * so a busy page (chat arriving, the player decoding) cannot make it stutter;
- * the old version recomputed five values in script on every frame per emoji.
+ * so a busy page (chat arriving, the player decoding) cannot make it stutter.
  */
 function ReactionParticleView({ item, lane, still }: { item: ReactionParticle; lane: React.RefObject<HTMLDivElement>; still: boolean }) {
   const seed = Number(item.id);
+  const own = !!item.own;
   const ref = useRef<HTMLSpanElement>(null);
-  const size = item.big ? REACTION_SIZE_BIG : REACTION_SIZE;
+  const size = fountainSize(seed, own, item.big);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || typeof el.animate !== 'function') return;
-    const climb = Math.max(120, (lane.current?.clientHeight ?? 300) - size);
+    const from = launchPoint(lane.current);
+    const left = from.fromX - size / 2;
+    const top = from.fromY - size / 2;
     const frames: Keyframe[] = [];
     for (let i = 0; i <= POSE_FRAMES; i++) {
-      const pose = reactionPose(item.type, seed, i / POSE_FRAMES);
+      const pose = fountainPose(seed, own, i / POSE_FRAMES, from);
       frames.push(still
-        ? { opacity: pose.opacity }
+        ? { opacity: pose.opacity, transform: `translate3d(${left.toFixed(2)}px, ${(top - 24).toFixed(2)}px, 0)` }
         : {
             opacity: pose.opacity,
-            transform: `translate3d(${pose.x.toFixed(2)}px, ${(-pose.rise * climb).toFixed(2)}px, 0) rotate(${pose.rotate.toFixed(2)}deg) scale(${pose.scale.toFixed(4)})`,
+            transform: `translate3d(${(left + pose.x).toFixed(2)}px, ${(top + pose.y).toFixed(2)}px, 0) rotate(${pose.rotate.toFixed(2)}deg) scale(${pose.scale.toFixed(4)})`,
           });
     }
-    const animation = el.animate(frames, { duration: REACTION_MOTION[item.type].duration, easing: 'linear', fill: 'both' });
+    const animation = el.animate(frames, { duration: fountainDuration(seed, own), easing: 'linear', fill: 'both' });
     return () => animation.cancel();
     // A particle's path is fixed at birth.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  return <span ref={ref} data-live-reaction={item.type}
-    className="absolute bottom-0 leading-none"
-    style={{ right: reactionColumn(seed), fontSize: size, opacity: 0, willChange: 'transform, opacity',
+  return <span ref={ref} data-live-reaction={item.type} data-own={own ? '' : undefined}
+    className="absolute left-0 top-0 leading-none"
+    style={{ fontSize: size, width: size, height: size, opacity: 0, willChange: 'transform, opacity',
       // text-shadow, not a drop-shadow filter: a filter on a moving glyph is
       // an offscreen repaint every frame in Safari, over a playing video.
       textShadow: '0 2px 6px rgba(0,0,0,.45)' }}
   >{LIVE_REACTION_EMOJI[item.type]}</span>;
+}
+
+/**
+ * "x5" just above the like button while the viewer keeps tapping. It slides in
+ * on the second tap, swells a touch on each one after, and slides away once
+ * the taps stop. Always over the video, so it keeps the dark glass.
+ */
+function ComboCount({ n, on, lane, still }: { n: number; on: boolean; lane: React.RefObject<HTMLDivElement>; still: boolean }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
+  const [shown, setShown] = useState(false);
+  useLayoutEffect(() => {
+    const from = launchPoint(lane.current);
+    setAt({ x: from.fromX, y: from.fromY - 46 });
+    const frame = requestAnimationFrame(() => setShown(true));
+    return () => cancelAnimationFrame(frame);
+    // Placed once, when the run starts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (still || typeof ref.current?.animate !== 'function') return;
+    const animation = ref.current.animate([{ transform: 'scale(1.14)' }, { transform: 'scale(1)' }], { duration: 160, easing: 'cubic-bezier(0.25,0.8,0.25,1)' });
+    return () => animation.cancel();
+  }, [n, still]);
+  if (!at) return null;
+  const visible = shown && on;
+  return <div data-live-combo className="absolute left-0 top-0"
+    style={{
+      transform: `translate3d(${at.x}px, ${at.y + (visible || still ? 0 : 8)}px, 0) translate(-50%, -50%)`,
+      opacity: visible ? 1 : 0,
+      transition: `transform ${on ? 180 : 280}ms cubic-bezier(0.25,0.8,0.25,1), opacity ${on ? 180 : 280}ms ease`,
+    }}>
+    <span ref={ref} className="flex h-[26px] items-center rounded-lg border border-white/15 bg-black/45 px-[9px] text-[13px] font-extrabold tabular-nums text-white backdrop-blur-md">
+      <span className="mr-px opacity-70">x</span>{n}
+    </span>
+  </div>;
 }
