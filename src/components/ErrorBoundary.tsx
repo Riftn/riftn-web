@@ -1,3 +1,4 @@
+import { redactDiagnostic } from '../lib/redactDiagnostic';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { TranslationText } from '@/components/TranslationText';
 /**
@@ -57,7 +58,7 @@ function reportError(error: Error, errorInfo: ErrorInfo, label?: string): void {
     .then(({ supabase }) =>
       supabase.functions.invoke('client-logs', {
         body: {
-          logs: [{
+          logs: [redactDiagnostic({
             level: 'error',
             message: `${error.name || 'Error'}: ${error.message || 'Unknown error'}`.slice(0, 500),
             component: label ? `ErrorBoundary/${label}` : 'ErrorBoundary',
@@ -68,7 +69,7 @@ function reportError(error: Error, errorInfo: ErrorInfo, label?: string): void {
               componentStack: errorInfo.componentStack?.slice(0, 1000),
               userAgent: navigator.userAgent,
             },
-          }],
+          })],
         },
       }),
     )
