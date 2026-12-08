@@ -39,10 +39,10 @@ export interface ChatTabBarProps {
   /** Extra classes for the row (padding where it sits inside a header). */
   className?: string;
   /** Pinned to the right end of the row (Archived on /app/messages). */
-  /** Chips right after the tabs (Saved messages), before the edit button. */
+  /** Chips right after the tabs (Saved messages, then the Group chats switch), before the edit button. */
   afterTabs?: ReactNode;
   trailing?: ReactNode;
-  /** Before the first tab (the Groups on/off switch on /app/messages). */
+  /** Before the first tab. */
   leading?: ReactNode;
   /** Phones: only the chips. The tab menu button sits pinned beside the row instead. */
   bare?: boolean;
@@ -51,7 +51,7 @@ export interface ChatTabBarProps {
 export const CHAT_DRAG_TYPE = 'application/x-riftn-chat';
 
 /**
- * Groups on/off at the start of the tab row (Requests 14565c2a). Off, the
+ * Groups on/off in the tab row, right after Saved (Requests 14565c2a). Off, the
  * list keeps one-to-one chats only and groups stay under the Groups tab.
  */
 export function ChatGroupsSwitch({ on, onChange }: { on: boolean; onChange: (next: boolean) => void }) {
