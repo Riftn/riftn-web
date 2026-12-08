@@ -43,7 +43,7 @@ import { useAuthPrompt, AuthPrompt } from '@/components/app/AuthPrompt';
 import { LeaderboardUserAvatar } from '@/components/app/LeaderboardUserAvatar';
 import { getLeaderboard, type LeaderboardSortMode, type LeaderboardEntry, type LeaderboardPeriod } from '@/lib/api/dehub';
 import { dehubAuthHeaders } from '@/lib/ai-invoke';
-import { getAffiliateLeaderboard, type AffiliateLeaderboardEntry } from '@/lib/api/affiliate-leaderboard';
+import { getAffiliateLeaderboard, getAffiliateLinkViewsLeaderboard, type AffiliateLeaderboardEntry } from '@/lib/api/affiliate-leaderboard';
 import { getOgChallengeLeaderboard, type OgChallengeEntry } from '@/lib/api/og-challenge-leaderboard';
 import Trophy from "@/components/ui/cut-icons/leaderboard";
 import { buildAvatarUrl } from '@/lib/media-url';
@@ -87,6 +87,9 @@ const timePeriods: { id: LeaderboardPeriod; labelKey: string }[] = [
   { id: 'year', labelKey: 'leaderboard.year' },
   { id: 'all', labelKey: 'leaderboard.allTime' },
 ];
+
+/** What the Affiliates board ranks on: people who joined, or visits to the invite link. */
+type AffiliateMetric = 'joined' | 'views';
 
 const MEDALS = [medal1, medal2, medal3, medal4, medal5, medal6, medal7, medal8, medal9, medal10];
 
@@ -139,6 +142,7 @@ export default function LeaderboardPage() {
   const [category, setCategory] = useState<CategoryType>(() =>
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('board') === 'og' ? 'ogChallenge' : 'holdings');
   const [timePeriod, setTimePeriod] = useState<LeaderboardPeriod>('all');
+  const [affiliateMetric, setAffiliateMetric] = useState<AffiliateMetric>('joined');
   const [shimmerKey, setShimmerKey] = useState(0);
   const [sortDirection, setSortDirection] = useState<'desc' | 'asc'>('desc');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -161,6 +165,8 @@ export default function LeaderboardPage() {
   const isOgChallenge = category === 'ogChallenge';
   // Both referral boards are ranked here rather than by the API.
   const isAffiliates = category === 'affiliates' || isOgChallenge;
+  // Affiliates can rank on people who joined or on visits to the invite link.
+  const showLinkViews = category === 'affiliates' && affiliateMetric === 'views';
 
   const handleRefreshMe = useCallback(async () => {
     if (refreshCooldown || isRefreshing) return;
@@ -239,9 +245,13 @@ export default function LeaderboardPage() {
     isLoading: affiliateLoading,
     error: affiliateError,
   } = useQuery({
-    queryKey: ['leaderboard', isOgChallenge ? 'ogChallenge' : 'affiliates', timePeriod],
+    queryKey: ['leaderboard', isOgChallenge ? 'ogChallenge' : showLinkViews ? 'affiliateViews' : 'affiliates', timePeriod],
     queryFn: (): Promise<AffiliateLeaderboardEntry[]> =>
-      isOgChallenge ? getOgChallengeLeaderboard(timePeriod) : getAffiliateLeaderboard(timePeriod),
+      isOgChallenge
+        ? getOgChallengeLeaderboard(timePeriod)
+        : showLinkViews
+          ? getAffiliateLinkViewsLeaderboard(timePeriod)
+          : getAffiliateLeaderboard(timePeriod),
     enabled: isAffiliates,
     staleTime: 5 * 60_000,
     gcTime: 2 * 60 * 60 * 1000,
@@ -341,6 +351,13 @@ export default function LeaderboardPage() {
     }
     if (category === 'affiliates') {
       const affiliate = entry as AffiliateLeaderboardEntry;
+      if (typeof affiliate.linkViews === 'number') {
+        return String(t('leaderboard.linkViewsCount', {
+          defaultValue: '{{views}} views',
+          count: affiliate.linkViews,
+          views: formatCount(affiliate.linkViews),
+        }));
+      }
       const direct = t('leaderboard.directReferrals', {
         defaultValue: '{{count}} direct',
         count: affiliate.directReferrals ?? 0,
@@ -378,7 +395,19 @@ export default function LeaderboardPage() {
   };
 
   const currentCategory = categories.find(c => c.id === category);
-  const valueHeading = currentCategory ? t(currentCategory.labelKey) : t('leaderboard.value');
+  const valueHeading = showLinkViews
+    ? t('leaderboard.linkViews', { defaultValue: 'Link views' })
+    : currentCategory ? t(currentCategory.labelKey) : t('leaderboard.value');
+
+  const affiliateMetricTabs = [
+    { id: 'joined' as const, label: t('leaderboard.joined', { defaultValue: 'Joined' }) },
+    { id: 'views' as const, label: t('leaderboard.linkViews', { defaultValue: 'Link views' }) },
+  ];
+  const pickAffiliateMetric = (key: AffiliateMetric) => {
+    setAffiliateMetric(key);
+    setShimmerKey(k => k + 1);
+    setSortDirection('desc');
+  };
 
   // The two sources are mutually exclusive — one query is always disabled —
   // so the page's states just follow whichever is live.
@@ -427,6 +456,15 @@ export default function LeaderboardPage() {
           />
         )}
       >
+        {/* Affiliates: rank on people who joined or on link views */}
+        {!phone && category === 'affiliates' && (
+          <PageTabs<AffiliateMetric>
+            size="sm"
+            value={affiliateMetric}
+            onChange={pickAffiliateMetric}
+            tabs={affiliateMetricTabs}
+          />
+        )}
         {/* Time Period Tabs + Sort Toggle */}
         {!phone && (
         <div className="flex items-center gap-2">
@@ -488,6 +526,14 @@ export default function LeaderboardPage() {
             onChange={pickCategory}
             tabs={phoneCategoryTabs}
           />
+          {category === 'affiliates' && (
+            <PageTabs<AffiliateMetric>
+              size="sm"
+              value={affiliateMetric}
+              onChange={pickAffiliateMetric}
+              tabs={affiliateMetricTabs}
+            />
+          )}
           <PageTabs<LeaderboardPeriod>
             size="sm"
             value={timePeriod}
