@@ -23,7 +23,6 @@ vi.mock('@/hooks/use-post-tip-count', () => ({ useViewerTippedPost: () => false 
 vi.mock('@/components/app/cards/PostUtilityButtons', () => ({ PostUtilityButtons: () => null }));
 
 import { ActionBar } from '@/components/app/cards/ActionBar';
-import { setPostHeart } from '@/lib/post-heart';
 
 function wrap(children: ReactNode) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -82,12 +81,10 @@ describe('a post action bar with reactions on', () => {
     expect(screen.getByRole('button', { name: /Dislike/ })).toHaveTextContent('1');
   });
 
-  it('still likes on a plain tap when nothing is held and the heart is off', () => {
-    setPostHeart(false);
+  it('still likes on a plain tap when nothing is held', () => {
     render(wrap(<ActionBar postId="103" likeCount={0} />));
     fireEvent.click(screen.getByRole('button', { name: /hold to react/ }));
     expect(voteOnPost).toHaveBeenCalledExactlyOnceWith({ tokenId: 103, voteType: 'for' });
-    setPostHeart(true);
   });
 });
 
