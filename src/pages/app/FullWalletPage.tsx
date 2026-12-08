@@ -1,7 +1,7 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { tokenLabel } from '@/lib/token-label';
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, lazy, Suspense } from 'react';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import qrcode from 'qrcode-generator';
 import { useQuery } from '@tanstack/react-query';
@@ -69,6 +69,9 @@ import { SubscriptionTokensRow } from '@/components/app/wallet/SubscriptionToken
 import { AppTokensRow, AppTokenSendDialog } from '@/components/app/wallet/AppTokens';
 import { useAppTokens, useAppTokensEnabled } from '@/hooks/use-app-tokens';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+
+// NFTs on every chain (Polygon too). Lazy: the grid and its sheet are not needed for the first paint.
+const CollectedNfts = lazy(() => import('@/components/app/wallet/CollectedNfts'));
 
 const CHAIN_OPTIONS: { id: WalletChainId; name: string; icon: string }[] = [
   { id: BASE_CHAIN_ID, name: 'Base', icon: baseLogo },
@@ -511,6 +514,18 @@ export default function FullWalletPage() {
       >
         <Plus className="w-4 h-4" />
       </button>
+
+      {/* NFTs held on every chain, Polygon included (Requests b4faaa3c). */}
+      {walletAddress ? (
+        <section data-wallet-nfts aria-labelledby="wallet-nfts-title" className="space-y-2 pt-2">
+          <h2 id="wallet-nfts-title" className="px-1 text-[15px] font-semibold text-white">
+            {_copy("collected.walletTitle", { defaultValue: "NFTs" })}
+          </h2>
+          <Suspense fallback={null}>
+            <CollectedNfts address={walletAddress} own showSwitch />
+          </Suspense>
+        </section>
+      ) : null}
       </div>
       </PageBody>
 

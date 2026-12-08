@@ -68,7 +68,7 @@ export function NftArt({ src, fallback, postTokenId, alt, className }: {
 
 const BADGE = { background: 'rgba(0,0,0,0.62)', color: '#fff' } as const;
 // One dot per chain so a mixed grid reads at a glance without a label on every tile.
-const CHAIN_DOT: Record<number, string> = { 56: '#F0B90B', 8453: '#0052FF', 1: '#8A92B2', 4663: '#CCFF00' };
+const CHAIN_DOT: Record<number, string> = { 56: '#F0B90B', 8453: '#0052FF', 1: '#8A92B2', 4663: '#CCFF00', 137: '#8247E5' };
 
 export function NftCard({
   name,
