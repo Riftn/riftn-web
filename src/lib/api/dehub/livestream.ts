@@ -230,6 +230,18 @@ export async function getStreamIngestUrl(streamId: string): Promise<{ result: { 
 }
 
 /**
+ * Whether a stream's video is reaching the ingest and, while it is, how far
+ * apart its encoder's keyframes are (seconds). Null when it can't be read.
+ */
+export async function getIngestStatus(streamId: string): Promise<{ isActive?: boolean; keyframeSec?: number } | null> {
+  try {
+    return await apiCall<{ isActive?: boolean; keyframeSec?: number }>(`/api/live/${streamId}/ingest-status`, { timeoutMs: 8000 });
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Move a stream that never got on air off the self-hosted ingest and onto
  * Livepeer, keeping its post (owner only). The broadcaster calls this when
  * every route to the self-hosted server has failed before any media flowed,
