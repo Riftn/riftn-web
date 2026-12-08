@@ -14501,7 +14501,7 @@
           "1": "Regels voor verwijderingen en frauduleuze mints (terugbetalingen, en wie gecompenseerd wordt) zijn nog niet besloten. Deze gids wordt bijgewerkt zodra dat zo is.",
           "2": "Alleen fooien die in tokens binnen Riftn betaald zijn, worden verdeeld. Een fooi die on-chain van wallet naar wallet gaat, is alleen voor de maker.",
           "3": "Verdiensten van vóór 7 december 2026 zijn niet verdeeld.",
-          "4": "Je aandeel wordt berekend over de volledige fooi, voordat de fooikosten van Riftn bij de maker worden ingehouden."
+          "4": "Riftn rekent zijn kosten alleen bij de maker, nooit bij houders. Jouw deel wordt berekend over de volledige tip. Voorbeeld: er komt een tip van 1,000 tokens binnen op een post waarvan jij 100 van de 1,000 fracties hebt. Jij krijgt 100 tokens. De kosten van Riftn (10% voor een maker zonder badge, minder met een badge) zijn 100 tokens, berekend over de volledige 1,000 en betaald door de maker, die 800 overhoudt."
         }
       },
       "minting-posts": {

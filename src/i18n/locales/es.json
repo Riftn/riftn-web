@@ -14253,7 +14253,7 @@
           "1": "Las reglas para retiradas y acuñados fraudulentos (reembolsos y a quién se compensa) aún no están decididas. Esta guía se actualizará cuando lo estén.",
           "2": "Solo se reparten las propinas pagadas en tokens dentro de Riftn. Una propina enviada de billetera a billetera en la cadena va solo al creador.",
           "3": "Las ganancias anteriores al 7 de diciembre de 2026 no se repartieron.",
-          "4": "Tu parte se calcula sobre la propina completa, antes de que se descuente al creador la comisión de propinas de Riftn."
+          "4": "La comisión de Riftn solo se cobra al creador, nunca a los poseedores. Tu parte se calcula sobre la propina completa. Ejemplo: llega una propina de 1,000 tokens a una publicación en la que tienes 100 de sus 1,000 fracciones. Recibes 100 tokens. La comisión de Riftn (10% para un creador sin insignia, menos con insignia) es de 100 tokens, calculada sobre los 1,000 completos y cobrada al creador, que se queda con 800."
         }
       },
       "minting-posts": {
