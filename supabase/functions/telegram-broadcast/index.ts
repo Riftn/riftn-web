@@ -81,18 +81,17 @@ async function tgCall(token: string, method: string, payload: Record<string, unk
       signal: AbortSignal.timeout(15_000),
     });
     return (await response.json().catch(() => ({}))) as TgResult;
-  } catch (error) {
+  } catch {
     // A timeout is a failed send, not a crashed tick: the reservation row is
     // already written and the campaign carries on with the next recipient.
-    return { ok: false, description: `Telegram did not answer: ${(error as Error).message}` };
+    return { ok: false, description: "Telegram did not answer" };
   }
 }
 
 async function loadBot(db: Db): Promise<BotRow | null> {
   const { data, error } = await db.from("telegram_bot").select("*").eq("id", 1).maybeSingle();
   if (error) {
-    console.error("telegram-broadcast: could not read bot row", error);
-    return null;
+    throw new Error("Could not verify broadcast ownership");
   }
   return (data as BotRow | null) ?? null;
 }
@@ -130,9 +129,9 @@ async function buildState(db: Db, wallet: string) {
   const bot = await loadBot(db);
 
   // Nobody has connected a bot yet, or someone else did.
-  if (!bot?.bot_token) return jsonResponse(emptyState({ owner: !bot?.owner_wallet }));
+  if (!bot?.bot_token) return jsonResponse(emptyState({ owner: !bot || bot.owner_wallet === wallet }));
 
-  if (bot.owner_wallet && bot.owner_wallet !== wallet) {
+  if (bot.owner_wallet !== wallet) {
     return jsonResponse(
       emptyState({ owner: false, health: "Connected to a different wallet" }),
     );
@@ -247,14 +246,27 @@ async function connectBot(db: Db, wallet: string, body: Record<string, unknown>)
   }
 
   const existing = await loadBot(db);
-  if (existing?.owner_wallet && existing.owner_wallet !== wallet) {
+  if (existing && existing.owner_wallet !== wallet) {
     return jsonResponse({ error: "This dashboard is already connected to a bot." }, 403);
   }
 
   // getMe is the only honest way to know the token works before storing it.
   const me = await tgCall(parsed.token, "getMe", {});
-  if (!me.ok || !me.result?.is_bot) {
+  if (!me.ok || !me.result?.is_bot || String(me.result.id) !== parsed.botId) {
     return jsonResponse({ error: me.description || "Telegram rejected that token." }, 400);
+  }
+
+  // The audience and campaign history survive disconnect. Reserve the
+  // singleton before changing any webhook so competing connects cannot
+  // take ownership or reuse an audience with another bot.
+  if (existing && existing.bot_id !== parsed.botId) {
+    return jsonResponse({ error: "Reconnect the original bot to this audience." }, 409);
+  }
+  if (!existing) {
+    const { error } = await db.from("telegram_bot").insert({
+      id: 1, owner_wallet: wallet, bot_id: parsed.botId,
+    });
+    if (error) return jsonResponse({ error: "Could not reserve this dashboard. Refresh and retry." }, 409);
   }
 
   // Telegram echoes this back in a header on every webhook call, so a stranger
@@ -271,10 +283,8 @@ async function connectBot(db: Db, wallet: string, body: Record<string, unknown>)
     return jsonResponse({ error: hook.description || "Telegram would not accept the webhook." }, 400);
   }
 
-  const { error } = await db.from("telegram_bot").upsert(
+  const { error } = await db.from("telegram_bot").update(
     {
-      id: 1,
-      owner_wallet: wallet,
       bot_token: parsed.token,
       bot_id: parsed.botId,
       username: me.result.username ?? null,
@@ -284,10 +294,9 @@ async function connectBot(db: Db, wallet: string, body: Record<string, unknown>)
       last_ok_at: nowIso(),
       last_error: null,
     },
-    { onConflict: "id" },
-  );
+  ).eq("id", 1).eq("owner_wallet", wallet).eq("bot_id", parsed.botId).select("id").single();
   if (error) {
-    console.error("telegram-broadcast: could not save bot", error);
+    console.error("telegram-broadcast: could not save bot", error.code);
     return jsonResponse({ error: "Could not save the bot. Try again." }, 500);
   }
 
@@ -301,9 +310,7 @@ async function disconnectBot(db: Db) {
   const { error } = await db
     .from("telegram_bot")
     .update({
-      owner_wallet: null,
       bot_token: null,
-      bot_id: null,
       username: null,
       webhook_secret: null,
       connected_at: null,
@@ -730,7 +737,7 @@ serve(async (req) => {
   const wallet = auth.wallet;
 
   const bot = await loadBot(db);
-  const owned = !!bot?.bot_token && (!bot.owner_wallet || bot.owner_wallet === wallet);
+  const owned = !!bot?.bot_token && bot.owner_wallet === wallet;
 
   switch (action) {
     case "state":
