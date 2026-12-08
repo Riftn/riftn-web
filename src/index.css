@@ -7578,3 +7578,24 @@ html:is([data-theme="light"], [data-system-tone="light"]) :is(
 @keyframes stake-gloss { from { transform: translateX(-150%) skewX(-14deg); } to { transform: translateX(900%) skewX(-14deg); } }
 .stake-gloss { animation: stake-gloss 700ms cubic-bezier(.65,0,.35,1) 120ms both; }
 @media (prefers-reduced-motion: reduce) { .stake-gloss { animation: none; opacity: 0; } }
+
+/* Desktop page scroll bar: a slim white handle on a black track at the right
+   edge, so the feed can be dragged up and down with the mouse. Desktop only
+   (wide screen + mouse); phones and touch screens keep no scroll bar. */
+@media (min-width: 1024px) and (pointer: fine) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: #ffffff #000000;
+  }
+  html[data-theme="light"],
+  html[data-theme="system"][data-system-tone="light"] {
+    scrollbar-color: #0b0b0c #f2f2f3;
+  }
+  /* Safari only reads the -webkit- rules. */
+  html::-webkit-scrollbar { display: block; width: 8px; background: #000000; }
+  html::-webkit-scrollbar-thumb { background: #ffffff; border-radius: 8px; border: 2px solid #000000; }
+  html[data-theme="light"]::-webkit-scrollbar,
+  html[data-theme="system"][data-system-tone="light"]::-webkit-scrollbar { background: #f2f2f3; }
+  html[data-theme="light"]::-webkit-scrollbar-thumb,
+  html[data-theme="system"][data-system-tone="light"]::-webkit-scrollbar-thumb { background: #0b0b0c; border-color: #f2f2f3; }
+}

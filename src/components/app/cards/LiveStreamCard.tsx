@@ -106,6 +106,8 @@ import { nativeLiveEdge, watchLiveProgress } from '@/lib/live/stall-watchdog';
 import { NO_RELAY_CANDIDATE, firstWhepRoute, forgetWhepRouteBlocked, forgetWhepSilent, hasRealPicture, rememberWhepRouteBlocked, rememberWhepSilent, whepRecentlySilent, whepRouteBlocked, type WhepRoute } from '@/lib/live/whep-memory';
 import { behindForRatio, liveEdgeSnap, timeForBehind, timelineSnap, type TimeshiftSnap } from '@/lib/live/timeshift';
 import { LiveTimelineBar, type LiveTimeshift } from '@/components/app/live/LiveTimeline';
+import { startOnKeyframe } from '@/lib/live/keyframe-start';
+import { trackEvent } from '@/lib/analytics';
 import { dropWarmLiveHls, LIVE_HLS_CONFIG, playsNativeHls, SLOW_KEYFRAME_SEC, takeWarmLiveHls, warmLiveHls, warmNativeLiveHls } from '@/lib/live/hls-standby';
 import { peekLiveSession, snapshot as snapshotLiveFrame, takeLiveSession } from '@/lib/live-handoff';
 import { claimLiveMini, getLiveMiniVideo, openLiveMini, type LiveMiniMode } from '@/lib/live-mini';
@@ -744,6 +746,10 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     if (stream.isLive && !streamEnded) warmTipTts();
   }, [stream.isLive, streamEnded]);
   const hlsRef = useRef<Hls | null>(null);
+  // How long this viewer waited for a live's first picture, from the player
+  // being asked for to the first frame: reported once per opened stream.
+  const startClockRef = useRef<{ id: string; at: number; sent: boolean } | null>(null);
+  if (startClockRef.current?.id !== stream.id) startClockRef.current = { id: stream.id, at: performance.now(), sent: false };
   /** The WebRTC session on screen, and the one handed to the corner window. */
   const whepSessionRef = useRef<WhepSubscription | null>(null);
   const handedToMiniRef = useRef<WhepSubscription | null>(null);
@@ -1229,10 +1235,10 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     const { default: Hls } = warmed ? { default: warmed.Hls } : await import('hls.js');
     if (disposed) return;
     if (Hls.isSupported()) {
-      const hls = warmed?.hls ?? new Hls({
+      const hls = warmed?.hls ?? new Hls(startOnKeyframe(Hls, {
         ...LIVE_HLS_CONFIG,
         ...(bigEvent ? BIG_EVENT_HLS_CONFIG : {}),
-      });
+      }));
 
       hlsForEdge = hls;
       hls.on(Hls.Events.LEVEL_LOADED, applyResume);
@@ -2258,6 +2264,17 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 if (!visualActivity.isLivePlaybackAllowed() && !isVideoInPictureInPicture(e.currentTarget)) { e.currentTarget.pause(); return; }
                 setIsPlaying(true); setIsBuffering(false); setError(null);
                 if (e.currentTarget.srcObject && hasRealPicture(e.currentTarget)) { forgetWhepSilent(whepPlaybackId); forgetWhepRouteBlocked(whepRouteRef.current); }
+                const clock = startClockRef.current;
+                if (clock && !clock.sent && liveNow && hasRealPicture(e.currentTarget)) {
+                  clock.sent = true;
+                  trackEvent('live_start', {
+                    ms: Math.round(performance.now() - clock.at),
+                    page_ms: Math.round(performance.now()),
+                    transport: e.currentTarget.srcObject ? 'webrtc' : hlsRef.current ? 'hls' : 'native_hls',
+                    surface: swipeFeed ? 'swipe' : postPage ? 'post' : 'card',
+                    handed_over: !!handoff,
+                  });
+                }
               }}
               onWaiting={(e) => { if (!e.currentTarget.paused) setIsBuffering(true); }}
               onPause={() => { setIsPlaying(false); setIsBuffering(false); }}

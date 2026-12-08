@@ -23,6 +23,7 @@ import type Hls from 'hls.js';
 import type { HlsConfig } from 'hls.js';
 import { isAacCopyUrl, isBigEventPlayback, liveSourceFromHlsUrl } from '@/lib/live-ingest';
 import { peekLiveSession } from '@/lib/live-handoff';
+import { startOnKeyframe } from './keyframe-start';
 
 type HlsCtor = typeof Hls;
 
@@ -117,7 +118,7 @@ export function warmLiveHls(
     try {
       const { default: HlsClass } = await import('hls.js');
       if (entry.dropped || !HlsClass.isSupported()) return null;
-      const hls = new HlsClass({ startFragPrefetch: true, ...config });
+      const hls = new HlsClass(startOnKeyframe(HlsClass, { startFragPrefetch: true, ...config }));
       const onLevel = (_: unknown, data: { details?: { targetduration?: number } }) => {
         const seconds = data.details?.targetduration;
         if (entry.targetDuration != null || !seconds || !Number.isFinite(seconds)) return;
