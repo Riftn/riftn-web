@@ -216,6 +216,13 @@ export default function FractionsPage() {
     setCreateOpen(false);
     openFull('nfts', { view: 'create', make: 'nft' });
   };
+  // Selling a handle or a whole account opens that part on its Sell tab.
+  const [saleKey, setSaleKey] = useState(0);
+  const startSale = (part: 'usernames' | 'accounts') => {
+    setCreateOpen(false);
+    setSaleKey((k) => k + 1);
+    openFull(part, { sub: 'sell' });
+  };
   const { data: openTrades } = useOpenTrades(walletAddress);
 
   // Anything with a clock on it gets a count on the tab, so a delivery window
@@ -336,12 +343,12 @@ export default function FractionsPage() {
         {tab === 'drops' && <DropsTab />}
         {tab === 'accounts' && (
           <Suspense fallback={<div className="flex justify-center py-16"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>}>
-            <MarketAccounts />
+            <MarketAccounts key={saleKey} />
           </Suspense>
         )}
         {tab === 'usernames' && (
           <Suspense fallback={<div className="flex justify-center py-16"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>}>
-            <MarketUsernames />
+            <MarketUsernames key={saleKey} />
           </Suspense>
         )}
         {tab === 'portfolio' && <PortfolioTab />}
@@ -369,6 +376,24 @@ export default function FractionsPage() {
               <span className="flex-1">
                 <span className="block text-sm font-semibold">{t('fractions.createNft', { defaultValue: 'NFT' })}</span>
                 <span className="block text-xs text-white/55">{t('nftCreate.kindNftHint', { defaultValue: '1 of 1, or as many copies as you like' })}</span>
+              </span>
+              <ChevronRight className="h-4 w-4 text-white/40" />
+            </button>
+            <button type="button" onClick={() => startSale('usernames')}
+              className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-white hover:bg-white/10">
+              <AtSign className="h-5 w-5 shrink-0" />
+              <span className="flex-1">
+                <span className="block text-sm font-semibold">{t('fractions.createUsername', { defaultValue: 'Username' })}</span>
+                <span className="block text-xs text-white/55">{t('fractions.createUsernameHint', { defaultValue: 'Put a handle you own up for sale' })}</span>
+              </span>
+              <ChevronRight className="h-4 w-4 text-white/40" />
+            </button>
+            <button type="button" onClick={() => startSale('accounts')}
+              className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-white hover:bg-white/10">
+              <Users className="h-5 w-5 shrink-0" />
+              <span className="flex-1">
+                <span className="block text-sm font-semibold">{t('fractions.createAccount', { defaultValue: 'Account' })}</span>
+                <span className="block text-xs text-white/55">{t('fractions.createAccountHint', { defaultValue: 'Sell your whole account' })}</span>
               </span>
               <ChevronRight className="h-4 w-4 text-white/40" />
             </button>
