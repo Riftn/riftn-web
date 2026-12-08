@@ -33,6 +33,7 @@ export function NavBarColourSetting() {
           options={[
             { value: 'theme', label: t('settings.navBarTheme', 'Theme'), description: t('settings.navBarThemeDesc', 'Follows your theme') },
             { value: 'gold', label: t('settings.navBarGold', 'Gold'), description: t('settings.navBarGoldDesc', 'Gold edge, gold icons and a soft glow') },
+            { value: 'badge', label: t('settings.navBarBadge', 'My badge colour'), description: t('settings.navBarBadgeDesc', 'The colour of your badge tier, like Crab copper or King Cobra green. Gold until you have a badge') },
           ]}
         />
       }

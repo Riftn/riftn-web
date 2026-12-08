@@ -1,61 +1,63 @@
-/* Settings → Appearance → "Bottom bar colour: Gold" (lib/nav-bar-style).
+/* Settings → Appearance → "Bottom bar colour: Gold / My badge colour" (lib/nav-bar-style).
+   Colours come from --nav-ink / --nav-hi / --nav-glow (gold unless
+   components/app/NavBadgeTint sets a badge tier's).
    A personal choice, off by default. The phone bottom bar turns dark with a
    gold rim, gold icons and a soft gold glow, the same in every theme, so the
    selectors outrank each theme's own bar rules. No filter, mask or opacity on
    the bar itself: it stays frosted; only the glyphs inside it glow. */
 
 html[data-nav-gold]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-bottom-nav] > nav {
-  background-color: rgba(14, 10, 2, 0.82) !important;
-  border: 1.5px solid #e2ad35 !important;
+  background-color: var(--nav-fill, rgba(14, 10, 2, 0.82)) !important;
+  border: 1.5px solid var(--nav-ink, #e8b647) !important;
   box-shadow:
-    inset 0 0 0 1px rgba(255, 214, 120, 0.16),
-    0 0 4px rgba(255, 200, 80, 0.55),
-    0 0 18px rgba(255, 176, 32, 0.42) !important;
+    inset 0 0 0 1px rgb(var(--nav-glow, 255 186 56) / 0.16),
+    0 0 4px rgb(var(--nav-glow, 255 186 56) / 0.55),
+    0 0 18px rgb(var(--nav-glow, 255 186 56) / 0.42) !important;
 }
 html[data-nav-gold]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-bottom-nav] > nav::before,
 html[data-nav-gold]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-bottom-nav] > nav::after {
   display: none !important;
 }
 html[data-nav-gold]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-bottom-nav] > nav a {
-  color: #e8b647 !important;
+  color: var(--nav-ink, #e8b647) !important;
   background: transparent !important;
   box-shadow: none !important;
 }
 html[data-nav-gold]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-bottom-nav] > nav a svg,
 html[data-nav-gold]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-bottom-nav] > nav a svg * {
-  color: #e8b647 !important;
+  color: var(--nav-ink, #e8b647) !important;
 }
 html[data-nav-gold]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-bottom-nav] > nav a svg {
-  filter: drop-shadow(0 0 5px rgba(255, 186, 56, 0.5)) !important;
+  filter: drop-shadow(0 0 5px rgb(var(--nav-glow, 255 186 56) / 0.5)) !important;
 }
 html[data-nav-gold]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-bottom-nav] > nav a[data-nav-active] svg,
 html[data-nav-gold]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-bottom-nav] > nav a[data-nav-active] svg * {
-  color: #ffd56e !important;
+  color: var(--nav-hi, #ffd56e) !important;
 }
 html[data-nav-gold]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-bottom-nav] > nav a[data-nav-active] svg {
-  filter: drop-shadow(0 0 9px rgba(255, 196, 72, 0.95)) !important;
+  filter: drop-shadow(0 0 9px rgb(var(--nav-glow, 255 186 56) / 0.95)) !important;
 }
 /* Pictures (a theme's own glyph art) take the same gold. */
 html[data-nav-gold]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-bottom-nav] > nav a img {
   filter: brightness(0) saturate(100%) invert(77%) sepia(56%) saturate(560%) hue-rotate(353deg) brightness(97%)
-    drop-shadow(0 0 5px rgba(255, 186, 56, 0.5)) !important;
+    drop-shadow(0 0 5px rgb(var(--nav-glow, 255 186 56) / 0.5)) !important;
 }
 html[data-nav-gold]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-bottom-nav] [data-nav-create] > div[aria-hidden] {
-  background-color: rgba(255, 190, 60, 0.1) !important;
+  background-color: rgb(var(--nav-glow, 255 186 56) / 0.1) !important;
   background-image: none !important;
-  border: 1.5px solid #f0bf4c !important;
+  border: 1.5px solid var(--nav-ink, #e8b647) !important;
   box-shadow:
-    inset 0 0 8px rgba(255, 200, 80, 0.22),
-    0 0 12px rgba(255, 176, 32, 0.6) !important;
+    inset 0 0 8px rgb(var(--nav-glow, 255 186 56) / 0.22),
+    0 0 12px rgb(var(--nav-glow, 255 186 56) / 0.6) !important;
 }
 html[data-nav-gold]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-bottom-nav] [data-nav-create] {
   background: transparent !important;
 }
 html[data-nav-gold]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-bottom-nav] [data-nav-create] svg,
 html[data-nav-gold]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-bottom-nav] [data-nav-create] svg * {
-  color: #ffd36a !important;
+  color: var(--nav-hi, #ffd56e) !important;
   background: transparent !important;
 }
 html[data-nav-gold]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-bottom-nav] [data-nav-create] svg {
-  filter: drop-shadow(0 0 6px rgba(255, 196, 72, 0.7)) !important;
+  filter: drop-shadow(0 0 6px rgb(var(--nav-glow, 255 186 56) / 0.7)) !important;
 }
