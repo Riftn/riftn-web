@@ -76,7 +76,14 @@ code { color: var(--accent) }
 .row p, .row small { font-size: .875rem; color: var(--muted) }
 .row .secondary { font-size: .85rem }
 .pill { color: var(--accent); font-size: .87rem }
+.pill.muted { color: var(--muted) }
 .empty { padding: 16px 0 }
+.invite { display: flex; flex-wrap: wrap; gap: 8px; justify-content: end }
+.connect { padding: 20px; margin-bottom: 16px }
+.connect p { margin-bottom: 14px; max-width: 70ch }
+.connect code { background: var(--field); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px }
+#subscriber-hint, #group-hint { padding-top: 13px }
+.hint.session { margin: 0 0 14px; padding: 11px 14px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; background: var(--panel); color: var(--text) }
 #status { position: fixed; bottom: 14px; right: 14px; max-width: min(420px, calc(100% - 28px)); border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); padding: 10px 13px }
 #status:empty { display: none }
 dialog { width: min(420px, calc(100% - 32px)); background: var(--panel); color: var(--text); border-radius: 14px; border: 1px solid var(--line); padding: 21px }

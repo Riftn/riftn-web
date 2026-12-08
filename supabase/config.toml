@@ -423,6 +423,12 @@ project_id = "aigxuutjaqsywioxjefr"
   # Auth is the Telegram login payload's HMAC, verified in-function; IP-limited.
   [functions.telegram-auth]
     verify_jwt = false
+  # Three callers, none of them a Supabase JWT: Telegram's webhook (secret
+  # header), the cron tick (vault key), and the dashboard (dehub token in
+  # x-dehub-token, verified by requireDeHubAuth). The platform check would 401
+  # all three.
+  [functions.telegram-broadcast]
+    verify_jwt = false
   # Public read-only market quotes.
   [functions.top-assets]
     verify_jwt = false
