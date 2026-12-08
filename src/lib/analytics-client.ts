@@ -15,6 +15,8 @@
  * page views go out, and visitors whose browser sends Do Not Track are skipped.
  */
 
+import { scrubAnalyticsProperties } from './analytics-privacy';
+
 type PostHog = typeof import('posthog-js').default;
 
 export type AnalyticsEvent = 'signup' | 'first_post' | 'share' | 'invite_link_copied' | 'affiliate_guide_play';
@@ -49,6 +51,16 @@ function load(): void {
         api_host: HOST,
         person_profiles: 'identified_only',
         capture_pageview: 'history_change',
+        save_referrer: false,
+        store_google: false,
+        before_send(event) {
+          return {
+            ...event,
+            properties: scrubAnalyticsProperties(event.properties),
+            $set: event.$set && scrubAnalyticsProperties(event.$set),
+            $set_once: event.$set_once && scrubAnalyticsProperties(event.$set_once),
+          };
+        },
         autocapture: false,
         disable_session_recording: true,
         respect_dnt: true,
