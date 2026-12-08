@@ -7599,3 +7599,21 @@ html:is([data-theme="light"], [data-system-tone="light"]) :is(
   html[data-theme="light"]::-webkit-scrollbar-thumb,
   html[data-theme="system"][data-system-tone="light"]::-webkit-scrollbar-thumb { background: #0b0b0c; border-color: #f2f2f3; }
 }
+
+/* Phones: a very tall single feed photo fills the column at the height cap,
+   cropped to the middle, instead of a thin strip beside an empty panel.
+   ImageCard sets data-tall-crop; desktop and the post page are unchanged. */
+@media (max-width: 767px) {
+  [data-tall-crop] img {
+    width: 100% !important;
+    object-fit: cover !important;
+  }
+}
+
+/* Right-to-left languages keep the left-to-right layout (names, avatars and
+   menus stay where they are); only the words read and line up right to left.
+   unicode-bidi: plaintext picks each paragraph's direction from its own text,
+   so Arabic lines start on the right and English names stay on the left. */
+html[data-text-dir="rtl"] body :where(p, h1, h2, h3, h4, h5, h6, li, blockquote, label, td, th, div, span, textarea, input) {
+  unicode-bidi: plaintext;
+}
