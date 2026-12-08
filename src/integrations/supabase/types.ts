@@ -12002,6 +12002,13 @@ export type Database = {
           unique_visitors: number
         }[]
       }
+      get_affiliate_link_view_leaderboard: {
+        Args: { p_since?: string }
+        Returns: {
+          owner_address: string
+          views: number
+        }[]
+      }
       get_affiliate_page_stats: {
         Args: Record<PropertyKey, never>
         Returns: {
