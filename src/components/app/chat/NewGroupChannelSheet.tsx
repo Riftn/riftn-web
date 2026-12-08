@@ -125,6 +125,12 @@ export function NewGroupChannelSheet({ kind, open, onOpenChange }: { kind: NewCh
         </div>
 
         <div className="px-4 pb-6 space-y-4">
+          {/* What sets a group apart from a channel, before anything is filled in. */}
+          <p className="-mt-1 text-[13px] leading-snug text-zinc-400" data-new-chat-kind-note={kind}>
+            {isChannel
+              ? t('communities.newChat.channelNote', { defaultValue: 'Only you and your admins can post. Members read and react.' })
+              : t('communities.newChat.groupDetail', { defaultValue: 'Chat with many people, public or private' })}
+          </p>
           <div className="flex items-center gap-3">
             <label className="w-14 h-14 shrink-0 rounded-xl bg-white/[0.06] border border-white/[0.1] flex items-center justify-center cursor-pointer overflow-hidden hover:bg-white/[0.1] transition-colors">
               {avatarPreview ? <img src={avatarPreview} alt="" className="w-full h-full object-cover" /> : <Image className="w-5 h-5 text-zinc-500" />}
@@ -229,9 +235,6 @@ export function NewGroupChannelSheet({ kind, open, onOpenChange }: { kind: NewCh
                   </div>
                 </div>
               )}
-              <p className="mt-2 text-[11px] text-zinc-500">
-                {t('communities.newChat.channelNote', { defaultValue: 'Only you and your admins can post. Members read and react.' })}
-              </p>
             </div>
           )}
 
