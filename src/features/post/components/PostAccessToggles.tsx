@@ -267,12 +267,17 @@ export function PostAccessToggles({
   // SPL tokens the chain actually supports. USD is gone from EVM too: it ships
   // with no payPerViewContractAddress, and both clients' unlock flows refuse
   // it, so a USD paywall could never be paid.
+  // With app tokens on, pay-per-view is priced and paid in RIFT from the
+  // in-app balance only (DHB is RIFT one for one, so the stored symbol stays DHB).
+  const riftOnlyPpv = useAppTokensConfig().data?.enabled === true && !solanaChain;
   const ppvCurrencyOptions = useMemo<Currency[]>(
     () =>
       solanaChain
         ? (lockTokens.map((t) => t.symbol) as Currency[])
-        : (['DHB', ...DIRECT_TIP_TOKENS.filter((tk) => tk.chainId === postChainId).map((tk) => tk.symbol)] as Currency[]),
-    [solanaChain, lockTokens, postChainId],
+        : riftOnlyPpv
+          ? (['DHB'] as Currency[])
+          : (['DHB', ...DIRECT_TIP_TOKENS.filter((tk) => tk.chainId === postChainId).map((tk) => tk.symbol)] as Currency[]),
+    [solanaChain, lockTokens, postChainId, riftOnlyPpv],
   );
 
   // Category state
@@ -1101,6 +1106,7 @@ export function PostAccessToggles({
           </DrawerHeader>
           <div className="px-4 pb-4 space-y-4 overflow-y-auto flex-1 min-h-0 overscroll-contain">
             {/* Currency selector */}
+            {ppvCurrencyOptions.length > 1 && (
             <div className="space-y-2">
               <label className="text-sm text-white/70">{t('drawers.currency')}</label>
               <div className="flex gap-2">
@@ -1121,6 +1127,7 @@ export function PostAccessToggles({
                 ))}
               </div>
             </div>
+            )}
             <div className="space-y-2">
               <label className="text-sm text-white/70">{t('drawers.price')} ({ppvTokenLabel(tempPpvCurrency)})</label>
               <input
@@ -1151,12 +1158,14 @@ export function PostAccessToggles({
                 </p>
               </div>
             )}
+            {!riftOnlyPpv && (
             <div className="flex items-center gap-2 p-3 rounded-lg bg-zinc-800/30 border border-white/10">
               <Info className="w-4 h-4 text-white/50 shrink-0" />
               <span className="text-xs text-white/50">
                 {tempPpvCurrency === 'DHB' ? t('drawers.ppvDhbInfo') : t('drawers.ppvStableInfo', { symbol: tempPpvCurrency })}
               </span>
             </div>
+            )}
           </div>
           <DrawerFooter className="flex-row gap-2 shrink-0 border-t border-white/10 p-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))]">
             <Button variant="glass" onClick={cancelPpv} className="flex-1 rounded-xl min-h-[48px] touch-manipulation">
