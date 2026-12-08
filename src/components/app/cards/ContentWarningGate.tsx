@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle } from 'lucide-react';
 import { NoticeGate } from './NoticeGate';
+import { useTranslation as useAutoTranslate } from '../TranslatableText';
 
 /** The server's limit (dehub-stream-backend src/nft/content-warning). */
 export const CONTENT_WARNING_MAX = 200;
@@ -26,13 +27,17 @@ export function useContentWarning(spoilerText?: string) {
  */
 export function ContentWarningGate({ text, preview, onReveal, className }: { text?: string; preview?: string; onReveal: () => void; className?: string }) {
   const { t } = useTranslation();
-  const own = text?.trim();
+  const own = text?.trim() || '';
+  // The creator's line translates itself like the post does, so a reader sees
+  // the warning in their own language before choosing to open it.
+  const { isTranslated, translatedText } = useAutoTranslate(own, true, undefined, true);
+  const shown = (isTranslated && translatedText) || own;
   return (
     <NoticeGate
       preview={preview}
       icon={<AlertTriangle className="h-6 w-6" aria-hidden="true" />}
       label={t('contentWarning.label')}
-      description={own || t('contentWarning.notice', { defaultValue: 'The creator added a warning' })}
+      description={shown || t('contentWarning.notice', { defaultValue: 'The creator added a warning' })}
       action={t('contentWarning.view', { defaultValue: 'View post' })}
       onReveal={onReveal}
       className={className}
