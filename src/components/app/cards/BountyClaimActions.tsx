@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { getBountyEligibility, submitBountyClaim } from '@/lib/bounty-claim';
+import { formatCount } from '@/lib/format-count';
 
 export default function BountyClaimActions({ tokenId, open }: { tokenId: string; open: boolean }) {
   const { t } = useTranslation();
@@ -19,6 +20,21 @@ export default function BountyClaimActions({ tokenId, open }: { tokenId: string;
   });
   if (!open) return null;
   if (eligibility.isFetching) return <p role="status">{t('common.loading')}</p>;
+  const auto = eligibility.data?.auto;
+  if (auto) {
+    return <div className="space-y-1 text-sm" role="status" onClick={e => e.stopPropagation()}>
+      <p className="text-white">{t('appTokens.bountyAutoTitle', { amount: auto.perPerson.toLocaleString(undefined, { maximumFractionDigits: 6 }) })}</p>
+      {(['viewer', 'commentor'] as const).filter(type => auto[type].seats > 0).map(type => (
+        <p key={type} className="text-zinc-400">
+          {t(type === 'viewer' ? 'appTokens.bountyViewersPaid' : 'appTokens.bountyCommentersPaid', {
+            paid: formatCount(auto[type].paid), seats: formatCount(auto[type].seats),
+          })}
+          {auto[type].mine ? ` · ${t('appTokens.bountyYouGotPaid')}` : ''}
+        </p>
+      ))}
+      {auto.ended && <p className="text-zinc-400">{t('appTokens.bountyEnded')}</p>}
+    </div>;
+  }
   const result = eligibility.data?.result;
   return <div className="space-y-2" onClick={e => e.stopPropagation()}>
     {!walletAddress && !eligibility.error && !eligibility.data?.error && <button className="w-full rounded-xl border border-white/10 p-3" onClick={() => openLoginModal()}>{t('nav.login')}</button>}

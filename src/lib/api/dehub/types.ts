@@ -258,6 +258,8 @@ export interface DeHubNFT {
     addBountyAmount?: number;
     addBountyTokenSymbol?: string;
     addBountyChainId?: number;
+    /** 'app' when the bounty is held from the poster's in-app balance and paid out automatically. */
+    addBountyPaidWith?: 'app';
   };
   isLiked?: boolean;
   isDisliked?: boolean;

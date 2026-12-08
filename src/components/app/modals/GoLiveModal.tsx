@@ -20,6 +20,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
+import { useAppTokensConfig } from '@/hooks/use-app-tokens';
+import { fundBountyWithAppTokens, getMyAppTokens } from '@/lib/api/dehub/app-tokens';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
@@ -562,7 +564,10 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream }: G
    * stream that never goes on chain — the switch forces minting on, exactly as
    * the composer does.
    */
-  const mintRequired = isWatch2Earn;
+  // With app tokens on, the bounty is held from the in-app balance instead, so
+  // the stream no longer has to go on chain to carry one.
+  const appBounty = useAppTokensConfig(isOpen).data?.enabled === true && isWatch2Earn;
+  const mintRequired = isWatch2Earn && !appBounty;
   const effectiveShouldMint = shouldMint || mintRequired;
 
   /**
@@ -841,6 +846,13 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream }: G
       let mintingThisStream = effectiveShouldMint;
       let minterAddress = walletAddress || '';
 
+      if (access.bounty && appBounty) {
+        const mine = await getMyAppTokens();
+        const needed = access.bounty.amount * (access.bounty.viewers + access.bounty.commenters);
+        if (Number(mine.balance) < Number(needed.toPrecision(15))) throw new Error(t('appTokens.errorInsufficient'));
+        if (wasDismissed()) return;
+      }
+
       if (mintingThisStream) {
         const { getWeb3AuthSigner } = await import('@/lib/contracts/stream-collection');
         minterAddress = await getWeb3AuthSigner();
@@ -850,7 +862,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream }: G
         // A bounty locks DHB through the mint, so the tokens have to be there
         // before the stream exists — a stream advertising a bounty with
         // nothing behind it is worse than one that never started.
-        if (access.bounty) {
+        if (access.bounty && !appBounty) {
           const { checkBountyBalance } = await import('@/lib/contracts/stream-controller');
           await checkBountyBalance(
             minterAddress, BASE_CHAIN_ID,
@@ -907,6 +919,16 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream }: G
        * reported rather than swallowed — the host can add them from the shop
        * manager beside the player.
        */
+      // Hold the bounty from the in-app balance; the server switches it off on
+      // the stream if it can't be paid, so going live never waits on it.
+      if (access.bounty && appBounty) {
+        await fundBountyWithAppTokens(String(tokenId)).catch((error: any) => {
+          toast.error(error?.errorCode === 'INSUFFICIENT'
+            ? t('appTokens.bountyShort', { defaultValue: "Posted without the bounty: not enough RIFT in your balance." })
+            : t('appTokens.bountyFailed', { defaultValue: "Posted, but the bounty could not be added." }));
+        });
+      }
+
       if (shopListingIds.length) {
         void attachShopListings(tokenId, shopListingIds, walletAddress).then(({ failed }) => {
           if (failed > 0) {
@@ -937,7 +959,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream }: G
           chainId: BASE_CHAIN_ID as import('@/components/app/ChainSelector').ChainId,
         };
 
-        if (access.bounty) {
+        if (access.bounty && !appBounty) {
           const { mintWithBounty } = await import('@/lib/contracts/stream-controller');
           const txHash = await mintWithBounty({
             ...chainMint,

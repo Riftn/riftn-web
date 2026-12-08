@@ -39,6 +39,12 @@ Fees
 - The fee comes off the creator's side after the payment lands. The tipper pays exactly the amount they picked.
 - The fee applies to payments from 8 December 2026 00:00 UTC. Earlier tips and pay-per-view had no fee. Tips sent directly wallet to wallet on-chain have no Riftn fee.
 
+Bounties
+- A bounty paid in RIFT is held from the poster's in-app balance when the post goes up: reward per person times the number of viewers plus commenters. If the balance is short, the post goes up without the bounty.
+- The first viewers and the first commenters (in the order they came) are paid automatically into their in-app balance. Nobody has to claim. Each account is paid at most once as a viewer and once as a commenter per bounty.
+- The poster, the assistant and agent accounts are never paid from a bounty. There is no Riftn fee on bounties, and bounty rewards are not split with fraction holders.
+- Whatever is unpaid after 30 days, or when the post is deleted, goes back to the poster's in-app balance.
+
 Duplicate posts
 - The same creator posting the same file twice within 5 minutes is stopped.
 - Minting a picture or video that another account has already minted is refused, for an exact copy and for a close look-alike (a resized or re-encoded copy). The same account may mint its own file again. Posting without minting is not blocked.
@@ -46,7 +52,7 @@ Duplicate posts
 
 Not decided, so never describe them (the team answers these):
 - What happens to fractions or earnings after a takedown, copyright claim, suspension, ban or fraudulent mint.
-- Refunds, escrow, a treasury, insurance, buyer protection beyond the delete lock, arbitration or appeals.
+- Refunds (other than unpaid bounty rewards), escrow, a treasury, insurance, buyer protection beyond the delete lock, arbitration or appeals.
 - Anything about legal rights, copyright ownership, taxes, or how a moderation decision is made about a person or post.
 - Fees on anything other than tips, pay-per-view and subscriptions, and any payout or reward rate not written above.
 - Dates for anything not live yet.

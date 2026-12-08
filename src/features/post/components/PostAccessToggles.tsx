@@ -457,9 +457,11 @@ export function PostAccessToggles({
   // its actual signing address in case the wallet changed since this preview.
   const appTokensOn = useAppTokensConfig(bountyDrawerOpen).data?.enabled === true;
   const { data: appTokens } = useAppTokens(bountyDrawerOpen && appTokensOn);
+  // With app tokens on, the bounty is held from the in-app balance, not the wallet.
+  const appBounty = appTokensOn && !solanaChain;
   const bountyWallet = useQuery({
     queryKey: ['bounty-wallet', walletAddress, postChainId],
-    enabled: bountyDrawerOpen && !!walletAddress && !solanaChain,
+    enabled: bountyDrawerOpen && !!walletAddress && !solanaChain && !appBounty,
     staleTime: 0,
     retry: 1,
     queryFn: async () => {
@@ -1240,6 +1242,21 @@ export function PostAccessToggles({
                 className={cn(inputClass, "[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none")}
               />
             </div>
+            {appBounty ? (
+            <div className="space-y-1 text-xs text-white/75" aria-live="polite">
+              <p className="font-medium text-white">{_copy("appTokens.bountyFromBalance", { defaultValue: "Paid from your RIFT balance" })}</p>
+              {appTokens && (
+                <p>{t('nearBuy.balanceAmount', {
+                  amount: Number(appTokens.balance).toLocaleString(undefined, { maximumFractionDigits: 6 }),
+                  symbol: ppvTokenLabel('DHB'),
+                })}</p>
+              )}
+              {validBounty && appTokens && Number(totalBounty.toPrecision(15)) > Number(appTokens.balance) && (
+                <p className="text-white">{t('appTokens.errorInsufficient')}</p>
+              )}
+              <p>{_copy("appTokens.bountyAutoPay", { defaultValue: "The first viewers and commenters are paid automatically. Anything unpaid comes back to you after 30 days." })}</p>
+            </div>
+            ) : (
             <div className="space-y-1 text-xs text-white/75" aria-live="polite">
               <p className="font-medium text-white">{t('mintChain.paidFromWalletPlain')} · {chainLabel}</p>
               {bountyWallet.isError ? (
@@ -1260,6 +1277,7 @@ export function PostAccessToggles({
                   <p className="text-white">{t('bridge.onChainBalanceTooLow', { chain: chainLabel })}</p>
               )}
             </div>
+            )}
             {validBounty && (
               <div className="flex items-center gap-2 p-3 rounded-lg bg-zinc-800/30 border border-white/10">
                 <Info className="w-4 h-4 text-white/50 shrink-0" />
