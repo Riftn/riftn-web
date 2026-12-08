@@ -103,6 +103,7 @@ import {
 } from '@/lib/live-ingest';
 import type { WhepState, WhepSubscription } from '@/lib/livepeer/whep';
 import { nativeLiveEdge, watchLiveProgress } from '@/lib/live/stall-watchdog';
+import { keepLightCopy, lightChoice, lightCopyUrlFor, onLightChoice, onWeakConnection, setLightChoice, stallCounter, waitForLightCopy } from '@/lib/live/light-copy';
 import { NO_RELAY_CANDIDATE, firstWhepRoute, forgetWhepRouteBlocked, forgetWhepSilent, hasRealPicture, rememberWhepRouteBlocked, rememberWhepSilent, whepRecentlySilent, whepRouteBlocked, type WhepRoute } from '@/lib/live/whep-memory';
 import { behindForRatio, liveEdgeSnap, timeForBehind, timelineSnap, type TimeshiftSnap } from '@/lib/live/timeshift';
 import { LiveTimelineBar, type LiveTimeshift } from '@/components/app/live/LiveTimeline';
@@ -422,6 +423,28 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   }, []);
   const transportRef = useRef(transport);
   transportRef.current = transport;
+  /*
+   * The light copy (about 480p, 1 Mbps) for weak connections. The full
+   * stream keeps playing while the server starts it; the player swaps over
+   * once its playlist answers (lib/live/light-copy). Wanted on mobile data or
+   * Data Saver, after two stalls in 30 seconds, or when the viewer picks it.
+   */
+  const lightUrl = useMemo(
+    () => (!bigEvent && whepSource?.provider === 'mediamtx' ? lightCopyUrlFor(urlsToTry[0]) : undefined),
+    [bigEvent, whepSource?.provider, urlsToTry],
+  );
+  const [lightPick, setLightPick] = useState(lightChoice);
+  useEffect(() => onLightChoice(setLightPick), []);
+  const [weakConnection] = useState(onWeakConnection);
+  const [stalledOut, setStalledOut] = useState(false);
+  const wantLight = !!lightUrl && (lightPick === 'light' || (lightPick === 'auto' && (weakConnection || stalledOut)));
+  const [lightOn, setLightOn] = useState(false);
+  const lightOnRef = useRef(lightOn);
+  lightOnRef.current = lightOn;
+  const hlsUrls = useMemo(
+    () => (lightOn && lightUrl ? [lightUrl, ...urlsToTry] : urlsToTry),
+    [lightOn, lightUrl, urlsToTry],
+  );
   const whepPlaybackIdRef = useRef(whepPlaybackId);
   whepPlaybackIdRef.current = whepPlaybackId;
   const bigEventRef = useRef(bigEvent);
@@ -783,7 +806,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // A handed-over session also overrides the Android HLS preference, since it
   // is already delivering frames.
   useEffect(() => {
-    if (!bigEvent && whepPlaybackId && (handoff || (!preferAndroidHls() && !whepRecentlySilent(whepPlaybackId) && firstWhepRoute(whepSource?.provider === 'mediamtx') !== null)) && !whepFailedRef.current && !timeshiftRef.current.active) setTransport('whep');
+    if (!bigEvent && whepPlaybackId && (handoff || (!preferAndroidHls() && !whepRecentlySilent(whepPlaybackId) && firstWhepRoute(whepSource?.provider === 'mediamtx') !== null)) && !whepFailedRef.current && !timeshiftRef.current.active && !lightOnRef.current) setTransport('whep');
   }, [whepPlaybackId, whepSource?.provider, handoff, bigEvent]);
 
   // Fetch DHB balance when gift drawer opens
@@ -1060,18 +1083,62 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [transport, whepPlaybackId, whepSource?.provider, streamEnded, videoId, stream.id, setPlaybackWanted]);
 
+  // Swap to the light copy once it is up; back to the full stream when it
+  // is no longer wanted (the viewer picked it). Nothing waits on the server:
+  // a copy that does not come up in time just leaves the full stream playing.
+  useEffect(() => {
+    if (!wantLight || !lightUrl || streamEnded) {
+      setLightOn(false);
+      return;
+    }
+    if (lightOn) return;
+    const controller = new AbortController();
+    void waitForLightCopy(lightUrl, controller.signal).then((ready) => {
+      if (!ready || controller.signal.aborted) return;
+      logger.info('Switching to the light copy', { streamId: stream.id });
+      setLightOn(true);
+      setTransport('hls');
+    });
+    return () => controller.abort();
+  }, [wantLight, lightUrl, streamEnded, lightOn, stream.id]);
+  // The server runs the copy only while someone keeps asking for it.
+  useEffect(() => (lightOn && lightUrl ? keepLightCopy(lightUrl) : undefined), [lightOn, lightUrl]);
+  // Two stops to buffer within 30 seconds: this connection cannot carry the
+  // full stream, so the light copy is asked for.
+  const stallsRef = useRef(stallCounter());
+  useEffect(() => {
+    if (streamEnded || lightOn || stalledOut || lightPick !== 'auto' || !lightUrl) return;
+    const video = videoRef.current;
+    if (!video) return;
+    let played = false;
+    const onPlaying = () => { played = true; };
+    const onWaiting = () => {
+      if (!played || video.seeking || timeshiftRef.current.active || !playbackRequestedRef.current) return;
+      if (stallsRef.current.note()) {
+        logger.info('Live keeps stalling, asking for the light copy', { streamId: stream.id });
+        setStalledOut(true);
+      }
+    };
+    video.addEventListener('playing', onPlaying);
+    video.addEventListener('waiting', onWaiting);
+    return () => {
+      video.removeEventListener('playing', onPlaying);
+      video.removeEventListener('waiting', onWaiting);
+    };
+  }, [streamEnded, lightOn, stalledOut, lightPick, lightUrl, transport, stream.id]);
+
   useEffect(() => {
     if (transport !== 'hls') return;
     const video = videoRef.current;
     const shouldAttemptPlayback = stream.isLive || hasPlaybackUrl;
-    if (!video || !shouldAttemptPlayback || urlsToTry.length === 0) return;
+    if (!video || !shouldAttemptPlayback || hlsUrls.length === 0) return;
 
     let urlIndex = 0;
-    const currentUrl = () => urlsToTry[urlIndex];
+    const currentUrl = () => hlsUrls[urlIndex];
     logger.info('Initializing player', {
       streamId: stream.id,
       isLive: stream.isLive,
-      urlsToTry: urlsToTry.length,
+      hlsUrls: hlsUrls.length,
       currentUrl: currentUrl(),
     });
     const resumePlayback = () => {
@@ -1113,7 +1180,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     // AAC copy, which is what such a browser is handed, is fine.
     if (playsNativeHls(video, currentUrl())) {
       // Native playback has none of hls.js's built-in resilience, so re-create
-      // the essentials here: multi-CDN failover through urlsToTry, bounded
+      // the essentials here: multi-CDN failover through hlsUrls, bounded
       // reconnect attempts for live streams, and the error overlay.
       let nativeUrlIndex = 0;
       let nativeRetries = 0;
@@ -1126,12 +1193,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         nativeTimeouts.add(id);
       };
       const loadCurrent = () => {
-        video.src = urlsToTry[nativeUrlIndex];
+        video.src = hlsUrls[nativeUrlIndex];
         video.load();
         resumePlayback();
       };
       const onNativeError = () => {
-        if (nativeUrlIndex < urlsToTry.length - 1) {
+        if (nativeUrlIndex < hlsUrls.length - 1) {
           nativeUrlIndex++;
           setError('alternateSource');
           loadCurrent();
@@ -1189,7 +1256,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       video.addEventListener('error', onNativeError);
       video.addEventListener('playing', onNativePlaying);
       video.addEventListener('ended', onNativeEnded);
-      video.src = urlsToTry[0];
+      video.src = hlsUrls[0];
       resumePlayback();
       videoPlaybackManager.register(videoId, () => {
         setPlaybackWanted(false);
@@ -1281,7 +1348,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                   hls.startLoad();
                 }
               }, delay);
-            } else if (urlIndex < urlsToTry.length - 1) {
+            } else if (urlIndex < hlsUrls.length - 1) {
               // Try next CDN URL
               urlIndex++;
               (hls as any)._networkRetryCount = 0;
@@ -1381,7 +1448,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     // is false, and when the late-isLive resync clears the latch this effect
     // must run again on the re-render that mounts the element — the isLive
     // flip alone fires it one render too early, against a null videoRef.
-  }, [stream.isLive, stream.thumbnail, videoId, hasPlaybackUrl, urlsToTry, streamEnded, transport, bigEvent]);
+  }, [stream.isLive, stream.thumbnail, videoId, hasPlaybackUrl, hlsUrls, streamEnded, transport, bigEvent]);
 
   const togglePlay = useCallback(() => {
     if (!visualActivity.isLivePlaybackAllowed()) return;
@@ -1478,7 +1545,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         timeshiftRef.current = { active: false, fromWhep: false, resume: null };
         // Came off WebRTC to look back: go back to it, a second behind live
         // instead of HLS's few.
-        if (fromWhep && transportRef.current === 'hls' && whepPlaybackIdRef.current && !whepFailedRef.current && !bigEventRef.current) {
+        if (fromWhep && transportRef.current === 'hls' && whepPlaybackIdRef.current && !whepFailedRef.current && !bigEventRef.current && !lightOnRef.current) {
           setPlaybackWanted(true);
           setIsBuffering(true);
           setTransport('whep');
@@ -1860,6 +1927,17 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     }
   };
 
+  // The viewer's own pick between the light copy and the full stream.
+  const lightOption = lightUrl && !streamEnded ? (
+    <DropdownMenuCheckboxItem
+      checked={lightOn || (wantLight && lightPick === 'light')}
+      onCheckedChange={(checked) => setLightChoice(checked ? 'light' : 'source')}
+      className="cursor-pointer text-white focus:bg-zinc-700 focus:text-white"
+    >
+      {t('liveQuality.lighter', 'Lighter video (saves data)')}
+    </DropdownMenuCheckboxItem>
+  ) : null;
+
   const chatOverlayOption = canToggleChatOverlay ? (
     <DropdownMenuCheckboxItem
       checked={showChatOverlay}
@@ -1872,7 +1950,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
 
   const optionsTrigger = (
     <DropdownMenuTrigger asChild>
-      <button type="button" onClick={(e) => { if (!walletAddress && !canToggleChatOverlay) { e.preventDefault(); e.stopPropagation(); openLoginModal(); } }} aria-label={_copy("copy.2545613b2ba8", { defaultValue: "Post options" })} className={immersive ? "flex h-10 w-10 items-center justify-center text-white [filter:drop-shadow(0_1px_2px_rgb(0_0_0/0.7))]" : "w-8 h-[37.5px] rounded-xl flex items-start justify-center pt-[6.25px] text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"}>
+      <button type="button" onClick={(e) => { if (!walletAddress && !canToggleChatOverlay && !lightOption) { e.preventDefault(); e.stopPropagation(); openLoginModal(); } }} aria-label={_copy("copy.2545613b2ba8", { defaultValue: "Post options" })} className={immersive ? "flex h-10 w-10 items-center justify-center text-white [filter:drop-shadow(0_1px_2px_rgb(0_0_0/0.7))]" : "w-8 h-[37.5px] rounded-xl flex items-start justify-center pt-[6.25px] text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"}>
         <MoreVertical className="w-[23.5px] h-[23.5px]" />
       </button>
     </DropdownMenuTrigger>
@@ -1880,11 +1958,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
 
   // Above the full-bleed viewer (z-[55]) on phones.
   const optionsClassName = cn("bg-zinc-800 border-zinc-700", immersive && "z-[60]");
-  const optionsMenu = !walletAddress && canToggleChatOverlay ? (
+  const optionsMenu = !walletAddress && (canToggleChatOverlay || lightOption) ? (
     <DropdownMenu>
       {optionsTrigger}
       <DropdownMenuContent align="end" className={optionsClassName}>
         {chatOverlayOption}
+        {lightOption}
         <DropdownMenuItem
           onSelect={() => openLoginModal()}
           className="cursor-pointer text-white focus:bg-zinc-700 focus:text-white"
@@ -1898,6 +1977,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             {optionsTrigger}
             <DropdownMenuContent align="end" className={optionsClassName}>
               {chatOverlayOption}
+              {lightOption}
               {/* Bookmark / Post info. Also on the action bar as icons on desktop —
                   the menu carries them at every width so there is one
                   reliable place to look. */}

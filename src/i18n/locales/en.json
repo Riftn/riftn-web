@@ -8607,6 +8607,9 @@
     "creatorPaidDirectNote": "The creator's share goes straight to their wallet the moment you subscribe. Riftn keeps a small platform fee.",
     "creatorEarnsDirect": "Subscribers pay in Riftn tokens. Your share lands in your wallet the moment they subscribe, less the platform fee for your badge tier."
   },
+  "liveQuality": {
+    "lighter": "Lighter video (saves data)"
+  },
   "liveOverlay": {
     "showCreatorChat": "Show creator’s chat overlay",
     "eyebrow": {

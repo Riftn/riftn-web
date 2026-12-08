@@ -8616,6 +8616,9 @@
     "creatorPaidDirectNote": "Abone olduğun anda yaratıcının payı doğrudan cüzdanına gider. Riftn küçük bir platform ücreti alır.",
     "creatorEarnsDirect": "Aboneler Riftn tokenleri ile ödeme yapar. Payınız, abone oldukları anda cüzdanınıza düşer ve rozet seviyenizin platform ücreti düşülür."
   },
+  "liveQuality": {
+    "lighter": "Daha hafif video (veri tasarrufu)"
+  },
   "liveOverlay": {
     "showCreatorChat": "İçerik üreticisinin sohbet katmanını göster",
     "eyebrow": {

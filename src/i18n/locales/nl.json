@@ -8797,6 +8797,9 @@
     "creatorPaidDirectNote": "Het aandeel van de maker gaat direct naar zijn/haar portemonnee op het moment dat je je abonneert. Riftn houdt een kleine platformvergoeding in.",
     "creatorEarnsDirect": "Abonnees betalen in Riftn-tokens. Je aandeel komt in je portemonnee terecht op het moment dat ze zich abonneren, minus de platformkosten voor je badge-niveau."
   },
+  "liveQuality": {
+    "lighter": "Lichtere video (bespaart data)"
+  },
   "liveOverlay": {
     "showCreatorChat": "De chat van de maker in beeld tonen",
     "eyebrow": {

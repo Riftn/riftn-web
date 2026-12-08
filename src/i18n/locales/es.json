@@ -8608,6 +8608,9 @@
     "creatorPaidDirectNote": "La parte del creador va directamente a su billetera en el momento en que te suscribes. Riftn mantiene una pequeña tarifa de plataforma.",
     "creatorEarnsDirect": "Los suscriptores pagan en tokens Riftn. Tu acción llega a tu billetera en el momento en que se suscriben, menos la tarifa de la plataforma para tu nivel de insignia."
   },
+  "liveQuality": {
+    "lighter": "Vídeo más ligero (ahorra datos)"
+  },
   "liveOverlay": {
     "showCreatorChat": "Mostrar el chat del creador en pantalla",
     "eyebrow": {

@@ -41,6 +41,7 @@ vi.mock('@/lib/live-ingest', () => ({
     return m ? { provider: m[1] === 'live' ? 'mediamtx' : 'livepeer', playbackId: m[2] } : null;
   },
   isAacCopyUrl: (url?: string) => !!url && url.includes('-aac/'),
+  isLightCopyHlsUrl: (url?: string) => !!url && url.includes('-lo/'),
   isBigEventPlayback: (url?: string) => !!url && [...bigEvents].some((id) => url.includes(`/${id}/`)),
 }));
 vi.mock('@/lib/live-handoff', () => ({
