@@ -1,5 +1,5 @@
 {
-  "version": "1608d4ae87111c22",
+  "version": "cdac862b0787aa29",
   "routes": {
     "/": [
       "ar",
@@ -1401,6 +1401,13 @@
       "tr"
     ],
     "/guides/main-event-ready-last-chad-standing-full-trailer-gains-mma-promoter-attention": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/most-secure-blockchains-2026": [
       "ar",
       "es",
       "fr",

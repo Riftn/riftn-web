@@ -2989,6 +2989,34 @@ export const blogPostsMetadata: BlogPost[] = [
 // arrays at runtime in blogUtils.ts — metadata-only logic, no third copy here.
 export const newPostsMetadata: BlogPost[] = [
   {
+    "id": "most-secure-blockchains-2026",
+    "slug": "most-secure-blockchains-2026",
+    "title": "The Most Secure Blockchains in 2026, Ranked by Uptime, Attacks and Validator Count",
+    "excerpt": "Which blockchain is the most secure in 2026? We ranked 13 major chains on days without a halt, attack history, validator count, Nakamoto coefficient and the money staked to defend them.",
+    "content": "",
+    "bannerImage": "/media/most-secure-blockchains-2026-banner-r2.jpg",
+    "bannerImageAlt": "The most secure blockchains in 2026, ranked by uptime, attacks and validator count",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-09T00:00:00.000Z",
+    "updatedAt": "2026-12-09T00:00:00.000Z",
+    "tags": [
+      "Blockchain",
+      "Security",
+      "Ethereum",
+      "Bitcoin",
+      "Solana",
+      "Decentralization",
+      "Crypto"
+    ],
+    "readingTime": 9,
+    "featured": false,
+    "status": "published",
+    "seoTitle": "Most Secure Blockchains 2026: Ranked by Uptime and Validators",
+    "seoDescription": "The most secure blockchain in 2026? We ranked 13 chains on days without a halt, attack history, validators, Nakamoto coefficient and value staked. Ethereum leads."
+  },
+  {
     "id": "gif-paketi-cikartma-paketleri-2026",
     "slug": "gif-paketi-cikartma-paketleri-2026",
     "title": "Free GIF and Sticker Packs in 2026: How to Download Them and How to Share Them",
@@ -4310,32 +4338,32 @@ export const newPostsMetadata: BlogPost[] = [
 
 // getLatestPost() result — docs home hero.
 export const latestPostMetadata: BlogPost | undefined = {
-  "id": "gif-paketi-cikartma-paketleri-2026",
-  "slug": "gif-paketi-cikartma-paketleri-2026",
-  "title": "Free GIF and Sticker Packs in 2026: How to Download Them and How to Share Them",
-  "excerpt": "Where to find free GIF and sticker packs in 2026, how to save and share them, and what each app accepts. We also saved one clip in five formats to see why GIF files get so large.",
+  "id": "most-secure-blockchains-2026",
+  "slug": "most-secure-blockchains-2026",
+  "title": "The Most Secure Blockchains in 2026, Ranked by Uptime, Attacks and Validator Count",
+  "excerpt": "Which blockchain is the most secure in 2026? We ranked 13 major chains on days without a halt, attack history, validator count, Nakamoto coefficient and the money staked to defend them.",
   "content": "",
-  "bannerImage": "/media/gif-paketi-cikartma-paketleri-2026-banner-r2.jpg",
-  "bannerImageAlt": "Free GIF and sticker packs in 2026: how to download and share them",
+  "bannerImage": "/media/most-secure-blockchains-2026-banner-r2.jpg",
+  "bannerImageAlt": "The most secure blockchains in 2026, ranked by uptime, attacks and validator count",
   "author": {
     "name": "Mal Jan"
   },
   "publishedAt": "2026-12-09T00:00:00.000Z",
   "updatedAt": "2026-12-09T00:00:00.000Z",
   "tags": [
-    "GIF",
-    "Stickers",
-    "Emoji",
-    "Packs",
-    "WhatsApp",
-    "Telegram",
-    "Riftn"
+    "Blockchain",
+    "Security",
+    "Ethereum",
+    "Bitcoin",
+    "Solana",
+    "Decentralization",
+    "Crypto"
   ],
-  "readingTime": 7,
+  "readingTime": 9,
   "featured": false,
   "status": "published",
-  "seoTitle": "Free GIF and Sticker Packs 2026: How to Download and Share",
-  "seoDescription": "Free GIF and sticker packs in 2026: where to find them, how to download and share them, the file limits of WhatsApp, Telegram and Signal, and our GIF size test."
+  "seoTitle": "Most Secure Blockchains 2026: Ranked by Uptime and Validators",
+  "seoDescription": "The most secure blockchain in 2026? We ranked 13 chains on days without a halt, attack history, validators, Nakamoto coefficient and value staked. Ethereum leads."
 };
 
 export const excludedTitles: string[] = [
