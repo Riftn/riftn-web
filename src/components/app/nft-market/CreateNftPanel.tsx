@@ -19,6 +19,7 @@ import { mintPost } from '@/lib/api/dehub/content';
 import { fetchCreations, postCreation, MAX_ROYALTY_TOTAL_BPS, type Creation } from '@/lib/api/dehub/collect';
 import { renderTextArt, TEXT_ART_STYLE } from '@/lib/nft/text-art';
 import { useFreeImages } from '@/hooks/use-ai-quote';
+import { CreateEarnNftForm } from '@/components/app/earn/CreateEarnNftForm';
 import { IMAGE_MODELS, type ImageModelKey } from '@/constants/image-models.constants';
 
 // Paying for a picture is the heavier path (wallet, quotes); load it on first use.
@@ -67,6 +68,10 @@ interface Props {
   onOpen: (target: NftSheetTarget) => void;
   /** Open the maker at once (the + Create menu's "Create NFT"). */
   start?: NftMakeStart | null;
+  /** Open straight on the earned NFT maker (the Earn tab's "Make one"). */
+  startEarn?: boolean;
+  /** An earned NFT was made: show the Earn tab. */
+  onEarnDone?: () => void;
   /** Override for the state gallery. */
   preview?: {
     creations: Creation[];
@@ -90,7 +95,7 @@ interface Props {
  * creator's copies and royalties, so a mint that fails is finished later from
  * its tile without uploading again.
  */
-export function CreateNftPanel({ onOpen, start = null, preview }: Props) {
+export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarnDone, preview }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const auth = useContext(AuthContext);
@@ -103,6 +108,9 @@ export function CreateNftPanel({ onOpen, start = null, preview }: Props) {
   const [kind, setKind] = useState<NftKind | null>(preview ? (preview.kind !== undefined ? preview.kind : preview.making ? 'nft' : null) : start === 'nft' || start === 'fraction' ? start : null);
   const [made, setMade] = useState<Made | null>(preview?.made ? { tokenId: 0, name: 'Neon harbour', image: preview.art ?? null, kind: preview.kind ?? 'nft' } : null);
   const [posting, setPosting] = useState(false);
+  // "Earned": people get it for joining a group, liking a post or buying a product.
+  const [earning, setEarning] = useState(startEarn);
+  useEffect(() => { if (startEarn) setEarning(true); }, [startEarn]);
   const [pending, setPending] = useState<Pending | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [art, setArt] = useState<string | null>(preview?.art ?? null);
@@ -338,6 +346,15 @@ export function CreateNftPanel({ onOpen, start = null, preview }: Props) {
     );
   }
 
+  if (earning) {
+    return (
+      <CreateEarnNftForm
+        onBack={() => { setEarning(false); if (startEarn) backToGrid(); }}
+        onDone={() => { setEarning(false); backToGrid(); onEarnDone?.(); }}
+      />
+    );
+  }
+
   if (!making) {
     return (
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5" data-nft-create data-nft-creations>
@@ -458,6 +475,19 @@ export function CreateNftPanel({ onOpen, start = null, preview }: Props) {
         <div className="overflow-hidden rounded-2xl border border-white/[0.09] bg-white/[0.05]">
           {choice('nft', 'nfts', t('nftCreate.kindNft', { defaultValue: 'Normal NFT' }), t('nftCreate.kindNftHint', { defaultValue: '1 of 1, or as many copies as you like' }))}
           {choice('fraction', 'fractions', t('nftCreate.kindFraction', { defaultValue: 'Fraction' }), t('nftCreate.kindFractionHint', { defaultValue: 'Split into 1K pieces people can buy and sell' }))}
+          <button
+            type="button"
+            data-nft-kind="earn"
+            onClick={() => setEarning(true)}
+            className="flex min-h-[72px] w-full items-center gap-3 border-b border-white/[0.08] px-4 py-3 text-left last:border-b-0 [@media(hover:hover)]:hover:bg-white/[0.04] active:opacity-85"
+          >
+            <ThemedIcon icon="nfts" alt="" className="h-10 w-10 shrink-0 object-contain" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-semibold text-white">{t('earnNft.kind', { defaultValue: 'Earned NFT' })}</span>
+              <span className="mt-0.5 block text-[13px] leading-snug text-white/60">{t('earnNft.kindHint', { defaultValue: 'Free for people who join your group, like a post or buy a product' })}</span>
+            </span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-white/35" />
+          </button>
         </div>
         <p className="mt-2.5 px-1 text-[12px] text-white/50">
           {t('nftCreate.notPosted', { defaultValue: 'It is not posted to your feed. You can post it after it is made.' })}
