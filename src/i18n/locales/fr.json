@@ -8198,7 +8198,8 @@
     "spotlightBuyNote": "Le NFT et le paiement s'échangent en une seule étape.",
     "spotlightOfferNote": "Pas encore en vente. Envoie une offre et le détenteur pourra l'accepter à tout moment.",
     "signInToTradeCta": "Se connecter pour échanger",
-    "tabCreate": "Créer"
+    "tabCreate": "Créer",
+    "tabEarn": "Gagner"
   },
   "usernames": {
     "swap": {
@@ -8642,6 +8643,9 @@
     "paidToCreatorWallet": "Va directement au portefeuille du créateur",
     "creatorPaidDirectNote": "La part du créateur revient directement à son portefeuille au moment où vous vous abonnez. Riftn conserve des frais de plateforme minimes.",
     "creatorEarnsDirect": "Les abonnés paient en jetons Riftn. Votre part atterrit dans votre portefeuille au moment où ils s'abonnent, moins les frais de plateforme pour votre niveau de badge."
+  },
+  "liveQuality": {
+    "lighter": "Vidéo plus légère (économise les données)"
   },
   "liveOverlay": {
     "showCreatorChat": "Afficher le chat du créateur à l'écran",
@@ -9489,6 +9493,8 @@
     "keepStreaming": "Continuer la diffusion",
     "encoderPermanentHint": "Cette touche ne change jamais. Configurez votre encodeur une fois — la prochaine fois, appuyez simplement sur Démarrer là et Riftn crée la publication pour vous.",
     "encoderSettingsTip": "Pour que votre live s’ouvre vite pour les spectateurs, réglez l’intervalle d’images clés (Keyframe Interval) sur 2 secondes dans votre encodeur (OBS : Paramètres → Sortie), et les B-frames sur 0 si ce réglage existe. Laissé sur auto, les spectateurs peuvent attendre jusqu’à 8 secondes avant de voir l’image.",
+    "slowKeyframesTitle": "Les spectateurs attendent environ {{secs}} s avant de voir l’image",
+    "slowKeyframesBody": "Votre encodeur n’envoie une image clé que toutes les {{secs}} secondes, et les spectateurs ne peuvent démarrer que sur l’une d’elles. Dans OBS : Paramètres → Sortie → Mode de sortie Avancé → Intervalle d’images clés 2 (B-frames 0 si vous le voyez), puis relancez le live.",
     "notEnoughTokensForBounty": "Jetons insuffisants. Besoin de {{need}} jetons mais vous en avez {{have}}."
   },
   "events": {
@@ -25133,5 +25139,56 @@
     "close": "Fermer"
   },
   "exploreTopics": {"humor": "Humour", "life": "Vie"},
-  "profileCards": {"title": "Sur mon profil", "level": "Afficher mon niveau de streamer", "levelHint": "La carte de niveau avec ton XP, ta série et tes cartes à collectionner. Toi seul la vois.", "pet": "Afficher mon animal de stream", "petHint": "La carte de ton animal sous ton profil, visible par tous les visiteurs.", "hideFromProfile": "Masquer de mon profil", "hidden": "Masqué de ton profil. Remets-le dans Paramètres > Confidentialité.", "shown": "De retour sur ton profil"}
+  "profileCards": {"title": "Sur mon profil", "level": "Afficher mon niveau de streamer", "levelHint": "La carte de niveau avec ton XP, ta série et tes cartes à collectionner. Toi seul la vois.", "pet": "Afficher mon animal de stream", "petHint": "La carte de ton animal sous ton profil, visible par tous les visiteurs.", "hideFromProfile": "Masquer de mon profil", "hidden": "Masqué de ton profil. Remets-le dans Paramètres > Confidentialité.", "shown": "De retour sur ton profil"},
+  "earnNft": {
+    "howJoinNamed": "Rejoins {{name}} pour le gagner",
+    "howJoin": "Rejoins ce groupe pour le gagner",
+    "howLikeNamed": "Aime « {{name}} » pour le gagner",
+    "howLike": "Aime cette publication pour le gagner",
+    "howBuyNamed": "Achète {{name}} pour le gagner",
+    "howBuy": "Achète ce produit pour le gagner",
+    "left": "Il en reste {{left}} sur {{copies}}",
+    "allTaken": "Tous réclamés",
+    "claimedToast": "« {{name}} » est dans ton portefeuille",
+    "sendingToast": "Envoi vers ton portefeuille. Cela prend quelques secondes.",
+    "claimFailed": "Impossible de le réclamer. Réessaie.",
+    "ended": "Il n’est plus distribué",
+    "endFailed": "Impossible d’arrêter. Réessaie.",
+    "end": "Arrêter",
+    "endedLabel": "Terminé",
+    "claimed": "Réclamé",
+    "sending": "Envoi…",
+    "allTakenShort": "Épuisé",
+    "go": "Aller",
+    "claim": "Réclamer",
+    "claimedCount": "{{claimed}} sur {{copies}} réclamés",
+    "inWallet": "Dans ton portefeuille",
+    "ready": "Tu l’as gagné. Réclame-le gratuitement.",
+    "stripTitle": "Gagne un NFT",
+    "intro": "Rejoins un groupe, aime une publication ou achète un produit, puis réclame le NFT gratuitement. Nous payons les frais.",
+    "make": "En créer un",
+    "toEarn": "À gagner",
+    "emptyTitle": "Aucun NFT à gagner pour l’instant",
+    "emptyBody": "Les créateurs les offrent pour avoir rejoint leur groupe, aimé une publication ou acheté un produit.",
+    "yoursClaimed": "Tu as réclamé",
+    "youMade": "Tu as créé",
+    "badPost": "Colle le lien d’une de tes publications",
+    "createFailed": "Impossible de le créer. Réessaie.",
+    "madeTitle": "Ton NFT peut être gagné",
+    "madeBody": "{{how}}. Il apparaît là et dans l’onglet Gagner. Chaque copie est créée quand quelqu’un la réclame.",
+    "done": "Terminé",
+    "howRow": "Comment le gagner",
+    "actJoin": "Rejoindre un groupe",
+    "actLike": "Aimer une publication",
+    "actBuy": "Acheter un produit",
+    "postLink": "Lien de la publication",
+    "postLinkPlaceholder": "Colle le lien d’une de tes publications",
+    "noGroups": "Tu ne gères aucun groupe. Crée-en un d’abord dans Communautés.",
+    "noProducts": "Tu n’as pas encore de produit. Ajoute-en un d’abord dans ta boutique.",
+    "copiesRow": "Copies à offrir",
+    "freeNote": "Gratuit pour toi et pour eux : nous payons les frais à chaque réclamation. Sur BNB Chain.",
+    "create": "Créer le NFT à gagner",
+    "kind": "NFT à gagner",
+    "kindHint": "Gratuit pour qui rejoint ton groupe, aime une publication ou achète un produit"
+  }
 }

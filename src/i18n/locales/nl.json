@@ -8383,7 +8383,8 @@
     "spotlightBuyNote": "De NFT en de betaling wisselen in één stap.",
     "spotlightOfferNote": "Nog niet te koop. Doe een bod en de eigenaar kan het altijd accepteren.",
     "signInToTradeCta": "Log in om te handelen",
-    "tabCreate": "Maken"
+    "tabCreate": "Maken",
+    "tabEarn": "Verdienen"
   },
   "usernames": {
     "swap": {
@@ -8827,6 +8828,9 @@
     "paidToCreatorWallet": "Gaat rechtstreeks naar de portemonnee van de maker",
     "creatorPaidDirectNote": "Het aandeel van de maker gaat direct naar zijn/haar portemonnee op het moment dat je je abonneert. Riftn houdt een kleine platformvergoeding in.",
     "creatorEarnsDirect": "Abonnees betalen in Riftn-tokens. Je aandeel komt in je portemonnee terecht op het moment dat ze zich abonneren, minus de platformkosten voor je badge-niveau."
+  },
+  "liveQuality": {
+    "lighter": "Lichtere video (bespaart data)"
   },
   "liveOverlay": {
     "showCreatorChat": "De chat van de maker in beeld tonen",
@@ -9674,6 +9678,8 @@
     "keepStreaming": "Doorgaan met streamen",
     "encoderPermanentHint": "Deze toets verandert nooit. Stel uw encoder één keer in — druk de volgende keer gewoon op Start daar en Riftn maakt de post voor u aan.",
     "encoderSettingsTip": "Zet het keyframe-interval (Keyframe Interval) in je encoder op 2 seconden (OBS: Instellingen → Uitvoer) en B-frames op 0 als die instelling er is, zodat je stream snel opent voor kijkers. Op automatisch kunnen kijkers tot 8 seconden op het beeld wachten.",
+    "slowKeyframesTitle": "Kijkers wachten zo’n {{secs}} s op je beeld",
+    "slowKeyframesBody": "Je encoder stuurt maar elke {{secs}} seconden een keyframe, en kijkers kunnen alleen op een keyframe starten. In OBS: Instellingen → Uitvoer → Uitvoermodus Geavanceerd → Keyframe-interval 2 (B-frames 0 als je het ziet), en start de stream opnieuw.",
     "notEnoughTokensForBounty": "Niet genoeg tokens. Nodig {{need}} tokens maar heb {{have}}."
   },
   "events": {
@@ -25377,5 +25383,56 @@
     "close": "Sluiten"
   },
   "exploreTopics": {"humor": "Humor", "life": "Leven"},
-  "profileCards": {"title": "Op mijn profiel", "level": "Mijn streamerniveau tonen", "levelHint": "De niveaukaart met je XP, reeks en verzamelkaarten. Alleen jij ziet hem.", "pet": "Mijn streamhuisdier tonen", "petHint": "De kaart van je huisdier onder je profiel, voor iedereen die langskomt.", "hideFromProfile": "Verbergen op mijn profiel", "hidden": "Verborgen op je profiel. Zet het terug via Instellingen > Privacy.", "shown": "Weer op je profiel"}
+  "profileCards": {"title": "Op mijn profiel", "level": "Mijn streamerniveau tonen", "levelHint": "De niveaukaart met je XP, reeks en verzamelkaarten. Alleen jij ziet hem.", "pet": "Mijn streamhuisdier tonen", "petHint": "De kaart van je huisdier onder je profiel, voor iedereen die langskomt.", "hideFromProfile": "Verbergen op mijn profiel", "hidden": "Verborgen op je profiel. Zet het terug via Instellingen > Privacy.", "shown": "Weer op je profiel"},
+  "earnNft": {
+    "howJoinNamed": "Word lid van {{name}} om hem te verdienen",
+    "howJoin": "Word lid van deze groep om hem te verdienen",
+    "howLikeNamed": "Like \"{{name}}\" om hem te verdienen",
+    "howLike": "Like deze post om hem te verdienen",
+    "howBuyNamed": "Koop {{name}} om hem te verdienen",
+    "howBuy": "Koop dit product om hem te verdienen",
+    "left": "Nog {{left}} van {{copies}}",
+    "allTaken": "Alles geclaimd",
+    "claimedToast": "\"{{name}}\" staat in je wallet",
+    "sendingToast": "Wordt naar je wallet gestuurd. Dit duurt een paar seconden.",
+    "claimFailed": "Claimen lukte niet. Probeer het opnieuw.",
+    "ended": "Wordt niet meer uitgedeeld",
+    "endFailed": "Stoppen lukte niet. Probeer het opnieuw.",
+    "end": "Stoppen",
+    "endedLabel": "Gestopt",
+    "claimed": "Geclaimd",
+    "sending": "Versturen…",
+    "allTakenShort": "Op",
+    "go": "Ga",
+    "claim": "Claimen",
+    "claimedCount": "{{claimed}} van {{copies}} geclaimd",
+    "inWallet": "In je wallet",
+    "ready": "Je hebt hem verdiend. Claim hem gratis.",
+    "stripTitle": "Verdien een NFT",
+    "intro": "Word lid van een groep, like een post of koop een product en claim de NFT gratis. Wij betalen de kosten.",
+    "make": "Maak er een",
+    "toEarn": "Te verdienen",
+    "emptyTitle": "Nog geen NFT’s om te verdienen",
+    "emptyBody": "Makers geven deze weg voor lid worden van hun groep, een post liken of een product kopen.",
+    "yoursClaimed": "Jij claimde",
+    "youMade": "Jij maakte",
+    "badPost": "Plak een link naar een van je posts",
+    "createFailed": "Maken lukte niet. Probeer het opnieuw.",
+    "madeTitle": "Je NFT kan nu verdiend worden",
+    "madeBody": "{{how}}. Hij staat daar en in het tabblad Verdienen. Elke kopie wordt gemaakt als iemand hem claimt.",
+    "done": "Klaar",
+    "howRow": "Hoe je hem verdient",
+    "actJoin": "Lid worden van een groep",
+    "actLike": "Een post liken",
+    "actBuy": "Een product kopen",
+    "postLink": "Link naar post",
+    "postLinkPlaceholder": "Plak een link naar een van je posts",
+    "noGroups": "Je beheert nog geen groep. Maak er eerst een in Community’s.",
+    "noProducts": "Je hebt nog geen producten. Voeg er eerst een toe in je winkel.",
+    "copiesRow": "Aantal kopieën om weg te geven",
+    "freeNote": "Gratis voor jou en voor hen: wij betalen de kosten bij elke claim. Op BNB Chain.",
+    "create": "Verdien-NFT maken",
+    "kind": "Verdien-NFT",
+    "kindHint": "Gratis voor wie lid wordt van je groep, een post liket of een product koopt"
+  }
 }

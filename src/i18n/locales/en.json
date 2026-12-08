@@ -8193,7 +8193,8 @@
     "spotlightBuyNote": "The NFT and the payment swap in one step.",
     "spotlightOfferNote": "Not listed yet. Send an offer and the holder can accept it any time.",
     "signInToTradeCta": "Sign in to trade",
-    "tabCreate": "Create"
+    "tabCreate": "Create",
+    "tabEarn": "Earn"
   },
   "usernames": {
     "swap": {
@@ -8637,6 +8638,9 @@
     "paidToCreatorWallet": "Goes straight to the creator's wallet",
     "creatorPaidDirectNote": "The creator's share goes straight to their wallet the moment you subscribe. Riftn keeps a small platform fee.",
     "creatorEarnsDirect": "Subscribers pay in Riftn tokens. Your share lands in your wallet the moment they subscribe, less the platform fee for your badge tier."
+  },
+  "liveQuality": {
+    "lighter": "Lighter video (saves data)"
   },
   "liveOverlay": {
     "showCreatorChat": "Show creator’s chat overlay",
@@ -9484,6 +9488,8 @@
     "keepStreaming": "Keep streaming",
     "encoderPermanentHint": "This key never changes. Set your encoder up once — next time just press Start there and Riftn creates the post for you.",
     "encoderSettingsTip": "So your stream opens fast for viewers, set Keyframe Interval to 2 seconds in your encoder (OBS: Settings → Output), and B-frames to 0 if it has that setting. Left on auto, viewers can wait up to 8 seconds for the picture.",
+    "slowKeyframesTitle": "Viewers wait about {{secs}} s for your picture",
+    "slowKeyframesBody": "Your encoder sends a keyframe only every {{secs}} seconds, and viewers can only start on one. In OBS: Settings → Output → Output Mode Advanced → Keyframe Interval 2 (B-frames 0 if you see it), then restart the stream.",
     "notEnoughTokensForBounty": "Not enough tokens. Need {{need}} tokens but have {{have}}."
   },
   "events": {
@@ -25103,5 +25109,56 @@
     "close": "Close"
   },
   "exploreTopics": {"humor": "Humor", "life": "Life"},
-  "profileCards": {"title": "On my profile", "level": "Show my streamer level", "levelHint": "The level card with your XP, streak and collectible cards. Only you see it.", "pet": "Show my stream pet", "petHint": "Your pet's card under your profile, for everyone who visits.", "hideFromProfile": "Hide from my profile", "hidden": "Hidden from your profile. Bring it back in Settings > Privacy.", "shown": "Back on your profile"}
+  "profileCards": {"title": "On my profile", "level": "Show my streamer level", "levelHint": "The level card with your XP, streak and collectible cards. Only you see it.", "pet": "Show my stream pet", "petHint": "Your pet's card under your profile, for everyone who visits.", "hideFromProfile": "Hide from my profile", "hidden": "Hidden from your profile. Bring it back in Settings > Privacy.", "shown": "Back on your profile"},
+  "earnNft": {
+    "howJoinNamed": "Join {{name}} to earn it",
+    "howJoin": "Join this group to earn it",
+    "howLikeNamed": "Like \"{{name}}\" to earn it",
+    "howLike": "Like this post to earn it",
+    "howBuyNamed": "Buy {{name}} to earn it",
+    "howBuy": "Buy this product to earn it",
+    "left": "{{left}} of {{copies}} left",
+    "allTaken": "All claimed",
+    "claimedToast": "\"{{name}}\" is in your wallet",
+    "sendingToast": "Sending it to your wallet. This takes a few seconds.",
+    "claimFailed": "Could not claim it. Try again.",
+    "ended": "Stopped giving it out",
+    "endFailed": "Could not stop it. Try again.",
+    "end": "End",
+    "endedLabel": "Ended",
+    "claimed": "Claimed",
+    "sending": "Sending…",
+    "allTakenShort": "All gone",
+    "go": "Go",
+    "claim": "Claim",
+    "claimedCount": "{{claimed}} of {{copies}} claimed",
+    "inWallet": "In your wallet",
+    "ready": "You earned it. Claim it free.",
+    "stripTitle": "Earn an NFT",
+    "intro": "Join a group, like a post or buy a product, then claim the NFT free. We pay the fee.",
+    "make": "Make one",
+    "toEarn": "To earn",
+    "emptyTitle": "No NFTs to earn yet",
+    "emptyBody": "Creators give these out for joining their group, liking a post or buying a product.",
+    "yoursClaimed": "You claimed",
+    "youMade": "You made",
+    "badPost": "Paste a link to one of your posts",
+    "createFailed": "Could not make it. Try again.",
+    "madeTitle": "Your NFT is ready to earn",
+    "madeBody": "{{how}}. It shows there and in the Earn tab. Each copy is made when someone claims it.",
+    "done": "Done",
+    "howRow": "How people earn it",
+    "actJoin": "Join a group",
+    "actLike": "Like a post",
+    "actBuy": "Buy a product",
+    "postLink": "Post link",
+    "postLinkPlaceholder": "Paste a link to one of your posts",
+    "noGroups": "You do not run a group yet. Make one in Communities first.",
+    "noProducts": "You have no products yet. Add one in your store first.",
+    "copiesRow": "Copies to give out",
+    "freeNote": "Free for you and for them: we pay the fee when someone claims. On BNB Chain.",
+    "create": "Create earned NFT",
+    "kind": "Earned NFT",
+    "kindHint": "Free for people who join your group, like a post or buy a product"
+  }
 }

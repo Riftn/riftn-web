@@ -8202,7 +8202,8 @@
     "spotlightBuyNote": "NFT ve ödeme tek adımda el değiştirir.",
     "spotlightOfferNote": "Henüz satışta değil. Teklif gönder, sahibi istediği zaman kabul edebilir.",
     "signInToTradeCta": "İşlem için giriş yap",
-    "tabCreate": "Oluştur"
+    "tabCreate": "Oluştur",
+    "tabEarn": "Kazan"
   },
   "usernames": {
     "swap": {
@@ -8646,6 +8647,9 @@
     "paidToCreatorWallet": "Doğrudan yaratıcının cüzdanına gider",
     "creatorPaidDirectNote": "Abone olduğun anda yaratıcının payı doğrudan cüzdanına gider. Riftn küçük bir platform ücreti alır.",
     "creatorEarnsDirect": "Aboneler Riftn tokenleri ile ödeme yapar. Payınız, abone oldukları anda cüzdanınıza düşer ve rozet seviyenizin platform ücreti düşülür."
+  },
+  "liveQuality": {
+    "lighter": "Daha hafif video (veri tasarrufu)"
   },
   "liveOverlay": {
     "showCreatorChat": "İçerik üreticisinin sohbet katmanını göster",
@@ -9493,6 +9497,8 @@
     "keepStreaming": "Yayında kal",
     "encoderPermanentHint": "Bu anahtar asla değişmez. Kodlayıcınızı bir kez ayarlayın — bir dahaki sefere buradan Başlat'a basmanız yeterlidir ve Riftn sizin için gönderiyi oluşturur.",
     "encoderSettingsTip": "Yayınının izleyicilerde hızlı açılması için kodlayıcında Anahtar Kare Aralığını (Keyframe Interval) 2 saniye yap (OBS: Ayarlar → Çıkış), varsa B-frames ayarını da 0 yap. Otomatikte bırakılırsa izleyiciler görüntü için 8 saniyeye kadar bekleyebilir.",
+    "slowKeyframesTitle": "İzleyiciler görüntü için yaklaşık {{secs}} sn bekliyor",
+    "slowKeyframesBody": "Kodlayıcın yalnızca {{secs}} saniyede bir anahtar kare gönderiyor ve izleyiciler ancak bir anahtar karede başlayabilir. OBS’de: Ayarlar → Çıkış → Çıkış Modu Gelişmiş → Anahtar Kare Aralığı 2 (görürsen B-frames 0), sonra yayını yeniden başlat.",
     "notEnoughTokensForBounty": "Yeterli jeton yok. {{need}} jetona ihtiyacınız var ancak {{have}} var."
   },
   "events": {
@@ -25141,5 +25147,56 @@
     "close": "Kapat"
   },
   "exploreTopics": {"humor": "Mizah", "life": "Hayat"},
-  "profileCards": {"title": "Profilimde", "level": "Yayıncı seviyemi göster", "levelHint": "XP, seri ve koleksiyon kartlarının olduğu seviye kartı. Sadece sen görürsün.", "pet": "Yayın evcil hayvanımı göster", "petHint": "Evcil hayvanının kartı profilinin altında, ziyaret eden herkese görünür.", "hideFromProfile": "Profilimden gizle", "hidden": "Profilinden gizlendi. Ayarlar > Gizlilik'ten geri getirebilirsin.", "shown": "Profiline geri eklendi"}
+  "profileCards": {"title": "Profilimde", "level": "Yayıncı seviyemi göster", "levelHint": "XP, seri ve koleksiyon kartlarının olduğu seviye kartı. Sadece sen görürsün.", "pet": "Yayın evcil hayvanımı göster", "petHint": "Evcil hayvanının kartı profilinin altında, ziyaret eden herkese görünür.", "hideFromProfile": "Profilimden gizle", "hidden": "Profilinden gizlendi. Ayarlar > Gizlilik'ten geri getirebilirsin.", "shown": "Profiline geri eklendi"},
+  "earnNft": {
+    "howJoinNamed": "Kazanmak için {{name}} grubuna katıl",
+    "howJoin": "Kazanmak için bu gruba katıl",
+    "howLikeNamed": "Kazanmak için \"{{name}}\" gönderisini beğen",
+    "howLike": "Kazanmak için bu gönderiyi beğen",
+    "howBuyNamed": "Kazanmak için {{name}} satın al",
+    "howBuy": "Kazanmak için bu ürünü satın al",
+    "left": "{{copies}} içinden {{left}} kaldı",
+    "allTaken": "Hepsi alındı",
+    "claimedToast": "\"{{name}}\" cüzdanında",
+    "sendingToast": "Cüzdanına gönderiliyor. Birkaç saniye sürer.",
+    "claimFailed": "Alınamadı. Tekrar dene.",
+    "ended": "Artık dağıtılmıyor",
+    "endFailed": "Durdurulamadı. Tekrar dene.",
+    "end": "Bitir",
+    "endedLabel": "Bitti",
+    "claimed": "Alındı",
+    "sending": "Gönderiliyor…",
+    "allTakenShort": "Tükendi",
+    "go": "Git",
+    "claim": "Al",
+    "claimedCount": "{{copies}} içinden {{claimed}} alındı",
+    "inWallet": "Cüzdanında",
+    "ready": "Kazandın. Ücretsiz al.",
+    "stripTitle": "NFT kazan",
+    "intro": "Bir gruba katıl, bir gönderiyi beğen ya da bir ürün satın al, sonra NFT’yi ücretsiz al. Ücreti biz öderiz.",
+    "make": "Bir tane yap",
+    "toEarn": "Kazanılacaklar",
+    "emptyTitle": "Henüz kazanılacak NFT yok",
+    "emptyBody": "Yaratıcılar bunları gruplarına katılana, bir gönderiyi beğenene ya da bir ürün alana verir.",
+    "yoursClaimed": "Aldıkların",
+    "youMade": "Yaptıkların",
+    "badPost": "Gönderilerinden birinin bağlantısını yapıştır",
+    "createFailed": "Yapılamadı. Tekrar dene.",
+    "madeTitle": "NFT’n kazanılmaya hazır",
+    "madeBody": "{{how}}. Orada ve Kazan sekmesinde görünür. Her kopya biri aldığında oluşturulur.",
+    "done": "Tamam",
+    "howRow": "Nasıl kazanılır",
+    "actJoin": "Gruba katıl",
+    "actLike": "Gönderi beğen",
+    "actBuy": "Ürün satın al",
+    "postLink": "Gönderi bağlantısı",
+    "postLinkPlaceholder": "Gönderilerinden birinin bağlantısını yapıştır",
+    "noGroups": "Henüz yönettiğin bir grup yok. Önce Topluluklar’da bir tane oluştur.",
+    "noProducts": "Henüz ürünün yok. Önce mağazana bir tane ekle.",
+    "copiesRow": "Dağıtılacak kopya sayısı",
+    "freeNote": "Sana da onlara da ücretsiz: biri aldığında ücreti biz öderiz. BNB Chain üzerinde.",
+    "create": "Kazanılan NFT oluştur",
+    "kind": "Kazanılan NFT",
+    "kindHint": "Grubuna katılan, bir gönderiyi beğenen ya da bir ürün alan herkese ücretsiz"
+  }
 }

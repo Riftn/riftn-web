@@ -5,6 +5,7 @@
  * Signed in (after any username step): write where this account came from,
  * once; look up the viewer's affiliate code so their first share link already
  * credits them; identify them in PostHog, with `signup` for a new account.
+ * Either way the page-speed report for this visit starts (web-vitals-report.ts).
  * Signed out: plain share links, and PostHog forgets the wallet.
  */
 
@@ -13,6 +14,7 @@ import { setViewerAffiliateCode } from '@/lib/share-url';
 
 export function syncGrowthSession(wallet: string | null): void {
   initAnalytics();
+  import('@/lib/web-vitals-report').then((m) => m.startWebVitals()).catch(() => undefined);
   identifyAnalytics(wallet);
   if (!wallet) {
     setViewerAffiliateCode(null);

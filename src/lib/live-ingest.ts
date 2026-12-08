@@ -334,6 +334,11 @@ export function isAacCopyUrl(url: string | undefined): boolean {
   return !!url && new RegExp(`/[^/]+${AAC_COPY_SUFFIX}/[^/]+\\.m3u8`).test(url);
 }
 
+/** True for the light copy (`-lo`), which carries AAC too, so native HLS can play it. */
+export function isLightCopyHlsUrl(url: string | undefined): boolean {
+  return !!url && /\/[^/]+-lo\/[^/]+\.m3u8/.test(url);
+}
+
 /**
  * Open the connection to the ingest as soon as a self-hosted live turns up in
  * anything the page lists, before any player asks for it. It is its own host
@@ -448,11 +453,14 @@ export function liveSourceFromHlsUrl(
       const parsed = new URL(url);
       if (parsed.host === MEDIAMTX_HOST) {
         const segment = parsed.pathname.split('/').filter(Boolean)[0];
-        // The AAC copy is the same broadcast; WebRTC and everything else keyed
-        // by playbackId want the original path.
+        // The AAC copy and the light copy (`-lo`, lib/live/light-copy) are
+        // the same broadcast; WebRTC and everything else keyed by playbackId
+        // want the original path.
         const id = segment?.endsWith(AAC_COPY_SUFFIX)
           ? segment.slice(0, -AAC_COPY_SUFFIX.length)
-          : segment;
+          : segment?.endsWith('-lo')
+            ? segment.slice(0, -3)
+            : segment;
         if (id) return { provider: 'mediamtx', playbackId: id };
       }
     } catch {

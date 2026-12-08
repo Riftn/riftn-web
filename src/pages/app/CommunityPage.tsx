@@ -5,7 +5,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * Header with banner/avatar, member-filtered feed, members tab, about tab, chat tab.
  */
 
-import { useState, useMemo, useEffect } from 'react';
+import { lazy, Suspense, useState, useMemo, useEffect } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import Users from "@/components/ui/cut-icons/communities";
 
@@ -36,6 +36,9 @@ import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
 import { AppState } from '@/components/app/AppState';
 import { useTranslation } from 'react-i18next';
+
+/** Earned NFTs for this group or product; nothing renders unless one was made. */
+const LazyEarnNftStrip = lazy(() => import('@/components/app/earn/EarnNft'));
 
 type Tab = CommunityTab;
 
@@ -204,6 +207,10 @@ export default function CommunityPage() {
         onJoinLeave={handleJoinLeave}
         autoInvite={autoInvite}
       />
+
+      <Suspense fallback={null}>
+        <LazyEarnNftStrip action="join_community" targetId={community.id} refreshKey={isMember} className="px-3" />
+      </Suspense>
 
       {abilities.canManage && (
         <CommunityManageSheet

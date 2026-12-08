@@ -46,6 +46,9 @@ import type { CardBinder, CardPerson, CardTrade } from '@/lib/cards/cards';
 import type { Auction, Drop, MarketStats, Unlockable } from '@/lib/api/dehub/collect';
 import { MintChainSheet } from '@/components/app/mint/MintChainSheet';
 import { CreateNftPanel } from '@/components/app/nft-market/CreateNftPanel';
+import { EarnNftRow, EarnTab } from '@/components/app/earn/EarnNft';
+import { CreateEarnNftForm } from '@/components/app/earn/CreateEarnNftForm';
+import type { EarnNft } from '@/lib/api/dehub/earn';
 import PayWithCoinSheet from '@/components/app/credits/PayWithCoinSheet';
 import AgentFeeSheet from '@/components/app/agents/AgentFeeSheet';
 import AgentFeeRow from '@/components/app/agents/AgentFeeRow';
@@ -2294,8 +2297,62 @@ function CollectGallery() {
       <div className="mt-4" data-collect-state="drops">
         <DropsTab preview={{ drop: galleryDrop, stats: galleryStats, auctions: [galleryAuction(true), { ...galleryAuction(false), id: 'g2', nftName: 'Quiet field', nftImage: `${GALLERY_IMG}-3/400/400` }] }} />
       </div>
+      <div className="mt-4" data-collect-state="earn-strip">
+        <section className="my-3">
+          <h3 className="px-1 pb-2 text-[13px] font-semibold text-white/60">Earn an NFT</h3>
+          <div className="overflow-hidden rounded-2xl border border-white/[0.09] bg-white/[0.05]">
+            <EarnNftRow item={galleryEarn('e1')} here eligible />
+            <EarnNftRow item={galleryEarn('e2', { action: 'like_post' })} here eligible={false} />
+            <EarnNftRow item={galleryEarn('e3', { action: 'buy_product', claim: { status: 'pending', txHash: null, txUrl: null } })} here />
+          </div>
+        </section>
+      </div>
+      <div className="mt-4" data-collect-state="earn-tab">
+        <EarnTab
+          onMake={() => undefined}
+          preview={{
+            open: [galleryEarn('e1'), galleryEarn('e2', { action: 'like_post', name: 'Night shift', image: `${GALLERY_IMG}-3/400/400` }), galleryEarn('e4', { action: 'buy_product', left: 0, claimed: 50, copies: 50, name: 'Launch tee buyer' })],
+            eligible: { e1: true, e2: false },
+            claimed: [galleryEarn('e5', { name: 'First 100 members', claim: { status: 'minted', txHash: '0x1', txUrl: 'https://bscscan.com' } })],
+            made: [galleryEarn('e6', { creator: '0x' + 'c'.repeat(40), name: 'Supporter pass', claimed: 1240, copies: 5000 })],
+          }}
+        />
+      </div>
+      <div className="mt-4" data-collect-state="earn-create">
+        <CreateEarnNftForm onBack={() => undefined} onDone={() => undefined} preview={{ art: `${GALLERY_IMG}-2/600/600`, action: 'like_post' }} />
+      </div>
+      <div className="mt-4" data-collect-state="earn-made">
+        <CreateEarnNftForm onBack={() => undefined} onDone={() => undefined} preview={{ made: galleryEarn('e7', { creator: '0x' + 'c'.repeat(40), claimed: 0 }) }} />
+      </div>
     </section>
   );
+}
+
+function galleryEarn(id: string, over: Partial<EarnNft> = {}): EarnNft {
+  return {
+    id,
+    creator: '0x' + 'a'.repeat(40),
+    creatorName: 'arnoud',
+    creatorAvatar: null,
+    name: 'Early supporter',
+    description: '',
+    image: `${GALLERY_IMG}-1/400/400`,
+    copies: 1000,
+    claimed: 158,
+    left: 842,
+    action: 'join_community',
+    targetId: 't',
+    targetName: 'Riftn builders',
+    targetImage: null,
+    targetLink: '/app/communities/riftn-builders',
+    chainId: 56,
+    contract: null,
+    tokenId: null,
+    status: 'open',
+    createdAt: '2026-12-08T00:00:00.000Z',
+    claim: null,
+    ...over,
+  };
 }
 
 function MintChainGallery() {
