@@ -350,6 +350,8 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
     'opensea', 'make an offer', 'trade', 'erc721', 'art',
     // The menu row reads "Market" now, and Usernames is one of its tabs.
     'market', 'markets', 'buy a username', 'sell a username',
+    // ...and so is Accounts, the account marketplace.
+    'buy an account', 'sell an account', 'accounts for sale',
   ],
   // Nobody hunting a handle types "usernames" — they type the thing they want
   // to change, which is their @name, or the thing they want to do with it.

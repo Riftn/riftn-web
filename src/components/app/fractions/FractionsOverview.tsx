@@ -2,8 +2,8 @@
  * Fractions overview
  * ==================
  * The main view of /fractions (the Market page): every part of the market on
- * one page, in the same order as the tabs (Fractions, NFTs, Drops, Usernames,
- * Portfolio, Activity).
+ * one page, in the same order as the tabs (Fractions, NFTs, Drops, Accounts,
+ * Usernames, Portfolio, Activity).
  *
  * Each part gets the same fixed space, one row of square tiles, so a busy
  * market never pushes the next part down the page and nothing moves when the
@@ -15,7 +15,7 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { Activity, AtSign, Gem, Sparkles, Tag } from 'lucide-react';
+import { Activity, AtSign, Gem, Sparkles, Tag, Users } from 'lucide-react';
 import Wallet from '@/components/ui/cut-icons/wallet';
 import { AuthContext } from '@/contexts/AuthContext';
 import { PageSection } from '@/components/app/page-kit/PageKit';
@@ -27,19 +27,26 @@ import { fetchOrders, fetchShowcase, listingPostTokenId } from '@/lib/market/mar
 import { useMarketListings, TOTAL_FRACTIONS, type FractionListing } from '@/hooks/use-fraction-marketplace';
 import { useFractionPortfolio, livePositions } from '@/hooks/use-fraction-portfolio';
 import { cn } from '@/lib/utils';
-import { ppvTokenLabel } from '@/lib/token-label';
+import { ppvTokenLabel, tokenLabel } from '@/lib/token-label';
 import { useMarketActivity } from '@/hooks/use-market-activity';
 import { ActivityRow as ActivityFeedRow, ActivityRowSkeleton } from './ActivityFeed';
 import { useBrowseUsernames } from '@/hooks/use-username-market';
 import type { UsernameListing } from '@/lib/api/dehub/username-market';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
+import { useBrowseAccounts } from '@/hooks/use-account-market';
+import type { AccountListing } from '@/lib/api/dehub/account-market';
+import { buildAvatarUrl, deviceWidth } from '@/lib/media-url';
+import { formatCount } from '@/lib/format-count';
 
 // The buy sheet carries the payment code; load it on the first tap.
+const BuyAccountDrawer = lazyWithRetry(() =>
+  import('@/components/app/accounts/BuyAccountDrawer').then((m) => ({ default: m.BuyAccountDrawer })),
+);
 const BuyUsernameDrawer = lazyWithRetry(() =>
   import('@/components/app/usernames/BuyUsernameDrawer').then((m) => ({ default: m.BuyUsernameDrawer })),
 );
 
-export type OverviewSection = 'browse' | 'nfts' | 'drops' | 'usernames' | 'portfolio' | 'activity';
+export type OverviewSection = 'browse' | 'nfts' | 'drops' | 'accounts' | 'usernames' | 'portfolio' | 'activity';
 
 /** Tiles per row: phones scroll sideways through up to this many. */
 const ROW_MAX = 10;
@@ -325,6 +332,60 @@ function handleTilePx(length: number): number {
   return Math.max(11, Math.min(24, Math.floor(180 / (length + 1))));
 }
 
+function AccountsRow() {
+  const { t } = useTranslation();
+  // Same query (and cache) as the full Browse view's first load.
+  const { data, isLoading } = useBrowseAccounts({ search: '', sort: 'newest', minPriceDhb: undefined, maxPriceDhb: undefined });
+  const [selected, setSelected] = useState<AccountListing | null>(null);
+  const [drawerWanted, setDrawerWanted] = useState(false);
+  const rows = (data?.listings ?? []).slice(0, ROW_MAX);
+  return (
+    <>
+      {drawerWanted ? (
+        <Suspense fallback={null}>
+          <BuyAccountDrawer listing={selected} open={!!selected} onClose={() => setSelected(null)} />
+        </Suspense>
+      ) : null}
+      {isLoading ? (
+        <RowFrame loading />
+      ) : !rows.length ? (
+        <RowFrame empty={<Empty icon={<Users />} text={t('accounts.noneForSale')} />} />
+      ) : (
+        <div className={ROW_CLASS}>
+          {rows.map((l) => {
+            // The account's face is the art.
+            const avatar = l.seller.avatarUrl ? buildAvatarUrl(l.seller.address, l.seller.avatarUrl, deviceWidth(160)) : undefined;
+            // No picture: the account's name on a dark plate (the handle is on the strip below).
+            const plate = l.seller.displayName?.trim() || l.username;
+            return (
+              <Tile
+                key={l.id}
+                onClick={() => { setDrawerWanted(true); setSelected(l); }}
+                art={avatar ? (
+                  <img src={avatar} alt="" loading="lazy" className="h-full w-full object-cover" />
+                ) : (
+                  <span
+                    data-on-media
+                    className="flex h-full w-full items-center justify-center px-3 pb-10 text-center"
+                    style={{ background: '#141416', color: '#fff' }}
+                  >
+                    <span className="line-clamp-3 break-words font-bold leading-tight" style={{ fontSize: handleTilePx(plate.length) }}>
+                      {l.seller.displayName ? plate : <><span style={{ color: 'rgba(255,255,255,0.45)' }}>@</span>{l.username}</>}
+                    </span>
+                  </span>
+                )}
+                chip={t('accounts.followersCount', { value: formatCount(l.seller.followers) })}
+                title={`@${l.username}`}
+                sub={`${l.priceDhb.toLocaleString()} ${tokenLabel()}`}
+              />
+            );
+          })}
+        </div>
+      )}
+    </>
+  );
+}
+
 function UsernamesRow() {
   const { t } = useTranslation();
   // Same query (and cache) as the full Browse view's first load.
@@ -467,6 +528,7 @@ export function FractionsOverview({
     browse: <FractionsRow />,
     nfts: <NftsRow onOpenNft={onOpenNft} />,
     drops: <DropsRow onOpenNft={onOpenNft} />,
+    accounts: <AccountsRow />,
     usernames: <UsernamesRow />,
     portfolio: <PortfolioRow />,
     activity: <ActivityPart onOpenNft={onOpenNft} />,
