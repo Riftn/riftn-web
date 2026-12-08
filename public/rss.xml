@@ -9,7 +9,15 @@
     <copyright>Copyright 2026 Riftn</copyright>
     <managingEditor>dev@riftn.com (Riftn Team)</managingEditor>
     <webMaster>dev@riftn.com (Riftn Team)</webMaster>
-    <lastBuildDate>Tue, 08 Dec 2026 22:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 08 Dec 2026 23:00:00 GMT</lastBuildDate>
+    <item>
+      <title>What Is a Social Media Protocol? AT Protocol, ActivityPub, Nostr and Riftn Explained</title>
+      <description>A social media protocol lets different apps share posts, follows and identities. AT Protocol, ActivityPub, Nostr and Riftn compared with data from December 2026.</description>
+      <link>https://riftn.com/guides/what-is-a-social-media-protocol</link>
+      <guid>https://riftn.com/guides/what-is-a-social-media-protocol</guid>
+      <pubDate>Tue, 08 Dec 2026 23:00:00 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
     <item>
       <title>The 25 Fastest-Rising Open Source Projects of December 2026</title>
       <description>The 25 new open source projects gaining GitHub stars fastest in December 2026, ranked by stars and stars per day, with commit data on AI co-authors.</description>
@@ -160,14 +168,6 @@
       <link>https://riftn.com/guides/top-10-alternative-social-media-apps-2026</link>
       <guid>https://riftn.com/guides/top-10-alternative-social-media-apps-2026</guid>
       <pubDate>Fri, 20 Nov 2026 15:00:00 GMT</pubDate>
-      <dc:creator>Mal Jan</dc:creator>
-    </item>
-    <item>
-      <title>The Decentralization Spectrum: How Decentralized Can Social Media Really Get?</title>
-      <description>30 decentralized and crypto social apps ranked by who really controls them, from Bluesky and Farcaster to Nostr and Hive. Why on-chain is not the same as decentralized.</description>
-      <link>https://riftn.com/guides/decentralization-spectrum-social-media</link>
-      <guid>https://riftn.com/guides/decentralization-spectrum-social-media</guid>
-      <pubDate>Fri, 13 Nov 2026 22:00:00 GMT</pubDate>
       <dc:creator>Mal Jan</dc:creator>
     </item>
   </channel>
