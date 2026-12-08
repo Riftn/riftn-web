@@ -2989,6 +2989,33 @@ export const blogPostsMetadata: BlogPost[] = [
 // arrays at runtime in blogUtils.ts — metadata-only logic, no third copy here.
 export const newPostsMetadata: BlogPost[] = [
   {
+    "id": "github-trending-open-source-december-2026",
+    "slug": "github-trending-open-source-december-2026",
+    "title": "The 25 Fastest-Rising Open Source Projects of December 2026",
+    "excerpt": "The 25 new open source projects with the most GitHub stars in early December 2026, ranked by stars and by stars per day, plus what 2,935 commits say about who wrote them.",
+    "content": "",
+    "bannerImage": "/media/github-trending-open-source-december-2026-banner-r2.jpg",
+    "bannerImageAlt": "December risers: the 25 fastest-rising new open source projects on GitHub in December 2026",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-08T22:00:00.000Z",
+    "updatedAt": "2026-12-08T22:00:00.000Z",
+    "tags": [
+      "Open Source",
+      "GitHub",
+      "GitHub Trending",
+      "AI Agents",
+      "Rust",
+      "Riftn"
+    ],
+    "readingTime": 8,
+    "featured": false,
+    "status": "published",
+    "seoTitle": "Trending Open Source Projects, December 2026: The 25 Fastest Risers",
+    "seoDescription": "The 25 new open source projects gaining GitHub stars fastest in December 2026, ranked by stars and stars per day, with commit data on AI co-authors."
+  },
+  {
     "id": "bomb-shelter-inu-rift-airdrop",
     "slug": "bomb-shelter-inu-rift-airdrop",
     "title": "BOOM! Your RIFT airdrop has landed",
@@ -4197,26 +4224,31 @@ export const newPostsMetadata: BlogPost[] = [
 
 // getLatestPost() result — docs home hero.
 export const latestPostMetadata: BlogPost | undefined = {
-  "id": "bomb-shelter-inu-rift-airdrop",
-  "slug": "bomb-shelter-inu-rift-airdrop",
-  "title": "BOOM! Your RIFT airdrop has landed",
-  "excerpt": "A small airdrop for the community that backed Bomb Shelter Inu. RIFT credits have landed for all 47 wallets that took part in the BOOM migration.",
+  "id": "github-trending-open-source-december-2026",
+  "slug": "github-trending-open-source-december-2026",
+  "title": "The 25 Fastest-Rising Open Source Projects of December 2026",
+  "excerpt": "The 25 new open source projects with the most GitHub stars in early December 2026, ranked by stars and by stars per day, plus what 2,935 commits say about who wrote them.",
   "content": "",
-  "bannerImage": "/media/bomb-shelter-inu-rift-airdrop-banner-r2.jpg",
-  "bannerImageAlt": "BOOM! RIFT landed: an airdrop for the 47 wallets that backed Bomb Shelter Inu, with no claim fee",
+  "bannerImage": "/media/github-trending-open-source-december-2026-banner-r2.jpg",
+  "bannerImageAlt": "December risers: the 25 fastest-rising new open source projects on GitHub in December 2026",
   "author": {
     "name": "Mal Jan"
   },
-  "publishedAt": "2026-12-01T00:00:00.000Z",
+  "publishedAt": "2026-12-08T22:00:00.000Z",
+  "updatedAt": "2026-12-08T22:00:00.000Z",
   "tags": [
-    "Bomb Shelter Inu",
-    "BOOM",
-    "RIFT",
-    "Airdrop"
+    "Open Source",
+    "GitHub",
+    "GitHub Trending",
+    "AI Agents",
+    "Rust",
+    "Riftn"
   ],
-  "readingTime": 1,
+  "readingTime": 8,
   "featured": false,
-  "status": "published"
+  "status": "published",
+  "seoTitle": "Trending Open Source Projects, December 2026: The 25 Fastest Risers",
+  "seoDescription": "The 25 new open source projects gaining GitHub stars fastest in December 2026, ranked by stars and stars per day, with commit data on AI co-authors."
 };
 
 export const excludedTitles: string[] = [
