@@ -233,6 +233,7 @@ export type Database = {
           price_usd: number
           progress_at: string
           reported_seconds: number
+          settled_at: string | null
           viewer_tier: string
           viewer_wallet: string
           watched_seconds: number
@@ -251,6 +252,7 @@ export type Database = {
           price_usd: number
           progress_at?: string
           reported_seconds?: number
+          settled_at?: string | null
           viewer_tier: string
           viewer_wallet: string
           watched_seconds?: number
@@ -268,6 +270,7 @@ export type Database = {
           price_usd?: number
           progress_at?: string
           reported_seconds?: number
+          settled_at?: string | null
           viewer_tier?: string
           viewer_wallet?: string
           watched_seconds?: number
@@ -10937,6 +10940,11 @@ export type Database = {
         Returns: Json
       }
       ads_estimate_audience: { Args: { p_targeting: Json }; Returns: Json }
+      ads_mark_settled: {
+        Args: { p_paid: number; p_sessions: string[]; p_wallet: string }
+        Returns: Json
+      }
+      ads_settlement_owed: { Args: { p_limit?: number }; Returns: Json }
       ads_topup_credit: {
         Args: {
           p_chain: string
@@ -11141,6 +11149,7 @@ export type Database = {
           post_count: number
         }[]
       }
+      category_sync_authorized: { Args: { p_token: string }; Returns: boolean }
       chess_ladder: {
         Args: { p_limit?: number }
         Returns: {
