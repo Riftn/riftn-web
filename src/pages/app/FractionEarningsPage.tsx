@@ -112,11 +112,12 @@ function EarningRow({ item, role, locale }: { item: FractionEarning; role: Fract
   );
 }
 
-function Total({ label, value }: { label: string; value: string }) {
+function Total({ label, value, unit }: { label: string; value: string; unit?: string }) {
   return (
     <div className="min-w-0 flex-1">
       <p className="truncate text-[12px] font-semibold text-zinc-400">{label}</p>
       <p className="truncate text-[20px] font-bold leading-[28px] tabular-nums text-white">{value}</p>
+      {unit ? <p className="truncate text-[12px] leading-[16px] text-zinc-400">{unit}</p> : null}
     </div>
   );
 }
@@ -197,9 +198,10 @@ export default function FractionEarningsPage() {
                           label={role === 'holder'
                             ? t('fractionEarnings.totalReceived', { defaultValue: 'Paid to you' })
                             : t('fractionEarnings.totalPaidOut', { defaultValue: 'Paid to holders' })}
-                          value={`${exactTokens(first.totals.paid, locale)} ${unit}`}
+                          value={exactTokens(first.totals.paid, locale)}
+                          unit={unit}
                         />
-                        <Total label={t('fractionEarnings.totalOwed', { defaultValue: 'Owed' })} value={`${exactTokens(first.totals.owed, locale)} ${unit}`} />
+                        <Total label={t('fractionEarnings.totalOwed', { defaultValue: 'Owed' })} value={exactTokens(first.totals.owed, locale)} unit={unit} />
                         <Total label={t('fractionEarnings.totalShares', { defaultValue: 'Shares' })} value={formatCount(first.totals.shares)} />
                       </div>
                       {first.totals.owed !== '0' ? (
