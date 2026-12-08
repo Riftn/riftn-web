@@ -32,3 +32,8 @@
 @media (hover: hover) {
   [data-badge-order] .bo-chip:not(:disabled):hover { background: color-mix(in srgb, currentColor 10%, transparent); }
 }
+/* Creator / Business as a word (Requests 4de45632). */
+[data-badge-order] .bo-switch { display: flex; align-items: center; gap: 12px; margin: 4px 0 8px; padding: 10px 12px; border-radius: 12px; cursor: pointer;
+  background: color-mix(in srgb, currentColor 6%, transparent); border: 1px solid color-mix(in srgb, currentColor 10%, transparent); }
+[data-badge-order] .bo-switch-text { display: flex; flex: 1 1 auto; min-width: 0; flex-direction: column; gap: 2px; }
+[data-badge-order] .bo-switch-hint { font-size: 12px; line-height: 1.35; opacity: 0.72; }

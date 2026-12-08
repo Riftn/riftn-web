@@ -10612,6 +10612,9 @@
     "keepWhileHolding": "Bir rozet kilidi açıldığında, Riftn jetonlarınızı tuttuğunuz sürece sizindir. Yeni bir rozetin kilidini açmak için gereken jeton sayısı, jeton fiyatına göre değişebilir."
   },
   "badgeShowcase": {
+    "sourceOwn": "Kendi varlıkları",
+    "sourceTeam": "Takım: {{name}}",
+    "sourceLent": "{{name}} ödünç verdi",
     "dialogLabel": "{{tier}} rozeti",
     "close": "Kapat",
     "badges": "Rozetler",
@@ -24589,6 +24592,8 @@
     }
   },
   "badgeOrder": {
+    "asWord": "{{name}} rozetini yazı olarak göster",
+    "asWordHint": "Rozet yerine adının yanında küçük gri bir yazı.",
     "title": "Rozetlerini düzenle",
     "hint": "Bir rozeti basılı tut ve sürükle. Adının altında görünmesi için çizginin altına bırak.",
     "open": "Adımın yanındaki rozetleri düzenle",

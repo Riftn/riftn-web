@@ -222,7 +222,7 @@ export function ProfileHeader({
       case 'nft':
         return (
           <span key={id} ref={badgeSlotRef} className={cn('inline-flex items-center empty:ml-0', className)}>
-            <BadgeIcon src={badgeUrl} artworkSize={`${PROFILE_BADGE_SIZE}px`} />
+            <BadgeIcon src={badgeUrl} artworkSize={`${PROFILE_BADGE_SIZE}px`} holder={profile.walletAddress} />
           </span>
         );
       case 'streamer':
