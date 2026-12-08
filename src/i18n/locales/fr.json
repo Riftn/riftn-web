@@ -8642,6 +8642,9 @@
     "creatorPaidDirectNote": "La part du créateur revient directement à son portefeuille au moment où vous vous abonnez. Riftn conserve des frais de plateforme minimes.",
     "creatorEarnsDirect": "Les abonnés paient en jetons Riftn. Votre part atterrit dans votre portefeuille au moment où ils s'abonnent, moins les frais de plateforme pour votre niveau de badge."
   },
+  "liveQuality": {
+    "lighter": "Vidéo plus légère (économise les données)"
+  },
   "liveOverlay": {
     "showCreatorChat": "Afficher le chat du créateur à l'écran",
     "eyebrow": {

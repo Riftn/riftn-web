@@ -21,7 +21,7 @@
 
 import type Hls from 'hls.js';
 import type { HlsConfig } from 'hls.js';
-import { isAacCopyUrl, isBigEventPlayback, liveSourceFromHlsUrl } from '@/lib/live-ingest';
+import { isAacCopyUrl, isBigEventPlayback, isLightCopyHlsUrl, liveSourceFromHlsUrl } from '@/lib/live-ingest';
 import { peekLiveSession } from '@/lib/live-handoff';
 import { startOnKeyframe } from './keyframe-start';
 
@@ -48,7 +48,7 @@ export const LIVE_HLS_CONFIG = { enableWorker: true, lowLatencyMode: true, backB
 
 /** Safari and iOS play these themselves; everything else goes through hls.js. */
 export const playsNativeHls = (video: HTMLVideoElement, url: string | undefined) =>
-  (liveSourceFromHlsUrl(url)?.provider !== 'mediamtx' || isAacCopyUrl(url)) &&
+  (liveSourceFromHlsUrl(url)?.provider !== 'mediamtx' || isAacCopyUrl(url) || isLightCopyHlsUrl(url)) &&
   !!video.canPlayType('application/vnd.apple.mpegurl');
 
 /**
