@@ -1087,7 +1087,7 @@ export default function FeaturesPage() {
   const [person, setPerson] = useState<{ wallet: string; username: string | null } | null>(null);
   const authorWallet = person?.wallet ?? (mineOnly ? wallet : undefined);
   const [searchParams, setSearchParams] = useSearchParams();
-  const { pathname, hash, state } = useLocation();
+  const { pathname, hash, state, key: locationKey } = useLocation();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<PageTab>('requests');
   const [sort, setSort] = useState<FeatureSort>('newest');
@@ -1190,11 +1190,20 @@ export default function FeaturesPage() {
     ? 'shipping'
     : focusedStatus === 'completed' || focusedStatus === 'shipped' ? 'shipped' : 'requests';
   const focusedNotFeasible = focusedStatus === 'declined';
+  // Every arrival of a link re-pins it, not just a new id: this page stays
+  // mounted, so a second notification about the same request (another reply
+  // on it) found the reader still on whatever tab or "By person" filter they
+  // had moved to, and the linked card stayed hidden behind it.
+  useEffect(() => {
+    if (!focusedRequestId) return;
+    setPerson(null);
+    setMineOnly(false);
+  }, [focusedRequestId, locationKey]);
   useEffect(() => {
     if (!focusedRequestId || !focusedStatus) return;
     setActiveTab(focusedTab);
     setCategory(focusedNotFeasible ? NOT_FEASIBLE : 'all');
-  }, [focusedRequestId, focusedStatus, focusedTab, focusedNotFeasible]);
+  }, [focusedRequestId, focusedStatus, focusedTab, focusedNotFeasible, locationKey]);
 
   const showFocusedRequest = activeTab === focusedTab && showNotFeasible === focusedNotFeasible;
   const focusedId = showFocusedRequest ? focusedRequest?.id ?? null : null;
@@ -1282,7 +1291,7 @@ export default function FeaturesPage() {
     requestAnimationFrame(() => {
       document.getElementById(`feature-${focusedId}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
-  }, [focusedId, focusedCommentId]);
+  }, [focusedId, focusedCommentId, locationKey]);
 
   const { data: userVotes } = useUserVotes();
   const voteMutation = useVoteFeatureRequest();
@@ -1546,7 +1555,9 @@ export default function FeaturesPage() {
       {/* Keep the linked request and its comment in the matching status section. */}
       {focusedRequest && showFocusedRequest && (
         <div className="mb-3">
-          <SharedTranslationProvider key={focusedRequest.id}>
+          {/* Keyed on the link too, so each arrival opens the comments and
+              scrolls to its comment again, even on a request already pinned. */}
+          <SharedTranslationProvider key={`${focusedRequest.id}:${locationKey}`}>
             <FeatureCard
               feature={focusedRequest}
               authorDisplayName={authorProfiles[focusedRequest.author_wallet_address]?.displayName}

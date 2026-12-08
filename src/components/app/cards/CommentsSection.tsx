@@ -2222,7 +2222,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, embedded = fa
      *
      *   0. the creator's pinned comment — theirs, free, one per post;
      *   1. a paid Comment Anchor, while its window is still open;
-     *   2. the five best-tipped comments, most tipped first.
+     *   2. the five best-tipped comments, most tipped first (Recent only).
      *
      * Applied on top of Recent / Oldest / Most Liked rather than as another
      * option beside them: a pin is the creator saying "read this one", and it
@@ -2272,6 +2272,10 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, embedded = fa
       if (comment.id === openTipId) return -1;
       if (comment.isPinned) return 0;
       if (comment.anchoredUntil && comment.anchoredUntil.getTime() > now) return 1;
+      // Best-tipped float only on Recent, like the creator's answers below:
+      // on a short thread they were most of the list, so Oldest and Most liked
+      // looked exactly like Recent. The app re-sorts the same way.
+      if (sortBy !== 'recent') return Number.MAX_SAFE_INTEGER;
       const tipped = topTippedIds.indexOf(comment.id);
       if (tipped !== -1) return 2 + tipped;
       const answered = sortBy === 'recent' ? creatorLiftRanks.get(comment.id) : undefined;
