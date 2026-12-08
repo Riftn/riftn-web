@@ -458,6 +458,9 @@ project_id = "aigxuutjaqsywioxjefr"
     verify_jwt = false
   [functions.notification-relay]
     verify_jwt = false
+  # Called by the Riftn API with x-internal-secret (subscriber group chats).
+  [functions.subscriber-groups]
+    verify_jwt = false
   # Signed-in callers send x-dehub-token; signed-out exports are journalled by IP.
   [functions.editor-export-log]
     verify_jwt = false
