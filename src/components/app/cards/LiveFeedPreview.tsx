@@ -33,6 +33,7 @@ import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } f
 import { nativeLiveEdge, watchLiveProgress } from '@/lib/live/stall-watchdog';
 import { forgetWhepSilent, hasRealPicture, rememberWhepRouteBlocked, rememberWhepSilent, whepRecentlySilent, whepRouteBlocked } from '@/lib/live/whep-memory';
 import { dropWarmLiveHls, SLOW_KEYFRAME_SEC, takeWarmLiveHls, warmLiveHls } from '@/lib/live/hls-standby';
+import { startOnKeyframe } from '@/lib/live/keyframe-start';
 import { useFeedPlaybackAllowed, useLivePlaybackAllowed, visualActivity } from '@/lib/visual-activity';
 import { useLocation } from 'react-router-dom';
 import type Hls from 'hls.js';
@@ -397,10 +398,10 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fal
           if (!cancelled) setFailed(true);
           return;
         }
-        const hls = warmed?.hls ?? new HlsCtor({
+        const hls = warmed?.hls ?? new HlsCtor(startOnKeyframe(HlsCtor, {
           ...FEED_HLS_CONFIG,
           ...(bigEvent ? BIG_EVENT_HLS_CONFIG : {}),
-        });
+        }));
         hlsRef.current = hls;
         let retries = 0;
         hls.on(HlsCtor.Events.ERROR, (_, data) => {

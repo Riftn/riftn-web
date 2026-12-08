@@ -41,6 +41,7 @@ import {
   type LiveMini,
 } from '@/lib/live-mini';
 import { LIVE_HLS_CONFIG, playsNativeHls, takeWarmLiveHls } from '@/lib/live/hls-standby';
+import { startOnKeyframe } from '@/lib/live/keyframe-start';
 import { nativeLiveEdge, watchLiveProgress } from '@/lib/live/stall-watchdog';
 import { BIG_EVENT_HLS_CONFIG, isBigEventPlayback } from '@/lib/live-ingest';
 import { canPictureInPicture, catchUpToLiveEdge, onReturnToTab, togglePictureInPicture, useAutoPictureInPicture } from '@/lib/live-background';
@@ -204,7 +205,7 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
           if (wantPlayRef.current) play();
           return;
         }
-        const hls = warm?.hls ?? new HlsCtor({ ...LIVE_HLS_CONFIG, ...(isBigEventPlayback(url) ? BIG_EVENT_HLS_CONFIG : {}) });
+        const hls = warm?.hls ?? new HlsCtor(startOnKeyframe(HlsCtor, { ...LIVE_HLS_CONFIG, ...(isBigEventPlayback(url) ? BIG_EVENT_HLS_CONFIG : {}) }));
         hlsRef.current = hls;
         hls.on(HlsCtor.Events.MEDIA_ATTACHED, () => {
           if (!disposed && wantPlayRef.current) play();
