@@ -1,5 +1,5 @@
 {
-  "version": "8125f0ed20f6850f",
+  "version": "690e0e2f269ba05d",
   "routes": {
     "/": [
       "ar",
@@ -1821,6 +1821,13 @@
       "tr"
     ],
     "/guides/what-is-watch-to-earn": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/who-owns-your-posts-instagram-tiktok-youtube": [
       "ar",
       "es",
       "fr",

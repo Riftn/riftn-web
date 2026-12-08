@@ -8,6 +8,7 @@ import { topAlternativeSocialAppsPost } from './posts/topAlternativeSocialAppsPo
 import { howToStreamOnRiftnPost } from './posts/howToStreamOnRiftnPost';
 import { creatorPayoutThresholdsPost } from './posts/creatorPayoutThresholdsPost';
 import { githubTrendingNovember2026Post } from './posts/githubTrendingNovember2026Post';
+import { whoOwnsYourPostsPost } from './posts/whoOwnsYourPostsPost';
 import { socialMediaProtocolPost } from './posts/socialMediaProtocolPost';
 import { githubTrendingDecember2026Post } from './posts/githubTrendingDecember2026Post';
 import { watchFreeLiveTvOnlinePost } from './posts/watchFreeLiveTvOnlinePost';
@@ -1439,6 +1440,7 @@ const bnbPoolUpdatePost: BlogPostType = {
 };
 
 export const newPosts: BlogPostType[] = [
+  whoOwnsYourPostsPost,
   socialMediaProtocolPost,
   githubTrendingDecember2026Post,
   boomAirdropPost,

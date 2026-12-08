@@ -2989,6 +2989,35 @@ export const blogPostsMetadata: BlogPost[] = [
 // arrays at runtime in blogUtils.ts — metadata-only logic, no third copy here.
 export const newPostsMetadata: BlogPost[] = [
   {
+    "id": "who-owns-your-posts-instagram-tiktok-youtube",
+    "slug": "who-owns-your-posts-instagram-tiktok-youtube",
+    "title": "Who Really Owns Your Posts on Instagram, TikTok and YouTube? The Terms, Line by Line",
+    "excerpt": "You own your posts on Instagram, TikTok, YouTube and X. What you give away is a licence. We read all four terms of service on 8 December 2026 and compared the licence each one takes.",
+    "content": "",
+    "bannerImage": "/media/who-owns-your-posts-instagram-tiktok-youtube-banner-r2.jpg",
+    "bannerImageAlt": "Who owns your posts on Instagram, TikTok, YouTube and X: the terms compared line by line",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-09T00:00:00.000Z",
+    "updatedAt": "2026-12-09T00:00:00.000Z",
+    "tags": [
+      "Content Ownership",
+      "Terms of Service",
+      "Instagram",
+      "TikTok",
+      "YouTube",
+      "X",
+      "Creators",
+      "Riftn"
+    ],
+    "readingTime": 7,
+    "featured": false,
+    "status": "published",
+    "seoTitle": "Who Owns Your Content on Instagram, TikTok and YouTube? Terms Compared",
+    "seoDescription": "Who owns your posts on social media? We read the Instagram, TikTok, YouTube and X terms in December 2026 and compared the licence each one takes from you."
+  },
+  {
     "id": "what-is-a-social-media-protocol",
     "slug": "what-is-a-social-media-protocol",
     "title": "What Is a Social Media Protocol? AT Protocol, ActivityPub, Nostr and Riftn Explained",
@@ -4253,33 +4282,33 @@ export const newPostsMetadata: BlogPost[] = [
 
 // getLatestPost() result — docs home hero.
 export const latestPostMetadata: BlogPost | undefined = {
-  "id": "what-is-a-social-media-protocol",
-  "slug": "what-is-a-social-media-protocol",
-  "title": "What Is a Social Media Protocol? AT Protocol, ActivityPub, Nostr and Riftn Explained",
-  "excerpt": "A social media protocol is a shared set of rules that lets different apps exchange posts, follows and identities. We measured four of them: network size, spec length, bytes per post and who is still writing code.",
+  "id": "who-owns-your-posts-instagram-tiktok-youtube",
+  "slug": "who-owns-your-posts-instagram-tiktok-youtube",
+  "title": "Who Really Owns Your Posts on Instagram, TikTok and YouTube? The Terms, Line by Line",
+  "excerpt": "You own your posts on Instagram, TikTok, YouTube and X. What you give away is a licence. We read all four terms of service on 8 December 2026 and compared the licence each one takes.",
   "content": "",
-  "bannerImage": "/media/what-is-a-social-media-protocol-banner-r2.jpg",
-  "bannerImageAlt": "What is a social media protocol: AT Protocol, ActivityPub, Nostr and Riftn explained with data",
+  "bannerImage": "/media/who-owns-your-posts-instagram-tiktok-youtube-banner-r2.jpg",
+  "bannerImageAlt": "Who owns your posts on Instagram, TikTok, YouTube and X: the terms compared line by line",
   "author": {
     "name": "Mal Jan"
   },
-  "publishedAt": "2026-12-08T23:00:00.000Z",
-  "updatedAt": "2026-12-08T23:00:00.000Z",
+  "publishedAt": "2026-12-09T00:00:00.000Z",
+  "updatedAt": "2026-12-09T00:00:00.000Z",
   "tags": [
-    "Social Media Protocol",
-    "AT Protocol",
-    "ActivityPub",
-    "Nostr",
-    "Bluesky",
-    "Mastodon",
-    "Decentralized Social",
+    "Content Ownership",
+    "Terms of Service",
+    "Instagram",
+    "TikTok",
+    "YouTube",
+    "X",
+    "Creators",
     "Riftn"
   ],
-  "readingTime": 8,
+  "readingTime": 7,
   "featured": false,
   "status": "published",
-  "seoTitle": "What Is a Social Media Protocol? AT Protocol vs ActivityPub vs Nostr",
-  "seoDescription": "A social media protocol lets different apps share posts, follows and identities. AT Protocol, ActivityPub, Nostr and Riftn compared with data from December 2026."
+  "seoTitle": "Who Owns Your Content on Instagram, TikTok and YouTube? Terms Compared",
+  "seoDescription": "Who owns your posts on social media? We read the Instagram, TikTok, YouTube and X terms in December 2026 and compared the licence each one takes from you."
 };
 
 export const excludedTitles: string[] = [
