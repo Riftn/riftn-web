@@ -89,11 +89,28 @@ code { color: var(--accent) }
 dialog { width: min(420px, calc(100% - 32px)); background: var(--panel); color: var(--text); border-radius: 14px; border: 1px solid var(--line); padding: 21px }
 dialog::backdrop { background: #06090cb8 }
 .dialog-actions { display: flex; justify-content: end; gap: 10px; margin-top: 20px }
+.consolidator { padding: 20px; margin-bottom: 16px }
+.consolidator-heading { display: flex; justify-content: space-between; align-items: start; gap: 16px }
+.consolidator-heading p { max-width: 70ch }
+.consolidator > .hint { margin-bottom: 16px }
+.consolidator-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px }
+.consolidator-grid label { display: block; font-size: .875rem; font-weight: 650; margin-bottom: 6px }
+.consolidator-grid .wide { grid-column: 1 / -1 }
+.consolidator-actions { align-items: start }
+.consolidator-actions > div { display: flex; flex-wrap: wrap; justify-content: end; gap: 8px }
+.consolidator-metrics { grid-template-columns: repeat(4, 1fr); margin-top: 18px }
+#tg-outcomes { max-height: 280px; overflow: auto }
+#tg-outcomes:empty { display: none }
+#tg-progress { padding-top: 10px }
 @media (max-width: 720px) {
   .top, main { width: calc(100% - 28px) }
   main { padding-block: 22px }
   .intro { align-items: start; flex-direction: column; gap: 12px }
   .workspace { grid-template-columns: 1fr }
+  .consolidator-grid { grid-template-columns: 1fr }
+  .consolidator-heading, .consolidator-actions { flex-direction: column }
+  .consolidator-actions > div { justify-content: start }
+  .consolidator-metrics { grid-template-columns: repeat(2, 1fr) }
   .metrics { gap: 6px }
   .metrics div { padding: 9px; align-content: space-between }
 }

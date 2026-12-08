@@ -1,0 +1,5 @@
+teleproto 1.236.0
+Browser bundle: https://esm.sh/teleproto@1.236.0/es2022/teleproto.bundle.mjs
+Project: https://github.com/sanyok12345/teleproto
+License: MIT (see teleproto.LICENSE)
+
