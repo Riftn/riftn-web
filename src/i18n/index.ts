@@ -167,7 +167,11 @@ export const RTL_LANGUAGES = new Set([
 
 export function applyDocumentDirection(lang: string): void {
   document.documentElement.lang = lang.replace('_', '-');
-  document.documentElement.dir = RTL_LANGUAGES.has(lang) ? 'rtl' : 'ltr';
+  // Layout stays left to right in every language; only text follows its own
+  // direction (index.css, data-text-dir). Mirroring the page for Arabic moved
+  // names and avatars to the right and hid menus.
+  document.documentElement.dir = 'ltr';
+  document.documentElement.dataset.textDir = RTL_LANGUAGES.has(lang) ? 'rtl' : 'ltr';
 }
 
 export const preferredLanguage = defaultLang;

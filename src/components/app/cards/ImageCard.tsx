@@ -248,9 +248,14 @@ function ImageSlide({
   knownRatio,
   fill = false,
   centered = false,
+  cropTall = false,
 }: {
   /** A framed gallery's shorter photo: cropped to fill the whole frame. */
   fill?: boolean;
+  /** A single feed photo: on phones a very tall one fills the column at the
+   *  height cap, cropped to the middle, instead of a thin strip beside an
+   *  empty panel (index.css, data-tall-crop). The post page shows it whole. */
+  cropTall?: boolean;
   /** Wide-screen Ambient: the photo sits in the middle of the glow. */
   centered?: boolean;
   pinned?: boolean;
@@ -345,6 +350,7 @@ function ImageSlide({
       ref={slideRef}
       className={cn('relative flex cursor-pointer select-none', immersive || centered ? 'justify-center' : 'justify-start', fill && 'h-full w-full')}
       data-feed-image-frame={!immersive || undefined}
+      data-tall-crop={cropTall && !fill && !immersive && !centered ? true : undefined}
       data-media-frame-key={!immersive ? `image:${postId ?? img}:${idx}` : undefined}
       // Still stops the click reaching the card's navigate handler; the ladder
       // itself now runs off pointer events, which embla's drag does not consume.
@@ -661,6 +667,7 @@ function ImageCarousel({
               knownRatio={measuredAspects[idx] ?? tallestAspect}
               fill={fillsFrame(idx)}
               centered={wideAmbient || wideRails}
+              cropTall={!hasMultiple}
             />
             <PhotoTagsOverlay tags={imageTags} index={idx} />
           </div>

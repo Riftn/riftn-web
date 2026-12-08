@@ -312,7 +312,9 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const dir = languages.find(l => l.code === language)?.dir || 'ltr';
 
   useEffect(() => {
-    document.documentElement.setAttribute('dir', dir);
+    // Layout stays left to right; RTL languages only flip text direction.
+    document.documentElement.setAttribute('dir', 'ltr');
+    document.documentElement.setAttribute('data-text-dir', dir);
     document.documentElement.setAttribute('lang', language.replace('_', '-'));
   }, [language, dir]);
 
