@@ -20,6 +20,16 @@ import riftnWordmark from '@/assets/riftn-wordmark-flat-white.png';
 import edgeNetworkImage from '@/assets/depin-edge-network.webp';
 import transcodeImage from '@/assets/depin-transcode-workstation.webp';
 
+/** Token amounts are money: exact, never shortened. Tiny daily rewards keep their decimals. */
+function formatTokens(tokens: number): string {
+  return Number(tokens || 0).toLocaleString(undefined, { maximumFractionDigits: tokens >= 1 ? 2 : 6 });
+}
+
+/** A UTC day (YYYY-MM-DD) in the reader's own date format. */
+function formatDay(day: string): string {
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString(undefined, { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
+}
+
 function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
   const units = ['B', 'KB', 'MB', 'GB', 'TB'];
@@ -182,15 +192,34 @@ function BecomeANodePanel() {
                 {ledger(me ? formatBytes(me.storedBytes) : null)}
               </dd>
             </div>
-            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-              <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-zinc-500">
-                {t('depin.dhbEarnedThisPeriod')}
-              </dt>
-              <dd className="mt-1 text-lg font-semibold text-white">
-                {ledger(me ? me.dhbEarnedThisPeriod : null)}
-              </dd>
-            </div>
+            {(
+              [
+                ['earnedToday', me ? formatTokens(me.dhbEarnedThisPeriod) : null],
+                ['tokensPaid', me ? formatTokens(me.tokensPaid ?? 0) : null],
+                ['tokensWaiting', me ? formatTokens(me.tokensWaiting ?? 0) : null],
+              ] as const
+            ).map(([key, value]) => (
+              <div key={key} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-zinc-500">{t(`depin.${key}`)}</dt>
+                <dd className="mt-1 text-lg font-semibold text-white">{ledger(value)}</dd>
+              </div>
+            ))}
           </dl>
+
+          <div className="mt-6">
+            <h4 className="text-sm font-semibold text-white">{t('depin.payoutsTitle')}</h4>
+            <p className="mt-1 text-xs leading-5 text-zinc-400">{t('depin.payoutsNote')}</p>
+            {me?.payouts && me.payouts.length > 0 && (
+              <ul className="mt-3 divide-y divide-white/10 rounded-xl border border-white/10 bg-white/[0.03]">
+                {me.payouts.map((p) => (
+                  <li key={p.day} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                    <span className="text-zinc-300">{formatDay(p.day)}</span>
+                    <span className="font-semibold text-emerald-400">+{formatTokens(p.tokens)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
 
           <Button variant="outline" className="mt-6" onClick={() => node.optOut()}>
             {t('depin.optOut')}
