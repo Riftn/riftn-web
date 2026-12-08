@@ -21,7 +21,7 @@ export interface AppTokenPerson {
 }
 
 export interface AppTokenEntry {
-  kind: 'opening' | 'send' | 'receive' | 'spend' | 'refund' | 'deposit' | 'adjust' | 'stake' | 'unstake';
+  kind: 'opening' | 'send' | 'receive' | 'spend' | 'refund' | 'deposit' | 'adjust' | 'reward' | 'stake' | 'unstake';
   /** Signed decimal string: "-12.5" left, "12.5" arrived. */
   amount: string;
   purpose?: string;
@@ -99,6 +99,16 @@ export function tipWithAppTokens(input: {
   tokenId?: string; commentId?: string; to?: string; amount: string; key: string;
 }): Promise<{ ok: true; balance: string; amount: string; to: string; receipt: string }> {
   return apiCall('/api/app-tokens/tip', { method: 'POST', body: input, requiresAuth: true });
+}
+
+/**
+ * Unlock a pay-per-view post with RIFT from the app balance. The server reads
+ * the price and creator from the post and charges one viewer once per post.
+ */
+export function payPpvWithAppTokens(tokenId: string): Promise<{
+  ok: true; unlocked: true; tokenId: number; balance: string; amount?: string; already?: boolean;
+}> {
+  return apiCall('/api/app-tokens/ppv', { method: 'POST', body: { tokenId }, requiresAuth: true });
 }
 
 /** A DHB number as the exact decimal string the server reads (up to 6 decimals). */

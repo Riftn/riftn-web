@@ -176,6 +176,7 @@ import { ShareIconSetting } from '@/components/app/settings/ShareIconSetting';
 import { ChatTextSizeSetting } from '@/components/app/settings/ChatTextSizeSetting';
 import { setActivityBarHidden, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
 import { ChatOwnBubbleSetting, MessagesPillsSetting } from '@/components/app/settings/ChatOwnBubbleSetting';
+import { NavBarColourSetting, NavCentreSetting } from '@/components/app/settings/NavBarSetting';
 import { LoginLookSetting } from '@/components/app/settings/LoginLookSetting';
 import { ArrivalLookSetting } from '@/components/app/settings/ArrivalLookSetting';
 import { ChatDeleteChoiceSetting } from '@/components/app/settings/ChatDeleteChoiceSetting';
@@ -1939,7 +1940,7 @@ function ActivityPrivacyToggle() {
 function PrivacySettings() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, defaultPostVisibility, aiScraping, showOnline, showLastSeen, showDislikes, showLikes, showStreamerLevel, updateSettings, isUpdating, isLoading } = usePrivacySettings();
+  const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, defaultPostVisibility, aiScraping, showOnline, showLastSeen, showDislikes, showLikes, showCollected, showStreamerLevel, updateSettings, isUpdating, isLoading } = usePrivacySettings();
   const { option: walletUnlockInterval, setOption: setWalletUnlockInterval } = useWalletUnlockInterval();
   const [isUpdatingVisibility, setIsUpdatingVisibility] = useState(false);
   const { user } = useAuthContext();
@@ -2140,6 +2141,15 @@ function PrivacySettings() {
             description={t('settings.showDislikesDesc')}
             defaultChecked={showDislikes}
             onCheckedChange={(checked) => updateSettings({ show_dislikes: checked })}
+            disabled={isUpdating || isLoading}
+          />
+          <SettingToggle
+            icon={Gem}
+            anchor="show-collected"
+            title={t('collected.settingsTitle', { defaultValue: 'Show my NFTs on my profile' })}
+            description={t('collected.settingsDesc', { defaultValue: 'Your Collected tab lists the NFTs your wallet holds on every chain.' })}
+            defaultChecked={showCollected}
+            onCheckedChange={(checked) => updateSettings({ show_collected: checked })}
             disabled={isUpdating || isLoading}
           />
           {/* Stream cards under your own profile (Requests c131a094). */}
@@ -2961,6 +2971,8 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
           <FeedSeparatorSetting />
           <PostHeartSetting />
           <ShareIconSetting />
+          <NavBarColourSetting />
+          <NavCentreSetting />
           <MenuLayoutRow />
           <DefaultFeedSetting />
           <FeedTogglesSetting />

@@ -233,8 +233,57 @@ async function attemptSubscribe(): Promise<boolean> {
   }
 }
 
+/** The accounts on this browser, or null when they cannot be read (sent as before). */
+async function readDeviceAccounts(): Promise<{ deviceAccounts: string[]; mutedAccounts: string[] } | null> {
+  try {
+    // Lazy: @/lib/profiles reaches the wallet vault and stays off the boot path.
+    const [{ listProfiles }, { deviceAccountAddresses, getMutedPushAccounts }] = await Promise.all([
+      import('@/lib/profiles'),
+      import('@/lib/push-device-accounts'),
+    ]);
+    let current: string | null = null;
+    try {
+      current = localStorage.getItem('dehub_wallet');
+    } catch { /* private mode */ }
+    const deviceAccounts = deviceAccountAddresses(listProfiles(), current);
+    const mutedAccounts = getMutedPushAccounts().filter((a) => deviceAccounts.includes(a)).sort();
+    return { deviceAccounts, mutedAccounts };
+  } catch {
+    return null;
+  }
+}
+
+let watchingAccounts = false;
+/** The account list the server last heard from this browser. */
+let lastDeviceKey: string | null = null;
+const deviceKey = (device: { deviceAccounts: string[]; mutedAccounts: string[] } | null) =>
+  device ? `${device.deviceAccounts.join(',')}|${device.mutedAccounts.join(',')}` : '';
+
+/**
+ * Register again when an account is added to or removed from this browser,
+ * or muted in the switcher, so the server always knows who it is for.
+ */
+function watchDeviceAccounts(): void {
+  if (watchingAccounts || typeof window === 'undefined') return;
+  watchingAccounts = true;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const changed = () => {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = null;
+      if (state !== 'subscribed') return;
+      void readDeviceAccounts().then((device) => {
+        if (deviceKey(device) !== lastDeviceKey) void subscribeToWebPush();
+      });
+    }, 1500);
+  };
+  window.addEventListener('dehub:profiles-changed', changed);
+  window.addEventListener('riftn:push-muted-changed', changed);
+}
+
 async function registerSubscription(subscription: PushSubscription): Promise<void> {
   const payload = toSubscriptionPayload(subscription);
+  const device = await readDeviceAccounts();
   const result = await registerPushToken({
     // The endpoint IS the device identity on the web — unique per browser
     // install, and stable until the subscription is replaced.
@@ -243,10 +292,13 @@ async function registerSubscription(subscription: PushSubscription): Promise<voi
     platform: 'web',
     deviceName: browserName(),
     webSubscription: payload,
+    ...(device ?? {}),
   });
   if (!result.success) {
     throw new Error(result.message || 'Push registration was rejected');
   }
+  lastDeviceKey = deviceKey(device);
+  watchDeviceAccounts();
 }
 
 /** Unsubscribe this browser and drop the row server-side. */

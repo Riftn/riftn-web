@@ -1,0 +1,96 @@
+import { useSyncExternalStore } from 'react';
+
+/**
+ * Settings → Appearance: the phone bottom bar's colour ("theme" or "gold")
+ * and its middle button ("plus" or "camera"). Both are personal choices, off
+ * by default, saved per device. Gold is mirrored onto <html data-nav-gold>
+ * so styles/nav-gold.css can dress the bar in every theme. The app keeps the
+ * same choices under its own `navBarColour` / `navCentre` prefs, same keys.
+ */
+
+export type NavBarColour = 'theme' | 'gold';
+export type NavCentre = 'plus' | 'camera';
+
+const COLOUR_KEY = 'riftn.nav.barColour';
+const CENTRE_KEY = 'riftn.nav.centre';
+
+export const isNavBarColour = (v: unknown): v is NavBarColour => v === 'theme' || v === 'gold';
+export const isNavCentre = (v: unknown): v is NavCentre => v === 'plus' || v === 'camera';
+
+function readKey(key: string): string | null {
+  try { return window.localStorage.getItem(key); } catch { return null; }
+}
+
+function readColour(): NavBarColour {
+  const v = typeof window === 'undefined' ? null : readKey(COLOUR_KEY);
+  return isNavBarColour(v) ? v : 'theme';
+}
+
+function readCentre(): NavCentre {
+  const v = typeof window === 'undefined' ? null : readKey(CENTRE_KEY);
+  return isNavCentre(v) ? v : 'plus';
+}
+
+let colour = readColour();
+let centre = readCentre();
+const listeners = new Set<() => void>();
+
+function mirror() {
+  if (typeof document === 'undefined') return;
+  if (colour === 'gold') document.documentElement.dataset.navGold = '';
+  else delete document.documentElement.dataset.navGold;
+}
+
+mirror();
+
+function save(key: string, value: string, fallback: string) {
+  try {
+    if (value === fallback) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, value);
+  } catch {
+    // Storage blocked: the choice lasts for this page only.
+  }
+}
+
+function emit() {
+  for (const l of listeners) l();
+}
+
+export function setNavBarColour(next: NavBarColour) {
+  if (next === colour) return;
+  colour = next;
+  save(COLOUR_KEY, next, 'theme');
+  mirror();
+  emit();
+}
+
+export function setNavCentre(next: NavCentre) {
+  if (next === centre) return;
+  centre = next;
+  save(CENTRE_KEY, next, 'plus');
+  emit();
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key !== COLOUR_KEY && e.key !== CENTRE_KEY && e.key !== null) return;
+    colour = readColour();
+    centre = readCentre();
+    mirror();
+    listener();
+  };
+  window.addEventListener('storage', onStorage);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener('storage', onStorage);
+  };
+}
+
+export function useNavBarColour(): NavBarColour {
+  return useSyncExternalStore(subscribe, () => colour, () => 'theme' as NavBarColour);
+}
+
+export function useNavCentre(): NavCentre {
+  return useSyncExternalStore(subscribe, () => centre, () => 'plus' as NavCentre);
+}

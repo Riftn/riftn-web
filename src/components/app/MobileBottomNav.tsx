@@ -38,6 +38,9 @@ import Chat from "@/components/ui/cut-icons/chat";
 import MessageEnvelope from "@/components/ui/cut-icons/message-envelope";
 import { MessagesNavGlyph } from '@/components/app/navigation/MessagesNavGlyph';
 import Plus from "@/components/ui/cut-icons/add";
+import Camera from "@/components/ui/cut-icons/camera";
+import { useNavCentre } from "@/lib/nav-bar-style";
+import "@/styles/nav-gold.css";
 import User from "@/components/ui/cut-icons/profile";
 import Search from "@/components/ui/cut-icons/search";
 import Bookmark from "@/components/ui/cut-icons/save";
@@ -186,6 +189,7 @@ export function MobileBottomNav() {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const { t } = useTranslation();
+  const navCentre = useNavCentre();
   const { currentSpace, isConnected, isModalOpen } = useStage();
   const hasStageChip = !!currentSpace && isConnected && !isModalOpen && !isKidsModeLocked();
   // Subscribed, not just read: `kidsNav` below calls `isKidsModeLocked()`
@@ -414,10 +418,18 @@ export function MobileBottomNav() {
                             backgroundColor: 'rgba(255,255,255,0.18)',
                           }}
                         />
-                        <Plus
-                          className="w-7 h-7 md:w-8 md:h-8 relative"
-                          style={{ color: '#ffffff', zIndex: 10 }}
-                        />
+                        {navCentre === 'camera' ? (
+                          <Camera
+                            data-nav-create-camera
+                            className="w-6 h-6 md:w-7 md:h-7 relative"
+                            style={{ color: '#ffffff', zIndex: 10 }}
+                          />
+                        ) : (
+                          <Plus
+                            className="w-7 h-7 md:w-8 md:h-8 relative"
+                            style={{ color: '#ffffff', zIndex: 10 }}
+                          />
+                        )}
                       </div>
                   </button>
                 );

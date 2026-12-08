@@ -6,6 +6,9 @@ import { Film, Star, Pin, ListVideo, ThumbsDown, ThumbsUp } from "lucide-react";
 import Image from "@/components/ui/cut-icons/images";
 import Radio from "@/components/ui/cut-icons/live";
 import PieChart from "@/components/ui/cut-icons/fractions";
+import Diamond from "@/components/ui/cut-icons/diamond";
+import { collectedIsPublic } from "@/lib/market/collected";
+import { useCollectedNfts } from "@/hooks/use-collected-nfts";
 import { useCardBinder, useCardCount } from "@/hooks/use-card-binder";
 
 import Home from "@/components/ui/cut-icons/home";
@@ -576,6 +579,12 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
     : typeof cardCountQuery.data?.count === 'number' ? cardCountQuery.data.count : null;
 
   const articleCount = tabCount('articles', activeTab === 'articles' ? PROFILE_POSTS.length : 0);
+  // Collected: NFTs the wallet holds on every chain. Read only once the tab
+  // is opened (each read touches five chains); hidden from visitors when the
+  // owner turned it off.
+  const showCollectedTab = !!isViewingOwnProfile || collectedIsPublic(apiProfile?.customs as Record<string, unknown> | undefined);
+  const collectedQuery = useCollectedNfts(apiProfile?.walletAddress, showCollectedTab && activeTab === 'collected');
+  const collectedCount: number | null = collectedQuery.data ? collectedQuery.items.length : null;
   const PROFILE_TABS: { icon: typeof Home; label: string; value: TabValue; count: number | null }[] = useMemo(() => {
     // All also merges in reposts the server total leaves out.
     const homeCount = Math.max(tabCount('home', 0), activeTab === 'home' && !isContentFiltered ? ALL_CONTENT.length : 0);
@@ -594,6 +603,9 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
       ...(articleCount > 0 || activeTab === 'articles'
         ? [{ icon: ArticleIcon, label: _copy("profile.tabs.articles", { defaultValue: "Articles" }), value: 'articles' as TabValue, count: articleCount }]
         : []),
+      ...(showCollectedTab
+        ? [{ icon: Diamond as unknown as typeof Home, label: _copy("collected.tab", { defaultValue: "Collected" }), value: 'collected' as TabValue, count: collectedCount }]
+        : []),
       ...(isViewingOwnProfile || playlistCount > 0
         ? [{ icon: ListVideo, label: _copy("copy.dcd0a4d2c65a", { defaultValue: "Playlists" }), value: 'playlists' as TabValue, count: playlistCount }]
         : []),
@@ -608,13 +620,13 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
     // Blank, never a false 0, until the number that tab shows has answered.
     const answered = (tab: TabValue) =>
       tab === 'subscribers' ? secondaryEnabled && !isLoadingPlans
-        : tab === 'pinned' || tab === 'playlists' || tab === 'likes' || tab === 'dislikes' || tab === 'fractions' ? true
+        : tab === 'pinned' || tab === 'playlists' || tab === 'likes' || tab === 'dislikes' || tab === 'fractions' || tab === 'collected' ? true
         : isCountsSettled;
     return [homeTab, ...restTabs, ...likesTab, ...dislikesTab].map((tab) =>
       tab.count === 0 && !answered(tab.value) ? { ...tab, count: null } : tab);
     // tabCount reads only the values listed here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isCountsSettled, secondaryEnabled, isLoadingPlans, serverCounts, activeTab, isContentFiltered, contentTotal, ALL_CONTENT.length, PROFILE_POSTS.length, PROFILE_IMAGES.length, ALL_PROFILE_VIDEOS.length, PROFILE_LIVE.length, commentCount, plans.length, pinnedCount, playlistCount, isViewingOwnProfile, articleCount, fractionsCount, showDislikesTab, dislikesCount, showLikesTab, likesCount, _copy]);
+  }, [isCountsSettled, secondaryEnabled, isLoadingPlans, serverCounts, activeTab, isContentFiltered, contentTotal, ALL_CONTENT.length, PROFILE_POSTS.length, PROFILE_IMAGES.length, ALL_PROFILE_VIDEOS.length, PROFILE_LIVE.length, commentCount, plans.length, pinnedCount, playlistCount, isViewingOwnProfile, articleCount, fractionsCount, showCollectedTab, collectedCount, showDislikesTab, dislikesCount, showLikesTab, likesCount, _copy]);
   const { isSubscribed, isLoading: isLoadingSubscription } = useIsSubscribed(
     !isViewingOwnProfile ? apiProfile?.walletAddress : undefined,
     secondaryEnabled

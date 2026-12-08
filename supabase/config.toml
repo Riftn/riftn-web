@@ -458,6 +458,9 @@ project_id = "aigxuutjaqsywioxjefr"
     verify_jwt = false
   [functions.notification-relay]
     verify_jwt = false
+  # Called by the Riftn API with x-internal-secret (subscriber group chats).
+  [functions.subscriber-groups]
+    verify_jwt = false
   # Called by the Riftn API with x-internal-secret (ad earnings payouts).
   [functions.ad-settlement]
     verify_jwt = false

@@ -122,7 +122,8 @@ import { useStreamPresence } from '@/hooks/use-stream-presence';
 import { useLivePlaybackFeedback } from '@/hooks/use-live-playback-feedback';
 import { useStreamGifts } from '@/hooks/use-stream-gifts';
 import { useGiftAnimations } from '@/hooks/use-gift-animations';
-import { GiftAnimationOverlay } from '@/components/app/live/GiftAnimationOverlay';
+import { TipCoinFlight } from '@/components/app/live/TipCoinFlight';
+import { coinFlightPlan } from '@/lib/live/coin-flight';
 import { useStreamOverlay } from '@/hooks/use-stream-overlay';
 import { overlayOwnsCelebration as overlayReplacesCelebration } from '@/lib/live-overlay/built-in';
 import { LiveReactionFlow, type SelfReaction } from '@/components/app/live/LiveReactionFlow';
@@ -278,6 +279,9 @@ interface LiveStreamCardProps {
 
 /** What a gift of `dhb` costs in a dollar stablecoin, at the DHB sale peg. */
 const giftCostIn = (dhb: number) => Math.round(dhb * DHB_PRELISTING_USD * 1e6) / 1e6;
+
+/** A tip stays for as long as its coins take to fly. */
+const coinFlightDuration = (amount: number) => coinFlightPlan(amount).totalMs;
 
 export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersive = false, swipeFeed }: LiveStreamCardProps) {
   const { t: _copy } = _useCopy();
@@ -688,7 +692,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
    * Gift celebrations: the sender's own plays at submit, everyone else's off
    * `streamer.tip`, whose echo of the sender's own is dropped below.
    */
-  const { items: giftCelebrations, enqueue: enqueueGift } = useGiftAnimations();
+  const { items: giftCelebrations, enqueue: enqueueGift } = useGiftAnimations({ durationMs: coinFlightDuration });
   // A creator's own tip alert replaces the built-in celebration, never both.
   // A replay draws the overlay too, from the stream's own log (ReplayOverlayLayer).
   const { data: streamOverlay } = useStreamOverlay(stream.streamId, (!!stream.isLive && !streamEnded) || (streamEnded && !!stream.replayUrl));
@@ -2013,6 +2017,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     <div
       style={keyboardFit}
       data-live-frame={immersive ? '' : undefined}
+      data-live-card={immersive ? undefined : ''}
       className={cn(
         immersive
           ? // The picture is the screen. `fixed` rather than a tall block in
@@ -2026,7 +2031,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     >
       {/* Header with AI and menu buttons. Full-bleed has its own, drawn
           over the picture — see ImmersiveLiveChrome below. */}
-      <div className={cn('flex items-center justify-between', immersive && 'hidden')}>
+      <div data-live-streamer className={cn('flex items-center justify-between', immersive && 'hidden')}>
         <CardHeader
           postPage={postPage}
           username={stream.streamer}
@@ -2432,13 +2437,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         )}
         </GatedMedia>
 
-        {/* Celebrations play in a box pinned to the bottom-right of the player.
-            Sits OUTSIDE GatedMedia so a gift still plays over a paywalled
-            stream the viewer has not unlocked — they can see the room reacting
-            — and INSIDE the fullscreen container so the effect follows the
-            player into fullscreen, where it lands over the chat column rather
-            than animating behind it. */}
-        {!overlayOwnsCelebration && <GiftAnimationOverlay items={giftCelebrations} />}
+        {/* A tip plays as a card in the lower left with coins flying to the
+            streamer. Sits OUTSIDE GatedMedia so it still plays over a paywalled
+            stream the viewer has not unlocked (they can see the room tipping)
+            and INSIDE the fullscreen container so it follows the player into
+            fullscreen. */}
+        {!overlayOwnsCelebration && <TipCoinFlight items={giftCelebrations} lift={immersive ? 'calc(45% + 0.75rem)' : '3.5rem'} />}
         {/* Only once the creator has saved an overlay (version > 0). */}
         {streamOverlay && streamOverlay.version > 0 && stream.streamId && stream.isLive && !streamEnded && (
           <Suspense fallback={null}>

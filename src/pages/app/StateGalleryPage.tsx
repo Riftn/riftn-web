@@ -93,6 +93,8 @@ import { BADGE_ORDER, badgeImage } from '@/lib/staking-badges';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
 import { BadgeMuseumGallery } from '@/components/app/profile/BadgeMuseumGallery';
 import { FanBadgeGallery } from '@/components/app/fan-badge/FanBadgeGallery';
+import { PlanCard } from '@/components/app/subscriptions/PlanCard';
+import type { SubscriptionPlan } from '@/lib/api/dehub';
 import { BadgedName } from '@/components/app/BadgedName';
 import { preloadBadgeShowcase } from '@/lib/badge-showcase';
 import { badgeAnimationStyle } from '@/lib/badge-animation-style';
@@ -156,6 +158,7 @@ import type { UnlockRevealKind } from '@/components/app/unlock/unlock-reveal-kin
 import { LockPriceControl } from '@/components/app/chat/LockPriceControl';
 import { ProfileHeader } from '@/components/app/profile/ProfileHeader';
 import { BadgeOrderSheet } from '@/components/app/profile/BadgeOrderSheet';
+import { BadgeShowcaseHost } from '@/components/app/badge-showcase/BadgeShowcaseHost';
 import { getBadgeUrl } from '@/lib/staking-badges';
 import { streamerProgressKey } from '@/hooks/use-streamer-progress';
 import { posterFilter } from '@/lib/early-access';
@@ -1197,6 +1200,59 @@ function ThreadedComposerGallery() {
 
 // The gallery sits outside the wallet providers; a signed-out stub is all the
 // action row needs to render.
+// ─── Subscription plan cards with their group chat (subscriber groups) ───────
+
+const GALLERY_CREATOR = '0x1111111111111111111111111111111111111111';
+const GALLERY_CREATOR_AUTH = {
+  isAuthenticated: true,
+  walletAddress: GALLERY_CREATOR,
+  user: null,
+  openLoginModal: () => {},
+} as unknown as AuthContextType;
+
+function galleryPlan(id: string, name: string, duration: number): SubscriptionPlan {
+  return {
+    id,
+    address: GALLERY_CREATOR,
+    name,
+    description: 'Behind the scenes, early drops and a monthly live Q&A.',
+    duration,
+    price: 5,
+    currency: 'USDT',
+    benefits: ['Subscriber-only posts', 'Early access to new videos'],
+    chains: [{ chainId: 8453, token: '0x0', price: 5, currency: 'USDT', isPublished: true, status: true }],
+    isPublished: true,
+    subscriberCount: 1240,
+  };
+}
+
+function SubscriberGroupPlansGallery() {
+  const qc = useQueryClient();
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    qc.setDefaultOptions({ queries: { staleTime: Infinity, retry: false } });
+    qc.setQueryData(['subscriber-groups', GALLERY_CREATOR], {
+      '901': { id: 'g1', slug: 'gold-subs', name: 'Gold', subscriber_plan_id: '901' },
+    });
+    setReady(true);
+  }, [qc]);
+  if (!ready) return null;
+  const withGroup = galleryPlan('901', 'Gold', 1);
+  const noGroup = galleryPlan('902', 'Silver', 12);
+  return (
+    <section data-plans-gallery className="mb-8 grid gap-4 md:grid-cols-3">
+      <AuthContext.Provider value={GALLERY_CREATOR_AUTH}>
+        <div data-plan-shot="owner-make"><PlanCard plan={noGroup} isOwner /></div>
+        <div data-plan-shot="owner-open"><PlanCard plan={withGroup} isOwner /></div>
+      </AuthContext.Provider>
+      <AuthContext.Provider value={GALLERY_AUTH}>
+        <div data-plan-shot="fan"><PlanCard plan={withGroup} /></div>
+        <div data-plan-shot="fan-subscribed"><PlanCard plan={withGroup} isSubscribed /></div>
+      </AuthContext.Provider>
+    </section>
+  );
+}
+
 const GALLERY_AUTH = {
   isAuthenticated: false,
   walletAddress: null,
@@ -3053,6 +3109,7 @@ export default function StateGalleryPage() {
         {params.get('links') === '1' && <LinkCardsGallery mention={params.get('mention')} />}
         {params.get('museum') && <BadgeMuseumGallery sheet={params.get('museum') === 'sheet'} />}
         {params.get('fanbadge') && <FanBadgeGallery mode={params.get('fanbadge') ?? ''} />}
+        {params.get('plans') === '1' && <SubscriberGroupPlansGallery />}
 
         <AvatarPromptGallery initiallyOpen={params.get('sheet') === 'avatar-prompt'} />
 
@@ -3081,7 +3138,7 @@ export default function StateGalleryPage() {
         <OwnKeysGallery />
         <McpKeysGallery />
         <ProfileArrangeGallery />
-        <BadgeOrderGallery startOpen={params.get('badgeorder') === 'open'} />
+        <BadgeOrderGallery startOpen={params.get('badgeorder') === 'open'} categoryWord={params.get('categoryword') === '1'} badgeSource={params.get('badgesource')} />
         <ComicGallery />
         <UsernameReserveGallery />
         <ChatBackgroundGallery editorOpen={params.get('sheet') === 'chat-background'} />
@@ -4124,11 +4181,23 @@ function ArticleTilesGallery({ initialLook, initiallyOpen }: { initialLook: stri
  * the drag list sets, beside and under the name. `?badgeorder=open` opens the
  * list straight away; a drop re-draws the header above it.
  */
-function BadgeOrderGallery({ startOpen }: { startOpen: boolean }) {
+function BadgeOrderGallery({ startOpen, categoryWord, badgeSource }: { startOpen: boolean; categoryWord?: boolean; badgeSource?: string | null }) {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(startOpen);
-  const [customs, setCustoms] = useState<Record<string, unknown>>({ accountType: 'creator', accountCategory: 'video_creator', earlySupporterBadge: 'shown' });
+  // `?categoryword=1`: the Creator word after the name (Requests 4de45632).
+  const [customs, setCustoms] = useState<Record<string, unknown>>(() => ({
+    accountType: 'creator', accountCategory: 'video_creator', earlySupporterBadge: 'shown',
+    ...(categoryWord ? { categoryStyle: 'word', badgeOrder: 'nft,streamer,early,category|' } : {}),
+  }));
   useState(() => {
+    // `?badgesource=team|own|lent`: tap the holder badge to see the card's source line (Requests 17c8bcf7).
+    if (badgeSource) {
+      queryClient.setQueryData(['badge-source', GALLERY_PROFILE_WALLET.toLowerCase()], {
+        source: badgeSource,
+        team: badgeSource === 'team' ? { id: 't1', name: 'Whale Pod', ownerAddress: GALLERY_PROFILE_WALLET, avatarImageUrl: null, memberCount: 5 } : null,
+        grantor: badgeSource === 'lent' ? { address: '0x1111111111111111111111111111111111111111', username: 'nickrookie', displayName: 'Nick' } : null,
+      });
+    }
     queryClient.setQueryData(streamerProgressKey(GALLERY_PROFILE_WALLET), { totalStreams: 12, selectedBadgeId: 'crowd', cards: [{ id: 'crowd', earnedAt: '2026-01-01T00:00:00Z' }] });
     queryClient.setQueryData(['early-supporter', posterFilter(GALLERY_PROFILE_WALLET, 'marco_v')], { shipped: 4, latestId: null });
     queryClient.setQueryData(['profile-milestones', GALLERY_PROFILE_WALLET.toLowerCase()], { hidden: false, milestones: [], earned: 0, total: 0 });
@@ -4175,6 +4244,7 @@ function BadgeOrderGallery({ startOpen }: { startOpen: boolean }) {
         </div>
       </AuthContext.Provider>
       <BadgeOrderSheet open={open} onOpenChange={setOpen} address="" badgeUrl={badgeUrl} preview={customs} onPreviewSave={setCustoms} />
+      {badgeSource && <BadgeShowcaseHost />}
     </section>
   );
 }

@@ -144,6 +144,20 @@ export async function fetchBadgePatron(idOrAddress: string): Promise<BadgePatron
   return response.result ?? null;
 }
 
+/** Where someone's badge comes from, for the line on the badge card (Requests 17c8bcf7). */
+export interface BadgeSourceInfo {
+  source: 'own' | 'team' | 'lent';
+  team: { id: string; name: string; ownerAddress: string; avatarImageUrl: string | null; memberCount: number } | null;
+  grantor: { address: string; username?: string | null; displayName?: string | null; avatarImageUrl?: string | null } | null;
+}
+
+export async function fetchBadgeSource(idOrAddress: string): Promise<BadgeSourceInfo | null> {
+  const response = await apiCall<{ result: BadgeSourceInfo | null }>(
+    `/api/badge/source/${encodeURIComponent(idOrAddress)}`,
+  );
+  return response.result ?? null;
+}
+
 // Refusals are not mapped to codes on this side on purpose. `apiCall` throws
 // with the server's own `error` string as the message, and those strings are
 // already written for a person to read — "No free delegation slots", "That

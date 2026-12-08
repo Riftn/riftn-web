@@ -96,6 +96,10 @@ export async function registerPushToken(params: {
   deviceName?: string;
   /** Web only — the payload is encrypted to these keys, so an endpoint alone is useless. */
   webSubscription?: WebPushSubscriptionPayload;
+  /** Every account signed in on this browser; each one gets its alerts here. */
+  deviceAccounts?: string[];
+  /** Accounts this browser stays quiet for. */
+  mutedAccounts?: string[];
 }): Promise<{ success: boolean; message: string }> {
   return apiCall<{ success: boolean; message: string }>("/api/push/token", {
     method: "POST",
