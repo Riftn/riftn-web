@@ -17,7 +17,9 @@ describe('checked platform rules', () => {
     expect(CHECKED_PLATFORM_RULES).toContain('for as long as you hold them');
     expect(CHECKED_PLATFORM_RULES).toContain('no ads running on Riftn yet');
     expect(CHECKED_PLATFORM_RULES).toContain('cannot delete a post');
-    expect(CHECKED_PLATFORM_RULES).toContain('Riftn takes 0% of a tip');
+    expect(CHECKED_PLATFORM_RULES).toContain('10% with no badge');
+    expect(CHECKED_PLATFORM_RULES).toContain('down to 1% at the top tier');
+    expect(CHECKED_PLATFORM_RULES).not.toContain('0% of a tip');
     expect(CHECKED_PLATFORM_RULES).toContain('same file twice within 5 minutes');
   });
 
@@ -61,7 +63,7 @@ describe('invented mechanism check', () => {
   it.each([
     'There is no escrow and no treasury; the share is paid the moment the post earns.',
     "Nothing to claim. We don't use snapshots: whoever holds the fractions when the post earns gets the share.",
-    'Riftn takes 0% of a tip. The team will answer the rest here.',
+    'Riftn takes a 10% fee with no badge, less with a badge. The team will answer the rest here.',
   ])('allows true statements: %s', (reply) => {
     expect(inventedClaim(reply)).toBeNull();
   });

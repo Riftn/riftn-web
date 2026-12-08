@@ -32,7 +32,10 @@ Fractions
 - A creator cannot delete a post, or let it self-destruct, while anyone else holds fractions of it.
 
 Fees
-- Riftn takes 0% of a tip. The person tipped gets all of it.
+- On tips and pay-per-view paid in in-app tokens, Riftn takes a platform fee from the creator, set by the creator's badge: 10% with no badge, 0.69 percentage points less for each badge tier, down to 1% at the top tier.
+- Subscriptions use the same badge fee.
+- The fee comes off the creator's side after the payment lands. The tipper pays exactly the amount they picked.
+- The fee applies to payments from 8 December 2026 00:00 UTC. Earlier tips and pay-per-view had no fee. Tips sent directly wallet to wallet on-chain have no Riftn fee.
 
 Duplicate posts
 - The only duplicate check today stops the same creator accidentally posting the same file twice within 5 minutes.
@@ -42,7 +45,7 @@ Not decided, so never describe them (the team answers these):
 - What happens to fractions or earnings after a takedown, copyright claim, suspension, ban or fraudulent mint.
 - Refunds, escrow, a treasury, insurance, buyer protection beyond the delete lock, arbitration or appeals.
 - Anything about legal rights, copyright ownership, taxes, or how a moderation decision is made about a person or post.
-- Fees on anything other than tips, and any payout or reward rate not written above.
+- Fees on anything other than tips, pay-per-view and subscriptions, and any payout or reward rate not written above.
 - Dates for anything not live yet.
 `;
 
