@@ -1,5 +1,5 @@
 {
-  "version": "ee052061aca4a71e",
+  "version": "8125f0ed20f6850f",
   "routes": {
     "/": [
       "ar",
@@ -1800,6 +1800,13 @@
       "tr"
     ],
     "/guides/were-finally-here-a-major-dehub-update": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/what-is-a-social-media-protocol": [
       "ar",
       "es",
       "fr",

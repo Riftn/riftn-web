@@ -2989,6 +2989,35 @@ export const blogPostsMetadata: BlogPost[] = [
 // arrays at runtime in blogUtils.ts — metadata-only logic, no third copy here.
 export const newPostsMetadata: BlogPost[] = [
   {
+    "id": "what-is-a-social-media-protocol",
+    "slug": "what-is-a-social-media-protocol",
+    "title": "What Is a Social Media Protocol? AT Protocol, ActivityPub, Nostr and Riftn Explained",
+    "excerpt": "A social media protocol is a shared set of rules that lets different apps exchange posts, follows and identities. We measured four of them: network size, spec length, bytes per post and who is still writing code.",
+    "content": "",
+    "bannerImage": "/media/what-is-a-social-media-protocol-banner-r2.jpg",
+    "bannerImageAlt": "What is a social media protocol: AT Protocol, ActivityPub, Nostr and Riftn explained with data",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-08T23:00:00.000Z",
+    "updatedAt": "2026-12-08T23:00:00.000Z",
+    "tags": [
+      "Social Media Protocol",
+      "AT Protocol",
+      "ActivityPub",
+      "Nostr",
+      "Bluesky",
+      "Mastodon",
+      "Decentralized Social",
+      "Riftn"
+    ],
+    "readingTime": 8,
+    "featured": false,
+    "status": "published",
+    "seoTitle": "What Is a Social Media Protocol? AT Protocol vs ActivityPub vs Nostr",
+    "seoDescription": "A social media protocol lets different apps share posts, follows and identities. AT Protocol, ActivityPub, Nostr and Riftn compared with data from December 2026."
+  },
+  {
     "id": "github-trending-open-source-december-2026",
     "slug": "github-trending-open-source-december-2026",
     "title": "The 25 Fastest-Rising Open Source Projects of December 2026",
@@ -4224,31 +4253,33 @@ export const newPostsMetadata: BlogPost[] = [
 
 // getLatestPost() result — docs home hero.
 export const latestPostMetadata: BlogPost | undefined = {
-  "id": "github-trending-open-source-december-2026",
-  "slug": "github-trending-open-source-december-2026",
-  "title": "The 25 Fastest-Rising Open Source Projects of December 2026",
-  "excerpt": "The 25 new open source projects with the most GitHub stars in early December 2026, ranked by stars and by stars per day, plus what 2,935 commits say about who wrote them.",
+  "id": "what-is-a-social-media-protocol",
+  "slug": "what-is-a-social-media-protocol",
+  "title": "What Is a Social Media Protocol? AT Protocol, ActivityPub, Nostr and Riftn Explained",
+  "excerpt": "A social media protocol is a shared set of rules that lets different apps exchange posts, follows and identities. We measured four of them: network size, spec length, bytes per post and who is still writing code.",
   "content": "",
-  "bannerImage": "/media/github-trending-open-source-december-2026-banner-r2.jpg",
-  "bannerImageAlt": "December risers: the 25 fastest-rising new open source projects on GitHub in December 2026",
+  "bannerImage": "/media/what-is-a-social-media-protocol-banner-r2.jpg",
+  "bannerImageAlt": "What is a social media protocol: AT Protocol, ActivityPub, Nostr and Riftn explained with data",
   "author": {
     "name": "Mal Jan"
   },
-  "publishedAt": "2026-12-08T22:00:00.000Z",
-  "updatedAt": "2026-12-08T22:00:00.000Z",
+  "publishedAt": "2026-12-08T23:00:00.000Z",
+  "updatedAt": "2026-12-08T23:00:00.000Z",
   "tags": [
-    "Open Source",
-    "GitHub",
-    "GitHub Trending",
-    "AI Agents",
-    "Rust",
+    "Social Media Protocol",
+    "AT Protocol",
+    "ActivityPub",
+    "Nostr",
+    "Bluesky",
+    "Mastodon",
+    "Decentralized Social",
     "Riftn"
   ],
   "readingTime": 8,
   "featured": false,
   "status": "published",
-  "seoTitle": "Trending Open Source Projects, December 2026: The 25 Fastest Risers",
-  "seoDescription": "The 25 new open source projects gaining GitHub stars fastest in December 2026, ranked by stars and stars per day, with commit data on AI co-authors."
+  "seoTitle": "What Is a Social Media Protocol? AT Protocol vs ActivityPub vs Nostr",
+  "seoDescription": "A social media protocol lets different apps share posts, follows and identities. AT Protocol, ActivityPub, Nostr and Riftn compared with data from December 2026."
 };
 
 export const excludedTitles: string[] = [
