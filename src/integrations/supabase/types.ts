@@ -2474,6 +2474,7 @@ export type Database = {
           rules: Json | null
           slow_mode_seconds: number
           slug: string
+          subscriber_plan_id: string | null
           ticker_chain_id: string | null
           ticker_contract_address: string | null
           ticker_pair_address: string | null
@@ -2503,6 +2504,7 @@ export type Database = {
           rules?: Json | null
           slow_mode_seconds?: number
           slug: string
+          subscriber_plan_id?: string | null
           ticker_chain_id?: string | null
           ticker_contract_address?: string | null
           ticker_pair_address?: string | null
@@ -2531,6 +2533,7 @@ export type Database = {
           rules?: Json | null
           slow_mode_seconds?: number
           slug?: string
+          subscriber_plan_id?: string | null
           ticker_chain_id?: string | null
           ticker_contract_address?: string | null
           ticker_pair_address?: string | null
@@ -3227,6 +3230,33 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "community_post_shares_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_subscriber_added: {
+        Row: {
+          added_at: string
+          community_id: string
+          wallet_address: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_at?: string
+          community_id: string
+          wallet_address: string
+        }
+        Update: {
+          added_at?: string
+          community_id?: string
+          wallet_address?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_subscriber_added_community_id_fkey"
             columns: ["community_id"]
             isOneToOne: false
             referencedRelation: "communities"
@@ -11428,6 +11458,7 @@ export type Database = {
           rules: Json | null
           slow_mode_seconds: number
           slug: string
+          subscriber_plan_id: string | null
           ticker_chain_id: string | null
           ticker_contract_address: string | null
           ticker_pair_address: string | null
@@ -11454,6 +11485,10 @@ export type Database = {
       community_share_post: {
         Args: { _community_id: string; _token_id: number }
         Returns: undefined
+      }
+      community_subscriber_sync: {
+        Args: { _community_id: string; _wallets: string[] }
+        Returns: Json
       }
       community_target_guard: {
         Args: { _actor: string; _community_id: string; _target: string }
@@ -11520,6 +11555,7 @@ export type Database = {
           rules: Json | null
           slow_mode_seconds: number
           slug: string
+          subscriber_plan_id: string | null
           ticker_chain_id: string | null
           ticker_contract_address: string | null
           ticker_pair_address: string | null
