@@ -11,10 +11,10 @@ import { BrandIcon } from '@/components/app/war/WarHudIcon';
 import { PageBody, PageEmpty, PageIsland, PageTabs, usePhonePill } from '@/components/app/page-kit/PageKit';
 import { AppState } from '@/components/app/AppState';
 import { useState, useMemo, useCallback, useRef, useLayoutEffect, useEffect } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
-import { Loader2, ArrowUpRight, CreditCard, Heart, UserCheck, ArrowDown, ArrowUp, TrendingUp } from "lucide-react";
+import { Loader2, ArrowUpRight, CreditCard, Heart, UserCheck, ArrowDown, ArrowUp } from "lucide-react";
 import Wallet from "@/components/ui/cut-icons/wallet";
 import Users from "@/components/ui/cut-icons/communities";
 import RefreshCw from "@/components/ui/cut-icons/refresh";
@@ -145,7 +145,6 @@ export default function LeaderboardPage() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [refreshCooldown, setRefreshCooldown] = useState(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { isAuthenticated, walletAddress } = useAuth();
   const { theme, themeChoice } = useAppTheme();
@@ -390,14 +389,12 @@ export default function LeaderboardPage() {
   // Phones get the app's layout: the categories as labelled chips under the
   // pill (lit one first), the periods, a "Highest first" line, then flat rows.
   const phone = usePhonePill();
-  const pickCategory = (key: CategoryType | 'assets') => {
-    if (key === 'assets') { navigate('/app/top-100'); return; }
+  const pickCategory = (key: CategoryType) => {
     setCategory(key);
     setSortDirection('desc');
   };
   const categoryTabs = [
-    ...categories.map((cat) => ({ id: cat.id as CategoryType | 'assets', label: t(cat.labelKey), icon: <cat.icon className="h-4 w-4" /> })),
-    { id: 'assets' as const, label: _copy("copy.bd12731d7bc9", { defaultValue: "Assets" }), icon: <TrendingUp className="h-4 w-4" /> },
+    ...categories.map((cat) => ({ id: cat.id as CategoryType, label: t(cat.labelKey), icon: <cat.icon className="h-4 w-4" /> })),
   ];
   const phoneCategoryTabs = [
     ...categoryTabs.filter((tab) => tab.id === category),
@@ -420,7 +417,7 @@ export default function LeaderboardPage() {
         title={t('leaderboard.title')}
         subtitle={t('leaderboard.subtitle')}
         tabs={phone ? undefined : (
-          <PageTabs<CategoryType | 'assets'>
+          <PageTabs<CategoryType>
             value={category}
             onChange={pickCategory}
             tabs={categoryTabs}
@@ -482,7 +479,7 @@ export default function LeaderboardPage() {
 
       {phone && (
         <div data-leaderboard-phone-head className="space-y-2 px-3">
-          <PageTabs<CategoryType | 'assets'>
+          <PageTabs<CategoryType>
             key={category}
             value={category}
             onChange={pickCategory}

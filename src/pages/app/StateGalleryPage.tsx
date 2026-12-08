@@ -93,6 +93,8 @@ import { BADGE_ORDER, badgeImage } from '@/lib/staking-badges';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
 import { BadgeMuseumGallery } from '@/components/app/profile/BadgeMuseumGallery';
 import { FanBadgeGallery } from '@/components/app/fan-badge/FanBadgeGallery';
+import { PlanCard } from '@/components/app/subscriptions/PlanCard';
+import type { SubscriptionPlan } from '@/lib/api/dehub';
 import { BadgedName } from '@/components/app/BadgedName';
 import { preloadBadgeShowcase } from '@/lib/badge-showcase';
 import { badgeAnimationStyle } from '@/lib/badge-animation-style';
@@ -1197,6 +1199,59 @@ function ThreadedComposerGallery() {
 
 // The gallery sits outside the wallet providers; a signed-out stub is all the
 // action row needs to render.
+// ─── Subscription plan cards with their group chat (subscriber groups) ───────
+
+const GALLERY_CREATOR = '0x1111111111111111111111111111111111111111';
+const GALLERY_CREATOR_AUTH = {
+  isAuthenticated: true,
+  walletAddress: GALLERY_CREATOR,
+  user: null,
+  openLoginModal: () => {},
+} as unknown as AuthContextType;
+
+function galleryPlan(id: string, name: string, duration: number): SubscriptionPlan {
+  return {
+    id,
+    address: GALLERY_CREATOR,
+    name,
+    description: 'Behind the scenes, early drops and a monthly live Q&A.',
+    duration,
+    price: 5,
+    currency: 'USDT',
+    benefits: ['Subscriber-only posts', 'Early access to new videos'],
+    chains: [{ chainId: 8453, token: '0x0', price: 5, currency: 'USDT', isPublished: true, status: true }],
+    isPublished: true,
+    subscriberCount: 1240,
+  };
+}
+
+function SubscriberGroupPlansGallery() {
+  const qc = useQueryClient();
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    qc.setDefaultOptions({ queries: { staleTime: Infinity, retry: false } });
+    qc.setQueryData(['subscriber-groups', GALLERY_CREATOR], {
+      '901': { id: 'g1', slug: 'gold-subs', name: 'Gold', subscriber_plan_id: '901' },
+    });
+    setReady(true);
+  }, [qc]);
+  if (!ready) return null;
+  const withGroup = galleryPlan('901', 'Gold', 1);
+  const noGroup = galleryPlan('902', 'Silver', 12);
+  return (
+    <section data-plans-gallery className="mb-8 grid gap-4 md:grid-cols-3">
+      <AuthContext.Provider value={GALLERY_CREATOR_AUTH}>
+        <div data-plan-shot="owner-make"><PlanCard plan={noGroup} isOwner /></div>
+        <div data-plan-shot="owner-open"><PlanCard plan={withGroup} isOwner /></div>
+      </AuthContext.Provider>
+      <AuthContext.Provider value={GALLERY_AUTH}>
+        <div data-plan-shot="fan"><PlanCard plan={withGroup} /></div>
+        <div data-plan-shot="fan-subscribed"><PlanCard plan={withGroup} isSubscribed /></div>
+      </AuthContext.Provider>
+    </section>
+  );
+}
+
 const GALLERY_AUTH = {
   isAuthenticated: false,
   walletAddress: null,
@@ -3053,6 +3108,7 @@ export default function StateGalleryPage() {
         {params.get('links') === '1' && <LinkCardsGallery mention={params.get('mention')} />}
         {params.get('museum') && <BadgeMuseumGallery sheet={params.get('museum') === 'sheet'} />}
         {params.get('fanbadge') && <FanBadgeGallery mode={params.get('fanbadge') ?? ''} />}
+        {params.get('plans') === '1' && <SubscriberGroupPlansGallery />}
 
         <AvatarPromptGallery initiallyOpen={params.get('sheet') === 'avatar-prompt'} />
 

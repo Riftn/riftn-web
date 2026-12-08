@@ -2,6 +2,8 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { tokenLabel } from '@/lib/token-label';
 import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import { Clock, Loader2, Star, Pin } from "lucide-react";
 import Check from "@/components/ui/cut-icons/check";
 import Users from "@/components/ui/cut-icons/communities";
@@ -29,6 +31,8 @@ import { DHB_PRELISTING_USD, dhbForUsd, formatDhbPayment } from '@/lib/subscript
 import dehubCoin from '@/assets/dehub-coin.png';
 import { useAuth } from '@/contexts/AuthContext';
 import type { TipFundingSource } from '@/lib/tip-funding';
+import { useCreateSubscriberGroup, useSubscriberGroups } from '@/hooks/use-subscriber-groups';
+import { subscriberPlanKey } from '@/lib/subscriber-groups';
 
 // Reads wallet balances (wallet stack), so it loads with the open dialog.
 const TipPayWith = lazy(() => import('@/components/app/tips/TipPayWith'));
@@ -76,6 +80,27 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
   const [payWith, setPayWith] = useState<TipFundingSource | null>(null);
   const publishMutation = usePublishPlan();
   const pinMutation = useUpdatePlan();
+  const navigate = useNavigate();
+  // One group chat per plan: subscribers are added while subscribed and taken
+  // out when it ends (lib/subscriber-groups.ts).
+  const planKey = subscriberPlanKey(plan);
+  const creatorAddress = plan.address || plan.creatorAddress || (isOwner ? walletAddress : null);
+  const { data: groupsByPlan } = useSubscriberGroups(planKey ? creatorAddress : null);
+  const group = planKey ? groupsByPlan?.[planKey] : undefined;
+  const makeGroup = useCreateSubscriberGroup(walletAddress);
+  const openGroup = (slug: string) => navigate(`/app/communities/${slug}?tab=chat`);
+  const handleMakeGroup = async () => {
+    try {
+      const made = await makeGroup.mutateAsync({
+        plan,
+        description: t('subscriptions.groupChatDescription', { plan: plan.name }),
+      });
+      toast.success(t('subscriptions.groupChatMade'));
+      openGroup(made.slug);
+    } catch {
+      toast.error(t('subscriptions.groupChatFailed'));
+    }
+  };
 
   const price = planPrice(plan);
   const chainEntry = primaryPlanChain(plan);
@@ -164,6 +189,14 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
         </ul>
       )}
 
+      {/* Subscribers are let into the plan's group chat, so it reads as a perk. */}
+      {group && !isOwner && (
+        <div className="flex items-start gap-2 mb-4 text-sm text-zinc-300" data-subscriber-group-perk>
+          <Users className="w-4 h-4 text-white/40 shrink-0 mt-0.5" />
+          <span>{t('subscriptions.groupChatBenefit')}</span>
+        </div>
+      )}
+
       {/* Subscriber count */}
       {typeof subscriberCount === 'number' && (
         <div className="flex items-center gap-1.5 text-xs text-zinc-500 mb-4">
@@ -193,6 +226,18 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
       )}
 
       {/* Actions */}
+      {isOwner && planKey && (
+        <Button
+          variant="outline"
+          className="w-full mb-2 rounded-xl border-white/20 text-white hover:bg-white/10 gap-2"
+          disabled={makeGroup.isPending}
+          onClick={() => (group ? openGroup(group.slug) : handleMakeGroup())}
+          data-subscriber-group-button={group ? 'open' : 'make'}
+        >
+          {makeGroup.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Users className="w-4 h-4" />}
+          {group ? t('subscriptions.openGroupChat') : t('subscriptions.makeGroupChat')}
+        </Button>
+      )}
       {isOwner && (
         <Button
           variant="outline"
@@ -241,13 +286,26 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
           )}
         </div>
       ) : isSubscribed ? (
-        <Button
-          disabled
-          className="w-full rounded-xl bg-white/10 text-zinc-400 cursor-not-allowed"
-        >
-          <Check className="w-4 h-4 mr-2" />
-          {t('subscriptions.subscribed')}
-        </Button>
+        <div className="flex flex-col gap-2">
+          <Button
+            disabled
+            className="w-full rounded-xl bg-white/10 text-zinc-400 cursor-not-allowed"
+          >
+            <Check className="w-4 h-4 mr-2" />
+            {t('subscriptions.subscribed')}
+          </Button>
+          {group && (
+            <Button
+              variant="outline"
+              className="w-full rounded-xl border-white/20 text-white hover:bg-white/10 gap-2"
+              onClick={() => openGroup(group.slug)}
+              data-subscriber-group-button="open"
+            >
+              <Users className="w-4 h-4" />
+              {t('subscriptions.openGroupChat')}
+            </Button>
+          )}
+        </div>
       ) : (
         <AlertDialog
           open={confirmOpen}

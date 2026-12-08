@@ -38,7 +38,7 @@ export function getDefaultBanner(walletAddress?: string): string {
   return DEFAULT_BANNERS[hash % DEFAULT_BANNERS.length];
 }
 
-export type TabValue = 'home' | 'posts' | 'images' | 'videos' | 'subscribers' | 'songs' | 'live' | 'fractions' | 'pinned' | 'playlists' | 'likes' | 'dislikes' | 'articles';
+export type TabValue = 'home' | 'posts' | 'images' | 'videos' | 'subscribers' | 'songs' | 'live' | 'fractions' | 'pinned' | 'playlists' | 'likes' | 'dislikes' | 'articles' | 'collected';
 
 /**
  * Canonical list of profile tabs a user can pick as the one visitors land on
@@ -66,7 +66,7 @@ export const PROFILE_TAB_OPTIONS: { value: TabValue; label: string }[] = [
  * private unless the owner makes them public, so never a landing tab.
  * Articles, like Playlists, only shows once the profile has published one.
  */
-export const LINKABLE_PROFILE_TABS: TabValue[] = [...PROFILE_TAB_OPTIONS.map((o) => o.value), 'playlists', 'likes', 'dislikes', 'articles'];
+export const LINKABLE_PROFILE_TABS: TabValue[] = [...PROFILE_TAB_OPTIONS.map((o) => o.value), 'playlists', 'likes', 'dislikes', 'articles', 'collected'];
 
 export function isProfileTabValue(raw: unknown): raw is TabValue {
   return LINKABLE_PROFILE_TABS.includes(raw as TabValue);
