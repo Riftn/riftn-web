@@ -1,20 +1,21 @@
 /**
  * Fractions overview
  * ==================
- * The main view of /fractions: every part of the market on one page, in the
- * same order as the tabs (Fractions, NFTs, Drops, Portfolio, Activity).
+ * The main view of /fractions (the Market page): every part of the market on
+ * one page, in the same order as the tabs (Fractions, NFTs, Drops, Usernames,
+ * Portfolio, Activity).
  *
  * Each part gets the same fixed space, one row of square tiles, so a busy
  * market never pushes the next part down the page and nothing moves when the
  * data lands: the loading tiles, the real tiles and the empty message all
  * take exactly that space. "See all" opens the full view of that part.
  */
-import { useContext, useMemo, useState, type ReactNode } from 'react';
+import { Suspense, useContext, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { Activity, Gem, Sparkles, Tag } from 'lucide-react';
+import { Activity, AtSign, Gem, Sparkles, Tag } from 'lucide-react';
 import Wallet from '@/components/ui/cut-icons/wallet';
 import { AuthContext } from '@/contexts/AuthContext';
 import { PageSection } from '@/components/app/page-kit/PageKit';
@@ -29,8 +30,16 @@ import { cn } from '@/lib/utils';
 import { ppvTokenLabel } from '@/lib/token-label';
 import { useMarketActivity } from '@/hooks/use-market-activity';
 import { ActivityRow as ActivityFeedRow, ActivityRowSkeleton } from './ActivityFeed';
+import { useBrowseUsernames } from '@/hooks/use-username-market';
+import type { UsernameListing } from '@/lib/api/dehub/username-market';
+import { lazyWithRetry } from '@/lib/lazy-with-retry';
 
-export type OverviewSection = 'browse' | 'nfts' | 'drops' | 'portfolio' | 'activity';
+// The buy sheet carries the payment code; load it on the first tap.
+const BuyUsernameDrawer = lazyWithRetry(() =>
+  import('@/components/app/usernames/BuyUsernameDrawer').then((m) => ({ default: m.BuyUsernameDrawer })),
+);
+
+export type OverviewSection = 'browse' | 'nfts' | 'drops' | 'usernames' | 'portfolio' | 'activity';
 
 /** Tiles per row: phones scroll sideways through up to this many. */
 const ROW_MAX = 10;
@@ -308,6 +317,62 @@ function DropsRow({ onOpenNft }: { onOpenNft: (n: NftTarget) => void }) {
   return <RowFrame empty={<Empty icon={<Sparkles />} text={t('collect.emptyDrop', { defaultValue: 'Nothing in this drop yet' })} />} />;
 }
 
+/**
+ * Handle type size on a tile: as big as the whole name fits on one line of a
+ * phone tile (about 112px of text), never under 11px.
+ */
+function handleTilePx(length: number): number {
+  return Math.max(11, Math.min(24, Math.floor(180 / (length + 1))));
+}
+
+function UsernamesRow() {
+  const { t } = useTranslation();
+  // Same query (and cache) as the full Browse view's first load.
+  const { data, isLoading } = useBrowseUsernames({ search: '', sort: 'newest', minPriceUsd: undefined, maxPriceUsd: undefined });
+  const [selected, setSelected] = useState<UsernameListing | null>(null);
+  const [drawerWanted, setDrawerWanted] = useState(false);
+  const rows = (data?.listings ?? []).slice(0, ROW_MAX);
+  return (
+    <>
+      {drawerWanted ? (
+        <Suspense fallback={null}>
+          <BuyUsernameDrawer listing={selected} open={!!selected} onClose={() => setSelected(null)} />
+        </Suspense>
+      ) : null}
+      {isLoading ? (
+        <RowFrame loading />
+      ) : !rows.length ? (
+        <RowFrame empty={<Empty icon={<AtSign />} text={t('usernames.noneForSale')} />} />
+      ) : (
+        <div className={ROW_CLASS}>
+          {rows.map((l) => (
+            <Tile
+              key={l.id}
+              onClick={() => { setDrawerWanted(true); setSelected(l); }}
+              art={
+                // A handle has no picture: the name itself is the art, on a
+                // dark plate so the white type reads in every theme.
+                <span
+                  data-on-media
+                  className="flex h-full w-full items-center justify-center px-3 pb-10 text-center"
+                  style={{ background: '#141416', color: '#fff' }}
+                >
+                  <span className="break-all font-bold leading-tight" style={{ fontSize: handleTilePx(l.username.length) }}>
+                    <span style={{ color: 'rgba(255,255,255,0.45)' }}>@</span>
+                    {l.username}
+                  </span>
+                </span>
+              }
+              title={`$${l.priceUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+              sub={l.seller.displayName || `${l.seller.address.slice(0, 6)}…${l.seller.address.slice(-4)}`}
+            />
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
 function PortfolioRow() {
   const { t } = useTranslation();
   const auth = useContext(AuthContext);
@@ -402,6 +467,7 @@ export function FractionsOverview({
     browse: <FractionsRow />,
     nfts: <NftsRow onOpenNft={onOpenNft} />,
     drops: <DropsRow onOpenNft={onOpenNft} />,
+    usernames: <UsernamesRow />,
     portfolio: <PortfolioRow />,
     activity: <ActivityPart onOpenNft={onOpenNft} />,
   };
