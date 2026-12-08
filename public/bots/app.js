@@ -1,3 +1,5 @@
+import { initConsolidator } from './consolidator.js';
+
 // Relayboard — the dashboard behind dehub.io/bots.
 //
 // Two modes, one page. With no Riftn session in localStorage it is the demo it
@@ -510,3 +512,5 @@ refresh()
 // slower than the demo, whose clock is local.
 setInterval(() => { if (mode === 'demo') refresh() }, 3_000)
 setInterval(() => { if (mode === 'live') refresh() }, 10_000)
+
+initConsolidator()

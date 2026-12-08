@@ -3,6 +3,10 @@ const BOT_ASSETS = new Map([
   ['/bots/', ['/bots/dashboard.htm', 'text/html']],
   ['/bots/style.css', ['/bots/style.css', 'text/css']],
   ['/bots/app.js', ['/bots/app.js', 'text/javascript']],
+  ['/bots/consolidator.js', ['/bots/consolidator.js', 'text/javascript']],
+  ['/bots/consolidator-core.js', ['/bots/consolidator-core.js', 'text/javascript']],
+  ['/bots/consolidator-store.js', ['/bots/consolidator-store.js', 'text/javascript']],
+  ['/bots/vendor/teleproto.mjs', ['/bots/vendor/teleproto.mjs', 'text/javascript']],
 ]);
 
 // Served on both hosts on purpose. The dashboard reads the platform session out
@@ -27,10 +31,10 @@ export async function serveBroadcastDashboard(request, env, url) {
     'X-Content-Type-Options': 'nosniff',
     'X-Robots-Tag': 'noindex, nofollow',
     'Referrer-Policy': 'no-referrer',
-    // connect-src is the one origin the page talks to: the platform API, which
-    // owns the bot token. Without it the live dashboard fetches nothing and
-    // looks broken, with no network entry and nothing in any log to explain it.
-    'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.dehub.io; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+    // Broadcasts use the platform API. The member consolidator talks directly
+    // to Telegram over its browser WebSocket transport; credentials and member
+    // records remain local to this browser.
+    'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.dehub.io wss://*.telegram.org; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
   });
   return new Response(request.method === 'HEAD' ? null : asset.body, { headers });
 }

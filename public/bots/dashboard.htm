@@ -3,10 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Compose and track Telegram broadcasts for your subscriber community.">
+  <meta name="description" content="Compose Telegram broadcasts and consolidate members from public groups into one destination.">
+  <link rel="canonical" href="https://dehub.io/bots">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Relayboard · Telegram broadcasts and group consolidation">
+  <meta property="og:description" content="Broadcast to subscribers and bring public Telegram group members together with privacy-aware, resumable invitations.">
+  <meta property="og:url" content="https://dehub.io/bots">
+  <meta property="og:image" content="https://dehub.io/brand/share-chrome-edge.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Relayboard · Telegram broadcasts and group consolidation">
+  <meta name="twitter:description" content="Broadcast to subscribers and consolidate public Telegram group members.">
+  <meta name="twitter:image" content="https://dehub.io/brand/share-chrome-edge.png">
   <title>Relayboard · Telegram Broadcasts</title>
   <link rel="stylesheet" href="/bots/style.css">
-  <script defer src="/bots/app.js"></script>
+  <script type="module" src="/bots/app.js"></script>
 </head>
 <body>
   <header class="masthead">
@@ -76,6 +86,47 @@
         <p class="hint" id="preview-hint">This demo simulates scheduled delivery while you use the dashboard.</p>
       </section>
     </div>
+    <section class="panel consolidator" id="consolidator" aria-labelledby="consolidator-title">
+      <div class="consolidator-heading">
+        <div>
+          <h2 id="consolidator-title">Consolidate public groups</h2>
+          <p>Collect members from public supergroups and directly add the people Telegram allows to one destination. No message history and no private messages.</p>
+        </div>
+        <a class="button secondary" href="https://my.telegram.org/auth" target="_blank" rel="noopener noreferrer">Get API credentials</a>
+      </div>
+      <p class="hint">Use a Telegram user account you can access and make it a destination admin with Add members permission. Your API credentials, login session and member list stay in this browser; they are not sent to the platform API. Login codes and 2FA passwords are never saved.</p>
+      <form id="consolidator-form">
+        <div class="consolidator-grid">
+          <div><label for="tg-api-id">Telegram API ID</label><input id="tg-api-id" inputmode="numeric" autocomplete="off" required></div>
+          <div><label for="tg-api-hash">Telegram API hash</label><input id="tg-api-hash" type="password" autocomplete="off" required></div>
+          <div><label for="tg-phone">Phone number with country code</label><input id="tg-phone" type="tel" autocomplete="tel" placeholder="+15551234567" required></div>
+          <div><label for="tg-destination">Destination supergroup</label><input id="tg-destination" placeholder="@destination_group" required></div>
+          <div class="wide"><label for="tg-sources">Public source groups, one per line</label><textarea id="tg-sources" rows="4" placeholder="@first_public_group&#10;https://t.me/second_public_group" required></textarea></div>
+          <div><label for="tg-delay">Seconds between invitations</label><input id="tg-delay" type="number" min="5" max="3600" value="45" required></div>
+          <div><label for="tg-daily">Daily attempt limit</label><input id="tg-daily" type="number" min="1" max="10000" value="40" required></div>
+          <div><label for="tg-limit">Attempts this run</label><input id="tg-limit" type="number" min="1" max="1000" value="25" required></div>
+        </div>
+        <div class="form-actions consolidator-actions">
+          <span id="consolidator-note">Scan first. Adding starts only after your confirmation.</span>
+          <div>
+            <button type="button" class="secondary" id="tg-reset">Forget login &amp; data</button>
+            <button type="button" class="secondary" id="tg-retry" disabled>Retry failed invitations</button>
+            <button type="button" class="secondary" id="tg-export" disabled>Export outcomes</button>
+            <button type="button" class="secondary" id="tg-add" disabled>Add members</button>
+            <button type="submit" class="primary" id="tg-scan">Save &amp; scan groups</button>
+          </div>
+        </div>
+      </form>
+      <div class="metrics consolidator-metrics" aria-label="Member consolidation progress">
+        <div><span>Discovered</span><strong id="tg-discovered">0</strong></div>
+        <div><span>Pending</span><strong id="tg-pending">0</strong></div>
+        <div><span>Added</span><strong id="tg-added">0</strong></div>
+        <div><span>Other outcomes</span><strong id="tg-skipped">0</strong></div>
+      </div>
+      <p class="hint" id="tg-progress" role="status" aria-live="polite">Configure your groups to begin.</p>
+      <div id="tg-outcomes" class="list"></div>
+    </section>
+
     <section class="panel records" aria-label="Campaign and subscriber records">
       <div class="tabs" role="tablist" aria-label="Records">
         <button id="campaign-tab" role="tab" aria-selected="true" aria-controls="campaign-panel">Campaign history</button>
@@ -103,6 +154,18 @@
       <button id="back" class="secondary">Back</button>
       <button id="confirm" class="primary">Queue broadcast</button>
     </div>
+  </dialog>
+  <dialog id="tg-secret-dialog">
+    <form id="tg-secret-form">
+      <h2 id="tg-secret-title">Telegram sign-in</h2>
+      <p id="tg-secret-description"></p>
+      <label for="tg-secret-value">Requested value</label>
+      <input id="tg-secret-value" autocomplete="off" required>
+      <div class="dialog-actions">
+        <button type="button" id="tg-secret-cancel" class="secondary">Cancel</button>
+        <button type="submit" class="primary">Continue</button>
+      </div>
+    </form>
   </dialog>
 </body>
 </html>
