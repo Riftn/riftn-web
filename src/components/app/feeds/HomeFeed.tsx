@@ -13,6 +13,7 @@ import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { isFirstVisibleFeedCard } from '@/lib/feed-first-card';
 import { visibleFeedTokenIds } from '@/lib/feed-visible-counts';
 import { isShortsPhoto, shortsPhotoMedia } from '@/lib/shorts-photos';
+import { useShortsPhotos } from '@/lib/shorts-photos-pref';
 /**
  * Home Feed Component
  * ===================
@@ -677,6 +678,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
   const chipsTarget = resolvePortalTarget(chipsPortalRef) ?? portalTarget;
   const { isCollapsed } = useSidebarCollapse();
   const { shortsEnabled } = useShortsEnabled();
+  const [shortsPhotosOn] = useShortsPhotos();
   const queryClient = useQueryClient();
   // PersistentPageCache never unmounts this component once home has been
   // visited, so anything on a timer here has to ask whether home is on screen.
@@ -1349,9 +1351,9 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
     if (!shortsEnabled || isKidsMode) return [];
     const videos = flattenFeedPages(scrollFeed.data?.pages || [])
       .filter(item => !item.streamInfo?.isPayPerView);
-    const photos = flattenFeedPages(scrollPhotosFeed.data?.pages || []).filter(isShortsPhoto);
+    const photos = shortsPhotosOn ? flattenFeedPages(scrollPhotosFeed.data?.pages || []).filter(isShortsPhoto) : [];
     return [...videos, ...photos];
-  }, [scrollFeed.data, scrollPhotosFeed.data, shortsEnabled, isKidsMode]);
+  }, [scrollFeed.data, scrollPhotosFeed.data, shortsEnabled, isKidsMode, shortsPhotosOn]);
 
   const mapCarouselItem = useCallback((item: UnifiedFeedItem): ShortVideo => {
       const id = String(item.tokenId);

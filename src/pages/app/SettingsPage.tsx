@@ -116,7 +116,8 @@ import { useMatureContent } from '@/hooks/use-mature-content';
 import { useKidsMode } from '@/hooks/use-kids-mode';
 import { KidsModeDrawer } from '@/components/app/settings/KidsModeDrawer';
 import { usePostHeart, setPostHeart } from "@/lib/post-heart";
-import { Baby, Heart, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint } from 'lucide-react';
+import { Baby, Heart, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint, Images } from 'lucide-react';
+import { useShortsPhotos } from '@/lib/shorts-photos-pref';
 import { getMyPet, saveMyPet } from '@/lib/api/dehub/stream-pet';
 import type { FreeAccessUser } from '@/lib/api/dehub/dm';
 import { JungleMoodToggle } from '@/components/app/jungle/JungleMoodToggle';
@@ -3198,6 +3199,7 @@ function ContentSettings() {
             onCheckedChange={shown => setTodayBarHidden(!shown)}
           />
           <HideWatchedToggle />
+          <ShortsPhotosToggle />
           <SkipSegmentsToggle />
           <VideoGlitchToggle />
           <ChannelSpeedRow />
@@ -3556,6 +3558,22 @@ function HideWatchedToggle() {
       defaultChecked={hideWatched}
       onCheckedChange={setHideWatched}
       disabled={!isAuthenticated}
+    />
+  );
+}
+
+/** Photo posts with a song mixed into Shorts. On by default; off = videos only. */
+function ShortsPhotosToggle() {
+  const { t } = useTranslation();
+  const [on, setOn] = useShortsPhotos();
+  return (
+    <SettingToggle
+      icon={Images}
+      anchor="shorts-photos"
+      title={t('settings.shortsPhotos', 'Photos with music in Shorts')}
+      description={t('settings.shortsPhotosDesc', 'Mix photo posts that have a song into Shorts. Turn off to see only videos.')}
+      defaultChecked={on}
+      onCheckedChange={setOn}
     />
   );
 }
