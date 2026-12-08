@@ -4,6 +4,7 @@ import { TranslationText } from '@/components/TranslationText';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { isShortsPhoto, interleaveShorts } from '@/lib/shorts-photos';
+import { useShortsPhotos } from '@/lib/shorts-photos-pref';
 import { mapToShortVideo } from '@/lib/short-video';
 import { isTokenUnlocked } from '@/lib/unlocked-tokens-store';
 /**
@@ -418,6 +419,7 @@ export function ShortsFeed({ showFilters = false, isRefreshing = false, refreshK
     enabled: isFollowingMode,
   });
 
+  const [shortsPhotosOn] = useShortsPhotos();
   const photosFeed = useUnifiedFeed({
     postType: 'feed-images', search: 'soundtrack', limit: 12,
     sortBy: selectedSort.value === 'most-liked' ? 'likes' : selectedSort.value === 'most-viewed' ? 'views' : 'createdAt', sortOrder: 'desc',
@@ -454,9 +456,9 @@ export function ShortsFeed({ showFilters = false, isRefreshing = false, refreshK
     const videos = isFollowingMode
       ? unifiedData?.pages.flatMap(page => page.items || []) || []
       : apiData?.pages.flatMap(page => page.data || []) || [];
-    const photos = (photosFeed.data?.pages.flatMap(page => page.items || []) || []).filter(isShortsPhoto);
+    const photos = shortsPhotosOn ? (photosFeed.data?.pages.flatMap(page => page.items || []) || []).filter(isShortsPhoto) : [];
     return interleaveShorts(videos, photos);
-  }, [apiData, unifiedData, isFollowingMode, photosFeed.data]);
+  }, [apiData, unifiedData, isFollowingMode, photosFeed.data, shortsPhotosOn]);
 
   // Dual-format live: streams on air right now lead the grid in their vertical
   // view. Same query (and cache) as the Live tab. Gated or mature streams stay

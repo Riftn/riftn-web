@@ -2119,6 +2119,8 @@
     "storiesSaveFailed": "Impossible d’enregistrer votre préférence pour les stories.",
     "hideWatched": "Masquer les vidéos regardées",
     "hideWatchedDesc": "Gardez les vidéos que vous avez déjà regardées hors de vos flux. Les vidéos regardées restent marquées de toute façon. Désactivé par défaut.",
+    "shortsPhotos": "Photos avec musique dans Shorts",
+    "shortsPhotosDesc": "Mélange les publications photo avec une chanson dans Shorts. Désactive pour ne voir que des vidéos.",
     "channelSpeed": "Vitesse de lecture par chaîne",
     "channelSpeedNone": "Changez la vitesse en regardant quelqu'un et elle reste ainsi pour ses vidéos.",
     "channelSpeedCount": "{{count}} chaîne(s) jouent à leur propre vitesse.",

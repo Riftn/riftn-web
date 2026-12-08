@@ -2124,6 +2124,8 @@
     "storiesSaveFailed": "Hikâye ayarınız kaydedilemedi.",
     "hideWatched": "İzlenen videoları gizle",
     "hideWatchedDesc": "Zaten izlediğiniz videoları anasayfanızdan kaldırın. İzlenen videolar her iki durumda da işaretli kalır. Varsayılan olarak kapalı.",
+    "shortsPhotos": "Shorts'ta müzikli fotoğraflar",
+    "shortsPhotosDesc": "Şarkılı fotoğraf gönderilerini Shorts'a karıştır. Sadece video görmek için kapat.",
     "channelSpeed": "Kanal başına oynatma hızı",
     "channelSpeedNone": "Birini izlerken hızı değiştirin, videoları için öyle kalır.",
     "channelSpeedCount": "{{count}} kanal(lar) kendi hızlarında oynar.",

@@ -2119,6 +2119,8 @@
     "storiesSaveFailed": "Could not save your Stories setting.",
     "hideWatched": "Hide watched videos",
     "hideWatchedDesc": "Keep videos you have already played out of your feeds. Watched videos stay marked either way. Off by default.",
+    "shortsPhotos": "Photos with music in Shorts",
+    "shortsPhotosDesc": "Mix photo posts that have a song into Shorts. Turn off to see only videos.",
     "channelSpeed": "Playback speed per channel",
     "channelSpeedNone": "Change the speed while watching someone and it stays that way for their videos.",
     "channelSpeedCount": "{{count}} channel(s) play at their own speed.",

@@ -2119,6 +2119,8 @@
     "storiesSaveFailed": "Je instelling voor verhalen kon niet worden opgeslagen.",
     "hideWatched": "Verberg bekeken video’s",
     "hideWatchedDesc": "Houd video’s die je al hebt bekeken uit je feeds. Bekeken video’s blijven gemarkeerd, ongeacht de instelling. Uitgeschakeld als standaard.",
+    "shortsPhotos": "Foto's met muziek in Shorts",
+    "shortsPhotosDesc": "Meng fotoberichten met een nummer in Shorts. Zet uit om alleen video's te zien.",
     "channelSpeed": "Afspeel snelheid per kanaal",
     "channelSpeedNone": "Wijzig de snelheid terwijl je iemand kijkt en die blijft zo voor hun video's.",
     "channelSpeedCount": "{{count}} kanaal/kanalen spelen in hun eigen tempo.",
