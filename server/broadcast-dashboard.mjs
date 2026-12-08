@@ -27,10 +27,10 @@ export async function serveBroadcastDashboard(request, env, url) {
     'X-Content-Type-Options': 'nosniff',
     'X-Robots-Tag': 'noindex, nofollow',
     'Referrer-Policy': 'no-referrer',
-    // connect-src is the one origin the page talks to: the telegram-broadcast
-    // function. Without it the live dashboard fetches nothing and looks broken,
-    // with no network entry and nothing in any log to explain it.
-    'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://aigxuutjaqsywioxjefr.supabase.co; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+    // connect-src is the one origin the page talks to: the platform API, which
+    // owns the bot token. Without it the live dashboard fetches nothing and
+    // looks broken, with no network entry and nothing in any log to explain it.
+    'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.dehub.io; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
   });
   return new Response(request.method === 'HEAD' ? null : asset.body, { headers });
 }
