@@ -50,11 +50,12 @@ describe('menu groups', () => {
     expect(groups.flatMap((g) => g.items).filter((i) => i.label === 'Wallet')).toHaveLength(1);
   });
 
-  it('keeps NFT Market and Usernames off the menu until someone adds them', () => {
+  it('keeps NFT Market, Usernames and Accounts off the menu until someone adds them', () => {
     const groups = groupMenuItems(NAV_ITEMS);
     expect(groups.flatMap((g) => g.items).map((i) => i.label)).not.toContain('NFT Market');
     expect(groups.flatMap((g) => g.items).map((i) => i.label)).not.toContain('Usernames');
-    expect(groups.find((g) => g.id === 'money')!.extras?.map((i) => i.label)).toEqual(['NFT Market', 'Usernames']);
+    expect(groups.flatMap((g) => g.items).map((i) => i.label)).not.toContain('Accounts');
+    expect(groups.find((g) => g.id === 'money')!.extras?.map((i) => i.label)).toEqual(['NFT Market', 'Usernames', 'Accounts']);
     const nft = NAV_ITEMS.find((item) => item.label === 'NFT Market')!;
     const moved = groupMenuItems(NAV_ITEMS, { [navItemId(nft)]: 'main' });
     expect(moved.find((g) => g.id === 'main')!.items.map((i) => i.label)).toContain('NFT Market');

@@ -56,12 +56,12 @@ export const MENU_UNGROUPED = new Set(['Home']);
 /**
  * Pages that are off by default: no tile in their group (and hidden on
  * the desktop rail) until the person adds them. They stay in Edit favorites,
- * the menu search, and the group they are moved to. NFT Market and Usernames
- * live on the Market page (its NFTs and Usernames parts), so neither needs a
- * button of its own.
+ * the menu search, and the group they are moved to. NFT Market, Usernames and
+ * Accounts live on the Market page (its NFTs, Usernames and Accounts parts),
+ * so none of them needs a button of its own.
  * Same list in the app (riftn-mobile libs/menuGroups.ts MENU_OFF_BY_DEFAULT).
  */
-export const MENU_OFF_BY_DEFAULT = new Set(['NFT Market', 'Usernames']);
+export const MENU_OFF_BY_DEFAULT = new Set(['NFT Market', 'Usernames', 'Accounts']);
 
 export interface MenuGroup extends MenuGroupDef {
   items: NavItem[];

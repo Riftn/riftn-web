@@ -11,9 +11,10 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
  */
 
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SEOHead } from '@/components/SEOHead';
-import { PageBody, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
+import { PageBody, PageIsland, PageTabs, type PageTab } from '@/components/app/page-kit/PageKit';
 import { BrowseTab } from '@/components/app/accounts/BrowseTab';
 import { SellTab } from '@/components/app/accounts/SellTab';
 
@@ -25,9 +26,37 @@ const JSON_LD = {
   url: 'https://riftn.com/accounts',
 };
 
+export type AccountsTab = 'browse' | 'sell';
+
+/**
+ * Which part of the marketplace is open. Shared by this page and the Accounts
+ * part of the Market page (/fractions?tab=accounts), so both behave the same.
+ */
+export function useAccountsMarket() {
+  const { t } = useTranslation();
+  // The Market page keeps the part in `?sub=` (its own `?tab=` is taken).
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState<AccountsTab>(() => (params.get('sub') === 'sell' ? 'sell' : 'browse'));
+  const tabs: PageTab<AccountsTab>[] = [
+    { id: 'browse', label: t('accounts.tabBrowse'), icon: 'search' },
+    { id: 'sell', label: t('accounts.tabSell'), icon: 'accounts' },
+  ];
+  return { tab, setTab, tabs };
+}
+
+export function AccountsMarketBody({ market }: { market: ReturnType<typeof useAccountsMarket> }) {
+  // Browse fills the column; Sell is a form, and a text input stretched
+  // across a wide desktop column is unreadable, so it keeps a measure.
+  return market.tab === 'browse' ? <BrowseTab /> : (
+    <div className="max-w-2xl">
+      <SellTab />
+    </div>
+  );
+}
+
 export default function AccountsPage() {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<'browse' | 'sell'>('browse');
+  const market = useAccountsMarket();
 
   return (
     <div className="min-h-screen">
@@ -43,26 +72,11 @@ export default function AccountsPage() {
         icon="accounts"
         title={t('accounts.title')}
         subtitle={t('accounts.subtitle')}
-        tabs={
-          <PageTabs
-            value={tab}
-            onChange={setTab}
-            tabs={[
-              { id: 'browse', label: t('accounts.tabBrowse'), icon: 'search' },
-              { id: 'sell', label: t('accounts.tabSell'), icon: 'accounts' },
-            ]}
-          />
-        }
+        tabs={<PageTabs value={market.tab} onChange={market.setTab} tabs={market.tabs} />}
       />
 
       <PageBody>
-        {/* Browse fills the column; Sell is a form, and a text input stretched
-            across a wide desktop column is unreadable, so it keeps a measure. */}
-        {tab === 'browse' ? <BrowseTab /> : (
-          <div className="max-w-2xl">
-            <SellTab />
-          </div>
-        )}
+        <AccountsMarketBody market={market} />
       </PageBody>
     </div>
   );
