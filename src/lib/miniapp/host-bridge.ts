@@ -39,28 +39,27 @@ import { profilePath } from '@/lib/profile-path';
 
 const FUNCTIONS_URL = `${import.meta.env.VITE_SUPABASE_URL || 'https://aigxuutjaqsywioxjefr.supabase.co'}/functions/v1`;
 
-/** Consent to share identity is remembered per domain, per browser. */
-const CONSENT_KEY = (domain: string) => `dehub:miniapp:signin:${domain}`;
+/** A grant belongs to the wallet and exact origin that received consent. */
+const consentKey = (origin: string, wallet: string) =>
+  ['dehub:miniapp:signin:v2', wallet.toLowerCase(), origin].join(':');
 
-export function hasSignInConsent(domain: string): boolean {
+export function hasSignInConsent(origin: string, wallet: string): boolean {
   try {
-    return localStorage.getItem(CONSENT_KEY(domain)) === '1';
+    return localStorage.getItem(consentKey(origin, wallet)) === '1';
   } catch {
     return false;
   }
 }
 
-export function rememberSignInConsent(domain: string): void {
+export function rememberSignInConsent(origin: string, wallet: string): void {
   try {
-    localStorage.setItem(CONSENT_KEY(domain), '1');
+    localStorage.setItem(consentKey(origin, wallet), '1');
   } catch {
     /* private mode: ask again next time */
   }
 }
 
-async function mintToken(domain: string): Promise<{ token: string; expiresAt: number }> {
-  const session = getAuthToken();
-  if (!session) throw Object.assign(new Error('Sign in to dehub first.'), { code: 'signin' });
+async function mintToken(domain: string, session: string): Promise<{ token: string; expiresAt: number }> {
   const res = await fetch(`${FUNCTIONS_URL}/miniapp-auth`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-dehub-token': session },
@@ -152,12 +151,20 @@ export function useMiniAppHost(frame: RefObject<HTMLIFrameElement>, options: Min
           if (signingIn.current) return fail('busy', 'A sign-in request is already open.');
           signingIn.current = true;
           try {
-            if (!hasSignInConsent(host)) {
-              const allowed = await o.requestSignIn(host);
+            const wallet = o.context.user.wallet;
+            const session = getAuthToken();
+            const current = () => opts.current.context.user?.wallet === wallet &&
+              opts.current.appUrl?.origin === origin && getAuthToken() === session;
+            if (!session) return fail('signin', 'Sign in to Riftn first.');
+            if (!hasSignInConsent(origin, wallet)) {
+              const allowed = await o.requestSignIn(origin);
               if (!allowed) return fail('rejected', 'The user declined to sign in.');
-              rememberSignInConsent(host);
+              if (!current()) return fail('signin', 'Sign in again to continue.');
+              rememberSignInConsent(origin, wallet);
             }
-            return ok(await mintToken(host));
+            const result = await mintToken(host, session);
+            if (!current()) return fail('signin', 'Sign in again to continue.');
+            return ok(result);
           } catch (error) {
             const e = error as Error & { code?: string };
             return fail(e.code || 'failed', e.message);
