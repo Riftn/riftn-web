@@ -73,7 +73,6 @@ export default function AdsPage() {
       <PageBody className="max-w-4xl mx-auto">
         {isAuthenticated && revenue.data !== undefined ? <div data-kit-section className="rounded-xl border border-foreground/10 p-4">
           <p className="font-medium text-foreground">{_copy("copy.b7c8b1eb6338", { defaultValue: "Your ad revenue · $" })}{revenue.data.toFixed(4)}</p>
-          <p className="text-sm text-muted-foreground">{_copy("copy.6d980563c3da", { defaultValue: "Revenue from ads and creator support, awaiting token settlement." })}</p>
         </div> : null}
         {!isAuthenticated ? (
           <PageEmpty
