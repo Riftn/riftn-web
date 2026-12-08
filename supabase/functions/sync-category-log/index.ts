@@ -5,7 +5,7 @@
  * creation dates, and upserts them into category_post_log for accurate
  * time-windowed trending topic calculations (1D/1W/1M/1Y).
  *
- * Called on a schedule (every 30 min) or manually.
+ * Only the scheduled job can start a full feed scan.
  */
 
 const corsHeaders = {
@@ -32,6 +32,17 @@ Deno.serve(async (req: Request) => {
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+
+    if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
+    const token = req.headers.get('authorization')?.match(/^Bearer ([a-f0-9]{64})$/i)?.[1];
+    if (!token) return new Response('Forbidden', { status: 403 });
+    const auth = await fetch(supabaseUrl + '/rest/v1/rpc/category_sync_authorized', {
+      method: 'POST',
+      headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_token: token }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!auth.ok || (await auth.json()) !== true) return new Response('Forbidden', { status: 403 });
 
     // 1. Fetch posts from Riftn feed API, paginating through all content
     const allRows: Array<{ token_id: number; name: string; posted_at: string }> = [];
@@ -265,7 +276,7 @@ Deno.serve(async (req: Request) => {
   } catch (err) {
     console.error('[sync-category-log] Error:', err);
     return new Response(
-      JSON.stringify({ error: String(err) }),
+      JSON.stringify({ error: "Category sync failed" }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
     );
   }
