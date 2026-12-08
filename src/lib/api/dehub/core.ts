@@ -850,6 +850,12 @@ export async function authedUpload<T>(
     throw new PaymentRequiredError(result.message || _translateCopy("copy.e6b09ed01f70", { defaultValue: "This post needs tokens you do not have." }));
   }
 
+  // A file another account already minted: the server's sentence is the whole
+  // answer (who minted it, and that posting without minting still works).
+  if (result.status === 409 && result.code === 'ALREADY_MINTED' && result.message) {
+    throw new UploadHttpError(result.message, 409, result.code, result.message);
+  }
+
   throw new UploadHttpError(
     _translateCopy("copy.47107db53bda", { defaultValue: "Upload failed (HTTP {{value1}}): {{value2}}", value1: result.status, value2: result.message }),
     result.status,

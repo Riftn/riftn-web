@@ -32,6 +32,7 @@ export * from './payments';
 export * from './bookmarks';
 export * from './pins';
 export * from './post-stats';
+export * from './fraction-earnings';
 export * from './polls';
 export * from './og-image';
 export * from './solana';
