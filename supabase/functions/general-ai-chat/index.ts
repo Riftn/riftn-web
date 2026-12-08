@@ -1513,9 +1513,11 @@ ${requestedSurface === 'chat' ? `- The chat rules at the top of this prompt win:
           // Public Chat is where most members meet the assistant, and the free
           // tier the default model falls to answered it badly. It runs on
           // Riftn's OpenAI account instead (Pro if that is unavailable).
+          // Only Riftn's own API (service secret) spends on it, so a browser
+          // posting surface 'chat' cannot run up the OpenAI bill.
           ? isThreadReply
             ? 'google/gemini-2.5-pro'
-            : OPENAI_CHAT_MODEL
+            : isServiceCall ? OPENAI_CHAT_MODEL : 'google/gemini-2.5-flash'
           // Godmode always gets the strongest model regardless of what the
           // picker says. These are multi-hop questions over diffs, log lines
           // and audit rows, answered under an incident — the cheap model
@@ -1648,7 +1650,7 @@ ${requestedSurface === 'chat' ? `- The chat rules at the top of this prompt win:
           requireCompleteReply: isThreadReply,
           // A web search then a Riftn lookup is common in the room, so it gets
           // a round more and the time to use it. The API waits 40 s.
-          ...(isRoomChat && { maxRounds: 4, timeoutMs: 32_000, maxTokens: 2500 }),
+          ...(isRoomChat && isServiceCall && { maxRounds: 4, timeoutMs: 32_000, maxTokens: 2500 }),
         });
 
         if (agentResult.text) {
