@@ -174,7 +174,7 @@ describe('badge hover playback', () => {
     fireEvent.focus(badge);
     expect(document.querySelector('[data-badge-animation]')?.getAttribute('src')).toBe(badgeHoverArt('Octopus')!.animation);
     fireEvent.keyDown(badge, { key: 'Enter' });
-    expect(openBadgeShowcase).toHaveBeenCalledWith('Octopus', badge);
+    expect(openBadgeShowcase).toHaveBeenCalledWith('Octopus', badge, null);
     fireEvent.blur(badge);
     expect(screen.getByRole('img').getAttribute('src')).toBe(badgeHoverArt('Octopus')!.poster);
   });
