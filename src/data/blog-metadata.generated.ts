@@ -2989,6 +2989,34 @@ export const blogPostsMetadata: BlogPost[] = [
 // arrays at runtime in blogUtils.ts — metadata-only logic, no third copy here.
 export const newPostsMetadata: BlogPost[] = [
   {
+    "id": "gif-paketi-cikartma-paketleri-2026",
+    "slug": "gif-paketi-cikartma-paketleri-2026",
+    "title": "Free GIF and Sticker Packs in 2026: How to Download Them and How to Share Them",
+    "excerpt": "Where to find free GIF and sticker packs in 2026, how to save and share them, and what each app accepts. We also saved one clip in five formats to see why GIF files get so large.",
+    "content": "",
+    "bannerImage": "/media/gif-paketi-cikartma-paketleri-2026-banner-r2.jpg",
+    "bannerImageAlt": "Free GIF and sticker packs in 2026: how to download and share them",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-09T00:00:00.000Z",
+    "updatedAt": "2026-12-09T00:00:00.000Z",
+    "tags": [
+      "GIF",
+      "Stickers",
+      "Emoji",
+      "Packs",
+      "WhatsApp",
+      "Telegram",
+      "Riftn"
+    ],
+    "readingTime": 7,
+    "featured": false,
+    "status": "published",
+    "seoTitle": "Free GIF and Sticker Packs 2026: How to Download and Share",
+    "seoDescription": "Free GIF and sticker packs in 2026: where to find them, how to download and share them, the file limits of WhatsApp, Telegram and Signal, and our GIF size test."
+  },
+  {
     "id": "who-owns-your-posts-instagram-tiktok-youtube",
     "slug": "who-owns-your-posts-instagram-tiktok-youtube",
     "title": "Who Really Owns Your Posts on Instagram, TikTok and YouTube? The Terms, Line by Line",
@@ -4282,33 +4310,32 @@ export const newPostsMetadata: BlogPost[] = [
 
 // getLatestPost() result — docs home hero.
 export const latestPostMetadata: BlogPost | undefined = {
-  "id": "who-owns-your-posts-instagram-tiktok-youtube",
-  "slug": "who-owns-your-posts-instagram-tiktok-youtube",
-  "title": "Who Really Owns Your Posts on Instagram, TikTok and YouTube? The Terms, Line by Line",
-  "excerpt": "You own your posts on Instagram, TikTok, YouTube and X. What you give away is a licence. We read all four terms of service on 8 December 2026 and compared the licence each one takes.",
+  "id": "gif-paketi-cikartma-paketleri-2026",
+  "slug": "gif-paketi-cikartma-paketleri-2026",
+  "title": "Free GIF and Sticker Packs in 2026: How to Download Them and How to Share Them",
+  "excerpt": "Where to find free GIF and sticker packs in 2026, how to save and share them, and what each app accepts. We also saved one clip in five formats to see why GIF files get so large.",
   "content": "",
-  "bannerImage": "/media/who-owns-your-posts-instagram-tiktok-youtube-banner-r2.jpg",
-  "bannerImageAlt": "Who owns your posts on Instagram, TikTok, YouTube and X: the terms compared line by line",
+  "bannerImage": "/media/gif-paketi-cikartma-paketleri-2026-banner-r2.jpg",
+  "bannerImageAlt": "Free GIF and sticker packs in 2026: how to download and share them",
   "author": {
     "name": "Mal Jan"
   },
   "publishedAt": "2026-12-09T00:00:00.000Z",
   "updatedAt": "2026-12-09T00:00:00.000Z",
   "tags": [
-    "Content Ownership",
-    "Terms of Service",
-    "Instagram",
-    "TikTok",
-    "YouTube",
-    "X",
-    "Creators",
+    "GIF",
+    "Stickers",
+    "Emoji",
+    "Packs",
+    "WhatsApp",
+    "Telegram",
     "Riftn"
   ],
   "readingTime": 7,
   "featured": false,
   "status": "published",
-  "seoTitle": "Who Owns Your Content on Instagram, TikTok and YouTube? Terms Compared",
-  "seoDescription": "Who owns your posts on social media? We read the Instagram, TikTok, YouTube and X terms in December 2026 and compared the licence each one takes from you."
+  "seoTitle": "Free GIF and Sticker Packs 2026: How to Download and Share",
+  "seoDescription": "Free GIF and sticker packs in 2026: where to find them, how to download and share them, the file limits of WhatsApp, Telegram and Signal, and our GIF size test."
 };
 
 export const excludedTitles: string[] = [

@@ -1,5 +1,5 @@
 {
-  "version": "690e0e2f269ba05d",
+  "version": "1608d4ae87111c22",
   "routes": {
     "/": [
       "ar",
@@ -1170,6 +1170,13 @@
       "tr"
     ],
     "/guides/get-ready-players-final-snapshot-for-last-chad-standing-airdrop": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/gif-paketi-cikartma-paketleri-2026": [
       "ar",
       "es",
       "fr",
