@@ -57,6 +57,7 @@ import { getStreamIngestUrl, startLiveStream, endLiveStream, getEncoderCredentia
 import { createLogger } from '@/lib/logger';
 import { supabase } from '@/integrations/supabase/client';
 import { getAuthToken } from '@/lib/api/dehub/core';
+import { SlowKeyframeNotice } from '@/components/app/live/SlowKeyframeNotice';
 import { useAuth } from '@/contexts/AuthContext';
 import { useStreamerProgress } from '@/hooks/use-streamer-progress';
 import { hlsUrlFor } from '@/lib/live-ingest';
@@ -1608,6 +1609,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream }: G
             <div className="space-y-4 pb-4">
               {streamData && (
                 <>
+                  {streamData.provider === 'mediamtx' && <SlowKeyframeNotice streamId={streamData.streamId} />}
 
                   {/*
                     The permanent pair wins wherever the creator has one. It
