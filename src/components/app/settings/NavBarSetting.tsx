@@ -1,0 +1,66 @@
+/**
+ * Settings → Appearance → Layout: the phone bottom bar's colour (your theme,
+ * or gold) and its middle button (+ or a camera). Personal choices, off by
+ * default (lib/nav-bar-style).
+ */
+
+import { useTranslation } from 'react-i18next';
+import Camera from '@/components/ui/cut-icons/camera';
+import Plus from '@/components/ui/cut-icons/add';
+import { Palette } from 'lucide-react';
+
+import { SettingsRow } from '@/components/app/settings/SettingsRow';
+import { SettingDrawerSelect } from '@/components/app/settings/SettingDrawerSelect';
+import {
+  isNavBarColour, isNavCentre, setNavBarColour, setNavCentre, useNavBarColour, useNavCentre,
+} from '@/lib/nav-bar-style';
+
+export function NavBarColourSetting() {
+  const { t } = useTranslation();
+  const value = useNavBarColour();
+  const title = t('settings.navBarColour', 'Bottom bar colour');
+  return (
+    <SettingsRow
+      icon={<Palette />}
+      anchor="bottom-bar-colour"
+      title={title}
+      description={t('settings.navBarColourDesc', 'The bar at the bottom of the screen on phones')}
+      action={
+        <SettingDrawerSelect
+          value={value}
+          onValueChange={(next) => { if (isNavBarColour(next)) setNavBarColour(next); }}
+          title={title}
+          options={[
+            { value: 'theme', label: t('settings.navBarTheme', 'Theme'), description: t('settings.navBarThemeDesc', 'Follows your theme') },
+            { value: 'gold', label: t('settings.navBarGold', 'Gold'), description: t('settings.navBarGoldDesc', 'Gold edge, gold icons and a soft glow') },
+          ]}
+        />
+      }
+    />
+  );
+}
+
+export function NavCentreSetting() {
+  const { t } = useTranslation();
+  const value = useNavCentre();
+  const title = t('settings.navCentre', 'Middle button');
+  return (
+    <SettingsRow
+      icon={value === 'camera' ? <Camera /> : <Plus />}
+      anchor="bottom-bar-middle"
+      title={title}
+      description={t('settings.navCentreDesc', 'The Create button in the middle of the bottom bar')}
+      action={
+        <SettingDrawerSelect
+          value={value}
+          onValueChange={(next) => { if (isNavCentre(next)) setNavCentre(next); }}
+          title={title}
+          options={[
+            { value: 'plus', label: t('settings.navCentrePlus', 'Plus'), description: t('settings.navCentrePlusDesc', 'A + sign') },
+            { value: 'camera', label: t('settings.navCentreCamera', 'Camera'), description: t('settings.navCentreCameraDesc', 'A camera. Tapping it still opens Create') },
+          ]}
+        />
+      }
+    />
+  );
+}
