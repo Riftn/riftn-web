@@ -39,7 +39,7 @@ import {
 export const MARKET_CHAINS = [56, 8453, 1, 4663] as const;
 export type MarketChainId = (typeof MARKET_CHAINS)[number];
 
-export const CHAIN_LABEL: Record<number, string> = { 56: 'BNB', 8453: 'Base', 1: 'Ethereum', 4663: 'Robinhood' };
+export const CHAIN_LABEL: Record<number, string> = { 56: 'BNB', 8453: 'Base', 1: 'Ethereum', 4663: 'Robinhood', 137: 'Polygon' };
 export const EXPLORER: Record<number, string> = {
   56: 'https://bscscan.com',
   8453: 'https://basescan.org',

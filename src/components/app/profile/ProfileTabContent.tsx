@@ -3,7 +3,7 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
 import { BrandIcon } from '@/components/app/war/WarHudIcon';
-import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import Repeat2 from "@/components/ui/cut-icons/repost";
 import { ProposalLinkEmbed } from '@/components/app/governance/ProposalLinkEmbed';
@@ -71,6 +71,9 @@ import { mapToTextPost, type UnifiedFeedItem } from '@/hooks/use-unified-feed';
 import { QuotedPostMedia } from '@/components/app/cards/QuotedPostEmbed';
 
 import { ProfileFractionsPanel } from '@/components/app/fractions/ProfileFractionsPanel';
+
+// NFTs held on every chain; lazy so profiles that never open the tab skip it.
+const CollectedNfts = lazy(() => import('@/components/app/wallet/CollectedNfts'));
 import live3dIcon from '@/assets/icons/live-3d-icon.webp';
 import audio3dIcon from '@/assets/icons/audio-3d-icon.webp';
 import subs3dIcon from '@/assets/icons/subs-3d-icon.webp';
@@ -457,6 +460,15 @@ export function ProfileTabContent({
       {/* FRACTIONS TAB */}
       <TabPanel activeTab={activeTab} visitedTabs={visitedTabs.current} tab="fractions">
         <ProfileFractionsPanel profileAddress={profileAddress} />
+      </TabPanel>
+
+      {/* COLLECTED TAB: NFTs the wallet holds on every chain, Polygon included */}
+      <TabPanel activeTab={activeTab} visitedTabs={visitedTabs.current} tab="collected">
+        {profileAddress ? (
+          <Suspense fallback={null}>
+            <CollectedNfts key={profileAddress} address={profileAddress} own={!!isViewingOwnProfile} showSwitch />
+          </Suspense>
+        ) : null}
       </TabPanel>
 
       {/* PINNED TAB (#17) */}

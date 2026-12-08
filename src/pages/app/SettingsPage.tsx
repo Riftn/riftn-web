@@ -1940,7 +1940,7 @@ function ActivityPrivacyToggle() {
 function PrivacySettings() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, defaultPostVisibility, aiScraping, showOnline, showLastSeen, showDislikes, showLikes, showStreamerLevel, updateSettings, isUpdating, isLoading } = usePrivacySettings();
+  const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, defaultPostVisibility, aiScraping, showOnline, showLastSeen, showDislikes, showLikes, showCollected, showStreamerLevel, updateSettings, isUpdating, isLoading } = usePrivacySettings();
   const { option: walletUnlockInterval, setOption: setWalletUnlockInterval } = useWalletUnlockInterval();
   const [isUpdatingVisibility, setIsUpdatingVisibility] = useState(false);
   const { user } = useAuthContext();
@@ -2141,6 +2141,15 @@ function PrivacySettings() {
             description={t('settings.showDislikesDesc')}
             defaultChecked={showDislikes}
             onCheckedChange={(checked) => updateSettings({ show_dislikes: checked })}
+            disabled={isUpdating || isLoading}
+          />
+          <SettingToggle
+            icon={Gem}
+            anchor="show-collected"
+            title={t('collected.settingsTitle', { defaultValue: 'Show my NFTs on my profile' })}
+            description={t('collected.settingsDesc', { defaultValue: 'Your Collected tab lists the NFTs your wallet holds on every chain.' })}
+            defaultChecked={showCollected}
+            onCheckedChange={(checked) => updateSettings({ show_collected: checked })}
             disabled={isUpdating || isLoading}
           />
           {/* Stream cards under your own profile (Requests c131a094). */}

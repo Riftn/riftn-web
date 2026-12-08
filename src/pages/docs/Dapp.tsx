@@ -372,7 +372,6 @@ const Dapp = () => {
       <div className="space-y-8">
         <section id="getting-started" className="scroll-mt-32">
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.intro1')}</p>
-          <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.intro2')}</p>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.intro3')}</p>
           
           <div className="my-6">
@@ -882,19 +881,10 @@ const Dapp = () => {
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.exploreDesc')}</p>
           
           <ul className="list-disc pl-6 space-y-1 text-foreground/80 mb-4 font-exo">
-            <li>{t('dapp.leaderMV')}</li>
             <li>{t('dapp.leaderMS')}</li>
             <li>{t('dapp.leaderBE')}</li>
             <li>{t('dapp.leaderBS')}</li>
           </ul>
-          
-          <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.exploreFormula')}</p>
-          
-          <div className="bg-muted p-4 rounded-lg mb-4 border border-border">
-            <code className="text-foreground font-exo">{_copy("copy.538447759dad", { defaultValue: "MV + MS + BE + BS = (RG / RS)" })}</code>
-          </div>
-          
-          <p className="text-foreground/80 leading-relaxed font-exo">{t('dapp.exploreAlgorithm')}</p>
         </section>
 
         <div className="my-6">
@@ -954,133 +944,8 @@ const Dapp = () => {
         />
 
         <section id="governance" className="scroll-mt-32">
-          <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">{t('dapp.mineTitle')}</h2>
-          <h3 className="text-xl font-medium text-foreground mb-3 font-exo">{t('dapp.mineSubtitle')}</h3>
-          
-          <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.mineDesc1')}</p>
-          <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.mineDesc2')}</p>
-          <p className="italic text-muted-foreground font-exo text-base text-left py-0 my-[30px]">{t('dapp.mineDynamic')}</p>
-
-          <div className="docs-glass p-6 rounded-lg mb-6">
-            <h3 className="text-xl font-semibold text-foreground mb-3 font-exo">{t('dapp.govTitle')}</h3>
-            <p className="text-foreground/80 leading-relaxed font-exo">{t('dapp.govDesc')}</p>
-          </div>
-
-          <div className="space-y-8">
-            <div>
-              <h4 className="text-lg font-semibold text-foreground mb-4 font-exo">{t('dapp.tokenUtilityDesign')}</h4>
-              <p className="text-foreground/80 leading-relaxed mb-3 font-exo">{t('dapp.tokenUtilityDesc')}</p>
-              <ul className="list-disc pl-6 space-y-1 text-foreground/80 font-exo mb-4">
-                <li>{t('dapp.tokenUtilityRole1')}</li>
-                <li>{t('dapp.tokenUtilityRole2')}</li>
-                <li>{t('dapp.tokenUtilityRole3')}</li>
-              </ul>
-              <div className="docs-glass p-4 mb-4">
-                 <p className="text-foreground font-medium font-exo">
-                   <strong>{t('dapp.labelKeyPrinciple')}</strong> {t('dapp.keyPrinciple')}
-                </p>
-              </div>
-            </div>
-
-            <div>
-              <h4 className="text-lg font-semibold text-foreground mb-4 font-exo">{t('dapp.quadraticVoting')}</h4>
-              <p className="text-foreground/80 leading-relaxed mb-3 font-exo">{t('dapp.quadraticDesc')}</p>
-              <ul className="list-disc pl-6 space-y-1 text-foreground/80 font-exo mb-4">
-                <li>{t('dapp.quadratic1')}</li>
-                <li>{t('dapp.quadratic2')}</li>
-                <li>{t('dapp.quadratic3')}</li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="text-lg font-semibold text-foreground mb-4 font-exo">{t('dapp.modStakingPools')}</h4>
-              <ul className="list-disc pl-6 space-y-1 text-foreground/80 font-exo mb-4">
-                <li>{t('dapp.modStaking1')}</li>
-                <li>{t('dapp.modStaking2')}</li>
-                <li>{t('dapp.modStaking3')}</li>
-                <li>{t('dapp.modStaking4')}</li>
-              </ul>
-              <div className="docs-glass p-4 mb-4">
-                 <p className="text-foreground font-medium font-exo">
-                   <strong>{t('dapp.labelIncentive')}</strong> {t('dapp.modStakingIncentive')}
-                </p>
-              </div>
-            </div>
-
-            <div>
-              <h4 className="text-lg font-semibold text-foreground mb-4 font-exo">{t('dapp.delegatedMod')}</h4>
-              <ul className="list-disc pl-6 space-y-1 text-foreground/80 font-exo mb-4">
-                <li>{t('dapp.delegated1')}</li>
-                <li>{t('dapp.delegated2')}</li>
-                <li>{t('dapp.delegated3')}</li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="text-lg font-semibold text-foreground mb-4 font-exo">{t('dapp.contentTiering')}</h4>
-              <ul className="list-disc pl-6 space-y-1 text-foreground/80 font-exo mb-4">
-                <li>{t('dapp.curation1')}</li>
-                <li>{t('dapp.curation2')}</li>
-                <li>{t('dapp.curation3')}</li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="text-lg font-semibold text-foreground mb-4 font-exo">{t('dapp.daoAppeals')}</h4>
-              <ul className="list-disc pl-6 space-y-1 text-foreground/80 font-exo mb-4">
-                <li>{t('dapp.dao1')}</li>
-                <li>{t('dapp.dao2')}</li>
-                <li>{t('dapp.dao3')}</li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="text-lg font-semibold text-foreground mb-4 font-exo">{t('dapp.progressiveAccess')}</h4>
-              <p className="text-foreground/80 leading-relaxed mb-3 font-exo">{t('dapp.progressiveDesc')}</p>
-              <ul className="list-disc pl-6 space-y-1 text-foreground/80 font-exo mb-4">
-                <li>{t('dapp.progressive1')}</li>
-                <li>{t('dapp.progressive2')}</li>
-                <li>{t('dapp.progressive3')}</li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="text-lg font-semibold text-foreground mb-4 font-exo">{t('dapp.incentiveFlywheel')}</h4>
-              <ul className="list-disc pl-6 space-y-1 text-foreground/80 font-exo mb-4">
-                <li>{t('dapp.flywheel1')}</li>
-                <li>{t('dapp.flywheel2')}</li>
-                <li>{t('dapp.flywheel3')}</li>
-                <li>{t('dapp.flywheel4')}</li>
-              </ul>
-              <div className="docs-glass p-4 mb-6">
-                <p className="text-foreground font-medium font-exo">{t('dapp.flywheelSummary')}</p>
-              </div>
-            </div>
-
-            <div>
-              <h4 className="text-lg font-semibold text-foreground mb-4 font-exo flex items-center gap-2">
-                <Shield className="w-5 h-5" />
-                🔐 {t('dapp.antiManipulation')}
-              </h4>
-              <ul className="list-disc pl-6 space-y-1 text-foreground/80 font-exo mb-6">
-                <li>{t('dapp.anti1')}</li>
-                <li>{t('dapp.anti2')}</li>
-                <li>{t('dapp.anti3')}</li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="mt-8">
-            <h3 className="text-2xl font-semibold text-foreground mb-3 font-exo">{t('dapp.govLiveTitle')}</h3>
-            <p className="text-foreground/80 leading-relaxed font-exo">{t('dapp.govLiveDesc')}</p>
-          </div>
-
-          <div className="mt-8">
-            <h3 className="text-2xl font-semibold text-foreground mb-4 font-exo">{t('dapp.architecture')}</h3>
-            <div className="my-6">
-              <img src="/media/a083bba0-a7c6-4c03-9a01-2402717f9f20.png" alt={t('dapp.altArchitecture')} className="w-full rounded-lg border border-border shadow-sm" />
-            </div>
-          </div>
+          <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">{t('dapp.govLiveTitle')}</h2>
+          <p className="text-foreground/80 leading-relaxed font-exo">{t('dapp.govLiveDesc')}</p>
         </section>
 
                 <GuideSection

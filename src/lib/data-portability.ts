@@ -39,6 +39,7 @@ export const EXPORT_VERSION = 2;
 /** Page sizes and ceilings — an export is a snapshot, not a database dump. */
 const PAGE = 100;
 const MAX_FOLLOW_PAGES = 20;   // 2,000 accounts
+const MAX_FOLLOWER_PAGES = 100; // 10,000 accounts
 const MAX_BLOCK_PAGES = 5;     // 500 blocks
 const MAX_SAVED_PAGES = 10;    // 1,000 saved posts
 const MAX_FOLDER_ITEMS = 200;
@@ -65,6 +66,8 @@ export interface DeHubDataExport {
   exportedAt: string;
   account: ExportedAccount;
   following: ExportedAccount[];
+  /** Accounts that follow this one. Absent from older files. */
+  followers?: ExportedAccount[];
   blocked: ExportedAccount[];
   followGroups: FollowGroup[];
   bookmarkFolders: ExportedFolder[];
@@ -103,10 +106,12 @@ export interface ImportResult {
 
 const lower = (value?: string | null) => (value ?? '').toLowerCase();
 
-async function collectFollowing(address: string): Promise<ExportedAccount[]> {
+async function collectFollowList(
+  address: string, type: 'following' | 'followers', maxPages: number,
+): Promise<ExportedAccount[]> {
   const out: ExportedAccount[] = [];
-  for (let page = 1; page <= MAX_FOLLOW_PAGES; page++) {
-    const { items, pagination } = await getFollowList(address, 'following', { page, limit: PAGE });
+  for (let page = 1; page <= maxPages; page++) {
+    const { items, pagination } = await getFollowList(address, type, { page, limit: PAGE });
     for (const item of items) {
       if (!item?.address) continue;
       out.push({ address: lower(item.address), username: item.username, displayName: item.displayName });
@@ -179,8 +184,9 @@ export async function buildExport(
 ): Promise<DeHubDataExport> {
   const address = lower(account.address);
   // Independent reads — one slow endpoint should not serialise the rest.
-  const [following, blocked, savedPosts, bookmarkFolders, archive] = await Promise.all([
-    collectFollowing(address).catch(() => []),
+  const [following, followers, blocked, savedPosts, bookmarkFolders, archive] = await Promise.all([
+    collectFollowList(address, 'following', MAX_FOLLOW_PAGES).catch(() => []),
+    collectFollowList(address, 'followers', MAX_FOLLOWER_PAGES).catch(() => []),
     collectBlocked().catch(() => []),
     collectSaved().catch(() => []),
     collectFolders().catch(() => []),
@@ -193,6 +199,7 @@ export async function buildExport(
     exportedAt: new Date().toISOString(),
     account: { ...account, address },
     following,
+    followers,
     blocked,
     followGroups: readGroups(),
     bookmarkFolders,
@@ -256,7 +263,7 @@ export function parseExport(raw: string): DeHubDataExport {
 export async function planImport(data: DeHubDataExport, selfAddress: string): Promise<ImportPlan> {
   const self = lower(selfAddress);
   const [existingFollows, existingFolders] = await Promise.all([
-    collectFollowing(self).catch(() => [] as ExportedAccount[]),
+    collectFollowList(self, 'following', MAX_FOLLOW_PAGES).catch(() => [] as ExportedAccount[]),
     getBookmarkFolders().then(r => r.result ?? []).catch(() => []),
   ]);
 
