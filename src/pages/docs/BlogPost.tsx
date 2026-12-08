@@ -210,6 +210,11 @@ const BlogPostRoute = () => {
     if (target && target !== slug) {
       return <Navigate to={`/guides/${target}${location.search}${location.hash}`} replace />;
     }
+    // A guide address that doesn't exist (an old or made-up link) opens the
+    // guides list instead of a dead end.
+    if (!getNewPostBySlug(slug) && !getPostBySlug(slug)) {
+      return <Navigate to={`/docs/blog${location.search}`} replace />;
+    }
   }
   return <BlogPost />;
 };
