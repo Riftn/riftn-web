@@ -35,7 +35,7 @@ import Map from "@/components/ui/cut-icons/guide";
 import BarChart3 from "@/components/ui/cut-icons/stats";
 import Gamepad2 from "@/components/ui/cut-icons/arcade";
 import { Gem } from "lucide-react";
-import PieChart from "@/components/ui/cut-icons/fractions";
+import MarketBasket from "@/components/ui/cut-icons/market";
 import TrendingUp from "@/components/ui/cut-icons/trending";
 import Megaphone from "@/components/ui/cut-icons/advertising";
 
@@ -93,7 +93,7 @@ export const NAV_ITEMS: NavItem[] = [
   { icon: Handshake, label: 'Affiliate', path: '/affiliate' },
   { icon: Briefcase, label: 'Careers', path: '/app/jobs' },
   { icon: Store, label: 'Stores', path: '/app/stores' },
-  { icon: PieChart, label: 'Fractions', path: '/app/fractions' },
+  { icon: MarketBasket, label: 'Fractions', path: '/app/fractions' },
   { icon: Gem, label: 'NFT Market', path: '/fractions?tab=nfts' },
   { icon: AtSign, label: 'Usernames', path: '/usernames' },
   { icon: Users, label: 'Accounts', path: '/accounts' },

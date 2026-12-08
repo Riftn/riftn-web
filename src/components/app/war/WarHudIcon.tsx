@@ -14,6 +14,7 @@ import Briefcase from "@/components/ui/cut-icons/bounties";
 import Hammer from "@/components/ui/cut-icons/work";
 import Gamepad2 from "@/components/ui/cut-icons/arcade";
 import BuildHammer from "@/components/ui/cut-icons/build";
+import MarketBasket from "@/components/ui/cut-icons/market";
 import LayoutDashboard from "@/components/ui/cut-icons/command";
 import Lock from "@/components/ui/cut-icons/privacy";
 import Megaphone from "@/components/ui/cut-icons/advertising";
@@ -131,7 +132,7 @@ export type ThemeIconKey =
   | 'governance' | 'trophy' | 'notifications' | 'settings' | 'stages'
   | 'assistant' | 'lock' | 'profile' | 'arcade' | 'stores' | 'bounties'
   | 'events' | 'stats' | 'ads' | 'command' | 'email' | 'accounts'
-  | 'usernames' | 'tv' | 'superpowers' | 'boost' | 'dao' | 'debates' | 'staking' | 'bridge' | 'buy' | 'nfts' | 'nftmarket' | 'wallet'
+  | 'usernames' | 'tv' | 'superpowers' | 'boost' | 'dao' | 'debates' | 'staking' | 'bridge' | 'buy' | 'nfts' | 'nftmarket' | 'market' | 'wallet'
   | 'second-wind' | 'comment-anchor' | 'trend-jacker' | 'timeline-bomber'
   | 'signal-flare' | 'flak-jacket' | 'precision-strike' | 'harpoon'
   | 'team-up' | 'front-row' | 'deep-current';
@@ -202,14 +203,14 @@ const SYSTEM_REFRESHED_KEYS = new Set<ThemeIconKey>([
   'trophy', 'notifications', 'settings', 'stages', 'assistant', 'lock', 'profile',
   'arcade', 'stores', 'bounties', 'events', 'stats', 'ads', 'command',
   'email', 'accounts', 'usernames', 'tv', 'superpowers', 'boost',
-  'dao', 'debates', 'staking', 'bridge', 'buy', 'nfts', 'nftmarket', 'wallet',
+  'dao', 'debates', 'staking', 'bridge', 'buy', 'nfts', 'nftmarket', 'market', 'wallet',
   'second-wind', 'comment-anchor', 'trend-jacker', 'timeline-bomber',
   'signal-flare', 'flak-jacket', 'precision-strike', 'harpoon',
   'team-up', 'front-row', 'deep-current',
 ]);
 
 /** Bump when a file is redrawn in place, or browsers and the app keep the old art. */
-export const THEME_ICON_REVISION = '14';
+export const THEME_ICON_REVISION = '15';
 
 const TRANSPARENT_PNG_KEYS = new Set<ThemeIconKey>([
   'boost', 'second-wind', 'comment-anchor', 'trend-jacker', 'timeline-bomber',
@@ -275,6 +276,7 @@ const THEME_KEY_GLYPHS: Record<ThemeIconKey, LucideIcon> = {
   buy: Coins,
   nfts: Gem,
   nftmarket: CandlestickChart,
+  market: MarketBasket,
   wallet: WalletGlyph,
 };
 
@@ -283,7 +285,7 @@ const COLOURFUL_KEYS = new Set<string>([
   'accounts', 'ads', 'arcade', 'assistant', 'audio', 'bookmarks', 'bounties', 'bridge',
   'buy', 'careers', 'command', 'communities', 'dao', 'debates', 'email', 'events',
   'features', 'fractions', 'glossary', 'governance', 'home', 'images', 'live', 'lock',
-  'messages', 'nftmarket', 'nfts', 'notifications', 'paint', 'pinned', 'posts', 'profile', 'search',
+  'market', 'messages', 'nftmarket', 'nfts', 'notifications', 'paint', 'pinned', 'posts', 'profile', 'search',
   'settings', 'stages', 'staking', 'stats', 'stores', 'subscriptions', 'superpowers', 'trophy',
   'tv', 'usernames', 'videos', 'wallet', 'wand',
 ]);
