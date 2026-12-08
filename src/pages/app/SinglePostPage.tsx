@@ -169,6 +169,9 @@ function EditPostModal(props: React.ComponentProps<typeof LazyEditPostModal>) {
   if (!useOpenedOnce(props.open)) return null;
   return <Suspense fallback={null}><LazyEditPostModal {...props} /></Suspense>;
 }
+// Earned NFTs for liking this post: nothing renders unless the creator made one.
+const LazyEarnNftStrip = lazyWithRetry(() => import('@/components/app/earn/EarnNft'));
+
 
 /*
  * Only a live post ever renders this, and a live post is a small minority of
@@ -1624,6 +1627,10 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   }, [post, commentsReady]);
 
   const pageComments = post && id && commentsReady ? (
+    <>
+    {/^\d+$/.test(String(id)) ? (
+      <Suspense fallback={null}><LazyEarnNftStrip action="like_post" targetId={String(id)} refreshKey={(post as { isLiked?: boolean }).isLiked} /></Suspense>
+    ) : null}
     <CommentsWrapper
       open={showPageComments}
       onOpenChange={setShowPageComments}
@@ -1636,6 +1643,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
       forceInline
       knownCount={Number((post as { commentCount?: number; comment_count?: number }).commentCount ?? (post as { comment_count?: number }).comment_count) || 0}
     />
+    </>
   ) : null;
   const commentsSplitSheet = (
     <AnimatePresence>

@@ -24,12 +24,13 @@ import { MarketBoard, SweepReview } from '@/components/app/nft-market/MarketBoar
 import { Discovery } from '@/components/app/nft-market/Discovery';
 import { OpenSeaSheet } from '@/components/app/nft-market/OpenSeaSheet';
 import { CreateNftPanel, type NftMakeStart } from '@/components/app/nft-market/CreateNftPanel';
+import { EarnTab } from '@/components/app/earn/EarnNft';
 import { orderByPrice, useMarketBook } from '@/lib/market/useMarketBook';
 import { CHAIN_LABEL, EXPLORER, MARKET_CHAINS, OPENSEA_CHAINS, fillListings, walletAddress, fetchBestOffers, fetchCollections, fetchOpenSea, fetchOrders, fetchShowcase, fetchWalletNfts, listingPostTokenId, type MarketCollection, type MarketOrder, type OpenSeaListing, type ShowcaseNft } from '@/lib/market/market';
 import SlidersHorizontal from '@/components/ui/cut-icons/settings';
 import { currentPrice } from '@/lib/market/seaport';
 
-type Tab = 'rankings' | 'browse' | 'create' | 'sell' | 'mine' | 'activity';
+type Tab = 'rankings' | 'browse' | 'create' | 'earn' | 'sell' | 'mine' | 'activity';
 type ActivityKind = 'all' | 'sale' | 'listing' | 'offer';
 
 /** How long ago, short: 5m, 3h, 2d. */
@@ -77,10 +78,11 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
     const asked = params.get(tabParam);
     if (asked === 'rankings' || (!asked && !params.has('contract') && !params.has('chain') && !params.has('make'))) return 'rankings';
     if (asked === 'sales' || asked === 'activity') return 'activity';
-    return asked === 'sell' || asked === 'mine' || asked === 'create' ? asked : 'browse';
+    return asked === 'sell' || asked === 'mine' || asked === 'create' || asked === 'earn' ? asked : 'browse';
   });
   const setTab = (next: Tab) => {
     if (next !== tab) exitCart();
+    if (next !== 'create') setEarnMake(false);
     setTabState(next);
     if (!embedded) return;
     const p = new URLSearchParams(window.location.search);
@@ -91,8 +93,10 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
   // "Create NFT" from the + menu opens the maker at once (?make=1|nft|fraction).
   const [makeStart] = useState<NftMakeStart | null>(() => {
     const m = params.get('make');
-    return m === 'nft' || m === 'fraction' ? m : m ? 'pick' : null;
+    return m === 'nft' || m === 'fraction' ? m : m && m !== 'earn' ? 'pick' : null;
   });
+  // The earned NFT maker (?make=earn, or the Earn tab's "Make one").
+  const [earnMake, setEarnMake] = useState(() => params.get('make') === 'earn');
   useEffect(() => {
     if (!params.has('make')) return;
     const p = new URLSearchParams(window.location.search);
@@ -492,6 +496,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
         { id: 'rankings', label: t('market.rankings', { defaultValue: 'Rankings' }) },
         { id: 'browse', label: t('nftMarket.tabBrowse', { defaultValue: 'Browse' }) },
         { id: 'create', label: t('nftMarket.tabCreate', { defaultValue: 'Create' }) },
+        { id: 'earn', label: t('nftMarket.tabEarn', { defaultValue: 'Earn' }) },
         { id: 'sell', label: t('nftMarket.tabSell', { defaultValue: 'Sell' }) },
         { id: 'mine', label: t('nftMarket.tabMine', { defaultValue: 'My orders' }) },
         { id: 'activity', label: t('nftMarket.tabRecent', { defaultValue: 'Recent' }) },
@@ -636,7 +641,9 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
             </>
           ) : null}
 
-          {tab === 'create' ? <CreateNftPanel onOpen={setOpen} start={makeStart} /> : null}
+          {tab === 'create' ? <CreateNftPanel onOpen={setOpen} start={makeStart} startEarn={earnMake} onEarnDone={() => { setEarnMake(false); setTab('earn'); }} /> : null}
+
+          {tab === 'earn' ? <EarnTab onMake={() => { setEarnMake(true); setTab('create'); }} /> : null}
 
           {tab === 'sell' ? (
             !me ? signedOut : (

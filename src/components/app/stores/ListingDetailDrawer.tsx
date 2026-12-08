@@ -16,7 +16,7 @@ import { tokenLabel } from '@/lib/token-label';
  * transfer back off Base.
  */
 
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Drawer, DrawerClose, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import dehubCoin from '@/assets/dehub-coin.png';
@@ -42,6 +42,9 @@ import { ReviewSection } from './ReviewSection';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { podProviderLabel, parsePodUrl } from '@/lib/pod-providers';
+
+/** Earned NFTs for this group or product; nothing renders unless one was made. */
+const LazyEarnNftStrip = lazy(() => import('@/components/app/earn/EarnNft'));
 
 interface Props {
   listing: any;
@@ -259,6 +262,10 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
             </Avatar>
             {listing.stores?.name || t('stores.store')}
           </button>
+
+          <Suspense fallback={null}>
+            <LazyEarnNftStrip action="buy_product" targetId={listing.id} className="my-0" />
+          </Suspense>
 
           {/* Reviews */}
           <ReviewSection listingId={listing.id} sellerAddress={sellerAddress} />
