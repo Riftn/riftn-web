@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { ChevronLeft, ImagePlus, Loader2 } from 'lucide-react';
@@ -8,8 +8,8 @@ import { AuthContext } from '@/contexts/AuthContext';
 import { KitButton } from '@/components/app/page-kit/PageKit';
 import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { NftArt } from '@/components/app/nft-market/NftCard';
-import { useUserCommunities } from '@/hooks/use-communities';
-import { useMyListings } from '@/hooks/use-stores';
+import { supabase } from '@/integrations/supabase/client';
+import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import { resolveArticleSlug } from '@/lib/api/dehub/content';
 import { createEarnNft, MAX_EARN_COPIES, type EarnAction, type EarnNft } from '@/lib/api/dehub/earn';
 import { renderTextArt, TEXT_ART_STYLE } from '@/lib/nft/text-art';
@@ -61,8 +61,33 @@ export function CreateEarnNftForm({ onBack, onDone, preview }: {
   const [busy, setBusy] = useState(false);
   const [made, setMade] = useState<EarnNft | null>(preview?.made ?? null);
 
-  const groups = useUserCommunities();
-  const listings = useMyListings();
+  // Groups you run and your products: the things people can earn it from.
+  const groups = useQuery({
+    queryKey: ['earn-my-groups', me],
+    enabled: !!me && !preview,
+    staleTime: 30_000,
+    queryFn: async () => {
+      const { data, error } = await withWalletHeader(
+        supabase.from('community_members').select('role, communities(id, name, avatar_url, creator_wallet_address)').eq('status', 'active').eq('wallet_address', me),
+        me,
+      );
+      if (error) throw error;
+      return (data ?? []) as unknown as { role: string; communities: { id: string; name: string; avatar_url: string | null; creator_wallet_address: string } | null }[];
+    },
+  });
+  const listings = useQuery({
+    queryKey: ['earn-my-products', me],
+    enabled: !!me && !preview,
+    staleTime: 30_000,
+    queryFn: async () => {
+      const { data, error } = await withWalletHeader(
+        supabase.from('store_listings').select('id, title, images').eq('wallet_address', me).neq('status', 'deleted').order('created_at', { ascending: false }),
+        me,
+      );
+      if (error) throw error;
+      return (data ?? []) as { id: string; title: string; images: unknown }[];
+    },
+  });
 
   useEffect(() => {
     if (!file) return;
@@ -73,9 +98,9 @@ export function CreateEarnNftForm({ onBack, onDone, preview }: {
   useEffect(() => { setTarget(null); }, [action]);
 
   const myGroups: Target[] = (groups.data ?? [])
-    .filter((m) => m.role === 'owner' || m.role === 'admin' || String(m.communities?.creator_wallet_address ?? '').toLowerCase() === me)
-    .map((m) => ({ id: m.communities.id, name: m.communities.name, image: m.communities.avatar_url }));
-  const myProducts: Target[] = ((listings.data ?? []) as { id: string; title: string; images: unknown }[])
+    .filter((m) => m.communities && (m.role === 'owner' || m.role === 'admin' || String(m.communities.creator_wallet_address ?? '').toLowerCase() === me))
+    .map((m) => ({ id: m.communities!.id, name: m.communities!.name, image: m.communities!.avatar_url }));
+  const myProducts: Target[] = (listings.data ?? [])
     .map((l) => ({ id: l.id, name: l.title, image: Array.isArray(l.images) && typeof l.images[0] === 'string' ? l.images[0] : null }));
 
   const copies = Number(copiesText);
