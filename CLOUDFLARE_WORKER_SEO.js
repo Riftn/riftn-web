@@ -693,6 +693,60 @@ function blogCardTransformUrl(post) {
   return `${IMAGE_TRANSFORM_BASE}${CARD_COVER}/${TRANSFORM_SOURCE_ORIGIN}${OG_SOURCE_PREFIX}blog/${encodeURIComponent(post.slug)}`;
 }
 
+/**
+ * The bytes behind /_og/blog-card/<slug>.jpg.
+ *
+ * The worker cannot read its own zone's /cdn-cgi/image/ URL: that subrequest
+ * fails at once, so from 27 Nov every guide answered 503 and unfurled with no
+ * picture. A banner that is already a 1.91:1 JPEG is the card as it stands, so
+ * it is read straight from the static files with no transform at all. Any
+ * other banner is resized with cf.image on the fetch (the way Workers ask for
+ * a transform), then the old URL transform, then the raw file. Only when all of
+ * those fail does it send the crawler to the public transform URL, which loads
+ * fine outside the worker. Never a 503: a share without a picture is the bug.
+ */
+const BLOG_CARD_HEADERS = { 'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400' };
+function blogCardImageResponse(request, image, via) {
+  return new Response(request.method === 'HEAD' ? null : image.body, {
+    headers: { ...BLOG_CARD_HEADERS, 'Content-Type': image.headers.get('Content-Type'), 'X-Blog-Card': via },
+  });
+}
+const isImage = (r) => !!r?.ok && !!r.headers.get('Content-Type')?.startsWith('image/');
+async function blogCardResponse(request, env, post) {
+  const banner = absolutize(post.bannerImage);
+  const localPath = banner && banner.startsWith(`${APP_URL}/media/`) ? banner.slice(APP_URL.length) : null;
+  const w = Number(post.bannerWidth), h = Number(post.bannerHeight);
+  const ratio = w > 0 && h > 0 ? w / h : 0;
+  const cover = ratio >= 1.75 && ratio <= 2.05;
+  const readLocal = () => env.ASSETS.fetch(new Request(`${APP_URL}${localPath}`)).catch(() => null);
+
+  if (localPath && cover && /\.jpe?g$/i.test(localPath) && w <= 2400) {
+    const file = await readLocal();
+    if (isImage(file)) return blogCardImageResponse(request, file, 'file');
+    await file?.body?.cancel();
+  }
+  if (localPath) {
+    const resized = await fetch(`${TRANSFORM_SOURCE_ORIGIN}${localPath}`, {
+      signal: AbortSignal.timeout(5000),
+      cf: { image: cover
+        ? { fit: 'cover', width: 1200, height: 630, format: 'jpeg', quality: 80 }
+        : { fit: 'pad', width: 1200, height: 630, background: '#0a0a0b', format: 'jpeg', quality: 82 } },
+    }).catch(() => null);
+    if (isImage(resized)) return blogCardImageResponse(request, resized, 'cf-image');
+    await resized?.body?.cancel();
+  }
+  const transformUrl = blogCardTransformUrl(post);
+  const transformed = await fetch(transformUrl, { signal: AbortSignal.timeout(5000) }).catch(() => null);
+  if (isImage(transformed)) return blogCardImageResponse(request, transformed, 'transform');
+  await transformed?.body?.cancel();
+  if (localPath) {
+    const file = await readLocal();
+    if (isImage(file)) return blogCardImageResponse(request, file, 'file-raw');
+    await file?.body?.cancel();
+  }
+  return new Response(null, { status: 302, headers: { Location: transformUrl, 'Cache-Control': 'public, max-age=300' } });
+}
+
 function buildBlogShareImage(post) {
   return APP_URL + '/_og/blog-card/' + encodeURIComponent(post.slug) + '.jpg';
 }
@@ -8122,16 +8176,7 @@ async function handleRequest(request, env, ctx) {
   if (blogCardMatch) {
     const post = (await getBlogManifest(request, env)).get(blogCardMatch[1]);
     if (!post) return new Response('Not found', { status: 404 });
-    const image = await fetch(blogCardTransformUrl(post), { signal: AbortSignal.timeout(5000) }).catch(() => null);
-    if (!image?.ok || !image.headers.get('Content-Type')?.startsWith('image/')) {
-      return new Response('Image temporarily unavailable', { status: 503, headers: { 'Retry-After': '60' } });
-    }
-    return new Response(request.method === 'HEAD' ? null : image.body, {
-      headers: {
-        'Content-Type': image.headers.get('Content-Type'),
-        'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
-      },
-    });
+    return blogCardResponse(request, env, post);
   }
   if (pathname.startsWith(OG_SOURCE_PREFIX)) return ogSourceResponse(request, env, pathname);
 

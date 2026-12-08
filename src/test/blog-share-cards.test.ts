@@ -240,3 +240,51 @@ describe('article share tags for browser-shaped previewers', () => {
     expect(meta(html, 'og:title')).toBe('Riftn');
   });
 });
+
+describe('/_og/blog-card share images', () => {
+  const JPEG = new Uint8Array([255, 216, 255, 224]);
+  function cardEnv() {
+    const env = makeEnv();
+    const base = env.ASSETS.fetch.getMockImplementation()!;
+    env.ASSETS.fetch.mockImplementation(async (input: Request | URL | string) => {
+      const u = new URL(typeof input === 'string' ? input : 'url' in input ? input.url : input.href);
+      if (u.pathname.startsWith('/media/')) {
+        const type = u.pathname.endsWith('.png') ? 'image/png' : 'image/jpeg';
+        return new Response(JPEG, { headers: { 'Content-Type': type } });
+      }
+      return base(input);
+    });
+    return env;
+  }
+  const card = (slug: string, env = cardEnv()) =>
+    worker.fetch(new Request(`https://riftn.com/_og/blog-card/${slug}.jpg`, { headers: { 'User-Agent': 'facebookexternalhit/1.1' } }), env, { waitUntil() {} });
+
+  it('serves a 1.91:1 JPEG banner straight from the static files, no transform', async () => {
+    const post = manifest.find((p) => /\.jpe?g$/i.test(p.bannerImage || '') && p.bannerWidth === 1200 && p.bannerHeight === 630)!;
+    const outbound = vi.spyOn(globalThis, 'fetch');
+    const res = await card(post.slug);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Content-Type')).toBe('image/jpeg');
+    expect(res.headers.get('X-Blog-Card')).toBe('file');
+    expect(outbound).not.toHaveBeenCalled();
+    outbound.mockRestore();
+  });
+
+  it('never answers 503 when every transform fails', async () => {
+    const odd = manifest.find((p) => p.bannerWidth && p.bannerHeight && p.bannerWidth / p.bannerHeight > 2.1)!;
+    const outbound = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('transform refused'));
+    const res = await card(odd.slug);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('X-Blog-Card')).toBe('file-raw');
+    outbound.mockRestore();
+  });
+
+  it('every published post gets a picture', async () => {
+    const outbound = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('transform refused'));
+    for (const post of manifest) {
+      const res = await card(post.slug);
+      expect(res.status, post.slug).toBe(200);
+    }
+    outbound.mockRestore();
+  });
+});
