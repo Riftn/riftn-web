@@ -14257,7 +14257,7 @@
           "1": "Les règles pour les retraits et les mints frauduleux (remboursements, et qui est indemnisé) ne sont pas encore décidées. Ce guide sera mis à jour quand elles le seront.",
           "2": "Seuls les pourboires payés en jetons dans Riftn sont partagés. Un pourboire envoyé de portefeuille à portefeuille on-chain va au créateur seul.",
           "3": "Les gains antérieurs au 7 décembre 2026 n'ont pas été partagés.",
-          "4": "Votre part est calculée sur le pourboire entier, avant que les frais de pourboire de Riftn ne soient prélevés au créateur."
+          "4": "Les frais de Riftn sont toujours pris au créateur, jamais aux détenteurs. Ta part est calculée sur le pourboire complet. Exemple : un pourboire de 1,000 jetons arrive sur une publication dont tu détiens 100 des 1,000 fractions. Tu reçois 100 jetons. Les frais de Riftn (10 % pour un créateur sans badge, moins avec un badge) sont de 100 jetons, calculés sur les 1,000 complets et pris au créateur, à qui il reste 800."
         }
       },
       "minting-posts": {

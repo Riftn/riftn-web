@@ -14252,7 +14252,7 @@
           "1": "Rules for takedowns and fraudulent mints (refunds, and who is compensated) are not decided yet. This guide will be updated when they are.",
           "2": "Only tips paid in tokens inside Riftn are split. A tip sent wallet to wallet on-chain goes to the creator only.",
           "3": "Earnings from before 7 December 2026 were not split.",
-          "4": "Your share is worked out on the full tip, before Riftn's tip fee is taken from the creator."
+          "4": "Riftn's fee is only ever taken from the creator, never from holders. Your share is worked out on the full tip. Example: a 1,000 token tip lands on a post where you hold 100 of its 1,000 fractions. You get 100 tokens. Riftn's fee (10% for a creator with no badge, lower with a badge) is 100 tokens, worked out on the full 1,000 and taken from the creator, who ends up with 800."
         }
       },
       "minting-posts": {

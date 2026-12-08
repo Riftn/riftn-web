@@ -575,7 +575,7 @@ export default function DePinPage() {
                   <div className="rounded-2xl border border-white/10 bg-zinc-100 p-5 text-zinc-950">
                     <Network aria-hidden="true" className="h-6 w-6" strokeWidth={1.6} />
                     <p className="mt-5 font-semibold">{t('depin.viewer')}</p>
-                    <p className="mt-2 text-sm leading-6 text-zinc-600">{t('depin.viewerBody')}</p>
+                    <p className="mt-2 text-sm leading-6 text-[#52525b]">{t('depin.viewerBody')}</p>
                   </div>
                 </figure>
               </Reveal>
@@ -614,7 +614,7 @@ export default function DePinPage() {
                 <Reveal delay={0.14} className="rounded-2xl border border-white/10 bg-zinc-100 p-6 text-zinc-950 sm:p-8">
                   <HardDrive aria-hidden="true" className="h-7 w-7" strokeWidth={1.6} />
                   <h3 className="mt-7 text-xl font-semibold">{t('depin.operatorControls')}</h3>
-                  <p className="mt-3 text-sm leading-6 text-zinc-600 sm:text-base">
+                  <p className="mt-3 text-sm leading-6 text-[#52525b] sm:text-base">
                     {t('depin.operatorControlsBody')}
                   </p>
                 </Reveal>
