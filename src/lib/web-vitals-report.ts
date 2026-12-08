@@ -49,13 +49,27 @@ export function startWebVitals(): void {
   const landed = routeShape(location.pathname);
 
   let lcp: LcpEntry | null = null;
+  let lcpElement: string | null = null;
+  let shiftElement: string | null = null;
   let lcpOpen = true;
   let cls = 0;
   let windowValue = 0;
   let windowStart = 0;
   let windowLast = 0;
   let worstShift: ShiftEntry | null = null;
-  const interactions = new Map<number, { entry: EventEntry; route: string }>();
+  const interactions = new Map<number, { entry: EventEntry; route: string; element: string | null }>();
+  // Elements are described the moment they are seen: by the time the report is sent most are gone.
+  const taps: { at: number; element: string | null }[] = [];
+  const noteTap = (event: Event) => {
+    taps.push({ at: event.timeStamp, element: describeElement(event.target as Node | null) });
+    if (taps.length > 20) taps.shift();
+  };
+  for (const type of ['pointerdown', 'click', 'keydown']) addEventListener(type, noteTap, { capture: true, passive: true });
+  const tapNear = (time: number) => {
+    let best: { at: number; element: string | null } | null = null;
+    for (const tap of taps) if (Math.abs(tap.at - time) < 250 && (!best || Math.abs(tap.at - time) < Math.abs(best.at - time))) best = tap;
+    return best?.element ?? null;
+  };
   let interactionCount = 0;
 
   const watch = (type: string, read: (entry: PerformanceEntry) => void, extra: Record<string, unknown> = {}) => {
@@ -65,7 +79,11 @@ export function startWebVitals(): void {
     } catch { /* this browser does not report it */ }
   };
 
-  watch('largest-contentful-paint', (entry) => { if (lcpOpen) lcp = entry as LcpEntry; });
+  watch('largest-contentful-paint', (entry) => {
+    if (!lcpOpen) return;
+    lcp = entry as LcpEntry;
+    lcpElement = describeElement(lcp.element) ?? lcpElement;
+  });
   watch('layout-shift', (raw) => {
     const entry = raw as ShiftEntry;
     if (entry.hadRecentInput) return;
@@ -74,7 +92,10 @@ export function startWebVitals(): void {
     else { windowValue = entry.value; windowStart = entry.startTime; }
     windowLast = entry.startTime;
     if (windowValue > cls) cls = windowValue;
-    if (!worstShift || entry.value > worstShift.value) worstShift = entry;
+    if (!worstShift || entry.value > worstShift.value) {
+      worstShift = entry;
+      shiftElement = describeElement(entry.sources?.[0]?.node);
+    }
   });
   watch('event', (raw) => {
     const entry = raw as EventEntry;
@@ -82,7 +103,11 @@ export function startWebVitals(): void {
     const known = interactions.get(entry.interactionId);
     if (!known) interactionCount++;
     if (!known || entry.duration > known.entry.duration) {
-      interactions.set(entry.interactionId, { entry, route: known?.route ?? routeShape(location.pathname) });
+      interactions.set(entry.interactionId, {
+        entry,
+        route: known?.route ?? routeShape(location.pathname),
+        element: describeElement(entry.target) ?? known?.element ?? tapNear(entry.startTime),
+      });
     }
     // Only the slowest few matter.
     if (interactions.size > 12) {
@@ -108,7 +133,6 @@ export function startWebVitals(): void {
     const ranked = [...interactions.values()].sort((a, b) => b.entry.duration - a.entry.duration);
     const slow = ranked[Math.min(ranked.length - 1, Math.floor(interactionCount / 50))];
     const connection = (navigator as { connection?: { effectiveType?: string; saveData?: boolean } }).connection;
-    const shiftSource = (worstShift as ShiftEntry | null)?.sources?.[0]?.node;
     const lcpEntry = lcp as LcpEntry | null;
     trackVitals({
       route: landed,
@@ -117,15 +141,15 @@ export function startWebVitals(): void {
       ttfb_ms: navigation ? round(navigation.responseStart) : null,
       fcp_ms: !openedHidden && fcp ? round(fcp.startTime) : null,
       lcp_ms: !openedHidden && lcpEntry ? round(lcpEntry.startTime) : null,
-      lcp_element: lcpEntry ? describeElement(lcpEntry.element) : null,
+      lcp_element: lcpElement,
       lcp_is_image: lcpEntry ? !!lcpEntry.url : null,
       cls: Math.round(cls * 1000) / 1000,
-      cls_element: describeElement(shiftSource),
+      cls_element: shiftElement,
       cls_at_ms: worstShift ? round((worstShift as ShiftEntry).startTime) : null,
       interactions: interactionCount,
       inp_ms: slow ? round(slow.entry.duration) : null,
       inp_event: slow?.entry.name ?? null,
-      inp_element: slow ? describeElement(slow.entry.target) : null,
+      inp_element: slow?.element ?? null,
       inp_route: slow?.route ?? null,
       inp_at_ms: slow ? round(slow.entry.startTime) : null,
       inp_wait_ms: slow ? round(slow.entry.processingStart - slow.entry.startTime) : null,
