@@ -1,8 +1,9 @@
 /**
- * Fractions Page
- * ==============
- * The fraction marketplace: browse every listing, manage what you hold, and
- * read the tape.
+ * Market Page (/fractions)
+ * ========================
+ * The marketplace: fractions, NFTs, the weekly drop and usernames, what you
+ * hold, and the tape. The menu calls it Market; the route stays /fractions so
+ * every old link and saved shortcut still lands here.
  *
  * A minted post is 1000 ERC-1155 units of one token id, so every minted post
  * on Riftn is already divisible — but until this page the only way to trade
@@ -11,7 +12,9 @@
  * door that was missing.
  *
  * The NFT market lives here too, as the NFTs tab (`?tab=nfts`, sub views in
- * `?view=`). /nfts and /app/nfts redirect to it.
+ * `?view=`). /nfts and /app/nfts redirect to it. The username market is the
+ * Usernames tab (`?tab=usernames`, its own parts in `?sub=`); /usernames is
+ * still its own page.
  *
  * The main view (no `?tab=`) is one scrolling page with every part in tab
  * order, each in a fixed row with "See all"; the tab bar follows the scroll
@@ -21,7 +24,7 @@
 import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ShoppingBag, Activity, Gem, Loader2, Sparkles } from "lucide-react";
+import { ShoppingBag, Activity, AtSign, Gem, Loader2, Sparkles } from "lucide-react";
 import Wallet from "@/components/ui/cut-icons/wallet";
 import Plus from "@/components/ui/cut-icons/add";
 import Diamond from "@/components/ui/cut-icons/diamond";
@@ -43,9 +46,10 @@ import { lazyWithRetry } from '@/lib/lazy-with-retry';
 
 // The market is the heavier half (Seaport builder, viem); load it on first visit.
 const NftMarket = lazyWithRetry(() => import('@/pages/app/NftMarketPage'));
+const MarketUsernames = lazyWithRetry(() => import('@/components/app/usernames/MarketUsernamesPart'));
 
-type Tab = 'browse' | 'nfts' | 'drops' | 'portfolio' | 'activity';
-const TABS: Tab[] = ['browse', 'nfts', 'drops', 'portfolio', 'activity'];
+type Tab = 'browse' | 'nfts' | 'drops' | 'usernames' | 'portfolio' | 'activity';
+const TABS: Tab[] = ['browse', 'nfts', 'drops', 'usernames', 'portfolio', 'activity'];
 /** The main view, every part on one page, or one part in full. */
 type View = 'overview' | Tab;
 const MARKET_PARAMS = ['view', 'chain', 'contract', 'token', 'make'];
@@ -133,6 +137,7 @@ export default function FractionsPage() {
     p.delete('scope');
     // Market-only params do not belong to the other views.
     if (next !== 'nfts') MARKET_PARAMS.forEach((k) => p.delete(k));
+    if (next !== 'usernames') ['sub', 'username', 'handle'].forEach((k) => p.delete(k));
     for (const [k, v] of Object.entries(extra ?? {})) p.set(k, v);
     setParams(p, { replace: true });
   };
@@ -236,6 +241,13 @@ export default function FractionsPage() {
           image="https://riftn.com/og/nfts.jpg"
           jsonLd={NFT_JSON_LD}
         />
+      ) : tab === 'usernames' ? (
+        <SEOHead
+          title={t('usernames.seoTitle')}
+          description={t('usernames.seoDescription')}
+          url="https://riftn.com/usernames"
+          image="https://riftn.com/og/usernames.jpg"
+        />
       ) : (
         <SEOHead
           title={t('fractions.seoTitle')}
@@ -254,7 +266,7 @@ export default function FractionsPage() {
             className="h-8 w-8 shrink-0 object-contain"
           />
         }
-        title={tab === 'nfts' ? t('market.title', { defaultValue: 'Market' }) : t('fractions.title')}
+        title={t('nav.market', { defaultValue: 'Market' })}
         actions={
           <IslandAction label={t('fractions.create', { defaultValue: 'Create' })} onClick={() => setCreateOpen(true)}>
             <Plus className="h-[18px] w-[18px]" />
@@ -262,7 +274,7 @@ export default function FractionsPage() {
         }
         back={tab ? true : undefined}
         onBack={tab ? () => backToOverview(tab) : undefined}
-        subtitle={tab === 'nfts' ? undefined : t('fractions.perUpload')}
+        subtitle={tab === 'browse' ? t('fractions.perUpload') : tab === 'usernames' ? t('usernames.subtitle') : undefined}
         tabs={
           <PageTabs
             variant="underline"
@@ -273,6 +285,7 @@ export default function FractionsPage() {
               { id: 'browse', label: t('fractions.title'), icon: <ShoppingBag className="h-4 w-4" /> },
               { id: 'nfts', label: t('nftMarket.shortTitle', { defaultValue: 'NFTs' }), icon: <Gem className="h-4 w-4" /> },
               { id: 'drops', label: t('collect.dropsTab', { defaultValue: 'Drops' }), icon: <Sparkles className="h-4 w-4" /> },
+              { id: 'usernames', label: t('usernames.title'), icon: <AtSign className="h-4 w-4" /> },
               {
                 id: 'portfolio',
                 label: needsAction > 0 ? t('fractions.tabPortfolioCount', { count: needsAction }) : t('fractions.tabPortfolio'),
@@ -294,6 +307,7 @@ export default function FractionsPage() {
               browse: t('fractions.title'),
               nfts: t('nftMarket.shortTitle', { defaultValue: 'NFTs' }),
               drops: t('collect.dropsTab', { defaultValue: 'Drops' }),
+              usernames: t('usernames.title'),
               portfolio: needsAction > 0 ? t('fractions.tabPortfolioCount', { count: needsAction }) : t('fractions.tabPortfolio'),
               activity: t('fractions.tabActivity'),
             }}
@@ -308,6 +322,11 @@ export default function FractionsPage() {
           </Suspense>
         )}
         {tab === 'drops' && <DropsTab />}
+        {tab === 'usernames' && (
+          <Suspense fallback={<div className="flex justify-center py-16"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>}>
+            <MarketUsernames />
+          </Suspense>
+        )}
         {tab === 'portfolio' && <PortfolioTab />}
         {tab === 'activity' && <ActivityTab includePayments={params.get('scope') === 'all'} onOpenNft={openNft} />}
       </PageBody>

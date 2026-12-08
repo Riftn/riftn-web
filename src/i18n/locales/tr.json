@@ -1233,6 +1233,7 @@
     "seoDescription": "Riftn gönderilerinin bu hafta aldığı görüntülenme, beğeni ve bahşişleri gün gün, geçen haftayla karşılaştırarak gör."
   },
   "nav": {
+    "market": "Pazar",
     "earnings": "Kazançlar",
     "activity": "Hareketler",
     "launchpad": "Lanser Aracı",
@@ -3014,6 +3015,10 @@
     "directReferrals_other": "{{count}} doğrudan",
     "secondaryReferrals_one": "{{count}} dolaylı",
     "secondaryReferrals_other": "{{count}} dolaylı",
+    "joined": "Katılan",
+    "linkViews": "Bağlantı görüntüleme",
+    "linkViewsCount_one": "{{views}} görüntüleme",
+    "linkViewsCount_other": "{{views}} görüntüleme",
     "day": "Gün",
     "week": "Hafta",
     "month": "Ay",
@@ -6615,7 +6620,7 @@
     "createFractionHint": "Paylaş ve 1000 paya böl",
     "createNft": "NFT",
     "createNftHint": "Tek veya çok kopyalı bir NFT oluştur",
-    "seoTitle": "Paylar | Riftn",
+    "seoTitle": "Pazar | Riftn",
     "seoDescription": "Riftn gönderilerinin paylarını alıp satın. Basılmış bir gönderi 1000 zincir üstü paydır, bir videonun, parçanın ya da görselin bir dilimine sahip olun ve jeton ile takas edin.",
     "nftsSubtitle": "Her NFT, tek adımda takas",
     "title": "Paylar",

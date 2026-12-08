@@ -42,6 +42,12 @@ export interface AffiliateLeaderboardEntry extends LeaderboardEntry {
   directReferrals: number;
   /** People referred by someone this account referred. */
   secondaryReferrals: number;
+  /**
+   * Set only on the "Link views" board: visitors who opened this account's
+   * invite link. On that board `directReferrals` carries the same number so
+   * the shared ranking rules sort on it unchanged.
+   */
+  linkViews?: number;
 }
 
 function periodStart(period: LeaderboardPeriod): string | null {
@@ -123,6 +129,51 @@ export async function getAffiliateLeaderboard(
     // Only the profiles actually resolved above can be judged; an account far
     // enough down the list to be unresolved renders as an address and carries
     // no name to hide.
+    .filter((entry) => !entry.isBanned)
+    .map(({ isBanned: _isBanned, ...entry }) => entry);
+}
+
+/**
+ * The "Link views" switch on the Affiliates board: accounts ranked by how many
+ * visitors opened their invite link in the period. Rows are owner-only in the
+ * table, so the totals come from a definer RPC that hands out counts only.
+ * The owner's own visits are dropped when a visit is recorded.
+ */
+export async function getAffiliateLinkViewsLeaderboard(
+  period: LeaderboardPeriod = 'all'
+): Promise<AffiliateLeaderboardEntry[]> {
+  const { data, error } = await supabase.rpc(
+    'get_affiliate_link_view_leaderboard' as never,
+    { p_since: periodStart(period) } as never
+  );
+  if (error) throw error;
+
+  const ranked = ((data ?? []) as Array<{ owner_address: string | null; views: number | string | null }>)
+    .map((row) => ({ account: (row.owner_address ?? '').toLowerCase(), views: Number(row.views) || 0 }))
+    .filter((row) => row.account && row.views > 0)
+    .sort((a, b) => b.views - a.views);
+
+  const resolvable = ranked.slice(0, MAX_PROFILE_LOOKUPS);
+  const profiles: AccountSummary[] = await getAccountSummaries(resolvable.map(row => row.account)).catch(() => []);
+  const profileByAddress = new Map(profiles.map(profile => [profile.address.toLowerCase(), profile] as const));
+
+  return ranked
+    .map((row) => {
+      const profile = profileByAddress.get(row.account);
+      return {
+        account: row.account,
+        total: row.views,
+        username: profile?.username ?? undefined,
+        userDisplayName: profile?.displayName ?? undefined,
+        avatarUrl: profile?.avatarImageUrl ?? undefined,
+        sentTips: 0,
+        receivedTips: 0,
+        directReferrals: row.views,
+        secondaryReferrals: 0,
+        linkViews: row.views,
+        isBanned: profile?.isBanned === true,
+      };
+    })
     .filter((entry) => !entry.isBanned)
     .map(({ isBanned: _isBanned, ...entry }) => entry);
 }

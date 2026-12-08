@@ -2068,7 +2068,7 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
 <p>Payment is in tokens and goes straight to the seller, Riftn does not hold the funds. See the <a href="${APP_URL}/usernames">username market</a> for selling a handle alone rather than a whole account.</p>`,
   },
   'fractions': {
-    title: 'Fractions | Riftn',
+    title: 'Market | Riftn',
     description: 'Buy and sell fractions of Riftn posts. A minted post is 1000 on-chain fractions, own a slice of a video, track, or image and trade it in tokens.',
     heading: 'Riftn Fractions',
     bodyHtml: `<p>Every Riftn upload is divisible into 1000 on-chain fractions. A creator can sell part of a post and keep the rest, and anyone else can buy a slice of a video, track or image and hold it like any other asset.</p>

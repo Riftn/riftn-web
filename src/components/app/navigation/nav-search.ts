@@ -348,6 +348,8 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
     // The NFT market is the Fractions page's NFTs tab.
     'nft', 'nfts', 'nft market', 'nft marketplace', 'buy nft', 'sell nft', 'list nft', 'collectibles',
     'opensea', 'make an offer', 'trade', 'erc721', 'art',
+    // The menu row reads "Market" now, and Usernames is one of its tabs.
+    'market', 'markets', 'buy a username', 'sell a username',
   ],
   // Nobody hunting a handle types "usernames" — they type the thing they want
   // to change, which is their @name, or the thing they want to do with it.
