@@ -22,6 +22,8 @@ import { AuthContext } from '@/contexts/AuthContext';
 import { buildAvatarUrl, deviceWidth } from '@/lib/media-url';
 import { SavedProfileName } from '@/components/app/profile/SavedProfileName';
 import { RemoveSavedProfileDialog } from '@/components/app/profile/RemoveSavedProfileDialog';
+import { MuteAccountAlertsButton } from '@/components/app/profile/MuteAccountAlertsButton';
+import { useMutedPushAccounts } from '@/lib/push-device-accounts';
 import {
   listProfiles,
   currentProfileId,
@@ -62,6 +64,7 @@ interface MenuAccountSwitcherProps {
 
 export function MenuAccountSwitcher({ onNavigate, trigger, side, align = 'end' }: MenuAccountSwitcherProps) {
   const { t } = useTranslation();
+  const mutedAccounts = useMutedPushAccounts();
   // Read softly so the state gallery (no AuthProvider) can draw it too.
   const auth = useContext(AuthContext);
   const user = auth?.user;
@@ -181,6 +184,8 @@ export function MenuAccountSwitcher({ onNavigate, trigger, side, align = 'end' }
         </p>
         {rows.map((profile) => {
           const isActive = profile === me;
+          const canAlert = !profile.team && (isActive || !!profile.session);
+          const alertsOff = canAlert && mutedAccounts.includes(profile.address.toLowerCase());
           return (
             <div key={profile.id} className="flex items-center">
               <button
@@ -193,11 +198,12 @@ export function MenuAccountSwitcher({ onNavigate, trigger, side, align = 'end' }
                 <Face address={profile.address} path={profile.avatarPath} name={label(profile)} className="h-8 w-8 flex-shrink-0 rounded-full" />
                 <span className="min-w-0 flex-1">
                   <SavedProfileName profile={profile} rows={rows} className="font-medium text-white" />
-                  {(profile.username || profile.team || (!profile.session && !isActive)) && (
+                  {(profile.username || profile.team || alertsOff || (!profile.session && !isActive)) && (
                     <span className="block truncate text-[12px] text-zinc-500">
                       {[
                         profile.username && `@${profile.username}`,
                         profile.team && t('teamAccess.switcherTeam', 'Team'),
+                        alertsOff && t('settings.accountAlertsMuted', 'alerts off'),
                         !profile.session && !isActive && t('settings.profileSignedOut', 'sign in to switch'),
                       ].filter(Boolean).join(' · ')}
                     </span>
@@ -205,6 +211,7 @@ export function MenuAccountSwitcher({ onNavigate, trigger, side, align = 'end' }
                 </span>
                 {isActive && <Check className="h-4 w-4 flex-shrink-0 text-white" />}
               </button>
+              {canAlert && rows.length > 1 && <MuteAccountAlertsButton profile={profile} disabled={busy} />}
               {!!activeId && !isActive && (
                 <button
                   type="button"
