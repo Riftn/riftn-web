@@ -42,11 +42,34 @@ export interface ChatTabBarProps {
   /** Chips right after the tabs (Saved messages), before the edit button. */
   afterTabs?: ReactNode;
   trailing?: ReactNode;
+  /** Before the first tab (the Groups on/off switch on /app/messages). */
+  leading?: ReactNode;
   /** Phones: only the chips. The tab menu button sits pinned beside the row instead. */
   bare?: boolean;
 }
 
 export const CHAT_DRAG_TYPE = 'application/x-riftn-chat';
+
+/**
+ * Groups on/off at the start of the tab row (Requests 14565c2a). Off, the
+ * list keeps one-to-one chats only and groups stay under the Groups tab.
+ */
+export function ChatGroupsSwitch({ on, onChange }: { on: boolean; onChange: (next: boolean) => void }) {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      data-chat-groups-switch
+      onClick={() => onChange(!on)}
+      title={on ? t('chatTabs.groupsHideHint', 'Hide group chats from this list') : t('chatTabs.groupsShowHint', 'Show group chats in this list')}
+    >
+      <span className="whitespace-nowrap">{t('chatTabs.groupChats', 'Group chats')}</span>
+      <span aria-hidden data-track><span data-knob /></span>
+    </button>
+  );
+}
 
 export function ChatTabBar(p: ChatTabBarProps) {
   const { t } = useTranslation();
@@ -74,6 +97,7 @@ export function ChatTabBar(p: ChatTabBarProps) {
       data-chat-tabs
       className={cn('flex shrink-0 items-center gap-1 overflow-x-auto px-3 pb-2 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', p.className)}
     >
+      {p.leading}
       {visible.map(tab => {
         const n = p.unread[tab.id] || 0;
         const on = p.active === tab.id;

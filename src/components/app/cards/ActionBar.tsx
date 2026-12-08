@@ -1282,6 +1282,8 @@ export function ActionBar({
           ref={thumbRef}
           // The phone post page's mini player mirrors and presses this one.
           data-stage-like={stage ? '' : undefined}
+          // Where a live's reactions burst from.
+          data-live-like={onLiveReaction ? '' : undefined}
           /* Engaged whenever the viewer holds a reaction, not only a plain
              👍 — a post the viewer loved is still a post they liked, and a 👎
              they cast shows here now that there is no thumbs-down beside it. */

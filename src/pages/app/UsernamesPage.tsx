@@ -12,7 +12,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SEOHead } from '@/components/SEOHead';
-import { PageBody, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
+import { PageBody, PageIsland, PageTabs, type PageTab } from '@/components/app/page-kit/PageKit';
 import { BrowseTab } from '@/components/app/usernames/BrowseTab';
 import { SellTab } from '@/components/app/usernames/SellTab';
 import { OffersTab } from '@/components/app/usernames/OffersTab';
@@ -27,14 +27,21 @@ const JSON_LD = {
   url: 'https://riftn.com/usernames',
 };
 
-export default function UsernamesPage() {
+export type UsernamesTab = 'browse' | 'mine' | 'sell' | 'offers';
+
+/**
+ * The marketplace's own state: which part is open and which of your names
+ * the Sell form is on. Shared by this page and the Usernames part of the
+ * Market page (/fractions?tab=usernames), so both behave the same.
+ */
+export function useUsernamesMarket() {
   const { t } = useTranslation();
   // Offer notifications link straight here, so the tab is readable off the
   // URL. Held in state after that rather than written back on every switch:
   // a tab press is not a navigation worth putting in the back stack.
   const [params] = useSearchParams();
-  const [tab, setTab] = useState<'browse' | 'mine' | 'sell' | 'offers'>(() => {
-    const asked = params.get('tab');
+  const [tab, setTab] = useState<UsernamesTab>(() => {
+    const asked = params.get('sub') || params.get('tab');
     if (asked === 'offers' || asked === 'sell' || asked === 'mine') return asked;
     return 'browse';
   });
@@ -48,6 +55,38 @@ export default function UsernamesPage() {
     setSellingUsername(username);
     setTab('sell');
   };
+
+  const tabs: PageTab<UsernamesTab>[] = [
+    { id: 'browse', label: t('usernames.tabBrowse'), icon: 'search' },
+    // What you own. Next to Browse rather than inside Sell because
+    // an account can hold more than one handle.
+    { id: 'mine', label: t('usernames.tabMine'), icon: 'usernames' },
+    { id: 'sell', label: t('usernames.tabSell'), icon: 'usernames' },
+    { id: 'offers', label: t('usernames.tabOffers'), icon: 'stores' },
+  ];
+
+  return { tab, setTab, tabs, sellingUsername, setSellingUsername, sellName };
+}
+
+export function UsernamesMarketBody({ market }: { market: ReturnType<typeof useUsernamesMarket> }) {
+  const { tab, sellingUsername, setSellingUsername, sellName } = market;
+  // Browse fills the column; Sell is a form, and a text input stretched
+  // across a wide desktop column is unreadable, so it keeps a measure.
+  return tab === 'browse' ? <BrowseTab /> : tab === 'offers' ? <OffersTab /> : tab === 'mine' ? (
+    <div className="max-w-2xl space-y-4">
+      <UsernameVault onSell={sellName} />
+      <UsernameSwapCard />
+    </div>
+  ) : (
+    <div className="max-w-2xl">
+      <SellTab username={sellingUsername} onUsernameChange={setSellingUsername} />
+    </div>
+  );
+}
+
+export default function UsernamesPage() {
+  const { t } = useTranslation();
+  const market = useUsernamesMarket();
 
   return (
     <div className="min-h-screen">
@@ -63,35 +102,11 @@ export default function UsernamesPage() {
         icon="usernames"
         title={t('usernames.title')}
         subtitle={t('usernames.subtitle')}
-        tabs={
-          <PageTabs
-            value={tab}
-            onChange={setTab}
-            tabs={[
-              { id: 'browse', label: t('usernames.tabBrowse'), icon: 'search' },
-              // What you own. Next to Browse rather than inside Sell because
-              // an account can hold more than one handle.
-              { id: 'mine', label: t('usernames.tabMine'), icon: 'usernames' },
-              { id: 'sell', label: t('usernames.tabSell'), icon: 'usernames' },
-              { id: 'offers', label: t('usernames.tabOffers'), icon: 'stores' },
-            ]}
-          />
-        }
+        tabs={<PageTabs value={market.tab} onChange={market.setTab} tabs={market.tabs} />}
       />
 
       <PageBody>
-        {/* Browse fills the column; Sell is a form, and a text input stretched
-            across a wide desktop column is unreadable, so it keeps a measure. */}
-        {tab === 'browse' ? <BrowseTab /> : tab === 'offers' ? <OffersTab /> : tab === 'mine' ? (
-          <div className="max-w-2xl space-y-4">
-            <UsernameVault onSell={sellName} />
-            <UsernameSwapCard />
-          </div>
-        ) : (
-          <div className="max-w-2xl">
-            <SellTab username={sellingUsername} onUsernameChange={setSellingUsername} />
-          </div>
-        )}
+        <UsernamesMarketBody market={market} />
       </PageBody>
     </div>
   );

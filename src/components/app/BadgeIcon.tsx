@@ -44,6 +44,11 @@ interface BadgeIconProps {
    * for the badge to reflect a tier the live ladder no longer grants.
    */
   badgeLock?: BadgeLock | null;
+  /**
+   * Whose badge this is (address or username), so the badge card can say
+   * where it comes from. Falls back to `lookupId`, then `username`.
+   */
+  holder?: string | null;
   /** Or pass a pre-resolved badgeUrl directly */
   src?: string | null;
   /** Grouped badges use one full artwork height and a common center. */
@@ -91,7 +96,7 @@ function badgeNameFromAssetUrl(url: string | null): string | undefined {
   return Object.keys(BADGE_OPTICS).find((tier) => decodedUrl.includes(tier));
 }
 
-export function BadgeIcon({ badgeBalance, username, lookupId, badgeLock, src, artworkSize, className = 'w-[1em] h-[1em]' }: BadgeIconProps) {
+export function BadgeIcon({ badgeBalance, username, lookupId, holder, badgeLock, src, artworkSize, className = 'w-[1em] h-[1em]' }: BadgeIconProps) {
   const { t: _copy } = _useCopy();
   const tierLabel = useBadgeTierLabel();
   const badgeRef = useInlineBadgeFont();
@@ -223,12 +228,12 @@ export function BadgeIcon({ badgeBalance, username, lookupId, badgeLock, src, ar
             if (e.key !== 'Enter' && e.key !== ' ') return;
             e.stopPropagation();
             e.preventDefault();
-            openBadgeShowcase(visualName ?? null, e.currentTarget);
+            openBadgeShowcase(visualName ?? null, e.currentTarget, holder ?? lookupId ?? username ?? null);
           }}
           onClick={(e) => {
             e.stopPropagation();
             e.preventDefault();
-            openBadgeShowcase(visualName ?? null, e.currentTarget);
+            openBadgeShowcase(visualName ?? null, e.currentTarget, holder ?? lookupId ?? username ?? null);
           }}
         >
           {playing && <BadgeAnimation key={art.animation} src={art.animation} style={imageStyleFor(art.posterBounds)}

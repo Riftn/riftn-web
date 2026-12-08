@@ -25,6 +25,11 @@ export interface HolderShowcaseRequest extends RequestBase {
    * plain flight.
    */
   promotedFrom?: string | null;
+  /**
+   * Whose badge was tapped (address or username), when the caller knows.
+   * The card then says where it comes from (Requests 17c8bcf7).
+   */
+  holder?: string | null;
 }
 
 /** A collectible card on a streamer's ladder. */
@@ -93,8 +98,8 @@ function subscribe(listener: () => void) {
   };
 }
 
-export function openBadgeShowcase(tier: string | null, anchor: HTMLElement | null) {
-  current = { kind: 'holder', tier, anchor, id: ++sequence };
+export function openBadgeShowcase(tier: string | null, anchor: HTMLElement | null, holder?: string | null) {
+  current = { kind: 'holder', tier, anchor, holder: holder || null, id: ++sequence };
   openedAt = performance.now();
   emit();
 }

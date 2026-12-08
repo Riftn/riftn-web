@@ -35,6 +35,8 @@ import {
   UNDER_NAME_MARK,
   customsWithBadgeLayout,
   isDefaultBadgeLayout,
+  layoutForCategoryWord,
+  readCategoryAsWord,
   layoutToList,
   listToLayout,
   readBadgeLayout,
@@ -48,6 +50,7 @@ import { streamerBadgeBounds, streamerBadgeSvg, type StreamerBadgeId } from '@/l
 import { EarlySupporterBadgeArt } from '@/components/app/EarlySupporterChip';
 import { AutoSaveStatus } from '@/components/app/settings/AutoSaveStatus';
 import { CategoryBadge, categoryBadgeFor } from './ProfileNameBadges';
+import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import './badge-order.css';
 
@@ -92,7 +95,8 @@ export function BadgeOrderSheet({ open, onOpenChange, address, username, badgeUr
   const queryClient = useQueryClient();
   const [customs, setCustoms] = useState<Record<string, unknown> | null>(preview ?? null);
   const [layout, setLayout] = useState<BadgeLayout>(() => readBadgeLayout(preview));
-  const [saved, setSaved] = useState<string>(() => writeBadgeLayout(readBadgeLayout(preview)));
+  const [asWord, setAsWord] = useState<boolean>(() => readCategoryAsWord(preview));
+  const [saved, setSaved] = useState<string>(() => `${writeBadgeLayout(readBadgeLayout(preview))}#${readCategoryAsWord(preview) ? 'word' : 'badge'}`);
 
   useEffect(() => {
     if (!open || preview || !address) return;
@@ -104,7 +108,8 @@ export function BadgeOrderSheet({ open, onOpenChange, address, username, badgeUr
         const stored = readBadgeLayout(loaded);
         setCustoms(loaded);
         setLayout(stored);
-        setSaved(writeBadgeLayout(stored));
+        setAsWord(readCategoryAsWord(loaded));
+        setSaved(`${writeBadgeLayout(stored)}#${readCategoryAsWord(loaded) ? 'word' : 'badge'}`);
       })
       .catch(() => { if (!cancelled) setCustoms({}); });
     return () => { cancelled = true; };
@@ -132,10 +137,10 @@ export function BadgeOrderSheet({ open, onOpenChange, address, username, badgeUr
   const onCommit = useCallback((next: string[]) => setLayout((prev) => listToLayout(next, prev)), []);
   const { order, draggingId, itemProps } = useDragReorder({ ids, onCommit, disabled: !customs, liftScale: 1.02 });
 
-  const key = writeBadgeLayout(layout);
+  const key = `${writeBadgeLayout(layout)}#${asWord ? 'word' : 'badge'}`;
   const save = async (): Promise<boolean> => {
     if (!customs) return false;
-    const next = customsWithBadgeLayout(customs, layout);
+    const next = customsWithBadgeLayout(customs, layout, asWord);
     if (preview) { setCustoms(next); setSaved(key); onPreviewSave?.(next); return true; }
     try {
       await updateProfile({ customs: next });
@@ -161,7 +166,7 @@ export function BadgeOrderSheet({ open, onOpenChange, address, username, badgeUr
         return id ? <StreamerArt id={id} size={ART} /> : null;
       }
       case 'early': return <EarlySupporterBadgeArt size={ART} />;
-      case 'category': return <CategoryBadge customs={customs} />;
+      case 'category': return <CategoryBadge customs={customs} as="badge" />;
       default: return null;
     }
   };
@@ -209,6 +214,22 @@ export function BadgeOrderSheet({ open, onOpenChange, address, username, badgeUr
                 );
               })}
             </ul>
+            {category && (
+              <label data-category-word-switch className="bo-switch">
+                <span className="bo-switch-text">
+                  <span className="bo-label">{t('badgeOrder.asWord', 'Show {{name}} as a word', { name: t(category.labelKey) })}</span>
+                  <span className="bo-switch-hint">{t('badgeOrder.asWordHint', 'A small grey word after your name instead of the badge.')}</span>
+                </span>
+                <Switch
+                  checked={asWord}
+                  disabled={!customs}
+                  onCheckedChange={(on) => {
+                    setAsWord(on);
+                    if (on) setLayout((prev) => layoutForCategoryWord(prev));
+                  }}
+                />
+              </label>
+            )}
           </>
         )}
       </div>

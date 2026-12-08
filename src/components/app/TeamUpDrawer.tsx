@@ -92,7 +92,12 @@ function PrivacyToggle({
   );
 }
 
-export function TeamUpDrawer({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** Opened from a badge card's team line: browse with this team's name searched. */
+  initialSearch?: string;
+}) {
   const { t } = useTranslation();
   const badgeLabel = useBadgeTierLabel();
   const { walletAddress, isAuthenticated, openLoginModal } = useAuth();
@@ -123,6 +128,14 @@ export function TeamUpDrawer({ open, onOpenChange }: { open: boolean; onOpenChan
   const myAddress = walletAddress?.toLowerCase() ?? '';
   const team = mine.data;
   useEffect(() => { setBrowsing(false); }, [open, team?.id]);
+  // A linked team that isn't yours: show it in the list, searched by name.
+  useEffect(() => {
+    if (!open || !initialSearch) return;
+    if (team && team.name.toLowerCase() === initialSearch.toLowerCase()) return;
+    setSearch(initialSearch);
+    setBrowsing(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, initialSearch, team?.id]);
   const [editDescription, setEditDescription] = useSurfaceDraft("components/app/TeamUpDrawer.tsx:editDescription", '', team?.id ?? null);
   const [editName, setEditName] = useState('');
   const isOwner = !!team && team.ownerAddress.toLowerCase() === myAddress;

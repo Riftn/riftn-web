@@ -11,7 +11,7 @@
  * while a gift is playing would otherwise setState on a dead component.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { tierFromGift } from '@/lib/live/gift-tiers';
+import { tierFromGift, type GiftTier } from '@/lib/live/gift-tiers';
 import type { GiftCelebration } from '@/components/app/live/GiftAnimationOverlay';
 
 export interface IncomingGift {
@@ -23,7 +23,12 @@ export interface IncomingGift {
 
 const MAX_CONCURRENT = 2;
 
-export function useGiftAnimations() {
+export function useGiftAnimations(options?: {
+  /** How long one stays on screen, when it is not the tier's own celebration that plays. */
+  durationMs?: (amount: number, tier: GiftTier) => number;
+}) {
+  const durationFor = useRef(options?.durationMs);
+  durationFor.current = options?.durationMs;
   const [items, setItems] = useState<GiftCelebration[]>([]);
   const timers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
 
@@ -65,7 +70,7 @@ export function useGiftAnimations() {
     const timer = setTimeout(() => {
       timers.current.delete(id);
       setItems((prev) => prev.filter((i) => i.id !== id));
-    }, tier.durationMs + 250);
+    }, (durationFor.current?.(amount, tier) ?? tier.durationMs) + 250);
     timers.current.set(id, timer);
   }, []);
 
