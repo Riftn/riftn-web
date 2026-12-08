@@ -211,7 +211,6 @@ export function MenuAccountSwitcher({ onNavigate, trigger, side, align = 'end' }
                 </span>
                 {isActive && <Check className="h-4 w-4 flex-shrink-0 text-white" />}
               </button>
-              {canAlert && rows.length > 1 && <MuteAccountAlertsButton profile={profile} disabled={busy} />}
               {!!activeId && !isActive && (
                 <button
                   type="button"
@@ -224,6 +223,7 @@ export function MenuAccountSwitcher({ onNavigate, trigger, side, align = 'end' }
                   <X className="size-4" />
                 </button>
               )}
+              {canAlert && rows.length > 1 && <MuteAccountAlertsButton profile={profile} disabled={busy} />}
             </div>
           );
         })}
