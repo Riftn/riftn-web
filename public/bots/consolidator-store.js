@@ -1,4 +1,4 @@
-const DB_NAME = 'riftn-telegram-consolidator';
+const DB_NAME = 'riftn-telegram-consolidator-v2';
 const DB_VERSION = 1;
 
 const memberKey = (destination, userId) => `${destination}:${userId}`;
@@ -90,6 +90,10 @@ function eventRange(destination, since = 0) {
   return IDBKeyRange.bound([destination, since], [destination, Infinity]);
 }
 
+function accountEventRange(actor, since = 0) {
+  return IDBKeyRange.bound([actor, since], [actor, Infinity]);
+}
+
 export async function openStore() {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
@@ -111,9 +115,14 @@ export async function openStore() {
         members.createIndex('destinationStatus', ['destination', 'status'], { unique: false });
       }
 
+      if (!db.objectStoreNames.contains('accounts')) {
+        db.createObjectStore('accounts', { keyPath: 'actor' });
+      }
+
       if (!db.objectStoreNames.contains('events')) {
         const events = db.createObjectStore('events', { keyPath: 'id', autoIncrement: true });
         events.createIndex('destinationTime', ['destination', 'time'], { unique: false });
+        events.createIndex('accountTime', ['account', 'time'], { unique: false });
       }
     };
     request.onsuccess = () => {
@@ -175,6 +184,26 @@ export async function upsertSource(db, { destination, source, handle, title }, r
     };
     await requestPromise(store.put(record));
     return record;
+  });
+}
+
+export async function reconcileSources(db, destination, configuredIds) {
+  const configured = new Set([...configuredIds].map(String));
+  return inTransaction(db, ['sources', 'members'], 'readwrite', async (transaction) => {
+    const sourceStore = transaction.objectStore('sources');
+    const existingSources = await requestPromise(sourceStore.index('destination').getAll(IDBKeyRange.only(destination)));
+    for (const source of existingSources) {
+      if (!configured.has(String(source.source))) await requestPromise(sourceStore.delete(source.key));
+    }
+    const memberStore = transaction.objectStore('members');
+    const members = await requestPromise(memberStore.index('destination').getAll(IDBKeyRange.only(destination)));
+    for (const member of members) {
+      const retained = (member.sources || []).filter(source => configured.has(String(source)));
+      if (retained.length === (member.sources || []).length) continue;
+      member.sources = retained;
+      if (!retained.length && member.status === 'pending') member.status = 'unavailable';
+      await requestPromise(memberStore.put(member));
+    }
   });
 }
 
@@ -280,7 +309,7 @@ export async function pending(db, destination, limit) {
   const result = [];
   const index = db.transaction('members').objectStore('members').index('destinationStatus');
   await walkCursor(index, IDBKeyRange.only([destination, 'pending']), 'next', (cursor) => {
-    result.push(cursor.value);
+    if ((cursor.value.sources || []).length && cursor.value.accessHash) result.push(cursor.value);
     return result.length < maximum;
   });
   return result;
@@ -315,7 +344,8 @@ export async function recoverAdding(db, destination) {
 }
 
 export async function recordAttempt(db, destination, userId, status, error) {
-  return inTransaction(db, ['members', 'events'], 'readwrite', async (transaction) => {
+  return inTransaction(db, ['runs', 'members', 'events'], 'readwrite', async (transaction) => {
+    const run = await requestPromise(transaction.objectStore('runs').get(destination));
     const store = transaction.objectStore('members');
     const key = memberKey(destination, userId);
     const member = await requestPromise(store.get(key));
@@ -327,6 +357,7 @@ export async function recordAttempt(db, destination, userId, status, error) {
     }
     const event = {
       destination: String(destination),
+      account: String(run.actor),
       userId: String(userId),
       status: text(status),
       error: error == null ? '' : text(error.message || error),
@@ -336,9 +367,9 @@ export async function recordAttempt(db, destination, userId, status, error) {
   });
 }
 
-export async function attemptsToday(db, destination) {
-  const index = db.transaction('events').objectStore('events').index('destinationTime');
-  return requestPromise(index.count(eventRange(destination, Date.now() - 24 * 60 * 60 * 1000)));
+export async function attemptsToday(db, actor) {
+  const index = db.transaction('events').objectStore('events').index('accountTime');
+  return requestPromise(index.count(accountEventRange(String(actor), Date.now() - 24 * 60 * 60 * 1000)));
 }
 
 export async function retryFailed(db, destination) {
@@ -355,19 +386,18 @@ export async function retryFailed(db, destination) {
   return retried;
 }
 
-export async function setNotBefore(db, destination, value) {
-  return inTransaction(db, ['runs'], 'readwrite', async (transaction) => {
-    const store = transaction.objectStore('runs');
-    const run = await requestPromise(store.get(destination));
-    if (!run) throw new Error(`Run is not bound: ${destination}`);
-    run.notBefore = Number(value) || 0;
-    await requestPromise(store.put(run));
+export async function setNotBefore(db, actor, value) {
+  return inTransaction(db, ['accounts'], 'readwrite', async (transaction) => {
+    const accounts = transaction.objectStore('accounts');
+    const account = (await requestPromise(accounts.get(String(actor)))) || { actor: String(actor) };
+    account.notBefore = Number(value) || 0;
+    await requestPromise(accounts.put(account));
   });
 }
 
-export async function notBefore(db, destination) {
-  const run = await requestPromise(db.transaction('runs').objectStore('runs').get(destination));
-  return run && Number.isFinite(run.notBefore) ? run.notBefore : 0;
+export async function notBefore(db, actor) {
+  const account = await requestPromise(db.transaction('accounts').objectStore('accounts').get(String(actor)));
+  return account && Number.isFinite(account.notBefore) ? account.notBefore : 0;
 }
 
 export async function counts(db, destination) {

@@ -17,13 +17,13 @@ export function groupReference(value, publicOnly = false) {
   } else {
     const url = new URL(raw);
     if (!['https:', 'http:'].includes(url.protocol) || !['t.me', 'www.t.me', 'telegram.me', 'www.telegram.me', 'telegram.dog', 'www.telegram.dog'].includes(url.hostname)) {
-      throw new Error(`Use a public @username or t.me group link: ${raw}`);
+      throw new Error('Use a public @username or t.me group link.');
     }
     const parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
     if (parts[0] === 's') parts.shift();
     handle = parts[0] || '';
   }
-  if (!USERNAME.test(handle)) throw new Error(`Not a public group username: ${raw}`);
+  if (!USERNAME.test(handle)) throw new Error('Not a public group username.');
   return '@' + handle;
 }
 
@@ -55,13 +55,17 @@ export function classifyError(error) {
   if (['USER_BOT', 'BOT_GROUPS_BLOCKED'].includes(code)) return { status: 'bot', stop: false };
   if ([
     'CHAT_ADMIN_REQUIRED', 'CHAT_ADMIN_INVITE_REQUIRED', 'CHAT_WRITE_FORBIDDEN',
-    'CHANNELS_TOO_MUCH', 'USERS_TOO_MUCH', 'USER_BANNED_IN_CHANNEL',
+    'CHANNELS_TOO_MUCH', 'USERS_TOO_MUCH',
     'CHANNEL_PRIVATE', 'CHANNEL_INVALID', 'CHAT_INVALID',
   ].includes(code)) return { status: 'pending', stop: true, destinationError: true };
+  if (code === 'USER_BANNED_IN_CHANNEL') return { status: 'kicked', stop: false, destinationError: false };
+  if (code === 'CHAT_MEMBER_ADD_FAILED') return { status: 'failed', stop: false, destinationError: false };
   if (/^(SERVER_ERROR|RPC_CALL_FAIL|TIMEOUT)/.test(code)) {
     return { status: 'pending', waitSeconds: 300, stop: true, destinationError: false };
   }
-  return { status: 'failed', stop: false, destinationError: false };
+  // Unknown transport and deserialization errors are retryable, not proof that
+  // this invitee failed. Genuine per-user failures are mapped explicitly above.
+  return { status: 'pending', waitSeconds: 300, stop: true, destinationError: false };
 }
 
 export function missingInviteeStatus(result, userId) {
@@ -88,7 +92,7 @@ export function buildCsv(members) {
   const rows = [['user_id', 'username', 'display_name', 'sources', 'status', 'attempts', 'last_error']];
   for (const member of members) {
     rows.push([
-      member.userId, member.username, member.displayName, (member.sources || []).join('; '),
+      member.userId, member.username, member.displayName || [member.firstName, member.lastName].filter(Boolean).join(' '), (member.sources || []).join('; '),
       member.status, member.attempts || 0, member.lastError,
     ]);
   }

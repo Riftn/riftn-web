@@ -1,18 +1,15 @@
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error plain browser module shared directly with the static dashboard
 import { buildCsv, classifyError, groupReference, missingInviteeStatus, sourceList } from '../../public/bots/consolidator-core.js';
 // Parse the browser-only modules too; their initializers run only in the page.
-// @ts-expect-error no declarations for the static browser module
 import '../../public/bots/consolidator-store.js';
-// @ts-expect-error no declarations for the static browser module
 import '../../public/bots/consolidator.js';
 
 describe('Telegram group consolidator source parsing', () => {
   it('accepts only public source groups', () => {
     expect(groupReference('https://t.me/s/Public_Group', true)).toBe('@Public_Group');
     expect(groupReference('tg://resolve?domain=Public_Group', true)).toBe('@Public_Group');
-    expect(sourceList('@one\nhttps://t.me/two')).toEqual(['@one', '@two']);
-    expect(sourceList('@one\n')).toEqual(['@one']);
+    expect(sourceList('@group_one\nhttps://t.me/group_two')).toEqual(['@group_one', '@group_two']);
+    expect(sourceList('@group_one\n')).toEqual(['@group_one']);
     expect(() => groupReference('https://t.me/+private', true)).toThrow();
     expect(() => groupReference('12345', true)).toThrow();
   });
@@ -26,6 +23,8 @@ describe('Telegram direct-invite outcomes', () => {
     expect(classifyError({ errorMessage: 'FLOOD_PREMIUM_WAIT_123', seconds: 123 })).toMatchObject({ status: 'pending', waitSeconds: 123, stop: true });
     expect(classifyError({ errorMessage: 'SESSION_TOO_FRESH_456', seconds: 456 }).waitSeconds).toBe(456);
     expect(classifyError({ errorMessage: 'PEER_FLOOD' }).waitSeconds).toBe(86400);
+    expect(classifyError({ errorMessage: 'USER_BANNED_IN_CHANNEL' })).toMatchObject({ status: 'kicked', stop: false });
+    expect(classifyError(new Error('WebSocket disconnected'))).toMatchObject({ status: 'pending', stop: true });
   });
 
   it('reads missing invitee flags instead of counting an invite as added', () => {

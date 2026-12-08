@@ -1,5 +1,6 @@
 import { buildCsv, classifyError, groupReference, missingInviteeStatus, sourceList } from './consolidator-core.js';
 import * as store from './consolidator-store.js';
+import { statusLabel, t, translateConsolidatorPage } from './consolidator-i18n.js';
 
 const CREDENTIALS_KEY = 'riftn-member-consolidator-credentials';
 const SESSION_NAME = 'riftn-member-consolidator';
@@ -9,6 +10,7 @@ const $ = (id) => document.getElementById(id);
 
 let db;
 let client;
+let clientIdentity = '';
 let actorId;
 let destination;
 let sources = new Map();
@@ -35,7 +37,7 @@ function configFromForm() {
   const apiHash = $('tg-api-hash').value.trim();
   const phone = $('tg-phone').value.trim();
   if (!Number.isSafeInteger(apiId) || apiId <= 0 || !apiHash || !phone.startsWith('+')) {
-    throw new Error('Enter a valid API ID, API hash and phone number with country code.');
+    throw new Error(t('Enter a valid API ID, API hash and phone number with country code.'));
   }
   const config = {
     apiId,
@@ -47,11 +49,11 @@ function configFromForm() {
     daily: Number($('tg-daily').value),
     limit: Number($('tg-limit').value),
   };
-  if (config.delay < 5 || config.delay > 3600) throw new Error('Use 5–3600 seconds between invitations.');
-  if (!Number.isSafeInteger(config.daily) || config.daily < 1 || config.daily > 10000) throw new Error('Daily limit must be 1–10000.');
-  if (!Number.isSafeInteger(config.limit) || config.limit < 1 || config.limit > 1000) throw new Error('Attempts per run must be 1–1000.');
+  if (config.delay < 5 || config.delay > 3600) throw new Error(t('Use 5–3600 seconds between invitations.'));
+  if (!Number.isSafeInteger(config.daily) || config.daily < 1 || config.daily > 10000) throw new Error(t('Daily limit must be 1–10000.'));
+  if (!Number.isSafeInteger(config.limit) || config.limit < 1 || config.limit > 1000) throw new Error(t('Attempts per run must be 1–1000.'));
   if (config.sources.some(source => source.toLowerCase() === config.destination.toLowerCase())) {
-    throw new Error('Destination cannot also be a source.');
+    throw new Error(t('Destination cannot also be a source.'));
   }
   localStorage.setItem(CREDENTIALS_KEY, JSON.stringify(config));
   return config;
@@ -85,7 +87,7 @@ function askSecret(title, description, secret = true) {
     input.type = secret ? 'password' : 'text';
     const cancel = () => {
       cleanup();
-      reject(new Error('Telegram sign-in was cancelled.'));
+      reject(new Error('AUTH_USER_CANCEL'));
     };
     const submit = (event) => {
       event.preventDefault();
@@ -109,41 +111,50 @@ function askSecret(title, description, secret = true) {
 }
 
 async function ensureClient() {
-  if (client) return;
   const config = configFromForm();
-  const { TelegramClient, sessions } = await library();
-  client = new TelegramClient(new sessions.StoreSession(SESSION_NAME), config.apiId, config.apiHash, {
-    connectionRetries: 3,
-    requestRetries: 2,
-    floodSleepThreshold: 0,
-    catchUp: false,
-  });
-  client.setLogLevel('warn');
-  try {
-    await client.start({
-    phoneNumber: async () => config.phone,
-    phoneCode: async () => askSecret('Telegram login code', 'Enter the code Telegram sent to your account. It is used once and never saved.'),
-    password: async (hint) => askSecret('Telegram 2FA', `Enter your two-factor password${hint ? ` (hint: ${hint})` : ''}. It is never saved.`),
-    emailAddress: async () => askSecret('Login email', 'Telegram requested your login email address.', false),
-    emailVerification: async () => ({ code: await askSecret('Email verification', 'Enter the verification code Telegram emailed you.') }),
-    reCaptchaCallback: async () => askSecret('Telegram verification', 'Telegram requested a reCAPTCHA token. Complete the challenge and paste the resulting token.', false),
-    onError: async (error) => {
-      progress(error.message || 'Telegram sign-in failed.');
-      return false;
-    },
-    });
-  } catch (error) {
+  const phoneKey = config.phone.replace(/\D/g, '');
+  const identity = `${config.apiId}:${phoneKey}`;
+  if (client && clientIdentity !== identity) {
     await client.disconnect();
     client = undefined;
+    clientIdentity = '';
+    actorId = undefined;
+    destination = undefined;
+    sources = new Map();
+  }
+  if (client) return;
+  const { TelegramClient, sessions } = await library();
+  const candidate = new TelegramClient(
+    new sessions.StoreSession(`${SESSION_NAME}-${config.apiId}-${phoneKey}`),
+    config.apiId,
+    config.apiHash,
+    { connectionRetries: 3, requestRetries: 2, floodSleepThreshold: 0, catchUp: false },
+  );
+  candidate.setLogLevel('warn');
+  try {
+    await candidate.start({
+      phoneNumber: async () => config.phone,
+      phoneCode: async () => askSecret(t('Telegram login code'), t('Enter the code Telegram sent to your account. It is used once and never saved.')),
+      password: async () => askSecret(t('Telegram 2FA'), t('Enter your two-factor password. It is never saved.')),
+      emailAddress: async () => askSecret(t('Login email'), t('Telegram requested your login email address.'), false),
+      emailVerification: async () => askSecret(t('Email verification'), t('Enter the verification code Telegram emailed you.')),
+      reCaptchaCallback: async () => askSecret(t('Telegram verification'), t('Telegram requested a reCAPTCHA token. Complete the challenge and paste the resulting token.'), false),
+      onError: async (error) => {
+        progress(t(error.message || 'Telegram sign-in failed.'));
+        return true;
+      },
+    });
+    const me = await candidate.getMe();
+    if (me.bot || !me.phone || me.phone.replace(/\D/g, '') !== phoneKey) {
+      throw new Error(t('Use a Telegram user account, not a bot; bots cannot enumerate and add group members.'));
+    }
+    client = candidate;
+    clientIdentity = identity;
+    actorId = String(me.id);
+  } catch (error) {
+    await candidate.disconnect();
     throw error;
   }
-  const me = await client.getMe();
-  if (me.bot) {
-    await client.disconnect();
-    client = undefined;
-    throw new Error('Use a Telegram user account, not a bot; bots cannot enumerate and add group members.');
-  }
-  actorId = String(me.id);
 }
 
 async function prepareGroups() {
@@ -151,11 +162,10 @@ async function prepareGroups() {
   const { Api } = await library();
   destination = await client.getEntity(config.destination);
   if (!(destination instanceof Api.Channel) || !destination.megagroup) {
-    throw new Error('Destination must be a Telegram supergroup, not a broadcast channel or basic group.');
+    throw new Error(t('Destination must be a Telegram supergroup, not a broadcast channel or basic group.'));
   }
-  const permissions = await client.getPermissions(destination, 'me');
-  if (!permissions?.isAdmin || !permissions.inviteUsers) {
-    throw new Error('The signed-in account must be a destination admin with Add members permission.');
+  if (!destination.creator && !destination.adminRights?.inviteUsers) {
+    throw new Error(t('The signed-in account must be a destination admin with Add members permission.'));
   }
   await store.bindRun(db, {
     destination: String(destination.id), actor: actorId,
@@ -165,15 +175,16 @@ async function prepareGroups() {
   for (const reference of config.sources) {
     const source = await client.getEntity(reference);
     if (!(source instanceof Api.Channel) || !source.megagroup || !source.username) {
-      throw new Error(`${reference} is not a public Telegram supergroup.`);
+      throw new Error(`${reference} ${t('is not a public Telegram supergroup.')}`);
     }
-    if (String(source.id) === String(destination.id)) throw new Error('Destination cannot also be a source.');
+    if (String(source.id) === String(destination.id)) throw new Error(t('Destination cannot also be a source.'));
     sources.set(String(source.id), source);
     await store.upsertSource(db, {
       destination: String(destination.id), source: String(source.id),
       handle: '@' + source.username, title: source.title || String(source.id),
     });
   }
+  await store.reconcileSources(db, String(destination.id), sources.keys());
 }
 
 async function participantPage(entity, offset) {
@@ -214,7 +225,7 @@ async function indexDestination(refresh = false) {
     if (!page.rawCount) break;
   }
   await store.markDestinationIndexed(db, id);
-  progress(`${total} existing destination members indexed.`);
+  progress(`${total} ${t('Existing destination members indexed.')}`);
 }
 
 async function scanSources() {
@@ -223,7 +234,7 @@ async function scanSources() {
   for (const [sourceId, source] of sources) {
     let row = await store.getSource(db, String(destination.id), sourceId);
     if (row.completed) {
-      progress(`@${source.username}: already scanned.`);
+      progress(`@${source.username}: ${t('Source already scanned.')}`);
       continue;
     }
     if (source.left) await client.invoke(new Api.channels.JoinChannel({ channel: source }));
@@ -234,7 +245,7 @@ async function scanSources() {
       const completed = page.rawCount === 0;
       await store.saveParticipantPage(db, String(destination.id), sourceId, page.users, nextOffset, completed);
       offset = nextOffset;
-      progress(`@${source.username}: ${offset} records read.`);
+      progress(`${t('Reading source members')} @${source.username}: ${offset}`);
       if (completed) break;
     }
   }
@@ -243,39 +254,38 @@ async function scanSources() {
 const sleep = (seconds) => new Promise(resolve => setTimeout(resolve, seconds * 1000));
 
 async function waitBeforeInvitation() {
-  const id = String(destination.id);
-  const resumeAt = await store.notBefore(db, id);
+  const resumeAt = await store.notBefore(db, actorId);
   const delay = Math.max(0, resumeAt - Math.floor(Date.now() / 1000));
   if (!delay) return false;
   const config = configFromForm();
   if (delay > Math.max(300, config.delay + 15)) {
-    progress(`Paused by Telegram until ${new Date(resumeAt * 1000).toLocaleString()}.`);
+    progress(`${t('Paused by Telegram. Resume when the shown time arrives.')} ${new Date(resumeAt * 1000).toLocaleString()}`);
     return true;
   }
-  progress(`Waiting ${delay} seconds before the next invitation.`);
+  progress(`${t('Waiting for the Telegram rate limit.')} ${delay}s`);
   await sleep(delay);
-  await store.setNotBefore(db, id, 0);
+  await store.setNotBefore(db, actorId, 0);
   return false;
 }
 
 async function addPending() {
   await indexDestination(true);
-  if (await waitBeforeInvitation()) return;
+  if (await waitBeforeInvitation()) return 'paused';
   const config = configFromForm();
   const destinationId = String(destination.id);
-  const used = await store.attemptsToday(db, destinationId);
+  const used = await store.attemptsToday(db, actorId);
   const allowance = Math.max(0, config.daily - used);
   const count = Math.min(config.limit, allowance);
   if (!count) {
-    progress(`Daily limit reached: ${config.daily} attempts in the last 24 hours.`);
-    return;
+    progress(`${t('Daily attempt limit reached in the last 24 hours.')} ${config.daily}`);
+    return 'limited';
   }
   const pending = await store.pending(db, destinationId, count);
   if (!pending.length) {
-    progress('No pending members to add.');
-    return;
+    progress(t('No pending members to add.'));
+    return 'empty';
   }
-  if (!window.confirm(`Attempt to add ${pending.length} people to ${destination.title}? Telegram will skip people whose privacy or account settings do not permit it.`)) return;
+  if (!window.confirm(t('Attempt to add the pending members to this destination? Telegram will skip people whose privacy or account settings do not permit it.'))) return 'cancelled';
   const { Api } = await library();
   for (let index = 0; index < pending.length; index++) {
     const member = pending[index];
@@ -287,40 +297,42 @@ async function addPending() {
       }));
       const missing = missingInviteeStatus(result, member.userId);
       const status = missing || 'added';
-      await store.recordAttempt(db, destinationId, member.userId, status, status === 'added' ? null : 'Telegram did not directly add this user');
-      progress(`${index + 1}/${pending.length}: ${member.userId} — ${status}`);
+      await store.recordAttempt(db, destinationId, member.userId, status, status === 'added' ? null : t('Telegram did not directly add this user'));
+      progress(`${index + 1}/${pending.length}: ${member.userId} — ${statusLabel(status)}`);
     } catch (error) {
       const outcome = classifyError(error);
       await store.recordAttempt(db, destinationId, member.userId, outcome.status, String(error.errorMessage || error.message).slice(0, 300));
-      progress(`${index + 1}/${pending.length}: ${member.userId} — ${outcome.status}`);
-      if (outcome.destinationError) throw new Error('Destination or operator account cannot add members right now.');
+      progress(`${index + 1}/${pending.length}: ${member.userId} — ${statusLabel(outcome.status)}`);
+      if (outcome.destinationError) throw new Error(t('Destination or operator account cannot add members right now.'));
       if (outcome.stop) {
         const resumeAt = Math.floor(Date.now() / 1000) + outcome.waitSeconds;
-        await store.setNotBefore(db, destinationId, resumeAt);
+        await store.setNotBefore(db, actorId, resumeAt);
         if (outcome.waitSeconds > 300) {
-          progress(`Paused until ${new Date(resumeAt * 1000).toLocaleString()}.`);
-          return;
+          progress(`${t('Paused by Telegram. Resume when the shown time arrives.')} ${new Date(resumeAt * 1000).toLocaleString()}`);
+          return 'paused';
         }
         await sleep(outcome.waitSeconds);
-        await store.setNotBefore(db, destinationId, 0);
+        await store.setNotBefore(db, actorId, 0);
       }
     }
     const delay = config.delay + Math.random() * 15;
-    await store.setNotBefore(db, destinationId, Math.floor(Date.now() / 1000 + delay));
+    await store.setNotBefore(db, actorId, Math.floor(Date.now() / 1000 + delay));
     if (index + 1 < pending.length) {
       await sleep(delay);
-      await store.setNotBefore(db, destinationId, 0);
+      await store.setNotBefore(db, actorId, 0);
     }
   }
+  return 'completed';
 }
 
-async function render() {
+async function render(destinationId = destination ? String(destination.id) : null) {
   if (!db) return;
   const runs = await store.listRuns(db);
-  const run = runs[0];
+  const run = destinationId ? runs.find(item => item.destination === destinationId) : runs[0];
   if (!run) {
     $('tg-export').disabled = true;
     $('tg-add').disabled = true;
+    $('tg-retry').disabled = true;
     return;
   }
   const counts = await store.counts(db, run.destination);
@@ -334,6 +346,7 @@ async function render() {
   $('tg-skipped').textContent = skipped.toLocaleString();
   $('tg-export').disabled = discovered === 0;
   $('tg-add').disabled = busy || pending === 0;
+  $('tg-retry').disabled = busy || !(counts.failed > 0);
   const events = await store.recentEvents(db, run.destination, 30);
   const list = $('tg-outcomes');
   list.replaceChildren();
@@ -341,7 +354,7 @@ async function render() {
     const row = document.createElement('div');
     row.className = 'row';
     const text = document.createElement('p');
-    text.textContent = `${event.userId} — ${event.status} · ${new Date(event.time).toLocaleString()}`;
+    text.textContent = `${event.userId} — ${statusLabel(event.status)} · ${new Date(event.time).toLocaleString()}`;
     row.append(text);
     list.append(row);
   }
@@ -352,6 +365,7 @@ async function run(action) {
   busy = true;
   $('tg-scan').disabled = true;
   $('tg-add').disabled = true;
+  $('tg-retry').disabled = true;
   try {
     const locked = () => (async () => {
       db = await store.openStore();
@@ -359,16 +373,17 @@ async function run(action) {
       await prepareGroups();
       await store.recoverAdding(db, String(destination.id));
       await scanSources();
-      if (action === 'add') await addPending();
-      await render();
-      progress(action === 'add' ? 'Invitation run finished.' : 'Member scan finished.');
+      const outcome = action === 'add' ? await addPending() : 'scanned';
+      await render(String(destination.id));
+      if (outcome === 'scanned') progress(t('Member scan finished.'));
+      if (outcome === 'completed') progress(t('Invitation run finished.'));
     })();
     if (navigator.locks?.request) await navigator.locks.request(RUN_LOCK, { mode: 'exclusive' }, locked);
     else await locked();
   } catch (error) {
     console.error(error);
-    progress(error.message || 'Telegram operation failed.');
-    notify(error.message || 'Telegram operation failed.');
+    progress(t(error.message || 'Telegram operation failed.'));
+    notify(t(error.message || 'Telegram operation failed.'));
   } finally {
     busy = false;
     $('tg-scan').disabled = false;
@@ -377,12 +392,16 @@ async function run(action) {
 }
 
 async function reset() {
-  if (!window.confirm('Forget the Telegram login, API credentials and all saved member outcomes in this browser?')) return;
+  if (!window.confirm(t('Forget the Telegram login, API credentials and all saved member outcomes in this browser?'))) return;
   try {
     if (client) await client.logOut();
   } catch {
     // Local data is still removed if Telegram cannot be reached.
   }
+  client = undefined;
+  clientIdentity = '';
+  actorId = undefined;
+  destination = undefined;
   localStorage.removeItem(CREDENTIALS_KEY);
   for (const key of Object.keys(localStorage)) {
     if (key.startsWith(SESSION_NAME)) localStorage.removeItem(key);
@@ -393,16 +412,25 @@ async function reset() {
 }
 
 export function initConsolidator() {
+  translateConsolidatorPage();
   loadConfig();
   $('consolidator-form').addEventListener('submit', (event) => {
     event.preventDefault();
     run('scan');
   });
   $('tg-add').addEventListener('click', () => run('add'));
+  $('tg-retry').addEventListener('click', async () => {
+    const runs = await store.listRuns(db);
+    const destinationId = destination ? String(destination.id) : runs[0]?.destination;
+    if (destinationId) await store.retryFailed(db, destinationId);
+    run('add');
+  });
   $('tg-reset').addEventListener('click', reset);
   $('tg-export').addEventListener('click', async () => {
     if (!db) return;
-    const [run] = await store.listRuns(db);
+    const runs = await store.listRuns(db);
+    const destinationId = destination ? String(destination.id) : null;
+    const run = destinationId ? runs.find(item => item.destination === destinationId) : runs[0];
     if (!run) return;
     const members = await store.allMembers(db, run.destination);
     const blob = new Blob([buildCsv(members)], { type: 'text/csv;charset=utf-8' });
