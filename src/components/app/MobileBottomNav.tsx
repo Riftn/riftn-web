@@ -5,7 +5,7 @@ import Film from "@/components/ui/cut-icons/editor";
 import Wand2 from "@/components/ui/cut-icons/prompt";
 import Zap from "@/components/ui/cut-icons/superpowers";
 import { useTranslation as _useCopy } from 'react-i18next';
-import React, { Suspense, useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import React, { Suspense, lazy, useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { StageNavChip } from './spaces/StageNavChip';
 import { useStage } from '@/contexts/StageContext';
 import { useScrollDirection } from '@/hooks/use-scroll-direction';
@@ -39,7 +39,9 @@ import MessageEnvelope from "@/components/ui/cut-icons/message-envelope";
 import { MessagesNavGlyph } from '@/components/app/navigation/MessagesNavGlyph';
 import Plus from "@/components/ui/cut-icons/add";
 import Camera from "@/components/ui/cut-icons/camera";
-import { useNavCentre } from "@/lib/nav-bar-style";
+import { useNavBarColour, useNavCentre } from "@/lib/nav-bar-style";
+// "My badge colour" only: reads your badge tier, so it loads when picked.
+const NavBadgeTint = lazy(() => import("@/components/app/NavBadgeTint"));
 import "@/styles/nav-gold.css";
 import User from "@/components/ui/cut-icons/profile";
 import Search from "@/components/ui/cut-icons/search";
@@ -190,6 +192,7 @@ export function MobileBottomNav() {
   const { isAuthenticated } = useAuth();
   const { t } = useTranslation();
   const navCentre = useNavCentre();
+  const navColour = useNavBarColour();
   const { currentSpace, isConnected, isModalOpen } = useStage();
   const hasStageChip = !!currentSpace && isConnected && !isModalOpen && !isKidsModeLocked();
   // Subscribed, not just read: `kidsNav` below calls `isKidsModeLocked()`
@@ -511,6 +514,7 @@ export function MobileBottomNav() {
         </nav>
       </div>
 
+      {navColour === 'badge' && <Suspense fallback={null}><NavBadgeTint /></Suspense>}
       {postModalMounted && (
         <Suspense fallback={null}>
           <PostModal isOpen={isPostModalOpen} onClose={() => setIsPostModalOpen(false)} initialLiveMode={postLiveMode} />
