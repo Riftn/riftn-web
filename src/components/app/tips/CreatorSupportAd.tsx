@@ -53,7 +53,7 @@ export default function CreatorSupportAd({ postId, walletAddress }: { postId: st
       setWatched(Number(data.watchedSeconds || 0));
       if (data.credited) {
         video.pause(); setCredited(true);
-        setMessage(_copy("copy.fd906176f232", { defaultValue: "${{value1}} added to the creator's ad revenue. token settlement is pending.", value1: Number(data.creatorShareUsd).toFixed(4) }));
+        setMessage(_copy("copy.0c5b20e1786a", { defaultValue: "${{value1}} added to the creator's ad revenue.", value1: Number(data.creatorShareUsd).toFixed(4) }));
       }
     } catch (error) { p.sent = Math.max(0, p.sent - 4); video.pause(); setMessage(error instanceof Error ? error.message : _copy("copy.a67ad8f41fb6", { defaultValue: "Could not record support." })); }
     finally { p.pending = false; }
