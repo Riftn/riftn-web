@@ -17,6 +17,8 @@ import { Loader2, ImageIcon, HandCoins } from "lucide-react";
 import Wallet from "@/components/ui/cut-icons/wallet";
 
 import X from "@/components/ui/cut-icons/close";
+import ChevronRight from "@/components/ui/cut-icons/next";
+import { ThemedIcon } from "@/components/app/war/WarHudIcon";
 
 import { Button } from '@/components/ui/button';
 import { AppState } from '@/components/app/AppState';
@@ -155,6 +157,20 @@ export function PortfolioTab() {
       )}
 
       <SettlementRail />
+
+      {/* Every share of post earnings paid for the fractions held here. */}
+      <button
+        type="button"
+        onClick={() => navigate('/app/fraction-earnings')}
+        className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3 text-left motion-safe:transition-transform motion-safe:active:scale-[0.98] [@media(hover:hover)]:hover:border-white/20"
+      >
+        <ThemedIcon icon="fractions" alt="" className="h-7 w-7 shrink-0 object-contain" />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-medium text-white">{t('fractionEarnings.title', { defaultValue: 'Fraction earnings' })}</span>
+          <span className="block truncate text-xs text-white/50">{t('fractionEarnings.portfolioHint', { defaultValue: 'Every share of post earnings paid to you' })}</span>
+        </span>
+        <ChevronRight className="h-4 w-4 shrink-0 text-white/40" />
+      </button>
 
       {/* Holdings */}
       <section className="space-y-3">

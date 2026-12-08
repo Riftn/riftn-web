@@ -102,6 +102,7 @@ const sectionDefs: GuideSectionDef[] = [
   { id: "post-info", icon: BookOpen, screenshot: screenshotHomeFeed, steps: 6, tips: 3 },
   { id: "buying-fractions", icon: ShoppingCart, screenshot: screenshotHomeFeed, steps: 7, tips: 3 },
   { id: "selling-fractions", icon: Landmark, screenshot: screenshotHomeFeed, steps: 7, tips: 3 },
+  { id: "fraction-ownership", icon: BookOpen, steps: 9, tips: 4 },
   { id: "minting-posts", icon: PenSquare, screenshot: screenshotHomeFeed, steps: 6, tips: 4 },
   { id: "glossary", icon: BookOpen, steps: 4, tips: 2 },
 ];
@@ -335,6 +336,14 @@ const GuidePage: React.FC = () => {
 
     return () => observer.disconnect();
   }, [filteredSections]);
+
+  // A link such as /guide#fraction-ownership opens on that section.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!id || !sectionDefs.some(d => d.id === id)) return;
+    const timer = window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: "start" }), 150);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
