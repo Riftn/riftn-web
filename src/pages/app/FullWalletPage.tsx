@@ -436,7 +436,7 @@ export default function FullWalletPage() {
 
       <div className="!mt-0 space-y-4 pt-4">
       {/* Wallet controls share one inset, with space between each section. */}
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+      <div className={cn('grid grid-cols-3 gap-2', appTokensOn ? 'sm:grid-cols-5' : 'sm:grid-cols-6')}>
         <Button variant="glass" className="flex-col h-auto px-2 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => setReceiveDialogOpen(true)}>
           <ArrowDownToLine className="w-5 h-5" />
           <span className="max-w-full truncate text-xs">{t('wallet.receive')}</span>
@@ -457,10 +457,12 @@ export default function FullWalletPage() {
           <Lock className="w-5 h-5" />
           <span className="max-w-full truncate text-xs">{t('wallet.stake')}</span>
         </Button>
-        <Button variant="glass" className="flex-col h-auto px-2 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => navigate('/app/bridge')}>
-          <ArrowDownUp className="w-5 h-5" />
-          <span className="max-w-full truncate text-xs">{_copy("copy.3892e10346fd", { defaultValue: "Bridge" })}</span>
-        </Button>
+        {!appTokensOn && (
+          <Button variant="glass" className="flex-col h-auto px-2 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => navigate('/app/bridge')}>
+            <ArrowDownUp className="w-5 h-5" />
+            <span className="max-w-full truncate text-xs">{_copy("copy.3892e10346fd", { defaultValue: "Bridge" })}</span>
+          </Button>
+        )}
         <Button variant="glass" className="flex-col h-auto px-2 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => setTradeOpen(true)}>
           <ChartNoAxesColumn className="w-5 h-5" />
           <span className="max-w-full truncate text-xs">{t('wallet.trade')}</span>

@@ -1,4 +1,3 @@
-import ArrowLeftRight from "@/components/ui/cut-icons/bridge";
 import GlossaryIcon from "@/components/ui/cut-icons/glossary";
 import Mic from "@/components/ui/cut-icons/mic";
 import Bot from "@/components/ui/cut-icons/agents";
@@ -391,7 +390,6 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   Music: ['audio', 'songs', 'song', 'tracks', 'listen', 'radio', 'playlist', 'spotify'],
   'Live TV': ['tv', 'television', 'streams', 'streaming', 'live', 'broadcast', 'channels', 'watch live', 'iptv', 'news channels', 'sports', 'canli tv', 'televizyon', 'tv en vivo', 'television en vivo', 'tv en direct', 'fernsehen', 'tv ao vivo', 'televisao', 'televisie', 'diretta tv', 'телевидение', 'тв', 'تلفزيون'],
   'Buy Tokens': ['buy tokens', 'buy dhb', 'buy rift', 'purchase', 'top up', 'card', 'fiat', 'on ramp', 'credit card', 'apple pay'],
-  Bridge: ['cross chain', 'swap chain', 'transfer chain', 'move tokens', 'bnb', 'base', 'chains'],
   'Top 100': ['top 100', 'cryptos', 'cryptocurrencies', 'coins', 'market cap', 'prices', 'tickers'],
   'AI Agents': ['agents', 'ai agents', 'bots', 'automation', 'personas', 'autopilot'],
   Advertising: ['ads', 'ad', 'adverts', 'advertising', 'campaign', 'promote', 'boost post', 'sponsor', 'marketing', 'business'],
@@ -491,7 +489,6 @@ export const SEARCH_ONLY_ITEMS: readonly NavItem[] = [
   { icon: Film, label: "Shorts", path: '/shorts' },
   { icon: Music2, label: "Music", path: '/music' },
   { icon: Coins, label: "Buy Tokens", path: '/app/buy' },
-  { icon: ArrowLeftRight, label: "Bridge", path: '/app/bridge' },
   { icon: ListOrdered, label: "Top 100", path: '/app/top-100' },
   { icon: Bot, label: "AI Agents", path: '/app/agents' },
   { icon: History, label: "My Bounties", path: '/work/history' },

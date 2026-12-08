@@ -37,6 +37,8 @@ import { SEOHead } from '@/components/SEOHead';
 import { IslandAction, PageBody, PageIsland } from '@/components/app/page-kit/PageKit';
 import { invalidateSelfBadgeBalance } from '@/hooks/use-self-badge-balance';
 import { formatBridgeAmount } from '@/lib/bridge-amount';
+import { Navigate } from 'react-router-dom';
+import { useAppTokensConfig } from '@/hooks/use-app-tokens';
 
 const BRIDGE_ADDRESS = '0x11D79aE9a0F8a8f9Fcf5BE71e403ed203EC2394d';
 
@@ -74,7 +76,19 @@ function StatCard({ label, value, subtitle, delay = 0, loading = false }: { labe
   );
 }
 
+/**
+ * Tokens live in one in-app balance while app tokens are on, so there is no
+ * Base or BNB Chain balance to show or move: the page sends people to the
+ * wallet instead.
+ */
 export default function BridgePage() {
+  const config = useAppTokensConfig();
+  if (config.data?.enabled) return <Navigate to="/app/wallet" replace />;
+  if (config.isPending) return null;
+  return <ChainBridgePage />;
+}
+
+function ChainBridgePage() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
