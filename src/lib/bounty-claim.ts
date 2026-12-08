@@ -1,5 +1,6 @@
 import { Contract, Interface, JsonRpcProvider } from 'ethers';
 import { apiCall } from '@/lib/api/dehub/core';
+import { getAppBountyStatus, type AppBountyStatus } from '@/lib/api/dehub/app-tokens';
 import { getNFTInfo } from '@/lib/api/dehub/feed';
 import { writeContractAA } from '@/lib/contracts/aa-utils';
 import { getChainConfig } from '@/lib/contracts/dhb-token';
@@ -16,6 +17,8 @@ export interface BountySignature {
 }
 export interface BountyEligibility {
   error?: boolean | string;
+  /** A bounty held from the poster's app balance: paid out on its own, nothing to claim. */
+  auto?: AppBountyStatus;
   result?: {
     viewer?: BountySignature;
     commentor?: BountySignature;
@@ -26,6 +29,7 @@ export interface BountyEligibility {
 
 export async function getBountyEligibility(tokenId: string, authenticated = true): Promise<BountyEligibility> {
   const post = await getNFTInfo(tokenId);
+  if ((post as any)?.streamInfo?.addBountyPaidWith === 'app') return { auto: await getAppBountyStatus(tokenId, authenticated) };
   const config = getChainConfig((post.chainId || 56) as ChainId);
   const provider = new JsonRpcProvider(config.rpcUrl, config.chainId, { staticNetwork: true });
   try {

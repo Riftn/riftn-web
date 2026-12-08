@@ -5,7 +5,7 @@ import { draftIdentity } from '@/hooks/use-surface-draft';
 import { useAccountDraftKey } from '@/hooks/use-draft-state';
 import { readCurrentDraft, readDraft, writeDraft, clearDraft, flushDrafts } from '@/lib/draft-cache';
 import { beginPostLanding, preparePostLanding } from '@/lib/post-landing';
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { useState, useRef, useCallback, useEffect, useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18next from 'i18next';
 import { useNavigate } from 'react-router-dom';
@@ -14,6 +14,9 @@ import { ownKeyHeaders } from '@/lib/api/dehub/own-key-headers';
 import type { Json } from '@/integrations/supabase/types';
 import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import { toast } from 'sonner';
+import { QueryClientContext } from '@tanstack/react-query';
+import { APP_TOKENS_QUERY_KEY, useAppTokensConfig } from '@/hooks/use-app-tokens';
+import { fundBountyWithAppTokens, getMyAppTokens } from '@/lib/api/dehub/app-tokens';
 import { saveRemixSettings, type RemixPolicy } from '@/lib/remix-links';
 import { buyTokensLabel, dhbText } from '@/lib/dhb-toast';
 import { createLogger } from '@/lib/logger';
@@ -353,6 +356,8 @@ export function usePostForm(
   const playlistUpload = draftScope.startsWith('post:playlist:');
   const navigate = useNavigate();
   const { t } = useTranslation();
+  // Read from context so the hook still renders where no query client is mounted.
+  const queryClient = useContext(QueryClientContext);
   const { addOptimisticPost } = useOptimisticPosts();
   const { user, connectionSource, refreshSession, openLoginModal, requestWalletUnlock } = useAuth();
   // The creator's own plans are what a subscriber-gated post is gated on.
@@ -552,7 +557,11 @@ export function usePostForm(
    * goes on-chain cannot carry one. Rather than let the two settings contradict
    * each other, bounty wins and the mint row goes read-only.
    */
-  const mintRequired = isWatch2Earn;
+  // With app tokens on, the bounty is held from the in-app balance instead,
+  // so the post no longer has to go on chain to carry one.
+  const appTokensOn = useAppTokensConfig().data?.enabled === true;
+  const appBounty = appTokensOn && isWatch2Earn && !isSolanaChain(chainId);
+  const mintRequired = isWatch2Earn && !appBounty;
   const effectiveShouldMint = shouldMint || mintRequired;
 
   /**
@@ -1832,7 +1841,23 @@ export function usePostForm(
       // The bounty is locked through the mint transaction, so the tokens have
       // to be there before anything is uploaded — a post that advertises a
       // bounty with nothing behind it is worse than a post that never went out.
-      if (access.bounty) {
+      if (access.bounty && appBounty) {
+        // Held from the in-app balance once the post exists; check it first so
+        // nothing uploads for a bounty that cannot be paid.
+        const needed = access.bounty.amount * (access.bounty.viewers + access.bounty.commenters);
+        try {
+          const mine = await getMyAppTokens();
+          if (Number(mine.balance) < Number(needed.toPrecision(15))) {
+            toast.error(t('appTokens.errorInsufficient'));
+            setIsPosting(false);
+            return;
+          }
+        } catch {
+          toast.error(t('nearBuy.balanceUnknown'));
+          setIsPosting(false);
+          return;
+        }
+      } else if (access.bounty) {
         try {
           await checkBountyBalance(
             minterAddress, chainId as import('@/components/app/ChainSelector').ChainId,
@@ -2317,6 +2342,19 @@ export function usePostForm(
         throw new Error('Invalid response from backend - missing token ID');
       }
       onPosted?.(String(mintResponse.createdTokenId));
+      // Hold the bounty from the in-app balance. The server reads the reward
+      // and the number of people from the post, and switches the bounty off
+      // on the post if it can't be paid, so a failure here keeps the post.
+      if (hasBounty && appBounty) {
+        try {
+          await fundBountyWithAppTokens(String(mintResponse.createdTokenId));
+          void queryClient?.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
+        } catch (error: any) {
+          toast.error(error?.errorCode === 'INSUFFICIENT'
+            ? _copy("appTokens.bountyShort", { defaultValue: "Posted without the bounty: not enough RIFT in your balance." })
+            : _copy("appTokens.bountyFailed", { defaultValue: "Posted, but the bounty could not be added." }));
+        }
+      }
       // A Supabase row of its own, so it cannot ride on the mint. Reported, not thrown: the post is up.
       if (stitchPolicy && postType === 'video' && !mintResponse.duplicate) {
         void saveRemixSettings({ tokenId: String(mintResponse.createdTokenId), allowStitch: stitchPolicy }).catch(() => {
@@ -2533,7 +2571,7 @@ export function usePostForm(
             return { hash: solResult.signature };
           }
 
-          if (hasBounty) {
+          if (hasBounty && !appBounty) {
             toast.loading(_copy("copy.8088b64eba1a", { defaultValue: "Approving tokens" }), { id: 'mint-progress', duration: Infinity });
 
             return {
@@ -3078,7 +3116,7 @@ export function usePostForm(
     hasVideo, hasImage, hasAudio, isPosting, resetForm, onClose, navigate, addOptimisticPost, user,
     showTitle, titleText, connectionSource, poll, pollIsValid, quiz, quizIsValid, photoTags, chainId,
     refreshSession, openLoginModal, requestWalletUnlock,
-    effectiveShouldMint, mintFee, isMature, isForKids,
+    effectiveShouldMint, appBounty, queryClient, t, mintFee, isMature, isForKids,
     selectedCategory, shopLinks, shopListingIds, myPlanIds,
     postQuota?.outstandingDhb, refreshPostQuota, onLiveStreamReady,
     isQuoting, quotedPost, playlistUpload, onPosted, contentWarning, hideAssetCards, hiddenLinkPreviews, postLayout, comicBorder, quotePolicy, replyPolicy, visibility, stitchPolicy,

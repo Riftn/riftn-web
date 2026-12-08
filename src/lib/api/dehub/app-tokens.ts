@@ -111,6 +111,28 @@ export function payPpvWithAppTokens(tokenId: string): Promise<{
   return apiCall('/api/app-tokens/ppv', { method: 'POST', body: { tokenId }, requiresAuth: true });
 }
 
+/**
+ * Hold a post's bounty from the app balance. The server reads the reward and
+ * the number of viewers and commenters from the post and charges once.
+ */
+export function fundBountyWithAppTokens(tokenId: string): Promise<{
+  ok: true; tokenId: number; already: boolean; perPerson: string; viewers: number; commenters: number; amount: string; balance: string;
+}> {
+  return apiCall('/api/app-tokens/bounty', { method: 'POST', body: { tokenId }, requiresAuth: true });
+}
+
+export interface AppBountySlot { seats: number; paid: number; mine: boolean }
+export interface AppBountyStatus {
+  tokenId: number; perPerson: number; endsAt: string; ended: boolean; viewer: AppBountySlot; commentor: AppBountySlot;
+}
+
+/** How much of a post's in-app bounty is paid out, and whether the signed-in person got theirs. */
+export function getAppBountyStatus(tokenId: string, signedIn: boolean): Promise<AppBountyStatus> {
+  return signedIn
+    ? apiCall(`/api/app-tokens/bounty/${encodeURIComponent(tokenId)}/me`, { requiresAuth: true })
+    : apiCall(`/api/app-tokens/bounty/${encodeURIComponent(tokenId)}`);
+}
+
 /** A DHB number as the exact decimal string the server reads (up to 6 decimals). */
 export function toTokenAmount(value: number): string {
   return (Math.floor(value * 1e6) / 1e6).toFixed(6).replace(/\.?0+$/, '');
