@@ -17,10 +17,7 @@ const Games = () => {
 
       <div className="space-y-8">
         <div className="bg-card/50 rounded-lg p-6 border border-border">
-          <p className="text-foreground/90 mb-4">{t('games.intro1')}</p>
-          <p className="text-foreground/90 mb-4">{t('games.intro2')}</p>
-          <p className="text-foreground/90">{t('games.intro3')}</p>
-          <p className="text-foreground/90 mt-4 font-semibold">{t('games.intro4')}</p>
+          <p className="text-foreground/90">{t('games.intro1')}</p>
         </div>
 
         <Tabs defaultValue="upcoming" className="w-full">
@@ -95,7 +92,7 @@ const Games = () => {
             <div className="bg-card/50 rounded-lg p-6 border border-border">
               <h3 className="text-2xl font-semibold text-foreground mb-6">{t('games.featuresTitle')}</h3>
               <div className="space-y-4">
-                {[t('games.feature1'), t('games.feature2'), t('games.feature3'), t('games.feature4')].map((feature, i) => (
+                {[t('games.feature2'), t('games.feature3')].map((feature, i) => (
                   <div key={i} className="flex items-start space-x-3">
                     <div className="w-2 h-2 bg-primary rounded-full mt-2"></div>
                     <p className="text-foreground/90">{feature}</p>
