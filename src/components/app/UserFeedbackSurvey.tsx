@@ -99,18 +99,24 @@ const QUESTIONS: SurveyQuestion[] = [
 ];
 
 export function UserFeedbackSurvey() {
-  const { t: _copy } = _useCopy();
   const { walletAddress, isAuthenticated } = useAuth();
+  if (!isAuthenticated || !walletAddress) return null;
+  const wallet = walletAddress.toLowerCase();
+  return <WalletSurvey key={wallet} walletAddress={wallet} />;
+}
+
+function WalletSurvey({ walletAddress }: { walletAddress: string }) {
+  const { t: _copy } = _useCopy();
+  const dismissedKey = [SURVEY_DISMISSED_KEY, walletAddress].join(':');
   const [show, setShow] = useState(false);
   const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useSurfaceDraft<Record<string, string>>("src/components/app/UserFeedbackSurvey.tsx:answers", {});
+  const [answers, setAnswers] = useSurfaceDraft<Record<string, string>>("src/components/app/UserFeedbackSurvey.tsx:answers", {}, dismissedKey);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!isAuthenticated || !walletAddress) return;
 
     // Quick local check first
-    const completed = localStorage.getItem(SURVEY_DISMISSED_KEY);
+    const completed = localStorage.getItem(dismissedKey);
     if (completed) return;
 
     const isNewAccount = sessionStorage.getItem('dehub_is_new_account');
@@ -137,7 +143,7 @@ export function UserFeedbackSurvey() {
         if (cancelled) return;
         if (count && count > 0) {
           // Already submitted — persist locally so we never check again
-          localStorage.setItem(SURVEY_DISMISSED_KEY, 'true');
+          localStorage.setItem(dismissedKey, 'true');
           return;
         }
         // Small delay so login flow completes first
@@ -147,7 +153,7 @@ export function UserFeedbackSurvey() {
       }
     })();
     return () => { cancelled = true; };
-  }, [isAuthenticated, walletAddress]);
+  }, [dismissedKey, walletAddress]);
 
   const currentQuestion = QUESTIONS[step];
   const isLastStep = step === QUESTIONS.length - 1;
@@ -176,15 +182,18 @@ export function UserFeedbackSurvey() {
       // round-1 columns are left alone rather than reused: a column called
       // `signup_experience` holding an answer to a differently worded question
       // is how a dataset quietly stops meaning anything.
-      const { error } = await supabase.from('user_feedback_surveys').insert({
-        wallet_address: walletAddress.toLowerCase(),
-        survey_version: SURVEY_VERSION,
-        answers,
-      });
+      const { error } = await withWalletHeader(
+        supabase.from('user_feedback_surveys').insert({
+          wallet_address: walletAddress,
+          survey_version: SURVEY_VERSION,
+          answers,
+        }),
+        walletAddress,
+      );
 
       if (error) throw error;
 
-      localStorage.setItem(SURVEY_DISMISSED_KEY, 'true');
+      localStorage.setItem(dismissedKey, 'true');
       toast.success(_copy("copy.f2082eaee365", { defaultValue: "Thanks for your feedback!" }));
       setShow(false);
     } catch (err) {
@@ -196,7 +205,7 @@ export function UserFeedbackSurvey() {
   };
 
   const handleDismiss = () => {
-    localStorage.setItem(SURVEY_DISMISSED_KEY, 'true');
+    localStorage.setItem(dismissedKey, 'true');
     setShow(false);
   };
 
