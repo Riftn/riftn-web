@@ -1,44 +1,47 @@
+// Relayboard — the dashboard behind dehub.io/bots.
+//
+// Two modes, one page. With no Riftn session in localStorage it is the demo it
+// has always been: sample subscribers, campaigns in localStorage, sends
+// simulated in the browser. With a session it talks to the telegram-broadcast
+// edge function, which owns the bot token, the subscriber list and the actual
+// sending. Nothing secret ever reaches this file.
+
 const byId = (id) => document.getElementById(id)
 const reviewer = byId('review')
 const form = byId('compose')
 const body = byId('body')
 const sendTime = byId('run-at')
 const schedule = byId('schedule')
+
+const API_URL = 'https://aigxuutjaqsywioxjefr.supabase.co/functions/v1/telegram-broadcast'
+const SESSION_KEY = 'dehub_token'
+const UNSUBSCRIBE = '\n\nSend /stop to unsubscribe.'
+
 const statuses = {
   pending: 'queued', sending: 'sending', sent: 'delivered', skipped: 'skipped',
   blocked: 'blocked', failed: 'failed', unknown: 'unconfirmed', cancelled: 'cancelled'
 }
 const number = new Intl.NumberFormat()
 const date = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
-const formatDate = (epoch) => date.format(epoch * 1000)
+const formatDate = (epoch) => (epoch ? date.format(epoch * 1000) : '—')
+
 let state
+let mode = 'demo'
 let draft
 let timer
 let refreshing = false
-let fingerprint = ''
+let lastError = ''
 
-function append(parent, type, text, className) {
-  const node = document.createElement(type)
-  node.textContent = text
-  if (className) node.className = className
-  parent.append(node)
-  return node
-}
-
-function notify(message) {
-  byId('status').textContent = message
-  clearTimeout(timer)
-  timer = setTimeout(() => { byId('status').textContent = '' }, 6500)
-}
+// ─── Demo mode ──────────────────────────────────────────────────────────────
 
 const storageKey = 'dehub-relayboard-demo-v1'
-const maxMessage = 4096 - '\n\nSend /stop to unsubscribe.'.length
+const maxMessage = 4096 - UNSUBSCRIBE.length
 const startedAt = Math.floor(Date.now() / 1000)
-const subscribers = [
-  { name: 'Alex Morgan', state: 'active', changed: startedAt },
-  { name: 'Sam Rivera', state: 'active', changed: startedAt },
-  { name: 'Jamie Chen', state: 'active', changed: startedAt },
-  { name: 'Taylor Brooks', state: 'stopped', changed: startedAt },
+const demoSubscribers = [
+  { name: 'Alex Morgan', state: 'active', reachable: true, changed: startedAt },
+  { name: 'Sam Rivera', state: 'active', reachable: true, changed: startedAt },
+  { name: 'Jamie Chen', state: 'active', reachable: true, changed: startedAt },
+  { name: 'Taylor Brooks', state: 'stopped', reachable: false, changed: startedAt },
 ]
 let memoryCampaigns = null
 
@@ -61,7 +64,7 @@ function saveCampaigns(campaigns) {
   }
 }
 
-function snapshot() {
+function demoState() {
   const campaigns = loadCampaigns()
   const now = Math.floor(Date.now() / 1000)
   let changed = false
@@ -77,8 +80,11 @@ function snapshot() {
   }
   if (changed) saveCampaigns(campaigns)
   return {
-    subscribers, totals: { active: 3, stopped: 1 }, campaigns, sentCount, pendingCount,
-    demo: true, bot: 'broadcast_demo_bot', health: 'Demo mode', maxMessage,
+    subscribers: demoSubscribers,
+    totals: { active: 3, stopped: 1, reachable: 3, captured: 0, blocked: 0 },
+    campaigns, sentCount, pendingCount, groups: [],
+    demo: true, connected: false, owner: true,
+    bot: 'broadcast_demo_bot', health: 'Demo mode', maxMessage,
   }
 }
 
@@ -107,6 +113,81 @@ function cancelDemoBroadcast(id) {
   saveCampaigns(campaigns)
 }
 
+// ─── Live mode ──────────────────────────────────────────────────────────────
+
+function sessionToken() {
+  try {
+    return localStorage.getItem(SESSION_KEY) || ''
+  } catch {
+    return ''
+  }
+}
+
+async function callApi(payload) {
+  const token = sessionToken()
+  if (!token) throw new Error('Sign in to Riftn to manage a live bot.')
+  const response = await fetch(API_URL, {
+    method: payload ? 'POST' : 'GET',
+    headers: { 'Content-Type': 'application/json', 'x-dehub-token': token },
+    body: payload ? JSON.stringify(payload) : undefined,
+  })
+  const data = await response.json().catch(() => ({}))
+  if (response.status === 401) {
+    const error = new Error('Your session expired. Open the app, then reload this page.')
+    error.status = 401
+    throw error
+  }
+  if (!response.ok) throw new Error(data.error || 'The bot is not answering right now.')
+  if (data.error) throw new Error(data.error)
+  return data
+}
+
+async function refresh() {
+  if (refreshing) return
+  refreshing = true
+  try {
+    if (!sessionToken()) {
+      mode = 'demo'
+      state = demoState()
+      lastError = ''
+      render()
+      return
+    }
+    try {
+      state = await callApi()
+      mode = 'live'
+      lastError = ''
+    } catch (error) {
+      // A dead session or an unreachable function should not leave the page
+      // looking live and empty: fall back to the demo and say why.
+      lastError = error.status === 401
+        ? 'Your session expired. Open the app, then reload this page.'
+        : error.message + ' Showing the demo meanwhile.'
+      mode = 'demo'
+      state = demoState()
+    }
+    render()
+  } finally {
+    refreshing = false
+  }
+}
+
+// ─── Rendering ──────────────────────────────────────────────────────────────
+
+function append(parent, type, text, className) {
+  const node = document.createElement(type)
+  node.textContent = text
+  if (className) node.className = className
+  parent.append(node)
+  return node
+}
+
+function notify(message) {
+  byId('status').textContent = message
+  clearTimeout(timer)
+  timer = setTimeout(() => { byId('status').textContent = '' }, 6500)
+}
+
 function renderCampaigns() {
   const list = byId('campaigns')
   const focused = document.activeElement?.dataset.campaign
@@ -118,7 +199,7 @@ function renderCampaigns() {
     append(content, 'strong', campaign.title)
     append(content, 'p', (campaign.cancelled ? 'Cancelled · ' : '') + formatDate(campaign.run_at))
     append(content, 'small', Object.entries(campaign.counts).map(([key, count]) =>
-      number.format(count) + ' ' + (key === 'sent' && state.demo ? 'simulated' : statuses[key])
+      number.format(count) + ' ' + (key === 'sent' && mode === 'demo' ? 'simulated' : statuses[key] || key)
     ).join(' · '))
     if (campaign.counts.pending) {
       const button = append(row, 'button', 'Cancel pending', 'secondary')
@@ -127,7 +208,8 @@ function renderCampaigns() {
         if (!window.confirm('Cancel the remaining queued messages for this broadcast?')) return
         button.disabled = true
         try {
-          cancelDemoBroadcast(campaign.id)
+          if (mode === 'live') await callApi({ action: 'cancel', id: campaign.id })
+          else cancelDemoBroadcast(campaign.id)
           notify('Pending messages cancelled.')
           await refresh()
         } catch (error) {
@@ -140,6 +222,11 @@ function renderCampaigns() {
   }
 }
 
+function subscriberLabel(subscriber) {
+  if (subscriber.state === 'active') return subscriber.reachable ? 'Subscribed' : 'Seen in group'
+  return { stopped: 'Unsubscribed', blocked: 'Blocked' }[subscriber.state] || subscriber.state
+}
+
 function renderSubscribers() {
   const list = byId('subscribers')
   list.replaceChildren()
@@ -147,9 +234,38 @@ function renderSubscribers() {
   for (const subscriber of state.subscribers) {
     const row = append(list, 'div', '', 'row')
     const content = append(row, 'div', '')
-    append(content, 'strong', subscriber.name)
-    append(content, 'p', 'Updated ' + formatDate(subscriber.changed))
-    append(row, 'span', { active: 'Subscribed', stopped: 'Unsubscribed', blocked: 'Blocked' }[subscriber.state], 'pill')
+    append(content, 'strong', subscriber.name + (subscriber.username ? ' · @' + subscriber.username : ''))
+    append(content, 'p', (subscriber.state === 'active' && !subscriber.reachable
+      ? 'Has not pressed Start yet · '
+      : '') + 'Updated ' + formatDate(subscriber.changed))
+    append(row, 'span', subscriberLabel(subscriber), 'pill' + (subscriber.reachable ? '' : ' muted'))
+  }
+
+  const hint = byId('subscriber-hint')
+  const captured = state.totals.captured || 0
+  hint.hidden = !captured
+  hint.textContent = captured
+    ? number.format(captured) + ' of these have not pressed Start, so Telegram will not deliver to them yet.'
+    : ''
+}
+
+function renderGroups() {
+  const list = byId('groups')
+  list.replaceChildren()
+  byId('group-hint').hidden = mode !== 'live' || !state.groups.length
+  if (!state.groups.length) {
+    append(list, 'p', mode === 'live'
+      ? 'Add the bot to a group and it starts recording who is there.'
+      : 'Connect a bot to see the groups it is in.', 'empty')
+    return
+  }
+  for (const group of state.groups) {
+    const row = append(list, 'div', '', 'row')
+    const content = append(row, 'div', '')
+    append(content, 'strong', group.title + (group.username ? ' · @' + group.username : ''))
+    append(content, 'p', number.format(group.captured) + ' seen · ' + number.format(group.reachable) +
+      ' can be messaged · added ' + formatDate(group.added))
+    append(row, 'span', group.admin ? 'Admin' : group.kind || 'Group', 'pill')
   }
 }
 
@@ -158,36 +274,52 @@ function updatePreview() {
   byId('length').textContent = number.format(body.value.length) + ' / ' + number.format(body.maxLength)
 }
 
-async function refresh() {
-  if (refreshing) return
-  refreshing = true
-  try {
-    state = snapshot()
-    byId('connection').textContent = state.health
-    const nextFingerprint = JSON.stringify([state.campaigns, state.subscribers, state.totals, state.demo, state.bot, state.sentCount, state.pendingCount])
-    if (fingerprint === nextFingerprint) return
-    fingerprint = nextFingerprint
-    const active = state.totals.active || 0
-    byId('active').textContent = number.format(active)
-    byId('pending').textContent = number.format(state.pendingCount)
-    byId('sent').textContent = number.format(state.sentCount)
-    byId('sent-label').textContent = state.demo ? 'Simulated deliveries' : 'Messages delivered'
-    byId('audience-note').textContent = number.format(active) + (active === 1 ? ' active subscriber' : ' active subscribers')
-    byId('submit').disabled = active === 0
+function render() {
+  const live = mode === 'live'
+  const connected = live && state.connected
+  const reachable = state.totals.reachable || 0
+
+  byId('connection').textContent = state.health
+  const sessionNote = byId('session-note')
+  sessionNote.hidden = mode !== 'demo' || !lastError
+  sessionNote.textContent = lastError || ''
+  byId('active').textContent = number.format(reachable)
+  byId('pending').textContent = number.format(state.pendingCount)
+  byId('sent').textContent = number.format(state.sentCount)
+  byId('sent-label').textContent = live ? 'Messages delivered' : 'Simulated deliveries'
+
+  byId('audience-note').textContent = reachable
+    ? number.format(reachable) + (reachable === 1 ? ' person can be messaged' : ' people can be messaged')
+    : 'Nobody can be messaged yet'
+  byId('submit').disabled = reachable === 0
+
+  const panel = byId('connect-panel')
+  panel.hidden = !live || connected
+  byId('connect-form').hidden = live && !state.owner
+  byId('connect-note').textContent = state.owner
+    ? 'Kept server-side. It is never sent back to this page.'
+    : 'This dashboard is already connected to a different wallet.'
+
+  byId('bot-link').hidden = !connected
+  byId('disconnect').hidden = !connected
+  if (connected) {
+    byId('bot-link').href = 'https://t.me/' + encodeURIComponent(state.bot)
     byId('bot-name').textContent = '@' + state.bot
-    const link = byId('bot-link')
-    link.hidden = state.demo
-    if (!state.demo) link.href = 'https://t.me/' + encodeURIComponent(state.bot)
-    body.maxLength = state.maxMessage
-    updatePreview()
-    renderCampaigns()
-    renderSubscribers()
-  } catch {
-    byId('connection').textContent = 'Dashboard unavailable'
-  } finally {
-    refreshing = false
+  } else {
+    byId('bot-name').textContent = live ? 'Your bot' : '@broadcast_demo_bot'
   }
+  byId('preview-hint').textContent = live
+    ? 'Messages go out from your bot through Telegram, with /stop appended.'
+    : 'This demo simulates scheduled delivery while you use the dashboard.'
+
+  body.maxLength = state.maxMessage
+  updatePreview()
+  renderCampaigns()
+  renderSubscribers()
+  renderGroups()
 }
+
+// ─── Events ─────────────────────────────────────────────────────────────────
 
 body.addEventListener('input', updatePreview)
 schedule.addEventListener('change', () => {
@@ -196,6 +328,7 @@ schedule.addEventListener('change', () => {
   sendTime.required = schedule.checked
   if (schedule.checked) sendTime.focus()
 })
+
 form.addEventListener('submit', (event) => {
   event.preventDefault()
   const title = byId('title').value.trim()
@@ -207,21 +340,25 @@ form.addEventListener('submit', (event) => {
   if (!draft || draft.title !== title || draft.body !== message || draft.run_at !== epoch) {
     draft = { title, body: message, run_at: epoch, request_id: crypto.randomUUID() }
   }
-  byId('confirmation').textContent = '“' + title + '” will ' + (state.demo ? 'simulate sending' : 'send') +
-    ' to active subscribers ' + (epoch ? 'on ' + formatDate(epoch) : 'as soon as it is queued') + '.'
+  byId('confirmation').textContent = '“' + title + '” will ' + (mode === 'live' ? 'send' : 'simulate sending') +
+    ' to ' + number.format(state.totals.reachable || 0) + ' people ' +
+    (epoch ? 'on ' + formatDate(epoch) : 'as soon as it is queued') + '.'
   reviewer.showModal()
   byId('back').focus()
 })
+
 byId('back').addEventListener('click', () => reviewer.close())
 reviewer.addEventListener('cancel', (event) => {
   if (byId('confirm').disabled) event.preventDefault()
 })
+
 byId('confirm').addEventListener('click', async () => {
   const confirm = byId('confirm')
   confirm.disabled = true
   byId('back').disabled = true
   try {
-    queueDemoBroadcast(draft)
+    if (mode === 'live') await callApi({ action: 'queue', ...draft })
+    else queueDemoBroadcast(draft)
     reviewer.close()
     draft = undefined
     form.reset()
@@ -237,6 +374,37 @@ byId('confirm').addEventListener('click', async () => {
     byId('back').disabled = false
   }
 })
+
+byId('connect-form').addEventListener('submit', async (event) => {
+  event.preventDefault()
+  const input = byId('token')
+  const button = byId('connect-submit')
+  const token = input.value.trim()
+  if (!token) return
+  button.disabled = true
+  try {
+    await callApi({ action: 'connect', token })
+    input.value = ''
+    notify('Bot connected. Sending is live.')
+    await refresh()
+  } catch (error) {
+    notify(error.message)
+  } finally {
+    button.disabled = false
+  }
+})
+
+byId('disconnect').addEventListener('click', async () => {
+  if (!window.confirm('Disconnect this bot? Queued broadcasts stop and the webhook is removed.')) return
+  try {
+    await callApi({ action: 'disconnect' })
+    notify('Bot disconnected.')
+    await refresh()
+  } catch (error) {
+    notify(error.message)
+  }
+})
+
 const tabs = Array.from(document.querySelectorAll('[role=tab]'))
 function selectTab(selected) {
   for (const tab of tabs) {
@@ -251,10 +419,19 @@ for (const tab of tabs) {
   tab.addEventListener('keydown', (event) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
     event.preventDefault()
-    const selected = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs.at(-1) : tabs.find((item) => item !== tab)
+    const index = tabs.indexOf(tab)
+    const selected = event.key === 'Home'
+      ? tabs[0]
+      : event.key === 'End'
+        ? tabs.at(-1)
+        : tabs[(index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]
     selectTab(selected)
     selected.focus()
   })
 }
+
 refresh()
-setInterval(refresh, 3000)
+// Live state changes on the server (a cron send, a /start), so it is polled
+// slower than the demo, whose clock is local.
+setInterval(() => { if (mode === 'demo') refresh() }, 3_000)
+setInterval(() => { if (mode === 'live') refresh() }, 10_000)

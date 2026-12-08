@@ -5,8 +5,15 @@ const BOT_ASSETS = new Map([
   ['/bots/app.js', ['/bots/app.js', 'text/javascript']],
 ]);
 
+// Served on both hosts on purpose. The dashboard reads the platform session out
+// of localStorage, and that session belongs to whichever origin the person is
+// signed in on — which for most people is the canonical one, riftn.com. Serving
+// it only under dehub.io left the page permanently in demo mode for everyone
+// who had never signed in on the mirror host.
+const BOT_HOSTS = new Set(['dehub.io', 'riftn.com']);
+
 export async function serveBroadcastDashboard(request, env, url) {
-  if (url.hostname !== 'dehub.io' || !BOT_ASSETS.has(url.pathname)) return null;
+  if (!BOT_HOSTS.has(url.hostname) || !BOT_ASSETS.has(url.pathname)) return null;
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
   }
@@ -20,7 +27,10 @@ export async function serveBroadcastDashboard(request, env, url) {
     'X-Content-Type-Options': 'nosniff',
     'X-Robots-Tag': 'noindex, nofollow',
     'Referrer-Policy': 'no-referrer',
-    'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+    // connect-src is the one origin the page talks to: the telegram-broadcast
+    // function. Without it the live dashboard fetches nothing and looks broken,
+    // with no network entry and nothing in any log to explain it.
+    'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://aigxuutjaqsywioxjefr.supabase.co; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
   });
   return new Response(request.method === 'HEAD' ? null : asset.body, { headers });
 }

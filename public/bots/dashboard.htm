@@ -19,14 +19,31 @@
     <div class="intro">
       <div>
         <h1>Broadcasts</h1>
-        <p>Try broadcast scheduling and delivery tracking with a sample Telegram audience.</p>
+        <p>Schedule a Telegram announcement, watch it land, and see exactly who is on the other end.</p>
       </div>
       <div class="invite">
         <a id="bot-link" class="button secondary" target="_blank" rel="noopener noreferrer" hidden>Open subscription link</a>
+        <button id="disconnect" class="secondary" type="button" hidden>Disconnect bot</button>
       </div>
     </div>
+
+    <p class="hint session" id="session-note" hidden></p>
+
+    <section class="panel connect" id="connect-panel" hidden aria-labelledby="connect-title">
+      <h2 id="connect-title">Connect your Telegram bot</h2>
+      <p>Open <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer">@BotFather</a>, send <code>/newbot</code>, and paste the token it gives you. The webhook registers itself, so sending goes live the moment this saves.</p>
+      <form id="connect-form">
+        <label for="token">Bot token</label>
+        <input id="token" autocomplete="off" spellcheck="false" placeholder="123456789:AAH…" required>
+        <div class="form-actions">
+          <span id="connect-note">Kept server-side. It is never sent back to this page.</span>
+          <button class="primary" type="submit" id="connect-submit">Connect bot</button>
+        </div>
+      </form>
+    </section>
+
     <div class="metrics" aria-label="Audience and campaign activity">
-      <div><span>Active subscribers</span><strong id="active">—</strong></div>
+      <div><span>Can be messaged</span><strong id="active">—</strong></div>
       <div><span>Campaigns in progress</span><strong id="pending">—</strong></div>
       <div><span id="sent-label">Messages delivered</span><strong id="sent">—</strong></div>
     </div>
@@ -36,7 +53,7 @@
         <form id="compose">
           <label for="title">Campaign name</label>
           <input id="title" maxlength="80" placeholder="Community update" required>
-          <div class="label-row"><label for="body">Message</label><span id="length">0 / 4,070</span></div>
+          <div class="label-row"><label for="body">Message</label><span id="length">0 / 4,068</span></div>
           <textarea id="body" rows="5" placeholder="Write your Telegram announcement…" required></textarea>
           <div class="schedule">
             <label class="check"><input type="checkbox" id="schedule"> Schedule for later</label>
@@ -56,19 +73,25 @@
             <div class="bubble"><div id="preview-body">Your message will appear here.</div><small>Send /stop to unsubscribe.</small></div>
           </div>
         </div>
-        <p class="hint">This demo simulates scheduled delivery while you use the dashboard.</p>
+        <p class="hint" id="preview-hint">This demo simulates scheduled delivery while you use the dashboard.</p>
       </section>
     </div>
     <section class="panel records" aria-label="Campaign and subscriber records">
       <div class="tabs" role="tablist" aria-label="Records">
         <button id="campaign-tab" role="tab" aria-selected="true" aria-controls="campaign-panel">Campaign history</button>
         <button id="subscriber-tab" role="tab" aria-selected="false" aria-controls="subscriber-panel" tabindex="-1">Subscribers</button>
+        <button id="group-tab" role="tab" aria-selected="false" aria-controls="group-panel" tabindex="-1">Groups</button>
       </div>
       <div id="campaign-panel" role="tabpanel" aria-labelledby="campaign-tab" tabindex="0">
         <div id="campaigns" class="list"></div>
       </div>
       <div id="subscriber-panel" role="tabpanel" aria-labelledby="subscriber-tab" tabindex="0" hidden>
+        <p class="hint" id="subscriber-hint" hidden></p>
         <div id="subscribers" class="list"></div>
+      </div>
+      <div id="group-panel" role="tabpanel" aria-labelledby="group-tab" tabindex="0" hidden>
+        <p class="hint" hidden id="group-hint">Telegram only lets a bot message someone who has pressed Start. Make the bot an administrator of a group to also see people the moment they join it.</p>
+        <div id="groups" class="list"></div>
       </div>
     </section>
     <p id="status" role="status" aria-live="polite"></p>
