@@ -290,7 +290,7 @@ export function ImmersiveLiveChrome({
             ripple and Follow as a small glass + on it, then name, badge and
             when they went live. No capsule, so nothing boxes the top left. */}
         <div className="flex min-h-12 min-w-0 flex-1 items-center gap-2.5 pl-1">
-          <span className="relative shrink-0">
+          <span className="relative shrink-0" data-live-streamer>
             <button type="button" onClick={openCreatorProfile} aria-label={streamerName} className="block">
               {/* Same broadcast ripple every other live avatar wears. */}
               <LiveRipple live={!!isLive && !isEnded} className="m-px rounded-avatar">
