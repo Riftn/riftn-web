@@ -158,6 +158,7 @@ import type { UnlockRevealKind } from '@/components/app/unlock/unlock-reveal-kin
 import { LockPriceControl } from '@/components/app/chat/LockPriceControl';
 import { ProfileHeader } from '@/components/app/profile/ProfileHeader';
 import { BadgeOrderSheet } from '@/components/app/profile/BadgeOrderSheet';
+import { BadgeShowcaseHost } from '@/components/app/badge-showcase/BadgeShowcaseHost';
 import { getBadgeUrl } from '@/lib/staking-badges';
 import { streamerProgressKey } from '@/hooks/use-streamer-progress';
 import { posterFilter } from '@/lib/early-access';
@@ -3137,7 +3138,7 @@ export default function StateGalleryPage() {
         <OwnKeysGallery />
         <McpKeysGallery />
         <ProfileArrangeGallery />
-        <BadgeOrderGallery startOpen={params.get('badgeorder') === 'open'} />
+        <BadgeOrderGallery startOpen={params.get('badgeorder') === 'open'} categoryWord={params.get('categoryword') === '1'} badgeSource={params.get('badgesource')} />
         <ComicGallery />
         <UsernameReserveGallery />
         <ChatBackgroundGallery editorOpen={params.get('sheet') === 'chat-background'} />
@@ -4180,11 +4181,23 @@ function ArticleTilesGallery({ initialLook, initiallyOpen }: { initialLook: stri
  * the drag list sets, beside and under the name. `?badgeorder=open` opens the
  * list straight away; a drop re-draws the header above it.
  */
-function BadgeOrderGallery({ startOpen }: { startOpen: boolean }) {
+function BadgeOrderGallery({ startOpen, categoryWord, badgeSource }: { startOpen: boolean; categoryWord?: boolean; badgeSource?: string | null }) {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(startOpen);
-  const [customs, setCustoms] = useState<Record<string, unknown>>({ accountType: 'creator', accountCategory: 'video_creator', earlySupporterBadge: 'shown' });
+  // `?categoryword=1`: the Creator word after the name (Requests 4de45632).
+  const [customs, setCustoms] = useState<Record<string, unknown>>(() => ({
+    accountType: 'creator', accountCategory: 'video_creator', earlySupporterBadge: 'shown',
+    ...(categoryWord ? { categoryStyle: 'word', badgeOrder: 'nft,streamer,early,category|' } : {}),
+  }));
   useState(() => {
+    // `?badgesource=team|own|lent`: tap the holder badge to see the card's source line (Requests 17c8bcf7).
+    if (badgeSource) {
+      queryClient.setQueryData(['badge-source', GALLERY_PROFILE_WALLET.toLowerCase()], {
+        source: badgeSource,
+        team: badgeSource === 'team' ? { id: 't1', name: 'Whale Pod', ownerAddress: GALLERY_PROFILE_WALLET, avatarImageUrl: null, memberCount: 5 } : null,
+        grantor: badgeSource === 'lent' ? { address: '0x1111111111111111111111111111111111111111', username: 'nickrookie', displayName: 'Nick' } : null,
+      });
+    }
     queryClient.setQueryData(streamerProgressKey(GALLERY_PROFILE_WALLET), { totalStreams: 12, selectedBadgeId: 'crowd', cards: [{ id: 'crowd', earnedAt: '2026-01-01T00:00:00Z' }] });
     queryClient.setQueryData(['early-supporter', posterFilter(GALLERY_PROFILE_WALLET, 'marco_v')], { shipped: 4, latestId: null });
     queryClient.setQueryData(['profile-milestones', GALLERY_PROFILE_WALLET.toLowerCase()], { hidden: false, milestones: [], earned: 0, total: 0 });
@@ -4231,6 +4244,7 @@ function BadgeOrderGallery({ startOpen }: { startOpen: boolean }) {
         </div>
       </AuthContext.Provider>
       <BadgeOrderSheet open={open} onOpenChange={setOpen} address="" badgeUrl={badgeUrl} preview={customs} onPreviewSave={setCustoms} />
+      {badgeSource && <BadgeShowcaseHost />}
     </section>
   );
 }

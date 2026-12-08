@@ -48,6 +48,7 @@ import {
 import { readAccountCategory, readAccountType } from '@/lib/account-type';
 import { PROFILE_BADGE_SIZE as DISC } from '@/lib/badge-poster-bounds';
 import { categoryColour, faceStops, glyphOn, rgbVars } from '@/lib/badge-colours';
+import { readCategoryAsWord } from '@/lib/badge-order';
 import { cn } from '@/lib/utils';
 import '@/styles/badge-museum.css';
 
@@ -91,13 +92,25 @@ export function categoryBadgeFor(customs: Record<string, unknown> | null | undef
   return { id: type, labelKey: `accountType.type.${type}` };
 }
 
-/** The category badge: a glossy disc; its name slides out on tap or hover. */
-export function CategoryBadge({ customs, className }: { customs: Record<string, unknown> | null | undefined; className?: string }) {
+/**
+ * The category badge: a glossy disc; its name slides out on tap or hover.
+ * When the owner switched it to a word (Requests 4de45632), just the small
+ * grey word. `as` forces one look (the Arrange badges editor shows both).
+ */
+export function CategoryBadge({ customs, className, as }: { customs: Record<string, unknown> | null | undefined; className?: string; as?: 'badge' | 'word' }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const badge = categoryBadgeFor(customs);
   if (!badge) return null;
+
+  if ((as ?? (readCategoryAsWord(customs) ? 'word' : 'badge')) === 'word') {
+    return (
+      <span data-category-word={badge.id} className={cn('inline-flex h-8 flex-none items-center whitespace-nowrap text-[15px] font-medium leading-none text-zinc-500', className)}>
+        {t(badge.labelKey)}
+      </span>
+    );
+  }
 
   const colour = categoryColour(badge.id);
   const [hi, mid, lo] = faceStops(colour);

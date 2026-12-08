@@ -16,11 +16,12 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * tier with a stronger allowance, but it does not add a separate power.
  */
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useBadgeTierLabel } from '@/i18n/badge-tier-label';
 import { localizeSuperPower } from '@/i18n/superpower-copy';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { TEAM_UP_PARAM } from '@/lib/team-up-link';
 import { Loader2, Clock } from "lucide-react";
 import Lock from "@/components/ui/cut-icons/privacy";
 import History from "@/components/ui/cut-icons/history";
@@ -102,6 +103,18 @@ export default function SuperPowersPage() {
   const [spending, setSpending] = useState<SuperPowerInfo | null>(null);
   const [historyPower, setHistoryPower] = useState<SuperPowerInfo | null>(null);
   const [teamUpOpen, setTeamUpOpen] = useState(false);
+  // A badge card's "Team: <name>" line lands here with ?team=<name>.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [teamUpSearch, setTeamUpSearch] = useState<string | undefined>(undefined);
+  const linkedTeam = searchParams.get(TEAM_UP_PARAM);
+  useEffect(() => {
+    if (!linkedTeam) return;
+    setTeamUpSearch(linkedTeam);
+    setTeamUpOpen(true);
+    const next = new URLSearchParams(searchParams);
+    next.delete(TEAM_UP_PARAM);
+    setSearchParams(next, { replace: true });
+  }, [linkedTeam, searchParams, setSearchParams]);
   const [buyOpen, setBuyOpen] = useState(false);
 
   const clean = useCleanPhone();
@@ -375,7 +388,7 @@ export default function SuperPowersPage() {
       {/* Literal DrawerContent lives inside this component, so vaul's deferred
           Root still sees it — see the note in ui/drawer.tsx. */}
       <SpendPowerDrawer power={spending} onOpenChange={open => !open && setSpending(null)} />
-      <TeamUpDrawer open={teamUpOpen} onOpenChange={setTeamUpOpen} />
+      <TeamUpDrawer open={teamUpOpen} onOpenChange={(open) => { setTeamUpOpen(open); if (!open) setTeamUpSearch(undefined); }} initialSearch={teamUpSearch} />
       <LiveGiftBuyDrawer open={buyOpen} onOpenChange={setBuyOpen} neededDhb={1} returnTo="SuperPowers" onFunded={() => { setBuyOpen(false); void refetchStatus(); }} />
 
       <Drawer open={!!historyPower} onOpenChange={open => !open && setHistoryPower(null)}>

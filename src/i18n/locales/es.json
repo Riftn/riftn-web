@@ -10638,6 +10638,9 @@
     "keepWhileHolding": "Una vez que desbloqueas una insignia, es tuya mientras mantengas tus tokens de Riftn. El número de tokens necesarios para desbloquear una nueva insignia puede cambiar con el precio del token."
   },
   "badgeShowcase": {
+    "sourceOwn": "Fondos propios",
+    "sourceTeam": "Equipo: {{name}}",
+    "sourceLent": "Prestada por {{name}}",
     "dialogLabel": "{{tier}} insignia",
     "close": "Cerrar",
     "badges": "Insignias",
@@ -24617,6 +24620,8 @@
     }
   },
   "badgeOrder": {
+    "asWord": "Mostrar {{name}} como palabra",
+    "asWordHint": "Una pequeña palabra gris después de tu nombre en lugar de la insignia.",
     "title": "Ordena tus insignias",
     "hint": "Mantén pulsada una insignia y arrástrala. Suéltala bajo la línea para mostrarla debajo de tu nombre.",
     "open": "Ordenar las insignias junto a mi nombre",

@@ -8,7 +8,7 @@
  * Loaded on demand by BadgeShowcaseHost; three.js lives in this chunk only.
  */
 import { useBadgeTierLabel } from '@/i18n/badge-tier-label';
-import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import * as SliderPrimitive from '@radix-ui/react-slider';
@@ -40,6 +40,10 @@ import { badgePerksForIndex, type BadgePerks } from '@/lib/badge-perks';
 import { badgeMotion, shortDhb } from '@/lib/badge-motion';
 import { fetchVoiceClonePrice } from '@/lib/stage-voice-clone';
 import { cn } from '@/lib/utils';
+import { useQuery } from '@tanstack/react-query';
+import { fetchBadgeSource } from '@/lib/api/dehub/badges';
+import { buildAvatarUrl } from '@/lib/media-url';
+import { teamUpLink } from '@/lib/team-up-link';
 import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
 import { ShowcaseShell, type ShowcaseApi, type ShowcaseEntry, type ShowcaseIntro } from './ShowcaseShell';
 import { BENTO, BENTO_IDLE, BENTO_LIT, tiltAt } from './showcase-ui';
@@ -56,6 +60,8 @@ interface BadgeShowcaseProps {
   promotedFrom?: string | null;
   /** The badge element that was clicked, flown out of and back into. */
   anchor: HTMLElement | null;
+  /** Whose badge was tapped, when known: the card says where it comes from. */
+  holder?: string | null;
   onClose: () => void;
 }
 
@@ -106,7 +112,7 @@ function formatUsd(value: number): string {
   return `$${Math.round(value)}`;
 }
 
-export default function BadgeShowcase({ tier, promotedFrom, anchor, onClose }: BadgeShowcaseProps) {
+export default function BadgeShowcase({ tier, promotedFrom, anchor, holder, onClose }: BadgeShowcaseProps) {
   const { t } = useTranslation();
   const tierLabel = useBadgeTierLabel();
   // Read the context directly: badges render above AuthProvider in places.
@@ -175,6 +181,7 @@ export default function BadgeShowcase({ tier, promotedFrom, anchor, onClose }: B
           scale={scale}
           owned={owned}
           promotedTo={intro ? originIndex : null}
+          source={holder && promotedFrom === undefined && api.index === originIndex ? <BadgeSourceLine holder={holder} api={api} /> : null}
         />
       )}
     </ShowcaseShell>
@@ -192,7 +199,10 @@ function HolderDetails({
   scale,
   owned,
   promotedTo,
+  source,
 }: {
+  /** The tapped person's "Own holdings" / "Team: name" line, on their own tier. */
+  source?: ReactNode;
   /** Ladder index just reached, when the showcase opened as a promotion. */
   promotedTo: number | null;
   api: ShowcaseApi;
@@ -334,6 +344,7 @@ function HolderDetails({
             : t('badgeShowcase.holdToUnlock')}
           {price ? <span className="text-white/35"> (≈ {formatUsd(threshold * price)})</span> : null}
         </p>
+        {source}
       </div>
 
       {/* Token slider */}
@@ -493,4 +504,47 @@ function HolderActions({ api }: { api: ShowcaseApi }) {
       />
     </div>
   );
+}
+
+/**
+ * One line under the tier name (Requests 17c8bcf7): where the tapped
+ * person's badge comes from. "Own holdings", or "Team: <name>" with the
+ * team's picture, which opens the team. A lent badge names who lent it.
+ */
+function BadgeSourceLine({ holder, api }: { holder: string; api: ShowcaseApi }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { data } = useQuery({
+    queryKey: ['badge-source', holder.toLowerCase()],
+    queryFn: () => fetchBadgeSource(holder),
+    staleTime: 60_000,
+    retry: false,
+  });
+  // Same height while loading, so nothing below jumps when the line lands.
+  if (!data) return <span aria-hidden className="block h-7" />;
+
+  const chip = 'inline-flex h-7 max-w-full items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.08] px-2 text-[12px] font-semibold text-white/85';
+  if (data.source === 'team' && data.team) {
+    const team = data.team;
+    return (
+      <button
+        type="button"
+        data-badge-source="team"
+        onClick={() => api.close(() => navigate(teamUpLink(team.name)))}
+        className={cn(chip, 'pl-1 transition-transform active:scale-[0.97] [@media(hover:hover)]:hover:bg-white/[0.14]')}
+      >
+        <img
+          src={buildAvatarUrl(team.ownerAddress, team.avatarImageUrl, 48)}
+          alt=""
+          className="h-5 w-5 flex-none rounded-[20%] object-cover"
+        />
+        <span className="min-w-0 truncate">{t('badgeShowcase.sourceTeam', { name: team.name })}</span>
+      </button>
+    );
+  }
+  if (data.source === 'lent' && data.grantor) {
+    const who = data.grantor.displayName || (data.grantor.username ? `@${data.grantor.username}` : `${data.grantor.address.slice(0, 6)}…`);
+    return <span data-badge-source="lent" className={chip}><span className="min-w-0 truncate">{t('badgeShowcase.sourceLent', { name: who })}</span></span>;
+  }
+  return <span data-badge-source="own" className={chip}>{t('badgeShowcase.sourceOwn')}</span>;
 }
