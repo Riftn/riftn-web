@@ -479,3 +479,6 @@ verify_jwt = false
 
 [functions.playcoin-draw]
   verify_jwt = false
+
+[functions.ad-settlement]
+  verify_jwt = false
