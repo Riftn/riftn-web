@@ -1,5 +1,5 @@
 {
-  "version": "6a10b451bdc55594",
+  "version": "ee052061aca4a71e",
   "routes": {
     "/": [
       "ar",
@@ -1170,6 +1170,13 @@
       "tr"
     ],
     "/guides/get-ready-players-final-snapshot-for-last-chad-standing-airdrop": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/github-trending-open-source-december-2026": [
       "ar",
       "es",
       "fr",
