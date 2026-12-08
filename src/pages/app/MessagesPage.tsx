@@ -1408,12 +1408,6 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
   };
   const tabBar = tabsOn ? (
     <ChatTabBar
-      leading={<ChatGroupsSwitch on={groupsShown} onChange={(next) => {
-        setMessagesGroupsShown(next);
-        toast.success(next
-          ? _copy('chatTabs.groupsShown', { defaultValue: 'Group chats shown' })
-          : _copy('chatTabs.groupsHidden', { defaultValue: 'Group chats hidden. The Groups tab still has them' }));
-      }} />}
       tabs={tabRowTabs}
       unread={tabUnread}
       active={showArchived ? 'archived' : inRequests ? 'requests' : activeTab}
@@ -1432,7 +1426,15 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
       }}
       className={deskCards ? 'px-0 pb-0 pt-0' : phonePill ? 'pl-3 pr-1 pb-0 pt-0' : undefined}
       bare={phonePill}
-      afterTabs={walletAddress ? <SavedMessages key={walletAddress} address={walletAddress} chats={tabCandidates} /> : undefined}
+      afterTabs={<>
+        {walletAddress && <SavedMessages key={walletAddress} address={walletAddress} chats={tabCandidates} />}
+        <ChatGroupsSwitch on={groupsShown} onChange={(next) => {
+          setMessagesGroupsShown(next);
+          toast.success(next
+            ? _copy('chatTabs.groupsShown', { defaultValue: 'Group chats shown' })
+            : _copy('chatTabs.groupsHidden', { defaultValue: 'Group chats hidden. The Groups tab still has them' }));
+        }} />
+      </>}
       trailing={(deskCards || phonePill) && (archivedCount > 0 || showArchived) ? (
         <button type="button" role="tab" data-chat-tab="archived" data-msg-cards-archived aria-selected={showArchived}
           onClick={() => { setShowRequests(false); setActiveTab('all'); setShowArchived(!showArchived); }}>
