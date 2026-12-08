@@ -56,7 +56,8 @@ import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { getMediaUrl, getAccountInfo, type DeHubConversation, type DeHubUser } from '@/lib/api/dehub';
 import { buildAvatarUrl, extractAvatarPath, storageImage } from '@/lib/media-url';
 import { useChatTabs } from '@/hooks/use-chat-tabs';
-import { CHAT_DRAG_TYPE, ChatTabBar, ChatTabDeleteConfirm, ChatTabEditor, ChatTabEmpty, ChatTabsManager, type TabCandidate } from '@/components/app/chat/ChatTabs';
+import { CHAT_DRAG_TYPE, ChatGroupsSwitch, ChatTabBar, ChatTabDeleteConfirm, ChatTabEditor, ChatTabEmpty, ChatTabsManager, type TabCandidate } from '@/components/app/chat/ChatTabs';
+import { setMessagesGroupsShown, useMessagesGroupsShown } from '@/lib/messages-groups';
 import { PUBLIC_CHAT_TAB_ID } from '@/lib/api/dehub/chat-tabs';
 import { formatDistanceToNow } from 'date-fns';
 import { formatTimeAgo } from '@/lib/feed-utils';
@@ -637,12 +638,17 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
     },
     onNewTabWith: () => setTabEditor({ preset: [chatId] }),
   });
+  // Groups switched off at the top of the list: All, Unread and Direct keep
+  // one-to-one chats only. the Groups tab and your own tabs still show them,
+  // and a search still looks through everything.
+  const groupsShown = useMessagesGroupsShown();
+  const groupsOff = !groupsShown && tabsOn && (activeTab === 'all' || activeTab === 'unread' || activeTab === 'direct');
   // Which chats the open tab shows.
   const convInTab = (c: DeHubConversation) =>
-    activeTab === 'communities' ? false : customTab ? customTab.chats.includes(c.id) : true;
+    activeTab === 'communities' ? false : customTab ? customTab.chats.includes(c.id) : !(groupsOff && c.isGroup);
   const roomInTab = (c: { id: string }) =>
-    activeTab === 'direct' ? false : customTab ? customTab.chats.includes(roomChatId(c.id)) : true;
-  const publicInTab = activeTab === 'direct' || activeTab === 'communities' ? false : customTab ? customTab.chats.includes(PUBLIC_CHAT_TAB_ID) : true;
+    activeTab === 'direct' || groupsOff ? false : customTab ? customTab.chats.includes(roomChatId(c.id)) : true;
+  const publicInTab = activeTab === 'direct' || activeTab === 'communities' || groupsOff ? false : customTab ? customTab.chats.includes(PUBLIC_CHAT_TAB_ID) : true;
   const roomOptionsFor = (c: (typeof groupChats)[number]): ChatOptionsHandlers => ({
     pref: roomPref(c),
     hasUnread: false,
@@ -1349,10 +1355,12 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
   const inboxConvs = liveConversations.filter(c => !c.isRequest);
   const unreadOf = (c: DeHubConversation) => c.unreadCount || 0;
   const roomsUnread = listedRooms.filter(c => !isMuted(roomPref(c))).reduce((n, c) => n + (roomSummaries[c.id]?.unread ?? 0), 0);
+  const directUnread = inboxConvs.filter(c => groupsShown || !c.isGroup).reduce((n, c) => n + unreadOf(c), 0);
+  const groupsUnread = groupsShown ? publicUnread + roomsUnread : 0;
   const tabUnread: Record<string, number> = {
-    all: inboxConvs.reduce((n, c) => n + unreadOf(c), 0) + publicUnread + roomsUnread,
-    unread: inboxConvs.reduce((n, c) => n + unreadOf(c), 0) + publicUnread + roomsUnread,
-    direct: inboxConvs.reduce((n, c) => n + unreadOf(c), 0),
+    all: directUnread + groupsUnread,
+    unread: directUnread + groupsUnread,
+    direct: directUnread,
     communities: roomsUnread,
     requests: requestUnread,
   };
@@ -1400,6 +1408,12 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
   };
   const tabBar = tabsOn ? (
     <ChatTabBar
+      leading={<ChatGroupsSwitch on={groupsShown} onChange={(next) => {
+        setMessagesGroupsShown(next);
+        toast.success(next
+          ? _copy('chatTabs.groupsShown', { defaultValue: 'Group chats shown' })
+          : _copy('chatTabs.groupsHidden', { defaultValue: 'Group chats hidden. The Groups tab still has them' }));
+      }} />}
       tabs={tabRowTabs}
       unread={tabUnread}
       active={showArchived ? 'archived' : inRequests ? 'requests' : activeTab}
