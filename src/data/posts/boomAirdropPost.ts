@@ -16,8 +16,8 @@ If you took part, sign in to Riftn with the same Ethereum wallet you sent BOOM f
 
 Thank you to everyone from the community who backed Bomb Shelter Inu with us.
   `,
-  bannerImage: '/media/boom-airdrop-riftn.jpg',
-  bannerImageAlt: 'A Shiba Inu at a shelter watches a supply crate parachute down beside the orange BOOM! lettering.',
+  bannerImage: '/media/bomb-shelter-inu-rift-airdrop-banner-r2.jpg',
+  bannerImageAlt: 'BOOM! RIFT landed: an airdrop for the 47 wallets that backed Bomb Shelter Inu, with no claim fee',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-12-01T00:00:00.000Z',
   tags: ['Bomb Shelter Inu', 'BOOM', 'RIFT', 'Airdrop'],

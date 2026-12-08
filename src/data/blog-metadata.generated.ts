@@ -2994,8 +2994,8 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "BOOM! Your RIFT airdrop has landed",
     "excerpt": "A small airdrop for the community that backed Bomb Shelter Inu. RIFT credits have landed for all 47 wallets that took part in the BOOM migration.",
     "content": "",
-    "bannerImage": "/media/boom-airdrop-riftn.jpg",
-    "bannerImageAlt": "A Shiba Inu at a shelter watches a supply crate parachute down beside the orange BOOM! lettering.",
+    "bannerImage": "/media/bomb-shelter-inu-rift-airdrop-banner-r2.jpg",
+    "bannerImageAlt": "BOOM! RIFT landed: an airdrop for the 47 wallets that backed Bomb Shelter Inu, with no claim fee",
     "author": {
       "name": "Mal Jan"
     },
@@ -4202,8 +4202,8 @@ export const latestPostMetadata: BlogPost | undefined = {
   "title": "BOOM! Your RIFT airdrop has landed",
   "excerpt": "A small airdrop for the community that backed Bomb Shelter Inu. RIFT credits have landed for all 47 wallets that took part in the BOOM migration.",
   "content": "",
-  "bannerImage": "/media/boom-airdrop-riftn.jpg",
-  "bannerImageAlt": "A Shiba Inu at a shelter watches a supply crate parachute down beside the orange BOOM! lettering.",
+  "bannerImage": "/media/bomb-shelter-inu-rift-airdrop-banner-r2.jpg",
+  "bannerImageAlt": "BOOM! RIFT landed: an airdrop for the 47 wallets that backed Bomb Shelter Inu, with no claim fee",
   "author": {
     "name": "Mal Jan"
   },
