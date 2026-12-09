@@ -21,6 +21,8 @@ import { useUpdateListing, prepareStoreImage, STORE_MEDIA_CACHE_CONTROL } from '
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
+import { ListingOptionsEditor } from './ListingOptionsEditor';
+import { MAX_LISTING_PHOTOS, fromDrafts, toDrafts, type VariantDraft } from '@/lib/store-variants';
 
 const CATEGORIES = [
   { value: 'digital', labelKey: 'stores.catDigital' },
@@ -48,6 +50,7 @@ export function EditListingDrawer({ open, onClose, listing }: Props) {
   const [shippingInfo, setShippingInfo] = useSurfaceDraft("components/app/stores/EditListingDrawer.tsx:shippingInfo", '', draftIdentity(listing));
   const [stockQty, setStockQty] = useSurfaceDraft("components/app/stores/EditListingDrawer.tsx:stockQty", '', draftIdentity(listing));
   const [images, setImages] = useState<string[]>([]);
+  const [options, setOptions] = useState<VariantDraft[]>([]);
   const [uploading, setUploading] = useState(false);
 
   const updateListing = useUpdateListing();
@@ -63,15 +66,16 @@ export function EditListingDrawer({ open, onClose, listing }: Props) {
       setShippingInfo.initialize(listing.shipping_info || '');
       setStockQty.initialize(listing.stock_quantity != null ? String(listing.stock_quantity) : '');
       setImages((listing.images as string[]) || []);
+      setOptions(toDrafts(listing.variants));
     }
   }, [listing, open, setDescription, setPrice, setShippingInfo, setStockQty, setTitle]);
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
-    if (!files || !walletAddress || images.length >= 5) return;
+    if (!files || !walletAddress || images.length >= MAX_LISTING_PHOTOS) return;
     setUploading(true);
     try {
-      for (const rawFile of Array.from(files).slice(0, 5 - images.length)) {
+      for (const rawFile of Array.from(files).slice(0, MAX_LISTING_PHOTOS - images.length)) {
         const file = await prepareStoreImage(rawFile);
         const ext = file.name.split('.').pop();
         const path = `${walletAddress.toLowerCase()}/listings/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
@@ -101,6 +105,7 @@ export function EditListingDrawer({ open, onClose, listing }: Props) {
       price: Number(price),
       category,
       images,
+      variants: fromDrafts(options),
       stock_quantity: stockQty ? Number(stockQty) : null,
       is_digital: isDigital,
       condition,
@@ -171,6 +176,8 @@ export function EditListingDrawer({ open, onClose, listing }: Props) {
             </div>
           )}
 
+          <ListingOptionsEditor value={options} onChange={setOptions} />
+
           <div>
             <Label className="text-zinc-300">{t('stores.imagesLabel')}</Label>
             <div className="flex flex-wrap gap-2 mt-1">
@@ -182,7 +189,7 @@ export function EditListingDrawer({ open, onClose, listing }: Props) {
                   </button>
                 </div>
               ))}
-              {images.length < 5 && (
+              {images.length < MAX_LISTING_PHOTOS && (
                 <label className="w-16 h-16 rounded-lg border border-dashed border-white/20 flex items-center justify-center cursor-pointer hover:border-white/40 transition-colors">
                   {uploading ? <Loader2 className="w-4 h-4 animate-spin text-white" /> : <ImagePlus className="w-4 h-4 text-zinc-400" />}
                   <input type="file" accept="image/*" multiple className="hidden" onChange={handleImageUpload} disabled={uploading} />

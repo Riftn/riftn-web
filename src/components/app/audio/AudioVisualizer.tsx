@@ -148,11 +148,12 @@ interface AudioVisualizerProps {
    */
   onPopOutChange?: (poppedOut: boolean, playing: boolean) => void;
   /**
-   * Feed cards: pressing play hands the track straight to the corner player,
-   * which stays (playing or paused) until its X. Off on the post page, which
-   * has its own pinned player.
+   * Feed cards: play starts here, on the card, with its animation. A track
+   * still playing when the card scrolls out of view moves to the corner
+   * player, so its controls stay on screen. Off on the post page, which has
+   * its own pinned player.
    */
-  cornerOnPlay?: boolean;
+  cornerOnScrollAway?: boolean;
   /**
    * Post id. Cards showing the same post share one player through
    * lib/audio-handoff, so opening a post from the feed picks the track up
@@ -315,7 +316,7 @@ export function AudioVisualizer({
   onMuteChange,
   popoutTrack,
   onPopOutChange,
-  cornerOnPlay = false,
+  cornerOnScrollAway = false,
   handoffKey,
   onPlaybackAdopted,
   initialShowLyrics = false,
@@ -948,11 +949,6 @@ export function AudioVisualizer({
       toggleAudioPost();
       return;
     }
-    if (!isPlayingRef.current && cornerOnPlay && popoutTrack && !isFullscreen) {
-      // Still inside the tap, so the corner player may start the sound.
-      popOutRef.current();
-      return;
-    }
     if (!isPlayingRef.current) {
       if (!isConnectedRef.current) setupAudio();
       // A context the browser parked (tab in the background, phone call)
@@ -961,7 +957,7 @@ export function AudioVisualizer({
       if (isConnectedRef.current && ctx?.state === 'suspended') void ctx.resume();
     }
     onPlayPauseRef.current();
-  }, [setupAudio, cornerOnPlay, popoutTrack, isFullscreen]);
+  }, [setupAudio]);
 
   /**
    * Pop out — or dock back. Popping out hands the element and its analyser
@@ -1022,6 +1018,34 @@ export function AudioVisualizer({
     e.stopPropagation();
     popOutNow(e);
   }, [popOutNow]);
+
+  // A feed card whose song is still playing when it leaves the screen hands
+  // the track to the corner player. Only a real scroll counts: a card hidden
+  // by a page on top of it (no size) or a background tab is left alone. It
+  // happens as soon as the card is out of view, because the feed unmounts
+  // cards a little further on and that would stop the song.
+  const isFullscreenRef = useRef(isFullscreen);
+  isFullscreenRef.current = isFullscreen;
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!cornerOnScrollAway || !popoutTrack || !canvas || typeof IntersectionObserver === 'undefined') return;
+    const scrolledAway = () => {
+      const r = canvas.getBoundingClientRect();
+      if (!r.width || !r.height) return false;
+      return r.bottom <= 0 || r.top >= window.innerHeight || r.right <= 0 || r.left >= window.innerWidth;
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) return;
+      const el = audioRef.current;
+      if (!el || el.paused || !isPlayingRef.current || isPoppedOutRef.current) return;
+      if (!isActiveClaimRef.current || isFullscreenRef.current || document.hidden || !scrolledAway()) return;
+      popOutRef.current();
+    });
+    observer.observe(canvas);
+    return () => observer.disconnect();
+    // popoutTrack is rebuilt every render; only whether there is one matters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cornerOnScrollAway, !!popoutTrack, studioLayout]);
 
   // The corner player closed on this track — its X, or something else took
   // the session — without handing the element back. Let go of it: the engine

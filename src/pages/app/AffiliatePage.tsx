@@ -15,6 +15,9 @@ import Copy from "@/components/ui/cut-icons/copy";
 import Share2 from "@/components/ui/cut-icons/feedshare";
 import Plus from "@/components/ui/cut-icons/add";
 import X from "@/components/ui/cut-icons/close";
+import ChevronRight from "@/components/ui/cut-icons/next";
+import { ThemedIcon } from "@/components/app/war/WarHudIcon";
+import { PODCASTERS_COPY } from "@/lib/podcasters-copy";
 
 import { AppState } from '@/components/app/AppState';
 import { toast } from "sonner";
@@ -326,6 +329,17 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
                   <StreamerInviteKit code={stats.code} onCopy={copy} />
                 </>
               )}
+
+              <Link
+                to="/podcasters"
+                data-podcasters-kit-row
+                className="flex min-h-[44px] items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium text-white [@media(hover:hover)]:hover:bg-white/[0.06]"
+                style={{ background: 'var(--kit-chip-bg)', boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' }}
+              >
+                <ThemedIcon icon="podcasters" alt="" className="h-6 w-6 shrink-0 object-contain" />
+                <span className="min-w-0 flex-1">{t("podcastersPage.kitRow", { defaultValue: PODCASTERS_COPY.kitRow })}</span>
+                <ChevronRight className="h-4 w-4 shrink-0 opacity-60" />
+              </Link>
             </CardContent>
           </Card>
 

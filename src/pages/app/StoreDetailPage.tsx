@@ -22,6 +22,20 @@ import { IslandAction, KitButton, PageBody, PageEmpty, PageIsland } from '@/comp
 import { storageImage, deviceWidth, isMdUp } from '@/lib/media-url';
 import { AppState } from '@/components/app/AppState';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import MessageSquare from '@/components/ui/cut-icons/messages';
+import { useAuth } from '@/contexts/AuthContext';
+import { openDmDock } from '@/hooks/use-dm-dock';
+import { useSellerTakesMessages } from '@/hooks/use-seller-messages';
+
+/** Category slugs in the order a store page lists them. */
+const CATEGORY_ORDER = ['merch', 'art', 'digital', 'service', 'other'] as const;
+const CATEGORY_KEYS: Record<string, string> = {
+  digital: 'stores.catDigital',
+  merch: 'stores.catMerch',
+  art: 'stores.catArt',
+  service: 'stores.catService',
+  other: 'stores.catOther',
+};
 
 export default function StoreDetailPage() {
   const { t: _copy } = _useCopy();
@@ -40,6 +54,8 @@ export default function StoreDetailPage() {
   const [selectedListing, setSelectedListing] = useState<any>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [failedBanner, setFailedBanner] = useState<string | null>(null);
+  const { isAuthenticated, openLoginModal } = useAuth();
+  const takesMessages = useSellerTakesMessages(store?.wallet_address);
 
   // Open drawer when ?listing=<id> is present (e.g. from a shared post embed).
   const linkedListingId = searchParams.get('listing');
@@ -58,6 +74,9 @@ export default function StoreDetailPage() {
   };
 
   const storeInitial = (store?.name || 'S')[0].toUpperCase();
+  const categoryGroups = CATEGORY_ORDER
+    .map(category => ({ category, items: listings.filter((l: any) => (CATEGORY_KEYS[l.category] ? l.category : 'other') === category) }))
+    .filter(group => group.items.length > 0);
 
   if (storeLoading) {
     return (
@@ -147,6 +166,16 @@ export default function StoreDetailPage() {
             {store.description && (
               <p className="mt-2 text-sm text-white/80">{store.description}</p>
             )}
+            {takesMessages && (
+              <KitButton
+                variant="quiet"
+                className="mt-3"
+                onClick={() => (isAuthenticated ? openDmDock({ address: store.wallet_address }) : openLoginModal())}
+              >
+                <MessageSquare className="mr-2 h-4 w-4" />
+                {t('stores.messageSeller')}
+              </KitButton>
+            )}
           </div>
         </div>
       </section>
@@ -168,6 +197,24 @@ export default function StoreDetailPage() {
           </div>
         ) : listings.length === 0 ? (
           <p className="text-center py-12 text-zinc-400 text-sm">{t('stores.noListingsYet')}</p>
+        ) : categoryGroups.length > 1 ? (
+          // Two or more categories: one row of cards per category, swiped sideways.
+          <div className="space-y-5">
+            {categoryGroups.map(group => (
+              <section key={group.category}>
+                <h3 className="mb-2 text-xs font-semibold text-zinc-300">
+                  {t(CATEGORY_KEYS[group.category] ?? 'stores.catOther')} · {group.items.length}
+                </h3>
+                <div className="-mx-2 flex snap-x snap-mandatory gap-3 overflow-x-auto px-2 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  {group.items.map((listing: any) => (
+                    <div key={listing.id} className="w-[44%] shrink-0 snap-start sm:w-[30%]">
+                      <StoreListingCard listing={listing} onClick={() => setSelectedListing(listing)} />
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {listings.map((listing: any) => (

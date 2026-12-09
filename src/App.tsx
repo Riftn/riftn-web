@@ -245,6 +245,7 @@ const DuetsPage = React.lazy(() => import("./pages/app/DuetsPage"));
 const CoStreamJoinPage = React.lazy(() => import("./pages/app/CoStreamJoinPage"));
 const LinkTvPage = React.lazy(() => import("./pages/app/LinkTvPage"));
 const TvAppPage = React.lazy(() => import("./pages/app/TvAppPage"));
+const PodcastersPage = React.lazy(() => import("./pages/app/PodcastersPage"));
 // Binary Metal: type text, hear it as a metal riff, download WAV or MP3 (engine in public/binary-metal).
 const BinaryMetalPage = React.lazy(() => import("./pages/app/BinaryMetalPage"));
 const MobilePreview = React.lazy(() => import("./pages/MobilePreview"));
@@ -938,6 +939,7 @@ function AppContent() {
               <Route path="agents" element={null} />
               <Route path="tv" element={null} />
               <Route path="tv-app" element={<Suspense fallback={<PageLoader />}><TvAppPage /></Suspense>} />
+              <Route path="podcasters" element={<Suspense fallback={<PageLoader />}><PodcastersPage /></Suspense>} />
               <Route path="feedback" element={null} />
               <Route path="planned" element={null} />
               <Route path="governance" element={null} />
@@ -1129,6 +1131,8 @@ function AppContent() {
             <Route path="/link" element={<Suspense fallback={<PageLoader />}><LinkTvPage /></Suspense>} />
             {/* The Riftn TV app: what it is and how to put it on a TV. */}
             <Route path="/tv-app" element={<Suspense fallback={<PageLoader />}><TvAppPage /></Suspense>} />
+            {/* The podcast partner kit: what Riftn gives a show and how to start. */}
+            <Route path="/podcasters" element={<Suspense fallback={<PageLoader />}><PodcastersPage /></Suspense>} />
             <Route path="/music/binary-metal" element={<Suspense fallback={<PageLoader />}><BinaryMetalPage /></Suspense>} />
             <Route path="/bridge" element={null} />
             <Route path="/agents" element={null} />
