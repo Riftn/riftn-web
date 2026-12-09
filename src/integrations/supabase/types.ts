@@ -625,6 +625,46 @@ export type Database = {
         }
         Relationships: []
       }
+      affiliate_referrals_removed: {
+        Row: {
+          code: string | null
+          created_at: string | null
+          id: string
+          l2_owner_address: string | null
+          owner_address: string | null
+          reason: string
+          referred_address: string | null
+          removed_at: string
+          source: string | null
+          sub_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          code?: string | null
+          created_at?: string | null
+          id: string
+          l2_owner_address?: string | null
+          owner_address?: string | null
+          reason: string
+          referred_address?: string | null
+          removed_at?: string
+          source?: string | null
+          sub_id?: string | null
+        }
+        Update: {
+          code?: string | null
+          created_at?: string | null
+          id?: string
+          l2_owner_address?: string | null
+          owner_address?: string | null
+          reason?: string
+          referred_address?: string | null
+          removed_at?: string
+          source?: string | null
+          sub_id?: string | null
+        }
+        Relationships: []
+      }
       affiliate_sub_referrals: {
         Row: {
           owner_address: string
@@ -8279,6 +8319,7 @@ export type Database = {
           store_id: string
           title: string
           updated_at: string
+          variants: NonNullable<Json>
           wallet_address: string
         }
         ComputedFields: never
@@ -8301,6 +8342,7 @@ export type Database = {
           store_id: string
           title: string
           updated_at?: string
+          variants?: NonNullable<Json>
           wallet_address: string
         }
         Update: {
@@ -8322,6 +8364,7 @@ export type Database = {
           store_id?: string
           title?: string
           updated_at?: string
+          variants?: NonNullable<Json>
           wallet_address?: string
         }
         Relationships: [
@@ -8351,6 +8394,8 @@ export type Database = {
           stream_token_id: string | null
           tx_hash: string | null
           updated_at: string
+          variant_id: string | null
+          variant_label: string | null
           verified_at: string | null
           verify_error: string | null
         }
@@ -8371,6 +8416,8 @@ export type Database = {
           stream_token_id?: string | null
           tx_hash?: string | null
           updated_at?: string
+          variant_id?: string | null
+          variant_label?: string | null
           verified_at?: string | null
           verify_error?: string | null
         }
@@ -8390,6 +8437,8 @@ export type Database = {
           stream_token_id?: string | null
           tx_hash?: string | null
           updated_at?: string
+          variant_id?: string | null
+          variant_label?: string | null
           verified_at?: string | null
           verify_error?: string | null
         }
@@ -11720,6 +11769,10 @@ export type Database = {
       }
       decrement_listing_stock: {
         Args: { p_listing_id: string }
+        Returns: number
+      }
+      decrement_listing_variant_stock: {
+        Args: { p_listing_id: string; p_variant_id: string }
         Returns: number
       }
       dex_market_sample_input: {
