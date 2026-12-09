@@ -34,6 +34,7 @@ import { useAppTheme } from '@/contexts/ThemeContext';
 import { isCanvasTheme } from '@/lib/canvas-themes';
 import { cn } from '@/lib/utils';
 import { registerOffDocumentMedia } from '@/lib/pause-media-in';
+import { listenPosition, listenStart, listenStop } from '@/lib/now-playing';
 import {
   claimHandoffAudio,
   getHandoffAudio,
@@ -626,6 +627,33 @@ export function AudioVisualizer({
   useEffect(() => {
     setDuration((d) => (d > 0 ? d : durationHint));
   }, [durationHint]);
+
+  /* "Listening on Riftn": a real post playing on its card shows on the
+     listener's profile, like the corner player (which reports through the
+     media session). Popped out, the corner player has it instead. */
+  const listenOwner = useMemo(() => `audio-card:${Math.random().toString(36).slice(2)}`, []);
+  const listenTokenId = popoutTrack?.tokenId;
+  const listenTitle = popoutTrack?.title;
+  const listenArtist = popoutTrack?.artist;
+  const listenArtwork = popoutTrack?.artworkUrl;
+  useEffect(() => {
+    if (!listenTokenId || isPoppedOut || !isPlaying || !isActiveClaim) {
+      listenStop(listenOwner);
+      return;
+    }
+    const el = audioRef.current;
+    const elDuration = el && Number.isFinite(el.duration) ? el.duration : 0;
+    listenStart(listenOwner, { kind: 'song', id: listenTokenId, title: listenTitle, artist: listenArtist, artwork: listenArtwork }, { position: el?.currentTime, duration: elDuration || durationHint });
+    if (!el) return;
+    const onTime = () => listenPosition(listenOwner, el.currentTime, el.duration);
+    el.addEventListener('timeupdate', onTime);
+    el.addEventListener('seeked', onTime);
+    return () => {
+      el.removeEventListener('timeupdate', onTime);
+      el.removeEventListener('seeked', onTime);
+    };
+  }, [listenTokenId, listenTitle, listenArtist, listenArtwork, isPoppedOut, isPlaying, isActiveClaim, listenOwner, durationHint, audioElVersion]);
+  useEffect(() => () => listenStop(listenOwner), [listenOwner]);
 
   const setupAudio = useCallback(() => {
     if (isConnectedRef.current) return;

@@ -1611,6 +1611,8 @@
     "showOnlineDesc": "Mensen die je een bericht stuurt, zien een groene stip naast je naam terwijl je Riftn gebruikt",
     "showLastSeen": "Laat zien wanneer ik het laatst gezien ben",
     "showLastSeenDesc": "Mensen met wie je chat zien wanneer je voor het laatst op Riftn was, bijvoorbeeld \"Laatst gezien 5 min. geleden\"",
+    "showListening": "Laat zien waar ik naar luister",
+    "showListeningDesc": "Je profiel toont het nummer, de muziekvideo of het radiostation dat je op Riftn afspeelt, met een knop Luister mee",
     "showDislikes": "Mijn dislikes aan iedereen tonen",
     "showDislikesDesc": "Iedereen kan het tabblad Dislikes op je profiel openen. Staat dit uit, dan zie alleen jij het.",
     "showLikes": "Mijn likes aan iedereen tonen",
@@ -25305,6 +25307,16 @@
   },
   "profileImage": {
     "view": "Foto bekijken"
+  },
+  "listening": {
+    "label": "Luistert op Riftn",
+    "paused": "Gepauzeerd",
+    "live": "Live radio",
+    "along": "Luister mee",
+    "alongNow": "Je luistert mee",
+    "open": "{{title}} openen",
+    "hiddenOwn": "Alleen jij kunt dit zien.",
+    "turnOn": "Toon het op mijn profiel"
   },
   "profileSong": {
     "title": "Profielnummer",

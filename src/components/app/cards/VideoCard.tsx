@@ -1663,6 +1663,10 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
         artist: video.channel || 'Riftn',
         album: video.isAudio ? _copy("copy.a2caa0dc28fb", { defaultValue: "Riftn • Audio" }) : _copy("copy.4671ecba9812", { defaultValue: "Riftn • Video" }),
         artwork: (video.isAudio ? video.channelAvatar : thumbnail) || null,
+        // A music video shows as "Listening on Riftn" on the viewer's profile.
+        listen: !video.isAudio && /^\d+$/.test(String(video.id)) && video.categories?.some(c => c.toLowerCase() === 'music')
+          ? { kind: 'video', id: String(video.id), position: videoRef.current?.currentTime, duration: videoRef.current?.duration }
+          : undefined,
       },
       {
         // handlePlayClick toggles, which is exactly what both actions want.
@@ -1676,7 +1680,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
       },
     );
     setMediaSessionPlaying(instanceId, true);
-  }, [isPlaying, isMuted, instanceId, video.title, video.channel, video.channelAvatar, video.isAudio, thumbnail, handlePlayClick, seekBy, _copy]);
+  }, [isPlaying, isMuted, instanceId, video.title, video.channel, video.channelAvatar, video.isAudio, video.id, video.categories, thumbnail, handlePlayClick, seekBy, _copy]);
 
   // A card unmounting mid-play — scrolled out of the virtualised feed, or the
   // route changed — must not leave the OS holding a dead session.

@@ -1616,6 +1616,8 @@
     "showOnlineDesc": "Mesaj gönderdiğiniz kişiler, Riftn'ı kullanırken adınızın yanında yeşil bir nokta görür",
     "showLastSeen": "Son görülmemi göster",
     "showLastSeenDesc": "Sohbet ettiğin kişiler Riftn'da en son ne zaman olduğunu görür, örneğin \"Son görülme 5 dk. önce\"",
+    "showListening": "Ne dinlediğimi göster",
+    "showListeningDesc": "Profilin, Riftn'da çaldığın şarkıyı, müzik videosunu veya radyo istasyonunu bir Birlikte dinle düğmesiyle gösterir",
     "showDislikes": "Beğenmediklerimi herkese göster",
     "showDislikesDesc": "Herkes profilindeki Beğenilmeyenler sekmesini açabilir. Bu kapalıyken yalnızca sen görebilirsin.",
     "showLikes": "Beğenilerimi herkese göster",
@@ -25069,6 +25071,16 @@
   },
   "profileImage": {
     "view": "Fotoğrafı gör"
+  },
+  "listening": {
+    "label": "Riftn'da dinliyor",
+    "paused": "Duraklatıldı",
+    "live": "Canlı radyo",
+    "along": "Birlikte dinle",
+    "alongNow": "Birlikte dinleniyor",
+    "open": "{{title}} aç",
+    "hiddenOwn": "Bunu yalnızca sen görebilirsin.",
+    "turnOn": "Profilimde göster"
   },
   "profileSong": {
     "title": "Profil şarkısı",
