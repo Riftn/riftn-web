@@ -1,5 +1,5 @@
 {
-  "version": "670977d73689bcd3",
+  "version": "f4b47b6d236f2fcf",
   "routes": {
     "/": [
       "ar",
@@ -1961,6 +1961,13 @@
       "tr"
     ],
     "/packs": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/podcasters": [
       "ar",
       "es",
       "fr",
