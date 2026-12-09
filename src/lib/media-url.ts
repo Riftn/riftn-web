@@ -102,9 +102,40 @@ const LEGACY_IMAGE_TRANSFORM_ORIGIN = 'https://dehub.io';
 const TRANSFORM_PREFIX = `${IMAGE_TRANSFORM_ORIGIN}/cdn-cgi/image/`;
 const LEGACY_TRANSFORM_PREFIX = `${LEGACY_IMAGE_TRANSFORM_ORIGIN}/cdn-cgi/image/`;
 
-/** True for one of our transform URLs, on either address. */
+/** True for one of our transform URLs, on either address, or a ready-made copy (see below). */
 export function isImageTransformUrl(url: string): boolean {
-  return url.startsWith(TRANSFORM_PREFIX) || url.startsWith(LEGACY_TRANSFORM_PREFIX);
+  return url.startsWith(TRANSFORM_PREFIX) || url.startsWith(LEGACY_TRANSFORM_PREFIX) || isImageCopyUrl(url);
+}
+
+// ── Ready-made smaller copies ───────────────────────────────────────────
+//
+// Cloudflare bills every distinct picture-and-width once a month, every month
+// (59K resizes, $27.50 in Nov 2026, and growing with every picture ever
+// viewed). The backend now stores three WebP copies of every picture next to
+// it, made once: `<key>.w160.webp`, `<key>.w400.webp`, `<key>.w800.webp`
+// (riftn-backend common/util/image-variants.ts). Pictures on our CDN are read
+// from those, and from the original past 800 device px. Nothing is resized on
+// the fly any more. A copy that fails to load falls back to its original
+// (image-origin-fallback.ts), never to a paid resize.
+export const IMAGE_COPY_WIDTHS = [160, 400, 800] as const;
+const COPY_SUFFIX = /\.w\d+\.webp(?=[?#]|$)/i;
+const COPY_SOURCE = /\.(?:jpe?g|png|webp)$/i;
+
+/** True for a ready-made copy on our CDN (or the bucket's direct address). */
+export function isImageCopyUrl(url: string): boolean {
+  return (url.startsWith(DEHUB_CDN_BASE) || url.startsWith(directSpacesUrl(DEHUB_CDN_BASE))) && COPY_SUFFIX.test(url);
+}
+
+/** The ready-made copy of a CDN picture for `width` device px, or the picture itself where none fits. */
+function imageCopyUrl(url: string, width: number | undefined): string {
+  if (!width || isImageCopyUrl(url)) return url;
+  const rung = IMAGE_COPY_WIDTHS.find((w) => w >= width);
+  if (!rung) return url;
+  const cut = url.search(/[?#]/);
+  const path = cut === -1 ? url : url.slice(0, cut);
+  const rest = cut === -1 ? '' : url.slice(cut);
+  if (!COPY_SOURCE.test(path)) return url;
+  return `${path}.w${rung}.webp${rest}`;
 }
 
 /** A transform URL on the old address, moved to the current one. Anything else is returned as it came. */
@@ -168,36 +199,16 @@ export function cdnImage(
   opts: CdnImageOptions = {},
 ): string | undefined {
   if (!url) return url;
-  url = onCurrentTransformOrigin(url);
-  // Feed payloads arrive already wrapped at DEFAULT_IMAGE_WIDTH. Asking one of
-  // those for a different width used to hand the 1080 back unchanged, so the
-  // "160px" aspect probes and 64px blank-poster probes each pulled a full
-  // poster: ~75 of them for every profile opened on a phone. Re-wrap the
-  // source instead, keeping the quality and fit it carried.
-  const prefix = TRANSFORM_PREFIX;
-  if (opts.width && url.startsWith(prefix)) {
-    const rest = url.slice(prefix.length);
-    const slash = rest.indexOf('/');
-    if (slash === -1) return url;
-    const carried: CdnImageOptions = {};
-    for (const param of rest.slice(0, slash).split(',')) {
-      const [key, value] = param.split('=');
-      if (key === 'quality' && value) carried.quality = Number(value);
-      if (key === 'fit' && value) carried.fit = value as CdnImageOptions['fit'];
-    }
-    return cdnImage(rest.slice(slash + 1), { ...carried, ...opts });
-  }
+  // Feed payloads, drafts and saved pages can still hold a transform URL or a
+  // copy. Start again from the original so the width asked for here wins.
+  url = cdnImageSource(url);
   if (!url.startsWith(DEHUB_CDN_BASE)) return url;
   if (isMediaCdnDown()) return directMediaUrl(url);
   if (NON_TRANSFORMABLE.test(url)) return url;
   if (transformsDown) return url;
-
-  const params = [`format=auto`, `quality=${opts.quality ?? 80}`];
-  if (opts.width) params.push(`width=${opts.width}`);
-  if (opts.fit) params.push(`fit=${opts.fit}`);
-  // `scale-down`-style behaviour is the default for width-only transforms:
-  // Cloudflare never upscales past the source, so a small original stays small.
-  return `${TRANSFORM_PREFIX}${params.join(',')}/${url}`;
+  // Quality and fit no longer apply: copies are fixed WebP, and every image
+  // slot already crops with object-fit.
+  return imageCopyUrl(url, opts.width);
 }
 
 /**
@@ -217,10 +228,11 @@ export function cdnImageSource(url: string | undefined): string | undefined {
   if (!url) return url;
   const prefix = TRANSFORM_PREFIX;
   url = onCurrentTransformOrigin(url);
+  if (isImageCopyUrl(url)) return url.replace(COPY_SUFFIX, '');
   if (!url.startsWith(prefix)) return url;
   const rest = url.slice(prefix.length);
   const slash = rest.indexOf('/');
-  return slash === -1 ? url : rest.slice(slash + 1);
+  return slash === -1 ? url : cdnImageSource(rest.slice(slash + 1));
 }
 
 /**
@@ -236,24 +248,13 @@ export function cdnImageSource(url: string | undefined): string | undefined {
  */
 export function cdnImageSrcSet(url: string | undefined, widths: number[]): string | undefined {
   if (!url || transformsDown || isMediaCdnDown()) return undefined;
-  const prefix = TRANSFORM_PREFIX;
-  url = onCurrentTransformOrigin(url);
-  let source = url;
-  let quality: number | undefined;
-  let fit: CdnImageOptions['fit'];
-  if (url.startsWith(prefix)) {
-    const rest = url.slice(prefix.length);
-    const slash = rest.indexOf('/');
-    if (slash === -1) return undefined;
-    source = rest.slice(slash + 1);
-    for (const param of rest.slice(0, slash).split(',')) {
-      const [key, value] = param.split('=');
-      if (key === 'quality' && value) quality = Number(value);
-      if (key === 'fit' && value) fit = value as CdnImageOptions['fit'];
-    }
-  }
+  const source = cdnImageSource(url);
   if (!source.startsWith(DEHUB_CDN_BASE) || NON_TRANSFORMABLE.test(source)) return undefined;
-  return widths.map((width) => `${cdnImage(source, { width, quality, fit })} ${width}w`).join(', ');
+  // Several widths land on the same copy (or the original); each file is
+  // listed once, at the largest width it stands for.
+  const byUrl = new Map<string, number>();
+  for (const width of [...widths].sort((x, y) => x - y)) byUrl.set(cdnImage(source, { width }), width);
+  return [...byUrl].map(([candidate, width]) => `${candidate} ${width}w`).join(', ');
 }
 
 // ── Site-bundled /media images ──────────────────────────────────────────

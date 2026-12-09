@@ -2,6 +2,7 @@ import {
   IMAGE_TRANSFORM_ORIGIN,
   cdnImageSource,
   directMediaUrl,
+  isImageCopyUrl,
   isImageTransformUrl,
   isMediaCdnDown,
   markImageTransformsDown,
@@ -136,6 +137,11 @@ export function installImageOriginFallback(): void {
     const current = el.currentSrc || el.src;
     if (isMediaCdnDown()) {
       loadDirect(el);
+      return;
+    }
+    if (isImageCopyUrl(current)) {
+      // A ready-made copy not made yet (or gone): its original is there.
+      loadOriginal(el);
       return;
     }
     if (current.startsWith(DEHUB_CDN_BASE)) {

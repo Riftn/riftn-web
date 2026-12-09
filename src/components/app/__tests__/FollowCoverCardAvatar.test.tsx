@@ -37,20 +37,20 @@ describe('FollowCoverCard avatars', () => {
   it('falls back to the untransformed file when the resizer fails', () => {
     const { container } = render(<FollowCoverCard user={user} onOpen={noop} onFollow={noop} />);
     const avatar = container.querySelector('[data-fc-avatar] img') as HTMLImageElement;
-    expect(avatar.getAttribute('src')).toContain('/cdn-cgi/image/');
+    expect(avatar.getAttribute('src')).toMatch(/\.w\d+\.webp/);
 
     fireEvent.error(avatar);
     const retried = container.querySelector('[data-fc-avatar] img') as HTMLImageElement;
-    expect(retried.getAttribute('src')).not.toContain('/cdn-cgi/image/');
+    expect(retried.getAttribute('src')).not.toMatch(/\.w\d+\.webp/);
     expect(retried.getAttribute('src')).toContain('avatars/0xabc-1234.webp');
   });
 
   it('gives the mutuals row the same ladder instead of an empty tile', () => {
     const { container } = render(<FollowCoverCard user={user} onOpen={noop} onFollow={noop} />);
     const mutual = container.querySelector('[data-fc-mutuals] img') as HTMLImageElement;
-    expect(mutual.getAttribute('src')).toContain('/cdn-cgi/image/');
+    expect(mutual.getAttribute('src')).toMatch(/\.w\d+\.webp/);
 
     fireEvent.error(mutual);
-    expect(container.querySelector('[data-fc-mutuals] img')!.getAttribute('src')).not.toContain('/cdn-cgi/image/');
+    expect(container.querySelector('[data-fc-mutuals] img')!.getAttribute('src')).not.toMatch(/\.w\d+\.webp/);
   });
 });
