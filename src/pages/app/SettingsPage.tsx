@@ -48,6 +48,7 @@ import Gift from "@/components/ui/cut-icons/gifts";
 import Ban from "@/components/ui/cut-icons/blocked";
 import Megaphone from "@/components/ui/cut-icons/advertising";
 import Radio from "@/components/ui/cut-icons/live";
+import ListeningIcon from "@/components/ui/cut-icons/music";
 import LastSeenIcon from "@/components/ui/cut-icons/history";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Pause from "@/components/ui/cut-icons/pause";
@@ -1941,7 +1942,7 @@ function ActivityPrivacyToggle() {
 function PrivacySettings() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, defaultPostVisibility, aiScraping, showOnline, showLastSeen, showDislikes, showLikes, showCollected, showStreamerLevel, updateSettings, isUpdating, isLoading } = usePrivacySettings();
+  const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, defaultPostVisibility, aiScraping, showOnline, showLastSeen, showListening, showDislikes, showLikes, showCollected, showStreamerLevel, updateSettings, isUpdating, isLoading } = usePrivacySettings();
   const { option: walletUnlockInterval, setOption: setWalletUnlockInterval } = useWalletUnlockInterval();
   const [isUpdatingVisibility, setIsUpdatingVisibility] = useState(false);
   const { user } = useAuthContext();
@@ -2124,6 +2125,15 @@ function PrivacySettings() {
             description={t('settings.showLastSeenDesc')}
             defaultChecked={showLastSeen}
             onCheckedChange={(checked) => updateSettings({ show_last_seen: checked })}
+            disabled={isUpdating || isLoading}
+          />
+          <SettingToggle
+            icon={ListeningIcon}
+            anchor="show-listening"
+            title={t('settings.showListening')}
+            description={t('settings.showListeningDesc')}
+            defaultChecked={showListening}
+            onCheckedChange={(checked) => updateSettings({ show_listening: checked })}
             disabled={isUpdating || isLoading}
           />
           <SettingToggle

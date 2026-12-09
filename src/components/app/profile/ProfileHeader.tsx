@@ -28,6 +28,7 @@ import { ProfileLinksPill } from '@/components/app/profile/ProfileSocialLinks';
 import { ProfileFieldsList } from '@/components/app/profile/ProfileFieldsList';
 import { ProfileExperience } from '@/components/app/profile/ProfileExperience';
 import { ProfileSong } from './ProfileSong';
+import { ListeningCard } from './ListeningCard';
 import { MomentArchive } from './MomentArchive';
 import { TotalReachPill } from '@/components/app/profile/TotalReachPill';
 import { localTimeLine, useProfileLocalTime } from '@/hooks/use-profile-local-time';
@@ -592,6 +593,8 @@ export function ProfileHeader({
           )}
           {/* The song under the bio: tap to play; may start by itself for visitors. */}
           <ProfileSong customs={profile.customs as Record<string, unknown> | undefined} isOwn={!!isViewingOwnProfile} profileKey={profile.walletAddress} />
+          {/* What they're playing on Riftn right now, with Listen along. */}
+          <ListeningCard address={profile.walletAddress} isOwn={!!isViewingOwnProfile} customs={profile.customs as Record<string, unknown> | undefined} />
 
           <ProfileFieldsList fields={profile.profileFields} />
           {/* Where they work: company logos, tap for every job and its dates. */}

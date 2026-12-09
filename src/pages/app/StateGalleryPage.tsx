@@ -23,6 +23,7 @@ import { ArticleTilePicker, ProfileArticleTileContext } from '@/components/app/p
 import type { ArticleTileLook } from '@/lib/article-tile';
 import { ProfileMixedGrid, type MixedGridEntry } from '@/components/app/profile/ProfileMixedGrid';
 import { ProfileSongRow } from '@/components/app/profile/ProfileSong';
+import { ListeningCardView } from '@/components/app/profile/ListeningCard';
 import { FormatGlyph, type FormatKind } from '@/components/app/profile/FormatMark';
 import { PostCard as GalleryPostCard } from '@/components/app/cards/PostCard';
 import { ContentWarningGate } from '@/components/app/cards/ContentWarningGate';
@@ -976,6 +977,19 @@ function ProfileSongGallery() {
     <section data-profile-song-gallery className="mb-5 max-w-[420px] space-y-3 rounded-2xl border border-white/10 bg-background/80 p-4">
       <h2 className="text-lg font-semibold">Profile song</h2>
       <ProfileSongRow song={song} isOwn={false} autoStart={false} />
+    </section>
+  );
+}
+
+/** ?listening=1 — "Listening on Riftn" on a profile: a song, a radio station, and your own (hidden, paused). */
+function ListeningGallery() {
+  const at = useMemo(() => Date.now(), []);
+  return (
+    <section data-listening-gallery className="mb-5 max-w-[420px] space-y-3 rounded-2xl border border-white/10 bg-background/80 p-4">
+      <h2 className="text-lg font-semibold">Listening on Riftn</h2>
+      <ListeningCardView isOwn={false} view={{ kind: 'song', id: '1', title: 'Instrumental chill', artist: 'Arly', cover: pillAbs(pillArtB), position: 74, at, duration: 192, paused: false }} />
+      <ListeningCardView isOwn={false} view={{ kind: 'radio', id: '9617a958-0601-11e8-ae97-52543be04c81', title: 'Jazz FM London', artist: 'The United Kingdom', position: 0, at, duration: 0, paused: false }} />
+      <ListeningCardView isOwn hiddenFromOthers view={{ kind: 'video', id: '2', title: 'Night ride through the city (official video)', artist: 'Neon Arcade', cover: pillAbs(pillArtB), position: 41, at, duration: 214, paused: true }} />
     </section>
   );
 }
@@ -3279,6 +3293,7 @@ export default function StateGalleryPage() {
         )}
         {params.get('sounds') === '1' && <SoundsGallery step={params.get('soundstep')} library={params.get('library')} free={params.get('free') === '1'} />}
         {params.get('profilesong') === '1' && <ProfileSongGallery />}
+        {params.get('listening') === '1' && <ListeningGallery />}
         {params.get('tallvideos') === '1' && <TallVideosGallery />}
         {params.get('experience') && <ExperienceGallery mode={params.get('experience')} />}
         {params.get('thread') === '1' && <AuthorThreadGallery />}

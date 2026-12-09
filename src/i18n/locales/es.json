@@ -485,7 +485,17 @@
     "deleted": "Carpeta eliminada. Su contenido subió un nivel",
     "failed": "No se pudieron actualizar tus carpetas",
     "empty": "Esta carpeta está vacía. Usa el botón de carpeta en un mensaje guardado para moverlo aquí",
-    "noFolders": "Aún no hay carpetas. Crea una con Nueva carpeta"
+    "noFolders": "Aún no hay carpetas. Crea una con Nueva carpeta",
+    "saveTo": "Guardar en",
+    "savedTo": "Guardado en {{name}}",
+    "you": "Tú",
+    "openInChat": "Abrir en el chat",
+    "gone": "Este mensaje ya no está disponible",
+    "encrypted": "Mensaje cifrado. Abre el chat para leerlo",
+    "locked": "Bloqueado. Abre el chat para desbloquearlo",
+    "voice": "Mensaje de voz",
+    "poll": "Encuesta",
+    "file": "Archivo"
   },
   "msgMenu": {
     "markUnreadFromHere": "Marcar no leído desde aquí",
@@ -1611,6 +1621,8 @@
     "showOnlineDesc": "Las personas a las que envías mensajes ven un punto verde junto a tu nombre mientras usas Riftn",
     "showLastSeen": "Mostrar mi última vez",
     "showLastSeenDesc": "Las personas con las que chateas ven cuándo estuviste en Riftn por última vez, por ejemplo \"Últ. vez hace 5 min\"",
+    "showListening": "Mostrar lo que estoy escuchando",
+    "showListeningDesc": "Tu perfil muestra la canción, el videoclip o la emisora de radio que reproduces en Riftn, con un botón Escuchar juntos",
     "showDislikes": "Mostrar mis «no me gusta» a todos",
     "showDislikesDesc": "Cualquiera puede abrir la pestaña «No me gusta» de tu perfil. Si está desactivado, solo tú puedes verla.",
     "showLikes": "Mostrar mis me gusta a todos",
@@ -5874,6 +5886,7 @@
     "resolve": "Resolver"
   },
   "stores": {
+    "optionsCheckoutSoon": "La compra con opciones estará disponible en breve. Vuelve a intentarlo dentro de un rato.",
     "optionsLabel": "Opciones (talla, color…)",
     "optionsHint": "Cada opción puede tener su propio precio y existencias. Deja el precio vacío para usar el precio principal.",
     "optionNamePlaceholder": "p. ej. M / Rojo",
@@ -25059,6 +25072,16 @@
   },
   "profileImage": {
     "view": "Ver foto"
+  },
+  "listening": {
+    "label": "Escuchando en Riftn",
+    "paused": "En pausa",
+    "live": "Radio en directo",
+    "along": "Escuchar juntos",
+    "alongNow": "Escuchando juntos",
+    "open": "Abrir {{title}}",
+    "hiddenOwn": "Solo tú puedes ver esto.",
+    "turnOn": "Mostrarlo en mi perfil"
   },
   "profileSong": {
     "title": "Canción del perfil",

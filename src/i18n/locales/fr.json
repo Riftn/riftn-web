@@ -485,7 +485,17 @@
     "deleted": "Dossier supprimé. Son contenu est remonté d’un niveau",
     "failed": "Impossible de mettre à jour vos dossiers",
     "empty": "Ce dossier est vide. Utilisez le bouton dossier sur un message enregistré pour le déplacer ici",
-    "noFolders": "Aucun dossier pour l’instant. Créez-en un avec Nouveau dossier"
+    "noFolders": "Aucun dossier pour l’instant. Créez-en un avec Nouveau dossier",
+    "saveTo": "Enregistrer dans",
+    "savedTo": "Enregistré dans {{name}}",
+    "you": "Vous",
+    "openInChat": "Ouvrir dans la discussion",
+    "gone": "Ce message n’est plus disponible",
+    "encrypted": "Message chiffré. Ouvrez la discussion pour le lire",
+    "locked": "Verrouillé. Ouvrez la discussion pour le débloquer",
+    "voice": "Message vocal",
+    "poll": "Sondage",
+    "file": "Fichier"
   },
   "msgMenu": {
     "markUnreadFromHere": "Marquer non lu à partir d'ici",
@@ -1611,6 +1621,8 @@
     "showOnlineDesc": "Les personnes que vous envoyez un message voient un point vert à côté de votre nom lorsque vous utilisez Riftn",
     "showLastSeen": "Afficher ma dernière connexion",
     "showLastSeenDesc": "Les personnes avec qui tu discutes voient quand tu étais sur Riftn pour la dernière fois, par exemple « Vu il y a 5 min »",
+    "showListening": "Montrer ce que j'écoute",
+    "showListeningDesc": "Ton profil montre la chanson, le clip ou la station de radio que tu écoutes sur Riftn, avec un bouton Écouter ensemble",
     "showDislikes": "Montrer mes « je n'aime pas » à tout le monde",
     "showDislikesDesc": "Tout le monde peut ouvrir l'onglet « Je n'aime pas » de votre profil. Désactivé, vous seul pouvez le voir.",
     "showLikes": "Montrer mes j'aime à tout le monde",
@@ -5878,6 +5890,7 @@
     "resolve": "Régler"
   },
   "stores": {
+    "optionsCheckoutSoon": "L'achat avec options arrive très bientôt. Réessaie dans un petit moment.",
     "optionsLabel": "Options (taille, couleur…)",
     "optionsHint": "Chaque option peut avoir son propre prix et son stock. Laisse le prix vide pour utiliser le prix principal.",
     "optionNamePlaceholder": "ex. M / Rouge",
@@ -25063,6 +25076,16 @@
   },
   "profileImage": {
     "view": "Voir la photo"
+  },
+  "listening": {
+    "label": "Écoute sur Riftn",
+    "paused": "En pause",
+    "live": "Radio en direct",
+    "along": "Écouter ensemble",
+    "alongNow": "Écoute en cours",
+    "open": "Ouvrir {{title}}",
+    "hiddenOwn": "Toi seul peux voir ceci.",
+    "turnOn": "Le montrer sur mon profil"
   },
   "profileSong": {
     "title": "Chanson du profil",
