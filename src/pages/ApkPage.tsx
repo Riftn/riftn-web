@@ -1,5 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import qrcode from "qrcode-generator";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Facebook } from "lucide-react";
@@ -35,14 +36,14 @@ const MS_STORE_URL = "";
 type View = "desktop" | "android";
 
 /**
- * One page for every way to get Riftn. A computer lands on the desktop view
- * (install riftn.com as its own app window); a phone lands on the Android APK
- * view. `?for=desktop` / `?for=android` picks one explicitly, so either can be
- * linked to directly, and the pill at the top switches between them.
+ * One page for every way to get Riftn. The address is /apk, so everyone lands
+ * on the Android APK download, computers included: someone who types or is sent
+ * riftn.com/apk wants the APK, and on a computer they get a QR code to carry it
+ * to their phone. `?for=desktop` opens the "install on this computer" view
+ * (Settings links there), and the pill at the top switches between them.
  */
 function initialView(param: string | null): View {
-  if (param === "desktop" || param === "android") return param;
-  return isDesktopDevice() ? "desktop" : "android";
+  return param === "desktop" ? "desktop" : "android";
 }
 
 // The build is published as a GitHub release asset rather than shipped in
@@ -153,6 +154,16 @@ export default function ApkPage() {
   const installState = useSyncExternalStore(subscribeInstall, getInstallState, () => "manual" as const);
   const [showHow, setShowHow] = useState(false);
   const how = installHow();
+  // On a computer the APK can't be installed where it is downloaded, so the
+  // Android view also shows a QR code that opens this page on a phone.
+  const onDesktop = useMemo(() => isDesktopDevice(), []);
+  const qrSvg = useMemo(() => {
+    if (!onDesktop) return "";
+    const qr = qrcode(0, "M");
+    qr.addData(PAGE_URL);
+    qr.make();
+    return qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  }, [onDesktop]);
 
   const pickView = (next: View) => {
     setView(next);
@@ -434,6 +445,23 @@ export default function ApkPage() {
           <p className="mt-1.5 max-w-[40ch] text-[11px] leading-relaxed text-white/35 sm:text-xs">
             {t("apk.installHint")}
           </p>
+
+          {qrSvg ? (
+            <div
+              data-apk-qr
+              className="mt-[clamp(0.75rem,2.5vh,1.5rem)] flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-2 pr-4 backdrop-blur-xl [@media(max-height:640px)]:hidden"
+            >
+              <div
+                role="img"
+                aria-label={_copy("copy.9834911a7b26", { defaultValue: "QR code for riftn.com/apk" })}
+                className="size-[clamp(4.5rem,12vh,6.5rem)] shrink-0 rounded-xl bg-white p-1.5 [&>svg]:h-full [&>svg]:w-full"
+                dangerouslySetInnerHTML={{ __html: qrSvg }}
+              />
+              <p className="max-w-[18ch] text-left text-xs leading-snug text-white/70 sm:text-sm">
+                {_copy("copy.3bd475247198", { defaultValue: "Scan with your phone to download the app there." })}
+              </p>
+            </div>
+          ) : null}
 
           <Link
             to="/app"
