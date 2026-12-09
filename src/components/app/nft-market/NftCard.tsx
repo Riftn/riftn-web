@@ -1,3 +1,4 @@
+import { TokenAmount } from '@/components/app/DhbAmount';
 import { ppvTokenLabel } from '@/lib/token-label';
 /**
  * One NFT tile in the market grid: the art, its name, and the price when it
@@ -143,7 +144,7 @@ export function NftCard({
             <span className="truncate text-[11.5px] font-semibold leading-tight">{label}</span>
             {price ? (
               <span className="truncate text-[11px] font-bold tabular-nums leading-tight" style={{ color: '#fff' }}>
-                {formatPrice(price.amount, price.decimals)} {ppvTokenLabel(price.symbol)}
+                <TokenAmount amount={formatPrice(price.amount, price.decimals)} currency={price.symbol} />
               </span>
             ) : priceLabel ? (
               <span className="truncate text-[10.5px] leading-tight" style={{ color: 'rgba(255,255,255,0.7)' }}>{priceLabel}</span>

@@ -1,3 +1,4 @@
+import { TokenAmount } from '@/components/app/DhbAmount';
 import { ppvTokenLabel } from '@/lib/token-label';
 /**
  * NFT Market
@@ -720,7 +721,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
                         {o.kind === 'listing' ? t('nftMarket.listing', { defaultValue: 'Listing' }) : t('nftMarket.offer', { defaultValue: 'Offer' })} · {CHAIN_LABEL[o.chainId]}
                       </p>
                     </div>
-                    <span className="shrink-0 text-[13px] tabular-nums text-white">{formatPrice(o.price, o.currencyDecimals)} {ppvTokenLabel(o.currencySymbol)}</span>
+                    <span className="shrink-0 text-[13px] tabular-nums text-white"><TokenAmount amount={formatPrice(o.price, o.currencyDecimals)} currency={o.currencySymbol} /></span>
                   </button>
                 ))}
               </PageSection>
@@ -759,10 +760,10 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
                     <div className="flex shrink-0 flex-col items-end">
                       {type === 'sale' && o.fillTxHash ? (
                         <a href={`${EXPLORER[o.chainId]}/tx/${o.fillTxHash}`} target="_blank" rel="noreferrer" className="text-[13.5px] font-semibold tabular-nums text-white underline-offset-2 hover:underline">
-                          {formatPrice(o.price, o.currencyDecimals)} {ppvTokenLabel(o.currencySymbol)}
+                          <TokenAmount amount={formatPrice(o.price, o.currencyDecimals)} currency={o.currencySymbol} />
                         </a>
                       ) : (
-                        <span className="text-[13.5px] font-semibold tabular-nums text-white">{formatPrice(o.price, o.currencyDecimals)} {ppvTokenLabel(o.currencySymbol)}</span>
+                        <span className="text-[13.5px] font-semibold tabular-nums text-white"><TokenAmount amount={formatPrice(o.price, o.currencyDecimals)} currency={o.currencySymbol} /></span>
                       )}
                       <span className="text-[11px] tabular-nums text-zinc-400">{ago(at)}</span>
                     </div>
@@ -788,7 +789,7 @@ export default function NftMarketPage({ embedded = false, islandSlot = null }: {
             <div className="min-w-0 flex-1">
               <p className="text-[13.5px] font-bold text-white">{t('nftMarket.cartCount', { defaultValue: '{{n}} in cart', n: cart.length })}</p>
               <p className="truncate text-[12px] tabular-nums text-zinc-400">
-                {formatPrice(cartTotal.toString(), cart[0].currencyDecimals)} {ppvTokenLabel(cart[0].currencySymbol)} · {CHAIN_LABEL[cart[0].chainId]}
+                <TokenAmount amount={formatPrice(cartTotal.toString(), cart[0].currencyDecimals)} currency={cart[0].currencySymbol} /> · {CHAIN_LABEL[cart[0].chainId]}
               </p>
             </div>
             <KitButton disabled={buying} onClick={() => setReview(true)}>

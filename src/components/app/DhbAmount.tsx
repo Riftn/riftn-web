@@ -1,4 +1,5 @@
-import { tokenLabel } from '@/lib/token-label';
+import { Fragment } from 'react';
+import { TOKEN_MARK, tokenLabel, tokensWord } from '@/lib/token-label';
 import { isDhbSymbol } from '@/lib/market/dhb-symbols';
 /**
  * An amount denominated in DHB, rendered with the gold coin in place of the
@@ -67,3 +68,43 @@ export function DhbCoin({ className, label = tokenLabel() }: { className?: strin
 }
 
 export default DhbAmount;
+
+export { TOKEN_MARK, tokenSlot } from '@/lib/token-label';
+
+/** The coin + "Tokens", the way people see our token after an amount. */
+export function TokenWord({ coinClassName, className }: { coinClassName?: string; className?: string }) {
+  const word = tokensWord();
+  return (
+    <span className={cn('inline-flex items-center gap-1 whitespace-nowrap align-bottom', className)}>
+      <DhbCoin className={coinClassName} label="" />
+      {word}
+    </span>
+  );
+}
+
+/** "100 [coin] Tokens". Anything that is not our token keeps its own symbol. */
+export function TokenAmount({ amount, currency, className, coinClassName }: DhbAmountProps & { coinClassName?: string }) {
+  return (
+    <span className={cn('inline-flex items-center gap-1 whitespace-nowrap', className)}>
+      {amount}
+      {isDhb(currency) ? <TokenWord coinClassName={coinClassName} /> : <span>{currency}</span>}
+    </span>
+  );
+}
+
+/** Renders a translated string, swapping each TOKEN_MARK for the coin + "Tokens". */
+export function TokenText({ text, coinClassName }: { text: string; coinClassName?: string }) {
+  const parts = String(text ?? '').split(TOKEN_MARK);
+  if (parts.length === 1) return <>{text}</>;
+  // One span, so a flex parent (a button) doesn't space the pieces apart.
+  return (
+    <span>
+      {parts.map((part, i) => (
+        <Fragment key={i}>
+          {part}
+          {i < parts.length - 1 && <TokenWord coinClassName={coinClassName} />}
+        </Fragment>
+      ))}
+    </span>
+  );
+}

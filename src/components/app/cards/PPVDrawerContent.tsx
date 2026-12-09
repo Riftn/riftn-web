@@ -1,3 +1,4 @@
+import { TokenAmount, TokenText, tokenSlot } from '@/components/app/DhbAmount';
 import { ppvTokenLabel } from '@/lib/token-label';
 /**
  * PPV Drawer Content Component
@@ -146,10 +147,10 @@ export function PPVDrawerContent({
                   {t('drawers.paying', 'Paying...')}
                 </>
               ) : (
-                t('drawers.payAmount', 'Pay {{amount}} {{currency}}', {
+                <TokenText text={t('drawers.payAmount', 'Pay {{amount}} {{currency}}', {
                   amount: formatCompact(Number(price)),
-                  currency: ppvTokenLabel(currency),
-                })
+                  currency: tokenSlot(currency),
+                })} />
               )}
             </Button>
           </div>

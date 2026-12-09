@@ -40,7 +40,7 @@ describe('pro NFT market', () => {
   it('reads prices, coins and change the trader way', () => {
     expect(priceText(0.07481)).toBe('0.0748');
     expect(priceText(null)).toBe('—');
-    expect(unitText('DHB')).toBe('RIFT');
+    expect(unitText('DHB')).toBe('Tokens');
     expect(changeText(12.345)).toBe('+12.3%');
     expect(changeText(-4)).toBe('-4.0%');
     expect(tapeKindOf('bought')).toBe('sale');

@@ -1,3 +1,4 @@
+import { TokenAmount } from '@/components/app/DhbAmount';
 import { ppvTokenLabel } from '@/lib/token-label';
 /**
  * The weekly drop: a handful of minted posts picked each Monday, the market's
@@ -108,7 +109,7 @@ function AuctionCard({ auction, now }: { auction: Auction; now: number }) {
       <div className="flex flex-col gap-0.5 p-2">
         <p className="truncate text-[13px] font-semibold text-white">{auction.nftName || `#${auction.tokenId}`}</p>
         <p className="truncate text-[12px] tabular-nums text-zinc-300">
-          {formatPrice(auction.topBid ?? auction.startPrice, auction.currencyDecimals)} {ppvTokenLabel(auction.currencySymbol)}
+          <TokenAmount amount={formatPrice(auction.topBid ?? auction.startPrice, auction.currencyDecimals)} currency={auction.currencySymbol} />
         </p>
         <p className="text-[11.5px] tabular-nums text-zinc-500">
           {left > 0 ? t('collect.endsInShort', { defaultValue: '{{time}} left', time: timeLeft(left) }) : t('collect.auctionEnded', { defaultValue: 'Ended' })}

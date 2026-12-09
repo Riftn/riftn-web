@@ -924,7 +924,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream }: G
       if (access.bounty && appBounty) {
         await fundBountyWithAppTokens(String(tokenId)).catch((error: any) => {
           toast.error(error?.errorCode === 'INSUFFICIENT'
-            ? t('appTokens.bountyShort', { defaultValue: "Posted without the bounty: not enough RIFT in your balance." })
+            ? t('appTokens.bountyShort', { defaultValue: "Posted without the bounty: not enough tokens in your balance." })
             : t('appTokens.bountyFailed', { defaultValue: "Posted, but the bounty could not be added." }));
         });
       }

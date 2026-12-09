@@ -236,7 +236,7 @@ import { favoritesGroup, groupMenuItems } from '@/components/app/navigation/menu
 import { useMenuGroupMoves } from '@/lib/menu-group-moves';
 import { applyMenuGroupOrder, useMenuGroupOrder, writeMenuGroupOrder } from '@/lib/menu-group-order';
 import { useMenuFavorites } from '@/lib/menu-favorites';
-import { DhbCoin } from '@/components/app/DhbAmount';
+import { DhbCoin, TokenAmount, TokenText, tokenSlot } from '@/components/app/DhbAmount';
 import { Eye, LogOut as MenuLogOutIcon } from 'lucide-react';
 import { normaliseMenuLayout, useMenuLayout, writeMenuLayout } from '@/lib/menu-layout';
 import { renderChatTextWithLinks } from '@/components/app/TranslatableText';
@@ -1847,7 +1847,7 @@ function AppTokensGallery() {
   const queryClient = useQueryClient();
   const [sendOpen, setSendOpen] = useState(false);
   useState(() => queryClient.setQueryData([APP_TOKENS_QUERY_KEY, undefined], {
-    symbol: 'DHB',
+    symbol: 'RIFT',
     balance: '1204500.5',
     entries: [
       { kind: 'receive', amount: '2500', purpose: 'tip', note: 'great stream', counterparty: { address: '0x1111111111111111111111111111111111111111', username: 'maya' }, at: '2026-10-27T21:10:00.000Z' },
@@ -1861,6 +1861,20 @@ function AppTokensGallery() {
       <AppTokensRow onSend={() => setSendOpen(true)} />
       <Button variant="glass" className="mt-2" onClick={() => setSendOpen(true)}>Send dialog</Button>
       <AppTokenSendDialog open={sendOpen} onOpenChange={setSendOpen} />
+    </section>
+  );
+}
+
+/** Our token after an amount: "100 [coin] Tokens", in a sentence, on a button and in a price row. */
+function TokenAmountsGallery() {
+  const { t } = useTranslation();
+  return (
+    <section data-page-bento data-token-amounts-gallery className="mb-5 rounded-3xl border border-white/10 bg-white/[0.04] p-4 space-y-3">
+      <h2 className="text-sm font-semibold">Token amounts</h2>
+      <p className="text-white/70 text-xs">{t('drawers.unlockFor')} <TokenAmount amount="100" currency="DHB" /></p>
+      <p className="text-sm text-white"><TokenText text={t('nearBuy.balanceAmount', { amount: '12,500', symbol: tokenSlot('DHB') })} /></p>
+      <Button className="w-full"><TokenText text={t('drawers.payAmount', 'Pay {{amount}} {{currency}}', { amount: '100', currency: tokenSlot('DHB') })} /></Button>
+      <p className="text-[13px] font-semibold tabular-nums text-white"><TokenAmount amount="2,500" currency="RIFT" /> · <TokenAmount amount="25" currency="USDC" /></p>
     </section>
   );
 }
@@ -3446,6 +3460,7 @@ export default function StateGalleryPage() {
         <ToastsGallery />
         <TooltipsGallery />
         <AppTokensGallery />
+        <TokenAmountsGallery />
         <AudioGallery />
         <PostOptionsGallery />
         <VideoSuggestGallery />

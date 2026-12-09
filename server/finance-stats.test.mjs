@@ -162,12 +162,12 @@ test('Turkish finance copy shares accounting and the cache with the default resp
   assert.deepEqual(await cachedTr.json(), localized);
   assert.deepEqual(localized.days, english.days);
   assert.deepEqual(localized.taxSplit, english.taxSplit);
-  assert.deepEqual(english.sources.slice(0, 2).map(source => source.label), ['RIFT bought by card', 'RIFT bought with crypto']);
-  assert.deepEqual(localized.sources.slice(0, 2).map(source => source.label), ['Kartla alınan RIFT', 'Kriptoyla alınan RIFT']);
+  assert.deepEqual(english.sources.slice(0, 2).map(source => source.label), ['Tokens bought by card', 'Tokens bought with crypto']);
+  assert.deepEqual(localized.sources.slice(0, 2).map(source => source.label), ['Kartla alınan tokenlar', 'Kriptoyla alınan tokenlar']);
   assert.deepEqual(localized.sources.slice(0, 3).map(source => source.id), ['dhb_card', 'dhb_crypto', 'stripe_fees']);
-  assert.match(localized.sources[0].note, /iade edilmeyen RIFT alımları/);
-  assert.match(localized.sources[1].note, /kriptoyla yapılan tamamlanmış RIFT alımları/);
-  assert.match(localized.sources[2].note, /her RIFT alımından/);
+  assert.match(localized.sources[0].note, /iade edilmeyen token alımları/);
+  assert.match(localized.sources[1].note, /kriptoyla yapılan tamamlanmış token alımları/);
+  assert.match(localized.sources[2].note, /her token alımından/);
   assert.equal(localized.sources[0].status, english.sources[0].status);
   assert.match(localized.notes[0], /^1\.234 metin isteğinin/);
   assert.equal(localized.notes[1], upstream.notes[1]);
@@ -175,7 +175,7 @@ test('Turkish finance copy shares accounting and the cache with the default resp
   assert.equal(head.headers.get('Content-Language'), 'tr');
   assert.equal(await head.text(), '');
   const ledger = mergeFinanceLedger({ ...upstream, items: [{ date: '2026-11-26', source: 'dhb_card', unit: 'DHB', amount: 10 }], addresses: [] }, history);
-  assert.equal(ledger.sources[0].label, 'RIFT bought by card');
+  assert.equal(ledger.sources[0].label, 'Tokens bought by card');
   assert.ok(ledger.items.some(item => item.source === 'dhb_card' && item.unit === 'DHB' && item.amount === 10));
 });
 

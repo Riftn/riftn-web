@@ -1,3 +1,4 @@
+import { TokenAmount, TokenText, tokenSlot } from '@/components/app/DhbAmount';
 import { useQuery } from '@tanstack/react-query';
 import { useAppTokens, useAppTokensConfig } from '@/hooks/use-app-tokens';
 import { ppvTokenLabel } from '@/lib/token-label';
@@ -340,8 +341,8 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                         <button type="button" onClick={() => void walletBalance.refetch()} className="underline">
                           {t('nearBuy.balanceUnknown')} · {t('common.retry')}
                         </button>
-                      ) : <p>{walletBalance.data ?? '…'} {ppvTokenLabel('DHB')}</p>}
-                      {creditsEnabled && credits && <p>{t('appTokens.rowHint')} · {credits.balance} {ppvTokenLabel('DHB')}</p>}
+                      ) : <p><TokenAmount amount={walletBalance.data ?? '…'} /></p>}
+                      {creditsEnabled && credits && <p>{t('appTokens.rowHint')} · <TokenAmount amount={credits.balance} /></p>}
                     </div>
                   )}
                 </div>
