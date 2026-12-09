@@ -16,6 +16,9 @@ import Pencil from "@/components/ui/cut-icons/edit";
 import StoreIcon from "@/components/ui/cut-icons/store";
 
 import Settings from "@/components/ui/cut-icons/settings";
+import Share2 from "@/components/ui/cut-icons/feedshare";
+import { ShareEntityDrawer } from '@/components/app/ShareEntityDrawer';
+import { dehubLinkFor } from '@/lib/dehub-links';
 
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
@@ -60,6 +63,8 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
   const [subTab, setSubTab] = useState<StoreSubTab>('listings');
   const [enableTransition, setEnableTransition] = useState(false);
   const [showSetupFlow, setShowSetupFlow] = useState(false);
+  // One share drawer for the store link and every product link.
+  const [shareTarget, setShareTarget] = useState<{ url: string; title: string } | null>(null);
 
   const { layerRef, setRef, rect } = useTabIndicator(subTab);
 
@@ -172,8 +177,20 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
               <span>{t('stores.since', { date: activeStore?.created_at ? new Date(activeStore.created_at).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : '—' })}</span>
             </p>
           </div>
+          {activeStore && (
+            <button
+              type="button"
+              onClick={() => setShareTarget({ url: dehubLinkFor.store(activeStore.id), title: activeStore.name || t('stores.store') })}
+              aria-label={t('stores.shareStore')}
+              title={t('stores.shareStore')}
+              className="shrink-0 w-8 h-8 rounded-xl bg-white/10 [@media(hover:hover)]:hover:bg-white/20 flex items-center justify-center transition-colors"
+            >
+              <Share2 className="w-4 h-4 text-white" />
+            </button>
+          )}
           <button
             onClick={() => setEditStore(activeStore)}
+            aria-label={t('stores.editStore', { defaultValue: 'Edit store' })}
             className="shrink-0 w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors"
           >
             <Settings className="w-4 h-4 text-white" />
@@ -235,6 +252,11 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
                     <DropdownMenuItem onClick={() => setEditListing(l)}>
                       <Pencil className="w-4 h-4 mr-2" /> {t('stores.edit')}
                     </DropdownMenuItem>
+                    {l.status === 'active' && (
+                      <DropdownMenuItem onClick={() => setShareTarget({ url: dehubLinkFor.listing(l.store_id, l.id), title: l.title })}>
+                        <Share2 className="w-4 h-4 mr-2" /> {t('stores.shareItem')}
+                      </DropdownMenuItem>
+                    )}
                     <DropdownMenuItem onClick={() => handleMarkSold(l.id)}>
                       <CheckCircle className="w-4 h-4 mr-2" /> {t('stores.markSold')}
                     </DropdownMenuItem>
@@ -289,6 +311,12 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
           <EditStoreDrawer store={editStore} open={!!editStore} onClose={() => setEditStore(null)} />
         </>
       )}
+      <ShareEntityDrawer
+        open={!!shareTarget}
+        onOpenChange={v => { if (!v) setShareTarget(null); }}
+        url={shareTarget?.url ?? ''}
+        shareTitle={shareTarget?.title ?? ''}
+      />
     </div>
   );
 }

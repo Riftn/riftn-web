@@ -5832,6 +5832,13 @@
     "resolve": "Çöz"
   },
   "stores": {
+    "plusLabel": "Mağaza aç veya ürün ekle",
+    "create": "Oluştur",
+    "openStore": "Mağaza aç",
+    "openStoreHint": "Paylaşmak için tek bağlantılı kendi mağazan",
+    "addProduct": "Ürün ekle",
+    "addProductHint": "Fotoğraflar, fiyat ve stok",
+    "addProductNoStoreHint": "Önce mağazanı kur, sonra ürünü ekle",
     "seoTitle": "Riftn Mağazaları",
     "seoDescription": "Riftn pazar yerinde bağımsız içerik üreticilerinin dijital ürünlerini, hediyelik eşyalarını, sanat eserlerini ve hizmetlerini keşfedin.",
     "podToggle": "İsteğe bağlı baskı ürünü",

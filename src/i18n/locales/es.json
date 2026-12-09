@@ -5824,6 +5824,13 @@
     "resolve": "Resolver"
   },
   "stores": {
+    "plusLabel": "Abrir una tienda o añadir un producto",
+    "create": "Crear",
+    "openStore": "Abrir una tienda",
+    "openStoreHint": "Tu propia tienda con un enlace para compartir",
+    "addProduct": "Añadir un producto",
+    "addProductHint": "Fotos, precio y existencias",
+    "addProductNoStoreHint": "Primero crea tu tienda y luego añádelo",
     "seoTitle": "Tiendas de Riftn",
     "seoDescription": "Descubre productos digitales, merchandising, arte y servicios de creadores independientes en el mercado de Riftn.",
     "podToggle": "Artículo de impresión bajo demanda",

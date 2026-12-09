@@ -13,19 +13,27 @@ import { MyStoreTab } from '@/components/app/stores/MyStoreTab';
 import { IslandAction, PageBody, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
 import { useMyStores } from '@/hooks/use-stores';
 import { useAuth } from '@/contexts/AuthContext';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
+import Plus from '@/components/ui/cut-icons/add';
+import ChevronRight from '@/components/ui/cut-icons/next';
+import { Package } from 'lucide-react';
 
 export default function StoresPage() {
   const { t: _copy } = _useCopy();
   const [tab, setTab] = useState('browse');
   const { t } = useTranslation();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, openLoginModal } = useAuth();
   const { data: stores = [] } = useMyStores();
   const [createListingOpen, setCreateListingOpen] = useState(false);
   const [createStoreOpen, setCreateStoreOpen] = useState(false);
+  const [plusOpen, setPlusOpen] = useState(false);
 
-  const hasStores = stores.length > 0;
+  // One + for both jobs. "Add a product" without a store yet walks through
+  // store setup first; the product form then opens on its own once the new
+  // store exists, because createListingOpen stays set across the setup.
+  const openStore = () => { setPlusOpen(false); setCreateListingOpen(false); setCreateStoreOpen(true); setTab('my-store'); };
+  const addProduct = () => { setPlusOpen(false); setCreateStoreOpen(false); setCreateListingOpen(true); setTab('my-store'); };
   const storeLabel = stores.length > 1 ? t('stores.myStores') : t('stores.myStore');
 
   return (
@@ -41,27 +49,12 @@ export default function StoresPage() {
         icon="stores"
         title={t('stores.title')}
         actions={
-          isAuthenticated ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <div>
-                  <IslandAction label={t('stores.newStore')}>
-                    <ThemedIcon icon="stores" alt="" className="h-[18px] w-[18px] object-contain" />
-                  </IslandAction>
-                </div>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="bg-zinc-900 border-white/10">
-                <DropdownMenuItem onClick={() => { setCreateStoreOpen(true); setTab('my-store'); }}>
-                  <ThemedIcon icon="stores" alt="" className="w-5 h-5 mr-2 object-contain" /> {t('stores.newStore')}
-                </DropdownMenuItem>
-                {hasStores && (
-                  <DropdownMenuItem onClick={() => { setCreateListingOpen(true); setTab('my-store'); }}>
-                    <ThemedIcon icon="stores" alt="" className="w-5 h-5 mr-2 object-contain" /> {t('stores.newListing')}
-                  </DropdownMenuItem>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : undefined
+          <IslandAction
+            label={t('stores.plusLabel', { defaultValue: 'Open a store or add a product' })}
+            onClick={() => (isAuthenticated ? setPlusOpen(true) : openLoginModal())}
+          >
+            <Plus className="h-[18px] w-[18px]" />
+          </IslandAction>
         }
         tabs={
           <PageTabs
@@ -88,6 +81,36 @@ export default function StoresPage() {
           />
         )}
       </PageBody>
+
+      <Drawer open={plusOpen} onOpenChange={setPlusOpen}>
+        <DrawerContent column glass className="border-t border-white/10">
+          <DrawerHeader className="border-b border-white/10">
+            <DrawerTitle className="text-white">{t('stores.create', { defaultValue: 'Create' })}</DrawerTitle>
+          </DrawerHeader>
+          <div className="p-4">
+            <button type="button" onClick={openStore}
+              className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-white [@media(hover:hover)]:hover:bg-white/10">
+              <ThemedIcon icon="stores" alt="" className="h-5 w-5 shrink-0 object-contain" />
+              <span className="flex-1">
+                <span className="block text-sm font-semibold">{t('stores.openStore', { defaultValue: 'Open a store' })}</span>
+                <span className="block text-xs text-white/55">{t('stores.openStoreHint', { defaultValue: 'Your own shop with one link to share' })}</span>
+              </span>
+              <ChevronRight className="h-4 w-4 text-white/40" />
+            </button>
+            <button type="button" onClick={addProduct}
+              className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-white [@media(hover:hover)]:hover:bg-white/10">
+              <Package className="h-5 w-5 shrink-0" />
+              <span className="flex-1">
+                <span className="block text-sm font-semibold">{t('stores.addProduct', { defaultValue: 'Add a product' })}</span>
+                <span className="block text-xs text-white/55">{stores.length > 0
+                  ? t('stores.addProductHint', { defaultValue: 'Photos, price and stock' })
+                  : t('stores.addProductNoStoreHint', { defaultValue: 'Set up your store first, then add it' })}</span>
+              </span>
+              <ChevronRight className="h-4 w-4 text-white/40" />
+            </button>
+          </div>
+        </DrawerContent>
+      </Drawer>
     </div>
   );
 }
