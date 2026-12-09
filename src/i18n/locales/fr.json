@@ -495,7 +495,15 @@
     "locked": "Verrouillé. Ouvrez la discussion pour le débloquer",
     "voice": "Message vocal",
     "poll": "Sondage",
-    "file": "Fichier"
+    "file": "Fichier",
+    "messageOptions": "Options du message",
+    "pin": "Épingler",
+    "unpin": "Désépingler",
+    "pinned": "Épinglés",
+    "pinnedToast": "Épinglé en haut",
+    "unpinnedToast": "Désépinglé",
+    "deletedTop": "Dossier supprimé. Son contenu est revenu dans Messages enregistrés",
+    "emptyFolder": "Ce dossier est vide. Utilisez le menu d’un message enregistré pour le déplacer ici"
   },
   "msgMenu": {
     "markUnreadFromHere": "Marquer non lu à partir d'ici",
@@ -2539,6 +2547,11 @@
     "listening": "Écoute...",
     "describeEdits": "Décrivez les modifications...",
     "askAnything": "Demandez n'importe quoi...",
+    "voiceNoteStart": "Enregistrer un message vocal",
+    "voiceNoteSend": "Envoyer le message vocal",
+    "voiceNoteCancel": "Annuler le message vocal",
+    "voiceNoteWorking": "Transcription de votre message vocal…",
+    "voiceNoteNoSpeech": "Rien entendu. Réessayez ou tapez-le.",
     "imageAttached": "Image jointe - décrivez vos modifications",
     "imageCopied": "Image copiée dans le presse-papiers",
     "imageCopyFailed": "Échec de la copie de l'image",

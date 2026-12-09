@@ -500,7 +500,15 @@
     "locked": "Kilitli. Açmak için sohbeti aç",
     "voice": "Sesli mesaj",
     "poll": "Anket",
-    "file": "Dosya"
+    "file": "Dosya",
+    "messageOptions": "Mesaj seçenekleri",
+    "pin": "Sabitle",
+    "unpin": "Sabitlemeyi kaldır",
+    "pinned": "Sabitlenenler",
+    "pinnedToast": "En üste sabitlendi",
+    "unpinnedToast": "Sabitleme kaldırıldı",
+    "deletedTop": "Klasör silindi. İçindekiler Kaydedilen mesajlara geri döndü",
+    "emptyFolder": "Bu klasör boş. Buraya taşımak için kayıtlı bir mesajın menüsünü kullan"
   },
   "msgMenu": {
     "markUnreadFromHere": "Buradan itibaren okunmadı yap",
@@ -2544,6 +2552,11 @@
     "listening": "Dinliyor...",
     "describeEdits": "Düzenlemeleri açıklayın...",
     "askAnything": "Her şeyi sorun...",
+    "voiceNoteStart": "Sesli not kaydet",
+    "voiceNoteSend": "Sesli notu gönder",
+    "voiceNoteCancel": "Sesli notu iptal et",
+    "voiceNoteWorking": "Sesli notun yazıya dökülüyor…",
+    "voiceNoteNoSpeech": "Bir şey duyulmadı. Tekrar dene ya da yaz.",
     "imageAttached": "Görsel eklendi - düzenlemelerinizi açıklayın",
     "imageCopied": "Görsel panoya kopyalandı",
     "imageCopyFailed": "Görsel kopyalanamadı",

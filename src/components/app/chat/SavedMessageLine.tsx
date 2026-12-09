@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { BarChart3, FileText, FolderInput, Lock, Mic, Play, Trash2 } from 'lucide-react';
+import { BarChart3, FileText, FolderInput, Lock, Mic, MoreHorizontal, Pin, PinOff, Play, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { getMediaUrl } from '@/lib/api/dehub/core';
 import type { DmMessage } from '@/lib/api/dehub/dm';
 import type { SavedMessage } from '@/lib/api/dehub/saved-messages';
@@ -85,9 +86,11 @@ function LineBody({ message }: { message: DmMessage }) {
 }
 
 /** One saved message, laid out like a line in a chat: avatar, name, time, bubble. */
-export function SavedMessageLine({ item, onOpen, onMove, onRemove }: {
+export function SavedMessageLine({ item, pinned = false, onOpen, onPin, onMove, onRemove }: {
   item: SavedMessage;
+  pinned?: boolean;
   onOpen: () => void;
+  onPin: () => void;
   onMove: () => void;
   onRemove: () => void;
 }) {
@@ -100,14 +103,25 @@ export function SavedMessageLine({ item, onOpen, onMove, onRemove }: {
   const name = mine ? t('savedFolders.you', { defaultValue: 'You' })
     : sender?.displayName || sender?.username || (sender?.address ? `${sender.address.slice(0, 6)}…${sender.address.slice(-4)}` : '');
   const actions = (
-    <span className="flex shrink-0 items-center self-center">
-      <button type="button" className={ICON_BTN} aria-label={t('savedFolders.moveTo', { defaultValue: 'Move to folder' })} title={t('savedFolders.moveTo', { defaultValue: 'Move to folder' })} onClick={onMove}>
-        <FolderInput className="h-4 w-4" />
-      </button>
-      <button type="button" className={ICON_BTN} aria-label={t('common.remove', { defaultValue: 'Remove' })} title={t('common.remove', { defaultValue: 'Remove' })} onClick={onRemove}>
-        <Trash2 className="h-4 w-4" />
-      </button>
-    </span>
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild>
+        <button type="button" className={cn(ICON_BTN, 'self-center')} data-saved-line-menu aria-label={t('savedFolders.messageOptions', { defaultValue: 'Message options' })}>
+          <MoreHorizontal className="h-[18px] w-[18px]" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" data-glass-menu>
+        <DropdownMenuItem onSelect={onPin}>
+          {pinned ? <PinOff className="mr-2 h-4 w-4" /> : <Pin className="mr-2 h-4 w-4" />}
+          {pinned ? t('savedFolders.unpin', { defaultValue: 'Unpin' }) : t('savedFolders.pin', { defaultValue: 'Pin' })}
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={onMove}>
+          <FolderInput className="mr-2 h-4 w-4" />{t('savedFolders.moveTo', { defaultValue: 'Move to folder' })}
+        </DropdownMenuItem>
+        <DropdownMenuItem className="text-red-400" onSelect={onRemove}>
+          <Trash2 className="mr-2 h-4 w-4" />{t('common.remove', { defaultValue: 'Remove' })}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
   if (message === null) {
     return (
@@ -129,6 +143,7 @@ export function SavedMessageLine({ item, onOpen, onMove, onRemove }: {
         <span className="mb-1 flex max-w-full items-center gap-1.5 px-1 text-[12px] text-zinc-400">
           <span className="truncate font-semibold text-zinc-200">{name}</span>
           <span className="shrink-0">{sentAt}</span>
+          {pinned && <Pin data-saved-pinned className="h-3 w-3 shrink-0" aria-label={t('savedFolders.pinned', { defaultValue: 'Pinned' })} />}
         </span>
         {/* A div, not a <button>: theme button styling would repaint the bubble. */}
         <div
