@@ -1,6 +1,7 @@
 import Bell from '@/components/ui/cut-icons/alerts';
 import { ReplyThreadSettings } from '@/components/app/notifications/ReplyThreadSettings';
 import ArrowUpDown from '@/components/ui/cut-icons/sort';
+import { readCommentSort, saveCommentSort } from '@/lib/comment-sort-pref';
 import Paperclip from '@/components/ui/cut-icons/attach';
 import { COMMENT_ATTACH_ACCEPT, COMMENT_ATTACH_LIMITS, commentAttachmentKind, dragHasFiles, firstAttachableFile, type CommentAttachmentKind } from '@/lib/comment-attachments';
 import { COMMENT_ICON_CLASS } from './feed-icon-size';
@@ -1361,7 +1362,13 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, embedded = fa
   const commentsIsDraggingRef = useRef(false);
   const { layerRef: commentsTabLayerRef, setRef: setCommentsTabRef, rect: commentsTabRect } = useTabIndicator(activeTab, undefined, commentsIsDraggingRef);
   const [searchQuery, setSearchQuery] = useSurfaceDraft("components/app/cards/CommentsSection.tsx:searchQuery", '', tokenId);
-  const [sortBy, setSortBy] = useState<SortOrder>('recent');
+  // Opens in the order the reader last picked on this device (Requests ff357def).
+  const [sortBy, setSortBy] = useState<SortOrder>(() => readCommentSort());
+  const cycleSort = useCallback(() => setSortBy(prev => {
+    const next: SortOrder = prev === 'recent' ? 'oldest' : prev === 'oldest' ? 'liked' : 'recent';
+    saveCommentSort(next);
+    return next;
+  }), []);
   const sortOption = SORT_OPTIONS.find(option => option.value === sortBy) ?? SORT_OPTIONS[0];
   // Whatever was left unsent last time, restored whole: the text, the reply it
   // was aimed at and a GIF. Read once here rather than in each initialiser so
@@ -3041,7 +3048,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, embedded = fa
               <button
                 type="button"
                 data-stage-plain
-                onClick={() => setSortBy(prev => prev === 'recent' ? 'oldest' : prev === 'oldest' ? 'liked' : 'recent')}
+                onClick={cycleSort}
                 aria-label={t(sortOption.sortedBy)}
                 className="flex h-8 items-center gap-1 px-1 text-xs font-semibold"
               >
@@ -3127,7 +3134,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, embedded = fa
             <TooltipTrigger asChild>
               <button
                 type="button"
-                onClick={() => setSortBy(prev => prev === 'recent' ? 'oldest' : prev === 'oldest' ? 'liked' : 'recent')}
+                onClick={cycleSort}
                 // The full sentence, not the one word: below lg in the embedded
                 // panel the word is hidden and a tooltip is invisible to a
                 // screen reader, so this is the only name the button has there.
