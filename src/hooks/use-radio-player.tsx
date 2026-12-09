@@ -294,6 +294,9 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
         artist: station.country || _translateCopy("copy.fc7331753319", { defaultValue: "Live radio" }),
         album: 'Riftn Radio',
         artwork: station.favicon || null,
+        listen: station.stationuuid
+          ? { kind: 'radio', id: station.stationuuid, title: station.name, artist: station.country || undefined, artwork: station.favicon || null }
+          : undefined,
       },
       { play: resume, pause, stop },
     );
@@ -350,4 +353,9 @@ export function useRadioPlayer(): RadioPlayerContextValue {
   }
   
   return context;
+}
+
+/** The radio, or null outside the app shell (state gallery, embeds). */
+export function useOptionalRadioPlayer(): RadioPlayerContextValue | null {
+  return useContext(RadioPlayerContext);
 }

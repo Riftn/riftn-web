@@ -10,6 +10,7 @@ import { parseDefaultProfileTab } from '@/components/app/profile/ProfileConstant
 import { getAiScrapingPreference, mergeAiScrapingPreference, type AiScrapingPreference } from '@/lib/ai-scraping';
 import { getShowOnline, mergeShowOnline } from '@/lib/online-presence';
 import { getShowLastSeen, mergeShowLastSeen } from '@/lib/last-seen';
+import { getShowListening, mergeShowListening } from '@/lib/now-playing';
 import { STREAMER_LEVEL_VISIBILITY_KEY, streamerLevelShown } from '@/lib/profile-cards';
 import { COLLECTED_VISIBILITY_KEY, collectedIsPublic } from '@/lib/market/collected';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
@@ -107,6 +108,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
   const aiScraping = getAiScrapingPreference(customs);
   const showOnline = getShowOnline(customs);
   const showLastSeen = getShowLastSeen(customs);
+  const showListening = getShowListening(customs);
 
   const updateMutation = useMutation({
     scope: { id: `profile-settings:${walletAddress?.toLowerCase()}` },
@@ -122,6 +124,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
       ai_scraping?: AiScrapingPreference;
       show_online?: boolean;
       show_last_seen?: boolean;
+      show_listening?: boolean;
       show_dislikes?: boolean;
       show_followers_list?: boolean;
       show_following_list?: boolean;
@@ -224,6 +227,9 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
       if (updates.show_last_seen !== undefined) {
         mergedCustoms = mergeShowLastSeen(mergedCustoms ?? (customs as Record<string, string>), updates.show_last_seen);
       }
+      if (updates.show_listening !== undefined) {
+        mergedCustoms = mergeShowListening(mergedCustoms ?? (customs as Record<string, string>), updates.show_listening);
+      }
       if (mergedCustoms) {
         profileUpdate.customs = mergedCustoms;
       }
@@ -255,6 +261,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
     ai_scraping?: AiScrapingPreference;
     show_online?: boolean;
     show_last_seen?: boolean;
+    show_listening?: boolean;
     show_dislikes?: boolean;
     show_followers_list?: boolean;
     show_following_list?: boolean;
@@ -276,6 +283,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
     aiScraping,
     showOnline,
     showLastSeen,
+    showListening,
     showDislikes: dislikesArePublic(customs as Record<string, unknown> | undefined),
     showFollowersList,
     showFollowingList,

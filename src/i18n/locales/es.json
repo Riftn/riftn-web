@@ -1621,6 +1621,8 @@
     "showOnlineDesc": "Las personas a las que envías mensajes ven un punto verde junto a tu nombre mientras usas Riftn",
     "showLastSeen": "Mostrar mi última vez",
     "showLastSeenDesc": "Las personas con las que chateas ven cuándo estuviste en Riftn por última vez, por ejemplo \"Últ. vez hace 5 min\"",
+    "showListening": "Mostrar lo que estoy escuchando",
+    "showListeningDesc": "Tu perfil muestra la canción, el videoclip o la emisora de radio que reproduces en Riftn, con un botón Escuchar juntos",
     "showDislikes": "Mostrar mis «no me gusta» a todos",
     "showDislikesDesc": "Cualquiera puede abrir la pestaña «No me gusta» de tu perfil. Si está desactivado, solo tú puedes verla.",
     "showLikes": "Mostrar mis me gusta a todos",
@@ -25070,6 +25072,16 @@
   },
   "profileImage": {
     "view": "Ver foto"
+  },
+  "listening": {
+    "label": "Escuchando en Riftn",
+    "paused": "En pausa",
+    "live": "Radio en directo",
+    "along": "Escuchar juntos",
+    "alongNow": "Escuchando juntos",
+    "open": "Abrir {{title}}",
+    "hiddenOwn": "Solo tú puedes ver esto.",
+    "turnOn": "Mostrarlo en mi perfil"
   },
   "profileSong": {
     "title": "Canción del perfil",

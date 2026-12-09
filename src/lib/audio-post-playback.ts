@@ -206,6 +206,9 @@ function claim(track: AudioPostTrack, el: HTMLAudioElement) {
       artist: track.artist,
       album: 'Riftn • Audio',
       artwork: track.artworkUrl || null,
+      listen: /^\d+$/.test(track.tokenId)
+        ? { kind: 'song', id: track.tokenId, position: el.currentTime, duration: durationOf(el) }
+        : undefined,
     },
     {
       play: resumeAudioPost,

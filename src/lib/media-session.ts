@@ -41,6 +41,8 @@
  *    theoretical.
  */
 
+import { listenPlaying, listenPosition, listenStart, listenStop, type ListenItem } from '@/lib/now-playing';
+
 /** What the lock screen shows. */
 export interface MediaSessionTrack {
   title: string;
@@ -49,6 +51,12 @@ export interface MediaSessionTrack {
   album?: string;
   /** One image URL; the browser is told it can use it at any size. */
   artwork?: string | null;
+  /**
+   * Music that may show as "Listening on Riftn" on the listener's profile
+   * (lib/now-playing). Left out for anything that isn't a song, music video
+   * or radio station.
+   */
+  listen?: ListenItem & { position?: number; duration?: number };
 }
 
 /**
@@ -171,6 +179,17 @@ export function claimMediaSession(
       });
     }
   } else playbackHandlers.delete(ownerId);
+  if (track.listen) {
+    const { position, duration, ...item } = track.listen;
+    listenStart(ownerId, {
+      ...item,
+      title: item.title ?? track.title,
+      artist: item.artist ?? track.artist,
+      artwork: item.artwork ?? track.artwork,
+    }, { position, duration });
+  } else {
+    listenStop(ownerId);
+  }
   const ms = session();
   if (!ms) return;
 
@@ -233,6 +252,7 @@ export function claimMediaSession(
  * broken.
  */
 export function setMediaSessionPlaying(ownerId: string, playing: boolean): void {
+  listenPlaying(ownerId, playing);
   const ms = session();
   if (!ms || owner !== ownerId) return;
   try {
@@ -256,6 +276,7 @@ export function setMediaSessionPosition(
   duration: number,
   playbackRate = 1,
 ): void {
+  listenPosition(ownerId, position, duration);
   const ms = session();
   if (!ms || owner !== ownerId) return;
   if (typeof ms.setPositionState !== 'function') return;
@@ -284,6 +305,7 @@ export function setMediaSessionPosition(
  */
 export function releaseMediaSession(ownerId: string): void {
   playbackHandlers.delete(ownerId);
+  listenStop(ownerId);
   const ms = session();
   if (!ms || owner !== ownerId) return;
 
