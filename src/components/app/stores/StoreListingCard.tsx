@@ -12,6 +12,7 @@ import { useTokenPrices } from '@/hooks/use-token-prices';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { podProviderLabel } from '@/lib/pod-providers';
+import { fromPrice, readVariants } from '@/lib/store-variants';
 
 interface StoreListingCardProps {
   listing: any;
@@ -26,13 +27,15 @@ export const StoreListingCard = memo(function StoreListingCard({ listing, onClic
   const storeName = listing.stores?.name || t('stores.unknownStore');
   const { data: prices } = useTokenPrices();
   const dhbPrice = prices?.DHB ?? 0;
-  const priceUsd = Number(listing.price);
+  // Options with different prices show the lowest one as "From".
+  const lowest = fromPrice(Number(listing.price), readVariants(listing.variants));
+  const priceUsd = lowest ?? Number(listing.price);
   const priceDhb = dhbPrice > 0 ? priceUsd / dhbPrice : 0;
 
   return (
     <button
       onClick={onClick}
-      className="text-left rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm overflow-hidden hover:border-white/20 transition-colors group"
+      className="w-full text-left rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm overflow-hidden hover:border-white/20 transition-colors group"
     >
       {/* Image */}
       <div className="aspect-square bg-white/5 relative overflow-hidden">
@@ -63,6 +66,7 @@ export const StoreListingCard = memo(function StoreListingCard({ listing, onClic
         <h3 className="text-sm font-medium text-white truncate">{listing.title}</h3>
         <p className="text-xs text-zinc-400 truncate">{storeName}</p>
         <p className="text-sm font-semibold text-white flex items-center gap-1">
+          {lowest != null && <span className="text-xs font-medium text-zinc-400">{t('stores.fromPrice', { defaultValue: 'From' })}</span>}
           {dhbPrice > 0 ? (
             <><img src={dehubCoin} alt={tokenLabel()} className="w-4 h-4" />{Math.ceil(priceDhb).toLocaleString()}</>
           ) : (

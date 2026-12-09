@@ -5823,6 +5823,18 @@
     "resolve": "Resolve"
   },
   "stores": {
+    "optionsLabel": "Options (size, colour…)",
+    "optionsHint": "Each option can have its own price and stock. Leave price empty to use the main price.",
+    "optionNamePlaceholder": "e.g. M / Red",
+    "optionName": "Option name",
+    "optionPricePlaceholder": "Price",
+    "optionPrice": "Option price",
+    "optionStockPlaceholder": "Stock",
+    "optionStock": "Option stock",
+    "removeOption": "Remove option",
+    "addOption": "Add option",
+    "pickOption": "Pick an option",
+    "fromPrice": "From",
     "plusLabel": "Open a store or add a product",
     "create": "Create",
     "openStore": "Open a store",

@@ -6013,6 +6013,18 @@
     "resolve": "Oplossen"
   },
   "stores": {
+    "optionsLabel": "Opties (maat, kleur…)",
+    "optionsHint": "Elke optie kan een eigen prijs en voorraad hebben. Laat de prijs leeg voor de hoofdprijs.",
+    "optionNamePlaceholder": "bijv. M / Rood",
+    "optionName": "Naam van de optie",
+    "optionPricePlaceholder": "Prijs",
+    "optionPrice": "Prijs van de optie",
+    "optionStockPlaceholder": "Voorraad",
+    "optionStock": "Voorraad van de optie",
+    "removeOption": "Optie verwijderen",
+    "addOption": "Optie toevoegen",
+    "pickOption": "Kies een optie",
+    "fromPrice": "Vanaf",
     "plusLabel": "Open een winkel of voeg een product toe",
     "create": "Maken",
     "openStore": "Open een winkel",

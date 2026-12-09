@@ -16,7 +16,7 @@ import { tokenLabel } from '@/lib/token-label';
  * transfer back off Base.
  */
 
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Drawer, DrawerClose, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import dehubCoin from '@/assets/dehub-coin.png';
@@ -42,6 +42,8 @@ import { ReviewSection } from './ReviewSection';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { podProviderLabel, parsePodUrl } from '@/lib/pod-providers';
+import { readVariants, variantPrice } from '@/lib/store-variants';
+import { useSellerTakesMessages } from '@/hooks/use-seller-messages';
 
 /** Earned NFTs for this group or product; nothing renders unless one was made. */
 const LazyEarnNftStrip = lazy(() => import('@/components/app/earn/EarnNft'));
@@ -81,21 +83,32 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
   const [shippingAddress, setShippingAddress] = useState('');
   const [notes, setNotes] = useSurfaceDraft("components/app/stores/ListingDetailDrawer.tsx:notes", '', draftIdentity(listing));
   const [shareOpen, setShareOpen] = useState(false);
+  const [variantId, setVariantId] = useState<string | null>(null);
+  const galleryRef = useRef<HTMLDivElement>(null);
 
   const sellerAddress = listing?.wallet_address || listing?.stores?.wallet_address;
   const isSelf = !!walletAddress && walletAddress.toLowerCase() === sellerAddress?.toLowerCase();
-  const soldOut = listing?.stock_quantity === 0;
+  const sellerTakesMessages = useSellerTakesMessages(sellerAddress);
+  const variants = readVariants(listing?.variants);
+  const variant = variants.find(v => v.id === variantId) ?? null;
+  const needsVariant = variants.length > 0 && !variant;
+  const soldOut = variant ? variant.stock === 0 : listing?.stock_quantity === 0;
   const listingId = listing?.id as string | undefined;
   useEffect(() => {
     setImgIdx(0);
     setFailedImage(null);
+    // Pre-pick the only option, or the first one in stock, so Buy works straight away.
+    const opts = readVariants(listing?.variants);
+    setVariantId((opts.find(v => v.stock !== 0) ?? opts[0])?.id ?? null);
+    galleryRef.current?.scrollTo({ left: 0 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listingId]);
   // Quoting needs a Riftn token, so a signed-out browser would only get a 401
   // back. They see the USD price and Buy opens the login modal; the quote
   // fetches on its own once they are in, because this flips with it.
   // Print-on-demand listings are bought on the provider's site, never quoted here.
   const podUrl = listing?.external_url ? parsePodUrl(listing.external_url) : null;
-  const canQuote = open && !!listingId && isAuthenticated && !isSelf && !soldOut && !podUrl;
+  const canQuote = open && !!listingId && isAuthenticated && !isSelf && !soldOut && !podUrl && !needsVariant;
 
   // Re-quote on every open. A listing can sit in the grid for days and the peg
   // moves, so a quote from the last time this drawer was open is not one to
@@ -108,23 +121,27 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
     setQuote(null);
     setQuoteError(null);
     getQuote
-      .mutateAsync(listingId!)
+      .mutateAsync({ listingId: listingId!, variantId })
       .then(q => { if (!cancelled) setQuote(q); })
       .catch((err: Error) => { if (!cancelled) setQuoteError(err.message); });
     return () => { cancelled = true; };
     // getQuote is a fresh mutation object each render; keying on the listing is
     // what stops this from re-firing forever.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canQuote, listingId]);
+  }, [canQuote, listingId, variantId]);
 
   if (!listing) return null;
 
   const images = (listing.images as string[]) || [];
-  const priceUsd = Number(listing.price);
+  const priceUsd = variantPrice(Number(listing.price), variant);
+  const goTo = (i: number) => {
+    const el = galleryRef.current;
+    if (el) el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' });
+  };
   const needsShipping = !listing.is_digital;
   // Signed out, Buy is live purely to open the login modal — there is nothing
   // to charge yet. Signed in, it needs a server quote behind it.
-  const canBuy = !isSelf && !soldOut && (
+  const canBuy = !isSelf && !soldOut && !needsVariant && (
     !isAuthenticated || (
       !!quote &&
       !quote.paymentsFrozen &&
@@ -170,27 +187,42 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
           </DrawerClose>
         </DrawerHeader>
         <div className="px-4 pb-6 space-y-4 max-h-[75vh] overflow-y-auto">
-          {/* Image carousel */}
+          {/* Photo gallery: swipe on phones, arrows on devices with a mouse. */}
           {images.length > 0 && (
-            <div className="relative mx-auto aspect-square rounded-xl overflow-hidden bg-muted max-h-[40vh]">
-              {images[imgIdx] && images[imgIdx] !== failedImage ? (
-                <img src={images[imgIdx]} alt={listing.title} className="w-full h-full object-cover" onError={() => setFailedImage(images[imgIdx])} />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                  <ThemedIcon icon="images" alt="" className="w-14 h-14 object-contain opacity-70" />
-                </div>
-              )}
+            <div className="group relative mx-auto aspect-square max-h-[40vh] overflow-hidden rounded-xl bg-muted">
+              <div
+                ref={galleryRef}
+                data-vaul-no-drag
+                onScroll={e => {
+                  const el = e.currentTarget;
+                  const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+                  if (i !== imgIdx) setImgIdx(i);
+                }}
+                className="flex h-full w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {images.map((src, i) => (
+                  <div key={`${src}-${i}`} className="h-full w-full shrink-0 snap-center">
+                    {src !== failedImage ? (
+                      <img src={src} alt={i === 0 ? listing.title : ''} loading={i === 0 ? 'eager' : 'lazy'} className="h-full w-full object-cover" onError={() => setFailedImage(src)} />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                        <ThemedIcon icon="images" alt="" className="w-14 h-14 object-contain opacity-70" />
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
               {images.length > 1 && (
                 <>
-                  <button onClick={() => setImgIdx(i => (i - 1 + images.length) % images.length)} className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/60 text-white rounded-full p-1">
+                  <button type="button" data-on-media aria-label={t('common.previous', { defaultValue: 'Previous' })} onClick={() => goTo(Math.max(0, imgIdx - 1))} className="absolute left-2 top-1/2 hidden -translate-y-1/2 rounded-full bg-black/60 p-1 text-white [@media(hover:hover)]:group-hover:block">
                     <ChevronLeft className="w-4 h-4" />
                   </button>
-                  <button onClick={() => setImgIdx(i => (i + 1) % images.length)} className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/60 text-white rounded-full p-1">
+                  <button type="button" data-on-media aria-label={t('common.next', { defaultValue: 'Next' })} onClick={() => goTo(Math.min(images.length - 1, imgIdx + 1))} className="absolute right-2 top-1/2 hidden -translate-y-1/2 rounded-full bg-black/60 p-1 text-white [@media(hover:hover)]:group-hover:block">
                     <ChevronRight className="w-4 h-4" />
                   </button>
-                  <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
+                  <div className="pointer-events-none absolute bottom-2 left-1/2 flex -translate-x-1/2 gap-1">
                     {images.map((_, i) => (
-                      <div key={i} className={`w-1.5 h-1.5 rounded-full ${i === imgIdx ? 'bg-white' : 'bg-white/40'}`} />
+                      <div key={i} className={`h-1.5 w-1.5 rounded-full ${i === imgIdx ? 'bg-white' : 'bg-white/40'}`} />
                     ))}
                   </div>
                 </>
@@ -217,6 +249,33 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
             </div>
           </div>
 
+          {variants.length > 0 && (
+            <div>
+              <p className="mb-2 text-xs font-medium text-muted-foreground">{t('stores.pickOption', { defaultValue: 'Pick an option' })}</p>
+              <div className="flex flex-wrap gap-2" role="radiogroup">
+                {variants.map(v => {
+                  const selected = v.id === variantId;
+                  const out = v.stock === 0;
+                  return (
+                    <button
+                      key={v.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      disabled={out}
+                      onClick={() => setVariantId(v.id)}
+                      className={`min-h-9 rounded-lg border px-3 text-sm transition-colors disabled:opacity-45 ${selected ? 'border-foreground bg-foreground text-background' : 'border-border bg-muted text-foreground [@media(hover:hover)]:hover:border-foreground/40'}`}
+                    >
+                      {v.label}
+                      {v.price != null && <span className={selected ? 'ml-1.5 opacity-80' : 'ml-1.5 text-muted-foreground'}>${v.price.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>}
+                      {out && <span className="ml-1.5">· {t('stores.soldOutStatus')}</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {podUrl && (
             <div className="flex gap-2.5 p-3 rounded-xl border border-border bg-muted">
               <Package className="w-4 h-4 text-foreground shrink-0 mt-0.5" />
@@ -234,11 +293,14 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
           {/* Stock */}
           <div className="flex items-center gap-2 text-xs text-foreground">
             <Package className="w-3.5 h-3.5" />
-            {listing.stock_quantity === null
-              ? t('stores.unlimitedStock')
-              : listing.stock_quantity === 0
-                ? t('stores.soldOutStatus')
-                : t('stores.availableCount', { count: listing.stock_quantity })}
+            {(() => {
+              const stock = variant ? variant.stock : listing.stock_quantity;
+              return stock === null || stock === undefined
+                ? t('stores.unlimitedStock')
+                : stock === 0
+                  ? t('stores.soldOutStatus')
+                  : t('stores.availableCount', { count: stock });
+            })()}
           </div>
 
           {/* Shipping */}
@@ -273,7 +335,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
           {/* Pricing state. A quote that never arrives is the case this whole
               path exists for: no quote means no purchase, rather than a
               purchase for nothing. */}
-          {isAuthenticated && !isSelf && !soldOut && !podUrl && !quote && (
+          {isAuthenticated && !isSelf && !soldOut && !podUrl && !needsVariant && !quote && (
             quoteError ? (
               <p className="text-sm text-red-400">{quoteError}</p>
             ) : (
@@ -328,10 +390,12 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
             )}
             {/* Docks the thread bottom-right instead of navigating — the buyer
                 keeps the listing they were reading open behind it. */}
-            <Button variant="outline" onClick={() => { onClose(); openDmDock({ address: sellerAddress }); }} className="flex-1">
-              <MessageSquare className="w-4 h-4 mr-2" />
-              {t('stores.messageSeller')}
-            </Button>
+            {sellerTakesMessages && (
+              <Button variant="outline" onClick={() => { if (!isAuthenticated) { openLoginModal(); return; } onClose(); openDmDock({ address: sellerAddress }); }} className="flex-1">
+                <MessageSquare className="w-4 h-4 mr-2" />
+                {t('stores.messageSeller')}
+              </Button>
+            )}
           </div>
 
           {buy.isPending && (
