@@ -5876,6 +5876,7 @@
     "resolve": "Resolver"
   },
   "stores": {
+    "optionsCheckoutSoon": "La compra con opciones estará disponible en breve. Vuelve a intentarlo dentro de un rato.",
     "optionsLabel": "Opciones (talla, color…)",
     "optionsHint": "Cada opción puede tener su propio precio y existencias. Deja el precio vacío para usar el precio principal.",
     "optionNamePlaceholder": "p. ej. M / Rojo",
@@ -18870,6 +18871,8 @@
     "2e69c1cda2b3": "Volver a Riftn",
     "de6643a18736": "El manual de moderación de Riftn",
     "12cd58ea291d": "//ANDROID_APK",
+    "9834911a7b26": "Código QR de riftn.com/apk",
+    "3bd475247198": "Escanéalo con tu teléfono para descargar la app allí.",
     "a9f80278c12b": "//SHARE",
     "46e2a1c0fa99": "min ·",
     "36fa4d4f60f5": " Retirar",

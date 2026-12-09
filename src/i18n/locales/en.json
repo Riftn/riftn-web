@@ -5875,6 +5875,7 @@
     "resolve": "Resolve"
   },
   "stores": {
+    "optionsCheckoutSoon": "Buying with options opens shortly. Please try again in a little while.",
     "optionsLabel": "Options (size, colour…)",
     "optionsHint": "Each option can have its own price and stock. Leave price empty to use the main price.",
     "optionNamePlaceholder": "e.g. M / Red",
@@ -18869,6 +18870,8 @@
     "2e69c1cda2b3": "Back to Riftn",
     "de6643a18736": "The Riftn moderation handbook",
     "12cd58ea291d": "//ANDROID_APK",
+    "9834911a7b26": "QR code for riftn.com/apk",
+    "3bd475247198": "Scan with your phone to download the app there.",
     "a9f80278c12b": "//SHARE",
     "46e2a1c0fa99": " min · ",
     "36fa4d4f60f5": " Withdraw",

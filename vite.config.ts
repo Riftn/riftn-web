@@ -512,6 +512,49 @@ function dropLegacyAnySelectorsPlugin() {
 }
 
 /**
+ * Theme rules that test an ancestor's class by a piece of its name
+ * (`[class*="bg-black/"] *`) make every class change restyle everything inside
+ * the element it happened on. See scripts/class-attr-selectors.mjs: each such
+ * test is written out as the classes it stands for, which match the same
+ * elements and tell the browser which class changes matter.
+ *
+ * Runs on the finished stylesheets, where every class the build uses is
+ * known, and before the first-frame rules are picked out of the main one.
+ */
+function indexClassAttributeSelectorsPlugin() {
+  return {
+    name: 'index-class-attribute-selectors',
+    apply: 'build' as const,
+    generateBundle: {
+      order: 'pre' as const,
+      async handler(_options: unknown, bundle: Record<string, { type: string; fileName: string; source?: string | Uint8Array }>) {
+        const { default: postcss } = await import('postcss');
+        // @ts-expect-error plain .mjs build script, no types
+        const { collectClassNames, indexClassAttributeSelectors } = await import('./scripts/class-attr-selectors.mjs');
+        const sheets = [];
+        for (const asset of Object.values(bundle)) {
+          if (asset.type !== 'asset' || !asset.fileName.endsWith('.css') || asset.source == null) continue;
+          const css = typeof asset.source === 'string' ? asset.source : Buffer.from(asset.source).toString('utf8');
+          sheets.push({ asset, css, root: postcss.parse(css) });
+        }
+        const names: Set<string> = collectClassNames(sheets.map((sheet) => sheet.root));
+        let conditions = 0;
+        let added = 0;
+        for (const sheet of sheets) {
+          const changed: { conditions: number } = indexClassAttributeSelectors(sheet.root, names);
+          if (!changed.conditions) continue;
+          const out = sheet.root.toString();
+          conditions += changed.conditions;
+          added += out.length - sheet.css.length;
+          sheet.asset.source = out;
+        }
+        if (conditions) console.log(`[index-class-attribute-selectors] ${conditions} conditions, ${Math.round(added / 1024)} KB`);
+      },
+    },
+  };
+}
+
+/**
  * First paint from the HTML alone.
  *
  * The main stylesheet (~130 KB compressed) was render-blocking, so the boot
@@ -677,6 +720,7 @@ export default defineConfig(({ mode }) => ({
     bootProfileRoutesPlugin(),
     prerenderHomeIntroPlugin(),
     dropLegacyAnySelectorsPlugin(),
+    indexClassAttributeSelectorsPlugin(),
     inlineCriticalCssPlugin(),
     startEntryAfterFirstPaintPlugin(),
     tvLiteAssetsPlugin(),
@@ -737,8 +781,9 @@ export default defineConfig(({ mode }) => ({
         // which holds /assets/* for a year, went on serving the old bytes.
         // The suffix names the trimmed generation. Raise it whenever a build
         // step starts changing stylesheet text after the name is taken.
+        // s3: indexClassAttributeSelectorsPlugin.
         assetFileNames: (asset: { names?: string[] }) =>
-          asset.names?.some((name) => name.endsWith('.css')) ? 'assets/[name]-[hash].s2[extname]' : 'assets/[name]-[hash][extname]',
+          asset.names?.some((name) => name.endsWith('.css')) ? 'assets/[name]-[hash].s3[extname]' : 'assets/[name]-[hash][extname]',
         // Vite 8 bundles with Rolldown, which (unlike Rollup under Vite 5) does
         // not fold modules shared between the entry and lazy routes back into
         // the entry. Left on its own it split the boot path into ~280 chunks,

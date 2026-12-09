@@ -8,11 +8,11 @@ const CDN = 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/';
 describe('stageAvatarSources', () => {
   it('tries the resized picture, the original, then the wallet picture', () => {
     const urls = stageAvatarSources(WALLET, 'avatars/0xabc-1234.webp', 40);
-    expect(urls[0]).toContain('/cdn-cgi/image/');
+    expect(urls[0]).toMatch(/\.w\d+\.webp/);
     expect(urls[0]).toContain(`${CDN}avatars/0xabc-1234.webp`);
     // The untouched file, straight from the CDN (it may carry a cache-buster).
     expect(urls[1].startsWith(`${CDN}avatars/0xabc-1234.webp`)).toBe(true);
-    expect(urls[1]).not.toContain('/cdn-cgi/image/');
+    expect(urls[1]).not.toMatch(/\.w\d+\.webp/);
     expect(urls[urls.length - 1]).toContain(`${CDN}avatars/${WALLET.toLowerCase()}.jpg`);
     expect(new Set(urls).size).toBe(urls.length);
   });

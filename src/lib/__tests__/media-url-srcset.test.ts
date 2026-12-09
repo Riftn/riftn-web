@@ -1,79 +1,80 @@
 import { describe, expect, it } from 'vitest';
-import { cdnImage, cdnImageSource, cdnImageSrcSet } from '../media-url';
+import { cdnImage, cdnImageSource, cdnImageSrcSet, isImageCopyUrl } from '../media-url';
 
 const CDN = 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com';
 const RAW = `${CDN}/feed-images/2038-1.jpg`;
+const copy = (w: number) => `${RAW}.w${w}.webp`;
 
-describe('cdnImageSrcSet', () => {
-  it('issues one transform per width from a raw CDN URL', () => {
-    const set = cdnImageSrcSet(RAW, [480, 1080]);
-    expect(set).toBe(
-      `https://origin.dehub.io/cdn-cgi/image/format=auto,quality=80,width=480/${RAW} 480w, ` +
-        `https://origin.dehub.io/cdn-cgi/image/format=auto,quality=80,width=1080/${RAW} 1080w`,
-    );
+describe('cdnImage picks a ready-made copy', () => {
+  it('takes the smallest copy at least as wide as asked', () => {
+    expect(cdnImage(RAW, { width: 64 })).toBe(copy(160));
+    expect(cdnImage(RAW, { width: 160 })).toBe(copy(160));
+    expect(cdnImage(RAW, { width: 192 })).toBe(copy(400));
+    expect(cdnImage(RAW, { width: 736 })).toBe(copy(800));
   });
 
-  it('re-sizes a URL cdnImage() already wrapped and keeps its quality and fit', () => {
-    const wrapped = cdnImage(RAW, { width: 1080, quality: 70, fit: 'cover' });
-    const set = cdnImageSrcSet(wrapped, [720])!;
-    expect(set).toBe(`https://origin.dehub.io/cdn-cgi/image/format=auto,quality=70,width=720,fit=cover/${RAW} 720w`);
-    // the source is not double-wrapped
-    expect(set.split('cdn-cgi').length).toBe(2);
+  it('serves the original past the largest copy, or with no width', () => {
+    expect(cdnImage(RAW, { width: 1080 })).toBe(RAW);
+    expect(cdnImage(RAW)).toBe(RAW);
+  });
+
+  it('keeps a query string after the copy name', () => {
+    expect(cdnImage(`${CDN}/avatars/0xa.jpg?v=3`, { width: 96 })).toBe(`${CDN}/avatars/0xa.jpg.w160.webp?v=3`);
+  });
+
+  it('never builds a paid resize for our pictures', () => {
+    for (const width of [64, 96, 128, 192, 256, 360, 480, 736, 1100, 1440, 1920]) {
+      expect(cdnImage(RAW, { width })).not.toContain('/cdn-cgi/');
+    }
+  });
+
+  it('leaves GIF, SVG and other hosts alone', () => {
+    expect(cdnImage(`${CDN}/images/loop.gif`, { width: 300 })).toBe(`${CDN}/images/loop.gif`);
+    expect(cdnImage('https://api.dicebear.com/7.x/thumbs/svg?seed=x', { width: 64 })).toBe('https://api.dicebear.com/7.x/thumbs/svg?seed=x');
+  });
+});
+
+describe('cdnImageSrcSet', () => {
+  it('lists each copy once, then the original', () => {
+    expect(cdnImageSrcSet(RAW, [360, 480, 736, 1100])).toBe(`${copy(400)} 360w, ${copy(800)} 736w, ${RAW} 1100w`);
+  });
+
+  it('starts from the original whatever it is handed', () => {
+    expect(cdnImageSrcSet(copy(160), [480])).toBe(`${copy(800)} 480w`);
   });
 
   it('returns undefined for anything it cannot resize, so the caller omits srcset', () => {
     expect(cdnImageSrcSet(undefined, [480])).toBeUndefined();
     expect(cdnImageSrcSet('https://api.dicebear.com/7.x/thumbs/svg?seed=x', [480])).toBeUndefined();
     expect(cdnImageSrcSet(`${CDN}/images/loop.gif`, [480])).toBeUndefined();
-    expect(cdnImageSrcSet(cdnImage(`${CDN}/images/loop.gif`, { width: 300 }), [480])).toBeUndefined();
   });
 });
 
 describe('cdnImageSource', () => {
-  it('unwraps a transform back to the file that was uploaded', () => {
-    expect(cdnImageSource(cdnImage(RAW, { width: 1080 }))).toBe(RAW);
-    expect(cdnImageSource(cdnImage(RAW, { width: 480, quality: 70, fit: 'cover' }))).toBe(RAW);
+  it('steps back from a copy to the file that was uploaded', () => {
+    expect(cdnImageSource(copy(400))).toBe(RAW);
+    expect(cdnImageSource(`${CDN}/avatars/0xa.jpg.w160.webp?v=3`)).toBe(`${CDN}/avatars/0xa.jpg?v=3`);
+    expect(isImageCopyUrl(copy(800))).toBe(true);
+    expect(isImageCopyUrl(RAW)).toBe(false);
   });
 
-  it('leaves anything that is not one of our transforms alone', () => {
+  it('leaves anything else alone', () => {
     expect(cdnImageSource(RAW)).toBe(RAW);
     expect(cdnImageSource('blob:https://riftn.com/9f2c')).toBe('blob:https://riftn.com/9f2c');
-    expect(cdnImageSource('https://api.dicebear.com/7.x/thumbs/svg?seed=x')).toBe(
-      'https://api.dicebear.com/7.x/thumbs/svg?seed=x',
-    );
     expect(cdnImageSource(undefined)).toBeUndefined();
   });
 });
 
-describe('cdnImage on an already-wrapped URL', () => {
-  const wrapped = cdnImage(RAW, { width: 1080 });
-
-  it('re-sizes to the width asked for instead of returning the 1080', () => {
-    expect(cdnImage(wrapped, { width: 160 })).toBe(`https://origin.dehub.io/cdn-cgi/image/format=auto,quality=80,width=160/${RAW}`);
-  });
-
-  it('keeps the quality and fit the wrapper carried', () => {
-    const cover = cdnImage(RAW, { width: 1080, quality: 70, fit: 'cover' });
-    expect(cdnImage(cover, { width: 64 })).toBe(`https://origin.dehub.io/cdn-cgi/image/format=auto,quality=70,width=64,fit=cover/${RAW}`);
-  });
-
-  it('leaves it alone when no width is asked for', () => {
-    expect(cdnImage(wrapped)).toBe(wrapped);
-  });
-});
-
-describe('a URL saved on the old transform address', () => {
-  // Saved feeds, drafts and pages hold these: they must move to the direct
-  // address instead of keeping the detour through the gateway.
+describe('a transform URL saved in a feed, draft or page', () => {
+  const current = `https://origin.dehub.io/cdn-cgi/image/format=auto,quality=80,width=1080/${RAW}`;
   const old = `https://dehub.io/cdn-cgi/image/format=auto,quality=80,width=1080/${RAW}`;
 
-  it('is served from the current address, sized or not', () => {
-    expect(cdnImage(old)).toBe(`https://origin.dehub.io/cdn-cgi/image/format=auto,quality=80,width=1080/${RAW}`);
-    expect(cdnImage(old, { width: 160 })).toBe(`https://origin.dehub.io/cdn-cgi/image/format=auto,quality=80,width=160/${RAW}`);
-  });
-
-  it('still gives up its source and its srcset', () => {
-    expect(cdnImageSource(old)).toBe(RAW);
-    expect(cdnImageSrcSet(old, [480])).toBe(`https://origin.dehub.io/cdn-cgi/image/format=auto,quality=80,width=480/${RAW} 480w`);
+  it('is served from a copy or the original instead', () => {
+    for (const saved of [current, old]) {
+      expect(cdnImageSource(saved)).toBe(RAW);
+      expect(cdnImage(saved)).toBe(RAW);
+      expect(cdnImage(saved, { width: 160 })).toBe(copy(160));
+      expect(cdnImageSrcSet(saved, [480])).toBe(`${copy(800)} 480w`);
+    }
   });
 });

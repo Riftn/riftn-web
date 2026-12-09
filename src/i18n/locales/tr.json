@@ -5884,6 +5884,7 @@
     "resolve": "Çöz"
   },
   "stores": {
+    "optionsCheckoutSoon": "Seçenekli satın alma kısa süre içinde açılıyor. Lütfen biraz sonra tekrar dene.",
     "optionsLabel": "Seçenekler (beden, renk…)",
     "optionsHint": "Her seçeneğin kendi fiyatı ve stoğu olabilir. Ana fiyatı kullanmak için fiyatı boş bırak.",
     "optionNamePlaceholder": "ör. M / Kırmızı",
@@ -18882,6 +18883,8 @@
     "2e69c1cda2b3": "Riftn'a Geri Dön",
     "de6643a18736": "Riftn moderasyon el kitabı",
     "12cd58ea291d": "// ANDROID_PK",
+    "9834911a7b26": "riftn.com/apk için QR kodu",
+    "3bd475247198": "Uygulamayı telefonuna indirmek için telefonunla tara.",
     "a9f80278c12b": "// SHARE",
     "46e2a1c0fa99": " min 😊 ",
     "36fa4d4f60f5": " Para Çekme",

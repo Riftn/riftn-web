@@ -25,7 +25,8 @@ const loaders: Record<string, () => Promise<unknown>> = {
   osaka: () => import('@/styles/osaka.css'),
   jungle: () => import('@/styles/jungle.css'),
   // Colourful runs as System (data-theme="system") plus <html data-colourful>.
-  colourful: () => import('@/styles/colourful.css'),
+  // colourful-chat.css dresses the chat pages (Messages, DMs, /chat).
+  colourful: () => Promise.all([import('@/styles/colourful.css'), import('@/styles/colourful-chat.css')]),
 };
 
 const inflight = new Map<string, Promise<void>>();
