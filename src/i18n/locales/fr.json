@@ -23873,7 +23873,20 @@
       "musicBody": "Marquez-le comme clip musical pour qu'il soit répertorié avec la musique."
     },
     "media": {
-      "replaceVideo": "Changer la vidéo"
+      "replaceVideo": "Changer la vidéo",
+      "suggestedCovers": "Choisir une miniature",
+      "useFrameAsCover": "Utiliser cette image comme miniature"
+    },
+    "suggest": {
+      "menu": "Suggérer titre et hashtags",
+      "working": "Analyse de votre vidéo…",
+      "titles": "Titres",
+      "description": "Description",
+      "hashtags": "Hashtags",
+      "use": "Utiliser",
+      "addAllTags": "Ajouter tous les hashtags",
+      "again": "Réessayer",
+      "failed": "Impossible de faire des suggestions. Réessayez."
     },
     "destruct": {
       "offBody": "La publication reste en ligne.",

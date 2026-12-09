@@ -23881,7 +23881,20 @@
       "musicBody": "Müzik listelerinde yer alması için bunu müzik videosu olarak işaretleyin."
     },
     "media": {
-      "replaceVideo": "Videoyu değiştir"
+      "replaceVideo": "Videoyu değiştir",
+      "suggestedCovers": "Kapak seç",
+      "useFrameAsCover": "Bu kareyi kapak yap"
+    },
+    "suggest": {
+      "menu": "Başlık ve etiket öner",
+      "working": "Videon izleniyor…",
+      "titles": "Başlıklar",
+      "description": "Açıklama",
+      "hashtags": "Etiketler",
+      "use": "Kullan",
+      "addAllTags": "Tüm etiketleri ekle",
+      "again": "Tekrar dene",
+      "failed": "Öneri oluşturulamadı. Tekrar dene."
     },
     "destruct": {
       "offBody": "Gönderi yayında kalır.",

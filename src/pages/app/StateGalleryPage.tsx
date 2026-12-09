@@ -63,6 +63,8 @@ import type { ChatReactionSummary } from '@/lib/api/dehub/chat-prefs';
 import { POST_LOOK_EVENT, type PostLook } from '@/lib/post-menu';
 import { PostMenuGate } from '@/components/app/post-menu/PostMenuGate';
 import { PostActionBar } from '@/features/post/components/PostActionBar';
+import { SuggestedCovers } from '@/features/post/components/SuggestedCovers';
+import { withHashtags, withoutHashtag, hasHashtag } from '@/features/post/hooks/useVideoSuggestions';
 import { TranslatedDraftNote } from '@/features/post/components/TranslatedDraftNote';
 import { createPortal } from 'react-dom';
 import { PenSquare, Cable, ThumbsDown, Undo2 } from 'lucide-react';
@@ -1568,6 +1570,78 @@ function PostOptionsGallery() {
         onToggleContentWarning={() => setWarning((v) => !v)}
         hasContentWarning={warning}
       />
+      </AuthContext.Provider>
+    </section>
+  );
+}
+
+/** Sample answer for AI menu > Suggest title & tags (no AI call in the gallery). */
+const GALLERY_VIDEO_SUGGESTIONS = {
+  titles: ['Golden hour kickflips at the old pier', 'One board, one sunset, zero bails', 'Skating the pier before the lights come on'],
+  description: 'A slow evening session on the pier: a few clean kickflips, the city lighting up behind, and the board doing most of the talking.',
+  hashtags: ['skateboarding', 'kickflip', 'goldenhour', 'skatelife', 'sunset', 'streetskate'],
+};
+
+/** A video post in the composer: the three suggested covers and the AI menu's title & tags helper. */
+function VideoSuggestGallery() {
+  const imageRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLInputElement>(null);
+  const audioRef = useRef<HTMLInputElement>(null);
+  const [duration, setDuration] = useState<number>();
+  const [cover, setCover] = useState<string>();
+  const [title, setTitle] = useState('');
+  const [text, setText] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<typeof GALLERY_VIDEO_SUGGESTIONS | null>(null);
+  const noop = () => {};
+  const suggest = () => {
+    setLoading(true);
+    setTimeout(() => { setResult(GALLERY_VIDEO_SUGGESTIONS); setLoading(false); }, 900);
+  };
+  return (
+    <section data-page-bento data-video-suggest-gallery className="mb-5 max-w-md rounded-3xl border border-white/10 bg-white/[0.04] p-4">
+      <h2 className="mb-3 text-sm font-semibold">Video post helper</h2>
+      <video ref={(el) => { if (el && el.readyState >= 1) setDuration(el.duration); }} src="/login-stack/skate.mp4" preload="metadata" muted className="hidden" onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)} />
+      {title && <p className="mb-1 text-lg font-medium text-white">{title}</p>}
+      {text && <p className="mb-2 whitespace-pre-wrap text-sm text-white/80">{text}</p>}
+      <div className="mb-3 overflow-hidden rounded-2xl bg-zinc-900" style={{ width: 180 * (9 / 16), aspectRatio: 9 / 16 }}>
+        {cover ? <img src={cover} alt="" className="h-full w-full object-cover" /> : <video src="/login-stack/skate.mp4#t=0.5" muted preload="auto" className="h-full w-full object-cover" />}
+      </div>
+      <SuggestedCovers url="/login-stack/skate.mp4" duration={duration} aspect={9 / 16} current={cover} onPick={(u) => setCover(u)} />
+      <AuthContext.Provider value={GALLERY_AUTH}>
+        <PostActionBar
+          imageInputRef={imageRef}
+          videoInputRef={videoRef}
+          audioInputRef={audioRef}
+          onImageSelect={noop}
+          onVideoSelect={noop}
+          onAudioSelect={noop}
+          onStartRecording={noop}
+          liveMode={null}
+          setLiveMode={noop}
+          onInsertFormatting={noop}
+          onInsertEmoji={noop}
+          onInsertGif={noop}
+          onCameraCapture={noop}
+          onEnhanceWithAI={noop}
+          onPost={noop}
+          canPost
+          isEnhancing={false}
+          isPosting={false}
+          hasText={!!text}
+          hasVideo
+          videoSuggest={{
+            loading,
+            result,
+            onSuggest: suggest,
+            title,
+            text,
+            onUseTitle: setTitle,
+            onUseDescription: (d) => setText((cur) => (cur.trim() ? `${cur}\n\n${d}` : d)),
+            onToggleHashtag: (tag) => setText((cur) => (hasHashtag(cur, tag) ? withoutHashtag(cur, tag) : withHashtags(cur, [tag]))),
+            onAddAllHashtags: (tags) => setText((cur) => withHashtags(cur, tags)),
+          }}
+        />
       </AuthContext.Provider>
     </section>
   );
@@ -3374,6 +3448,7 @@ export default function StateGalleryPage() {
         <AppTokensGallery />
         <AudioGallery />
         <PostOptionsGallery />
+        <VideoSuggestGallery />
         <PostTranslateGallery />
         <CoStreamInviteGallery />
         <FeedFilterLineGallery />

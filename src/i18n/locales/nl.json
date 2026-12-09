@@ -24117,7 +24117,20 @@
       "musicBody": "Markeer het als een muziekvideo zodat het bij muziek wordt vermeld."
     },
     "media": {
-      "replaceVideo": "Video wijzigen"
+      "replaceVideo": "Video wijzigen",
+      "suggestedCovers": "Kies een cover",
+      "useFrameAsCover": "Dit beeld als cover gebruiken"
+    },
+    "suggest": {
+      "menu": "Titel en hashtags voorstellen",
+      "working": "Je video bekijken…",
+      "titles": "Titels",
+      "description": "Beschrijving",
+      "hashtags": "Hashtags",
+      "use": "Gebruiken",
+      "addAllTags": "Alle hashtags toevoegen",
+      "again": "Opnieuw proberen",
+      "failed": "Kon geen suggesties maken. Probeer het opnieuw."
     },
     "destruct": {
       "offBody": "Het bericht blijft staan.",

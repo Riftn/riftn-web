@@ -5,6 +5,7 @@ import { postTextLimit } from '@/lib/post-text-limit';
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 import { usePostForm } from './hooks/usePostForm';
+import { useVideoSuggestions, withHashtags, withoutHashtag, hasHashtag } from './hooks/useVideoSuggestions';
 import { usePostSound, type AttachedSound } from './hooks/usePostSound';
 import { buildSoundtrackTag } from '@/lib/soundtrack';
 import type { PollData, LiveStreamHandoff } from './types';
@@ -92,6 +93,8 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   const finishPost = () => { setArticleBody.complete(articleBody, ''); setArticleBody.clear(); setArticleMode(false); setArticleMode.clear(); setArticleImage(null); onClose(); };
   const { user: authUser, walletAddress } = useAuth();
   const { state, actions, computed, refs } = usePostForm(finishPost, setLiveStream, draftScope, quotedPost, onPosted, isOpen);
+  const suggestVideo = state.media.find((m) => m.type === 'video');
+  const videoSuggestions = useVideoSuggestions(suggestVideo, state.titleText, state.text);
   const queryClient = useQueryClient();
   // Livestream setup: have the broadcaster, host chat and scheduled list ready before Go Live.
   useEffect(() => { if (isOpen && state.liveMode) preloadGoLive(queryClient, walletAddress); }, [isOpen, state.liveMode, queryClient, walletAddress]);
@@ -594,6 +597,17 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         onCameraCapture={actions.openCameraCapture}
         onEnhanceWithAI={actions.handleEnhanceWithAI}
         onTranslate={actions.handleTranslateDraft}
+        videoSuggest={suggestVideo && !state.liveMode ? {
+          ...videoSuggestions,
+          onSuggest: videoSuggestions.suggest,
+          title: state.titleText,
+          text: state.text,
+          onUseTitle: actions.setTitleText,
+          // An empty draft takes the description; words already typed stay, with it below.
+          onUseDescription: (d) => actions.setText((cur) => (cur.trim() ? `${cur.replace(/\s+$/, '')}\n\n${d}` : d)),
+          onToggleHashtag: (tag) => actions.setText((cur) => (hasHashtag(cur, tag) ? withoutHashtag(cur, tag) : withHashtags(cur, [tag]))),
+          onAddAllHashtags: (tags) => actions.setText((cur) => withHashtags(cur, tags)),
+        } : undefined}
         onPost={() => {
           const soundtrackTag = attachedSound ? buildSoundtrackTag(attachedSound) : undefined;
           actions.handlePost({
