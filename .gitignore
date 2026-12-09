@@ -100,6 +100,8 @@ scripts/*
 !scripts/public-page-translations/
 !scripts/check-entry-bundle.mjs
 !scripts/critical-css.mjs
+!scripts/class-attr-selectors.mjs
+!scripts/class-attr-selectors.test.mjs
 !scripts/generate-blog-manifest.mjs
 !scripts/generate-guide-content.mjs
 !scripts/build-home-intro-html.mjs

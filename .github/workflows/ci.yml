@@ -312,6 +312,7 @@ jobs:
       - name: Run tests
         run: |
           node --test scripts/security-dependencies.test.cjs
+          node --test scripts/class-attr-selectors.test.mjs
           pnpm test
 
       - name: Render text post share cards
