@@ -20,6 +20,13 @@ export const SAMPLE_POST_STATS: PostStats = {
   ],
   devices: { ios: 352, android: 284, web: 224, unknown: 0 },
   hourly: { start: new Date(Date.now() - 50 * 3_600_000).toISOString(), signedIn: hourlyIn, signedOut: hourlyOut },
+  daily: {
+    days: ['2026-12-01', '2026-12-02', '2026-12-03'],
+    signedIn: [520, 250, 90],
+    signedOut: [230, 110, 40],
+    likes: [110, 52, 20],
+    tips: [6000, 2500, 1000],
+  },
   watching: {
     all: { plays: 1480, avgSeconds: 102, finishedPct: 31, retention: [100,92,78,70,66,63,61,59,57,55,54,52,51,49,48,46,45,43,41,36,31], biggestDropAt: 5, biggestDropPct: 14 },
     signedIn: { plays: 1010, avgSeconds: 114, finishedPct: 35, retention: [], biggestDropAt: 5, biggestDropPct: 12 },

@@ -74,6 +74,8 @@ import { PostReactorsSection } from '@/components/app/post-info/PostReactorsSect
 import { PostEditHistoryLine } from '@/components/app/post-info/PostEditHistory';
 import { SEOHead } from '@/components/SEOHead';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
+import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
+import type { StatsPart, StatsRange } from '@/components/app/post-stats/PostStatsPanel';
 
 // Visibility options configuration
 const VISIBILITY_OPTIONS: { value: TokenVisibility; icon: React.ReactNode }[] = [
@@ -166,6 +168,13 @@ export default function PostInfoPage() {
   const isOwner = nftInfo?.isOwner === true ||
     !!(walletAddress && nftInfo?.minter?.toLowerCase() === walletAddress.toLowerCase());
   const [showEditModal, setShowEditModal] = useState(false);
+  // Owner only: Post Info is split into tabs, and the per-day numbers follow
+  // one date range across them.
+  const [infoTab, setInfoTab] = useState<StatsPart | 'ownership'>(() => {
+    const v = searchParams.get('tab');
+    return v === 'reach' || v === 'audience' || v === 'earnings' || v === 'ownership' ? v : 'overview';
+  });
+  const [statsRange, setStatsRange] = useState<StatsRange>('30');
 
   // Mint-later for a post published off-chain. On success the page's own data
   // is refetched, which flips isUnminted and swaps the placeholder for the
@@ -381,6 +390,8 @@ export default function PostInfoPage() {
   const comments = nftInfo.commentCount ?? nftInfo.comment_count ?? 0;
   const likeRatio = likes + dislikes > 0 ? Math.round((likes / (likes + dislikes)) * 100) : 100;
   const showStatsPanel = isOwner && !!postId;
+  /** Visitors see every section in one list; the owner sees the picked tab. */
+  const onTab = (...tabs: (StatsPart | 'ownership')[]) => !showStatsPanel || tabs.includes(infoTab);
   
   // Get creator info
   const creatorName = nftInfo.minterDisplayName || nftInfo.mintername || truncateAddress(nftInfo.minter);
@@ -415,14 +426,43 @@ export default function PostInfoPage() {
       <div>
         <div className="p-4 space-y-6">
           {showStatsPanel ? (
+            <div className="flex flex-col gap-3" data-post-info-tabs>
+              <GlowTabs<StatsPart | 'ownership'>
+                label={t('postStats.tabsLabel', 'Post Info sections')}
+                value={infoTab}
+                onChange={setInfoTab}
+                tabs={[
+                  { id: 'overview', label: t('postStats.tabOverview', 'Overview') },
+                  { id: 'reach', label: t('postStats.reach', 'Reach') },
+                  { id: 'audience', label: t('postStats.audience', 'Audience') },
+                  { id: 'earnings', label: t('postStats.tabEarnings', 'Earnings') },
+                  { id: 'ownership', label: t('postStats.tabOwnership', 'Ownership') },
+                ]}
+              />
+              {infoTab === 'overview' || infoTab === 'earnings' ? (
+                <GlowTabs<StatsRange>
+                  label={t('postStats.rangeLabel', 'Date range')}
+                  value={statsRange}
+                  onChange={setStatsRange}
+                  className="text-xs"
+                  tabs={[
+                    { id: '7', label: t('postStats.range7', '7 days') },
+                    { id: '30', label: t('postStats.range30', '30 days') },
+                    { id: 'all', label: t('postStats.rangeAll', 'All time') },
+                  ]}
+                />
+              ) : null}
+            </div>
+          ) : null}
+          {showStatsPanel && infoTab !== 'ownership' ? (
             <Suspense fallback={null}>
-              <PostStatsPanel tokenId={postId} views={views} />
+              <PostStatsPanel tokenId={postId} views={views} part={infoTab} range={statsRange} />
             </Suspense>
           ) : null}
           {/* Transaction & Mint Info — or, for a post published off-chain, a
               placeholder in its place. The post is real and everything social
               about it works; only the NFT behind it does not exist yet. */}
-          {isUnminted ? (
+          {!onTab('ownership') ? null : isUnminted ? (
             <section className="bg-white/5 rounded-xl p-4 border border-white/10">
               <div className="flex items-center justify-between">
                 <div>
@@ -516,7 +556,7 @@ export default function PostInfoPage() {
           )}
 
           {/* Live Stream Info - shown for live content */}
-          {((nftInfo as any).postType === 'live' || (nftInfo as any).isLive !== undefined) && (
+          {onTab('overview') && ((nftInfo as any).postType === 'live' || (nftInfo as any).isLive !== undefined) && (
             <section className="bg-white/5 rounded-xl p-4 border border-white/10">
               <h2 className="text-sm font-medium text-white/60 mb-3">{t('postInfo.streamInfo')}</h2>
               <div className="flex items-center gap-3 mb-3">
@@ -536,6 +576,7 @@ export default function PostInfoPage() {
           )}
 
           {/* Creator Info */}
+          {onTab('overview') && (
           <section className="bg-white/5 rounded-xl p-4 border border-white/10">
             <h2 className="text-sm font-medium text-white/60 mb-3">{t('postInfo.creator')}</h2>
             <div className="flex items-center gap-3">
@@ -568,9 +609,10 @@ export default function PostInfoPage() {
               </button>
             </div>
           </section>
+          )}
 
           {/* Edit Post - Only shown to owner */}
-          {isOwner && (
+          {isOwner && onTab('overview') && (
             <section className="bg-white/5 rounded-xl p-4 border border-white/10">
               <button
                 onClick={() => setShowEditModal(true)}
@@ -583,7 +625,7 @@ export default function PostInfoPage() {
           )}
 
           {/* Visibility Settings - Only shown to owner */}
-          {isOwner && (
+          {isOwner && onTab('overview') && (
             <section className="bg-white/5 rounded-xl p-4 border border-white/10">
               <h2 className="text-sm font-medium text-white/60 mb-3">{t('postInfo.visibility')}</h2>
               <Select 
@@ -624,7 +666,16 @@ export default function PostInfoPage() {
           {/* Listings, offers and fraction ownership describe the on-chain
               edition — for an unminted post the placeholder above stands in
               for all of it. */}
-          {!isUnminted && (
+          {showStatsPanel && infoTab === 'ownership' && !isUnminted && !(nftInfo as { nftOnly?: boolean }).nftOnly && (
+            <section className="bg-white/5 rounded-xl p-4 border border-white/10">
+              <h2 className="text-sm font-medium text-white/60 mb-2">{t('postStats.holdersEarnTitle', 'What fraction holders get')}</h2>
+              <p className="text-sm text-white/80 leading-relaxed">
+                {t('postStats.holdersEarnBody', { defaultValue: 'Each post has {{n}} fractions. Whoever holds them gets their share of what this post earns, at the moment it is earned, for as long as they hold them. Nothing to claim.', n: formatCount(editionSupply) })}
+              </p>
+            </section>
+          )}
+
+          {!isUnminted && onTab('ownership') && (
           <>
           {/* Copies, royalties and owner extras belong to NFTs made in the
               market's Create tab; a post's mint is its 1,000 fractions. */}
@@ -745,8 +796,9 @@ export default function PostInfoPage() {
           {/* Engagement Stats. The owner's stats panel above already has the full
               Engagement block (likes, dislikes, comments, like ratio) and views sit
               under Reach, so the owner only gets the tips here. */}
+          {onTab('earnings') && (
           <section className="bg-white/5 rounded-xl p-4 border border-white/10">
-            <h2 className="text-sm font-medium text-white/60 mb-3">{showStatsPanel ? t('tip.railTitle') : t('postInfo.engagement')}</h2>
+            <h2 className="text-sm font-medium text-white/60 mb-3">{showStatsPanel ? t('postStats.tipsAllTime', 'Tips, all time') : t('postInfo.engagement')}</h2>
             <div className="grid grid-cols-2 gap-3">
               {!showStatsPanel && (
                 <>
@@ -812,12 +864,13 @@ export default function PostInfoPage() {
               </div>
             </div>
           </section>
+          )}
 
           {/* Who reacted - only the author gets person rows */}
-          {isOwner && nftInfo.tokenId != null && <PostReactorsSection tokenId={nftInfo.tokenId} />}
+          {isOwner && onTab('audience') && nftInfo.tokenId != null && <PostReactorsSection tokenId={nftInfo.tokenId} />}
 
           {/* PPV Sales Info - shown for PPV content */}
-          {isPPV && (
+          {isPPV && onTab('earnings') && (
             <section className="bg-white/5 rounded-xl p-4 border border-white/10">
               <h2 className="text-sm font-medium text-white/60 mb-3">{t('postInfo.payPerView')}</h2>
               <div className="grid grid-cols-2 gap-3">
@@ -852,7 +905,7 @@ export default function PostInfoPage() {
             </section>
           )}
 
-          {(nftInfo.name || nftInfo.description) && (
+          {onTab('overview') && (nftInfo.name || nftInfo.description) && (
             <section className="bg-white/5 rounded-xl p-4 border border-white/10">
               <h2 className="text-sm font-medium text-white/60 mb-3">{t('postInfo.content')}</h2>
               {nftInfo.name && (
@@ -866,7 +919,7 @@ export default function PostInfoPage() {
           )}
 
           {/* Categories */}
-          {(() => {
+          {onTab('overview') && (() => {
             const categories = Array.isArray(nftInfo.category) 
               ? nftInfo.category 
               : nftInfo.category ? [nftInfo.category] : [];
@@ -889,7 +942,7 @@ export default function PostInfoPage() {
           })()}
 
           {/* Video transcript */}
-          {nftInfo.videoUrl && nftInfo.tokenId && (
+          {onTab('overview') && nftInfo.videoUrl && nftInfo.tokenId && (
             <TranscriptSection
               tokenId={Number(nftInfo.tokenId)}
               durationSeconds={nftInfo.videoDuration}

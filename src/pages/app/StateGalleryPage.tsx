@@ -137,7 +137,8 @@ import { FollowAllOfferSheet, type FollowAllOfferStage } from '@/components/app/
 import { FollowBackAllButton, FollowBackAllSheet, type FollowBackAllStage } from '@/components/app/profile/FollowBackAllSheet';
 import { playFollowBackChime } from '@/lib/follow-back-chime';
 import { PostStatsSheet } from '@/components/app/post-stats/PostStatsSheet';
-import { PostStatsPanel } from '@/components/app/post-stats/PostStatsPanel';
+import { PostStatsPanel, type StatsPart, type StatsRange } from '@/components/app/post-stats/PostStatsPanel';
+import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { SAMPLE_BEST_TIMES, SAMPLE_POST_STATS } from '@/components/app/post-stats/sample-stats';
 import { PostMetadata } from '@/components/app/cards/PostMetadata';
 import { useQueryClient } from '@tanstack/react-query';
@@ -2962,7 +2963,41 @@ function PostStatsGallery({ initiallyOpen }: { initiallyOpen: boolean }) {
       <div className="mt-4" data-post-stats-gallery-panel>
         <PostStatsPanel tokenId="777" />
       </div>
+      <PostInfoTabsGallery />
     </section>
+  );
+}
+
+/** The owner's Post Info tabs and date range, on example numbers (?postInfoTab=reach). */
+function PostInfoTabsGallery() {
+  const [tab, setTab] = useState<StatsPart>(() => {
+    const v = new URLSearchParams(window.location.search).get('postInfoTab');
+    return v === 'reach' || v === 'audience' || v === 'earnings' ? v : 'overview';
+  });
+  const [range, setRange] = useState<StatsRange>('30');
+  return (
+    <div className="mt-6 flex flex-col gap-3" data-post-info-tabs-gallery>
+      <h3 className="text-sm font-semibold">Post Info tabs (owner)</h3>
+      <GlowTabs<StatsPart>
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          { id: 'overview', label: 'Overview' },
+          { id: 'reach', label: 'Reach' },
+          { id: 'audience', label: 'Audience' },
+          { id: 'earnings', label: 'Earnings' },
+        ]}
+      />
+      {tab === 'overview' || tab === 'earnings' ? (
+        <GlowTabs<StatsRange>
+          value={range}
+          onChange={setRange}
+          className="text-xs"
+          tabs={[{ id: '7', label: '7 days' }, { id: '30', label: '30 days' }, { id: 'all', label: 'All time' }]}
+        />
+      ) : null}
+      <PostStatsPanel tokenId="777" part={tab} range={range} />
+    </div>
   );
 }
 
