@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "ఎక్కడి నుంచైనా పోస్ట్‌లు, వీడియోలు, లింక్‌లు, కోట్‌లను Riftnలో షేర్ చేయండి, మీ నోటిఫికేషన్‌లు చూడండి."
+  },
+  "riftIt": {
+    "message": "Riftnకి"
+  },
+  "shareToRiftn": {
+    "message": "Riftnలో షేర్ చేయండి"
+  },
+  "riftThisPage": {
+    "message": "ఈ పేజీ షేర్ చేయండి"
+  },
+  "openRiftn": {
+    "message": "Riftn తెరవండి"
+  },
+  "unread": {
+    "message": "$COUNT$ చదవని నోటిఫికేషన్‌లు",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "నోటిఫికేషన్‌లు చూడటానికి riftn.comలో సైన్ ఇన్ చేయండి."
+  }
+}

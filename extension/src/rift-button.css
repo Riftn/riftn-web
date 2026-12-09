@@ -1,0 +1,6 @@
+.riftn-btn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font:600 13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;padding:6px 12px;border-radius:999px;background:#111;color:#fff;border:1px solid rgba(255,255,255,.18);white-space:nowrap}
+.riftn-btn:hover{background:#000}
+.riftn-btn:focus-visible{outline:2px solid #6aa8ff;outline-offset:2px}
+.riftn-btn img{width:14px;height:14px;border-radius:3px}
+.riftn-inline{margin-left:8px;align-self:center}
+.riftn-float{position:fixed;right:20px;bottom:20px;z-index:2147483646;padding:10px 16px;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.3)}
