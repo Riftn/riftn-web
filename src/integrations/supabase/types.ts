@@ -6279,6 +6279,7 @@ export type Database = {
           external_url: string | null
           id: string
           images: Json | null
+          variants: Json
           is_digital: boolean
           pod_provider: string | null
           price: number
@@ -6300,6 +6301,7 @@ export type Database = {
           external_url?: string | null
           id?: string
           images?: Json | null
+          variants?: Json
           is_digital?: boolean
           pod_provider?: string | null
           price: number
@@ -6321,6 +6323,7 @@ export type Database = {
           external_url?: string | null
           id?: string
           images?: Json | null
+          variants?: Json
           is_digital?: boolean
           pod_provider?: string | null
           price?: number

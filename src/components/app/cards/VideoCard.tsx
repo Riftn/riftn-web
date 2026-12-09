@@ -820,7 +820,7 @@ interface VideoCardProps {
   disableAutoplay?: boolean;
   /** When true, hides the action bar (votes, comments, tips etc.) — useful for carousel thumbnails */
   hideActions?: boolean;
-  /** Start audio in this card. The separate pop-out control is still available. */
+  /** Keep audio on this card even when it scrolls away (no hand-off to the corner player). */
   playAudioInline?: boolean;
   /** First few feed items — skip lazy loading so LCP thumbnail loads immediately */
   aboveFold?: boolean;
@@ -1131,6 +1131,12 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
     minterAvatarUrl: video.channelAvatar,
     createdAt: video.createdAt || '',
   };
+
+  // Feed song cards move a playing track to the corner player when scrolled
+  // away (see AudioVisualizer cornerOnScrollAway) instead of stopping it.
+  const audioToCorner = !!video.isAudio && !playAudioInline && !postPage && !isImmersive;
+  const audioToCornerRef = useRef(audioToCorner);
+  audioToCornerRef.current = audioToCorner;
 
   // Pause callback for the playback manager
   const pauseVideo = useCallback(() => {
@@ -1993,7 +1999,9 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
           if (!playbackAllowedRef.current || !visualActivity.isFeedPlaybackAllowed()) { pauseVideo(); return; }
           // Backgrounding is not a scroll-away; PiP owns its own visible surface.
           if (isVideoOutsideFeed(videoRef.current)) return;
-          if (!entry.isIntersecting && isPlayingRef.current) {
+          // A playing song on a feed card is not stopped here: once it is
+          // fully off screen the player hands it to the corner player.
+          if (!entry.isIntersecting && isPlayingRef.current && !audioToCornerRef.current) {
             pauseVideo();
             videoPlaybackManager.stop(instanceId);
           } else if (entry.isIntersecting && homeMediaReady && surfaceActiveRef.current && isRendered(containerRef.current) && autoplayEnabledRef.current && !liteModeRef.current && !disableAutoplay && !isPlayingRef.current && videoRef.current?.dataset.userPaused !== 'true' && !video.isPPV && !isContentGated && !video.isAudio && playableVideoUrl && !hasErrorRef.current && !isVideoNotReady) {
@@ -3009,7 +3017,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
                         artworkUrl: thumbnail || video.channelAvatar || null,
                       }}
                       onPopOutChange={handleAudioPopOutChange}
-                      cornerOnPlay={!playAudioInline && !postPage && !isImmersive}
+                      cornerOnScrollAway={audioToCorner}
                       /* The feed card and the post page's card share one
                          player for this post, so opening it does not restart
                          the track — see lib/audio-handoff. */

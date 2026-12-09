@@ -184,7 +184,7 @@ const OG_CARD_ROUTES = new Set([
   'connect', 'connect/chatgpt', 'connect/claude', 'communities',
   'stages', 'guide', 'build', 'pricing', 'depin',
   'builder', 'creator', 'editor', 'prompt', 'work',
-  'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates', 'nftmarket', 'tv-app',
+  'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates', 'nftmarket', 'tv-app', 'podcasters',
   'top-100', 'music', 'tv', 'cinema',
   'glossary', 'bridge', 'agents', 'assistant',
   'creators', 'jobs', 'apk', 'admin-manual',
@@ -1924,6 +1924,30 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
     description: "See who's leading on Riftn. Track top holders, biggest tippers, most followed creators, and trending accounts across all time periods.",
     heading: 'Riftn Leaderboard',
     bodyHtml: `<p>The leaderboard ranks Riftn's biggest creators, tippers and token stakers across BNB Chain and Base. Snapshots are taken daily, and the top ranks unlock silhouette badges, profile overlays and larger platform rewards.</p>`,
+  },
+  // The podcast partner kit. Copy mirrors en.json podcastersPage, which
+  // PodcastersPage.tsx renders.
+  'podcasters': {
+    title: 'Riftn for podcasters: post episodes, go live and grow your show | Riftn',
+    description: 'Bring your podcast to Riftn. Post full episodes and clips, talk live with listeners on Stages, get paid by your audience and share your own invite link.',
+    heading: 'Bring your podcast to Riftn',
+    bodyHtml: `<p>Post full episodes and clips, talk live with your listeners and keep the audience you build. It's free to start.</p>
+<h2>What Riftn gives your show</h2>
+<ul><li><strong>Full episodes</strong><br>Upload episodes as audio or video. Listeners find them in Music, Videos and the feeds of everyone who follows you.</li>
+<li><strong>Clips and Shorts</strong><br>Cut your best moments into short clips to reach people who haven't heard the show yet.</li>
+<li><strong>Record live on Stages</strong><br>Open a live audio room, bring guests up to speak and take questions from listeners as you record.</li>
+<li><strong>Get paid by listeners</strong><br>Listeners can tip you, join your paid plans or pay once to unlock an episode.</li>
+<li><strong>Keep your audience</strong><br>Your feed is in time order, so the people who follow you see every episode you post.</li>
+<li><strong>Have a say</strong><br>Ask for the tools your show needs on the Requests board. We build what creators ask for.</li></ul>
+<h2>Start in 3 steps</h2>
+<ol><li><strong>Make your profile</strong><br>Sign up free, then add your show's name, cover picture and a short bio with links to your other channels.</li>
+<li><strong>Post episodes or clips</strong><br>Tap Create to upload a full episode as audio or video, or post a short clip.</li>
+<li><strong>Share your invite link</strong><br>Put your own invite link in your show notes and tell listeners on air. You earn 20% of the revenue everyone who joins with it generates on Riftn.</li></ol>
+<h2>Tell us what you need</h2>
+<p>Missing something for your show? Post it on the Requests board. The team reads every request and replies there.</p>
+<p><a href="${APP_URL}/podcasters">Make your free profile</a></p>
+<p><a href="${APP_URL}/affiliate">See your invite stats</a></p>
+<p><a href="${APP_URL}/build">Send us feedback</a></p>`,
   },
   'top-100': {
     title: 'Top Assets: Live Prices for Stocks, Commodities & Crypto',

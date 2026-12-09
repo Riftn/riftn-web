@@ -1,0 +1,189 @@
+/*
+ * Colourful: the chat pages (/app/messages, a DM, riftn.com/chat), after
+ * karincatraders' mocks on the Requests board: every chat is its own rounded
+ * indigo glass card with a violet rim, unread chats glow, the tabs are glossy
+ * pills with the violet gradient on the open one, your bubbles are the violet
+ * gradient, theirs indigo glass, and the composer is one rounded glass bar
+ * with a lit send key. Loaded with colourful.css (lib/theme-css), so none of
+ * this reaches another theme. The :not(#_) runs are specificity only: they
+ * beat System's flat phone list (messages-phone-list.css) and the page paint.
+ */
+
+html[data-colourful] {
+  --cfc-card: linear-gradient(180deg, rgb(44 35 104 / 0.82), rgb(26 20 70 / 0.88));
+  --cfc-card-hi: linear-gradient(180deg, rgb(62 44 140 / 0.9), rgb(34 24 88 / 0.92));
+  --cfc-rim: linear-gradient(135deg, rgb(167 139 250 / 0.42), rgb(74 168 255 / 0.18) 55%, rgb(255 79 163 / 0.28));
+  --cfc-rim-hi: linear-gradient(135deg, #a78bfa, #6a5cff 45%, #ff4fa3);
+  --cfc-me: linear-gradient(135deg, #6a5cff, #8b3dff 55%, #c13fd9);
+  --cfc-them: rgb(46 37 108 / 0.86);
+  --cfc-ink-2: #c9c2f2;
+  --cfc-ink-3: #a59de0;
+}
+
+/* ---------- the tabs: glossy pills, the open one in the violet gradient ---------- */
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-chat-tabs] { gap: 6px !important; padding-top: 2px; padding-bottom: 6px !important; }
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-chat-tabs] [data-chat-tab] {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid rgb(167 139 250 / 0.24);
+  background: linear-gradient(180deg, rgb(48 39 112 / 0.7), rgb(30 24 78 / 0.7));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  color: var(--cfc-ink-2);
+}
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-chat-tabs] [data-chat-tab][aria-selected='true'] {
+  border-color: rgb(214 190 255 / 0.6) !important;
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgb(255 255 255 / 0.22), transparent 60%),
+    var(--cfc-me) !important;
+  box-shadow: 0 0 16px rgb(139 92 255 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.3) !important;
+  color: #fff !important;
+}
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-chat-tabs] [data-chat-tab]::after { display: none !important; }
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-chat-tabs] [data-chat-tab][aria-selected='true'] [data-count-badge],
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-chat-tabs] [data-chat-tab][aria-selected='true'] .unread-count-chip {
+  background: #fff !important;
+  color: #5b2fd6 !important;
+}
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-chat-tabs] [data-chat-tab][aria-selected='true'] .unread-count-chip * { color: #5b2fd6 !important; }
+
+/* ---------- unread counts: the pink-violet chip, white number ---------- */
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-chat-list-row], [data-chat-tab]:not([aria-selected='true'])) .unread-count-chip {
+  background: linear-gradient(135deg, #8b5cff, #ff4fa3) !important;
+  color: #fff !important;
+  box-shadow: 0 0 10px rgb(255 79 163 / 0.45);
+}
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-chat-list-row], [data-chat-tab]:not([aria-selected='true'])) .unread-count-chip * { color: #fff !important; }
+
+/* ---------- the chat list: rounded cards on every width ---------- */
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-chat-list-scroll] :is([data-chat-list-row], [data-chat-list-body] > button) {
+  position: relative;
+  border: 1px solid transparent !important;
+  border-radius: 16px !important;
+  background: var(--cfc-card) padding-box, var(--cfc-rim) border-box !important;
+  box-shadow: 0 8px 22px rgb(8 5 34 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.07) !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-chat-list-scroll] [data-chat-list-row]::after { display: none !important; }
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-chat-list-scroll] [data-chat-list-row][data-unread] {
+  background: var(--cfc-card-hi) padding-box, var(--cfc-rim-hi) border-box !important;
+  box-shadow: 0 0 22px rgb(139 92 255 / 0.32), 0 8px 22px rgb(8 5 34 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.1) !important;
+}
+/* The lit bar / dot gives way to the glowing card. */
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-chat-list-scroll] [data-chat-list-row][data-unread]::before { display: none !important; }
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-chat-list-scroll] [data-chat-list-row]:is([data-selected], [data-bulk-checked='true']) {
+  background: var(--cfc-card-hi) padding-box, var(--cfc-rim-hi) border-box !important;
+  box-shadow: 0 0 0 1px rgb(214 190 255 / 0.55), 0 0 20px rgb(139 92 255 / 0.4) !important;
+}
+@media (hover: hover) {
+  html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-chat-list-scroll] :is([data-chat-list-row], [data-chat-list-body] > button):hover {
+    background: var(--cfc-card-hi) padding-box, var(--cfc-rim) border-box !important;
+  }
+}
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-chat-list-scroll] :is([data-chat-list-row], [data-chat-list-body] > button):active { background: var(--cfc-card-hi) padding-box, var(--cfc-rim-hi) border-box !important; }
+/* Words: white names, lavender previews and times, the unread time lit. */
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-chat-list-row] :is(.tabular-nums, [data-room-last-at]):not(.unread-count-chip__number, [data-reaction-alert-total]) { color: var(--cfc-ink-3) !important; }
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-chat-list-row][data-unread] :is(.tabular-nums, [data-room-last-at]):not(.unread-count-chip__number, [data-reaction-alert-total]) { color: #e3b8ff !important; font-weight: 600; }
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-chat-list-row]:not([data-unread]) :is(p.font-normal, p[data-room-preview]) { color: var(--cfc-ink-2) !important; }
+/* Public Chat's black tile becomes a violet glossy key like the menu tiles. */
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-chat-list-row] > [data-keep-dark].bg-black {
+  border-radius: 12px !important;
+  background: radial-gradient(130% 60% at 50% 0%, rgb(255 255 255 / 0.25), transparent 60%), linear-gradient(180deg, #8b3dff, #4a14a6) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 4px 12px rgb(106 92 255 / 0.4);
+}
+/* Photos: a thin violet ring, the unread ones in the gradient. */
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-chat-list-row] [data-chat-row-avatar] { box-shadow: 0 0 0 1.5px rgb(167 139 250 / 0.35); }
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-chat-list-row][data-unread] [data-chat-row-avatar] { box-shadow: 0 0 0 2px #a874ff, 0 0 12px rgb(255 79 163 / 0.45); }
+
+/* Phones: cards 12px in from the screen and 8px apart; the page shows through. */
+@media (max-width: 1023px) {
+  html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-msg-phone-b] [data-page-bento], [data-page-bento][data-msg-phone-b]) {
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-phone-b] [data-chat-list-scroll] {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    padding-top: 6px !important;
+  }
+  html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-phone-b] [data-chat-list-body] { gap: 8px !important; }
+  html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-phone-b] [data-chat-list-scroll] :is([data-chat-list-row], [data-chat-list-body] > button) {
+    min-height: 76px;
+    padding: 12px !important;
+  }
+  html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-phone-b] [data-chat-tabs] { padding-left: 12px !important; padding-right: 12px !important; }
+}
+
+/* ---------- inside a chat ---------- */
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-dm-bubble='me'] {
+  border: 0 !important;
+  background: radial-gradient(120% 80% at 30% 0%, rgb(255 255 255 / 0.16), transparent 60%), var(--cfc-me) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 16px rgb(139 61 255 / 0.35);
+}
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-dm-bubble='them'] {
+  border: 1px solid rgb(167 139 250 / 0.3) !important;
+  background: var(--cfc-them) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 14px rgb(8 5 34 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-dm-bubble] :is(p, span, div):not([data-dm-bubble-keep]) { color: inherit !important; }
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-chat-day-pill] > span {
+  border: 1px solid rgb(167 139 250 / 0.35);
+  background: rgb(36 28 90 / 0.85) !important;
+  color: #ece8ff !important;
+  box-shadow: 0 0 12px rgb(139 92 255 / 0.25);
+}
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-chat-header] { border-bottom-color: rgb(167 139 250 / 0.2) !important; }
+
+/* The composer: one rounded glass bar with a violet rim; send key lit. */
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-drop-attach]:has([data-chat-composer-input]) {
+  border-top: 0 !important;
+  padding: 8px 12px 10px !important;
+  background: transparent !important;
+}
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-drop-attach] > :has(> [data-chat-composer-input]),
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-drop-attach] > :has(> * > [data-chat-composer-input]) {
+  border: 1px solid transparent;
+  border-radius: 16px;
+  padding: 4px 10px 6px;
+  background: linear-gradient(180deg, rgb(44 35 104 / 0.85), rgb(28 22 74 / 0.9)) padding-box, var(--cfc-rim) border-box;
+  box-shadow: 0 8px 24px rgb(8 5 34 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.07);
+}
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-chat-composer-input] {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-chat-composer-input]::placeholder { color: var(--cfc-ink-3) !important; }
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-chat-send-a]:not(:disabled) {
+  background: radial-gradient(120% 70% at 50% 0%, rgb(255 255 255 / 0.25), transparent 60%), var(--cfc-me) !important;
+  color: #fff !important;
+  box-shadow: 0 0 14px rgb(139 92 255 / 0.55);
+}
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-chat-send-a]:not(:disabled) * { color: #fff !important; }
+
+/* ---------- computers ---------- */
+@media (min-width: 1024px) {
+  /* The Messages panel keeps round corners on every side. */
+  html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-page-bento][data-bento-flat]:has([data-chat-list-scroll], [data-chat-composer-input]) {
+    border-radius: 16px !important;
+    overflow: hidden;
+  }
+  html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-cards] [data-chat-list-body] { gap: 12px !important; }
+  html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-cards] [data-chat-list-scroll] :is([data-chat-list-row], [data-chat-list-body] > button) {
+    min-height: 80px;
+  }
+  /* riftn.com/chat: the list is a column of cards 8px in from its edges. */
+  html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-fullscreen-chat] [data-fsc-list] [data-chat-list-scroll] { padding: 8px 10px 16px !important; }
+  html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-fullscreen-chat] [data-fsc-list] [data-chat-list-body] { display: flex; flex-direction: column; gap: 8px; }
+  html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-fullscreen-chat] [data-fsc-list] [data-chat-list-scroll] :is([data-chat-list-row], [data-chat-list-body] > button) {
+    min-height: 72px;
+    padding: 12px !important;
+  }
+  html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-fullscreen-chat] [data-fsc-list] { border-right-color: rgb(167 139 250 / 0.2) !important; }
+}
