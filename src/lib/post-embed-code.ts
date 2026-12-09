@@ -15,7 +15,7 @@ export const POST_EMBED_WIDTH = 550;
 
 export function postEmbedCode(tokenId: string | number, height = 480): string {
   const id = Number(tokenId);
-  return `<iframe src="https://riftn.com/app/post/${id}/embed" class="dehub-embed" style="max-width: 100%; border: 0" width="${POST_EMBED_WIDTH}" height="${height}" allowfullscreen="allowfullscreen" allow="fullscreen; picture-in-picture" loading="lazy"></iframe><script src="https://riftn.com/embed.js" async="async"></script>`;
+  return `<iframe src="https://riftn.com/app/post/${id}/embed" class="dehub-embed" style="max-width: 100%; border: 0" width="${POST_EMBED_WIDTH}" height="${height}" allowfullscreen="allowfullscreen" allow="fullscreen; picture-in-picture" loading="lazy"></iframe><p class="riftn-embed-link" style="margin: 4px 0 0; font: 13px/1.4 system-ui, sans-serif"><a href="https://riftn.com/app/post/${id}" target="_blank" rel="noopener">View this post on Riftn</a></p><script src="https://riftn.com/embed.js" async="async"></script>`;
 }
 
 /** Copies a post's embed code and says so. `t` is the caller's i18next t. */

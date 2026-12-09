@@ -64,7 +64,7 @@ describe('urls', () => {
 
   it('writes the embed code sites paste', () => {
     expect(embedSnippet('https://riftn.com', 12, { width: 550, height: 480 })).toBe(
-      '<iframe src="https://riftn.com/app/post/12/embed" class="dehub-embed" style="max-width: 100%; border: 0" width="550" height="480" allowfullscreen="allowfullscreen" allow="fullscreen; picture-in-picture" loading="lazy"></iframe><script src="https://riftn.com/embed.js" async="async"></script>',
+      '<iframe src="https://riftn.com/app/post/12/embed" class="dehub-embed" style="max-width: 100%; border: 0" width="550" height="480" allowfullscreen="allowfullscreen" allow="fullscreen; picture-in-picture" loading="lazy"></iframe><p class="riftn-embed-link" style="margin: 4px 0 0; font: 13px/1.4 system-ui, sans-serif"><a href="https://riftn.com/app/post/12" target="_blank" rel="noopener">View this post on Riftn</a></p><script src="https://riftn.com/embed.js" async="async"></script>',
     );
   });
 });
