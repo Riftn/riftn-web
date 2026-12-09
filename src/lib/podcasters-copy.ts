@@ -1,0 +1,55 @@
+/**
+ * English copy for /podcasters. en.json `podcastersPage` holds the same
+ * strings for translation; these are the defaultValue so the page never shows
+ * a raw key while the language pack loads.
+ */
+export const PODCASTERS_COPY = {
+  "title": "Podcasters",
+  "metaTitle": "Riftn for podcasters: post episodes, go live and grow your show | Riftn",
+  "metaDescription": "Bring your podcast to Riftn. Post full episodes and clips, talk live with listeners on Stages, get paid by your audience and share your own invite link.",
+  "heading": "Bring your podcast to Riftn",
+  "intro": "Post full episodes and clips, talk live with your listeners and keep the audience you build. It's free to start.",
+  "signUp": "Make your free profile",
+  "openProfile": "Open your profile",
+  "howItWorks": "How it works",
+  "whatTitle": "What Riftn gives your show",
+  "fEpisodesT": "Full episodes",
+  "fEpisodes": "Upload episodes as audio or video. Listeners find them in Music, Videos and the feeds of everyone who follows you.",
+  "fClipsT": "Clips and Shorts",
+  "fClips": "Cut your best moments into short clips to reach people who haven't heard the show yet.",
+  "fLiveT": "Record live on Stages",
+  "fLive": "Open a live audio room, bring guests up to speak and take questions from listeners as you record.",
+  "fPaidT": "Get paid by listeners",
+  "fPaid": "Listeners can tip you, join your paid plans or pay once to unlock an episode.",
+  "fAudienceT": "Keep your audience",
+  "fAudience": "Your feed is in time order, so the people who follow you see every episode you post.",
+  "fVoiceT": "Have a say",
+  "fVoice": "Ask for the tools your show needs on the Requests board. We build what creators ask for.",
+  "stepsTitle": "Start in 3 steps",
+  "step1Title": "Make your profile",
+  "step1": "Sign up free, then add your show's name, cover picture and a short bio with links to your other channels.",
+  "step2Title": "Post episodes or clips",
+  "step2": "Tap Create to upload a full episode as audio or video, or post a short clip.",
+  "step3Title": "Share your invite link",
+  "step3": "Put your own invite link in your show notes and tell listeners on air. You earn {{pct}}% of the revenue everyone who joins with it generates on Riftn.",
+  "inviteTitle": "Your invite link",
+  "inviteBody": "Share it in your show notes, on air and on your socials.",
+  "inviteSignedOut": "Sign in to see your own invite link here.",
+  "signIn": "Sign in",
+  "inviteLoading": "Getting your link…",
+  "inviteError": "Your link didn't load. Open your invite stats to get it.",
+  "inviteStats": "See your invite stats",
+  "copy": "Copy",
+  "copied": "Copied",
+  "feedbackTitle": "Tell us what you need",
+  "feedbackBody": "Missing something for your show? Post it on the Requests board. The team reads every request and replies there.",
+  "feedbackButton": "Send us feedback",
+  "noteTitle": "Thank-you note",
+  "noteBody": "Talking to a podcast about Riftn? Copy this note into your reply.",
+  "note": "Hi, thank you so much for getting back to us and for taking the time to look at Riftn.\n\nEven if an interview isn't the right fit right now, we'd love to have your show on Riftn. You can post full episodes and clips, record live with listeners on Stages, and get tipped or paid by your audience. Your own invite link earns you a share of the revenue from everyone who joins with it.\n\nEverything you need to get started is here: riftn.com/podcasters\n\nIf there's anything you'd want from us, just tell us. We build what creators ask for.\n\nThanks again, and all the best with the show!",
+  "copyNote": "Copy note",
+  "share": "Share",
+  "shareText": "Podcasters: bring your show to Riftn. Post episodes, go live and get paid by your listeners."
+} as const;
+
+export type PodcastersCopyKey = keyof typeof PODCASTERS_COPY;
