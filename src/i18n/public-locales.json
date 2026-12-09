@@ -1,5 +1,5 @@
 {
-  "version": "6c50dd0addd480e2",
+  "version": "d4dec5faa5c4389c",
   "routes": {
     "/": [
       "ar",
@@ -806,6 +806,13 @@
       "tr"
     ],
     "/guides/best-watch-to-earn-platforms-2026": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/blockchains-most-github-commits-2026": [
       "ar",
       "es",
       "fr",
