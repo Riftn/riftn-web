@@ -47,6 +47,9 @@ export interface ProductQuote {
   chainId: number;
   isDigital: boolean;
   stockRemaining: number | null;
+  /** The option (size, colour...) this quote is for, when the listing has options. */
+  variantId?: string | null;
+  variantLabel?: string | null;
   /** DHB is ERC20Pausable and currently paused; a transfer would revert. */
   paymentsFrozen: boolean;
 }
@@ -90,8 +93,10 @@ export function useProductCheckout(tokenId: string | null) {
   const { walletAddress } = useAuth();
 
   const getQuote = useMutation({
-    mutationFn: (listingId: string) =>
-      callFn<ProductQuote>('live-checkout', { action: 'quote', tokenId, listingId }, walletAddress),
+    mutationFn: (target: string | { listingId: string; variantId?: string | null }) => {
+      const { listingId, variantId } = typeof target === 'string' ? { listingId: target, variantId: null } : target;
+      return callFn<ProductQuote>('live-checkout', { action: 'quote', tokenId, listingId, variantId: variantId ?? undefined }, walletAddress);
+    },
   });
 
   const buy = useMutation({
@@ -128,6 +133,7 @@ export function useProductCheckout(tokenId: string | null) {
               action: 'confirm',
               tokenId,
               listingId: quote.listingId,
+              variantId: quote.variantId ?? undefined,
               txHash: result.hash,
               shippingAddress,
               notes,

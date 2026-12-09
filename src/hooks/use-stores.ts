@@ -205,6 +205,7 @@ export function useCreateListing() {
       price: number;
       category: string;
       images: string[];
+      variants?: { id: string; label: string; price: number | null; stock: number | null }[];
       stock_quantity?: number | null;
       is_digital: boolean;
       digital_file_url?: string;

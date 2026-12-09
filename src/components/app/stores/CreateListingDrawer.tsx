@@ -23,6 +23,8 @@ import { useCreateListing, prepareStoreImage, STORE_MEDIA_CACHE_CONTROL } from '
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
+import { ListingOptionsEditor } from './ListingOptionsEditor';
+import { MAX_LISTING_PHOTOS, fromDrafts, toDrafts, type VariantDraft } from '@/lib/store-variants';
 import { POD_PROVIDERS, detectPodProvider, parsePodUrl, type PodProvider } from '@/lib/pod-providers';
 
 const CATEGORIES = [
@@ -51,6 +53,7 @@ export function CreateListingDrawer({ open, onClose, storeId }: Props) {
   const [shippingInfo, setShippingInfo] = useSurfaceDraft("components/app/stores/CreateListingDrawer.tsx:shippingInfo", '', storeId);
   const [stockQty, setStockQty] = useSurfaceDraft("components/app/stores/CreateListingDrawer.tsx:stockQty", '', storeId);
   const [images, setImages] = useState<string[]>([]);
+  const [options, setOptions] = useState<VariantDraft[]>([]);
   const [videos, setVideos] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
   const [isPod, setIsPod] = useState(false);
@@ -62,10 +65,10 @@ export function CreateListingDrawer({ open, onClose, storeId }: Props) {
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
-    if (!files || !walletAddress || images.length >= 5) return;
+    if (!files || !walletAddress || images.length >= MAX_LISTING_PHOTOS) return;
     setUploading(true);
     try {
-      for (const rawFile of Array.from(files).slice(0, 5 - images.length)) {
+      for (const rawFile of Array.from(files).slice(0, MAX_LISTING_PHOTOS - images.length)) {
         const file = await prepareStoreImage(rawFile);
         const ext = file.name.split('.').pop();
         const path = `${walletAddress.toLowerCase()}/listings/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
@@ -123,6 +126,7 @@ export function CreateListingDrawer({ open, onClose, storeId }: Props) {
       price: Number(price),
       category,
       images: [...images, ...videos],
+      variants: fromDrafts(options),
       stock_quantity: stockQty ? Number(stockQty) : null,
       is_digital: isDigital,
       condition,
@@ -133,7 +137,7 @@ export function CreateListingDrawer({ open, onClose, storeId }: Props) {
     }, {
       onSuccess: () => {
         onClose();
-        setTitle.complete(title, ''); setDescription.complete(description, ''); setPrice.complete(price, ''); setImages([]); setVideos([]);
+        setTitle.complete(title, ''); setDescription.complete(description, ''); setPrice.complete(price, ''); setImages([]); setVideos([]); setOptions([]);
         setCategory('other'); setCondition('new'); setIsDigital(false);
         setShippingInfo.complete(shippingInfo, ''); setStockQty.complete(stockQty, '');
         setIsPod(false); setPodUrl.complete(podUrl, ''); setPodProvider('other');
@@ -235,6 +239,8 @@ export function CreateListingDrawer({ open, onClose, storeId }: Props) {
             </div>
           )}
 
+          <ListingOptionsEditor value={options} onChange={setOptions} />
+
           {/* Images */}
           <div>
             <Label className="text-zinc-300">{t('stores.imagesLabel')}</Label>
@@ -247,7 +253,7 @@ export function CreateListingDrawer({ open, onClose, storeId }: Props) {
                   </button>
                 </div>
               ))}
-              {images.length < 5 && (
+              {images.length < MAX_LISTING_PHOTOS && (
                 <label className="w-16 h-16 rounded-lg border border-dashed border-white/20 flex items-center justify-center cursor-pointer hover:border-white/40 transition-colors">
                   {uploading ? <Loader2 className="w-4 h-4 animate-spin text-white" /> : <ImagePlus className="w-4 h-4 text-zinc-400" />}
                   <input type="file" accept="image/*" multiple className="hidden" onChange={handleImageUpload} disabled={uploading} />
