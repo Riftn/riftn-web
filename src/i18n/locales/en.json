@@ -5941,7 +5941,7 @@
     "unlimitedStock": "Unlimited stock",
     "availableCount": "{{count}} available",
     "buyingUnavailable": "Buying is unavailable until trading resumes. Nothing has been charged.",
-    "messageSeller": "Message Seller",
+    "messageSeller": "Message seller",
     "soldOutStatus": "Sold out",
     "transfersPaused": "Token transfers are paused",
     "noteToSeller": "Note to seller (optional)",
