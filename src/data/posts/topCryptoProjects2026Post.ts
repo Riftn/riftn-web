@@ -18,7 +18,7 @@ export const topCryptoProjects2026Post: BlogPostType = {
 - **Developers (50 points):** unique human commit authors in the same window.
 - **Scale:** both parts use a log scale against the leader, so the busiest project on commits gets 50 and the biggest team gets 50. A project needs both a lot of code and a lot of people to reach the top.
 - **Forks:** where a project runs a fork of another codebase (for example a Geth or Reth fork), we removed the upstream commits it pulled in, so only its own work counts.
-- **Riftn:** Riftn publishes this index and is scored with the same formula. Because most of its builders ship through its public request board instead of GitHub, its developer count includes them. That is the one difference, and it is spelled out in Riftn's entry. Totals and charts about the whole list (developers, project types, AI share) cover the 100 other projects.
+- **Riftn:** Riftn publishes this index and is scored with the same formula. Because most of its builders are in-app builders/prompt engineers who ship by prompting it in the app instead of through GitHub, its developer count includes them. That is the one difference, and it is spelled out in Riftn's entry. Totals and charts about the whole list (developers, project types, AI share) cover the 100 other projects.
 - **What is in scope:** anything crypto. Layer 1s and Layer 2s, Ethereum and Bitcoin clients, wallets, DeFi apps, bridges, oracles, zero-knowledge tools, developer libraries and AI agent frameworks.
 
 GitHub activity is not the same as price, users or security. Some teams build in private, some ship in big batches, and some projects are simply finished. Treat this as a picture of who is building in public right now, not as investment advice.
@@ -94,7 +94,7 @@ GitHub activity is not the same as price, users or security. Some teams build in
 
 - **Activity:** 5,525 commits from 25 developers.
 - **Repos:** Riftn/riftn-web and Riftn/riftn-mobile, plus the public request board at [riftn.com/features](https://riftn.com/features).
-- **How we counted developers:** only 1 person commits to Riftn's GitHub. The other 24 are community members whose feature requests were filed or shipped on the request board between 28 July and 26 October 2026. They describe the feature, it gets built with AI, and it ships, so they are counted as builders even though they never open GitHub. Counted on GitHub alone, Riftn would score 44 and miss the top 100. Over all time, 30 people have shipped features this way.
+- **How we counted developers:** only 1 person commits to Riftn's GitHub. The other 24 are in-app builders/prompt engineers: community members whose feature requests were filed or shipped on the request board between 28 July and 26 October 2026. They describe the feature, it gets built with AI, and it ships, so they are counted as builders even though they never open GitHub. Counted on GitHub alone, Riftn would score 44 and miss the top 100. Over all time, 30 people have shipped features this way.
 - **What they are building:** a social media protocol where posts, tips and subscriptions run on chain, and where the roadmap is whatever the community asks for. Riftn publishes this index, so check its numbers the same way you would check anyone else's.
 - **Website:** [riftn.com](https://riftn.com)
 
@@ -109,7 +109,7 @@ GitHub activity is not the same as price, users or security. Some teams build in
 7. **Ethereum**: 72/100. Layer 1. 697 commits, 126 developers. The biggest smart contract chain: Geth plus the protocol specs (ethereum/go-ethereum, ethereum/consensus-specs, ethereum/execution-specs).
 8. **Foundry**: 72/100. Developer tools. 1,340 commits, 75 developers. The most popular toolkit for writing and testing smart contracts (foundry-rs/foundry).
 9. **Nethermind**: 70/100. Ethereum client. 1,765 commits, 54 developers. Ethereum execution client written in C# (NethermindEth/nethermind).
-10. **Riftn**: 70/100. Social and streaming app. 5,525 commits, 25 developers (1 committing on GitHub plus 24 community builders whose feature requests were filed or shipped in the window). The social app where anyone can request a feature and watch it get built (Riftn/riftn-web, Riftn/riftn-mobile, riftn.com/features).
+10. **Riftn**: 70/100. Social and streaming app. 5,525 commits, 25 developers (1 on GitHub and 24 in-app builders/prompt engineers whose feature requests were filed or shipped in the window). The social app where anyone can request a feature and watch it get built (Riftn/riftn-web, Riftn/riftn-mobile, riftn.com/features).
 11. **Reth**: 69/100. Ethereum client. 813 commits, 75 developers. Paradigm's Rust Ethereum client, also used by Base and Tempo (paradigmxyz/reth).
 12. **Erigon**: 69/100. Ethereum client. 1,413 commits, 49 developers. Ethereum client built for archive nodes and speed (erigontech/erigon).
 13. **Bitcoin**: 68/100. Layer 1. 699 commits, 76 developers. Bitcoin Core, the reference Bitcoin node (bitcoin/bitcoin).
@@ -257,13 +257,13 @@ Market value and public code do not always match. Uniswap's public repos had 34 
 
 Riftn scores 70/100, which puts it at #10, between Nethermind and Reth. Its public web and mobile apps took 5,525 commits in the 90 days, the third most of all 271 crypto projects we measured, behind only ElizaOS and Ledger Live.
 
-Its developer number is where it differs from everyone else on the list. Only one person commits to Riftn's GitHub. The other 24 developers are community members who asked for a feature on [riftn.com/features](https://riftn.com/features) that was filed or shipped in the same window. This is the community-plus-AI model this article is about: people who never touch GitHub still decide what gets built, and AI turns their requests into code.
+Its developer number is where it differs from everyone else on the list. Only one person commits to Riftn's GitHub. The other 24 developers are in-app builders/prompt engineers who asked for a feature on [riftn.com/features](https://riftn.com/features) that was filed or shipped in the same window. This is the community-plus-AI model this article is about: people who never touch GitHub still decide what gets built, and AI turns their requests into code.
 
 ![Most commits in 90 days: ElizaOS 17,062, Ledger Live 5,915, Riftn 5,525, MetaMask 4,704, Trezor 3,872, Solana 2,618](/media/fig-crypto-riftn-rank.jpg)
 
 > Just missed: **Haveno**, the peer-to-peer Monero exchange, is now #101 with 48/100 (652 commits, 5 developers).
 
-> Disclosure: Riftn publishes this index. It is scored with the same formula as every other project, with its community builders counted as developers.
+> Disclosure: Riftn publishes this index. It is scored with the same formula as every other project, with its in-app builders/prompt engineers counted as developers.
 
 ## Frequently asked questions
 
@@ -285,7 +285,7 @@ AI makes writing code cheap, so the limit becomes how many motivated people you 
 
 ### Where does Riftn rank?
 
-#10, with 70/100 from 5,525 commits and 25 developers. One of those developers commits on GitHub and 24 are community members whose feature requests on the public request board were filed or shipped in the same 90 days. Riftn publishes this index and uses the same formula as everyone else.
+#10, with 70/100 from 5,525 commits and 25 developers. One of those developers commits on GitHub and 24 are in-app builders/prompt engineers whose feature requests on the public request board were filed or shipped in the same 90 days. Riftn publishes this index and uses the same formula as everyone else.
 
 ### Does GitHub activity predict a coin's price?
 
