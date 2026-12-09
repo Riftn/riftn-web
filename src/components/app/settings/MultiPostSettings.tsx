@@ -21,7 +21,7 @@ import {
   BUNDLE_STOPS, CREDIT_PRICE_USD, DEFAULT_PLATFORM_CREDITS, bundleDiscount, bundlePriceUsd, creditsFor,
 } from '@/lib/social-pricing';
 import {
-  MULTIPOST_PLATFORMS, PLATFORM_NAMES, buyCredits, disconnectAccount, getMultipostStatus, startConnect,
+  MULTIPOST_PLATFORMS, PLATFORM_NAMES, MultipostError, buyCredits, disconnectAccount, getMultipostStatus, startConnect,
 } from '@/lib/multipost';
 import { MULTIPOST_CHANNEL, MULTIPOST_POPUP_PARAM, openMultipostWindow, type MultipostPopupResult } from '@/lib/multipost-popup';
 import { useCrossPostStore } from '@/store/crossPostStore';
@@ -156,7 +156,9 @@ export function useMultipostSetup({ inPost = false }: { inPost?: boolean } = {})
       // The provider's reason comes back in English ("X (Twitter) requires a
       // payment method..."); show our own words in the reader's language.
       console.warn('[multipost] connect failed', platform, err);
-      toast.error(t('multiPost.connectFailed', { platform: PLATFORM_NAMES[platform] }));
+      toast.error(err instanceof MultipostError && err.data?.code === 'MULTIPOST_PAYMENT_REQUIRED'
+        ? t('multiPost.purchaseRequired', { defaultValue: 'Buy Multi-Posting credits to connect your accounts.' })
+        : t('multiPost.connectFailed', { platform: PLATFORM_NAMES[platform] }));
       setConnecting(null);
     }
   };
@@ -313,13 +315,18 @@ export function MultiPostSettings() {
 
       <section>
         <h3 className={SETTINGS_HEADING_CLASS}><Plus className="h-4 w-4" />{t('multiPost.connectMore')}</h3>
+        {status.data?.hasPaidAccess === false && (
+          <p className="mb-3 text-sm text-zinc-400">
+            {t('multiPost.purchaseRequired', { defaultValue: 'Buy Multi-Posting credits to connect your accounts.' })}
+          </p>
+        )}
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {MULTIPOST_PLATFORMS.map((platform) => (
             <button
               key={platform}
               type="button"
               onClick={() => handleConnect(platform)}
-              disabled={connecting !== null}
+              disabled={connecting !== null || status.data?.hasPaidAccess === false}
               className="flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-800 px-3 py-2.5 text-left text-sm text-white transition-colors hover:bg-zinc-700 disabled:opacity-50"
             >
               <PlatformIcon platform={platform} />

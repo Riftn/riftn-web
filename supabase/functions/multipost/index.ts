@@ -7,6 +7,7 @@
 // platform that rejects the post on the spot.
 
 import { checkRateLimit, handleCorsPreflight, jsonResponse, requireDeHubAuth, serviceClient } from '../_shared/auth.ts';
+import { hasPaidMultipostAccess } from '../_shared/multipost-access.ts';
 import { claimDhbPayment, DHB_TREASURY } from '../_shared/dhb-transfer.ts';
 import {
   BUNDLE_STOPS, CREDIT_PRICE_USD, DEFAULT_PLATFORM_CREDITS, MAX_TOPUP_CREDITS, PLATFORM_CREDITS,
@@ -124,7 +125,17 @@ Deno.serve(async (req) => {
   const admin = serviceClient();
 
   try {
+    if (['connect', 'presign', 'publish'].includes(action) && !(await hasPaidMultipostAccess(admin, wallet))) {
+      return jsonResponse({
+        error: 'Buy Multi-Posting credits before connecting or publishing.',
+        code: 'MULTIPOST_PAYMENT_REQUIRED',
+      }, 402);
+    }
+
     if (action === 'status') {
+      if (!(await hasPaidMultipostAccess(admin, wallet))) {
+        return jsonResponse({ credits: 0, accounts: [], hasPaidAccess: false, ...pricing() });
+      }
       const profileId = await getProfileId(admin, wallet, false);
       const [accounts, farcaster, credits] = await Promise.all([
         listZernioAccounts(profileId),
@@ -141,7 +152,7 @@ Deno.serve(async (req) => {
           ...(farcaster.status !== 'approved' && farcaster.approval_url ? { approvalUrl: farcaster.approval_url } : {}),
         });
       }
-      return jsonResponse({ credits, accounts: list, ...pricing() });
+      return jsonResponse({ credits, accounts: list, hasPaidAccess: true, ...pricing() });
     }
 
     if (action === 'quote') {

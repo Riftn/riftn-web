@@ -17,7 +17,7 @@ export const PLATFORM_NAMES: Record<string, string> = {
 };
 
 export interface SocialAccount { id: string; platform: string; username: string; pending?: boolean; approvalUrl?: string }
-export interface MultipostStatus { credits: number; accounts: SocialAccount[] }
+export interface MultipostStatus { credits: number; accounts: SocialAccount[]; hasPaidAccess?: boolean }
 export interface CreditQuote { credits: number; usd: number; discount: number; dhb: number; treasury: string }
 
 export class MultipostError extends Error {

@@ -1,13 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
-import { BadgeCheck, Loader2 } from 'lucide-react';
+import { BadgeCheck } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
 import { useAuth as useAuthContext } from '@/contexts/AuthContext';
 import { socialReachQueryKey, useSocialReach } from '@/hooks/use-social-reach';
 import { formatCount } from '@/lib/feed-utils';
-import { startConnect } from '@/lib/multipost';
 import {
   SOCIAL_REACH_PLATFORMS,
   isReachPlatform,
@@ -15,7 +13,6 @@ import {
   type SocialPlatform,
   type VerifiedSocialAccount,
 } from '@/lib/social-reach';
-import { SETTINGS_INLINE_ACTION_CLASS } from './SettingsRow';
 
 // Same key as MultiPostSettings, which lists the same connections.
 const MULTIPOST_QUERY_KEY = ['multipost', 'status'];
@@ -65,8 +62,7 @@ export function useOwnSocialReach(onConnected?: (account: VerifiedSocialAccount)
 }
 
 /**
- * Under a social link in Settings: the connected account and its verified
- * follower count, or a Connect button that signs in to the platform.
+ * Shows verified follower counts for accounts connected in Multi-Posting.
  */
 export function SocialConnectControl({
   platform,
@@ -78,28 +74,9 @@ export function SocialConnectControl({
   loading?: boolean;
 }) {
   const { t } = useTranslation();
-  const [busy, setBusy] = useState(false);
-  const label = SOCIAL_REACH_PLATFORMS.find((p) => p.platform === platform)?.label ?? platform;
-
-  const connect = async () => {
-    setBusy(true);
-    try {
-      const redirect = `${window.location.origin}/app/settings?tab=profile&reach=1`;
-      const url = await startConnect(platform, redirect);
-      if (url) {
-        window.location.href = url;
-        return;
-      }
-    } catch (err) {
-      console.warn('[multipost] connect failed', platform, err);
-      toast.error(t('settings.socialConnectFailed', { platform: label }));
-    }
-    setBusy(false);
-  };
-
   if (loading) return <div className="h-8 w-28 animate-pulse rounded-lg theme-skeleton" />;
 
-  if (account && isReachPlatform(account.platform)) {
+  if (account && account.platform === platform && isReachPlatform(account.platform)) {
     return (
       <div className="flex min-w-0 items-center gap-1.5 text-xs text-zinc-400">
         <BadgeCheck className="size-4 shrink-0 text-emerald-400" aria-hidden />
@@ -116,17 +93,5 @@ export function SocialConnectControl({
     );
   }
 
-  return (
-    <Button
-      type="button"
-      variant="outline"
-      className={SETTINGS_INLINE_ACTION_CLASS}
-      disabled={busy}
-      onClick={() => void connect()}
-      aria-label={t('settings.socialConnectAria', { platform: label })}
-    >
-      {busy ? <Loader2 className="mr-1.5 size-3.5 animate-spin" /> : null}
-      {t('settings.socialConnect')}
-    </Button>
-  );
+  return null;
 }
