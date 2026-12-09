@@ -424,6 +424,20 @@
   "chatTextSize": {
     "title": "Taille du texte"
   },
+  "savedFolders": {
+    "newFolder": "Nouveau dossier",
+    "folderName": "Nom du dossier",
+    "create": "Créer",
+    "rename": "Renommer",
+    "delete": "Supprimer le dossier",
+    "options": "Options du dossier",
+    "moveTo": "Déplacer vers un dossier",
+    "moved": "Déplacé vers {{name}}",
+    "deleted": "Dossier supprimé. Son contenu est remonté d’un niveau",
+    "failed": "Impossible de mettre à jour vos dossiers",
+    "empty": "Ce dossier est vide. Utilisez le bouton dossier sur un message enregistré pour le déplacer ici",
+    "noFolders": "Aucun dossier pour l’instant. Créez-en un avec Nouveau dossier"
+  },
   "msgMenu": {
     "markUnreadFromHere": "Marquer non lu à partir d'ici",
     "saveMessage": "Enregistrer le message",
