@@ -1,8 +1,5 @@
-// Brand autopost: dehub's own social accounts post every day from live product
-// data, through the same Zernio + Neynar integration multipost uses.
-//
-// Unlike multipost there is no wallet and no credit charge: posts go out from
-// one configured brand Zernio profile and one brand Farcaster signer.
+// Brand autopost publishes through the configured Farcaster signer.
+// Zernio is reserved for paid Multi-Posting.
 //
 // Actions (POST, JSON body { action, ... }):
 //   generate   cron, hourly. Builds candidate posts into growth_autopost_queue.
@@ -17,15 +14,13 @@
 // migration); everything else needs a godmode admin JWT. generate and publish
 // also accept an admin with write access, for a manual run.
 //
-// Env: ZERNIO_API_KEY + ZERNIO_BRAND_PROFILE_ID for the Zernio platforms,
-// NEYNAR_API_KEY + FARCASTER_BRAND_SIGNER_UUID for Farcaster. With neither
-// configured, generate and publish do nothing and say so.
+// Requires NEYNAR_API_KEY and FARCASTER_BRAND_SIGNER_UUID.
 
 import { handleCorsPreflight, jsonResponse, serviceClient } from '../_shared/auth.ts';
 import { AdminAuthError, requirePanelAdmin } from '../_shared/admin-auth.ts';
 import { brandSignerUuid, publishCast } from '../_shared/farcaster.ts';
-import { TEXT_LIMIT, clip, clipCastText } from '../_shared/social-text.ts';
-import { ZERNIO_PLATFORMS, incompatibility, listZernioAccounts, platformExtras, zernio, type MediaItem, type ZAccount } from '../_shared/zernio.ts';
+import { TEXT_LIMIT, clipCastText } from '../_shared/social-text.ts';
+import type { MediaItem } from '../_shared/zernio.ts';
 import {
   KINDS, type ApiPost, type BoardEntry, type Draft, type Kind, type LiveStreamRow, type StageRow,
   creatorOfDay, dhbUpdate, fitsPlatform, hasTokenId, growthPulse, isUnfeaturable, leaderboard, liveStream,
@@ -34,7 +29,7 @@ import {
 
 const API = 'https://api.dehub.io/api';
 const DHB_BASE = '0xD20ab1015f6a2De4a6FdDEbAB270113F689c2F7c';
-const BRAND_PLATFORMS: string[] = [...ZERNIO_PLATFORMS, 'farcaster'];
+const BRAND_PLATFORMS: string[] = ['farcaster'];
 
 const READ_ROLES = ['SUPER_ADMIN', 'ADMIN', 'MODERATOR', 'VIEWER'];
 const WRITE_ROLES = ['SUPER_ADMIN', 'ADMIN'];
@@ -76,15 +71,14 @@ class HttpError extends Error {
 }
 
 function brand() {
-  const profileId = Deno.env.get('ZERNIO_API_KEY') ? (Deno.env.get('ZERNIO_BRAND_PROFILE_ID') || null) : null;
   const signer = brandSignerUuid();
-  return { profileId, signer, configured: !!(profileId || signer) };
+  return { signer, configured: !!signer };
 }
 
 const NOT_CONFIGURED = {
   ok: false,
   configured: false,
-  reason: 'Brand autopost is not configured: set ZERNIO_API_KEY and ZERNIO_BRAND_PROFILE_ID, or NEYNAR_API_KEY and FARCASTER_BRAND_SIGNER_UUID.',
+  reason: 'Brand autopost is not configured: set NEYNAR_API_KEY and FARCASTER_BRAND_SIGNER_UUID.',
 };
 
 async function getJson(url: string): Promise<any> {
@@ -272,54 +266,13 @@ async function generate(db: Db, now = new Date()) {
 
 interface PlatformResult { status: string; error?: string; url?: string; id?: string }
 
-async function publishItem(item: QueueRow, accounts: ZAccount[], signer: string | null): Promise<Record<string, PlatformResult>> {
+async function publishItem(item: QueueRow, signer: string | null): Promise<Record<string, PlatformResult>> {
   const results: Record<string, PlatformResult> = {};
   const media = (Array.isArray(item.media) ? item.media : []).filter((m) => typeof m?.url === 'string' && m.url.startsWith('https://')).slice(0, 10);
   const textOf = (p: string) => String(item.text?.[p] ?? '').trim();
 
-  const targets: { platform: string; entry: Record<string, unknown>; tiktok?: Record<string, unknown> }[] = [];
-  for (const platform of item.platforms.filter((p) => p !== 'farcaster')) {
-    const account = accounts.find((a) => a.platform === platform);
-    if (!account) { results[platform] = { status: 'skipped', error: 'not_connected' }; continue; }
-    const text = clip(textOf(platform), TEXT_LIMIT[platform]);
-    const reason = text ? incompatibility(platform, media, text) : 'empty';
-    if (reason) { results[platform] = { status: 'skipped', error: reason }; continue; }
-    const extras = await platformExtras(platform, account._id, text);
-    if (extras.skip) { results[platform] = { status: 'skipped', error: extras.skip }; continue; }
-    targets.push({
-      platform,
-      entry: { platform, accountId: account._id, customContent: text, ...(extras.data ? { platformSpecificData: extras.data } : {}) },
-      tiktok: extras.tiktok,
-    });
-  }
-
-  if (targets.length) {
-    const tiktokSettings = targets.find((t) => t.tiktok)?.tiktok;
-    const res = await zernio('/posts', {
-      method: 'POST',
-      // The queue id doubles as the idempotency key, so a retried run cannot double-post.
-      headers: { 'x-request-id': item.id },
-      body: JSON.stringify({
-        content: targets[0].entry.customContent,
-        mediaItems: media,
-        platforms: targets.map((t) => t.entry),
-        ...(tiktokSettings ? { tiktokSettings } : {}),
-        publishNow: true,
-      }),
-    });
-    const post = res.data?.post;
-    if ((res.status >= 300 && res.status !== 207) || !post) {
-      for (const t of targets) results[t.platform] = { status: 'failed', error: res.data?.error || 'Zernio rejected the post' };
-    } else {
-      for (const p of post.platforms ?? []) {
-        results[p.platform] = {
-          status: p.status === 'failed' ? 'failed' : 'posted',
-          ...(p.errorMessage ? { error: p.errorMessage } : {}),
-          ...(p.platformPostUrl ? { url: p.platformPostUrl } : {}),
-        };
-      }
-      for (const t of targets) results[t.platform] ??= { status: 'posted' };
-    }
+  for (const platform of item.platforms) {
+    if (platform !== 'farcaster') results[platform] = { status: 'skipped', error: 'paid_multipost_only' };
   }
 
   if (item.platforms.includes('farcaster')) {
@@ -359,7 +312,6 @@ async function publish(db: Db, now = new Date()) {
   if (error) throw error;
   if (!due?.length) return { ok: true, published: [] };
 
-  const accounts = cfg.profileId ? await listZernioAccounts(cfg.profileId) : [];
   const published: { id: string; status: string; results: Record<string, PlatformResult> }[] = [];
   for (const item of due as QueueRow[]) {
     if (room <= 0) break;
@@ -370,7 +322,7 @@ async function publish(db: Db, now = new Date()) {
 
     let results: Record<string, PlatformResult>;
     try {
-      results = await publishItem(item, accounts, cfg.signer);
+      results = await publishItem(item, cfg.signer);
     } catch (err) {
       results = { _error: { status: 'failed', error: err instanceof Error ? err.message : String(err) } };
     }
@@ -390,19 +342,9 @@ async function publish(db: Db, now = new Date()) {
 
 // ── Admin ───────────────────────────────────────────────────────────────────
 
-async function brandAccounts() {
+function brandAccounts() {
   const cfg = brand();
-  let connected: string[] = [];
-  let error: string | undefined;
-  if (cfg.profileId) {
-    try {
-      connected = [...new Set((await listZernioAccounts(cfg.profileId)).map((a) => a.platform))];
-    } catch (err) {
-      error = err instanceof Error ? err.message : String(err);
-    }
-  }
-  if (cfg.signer) connected.push('farcaster');
-  return { configured: cfg.configured, zernio: !!cfg.profileId, farcaster: !!cfg.signer, connected, ...(error ? { error } : {}) };
+  return { configured: cfg.configured, zernio: false, farcaster: !!cfg.signer, connected: cfg.signer ? ['farcaster'] : [] };
 }
 
 async function getRow(db: Db, id: string): Promise<QueueRow> {
