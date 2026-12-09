@@ -2890,6 +2890,7 @@ export const wuu = {
     featuredInDesc: 'Riftn ： US Weekly、Yahoo Finance、Entrepreneur和Investing.com在用户自有社交平台上的新闻报道。',
     featuredInTitle: '精选文章— Riftn新闻报道',
     gamesTitle: '游戏— Riftn文档',
+    gamesDesc: '到 Riftn 上发现 Web3 游戏。',
     instagramDesc: '将Instagram与Riftn连接，以实现跨平台内容分发。',
     installationDesc: '针对Riftn构建的开发人员环境设置。完整的SDK文档正在进行中。',
     overviewDesc: 'Riftn的高级概述：其使命、起源和去中心化、用户拥有的社会生态系统。',

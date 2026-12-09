@@ -3050,6 +3050,7 @@ export const af = {
     tokenGovernanceDesc: 'Hoe verborge holders vorm Riftn deur proposals stem en op ketting governance',
     tokenGovernanceTitle: 'Bestuursteken — Riftn Docs',
     tokenOverviewTitle: 'Geldeenheid Oorsig — Riftn Docs',
+    tokenOverviewDesc: 'Hoe Riftn-token werk in-app: fooien, inhoud ontsluit, belonings, KI-krediete en die $0.001 in-app-ankerpunt.',
     tokenStakeDesc: 'Staak tekens belonings te verdien, ontsluit kentekens en toegang premie Riftn funksies.',
     tokenStakeTitle: 'Stok tokens — Riftn Docs',
     tokenTitle: 'Riftn-tokens — Riftn-dokumente',
