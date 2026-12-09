@@ -37,6 +37,22 @@ export const SAMPLE_POST_STATS: PostStats = {
       '90': { impressions: 5800, views: 1900, bySource: { feed: 912, link: 399, profile: 266, search: 171, notification: 90, chat: 62 } },
       all: { impressions: 5800, views: 1900, bySource: { feed: 912, link: 399, profile: 266, search: 171, notification: 90, chat: 62 } },
     },
+    daily: {
+      imp: [2600, 2200, 1000],
+      src: { feed: [420, 330, 162], link: [190, 150, 59], profile: [110, 100, 56], search: [70, 60, 41], notification: [40, 30, 20], chat: [20, 25, 17] },
+    },
+  },
+  engaged: {
+    kind: 'watch',
+    since: null,
+    ranges: {
+      '24h': { sessions: 160, seconds: 15_100, avgSeconds: 94, finishedPct: 28 },
+      '7': { sessions: 1210, seconds: 125_800, avgSeconds: 104, finishedPct: 31 },
+      '30': { sessions: 1480, seconds: 150_960, avgSeconds: 102, finishedPct: 31 },
+      '90': { sessions: 1480, seconds: 150_960, avgSeconds: 102, finishedPct: 31 },
+      all: { sessions: 1480, seconds: 150_960, avgSeconds: 102, finishedPct: 31 },
+    },
+    daily: { sessions: [780, 480, 220], seconds: [81_120, 48_000, 21_840], finished: [250, 145, 64] },
   },
   watching: {
     all: { plays: 1480, avgSeconds: 102, finishedPct: 31, retention: [100,92,78,70,66,63,61,59,57,55,54,52,51,49,48,46,45,43,41,36,31], biggestDropAt: 5, biggestDropPct: 14 },
@@ -83,4 +99,25 @@ export const SAMPLE_BEST_TIMES: BestTimes = {
   days: 30,
   total: 9000,
   grid: Array.from({ length: 7 }, (_, d) => curve.map((v) => Math.round(v * 60 * (d === 4 || d === 5 ? 1.3 : 1)))),
+};
+
+/** The same example as a text post: post opens, read time and read to end. */
+export const SAMPLE_TEXT_POST_STATS: PostStats = {
+  ...SAMPLE_POST_STATS,
+  tokenId: 778,
+  postType: 'feed-simple',
+  duration: null,
+  watching: { all: null, signedIn: null, signedOut: null },
+  engaged: {
+    kind: 'read',
+    since: '2026-12-10T00:00:00.000Z',
+    ranges: {
+      '24h': { sessions: 74, seconds: 2_400, avgSeconds: 32, finishedPct: 61 },
+      '7': { sessions: 520, seconds: 18_200, avgSeconds: 35, finishedPct: 58 },
+      '30': { sessions: 690, seconds: 23_460, avgSeconds: 34, finishedPct: 57 },
+      '90': { sessions: 690, seconds: 23_460, avgSeconds: 34, finishedPct: 57 },
+      all: { sessions: 690, seconds: 23_460, avgSeconds: 34, finishedPct: 57 },
+    },
+    daily: { sessions: [360, 220, 110], seconds: [12_600, 7_260, 3_600], finished: [210, 125, 60] },
+  },
 };

@@ -140,7 +140,8 @@ import { playFollowBackChime } from '@/lib/follow-back-chime';
 import { PostStatsSheet } from '@/components/app/post-stats/PostStatsSheet';
 import { PostStatsPanel, type StatsPart, type StatsRange } from '@/components/app/post-stats/PostStatsPanel';
 import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
-import { SAMPLE_BEST_TIMES, SAMPLE_POST_STATS } from '@/components/app/post-stats/sample-stats';
+import { SAMPLE_BEST_TIMES, SAMPLE_POST_STATS, SAMPLE_TEXT_POST_STATS } from '@/components/app/post-stats/sample-stats';
+import { rangeForDays } from '@/components/app/post-stats/range';
 import { PostMetadata } from '@/components/app/cards/PostMetadata';
 import { useQueryClient } from '@tanstack/react-query';
 import { AppTokensRow, AppTokenSendDialog } from '@/components/app/wallet/AppTokens';
@@ -2963,6 +2964,7 @@ function PostStatsGallery({ initiallyOpen }: { initiallyOpen: boolean }) {
   const queryClient = useQueryClient();
   const [seeded] = useState(() => {
     queryClient.setQueryData(['post-stats', '777'], SAMPLE_POST_STATS);
+    queryClient.setQueryData(['post-stats', '778'], SAMPLE_TEXT_POST_STATS);
     queryClient.setQueryData(['post-stats-best-times'], SAMPLE_BEST_TIMES);
     return true;
   });
@@ -2990,8 +2992,10 @@ function PostInfoTabsGallery() {
   });
   const [range, setRange] = useState<StatsRange>(() => {
     const v = new URLSearchParams(window.location.search).get('postInfoRange');
-    return v === '24h' || v === '7' || v === '90' || v === 'all' ? v : '30';
+    return v === '24h' || v === '7' || v === '90' || v === 'all' || v === 'custom' ? v : '30';
   });
+  // ?postInfoKind=read shows a text post (post opens, read time) instead of a video.
+  const reading = new URLSearchParams(window.location.search).get('postInfoKind') === 'read';
   return (
     <div className="mt-6 flex flex-col gap-3" data-post-info-tabs-gallery>
       <h3 className="text-sm font-semibold">Post Info tabs (owner)</h3>
@@ -3007,16 +3011,17 @@ function PostInfoTabsGallery() {
       />
       {tab === 'overview' || tab === 'earnings' || tab === 'reach' ? (
         <GlowTabs<StatsRange>
-          value={range === '24h' && tab !== 'reach' ? '7' : range}
+          value={tab === 'reach' ? range : rangeForDays(range)}
           onChange={setRange}
           className="text-xs"
           tabs={[
             ...(tab === 'reach' ? [{ id: '24h' as const, label: '24 hours' }] : []),
             { id: '7', label: '7 days' }, { id: '30', label: '30 days' }, { id: '90', label: '90 days' }, { id: 'all', label: 'All time' },
+            ...(tab === 'reach' ? [{ id: 'custom' as const, label: 'Custom' }] : []),
           ]}
         />
       ) : null}
-      <PostStatsPanel tokenId="777" views={2410} part={tab} range={range === '24h' && tab !== 'reach' ? '7' : range} />
+      <PostStatsPanel tokenId={reading ? '778' : '777'} views={2410} part={tab} range={tab === 'reach' ? range : rangeForDays(range)} />
     </div>
   );
 }

@@ -29,6 +29,15 @@ export interface PostStatsSupporter {
 
 interface InOut { signedIn: number; signedOut: number }
 
+/** Plays (video, audio) or post opens someone stayed on (text, photo). */
+export interface PostEngagedTotals {
+  sessions: number;
+  seconds: number;
+  avgSeconds: number;
+  /** Share that reached the end, 0-100. */
+  finishedPct: number;
+}
+
 export interface PostReachRange {
   /** Times the post was on someone's screen. */
   impressions: number;
@@ -77,6 +86,18 @@ export interface PostStats {
   sources?: {
     since: string;
     ranges: Record<'24h' | '7' | '30' | '90' | 'all', PostReachRange>;
+    /** Per UTC day, lined up with `daily.days`, for a custom range. Missing on older API builds. */
+    daily?: { imp: number[]; src: Record<string, number[]> };
+  };
+  /**
+   * Watch time (video, audio) or read time (text, photo) per range and per
+   * day. Read time is counted since `since`. Missing on older API builds.
+   */
+  engaged?: {
+    kind: 'watch' | 'read';
+    since: string | null;
+    ranges: Record<'24h' | '7' | '30' | '90' | 'all', PostEngagedTotals>;
+    daily: { sessions: number[]; seconds: number[]; finished: number[] };
   };
   watching: { all: PostWatchSummary | null; signedIn: PostWatchSummary | null; signedOut: PostWatchSummary | null };
   engagement: {
