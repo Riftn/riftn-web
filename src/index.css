@@ -7617,3 +7617,37 @@ html:is([data-theme="light"], [data-system-tone="light"]) :is(
 html[data-text-dir="rtl"] body :where(p, h1, h2, h3, h4, h5, h6, li, blockquote, label, td, th, div, span, textarea, input) {
   unicode-bidi: plaintext;
 }
+
+/* Settings rows in a right-to-left language read as one line: icon beside
+   its words on the right, the switch, picker or button at the left end.
+   Without this the icon sat far left, the control in the middle and the
+   words on the right. The control keeps its own left-to-right insides so
+   switches still slide the right way. */
+html[data-text-dir="rtl"] [data-settings-row] {
+  direction: rtl;
+  text-align: right;
+}
+html[data-text-dir="rtl"] [data-settings-row] > [data-settings-action] {
+  direction: ltr;
+}
+
+/* A column whose Arabic label lines up on the right takes its number and
+   notes there too, so a number never sits under the next column's label
+   (My week totals). */
+html[data-text-dir="rtl"] [data-rtl-end] :where(p, span, div) {
+  text-align: right;
+}
+
+/* Explore section headings in a right-to-left language: theme icon and
+   title on the right, "See all" at the left end with its arrow pointing
+   onward. Rows under them keep their own layout. */
+html[data-text-dir="rtl"] [data-explore-list-section] > header {
+  direction: rtl;
+}
+html[data-text-dir="rtl"] [data-explore-list-section] > header [data-explore-list-action] {
+  margin-left: -0.25rem;
+  margin-right: 0;
+}
+html[data-text-dir="rtl"] [data-explore-list-section] > header [data-explore-list-action] svg {
+  transform: scaleX(-1);
+}

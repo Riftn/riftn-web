@@ -75,7 +75,7 @@ function Change({ now, before }: { now: number; before: number }) {
 
 function Total({ label, value, sub, now, before }: { label: string; value: string; sub?: string; now: number; before: number }) {
   return (
-    <div className="min-w-0 flex-1">
+    <div className="min-w-0 flex-1" data-rtl-end="">
       <p className="truncate text-[12px] font-semibold text-zinc-400">{label}</p>
       <p className="truncate text-[24px] font-bold leading-[30px] tabular-nums text-white">{value}</p>
       {sub ? <p className="truncate text-[12px] tabular-nums text-zinc-300">{sub}</p> : null}
