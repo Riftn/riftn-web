@@ -10,6 +10,14 @@ import { normalizeSubReferral } from './affiliate-subref';
 const COOKIE_NAME = "dehub_aff_ref";
 const COOKIE_DAYS = 90;
 const SUB_COOKIE_NAME = 'dehub_aff_sub';
+// When a regular invite first landed on this browser, in ms. Kept apart from
+// the code cookie so older bundles still read the code the same way.
+const ARRIVAL_COOKIE_NAME = 'dehub_aff_at';
+// Server and browser clocks can disagree a little.
+const CLOCK_GRACE_MS = 10 * 60_000;
+// Invites captured before the arrival time was saved: only an account made in
+// the last two days can be the one the link brought in.
+const UNKNOWN_ARRIVAL_WINDOW_MS = 48 * 3600_000;
 const VALID = /^[A-Za-z0-9_-]{3,40}$/;
 
 const setCookie = (value: string) => {
@@ -29,6 +37,14 @@ const readTouch = (): { code: string; liveArrival: number | null } | null => {
     if (timestamp === undefined) return { code, liveArrival: null };
     const liveArrival = Number(timestamp);
     return Number.isSafeInteger(liveArrival) && liveArrival > 0 ? { code, liveArrival } : null;
+  } catch { return null; }
+};
+
+const readArrival = (): number | null => {
+  try {
+    const row = document.cookie.split('; ').find(value => value.startsWith(`${ARRIVAL_COOKIE_NAME}=`));
+    const at = Number(row?.slice(ARRIVAL_COOKIE_NAME.length + 1));
+    return Number.isSafeInteger(at) && at > 0 ? at : null;
   } catch { return null; }
 };
 
@@ -123,12 +139,20 @@ export const getAffiliateRef = (): string | null => {
   return touch?.liveArrival === null ? touch.code : null;
 };
 
-/** A live visitor only becomes a referral if their account was created after arrival. */
-export const getEligibleAffiliateRef = (accountCreatedAt?: string | null): string | null => {
+/**
+ * Only a new account counts as a referral: it has to be created after the
+ * link first landed. Someone who already had an account and clicks a link is
+ * a visitor, not a join.
+ */
+export const getEligibleAffiliateRef = (accountCreatedAt?: string | null, now = Date.now()): string | null => {
   const touch = readTouch();
   if (!touch) return null;
-  if (touch.liveArrival !== null && !(Date.parse(accountCreatedAt ?? '') > touch.liveArrival)) return null;
-  return touch.code;
+  const created = Date.parse(accountCreatedAt ?? '');
+  if (!Number.isFinite(created)) return null;
+  if (touch.liveArrival !== null) return created > touch.liveArrival ? touch.code : null;
+  const arrival = readArrival();
+  if (arrival !== null) return created > arrival - CLOCK_GRACE_MS ? touch.code : null;
+  return now - created < UNKNOWN_ARRIVAL_WINDOW_MS ? touch.code : null;
 };
 
 export const getAffiliateSubRef = (): string | null => {
@@ -172,6 +196,11 @@ export const setAffiliateRef = (code: string, subId?: string | null) => {
   if (!VALID.test(upper)) return;
   if (readTouch()) return;
   setCookie(upper);
+  try {
+    const expires = new Date(Date.now() + COOKIE_DAYS * 86400_000).toUTCString();
+    const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `${ARRIVAL_COOKIE_NAME}=${Date.now()}; expires=${expires}; path=/; SameSite=Lax${secure}`;
+  } catch { /* the 48 hour window still applies without it */ }
   try {
     const sub = normalizeSubReferral(subId);
     const expires = new Date(Date.now() + COOKIE_DAYS * 86400_000).toUTCString();
