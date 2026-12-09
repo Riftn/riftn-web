@@ -2989,6 +2989,37 @@ export const blogPostsMetadata: BlogPost[] = [
 // arrays at runtime in blogUtils.ts — metadata-only logic, no third copy here.
 export const newPostsMetadata: BlogPost[] = [
   {
+    "id": "most-active-crypto-projects-github-december-2026",
+    "slug": "most-active-crypto-projects-github-december-2026",
+    "title": "Most Active Crypto Projects on GitHub: December 2026 Update",
+    "excerpt": "We re-ran our crypto GitHub leaderboard for 10 September to 9 December 2026. ElizaOS still leads, Arbitrum and Aleo jumped, Bitcoin projects barely use AI, and Riftn climbed from #10 to #7.",
+    "content": "",
+    "bannerImage": "/media/most-active-crypto-projects-github-december-2026-banner-r2.jpg",
+    "bannerImageAlt": "Most active in crypto: the December 2026 update of the crypto GitHub activity leaderboard, by Riftn",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-09T18:00:00.000Z",
+    "updatedAt": "2026-12-09T18:00:00.000Z",
+    "tags": [
+      "crypto",
+      "GitHub activity",
+      "crypto developers",
+      "leaderboard",
+      "AI",
+      "Bitcoin",
+      "Ethereum",
+      "Solana",
+      "open source",
+      "Riftn"
+    ],
+    "readingTime": 12,
+    "featured": false,
+    "status": "published",
+    "seoTitle": "Most Active Crypto Projects on GitHub, December 2026 | Riftn",
+    "seoDescription": "December 2026 update of the top 100 crypto projects by GitHub activity: 163 projects, 90 days of commits, the biggest climbers and fallers, and how much code AI writes."
+  },
+  {
     "id": "most-secure-blockchains-2026",
     "slug": "most-secure-blockchains-2026",
     "title": "The Most Secure Blockchains in 2026, Ranked by Uptime, Attacks and Validator Count",
@@ -4338,32 +4369,35 @@ export const newPostsMetadata: BlogPost[] = [
 
 // getLatestPost() result — docs home hero.
 export const latestPostMetadata: BlogPost | undefined = {
-  "id": "most-secure-blockchains-2026",
-  "slug": "most-secure-blockchains-2026",
-  "title": "The Most Secure Blockchains in 2026, Ranked by Uptime, Attacks and Validator Count",
-  "excerpt": "Which blockchain is the most secure in 2026? We ranked 13 major chains on days without a halt, attack history, validator count, Nakamoto coefficient and the money staked to defend them.",
+  "id": "most-active-crypto-projects-github-december-2026",
+  "slug": "most-active-crypto-projects-github-december-2026",
+  "title": "Most Active Crypto Projects on GitHub: December 2026 Update",
+  "excerpt": "We re-ran our crypto GitHub leaderboard for 10 September to 9 December 2026. ElizaOS still leads, Arbitrum and Aleo jumped, Bitcoin projects barely use AI, and Riftn climbed from #10 to #7.",
   "content": "",
-  "bannerImage": "/media/most-secure-blockchains-2026-banner-r2.jpg",
-  "bannerImageAlt": "The most secure blockchains in 2026, ranked by uptime, attacks and validator count",
+  "bannerImage": "/media/most-active-crypto-projects-github-december-2026-banner-r2.jpg",
+  "bannerImageAlt": "Most active in crypto: the December 2026 update of the crypto GitHub activity leaderboard, by Riftn",
   "author": {
     "name": "Mal Jan"
   },
-  "publishedAt": "2026-12-09T00:00:00.000Z",
-  "updatedAt": "2026-12-09T00:00:00.000Z",
+  "publishedAt": "2026-12-09T18:00:00.000Z",
+  "updatedAt": "2026-12-09T18:00:00.000Z",
   "tags": [
-    "Blockchain",
-    "Security",
-    "Ethereum",
+    "crypto",
+    "GitHub activity",
+    "crypto developers",
+    "leaderboard",
+    "AI",
     "Bitcoin",
+    "Ethereum",
     "Solana",
-    "Decentralization",
-    "Crypto"
+    "open source",
+    "Riftn"
   ],
-  "readingTime": 9,
+  "readingTime": 12,
   "featured": false,
   "status": "published",
-  "seoTitle": "Most Secure Blockchains 2026: Ranked by Uptime and Validators",
-  "seoDescription": "The most secure blockchain in 2026? We ranked 13 chains on days without a halt, attack history, validators, Nakamoto coefficient and value staked. Ethereum leads."
+  "seoTitle": "Most Active Crypto Projects on GitHub, December 2026 | Riftn",
+  "seoDescription": "December 2026 update of the top 100 crypto projects by GitHub activity: 163 projects, 90 days of commits, the biggest climbers and fallers, and how much code AI writes."
 };
 
 export const excludedTitles: string[] = [

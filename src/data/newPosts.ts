@@ -13,6 +13,7 @@ import { gifPacksPost } from './posts/gifPacksPost';
 import { whoOwnsYourPostsPost } from './posts/whoOwnsYourPostsPost';
 import { socialMediaProtocolPost } from './posts/socialMediaProtocolPost';
 import { githubTrendingDecember2026Post } from './posts/githubTrendingDecember2026Post';
+import { mostActiveCryptoDecember2026Post } from './posts/mostActiveCryptoDecember2026Post';
 import { watchFreeLiveTvOnlinePost } from './posts/watchFreeLiveTvOnlinePost';
 import { bestFreeBrowserGamesPost } from './posts/bestFreeBrowserGamesPost';
 import { tokenListingExplainerPost } from './posts/tokenListingExplainerPost';
@@ -1442,6 +1443,7 @@ const bnbPoolUpdatePost: BlogPostType = {
 };
 
 export const newPosts: BlogPostType[] = [
+  mostActiveCryptoDecember2026Post,
   mostSecureBlockchainsPost,
   gifPacksPost,
   whoOwnsYourPostsPost,
