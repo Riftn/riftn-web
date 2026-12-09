@@ -3016,7 +3016,7 @@ function PostInfoTabsGallery() {
           ]}
         />
       ) : null}
-      <PostStatsPanel tokenId="777" views={2410} part={tab} range={range === '24h' && tab !== 'reach' ? '7' : range} />
+      <PostStatsPanel tokenId="777" views={2410} post={{ title: 'Golden hour kickflips at the old pier', imageUrl: '/og/build.jpg' }} part={tab} range={range === '24h' && tab !== 'reach' ? '7' : range} />
     </div>
   );
 }

@@ -117,13 +117,64 @@ function RangeSummary({ daily, postedAt, range, part }: { daily: NonNullable<Pos
   );
 }
 
+/** Total time like "42h 10m", "12m" or "40s". */
+function fmtTotalTime(seconds: number): string {
+  const s = Math.max(0, Math.round(seconds || 0));
+  if (s < 60) return `${s}s`;
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return h ? `${h}h ${m}m` : `${m}m`;
+}
+
+/**
+ * Overview's top card: the post itself and the six numbers a creator wants
+ * first, so nobody has to open other tabs to know how it did.
+ */
+function AtAGlance({ data, views, post }: { data: PostStats; views?: number; post?: { title?: string | null; imageUrl?: string | null } }) {
+  const { t, i18n } = useTranslation();
+  const { reach, engagement, followers, money, usual } = data;
+  const reactors = engagement.likers ?? engagement.likes;
+  const rate = reach.people > 0 ? ((reactors + engagement.comments) / reach.people) * 100 : 0;
+  const earned = (money.tips || 0) + (money.ppvRevenue || 0);
+  return (
+    <StatsSection title={t('postStats.atAGlance', 'At a glance')}>
+      <div className="flex items-center gap-3 mb-3 min-w-0">
+        {post?.imageUrl ? (
+          <img src={post.imageUrl} alt="" className="w-14 h-14 rounded-lg object-cover shrink-0" />
+        ) : null}
+        <div className="min-w-0">
+          {post?.title ? <p className="text-sm font-semibold text-white line-clamp-2 leading-snug">{post.title}</p> : null}
+          <p className="text-xs text-white/60 mt-0.5">
+            {t('postStats.postedOn', { defaultValue: 'Posted {{date}}', date: formatPostDate(new Date(data.postedAt), i18n.language, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) })}
+          </p>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <StatTile label={t('postStats.totalViews', 'Total views')} value={fmt(Math.max(views ?? 0, reach.plays))} sub={<WeightedPeople people={reach.people} />} />
+        <StatTile label={t('postStats.uniqueReach', 'Unique reach')} value={fmt(reach.people)} sub={<VsUsual value={reach.people} usual={usual?.people} />} />
+        <StatTile
+          label={t('postStats.peopleReacted', 'People who reacted')}
+          value={fmt(reactors)}
+          sub={engagement.likers != null ? t('postStats.weightedLikes', { defaultValue: '{{n}} weighted likes', n: fmt(engagement.likes) }) : undefined}
+        />
+        <StatTile label={t('postStats.engagementRate', 'Engagement rate')} value={`${rate >= 10 ? Math.round(rate) : rate.toFixed(1)}%`} sub={t('postStats.engagementRateSub', 'reactions + comments ÷ reach')} />
+        <StatTile label={t('postStats.newFollowers', 'New followers')} value={`+${fmt(followers.gained)}`} sub={t('postStats.afterWatching', 'followed after seeing it')} />
+        <StatTile label={t('postInfo.comments')} value={fmt(engagement.comments)} sub={<VsUsual value={engagement.comments} usual={usual?.comments} />} />
+        <StatTile className="col-span-2" label={t('postStats.totalEarned', 'Total earned')} value={<TokenAmount amount={earned.toLocaleString()} coinClassName="h-4 w-4" />} sub={t('postStats.totalEarnedSub', 'tips + pay-per-view')} />
+      </div>
+    </StatsSection>
+  );
+}
+
 /** Plain words on what each number counts, so nothing reads as a mystery. */
-function HowCounted() {
+function HowCounted({ opens = false }: { opens?: boolean }) {
   const { t } = useTranslation();
   const rows = [
     t('postStats.howViews', 'Views: each signed-in person once, and each signed-out device once.'),
     t('postStats.howWeighted', 'Weighted: views and likes on the post count each person by their badge. No badge counts 1, Crab 2, up to Megalodon 14. People counts everyone once.'),
-    t('postStats.howPlays', 'Plays: every time it was opened or played, repeats included.'),
+    opens
+      ? t('postStats.howOpens', 'Post opens: every time it was opened, repeats included.')
+      : t('postStats.howPlays', 'Plays: every time it was opened or played, repeats included.'),
     t('postStats.howLikes', 'Likes and dislikes: what people have right now (an undo takes it away).'),
     t('postStats.howWatch', 'Watch time: counted since 31 Oct 2026, so older plays show no watch time.'),
     t('postStats.howTaps', 'Shares, link clicks and taps to your profile: counted when someone taps them.'),
@@ -143,8 +194,10 @@ function HowCounted() {
   );
 }
 
-export function PostStatsPanel({ tokenId, views, part = 'all', range = '30' }: {
+export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30' }: {
   tokenId: string;
+  /** Title and picture for the Overview's post preview. */
+  post?: { title?: string | null; imageUrl?: string | null };
   /** The post's view count, the same number its card shows. */
   views?: number;
   /** Which tab of Post Info this is drawn on; 'all' stacks every section. */
@@ -181,6 +234,7 @@ export function PostStatsPanel({ tokenId, views, part = 'all', range = '30' }: {
     }));
   }
   const likers = engagement.likers ?? null;
+  const playable = !!data.duration || ['video', 'audio', 'music', 'live'].includes(String(data.postType || ''));
   const likeBoost = likers != null ? Math.max(0, engagement.likes - likers) : 0;
   const viewBoost = Math.max(0, reach.badgeWeight || 0);
   const inOut = (v: { signedIn: number; signedOut: number }) =>
@@ -188,6 +242,8 @@ export function PostStatsPanel({ tokenId, views, part = 'all', range = '30' }: {
 
   return (
     <div className="space-y-6" data-post-stats-panel>
+      {part === 'overview' ? <AtAGlance data={data} views={views} post={post} /> : null}
+
       {part === 'earnings' && data.earnings ? (
         <EarningsDashboard earnings={data.earnings} range={range === '24h' ? '7' : range} people={reach.people} />
       ) : data.daily && (part === 'overview' || part === 'earnings') ? (
@@ -208,9 +264,9 @@ export function PostStatsPanel({ tokenId, views, part = 'all', range = '30' }: {
           )}
           <StatTile label={t('postStats.members', 'Members')} value={fmt(reach.signedIn)} sub={t('postStats.signedIn', 'signed in')} />
           <StatTile label={t('postStats.visitors', 'Signed out')} value={fmt(reach.signedOut)} sub={t('postStats.noAccount', 'no account')} />
-          <StatTile label={t('postStats.plays', 'Plays')} value={fmt(reach.plays)} sub={t('postStats.withRepeats', { defaultValue: '{{n}} repeats', n: fmt(reach.repeats) })} />
-          <StatTile label={t('postStats.playsMembers', 'Plays by members')} value={fmt(reach.playsSignedIn)} />
-          <StatTile label={t('postStats.playsVisitors', 'Plays signed out')} value={fmt(reach.playsSignedOut)} />
+          <StatTile label={playable ? t('postStats.plays', 'Plays') : t('postStats.opens', 'Post opens')} value={fmt(reach.plays)} sub={t('postStats.withRepeats', { defaultValue: '{{n}} repeats', n: fmt(reach.repeats) })} />
+          <StatTile label={playable ? t('postStats.playsMembers', 'Plays by members') : t('postStats.opensMembers', 'Opens by members')} value={fmt(reach.playsSignedIn)} />
+          <StatTile label={playable ? t('postStats.playsVisitors', 'Plays signed out') : t('postStats.opensVisitors', 'Opens signed out')} value={fmt(reach.playsSignedOut)} />
         </div>
       </StatsSection>
 
@@ -240,6 +296,7 @@ export function PostStatsPanel({ tokenId, views, part = 'all', range = '30' }: {
                   value={watch.biggestDropAt != null ? fmtDuration((watch.biggestDropAt / 100) * data.duration) : '–'}
                   sub={watch.biggestDropPct ? t('postStats.leave', { defaultValue: '{{pct}}% leave', pct: watch.biggestDropPct }) : undefined}
                 />
+                <StatTile className="col-span-3" label={t('postStats.totalWatch', 'Total watch time')} value={fmtTotalTime(watch.avgSeconds * watch.plays)} sub={t('postStats.totalWatchSub', { defaultValue: 'across {{n}} plays', n: fmt(watch.plays) })} />
               </div>
               <div className="bg-white/5 rounded-lg p-3">
                 <div className="text-xs text-white/60 mb-2">{t('postStats.stillWatching', 'Still watching')}</div>
@@ -384,7 +441,7 @@ export function PostStatsPanel({ tokenId, views, part = 'all', range = '30' }: {
         </StatsSection>
       ) : null}
 
-      {part === 'reach' ? <HowCounted /> : null}
+      {part === 'reach' ? <HowCounted opens={!playable} /> : null}
     </div>
   );
 }
