@@ -8,9 +8,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { formatPostDate } from '@/i18n/post-timestamp';
 import { Loader2 } from 'lucide-react';
-import { getBestTimes, type PostWatchSummary } from '@/lib/api/dehub/post-stats';
+import { getBestTimes, type PostStats, type PostWatchSummary } from '@/lib/api/dehub/post-stats';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { usePostStats } from './PostStatsSheet';
+import { TokenAmount } from '@/components/app/DhbAmount';
 import { BadgeBreakdown } from './BadgeBreakdown';
 import { AreaChart, ChartLegend, SplitBar, StatTile, StatsSection, VsUsual, fmt, fmtDuration } from './stats-parts';
 
@@ -43,14 +44,90 @@ function WatchRow({ label, s }: { label: string; s: PostWatchSummary | null }) {
   );
 }
 
-export function PostStatsPanel({ tokenId, views }: {
+export type StatsPart = 'all' | 'overview' | 'reach' | 'audience' | 'earnings';
+export type StatsRange = '7' | '30' | 'all';
+
+/** Last `range` days of a per-day series (the whole series for 'all'). */
+export function sliceRange(values: number[] | undefined, range: StatsRange): number[] {
+  const list = values ?? [];
+  return range === 'all' ? list : list.slice(-Number(range));
+}
+const sum = (list: number[]) => list.reduce((a, b) => a + (Number.isFinite(b) ? b : 0), 0);
+
+/** Views, likes and tips in the picked date range, with a per-day chart. */
+function RangeSummary({ daily, postedAt, range }: { daily: NonNullable<PostStats['daily']>; postedAt: string; range: StatsRange }) {
+  const { t } = useTranslation();
+  const signedIn = sliceRange(daily.signedIn, range);
+  const signedOut = sliceRange(daily.signedOut, range);
+  const views = sum(signedIn) + sum(signedOut);
+  const likes = sum(sliceRange(daily.likes, range));
+  const tips = sum(sliceRange(daily.tips, range));
+  const olderThanSeries = Date.now() - new Date(postedAt).getTime() > 90 * 86_400_000;
+  const title = range === 'all'
+    ? t('postStats.rangeTitleAll', 'Since it was posted')
+    : t('postStats.rangeTitleDays', { defaultValue: 'Last {{n}} days', n: range });
+  return (
+    <StatsSection title={title} aside={t('postStats.perDay', 'per day')}>
+      <div className="grid grid-cols-2 gap-2">
+        <StatTile label={t('postStats.rangeViewers', 'New viewers')} value={fmt(views)} />
+        <StatTile label={t('postInfo.likes')} value={fmt(likes)} />
+        <StatTile className="col-span-2" label={t('postStats.rangeTips', 'Tips')} value={<TokenAmount amount={tips.toLocaleString()} coinClassName="h-4 w-4" />} />
+      </div>
+      {views > 0 && signedIn.length > 1 ? (
+        <div className="mt-3">
+          <AreaChart series={[signedIn, signedOut]} height={80} label={title} />
+          <div className="mt-2">
+            <ChartLegend items={[{ label: t('postStats.members', 'Members') }, { label: t('postStats.visitors', 'Signed out'), faint: true }]} />
+          </div>
+        </div>
+      ) : (
+        <p className="text-xs text-white/50 mt-3">{t('postStats.rangeNoData', 'No new viewers in this range yet.')}</p>
+      )}
+      {range === 'all' && olderThanSeries ? (
+        <p className="text-[11px] text-white/40 mt-2">{t('postStats.range90Note', 'Per-day numbers cover the last 90 days.')}</p>
+      ) : null}
+    </StatsSection>
+  );
+}
+
+/** Plain words on what each number counts, so nothing reads as a mystery. */
+function HowCounted() {
+  const { t } = useTranslation();
+  const rows = [
+    t('postStats.howViews', 'Views: each signed-in person once, and each signed-out device once.'),
+    t('postStats.howPlays', 'Plays: every time it was opened or played, repeats included.'),
+    t('postStats.howLikes', 'Likes and dislikes: what people have right now (an undo takes it away).'),
+    t('postStats.howWatch', 'Watch time: counted since 31 Oct 2026, so older plays show no watch time.'),
+    t('postStats.howTaps', 'Shares, link clicks and taps to your profile: counted when someone taps them.'),
+    t('postStats.howTips', 'Tips: tokens people tipped on this post, exact amount.'),
+    t('postStats.howDays', 'Per-day numbers use UTC days.'),
+  ];
+  return (
+    <details className="bg-white/5 rounded-xl p-4 border border-white/10 group">
+      <summary className="text-sm font-medium text-white/60 cursor-pointer list-none flex items-center justify-between">
+        {t('postStats.howCounted', 'How each number is counted')}
+        <span className="text-white/40 group-open:rotate-180 transition-transform" aria-hidden>▾</span>
+      </summary>
+      <ul className="mt-3 flex flex-col gap-1.5 text-xs text-white/70 leading-relaxed">
+        {rows.map((r) => <li key={r}>{r}</li>)}
+      </ul>
+    </details>
+  );
+}
+
+export function PostStatsPanel({ tokenId, views, part = 'all', range = '30' }: {
   tokenId: string;
   /** The post's view count, the same number its card shows. */
   views?: number;
+  /** Which tab of Post Info this is drawn on; 'all' stacks every section. */
+  part?: StatsPart;
+  /** Date range for the per-day numbers. */
+  range?: StatsRange;
 }) {
+  const show = (...parts: StatsPart[]) => part === 'all' || parts.includes(part);
   const { t, i18n } = useTranslation();
   const { data, isLoading, isError } = usePostStats(tokenId);
-  const best = useQuery({ queryKey: ['post-stats-best-times'], queryFn: getBestTimes, staleTime: 10 * 60_000, retry: false });
+  const best = useQuery({ queryKey: ['post-stats-best-times'], queryFn: getBestTimes, staleTime: 10 * 60_000, retry: false, enabled: part === 'all' || part === 'audience' });
 
   if (isLoading) {
     return (
@@ -80,6 +157,12 @@ export function PostStatsPanel({ tokenId, views }: {
 
   return (
     <div className="space-y-6" data-post-stats-panel>
+      {data.daily && (part === 'overview' || part === 'earnings') ? (
+        <RangeSummary daily={data.daily} postedAt={data.postedAt} range={range} />
+      ) : null}
+
+      {show('reach') ? (
+      <>
       <StatsSection title={t('postStats.reach', 'Reach')}>
         <div className="grid grid-cols-3 gap-2">
           {/* Lead with the number the post's card shows, so the two never
@@ -144,7 +227,11 @@ export function PostStatsPanel({ tokenId, views }: {
           )}
         </StatsSection>
       ) : null}
+      </>
+      ) : null}
 
+      {show('overview') ? (
+      <>
       <StatsSection title={t('postStats.engagement', 'Engagement')}>
         <div className="grid grid-cols-3 gap-2">
           <StatTile label={t('postInfo.likes')} value={fmt(engagement.likes)} sub={<VsUsual value={engagement.likes} usual={usual?.likes} />} />
@@ -166,7 +253,11 @@ export function PostStatsPanel({ tokenId, views }: {
           </div>
         ) : null}
       </StatsSection>
+      </>
+      ) : null}
 
+      {show('audience') ? (
+      <>
       <StatsSection title={t('postStats.audience', 'Audience')}>
         <div className="flex flex-col gap-3">
           <StatTile label={t('postStats.newFollowers', 'New followers')} value={`+${fmt(followers.gained)}`} sub={t('postStats.afterWatching', 'followed after seeing it')} />
@@ -190,8 +281,10 @@ export function PostStatsPanel({ tokenId, views }: {
           ) : null}
         </div>
       </StatsSection>
+      </>
+      ) : null}
 
-      {money.topSupporters.length ? (
+      {show('earnings') && money.topSupporters.length ? (
         <StatsSection title={t('postStats.topSupporters', 'Top supporters')} aside={`${fmt(money.tips)} ${tokenLabel()}`}>
           <ul className="flex flex-col gap-2">
             {money.topSupporters.map((s) => {
@@ -209,7 +302,7 @@ export function PostStatsPanel({ tokenId, views }: {
         </StatsSection>
       ) : null}
 
-      {blocks ? (
+      {show('audience') && blocks ? (
         <StatsSection title={t('postStats.bestTime', 'When your people watch')} aside={t('postStats.last30', 'last 30 days')}>
           <div className="grid grid-cols-[28px_repeat(8,minmax(0,1fr))] gap-[3px] text-[9px] text-white/50 items-center">
             <span />
@@ -239,6 +332,8 @@ export function PostStatsPanel({ tokenId, views }: {
           ) : null}
         </StatsSection>
       ) : null}
+
+      {part === 'reach' ? <HowCounted /> : null}
     </div>
   );
 }
