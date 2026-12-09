@@ -21,7 +21,7 @@ The full October list is still online as [the top 100 crypto projects of 2026](/
 - **Developers (50 points):** unique human authors in the same window, merged when one person commits under several names or emails.
 - **Scale:** both halves use a log scale against the leader, so a project needs plenty of code and plenty of people to score high.
 - **ElizaOS:** its main branch restarted with a fresh history on 13 November. We counted that branch and the older develop-v3 branch together and removed duplicates, so its full 90 days count.
-- **Riftn:** Riftn publishes this list and uses the same formula. Its developer count adds the community members whose feature requests were filed or shipped on its public request board in the window, as in October. Riftn's entry below shows both numbers.
+- **Riftn:** Riftn publishes this list and uses the same formula. Its developer count adds its in-app builders/prompt engineers, the community members whose feature requests were filed or shipped on its public request board in the window, as in October. Riftn's entry below shows both numbers.
 
 GitHub activity measures building in public. It does not measure price, users or security, and some strong teams build in private. Nothing here is investment advice.
 
@@ -72,7 +72,7 @@ GitHub activity measures building in public. It does not measure price, users or
 
 ### #7 Riftn: 77/100
 
-- **Activity:** 7,539 commits, the third most of all 163 projects. 46 developers: 1 who commits on GitHub and 45 community members whose requests were filed or shipped on the request board.
+- **Activity:** 7,539 commits, the third most of all 163 projects. 46 developers: 1 on GitHub and 45 in-app builders/prompt engineers whose requests were filed or shipped on the request board.
 - **Change since October:** up from #10, 7 points higher. Commits rose from 5,525 and builders from 25.
 - **What it is:** a social media protocol where posts, tips and subscriptions run on chain and the community decides what gets built.
 - **Repos:** [Riftn/riftn-web](https://github.com/Riftn/riftn-web), [Riftn/riftn-mobile](https://github.com/Riftn/riftn-mobile) and the [request board](https://riftn.com/build)
@@ -112,7 +112,7 @@ Each line shows the December score, the October rank and the move since then, th
 4. **Ledger Live**: 81/100 (October #4, no change). Wallet. 7,659 commits, 81 developers.
 5. **Trezor**: 79/100 (October #6, +1). Wallet. 4,610 commits, 87 developers.
 6. **Solana**: 78/100 (October #5, -1). Blockchain. 2,530 commits, 112 developers.
-7. **Riftn**: 77/100 (October #10, +3). Social and messaging. 7,539 commits, 46 developers (1 on GitHub plus 45 request-board builders).
+7. **Riftn**: 77/100 (October #10, +3). Social and messaging. 7,539 commits, 46 developers (1 on GitHub and 45 in-app builders/prompt engineers).
 8. **Erigon**: 75/100 (October #12, +4). Ethereum client. 2,123 commits, 84 developers.
 9. **Foundry**: 75/100 (October #8, -1). Developer tools. 1,564 commits, 101 developers.
 10. **Nethermind**: 74/100 (October #9, -1). Ethereum client. 2,618 commits, 69 developers.
@@ -271,11 +271,11 @@ Three well-known names had no commits at all on the default branch of the public
 
 Riftn scores 77 out of 100, up from 70, and climbs from #10 to #7. Its web and mobile apps took 7,539 commits in 90 days, behind only ElizaOS and Ledger Live.
 
-The developer count is where Riftn differs from everyone else, so here are both numbers. One person commits to Riftn's GitHub. The other 45 are community members who asked for something on the [request board](https://riftn.com/build) that was filed or shipped in the window. They describe the feature, it gets built with AI, and it ships. Between 10 September and 9 December the board took 1,377 requests and shipped 1,325 of them, and 791 of those shipped in the first nine days of December.
+The developer count is where Riftn differs from everyone else, so here are both numbers. One person commits to Riftn's GitHub. The other 45 are in-app builders/prompt engineers: community members who asked for something on the [request board](https://riftn.com/build) that was filed or shipped in the window. They describe the feature, it gets built with AI, and it ships. Between 10 September and 9 December the board took 1,377 requests and shipped 1,325 of them, and 791 of those shipped in the first nine days of December.
 
 Counted on GitHub alone, with 1 developer, Riftn would score 52 and rank #83. Counted the way we count builders, it ranks #7.
 
-> Disclosure: Riftn publishes this index. It uses the same formula as every other project, with its request-board builders counted as developers. The owner's own requests are not counted.
+> Disclosure: Riftn publishes this index. It uses the same formula as every other project, with its in-app builders/prompt engineers counted as developers. The owner's own requests are not counted.
 
 ## Frequently asked questions
 
@@ -297,7 +297,7 @@ Aleo climbed 28 places to #25, Zeus 27 places to #35, BTCPay Server 22 to #53, G
 
 ### Where does Riftn rank?
 
-#7, with 77 out of 100 from 7,539 commits and 46 developers: 1 on GitHub and 45 community members whose requests were filed or shipped on its public request board. On GitHub alone it would rank #83.
+#7, with 77 out of 100 from 7,539 commits and 46 developers: 1 on GitHub and 45 in-app builders/prompt engineers whose requests were filed or shipped on its public request board. On GitHub alone it would rank #83.
 
 ### How did you measure GitHub activity?
 
