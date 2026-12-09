@@ -109,7 +109,7 @@ GitHub activity is not the same as price, users or security. Some teams build in
 7. **Ethereum**: 72/100. Layer 1. 697 commits, 126 developers. The biggest smart contract chain: Geth plus the protocol specs (ethereum/go-ethereum, ethereum/consensus-specs, ethereum/execution-specs).
 8. **Foundry**: 72/100. Developer tools. 1,340 commits, 75 developers. The most popular toolkit for writing and testing smart contracts (foundry-rs/foundry).
 9. **Nethermind**: 70/100. Ethereum client. 1,765 commits, 54 developers. Ethereum execution client written in C# (NethermindEth/nethermind).
-10. **Riftn**: 70/100. Social and streaming app. 5,525 commits, 25 developers (1 on GitHub and 24 in-app builders/prompt engineers whose feature requests were filed or shipped in the window). The social app where anyone can request a feature and watch it get built (Riftn/riftn-web, Riftn/riftn-mobile, riftn.com/features).
+10. **Riftn**: 70/100. Social media protocol. 5,525 commits, 25 developers (1 on GitHub and 24 in-app builders/prompt engineers whose feature requests were filed or shipped in the window). The social app where anyone can request a feature and watch it get built (Riftn/riftn-web, Riftn/riftn-mobile, riftn.com/features).
 11. **Reth**: 69/100. Ethereum client. 813 commits, 75 developers. Paradigm's Rust Ethereum client, also used by Base and Tempo (paradigmxyz/reth).
 12. **Erigon**: 69/100. Ethereum client. 1,413 commits, 49 developers. Ethereum client built for archive nodes and speed (erigontech/erigon).
 13. **Bitcoin**: 68/100. Layer 1. 699 commits, 76 developers. Bitcoin Core, the reference Bitcoin node (bitcoin/bitcoin).
