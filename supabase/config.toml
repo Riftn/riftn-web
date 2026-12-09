@@ -132,6 +132,8 @@ project_id = "aigxuutjaqsywioxjefr"
     verify_jwt = false
   [functions.dehub-mcp]
     verify_jwt = false
+  [functions.official-crosspost-relay]
+    verify_jwt = false
   [functions.dm-upload-media]
     verify_jwt = false
   # Auth is the DeHub token in x-dehub-token, verified by requireDeHubAuth.
