@@ -379,8 +379,8 @@ export default function PostInfoPage() {
   const dislikes = nftInfo.totalVotes?.against ?? nftInfo.dislike_count ?? feedCounts.dislikes ?? 0;
   const views = resolveViewCount(nftInfo);
   const comments = nftInfo.commentCount ?? nftInfo.comment_count ?? 0;
-  const totalTips = nftInfo.minterUser?.receivedTips ?? 0;
   const likeRatio = likes + dislikes > 0 ? Math.round((likes / (likes + dislikes)) * 100) : 100;
+  const showStatsPanel = isOwner && !!postId;
   
   // Get creator info
   const creatorName = nftInfo.minterDisplayName || nftInfo.mintername || truncateAddress(nftInfo.minter);
@@ -414,7 +414,7 @@ export default function PostInfoPage() {
       
       <div>
         <div className="p-4 space-y-6">
-          {isOwner && postId ? (
+          {showStatsPanel ? (
             <Suspense fallback={null}>
               <PostStatsPanel tokenId={postId} views={views} />
             </Suspense>
@@ -742,10 +742,14 @@ export default function PostInfoPage() {
           </>
           )}
 
-          {/* Engagement Stats */}
+          {/* Engagement Stats. The owner's stats panel above already has the full
+              Engagement block (likes, dislikes, comments, like ratio) and views sit
+              under Reach, so the owner only gets the tips here. */}
           <section className="bg-white/5 rounded-xl p-4 border border-white/10">
-            <h2 className="text-sm font-medium text-white/60 mb-3">{t('postInfo.engagement')}</h2>
+            <h2 className="text-sm font-medium text-white/60 mb-3">{showStatsPanel ? t('tip.railTitle') : t('postInfo.engagement')}</h2>
             <div className="grid grid-cols-2 gap-3">
+              {!showStatsPanel && (
+                <>
               {/* Like/Dislike Ratio */}
               <div className="col-span-2 bg-white/5 rounded-lg p-3">
                 <div className="flex items-center justify-between mb-2">
@@ -795,6 +799,8 @@ export default function PostInfoPage() {
                   <p className="text-xs text-white/60">{t('postInfo.comments')}</p>
                 </div>
               </div>
+                </>
+              )}
 
               {/* Tips on this Post */}
               <div className="col-span-2 bg-white/5 rounded-lg p-3 flex items-center gap-3">
@@ -802,15 +808,6 @@ export default function PostInfoPage() {
                 <div>
                   <p className="text-lg font-bold text-white">{postTipTotal.toLocaleString()}</p>
                   <p className="text-xs text-white/60">{t('postInfo.tipsOnPost')}</p>
-                </div>
-              </div>
-
-              {/* Total Tips */}
-              <div className="col-span-2 bg-white/5 rounded-lg p-3 flex items-center gap-3">
-                <img src={dehubCoin} alt={tokenLabel()} className="w-5 h-5" />
-                <div>
-                  <p className="text-lg font-bold text-white">{totalTips.toLocaleString()}</p>
-                  <p className="text-xs text-white/60">{t('postInfo.totalTipsCreator')}</p>
                 </div>
               </div>
             </div>

@@ -1,4 +1,4 @@
-export const FEATURE_PROMPT_MAX_LENGTH = 10_000;
+export const FEATURE_PROMPT_MAX_LENGTH = 50_000;
 
 /** Let explicit board commands reach the assistant even when they mention media generation. */
 export function isRequestBoardCommand(text: string): boolean {

@@ -27,7 +27,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { ASSISTANT_MENTION, isAssistantAddress } from '@/lib/assistant';
 
 /** Build threads hold long write-ups, so a reply can run well past a post comment. */
-const FEATURE_COMMENT_MAX_LENGTH = 5000;
+const FEATURE_COMMENT_MAX_LENGTH = 20_000;
 /** Screenshots one reply can carry (the extras follow as replies under it). */
 const FEATURE_COMMENT_MAX_IMAGES = 6;
 
