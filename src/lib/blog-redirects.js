@@ -144,6 +144,9 @@ export const RETIRED_GUIDES = {
 export const CONSOLIDATED_GUIDES = {
   'best-decentralized-social-media': 'best-decentralised-social-media-platforms-2026',
   'best-web3-social-media-dapps': 'best-decentralised-social-media-platforms-2026',
+  // Monthly commit rankings renamed to their edition month on launch day.
+  'open-source-projects-most-github-commits-2026': 'open-source-projects-most-github-commits-december-2026',
+  'blockchains-most-github-commits-2026': 'blockchains-most-github-commits-december-2026',
 };
 
 /**

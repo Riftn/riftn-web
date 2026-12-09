@@ -1,5 +1,5 @@
 {
-  "version": "d4dec5faa5c4389c",
+  "version": "bde49bdb667c7c45",
   "routes": {
     "/": [
       "ar",
@@ -812,7 +812,7 @@
       "nl",
       "tr"
     ],
-    "/guides/blockchains-most-github-commits-2026": [
+    "/guides/blockchains-most-github-commits-december-2026": [
       "ar",
       "es",
       "fr",
@@ -1491,7 +1491,7 @@
       "nl",
       "tr"
     ],
-    "/guides/open-source-projects-most-github-commits-2026": [
+    "/guides/open-source-projects-most-github-commits-december-2026": [
       "ar",
       "es",
       "fr",

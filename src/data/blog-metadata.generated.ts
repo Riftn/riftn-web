@@ -2989,12 +2989,12 @@ export const blogPostsMetadata: BlogPost[] = [
 // arrays at runtime in blogUtils.ts — metadata-only logic, no third copy here.
 export const newPostsMetadata: BlogPost[] = [
   {
-    "id": "blockchains-most-github-commits-2026",
-    "slug": "blockchains-most-github-commits-2026",
-    "title": "Blockchains With the Most GitHub Commits in 2026",
+    "id": "blockchains-most-github-commits-december-2026",
+    "slug": "blockchains-most-github-commits-december-2026",
+    "title": "Blockchains With the Most GitHub Commits: December 2026",
     "excerpt": "We ranked 67 blockchain projects by their GitHub commits from 10 September to 9 December 2026. Solana beats Arbitrum by a single commit, Ethereum's code lives in ten client teams, and Bitcoin still writes its code by hand.",
     "content": "",
-    "bannerImage": "/media/blockchains-most-github-commits-2026-banner-r2.jpg",
+    "bannerImage": "/media/blockchains-most-github-commits-december-2026-banner-r2.jpg",
     "bannerImageAlt": "Most commits on chain: 67 blockchain projects ranked by GitHub commits from September to December 2026, by Riftn",
     "author": {
       "name": "Mal Jan"
@@ -3016,16 +3016,16 @@ export const newPostsMetadata: BlogPost[] = [
     "readingTime": 9,
     "featured": false,
     "status": "published",
-    "seoTitle": "Blockchains With the Most GitHub Commits (2026) | Riftn",
+    "seoTitle": "Blockchains With the Most GitHub Commits, December 2026 | Riftn",
     "seoDescription": "67 blockchain projects ranked by GitHub commits from 10 September to 9 December 2026. Solana leads Arbitrum by one commit. Full list, Ethereum's clients, AI use."
   },
   {
-    "id": "open-source-projects-most-github-commits-2026",
-    "slug": "open-source-projects-most-github-commits-2026",
-    "title": "Open Source Projects With the Most GitHub Commits in 2026",
+    "id": "open-source-projects-most-github-commits-december-2026",
+    "slug": "open-source-projects-most-github-commits-december-2026",
+    "title": "Open Source Projects With the Most GitHub Commits: December 2026",
     "excerpt": "We counted every commit from 10 September to 9 December 2026 across 301 open source projects, crypto and non-crypto. Chromium leads with 53,950, robots out-commit humans at Homebrew, and Riftn ranks #21.",
     "content": "",
-    "bannerImage": "/media/open-source-projects-most-github-commits-2026-banner-r2.jpg",
+    "bannerImage": "/media/open-source-projects-most-github-commits-december-2026-banner-r2.jpg",
     "bannerImageAlt": "Most commits in open source: 301 projects ranked by GitHub commits from September to December 2026, by Riftn",
     "author": {
       "name": "Mal Jan"
@@ -3047,7 +3047,7 @@ export const newPostsMetadata: BlogPost[] = [
     "readingTime": 10,
     "featured": false,
     "status": "published",
-    "seoTitle": "Open Source Projects With the Most GitHub Commits (2026) | Riftn",
+    "seoTitle": "Most GitHub Commits in Open Source, December 2026 | Riftn",
     "seoDescription": "90 days of GitHub commits across 301 open source projects, crypto and non-crypto. Chromium leads with 53,950. Full top 100, bots removed, and where Riftn ranks."
   },
   {
@@ -4431,12 +4431,12 @@ export const newPostsMetadata: BlogPost[] = [
 
 // getLatestPost() result — docs home hero.
 export const latestPostMetadata: BlogPost | undefined = {
-  "id": "blockchains-most-github-commits-2026",
-  "slug": "blockchains-most-github-commits-2026",
-  "title": "Blockchains With the Most GitHub Commits in 2026",
+  "id": "blockchains-most-github-commits-december-2026",
+  "slug": "blockchains-most-github-commits-december-2026",
+  "title": "Blockchains With the Most GitHub Commits: December 2026",
   "excerpt": "We ranked 67 blockchain projects by their GitHub commits from 10 September to 9 December 2026. Solana beats Arbitrum by a single commit, Ethereum's code lives in ten client teams, and Bitcoin still writes its code by hand.",
   "content": "",
-  "bannerImage": "/media/blockchains-most-github-commits-2026-banner-r2.jpg",
+  "bannerImage": "/media/blockchains-most-github-commits-december-2026-banner-r2.jpg",
   "bannerImageAlt": "Most commits on chain: 67 blockchain projects ranked by GitHub commits from September to December 2026, by Riftn",
   "author": {
     "name": "Mal Jan"
@@ -4458,7 +4458,7 @@ export const latestPostMetadata: BlogPost | undefined = {
   "readingTime": 9,
   "featured": false,
   "status": "published",
-  "seoTitle": "Blockchains With the Most GitHub Commits (2026) | Riftn",
+  "seoTitle": "Blockchains With the Most GitHub Commits, December 2026 | Riftn",
   "seoDescription": "67 blockchain projects ranked by GitHub commits from 10 September to 9 December 2026. Solana leads Arbitrum by one commit. Full list, Ethereum's clients, AI use."
 };
 
