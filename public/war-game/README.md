@@ -20,7 +20,7 @@ meeting, keeps roughly 1.6 MB of game code out of the app's entry bundle
 (it is fetched only when a player actually deploys), and leaves the upstream
 repo as the single source of truth for the code itself.
 
-## The three local changes
+## The four local changes
 
 ### 1. `patches/01-host-exit.patch` — a Leave Game button
 
@@ -98,6 +98,32 @@ read directly, so a rename upstream is silent.
 The stick, the drag surface and the buttons themselves are shared with the
 jungle game and live in `public/arcade-touch/touch-controls.js`, outside this
 directory so that a re-vendor cannot delete them.
+
+### 4. `patches/02-online-play.patch` — matches against other people
+
+Adds `src/net/` (a `NetSystem` plus its HUD) and a few small hooks in the AI,
+engine and menu. With `?mp=1&seed=N` on the URL the game skips its own patrols,
+bakes the level from the room's seed so every player stands in the same map,
+and plays a free for all against the other people in the room.
+
+The frame still has an opaque origin and no network of its own. The host page
+owns the signed-in connection to the match server (`src/lib/arena/arena-session.ts`)
+and carries a short allow-list of messages each way over `postMessage`:
+`{ source: 'war-game', type: 'net', ev, data }` out of the game and
+`{ source: 'war-host', type: 'net', ev, data }` into it. The player's session
+token never enters the frame.
+
+- Each player simulates themselves and reports position 15 times a second.
+  Other players are drawn as the engine's own soldier bodies with the brain
+  switched off, shown 120 ms in the past so movement is smooth.
+- The shooter's game decides what it hit; the server owns health, deaths,
+  respawns, score and the match clock, and limits how fast anyone can fire.
+- Alone in a room, the game fills it with computer squads as a warm-up and
+  clears them the moment a second player is ready.
+- `?title=` sets the name on the pause menu, so it follows the arcade listing.
+- Tab now holds the scoreboard, so it no longer swaps weapons (1 and 2 do).
+
+Without `mp=1` nothing in this patch runs and the game plays as before.
 
 ## Rebuilding after an upstream change
 

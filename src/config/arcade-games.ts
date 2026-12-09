@@ -132,6 +132,12 @@ export interface ArcadeGame {
    */
   hasOwnBootScreen?: boolean;
   /**
+   * The game can be played against other signed-in people. The host then shows
+   * a lobby first and carries the room's messages to the frame: see
+   * lib/arena/arena-session.
+   */
+  online?: boolean;
+  /**
    * How to play, one short line each. Shown under the boot readout, which is
    * the one moment a player is waiting with nothing to do, and mirrored in the
    * game's crawler page (`src/test/arcade.test.ts` holds the two together).
@@ -579,6 +585,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     bootTauMs: 22000,
     readySource: 'war-game',
     exitSource: 'war-game',
+    online: true,
     allow: 'pointer-lock; fullscreen; gamepad; autoplay',
     checkCapability: () => requireHardwareWebgl(_translateCopy("copy.afb8a55cade5", { defaultValue: "The game" }), true),
   },

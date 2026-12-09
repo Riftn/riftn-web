@@ -30,7 +30,7 @@ import { lockBodyScroll } from '@/lib/body-scroll-lock';
 
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTrenchstarHost } from '@/lib/trenchstar-host';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, Loader2 } from "lucide-react";
 import Gamepad2 from "@/components/ui/cut-icons/arcade";
 
@@ -47,6 +47,8 @@ import { scheduleBackgroundResume, setBackgroundPaused } from '@/lib/background-
 import { ARCADE_SANDBOX, getArcadeGame } from '@/config/arcade-games';
 import { getAuthToken } from '@/lib/api/dehub';
 import { parsePresenceRequest } from '@/lib/map-presence';
+import { ArenaLobby } from '@/components/app/arcade/ArenaLobby';
+import { cleanRoomCode, useArenaSession, type ArenaChoice } from '@/lib/arena/arena-session';
 
 const MAP_PRESENCE_ENDPOINT = `${import.meta.env.VITE_SUPABASE_URL || 'https://aigxuutjaqsywioxjefr.supabase.co'}/functions/v1/map-presence`;
 
@@ -92,7 +94,7 @@ export default function ArcadeGamePage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const game = getArcadeGame(slug);
-  const { walletAddress, user } = useAuth();
+  const { walletAddress, user, openLoginModal } = useAuth();
   const wallet = walletAddress?.toLowerCase() ?? null;
   const frameRef = useRef<HTMLIFrameElement>(null);
 
@@ -164,14 +166,32 @@ export default function ArcadeGamePage() {
   // Resolved once per game. Re-running buildUrl on a render would change the
   // iframe's src and restart a boot that can take the better part of a minute.
   // Same for the preflight, which costs a throwaway GL context each call.
+  // Online play, for the one game that has it. The player picks a way in on
+  // the lobby; the frame is only mounted once that is settled, because the
+  // room's seed is part of the game's URL and changing a URL restarts the boot.
+  const [search] = useSearchParams();
+  const invitedTo = game?.online ? cleanRoomCode(search.get('room')) : null;
+  const [arenaChoice, setArenaChoice] = useState<ArenaChoice | null>(null);
+  const [solo, setSolo] = useState(false);
+  const [entered, setEntered] = useState(false);
+  const arena = useArenaSession(frameRef, game?.online ? arenaChoice : null);
+  // A private room its host just made waits on the invite panel; every other
+  // way in goes straight to the game.
+  const hostingRoom = arenaChoice?.mode === 'private' && !arenaChoice.code && !invitedTo;
+  const inLobby = Boolean(game?.online) && !solo && !(arena.room && (entered || !hostingRoom));
+  const arenaSeed = arena.room?.seed ?? null;
+
   const gameUrl = useMemo(() => {
-    const raw=game?.buildUrl() ?? '';
+    const built=game?.buildUrl() ?? '';
+    // The game shows its own name on its pause menu; it is handed the listing's.
+    const raw=game?.online?`${built}${built.includes('?')?'&':'?'}title=${encodeURIComponent(game.title)}`:built;
+    if(game?.online&&arenaSeed!==null&&!solo)return `${raw}&mp=1&seed=${arenaSeed}`;
     if(game?.slug!=='trenchstar')return raw;
     const url=new URL(raw,window.location.origin);
     const params=new URLSearchParams(window.location.search);
     for(const key of ['room','symbol'])if(params.has(key))url.searchParams.set(key,params.get(key)!);
     return url.href;
-  }, [game]);
+  }, [game, arenaSeed, solo]);
   useTrenchstarHost(game?.slug==='trenchstar',frameRef);
   const cap = useMemo(() => game?.checkCapability() ?? { ok: true, reason: '', detail: '' }, [game]);
 
@@ -183,7 +203,7 @@ export default function ArcadeGamePage() {
   // screen counts as ready from the start for the same reason — the readout
   // it suppresses must not leave a timer ticking behind it either.
   const { pct, showBoot, dismiss } = useBootProgress(
-    ready || !cap.ok || Boolean(game?.hasOwnBootScreen),
+    ready || !cap.ok || Boolean(game?.hasOwnBootScreen) || inLobby,
     game?.bootTauMs ?? 10000,
   );
 
@@ -304,7 +324,7 @@ export default function ArcadeGamePage() {
           applicationCategory: 'Game',
           gamePlatform: 'Web browser',
           operatingSystem: 'Any',
-          playMode: 'SinglePlayer',
+          playMode: game.online ? 'MultiPlayer' : 'SinglePlayer',
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
         }}
       />
@@ -315,6 +335,22 @@ export default function ArcadeGamePage() {
           <p className="text-lg font-semibold text-white">{_copy("copy.956273c1f906", { defaultValue: "Cannot play " })}{game.title}</p>
           <p className="max-w-md text-xs leading-relaxed text-zinc-400">{cap.detail}</p>
         </div>
+      ) : inLobby ? (
+        <ArenaLobby
+          slug={game.slug}
+          title={game.title}
+          art={game.art}
+          signedIn={Boolean(wallet)}
+          invitedTo={invitedTo}
+          choice={arenaChoice}
+          status={arena.status}
+          error={arena.error}
+          room={arena.room}
+          onChoose={setArenaChoice}
+          onSolo={() => { setArenaChoice(null); setSolo(true); }}
+          onEnter={() => setEntered(true)}
+          onSignIn={() => openLoginModal({ path: `/arcade/${game.slug}${invitedTo ? `?room=${invitedTo}` : ''}` })}
+        />
       ) : (
         <iframe
           ref={frameRef}
@@ -354,7 +390,7 @@ export default function ArcadeGamePage() {
           pointer-events-none throughout, so it never swallows input the game
           should be getting, and the explicit dismiss is there for the case
           where a game is already playable behind it. */}
-      {cap.ok && showBoot && !game.hasOwnBootScreen ? (
+      {cap.ok && showBoot && !game.hasOwnBootScreen && !inLobby ? (
         <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-black/85">
           <p className="text-sm font-semibold text-white">{game.title}</p>
           <div
