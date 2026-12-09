@@ -74,6 +74,7 @@ export function SettingsRow({
   return (
     <Component
       data-setting-anchor={anchor}
+      data-settings-row=""
       type={interactive ? 'button' : undefined}
       onClick={onClick}
       disabled={interactive ? disabled : undefined}
@@ -103,9 +104,9 @@ export function SettingsRow({
         ) : null}
       </span>
       {action ? (
-        <span className={cn(
+        <span data-settings-action="" className={cn(
           'flex min-h-5 items-center justify-end self-center',
-          wrapAction ? 'ms-auto min-w-0 max-w-full' : 'ml-2 shrink-0',
+          wrapAction ? 'ms-auto min-w-0 max-w-full' : 'ms-2 shrink-0',
         )}>
           {action}
         </span>

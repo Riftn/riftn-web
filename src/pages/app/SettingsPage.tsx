@@ -1470,7 +1470,7 @@ function SupportSettings() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3 mb-6">
+      <div data-settings-row="" className="flex items-center gap-3 mb-6">
         <LifeBuoy className="w-5 h-5 text-zinc-400" />
         <h2 className="text-lg font-semibold text-white">{t('settings.support', 'Support')}</h2>
       </div>
@@ -1621,7 +1621,7 @@ function NotificationSettings() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3 mb-6">
+      <div data-settings-row="" className="flex items-center gap-3 mb-6">
         <Bell className="w-5 h-5 text-zinc-400" />
         <h2 className="text-lg font-semibold text-white">{t('settings.notificationSettings')}</h2>
       </div>
@@ -2060,7 +2060,7 @@ function PrivacySettings() {
   
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3 mb-6">
+      <div data-settings-row="" className="flex items-center gap-3 mb-6">
         <Shield className="w-5 h-5 text-zinc-400" />
         <h2 className="text-lg font-semibold text-white">{t('settings.privacySecurity')}</h2>
       </div>
@@ -2881,7 +2881,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
   const { defaultProfileTab, defaultProfileView, readerProfileView, updateSettings, isUpdating, isLoading } = usePrivacySettings();
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3 mb-6">
+      <div data-settings-row="" className="flex items-center gap-3 mb-6">
         <Palette className="w-5 h-5 text-zinc-400" />
         <h2 className="text-lg font-semibold text-white">{t('settings.appearance')}</h2>
       </div>
@@ -3148,7 +3148,7 @@ function ContentSettings() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3 mb-6">
+      <div data-settings-row="" className="flex items-center gap-3 mb-6">
         <Eye className="w-5 h-5 text-zinc-400" />
         <h2 className="text-lg font-semibold text-white">{t('settings.contentPreferences')}</h2>
       </div>
@@ -3949,7 +3949,7 @@ function AssetsSettings() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3 mb-6">
+      <div data-settings-row="" className="flex items-center gap-3 mb-6">
         <Wallet className="w-5 h-5 text-zinc-400" />
         <h2 className="text-lg font-semibold text-white">{t('settings.assets')}</h2>
       </div>
@@ -4162,7 +4162,7 @@ function MessagesSettings() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3 mb-6">
+      <div data-settings-row="" className="flex items-center gap-3 mb-6">
         <MessageSquare className="w-5 h-5 text-zinc-400" />
         <h2 className="text-lg font-semibold text-white">{t('settings.messageSettings')}</h2>
       </div>
