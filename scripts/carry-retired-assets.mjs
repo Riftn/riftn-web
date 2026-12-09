@@ -34,7 +34,10 @@ import path from 'node:path';
 const LIVE = (process.argv[2] || '').replace(/\/+$/, '');
 const DIST = path.resolve(process.argv[3] || 'dist');
 const MANIFEST = 'deploy-assets.json';
-const RETAIN_HOURS = Number(process.env.RETAIN_HOURS || 72);
+// Every carried file is one request to the live Worker on each deploy (and
+// there are several deploys an hour), so keep this short: a tab older than
+// this just reloads onto the new version on its next page change.
+const RETAIN_HOURS = Number(process.env.RETAIN_HOURS || 24);
 /** Cloudflare's limit is 20,000 files per Worker version on the free plan. */
 const MAX_TOTAL_FILES = Number(process.env.MAX_TOTAL_FILES || 19_000);
 const MAX_CARRIED_BYTES = Number(process.env.MAX_CARRIED_BYTES || 1_500_000_000);
