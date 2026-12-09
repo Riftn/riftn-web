@@ -5,7 +5,7 @@
  * dehub.io.
  */
 import { describe, expect, it } from 'vitest';
-import worker from '../../CLOUDFLARE_WORKER_SEO.js';
+import worker, { oldAddressSitemapXml, postSitemapXml } from '../../CLOUDFLARE_WORKER_SEO.js';
 
 const hit = async (url: string, headers: Record<string, string> = {}, method = 'GET') => {
   // Paths that are not redirected fall through to asset and upstream
@@ -64,6 +64,48 @@ describe('dehub.io forwards to riftn.com', () => {
   it('folds www into the apex on both domains', async () => {
     expect(await hit('https://www.riftn.com/mal?x=1')).toEqual({ status: 301, to: 'https://riftn.com/mal?x=1' });
     expect(await hit('https://www.dehub.io/mal')).toEqual({ status: 301, to: 'https://riftn.com/mal' });
+  });
+});
+
+describe('dehub.io sitemaps list the old addresses', () => {
+  const googlebot = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
+
+  it('answers sitemap files on dehub.io instead of forwarding them', async () => {
+    for (const path of ['/sitemap.xml', '/sitemap-static.xml', '/sitemap-posts-1.xml', '/sitemap-profiles-2.xml', '/sitemap-bounties.xml']) {
+      expect((await hit(`https://dehub.io${path}`, { 'User-Agent': googlebot })).status, path).not.toBe(301);
+    }
+    // Only sitemap files: a page that merely starts with the word still forwards.
+    expect(await hit('https://dehub.io/sitemap', { 'User-Agent': googlebot }))
+      .toEqual({ status: 301, to: 'https://riftn.com/sitemap' });
+  });
+
+  it('rewrites a riftn.com sitemap to the dehub.io addresses', () => {
+    const xml = oldAddressSitemapXml([
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+      '  <url>',
+      '    <loc>https://riftn.com/guides/x?hl=es</loc>',
+      '    <lastmod>2026-09-01</lastmod>',
+      '    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/guides/x"/>',
+      '    <image:image><image:loc>https://riftn.com/og/x.jpg</image:loc></image:image>',
+      '  </url>',
+      '  <url><loc>https://riftn.com</loc><lastmod>2026-12-01T10:00:00Z</lastmod></url>',
+      '</urlset>',
+    ].join('\n'));
+    expect(xml).toContain('<loc>https://dehub.io/guides/x?hl=es</loc>');
+    expect(xml).toContain('<loc>https://dehub.io</loc>');
+    // An old address last changed the day it started forwarding.
+    expect(xml).toContain('<lastmod>2026-11-03</lastmod>');
+    expect(xml).toContain('<lastmod>2026-12-01T10:00:00Z</lastmod>');
+    expect(xml).not.toContain('xhtml:link');
+    expect(xml).toContain('<image:loc>https://riftn.com/og/x.jpg</image:loc>');
+    expect(xml).not.toContain('<loc>https://riftn.com');
+  });
+
+  it('lists old posts by number, the address Google holds for them', () => {
+    const post = { tokenId: 2608, slug: 'second-drop', name: 'A long enough caption to clear the sitemap quality bar easily.', createdAt: '2026-09-01T00:00:00Z' };
+    expect(postSitemapXml([post])).toContain('<loc>https://riftn.com/app/post/second-drop</loc>');
+    expect(oldAddressSitemapXml(postSitemapXml([post], { byNumber: true })))
+      .toContain('<loc>https://dehub.io/app/post/2608</loc><lastmod>2026-11-03</lastmod>');
   });
 });
 
