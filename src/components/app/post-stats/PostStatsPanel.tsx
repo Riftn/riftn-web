@@ -13,6 +13,7 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import { usePostStats } from './PostStatsSheet';
 import { TokenAmount } from '@/components/app/DhbAmount';
 import { BadgeBreakdown } from './BadgeBreakdown';
+import { EarningsDashboard } from './EarningsDashboard';
 import { AreaChart, ChartLegend, SplitBar, StatTile, StatsSection, VsUsual, fmt, fmtDuration } from './stats-parts';
 
 const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
@@ -184,7 +185,9 @@ export function PostStatsPanel({ tokenId, views, part = 'all', range = '30' }: {
 
   return (
     <div className="space-y-6" data-post-stats-panel>
-      {data.daily && (part === 'overview' || part === 'earnings') ? (
+      {part === 'earnings' && data.earnings ? (
+        <EarningsDashboard earnings={data.earnings} range={range} people={reach.people} />
+      ) : data.daily && (part === 'overview' || part === 'earnings') ? (
         <RangeSummary daily={data.daily} postedAt={data.postedAt} range={range} part={part} />
       ) : null}
 

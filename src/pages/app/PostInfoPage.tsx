@@ -796,7 +796,8 @@ export default function PostInfoPage() {
           {/* Engagement Stats. The owner's stats panel above already has the full
               Engagement block (likes, dislikes, comments, like ratio) and views sit
               under Reach, so the owner only gets the tips here. */}
-          {onTab('earnings') && (
+          {/* The owner's Earnings tab already has tips in its money breakdown. */}
+          {onTab('earnings') && !showStatsPanel && (
           <section className="bg-white/5 rounded-xl p-4 border border-white/10">
             <h2 className="text-sm font-medium text-white/60 mb-3">{showStatsPanel ? t('postStats.tipsAllTime', 'Tips, all time') : t('postInfo.engagement')}</h2>
             <div className="grid grid-cols-2 gap-3">
