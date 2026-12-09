@@ -1,6 +1,6 @@
 import { formatMessageTime } from '@/i18n/date-locale';
 import { useCallback, useState } from 'react';
-import { CheckCircle2, Copy, CornerUpLeft, CornerUpRight, Download, Flag, Globe, Image as ImageIcon, Languages, Link2, MessageCircleDashed, MoreHorizontal, Pencil, Pin, PinOff, Search, ShieldBan, ShieldCheck, ThumbsDown, Trash2 } from 'lucide-react';
+import { Bookmark, CheckCircle2, Copy, CornerUpLeft, CornerUpRight, Download, Flag, Globe, Image as ImageIcon, Languages, Link2, MessageCircleDashed, MoreHorizontal, Pencil, Pin, PinOff, Search, ShieldBan, ShieldCheck, ThumbsDown, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { translateCopy } from '@/i18n/copy';
 import { copyMedia, type CopyMediaKind } from '@/lib/copy-media';
@@ -15,6 +15,7 @@ export const menuIcons = {
   link: <Link2 />,
   copyMedia: <ImageIcon />,
   forward: <CornerUpRight />,
+  save: <Bookmark />,
   unread: <MessageCircleDashed />,
   delete: <Trash2 />,
   select: <CheckCircle2 />,

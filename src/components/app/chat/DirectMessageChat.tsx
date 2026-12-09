@@ -614,6 +614,7 @@ const MessageBubble = memo(function MessageBubble({
   isEditing = false,
   onPin,
   onForward,
+  onSaveMessage,
   onMarkUnread,
   onReply,
   onCameraReply,
@@ -673,7 +674,9 @@ const MessageBubble = memo(function MessageBubble({
   isEditing?: boolean;
   onPin?: (messageId: string) => void;
   onForward?: (message: DmMessage) => void;
-  /** "Mark unread from here": the chat shows unread from this line on. */
+  /** "Save message": puts this line in Saved messages. */
+  onSaveMessage?: (message: DmMessage) => void;
+  /** "Mark unread from here"": the chat shows unread from this line on. */
   onMarkUnread?: (message: DmMessage) => void;
   onReply?: (message: DmMessage) => void;
   /** Answer a view-once / on-open photo you got with a photo or video (a reply to it). */
@@ -1079,6 +1082,11 @@ const MessageBubble = memo(function MessageBubble({
     if (onForward && !privatePhoto) {
       menuActions.push({ key: 'forward', icon: menuIcons.forward, label: L.forward, onSelect: () => onForward(message), hint: 'F' });
       holdActions.push({ key: 'forward', icon: menuIcons.forward, label: L.forward, onSelect: () => onForward(message) });
+    }
+    if (onSaveMessage && !privatePhoto && !message.isDeleted && !message.sendState && !message.destruct && /^[a-f0-9]{24}$/i.test(message._id)) {
+      const label = _copy('msgMenu.saveMessage', { defaultValue: 'Save message' });
+      menuActions.push({ key: 'save', icon: menuIcons.save, label, onSelect: () => onSaveMessage(message) });
+      holdActions.push({ key: 'save', icon: menuIcons.save, label, onSelect: () => onSaveMessage(message) });
     }
     if (onMarkUnread && !message.isDeleted && !message.sendState) {
       const label = _copy('msgMenu.markUnreadFromHere', { defaultValue: 'Mark unread from here' });
@@ -3077,6 +3085,12 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
   // (`new_<address>`, a bare address) has no id a link could name yet.
   const linkableChat = /^[A-Za-z0-9_-]{1,64}$/.test(resolvedConversationId || '')
     && !resolvedConversationId.startsWith('new_') && !/^0x[0-9a-f]{40}$/i.test(resolvedConversationId);
+  const handleSaveMessage = useCallback(async (m: DmMessage) => {
+    try {
+      await setSavedMessage(resolvedConversationId, m._id, true);
+      toast.success(_copy('dm.messageSaved', { defaultValue: 'Message saved' }));
+    } catch { toast.error(_copy('dm.saveFailed', { defaultValue: 'Could not save this message' })); }
+  }, [resolvedConversationId]);
   const handleCopyLink = useCallback((m: DmMessage) => {
     copyChatMessageLink({ kind: 'dm', conversationId: resolvedConversationId }, m._id);
   }, [resolvedConversationId]);
@@ -3607,6 +3621,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         isEditing={editingMessageId === message._id}
         onPin={canPinHere ? handlePinMessage : undefined}
         onForward={handleForward}
+        onSaveMessage={linkableChat ? handleSaveMessage : undefined}
         onMarkUnread={readChatId ? handleMarkUnreadFrom : undefined}
         onReply={handleReply}
         onCameraReply={handleCameraReply}
