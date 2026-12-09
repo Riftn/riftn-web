@@ -28,6 +28,7 @@ import { FEED_TABS } from '@/constants/app.constants';
 import { mapToShortVideo } from '@/lib/short-video';
 import { MusicSearchShelves, useMusicSearchShelves } from '@/components/app/feeds/MusicSearchShelves';
 import { profilePath } from '@/lib/profile-path';
+import { impressionRef } from '@/hooks/use-view-tracking';
 
 const ShortsViewer = lazy(() =>
   import('@/components/app/cards/ShortsViewer').then(m => ({ default: m.ShortsViewer })),
@@ -335,7 +336,7 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
       {layout === 'shorts' ? (
         <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
           {shorts.map((short, i) => (
-            <button key={short.id} type="button" data-media-tile data-media-scrim data-sr-tile style={tileDelay(i)} {...postTileMenuProps(() => (items[i] ? videoMenuTarget(mapToVideoItem(items[i], i)) : null))} onClick={() => setViewerIndex(i)} className="relative aspect-[9/16] min-w-0 overflow-hidden rounded-lg bg-white/[0.06] text-left">
+            <button key={short.id} ref={impressionRef(short.id)} type="button" data-media-tile data-media-scrim data-sr-tile style={tileDelay(i)} {...postTileMenuProps(() => (items[i] ? videoMenuTarget(mapToVideoItem(items[i], i)) : null))} onClick={() => setViewerIndex(i)} className="relative aspect-[9/16] min-w-0 overflow-hidden rounded-lg bg-white/[0.06] text-left">
               {short.thumbnail && <RevealImg src={short.thumbnail} />}
               <span className="absolute inset-0 bg-gradient-to-b from-transparent from-55% to-black/75" />
               <span className="absolute bottom-1.5 left-1.5 right-1.5 block truncate text-[10px] font-semibold text-white">@{short.creatorUsername || short.username}</span>
@@ -347,7 +348,7 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
           {items.map((item, i) => {
             const v = mapToVideoItem(item, i);
             return (
-              <button key={item.tokenId} type="button" data-sr-tile style={tileDelay(i)} {...postTileMenuProps(() => videoMenuTarget(v))} onClick={() => open(item)} className="min-w-0 text-left">
+              <button key={item.tokenId} ref={impressionRef(item.tokenId)} type="button" data-sr-tile style={tileDelay(i)} {...postTileMenuProps(() => videoMenuTarget(v))} onClick={() => open(item)} className="min-w-0 text-left">
                 <span className="relative block aspect-[16/10] overflow-hidden rounded-lg bg-white/[0.06]">
                   {v.thumbnail && <RevealImg src={v.thumbnail} />}
                   {v.duration && <span className="absolute bottom-1 right-1 rounded bg-black/70 px-1 text-[10px] font-semibold text-white">{v.duration}</span>}

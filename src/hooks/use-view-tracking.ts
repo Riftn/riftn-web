@@ -11,6 +11,7 @@
 
 import { useEffect, useRef, useCallback } from 'react';
 import { videoViewTracker, feedViewTracker } from '@/lib/view-tracker';
+import { queueReach } from '@/lib/view-source';
 
 // ============================================================================
 // SHARED INTERSECTION OBSERVER SINGLETON
@@ -191,4 +192,103 @@ export function useFeedViewTrackingCallback(tokenId: string) {
   }, [tokenId]);
   
   return refCallback;
+}
+
+// ============================================================================
+// IMPRESSIONS (thumbnails and tiles that are not views)
+// ============================================================================
+
+/**
+ * One observer for every tile that should count an impression without
+ * counting a view: profile grids, shorts strips, search tiles, video cards
+ * before they play. Each time half of it comes on screen is one impression.
+ */
+class SharedImpressionObserver {
+  private observer: IntersectionObserver | null = null;
+  private elementMap = new Map<Element, string>();
+  private onScreen = new Set<Element>();
+
+  private getObserver(): IntersectionObserver | null {
+    if (typeof IntersectionObserver === 'undefined') return null;
+    if (!this.observer) {
+      this.observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          const tokenId = this.elementMap.get(entry.target);
+          if (!tokenId) return;
+          if (entry.isIntersecting) {
+            if (this.onScreen.has(entry.target)) return;
+            this.onScreen.add(entry.target);
+            queueReach('imp', tokenId);
+          } else {
+            this.onScreen.delete(entry.target);
+          }
+        });
+      }, { threshold: 0.5 });
+    }
+    return this.observer;
+  }
+
+  observe(element: Element, tokenId: string) {
+    this.elementMap.set(element, tokenId);
+    this.getObserver()?.observe(element);
+  }
+
+  unobserve(element: Element) {
+    this.elementMap.delete(element);
+    this.onScreen.delete(element);
+    this.observer?.unobserve(element);
+  }
+}
+
+const sharedImpressionObserver = new SharedImpressionObserver();
+
+/**
+ * Ref callback that counts an impression each time the element is half on
+ * screen. For tiles and thumbnails; feed cards already count through
+ * useFeedViewTracking.
+ *
+ * @example
+ * const impressionRef = useImpressionRef(post.tokenId);
+ * <div ref={impressionRef}>...</div>
+ */
+export function useImpressionRef(tokenId: string | number | null | undefined) {
+  const current = useRef<Element | null>(null);
+  const id = tokenId == null ? '' : String(tokenId);
+
+  useEffect(() => () => {
+    if (current.current) sharedImpressionObserver.unobserve(current.current);
+    current.current = null;
+  }, [id]);
+
+  return useCallback((element: Element | null) => {
+    if (current.current) sharedImpressionObserver.unobserve(current.current);
+    current.current = element;
+    if (element && id) sharedImpressionObserver.observe(element, id);
+  }, [id]);
+}
+
+const tileRefs = new Map<string, (element: Element | null) => void>();
+
+/**
+ * The same as useImpressionRef for use inside a .map() where a hook can't go.
+ * Returns one stable ref callback per post, so re-renders don't re-observe.
+ *
+ * @example
+ * {posts.map(p => <button ref={impressionRef(p.id)} ... />)}
+ */
+export function impressionRef(tokenId: string | number | null | undefined): ((element: Element | null) => void) | undefined {
+  if (tokenId == null || tokenId === '') return undefined;
+  const id = String(tokenId);
+  let ref = tileRefs.get(id);
+  if (!ref) {
+    let el: Element | null = null;
+    ref = (element: Element | null) => {
+      if (el && el !== element) sharedImpressionObserver.unobserve(el);
+      el = element;
+      if (element) sharedImpressionObserver.observe(element, id);
+    };
+    if (tileRefs.size > 2000) tileRefs.clear();
+    tileRefs.set(id, ref);
+  }
+  return ref;
 }

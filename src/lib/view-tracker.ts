@@ -22,6 +22,7 @@
 import { getAuthToken } from '@/lib/api/dehub';
 import { recordAnonViews, recordAnonViewsBeacon } from '@/lib/anon-views-api';
 import { API_ORIGIN } from '@/lib/api/api-origin';
+import { queueReach } from '@/lib/view-source';
 
 const DEHUB_API_BASE = API_ORIGIN;
 const VIEWED_STORAGE_KEY = 'dehub_viewed_posts';
@@ -242,6 +243,9 @@ class VideoViewTracker {
     // cooldown, and a video that counts every watch must not write
     // itself into it. The feed's own impression dedup is untouched.
 
+    // Tag it with where it happened, for Post Info > Reach.
+    queueReach('view', tokenId);
+
     // Fire and forget - don't await
     recordSingleView(tokenId).then(result => {
       if (result?.success) {
@@ -297,6 +301,17 @@ class FeedViewTracker {
   }
   
   /**
+   * A feed card on screen is both an impression and a view. Both are tagged
+   * with the place it was seen, for Post Info > Reach.
+   */
+  private queue(tokenId: string): void {
+    if (this.pendingViews.has(tokenId)) return;
+    this.pendingViews.add(tokenId);
+    queueReach('imp', tokenId);
+    queueReach('view', tokenId);
+  }
+
+  /**
    * Mark an item as visible (call when item enters viewport)
    */
   onVisible(tokenId: string): void {
@@ -316,7 +331,7 @@ class FeedViewTracker {
       
       // If visible long enough, queue for batch
       if (visibleDuration >= MIN_VISIBILITY_MS) {
-        this.pendingViews.add(tokenId);
+        this.queue(tokenId);
       }
     }
     
@@ -334,7 +349,7 @@ class FeedViewTracker {
       
       if (visibleDuration >= MIN_VISIBILITY_MS) {
         // Once per impression; re-arms when the item leaves and comes back.
-        this.pendingViews.add(tokenId);
+        this.queue(tokenId);
         this.visibilityStart.delete(tokenId);
       }
     }

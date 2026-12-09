@@ -29,6 +29,15 @@ export interface PostStatsSupporter {
 
 interface InOut { signedIn: number; signedOut: number }
 
+export interface PostReachRange {
+  /** Times the post was on someone's screen. */
+  impressions: number;
+  /** Views with a known place, the sum of bySource. */
+  views: number;
+  /** feed, shorts, profile, search, link, notification, chat, community, other. */
+  bySource: Record<string, number>;
+}
+
 export interface PostStats {
   tokenId: number;
   postedAt: string;
@@ -60,6 +69,14 @@ export interface PostStats {
     /** The same likes at badge weight. Missing on older API builds. */
     likesWeighted?: number[];
     tips: number[];
+  };
+  /**
+   * Impressions and where views came from, per date range. Counted since
+   * `since`. Missing on older API builds.
+   */
+  sources?: {
+    since: string;
+    ranges: Record<'24h' | '7' | '30' | '90' | 'all', PostReachRange>;
   };
   watching: { all: PostWatchSummary | null; signedIn: PostWatchSummary | null; signedOut: PostWatchSummary | null };
   engagement: {

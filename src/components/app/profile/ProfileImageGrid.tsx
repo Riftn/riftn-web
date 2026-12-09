@@ -14,6 +14,7 @@ import { ProfileFormatFeed } from '@/components/app/feeds/ProfileFormatFeed';
 import { useProfileFeedContext } from '@/lib/profile-feed-origin';
 import { hintedImageRatio } from '@/lib/image-size-hints';
 import { profilePhotoRows } from '@/lib/profile-photo-rows';
+import { impressionRef } from '@/hooks/use-view-tracking';
 
 import { formatCount } from '@/lib/format-count';
 interface ProfileImageGridProps {
@@ -42,6 +43,7 @@ export const ProfileImageGrid = memo(function ProfileImageGrid({ images }: Profi
             {images.slice(start, start + count).map((post, column) => (
               <button
                 key={post.id}
+                ref={impressionRef(post.id)}
                 type="button"
                 data-profile-photo
                 onClick={(event) => {

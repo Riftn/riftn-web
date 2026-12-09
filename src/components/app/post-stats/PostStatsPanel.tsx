@@ -15,6 +15,7 @@ import { TokenAmount } from '@/components/app/DhbAmount';
 import { BadgeBreakdown } from './BadgeBreakdown';
 import { EarningsDashboard } from './EarningsDashboard';
 import { AreaChart, ChartLegend, SplitBar, StatTile, StatsSection, VsUsual, fmt, fmtDuration } from './stats-parts';
+import { ReachSources } from './ReachSources';
 
 const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 const DAY_DEFAULTS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -46,12 +47,14 @@ function WatchRow({ label, s }: { label: string; s: PostWatchSummary | null }) {
 }
 
 export type StatsPart = 'all' | 'overview' | 'reach' | 'audience' | 'earnings';
-export type StatsRange = '7' | '30' | 'all';
+export type StatsRange = '24h' | '7' | '30' | '90' | 'all';
 
 /** Last `range` days of a per-day series (the whole series for 'all'). */
 export function sliceRange(values: number[] | undefined, range: StatsRange): number[] {
   const list = values ?? [];
-  return range === 'all' ? list : list.slice(-Number(range));
+  if (range === 'all') return list;
+  // Per-day series can't split a day: 24 hours reads as the last day.
+  return list.slice(-(range === '24h' ? 1 : Number(range)));
 }
 const sum = (list: number[]) => list.reduce((a, b) => a + (Number.isFinite(b) ? b : 0), 0);
 
@@ -186,13 +189,14 @@ export function PostStatsPanel({ tokenId, views, part = 'all', range = '30' }: {
   return (
     <div className="space-y-6" data-post-stats-panel>
       {part === 'earnings' && data.earnings ? (
-        <EarningsDashboard earnings={data.earnings} range={range} people={reach.people} />
+        <EarningsDashboard earnings={data.earnings} range={range === '24h' ? '7' : range} people={reach.people} />
       ) : data.daily && (part === 'overview' || part === 'earnings') ? (
         <RangeSummary daily={data.daily} postedAt={data.postedAt} range={range} part={part} />
       ) : null}
 
       {show('reach') ? (
       <>
+      {part === 'reach' && data.sources ? <ReachSources sources={data.sources} range={range} /> : null}
       <StatsSection title={t('postStats.reach', 'Reach')}>
         <div className="grid grid-cols-3 gap-2">
           {/* Lead with the number the post's card shows, so the two never

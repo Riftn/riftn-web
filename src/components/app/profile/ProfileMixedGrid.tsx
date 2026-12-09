@@ -44,6 +44,7 @@ import { useTranslation as usePostTranslation } from '@/components/app/Translata
 import { FormatMark } from './FormatMark';
 import { mediaCardOf, textCardOf, wordsWithoutLinks } from '@/lib/grid-card';
 import { openPostMenu, postTileMenuProps, type PostMenuTarget } from '@/lib/post-menu';
+import { impressionRef } from '@/hooks/use-view-tracking';
 import { imagePostMenuTarget, textPostMenuTarget, videoMenuTarget } from '@/lib/post-menu-targets';
 import './profile-mixed-grid.css';
 
@@ -235,7 +236,12 @@ export const ProfileMixedGrid = memo(function ProfileMixedGrid({ entries, onMove
     // post's menu. The owner's tiles keep their hold for the background
     // picker and the grip.
     const menu: Partial<ReturnType<typeof postTileMenuProps>> = entry.type === 'proposal' || entry.isOptimistic ? {} : postTileMenuProps(() => menuTargetOf(entry), { touch: !onMove });
-    if (!onMove) return menu;
+    // Someone else's profile: each tile on screen is an impression of that
+    // post (Post Info > Reach). The owner's own grid isn't counted.
+    if (!onMove) {
+      const tokenId = entry.type === 'proposal' || entry.isOptimistic ? 0 : Number(String(entry.data.id).replace(/^[a-z]+-/, '')) || 0;
+      return tokenId > 0 ? { ...menu, ref: impressionRef(tokenId) } : menu;
+    }
     const item = reorder.itemProps(entry.key);
     return {
       ...menu,

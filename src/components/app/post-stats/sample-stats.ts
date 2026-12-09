@@ -28,6 +28,16 @@ export const SAMPLE_POST_STATS: PostStats = {
     likesWeighted: [110, 52, 20],
     tips: [6000, 2500, 1000],
   },
+  sources: {
+    since: '2026-12-10T00:00:00.000Z',
+    ranges: {
+      '24h': { impressions: 640, views: 210, bySource: { feed: 98, link: 51, profile: 30, search: 18, notification: 9, chat: 4 } },
+      '7': { impressions: 3900, views: 1290, bySource: { feed: 620, link: 270, profile: 180, search: 116, notification: 60, chat: 44 } },
+      '30': { impressions: 5800, views: 1900, bySource: { feed: 912, link: 399, profile: 266, search: 171, notification: 90, chat: 62 } },
+      '90': { impressions: 5800, views: 1900, bySource: { feed: 912, link: 399, profile: 266, search: 171, notification: 90, chat: 62 } },
+      all: { impressions: 5800, views: 1900, bySource: { feed: 912, link: 399, profile: 266, search: 171, notification: 90, chat: 62 } },
+    },
+  },
   watching: {
     all: { plays: 1480, avgSeconds: 102, finishedPct: 31, retention: [100,92,78,70,66,63,61,59,57,55,54,52,51,49,48,46,45,43,41,36,31], biggestDropAt: 5, biggestDropPct: 14 },
     signedIn: { plays: 1010, avgSeconds: 114, finishedPct: 35, retention: [], biggestDropAt: 5, biggestDropPct: 12 },

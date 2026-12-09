@@ -22,6 +22,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { getAnonViewerId } from '@/lib/anon-view-id';
 import { normalisePath, referrerHost } from '@/lib/page-path';
+import { noteRoute } from '@/lib/view-source';
 
 // The generated Supabase types are regenerated from the dashboard and do not
 // yet carry record_page_views; this is the one call that needs the escape.
@@ -114,6 +115,8 @@ function ensureTimer(): void {
  */
 export function recordPageView(pathname: string): void {
   if (typeof window === 'undefined') return;
+  // Post Info's "Where views came from" needs the place before a post page.
+  noteRoute(pathname, window.location.search);
 
   const path = normalisePath(pathname);
   if (path === lastPath) return;
