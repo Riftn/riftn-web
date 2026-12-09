@@ -198,7 +198,7 @@ These numbers measure credit, not use. A developer can use AI and delete the co-
 
 Riftn is not a blockchain, so it is not ranked above. We show it because we publish this list and Riftn's code is public on GitHub too. Over the same 90 days Riftn's web and mobile apps logged 7,539 commits, three times Solana's and more than Solana and Arbitrum combined. Only Ethereum, counted with all its clients, wrote more.
 
-Most of Riftn's commits come from a single GitHub account, and the ideas come from 45 in-app builders and prompt engineers who asked for features on the [request board](https://riftn.com/build). Our [open source ranking](/guides/open-source-projects-most-github-commits-december-2026) puts Riftn at #21 of 301 projects.
+Most of Riftn's commits come from a single GitHub account, and the ideas come from 45 builders/prompt engineers who use the custom builder in-app. Our [open source ranking](/guides/open-source-projects-most-github-commits-december-2026) puts Riftn at #21 of 301 projects.
 
 > Disclosure: Riftn publishes this ranking. Its numbers use the same filters as every project on the list.
 
