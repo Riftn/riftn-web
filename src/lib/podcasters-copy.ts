@@ -4,6 +4,7 @@
  * a raw key while the language pack loads.
  */
 export const PODCASTERS_COPY = {
+  "kitRow": "Have a podcast? Open the podcaster kit",
   "title": "Podcasters",
   "metaTitle": "Riftn for podcasters: post episodes, go live and grow your show | Riftn",
   "metaDescription": "Bring your podcast to Riftn. Post full episodes and clips, talk live with listeners on Stages, get paid by your audience and share your own invite link.",
