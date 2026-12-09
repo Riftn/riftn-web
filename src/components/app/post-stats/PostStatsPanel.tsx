@@ -67,7 +67,7 @@ function RangeSummary({ daily, postedAt, range }: { daily: NonNullable<PostStats
     ? t('postStats.rangeTitleAll', 'Since it was posted')
     : t('postStats.rangeTitleDays', { defaultValue: 'Last {{n}} days', n: range });
   return (
-    <StatsSection title={title} aside={t('postStats.perDay', 'per day')}>
+    <StatsSection title={title} aside={t('postStats.rangeTotals', 'totals')}>
       <div className="grid grid-cols-2 gap-2">
         <StatTile label={t('postStats.rangeViewers', 'New viewers')} value={fmt(views)} />
         <StatTile label={t('postInfo.likes')} value={fmt(likes)} />
@@ -75,14 +75,15 @@ function RangeSummary({ daily, postedAt, range }: { daily: NonNullable<PostStats
       </div>
       {views > 0 && signedIn.length > 1 ? (
         <div className="mt-3">
+          <div className="text-xs text-white/60 mb-2">{t('postStats.perDayChart', 'Viewers per day')}</div>
           <AreaChart series={[signedIn, signedOut]} height={80} label={title} />
           <div className="mt-2">
             <ChartLegend items={[{ label: t('postStats.members', 'Members') }, { label: t('postStats.visitors', 'Signed out'), faint: true }]} />
           </div>
         </div>
-      ) : (
+      ) : views === 0 ? (
         <p className="text-xs text-white/50 mt-3">{t('postStats.rangeNoData', 'No new viewers in this range yet.')}</p>
-      )}
+      ) : null}
       {range === 'all' && olderThanSeries ? (
         <p className="text-[11px] text-white/40 mt-2">{t('postStats.range90Note', 'Per-day numbers cover the last 90 days.')}</p>
       ) : null}
