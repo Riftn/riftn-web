@@ -30,7 +30,7 @@ import { BadgeIcon } from "@/components/app/BadgeIcon";
 import { VERIFIED_BADGE_SIZE } from "@/lib/badge-poster-bounds";
 import { VerifiedBadge } from "@/components/app/VerifiedBadge";
 import { useDeHubProfile } from "@/hooks/use-dehub-profile";
-import { AFFILIATE_COMMISSION_PCT, AFFILIATE_L1_COMMISSION_PCT, AFFILIATE_L2_COMMISSION_PCT, DEFAULT_AFFILIATE_LANDING, AFFILIATE_CTA_PRESETS, MAX_AFFILIATE_LANDING_CTAS, isSafeLandingDestination, loadAffiliateStats, saveAffiliateLanding, type AffiliateLandingCustomization, type AffiliateLandingCta, type AffiliateStats, type AffiliateReferralEntry } from "@/lib/affiliate";
+import { AFFILIATE_COMMISSION_PCT, AFFILIATE_L1_COMMISSION_PCT, AFFILIATE_L2_COMMISSION_PCT, DEFAULT_AFFILIATE_LANDING, AFFILIATE_CTA_PRESETS, MAX_AFFILIATE_LANDING_CTAS, isSafeLandingDestination, joinedPercent, loadAffiliateStats, saveAffiliateLanding, type AffiliateLandingCustomization, type AffiliateLandingCta, type AffiliateStats, type AffiliateReferralEntry } from "@/lib/affiliate";
 import { getAffiliateShareImageUrl } from "@/lib/affiliateShareImage";
 import { buildReferralDeepLink, sanitizeDeepLinkPath } from "@/lib/affiliateDeepLink";
 import { buildInviteUrl } from "@/lib/inviteLink";
@@ -334,27 +334,27 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
             <StatCard
               icon={<ExternalLink className="w-4 h-4" />}
               label={t('referral.stats.pageViews')}
-              value={loading ? null : stats ? String(stats.totalViews ?? 0) : "—"}
+              value={loading ? null : stats ? formatCount(stats.totalViews ?? 0) : "—"}
               hint={t('referral.stats.inLast30Days', { count: stats?.views30d ?? 0 })}
             />
             <StatCard
               icon={<Users className="w-4 h-4" />}
               label={t('referral.stats.uniqueVisitors')}
-              value={loading ? null : stats ? String(stats.uniqueVisitors ?? 0) : "—"}
+              value={loading ? null : stats ? formatCount(stats.uniqueVisitors ?? 0) : "—"}
               hint={stats?.uniqueVisitors
-                ? t('referral.stats.percentJoined', { pct: ((stats.referrals / stats.uniqueVisitors) * 100).toFixed(1) })
+                ? t('referral.stats.percentJoined', { pct: joinedPercent(stats.referrals, stats.uniqueVisitors) })
                 : t('referral.stats.noVisits')}
             />
             <StatCard
               icon={<Users className="w-4 h-4" />}
               label={_copy("copy.002c7c68468b", { defaultValue: "Direct" })}
-              value={loading ? null : stats ? String(stats.referrals ?? 0) : "—"}
+              value={loading ? null : stats ? formatCount(stats.referrals ?? 0) : "—"}
               hint={`${AFFILIATE_L1_COMMISSION_PCT}%`}
             />
             <StatCard
               icon={<Users className="w-4 h-4" />}
               label={_copy("copy.62f2ccfffcc5", { defaultValue: "Secondary" })}
-              value={loading ? null : stats ? String(stats.l2Referrals ?? 0) : "—"}
+              value={loading ? null : stats ? formatCount(stats.l2Referrals ?? 0) : "—"}
               hint={`${AFFILIATE_L2_COMMISSION_PCT}%`}
             />
             <StatCard
