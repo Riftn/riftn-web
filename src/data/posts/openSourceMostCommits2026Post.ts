@@ -1,9 +1,9 @@
 import { BlogPost } from '@/types/blog';
 
 export const openSourceMostCommits2026Post: BlogPost = {
-  id: 'open-source-projects-most-github-commits-2026',
-  slug: 'open-source-projects-most-github-commits-2026',
-  title: 'Open Source Projects With the Most GitHub Commits in 2026',
+  id: 'open-source-projects-most-github-commits-december-2026',
+  slug: 'open-source-projects-most-github-commits-december-2026',
+  title: 'Open Source Projects With the Most GitHub Commits: December 2026',
   excerpt: 'We counted every commit from 10 September to 9 December 2026 across 301 open source projects, crypto and non-crypto. Chromium leads with 53,950, robots out-commit humans at Homebrew, and Riftn ranks #21.',
   content: `Which open source project ships the most code? We counted every commit from 10 September to 9 December 2026 across 301 open source projects, from browsers and compilers to AI tools, databases and crypto apps, and ranked them on one number: commits.
 
@@ -227,7 +227,7 @@ Crypto is the third biggest group, with 74,341 commits from 23 projects. AI and 
 - **Solana (#59)** is the first blockchain on the list, one commit ahead of Arbitrum (#60).
 - **Bitcoin Core** ranks #127 with 778 commits, and Geth plus the Ethereum specs rank #132 with 734.
 
-See [the blockchains with the most GitHub commits](/guides/blockchains-most-github-commits-2026) for the full blockchain ranking.
+See [the blockchains with the most GitHub commits](/guides/blockchains-most-github-commits-december-2026) for the full blockchain ranking.
 
 ## Who credits AI, and who doesn't
 
@@ -279,18 +279,18 @@ Linux merges large, carefully reviewed patches from 3,148 developers. Projects l
 
 ### How often do you update this ranking?
 
-Every quarter. The next edition covers December 2026 to March 2027.
+Every month. The next edition comes out in January 2027.
 
 ## Sources
 
 - The public GitHub repository of every project listed, cloned on 9 December 2026.
 - The [Riftn request board](https://riftn.com/build), read on 9 December 2026.
-- Related rankings: [blockchains with the most GitHub commits](/guides/blockchains-most-github-commits-2026), [most active crypto projects, December 2026](/guides/most-active-crypto-projects-github-december-2026) and [top 50 most active open source projects](/guides/top-50-most-active-open-source-projects-2026).
+- Related rankings: [blockchains with the most GitHub commits](/guides/blockchains-most-github-commits-december-2026), [most active crypto projects, December 2026](/guides/most-active-crypto-projects-github-december-2026) and [top 50 most active open source projects](/guides/top-50-most-active-open-source-projects-2026).
 
 ## Build with Riftn
 
 Want a feature built? Post it on [riftn.com/build](https://riftn.com/build) and watch it ship, or open [riftn.com](https://riftn.com) to watch, stream and post.`,
-  bannerImage: '/media/open-source-projects-most-github-commits-2026-banner-r2.jpg',
+  bannerImage: '/media/open-source-projects-most-github-commits-december-2026-banner-r2.jpg',
   bannerImageAlt: 'Most commits in open source: 301 projects ranked by GitHub commits from September to December 2026, by Riftn',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-12-09T21:00:00.000Z',
@@ -299,6 +299,6 @@ Want a feature built? Post it on [riftn.com/build](https://riftn.com/build) and 
   readingTime: 10,
   featured: false,
   status: 'published',
-  seoTitle: 'Open Source Projects With the Most GitHub Commits (2026) | Riftn',
+  seoTitle: 'Most GitHub Commits in Open Source, December 2026 | Riftn',
   seoDescription: '90 days of GitHub commits across 301 open source projects, crypto and non-crypto. Chromium leads with 53,950. Full top 100, bots removed, and where Riftn ranks.',
 };

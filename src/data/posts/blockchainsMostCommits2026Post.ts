@@ -1,9 +1,9 @@
 import { BlogPost } from '@/types/blog';
 
 export const blockchainsMostCommits2026Post: BlogPost = {
-  id: 'blockchains-most-github-commits-2026',
-  slug: 'blockchains-most-github-commits-2026',
-  title: 'Blockchains With the Most GitHub Commits in 2026',
+  id: 'blockchains-most-github-commits-december-2026',
+  slug: 'blockchains-most-github-commits-december-2026',
+  title: 'Blockchains With the Most GitHub Commits: December 2026',
   excerpt: 'We ranked 67 blockchain projects by their GitHub commits from 10 September to 9 December 2026. Solana beats Arbitrum by a single commit, Ethereum\'s code lives in ten client teams, and Bitcoin still writes its code by hand.',
   content: `Which blockchain ships the most code? We counted every commit from 10 September to 9 December 2026 in the public GitHub repositories of 67 blockchain projects, from Bitcoin and Ethereum to rollups, privacy chains and data networks, and ranked them on commits alone.
 
@@ -186,7 +186,7 @@ Privacy is the surprise. Six privacy projects, led by Aleo and Zcash, wrote 3,80
 
 ![Share of commits that credit an AI tool, 10 September to 9 December 2026: Aleo 81%, Internet Computer 74%, Aptos 71%, Monad 70%, Mina 70%, Celestia 64%, Optimism 59%, Starknet 57%, Bitcoin 0%, Monero 0%](/media/fig-chain-commits-2026-ai.jpg)
 
-- **26.7% of blockchain commits** name an AI tool in a co-author line, more than twice the 11.3% we found across the [open source top 100](/guides/open-source-projects-most-github-commits-2026).
+- **26.7% of blockchain commits** name an AI tool in a co-author line, more than twice the 11.3% we found across the [open source top 100](/guides/open-source-projects-most-github-commits-december-2026).
 - **Aleo, Internet Computer, Aptos, Monad and Mina** credit AI on 70% or more of their commits.
 - **Bitcoin Core** credits AI on 1 commit out of 778. Lightning's LND, Monero, MultiversX and TON credit it on none.
 
@@ -198,7 +198,7 @@ These numbers measure credit, not use. A developer can use AI and delete the co-
 
 Riftn is not a blockchain, so it is not ranked above. We show it because we publish this list and Riftn's code is public on GitHub too. Over the same 90 days Riftn's web and mobile apps logged 7,539 commits, three times Solana's and more than Solana and Arbitrum combined. Only Ethereum, counted with all its clients, wrote more.
 
-Most of Riftn's commits come from a single GitHub account, and the ideas come from 45 in-app builders and prompt engineers who asked for features on the [request board](https://riftn.com/build). Our [open source ranking](/guides/open-source-projects-most-github-commits-2026) puts Riftn at #21 of 301 projects.
+Most of Riftn's commits come from a single GitHub account, and the ideas come from 45 in-app builders and prompt engineers who asked for features on the [request board](https://riftn.com/build). Our [open source ranking](/guides/open-source-projects-most-github-commits-december-2026) puts Riftn at #21 of 301 projects.
 
 > Disclosure: Riftn publishes this ranking. Its numbers use the same filters as every project on the list.
 
@@ -226,17 +226,17 @@ Riftn is shown for scale only, because it is not a blockchain. It logged 7,539 c
 
 ### How often do you update this ranking?
 
-Every quarter. The next edition covers December 2026 to March 2027.
+Every month. The next edition comes out in January 2027.
 
 ## Sources
 
 - The public GitHub repositories of every project listed, cloned on 9 December 2026.
-- Related rankings: [open source projects with the most GitHub commits](/guides/open-source-projects-most-github-commits-2026), [most active crypto projects, December 2026](/guides/most-active-crypto-projects-github-december-2026), [top 50 blockchain projects](/guides/top-50-blockchain-projects-2026) and [the most secure blockchains](/guides/most-secure-blockchains-2026).
+- Related rankings: [open source projects with the most GitHub commits](/guides/open-source-projects-most-github-commits-december-2026), [most active crypto projects, December 2026](/guides/most-active-crypto-projects-github-december-2026), [top 50 blockchain projects](/guides/top-50-blockchain-projects-2026) and [the most secure blockchains](/guides/most-secure-blockchains-2026).
 
 ## Build with Riftn
 
 Riftn is a social media protocol where the community decides what gets built. Post a request on [riftn.com/build](https://riftn.com/build), or open [riftn.com](https://riftn.com) to watch, stream and post.`,
-  bannerImage: '/media/blockchains-most-github-commits-2026-banner-r2.jpg',
+  bannerImage: '/media/blockchains-most-github-commits-december-2026-banner-r2.jpg',
   bannerImageAlt: 'Most commits on chain: 67 blockchain projects ranked by GitHub commits from September to December 2026, by Riftn',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-12-09T21:30:00.000Z',
@@ -245,6 +245,6 @@ Riftn is a social media protocol where the community decides what gets built. Po
   readingTime: 9,
   featured: false,
   status: 'published',
-  seoTitle: 'Blockchains With the Most GitHub Commits (2026) | Riftn',
+  seoTitle: 'Blockchains With the Most GitHub Commits, December 2026 | Riftn',
   seoDescription: '67 blockchain projects ranked by GitHub commits from 10 September to 9 December 2026. Solana leads Arbitrum by one commit. Full list, Ethereum\'s clients, AI use.',
 };
