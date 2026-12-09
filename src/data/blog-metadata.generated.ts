@@ -2989,6 +2989,37 @@ export const blogPostsMetadata: BlogPost[] = [
 // arrays at runtime in blogUtils.ts — metadata-only logic, no third copy here.
 export const newPostsMetadata: BlogPost[] = [
   {
+    "id": "open-source-projects-most-github-commits-2026",
+    "slug": "open-source-projects-most-github-commits-2026",
+    "title": "Open Source Projects With the Most GitHub Commits in 2026",
+    "excerpt": "We counted every commit from 10 September to 9 December 2026 across 301 open source projects, crypto and non-crypto. Chromium leads with 53,950, robots out-commit humans at Homebrew, and Riftn ranks #21.",
+    "content": "",
+    "bannerImage": "/media/open-source-projects-most-github-commits-2026-banner-r2.jpg",
+    "bannerImageAlt": "Most commits in open source: 301 projects ranked by GitHub commits from September to December 2026, by Riftn",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-09T21:00:00.000Z",
+    "updatedAt": "2026-12-09T21:00:00.000Z",
+    "tags": [
+      "open source",
+      "GitHub commits",
+      "GitHub",
+      "leaderboard",
+      "Chromium",
+      "Linux",
+      "AI",
+      "crypto",
+      "developers",
+      "Riftn"
+    ],
+    "readingTime": 10,
+    "featured": false,
+    "status": "published",
+    "seoTitle": "Open Source Projects With the Most GitHub Commits (2026) | Riftn",
+    "seoDescription": "90 days of GitHub commits across 301 open source projects, crypto and non-crypto. Chromium leads with 53,950. Full top 100, bots removed, and where Riftn ranks."
+  },
+  {
     "id": "most-active-crypto-projects-github-december-2026",
     "slug": "most-active-crypto-projects-github-december-2026",
     "title": "Most Active Crypto Projects on GitHub: December 2026 Update",
@@ -4369,35 +4400,35 @@ export const newPostsMetadata: BlogPost[] = [
 
 // getLatestPost() result — docs home hero.
 export const latestPostMetadata: BlogPost | undefined = {
-  "id": "most-active-crypto-projects-github-december-2026",
-  "slug": "most-active-crypto-projects-github-december-2026",
-  "title": "Most Active Crypto Projects on GitHub: December 2026 Update",
-  "excerpt": "We re-ran our crypto GitHub leaderboard for 10 September to 9 December 2026. ElizaOS still leads, Arbitrum and Aleo jumped, Bitcoin projects barely use AI, and Riftn climbed from #10 to #7.",
+  "id": "open-source-projects-most-github-commits-2026",
+  "slug": "open-source-projects-most-github-commits-2026",
+  "title": "Open Source Projects With the Most GitHub Commits in 2026",
+  "excerpt": "We counted every commit from 10 September to 9 December 2026 across 301 open source projects, crypto and non-crypto. Chromium leads with 53,950, robots out-commit humans at Homebrew, and Riftn ranks #21.",
   "content": "",
-  "bannerImage": "/media/most-active-crypto-projects-github-december-2026-banner-r2.jpg",
-  "bannerImageAlt": "Most active in crypto: the December 2026 update of the crypto GitHub activity leaderboard, by Riftn",
+  "bannerImage": "/media/open-source-projects-most-github-commits-2026-banner-r2.jpg",
+  "bannerImageAlt": "Most commits in open source: 301 projects ranked by GitHub commits from September to December 2026, by Riftn",
   "author": {
     "name": "Mal Jan"
   },
-  "publishedAt": "2026-12-09T18:00:00.000Z",
-  "updatedAt": "2026-12-09T18:00:00.000Z",
+  "publishedAt": "2026-12-09T21:00:00.000Z",
+  "updatedAt": "2026-12-09T21:00:00.000Z",
   "tags": [
-    "crypto",
-    "GitHub activity",
-    "crypto developers",
-    "leaderboard",
-    "AI",
-    "Bitcoin",
-    "Ethereum",
-    "Solana",
     "open source",
+    "GitHub commits",
+    "GitHub",
+    "leaderboard",
+    "Chromium",
+    "Linux",
+    "AI",
+    "crypto",
+    "developers",
     "Riftn"
   ],
-  "readingTime": 12,
+  "readingTime": 10,
   "featured": false,
   "status": "published",
-  "seoTitle": "Most Active Crypto Projects on GitHub, December 2026 | Riftn",
-  "seoDescription": "December 2026 update of the top 100 crypto projects by GitHub activity: 163 projects, 90 days of commits, the biggest climbers and fallers, and how much code AI writes."
+  "seoTitle": "Open Source Projects With the Most GitHub Commits (2026) | Riftn",
+  "seoDescription": "90 days of GitHub commits across 301 open source projects, crypto and non-crypto. Chromium leads with 53,950. Full top 100, bots removed, and where Riftn ranks."
 };
 
 export const excludedTitles: string[] = [

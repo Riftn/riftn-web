@@ -1,5 +1,5 @@
 {
-  "version": "cf0e9446004de7dd",
+  "version": "6c50dd0addd480e2",
   "routes": {
     "/": [
       "ar",
@@ -1478,6 +1478,13 @@
       "tr"
     ],
     "/guides/open-appeal-binance-recover-876-bnb-pioneer-burn": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/open-source-projects-most-github-commits-2026": [
       "ar",
       "es",
       "fr",
