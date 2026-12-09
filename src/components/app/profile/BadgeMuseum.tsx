@@ -26,6 +26,7 @@
 import { useId, useState, type CSSProperties } from 'react';
 import {
   Award,
+  ChevronRight,
   Clapperboard,
   Crown,
   Eye,
@@ -53,6 +54,7 @@ import { cn } from '@/lib/utils';
 import { FanBadgeArt } from '@/components/app/fan-badge/FanBadgeArt';
 import { FanBadgeEntry } from '@/components/app/fan-badge/FanBadgeEntry';
 import { useMyFanBadge } from '@/hooks/use-fan-badge';
+import { useAppTheme } from '@/contexts/ThemeContext';
 import { fanCountryName, isFanBadge, type FanBadge } from '@/lib/fan-badge';
 import '@/styles/badge-museum.css';
 
@@ -264,12 +266,47 @@ export function BadgeMuseumPanel({ address, className }: BadgeMuseumPanelProps) 
   const [open, setOpen] = useState(false);
   const { data } = useMilestones(address);
   const fanBadge = useShownFanBadge(address, data?.fanBadge);
+  const colourful = useAppTheme().themeChoice === 'colourful';
 
   if (!data || data.hidden) return null;
   const earned = earnedByRarity(data.milestones);
   if (!earned.length && !fanBadge) return null;
 
   const title = t('badgeMuseum.title', 'Badge Museum');
+
+  // Colourful (Requests 58430b4a): one glowing card, the title on the left
+  // and the first four earned badges on the right.
+  if (colourful) {
+    return (
+      <section data-badge-museum-panel data-cf-museum aria-label={title} className={cn('mt-4', className)}>
+        <button
+          type="button"
+          data-badge-museum-open
+          onClick={() => setOpen(true)}
+          aria-label={t('badgeMuseum.open', 'Open Badge Museum')}
+          className="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left transition-transform duration-150 active:scale-[0.99]"
+        >
+          <span data-cf-museum-crown aria-hidden className="grid size-10 flex-none place-items-center rounded-xl">
+            <Crown className="size-5 text-white" strokeWidth={2.2} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[15px] font-semibold leading-5 text-white">{title}</span>
+            <span data-cf-museum-count className="mt-0.5 block truncate text-xs">
+              {t('badgeMuseum.earnedCount', { defaultValue: '{{value}} earned', value: formatCount(earned.length) })}
+            </span>
+          </span>
+          <span data-cf-museum-medals className="flex flex-none items-center gap-1">
+            {fanBadge && <FanBadgeArt badge={fanBadge} size={26} className="flex-none" />}
+            {earned.slice(0, fanBadge ? 3 : 4).map((m, index) => (
+              <Medal key={m.id} m={m} size={26} index={index} />
+            ))}
+          </span>
+          <ChevronRight aria-hidden className="size-4 flex-none text-white/70" />
+        </button>
+        <BadgeMuseumSheet address={address} open={open} onOpenChange={setOpen} />
+      </section>
+    );
+  }
 
   return (
     <section data-badge-museum-panel aria-label={title} className={cn('mt-4', className)}>

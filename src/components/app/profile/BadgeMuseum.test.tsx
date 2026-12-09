@@ -10,6 +10,7 @@ vi.mock('@/hooks/use-milestones', async (importOriginal) => ({
   useMilestones: () => ({ data: state.data }),
 }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }) }));
+vi.mock('@/contexts/ThemeContext', () => ({ useAppTheme: () => ({ themeChoice: 'system' }) }));
 
 const step = (id: string, kind: string, rarity: number, earned: boolean) => ({ id, kind, goal: 1, rarity, value: earned ? 1 : 0, earned });
 

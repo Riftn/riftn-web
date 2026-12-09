@@ -4,16 +4,19 @@
  * own text colour, so every theme's ink (white on dark, near-black on light)
  * carries through. Light surfaces use a softer shadow.
  */
-export function TabBeam({ rect, enableTransition }: {
+export function TabBeam({ rect, enableTransition, wide = false }: {
   rect: { x: number; y: number; width: number; height: number; ready: boolean };
   enableTransition: boolean;
+  /** Under the whole tab name (Colourful's named tabs) instead of a short line. */
+  wide?: boolean;
 }) {
   if (!rect.ready) return null;
-  const width = Math.max(16, Math.round(rect.width * 0.4));
+  const width = wide ? Math.max(16, Math.round(rect.width - 16)) : Math.max(16, Math.round(rect.width * 0.4));
   return (
     <div
       aria-hidden
       data-profile-tab-beam
+      data-wide={wide || undefined}
       className="pointer-events-none absolute left-0 top-0 z-20 text-white [html[data-theme=light]_&]:[--profile-tab-glow:color-mix(in_srgb,currentColor_31%,transparent)] [html[data-system-tone=light]_&]:[--profile-tab-glow:color-mix(in_srgb,currentColor_31%,transparent)]"
       style={{
         width,

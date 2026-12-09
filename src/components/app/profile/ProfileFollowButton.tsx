@@ -32,6 +32,7 @@ export function ProfileFollowButton({ profile, apiProfile, isViewingOwnProfile, 
                     <Button
                       size="sm"
                       variant="glass"
+                      data-profile-follow
                       className="rounded-xl gap-2"
                       onClick={handleFollow}
                       disabled={isFollowLoading}
