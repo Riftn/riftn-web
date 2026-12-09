@@ -72,6 +72,20 @@ export function getMyAppTokens(): Promise<AppTokensAccount> {
   return apiCall<AppTokensAccount>('/api/app-tokens/me', { requiresAuth: true });
 }
 
+/** What the signed-in affiliate has been paid from their invites' fees (20% direct, 5% secondary). */
+export interface AffiliateTokenEarnings {
+  symbol: string;
+  l1: string;
+  l2: string;
+  total: string;
+  l1UsdCents: number;
+  l2UsdCents: number;
+}
+
+export function getMyAffiliateEarnings(): Promise<AffiliateTokenEarnings> {
+  return apiCall<AffiliateTokenEarnings>('/api/app-tokens/affiliate-earnings', { requiresAuth: true });
+}
+
 export function getMyRiftTipCredits(): Promise<{ balance: number; received: number }> {
   return apiCall('/api/rift-tip-credits/wallet', { requiresAuth: true });
 }

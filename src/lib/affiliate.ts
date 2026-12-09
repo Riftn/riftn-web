@@ -244,13 +244,12 @@ export async function loadAffiliateStats(ownerAddress: string, shareName?: strin
       .ilike("l2_owner_address", addr)
       .order("created_at", { ascending: false })
       .limit(REFERRAL_LIST_CAP) as unknown as Promise<{ data: ReferralRow[] | null; count: number | null }>,
-    withWalletHeader(
-      // @ts-ignore
-      supabase
-        .from("affiliate_earnings" as never)
-        .select("commission_cents,currency,tier"),
-      addr,
-    ) as unknown as Promise<{ data: Array<{ commission_cents: number; currency: string; tier: number }> | null }>,
+    // Commissions are paid in app tokens by the server; a failed read shows
+    // nothing earned rather than blocking the page.
+    import("@/lib/api/dehub/app-tokens")
+      .then(m => m.getMyAffiliateEarnings())
+      .then(data => ({ data, error: null }))
+      .catch(() => ({ data: null, error: null })) as Promise<{ data: { l1UsdCents: number; l2UsdCents: number } | null; error: null }>,
     withWalletHeader(
       // @ts-ignore - RPC is introduced by the affiliate customization migration
       supabase.rpc("get_affiliate_page_stats" as never),
@@ -282,11 +281,10 @@ export async function loadAffiliateStats(ownerAddress: string, shareName?: strin
   const l1List = mapReferralRows(refRes.data).map(row => ({ ...row, subId: subByAddress.get(row.address) ?? null }));
   const l2List = mapReferralRows(l2RefRes.data);
 
-  const rows = earnRes.data ?? [];
-  const l1EarnedCents = rows.filter(r => r.tier !== 2).reduce((s, r) => s + (r.commission_cents ?? 0), 0);
-  const l2EarnedCents = rows.filter(r => r.tier === 2).reduce((s, r) => s + (r.commission_cents ?? 0), 0);
+  const l1EarnedCents = Math.max(0, Number(earnRes.data?.l1UsdCents) || 0);
+  const l2EarnedCents = Math.max(0, Number(earnRes.data?.l2UsdCents) || 0);
   const totalEarnedCents = l1EarnedCents + l2EarnedCents;
-  const currency = (rows[0]?.currency || "usd").toUpperCase();
+  const currency = "USD";
   // @ts-ignore - customization columns are introduced by the migration above
   const { data: landingRow } = code ? await supabase
     .from("affiliate_codes" as never)
