@@ -251,7 +251,7 @@ Small teams dominate this chart. Linux, with 3,148 developers, averages 6 commit
 
 Riftn logged 7,539 commits across its web and mobile apps, more than VS Code, PyTorch, Rust or Kubernetes. Among crypto projects only ElizaOS and Ledger Live shipped more.
 
-Most of those commits come from a single GitHub account. The ideas come from the community: 45 in-app builders and prompt engineers asked for features on the [request board](https://riftn.com/build) in the window. Each request gets built with AI, reviewed and shipped. The board took 1,377 requests in the 90 days and shipped 1,325 of them.
+Most of those commits come from a single GitHub account. The ideas come from the community: 45 builders/prompt engineers who use the custom builder in-app. Each request gets built with AI, reviewed and shipped. The board took 1,377 requests in the 90 days and shipped 1,325 of them.
 
 > Disclosure: Riftn publishes this ranking. It is counted the same way as every other project.
 
