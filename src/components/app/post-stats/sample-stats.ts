@@ -24,7 +24,8 @@ export const SAMPLE_POST_STATS: PostStats = {
     days: ['2026-12-01', '2026-12-02', '2026-12-03'],
     signedIn: [520, 250, 90],
     signedOut: [230, 110, 40],
-    likes: [110, 52, 20],
+    likes: [60, 28, 13],
+    likesWeighted: [110, 52, 20],
     tips: [6000, 2500, 1000],
   },
   watching: {
@@ -33,7 +34,7 @@ export const SAMPLE_POST_STATS: PostStats = {
     signedOut: { plays: 470, avgSeconds: 77, finishedPct: 22, retention: [], biggestDropAt: 5, biggestDropPct: 19 },
   },
   engagement: {
-    likes: 182, dislikes: 3, comments: 46, saves: 38, reposts: 12, quotes: 4,
+    likes: 182, likers: 101, dislikes: 3, comments: 46, saves: 38, reposts: 12, quotes: 4,
     reactions: { like: 140, love: 30, hot: 12 },
     shares: { signedIn: 21, signedOut: 9 },
     linkClicks: { signedIn: 64, signedOut: 41 },
