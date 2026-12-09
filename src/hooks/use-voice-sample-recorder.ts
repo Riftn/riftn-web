@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createVoiceRecorder, voiceRecordingBlob, voiceRecordingFile } from '@/lib/voice-recording';
 
-type Capture = { stream?: MediaStream; recorder?: MediaRecorder; timer?: ReturnType<typeof setInterval> };
+type Capture = { stream?: MediaStream; recorder?: MediaRecorder; timer?: ReturnType<typeof setInterval>; discard?: boolean };
 
 export function useVoiceSampleRecorder(
   open: boolean,
@@ -32,6 +32,16 @@ export function useVoiceSampleRecorder(
     clearInterval(current?.timer);
   }
 
+  /** Stops without handing the take over: the mic closes and nothing is sent. */
+  function cancelRecording() {
+    const current = capture.current;
+    if (!current) return;
+    current.discard = true;
+    // Still waiting on the mic prompt: drop the capture, the stream is closed when it lands.
+    if (!current.recorder) { capture.current = null; setRecording(false); return; }
+    stopRecording();
+  }
+
   async function startRecording() {
     if (!open || capture.current) return;
     const current: Capture = {};
@@ -55,6 +65,7 @@ export function useVoiceSampleRecorder(
         capture.current = null;
         clearInterval(current.timer);
         setRecording(false);
+        if (current.discard) return;
         onSample(voiceRecordingFile(voiceRecordingBlob(chunks, recorder.mimeType)), elapsed());
       };
       recorder.start(1000);
@@ -75,5 +86,5 @@ export function useVoiceSampleRecorder(
     }
   }
 
-  return { recording, seconds, startRecording, stopRecording };
+  return { recording, seconds, startRecording, stopRecording, cancelRecording };
 }

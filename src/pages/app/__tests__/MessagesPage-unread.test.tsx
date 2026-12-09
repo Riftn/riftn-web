@@ -29,7 +29,7 @@ vi.mock('@/hooks/use-chat-tabs', () => ({ useChatTabs: () => ({ tabs: [{ id: 'al
 vi.mock('@/hooks/use-public-chat-unread', () => ({ usePublicChatUnreadCount: () => 0, usePublicChatReading: vi.fn() }));
 vi.mock('@/hooks/use-dm-realtime', () => ({ useDMRealtime: vi.fn() }));
 vi.mock('@/hooks/use-draft', () => ({ useDraftText: () => '' }));
-vi.mock('@/components/app/chat/SavedMessages', () => ({ SavedMessages: () => null }));
+vi.mock('@/components/app/chat/SavedMessages', () => ({ SavedMessagesChip: () => null, SavedMessagesView: () => null }));
 vi.mock('@/hooks/use-keyboard-open', () => ({ useKeyboardOpen: () => false, useVisualViewportBox: () => ({}) }));
 vi.mock('@/lib/undoable-delete', () => ({ usePendingDeletes: () => new Set(), scheduleDelete: vi.fn(), undoDelete: vi.fn(), UNDO_WINDOW_MS: 5000 }));
 vi.mock('@/lib/api/dehub', () => ({ getAccountInfo: vi.fn(), getMediaUrl: vi.fn() }));

@@ -81,7 +81,7 @@ import dehubLogo from '@/assets/dehub-logo.png';
 import { SEOHead } from '@/components/SEOHead';
 import { blockUser } from '@/lib/api/dehub/blocks';
 import { toast } from 'sonner';
-import { SavedMessages } from '@/components/app/chat/SavedMessages';
+import { SavedMessagesChip, SavedMessagesView } from '@/components/app/chat/SavedMessages';
 import { NotesSheetHost, openNotesSheet, StatusRow } from '@/components/app/chat/NotesRow';
 import type { StoryAuthor } from '@/lib/api/dehub/stories';
 import { LiveRipple } from '@/components/app/LiveRipple';
@@ -341,6 +341,8 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
   const { t } = useTranslation();
   const location = useLocation();
   const [selectedConversation, setSelectedConversation] = useState<DeHubConversation | null>(null);
+  /** Saved messages open as its own chat page. */
+  const [savedOpen, setSavedOpen] = useState(false);
   // A direct public link can mount its room in the first render.
   const [showPublicChat, setShowPublicChat] = useState(() =>
     new URLSearchParams(location.search).get('chat') === 'public',
@@ -351,7 +353,7 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
   // A conversation open on mobile reclaims the bottom-nav zone as well as the
   // header zone: the reply strip (orb flanked by two drafts) lives in that
   // band until the composer takes focus and the keyboard takes it instead.
-  const chatOpen = !!selectedConversation || showPublicChat || !!selectedRoom;
+  const chatOpen = !!selectedConversation || showPublicChat || !!selectedRoom || savedOpen;
   // The inbox scrolls behind the floating nav. Reserve its clearance inside
   // the list, so a viewport-height gap cannot paint a strip behind the pill.
   const keyboardOpen = useKeyboardOpen();
@@ -1137,6 +1139,10 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
   useEffect(() => {
     if (selectedConversation || showPublicChat) setSelectedRoom(null);
   }, [selectedConversation, showPublicChat]);
+  // Opening any chat puts Saved messages away.
+  useEffect(() => {
+    if (selectedConversation || showPublicChat || selectedRoom) setSavedOpen(false);
+  }, [selectedConversation, showPublicChat, selectedRoom]);
   useEffect(() => {
     // The cached page retains its last pathname when it is hidden.
     if (!isPageActive || !hasVirtualSelected || !isMessagesRouteActive) return;
@@ -1396,6 +1402,18 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
       };
     }),
   ];
+
+  // Saved messages, opened from its chip: a full chat page of its own.
+  const savedView = savedOpen && walletAddress ? (
+    <SavedMessagesView key={walletAddress} address={walletAddress} chats={tabCandidates} onBack={() => setSavedOpen(false)} />
+  ) : null;
+  if (savedView && !fullscreen) {
+    return (
+      <div style={keyboardStyle} data-msg-phone-b={phonePill ? '' : undefined} className={`${mobileChatHeight} lg:h-[calc(100dvh-32px)] pt-1 pb-0 sm:pt-1 sm:pb-3 lg:pt-2 overflow-hidden`}>
+        {savedView}
+      </div>
+    );
+  }
   const tabBeingEdited = tabEditor?.id ? chatTabs.tabs.find(x => x.id === tabEditor.id) : undefined;
   const moveCustomTab = (id: string, by: -1 | 1) => {
     const ids = chatTabs.tabs.map(x => x.id);
@@ -1427,7 +1445,7 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
       className={deskCards ? 'px-0 pb-0 pt-0' : phonePill ? 'pl-3 pr-1 pb-0 pt-0' : undefined}
       bare={phonePill}
       afterTabs={<>
-        {walletAddress && <SavedMessages key={walletAddress} address={walletAddress} chats={tabCandidates} />}
+        {walletAddress && <SavedMessagesChip onOpen={() => { setSelectedConversation(null); setShowPublicChat(false); setSelectedRoom(null); setSavedOpen(true); }} />}
         <ChatGroupsSwitch on={groupsShown} onChange={(next) => {
           setMessagesGroupsShown(next);
           toast.success(next
@@ -2055,7 +2073,7 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
       <FullScreenChatShell
         style={shellKeyboardStyle}
         chatOpen={chatOpen}
-        chat={settingsPane ?? publicChatPane ?? roomPane ?? dmPane}
+        chat={settingsPane ?? savedView ?? publicChatPane ?? roomPane ?? dmPane}
         list={<>
           {chatSeo}
           {!(guest && showPublicChat && isSingleColumn) && listColumn}
