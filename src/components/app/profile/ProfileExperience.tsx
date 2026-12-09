@@ -58,7 +58,7 @@ export function ProfileExperience({ experience, className }: { experience?: unkn
         className={cn('mt-3 flex max-w-full min-w-0 items-center gap-2 text-left text-sm text-zinc-400 transition-colors [@media(hover:hover)]:hover:text-zinc-200', className)}
         aria-label={t('experience.title', { defaultValue: 'Experience' })}
       >
-        <span className="flex shrink-0 items-center gap-1">
+        <span data-experience-logos className="flex shrink-0 items-center gap-1">
           {list.slice(0, 4).map((entry, index) => (
             <ExperienceLogo key={`${entry.company}-${index}`} logo={entry.logo} company={entry.company} className="h-6 w-6" />
           ))}
@@ -66,8 +66,8 @@ export function ProfileExperience({ experience, className }: { experience?: unkn
         <span className="min-w-0 truncate">
           {t('experience.at', { defaultValue: '{{title}} at {{company}}', title: lead.title, company: lead.company })}
         </span>
-        {more > 0 && <span className="shrink-0">+{more}</span>}
-        <ChevronDown className="h-4 w-4 shrink-0" aria-hidden />
+        {more > 0 && <span data-experience-more className="shrink-0">+{more}</span>}
+        <ChevronDown data-experience-chevron className="h-4 w-4 shrink-0" aria-hidden />
       </button>
 
       <Drawer open={open} onOpenChange={setOpen}>

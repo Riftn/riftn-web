@@ -1,0 +1,98 @@
+/*
+ * Colourful only: the profile after karincatraders' pick C (Requests
+ * 58430b4a). A gradient ring round the picture, a gradient Follow button, the
+ * job as one rounded line that folds the rest into "+N", the Badge Museum as
+ * one glowing card, and named tabs with a gradient line under the open one.
+ * Every other theme is untouched. Loaded with colourful.css (lib/theme-css).
+ * :not(#_) runs are specificity only, to sit above colourful.css's paint.
+ */
+
+html[data-colourful] {
+  --cf-ring: linear-gradient(135deg, #8b5cff, #ff4fa3 55%, #4aa8ff);
+  --cf-beam: linear-gradient(90deg, #8b5cff, #ff4fa3);
+}
+
+/* ---------- picture: gradient ring ---------- */
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-profile-avatar] button[data-pull-through] {
+  padding: 3px !important;
+  background: var(--cf-ring) !important;
+  box-shadow: 0 0 22px rgb(139 92 255 / 0.5), 0 0 8px rgb(255 79 163 / 0.35);
+}
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-profile-avatar] button[data-pull-through] > :is(img, div, span:not([aria-hidden])) {
+  border-radius: calc(var(--profile-avatar-radius) - 3px) !important;
+}
+
+/* ---------- Follow: the gradient key ---------- */
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-profile-follow] {
+  background: linear-gradient(135deg, #8b5cff, #c13fd9 55%, #ff4fa3) !important;
+  border-color: rgb(255 255 255 / 0.22) !important;
+  color: #fff !important;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgb(193 63 217 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.3) !important;
+}
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-profile-follow] :is(svg, span) { color: #fff !important; }
+
+/* ---------- @handle line: handle, then the wallet ---------- */
+html[data-colourful] [data-profile-handle-row] [data-profile-wallet]::before {
+  content: '·';
+  margin-right: 2px;
+  color: var(--cf-ink-3);
+}
+html[data-colourful]:not(#_):not(#_):not(#_) [data-profile-handle-row] [data-profile-wallet] { color: var(--cf-ink-2) !important; }
+
+/* ---------- the job: one rounded line, "+N" as a chip ---------- */
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-profile-header] [data-profile-experience] {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--cf-line-strong);
+  background: rgb(39 31 92 / 0.55);
+  color: #fff !important;
+  font-weight: 500;
+}
+html[data-colourful] [data-profile-header] [data-profile-experience] > span:nth-child(2) { flex: 1 1 auto; }
+html[data-colourful] [data-profile-header] [data-experience-logos] > :nth-child(n + 2) { display: none; }
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-profile-header] [data-experience-more] {
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: rgb(139 92 255 / 0.3);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+html[data-colourful] [data-profile-header] [data-experience-chevron] { color: var(--cf-ink-2); }
+
+/* ---------- Badge Museum: one glowing card ---------- */
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-cf-museum] [data-badge-museum-open] {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, rgb(52 38 124 / 0.9), rgb(30 22 80 / 0.92)) padding-box,
+    linear-gradient(135deg, #a78bfa, #6a5cff 45%, #ff4fa3) border-box;
+  box-shadow: 0 0 24px rgb(139 92 255 / 0.4), 0 10px 28px rgb(10 6 40 / 0.5);
+}
+html[data-colourful] [data-cf-museum] [data-cf-museum-crown] {
+  background: linear-gradient(160deg, #ffd36b, #f5a623 55%, #ff8a3c);
+  box-shadow: 0 0 14px rgb(245 185 66 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.45);
+}
+html[data-colourful]:not(#_):not(#_):not(#_) [data-cf-museum] [data-cf-museum-count] { color: var(--cf-ink-2) !important; }
+/* Small phones: three badges, so the title keeps its whole name. */
+@media (max-width: 379px) {
+  html[data-colourful] [data-cf-museum] [data-cf-museum-medals] > :nth-child(n + 4) { display: none; }
+}
+@media (hover: hover) {
+  html[data-colourful] [data-cf-museum] [data-badge-museum-open]:hover { filter: brightness(1.08); }
+}
+
+/* ---------- tabs: names beside the icons, a gradient line under the open one ---------- */
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-profile-tabs] [data-feed-nav] [data-feed-tab-btn][data-active="true"] {
+  background: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-profile-tabs] [data-profile-tab-beam] {
+  background: var(--cf-beam) !important;
+  box-shadow: 0 0 12px rgb(255 79 163 / 0.65), 0 0 4px rgb(139 92 255 / 0.8) !important;
+}
+html[data-colourful] [data-profile-tabs] [data-cf-named-tab] [data-cf-tab-count] { color: var(--cf-ink-2); }
+html[data-colourful] [data-profile-tabs] [data-cf-named-tab][data-active="true"] [data-cf-tab-count] { color: #fff; }

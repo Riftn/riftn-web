@@ -69,6 +69,7 @@ import { viewerShareUrl } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
 
 import { formatCount } from '@/lib/format-count';
+import { useAppTheme } from '@/contexts/ThemeContext';
 const ProfilePetCard = lazy(() => import('@/components/app/pet/ProfilePetCard'));
 export interface ProfileHeaderProps {
   profile: ProfileData;
@@ -150,6 +151,9 @@ export function ProfileHeader({
   const navigate = useNavigate();
 
   const { t } = useTranslation();
+  // Colourful (karincatraders' profile, Requests 58430b4a): the wallet joins
+  // the @handle line; colourful-profile.css does the rest of the look.
+  const colourful = useAppTheme().themeChoice === 'colourful';
   // The links pill sits in the card's bottom corner: on the mutuals row when
   // one shows, otherwise at the end of the Following/Followers line.
   const mutualFollowers = useMutualFollowers({ profileAddress: apiProfile?.walletAddress, enabled: !isViewingOwnProfile });
@@ -301,6 +305,26 @@ export function ProfileHeader({
       <Loader2 className="h-6 w-6 animate-spin text-white" />
     </span>
   );
+
+  const walletButton = isViewingOwnProfile && profile.walletAddress ? (() => {
+    const displayAddr = DISPLAY_WALLET_OVERRIDES[profile.walletAddress!.toLowerCase()] || profile.walletAddress!;
+    return (
+      <button
+        onClick={() => {
+          navigator.clipboard.writeText(profile.walletAddress!);
+          toast.success(_copy("copy.b00057d60b08", { defaultValue: "Address copied to clipboard" }));
+        }}
+        data-profile-wallet
+        className={cn("flex items-center gap-1.5 text-zinc-500 text-sm hover:text-zinc-300 transition-colors group", !colourful && "mt-1")}
+      >
+        <Wallet className="w-3.5 h-3.5" />
+        <span className="font-mono">
+          {displayAddr.slice(0, 6)}...{displayAddr.slice(-4)}
+        </span>
+        <Copy className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+      </button>
+    );
+  })() : null;
 
   return (
     <div data-profile-header data-profile-art={featuredCommunity ? true : undefined} data-keep-dark={featuredCommunity ? true : undefined} className="rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] overflow-hidden relative">
@@ -523,7 +547,7 @@ export function ProfileHeader({
                 </>
               )}
             </div>
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <div data-profile-handle-row className="flex flex-wrap items-center gap-x-2 gap-y-1">
               {badgeLayout.under.map((id) => nameBadge(id))}
               <button
                 onClick={() => {
@@ -554,30 +578,14 @@ export function ProfileHeader({
                   {profile.ensName}
                 </button>
               )}
+              {colourful && walletButton}
               {!isViewingOwnProfile && apiProfile?.followsYou && (
                 <span className="text-xs px-2 py-0.5 rounded-md bg-zinc-800/60 text-zinc-400">{_copy("copy.3457098e7042", { defaultValue: "Follows you" })}</span>
               )}
             </div>
           </div>
           
-          {isViewingOwnProfile && profile.walletAddress && (() => {
-            const displayAddr = DISPLAY_WALLET_OVERRIDES[profile.walletAddress!.toLowerCase()] || profile.walletAddress!;
-            return (
-              <button
-                onClick={() => {
-                  navigator.clipboard.writeText(profile.walletAddress!);
-                  toast.success(_copy("copy.b00057d60b08", { defaultValue: "Address copied to clipboard" }));
-                }}
-                className="flex items-center gap-1.5 mt-1 text-zinc-500 text-sm hover:text-zinc-300 transition-colors group"
-              >
-                <Wallet className="w-3.5 h-3.5" />
-                <span className="font-mono">
-                  {displayAddr.slice(0, 6)}...{displayAddr.slice(-4)}
-                </span>
-                <Copy className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-              </button>
-            );
-          })()}
+          {!colourful && walletButton}
           
           {profile.bio && (
             <TranslatableText publicContent text={translatedBio || profile.bio} className="mt-3 text-white/90 text-base leading-6 block" as="p" />
@@ -611,7 +619,7 @@ export function ProfileHeader({
 
           {/* Followers/Following */}
           {(!hideFollowerCounts || isViewingOwnProfile) ? (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3">
+            <div data-profile-counts className={cn("flex flex-wrap items-center gap-y-2 mt-3", colourful ? "gap-x-3" : "gap-x-4")}>
               {(showFollowingList || isViewingOwnProfile) ? (
                 <button 
                   onClick={() => {
@@ -662,12 +670,14 @@ export function ProfileHeader({
                   socials (verified, else entered in the app). Absent until
                   one carries a count. */}
               <TotalReachPill wallet={apiProfile?.walletAddress ?? profile.walletAddress} followers={profile.followers} customs={profile.customs} />
+              {/* Colourful: the joined date joins the counts as one slim line (still plain text). */}
+              {colourful && <span className="text-[13px] text-zinc-500"><JoinedInfo date={profile.joinedDate} /></span>}
             </div>
           ) : null}
 
           {/* Under the counts: the joined date, bio translate and the social links. */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-2 text-zinc-500 text-sm">
-            <JoinedInfo date={profile.joinedDate} />
+          <div data-profile-joined-row className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-2 text-zinc-500 text-sm">
+            {!(colourful && (!hideFollowerCounts || isViewingOwnProfile)) && <JoinedInfo date={profile.joinedDate} />}
             {hasTranslatableText(profile.bio) && !isViewingOwnProfile && (
               <BioTranslateButton
                 bio={profile.bio}

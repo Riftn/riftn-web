@@ -59,6 +59,7 @@ import type { SubscriptionPlan } from '@/lib/api/dehub';
 import { useCreateUsernameOffer } from '@/hooks/use-username-offers';
 import { useUsernameMarketConfig } from '@/hooks/use-username-market';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { formatCount } from '@/lib/format-count';
 import { CollapsingProfileHeader } from '@/components/app/profile/CollapsingProfileHeader';
 import { PageHeader } from '@/components/app/PageHeader';
 import { ProfileFollowButton } from '@/components/app/profile/ProfileFollowButton';
@@ -189,7 +190,9 @@ const PROFILE_TABS_STICKY_TOP = 4;
 export default function ProfilePage() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const { theme } = useAppTheme();
+  const { theme, themeChoice } = useAppTheme();
+  // Colourful (Requests 58430b4a): the open tab row names each tab beside its icon.
+  const colourfulTabs = themeChoice === 'colourful';
   // UI-only state managed in orchestrator
   const location = useLocation();
   const params = new URLSearchParams(location.search);
@@ -887,7 +890,7 @@ return () => rail.removeEventListener('wheel', onWheel);
           </>}
           <div className="relative min-w-0 flex-1 overflow-hidden rounded-xl">
           <div ref={tabsIndicatorLayerRef} className="relative overflow-visible">
-            <TabBeam rect={profileDragDisplayRect} enableTransition={!isProfileDragging && tabTransition} />
+            <TabBeam rect={profileDragDisplayRect} enableTransition={!isProfileDragging && tabTransition} wide={colourfulTabs && !isTabsStuck} />
             {/* Drag handle overlay */}
             {profileDragDisplayRect.ready && (
               <div
@@ -925,15 +928,28 @@ return () => rail.removeEventListener('wheel', onWheel);
                     aria-pressed={isActive}
                     title={t(`profile.tabs.${tab.value}`, tab.label)}
                     data-feed-tab-btn data-active={isActive}
+                    data-cf-named-tab={colourfulTabs && !isTabsStuck ? '' : undefined}
                     className={cn(
-                      'relative z-40 flex flex-col items-center justify-center gap-px px-2 rounded-xl transition-[color,opacity] duration-300 text-white',
+                      'relative z-40 flex items-center justify-center rounded-xl transition-[color,opacity] duration-300 text-white',
                       !isActive && 'opacity-60 hover:opacity-90',
-                      // Same tab size as the pinned bar, so the open pill doesn't squeeze them.
-                      isTabsStuck ? 'shrink-0 w-14 h-11' : 'flex-1 min-w-14 h-11',
+                      colourfulTabs && !isTabsStuck
+                        ? 'shrink-0 flex-row gap-1.5 px-3 h-11'
+                        // Same tab size as the pinned bar, so the open pill doesn't squeeze them.
+                        : cn('flex-col gap-px px-2', isTabsStuck ? 'shrink-0 w-14 h-11' : 'flex-1 min-w-14 h-11'),
                     )}
                   >
-                    <tab.icon data-tab-glyph className="relative z-10 size-7 shrink-0" />
-                    <span className="text-[11px] leading-tight font-medium relative z-10">{tab.count ?? '\u00a0'}</span>
+                    {colourfulTabs && !isTabsStuck ? (
+                      <>
+                        <tab.icon data-tab-glyph className="relative z-10 size-[18px] shrink-0" />
+                        <span className="relative z-10 whitespace-nowrap text-sm font-semibold leading-tight">{t(`profile.tabs.${tab.value}`, tab.label)}</span>
+                        {tab.count != null && <span data-cf-tab-count className="relative z-10 text-xs font-medium leading-tight">{formatCount(tab.count)}</span>}
+                      </>
+                    ) : (
+                      <>
+                        <tab.icon data-tab-glyph className="relative z-10 size-7 shrink-0" />
+                        <span className="text-[11px] leading-tight font-medium relative z-10">{tab.count ?? '\u00a0'}</span>
+                      </>
+                    )}
                   </button>
                 );
               })}
