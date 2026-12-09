@@ -23869,7 +23869,20 @@
       "musicBody": "Márcalo como video musical para que aparezca en la sección de música."
     },
     "media": {
-      "replaceVideo": "Cambiar video"
+      "replaceVideo": "Cambiar video",
+      "suggestedCovers": "Elige una portada",
+      "useFrameAsCover": "Usar este fotograma como portada"
+    },
+    "suggest": {
+      "menu": "Sugerir título y hashtags",
+      "working": "Viendo tu video…",
+      "titles": "Títulos",
+      "description": "Descripción",
+      "hashtags": "Hashtags",
+      "use": "Usar",
+      "addAllTags": "Añadir todos los hashtags",
+      "again": "Reintentar",
+      "failed": "No se pudieron crear sugerencias. Inténtalo de nuevo."
     },
     "destruct": {
       "offBody": "La publicación permanece.",

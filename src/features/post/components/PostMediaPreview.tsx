@@ -39,49 +39,10 @@ import { cn } from '@/lib/utils';
 import { keepPlan } from '../lib/video-pieces';
 import { cleanVideoTexts, finishedAspect } from '../lib/video-text';
 import { VideoTextLayer } from './VideoTextLayer';
-import { hasVideoEdits, paintEditedFrame, svgMatrixValues, videoEditsMatrix, vignetteBackground, type PostVideoEdits } from '../lib/video-edits';
+import { hasVideoEdits, svgMatrixValues, videoEditsMatrix, vignetteBackground, type PostVideoEdits } from '../lib/video-edits';
 import { isPaintingFile } from '@/lib/painting/engine';
-
-/** The frame at `at` seconds, with the video's edits painted on, as a JPEG blob URL for the post's cover. */
-function grabVideoFrame(url: string, at: number, edits?: PostVideoEdits | null): Promise<string | null> {
-  return new Promise((resolve) => {
-    const v = document.createElement('video');
-    v.muted = true;
-    v.playsInline = true;
-    v.preload = 'auto';
-    v.src = url;
-    let settled = false;
-    const done = (out: string | null) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timeout);
-      v.removeAttribute('src');
-      v.load();
-      resolve(out);
-    };
-    const timeout = setTimeout(() => done(null), 12000);
-    v.addEventListener('error', () => done(null), { once: true });
-    const capture = () => {
-      if (settled || !v.videoWidth) return done(null);
-      try {
-        const c = paintEditedFrame(v, v.videoWidth, v.videoHeight, edits);
-        c.toBlob((b) => { if (!settled) done(b?.size ? URL.createObjectURL(b) : null); }, 'image/jpeg', 0.9);
-      } catch { done(null); }
-    };
-    v.addEventListener('loadedmetadata', () => {
-      if (settled) return;
-      const target = Math.min(Math.max(0, at), Math.max(0, (v.duration || at) - 0.001));
-      // Some mobile browsers skip seeked when already at the first frame.
-      if (target === 0) {
-        if (v.readyState >= 2) capture();
-        else v.addEventListener('loadeddata', capture, { once: true });
-      } else {
-        v.addEventListener('seeked', capture, { once: true });
-        v.currentTime = target;
-      }
-    }, { once: true });
-  });
-}
+import { grabVideoFrame } from '../lib/video-frames';
+import { SuggestedCovers } from './SuggestedCovers';
 
 /**
  * The composer tile for a video: the shape of the picture after its turn and
@@ -1160,6 +1121,23 @@ export function PostMediaPreview({
                         </button>
                       )}
                     </div>
+
+                    {onAddThumbnail && !processingVideos.has(index) && (
+                      <SuggestedCovers
+                        url={m.preview}
+                        duration={m.duration}
+                        trimStart={m.trimStart}
+                        trimEnd={m.trimEnd}
+                        edits={m.videoEdits}
+                        aspect={videoTileGeometry(videoRatios[m.preview] ?? 1, m.videoEdits).aspect}
+                        current={m.thumbnail}
+                        onPick={(cover, at) => {
+                          coverTimes.current.set(m.preview, at);
+                          ownCovers.current.delete(cover);
+                          onAddThumbnail(index, cover);
+                        }}
+                      />
+                    )}
 
                     <DraftVideoProgress draft={draftVideo} />
                     

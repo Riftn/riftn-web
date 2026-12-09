@@ -23843,7 +23843,20 @@
       "musicBody": "Mark it as a music video so it is listed with music."
     },
     "media": {
-      "replaceVideo": "Change video"
+      "replaceVideo": "Change video",
+      "suggestedCovers": "Pick a cover",
+      "useFrameAsCover": "Use this frame as the cover"
+    },
+    "suggest": {
+      "menu": "Suggest title & tags",
+      "working": "Watching your video…",
+      "titles": "Titles",
+      "description": "Description",
+      "hashtags": "Hashtags",
+      "use": "Use",
+      "addAllTags": "Add all hashtags",
+      "again": "Try again",
+      "failed": "Couldn’t make suggestions. Try again."
     },
     "destruct": {
       "offBody": "The post stays up.",

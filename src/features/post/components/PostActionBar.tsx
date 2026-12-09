@@ -27,6 +27,7 @@ import MessageSquare from "@/components/ui/cut-icons/messages";
 import Languages from "@/components/ui/cut-icons/language";
 import { LANGUAGE_NAMES } from '@/hooks/use-user-language';
 import { TranslateLanguageList } from './TranslateLanguageList';
+import { VideoSuggestPanel, type VideoSuggestProps } from './VideoSuggestPanel';
 import { rememberedTranslateLang } from '../post-translate';
 
 import { Button } from '@/components/ui/button';
@@ -68,6 +69,8 @@ interface PostActionBarProps {
   onEnhanceWithAI: (mode: 'spellcheck' | 'grammar' | 'style', style?: string) => void;
   /** AI menu > Translate: turn the draft into the picked language. */
   onTranslate?: (lang: string) => void;
+  /** AI menu > Suggest title & tags; only with a video attached. */
+  videoSuggest?: VideoSuggestProps;
   onPost: () => void;
   /** Opens the post drawn by the real feed card. */
   onPreview?: () => void;
@@ -134,6 +137,7 @@ export function PostActionBar({
   onCameraCapture,
   onEnhanceWithAI,
   onTranslate,
+  videoSuggest,
   onPost,
   onPreview,
   canPost,
@@ -188,6 +192,7 @@ export function PostActionBar({
   const [enhanceSheetOpen, setEnhanceSheetOpen] = useState(false);
   const [styleView, setStyleView] = useState(false);
   const [langView, setLangView] = useState(false);
+  const [suggestView, setSuggestView] = useState(false);
   const navigate = useNavigate();
   const isLive = liveMode !== null;
   const attachmentInputRef = useRef<HTMLInputElement>(null);
@@ -252,6 +257,13 @@ export function PostActionBar({
     setEnhanceSheetOpen(false);
     setStyleView(false);
     setLangView(false);
+    setSuggestView(false);
+  };
+
+  const handleSuggest = () => {
+    setSuggestView(true);
+    // Open straight on the last answer; ask again only from Try again.
+    if (!videoSuggest?.result && !videoSuggest?.loading) videoSuggest?.onSuggest();
   };
 
   const handleTranslate = (lang: string) => {
@@ -262,7 +274,9 @@ export function PostActionBar({
   // Menu content - used in Drawer on all devices
   const menuContent = (
     <div className="flex flex-col max-h-[50vh] overflow-y-auto pb-4">
-      {langView ? (
+      {suggestView && videoSuggest ? (
+        <VideoSuggestPanel {...videoSuggest} />
+      ) : langView ? (
         <TranslateLanguageList onPick={handleTranslate} />
       ) : styleView ? (
         <>
@@ -280,6 +294,19 @@ export function PostActionBar({
         </>
       ) : (
         <>
+          {videoSuggest && (
+            <button
+              type="button"
+              data-suggest-video
+              onClick={handleSuggest}
+              className="flex items-center justify-between px-4 py-3 text-sm text-white hover:bg-white/10 transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <Hash className="w-5 h-5 text-white" />{_copy("post.suggest.menu", { defaultValue: "Suggest title & tags" })}</div>
+              <ChevronRight className="w-4 h-4 text-zinc-500" />
+            </button>
+          )}
+
           <button
             type="button"
             onClick={handleSpellCheck}
@@ -798,7 +825,8 @@ export function PostActionBar({
         <Button
           variant="outline"
           size="sm"
-          disabled={!hasText || isEnhancing}
+          disabled={(!hasText && !videoSuggest) || isEnhancing}
+          data-ai-menu
           onClick={() => setEnhanceSheetOpen(true)}
           className="rounded-xl border-white/20 bg-white/5 text-white hover:bg-white/10 hover:text-white gap-1.5 text-xs px-3 h-8"
         >
@@ -809,17 +837,17 @@ export function PostActionBar({
         <Drawer open={enhanceSheetOpen} onOpenChange={handleCloseEnhance}>
           <DrawerContent column glass className="border-t border-white/10 max-h-[90dvh]">
             <DrawerHeader className="border-b border-white/10">
-              {(styleView || langView) && (
+              {(styleView || langView || suggestView) && (
                 <button
                   type="button"
-                  onClick={() => { setStyleView(false); setLangView(false); }}
+                  onClick={() => { setStyleView(false); setLangView(false); setSuggestView(false); }}
                   className="flex items-center gap-1 text-sm text-zinc-400 hover:text-white transition-colors mb-2"
                 >
                   <ChevronLeft className="w-4 h-4" />{_copy("copy.76900f1bfd16", { defaultValue: "Back" })}</button>
               )}
               <DrawerTitle className="text-white flex items-center gap-2">
                 {langView ? <Languages className="w-5 h-5 text-white" /> : <Sparkles className="w-5 h-5 text-white" />}
-                {langView ? _copy("copy.1944d5ab19cd", { defaultValue: "Translate to" }) : styleView ? _copy("copy.dc7a1d57c478", { defaultValue: "Choose Style" }) : _copy("copy.a91c19f54936", { defaultValue: "Enhance" })}
+                {suggestView ? _copy("post.suggest.menu", { defaultValue: "Suggest title & tags" }) : langView ? _copy("copy.1944d5ab19cd", { defaultValue: "Translate to" }) : styleView ? _copy("copy.dc7a1d57c478", { defaultValue: "Choose Style" }) : _copy("copy.a91c19f54936", { defaultValue: "Enhance" })}
               </DrawerTitle>
             </DrawerHeader>
             {menuContent}
