@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, Bookmark, Folder, FolderPlus, MoreHorizontal, Pencil, Pin, Trash2 } from 'lucide-react';
+import { ArrowLeft, Bookmark, Folder, FolderPlus, MoreHorizontal, Pencil, Pin, PinOff, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { SavedContextMenu, savedDropdownItems, type SavedMenuAction } from '@/components/app/chat/SavedMenu';
 import { formatCount } from '@/lib/format-count';
-import { cn } from '@/lib/utils';
 import { SavedFolderPickList } from '@/components/app/chat/SavedFolderPicker';
 import { SavedMessageLine } from '@/components/app/chat/SavedMessageLine';
 import {
@@ -17,7 +17,8 @@ import {
 } from '@/lib/api/dehub/saved-messages';
 
 const ICON_BTN = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-zinc-300 [@media(hover:hover)]:hover:bg-white/10 [@media(hover:hover)]:hover:text-white';
-const ROW = 'flex min-h-11 items-center gap-3 rounded-xl px-3';
+const SECTION = 'flex items-center gap-1.5 px-1 pb-1.5 text-[12px] font-semibold text-zinc-300';
+const byName = (a: SavedFolder, b: SavedFolder) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true });
 
 /** The "Saved messages" chip in the chat tabs row. It opens the Saved messages page; it never filters the list. */
 export function SavedMessagesChip({ onOpen }: { onOpen: () => void }) {
@@ -32,8 +33,8 @@ export function SavedMessagesChip({ onOpen }: { onOpen: () => void }) {
 
 /**
  * Saved messages as its own chat page: full height like an open chat, a
- * header with back, folders (one level) on the top level, pinned messages
- * first, then each saved line as the chat shows it.
+ * header with back, folder tiles (A to Z, pinned folders first) on the top
+ * level, pinned messages, then each saved line as the chat shows it.
  */
 export function SavedMessagesView({ address, chats, onBack }: {
   address: string;
@@ -60,7 +61,9 @@ export function SavedMessagesView({ address, chats, onBack }: {
   const folder = folders.find(f => f.id === folderId) ?? null;
   const pinned = list.data?.pages[0]?.pinned ?? [];
   const items = list.data?.pages.flatMap(page => page.items) ?? [];
-  const here = folderId ? [] : [...folders].sort((a, b) => a.name.localeCompare(b.name));
+  const here = folderId ? [] : [...folders].sort(byName);
+  const pinnedFolders = here.filter(f => f.pinned);
+  const otherFolders = here.filter(f => !f.pinned);
   const counts = useMemo(() => {
     const out: Record<string, number> = {};
     for (const id of Object.values(foldersQuery.data?.placements ?? {})) out[id] = (out[id] ?? 0) + 1;
@@ -93,6 +96,13 @@ export function SavedMessagesView({ address, chats, onBack }: {
       if (folderId === target.id) setFolderId(null);
       toast.success(t('savedFolders.deletedTop', { defaultValue: 'Folder deleted. What was inside is back in Saved messages' }));
     } catch { failed(); }
+    finally { setBusy(false); }
+  };
+
+  const toggleFolderPin = async (target: SavedFolder) => {
+    setBusy(true);
+    try { store(await putSavedFolders(folders.map(f => (f.id === target.id ? { ...f, pinned: !target.pinned } : f)))); }
+    catch { failed(); }
     finally { setBusy(false); }
   };
 
@@ -154,25 +164,34 @@ export function SavedMessagesView({ address, chats, onBack }: {
     </form>
   );
 
+  const folderActions = (target: SavedFolder): SavedMenuAction[] => [
+    { key: 'pin', icon: target.pinned ? <PinOff className="mr-2 h-4 w-4" /> : <Pin className="mr-2 h-4 w-4" />,
+      label: target.pinned ? t('savedFolders.unpinFolder', { defaultValue: 'Unpin folder' }) : t('savedFolders.pinFolder', { defaultValue: 'Pin folder' }),
+      onSelect: () => void toggleFolderPin(target) },
+    { key: 'rename', icon: <Pencil className="mr-2 h-4 w-4" />, label: t('savedFolders.rename', { defaultValue: 'Rename' }), onSelect: () => { setNaming(target.id); setName(target.name); } },
+    { key: 'delete', icon: <Trash2 className="mr-2 h-4 w-4" />, label: t('savedFolders.delete', { defaultValue: 'Delete folder' }), onSelect: () => void deleteFolder(target), danger: true, disabled: busy },
+  ];
+
   const folderMenu = (target: SavedFolder) => (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <button type="button" className={ICON_BTN} aria-label={t('savedFolders.options', { defaultValue: 'Folder options' })}><MoreHorizontal className="h-[18px] w-[18px]" /></button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" data-glass-menu>
-        <DropdownMenuItem onSelect={() => { setNaming(target.id); setName(target.name); }}>
-          <Pencil className="mr-2 h-4 w-4" />{t('savedFolders.rename', { defaultValue: 'Rename' })}
-        </DropdownMenuItem>
-        <DropdownMenuItem className="text-red-400" disabled={busy} onSelect={() => void deleteFolder(target)}>
-          <Trash2 className="mr-2 h-4 w-4" />{t('savedFolders.delete', { defaultValue: 'Delete folder' })}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
+      <DropdownMenuContent align="end" data-glass-menu>{savedDropdownItems(folderActions(target))}</DropdownMenuContent>
     </DropdownMenu>
+  );
+
+  const tiles = (group: SavedFolder[]) => (
+    <div data-saved-folder-grid className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5">
+      {group.map(f => (
+        <FolderTile key={f.id} folder={f} count={counts[f.id] ?? 0} onOpen={() => { setFolderId(f.id); setNaming(null); }} actions={folderActions(f)} />
+      ))}
+    </div>
   );
 
   const back = () => { if (folderId) { setFolderId(null); setNaming(null); } else onBack(); };
   const chatName = (id: string) => chats.find(chat => chat.id === id)?.name || t('dm.conversation', { defaultValue: 'Conversation' });
-  const empty = list.isSuccess && !items.length && !pinned.length && !here.length;
+  const empty = list.isSuccess && !items.length && !pinned.length;
 
   return (
     <div data-page-bento data-bento-flat data-saved-messages className="relative flex h-full flex-col overflow-hidden">
@@ -189,37 +208,44 @@ export function SavedMessagesView({ address, chats, onBack }: {
             {folder && <p className="truncate text-[12px] text-zinc-400">{title}</p>}
           </>}
         </div>
-        {folder ? folderMenu(folder) : (
-          <button type="button" data-saved-folder-new className={ICON_BTN} aria-label={t('savedFolders.newFolder', { defaultValue: 'New folder' })}
-            title={t('savedFolders.newFolder', { defaultValue: 'New folder' })} onClick={() => { setNaming('new'); setName(''); }}>
-            <FolderPlus className="h-5 w-5" />
-          </button>
-        )}
+        {folder && folderMenu(folder)}
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-6 pt-2">
         <div className="mx-auto flex max-w-3xl flex-col gap-1">
-          {naming === 'new' && nameRow}
-          {here.map(f => naming === f.id ? <div key={f.id}>{nameRow}</div> : (
-            <div key={f.id} data-saved-folder className={cn(ROW, 'pr-1 [@media(hover:hover)]:hover:bg-white/[0.06]')}>
-              <button type="button" className="flex min-w-0 flex-1 items-center gap-3 py-2 text-left" onClick={() => { setFolderId(f.id); setNaming(null); }}>
-                <Folder className="h-5 w-5 shrink-0 text-zinc-300" />
-                <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-white">{f.name}</span>
-                <span className="flex shrink-0 items-center gap-1 text-[12px] text-zinc-400"><Bookmark className="h-3 w-3" />{formatCount(counts[f.id] ?? 0)}</span>
-              </button>
-              {folderMenu(f)}
-            </div>
-          ))}
+          {!folderId && (
+            <section data-saved-folders className="flex flex-col gap-3 pb-1">
+              {naming && naming !== folder?.id && nameRow}
+              {!!pinnedFolders.length && (
+                <div>
+                  <h3 className={SECTION}><Pin className="h-3.5 w-3.5" />{t('savedFolders.pinnedFolders', { defaultValue: 'Pinned folders' })}</h3>
+                  {tiles(pinnedFolders)}
+                </div>
+              )}
+              <div>
+                <h3 className={SECTION}><Folder className="h-3.5 w-3.5" />{t('savedFolders.folders', { defaultValue: 'Folders' })}</h3>
+                <div data-saved-folder-grid className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5">
+                  {otherFolders.map(f => (
+                    <FolderTile key={f.id} folder={f} count={counts[f.id] ?? 0} onOpen={() => { setFolderId(f.id); setNaming(null); }} actions={folderActions(f)} />
+                  ))}
+                  <button type="button" data-saved-folder-new onClick={() => { setNaming('new'); setName(''); }}
+                    className="flex aspect-square flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-white/20 p-2 text-[12px] font-medium text-zinc-300 [@media(hover:hover)]:hover:bg-white/[0.06] [@media(hover:hover)]:hover:text-white">
+                    <FolderPlus className="h-5 w-5" />{t('savedFolders.newFolder', { defaultValue: 'New folder' })}
+                  </button>
+                </div>
+              </div>
+            </section>
+          )}
           {list.isLoading && <p className="px-3 py-2 text-[13px] text-zinc-400">{t('common.loading', { defaultValue: 'Loading…' })}</p>}
           {list.isError && <button type="button" className="px-3 py-2 text-left text-[14px] text-white" onClick={() => void list.refetch()}>{t('common.retry', { defaultValue: 'Retry' })}</button>}
           {empty && (
             <p className="px-3 py-6 text-center text-[13px] text-zinc-400">
               {folderId ? t('savedFolders.emptyFolder', { defaultValue: 'This folder is empty. Use the message menu on a saved message to move it here' })
-                : t('dm.noSavedMessages', { defaultValue: 'No saved messages yet' })}
+                : <>{t('dm.noSavedMessages', { defaultValue: 'No saved messages yet' })}<br />{t('savedFolders.emptyHint', { defaultValue: 'To save a message, open its menu in any chat and pick Save message' })}</>}
             </p>
           )}
           {!!pinned.length && (
             <section data-saved-pins className="mt-2">
-              <h3 className="flex items-center gap-1.5 px-1 pb-1 text-[12px] font-semibold text-zinc-300"><Pin className="h-3.5 w-3.5" />{t('savedFolders.pinned', { defaultValue: 'Pinned' })}</h3>
+              <h3 className={SECTION}><Pin className="h-3.5 w-3.5" />{t('savedFolders.pinnedMessages', { defaultValue: 'Pinned messages' })}</h3>
               {pinned.map(line)}
             </section>
           )}
@@ -240,5 +266,34 @@ export function SavedMessagesView({ address, chats, onBack }: {
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+/** A folder as a small rounded tile: icon, name, how many messages; ⋯ or right-click for its menu. */
+function FolderTile({ folder, count, onOpen, actions }: { folder: SavedFolder; count: number; onOpen: () => void; actions: SavedMenuAction[] }) {
+  const { t } = useTranslation();
+  return (
+    <SavedContextMenu actions={actions}>
+      <div data-saved-folder className="relative">
+        <button type="button" onClick={onOpen}
+          className="flex aspect-square w-full flex-col justify-between rounded-xl border border-white/[0.12] bg-white/[0.04] p-2.5 text-left [@media(hover:hover)]:hover:bg-white/[0.08]">
+          <Folder className="h-5 w-5 text-zinc-300" />
+          <span className="min-w-0">
+            <span className="line-clamp-2 break-words text-[13px] font-semibold leading-tight text-white">{folder.name}</span>
+            <span className="mt-0.5 flex items-center gap-1 text-[11px] text-zinc-400"><Bookmark className="h-3 w-3" />{formatCount(count)}</span>
+          </span>
+        </button>
+        {folder.pinned && <Pin data-saved-folder-pinned className="pointer-events-none absolute left-9 top-3 h-3 w-3 text-zinc-400" aria-label={t('savedFolders.pinned', { defaultValue: 'Pinned' })} />}
+        <DropdownMenu modal={false}>
+          <DropdownMenuTrigger asChild>
+            <button type="button" className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 [@media(hover:hover)]:hover:bg-white/10 [@media(hover:hover)]:hover:text-white"
+              aria-label={t('savedFolders.options', { defaultValue: 'Folder options' })}>
+              <MoreHorizontal className="h-4 w-4" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" data-glass-menu>{savedDropdownItems(actions)}</DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </SavedContextMenu>
   );
 }
