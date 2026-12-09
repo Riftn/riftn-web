@@ -6,7 +6,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { KitButton } from '@/components/app/page-kit/PageKit';
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
 import {
@@ -112,10 +111,11 @@ export function SavedMessages({ address, chats }: { address: string; chats: { id
         placeholder={t('savedFolders.folderName', { defaultValue: 'Folder name' })}
         className="h-10 min-w-0 flex-1 rounded-[10px] border border-white/15 bg-white/[0.06] px-3 text-[16px] text-white placeholder:text-zinc-500 focus:outline-none sm:text-sm"
       />
-      <KitButton variant="quiet" onClick={() => setNaming(null)}>{t('common.cancel', { defaultValue: 'Cancel' })}</KitButton>
-      <KitButton type="submit" disabled={!name.trim() || busy}>
+      {/* Same markup as the page kit's KitButton. */}
+      <button type="button" data-kit-button="quiet" onClick={() => setNaming(null)}>{t('common.cancel', { defaultValue: 'Cancel' })}</button>
+      <button type="submit" data-kit-button="primary" disabled={!name.trim() || busy}>
         {naming === 'new' ? t('savedFolders.create', { defaultValue: 'Create' }) : t('common.save', { defaultValue: 'Save' })}
-      </KitButton>
+      </button>
     </form>
   );
 
