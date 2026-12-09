@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Bookmark, ChevronLeft, ChevronRight, Folder, FolderInput, FolderPlus, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Bookmark, ChevronLeft, ChevronRight, Folder, FolderPlus, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -8,9 +8,11 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
+import { SavedFolderPickList } from '@/components/app/chat/SavedFolderPicker';
+import { SavedMessageLine } from '@/components/app/chat/SavedMessageLine';
 import {
   MAX_SAVED_FOLDER_DEPTH, MAX_SAVED_FOLDER_NAME, moveSavedMessages, newSavedFolderId, putSavedFolders,
-  savedFolderDepth, savedFolderPath, savedFolderTree, savedFoldersKey, setSavedMessage, useSavedFolders, useSavedMessages,
+  savedFolderDepth, savedFolderPath, savedFoldersKey, setSavedMessage, useSavedFolders, useSavedMessages,
   type SavedFolder, type SavedFolders,
 } from '@/lib/api/dehub/saved-messages';
 
@@ -18,7 +20,8 @@ const ICON_BTN = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg t
 const ROW = 'flex min-h-11 items-center gap-3 rounded-xl px-3';
 
 export function SavedMessages({ address, chats }: { address: string; chats: { id: string; name: string }[] }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   /** The folder being looked at; null = the top level. */
@@ -120,29 +123,12 @@ export function SavedMessages({ address, chats }: { address: string; chats: { id
   );
 
   const picker = moving && (
-    <div data-saved-folder-picker className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1">
       <div className="flex items-center gap-2">
         <button type="button" className={ICON_BTN} aria-label={t('common.back', { defaultValue: 'Back' })} onClick={() => setMoving(null)}><ChevronLeft className="h-[18px] w-[18px]" /></button>
         <p className="text-[14px] font-semibold text-white">{t('savedFolders.moveTo', { defaultValue: 'Move to folder' })}</p>
       </div>
-      <button type="button" disabled={busy || !placements[moving]} onClick={() => void moveTo(null)} className={cn(ROW, 'text-left text-white disabled:opacity-45 [@media(hover:hover)]:hover:bg-white/[0.06]')}>
-        <Bookmark className="h-[18px] w-[18px] shrink-0 text-zinc-400" />
-        <span className="truncate text-[14px]">{title}</span>
-      </button>
-      {savedFolderTree(folders).map(({ folder, depth }) => (
-        <button
-          key={folder.id}
-          type="button"
-          disabled={busy || placements[moving] === folder.id}
-          onClick={() => void moveTo(folder.id)}
-          style={{ paddingLeft: 12 + depth * 20 }}
-          className={cn(ROW, 'text-left text-white disabled:opacity-45 [@media(hover:hover)]:hover:bg-white/[0.06]')}
-        >
-          <Folder className="h-[18px] w-[18px] shrink-0 text-zinc-400" />
-          <span className="truncate text-[14px]">{folder.name}</span>
-        </button>
-      ))}
-      {!folders.length && <p className="px-3 py-2 text-[13px] text-zinc-400">{t('savedFolders.noFolders', { defaultValue: 'No folders yet. Make one with New folder' })}</p>}
+      <SavedFolderPickList address={address} folders={folders} current={placements[moving] ?? null} busy={busy} onPick={(id) => void moveTo(id)} />
     </div>
   );
 
@@ -214,23 +200,21 @@ export function SavedMessages({ address, chats }: { address: string; chats: { id
             </p>
           )}
           {Array.from(new Set(items.map(item => item.conversationId))).map(id =>
-            <section key={id} className="mt-2">
-              <h3 className="px-3 pb-1 text-[12px] font-semibold text-zinc-400">{chats.find(chat => chat.id === id)?.name || t('dm.conversation', { defaultValue: 'Conversation' })}</h3>
-              {items.filter(item => item.conversationId === id).map(({ messageId }) =>
-                <div key={messageId} data-saved-message className={cn(ROW, 'pr-1 [@media(hover:hover)]:hover:bg-white/[0.06]')}>
-                  <Link className="min-w-0 flex-1 truncate py-2 text-[14px] text-white" onClick={() => close(false)} to={`/app/messages?conversation=${id}&msg=${messageId}`}>
-                    {new Date(parseInt(messageId.slice(0, 8), 16) * 1000).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })}
-                  </Link>
-                  <button type="button" className={ICON_BTN} aria-label={t('savedFolders.moveTo', { defaultValue: 'Move to folder' })} title={t('savedFolders.moveTo', { defaultValue: 'Move to folder' })} onClick={() => setMoving(messageId)}>
-                    <FolderInput className="h-4 w-4" />
-                  </button>
-                  <button type="button" className={ICON_BTN} aria-label={t('common.remove', { defaultValue: 'Remove' })} onClick={async () => {
+            <section key={id} data-saved-chat className="mt-3">
+              <h3 className="px-1 pb-1 text-[12px] font-semibold text-zinc-400">{chats.find(chat => chat.id === id)?.name || t('dm.conversation', { defaultValue: 'Conversation' })}</h3>
+              {items.filter(item => item.conversationId === id).map(item =>
+                <SavedMessageLine
+                  key={item.messageId}
+                  item={item}
+                  onOpen={() => { close(false); navigate(`/app/messages?conversation=${id}&msg=${item.messageId}`); }}
+                  onMove={() => setMoving(item.messageId)}
+                  onRemove={async () => {
                     try {
-                      await setSavedMessage(id, messageId, false);
+                      await setSavedMessage(id, item.messageId, false);
                       await Promise.all([list.refetch(), foldersQuery.refetch()]);
                     } catch { toast.error(t('dm.removeSaveFailed', { defaultValue: 'Could not remove saved message' })); }
-                  }}><Trash2 className="h-4 w-4" /></button>
-                </div>)}
+                  }}
+                />)}
             </section>)}
           {list.hasNextPage && <button type="button" className="px-3 py-2 text-left text-[14px] text-white" disabled={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}>{t('common.loadMore', { defaultValue: 'Load more' })}</button>}
         </div>}

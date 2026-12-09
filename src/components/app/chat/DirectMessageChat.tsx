@@ -155,6 +155,7 @@ import {
   onDmError,
 } from '@/lib/api/dehub/dm-socket';
 import { setSavedMessage } from '@/lib/api/dehub/saved-messages';
+import { SaveToFolderSheet } from '@/components/app/chat/SavedFolderPicker';
 import { ForwardMessageDialog } from './ForwardMessageDialog';
 import { PublicChatQuoteCard } from './PublicChatQuoteCard';
 import { DeleteMessageDialog, type DeleteScope } from './DeleteMessageDialog';
@@ -3085,11 +3086,10 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
   // (`new_<address>`, a bare address) has no id a link could name yet.
   const linkableChat = /^[A-Za-z0-9_-]{1,64}$/.test(resolvedConversationId || '')
     && !resolvedConversationId.startsWith('new_') && !/^0x[0-9a-f]{40}$/i.test(resolvedConversationId);
-  const handleSaveMessage = useCallback(async (m: DmMessage) => {
-    try {
-      await setSavedMessage(resolvedConversationId, m._id, true);
-      toast.success(_copy('dm.messageSaved', { defaultValue: 'Message saved' }));
-    } catch { toast.error(_copy('dm.saveFailed', { defaultValue: 'Could not save this message' })); }
+  // "Save message" asks where it goes (top of Saved messages, a folder, or a new one).
+  const [saveTarget, setSaveTarget] = useState<{ conversationId: string; messageId: string } | null>(null);
+  const handleSaveMessage = useCallback((m: DmMessage) => {
+    setSaveTarget({ conversationId: resolvedConversationId, messageId: m._id });
   }, [resolvedConversationId]);
   const handleCopyLink = useCallback((m: DmMessage) => {
     copyChatMessageLink({ kind: 'dm', conversationId: resolvedConversationId }, m._id);
@@ -4301,6 +4301,8 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         downloadable
       />
 
+      {/* Save message: pick the folder */}
+      {walletAddress && <SaveToFolderSheet address={walletAddress} target={saveTarget} onClose={() => setSaveTarget(null)} />}
       {/* Forward message picker */}
       <ForwardMessageDialog
         open={!!forwardMessageTarget || !!bulkForward}

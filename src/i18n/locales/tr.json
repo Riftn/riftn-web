@@ -490,7 +490,17 @@
     "deleted": "Klasör silindi. İçindekiler bir üst seviyeye taşındı",
     "failed": "Klasörlerin güncellenemedi",
     "empty": "Bu klasör boş. Kaydedilen bir mesajdaki klasör düğmesiyle onu buraya taşı",
-    "noFolders": "Henüz klasör yok. Yeni klasör ile bir tane oluştur"
+    "noFolders": "Henüz klasör yok. Yeni klasör ile bir tane oluştur",
+    "saveTo": "Şuraya kaydet",
+    "savedTo": "{{name}} klasörüne kaydedildi",
+    "you": "Sen",
+    "openInChat": "Sohbette aç",
+    "gone": "Bu mesaj artık mevcut değil",
+    "encrypted": "Şifreli mesaj. Okumak için sohbeti aç",
+    "locked": "Kilitli. Açmak için sohbeti aç",
+    "voice": "Sesli mesaj",
+    "poll": "Anket",
+    "file": "Dosya"
   },
   "msgMenu": {
     "markUnreadFromHere": "Buradan itibaren okunmadı yap",

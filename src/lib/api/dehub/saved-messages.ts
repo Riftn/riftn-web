@@ -1,7 +1,15 @@
 import { apiCall } from './core';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import type { DmMessage } from './dm';
 
-export interface SavedMessage { conversationId: string; messageId: string }
+export interface SavedMessage {
+  conversationId: string;
+  messageId: string;
+  /** The line as the chat shows it to you now; null once you can no longer see it. */
+  message?: DmMessage | null;
+  /** The other person in the chat: opens end-to-end encrypted lines. */
+  peer?: string | null;
+}
 interface SavedPage { items: SavedMessage[]; next: string | null }
 
 /** A Saved messages folder. `parent` null = top level. */
@@ -18,7 +26,7 @@ export function useSavedMessages(address: string, open: boolean, folder: string 
     enabled: open && !!address,
     initialPageParam: null as string | null,
     queryFn: ({ pageParam }) => {
-      const params = new URLSearchParams({ folder: folder ?? 'root' });
+      const params = new URLSearchParams({ folder: folder ?? 'root', full: '1' });
       if (pageParam) params.set('before', pageParam);
       return apiCall<SavedPage>(`/api/dm/saved-messages?${params}`, { requiresAuth: true });
     },
@@ -91,7 +99,8 @@ export function savedFolderTree(folders: SavedFolder[]): { folder: SavedFolder; 
   return out;
 }
 
-export async function setSavedMessage(conversationId: string, messageId: string, saved: boolean) {
+/** Save (or unsave) a message; `folderId` files it into that folder in the same step. */
+export async function setSavedMessage(conversationId: string, messageId: string, saved: boolean, folderId?: string | null) {
   const path = `/dm/saved-messages/${encodeURIComponent(conversationId)}/${encodeURIComponent(messageId)}`;
-  await apiCall('/api' + path, { method: 'POST', body: { saved }, requiresAuth: true });
+  await apiCall('/api' + path, { method: 'POST', body: { saved, ...(saved && folderId ? { folderId } : {}) }, requiresAuth: true });
 }
