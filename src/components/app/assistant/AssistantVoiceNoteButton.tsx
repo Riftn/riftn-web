@@ -12,6 +12,10 @@ import { cn } from '@/lib/utils';
 /** A press shorter than this is a tap: it keeps recording until the next tap. */
 const TAP_MS = 350;
 const MAX_SECONDS = 120;
+// Inline so canvas themes that repaint colour classes can't wash out the live state.
+const RED = 'hsl(0 84% 60%)';
+const RED_WASH = 'hsl(0 84% 60% / 0.16)';
+const RED_TEXT = 'hsl(0 80% 56%)';
 
 type Props = {
   /** Gets what was said, ready to send as the next message. */
@@ -116,11 +120,8 @@ export function AssistantVoiceNoteButton({ onText, disabled, buttonClassName }: 
             title={t('assistant.voiceNoteCancel', 'Cancel voice note')}>
             <X className="w-[16px] h-[16px]" />
           </button>
-          <span className="flex items-center gap-1.5 pr-1 text-[13px] font-medium tabular-nums text-red-400" aria-live="polite">
-            <span className="relative flex size-2.5" aria-hidden>
-              <span className="absolute inline-flex size-2.5 rounded-full bg-red-500/50 motion-safe:animate-ping" />
-              <span className="relative inline-flex size-2.5 rounded-full bg-red-500" />
-            </span>
+          <span className="flex items-center gap-1.5 pr-1 text-[13px] font-semibold tabular-nums text-white/80" aria-live="polite">
+            <span className="inline-flex size-2.5 rounded-full motion-safe:animate-pulse" style={{ backgroundColor: RED }} aria-hidden />
             {time}
           </span>
         </>
@@ -133,12 +134,12 @@ export function AssistantVoiceNoteButton({ onText, disabled, buttonClassName }: 
         disabled={(disabled && !recording) || working}
         onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
         onKeyDown={onKeyDown} onContextMenu={event => event.preventDefault()}
-        className={cn(buttonClassName, 'select-none [touch-action:none] [-webkit-touch-callout:none]',
-          recording && 'bg-red-500/15 text-red-400 [@media(hover:hover)]:hover:bg-red-500/25 [@media(hover:hover)]:hover:text-red-400')}>
+        style={recording ? { backgroundColor: RED_WASH, color: RED_TEXT } : undefined}
+        className={cn(buttonClassName, 'select-none [touch-action:none] [-webkit-touch-callout:none]')}>
         {working
           ? <Loader2 className="w-[18px] h-[18px] animate-spin" />
           : recording
-            ? <span className="block size-3 rounded-[3px] bg-red-500" aria-hidden />
+            ? <span className="block size-3 rounded-[3px]" style={{ backgroundColor: RED }} aria-hidden />
             : <Mic className="w-[18px] h-[18px]" />}
       </button>
     </div>
