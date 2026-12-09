@@ -503,7 +503,14 @@
     "pinnedToast": "Épinglé en haut",
     "unpinnedToast": "Désépinglé",
     "deletedTop": "Dossier supprimé. Son contenu est revenu dans Messages enregistrés",
-    "emptyFolder": "Ce dossier est vide. Utilisez le menu d’un message enregistré pour le déplacer ici"
+    "emptyFolder": "Ce dossier est vide. Utilisez le menu d’un message enregistré pour le déplacer ici",
+    "copyText": "Copier le texte",
+    "pinnedFolders": "Dossiers épinglés",
+    "folders": "Dossiers",
+    "pinnedMessages": "Messages épinglés",
+    "pinFolder": "Épingler le dossier",
+    "unpinFolder": "Désépingler le dossier",
+    "emptyHint": "Pour enregistrer un message, ouvrez son menu dans n’importe quelle discussion et choisissez Enregistrer le message"
   },
   "msgMenu": {
     "markUnreadFromHere": "Marquer non lu à partir d'ici",

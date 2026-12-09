@@ -508,7 +508,14 @@
     "pinnedToast": "En üste sabitlendi",
     "unpinnedToast": "Sabitleme kaldırıldı",
     "deletedTop": "Klasör silindi. İçindekiler Kaydedilen mesajlara geri döndü",
-    "emptyFolder": "Bu klasör boş. Buraya taşımak için kayıtlı bir mesajın menüsünü kullan"
+    "emptyFolder": "Bu klasör boş. Buraya taşımak için kayıtlı bir mesajın menüsünü kullan",
+    "copyText": "Metni kopyala",
+    "pinnedFolders": "Sabitlenen klasörler",
+    "folders": "Klasörler",
+    "pinnedMessages": "Sabitlenen mesajlar",
+    "pinFolder": "Klasörü sabitle",
+    "unpinFolder": "Klasörün sabitlemesini kaldır",
+    "emptyHint": "Bir mesajı kaydetmek için herhangi bir sohbette menüsünü aç ve Mesajı kaydet'i seç"
   },
   "msgMenu": {
     "markUnreadFromHere": "Buradan itibaren okunmadı yap",
