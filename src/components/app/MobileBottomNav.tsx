@@ -1,5 +1,6 @@
 import FileText from "@/components/ui/cut-icons/blog";
 import { useBottomNavHeld } from '@/lib/bottom-nav-hold';
+import { setPublicChatOnBar } from '@/lib/public-chat-on-bar';
 import { getFeedSearchState, parkFeedSearch } from '@/lib/feed-search';
 import Film from "@/components/ui/cut-icons/editor";
 import Wand2 from "@/components/ui/cut-icons/prompt";
@@ -232,6 +233,7 @@ export function MobileBottomNav() {
     return at >= 0 && at < VISIBLE_BAR_SLOTS;
   }, [barItems, barOrder]);
   const messagesUnread = dmUnread + (publicChatOnBar ? 0 : publicChatUnread);
+  useEffect(() => { setPublicChatOnBar(publicChatOnBar); }, [publicChatOnBar]);
   // Same badge sources as DesktopSidebar — keep the two navs in sync
   const { data: unreadCount } = useUnreadNotificationCount();
   const { data: customUnread } = useCustomUnreadCount();
