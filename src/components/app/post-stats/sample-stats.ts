@@ -50,6 +50,22 @@ export const SAMPLE_POST_STATS: PostStats = {
     ],
   },
   usual: { posts: 20, people: 540, likes: 96, comments: 33, reposts: 12, saves: 12.3 },
+  earnings: {
+    totals: { tips: 6200, ppv: 1800, ads: 400, fractionSales: 1100, gross: 9500, fees: 475, holders: 2200, net: 6825 },
+    daily: {
+      tips: [4000, 1700, 500], ppv: [900, 600, 300], ads: [0, 0, 400], fractionSales: [0, 1100, 0],
+      fees: [300, 125, 50], holders: [1200, 700, 300],
+    },
+    supply: 100,
+    payers: 5,
+    moves: [
+      { kind: 'ad', amount: 400, at: new Date(Date.now() - 2 * 3_600_000).toISOString(), from: null, username: null, displayName: null },
+      { kind: 'holders', amount: -2200, at: new Date(Date.now() - 20 * 3_600_000).toISOString(), from: null, username: null, displayName: null, holders: 3 },
+      { kind: 'fraction_sale', amount: 1100, at: new Date(Date.now() - 26 * 3_600_000).toISOString(), from: '0x2222222222222222222222222222222222222222', username: 'r2r', displayName: 'r2r' },
+      { kind: 'ppv', amount: 300, at: new Date(Date.now() - 40 * 3_600_000).toISOString(), from: '0x3333333333333333333333333333333333333333', username: 'kai', displayName: 'kai' },
+      { kind: 'tip', amount: 5000, at: new Date(Date.now() - 45 * 3_600_000).toISOString(), from: '0x1111111111111111111111111111111111111111', username: 'mal', displayName: 'mal' },
+    ],
+  },
 };
 
 const curve = [0.3, 0.1, 0.05, 0.05, 0.1, 0.2, 0.3, 0.35, 0.4, 0.4, 0.45, 0.45, 0.5, 0.5, 0.55, 0.6, 0.65, 0.75, 0.85, 0.95, 1, 1, 0.8, 0.5];
