@@ -84,6 +84,7 @@ import {
 import { ReactionEmoji } from './ReactionEmoji';
 import { useHeartTap } from '@/lib/post-heart';
 import { ThumbIcon } from './ThumbIcon';
+import { LIKED_HEART_CLASS } from '@/lib/liked-heart';
 import { useReactionTray } from '@/hooks/use-reaction-tray';
 import { resolveMyReaction } from '@/lib/engagement';
 import { ReactionPicker } from './ReactionPicker';
@@ -1992,7 +1993,7 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
                       ) : (
                         <ThumbIcon heart={!!heartTap} down={thumbDown} nod={thumbMine} className={cn(
                           "w-5 h-5 drop-shadow-lg",
-                          thumbMine ? "fill-white text-white" : "text-white"
+                          thumbMine ? (heartTap ? LIKED_HEART_CLASS : "fill-white text-white") : "text-white"
                         )} />
                       )}
                       <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{formatCount(thumbCount)}</span>
@@ -2548,7 +2549,7 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
                       ) : (
                         <ThumbIcon heart={!!heartTap} down={thumbDown} nod={thumbMine} className={cn(
                           "w-5 h-5 drop-shadow-lg",
-                          thumbMine ? "fill-white text-white" : "text-white"
+                          thumbMine ? (heartTap ? LIKED_HEART_CLASS : "fill-white text-white") : "text-white"
                         )} />
                       )}
                       <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{formatCount(thumbCount)}</span>

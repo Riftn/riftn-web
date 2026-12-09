@@ -56,6 +56,7 @@ import {
 import { ReactionEmoji } from './ReactionEmoji';
 import { useHeartTap } from '@/lib/post-heart';
 import { ThumbIcon } from './ThumbIcon';
+import { LIKED_HEART_CLASS } from '@/lib/liked-heart';
 import { ReactionPicker } from './ReactionPicker';
 import { maybeShowReactionTip } from '@/lib/reaction-tip';
 import { useAuth } from '@/contexts/AuthContext';
@@ -1319,7 +1320,7 @@ export function ActionBar({
               <ReactionEmoji reaction={thumbGlyph} animate={thumbGlyph === myReaction} />
             </span>
           ) : (
-            <ThumbIcon heart={showHeart} down={thumbDown} nod={thumbMine} className={cn(FEED_ICON_CLASS.like, thumbMine && "fill-current")} />
+            <ThumbIcon heart={showHeart} down={thumbDown} nod={thumbMine} className={cn(FEED_ICON_CLASS.like, thumbMine && "fill-current", showHeart && thumbMine && LIKED_HEART_CLASS)} />
           )}
           {!compact && (
             <span className="text-xs text-zinc-400">{formatCount(thumbCount)}</span>
