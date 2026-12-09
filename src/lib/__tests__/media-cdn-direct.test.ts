@@ -21,7 +21,7 @@ describe('direct Spaces address when the CDN is out of reach', () => {
   it('leaves URLs alone until the CDN is marked down, then serves direct originals', async () => {
     const m = await fresh();
     expect(m.cdnMediaUrl(`${CDN}videos/1.mp4`)).toBe(`${CDN}videos/1.mp4`);
-    expect(m.cdnImage(`${CDN}images/1.jpg`, { width: 360 })).toContain('/cdn-cgi/image/');
+    expect(m.cdnImage(`${CDN}images/1.jpg`, { width: 360 })).toBe(`${CDN}images/1.jpg.w400.webp`);
     m.markMediaCdnDown();
     expect(m.cdnMediaUrl(`${CDN}videos/1.mp4`)).toBe(`${DIRECT}videos/1.mp4`);
     expect(m.cdnImage(`${CDN}images/1.jpg`, { width: 360 })).toBe(`${DIRECT}images/1.jpg`);
