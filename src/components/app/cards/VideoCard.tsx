@@ -152,7 +152,7 @@ import { LiveAudienceProfileContext, usePreviewAudienceProfile } from '../live/l
 // Lazy: only a live post ever renders it, and a static import would put the
 // preview (and its HLS glue) in the boot path for every card.
 const LiveFeedPreview = lazy(() => import('./LiveFeedPreview').then(m => ({ default: m.LiveFeedPreview })));
-import { useVideoViewTracking } from '@/hooks/use-view-tracking';
+import { useImpressionRef, useVideoViewTracking } from '@/hooks/use-view-tracking';
 import { usePostTipCount } from '@/hooks/use-post-tip-count';
 import { videoPlaybackManager } from '@/lib/video-playback-manager';
 import { getVideoPreferences, openedVideoMuted, useMediaVolume, getPlaybackRateFor, setPlaybackRate as vpSetPlaybackRate, setIsLooping as vpSetIsLooping, setVolume as vpSetVolume, PLAYBACK_RATES } from '@/lib/video-preferences';
@@ -2188,6 +2188,12 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
   }, []);
 
   const scrubEventRef = useRef<HTMLDivElement>(null);
+  // The card on screen is an impression (Post Info > Reach), played or not.
+  const impression = useImpressionRef(video.isAd ? null : video.id);
+  useEffect(() => {
+    impression(scrubEventRef.current);
+    return () => impression(null);
+  }, [impression]);
   const tabletPortrait = useTabletPortraitFeed(scrubEventRef,
     isTabletOrMobile && mediaAspect < 1 && !isImmersive && !postPage && !stage && !hideActions
     && !isFullscreen && !video.isAudio && !video.isAd && !video.isLivePost && !!video.videoUrl

@@ -22,6 +22,7 @@ import { postTileMenuProps } from '@/lib/post-menu';
 import { shortMenuTarget } from '@/lib/post-menu-targets';
 
 import { formatCount } from '@/lib/format-count';
+import { impressionRef } from '@/hooks/use-view-tracking';
 function formatDuration(totalSeconds: number): string {
   const s = Math.max(0, Math.round(totalSeconds));
   const h = Math.floor(s / 3600);
@@ -50,6 +51,7 @@ export function ShortTile({ short, viewerOpen, onOpen, className, still }: TileP
   const { t: _copy } = _useCopy();
   return (
     <div
+      ref={impressionRef(short.id)}
         data-media-tile
       data-media-scrim
       {...postTileMenuProps(() => shortMenuTarget(short))}
@@ -141,6 +143,7 @@ export function WideShortTile({ short, viewerOpen, onOpen, className, still, her
   const handle = (short as ShortVideo & { handle?: string }).handle || short.creatorUsername || short.username;
   return (
     <div
+      ref={impressionRef(short.id)}
       data-media-tile
       data-media-scrim
       data-short-shape="wide"
