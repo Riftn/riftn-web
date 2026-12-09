@@ -224,7 +224,11 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
           <div className="flex items-start gap-2 bg-white/5 border border-white/10 rounded-xl p-3">
             <Info className="w-4 h-4 text-white/40 shrink-0 mt-0.5" />
             <p className="text-xs text-white/50">
-              {free ? t('fractions.claimNote') : t('fractions.settlementNote', { hours: quote?.settleWindowHours ?? 24 })}
+              {free
+                ? t('fractions.claimNote')
+                : quote?.payWithTokens
+                  ? t('fractions.tokensSettlementNote')
+                  : t('fractions.settlementNote', { hours: quote?.settleWindowHours ?? 24 })}
             </p>
           </div>
 

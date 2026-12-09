@@ -135,6 +135,30 @@ export function fundBountyWithAppTokens(tokenId: string): Promise<{
   return apiCall('/api/app-tokens/bounty', { method: 'POST', body: { tokenId }, requiresAuth: true });
 }
 
+/**
+ * Fractions market. Before a seller sends fractions for an offer, the buyer's
+ * tokens are held, so an accepted offer can always be paid. Refused when the
+ * buyer is short (code BUYER_SHORT) or the caller doesn't hold the fractions.
+ */
+export function holdFractionOffer(offerId: string): Promise<{
+  ok: true; state: 'held' | 'free'; micros: number; amount: string; already?: boolean;
+}> {
+  return apiCall('/api/app-tokens/fraction-trade/hold', { method: 'POST', body: { offerId }, requiresAuth: true });
+}
+
+/** Pay a fractions trade waiting on payment, from the offer's hold or the buyer's balance. Once per trade. */
+export function payFractionTradeWithAppTokens(tradeId: string): Promise<{
+  ok: true; tradeId: string; already: boolean; amount: string; receipt: string; balance: string;
+}> {
+  return apiCall('/api/app-tokens/fraction-trade/pay', { method: 'POST', body: { tradeId }, requiresAuth: true });
+}
+
+/** Which of these fractions trades are paid in tokens (public). */
+export function getPaidFractionTrades(ids: string[]): Promise<{ paid: Record<string, { amount: string; paidAt?: string }> }> {
+  if (!ids.length) return Promise.resolve({ paid: {} });
+  return apiCall(`/api/app-tokens/fraction-trade/paid?ids=${encodeURIComponent(ids.slice(0, 100).join(','))}`);
+}
+
 export interface AppBountySlot { seats: number; paid: number; mine: boolean }
 export interface AppBountyStatus {
   tokenId: number; perPerson: number; endsAt: string; ended: boolean; viewer: AppBountySlot; commentor: AppBountySlot;
