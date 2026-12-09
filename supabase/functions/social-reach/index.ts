@@ -8,6 +8,7 @@
 // account so the new number shows without waiting out the cache.
 
 import { handleCorsPreflight, jsonResponse, rateLimitByIp, requireDeHubAuth, serviceClient } from '../_shared/auth.ts';
+import { hasPaidMultipostAccess } from '../_shared/multipost-access.ts';
 import { zernio } from '../_shared/zernio.ts';
 
 // Zernio refreshes follower counts once a day; a few hours keeps profile
@@ -77,6 +78,9 @@ Deno.serve(async (req) => {
     if (action === 'get') {
       const wallet = String(body?.wallet ?? '').toLowerCase();
       if (!/^0x[a-f0-9]{40}$/.test(wallet)) return jsonResponse({ error: 'Invalid wallet' }, 400);
+      if (!(await hasPaidMultipostAccess(admin, wallet))) {
+        return jsonResponse({ accounts: [], syncedAt: null });
+      }
       const { data: cached } = await admin.from('social_reach_cache').select('accounts, synced_at').eq('wallet_address', wallet).maybeSingle();
       if (cached && Date.now() - new Date(cached.synced_at).getTime() < CACHE_MS) {
         return jsonResponse({ accounts: cached.accounts ?? [], syncedAt: cached.synced_at });
@@ -94,6 +98,9 @@ Deno.serve(async (req) => {
     if (action === 'sync') {
       const auth = await requireDeHubAuth(req);
       if (!auth.ok) return auth.response;
+      if (!(await hasPaidMultipostAccess(admin, auth.wallet))) {
+        return jsonResponse({ accounts: [], syncedAt: null });
+      }
       return jsonResponse(await refresh(admin, auth.wallet));
     }
 
