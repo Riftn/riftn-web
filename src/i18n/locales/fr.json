@@ -424,6 +424,20 @@
   "chatTextSize": {
     "title": "Taille du texte"
   },
+  "savedFolders": {
+    "newFolder": "Nouveau dossier",
+    "folderName": "Nom du dossier",
+    "create": "Créer",
+    "rename": "Renommer",
+    "delete": "Supprimer le dossier",
+    "options": "Options du dossier",
+    "moveTo": "Déplacer vers un dossier",
+    "moved": "Déplacé vers {{name}}",
+    "deleted": "Dossier supprimé. Son contenu est remonté d’un niveau",
+    "failed": "Impossible de mettre à jour vos dossiers",
+    "empty": "Ce dossier est vide. Utilisez le bouton dossier sur un message enregistré pour le déplacer ici",
+    "noFolders": "Aucun dossier pour l’instant. Créez-en un avec Nouveau dossier"
+  },
   "msgMenu": {
     "markUnreadFromHere": "Marquer non lu à partir d'ici",
     "saveMessage": "Enregistrer le message",
@@ -5814,6 +5828,13 @@
     "resolve": "Régler"
   },
   "stores": {
+    "plusLabel": "Ouvrir une boutique ou ajouter un produit",
+    "create": "Créer",
+    "openStore": "Ouvrir une boutique",
+    "openStoreHint": "Ta propre boutique avec un lien à partager",
+    "addProduct": "Ajouter un produit",
+    "addProductHint": "Photos, prix et stock",
+    "addProductNoStoreHint": "Crée d'abord ta boutique, puis ajoute-le",
     "seoTitle": "Boutiques Riftn",
     "seoDescription": "Découvrez des produits numériques, des articles, des œuvres d’art et des services de créateurs indépendants sur Riftn.",
     "podToggle": "Article en impression à la demande",

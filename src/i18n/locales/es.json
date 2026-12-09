@@ -424,6 +424,20 @@
   "chatTextSize": {
     "title": "Tamaño del texto"
   },
+  "savedFolders": {
+    "newFolder": "Nueva carpeta",
+    "folderName": "Nombre de la carpeta",
+    "create": "Crear",
+    "rename": "Renombrar",
+    "delete": "Eliminar carpeta",
+    "options": "Opciones de carpeta",
+    "moveTo": "Mover a carpeta",
+    "moved": "Movido a {{name}}",
+    "deleted": "Carpeta eliminada. Su contenido subió un nivel",
+    "failed": "No se pudieron actualizar tus carpetas",
+    "empty": "Esta carpeta está vacía. Usa el botón de carpeta en un mensaje guardado para moverlo aquí",
+    "noFolders": "Aún no hay carpetas. Crea una con Nueva carpeta"
+  },
   "msgMenu": {
     "markUnreadFromHere": "Marcar no leído desde aquí",
     "saveMessage": "Guardar mensaje",
@@ -5810,6 +5824,13 @@
     "resolve": "Resolver"
   },
   "stores": {
+    "plusLabel": "Abrir una tienda o añadir un producto",
+    "create": "Crear",
+    "openStore": "Abrir una tienda",
+    "openStoreHint": "Tu propia tienda con un enlace para compartir",
+    "addProduct": "Añadir un producto",
+    "addProductHint": "Fotos, precio y existencias",
+    "addProductNoStoreHint": "Primero crea tu tienda y luego añádelo",
     "seoTitle": "Tiendas de Riftn",
     "seoDescription": "Descubre productos digitales, merchandising, arte y servicios de creadores independientes en el mercado de Riftn.",
     "podToggle": "Artículo de impresión bajo demanda",

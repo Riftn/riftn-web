@@ -424,6 +424,20 @@
   "chatTextSize": {
     "title": "Text size"
   },
+  "savedFolders": {
+    "newFolder": "New folder",
+    "folderName": "Folder name",
+    "create": "Create",
+    "rename": "Rename",
+    "delete": "Delete folder",
+    "options": "Folder options",
+    "moveTo": "Move to folder",
+    "moved": "Moved to {{name}}",
+    "deleted": "Folder deleted. What was inside moved up a level",
+    "failed": "Could not update your folders",
+    "empty": "This folder is empty. Use the folder button on a saved message to move it here",
+    "noFolders": "No folders yet. Make one with New folder"
+  },
   "msgMenu": {
     "markUnreadFromHere": "Mark unread from here",
     "saveMessage": "Save message",
@@ -5809,6 +5823,13 @@
     "resolve": "Resolve"
   },
   "stores": {
+    "plusLabel": "Open a store or add a product",
+    "create": "Create",
+    "openStore": "Open a store",
+    "openStoreHint": "Your own shop with one link to share",
+    "addProduct": "Add a product",
+    "addProductHint": "Photos, price and stock",
+    "addProductNoStoreHint": "Set up your store first, then add it",
     "seoTitle": "Riftn Stores",
     "seoDescription": "Browse digital goods, merchandise, art and services from independent creators on the Riftn marketplace.",
     "podToggle": "Print-on-demand item",
