@@ -2988,7 +2988,10 @@ function PostInfoTabsGallery() {
     const v = new URLSearchParams(window.location.search).get('postInfoTab');
     return v === 'reach' || v === 'audience' || v === 'earnings' ? v : 'overview';
   });
-  const [range, setRange] = useState<StatsRange>('30');
+  const [range, setRange] = useState<StatsRange>(() => {
+    const v = new URLSearchParams(window.location.search).get('postInfoRange');
+    return v === '24h' || v === '7' || v === '90' || v === 'all' ? v : '30';
+  });
   return (
     <div className="mt-6 flex flex-col gap-3" data-post-info-tabs-gallery>
       <h3 className="text-sm font-semibold">Post Info tabs (owner)</h3>
@@ -3002,15 +3005,18 @@ function PostInfoTabsGallery() {
           { id: 'earnings', label: 'Earnings' },
         ]}
       />
-      {tab === 'overview' || tab === 'earnings' ? (
+      {tab === 'overview' || tab === 'earnings' || tab === 'reach' ? (
         <GlowTabs<StatsRange>
-          value={range}
+          value={range === '24h' && tab !== 'reach' ? '7' : range}
           onChange={setRange}
           className="text-xs"
-          tabs={[{ id: '7', label: '7 days' }, { id: '30', label: '30 days' }, { id: 'all', label: 'All time' }]}
+          tabs={[
+            ...(tab === 'reach' ? [{ id: '24h' as const, label: '24 hours' }] : []),
+            { id: '7', label: '7 days' }, { id: '30', label: '30 days' }, { id: '90', label: '90 days' }, { id: 'all', label: 'All time' },
+          ]}
         />
       ) : null}
-      <PostStatsPanel tokenId="777" views={2410} post={{ title: 'Golden hour kickflips at the old pier', imageUrl: '/og/build.jpg' }} part={tab} range={range} />
+      <PostStatsPanel tokenId="777" views={2410} post={{ title: 'Golden hour kickflips at the old pier', imageUrl: '/og/build.jpg' }} part={tab} range={range === '24h' && tab !== 'reach' ? '7' : range} />
     </div>
   );
 }

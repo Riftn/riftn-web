@@ -175,6 +175,8 @@ export default function PostInfoPage() {
     return v === 'reach' || v === 'audience' || v === 'earnings' || v === 'ownership' ? v : 'overview';
   });
   const [statsRange, setStatsRange] = useState<StatsRange>('30');
+  // 24 hours is a Reach-only range (the other tabs count by the day).
+  const shownRange: StatsRange = statsRange === '24h' && infoTab !== 'reach' ? '7' : statsRange;
 
   // Mint-later for a post published off-chain. On success the page's own data
   // is refetched, which flips isUnminted and swaps the placeholder for the
@@ -439,15 +441,18 @@ export default function PostInfoPage() {
                   { id: 'ownership', label: t('postStats.tabOwnership', 'Ownership') },
                 ]}
               />
-              {infoTab === 'overview' || infoTab === 'earnings' ? (
+              {infoTab === 'overview' || infoTab === 'earnings' || infoTab === 'reach' ? (
                 <GlowTabs<StatsRange>
                   label={t('postStats.rangeLabel', 'Date range')}
-                  value={statsRange}
+                  value={shownRange}
                   onChange={setStatsRange}
                   className="text-xs"
                   tabs={[
+                    // Reach counts by the hour, so it can say "last 24 hours".
+                    ...(infoTab === 'reach' ? [{ id: '24h' as const, label: t('postStats.range24h', '24 hours') }] : []),
                     { id: '7', label: t('postStats.range7', '7 days') },
                     { id: '30', label: t('postStats.range30', '30 days') },
+                    { id: '90', label: t('postStats.range90', '90 days') },
                     { id: 'all', label: t('postStats.rangeAll', 'All time') },
                   ]}
                 />
@@ -456,7 +461,7 @@ export default function PostInfoPage() {
           ) : null}
           {showStatsPanel && infoTab !== 'ownership' ? (
             <Suspense fallback={null}>
-              <PostStatsPanel tokenId={postId} views={views} post={{ title: nftInfo.name || nftInfo.title, imageUrl: fractionImageFor(nftInfo, 200) }} part={infoTab} range={statsRange} />
+              <PostStatsPanel tokenId={postId} views={views} post={{ title: nftInfo.name || nftInfo.title, imageUrl: fractionImageFor(nftInfo, 200) }} part={infoTab} range={shownRange} />
             </Suspense>
           ) : null}
           {/* Transaction & Mint Info — or, for a post published off-chain, a
@@ -796,7 +801,8 @@ export default function PostInfoPage() {
           {/* Engagement Stats. The owner's stats panel above already has the full
               Engagement block (likes, dislikes, comments, like ratio) and views sit
               under Reach, so the owner only gets the tips here. */}
-          {onTab('earnings') && (
+          {/* The owner's Earnings tab already has tips in its money breakdown. */}
+          {onTab('earnings') && !showStatsPanel && (
           <section className="bg-white/5 rounded-xl p-4 border border-white/10">
             <h2 className="text-sm font-medium text-white/60 mb-3">{showStatsPanel ? t('postStats.tipsAllTime', 'Tips, all time') : t('postInfo.engagement')}</h2>
             <div className="grid grid-cols-2 gap-3">

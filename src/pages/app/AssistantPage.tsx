@@ -77,6 +77,7 @@ import {
 import { SEOHead } from '@/components/SEOHead';
 import { MarkdownText } from '@/lib/markdown';
 import { AssistantActionCard } from '@/components/app/assistant/AssistantActionCard';
+import { AssistantVoiceNoteButton } from '@/components/app/assistant/AssistantVoiceNoteButton';
 import { assistantActionIds, withoutAssistantActionLinks } from '@/lib/assistant-action-links';
 import { isRequestBoardCommand } from '@/lib/feature-prompt';
 
@@ -2384,6 +2385,18 @@ function AssistantPageForAccount() {
             >
               <VolumeX className="w-[18px] h-[18px]" />
             </button>
+          )}
+          {!voiceAssistant.isVoiceMode && (
+            <AssistantVoiceNoteButton
+              buttonClassName={composerIconBtn}
+              disabled={isLoading || restoringConversation}
+              onText={(spoken) => {
+                // Anything already typed goes first, then what was said.
+                const typed = input.trim();
+                if (typed) setInput('');
+                void handleSend(typed ? `${typed} ${spoken}` : spoken);
+              }}
+            />
           )}
           <button
             type="button"

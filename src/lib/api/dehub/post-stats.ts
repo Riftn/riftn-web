@@ -29,6 +29,15 @@ export interface PostStatsSupporter {
 
 interface InOut { signedIn: number; signedOut: number }
 
+export interface PostReachRange {
+  /** Times the post was on someone's screen. */
+  impressions: number;
+  /** Views with a known place, the sum of bySource. */
+  views: number;
+  /** feed, shorts, profile, search, link, notification, chat, community, other. */
+  bySource: Record<string, number>;
+}
+
 export interface PostStats {
   tokenId: number;
   postedAt: string;
@@ -61,6 +70,14 @@ export interface PostStats {
     likesWeighted?: number[];
     tips: number[];
   };
+  /**
+   * Impressions and where views came from, per date range. Counted since
+   * `since`. Missing on older API builds.
+   */
+  sources?: {
+    since: string;
+    ranges: Record<'24h' | '7' | '30' | '90' | 'all', PostReachRange>;
+  };
   watching: { all: PostWatchSummary | null; signedIn: PostWatchSummary | null; signedOut: PostWatchSummary | null };
   engagement: {
     /** At badge weight, the number the post's card shows. */
@@ -80,6 +97,42 @@ export interface PostStats {
   followers: { gained: number; viewersWhoFollow: number; viewersNew: number };
   money: { tips: number; tippers: number; ppvBuyers: number; ppvRevenue: number; topSupporters: PostStatsSupporter[] };
   usual: { posts: number; people: number; likes: number; comments: number; reposts: number; saves: number } | null;
+  /** The Earnings tab. Missing on older API builds, null when it couldn't be read. */
+  earnings?: PostEarnings | null;
+}
+
+export interface PostEarningsTotals {
+  tips: number;
+  ppv: number;
+  ads: number;
+  fractionSales: number;
+  gross: number;
+  fees: number;
+  holders: number;
+  net: number;
+}
+
+export interface PostEarningsMove {
+  kind: 'tip' | 'ppv' | 'ad' | 'fraction_sale' | 'holders';
+  /** Tokens; negative for money out (holder payouts). */
+  amount: number;
+  at: string;
+  from: string | null;
+  username: string | null;
+  displayName: string | null;
+  /** Holder payouts: how many holders shared that earning. */
+  holders?: number;
+}
+
+/** Money on one post, in tokens. Per-day series line up with `daily.days`. */
+export interface PostEarnings {
+  totals: PostEarningsTotals;
+  daily: { tips: number[]; ppv: number[]; ads: number[]; fractionSales: number[]; fees: number[]; holders: number[] };
+  /** Fractions the post is split into. */
+  supply: number;
+  /** Different people who paid: tipped, unlocked or bought fractions. */
+  payers: number;
+  moves: PostEarningsMove[];
 }
 
 export interface BestTimes {
