@@ -54,24 +54,48 @@ export function sliceRange(values: number[] | undefined, range: StatsRange): num
 }
 const sum = (list: number[]) => list.reduce((a, b) => a + (Number.isFinite(b) ? b : 0), 0);
 
-/** Views, likes and tips in the picked date range, with a per-day chart. */
-function RangeSummary({ daily, postedAt, range }: { daily: NonNullable<PostStats['daily']>; postedAt: string; range: StatsRange }) {
+/** "weighted · 33 people": what the big number above it is, and the people behind it. */
+function WeightedPeople({ people }: { people: number }) {
+  const { t } = useTranslation();
+  return <>{t('postStats.weightedPeople', { defaultValue: 'weighted · {{n}} people', n: fmt(people) })}</>;
+}
+
+/**
+ * The picked date range. Overview shows viewers and likes with a per-day
+ * chart; Earnings shows only the tips, so the two tabs never repeat each other.
+ */
+function RangeSummary({ daily, postedAt, range, part }: { daily: NonNullable<PostStats['daily']>; postedAt: string; range: StatsRange; part: 'overview' | 'earnings' }) {
   const { t } = useTranslation();
   const signedIn = sliceRange(daily.signedIn, range);
   const signedOut = sliceRange(daily.signedOut, range);
   const views = sum(signedIn) + sum(signedOut);
-  const likes = sum(sliceRange(daily.likes, range));
+  const likers = sum(sliceRange(daily.likes, range));
+  const likes = daily.likesWeighted ? Math.max(likers, sum(sliceRange(daily.likesWeighted, range))) : likers;
   const tips = sum(sliceRange(daily.tips, range));
   const olderThanSeries = Date.now() - new Date(postedAt).getTime() > 90 * 86_400_000;
   const title = range === 'all'
     ? t('postStats.rangeTitleAll', 'Since it was posted')
     : t('postStats.rangeTitleDays', { defaultValue: 'Last {{n}} days', n: range });
+  const note = range === 'all' && olderThanSeries ? (
+    <p className="text-[11px] text-white/40 mt-2">{t('postStats.range90Note', 'Per-day numbers cover the last 90 days.')}</p>
+  ) : null;
+  if (part === 'earnings') {
+    return (
+      <StatsSection title={title} aside={t('postStats.rangeTotals', 'totals')}>
+        <StatTile label={t('postStats.rangeTips', 'Tips')} value={<TokenAmount amount={tips.toLocaleString()} coinClassName="h-4 w-4" />} />
+        {note}
+      </StatsSection>
+    );
+  }
   return (
     <StatsSection title={title} aside={t('postStats.rangeTotals', 'totals')}>
       <div className="grid grid-cols-2 gap-2">
         <StatTile label={t('postStats.rangeViewers', 'New viewers')} value={fmt(views)} />
-        <StatTile label={t('postInfo.likes')} value={fmt(likes)} />
-        <StatTile className="col-span-2" label={t('postStats.rangeTips', 'Tips')} value={<TokenAmount amount={tips.toLocaleString()} coinClassName="h-4 w-4" />} />
+        <StatTile
+          label={t('postInfo.likes')}
+          value={fmt(likes)}
+          sub={daily.likesWeighted ? <WeightedPeople people={likers} /> : undefined}
+        />
       </div>
       {views > 0 && signedIn.length > 1 ? (
         <div className="mt-3">
@@ -84,9 +108,7 @@ function RangeSummary({ daily, postedAt, range }: { daily: NonNullable<PostStats
       ) : views === 0 ? (
         <p className="text-xs text-white/50 mt-3">{t('postStats.rangeNoData', 'No new viewers in this range yet.')}</p>
       ) : null}
-      {range === 'all' && olderThanSeries ? (
-        <p className="text-[11px] text-white/40 mt-2">{t('postStats.range90Note', 'Per-day numbers cover the last 90 days.')}</p>
-      ) : null}
+      {note}
     </StatsSection>
   );
 }
@@ -96,6 +118,7 @@ function HowCounted() {
   const { t } = useTranslation();
   const rows = [
     t('postStats.howViews', 'Views: each signed-in person once, and each signed-out device once.'),
+    t('postStats.howWeighted', 'Weighted: views and likes on the post count each person by their badge. No badge counts 1, Crab 2, up to Megalodon 14. People counts everyone once.'),
     t('postStats.howPlays', 'Plays: every time it was opened or played, repeats included.'),
     t('postStats.howLikes', 'Likes and dislikes: what people have right now (an undo takes it away).'),
     t('postStats.howWatch', 'Watch time: counted since 31 Oct 2026, so older plays show no watch time.'),
@@ -153,13 +176,16 @@ export function PostStatsPanel({ tokenId, views, part = 'all', range = '30' }: {
       if (!bestCell || v > blocks[bestCell[0]][bestCell[1]]) bestCell = [d, b];
     }));
   }
+  const likers = engagement.likers ?? null;
+  const likeBoost = likers != null ? Math.max(0, engagement.likes - likers) : 0;
+  const viewBoost = Math.max(0, reach.badgeWeight || 0);
   const inOut = (v: { signedIn: number; signedOut: number }) =>
     t('postStats.inOut', { defaultValue: '{{in}} members · {{out}} signed out', in: fmt(v.signedIn), out: fmt(v.signedOut) });
 
   return (
     <div className="space-y-6" data-post-stats-panel>
       {data.daily && (part === 'overview' || part === 'earnings') ? (
-        <RangeSummary daily={data.daily} postedAt={data.postedAt} range={range} />
+        <RangeSummary daily={data.daily} postedAt={data.postedAt} range={range} part={part} />
       ) : null}
 
       {show('reach') ? (
@@ -169,7 +195,7 @@ export function PostStatsPanel({ tokenId, views, part = 'all', range = '30' }: {
           {/* Lead with the number the post's card shows, so the two never
               disagree; unique people sit under it. */}
           {views != null ? (
-            <StatTile label={t('postInfo.views', 'Views')} value={fmt(Math.max(views, reach.plays))} sub={t('postStats.uniquePeople', { defaultValue: '{{n}} people', n: fmt(reach.people) })} />
+            <StatTile label={t('postInfo.views', 'Views')} value={fmt(Math.max(views, reach.plays))} sub={<WeightedPeople people={reach.people} />} />
           ) : (
             <StatTile label={t('postStats.people', 'People')} value={fmt(reach.people)} sub={<VsUsual value={reach.people} usual={usual?.people} />} />
           )}
@@ -235,12 +261,29 @@ export function PostStatsPanel({ tokenId, views, part = 'all', range = '30' }: {
       <>
       <StatsSection title={t('postStats.engagement', 'Engagement')}>
         <div className="grid grid-cols-3 gap-2">
-          <StatTile label={t('postInfo.likes')} value={fmt(engagement.likes)} sub={<VsUsual value={engagement.likes} usual={usual?.likes} />} />
+          <StatTile
+            label={t('postInfo.likes')}
+            value={fmt(engagement.likes)}
+            sub={likers != null ? (
+              <span className="flex flex-col gap-0.5">
+                <span><WeightedPeople people={likers} /></span>
+                <VsUsual value={engagement.likes} usual={usual?.likes} />
+              </span>
+            ) : <VsUsual value={engagement.likes} usual={usual?.likes} />}
+          />
           <StatTile label={t('postInfo.comments')} value={fmt(engagement.comments)} sub={<VsUsual value={engagement.comments} usual={usual?.comments} />} />
           <StatTile label={t('postStats.saves', 'Saves')} value={fmt(engagement.saves)} sub={<VsUsual value={engagement.saves} usual={usual?.saves} />} />
           <StatTile label={t('postStats.reposts', 'Reposts')} value={fmt(engagement.reposts)} sub={<VsUsual value={engagement.reposts} usual={usual?.reposts} />} />
           <StatTile label={t('postStats.quotes', 'Quotes')} value={fmt(engagement.quotes)} />
           <StatTile label={t('postInfo.dislikes')} value={fmt(engagement.dislikes)} />
+          {likeBoost + viewBoost > 0 ? (
+            <StatTile
+              className="col-span-3"
+              label={t('postStats.badgeBoost', 'Badge boost')}
+              value={t('postStats.badgeBoostValue', { defaultValue: '+{{likes}} likes · +{{views}} views', likes: fmt(likeBoost), views: fmt(viewBoost) })}
+              sub={t('postStats.badgeBoostSub', 'extra weight from viewers and likers with badges')}
+            />
+          ) : null}
           <StatTile className="col-span-3" label={t('postInfo.likeRatio')} value={`${engagement.likes + engagement.dislikes > 0 ? Math.round((engagement.likes / (engagement.likes + engagement.dislikes)) * 100) : 100}%`} />
           <StatTile className="col-span-3" label={t('postStats.shares', 'Shares')} value={fmt(engagement.shares.signedIn + engagement.shares.signedOut)} sub={inOut(engagement.shares)} />
           <StatTile className="col-span-3" label={t('postStats.linkClicks', 'Link clicks')} value={fmt(engagement.linkClicks.signedIn + engagement.linkClicks.signedOut)} sub={inOut(engagement.linkClicks)} />
