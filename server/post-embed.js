@@ -81,12 +81,16 @@ export function embedSize(post = {}, maxwidth, maxheight) {
   return { width, height: Math.round(height) };
 }
 
-/** The code a site pastes: the iframe, plus the optional resizer. */
+/**
+ * The code a site pastes: the iframe, a plain link to the post, plus the
+ * optional resizer. The link sits in the host page itself (links inside the
+ * iframe belong to riftn.com), so every embed also links back to the post.
+ */
 export function embedSnippet(appUrl, tokenId, { width, height } = {}) {
   const id = Number(tokenId);
   const w = Number(width) || EMBED_WIDTH;
   const h = Number(height) || 400;
-  return `<iframe src="${appUrl}/app/post/${id}/embed" class="dehub-embed" style="max-width: 100%; border: 0" width="${w}" height="${h}" allowfullscreen="allowfullscreen" allow="fullscreen; picture-in-picture" loading="lazy"></iframe><script src="${appUrl}/embed.js" async="async"></script>`;
+  return `<iframe src="${appUrl}/app/post/${id}/embed" class="dehub-embed" style="max-width: 100%; border: 0" width="${w}" height="${h}" allowfullscreen="allowfullscreen" allow="fullscreen; picture-in-picture" loading="lazy"></iframe><p class="riftn-embed-link" style="margin: 4px 0 0; font: 13px/1.4 system-ui, sans-serif"><a href="${appUrl}/app/post/${id}" target="_blank" rel="noopener">View this post on Riftn</a></p><script src="${appUrl}/embed.js" async="async"></script>`;
 }
 
 const LOCK_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
