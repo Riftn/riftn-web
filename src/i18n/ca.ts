@@ -3058,6 +3058,7 @@ export const ca = {
     tokenEconomicsDesc: 'Riftn economia de tokens, cronograma d\'emissió, model de tokenomics, distribució, mecànica de subministrament, cremació, desinflació',
     tokenEconomicsTitle: 'Economia i emissions de tokens',
     tokenOverviewTitle: 'Resum de divises',
+    tokenOverviewDesc: 'Com funcionen els tokens Riftn dins de l’aplicació, donacions als creadors, compra de contingut de pagament per visualització, moneda de recompenses, crèdits per a la generació amb IA, comissions i staking, token d’utilitat vinculat a $0.001, cotització en una DEX i negociable lliurement, sense APY garantit',
     tokenUtilityDesc: 'Utilitat del token Riftn, beneficis del titular, recompenses d\'estaca, drets de governança, beneficis de l\'ecosistema, distintius, propines, creació de contingut, moderació',
     tokenUtilityTitle: 'Utilitat de fitxes i beneficis per al titular',
     walletDesc: 'Cartera de fitxes Riftn, tenències de fitxes, saldo, cartera, connexió de cartera, MetaMask, cartera criptogràfica',

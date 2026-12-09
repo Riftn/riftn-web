@@ -3359,6 +3359,7 @@ export const ayn = {
     tippingTitle: 'نظام البقشيش',
     tokenEconomicsTitle: 'اقتصاديات الرموز والانبعاثات',
     tokenOverviewTitle: 'نظرة عامة على العملة',
+    tokenOverviewDesc: 'كيف تشتغل رموز ريفتن داخل التطبيق، التذوق للمنشئين، شراء المحتوى بنظام الدفع مقابل المشاهدة، عملة المكافآت، أرصدة توليد الذكاء الاصطناعي، الرسوم والرهان، توكن فائدة مرتبط بـ $0.001، إدراج في DEX وتداول حر، لا يوجد عائد سنوي مضمون',
     tokenUtilityDesc: 'فائدة عملة Riftn الرمزية، فوائد الحامل، مكافآت الرهان، حقوق الحوكمة، فوائد النظام البيئي، الشارات، الإكراميات، إنشاء المحتوى، الإشراف',
     adBadgeTargetingDesc: 'الاستهداف الإعلاني بناءً على درجات المستخدم، معدلات CPM لكل درج، Crab Ghost Lobster Piranha Giant Tortoise King Cobra Octopus Crocodile Dolphin تكاليف الإعلان',
     adBadgeTargetingTitle: 'الاستهداف الإعلاني بناءً على درجات البadge',

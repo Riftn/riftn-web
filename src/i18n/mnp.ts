@@ -2995,6 +2995,7 @@ export const mnp = {
     examplesTitle: '文档示例',
     faqDesc: 'Riftn常见问题',
     gamesTitle: '遊戲 — Riftn 文件',
+    gamesDesc: '佇 Riftn 尋覓 Web3 遊戲。',
     indexTitle: 'Riftn Documentation — 導覽、代幣、dApps 及常見問題',
     instagramTitle: 'Instagram 結合 — Riftn 文件',
     overviewDesc: 'Riftn的高层次概述：其 mission、起源和去中心化的用户所有的社交生态系统',
