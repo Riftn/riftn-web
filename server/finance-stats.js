@@ -35,8 +35,8 @@ function presentSource(source) {
   if (!RIFT_PURCHASE_SOURCES.has(source.id)) return source;
   return {
     ...source,
-    label: source.label.replace(/\bDHB\b/g, 'RIFT'),
-    note: source.note?.replace(/\bDHB\b/g, 'RIFT'),
+    label: source.label.replace(/\bDHB\b/g, 'Tokens'),
+    note: source.note?.replace(/\bDHB\b/g, 'tokens'),
   };
 }
 

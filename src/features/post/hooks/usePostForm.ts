@@ -2351,7 +2351,7 @@ export function usePostForm(
           void queryClient?.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
         } catch (error: any) {
           toast.error(error?.errorCode === 'INSUFFICIENT'
-            ? _copy("appTokens.bountyShort", { defaultValue: "Posted without the bounty: not enough RIFT in your balance." })
+            ? _copy("appTokens.bountyShort", { defaultValue: "Posted without the bounty: not enough tokens in your balance." })
             : _copy("appTokens.bountyFailed", { defaultValue: "Posted, but the bounty could not be added." }));
         }
       }

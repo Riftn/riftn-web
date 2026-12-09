@@ -1,3 +1,4 @@
+import { TokenAmount, TokenText, tokenSlot } from '@/components/app/DhbAmount';
 import { ppvTokenLabel } from '@/lib/token-label';
 import { useOwnPostForAcronyms } from '@/lib/acronym-edit';
 import { canShareToMoment } from '@/lib/moment-share';
@@ -1565,7 +1566,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
                   <Ticket className="h-7 w-7 text-white" />
                 </div>
                 <p className="text-white font-semibold text-sm mb-1">{_copy("copy.48e072480fc5", { defaultValue: "Pay-Per-View Content" })}</p>
-                <p className="text-white/70 text-xs">{_copy("copy.f298ff07e69b", { defaultValue: "Unlock for {{value1}} {{value2}}", value1: formatCompact(Number(post.ppvPrice)), value2: ppvTokenLabel(post.ppvCurrency || 'DHB') })}
+                <p className="text-white/70 text-xs"><TokenText text={_copy("copy.f298ff07e69b", { defaultValue: "Unlock for {{value1}} {{value2}}", value1: formatCompact(Number(post.ppvPrice)), value2: tokenSlot(post.ppvCurrency || 'DHB') })} />
                 </p>
                 
               </div>

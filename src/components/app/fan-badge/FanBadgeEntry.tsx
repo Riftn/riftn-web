@@ -27,7 +27,7 @@ export function FanBadgeEntry({ className, demo, startOpen }: { className?: stri
   const sub = !state
     ? ' '
     : !staker
-      ? t('fanBadge.lockedHint', 'Only for RIFT stakers')
+      ? t('fanBadge.lockedHint', 'Only for token stakers')
       : badge
         ? fanCountryName(badge.country, i18n.language)
         : t('fanBadge.pickHint', 'Pick your club colours');

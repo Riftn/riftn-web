@@ -1,4 +1,5 @@
-import { tokenLabel } from '@/lib/token-label';
+import { TokenAmount, TokenText, tokenSlot } from '@/components/app/DhbAmount';
+import { tokenLabel, tokensWord } from '@/lib/token-label';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -69,7 +70,7 @@ function EntryRow({ entry }: { entry: AppTokenEntry }) {
 export function AppTokensRow({ onSend }: { onSend: () => void }) {
   const { t } = useTranslation();
   const { data, isLoading } = useAppTokens();
-  const label = data?.symbol === 'RIFT' ? '$RIFT' : tokenLabel();
+  const label = tokensWord();
   const [open, setOpen] = useState(false);
   // Not useAuth: the state gallery draws this without an AuthProvider.
   const walletAddress = useContext(AuthContext)?.walletAddress;
@@ -100,18 +101,18 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
       <Drawer open={open} onOpenChange={setOpen}>
         <DrawerContent data-wallet-page className="bg-zinc-950 border-zinc-800">
           <DrawerHeader>
-            <DrawerTitle className="text-white">{data?.symbol === 'RIFT' ? '$RIFT' : t('appTokens.title')}</DrawerTitle>
+            <DrawerTitle className="text-white">{tokensWord()}</DrawerTitle>
           </DrawerHeader>
           <div className="px-4 pb-6 space-y-4 max-h-[70vh] overflow-y-auto">
             <div className="rounded-xl bg-white/5 border border-white/10 p-4">
-              <p className="text-2xl font-bold text-white">{fmt(data?.balance ?? 0)} <DhbCoin /></p>
+              <p className="text-2xl font-bold text-white"><TokenAmount amount={fmt(data?.balance ?? 0)} coinClassName="h-6 w-6" /></p>
               {Number(data?.staked) > 0 && (
                 <p className="mt-2 text-sm text-zinc-400">{t('appTokens.stakedBalance', { amount: fmt(data?.staked ?? 0), defaultValue: '{{amount}} staked' })}</p>
               )}
             </div>
             {credits && (credits.balance > 0 || credits.received > 0) && (
               <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-                <p className="font-medium text-white">{t('riftTipCredits.title', { defaultValue: 'RIFT tip credits' })}</p>
+                <p className="font-medium text-white">{t('riftTipCredits.title', { defaultValue: 'Tip credits' })}</p>
                 <p className="mt-2 text-sm text-zinc-400">
                   {t('riftTipCredits.balance', { defaultValue: '{{amount}} credits available', amount: fmt(credits.balance) })}
                 </p>
@@ -172,7 +173,6 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
   const tooMuch = value > balance;
   const canSend = !!recipient && !looking && /^\d+(\.\d{1,6})?$/.test(amount) && value >= 1 && !tooMuch;
   const remaining = (Math.round(balance * 1_000_000) - Math.round(value * 1_000_000)) / 1_000_000;
-  const tokenSymbol = data?.symbol === 'RIFT' ? 'RIFT' : tokenLabel();
   const stepTitle = step === 'review' ? t('appTokens.reviewTransfer', 'Review transfer')
     : step === 'sent' ? t('appTokens.transferComplete', 'Transfer complete')
     : t('appTokens.sendTitle');
@@ -291,7 +291,7 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
               className="bg-white/5 border-white/10 text-white"
             />
             {tooMuch && <p className="text-xs text-red-400">{t('appTokens.errorInsufficient')}</p>}
-            {value > 0 && value < 1 && <p className="text-xs text-zinc-400">{t('appTokens.minimumTransfer', 'Minimum transfer is 1 RIFT.')}</p>}
+            {value > 0 && value < 1 && <p className="text-xs text-zinc-400">{t('appTokens.minimumTransfer', 'Minimum transfer is 1 token.')}</p>}
           </div>
 
           <details open={note ? true : undefined}>
@@ -316,11 +316,11 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
         <div className="space-y-4">
           <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-center">
             {recipient.avatarImageUrl && <img src={recipient.avatarImageUrl} alt="" className="mx-auto mb-2 h-10 w-10 rounded-full object-cover" />}
-            <p className="text-3xl font-semibold tabular-nums text-white">{fmt(amount)} <span className="text-lg">{tokenSymbol}</span></p>
+            <p className="text-3xl font-semibold tabular-nums text-white"><TokenAmount amount={fmt(amount)} coinClassName="h-6 w-6" /></p>
             <p className="mt-1 break-words text-sm text-zinc-400">{recipient.displayName || personName(recipient)}{recipient.displayName && recipient.username ? ' · ' + personName(recipient) : ''}</p>
           </div>
           {note.trim() && <p className="break-words text-sm text-zinc-400">{note.trim()}</p>}
-          <p className="text-sm text-zinc-400">{t('appTokens.balanceAfterSend', { amount: fmt(remaining), symbol: tokenSymbol, defaultValue: 'After sending: {{amount}} {{symbol}}' })}</p>
+          <p className="text-sm text-zinc-400"><TokenText text={t('appTokens.balanceAfterSend', { amount: fmt(remaining), symbol: tokenSlot(), defaultValue: 'After sending: {{amount}} {{symbol}}' })} /></p>
           {sendError && <p role="alert" className="text-sm text-red-400">{sendError}</p>}
           <div className="grid grid-cols-[auto_1fr] gap-2">
             <Button variant="ghost" className="h-12" disabled={sending} onClick={() => setStep('details')}>{t('common.edit', 'Edit')}</Button>
@@ -340,7 +340,7 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
             <Check className="h-8 w-8" aria-hidden="true" />
           </motion.div>
           <div role="status">
-            <p className="text-3xl font-semibold tabular-nums text-white">{fmt(receipt.amount)} <span className="text-lg">{tokenSymbol}</span></p>
+            <p className="text-3xl font-semibold tabular-nums text-white"><TokenAmount amount={fmt(receipt.amount)} coinClassName="h-6 w-6" /></p>
             <p className="mt-1 text-sm text-zinc-400">{t('appTokens.sent', { amount: fmt(receipt.amount), name: personName(receipt.to) })}</p>
           </div>
           <p className="text-sm text-zinc-400">{t('appTokens.available', { amount: fmt(receipt.balance) })}</p>

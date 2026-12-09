@@ -101,7 +101,7 @@ export function FanBadgeSheet({ open, onOpenChange, demo }: FanBadgeSheetProps) 
         <DrawerHeader className="mx-auto w-full max-w-lg px-4 pb-0 text-left">
           <DrawerTitle className="text-white">{t('fanBadge.title', 'Fan badge')}</DrawerTitle>
           <DrawerDescription className="text-xs text-white/60">
-            {t('fanBadge.about', 'Your club colours and country, only for RIFT stakers. No club names or crests.')}
+            {t('fanBadge.about', 'Your club colours and country, only for token stakers. No club names or crests.')}
           </DrawerDescription>
         </DrawerHeader>
         <div className="overflow-y-auto px-4 pb-4">
@@ -189,9 +189,9 @@ export function FanBadgeSheet({ open, onOpenChange, demo }: FanBadgeSheetProps) 
               </div>
             ) : (
               <>
-                <p className="text-center text-xs text-white/60">{t('fanBadge.stakersOnly', 'Only RIFT stakers can pick a fan badge.')}</p>
+                <p className="text-center text-xs text-white/60">{t('fanBadge.stakersOnly', 'Only token stakers can pick a fan badge.')}</p>
                 <KitButton onClick={() => { onOpenChange(false); navigate('/app/stake'); }} className="w-full">
-                  {t('fanBadge.stakeToUnlock', 'Stake RIFT to unlock')}
+                  {t('fanBadge.stakeToUnlock', 'Stake tokens to unlock')}
                 </KitButton>
               </>
             )}

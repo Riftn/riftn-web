@@ -1,3 +1,4 @@
+import { TokenAmount } from '@/components/app/DhbAmount';
 import { useTranslation } from 'react-i18next';
 import { Check, Heart, Search, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -57,7 +58,7 @@ function Analytics({ book }: { book: MarketBook }) {
         {top ? levels.map(([amount, count]) => (
           <div key={amount} className="relative flex justify-between gap-2 py-1.5 text-sm tabular-nums">
             <div className="absolute inset-y-0.5 left-0 rounded bg-emerald-500/20" style={{ width: (100 * count / peak) + '%' }} />
-            <span className="relative pl-1">{formatPrice(amount, top.currencyDecimals)} {ppvTokenLabel(top.currencySymbol)}</span>
+            <span className="relative pl-1"><TokenAmount amount={formatPrice(amount, top.currencyDecimals)} currency={top.currencySymbol} /></span>
             <span>{t('market.bidCount', { defaultValue: '{{n}} bids', n: count })}</span>
           </div>
         )) : <p className="text-xs text-zinc-400">{book.bids.isLoading ? '…' : book.bids.isError ? t('market.noData', { defaultValue: 'Data unavailable' }) : t('market.noBids', { defaultValue: 'No open bids' })}</p>}

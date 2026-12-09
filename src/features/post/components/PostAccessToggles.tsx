@@ -1,3 +1,4 @@
+import { TokenAmount, TokenText, tokenSlot } from '@/components/app/DhbAmount';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { useAppTokens, useAppTokensConfig } from '@/hooks/use-app-tokens';
@@ -730,7 +731,7 @@ export function PostAccessToggles({
             <Ticket className="w-4 h-4 text-white" />
             <span className="text-sm text-white">{_copy("copy.bd9e3879bc60", { defaultValue: "PPV" })}</span>
             {isPPV && ppvAmount && (
-              <span className="text-xs text-white/50">({ppvAmount} {ppvTokenLabel(ppvCurrency)})</span>
+              <span className="text-xs text-white/50">(<TokenAmount amount={ppvAmount} currency={ppvCurrency} />)</span>
             )}
           </div>
           <Switch checked={isPPV} onCheckedChange={handlePpvToggle} className="data-[state=checked]:bg-white scale-75" onClick={e => e.stopPropagation()} />
@@ -1244,12 +1245,12 @@ export function PostAccessToggles({
             </div>
             {appBounty ? (
             <div className="space-y-1 text-xs text-white/75" aria-live="polite">
-              <p className="font-medium text-white">{_copy("appTokens.bountyFromBalance", { defaultValue: "Paid from your RIFT balance" })}</p>
+              <p className="font-medium text-white">{_copy("appTokens.bountyFromBalance", { defaultValue: "Paid from your token balance" })}</p>
               {appTokens && (
-                <p>{t('nearBuy.balanceAmount', {
+                <p><TokenText text={t('nearBuy.balanceAmount', {
                   amount: Number(appTokens.balance).toLocaleString(undefined, { maximumFractionDigits: 6 }),
-                  symbol: ppvTokenLabel('DHB'),
-                })}</p>
+                  symbol: tokenSlot('DHB'),
+                })} /></p>
               )}
               {validBounty && appTokens && Number(totalBounty.toPrecision(15)) > Number(appTokens.balance) && (
                 <p className="text-white">{t('appTokens.errorInsufficient')}</p>
@@ -1264,13 +1265,13 @@ export function PostAccessToggles({
                   {t('nearBuy.balanceUnknown')} · {t('common.retry')}
                 </button>
               ) : bountyWallet.data != null ? (
-                <p>{t('nearBuy.balanceAmount', {
+                <p><TokenText text={t('nearBuy.balanceAmount', {
                   amount: bountyWallet.data.toLocaleString(undefined, { maximumFractionDigits: 8 }),
-                  symbol: ppvTokenLabel('DHB'),
-                })}</p>
+                  symbol: tokenSlot('DHB'),
+                })} /></p>
               ) : bountyWallet.isFetching ? <p>{t('common.loading')}</p> : null}
               {appTokensOn && appTokens && (
-                <p>{t('appTokens.rowHint')} · {Number(appTokens.balance).toLocaleString()} {ppvTokenLabel('DHB')}</p>
+                <p>{t('appTokens.rowHint')} · <TokenAmount amount={Number(appTokens.balance).toLocaleString()} /></p>
               )}
               {validBounty && !bountyWallet.isError && bountyWallet.data != null &&
                 Number(totalBounty.toPrecision(15)) > bountyWallet.data && (
