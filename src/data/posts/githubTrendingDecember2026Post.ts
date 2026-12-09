@@ -64,7 +64,7 @@ AI coding tools can sign their work. When one writes a commit, it adds a "Co-aut
 
 Two projects, tdl-next and vsrustium, carry years of earlier history from the projects they continue, so we set them aside. The other 23 hold 2,935 commits. 479 of them name an AI tool. Claude appears in 461, Codex in 13, Copilot in 6 and Cursor in 1.
 
-![Share of commits that carry an AI co-author line in 12 new GitHub projects, December 2026: ohmwork 94%, Captae 93%, ibelick/skills 92%, OpenAEO 70%, keystone 40%](/media/fig-oss-december-2026-ai.jpg)
+![Share of commits that carry an AI co-author line in 12 new GitHub projects, December 2026: ohmwork 94%, Captae 93%, ibelick/skills 92%, OpenAEO 70%, keystone 40%](/media/fig-oss-december-2026-ai-r2.jpg)
 
 - ohmwork: 32 of 34 commits.
 - Captae: 87 of 94.
@@ -80,7 +80,7 @@ The same history shows team size. nvdriver has commits from 86 different email a
 
 We went back to [the 20 projects from the November edition](/guides/github-trending-open-source-november-2026) and counted their stars again.
 
-![Star growth of November 2026's trending GitHub projects between 24 November and 8 December: phonebox up 150%, rust-anything up 69%, Jane Street agent skills up 55%](/media/fig-oss-december-2026-nov.jpg)
+![Star growth of November 2026's trending GitHub projects between 24 November and 8 December: phonebox up 150%, rust-anything up 69%, Jane Street agent skills up 55%](/media/fig-oss-december-2026-nov-r2.jpg)
 
 All 20 are still online. Together they went from 265,043 stars to 342,057, a 29% rise in 14 days.
 

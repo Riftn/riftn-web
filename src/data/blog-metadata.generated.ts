@@ -3000,7 +3000,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-09T00:00:00.000Z",
-    "updatedAt": "2026-12-09T00:00:00.000Z",
+    "updatedAt": "2026-12-09T16:00:00.000Z",
     "tags": [
       "Blockchain",
       "Security",
@@ -4349,7 +4349,7 @@ export const latestPostMetadata: BlogPost | undefined = {
     "name": "Mal Jan"
   },
   "publishedAt": "2026-12-09T00:00:00.000Z",
-  "updatedAt": "2026-12-09T00:00:00.000Z",
+  "updatedAt": "2026-12-09T16:00:00.000Z",
   "tags": [
     "Blockchain",
     "Security",
