@@ -153,6 +153,7 @@ export function PostStatsPanel({ tokenId, views }: {
           <StatTile label={t('postStats.reposts', 'Reposts')} value={fmt(engagement.reposts)} sub={<VsUsual value={engagement.reposts} usual={usual?.reposts} />} />
           <StatTile label={t('postStats.quotes', 'Quotes')} value={fmt(engagement.quotes)} />
           <StatTile label={t('postInfo.dislikes')} value={fmt(engagement.dislikes)} />
+          <StatTile className="col-span-3" label={t('postInfo.likeRatio')} value={`${engagement.likes + engagement.dislikes > 0 ? Math.round((engagement.likes / (engagement.likes + engagement.dislikes)) * 100) : 100}%`} />
           <StatTile className="col-span-3" label={t('postStats.shares', 'Shares')} value={fmt(engagement.shares.signedIn + engagement.shares.signedOut)} sub={inOut(engagement.shares)} />
           <StatTile className="col-span-3" label={t('postStats.linkClicks', 'Link clicks')} value={fmt(engagement.linkClicks.signedIn + engagement.linkClicks.signedOut)} sub={inOut(engagement.linkClicks)} />
           <StatTile className="col-span-3" label={t('postStats.profileTaps', 'Taps to your profile')} value={fmt(engagement.profileTaps.signedIn + engagement.profileTaps.signedOut)} sub={inOut(engagement.profileTaps)} />
