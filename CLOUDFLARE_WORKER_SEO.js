@@ -5697,7 +5697,7 @@ export function postQualifiesForSitemap(post) {
  * Exported for its tests: the filter above is the whole point of the file and
  * it is invisible in any single response.
  */
-export function postSitemapXml(posts) {
+export function postSitemapXml(posts, { byNumber = false } = {}) {
   const seen = new Set();
   const rows = [];
   for (const post of posts || []) {
@@ -5718,7 +5718,7 @@ export function postSitemapXml(posts) {
     const day = /^\d{4}-\d{2}-\d{2}/.test(String(createdAt || '')) ? String(createdAt).slice(0, 10) : '';
     const lastmod = day ? `<lastmod>${day}</lastmod>` : '';
     const img = image ? `<image:image><image:loc>${xmlText(image)}</image:loc></image:image>` : '';
-    return `  <url><loc>${APP_URL}/app/post/${slug || id}</loc>${lastmod}<changefreq>weekly</changefreq><priority>0.6</priority>${img}</url>`;
+    return `  <url><loc>${APP_URL}/app/post/${byNumber ? id : slug || id}</loc>${lastmod}<changefreq>weekly</changefreq><priority>0.6</priority>${img}</url>`;
   });
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join('\n')}\n</urlset>`;
 }
@@ -6710,6 +6710,64 @@ export async function cachedSitemap(request, ctx, build) {
   return fresh || hit || null;
 }
 
+/**
+ * Sitemaps on dehub.io list every page at its old dehub.io address.
+ *
+ * Google returns to an old address on its own schedule, and until it does it
+ * has not seen that address's 301. Five weeks after the move most dehub.io
+ * pages still in its index had not been fetched since October. A sitemap of
+ * the old addresses is what sends the crawler back to each one, and every
+ * address in it answers with the 301 to its riftn.com twin. Before this,
+ * dehub.io/sitemap.xml forwarded to the riftn.com sitemap, which only lists
+ * addresses Google already gets from riftn.com itself.
+ */
+const OLD_ADDRESS_ORIGIN = 'https://dehub.io';
+/** The day dehub.io started forwarding: when each old address last changed. */
+const DOMAIN_MOVE_DAY = '2026-11-03';
+const OLD_ADDRESS_SITEMAP_PATH = /^\/sitemap(?:-[a-z]+(?:-\d+)?)?\.xml$/;
+
+/** A riftn.com sitemap (or sitemap index) rewritten to the old addresses. */
+export function oldAddressSitemapXml(xml) {
+  return String(xml)
+    // Language alternates describe the riftn.com pages; these only forward.
+    .replace(/[ \t]*<xhtml:link\b[^>]*\/>\r?\n?/g, '')
+    .replace(/<loc>https:\/\/riftn\.com(?=[/<])/g, `<loc>${OLD_ADDRESS_ORIGIN}`)
+    .replace(/<lastmod>(\d{4}-\d{2}-\d{2})[^<]*<\/lastmod>/g, (row, day) => (
+      day < DOMAIN_MOVE_DAY ? `<lastmod>${DOMAIN_MOVE_DAY}</lastmod>` : row
+    ));
+}
+
+async function oldAddressSitemap(request, env, ctx, pathname) {
+  const postPage = pathname.match(/^\/sitemap-posts-(\d+)\.xml$/);
+  if (postPage) {
+    const unlisted = await unlistedPostSitemapResponse(postPage[1]);
+    if (unlisted) return unlisted;
+  }
+  let missing = false;
+  const cached = await cachedSitemap(new Request(`${OLD_ADDRESS_ORIGIN}${pathname}`), ctx, async () => {
+    let xml = '';
+    if (postPage) {
+      // By number: that is the address Google holds for a post from before
+      // the move. The readable links came later, on riftn.com.
+      const posts = await dehubPostSitemap(Number(postPage[1]));
+      if (posts) xml = postSitemapXml(posts, { byNumber: true });
+    } else {
+      const twin = await handleRequest(
+        new Request(`${APP_URL}${pathname}`, { headers: { 'User-Agent': request.headers.get('User-Agent') || '' } }),
+        env,
+        ctx,
+      );
+      const body = twin.status === 200 ? await twin.text() : '';
+      if (/<(?:urlset|sitemapindex)\b/.test(body)) xml = body;
+      else missing = twin.status === 200 || twin.status === 404;
+    }
+    return xml ? sitemapResponse(oldAddressSitemapXml(xml)) : null;
+  });
+  if (cached) return cached;
+  if (missing) return new Response('Not Found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  return new Response('sitemap temporarily unavailable', { status: 503, headers: { 'Retry-After': '600' } });
+}
+
 /** Text escaped for an XML element body or attribute. */
 function xmlText(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -7403,6 +7461,10 @@ async function handleRequest(request, env, ctx) {
   if (aliasHost === 'dehub.io' && (request.method === 'GET' || request.method === 'HEAD') && !isEmbeddedWebView(request)) {
     const fetchMode = request.headers.get('Sec-Fetch-Mode');
     const keep = DEHUB_IO_KEEP_PATHS.some((re) => re.test(url.pathname));
+    // Sitemaps answer here with the old addresses (see oldAddressSitemap).
+    if (!keep && OLD_ADDRESS_SITEMAP_PATH.test(url.pathname)) {
+      return oldAddressSitemap(request, env, ctx, url.pathname);
+    }
     // A search crawler always gets the permanent 301, whatever fetch headers
     // it sends. Crawlers that start sending browser-style Sec-Fetch-Mode would
     // otherwise land on the noindex hand-off page through a 302, and the
