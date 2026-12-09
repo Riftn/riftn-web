@@ -5837,6 +5837,13 @@
     "resolve": "سوِّ"
   },
   "stores": {
+    "plusLabel": "افتح متجرًا أو أضف منتجًا",
+    "create": "إنشاء",
+    "openStore": "افتح متجرًا",
+    "openStoreHint": "متجرك الخاص برابط واحد للمشاركة",
+    "addProduct": "أضف منتجًا",
+    "addProductHint": "الصور والسعر والمخزون",
+    "addProductNoStoreHint": "أنشئ متجرك أولًا ثم أضف المنتج",
     "seoTitle": "متاجر Riftn",
     "seoDescription": "تصفّح المنتجات الرقمية والبضائع والفنون والخدمات من منشئين مستقلين في سوق Riftn.",
     "podToggle": "منتج طباعة عند الطلب",
