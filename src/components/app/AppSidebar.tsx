@@ -30,6 +30,7 @@ import { useUnreadNotificationCount } from '@/hooks/use-notifications';
 import { useCustomUnreadCount } from '@/hooks/use-custom-notifications';
 import { useDmUnreadCount as useTotalUnreadCount } from '@/lib/dm-unread-store';
 import { usePublicChatUnreadCount } from '@/hooks/use-public-chat-unread';
+import { usePublicChatOnBar } from '@/lib/public-chat-on-bar';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { filterNavItems, exploreSearchHref } from './navigation/nav-search';
 import { isOnLiveFeed } from '@/lib/home-path';
@@ -91,8 +92,13 @@ export function AppSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
   const { data: unreadCount } = useUnreadNotificationCount();
   const { data: customUnread } = useCustomUnreadCount();
   const notificationCount = (unreadCount?.total ?? 0) + (customUnread ?? 0);
-  const messagesUnread = useTotalUnreadCount() + usePublicChatUnreadCount();
+  // Same rule as the bottom bar's envelope: once Public Chat has its own icon
+  // on the bar, Messages counts direct messages only.
   const isDesktop = useIsDesktopViewport();
+  const dmUnread = useTotalUnreadCount();
+  const publicChatUnread = usePublicChatUnreadCount();
+  const publicChatOnBar = usePublicChatOnBar();
+  const messagesUnread = dmUnread + (publicChatOnBar && !isDesktop ? 0 : publicChatUnread);
 
   const { t } = useTranslation();
   const [menuQuery, setMenuQuery] = useState('');
