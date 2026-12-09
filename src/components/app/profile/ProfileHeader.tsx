@@ -665,7 +665,7 @@ export function ProfileHeader({
             </div>
           ) : null}
 
-          {/* Under the counts: the joined (i), bio translate and the social links. */}
+          {/* Under the counts: the joined date, bio translate and the social links. */}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-2 text-zinc-500 text-sm">
             <JoinedInfo date={profile.joinedDate} />
             {hasTranslatableText(profile.bio) && !isViewingOwnProfile && (
