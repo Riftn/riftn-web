@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "Her yerden gönderi, video, bağlantı ve alıntıları Riftn'de paylaş, bildirimlerini gör."
+  },
+  "riftIt": {
+    "message": "Riftn'e"
+  },
+  "shareToRiftn": {
+    "message": "Riftn'de paylaş"
+  },
+  "riftThisPage": {
+    "message": "Bu sayfayı paylaş"
+  },
+  "openRiftn": {
+    "message": "Riftn'i aç"
+  },
+  "unread": {
+    "message": "$COUNT$ okunmamış bildirim",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "Bildirimlerini görmek için riftn.com'da oturum aç."
+  }
+}

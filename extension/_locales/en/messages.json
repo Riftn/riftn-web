@@ -1,0 +1,31 @@
+{
+  "extName": {
+    "message": "Riftn"
+  },
+  "extDescription": {
+    "message": "Share posts, videos, links and quotes from anywhere to Riftn, and see your Riftn notifications."
+  },
+  "riftIt": {
+    "message": "Rift it"
+  },
+  "shareToRiftn": {
+    "message": "Share to Riftn"
+  },
+  "riftThisPage": {
+    "message": "Rift this page"
+  },
+  "openRiftn": {
+    "message": "Open Riftn"
+  },
+  "unread": {
+    "message": "$COUNT$ unread notifications",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "Sign in on riftn.com to see your notifications."
+  }
+}
