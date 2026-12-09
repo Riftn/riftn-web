@@ -98,7 +98,7 @@ export default function PodcastersPage() {
   const inviteName = profile?.displayName ?? username ?? null;
   const invite = useOwnInviteLink(wallet, inviteName);
   const { copied, copy } = useCopied();
-  const stepsRef = useRef<HTMLElement>(null);
+  const stepsRef = useRef<HTMLOListElement>(null);
 
   const share = () => {
     const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> };
@@ -208,21 +208,20 @@ export default function PodcastersPage() {
           </ul>
         </PageSection>
 
-        <section ref={stepsRef} className="scroll-mt-28">
-          <PageSection title={tx('stepsTitle')}>
-            <ol className="space-y-3">
-              {steps.map((s, i) => (
-                <li key={i} className="flex gap-3">
-                  <StepNumber n={i + 1} />
-                  <div className="min-w-0">
-                    <p className="text-[14px] font-semibold leading-snug text-white">{s.title}</p>
-                    <p className="mt-0.5 text-[13px] leading-snug opacity-80">{s.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </PageSection>
-        </section>
+        <PageSection title={tx('stepsTitle')}>
+          {/* Scroll target for "How it works"; the margin keeps the section title in view. */}
+          <ol ref={stepsRef} className="scroll-mt-40 space-y-3">
+            {steps.map((s, i) => (
+              <li key={i} className="flex gap-3">
+                <StepNumber n={i + 1} />
+                <div className="min-w-0">
+                  <p className="text-[14px] font-semibold leading-snug text-white">{s.title}</p>
+                  <p className="mt-0.5 text-[13px] leading-snug opacity-80">{s.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </PageSection>
 
         <PageSection title={tx('inviteTitle')}>
           {invite.status === 'ready' ? (
