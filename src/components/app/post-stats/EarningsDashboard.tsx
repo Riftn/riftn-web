@@ -13,7 +13,7 @@ import { TokenAmount } from '@/components/app/DhbAmount';
 import { cn } from '@/lib/utils';
 import { StatTile, StatsSection, fmt } from './stats-parts';
 
-export type EarningsRange = '7' | '30' | 'all';
+export type EarningsRange = '7' | '30' | '90' | 'all';
 
 /** Exact token figure, at most 2 decimals. */
 export const fmtTokens = (n: number) => (Number.isFinite(n) ? n : 0).toLocaleString(undefined, { maximumFractionDigits: 2 });

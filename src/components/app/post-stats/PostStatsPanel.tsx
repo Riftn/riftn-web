@@ -189,7 +189,7 @@ export function PostStatsPanel({ tokenId, views, part = 'all', range = '30' }: {
   return (
     <div className="space-y-6" data-post-stats-panel>
       {part === 'earnings' && data.earnings ? (
-        <EarningsDashboard earnings={data.earnings} range={range} people={reach.people} />
+        <EarningsDashboard earnings={data.earnings} range={range === '24h' ? '7' : range} people={reach.people} />
       ) : data.daily && (part === 'overview' || part === 'earnings') ? (
         <RangeSummary daily={data.daily} postedAt={data.postedAt} range={range} part={part} />
       ) : null}
