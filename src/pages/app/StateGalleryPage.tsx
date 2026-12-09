@@ -3010,7 +3010,7 @@ function PostInfoTabsGallery() {
           tabs={[{ id: '7', label: '7 days' }, { id: '30', label: '30 days' }, { id: 'all', label: 'All time' }]}
         />
       ) : null}
-      <PostStatsPanel tokenId="777" views={2410} part={tab} range={range} />
+      <PostStatsPanel tokenId="777" views={2410} post={{ title: 'Golden hour kickflips at the old pier', imageUrl: '/og/build.jpg' }} part={tab} range={range} />
     </div>
   );
 }
