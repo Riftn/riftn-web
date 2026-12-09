@@ -314,6 +314,8 @@ function FeatureCard({
   const [editKeep, setEditKeep] = useState<string[]>([]);
   const [editNew, setEditNew] = useState<{ file: File; preview: string }[]>([]);
   const [editMediaError, setEditMediaError] = useState('');
+  // Who sees it, changeable while editing too (Requests 1f66279c).
+  const [editPrivate, setEditPrivate] = useState(false);
   const editFileRef = useRef<HTMLInputElement>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -383,6 +385,7 @@ function FeatureCard({
     setEditKeep(featureAttachments(feature));
     clearEditNew();
     setEditMediaError('');
+    setEditPrivate(!!feature.is_private);
     setIsEditing(true);
     setShowMenu(false);
   };
@@ -418,7 +421,13 @@ function FeatureCard({
         id: feature.id, title: editTitle, description: editDescription, category: editCategory,
         ...(mediaChanged ? { keepUrls: editKeep, newFiles: editNew.map(a => a.file) } : {}),
       },
-      { onSuccess: () => { setIsEditing(false); clearEditNew(); } }
+      {
+        onSuccess: () => {
+          setIsEditing(false);
+          clearEditNew();
+          if (editPrivate !== !!feature.is_private) privacyMutation.mutate({ id: feature.id, isPrivate: editPrivate });
+        },
+      }
     );
   };
 
@@ -667,6 +676,17 @@ function FeatureCard({
               </Button>
               {editMediaError && <p role="alert" className="text-xs text-red-400 mt-1">{editMediaError}</p>}
             </div>
+            {(isAuthor || canSetStatus) && (
+              <div>
+                <label data-edit-private-switch className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-3 text-xs text-zinc-300">
+                  <Switch checked={editPrivate} disabled={editMutation.isPending} onCheckedChange={setEditPrivate}
+                    aria-label={t('features.private.switchLabel', 'Private: only you and the team see it')} />
+                  <PrivateIcon className="h-4 w-4" />
+                  {t('features.private.switch', 'Private')}
+                </label>
+                {editPrivate && <p className="mt-2 text-[11px] text-zinc-400">{t('features.private.hint', 'Only you and the team will see it. Make it public on Build whenever you want.')}</p>}
+              </div>
+            )}
             <div className="flex gap-2">
               <Button
                 size="sm"
