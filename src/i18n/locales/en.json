@@ -5873,6 +5873,13 @@
     "resolve": "Resolve"
   },
   "stores": {
+    "plusLabel": "Open a store or add a product",
+    "create": "Create",
+    "openStore": "Open a store",
+    "openStoreHint": "Your own shop with one link to share",
+    "addProduct": "Add a product",
+    "addProductHint": "Photos, price and stock",
+    "addProductNoStoreHint": "Set up your store first, then add it",
     "seoTitle": "Riftn Stores",
     "seoDescription": "Browse digital goods, merchandise, art and services from independent creators on the Riftn marketplace.",
     "podToggle": "Print-on-demand item",
