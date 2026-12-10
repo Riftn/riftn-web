@@ -14,6 +14,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { DEHUB_API_BASE } from '@/lib/api/dehub/core';
 import { getAuthToken } from '@/lib/api/dehub';
+import { gameVoice, type VoiceRoster, type VoiceVolumes } from '@/lib/game-voice/game-voice';
 
 export type ArenaChoice = { mode: 'quick' } | { mode: 'private'; code?: string };
 
@@ -170,6 +171,10 @@ export function useArenaSession(
           if (seat) toGame('closed', { reason: 'Leave and rejoin to get back in' });
         });
         for (const ev of link.toGame) socket.on(ev, (data: unknown) => toGame(ev, data));
+        // Voice is this page's business, not the game's: who is in the room and
+        // how loud each of them is for this player (lib/game-voice).
+        socket.on('voice', (data: VoiceRoster) => gameVoice.roster(data));
+        socket.on('vol', (data: VoiceVolumes) => gameVoice.volumes(data));
       })
       .catch(() => {
         if (cancelled) return;
@@ -183,6 +188,7 @@ export function useArenaSession(
       socket?.emit('leave');
       socket?.disconnect();
       seated.current = false;
+      gameVoice.roster(null);
     };
   }, [mode, code, frameRef, link]);
 

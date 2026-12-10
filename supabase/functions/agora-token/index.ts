@@ -178,6 +178,35 @@ async function mayPublish(channelName: string, wallet: string, uid: number): Pro
   return seat?.role === "host" || seat?.role === "speaker";
 }
 
+/**
+ * The Agora uid an account talks under in an arcade game room. First four
+ * bytes of SHA-256 of the lowercased wallet, read the way Uint32Array reads
+ * them. riftn-backend's voiceUid (src/games/game-voice.ts) computes the same
+ * number to put a name to each voice, so the two must not drift.
+ */
+async function gameVoiceUid(wallet: string): Promise<number> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(wallet.toLowerCase()));
+  return new Uint32Array(digest)[0] || 1;
+}
+
+/**
+ * Is this wallet seated in the game room behind a `game-*` channel? The rooms
+ * live in riftn-backend's memory, so it is the one asked. Any doubt (slow,
+ * down, unexpected answer) is a no.
+ */
+async function seatedInGame(channelName: string, wallet: string): Promise<boolean> {
+  const api = (Deno.env.get("DEHUB_API_URL") || "https://api.dehub.io").replace(/\/+$/, "");
+  const url = `${api}/api/games/voice/seat?channel=${encodeURIComponent(channelName)}&wallet=${encodeURIComponent(wallet)}`;
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
+    if (!res.ok) return false;
+    const body = await res.json();
+    return body?.seat === true;
+  } catch {
+    return false;
+  }
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -210,6 +239,39 @@ serve(async (req) => {
 
     let verified: ReturnType<typeof requireDeHubAuth> | undefined;
     const verify = () => verified ??= requireDeHubAuth(req);
+
+    /**
+     * Voice in an arcade game room (Riftoff, Street Slayer co-op, Chartopia's
+     * floor): `game-<game>-<room code>`. Only the signed-in players seated in
+     * that room get a token, to talk or to listen, so a private room stays
+     * private. The uid is pinned to the wallet so every player can put a name
+     * to a voice. Each player is a publisher; how loud each voice plays is
+     * decided by the game server and applied by the clients.
+     */
+    if (/^game-(arena|brawl|chartopia)-[A-Z0-9]{4,8}$/.test(channelName)) {
+      const auth = await verify();
+      if (!auth.ok) return auth.response;
+      const gameUid = await gameVoiceUid(auth.wallet);
+      if (!(await seatedInGame(channelName, auth.wallet))) {
+        return new Response(JSON.stringify({ error: "Join this game room first.", code: "GAME_NOT_SEATED" }), {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const expires = Math.floor(Date.now() / 1000) + 6 * 60 * 60;
+      const token = RtcTokenBuilder.buildTokenWithUid(
+        AGORA_APP_ID.trim(),
+        AGORA_APP_CERTIFICATE.trim(),
+        channelName,
+        gameUid,
+        RtcRole.PUBLISHER,
+        expires,
+      );
+      return new Response(
+        JSON.stringify({ token, appId: AGORA_APP_ID.trim(), channel: channelName, uid: gameUid }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
 
     if (/^(stage_|radio_)/.test(channelName)) {
       const db = serviceClient();
