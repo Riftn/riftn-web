@@ -1,5 +1,5 @@
 {
-  "version": "b6bca8cbdb287555",
+  "version": "aae960480b34e306",
   "routes": {
     "/": [
       "ar",
@@ -1933,6 +1933,13 @@
       "tr"
     ],
     "/migrate-youtube": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/moderation": [
       "ar",
       "es",
       "fr",

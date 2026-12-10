@@ -7141,6 +7141,84 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/podcasters"/>
   </url>
   <url>
+    <loc>https://riftn.com/moderation</loc>
+    <lastmod>2026-12-10T00:00:00.000Z</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/moderation?hl=ar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/moderation"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/moderation?hl=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/moderation?hl=fr"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/moderation?hl=nl"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/moderation?hl=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/moderation"/>
+  </url>
+  <url>
+    <loc>https://riftn.com/moderation?hl=ar</loc>
+    <lastmod>2026-12-10T00:00:00.000Z</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/moderation?hl=ar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/moderation"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/moderation?hl=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/moderation?hl=fr"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/moderation?hl=nl"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/moderation?hl=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/moderation"/>
+  </url>
+  <url>
+    <loc>https://riftn.com/moderation?hl=es</loc>
+    <lastmod>2026-12-10T00:00:00.000Z</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/moderation?hl=ar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/moderation"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/moderation?hl=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/moderation?hl=fr"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/moderation?hl=nl"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/moderation?hl=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/moderation"/>
+  </url>
+  <url>
+    <loc>https://riftn.com/moderation?hl=fr</loc>
+    <lastmod>2026-12-10T00:00:00.000Z</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/moderation?hl=ar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/moderation"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/moderation?hl=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/moderation?hl=fr"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/moderation?hl=nl"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/moderation?hl=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/moderation"/>
+  </url>
+  <url>
+    <loc>https://riftn.com/moderation?hl=nl</loc>
+    <lastmod>2026-12-10T00:00:00.000Z</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/moderation?hl=ar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/moderation"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/moderation?hl=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/moderation?hl=fr"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/moderation?hl=nl"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/moderation?hl=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/moderation"/>
+  </url>
+  <url>
+    <loc>https://riftn.com/moderation?hl=tr</loc>
+    <lastmod>2026-12-10T00:00:00.000Z</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/moderation?hl=ar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/moderation"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/moderation?hl=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/moderation?hl=fr"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/moderation?hl=nl"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/moderation?hl=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/moderation"/>
+  </url>
+  <url>
     <loc>https://riftn.com/arcade/faultline</loc>
     <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>

@@ -378,7 +378,7 @@ export type PostTypeFilterOption = typeof POST_TYPE_FILTERS[number];
 export type PostTypeFilterValue = PostTypeFilterOption['value'];
 
 // ============================================================================
-// NAMED HOME FILTERS (Pulse, Motion, Echo)
+// NAMED HOME FILTERS (Pulse, Motion, Echo, Moderate)
 // ============================================================================
 
 /**
@@ -392,7 +392,13 @@ export const NAMED_FEEDS = [
   { value: 'pulse' as const, name: 'Pulse', purpose: 'Read & discuss', purposeKey: 'filters.namedPulse', apiPostType: 'feed-simple,feed-images' as const },
   { value: 'motion' as const, name: 'Motion', purpose: 'Watch', purposeKey: 'filters.namedMotion', apiPostType: 'video,short' as const },
   { value: 'echo' as const, name: 'Echo', purpose: 'Listen', purposeKey: 'filters.namedEcho', apiPostType: 'feed-audio' as const },
+  // Not a post type: Home shows Decentralized Moderation (appeals to vote on,
+  // downvoted posts, chat lines voted out, bans) in place of the post list.
+  { value: 'moderate' as const, name: 'Moderate', purpose: 'Vote on bans', purposeKey: 'filters.namedModerate', apiPostType: undefined },
 ] as const;
+
+/** The named Home filter that swaps the post list for Decentralized Moderation. */
+export const MODERATE_FEED = 'moderate' as const;
 
 export type NamedFeed = typeof NAMED_FEEDS[number];
 export type NamedFeedValue = NamedFeed['value'];
@@ -405,7 +411,7 @@ export function namedFeedFor(value: string | null | undefined): NamedFeed | unde
 
 /** The /api/feed postType for a Home filter value; undefined means every type. */
 export function homeApiPostType(value: HomePostTypeValue) {
-  if (value === 'all') return undefined;
+  if (value === 'all' || value === MODERATE_FEED) return undefined;
   return namedFeedFor(value)?.apiPostType ?? (value as PostTypeFilterValue);
 }
 

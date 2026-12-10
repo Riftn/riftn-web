@@ -4,8 +4,10 @@ import { cn } from '@/lib/utils';
 import { NAMED_FEEDS, type HomePostTypeValue, type NamedFeedValue } from '@/lib/feed-utils';
 
 /**
- * Pulse · Read & discuss, Motion · Watch, Echo · Listen: the named Home
- * filters, three chips on top of the filter panel (phone and desktop alike).
+ * Pulse · Read & discuss, Motion · Watch, Echo · Listen, Moderate · Vote on
+ * bans: the named Home filters, four chips (two by two) on top of the filter
+ * panel (phone and desktop alike). Moderate swaps the post list for
+ * Decentralized Moderation.
  * Tap one to show only its post types; tap it again to go back to everything.
  *
  * Chips carry data-filter-chip / data-active like the presets row, so every
@@ -24,7 +26,7 @@ export function NamedFeedsRow({
   return (
     <div data-named-feeds className={cn('flex flex-col gap-2', className)}>
       <span className="text-xs uppercase tracking-wider text-zinc-500">{t('filters.namedFeeds', 'Feeds')}</span>
-      <div className="grid grid-cols-3 gap-1.5">
+      <div className="grid grid-cols-2 gap-1.5">
         {NAMED_FEEDS.map((feed) => {
           const name = namedFeedLabel(feed.value, i18n.language);
           const active = feed.value === value;

@@ -89,6 +89,7 @@ import {
   type HomePostTypeValue,
   namedFeedFor,
   homeApiPostType,
+  MODERATE_FEED,
   toHomePostType,
   } from '@/lib/feed-utils';
 import { NamedFeedsRow } from './NamedFeedsRow';
@@ -144,6 +145,8 @@ import type { FeedFilterLineItem } from './FeedFilterLine';
 // Inside the filter panel: kept off the boot path.
 const FriendsDrawer = lazy(() => import('@/components/app/profile/FollowersListDrawer').then(m => ({ default: m.FollowersListDrawer })));
 const FeedPresetsRow = lazy(() => import('./FeedFilterLine').then((m) => ({ default: m.FeedPresetsRow })));
+// Home "Moderate" (after Echo): Decentralized Moderation in place of the post list.
+const ModerateFeed = lazy(() => import('@/components/app/moderation/ModerationHub').then((m) => ({ default: m.ModerateFeed })));
 const RadioStationCard = lazy(() => import('@/components/app/radio/RadioStationCard').then((m) => ({ default: m.RadioStationCard })));
 const MobileWhoToFollowCarousel = lazy(() => import('@/components/app/mobile/MobileWhoToFollowCarousel').then((m) => ({ default: m.MobileWhoToFollowCarousel })));
 const NewMembersCarousel = lazy(() => import('@/components/app/NewMembersCarousel').then((m) => ({ default: m.NewMembersCarousel })));
@@ -1214,7 +1217,8 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
   const singleFeed = useUnifiedFeed({
     ...commonParams,
     postType: homeApiPostType(deferredPostType),
-    enabled: !useInterleavedFeed,
+    // Moderate shows Decentralized Moderation instead of posts.
+    enabled: !useInterleavedFeed && deferredPostType !== MODERATE_FEED,
   });
 
 
@@ -1236,7 +1240,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
   const { newPostCount: polledNewPostCount, atCap: newPostsAtCap, newPostAuthors, latestNewAt } = useNewPostsSignal({
     ...commonParams,
     postType: homeApiPostType(deferredPostType),
-    enabled: isHomeActive && railsEnabled,
+    enabled: isHomeActive && railsEnabled && deferredPostType !== MODERATE_FEED,
     chronological: !useInterleavedFeed && deferredSort.value === 'latest',
     newestCreatedAt: newestRenderedCreatedAt,
     getVisibleTokenIds: visibleFeedTokenIds,
@@ -2372,7 +2376,13 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
         </Suspense>
       )}
       {!showFilterLoader && <StoryShelf showCreateAboveActivity={theme === 'immersive'} />}
-      {(showFilterLoader || isLoadingState || isAutoRetrying) ? (
+      {deferredPostType === MODERATE_FEED ? (
+        <Suspense fallback={<FeedCardSkeletonList count={3} columns={colCount} />}>
+          <div className="px-1 pb-28" data-home-moderate>
+            <ModerateFeed />
+          </div>
+        </Suspense>
+      ) : (showFilterLoader || isLoadingState || isAutoRetrying) ? (
         <FeedCardSkeletonList count={6} columns={colCount} />
       ) : (
         <>
