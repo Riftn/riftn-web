@@ -40,3 +40,16 @@ The **◉ VR** button shows only when the browser says it can run immersive VR; 
 - **Online:** in a lobby your avatar follows your head, so others see you walk and emote; you come out of VR in your body where you stood.
 - **Comfort and speed:** tunnel view while the stick moves you, a short fade on every jump, 72 Hz, foveation on, no bloom / mirror floor / shadow maps in the headset.
 - **Testing without a headset:** inject the `iwer` package (Meta's WebXR emulator) into the page with `installRuntime({ forceInstall: true })`, then drive `controllers` / `hands` from Playwright.
+
+## Avatars
+
+The avatar maker has three styles, all free:
+
+- **Basic** (`avatar.js`): built from three.js shapes in code, nothing to download.
+- **Toy** and **Anime** (`avatar2.js`, look has `v: 2`): one parts kit per style in
+  `avatars/<style>.glb` (about 0.75 MB, fetched once, shared by everyone on the
+  floor). About 13K triangles per avatar. Faces are drawn on a small canvas from
+  the look, so they cost no download. Kits are built by `tools/avatar-kit`.
+- The moves in the kits are KayKit Character Animations by Kay Lousberg (CC0).
+- A look is a handful of small numbers in `localStorage` `chartopia.look`; the
+  online floor sends it as is (the server keeps any short key with a small int).

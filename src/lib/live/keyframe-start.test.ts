@@ -52,6 +52,17 @@ describe('readLiveStart', () => {
     expect(keyframeStartOffset(playlist([part(0.2, 20, true)]))).toBeCloseTo(6.02, 5);
   });
 
+  it('goes back to the keyframe behind where a player holding more video in hand starts', () => {
+    // Open segment: keyframes 0.2 and 0.8 seconds in, two seconds long so far.
+    const open = [part(0.2, 20), part(0.2, 21, true), part(0.2, 22), part(0.2, 23), part(0.2, 24, true), ...Array.from({ length: 5 }, (_, i) => part(0.2, 25 + i))];
+    const text = playlist(open);
+    expect(readLiveStart(text)?.keyframeAt).toBeCloseTo(10.82, 5);
+    // One second behind the newest part: the earlier of the two.
+    expect(readLiveStart(text, 1.5)?.keyframeAt).toBeCloseTo(10.22, 5);
+    // Three seconds behind is in the segment before, which opens on one.
+    expect(readLiveStart(text, 3)?.keyframeAt).toBeCloseTo(6.02, 5);
+  });
+
   it('has no answer without parts, for a delta update, or when the server already says', () => {
     expect(keyframeStartOffset('#EXTM3U\n#EXTINF:4,\na.mp4\n#EXTINF:4,\nb.mp4')).toBeNull();
     const open = [part(0.2, 20, true), part(0.2, 21), part(0.2, 22), part(0.2, 23)];

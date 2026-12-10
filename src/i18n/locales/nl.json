@@ -199,8 +199,8 @@
   },
   "feedView": {
     "label": "Weergave",
-    "posts": "Berichten",
-    "list": "Lijst",
+    "posts": "Gefocust",
+    "list": "Breed",
     "grid": "Raster",
     "views": "{{views}} weergaven",
     "live": "LIVE",
@@ -383,6 +383,10 @@
     "offNote": "Uit. Tik op Vertalen bij een post als je dat wilt. Zet het weer aan via Instellingen > Weergave.",
     "on": "Aan",
     "off": "Uit"
+  },
+  "feedPostBg": {
+    "title": "Postachtergronden in feeds",
+    "desc": "Toon de achtergrond die een maker voor zijn tekstposts koos op Home en andere feeds, niet alleen op zijn profiel."
   },
   "readLanguages": {
     "title": "Talen die ik lees",
@@ -5571,6 +5575,7 @@
   },
   "arcade": {
     "voice": {"people": "Voicechat", "micOn": "Microfoon aan", "micOff": "Microfoon uit", "everyone": "Iedereen in de kamer hoort je", "nearby": "Spelers dicht bij je horen je", "joining": "Voice wordt verbonden…", "soon": "Voicechat gaat binnenkort aan", "failed": "Voice kon niet verbinden. Tik op de microfoon om het opnieuw te proberen.", "signIn": "Log in om voice te gebruiken", "signInButton": "Inloggen", "micBlocked": "Geef deze site toegang tot je microfoon om te praten", "tapToHear": "Tik om stemmen te horen", "empty": "Er is hier nog niemand anders", "talking": "Praat", "tooFar": "Te ver weg om te horen", "notInVoice": "Niet in voice", "mutedByYou": "Gedempt", "mutePlayer": "{{name}} dempen", "unmutePlayer": "{{name}} niet meer dempen", "hint": "Tik op de microfoon om hem aan te laten. Houd hem ingedrukt om alleen te praten zolang je drukt."},
+    "goLive": {"button": "Ga live", "playing": "Speelt {{game}}", "backToGame": "Terug naar game", "live": "LIVE", "showStream": "Stream tonen"},
     "riftnOriginals": "Originele Riftn-games",
     "otherGames": "Andere games",
     "hideListing": "Verbergen in Arcade",
@@ -15267,6 +15272,52 @@
     "progressive": "Progressief",
     "nationalist": "Nationalistisch",
     "communist": "Communistisch"
+  },
+  "download": {
+    "seoTitle": "Download Riftn voor Windows, Mac, Linux, Android en iPhone",
+    "seoDescription": "Haal de Riftn-app voor je apparaat: apps voor Windows, Mac en Linux, de Android-APK of Google Play, en de App Store voor iPhone. Open source sociale media, in handen van de gebruikers.",
+    "ldDescription": "Riftn-apps voor Windows, Mac, Linux, Android en iPhone. Open source sociale media, in handen van de gebruikers.",
+    "shareText": "Riftn op al je apparaten: Windows, Mac, Linux, Android en iPhone.",
+    "desktopSubtitle": "Een eigen venster en icoon, direct naar je feed, en hij houdt zichzelf up-to-date.",
+    "qr": "Scan met je telefoon om de app daar te installeren.",
+    "qrLabel": "QR-code voor de Riftn-downloadpagina",
+    "device": {
+      "windows": "Windows",
+      "mac": "Mac",
+      "linux": "Linux",
+      "android": "Android",
+      "ios": "iPhone"
+    },
+    "windows": {
+      "title": "Riftn voor Windows.",
+      "button": "Download voor Windows",
+      "meta": "Windows 10 en 11 · 64-bit",
+      "hint": "Zegt Windows dat het je pc heeft beschermd? Klik op Meer informatie en dan op Toch uitvoeren.",
+      "msi": "Werkcomputer? Haal het .msi-installatiebestand"
+    },
+    "mac": {
+      "title": "Riftn voor Mac.",
+      "button": "Download voor Mac",
+      "meta": "macOS 10.15 of nieuwer · Apple silicon en Intel",
+      "hint": "Sleep Riftn naar Apps. Opent je Mac hem de eerste keer niet? Ga naar Systeeminstellingen, Privacy en beveiliging en klik op Open toch."
+    },
+    "linux": {
+      "title": "Riftn voor Linux.",
+      "button": "Download AppImage",
+      "meta": "64-bit",
+      "hint": "Klik met rechts op het bestand, sta uitvoeren als programma toe bij Eigenschappen en open het.",
+      "deb": "Ubuntu of Debian? Haal de .deb"
+    },
+    "ios": {
+      "title": "Riftn voor iPhone.",
+      "subtitle": "Haal Riftn uit de App Store op je iPhone of iPad.",
+      "button": "Download in de App Store",
+      "meta": "iPhone en iPad · Gratis"
+    },
+    "installed": {
+      "title": "Je hebt de app.",
+      "subtitle": "Je gebruikt Riftn voor desktop. Hij zoekt zelf naar nieuwe versies."
+    }
   },
   "apk": {
     "seoTitle": "Download de Riftn APK: nieuwste Android-build",

@@ -48,14 +48,18 @@ const mediaSequenceOf = (playlist: string) => Number(/#EXT-X-MEDIA-SEQUENCE:(\d+
 
 /**
  * Where a low-latency media playlist's newest keyframe is, leaving out one
- * ahead of where the player would start anyway. Null when the playlist has no
- * parts, is a delta update, already says where to start, or lists no keyframe.
+ * ahead of where the player would start anyway: the server's hold-back, or
+ * `behindSec` when the player is told to sit further behind live than that.
+ * Null when the playlist has no parts, is a delta update, already says where
+ * to start, or lists no keyframe.
  */
-export function readLiveStart(playlist: string): LiveStart | null {
+export function readLiveStart(playlist: string, behindSec = 0): LiveStart | null {
   if (!playlist.includes('#EXT-X-PART:') || playlist.includes('#EXT-X-SKIP') || playlist.includes('#EXT-X-START')) return null;
-  const holdBack = Number(/PART-HOLD-BACK=([\d.]+)/.exec(playlist)?.[1] ?? 0) || 0;
+  const holdBack = Math.max(Number(/PART-HOLD-BACK=([\d.]+)/.exec(playlist)?.[1] ?? 0) || 0, behindSec);
   const keyframes: number[] = [];
+  const segmentStarts: number[] = [];
   const segmentSeconds: number[] = [];
+  let gap = false;
   let segmentStart = 0;
   let intoSegment = 0;
   let seconds: number | null = null;
@@ -66,19 +70,27 @@ export function readLiveStart(playlist: string): LiveStart | null {
       if (!Number.isFinite(partSeconds)) return null;
       if (line.includes('INDEPENDENT=YES')) keyframes.push(segmentStart + intoSegment);
       intoSegment += partSeconds;
+    } else if (line === '#EXT-X-GAP') {
+      gap = true;
     } else if (line.startsWith('#EXTINF:')) {
       seconds = Number.parseFloat(line.slice(8));
     } else if (line && !line.startsWith('#')) {
       if (seconds == null || !Number.isFinite(seconds)) return null;
+      // A finished segment opens on a keyframe, listed as parts or not. A
+      // placeholder the server opens a new stream with has no video at all.
+      if (!gap) segmentStarts.push(segmentStart);
       segmentSeconds.push(seconds);
       segmentStart += seconds;
       intoSegment = 0;
       seconds = null;
+      gap = false;
     }
   }
   const startsAt = segmentStart + intoSegment - holdBack;
   let newest: number | null = null;
-  for (const at of keyframes) if (at <= startsAt) newest = at;
+  // A server that marks no part as a keyframe is left to hls.js.
+  if (!keyframes.length) return null;
+  for (const at of [...keyframes, ...segmentStarts]) if (at <= startsAt && (newest == null || at > newest)) newest = at;
   if (newest == null) return null;
   return { keyframeAt: newest + INSIDE_PART_SEC, mediaSequence: mediaSequenceOf(playlist), segmentSeconds };
 }
@@ -118,7 +130,7 @@ export function startOnKeyframe<T extends Partial<HlsConfig>>(HlsClass: HlsCtor,
     }
     if (context.type !== 'level' || settled) return text;
     if (!start) {
-      start = readLiveStart(text);
+      start = readLiveStart(text, config.liveSyncDuration ?? 0);
       startedAt = Date.now();
     }
     const inWindow = !!start && Date.now() - startedAt <= START_WINDOW_MS && !text.includes('#EXT-X-START');

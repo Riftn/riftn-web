@@ -3,7 +3,6 @@ import { useBottomNavHeld } from '@/lib/bottom-nav-hold';
 import { setPublicChatOnBar } from '@/lib/public-chat-on-bar';
 import { getFeedSearchState, parkFeedSearch } from '@/lib/feed-search';
 import Film from "@/components/ui/cut-icons/editor";
-import Wand2 from "@/components/ui/cut-icons/prompt";
 import Zap from "@/components/ui/cut-icons/superpowers";
 import { useTranslation as _useCopy } from 'react-i18next';
 import React, { Suspense, lazy, useState, useRef, useEffect, useMemo, useCallback } from 'react';
@@ -152,7 +151,6 @@ const SCROLL_NAV_ITEMS = [
   { icon: BookOpen, label: 'Docs', path: '/docs' },
   { icon: FileText, label: 'Blog', path: '/docs/blog' },
   { icon: Briefcase, label: 'Careers', path: '/app/jobs' },
-  { icon: Wand2, label: 'Prompt', path: '/prompt' },
   { icon: Users, label: 'Communities', path: '/app/communities' },
 ] satisfies MobileNavItem[];
 

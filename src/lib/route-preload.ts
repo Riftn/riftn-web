@@ -18,9 +18,16 @@
  * waterfall (chunk fetch → data fetch) on first open.
  */
 
+import { preloadHomePage } from '@/lib/home-page-code';
+
 type Preloader = () => Promise<unknown>;
 
+const home: Preloader = () => preloadHomePage();
+
 const PRELOADERS: Record<string, Preloader | Preloader[]> = {
+  // Home's feed is its own file: pages that open without it warm it on the
+  // way back to the feed.
+  '/': home, '/app': home, '/videos': home, '/images': home, '/shorts': home,
   '/app/explore': () => import('@/pages/app/ExplorePage'),
   '/explore': () => import('@/pages/app/ExplorePage'),
   '/app/profile': () => import('@/pages/app/ProfilePage'),
@@ -138,7 +145,7 @@ const PRELOADERS: Record<string, Preloader | Preloader[]> = {
   '/app/ads': () => import('@/pages/app/AdsPage'),
   '/premium': () => import('@/pages/Premium'),
   '/pricing': () => import('@/pages/PricingPage'),
-  '/prompt': () => import('@/pages/PromptLanding'),
+  '/feedbuilder': () => import('@/pages/PromptLanding'),
   '/converter': () => import('@/pages/YoutubeImportPage'),
   '/guide': () => import('@/pages/GuidePage'),
   '/docs': () => import('@/pages/DocsSurface'),

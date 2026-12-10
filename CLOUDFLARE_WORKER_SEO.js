@@ -183,11 +183,11 @@ const OG_CARD_ROUTES = new Set([
   'guides/best-decentralized-streaming-apps',
   'connect', 'connect/chatgpt', 'connect/claude', 'communities',
   'stages', 'guide', 'build', 'pricing', 'depin',
-  'builder', 'creator', 'editor', 'prompt', 'work',
+  'builder', 'creator', 'editor', 'feedbuilder', 'work',
   'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates', 'nftmarket', 'tv-app', 'podcasters', 'moderation',
   'top-100', 'music', 'tv', 'cinema',
   'glossary', 'bridge', 'agents', 'assistant',
-  'creators', 'jobs', 'apk', 'admin-manual',
+  'creators', 'jobs', 'apk', 'download', 'admin-manual',
   'raffle', 'stake', 'usernames', 'nfts',
   'arcade', 'arcade/kings-gambit', 'arcade/claude-of-duty', 'arcade/jungle-trail',
   'arcade/street-slayer',
@@ -1199,7 +1199,7 @@ const SECTION_PAGES = {
 <li><a href="${APP_URL}/apps">Riftn Apps</a></li>
 <li><a href="${APP_URL}/superpowers">Riftn SuperPowers</a></li>
 <li><a href="${APP_URL}/filters">Filters people made</a></li>
-<li><a href="${APP_URL}/prompt">Riftn Prompt</a></li>
+<li><a href="${APP_URL}/feedbuilder">Riftn Feed Builder</a></li>
 <li><a href="${APP_URL}/music/binary-metal">Binary Metal: Text to Metal Riff</a></li>
 <li><a href="${APP_URL}/podcasters">Bring your podcast to Riftn</a></li>
 <li><a href="${APP_URL}/moderation">Decentralized moderation</a></li>
@@ -1682,6 +1682,37 @@ const MARKETING_PAGES = {
 <p>The second half is the parts people ask about: direct messages and group chats, live audio Stages, the wallet and how tokens moves in and out of it, staking for a badge and what each badge unlocks, and the governance page where token holders vote on what gets built. Each screen is shown as it looks in the app, with the controls labelled.</p>
 <p><a href="${APP_URL}/guide">Open the full visual guide</a> or start with the <a href="${APP_URL}/docs">documentation</a>.</p>`,
   },
+  // The download page. It leads with the app for the visitor's device
+  // (Windows .exe, Mac .dmg, Linux AppImage, Android APK, iPhone App Store);
+  // /apk is its older address and keeps its own canonical. Every file is a
+  // GitHub release asset reached through `releases/latest/download/<name>`, so
+  // a new build needs no deploy: desktop builds come from desktop/ via
+  // .github/workflows/desktop-app.yml, the APK from riftn-mobile (~205 MB,
+  // past the 25 MiB per-file ceiling on Workers static assets).
+  'download': {
+    title: 'Download Riftn for Windows, Mac, Linux, Android and iPhone',
+    description: 'Get the Riftn app for your device: Windows, Mac and Linux apps, the Android APK or Google Play, and the App Store for iPhone. Open source, user-owned social media.',
+    heading: 'Download Riftn',
+    // A WebPage about the apps, not a SoftwareApplication: Google's Software
+    // App result requires an aggregateRating or review, we have neither, and
+    // without one Search Console lists the page as an invalid item.
+    jsonLdExtra: {
+      alternateName: 'Riftn desktop app',
+      significantLink: 'https://github.com/Riftn/riftn-web/releases/latest/download/Riftn-Setup-x64.exe',
+      about: { '@type': 'Thing', name: 'Riftn', sameAs: ['https://play.google.com/store/apps/details?id=io.dehub.mobile', 'https://apps.apple.com/app/id6770382811'] },
+    },
+    bodyHtml: `<p>Get Riftn on every device, straight from us. The page picks the right download for the device you open it on.</p>
+<h2>Windows</h2>
+<p><a href="https://github.com/Riftn/riftn-web/releases/latest/download/Riftn-Setup-x64.exe">Download Riftn for Windows</a>, Windows 10 and 11, 64-bit. Work computer? Get the <a href="https://github.com/Riftn/riftn-web/releases/latest/download/Riftn-x64.msi">.msi installer</a>.</p>
+<h2>Mac</h2>
+<p><a href="https://github.com/Riftn/riftn-web/releases/latest/download/Riftn-mac-universal.dmg">Download Riftn for Mac</a>, macOS 10.15 or later, Apple silicon and Intel.</p>
+<h2>Linux</h2>
+<p><a href="https://github.com/Riftn/riftn-web/releases/latest/download/Riftn-x86_64.AppImage">Download the Riftn AppImage</a>, or the <a href="https://github.com/Riftn/riftn-web/releases/latest/download/Riftn-amd64.deb">.deb for Ubuntu and Debian</a>.</p>
+<h2>Android</h2>
+<p><a href="https://github.com/Riftn/riftn-mobile/releases/latest/download/dehub.apk">Download the Riftn APK</a>, Android 8 and up, or get it <a href="https://play.google.com/store/apps/details?id=io.dehub.mobile">on Google Play</a>.</p>
+<h2>iPhone and iPad</h2>
+<p>Get Riftn <a href="https://apps.apple.com/app/id6770382811">on the App Store</a>.</p>`,
+  },
   // Direct APK download. The file itself is a GitHub release asset (~205 MB,
   // well past the 25 MiB per-file ceiling on Workers static assets), reached
   // through `releases/latest/download/dehub.apk` so a new upload needs no
@@ -1793,7 +1824,7 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
   // UA variants match. They did not before: /music billed itself as "Riftn Music
   // — Web3 Songs & Radio" to crawlers and "Music — Listen & Discover on Riftn"
   // to people, and /jobs, /bridge, /glossary and /top-100 diverged the same way.
-  // /creator, /prompt, /affiliate and /premium have no SEOHead of their own yet,
+  // /creator, /feedbuilder, /affiliate and /premium have no SEOHead of their own yet,
   // so those four keep the fn's wording until the pages grow one.
   'build': {
     title: 'Build Riftn by talking to it | Riftn',
@@ -1832,11 +1863,11 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
 <li>Export to 1080p and publish in one click.</li>
 </ul>`,
   },
-  'prompt': {
-    title: 'Riftn Prompt: Personalize Your Feed',
-    description: 'Tell Riftn what you want to see and shape a feed that actually matches your taste. Prompt-powered personalization for Web3 social.',
-    heading: 'Riftn Prompt',
-    bodyHtml: `<p>Riftn Prompt lets you type what you want to see, topics, creators, moods, chains, and reshapes the home feed in real time. Save prompts as tabs, switch between them, and refine as your interests change. No opaque algorithm, no engagement traps.</p>`,
+  'feedbuilder': {
+    title: 'Riftn Feed Builder: Personalize Your Feed',
+    description: 'Tell Riftn what you want to see and build a feed that actually matches your taste. Personalization for Web3 social, in your own words.',
+    heading: 'Riftn Feed Builder',
+    bodyHtml: `<p>Riftn Feed Builder lets you type what you want to see, topics, creators, moods, chains, and reshapes the home feed in real time. Save prompts as tabs, switch between them, and refine as your interests change. No opaque algorithm, no engagement traps.</p>`,
   },
   'work': {
     title: 'Bounties: Post & Hunt Paid Tasks | Riftn',
@@ -5520,7 +5551,7 @@ export function appHref(url) {
 // Static marketing/app routes that need per-route OG meta (bots only).
 // Kept in sync with the STATIC_ROUTES map inside supabase/functions/ssr-seo.
 const SSR_STATIC_ROUTES = new Set([
-  'build', 'pricing', 'depin', 'creator', 'editor', 'prompt', 'work',
+  'build', 'pricing', 'depin', 'creator', 'editor', 'feedbuilder', 'work',
   'affiliate', 'premium', 'governance', 'leaderboard', 'top-100', 'dao',
   'music', 'radio', 'tv', 'bridge', 'agents',
   'assistant', 'creators', 'jobs',
@@ -7871,6 +7902,12 @@ async function handleRequest(request, env, ctx) {
   // the same request. App.tsx BuildRedirect does the same in the SPA.
   if (/^\/(?:app\/)?(?:features|requests)$|^\/app\/build$/i.test(trimmedPath)) {
     return redirect301(`${APP_URL}/build${url.search}`);
+  }
+
+  // The Feed Builder lived at /prompt. Old links 301 to /feedbuilder with their
+  // query intact. App.tsx FeedBuilderRedirect does the same in the SPA.
+  if (/^\/(?:app\/)?prompt$|^\/app\/feedbuilder$/i.test(trimmedPath)) {
+    return redirect301(`${APP_URL}/feedbuilder${url.search}`);
   }
 
   // The Requests board shared its cards as /app/post/<request id>, which no

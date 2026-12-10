@@ -5,6 +5,7 @@ import { shouldSkipInlineAutoplay } from '@/lib/embedded-browser';
 import { renamedCategory } from '@/lib/category-names';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
 import { RetainedPostSurface } from '@/components/app/feeds/RetainedPostSurface';
+import { FeedPostBgSlot } from '@/components/app/feeds/FeedPostBgSlot';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -656,7 +657,7 @@ const FEED_RESUME_REFRESH_MS = 5 * 60_000;
 
 export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters = false, pinnedPostId, filtersPortalRef, chipsPortalRef }: HomeFeedProps) {
   // Posts, List or Grid (lib/feed-view-mode), picked in the View row.
-  const viewMode = useFeedViewMode('home');
+  const viewMode = useFeedViewMode();
   const listCols = useListColumns();
   const { t: _copy, i18n } = _useCopy();
   const navigate = useNavigate();
@@ -1044,7 +1045,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
   const [promptModalOpen, setPromptModalOpen] = useState(false);
   const [initialPromptText, setInitialPromptText] = useState('');
 
-  // Auto-open from /prompt landing redirect (?prompt=…)
+  // Auto-open from /feedbuilder landing redirect (?prompt=…)
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
@@ -1960,7 +1961,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
     const card = (() => {
       switch (item.type) {
         case 'post':
-          return <PostCard key={`post-${item.data.id}`} post={item.data} />;
+          return <FeedPostBgSlot key={`post-${item.data.id}`} post={item.data}><PostCard post={item.data} /></FeedPostBgSlot>;
         case 'video':
           return <VideoCard key={`video-${item.data.id}`} video={item.data} aboveFold={index < 3} deferMediaOnBoot firstFeedPost={firstFeedPost} disableAutoplay={shouldSkipInlineAutoplay()} />;
         case 'image':

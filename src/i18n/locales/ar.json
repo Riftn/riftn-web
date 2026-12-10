@@ -199,8 +199,8 @@
   },
   "feedView": {
     "label": "العرض",
-    "posts": "المنشورات",
-    "list": "قائمة",
+    "posts": "مركّز",
+    "list": "عريض",
     "grid": "شبكة",
     "views": "{{views}} مشاهدة",
     "live": "مباشر",
@@ -383,6 +383,10 @@
     "offNote": "متوقفة. اضغط ترجمة على أي منشور عندما تريد. أعد تشغيلها من الإعدادات > المظهر.",
     "on": "تشغيل",
     "off": "إيقاف"
+  },
+  "feedPostBg": {
+    "title": "خلفيات المنشورات في الصفحة الرئيسية",
+    "desc": "اعرض الخلفية التي اختارها صانع المحتوى لمنشوراته النصية في الرئيسية وباقي الصفحات، وليس في ملفه الشخصي فقط."
   },
   "readLanguages": {
     "title": "اللغات التي أقرأها",
@@ -5406,6 +5410,7 @@
   },
   "arcade": {
     "voice": {"people": "الدردشة الصوتية", "micOn": "الميكروفون يعمل", "micOff": "الميكروفون مغلق", "everyone": "الجميع في الغرفة يسمعونك", "nearby": "اللاعبون القريبون منك يسمعونك", "joining": "جارٍ الانضمام إلى الصوت…", "soon": "الدردشة الصوتية تعمل قريبًا", "failed": "تعذّر الاتصال بالصوت. اضغط على الميكروفون للمحاولة مجددًا.", "signIn": "سجّل الدخول لاستخدام الصوت", "signInButton": "تسجيل الدخول", "micBlocked": "اسمح باستخدام الميكروفون لهذا الموقع لتتحدث", "tapToHear": "اضغط لسماع الأصوات", "empty": "لا يوجد أحد آخر هنا بعد", "talking": "يتحدث", "tooFar": "بعيد جدًا لسماعه", "notInVoice": "ليس في الصوت", "mutedByYou": "مكتوم", "mutePlayer": "كتم {{name}}", "unmutePlayer": "إلغاء كتم {{name}}", "hint": "اضغط على الميكروفون ليبقى مفتوحًا. اضغط مطولًا للتحدث أثناء الضغط فقط."},
+    "goLive": {"button": "ابدأ بثًا مباشرًا", "playing": "ألعب {{game}}", "backToGame": "العودة إلى اللعبة", "live": "مباشر", "showStream": "عرض البث"},
     "riftnOriginals": "ألعاب Riftn الأصلية",
     "otherGames": "ألعاب أخرى",
     "hideListing": "إخفاء من الأركيد",
@@ -15058,6 +15063,52 @@
     "progressive": "تقدمي",
     "nationalist": "قومي",
     "communist": "شيوعي"
+  },
+  "download": {
+    "seoTitle": "حمّل Riftn لأجهزة Windows وMac وLinux وAndroid وiPhone",
+    "seoDescription": "احصل على تطبيق Riftn لجهازك: تطبيقات Windows وMac وLinux، أو ملف APK لأندرويد أو Google Play، أو App Store لأجهزة iPhone. وسائل تواصل اجتماعي مفتوحة المصدر يملكها مستخدموها.",
+    "ldDescription": "تطبيقات Riftn لأجهزة Windows وMac وLinux وAndroid وiPhone. وسائل تواصل اجتماعي مفتوحة المصدر يملكها مستخدموها.",
+    "shareText": "Riftn على كل أجهزتك: Windows وMac وLinux وAndroid وiPhone.",
+    "desktopSubtitle": "نافذة وأيقونة خاصة به، يفتح على صفحتك الرئيسية مباشرة ويحدّث نفسه بنفسه.",
+    "qr": "امسح الرمز بهاتفك لتثبيت التطبيق عليه.",
+    "qrLabel": "رمز QR لصفحة تنزيل Riftn",
+    "device": {
+      "windows": "Windows",
+      "mac": "Mac",
+      "linux": "Linux",
+      "android": "Android",
+      "ios": "iPhone"
+    },
+    "windows": {
+      "title": "Riftn لـ Windows.",
+      "button": "تنزيل لـ Windows",
+      "meta": "Windows 10 و11 · 64 بت",
+      "hint": "إذا قال Windows إنه حمى جهازك، انقر على مزيد من المعلومات ثم تشغيل على أي حال.",
+      "msi": "جهاز عمل؟ نزّل مثبّت ‎.msi"
+    },
+    "mac": {
+      "title": "Riftn لـ Mac.",
+      "button": "تنزيل لـ Mac",
+      "meta": "macOS 10.15 أو أحدث · Apple silicon وIntel",
+      "hint": "اسحب Riftn إلى مجلد التطبيقات. إذا لم يفتحه جهاز Mac في المرة الأولى، فانتقل إلى إعدادات النظام ثم الخصوصية والأمان وانقر على فتح على أي حال."
+    },
+    "linux": {
+      "title": "Riftn لـ Linux.",
+      "button": "تنزيل AppImage",
+      "meta": "64 بت",
+      "hint": "انقر بزر الماوس الأيمن على الملف، واسمح بتشغيله كبرنامج من الخصائص، ثم افتحه.",
+      "deb": "Ubuntu أو Debian؟ نزّل ملف ‎.deb"
+    },
+    "ios": {
+      "title": "Riftn لـ iPhone.",
+      "subtitle": "نزّل Riftn من App Store على iPhone أو iPad.",
+      "button": "تنزيل من App Store",
+      "meta": "iPhone وiPad · مجاني"
+    },
+    "installed": {
+      "title": "التطبيق لديك.",
+      "subtitle": "أنت تستخدم Riftn لسطح المكتب. يتحقق من الإصدارات الجديدة بنفسه."
+    }
   },
   "apk": {
     "seoTitle": "تنزيل Riftn APK: أحدث إصدار لـ Android",

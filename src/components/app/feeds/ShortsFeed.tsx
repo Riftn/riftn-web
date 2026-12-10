@@ -59,6 +59,8 @@ import { keepShownOrder } from '@/lib/shown-order';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { FILL_LAST_ROW_2, FILL_LAST_ROW_3 } from '@/components/app/feeds/ShortsBricks';
+import { FeedViewFilterRow } from '@/components/app/feeds/FeedViewFilterRow';
+import { useFeedViewMode, useWidthColumns, wideShortsColumnsFor } from '@/lib/feed-view-mode';
 import { orderByInterests, useFeedInterests } from '@/lib/feed-interests';
 
 // ============================================================================
@@ -526,8 +528,13 @@ export function ShortsFeed({ showFilters = false, isRefreshing = false, refreshK
   // Desktop grid: two columns, three when the sidebar is collapsed on a wide
   // screen. While more pages can still arrive, a part-filled last row waits
   // for them; the final last row spreads to fill the width (FILL_LAST_ROW_*).
+  // Wide/Grid (the feed's View pick): the feed spans the whole width, so the
+  // tiles shrink to a video site's Shorts shelf, 4 to 8 across.
   const isLarge = useMediaQuery('(min-width: 1024px)');
-  const gridCols = isCollapsed && isLarge ? 3 : 2;
+  const viewMode = useFeedViewMode();
+  const wide = viewMode !== 'posts';
+  const wideCols = useWidthColumns((width) => wideShortsColumnsFor(width, viewMode));
+  const gridCols = wide ? wideCols : isCollapsed && isLarge ? 3 : 2;
   const gridShorts = useMemo(() => {
     if (isPhone || !hasNextPage) return shorts;
     const liveCount = hasActiveFilters ? 0 : liveShorts.length;
@@ -651,6 +658,7 @@ export function ShortsFeed({ showFilters = false, isRefreshing = false, refreshK
                 />
                 <DurationFilterSection selected={selectedDuration} onSelect={selectDuration} />
                 <UploadDateFilterSection selected={selectedUploadDate} onSelect={selectUploadDate} />
+                {!isPhone && <FeedViewFilterRow tab="shorts" />}
                 {/* Reset filters - bottom right */}
                 <button
                   onClick={resetAllFilters}
@@ -688,7 +696,11 @@ export function ShortsFeed({ showFilters = false, isRefreshing = false, refreshK
               />
             ) : (
             /* Shorts Grid - TikTok Style (desktop and tablets) */
-            <div className={cn("grid gap-2 sm:gap-3", gridCols === 3 ? "grid-cols-3" : "grid-cols-2", gridCols === 3 ? FILL_LAST_ROW_3 : FILL_LAST_ROW_2)}>
+            <div
+              data-feed-view-shorts={wide ? viewMode : undefined}
+              className={cn("grid gap-2 sm:gap-3", wide ? undefined : gridCols === 3 ? cn("grid-cols-3", FILL_LAST_ROW_3) : cn("grid-cols-2", FILL_LAST_ROW_2))}
+              style={wide ? { gridTemplateColumns: `repeat(${gridCols}, minmax(0, 1fr))` } : undefined}
+            >
               {!hasActiveFilters && liveShorts.map((stream) => (
                 <LiveShortTile
                   key={`live-${stream.id}`}

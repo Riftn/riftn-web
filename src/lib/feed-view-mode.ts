@@ -1,17 +1,21 @@
 /**
  * Feed View
  * =========
- * How Home and Videos draw their posts:
+ * How the Home feed page draws its posts, on every feed tab at once:
  *
  * - `posts`: full posts one under the other (the look the feed always had).
- * - `list`: a big thumbnail with the title, the channel, views and date under it.
- * - `grid`: small tiles three across, like a profile grid.
+ * - `list` (shown as "Wide"): the feed takes the whole width, like a video
+ *   site. Home and Videos become a grid of big thumbnails with the title,
+ *   channel, views and date under them; Shorts, Images, Music and Live each
+ *   lay out their own content across the width.
+ * - `grid`: small tiles, like a profile grid (also full width).
  *
- * One choice per tab, so Home can stay on posts while Videos is a list. Read on
- * the feed's hot path (localStorage, synchronously) and saved to the account as
- * `feedViewMode`, the same key the app reads, so the pick follows the reader.
- * Picked in Settings (FeedViewSetting, Posts by default); ViewingPreferencesSync
- * owns the inbound half.
+ * One pick for the whole feed, so switching tabs never drops back to the old
+ * column. It is stored as `{ home, videos }` (always equal now) because the
+ * app and older clients read that shape. Read on the feed's hot path
+ * (localStorage, synchronously) and saved to the account as `feedViewMode`,
+ * the same key the app reads, so the pick follows the reader.
+ * ViewingPreferencesSync owns the inbound half.
  *
  * @module lib/feed-view-mode
  */
@@ -32,9 +36,16 @@ function normaliseMode(value: unknown): FeedViewMode {
   return value === 'list' || value === 'grid' ? value : 'posts';
 }
 
+/** One mode for every tab. Older saves could differ per tab: Home's pick wins. */
 export function normaliseFeedViewModes(value: unknown): FeedViewModes {
   const raw = value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
-  return { home: normaliseMode(raw.home), videos: normaliseMode(raw.videos) };
+  const mode = normaliseMode(raw.home);
+  return { home: mode, videos: mode };
+}
+
+/** The `{ home, videos }` value saved for one pick. */
+export function feedViewModesFor(mode: FeedViewMode): FeedViewModes {
+  return { home: mode, videos: mode };
 }
 
 // useSyncExternalStore wants the same object back while nothing changed.
@@ -56,6 +67,10 @@ export function readFeedViewModes(): FeedViewModes {
     cachedModes = DEFAULT_FEED_VIEW_MODES;
   }
   return cachedModes;
+}
+
+export function readFeedViewMode(): FeedViewMode {
+  return readFeedViewModes().home;
 }
 
 export function writeFeedViewModes(modes: FeedViewModes) {
@@ -83,62 +98,24 @@ export function useFeedViewModes(): FeedViewModes {
   return useSyncExternalStore(subscribe, readFeedViewModes, () => DEFAULT_FEED_VIEW_MODES);
 }
 
-export function useFeedViewMode(tab: FeedViewTab): FeedViewMode {
-  return useFeedViewModes()[tab];
+/** The feed's view, the same on every tab. */
+export function useFeedViewMode(): FeedViewMode {
+  return useFeedViewModes().home;
 }
 
 // ── Wide feed ───────────────────────────────────────────────────────────────
-// List and Grid read like a video site: on desktop the right rail (chat,
-// hashtags) steps aside and the videos take the whole width. HomePage says
-// which of the two feeds is on screen; AppLayout asks whether to drop the rail.
-// Until HomePage mounts, the first answer is guessed from the URL and the tab
-// it restores, so a reload in List never draws the rail and then pulls it.
-
-const TAB_EVENT = 'feed-view-tab-changed';
-const HOME_STATE_STORAGE_KEY = 'home-feed-state';
-let activeTab: FeedViewTab | null | undefined;
-
-function asViewTab(tab: unknown): FeedViewTab | null {
-  return tab === 'home' || tab === 'videos' ? tab : null;
-}
-
-function guessActiveTab(): FeedViewTab | null {
-  if (typeof window === 'undefined') return null;
-  if (window.location.pathname === '/videos') return 'videos';
-  try {
-    const saved = sessionStorage.getItem(HOME_STATE_STORAGE_KEY);
-    if (saved) return asViewTab(JSON.parse(saved)?.tab);
-  } catch {
-    // Unreadable: fall back to Home.
-  }
-  return 'home';
-}
-
-/** HomePage: the tab now on screen (anything but Home or Videos is null). */
-export function setActiveFeedViewTab(tab: string | null) {
-  const next = asViewTab(tab);
-  if (next === activeTab) return;
-  activeTab = next;
-  window.dispatchEvent(new CustomEvent(TAB_EVENT));
-}
+// Wide and Grid read like a video site: on desktop the right rail (chat,
+// hashtags) steps aside and the feed takes the whole width, on every feed tab.
+// AppLayout gates this on the feed routes; sheets and dialogs keep the normal
+// column width (AppLayout publishes it as --app-main-width).
 
 function readFeedWide(): boolean {
-  if (activeTab === undefined) activeTab = guessActiveTab();
-  return activeTab !== null && readFeedViewModes()[activeTab] !== 'posts';
+  return readFeedViewMode() !== 'posts';
 }
 
-function subscribeWide(onChange: () => void) {
-  const off = subscribe(onChange);
-  window.addEventListener(TAB_EVENT, onChange);
-  return () => {
-    off();
-    window.removeEventListener(TAB_EVENT, onChange);
-  };
-}
-
-/** True while Home or Videos is drawn as List or Grid. Gate it on the route. */
+/** True while the feed is drawn Wide or Grid. Gate it on the route. */
 export function useFeedWide(): boolean {
-  return useSyncExternalStore(subscribeWide, readFeedWide, () => false);
+  return useSyncExternalStore(subscribe, readFeedWide, () => false);
 }
 
 // ── List columns ────────────────────────────────────────────────────────────
@@ -161,4 +138,23 @@ function subscribeResize(onChange: () => void) {
 
 export function useListColumns(): number {
   return useSyncExternalStore(subscribeResize, () => listColumnsFor(window.innerWidth), () => 1);
+}
+
+// ── Wide columns for the other tabs ─────────────────────────────────────────
+// Shorts and Images in Wide/Grid: how many tiles a row holds at this width.
+// Grid packs one more per row than Wide.
+
+export function wideShortsColumnsFor(width: number, mode: FeedViewMode): number {
+  const base = width >= 2200 ? 8 : width >= 1536 ? 6 : width >= 1280 ? 5 : width >= 1024 ? 4 : width >= 768 ? 3 : 2;
+  return mode === 'grid' ? base + 1 : base;
+}
+
+export function wideImagesColumnsFor(width: number, mode: FeedViewMode): number {
+  const base = width >= 2200 ? 7 : width >= 1536 ? 6 : width >= 1280 ? 5 : width >= 1024 ? 4 : 3;
+  return mode === 'grid' ? base + 1 : base;
+}
+
+/** A column count that follows the window width. */
+export function useWidthColumns(columnsFor: (width: number) => number): number {
+  return useSyncExternalStore(subscribeResize, () => columnsFor(window.innerWidth), () => columnsFor(0));
 }

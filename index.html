@@ -88,10 +88,15 @@
               for (var fi = 0; fi < routeCode.r[ri][1].length; fi++) own.push(routeCode.f[routeCode.r[ri][1][fi]]);
             }
           }
+          // Home's feed code is its own list: Messages, Explore, Settings and
+          // the other pages that stand alone start without it (the pattern is
+          // src/lib/home-code-route.ts, written in at build).
+          var homeCode = "__HOME_CODE__", noHome = "__NO_HOME_ROUTES__";
+          var withHome = Array.isArray(homeCode) && !(noHome.charAt(0) === '^' && new RegExp(noHome).test(location.pathname));
           if (own.length) {
             window.__preloadRouteCode = function () { want(own); };
           } else if (Array.isArray(appLayoutCode) && !(conn && conn.saveData) && !/^\/(?:docs|guides)(?:\/|$)/.test(location.pathname)) {
-            window.__preloadRouteCode = function () { want(appLayoutCode); };
+            window.__preloadRouteCode = function () { want(appLayoutCode); if (withHome) want(homeCode); };
           }
           if (!m) return;
           if (code) want(code.r);
@@ -155,12 +160,10 @@
           if (localStorage.getItem('riftn.chat.ownBubble') === 'true') d.dataset.chatOwnBubble = '';
           d.dataset.shortsEnabled = localStorage.getItem('shorts-enabled') === 'false' ? 'false' : 'true';
           d.dataset.sidebarCollapsed = localStorage.getItem('sidebar-collapsed') === 'true' ? 'true' : 'false';
-          // Home or Videos in List/Grid has no right rail (src/lib/feed-view-mode.ts).
+          // The feed in Wide/Grid has no right rail, on every tab (src/lib/feed-view-mode.ts).
           try {
-            var fvPath = location.pathname, fvTab = fvPath === '/videos' ? 'videos' : 'home';
-            if (fvPath !== '/videos') { var fvSaved = JSON.parse(sessionStorage.getItem('home-feed-state') || 'null'); if (fvSaved && fvSaved.tab) fvTab = fvSaved.tab; }
             var fvModes = JSON.parse(localStorage.getItem('feed-view-mode') || 'null');
-            if (['/', '/app', '/app/', '/videos'].indexOf(fvPath) >= 0 && fvModes && (fvTab === 'home' || fvTab === 'videos') && (fvModes[fvTab] === 'list' || fvModes[fvTab] === 'grid')) d.dataset.feedWide = '';
+            if (['/', '/app', '/app/', '/videos', '/images', '/shorts'].indexOf(location.pathname) >= 0 && fvModes && (fvModes.home === 'list' || fvModes.home === 'grid')) d.dataset.feedWide = '';
           } catch (e) {}
 
           // color-scheme is what the browser paints the CANVAS with — the
@@ -433,7 +436,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3">
     <link rel="manifest" href="/manifest.json">
 
-    <!-- Always-used origin (every route, incl. light landing pages like /prompt):
+    <!-- Always-used origin (every route, incl. light landing pages like /feedbuilder):
          Supabase (edge fns / i18n / storage). A static <link> so the preload
          scanner finds it at the earliest possible moment. -->
     <link rel="preconnect" href="https://aigxuutjaqsywioxjefr.supabase.co" crossorigin>
@@ -441,7 +444,7 @@
     <!-- Route-aware boot warming + feed prefetch.
          api.dehub.io (feed API, CORS fetch) and the DO Spaces CDN (post media) are
          contacted ONLY inside the app tree ("/" and "/app/*"). Warming them on
-         light landing routes like /prompt, /docs or the SEO pages just opens
+         light landing routes like /feedbuilder, /docs or the SEO pages just opens
          sockets that are never used (DebugBear "resource hint not used" 7/15).
          Emitting the hints from this inline head script — which the parser runs
          before <body> — keeps them nearly as early as a static <link> on the

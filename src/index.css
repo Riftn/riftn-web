@@ -4434,7 +4434,7 @@ html[data-system-tone="light"] [data-video-controls] svg {
 }
 
 
-/* Prompt landing page (/prompt): dark logo + dark ink copy on paper. */
+/* Feed Builder landing page (/feedbuilder): dark logo + dark ink copy on paper. */
 html[data-theme="light"] [data-prompt-landing] {
   color: var(--ink) !important;
 }

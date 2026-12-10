@@ -290,7 +290,7 @@ const RafflePage = React.lazy(() => import("./pages/RafflePage"));
 const ConnectPage = React.lazy(() => import("./pages/ConnectPage"));
 const ConnectChatGPTPage = React.lazy(() => import("./pages/ConnectChatGPTPage"));
 const ConnectClaudePage = React.lazy(() => import("./pages/ConnectClaudePage"));
-const ApkPage = React.lazy(() => import("./pages/ApkPage"));
+const DownloadPage = React.lazy(() => import("./pages/DownloadPage"));
 const FullScreenChatPage = lazyWithRetry(() => import("./pages/app/FullScreenChatPage"));
 export const preloadFullScreenChat = () => FullScreenChatPage.preload();
 const StreamPage = React.lazy(() => import("./pages/StreamPage"));
@@ -398,6 +398,11 @@ function NftsRedirect() {
 function BuildRedirect() {
   const { search, hash } = useLocation();
   return <Navigate to={`/build${search}${hash}`} replace />;
+}
+
+function FeedBuilderRedirect() {
+  const { search, hash } = useLocation();
+  return <Navigate to={`/feedbuilder${search}${hash}`} replace />;
 }
 
 function LegacyBuilderRedirect() {
@@ -775,7 +780,11 @@ function AppContent() {
           <Route path="/creator/maboroshi" element={<Suspense fallback={<PageLoader />}><MaboroshiPage /></Suspense>} />
           <Route path="/creator/flow/:id" element={<Suspense fallback={<PageLoader />}><CreatorFlowPublicPage /></Suspense>} />
           {/* /r/:code renders in the top-level Routes (outside WalletProviders) — see App below */}
-          <Route path="/prompt" element={<Suspense fallback={<PageLoader />}><PromptLanding /></Suspense>} />
+          <Route path="/feedbuilder" element={<Suspense fallback={<PageLoader />}><PromptLanding /></Suspense>} />
+          {/* The Feed Builder's old address; the edge 301s it too. */}
+          <Route path="/prompt" element={<FeedBuilderRedirect />} />
+          <Route path="/app/prompt" element={<FeedBuilderRedirect />} />
+          <Route path="/app/feedbuilder" element={<FeedBuilderRedirect />} />
           <Route path="/premium" element={<Suspense fallback={<PageLoader />}><PremiumPage /></Suspense>} />
           <Route path="/pricing" element={<Suspense fallback={<PageLoader />}><PricingPage /></Suspense>} />
           {/* Where the Android app sends a buyer to pay (?plan=, plus Play's
@@ -808,10 +817,15 @@ function AppContent() {
               to the username catch-all and showed a missing profile. */}
           <Route path="/support" element={<Navigate to="/docs/contact" replace />} />
 
-          {/* Direct APK download lander. Standalone (no AppLayout) — it is a
-              single non-scrolling screen that owns the viewport, and it is
-              reached from outside the app far more often than from inside it. */}
-          <Route path="/apk" element={<Suspense fallback={<PageLoader />}><ApkPage /></Suspense>} />
+          {/* Download page: leads with the app for the device it is opened on
+              (Windows, Mac, Linux, Android, iPhone). /apk is its older address.
+              Standalone (no AppLayout): a single non-scrolling screen that owns
+              the viewport, reached from outside the app far more often than
+              from inside it. */}
+          <Route path="/download" element={<Suspense fallback={<PageLoader />}><DownloadPage /></Suspense>} />
+          <Route path="/app/download" element={<Navigate to="/download" replace />} />
+          <Route path="/desktop" element={<Navigate to="/download?for=desktop" replace />} />
+          <Route path="/apk" element={<Suspense fallback={<PageLoader />}><DownloadPage /></Suspense>} />
           {/* Short link typed into the Downloader app on a TV. The edge 302s it to
               the newest TV APK; this only runs after an in-app navigation. */}
           <Route path="/tvapk" element={<TvApkRedirect />} />

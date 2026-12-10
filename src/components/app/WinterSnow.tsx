@@ -1407,7 +1407,7 @@ export function WinterSnow() {
   }, [theme]);
 
   if (theme !== 'winter') return null;
-  if (pathname === '/prompt') return null;
+  if (pathname === '/feedbuilder') return null;
 
   return (
     <canvas

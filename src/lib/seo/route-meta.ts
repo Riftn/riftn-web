@@ -36,7 +36,7 @@ export const BARE_CANONICAL_KEYS: ReadonlySet<string> = new Set([
   // SECTION_PAGES
   'explore', 'videos', 'images', 'shorts',
   // SSR_STATIC_ROUTES
-  'build', 'pricing', 'depin', 'creator', 'editor', 'prompt', 'work',
+  'build', 'pricing', 'depin', 'creator', 'editor', 'feedbuilder', 'work',
   'affiliate', 'premium', 'governance', 'leaderboard', 'top-100', 'dao',
   'music', 'radio', 'tv', 'bridge', 'agents', 'assistant', 'creators', 'jobs',
   'usernames', 'nfts', 'arcade', 'accounts', 'converter', 'events', 'launchpad', 'stats',
@@ -45,7 +45,7 @@ export const BARE_CANONICAL_KEYS: ReadonlySet<string> = new Set([
   'dex', 'builder', 'connect', 'connect/chatgpt', 'connect/claude', 'communities',
   'stages', 'apps', 'apps/dev', 'arcade/gods-eye', 'arcade/kings-gambit',
   'arcade/claude-of-duty', 'arcade/jungle-trail', 'arcade/street-slayer',
-  'arcade/trenchstar', 'arcade/love-lock-bridge', 'arcade/correspondence-chess', 'arcade/okey', 'arcade/sillycoin', 'arcade/streamwich', 'arcade/playcoins', 'arcade/gratitude', 'arcade/chestard', 'arcade/faultline', 'arcade/splurge', 'arcade/spend', 'music/binary-metal', 'guide', 'apk', 'admin-manual', 'packs', 'cinema', 'stake',
+  'arcade/trenchstar', 'arcade/love-lock-bridge', 'arcade/correspondence-chess', 'arcade/okey', 'arcade/sillycoin', 'arcade/streamwich', 'arcade/playcoins', 'arcade/gratitude', 'arcade/chestard', 'arcade/faultline', 'arcade/splurge', 'arcade/spend', 'music/binary-metal', 'guide', 'apk', 'download', 'admin-manual', 'packs', 'cinema', 'stake',
   'raffle', 'live-studio', 'dehub-app', 'stream', 'compare', 'chat', 'link', 'filters', 'debates', 'nftmarket', 'tv-app', 'podcasters', 'moderation',
 ]);
 

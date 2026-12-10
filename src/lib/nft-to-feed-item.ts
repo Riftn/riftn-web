@@ -215,6 +215,8 @@ function mapNFTToTextPost(nft: DeHubNFT): TextPost {
     isOwner: nft.isOwner ?? false,
     isUnlocked: nft.isUnlocked ?? false,
     totalTips: nft.totalTips ?? 0,
+    postBg: nft.postBg || undefined,
+    authorPostBg: nft.minterUser?.customs,
   };
 }
 

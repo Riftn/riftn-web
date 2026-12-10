@@ -110,6 +110,7 @@ import { LiveTimelineBar, type LiveTimeshift } from '@/components/app/live/LiveT
 import { startOnKeyframe } from '@/lib/live/keyframe-start';
 import { trackEvent } from '@/lib/analytics';
 import { coldLandingMs, liveStartClock, MIN_QUIT_MS, waitedMs, type LiveStartClock } from '@/lib/live/start-clock';
+import { watchMeter, type WatchMeter } from '@/lib/live/watch-meter';
 import { dropWarmLiveHls, LIVE_HLS_CONFIG, playsNativeHls, SLOW_KEYFRAME_SEC, takeWarmLiveHls, warmLiveHls, warmNativeLiveHls } from '@/lib/live/hls-standby';
 import { peekLiveSession, snapshot as snapshotLiveFrame, takeLiveSession } from '@/lib/live-handoff';
 import { claimLiveMini, getLiveMiniVideo, openLiveMini, type LiveMiniMode } from '@/lib/live-mini';
@@ -126,6 +127,7 @@ import { useStreamGifts } from '@/hooks/use-stream-gifts';
 import { useGiftAnimations } from '@/hooks/use-gift-animations';
 import { TipCoinFlight } from '@/components/app/live/TipCoinFlight';
 import { GiftShow } from '@/components/app/live/GiftShow';
+import { bumpLiveLikes, useLiveLikes } from '@/lib/live/like-count';
 import { coinFlightPlan } from '@/lib/live/coin-flight';
 import { useStreamOverlay } from '@/hooks/use-stream-overlay';
 import { overlayOwnsCelebration as overlayReplacesCelebration } from '@/lib/live-overlay/built-in';
@@ -493,6 +495,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // The viewer's own thumb, played on tap rather than on the echo — see
   // LiveReactionFlow's `self`. The room still gets theirs off the broadcast.
   const [selfReaction, setSelfReaction] = useState<SelfReaction | null>(null);
+  const liveTapCount = useLiveLikes(stream.streamId);
   const selfReactionNonce = useRef(0);
   const liveReactionWeight = useEngagementWeight();
   const sendLiveReaction = useCallback((reaction: PostReaction) => {
@@ -501,6 +504,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     setSelfReaction({ type: reaction, weight: liveReactionWeight, nonce: selfReactionNonce.current });
     // A missing stream id only costs the room its copy, never the sender theirs.
     if (!stream.streamId) return;
+    bumpLiveLikes(stream.streamId);
     void import('@/lib/api/dehub/stream-presence').then(({ sendStreamReaction }) => {
       sendStreamReaction(stream.streamId!, reaction);
     }).catch(() => undefined);
@@ -805,6 +809,41 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       document.removeEventListener('visibilitychange', onHide);
       window.removeEventListener('pagehide', quit);
       quit();
+    };
+  }, [stream.id, liveNow, startSurface]);
+  // After the first picture: how long it moved and how long it sat buffering
+  // (lib/live/watch-meter.ts). The <video> handlers below feed the meter.
+  const watchMeterRef = useRef<WatchMeter | null>(null);
+  useEffect(() => {
+    if (!liveNow) return;
+    const meter = watchMeter();
+    watchMeterRef.current = meter;
+    let sent = false;
+    const report = () => {
+      if (sent) return;
+      const totals = meter.totals(performance.now());
+      if (!totals) return;
+      sent = true;
+      trackEvent('live_watch', {
+        ...totals,
+        surface: startSurface,
+        transport: transportRef.current === 'whep' ? 'webrtc' : 'hls',
+        light: lightOnRef.current || undefined,
+      });
+    };
+    // The browser holds a background tab's video back: not a stall.
+    const onVisibility = () => {
+      const video = videoRef.current;
+      if (document.visibilityState === 'hidden' || !video || video.paused || video.readyState < 3) meter.idle(performance.now());
+      else meter.playing(performance.now());
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', report);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', report);
+      report();
+      if (watchMeterRef.current === meter) watchMeterRef.current = null;
     };
   }, [stream.id, liveNow, startSurface]);
   /** The WebRTC session on screen, and the one handed to the corner window. */
@@ -2404,9 +2443,16 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                     handed_over: !!handoff,
                   });
                 }
+                if (liveNow && hasRealPicture(e.currentTarget) && document.visibilityState !== 'hidden') watchMeterRef.current?.playing(performance.now());
               }}
-              onWaiting={(e) => { if (!e.currentTarget.paused) setIsBuffering(true); }}
-              onPause={() => { setIsPlaying(false); setIsBuffering(false); }}
+              onWaiting={(e) => {
+                if (e.currentTarget.paused) return;
+                setIsBuffering(true);
+                // A seek buffers too, but the viewer asked for that one.
+                if (e.currentTarget.seeking) watchMeterRef.current?.idle(performance.now());
+                else watchMeterRef.current?.stalled(performance.now());
+              }}
+              onPause={() => { setIsPlaying(false); setIsBuffering(false); watchMeterRef.current?.idle(performance.now()); }}
               /* A live element "ends" whenever its source does: a WebRTC
                  session closed during failover, or a playlist Safari gave up
                  on. Only a finished broadcast latches the ended screen; the
@@ -2700,6 +2746,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             isEnded={streamEnded}
             viewers={livePresence}
             giftTotal={stream.totalTips ?? 0}
+            tapCount={liveTapCount}
             startedAt={stream.startedAt ?? null}
             isMuted={isMuted}
             onToggleMute={toggleMute}

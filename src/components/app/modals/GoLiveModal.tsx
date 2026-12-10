@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, Suspense } from 'react';
+import { createPortal } from 'react-dom';
+import Gamepad from '@/components/ui/cut-icons/arcade';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import i18n from '@/i18n';
@@ -111,6 +113,20 @@ interface GoLiveModalProps {
    */
   initialSource?: StreamSource;
   /**
+   * Opened from an arcade game: the title and categories it starts with. Put
+   * on every open, over any saved draft, since "Playing <game>" is the point
+   * of the button that opened it.
+   */
+  initialTitle?: string;
+  initialCategories?: string[];
+  /**
+   * Opened over a game that keeps playing underneath. The sheet is non-modal,
+   * so the game keeps the mouse and keyboard; the screen picker offers this
+   * tab first; and once live, "Back to game" tucks the broadcast away behind a
+   * small LIVE pill instead of covering the game it is streaming.
+   */
+  gameDock?: boolean;
+  /**
    * A stream the post composer's mint already provisioned.
    *
    * When present this sheet has no setup step at all: it opens straight onto
@@ -213,16 +229,21 @@ function formatGb(bytes: number): string {
   return `${Math.max(1, Math.round(bytes / (1024 * 1024)))} MB`;
 }
 
-export function GoLiveModal({ isOpen, onClose, initialSource, initialStream }: GoLiveModalProps) {
+export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, initialTitle, initialCategories, gameDock = false }: GoLiveModalProps) {
   const { t } = useTranslation();
   const { walletAddress } = useAuth();
   const navigate = useNavigate();
   const [step, setStep] = useState<Step>('setup');
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [viewersOpen, setViewersOpen] = useState(false);
-  const [source, setSource] = useState<StreamSource>(initialSource ?? 'camera');
+  // A phone browser asked for 'screen' has none: it starts on the camera,
+  // with the screen tile pointing to the app (see screenInApp).
+  const startSource: StreamSource = initialSource === 'screen' && !canShareScreen ? 'camera' : initialSource ?? 'camera';
+  const [source, setSource] = useState<StreamSource>(startSource);
   // Phone browsers have no screen capture at all; the tile explains and points to the app.
   const [screenInApp, setScreenInApp] = useState(false);
+  // Game streams only: the broadcast is tucked away so the game is playable.
+  const [docked, setDocked] = useState(false);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
@@ -476,8 +497,25 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream }: G
    */
   useEffect(() => {
     if (!isOpen || !initialSource || initialStream) return;
-    setSource(initialSource);
+    setSource(startSource);
+    // A phone browser has no screen picker: land on the note that points to
+    // the app rather than on a camera the caller never asked for.
+    if (initialSource === 'screen' && !canShareScreen) setScreenInApp(true);
   }, [isOpen, initialSource, initialStream]);
+
+  // Same reasoning for a game's title: reapplied per open, after the draft.
+  const initialCategoryKey = initialCategories?.join('|||') ?? '';
+  useEffect(() => {
+    if (!isOpen || initialStream || step !== 'setup') return;
+    if (initialTitle) setTitle(initialTitle);
+    if (initialCategoryKey) setSelectedCategory(initialCategoryKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, initialTitle, initialCategoryKey, initialStream]);
+
+  // Only a live broadcast can be tucked away; every other step is the sheet.
+  useEffect(() => {
+    if (step !== 'broadcasting' || !isOpen) setDocked(false);
+  }, [step, isOpen]);
 
   const clearLiveSession = (tokenId: string) => {
     // Before anything else: a beat that fires after the delete would re-upsert
@@ -652,7 +690,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream }: G
     // has stopped vouching for it, which is exactly right once the tab is gone.
     stopHeartbeat();
     setStep('setup');
-    setSource(initialSource ?? 'camera');
+    setSource(startSource);
     setTitle('');
     setDescription('');
     setSelectedCategory('');
@@ -775,7 +813,9 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream }: G
     // gas, no stream to tear down.
     if (source === 'screen') {
       try {
-        const capture = await requestDisplayCapture(SCREEN_CONSTRAINTS);
+        // From a game, the picker offers this very tab first: the game is
+        // what is being streamed, and the sheet tucks away once live.
+        const capture = await requestDisplayCapture(SCREEN_CONSTRAINTS, undefined, { preferCurrentTab: gameDock });
         pendingScreenRef.current = capture;
       } catch (error) {
         logger.info('Screen picker dismissed', error);
@@ -1232,8 +1272,14 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream }: G
     // accidental swipe during the 15-30s wait was cancelling a go-live the
     // user had already paid gas for. The header X stays active as the
     // explicit cancel.
-    <Drawer open={isOpen} onOpenChange={handleDismiss} dismissible={!isLoading}>
+    <>
+    <Drawer open={isOpen} onOpenChange={handleDismiss} dismissible={!isLoading && !docked} modal={!gameDock}>
       <DrawerContent
+        // Over a game the sheet is non-modal, and a click or focus on the game
+        // must not read as "dismiss" (which would ask to end the live).
+        onInteractOutside={gameDock ? (e) => e.preventDefault() : undefined}
+        onEscapeKeyDown={docked ? (e) => e.preventDefault() : undefined}
+        aria-hidden={docked || undefined}
         // On a computer the broadcast takes a wide window of its own (picture
         // plus the chat / boards column) instead of the feed column.
         column={!desktopBroadcast}
@@ -1258,7 +1304,10 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream }: G
           // of the broadcast off the top of the screen.
           liveFullScreen
             ? 'h-[100dvh] max-h-[100dvh] mt-0 rounded-none px-0 pb-0'
-            : 'max-h-[90dvh] px-4 pb-8'
+            : 'max-h-[90dvh] px-4 pb-8',
+          // Tucked away, not closed: the broadcaster underneath holds the
+          // live connection, so it stays mounted and only stops being seen.
+          docked && 'invisible pointer-events-none'
         )}
       >
         <DrawerHeader
@@ -1282,6 +1331,17 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream }: G
           <DrawerDescription className="sr-only">
             {t('goLive.drawerDescription')}
           </DrawerDescription>
+          {gameDock && step === 'broadcasting' && !liveFullScreen && (
+            // Live from a game: put the game back in front, the stream runs on.
+            <button
+              type="button"
+              onClick={() => setDocked(true)}
+              className="absolute top-1/2 -translate-y-1/2 right-10 flex h-8 items-center gap-1.5 rounded-lg bg-white px-3 text-[13px] font-semibold text-zinc-950 transition-transform active:scale-[0.97]"
+            >
+              <Gamepad className="h-4 w-4 shrink-0" />
+              {t('arcade.goLive.backToGame', { defaultValue: 'Back to game' })}
+            </button>
+          )}
           {!liveFullScreen && (
             <button
               onClick={handleDismiss}
@@ -1735,6 +1795,22 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream }: G
       />
       </DrawerContent>
     </Drawer>
+    {docked && typeof document !== 'undefined' && createPortal(
+      // The one thing left on screen while a game is streamed: that it is
+      // live, and the way back to the stream (chat, viewers, End).
+      <button
+        type="button"
+        data-on-media
+        onClick={() => setDocked(false)}
+        className="fixed bottom-4 left-4 z-[120] flex h-10 items-center gap-2 rounded-[10px] bg-black/75 px-3 text-[13px] font-semibold text-white ring-1 ring-white/15 backdrop-blur-xl transition-transform active:scale-[0.97]"
+      >
+        <span aria-hidden className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-red-500" />
+        <span className="text-red-400">{t('arcade.goLive.live', { defaultValue: 'LIVE' })}</span>
+        <span className="text-white/90">{t('arcade.goLive.showStream', { defaultValue: 'Show stream' })}</span>
+      </button>,
+      document.body,
+    )}
+    </>
   );
 }
 

@@ -455,7 +455,7 @@ function CategoryFilterSection({
 
 export function VideosFeed({ showFilters = false, refreshKey = 0, searchQuery = '' }: VideosFeedProps) {
   // Posts, List or Grid (lib/feed-view-mode), picked in the View row.
-  const viewMode = useFeedViewMode('videos');
+  const viewMode = useFeedViewMode();
   // List rows hold several videos: shelves wait for the end of a row.
   const listCols = useListColumns();
   const rowEnd = (after: number) => viewMode === 'list' && listCols > 1 ? Math.ceil(after / listCols) * listCols : after;
