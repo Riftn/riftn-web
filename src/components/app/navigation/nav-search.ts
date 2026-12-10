@@ -409,7 +409,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   // title itself does not cover.
   "God's Eye": ['globe', 'world map', '3d map', 'community map', 'social map', 'earth', 'satellite'],
   "King's Gambit": ['chess', '3d chess', 'play chess', 'online chess', 'board game', 'multiplayer'],
-  'Claude of Duty': ['fps', 'shooter', 'first person', 'war', 'shooting game', 'call of duty'],
+  'Riftoff': ['fps', 'shooter', 'first person', 'war', 'shooting game', 'call of duty'],
   'Jungle Trail': ['walk', 'rainforest', 'jungle', 'exploration', 'first person', 'nature'],
   'Street Slayer': ['beat em up', 'brawler', 'fighting', 'fighter', 'side scroller', 'arcade fighter'],
   Faultline: ['crystal', 'crystals', 'puzzle', 'falling blocks', 'match four', 'chain reaction', 'puyo'],
@@ -506,7 +506,7 @@ export const SEARCH_ONLY_ITEMS: readonly NavItem[] = [
   { icon: Growing, label: "Launchpad", path: '/launchpad' },
   { icon: Gamepad2, label: "God's Eye", path: '/arcade/gods-eye' },
   { icon: Gamepad2, label: "King's Gambit", path: '/arcade/kings-gambit' },
-  { icon: Gamepad2, label: "Claude of Duty", path: '/arcade/claude-of-duty' },
+  { icon: Gamepad2, label: "Riftoff", path: '/arcade/claude-of-duty' },
   { icon: Gamepad2, label: "Jungle Trail", path: '/arcade/jungle-trail' },
   { icon: Gamepad2, label: "Street Slayer", path: '/arcade/street-slayer' },
   { icon: Gamepad2, label: "Chartopia", path: '/arcade/trenchstar' },

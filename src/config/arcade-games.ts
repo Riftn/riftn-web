@@ -9,7 +9,7 @@ import type { ArcadeCreator } from './arcade-creators';
  * WHY A REGISTRY AT ALL
  * ---------------------
  * Before the Arcade there was no list. Each game was hard-wired to exactly one
- * theme — Claude of Duty to `war`, Jungle Trail to `jungle` — and reachable
+ * theme — Riftoff to `war`, Jungle Trail to `jungle` — and reachable
  * only by switching to that theme and then pressing an arrow key at the right
  * moment. Nothing enumerated them, so nothing could show them together, and a
  * player who never touched the theme picker had no way to learn either game
@@ -184,7 +184,7 @@ export interface ArcadeGame {
    * This game's board, for the games that are a competition.
    *
    * Absent for the three that are not. Jungle Trail and Trenchstar are places
-   * to be rather than things to win, and Claude of Duty generates a different
+   * to be rather than things to win, and Riftoff generates a different
    * world every boot, so a table of who did best in it would be comparing
    * scores from different games. Ranking those would be inventing a
    * competition and then asking people to lose it.
@@ -538,7 +538,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
   },
   {
     slug: 'claude-of-duty',
-    get title() { return _translateCopy("copy.60b676c3ea06", { defaultValue: "Claude of Duty" }); },
+    get title() { return _translateCopy("copy.60b676c3ea06", { defaultValue: "Riftoff" }); },
     get tagline() { return _translateCopy("copy.c35def1a8ba2", { defaultValue: "A browser FPS with every asset generated at boot." }); },
     get description() { return _translateCopy("copy.7242e3ca17b3", { defaultValue: "A first-person shooter that ships no art at all: every mesh, texture, weapon and sound is generated in JavaScript on your machine while the level loads." }); },
     get action() { return _translateCopy("copy.4c236daafb44", { defaultValue: "Deploy" }); },
@@ -553,7 +553,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
       _translateCopy("copy.febe50b0a46e", { defaultValue: "On a phone, move with the on-screen stick and drag to look around." }),
       ];
     },
-    get artAlt() { return _translateCopy("copy.c4e568f92ce6", { defaultValue: "First-person view down a weapon across the procedurally generated terrain of Claude of Duty" }); },
+    get artAlt() { return _translateCopy("copy.c4e568f92ce6", { defaultValue: "First-person view down a weapon across the procedurally generated terrain of Riftoff" }); },
     credit: {
       name: 'Claude of Duty',
       url: 'https://github.com/mshumer/Claude-of-Duty',

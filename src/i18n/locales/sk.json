@@ -12645,12 +12645,12 @@
         "intro": "Päť hier beží v Riftn v prehliadačovej karte — nič na inštaláciu, nič na kúpu.",
         "steps": {
           "1": "Otvorte \"Arkádu\" v postrannom paneli.",
-          "2": "Vyberte si hru: King's Gambit (3D šach s online Elo rebríčkom), Claude of Duty (strieľačka, ktorá generuje vlastné umenie pri načítaní), Jungle Trail (procedurálna prechádzka dažďovým pralesom), Street Slayer (beat 'em up vytvorený pre Riftn) alebo Chartopia (prechodná obchodná podlaha).",
+          "2": "Vyberte si hru: King's Gambit (3D šach s online Elo rebríčkom), Riftoff (strieľačka, ktorá generuje vlastné umenie pri načítaní), Jungle Trail (procedurálna prechádzka dažďovým pralesom), Street Slayer (beat 'em up vytvorený pre Riftn) alebo Chartopia (prechodná obchodná podlaha).",
           "3": "Hrajte v karte. King's Gambit a Street Slayer si udržiavajú rebríčky.",
           "4": "Chartopia beží aj v VR náhlavnej súprave cez WebXR."
         },
         "tips": {
-          "1": "Dve z nich sa skrývajú v témach vzhľadu — nastavte aplikáciu na War pre Claude of Duty, alebo Jungle pre Jungle Trail.",
+          "1": "Dve z nich sa skrývajú v témach vzhľadu — nastavte aplikáciu na War pre Riftoff, alebo Jungle pre Jungle Trail.",
           "2": "Každá hra má svoju vlastnú kartu zdieľania, takže odkaz na jednu sa správne rozbalí všade, kde ho zverejníte."
         }
       },
@@ -14888,7 +14888,7 @@
     "c477b4ca4e30": "Bounty claim transakcia bola zrušená",
     "c4c52572fc84": "Zverejnite video",
     "c4c9efd11cb4": "{{value1}} / 30 sekúnd verifikované · Vytvorteľnosť tvorca ${{value2}}",
-    "c4e568f92ce6": "Prvá osoba v pohľade zbrane cez generovaný terén procedurálneho terénu Claude of Duty",
+    "c4e568f92ce6": "Prvá osoba v pohľade zbrane cez generovaný terén procedurálneho terénu Riftoff",
     "c50afe75aceb": "Maximálny počet {{value1}} mini-hercov povolený",
     "c520795421e6": "Nemôžete dokončiť akciu DEX",
     "c52709757760": "Dánsko",
@@ -16600,7 +16600,7 @@
     "63f8013d7b5a": "Bojová zóna",
     "c683270a539e": "Extrakt / ESC",
     "2e09e3d50ce9": "NIE JE MOŽNÉ NASADIŤ",
-    "60b676c3ea06": "Claude z Povinnosti",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "VYTVÁRA SA BOJOVÁ ZÓNA",
     "74b886bd1df4": "Vytvára sa bojová zóna",
     "689b1ac5db50": "PORUCHA:",

@@ -37,11 +37,11 @@ Dozens of screens curve around a desk, carrying live feeds from Binance, Dexscre
 
 [Take the desk in Chartopia](/arcade/trenchstar)
 
-### 5. Claude of Duty: a browser shooter built from code
+### 5. Riftoff: a browser shooter built from code
 
 A first-person shooter that ships no art at all. Every mesh, texture, weapon and sound is generated on your machine while the level loads, so the first load takes up to a minute.
 
-[Play Claude of Duty](/arcade/claude-of-duty)
+[Play Riftoff](/arcade/claude-of-duty)
 
 ### 6. Jungle Trail: a rainforest walk
 
@@ -78,7 +78,7 @@ Take turns naming something you are grateful for. No repeats. Miss your turn and
 ## What you need to play
 
 - **A recent browser:** Chrome, Edge, Firefox or Safari.
-- **Graphics acceleration for the 3D games:** King's Gambit, God's Eye, Chartopia, Claude of Duty and Jungle Trail use WebGL. A laptop from the last few years handles them. Older phones may struggle.
+- **Graphics acceleration for the 3D games:** King's Gambit, God's Eye, Chartopia, Riftoff and Jungle Trail use WebGL. A laptop from the last few years handles them. Older phones may struggle.
 - **Nothing else:** no download, no plug-in and no payment. Sign in only to play with friends or put your name on a leaderboard.
 
 ## More free browser games worth a tab

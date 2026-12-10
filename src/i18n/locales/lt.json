@@ -12542,12 +12542,12 @@
         "intro": "Penki žaidimai veikia „Riftn“ naršyklės skirtuke – nieko nereikia diegti, nieko pirkti.",
         "steps": {
           "1": "Atidarykite „Arkada“ šoninėje juostoje.",
-          "2": "Pasirinkite žaidimą: „King's Gambit“ (3D šachmatai su internetiniu Elo reitingu), „Claude of Duty“ (šaudyklė, kuri generuoja savo meną kraunantis), „Jungle Trail“ (procedūrinis atogrąžų miško pasivaikščiojimas), „Street Slayer“ (muštynių žaidimas sukurtas „Riftn“) arba „Chartopia“ (prekybos aukštas, kuriame galima vaikščioti).",
+          "2": "Pasirinkite žaidimą: „King's Gambit“ (3D šachmatai su internetiniu Elo reitingu), „Riftoff“ (šaudyklė, kuri generuoja savo meną kraunantis), „Jungle Trail“ (procedūrinis atogrąžų miško pasivaikščiojimas), „Street Slayer“ (muštynių žaidimas sukurtas „Riftn“) arba „Chartopia“ (prekybos aukštas, kuriame galima vaikščioti).",
           "3": "Žaiskite skirtuke. „King's Gambit“ ir „Street Slayer“ palaiko lyderių lenteles.",
           "4": "„Chartopia“ taip pat veikia VR ausinėse per WebXR."
         },
         "tips": {
-          "1": "Du iš jų paslėpti išvaizdos temose – nustatykite programėlę į „War“ „Claude of Duty“ arba „Jungle“ „Jungle Trail“.",
+          "1": "Du iš jų paslėpti išvaizdos temose – nustatykite programėlę į „War“ „Riftoff“ arba „Jungle“ „Jungle Trail“.",
           "2": "Kiekvienas žaidimas turi savo bendrinimo kortelę, todėl nuoroda į jį tinkamai atsiskleidžia, kur ją paskelbsite."
         }
       },
@@ -14785,7 +14785,7 @@
     "c477b4ca4e30": "Būstinė užduoties transakcija atšaukta",
     "c4c52572fc84": "Išsiųskite video",
     "c4c9efd11cb4": "{{value1}} / 30 sekundžių patvirtinta · Kūrėjo dalis ${{value2}}",
-    "c4e568f92ce6": "Pirmojo asmens reginys per ginklą per proceduriškai generuotą Claude of Duty reljefą",
+    "c4e568f92ce6": "Pirmojo asmens reginys per ginklą per proceduriškai generuotą Riftoff reljefą",
     "c50afe75aceb": "Maksimaliai leisti {{value1}} mini žaidėjai",
     "c520795421e6": "Negalima baigti DEX veiksmą",
     "c52709757760": "Danija",
@@ -16497,7 +16497,7 @@
     "63f8013d7b5a": "Kovos zona",
     "c683270a539e": "EXTRACT / ESC",
     "2e09e3d50ce9": "NEGALIMA DEPLOY",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "GENERATING COMBAT ZONE",
     "74b886bd1df4": "Kovos zonos kūrimas",
     "689b1ac5db50": "TRIKTIS:",

@@ -12798,12 +12798,12 @@
         "intro": "Lima permainan berjalan di dalam Riftn dalam tab penyemak imbas — tiada apa yang perlu dipasang, tiada apa yang perlu dibeli.",
         "steps": {
           "1": "Buka 'Arkada' dalam bar sisi.",
-          "2": "Pilih permainan: King's Gambit (catur 3D dengan tangga Elo dalam talian), Claude of Duty (penembak yang menjana seninya sendiri semasa ia dimuatkan), Jungle Trail (jalan hutan hujan prosedural), Street Slayer (beat 'em up yang dibuat untuk Riftn) atau Chartopia (lantai dagangan yang boleh dilalui).",
+          "2": "Pilih permainan: King's Gambit (catur 3D dengan tangga Elo dalam talian), Riftoff (penembak yang menjana seninya sendiri semasa ia dimuatkan), Jungle Trail (jalan hutan hujan prosedural), Street Slayer (beat 'em up yang dibuat untuk Riftn) atau Chartopia (lantai dagangan yang boleh dilalui).",
           "3": "Main dalam tab. King's Gambit dan Street Slayer menyimpan papan pendahulu.",
           "4": "Chartopia juga berjalan dalam set kepala VR melalui WebXR."
         },
         "tips": {
-          "1": "Dua daripadanya tersembunyi di dalam tema penampilan — tetapkan apl kepada War untuk Claude of Duty, atau Jungle untuk Jungle Trail.",
+          "1": "Dua daripadanya tersembunyi di dalam tema penampilan — tetapkan apl kepada War untuk Riftoff, atau Jungle untuk Jungle Trail.",
           "2": "Setiap permainan mempunyai kad kongsi sendiri, jadi pautan ke satu akan mengembang dengan betul di mana sahaja anda menyiarkannya."
         }
       },
@@ -15041,7 +15041,7 @@
     "c477b4ca4e30": "Transaksi klaim hadiah gagal",
     "c4c52572fc84": "Laporkan video",
     "c4c9efd11cb4": "{{value1}} / 30 saat diverifikasi · Bagikan cipta ${{value2}}",
-    "c4e568f92ce6": "Pandangan pertama menembak senjata di atas tanah yang dihasilkan secara prosedural *Claude of Duty*",
+    "c4e568f92ce6": "Pandangan pertama menembak senjata di atas tanah yang dihasilkan secara prosedural *Riftoff*",
     "c50afe75aceb": "Maksimum {{value1}} pemain mini dibenarkan",
     "c520795421e6": "Tidak dapat menyelesaikan tindakan DEX",
     "c52709757760": "Denmark",
@@ -16752,7 +16752,7 @@
     "63f8013d7b5a": "Zon pertempuran",
     "c683270a539e": "Ekstrak / Esc",
     "2e09e3d50ce9": "TIDAK DAPAT DIGUNAKAN",
-    "60b676c3ea06": "Claude dari Tugas",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "MENJANA ZON PERTEMPURAN",
     "74b886bd1df4": "Menjana zon pertempuran",
     "689b1ac5db50": "KEROSAKAN:",

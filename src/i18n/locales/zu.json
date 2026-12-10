@@ -12573,12 +12573,12 @@
         "intro": "Imidlalo emihlanu idlala ngaphakathi kwe-Riftn kuthebhu yesiphequluli — akukho okufanele kufakwe, akukho okufanele kuthengwe.",
         "steps": {
           "1": "Vula 'I-Arcade' kubha eseceleni.",
-          "2": "Khetha umdlalo: King's Gambit (i-chess ye-3D enomugqa we-Elo online), Claude of Duty (isidubuli esakha ubuciko sayo njengoba ilayisha), Jungle Trail (uhambo lwehlathi elenziwe ngendlela), Street Slayer (i-beat 'em up eyenziwe nge-Riftn) noma i-Chartopia (indawo yokuhweba engahamba).",
+          "2": "Khetha umdlalo: King's Gambit (i-chess ye-3D enomugqa we-Elo online), Riftoff (isidubuli esakha ubuciko sayo njengoba ilayisha), Jungle Trail (uhambo lwehlathi elenziwe ngendlela), Street Slayer (i-beat 'em up eyenziwe nge-Riftn) noma i-Chartopia (indawo yokuhweba engahamba).",
           "3": "Dlala kuthebhu. I-King's Gambit ne-Street Slayer zigcina amabhodi wabaphambili.",
           "4": "I-Chartopia iphinde idlale kusibonisi se-VR nge-WebXR."
         },
         "tips": {
-          "1": "Ezimbili zazo zifihle ngaphakathi kwezindikimba zokubukeka — setha uhlelo lokusebenza ku-War ye-Claude of Duty, noma i-Jungle ye-Jungle Trail.",
+          "1": "Ezimbili zazo zifihle ngaphakathi kwezindikimba zokubukeka — setha uhlelo lokusebenza ku-War ye-Riftoff, noma i-Jungle ye-Jungle Trail.",
           "2": "Umdlalo ngamunye unekhadi lawo lokwabelana, ngakho-ke isixhumanisi esinye siyavuleka kahle noma ngabe usithumela kuphi."
         }
       },
@@ -14816,7 +14816,7 @@
     "c477b4ca4e30": "Ukuthengiselana kokufuna umvuzo kubuyiselwe",
     "c4c52572fc84": "Bika ividiyo",
     "c4c9efd11cb4": "{{value1}} / 30 imizuzwana iqinisekisiwe · Isabelo somdali ${{value2}}",
-    "c4e568f92ce6": "Ukubuka komuntu wokuqala phansi kwesikhali kulo lonke izwe elikhiqizwe ngokwenqubo le-Claude of Duty",
+    "c4e568f92ce6": "Ukubuka komuntu wokuqala phansi kwesikhali kulo lonke izwe elikhiqizwe ngokwenqubo le-Riftoff",
     "c50afe75aceb": "Abadlali abancane abangu-{{value1}} kuphela abavunyelwe",
     "c520795421e6": "Isenzo se-DEX asikwazanga ukuqedwa",
     "c52709757760": "Denmáki",
@@ -16527,7 +16527,7 @@
     "63f8013d7b5a": "Indawo yomlando",
     "c683270a539e": "KHIPHA / ESC",
     "2e09e3d50ce9": "AYIKWAZI UKUSHAYELA",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "IGENERA INDAWO YOMLANDO",
     "74b886bd1df4": "Igenera indawo yomlando",
     "689b1ac5db50": "IPHUTHA:",

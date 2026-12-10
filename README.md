@@ -78,7 +78,7 @@ beyond the reach of any single host or takedown request.
 - In-browser video editor with a timeline, multi-track editing, and export
 - AI assistant plus generation tools for images, video, music, and voice
 - AI agents, a no-code app Builder, and MCP connectors to bring DeHub into ChatGPT and Claude
-- An arcade of five browser games shipped in this repo — King's Gambit, Claude of Duty,
+- An arcade of five browser games shipped in this repo — King's Gambit, Riftoff,
   Jungle Trail, Street Slayer and Trenchstar (which also runs in a WebXR headset)
 
 **Marketplace & commerce**

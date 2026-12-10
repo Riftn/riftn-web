@@ -12542,12 +12542,12 @@
         "intro": "Pênc lîstik di nav Riftn de di tabeke gerokê de dixebitin — ne tiştek ji bo sazkirinê heye, ne jî tiştek ji bo kirînê.",
         "steps": {
           "1": "Di darika kêlekê de 'Arkad' veke.",
-          "2": "Lîstikekê hilbijêre: King's Gambit (kişika 3D bi rêzbendiya Elo ya serhêl), Claude of Duty (lîstikeke teqandinê ku dema bar dibe hunera xwe bi xwe çêdike), Jungle Trail (meşeke prosedurel di daristana baranê de), Street Slayer (lîstikeke şerê destan ku ji bo Riftn hatiye çêkirin) an Chartopia (salona bazirganiyê ya ku tê de dikarî bimeşî).",
+          "2": "Lîstikekê hilbijêre: King's Gambit (kişika 3D bi rêzbendiya Elo ya serhêl), Riftoff (lîstikeke teqandinê ku dema bar dibe hunera xwe bi xwe çêdike), Jungle Trail (meşeke prosedurel di daristana baranê de), Street Slayer (lîstikeke şerê destan ku ji bo Riftn hatiye çêkirin) an Chartopia (salona bazirganiyê ya ku tê de dikarî bimeşî).",
           "3": "Di tabê de bilîze. King's Gambit û Street Slayer tabloyên pêşengan digirin.",
           "4": "Chartopia bi rêya WebXR di serika VR de jî dixebite."
         },
         "tips": {
-          "1": "Du ji wan di nav rûkarên xuyangê de veşartî ne — ji bo Claude of Duty sepanê bike War, an ji bo Jungle Trail bike Jungle.",
+          "1": "Du ji wan di nav rûkarên xuyangê de veşartî ne — ji bo Riftoff sepanê bike War, an ji bo Jungle Trail bike Jungle.",
           "2": "Her lîstik karta xwe ya parvekirinê heye, ji ber vê girêdana wê li her derê ku tu biweşînî bi rêkûpêk xuya dibe."
         }
       },
@@ -14784,7 +14784,7 @@
     "c477b4ca4e30": "Danûstandina daxwaza xelatê vegeriya",
     "c4c52572fc84": "Vîdyoyê ragihîne",
     "c4c9efd11cb4": "{{value1}} / 30 saniye hatin piştrastkirin · Para afirîner ${{value2}}",
-    "c4e568f92ce6": "Dîmena kesê yekem a li pişt çekekê, li ser erdên Claude of Duty ên ku bi awayekî prosedurel hatine çêkirin",
+    "c4e568f92ce6": "Dîmena kesê yekem a li pişt çekekê, li ser erdên Riftoff ên ku bi awayekî prosedurel hatine çêkirin",
     "c50afe75aceb": "Herî zêde {{value1}} mînî-lêdar destûr in",
     "c520795421e6": "Kiryara DEX nehat temamkirin",
     "c52709757760": "Danîmark",
@@ -16497,7 +16497,7 @@
     "63f8013d7b5a": "Herêma şer",
     "c683270a539e": "DERXE / ESC",
     "2e09e3d50ce9": "NAYÊ BICIHKIRIN",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "HERÊMA ŞER TÊ ÇÊKIRIN",
     "74b886bd1df4": "Herêma şer tê çêkirin",
     "689b1ac5db50": "ÇEWTÎ: ",

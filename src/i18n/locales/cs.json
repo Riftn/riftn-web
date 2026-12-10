@@ -12550,12 +12550,12 @@
         "intro": "Pět her běží uvnitř Riftn v záložce prohlížeče — nic k instalaci, nic k nákupu.",
         "steps": {
           "1": "Otevřete 'Arkádu' v postranním panelu.",
-          "2": "Vyberte si hru: King's Gambit (3D šachy s online Elo žebříčkem), Claude of Duty (střílečka, která generuje vlastní grafiku při načítání), Jungle Trail (procedurální procházka deštným pralesem), Street Slayer (beat 'em up vytvořený pro Riftn) nebo Chartopia (obchodní podlaha, po které lze chodit).",
+          "2": "Vyberte si hru: King's Gambit (3D šachy s online Elo žebříčkem), Riftoff (střílečka, která generuje vlastní grafiku při načítání), Jungle Trail (procedurální procházka deštným pralesem), Street Slayer (beat 'em up vytvořený pro Riftn) nebo Chartopia (obchodní podlaha, po které lze chodit).",
           "3": "Hrajte v záložce. King's Gambit a Street Slayer udržují žebříčky.",
           "4": "Chartopia také běží ve VR headsetu přes WebXR."
         },
         "tips": {
-          "1": "Dvě z nich se skrývají v tématech vzhledu — nastavte aplikaci na War pro Claude of Duty, nebo Jungle pro Jungle Trail.",
+          "1": "Dvě z nich se skrývají v tématech vzhledu — nastavte aplikaci na War pro Riftoff, nebo Jungle pro Jungle Trail.",
           "2": "Každá hra má svou vlastní sdílenou kartu, takže odkaz na jednu se správně rozbalí kdekoli ji zveřejníte."
         }
       },
@@ -14794,7 +14794,7 @@
     "c477b4ca4e30": "Transakce s odměnou byla zrušena",
     "c4c52572fc84": "Zpracujte video",
     "c4c9efd11cb4": "{{value1}} / 30 sekund ověřeno · Podíl tvůrce ${{value2}}",
-    "c4e568f92ce6": "První osoba pohled zbraně dolů po generovaném terénu Claude of Duty",
+    "c4e568f92ce6": "První osoba pohled zbraně dolů po generovaném terénu Riftoff",
     "c50afe75aceb": "Maximální počet povolených mini-hráčů: {{value1}}",
     "c520795421e6": "Nelze dokončit akcí DEX",
     "c52709757760": "Dánsko",
@@ -16505,7 +16505,7 @@
     "63f8013d7b5a": "Bojová zóna",
     "c683270a539e": "Extrakt / ESC",
     "2e09e3d50ce9": "NELZE NASADIT",
-    "60b676c3ea06": "Claude z Povinnosti",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "VYTVÁŘENÍ BOJOVÉ ZÓNY",
     "74b886bd1df4": "Generování bojové zóny",
     "689b1ac5db50": "PORUCHA:",

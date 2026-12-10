@@ -14257,12 +14257,12 @@
         "intro": "Riftn içinde bir tarayıcı sekmesinde beş oyun çalışır — yükleyecek bir şey yok, satın alacak bir şey yok.",
         "steps": {
           "1": "Kenar çubuğunda 'Arcade'yi açın.",
-          "2": "Bir oyun seçin: King's Gambit (çevrimiçi bir Elo merdivenli 3D satranç), Claude of Duty (yüklenirken kendi sanatını üreten bir nişancı), Jungle Trail (prosedürel bir yağmur ormanı yürüyüşü), Street Slayer (Riftn için yapılmış bir dövüş oyunu) veya Chartopia (yürünebilir bir ticaret katı).",
+          "2": "Bir oyun seçin: King's Gambit (çevrimiçi bir Elo merdivenli 3D satranç), Riftoff (yüklenirken kendi sanatını üreten bir nişancı), Jungle Trail (prosedürel bir yağmur ormanı yürüyüşü), Street Slayer (Riftn için yapılmış bir dövüş oyunu) veya Chartopia (yürünebilir bir ticaret katı).",
           "3": "Sekmede oynayın. King's Gambit ve Street Slayer liderlik tablolarını tutar.",
           "4": "Chartopia ayrıca WebXR aracılığıyla bir VR başlıkta da çalışır."
         },
         "tips": {
-          "1": "İkisi görünüm temalarının içine gizlenmiştir — Claude of Duty için uygulamayı Savaş olarak ayarlayın veya Jungle Trail için Orman olarak ayarlayın.",
+          "1": "İkisi görünüm temalarının içine gizlenmiştir — Riftoff için uygulamayı Savaş olarak ayarlayın veya Jungle Trail için Orman olarak ayarlayın.",
           "2": "Her oyunun kendi paylaşım kartı vardır, bu nedenle birine giden bir bağlantı, nereye gönderirseniz gönderin düzgün bir şekilde açılır."
         }
       },
@@ -16647,7 +16647,7 @@
     "c477b4ca4e30": "Bounty talebi işleminin iptal edildi",
     "c4c52572fc84": "Rapor video",
     "c4c9efd11cb4": "{{value1}} / 30 saniye doğrulanmış · Oluşturan paylaşıldı ${{value2}}",
-    "c4e568f92ce6": "Claude of Duty silahını aşağıya doğru, prosedürel olarak oluşturulan arazide birinci şahıs görünümünde",
+    "c4e568f92ce6": "Riftoff silahını aşağıya doğru, prosedürel olarak oluşturulan arazide birinci şahıs görünümünde",
     "c50afe75aceb": "Maksimum {{value1}} mini-oyuncu izin verildi",
     "c520795421e6": "DEX işlemi tamamlanamadı",
     "c52709757760": "Danimarka",
@@ -18364,7 +18364,7 @@
     "63f8013d7b5a": "Muharebe alanı",
     "c683270a539e": "Dekont / ESC",
     "2e09e3d50ce9": "DAĞITILAMIYOR",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "MUHAREBE BÖLGESİNİN OLUŞTURULMASI",
     "74b886bd1df4": "Muharebe bölgesinin oluşturulması",
     "689b1ac5db50": "HATA: ",

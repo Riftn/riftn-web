@@ -12301,12 +12301,12 @@
         "intro": "पाँच गो खेल Riftn भीतर ब्राउजर टैब मे चलेना — कुछ इंस्टॉल नी, कुछ खरीदेक नी।",
         "steps": {
           "1": "साइडबार मे 'आर्केड' खोला।",
-          "2": "एगो खेल चुना: King's Gambit (ऑनलाइन Elo सीढ़ी वाला 3D सतरंज), Claude of Duty (लोड होत आपन चित्र बनावेक वाला सूटर), Jungle Trail (अपने से बनल बरसाती जंगल कर सैर), Street Slayer (Riftn ले बनल मार-धाड़ खेल) या Chartopia (घूमे वाला ट्रेडिंग फ्लोर)।",
+          "2": "एगो खेल चुना: King's Gambit (ऑनलाइन Elo सीढ़ी वाला 3D सतरंज), Riftoff (लोड होत आपन चित्र बनावेक वाला सूटर), Jungle Trail (अपने से बनल बरसाती जंगल कर सैर), Street Slayer (Riftn ले बनल मार-धाड़ खेल) या Chartopia (घूमे वाला ट्रेडिंग फ्लोर)।",
           "3": "टैब मे खेला। King's Gambit आउर Street Slayer लीडरबोर्ड रखथे।",
           "4": "Chartopia WebXR से VR हेडसेट मे भी चलेला।"
         },
         "tips": {
-          "1": "दुइ गो रूप थीम मे लुकल हय — Claude of Duty ले ऐप के War मे, या Jungle Trail ले Jungle मे सेट करा।",
+          "1": "दुइ गो रूप थीम मे लुकल हय — Riftoff ले ऐप के War मे, या Jungle Trail ले Jungle मे सेट करा।",
           "2": "हर खेल कर आपन सेयर कार्ड हय, से ओकर लिंक जहाँ भी पोस्ट करबे ठीक से खुली।"
         }
       },
@@ -14201,7 +14201,7 @@
     "c477b4ca4e30": "Bounty claim transaction reverted",
     "c4c52572fc84": "Report video",
     "c4c9efd11cb4": "{{value1}} / 30 seconds verified · Creator share ${{value2}}",
-    "c4e568f92ce6": "Claude of Duty ke procedurally generated terrain par weapon se pehle-person view",
+    "c4e568f92ce6": "Riftoff ke procedurally generated terrain par weapon se pehle-person view",
     "c50afe75aceb": "Maximum {{value1}} mini-players allow kiye ja sakte hain",
     "c53b311eae20": "Rate limit reached. Kuch minute ke liye wait karein aur phir try karein.",
     "c54cf53e7876": "The price changed. New quote ko review karein.",
@@ -15120,7 +15120,7 @@
     "0f52906ffe2c": "GİRİŞ / DEPOLA",
     "8d94586d66f0": "ESC / DUR",
     "63f8013d7b5a": "Savaş Zonu",
-    "60b676c3ea06": "Klod odeti",
+    "60b676c3ea06": "Riftoff",
     "c533cafab69e": "विशेष",
     "121d7143a052": "min read",
     "f40c6616855d": "Riftn Blog RSS Feed",

@@ -12542,12 +12542,12 @@
         "intro": "Pesë lojëra funksionojnë brenda Riftn në një skedë shfletuesi — asgjë për të instaluar, asgjë për të blerë.",
         "steps": {
           "1": "Hapni 'Argëtim' në shiritin anësor.",
-          "2": "Zgjidhni një lojë: King's Gambit (shahu 3D me një shkallë Elo në internet), Claude of Duty (një qitës që gjeneron artin e vet ndërsa ngarkohet), Jungle Trail (një shëtitje procedurale në xhungël), Street Slayer (një lojë rrahjeje e bërë për Riftn) ose Chartopia (një treg i kthyeshëm).",
+          "2": "Zgjidhni një lojë: King's Gambit (shahu 3D me një shkallë Elo në internet), Riftoff (një qitës që gjeneron artin e vet ndërsa ngarkohet), Jungle Trail (një shëtitje procedurale në xhungël), Street Slayer (një lojë rrahjeje e bërë për Riftn) ose Chartopia (një treg i kthyeshëm).",
           "3": "Luani në skedë. King's Gambit dhe Street Slayer mbajnë tabelat e rezultateve.",
           "4": "Chartopia gjithashtu funksionon në një kufje VR përmes WebXR."
         },
         "tips": {
-          "1": "Dy prej tyre fshihen brenda temave të pamjes — vendoseni aplikacionin në Luftë për Claude of Duty, ose Xhungël për Jungle Trail.",
+          "1": "Dy prej tyre fshihen brenda temave të pamjes — vendoseni aplikacionin në Luftë për Riftoff, ose Xhungël për Jungle Trail.",
           "2": "Çdo lojë ka kartën e saj të ndarjes, kështu që një lidhje për njërin shpaloset siç duhet kudo që ta postoni atë."
         }
       },
@@ -14785,7 +14785,7 @@
     "c477b4ca4e30": "Transakcioni i pretendimit i bonusit u kthye",
     "c4c52572fc84": "Raporto video",
     "c4c9efd11cb4": "{{value1}} / 30 sekonda verifikuar · Pajtoje me pjesëmarrje ${{value2}}",
-    "c4e568f92ce6": "Pamje në person të parë, duke shikuar një armë në një terren të gjeneruar procedurisht të Claude of Duty",
+    "c4e568f92ce6": "Pamje në person të parë, duke shikuar një armë në një terren të gjeneruar procedurisht të Riftoff",
     "c50afe75aceb": "Lejohen maksimumi {{value1}} mini-players",
     "c520795421e6": "Nuk mund të përfundohet veprimi i DEX",
     "c52709757760": "Danimarka",
@@ -16497,7 +16497,7 @@
     "63f8013d7b5a": "Zona e luftimit",
     "c683270a539e": "Ekstrakt / ESC",
     "2e09e3d50ce9": "NUK MUND TË VENDOSET",
-    "60b676c3ea06": "Klaudha e Detyrës",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "GJENERIMI I ZONËS SË LUFTIMIT",
     "74b886bd1df4": "Gjenerimi i zonës së luftimit",
     "689b1ac5db50": "DEFEKT:",

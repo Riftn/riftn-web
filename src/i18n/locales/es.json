@@ -14245,12 +14245,12 @@
         "intro": "Cinco juegos se ejecutan dentro de Riftn en una pestaña del navegador: nada que instalar, nada que comprar.",
         "steps": {
           "1": "Abre 'Arcade' en la barra lateral.",
-          "2": "Elige un juego: King's Gambit (ajedrez 3D con una escalera Elo en línea), Claude of Duty (un shooter que genera su propio arte mientras carga), Jungle Trail (un paseo procedural por la selva tropical), Street Slayer (un beat 'em up hecho para Riftn) o Chartopia (un piso de negociación transitable).",
+          "2": "Elige un juego: King's Gambit (ajedrez 3D con una escalera Elo en línea), Riftoff (un shooter que genera su propio arte mientras carga), Jungle Trail (un paseo procedural por la selva tropical), Street Slayer (un beat 'em up hecho para Riftn) o Chartopia (un piso de negociación transitable).",
           "3": "Juega en la pestaña. King's Gambit y Street Slayer mantienen tablas de clasificación.",
           "4": "Chartopia también se ejecuta en un casco de RV a través de WebXR."
         },
         "tips": {
-          "1": "Dos de ellos se esconden dentro de los temas de apariencia: configura la aplicación en War para Claude of Duty, o Jungle para Jungle Trail.",
+          "1": "Dos de ellos se esconden dentro de los temas de apariencia: configura la aplicación en War para Riftoff, o Jungle para Jungle Trail.",
           "2": "Cada juego tiene su propia tarjeta para compartir, por lo que un enlace a uno se despliega correctamente dondequiera que lo publiques."
         }
       },
@@ -16635,7 +16635,7 @@
     "c477b4ca4e30": "La transacción de reclamación de recompensa se ha revertido",
     "c4c52572fc84": "Denunciar video",
     "c4c9efd11cb4": "{{value1}} / 30 segundos verificado · Compartir de creador ${{value2}}",
-    "c4e568f92ce6": "Primera persona mirando hacia abajo un arma a través del terreno generado de manera procedimental de Claude of Duty",
+    "c4e568f92ce6": "Primera persona mirando hacia abajo un arma a través del terreno generado de manera procedimental de Riftoff",
     "c50afe75aceb": "Máximo {{value1}} jugadores mini permitidos",
     "c520795421e6": "No se pudo completar la acción de DEX",
     "c52709757760": "Dinamarca",
@@ -18352,7 +18352,7 @@
     "63f8013d7b5a": "Zona de combate",
     "c683270a539e": "EXTRAER / ESC",
     "2e09e3d50ce9": "NO SE PUEDE DESPLEGAR",
-    "60b676c3ea06": "Claude de la Diligencia",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "GENERANDO ZONA DE COMBATE",
     "74b886bd1df4": "Generando zona de combate",
     "689b1ac5db50": "FALTA: ",

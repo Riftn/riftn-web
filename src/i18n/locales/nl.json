@@ -14493,12 +14493,12 @@
         "intro": "Vijf games draaien binnen Riftn in een browsertabblad — niets te installeren, niets te koop.",
         "steps": {
           "1": "Open 'Arcade' in de zijbalk.",
-          "2": "Kies een game: King's Gambit (3D-schaak met een online Elo-ladder), Claude of Duty (een shooter die zijn eigen kunst genereert tijdens het laden), Jungle Trail (een procedurele regenwoudwandeling), Street Slayer (een beat 'em up gemaakt voor Riftn) of Chartopia (een bewandelbare handelsvloer).",
+          "2": "Kies een game: King's Gambit (3D-schaak met een online Elo-ladder), Riftoff (een shooter die zijn eigen kunst genereert tijdens het laden), Jungle Trail (een procedurele regenwoudwandeling), Street Slayer (een beat 'em up gemaakt voor Riftn) of Chartopia (een bewandelbare handelsvloer).",
           "3": "Speel in het tabblad. King's Gambit en Street Slayer houden klassementen bij.",
           "4": "Chartopia draait ook in een VR-headset via WebXR."
         },
         "tips": {
-          "1": "Twee ervan verscholen in de weergavethema's — zet de app op War voor Claude of Duty, of Jungle voor Jungle Trail.",
+          "1": "Twee ervan verscholen in de weergavethema's — zet de app op War voor Riftoff, of Jungle voor Jungle Trail.",
           "2": "Elke game heeft zijn eigen deikkaart, zodat een link naar een game correct wordt uitgevouwen waar je hem ook plaatst."
         }
       },
@@ -16883,7 +16883,7 @@
     "c477b4ca4e30": "Bounty claim transactie is teruggeroepen",
     "c4c52572fc84": "Video melden",
     "c4c9efd11cb4": "{{value1}} / 30 seconden bevestigd · Creator share ${{value2}}",
-    "c4e568f92ce6": "Eerste-persoonsview onder een wapen over het procedeel gegenereerde terrein van Claude of Duty",
+    "c4e568f92ce6": "Eerste-persoonsview onder een wapen over het procedeel gegenereerde terrein van Riftoff",
     "c50afe75aceb": "Maximum {{value1}} mini-spelers toegestaan",
     "c520795421e6": "Kon de DEX-actie niet voltooien",
     "c52709757760": "Denemarken",
@@ -18600,7 +18600,7 @@
     "63f8013d7b5a": "Gevechtszone",
     "c683270a539e": "EXTRACT / ESC",
     "2e09e3d50ce9": "KAN NIET WORDEN INGEZET",
-    "60b676c3ea06": "Claude van plicht",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "GEVECHTSZONE GENEREREN",
     "74b886bd1df4": "Gevechtszone genereren",
     "689b1ac5db50": "STORING: ",

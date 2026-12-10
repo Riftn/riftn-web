@@ -12568,12 +12568,12 @@
         "intro": "Beshta oʻyin Riftn ichida brauzer yorligʻida ishlaydi — oʻrnatish uchun hech narsa yoʻq, sotib olish uchun hech narsa yoʻq.",
         "steps": {
           "1": "Yon panelda \"Arcade\" ni oching.",
-          "2": "Oʻyin tanlang: King's Gambit (onlayn Elo narvonli 3D shaxmat), Claude of Duty (yuklanayotganda oʻz sanʼatini yaratadigan otishma), Jungle Trail (yomgʻir oʻrmonida sayr qilish), Street Slayer (Riftn uchun yaratilgan beat-up) yoki Chartopia (piyoda yurish mumkin boʻlgan savdo maydonchasi).",
+          "2": "Oʻyin tanlang: King's Gambit (onlayn Elo narvonli 3D shaxmat), Riftoff (yuklanayotganda oʻz sanʼatini yaratadigan otishma), Jungle Trail (yomgʻir oʻrmonida sayr qilish), Street Slayer (Riftn uchun yaratilgan beat-up) yoki Chartopia (piyoda yurish mumkin boʻlgan savdo maydonchasi).",
           "3": "Yorliqda o'ynang. King's Gambit va Street Slayer peshqadamlar jadvalida o'z o'rnini saqlab qoladi.",
           "4": "Chartopia shuningdek, WebXR orqali VR garniturasida ishlaydi."
         },
         "tips": {
-          "1": "Ulardan ikkitasi tashqi ko'rinish mavzulari ichida yashiringan — ilovani Claude of Duty uchun War yoki Jungle Trail uchun Jungle ga sozlang.",
+          "1": "Ulardan ikkitasi tashqi ko'rinish mavzulari ichida yashiringan — ilovani Riftoff uchun War yoki Jungle Trail uchun Jungle ga sozlang.",
           "2": "Har bir o'yinning o'z ulashish kartasi bor, shuning uchun uni qayerga joylashtirsangiz ham, unga havola to'g'ri ochiladi."
         }
       },
@@ -14811,7 +14811,7 @@
     "c477b4ca4e30": "Bounty claim transaction reverted",
     "c4c52572fc84": "Report video",
     "c4c9efd11cb4": "{{value1}} / 30 soniya tasdiqlangan · Creator share ${{value2}}",
-    "c4e568f92ce6": "Birinchi shaxs koʻrinishi bilan qurolni oʻtkazib yuborishdan keyin procedurally yaratilgan Claude of Duty hududida",
+    "c4e568f92ce6": "Birinchi shaxs koʻrinishi bilan qurolni oʻtkazib yuborishdan keyin procedurally yaratilgan Riftoff hududida",
     "c50afe75aceb": "Maximum {{value1}} mini-playersga ruxsat berilgan",
     "c520795421e6": "DEX amalni tugatishda muvaffaqiyatsizlik",
     "c52709757760": "Daniya",
@@ -16507,7 +16507,7 @@
     "63f8013d7b5a": "Jang zonasi",
     "c683270a539e": "EKSTRAKT / ESC",
     "2e09e3d50ce9": "JOYLASHTIRISH MUMKIN EMAS",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "JANG ZONASINI YARATISH",
     "74b886bd1df4": "Jang zonasini yaratish",
     "689b1ac5db50": "XATO:",

@@ -12542,12 +12542,12 @@
         "intro": "Piecas spēles darbojas Riftn iekšienē pārlūkprogrammas cilnē — nekas nav jāinstalē, nekas nav jāpērk.",
         "steps": {
           "1": "Atveriet \"Arkāde\" sānu joslā.",
-          "2": "Izvēlieties spēli: King's Gambit (3D šahs ar tiešsaistes Elo reitingu), Claude of Duty (šāvējs, kas ģenerē savu mākslu, kad tiek ielādēts), Jungle Trail (procedurāla lietus meža pastaiga), Street Slayer (beat 'em up spēle, kas izveidota Riftn) vai Chartopia (tirdzniecības grīda, pa kuru var staigāt).",
+          "2": "Izvēlieties spēli: King's Gambit (3D šahs ar tiešsaistes Elo reitingu), Riftoff (šāvējs, kas ģenerē savu mākslu, kad tiek ielādēts), Jungle Trail (procedurāla lietus meža pastaiga), Street Slayer (beat 'em up spēle, kas izveidota Riftn) vai Chartopia (tirdzniecības grīda, pa kuru var staigāt).",
           "3": "Spēlējiet cilnē. King's Gambit un Street Slayer uztur līderu sarakstus.",
           "4": "Chartopia darbojas arī VR austiņās, izmantojot WebXR."
         },
         "tips": {
-          "1": "Divas no tām ir paslēptas izskata tēmās — iestatiet lietotni uz War, lai spēlētu Claude of Duty, vai Jungle, lai spēlētu Jungle Trail.",
+          "1": "Divas no tām ir paslēptas izskata tēmās — iestatiet lietotni uz War, lai spēlētu Riftoff, vai Jungle, lai spēlētu Jungle Trail.",
           "2": "Katrai spēlei ir sava kopīgošanas karte, tāpēc saite uz vienu pareizi atvērsies, lai kur jūs to publicētu."
         }
       },
@@ -14785,7 +14785,7 @@
     "c477b4ca4e30": "Bounty preču transakcija atcelta",
     "c4c52572fc84": "Atkārtot video",
     "c4c9efd11cb4": "{{value1}} / 30 sekundes apstiprināts · Autora dalība ${{value2}}",
-    "c4e568f92ce6": "Pirmā personas skats uz ieroči, kas virzās cauri procedurāli izveidotajai teritorijai \"Claude of Duty\"",
+    "c4e568f92ce6": "Pirmā personas skats uz ieroči, kas virzās cauri procedurāli izveidotajai teritorijai \"Riftoff\"",
     "c50afe75aceb": "Maksimāli {{value1}} mini-spēlētāji pieļaujami",
     "c520795421e6": "Nevarēja pabeigt DEX darbību",
     "c52709757760": "Dānija",
@@ -16497,7 +16497,7 @@
     "63f8013d7b5a": "Apkarošanas zona",
     "c683270a539e": "Ekstrakts / ESC",
     "2e09e3d50ce9": "NEVAR IZVIETOT",
-    "60b676c3ea06": "Claude no Brīvības",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "CĪŅAS ZONAS IZVEIDOŠANA",
     "74b886bd1df4": "Cīņas zonas izveidošana",
     "689b1ac5db50": "KĻŪME:",

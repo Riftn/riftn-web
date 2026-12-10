@@ -12553,12 +12553,12 @@
         "intro": "Cinque giochi vengono eseguiti all'interno di Riftn in una scheda del browser — niente da installare, niente da comprare.",
         "steps": {
           "1": "Apri 'Arcade' nella barra laterale.",
-          "2": "Scegli un gioco: King's Gambit (scacchi 3D con una scala Elo online), Claude of Duty (uno sparatutto che genera la propria arte durante il caricamento), Jungle Trail (una passeggiata procedurale nella foresta pluviale), Street Slayer (un picchiaduro creato per Riftn) o Chartopia (un piano di trading percorribile).",
+          "2": "Scegli un gioco: King's Gambit (scacchi 3D con una scala Elo online), Riftoff (uno sparatutto che genera la propria arte durante il caricamento), Jungle Trail (una passeggiata procedurale nella foresta pluviale), Street Slayer (un picchiaduro creato per Riftn) o Chartopia (un piano di trading percorribile).",
           "3": "Gioca nella scheda. King's Gambit e Street Slayer mantengono le classifiche.",
           "4": "Chartopia funziona anche in un visore VR tramite WebXR."
         },
         "tips": {
-          "1": "Due di essi sono nascosti nei temi dell'aspetto — imposta l'app su War per Claude of Duty, o Jungle per Jungle Trail.",
+          "1": "Due di essi sono nascosti nei temi dell'aspetto — imposta l'app su War per Riftoff, o Jungle per Jungle Trail.",
           "2": "Ogni gioco ha la propria card di condivisione, quindi un link a uno si espande correttamente ovunque tu lo pubblichi."
         }
       },
@@ -14811,7 +14811,7 @@
     "c477b4ca4e30": "Transazione di richiesta di ricompensa annullata",
     "c4c52572fc84": "Segnala video",
     "c4c9efd11cb4": "{{value1}} / 30 secondi verificati · Condivisione creatore ${{value2}}",
-    "c4e568f92ce6": "Visuale in prima persona verso un'arma attraverso il terreno generato proceduralmente di *Claude of Duty*",
+    "c4e568f92ce6": "Visuale in prima persona verso un'arma attraverso il terreno generato proceduralmente di *Riftoff*",
     "c50afe75aceb": "Massimo {{value1}} mini-giocatori consentiti",
     "c520795421e6": "Impossibile completare l'azione DEX",
     "c52709757760": "Danimarca",
@@ -16523,7 +16523,7 @@
     "63f8013d7b5a": "Area di combattimento",
     "c683270a539e": "EXTRACT / ESC",
     "2e09e3d50ce9": "NON È POSSIBILE DEPLOY",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "GENERATING COMBAT ZONE",
     "74b886bd1df4": "Generazione area di combattimento",
     "689b1ac5db50": "GUASTO:",
