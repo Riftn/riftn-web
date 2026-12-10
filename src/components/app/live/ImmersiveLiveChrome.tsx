@@ -27,6 +27,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { ChevronDown } from 'lucide-react';
 import Users from "@/components/ui/cut-icons/communities";
+import Like from "@/components/ui/cut-icons/like";
 import Volume2 from "@/components/ui/cut-icons/volume";
 import VolumeX from "@/components/ui/cut-icons/mute";
 
@@ -87,6 +88,30 @@ const PILL =
 /** Name and "Started" line over the picture. */
 const TEXT_SHADOW = '[text-shadow:0_1px_2px_rgb(0_0_0/0.8),0_0_8px_rgb(0_0_0/0.4)]';
 
+/**
+ * The live's likes, beside the coins. Reactions on screen are pulled into it
+ * (see fountainPose), and the mark gives a small beat each time it goes up.
+ */
+function LikesChip({ count }: { count: number }) {
+  const mark = useRef<HTMLSpanElement>(null);
+  const last = useRef(count);
+  useEffect(() => {
+    const rose = count > last.current;
+    last.current = count;
+    const el = mark.current;
+    if (!rose || !el || typeof el.animate !== 'function') return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const beat = el.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 220, easing: 'cubic-bezier(0.25,0.8,0.25,1)' });
+    return () => beat.cancel();
+  }, [count]);
+  return (
+    <span className={PILL} data-live-likes>
+      <span ref={mark} className="flex"><Like className="h-3 w-3 text-white/85" /></span>
+      <span className="text-[11px] font-semibold tabular-nums text-white/90">{compact(Math.max(0, count))}</span>
+    </span>
+  );
+}
+
 export interface ImmersiveLiveChromeProps {
   streamerName: string;
   creatorUsername?: string;
@@ -102,6 +127,8 @@ export interface ImmersiveLiveChromeProps {
   /** DHB tipped to this stream, all told. Always drawn, zero included. */
   giftTotal?: number;
   likeCount?: number;
+  /** Every like and reaction tapped on this live, by anyone. Drawn beside the coins while it is on air. */
+  tapCount?: number;
   /** When the broadcast started, for the running clock on the pills. */
   startedAt?: string | number | Date | null;
   isMuted: boolean;
@@ -135,6 +162,7 @@ export function ImmersiveLiveChrome({
   isEnded,
   viewers,
   giftTotal,
+  tapCount,
   startedAt,
   isMuted,
   onToggleMute,
@@ -417,6 +445,8 @@ export function ImmersiveLiveChrome({
           <img src={dehubCoin} alt="" className="h-[11px] w-[11px]" />
           <span className="text-[11px] font-semibold text-white/90">{compact(giftTotal ?? 0)}</span>
         </span>
+
+        {isLive && tapCount != null ? <LikesChip count={tapCount} /> : null}
 
         {title ? (
           <span className={cn(PILL, 'max-w-[220px]')}>

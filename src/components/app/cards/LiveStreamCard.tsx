@@ -126,6 +126,7 @@ import { useStreamGifts } from '@/hooks/use-stream-gifts';
 import { useGiftAnimations } from '@/hooks/use-gift-animations';
 import { TipCoinFlight } from '@/components/app/live/TipCoinFlight';
 import { GiftShow } from '@/components/app/live/GiftShow';
+import { bumpLiveLikes, useLiveLikes } from '@/lib/live/like-count';
 import { coinFlightPlan } from '@/lib/live/coin-flight';
 import { useStreamOverlay } from '@/hooks/use-stream-overlay';
 import { overlayOwnsCelebration as overlayReplacesCelebration } from '@/lib/live-overlay/built-in';
@@ -493,6 +494,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // The viewer's own thumb, played on tap rather than on the echo — see
   // LiveReactionFlow's `self`. The room still gets theirs off the broadcast.
   const [selfReaction, setSelfReaction] = useState<SelfReaction | null>(null);
+  const liveTapCount = useLiveLikes(stream.streamId);
   const selfReactionNonce = useRef(0);
   const liveReactionWeight = useEngagementWeight();
   const sendLiveReaction = useCallback((reaction: PostReaction) => {
@@ -501,6 +503,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     setSelfReaction({ type: reaction, weight: liveReactionWeight, nonce: selfReactionNonce.current });
     // A missing stream id only costs the room its copy, never the sender theirs.
     if (!stream.streamId) return;
+    bumpLiveLikes(stream.streamId);
     void import('@/lib/api/dehub/stream-presence').then(({ sendStreamReaction }) => {
       sendStreamReaction(stream.streamId!, reaction);
     }).catch(() => undefined);
@@ -2700,6 +2703,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             isEnded={streamEnded}
             viewers={livePresence}
             giftTotal={stream.totalTips ?? 0}
+            tapCount={liveTapCount}
             startedAt={stream.startedAt ?? null}
             isMuted={isMuted}
             onToggleMute={toggleMute}

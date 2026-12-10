@@ -23,12 +23,15 @@
 import { io, Socket } from 'socket.io-client';
 import { DEHUB_API_BASE, getAuthToken } from './core';
 import { liveReactionType, type LiveReactionType } from '@/lib/live/reaction-flow';
+import { setLiveLikes } from '@/lib/live/like-count';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { reviveOnReturn } from '@/lib/socket-revive';
 
 /** Matches LivestreamEvents on the backend. These strings are the contract. */
 const EVENT = {
   reaction: 'stream.reaction',
+  /** The live's like total, sent as a viewer joins its room. */
+  likes: 'stream.likes',
   /** Subscribes the socket to a stream's broadcasts. Counts nobody. */
   joinRoom: 'stream.join.room',
   joinStream: 'stream.join',
@@ -108,9 +111,13 @@ export function watchStreamReactions(streamId: string, onReaction: (event: Strea
   const socket = conn.socket;
   let left = false;
   const join = () => { if (!left) socket.emit(EVENT.joinRoom, { streamId }); };
-  const receive = (data: { streamId?: string; sourceSocketId?: string; reactionType?: unknown; weight?: number; user?: { address?: unknown } }) => {
+  const likes = (data: { streamId?: string; likeCount?: unknown }) => {
+    if (data?.streamId === streamId && data.likeCount != null) setLiveLikes(streamId, data.likeCount);
+  };
+  const receive = (data: { streamId?: string; sourceSocketId?: string; reactionType?: unknown; weight?: number; likeCount?: unknown; user?: { address?: unknown } }) => {
     // One connection can watch several cards. Never leak applause into another room.
     if (data?.streamId !== streamId) return;
+    likes(data);
     const reactionType = liveReactionType(data.reactionType);
     const raw = data.user?.address;
     const address = typeof raw === 'string' && raw ? raw.toLowerCase() : null;
@@ -119,12 +126,14 @@ export function watchStreamReactions(streamId: string, onReaction: (event: Strea
   };
   socket.on('connect', join);
   socket.on(EVENT.reaction, receive);
+  socket.on(EVENT.likes, likes);
   if (socket.connected) join();
   return { leave: () => {
     if (left) return;
     left = true;
     socket.off('connect', join);
     socket.off(EVENT.reaction, receive);
+    socket.off(EVENT.likes, likes);
     releaseStreamSocket(conn);
   } };
 }
@@ -138,18 +147,35 @@ export function watchStreamReactions(streamId: string, onReaction: (event: Strea
  * so sending more than that only wasted the connection.
  */
 const REACTION_SEND_GAP_MS = 350;
+/** The most taps one message may stand for; the server holds the same limit. */
+const MAX_TAPS_PER_SEND = 6;
 let lastReactionSentAt = 0;
+/** Taps made since the last send. They still count toward the live's likes. */
+let unsent: { streamId: string; reactionType: LiveReactionType; taps: number } | null = null;
+let unsentTimer: ReturnType<typeof setTimeout> | null = null;
+
+function flushReaction(): void {
+  if (unsentTimer !== null) clearTimeout(unsentTimer);
+  unsentTimer = null;
+  const batch = unsent;
+  unsent = null;
+  if (!batch || !active?.socket.connected || active.token !== getAuthToken()) return;
+  lastReactionSentAt = Date.now();
+  active.socket.emit(EVENT.reaction, { streamId: batch.streamId, reactionType: batch.reactionType, taps: Math.min(MAX_TAPS_PER_SEND, batch.taps) });
+}
 
 export function sendStreamReaction(streamId: string, value: unknown): void {
   const reactionType = liveReactionType(value);
   if (!reactionType || !getAuthToken()) return;
   // Reactions are ephemeral: don't buffer old clicks over a disconnect.
-  if (active?.socket.connected && active.token === getAuthToken()) {
-    const now = Date.now();
-    if (now - lastReactionSentAt < REACTION_SEND_GAP_MS) return;
-    lastReactionSentAt = now;
-    active.socket.emit(EVENT.reaction, { streamId, reactionType });
-  }
+  if (!active?.socket.connected || active.token !== getAuthToken()) return;
+  // Taps for another live go out before this one starts its own run.
+  if (unsent && unsent.streamId !== streamId) flushReaction();
+  unsent = { streamId, reactionType, taps: (unsent?.taps ?? 0) + 1 };
+  const wait = REACTION_SEND_GAP_MS - (Date.now() - lastReactionSentAt);
+  if (wait <= 0) flushReaction();
+  // The last taps of a run go out once the gap has passed, so none are lost.
+  else if (unsentTimer === null) unsentTimer = setTimeout(flushReaction, wait);
 }
 
 export interface StreamConnection {

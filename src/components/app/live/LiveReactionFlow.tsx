@@ -169,8 +169,29 @@ function launchPoint(lane: HTMLElement | null): FountainLane {
   });
   // Another card's button further down the feed is not this live's.
   const near = best as { x: number; y: number; d: number } | null;
-  if (!near || near.d > 520 || near.y < box.top) return fallback;
-  return { w, h, fromX: near.x - box.left, fromY: near.y - box.top };
+  const from = !near || near.d > 520 || near.y < box.top ? fallback : { w, h, fromX: near.x - box.left, fromY: near.y - box.top };
+  return { ...from, ...likeCounter(box) };
+}
+
+/**
+ * The like counter the reactions are pulled into: the one in this live's top
+ * row, above the lane. None on screen (a feed card, the desktop player) and
+ * the reactions climb and fade as before.
+ */
+function likeCounter(box: DOMRect): { toX?: number; toY?: number } {
+  let best: { x: number; y: number; d: number } | null = null;
+  document.querySelectorAll<HTMLElement>('[data-live-likes]').forEach(chip => {
+    const r = chip.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const x = r.left + 10;
+    const y = r.top + r.height / 2;
+    const d = Math.hypot(x - box.left, y - box.top);
+    if (y < box.top && (!best || d < best.d)) best = { x, y, d };
+  });
+  const chip = best as { x: number; y: number; d: number } | null;
+  // Another live's counter, a screen away, is not this one's.
+  if (!chip || chip.d > 1100) return {};
+  return { toX: chip.x - box.left, toY: chip.y - box.top };
 }
 
 /** Frames sampled from fountainPose per climb; the browser eases between them. */
