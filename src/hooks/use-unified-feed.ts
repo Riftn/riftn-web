@@ -129,6 +129,8 @@ export interface UnifiedFeedItem {
   quotePolicy?: 'public' | 'followers' | 'nobody';
   /** Creative Commons license id (lib/post-license); absent means all rights reserved. */
   license?: string;
+  /** People who saved its photo, each once. */
+  downloads?: number;
   /** A quote whose quoted author took their post back out of it. */
   quoteRevoked?: boolean;
   /** Who may reply; absent means anyone. */
@@ -399,6 +401,7 @@ function mapVideoItem(item: UnifiedFeedItem, index: number): VideoItem {
     spoilerText: item.spoilerText,
     quotePolicy: item.quotePolicy,
     license: item.license,
+    downloads: item.downloads,
     visibility: item.visibility,
     quoteRevoked: item.quoteRevoked,
     replyPolicy: item.replyPolicy,
@@ -508,6 +511,7 @@ function mapImagePost(item: UnifiedFeedItem, index: number): ImagePost {
     spoilerText: item.spoilerText,
     quotePolicy: item.quotePolicy,
     license: item.license,
+    downloads: item.downloads,
     visibility: item.visibility,
     quoteRevoked: item.quoteRevoked,
     replyPolicy: item.replyPolicy,
@@ -591,6 +595,7 @@ function mapTextPost(item: UnifiedFeedItem, index: number): TextPost {
     allowLyricSongs: item.streamInfo?.allowLyricSongs === true,
     quotePolicy: item.quotePolicy,
     license: item.license,
+    downloads: item.downloads,
     visibility: item.visibility,
     quoteRevoked: item.quoteRevoked,
     replyPolicy: item.replyPolicy,

@@ -68,6 +68,8 @@ export interface BaseFeedItem {
   quotePolicy?: 'public' | 'followers' | 'nobody';
   /** Creative Commons license id (lib/post-license); absent means all rights reserved. */
   license?: string;
+  /** People who saved its photo, each once. Shown on photo posts. */
+  downloads?: number;
   /** A quote whose quoted author took their post back out of it. */
   quoteRevoked?: boolean;
   /** Who may reply; absent means anyone. */

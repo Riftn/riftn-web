@@ -12,6 +12,7 @@ import { Headphones, RotateCcw, Loader2 } from "lucide-react";
 import Eye from "@/components/ui/cut-icons/visibility";
 import Clock from "@/components/ui/cut-icons/clock";
 import Languages from "@/components/ui/cut-icons/language";
+import Download from "@/components/ui/cut-icons/download";
 
 import { useTranslation } from 'react-i18next';
 import { formatPostAge, formatPostDate, parsePostTimestamp } from '@/i18n/post-timestamp';
@@ -54,9 +55,11 @@ interface PostMetadataProps {
   isOwnPost?: boolean;
   /** The post's license id (lib/post-license). A Creative Commons one shows a badge. */
   license?: string | null;
+  /** People who saved the post's photo, each once. Shown once anyone has. */
+  downloadCount?: number | null;
 }
 
-export function PostMetadata({ className, timestamp, viewCount, tokenId, isAd, isAudio, translateControl, watched, isOwnPost, license }: PostMetadataProps) {
+export function PostMetadata({ className, timestamp, viewCount, tokenId, isAd, isAudio, translateControl, watched, isOwnPost, license, downloadCount }: PostMetadataProps) {
   const [statsOpen, setStatsOpen] = useState(false);
   const canOpenStats = !!isOwnPost && !isAd && tokenId != null && /^\d+$/.test(String(tokenId));
   const { t: _copy } = _useCopy();
@@ -129,7 +132,9 @@ export function PostMetadata({ className, timestamp, viewCount, tokenId, isAd, i
     );
   };
 
-  if (!hasMetadata && !translateControl && !isAd && !boosted && !license) return null;
+  const downloads = typeof downloadCount === 'number' && downloadCount > 0 ? downloadCount : 0;
+
+  if (!hasMetadata && !translateControl && !isAd && !boosted && !license && !downloads) return null;
 
   return (
     <div data-post-metadata className={cn("flex items-center gap-x-3 gap-y-1 text-zinc-500 text-xs flex-wrap", className)}>
@@ -170,6 +175,17 @@ export function PostMetadata({ className, timestamp, viewCount, tokenId, isAd, i
           <span className="tabular-nums">{formatCount(displayedCount)}{watched ? watchedLabel(i18n.resolvedLanguage ?? i18n.language) : ''}</span>
         </span>
       ))}
+      {downloads > 0 && (
+        <span
+          data-post-downloads
+          className="flex items-center gap-1"
+          title={t('postStats.downloadsAria', { defaultValue: 'Downloads: {{n}}', n: formatCount(downloads) })}
+          aria-label={t('postStats.downloadsAria', { defaultValue: 'Downloads: {{n}}', n: formatCount(downloads) })}
+        >
+          <Download aria-hidden="true" className="w-3 h-3" />
+          <span className="tabular-nums">{formatCount(downloads)}</span>
+        </span>
+      )}
       <LicenseBadge license={license} />
       {canOpenStats && statsOpen ? (
         <Suspense fallback={null}>

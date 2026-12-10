@@ -124,6 +124,7 @@ import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { WideVideoPanel } from '@/components/app/video/WideVideoRails';
 import type { VideoItem } from '@/types/feed.types';
 import { chainVerticalWheel } from '@/lib/chain-vertical-wheel';
+import { reportPostDownload } from '@/lib/api/dehub/post-stats';
 import { downloadMedia, imageDownloadName } from '@/lib/download-media';
 import { isHoldGated, isSubscriberGated, cheapestSubscriberQuote } from '@/lib/content-gate';
 import { SubscribeFromPrice } from './SubscribeFromPrice';
@@ -1083,6 +1084,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
     toast.loading(_copy("copy.757726036c1c", { defaultValue: "Preparing download..." }), { id: toastId });
     try {
       await downloadMedia(source, imageDownloadName(source, post.id, index));
+      reportPostDownload(post.id);
       toast.success(_copy("copy.efece5dd1933", { defaultValue: "Download started" }), { id: toastId });
     } catch {
       toast.error(_copy("copy.d2bde7afd757", { defaultValue: "Download failed. Please try again." }), { id: toastId });
@@ -1775,6 +1777,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
         <PostMetadata 
           className="!mt-3"
           license={post.license}
+          downloadCount={post.downloads}
           timestamp={post.createdAt || post.timeAgo}
           viewCount={post.views}
           tokenId={post.id}

@@ -1,4 +1,5 @@
 import { apiCall, getAuthToken, DEHUB_API_REQUEST_BASE } from './core';
+import { getAnonViewerId } from '@/lib/anon-view-id';
 
 /** Still-watching summary for one audience. Percentages are 0-100. */
 export interface PostWatchSummary {
@@ -78,6 +79,8 @@ export interface PostStats {
     /** The same likes at badge weight. Missing on older API builds. */
     likesWeighted?: number[];
     tips: number[];
+    /** People who first saved its photo that day. Missing on older API builds. */
+    downloads?: number[];
   };
   /**
    * Impressions and where views came from, per date range. Counted since
@@ -114,6 +117,8 @@ export interface PostStats {
     shares: InOut;
     linkClicks: InOut;
     profileTaps: InOut;
+    /** People who saved its photo, each once. Missing on older API builds. */
+    downloads?: InOut & { people: number };
   };
   followers: { gained: number; viewersWhoFollow: number; viewersNew: number };
   money: { tips: number; tippers: number; ppvBuyers: number; ppvRevenue: number; topSupporters: PostStatsSupporter[] };
@@ -225,4 +230,26 @@ export function reportPostEvent(tokenId: string | number | null | undefined, typ
   const id = Number(tokenId);
   if (!Number.isInteger(id) || id <= 0) return;
   sendPostStatsBeacon('event', { tokenId: id, type });
+}
+
+/**
+ * Someone saved a post's photo. The server counts each person once (signed out:
+ * this browser's anonymous id) and skips the creator's own saves.
+ */
+export function reportPostDownload(tokenId: string | number | null | undefined): void {
+  const id = Number(tokenId);
+  if (!Number.isInteger(id) || id <= 0) return;
+  try {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json', 'x-viewer-id': getAnonViewerId() };
+    const token = getAuthToken();
+    if (token) headers.Authorization = `Bearer ${token}`;
+    void fetch(`${DEHUB_API_REQUEST_BASE}/api/post-stats/download`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ tokenId: id }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    // A lost tally, never the viewer's problem.
+  }
 }

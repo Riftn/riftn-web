@@ -121,3 +121,14 @@ export const SAMPLE_TEXT_POST_STATS: PostStats = {
     daily: { sessions: [360, 220, 110], seconds: [12_600, 7_260, 3_600], finished: [210, 125, 60] },
   },
 };
+
+/** The text example as a photo post that people have saved. */
+export const SAMPLE_PHOTO_POST_STATS: PostStats = {
+  ...SAMPLE_TEXT_POST_STATS,
+  tokenId: 779,
+  postType: 'feed-images',
+  engagement: {
+    ...SAMPLE_TEXT_POST_STATS.engagement,
+    downloads: { people: 1240, signedIn: 910, signedOut: 330 },
+  },
+};

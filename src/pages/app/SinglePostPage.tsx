@@ -394,6 +394,8 @@ function toImagePost(nft: DeHubNFT): ImagePost {
     hasQuiz: nft.hasQuiz,
     spoilerText: nft.spoilerText,
     quotePolicy: nft.quotePolicy,
+    license: nft.license,
+    downloads: nft.downloads,
     visibility: nft.visibility,
     quoteRevoked: nft.quoteRevoked,
     replyPolicy: nft.replyPolicy,
