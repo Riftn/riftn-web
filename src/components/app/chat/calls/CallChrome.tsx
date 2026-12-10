@@ -81,6 +81,7 @@ export function CallStage({
   direct,
   onMessage,
   messageLabel,
+  aside,
   children,
 }: {
   peer: PeerIdentity;
@@ -93,10 +94,12 @@ export function CallStage({
   direct?: boolean;
   onMessage?: () => void;
   messageLabel?: string;
+  /** Beside the call window on computers, over its lower part on phones (a group's chat). */
+  aside?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <div className="call-stage" data-video={video ? 'true' : 'false'} data-live={live ? 'true' : 'false'} data-direct={direct || undefined} data-message={!!onMessage || undefined} role="dialog" aria-modal="true" aria-label={peer.name}>
+    <div className="call-stage" data-video={video ? 'true' : 'false'} data-live={live ? 'true' : 'false'} data-direct={direct || undefined} data-message={!!onMessage || undefined} data-aside={aside ? 'true' : undefined} role="dialog" aria-modal="true" aria-label={peer.name}>
       <div className="call-stage__scrim hidden md:block" />
       <div className="call-stage__win">
         {live && remote ? (
@@ -119,6 +122,7 @@ export function CallStage({
         ) : null}
         {children}
       </div>
+      {aside}
     </div>
   );
 }

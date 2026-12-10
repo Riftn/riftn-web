@@ -54,6 +54,7 @@ import { __resetChannelLeases } from '@/lib/realtime-channel-lease';
 import { PUBLIC_CHAT_CALL_ID, groupCallUid, GROUP_CALL_MAX_PEOPLE, GROUP_CALL_MAX_CAMERAS } from '@/lib/group-call';
 import { toast } from 'sonner';
 import { visualActivity } from '@/lib/visual-activity';
+import { callScreenUid } from '@/lib/calls/screen-share';
 
 const flush = async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); };
 
@@ -100,6 +101,36 @@ describe('group calls', () => {
     expect(result.current.currentCall).toBeNull();
     expect(result.current.callSummary).toMatchObject({ outcome: 'ended', groupName: 'Friends' });
     expect(mocks.update).not.toHaveBeenCalled();
+  });
+
+  it('shows a screen shared into the room on its own, never as a person, and drops it when sharing stops', async () => {
+    const { result } = renderHook(useCall);
+    await act(async () => {
+      void result.current.startGroupCall({ id: GROUP, name: 'Friends' }, [ME, '0xb'], 'video');
+      await flush();
+    });
+    act(() => { mocks.handlers['user-joined']({ uid: 7 }); });
+    const screenUid = callScreenUid('0x00000000000000000000000000000000000000b7');
+    const screenTrack = { play: vi.fn(), stop: vi.fn() };
+    await act(async () => {
+      mocks.handlers['user-joined']({ uid: screenUid });
+      await mocks.handlers['user-published']({ uid: screenUid, videoTrack: screenTrack }, 'video');
+      await flush();
+    });
+    expect(result.current.groupParticipants.map(p => p.uid)).toEqual([7]);
+    expect(result.current.groupScreen).toEqual({ uid: screenUid, wallet: null });
+    // Your own screen coming back into the room is never shown to you.
+    await act(async () => {
+      await mocks.handlers['user-published']({ uid: callScreenUid(ME), videoTrack: { play: vi.fn(), stop: vi.fn() } }, 'video');
+      await flush();
+    });
+    expect(result.current.groupScreen?.uid).toBe(screenUid);
+    act(() => { mocks.handlers['user-unpublished']({ uid: screenUid }, 'video'); });
+    expect(result.current.groupScreen).toBeNull();
+    expect(screenTrack.stop).toHaveBeenCalled();
+    // The screen leaving is not the last person leaving.
+    act(() => { mocks.handlers['user-left']({ uid: screenUid }); });
+    expect(result.current.currentCall).not.toBeNull();
   });
 
   it('stops every ringing phone when nobody answers', async () => {

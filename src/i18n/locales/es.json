@@ -10939,6 +10939,8 @@
     "sharingYourScreen": "Estás compartiendo tu pantalla",
     "peerSharing": "{{name}} está compartiendo",
     "shareScreenFailed": "No se pudo compartir tu pantalla. Inténtalo de nuevo.",
+    "roomChat": "Chat",
+    "screenShare": "Pantalla compartida",
     "townHall": "Asamblea",
     "gridView": "Cuadrícula",
     "unpin": "Desfijar",

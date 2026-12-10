@@ -10943,6 +10943,8 @@
     "sharingYourScreen": "Vous partagez votre écran",
     "peerSharing": "{{name}} partage son écran",
     "shareScreenFailed": "Impossible de partager votre écran. Réessayez.",
+    "roomChat": "Chat",
+    "screenShare": "Partage d'écran",
     "townHall": "Assemblée",
     "gridView": "Grille",
     "unpin": "Désépingler",

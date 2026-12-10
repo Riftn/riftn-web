@@ -10947,6 +10947,8 @@
     "sharingYourScreen": "Ekranını paylaşıyorsun",
     "peerSharing": "{{name}} ekran paylaşıyor",
     "shareScreenFailed": "Ekranın paylaşılamadı. Tekrar dene.",
+    "roomChat": "Sohbet",
+    "screenShare": "Ekran paylaşımı",
     "townHall": "Meclis",
     "gridView": "Izgara",
     "unpin": "Sabitlemeyi kaldır",

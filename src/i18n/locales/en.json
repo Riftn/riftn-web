@@ -10938,6 +10938,8 @@
     "sharingYourScreen": "You're sharing your screen",
     "peerSharing": "{{name}} is sharing",
     "shareScreenFailed": "Couldn't share your screen. Try again.",
+    "roomChat": "Chat",
+    "screenShare": "Screen share",
     "townHall": "Town hall",
     "gridView": "Grid",
     "unpin": "Unpin",

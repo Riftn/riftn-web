@@ -11128,6 +11128,8 @@
     "sharingYourScreen": "Je deelt je scherm",
     "peerSharing": "{{name}} deelt het scherm",
     "shareScreenFailed": "Je scherm delen lukte niet. Probeer het opnieuw.",
+    "roomChat": "Chat",
+    "screenShare": "Scherm delen",
     "townHall": "Zaal",
     "gridView": "Raster",
     "unpin": "Losmaken",
