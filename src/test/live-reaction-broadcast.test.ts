@@ -17,6 +17,7 @@ const mock = vi.hoisted(() => {
 vi.mock('socket.io-client', () => ({ io: () => mock.socket }));
 vi.mock('@/lib/api/dehub/core', () => ({ DEHUB_API_BASE: 'https://example.test', getAuthToken: () => mock.token }));
 import { sendStreamReaction, watchStreamReactions } from '@/lib/api/dehub/stream-presence';
+import { liveLikes } from '@/lib/live/like-count';
 
 describe('live room reaction transport', () => {
   beforeEach(() => { vi.clearAllMocks(); mock.listeners.clear(); mock.socket.connected = true; mock.token = 'viewer-token'; });
@@ -26,7 +27,7 @@ describe('live room reaction transport', () => {
     const a = watchStreamReactions('room-a', receiveA);
     const b = watchStreamReactions('room-b', receiveB);
     sendStreamReaction('room-a', 'love');
-    expect(mock.socket.emit).toHaveBeenCalledWith('stream.reaction', { streamId: 'room-a', reactionType: 'HEART' });
+    expect(mock.socket.emit).toHaveBeenCalledWith('stream.reaction', { streamId: 'room-a', reactionType: 'HEART', taps: 1 });
     expect(receiveA).not.toHaveBeenCalled();
     mock.listeners.get('stream.reaction')!.forEach(fn => fn({ streamId: 'room-a', reactionType: 'HEART', weight: 14, user: { address: '0xABC' } }));
     expect(receiveA).toHaveBeenCalledExactlyOnceWith({ reactionType: 'HEART', weight: 14, address: '0xabc', isOwnReaction: false });
@@ -50,6 +51,27 @@ describe('live room reaction transport', () => {
     expect(mock.socket.emit).not.toHaveBeenCalled();
     sub.leave();
   });
+  it('counts every tap of a quick run and takes the like total from the room', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(Date.now() + 60_000);
+      const subscription = watchStreamReactions('room-c', vi.fn());
+      mock.socket.emit.mockClear();
+      for (let i = 0; i < 4; i++) sendStreamReaction('room-c', 'like');
+      // The first goes at once, the three behind it together when the gap ends.
+      expect(mock.socket.emit).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(400);
+      expect(mock.socket.emit).toHaveBeenLastCalledWith('stream.reaction', { streamId: 'room-c', reactionType: 'LIKE', taps: 3 });
+      mock.listeners.get('stream.reaction')!.forEach(fn => fn({ streamId: 'room-c', reactionType: 'LIKE', likeCount: 1204 }));
+      expect(liveLikes('room-c')).toBe(1204);
+      mock.listeners.get('stream.likes')!.forEach(fn => fn({ streamId: 'room-c', likeCount: 900 }));
+      expect(liveLikes('room-c')).toBe(1204);
+      subscription.leave();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('carries the reactor address so a viewer can drop the echo of their own tap', () => {
     const receive = vi.fn();
     const sub = watchStreamReactions('room-a', receive);
