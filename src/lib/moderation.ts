@@ -1,0 +1,170 @@
+/**
+ * Decentralized Moderation data (riftn.com/moderation and the Home "Moderate"
+ * feed). API: riftn-backend src/decentralized-moderation. Rules live on the
+ * server and come back with the overview, so the page states them exactly.
+ */
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { apiCall, type DeHubNFT } from '@/lib/api/dehub';
+
+const BASE = '/api/decentralized-moderation';
+
+export interface ModerationPerson {
+  address: string;
+  username?: string | null;
+  displayName?: string | null;
+  avatarImageUrl?: string | null;
+}
+
+export type AppealStatus = 'open' | 'passed' | 'failed' | 'void';
+export type AppealChoice = 'unban' | 'keep';
+
+export interface AppealTally {
+  unbanWeight: number;
+  keepWeight: number;
+  unbanVoters: number;
+  keepVoters: number;
+}
+
+export interface BanAppeal {
+  id: string;
+  user: ModerationPerson;
+  statement: string;
+  banReason: string;
+  bannedAt: string | null;
+  status: AppealStatus;
+  openedAt: string;
+  closesAt: string;
+  closedAt: string | null;
+  tally: AppealTally;
+  myVote: AppealChoice | null;
+}
+
+export interface ModerationRules {
+  voteHours: number;
+  quorumVoters: number;
+  retryDays: number;
+  minChars: number;
+  maxChars: number;
+  minBuryingAccounts: number;
+  chatDownvotesToHide: number;
+  chatMuteDays: number;
+}
+
+export interface ModerationOverview {
+  rules: ModerationRules;
+  counts: { posts: number; chat: number; banned: number; openAppeals: number };
+  me: null | {
+    isBanned: boolean;
+    banReason: string | null;
+    bannedAt: string | null;
+    canVote: boolean;
+    weight: number;
+    badgeName: string | null;
+    canAppeal: boolean;
+    nextAppealAt: string | null;
+    appeal: BanAppeal | null;
+  };
+}
+
+export interface HiddenChatLine {
+  id: string;
+  author: ModerationPerson;
+  messageType: string;
+  content: string;
+  downvotes: number;
+  sentAt: string | null;
+  hiddenAt: string | null;
+  mutedUntil: string | null;
+}
+
+export interface BannedAccount extends ModerationPerson {
+  bannedAt: string | null;
+  reason: string;
+  appeal: { id: string; status: AppealStatus; closesAt: string } | null;
+}
+
+interface Paged<T> {
+  status: boolean;
+  result: T[];
+  pagination?: { page: number; limit: number; totalCount: number; totalPages: number; hasMore: boolean };
+}
+
+/** Used when the server is not reachable yet, so the page can still explain itself. */
+export const DEFAULT_RULES: ModerationRules = {
+  voteHours: 72,
+  quorumVoters: 10,
+  retryDays: 30,
+  minChars: 20,
+  maxChars: 1000,
+  minBuryingAccounts: 2,
+  chatDownvotesToHide: 6,
+  chatMuteDays: 7,
+};
+
+export const moderationKeys = {
+  all: ['decentralized-moderation'] as const,
+  overview: (signedIn: boolean) => ['decentralized-moderation', 'overview', signedIn] as const,
+  list: (kind: string) => ['decentralized-moderation', 'list', kind] as const,
+};
+
+export function useModerationOverview(signedIn: boolean) {
+  return useQuery({
+    queryKey: moderationKeys.overview(signedIn),
+    queryFn: async () => (await apiCall<{ result: ModerationOverview }>(BASE)).result,
+    staleTime: 30_000,
+  });
+}
+
+function usePaged<T>(kind: string, path: string, params: Record<string, string> = {}, enabled = true) {
+  return useInfiniteQuery({
+    queryKey: [...moderationKeys.list(kind), params],
+    queryFn: async ({ pageParam = 1 }) => {
+      const res = await apiCall<Paged<T>>(`${BASE}${path}`, { params: { ...params, page: pageParam, limit: 20 } });
+      return { items: res.result ?? [], nextPage: res.pagination?.hasMore ? pageParam + 1 : undefined };
+    },
+    getNextPageParam: (last) => last.nextPage,
+    initialPageParam: 1,
+    staleTime: 30_000,
+    enabled,
+  });
+}
+
+export const useDownvotedPosts = (enabled = true) => usePaged<DeHubNFT>('posts', '/posts', {}, enabled);
+export const useHiddenChatLines = (enabled = true) => usePaged<HiddenChatLine>('chat', '/chat', {}, enabled);
+export const useBannedAccounts = (enabled = true) => usePaged<BannedAccount>('banned', '/banned', {}, enabled);
+export const useAppeals = (status: 'open' | 'closed', enabled = true) =>
+  usePaged<BanAppeal>(`appeals-${status}`, '/appeals', { status }, enabled);
+
+export function useAppealVote() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, choice }: { id: string; choice: AppealChoice | null }) =>
+      (await apiCall<{ result: { id: string; myVote: AppealChoice | null; weight: number; tally: AppealTally } }>(
+        `${BASE}/appeals/${encodeURIComponent(id)}/vote`,
+        { method: 'POST', body: { choice }, requiresAuth: true },
+      )).result,
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: moderationKeys.all });
+    },
+  });
+}
+
+export function useFileAppeal() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (statement: string) =>
+      (await apiCall<{ result: BanAppeal }>(`${BASE}/appeals`, { method: 'POST', body: { statement }, requiresAuth: true })).result,
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: moderationKeys.all });
+    },
+  });
+}
+
+/** Where a person's profile opens. */
+export function moderationProfilePath(p: ModerationPerson): string {
+  return p.username ? `/@${p.username}` : `/app/profile?id=${encodeURIComponent(p.address)}`;
+}
+
+export function personName(p: ModerationPerson): string {
+  return p.displayName || (p.username ? `@${p.username}` : `${p.address.slice(0, 6)}…${p.address.slice(-4)}`);
+}

@@ -184,7 +184,7 @@ const OG_CARD_ROUTES = new Set([
   'connect', 'connect/chatgpt', 'connect/claude', 'communities',
   'stages', 'guide', 'build', 'pricing', 'depin',
   'builder', 'creator', 'editor', 'prompt', 'work',
-  'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates', 'nftmarket', 'tv-app', 'podcasters',
+  'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates', 'nftmarket', 'tv-app', 'podcasters', 'moderation',
   'top-100', 'music', 'tv', 'cinema',
   'glossary', 'bridge', 'agents', 'assistant',
   'creators', 'jobs', 'apk', 'admin-manual',
@@ -1202,6 +1202,7 @@ const SECTION_PAGES = {
 <li><a href="${APP_URL}/prompt">Riftn Prompt</a></li>
 <li><a href="${APP_URL}/music/binary-metal">Binary Metal: Text to Metal Riff</a></li>
 <li><a href="${APP_URL}/podcasters">Bring your podcast to Riftn</a></li>
+<li><a href="${APP_URL}/moderation">Decentralized moderation</a></li>
 <li><a href="${APP_URL}/tv-app">Riftn on your TV</a></li>
 <li><a href="${APP_URL}/raffle">Riftn Prize Draws</a></li>
 <li><a href="${APP_URL}/nftmarket">Riftn NFT Market</a></li>
@@ -1975,6 +1976,23 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
 <p><a href="${APP_URL}/podcasters">Make your free profile</a></p>
 <p><a href="${APP_URL}/affiliate">See your invite stats</a></p>
 <p><a href="${APP_URL}/build">Send us feedback</a></p>`,
+  },
+  // Decentralized moderation: downvoted posts, hidden chat lines, bans and
+  // community ban appeals. Copy mirrors en.json moderationPage.
+  'moderation': {
+    title: "Decentralized moderation: community votes on bans and downvotes | Riftn",
+    description: "See every post the community voted down, every Public Chat line voted out and every banned account with its reason. Banned members can appeal and badge holders vote.",
+    heading: "The community moderates Riftn",
+    bodyHtml: `<p>Everything the community voted down and everyone who is banned, with the reason. Banned members can appeal, and badge holders decide.</p>
+<h2>How it works</h2>
+<ul><li>A post leaves public feeds when more people downvote it than like it and at least 2 accounts downvoted it. Its creator and their followers still see it.</li>
+<li>A Public Chat line that 6 people downvote is hidden, and its author can't post in Public Chat for 7 days.</li>
+<li>A banned member can appeal once at a time. The vote runs for 72 hours.</li>
+<li>Anyone with a badge can vote. Votes count like proposals: Crab counts 1, each badge up adds 1, Megalodon counts 13. Only a badge you hold yourself votes.</li>
+<li>The appeal passes if Unban has more votes and at least 10 people voted. Passing lifts the ban straight away.</li>
+<li>If an appeal doesn't pass, you can appeal again after 30 days.</li>
+<li>Only names, profile pictures and the reason given are shown. Never emails or private details.</li></ul>
+<p><a href="${APP_URL}/moderation">Open the moderation page</a></p>`,
   },
   'top-100': {
     title: 'Top Assets: Live Prices for Stocks, Commodities & Crypto',

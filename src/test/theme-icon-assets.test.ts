@@ -16,7 +16,7 @@ const PAGE_KEYS = [
   'wand', 'paint', 'communities', 'careers', 'features', 'glossary', 'governance',
   'trophy', 'notifications', 'settings', 'stages', 'assistant', 'lock', 'profile',
   'arcade', 'stores', 'bounties', 'events', 'stats', 'ads', 'command',
-  'email', 'accounts', 'usernames', 'tv', 'superpowers', 'dao', 'debates', 'podcasters', 'staking', 'bridge', 'buy', 'nfts', 'nftmarket', 'market', 'wallet',
+  'email', 'accounts', 'usernames', 'tv', 'superpowers', 'dao', 'debates', 'moderation', 'podcasters', 'staking', 'bridge', 'buy', 'nfts', 'nftmarket', 'market', 'wallet',
 ];
 const SUPERPOWER_KEYS = [
   'boost', 'second-wind', 'comment-anchor', 'trend-jacker', 'timeline-bomber',

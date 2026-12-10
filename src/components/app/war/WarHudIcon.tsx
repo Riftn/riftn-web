@@ -1,5 +1,5 @@
 import type React from 'react';
-import { AudioLines, AtSign, Crosshair, Gem, Film, Layers, Mail, Rocket, Star, Wand2, Palette, Clapperboard, Flame, Lamp, Ticket, Tv, type LucideIcon, Zap, Anchor, Armchair, Bomb, Handshake, Hourglass, Shield, Siren, TrendingUp, Waves, Target, MessagesSquare, CandlestickChart, Podcast } from "lucide-react";
+import { AudioLines, AtSign, Crosshair, Gem, Film, Layers, Mail, Rocket, Star, Wand2, Palette, Clapperboard, Flame, Lamp, Ticket, Tv, type LucideIcon, Zap, Anchor, Armchair, Bomb, Handshake, Hourglass, Shield, Siren, TrendingUp, Waves, Target, MessagesSquare, CandlestickChart, Podcast, Gavel } from "lucide-react";
 import BarChart3 from "@/components/ui/cut-icons/stats";
 import CalendarDays from "@/components/ui/cut-icons/events";
 import Coins from "@/components/ui/cut-icons/coins";
@@ -132,7 +132,7 @@ export type ThemeIconKey =
   | 'governance' | 'trophy' | 'notifications' | 'settings' | 'stages'
   | 'assistant' | 'lock' | 'profile' | 'arcade' | 'stores' | 'bounties'
   | 'events' | 'stats' | 'ads' | 'command' | 'email' | 'accounts'
-  | 'usernames' | 'tv' | 'superpowers' | 'boost' | 'dao' | 'debates' | 'podcasters' | 'staking' | 'bridge' | 'buy' | 'nfts' | 'nftmarket' | 'market' | 'wallet'
+  | 'usernames' | 'tv' | 'superpowers' | 'boost' | 'dao' | 'debates' | 'moderation' | 'podcasters' | 'staking' | 'bridge' | 'buy' | 'nfts' | 'nftmarket' | 'market' | 'wallet'
   | 'second-wind' | 'comment-anchor' | 'trend-jacker' | 'timeline-bomber'
   | 'signal-flare' | 'flak-jacket' | 'precision-strike' | 'harpoon'
   | 'team-up' | 'front-row' | 'deep-current';
@@ -203,7 +203,7 @@ const SYSTEM_REFRESHED_KEYS = new Set<ThemeIconKey>([
   'trophy', 'notifications', 'settings', 'stages', 'assistant', 'lock', 'profile',
   'arcade', 'stores', 'bounties', 'events', 'stats', 'ads', 'command',
   'email', 'accounts', 'usernames', 'tv', 'superpowers', 'boost',
-  'dao', 'debates', 'podcasters', 'staking', 'bridge', 'buy', 'nfts', 'nftmarket', 'market', 'wallet',
+  'dao', 'debates', 'moderation', 'podcasters', 'staking', 'bridge', 'buy', 'nfts', 'nftmarket', 'market', 'wallet',
   'second-wind', 'comment-anchor', 'trend-jacker', 'timeline-bomber',
   'signal-flare', 'flak-jacket', 'precision-strike', 'harpoon',
   'team-up', 'front-row', 'deep-current',
@@ -271,6 +271,7 @@ const THEME_KEY_GLYPHS: Record<ThemeIconKey, LucideIcon> = {
   'deep-current': Waves,
   dao: Landmark,
   debates: MessagesSquare,
+  moderation: Gavel,
   podcasters: Podcast,
   staking: Vault,
   bridge: Link2,
@@ -286,7 +287,7 @@ const COLOURFUL_KEYS = new Set<string>([
   'accounts', 'ads', 'arcade', 'assistant', 'audio', 'bookmarks', 'bounties', 'bridge',
   'buy', 'careers', 'command', 'communities', 'dao', 'debates', 'email', 'events',
   'features', 'fractions', 'glossary', 'governance', 'home', 'images', 'live', 'lock',
-  'market', 'messages', 'nftmarket', 'nfts', 'notifications', 'paint', 'pinned', 'podcasters', 'posts', 'profile', 'search',
+  'market', 'messages', 'moderation', 'nftmarket', 'nfts', 'notifications', 'paint', 'pinned', 'podcasters', 'posts', 'profile', 'search',
   'settings', 'stages', 'staking', 'stats', 'stores', 'subscriptions', 'superpowers', 'trophy',
   'tv', 'usernames', 'videos', 'wallet', 'wand',
 ]);
