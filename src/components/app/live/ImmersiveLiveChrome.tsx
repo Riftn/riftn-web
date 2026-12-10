@@ -457,6 +457,7 @@ export function ImmersiveLiveChrome({
             setSeekPreview(ratioFromEvent(e.clientX));
           }}
           data-no-navigate
+          data-on-media
           className="absolute inset-x-0 bottom-[var(--home-swipe-lift)] z-30 flex h-6 cursor-pointer touch-none select-none items-end pb-1 focus-visible:outline focus-visible:outline-1 focus-visible:outline-white/60"
         >
           <div
@@ -466,6 +467,7 @@ export function ImmersiveLiveChrome({
             )}
           >
             <div
+              data-keep-white
               className="absolute inset-y-0 left-0 rounded-full bg-white/85"
               style={{ width: `${shownProgress * 100}%` }}
             />
