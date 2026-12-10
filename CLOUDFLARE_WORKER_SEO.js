@@ -1191,7 +1191,25 @@ const SECTION_PAGES = {
 <h2>How the feed works</h2>
 <p>Explore is the whole network in one place: every public post, in the order it was made, with no ranking layer deciding what you see. Filter it by format, video, shorts, images, audio, text, or by the hashtag a post was filed under, and follow the creators whose work you want in your own home feed.</p>
 <p>Posts can be minted on-chain when they are published, which gives the creator a permanent, portable record of the work and lets it be sold, tipped or collected in tokens. Minting is optional; a post that is not minted is still a normal post. Reactions, comments, reposts and tips all count toward a creator's standing on the network, and that standing is what unlocks badges and their perks.</p>
-<p>You can read all of it signed out. Signing in, with an email, a social account, a passkey or a wallet, gives you a wallet of your own with gas sponsored, so following, reacting and tipping cost nothing to start.</p>`,
+<p>You can read all of it signed out. Signing in, with an email, a social account, a passkey or a wallet, gives you a wallet of your own with gas sponsored, so following, reacting and tipping cost nothing to start.</p>
+<h2>More on Riftn</h2>
+<ul>
+<li><a href="${APP_URL}/chat">Riftn Chat</a></li>
+<li><a href="${APP_URL}/debates">Debates: Pick a Side, Find an Opponent</a></li>
+<li><a href="${APP_URL}/apps">Riftn Apps</a></li>
+<li><a href="${APP_URL}/superpowers">Riftn SuperPowers</a></li>
+<li><a href="${APP_URL}/filters">Filters people made</a></li>
+<li><a href="${APP_URL}/prompt">Riftn Prompt</a></li>
+<li><a href="${APP_URL}/music/binary-metal">Binary Metal: Text to Metal Riff</a></li>
+<li><a href="${APP_URL}/podcasters">Bring your podcast to Riftn</a></li>
+<li><a href="${APP_URL}/tv-app">Riftn on your TV</a></li>
+<li><a href="${APP_URL}/raffle">Riftn Prize Draws</a></li>
+<li><a href="${APP_URL}/nftmarket">Riftn NFT Market</a></li>
+<li><a href="${APP_URL}/accounts">Riftn Account Marketplace</a></li>
+<li><a href="${APP_URL}/dex">Riftn DEX</a></li>
+<li><a href="${APP_URL}/depin">Riftn DePin</a></li>
+<li><a href="${APP_URL}/guide">Riftn Guide</a></li>
+</ul>`,
   },
   videos: {
     title: 'Video Feed: Watch On-Chain Videos on Riftn',
@@ -1449,6 +1467,15 @@ const MARKETING_PAGES = {
 <li><a href="${APP_URL}/arcade/jungle-trail">Jungle Trail</a>, a walk through a procedurally generated rainforest, with no score and no timer.</li>
 <li><a href="${APP_URL}/arcade/street-slayer">Street Slayer</a>, a side-scrolling beat 'em up down a neon-lit street, built for Riftn rather than found.</li>
 <li><a href="${APP_URL}/arcade/trenchstar">Chartopia</a>, a trading floor you can walk, built out of forty live market screens.</li>
+<li><a href="${APP_URL}/arcade/correspondence-chess">Correspondence Chess: Play A Friend At Your Own Pace</a></li>
+<li><a href="${APP_URL}/arcade/okey">Okey 101: Four Seats, Friends Or Bots</a></li>
+<li><a href="${APP_URL}/arcade/chestard">Chestard: Roll, Drop, Clear the Row</a></li>
+<li><a href="${APP_URL}/arcade/gratitude">Gratitude Pen Pals: Take Turns Being Grateful</a></li>
+<li><a href="${APP_URL}/arcade/sillycoin">SillyCoin: Tap To Mine, Send To Friends</a></li>
+<li><a href="${APP_URL}/arcade/playcoins">PlayCoins: Make Your Own Play Coin</a></li>
+<li><a href="${APP_URL}/arcade/streamwich">StreamWich: Stream To Earn Arcade Coins</a></li>
+<li><a href="${APP_URL}/arcade/splurge">Splurge</a></li>
+<li><a href="${APP_URL}/arcade/spend">SPEND!</a></li>
 </ul>`,
   },
   // The mini app store and its developer page. Individual apps are not
@@ -3395,6 +3422,10 @@ function enrichVideoPost(html, record) {
     if (!video.thumbnailUrl && poster) video.thumbnailUrl = decodeFnText(poster);
     if (!video.name && article && article.headline) video.name = article.headline;
     if (!video.description && video.name) video.description = video.name;
+    // Search Console: "Missing field url (in author)" on every video.
+    const authored = nodes.find((n) => n && n !== video && n.author && n.author.url);
+    const authorUrl = authored && authored.author.url;
+    if (authorUrl && video.author && typeof video.author === 'object' && !video.author.url) video.author.url = authorUrl;
     const duration = isoDuration(record && record.videoDuration);
     if (duration) video.duration = duration;
     return data;
@@ -5733,18 +5764,40 @@ export function postSitemapXml(posts, { byNumber = false } = {}) {
     // with a 301, and a sitemap of redirects is read as "page with redirect"
     // rather than indexed.
     const slug = typeof post.slug === 'string' && /^[a-z0-9-]+$/.test(post.slug) ? post.slug : '';
-    rows.push({ id, slug, createdAt: post.createdAt, image: postSitemapImage(post) });
+    rows.push({ id, slug, createdAt: post.createdAt, image: postSitemapImage(post), video: byNumber ? null : postSitemapVideo(post) });
   }
   rows.sort((a, b) => a.id - b.id);
-  const urls = rows.map(({ id, slug, createdAt, image }) => {
+  const urls = rows.map(({ id, slug, createdAt, image, video }) => {
     // Anything not an ISO date is dropped rather than passed through: a
     // malformed lastmod invalidates the whole file for some parsers.
     const day = /^\d{4}-\d{2}-\d{2}/.test(String(createdAt || '')) ? String(createdAt).slice(0, 10) : '';
     const lastmod = day ? `<lastmod>${day}</lastmod>` : '';
     const img = image ? `<image:image><image:loc>${xmlText(image)}</image:loc></image:image>` : '';
-    return `  <url><loc>${APP_URL}/app/post/${byNumber ? id : slug || id}</loc>${lastmod}<changefreq>weekly</changefreq><priority>0.6</priority>${img}</url>`;
+    // A video entry needs a thumbnail, so a video with no picture gets none.
+    const vid = video && image
+      ? `<video:video><video:thumbnail_loc>${xmlText(image)}</video:thumbnail_loc><video:title>${xmlText(video.title)}</video:title><video:description>${xmlText(video.title)}</video:description><video:content_loc>${xmlText(video.url)}</video:content_loc>${video.duration ? `<video:duration>${video.duration}</video:duration>` : ''}${/^\d{4}-\d{2}-\d{2}T/.test(String(createdAt || '')) ? `<video:publication_date>${xmlText(String(createdAt))}</video:publication_date>` : ''}</video:video>`
+      : '';
+    return `  <url><loc>${APP_URL}/app/post/${byNumber ? id : slug || id}</loc>${lastmod}<changefreq>weekly</changefreq><priority>0.6</priority>${img}${vid}</url>`;
   });
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join('\n')}\n</urlset>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n${urls.join('\n')}\n</urlset>`;
+}
+
+/**
+ * The video part of a sitemap row: the file the post page plays, its title
+ * and its length. Search Console counted 0 videos in the sitemap while 1,687
+ * sat unindexed, so the sitemap now says which posts are videos. Null for
+ * anything else, and for rows from before the API sent `video`.
+ */
+function postSitemapVideo(post) {
+  const v = post && post.video;
+  const raw = v && typeof v.url === 'string' ? v.url.trim() : '';
+  // XML has no way to carry control characters, escaped or not.
+  const title = String((v && v.title) || '').replace(/[\u0000-\u001f\u007f\ufffe\uffff]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100);
+  if (!raw || !title) return null;
+  const url = /^https?:\/\//i.test(raw) ? raw : `${CDN_ORIGIN}/${raw.replace(/^\/+/, '')}`;
+  const seconds = Math.round(Number(v.duration));
+  // The format's own bounds: 1 second to 8 hours.
+  return { url, title, duration: seconds >= 1 && seconds <= 28800 ? seconds : 0 };
 }
 
 /**

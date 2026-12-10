@@ -1,0 +1,80 @@
+/* Chartopia online floor + avatar maker. Built on the .ts panel look in connected.css. */
+.olDialog{position:fixed;inset:0;z-index:72;background:#02060aaa;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+.olDialog.open{display:flex}
+.olDialog .tsPanel{width:620px}
+#amDialog .tsPanel{width:880px}
+.olDialog button:has(.tsIcon){display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.olDialog button .tsIcon{width:22px;height:22px;flex:0 0 auto}
+.olLive{display:inline-flex;align-items:center;gap:8px;color:#bfe6cf;font-size:13px}
+.olLive i{width:9px;height:9px;border-radius:50%;background:#2fe88c;box-shadow:0 0 10px #2fe88c99}
+.olLive.off i{background:#6d7787;box-shadow:none}
+.olActions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 6px}
+.olActions button{flex:1 1 160px}
+.ts button.olBig{min-height:52px;font-size:15px}
+.olSection{margin-top:20px}
+.olSection>h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#9eabb8;font-weight:500;margin:0 0 8px}
+.olList{display:grid;gap:8px}
+.olRow{display:flex;align-items:center;gap:12px;border:1px solid #ffffff14;background:#ffffff05;border-radius:12px;padding:10px 12px}
+.olRow .olMain{flex:1;min-width:0}
+.olRow b{display:block;font-weight:500;font-size:15px;color:#eef3f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.olRow small{display:block;color:#93a1ae;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.olCount{font:500 13px 'JetBrains Mono',monospace;color:#cfe3f2;background:#ffffff0a;border-radius:8px;padding:6px 9px;white-space:nowrap}
+.olCount.full{color:#f3a7a7}
+.olEmpty{color:#93a1ae;border:1px dashed #ffffff1f;border-radius:12px;padding:16px;text-align:center;font-size:13px}
+.olTag{font-size:11px;letter-spacing:.06em;border-radius:6px;padding:3px 7px;background:#ffffff0d;color:#bed5c6;margin-left:6px;white-space:nowrap}
+.olTag.me{background:#d5e9dd;color:#14291e}
+.olForm{display:grid;gap:12px;border:1px solid #ffffff14;border-radius:12px;padding:14px;margin-top:12px;background:#ffffff03}
+.olSeg{display:flex;gap:6px}
+.olSeg button{flex:1}
+.ts .olSeg button[aria-pressed=true]{background:#e0e9e4;color:#15221b;border-color:transparent}
+.olCode{display:flex;gap:8px;align-items:center}
+.olCode input{flex:1;text-transform:uppercase;letter-spacing:.2em;font-family:'JetBrains Mono',monospace}
+.olChip{font:600 16px 'JetBrains Mono',monospace;letter-spacing:.22em;background:#0b1118;border:1px solid #ffffff24;border-radius:8px;padding:9px 12px;color:#eef6fb}
+.olEmotes{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.ts .olEmotes button{font-size:24px;min-height:52px;padding:4px;line-height:1}
+.olMe{display:flex;align-items:center;gap:14px;border:1px solid #ffffff14;border-radius:12px;padding:10px 12px;background:#ffffff05}
+.olMe img{width:56px;height:56px;border-radius:12px;background:#0b1118;object-fit:cover;flex:0 0 auto}
+.olMe .olMain{flex:1;min-width:0}
+.olMe b{font-weight:500;font-size:15px;color:#eef3f7}
+.olMe small{display:block;color:#93a1ae;font-size:12px}
+#olPill{position:fixed;left:28px;top:118px;z-index:22;display:none;align-items:center;gap:8px;border:1px solid #2fe88c55;background:#101820e6;color:#d5e9dd;border-radius:10px;padding:8px 12px;font:500 12px 'Chakra Petch',sans-serif;cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#olPill i{width:8px;height:8px;border-radius:50%;background:#2fe88c;box-shadow:0 0 8px #2fe88c}
+#olPill:hover{background:#18232ce6;color:#fff}
+#olPill:focus-visible{outline:2px solid #d5e9dd;outline-offset:3px}
+#olEmoteBar{position:fixed;left:28px;top:160px;z-index:22;display:none;gap:4px;background:#101820d9;border:1px solid #ffffff18;border-radius:10px;padding:4px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#olEmoteBar button{font-size:20px;line-height:1;min-width:40px;min-height:40px;border:0;border-radius:8px;background:transparent;cursor:pointer}
+#olEmoteBar button:hover{background:#ffffff14}
+#olEmoteBar button:focus-visible{outline:2px solid #d5e9dd}
+.tsNavBadge{font:600 10px 'JetBrains Mono',monospace;background:#2fe88c;color:#0d2318;border-radius:9px;padding:1px 6px;margin-left:6px}
+#csOwn{display:block;margin:10px auto 0}
+
+/* avatar maker */
+.amGrid{display:grid;grid-template-columns:300px 1fr;gap:20px;margin-top:6px}
+.amStage{position:relative;border-radius:16px;overflow:hidden;background:radial-gradient(120% 80% at 50% 20%,#24384a,#0b1118 70%);border:1px solid #ffffff18;height:420px;touch-action:none;cursor:grab}
+.amStage canvas{width:100%!important;height:100%!important;display:block}
+.amStage small{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#93a1ae;font-size:11px;pointer-events:none}
+.amOpts{max-height:420px;overflow:auto;overscroll-behavior:contain;padding-right:6px;display:grid;gap:14px;align-content:start}
+.amOpt h4{margin:0 0 7px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:#9eabb8}
+.amChips{display:flex;flex-wrap:wrap;gap:6px}
+.ts .amChips button{min-height:36px;padding:6px 11px;font-size:12px}
+.ts .amChips button[aria-pressed=true]{background:#e0e9e4;color:#15221b;border-color:transparent}
+.ts .amChips button.amSw{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;border:2px solid #ffffff30}
+.ts .amChips button.amSw[aria-pressed=true]{border-color:#eef6fb;box-shadow:0 0 0 3px #2fe88c88}
+.amFoot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.amFoot .grow{flex:1}
+
+@media(max-width:700px){
+  .olDialog{padding:10px;align-items:end}
+  .olDialog .tsPanel{padding:18px 14px}
+  #olPill{left:auto;right:12px;top:calc(14px + env(safe-area-inset-top))}
+  #olEmoteBar{left:auto;right:12px;top:calc(56px + env(safe-area-inset-top));flex-direction:column}
+  #amDialog .tsPanel{padding-top:12px}
+  .amStage{position:sticky;top:-12px;z-index:2;box-shadow:0 10px 24px #0009}
+  .amFoot{position:sticky;bottom:-22px;background:#111820;padding:10px 0 14px;margin-bottom:-8px;z-index:2}
+  #olEmoteBar button{min-width:36px;min-height:36px;font-size:18px}
+  .amGrid{grid-template-columns:1fr;gap:12px}
+  .amStage{height:240px}
+  .amOpts{max-height:none;overflow:visible}
+  .ts .olEmotes button{min-height:46px;font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){.olDialog{backdrop-filter:none}}
