@@ -448,14 +448,20 @@ export default function PostInfoPage() {
                   value={shownRange}
                   onChange={setStatsRange}
                   className="text-xs"
-                  tabs={[
-                    // Reach counts by the hour, so it can say "last 24 hours".
-                    ...(infoTab === 'reach' ? [{ id: '24h' as const, label: t('postStats.range24h', '24 hours') }] : []),
+                  tabs={infoTab === 'reach' ? [
+                    // Reach counts by the hour, so it can say "last 24 hours";
+                    // six ranges there, so short labels keep them on one line.
+                    { id: '24h', label: t('postStats.rangeShort24h', '24h') },
+                    { id: '7', label: t('postStats.rangeShort7', '7d') },
+                    { id: '30', label: t('postStats.rangeShort30', '30d') },
+                    { id: '90', label: t('postStats.rangeShort90', '90d') },
+                    { id: 'all', label: t('postStats.rangeShortAll', 'All') },
+                    { id: 'custom', label: t('postStats.rangeCustom', 'Custom') },
+                  ] : [
                     { id: '7', label: t('postStats.range7', '7 days') },
                     { id: '30', label: t('postStats.range30', '30 days') },
                     { id: '90', label: t('postStats.range90', '90 days') },
                     { id: 'all', label: t('postStats.rangeAll', 'All time') },
-                    ...(infoTab === 'reach' ? [{ id: 'custom' as const, label: t('postStats.rangeCustom', 'Custom') }] : []),
                   ]}
                 />
               ) : null}

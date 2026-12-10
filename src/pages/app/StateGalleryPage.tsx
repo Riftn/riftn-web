@@ -3014,10 +3014,10 @@ function PostInfoTabsGallery() {
           value={tab === 'reach' ? range : rangeForDays(range)}
           onChange={setRange}
           className="text-xs"
-          tabs={[
-            ...(tab === 'reach' ? [{ id: '24h' as const, label: '24 hours' }] : []),
+          tabs={tab === 'reach' ? [
+            { id: '24h', label: '24h' }, { id: '7', label: '7d' }, { id: '30', label: '30d' }, { id: '90', label: '90d' }, { id: 'all', label: 'All' }, { id: 'custom', label: 'Custom' },
+          ] : [
             { id: '7', label: '7 days' }, { id: '30', label: '30 days' }, { id: '90', label: '90 days' }, { id: 'all', label: 'All time' },
-            ...(tab === 'reach' ? [{ id: 'custom' as const, label: 'Custom' }] : []),
           ]}
         />
       ) : null}
