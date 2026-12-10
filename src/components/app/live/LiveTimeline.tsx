@@ -173,6 +173,8 @@ export function LiveTimelineLine({ timeshift, snap, hidden }: { timeshift: LiveT
       tabIndex={0}
       data-live-timeline
       data-no-navigate
+      // Over the picture: System Light must not repaint its white line grey.
+      data-on-media
       aria-label={t('copy.67ae3405bcd4', 'Seek')}
       aria-valuemin={0}
       aria-valuemax={100}
@@ -182,17 +184,18 @@ export function LiveTimelineLine({ timeshift, snap, hidden }: { timeshift: LiveT
       onPointerDown={onPointerDown}
       onClick={(e) => e.stopPropagation()}
       className={cn(
-        // Short hit area: the chat box sits just above it.
-        'absolute inset-x-0 bottom-0 z-30 flex h-3 cursor-pointer touch-none select-none items-end transition-opacity duration-300',
+        // Short hit area: the chat box sits just above it. Lifted clear of
+        // the home bar swipe (--home-swipe-lift, index.css).
+        'absolute inset-x-0 bottom-[var(--home-swipe-lift)] z-30 flex h-3 cursor-pointer touch-none select-none items-end transition-opacity duration-300',
         hidden && 'invisible pointer-events-none opacity-0'
       )}
     >
       <div className={cn('relative w-full transition-[height] duration-150', preview !== null ? 'h-1' : 'h-0.5')}>
         <div className="absolute inset-0 bg-white/20" />
-        <div className="absolute bottom-0 left-0 top-0 bg-white/80" style={{ width: `${ratio * 100}%` }} />
+        <div data-keep-white className="absolute bottom-0 left-0 top-0 bg-white/80" style={{ width: `${ratio * 100}%` }} />
         <div aria-hidden className="absolute right-0 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-red-500" />
         {preview !== null ? (
-          <div aria-hidden className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow" style={{ left: `${ratio * 100}%` }} />
+          <div aria-hidden data-keep-white className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow" style={{ left: `${ratio * 100}%` }} />
         ) : null}
       </div>
     </div>

@@ -426,7 +426,7 @@ export function ImmersiveLiveChrome({
       </div>
 
       {seekable && replayTime && !hidden ? (
-        <span className="pointer-events-none absolute bottom-5 left-4 z-30 text-xs font-semibold tabular-nums text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.8)]">
+        <span className="pointer-events-none absolute bottom-[var(--replay-clock-bottom)] left-4 z-30 text-xs font-semibold tabular-nums text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.8)]">
           {replayTime}
         </span>
       ) : null}
@@ -457,7 +457,8 @@ export function ImmersiveLiveChrome({
             setSeekPreview(ratioFromEvent(e.clientX));
           }}
           data-no-navigate
-          className="absolute inset-x-0 bottom-0 z-30 flex h-6 cursor-pointer touch-none select-none items-end pb-1 focus-visible:outline focus-visible:outline-1 focus-visible:outline-white/60"
+          data-on-media
+          className="absolute inset-x-0 bottom-[var(--home-swipe-lift)] z-30 flex h-6 cursor-pointer touch-none select-none items-end pb-1 focus-visible:outline focus-visible:outline-1 focus-visible:outline-white/60"
         >
           <div
             className={cn(
@@ -466,6 +467,7 @@ export function ImmersiveLiveChrome({
             )}
           >
             <div
+              data-keep-white
               className="absolute inset-y-0 left-0 rounded-full bg-white/85"
               style={{ width: `${shownProgress * 100}%` }}
             />

@@ -2686,8 +2686,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           className={cn(
             'absolute inset-x-3 bottom-0 z-20 flex max-h-[45%] flex-col justify-end transition-opacity duration-300',
             keyboardOpen ? 'pb-2' : streamEnded && replayClock
-              ? 'pb-[calc(max(0.75rem,env(safe-area-inset-bottom))+1.25rem)]'
-              : 'pb-[max(0.75rem,env(safe-area-inset-bottom))]',
+              ? 'pb-[var(--replay-room-pb)]'
+              : 'pb-[var(--live-room-pb)]',
             chromeHidden && !(clearedChat && rotation !== 'css') && 'invisible pointer-events-none opacity-0',
             chromeHidden && clearedChat && rotation !== 'css' && 'z-[45] right-16'
           )}

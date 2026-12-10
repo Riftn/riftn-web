@@ -154,6 +154,7 @@ import { AltTextButton } from '@/features/post/components/AltTextEditor';
 import type { PollData } from '@/features/post/types';
 import { LiveClearedLayer } from '@/components/app/live/LiveClearedLayer';
 import { ImmersiveLiveChrome } from '@/components/app/live/ImmersiveLiveChrome';
+import type { LiveTimeshift } from '@/components/app/live/LiveTimeline';
 import { LivePostChat } from '@/components/app/cards/LivePostChat';
 import { LiveViewerActionsProvider } from '@/components/app/live/live-viewer-actions';
 import { RewardsSheet } from '@/components/app/live/points/RewardsSheet';
@@ -3606,6 +3607,13 @@ const GALLERY_COMMUNITY = {
 const noop = () => {};
 
 const GALLERY_STREAM_ID = 'gallery-live-stream';
+// A live 50 s behind, so the timeline along the foot of the picture shows.
+const GALLERY_TIMESHIFT: LiveTimeshift = {
+  snapshot: () => ({ behind: 50, ratio: 0.72, windowSec: 180, paused: false }),
+  seek: noop,
+  goLive: noop,
+  togglePlay: noop,
+};
 const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
 const GALLERY_AUDIENCE: LiveAudience = {
   host: { address: '0x00000000000000000000000000000000000000a1', username: 'marco_v', displayName: 'Marco', startedAt: minutesAgo(24) },
@@ -3976,6 +3984,7 @@ function LiveViewerGallery() {
             hidden={false}
             streamId={GALLERY_STREAM_ID}
             onMinimise={noop}
+            timeshift={GALLERY_TIMESHIFT}
           />
         </div>
         <div
