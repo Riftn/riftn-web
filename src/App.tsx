@@ -400,6 +400,11 @@ function BuildRedirect() {
   return <Navigate to={`/build${search}${hash}`} replace />;
 }
 
+function FeedBuilderRedirect() {
+  const { search, hash } = useLocation();
+  return <Navigate to={`/feedbuilder${search}${hash}`} replace />;
+}
+
 function LegacyBuilderRedirect() {
   const { pathname, search, hash } = useLocation();
   return <Navigate to={`${pathname.replace('/app/builder', '/builder')}${search}${hash}`} replace />;
@@ -775,7 +780,11 @@ function AppContent() {
           <Route path="/creator/maboroshi" element={<Suspense fallback={<PageLoader />}><MaboroshiPage /></Suspense>} />
           <Route path="/creator/flow/:id" element={<Suspense fallback={<PageLoader />}><CreatorFlowPublicPage /></Suspense>} />
           {/* /r/:code renders in the top-level Routes (outside WalletProviders) — see App below */}
-          <Route path="/prompt" element={<Suspense fallback={<PageLoader />}><PromptLanding /></Suspense>} />
+          <Route path="/feedbuilder" element={<Suspense fallback={<PageLoader />}><PromptLanding /></Suspense>} />
+          {/* The Feed Builder's old address; the edge 301s it too. */}
+          <Route path="/prompt" element={<FeedBuilderRedirect />} />
+          <Route path="/app/prompt" element={<FeedBuilderRedirect />} />
+          <Route path="/app/feedbuilder" element={<FeedBuilderRedirect />} />
           <Route path="/premium" element={<Suspense fallback={<PageLoader />}><PremiumPage /></Suspense>} />
           <Route path="/pricing" element={<Suspense fallback={<PageLoader />}><PricingPage /></Suspense>} />
           {/* Where the Android app sends a buyer to pay (?plan=, plus Play's

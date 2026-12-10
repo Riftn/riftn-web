@@ -56,9 +56,9 @@
     "h1": "Riftn Extra",
     "body": "<ul>\n<li>Videolar ve görseller için daha yüksek yükleme sınırları.</li>\n<li>Creator Studio’da öncelikli yapay zekâ kredileri ve daha kısa kuyruklar.</li>\n<li>Ek yer imi klasörleri, kayıtlı promptlar ve profil özelleştirme.</li>\n<li>Özel çıkışlar, rozetler ve topluluk etkinlikleri.</li>\n</ul>\n<p>Riftn Extra aylık faturalandırılır ve ağın tamamında geçerlidir: sosyal, video, müzik ve TV. Bunun yerine Creator Studio planlarını arıyorsanız <a href=\"https://riftn.com/pricing\">fiyatlandırmaya</a> bakın.</p>"
   },
-  "/prompt": {
-    "h1": "Riftn Prompt",
-    "body": "<p>Riftn Prompt ile görmek istediklerinizi (konular, içerik üreticileri, ruh halleri, zincirler) yazarsınız ve ana akışınız gerçek zamanlı olarak yeniden şekillenir. Promptlarınızı sekme olarak kaydedin, aralarında geçiş yapın ve ilgi alanlarınız değiştikçe onları iyileştirin. Opak algoritmalar yok, etkileşim tuzakları yok.</p>"
+  "/feedbuilder": {
+    "h1": "Riftn Feed Builder",
+    "body": "<p>Riftn Feed Builder ile görmek istediklerinizi (konular, içerik üreticileri, ruh halleri, zincirler) yazarsınız ve ana akışınız gerçek zamanlı olarak yeniden şekillenir. Promptlarınızı sekme olarak kaydedin, aralarında geçiş yapın ve ilgi alanlarınız değiştikçe onları iyileştirin. Opak algoritmalar yok, etkileşim tuzakları yok.</p>"
   },
   "/stages": {
     "h1": "Riftn Stages",

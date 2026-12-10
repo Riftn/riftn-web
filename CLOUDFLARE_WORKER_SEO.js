@@ -183,7 +183,7 @@ const OG_CARD_ROUTES = new Set([
   'guides/best-decentralized-streaming-apps',
   'connect', 'connect/chatgpt', 'connect/claude', 'communities',
   'stages', 'guide', 'build', 'pricing', 'depin',
-  'builder', 'creator', 'editor', 'prompt', 'work',
+  'builder', 'creator', 'editor', 'feedbuilder', 'work',
   'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates', 'nftmarket', 'tv-app', 'podcasters', 'moderation',
   'top-100', 'music', 'tv', 'cinema',
   'glossary', 'bridge', 'agents', 'assistant',
@@ -1199,7 +1199,7 @@ const SECTION_PAGES = {
 <li><a href="${APP_URL}/apps">Riftn Apps</a></li>
 <li><a href="${APP_URL}/superpowers">Riftn SuperPowers</a></li>
 <li><a href="${APP_URL}/filters">Filters people made</a></li>
-<li><a href="${APP_URL}/prompt">Riftn Prompt</a></li>
+<li><a href="${APP_URL}/feedbuilder">Riftn Feed Builder</a></li>
 <li><a href="${APP_URL}/music/binary-metal">Binary Metal: Text to Metal Riff</a></li>
 <li><a href="${APP_URL}/podcasters">Bring your podcast to Riftn</a></li>
 <li><a href="${APP_URL}/moderation">Decentralized moderation</a></li>
@@ -1793,7 +1793,7 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
   // UA variants match. They did not before: /music billed itself as "Riftn Music
   // — Web3 Songs & Radio" to crawlers and "Music — Listen & Discover on Riftn"
   // to people, and /jobs, /bridge, /glossary and /top-100 diverged the same way.
-  // /creator, /prompt, /affiliate and /premium have no SEOHead of their own yet,
+  // /creator, /feedbuilder, /affiliate and /premium have no SEOHead of their own yet,
   // so those four keep the fn's wording until the pages grow one.
   'build': {
     title: 'Build Riftn by talking to it | Riftn',
@@ -1832,11 +1832,11 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
 <li>Export to 1080p and publish in one click.</li>
 </ul>`,
   },
-  'prompt': {
-    title: 'Riftn Prompt: Personalize Your Feed',
-    description: 'Tell Riftn what you want to see and shape a feed that actually matches your taste. Prompt-powered personalization for Web3 social.',
-    heading: 'Riftn Prompt',
-    bodyHtml: `<p>Riftn Prompt lets you type what you want to see, topics, creators, moods, chains, and reshapes the home feed in real time. Save prompts as tabs, switch between them, and refine as your interests change. No opaque algorithm, no engagement traps.</p>`,
+  'feedbuilder': {
+    title: 'Riftn Feed Builder: Personalize Your Feed',
+    description: 'Tell Riftn what you want to see and build a feed that actually matches your taste. Personalization for Web3 social, in your own words.',
+    heading: 'Riftn Feed Builder',
+    bodyHtml: `<p>Riftn Feed Builder lets you type what you want to see, topics, creators, moods, chains, and reshapes the home feed in real time. Save prompts as tabs, switch between them, and refine as your interests change. No opaque algorithm, no engagement traps.</p>`,
   },
   'work': {
     title: 'Bounties: Post & Hunt Paid Tasks | Riftn',
@@ -5520,7 +5520,7 @@ export function appHref(url) {
 // Static marketing/app routes that need per-route OG meta (bots only).
 // Kept in sync with the STATIC_ROUTES map inside supabase/functions/ssr-seo.
 const SSR_STATIC_ROUTES = new Set([
-  'build', 'pricing', 'depin', 'creator', 'editor', 'prompt', 'work',
+  'build', 'pricing', 'depin', 'creator', 'editor', 'feedbuilder', 'work',
   'affiliate', 'premium', 'governance', 'leaderboard', 'top-100', 'dao',
   'music', 'radio', 'tv', 'bridge', 'agents',
   'assistant', 'creators', 'jobs',
@@ -7871,6 +7871,12 @@ async function handleRequest(request, env, ctx) {
   // the same request. App.tsx BuildRedirect does the same in the SPA.
   if (/^\/(?:app\/)?(?:features|requests)$|^\/app\/build$/i.test(trimmedPath)) {
     return redirect301(`${APP_URL}/build${url.search}`);
+  }
+
+  // The Feed Builder lived at /prompt. Old links 301 to /feedbuilder with their
+  // query intact. App.tsx FeedBuilderRedirect does the same in the SPA.
+  if (/^\/(?:app\/)?prompt$|^\/app\/feedbuilder$/i.test(trimmedPath)) {
+    return redirect301(`${APP_URL}/feedbuilder${url.search}`);
   }
 
   // The Requests board shared its cards as /app/post/<request id>, which no

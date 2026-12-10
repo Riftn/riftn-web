@@ -52,7 +52,7 @@ export const APP_PAGE_PATHS: readonly string[] = [
   '/app/ads',
   '/tv',
   '/apps',
-  '/prompt',
+  '/feedbuilder',
   '/converter',
   '/migrate-youtube',
   '/app/glossary',

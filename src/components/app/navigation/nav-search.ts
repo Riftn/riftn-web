@@ -287,7 +287,6 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   Home: ['feed', 'timeline', 'latest', 'for you', 'following', 'posts', 'front page', 'news feed', 'start'],
   Profile: ['my profile', 'my account', 'me', 'my page', 'my posts', 'my videos', 'avatar', 'bio', 'banner', 'followers', 'following', 'edit profile'],
   Explore: ['search', 'discover', 'find', 'browse', 'look up', 'trending', 'popular', 'viral', 'hashtags', 'tags', 'people', 'users', 'creators', 'topics'],
-  Prompt: ['ai', 'generate', 'make', 'ai image', 'ai video', 'image generator', 'picture', 'text to image', 'art', 'ai art', 'imagine', 'create with ai', 'credits'],
   Editor: ['edit', 'video editor', 'edit video', 'video editing', 'trim', 'cut', 'timeline', 'captions', 'subtitles', 'effects', 'clips', 'montage', 'export'],
   Creator: ['create', 'creator studio', 'studio', 'tools', 'ai tools', 'generate', 'image', 'video', 'audio', 'music', 'voiceover', 'thumbnail', 'design', '3d'],
   // Nobody types "converter" looking for this — they type the platform
@@ -427,7 +426,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
  * shorthands that every keyboard types in English anyway.
  */
 export const NAV_FIND_WORDS: Record<string, string> = {
-  Home: 'home', Profile: 'profile', Explore: 'explore', Prompt: 'prompt', Editor: 'editor',
+  Home: 'home', Profile: 'profile', Explore: 'explore', Editor: 'editor',
   Creator: 'creator', Converter: 'converter', Migrate: 'migrate', Notifications: 'notifications',
   Messages: 'messages', Friends: 'profile', Communities: 'communities', Assistant: 'assistant', Settings: 'settings',
   Leaderboard: 'leaderboard', Bookmarks: 'bookmarks', Command: 'command', Wallet: 'wallet',
