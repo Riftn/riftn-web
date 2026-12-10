@@ -25720,5 +25720,14 @@
     "create": "Kazanılan NFT oluştur",
     "kind": "Kazanılan NFT",
     "kindHint": "Grubuna katılan, bir gönderiyi beğenen ya da bir ürün alan herkese ücretsiz"
+  },
+  "mutedPosts": {
+    "title": "Sessize alınan hesaplar",
+    "hint": "Sessize aldığın kişilerin gönderileri akışlarında görünmez. Onlara asla bildirilmez. Birini profilindeki veya bir gönderideki ⋯ ile sessize al.",
+    "empty": "Kimseyi sessize almadın.",
+    "unmute": "Sesi aç",
+    "unmuted": "{{name}} sessizden çıkarıldı",
+    "failed": "Ses açılamadı. Tekrar dene.",
+    "alertsLink": "Sessize alınan bildirimler Bildirimler bölümünde."
   }
 }
