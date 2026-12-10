@@ -126,6 +126,8 @@ token never enters the frame.
   A solo run rolls its own. `?tod=<hour>` overrides it.
 - The first-person sleeve is ranger green instead of coyote: a tan forearm over
   a sand street read as a plank of wood.
+- Night matches are exposed a stop darker and the moonlight is cooler, so a
+  night street reads as night instead of a blue-tinted afternoon.
 - A match opens on an intro card: letterbox bars, the listing name set wide,
   the mode above it and the time of day below. Solo runs play it at start,
   online rooms when the match starts.
