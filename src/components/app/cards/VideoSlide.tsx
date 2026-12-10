@@ -634,6 +634,7 @@ const VideoSlideBody = memo(function VideoSlideBody({
   // with a dot, which swells into a glass lens while a finger is on it. The
   // lens shows the line under it enlarged, the way the app's drag toggles do.
   const fraction = Math.min(1, Math.max(0, progress));
+  const clipDuration = Number.isFinite(videoRef.current?.duration) ? videoRef.current?.duration ?? 0 : 0;
   const lensUp = isSeeking || seekPressed;
   const slotScrubber = (
     <div
@@ -672,6 +673,16 @@ const VideoSlideBody = memo(function VideoSlideBody({
         visible={isSeeking}
         armed={isActive}
       />
+      {/* Where the clip is and how long it runs. The lens shows the exact
+          time while dragging, so this steps aside then. */}
+      {!lensUp && clipDuration > 0 && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-0 bottom-1/2 mb-2 text-[11px] font-semibold tabular-nums text-white/85 [text-shadow:0_1px_3px_rgba(0,0,0,0.6)]"
+        >
+          {formatDuration(Math.floor(fraction * clipDuration))} / {formatDuration(Math.floor(clipDuration))}
+        </span>
+      )}
       {isSeeking && !short.storyboard && !!videoRef.current?.duration && (
         <span
           aria-hidden="true"
