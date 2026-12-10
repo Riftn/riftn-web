@@ -18,7 +18,7 @@ import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { CopyGate, SkeletonAppear, placeholderSince } from './CopyGate';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { RetainedPostActivityContext } from '@/lib/retained-post-surface';
-import HomePage from '@/pages/app/HomePage';
+import { HomePage } from '@/lib/home-page-code';
 import { pauseMediaIn, pauseOffDocumentMediaIn, resumeMedia } from '@/lib/pause-media-in';
 import { handoffVideoFor } from '@/lib/video-handoff';
 import { isOwnHandlePath } from '@/lib/own-profile-path';
