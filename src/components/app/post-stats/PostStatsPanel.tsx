@@ -17,6 +17,7 @@ import { EarningsDashboard } from './EarningsDashboard';
 import { AreaChart, ChartLegend, SplitBar, StatTile, StatsSection, VsUsual, fmt, fmtDuration } from './stats-parts';
 import { ReachSources } from './ReachSources';
 import { rangeForDays, type StatsRange } from './range';
+import { asReaction, reactionMeta } from '@/lib/reactions';
 
 const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 const DAY_DEFAULTS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -135,7 +136,10 @@ function AtAGlance({ data, views, post }: { data: PostStats; views?: number; pos
   const { t, i18n } = useTranslation();
   const { reach, engagement, followers, money, usual } = data;
   const reactors = engagement.likers ?? engagement.likes;
-  const rate = reach.people > 0 ? ((reactors + engagement.comments) / reach.people) * 100 : 0;
+  // Every action counts: reactions, comments, saves, reposts, quotes, shares.
+  const actions = reactors + engagement.comments + (engagement.saves || 0) + (engagement.reposts || 0) + (engagement.quotes || 0)
+    + (engagement.shares ? engagement.shares.signedIn + engagement.shares.signedOut : 0);
+  const rate = reach.people > 0 ? (actions / reach.people) * 100 : 0;
   const earned = (money.tips || 0) + (money.ppvRevenue || 0);
   return (
     <StatsSection title={t('postStats.atAGlance', 'At a glance')}>
@@ -158,7 +162,7 @@ function AtAGlance({ data, views, post }: { data: PostStats; views?: number; pos
           value={fmt(reactors)}
           sub={engagement.likers != null ? t('postStats.weightedLikes', { defaultValue: '{{n}} weighted likes', n: fmt(engagement.likes) }) : undefined}
         />
-        <StatTile label={t('postStats.engagementRate', 'Engagement rate')} value={`${rate >= 10 ? Math.round(rate) : rate.toFixed(1)}%`} sub={t('postStats.engagementRateSub', 'reactions + comments ÷ reach')} />
+        <StatTile label={t('postStats.engagementRate', 'Engagement rate')} value={`${rate >= 10 ? Math.round(rate) : rate.toFixed(1)}%`} sub={t('postStats.engagementRateSub', 'likes, comments, saves, reposts, shares ÷ reach')} />
         <StatTile label={t('postStats.newFollowers', 'New followers')} value={`+${fmt(followers.gained)}`} sub={t('postStats.afterWatching', 'followed after seeing it')} />
         <StatTile label={t('postInfo.comments')} value={fmt(engagement.comments)} sub={<VsUsual value={engagement.comments} usual={usual?.comments} />} />
         <StatTile className="col-span-2" label={t('postStats.totalEarned', 'Total earned')} value={<TokenAmount amount={earned.toLocaleString()} coinClassName="h-4 w-4" />} sub={t('postStats.totalEarnedSub', 'tips + pay-per-view')} />
@@ -326,7 +330,7 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
       <>
       <StatsSection title={t('postStats.engagement', 'Engagement')}>
         <div className="grid grid-cols-3 gap-2">
-          <StatTile
+          <StatTile icon={<span aria-hidden className="text-sm leading-none">👍</span>}
             label={t('postInfo.likes')}
             value={fmt(engagement.likes)}
             sub={likers != null ? (
@@ -336,29 +340,36 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
               </span>
             ) : <VsUsual value={engagement.likes} usual={usual?.likes} />}
           />
-          <StatTile label={t('postInfo.comments')} value={fmt(engagement.comments)} sub={<VsUsual value={engagement.comments} usual={usual?.comments} />} />
-          <StatTile label={t('postStats.saves', 'Saves')} value={fmt(engagement.saves)} sub={<VsUsual value={engagement.saves} usual={usual?.saves} />} />
-          <StatTile label={t('postStats.reposts', 'Reposts')} value={fmt(engagement.reposts)} sub={<VsUsual value={engagement.reposts} usual={usual?.reposts} />} />
-          <StatTile label={t('postStats.quotes', 'Quotes')} value={fmt(engagement.quotes)} />
-          <StatTile label={t('postInfo.dislikes')} value={fmt(engagement.dislikes)} />
+          <StatTile icon={<span aria-hidden className="text-sm leading-none">💬</span>} label={t('postInfo.comments')} value={fmt(engagement.comments)} sub={<VsUsual value={engagement.comments} usual={usual?.comments} />} />
+          <StatTile icon={<span aria-hidden className="text-sm leading-none">🔖</span>} label={t('postStats.saves', 'Saves')} value={fmt(engagement.saves)} sub={<VsUsual value={engagement.saves} usual={usual?.saves} />} />
+          <StatTile icon={<span aria-hidden className="text-sm leading-none">🔁</span>} label={t('postStats.reposts', 'Reposts')} value={fmt(engagement.reposts)} sub={<VsUsual value={engagement.reposts} usual={usual?.reposts} />} />
+          <StatTile icon={<span aria-hidden className="text-sm leading-none">💭</span>} label={t('postStats.quotes', 'Quotes')} value={fmt(engagement.quotes)} />
+          <StatTile icon={<span aria-hidden className="text-sm leading-none">👎</span>} label={t('postInfo.dislikes')} value={fmt(engagement.dislikes)} />
           {likeBoost + viewBoost > 0 ? (
-            <StatTile
+            <StatTile icon={<span aria-hidden className="text-sm leading-none">⚡</span>}
               className="col-span-3"
               label={t('postStats.badgeBoost', 'Badge boost')}
               value={t('postStats.badgeBoostValue', { defaultValue: '+{{likes}} likes · +{{views}} views', likes: fmt(likeBoost), views: fmt(viewBoost) })}
               sub={t('postStats.badgeBoostSub', 'extra weight from viewers and likers with badges')}
             />
           ) : null}
-          <StatTile className="col-span-3" label={t('postInfo.likeRatio')} value={`${engagement.likes + engagement.dislikes > 0 ? Math.round((engagement.likes / (engagement.likes + engagement.dislikes)) * 100) : 100}%`} />
-          <StatTile className="col-span-3" label={t('postStats.shares', 'Shares')} value={fmt(engagement.shares.signedIn + engagement.shares.signedOut)} sub={inOut(engagement.shares)} />
-          <StatTile className="col-span-3" label={t('postStats.linkClicks', 'Link clicks')} value={fmt(engagement.linkClicks.signedIn + engagement.linkClicks.signedOut)} sub={inOut(engagement.linkClicks)} />
-          <StatTile className="col-span-3" label={t('postStats.profileTaps', 'Taps to your profile')} value={fmt(engagement.profileTaps.signedIn + engagement.profileTaps.signedOut)} sub={inOut(engagement.profileTaps)} />
+          <StatTile icon={<span aria-hidden className="text-sm leading-none">❤️</span>} className="col-span-3" label={t('postInfo.likeRatio')} value={`${engagement.likes + engagement.dislikes > 0 ? Math.round((engagement.likes / (engagement.likes + engagement.dislikes)) * 100) : 100}%`} />
+          <StatTile icon={<span aria-hidden className="text-sm leading-none">📤</span>} className="col-span-3" label={t('postStats.shares', 'Shares')} value={fmt(engagement.shares.signedIn + engagement.shares.signedOut)} sub={inOut(engagement.shares)} />
+          <StatTile icon={<span aria-hidden className="text-sm leading-none">🔗</span>} className="col-span-3" label={t('postStats.linkClicks', 'Link clicks')} value={fmt(engagement.linkClicks.signedIn + engagement.linkClicks.signedOut)} sub={inOut(engagement.linkClicks)} />
+          <StatTile icon={<span aria-hidden className="text-sm leading-none">👤</span>} className="col-span-3" label={t('postStats.profileTaps', 'Taps to your profile')} value={fmt(engagement.profileTaps.signedIn + engagement.profileTaps.signedOut)} sub={inOut(engagement.profileTaps)} />
         </div>
         {Object.keys(engagement.reactions || {}).length ? (
           <div className="flex flex-wrap gap-2 mt-3">
-            {Object.entries(engagement.reactions).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([k, n]) => (
-              <span key={k} className="text-xs px-2.5 py-1 rounded-full bg-white/10 text-white tabular-nums">{k} {fmt(n)}</span>
-            ))}
+            {Object.entries(engagement.reactions).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([k, n]) => {
+              const r = asReaction(k);
+              const meta = r ? reactionMeta(r) : null;
+              return (
+                <span key={k} title={meta?.label ?? k} className="text-xs px-2.5 py-1 rounded-full bg-white/10 text-white tabular-nums inline-flex items-center gap-1.5">
+                  {meta ? <span aria-label={meta.label} className="text-sm leading-none">{meta.emoji}</span> : k}
+                  {fmt(n)}
+                </span>
+              );
+            })}
           </div>
         ) : null}
       </StatsSection>
