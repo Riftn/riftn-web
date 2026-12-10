@@ -103,7 +103,7 @@ import {
 } from '@/lib/live-ingest';
 import type { WhepState, WhepSubscription } from '@/lib/livepeer/whep';
 import { nativeLiveEdge, watchLiveProgress } from '@/lib/live/stall-watchdog';
-import { keepLightCopy, lightChoice, lightCopyUrlFor, onLightChoice, onWeakConnection, setLightChoice, stallCounter, waitForLightCopy } from '@/lib/live/light-copy';
+import { keepLightCopy, lightChoice, lightCopyUrlFor, onLightChoice, setLightChoice, waitForLightCopy } from '@/lib/live/light-copy';
 import { NO_RELAY_CANDIDATE, firstWhepRoute, forgetWhepRouteBlocked, forgetWhepSilent, hasRealPicture, rememberWhepRouteBlocked, rememberWhepSilent, whepRecentlySilent, whepRouteBlocked, type WhepRoute } from '@/lib/live/whep-memory';
 import { behindForRatio, liveEdgeSnap, timeForBehind, timelineSnap, type TimeshiftSnap } from '@/lib/live/timeshift';
 import { LiveTimelineBar, type LiveTimeshift } from '@/components/app/live/LiveTimeline';
@@ -434,8 +434,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   /*
    * The light copy (about 480p, 1 Mbps) for weak connections. The full
    * stream keeps playing while the server starts it; the player swaps over
-   * once its playlist answers (lib/live/light-copy). Wanted on mobile data or
-   * Data Saver, after two stalls in 30 seconds, or when the viewer picks it.
+   * once its playlist answers (lib/live/light-copy). Only when the viewer
+   * turns it on; it never switches itself on.
    */
   const lightUrl = useMemo(
     () => (!bigEvent && whepSource?.provider === 'mediamtx' ? lightCopyUrlFor(urlsToTry[0]) : undefined),
@@ -443,9 +443,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   );
   const [lightPick, setLightPick] = useState(lightChoice);
   useEffect(() => onLightChoice(setLightPick), []);
-  const [weakConnection] = useState(onWeakConnection);
-  const [stalledOut, setStalledOut] = useState(false);
-  const wantLight = !!lightUrl && (lightPick === 'light' || (lightPick === 'auto' && (weakConnection || stalledOut)));
+  const wantLight = !!lightUrl && lightPick === 'light';
   const [lightOn, setLightOn] = useState(false);
   const lightOnRef = useRef(lightOn);
   lightOnRef.current = lightOn;
@@ -1190,29 +1188,6 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   }, [wantLight, lightUrl, streamEnded, lightOn, stream.id]);
   // The server runs the copy only while someone keeps asking for it.
   useEffect(() => (lightOn && lightUrl ? keepLightCopy(lightUrl) : undefined), [lightOn, lightUrl]);
-  // Two stops to buffer within 30 seconds: this connection cannot carry the
-  // full stream, so the light copy is asked for.
-  const stallsRef = useRef(stallCounter());
-  useEffect(() => {
-    if (streamEnded || lightOn || stalledOut || lightPick !== 'auto' || !lightUrl) return;
-    const video = videoRef.current;
-    if (!video) return;
-    let played = false;
-    const onPlaying = () => { played = true; };
-    const onWaiting = () => {
-      if (!played || video.seeking || timeshiftRef.current.active || !playbackRequestedRef.current) return;
-      if (stallsRef.current.note()) {
-        logger.info('Live keeps stalling, asking for the light copy', { streamId: stream.id });
-        setStalledOut(true);
-      }
-    };
-    video.addEventListener('playing', onPlaying);
-    video.addEventListener('waiting', onWaiting);
-    return () => {
-      video.removeEventListener('playing', onPlaying);
-      video.removeEventListener('waiting', onWaiting);
-    };
-  }, [streamEnded, lightOn, stalledOut, lightPick, lightUrl, transport, stream.id]);
 
   useEffect(() => {
     if (transport !== 'hls') return;
