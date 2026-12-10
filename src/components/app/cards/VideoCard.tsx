@@ -3693,6 +3693,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
         <div data-video-metadata className="mb-3">
           <PostMetadata 
             className="!mt-3"
+            license={video.license}
             timestamp={video.createdAt || video.uploadedAgo}
             viewCount={video.views?.replace(' views', '') || '0'}
             tokenId={video.id}
@@ -4057,6 +4058,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
             currentContentRating={video.contentRating}
             currentSpoilerText={video.spoilerText}
             currentQuotePolicy={video.quotePolicy}
+            currentLicense={video.license}
             currentReplyPolicy={video.replyPolicy}
             currentVisibility={(video as any).justMe ? 'self' : (video as any).visibility}
             currentForKids={video.forKids}

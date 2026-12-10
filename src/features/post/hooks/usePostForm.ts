@@ -67,6 +67,7 @@ import type { FilterSettings, CropSettings } from '../types/filters';
 import type { Draft } from '../components/DraftsSheet';
 import type { TextPost, ImagePost, VideoItem } from '@/types/feed.types';
 import type { DeHubNFT, PostVisibility, QuotePolicy, ReplyPolicy } from '@/lib/api/dehub/types';
+import { getDefaultLicense, type PostLicense } from '@/lib/post-license';
 import type { PostChainId } from '@/components/app/ChainSelector';
 import { normalizeCategoryList } from '@/lib/category-names';
 import { trackFirstPost } from '@/lib/analytics';
@@ -413,6 +414,10 @@ export function usePostForm(
   const [quotePolicy, setQuotePolicy] = useState<QuotePolicy>('public');
   // Who may reply. Anyone, unless the creator narrows it.
   const [replyPolicy, setReplyPolicy] = useState<ReplyPolicy>('public');
+  // How others may reuse it. null follows the account's default license
+  // (Settings > Privacy), read fresh so a change there reaches an open composer.
+  const [licenseChoice, setLicense] = useState<PostLicense | null>(null);
+  const license: PostLicense = licenseChoice ?? getDefaultLicense(user?.customs as Record<string, unknown> | undefined);
   // Who may stitch a video post. null follows the account's setting.
   const [stitchPolicy, setStitchPolicy] = useState<RemixPolicy | null>(null);
   // Who may see the post. Everyone, unless the creator narrows it; fixed once posted.
@@ -1366,6 +1371,7 @@ export function usePostForm(
     setComicBorder(null);
     setQuotePolicy('public');
     setReplyPolicy('public');
+    setLicense(null);
     setStitchPolicy(null);
     setVisibility('public');
     setScheduledDate(null);
@@ -1443,6 +1449,7 @@ export function usePostForm(
         contentWarning,
         quotePolicy,
         replyPolicy,
+        license: licenseChoice ?? undefined,
       },
     };
     const updatedDrafts = [newDraft, ...drafts.filter(d => d.id !== replaceId)].slice(0, 10);
@@ -1471,7 +1478,7 @@ export function usePostForm(
     isPPV, ppvAmount, ppvPreviewSeconds, ppvCurrency, isWatch2Earn, w2eViews, w2eComments, w2eTotal,
     w2eCurrency, isTokenGated, tokenContract, tokenSymbol, tokenAmount, poll,
     scheduledDate, chainId, shopLinks, shopListingIds,
-    visibility, contentWarning, quotePolicy, replyPolicy]);
+    visibility, contentWarning, quotePolicy, replyPolicy, licenseChoice]);
 
   const loadDraft = useCallback((draft: Draft) => {
     setText(draft.text);
@@ -1510,6 +1517,7 @@ export function usePostForm(
     if (p.contentWarning !== undefined) setContentWarning(p.contentWarning);
     if (p.quotePolicy !== undefined) setQuotePolicy(p.quotePolicy);
     if (p.replyPolicy !== undefined) setReplyPolicy(p.replyPolicy);
+    if (p.license !== undefined) setLicense(p.license);
     if (p.scheduledDate !== undefined) {
       // A schedule that has come and gone is not a schedule. Dropping it means
       // the post goes out now instead of being rejected for a past time.
@@ -2216,6 +2224,8 @@ export function usePostForm(
         comicBorder: postLayout === 'comic' ? comicBorder ?? undefined : undefined,
         quotePolicy,
         replyPolicy,
+        // A live has nothing lasting to license.
+        license: liveMode ? undefined : license,
         // A livestream and a quote are always public.
         visibility: liveMode || isQuoting ? undefined : visibility,
       };
@@ -3119,7 +3129,7 @@ export function usePostForm(
     effectiveShouldMint, appBounty, queryClient, t, mintFee, isMature, isForKids,
     selectedCategory, shopLinks, shopListingIds, myPlanIds,
     postQuota?.outstandingDhb, refreshPostQuota, onLiveStreamReady,
-    isQuoting, quotedPost, playlistUpload, onPosted, contentWarning, hideAssetCards, hiddenLinkPreviews, postLayout, comicBorder, quotePolicy, replyPolicy, visibility, stitchPolicy,
+    isQuoting, quotedPost, playlistUpload, onPosted, contentWarning, hideAssetCards, hiddenLinkPreviews, postLayout, comicBorder, quotePolicy, replyPolicy, license, visibility, stitchPolicy,
     , _copy
   ]);
 
@@ -3163,6 +3173,7 @@ export function usePostForm(
       comicBorder,
       quotePolicy,
       replyPolicy,
+      license,
       stitchPolicy,
       visibility,
       isEnhancing,
@@ -3213,6 +3224,7 @@ export function usePostForm(
       setHideAssetCards,
       setHiddenLinkPreviews,
       setQuotePolicy,
+      setLicense,
       setStitchPolicy,
       setReplyPolicy,
       setVisibility,

@@ -149,6 +149,8 @@ export interface MintPostParams {
   quotePolicy?: QuotePolicy;
   /** Who may reply. Only sent when it is not the default, anyone. */
   replyPolicy?: ReplyPolicy;
+  /** How others may reuse it (lib/post-license). Only sent when it is not all rights reserved. */
+  license?: string;
   /** Who may see it. Only sent when it is not the default, everyone. Fixed once posted. */
   visibility?: PostVisibility;
 }
@@ -352,6 +354,10 @@ export async function mintPost(
 
   if (params.replyPolicy && params.replyPolicy !== 'public') {
     formData.append('replyPolicy', params.replyPolicy);
+  }
+
+  if (params.license && params.license !== 'all-rights-reserved') {
+    formData.append('license', params.license);
   }
 
   if (params.visibility && params.visibility !== 'public') {
@@ -578,6 +584,8 @@ export interface EditPostParams {
   quotePolicy?: QuotePolicy;
   /** Who may reply from now on. Replies already made stay. */
   replyPolicy?: ReplyPolicy;
+  /** How others may reuse it from now on. 'all-rights-reserved' takes a Creative Commons license off. */
+  license?: string;
 }
 
 /**

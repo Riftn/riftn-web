@@ -117,7 +117,8 @@ import { useMatureContent } from '@/hooks/use-mature-content';
 import { useKidsMode } from '@/hooks/use-kids-mode';
 import { KidsModeDrawer } from '@/components/app/settings/KidsModeDrawer';
 import { usePostHeart, setPostHeart } from "@/lib/post-heart";
-import { Baby, Heart, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint, Images } from 'lucide-react';
+import { Baby, Heart, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint, Images, CreativeCommons } from 'lucide-react';
+import { CC_LICENSE_NAMES, POST_LICENSES, type PostLicense } from '@/lib/post-license';
 import { useShortsPhotos } from '@/lib/shorts-photos-pref';
 import { getMyPet, saveMyPet } from '@/lib/api/dehub/stream-pet';
 import type { FreeAccessUser } from '@/lib/api/dehub/dm';
@@ -1945,7 +1946,7 @@ function ActivityPrivacyToggle() {
 function PrivacySettings() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, defaultPostVisibility, aiScraping, showOnline, showLastSeen, showListening, showDislikes, showLikes, showCollected, showStreamerLevel, updateSettings, isUpdating, isLoading } = usePrivacySettings();
+  const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, defaultPostVisibility, defaultLicense, aiScraping, showOnline, showLastSeen, showListening, showDislikes, showLikes, showCollected, showStreamerLevel, updateSettings, isUpdating, isLoading } = usePrivacySettings();
   const { option: walletUnlockInterval, setOption: setWalletUnlockInterval } = useWalletUnlockInterval();
   const [isUpdatingVisibility, setIsUpdatingVisibility] = useState(false);
   const { user } = useAuthContext();
@@ -2242,6 +2243,23 @@ function PrivacySettings() {
                 { value: 'public', label: t('settings.public'), description: t('settings.publicDesc') },
                 { value: 'private', label: t('settings.private'), description: t('settings.privateDesc') },
               ]}
+            />}
+          />
+          <SettingsRow
+            icon={<CreativeCommons />}
+            anchor="default-license"
+            title={t('postLicense.default', 'Default license')}
+            description={t('postLicense.defaultDesc', 'New posts start with this. You can change it on each post.')}
+            action={<SettingDrawerSelect
+              value={defaultLicense}
+              onValueChange={(value) => updateSettings({ default_license: value as PostLicense })}
+              disabled={isUpdating || isLoading}
+              title={t('postLicense.default', 'Default license')}
+              options={POST_LICENSES.map((id) => ({
+                value: id,
+                label: id === 'all-rights-reserved' ? t('postLicense.allRightsReserved', 'All rights reserved') : CC_LICENSE_NAMES[id],
+                description: t(`postLicense.desc.${id}`),
+              }))}
             />}
           />
           <div className="rounded-xl border border-zinc-700/50 bg-zinc-800/50 p-4 text-sm text-zinc-400">

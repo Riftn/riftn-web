@@ -1913,6 +1913,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
           currentContentRating={videoData.contentRating}
           currentSpoilerText={videoData.spoilerText}
           currentQuotePolicy={videoData.quotePolicy}
+          currentLicense={videoData.license}
           currentReplyPolicy={videoData.replyPolicy}
           currentVisibility={(videoData as any).justMe ? 'self' : (videoData as any).visibility}
           currentShopLinks={videoData.shopLinks}

@@ -110,6 +110,8 @@ export interface PostFormState {
   quotePolicy: import('@/lib/api/dehub/types').QuotePolicy;
   /** Who may reply to the post. */
   replyPolicy: import('@/lib/api/dehub/types').ReplyPolicy;
+  /** How others may reuse the post. Starts at the account's default license. */
+  license: import('@/lib/post-license').PostLicense;
   /** Who may stitch a video post; null follows the account setting. */
   stitchPolicy: import('@/lib/remix-links').RemixPolicy | null;
   /** Who may see the post. Fixed once it is posted. */
@@ -153,6 +155,7 @@ export interface PostFormActions {
   setHideAssetCards: (value: boolean) => void;
   setHiddenLinkPreviews: (value: string[]) => void;
   setQuotePolicy: (value: import('@/lib/api/dehub/types').QuotePolicy) => void;
+  setLicense: (value: import('@/lib/post-license').PostLicense) => void;
   setStitchPolicy: (value: import('@/lib/remix-links').RemixPolicy | null) => void;
   setReplyPolicy: (value: import('@/lib/api/dehub/types').ReplyPolicy) => void;
   setVisibility: (value: import('@/lib/api/dehub/types').PostVisibility) => void;
@@ -274,4 +277,6 @@ export interface DraftPayload {
   contentWarning?: string | null;
   quotePolicy?: QuotePolicy;
   replyPolicy?: ReplyPolicy;
+  /** The license picked for this post; absent follows the account default. */
+  license?: import('@/lib/post-license').PostLicense;
 }

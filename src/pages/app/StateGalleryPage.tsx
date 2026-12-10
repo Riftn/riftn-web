@@ -146,6 +146,9 @@ import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { SAMPLE_BEST_TIMES, SAMPLE_POST_STATS, SAMPLE_TEXT_POST_STATS } from '@/components/app/post-stats/sample-stats';
 import { rangeForDays } from '@/components/app/post-stats/range';
 import { PostMetadata } from '@/components/app/cards/PostMetadata';
+import { ChoiceRow } from '@/features/post/components/PostAccessToggles';
+import { CreativeCommons } from 'lucide-react';
+import { CC_LICENSE_NAMES, type CcLicense, type PostLicense } from '@/lib/post-license';
 import { useQueryClient } from '@tanstack/react-query';
 import { AppTokensRow, AppTokenSendDialog } from '@/components/app/wallet/AppTokens';
 import { APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
@@ -2966,6 +2969,29 @@ const ICONS: ThemeIconKey[] = [
 ];
 
 /** Post stats: the Quick Peek sheet (tap the view pill) and the full Post Info panel, on example numbers. */
+/** The license pick in the composer and the CC badge on a post. */
+function PostLicenseGallery() {
+  const [license, setLicense] = useState<PostLicense>('cc-by-sa');
+  return (
+    <section data-post-license-gallery className="mb-5 max-w-xl space-y-3">
+      <h2 className="text-sm font-semibold">Post license</h2>
+      <ChoiceRow
+        icon={<CreativeCommons className="w-4 h-4 text-white shrink-0" />}
+        label="License"
+        value={license}
+        offValue="all-rights-reserved"
+        offLabel="All rights reserved"
+        options={(Object.keys(CC_LICENSE_NAMES) as CcLicense[]).map((id) => ({ value: id, label: CC_LICENSE_NAMES[id] }))}
+        onChange={(v) => setLicense(v as PostLicense)}
+        hint="Anyone can share and adapt it if they credit you and use the same license"
+      />
+      {(['cc-by', 'cc-by-sa', 'cc-by-nc', 'cc0'] as const).map((id) => (
+        <PostMetadata key={id} timestamp="2d" viewCount="12.4K" tokenId="779" license={id} />
+      ))}
+    </section>
+  );
+}
+
 function PostStatsGallery({ initiallyOpen }: { initiallyOpen: boolean }) {
   const queryClient = useQueryClient();
   const [seeded] = useState(() => {
@@ -3523,6 +3549,7 @@ export default function StateGalleryPage() {
         <MessageRequestsGallery />
         <ChatBulkGallery />
         <PostEditHistoryGallery />
+        <PostLicenseGallery />
         <PostStatsGallery initiallyOpen={params.get('open') === 'post-stats'} />
         <MultiPostSheetGallery initiallyOpen={params.get('sheet') === 'multipost'} empty={params.get('mp') === 'empty'} />
         <ToastsGallery />

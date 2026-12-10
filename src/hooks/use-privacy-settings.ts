@@ -14,6 +14,7 @@ import { getShowListening, mergeShowListening } from '@/lib/now-playing';
 import { STREAMER_LEVEL_VISIBILITY_KEY, streamerLevelShown } from '@/lib/profile-cards';
 import { COLLECTED_VISIBILITY_KEY, collectedIsPublic } from '@/lib/market/collected';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { DEFAULT_LICENSE_KEY, getDefaultLicense, type PostLicense } from '@/lib/post-license';
 import { PROFILE_VIEW_DEFAULT_KEY, PROFILE_VIEW_READER_KEY, parseProfileViewDefault, parseProfileViewReaderPref, type ProfileViewMode, type ProfileViewReaderPref } from '@/lib/profile-view-mode';
 
 /**
@@ -116,6 +117,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
       show_followers_following?: boolean;
       hide_follower_counts?: boolean;
       default_post_visibility?: 'public' | 'private';
+      default_license?: PostLicense;
       default_profile_tab?: string;
       default_profile_view?: ProfileViewMode;
       reader_profile_view?: ProfileViewReaderPref;
@@ -191,6 +193,9 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
       if (updates.default_post_visibility !== undefined) {
         customsUpdates.defaultPostVisibility = updates.default_post_visibility;
       }
+      if (updates.default_license !== undefined) {
+        customsUpdates[DEFAULT_LICENSE_KEY] = updates.default_license;
+      }
       if (updates.default_profile_tab !== undefined) {
         customsUpdates.defaultProfileTab = updates.default_profile_tab;
       }
@@ -253,6 +258,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
     show_followers_following?: boolean;
     hide_follower_counts?: boolean;
     default_post_visibility?: 'public' | 'private';
+    default_license?: PostLicense;
     default_profile_tab?: string;
     default_profile_view?: ProfileViewMode;
     reader_profile_view?: ProfileViewReaderPref;
@@ -291,6 +297,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
     showCollected: collectedIsPublic(customs as Record<string, unknown> | undefined),
     showStreamerLevel: streamerLevelShown(customs as Record<string, unknown> | undefined),
     defaultPostVisibility: (customs?.defaultPostVisibility as 'public' | 'private') ?? 'public',
+    defaultLicense: getDefaultLicense(customs as Record<string, unknown> | undefined),
     defaultProfileTab: parseDefaultProfileTab(customs?.defaultProfileTab),
     defaultProfileView: parseProfileViewDefault(savedDefaultView),
     readerProfileView: parseProfileViewReaderPref(
