@@ -2957,7 +2957,7 @@ const ICONS: ThemeIconKey[] = [
   'accounts', 'ads', 'arcade', 'assistant', 'audio', 'bookmarks', 'boost', 'bounties',
   'bridge', 'buy', 'careers', 'command', 'comment-anchor', 'communities', 'dao', 'debates', 'deep-current',
   'email', 'events', 'features', 'flak-jacket', 'fractions', 'front-row', 'glossary', 'governance',
-  'harpoon', 'home', 'images', 'live', 'lock', 'market', 'messages', 'nftmarket', 'notifications', 'pinned', 'podcasters',
+  'harpoon', 'home', 'images', 'live', 'lock', 'market', 'messages', 'moderation', 'nftmarket', 'notifications', 'pinned', 'podcasters',
   'posts', 'precision-strike', 'profile', 'search', 'second-wind', 'settings', 'signal-flare', 'stages',
   'staking', 'stats', 'stores', 'subscriptions', 'superpowers', 'team-up', 'timeline-bomber', 'trend-jacker',
   'trophy', 'tv', 'usernames', 'videos', 'wallet', 'wand', 'paint',

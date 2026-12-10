@@ -34,7 +34,7 @@ import Vault from "@/components/ui/cut-icons/staking";
 import Map from "@/components/ui/cut-icons/guide";
 import BarChart3 from "@/components/ui/cut-icons/stats";
 import Gamepad2 from "@/components/ui/cut-icons/arcade";
-import { Gem } from "lucide-react";
+import { Gem, Gavel } from "lucide-react";
 import MarketBasket from "@/components/ui/cut-icons/market";
 import TrendingUp from "@/components/ui/cut-icons/trending";
 import Megaphone from "@/components/ui/cut-icons/advertising";
@@ -88,6 +88,8 @@ export const NAV_ITEMS: NavItem[] = [
   // here a holder who has already staked has no route to the page at all.
   { icon: Zap, label: 'SuperPowers', path: '/app/superpowers' },
   { icon: Vote, label: 'Governance', path: '/governance' },
+  // Decentralized Moderation: community downvotes, bans and ban appeals.
+  { icon: Gavel, label: 'Moderation', path: '/moderation' },
   { icon: Landmark, label: 'DAO', path: '/dao' },
   { icon: Hammer, label: 'Bounties', path: '/work' },
   { icon: Handshake, label: 'Affiliate', path: '/affiliate' },
