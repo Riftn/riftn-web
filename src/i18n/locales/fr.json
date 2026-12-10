@@ -24340,6 +24340,12 @@
       "again": "Réessayer",
       "failed": "Impossible de faire des suggestions. Réessayez."
     },
+    "expand": {
+      "menu": "Développer",
+      "done": "Brouillon développé. Relisez-le avant de publier.",
+      "undo": "Annuler",
+      "soon": "Développer arrive bientôt. Réessayez plus tard."
+    },
     "destruct": {
       "offBody": "La publication reste en ligne.",
       "onBody": "La publication se supprime d'elle-même {{value1}} après sa mise en ligne."

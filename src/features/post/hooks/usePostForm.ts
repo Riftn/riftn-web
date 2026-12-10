@@ -1185,7 +1185,7 @@ export function usePostForm(
     e.target.value = '';
   }, [processAudioFile]);
 
-  const handleEnhanceWithAI = useCallback(async (mode: 'spellcheck' | 'grammar' | 'style' = 'spellcheck', style?: string) => {
+  const handleEnhanceWithAI = useCallback(async (mode: 'spellcheck' | 'grammar' | 'style' | 'expand' = 'spellcheck', style?: string) => {
     if (!text.trim()) {
       toast.error(_copy("copy.9034a5022016", { defaultValue: "Enter some text first" }));
       return;
@@ -1201,6 +1201,29 @@ export function usePostForm(
       if (error) {
         console.error('Enhancement error:', error);
         toast.error(_copy("copy.b14f4609b8d3", { defaultValue: "Failed to process text" }));
+        return;
+      }
+
+      if (mode === 'expand') {
+        // A server without the expand mode answers with a spell check
+        // instead; never swap the draft for that.
+        if (data?.mode !== 'expand' || typeof data.enhancedText !== 'string' || !data.enhancedText.trim()) {
+          toast(data?.error || _copy("post.expand.soon", { defaultValue: "Expand is coming shortly. Try again later." }));
+          return;
+        }
+        const before = text;
+        const expanded = data.enhancedText;
+        setText(expanded);
+        if (editorRef.current) restoreFormattedEditor(editorRef.current, expanded);
+        toast.success(_copy("post.expand.done", { defaultValue: "Draft expanded. Check it before you post." }), {
+          action: {
+            label: _copy("post.expand.undo", { defaultValue: "Undo" }),
+            onClick: () => {
+              setText(before);
+              if (editorRef.current) restoreFormattedEditor(editorRef.current, before);
+            },
+          },
+        });
         return;
       }
 

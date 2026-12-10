@@ -24336,6 +24336,12 @@
       "again": "Reintentar",
       "failed": "No se pudieron crear sugerencias. Inténtalo de nuevo."
     },
+    "expand": {
+      "menu": "Ampliar",
+      "done": "Borrador ampliado. Revísalo antes de publicar.",
+      "undo": "Deshacer",
+      "soon": "Ampliar llegará pronto. Inténtalo más tarde."
+    },
     "destruct": {
       "offBody": "La publicación permanece.",
       "onBody": "La publicación se elimina sola {{value1}} después de publicarse."

@@ -24348,6 +24348,12 @@
       "again": "Tekrar dene",
       "failed": "Öneri oluşturulamadı. Tekrar dene."
     },
+    "expand": {
+      "menu": "Genişlet",
+      "done": "Taslak genişletildi. Paylaşmadan önce kontrol et.",
+      "undo": "Geri al",
+      "soon": "Genişlet çok yakında. Daha sonra tekrar dene."
+    },
     "destruct": {
       "offBody": "Gönderi yayında kalır.",
       "onBody": "Gönderi yayınlandıktan {{value1}} sonra kendini siler."
