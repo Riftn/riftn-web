@@ -124,6 +124,7 @@ import { useLivePlaybackFeedback } from '@/hooks/use-live-playback-feedback';
 import { useStreamGifts } from '@/hooks/use-stream-gifts';
 import { useGiftAnimations } from '@/hooks/use-gift-animations';
 import { TipCoinFlight } from '@/components/app/live/TipCoinFlight';
+import { GiftShow } from '@/components/app/live/GiftShow';
 import { coinFlightPlan } from '@/lib/live/coin-flight';
 import { useStreamOverlay } from '@/hooks/use-stream-overlay';
 import { overlayOwnsCelebration as overlayReplacesCelebration } from '@/lib/live-overlay/built-in';
@@ -2533,6 +2534,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             stream the viewer has not unlocked (they can see the room tipping)
             and INSIDE the fullscreen container so it follows the player into
             fullscreen. */}
+        {!overlayOwnsCelebration && <GiftShow items={giftCelebrations} />}
         {!overlayOwnsCelebration && <TipCoinFlight items={giftCelebrations} lift={immersive ? 'calc(45% + 0.75rem)' : '3.5rem'} />}
         {/* Only once the creator has saved an overlay (version > 0). */}
         {streamOverlay && streamOverlay.version > 0 && stream.streamId && stream.isLive && !streamEnded && (

@@ -328,6 +328,16 @@ function postLinkCodePlugin() {
   const MARKER = '"__POST_LINK_CODE__"';
   const CHAT_MARKER = '"__CHAT_LINK_CODE__"';
   const APP_LAYOUT_MARKER = '"__APP_LAYOUT_CODE__"';
+  const ROUTE_MARKER = '"__ROUTE_CODE__"';
+  // Docs and guides are their own surface, outside the feed layout, but the
+  // page still asked for the feed layout's code (198 files) alongside the app
+  // and for its own only after the app had run. Pattern first, then the source
+  // files the page starts from. index.html asks for these INSTEAD of the feed
+  // layout on a matching address.
+  const ROUTES: Array<[string, string[]]> = [
+    ['^/(?:docs|guides)(?:/|$)', ['pages/DocsSurface.tsx']],
+    ['^/(?:guides|docs/blog)/[^/]+', ['pages/docs/BlogPost.tsx']],
+  ];
   return {
     name: 'post-link-code',
     apply: 'build' as const,
@@ -391,6 +401,27 @@ function postLinkCodePlugin() {
         const appLayout = chunkOf('components/app/AppLayout.tsx');
         html = html.replace(CHAT_MARKER, () => JSON.stringify(closure([fullScreenChat], linked)))
           .replace(APP_LAYOUT_MARKER, () => JSON.stringify(closure([appLayout], linked)));
+        // One shared list of file names, and for each route the places in it,
+        // so a file many pages share is written into index.html once.
+        if (html.includes(ROUTE_MARKER)) {
+          const files: string[] = [];
+          const place = new Map<string, number>();
+          const routes: Array<[string, number[]]> = [];
+          for (const [pattern, sources] of ROUTES) {
+            const roots = sources.map(chunkOf);
+            if (roots.some((root) => !root)) {
+              console.warn(`[post-link-code] no chunk for ${sources.join(', ')}: ${pattern} loads its code in turn`);
+              continue;
+            }
+            routes.push([pattern, closure(roots, linked).map((file) => {
+              if (!place.has(file)) { place.set(file, files.length); files.push(file); }
+              return place.get(file)!;
+            })]);
+          }
+          const text = JSON.stringify({ f: files, r: routes });
+          console.log(`[post-link-code] ${routes.length} landing routes, ${files.length} files, ${Math.round(text.length / 1024)} KB of index.html`);
+          html = html.replace(ROUTE_MARKER, () => text);
+        }
         if (!postPage || !player || !chat) {
           console.warn(
             `[post-link-code] chunk not found (post page ${postPage}, player ${player}, chat ${chat}): ` +
