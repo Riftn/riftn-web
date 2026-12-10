@@ -89,6 +89,8 @@ import {
 } from '@/lib/tap-reactions';
 import { useReactionTray } from '@/hooks/use-reaction-tray';
 import { TipGemIcon } from './TipGemIcon';
+import { CommentedIcon } from './CommentedIcon';
+import { useViewerCommentedPost } from '@/hooks/use-viewer-commented-post';
 import { subscribePostTipped } from '@/lib/tip-events';
 import { useViewerTippedPost } from '@/hooks/use-post-tip-count';
 import {
@@ -837,6 +839,8 @@ export function ActionBar({
   reactionsEnabledRef.current = reactionsEnabled;
 
   const viewerTipped = useViewerTippedPost(tokenId != null ? String(tokenId) : postId, walletAddress);
+  // Lit like a liked thumb once this viewer has commented here.
+  const [viewerCommented, commentBurst] = useViewerCommentedPost(tokenId != null ? String(tokenId) : postId, isAuthenticated ? walletAddress : null);
   // Bumps each time this viewer tips this post, replaying the gem's swirl.
   const [tipBurst, setTipBurst] = useState(0);
   useEffect(() => {
@@ -1223,10 +1227,15 @@ export function ActionBar({
           // On the phone post page the comments are already on the page: the
           // button scrolls to them and opens the composer.
           onClick={stage ? (e) => { e.stopPropagation(); stage.openComments(); } : onComment}
+          data-engaged={viewerCommented ? 'comment' : undefined}
           className="flex items-center gap-0.5 text-white hover:text-zinc-400 transition-colors"
           aria-label={_copy("copy.44f5e3fbec57", { defaultValue: "Comment" })}
         >
-          <MessageSquare className={FEED_ICON_CLASS.comment} />
+          {viewerCommented ? (
+            <CommentedIcon className={FEED_ICON_CLASS.comment} playKey={commentBurst} postId={tokenId != null ? String(tokenId) : (postId ?? "")} />
+          ) : (
+            <MessageSquare className={FEED_ICON_CLASS.comment} />
+          )}
           <span className="text-xs text-zinc-400">{formatCount(commentCount)}</span>
         </button>
       )}
