@@ -26,6 +26,9 @@ import {
 
 export { MAX_GROUPS, MAX_GROUP_NAME, type FollowGroup } from '@/lib/follow-groups';
 
+/** The id of the built-in Favorites list. */
+export const FAVORITES_GROUP_ID = 'favorites';
+
 export function useFollowGroups() {
   const groups = useFollowGroupList();
   // setPref rather than useSyncedPreference: the blob is applied by
@@ -71,5 +74,35 @@ export function useFollowGroups() {
     }));
   }, [commit]);
 
-  return { groups, createGroup, renameGroup, deleteGroup, toggleMember };
+  /**
+   * Favorites is an ordinary list with a fixed id, made on the first star, so
+   * it filters the Following feed like any other list.
+   */
+  const toggleFavorite = useCallback((address: string) => {
+    const addr = address.toLowerCase();
+    const current = readGroups();
+    const fav = current.find(g => g.id === FAVORITES_GROUP_ID);
+    if (!fav) {
+      if (current.length >= MAX_GROUPS) return null;
+      commit([{ id: FAVORITES_GROUP_ID, name: 'Favorites', members: [addr] }, ...current]);
+      return true;
+    }
+    const has = fav.members.includes(addr);
+    commit(current.map(g => (g.id === FAVORITES_GROUP_ID
+      ? { ...g, members: has ? g.members.filter(m => m !== addr) : [...g.members, addr] }
+      : g)));
+    return !has;
+  }, [commit]);
+
+  /** Move a list one place up (-1) or down (+1). */
+  const moveGroup = useCallback((id: string, step: -1 | 1) => {
+    const current = [...readGroups()];
+    const from = current.findIndex(g => g.id === id);
+    const to = from + step;
+    if (from < 0 || to < 0 || to >= current.length) return;
+    [current[from], current[to]] = [current[to], current[from]];
+    commit(current);
+  }, [commit]);
+
+  return { groups, createGroup, renameGroup, deleteGroup, toggleMember, toggleFavorite, moveGroup };
 }
