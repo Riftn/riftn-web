@@ -329,7 +329,15 @@ export default function SuperPowersPage() {
             // nothing, and the ring still renders from the public ladder.
             <p className="text-white text-sm">{t('superpowers.loadFailed')}</p>
           ) : !loadingStatus ? (
-            <BadgeProgress variant="rail" />
+            // The server decided the tier that granted these boosts (own
+            // holdings, in-app Tokens or a Team up). Show that one, so the card
+            // never says "No badge yet" under a Killer Whale ring when the
+            // browser's cached wallet balance is behind.
+            <BadgeProgress
+              variant="rail"
+              balance={status?.tier ? Math.max(status.badgeBalance ?? 0, 0) : undefined}
+              lock={status?.tier ? { tier: status.tier, requirement: 0 } : undefined}
+            />
           ) : null}
         </section>
 
