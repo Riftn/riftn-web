@@ -212,14 +212,128 @@ function topicToAddress(topic: string): string {
   return `0x${topic.slice(-40)}`.toLowerCase();
 }
 
+/** The Riftn API, by the shared internal secret (constant-time compare). */
+function internalCaller(req: Request): boolean {
+  const secret = Deno.env.get("INTERNAL_SERVICE_SECRET");
+  const got = req.headers.get("x-internal-secret") ?? "";
+  if (!secret || got.length !== secret.length) return false;
+  let diff = 0;
+  for (let i = 0; i < secret.length; i++) diff |= secret.charCodeAt(i) ^ got.charCodeAt(i);
+  return diff === 0;
+}
+
+/**
+ * Orders paid with in-app tokens.
+ *
+ * The Riftn API owns the token ledger. It asks for a quote here (`app-quote`),
+ * holds the buyer's tokens, then asks for the order (`app-order`). This writes
+ * the row, takes the stock and answers; only then does the API pay the seller.
+ * Anything refused here (sold out, price moved) goes back to the buyer.
+ *
+ * `receipt` is the API's id for the payment and lands in tx_hash, so the unique
+ * index makes a retried order call return the same row instead of a second one.
+ */
+async function appCheckout(req: Request, body: Record<string, unknown>, action: string): Promise<Response> {
+  if (!internalCaller(req)) return jsonResponse({ error: "Forbidden" }, 403);
+  const buyer = String(body.buyer || "").toLowerCase();
+  const tokenId = body.tokenId == null || body.tokenId === "" ? "" : String(body.tokenId);
+  const listingId = String(body.listingId || "");
+  const variantId = body.variantId == null ? "" : String(body.variantId).slice(0, 64);
+  if (!/^0x[a-f0-9]{40}$/.test(buyer)) return jsonResponse({ error: "buyer is required" }, 400);
+  if (!/^[0-9a-f-]{36}$/i.test(listingId)) return jsonResponse({ error: "listingId is required" }, 400);
+  if (tokenId && !/^\d{1,20}$/.test(tokenId)) return jsonResponse({ error: "Bad stream" }, 400);
+
+  const supabase = serviceClient();
+  const receipt = String(body.receipt || "").toLowerCase();
+  if (action === "app-order") {
+    if (!/^app:shop-[a-f0-9]{24}$/.test(receipt)) return jsonResponse({ error: "A token receipt is required" }, 400);
+    // Already written: a retry after a timeout gets the same order back.
+    const { data: existing } = await supabase.from("store_orders").select("*").eq("tx_hash", receipt).maybeSingle();
+    if (existing) return jsonResponse({ success: true, order: existing, already: true });
+  }
+
+  const quote = await quoteFor(supabase, tokenId, listingId, variantId);
+  if ("error" in quote) return jsonResponse({ error: quote.error, refused: true }, quote.status === 503 ? 503 : 409);
+  if (quote.sellerAddress === buyer) return jsonResponse({ error: "You can't buy your own listing", refused: true }, 409);
+
+  if (action === "app-quote") {
+    return jsonResponse({
+      listingId,
+      title: quote.listing.title,
+      priceUsd: quote.priceUsd,
+      tokens: quote.dhbAmount,
+      sellerAddress: quote.sellerAddress,
+      isDigital: quote.listing.is_digital,
+      variantId: quote.variant?.id ?? null,
+      variantLabel: quote.variant?.label ?? null,
+    });
+  }
+
+  // The API held exactly what it quoted. If the price or seller moved since,
+  // refuse, and the API hands the tokens back.
+  const tokens = Number(body.tokens);
+  if (tokens !== quote.dhbAmount || String(body.sellerAddress || "").toLowerCase() !== quote.sellerAddress) {
+    return jsonResponse({ error: "The price changed. Check it and try again.", refused: true, code: "PRICE_CHANGED" }, 409);
+  }
+  const shippingAddress = String(body.shippingAddress || "").trim().slice(0, 1000);
+  if (!quote.listing.is_digital && !shippingAddress) {
+    return jsonResponse({ error: "A shipping address is required for this item", refused: true }, 409);
+  }
+
+  // Row first, stock second: a retry finds the row above and never takes a
+  // second unit. If the stock is gone the row is removed and the buyer refunded.
+  const { data: order, error: orderErr } = await supabase
+    .from("store_orders")
+    .insert({
+      listing_id: listingId,
+      buyer_address: buyer,
+      seller_address: quote.sellerAddress,
+      amount: quote.priceUsd,
+      tx_hash: receipt,
+      status: "paid",
+      shipping_address: shippingAddress || null,
+      notes: String(body.notes || "").trim().slice(0, 1000) || null,
+      stream_token_id: tokenId || null,
+      source: tokenId ? "live" : "store",
+      verified_at: new Date().toISOString(),
+      paid_token_amount: quote.dhbAmount,
+      paid_token_symbol: "TOKENS",
+      variant_id: quote.variant?.id ?? null,
+      variant_label: quote.variant?.label ?? null,
+    })
+    .select()
+    .single();
+  if (orderErr) {
+    if (String(orderErr.code) === "23505") {
+      const { data: again } = await supabase.from("store_orders").select("*").eq("tx_hash", receipt).maybeSingle();
+      if (again) return jsonResponse({ success: true, order: again, already: true });
+    }
+    console.error("[live-checkout] app-order insert", orderErr);
+    return jsonResponse({ error: "Checkout failed" }, 500);
+  }
+
+  let stockErr: unknown = null;
+  if (quote.variant) {
+    if (quote.variant.stock !== null) {
+      ({ error: stockErr } = await supabase.rpc("decrement_listing_variant_stock", {
+        p_listing_id: listingId,
+        p_variant_id: quote.variant.id,
+      }));
+    }
+  } else if (quote.listing.stock_quantity !== null) {
+    ({ error: stockErr } = await supabase.rpc("decrement_listing_stock", { p_listing_id: listingId }));
+  }
+  if (stockErr) {
+    await supabase.from("store_orders").delete().eq("id", order.id);
+    return jsonResponse({ error: quote.variant ? "That option is sold out" : "Sold out", refused: true }, 409);
+  }
+  return jsonResponse({ success: true, order });
+}
+
 Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
   if (req.method !== "POST") return jsonResponse({ error: "Method not allowed" }, 405);
-
-  const auth = await requireDeHubAuth(req);
-  if (!auth.ok) return auth.response;
-  const buyer = auth.wallet;
 
   let body: Record<string, unknown>;
   try {
@@ -229,6 +343,19 @@ Deno.serve(async (req) => {
   }
 
   const action = String(body.action || "");
+  // Token orders come from the Riftn API, not a signed-in browser.
+  if (action === "app-quote" || action === "app-order") {
+    try {
+      return await appCheckout(req, body, action);
+    } catch (err) {
+      console.error("[live-checkout] app checkout error", err);
+      return jsonResponse({ error: "Checkout failed" }, 500);
+    }
+  }
+
+  const auth = await requireDeHubAuth(req);
+  if (!auth.ok) return auth.response;
+  const buyer = auth.wallet;
   // Optional. Absent means the marketplace drawer, which buys the same listing
   // through the same verification with no stream attached to it.
   const tokenId = body.tokenId == null ? "" : String(body.tokenId);
@@ -268,6 +395,9 @@ Deno.serve(async (req) => {
         // discover the revert. Recomputed per quote, so it clears itself the
         // moment the token is unpaused — no redeploy, no flag to flip.
         paymentsFrozen: await isDhbPaused(),
+        // Clients offer "Pay with Tokens" only once this function can write
+        // token orders, so an older deploy never strands a buyer.
+        tokensCheckout: true,
       });
     }
 
