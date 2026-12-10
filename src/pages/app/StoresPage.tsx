@@ -21,7 +21,8 @@ import { Package } from 'lucide-react';
 
 export default function StoresPage() {
   const { t: _copy } = _useCopy();
-  const [tab, setTab] = useState('browse');
+  // ?tab=my-store opens on the seller's side (the "New order" notification links there).
+  const [tab, setTab] = useState(() => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('tab') === 'my-store' ? 'my-store' : 'browse'));
   const { t } = useTranslation();
   const { isAuthenticated, openLoginModal } = useAuth();
   const { data: stores = [] } = useMyStores();

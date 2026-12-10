@@ -1,6 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
-import { tokenLabel } from '@/lib/token-label';
 /**
  * Listing Detail Drawer
  * =====================
@@ -19,7 +18,6 @@ import { tokenLabel } from '@/lib/token-label';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Drawer, DrawerClose, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
-import dehubCoin from '@/assets/dehub-coin.png';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -44,6 +42,8 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { podProviderLabel, parsePodUrl } from '@/lib/pod-providers';
 import { readVariants, variantPrice } from '@/lib/store-variants';
 import { useSellerTakesMessages } from '@/hooks/use-seller-messages';
+import { TokenAmount } from '@/components/app/DhbAmount';
+import { TokenBalanceLine, TokensSoonNote, useTokenShortfall } from './TokenCheckout';
 
 /** Earned NFTs for this group or product; nothing renders unless one was made. */
 const LazyEarnNftStrip = lazy(() => import('@/components/app/earn/EarnNft'));
@@ -130,6 +130,8 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canQuote, listingId, variantId]);
 
+  const { short: tokensShort } = useTokenShortfall(quote);
+
   if (!listing) return null;
 
   const images = (listing.images as string[]) || [];
@@ -145,6 +147,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
     !isAuthenticated || (
       !!quote &&
       !quote.paymentsFrozen &&
+      tokensShort === 0 &&
       (!needsShipping || shippingAddress.trim().length > 0) &&
       !buy.isPending
     )
@@ -238,7 +241,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
                   USD price — which is a display value and not something the
                   wallet can be asked to send. */}
               <span className="text-xl font-bold flex items-center gap-1.5 text-foreground">
-                {quote ? (<><img src={dehubCoin} alt={tokenLabel()} className="w-5 h-5" />{quote.dhbAmount.toLocaleString()}</>) : `$${priceUsd.toLocaleString()}`}
+                {quote ? <TokenAmount amount={quote.dhbAmount.toLocaleString()} coinClassName="w-5 h-5" /> : `$${priceUsd.toLocaleString()}`}
               </span>
               <p className="text-xs text-muted-foreground">${priceUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD</p>
             </div>
@@ -347,7 +350,9 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
           {/* DHB is ERC20Pausable and paused right now. Saying so beats letting
               the wallet open, charge gas, and revert. Recomputed per quote, so
               this disappears on its own once the token is unpaused. */}
-          {quote?.paymentsFrozen && (
+          {quote?.tokensSoon && <TokensSoonNote className="border-border bg-muted text-foreground" />}
+
+          {quote?.paymentsFrozen && !quote.tokensSoon && (
             <div className="flex gap-2.5 p-3 rounded-xl border border-amber-500/30 bg-amber-500/10">
               <PauseCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
               <div className="text-xs text-amber-200/90">
@@ -369,6 +374,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
                 <Label className="text-foreground">{t('stores.noteToSeller')}</Label>
                 <Input value={notes} onChange={e => setNotes(e.target.value)} placeholder={t('stores.notePlaceholder')} className="bg-muted border-border text-foreground placeholder:text-muted-foreground" />
               </div>
+              <TokenBalanceLine quote={quote} className="text-foreground" />
             </>
           )}
 
@@ -385,7 +391,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
             {!isSelf && !podUrl && (
               <Button onClick={handleBuy} disabled={!canBuy} className="flex-1">
                 {buy.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <ShoppingCart className="w-4 h-4 mr-2" />}
-                {soldOut ? t('stores.soldOutButton') : buy.isPending ? t('stores.confirmingPayment') : t('stores.buyNow')}
+                {soldOut ? t('stores.soldOutButton') : buy.isPending ? t('stores.confirmingPayment') : quote?.payWithTokens ? t('stores.payWithTokens', { defaultValue: 'Pay with tokens' }) : t('stores.buyNow')}
               </Button>
             )}
             {/* Docks the thread bottom-right instead of navigating — the buyer
@@ -398,7 +404,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
             )}
           </div>
 
-          {buy.isPending && (
+          {buy.isPending && !quote?.payWithTokens && (
             <p className="text-[11px] text-center text-muted-foreground">{_copy("copy.30e0ca60e549", { defaultValue: "Don't close this — the order is written once the transfer is confirmed on Base." })}</p>
           )}
         </div>

@@ -33,6 +33,8 @@ import { toast } from 'sonner';
 import { createLogger } from '@/lib/logger';
 import type { ChainId } from '@/components/app/ChainSelector';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
+import { buyShopItemWithAppTokens, getAppTokensConfig } from '@/lib/api/dehub/app-tokens';
 
 const logger = createLogger('ProductCheckout');
 
@@ -52,6 +54,18 @@ export interface ProductQuote {
   variantLabel?: string | null;
   /** DHB is ERC20Pausable and currently paused; a transfer would revert. */
   paymentsFrozen: boolean;
+  /** The checkout can write orders paid from the app balance. */
+  tokensCheckout?: boolean;
+  /** Set here, not by the server: this purchase is paid from the app balance. */
+  payWithTokens?: boolean;
+  /** App tokens are on but the checkout can't take them yet: say "opens shortly". */
+  tokensSoon?: boolean;
+}
+
+/** A fresh key per press, so the server turns a double submit into one order. */
+function orderKey(): string {
+  const rand = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
+  return `shop-${rand}`.replace(/[^\w-]/g, '').slice(0, 80);
 }
 
 function authHeaders(walletAddress: string | null): Record<string, string> {
@@ -99,6 +113,19 @@ export function useProductCheckout(tokenId: string | null) {
         // A checkout that doesn't know options yet would charge the base price and drop the pick.
         if (variantId && !quote?.variantId) throw new Error(i18n.t('stores.optionsCheckoutSoon', 'Buying with options opens shortly. Please try again in a little while.'));
         return quote;
+      }).then(async (quote) => {
+        // App tokens on: Shop items are paid from the app balance, not a wallet
+        // transfer. Read the switch here (cached), so a drawer opened before it
+        // loaded still prices in tokens.
+        const config = await queryClient
+          .fetchQuery({ queryKey: ['app-tokens-config'], queryFn: getAppTokensConfig, staleTime: 5 * 60_000 })
+          .catch(() => null);
+        const tokensOn = config?.enabled === true;
+        if (!tokensOn) return quote;
+        const ready = quote.tokensCheckout === true;
+        // The chain freeze doesn't apply to the app balance; a checkout that
+        // can't take tokens yet blocks Buy instead, with its own calm note.
+        return { ...quote, payWithTokens: ready, tokensSoon: !ready, paymentsFrozen: !ready };
       });
     },
   });
@@ -110,6 +137,25 @@ export function useProductCheckout(tokenId: string | null) {
       notes?: string;
     }) => {
       const { quote, shippingAddress, notes } = params;
+
+      if (quote.payWithTokens) {
+        const paid = await buyShopItemWithAppTokens({
+          listingId: quote.listingId,
+          variantId: quote.variantId,
+          tokenId,
+          shippingAddress,
+          notes,
+          tokens: quote.dhbAmount,
+          key: orderKey(),
+        });
+        return {
+          success: true,
+          order: paid.orderId ? { id: paid.orderId } : null,
+          warning: paid.state === 'pending'
+            ? i18n.t('stores.orderPending', "Your order is being placed. Your tokens are held and come back if it can't go through.")
+            : undefined,
+        };
+      }
 
       if (quote.paymentsFrozen) {
         throw new Error(i18n.t('tokenErrors.transfersPausedPurchase'));
@@ -163,6 +209,7 @@ export function useProductCheckout(tokenId: string | null) {
       queryClient.invalidateQueries({ queryKey: ['store-listings-browse'] });
       queryClient.invalidateQueries({ queryKey: ['store-listings'] });
       queryClient.invalidateQueries({ queryKey: ['store-listing'] });
+      queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
       if (data.warning) toast.warning(data.warning);
       else toast.success(_copy("copy.494c28566f1e", { defaultValue: "Order placed" }));
     },

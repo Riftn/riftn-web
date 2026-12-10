@@ -1,5 +1,4 @@
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
-import { tokenLabel } from '@/lib/token-label';
 /**
  * Stream Checkout Drawer
  * ======================
@@ -24,7 +23,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { type StreamProduct } from '@/hooks/use-stream-shopping';
 import { useProductCheckout, type ProductQuote } from '@/hooks/use-product-checkout';
 import { GLASS_STYLES } from '@/constants/app.constants';
-import dehubCoin from '@/assets/dehub-coin.png';
+import { TokenAmount } from '@/components/app/DhbAmount';
+import { TokenBalanceLine, TokensSoonNote, useTokenShortfall } from '@/components/app/stores/TokenCheckout';
 
 interface Props {
   tokenId: string | null;
@@ -64,10 +64,12 @@ export function StreamCheckoutDrawer({ tokenId, product, open, onClose }: Props)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, tokenId, listing?.id]);
 
+  const { short: tokensShort } = useTokenShortfall(quote);
   const needsShipping = listing ? !listing.is_digital : false;
   const canBuy =
     !!quote &&
     !quote.paymentsFrozen &&
+    tokensShort === 0 &&
     !isSelf &&
     (!needsShipping || shippingAddress.trim().length > 0) &&
     !buy.isPending;
@@ -111,8 +113,7 @@ export function StreamCheckoutDrawer({ tokenId, product, open, onClose }: Props)
               {quote ? (
                 <>
                   <div className="flex items-center gap-1.5 text-xl font-bold text-white">
-                    <img src={dehubCoin} alt={tokenLabel()} className="w-5 h-5" />
-                    {quote.dhbAmount.toLocaleString()}
+                    <TokenAmount amount={quote.dhbAmount.toLocaleString()} coinClassName="w-5 h-5" />
                   </div>
                   <p className="text-xs text-zinc-500">
                     ${quote.priceUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD
@@ -148,7 +149,9 @@ export function StreamCheckoutDrawer({ tokenId, product, open, onClose }: Props)
           {/* DHB is ERC20Pausable and paused right now. Saying so beats letting
               the wallet open, charge gas, and revert. Recomputed per quote, so
               this disappears on its own once the token is unpaused. */}
-          {quote?.paymentsFrozen && (
+          {quote?.tokensSoon && <TokensSoonNote className="border-white/10 bg-white/5 text-white" />}
+
+          {quote?.paymentsFrozen && !quote.tokensSoon && (
             <div className="flex gap-2.5 p-3 rounded-xl border border-amber-500/30 bg-amber-500/10">
               <PauseCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
               <div className="text-xs text-amber-200/90">
@@ -179,6 +182,7 @@ export function StreamCheckoutDrawer({ tokenId, product, open, onClose }: Props)
                   className="bg-white/5 border-white/10"
                 />
               </div>
+              <TokenBalanceLine quote={quote} className="text-white" />
             </>
           )}
 
@@ -186,11 +190,11 @@ export function StreamCheckoutDrawer({ tokenId, product, open, onClose }: Props)
             {buy.isPending ? (
               <><Loader2 className="w-4 h-4 animate-spin mr-2" /> {t('live.confirmingPayment')}</>
             ) : (
-              <><ShoppingCart className="w-4 h-4 mr-2" /> {t('live.buyNow')}</>
+              <><ShoppingCart className="w-4 h-4 mr-2" /> {quote?.payWithTokens ? t('stores.payWithTokens', { defaultValue: 'Pay with tokens' }) : t('live.buyNow')}</>
             )}
           </Button>
 
-          {buy.isPending && (
+          {buy.isPending && !quote?.payWithTokens && (
             <p className="text-[11px] text-center text-zinc-500">
               {t('live.dontCloseHint')}
             </p>
