@@ -96,14 +96,30 @@ async function isDhbPaused(): Promise<boolean> {
  * Price a listing the way its surface displays it: on a stream a live override
  * beats the list price, in the marketplace there is no override to apply.
  */
+/** One option of a listing (size, colour...). price/stock null = the listing's own. */
+type ListingVariant = { id: string; label: string; price: number | null; stock: number | null };
+
+function readVariants(raw: unknown): ListingVariant[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((v) => v && typeof v === "object" && typeof (v as any).id === "string" && String((v as any).label || "").trim())
+    .map((v: any) => ({
+      id: String(v.id),
+      label: String(v.label).trim().slice(0, 60),
+      price: v.price == null || v.price === "" ? null : Number(v.price),
+      stock: v.stock == null || v.stock === "" ? null : Math.max(0, Math.floor(Number(v.stock))),
+    }));
+}
+
 async function quoteFor(
   supabase: ReturnType<typeof serviceClient>,
   tokenId: string,
   listingId: string,
+  variantId = "",
 ) {
   const { data: listing } = await supabase
     .from("store_listings")
-    .select("id, wallet_address, title, price, status, stock_quantity, is_digital, external_url")
+    .select("id, wallet_address, title, price, status, stock_quantity, is_digital, external_url, variants")
     .eq("id", listingId)
     .maybeSingle();
 
@@ -113,7 +129,19 @@ async function quoteFor(
   if (listing.status !== "active") return { error: "That item is no longer for sale", status: 400 } as const;
   if (listing.stock_quantity === 0) return { error: "Sold out", status: 400 } as const;
 
-  let priceUsd = Number(listing.price);
+  // A listing with options is always bought as one of them: the option sets the
+  // price and has its own stock. The buyer's pick is checked here, never trusted.
+  const variants = readVariants((listing as any).variants);
+  let variant: ListingVariant | null = null;
+  if (variants.length > 0) {
+    variant = variants.find((v) => v.id === variantId) ?? null;
+    if (!variant) return { error: "Pick an option first", status: 400 } as const;
+    if (variant.stock === 0) return { error: "That option is sold out", status: 400 } as const;
+  }
+
+  let priceUsd = variant?.price != null && Number.isFinite(variant.price) && variant.price > 0
+    ? variant.price
+    : Number(listing.price);
 
   // Buying "from a stream" requires the product to actually be on that stream.
   // Without this, the stream_token_id on the order would be a free-text claim
@@ -129,7 +157,8 @@ async function quoteFor(
       .maybeSingle();
 
     if (!attached) return { error: "That item is not on this stream", status: 404 } as const;
-    priceUsd = Number(attached.live_price ?? listing.price);
+    // An option's own price beats the stream's live price for the base item.
+    if (variant?.price == null) priceUsd = Number(attached.live_price ?? listing.price);
   }
 
   if (!Number.isFinite(priceUsd) || priceUsd <= 0) {
@@ -149,6 +178,7 @@ async function quoteFor(
   return {
     ok: true,
     listing,
+    variant,
     priceUsd,
     dhbUsd,
     dhbAmount,
@@ -203,6 +233,7 @@ Deno.serve(async (req) => {
   // through the same verification with no stream attached to it.
   const tokenId = body.tokenId == null ? "" : String(body.tokenId);
   const listingId = String(body.listingId || "");
+  const variantId = body.variantId == null ? "" : String(body.variantId).slice(0, 64);
 
   if (!listingId) {
     return jsonResponse({ error: "listingId is required" }, 400);
@@ -211,7 +242,7 @@ Deno.serve(async (req) => {
   const supabase = serviceClient();
 
   try {
-    const quote = await quoteFor(supabase, tokenId, listingId);
+    const quote = await quoteFor(supabase, tokenId, listingId, variantId);
     if ("error" in quote) return jsonResponse({ error: quote.error }, quote.status);
 
     if (quote.sellerAddress === buyer) {
@@ -230,7 +261,9 @@ Deno.serve(async (req) => {
         tokenAddress: DHB_BASE_ADDRESS,
         chainId: BASE_CHAIN_ID,
         isDigital: quote.listing.is_digital,
-        stockRemaining: quote.listing.stock_quantity,
+        stockRemaining: quote.variant ? quote.variant.stock : quote.listing.stock_quantity,
+        variantId: quote.variant?.id ?? null,
+        variantLabel: quote.variant?.label ?? null,
         // The client disables Buy on this rather than letting the wallet
         // discover the revert. Recomputed per quote, so it clears itself the
         // moment the token is unpaused — no redeploy, no flag to flip.
@@ -316,7 +349,15 @@ Deno.serve(async (req) => {
       // paid; whoever loses this call is refunded by the creator, and the
       // order still records so there is a trail for it.
       let stockError: string | null = null;
-      if (quote.listing.stock_quantity !== null) {
+      if (quote.variant) {
+        if (quote.variant.stock !== null) {
+          const { error: stockErr } = await supabase.rpc("decrement_listing_variant_stock", {
+            p_listing_id: listingId,
+            p_variant_id: quote.variant.id,
+          });
+          if (stockErr) stockError = "Sold out before this payment landed — contact the seller for a refund";
+        }
+      } else if (quote.listing.stock_quantity !== null) {
         const { error: stockErr } = await supabase.rpc("decrement_listing_stock", {
           p_listing_id: listingId,
         });
@@ -342,6 +383,8 @@ Deno.serve(async (req) => {
           verify_error: stockError,
           paid_token_amount: paidDhb,
           paid_token_symbol: "DHB",
+          variant_id: quote.variant?.id ?? null,
+          variant_label: quote.variant?.label ?? null,
         })
         .select()
         .single();

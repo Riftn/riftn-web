@@ -405,6 +405,16 @@ function unitsToDhb(units: bigint): number {
   return Number(units / 10n ** BigInt(DHB_DECIMALS - 6)) / 1e6;
 }
 
+/** The Riftn API, by the shared internal secret (constant-time compare). */
+function internalCaller(req: Request): boolean {
+  const secret = Deno.env.get("INTERNAL_SERVICE_SECRET");
+  const got = req.headers.get("x-internal-secret") ?? "";
+  if (!secret || got.length !== secret.length) return false;
+  let diff = 0;
+  for (let i = 0; i < secret.length; i++) diff |= secret.charCodeAt(i) ^ got.charCodeAt(i);
+  return diff === 0;
+}
+
 function positiveInt(value: unknown): number | null {
   const n = Number(value);
   return Number.isInteger(n) && n > 0 ? n : null;
@@ -423,6 +433,44 @@ Deno.serve(async (req) => {
   }
 
   const action = String(body.action || "");
+
+  // ── App settle: a trade paid with in-app tokens ─────────────────────────
+  // The Riftn API moves the tokens (its own ledger, keyed once per trade) and
+  // then marks the row here. Only the API can call this: x-internal-secret.
+  if (action === "app-settle") {
+    if (!internalCaller(req)) return jsonResponse({ error: "Forbidden" }, 403);
+    const tradeId = String(body.tradeId || "");
+    const receipt = String(body.receipt || "").toLowerCase();
+    const amount = Number(body.amount);
+    if (!/^[0-9a-f-]{36}$/i.test(tradeId)) return jsonResponse({ error: "tradeId is required" }, 400);
+    if (!/^app:[\w:.-]{4,200}$/.test(receipt)) return jsonResponse({ error: "A token receipt is required" }, 400);
+    const supabase = serviceClient();
+    const { data: trade } = await supabase.from("fraction_trades").select("*").eq("id", tradeId).maybeSingle();
+    if (!trade) return jsonResponse({ error: "Trade not found" }, 404);
+    if (trade.status === "settled") return jsonResponse({ success: true, trade, alreadySettled: true });
+    if (trade.status !== "awaiting_payment") {
+      return jsonResponse({ error: "That trade is not waiting on a payment" }, 400);
+    }
+    const now = new Date().toISOString();
+    const { data: settled, error } = await supabase
+      .from("fraction_trades")
+      .update({
+        status: "settled",
+        tx_hash: receipt,
+        paid_at: now,
+        settled_at: now,
+        ...(Number.isFinite(amount) && amount > 0 ? { total_dhb: amount } : {}),
+      })
+      .eq("id", tradeId)
+      .eq("status", "awaiting_payment")
+      .select()
+      .maybeSingle();
+    if (error) {
+      console.error("[fraction-checkout] app-settle", error);
+      return jsonResponse({ error: "Could not settle" }, 500);
+    }
+    return jsonResponse({ success: true, trade: settled });
+  }
 
   // ── Who is asking ───────────────────────────────────────────────────────
   //

@@ -809,7 +809,7 @@ serve(async (req) => {
             "creator": {
                 title: "Riftn Creator Studio: AI Image, Video & Music",
                 description: "Generate images, videos, songs and branded posters with the Riftn Creator Studio. One workspace for every AI tool a modern creator needs.",
-                body: `<h2>One studio for every AI tool</h2><p>The Riftn Creator Studio bundles image, video, music, voice and poster generation with per-job RIFT payments and a private generation library. Pick a model, describe what you want and publish the result straight to the decentralized feed, no plugins, no context switching.</p><h2>Included tools</h2><ul><li>Image generation with FLUX, Ideogram, Recraft and Nano Banana models.</li><li>Video generation with Kling, Veo, Seedance and other available models.</li><li>Music generation with ElevenLabs.</li><li>Voice cloning and text-to-speech with ElevenLabs.</li><li>Branded poster templates using the Riftn design system.</li></ul><p>Completed results are saved to your private library. Check the saved status before leaving; pending saves can be retried. Paid jobs show a quote before payment, and free audio tools require sign-in with usage limits.</p>`,
+                body: `<h2>One studio for every AI tool</h2><p>The Riftn Creator Studio bundles image, video, music, voice and poster generation with per-job token payments and a private generation library. Pick a model, describe what you want and publish the result straight to the decentralized feed, no plugins, no context switching.</p><h2>Included tools</h2><ul><li>Image generation with FLUX, Ideogram, Recraft and Nano Banana models.</li><li>Video generation with Kling, Veo, Seedance and other available models.</li><li>Music generation with ElevenLabs.</li><li>Voice cloning and text-to-speech with ElevenLabs.</li><li>Branded poster templates using the Riftn design system.</li></ul><p>Completed results are saved to your private library. Check the saved status before leaving; pending saves can be retried. Paid jobs show a quote before payment, and free audio tools require sign-in with usage limits.</p>`,
             },
             "editor": {
                 title: "Riftn Video Editor: In-Browser Timeline",
@@ -829,7 +829,7 @@ serve(async (req) => {
             "affiliate": {
                 title: "Riftn Affiliate: Earn 20% Revenue Share",
                 description: "Refer creators to Riftn and earn 20% of the revenue they generate, plus 5% from second-tier invites. Transparent on-chain payouts.",
-                body: `<h2>How the affiliate program works</h2><p>Every Riftn user gets a personal referral link. When someone signs up through your link and spends on Creator Studio credits, premium subscriptions or ads, you earn <strong>20% of the revenue</strong> for the lifetime of that account. Second-tier invites (their referrals) earn you another <strong>5%</strong>. Payouts happen in RIFT.</p>`,
+                body: `<h2>How the affiliate program works</h2><p>Every Riftn user gets a personal referral link. When someone signs up through your link and spends on Creator Studio credits, premium subscriptions or ads, you earn <strong>20% of the revenue</strong> for the lifetime of that account. Second-tier invites (their referrals) earn you another <strong>5%</strong>. Payouts happen in tokens.</p>`,
             },
             "premium": {
                 title: "Riftn Extra: Premium Membership",
@@ -837,14 +837,14 @@ serve(async (req) => {
                 body: `<h2>Riftn Extra perks</h2><ul><li>Larger video and image upload limits.</li><li>Priority AI credits and faster queue times in the Creator Studio.</li><li>Extra bookmark folders, saved prompts and profile customisation.</li><li>Exclusive drops, badges and community events.</li><li>Cashback on the XL tier for the first 50 subscribers.</li></ul><p>Riftn Extra is billed monthly via Stripe and unlocks across the entire Riftn network, social, video, music and TV.</p>`,
             },
             "governance": {
-                title: "Riftn Governance: Vote with RIFT",
-                description: "Propose and vote on the future of Riftn with RIFT tokens. Transparent governance for the decentralized social network.",
-                body: `<h2>On-chain governance</h2><p>RIFT holders shape Riftn's roadmap. Any staker can open a proposal, for new features, moderation rules, treasury spend or partnerships, and the community votes with their staked RIFT weight. Results are transparent, tallied on-chain and executed by the core team on approved proposals.</p>`,
+                title: "Riftn Governance: Vote with tokens",
+                description: "Propose and vote on the future of Riftn with tokens. Transparent governance for the decentralized social network.",
+                body: `<h2>On-chain governance</h2><p>Token holders shape Riftn's roadmap. Any staker can open a proposal, for new features, moderation rules, treasury spend or partnerships, and the community votes with their staked tokens weight. Results are transparent, tallied on-chain and executed by the core team on approved proposals.</p>`,
             },
             "leaderboard": {
                 title: "Riftn Leaderboard: Top Creators & Stakers",
-                description: "See the top Riftn creators, RIFT stakers and community leaders.",
-                body: `<h2>Who's on top</h2><p>The Riftn Leaderboard ranks the network's biggest creators, tippers and RIFT stakers. Snapshots are taken daily and the top ranks unlock silhouette badges, on-profile overlays and larger platform rewards.</p>`,
+                description: "See the top Riftn creators, token stakers and community leaders.",
+                body: `<h2>Who's on top</h2><p>The Riftn Leaderboard ranks the network's biggest creators, tippers and token stakers. Snapshots are taken daily and the top ranks unlock silhouette badges, on-profile overlays and larger platform rewards.</p>`,
             },
             "top-100": {
                 title: "Top 100 Cryptos: Live Prices on Riftn",
@@ -854,22 +854,22 @@ serve(async (req) => {
             "music": {
                 title: "Riftn Music: Web3 Songs & Radio",
                 description: "Discover songs and radio stations from Web3 artists on Riftn. Stream, tip and collect on-chain.",
-                body: `<h2>Music, tipping and radio</h2><p>Riftn Music hosts songs from independent Web3 artists, stream them for free, tip in RIFT or collect a token-gated release. Combine tracks into playlists, or tune into a 24/7 community radio station. Every play, tip and follow is recorded on-chain.</p>`,
+                body: `<h2>Music, tipping and radio</h2><p>Riftn Music hosts songs from independent Web3 artists, stream them for free, tip in tokens or collect a token-gated release. Combine tracks into playlists, or tune into a 24/7 community radio station. Every play, tip and follow is recorded on-chain.</p>`,
             },
             "radio": {
                 title: "Riftn Radio: 24/7 Web3 Stations",
                 description: "Tune into Riftn Radio for 24/7 stations curated by the Web3 community.",
-                body: `<h2>Always-on Web3 radio</h2><p>Riftn Radio streams continuous audio stations curated by the community. Discover new artists, keep it in the background while you post, and tip your favourite tracks in RIFT when they come on.</p>`,
+                body: `<h2>Always-on Web3 radio</h2><p>Riftn Radio streams continuous audio stations curated by the community. Discover new artists, keep it in the background while you post, and tip your favourite tracks in tokens when they come on.</p>`,
             },
             "tv": {
                 title: "Riftn TV: Live Streams & Shows",
                 description: "Watch live streams and shows from creators across Riftn TV.",
-                body: `<h2>Live streams and shows</h2><p>Riftn TV brings creators' live streams together in one lineup, plus curated shows and picture-in-picture playback so you can keep watching while you scroll. Follow channels, get notified when they go live and tip in RIFT from the player.</p>`,
+                body: `<h2>Live streams and shows</h2><p>Riftn TV brings creators' live streams together in one lineup, plus curated shows and picture-in-picture playback so you can keep watching while you scroll. Follow channels, get notified when they go live and tip in tokens from the player.</p>`,
             },
             "glossary": {
                 title: "Riftn Glossary: Web3 & DeFi Terms",
                 description: "Plain-English definitions for Web3, DeFi and Riftn-specific terms.",
-                body: `<h2>Plain-English Web3 glossary</h2><p>The Riftn Glossary explains the terms you'll encounter across the decentralized creator network, from wallet, gas and staking, to bridges, escrow, tipping and the RIFT token itself. Written for creators, not for engineers.</p>`,
+                body: `<h2>Plain-English Web3 glossary</h2><p>The Riftn Glossary explains the terms you'll encounter across the decentralized creator network, from wallet, gas and staking, to bridges, escrow, tipping and the tokens token itself. Written for creators, not for engineers.</p>`,
             },
             "bridge": {
                 title: "Riftn Bridge: Move DHB Cross-Chain",
@@ -884,12 +884,12 @@ serve(async (req) => {
             "assistant": {
                 title: "Riftn Assistant: Your Creator AI",
                 description: "Chat with the Riftn Assistant to generate posts, images, videos and songs in seconds.",
-                body: `<h2>Chat, generate, post</h2><p>The Riftn Assistant is a chat interface into the entire Creator Studio. Ask it to draft a post, generate an image or video, translate captions, plan a content calendar or explain how RIFT tokens work, then publish the result to the feed without leaving the conversation.</p>`,
+                body: `<h2>Chat, generate, post</h2><p>The Riftn Assistant is a chat interface into the entire Creator Studio. Ask it to draft a post, generate an image or video, translate captions, plan a content calendar or explain how tokens work, then publish the result to the feed without leaving the conversation.</p>`,
             },
             "creators": {
                 title: "Creators on Riftn: Discover & Follow",
                 description: "Discover creators building on Riftn and follow the ones that match your taste.",
-                body: `<h2>Meet the creators</h2><p>Browse Riftn's active creators by category, chain, badge tier or trending topic. Follow the ones you like, tip them in RIFT and subscribe to their premium content, all from a single decentralized identity.</p>`,
+                body: `<h2>Meet the creators</h2><p>Browse Riftn's active creators by category, chain, badge tier or trending topic. Follow the ones you like, tip them in tokens and subscribe to their premium content, all from a single decentralized identity.</p>`,
             },
             "jobs": {
                 title: "Riftn Jobs: Work with the Team",
@@ -904,7 +904,7 @@ serve(async (req) => {
             "guides/best-decentralized-social-media": {
                 title: "Best Decentralized Social Media 2026 | Riftn Guide",
                 description: "Compare Riftn, Mastodon, Bluesky, Farcaster and Lens, features, tokens, moderation and how to choose the right decentralized social network.",
-                body: `<h2>Best decentralized social networks in 2026</h2><p>Decentralized social networks give creators ownership of their audience and their revenue. This guide compares the biggest options, Riftn, Mastodon, Bluesky, Farcaster and Lens, across features, tokens, moderation model and creator economics, and helps you pick the right one for your audience.</p><h3>How they differ</h3><ul><li><strong>Riftn</strong>, full creator suite (social, video, music, TV, jobs, AI studio) with RIFT tokens built in.</li><li><strong>Mastodon</strong>, federated microblogging, no token, community-run instances.</li><li><strong>Bluesky</strong>, AT Protocol microblogging with account portability, no token.</li><li><strong>Farcaster</strong>, Ethereum-based social protocol focused on frames and casts.</li><li><strong>Lens</strong>, social protocol on Polygon with tokenised profiles and follow NFTs.</li></ul>`,
+                body: `<h2>Best decentralized social networks in 2026</h2><p>Decentralized social networks give creators ownership of their audience and their revenue. This guide compares the biggest options, Riftn, Mastodon, Bluesky, Farcaster and Lens, across features, tokens, moderation model and creator economics, and helps you pick the right one for your audience.</p><h3>How they differ</h3><ul><li><strong>Riftn</strong>, full creator suite (social, video, music, TV, jobs, AI studio) with tokens built in.</li><li><strong>Mastodon</strong>, federated microblogging, no token, community-run instances.</li><li><strong>Bluesky</strong>, AT Protocol microblogging with account portability, no token.</li><li><strong>Farcaster</strong>, Ethereum-based social protocol focused on frames and casts.</li><li><strong>Lens</strong>, social protocol on Polygon with tokenised profiles and follow NFTs.</li></ul>`,
             },
         };
 
