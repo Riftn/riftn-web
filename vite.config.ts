@@ -531,6 +531,8 @@ function indexClassAttributeSelectorsPlugin() {
         const { default: postcss } = await import('postcss');
         // @ts-expect-error plain .mjs build script, no types
         const { collectClassNames, indexClassAttributeSelectors } = await import('./scripts/class-attr-selectors.mjs');
+        // @ts-expect-error plain .mjs build script, no types
+        const { wrapThemeGatedRules } = await import('./scripts/theme-gated-rules.mjs');
         const sheets = [];
         for (const asset of Object.values(bundle)) {
           if (asset.type !== 'asset' || !asset.fileName.endsWith('.css') || asset.source == null) continue;
@@ -540,15 +542,22 @@ function indexClassAttributeSelectorsPlugin() {
         const names: Set<string> = collectClassNames(sheets.map((sheet) => sheet.root));
         let conditions = 0;
         let added = 0;
+        let gated = 0;
+        let wrappers = 0;
         for (const sheet of sheets) {
           const changed: { conditions: number } = indexClassAttributeSelectors(sheet.root, names);
-          if (!changed.conditions) continue;
+          // Rules for a look that is not in use: src/lib/theme-gated-styles.ts
+          // switches these wrappers off until <html> asks for that look.
+          const wrapped: { rules: number; wrappers: number } = wrapThemeGatedRules(sheet.root, postcss);
+          if (!changed.conditions && !wrapped.rules) continue;
           const out = sheet.root.toString();
           conditions += changed.conditions;
+          gated += wrapped.rules;
+          wrappers += wrapped.wrappers;
           added += out.length - sheet.css.length;
           sheet.asset.source = out;
         }
-        if (conditions) console.log(`[index-class-attribute-selectors] ${conditions} conditions, ${Math.round(added / 1024)} KB`);
+        if (conditions || gated) console.log(`[index-class-attribute-selectors] ${conditions} conditions, ${gated} theme rules in ${wrappers} wrappers, ${Math.round(added / 1024)} KB`);
       },
     },
   };
@@ -782,8 +791,9 @@ export default defineConfig(({ mode }) => ({
         // The suffix names the trimmed generation. Raise it whenever a build
         // step starts changing stylesheet text after the name is taken.
         // s3: indexClassAttributeSelectorsPlugin.
+        // s4: the same step wraps rules for looks that are not in use.
         assetFileNames: (asset: { names?: string[] }) =>
-          asset.names?.some((name) => name.endsWith('.css')) ? 'assets/[name]-[hash].s3[extname]' : 'assets/[name]-[hash][extname]',
+          asset.names?.some((name) => name.endsWith('.css')) ? 'assets/[name]-[hash].s4[extname]' : 'assets/[name]-[hash][extname]',
         // Vite 8 bundles with Rolldown, which (unlike Rollup under Vite 5) does
         // not fold modules shared between the entry and lazy routes back into
         // the entry. Left on its own it split the boot path into ~280 chunks,

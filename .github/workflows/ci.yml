@@ -313,6 +313,7 @@ jobs:
         run: |
           node --test scripts/security-dependencies.test.cjs
           node --test scripts/class-attr-selectors.test.mjs
+          node --test scripts/theme-gated-rules.test.mjs
           pnpm test
 
       - name: Render text post share cards
