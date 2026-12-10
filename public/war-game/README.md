@@ -122,8 +122,10 @@ token never enters the frame.
   clears them the moment a second player is ready.
 - `?title=` sets the name on the pause menu, so it follows the arcade listing.
 - Each match is played at its own time of day (morning, noon, afternoon, golden
-  hour or sunset), picked from the room's seed so everyone sees the same light.
+  hour, sunset or a moonlit night), picked from the room's seed so everyone sees the same light.
   A solo run rolls its own. `?tod=<hour>` overrides it.
+- The first-person sleeve is ranger green instead of coyote: a tan forearm over
+  a sand street read as a plank of wood.
 - Tab now holds the scoreboard, so it no longer swaps weapons (1 and 2 do).
 
 Without `mp=1` nothing in this patch runs and the game plays as before.
