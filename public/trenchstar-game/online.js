@@ -125,6 +125,17 @@ export function mountOnline(T) {
   }
   const token = () => webToken() || hostToken;
 
+  /* ------------------------------------------------------------- voice */
+  /* The page around the game (riftn.com or the app) does the talking; this
+     hands it who is in the lobby's voice and how loud each of them is. */
+  function voiceToHost(ev, data) {
+    const msg = { source: 'chartopia-online', type: 'voice', ev, data };
+    try {
+      if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify(msg));
+      else if (parent !== window) parent.postMessage(msg, location.origin);
+    } catch (e) {}
+  }
+
   /* ------------------------------------------------------------- socket */
   async function connect() {
     if (S.socket) return S.socket;
@@ -177,6 +188,8 @@ export function mountOnline(T) {
       const rm = S.remotes.get(id);
       if (rm) { rm.av.play(e); bubble(rm.av.root, rm.av.height, e); }
     });
+    sock.on('voice', d => voiceToHost('voice', d));
+    sock.on('vol', d => voiceToHost('vol', d));
     sock.on('closed', ({ reason }) => {
       S.wantLobby = null;
       dropLobby();
@@ -240,6 +253,7 @@ export function mountOnline(T) {
     for (const id of [...S.remotes.keys()]) removePerson(id);
     S.people.clear();
     paintPill();
+    voiceToHost('voice', null);
   }
 
   function addPerson(p) {

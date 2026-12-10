@@ -48,6 +48,8 @@ import { ARCADE_SANDBOX, getArcadeGame } from '@/config/arcade-games';
 import { getAuthToken } from '@/lib/api/dehub';
 import { parsePresenceRequest } from '@/lib/map-presence';
 import { ArenaLobby } from '@/components/app/arcade/ArenaLobby';
+import { GameVoiceBar } from '@/components/app/arcade/GameVoiceBar';
+import { gameVoice, type VoiceRoster, type VoiceVolumes } from '@/lib/game-voice/game-voice';
 import { ArcadeGameGoLive } from '@/components/app/arcade/ArcadeGoLive';
 import { cleanRoomCode, onlineLink, useArenaSession, type ArenaChoice } from '@/lib/arena/arena-session';
 
@@ -194,6 +196,25 @@ export default function ArcadeGamePage() {
     return url.href;
   }, [game, arenaSeed, solo]);
   useTrenchstarHost(game?.slug==='trenchstar',frameRef);
+  // Chartopia's floor keeps its own socket inside the frame; it hands this page
+  // the room's voice (who is in it, how loud) and the talking happens here, the
+  // same as for the games whose socket lives on this page.
+  const chartopiaVoice = game?.slug === 'trenchstar';
+  useEffect(() => {
+    if (!chartopiaVoice) return;
+    const onMessage = (e: MessageEvent) => {
+      if (e.source !== frameRef.current?.contentWindow) return;
+      const d = e.data as { source?: string; type?: string; ev?: string; data?: unknown } | null;
+      if (!d || d.source !== 'chartopia-online' || d.type !== 'voice') return;
+      if (d.ev === 'voice') gameVoice.roster((d.data as VoiceRoster | null) ?? null);
+      else if (d.ev === 'vol') gameVoice.volumes(d.data as VoiceVolumes);
+    };
+    window.addEventListener('message', onMessage);
+    return () => {
+      window.removeEventListener('message', onMessage);
+      gameVoice.roster(null);
+    };
+  }, [chartopiaVoice]);
   const cap = useMemo(() => game?.checkCapability() ?? { ok: true, reason: '', detail: '' }, [game]);
 
   const [ready, setReady] = useState(false);
@@ -375,6 +396,14 @@ export default function ArcadeGamePage() {
           }}
         />
       )}
+
+      {cap.ok && (game.online || chartopiaVoice) && !solo ? (
+        <GameVoiceBar
+          // Phones: under the top corner's Go live button, clear of the thumbsticks.
+          className="right-3 top-[60px] lg:right-4 lg:top-4"
+          onSignIn={() => openLoginModal({ path: `/arcade/${game.slug}` })}
+        />
+      ) : null}
 
       {/* Stream this game: the Go Live sheet with the game's name on it, and
           the broadcast tucked behind a LIVE pill while playing. */}
