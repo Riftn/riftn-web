@@ -1,4 +1,5 @@
 import { apiCall, DEHUB_API_BASE, authedUpload } from './core';
+import { markPostCommented } from '@/hooks/use-viewer-commented-post';
 import { voiceRecordingFilename } from '@/lib/voice-recording';
 import type { DeHubUser } from './types';
 import i18n from 'i18next';
@@ -274,6 +275,7 @@ export async function postComment(tokenId: string, content: string, replyToId?: 
 
   console.log('[postComment] ← response:', result);
   assertCommentAccepted(result);
+  markPostCommented(tokenId);
   return result;
 }
 
@@ -292,6 +294,7 @@ export async function addComment(params: {
     requiresAuth: true,
   });
   assertCommentAccepted(response);
+  markPostCommented(params.tokenId);
   if (response && typeof response === 'object' && 'result' in response) {
     return response.result;
   }
@@ -344,6 +347,7 @@ export async function addVoiceComment(params: {
 
   const response = await authedUpload<VoiceCommentResponse>(`${url.pathname}${url.search}`, formData);
   assertCommentAccepted(response);
+  markPostCommented(params.tokenId);
   return response;
 }
 
@@ -377,6 +381,7 @@ export async function addImageComment(params: {
 
   const response = await authedUpload<ImageCommentResponse>(`${url.pathname}${url.search}`, formData);
   assertCommentAccepted(response);
+  markPostCommented(params.tokenId);
   return response;
 }
 
@@ -400,6 +405,7 @@ export async function addMediaComment(params: {
 
   const response = await authedUpload<ImageCommentResponse & { videoUrl?: string; audioUrl?: string; audioDuration?: number }>(`${url.pathname}${url.search}`, formData);
   assertCommentAccepted(response);
+  markPostCommented(params.tokenId);
   return response;
 }
 
@@ -420,6 +426,7 @@ export async function addGifComment(params: {
     requiresAuth: true,
   });
   assertCommentAccepted(response);
+  markPostCommented(params.tokenId);
   return response;
 }
 
