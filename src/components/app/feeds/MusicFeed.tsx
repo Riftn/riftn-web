@@ -10,7 +10,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * @module components/app/feeds/MusicFeed
  */
 
-import { useState, useMemo, useRef, useEffect } from 'react';
+import { useState, useMemo, useRef, useEffect, lazy, Suspense } from 'react';
 import { useDragTabIndicator } from '@/hooks/use-drag-tab-indicator';
 import { Disc3 } from "lucide-react";
 import Music from "@/components/ui/cut-icons/music";
@@ -55,6 +55,11 @@ import type { VideoItem } from '@/types/feed.types';
 import { usePersistedFeedFilter } from '@/hooks/use-persisted-feed-filter';
 
 import { formatCount } from '@/lib/format-count';
+import { FeedViewFilterRow } from '@/components/app/feeds/FeedViewFilterRow';
+import { useFeedViewMode, type FeedViewMode } from '@/lib/feed-view-mode';
+
+const FeedListCard = lazy(() => import('@/components/app/feeds/FeedListCard').then((m) => ({ default: m.FeedListCard })));
+const ProfileMixedGrid = lazy(() => import('@/components/app/profile/ProfileMixedGrid').then((m) => ({ default: m.ProfileMixedGrid })));
 // ============================================================================
 // TYPES
 // ============================================================================
@@ -260,12 +265,15 @@ function AllSection({
   audioChart,
   videoChart,
   onOpenStages,
+  wide = false,
 }: {
   radioStations: RadioStation[];
   isLoading: boolean;
   audioChart: React.ReactNode;
   videoChart: React.ReactNode;
   onOpenStages: () => void;
+  /** Wide feed: the four charts sit two by two across the width. */
+  wide?: boolean;
 }) {
   // Show full skeleton on initial load (no chart loaded yet and still fetching)
   if (isLoading) {
@@ -273,7 +281,7 @@ function AllSection({
   }
 
   return (
-    <div className="space-y-10 pb-32">
+    <div data-music-wide={wide ? '' : undefined} className={wide ? "space-y-10 pb-32 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-10 [&>*]:min-w-0" : "space-y-10 pb-32"}>
       {audioChart}
       {videoChart}
       <div>
@@ -286,7 +294,7 @@ function AllSection({
 }
 
 // Music Videos Section - Full list with infinite scroll
-function MusicVideosSection({ walletAddress }: { walletAddress: string | null }) {
+function MusicVideosSection({ walletAddress, viewMode = 'posts' }: { walletAddress: string | null; viewMode?: FeedViewMode }) {
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const isFetchingRef = useRef(false);
   
@@ -365,6 +373,44 @@ function MusicVideosSection({ walletAddress }: { walletAddress: string | null })
     return <EmptyState type="music videos" />;
   }
 
+  const loadMore = (
+    <div ref={loadMoreRef} className="h-10 flex items-center justify-center">
+      {isFetchingNextPage && (
+        <div className="w-6 h-6 border-2 border-zinc-600 border-t-white rounded-full animate-spin" />
+      )}
+    </div>
+  );
+
+  // Wide: the Videos tab's thumbnail grid. Grid: the profile grid's tiles.
+  if (viewMode === 'grid') {
+    return (
+      <div data-feed-root className="pb-32">
+        <Suspense fallback={null}>
+          <div data-feed-view-grid="music" data-cols="3">
+            <ProfileMixedGrid entries={videos.map((video) => ({ key: `video-${video.id}`, type: 'video' as const, data: video }))} />
+          </div>
+        </Suspense>
+        {loadMore}
+      </div>
+    );
+  }
+  if (viewMode === 'list') {
+    return (
+      <div data-feed-root className="pb-32">
+        <div data-feed-view-list-grid="">
+          {videos.map((video, index) => (
+            <WindowedFeedItem key={video.id} data-feed-list-item="" eager={index < 4} estimatedHeight={330} vanishOnDislike={video.id}>
+              <Suspense fallback={<div className="aspect-video w-full" />}>
+                <FeedListCard entry={{ type: 'video', data: video }} eager={index < 4} />
+              </Suspense>
+            </WindowedFeedItem>
+          ))}
+        </div>
+        {loadMore}
+      </div>
+    );
+  }
+
   return (
     <div data-feed-root className="space-y-3 pb-32">
       {videos.map((video, index) => (
@@ -417,6 +463,8 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
 
   const { walletAddress, isAuthenticated } = useAuth();
   const cinematic = useCinematicPhone();
+  // The feed's View pick: Wide/Grid spread the charts and the videos across the width.
+  const viewMode = useFeedViewMode();
 
   // Fetch dynamic block list for authenticated users
   const { data: blockList } = useQuery({
@@ -520,10 +568,11 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
             audioChart={<AudioChart items={audioUploads} isLoading={isLoadingAudio} sort={chartSort} onSort={setChartSort} />}
             videoChart={<MusicVideoChart items={videoChart} isLoading={isLoadingVideoChart} sort={videoChartSort} onSort={setVideoChartSort} />}
             onOpenStages={() => openStageModal('browse')}
+            wide={viewMode !== 'posts'}
           />
         );
       case 'videos':
-        return <MusicVideosSection walletAddress={walletAddress} />;
+        return <MusicVideosSection walletAddress={walletAddress} viewMode={viewMode} />;
       case 'radio':
         return <RadioSection showFilters={showFilters} />;
       case 'stages':
@@ -600,6 +649,7 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
                 })}
               </div>
             </div>
+            <div className="hidden md:block pt-3 px-1"><FeedViewFilterRow tab="music" /></div>
           </motion.div>
         )}
       </AnimatePresence>

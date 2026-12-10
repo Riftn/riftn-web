@@ -199,8 +199,8 @@
   },
   "feedView": {
     "label": "View",
-    "posts": "Posts",
-    "list": "List",
+    "posts": "Focused",
+    "list": "Wide",
     "grid": "Grid",
     "views": "{{views}} views",
     "live": "LIVE",

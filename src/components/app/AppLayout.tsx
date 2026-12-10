@@ -165,8 +165,8 @@ const POST_OVERLAY_ORIGIN_KEY = 'post-overlay-origin';
 
 // The post layer tracks <main>'s live box (the gap between the sidebars) via the
 // CSS vars published below — the same ones the login modal centers against.
-const POST_LAYER_LEFT = 'var(--app-main-left, 0px)';
-const POST_LAYER_WIDTH = 'var(--app-main-width, 100%)';
+const POST_LAYER_LEFT = 'var(--app-feed-layer-left, var(--app-main-left, 0px))';
+const POST_LAYER_WIDTH = 'var(--app-feed-layer-width, var(--app-main-width, 100%))';
 
 function PostOverlayEffects({
   overlayRef,
@@ -298,45 +298,13 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   // terminal's <main> sits: the 80rem shell minus the left sidebar and the
   // rail width for the current breakpoint (RightSidebar: w-72 xl:w-80).
   const isWideMainRoute = location.pathname === '/dex' || location.pathname.startsWith('/dex/') || location.pathname === '/nftmarket' || location.pathname === '/app/nftmarket';
-  useLayoutEffect(() => {
-    const mainEl = mainRef.current;
-    if (!mainEl || typeof ResizeObserver === 'undefined') return;
-
-    const root = document.documentElement.style;
-    const standardColumnWidth = (rect: DOMRect) => {
-      const shell = Math.min(window.innerWidth, 1280);
-      const sidebar = rect.left - (mainEl.parentElement?.getBoundingClientRect().left ?? 0);
-      const w = window.innerWidth;
-      const rail = w >= 1280 ? 320 : w >= 1024 ? 288 : 0;
-      return Math.max(0, shell - sidebar - rail);
-    };
-    // Any write on <html> restyles every element: write only changes.
-    const write = (name: string, value: string) => {
-      if (root.getPropertyValue(name) !== value) root.setProperty(name, value);
-    };
-    const updateBounds = () => {
-      const rect = mainEl.getBoundingClientRect();
-      const width = isWideMainRoute ? Math.min(rect.width, standardColumnWidth(rect)) : rect.width;
-      const left = rect.left + (rect.width - width) / 2;
-      write('--app-main-left', `${left}px`);
-      write('--app-main-width', `${width}px`);
-      write('--app-main-center-x', `${left + width / 2}px`);
-    };
-
-    updateBounds();
-    const observer = new ResizeObserver(updateBounds);
-    observer.observe(mainEl);
-    window.addEventListener('resize', updateBounds);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('resize', updateBounds);
-    };
-  }, [location.pathname, isCollapsed]);
   useEffect(() => () => {
     const root = document.documentElement.style;
     root.removeProperty('--app-main-left');
     root.removeProperty('--app-main-width');
     root.removeProperty('--app-main-center-x');
+    root.removeProperty('--app-feed-layer-left');
+    root.removeProperty('--app-feed-layer-width');
   }, []);
   // Disable browser's automatic scroll restoration globally
   useEffect(() => {
@@ -481,11 +449,57 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   // Posts opened from communities/profiles/explore must not stack home underneath.
   const cameFromHomeOverlay = sessionStorage.getItem(POST_OVERLAY_ORIGIN_KEY) === 'home';
   const showHomePagePersisted = isPostRoute && isFromFeed && (navigatingFromHomeToPost || cameFromHomeOverlay || cameFromHome);
-  // Home or Videos drawn as List or Grid reads like a video site: the right
+  // The feed drawn Wide or Grid (any tab) reads like a video site: the right
   // rail steps aside and the shell opens to the full width. Kept while a post
   // opened from that feed sits on top, so the feed behind it never re-lays out.
   const feedWide = useFeedWide();
   const feedWideShell = feedWide && (isHomeFeedRoute(location.pathname) || showHomePagePersisted);
+
+  // A Wide/Grid feed widens <main> the same way: sheets, the login modal and
+  // dialogs keep the normal column width, centred on the feed.
+  useLayoutEffect(() => {
+    const mainEl = mainRef.current;
+    if (!mainEl || typeof ResizeObserver === 'undefined') return;
+
+    const root = document.documentElement.style;
+    const standardColumnWidth = (rect: DOMRect) => {
+      const shell = Math.min(window.innerWidth, 1280);
+      const sidebar = rect.left - (mainEl.parentElement?.getBoundingClientRect().left ?? 0);
+      const w = window.innerWidth;
+      const rail = w >= 1280 ? 320 : w >= 1024 ? 288 : 0;
+      return Math.max(0, shell - sidebar - rail);
+    };
+    // Any write on <html> restyles every element: write only changes.
+    const write = (name: string, value: string) => {
+      if (root.getPropertyValue(name) !== value) root.setProperty(name, value);
+    };
+    const updateBounds = () => {
+      const rect = mainEl.getBoundingClientRect();
+      const width = isWideMainRoute || feedWideShell ? Math.min(rect.width, standardColumnWidth(rect)) : rect.width;
+      const left = rect.left + (rect.width - width) / 2;
+      write('--app-main-left', `${left}px`);
+      write('--app-main-width', `${width}px`);
+      write('--app-main-center-x', `${left + width / 2}px`);
+      // The post layer opened from a Wide feed covers the feed's full width,
+      // so the feed behind it never shows at the sides.
+      if (feedWideShell) {
+        write('--app-feed-layer-left', `${rect.left}px`);
+        write('--app-feed-layer-width', `${rect.width}px`);
+      } else {
+        root.removeProperty('--app-feed-layer-left');
+        root.removeProperty('--app-feed-layer-width');
+      }
+    };
+
+    updateBounds();
+    const observer = new ResizeObserver(updateBounds);
+    observer.observe(mainEl);
+    window.addEventListener('resize', updateBounds);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', updateBounds);
+    };
+  }, [location.pathname, isCollapsed, feedWideShell]);
 
   // Swallow the post overlay (post card + related feed) at the home nav pill's
   // top edge under the glass themes — the pill peeks above this overlay, so its

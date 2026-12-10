@@ -199,8 +199,8 @@
   },
   "feedView": {
     "label": "Vista",
-    "posts": "Publicaciones",
-    "list": "Lista",
+    "posts": "Enfocada",
+    "list": "Amplia",
     "grid": "Cuadrícula",
     "views": "{{views}} vistas",
     "live": "EN VIVO",

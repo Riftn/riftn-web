@@ -155,12 +155,10 @@
           if (localStorage.getItem('riftn.chat.ownBubble') === 'true') d.dataset.chatOwnBubble = '';
           d.dataset.shortsEnabled = localStorage.getItem('shorts-enabled') === 'false' ? 'false' : 'true';
           d.dataset.sidebarCollapsed = localStorage.getItem('sidebar-collapsed') === 'true' ? 'true' : 'false';
-          // Home or Videos in List/Grid has no right rail (src/lib/feed-view-mode.ts).
+          // The feed in Wide/Grid has no right rail, on every tab (src/lib/feed-view-mode.ts).
           try {
-            var fvPath = location.pathname, fvTab = fvPath === '/videos' ? 'videos' : 'home';
-            if (fvPath !== '/videos') { var fvSaved = JSON.parse(sessionStorage.getItem('home-feed-state') || 'null'); if (fvSaved && fvSaved.tab) fvTab = fvSaved.tab; }
             var fvModes = JSON.parse(localStorage.getItem('feed-view-mode') || 'null');
-            if (['/', '/app', '/app/', '/videos'].indexOf(fvPath) >= 0 && fvModes && (fvTab === 'home' || fvTab === 'videos') && (fvModes[fvTab] === 'list' || fvModes[fvTab] === 'grid')) d.dataset.feedWide = '';
+            if (['/', '/app', '/app/', '/videos', '/images', '/shorts'].indexOf(location.pathname) >= 0 && fvModes && (fvModes.home === 'list' || fvModes.home === 'grid')) d.dataset.feedWide = '';
           } catch (e) {}
 
           // color-scheme is what the browser paints the CANVAS with — the

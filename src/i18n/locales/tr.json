@@ -199,8 +199,8 @@
   },
   "feedView": {
     "label": "Görünüm",
-    "posts": "Gönderiler",
-    "list": "Liste",
+    "posts": "Odaklı",
+    "list": "Geniş",
     "grid": "Izgara",
     "views": "{{views}} görüntüleme",
     "live": "CANLI",

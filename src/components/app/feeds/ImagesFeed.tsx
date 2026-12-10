@@ -1,4 +1,6 @@
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
+import { FeedViewFilterRow } from '@/components/app/feeds/FeedViewFilterRow';
+import { useFeedViewMode, useWidthColumns, wideImagesColumnsFor } from '@/lib/feed-view-mode';
 import { RetainedPostSurface } from '@/components/app/feeds/RetainedPostSurface';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -227,18 +229,24 @@ function ContentTypeFilterSection({
 const TILE_WIDTHS = [192, 256, 360, 480, 736];
 const EAGER_TILES = 9;
 
-/** CSS width of a tile: the feed column is the window on a phone, ~600px wider up. */
-function tileCssWidth(isLarge: boolean, cols: number): number {
-  const column = typeof window === 'undefined' ? 412 : Math.min(window.innerWidth, 640);
-  return Math.ceil(((column - 16) / cols) * (isLarge ? 2 : 1));
+/** CSS width of the feed column: the window on a phone, ~600px wider up, nearly the whole window when the feed is Wide. */
+function columnCssWidth(wide: boolean): number {
+  if (typeof window === 'undefined') return 412;
+  return wide ? Math.max(640, window.innerWidth - 260) : Math.min(window.innerWidth, 640);
 }
 
-function tileSrc(url: string | undefined, isLarge: boolean, cols: number): string | undefined {
-  return cdnImage(url, { width: deviceWidth(tileCssWidth(isLarge, cols)) });
+/** CSS width of a tile. */
+function tileCssWidth(isLarge: boolean, cols: number, wide: boolean): number {
+  return Math.ceil(((columnCssWidth(wide) - 16) / cols) * (isLarge ? 2 : 1));
 }
 
-function tileSizes(isLarge: boolean, cols: number): string {
+function tileSrc(url: string | undefined, isLarge: boolean, cols: number, wide: boolean): string | undefined {
+  return cdnImage(url, { width: deviceWidth(tileCssWidth(isLarge, cols, wide)) });
+}
+
+function tileSizes(isLarge: boolean, cols: number, wide: boolean): string {
   const share = Math.round(((isLarge ? 2 : 1) / cols) * 100);
+  if (wide) return `(min-width: 768px) ${tileCssWidth(isLarge, cols, true)}px, ${share}vw`;
   return `(min-width: 768px) ${Math.round(640 * share / 100)}px, ${share}vw`;
 }
 
@@ -254,15 +262,21 @@ function CollageView({ posts, onImageClick, loaderRef, isFetchingNextPage, hasNe
   const { t: _copy } = _useCopy();
   const { t } = useI18n();
   const { isCollapsed } = useSidebarCollapse();
-  const cols = isCollapsed ? 4 : 3;
+  // Wide/Grid (the feed's View pick) on tablets and up: the collage spans the
+  // whole width, 4 to 8 tiles across. Phones keep three.
+  const viewMode = useFeedViewMode();
+  const wideCols = useWidthColumns((width) => (width >= 768 ? wideImagesColumnsFor(width, viewMode) : 0));
+  const wide = viewMode !== 'posts' && wideCols > 0;
+  const cols = wide ? wideCols : isCollapsed ? 4 : 3;
   return (
     <div data-grid-feed className="px-2 pb-2 sm:px-3 sm:pb-3">
       <div 
+        data-feed-view-images={wide ? viewMode : undefined}
         className={cn(
           "grid gap-0.5 sm:gap-1",
-          isCollapsed ? "grid-cols-4" : "grid-cols-3"
+          wide ? undefined : isCollapsed ? "grid-cols-4" : "grid-cols-3"
         )}
-        style={{ gridAutoFlow: 'dense' }}
+        style={{ gridAutoFlow: 'dense', gridTemplateColumns: wide ? `repeat(${cols}, minmax(0, 1fr))` : undefined }}
       >
         {posts.map((post, index) => {
           // Make every 4th item (starting from 0) a large tile: 0, 4, 8, 12...
@@ -280,9 +294,9 @@ function CollageView({ posts, onImageClick, loaderRef, isFetchingNextPage, hasNe
               )}
             >
               <img
-                src={tileSrc(post.image, isLargeTile, cols)}
+                src={tileSrc(post.image, isLargeTile, cols, wide)}
                 srcSet={cdnImageSrcSet(post.image, TILE_WIDTHS)}
-                sizes={tileSizes(isLargeTile, cols)}
+                sizes={tileSizes(isLargeTile, cols, wide)}
                 alt=""
                 loading={index < EAGER_TILES ? 'eager' : 'lazy'}
                 decoding="async"
@@ -307,7 +321,7 @@ function CollageView({ posts, onImageClick, loaderRef, isFetchingNextPage, hasNe
                 </div>
                 <div className="flex items-center gap-1 sm:gap-1.5 text-white">
                   <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5" />
-                  <span className="font-semibold text-xs sm:text-sm">{post.comments}</span>
+                  <span className="font-semibold text-xs sm:text-sm">{formatCount(post.comments)}</span>
                 </div>
               </div>
             </div>
@@ -346,6 +360,8 @@ function EndlessScrollView({
   hasNextPage,
   startFromId,
 }: EndlessScrollViewProps) {
+  // Wide feed: one post at a time reads best at post width, centred.
+  const wide = useFeedViewMode() !== 'posts';
   const { t: _copy } = _useCopy();
   const { t } = useI18n();
   const scrollTargetRef = useRef<HTMLDivElement>(null);
@@ -417,7 +433,7 @@ function EndlessScrollView({
     // The scroll anchor is the first child, so space-y would hand the first
     // card a 12px top margin and the gap under the pill would double against
     // the home feed's. The card right after the anchor keeps no margin.
-    <div data-feed-root className="p-2 sm:p-3 pt-0 sm:pt-0 space-y-3 relative [&>[data-scroll-anchor]+*]:!mt-0">
+    <div data-feed-root className={cn("p-2 sm:p-3 pt-0 sm:pt-0 space-y-3 relative [&>[data-scroll-anchor]+*]:!mt-0", wide && "md:mx-auto md:max-w-[46rem]")}>
       {/* Returning to the grid is the nav pill's left slot (it swaps its
           settings icon for a back arrow while this view is up), so there is no
           floating button over the feed. */}
@@ -714,6 +730,7 @@ export function ImagesFeed({
                   </div>
                 </div>
               </div>
+              <div className="hidden md:block"><FeedViewFilterRow tab="images" /></div>
               {/* Reset filters - bottom right */}
               <button
                 onClick={resetAllFilters}

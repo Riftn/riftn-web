@@ -1,4 +1,6 @@
 import { TranslationText } from '@/components/TranslationText';
+import { FeedViewFilterRow } from '@/components/app/feeds/FeedViewFilterRow';
+import { useFeedViewMode } from '@/lib/feed-view-mode';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Live Feed Component
@@ -62,6 +64,8 @@ export function LiveFeed({ isRefreshing = false, showFilters = false }: LiveFeed
   const game = LIVE_GAMES.find(g => g.id === selectedCategory) || null;
   const navigate = useNavigate();
   const cinematic = useCinematicPhone();
+  // The feed's View pick: Wide/Grid lays the streams out as a grid across the width.
+  const wide = useFeedViewMode() !== 'posts';
 
 
   // Fetch 5 TV channels for the carousel preview
@@ -163,6 +167,7 @@ export function LiveFeed({ isRefreshing = false, showFilters = false }: LiveFeed
                 activeKey={selectedCategory || 'all'}
                 onSelect={(key) => setSelectedCategory(key === 'all' ? null : key)}
               />
+              <div className="hidden md:block pt-4"><FeedViewFilterRow tab="live" /></div>
             </div>
           </motion.div>
         )}
@@ -187,6 +192,16 @@ export function LiveFeed({ isRefreshing = false, showFilters = false }: LiveFeed
             ) : shownStreams.length === 0 ? (
               <p className="px-1 py-6 text-center text-sm text-zinc-400">{_copy("copy.1de134eff461", { defaultValue: "No one is streaming " })}{game?.name}{_copy("copy.51599ee1733e", { defaultValue: " right now." })}</p>
             ) : (
+              wide ? (
+                // Wide feed: every stream on screen at once, a row of 2 to 5.
+                <div data-live-wide-grid className="grid gap-3 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 min-[2200px]:grid-cols-5">
+                  {shownStreams.map((stream) => (
+                    <div key={stream.id} className="min-w-0">
+                      <LiveCard stream={stream} />
+                    </div>
+                  ))}
+                </div>
+              ) : (
               <SwipeableCarousel>
                 <div className="flex gap-3 overflow-x-auto scrollbar-hide pr-12">
                   {shownStreams.map((stream) => (
@@ -196,6 +211,7 @@ export function LiveFeed({ isRefreshing = false, showFilters = false }: LiveFeed
                   ))}
                 </div>
               </SwipeableCarousel>
+              )
             )}
           </div>
 
@@ -257,7 +273,7 @@ export function LiveFeed({ isRefreshing = false, showFilters = false }: LiveFeed
                       <div className="flex items-center gap-2 text-zinc-500 text-xs">
                         <span className="flex items-center gap-0.5">
                           <Radio className="w-3 h-3" />
-                          {streamsPerGame[category.id] ?? 0}
+                          {formatCount(streamsPerGame[category.id] ?? 0)}
                         </span>
                       </div>
                     </div>
