@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeElement, routeShape } from './web-vitals-report';
+import { describeDialog, describeElement, routeShape } from './web-vitals-report';
 
 describe('web vitals report', () => {
   it('groups pages by kind', () => {
@@ -15,5 +15,13 @@ describe('web vitals report', () => {
     expect(name).toBe('button[role=tab][data-feed-nav].flex.h-11');
     expect(name).not.toContain('Dana');
     expect(describeElement(null)).toBeNull();
+  });
+
+  it('tells sheets apart by the data names inside them, never their text', () => {
+    document.body.innerHTML = '<div role="dialog" data-vaul-drawer data-state="open"><input data-menu-search value="Dana"><a id="t" data-menu-tile="idle" data-state="on">Dana</a><div data-menu-footer>Dana</div></div><p id="out">x</p>';
+    const name = describeDialog(document.getElementById('t'));
+    expect(name).toBe('menu-search,menu-tile,menu-footer');
+    expect(describeDialog(document.getElementById('out'))).toBeNull();
+    expect(describeDialog(null)).toBeNull();
   });
 });

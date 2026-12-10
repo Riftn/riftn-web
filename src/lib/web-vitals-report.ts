@@ -3,8 +3,10 @@
  *
  * Search Console only gives one 28-day number for the whole site. This sends
  * the same three measures per visit, with what caused them: which element was
- * the largest paint, which one jumped, and which tap was slow and where its
- * time went. One event per page load, when the tab is first hidden.
+ * the largest paint, which one jumped (in which sheet, from where to where, and
+ * whether a keyboard had just resized the page), which tap was slow and which
+ * script took the time, and how long the page was blocked before it painted.
+ * One event per page load, when the tab is first hidden.
  *
  * Loaded lazily with the rest of analytics; the observers read buffered
  * entries, so starting late loses nothing. No text content is ever read:
@@ -12,9 +14,12 @@
  */
 import { trackVitals } from '@/lib/analytics-client';
 
-type ShiftEntry = PerformanceEntry & { value: number; hadRecentInput: boolean; sources?: { node?: Node | null }[] };
+type ShiftEntry = PerformanceEntry & { value: number; hadRecentInput: boolean; sources?: ShiftSource[] };
 type LcpEntry = PerformanceEntry & { element?: Element | null; url?: string; size: number };
 type EventEntry = PerformanceEntry & { interactionId?: number; processingStart: number; processingEnd: number; target?: Node | null };
+type ScriptTiming = { invoker?: string; invokerType?: string; sourceURL?: string; sourceFunctionName?: string; duration: number; forcedStyleAndLayoutDuration?: number };
+type FrameEntry = PerformanceEntry & { blockingDuration?: number; scripts?: ScriptTiming[] };
+type ShiftSource = { node?: Node | null; previousRect?: DOMRectReadOnly; currentRect?: DOMRectReadOnly };
 
 let started = false;
 
@@ -32,6 +37,34 @@ export function describeElement(node: Node | null | undefined): string | null {
   const classes = typeof el.className === 'string' ? el.className.split(/\s+/).filter(Boolean).slice(0, 2) : [];
   for (const name of classes) out += `.${name}`;
   return out.slice(0, 120);
+}
+
+/**
+ * Which sheet or dialog an element is in, by the data-* names inside it:
+ * `menu-search,menu-footer,menu-tile`. Every sheet shares one wrapper, so the
+ * wrapper alone cannot say which one moved or was slow.
+ */
+export function describeDialog(node: Node | null | undefined): string | null {
+  const el = node && node.nodeType !== 1 ? node.parentElement : (node as Element | null | undefined);
+  const dialog = el?.closest('[role="dialog"], [role="alertdialog"], [role="menu"]');
+  if (!dialog) return null;
+  const names = new Set<string>();
+  for (const inner of dialog.querySelectorAll('*')) {
+    for (const name of inner.getAttributeNames()) {
+      if (!name.startsWith('data-') || /^data-(state|vaul|radix|orientation|side|align|disabled|highlighted)/.test(name)) continue;
+      names.add(name.slice(5));
+    }
+    if (names.size >= 6) break;
+  }
+  return [...names].slice(0, 6).join(',') || (dialog.getAttribute('role') ?? null);
+}
+
+/** `index.js#onClick`: the build hash is dropped so one script groups across deploys. */
+function describeScript(script: ScriptTiming): string {
+  const file = (script.sourceURL || '').split('/').pop()?.split('?')[0].replace(/-[\w-]{8}(?=\.)/, '') || (script.invokerType ?? 'script');
+  // `BUTTON.onclick`, `TimerHandler:setTimeout`. A script named by address is the file above, and a page address is not kept.
+  const how = script.invoker && !script.invoker.includes('/') ? script.invoker.slice(0, 40) : '';
+  return `${how}>${file}#${script.sourceFunctionName || ''}`.slice(0, 120);
 }
 
 /** `/post/123` -> `/post/:id`, so pages group by kind. */
@@ -57,11 +90,19 @@ export function startWebVitals(): void {
   let windowStart = 0;
   let windowLast = 0;
   let worstShift: ShiftEntry | null = null;
+  // What the page was doing when the worst jump happened: a keyboard opening
+  // resizes the page on Android and moves every bottom sheet with it.
+  let shiftContext: Record<string, unknown> = {};
+  const heightAtStart = window.innerHeight;
+  let lastInputAt = 0;
+  // Frames that ran long, with the script that took the time: kept short.
+  const frames: FrameEntry[] = [];
   const interactions = new Map<number, { entry: EventEntry; route: string; element: string | null }>();
   // Elements are described the moment they are seen: by the time the report is sent most are gone.
   const taps: { at: number; element: string | null }[] = [];
   const noteTap = (event: Event) => {
     taps.push({ at: event.timeStamp, element: describeElement(event.target as Node | null) });
+    lastInputAt = event.timeStamp;
     if (taps.length > 20) taps.shift();
   };
   for (const type of ['pointerdown', 'click', 'keydown']) addEventListener(type, noteTap, { capture: true, passive: true });
@@ -94,7 +135,19 @@ export function startWebVitals(): void {
     if (windowValue > cls) cls = windowValue;
     if (!worstShift || entry.value > worstShift.value) {
       worstShift = entry;
-      shiftElement = describeElement(entry.sources?.[0]?.node);
+      const source = entry.sources?.[0];
+      shiftElement = describeElement(source?.node);
+      const active = document.activeElement;
+      shiftContext = {
+        cls_dialog: describeDialog(source?.node),
+        cls_from: source?.previousRect ? `${round(source.previousRect.y)},${round(source.previousRect.height)}` : null,
+        cls_to: source?.currentRect ? `${round(source.currentRect.y)},${round(source.currentRect.height)}` : null,
+        cls_sources: entry.sources?.length ?? 0,
+        cls_viewport_height: window.innerHeight,
+        cls_viewport_resized: window.innerHeight !== heightAtStart,
+        cls_typing: active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement || (active instanceof HTMLElement && active.isContentEditable),
+        cls_since_input_ms: lastInputAt ? round(entry.startTime - lastInputAt) : null,
+      };
     }
   });
   watch('event', (raw) => {
@@ -117,6 +170,24 @@ export function startWebVitals(): void {
     }
   }, { durationThreshold: 40 });
 
+  watch('long-animation-frame', (raw) => {
+    const entry = raw as FrameEntry;
+    if (entry.duration < 100) return;
+    frames.push(entry);
+    if (frames.length > 60) frames.splice(0, 1);
+  });
+  /** The script that took longest in the frames overlapping a span of time. */
+  const slowestScript = (from: number, to: number) => {
+    let best: ScriptTiming | null = null;
+    let frameMs = 0;
+    for (const frame of frames) {
+      if (frame.startTime > to || frame.startTime + frame.duration < from) continue;
+      frameMs = Math.max(frameMs, frame.duration);
+      for (const script of frame.scripts ?? []) if (!best || script.duration > best.duration) best = script;
+    }
+    return { script: best as ScriptTiming | null, frameMs };
+  };
+
   // The largest paint is settled by the first tap or key.
   const closeLcp = () => { lcpOpen = false; };
   addEventListener('pointerdown', closeLcp, { once: true, capture: true, passive: true });
@@ -134,6 +205,11 @@ export function startWebVitals(): void {
     const slow = ranked[Math.min(ranked.length - 1, Math.floor(interactionCount / 50))];
     const connection = (navigator as { connection?: { effectiveType?: string; saveData?: boolean } }).connection;
     const lcpEntry = lcp as LcpEntry | null;
+    const slowWork = slow ? slowestScript(slow.entry.startTime, slow.entry.startTime + slow.entry.duration) : null;
+    // Before the largest paint, or the first ten seconds when there is none.
+    const bootEnd = lcpEntry?.startTime ?? 10_000;
+    const bootFrames = frames.filter((frame) => frame.startTime < bootEnd);
+    const bootWork = slowestScript(0, bootEnd);
     trackVitals({
       route: landed,
       opened_hidden: openedHidden,
@@ -146,6 +222,7 @@ export function startWebVitals(): void {
       cls: Math.round(cls * 1000) / 1000,
       cls_element: shiftElement,
       cls_at_ms: worstShift ? round((worstShift as ShiftEntry).startTime) : null,
+      ...shiftContext,
       interactions: interactionCount,
       inp_ms: slow ? round(slow.entry.duration) : null,
       inp_event: slow?.entry.name ?? null,
@@ -155,6 +232,16 @@ export function startWebVitals(): void {
       inp_wait_ms: slow ? round(slow.entry.processingStart - slow.entry.startTime) : null,
       inp_handler_ms: slow ? round(slow.entry.processingEnd - slow.entry.processingStart) : null,
       inp_paint_ms: slow ? round(slow.entry.startTime + slow.entry.duration - slow.entry.processingEnd) : null,
+      inp_dialog: slow ? describeDialog(slow.entry.target) : null,
+      inp_script: slowWork?.script ? describeScript(slowWork.script) : null,
+      inp_script_ms: slowWork?.script ? round(slowWork.script.duration) : null,
+      inp_layout_ms: slowWork?.script ? round(slowWork.script.forcedStyleAndLayoutDuration ?? 0) : null,
+      inp_frame_ms: slowWork ? round(slowWork.frameMs) : null,
+      boot_long_frames: bootFrames.length,
+      boot_blocked_ms: round(bootFrames.reduce((total, frame) => total + (frame.blockingDuration ?? 0), 0)),
+      boot_script: bootWork.script ? describeScript(bootWork.script) : null,
+      boot_script_ms: bootWork.script ? round(bootWork.script.duration) : null,
+      boot_layout_ms: bootWork.script ? round(bootWork.script.forcedStyleAndLayoutDuration ?? 0) : null,
       visible_ms: round(performance.now()),
       signed_in: (() => { try { return !!localStorage.getItem('dehub_token'); } catch { return null; } })(),
       theme: document.documentElement.dataset.theme ?? null,
