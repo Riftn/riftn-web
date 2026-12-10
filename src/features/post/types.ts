@@ -186,7 +186,7 @@ export interface PostFormActions {
   setPostLayout: (layout: 'comic' | null) => void;
   /** Adds comic pages, shrinking big art first. */
   addComicPages: (files: File[]) => Promise<void>;
-  handleEnhanceWithAI: (mode?: 'spellcheck' | 'grammar' | 'style', style?: string) => Promise<void>;
+  handleEnhanceWithAI: (mode?: 'spellcheck' | 'grammar' | 'style' | 'expand', style?: string) => Promise<void>;
   /** AI menu > Translate: turn the draft into another language. */
   handleTranslateDraft: (lang: string) => Promise<void>;
   undoTranslateDraft: () => void;

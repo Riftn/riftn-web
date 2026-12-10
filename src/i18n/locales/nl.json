@@ -24569,6 +24569,12 @@
       "again": "Opnieuw proberen",
       "failed": "Kon geen suggesties maken. Probeer het opnieuw."
     },
+    "expand": {
+      "menu": "Uitbreiden",
+      "done": "Concept uitgebreid. Controleer het voor je plaatst.",
+      "undo": "Ongedaan maken",
+      "soon": "Uitbreiden komt binnenkort. Probeer het later opnieuw."
+    },
     "destruct": {
       "offBody": "Het bericht blijft staan.",
       "onBody": "Het bericht verwijdert zichzelf {{value1}} nadat het is geplaatst."
