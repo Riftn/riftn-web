@@ -63,6 +63,8 @@ export function fillMissingPluralForms(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   i18n: any,
   lng: string,
+  /** Skip the store's "added" event when the caller announces the change itself. */
+  options: { silent?: boolean } = {},
 ): number {
   const bundle = i18n.getResourceBundle(lng, 'translation') as Bundle | undefined;
   if (!bundle) return 0;
@@ -80,6 +82,6 @@ export function fillMissingPluralForms(
   const patch: Bundle = {};
   collect(bundle, suffixes, patch);
   const added = countLeaves(patch);
-  if (added > 0) i18n.addResourceBundle(lng, 'translation', patch, true, false);
+  if (added > 0) i18n.addResourceBundle(lng, 'translation', patch, true, false, { silent: !!options.silent, skipCopy: true });
   return added;
 }

@@ -68,3 +68,33 @@ describe('feature language packs', () => {
     expect(localStorage.getItem('user-preferred-language')).toBe('tr');
   });
 });
+
+describe('announcing language packs', () => {
+  it('tells the page once when several packs land together', async () => {
+    vi.resetModules();
+    localStorage.clear();
+    const packs: Record<string, unknown> = {
+      creator: { editor: { packProbe: 'Editor loaded' } },
+      commerce: { careers: { packProbe: 'Shop loaded' } },
+    };
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      const group = String(url).split('/').pop()!.replace('.json', '');
+      return { ok: true, json: async () => packs[group] ?? {} };
+    }));
+    const { default: i18n } = await import('./index');
+    const announced = vi.fn();
+    i18n.store.on('added', announced);
+
+    i18n.t('editor.packProbe');
+    i18n.t('careers.packProbe');
+    await vi.waitFor(() => expect(i18n.getResource('en', 'translation', 'careers.packProbe')).toBe('Shop loaded'));
+    // In the store, and readable, before anything is announced.
+    expect(i18n.t('editor.packProbe')).toBe('Editor loaded');
+    expect(announced).not.toHaveBeenCalled();
+
+    await vi.waitFor(() => expect(announced).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(announced).toHaveBeenCalledTimes(1);
+    expect(announced.mock.calls[0].slice(0, 2)).toEqual(['en', 'translation']);
+  });
+});
