@@ -100,7 +100,7 @@ import { resolveViewCount } from '@/lib/engagement';
 import { PostCard } from '@/components/app/cards/PostCard';
 import { VideoCard } from '@/components/app/cards/VideoCard';
 import { ImageCard } from '@/components/app/cards/ImageCard';
-import { ShortsReel } from '@/components/app/cards/ShortsReel';
+import { ShortsReel, ShortsReelPlaceholder } from '@/components/app/cards/ShortsReel';
 import { LiveCard } from '@/components/app/cards/LiveCard';
 import { MasonrySegment } from '@/components/app/feeds/MasonrySegment';
 
@@ -193,7 +193,9 @@ const INFINITE_SCROLL_PREFETCH_MARGIN = '1500px 0px';
 const SCROLL_REEL_FETCH_LIMIT = 50;
 /** First-render height of a carousel before it has been measured. */
 function insertEstimate(key: string): number {
-  if (key.startsWith('shorts-')) return 300;
+  // A tile is 120px wide on phones and 180px from tablets up, 9:16, plus the
+  // strip's 4px foot. A wrong guess here moves the posts under the row.
+  if (key.startsWith('shorts-')) return typeof window !== 'undefined' && window.innerWidth >= 768 ? 324 : 218;
   if (key === 'live-now') return 260;
   return 220;
 }
@@ -2133,6 +2135,12 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
             <ShortsReel shorts={batch!} pool={shortsPool} onLoadMore={loadMoreShorts}
               hasMore={shortsHasMore} isLoadingMore={shortsLoadingMore} />
           </div>,
+        );
+        // The opening row sits right under the first post and its clips come
+        // from two more requests. Hold its place until they answer, or it lands
+        // seconds later and pushes the post being read down the screen.
+        else if (batchIndex === 0 && shortsCount > 0 && shortsRotation.pending && colCount <= 1 && viewMode !== 'list') inserts.push(
+          <div key="shorts-pending" data-shorts-after-post={posts}><ShortsReelPlaceholder /></div>,
         );
         // Keep other inserts at least two posts away from a Shorts boundary.
         if (slot === homeSuggestedAfter(colCount) && isAuthenticated) inserts.push(<MobileWhoToFollowCarousel key="who-to-follow" />);

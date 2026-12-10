@@ -6,7 +6,7 @@ export type ShortsHistoryStore = {
   write: (key: string, value: string) => Promise<void>;
 };
 
-type Draw = { visit: string; seed: string; recent: string[]; rows: string[][] };
+type Draw = { visit: string; seed: string; recent: string[]; rows: string[][]; drawn?: boolean };
 
 export function useShortsRotation<T extends ShortsCandidate>(
   candidates: readonly T[], count: number, visit: string, historyKey: string,
@@ -26,8 +26,11 @@ export function useShortsRotation<T extends ShortsCandidate>(
   useEffect(() => {
     if (!ready || !draw || draw.visit !== visit) return;
     const rows = extendShortsDraw(draw.rows, candidates, count, draw.seed, draw.recent, exhausted);
-    if (rows.length === draw.rows.length) return;
-    setDraw({ ...draw, rows });
+    if (rows.length === draw.rows.length) {
+      if (!draw.drawn) setDraw({ ...draw, drawn: true });
+      return;
+    }
+    setDraw({ ...draw, rows, drawn: true });
     void store.write(historyKey, JSON.stringify(rememberShorts(draw.recent, rows))).catch(() => {});
   }, [candidates, count, ready, exhausted, draw, visit, historyKey, store]);
 
@@ -40,5 +43,8 @@ export function useShortsRotation<T extends ShortsCandidate>(
     }));
   }, [candidates, draw, visit]);
   const allocated = draw?.visit === visit ? draw.rows.flat().length : 0;
-  return { batches, allocated, generation: draw?.seed ?? visit };
+  // Until the first draw has run nobody knows whether a row is coming, so the
+  // feed holds its place instead of letting it push posts down when it lands.
+  const pending = count > 0 && !(draw?.visit === visit && draw.drawn);
+  return { batches, allocated, generation: draw?.seed ?? visit, pending };
 }

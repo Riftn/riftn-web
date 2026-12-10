@@ -43,3 +43,20 @@ it('never shows the previous viewers selection while a new history read is pendi
   resolveRead?.(null);
   await waitFor(() => expect(result.current.batches).toHaveLength(1));
 });
+
+it('says a row is still on its way until the first draw has run, even an empty one', async () => {
+  const store: ShortsHistoryStore = { read: async () => null, write: async () => {} };
+  const { result, rerender } = renderHook(({ ready, items }) =>
+    useShortsRotation(items, 1, 'visit', 'viewer', store, ready, true),
+    { initialProps: { ready: false, items: pool } });
+  expect(result.current.pending).toBe(true);
+  await waitFor(() => expect(result.current.generation).not.toBe('visit'));
+  expect(result.current.pending).toBe(true);
+  rerender({ ready: true, items: pool });
+  await waitFor(() => expect(result.current.batches).toHaveLength(1));
+  expect(result.current.pending).toBe(false);
+
+  const empty = renderHook(() => useShortsRotation([], 1, 'visit', 'viewer', store, true, true));
+  await waitFor(() => expect(empty.result.current.pending).toBe(false));
+  expect(empty.result.current.batches).toEqual([]);
+});
