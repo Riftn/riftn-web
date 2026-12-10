@@ -199,8 +199,8 @@
   },
   "feedView": {
     "label": "Weergave",
-    "posts": "Berichten",
-    "list": "Lijst",
+    "posts": "Gefocust",
+    "list": "Breed",
     "grid": "Raster",
     "views": "{{views}} weergaven",
     "live": "LIVE",

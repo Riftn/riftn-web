@@ -657,7 +657,7 @@ const FEED_RESUME_REFRESH_MS = 5 * 60_000;
 
 export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters = false, pinnedPostId, filtersPortalRef, chipsPortalRef }: HomeFeedProps) {
   // Posts, List or Grid (lib/feed-view-mode), picked in the View row.
-  const viewMode = useFeedViewMode('home');
+  const viewMode = useFeedViewMode();
   const listCols = useListColumns();
   const { t: _copy, i18n } = _useCopy();
   const navigate = useNavigate();

@@ -1,40 +1,41 @@
 /**
- * Feed View row in the feed toggle menu (Home and Videos filters): Posts (full
- * posts, the default), List (big thumbnail with title, channel, views and date)
- * or Grid (small tiles). Sits with the other filter rows and looks like them.
- * The pick is kept per tab on this device and on the account (lib/feed-view-mode).
+ * Feed View row in the feed toggle menu (every feed tab's filters): Focused (full
+ * posts, the default), Wide (the feed takes the whole width: big thumbnails
+ * with title, channel, views and date) or Grid (small tiles). Sits with the
+ * other filter rows and looks like them. One pick for every tab, kept on this
+ * device and on the account (lib/feed-view-mode).
  */
 
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { GalleryVerticalEnd, LayoutGrid, LayoutList } from 'lucide-react';
+import { GalleryVerticalEnd, LayoutGrid, MoveHorizontal } from 'lucide-react';
 import { GlassFilterRow } from '@/components/app/feeds/GlassFilterRow';
 import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 import {
   FEED_VIEW_PREF_KEY,
-  readFeedViewModes,
+  feedViewModesFor,
   useFeedViewMode,
   writeFeedViewModes,
   type FeedViewMode,
-  type FeedViewTab,
 } from '@/lib/feed-view-mode';
 
-export function FeedViewFilterRow({ tab }: { tab: FeedViewTab }) {
+/** `tab` only names the menu it sits in; the pick is the same on every tab. */
+export function FeedViewFilterRow({ tab }: { tab: string }) {
   const { t } = useTranslation();
-  const mode = useFeedViewMode(tab);
+  const mode = useFeedViewMode();
   const prefs = useUserPreferences();
 
   const select = useCallback((next: string) => {
     if (next !== 'posts' && next !== 'list' && next !== 'grid') return;
-    const modes = { ...readFeedViewModes(), [tab]: next as FeedViewMode };
+    const modes = feedViewModesFor(next as FeedViewMode);
     writeFeedViewModes(modes);
     prefs?.setPref(FEED_VIEW_PREF_KEY, modes);
-  }, [tab, prefs]);
+  }, [prefs]);
 
   const icon = 'h-3.5 w-3.5 flex-shrink-0';
   const items = [
-    { key: 'posts', label: <span className="flex items-center gap-1.5"><GalleryVerticalEnd className={icon} strokeWidth={2} />{t('feedView.posts', 'Posts')}</span> },
-    { key: 'list', label: <span className="flex items-center gap-1.5"><LayoutList className={icon} strokeWidth={2} />{t('feedView.list', 'List')}</span> },
+    { key: 'posts', label: <span className="flex items-center gap-1.5"><GalleryVerticalEnd className={icon} strokeWidth={2} />{t('feedView.posts', 'Focused')}</span> },
+    { key: 'list', label: <span className="flex items-center gap-1.5"><MoveHorizontal className={icon} strokeWidth={2} />{t('feedView.list', 'Wide')}</span> },
     { key: 'grid', label: <span className="flex items-center gap-1.5"><LayoutGrid className={icon} strokeWidth={2} />{t('feedView.grid', 'Grid')}</span> },
   ];
 

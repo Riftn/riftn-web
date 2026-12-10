@@ -199,8 +199,8 @@
   },
   "feedView": {
     "label": "Vue",
-    "posts": "Publications",
-    "list": "Liste",
+    "posts": "Focus",
+    "list": "Large",
     "grid": "Grille",
     "views": "{{views}} vues",
     "live": "EN DIRECT",

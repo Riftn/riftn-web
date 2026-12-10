@@ -69,7 +69,6 @@ import { closeCommentsSplit } from '@/lib/comments-split';
 import { FeedSearchBar } from '@/components/app/navigation/FeedSearchBar';
 import { FeedSearchLens, useFeedSearchLens } from '@/components/app/navigation/FeedSearchLens';
 import { activeFeedSearchQuery, closeFeedSearch, getFeedSearchState, isFeedSearchTab, openFeedSearch, useFeedSearch } from '@/lib/feed-search';
-import { setActiveFeedViewTab } from '@/lib/feed-view-mode';
 
 const loadVideosFeed = () => import('@/components/app/feeds/VideosFeed').then(m => ({ default: m.VideosFeed }));
 const loadImagesFeed = () => import('@/components/app/feeds/ImagesFeed').then(m => ({ default: m.ImagesFeed }));
@@ -443,7 +442,6 @@ export default function HomePage() {
   }, [activeTab]);
 
   // List and Grid drop the desktop right rail while Home or Videos is showing.
-  useLayoutEffect(() => { setActiveFeedViewTab(activeTab); }, [activeTab]);
 
   /**
    * Reset all filter states.
