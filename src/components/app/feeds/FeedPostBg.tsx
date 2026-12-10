@@ -26,7 +26,7 @@ export default function FeedPostBg({ post, children }: { post: TextPost; childre
           light backdrop gets a veil and reads as dark (same as the app). */}
       <div data-feed-post-bg className="rounded-xl p-3" {...postBgHostProps(light ? { ...bg, tone: 'dark' } : bg, post.id)}>
         <PostBgLayer bg={bg} seed={post.id} />
-        {light && <span aria-hidden className="pointer-events-none absolute inset-0 -z-[1] rounded-[inherit]" style={{ background: 'rgba(0, 0, 0, 0.42)' }} />}
+        {light && <span aria-hidden className="pointer-events-none absolute inset-0 -z-[1] rounded-[inherit]" style={{ background: 'rgba(0, 0, 0, 0.6)' }} />}
         {children}
       </div>
     </ProfilePostBgArtContext.Provider>
