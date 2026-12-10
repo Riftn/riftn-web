@@ -9,16 +9,18 @@
  * same reactions capsule on top (all ten post reactions), arrow keys, Esc.
  */
 
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { openPostInfo } from '@/lib/preload-post-page';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { EyeOff, Palette, Pin, Share, Type, UserCheck } from 'lucide-react';
+import { EyeOff, Hash, Palette, Pin, Share, Type, UserCheck } from 'lucide-react';
 import { copyMedia } from '@/lib/copy-media';
 import { MessageMenu, type MessageMenuAction } from '@/components/app/chat/MessageMenu';
 import Flag from '@/components/ui/cut-icons/report';
+import Check from '@/components/ui/cut-icons/check';
+import Profile from '@/components/ui/cut-icons/profile';
 import Ban from '@/components/ui/cut-icons/blocked';
 import VolumeX from '@/components/ui/cut-icons/mute';
 import UserPlus from '@/components/ui/cut-icons/add-account';
@@ -45,7 +47,7 @@ import { useBookmarkPost } from '@/hooks/use-bookmarks';
 import { useTogglePin, useIsPostPinned } from '@/hooks/use-pins';
 import { useFollow } from '@/hooks/use-follow';
 import { useMuteAuthor } from '@/hooks/use-mute-author';
-import { useNotInterested } from '@/hooks/use-not-interested';
+import { useNotInterested, type NotInterestedChoice } from '@/hooks/use-not-interested';
 import { useBlockAuthor } from '@/hooks/use-block-author';
 import { useSuperpowers } from '@/hooks/use-superpowers';
 import { usePostLinkCopyCount, useTrackPostLinkCopy } from '@/hooks/use-link-copy-count';
@@ -142,6 +144,27 @@ function PostMenuBody({ open, target, sheet, setSheet }: {
   const following = followOverride ?? serverFollowing;
   const { muteAuthor } = useMuteAuthor();
   const notInterested = useNotInterested();
+  // After "Not interested": a small pop-up where the menu was, asking what it
+  // meant. Closing it without a pick = just this post.
+  const [narrow, setNarrow] = useState<{ point: { x: number; y: number }; topics: string[] } | null>(null);
+  const narrowPicked = useRef(false);
+  const markNotInterested = useCallback((point: { x: number; y: number } | null) => {
+    void notInterested.mark(tokenId).then((res) => {
+      if (!res) return;
+      if (!point) { void notInterested.choose(tokenId, { scope: 'post' }); return; }
+      narrowPicked.current = false;
+      setNarrow({ point, topics: res.topics });
+    });
+  }, [notInterested, tokenId]);
+  const pickNarrow = useCallback((choice: NotInterestedChoice) => {
+    narrowPicked.current = true;
+    void notInterested.choose(tokenId, choice);
+  }, [notInterested, tokenId]);
+  const closeNarrow = useCallback(() => {
+    if (!narrowPicked.current) void notInterested.choose(tokenId, { scope: 'post' });
+    narrowPicked.current = true;
+    setNarrow(null);
+  }, [notInterested, tokenId]);
   const { blockAuthor } = useBlockAuthor();
   const { data: powers } = useSuperpowers(showing && signedIn);
   const canGiftBoost = !isOwn && !!powers?.powers.some((p) => p.key === 'deep_current' && p.unlocked && p.available);
@@ -329,7 +352,7 @@ function PostMenuBody({ open, target, sheet, setSheet }: {
       });
       add(tokenId > 0 && {
         key: 'not-interested', label: t('postOptions.notInterested', 'Not interested'), icon: <EyeOff />, divided: following === null,
-        onSelect: () => { if (needLogin()) return; void notInterested(tokenId); },
+        onSelect: () => { if (needLogin()) return; markNotInterested(open?.point ?? null); },
       });
       add({
         key: 'mute', label: t('postOptions.muteCreator', 'Mute creator'), icon: <VolumeX />, divided: following === null && !(tokenId > 0),
@@ -351,7 +374,28 @@ function PostMenuBody({ open, target, sheet, setSheet }: {
     }
     return list;
   }, [phone, target, tokenId, isPublic, isOwn, reposted, isBookmarked, isPinned, words, canShare, canGiftBoost, following, authorLabel, authorName, linkCopyCount, walletAddress,
-    t, navigate, sendInDm, repost, quote, needLogin, setSheet, toggleBookmark, togglePin, copy, copyPostMedia, trackLinkCopy, toggleFollow, muteAuthor, blockAuthor, notInterested]);
+    t, navigate, sendInDm, repost, quote, needLogin, setSheet, toggleBookmark, togglePin, copy, copyPostMedia, trackLinkCopy, toggleFollow, muteAuthor, blockAuthor, markNotInterested, open?.point]);
+
+  const narrowActions = useMemo<MessageMenuAction[]>(() => {
+    if (!narrow) return [];
+    const list: MessageMenuAction[] = [{
+      key: 'ni-post', label: t('postOptions.notInterestedJustPost', 'Just this post'), icon: <Check />,
+      onSelect: () => pickNarrow({ scope: 'post' }),
+    }];
+    if (authorLabel && !isOwn) {
+      list.push({
+        key: 'ni-creator', label: t('postOptions.notInterestedFewerFrom', { name: authorLabel, defaultValue: 'Fewer posts from {{name}}' }), icon: <Profile />,
+        onSelect: () => pickNarrow({ scope: 'creator', name: authorLabel }),
+      });
+    }
+    for (const topic of narrow.topics) {
+      list.push({
+        key: `ni-topic-${topic}`, label: t('postOptions.notInterestedFewerAbout', { topic: `#${topic}`, defaultValue: 'Fewer posts about {{topic}}' }), icon: <Hash />,
+        onSelect: () => pickNarrow({ scope: 'topic', topic }),
+      });
+    }
+    return list;
+  }, [narrow, authorLabel, isOwn, t, pickNarrow]);
 
   const header = authorLabel ? (
     <p className="truncate text-[12px] font-semibold opacity-60">{authorLabel}</p>
@@ -370,6 +414,17 @@ function PostMenuBody({ open, target, sheet, setSheet }: {
         label={t('postOptions.options', 'Post options')}
         width={MENU_WIDTH}
         header={header}
+      />
+
+      <MessageMenu
+        point={narrow?.point ?? null}
+        onClose={closeNarrow}
+        quickReactions={null}
+        allowMore={false}
+        actions={narrowActions}
+        label={t('postOptions.notInterestedAsk', 'What are you not interested in?')}
+        width={MENU_WIDTH}
+        header={<p className="truncate text-[12px] font-semibold opacity-60">{t('postOptions.notInterestedAsk', 'What are you not interested in?')}</p>}
       />
 
       {sheet === 'dm' && tokenId > 0 && (
