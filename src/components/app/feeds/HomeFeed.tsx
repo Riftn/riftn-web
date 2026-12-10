@@ -2391,7 +2391,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
             open={friendsOpen}
             onOpenChange={closeFriends}
             profileAddress={walletAddress}
-            listType="following"
+            listType="friends"
           />
         </Suspense>
       )}
