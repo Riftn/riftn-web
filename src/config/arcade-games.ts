@@ -138,6 +138,11 @@ export interface ArcadeGame {
    */
   online?: boolean;
   /**
+   * What kind of online play: 'arena' (the default) is free for all up to 8;
+   * 'coop' is two players on the same side (Street Slayer).
+   */
+  onlineKind?: 'arena' | 'coop';
+  /**
    * How to play, one short line each. Shown under the boot readout, which is
    * the one moment a player is waiting with nothing to do, and mirrored in the
    * game's crawler page (`src/test/arcade.test.ts` holds the two together).
@@ -231,7 +236,7 @@ const CHESS_URL = (import.meta.env.VITE_CHESS_GAME_URL as string | undefined) ||
 const WAR_URL = (import.meta.env.VITE_WAR_GAME_URL as string | undefined) || '/war-game/index.html';
 const JUNGLE_URL = (import.meta.env.VITE_JUNGLE_GAME_URL as string | undefined) || '/jungle-game/index.html';
 const SLAYER_URL =
-  (import.meta.env.VITE_STREET_SLAYER_URL as string | undefined) || '/street-slayer-game/index.html';
+  (import.meta.env.VITE_STREET_SLAYER_URL as string | undefined) || '/street-slayer-game/play.html';
 const TRENCHSTAR_URL =
   (import.meta.env.VITE_TRENCHSTAR_URL as string | undefined) || '/trenchstar-game/index.html';
 const LOVE_LOCK_URL =
@@ -453,20 +458,18 @@ export const ARCADE_GAMES: ArcadeGame[] = [
       licence: 'Proprietary',
       licenceFile: 'LICENSE-StreetSlayer',
     },
-    // Construct 2 reads nothing from the URL, and the project is fixed at
-    // 854x480 with "Letterbox scale", so it fills whatever frame it is given
-    // without being told anything. There is no quality preset to pass in.
+    // Our own engine on the commissioned art and sound (packages/street-slayer).
+    // It reads `mp` and `seed` from the URL once the host holds a co-op seat;
+    // the original Construct 2 build stays at index.html.
     buildUrl: () => SLAYER_URL,
-    // "Loader style: Percentage text" in the project settings — the engine
-    // paints its own loading screen with a real count, so the host draws none
-    // and the tau below is only kept for the field's shape.
+    // The game paints its own loading bar, so the host draws none and the tau
+    // below is only kept for the field's shape.
     bootTauMs: 8000,
     hasOwnBootScreen: true,
     exitSource: 'street-slayer',
-    // No pointer lock and no gamepad: the plugin list is Audio, Keyboard,
-    // Sprite, Sprite font and Touch, so asking for either would delegate a
-    // permission nothing in the frame ever requests.
-    allow: 'fullscreen; autoplay',
+    online: true,
+    onlineKind: 'coop',
+    allow: 'fullscreen; gamepad; autoplay',
     checkCapability: requireCanvas,
     /**
      * How far down the street, then how much health was left.

@@ -23,6 +23,8 @@ interface Props {
   slug: string;
   title: string;
   art: string;
+  /** Two players on the same side (Street Slayer) rather than free for all. */
+  coop?: boolean;
   signedIn: boolean;
   /** A room code from an invite link. */
   invitedTo: string | null;
@@ -42,7 +44,7 @@ const QUIET =
   'flex h-[42px] w-full items-center justify-center gap-2 rounded-[10px] bg-white/[0.06] px-4 text-sm font-semibold text-white ring-1 ring-inset ring-white/10 transition-transform active:scale-[0.97] disabled:opacity-45';
 
 export function ArenaLobby({
-  slug, title, art, signedIn, invitedTo, choice, status, error, room, onChoose, onSolo, onEnter, onSignIn,
+  slug, title, art, coop = false, signedIn, invitedTo, choice, status, error, room, onChoose, onSolo, onEnter, onSignIn,
 }: Props) {
   const { t } = useTranslation();
   const [board, setBoard] = useState<ArenaBoard | null>(null);
@@ -52,9 +54,10 @@ export function ArenaLobby({
 
   useEffect(() => {
     const stop = new AbortController();
-    fetchArenaBoard(stop.signal).then(setBoard).catch(() => undefined);
+    // Co-op has no kills to rank; its board is the run board on the game page.
+    if (!coop) fetchArenaBoard(stop.signal).then(setBoard).catch(() => undefined);
     return () => stop.abort();
-  }, []);
+  }, [coop]);
 
   useEffect(() => {
     if (!copied) return;
@@ -77,7 +80,10 @@ export function ArenaLobby({
   };
   const share = async () => {
     try {
-      await navigator.share({ title, text: t('arena.inviteText', { defaultValue: 'Play me at {{title}} on Riftn', title }), url: link });
+      const text = coop
+        ? t('arena.coopInviteText', { defaultValue: 'Fight next to me in {{title}} on Riftn', title })
+        : t('arena.inviteText', { defaultValue: 'Play me at {{title}} on Riftn', title });
+      await navigator.share({ title, text, url: link });
     } catch {
       /* closed the share sheet */
     }
@@ -99,11 +105,15 @@ export function ArenaLobby({
       <div className="relative mx-auto flex min-h-full w-full max-w-[920px] flex-col gap-3 px-3 pb-6 pt-[max(18vh,96px)]">
         <div className="px-1">
           <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-amber-400">
-            {t('arena.kicker', { defaultValue: 'Free for all · up to 8 players' })}
+            {coop
+              ? t('arena.coopKicker', { defaultValue: 'Co-op · 2 players' })
+              : t('arena.kicker', { defaultValue: 'Free for all · up to 8 players' })}
           </p>
           <h1 className="mt-1 text-3xl font-bold leading-tight text-white">{title}</h1>
           <p className="mt-1 text-[13px] leading-snug text-zinc-300">
-            {board && board.online.players > 0
+            {coop
+              ? t('arena.coopPitch', { defaultValue: 'Team up with a partner and clear the street together.' })
+              : board && board.online.players > 0
               ? t('arena.onlineNow', { defaultValue: '{{shown}} playing now', count: board.online.players, shown: formatCount(board.online.players) })
               : t('arena.beFirst', { defaultValue: 'First to 30 wins. Be the first one in.' })}
           </p>
@@ -119,7 +129,9 @@ export function ArenaLobby({
                   </p>
                   <p className="mt-1 font-mono text-2xl font-bold tracking-[0.2em] text-white">{room.code}</p>
                   <p className="mt-1 text-[13px] leading-snug text-zinc-400">
-                    {t('arena.inviteHint', { defaultValue: 'Send this link. Anyone who opens it joins your match.' })}
+                    {coop
+                      ? t('arena.coopInviteHint', { defaultValue: 'Send this link. Whoever opens it fights by your side.' })
+                      : t('arena.inviteHint', { defaultValue: 'Send this link. Anyone who opens it joins your match.' })}
                   </p>
                 </div>
                 <p className="truncate rounded-[10px] bg-white/[0.06] px-3 py-2.5 text-[13px] text-zinc-200 ring-1 ring-inset ring-white/10">
@@ -143,7 +155,7 @@ export function ArenaLobby({
                 </div>
                 <button type="button" className={PRIMARY} onClick={onEnter}>
                   <Swords className="h-4 w-4 shrink-0" />
-                  {t('arena.enter', { defaultValue: 'Enter the match' })}
+                  {coop ? t('arena.coopEnter', { defaultValue: 'Start the fight' }) : t('arena.enter', { defaultValue: 'Enter the match' })}
                 </button>
               </>
             ) : !signedIn ? (
@@ -151,7 +163,9 @@ export function ArenaLobby({
                 <p className="text-[13px] leading-snug text-zinc-300">
                   {invitedTo
                     ? t('arena.signInInvite', { defaultValue: 'You were invited to room {{code}}. Sign in to join.', code: invitedTo })
-                    : t('arena.signInPitch', { defaultValue: 'Sign in to play other people. Your name goes on the scoreboard.' })}
+                    : coop
+                      ? t('arena.coopSignInPitch', { defaultValue: 'Sign in to fight next to another player online.' })
+                      : t('arena.signInPitch', { defaultValue: 'Sign in to play other people. Your name goes on the scoreboard.' })}
                 </p>
                 <button type="button" className={PRIMARY} onClick={onSignIn}>
                   {t('arena.signIn', { defaultValue: 'Sign in to play online' })}
@@ -199,7 +213,13 @@ export function ArenaLobby({
               <>
                 <button type="button" className={PRIMARY} disabled={busy} onClick={() => onChoose({ mode: 'quick' })}>
                   {busy ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : <Swords className="h-4 w-4 shrink-0" />}
-                  {busy ? t('arena.finding', { defaultValue: 'Finding a match' }) : t('arena.quick', { defaultValue: 'Quick match' })}
+                  {coop
+                    ? busy
+                      ? t('arena.coopFinding', { defaultValue: 'Finding a partner' })
+                      : t('arena.coopQuick', { defaultValue: 'Find a partner' })
+                    : busy
+                      ? t('arena.finding', { defaultValue: 'Finding a match' })
+                      : t('arena.quick', { defaultValue: 'Quick match' })}
                 </button>
                 <button type="button" className={QUIET} disabled={busy} onClick={() => setFriend(true)}>
                   <Users className="h-4 w-4 shrink-0" />
@@ -213,10 +233,28 @@ export function ArenaLobby({
             )}
             {problem ? <p role="alert" className="text-[13px] leading-snug text-amber-300">{problem}</p> : null}
             <p className="text-xs leading-snug text-zinc-500">
-              {t('arena.loadNote', { defaultValue: 'The level builds on your device first. That takes up to a minute.' })}
+              {coop
+                ? t('arena.coopNote', { defaultValue: 'Your partner can drop in at any point on the street.' })
+                : t('arena.loadNote', { defaultValue: 'The level builds on your device first. That takes up to a minute.' })}
             </p>
           </div>
 
+          {coop ? (
+            <div className="rounded-2xl bg-zinc-950 p-3 ring-1 ring-white/10">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-zinc-500">
+                {t('arena.coopHowTitle', { defaultValue: 'How co-op works' })}
+              </p>
+              <ul className="mt-2 space-y-1.5">
+                {[
+                  t('arena.coopHow1', { defaultValue: 'Both of you pick a fighter and walk the same street.' }),
+                  t('arena.coopHow2', { defaultValue: 'More baddies come at a pair, so watch each other’s backs.' }),
+                  t('arena.coopHow3', { defaultValue: 'Knocked out? Stand next to your partner to pick them back up.' }),
+                ].map((line) => (
+                  <li key={line} className="rounded-lg bg-white/[0.04] px-2.5 py-2 text-[13px] leading-snug text-zinc-200">{line}</li>
+                ))}
+              </ul>
+            </div>
+          ) : (
           <div className="rounded-2xl bg-zinc-950 p-3 ring-1 ring-white/10">
             <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-zinc-500">
               {t('arena.topPlayers', { defaultValue: 'Top players' })}
@@ -253,6 +291,7 @@ export function ArenaLobby({
               </p>
             ) : null}
           </div>
+          )}
         </div>
 
         <Link to="/arcade" className="self-center px-3 py-2 text-[13px] text-zinc-400 underline-offset-2 [@media(hover:hover)]:hover:text-white [@media(hover:hover)]:hover:underline">

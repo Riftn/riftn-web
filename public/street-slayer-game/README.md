@@ -1,5 +1,13 @@
 # Street Slayer — vendored build
 
+> **The arcade now loads `play.html`**, our own engine on this build's art and
+> sound (source in `packages/street-slayer/`; it adds online co-op for two, a
+> fourth fighter, twice the gang and a reworked look). `index.html` below is
+> the original build, kept as it was delivered. To rebuild the new one:
+> `node packages/street-slayer/atlas.mjs` (only when `data.js` changes), then
+> `node packages/street-slayer/build.mjs`, which writes `slayer.<hash>.js` and
+> `play.html`.
+
 A side-scrolling beat 'em up, and the only game in the arcade that is not a
 third-party open-source project: it was **commissioned for Riftn** and delivered
 as a finished build. The three playable fighters are Mike, Indi and Lerone.

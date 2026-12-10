@@ -1,5 +1,6 @@
 /**
- * The host half of the arcade shooter's online play.
+ * The host half of the arcade's online play (the Riftoff shooter, Street
+ * Slayer co-op).
  *
  * The game runs in a sandboxed frame with no origin of its own, so it cannot
  * hold a session or open a socket the API would answer. This page does both:
@@ -26,13 +27,41 @@ export interface ArenaRoomInfo {
 
 export type ArenaStatus = 'idle' | 'connecting' | 'seated' | 'error';
 
-/** What the room may say to the game. */
-const TO_GAME = ['welcome', 'snap', 'join', 'left', 'fire', 'dmg', 'kill', 'spawn', 'end', 'start', 'closed'] as const;
-/** What the game may say to the room. */
-const TO_ROOM = new Set(['ready', 's', 'fire', 'hit', 'self']);
+/**
+ * One online game's wiring: the socket it talks to, the names its frame and
+ * this page sign their messages with, and which messages may pass each way.
+ */
+export interface OnlineLink {
+  namespace: string;
+  gameSource: string;
+  hostSource: string;
+  /** What the room may say to the game. */
+  toGame: readonly string[];
+  /** What the game may say to the room. */
+  toRoom: ReadonlySet<string>;
+}
 
-const GAME_SOURCE = 'war-game';
-const HOST_SOURCE = 'war-host';
+/** Riftoff: free for all, up to 8. */
+export const ARENA_LINK: OnlineLink = {
+  namespace: '/arena',
+  gameSource: 'war-game',
+  hostSource: 'war-host',
+  toGame: ['welcome', 'snap', 'join', 'left', 'fire', 'dmg', 'kill', 'spawn', 'end', 'start', 'closed'],
+  toRoom: new Set(['ready', 's', 'fire', 'hit', 'self']),
+};
+
+/** Street Slayer: two players walk the street together. */
+export const BRAWL_LINK: OnlineLink = {
+  namespace: '/brawl',
+  gameSource: 'street-slayer',
+  hostSource: 'street-slayer-host',
+  toGame: ['welcome', 'join', 'left', 'hi', 'in', 's', 'ev', 'closed'],
+  toRoom: new Set(['ready', 'hi', 'in', 's', 'ev']),
+};
+
+export function onlineLink(kind: 'arena' | 'coop' | undefined): OnlineLink {
+  return kind === 'coop' ? BRAWL_LINK : ARENA_LINK;
+}
 
 export function cleanRoomCode(input: string | null | undefined): string | null {
   const code = String(input ?? '').trim().toUpperCase();
@@ -43,7 +72,11 @@ export function arenaInviteLink(slug: string, code: string): string {
   return `https://riftn.com/arcade/${slug}?room=${encodeURIComponent(code)}`;
 }
 
-export function useArenaSession(frameRef: RefObject<HTMLIFrameElement | null>, choice: ArenaChoice | null) {
+export function useArenaSession(
+  frameRef: RefObject<HTMLIFrameElement | null>,
+  choice: ArenaChoice | null,
+  link: OnlineLink = ARENA_LINK,
+) {
   const [room, setRoom] = useState<ArenaRoomInfo | null>(null);
   const [status, setStatus] = useState<ArenaStatus>('idle');
   const [error, setError] = useState('');
@@ -69,14 +102,14 @@ export function useArenaSession(frameRef: RefObject<HTMLIFrameElement | null>, c
     setError('');
 
     const toGame = (ev: string, data: unknown) => {
-      frameRef.current?.contentWindow?.postMessage({ source: HOST_SOURCE, type: 'net', ev, data }, '*');
+      frameRef.current?.contentWindow?.postMessage({ source: link.hostSource, type: 'net', ev, data }, '*');
     };
 
     const onFrameMessage = (e: MessageEvent) => {
       if (e.source !== frameRef.current?.contentWindow) return;
       const m = e.data as { source?: string; type?: string; ev?: string; data?: unknown } | null;
-      if (!m || m.source !== GAME_SOURCE || m.type !== 'net' || typeof m.ev !== 'string') return;
-      if (!TO_ROOM.has(m.ev)) return;
+      if (!m || m.source !== link.gameSource || m.type !== 'net' || typeof m.ev !== 'string') return;
+      if (!link.toRoom.has(m.ev)) return;
       if (m.ev === 'ready') gameReady = true;
       socket?.emit(m.ev, m.data);
     };
@@ -91,7 +124,7 @@ export function useArenaSession(frameRef: RefObject<HTMLIFrameElement | null>, c
           setError('signin');
           return;
         }
-        socket = io(`${DEHUB_API_BASE}/arena`, {
+        socket = io(`${DEHUB_API_BASE}${link.namespace}`, {
           // Read at every handshake: logins rotate, and a reconnect must not
           // offer the token this socket was built with.
           auth: (cb) => cb({ token: getAuthToken() || token }),
@@ -136,7 +169,7 @@ export function useArenaSession(frameRef: RefObject<HTMLIFrameElement | null>, c
         socket.io.on('reconnect_failed', () => {
           if (seat) toGame('closed', { reason: 'Leave and rejoin to get back in' });
         });
-        for (const ev of TO_GAME) socket.on(ev, (data: unknown) => toGame(ev, data));
+        for (const ev of link.toGame) socket.on(ev, (data: unknown) => toGame(ev, data));
       })
       .catch(() => {
         if (cancelled) return;
@@ -151,7 +184,7 @@ export function useArenaSession(frameRef: RefObject<HTMLIFrameElement | null>, c
       socket?.disconnect();
       seated.current = false;
     };
-  }, [mode, code, frameRef]);
+  }, [mode, code, frameRef, link]);
 
   return { room, status, error };
 }
