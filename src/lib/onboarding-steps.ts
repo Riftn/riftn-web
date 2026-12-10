@@ -65,7 +65,7 @@ export interface OnboardingStepDef {
 export const ONBOARDING_STEPS: readonly OnboardingStepDef[] = [
   { id: 'profile', route: '/app/settings', icon: 'UserRound' },
   { id: 'wallet', route: '/app/wallet', icon: 'Wallet' },
-  { id: 'feed', route: '/prompt', icon: 'Sparkles' },
+  { id: 'feed', route: '/feedbuilder', icon: 'Sparkles' },
   // The composer is a modal over whatever page you are on, so this one has no
   // route: sending someone to /app/upload would be a different, heavier flow
   // than the one the rest of the app nudges people into.

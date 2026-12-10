@@ -1,5 +1,5 @@
 {
-  "version": "314d34286158d7fb",
+  "version": "48a19531ae650785",
   "routes": {
     "/": [
       "ar",
@@ -686,6 +686,13 @@
       "tr"
     ],
     "/explore": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/feedbuilder": [
       "ar",
       "es",
       "fr",
@@ -1996,13 +2003,6 @@
       "tr"
     ],
     "/pricing": [
-      "ar",
-      "es",
-      "fr",
-      "nl",
-      "tr"
-    ],
-    "/prompt": [
       "ar",
       "es",
       "fr",

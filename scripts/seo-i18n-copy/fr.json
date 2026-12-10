@@ -56,9 +56,9 @@
     "h1": "Riftn Extra",
     "body": "<ul>\n<li>Limites d’envoi plus élevées pour les vidéos et les images.</li>\n<li>Crédits IA prioritaires et files d’attente plus rapides dans le Creator Studio.</li>\n<li>Plus de dossiers de favoris, des prompts enregistrés et un profil personnalisable.</li>\n<li>Des sorties exclusives, des badges et des événements communautaires.</li>\n</ul>\n<p>Riftn Extra est facturé chaque mois et se débloque sur tout le réseau : social, vidéo, musique et TV. Pour les formules du Creator Studio, consultez plutôt les <a href=\"https://riftn.com/pricing\">tarifs</a>.</p>"
   },
-  "/prompt": {
-    "h1": "Riftn Prompt",
-    "body": "<p>Riftn Prompt vous permet d’écrire ce que vous voulez voir (sujets, créateurs, ambiances, blockchains) et remodèle votre fil d’accueil en temps réel. Enregistrez vos prompts sous forme d’onglets, passez de l’un à l’autre et affinez-les au fil de vos centres d’intérêt. Pas d’algorithme opaque, pas de pièges à engagement.</p>"
+  "/feedbuilder": {
+    "h1": "Riftn Feed Builder",
+    "body": "<p>Riftn Feed Builder vous permet d’écrire ce que vous voulez voir (sujets, créateurs, ambiances, blockchains) et remodèle votre fil d’accueil en temps réel. Enregistrez vos prompts sous forme d’onglets, passez de l’un à l’autre et affinez-les au fil de vos centres d’intérêt. Pas d’algorithme opaque, pas de pièges à engagement.</p>"
   },
   "/stages": {
     "h1": "Les Stages Riftn",

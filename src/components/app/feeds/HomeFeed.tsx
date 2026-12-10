@@ -1045,7 +1045,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
   const [promptModalOpen, setPromptModalOpen] = useState(false);
   const [initialPromptText, setInitialPromptText] = useState('');
 
-  // Auto-open from /prompt landing redirect (?prompt=…)
+  // Auto-open from /feedbuilder landing redirect (?prompt=…)
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);

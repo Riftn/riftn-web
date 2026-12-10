@@ -2,7 +2,6 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
 import FileText from "@/components/ui/cut-icons/blog";
 import FileTextIcon from "@/components/ui/cut-icons/blog";
 import Film from "@/components/ui/cut-icons/editor";
-import Wand2 from "@/components/ui/cut-icons/prompt";
 import Zap from "@/components/ui/cut-icons/superpowers";
 import AtSign from "@/components/ui/cut-icons/usernames";
 import Tv from "@/components/ui/cut-icons/live-tv";
@@ -102,7 +101,6 @@ export const NAV_ITEMS: NavItem[] = [
   { icon: Megaphone, label: 'Advertising', path: '/app/ads' },
   { icon: Tv, label: 'Live TV', path: '/tv' },
   { icon: Blocks, label: 'Apps', path: '/apps' },
-  { icon: Wand2, label: 'Prompt', path: '/prompt' },
   { icon: ArrowDownToLine, label: 'Converter', path: '/converter' },
   // The converter's batch twin: one link there, a whole channel here.
   { icon: FolderInput, label: 'Migrate', path: '/migrate-youtube' },

@@ -50,7 +50,7 @@ export const SEO_I18N_ROUTES = {
   // The namespace is `migrate`; the page has always lived at /migrate-youtube.
   migrate: '/migrate-youtube',
   premium: '/premium',
-  prompt: '/prompt',
+  prompt: '/feedbuilder',
   stages: '/stages',
   tv: '/tv',
   usernames: '/usernames',

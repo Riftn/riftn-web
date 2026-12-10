@@ -60,9 +60,9 @@
     "h1": "Riftn Extra",
     "body": "<ul>\n<li>Límites de subida más altos para vídeos e imágenes.</li>\n<li>Créditos de IA prioritarios y colas más rápidas en el Creator Studio.</li>\n<li>Más carpetas de guardados, prompts guardados y personalización del perfil.</li>\n<li>Lanzamientos exclusivos, insignias y eventos de la comunidad.</li>\n</ul>\n<p>Riftn Extra se factura mensualmente y se desbloquea en toda la red: social, vídeo, música y TV. Si lo que buscas son los planes del Creator Studio, consulta los <a href=\"https://riftn.com/pricing\">precios</a>.</p>"
   },
-  "/prompt": {
-    "h1": "Riftn Prompt",
-    "body": "<p>Riftn Prompt te deja escribir lo que quieres ver (temas, creadores, estados de ánimo, cadenas) y transforma el feed de inicio en tiempo real. Guarda tus prompts como pestañas, cambia de una a otra y ajústalos a medida que cambian tus intereses. Sin algoritmos opacos ni trampas para engancharte.</p>"
+  "/feedbuilder": {
+    "h1": "Riftn Feed Builder",
+    "body": "<p>Riftn Feed Builder te deja escribir lo que quieres ver (temas, creadores, estados de ánimo, cadenas) y transforma el feed de inicio en tiempo real. Guarda tus prompts como pestañas, cambia de una a otra y ajústalos a medida que cambian tus intereses. Sin algoritmos opacos ni trampas para engancharte.</p>"
   },
   "/stages": {
     "h1": "Stages de Riftn",

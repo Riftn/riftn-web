@@ -52,9 +52,9 @@
     "h1": "Riftn Extra",
     "body": "<ul>\n<li>Hogere uploadlimieten voor video’s en afbeeldingen.</li>\n<li>AI-tegoed met voorrang en kortere wachtrijen in de Creator Studio.</li>\n<li>Extra bladwijzermappen, opgeslagen prompts en een profiel naar eigen smaak.</li>\n<li>Exclusieve drops, badges en community-evenementen.</li>\n</ul>\n<p>Riftn Extra wordt maandelijks gefactureerd en werkt op het hele netwerk: sociaal, video, muziek en tv. Zoek je liever een Creator Studio-abonnement? Bekijk dan de <a href=\"https://riftn.com/pricing\">prijzen</a>.</p>"
   },
-  "/prompt": {
-    "h1": "Riftn Prompt",
-    "body": "<p>Met Riftn Prompt typ je wat je wilt zien (onderwerpen, makers, sferen, chains) en je homefeed past zich meteen aan. Bewaar prompts als tabbladen, wissel ertussen en verfijn ze wanneer je interesses veranderen. Geen ondoorzichtig algoritme, geen verslavende trucs.</p>"
+  "/feedbuilder": {
+    "h1": "Riftn Feed Builder",
+    "body": "<p>Met Riftn Feed Builder typ je wat je wilt zien (onderwerpen, makers, sferen, chains) en je homefeed past zich meteen aan. Bewaar prompts als tabbladen, wissel ertussen en verfijn ze wanneer je interesses veranderen. Geen ondoorzichtig algoritme, geen verslavende trucs.</p>"
   },
   "/stages": {
     "h1": "Riftn Stages",

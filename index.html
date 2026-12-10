@@ -438,7 +438,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3">
     <link rel="manifest" href="/manifest.json">
 
-    <!-- Always-used origin (every route, incl. light landing pages like /prompt):
+    <!-- Always-used origin (every route, incl. light landing pages like /feedbuilder):
          Supabase (edge fns / i18n / storage). A static <link> so the preload
          scanner finds it at the earliest possible moment. -->
     <link rel="preconnect" href="https://aigxuutjaqsywioxjefr.supabase.co" crossorigin>
@@ -446,7 +446,7 @@
     <!-- Route-aware boot warming + feed prefetch.
          api.dehub.io (feed API, CORS fetch) and the DO Spaces CDN (post media) are
          contacted ONLY inside the app tree ("/" and "/app/*"). Warming them on
-         light landing routes like /prompt, /docs or the SEO pages just opens
+         light landing routes like /feedbuilder, /docs or the SEO pages just opens
          sockets that are never used (DebugBear "resource hint not used" 7/15).
          Emitting the hints from this inline head script — which the parser runs
          before <body> — keeps them nearly as early as a static <link> on the
