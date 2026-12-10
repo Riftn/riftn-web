@@ -86,7 +86,10 @@ export function GlassFilterRow<T extends string>({
   }, [update]);
 
   return (
-    <div className={cn('relative overflow-visible', className)}>
+    // Clipped sideways only: the marker of a chip scrolled out of view sits
+    // past the row's edge, and left visible it widened every scroll container
+    // above (the Home filter panel then slid sideways with the row).
+    <div className={cn('relative overflow-x-clip overflow-y-visible', className)}>
       {/* Overlay layer for indicator - sits above scroll row so shadow is never clipped.
           Carries the same edge fade as the row so the pill of a half-scrolled
           chip dissolves with its label instead of spilling out of the panel. */}
@@ -101,7 +104,7 @@ export function GlassFilterRow<T extends string>({
       <div
         ref={scrollRef}
         data-no-swipe
-        className="relative z-40 flex gap-1.5 overflow-x-auto overflow-y-visible scrollbar-hide whitespace-nowrap px-2 py-1"
+        className="relative z-40 flex gap-1.5 overflow-x-auto overflow-y-visible overscroll-x-contain snap-x snap-proximity scroll-px-2 scrollbar-hide whitespace-nowrap px-2 py-1"
         style={{ touchAction: 'manipulation', ...fadeStyle }}
       >
         {leadingContent}
@@ -116,7 +119,7 @@ export function GlassFilterRow<T extends string>({
               ref={(el) => { btnRefs.current[item.key] = el; }}
               onClick={() => onSelect(item.key)}
               className={cn(
-                'relative flex-shrink-0 px-3 py-1.5 rounded-[15px] text-xs font-medium transition-colors',
+                'relative flex-shrink-0 snap-start px-3 py-1.5 rounded-[15px] text-xs font-medium transition-colors',
                 isActive ? 'text-white' : 'bg-transparent text-zinc-400 hover:text-white',
                 buttonClassName,
               )}

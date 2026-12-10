@@ -302,7 +302,9 @@ function SortFilterSection({
       const q = categorySearch.toLowerCase();
       filtered = categories.filter(cat => (cat.name.toLowerCase().includes(q) || topicLabel(cat.name, t).toLowerCase().includes(q)));
     }
-    return filtered;
+    // A topic literally called "all" shared the All chip's key, so the glass
+    // marker jumped to it (far off the end of the row) and All looked unpicked.
+    return filtered.filter(cat => String(cat.id).toLowerCase() !== 'all');
   }, [categories, categorySearch]);
 
   return (
@@ -2241,7 +2243,10 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
               data-home-filter-panel
               className={cn(
                 "rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] px-2 sm:px-3 py-3 space-y-4",
-                portalTarget && "max-h-[calc(100vh-12rem)] overflow-y-auto overflow-x-visible scrollbar-hide",
+                // overflow-y auto turns overflow-x visible into auto, so the panel itself
+                // scrolled sideways whenever a chip row reached past it and a side
+                // swipe dragged every row along. Only the chip rows scroll sideways.
+                portalTarget && "max-h-[calc(100vh-12rem)] overflow-y-auto overflow-x-hidden overscroll-contain scrollbar-hide",
                 behindNav && "border-0 bg-transparent backdrop-blur-none"
               )}
             >
