@@ -56,13 +56,14 @@ describe('the Go Live sheet', () => {
 
   it('accepts the source its caller picked', () => {
     expect(src).toContain('initialSource?: StreamSource;');
-    expect(src).toContain("useState<StreamSource>(initialSource ?? 'camera')");
+    expect(src).toContain("initialSource ?? 'camera'");
+    expect(src).toContain('useState<StreamSource>(startSource)');
   });
 
   it('reapplies it on every open, not just the first', () => {
     // The sheet is mounted once and reopened, so a state initialiser alone
     // would send the second visit to the camera.
-    expect(src).toContain('setSource(initialSource);');
+    expect(src).toContain('setSource(startSource);');
   });
 
   it('still renders the encoder card on the setup step', () => {
