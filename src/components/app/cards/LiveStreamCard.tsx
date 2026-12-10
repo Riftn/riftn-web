@@ -109,6 +109,7 @@ import { behindForRatio, liveEdgeSnap, timeForBehind, timelineSnap, type Timeshi
 import { LiveTimelineBar, type LiveTimeshift } from '@/components/app/live/LiveTimeline';
 import { startOnKeyframe } from '@/lib/live/keyframe-start';
 import { trackEvent } from '@/lib/analytics';
+import { coldLandingMs, liveStartClock, MIN_QUIT_MS, waitedMs, type LiveStartClock } from '@/lib/live/start-clock';
 import { dropWarmLiveHls, LIVE_HLS_CONFIG, playsNativeHls, SLOW_KEYFRAME_SEC, takeWarmLiveHls, warmLiveHls, warmNativeLiveHls } from '@/lib/live/hls-standby';
 import { peekLiveSession, snapshot as snapshotLiveFrame, takeLiveSession } from '@/lib/live-handoff';
 import { claimLiveMini, getLiveMiniVideo, openLiveMini, type LiveMiniMode } from '@/lib/live-mini';
@@ -771,8 +772,40 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const hlsRef = useRef<Hls | null>(null);
   // How long this viewer waited for a live's first picture, from the player
   // being asked for to the first frame: reported once per opened stream.
-  const startClockRef = useRef<{ id: string; at: number; sent: boolean } | null>(null);
-  if (startClockRef.current?.id !== stream.id) startClockRef.current = { id: stream.id, at: performance.now(), sent: false };
+  // The clock starts over if the broadcast only comes on air later, and
+  // counts opens and exits before a picture too (lib/live/start-clock.ts).
+  const startClockRef = useRef<LiveStartClock | null>(null);
+  startClockRef.current = liveStartClock(startClockRef.current, stream.id, liveNow, performance.now());
+  const startSurface = swipeFeed ? 'swipe' : postPage ? 'post' : 'card';
+  useEffect(() => {
+    const clock = startClockRef.current;
+    // A card in the feed is not a viewer asking for the live; the post page
+    // and the swipe view are.
+    if (!clock || !liveNow || startSurface === 'card') return;
+    if (!clock.opened) {
+      clock.opened = true;
+      trackEvent('live_open', { surface: startSurface });
+    }
+    const onHide = () => {
+      if (document.visibilityState === 'hidden' && !clock.sent) clock.hidden = true;
+    };
+    // Left with no picture: by navigating away (the cleanup) or by closing
+    // the tab (pagehide).
+    const quit = () => {
+      if (clock.sent || clock.hidden) return;
+      const ms = waitedMs(clock, performance.now());
+      if (ms == null || ms < MIN_QUIT_MS) return;
+      clock.sent = true;
+      trackEvent('live_quit', { ms, surface: startSurface, hls_reason: hlsReasonRef.current ?? undefined });
+    };
+    document.addEventListener('visibilitychange', onHide);
+    window.addEventListener('pagehide', quit);
+    return () => {
+      document.removeEventListener('visibilitychange', onHide);
+      window.removeEventListener('pagehide', quit);
+      quit();
+    };
+  }, [stream.id, liveNow, startSurface]);
   /** The WebRTC session on screen, and the one handed to the corner window. */
   const whepSessionRef = useRef<WhepSubscription | null>(null);
   const handedToMiniRef = useRef<WhepSubscription | null>(null);
@@ -2355,14 +2388,18 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 setIsPlaying(true); setIsBuffering(false); setError(null);
                 if (e.currentTarget.srcObject && hasRealPicture(e.currentTarget)) { forgetWhepSilent(whepPlaybackId); forgetWhepRouteBlocked(whepRouteRef.current); }
                 const clock = startClockRef.current;
-                if (clock && !clock.sent && liveNow && hasRealPicture(e.currentTarget)) {
+                const waited = clock && !clock.sent && liveNow && hasRealPicture(e.currentTarget) ? waitedMs(clock, performance.now()) : null;
+                if (clock && waited != null) {
                   clock.sent = true;
-                  trackEvent('live_start', {
-                    ms: Math.round(performance.now() - clock.at),
-                    page_ms: Math.round(performance.now()),
+                  // A tab that sat in the background was held back by the
+                  // browser, not by the player.
+                  if (!clock.hidden) trackEvent('live_start', {
+                    ms: waited,
+                    page_ms: coldLandingMs(performance.now()),
                     transport: e.currentTarget.srcObject ? 'webrtc' : hlsRef.current ? 'hls' : 'native_hls',
                     hls_reason: e.currentTarget.srcObject ? undefined : hlsReasonRef.current ?? undefined,
-                    surface: swipeFeed ? 'swipe' : postPage ? 'post' : 'card',
+                    surface: startSurface,
+                    light: lightOnRef.current || undefined,
                     handed_over: !!handoff,
                   });
                 }
