@@ -148,7 +148,7 @@ index eff74d2..881c058 100644
      this.scene = new THREE.Scene();
      this.camera = new THREE.PerspectiveCamera(config.fov, 1, 0.05, 1200);
 diff --git a/src/main.js b/src/main.js
-index f9bcad5..d3057e4 100644
+index f9bcad5..744d9ed 100644
 --- a/src/main.js
 +++ b/src/main.js
 @@ -12,6 +12,10 @@ import { FxSystem } from './fx/index.js';
@@ -162,7 +162,7 @@ index f9bcad5..d3057e4 100644
  
  import { installShotApi } from './dev/shots.js';
  import { prewarm } from './core/prewarm.js';
-@@ -24,9 +28,16 @@ const capture = params.get('capture') === '1';
+@@ -24,9 +28,31 @@ const capture = params.get('capture') === '1';
  // free-run. See the long comment in src/dev/shots.js.
  const lockstep = capture && params.get('lockstep') === '1';
  
@@ -171,15 +171,30 @@ index f9bcad5..d3057e4 100644
 +const multiplayer = params.get('mp') === '1' && !capture;
 +const seedParam = Number.parseInt(params.get('seed') ?? '', 10);
 +
++/**
++ * The time of day a match is played at. Every player in a room has the same
++ * seed, so they all get the same light; a solo run rolls its own. `?tod=`
++ * (an hour, 0-24) overrides both.
++ */
++const MATCH_HOURS = [9.2, 13.0, 16.5, 18.4, 19.1, 16.5, 18.4, 21.4];
++const todParam = Number.parseFloat(params.get('tod') ?? '');
++const hourRoll = multiplayer && Number.isFinite(seedParam) ? seedParam >>> 0 : Math.floor(Math.random() * 0xffff);
++const matchHour = capture
++  ? undefined
++  : Number.isFinite(todParam)
++    ? Math.min(24, Math.max(0, todParam))
++    : MATCH_HOURS[hourRoll % MATCH_HOURS.length];
++
  const config = createConfig({
    quality: params.get('q') ?? 'ultra',
    deterministic: capture,
 +  multiplayer,
 +  seed: multiplayer && Number.isFinite(seedParam) ? seedParam : undefined,
++  hour: matchHour,
  });
  
  const canvas = document.getElementById('game');
-@@ -46,6 +57,7 @@ engine
+@@ -46,6 +72,7 @@ engine
    .add(AiSystem)
    .add(UiSystem)
    .add(AudioSystem);
@@ -1391,6 +1406,20 @@ index 0000000..56e3084
 +  node.textContent = CSS;
 +  document.head.appendChild(node);
 +}
+diff --git a/src/sky/index.js b/src/sky/index.js
+index 6ac5120..f0c52d0 100644
+--- a/src/sky/index.js
++++ b/src/sky/index.js
+@@ -134,7 +134,8 @@ export class SkySystem {
+     const q = ctx.config.q;
+ 
+     this.celestial = new Celestial();
+-    this.hour = 16.5;
++    // A match can ask for its own time of day; the afternoon is the default.
++    this.hour = Number.isFinite(ctx.config.hour) ? ctx.config.hour : 16.5;
+     this.timeRate = 0;
+ 
+     // ---- weather / atmosphere state ---------------------------------------
 diff --git a/src/ui/menu.js b/src/ui/menu.js
 index b09df56..8e0b614 100644
 --- a/src/ui/menu.js
@@ -1430,3 +1459,54 @@ index b09df56..8e0b614 100644
      this.ctx.peek('player')?.setControlEnabled?.(true);
      this.ctx.input?.requestPointerLock?.();
      this.ctx.events.emit('ui:pause', { paused: false });
+diff --git a/src/weapons/materials.js b/src/weapons/materials.js
+index 1a27f6d..50e31ac 100644
+--- a/src/weapons/materials.js
++++ b/src/weapons/materials.js
+@@ -803,7 +803,9 @@ export const WEAPON_MATERIALS = {
+   ],
+ 
+   /**
+-   * Combat-shirt sleeve: coyote ripstop, dusty.
++   * Combat-shirt sleeve: ranger green ripstop, dusty. The hue moved off coyote
++   * because a tan forearm over a sand street read as a plank of wood; the
++   * luminance is where the calibration below left it.
+    *
+    * THE SINGLE WORST SURFACE IN THE BUILD before this pass — see the long note
+    * on `glove` for the measurement. The support forearm crosses the lower third
+@@ -815,7 +817,7 @@ export const WEAPON_MATERIALS = {
+     'fabric',
+     {
+       ...BASE,
+-      bake: { seed: 503, tintA: 0x6e6047, tintB: 0x4c4231, size: 512 },
++      bake: { seed: 503, tintA: 0x565c48, tintB: 0x3a3f31, size: 512 },
+       // 0.09 -> 0.05: a 50 mm ripstop tile. At 0.09 the base weave was 2.2 px at
+       // the distance the support forearm actually sits (0.38-0.5 m) and read as
+       // one flat value; the detail layer below carries the thread, this carries
+@@ -829,7 +831,7 @@ export const WEAPON_MATERIALS = {
+        * garment than the gloves and it is the thing that should read as the
+        * warmest object on the rig.
+        */
+-      tint: c(0.16, 0.152, 0.138),
++      tint: c(0.138, 0.15, 0.128),
+       roughness: [0.95, 0.05, 0.8],
+       normalStrength: 1.45,
+       // ~6 mm ripstop grid at this tile, at full amplitude on both albedo and
+@@ -839,7 +841,7 @@ export const WEAPON_MATERIALS = {
+       detail: [9, 0.95, 0.7, 6],
+       wear: [0.5, 0.9, 0.75, 0],
+       // Dust on the fold crowns, not bare white canvas.
+-      wearColor: 0x4a4034,
++      wearColor: 0x41453a,
+       wearMaterial: [0.9, 0.0, 0, 0.45],
+       grimeColor: 0x0c0a06,
+       /**
+@@ -852,7 +854,7 @@ export const WEAPON_MATERIALS = {
+         physical: true,
+         sheen: 0.09,
+         sheenRoughness: 0.96,
+-        sheenColor: 0x38301f,
++        sheenColor: 0x2b3022,
+         // 0.4 -> 0.14, with the rest of the viewmodel. Ripstop is ~0.016.
+         specularIntensity: 0.14,
+       },
