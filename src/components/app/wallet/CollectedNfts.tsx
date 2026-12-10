@@ -18,7 +18,7 @@ import { COLLECTED_CHAINS, COLLECTED_CHAIN_NAME, outsideNftUrl, type CollectedNf
 const NftSheet = lazy(() => import('@/components/app/nft-market/NftSheet').then((m) => ({ default: m.NftSheet })));
 
 /** Chains the in-app NFT sheet can trade on; others open where they are listed. */
-const TRADED = new Set([56, 8453, 1, 4663]);
+const TRADED = new Set([56, 8453, 1, 4663, 137]);
 
 function HideSwitch() {
   const { t } = useTranslation();
