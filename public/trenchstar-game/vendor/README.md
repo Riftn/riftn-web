@@ -74,3 +74,9 @@ These are not decoration. The canvas painters address the families by name
 (`ctx.font = '700 12px "JetBrains Mono"'`), so if they fail to load every screen
 on the wall silently redraws in a system fallback with different metrics.
 `document.fonts.ready` triggers one full repaint to cover the swap.
+
+## socket.io-client 4.8.3
+
+`socket.io/socket.io.esm.min.js` is the stock ESM build from the npm package
+(`dist/socket.io.esm.min.js`, MIT, licence beside it). Loaded on demand by
+`online.js` for the online floor; nothing else on the floor imports it.
