@@ -29,3 +29,14 @@ affected panels.
 
 `window.parent.postMessage({source:'trenchstar',type:'exit'},'*')`, from the
 ✕ EXIT button, which only renders when framed.
+
+## VR (Quest, Pico, Vision Pro, PC headsets)
+
+The **◉ VR** button shows only when the browser says it can run immersive VR; `vr.js` is fetched only then.
+
+- **Controllers:** left stick walks (where you look), right stick turns (snap 30°, snap 45° or smooth), right stick forward aims a teleport, trigger on the floor jumps there, trigger on a screen walks you up to it, X / Y / B opens the menu.
+- **Hands and Vision Pro (look and pinch):** pinch the floor to jump, pinch a screen to walk up to it, pinch the **Menu** tab that floats below your view.
+- **Menu (in the headset):** join or leave the online floor, emotes, moving mode, turning mode, tunnel view, seated mode, recentre, exit. Saved in `localStorage` `chartopia.vr`.
+- **Online:** in a lobby your avatar follows your head, so others see you walk and emote; you come out of VR in your body where you stood.
+- **Comfort and speed:** tunnel view while the stick moves you, a short fade on every jump, 72 Hz, foveation on, no bloom / mirror floor / shadow maps in the headset.
+- **Testing without a headset:** inject the `iwer` package (Meta's WebXR emulator) into the page with `installRuntime({ forceInstall: true })`, then drive `controllers` / `hands` from Playwright.

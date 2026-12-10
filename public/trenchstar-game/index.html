@@ -9536,6 +9536,8 @@ function setSticky(html){
   h.style.opacity=stickyHint?1:0;
 }
 function toast(msg){
+  /* the page is not in the headset — say it there instead */
+  if(vr.on&&vr.kit)vr.kit.toast(msg);
   const h=$('#hint');h.textContent=msg;h.style.opacity=1;
   clearTimeout(toastT);
   toastT=setTimeout(()=>{
@@ -13026,13 +13028,11 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(repaintAll).ca
 renderer.xr.enabled=true;
 renderer.xr.setReferenceSpaceType('local-floor');
 
-const vr={on:false,rig:new THREE.Group(),saved:null,turnCool:0,hands:[]};
+const vr={on:false,rig:new THREE.Group(),saved:null,kit:null,from:null};
 vr.rig.name='xrRig';
 scene.add(vr.rig);
-
-const VR_SPEED=2.4;         /* m/s, walking pace — speed is what makes people ill */
-const VR_TURN=Math.PI/6;    /* 30 deg SNAP; smooth yaw is the other thing that does */
-const VR_DEAD=0.15;
+/* Foveation trades the edge of each lens (which nobody reads) for frame rate. */
+renderer.xr.setFoveation(1);
 
 /* Keep the player inside the room. */
 function vrClamp(p){
@@ -13042,91 +13042,50 @@ function vrClamp(p){
 
 }
 
-/* A controller you cannot see is a controller you cannot aim. Two short rays
-   and nothing else: this is a room you stand in and look at, and a full
-   pointer stack would be chrome nobody asked for. */
-function vrBuildHands(){
-  if(vr.hands.length)return;
-  const g=new THREE.BufferGeometry().setFromPoints(
-    [new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-1)]);
-  const m=new THREE.LineBasicMaterial({color:0x2fe88c,transparent:true,opacity:0.45});
-  for(let i=0;i<2;i++){
-    const c=renderer.xr.getController(i);
-    const ray=new THREE.Line(g,m);
-    ray.scale.z=1.4;
-    c.add(ray);
-    vr.rig.add(c);            /* on the rig, so locomotion carries the hands */
-    vr.hands.push(c);
-  }
-}
-
-/* Left stick moves, right stick snaps. Movement is relative to where you are
-   LOOKING rather than where the controller points: pointing one way and
-   walking another is the most reliable way to lose somebody in a room. */
-const vrQ=new THREE.Quaternion(),vrF=new THREE.Vector3(),vrR=new THREE.Vector3(),vrP=new THREE.Vector3();
-function vrTick(dt){
-  const s=renderer.xr.getSession();
-  if(!s)return;
-  let mx=0,mz=0,turn=0;
-  for(const src of s.inputSources){
-    const ax=src.gamepad&&src.gamepad.axes;
-    if(!ax)continue;
-    /* xr-standard puts the thumbstick on axes 2/3; some runtimes only fill
-       0/1, so read whichever pair is actually moving rather than assuming. */
-    const hx=(ax.length>2&&Math.abs(ax[2])>VR_DEAD)?ax[2]:(Math.abs(ax[0]||0)>VR_DEAD?ax[0]:0);
-    const hy=(ax.length>3&&Math.abs(ax[3])>VR_DEAD)?ax[3]:(Math.abs(ax[1]||0)>VR_DEAD?ax[1]:0);
-    if(src.handedness==='right')turn+=hx;
-    else{mx+=hx;mz+=hy;}
-  }
-  if(vr.turnCool>0)vr.turnCool-=dt;
-  if(Math.abs(turn)>0.7&&vr.turnCool<=0){
-    vr.rig.rotation.y-=Math.sign(turn)*VR_TURN;
-    vr.turnCool=0.25;
-  }
-  if(!mx&&!mz)return;
-  /* World-space head yaw. getCamera() carries the rig's own rotation, which is
-     what keeps this correct after a snap turn. */
-  renderer.xr.getCamera().getWorldQuaternion(vrQ);
-  vrF.set(0,0,-1).applyQuaternion(vrQ);vrF.y=0;
-  if(vrF.lengthSq()<1e-6)return;
-  vrF.normalize();
-  vrR.set(-vrF.z,0,vrF.x);
-  vrP.copy(vr.rig.position)
-     .addScaledVector(vrF,-mz*VR_SPEED*dt)
-     .addScaledVector(vrR, mx*VR_SPEED*dt);
-  vrClamp(vrP);
-  vr.rig.position.copy(vrP);
-}
-
+/* Moving, turning, pointing, hands, the in-headset menu and how the lobby
+   sees you all live in vr.js — fetched only once the browser has said it can
+   do immersive VR. */
 function vrStart(){
   vr.on=true;
   document.body.classList.add('inVR');
-  vr.saved={floor:FLOOR_Q,bloom:bloom.strength};
-  if(MODE==='walk')exitWalk();   /* you are in the room now; you do not also pilot a body in it */
+  vr.saved={floor:FLOOR_Q,bloom:bloom.strength,shadows:renderer.shadowMap.enabled};
+  /* Walking? Then the headset starts where your body stood, facing the way it
+     faced, and you get the body back where you end up. */
+  vr.from=null;
+  if(MODE==='walk'&&walk.obj){
+    vr.from={x:walk.obj.position.x,z:walk.obj.position.z,h:walk.yaw+Math.PI,walking:true};
+    exitWalk();
+  }
   /* A focus fly in flight would never reach its end — its branch is the one
-     vrTick displaces — and would still be flagged as running on the way out. */
+     the headset displaces — and would still be flagged as running on the way out. */
   fly.on=false;
   if(FLOOR_Q==='mirror'){FLOOR_Q='plain';buildFloor();}
   bloom.strength=0;
+  /* Shadow maps are a whole extra render of the room; the headset has a phone's GPU. */
+  setShadows(false);
   controls.enabled=false;
   /* y=0, deliberately. local-floor puts the player's real floor at the rig's
      origin and the headset adds their own eye height on top, so hard-coding
      1.6 would sink short players into the desk and float tall ones over it.
-     z=2.2 stands them in front of the desk (which starts at 2.8), facing the
-     wall, which is where the flat camera looks from too. */
-  vr.rig.position.set(0,0,2.2);
+     Where the head lands is the kit's job once the first pose is in. */
+  vr.rig.position.set(0,0,0);
   vr.rig.rotation.set(0,0,0);
   vr.rig.add(camera);
-  vrBuildHands();
+  /* 72 Hz is the rate every standalone headset holds comfortably. */
+  const s=renderer.xr.getSession();
+  try{if(s&&s.supportedFrameRates&&s.updateTargetFrameRate&&[...s.supportedFrameRates].includes(72))s.updateTargetFrameRate(72);}catch(e){}
+  if(vr.kit)vr.kit.start(vr.from);
   $('#btnVR').textContent='◉ EXIT VR';
 }
 function vrEnd(){
   vr.on=false;
   document.body.classList.remove('inVR');
+  const was=vr.kit?vr.kit.end():null;
   vr.rig.remove(camera);
   const sv=vr.saved||{};
   if(sv.bloom!==undefined)bloom.strength=sv.bloom;
   if(sv.floor==='mirror'&&FLOOR_Q!=='mirror'){FLOOR_Q='mirror';buildFloor();}
+  if(sv.shadows)setShadows(true);
   controls.enabled=true;
   /* hand the flat camera back exactly where exitWalk does */
   camera.position.set(START_CAM.x,START_CAM.y,START_CAM.z);
@@ -13136,6 +13095,17 @@ function vrEnd(){
   setGuide(GUIDE_DESK);
   $('#btnVR').textContent='◉ VR';
   vpW=vpH=0;resize();           /* the session resized the canvas under us */
+  /* You walked in, or you are in a lobby where people can see you: come out
+     in your body, where you were standing. */
+  const inLobby=!!(window.TRENCHSTAR.online&&window.TRENCHSTAR.online.state&&window.TRENCHSTAR.online.state.lobby);
+  if(walk.obj&&was&&((vr.from&&vr.from.walking)||inLobby)){
+    placeAtDesk();
+    walk.obj.position.set(was.x,0,was.z);
+    walk.yaw=was.yaw;walk.obj.rotation.y=was.yaw;
+    walk.obj.visible=true;
+    enterWalk();
+  }
+  vr.from=null;
 }
 renderer.xr.addEventListener('sessionstart',vrStart);
 renderer.xr.addEventListener('sessionend',vrEnd);
@@ -13148,20 +13118,23 @@ renderer.xr.addEventListener('sessionend',vrEnd);
   if(!b||!navigator.xr||!navigator.xr.isSessionSupported)return;
   navigator.xr.isSessionSupported('immersive-vr').then(ok=>{
     if(!ok)return;
-    b.style.display='';
-    b.addEventListener('click',async()=>{
-      if(vr.on){const s=renderer.xr.getSession();if(s)s.end();return;}
-      try{
-        const session=await navigator.xr.requestSession('immersive-vr',
-          {optionalFeatures:['local-floor','bounded-floor','hand-tracking']});
-        await renderer.xr.setSession(session);
-      }catch(e){
-        /* requestSession rejects for reasons worth reading out: no headset
-           connected, another app holding it, or a stale user gesture. */
-        toast('VR REFUSED — '+((e&&e.message)||e));
-      }
+    return import('./vr.js').then(({mountVR})=>{
+      vr.kit=mountVR(window.TRENCHSTAR);
+      b.style.display='';
+      b.addEventListener('click',async()=>{
+        if(vr.on){const s=renderer.xr.getSession();if(s)s.end();return;}
+        try{
+          const session=await navigator.xr.requestSession('immersive-vr',
+            {optionalFeatures:['local-floor','bounded-floor','hand-tracking']});
+          await renderer.xr.setSession(session);
+        }catch(e){
+          /* requestSession rejects for reasons worth reading out: no headset
+             connected, another app holding it, or a stale user gesture. */
+          toast('VR REFUSED — '+((e&&e.message)||e));
+        }
+      });
     });
-  }).catch(()=>{});
+  }).catch(err=>console.warn('[CHARTOPIA] VR unavailable',err));
 })();
 
 /* ============================== main loop ============================= */
@@ -13257,7 +13230,7 @@ function tick(t){
 
   /* Inside a session the pose is written by the headset every frame, so each
      of these would be arm-wrestling the player's own neck. The rig moves. */
-  if(vr.on)vrTick(dt);
+  if(vr.on){if(vr.kit)vr.kit.tick(dt);}
   else if(fly.on){
     fly.t+=dt/fly.dur;
     const k=ease(clamp(fly.t,0,1));
@@ -13357,7 +13330,7 @@ window.TRENCHSTAR.restoreDesk=doc=>{
   try{localStorage.setItem('trenchstar.wall',JSON.stringify({...WALL,v:WALL_CFG_VERSION}));}catch{}
   syncCustomUI();
 };
-Object.assign(window.TRENCHSTAR,{walk,placeAtDesk,enterWalk,exitWalk,disposeAvatar,toast,onTick:tickHooks});
+Object.assign(window.TRENCHSTAR,{walk,placeAtDesk,enterWalk,exitWalk,disposeAvatar,toast,onTick:tickHooks,vr,vrClamp});
 Object.defineProperty(window.TRENCHSTAR,'MODE',{get(){return MODE;}});
 bloom.strength=Math.min(bloom.strength,.18);
 const connectedReady=import('./connected.js').then(({mountConnected})=>mountConnected(window.TRENCHSTAR));
