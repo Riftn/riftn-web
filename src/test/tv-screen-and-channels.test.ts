@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach } from 'vitest';
-import { isTvBrowserUa, tvScreenDecision } from '../../CLOUDFLARE_WORKER_SEO.js';
+import { isTvBrowserUa, tvGuideHtml, tvScreenDecision } from '../../CLOUDFLARE_WORKER_SEO.js';
 import { channelGenre } from '@/lib/api/live-tv';
 import { isTvBrowser, addressFromToken } from '@/lib/tv-browser-pair';
 import { getStarredChannelIds, toggleChannelStar, TV_STARRED_KEY } from '@/lib/tv-starred';
@@ -73,5 +73,29 @@ describe('Your channels', () => {
     expect(toggleChannelStar('a')).toBe(false);
     expect(getStarredChannelIds()).toEqual(['b']);
     expect(JSON.parse(localStorage.getItem(TV_STARRED_KEY) || '[]')).toEqual(['b']);
+  });
+});
+
+describe('the /tv crawler page channel guide', () => {
+  it('names every channel once, under its group, biggest group first', () => {
+    const html = tvGuideHtml([
+      { name: 'Rai News 24 (1080p)', country: 'Italy' },
+      { name: 'Rai News 24 (720p)', country: 'Italy' },
+      { name: 'La7', country: 'Italy' },
+      { name: 'Relax <TV>', country: 'Lifestyle;Relax' },
+      { name: 'Mystery', country: 'Undefined' },
+      { name: '', country: 'Italy' },
+    ]);
+    expect(html).toContain('Channel guide: 4 free live channels in 3 groups');
+    expect(html.indexOf('Italy (2)')).toBeLessThan(html.indexOf('Lifestyle, Relax (1)'));
+    expect(html).toContain('Rai News 24, La7');
+    expect(html).toContain('Relax &lt;TV&gt;');
+    expect(html).toContain('Other (1)');
+    expect(html).not.toContain('1080p');
+  });
+
+  it('adds nothing when the channels could not be read', () => {
+    expect(tvGuideHtml(null)).toBe('');
+    expect(tvGuideHtml([])).toBe('');
   });
 });

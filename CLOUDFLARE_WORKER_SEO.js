@@ -3451,6 +3451,30 @@ function enrichVideoPost(html, record) {
 }
 
 /** Puts crawler content ahead of a page's "Open on Riftn" call to action, or at the end of the body. */
+/**
+ * The channel guide for the /tv crawler page: every active channel by name,
+ * under its country or theme, biggest group first. Empty when the read fails,
+ * so the page falls back to its description alone.
+ */
+export function tvGuideHtml(rows) {
+  if (!Array.isArray(rows) || !rows.length) return '';
+  const groups = new Map();
+  for (const row of rows) {
+    const name = String(row?.name || '').replace(/\s*\(\d+p\)/gi, '').trim();
+    if (!name) continue;
+    const raw = String(row?.country || '').trim();
+    const group = !raw || /^undefined$/i.test(raw) ? 'Other' : raw.replace(/\s*;\s*/g, ', ');
+    if (!groups.has(group)) groups.set(group, new Set());
+    groups.get(group).add(name);
+  }
+  const sorted = [...groups.entries()].sort((a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0]));
+  const total = sorted.reduce((sum, [, names]) => sum + names.size, 0);
+  if (!total) return '';
+  const sections = sorted.map(([group, names]) =>
+    `<h3 style="font-size:14px;margin:16px 0 4px">${escHtml(group)} (${names.size})</h3><p style="margin:0">${[...names].map(escHtml).join(', ')}</p>`).join('');
+  return `<section style="max-width:600px;margin:24px auto;text-align:left"><h2 style="font-size:16px">Channel guide: ${total} free live channels in ${sorted.length} groups</h2>${sections}</section>`;
+}
+
 function injectBeforeCta(html, sectionHtml) {
   if (!sectionHtml) return html;
   const cta = html.search(/<p[^>]*><a class="dh-cta"/);
@@ -8754,6 +8778,14 @@ async function handleRequest(request, env, ctx) {
         const items = rows.map((j) => `<li style="margin:6px 0"><a href="${APP_URL}/bounty/${j.job_number}">${escHtml(truncate(j.title || `Bounty #${j.job_number}`, 90))}</a>, ${escHtml(Number(j.total_budget).toLocaleString('en-US', { maximumFractionDigits: 4 }))} ${escHtml(j.currency || '')}</li>`).join('');
         html = html.replace('</body>', `<section style="max-width:600px;margin:24px auto;text-align:left"><h2 style="font-size:16px">Open bounties</h2><ul style="list-style:none;padding:0">${items}</ul></section></body>`);
       }
+    }
+    // The TV page's bot HTML described the guide without naming one channel,
+    // which reads as a thin page for "free live tv" searches. The list is the
+    // same active channels the browser loads, grouped the way the filter is.
+    if (sectionKey === 'tv') {
+      html = injectBeforeCta(html, tvGuideHtml(await supabaseRows(
+        'tv_channels_verified?is_active=eq.true&select=name,country&order=name&limit=3000',
+      )));
     }
     // Same for the music page: the latest tracks, from the same feed the
     // app's music lane reads.
