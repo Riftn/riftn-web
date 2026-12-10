@@ -126,6 +126,37 @@ index 0000000..dc3fba7
 +const clean = given.replace(/[^\p{L}\p{N} '\-]/gu, '').trim().slice(0, 32);
 +
 +export const GAME_NAME = clean || 'Arena';
+diff --git a/src/core/config.js b/src/core/config.js
+index 709a9f2..58d7b3d 100644
+--- a/src/core/config.js
++++ b/src/core/config.js
+@@ -19,6 +19,26 @@ export const UNITS = {
+ };
+ 
+ export const QUALITY_PRESETS = {
++  /**
++   * Phones. Two cascades over a short range is most of the saving: the shadow
++   * pass submits the whole street once per cascade, and on a tile-based GPU the
++   * triangle count is what the frame is made of.
++   */
++  phone: {
++    renderScale: 0.6,
++    shadowMapSize: 1024,
++    cascades: 2,
++    shadowDistance: 42,
++    taa: false,
++    gtao: false,
++    ssr: false,
++    volumetrics: false,
++    motionBlur: false,
++    bloom: true,
++    anisotropy: 2,
++    particleBudget: 1200,
++    decalBudget: 48,
++  },
+   low: {
+     renderScale: 0.72,
+     shadowMapSize: 1024,
 diff --git a/src/core/engine.js b/src/core/engine.js
 index eff74d2..881c058 100644
 --- a/src/core/engine.js
@@ -148,9 +179,16 @@ index eff74d2..881c058 100644
      this.scene = new THREE.Scene();
      this.camera = new THREE.PerspectiveCamera(config.fov, 1, 0.05, 1200);
 diff --git a/src/main.js b/src/main.js
-index f9bcad5..8b37b0d 100644
+index f9bcad5..d31f6c0 100644
 --- a/src/main.js
 +++ b/src/main.js
+@@ -1,5 +1,5 @@
+ import { Engine } from './core/engine.js';
+-import { createConfig } from './core/config.js';
++import { createConfig, QUALITY_PRESETS } from './core/config.js';
+ 
+ import { RenderSystem } from './render/index.js';
+ import { MaterialSystem } from './materials/index.js';
 @@ -12,6 +12,11 @@ import { FxSystem } from './fx/index.js';
  import { AiSystem } from './ai/index.js';
  import { UiSystem } from './ui/index.js';
@@ -163,7 +201,7 @@ index f9bcad5..8b37b0d 100644
  
  import { installShotApi } from './dev/shots.js';
  import { prewarm } from './core/prewarm.js';
-@@ -24,9 +29,31 @@ const capture = params.get('capture') === '1';
+@@ -24,11 +29,50 @@ const capture = params.get('capture') === '1';
  // free-run. See the long comment in src/dev/shots.js.
  const lockstep = capture && params.get('lockstep') === '1';
  
@@ -186,16 +224,36 @@ index f9bcad5..8b37b0d 100644
 +    ? Math.min(24, Math.max(0, todParam))
 +    : MATCH_HOURS[hourRoll % MATCH_HOURS.length];
 +
++// `phone` is the low tier with a shorter, cheaper shadow range. It keeps the
++// name `low` so everything keyed on the tier name (texture size, shader taps,
++// the pause menu) treats it as low. An unknown name must not reach the engine.
++const asked = params.get('q') ?? 'ultra';
++const tier = asked === 'phone' || QUALITY_PRESETS[asked] ? asked : 'medium';
++
  const config = createConfig({
-   quality: params.get('q') ?? 'ultra',
+-  quality: params.get('q') ?? 'ultra',
++  quality: tier === 'phone' ? 'low' : tier,
    deterministic: capture,
 +  multiplayer,
 +  seed: multiplayer && Number.isFinite(seedParam) ? seedParam : undefined,
 +  hour: matchHour,
  });
  
++if (tier === 'phone') Object.assign(config.q, QUALITY_PRESETS.phone);
++
++// `qx=key:value,key:value` overrides single preset fields, for tuning a tier on
++// a real device without a rebuild: `?q=low&qx=renderScale:0.5,bloom:false`.
++const TUNABLE = new Set(['dynamicScale', 'minDynamicScale', 'dynamicMaxMs']);
++for (const pair of (params.get('qx') ?? '').split(',')) {
++  const [k, v] = pair.split(':');
++  if (!k || v === undefined || !(k in config.q || TUNABLE.has(k))) continue;
++  config.q[k] = v === 'true' ? true : v === 'false' ? false : Number(v);
++}
++
  const canvas = document.getElementById('game');
-@@ -46,6 +73,7 @@ engine
+ 
+ const engine = new Engine({ canvas, config });
+@@ -46,6 +90,7 @@ engine
    .add(AiSystem)
    .add(UiSystem)
    .add(AudioSystem);
@@ -203,7 +261,7 @@ index f9bcad5..8b37b0d 100644
  
  try {
    await engine.init();
-@@ -62,6 +90,12 @@ BOOT FAILURE\n\n${err.stack ?? err.message}</pre>`
+@@ -62,6 +107,12 @@ BOOT FAILURE\n\n${err.stack ?? err.message}</pre>`
  
  const shotApi = installShotApi(engine, { capture, lockstep });
  
@@ -1422,6 +1480,82 @@ index 0000000..56e3084
 +  node.textContent = CSS;
 +  document.head.appendChild(node);
 +}
+diff --git a/src/render/index.js b/src/render/index.js
+index 5c01c09..0a2c2bf 100644
+--- a/src/render/index.js
++++ b/src/render/index.js
+@@ -865,6 +865,49 @@ export class RenderSystem {
+   //  sizing
+   // ==========================================================================
+ 
++  /**
++   * Resolution follows the frame rate. The presets pick a render scale for a
++   * class of machine, but the class is a guess made from a core count; this is
++   * the measurement. Under ~45 fps for a second the internal resolution steps
++   * down (the HUD stays native, it is DOM), and it steps back up when the frame
++   * has held 60 for a while. A step reallocates the render targets, so steps
++   * are coarse, far apart, and a failed step up doubles the wait before the
++   * next try.
++   */
++  _tuneScale() {
++    if (this.ctx.config.deterministic || this.q.dynamicScale === false) return;
++    const now = performance.now();
++    const ms = now - (this._dynLast ?? now);
++    this._dynLast = now;
++    // A hidden tab, a GC pause or the bake handing over is not a slow GPU.
++    if (ms <= 0 || ms > (this.q.dynamicMaxMs ?? 250) || document.hidden) return;
++    if ((this._dynSettle = (this._dynSettle ?? 90) - 1) > 0) return;
++    this._dynSum = (this._dynSum ?? 0) + ms;
++    this._dynN = (this._dynN ?? 0) + 1;
++    if (this._dynN < 45) return;
++    const avg = this._dynSum / this._dynN;
++    this._dynSum = 0;
++    this._dynN = 0;
++    const cur = this._dynScale ?? 1;
++    const floor = this.q.minDynamicScale ?? 0.5;
++    let next = cur;
++    if (avg > 22 && cur > floor) {
++      next = Math.max(floor, cur * (avg > 33 ? 0.72 : 0.85));
++      if (this._dynRaisedAt && now - this._dynRaisedAt < 8000) {
++        this._dynRetry = Math.min(120000, (this._dynRetry ?? 20000) * 2);
++      }
++      this._dynHoldUntil = now + (this._dynRetry ?? 20000);
++    } else if (avg < 17.5 && cur < 1 && now > (this._dynHoldUntil ?? 0)) {
++      next = Math.min(1, cur * 1.15);
++      this._dynRaisedAt = now;
++      this._dynHoldUntil = now + (this._dynRetry ?? 20000);
++    }
++    if (next === cur) return;
++    this._dynScale = next;
++    this._dynSettle = 30;
++    this.resize(this._lastW, this._lastH, this.ctx);
++  }
++
+   resize(w, h, ctx) {
+     const pr = Math.min(globalThis.devicePixelRatio || 1, 1.5);
+     this.renderer.setPixelRatio(pr);
+@@ -872,8 +915,11 @@ export class RenderSystem {
+ 
+     const dw = Math.max(1, Math.floor(w * pr));
+     const dh = Math.max(1, Math.floor(h * pr));
+-    const rw = Math.max(1, Math.floor(dw * this.q.renderScale));
+-    const rh = Math.max(1, Math.floor(dh * this.q.renderScale));
++    this._lastW = w;
++    this._lastH = h;
++    const scale = this.q.renderScale * (this._dynScale ?? 1);
++    const rw = Math.max(1, Math.floor(dw * scale));
++    const rh = Math.max(1, Math.floor(dh * scale));
+ 
+     this.displaySize.width = dw;
+     this.displaySize.height = dh;
+@@ -1265,6 +1311,7 @@ export class RenderSystem {
+   // ==========================================================================
+ 
+   render(ctx) {
++    this._tuneScale();
+     const renderer = this.renderer;
+     const { scene, camera, viewScene, viewCamera } = ctx;
+     const dt = Math.min(0.1, Math.max(1 / 480, ctx.time.dt || 1 / 60));
 diff --git a/src/sky/index.js b/src/sky/index.js
 index 6ac5120..7ee1dbb 100644
 --- a/src/sky/index.js

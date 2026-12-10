@@ -538,6 +538,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
   },
   {
     slug: 'claude-of-duty',
+    creator: 'riftn',
     get title() { return _translateCopy("copy.60b676c3ea06", { defaultValue: "Riftoff" }); },
     get tagline() { return _translateCopy("copy.c35def1a8ba2", { defaultValue: "A browser FPS with every asset generated at boot." }); },
     get description() { return _translateCopy("copy.7242e3ca17b3", { defaultValue: "A first-person shooter that ships no art at all: every mesh, texture, weapon and sound is generated in JavaScript on your machine while the level loads." }); },
@@ -571,7 +572,11 @@ export const ARCADE_GAMES: ArcadeGame[] = [
       const renderer = readRenderer();
       const cores = typeof navigator === 'undefined' ? 4 : navigator.hardwareConcurrency ?? 4;
       let q: string;
-      if (isWeakHardware(renderer)) q = 'low';
+      // Touch devices get the phone tier: the low tier with a shorter shadow
+      // range, which is most of what a mobile GPU spends the frame on.
+      const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+      if (touch) q = 'phone';
+      else if (isWeakHardware(renderer)) q = 'low';
       else if (cores <= 4) q = 'low';
       else if (cores <= 8) q = 'medium';
       // Unknown GPU lands on medium rather than high: guessing low costs some

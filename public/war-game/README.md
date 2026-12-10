@@ -128,6 +128,10 @@ token never enters the frame.
   a sand street read as a plank of wood.
 - Night matches are exposed a stop darker and the moonlight is cooler, so a
   night street reads as night instead of a blue-tinted afternoon.
+- `q=phone` is the low tier with two shadow cascades over a 42 m range. The
+  internal resolution follows the frame rate on every tier (down to half the
+  tier's scale under about 45 fps, back up when it holds 60). `qx=key:value,...`
+  overrides single preset fields for tuning on a device.
 - A match opens on an intro card: letterbox bars, the listing name set wide,
   the mode above it and the time of day below. Solo runs play it at start,
   online rooms when the match starts.
