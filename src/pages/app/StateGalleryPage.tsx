@@ -3021,7 +3021,7 @@ function PostInfoTabsGallery() {
           ]}
         />
       ) : null}
-      <PostStatsPanel tokenId={reading ? '778' : '777'} views={2410} part={tab} range={tab === 'reach' ? range : rangeForDays(range)} />
+      <PostStatsPanel tokenId={reading ? '778' : '777'} views={2410} post={{ title: 'Golden hour kickflips at the old pier', imageUrl: '/og/build.jpg' }} part={tab} range={tab === 'reach' ? range : rangeForDays(range)} />
     </div>
   );
 }

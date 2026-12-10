@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "कुठूनही पोस्ट, व्हिडिओ, लिंक आणि अवतरणे Riftn वर शेअर करा आणि तुमच्या सूचना पहा."
+  },
+  "riftIt": {
+    "message": "Riftn वर"
+  },
+  "shareToRiftn": {
+    "message": "Riftn वर शेअर करा"
+  },
+  "riftThisPage": {
+    "message": "हे पेज शेअर करा"
+  },
+  "openRiftn": {
+    "message": "Riftn उघडा"
+  },
+  "unread": {
+    "message": "$COUNT$ न वाचलेल्या सूचना",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "सूचना पाहण्यासाठी riftn.com वर साइन इन करा."
+  }
+}

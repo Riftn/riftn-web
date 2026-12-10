@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "എവിടെ നിന്നും പോസ്റ്റുകൾ, വീഡിയോകൾ, ലിങ്കുകൾ, ഉദ്ധരണികൾ Riftn-ൽ പങ്കിടൂ, അറിയിപ്പുകൾ കാണൂ."
+  },
+  "riftIt": {
+    "message": "Riftn-ലേക്ക്"
+  },
+  "shareToRiftn": {
+    "message": "Riftn-ൽ പങ്കിടുക"
+  },
+  "riftThisPage": {
+    "message": "ഈ പേജ് പങ്കിടുക"
+  },
+  "openRiftn": {
+    "message": "Riftn തുറക്കുക"
+  },
+  "unread": {
+    "message": "വായിക്കാത്ത $COUNT$ അറിയിപ്പുകൾ",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "അറിയിപ്പുകൾ കാണാൻ riftn.com-ൽ സൈൻ ഇൻ ചെയ്യുക."
+  }
+}

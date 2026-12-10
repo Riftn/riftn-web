@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "どこからでも投稿、動画、リンク、引用をRiftnに共有し、通知を確認できます。"
+  },
+  "riftIt": {
+    "message": "Riftnへ"
+  },
+  "shareToRiftn": {
+    "message": "Riftnで共有"
+  },
+  "riftThisPage": {
+    "message": "このページを共有"
+  },
+  "openRiftn": {
+    "message": "Riftnを開く"
+  },
+  "unread": {
+    "message": "未読の通知 $COUNT$ 件",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "通知を見るには riftn.com でサインインしてください。"
+  }
+}

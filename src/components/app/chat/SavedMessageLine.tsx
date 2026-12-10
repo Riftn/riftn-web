@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
-import { BarChart3, FileText, FolderInput, Lock, Mic, MoreHorizontal, Pin, PinOff, Play, Trash2 } from 'lucide-react';
+import { BarChart3, Copy, FileText, FolderInput, Lock, MessageSquare, Mic, MoreHorizontal, Pin, PinOff, Play, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { SavedContextMenu, savedDropdownItems, type SavedMenuAction } from '@/components/app/chat/SavedMenu';
 import { getMediaUrl } from '@/lib/api/dehub/core';
 import type { DmMessage } from '@/lib/api/dehub/dm';
 import type { SavedMessage } from '@/lib/api/dehub/saved-messages';
@@ -85,7 +87,11 @@ function LineBody({ message }: { message: DmMessage }) {
   </>;
 }
 
-/** One saved message, laid out like a line in a chat: avatar, name, time, bubble. */
+/**
+ * One saved message, laid out like a line in a chat: avatar, name, time, bubble.
+ * The bubble is plain text you can select and copy; opening the chat, copying,
+ * pinning, moving and removing live in the ⋯ menu, which a right-click opens too.
+ */
 export function SavedMessageLine({ item, pinned = false, onOpen, onPin, onMove, onRemove }: {
   item: SavedMessage;
   pinned?: boolean;
@@ -102,6 +108,19 @@ export function SavedMessageLine({ item, pinned = false, onOpen, onPin, onMove, 
   const sender = message?.sender;
   const name = mine ? t('savedFolders.you', { defaultValue: 'You' })
     : sender?.displayName || sender?.username || (sender?.address ? `${sender.address.slice(0, 6)}…${sender.address.slice(-4)}` : '');
+  const text = message && !message.undecryptable ? message.content?.trim() || '' : '';
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(text); toast.success(t('common.copied', { defaultValue: 'Copied' })); }
+    catch { /* clipboard refused: the text is still selectable */ }
+  };
+  const menu: SavedMenuAction[] = [
+    ...(message !== null ? [{ key: 'open', icon: <MessageSquare className="mr-2 h-4 w-4" />, label: t('savedFolders.openInChat', { defaultValue: 'Open in chat' }), onSelect: onOpen }] : []),
+    ...(text ? [{ key: 'copy', icon: <Copy className="mr-2 h-4 w-4" />, label: t('savedFolders.copyText', { defaultValue: 'Copy text' }), onSelect: () => void copy() }] : []),
+    { key: 'pin', icon: pinned ? <PinOff className="mr-2 h-4 w-4" /> : <Pin className="mr-2 h-4 w-4" />,
+      label: pinned ? t('savedFolders.unpin', { defaultValue: 'Unpin' }) : t('savedFolders.pin', { defaultValue: 'Pin' }), onSelect: onPin },
+    { key: 'move', icon: <FolderInput className="mr-2 h-4 w-4" />, label: t('savedFolders.moveTo', { defaultValue: 'Move to folder' }), onSelect: onMove },
+    { key: 'remove', icon: <Trash2 className="mr-2 h-4 w-4" />, label: t('common.remove', { defaultValue: 'Remove' }), onSelect: onRemove, danger: true },
+  ];
   const actions = (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
@@ -109,59 +128,46 @@ export function SavedMessageLine({ item, pinned = false, onOpen, onPin, onMove, 
           <MoreHorizontal className="h-[18px] w-[18px]" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" data-glass-menu>
-        <DropdownMenuItem onSelect={onPin}>
-          {pinned ? <PinOff className="mr-2 h-4 w-4" /> : <Pin className="mr-2 h-4 w-4" />}
-          {pinned ? t('savedFolders.unpin', { defaultValue: 'Unpin' }) : t('savedFolders.pin', { defaultValue: 'Pin' })}
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={onMove}>
-          <FolderInput className="mr-2 h-4 w-4" />{t('savedFolders.moveTo', { defaultValue: 'Move to folder' })}
-        </DropdownMenuItem>
-        <DropdownMenuItem className="text-red-400" onSelect={onRemove}>
-          <Trash2 className="mr-2 h-4 w-4" />{t('common.remove', { defaultValue: 'Remove' })}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
+      <DropdownMenuContent align="end" data-glass-menu>{savedDropdownItems(menu)}</DropdownMenuContent>
     </DropdownMenu>
   );
   if (message === null) {
     return (
-      <div data-saved-message className="flex items-center gap-2 py-1.5">
-        <p className="min-w-0 flex-1 px-1 text-[13px] text-zinc-400">{t('savedFolders.gone', { defaultValue: 'This message is no longer available' })} · {sentAt}</p>
-        {actions}
-      </div>
+      <SavedContextMenu actions={menu}>
+        <div data-saved-message className="flex items-center gap-2 py-1.5">
+          <p className="min-w-0 flex-1 px-1 text-[13px] text-zinc-400">{t('savedFolders.gone', { defaultValue: 'This message is no longer available' })} · {sentAt}</p>
+          {actions}
+        </div>
+      </SavedContextMenu>
     );
   }
   return (
-    <div data-saved-message className={cn('flex items-end gap-2 py-1.5', mine && 'flex-row-reverse')}>
-      {!mine && (
-        <Avatar className="h-8 w-8 shrink-0">
-          {sender?.address && <AvatarImage src={buildAvatarUrl(sender.address, sender.avatarImageUrl)} alt="" />}
-          <AvatarFallback className="bg-zinc-700 text-[12px] font-medium text-white">{(name || '?').charAt(0).toUpperCase()}</AvatarFallback>
-        </Avatar>
-      )}
-      <div className={cn('flex min-w-0 max-w-[78%] flex-col', mine ? 'items-end' : 'items-start')}>
-        <span className="mb-1 flex max-w-full items-center gap-1.5 px-1 text-[12px] text-zinc-400">
-          <span className="truncate font-semibold text-zinc-200">{name}</span>
-          <span className="shrink-0">{sentAt}</span>
-          {pinned && <Pin data-saved-pinned className="h-3 w-3 shrink-0" aria-label={t('savedFolders.pinned', { defaultValue: 'Pinned' })} />}
-        </span>
-        {/* A div, not a <button>: theme button styling would repaint the bubble. */}
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={onOpen}
-          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } }}
-          data-saved-bubble={mine ? 'me' : 'them'}
-          title={t('savedFolders.openInChat', { defaultValue: 'Open in chat' })}
-          className={cn(
-            'max-w-full cursor-pointer rounded-xl px-3 py-2 text-left text-white',
-            mine ? 'rounded-br-sm bg-white/[0.11]' : 'rounded-bl-sm border border-white/[0.16]',
-          )}
-        >
-          {message ? <LineBody message={message} /> : <span className="block h-4 w-24 animate-pulse rounded bg-white/10" />}
+    <SavedContextMenu actions={menu}>
+      <div data-saved-message className={cn('flex items-end gap-2 py-1.5', mine && 'flex-row-reverse')}>
+        {!mine && (
+          <Avatar className="h-8 w-8 shrink-0">
+            {sender?.address && <AvatarImage src={buildAvatarUrl(sender.address, sender.avatarImageUrl)} alt="" />}
+            <AvatarFallback className="bg-zinc-700 text-[12px] font-medium text-white">{(name || '?').charAt(0).toUpperCase()}</AvatarFallback>
+          </Avatar>
+        )}
+        <div className={cn('flex min-w-0 max-w-[78%] flex-col', mine ? 'items-end' : 'items-start')}>
+          <span className="mb-1 flex max-w-full items-center gap-1.5 px-1 text-[12px] text-zinc-400">
+            <span className="truncate font-semibold text-zinc-200">{name}</span>
+            <span className="shrink-0">{sentAt}</span>
+            {pinned && <Pin data-saved-pinned className="h-3 w-3 shrink-0" aria-label={t('savedFolders.pinned', { defaultValue: 'Pinned' })} />}
+          </span>
+          <div
+            data-saved-bubble={mine ? 'me' : 'them'}
+            className={cn(
+              'max-w-full select-text rounded-xl px-3 py-2 text-left text-white',
+              mine ? 'rounded-br-sm bg-white/[0.11]' : 'rounded-bl-sm border border-white/[0.16]',
+            )}
+          >
+            {message ? <LineBody message={message} /> : <span className="block h-4 w-24 animate-pulse rounded bg-white/10" />}
+          </div>
         </div>
+        {actions}
       </div>
-      {actions}
-    </div>
+    </SavedContextMenu>
   );
 }

@@ -469,7 +469,7 @@ export default function PostInfoPage() {
           ) : null}
           {showStatsPanel && infoTab !== 'ownership' ? (
             <Suspense fallback={null}>
-              <PostStatsPanel tokenId={postId} views={views} part={infoTab} range={shownRange} />
+              <PostStatsPanel tokenId={postId} views={views} post={{ title: nftInfo.name || nftInfo.title, imageUrl: fractionImageFor(nftInfo, 200) }} part={infoTab} range={shownRange} />
             </Suspense>
           ) : null}
           {/* Transaction & Mint Info — or, for a post published off-chain, a

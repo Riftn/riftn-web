@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "Ibahagi ang mga post, video, link at quote mula kahit saan sa Riftn, at tingnan ang iyong mga notification."
+  },
+  "riftIt": {
+    "message": "Sa Riftn"
+  },
+  "shareToRiftn": {
+    "message": "Ibahagi sa Riftn"
+  },
+  "riftThisPage": {
+    "message": "Ibahagi ang page na ito"
+  },
+  "openRiftn": {
+    "message": "Buksan ang Riftn"
+  },
+  "unread": {
+    "message": "$COUNT$ hindi pa nababasang notification",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "Mag-sign in sa riftn.com para makita ang iyong mga notification."
+  }
+}
