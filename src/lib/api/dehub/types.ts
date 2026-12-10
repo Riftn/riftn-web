@@ -271,6 +271,8 @@ export interface DeHubNFT {
   isOwner?: boolean;
   isUnlocked?: boolean;
   minterUser?: DeHubUser;
+  /** A text post's own backdrop ("id|colours|key"), lib/post-backgrounds postBgFromStored. */
+  postBg?: string;
   minterFollowers?: number;
   minterFollowings?: number;
   stream?: {
