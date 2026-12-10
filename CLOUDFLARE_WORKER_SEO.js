@@ -1191,7 +1191,25 @@ const SECTION_PAGES = {
 <h2>How the feed works</h2>
 <p>Explore is the whole network in one place: every public post, in the order it was made, with no ranking layer deciding what you see. Filter it by format, video, shorts, images, audio, text, or by the hashtag a post was filed under, and follow the creators whose work you want in your own home feed.</p>
 <p>Posts can be minted on-chain when they are published, which gives the creator a permanent, portable record of the work and lets it be sold, tipped or collected in tokens. Minting is optional; a post that is not minted is still a normal post. Reactions, comments, reposts and tips all count toward a creator's standing on the network, and that standing is what unlocks badges and their perks.</p>
-<p>You can read all of it signed out. Signing in, with an email, a social account, a passkey or a wallet, gives you a wallet of your own with gas sponsored, so following, reacting and tipping cost nothing to start.</p>`,
+<p>You can read all of it signed out. Signing in, with an email, a social account, a passkey or a wallet, gives you a wallet of your own with gas sponsored, so following, reacting and tipping cost nothing to start.</p>
+<h2>More on Riftn</h2>
+<ul>
+<li><a href="${APP_URL}/chat">Riftn Chat</a></li>
+<li><a href="${APP_URL}/debates">Debates: Pick a Side, Find an Opponent</a></li>
+<li><a href="${APP_URL}/apps">Riftn Apps</a></li>
+<li><a href="${APP_URL}/superpowers">Riftn SuperPowers</a></li>
+<li><a href="${APP_URL}/filters">Filters people made</a></li>
+<li><a href="${APP_URL}/prompt">Riftn Prompt</a></li>
+<li><a href="${APP_URL}/music/binary-metal">Binary Metal: Text to Metal Riff</a></li>
+<li><a href="${APP_URL}/podcasters">Bring your podcast to Riftn</a></li>
+<li><a href="${APP_URL}/tv-app">Riftn on your TV</a></li>
+<li><a href="${APP_URL}/raffle">Riftn Prize Draws</a></li>
+<li><a href="${APP_URL}/nftmarket">Riftn NFT Market</a></li>
+<li><a href="${APP_URL}/accounts">Riftn Account Marketplace</a></li>
+<li><a href="${APP_URL}/dex">Riftn DEX</a></li>
+<li><a href="${APP_URL}/depin">Riftn DePin</a></li>
+<li><a href="${APP_URL}/guide">Riftn Guide</a></li>
+</ul>`,
   },
   videos: {
     title: 'Video Feed: Watch On-Chain Videos on Riftn',
@@ -1449,6 +1467,15 @@ const MARKETING_PAGES = {
 <li><a href="${APP_URL}/arcade/jungle-trail">Jungle Trail</a>, a walk through a procedurally generated rainforest, with no score and no timer.</li>
 <li><a href="${APP_URL}/arcade/street-slayer">Street Slayer</a>, a side-scrolling beat 'em up down a neon-lit street, built for Riftn rather than found.</li>
 <li><a href="${APP_URL}/arcade/trenchstar">Chartopia</a>, a trading floor you can walk, built out of forty live market screens.</li>
+<li><a href="${APP_URL}/arcade/correspondence-chess">Correspondence Chess: Play A Friend At Your Own Pace</a></li>
+<li><a href="${APP_URL}/arcade/okey">Okey 101: Four Seats, Friends Or Bots</a></li>
+<li><a href="${APP_URL}/arcade/chestard">Chestard: Roll, Drop, Clear the Row</a></li>
+<li><a href="${APP_URL}/arcade/gratitude">Gratitude Pen Pals: Take Turns Being Grateful</a></li>
+<li><a href="${APP_URL}/arcade/sillycoin">SillyCoin: Tap To Mine, Send To Friends</a></li>
+<li><a href="${APP_URL}/arcade/playcoins">PlayCoins: Make Your Own Play Coin</a></li>
+<li><a href="${APP_URL}/arcade/streamwich">StreamWich: Stream To Earn Arcade Coins</a></li>
+<li><a href="${APP_URL}/arcade/splurge">Splurge</a></li>
+<li><a href="${APP_URL}/arcade/spend">SPEND!</a></li>
 </ul>`,
   },
   // The mini app store and its developer page. Individual apps are not
@@ -3395,6 +3422,10 @@ function enrichVideoPost(html, record) {
     if (!video.thumbnailUrl && poster) video.thumbnailUrl = decodeFnText(poster);
     if (!video.name && article && article.headline) video.name = article.headline;
     if (!video.description && video.name) video.description = video.name;
+    // Search Console: "Missing field url (in author)" on every video.
+    const authored = nodes.find((n) => n && n !== video && n.author && n.author.url);
+    const authorUrl = authored && authored.author.url;
+    if (authorUrl && video.author && typeof video.author === 'object' && !video.author.url) video.author.url = authorUrl;
     const duration = isoDuration(record && record.videoDuration);
     if (duration) video.duration = duration;
     return data;
