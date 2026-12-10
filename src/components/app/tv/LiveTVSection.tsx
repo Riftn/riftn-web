@@ -179,7 +179,7 @@ export function LiveTVSection({ showFilters = false }: LiveTVSectionProps) {
               key={channel.id}
               style={index >= 4 ? { contentVisibility: 'auto', containIntrinsicSize: 'auto 320px' } : undefined}
             >
-              <TVChannelCard channel={channel} />
+              <TVChannelCard channel={channel} priority={index < 2} />
             </div>
           ))}
         </div>

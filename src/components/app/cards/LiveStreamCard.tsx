@@ -778,6 +778,15 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const handedToMiniRef = useRef<WhepSubscription | null>(null);
   /** One WebRTC attempt per card: once it fails, HLS keeps the element. */
   const whepFailedRef = useRef(false);
+  /** Why this viewer is on HLS instead of WebRTC, reported with the first picture. */
+  const hlsReasonRef = useRef<string | null>(
+    transport === 'whep' ? null
+      : bigEvent ? 'big event'
+      : !whepPlaybackId || typeof RTCPeerConnection === 'undefined' ? 'no webrtc'
+      : preferAndroidHls() ? 'android'
+      : whepRecentlySilent(whepPlaybackId) ? 'remembered silent'
+      : 'remembered blocked',
+  );
   /** The WebRTC route the picture on screen came by, for the network memory. */
   const whepRouteRef = useRef<WhepRoute>('direct');
   const videoId = `live-${stream.id}`;
@@ -862,6 +871,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       // Latched: without it the promote-on-live effect below would flip the
       // transport straight back and the two would trade the element forever.
       whepFailedRef.current = true;
+      hlsReasonRef.current = reason;
       // The stream itself cannot be shown over WebRTC in time (silent, refused
       // by the server, or keyframes far apart): next open goes straight to HLS.
       if (reason === 'no frames' || reason === 'refused' || reason === 'slow keyframes') rememberWhepSilent(whepPlaybackId);
@@ -2351,6 +2361,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                     ms: Math.round(performance.now() - clock.at),
                     page_ms: Math.round(performance.now()),
                     transport: e.currentTarget.srcObject ? 'webrtc' : hlsRef.current ? 'hls' : 'native_hls',
+                    hls_reason: e.currentTarget.srcObject ? undefined : hlsReasonRef.current ?? undefined,
                     surface: swipeFeed ? 'swipe' : postPage ? 'post' : 'card',
                     handed_over: !!handoff,
                   });

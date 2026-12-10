@@ -105,7 +105,7 @@ const reportedChannels = new Set<string>();
 async function fetchVerifiedChannels(): Promise<TVChannel[]> {
   const { data, error } = await supabase
     .from('tv_channels_verified')
-    .select('*')
+    .select('id,name,logo,category,stream_url,country')
     .eq('is_active', true)
     .order('name');
 

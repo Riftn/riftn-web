@@ -42,16 +42,21 @@ import {
 import { TVChat } from './TVChat';
 import { getVideoPreferences, setPlaybackRate as vpSetPlaybackRate, PLAYBACK_RATES, formatRate } from '@/lib/video-preferences';
 import { createLogger } from '@/lib/logger';
+import { trackEvent } from '@/lib/analytics';
 
 const logger = createLogger('TVChannelCard');
 
 interface TVChannelCardProps {
   channel: TVChannel;
+  /** One of the first cards on screen: its logo loads ahead of the rest. */
+  priority?: boolean;
 }
 
 const MAX_RETRIES = 2;
+/** Mid-watch hiccups ridden out before the error screen is shown. */
+const MAX_AUTO_RECOVERIES = 2;
 
-export function TVChannelCard({ channel }: TVChannelCardProps) {
+export function TVChannelCard({ channel, priority = false }: TVChannelCardProps) {
   const { t } = useTranslation();
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -63,6 +68,9 @@ export function TVChannelCard({ channel }: TVChannelCardProps) {
   const playSeqRef = useRef(0);
   const disposedRef = useRef(false);
   const retryTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // When the viewer pressed play, until the first picture or the failure is reported.
+  const startedAtRef = useRef<number | null>(null);
+  const failureReportedRef = useRef(false);
   const cardId = `tv-${channel.id}`;
   const { addPiP, removePiP, isPiP } = usePiP();
   
@@ -178,6 +186,13 @@ export function TVChannelCard({ channel }: TVChannelCardProps) {
     };
   }, [cardId, fullStop]);
   
+  /** A channel that would not play, once per press of play. */
+  const reportFailure = useCallback((detail: string) => {
+    if (failureReportedRef.current) return;
+    failureReportedRef.current = true;
+    trackEvent('tv_channel_error', { channel_id: channel.id, channel: channel.name, country: channel.country, detail });
+  }, [channel.id, channel.name, channel.country]);
+
   const startPlayback = useCallback(() => {
     const video = videoRef.current;
     if (!video) return;
@@ -189,6 +204,8 @@ export function TVChannelCard({ channel }: TVChannelCardProps) {
     setHasError(false);
     setShowVideo(true);
     setIsPaused(false);
+    startedAtRef.current = performance.now();
+    failureReportedRef.current = false;
     
     // Unmute on first play — user explicitly clicked play
     setIsMuted(false);
@@ -236,10 +253,33 @@ export function TVChannelCard({ channel }: TVChannelCardProps) {
           });
         });
 
+        // A dropped connection or one damaged segment is usually over in a
+        // second. Once a channel has shown a picture, ride those out instead
+        // of ending on the error screen. A channel that never starts still
+        // fails straight away, after hls.js's own manifest retries.
+        let networkRecoveries = 0;
+        let mediaRecoveries = 0;
+
         hls.on(Hls.Events.ERROR, (_, data) => {
           logger.error('TV HLS Error', { channel: channel.name, type: data.type, details: data.details, fatal: data.fatal }, data);
           if (isStoppingRef.current) return;
           if (data.fatal) {
+            const hasPlayed = startedAtRef.current === null;
+            if (hasPlayed && data.type === Hls.ErrorTypes.NETWORK_ERROR && networkRecoveries < MAX_AUTO_RECOVERIES) {
+              networkRecoveries++;
+              setIsLoading(true);
+              setTimeout(() => {
+                if (hlsRef.current === hls && seq === playSeqRef.current) hls.startLoad();
+              }, 1000);
+              return;
+            }
+            if (hasPlayed && data.type === Hls.ErrorTypes.MEDIA_ERROR && mediaRecoveries < MAX_AUTO_RECOVERIES) {
+              mediaRecoveries++;
+              setIsLoading(true);
+              hls.recoverMediaError();
+              return;
+            }
+            reportFailure(data.details);
             setHasError(true);
             setIsLoading(false);
             setIsPlaying(false);
@@ -263,7 +303,7 @@ export function TVChannelCard({ channel }: TVChannelCardProps) {
       setIsLoading(false);
       setIsPlaying(false);
     });
-  }, [cardId, channel.streamUrl, channel.id, channel.name, retryCount]);
+  }, [cardId, channel.streamUrl, channel.id, channel.name, retryCount, reportFailure]);
   
   const handleClick = () => {
     if (hasError) {
@@ -417,6 +457,15 @@ export function TVChannelCard({ channel }: TVChannelCardProps) {
       setIsPaused(false);
       setIsLoading(false);
       setRetryCount(0);
+      if (startedAtRef.current !== null) {
+        trackEvent('tv_channel_play', {
+          channel_id: channel.id,
+          channel: channel.name,
+          country: channel.country,
+          ms: Math.round(performance.now() - startedAtRef.current),
+        });
+        startedAtRef.current = null;
+      }
     };
     
     const handlePause = () => {
@@ -435,6 +484,7 @@ export function TVChannelCard({ channel }: TVChannelCardProps) {
     
     const handleError = () => {
       if (isStoppingRef.current) return;
+      reportFailure(`media ${video.error?.code ?? ''}`.trim());
       setHasError(true);
       setIsLoading(false);
       setIsPlaying(false);
@@ -456,7 +506,7 @@ export function TVChannelCard({ channel }: TVChannelCardProps) {
       video.removeEventListener('canplay', handleCanPlay);
       video.removeEventListener('error', handleError);
     };
-  }, [channel.id, retryCount]);
+  }, [channel.id, channel.name, channel.country, retryCount, reportFailure]);
   
   const countryFlag = getCountryFlag(channel.country);
   const starred = useStarredChannelIds().includes(channel.id);
@@ -502,7 +552,8 @@ export function TVChannelCard({ channel }: TVChannelCardProps) {
               <img
                 src={channel.logo}
                 alt={channel.name}
-                loading="lazy"
+                loading={priority ? 'eager' : 'lazy'}
+                fetchPriority={priority ? 'high' : undefined}
                 decoding="async"
                 className="w-20 h-20 object-contain"
                 onError={(e) => {
