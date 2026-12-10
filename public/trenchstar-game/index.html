@@ -9995,6 +9995,13 @@ function footFacing(model,times,poseAt){
 
 function disposeAvatar(){
   if(!walk.obj)return;
+  /* A made-in-code avatar (online.js) shares its materials between bodies,
+     so it disposes itself rather than through the loop below. */
+  if(walk.custom){
+    const c=walk.custom;walk.custom=null;c.dispose();
+    walk.obj=null;walk.inner=null;walk.mixer=null;walk.acts={};walk.usingClips=false;walk.skin=null;
+    return;
+  }
   walk.obj.traverse(o=>{
     if(o.isMesh){
       o.geometry.dispose();
@@ -11394,6 +11401,9 @@ function walkTick(dt,t){
       }
       walk.mixer.update(dt);
     }
+  }else if(walk.custom){
+    /* the made-in-code avatar swings its own arms and legs */
+    walk.custom.update(dt,walk.speed||0);
   }else{
     /* No skeleton to pose, so do NOT fake a walk — a rigid mesh rocking side to
        side reads as a drunk hobble. Hover it instead: a slow float and a slight
@@ -13005,6 +13015,8 @@ renderer.xr.addEventListener('sessionend',vrEnd);
 
 /* ============================== main loop ============================= */
 let frame=0,lastT=performance.now();
+/* per-frame work added by the side modules (online.js) */
+const tickHooks=[];
 let firstFrame=false;
 /* ---- ADAPTIVE QUALITY -----------------------------------------------------
    A ladder, not a cliff. The old path averaged frames over two seconds and
@@ -13111,6 +13123,7 @@ function tick(t){
   cityLife(dt);
   pnlTick(dt,t);
   walkTick(dt,t);
+  for(let i=0;i<tickHooks.length;i++)tickHooks[i](dt,t);
   hudTick();
   goRingTick(dt);
   if(!vr.on){siteTick();deskSiteTick();}  /* DOM never composites into a headset — skip the projection */
@@ -13193,13 +13206,19 @@ window.TRENCHSTAR.restoreDesk=doc=>{
   try{localStorage.setItem('trenchstar.wall',JSON.stringify({...WALL,v:WALL_CFG_VERSION}));}catch{}
   syncCustomUI();
 };
+Object.assign(window.TRENCHSTAR,{walk,placeAtDesk,enterWalk,exitWalk,disposeAvatar,toast,onTick:tickHooks});
+Object.defineProperty(window.TRENCHSTAR,'MODE',{get(){return MODE;}});
 bloom.strength=Math.min(bloom.strength,.18);
 const connectedReady=import('./connected.js').then(({mountConnected})=>mountConnected(window.TRENCHSTAR));
 Promise.all([connectedReady,import('./wallets.js')]).then(([, {mountWallets}])=>mountWallets({
   chains:CHAINS,rpc:rpcPublic,isTrading:()=>td.busy,review:()=>localTradeReview,
   refresh:()=>{syncWalletUI();tdRender();},disarm:tdDisarm,
   select:next=>{localTradingWallet=next;wallet.chainId=null;walletRevision++;tdDisarm();wallet.assets=[];wallet.usd=0;wallet.pnl24=0;wallet.pnlReal=null;syncWalletUI();tdRender();renderFills();refreshWallet();}
-})).then(()=>boot.stage('interface',1)).catch(()=>{
+})).then(()=>{
+  /* Online floor + avatar maker. Never allowed to hold up the desk. */
+  import('./online.js').then(({mountOnline})=>{window.TRENCHSTAR.online=mountOnline(window.TRENCHSTAR);})
+    .catch(err=>console.warn('[CHARTOPIA] online floor unavailable',err));
+}).then(()=>boot.stage('interface',1)).catch(()=>{
   boot.fail('DESK CONTROLS DID NOT LOAD', 'Reload Chartopia to try again. Your saved trading wallets have not been changed.');
 });
 </script>
