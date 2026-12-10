@@ -143,7 +143,7 @@ import { playFollowBackChime } from '@/lib/follow-back-chime';
 import { PostStatsSheet } from '@/components/app/post-stats/PostStatsSheet';
 import { PostStatsPanel, type StatsPart, type StatsRange } from '@/components/app/post-stats/PostStatsPanel';
 import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
-import { SAMPLE_BEST_TIMES, SAMPLE_POST_STATS, SAMPLE_TEXT_POST_STATS } from '@/components/app/post-stats/sample-stats';
+import { SAMPLE_BEST_TIMES, SAMPLE_PHOTO_POST_STATS, SAMPLE_POST_STATS, SAMPLE_TEXT_POST_STATS } from '@/components/app/post-stats/sample-stats';
 import { rangeForDays } from '@/components/app/post-stats/range';
 import { PostMetadata } from '@/components/app/cards/PostMetadata';
 import { ChoiceRow } from '@/features/post/components/PostAccessToggles';
@@ -2988,6 +2988,11 @@ function PostLicenseGallery() {
       {(['cc-by', 'cc-by-sa', 'cc-by-nc', 'cc0'] as const).map((id) => (
         <PostMetadata key={id} timestamp="2d" viewCount="12.4K" tokenId="779" license={id} />
       ))}
+      {/* A photo post people have saved: the public download count. */}
+      <div data-post-downloads-gallery className="space-y-2">
+        <PostMetadata timestamp="2d" viewCount="12.4K" tokenId="779" downloadCount={1240} />
+        <PostMetadata timestamp="5h" viewCount="860" tokenId="779" downloadCount={37} license="cc-by" />
+      </div>
     </section>
   );
 }
@@ -2997,6 +3002,7 @@ function PostStatsGallery({ initiallyOpen }: { initiallyOpen: boolean }) {
   const [seeded] = useState(() => {
     queryClient.setQueryData(['post-stats', '777'], SAMPLE_POST_STATS);
     queryClient.setQueryData(['post-stats', '778'], SAMPLE_TEXT_POST_STATS);
+    queryClient.setQueryData(['post-stats', '779'], SAMPLE_PHOTO_POST_STATS);
     queryClient.setQueryData(['post-stats-best-times'], SAMPLE_BEST_TIMES);
     return true;
   });
@@ -3026,8 +3032,11 @@ function PostInfoTabsGallery() {
     const v = new URLSearchParams(window.location.search).get('postInfoRange');
     return v === '24h' || v === '7' || v === '90' || v === 'all' || v === 'custom' ? v : '30';
   });
-  // ?postInfoKind=read shows a text post (post opens, read time) instead of a video.
-  const reading = new URLSearchParams(window.location.search).get('postInfoKind') === 'read';
+  // ?postInfoKind=read shows a text post (post opens, read time) instead of a video;
+  // =photo a photo post with downloads.
+  const kind = new URLSearchParams(window.location.search).get('postInfoKind');
+  const reading = kind === 'read';
+  const photo = kind === 'photo';
   return (
     <div className="mt-6 flex flex-col gap-3" data-post-info-tabs-gallery>
       <h3 className="text-sm font-semibold">Post Info tabs (owner)</h3>
@@ -3053,7 +3062,7 @@ function PostInfoTabsGallery() {
           ]}
         />
       ) : null}
-      <PostStatsPanel tokenId={reading ? '778' : '777'} views={2410} post={{ title: 'Golden hour kickflips at the old pier', imageUrl: '/og/build.jpg' }} part={tab} range={tab === 'reach' ? range : rangeForDays(range)} />
+      <PostStatsPanel tokenId={photo ? '779' : reading ? '778' : '777'} views={2410} post={{ title: 'Golden hour kickflips at the old pier', imageUrl: '/og/build.jpg' }} part={tab} range={tab === 'reach' ? range : rangeForDays(range)} />
     </div>
   );
 }

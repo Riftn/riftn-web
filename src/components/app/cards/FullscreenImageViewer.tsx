@@ -36,6 +36,7 @@ import Languages from "@/components/ui/cut-icons/language";
 import X from "@/components/ui/cut-icons/close";
 import Download from "@/components/ui/cut-icons/download";
 import { toast } from 'sonner';
+import { reportPostDownload } from '@/lib/api/dehub/post-stats';
 import { downloadMedia, imageDownloadName, messageImageDownloadName } from '@/lib/download-media';
 import ChevronRight from "@/components/ui/cut-icons/next";
 
@@ -160,6 +161,7 @@ export function FullscreenImageViewer({
     toast.loading(_copy("copy.757726036c1c", { defaultValue: "Preparing download..." }), { id: toastId });
     try {
       await downloadMedia(source, postId ? imageDownloadName(source, postId, currentIndex) : messageImageDownloadName(source));
+      if (postId) reportPostDownload(postId);
       toast.success(_copy("copy.efece5dd1933", { defaultValue: "Download started" }), { id: toastId });
     } catch {
       toast.error(_copy("copy.d2bde7afd757", { defaultValue: "Download failed. Please try again." }), { id: toastId });

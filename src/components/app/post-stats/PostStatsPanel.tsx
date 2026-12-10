@@ -242,6 +242,8 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
   const playable = !!data.duration || ['video', 'audio', 'music', 'live'].includes(String(data.postType || ''));
   const likeBoost = likers != null ? Math.max(0, engagement.likes - likers) : 0;
   const viewBoost = Math.max(0, reach.badgeWeight || 0);
+  // Photo posts, or anything someone has saved a picture of.
+  const downloads = engagement.downloads && (data.postType === 'feed-images' || engagement.downloads.people > 0) ? engagement.downloads : null;
   const inOut = (v: { signedIn: number; signedOut: number }) =>
     t('postStats.inOut', { defaultValue: '{{in}} members · {{out}} signed out', in: fmt(v.signedIn), out: fmt(v.signedOut) });
 
@@ -272,6 +274,9 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
           <StatTile label={playable ? t('postStats.plays', 'Plays') : t('postStats.opens', 'Post opens')} value={fmt(reach.plays)} sub={t('postStats.withRepeats', { defaultValue: '{{n}} repeats', n: fmt(reach.repeats) })} />
           <StatTile label={playable ? t('postStats.playsMembers', 'Plays by members') : t('postStats.opensMembers', 'Opens by members')} value={fmt(reach.playsSignedIn)} />
           <StatTile label={playable ? t('postStats.playsVisitors', 'Plays signed out') : t('postStats.opensVisitors', 'Opens signed out')} value={fmt(reach.playsSignedOut)} />
+          {downloads ? (
+            <StatTile icon={<span aria-hidden className="text-sm leading-none">📥</span>} className="col-span-3" label={t('postStats.downloads', 'Downloads')} value={fmt(downloads.people)} sub={t('postStats.downloadsSub', 'people who saved the photo, each once')} />
+          ) : null}
         </div>
       </StatsSection>
 
@@ -355,6 +360,9 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
           ) : null}
           <StatTile icon={<span aria-hidden className="text-sm leading-none">❤️</span>} className="col-span-3" label={t('postInfo.likeRatio')} value={`${engagement.likes + engagement.dislikes > 0 ? Math.round((engagement.likes / (engagement.likes + engagement.dislikes)) * 100) : 100}%`} />
           <StatTile icon={<span aria-hidden className="text-sm leading-none">📤</span>} className="col-span-3" label={t('postStats.shares', 'Shares')} value={fmt(engagement.shares.signedIn + engagement.shares.signedOut)} sub={inOut(engagement.shares)} />
+          {downloads ? (
+            <StatTile icon={<span aria-hidden className="text-sm leading-none">📥</span>} className="col-span-3" label={t('postStats.downloads', 'Downloads')} value={fmt(downloads.people)} sub={inOut(downloads)} />
+          ) : null}
           <StatTile icon={<span aria-hidden className="text-sm leading-none">🔗</span>} className="col-span-3" label={t('postStats.linkClicks', 'Link clicks')} value={fmt(engagement.linkClicks.signedIn + engagement.linkClicks.signedOut)} sub={inOut(engagement.linkClicks)} />
           <StatTile icon={<span aria-hidden className="text-sm leading-none">👤</span>} className="col-span-3" label={t('postStats.profileTaps', 'Taps to your profile')} value={fmt(engagement.profileTaps.signedIn + engagement.profileTaps.signedOut)} sub={inOut(engagement.profileTaps)} />
         </div>
