@@ -78,7 +78,7 @@ export const NAV_ITEMS: NavItem[] = [
   { icon: BuildHammer, label: 'Feature Requests', path: '/build' },
   { icon: MessageSquare, label: 'Feedback', path: '/feedback' },
   // Your week of views, likes and tips (Money > Earnings).
-  { icon: BarChart3, label: 'Earnings', path: '/app/week' },
+  { icon: BarChart3, label: 'Earnings', path: '/app/earnings' },
   // Everything happening on Riftn right now (trades, mints, drops): the
   // Fractions Activity part on its own, so it isn't hidden down that page.
   { icon: TrendingUp, label: 'Activity', path: '/app/activity' },
