@@ -35,11 +35,11 @@ const LIVE = (process.argv[2] || '').replace(/\/+$/, '');
 const DIST = path.resolve(process.argv[3] || 'dist');
 const MANIFEST = 'deploy-assets.json';
 // Every carried file is one billed request to the live Worker on each deploy,
-// and with ~45 deploys a day a day's worth of retired files is already ~8K
-// (the file budget, not the hours, was the cap at 24 and 72). Six hours keeps
-// the tabs people actually have open working; an older one just reloads onto
-// the new version on its next page change.
-const RETAIN_HOURS = Number(process.env.RETAIN_HOURS || 6);
+// and every merge deploys twice (Workers Builds and the GitHub deploy). Six
+// hours of retired files was still ~7K per deploy, so the file budget was the
+// cap. Two hours keeps tabs from a recent build working; an older tab just
+// reloads onto the new version on its next page change.
+const RETAIN_HOURS = Number(process.env.RETAIN_HOURS || 2);
 /** Cloudflare's limit is 20,000 files per Worker version on the free plan. */
 const MAX_TOTAL_FILES = Number(process.env.MAX_TOTAL_FILES || 19_000);
 const MAX_CARRIED_BYTES = Number(process.env.MAX_CARRIED_BYTES || 1_500_000_000);
