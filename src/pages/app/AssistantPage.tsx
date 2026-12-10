@@ -2457,7 +2457,7 @@ function AssistantPageForAccount() {
       setPosterConfigOpen(true);
     } },
     { icon: 'wand', label: t('assistant.editImage'), onClick: () => fileInputRef.current?.click() },
-    { icon: 'command', label: t('affiliateLanding.presets.build'), onClick: () => navigate('/builder') },
+    { icon: 'command', label: t('affiliateLanding.presets.build'), onClick: () => navigate('/build') },
   ];
 
   if (!isAuthenticated) {
