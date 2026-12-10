@@ -1,57 +1,103 @@
-import { useTranslation as _useCopy } from 'react-i18next';
-import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { memo, useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
-import { Loader2, UserMinus, ArrowUpDown, Clock, FolderPlus } from "lucide-react";
-import Users from "@/components/ui/cut-icons/communities";
-import UserPlus from "@/components/ui/cut-icons/add-account";
-
-import Search from "@/components/ui/cut-icons/search";
-import X from "@/components/ui/cut-icons/close";
+import { Loader2 } from 'lucide-react';
+import UserPlus from '@/components/ui/cut-icons/add-account';
+import Search from '@/components/ui/cut-icons/search';
+import X from '@/components/ui/cut-icons/close';
+import MoreVertical from '@/components/ui/cut-icons/morevertical';
+import SortIcon from '@/components/ui/cut-icons/sort';
+import Back from '@/components/ui/cut-icons/back';
+import Next from '@/components/ui/cut-icons/next';
+import Check from '@/components/ui/cut-icons/check';
+import ProfileIcon from '@/components/ui/cut-icons/profile';
+import MessagesIcon from '@/components/ui/cut-icons/messages';
+import SaveIcon from '@/components/ui/cut-icons/save';
+import LikeIcon from '@/components/ui/cut-icons/like';
+import MuteIcon from '@/components/ui/cut-icons/mute';
+import UnfollowIcon from '@/components/ui/cut-icons/unfollow';
+import BlockedIcon from '@/components/ui/cut-icons/blocked';
+import ReportIcon from '@/components/ui/cut-icons/report';
+import EditIcon from '@/components/ui/cut-icons/edit';
+import DeleteIcon from '@/components/ui/cut-icons/delete';
+import MinusIcon from '@/components/ui/cut-icons/minus';
+import Users from '@/components/ui/cut-icons/communities';
 
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
+import { GlassFilterRow } from '@/components/app/feeds/GlassFilterRow';
+import { PageTabs } from '@/components/app/page-kit/PageKit';
 import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-} from '@/components/ui/drawer';
-import { getFollowList, followUser, followUsersBatch, isFollowing as checkIsFollowing, type FollowListItem, type FollowBatchResult } from '@/lib/api/dehub';
+  getFollowList,
+  getNetworkCounts,
+  followUser,
+  followUsersBatch,
+  removeFollower,
+  blockUser,
+  type FollowListItem,
+  type FollowBatchResult,
+  type NetworkCounts,
+} from '@/lib/api/dehub';
+import { muteUser, unmuteUser } from '@/lib/api/dehub/mutes';
 import { useFollowOverrides, toggleFollowFor, markFollowedFor } from '@/hooks/use-follow';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { useAuth } from '@/contexts/AuthContext';
 import { useReauthHandler } from '@/hooks/use-reauth-handler';
-import { useFollowGroups, MAX_GROUPS, MAX_GROUP_NAME } from '@/hooks/use-follow-groups';
+import { useFollowGroups, MAX_GROUPS, MAX_GROUP_NAME, FAVORITES_GROUP_ID, type FollowGroup } from '@/hooks/use-follow-groups';
+import { useSurfaceDraft } from '@/hooks/use-surface-draft';
+import { openDmDock } from '@/hooks/use-dm-dock';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { AppState } from '@/components/app/AppState';
 import { FollowBackAllButton, FollowBackAllSheet, type FollowBackAllStage } from '@/components/app/profile/FollowBackAllSheet';
+import { ReportModal } from '@/components/app/modals/ReportModal';
 import { playFollowBackChime } from '@/lib/follow-back-chime';
 import { BadgedName } from '@/components/app/BadgedName';
-
 import { formatCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
-const MAX_PAGES = 3;
+
 const PAGE_SIZE = 30;
-const FOLLOWING_CACHE_PAGE_SIZE = 100; // API caps at 100 per page regardless of requested limit
+const LIST_CHUNK = 100;
 const FOLLOW_BACK_ALL_REVEAL_THRESHOLD = 2;
 const BULK_FOLLOW_CONCURRENCY = 4;
 const BULK_FOLLOW_BATCH_SIZE = 50;
 
-type SortOption = 'newest' | 'earliest';
+export type NetworkTab = 'friends' | 'following' | 'followers' | 'lists';
+type NetworkSort = 'recent' | 'oldest' | 'joined' | 'az' | 'za';
+type NetworkFilter = 'all' | 'notBack';
+
 /** @riftn: every member follows it, so its list opens on the earliest members. */
 const OFFICIAL_ACCOUNT_ADDRESS = '0x06da979225262715ed57449d0573329a1e685140';
-const SORT_LABEL_KEYS: Record<SortOption, string> = {
-  newest: 'follow.sortNewest',
-  earliest: 'follow.sortEarliest',
+/** The sort a person picks is remembered on this device for every list. */
+const SORT_STORAGE_KEY = 'riftn.networkSort.v1';
+const SORTS: NetworkSort[] = ['recent', 'oldest', 'joined', 'az', 'za'];
+const SORT_LABELS: Record<NetworkSort, [string, string]> = {
+  recent: ['network.sortRecent', 'Recently followed'],
+  oldest: ['network.sortOldest', 'Oldest followed'],
+  joined: ['network.sortJoined', 'Recently joined Riftn'],
+  az: ['network.sortAz', 'A to Z'],
+  za: ['network.sortZa', 'Z to A'],
+};
+const SORT_API: Record<NetworkSort, { sortBy: 'createdAt' | 'displayName' | 'joined'; sortOrder: 'asc' | 'desc' }> = {
+  recent: { sortBy: 'createdAt', sortOrder: 'desc' },
+  oldest: { sortBy: 'createdAt', sortOrder: 'asc' },
+  joined: { sortBy: 'joined', sortOrder: 'desc' },
+  az: { sortBy: 'displayName', sortOrder: 'asc' },
+  za: { sortBy: 'displayName', sortOrder: 'desc' },
 };
 
-/** Truncate a hex address to 0x1234…abcd */
+function readSavedSort(): NetworkSort | null {
+  try {
+    const raw = localStorage.getItem(SORT_STORAGE_KEY);
+    return raw && (SORTS as string[]).includes(raw) ? (raw as NetworkSort) : null;
+  } catch {
+    return null;
+  }
+}
+
 function truncateAddress(address: string): string {
   if (address.length <= 10) return address;
   return `${address.slice(0, 6)}…${address.slice(-4)}`;
@@ -77,26 +123,25 @@ interface UserListItem {
   followsYou?: boolean;
   isPrivate?: boolean;
   isPending?: boolean;
-  /** Staked DHB for the badge — already zeroed when the holder opted out. */
+  /** Staked tokens for the badge — already zeroed when the holder opted out. */
   badgeBalance?: number | string | null;
+  followedAt?: string;
+  joinedAt?: string;
 }
 
 interface FollowersListDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   profileAddress: string;
-  listType: 'followers' | 'following';
+  /** The tab it opens on. */
+  listType: NetworkTab;
   /** Opened from a grouped follow notification: how many followers are new. */
   newCount?: number;
   /** Usernames the notification named, so they are marked wherever they sort. */
   newUsernames?: string[];
 }
 
-/**
- * Map API follow list item to local UserListItem format.
- * The API now returns full user objects — no enrichment needed.
- */
-function mapFollowListItem(item: FollowListItem & { isPrivate?: boolean }): UserListItem {
+function mapFollowListItem(item: FollowListItem): UserListItem {
   return {
     address: item.address,
     username: item.username,
@@ -107,156 +152,217 @@ function mapFollowListItem(item: FollowListItem & { isPrivate?: boolean }): User
     followsYou: item.followsYou,
     isPrivate: item.isPrivate,
     badgeBalance: item.hideBadgeAndBalance ? 0 : item.badgeBalance,
+    followedAt: item.followedAt,
+    joinedAt: item.createdAt,
   };
 }
 
-interface FollowListRowProps {
+function nameOf(user: UserListItem) {
+  return user.displayName || user.username || truncateAddress(user.address);
+}
+
+/** Client order for a list's members, which are all loaded at once. */
+function sortLocally(users: UserListItem[], sort: NetworkSort): UserListItem[] {
+  const byTime = (v?: string) => (v ? Date.parse(v) || 0 : 0);
+  const out = [...users];
+  switch (sort) {
+    case 'recent': return out.sort((a, b) => byTime(b.followedAt) - byTime(a.followedAt));
+    case 'oldest': return out.sort((a, b) => byTime(a.followedAt) - byTime(b.followedAt));
+    case 'joined': return out.sort((a, b) => byTime(b.joinedAt) - byTime(a.joinedAt));
+    case 'az': return out.sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+    case 'za': return out.sort((a, b) => nameOf(b).localeCompare(nameOf(a)));
+  }
+}
+
+interface NetworkRowProps {
   user: UserListItem;
   isNew: boolean;
   isSelf: boolean;
-  canGroup: boolean;
-  inGroup: boolean;
+  /** Friends and Followers all follow you, so the line only shows elsewhere. */
+  showFollowsYou: boolean;
   followDisabled: boolean;
   onUserClick: (user: UserListItem) => void;
-  onFollowToggle: (user: UserListItem, e: React.MouseEvent) => void;
-  onToggleGrouping: (address: string, clearDraft?: boolean) => void;
+  onFollowToggle: (user: UserListItem) => void;
+  onMenu: (user: UserListItem) => void;
 }
 
 /**
- * One person in the list. Memoised, with identity-stable handlers from the
- * drawer, so tapping Follow re-renders the row that changed and nothing else.
+ * One person: avatar, name with badge, @handle and how you relate, then
+ * Follow and the menu. Memoised with identity-stable handlers, so a tap
+ * re-renders the row that changed and nothing else.
  */
-const FollowListRow = memo(function FollowListRow({
-  user,
-  isNew,
-  isSelf,
-  canGroup,
-  inGroup,
-  followDisabled,
-  onUserClick,
-  onFollowToggle,
-  onToggleGrouping,
-}: FollowListRowProps) {
-  const { t: _copy } = _useCopy();
+const NetworkRow = memo(function NetworkRow({ user, isNew, isSelf, showFollowsYou, followDisabled, onUserClick, onFollowToggle, onMenu }: NetworkRowProps) {
   const { t } = useTranslation();
+  const name = nameOf(user);
+  // Said in words, never by colour alone.
+  const relation = !isSelf && showFollowsYou && user.followsYou ? t('follow.followsYou', 'Follows you') : null;
   return (
-    <button
-      onClick={() => onUserClick(user)}
+    <div
+      role="listitem"
+      data-network-row
+      data-new={isNew ? 'true' : undefined}
       className={cn(
-        'w-full flex items-center gap-3 p-3 rounded-xl backdrop-blur-md border hover:bg-white/10 transition-colors text-left',
-        isNew ? 'bg-white/10 border-white/30 ring-1 ring-white/40' : 'bg-white/5 border-white/10',
+        'flex items-center gap-3 rounded-xl px-3 py-2 transition-colors [@media(hover:hover)]:hover:bg-white/[0.05]',
+        isNew && 'bg-white/[0.07]',
       )}
     >
-      <Avatar className="w-[4.25rem] h-[4.25rem] shrink-0 self-start">
-        {user.avatarUrl ? (
-          <AvatarImage src={user.avatarUrl} alt={user.displayName || _copy("copy.b512d97e7cbf", { defaultValue: "User" })} />
-        ) : null}
-        <AvatarFallback className="bg-zinc-800 text-white text-lg">
-          {(user.displayName || user.username || '?')[0].toUpperCase()}
-        </AvatarFallback>
-      </Avatar>
-      
-      {/* Name, handle and relationship get a line each. The handle
-          used to share its row with the Follows you chip, and both
-          were truncated, so an ordinary username was cut in half to
-          make room for a badge. */}
-      <div className="flex-1 min-w-0">
-        <div className="flex items-start gap-1.5">
+      <button
+        type="button"
+        onClick={() => onUserClick(user)}
+        className="flex min-w-0 flex-1 items-center gap-3 text-left"
+        aria-label={t('network.viewProfileOf', { name, defaultValue: 'View {{name}}' })}
+      >
+        <Avatar className="h-10 w-10 shrink-0">
+          {user.avatarUrl ? <AvatarImage src={user.avatarUrl} alt="" /> : null}
+          <AvatarFallback className="bg-zinc-800 text-sm text-white">
+            {(name || '?')[0].toUpperCase()}
+          </AvatarFallback>
+        </Avatar>
+        <span className="min-w-0 flex-1">
           <BadgedName
             verified={user.isVerified}
             badgeBalance={user.badgeBalance}
             username={user.username}
-            className="font-semibold text-white break-words line-clamp-2"
+            className="block truncate text-[14px] font-semibold leading-5 text-white"
           >
-            {user.displayName || user.username || truncateAddress(user.address)}
+            {name}
           </BadgedName>
-        </div>
-        {user.username ? (
-          <div className="text-zinc-500 text-sm break-all">@{user.username.replace('@', '')}</div>
-        ) : (
-          <div className="text-zinc-600 text-sm break-all font-mono">{truncateAddress(user.address)}</div>
-        )}
-        {(isNew || (user.followsYou && !isSelf)) && (
-          <div className="mt-1 flex items-center gap-1.5">
+          <span className="flex min-w-0 items-center gap-1 text-[13px] leading-5 text-zinc-400">
+            <span className="truncate">
+              {user.username ? `@${user.username.replace('@', '')}` : truncateAddress(user.address)}
+            </span>
             {isNew && (
-              <span className="whitespace-nowrap text-xs px-1.5 py-0.5 rounded border border-current text-white font-semibold">
-                {t('follow.new')}
-              </span>
+              <span className="shrink-0 rounded border border-current px-1 text-[11px] font-semibold text-white">{t('follow.new', 'New')}</span>
             )}
-            {user.followsYou && !isSelf && (
-              <span className="whitespace-nowrap text-xs px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">
-                {t('follow.followsYou')}
-              </span>
+            {relation && (
+              <>
+                <span aria-hidden className="shrink-0">·</span>
+                <span data-network-relation className="shrink-0 whitespace-nowrap">{relation}</span>
+              </>
             )}
-          </div>
-        )}
-      </div>
-
-      {/* Group filing. Sits before the follow button so the
-          destructive-ish action stays where the thumb expects it. */}
-      {canGroup && !isSelf && (
-        <span
-          role="button"
-          tabIndex={0}
-          aria-label={t('follow.addToGroup', { name: user.displayName || user.username || t('follow.someone') })}
-          onClick={(e) => {
-            e.stopPropagation();
-            onToggleGrouping(user.address);
-          }}
-          onKeyDown={(e) => {
-            if (e.key !== 'Enter' && e.key !== ' ') return;
-            e.preventDefault();
-            e.stopPropagation();
-            onToggleGrouping(user.address, false);
-          }}
-          className={cn(
-            'shrink-0 flex items-center justify-center w-9 h-9 rounded-lg transition-colors cursor-pointer',
-            inGroup
-              ? 'bg-white/15 text-white'
-              : 'bg-white/5 text-zinc-400 hover:bg-white/10 hover:text-white',
-          )}
-        >
-          <FolderPlus className="w-4 h-4" />
+          </span>
         </span>
-      )}
+      </button>
 
-      {/* Follow/Unfollow button - hide for self */}
       {!isSelf && (
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={(e) => onFollowToggle(user, e)}
+        <button
+          type="button"
+          data-network-follow={user.isFollowing ? 'following' : user.isPending ? 'pending' : 'follow'}
+          // Solid key on dark, solid ink on light themes (white on white vanished).
+          data-contrast-solid={user.isFollowing || user.isPending ? undefined : ''}
+          onClick={(e) => { e.stopPropagation(); onFollowToggle(user); }}
           disabled={user.isPending || followDisabled}
           className={cn(
-            "shrink-0 rounded-lg",
-            user.isFollowing
-              ? "bg-zinc-800 text-white hover:bg-red-500/20 hover:text-red-400"
-              : user.isPending
-                ? "bg-zinc-800 text-zinc-400 cursor-default"
-                : "bg-white/10 text-white hover:bg-white/20"
+            'h-8 shrink-0 rounded-lg px-3 text-[13px] font-semibold transition-[background-color,transform] active:scale-[0.97] disabled:opacity-45',
+            user.isFollowing || user.isPending
+              ? 'bg-white/[0.08] text-zinc-200 [@media(hover:hover)]:hover:bg-white/[0.12]'
+              : 'bg-white text-zinc-950 [@media(hover:hover)]:hover:bg-zinc-200 [html[data-system-tone=light]_&]:bg-[#111114] [html[data-system-tone=light]_&]:text-white [html[data-theme=light]_&]:bg-[#111114] [html[data-theme=light]_&]:text-white',
           )}
         >
-          {user.isFollowing ? (
-            <>
-              <UserMinus className="w-4 h-4 mr-1" />
-              {t('follow.following')}
-            </>
-          ) : user.isPending ? (
-            <>
-              <Clock className="w-4 h-4 mr-1" />
-              {t('follow.requested')}
-            </>
-          ) : (
-            <>
-              <UserPlus className="w-4 h-4 mr-1" />
-              {user.followsYou ? t('follow.followBack') : t('follow.follow')}
-            </>
-          )}
-        </Button>
+          {user.isFollowing
+            ? t('follow.following', 'Following')
+            : user.isPending
+              ? t('follow.requested', 'Requested')
+              : user.followsYou ? t('follow.followBack', 'Follow back') : t('follow.follow', 'Follow')}
+        </button>
       )}
-    </button>
+      {!isSelf && (
+        <button
+          type="button"
+          data-network-menu
+          onClick={(e) => { e.stopPropagation(); onMenu(user); }}
+          aria-label={t('network.moreFor', { name, defaultValue: 'More options for {{name}}' })}
+          title={t('network.moreFor', { name, defaultValue: 'More options for {{name}}' })}
+          className="-mr-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-zinc-400 transition-colors [@media(hover:hover)]:hover:bg-white/[0.08] [@media(hover:hover)]:hover:text-white"
+        >
+          <MoreVertical className="h-4 w-4" />
+        </button>
+      )}
+    </div>
   );
 });
+
+interface SheetAction {
+  key: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  danger?: boolean;
+  onSelect: () => void;
+}
+
+/**
+ * The small sheet that slides up inside the panel for row actions, the sort
+ * pick and list edits. Inside the panel rather than a second drawer, which
+ * would fight the open one for focus and drag.
+ */
+function PanelSheet({ title, children, onClose }: { title: string; children: React.ReactNode; onClose: () => void }) {
+  const { t } = useTranslation();
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [onClose]);
+  return (
+    <div data-network-sheet data-vaul-no-drag className="absolute inset-0 z-30 flex flex-col justify-end md:justify-center">
+      <button
+        type="button"
+        aria-label={t('common.close', 'Close')}
+        className="absolute inset-0 bg-black/45 animate-in fade-in duration-200"
+        onClick={onClose}
+      />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className="relative mx-2 mb-2 flex max-h-[80%] flex-col overflow-hidden rounded-2xl border border-white/10 bg-zinc-950/90 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-2xl backdrop-blur-2xl animate-in slide-in-from-bottom-8 fade-in duration-300 md:mx-auto md:mb-0 md:w-full md:max-w-sm"
+      >
+        <div className="flex items-center justify-between gap-3 px-4 pb-1 pt-3">
+          <h3 className="min-w-0 truncate text-[15px] font-semibold text-white">{title}</h3>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t('common.close', 'Close')}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-zinc-400 [@media(hover:hover)]:hover:bg-white/[0.08] [@media(hover:hover)]:hover:text-white"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="overflow-y-auto px-2 pb-1">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+function SheetRows({ actions }: { actions: SheetAction[] }) {
+  return (
+    <div role="menu" className="flex flex-col">
+      {actions.map(({ key, label, icon: Icon, danger, onSelect }) => (
+        <button
+          key={key}
+          type="button"
+          role="menuitem"
+          data-network-action={key}
+          onClick={onSelect}
+          className={cn(
+            'flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-left text-[14px] font-medium transition-colors [@media(hover:hover)]:hover:bg-white/[0.06]',
+            danger ? 'text-red-400' : 'text-white',
+          )}
+        >
+          <Icon className="h-[18px] w-[18px] shrink-0" />
+          <span className="min-w-0 truncate">{label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+type SheetState =
+  | { kind: 'row'; user: UserListItem }
+  | { kind: 'addToList'; user: UserListItem }
+  | { kind: 'confirm'; action: 'block' | 'removeFollower'; user: UserListItem }
+  | { kind: 'sort' }
+  | { kind: 'list'; group: FollowGroup }
+  | { kind: 'deleteList'; group: FollowGroup };
 
 export function FollowersListDrawer({
   open,
@@ -266,29 +372,55 @@ export function FollowersListDrawer({
   newCount = 0,
   newUsernames,
 }: FollowersListDrawerProps) {
-  const { t: _copy } = _useCopy();
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { walletAddress: currentUserAddress, isAuthenticated } = useAuth();
   const { handleApiError } = useReauthHandler();
-  const [users, setUsers] = useState<UserListItem[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isResolvingStatus, setIsResolvingStatus] = useState(false);
   const followOverrides = useFollowOverrides();
   const queryClient = useQueryClient();
+
+  const isOwn = !!currentUserAddress && profileAddress.toLowerCase() === currentUserAddress.toLowerCase();
+  const [tab, setTab] = useState<NetworkTab>(listType);
+  // Opening again (or from another button) starts on the tab it was opened for.
+  useEffect(() => { if (open) setTab(listType === 'lists' && !isOwn ? 'following' : listType); }, [open, listType, isOwn]);
+
+  const officialFollowers = tab === 'followers' && profileAddress?.toLowerCase() === OFFICIAL_ACCOUNT_ADDRESS;
+  const [savedSort, setSavedSort] = useState<NetworkSort | null>(() => readSavedSort());
+  const sort: NetworkSort = savedSort ?? (officialFollowers ? 'oldest' : 'recent');
+  const pickSort = useCallback((next: NetworkSort) => {
+    setSavedSort(next);
+    try { localStorage.setItem(SORT_STORAGE_KEY, next); } catch { /* private mode */ }
+  }, []);
+  const [filter, setFilter] = useState<NetworkFilter>('all');
+  useEffect(() => { setFilter('all'); }, [tab]);
+
+  const [users, setUsers] = useState<UserListItem[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const defaultSort: SortOption =
-    listType === 'followers' && profileAddress?.toLowerCase() === OFFICIAL_ACCOUNT_ADDRESS ? 'earliest' : 'newest';
-  const [sortOption, setSortOption] = useState<SortOption>(defaultSort);
-  useEffect(() => { setSortOption(defaultSort); }, [defaultSort]);
-  const [searchQuery, setSearchQuery] = useSurfaceDraft("components/app/profile/FollowersListDrawer.tsx:searchQuery", '');
+  const [searchQuery, setSearchQuery] = useSurfaceDraft('components/app/profile/FollowersListDrawer.tsx:searchQuery', '');
   const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [totalCount, setTotalCount] = useState<number | null>(null);
+  const [counts, setCounts] = useState<NetworkCounts | null>(null);
+  const [sheet, setSheet] = useState<SheetState | null>(null);
+  const [reportUser, setReportUser] = useState<string | null>(null);
+  const requestRef = useRef(0);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const { groups, createGroup, renameGroup, deleteGroup, toggleMember, toggleFavorite, moveGroup } = useFollowGroups();
+  const [activeListId, setActiveListId] = useState<string | null>(null);
+  const activeList = groups.find(g => g.id === activeListId) || null;
+  const [newListName, setNewListName] = useSurfaceDraft('components/app/profile/FollowersListDrawer.tsx:newGroupName', '');
+  const [renameDraft, setRenameDraft] = useState('');
+
+  // Follow back all (own Followers).
+  const canFollowBackAll = tab === 'followers' && isOwn;
   const [showFollowBackAll, setShowFollowBackAll] = useState(false);
   const [isFollowingBackAll, setIsFollowingBackAll] = useState(false);
   const [bulkFollowProgress, setBulkFollowProgress] = useState({ completed: 0, total: 0 });
   const [isFindingFollowBacks, setIsFindingFollowBacks] = useState(false);
-  // Confirm sheet inside the panel (phone and desktop).
-  /** Whether the phone confirm sheet is still up; closing it mid-run only hides it. */
   const followBackSheetOpenRef = useRef(false);
   const [followBackSheet, setFollowBackSheet] = useState<{
     stage: FollowBackAllStage;
@@ -296,572 +428,488 @@ export function FollowersListDrawer({
     followed: number;
     failed: number;
   } | null>(null);
-  // The nudge + chime play once when the button first shows, not per render.
   const [followBackNudge, setFollowBackNudge] = useState(false);
   const followBackAnnouncedRef = useRef(false);
-  
-
-  // Pagination state
-  const [currentPage, setCurrentPage] = useState(1);
-  const [hasMore, setHasMore] = useState(false);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [totalCount, setTotalCount] = useState<number | null>(null);
-
-  // Group assignment — only on your own Following list; there is nothing to
-  // file on someone else's, and none of it is visible to them either way.
-  const canGroup =
-    listType === 'following' &&
-    !!currentUserAddress &&
-    profileAddress.toLowerCase() === currentUserAddress.toLowerCase();
-  const canFollowBackAll =
-    listType === 'followers' &&
-    !!currentUserAddress &&
-    profileAddress.toLowerCase() === currentUserAddress.toLowerCase();
-  const { groups, createGroup, toggleMember } = useFollowGroups();
-  const [groupingAddress, setGroupingAddress] = useState<string | null>(null);
-  const [newGroupName, setNewGroupName] = useSurfaceDraft("components/app/profile/FollowersListDrawer.tsx:newGroupName", '');
-
-  const sentinelRef = useRef<HTMLDivElement>(null);
-  const searchInputRef = useRef<HTMLInputElement>(null);
-  const followingSetRef = useRef<Set<string> | null>(null);
-  const followersSetRef = useRef<Set<string> | null>(null);
   const followBackStreakRef = useRef(0);
 
-  // Debounce search input
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    const timer = setTimeout(() => setDebouncedSearch(searchQuery), 300);
+    const timer = setTimeout(() => setDebouncedSearch(searchQuery.trim()), 300);
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  // Reset the following cache when the drawer opens so it's always fresh
+  const refreshCounts = useCallback(() => {
+    if (!profileAddress) return;
+    getNetworkCounts(profileAddress).then(setCounts).catch(() => setCounts(null));
+  }, [profileAddress]);
+  useEffect(() => { if (open) refreshCounts(); }, [open, refreshCounts]);
+  const countsTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const refreshCountsSoon = useCallback(() => {
+    if (countsTimer.current) clearTimeout(countsTimer.current);
+    countsTimer.current = setTimeout(refreshCounts, 900);
+  }, [refreshCounts]);
+
+  const apiFilter = filter === 'notBack' && isOwn
+    ? (tab === 'following' ? 'notFollowingBack' : tab === 'followers' ? 'notFollowedBack' : undefined)
+    : undefined;
+
+  /** Fill in what the server leaves implied on your own lists. */
+  const stampOwn = useCallback((rows: UserListItem[], listTab: NetworkTab): UserListItem[] => {
+    if (!isOwn) return rows;
+    return rows.map(u => ({
+      ...u,
+      isFollowing: listTab === 'following' || listTab === 'friends' || listTab === 'lists' ? true : u.isFollowing,
+      followsYou: listTab === 'followers' || listTab === 'friends' ? true : u.followsYou,
+    }));
+  }, [isOwn]);
+
+  const fetchPage = useCallback(async (pageNo: number) => {
+    const type = tab === 'friends' ? 'friends' : tab === 'followers' ? 'followers' : 'following';
+    return getFollowList(profileAddress, type, {
+      page: pageNo,
+      limit: PAGE_SIZE,
+      ...SORT_API[sort],
+      ...(debouncedSearch ? { search: debouncedSearch } : {}),
+      ...(apiFilter ? { filter: apiFilter } : {}),
+    });
+  }, [tab, profileAddress, sort, debouncedSearch, apiFilter]);
+
+  // First page of a list tab, whenever what it shows changes.
   useEffect(() => {
-    if (open) {
-      followingSetRef.current = null;
-      followersSetRef.current = null;
-    }
-  }, [open]);
-
-  // Fetch initial page when drawer opens or search/sort changes
-  useEffect(() => {
-    if (!open || !profileAddress) return;
-
-    const fetchInitialPage = async () => {
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        const type = listType;
-
-        // Fetch the list
-        const { items, pagination } = await getFollowList(profileAddress, type, {
-          page: 1,
-          limit: PAGE_SIZE,
-          sortBy: 'createdAt',
-          sortOrder: sortOption === 'newest' ? 'desc' : 'asc',
-          ...(debouncedSearch ? { search: debouncedSearch } : {}),
-        });
-
-        const processed = items.map(mapFollowListItem);
-
-        const isOwnFollowingList =
-          listType === 'following' &&
-          currentUserAddress &&
-          profileAddress.toLowerCase() === currentUserAddress.toLowerCase();
-
-        const isOwnFollowersList =
-          listType === 'followers' &&
-          currentUserAddress &&
-          profileAddress.toLowerCase() === currentUserAddress.toLowerCase();
-
-        // Phase 1: Show list immediately with basic info
-        const initialUsers: UserListItem[] = isOwnFollowingList
-          ? processed.map(u => ({ ...u, isFollowing: true }))
-          : isOwnFollowersList
-            ? processed.map(u => ({ ...u, followsYou: true }))
-            : processed;
-
-        setUsers(initialUsers);
-        setCurrentPage(1);
+    if (!open || !profileAddress || tab === 'lists') return;
+    const request = ++requestRef.current;
+    setIsLoading(true);
+    setError(null);
+    scrollRef.current?.scrollTo({ top: 0 });
+    fetchPage(1)
+      .then(({ items, pagination }) => {
+        if (request !== requestRef.current) return;
+        setUsers(stampOwn(items.map(mapFollowListItem), tab));
+        setPage(1);
         setHasMore(pagination?.hasMore ?? false);
         setTotalCount(pagination?.totalCount ?? null);
-        setIsLoading(false);
+      })
+      .catch((err: unknown) => {
+        if (request !== requestRef.current) return;
+        const msg = getErrorMessage(err).toLowerCase();
+        setUsers([]);
+        if (msg.includes('hidden')) setError(t('follow.errHidden'));
+        else if (msg.includes('authentication required')) setError(t('follow.errPrivate'));
+        else setError(t('follow.errLoad'));
+      })
+      .finally(() => { if (request === requestRef.current) setIsLoading(false); });
+  }, [open, profileAddress, tab, fetchPage, stampOwn, t, reloadKey]);
 
-        // Phase 2: resolve follow statuses in the background — but only when
-        // the API did not already answer with them. It stamps isFollowing and
-        // followsYou on every row for an authenticated viewer, which makes the
-        // walk below (up to ten requests of a hundred, to label twenty rows)
-        // dead weight. Own row is skipped: it never carries flags, and has no
-        // button either.
-        const serverResolved = processed
-          .filter(u => u.address?.toLowerCase() !== currentUserAddress?.toLowerCase())
-          .every(u => typeof u.isFollowing === 'boolean' && typeof u.followsYou === 'boolean');
-        const needsFollowingCache = !serverResolved && !isOwnFollowingList && isAuthenticated && currentUserAddress && !followingSetRef.current;
-        const needsFollowersCache = !serverResolved && isOwnFollowingList && isAuthenticated && currentUserAddress && !followersSetRef.current;
-
-        if (needsFollowingCache || needsFollowersCache) {
-          setIsResolvingStatus(true);
-          try {
-            const buildCache = async (cacheType: 'following' | 'followers'): Promise<Set<string>> => {
-              const all: string[] = [];
-              let pg = 1;
-              let more = true;
-              while (more) {
-                const res = await getFollowList(currentUserAddress!, cacheType, { page: pg, limit: FOLLOWING_CACHE_PAGE_SIZE });
-                all.push(...res.items.map(f => (f.address || '').toLowerCase()));
-                more = res.pagination?.hasMore ?? false;
-                pg++;
-                if (pg > 10) break;
-              }
-              return new Set(all);
-            };
-
-            if (needsFollowingCache) {
-              try { followingSetRef.current = await buildCache('following'); }
-              catch { followingSetRef.current = new Set(); }
-            }
-            if (needsFollowersCache) {
-              try { followersSetRef.current = await buildCache('followers'); }
-              catch { followersSetRef.current = new Set(); }
-            }
-
-            // Patch users with resolved statuses
-            const followingSet = followingSetRef.current;
-            const followersSet = followersSetRef.current;
-            setUsers(prev => prev.map(u => {
-              if (isOwnFollowingList) {
-                return { ...u, isFollowing: true, followsYou: followersSet ? followersSet.has(u.address.toLowerCase()) : false };
-              }
-              return {
-                ...u,
-                isFollowing: followingSet ? followingSet.has(u.address.toLowerCase()) : u.isFollowing,
-                followsYou: isOwnFollowersList ? true : u.followsYou,
-              };
-            }));
-          } finally {
-            setIsResolvingStatus(false);
-          }
-        }
-      } catch (err: unknown) {
-        console.error('Error fetching follow list:', err);
-        const msg = getErrorMessage(err);
-        if (msg.toLowerCase().includes('hidden')) {
-          setError(t('follow.errHidden'));
-        } else if (msg.toLowerCase().includes('authentication required')) {
-          setError(t('follow.errPrivate'));
-          toast.error(t('follow.errPrivateToast'));
-        } else {
-          setError(t('follow.errLoad'));
-          toast.error(t('follow.errLoadToast'));
-        }
-        setIsLoading(false);
+  // A list's members: the people you follow who are in it, loaded whole so
+  // search and sort cover all of them.
+  const [listMembers, setListMembers] = useState<UserListItem[]>([]);
+  const memberKey = activeList ? activeList.members.join(',') : '';
+  useEffect(() => {
+    if (!open || tab !== 'lists' || !activeList || !profileAddress) return;
+    const request = ++requestRef.current;
+    const members = activeList.members;
+    if (!members.length) { setListMembers([]); setIsLoading(false); return; }
+    setIsLoading(true);
+    setError(null);
+    (async () => {
+      const out: UserListItem[] = [];
+      for (let i = 0; i < members.length; i += LIST_CHUNK) {
+        const { items } = await getFollowList(profileAddress, 'following', {
+          only: members.slice(i, i + LIST_CHUNK),
+          limit: LIST_CHUNK,
+        });
+        out.push(...items.map(mapFollowListItem));
       }
-    };
+      if (request !== requestRef.current) return;
+      setListMembers(stampOwn(out, 'lists'));
+    })()
+      .catch(() => { if (request === requestRef.current) setError(t('follow.errLoad')); })
+      .finally(() => { if (request === requestRef.current) setIsLoading(false); });
+    // memberKey stands in for the members array.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, tab, activeListId, memberKey, profileAddress, stampOwn, t, reloadKey]);
 
-    fetchInitialPage();
-  }, [open, profileAddress, listType, currentUserAddress, isAuthenticated, sortOption, debouncedSearch, t]);
-
-  // Load more pages
   const loadMore = useCallback(async () => {
-    if (isLoadingMore || !hasMore || currentPage >= MAX_PAGES) return;
-
+    if (isLoadingMore || !hasMore || tab === 'lists') return;
+    const request = requestRef.current;
     setIsLoadingMore(true);
     try {
-      const type = listType;
-      const nextPage = currentPage + 1;
-      const { items, pagination } = await getFollowList(profileAddress, type, {
-        page: nextPage,
-        limit: PAGE_SIZE,
-        sortBy: 'createdAt',
-        sortOrder: sortOption === 'newest' ? 'desc' : 'asc',
-        ...(debouncedSearch ? { search: debouncedSearch } : {}),
+      const { items, pagination } = await fetchPage(page + 1);
+      if (request !== requestRef.current) return;
+      const next = stampOwn(items.map(mapFollowListItem), tab);
+      setUsers(prev => {
+        const seen = new Set(prev.map(u => u.address.toLowerCase()));
+        return [...prev, ...next.filter(u => !seen.has(u.address.toLowerCase()))];
       });
-
-      const processed = items.map(mapFollowListItem);
-
-      const isOwnFollowingList =
-        listType === 'following' &&
-        currentUserAddress &&
-        profileAddress.toLowerCase() === currentUserAddress.toLowerCase();
-
-      const isOwnFollowersList =
-        listType === 'followers' &&
-        currentUserAddress &&
-        profileAddress.toLowerCase() === currentUserAddress.toLowerCase();
-
-      const followingSet = followingSetRef.current;
-      const followersSet = followersSetRef.current;
-      // A server-sent flag wins over the cache; the cache is only there for
-      // API builds that answer without them.
-      const finalItems: UserListItem[] = isOwnFollowingList
-        ? processed.map(u => ({
-            ...u,
-            isFollowing: true,
-            followsYou: typeof u.followsYou === 'boolean'
-              ? u.followsYou
-              : followersSet ? followersSet.has(u.address.toLowerCase()) : false,
-          }))
-        : processed.map(u => ({
-            ...u,
-            isFollowing: typeof u.isFollowing === 'boolean'
-              ? u.isFollowing
-              : followingSet ? followingSet.has(u.address.toLowerCase()) : false,
-            followsYou: isOwnFollowersList ? true : u.followsYou,
-          }));
-
-      setUsers(prev => [...prev, ...finalItems]);
-      setCurrentPage(nextPage);
+      setPage(p => p + 1);
       setHasMore(pagination?.hasMore ?? false);
     } catch (err) {
-      console.warn('Failed to load more followers:', err);
+      console.warn('Failed to load more of the network list:', err);
     } finally {
       setIsLoadingMore(false);
     }
-  }, [isLoadingMore, hasMore, currentPage, listType, profileAddress, currentUserAddress, sortOption, debouncedSearch]);
+  }, [isLoadingMore, hasMore, tab, fetchPage, page, stampOwn]);
 
-  // IntersectionObserver for infinite scroll
   useEffect(() => {
     if (!open) return;
     const sentinel = sentinelRef.current;
     if (!sentinel) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          loadMore();
-        }
-      },
-      { rootMargin: '100px' }
-    );
-
+    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) void loadMore(); }, { root: scrollRef.current, rootMargin: '300px' });
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [open, loadMore]);
+  }, [open, loadMore, users.length]);
 
-  // Reset state when drawer closes
+  // Closing resets everything but the remembered sort.
   useEffect(() => {
-    if (!open) {
-      setUsers([]);
-      setError(null);
-      setCurrentPage(1);
-      setHasMore(false);
-      setTotalCount(null);
-      setSearchQuery.initialize('');
-      setDebouncedSearch('');
-      setSortOption(defaultSort);
-      followBackStreakRef.current = 0;
-      setShowFollowBackAll(false);
-      setIsFollowingBackAll(false);
-      setIsFindingFollowBacks(false);
-      followBackSheetOpenRef.current = false;
-      setFollowBackSheet(null);
-      setFollowBackNudge(false);
-      followBackAnnouncedRef.current = false;
-      setBulkFollowProgress({ completed: 0, total: 0 });
-      followingSetRef.current = null;
-    }
-  }, [open, setSearchQuery, defaultSort]);
+    if (open) return;
+    requestRef.current++;
+    setUsers([]);
+    setListMembers([]);
+    setError(null);
+    setPage(1);
+    setHasMore(false);
+    setTotalCount(null);
+    setSearchQuery.initialize('');
+    setDebouncedSearch('');
+    setFilter('all');
+    setSheet(null);
+    setActiveListId(null);
+    followBackStreakRef.current = 0;
+    setShowFollowBackAll(false);
+    setIsFollowingBackAll(false);
+    setIsFindingFollowBacks(false);
+    followBackSheetOpenRef.current = false;
+    setFollowBackSheet(null);
+    setFollowBackNudge(false);
+    followBackAnnouncedRef.current = false;
+    setBulkFollowProgress({ completed: 0, total: 0 });
+  }, [open, setSearchQuery]);
 
-  const toggleSort = () => {
-    setSortOption(prev => prev === 'newest' ? 'earliest' : 'newest');
-  };
+  const patchUser = useCallback((address: string, patch: Partial<UserListItem>) => {
+    const lower = address.toLowerCase();
+    const apply = (list: UserListItem[]) => list.map(u => (u.address.toLowerCase() === lower ? { ...u, ...patch } : u));
+    setUsers(apply);
+    setListMembers(apply);
+  }, []);
+  const dropUser = useCallback((address: string) => {
+    const lower = address.toLowerCase();
+    setUsers(prev => prev.filter(u => u.address.toLowerCase() !== lower));
+    setTotalCount(c => (c && c > 0 ? c - 1 : c));
+  }, []);
 
   const handleUserClick = (user: UserListItem) => {
     onOpenChange(false);
-    if (user.username) {
-      navigate(profilePath(user.username));
-    } else {
-      navigate(`/profile?id=${user.address}`);
-    }
+    navigate(user.username ? profilePath(user.username) : `/profile?id=${user.address}`);
   };
 
   const recordFollowBack = useCallback(() => {
     followBackStreakRef.current += 1;
-    if (followBackStreakRef.current >= FOLLOW_BACK_ALL_REVEAL_THRESHOLD) {
-      setShowFollowBackAll(true);
-    }
+    if (followBackStreakRef.current >= FOLLOW_BACK_ALL_REVEAL_THRESHOLD) setShowFollowBackAll(true);
   }, []);
 
-  const handleFollowToggle = (user: UserListItem, e: React.MouseEvent) => {
-    e.stopPropagation();
-
+  const handleFollowToggle = (user: UserListItem) => {
     if (!isAuthenticated) {
       toast.error(t('follow.logInFirst'));
       return;
     }
+    const name = nameOf(user);
 
-    const name = user.displayName || user.username || t('follow.someone');
-
-    // Private account (not yet followed): follow becomes a request — show
-    // "Requested" instantly, revert on error. Pending is not a boolean follow
-    // state, so it stays out of the shared override store.
     if (!user.isFollowing && user.isPrivate) {
-      setUsers(prev => prev.map(u =>
-        u.address === user.address ? { ...u, isPending: true } : u
-      ));
-      // Counted on the tap so the button, its shake and chime land with the click.
+      patchUser(user.address, { isPending: true });
       if (canFollowBackAll && user.followsYou) recordFollowBack();
       else followBackStreakRef.current = 0;
       followUser(user.address)
-        .then(() => {
-          toast.success(t('follow.requestSentTo', { name }));
-        })
-        .catch((error: unknown) => {
+        .then(() => { toast.success(t('follow.requestSentTo', { name })); })
+        .catch((err: unknown) => {
           followBackStreakRef.current = 0;
-          const msgLower = getErrorMessage(error).toLowerCase();
-          if (msgLower.includes('already pending')) {
+          const msg = getErrorMessage(err).toLowerCase();
+          if (msg.includes('already pending')) {
             toast.info(t('follow.requestAlreadyPending'));
-          } else if (msgLower.includes('already') || msgLower.includes('following')) {
-            followingSetRef.current?.add(user.address.toLowerCase());
-            setUsers(prev => prev.map(u =>
-              u.address === user.address ? { ...u, isPending: false, isFollowing: true } : u
-            ));
+          } else if (msg.includes('already') || msg.includes('following')) {
+            patchUser(user.address, { isPending: false, isFollowing: true });
             toast.info(t('follow.alreadyFollowing', { name }));
           } else {
-            setUsers(prev => prev.map(u =>
-              u.address === user.address ? { ...u, isPending: false } : u
-            ));
-            // Not routed through toggleFollowFor, so the rate-limit notice is
-            // raised here rather than handed down as `handled`.
+            patchUser(user.address, { isPending: false });
             void import('@/lib/error-feedback').then(({ announceIfRateLimited }) => {
-              if (!announceIfRateLimited(error)) handleApiError(error, t('follow.updateFailed'));
+              if (!announceIfRateLimited(err)) handleApiError(err, t('follow.updateFailed'));
             });
           }
         });
       return;
     }
 
-    // Optimistic flip via the shared store + local list state (instant, no spinner)
     const wasFollowing = user.isFollowing === true;
     const isFollowBack = canFollowBackAll && user.followsYou && !wasFollowing;
     if (!isFollowBack) followBackStreakRef.current = 0;
     else recordFollowBack();
-    if (wasFollowing) followingSetRef.current?.delete(user.address.toLowerCase());
-    else followingSetRef.current?.add(user.address.toLowerCase());
-    setUsers(prev => prev.map(u =>
-      u.address === user.address ? { ...u, isFollowing: !wasFollowing } : u
-    ));
+    patchUser(user.address, { isFollowing: !wasFollowing });
     void toggleFollowFor(queryClient, user.address, wasFollowing, {
       name,
-      onError: (error, info) => {
+      onError: (err, info) => {
         if (isFollowBack) followBackStreakRef.current = 0;
-        if (wasFollowing) followingSetRef.current?.add(user.address.toLowerCase());
-        else followingSetRef.current?.delete(user.address.toLowerCase());
-        setUsers(prev => prev.map(u =>
-          u.address === user.address ? { ...u, isFollowing: wasFollowing } : u
-        ));
-        if (!info.handled) handleApiError(error, t('follow.updateFailed'));
+        patchUser(user.address, { isFollowing: wasFollowing });
+        if (!info.handled) handleApiError(err, t('follow.updateFailed'));
       },
-    });
+    }).then((ok) => { if (ok) refreshCountsSoon(); });
   };
 
-  // Rows are memoised; these keep their props identity-stable so a Follow tap
-  // only re-renders the row it changed.
   const handleUserClickRef = useRef(handleUserClick);
   handleUserClickRef.current = handleUserClick;
   const handleFollowToggleRef = useRef(handleFollowToggle);
   handleFollowToggleRef.current = handleFollowToggle;
   const onUserClickStable = useCallback((user: UserListItem) => handleUserClickRef.current(user), []);
-  const onFollowToggleStable = useCallback(
-    (user: UserListItem, e: React.MouseEvent) => handleFollowToggleRef.current(user, e),
-    [],
-  );
-  const newGroupNameRef = useRef({ value: newGroupName, set: setNewGroupName });
-  newGroupNameRef.current = { value: newGroupName, set: setNewGroupName };
-  const onToggleGrouping = useCallback((address: string, clearDraft = true) => {
-    setGroupingAddress(prev => (prev === address ? null : address));
-    if (clearDraft) newGroupNameRef.current.set.complete(newGroupNameRef.current.value, '');
-  }, []);
-  const groupMemberSet = useMemo(
-    () => new Set(groups.flatMap(g => g.members.map(m => m.toLowerCase()))),
-    [groups],
-  );
+  const onFollowToggleStable = useCallback((user: UserListItem) => handleFollowToggleRef.current(user), []);
+  const onMenuStable = useCallback((user: UserListItem) => setSheet({ kind: 'row', user }), []);
 
   const isCurrentUser = useCallback((address: string) =>
     currentUserAddress?.toLowerCase() === address.toLowerCase(), [currentUserAddress]);
 
-  // Cross-surface follow overrides win over the fetched list state
-  const displayUsers = useMemo(() => users.map(u => {
+  const withOverrides = useCallback((list: UserListItem[]) => list.map(u => {
     const override = followOverrides.get(u.address.toLowerCase());
     return override === undefined || override === u.isFollowing ? u : { ...u, isFollowing: override };
-  }), [users, followOverrides]);
+  }), [followOverrides]);
 
-  // Followers a grouped notification was about. The list is newest first by
-  // default, so the top rows are the new ones; named usernames are marked
-  // wherever a search or the other sort puts them.
+  const shownListMembers = useMemo(() => {
+    const q = debouncedSearch.toLowerCase();
+    const matching = q
+      ? listMembers.filter(u => `${u.displayName || ''} ${u.username || ''} ${u.address}`.toLowerCase().includes(q))
+      : listMembers;
+    return withOverrides(sortLocally(matching, sort));
+  }, [listMembers, debouncedSearch, sort, withOverrides]);
+  const displayUsers = useMemo(() => withOverrides(users), [users, withOverrides]);
+
   const newUsernameSet = useMemo(
     () => new Set((newUsernames || []).map(name => name.replace('@', '').toLowerCase())),
     [newUsernames],
   );
   const marksNew = canFollowBackAll && (newCount > 0 || newUsernameSet.size > 0);
-  const topRowsAreNew = marksNew && sortOption === 'newest' && !debouncedSearch;
+  const topRowsAreNew = marksNew && sort === 'recent' && !debouncedSearch && filter === 'all';
 
-  const hasVisibleFollowBacks = displayUsers.some(user =>
-    !isCurrentUser(user.address) && user.followsYou && !user.isFollowing && !user.isPending
-  );
+  // ---- Row actions -----------------------------------------------------
+
+  const runAction = useCallback(async (work: () => Promise<unknown>, done: string, undo?: () => Promise<unknown>) => {
+    try {
+      await work();
+      toast.success(done, undo ? {
+        action: {
+          label: t('common.undo', 'Undo'),
+          onClick: () => { void undo().catch(() => toast.error(t('network.actionFailed', "That didn't work. Try again."))); },
+        },
+      } : undefined);
+      return true;
+    } catch (err) {
+      handleApiError(err, t('network.actionFailed', "That didn't work. Try again."));
+      return false;
+    }
+  }, [handleApiError, t]);
+
+  const favorites = groups.find(g => g.id === FAVORITES_GROUP_ID);
+  const listName = useCallback((group: FollowGroup) =>
+    group.id === FAVORITES_GROUP_ID ? t('network.favorites', 'Favorites') : group.name, [t]);
+
+  const rowActions = (user: UserListItem): SheetAction[] => {
+    const name = nameOf(user);
+    const lower = user.address.toLowerCase();
+    const close = () => setSheet(null);
+    const actions: SheetAction[] = [
+      { key: 'profile', label: t('network.viewProfile', 'View profile'), icon: ProfileIcon, onSelect: () => { close(); handleUserClick(user); } },
+      {
+        key: 'message', label: t('network.message', 'Send message'), icon: MessagesIcon, onSelect: () => {
+          close();
+          onOpenChange(false);
+          openDmDock({ address: user.address, username: user.username?.replace('@', ''), displayName: user.displayName, avatarUrl: user.avatarUrl });
+        },
+      },
+    ];
+    if (isOwn && user.isFollowing) {
+      const isFav = !!favorites?.members.includes(lower);
+      actions.push(
+        { key: 'addToList', label: t('network.addToList', 'Add to list'), icon: SaveIcon, onSelect: () => setSheet({ kind: 'addToList', user }) },
+        {
+          key: 'favorite', label: isFav ? t('network.unfavorite', 'Remove from favorites') : t('network.favorite', 'Add to favorites'), icon: LikeIcon,
+          onSelect: () => {
+            close();
+            const result = toggleFavorite(user.address);
+            if (result === null) toast.error(t('follow.groupLimitReached', 'Group limit reached'));
+            else toast.success(result ? t('network.favorited', { name, defaultValue: '{{name}} added to favorites' }) : t('network.unfavorited', { name, defaultValue: '{{name}} removed from favorites' }));
+          },
+        },
+      );
+    }
+    if (isOwn && tab === 'lists' && activeList && activeList.members.includes(lower)) {
+      const group = activeList;
+      actions.push({
+        key: 'removeFromList', label: t('network.removeFromList', { list: listName(group), defaultValue: 'Remove from {{list}}' }), icon: MinusIcon,
+        onSelect: () => {
+          close();
+          toggleMember(group.id, user.address);
+          setListMembers(prev => prev.filter(u => u.address.toLowerCase() !== lower));
+          toast.success(t('network.removedFromList', { name, list: listName(group), defaultValue: '{{name}} removed from {{list}}' }), {
+            action: { label: t('common.undo', 'Undo'), onClick: () => toggleMember(group.id, user.address) },
+          });
+        },
+      });
+    }
+    if (isAuthenticated) {
+      actions.push({
+        key: 'mute', label: t('network.mute', 'Mute'), icon: MuteIcon, onSelect: () => {
+          close();
+          void runAction(() => muteUser(user.address), t('network.muted', { name, defaultValue: 'Muted {{name}}. Their posts are hidden from your feeds.' }), () => unmuteUser(user.address));
+        },
+      });
+    }
+    if (isAuthenticated && user.isFollowing) {
+      actions.push({
+        key: 'unfollow', label: t('network.unfollow', 'Unfollow'), icon: UnfollowIcon, onSelect: () => {
+          close();
+          handleFollowToggle(user);
+          toast(t('network.unfollowed', { name, defaultValue: 'Unfollowed {{name}}' }), {
+            action: { label: t('common.undo', 'Undo'), onClick: () => handleFollowToggle({ ...user, isFollowing: false }) },
+          });
+        },
+      });
+    }
+    if (isOwn && user.followsYou && (tab === 'followers' || tab === 'friends')) {
+      actions.push({ key: 'removeFollower', label: t('network.removeFollower', 'Remove follower'), icon: UnfollowIcon, onSelect: () => setSheet({ kind: 'confirm', action: 'removeFollower', user }) });
+    }
+    if (isAuthenticated) {
+      actions.push(
+        { key: 'block', label: t('network.block', 'Block'), icon: BlockedIcon, danger: true, onSelect: () => setSheet({ kind: 'confirm', action: 'block', user }) },
+        { key: 'report', label: t('network.report', 'Report'), icon: ReportIcon, danger: true, onSelect: () => { close(); setReportUser(user.address); } },
+      );
+    }
+    return actions;
+  };
+
+  const confirmSheetAction = async (action: 'block' | 'removeFollower', user: UserListItem) => {
+    setSheet(null);
+    const name = nameOf(user);
+    if (action === 'block') {
+      const ok = await runAction(() => blockUser(user.address), t('network.blocked', { name, defaultValue: 'Blocked {{name}}' }));
+      if (ok) { dropUser(user.address); refreshCountsSoon(); }
+      return;
+    }
+    const ok = await runAction(() => removeFollower(user.address), t('network.removedFollower', { name, defaultValue: '{{name}} no longer follows you' }));
+    if (ok) {
+      if (tab === 'followers' || tab === 'friends') dropUser(user.address);
+      else patchUser(user.address, { followsYou: false });
+      refreshCountsSoon();
+    }
+  };
+
+  // ---- Follow back all (unchanged behaviour) ---------------------------
 
   const getEveryFollowListItem = useCallback(async (type: 'followers' | 'following') => {
     const items: UserListItem[] = [];
-    let page = 1;
-    let hasNextPage = true;
-
-    while (hasNextPage) {
-      const response = await getFollowList(currentUserAddress!, type, {
-        page,
-        limit: FOLLOWING_CACHE_PAGE_SIZE,
-        sortBy: 'createdAt',
-        sortOrder: 'desc',
-      });
+    let pageNo = 1;
+    let next = true;
+    while (next) {
+      const response = await getFollowList(currentUserAddress!, type, { page: pageNo, limit: 100, sortBy: 'createdAt', sortOrder: 'desc' });
       items.push(...response.items.map(mapFollowListItem));
-      hasNextPage = response.items.length > 0 && (response.pagination?.hasMore ?? false);
-      page += 1;
+      next = response.items.length > 0 && (response.pagination?.hasMore ?? false);
+      pageNo += 1;
     }
-
     return items;
   }, [currentUserAddress]);
 
-  /** Everyone who follows you that you don't follow (or haven't asked to) yet. */
   const findFollowBackCandidates = useCallback(async () => {
-    const [allFollowers, allFollowing] = await Promise.all([
-      getEveryFollowListItem('followers'),
-      getEveryFollowListItem('following'),
-    ]);
-    const followingAddresses = new Set(allFollowing.map(user => user.address.toLowerCase()));
-    followingSetRef.current?.forEach(address => followingAddresses.add(address));
-    followOverrides.forEach((isFollowing, address) => {
-      if (isFollowing) followingAddresses.add(address);
+    const { items } = await getFollowList(currentUserAddress!, 'followers', { page: 1, limit: 100, filter: 'notFollowedBack' })
+      .catch(() => ({ items: null as FollowListItem[] | null }));
+    // Servers without the filter answer the plain list; walk both then.
+    let candidates: UserListItem[];
+    if (items && items.every(i => i.isFollowing !== true)) {
+      const all: UserListItem[] = [];
+      let pageNo = 1;
+      let more = true;
+      while (more) {
+        const res = await getFollowList(currentUserAddress!, 'followers', { page: pageNo, limit: 100, filter: 'notFollowedBack' });
+        all.push(...res.items.map(mapFollowListItem));
+        more = res.items.length > 0 && (res.pagination?.hasMore ?? false);
+        pageNo += 1;
+      }
+      candidates = all;
+    } else {
+      const [allFollowers, allFollowing] = await Promise.all([getEveryFollowListItem('followers'), getEveryFollowListItem('following')]);
+      const followingAddresses = new Set(allFollowing.map(u => u.address.toLowerCase()));
+      candidates = allFollowers.filter(u => !followingAddresses.has(u.address.toLowerCase()));
+    }
+    followOverrides.forEach((following, address) => {
+      if (following) candidates = candidates.filter(u => u.address.toLowerCase() !== address);
     });
-    const pendingAddresses = new Set(
-      users.filter(user => user.isPending).map(user => user.address.toLowerCase()),
-    );
-    const candidates = Array.from(
-      new Map(
-        allFollowers
-          .filter(user =>
-            !isCurrentUser(user.address) &&
-            !followingAddresses.has(user.address.toLowerCase()) &&
-            !pendingAddresses.has(user.address.toLowerCase())
-          )
-          .map(user => [user.address.toLowerCase(), user]),
-      ).values(),
-    );
-    followingSetRef.current ??= followingAddresses;
-    return candidates;
-  }, [followOverrides, getEveryFollowListItem, isCurrentUser, users]);
+    const pending = new Set(users.filter(u => u.isPending).map(u => u.address.toLowerCase()));
+    return Array.from(new Map(
+      candidates
+        .filter(u => !isCurrentUser(u.address) && !pending.has(u.address.toLowerCase()))
+        .map(u => [u.address.toLowerCase(), u]),
+    ).values());
+  }, [currentUserAddress, followOverrides, getEveryFollowListItem, isCurrentUser, users]);
 
-  /** Follow every candidate back; resolves with how many worked and failed. */
   const runFollowBackAll = useCallback(async (candidates: UserListItem[]) => {
     if (isFollowingBackAll) return null;
     setIsFollowingBackAll(true);
     setBulkFollowProgress({ completed: 0, total: candidates.length });
-
     try {
       let nextIndex = 0;
       let completed = 0;
       let failed = 0;
-
-      // One request per 50 people. Falls back to one-by-one if the batch route isn't there.
       let batchSupported = true;
       while (batchSupported && nextIndex < candidates.length) {
         const chunk = candidates.slice(nextIndex, nextIndex + BULK_FOLLOW_BATCH_SIZE);
         let results: FollowBatchResult[];
         try {
-          results = await followUsersBatch(chunk.map(user => user.address));
-        } catch (error) {
-          if (completed === 0) {
-            batchSupported = false;
-            break;
-          }
-          throw error;
+          results = await followUsersBatch(chunk.map(u => u.address));
+        } catch (err) {
+          if (completed === 0) { batchSupported = false; break; }
+          throw err;
         }
-        const byAddress = new Map(results.map(result => [result.address.toLowerCase(), result]));
-        for (const user of chunk) {
-          const lower = user.address.toLowerCase();
-          const result = byAddress.get(lower);
-          if (!result?.ok) {
-            failed += 1;
-          } else if (result.status === 'pending') {
-            setUsers(current => current.map(item =>
-              item.address.toLowerCase() === lower ? { ...item, isPending: true } : item
-            ));
-            followingSetRef.current?.add(lower);
-          } else {
-            markFollowedFor(queryClient, user.address);
-            followingSetRef.current?.add(lower);
-          }
+        const byAddress = new Map(results.map(r => [r.address.toLowerCase(), r]));
+        for (const u of chunk) {
+          const result = byAddress.get(u.address.toLowerCase());
+          if (!result?.ok) failed += 1;
+          else if (result.status === 'pending') patchUser(u.address, { isPending: true });
+          else markFollowedFor(queryClient, u.address);
           completed += 1;
         }
         nextIndex += chunk.length;
         setBulkFollowProgress({ completed, total: candidates.length });
       }
-
       const worker = async () => {
         while (nextIndex < candidates.length) {
-          const user = candidates[nextIndex++];
-          let succeeded = false;
-
-          if (user.isPrivate) {
+          const u = candidates[nextIndex++];
+          if (u.isPrivate) {
             try {
-              await followUser(user.address);
-              succeeded = true;
-              setUsers(current => current.map(item =>
-                item.address.toLowerCase() === user.address.toLowerCase()
-                  ? { ...item, isPending: true }
-                  : item
-              ));
-            } catch (error) {
-              const message = (error instanceof Error ? error.message : String(error)).toLowerCase();
-              if (message.includes('already pending')) {
-                succeeded = true;
-                setUsers(current => current.map(item =>
-                  item.address.toLowerCase() === user.address.toLowerCase()
-                    ? { ...item, isPending: true }
-                    : item
-                ));
-              } else {
-                failed += 1;
-              }
+              await followUser(u.address);
+              patchUser(u.address, { isPending: true });
+            } catch (err) {
+              if (getErrorMessage(err).toLowerCase().includes('already pending')) patchUser(u.address, { isPending: true });
+              else failed += 1;
             }
           } else {
-            succeeded = await toggleFollowFor(queryClient, user.address, false, {
-              silent: true,
-              onError: () => {},
-            });
-            if (!succeeded) failed += 1;
+            const ok = await toggleFollowFor(queryClient, u.address, false, { silent: true, onError: () => {} });
+            if (!ok) failed += 1;
           }
-
-          if (succeeded) followingSetRef.current?.add(user.address.toLowerCase());
           completed += 1;
           setBulkFollowProgress({ completed, total: candidates.length });
         }
       };
-
-      await Promise.all(
-        Array.from({ length: Math.min(BULK_FOLLOW_CONCURRENCY, candidates.length) }, () => worker()),
-      );
-
+      await Promise.all(Array.from({ length: Math.min(BULK_FOLLOW_CONCURRENCY, candidates.length) }, () => worker()));
+      refreshCountsSoon();
       return { followed: candidates.length - failed, failed };
-    } catch (error) {
-      handleApiError(error, t('follow.followBackAllFailed', 'Could not follow everyone back'));
+    } catch (err) {
+      handleApiError(err, t('follow.followBackAllFailed', 'Could not follow everyone back'));
       return null;
     } finally {
       setIsFollowingBackAll(false);
     }
-  }, [handleApiError, isFollowingBackAll, queryClient, t]);
+  }, [handleApiError, isFollowingBackAll, patchUser, queryClient, refreshCountsSoon, t]);
 
-  /** The result as a toast, for a run whose sheet was closed while it worked. */
   const toastFollowBackResult = useCallback((result: { followed: number; failed: number }) => {
     const { followed, failed } = result;
-    if (failed === 0) {
-      toast.success(t('follow.followedBackCount', { count: followed, defaultValue: 'Followed back {{count}} people' }), { id: 'follow-back-all' });
-    } else if (followed > 0) {
-      toast.warning(t('follow.followedBackSome', {
-        defaultValue: 'Followed back {{followed}} people; {{failed}} failed',
-        followed,
-        failed,
-      }), { id: 'follow-back-all' });
-    } else {
-      toast.error(t('follow.followBackAllFailed', 'Could not follow anyone back'), { id: 'follow-back-all' });
-    }
+    if (failed === 0) toast.success(t('follow.followedBackCount', { count: followed, defaultValue: 'Followed back {{count}} people' }), { id: 'follow-back-all' });
+    else if (followed > 0) toast.warning(t('follow.followedBackSome', { defaultValue: 'Followed back {{followed}} people; {{failed}} failed', followed, failed }), { id: 'follow-back-all' });
+    else toast.error(t('follow.followBackAllFailed', 'Could not follow anyone back'), { id: 'follow-back-all' });
   }, [t]);
 
   const confirmFollowBack = useCallback(async (candidates: UserListItem[]) => {
@@ -870,56 +918,41 @@ export function FollowersListDrawer({
     setFollowBackSheet({ stage: 'working', candidates, followed: 0, failed: 0 });
     const result = await runFollowBackAll(candidates);
     const ok = !!result && result.followed > 0;
-    // Closed while it worked: the sheet stays away and a toast says how it went.
     if (!followBackSheetOpenRef.current) {
       if (result) toastFollowBackResult(result);
       else toast.error(t('follow.followBackAllFailed', 'Could not follow anyone back'), { id: 'follow-back-all' });
       return;
     }
-    setFollowBackSheet(ok
-      ? { stage: 'done', candidates, ...result! }
-      : { stage: 'failed', candidates, followed: 0, failed: candidates.length });
+    setFollowBackSheet(ok ? { stage: 'done', candidates, ...result! } : { stage: 'failed', candidates, followed: 0, failed: candidates.length });
   }, [isFollowingBackAll, runFollowBackAll, t, toastFollowBackResult]);
 
-  /**
-   * Tap: count who's left, then ask in a small sheet inside the panel.
-   * Nothing is followed until that second tap.
-   */
   const handleFollowBackAll = useCallback(async () => {
     if (!canFollowBackAll || !currentUserAddress || isFollowingBackAll || isFindingFollowBacks) return;
-
     setIsFindingFollowBacks(true);
     let candidates: UserListItem[];
     try {
       candidates = await findFollowBackCandidates();
-    } catch (error) {
-      handleApiError(error, t('follow.followBackAllFailed', 'Could not follow everyone back'));
+    } catch (err) {
+      handleApiError(err, t('follow.followBackAllFailed', 'Could not follow everyone back'));
       return;
     } finally {
       setIsFindingFollowBacks(false);
     }
-
     if (candidates.length === 0) {
       toast.info(t('follow.everyoneFollowedBack', 'You already follow back everyone'));
       return;
     }
-
-    // Asked inside the panel on every screen size. A toast sits outside the
-    // drawer, which blocks clicks on everything outside itself, so on desktop
-    // its Follow back button could not be pressed and it just timed out.
     followBackSheetOpenRef.current = true;
     setFollowBackSheet({ stage: 'confirm', candidates, followed: 0, failed: 0 });
-  }, [canFollowBackAll, currentUserAddress, findFollowBackCandidates, handleApiError, isFindingFollowBacks, isFollowingBackAll]);
+  }, [canFollowBackAll, currentUserAddress, findFollowBackCandidates, handleApiError, isFindingFollowBacks, isFollowingBackAll, t]);
 
   const closeFollowBackSheet = useCallback(() => {
     followBackSheetOpenRef.current = false;
     setFollowBackSheet(null);
   }, []);
 
+  const hasVisibleFollowBacks = displayUsers.some(u => !isCurrentUser(u.address) && u.followsYou && !u.isFollowing && !u.isPending);
   const followBackButtonVisible = canFollowBackAll && showFollowBackAll && (hasVisibleFollowBacks || hasMore || isFollowingBackAll || isFindingFollowBacks);
-
-  // First time the button shows in this drawer: a small shake and a soft chime.
-  // Reduced motion skips the shake (motion-safe) but keeps the sound.
   useEffect(() => {
     if (!followBackButtonVisible || followBackAnnouncedRef.current) return;
     followBackAnnouncedRef.current = true;
@@ -927,55 +960,445 @@ export function FollowersListDrawer({
     playFollowBackChime();
   }, [followBackButtonVisible]);
 
-  const heading = listType === 'followers' ? t('follow.followers') : t('follow.following');
-  const titleWithCount = totalCount !== null && totalCount > 0
-    ? `${heading} (${formatCount(totalCount)})`
-    : heading;
+  // ---- Render ----------------------------------------------------------
+
+  const tabCount = (key: NetworkTab): number | null => {
+    if (key === 'lists') return groups.length;
+    const value = counts?.[key];
+    return typeof value === 'number' ? value : null;
+  };
+  const tabs: NetworkTab[] = isOwn ? ['friends', 'following', 'followers', 'lists'] : ['friends', 'following', 'followers'];
+  const tabLabel: Record<NetworkTab, string> = {
+    friends: t('network.friends', 'Friends'),
+    following: t('follow.following', 'Following'),
+    followers: t('follow.followers', 'Followers'),
+    lists: t('network.lists', 'Lists'),
+  };
+  const tabItems = tabs.map(key => {
+    const n = tabCount(key);
+    return {
+      key,
+      // Count over the name, like a profile's counters. The count line is
+      // there before the numbers arrive, so nothing moves when they land.
+      label: (
+        <span className="flex flex-col items-center leading-none">
+          <span data-network-tab-count className="text-[15px] font-semibold tabular-nums text-white">
+            {n !== null ? formatCount(n) : '\u00a0'}
+          </span>
+          <span className="mt-1 text-[12px] font-medium">{tabLabel[key]}</span>
+        </span>
+      ),
+    };
+  });
+
+  const filterLabel = tab === 'following'
+    ? t('network.notFollowingBack', 'Not following you back')
+    : t('network.notFollowedBack', "You don't follow back");
+  const showFilters = isOwn && (tab === 'following' || tab === 'followers');
+  const inListView = tab === 'lists' && !!activeList;
+  const showSearch = tab !== 'lists' || inListView;
+  const shown = inListView ? shownListMembers : displayUsers;
+  const resultCount = inListView ? shownListMembers.length : totalCount;
+
+  const emptyState = () => {
+    if (debouncedSearch) {
+      return { icon: 'search' as const, kind: 'search-empty' as const, title: t('follow.noResults'), description: t('follow.noMatches', { query: debouncedSearch }) };
+    }
+    if (inListView) {
+      return { icon: 'accounts' as const, kind: 'empty' as const, title: t('network.listEmpty', 'No one in this list yet'), description: t('network.listEmptyDesc', 'Open the menu next to anyone you follow and pick Add to list.') };
+    }
+    if (filter === 'notBack') {
+      return { icon: 'accounts' as const, kind: 'empty' as const, title: t('network.noFiltered', 'No one here'), description: tab === 'following' ? t('network.noNotFollowingBack', 'Everyone you follow follows you back.') : t('network.noNotFollowedBack', 'You follow back everyone who follows you.') };
+    }
+    if (tab === 'friends') {
+      return { icon: 'accounts' as const, kind: 'empty' as const, title: t('network.noFriends', 'No friends yet'), description: t('network.noFriendsDesc', 'When you and someone follow each other, they show up here.') };
+    }
+    return tab === 'followers'
+      ? { icon: 'accounts' as const, kind: 'empty' as const, title: t('follow.noFollowersYet'), description: t('follow.followersAppearHere') }
+      : { icon: 'accounts' as const, kind: 'empty' as const, title: t('follow.notFollowingAnyone'), description: t('follow.followToSeeThem') };
+  };
+
+  const createList = () => {
+    const created = createGroup(newListName);
+    if (created) setNewListName.complete(newListName, '');
+    else if (groups.length >= MAX_GROUPS) toast.error(t('follow.groupLimitReached', 'Group limit reached'));
+  };
+
+  const renderSheet = () => {
+    if (!sheet) return null;
+    const close = () => setSheet(null);
+    if (sheet.kind === 'row') {
+      return (
+        <PanelSheet title={nameOf(sheet.user)} onClose={close}>
+          <SheetRows actions={rowActions(sheet.user)} />
+        </PanelSheet>
+      );
+    }
+    if (sheet.kind === 'addToList') {
+      const user = sheet.user;
+      const lower = user.address.toLowerCase();
+      return (
+        <PanelSheet title={t('network.addToList', 'Add to list')} onClose={close}>
+          <div role="group" className="flex flex-col">
+            {groups.map(group => {
+              const member = group.members.includes(lower);
+              return (
+                <button
+                  key={group.id}
+                  type="button"
+                  role="menuitemcheckbox"
+                  aria-checked={member}
+                  onClick={() => (group.id === FAVORITES_GROUP_ID ? toggleFavorite(user.address) : toggleMember(group.id, user.address))}
+                  className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-left text-[14px] font-medium text-white [@media(hover:hover)]:hover:bg-white/[0.06]"
+                >
+                  <span className={cn('flex h-5 w-5 shrink-0 items-center justify-center rounded-md border', member ? 'border-white bg-white text-zinc-950' : 'border-white/30')}>
+                    {member && <Check className="h-3.5 w-3.5" />}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate">{listName(group)}</span>
+                  <span className="shrink-0 text-[12px] tabular-nums text-zinc-400">{formatCount(group.members.length)}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex gap-2 px-1 pb-2 pt-2">
+            <input
+              type="text"
+              value={newListName}
+              onChange={(e) => setNewListName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key !== 'Enter') return;
+                const created = createGroup(newListName, user.address);
+                if (created) setNewListName.complete(newListName, '');
+              }}
+              maxLength={MAX_GROUP_NAME}
+              placeholder={groups.length >= MAX_GROUPS ? t('follow.groupLimitReached') : t('network.newListName', 'New list name')}
+              disabled={groups.length >= MAX_GROUPS}
+              aria-label={t('network.newListName', 'New list name')}
+              className="h-10 min-w-0 flex-1 rounded-[10px] border border-white/10 bg-white/[0.05] px-3 text-[16px] text-white placeholder:text-zinc-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 disabled:opacity-45 md:text-sm"
+            />
+            <Button
+              size="sm"
+              disabled={!newListName.trim() || groups.length >= MAX_GROUPS}
+              onClick={() => { const created = createGroup(newListName, user.address); if (created) setNewListName.complete(newListName, ''); }}
+              className="h-10 shrink-0 rounded-[10px] px-4"
+            >
+              {t('network.createList', 'Create')}
+            </Button>
+          </div>
+        </PanelSheet>
+      );
+    }
+    if (sheet.kind === 'confirm') {
+      const { user, action } = sheet;
+      const name = nameOf(user);
+      const block = action === 'block';
+      return (
+        <PanelSheet title={block ? t('network.blockTitle', { name, defaultValue: 'Block {{name}}?' }) : t('network.removeFollowerTitle', { name, defaultValue: 'Remove {{name}} as a follower?' })} onClose={close}>
+          <p className="px-3 pb-3 text-[14px] leading-5 text-zinc-400">
+            {block
+              ? t('network.blockBody', "They won't be able to message you or see your posts. You can unblock them in Settings.")
+              : t('network.removeFollowerBody', "They won't be told. They can follow you again later.")}
+          </p>
+          <div className="flex flex-col gap-1.5 px-1 pb-2">
+            <Button
+              data-network-confirm={action}
+              onClick={() => void confirmSheetAction(action, user)}
+              className={cn('h-[42px] w-full rounded-[10px] text-[14px] font-semibold', 'bg-red-500/15 text-red-400 [@media(hover:hover)]:hover:bg-red-500/25')}
+            >
+              {block ? t('network.block', 'Block') : t('network.removeFollower', 'Remove follower')}
+            </Button>
+            <Button variant="ghost" onClick={close} className="h-[42px] w-full rounded-[10px] text-[14px]">
+              {t('common.cancel', 'Cancel')}
+            </Button>
+          </div>
+        </PanelSheet>
+      );
+    }
+    if (sheet.kind === 'sort') {
+      return (
+        <PanelSheet title={t('network.sort', 'Sort')} onClose={close}>
+          <div role="radiogroup" className="flex flex-col">
+            {SORTS.map(option => (
+              <button
+                key={option}
+                type="button"
+                role="radio"
+                aria-checked={sort === option}
+                data-network-sort={option}
+                onClick={() => { pickSort(option); close(); }}
+                className="flex min-h-[44px] items-center justify-between gap-3 rounded-xl px-3 text-left text-[14px] font-medium text-white [@media(hover:hover)]:hover:bg-white/[0.06]"
+              >
+                <span>{t(...SORT_LABELS[option])}</span>
+                {sort === option && <Check className="h-4 w-4 shrink-0" />}
+              </button>
+            ))}
+          </div>
+        </PanelSheet>
+      );
+    }
+    if (sheet.kind === 'list') {
+      const group = sheet.group;
+      const index = groups.findIndex(g => g.id === group.id);
+      return (
+        <PanelSheet title={listName(group)} onClose={close}>
+          {group.id !== FAVORITES_GROUP_ID && (
+            <div className="flex gap-2 px-1 pb-2">
+              <input
+                type="text"
+                value={renameDraft}
+                onChange={(e) => setRenameDraft(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter' && renameDraft.trim()) { renameGroup(group.id, renameDraft); close(); } }}
+                maxLength={MAX_GROUP_NAME}
+                aria-label={t('network.rename', 'Rename')}
+                className="h-10 min-w-0 flex-1 rounded-[10px] border border-white/10 bg-white/[0.05] px-3 text-[16px] text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 md:text-sm"
+              />
+              <Button size="sm" disabled={!renameDraft.trim()} onClick={() => { renameGroup(group.id, renameDraft); close(); }} className="h-10 shrink-0 rounded-[10px] px-4">
+                {t('network.rename', 'Rename')}
+              </Button>
+            </div>
+          )}
+          <SheetRows actions={[
+            ...(index > 0 ? [{ key: 'up', label: t('network.moveUp', 'Move up'), icon: Back, onSelect: () => moveGroup(group.id, -1) }] : []),
+            ...(index < groups.length - 1 ? [{ key: 'down', label: t('network.moveDown', 'Move down'), icon: Next, onSelect: () => moveGroup(group.id, 1) }] : []),
+            { key: 'delete', label: t('network.deleteList', 'Delete list'), icon: DeleteIcon, danger: true, onSelect: () => setSheet({ kind: 'deleteList', group }) },
+          ]} />
+        </PanelSheet>
+      );
+    }
+    const group = sheet.group;
+    return (
+      <PanelSheet title={t('network.deleteListTitle', { name: listName(group), defaultValue: 'Delete {{name}}?' })} onClose={close}>
+        <p className="px-3 pb-3 text-[14px] leading-5 text-zinc-400">{t('network.deleteListBody', 'You keep following everyone in it. Only the list goes.')}</p>
+        <div className="flex flex-col gap-1.5 px-1 pb-2">
+          <Button
+            onClick={() => { deleteGroup(group.id); if (activeListId === group.id) setActiveListId(null); close(); }}
+            className="h-[42px] w-full rounded-[10px] bg-red-500/15 text-[14px] font-semibold text-red-400 [@media(hover:hover)]:hover:bg-red-500/25"
+          >
+            {t('network.deleteList', 'Delete list')}
+          </Button>
+          <Button variant="ghost" onClick={close} className="h-[42px] w-full rounded-[10px] text-[14px]">{t('common.cancel', 'Cancel')}</Button>
+        </div>
+      </PanelSheet>
+    );
+  };
+
+  const renderLists = () => (
+    <div data-network-lists className="flex flex-col gap-3">
+      <div className="flex gap-2">
+        <input
+          type="text"
+          value={newListName}
+          onChange={(e) => setNewListName(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') createList(); }}
+          maxLength={MAX_GROUP_NAME}
+          placeholder={groups.length >= MAX_GROUPS ? t('follow.groupLimitReached') : t('network.newListName', 'New list name')}
+          disabled={groups.length >= MAX_GROUPS}
+          aria-label={t('network.newListName', 'New list name')}
+          className="h-10 min-w-0 flex-1 rounded-[10px] border border-white/10 bg-white/[0.05] px-3 text-[16px] text-white placeholder:text-zinc-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 disabled:opacity-45 md:text-sm"
+        />
+        <Button size="sm" disabled={!newListName.trim() || groups.length >= MAX_GROUPS} onClick={createList} className="h-10 shrink-0 rounded-[10px] px-4">
+          {t('network.createList', 'Create')}
+        </Button>
+      </div>
+      <p className="px-1 text-[12px] leading-4 text-zinc-400">{t('network.listsHint', 'Only you can see your lists. Each one is also a filter on your Following feed.')}</p>
+      {groups.length === 0 ? (
+        <AppState icon="accounts" kind="empty" size="drawer" title={t('network.noLists', 'No lists yet')} description={t('network.noListsDesc', 'Make a list like Close friends or Artists, then add people from the menu next to their name.')} />
+      ) : (
+        <div role="list" className="flex flex-col">
+          {groups.map(group => (
+            <div key={group.id} role="listitem" data-network-list={group.id} className="flex items-center gap-2 rounded-xl px-1 [@media(hover:hover)]:hover:bg-white/[0.05]">
+              <button
+                type="button"
+                onClick={() => { setActiveListId(group.id); setSearchQuery.initialize(''); setDebouncedSearch(''); }}
+                className="flex min-h-[52px] min-w-0 flex-1 items-center gap-3 px-2 text-left"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-white/[0.07] text-white">
+                  {group.id === FAVORITES_GROUP_ID ? <LikeIcon className="h-[18px] w-[18px]" /> : <SaveIcon className="h-[18px] w-[18px]" />}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[14px] font-semibold leading-5 text-white">{listName(group)}</span>
+                  <span className="block text-[13px] leading-5 text-zinc-400">
+                    {t('network.peopleCount', { count: group.members.length, n: formatCount(group.members.length), defaultValue: '{{n}} people' })}
+                  </span>
+                </span>
+                <Next className="h-4 w-4 shrink-0 text-zinc-500" />
+              </button>
+              <button
+                type="button"
+                onClick={() => { setRenameDraft(group.id === FAVORITES_GROUP_ID ? '' : group.name); setSheet({ kind: 'list', group }); }}
+                aria-label={t('network.listOptions', { name: listName(group), defaultValue: 'Options for {{name}}' })}
+                title={t('network.listOptions', { name: listName(group), defaultValue: 'Options for {{name}}' })}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-zinc-400 [@media(hover:hover)]:hover:bg-white/[0.08] [@media(hover:hover)]:hover:text-white"
+              >
+                <MoreVertical className="h-4 w-4" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
+  const renderPeople = () => {
+    if (isLoading) {
+      return (
+        <div className="flex flex-col">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="flex items-center gap-3 px-3 py-2">
+              <Skeleton className="h-10 w-10 rounded-[20%]" />
+              <div className="flex-1 space-y-1.5">
+                <Skeleton className="h-3.5 w-32" />
+                <Skeleton className="h-3 w-24" />
+              </div>
+              <Skeleton className="h-8 w-20 rounded-lg" />
+            </div>
+          ))}
+        </div>
+      );
+    }
+    if (error) {
+      return (
+        <AppState
+          icon="accounts"
+          kind="error"
+          size="drawer"
+          title={t('follow.errorTitle')}
+          description={error}
+          primaryAction={{ label: t('follow.tryAgain'), onClick: () => setReloadKey(k => k + 1) }}
+        />
+      );
+    }
+    if (shown.length === 0) {
+      const state = emptyState();
+      return <AppState icon={state.icon} kind={state.kind} size="drawer" title={state.title} description={state.description} />;
+    }
+    return (
+      <div role="list" className="flex flex-col">
+        {shown.map((user, index) => {
+          const isNew = tab === 'followers' && marksNew && (
+            newUsernameSet.has((user.username || '').replace('@', '').toLowerCase()) ||
+            (topRowsAreNew && index < newCount)
+          );
+          return (
+            <NetworkRow
+              key={user.address}
+              user={user}
+              isNew={isNew}
+              isSelf={isCurrentUser(user.address)}
+              showFollowsYou={tab === 'following' || tab === 'lists' || !isOwn}
+              followDisabled={false}
+              onUserClick={onUserClickStable}
+              onFollowToggle={onFollowToggleStable}
+              onMenu={onMenuStable}
+            />
+          );
+        })}
+        {isLoadingMore && (
+          <div className="flex items-center justify-center py-4">
+            <Loader2 className="h-5 w-5 animate-spin text-zinc-500" />
+          </div>
+        )}
+        {!inListView && hasMore && <div ref={sentinelRef} className="h-1" />}
+      </div>
+    );
+  };
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent column glass className="max-h-[85dvh]" hideHandle>
+      <DrawerContent column glass className="h-[92dvh] max-h-[92dvh] md:h-[85dvh] md:max-h-[85dvh]" hideHandle data-network-panel>
         <DrawerHeader className="px-4 pb-2">
-          <DrawerTitle className="text-white flex items-center gap-2">
-            <Users className="w-5 h-5" />
-            {formatCount(titleWithCount)}
+          <DrawerTitle className="flex items-center gap-2 text-white">
+            <Users className="h-5 w-5" />
+            {isOwn ? t('network.title', 'My Network') : t('network.titleOther', 'Network')}
           </DrawerTitle>
         </DrawerHeader>
 
-        {/* Search & Sort Controls */}
-        <div className="px-4 pb-3 flex gap-2">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
-            <input
-              ref={searchInputRef}
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t('follow.searchPlaceholder')}
-              className="w-full h-9 pl-9 pr-8 rounded-lg bg-white/5 border border-white/10 text-white text-sm placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-white/20 [&::-webkit-search-cancel-button]:hidden"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery.complete(searchQuery, '')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={toggleSort}
-            className="shrink-0 h-9 px-3 rounded-lg bg-white/5 border border-white/10 text-zinc-300 hover:bg-white/10 hover:text-white text-xs gap-1.5"
-          >
-            <ArrowUpDown className="w-3.5 h-3.5" />
-            {t(SORT_LABEL_KEYS[sortOption])}
-          </Button>
+        <div className="px-3 pb-2">
+          <GlassFilterRow<NetworkTab>
+            items={tabItems}
+            activeKey={tab}
+            onSelect={(key) => { setTab(key); setActiveListId(null); }}
+            borderRadius="0.625rem"
+            buttonClassName="min-w-[72px] flex-1 px-2 py-2"
+          />
         </div>
 
+        {inListView && activeList && (
+          <div className="flex items-center gap-2 px-3 pb-2">
+            <button
+              type="button"
+              onClick={() => { setActiveListId(null); setSearchQuery.initialize(''); setDebouncedSearch(''); }}
+              className="flex h-9 items-center gap-1.5 rounded-lg pl-1.5 pr-2.5 text-[13px] font-medium text-zinc-300 [@media(hover:hover)]:hover:bg-white/[0.06] [@media(hover:hover)]:hover:text-white"
+            >
+              <Back className="h-4 w-4" />
+              {t('network.allLists', 'All lists')}
+            </button>
+            <span className="min-w-0 truncate text-[14px] font-semibold text-white">{listName(activeList)}</span>
+          </div>
+        )}
+
+        {showSearch && (
+          <div className="flex gap-2 px-4 pb-2">
+            <div className="relative min-w-0 flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={inListView ? t('network.searchList', 'Search this list') : t('network.searchPlaceholder', 'Search name, @username or bio')}
+                aria-label={inListView ? t('network.searchList', 'Search this list') : t('network.searchPlaceholder', 'Search name, @username or bio')}
+                className="h-10 w-full rounded-[10px] border border-white/10 bg-white/[0.05] pl-9 pr-8 text-[16px] text-white placeholder:text-zinc-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 md:text-sm [&::-webkit-search-cancel-button]:hidden"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  aria-label={t('common.clear', 'Clear')}
+                  onClick={() => setSearchQuery.complete(searchQuery, '')}
+                  className="absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-zinc-500 [@media(hover:hover)]:hover:text-white"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+            <Button
+              size="sm"
+              variant="ghost"
+              data-network-sort-button
+              onClick={() => setSheet({ kind: 'sort' })}
+              aria-label={`${t('network.sort', 'Sort')}: ${t(...SORT_LABELS[sort])}`}
+              title={`${t('network.sort', 'Sort')}: ${t(...SORT_LABELS[sort])}`}
+              className="h-10 shrink-0 gap-1.5 rounded-[10px] border border-white/10 bg-white/[0.05] px-3 text-[13px] text-zinc-200 [@media(hover:hover)]:hover:bg-white/[0.1] [@media(hover:hover)]:hover:text-white"
+            >
+              <SortIcon className="h-4 w-4" />
+              <span className="hidden max-w-[9rem] truncate sm:inline">{t(...SORT_LABELS[sort])}</span>
+            </Button>
+          </div>
+        )}
+
+        {(showFilters || (showSearch && resultCount !== null)) && (
+          <div className="flex min-h-[36px] items-center gap-2 px-4 pb-2">
+            {showFilters && (
+              <PageTabs<NetworkFilter>
+                size="sm"
+                className="min-w-0 flex-1"
+                tabs={[
+                  { id: 'all', label: t('network.filterAll', 'All') },
+                  { id: 'notBack', label: filterLabel },
+                ]}
+                value={filter}
+                onChange={setFilter}
+              />
+            )}
+            {showSearch && resultCount !== null && !isLoading && (
+              <span data-network-result-count aria-live="polite" className="ml-auto shrink-0 text-[12px] tabular-nums text-zinc-400">
+                {t('network.peopleCount', { count: resultCount, n: formatCount(resultCount), defaultValue: '{{n}} people' })}
+              </span>
+            )}
+          </div>
+        )}
+
         {followBackButtonVisible && (
-          <div className="px-4 pb-3">
+          <div className="px-4 pb-2">
             <FollowBackAllButton
               onClick={handleFollowBackAll}
               finding={isFindingFollowBacks}
@@ -988,142 +1411,11 @@ export function FollowersListDrawer({
           </div>
         )}
 
-        <div className="flex-1 px-4 pb-6 overflow-y-auto overscroll-contain" style={{ maxHeight: 'calc(85vh - 140px)', WebkitOverflowScrolling: 'touch' }}>
-          {isLoading ? (
-            <div className="space-y-3">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="flex items-center gap-3 p-3 rounded-xl bg-white/5">
-                  <Skeleton className="w-[4.25rem] h-[4.25rem] rounded-xl" />
-                  <div className="flex-1 space-y-2">
-                    <Skeleton className="h-4 w-32" />
-                    <Skeleton className="h-3 w-24" />
-                  </div>
-                  <Skeleton className="h-9 w-24 rounded-lg" />
-                </div>
-              ))}
-            </div>
-          ) : error ? (
-            <div className="flex flex-col items-center justify-center py-12 text-center">
-              <Users className="w-12 h-12 text-zinc-600 mb-3" />
-              <p className="text-zinc-400 text-lg font-medium">{t('follow.errorTitle')}</p>
-              <p className="text-zinc-500 text-sm mt-1">{error}</p>
-              <Button
-                variant="glass"
-                className="mt-4"
-                onClick={() => {
-                  onOpenChange(false);
-                  setTimeout(() => onOpenChange(true), 100);
-                }}
-              >
-                {t('follow.tryAgain')}
-              </Button>
-            </div>
-          ) : users.length === 0 ? (
-            <AppState
-              icon={debouncedSearch ? 'search' : 'accounts'}
-              title={debouncedSearch
-                ? t('follow.noResults')
-                : listType === 'followers' ? t('follow.noFollowersYet') : t('follow.notFollowingAnyone')}
-              description={debouncedSearch
-                ? t('follow.noMatches', { query: debouncedSearch })
-                : listType === 'followers' ? t('follow.followersAppearHere') : t('follow.followToSeeThem')}
-              kind={debouncedSearch ? 'search-empty' : 'empty'}
-              size="drawer"
-            />
-          ) : (
-            <div className="space-y-2">
-              {displayUsers.map((user, index) => {
-                const isNew = marksNew && (
-                  newUsernameSet.has((user.username || '').replace('@', '').toLowerCase()) ||
-                  (topRowsAreNew && index < newCount)
-                );
-                return (
-                <div key={user.address}>
-                <FollowListRow
-                  user={user}
-                  isNew={isNew}
-                  isSelf={isCurrentUser(user.address)}
-                  canGroup={canGroup}
-                  inGroup={groupMemberSet.has(user.address.toLowerCase())}
-                  followDisabled={isResolvingStatus}
-                  onUserClick={onUserClickStable}
-                  onFollowToggle={onFollowToggleStable}
-                  onToggleGrouping={onToggleGrouping}
-                />
-
-                {/* Group picker, inline under the row. Deliberately not a
-                    nested drawer: a vaul Root inside an open Root fights the
-                    parent for focus and drag. */}
-                {canGroup && groupingAddress === user.address && (
-                  <div className="mt-1 rounded-xl border border-white/10 bg-white/[0.04] p-3 space-y-2">
-                    {groups.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5">
-                        {groups.map((group) => {
-                          const isMember = group.members.includes(user.address.toLowerCase());
-                          return (
-                            <button
-                              key={group.id}
-                              onClick={() => toggleMember(group.id, user.address)}
-                              className={cn(
-                                'px-2.5 py-1 rounded-lg text-xs font-medium transition-colors',
-                                isMember
-                                  ? 'bg-white/20 text-white border border-white/30'
-                                  : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700',
-                              )}
-                            >
-                              {group.name}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        value={newGroupName}
-                        onChange={(e) => setNewGroupName(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key !== 'Enter') return;
-                          if (createGroup(newGroupName, user.address)) setNewGroupName.complete(newGroupName, '');
-                        }}
-                        maxLength={MAX_GROUP_NAME}
-                        placeholder={groups.length >= MAX_GROUPS ? t('follow.groupLimitReached') : t('follow.newGroupName')}
-                        disabled={groups.length >= MAX_GROUPS}
-                        className="flex-1 h-8 px-2.5 rounded-lg bg-zinc-800 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:border-zinc-500 focus:outline-none disabled:opacity-50"
-                      />
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        disabled={!newGroupName.trim() || groups.length >= MAX_GROUPS}
-                        onClick={() => { if (createGroup(newGroupName, user.address)) setNewGroupName.complete(newGroupName, ''); }}
-                        className="h-8 shrink-0 rounded-lg bg-white/10 text-white hover:bg-white/20 disabled:opacity-40"
-                      >
-                        {t('follow.createGroup')}
-                      </Button>
-                    </div>
-                    <p className="text-[11px] text-zinc-500">
-                      {t('follow.groupsHint')}
-                    </p>
-                  </div>
-                )}
-                </div>
-                );
-              })}
-
-              {/* Loading more spinner */}
-              {isLoadingMore && (
-                <div className="flex items-center justify-center py-4">
-                  <Loader2 className="w-5 h-5 animate-spin text-zinc-500" />
-                </div>
-              )}
-
-              {/* Sentinel for IntersectionObserver */}
-              {hasMore && currentPage < MAX_PAGES && (
-                <div ref={sentinelRef} className="h-1" />
-              )}
-            </div>
-          )}
+        <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-6" style={{ WebkitOverflowScrolling: 'touch' }}>
+          {tab === 'lists' && !activeList ? <div className="px-2">{renderLists()}</div> : renderPeople()}
         </div>
+
+        {renderSheet()}
         {followBackSheet && (
           <FollowBackAllSheet
             stage={followBackSheet.stage}
@@ -1135,6 +1427,12 @@ export function FollowersListDrawer({
             onClose={closeFollowBackSheet}
           />
         )}
+        <ReportModal
+          open={!!reportUser}
+          onOpenChange={(next) => { if (!next) setReportUser(null); }}
+          reportType="user"
+          userId={reportUser || ''}
+        />
       </DrawerContent>
     </Drawer>
   );

@@ -81,6 +81,9 @@ export interface FollowListItem {
   followers?: number;
   /** When the follow on this row was made. */
   followedAt?: string;
+  /** When the account joined. */
+  createdAt?: string;
+  isPrivate?: boolean;
 }
 
 export interface CommentLikeResponse {
@@ -255,13 +258,17 @@ export async function rejectAllFollowRequests(): Promise<{ result: boolean }> {
 
 export async function getFollowList(
   address: string, 
-  type: 'followers' | 'following',
+  type: 'followers' | 'following' | 'friends',
   options?: {
     page?: number;
     limit?: number;
-    sortBy?: 'createdAt' | 'username' | 'displayName';
+    sortBy?: 'createdAt' | 'username' | 'displayName' | 'joined';
     sortOrder?: 'asc' | 'desc';
     search?: string;
+    /** notFollowingBack (Following) / notFollowedBack (Followers), relative to the list's owner. */
+    filter?: 'notFollowingBack' | 'notFollowedBack';
+    /** Only these accounts (a list's members), at most 100 per call. */
+    only?: string[];
   }
 ): Promise<{ items: FollowListItem[]; pagination?: { page: number; limit: number; totalCount: number; totalPages: number; hasMore: boolean } }> {
   const params: Record<string, string | number | undefined> = { type };
@@ -270,6 +277,8 @@ export async function getFollowList(
   if (options?.sortBy) params.sortBy = options.sortBy;
   if (options?.sortOrder) params.sortOrder = options.sortOrder;
   if (options?.search) params.search = options.search;
+  if (options?.filter) params.filter = options.filter;
+  if (options?.only?.length) params.only = options.only.slice(0, 100).join(',');
   
   const response = await apiCall<{ result: any; status?: boolean }>(
     `/api/follow_list/${encodeURIComponent(address)}`, 
@@ -300,6 +309,32 @@ export async function getFollowList(
   }
 
   return { items: items as FollowListItem[], pagination };
+}
+
+/** Counters for the My Network tabs; a list hidden from the viewer is null. */
+export interface NetworkCounts {
+  friends: number | null;
+  following: number | null;
+  followers: number | null;
+}
+
+export async function getNetworkCounts(address: string): Promise<NetworkCounts> {
+  const response = await apiCall<{ result?: NetworkCounts }>(
+    `/api/network_counts/${encodeURIComponent(address)}`,
+    { requiresAuth: true },
+  );
+  const raw = response?.result;
+  if (!raw || typeof raw !== 'object') throw new Error('network_counts unavailable');
+  return raw;
+}
+
+/** Take someone out of your followers. They are not told. */
+export async function removeFollower(followerAddress: string): Promise<void> {
+  await apiCall('/api/followers/remove', {
+    method: 'POST',
+    body: { address: followerAddress },
+    requiresAuth: true,
+  });
 }
 
 /**
