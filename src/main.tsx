@@ -30,6 +30,7 @@ import "./lib/toast-i18n-interceptor";
 // all-language map on the main thread at boot.
 import App, { preloadAppLayout, preloadDocsSurface, preloadFullScreenChat, preloadPostPage, preloadWalletProviders } from "./App.tsx";
 import { loadThemeCss } from "./lib/theme-css";
+import { installThemeGatedStyles } from "./lib/theme-gated-styles";
 import "./i18n";
 import "./index.css";
 import "./styles/app-route-motion.css";
@@ -70,6 +71,8 @@ import "./lib/chat-own-bubble";
 
 // A multi-post sign-in window started from the composer reports back and closes.
 finishMultipostPopup();
+// Before the first render: rules for looks that are not in use stop taking part in every restyle.
+installThemeGatedStyles();
 installSupabaseInterceptor();
 // Serve original images on networks that cannot reach the dehub.io transforms.
 installImageOriginFallback();
