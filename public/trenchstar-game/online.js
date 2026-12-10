@@ -6,7 +6,9 @@
    times a second and are drawn a beat behind, eased between updates, so
    people glide instead of jumping. */
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildAvatar, nameTag, emoteBubble, EMOTES, emoteGlyph, savedLook, saveLook, randomLook, cleanLook, PALETTE, OPTIONS } from './avatar.js';
+import { isV2, STYLES, PALETTE2, OPTIONS2, PARTS2, defaultLook2, randomLook2 } from './avatar2.js';
 import { icon } from './icons.js';
 
 // The live API; a local test run may point this elsewhere before the floor loads.
@@ -55,7 +57,7 @@ export function mountOnline(T) {
     <div id="amDialog" class="olDialog ts"><section class="tsPanel" role="dialog" aria-modal="true" aria-labelledby="amTitle" tabindex="-1">
       <div class="tsHead"><div><span class="tsKicker">${icon('avatar', 34)}Your avatar</span><h2 id="amTitle">Make your look</h2></div>
       <button id="amClose" aria-label="Close avatar maker">${icon('close')}Close</button></div>
-      <div class="amGrid"><div class="amStage" id="amStage"><small>Drag to turn</small></div><div class="amOpts" id="amOpts"></div></div>
+      <div class="amGrid"><div class="amStage" id="amStage"><b id="amLoading" hidden>Loading style…</b><small>Drag to turn</small></div><div class="amOpts" id="amOpts"></div></div>
       <div class="amFoot"><button id="amDice" class="grow">${icon('play')}Randomise</button><button id="amCancel">Cancel</button><button id="amSave" class="primary">Save and walk</button></div>
     </section></div>
     <button id="olPill" type="button" aria-label="Open your lobby"><i></i><span></span></button>
@@ -449,15 +451,40 @@ export function mountOnline(T) {
 
   /* ------------------------------------------------------------- avatar maker */
   let mk = null;
-  const SECTIONS = [
-    ['sk', 'Skin', 'skin'], ['bd', 'Body'], ['h', 'Height'],
-    ['hr', 'Hair'], ['hc', 'Hair colour', 'hair'], ['ey', 'Eyes'],
-    ['tp', 'Top'], ['tc', 'Top colour', 'cloth'], ['bt', 'Bottoms'], ['bc', 'Bottoms colour', 'cloth'],
-    ['sc', 'Shoes', 'cloth'], ['hat', 'Hat'], ['ac', 'Extra'],
-  ];
+  /* Basic is the made-in-code avatar; Toy and Anime are the V2 parts kits.
+     Every option sits under one of five tabs, so the list stays short on a phone. */
+  const TABS = [['body', 'Body'], ['face', 'Face'], ['hair', 'Hair'], ['outfit', 'Outfit'], ['extras', 'Extras']];
+  const SECTIONS = {
+    body: [['sk', 'Skin', 'skin'], ['bd', 'Body'], ['h', 'Height']],
+    face: [['ey', 'Eyes']],
+    hair: [['hr', 'Hair'], ['hc', 'Hair colour', 'hair']],
+    outfit: [['tp', 'Top'], ['tc', 'Top colour', 'cloth'], ['bt', 'Bottoms'], ['bc', 'Bottoms colour', 'cloth'], ['sc', 'Shoes', 'cloth']],
+    extras: [['hat', 'Hat'], ['ac', 'Extra']],
+  };
+  const SECTIONS2 = {
+    body: [['sk', 'Skin', 'skin'], ['h', 'Height']],
+    face: [['ey', 'Eyes'], ['ec', 'Eye colour', 'eye'], ['mo', 'Mouth'], ['bl', 'Blush']],
+    hair: [['hr', 'Hair'], ['hc', 'Hair colour', 'hair']],
+    outfit: [['tp', 'Top'], ['tc', 'Top colour', 'cloth'], ['tt', 'Trim colour', 'cloth'], ['bt', 'Bottoms'], ['bc', 'Bottoms colour', 'cloth'], ['sc', 'Shoes colour', 'cloth']],
+    extras: [['hat', 'Hat'], ['hac', 'Hat colour', 'cloth'], ['ac', 'Extra']],
+  };
+  const STYLE_CHOICES = [['basic', 'Basic'], ['toy', 'Toy'], ['anime', 'Anime']];
+  function optionNames(style, k) {
+    if (style === 'basic') return OPTIONS[k];
+    if (k === 'hr') return OPTIONS2[style].hr.map(x => x[1]);
+    if (k === 'bl') return ['Off', 'On'];
+    return PARTS2[k].map(x => x[1]);
+  }
   function openMaker() {
     closePanel();
-    const draft = Object.assign({}, myLook());
+    const mine = myLook();
+    const drafts = {
+      basic: Object.assign({}, isV2(mine) ? randomLook() : mine),
+      v2: Object.assign({}, isV2(mine) ? mine : defaultLook2(0)),
+    };
+    let style = isV2(mine) ? STYLES[mine.st] : 'basic';
+    let tabNow = 'body';
+    const draft = () => (style === 'basic' ? drafts.basic : drafts.v2);
     $('#amDialog').classList.add('open');
     const stage = $('#amStage');
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
@@ -469,16 +496,42 @@ export function mountOnline(T) {
     scene.add(new THREE.HemisphereLight(0xdcefff, 0x1a2430, 1.6));
     const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(2, 3, 3); scene.add(key);
     const rim = new THREE.DirectionalLight(0x38e0ff, 1.4); rim.position.set(-3, 2, -2); scene.add(rim);
+    const pm = new THREE.PMREMGenerator(renderer);
+    scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.5;
+    pm.dispose();
     const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
-    cam.position.set(0, 1.15, 4.6); cam.lookAt(0, 0.92, 0);
-    let av = null, yaw = 0.5, drag = null, last = performance.now(), raf = 0;
-    const rebuild = () => { av?.dispose(); av = buildAvatar(draft); av.root.rotation.y = yaw; scene.add(av.root); };
+    // camera eases between the whole body and a close look at the face
+    const shot = { y: 1.15, ty: 0.92, z: 4.6 }, want = Object.assign({}, shot);
+    const frame = () => {
+      const close = tabNow === 'face' || tabNow === 'hair' || tabNow === 'extras';
+      const hy = av?.headY || 1.5;
+      Object.assign(want, close ? { y: hy + 0.05, ty: hy - 0.03, z: 2.5 } : av?.headY ? { y: 1.1, ty: 0.9, z: 4.1 } : { y: 1.15, ty: 0.92, z: 4.6 });
+      stage.classList.toggle('close', close);
+    };
+    let av = null, yaw = 0.5, drag = null, last = performance.now(), raf = 0, gen = 0;
+    const loading = $('#amLoading');
+    const rebuild = () => {
+      av?.dispose();
+      av = buildAvatar(draft());
+      av.root.rotation.y = yaw;
+      scene.add(av.root);
+      frame();
+      if (av.ready) {
+        const g = ++gen;
+        loading.hidden = false;
+        av.ready.then(() => { if (g === gen) { loading.hidden = true; frame(); } }, () => { if (g === gen) loading.textContent = 'Could not load this style. Check your connection.'; });
+      } else { gen++; loading.hidden = true; }
+    };
     const size = () => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / Math.max(1, h); cam.updateProjectionMatrix(); };
     const loop = t => {
       raf = requestAnimationFrame(loop);
       const dt = Math.min(0.05, (t - last) / 1000); last = t;
       if (!drag) yaw += dt * 0.35;
       if (av) { av.root.rotation.y = yaw; av.update(dt, 0); }
+      const e = Math.min(1, dt * 6);
+      for (const k of ['y', 'ty', 'z']) shot[k] += (want[k] - shot[k]) * e;
+      cam.position.set(0, shot.y, shot.z); cam.lookAt(0, shot.ty, 0);
       renderer.render(scene, cam);
     };
     stage.onpointerdown = e => { drag = { x: e.clientX }; stage.setPointerCapture(e.pointerId); };
@@ -487,25 +540,45 @@ export function mountOnline(T) {
     const ro = new ResizeObserver(size); ro.observe(stage);
     const opts = $('#amOpts');
     const paintOpts = () => {
-      opts.innerHTML = SECTIONS.map(([k, label, pal]) => {
-        const chips = pal
-          ? PALETTE[pal].map((c, i) => `<button class="amSw" data-k="${k}" data-v="${i}" aria-pressed="${draft[k] === i}" aria-label="${label} ${i + 1}" style="background:${c}"></button>`).join('')
-          : OPTIONS[k].map((name, i) => `<button data-k="${k}" data-v="${i}" aria-pressed="${draft[k] === i}">${esc(name)}</button>`).join('');
+      const d = draft();
+      const secs = (style === 'basic' ? SECTIONS : SECTIONS2)[tabNow];
+      const styleRow = `<div class="amStyles" role="radiogroup" aria-label="Style">${STYLE_CHOICES.map(([id, name]) => `<button role="radio" data-style="${id}" aria-checked="${style === id}">${esc(name)}${id !== 'basic' ? '<span>New</span>' : ''}</button>`).join('')}</div>`;
+      const tabs = `<div class="amTabs" role="tablist" aria-label="Avatar parts">${TABS.map(([id, name]) => `<button role="tab" data-tab="${id}" aria-selected="${tabNow === id}">${esc(name)}</button>`).join('')}</div>`;
+      const body = secs.map(([k, label, pal]) => {
+        const colours = pal ? (style === 'basic' ? PALETTE[pal] : PALETTE2[pal]) : null;
+        const chips = colours
+          ? colours.map((c, i) => `<button class="amSw" data-k="${k}" data-v="${i}" aria-pressed="${d[k] === i}" aria-label="${label} ${i + 1}" style="background:${c}"></button>`).join('')
+          : optionNames(style, k).map((name, i) => `<button data-k="${k}" data-v="${i}" aria-pressed="${d[k] === i}">${esc(name)}</button>`).join('');
         return `<div class="amOpt"><h4>${label}</h4><div class="amChips" role="group" aria-label="${label}">${chips}</div></div>`;
       }).join('');
+      opts.innerHTML = styleRow + tabs + `<div class="amSecs" role="tabpanel">${body}</div>`;
     };
     opts.onclick = e => {
+      const s = e.target.closest('[data-style]');
+      if (s) {
+        if (s.dataset.style === style) return;
+        style = s.dataset.style;
+        if (style !== 'basic') drafts.v2.st = STYLES.indexOf(style);
+        paintOpts(); rebuild();
+        return;
+      }
+      const t = e.target.closest('[data-tab]');
+      if (t) { tabNow = t.dataset.tab; paintOpts(); frame(); if (tabNow !== 'body' && tabNow !== 'outfit') yaw = 0; return; }
       const b = e.target.closest('[data-k]');
       if (!b) return;
-      draft[b.dataset.k] = Number(b.dataset.v);
+      draft()[b.dataset.k] = Number(b.dataset.v);
       opts.querySelectorAll(`[data-k="${b.dataset.k}"]`).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
       rebuild();
-      if (b.dataset.k === 'ey' || b.dataset.k === 'hat' || b.dataset.k === 'hr') yaw = 0;
+      if (tabNow !== 'body' && tabNow !== 'outfit') yaw = 0;
     };
-    $('#amDice').onclick = () => { Object.assign(draft, randomLook()); paintOpts(); rebuild(); };
+    $('#amDice').onclick = () => {
+      if (style === 'basic') Object.assign(drafts.basic, randomLook());
+      else drafts.v2 = randomLook2(STYLES.indexOf(style));
+      paintOpts(); rebuild();
+    };
     $('#amCancel').onclick = $('#amClose').onclick = () => closeMaker();
     $('#amSave').onclick = () => {
-      look = cleanLook(draft); saveLook(look);
+      look = cleanLook(draft()); saveLook(look);
       closeMaker();
       wearLook(look);
       if (S.lobby) S.socket?.emit('look', look);
@@ -513,28 +586,38 @@ export function mountOnline(T) {
     paintOpts(); size(); rebuild();
     raf = requestAnimationFrame(loop);
     $('#amDialog .tsPanel').focus();
-    mk = { stop() { cancelAnimationFrame(raf); ro.disconnect(); av?.dispose(); renderer.dispose(); renderer.forceContextLoss?.(); renderer.domElement.remove(); } };
+    mk = { stop() { cancelAnimationFrame(raf); ro.disconnect(); av?.dispose(); scene.environment?.dispose(); renderer.dispose(); renderer.forceContextLoss?.(); renderer.domElement.remove(); } };
   }
   function closeMaker() { $('#amDialog').classList.remove('open'); mk?.stop(); mk = null; }
 
-  /* a still of an avatar for the panel, drawn once per look */
-  let thumbKey = '', thumbUrl = '';
+  /* a still of an avatar for the panel, drawn once per look (V2 once its kit is in) */
+  let thumbKey = '', thumbUrl = '', thumbWait = '';
   function thumb(l) {
     const k = JSON.stringify(l);
     if (k === thumbKey) return thumbUrl;
-    const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-    r.setSize(112, 112, false);
-    r.outputColorSpace = THREE.SRGBColorSpace;
-    const sc = new THREE.Scene();
-    sc.add(new THREE.HemisphereLight(0xdcefff, 0x1a2430, 1.8));
-    const d = new THREE.DirectionalLight(0xffffff, 2.2); d.position.set(2, 3, 3); sc.add(d);
-    const av = buildAvatar(l); av.root.rotation.y = 0.35; sc.add(av.root);
-    const c = new THREE.PerspectiveCamera(26, 1, 0.1, 20);
-    c.position.set(0, 1.45, 2.4); c.lookAt(0, 1.38, 0);
-    r.render(sc, c);
-    thumbUrl = r.domElement.toDataURL('image/png');
-    thumbKey = k;
-    av.dispose(); r.dispose(); r.forceContextLoss?.();
+    const av = buildAvatar(l);
+    const draw = () => {
+      const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+      r.setSize(112, 112, false);
+      r.outputColorSpace = THREE.SRGBColorSpace;
+      const sc = new THREE.Scene();
+      sc.add(new THREE.HemisphereLight(0xdcefff, 0x1a2430, 1.8));
+      const d = new THREE.DirectionalLight(0xffffff, 2.2); d.position.set(2, 3, 3); sc.add(d);
+      av.root.rotation.y = 0.35; sc.add(av.root);
+      const hy = av.headY || 1.38;
+      const c = new THREE.PerspectiveCamera(26, 1, 0.1, 20);
+      c.position.set(0, hy + 0.07, av.headY ? 2.0 : 2.4); c.lookAt(0, hy, 0);
+      r.render(sc, c);
+      thumbUrl = r.domElement.toDataURL('image/png');
+      thumbKey = k;
+      av.dispose(); r.dispose(); r.forceContextLoss?.();
+      return thumbUrl;
+    };
+    if (!av.ready) return draw();
+    if (thumbWait !== k) {
+      thumbWait = k;
+      av.ready.then(() => { av.update(0.016, 0); draw(); thumbWait = ''; render(); }, () => { thumbWait = ''; av.dispose(); });
+    } else av.dispose();
     return thumbUrl;
   }
 
