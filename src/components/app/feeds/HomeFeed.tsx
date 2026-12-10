@@ -195,7 +195,7 @@ const SCROLL_REEL_FETCH_LIMIT = 50;
 function insertEstimate(key: string): number {
   // A tile is 120px wide on phones and 180px from tablets up, 9:16, plus the
   // strip's 4px foot. A wrong guess here moves the posts under the row.
-  if (key.startsWith('shorts-')) return typeof window !== 'undefined' && window.innerWidth >= 768 ? 324 : 218;
+  if (key.startsWith('shorts-')) return (typeof window !== 'undefined' && window.innerWidth >= 768 ? 180 : 120) * 16 / 9 + 4;
   if (key === 'live-now') return 260;
   return 220;
 }
