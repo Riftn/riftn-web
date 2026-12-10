@@ -48,7 +48,7 @@ import { ARCADE_SANDBOX, getArcadeGame } from '@/config/arcade-games';
 import { getAuthToken } from '@/lib/api/dehub';
 import { parsePresenceRequest } from '@/lib/map-presence';
 import { ArenaLobby } from '@/components/app/arcade/ArenaLobby';
-import { cleanRoomCode, useArenaSession, type ArenaChoice } from '@/lib/arena/arena-session';
+import { cleanRoomCode, onlineLink, useArenaSession, type ArenaChoice } from '@/lib/arena/arena-session';
 
 const MAP_PRESENCE_ENDPOINT = `${import.meta.env.VITE_SUPABASE_URL || 'https://aigxuutjaqsywioxjefr.supabase.co'}/functions/v1/map-presence`;
 
@@ -174,7 +174,7 @@ export default function ArcadeGamePage() {
   const [arenaChoice, setArenaChoice] = useState<ArenaChoice | null>(null);
   const [solo, setSolo] = useState(false);
   const [entered, setEntered] = useState(false);
-  const arena = useArenaSession(frameRef, game?.online ? arenaChoice : null);
+  const arena = useArenaSession(frameRef, game?.online ? arenaChoice : null, onlineLink(game?.onlineKind));
   // A private room its host just made waits on the invite panel; every other
   // way in goes straight to the game.
   const hostingRoom = arenaChoice?.mode === 'private' && !arenaChoice.code && !invitedTo;
@@ -340,6 +340,7 @@ export default function ArcadeGamePage() {
           slug={game.slug}
           title={game.title}
           art={game.art}
+          coop={game.onlineKind === 'coop'}
           signedIn={Boolean(wallet)}
           invitedTo={invitedTo}
           choice={arenaChoice}
