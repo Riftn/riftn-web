@@ -32,7 +32,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
 import { nativeLiveEdge, watchLiveProgress } from '@/lib/live/stall-watchdog';
 import { forgetWhepSilent, hasRealPicture, rememberWhepRouteBlocked, rememberWhepSilent, whepRecentlySilent, whepRouteBlocked } from '@/lib/live/whep-memory';
-import { dropWarmLiveHls, SLOW_KEYFRAME_SEC, takeWarmLiveHls, warmLiveHls } from '@/lib/live/hls-standby';
+import { dropWarmLiveHls, LIVE_BEHIND_SEC, SLOW_KEYFRAME_SEC, takeWarmLiveHls, warmLiveHls } from '@/lib/live/hls-standby';
 import { startOnKeyframe } from '@/lib/live/keyframe-start';
 import { useFeedPlaybackAllowed, useLivePlaybackAllowed, visualActivity } from '@/lib/visual-activity';
 import { useLocation } from 'react-router-dom';
@@ -104,7 +104,7 @@ const WHEP_CONNECT_TIMEOUT_MS = 2000;
  * tile's standby stops at the playlists: a feed can scroll past many lives,
  * and video nobody ends up watching is the viewer's data.
  */
-const FEED_HLS_CONFIG = { lowLatencyMode: true, backBufferLength: 10, startFragPrefetch: false } as const;
+const FEED_HLS_CONFIG = { lowLatencyMode: true, backBufferLength: 10, startFragPrefetch: false, liveSyncDuration: LIVE_BEHIND_SEC } as const;
 /** A playlist that is a beat late is retried before the tile gives up. */
 const HLS_RETRY_DELAYS_MS = [1000, 3000];
 

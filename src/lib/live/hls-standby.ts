@@ -43,8 +43,20 @@ interface Entry {
   release: () => void;
 }
 
+/**
+ * How far behind the newest video a live plays, in seconds.
+ *
+ * The server's own figure for a low-latency playlist is half a second, and
+ * hls.js followed it: half a second of video in hand, on a stream of up to
+ * 10 Mbit/s in a single quality. Any hiccup longer than that, on the viewer's
+ * line or the streamer's, froze the picture, and the catch-up speed then
+ * spent whatever the freeze had put in hand. Three seconds is where the
+ * low-latency modes of the big live sites sit, and it rides out the hiccups.
+ */
+export const LIVE_BEHIND_SEC = 3;
+
 /** hls.js settings for a live, shared by the standby and the player. */
-export const LIVE_HLS_CONFIG = { enableWorker: true, lowLatencyMode: true, backBufferLength: 60 } as const;
+export const LIVE_HLS_CONFIG = { enableWorker: true, lowLatencyMode: true, backBufferLength: 60, liveSyncDuration: LIVE_BEHIND_SEC } as const;
 
 /** Safari and iOS play these themselves; everything else goes through hls.js. */
 export const playsNativeHls = (video: HTMLVideoElement, url: string | undefined) =>

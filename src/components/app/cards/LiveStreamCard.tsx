@@ -110,6 +110,7 @@ import { LiveTimelineBar, type LiveTimeshift } from '@/components/app/live/LiveT
 import { startOnKeyframe } from '@/lib/live/keyframe-start';
 import { trackEvent } from '@/lib/analytics';
 import { coldLandingMs, liveStartClock, MIN_QUIT_MS, waitedMs, type LiveStartClock } from '@/lib/live/start-clock';
+import { watchMeter, type WatchMeter } from '@/lib/live/watch-meter';
 import { dropWarmLiveHls, LIVE_HLS_CONFIG, playsNativeHls, SLOW_KEYFRAME_SEC, takeWarmLiveHls, warmLiveHls, warmNativeLiveHls } from '@/lib/live/hls-standby';
 import { peekLiveSession, snapshot as snapshotLiveFrame, takeLiveSession } from '@/lib/live-handoff';
 import { claimLiveMini, getLiveMiniVideo, openLiveMini, type LiveMiniMode } from '@/lib/live-mini';
@@ -808,6 +809,41 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       document.removeEventListener('visibilitychange', onHide);
       window.removeEventListener('pagehide', quit);
       quit();
+    };
+  }, [stream.id, liveNow, startSurface]);
+  // After the first picture: how long it moved and how long it sat buffering
+  // (lib/live/watch-meter.ts). The <video> handlers below feed the meter.
+  const watchMeterRef = useRef<WatchMeter | null>(null);
+  useEffect(() => {
+    if (!liveNow) return;
+    const meter = watchMeter();
+    watchMeterRef.current = meter;
+    let sent = false;
+    const report = () => {
+      if (sent) return;
+      const totals = meter.totals(performance.now());
+      if (!totals) return;
+      sent = true;
+      trackEvent('live_watch', {
+        ...totals,
+        surface: startSurface,
+        transport: transportRef.current === 'whep' ? 'webrtc' : 'hls',
+        light: lightOnRef.current || undefined,
+      });
+    };
+    // The browser holds a background tab's video back: not a stall.
+    const onVisibility = () => {
+      const video = videoRef.current;
+      if (document.visibilityState === 'hidden' || !video || video.paused || video.readyState < 3) meter.idle(performance.now());
+      else meter.playing(performance.now());
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', report);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', report);
+      report();
+      if (watchMeterRef.current === meter) watchMeterRef.current = null;
     };
   }, [stream.id, liveNow, startSurface]);
   /** The WebRTC session on screen, and the one handed to the corner window. */
@@ -2407,9 +2443,16 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                     handed_over: !!handoff,
                   });
                 }
+                if (liveNow && hasRealPicture(e.currentTarget) && document.visibilityState !== 'hidden') watchMeterRef.current?.playing(performance.now());
               }}
-              onWaiting={(e) => { if (!e.currentTarget.paused) setIsBuffering(true); }}
-              onPause={() => { setIsPlaying(false); setIsBuffering(false); }}
+              onWaiting={(e) => {
+                if (e.currentTarget.paused) return;
+                setIsBuffering(true);
+                // A seek buffers too, but the viewer asked for that one.
+                if (e.currentTarget.seeking) watchMeterRef.current?.idle(performance.now());
+                else watchMeterRef.current?.stalled(performance.now());
+              }}
+              onPause={() => { setIsPlaying(false); setIsBuffering(false); watchMeterRef.current?.idle(performance.now()); }}
               /* A live element "ends" whenever its source does: a WebRTC
                  session closed during failover, or a playlist Safari gave up
                  on. Only a finished broadcast latches the ended screen; the

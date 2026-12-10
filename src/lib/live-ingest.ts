@@ -411,6 +411,8 @@ export function isBigEventPlayback(url: string | undefined): boolean {
  */
 export const BIG_EVENT_HLS_CONFIG = {
   lowLatencyMode: false,
+  // Counted in segments here, so the seconds figure of a normal live is unset.
+  liveSyncDuration: undefined,
   liveSyncDurationCount: 10,
   liveMaxLatencyDurationCount: 20,
 } as const;
