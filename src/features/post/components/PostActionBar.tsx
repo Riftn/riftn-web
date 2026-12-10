@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useCrossPostAccountCount } from './CrossPostPicker';
-import { Eye, Loader2, SpellCheck, Palette, Paintbrush, ChevronLeft, Type, Hash, BarChart2, MonitorPlay, Cable, AlertTriangle, ScreenShare, GraduationCap, UserRound, Image as ImageIcon } from "lucide-react";
+import { Eye, Loader2, SpellCheck, MoveVertical, Palette, Paintbrush, ChevronLeft, Type, Hash, BarChart2, MonitorPlay, Cable, AlertTriangle, ScreenShare, GraduationCap, UserRound, Image as ImageIcon } from "lucide-react";
 import BookOpen from "@/components/ui/cut-icons/docs";
 import Check from "@/components/ui/cut-icons/check";
 import More from "@/components/ui/cut-icons/more";
@@ -66,7 +66,7 @@ interface PostActionBarProps {
   onInsertEmoji: (emoji: string) => void;
   onInsertGif: (gifUrl: string) => void;
   onCameraCapture: () => void;
-  onEnhanceWithAI: (mode: 'spellcheck' | 'grammar' | 'style', style?: string) => void;
+  onEnhanceWithAI: (mode: 'spellcheck' | 'grammar' | 'style' | 'expand', style?: string) => void;
   /** AI menu > Translate: turn the draft into the picked language. */
   onTranslate?: (lang: string) => void;
   /** AI menu > Suggest title & tags; only with a video attached. */
@@ -247,6 +247,12 @@ export function PostActionBar({
     setStyleView(false);
   };
 
+  const handleExpand = () => {
+    onEnhanceWithAI('expand');
+    setEnhanceSheetOpen(false);
+    setStyleView(false);
+  };
+
   const handleStyleSelect = (styleId: string) => {
     onEnhanceWithAI('style', styleId);
     setEnhanceSheetOpen(false);
@@ -306,6 +312,14 @@ export function PostActionBar({
               <ChevronRight className="w-4 h-4 text-zinc-500" />
             </button>
           )}
+
+          <button
+            type="button"
+            data-ai-expand
+            onClick={handleExpand}
+            className="flex items-center gap-3 px-4 py-3 text-sm text-white hover:bg-white/10 transition-colors"
+          >
+            <MoveVertical className="w-5 h-5 text-white" />{_copy("post.expand.menu", { defaultValue: "Expand" })}</button>
 
           <button
             type="button"

@@ -24289,6 +24289,12 @@
       "again": "Try again",
       "failed": "Couldn’t make suggestions. Try again."
     },
+    "expand": {
+      "menu": "Expand",
+      "done": "Draft expanded. Check it before you post.",
+      "undo": "Undo",
+      "soon": "Expand is coming shortly. Try again later."
+    },
     "destruct": {
       "offBody": "The post stays up.",
       "onBody": "The post deletes itself {{value1}} after it goes up."
