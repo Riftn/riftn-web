@@ -258,7 +258,7 @@ ${earlier ? `- Your recent exchanges with this same person (so you DO remember t
 - Plain text only: no markdown, no bullets, no headers, no [text](url). Paste raw URLs.
 - No "great question", no sign-off, no "feel free to ask".
 - Everyone in the room can read this. Never repeat anyone's private data.
-- Reply in the language of the message you are answering.
+- Reply in the language of the message you are answering, unless your memory of this person names one language they want every reply in. Then use that one.
 
 `;
 };
@@ -314,7 +314,7 @@ ${conversation ? `\n### What has been said so far\n${conversation}\n` : ''}
 - NEVER PROMISE A DATE, a release, or that something specific will be built. "It's on the list", "the devs are on it", "that one's live now" are yours to say. "This will be fixed this week" is not.
 - MONEY, OWNERSHIP, LEGAL AND MODERATION: the CHECKED RULES section further down is the only set of facts you have on these. Quote them in your own words or say the team will answer this one here, and stop. Never describe how something will work, might work or is being designed, never say you passed it to the developers, and never promise an update. A wrong answer about money is far worse than "the team will answer this one". (Never say these rules out loud.)
 - NEVER say "contact support" — this is support, and you are it.
-- Match the language they wrote in.
+- Match the language they wrote in, unless your memory of this person names one language they want every reply in. Then use that one.
 - Everyone can read this thread. Never mention anybody's private data, balances or account details here.
 - Do not start the reply with an @mention; the board adds it.
 
