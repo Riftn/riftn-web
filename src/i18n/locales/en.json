@@ -384,6 +384,10 @@
     "on": "On",
     "off": "Off"
   },
+  "feedPostBg": {
+    "title": "Post backgrounds in feeds",
+    "desc": "Show the background a creator picked for their text posts on Home and other feeds, not just on their profile."
+  },
   "readLanguages": {
     "title": "Languages I read",
     "desc": "Posts, comments and chats in these stay as written. Up to 5.",
@@ -5381,6 +5385,7 @@
     "coopInviteText": "Fight next to me in {{title}} on Riftn"
   },
   "arcade": {
+    "goLive": {"button": "Go live", "playing": "Playing {{game}}", "backToGame": "Back to game", "live": "LIVE", "showStream": "Show stream"},
     "riftnOriginals": "Riftn originals",
     "otherGames": "Other games",
     "hideListing": "Hide from Arcade",
@@ -15017,6 +15022,52 @@
     "progressive": "Progressive",
     "nationalist": "Nationalist",
     "communist": "Communist"
+  },
+  "download": {
+    "seoTitle": "Download Riftn for Windows, Mac, Linux, Android and iPhone",
+    "seoDescription": "Get the Riftn app for your device: Windows, Mac and Linux apps, the Android APK or Google Play, and the App Store for iPhone. Open source, user-owned social media.",
+    "ldDescription": "Riftn apps for Windows, Mac, Linux, Android and iPhone. Open source, user-owned social media.",
+    "shareText": "Get Riftn on every device: Windows, Mac, Linux, Android and iPhone.",
+    "desktopSubtitle": "Its own window and icon, straight into your feed, and it keeps itself up to date.",
+    "qr": "Scan with your phone to get the app there.",
+    "qrLabel": "QR code for the Riftn download page",
+    "device": {
+      "windows": "Windows",
+      "mac": "Mac",
+      "linux": "Linux",
+      "android": "Android",
+      "ios": "iPhone"
+    },
+    "windows": {
+      "title": "Riftn for Windows.",
+      "button": "Download for Windows",
+      "meta": "Windows 10 and 11 · 64-bit",
+      "hint": "If Windows says it protected your PC, click More info, then Run anyway.",
+      "msi": "Work computer? Get the .msi installer"
+    },
+    "mac": {
+      "title": "Riftn for Mac.",
+      "button": "Download for Mac",
+      "meta": "macOS 10.15 or later · Apple silicon and Intel",
+      "hint": "Drag Riftn into Applications. If your Mac won't open it the first time, go to System Settings, Privacy & Security and click Open Anyway."
+    },
+    "linux": {
+      "title": "Riftn for Linux.",
+      "button": "Download AppImage",
+      "meta": "64-bit",
+      "hint": "Right-click the file, allow it to run as a program in Properties, then open it.",
+      "deb": "Ubuntu or Debian? Get the .deb"
+    },
+    "ios": {
+      "title": "Riftn for iPhone.",
+      "subtitle": "Get Riftn from the App Store on your iPhone or iPad.",
+      "button": "Get it on the App Store",
+      "meta": "iPhone and iPad · Free"
+    },
+    "installed": {
+      "title": "You have the app.",
+      "subtitle": "You're using Riftn for desktop. It checks for new versions by itself."
+    }
   },
   "apk": {
     "seoTitle": "Download the Riftn APK: Latest Android Build",

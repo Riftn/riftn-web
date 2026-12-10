@@ -139,7 +139,13 @@ export function tuneDisplayAudio(track: MediaStreamTrack | null | undefined): vo
  */
 export async function requestDisplayCapture(
   video: MediaTrackConstraints,
-  tabHear?: boolean
+  tabHear?: boolean,
+  /**
+   * `preferCurrentTab`: the arcade streams the game in this very tab, so the
+   * picker offers it first (Chrome shows a one-step "share this tab" prompt)
+   * and this tab is allowed at all.
+   */
+  extra?: { preferCurrentTab?: boolean },
 ): Promise<MediaStream> {
   const Controller = (globalThis as { CaptureController?: new () => CaptureControllerLike })
     .CaptureController;
@@ -157,8 +163,10 @@ export async function requestDisplayCapture(
   const options = {
     video: tabHear === undefined ? video : { ...video, displaySurface: 'browser' as const },
     audio: sharedAudioConstraints(tabHear ?? hearSharedAudioLocally()),
-    // Sharing the Riftn tab itself only shows the stream inside the stream.
-    selfBrowserSurface: 'exclude' as const,
+    // Sharing the Riftn tab itself only shows the stream inside the stream,
+    // except from a game, where this tab IS the picture.
+    selfBrowserSurface: extra?.preferCurrentTab ? ('include' as const) : ('exclude' as const),
+    ...(extra?.preferCurrentTab ? { preferCurrentTab: true } : {}),
     // Lets the creator switch to another tab from Chrome's sharing bar
     // without ending the share.
     surfaceSwitching: 'include' as const,
