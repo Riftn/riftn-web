@@ -148,21 +148,22 @@ index eff74d2..881c058 100644
      this.scene = new THREE.Scene();
      this.camera = new THREE.PerspectiveCamera(config.fov, 1, 0.05, 1200);
 diff --git a/src/main.js b/src/main.js
-index f9bcad5..744d9ed 100644
+index f9bcad5..8b37b0d 100644
 --- a/src/main.js
 +++ b/src/main.js
-@@ -12,6 +12,10 @@ import { FxSystem } from './fx/index.js';
+@@ -12,6 +12,11 @@ import { FxSystem } from './fx/index.js';
  import { AiSystem } from './ai/index.js';
  import { UiSystem } from './ui/index.js';
  import { AudioSystem } from './audio/index.js';
 +import { NetSystem } from './net/index.js';
 +import { GAME_NAME } from './core/brand.js';
++import { hourName } from './ui/prompts.js';
 +
 +document.title = GAME_NAME;
  
  import { installShotApi } from './dev/shots.js';
  import { prewarm } from './core/prewarm.js';
-@@ -24,9 +28,31 @@ const capture = params.get('capture') === '1';
+@@ -24,9 +29,31 @@ const capture = params.get('capture') === '1';
  // free-run. See the long comment in src/dev/shots.js.
  const lockstep = capture && params.get('lockstep') === '1';
  
@@ -194,7 +195,7 @@ index f9bcad5..744d9ed 100644
  });
  
  const canvas = document.getElementById('game');
-@@ -46,6 +72,7 @@ engine
+@@ -46,6 +73,7 @@ engine
    .add(AiSystem)
    .add(UiSystem)
    .add(AudioSystem);
@@ -202,6 +203,19 @@ index f9bcad5..744d9ed 100644
  
  try {
    await engine.init();
+@@ -62,6 +90,12 @@ BOOT FAILURE\n\n${err.stack ?? err.message}</pre>`
+ 
+ const shotApi = installShotApi(engine, { capture, lockstep });
+ 
++// A solo run opens on the same card an online match does. Online, the room
++// plays it when the match starts, which is after everyone has loaded.
++if (!capture && !multiplayer) {
++  engine.registry.get('ui').intro.show(GAME_NAME, 'Solo · Team deathmatch', hourName(matchHour));
++}
++
+ // Compile every shader permutation before the frame loop starts. Measured: without
+ // this, 86 programs compile lazily during play, up to 30 on one frame, producing
+ // 3.1-3.9 SECOND stalls. See src/core/prewarm.js.
 diff --git a/src/net/hud.js b/src/net/hud.js
 new file mode 100644
 index 0000000..1969171
@@ -430,10 +444,10 @@ index 0000000..1969171
 +}
 diff --git a/src/net/index.js b/src/net/index.js
 new file mode 100644
-index 0000000..a0e98a2
+index 0000000..fb3d1de
 --- /dev/null
 +++ b/src/net/index.js
-@@ -0,0 +1,840 @@
+@@ -0,0 +1,842 @@
 +/**
 + * NET — multiplayer for a game that is embedded in a host page.
 + *
@@ -463,6 +477,8 @@ index 0000000..a0e98a2
 +import { ACTIONS } from '../core/input.js';
 +import { installNetStyles } from './style.js';
 +import { NetHud } from './hud.js';
++import { GAME_NAME } from '../core/brand.js';
++import { hourName } from '../ui/prompts.js';
 +
 +const SEND_HZ = 15;
 +const INTERP_DELAY = 0.12;
@@ -973,7 +989,7 @@ index 0000000..a0e98a2
 +    this._freeze(false);
 +    this._place();
 +    this._board();
-+    this.ui.banner.show('Free for all', `First to ${this.limit}`, 3);
++    this.ui.intro.show(GAME_NAME, `Free for all · First to ${this.limit}`, hourName(this.ctx.config.hour));
 +  }
 +
 +  _onClosed(d) {
@@ -1420,6 +1436,43 @@ index 6ac5120..f0c52d0 100644
      this.timeRate = 0;
  
      // ---- weather / atmosphere state ---------------------------------------
+diff --git a/src/ui/index.js b/src/ui/index.js
+index 2eb631b..7d9404a 100644
+--- a/src/ui/index.js
++++ b/src/ui/index.js
+@@ -10,7 +10,7 @@ import { Killfeed } from './killfeed.js';
+ import { Compass, MatchBar } from './compass.js';
+ import { Minimap } from './minimap.js';
+ import { WorldMarkers } from './markers.js';
+-import { Prompt, Banner } from './prompts.js';
++import { Prompt, Banner, Intro } from './prompts.js';
+ import { PauseMenu } from './menu.js';
+ import { CombatDemo } from './demo.js';
+ 
+@@ -90,6 +90,7 @@ export class UiSystem {
+     this.ammo = new AmmoPanel(this.chromeLayer);
+     this.prompt = new Prompt(this.chromeLayer);
+     this.banner = new Banner(this.chromeLayer);
++    this.intro = new Intro(this.chromeLayer);
+     this.menu = new PauseMenu(this.root, ctx);
+ 
+     this.health.onBeat = (i) => this.sfx('heartbeat', 0.35 + i * 0.5);
+@@ -512,6 +513,7 @@ export class UiSystem {
+     this.matchBar.update(s);
+     this.prompt.update(dt);
+     this.banner.update(dt);
++    this.intro.update(dt);
+ 
+     this._buildCompassObjectives(pos);
+     this.compass.update(heading, this._compassObjs);
+@@ -606,6 +608,7 @@ export class UiSystem {
+     this.markers.dispose();
+     this.prompt.dispose();
+     this.banner.dispose();
++    this.intro.dispose();
+     this.menu.dispose();
+     this.root.remove();
+     removeStyles();
 diff --git a/src/ui/menu.js b/src/ui/menu.js
 index b09df56..8e0b614 100644
 --- a/src/ui/menu.js
@@ -1459,6 +1512,137 @@ index b09df56..8e0b614 100644
      this.ctx.peek('player')?.setControlEnabled?.(true);
      this.ctx.input?.requestPointerLock?.();
      this.ctx.events.emit('ui:pause', { paused: false });
+diff --git a/src/ui/prompts.js b/src/ui/prompts.js
+index 4f18a6d..91dd4e1 100644
+--- a/src/ui/prompts.js
++++ b/src/ui/prompts.js
+@@ -92,3 +92,68 @@ export class Banner {
+     this.root.remove();
+   }
+ }
++
++/** What the light is doing, in a word, for the intro card. */
++export function hourName(hour) {
++  if (!Number.isFinite(hour)) return 'Afternoon';
++  if (hour < 6 || hour >= 20) return 'Night';
++  if (hour < 11) return 'Morning';
++  if (hour < 15) return 'Midday';
++  if (hour < 17.5) return 'Afternoon';
++  if (hour < 18.8) return 'Golden hour';
++  return 'Dusk';
++}
++
++/**
++ * Match intro: two letterbox bars, the game's name set wide, the mode above it
++ * and the time of day below. Plays once when a match starts and gets out of the
++ * way; nothing in it takes input.
++ */
++export class Intro {
++  constructor(parent) {
++    this.root = el('div', 'ow-intro', parent);
++    this.top = el('div', 'ow-intro-bar top', this.root);
++    this.bot = el('div', 'ow-intro-bar bot', this.root);
++    this.card = el('div', 'ow-intro-card', this.root);
++    this.kicker = el('div', 'ow-intro-k', this.card, '');
++    this.title = el('div', 'ow-intro-t', this.card, '');
++    this.rule = el('div', 'ow-intro-rule', this.card);
++    this.sub = el('div', 'ow-intro-s', this.card, '');
++    this.t = 1;
++    this.life = 4.2;
++    setStyle(this.root, 'display', 'none');
++  }
++
++  show(title, kicker, sub, life = 4.2) {
++    setText(this.title, (title ?? '').toUpperCase());
++    setText(this.kicker, (kicker ?? '').toUpperCase());
++    setText(this.sub, (sub ?? '').toUpperCase());
++    this.life = life;
++    this.t = 0;
++  }
++
++  update(dt) {
++    if (this.t >= 1) {
++      setStyle(this.root, 'display', 'none');
++      return;
++    }
++    // A long first frame (the bake hands over to the loop) must not eat the card.
++    this.t = Math.min(1, this.t + Math.min(dt, 0.1) / this.life);
++    const sec = this.t * this.life;
++    const inT = clamp01(sec / 0.55);
++    const outT = clamp01((sec - (this.life - 0.7)) / 0.7);
++    const bars = ease.outQuad(inT) * (1 - ease.inQuad(outT));
++    const a = ease.outQuad(clamp01((sec - 0.15) / 0.45)) * (1 - ease.inQuad(outT));
++    const track = 0.62 - 0.2 * ease.outQuad(clamp01(sec / 1.6));
++    setStyle(this.root, 'display', '');
++    setStyle(this.top, 'transform', `translateY(${(-100 + bars * 100).toFixed(2)}%)`);
++    setStyle(this.bot, 'transform', `translateY(${(100 - bars * 100).toFixed(2)}%)`);
++    setStyle(this.card, 'opacity', a.toFixed(3));
++    setStyle(this.title, 'letterSpacing', `${track.toFixed(3)}em`);
++    setStyle(this.rule, 'transform', `scaleX(${ease.outQuad(clamp01((sec - 0.3) / 0.9)).toFixed(3)})`);
++  }
++
++  dispose() {
++    this.root.remove();
++  }
++}
+diff --git a/src/ui/style.js b/src/ui/style.js
+index a0df698..9e644ed 100644
+--- a/src/ui/style.js
++++ b/src/ui/style.js
+@@ -597,6 +597,53 @@ const CSS = `
+   background: linear-gradient(to right, transparent, rgba(255,255,255,.5), transparent);
+ }
+ 
++/* ================================================================= intro */
++.ow-intro { position:absolute; inset:0; }
++.ow-intro-bar {
++  position:absolute; left:0; right:0; height:9.5%;
++  background:#030507; will-change: transform;
++}
++.ow-intro-bar.top { top:0; box-shadow: 0 1px 0 rgba(255,255,255,.06); }
++.ow-intro-bar.bot { bottom:0; box-shadow: 0 -1px 0 rgba(255,255,255,.06); }
++.ow-intro-card {
++  position:absolute; left:50%; top:36%;
++  transform: translate(-50%,-50%);
++  text-align:center; white-space:nowrap;
++  padding: calc(var(--u) * 7) calc(var(--u) * 44);
++  will-change: opacity;
++}
++.ow-intro-card::before {
++  content:''; position:absolute; inset:0; z-index:-1;
++  background: linear-gradient(to bottom,
++    rgba(4,7,10,0) 0%, rgba(4,7,10,.64) 22%, rgba(4,7,10,.64) 78%, rgba(4,7,10,0) 100%);
++  -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, #000 22%, #000 78%, rgba(0,0,0,0) 100%);
++          mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, #000 22%, #000 78%, rgba(0,0,0,0) 100%);
++}
++.ow-intro-k {
++  font-size: calc(12px * var(--k)); letter-spacing:.42em; font-weight:700;
++  color: var(--amber); text-shadow: var(--sh-o1);
++  /* tracking adds a trailing gap; pull the run back onto the centre line */
++  margin-right:-.42em;
++}
++.ow-intro-t {
++  margin-top: calc(var(--u) * 2.2);
++  font-family: var(--fd);
++  font-size: calc(64px * var(--k)); line-height:1; font-weight:700;
++  letter-spacing:.42em; margin-right:-.42em;
++  text-shadow: var(--sh-o2);
++  will-change: letter-spacing;
++}
++.ow-intro-rule {
++  margin: calc(var(--u) * 3) auto 0; width: calc(260px * var(--k)); height: calc(2px * var(--k));
++  background: linear-gradient(to right, transparent, var(--amber) 22%, var(--amber) 78%, transparent);
++  transform-origin:50% 50%; will-change: transform;
++}
++.ow-intro-s {
++  margin-top: calc(var(--u) * 2.4);
++  font-size: calc(11px * var(--k)); letter-spacing:.34em; margin-right:-.34em;
++  color: var(--ink-2); text-shadow: var(--sh-o1);
++}
++
+ /* ================================================================== menu */
+ .ow-menu {
+   position:absolute; inset:0; pointer-events:auto;
 diff --git a/src/weapons/materials.js b/src/weapons/materials.js
 index 1a27f6d..50e31ac 100644
 --- a/src/weapons/materials.js
