@@ -76,6 +76,7 @@ import { SEOHead } from '@/components/SEOHead';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import type { StatsPart, StatsRange } from '@/components/app/post-stats/PostStatsPanel';
+import { rangeForDays } from '@/components/app/post-stats/range';
 
 // Visibility options configuration
 const VISIBILITY_OPTIONS: { value: TokenVisibility; icon: React.ReactNode }[] = [
@@ -175,8 +176,8 @@ export default function PostInfoPage() {
     return v === 'reach' || v === 'audience' || v === 'earnings' || v === 'ownership' ? v : 'overview';
   });
   const [statsRange, setStatsRange] = useState<StatsRange>('30');
-  // 24 hours is a Reach-only range (the other tabs count by the day).
-  const shownRange: StatsRange = statsRange === '24h' && infoTab !== 'reach' ? '7' : statsRange;
+  // 24 hours and Custom are Reach-only ranges (the other tabs count by the day).
+  const shownRange: StatsRange = infoTab === 'reach' ? statsRange : rangeForDays(statsRange);
 
   // Mint-later for a post published off-chain. On success the page's own data
   // is refetched, which flips isUnminted and swaps the placeholder for the
@@ -447,9 +448,16 @@ export default function PostInfoPage() {
                   value={shownRange}
                   onChange={setStatsRange}
                   className="text-xs"
-                  tabs={[
-                    // Reach counts by the hour, so it can say "last 24 hours".
-                    ...(infoTab === 'reach' ? [{ id: '24h' as const, label: t('postStats.range24h', '24 hours') }] : []),
+                  tabs={infoTab === 'reach' ? [
+                    // Reach counts by the hour, so it can say "last 24 hours";
+                    // six ranges there, so short labels keep them on one line.
+                    { id: '24h', label: t('postStats.rangeShort24h', '24h') },
+                    { id: '7', label: t('postStats.rangeShort7', '7d') },
+                    { id: '30', label: t('postStats.rangeShort30', '30d') },
+                    { id: '90', label: t('postStats.rangeShort90', '90d') },
+                    { id: 'all', label: t('postStats.rangeShortAll', 'All') },
+                    { id: 'custom', label: t('postStats.rangeCustom', 'Custom') },
+                  ] : [
                     { id: '7', label: t('postStats.range7', '7 days') },
                     { id: '30', label: t('postStats.range30', '30 days') },
                     { id: '90', label: t('postStats.range90', '90 days') },

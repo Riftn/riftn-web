@@ -93,6 +93,7 @@ import {
 } from '@/components/ui/drawer';
 import { formatTimeAgo, formatDuration, formatViews } from '@/lib/feed-utils';
 import { useAuth } from '@/contexts/AuthContext';
+import { useReadTime } from '@/lib/read-time';
 import { useFeedSwallowClip } from '@/hooks/use-feed-swallow-clip';
 import { FeedSwallowMotion } from '@/components/app/feeds/FeedSwallowMotion';
 import type { VideoItem, ImagePost, TextPost, LiveStream } from '@/types/feed.types';
@@ -1327,6 +1328,11 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   const isVideoPost = contentType === 'video' && !isAudioPost;
   const isImagePost = contentType === 'image';
   const isTextPost = contentType === 'post' || contentType === null;
+  // Text and photo posts: time on the page and how far down it got, for the
+  // creator's Post Info. Never the creator's own visits.
+  const readTracked = !!post && !detailsOnly && !isAudioPost && (contentType === 'post' || contentType === 'image')
+    && !(walletAddress && post.minter?.toLowerCase() === walletAddress.toLowerCase());
+  useReadTime((post as { tokenId?: number | string } | undefined)?.tokenId ?? id, readTracked);
   // A text post opens on its author's post background, the look its profile tile has.
   const textBg = useAuthorPostBg(post && isTextPost ? (post as { minter?: string | null; postBg?: unknown }) : null);
 
@@ -1711,7 +1717,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
             />
           )}
         >
-          {renderContent()}
+          <div data-read-body>{renderContent()}</div>
           {contentType === 'image' && parseInt(id, 10) > 0 && <div className="px-3"><PollCard tokenId={parseInt(id, 10)} /></div>}
           {contentType === 'image' && parseInt(id, 10) > 0 && <div className="px-3"><LazyQuizCard tokenId={parseInt(id, 10)} /></div>}
         </PostStagePhone>
@@ -2020,7 +2026,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
             data-post-flat={(isMobileView && !feedLookPhone) || undefined}
             className={isMobileView && !feedLookPhone ? 'px-1 sm:px-0 pt-1' : 'rounded-2xl border border-white/[0.12] bg-white/[0.03] p-3'}
           >
-            {renderContent()}
+            <div data-read-body>{renderContent()}</div>
             {/* A video card draws its own poll; a photo card leaves it to the page. */}
             {!isTextPost && contentType !== 'video' && id && parseInt(id, 10) > 0 && <PollCard tokenId={parseInt(id, 10)} />}
           {!isTextPost && contentType !== 'video' && id && parseInt(id, 10) > 0 && <LazyQuizCard tokenId={parseInt(id, 10)} />}

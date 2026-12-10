@@ -16,6 +16,7 @@ import { BadgeBreakdown } from './BadgeBreakdown';
 import { EarningsDashboard } from './EarningsDashboard';
 import { AreaChart, ChartLegend, SplitBar, StatTile, StatsSection, VsUsual, fmt, fmtDuration } from './stats-parts';
 import { ReachSources } from './ReachSources';
+import { rangeForDays, type StatsRange } from './range';
 import { asReaction, reactionMeta } from '@/lib/reactions';
 
 const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
@@ -48,7 +49,7 @@ function WatchRow({ label, s }: { label: string; s: PostWatchSummary | null }) {
 }
 
 export type StatsPart = 'all' | 'overview' | 'reach' | 'audience' | 'earnings';
-export type StatsRange = '24h' | '7' | '30' | '90' | 'all';
+export type { StatsRange };
 
 /** Last `range` days of a per-day series (the whole series for 'all'). */
 export function sliceRange(values: number[] | undefined, range: StatsRange): number[] {
@@ -249,14 +250,14 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
       {part === 'overview' ? <AtAGlance data={data} views={views} post={post} /> : null}
 
       {part === 'earnings' && data.earnings ? (
-        <EarningsDashboard earnings={data.earnings} range={range === '24h' ? '7' : range} people={reach.people} />
+        <EarningsDashboard earnings={data.earnings} range={rangeForDays(range)} people={reach.people} />
       ) : data.daily && (part === 'overview' || part === 'earnings') ? (
-        <RangeSummary daily={data.daily} postedAt={data.postedAt} range={range} part={part} />
+        <RangeSummary daily={data.daily} postedAt={data.postedAt} range={rangeForDays(range)} part={part} />
       ) : null}
 
       {show('reach') ? (
       <>
-      {part === 'reach' && data.sources ? <ReachSources sources={data.sources} range={range} /> : null}
+      {part === 'reach' && data.sources ? <ReachSources stats={data} range={range} /> : null}
       <StatsSection title={t('postStats.reach', 'Reach')}>
         <div className="grid grid-cols-3 gap-2">
           {/* Lead with the number the post's card shows, so the two never
