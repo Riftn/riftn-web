@@ -16,6 +16,7 @@ import { warmLoginSheet } from '@/components/app/LoginModal';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { useTranslation } from 'react-i18next';
 import wandUrl from '@/assets/wand.png';
+import riftnWordmark from '@/assets/riftn-wordmark-flat-white.png';
 
 const SUGGESTION_KEYS = [
   'prompt.suggestion1',
@@ -104,12 +105,12 @@ export default function PromptLanding() {
           aria-label={t('prompt.goHome', 'Go to home')}
         >
           <img
-            src="/dehub-header-logo.png"
+            src={riftnWordmark}
             alt="Riftn"
             className="h-7 w-auto"
             loading="eager"
             decoding="async"
-            width={93}
+            width={95}
             height={28}
           />
         </button>
