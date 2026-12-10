@@ -9,7 +9,7 @@ export const claudeOfDutyHowToPlayPost: BlogPost = {
 
 **The short answer:** open [riftn.com/arcade/claude-of-duty](/arcade/claude-of-duty), press Deploy and wait for the level to build. Move with W, A, S and D, aim and shoot with the mouse, and press R to reload.
 
-![First-person view down a weapon across the generated terrain of Riftoff](/arcade/claude-of-duty.webp)
+![First-person view down a weapon across the generated terrain of Riftoff](/arcade/riftoff.webp)
 
 ## How to start playing
 

@@ -1491,7 +1491,7 @@ const MARKETING_PAGES = {
     title: 'Riftoff | Riftn Arcade',
     description: 'Play Riftoff on Riftn, a browser first-person shooter that ships no art at all and generates every mesh, texture and sound on your machine. Free, no install.',
     heading: 'Riftoff: A Browser FPS With No Assets',
-    ...arcadeGameLd('/arcade/claude-of-duty.webp'),
+    ...arcadeGameLd('/arcade/riftoff.webp'),
     bodyHtml: `<p>A first-person shooter that ships no art at all: every mesh, texture and sound is generated in JavaScript on your machine while the level loads.</p>
 <p>It is also hidden inside the War theme, where an arrow key offers to deploy you.</p>
 <h2>Controls</h2>

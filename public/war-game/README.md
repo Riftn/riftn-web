@@ -121,6 +121,9 @@ token never enters the frame.
 - Alone in a room, the game fills it with computer squads as a warm-up and
   clears them the moment a second player is ready.
 - `?title=` sets the name on the pause menu, so it follows the arcade listing.
+- Each match is played at its own time of day (morning, noon, afternoon, golden
+  hour or sunset), picked from the room's seed so everyone sees the same light.
+  A solo run rolls its own. `?tod=<hour>` overrides it.
 - Tab now holds the scoreboard, so it no longer swaps weapons (1 and 2 do).
 
 Without `mp=1` nothing in this patch runs and the game plays as before.
