@@ -1,6 +1,7 @@
 import { SoundPicker, type SoundCandidate } from '@/features/post/components/SoundPicker';
 import { ChatBackgroundEditor, ChatBackgroundLayer } from '@/components/app/chat/ChatBackground';
 import { ReadLanguagesSetting } from '@/components/app/settings/ReadLanguagesSetting';
+import { AutoTranslateSetting } from '@/components/app/settings/AutoTranslateSetting';
 import { DontTranslateLink } from '@/components/app/DontTranslateLink';
 import { RotateCcw } from 'lucide-react';
 import Languages from '@/components/ui/cut-icons/language';
@@ -280,6 +281,8 @@ function ChatBackgroundGallery({ editorOpen }: { editorOpen: boolean }) {
       </div>
       <div data-read-languages-gallery>
         <h2 className="mb-3 text-sm font-semibold">Languages I read</h2>
+        <AutoTranslateSetting />
+        <button type="button" data-auto-translate-toast-open onClick={() => void import('@/components/ui/auto-translate-off-toast').then((m) => m.showAutoTranslateOffToast())} className="my-3 rounded-xl border border-white/15 px-4 py-2 text-sm font-medium">Show auto-translate toast</button>
         <ReadLanguagesSetting />
         <div className="mt-5 space-y-4 text-sm">
           <div>

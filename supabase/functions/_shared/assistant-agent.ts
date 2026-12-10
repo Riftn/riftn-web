@@ -53,9 +53,33 @@ export async function postCompletion(
   }
   // Assistant conversations may use the training free tier (owner's call);
   // DMs, suggested replies and the coach stay private.
-  return aiChat(body, {
+  const res = await aiChat(body, {
     signal, label: 'assistant', publicContent: body.model === DEFAULT_MODEL, gatewayKey: lovableApiKey, ownKeyWallet,
   });
+  // When Google and the gateway are both out of paid quota (402) or rate
+  // limited (429), every member's Assistant goes quiet at once. Riftn's own
+  // OpenAI account answers instead. A member's own saved key never falls
+  // through to ours.
+  if (shouldUseOpenAiFallback(res)) {
+    await res.body?.cancel().catch(() => {});
+    const answered = await openAiChat(body, signal);
+    if (answered) {
+      console.warn(`[Agent] gateway ${res.status}, answered on ${answered.model}`);
+      return answered.response;
+    }
+    return new Response(JSON.stringify({ error: { message: `AI provider unavailable (${res.status})` } }), {
+      status: res.status, headers: { 'Content-Type': 'application/json' },
+    });
+  }
+  return res;
+}
+
+/** True when a round failed on billing or quota and no member key was used. */
+export function shouldUseOpenAiFallback(res: Response): boolean {
+  if (res.ok) return false;
+  if (res.headers.get('x-own-key-error')) return false;
+  if (![402, 429].includes(res.status)) return false;
+  return res.headers.get('x-ai-route') === 'gateway';
 }
 
 /**
