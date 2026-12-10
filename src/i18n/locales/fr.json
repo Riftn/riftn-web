@@ -25712,5 +25712,14 @@
     "create": "Créer le NFT à gagner",
     "kind": "NFT à gagner",
     "kindHint": "Gratuit pour qui rejoint ton groupe, aime une publication ou achète un produit"
+  },
+  "mutedPosts": {
+    "title": "Comptes en sourdine",
+    "hint": "Les posts des personnes en sourdine n’apparaissent plus dans tes fils. Elles ne sont jamais prévenues. Mets quelqu’un en sourdine via le ⋯ de son profil ou d’un post.",
+    "empty": "Tu n’as mis personne en sourdine.",
+    "unmute": "Réactiver",
+    "unmuted": "{{name}} réactivé",
+    "failed": "Impossible de réactiver. Réessaie.",
+    "alertsLink": "Les notifications en sourdine sont dans Notifications."
   }
 }

@@ -25708,5 +25708,14 @@
     "create": "Crear NFT para ganar",
     "kind": "NFT para ganar",
     "kindHint": "Gratis para quien se une a tu grupo, da me gusta a una publicación o compra un producto"
+  },
+  "mutedPosts": {
+    "title": "Cuentas silenciadas",
+    "hint": "Las publicaciones de quien silencias no aparecen en tus feeds. Nunca se les avisa. Silencia a alguien desde el ⋯ de su perfil o de una publicación.",
+    "empty": "No has silenciado a nadie.",
+    "unmute": "Quitar silencio",
+    "unmuted": "{{name}} ya no está silenciado",
+    "failed": "No se pudo quitar el silencio. Inténtalo de nuevo.",
+    "alertsLink": "Las notificaciones silenciadas están en Notificaciones."
   }
 }

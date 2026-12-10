@@ -319,6 +319,7 @@ import { KeywordFiltersSection } from '@/components/app/settings/KeywordFiltersS
 import { AccountAllowReactions } from '@/components/app/remix/AllowReactionsSwitch';
 import { NotificationFiltersSetting } from '@/components/app/settings/NotificationFiltersSetting';
 import { MutedNotificationAccounts } from '@/components/app/settings/MutedNotificationAccounts';
+import { MutedUsersSection } from '@/components/app/settings/MutedUsersSection';
 import { AccountTypeSetting } from '@/components/app/settings/AccountTypeSetting';
 import { ProfileFieldsSetting } from '@/components/app/settings/ProfileFieldsSetting';
 import { ProfileExperienceSetting } from '@/components/app/settings/ProfileExperienceSetting';
@@ -2331,6 +2332,11 @@ function PrivacySettings() {
       {/* Blocked Users */}
       <div data-setting-anchor="blocked-users">
         <BlockedUsersSection />
+      </div>
+
+      {/* Muted accounts (posts hidden from feeds) */}
+      <div data-setting-anchor="muted-users">
+        <MutedUsersSection />
       </div>
 
       {/* Muted words — keyword filters */}

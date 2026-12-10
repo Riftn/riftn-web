@@ -25956,5 +25956,14 @@
     "create": "Verdien-NFT maken",
     "kind": "Verdien-NFT",
     "kindHint": "Gratis voor wie lid wordt van je groep, een post liket of een product koopt"
+  },
+  "mutedPosts": {
+    "title": "Gedempte accounts",
+    "hint": "Posts van mensen die je dempt blijven uit je feeds. Ze krijgen dat nooit te horen. Demp iemand via de ⋯ op hun profiel of een post.",
+    "empty": "Je hebt niemand gedempt.",
+    "unmute": "Dempen opheffen",
+    "unmuted": "{{name}} niet meer gedempt",
+    "failed": "Dempen opheffen lukte niet. Probeer opnieuw.",
+    "alertsLink": "Gedempte meldingen staan onder Meldingen."
   }
 }

@@ -25682,5 +25682,14 @@
     "create": "Create earned NFT",
     "kind": "Earned NFT",
     "kindHint": "Free for people who join your group, like a post or buy a product"
+  },
+  "mutedPosts": {
+    "title": "Muted Accounts",
+    "hint": "Posts from people you mute stay out of your feeds. They are never told. Mute someone from the ⋯ on their profile or a post.",
+    "empty": "You haven't muted anyone.",
+    "unmute": "Unmute",
+    "unmuted": "Unmuted {{name}}",
+    "failed": "Couldn’t unmute. Try again.",
+    "alertsLink": "Muted notifications are under Notifications."
   }
 }

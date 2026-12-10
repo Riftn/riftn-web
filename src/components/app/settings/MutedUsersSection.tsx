@@ -1,0 +1,101 @@
+import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import VolumeX from '@/components/ui/cut-icons/mute';
+import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { useAuth } from '@/contexts/AuthContext';
+import { getMuteList, unmuteUser, type MutedUser } from '@/lib/api/dehub/mutes';
+import { buildAvatarUrl } from '@/lib/media-url';
+import { cn } from '@/lib/utils';
+import { SETTINGS_CONTROL_CLASS, SETTINGS_HEADING_CLASS } from './SettingsRow';
+
+/**
+ * Settings > Privacy > Muted Accounts: everyone muted from a profile, post or
+ * story menu, each with Unmute. Shares the feed filter's ['mute-list'] cache,
+ * so an unmute brings their posts back without a reload. Notification-only
+ * mutes live under Notifications (MutedNotificationAccounts).
+ */
+export function MutedUsersSection() {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const { isAuthenticated } = useAuth();
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const { data, isLoading } = useQuery({
+    queryKey: ['mute-list'],
+    queryFn: getMuteList,
+    enabled: isAuthenticated,
+    staleTime: 60_000,
+  });
+  if (!isAuthenticated) return null;
+  const items = data ?? [];
+
+  const handleUnmute = async (user: MutedUser) => {
+    setBusy(user.address);
+    try {
+      await unmuteUser(user.address);
+      queryClient.setQueryData<MutedUser[]>(['mute-list'], (old) => (old ?? []).filter(u => u.address !== user.address));
+      for (const group of ['mute-list', 'unified-feed', 'dehub-feed']) {
+        void queryClient.invalidateQueries({ queryKey: [group] });
+      }
+      const name = user.displayName || (user.username ? `@${user.username}` : `${user.address.slice(0, 6)}…`);
+      toast.success(t('mutedPosts.unmuted', { name, defaultValue: 'Unmuted {{name}}' }));
+    } catch {
+      toast.error(t('mutedPosts.failed', 'Couldn’t unmute. Try again.'));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <div>
+      <h3 className={SETTINGS_HEADING_CLASS}>
+        <VolumeX className="size-4" />
+        {t('mutedPosts.title', 'Muted Accounts')}
+      </h3>
+      <p className="mb-3 text-sm text-zinc-500">
+        {t('mutedPosts.hint', 'Posts from people you mute stay out of your feeds. They are never told. Mute someone from the ⋯ on their profile or a post.')}
+      </p>
+      {isLoading ? null : items.length === 0 ? (
+        <p className="py-2 text-sm text-zinc-500">{t('mutedPosts.empty', "You haven't muted anyone.")}</p>
+      ) : (
+        <div className="space-y-2">
+          {items.map((user) => {
+            const label = user.displayName || user.username || `${user.address.slice(0, 6)}…${user.address.slice(-4)}`;
+            const picture = user.avatarImageUrl ? buildAvatarUrl(user.address, user.avatarImageUrl, 80) : undefined;
+            return (
+              <div
+                key={user.muteId || user.address}
+                className="flex items-center justify-between gap-3 rounded-xl border border-zinc-700/50 bg-zinc-800/50 p-3"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <Avatar className="size-9">
+                    <AvatarImage src={picture} />
+                    <AvatarFallback className="bg-zinc-700 text-xs text-white">
+                      {(user.username || user.address)?.[0]?.toUpperCase() || '?'}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-white">{label}</p>
+                    {user.username && <p className="truncate text-xs text-zinc-500">@{user.username.replace('@', '')}</p>}
+                  </div>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className={cn(SETTINGS_CONTROL_CLASS, 'shrink-0')}
+                  onClick={() => handleUnmute(user)}
+                  loading={busy === user.address}
+                >{t('mutedPosts.unmute', 'Unmute')}</Button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      <p className="mt-3 text-xs text-zinc-500">{t('mutedPosts.alertsLink', 'Muted notifications are under Notifications.')}</p>
+    </div>
+  );
+}
