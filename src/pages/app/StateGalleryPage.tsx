@@ -27,6 +27,8 @@ import { ProfileSongRow } from '@/components/app/profile/ProfileSong';
 import { ListeningCardView } from '@/components/app/profile/ListeningCard';
 import { FormatGlyph, type FormatKind } from '@/components/app/profile/FormatMark';
 import { PostCard as GalleryPostCard } from '@/components/app/cards/PostCard';
+import { FeedPostBgSlot } from '@/components/app/feeds/FeedPostBgSlot';
+import { FeedPostBgSetting } from '@/components/app/settings/FeedPostBgSetting';
 import { ContentWarningGate } from '@/components/app/cards/ContentWarningGate';
 import { AuthorThread } from '@/components/app/cards/AuthorThread';
 import { postBgById, withPostBgColors, type PostBg } from '@/lib/post-backgrounds';
@@ -3375,6 +3377,7 @@ export default function StateGalleryPage() {
         <ProfileImageMenuGallery />
         <ContentWarningGallery />
         <PostBackgroundsGallery initialBg={params.get('pbg')} initiallyOpen={params.get('sheet') === 'post-bg'} />
+        <FeedPostBgGallery />
         <TextTilesGallery />
         <ArticleTilesGallery initialLook={params.get('atile')} initiallyOpen={params.get('sheet') === 'article-tile'} />
         <FormatIconsGallery />
@@ -4031,6 +4034,29 @@ const GALLERY_TEXT_POSTS: GalleryTextPost[] = [
   author: { id: 'gallery-profile', name: 'Marco V', handle: '@marco_v', verified: false },
   stats: { comments: 12 + i * 7, reposts: i, likes: 140 + i * 53, dislikes: 0 },
 }) as GalleryTextPost);
+
+/** Settings > "Post backgrounds in feeds" and three Home text posts it applies to: the creator's profile backdrop, a post's own, and none. */
+function FeedPostBgGallery() {
+  const posts = [
+    { ...GALLERY_TEXT_POSTS[0], id: 'feed-bg-0', authorPostBg: { postBg: 'aurora' } },
+    { ...GALLERY_TEXT_POSTS[1], id: 'feed-bg-1', postBg: 'news||', authorPostBg: { postBg: 'aurora' } },
+    { ...GALLERY_TEXT_POSTS[2], id: 'feed-bg-2' },
+  ] as GalleryTextPost[];
+  return (
+    <AuthContext.Provider value={GALLERY_AUTH}>
+      <section data-page-bento data-feed-post-bg-gallery className="mb-5 rounded-3xl border border-white/10 bg-white/[0.04] p-4">
+        <FeedPostBgSetting />
+        <div data-feed-root className="mt-3 flex flex-col gap-3">
+          {posts.map((post) => (
+            <div key={post.id} data-feed-item data-cinematic="post" className="rounded-2xl border border-white/[0.12] bg-white/[0.03] p-3">
+              <FeedPostBgSlot post={post}><GalleryPostCard post={post} /></FeedPostBgSlot>
+            </div>
+          ))}
+        </div>
+      </section>
+    </AuthContext.Provider>
+  );
+}
 
 /** `**bold**` in a post, a chat line and a Note (?bold=1). The typed text sits above each. */
 const GALLERY_BOLD_POST = 'Stage opens **tonight at 9** with @ellaverse. **Bring #music** and see **riftn.com/build** 2**3 stays as typed';

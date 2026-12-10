@@ -15,6 +15,7 @@ import RefreshCw from '@/components/ui/cut-icons/refresh';
 import { PostCard } from '@/components/app/cards/PostCard';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
 import { RetainedPostSurface } from '@/components/app/feeds/RetainedPostSurface';
+import { FeedPostBgSlot } from '@/components/app/feeds/FeedPostBgSlot';
 import { FeedBodySkeleton } from '@/components/app/PageSkeletons';
 import { AppState } from '@/components/app/AppState';
 import { useUnifiedFeed, mapToTextPost } from '@/hooks/use-unified-feed';
@@ -97,7 +98,7 @@ export function TextFeed({ refreshKey = 0 }: TextFeedProps) {
             id={String(post.id)}
             frameProps={frameFor(post.id)}
           >
-            <PostCard post={post} />
+            <FeedPostBgSlot post={post}><PostCard post={post} /></FeedPostBgSlot>
           </RetainedPostSurface>
         </WindowedFeedItem>
       ))}

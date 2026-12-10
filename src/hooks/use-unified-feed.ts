@@ -193,7 +193,11 @@ export interface UnifiedFeedItem {
     isVerified?: boolean;
     badgeBalance?: number;
     hideBadgeAndBalance?: boolean;
+    /** Only the public keys the API sends (aiScraping, postBg, postBgColors, postBgImage). */
+    customs?: Record<string, unknown>;
   };
+  /** The post's own text backdrop ("id|colours|key"). */
+  postBg?: string;
   minterFollowers?: number;
   minterFollowings?: number;
   stream?: {
@@ -596,6 +600,8 @@ function mapTextPost(item: UnifiedFeedItem, index: number): TextPost {
     isOwner: item.isOwner ?? false,
     isUnlocked: item.isUnlocked ?? false,
     totalTips: item.totalTips ?? 0,
+    postBg: item.postBg || undefined,
+    authorPostBg: item.minterUser?.customs,
   };
 }
 
