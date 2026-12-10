@@ -1486,7 +1486,7 @@ html[data-theme='minimal'] :is([data-comment-tabs-pin], [data-comment-composer-p
   --replay-clock-bottom: calc(1.25rem + var(--home-swipe-lift));
   /* Drawers that open full height stop this far down, so their grab strip is
      clear of the swipe down for Notification Centre / Control Centre. */
-  --top-swipe-gap: calc(env(safe-area-inset-top, 0px) + 12px);
+  --top-swipe-gap: calc(env(safe-area-inset-top, 0px) + 16px);
   --top-swipe-sheet-h: calc(100dvh - var(--top-swipe-gap));
 }
 @media (max-width: 1023.98px) {
