@@ -78,3 +78,8 @@ html:is([data-theme='light'], [data-system-tone='light']) :is(.bg-red-500, .bg-r
 html:is([data-theme='light'], [data-system-tone='light']) :is([data-view-all], [data-view-all] *):not(#_):not(#_) {
   color: var(--ink-muted, #444) !important;
 }
+
+/* Warnings inside glass sheets. A glass sheet is bg-black/60 in code, so the
+   amber remap above skips it, but light themes paint that sheet light: pale
+   amber on it was unreadable (Usernames sheet, araf 2026-12-10). */
+html:is([data-theme='light'], [data-system-tone='light']) body [data-warning-text]:not(#_):not(#_):not(#_) { color: #92400e !important; }
