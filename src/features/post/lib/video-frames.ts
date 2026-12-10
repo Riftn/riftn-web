@@ -89,6 +89,35 @@ export async function grabVideoFrameDataUrls(url: string, times: number[], edits
   return urls.filter((u): u is string => !!u);
 }
 
+/** Like grabVideoFrameDataUrls, with the time (seconds) of each frame that came back. */
+export async function grabTimedFrameDataUrls(url: string, times: number[], edits?: PostVideoEdits | null): Promise<{ frames: string[]; frameTimes: number[] }> {
+  const blobs = await grabVideoFrameBlobs(url, times, edits, { maxSide: 512, quality: 0.6 });
+  const read = (b: Blob) => new Promise<string | null>((resolve) => {
+    const r = new FileReader();
+    r.onload = () => resolve(typeof r.result === 'string' ? r.result : null);
+    r.onerror = () => resolve(null);
+    r.readAsDataURL(b);
+  });
+  const urls = await Promise.all(blobs.map((b) => (b ? read(b) : Promise.resolve(null))));
+  const frames: string[] = [];
+  const frameTimes: number[] = [];
+  urls.forEach((u, i) => { if (u) { frames.push(u); frameTimes.push(times[i]); } });
+  return { frames, frameTimes };
+}
+
+/**
+ * Frames for "Suggest title & tags": spread over the whole kept part so the
+ * suggestions follow what happens in the video, not one moment. The quarter,
+ * half and three-quarter points come first (a helper that only reads three
+ * still sees the middle); frameTimes sorts them back into time order.
+ */
+export function suggestFrameTimes(duration: number, trimStart?: number, trimEnd?: number): number[] {
+  const start = Math.max(0, trimStart ?? 0);
+  const end = Math.min(duration, trimEnd ?? duration);
+  const span = Math.max(0, end - start);
+  return [0.25, 0.5, 0.75, 0.05, 0.15, 0.375, 0.625, 0.9].map((p) => Math.max(0.05, start + span * p));
+}
+
 /** Where the suggested covers sit: a quarter, half and three quarters into the kept part. */
 export function coverSuggestionTimes(duration: number, trimStart?: number, trimEnd?: number): number[] {
   const start = Math.max(0, trimStart ?? 0);
