@@ -52,6 +52,9 @@ function useWarmNotificationsChunk() {
 }
 
 const DRAWER_PULL = { snap: false, grab: '[data-drawer-grab], [data-bell-handle]' };
+// On phones the sheet stops a little under the status bar (--top-swipe-gap,
+// index.css): full height, its handle sat where iPhone's swipe down for
+// Notification Centre starts, and one swipe pulled both.
 
 export function NotificationsDrawer() {
   const { t: _copy } = _useCopy();
@@ -83,7 +86,7 @@ export function NotificationsDrawer() {
   useDrawerPullClose(sheetRef, scrollRef, open, close, DRAWER_PULL);
   return (
     <Drawer open={open} onOpenChange={setOpen} handleOnly animatedExit>
-      <DrawerContent ref={sheetRef} glass hideClose overlayClassName="backdrop-blur-[24px] backdrop-saturate-[1.6]" data-notifications-drawer data-notifications-page data-notification-surface data-expanded="" className="!mt-0 h-[100dvh] max-h-[100dvh] !border-x-0 !border-b-0 flex flex-col" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+      <DrawerContent ref={sheetRef} glass hideClose overlayClassName="backdrop-blur-[24px] backdrop-saturate-[1.6]" data-notifications-drawer data-notifications-page data-notification-surface data-expanded="" className="!mt-0 h-[100dvh] max-h-[100dvh] max-lg:h-[var(--top-swipe-sheet-h)] max-lg:max-h-[var(--top-swipe-sheet-h)] !border-x-0 !border-b-0 flex flex-col" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
         <DrawerTitle className="sr-only">{_copy("copy.788011833a5a", { defaultValue: "Notifications" })}</DrawerTitle>
         <DrawerDescription className="sr-only">{_copy("copy.efe4bbcc61b3", { defaultValue: "Your notifications" })}</DrawerDescription>
         <div data-drawer-grab className="relative flex h-7 shrink-0 items-center px-4 lg:h-12">

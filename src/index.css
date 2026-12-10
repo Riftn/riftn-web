@@ -1471,6 +1471,24 @@ html[data-theme='minimal'] :is([data-comment-tabs-pin], [data-comment-composer-p
 :root {
   --app-top-bar: 2.75rem;
 }
+
+/* Phone edge swipes. The safe area only says where the home bar is drawn;
+   iPhone's swipe Home starts a little above it, so a timeline flush on the
+   inset still caught the thumb. Bottom drag targets sit this far up: the
+   inset plus up to 12px, and nothing at all where there is no inset (a
+   browser toolbar under the page, desktop). */
+:root {
+  --home-swipe-lift: calc(env(safe-area-inset-bottom, 0px) + min(12px, env(safe-area-inset-bottom, 0px)));
+  /* Full-screen live: the room above the live timeline (12px tall), and above
+     a replay's 24px scrubber and its clock. Unchanged with no inset. */
+  --live-room-pb: max(0.75rem, calc(var(--home-swipe-lift) + min(1rem, var(--home-swipe-lift))));
+  --replay-room-pb: max(2rem, calc(var(--home-swipe-lift) + 2.25rem));
+  --replay-clock-bottom: calc(1.25rem + var(--home-swipe-lift));
+  /* Drawers that open full height stop this far down, so their grab strip is
+     clear of the swipe down for Notification Centre / Control Centre. */
+  --top-swipe-gap: calc(env(safe-area-inset-top, 0px) + 12px);
+  --top-swipe-sheet-h: calc(100dvh - var(--top-swipe-gap));
+}
 @media (max-width: 1023.98px) {
   html[data-no-top-bar] {
     --app-top-bar: 0px;
@@ -7207,9 +7225,16 @@ html:is([data-theme="light"], [data-system-tone="light"]):not(#_):not(#_):not(#_
   background-color: rgb(255 255 255 / 0.12) !important;
 }
 /* Dragged up to fill the screen: the pill clears the status bar, and the
-   sheet keeps its rounded top so it still reads as a drawer. */
+   sheet keeps its rounded top so it still reads as a drawer. On phones the
+   sheet itself already stops under the status bar (--top-swipe-gap), so it
+   needs no padding of its own. */
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-vaul-drawer][data-notifications-drawer][data-expanded] {
   padding-top: env(safe-area-inset-top, 0px);
+}
+@media (max-width: 1023.98px) {
+  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-vaul-drawer][data-notifications-drawer][data-expanded] {
+    padding-top: 0;
+  }
 }
 [data-notification-catch-up],
 [data-notifications-drawer] {

@@ -182,8 +182,9 @@ export function LiveTimelineLine({ timeshift, snap, hidden }: { timeshift: LiveT
       onPointerDown={onPointerDown}
       onClick={(e) => e.stopPropagation()}
       className={cn(
-        // Short hit area: the chat box sits just above it.
-        'absolute inset-x-0 bottom-0 z-30 flex h-3 cursor-pointer touch-none select-none items-end transition-opacity duration-300',
+        // Short hit area: the chat box sits just above it. Lifted clear of
+        // the home bar swipe (--home-swipe-lift, index.css).
+        'absolute inset-x-0 bottom-[var(--home-swipe-lift)] z-30 flex h-3 cursor-pointer touch-none select-none items-end transition-opacity duration-300',
         hidden && 'invisible pointer-events-none opacity-0'
       )}
     >
