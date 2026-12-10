@@ -36,10 +36,12 @@ export function SavedMessagesChip({ onOpen }: { onOpen: () => void }) {
  * header with back, folder tiles (A to Z, pinned folders first) on the top
  * level, pinned messages, then each saved line as the chat shows it.
  */
-export function SavedMessagesView({ address, chats, onBack }: {
+export function SavedMessagesView({ address, chats, onBack, onOpenChat }: {
   address: string;
   chats: { id: string; name: string }[];
   onBack: () => void;
+  /** Opens the message's chat at that line. */
+  onOpenChat?: (item: SavedMessage) => void;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -133,7 +135,7 @@ export function SavedMessagesView({ address, chats, onBack }: {
       key={item.messageId}
       item={item}
       pinned={pins.has(item.messageId)}
-      onOpen={() => { onBack(); navigate(`/app/messages?conversation=${item.conversationId}&msg=${item.messageId}`); }}
+      onOpen={() => { if (onOpenChat) { onOpenChat(item); return; } onBack(); navigate(`/app/messages?conversation=${item.conversationId}&msg=${item.messageId}`); }}
       onPin={() => void togglePin(item)}
       onMove={() => setMoving(item.messageId)}
       onRemove={async () => {

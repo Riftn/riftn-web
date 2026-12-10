@@ -1,5 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { clearPendingChatLink, peekPendingChatLink, toastNotInLinkedChat } from '@/lib/chat-message-link';
+import { setPendingChatLink } from '@/lib/chat-message-link-core';
 import { UnreadCountChip } from '@/components/app/chat/UnreadCountChip';
 import { ReactionAlertBadge, reactionAlertLine } from '@/components/app/chat/ReactionAlertBadge';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -847,6 +848,26 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
     if (chatPrefs.get(conv.id)?.markedUnread) updateChatPref(conv.id, { unread: false });
   };
 
+  /**
+   * "Open in chat" on a saved message: open its chat right here and scroll to
+   * the line. Going through a ?conversation= link instead raced the Saved
+   * page's own history entry and left people on the chat list.
+   */
+  const openSavedInChat = (item: { conversationId: string; messageId: string; peer?: string | null }) => {
+    setPendingChatLink({ kind: 'dm', conversationId: item.conversationId }, item.messageId);
+    const match = conversations?.find(c => c.id === item.conversationId)
+      ?? (item.peer ? conversations?.find(c => c.otherUser?.address?.toLowerCase() === item.peer!.toLowerCase()) : undefined);
+    if (match) { openConversation(match); return; }
+    if (item.peer && /^0x[0-9a-fA-F]{40}$/.test(item.peer)) {
+      pendingDmRef.current = { address: item.peer };
+      pendingUserPromiseRef.current = getAccountInfo(item.peer).catch(() => null);
+      setPendingDmTrigger(prev => prev + 1);
+      return;
+    }
+    pendingConversationIdRef.current = item.conversationId;
+    setPendingConversationTrigger(prev => prev + 1);
+  };
+
   // Get existing conversation addresses to filter search results
   const existingAddresses = new Set(
     (conversations || []).map(c => c.otherUser?.address?.toLowerCase()).filter(Boolean)
@@ -1102,6 +1123,8 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
       setSelectedConversation(null);
       setShowPublicChat(false);
       setSelectedRoom(null);
+      // Saved messages too: tapping Messages in the menu from it did nothing.
+      setSavedOpen(false);
     }
   }, [chatParamPresent, isMessagesRouteActive]);
 
@@ -1405,7 +1428,7 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
 
   // Saved messages, opened from its chip: a full chat page of its own.
   const savedView = savedOpen && walletAddress ? (
-    <SavedMessagesView key={walletAddress} address={walletAddress} chats={tabCandidates} onBack={() => setSavedOpen(false)} />
+    <SavedMessagesView key={walletAddress} address={walletAddress} chats={tabCandidates} onBack={() => setSavedOpen(false)} onOpenChat={openSavedInChat} />
   ) : null;
   if (savedView && !fullscreen) {
     return (
