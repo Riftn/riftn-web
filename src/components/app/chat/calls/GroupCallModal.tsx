@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { LayoutGrid, Presentation, Phone, PhoneOff, RotateCcw, User, Users } from 'lucide-react';
+import { LayoutGrid, MessageCircle, Presentation, Phone, PhoneOff, RotateCcw, User, Users } from 'lucide-react';
 import MicOff from '@/components/ui/cut-icons/mic-off';
 import Mic from '@/components/ui/cut-icons/mic';
 import Video from '@/components/ui/cut-icons/video';
@@ -23,6 +23,9 @@ import {
 import { CallCaptionsControl, CallCaptionsOverlay } from './CallCaptions';
 import { CallBackgroundPanel, CallFxButton, useCallBackgroundAvailable } from './CallBackgroundPicker';
 import { TownHall } from './TownHall';
+import { GroupScreenShot, ScreenShareBar, ScreenShareControl } from './CallScreenShare';
+
+const CallRoomChat = React.lazy(() => import('./CallRoomChat').then(m => ({ default: m.CallRoomChat })));
 import { CallModMenu } from './CallModMenu';
 import type { CallModAction } from '@/lib/api/dehub/group-call-moderation';
 import { readTownHallMode, saveTownHallMode, TOWN_HALL_FROM, type TownHallMode } from '@/lib/town-hall';
@@ -37,6 +40,11 @@ import { readTownHallMode, saveTownHallMode, TOWN_HALL_FROM, type TownHallMode }
  * talker fills the stage over a strip of everyone else; the corner button
  * switches between the two and is remembered. Leaving is the one solid control; the call carries on for
  * whoever is still in it.
+ *
+ * Chat (top left, beside minimise) opens the group's own chat next to the
+ * call: a side panel on computers, a sheet over the lower half on phones.
+ * Share screen (computers) sends your screen into the room; for everyone
+ * else it takes the stage and the people move to the strip under it.
  */
 const GroupCallModal: React.FC = () => {
   const {
@@ -71,7 +79,9 @@ const GroupCallModal: React.FC = () => {
     callMadeFilter,
     setCallMadeFilter,
     setCallFaceFilter,
+    groupScreen,
   } = useCall();
+  const [chatOpen, setChatOpen] = React.useState(false);
   const fxAvailable = useCallBackgroundAvailable();
   const [fxOpen, setFxOpen] = React.useState(false);
   const [layout, setLayout] = React.useState<TownHallMode>(readTownHallMode);
@@ -121,8 +131,8 @@ const GroupCallModal: React.FC = () => {
   }
 
   const count = groupParticipants.length + 1;
-  // Town hall for every group call unless the person picked the grid themselves.
-  const hall = layout === 'hall' || (layout === 'auto' && count >= TOWN_HALL_FROM);
+  // Town hall for every group call unless the person picked the grid themselves; a shared screen always takes its stage.
+  const hall = !!groupScreen || layout === 'hall' || (layout === 'auto' && count >= TOWN_HALL_FROM);
   const flipLayout = () => {
     const next: TownHallMode = hall ? 'grid' : 'hall';
     saveTownHallMode(next);
@@ -139,8 +149,27 @@ const GroupCallModal: React.FC = () => {
       });
     }
     : undefined;
+  const chatLabel = t('calls.roomChat', { defaultValue: 'Chat' });
+  const aside = chatOpen ? (
+    <React.Suspense fallback={null}>
+      <CallRoomChat groupId={currentCall.group_id} groupName={groupName} onClose={() => setChatOpen(false)} />
+    </React.Suspense>
+  ) : null;
   return (
-    <CallStage peer={stagePeer} video={isVideo} onMinimize={minimizeCall} minimizeLabel={t('calls.minimize')}>
+    <CallStage peer={stagePeer} video={isVideo} onMinimize={minimizeCall} minimizeLabel={t('calls.minimize')} aside={aside}>
+      {/* The group's own chat, beside the call. */}
+      <button
+        type="button"
+        className="call-stage__min call-stage__chat"
+        data-open={chatOpen ? 'true' : 'false'}
+        onClick={() => setChatOpen(open => !open)}
+        aria-label={chatLabel}
+        aria-pressed={chatOpen}
+        title={chatLabel}
+      >
+        <MessageCircle className="h-[18px] w-[18px]" />
+      </button>
+      <ScreenShareBar />
       <div className="call-stage__top">
         <div className="call-stage__chip">
           <span>{groupName}</span>
@@ -151,8 +180,8 @@ const GroupCallModal: React.FC = () => {
         <CallFxButton open={fxOpen} onToggle={() => setFxOpen(open => !open)} active={callBackground !== 'none' || callFaceFilter !== 'none' || !!callMadeFilter} />
       ) : null}
 
-      {/* Layout switch: town hall (talker on the big stage) or the even grid. */}
-      <button
+      {/* Layout switch: town hall (talker on the big stage) or the even grid. Not while a screen holds the stage. */}
+      {groupScreen ? null : <button
         type="button"
         className="call-stage__layout"
         data-beside-fx={isVideo && fxAvailable ? 'true' : 'false'}
@@ -161,7 +190,7 @@ const GroupCallModal: React.FC = () => {
         title={layoutLabel}
       >
         {hall ? <LayoutGrid className="h-[18px] w-[18px]" /> : <Presentation className="h-[18px] w-[18px]" />}
-      </button>
+      </button>}
 
       {hall ? (
         <TownHall
@@ -172,6 +201,7 @@ const GroupCallModal: React.FC = () => {
           attachGroupVideo={attachGroupVideo}
           readGroupLevels={readGroupLevels}
           onModerate={onModerate}
+          screen={groupScreen ? <GroupScreenShot screen={groupScreen} /> : undefined}
         />
       ) : (
         <div className="group-call-grid" data-count={Math.min(count, 5)} data-video={isVideo ? 'true' : 'false'}>
@@ -215,6 +245,7 @@ const GroupCallModal: React.FC = () => {
               <CallControl icon={RotateCcw} label={t('calls.flip')} onClick={switchCamera} />
             </>
           ) : null}
+          <ScreenShareControl />
           <CallCaptionsControl />
           <CallControl icon={PhoneOff} label={t('calls.leave', 'Leave')} onClick={endCall} primary />
         </CallDock>

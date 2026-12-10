@@ -10963,6 +10963,8 @@
     "sharingYourScreen": "أنت تشارك شاشتك",
     "peerSharing": "{{name}} يشارك الشاشة",
     "shareScreenFailed": "تعذّرت مشاركة شاشتك. حاول مرة أخرى.",
+    "roomChat": "الدردشة",
+    "screenShare": "مشاركة الشاشة",
     "townHall": "قاعة المدينة",
     "gridView": "شبكة",
     "unpin": "إلغاء التثبيت",

@@ -12,6 +12,8 @@
  * `layout=hall|grid` picks the group layout (town hall is the default); `thsim=1` plays a
  * scripted conversation (one talks, then three at once, then another alone, then quiet) every 10 s;
  * `bg=blur|night|ocean|sunset|forest|photo` marks that call background as picked (tap the corner button to see the row); `face=shades|cat|crown|hearts` marks a face filter.
+ * Group calls: `screen=group` puts someone's shared screen on the stage; `gid=<community id>` makes
+ * the call that group's, so the Chat button (top left) opens its real chat.
  */
 import { canShareScreen } from '@/lib/calls/screen-share';
 import { useEffect, useMemo } from 'react';
@@ -131,7 +133,7 @@ export default function CallStageGallery() {
       currentCall: inCall ? {
         id: 'sample', caller_address: base === 'incoming' ? PEER : ME, recipient_address: base === 'incoming' ? ME : PEER,
         status: live || base === 'connecting' ? 'connected' : 'ringing', call_type: video ? 'video' : 'audio', created_at: new Date().toISOString(),
-        ...(group ? { group_id: '00000000-0000-0000-0000-000000000001', group_name: 'Weekend crew' } : {}),
+        ...(group ? { group_id: params.get('gid') || '00000000-0000-0000-0000-000000000001', group_name: 'Weekend crew' } : {}),
       } : null,
       callSummary: outcome ? { peerAddress: PEER, callType: video ? 'video' : 'audio', outcome, duration: outcome === 'ended' ? '04:32' : null, groupName: group ? 'Weekend crew' : null } : null,
       isGroupCall: group,
@@ -166,8 +168,10 @@ export default function CallStageGallery() {
       getMicStream: () => null, setCallVolume: noop,
       // ?screen=peer: the other person is sharing their screen; ?screen=me: you are.
       isSharingScreen: params.get('screen') === 'me', peerScreenOn: params.get('screen') === 'peer',
-      screenShareAvailable: live && !group && canShareScreen(), toggleScreenShare: noop,
+      screenShareAvailable: live && canShareScreen(), toggleScreenShare: noop,
       attachPeerScreen: paint('center / contain no-repeat url("/media/fig-stream-group-call.jpg") #000'),
+      groupScreen: group && live && params.get('screen') === 'group' ? { uid: 0x80000002, wallet: `0x${'3'.repeat(40)}` } : null,
+      attachGroupScreen: paint('center / contain no-repeat url("/media/fig-stream-group-call.jpg") #000'),
       peerAddress: PEER, isMuted: base === 'muted', isCameraOff: params.get('camfull') === '1', isMinimized: base === 'mini',
       callStartedAt: live ? Date.now() - 272_000 : null, mediaRevision: 0,
       remoteAudioRef: { current: null }, localVideoTrack: { current: null },

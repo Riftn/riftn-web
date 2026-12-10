@@ -24,11 +24,16 @@ export interface TownHallProps {
   readGroupLevels: () => Map<number, number>;
   /** Set for the chat's moderators: mute, unmute or remove someone. */
   onModerate?: (wallet: string, action: CallModAction) => void;
+  /**
+   * Someone's shared screen. It takes the stage and everyone sits in the
+   * strip; tapping a person still pins them up, and Unpin goes back to it.
+   */
+  screen?: React.ReactNode;
 }
 
 const TICK_MS = 90;
 
-export function TownHall({ isVideo, self, participants, attachLocalVideo, attachGroupVideo, readGroupLevels, onModerate }: TownHallProps) {
+export function TownHall({ isVideo, self, participants, attachLocalVideo, attachGroupVideo, readGroupLevels, onModerate, screen }: TownHallProps) {
   const { t } = useTranslation();
   const [pinned, setPinned] = React.useState<TownHallKey | null>(null);
   const [state, setState] = React.useState<TownHallState>({ stage: null, talkers: [], cut: 0 });
@@ -72,22 +77,25 @@ export function TownHall({ isVideo, self, participants, attachLocalVideo, attach
   const talking = new Set(state.talkers);
   const onStage = stage === 0 ? null : participants.find(person => person.uid === stage) ?? null;
   const togglePin = (key: TownHallKey) => setPinned(current => (current === key ? null : key));
+  const showScreen = !!screen && pinned == null;
 
   return (
     <div className="th" data-video={isVideo ? 'true' : 'false'}>
-      <div ref={stageRef} className="th-stage" data-talking={talking.has(stage) ? 'true' : 'false'}>
-        {stage === 0 ? (
+      <div ref={stageRef} className="th-stage" data-screen={showScreen ? 'true' : undefined} data-talking={!showScreen && talking.has(stage) ? 'true' : 'false'}>
+        {showScreen ? screen : stage === 0 ? (
           <StageShot key={`0-${state.cut}`} name={self.name} avatarUrl={self.avatarUrl} attach={isVideo && self.camera ? attachLocalVideo : null} mirrored />
         ) : onStage ? (
           <RemoteStageShot key={`${stage}-${state.cut}`} participant={onStage} attach={attachGroupVideo(stage)} />
         ) : null}
-        <StageName
-          name={stage === 0 ? t('calls.you', 'You') : null}
-          participant={onStage}
-          muted={stage === 0 ? self.muted : !onStage?.audio}
-          talking={talking.has(stage)}
-        />
-        {onModerate && onStage?.wallet ? (
+        {showScreen ? null : (
+          <StageName
+            name={stage === 0 ? t('calls.you', 'You') : null}
+            participant={onStage}
+            muted={stage === 0 ? self.muted : !onStage?.audio}
+            talking={talking.has(stage)}
+          />
+        )}
+        {!showScreen && onModerate && onStage?.wallet ? (
           <StageModMenu participant={onStage} onModerate={onModerate} />
         ) : null}
         {pinned != null ? (
@@ -104,9 +112,9 @@ export function TownHall({ isVideo, self, participants, attachLocalVideo, attach
           avatarUrl={self.avatarUrl}
           muted={self.muted}
           talking={talking.has(0)}
-          onStage={stage === 0}
+          onStage={!showScreen && stage === 0}
           pinned={pinned === 0}
-          attach={isVideo && self.camera && stage !== 0 ? attachLocalVideo : null}
+          attach={isVideo && self.camera && (showScreen || stage !== 0) ? attachLocalVideo : null}
           mirrored
           onPress={() => togglePin(0)}
         />
@@ -115,9 +123,9 @@ export function TownHall({ isVideo, self, participants, attachLocalVideo, attach
             key={person.uid}
             participant={person}
             talking={talking.has(person.uid)}
-            onStage={stage === person.uid}
+            onStage={!showScreen && stage === person.uid}
             pinned={pinned === person.uid}
-            attach={person.video && stage !== person.uid ? attachGroupVideo(person.uid) : null}
+            attach={person.video && (showScreen || stage !== person.uid) ? attachGroupVideo(person.uid) : null}
             onPress={() => togglePin(person.uid)}
           />
         ))}

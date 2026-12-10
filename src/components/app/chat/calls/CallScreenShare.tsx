@@ -2,15 +2,18 @@ import React from 'react';
 import { ScreenShare, ScreenShareOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useCall } from '@/contexts/CallContext';
-import { CallControl, peerInitial, type PeerIdentity } from './CallChrome';
+import type { GroupScreen } from '@/hooks/use-call';
+import { CallControl, peerInitial, usePeerIdentity, type PeerIdentity } from './CallChrome';
 
 /**
- * Screen share in a 1:1 call (voice or video).
+ * Screen share in a call (voice or video, 1:1 or group).
  *
  * The sharer gets a "Share screen" control in the dock (computers only, phones
- * have no screen picker) and a bar with Stop while it runs. The other person
- * sees the screen big, fitted rather than cropped, with the sharer's face in a
- * corner: their camera on a video call, their picture on a voice call.
+ * have no screen picker) and a bar with Stop while it runs. In a 1:1 call the
+ * other person sees the screen big, fitted rather than cropped, with the
+ * sharer's face in a corner: their camera on a video call, their picture on a
+ * voice call. In a group call the screen takes the town hall stage and
+ * everyone sits in the strip under it (GroupScreenShot).
  */
 export function ScreenShareControl() {
   const { t } = useTranslation();
@@ -62,6 +65,24 @@ export function PeerScreenStage({ peer, face }: { peer: PeerIdentity; face?: Rea
             ? <img src={peer.avatarUrl} alt="" className="call-screen__avatar" />
             : <span className="call-screen__avatar call-screen__initial">{peerInitial(peer.name)}</span>
         )}
+      </div>
+    </div>
+  );
+}
+
+/** A screen shared into a group call, on the town hall stage. */
+export function GroupScreenShot({ screen }: { screen: GroupScreen }) {
+  const { t } = useTranslation();
+  const { attachGroupScreen } = useCall();
+  const sharer = usePeerIdentity(screen.wallet ?? '');
+  return (
+    <div className="th-shot th-shot--screen">
+      <div ref={attachGroupScreen} className="call-screen__video" />
+      <div className="call-screen__label call-screen__label--stage" data-on-media>
+        <ScreenShare className="h-3.5 w-3.5" aria-hidden />
+        <span>{screen.wallet
+          ? t('calls.peerSharing', { defaultValue: '{{name}} is sharing', name: sharer.name })
+          : t('calls.screenShare', { defaultValue: 'Screen share' })}</span>
       </div>
     </div>
   );
