@@ -49,6 +49,7 @@ import { useTranslation } from 'react-i18next';
 import { normalizeCategoryName } from '@/lib/category-names';
 import { CONTENT_WARNING_MAX } from '@/components/app/cards/ContentWarningGate';
 import type { PostVisibility, QuotePolicy, ReplyPolicy } from '@/lib/api/dehub/types';
+import { CC_LICENSE_NAMES, POST_LICENSES, parsePostLicense, type PostLicense } from '@/lib/post-license';
 import { PostAllowReactions } from '@/components/app/remix/AllowReactionsSwitch';
 
 export interface EditPostResult {
@@ -64,6 +65,8 @@ export interface EditPostResult {
   spoilerText: string;
   /** Set when the edit opened a followers-only or mentioned-only post up to everyone. */
   visibility?: PostVisibility;
+  /** Set when the edit changed the license. */
+  license?: PostLicense;
 }
 
 interface EditPostModalProps {
@@ -75,6 +78,8 @@ interface EditPostModalProps {
   currentQuotePolicy?: QuotePolicy;
   /** Who may reply; absent means anyone. */
   currentReplyPolicy?: ReplyPolicy;
+  /** The post's license id; absent means all rights reserved. */
+  currentLicense?: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   tokenId: number | string;
@@ -108,6 +113,7 @@ export function EditPostModal({
   currentSpoilerText = '',
   currentQuotePolicy = 'public',
   currentReplyPolicy = 'public',
+  currentLicense,
   currentVisibility,
   canReplaceVideo = false,
   onSuccess,
@@ -125,6 +131,8 @@ export function EditPostModal({
   const [spoilerText, setSpoilerText] = useState(currentSpoilerText);
   const [quotePolicy, setQuotePolicy] = useState<QuotePolicy>(currentQuotePolicy);
   const [replyPolicy, setReplyPolicy] = useState<ReplyPolicy>(currentReplyPolicy);
+  const startLicense = parsePostLicense(currentLicense);
+  const [license, setLicense] = useState<PostLicense>(startLicense);
   // Who can see it, changeable after posting: Everyone, Followers only, or
   // Only me (hides it without deleting it). Mentioned-only stays a choice for
   // new posts, so it is only listed for a post that already has it.
@@ -246,6 +254,8 @@ export function EditPostModal({
     if (spoilerText.trim() !== currentSpoilerText.trim()) params.spoilerText = spoilerText.trim();
     if (quotePolicy !== currentQuotePolicy) params.quotePolicy = quotePolicy;
     if (replyPolicy !== currentReplyPolicy) params.replyPolicy = replyPolicy;
+    const licenseChanged = license !== startLicense;
+    if (licenseChanged) params.license = license;
     const audienceChanged = visibility !== startVisibility && visibility !== 'direct';
     if (audienceChanged) params.visibility = visibility;
     const nextRating: ContentRating = isMature ? 'mature' : 'safe';
@@ -330,7 +340,7 @@ export function EditPostModal({
       setArticleBody.complete(articleBody, articleBody);
       setCategories.complete(categories, categories);
       setShopLinks.complete(shopLinks, shopLinks);
-      onSuccess?.({ name: name.trim(), description: description.trim(), articleBody: currentArticleBody !== undefined ? articleBody.trim() : undefined, categories, commentsDisabled, contentRating: nextRating, forKids: isForKids, shopLinks, shopListingCount: pickedListingIds.length, spoilerText: spoilerText.trim(), ...(audienceChanged ? { visibility } : {}) });
+      onSuccess?.({ name: name.trim(), description: description.trim(), articleBody: currentArticleBody !== undefined ? articleBody.trim() : undefined, categories, commentsDisabled, contentRating: nextRating, forKids: isForKids, shopLinks, shopListingCount: pickedListingIds.length, spoilerText: spoilerText.trim(), ...(audienceChanged ? { visibility } : {}), ...(licenseChanged ? { license } : {}) });
         onOpenChange(false);
       } else {
         toast.error(_copy("copy.3cd8b962fe5d", { defaultValue: "Failed to update post" }));
@@ -421,6 +431,20 @@ export function EditPostModal({
           <option value="public">{t('quotePolicy.public')}</option>
           <option value="followers">{t('quotePolicy.followers')}</option>
           <option value="nobody">{t('quotePolicy.nobody')}</option>
+        </select>
+      </div>
+      {/* How others may reuse it from now on. */}
+      <div data-ep-row className="flex items-center justify-between gap-3">
+        <Label htmlFor="edit-license" className="text-sm font-medium text-zinc-300">{t('postLicense.label', 'License')}</Label>
+        <select
+          id="edit-license"
+          value={license}
+          onChange={(e) => setLicense(e.target.value as PostLicense)}
+          className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white outline-none"
+        >
+          {POST_LICENSES.map((id) => (
+            <option key={id} value={id}>{id === 'all-rights-reserved' ? t('postLicense.allRightsReserved', 'All rights reserved') : CC_LICENSE_NAMES[id]}</option>
+          ))}
         </select>
       </div>
 
@@ -843,9 +867,13 @@ export function EditPostModal({
     { value: 'followers', label: t('quotePolicy.followers') },
     { value: 'nobody', label: t('quotePolicy.nobody') },
   ], setQuotePolicy);
+  const licenseChoices = choices<PostLicense>(t('postLicense.label', 'License'), license, POST_LICENSES.map((id) => ({
+    value: id,
+    label: id === 'all-rights-reserved' ? t('postLicense.allRightsReserved', 'All rights reserved') : CC_LICENSE_NAMES[id],
+  })), setLicense);
   const phoneTabs = [
     { id: 'post', label: t('sidebar.post', { defaultValue: 'Post' }), content: <>{mediaPiece}{titlePiece}{textPiece}{categoriesPiece}</> },
-    { id: 'audience', label: t('postStats.audience', { defaultValue: 'Audience' }), content: <>{visibilityChoices}{replyChoices}{quoteChoices}{reactionsPiece}{commentsPiece}{kidsPiece}{maturePiece}</> },
+    { id: 'audience', label: t('postStats.audience', { defaultValue: 'Audience' }), content: <>{visibilityChoices}{replyChoices}{quoteChoices}{licenseChoices}{reactionsPiece}{commentsPiece}{kidsPiece}{maturePiece}</> },
     { id: 'settings', label: t('settings.title', { defaultValue: 'Settings' }), content: <>{cwPiece}{commonGroundPiece}{shopPiece}{replacePiece}</> },
   ];
 

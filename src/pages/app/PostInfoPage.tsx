@@ -14,7 +14,8 @@ import { tokenLabel } from '@/lib/token-label';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { Loader2, Tag, Hash, HandCoins, Globe, Ticket } from "lucide-react";
+import { Loader2, Tag, Hash, HandCoins, Globe, Ticket, CreativeCommons } from "lucide-react";
+import { CC_LICENSE_NAMES, CC_LICENSE_URLS, ccLicense, parsePostLicense } from "@/lib/post-license";
 import Copy from "@/components/ui/cut-icons/copy";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 import ThumbsDown from "@/components/ui/cut-icons/dislike";
@@ -932,6 +933,35 @@ export default function PostInfoPage() {
             </section>
           )}
 
+          {/* License: how others may reuse it. Shown to everyone, so anyone
+              wondering whether they may repost or remix it has the answer. */}
+          {onTab('overview') && (() => {
+            const license = parsePostLicense((nftInfo as { license?: string }).license);
+            const cc = ccLicense(license);
+            return (
+              <section data-post-info-license className="bg-white/5 rounded-xl p-4 border border-white/10">
+                <h2 className="text-sm font-medium text-white/60 mb-3 flex items-center gap-2">
+                  <CreativeCommons className="w-4 h-4" />
+                  {t('postLicense.label', 'License')}
+                </h2>
+                <p className="text-white font-medium">
+                  {cc ? CC_LICENSE_NAMES[cc] : t('postLicense.allRightsReserved', 'All rights reserved')}
+                </p>
+                <p className="text-sm text-white/70 mt-1">{t(`postLicense.desc.${license}`)}</p>
+                {cc && (
+                  <a
+                    href={CC_LICENSE_URLS[cc]}
+                    target="_blank"
+                    rel="license noopener noreferrer"
+                    className="inline-flex items-center gap-1 mt-2 text-sm text-white underline underline-offset-2 [@media(hover:hover)]:hover:text-white/80"
+                  >
+                    {t('postLicense.view', 'Read the license')}
+                  </a>
+                )}
+              </section>
+            );
+          })()}
+
           {/* Categories */}
           {onTab('overview') && (() => {
             const categories = Array.isArray(nftInfo.category) 
@@ -993,6 +1023,7 @@ export default function PostInfoPage() {
           currentContentRating={nftInfo.contentRating}
           currentSpoilerText={nftInfo.spoilerText}
           currentQuotePolicy={nftInfo.quotePolicy}
+          currentLicense={(nftInfo as { license?: string }).license}
           currentReplyPolicy={nftInfo.replyPolicy}
           currentVisibility={(nftInfo as any).justMe ? 'self' : (nftInfo as any).visibility}
           currentForKids={nftInfo.forKids}

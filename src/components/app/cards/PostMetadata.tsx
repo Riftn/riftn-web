@@ -22,6 +22,7 @@ import { useNavigate } from 'react-router-dom';
 import { useBoostedPost } from './boosted-post';
 
 import { formatCount } from '@/lib/format-count';
+import { LicenseBadge } from './LicenseBadge';
 const PostStatsSheet = lazy(() => import('@/components/app/post-stats/PostStatsSheet'));
 
 interface PostMetadataProps {
@@ -51,9 +52,11 @@ interface PostMetadataProps {
   watched?: boolean;
   /** The viewer made this post: the view count opens its stats. */
   isOwnPost?: boolean;
+  /** The post's license id (lib/post-license). A Creative Commons one shows a badge. */
+  license?: string | null;
 }
 
-export function PostMetadata({ className, timestamp, viewCount, tokenId, isAd, isAudio, translateControl, watched, isOwnPost }: PostMetadataProps) {
+export function PostMetadata({ className, timestamp, viewCount, tokenId, isAd, isAudio, translateControl, watched, isOwnPost, license }: PostMetadataProps) {
   const [statsOpen, setStatsOpen] = useState(false);
   const canOpenStats = !!isOwnPost && !isAd && tokenId != null && /^\d+$/.test(String(tokenId));
   const { t: _copy } = _useCopy();
@@ -126,7 +129,7 @@ export function PostMetadata({ className, timestamp, viewCount, tokenId, isAd, i
     );
   };
 
-  if (!hasMetadata && !translateControl && !isAd && !boosted) return null;
+  if (!hasMetadata && !translateControl && !isAd && !boosted && !license) return null;
 
   return (
     <div data-post-metadata className={cn("flex items-center gap-x-3 gap-y-1 text-zinc-500 text-xs flex-wrap", className)}>
@@ -167,6 +170,7 @@ export function PostMetadata({ className, timestamp, viewCount, tokenId, isAd, i
           <span className="tabular-nums">{formatCount(displayedCount)}{watched ? watchedLabel(i18n.resolvedLanguage ?? i18n.language) : ''}</span>
         </span>
       ))}
+      <LicenseBadge license={license} />
       {canOpenStats && statsOpen ? (
         <Suspense fallback={null}>
           <PostStatsSheet open={statsOpen} onOpenChange={setStatsOpen} tokenId={tokenId!} />

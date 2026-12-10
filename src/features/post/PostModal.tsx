@@ -556,6 +556,9 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         setQuotePolicy={actions.setQuotePolicy}
         replyPolicy={state.replyPolicy}
         setReplyPolicy={actions.setReplyPolicy}
+        license={state.license}
+        // A livestream has nothing lasting to license.
+        setLicense={state.liveMode ? undefined : actions.setLicense}
         stitchPolicy={state.stitchPolicy}
         setStitchPolicy={state.media.some(m => m.type === 'video') ? actions.setStitchPolicy : undefined}
         visibility={state.visibility}

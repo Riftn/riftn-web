@@ -907,6 +907,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
         {/* Metadata: timestamp and views */}
         <PostMetadata
           className="!mt-3"
+          license={post.license}
           timestamp={post.createdAt}
           viewCount={post.views}
           tokenId={post.id}
@@ -1216,6 +1217,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
             currentContentRating={post.contentRating}
             currentSpoilerText={post.spoilerText}
             currentQuotePolicy={post.quotePolicy}
+            currentLicense={post.license}
             currentReplyPolicy={post.replyPolicy}
             currentVisibility={(post as any).justMe ? 'self' : (post as any).visibility}
             currentForKids={post.forKids}

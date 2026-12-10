@@ -1774,6 +1774,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
         {/* Metadata: timestamp and views */}
         <PostMetadata 
           className="!mt-3"
+          license={post.license}
           timestamp={post.createdAt || post.timeAgo}
           viewCount={post.views}
           tokenId={post.id}
@@ -1970,6 +1971,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
             currentContentRating={post.contentRating}
             currentSpoilerText={post.spoilerText}
             currentQuotePolicy={post.quotePolicy}
+            currentLicense={post.license}
             currentReplyPolicy={post.replyPolicy}
             currentVisibility={(post as any).justMe ? 'self' : (post as any).visibility}
             currentForKids={post.forKids}

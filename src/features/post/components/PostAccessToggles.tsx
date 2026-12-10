@@ -8,7 +8,8 @@ import { useState, useEffect, useId, useMemo, type ReactNode } from 'react';
 import { DhbAmount, DhbCoin } from '@/components/app/DhbAmount';
 import { ppvTokenLabel } from '@/lib/token-label';
 import { useTranslation as useI18n } from 'react-i18next';
-import { Ticket, Shield, Hash, Save, Type, ShoppingBag, Baby, Quote, MessageSquareReply, Scissors } from "lucide-react";
+import { Ticket, Shield, Hash, Save, Type, ShoppingBag, Baby, Quote, MessageSquareReply, Scissors, CreativeCommons } from "lucide-react";
+import { CC_LICENSE_NAMES, type CcLicense, type PostLicense } from "@/lib/post-license";
 import type { RemixPolicy } from "@/lib/remix-links";
 import type { PostVisibility, QuotePolicy, ReplyPolicy } from "@/lib/api/dehub/types";
 import Gift from "@/components/ui/cut-icons/gifts";
@@ -99,6 +100,9 @@ interface PostAccessTogglesProps {
   setAllowLyricSongs?: (value: boolean) => void;
   quotePolicy?: QuotePolicy;
   setQuotePolicy?: (value: QuotePolicy) => void;
+  /** How others may reuse the post. Leave setLicense out to hide the row. */
+  license?: PostLicense;
+  setLicense?: (value: PostLicense) => void;
   /** Who may stitch this video; null follows the account setting. Only passed for video posts. */
   stitchPolicy?: RemixPolicy | null;
   setStitchPolicy?: (value: RemixPolicy | null) => void;
@@ -192,6 +196,8 @@ export function PostAccessToggles({
   setAllowLyricSongs,
   quotePolicy = 'public',
   setQuotePolicy,
+  license = 'all-rights-reserved',
+  setLicense,
   stitchPolicy = null,
   setStitchPolicy,
   replyPolicy = 'public',
@@ -868,6 +874,22 @@ export function PostAccessToggles({
           />
         )}
 
+        {/* License: off is all rights reserved, on offers Creative Commons. It
+            starts at the account's default (Settings), so a creator who
+            shares everything as CC BY sees it already on. */}
+        {setLicense && (
+          <ChoiceRow
+            icon={<CreativeCommons className="w-4 h-4 text-white shrink-0" />}
+            label={t('postLicense.label', 'License')}
+            value={license}
+            offValue="all-rights-reserved"
+            offLabel={t('postLicense.allRightsReserved', 'All rights reserved')}
+            options={(Object.keys(CC_LICENSE_NAMES) as CcLicense[]).map((id) => ({ value: id, label: CC_LICENSE_NAMES[id] }))}
+            onChange={(v) => setLicense(v as PostLicense)}
+            hint={t(`postLicense.desc.${license}`)}
+          />
+        )}
+
         {/* Mature content — the creator's own declaration. Marking it keeps the
             post off the public feeds; it still reaches followers, the profile
             and anyone with the link.
@@ -1409,7 +1431,8 @@ export function PostAccessToggles({
  * default (shown greyed after the title); on picks the first narrower choice
  * and shows every narrower choice as a button under the row.
  */
-function ChoiceRow({
+/** One switch row: off is the open default, on shows the narrower choices as chips. */
+export function ChoiceRow({
   icon,
   label,
   value,

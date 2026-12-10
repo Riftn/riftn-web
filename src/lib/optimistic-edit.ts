@@ -67,6 +67,8 @@ function normalizeEditedPost(edited: EditPostResult) {
     shopListingCount: edited.shopListingCount,
     // The "Followers only" mark comes off the card once the post is opened up.
     ...(edited.visibility ? { visibility: edited.visibility } : {}),
+    // The CC badge changes or comes off on the card already on screen.
+    ...(edited.license ? { license: edited.license } : {}),
   };
 }
 
@@ -152,6 +154,7 @@ export function applyOptimisticEdit(
         name: edited.name,
         description: edited.description,
         category: edited.categories,
+        ...(edited.license ? { license: edited.license } : {}),
       };
     }
   );
