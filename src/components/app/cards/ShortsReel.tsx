@@ -62,6 +62,25 @@ function TileSentinel({ onNear }: { onNear: () => void }) {
   return <div ref={ref} aria-hidden className="absolute inset-0" />;
 }
 
+/**
+ * The row's place in the feed before its clips are known: the same strip of
+ * empty tiles the real row starts as, so it is exactly as tall and the posts
+ * under it do not move when the clips arrive.
+ */
+export function ShortsReelPlaceholder() {
+  return (
+    <div data-shorts-carousel aria-hidden="true">
+      <div className="flex gap-3 overflow-hidden pb-1">
+        {[0, 1, 2, 3, 4].map(tile => (
+          <div key={tile} className="flex-shrink-0 w-[120px] md:w-[180px]">
+            <div data-media-scrim className="relative aspect-[9/16] rounded-xl overflow-hidden" style={{ backgroundColor: "#111114" }} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function ShortAvatar({ avatar, username }: { avatar?: string; username?: string }) {
   const [imgFailed, setImgFailed] = useState(false);
   const showImg = avatar && !imgFailed;
