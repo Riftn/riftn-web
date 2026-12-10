@@ -7955,7 +7955,8 @@ function focusOn(s,dur){
      booting behind a WebGL room is not something to do at load. */
   if(s.kind==='desk')deskMount(s);
   syncTfRow();
-  $('#fpRel').textContent=isChartScreen(s)?'SCROLL / PINCH TO CHANGE TIMEFRAME \u00b7 ESC TO RELEASE':'ESC / SCROLL TO RELEASE';
+  {const rel=$('#fpRel');if(rel)rel.textContent=s.kind==='tpl'&&s.tpl==='candles'&&s.market
+    ?'SCROLL / PINCH TO CHANGE TIMEFRAME \u00b7 ESC TO RELEASE':'ESC / SCROLL TO RELEASE';}
   $('#focusPanel').classList.remove('on');
   $('#btnChartControls').hidden=false;
   $('#btnChartControls').setAttribute('aria-expanded','false');
