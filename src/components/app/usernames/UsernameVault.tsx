@@ -167,7 +167,7 @@ function VaultRow({
       </div>
 
       {isFree && !listed && (
-        <p className="text-[11px] text-amber-200/80">{t('usernames.vaultFreeWarning')}</p>
+        <p data-warning-text className="text-[11px] text-amber-200/80">{t('usernames.vaultFreeWarning')}</p>
       )}
 
       <div className="flex flex-wrap gap-2">
