@@ -6,6 +6,7 @@ import { execSync, execFileSync } from "child_process";
 import { copyFileSync, mkdirSync, writeFileSync } from "fs";
 // @ts-expect-error plain .js module shared with the edge worker, no types
 import { ROUTE_SEGMENTS, WORKER_ASSET_ROUTES } from "./src/lib/reserved-usernames.js";
+import { PAGES_WITHOUT_HOME_PATTERN } from "./src/lib/home-code-route";
 
 /**
  * Serve /war-game/* with `Access-Control-Allow-Origin: *` in dev and preview.
@@ -329,6 +330,8 @@ function postLinkCodePlugin() {
   const CHAT_MARKER = '"__CHAT_LINK_CODE__"';
   const APP_LAYOUT_MARKER = '"__APP_LAYOUT_CODE__"';
   const ROUTE_MARKER = '"__ROUTE_CODE__"';
+  const HOME_MARKER = '"__HOME_CODE__"';
+  const NO_HOME_MARKER = '"__NO_HOME_ROUTES__"';
   // Docs and guides are their own surface, outside the feed layout, but the
   // page still asked for the feed layout's code (198 files) alongside the app
   // and for its own only after the app had run. Pattern first, then the source
@@ -399,8 +402,14 @@ function postLinkCodePlugin() {
         const chat = chunkOf('components/app/cards/LivePostChat.tsx');
         const fullScreenChat = chunkOf('pages/app/FullScreenChatPage.tsx');
         const appLayout = chunkOf('components/app/AppLayout.tsx');
+        const layoutCode = closure([appLayout], linked);
+        // Home's feed, less what the layout already brings.
+        const homeCode = closure([chunkOf('pages/app/HomePage.tsx')], new Set([...linked, ...layoutCode]));
         html = html.replace(CHAT_MARKER, () => JSON.stringify(closure([fullScreenChat], linked)))
-          .replace(APP_LAYOUT_MARKER, () => JSON.stringify(closure([appLayout], linked)));
+          .replace(APP_LAYOUT_MARKER, () => JSON.stringify(layoutCode))
+          .replace(HOME_MARKER, () => JSON.stringify(homeCode))
+          .replace(NO_HOME_MARKER, () => JSON.stringify(PAGES_WITHOUT_HOME_PATTERN));
+        console.log(`[post-link-code] layout ${layoutCode.length} files, home feed ${homeCode.length} more`);
         // One shared list of file names, and for each route the places in it,
         // so a file many pages share is written into index.html once.
         if (html.includes(ROUTE_MARKER)) {

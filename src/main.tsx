@@ -29,6 +29,8 @@ import "./lib/toast-i18n-interceptor";
 // (see src/i18n/index.ts). The old static import evaluated a 600-line
 // all-language map on the main thread at boot.
 import App, { preloadAppLayout, preloadDocsSurface, preloadFullScreenChat, preloadPostPage, preloadWalletProviders } from "./App.tsx";
+import { opensWithoutHome } from "./lib/home-code-route";
+import { preloadHomePage } from "./lib/home-page-code";
 import { loadThemeCss } from "./lib/theme-css";
 import { installThemeGatedStyles } from "./lib/theme-gated-styles";
 import "./i18n";
@@ -188,8 +190,21 @@ const bootThemeCss = loadThemeCss(document.documentElement.hasAttribute('data-co
 // Docs and full-screen chat own their viewport without the feed layout.
 const preloadRoute = document.documentElement.hasAttribute('data-boot-docs')
   ? preloadDocsSurface
-  : /^\/chat\/?$/i.test(location.pathname) ? preloadFullScreenChat : preloadAppLayout;
+  : /^\/chat\/?$/i.test(location.pathname) ? preloadFullScreenChat
+    // Home's feed is behind every address except the pages that stand alone
+    // (Messages, Explore, Settings…): wait for it wherever it will be drawn, so
+    // the first render never shows a placeholder for code that is on its way.
+    : opensWithoutHome(location.pathname) ? preloadAppLayout
+      : () => Promise.all([preloadAppLayout(), preloadHomePage()]);
 const routeReady = preloadRoute();
+if (opensWithoutHome(location.pathname) && !SAVE_DATA) {
+  // Fetched once this page has settled, so a tap on Home finds it ready.
+  const warmHome = () => { void preloadHomePage().catch(() => undefined); };
+  const whenIdle = () => ('requestIdleCallback' in window
+    ? window.requestIdleCallback(warmHome, { timeout: 8000 }) : setTimeout(warmHome, 4000));
+  if (document.readyState === 'complete') setTimeout(whenIdle, 3000);
+  else window.addEventListener('load', () => setTimeout(whenIdle, 3000), { once: true });
+}
 const bootDependencies = import.meta.env.DEV && location.pathname === '/app/state-gallery'
   ? [bootThemeCss]
   : [bootThemeCss, preloadWalletProviders(), routeReady, postPageReady];

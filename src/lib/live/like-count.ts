@@ -1,0 +1,40 @@
+/**
+ * How many likes a live has had: every tap of the like button or a reaction,
+ * by anyone, so a busy room runs into the thousands.
+ *
+ * The server keeps the total and sends it with each reaction. Your own taps
+ * count here the instant you make them, so the number never waits on the
+ * network, and the server's total only ever moves it up.
+ */
+import { useSyncExternalStore } from 'react';
+
+const counts = new Map<string, number>();
+const listeners = new Set<() => void>();
+const tell = () => listeners.forEach(listener => listener());
+
+export function liveLikes(streamId: string | null | undefined): number {
+  return (streamId && counts.get(streamId)) || 0;
+}
+
+/** The room's total from the server. A late message never takes the number down. */
+export function setLiveLikes(streamId: string, total: unknown): void {
+  const next = Math.floor(Number(total));
+  if (!Number.isFinite(next) || next <= liveLikes(streamId)) return;
+  counts.set(streamId, next);
+  tell();
+}
+
+/** The viewer's own tap. */
+export function bumpLiveLikes(streamId: string): void {
+  counts.set(streamId, liveLikes(streamId) + 1);
+  tell();
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
+export function useLiveLikes(streamId: string | null | undefined): number {
+  return useSyncExternalStore(subscribe, () => liveLikes(streamId), () => 0);
+}
