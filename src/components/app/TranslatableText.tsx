@@ -25,7 +25,7 @@ import { RotateCcw, Loader2 } from "lucide-react";
 import Languages from "@/components/ui/cut-icons/language";
 
 import { supabase } from '@/integrations/supabase/client';
-import { autoTranslateEnabled, setAutoTranslateEnabled, subscribeAutoTranslate } from '@/lib/auto-translate-setting';
+import { autoTranslateEnabled, noteAutoOriginalTap, resetAutoOriginalStreak, setAutoTranslateEnabled, subscribeAutoTranslate } from '@/lib/auto-translate-setting';
 import { chatLineIsForeign, chatLineLanguage, chatLineMatchesLanguage } from '@/lib/chat-language-hint';
 import { noteSpeakerLanguage, speakerLanguage, speakerLanguagesVersion, subscribeSpeakerLanguages } from '@/lib/chat-speaker-language';
 import { baseLanguage, getReadLanguages, isReadLanguage, subscribeReadLanguages } from '@/lib/read-languages';
@@ -1157,6 +1157,8 @@ export function useTranslation(
   // it, which is why auto-translate did nothing at all for anyone not reading
   // in the language the hook happened to start with.
   const inFlightRef = useRef(false);
+  // Whether the translation on screen came without being asked (auto-translate).
+  const shownByAutoRef = useRef(false);
 
   // A response only belongs to the text and language that requested it.
   // Reset the busy flag too, so a previous request cannot block the new one.
@@ -1181,6 +1183,7 @@ export function useTranslation(
   const isChat = auto === 'chat';
   const runTranslate = useCallback(async (silent: boolean) => {
     if (!hasTranslatableText(text) || inFlightRef.current) return;
+    shownByAutoRef.current = silent;
 
     const generation = generationRef.current;
     const current = () => generation === generationRef.current;
@@ -1310,10 +1313,18 @@ export function useTranslation(
     }
   }, [text, userLang, publicContent, isChat, speaker, _copy]);
 
-  const handleTranslate = useCallback(() => runTranslate(false), [runTranslate]);
+  const handleTranslate = useCallback(() => {
+    resetAutoOriginalStreak();
+    return runTranslate(false);
+  }, [runTranslate]);
   const handleTranslateSilently = useCallback(() => runTranslate(true), [runTranslate]);
 
   const handleShowOriginal = useCallback(() => {
+    // Undoing auto-translate on two posts in a row offers the off switch.
+    if (shownByAutoRef.current && noteAutoOriginalTap()) {
+      void import('@/components/ui/auto-translate-off-toast').then((m) => m.showAutoTranslateOffToast());
+    }
+    shownByAutoRef.current = false;
     generationRef.current += 1;
     inFlightRef.current = false;
     autoDoneRef.current = `${text}-${userLang}`;
