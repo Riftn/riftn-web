@@ -208,7 +208,7 @@ export function mountOnline(T) {
       const sock = await connect();
       if (!sock.connected) await new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('Could not reach the floor. Check your connection and try again.')), 9000); sock.once('connect', () => { clearTimeout(t); res(); }); });
       wearLook(myLook(), true);
-      const p = walk.obj ? [walk.obj.position.x, walk.obj.position.z, walk.yaw, 0, 1] : spawnPose();
+      const p = T.vr?.on && T.vr.kit ? T.vr.kit.pose() : walk.obj ? [walk.obj.position.x, walk.obj.position.z, walk.yaw, 0, 1] : spawnPose();
       const r = await sock.timeout(9000).emitWithAck(kind, Object.assign({ look: myLook(), pose: p }, body || {}));
       if (r?.error) throw new Error(r.error);
       S.wantLobby = r.code;
@@ -284,6 +284,7 @@ export function mountOnline(T) {
   function wearLook(l, quiet) {
     const was = T.MODE === 'walk' && walk.obj ? { x: walk.obj.position.x, z: walk.obj.position.z, yaw: walk.yaw } : null;
     if (walk.custom && JSON.stringify(walk.custom.look) === JSON.stringify(cleanLook(l)) && walk.obj) {
+      if (T.vr?.on) return;
       if (T.MODE !== 'walk') { walk.obj.visible = true; T.placeAtDesk(); spread(); T.enterWalk(); }
       return;
     }
@@ -295,6 +296,9 @@ export function mountOnline(T) {
     T.scene.add(av.root);
     try { localStorage.setItem('trenchstar.avatar', 'custom'); } catch (e) {}
     av.root.visible = true;
+    /* In a headset you ARE the camera: the body follows your head (vr.js) and
+       is only drawn for everyone else. */
+    if (T.vr?.on) { av.root.visible = false; if (!quiet) T.toast?.('LOOKING GOOD'); return; }
     if (was) {
       av.root.position.set(was.x, 0, was.z);
       walk.yaw = was.yaw; av.root.rotation.y = was.yaw;
@@ -320,7 +324,8 @@ export function mountOnline(T) {
   }
   function emote(e) {
     if (!EMOTES.includes(e)) return;
-    if (walk.custom && walk.obj?.visible) { walk.custom.play(e); bubble(walk.obj, walk.custom.height, e); }
+    if (T.vr?.on) { walk.custom?.play(e); T.vr.kit?.emoteLocal(e); }
+    else if (walk.custom && walk.obj?.visible) { walk.custom.play(e); bubble(walk.obj, walk.custom.height, e); }
     S.socket?.emit('emote', { e });
   }
 
@@ -353,7 +358,7 @@ export function mountOnline(T) {
       S.sentAt = now;
       const o = walk.obj;
       const walking = T.MODE === 'walk' && o && o.visible;
-      const pose = o ? [Math.round(o.position.x * 100) / 100, Math.round(o.position.z * 100) / 100, Math.round(walk.yaw * 100) / 100, (walk.speed || 0) > 0.2 ? 1 : 0, walking ? 1 : 0] : [0, 2, 0, 0, 0];
+      const pose = T.vr?.on && T.vr.kit ? T.vr.kit.pose() : o ? [Math.round(o.position.x * 100) / 100, Math.round(o.position.z * 100) / 100, Math.round(walk.yaw * 100) / 100, (walk.speed || 0) > 0.2 ? 1 : 0, walking ? 1 : 0] : [0, 2, 0, 0, 0];
       const key = pose.join(',');
       if (key !== S.lastSent) { S.lastSent = key; S.socket.volatile.emit('s', pose); }
     }
@@ -546,5 +551,6 @@ export function mountOnline(T) {
     // Connect quietly a moment after the floor is up, so the Online tab can show who is here.
     setTimeout(() => connect().catch(() => {}), 2500);
   }
-  return { open: openPanel, maker: openMaker, state: S };
+  /* what the in-headset menu can do without the DOM panel */
+  return { open: openPanel, maker: openMaker, state: S, quick: () => enter('quick'), leave, emote };
 }

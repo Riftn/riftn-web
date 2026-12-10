@@ -88,10 +88,15 @@
               for (var fi = 0; fi < routeCode.r[ri][1].length; fi++) own.push(routeCode.f[routeCode.r[ri][1][fi]]);
             }
           }
+          // Home's feed code is its own list: Messages, Explore, Settings and
+          // the other pages that stand alone start without it (the pattern is
+          // src/lib/home-code-route.ts, written in at build).
+          var homeCode = "__HOME_CODE__", noHome = "__NO_HOME_ROUTES__";
+          var withHome = Array.isArray(homeCode) && !(noHome.charAt(0) === '^' && new RegExp(noHome).test(location.pathname));
           if (own.length) {
             window.__preloadRouteCode = function () { want(own); };
           } else if (Array.isArray(appLayoutCode) && !(conn && conn.saveData) && !/^\/(?:docs|guides)(?:\/|$)/.test(location.pathname)) {
-            window.__preloadRouteCode = function () { want(appLayoutCode); };
+            window.__preloadRouteCode = function () { want(appLayoutCode); if (withHome) want(homeCode); };
           }
           if (!m) return;
           if (code) want(code.r);

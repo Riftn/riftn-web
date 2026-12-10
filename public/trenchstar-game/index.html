@@ -128,6 +128,28 @@
   #fpTf .tf:hover{color:var(--ink);border-color:rgba(56,224,255,.55)}
   #fpTf .tf.on{color:#04121c;background:var(--cyan);border-color:var(--cyan)}
   #fpTfAll{margin-top:7px;width:100%}
+  /* the same chips, out on the glass whenever a chart is the screen in front
+     of you — the focus panel hides behind a button, and the one thing you
+     change while reading a chart should not */
+  #tfBar{position:fixed;left:50%;bottom:96px;z-index:6;transform:translate(-50%,8px);
+    display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;
+    opacity:0;transition:opacity .2s cubic-bezier(.25,.8,.25,1),transform .2s cubic-bezier(.25,.8,.25,1)}
+  #tfBar.on{opacity:1;transform:translate(-50%,0)}
+  #tfBar.on #tfBarRow{pointer-events:auto}
+  #tfBarRow{display:flex;gap:4px;padding:5px;border-radius:6px;
+    background:rgba(4,10,16,.72);border:1px solid rgba(56,224,255,.22);
+    backdrop-filter:blur(10px)}
+  #tfBarRow .tf{cursor:pointer;min-width:36px;padding:8px 9px;font-size:11px;font-weight:700;
+    font-family:"Chakra Petch",sans-serif;letter-spacing:.1em;text-align:center;line-height:1;
+    -webkit-user-select:none;user-select:none}
+  #tfBarTip{font-size:9px;letter-spacing:.26em;color:var(--dim);text-shadow:0 1px 4px #000}
+  #tfPop{position:fixed;z-index:7;pointer-events:none;transform:translate(-50%,-50%) scale(.9);opacity:0;
+    padding:9px 14px;border-radius:6px;font:700 20px "Chakra Petch",sans-serif;letter-spacing:.08em;
+    color:#04121c;background:var(--cyan);box-shadow:0 0 22px rgba(56,224,255,.55);
+    transition:opacity .16s cubic-bezier(.25,.8,.25,1),transform .16s cubic-bezier(.25,.8,.25,1)}
+  #tfPop.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  #tfPop small{display:block;font-size:9px;letter-spacing:.24em;opacity:.75;margin-top:2px;text-align:center}
+  @media (prefers-reduced-motion:reduce){#tfBar,#tfPop{transition:none}}
   #fpEsc{margin-top:10px;font-size:8px;letter-spacing:.3em;color:var(--dim)}
 
   /* ------------------------ bottom control cluster ------------------------
@@ -725,6 +747,7 @@
     #btnRow{gap:6px}
     .btn{font-size:11px;letter-spacing:.1em;padding:11px 13px;border-radius:11px}
     #focusPanel{bottom:104px}     /* the row is two lines tall down here */
+    #tfBar{bottom:108px}
     #hint{font-size:9px;letter-spacing:.14em;width:calc(100vw - 28px);
       white-space:normal;line-height:1.7;bottom:152px}
     #guide{bottom:98px}
@@ -747,6 +770,11 @@
     #walletPanel,#setPanel,#alertPanel{margin:0 0 8px;max-height:min(46vh,390px)}
     #walletPanel{max-height:min(70vh,560px)}
     #hint{bottom:146px;font-size:8px}
+    #tfBar{bottom:100px;max-width:calc(100vw - 16px)}
+    #tfBarRow{gap:3px;padding:4px}
+    #tfBarRow .tf{min-width:0;padding:9px 7px;font-size:10px;letter-spacing:.06em}
+    /* the info panel takes the top of a phone; while it is open its own chips are right there */
+    body:has(#focusPanel.on) #tfBar{opacity:0;pointer-events:none}
     #guide{bottom:92px}
     #guidePanel{font-size:8px}
     #prev{bottom:96px;left:12px;right:12px;transform:none;flex-wrap:wrap;
@@ -1086,9 +1114,11 @@
     <button class="btn" id="buyGo">⇄ TRADE THIS</button>
     <div id="buyQuote"></div>
   </div>
-  <div id="fpEsc"><span id="fpFlick">&larr; &rarr; &uarr; &darr; NEXT SCREEN &middot; &darr; EXITS<br></span>ESC / SCROLL TO RELEASE</div>
+  <div id="fpEsc"><span id="fpFlick">&larr; &rarr; &uarr; &darr; NEXT SCREEN &middot; &darr; EXITS<br></span><span id="fpRel">ESC / SCROLL TO RELEASE</span></div>
 </div>
 
+<div id="tfBar" aria-label="Candle timeframe"><div id="tfBarTip">PINCH OR SCROLL TO ZOOM TIME</div><div id="tfBarRow" role="group"></div></div>
+<div id="tfPop" aria-live="polite"></div>
 <div id="prev">
   <div id="prevSym">—<small>FLOATING PREVIEW</small></div>
   <button class="btn" id="prevAdd">✓ ADD TO WALL</button>
@@ -1645,6 +1675,9 @@ const TIMEFRAMES=[
 ];
 const TF_BY_ID={};TIMEFRAMES.forEach(t=>{TF_BY_ID[t.id]=t;});
 const TF_ORDER=TIMEFRAMES.map(t=>t.id);
+/* Zooming walks these, shortest to longest. AUTO is not a width, so a pinch
+   starts from whatever AUTO is drawing at the time and steps off it. */
+const TF_ZOOM=TIMEFRAMES.filter(t=>t.id!=='auto').map(t=>t.id);
 
 /* One history per (pair, width), not per screen. Forty panels all switched to
    1h is one request, not forty — which also keeps us a long way clear of the
@@ -5054,6 +5087,7 @@ function paintCandles(s){
      which one it is waiting for. */
   const N=big?110:44;
   const bk=resolveBook(s,m,big,N);
+  s._autoTf=bk.auto?bk.label:null;   /* where a pinch starts from on AUTO */
   const hf=Math.round(s.focusDesk?Math.min(h*(big?0.085:0.115),w*0.045):h*(big?0.085:0.115));
   ctx.textBaseline='alphabetic';
   ctx.font='700 '+hf+'px "Chakra Petch"';
@@ -7921,6 +7955,8 @@ function focusOn(s,dur){
      booting behind a WebGL room is not something to do at load. */
   if(s.kind==='desk')deskMount(s);
   syncTfRow();
+  {const rel=$('#fpRel');if(rel)rel.textContent=s.kind==='tpl'&&s.tpl==='candles'&&s.market
+    ?'SCROLL / PINCH TO CHANGE TIMEFRAME \u00b7 ESC TO RELEASE':'ESC / SCROLL TO RELEASE';}
   $('#focusPanel').classList.remove('on');
   $('#btnChartControls').hidden=false;
   $('#btnChartControls').setAttribute('aria-expanded','false');
@@ -7933,7 +7969,7 @@ function focusOn(s,dur){
 function release(){
   if(!focus.screen)return;
   focus.screen=null;
-  syncSiteFocus();
+  syncSiteFocus();syncTfRow();
   $('#focusPanel').classList.remove('on');
   $('#btnChartControls').hidden=true;
   $('#btnChartControls').setAttribute('aria-expanded','false');
@@ -8319,12 +8355,29 @@ renderer.domElement.addEventListener('pointerdown',e=>{
   if(touches.size===2&&!edit.grab){
     cancelHold();hideAff();edit.armS=null;   /* a second finger means pinch, not drag */
     const pts=[...touches.values()];
+    /* Two fingers on a chart pinch its timeframe, not the room: apart for
+       shorter candles, together for longer ones. */
+    {
+      const mx=(pts[0].x+pts[1].x)/2,my=(pts[0].y+pts[1].y)/2;
+      const cs=fly.on?null:focus.screen?(isChartScreen(focus.screen)?focus.screen:null):chartAt(mx,my);
+      if(cs){
+        const d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)||1;
+        edit.tfPinch={s:cs,ref:d};edit.relArm=false;
+        return;
+      }
+    }
     edit.wallPinch={d0:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)||1,last:0,
       mx:(pts[0].x+pts[1].x)/2,my:(pts[0].y+pts[1].y)/2};
     return;
   }
 
-  if(focus.screen&&!fly.on){release();return;}
+  if(focus.screen&&!fly.on){
+    /* A finger on a chart you are reading may be the first half of a pinch,
+       so the release waits for the lift and is dropped if a second finger
+       came down in between. */
+    if(e.pointerType==='touch'&&isChartScreen(focus.screen)){edit.relArm=true;return;}
+    release();return;
+  }
   if(cast.placing||fly.on)return;
 
   const affHit=pickAff(e);
@@ -8380,6 +8433,18 @@ renderer.domElement.addEventListener('pointermove',e=>{
     beginGrab(s);
   }
 
+  if(edit.tfPinch){
+    const pts=[...touches.values()];
+    if(pts.length>=2){
+      const p=edit.tfPinch,d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)||1;
+      const mx=(pts[0].x+pts[1].x)/2,my=(pts[0].y+pts[1].y)/2;
+      /* one step per ~25% change in spread, measured from the last step, so
+         a slow pinch walks the widths one at a time */
+      if(d<p.ref*0.78){stepTfZoom(p.s,1,mx,my);p.ref=d;}
+      else if(d>p.ref*1.28){stepTfZoom(p.s,-1,mx,my);p.ref=d;}
+    }
+    return;
+  }
   if(edit.wallPinch){
     const pts=[...touches.values()];
     if(pts.length>=2){
@@ -8461,6 +8526,16 @@ function pointerEnd(e){
   touches.delete(e.pointerId);
   cancelHold();
   edit.armS=null;
+  if(edit.tfPinch){
+    if(touches.size<2)edit.tfPinch=null;
+    return;
+  }
+  if(edit.relArm){
+    if(touches.size)return;
+    edit.relArm=false;
+    if(e.type!=='pointercancel'&&focus.screen&&!fly.on)release();
+    return;
+  }
   if(edit.deskArm){
     const armed=edit.deskArm;edit.deskArm=null;
     /* Zoom first, press second. A monitor two metres away is forty canvas
@@ -8542,6 +8617,15 @@ renderer.domElement.addEventListener('wheel',e=>{
   /* Non-passive so a trackpad pinch (which arrives as ctrl+wheel) can be
      stopped from zooming the whole page out from under the canvas. */
   e.preventDefault();
+  /* Zooming a chart zooms its TIME. On the chart you are reading, any scroll
+     or pinch does it; on one you are only pointing at, a pinch does (a
+     trackpad pinch and ctrl+wheel arrive as the same event), so a plain
+     scroll still flies you along the wall. */
+  if(!fly.on&&!edit.grab){
+    const cs=focus.screen?(isChartScreen(focus.screen)?focus.screen:null)
+      :(e.ctrlKey?chartAt(e.clientX,e.clientY):null);
+    if(cs){tfWheel(cs,e);return;}
+  }
   if(focus.screen&&!fly.on){release();return;}
   if(fly.on)return;
   if(MODE==='walk'){
@@ -9452,6 +9536,8 @@ function setSticky(html){
   h.style.opacity=stickyHint?1:0;
 }
 function toast(msg){
+  /* the page is not in the headset — say it there instead */
+  if(vr.on&&vr.kit)vr.kit.toast(msg);
   const h=$('#hint');h.textContent=msg;h.style.opacity=1;
   clearTimeout(toastT);
   toastT=setTimeout(()=>{
@@ -11531,14 +11617,76 @@ function persistTf(){
 }
 function syncTfRow(){
   const s=focus.screen;
-  const on=!!(s&&s.kind==='tpl'&&s.tpl==='candles');
+  const on=isChartScreen(s);
   $('#fpTfWrap').classList.toggle('on',on);
+  $('#tfBar').classList.toggle('on',on);
   if(!on)return;
+  placeTfBar();
   const cur=s.tf||'auto';
-  document.querySelectorAll('#fpTf .tf').forEach(e=>e.classList.toggle('on',e.dataset.tf===cur));
+  document.querySelectorAll('#fpTf .tf,#tfBarRow .tf').forEach(e=>e.classList.toggle('on',e.dataset.tf===cur));
+}
+/* Sit just above the control cluster, whatever shape it has wrapped into on
+   this screen (one row on a laptop, two or three stacked on a phone). */
+function placeTfBar(){
+  const bar=$('#tfBar');if(!bar)return;
+  let top=innerHeight;
+  for(const el of document.querySelectorAll('#btnRow,#tsNav')){
+    const r=el.getBoundingClientRect();
+    /* the nav sits at the top on a laptop and only counts when it is down here */
+    if(r.height&&r.top>innerHeight*0.5&&r.top<top)top=r.top;
+  }
+  bar.style.bottom=Math.max(12,Math.round(innerHeight-top+10))+'px';
+}
+addEventListener('resize',()=>{if($('#tfBar').classList.contains('on'))placeTfBar();});
+function isChartScreen(s){return !!(s&&s.kind==='tpl'&&s.tpl==='candles'&&s.market);}
+function chartAt(x,y){
+  const s=pickScreen({clientX:x,clientY:y});
+  return isChartScreen(s)?s:null;
+}
+
+/* ---------------------- zoom to change the timeframe -------------------
+   Pinch out (or scroll down) and the candles get wider, so the chart covers
+   more time; pinch in for shorter ones. +1 is longer. */
+function stepTfZoom(s,dir,x,y){
+  if(!isChartScreen(s))return;
+  let i=TF_ZOOM.indexOf(s.tf);
+  if(i<0)i=s._autoTf==='1m'?TF_ZOOM.indexOf('1m'):0;
+  const j=clamp(i+dir,0,TF_ZOOM.length-1);
+  if(j===i&&s.tf){tfPop(TF_BY_ID[s.tf].label,dir>0?'LONGEST':'SHORTEST',x,y);return;}
+  setScreenTf(s,TF_ZOOM[j]);
+  tfPop(TF_BY_ID[TF_ZOOM[j]].label,(s.market?s.market.sym+' \u00b7 ':'')+'CANDLES',x,y);
+  playSound('blip');
+}
+let tfPopT=0;
+function tfPop(label,sub,x,y){
+  const el=$('#tfPop');
+  el.textContent=label;
+  const sm=document.createElement('small');sm.textContent=sub;el.appendChild(sm);
+  const W=innerWidth,H=innerHeight;
+  el.style.left=clamp(x??W/2,70,W-70)+'px';
+  el.style.top=clamp(y??H/2,60,H-160)+'px';
+  el.classList.add('on');
+  clearTimeout(tfPopT);
+  tfPopT=setTimeout(()=>el.classList.remove('on'),1100);
+}
+/* Wheels arrive as one ~100px notch, a stream of tiny trackpad deltas, or a
+   pinch (ctrl set, smaller still). Gather them up to a threshold and step
+   once, then hold off briefly so one flick is one step, not all seven. */
+const tfW={s:null,acc:0,t:0,lock:0};
+function tfWheel(s,e){
+  const now=performance.now();
+  if(tfW.s!==s||now-tfW.t>600)tfW.acc=0;
+  tfW.s=s;tfW.t=now;
+  if(now<tfW.lock)return;
+  tfW.acc+=wheelPx(e,'y');
+  if(Math.abs(tfW.acc)<(e.ctrlKey?30:45))return;
+  const dir=tfW.acc>0?1:-1;
+  tfW.acc=0;tfW.lock=now+300;
+  stepTfZoom(s,dir,e.clientX,e.clientY);
 }
 {
   const row=$('#fpTf');
+  if(matchMedia('(hover:none) and (pointer:coarse)').matches)$('#tfBarTip').textContent='PINCH A CHART TO ZOOM TIME';
   for(const tf of TIMEFRAMES){
     const b=document.createElement('div');
     b.className='tf';b.dataset.tf=tf.id;b.textContent=tf.label;
@@ -11547,6 +11695,9 @@ function syncTfRow(){
       : 'Draw '+tf.label+' candles on this screen';
     b.addEventListener('click',()=>setScreenTf(focus.screen,tf.id));
     row.appendChild(b);
+    const c=b.cloneNode(true);
+    c.addEventListener('click',()=>{setScreenTf(focus.screen,tf.id);playSound('blip');});
+    $('#tfBarRow').appendChild(c);
   }
   /* Forty screens is too many to set one at a time, and setting them one at a
      time is the only reason a per-screen control would feel like a chore. */
@@ -11561,6 +11712,8 @@ function syncTfRow(){
      fell through to the canvas would release the camera mid-choice */
   ['pointerdown','pointerup','click','wheel'].forEach(ev=>
     $('#fpTfWrap').addEventListener(ev,e=>e.stopPropagation()));
+  ['pointerdown','pointerup','click','wheel'].forEach(ev=>
+    $('#tfBar').addEventListener(ev,e=>e.stopPropagation()));
 }
 
 /* backdrop picker */
@@ -11622,7 +11775,7 @@ function queueRebuild(){
     hideAff();
     const hadCast=!!cast.screen;
     if(hadCast)unmountCast();
-    if(focus.screen){focus.screen=null;$('#focusPanel').classList.remove('on');$('#btnChartControls').hidden=true;$('#btnChartControls').setAttribute('aria-expanded','false');}
+    if(focus.screen){focus.screen=null;syncTfRow();$('#focusPanel').classList.remove('on');$('#btnChartControls').hidden=true;$('#btnChartControls').setAttribute('aria-expanded','false');}
     buildWall();saveWall();showSetVals();
     if(hadCast)beginPlacement();
   },140);
@@ -12875,13 +13028,11 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(repaintAll).ca
 renderer.xr.enabled=true;
 renderer.xr.setReferenceSpaceType('local-floor');
 
-const vr={on:false,rig:new THREE.Group(),saved:null,turnCool:0,hands:[]};
+const vr={on:false,rig:new THREE.Group(),saved:null,kit:null,from:null};
 vr.rig.name='xrRig';
 scene.add(vr.rig);
-
-const VR_SPEED=2.4;         /* m/s, walking pace — speed is what makes people ill */
-const VR_TURN=Math.PI/6;    /* 30 deg SNAP; smooth yaw is the other thing that does */
-const VR_DEAD=0.15;
+/* Foveation trades the edge of each lens (which nobody reads) for frame rate. */
+renderer.xr.setFoveation(1);
 
 /* Keep the player inside the room. */
 function vrClamp(p){
@@ -12891,91 +13042,50 @@ function vrClamp(p){
 
 }
 
-/* A controller you cannot see is a controller you cannot aim. Two short rays
-   and nothing else: this is a room you stand in and look at, and a full
-   pointer stack would be chrome nobody asked for. */
-function vrBuildHands(){
-  if(vr.hands.length)return;
-  const g=new THREE.BufferGeometry().setFromPoints(
-    [new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-1)]);
-  const m=new THREE.LineBasicMaterial({color:0x2fe88c,transparent:true,opacity:0.45});
-  for(let i=0;i<2;i++){
-    const c=renderer.xr.getController(i);
-    const ray=new THREE.Line(g,m);
-    ray.scale.z=1.4;
-    c.add(ray);
-    vr.rig.add(c);            /* on the rig, so locomotion carries the hands */
-    vr.hands.push(c);
-  }
-}
-
-/* Left stick moves, right stick snaps. Movement is relative to where you are
-   LOOKING rather than where the controller points: pointing one way and
-   walking another is the most reliable way to lose somebody in a room. */
-const vrQ=new THREE.Quaternion(),vrF=new THREE.Vector3(),vrR=new THREE.Vector3(),vrP=new THREE.Vector3();
-function vrTick(dt){
-  const s=renderer.xr.getSession();
-  if(!s)return;
-  let mx=0,mz=0,turn=0;
-  for(const src of s.inputSources){
-    const ax=src.gamepad&&src.gamepad.axes;
-    if(!ax)continue;
-    /* xr-standard puts the thumbstick on axes 2/3; some runtimes only fill
-       0/1, so read whichever pair is actually moving rather than assuming. */
-    const hx=(ax.length>2&&Math.abs(ax[2])>VR_DEAD)?ax[2]:(Math.abs(ax[0]||0)>VR_DEAD?ax[0]:0);
-    const hy=(ax.length>3&&Math.abs(ax[3])>VR_DEAD)?ax[3]:(Math.abs(ax[1]||0)>VR_DEAD?ax[1]:0);
-    if(src.handedness==='right')turn+=hx;
-    else{mx+=hx;mz+=hy;}
-  }
-  if(vr.turnCool>0)vr.turnCool-=dt;
-  if(Math.abs(turn)>0.7&&vr.turnCool<=0){
-    vr.rig.rotation.y-=Math.sign(turn)*VR_TURN;
-    vr.turnCool=0.25;
-  }
-  if(!mx&&!mz)return;
-  /* World-space head yaw. getCamera() carries the rig's own rotation, which is
-     what keeps this correct after a snap turn. */
-  renderer.xr.getCamera().getWorldQuaternion(vrQ);
-  vrF.set(0,0,-1).applyQuaternion(vrQ);vrF.y=0;
-  if(vrF.lengthSq()<1e-6)return;
-  vrF.normalize();
-  vrR.set(-vrF.z,0,vrF.x);
-  vrP.copy(vr.rig.position)
-     .addScaledVector(vrF,-mz*VR_SPEED*dt)
-     .addScaledVector(vrR, mx*VR_SPEED*dt);
-  vrClamp(vrP);
-  vr.rig.position.copy(vrP);
-}
-
+/* Moving, turning, pointing, hands, the in-headset menu and how the lobby
+   sees you all live in vr.js — fetched only once the browser has said it can
+   do immersive VR. */
 function vrStart(){
   vr.on=true;
   document.body.classList.add('inVR');
-  vr.saved={floor:FLOOR_Q,bloom:bloom.strength};
-  if(MODE==='walk')exitWalk();   /* you are in the room now; you do not also pilot a body in it */
+  vr.saved={floor:FLOOR_Q,bloom:bloom.strength,shadows:renderer.shadowMap.enabled};
+  /* Walking? Then the headset starts where your body stood, facing the way it
+     faced, and you get the body back where you end up. */
+  vr.from=null;
+  if(MODE==='walk'&&walk.obj){
+    vr.from={x:walk.obj.position.x,z:walk.obj.position.z,h:walk.yaw+Math.PI,walking:true};
+    exitWalk();
+  }
   /* A focus fly in flight would never reach its end — its branch is the one
-     vrTick displaces — and would still be flagged as running on the way out. */
+     the headset displaces — and would still be flagged as running on the way out. */
   fly.on=false;
   if(FLOOR_Q==='mirror'){FLOOR_Q='plain';buildFloor();}
   bloom.strength=0;
+  /* Shadow maps are a whole extra render of the room; the headset has a phone's GPU. */
+  setShadows(false);
   controls.enabled=false;
   /* y=0, deliberately. local-floor puts the player's real floor at the rig's
      origin and the headset adds their own eye height on top, so hard-coding
      1.6 would sink short players into the desk and float tall ones over it.
-     z=2.2 stands them in front of the desk (which starts at 2.8), facing the
-     wall, which is where the flat camera looks from too. */
-  vr.rig.position.set(0,0,2.2);
+     Where the head lands is the kit's job once the first pose is in. */
+  vr.rig.position.set(0,0,0);
   vr.rig.rotation.set(0,0,0);
   vr.rig.add(camera);
-  vrBuildHands();
+  /* 72 Hz is the rate every standalone headset holds comfortably. */
+  const s=renderer.xr.getSession();
+  try{if(s&&s.supportedFrameRates&&s.updateTargetFrameRate&&[...s.supportedFrameRates].includes(72))s.updateTargetFrameRate(72);}catch(e){}
+  if(vr.kit)vr.kit.start(vr.from);
   $('#btnVR').textContent='◉ EXIT VR';
 }
 function vrEnd(){
   vr.on=false;
   document.body.classList.remove('inVR');
+  const was=vr.kit?vr.kit.end():null;
   vr.rig.remove(camera);
   const sv=vr.saved||{};
   if(sv.bloom!==undefined)bloom.strength=sv.bloom;
   if(sv.floor==='mirror'&&FLOOR_Q!=='mirror'){FLOOR_Q='mirror';buildFloor();}
+  if(sv.shadows)setShadows(true);
   controls.enabled=true;
   /* hand the flat camera back exactly where exitWalk does */
   camera.position.set(START_CAM.x,START_CAM.y,START_CAM.z);
@@ -12985,6 +13095,17 @@ function vrEnd(){
   setGuide(GUIDE_DESK);
   $('#btnVR').textContent='◉ VR';
   vpW=vpH=0;resize();           /* the session resized the canvas under us */
+  /* You walked in, or you are in a lobby where people can see you: come out
+     in your body, where you were standing. */
+  const inLobby=!!(window.TRENCHSTAR.online&&window.TRENCHSTAR.online.state&&window.TRENCHSTAR.online.state.lobby);
+  if(walk.obj&&was&&((vr.from&&vr.from.walking)||inLobby)){
+    placeAtDesk();
+    walk.obj.position.set(was.x,0,was.z);
+    walk.yaw=was.yaw;walk.obj.rotation.y=was.yaw;
+    walk.obj.visible=true;
+    enterWalk();
+  }
+  vr.from=null;
 }
 renderer.xr.addEventListener('sessionstart',vrStart);
 renderer.xr.addEventListener('sessionend',vrEnd);
@@ -12997,20 +13118,23 @@ renderer.xr.addEventListener('sessionend',vrEnd);
   if(!b||!navigator.xr||!navigator.xr.isSessionSupported)return;
   navigator.xr.isSessionSupported('immersive-vr').then(ok=>{
     if(!ok)return;
-    b.style.display='';
-    b.addEventListener('click',async()=>{
-      if(vr.on){const s=renderer.xr.getSession();if(s)s.end();return;}
-      try{
-        const session=await navigator.xr.requestSession('immersive-vr',
-          {optionalFeatures:['local-floor','bounded-floor','hand-tracking']});
-        await renderer.xr.setSession(session);
-      }catch(e){
-        /* requestSession rejects for reasons worth reading out: no headset
-           connected, another app holding it, or a stale user gesture. */
-        toast('VR REFUSED — '+((e&&e.message)||e));
-      }
+    return import('./vr.js').then(({mountVR})=>{
+      vr.kit=mountVR(window.TRENCHSTAR);
+      b.style.display='';
+      b.addEventListener('click',async()=>{
+        if(vr.on){const s=renderer.xr.getSession();if(s)s.end();return;}
+        try{
+          const session=await navigator.xr.requestSession('immersive-vr',
+            {optionalFeatures:['local-floor','bounded-floor','hand-tracking']});
+          await renderer.xr.setSession(session);
+        }catch(e){
+          /* requestSession rejects for reasons worth reading out: no headset
+             connected, another app holding it, or a stale user gesture. */
+          toast('VR REFUSED — '+((e&&e.message)||e));
+        }
+      });
     });
-  }).catch(()=>{});
+  }).catch(err=>console.warn('[CHARTOPIA] VR unavailable',err));
 })();
 
 /* ============================== main loop ============================= */
@@ -13106,7 +13230,7 @@ function tick(t){
 
   /* Inside a session the pose is written by the headset every frame, so each
      of these would be arm-wrestling the player's own neck. The rig moves. */
-  if(vr.on)vrTick(dt);
+  if(vr.on){if(vr.kit)vr.kit.tick(dt);}
   else if(fly.on){
     fly.t+=dt/fly.dur;
     const k=ease(clamp(fly.t,0,1));
@@ -13206,7 +13330,7 @@ window.TRENCHSTAR.restoreDesk=doc=>{
   try{localStorage.setItem('trenchstar.wall',JSON.stringify({...WALL,v:WALL_CFG_VERSION}));}catch{}
   syncCustomUI();
 };
-Object.assign(window.TRENCHSTAR,{walk,placeAtDesk,enterWalk,exitWalk,disposeAvatar,toast,onTick:tickHooks});
+Object.assign(window.TRENCHSTAR,{walk,placeAtDesk,enterWalk,exitWalk,disposeAvatar,toast,onTick:tickHooks,vr,vrClamp});
 Object.defineProperty(window.TRENCHSTAR,'MODE',{get(){return MODE;}});
 bloom.strength=Math.min(bloom.strength,.18);
 const connectedReady=import('./connected.js').then(({mountConnected})=>mountConnected(window.TRENCHSTAR));

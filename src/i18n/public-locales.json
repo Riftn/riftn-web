@@ -1,5 +1,5 @@
 {
-  "version": "9dc2cc6a32e92a67",
+  "version": "48a19531ae650785",
   "routes": {
     "/": [
       "ar",
@@ -665,6 +665,13 @@
       "tr"
     ],
     "/docs/webhooks": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/download": [
       "ar",
       "es",
       "fr",

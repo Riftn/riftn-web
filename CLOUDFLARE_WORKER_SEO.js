@@ -187,7 +187,7 @@ const OG_CARD_ROUTES = new Set([
   'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates', 'nftmarket', 'tv-app', 'podcasters', 'moderation',
   'top-100', 'music', 'tv', 'cinema',
   'glossary', 'bridge', 'agents', 'assistant',
-  'creators', 'jobs', 'apk', 'admin-manual',
+  'creators', 'jobs', 'apk', 'download', 'admin-manual',
   'raffle', 'stake', 'usernames', 'nfts',
   'arcade', 'arcade/kings-gambit', 'arcade/claude-of-duty', 'arcade/jungle-trail',
   'arcade/street-slayer',
@@ -1681,6 +1681,37 @@ const MARKETING_PAGES = {
 <p>It starts where a new account starts: signing in with an email, a social account, a passkey or a wallet, and the wallet Riftn creates for you with gas sponsored so the first follow, reaction and tip cost nothing. From there it walks the home feed and its filters, the video, shorts and music lanes, and the post composer, including what minting a post on-chain does and why it is optional.</p>
 <p>The second half is the parts people ask about: direct messages and group chats, live audio Stages, the wallet and how tokens moves in and out of it, staking for a badge and what each badge unlocks, and the governance page where token holders vote on what gets built. Each screen is shown as it looks in the app, with the controls labelled.</p>
 <p><a href="${APP_URL}/guide">Open the full visual guide</a> or start with the <a href="${APP_URL}/docs">documentation</a>.</p>`,
+  },
+  // The download page. It leads with the app for the visitor's device
+  // (Windows .exe, Mac .dmg, Linux AppImage, Android APK, iPhone App Store);
+  // /apk is its older address and keeps its own canonical. Every file is a
+  // GitHub release asset reached through `releases/latest/download/<name>`, so
+  // a new build needs no deploy: desktop builds come from desktop/ via
+  // .github/workflows/desktop-app.yml, the APK from riftn-mobile (~205 MB,
+  // past the 25 MiB per-file ceiling on Workers static assets).
+  'download': {
+    title: 'Download Riftn for Windows, Mac, Linux, Android and iPhone',
+    description: 'Get the Riftn app for your device: Windows, Mac and Linux apps, the Android APK or Google Play, and the App Store for iPhone. Open source, user-owned social media.',
+    heading: 'Download Riftn',
+    // A WebPage about the apps, not a SoftwareApplication: Google's Software
+    // App result requires an aggregateRating or review, we have neither, and
+    // without one Search Console lists the page as an invalid item.
+    jsonLdExtra: {
+      alternateName: 'Riftn desktop app',
+      significantLink: 'https://github.com/Riftn/riftn-web/releases/latest/download/Riftn-Setup-x64.exe',
+      about: { '@type': 'Thing', name: 'Riftn', sameAs: ['https://play.google.com/store/apps/details?id=io.dehub.mobile', 'https://apps.apple.com/app/id6770382811'] },
+    },
+    bodyHtml: `<p>Get Riftn on every device, straight from us. The page picks the right download for the device you open it on.</p>
+<h2>Windows</h2>
+<p><a href="https://github.com/Riftn/riftn-web/releases/latest/download/Riftn-Setup-x64.exe">Download Riftn for Windows</a>, Windows 10 and 11, 64-bit. Work computer? Get the <a href="https://github.com/Riftn/riftn-web/releases/latest/download/Riftn-x64.msi">.msi installer</a>.</p>
+<h2>Mac</h2>
+<p><a href="https://github.com/Riftn/riftn-web/releases/latest/download/Riftn-mac-universal.dmg">Download Riftn for Mac</a>, macOS 10.15 or later, Apple silicon and Intel.</p>
+<h2>Linux</h2>
+<p><a href="https://github.com/Riftn/riftn-web/releases/latest/download/Riftn-x86_64.AppImage">Download the Riftn AppImage</a>, or the <a href="https://github.com/Riftn/riftn-web/releases/latest/download/Riftn-amd64.deb">.deb for Ubuntu and Debian</a>.</p>
+<h2>Android</h2>
+<p><a href="https://github.com/Riftn/riftn-mobile/releases/latest/download/dehub.apk">Download the Riftn APK</a>, Android 8 and up, or get it <a href="https://play.google.com/store/apps/details?id=io.dehub.mobile">on Google Play</a>.</p>
+<h2>iPhone and iPad</h2>
+<p>Get Riftn <a href="https://apps.apple.com/app/id6770382811">on the App Store</a>.</p>`,
   },
   // Direct APK download. The file itself is a GitHub release asset (~205 MB,
   // well past the 25 MiB per-file ceiling on Workers static assets), reached

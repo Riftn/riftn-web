@@ -819,7 +819,7 @@ export function AudioVisualizer({
         const step = width / shape.length;
         shape.forEach((peak, index) => {
           const level = staticData.length ? staticData[Math.floor(index / shape.length * staticData.length)] / 255 : 0;
-          const envelope = .025 + .975 * Math.pow(Math.sin(Math.PI * index / Math.max(1, shape.length - 1)), 1.5);
+          const envelope = .025 + .975 * Math.pow(Math.max(0, Math.sin(Math.PI * index / Math.max(1, shape.length - 1))), 1.5);
           const barHeight = Math.max(1, Math.min(1, peak + level * .15) * envelope * height * .88);
           ctx.fillStyle = index / shape.length <= progress ? '#efffff' : 'rgba(190,255,250,.65)';
           const barWidth = Math.max(1, step * .5);
@@ -1287,7 +1287,9 @@ export function AudioVisualizer({
       <div data-audio-studio-deck>
         <svg data-audio-studio-wave viewBox="0 0 600 32" preserveAspectRatio="none" aria-hidden="true">
           {idleShape.map((peak, index) => {
-            const envelope = .1 + .9 * Math.pow(Math.sin(Math.PI * index / Math.max(1, idleShape.length - 1)), .8);
+            // sin(PI * n / n) can round to a hair below zero, and a negative base to
+            // a fractional power is NaN, which blanked the last bar.
+            const envelope = .1 + .9 * Math.pow(Math.max(0, Math.sin(Math.PI * index / Math.max(1, idleShape.length - 1))), .8);
             const height = Math.max(2, peak * envelope * 30);
             return <rect key={index} x={index / idleShape.length * 600} y={32 - height} width={Math.max(1, 600 / idleShape.length * .45)} height={height} rx="1" fill={index / idleShape.length <= displayRatio ? 'currentColor' : 'currentColor'} opacity={index / idleShape.length <= displayRatio ? .95 : .35} />;
           })}

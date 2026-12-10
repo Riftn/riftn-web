@@ -19,7 +19,7 @@ import { scrubAnalyticsProperties } from './analytics-privacy';
 
 type PostHog = typeof import('posthog-js').default;
 
-export type AnalyticsEvent = 'signup' | 'first_post' | 'share' | 'invite_link_copied' | 'affiliate_guide_play' | 'live_start' | 'tv_channel_play' | 'tv_channel_error' | 'web_vitals';
+export type AnalyticsEvent = 'signup' | 'first_post' | 'share' | 'invite_link_copied' | 'affiliate_guide_play' | 'live_start' | 'live_open' | 'live_quit' | 'tv_channel_play' | 'tv_channel_error' | 'web_vitals';
 
 type Call = (ph: PostHog) => void;
 

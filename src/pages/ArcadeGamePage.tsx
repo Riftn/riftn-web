@@ -48,6 +48,7 @@ import { ARCADE_SANDBOX, getArcadeGame } from '@/config/arcade-games';
 import { getAuthToken } from '@/lib/api/dehub';
 import { parsePresenceRequest } from '@/lib/map-presence';
 import { ArenaLobby } from '@/components/app/arcade/ArenaLobby';
+import { ArcadeGameGoLive } from '@/components/app/arcade/ArcadeGoLive';
 import { cleanRoomCode, onlineLink, useArenaSession, type ArenaChoice } from '@/lib/arena/arena-session';
 
 const MAP_PRESENCE_ENDPOINT = `${import.meta.env.VITE_SUPABASE_URL || 'https://aigxuutjaqsywioxjefr.supabase.co'}/functions/v1/map-presence`;
@@ -374,6 +375,10 @@ export default function ArcadeGamePage() {
           }}
         />
       )}
+
+      {/* Stream this game: the Go Live sheet with the game's name on it, and
+          the broadcast tucked behind a LIVE pill while playing. */}
+      {cap.ok ? <ArcadeGameGoLive game={game} /> : null}
 
       {game.socialPresence ? (
         <details className="absolute bottom-4 right-4 z-20 max-w-[min(24rem,calc(100%-2rem))] rounded-xl border border-amber-400/25 bg-black/80 p-3 text-xs leading-relaxed text-zinc-300 backdrop-blur-xl">

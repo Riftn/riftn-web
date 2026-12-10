@@ -172,6 +172,10 @@ export interface TextPost extends BaseFeedItem {
   isOwner?: boolean;
   /** Whether the content has been unlocked for the current viewer (purchased/earned) */
   isUnlocked?: boolean;
+  /** This post's own backdrop as the server stores it ("id|colours|key"), lib/post-backgrounds postBgFromStored. */
+  postBg?: string;
+  /** The creator's profile backdrop keys (customs.postBg / postBgColors / postBgImage). */
+  authorPostBg?: Record<string, unknown>;
 }
 
 /**

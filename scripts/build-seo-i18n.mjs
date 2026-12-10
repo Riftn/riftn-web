@@ -37,6 +37,7 @@ export const SEO_I18N_ROUTES = {
   home: '/',
   docs: '/docs',
   apk: '/apk',
+  download: '/download',
   arcade: '/arcade',
   converter: '/converter',
   depin: '/depin',
