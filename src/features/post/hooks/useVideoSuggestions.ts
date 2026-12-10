@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { ownKeyHeaders } from '@/lib/api/dehub/own-key-headers';
 import type { MediaFile } from '../types';
-import { coverSuggestionTimes, grabVideoFrameDataUrls } from '../lib/video-frames';
+import { grabTimedFrameDataUrls, suggestFrameTimes } from '../lib/video-frames';
 
 export interface VideoSuggestions {
   titles: string[];
@@ -13,8 +13,8 @@ export interface VideoSuggestions {
 }
 
 /**
- * Composer AI menu > "Suggest title & tags" for a video post: a few small
- * frames and the draft go to enhance-text (mode video-meta), and 3 titles, a
+ * Composer AI menu > "Suggest title & tags" for a video post: up to 8 small
+ * frames from across the video and the draft go to enhance-text (mode video-meta), and 3 titles, a
  * description and hashtags come back in the poster's language. Nothing is
  * written into the post until the creator taps a suggestion.
  */
@@ -36,11 +36,11 @@ export function useVideoSuggestions(video: MediaFile | undefined, title: string,
     const id = ++run.current;
     setLoading(true);
     try {
-      const times = video.duration ? coverSuggestionTimes(video.duration, video.trimStart, video.trimEnd) : [0.5];
-      const frames = await grabVideoFrameDataUrls(video.preview, times, video.videoEdits);
+      const times = video.duration ? suggestFrameTimes(video.duration, video.trimStart, video.trimEnd) : [0.5];
+      const { frames, frameTimes } = await grabTimedFrameDataUrls(video.preview, times, video.videoEdits);
       const draft = [title.trim(), text.trim()].filter(Boolean).join('\n\n');
       const { data, error } = await supabase.functions.invoke<VideoSuggestions & { error?: string }>('enhance-text', {
-        body: { mode: 'video-meta', text: draft, frames, lang: i18next.resolvedLanguage || i18next.language || 'en' },
+        body: { mode: 'video-meta', text: draft, frames, frameTimes, lang: i18next.resolvedLanguage || i18next.language || 'en' },
         headers: ownKeyHeaders(),
       });
       if (id !== run.current) return;
