@@ -13,6 +13,7 @@
    Facing: the model looks down +Z, like every other character on the floor. */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { isV2, cleanLook2, buildAvatar2 } from './avatar2.js';
 
 export const PALETTE = {
   skin: ['#ffe0c7', '#f6cfa8', '#e9b88f', '#d79e72', '#bf8456', '#a06a40', '#7d4f2c', '#5c3a20', '#3f2815', '#c9e7d9'],
@@ -35,6 +36,7 @@ const KEYS = { sk: 'skin', hc: 'hair', tc: 'cloth', bc: 'cloth', sc: 'cloth' };
 
 /** Every look is complete and in range, whatever came in. */
 export function cleanLook(input) {
+  if (isV2(input)) return cleanLook2(input);
   const src = input && typeof input === 'object' ? input : {};
   const out = {};
   const pick = (k, n, d) => {
@@ -144,6 +146,8 @@ const G = {
 
 /* ------------------------------------------------------------ the body */
 export function buildAvatar(lookIn) {
+  // V2 styles (Toy, Anime) come from a shared parts kit; Basic is built here
+  if (isV2(lookIn)) return buildAvatar2(lookIn);
   const look = cleanLook(lookIn);
   const skin = PALETTE.skin[look.sk];
   const hair = PALETTE.hair[look.hc];
