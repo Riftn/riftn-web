@@ -15019,6 +15019,52 @@
     "nationalist": "Nacionalista",
     "communist": "Comunista"
   },
+  "download": {
+    "seoTitle": "Descarga Riftn para Windows, Mac, Linux, Android y iPhone",
+    "seoDescription": "Consigue la app de Riftn para tu dispositivo: apps para Windows, Mac y Linux, el APK de Android o Google Play, y la App Store para iPhone. Red social de código abierto y propiedad de sus usuarios.",
+    "ldDescription": "Apps de Riftn para Windows, Mac, Linux, Android y iPhone. Red social de código abierto y propiedad de sus usuarios.",
+    "shareText": "Riftn en todos tus dispositivos: Windows, Mac, Linux, Android y iPhone.",
+    "desktopSubtitle": "Su propia ventana y su propio icono, directo a tu feed, y se actualiza sola.",
+    "qr": "Escanéalo con tu teléfono para instalar la app allí.",
+    "qrLabel": "Código QR de la página de descarga de Riftn",
+    "device": {
+      "windows": "Windows",
+      "mac": "Mac",
+      "linux": "Linux",
+      "android": "Android",
+      "ios": "iPhone"
+    },
+    "windows": {
+      "title": "Riftn para Windows.",
+      "button": "Descargar para Windows",
+      "meta": "Windows 10 y 11 · 64 bits",
+      "hint": "Si Windows dice que protegió tu PC, haz clic en Más información y luego en Ejecutar de todas formas.",
+      "msi": "¿Ordenador del trabajo? Descarga el instalador .msi"
+    },
+    "mac": {
+      "title": "Riftn para Mac.",
+      "button": "Descargar para Mac",
+      "meta": "macOS 10.15 o posterior · Apple silicon e Intel",
+      "hint": "Arrastra Riftn a Aplicaciones. Si tu Mac no lo abre la primera vez, ve a Ajustes del Sistema, Privacidad y seguridad, y pulsa Abrir igualmente."
+    },
+    "linux": {
+      "title": "Riftn para Linux.",
+      "button": "Descargar AppImage",
+      "meta": "64 bits",
+      "hint": "Haz clic derecho en el archivo, permite ejecutarlo como programa en Propiedades y ábrelo.",
+      "deb": "¿Ubuntu o Debian? Descarga el .deb"
+    },
+    "ios": {
+      "title": "Riftn para iPhone.",
+      "subtitle": "Descarga Riftn desde la App Store en tu iPhone o iPad.",
+      "button": "Descargar en la App Store",
+      "meta": "iPhone y iPad · Gratis"
+    },
+    "installed": {
+      "title": "Ya tienes la app.",
+      "subtitle": "Estás usando Riftn para ordenador. Busca nuevas versiones por sí sola."
+    }
+  },
   "apk": {
     "seoTitle": "Descarga el APK de Riftn: Última versión para Android",
     "seoDescription": "Olvídate de las tiendas y consigue la última versión de Riftn aquí mismo. Descarga directa del APK para Android, código abierto, red social propiedad de sus usuarios, sin cuenta en ninguna tienda.",

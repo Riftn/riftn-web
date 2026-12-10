@@ -15031,6 +15031,52 @@
     "nationalist": "Milliyetçi",
     "communist": "Komünist"
   },
+  "download": {
+    "seoTitle": "Riftn'i Windows, Mac, Linux, Android ve iPhone için indirin",
+    "seoDescription": "Cihazınız için Riftn uygulamasını edinin: Windows, Mac ve Linux uygulamaları, Android APK veya Google Play, iPhone için App Store. Açık kaynaklı, kullanıcılarına ait sosyal medya.",
+    "ldDescription": "Windows, Mac, Linux, Android ve iPhone için Riftn uygulamaları. Açık kaynaklı, kullanıcılarına ait sosyal medya.",
+    "shareText": "Riftn tüm cihazlarında: Windows, Mac, Linux, Android ve iPhone.",
+    "desktopSubtitle": "Kendi penceresi ve simgesiyle doğrudan akışına açılır, kendini güncel tutar.",
+    "qr": "Uygulamayı telefonuna yüklemek için telefonunla tara.",
+    "qrLabel": "Riftn indirme sayfası için QR kodu",
+    "device": {
+      "windows": "Windows",
+      "mac": "Mac",
+      "linux": "Linux",
+      "android": "Android",
+      "ios": "iPhone"
+    },
+    "windows": {
+      "title": "Windows için Riftn.",
+      "button": "Windows için indir",
+      "meta": "Windows 10 ve 11 · 64 bit",
+      "hint": "Windows bilgisayarını koruduğunu söylerse Ek bilgi'ye, ardından Yine de çalıştır'a tıkla.",
+      "msi": "İş bilgisayarı mı? .msi yükleyicisini al"
+    },
+    "mac": {
+      "title": "Mac için Riftn.",
+      "button": "Mac için indir",
+      "meta": "macOS 10.15 veya üzeri · Apple silicon ve Intel",
+      "hint": "Riftn'i Uygulamalar klasörüne sürükle. Mac ilk seferde açmazsa Sistem Ayarları'nda Gizlilik ve Güvenlik'e gidip Yine de Aç'a tıkla."
+    },
+    "linux": {
+      "title": "Linux için Riftn.",
+      "button": "AppImage indir",
+      "meta": "64 bit",
+      "hint": "Dosyaya sağ tıkla, Özellikler'de program olarak çalıştırmaya izin ver, sonra aç.",
+      "deb": "Ubuntu veya Debian mı? .deb dosyasını al"
+    },
+    "ios": {
+      "title": "iPhone için Riftn.",
+      "subtitle": "Riftn'i iPhone veya iPad'inde App Store'dan indir.",
+      "button": "App Store'dan indir",
+      "meta": "iPhone ve iPad · Ücretsiz"
+    },
+    "installed": {
+      "title": "Uygulama sende var.",
+      "subtitle": "Masaüstü için Riftn kullanıyorsun. Yeni sürümleri kendisi kontrol eder."
+    }
+  },
   "apk": {
     "seoTitle": "Riftn APK'yı İndir: En Yeni Android Sürümü",
     "seoDescription": "Uygulama mağazalarını atlayın ve Riftn'ın en yeni sürümünü tam burada edinin. Android için doğrudan APK indirme, açık kaynaklı, kullanıcılara ait sosyal medya, mağaza hesabı gerekmez.",
