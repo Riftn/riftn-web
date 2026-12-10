@@ -132,6 +132,8 @@ token never enters the frame.
   internal resolution follows the frame rate on every tier (down to half the
   tier's scale under about 45 fps, back up when it holds 60). `qx=key:value,...`
   overrides single preset fields for tuning on a device.
+- The forearm has a muscle-belly profile and is a little fuller (80 mm over the
+  belly, 54 mm at the wrist), and the support arm wears a watch behind the cuff.
 - A match opens on an intro card: letterbox bars, the listing name set wide,
   the mode above it and the time of day below. Solo runs play it at start,
   online rooms when the match starts.

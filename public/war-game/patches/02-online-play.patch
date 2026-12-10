@@ -1795,6 +1795,161 @@ index a0df698..9e644ed 100644
  /* ================================================================== menu */
  .ow-menu {
    position:absolute; inset:0; pointer-events:auto;
+diff --git a/src/weapons/hands.js b/src/weapons/hands.js
+index fc0b4ee..d236243 100644
+--- a/src/weapons/hands.js
++++ b/src/weapons/hands.js
+@@ -350,25 +350,52 @@ function buildSleeve(material, len, r0, r1, opts = {}) {
+    * it bunches again at the cuff. Those three inflections are what make the
+    * silhouette read as cloth over a limb rather than as pipe.
+    */
++  /**
++   * `opts.limb` switches the profile from "loose shirt over a cylinder" to
++   * "shirt pulled over a forearm": narrow at the elbow crease, fullest over the
++   * muscle belly a quarter of the way down, then a long taper to the wrist.
++   * The belly is what stops the forearm reading as a rod; it is also slightly
++   * flattened (wider than deep), because a forearm is.
++   */
+   const shell = latheZ(
+-    [
+-      [0, 0],
+-      [0, r0 * 0.55],
+-      [-0.004, r0 * 0.82],
+-      [-0.006, r0 * 0.98],
+-      [0.004, r0],
+-      [len * 0.16, r0 * 1.03],
+-      [len * 0.34, r0 * 0.9],
+-      [len * 0.52, (r0 + r1) * 0.5],
+-      [len * 0.72, r1 * 1.1],
+-      [len - 0.016, r1 * 1.0],
+-      [len - 0.005, r1 * 1.07],
+-      [len, r1 * 0.98],
+-      [len + 0.003, r1 * 0.8],
+-      [len + 0.004, 0],
+-    ],
++    opts.limb
++      ? [
++          [0, 0],
++          [0, r0 * 0.5],
++          [-0.004, r0 * 0.74],
++          [0.002, r0 * 0.86],
++          [len * 0.08, r0 * 0.95],
++          [len * 0.18, r0 * 1.06],
++          [len * 0.27, r0 * 1.1],
++          [len * 0.38, r0 * 1.04],
++          [len * 0.52, r0 * 0.5 + r1 * 0.56],
++          [len * 0.68, r1 * 1.16],
++          [len * 0.82, r1 * 1.04],
++          [len - 0.016, r1 * 0.98],
++          [len - 0.005, r1 * 1.07],
++          [len, r1 * 0.98],
++          [len + 0.003, r1 * 0.8],
++          [len + 0.004, 0],
++        ]
++      : [
++          [0, 0],
++          [0, r0 * 0.55],
++          [-0.004, r0 * 0.82],
++          [-0.006, r0 * 0.98],
++          [0.004, r0],
++          [len * 0.16, r0 * 1.03],
++          [len * 0.34, r0 * 0.9],
++          [len * 0.52, (r0 + r1) * 0.5],
++          [len * 0.72, r1 * 1.1],
++          [len - 0.016, r1 * 1.0],
++          [len - 0.005, r1 * 1.07],
++          [len, r1 * 0.98],
++          [len + 0.003, r1 * 0.8],
++          [len + 0.004, 0],
++        ],
+     SEG
+   );
++  if (opts.limb) shell.scale(1.07, 0.93, 1);
+   parts.push(shell);
+   // Joint mass at the far end so the two bones read as one limb.
+   const joint = latheZ(
+@@ -399,7 +426,8 @@ function buildSleeve(material, len, r0, r1, opts = {}) {
+     const t = 0.14 + (i / Math.max(1, folds - 1)) * 0.7;
+     // deterministic wobble, so captures stay byte-identical
+     const j = Math.sin(i * 2.399 + 0.7) * 0.5 + Math.sin(i * 5.13) * 0.25;
+-    const r = (r0 + (r1 - r0) * t) * (1 + j * 0.06);
++    const belly = opts.limb ? 1 + 0.16 * Math.exp(-(((t - 0.27) / 0.16) ** 2)) : 1;
++    const r = (r0 + (r1 - r0) * t) * belly * (1 + j * 0.06);
+     const f = ring(r * 0.985, r * (0.085 + j * 0.03), 24, 6);
+     f.rotateX(Math.PI / 2);
+     f.rotateY(j * 0.12);
+@@ -455,7 +483,52 @@ function buildSleeve(material, len, r0, r1, opts = {}) {
+   }
+   const g = mergeAll(parts);
+   g.rotateY(Math.PI); // extend along -Z, like the bones
+-  return new THREE.Mesh(g, material);
++  const mesh = new THREE.Mesh(g, material);
++  if (opts.watch) mesh.add(buildWatch(opts.watch, len, r1));
++  return mesh;
++}
++
++/**
++ * A field watch worn over the sleeve, just behind the cuff: rubber strap, a
++ * squared case on the back of the wrist, a raised bezel and two keepers. It is
++ * the one hard, man-made shape on the limb, which is what gives the eye a scale
++ * for everything around it.
++ */
++function buildWatch(material, len, r1) {
++  const parts = [];
++  const z = len - 0.052;
++  const rs = r1 * 1.13;
++  const strap = latheZ(
++    [
++      [z - 0.011, rs * 0.99],
++      [z - 0.0105, rs * 1.05],
++      [z + 0.0105, rs * 1.05],
++      [z + 0.011, rs * 0.99],
++    ],
++    28
++  );
++  strap.scale(1.07, 0.93, 1);
++  parts.push(strap);
++  const top = rs * 1.05 * 0.93;
++  const body = blob(0.036, 0.011, 0.04, 0.004, 3);
++  body.translate(0, top + 0.003, z);
++  parts.push(body);
++  const bezel = blob(0.03, 0.004, 0.03, 0.002, 2);
++  bezel.translate(0, top + 0.0095, z);
++  parts.push(bezel);
++  for (const dz of [-0.017, 0.017]) {
++    const keeper = blob(0.026, 0.004, 0.005, 0.0015, 2);
++    keeper.translate(0, top + 0.001, z + dz * 1.25);
++    parts.push(keeper);
++  }
++  const crown = blob(0.005, 0.005, 0.006, 0.0015, 2);
++  crown.translate(0.0195, top + 0.004, z);
++  parts.push(crown);
++  const g = mergeAll(parts);
++  g.rotateY(Math.PI);
++  const m = new THREE.Mesh(g, material);
++  m.name = 'watch';
++  return m;
+ }
+ 
+ /* -------------------------------------------------------------------------- */
+@@ -564,9 +637,15 @@ export class Arm {
+       folds: 5,
+       elbowPad: true,
+     });
+-    this.fore = buildSleeve(materials.sleeve, this.l2, 0.034 * this.scale, 0.024 * this.scale, {
+-      folds: 7,
++    // The forearm is the one part of either arm that is always in frame, and at
++    // 68 mm across with a straight taper it read as a stick. 80 mm over the
++    // muscle belly and 54 mm at the wrist is a lean adult forearm in a shirt;
++    // the belly profile (`limb`) carries the rest. The support arm wears a watch.
++    this.fore = buildSleeve(materials.sleeve, this.l2, 0.0375 * this.scale, 0.027 * this.scale, {
++      folds: 6,
+       cuff: true,
++      limb: true,
++      watch: side < 0 ? materials.pad : null,
+     });
+     this.upperPivot = new THREE.Object3D();
+     this.forePivot = new THREE.Object3D();
 diff --git a/src/weapons/materials.js b/src/weapons/materials.js
 index 1a27f6d..50e31ac 100644
 --- a/src/weapons/materials.js
