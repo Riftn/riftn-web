@@ -214,8 +214,51 @@ function applyPack(lang: string, group: string, data: Record<string, unknown>, c
   } else {
     offlinePacks.add(key);
   }
-  i18n.addResourceBundle(lang, 'translation', data, true, current);
-  fillMissingPluralForms(i18n, lang);
+  // Added quietly and announced once (announcePacks): every component that
+  // shows text re-renders on each announcement, and a language arrives as
+  // several packs. The pack is parsed fresh for this call, so the store can
+  // keep it without taking its own copy.
+  const quiet = { silent: true, skipCopy: true };
+  i18n.addResourceBundle(lang, 'translation', data, true, current, quiet);
+  fillMissingPluralForms(i18n, lang, quiet);
+  announcePacks(lang);
+}
+
+/**
+ * Tells the page new text is in, once for a burst of packs.
+ *
+ * react-i18next re-renders every component that uses `t` the moment the store
+ * says "added". One pack is one whole-app render; a language opening with six
+ * packs was six of them back to back, each a few hundred milliseconds on a
+ * phone. The text is already in the store when a pack lands, so anything that
+ * renders meanwhile reads it; only the "go and look again" waits, until the
+ * packs still on their way have landed or ANNOUNCE_WITHIN_MS has passed.
+ */
+const ANNOUNCE_WITHIN_MS = 600;
+const ANNOUNCE_CHECK_MS = 50;
+const unannounced = new Set<string>();
+let announceTimer: ReturnType<typeof setTimeout> | undefined;
+let announceStarted = 0;
+
+function announcePacks(lang: string) {
+  unannounced.add(lang);
+  if (announceTimer !== undefined) return;
+  announceStarted = Date.now();
+  announceTimer = setTimeout(announceWhenSettled, ANNOUNCE_CHECK_MS);
+}
+
+function announceWhenSettled() {
+  if (pendingPacks.size > 0 && Date.now() - announceStarted < ANNOUNCE_WITHIN_MS) {
+    announceTimer = setTimeout(announceWhenSettled, ANNOUNCE_CHECK_MS);
+    return;
+  }
+  announceTimer = undefined;
+  const languages = [...unannounced];
+  unannounced.clear();
+  // Same task, so React folds these into one render.
+  // The store is an event emitter; its typings only list `on` and `off`.
+  const store = i18n.store as unknown as { emit(event: 'added', lng: string, ns: string): void } | undefined;
+  for (const language of languages) store?.emit('added', language, 'translation');
 }
 
 async function loadPack(lang: string, group: string, trigger = 'language-selection'): Promise<boolean> {
