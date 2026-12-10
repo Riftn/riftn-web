@@ -1,5 +1,5 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
-import type { ArcadeCreator } from './arcade-creators';
+import { COCHRANIZ3R, type ArcadeCreator } from './arcade-creators';
 /**
  * The Arcade registry.
  * ====================
@@ -360,13 +360,15 @@ export const FIRST_PARTY_SANDBOX = `${ARCADE_SANDBOX} allow-same-origin`;
 export const ARCADE_GAMES: ArcadeGame[] = [
   {
     slug: 'faultline',
+    // Made by a community builder, so it sits on their shelf, not on Riftn Originals.
+    creator: COCHRANIZ3R,
     title: 'Faultline',
     tagline: 'Drop crystal pairs into a grid of your own size.',
     description: 'Steer falling crystal pairs, connect four of a colour, and set off chain reactions on a grid you can resize before each run.',
     action: 'Play',
     art: '/og/arcade-faultline.jpg',
     artAlt: 'Coloured crystal pairs on the Faultline playing field',
-    credit: { name: 'Faultline', author: 'Riftn', url: 'https://github.com/Riftn/riftn-web', licence: 'MIT', licenceFile: 'LICENSE' },
+    credit: { name: 'Faultline', author: 'c0chraniz3r', url: 'https://github.com/Riftn/riftn-web', licence: 'MIT', licenceFile: 'LICENSE' },
     bootTauMs: 200,
     buildUrl: () => '/faultline-game/index.html',
     exitSource: 'faultline-game',
