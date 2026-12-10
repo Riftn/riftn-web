@@ -160,6 +160,22 @@ describe('the sitemap index', () => {
 describe('post and profile rows', () => {
   const text = 'A long enough caption to clear the sitemap quality bar easily.';
 
+  it('a video row becomes a video entry with its file, title and length; other rows do not', () => {
+    const xml = postSitemapXml([
+      { tokenId: 8, name: text, createdAt: '2026-09-04T10:00:00.000Z', imageUrl: 'images/8.jpg', video: { url: 'videos/8.mp4', title: 'Cats & <dogs>\u0007 at play', duration: 42 } },
+      { tokenId: 9, name: text, createdAt: '2026-09-05T00:00:00Z', imageUrl: 'images/9.jpg' },
+      // No picture, so no thumbnail, so no video entry.
+      { tokenId: 10, name: text, createdAt: '2026-09-06T00:00:00Z', video: { url: 'videos/10.mp4', title: 'No thumbnail' } },
+    ]);
+    parses(xml);
+    expect(xml).toContain('xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"');
+    expect(xml.match(/<video:video>/g)).toHaveLength(1);
+    expect(xml).toContain('<video:title>Cats &amp; &lt;dogs&gt; at play</video:title>');
+    expect(xml).toContain('<video:content_loc>https://dehubcdn.ams3.cdn.digitaloceanspaces.com/videos/8.mp4</video:content_loc><video:duration>42</video:duration><video:publication_date>2026-09-04T10:00:00.000Z</video:publication_date>');
+    // The old-address copy served on dehub.io lists forwarding links, not videos.
+    expect(postSitemapXml([{ tokenId: 8, name: text, imageUrl: 'images/8.jpg', video: { url: 'videos/8.mp4', title: 'x' } }], { byNumber: true })).not.toContain('<video:video>');
+  });
+
   it('post rows carry the post picture, moved off the dead nfts/ path and transformed like the share card', () => {
     const xml = postSitemapXml([
       { tokenId: 5, name: text, createdAt: '2026-09-01T00:00:00Z', imageUrl: 'nfts/images/5.jpg' },
