@@ -452,7 +452,7 @@ function WarGameOverlay({ onExit }: { onExit: () => void }) {
       <iframe
         ref={frameRef}
         src={gameUrl}
-        title={_copy("copy.60b676c3ea06", { defaultValue: "Claude of Duty" })}
+        title={_copy("copy.60b676c3ea06", { defaultValue: "Riftoff" })}
         data-war-game-frame
         // The game needs pointer lock for mouse look and fullscreen for
         // immersion. Nothing else is granted.

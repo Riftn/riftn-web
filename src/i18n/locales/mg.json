@@ -12565,12 +12565,12 @@
         "intro": "Lalao dimy no mandeha ao anatin'ny Riftn ao anaty tabilao navigateur — tsy misy tokony hapetraka, tsy misy tokony hovidiana.",
         "steps": {
           "1": "Sokafy ny 'Arcade' eo amin'ny sidebar.",
-          "2": "Mifidiana lalao: King's Gambit (chess 3D miaraka amin'ny ladder Elo an-tserasera), Claude of Duty (mpitifitra mamorona ny zavakantony manokana rehefa mavesatra), Jungle Trail (dia anaty ala tropikaly procedural), Street Slayer (beat 'em up natao ho an'ny Riftn) na Chartopia (tany ara-barotra azo aleha).",
+          "2": "Mifidiana lalao: King's Gambit (chess 3D miaraka amin'ny ladder Elo an-tserasera), Riftoff (mpitifitra mamorona ny zavakantony manokana rehefa mavesatra), Jungle Trail (dia anaty ala tropikaly procedural), Street Slayer (beat 'em up natao ho an'ny Riftn) na Chartopia (tany ara-barotra azo aleha).",
           "3": "Milalao ao anaty tabilao. King's Gambit sy Street Slayer dia mitazona leaderboard.",
           "4": "Chartopia dia mandeha ihany koa amin'ny headset VR amin'ny alàlan'ny WebXR."
         },
         "tips": {
-          "1": "Roa amin'izy ireo no miafina ao anatin'ny lohahevitra fisehoana — apetraho amin'ny Ady ny fampiharana ho an'ny Claude of Duty, na ala ho an'ny Jungle Trail.",
+          "1": "Roa amin'izy ireo no miafina ao anatin'ny lohahevitra fisehoana — apetraho amin'ny Ady ny fampiharana ho an'ny Riftoff, na ala ho an'ny Jungle Trail.",
           "2": "Ny lalao tsirairay dia manana ny karatra fizarana azy manokana, ka ny rohy mankany amin'ny iray dia mipoitra tsara na aiza na aiza ametrahanao azy."
         }
       },
@@ -14808,7 +14808,7 @@
     "c477b4ca4e30": "Niverina ny fifanakalozana fitakiana valisoa",
     "c4c52572fc84": "Tatitra video",
     "c4c9efd11cb4": "{{value1}} / 30 segondra voamarina · Anjaran'ny mpamorona ${{value2}}",
-    "c4e568f92ce6": "Fomba fijery voalohany midina amin'ny fitaovam-piadiana manerana ny tany novokarina tamin'ny fomba fiasa ao amin'ny Claude of Duty",
+    "c4e568f92ce6": "Fomba fijery voalohany midina amin'ny fitaovam-piadiana manerana ny tany novokarina tamin'ny fomba fiasa ao amin'ny Riftoff",
     "c50afe75aceb": "Mpilalao kely {{value1}} ambony indrindra ihany no avela",
     "c520795421e6": "Tsy afaka nahavita ny hetsika DEX",
     "c52709757760": "Danemark",
@@ -16518,7 +16518,7 @@
     "63f8013d7b5a": "Faritra ady",
     "c683270a539e": "ALAINA / ESC",
     "2e09e3d50ce9": "TSIS AFAKA ITONDRA",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "MITERAKA FARITRA ADY",
     "74b886bd1df4": "Miteraka faritra ady",
     "689b1ac5db50": "TSINONTSINONA:",

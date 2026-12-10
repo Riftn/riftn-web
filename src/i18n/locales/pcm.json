@@ -12516,12 +12516,12 @@
         "intro": "Five games dey play inside Riftn for one browser tab — you no need install anything, you no need buy anything.",
         "steps": {
           "1": "Open 'Arcade' for di sidebar.",
-          "2": "Wey you go choose game? Na King's Gambit, Claude of Duty, Jungle Trail, Street Slayer or Chartopia?",
+          "2": "Wey you go choose game? Na King's Gambit, Riftoff, Jungle Trail, Street Slayer or Chartopia?",
           "3": "Play am for di tab. King's Gambit and Street Slayer dey keep leaderboard.",
           "4": "Chartopia dey run for VR headset through WebXR."
         },
         "tips": {
-          "1": "Two of dem dey hide inside di appearance themes — set di app to War to see Claude of Duty, or Jungle to see Jungle Trail.",
+          "1": "Two of dem dey hide inside di appearance themes — set di app to War to see Riftoff, or Jungle to see Jungle Trail.",
           "2": "Every game get im own share card, so if you post link to any of dem, e go show well anywhere you post am."
         }
       },
@@ -14343,7 +14343,7 @@
     "c477b4ca4e30": "Bounty claim transaction reverted",
     "c4c52572fc84": "Report video",
     "c4c9efd11cb4": "{{value1}} / 30 seconds verified · Creator share ${{value2}}",
-    "c4e568f92ce6": "First-person view wey look down one weapon cross di land wey computer generate for Claude of Duty",
+    "c4e568f92ce6": "First-person view wey look down one weapon cross di land wey computer generate for Riftoff",
     "c50afe75aceb": "Maximum {{value1}} mini-players allowed",
     "c520795421e6": "We no fit complete di DEX action",
     "c52709757760": "Denmark",
@@ -15853,7 +15853,7 @@
     "63f8013d7b5a": "Combat zone",
     "c683270a539e": "EXTRACT / ESC",
     "2e09e3d50ce9": "CANNOT DEPLOY",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "GENERATING COMBAT ZONE",
     "74b886bd1df4": "Generating combat zone",
     "689b1ac5db50": "FAULT:",

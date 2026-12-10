@@ -12637,12 +12637,12 @@
         "intro": "Vyf speletjies loop binne Riftn in 'n blaaier oortjie — niks om te installeer nie, niks om te koop nie.",
         "steps": {
           "1": "Maak 'Arkade' oop in die sybalk.",
-          "2": "Kies 'n speletjie: King's Gambit (3D skaak met 'n aanlyn Elo leer), Claude of Duty ( 'n shooter wat sy eie kuns genereer soos dit laai), Jungle Trail ( 'n prosedurele reënwoudwandeling), Street Slayer ( 'n beat 'em up gemaak vir Riftn) of Chartopia ( 'n beloopbare handelsvloer).",
+          "2": "Kies 'n speletjie: King's Gambit (3D skaak met 'n aanlyn Elo leer), Riftoff ( 'n shooter wat sy eie kuns genereer soos dit laai), Jungle Trail ( 'n prosedurele reënwoudwandeling), Street Slayer ( 'n beat 'em up gemaak vir Riftn) of Chartopia ( 'n beloopbare handelsvloer).",
           "3": "Speel in die oortjie. King's Gambit en Street Slayer hou ranglyste.",
           "4": "Chartopia loop ook in 'n VR headset deur WebXR."
         },
         "tips": {
-          "1": "Twee van hulle is weggesteek binne die voorkoms temas — stel die toepassing op War vir Claude of Duty, of Jungle vir Jungle Trail.",
+          "1": "Twee van hulle is weggesteek binne die voorkoms temas — stel die toepassing op War vir Riftoff, of Jungle vir Jungle Trail.",
           "2": "Elke speletjie het sy eie deel kaart, so 'n skakel na een ontvou behoorlik waar jy dit ook al plaas."
         }
       },
@@ -14884,7 +14884,7 @@
     "c477b4ca4e30": "Bounty-klag transaksie herroep",
     "c4c52572fc84": "Verslag video",
     "c4c9efd11cb4": "{{value1}} / 30 sekondes bevestig · Skepper deel ${{value2}}",
-    "c4e568f92ce6": "Eerste persoon se kyk na 'n wapen oor die prosedureerder genererende terrein van Claude van Plicht",
+    "c4e568f92ce6": "Eerste persoon se kyk na 'n wapen oor die prosedureerder genererende terrein van Riftoff",
     "c50afe75aceb": "Maksimum {{value1}} mini-spelers toelaat",
     "c520795421e6": "Kan nie die DEX aksie voltooi nie",
     "c52709757760": "Denemarke",
@@ -16596,7 +16596,7 @@
     "63f8013d7b5a": "Gevegsone",
     "c683270a539e": "EXTRACT / ESC",
     "2e09e3d50ce9": "KAN Nie DEPLOY",
-    "60b676c3ea06": "Claude van Plicht",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "GENERATING COMBAT ZONE",
     "74b886bd1df4": "Gevegsone aanmekaar bou",
     "689b1ac5db50": "FAULT:",

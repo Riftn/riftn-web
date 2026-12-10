@@ -12563,12 +12563,12 @@
         "intro": "Taphoota shan Riftn keessaa caancala biraawzari keessatti fiigu — waan fe'amu, waan bitamu hin qabu.",
         "steps": {
           "1": "'Arcade' barruu cinaa keessatti banaa.",
-          "2": "Tapha tokko filadhu: King's Gambit (cheezii 3D kan sadarkaa Elo onlaayinii qabu), Claude of Duty (dhukaasa yeroo fe'u aartii mataa isaa maddisiisu), Jungle Trail (deemsa bosona roobaa hojimaataa), Street Slayer (beat 'em up Riftn'f hojjetame) ykn Chartopia (bakka daldalaa miilaan deemuu danda'u).",
+          "2": "Tapha tokko filadhu: King's Gambit (cheezii 3D kan sadarkaa Elo onlaayinii qabu), Riftoff (dhukaasa yeroo fe'u aartii mataa isaa maddisiisu), Jungle Trail (deemsa bosona roobaa hojimaataa), Street Slayer (beat 'em up Riftn'f hojjetame) ykn Chartopia (bakka daldalaa miilaan deemuu danda'u).",
           "3": "Caancala keessatti taphadhu. King's Gambit fi Street Slayer gabatee dursaa eegu.",
           "4": "Chartopia karaa WebXR headset VR keessattis hojjeta."
         },
         "tips": {
-          "1": "Isaan keessaa lama mata dureewwan mul'ataa keessa dhokatu — appii kana War for Claude of Duty, ykn Jungle for Jungle Trail tti saagi.",
+          "1": "Isaan keessaa lama mata dureewwan mul'ataa keessa dhokatu — appii kana War for Riftoff, ykn Jungle for Jungle Trail tti saagi.",
           "2": "Taphni hundi kaardii qooda mataa isaa waan qabuuf bakka maxxansitu hundatti liinkii tokkoo sirriitti ni banama."
         }
       },
@@ -14801,7 +14801,7 @@
     "c477b4ca4e30": "Daldalli gaaffii badhaasa deebi&#39;e",
     "c4c52572fc84": "Viidiyoo gabaasaa",
     "c4c9efd11cb4": "{{value1}} / Sekondii 30 mirkanaa&#39;e · Uumaan qooda ${{value2}}",
-    "c4e568f92ce6": "Meeshaa waraanaa lafa hojimaataan maddisiifame Claude of Duty qaxxaamuree gadi ilaaluu nama jalqabaa",
+    "c4e568f92ce6": "Meeshaa waraanaa lafa hojimaataan maddisiifame Riftoff qaxxaamuree gadi ilaaluu nama jalqabaa",
     "c50afe75aceb": "Taphattoota xiqqaa {{value1}} ol&#39;aanaa ta&#39;an ni hayyamama",
     "c520795421e6": "Tarkaanfii DEX xumuruu hin dandeenye",
     "c52709757760": "Deenmaark",
@@ -16479,7 +16479,7 @@
     "63f8013d7b5a": "Combat zone",
     "c683270a539e": "EXTRACT / ESC",
     "2e09e3d50ce9": "CANNOT DEPLOY",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "GENERATING COMBAT ZONE",
     "74b886bd1df4": "Generating combat zone",
     "689b1ac5db50": "FAULT:",

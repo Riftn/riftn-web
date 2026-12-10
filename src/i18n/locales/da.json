@@ -12546,12 +12546,12 @@
         "intro": "Fem spil kører inde i Riftn i en browserfane — intet at installere, intet at købe.",
         "steps": {
           "1": "Åbn 'Arkade' i sidebjælken.",
-          "2": "Vælg et spil: King's Gambit (3D skak med en online Elo-stige), Claude of Duty (en shooter, der genererer sin egen grafik, mens den indlæses), Jungle Trail (en procedurel regnskovsvandring), Street Slayer (en beat 'em up lavet til Riftn) eller Chartopia (en gåbar handelsgulv).",
+          "2": "Vælg et spil: King's Gambit (3D skak med en online Elo-stige), Riftoff (en shooter, der genererer sin egen grafik, mens den indlæses), Jungle Trail (en procedurel regnskovsvandring), Street Slayer (en beat 'em up lavet til Riftn) eller Chartopia (en gåbar handelsgulv).",
           "3": "Spil i fanen. King's Gambit og Street Slayer holder ranglister.",
           "4": "Chartopia kører også i et VR-headset via WebXR."
         },
         "tips": {
-          "1": "To af dem gemmer sig inde i udseendestemaerne — indstil appen til War for Claude of Duty, eller Jungle for Jungle Trail.",
+          "1": "To af dem gemmer sig inde i udseendestemaerne — indstil appen til War for Riftoff, eller Jungle for Jungle Trail.",
           "2": "Hvert spil har sit eget delingskort, så et link til et udfolder sig korrekt, uanset hvor du poster det."
         }
       },
@@ -14792,7 +14792,7 @@
     "c477b4ca4e30": "Bounty-krav-transaktionen blev genoptaget",
     "c4c52572fc84": "Rapportér video",
     "c4c9efd11cb4": "{{value1}} / 30 sekunder verificeret · Oprette deler ${{value2}}",
-    "c4e568f92ce6": "Førstepersons synsvinkel ned ad en våben langs proceduralt genereret terræn af Claude of Duty",
+    "c4e568f92ce6": "Førstepersons synsvinkel ned ad en våben langs proceduralt genereret terræn af Riftoff",
     "c50afe75aceb": "Maksimalt {{value1}} mini-spillere tilladt",
     "c520795421e6": "Kunne ikke fuldføre DEX-handlingen",
     "c52709757760": "Danmark",
@@ -16504,7 +16504,7 @@
     "63f8013d7b5a": "Combat zone",
     "c683270a539e": "EXTRACT / ESC",
     "2e09e3d50ce9": "KAN IKKE DEPLOY",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "GENERERING COMBAT ZONE",
     "74b886bd1df4": "Genererer combat zone",
     "689b1ac5db50": "FEJL:",

@@ -12535,12 +12535,12 @@
         "intro": "Cinc jocs s'executen dins de Riftn en una pestanya del navegador: res a instal·lar, res a comprar.",
         "steps": {
           "1": "Obre 'Arcade' a la barra lateral.",
-          "2": "Tria un joc: King's Gambit (escacs 3D amb una escala Elo en línia), Claude of Duty (un shooter que genera el seu propi art mentre es carrega), Jungle Trail (un passeig per la selva procedural), Street Slayer (un beat 'em up fet per a Riftn) o Chartopia (un terra de negociació transitable).",
+          "2": "Tria un joc: King's Gambit (escacs 3D amb una escala Elo en línia), Riftoff (un shooter que genera el seu propi art mentre es carrega), Jungle Trail (un passeig per la selva procedural), Street Slayer (un beat 'em up fet per a Riftn) o Chartopia (un terra de negociació transitable).",
           "3": "Juga a la pestanya. King's Gambit i Street Slayer mantenen taules de classificació.",
           "4": "Chartopia també s'executa en un casc de RV a través de WebXR."
         },
         "tips": {
-          "1": "Dos d'ells s'amaguen dins dels temes d'aparença: estableix l'aplicació a War per a Claude of Duty, o Jungle per a Jungle Trail.",
+          "1": "Dos d'ells s'amaguen dins dels temes d'aparença: estableix l'aplicació a War per a Riftoff, o Jungle per a Jungle Trail.",
           "2": "Cada joc té la seva pròpia targeta per compartir, de manera que un enllaç a un es desplega correctament allà on el publiquis."
         }
       },
@@ -14780,7 +14780,7 @@
     "c477b4ca4e30": "Transacció de reclamació de recompensa revertida",
     "c4c52572fc84": "Informar vídeo",
     "c4c9efd11cb4": "{{value1}} / 30 segons verificats · Comparteix del creador ${{value2}}",
-    "c4e568f92ce6": "Vista en primera persona cap avall d'una arma a través del terreny generat proceduralment de *Claude of Duty*",
+    "c4e568f92ce6": "Vista en primera persona cap avall d'una arma a través del terreny generat proceduralment de *Riftoff*",
     "c50afe75aceb": "Màxim {{value1}} mini-jugadors permetuts",
     "c520795421e6": "No es va poder completar l'acció DEX",
     "c52709757760": "Dinamarca",
@@ -16491,7 +16491,7 @@
     "63f8013d7b5a": "Zona de combat",
     "c683270a539e": "EXTRACT / ESC",
     "2e09e3d50ce9": "NO S'HI POT DEPLOYAR",
-    "60b676c3ea06": "Claude de Servei",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "GENERATING COMBAT ZONE",
     "74b886bd1df4": "Generant zona de combat",
     "689b1ac5db50": "FAULT:",

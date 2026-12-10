@@ -122,8 +122,8 @@ export const zh_tw = {
     altCommandCentre: '指揮中心，創作者管理收入與交易的財務儀表板。',
     appsB1: '網頁版：',
     appsB2: 'Android：',
-    arcadeDesc: '遊戲廳是一整排在 Riftn 內以瀏覽器分頁執行的遊戲。不用安裝、不用購買、不用另開帳號：打開就能玩。目前推出六款——King\'s Gambit，一款具電影感的 3D 西洋棋遊戲，附線上 Elo 天梯；Claude of Duty，一款射擊遊戲，會在關卡載入時於你的裝置上即時生成所有模型、材質與音效；Jungle Trail，在程序生成的熱帶雨林中以第一人稱漫步；Street Slayer，專為 Riftn 打造的橫向捲軸清關格鬥遊戲；Chartopia，一個可以走進去的交易大廳，桌上螢幕顯示即時市場行情，並可透過 WebXR 進入 VR 模式；以及 God\'s Eye，一顆即時 3D 地球，你可以選擇把自己的大致位置放在 Riftn 社群之中。開發者可以提交自己的遊戲供審核。',
-    arcadeDesc2: '其中兩款還藏在外觀主題裡：把 App 設成戰爭（War）主題，就能從主題本身進入 Claude of Duty；叢林（Jungle）主題則藏著 Jungle Trail。King\'s Gambit 和 Street Slayer 設有排行榜，而且每款遊戲都有自己的分享卡片，所以無論你在哪裡貼出遊戲連結，都能正確顯示預覽。',
+    arcadeDesc: '遊戲廳是一整排在 Riftn 內以瀏覽器分頁執行的遊戲。不用安裝、不用購買、不用另開帳號：打開就能玩。目前推出六款——King\'s Gambit，一款具電影感的 3D 西洋棋遊戲，附線上 Elo 天梯；Riftoff，一款射擊遊戲，會在關卡載入時於你的裝置上即時生成所有模型、材質與音效；Jungle Trail，在程序生成的熱帶雨林中以第一人稱漫步；Street Slayer，專為 Riftn 打造的橫向捲軸清關格鬥遊戲；Chartopia，一個可以走進去的交易大廳，桌上螢幕顯示即時市場行情，並可透過 WebXR 進入 VR 模式；以及 God\'s Eye，一顆即時 3D 地球，你可以選擇把自己的大致位置放在 Riftn 社群之中。開發者可以提交自己的遊戲供審核。',
+    arcadeDesc2: '其中兩款還藏在外觀主題裡：把 App 設成戰爭（War）主題，就能從主題本身進入 Riftoff；叢林（Jungle）主題則藏著 Jungle Trail。King\'s Gambit 和 Street Slayer 設有排行榜，而且每款遊戲都有自己的分享卡片，所以無論你在哪裡貼出遊戲連結，都能正確顯示預覽。',
     articlesB3: '草稿：',
     articlesB3Desc: '把未完成的文章存成草稿——標題、內文和圖片一起保存——之後再回來繼續。',
     articlesTitle: '文章',
@@ -1386,7 +1386,7 @@ export const zh_tw = {
     liveStudioB8Desc: '直播的疊加層會在重播中播放，並依據直播本身的記錄重建。',
   },
   games: {
-    dutyTitle: 'Claude of Duty',
+    dutyTitle: 'Riftoff',
     releasedTitle: '已推出作品',
     tabFeatures: '特色',
     title: '游戏',
@@ -2552,7 +2552,7 @@ export const zh_tw = {
   faq: {
     a19: '你可以透過我們的官方管道聯繫我們：技術問題請寄信至 dev@riftn.com，或在 Twitter 和 Instagram 追蹤 @riftn_com，掌握最新消息並參與社群互動。',
     a2: 'Riftn 代幣在整個 Riftn 生態系中都有用途，包括取得遊戲與內容、全球交易、打賞創作者、在 NFT 市集購物、治理投票、質押賺取獎勵，以及維護網路安全。',
-    a7: '六款遊戲直接在 Riftn 內以瀏覽器分頁執行，無需安裝也無需購買：King\'s Gambit（附線上 Elo 天梯的 3D 西洋棋）、Claude of Duty（在你的裝置上自行生成所有美術的射擊遊戲）、Jungle Trail（程序生成的熱帶雨林漫步）、Street Slayer（專為 Riftn 打造的橫向捲軸清關格鬥遊戲）、Chartopia（可以走進去、也能在 VR 頭戴裝置中執行的交易大廳）以及 God\'s Eye（Riftn 社群的即時 3D 地球）。我們的旗艦 MMA 大逃殺遊戲 Last Chad Standing 正在開發中。',
+    a7: '六款遊戲直接在 Riftn 內以瀏覽器分頁執行，無需安裝也無需購買：King\'s Gambit（附線上 Elo 天梯的 3D 西洋棋）、Riftoff（在你的裝置上自行生成所有美術的射擊遊戲）、Jungle Trail（程序生成的熱帶雨林漫步）、Street Slayer（專為 Riftn 打造的橫向捲軸清關格鬥遊戲）、Chartopia（可以走進去、也能在 VR 頭戴裝置中執行的交易大廳）以及 God\'s Eye（Riftn 社群的即時 3D 地球）。我們的旗艦 MMA 大逃殺遊戲 Last Chad Standing 正在開發中。',
     commonQuestions: '常見問題',
     q1: '什麼是 Riftn？',
     q10: 'Riftn 上的廣告如何運作？',

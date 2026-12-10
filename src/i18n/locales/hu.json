@@ -12556,12 +12556,12 @@
         "intro": "Öt játék fut a Riftnon belül egy böngésző lapon – nincs mit telepíteni, nincs mit vásárolni.",
         "steps": {
           "1": "Nyissa meg a \"Játékterem\" lehetőséget az oldalsávban.",
-          "2": "Válasszon egy játékot: King's Gambit (3D sakk online Elo ranglistával), Claude of Duty (egy lövöldözős játék, amely betöltés közben generálja saját grafikáját), Jungle Trail (egy procedurális esőerdei séta), Street Slayer (egy Riftnra készült beat 'em up) vagy Chartopia (egy járható kereskedési emelet).",
+          "2": "Válasszon egy játékot: King's Gambit (3D sakk online Elo ranglistával), Riftoff (egy lövöldözős játék, amely betöltés közben generálja saját grafikáját), Jungle Trail (egy procedurális esőerdei séta), Street Slayer (egy Riftnra készült beat 'em up) vagy Chartopia (egy járható kereskedési emelet).",
           "3": "Játsszon a lapon. A King's Gambit és a Street Slayer ranglistákat vezet.",
           "4": "A Chartopia VR headsetben is fut WebXR-en keresztül."
         },
         "tips": {
-          "1": "Kettő el van rejtve a megjelenési témákban – állítsa az alkalmazást War-ra a Claude of Duty-hoz, vagy Jungle-ra a Jungle Trail-hez.",
+          "1": "Kettő el van rejtve a megjelenési témákban – állítsa az alkalmazást War-ra a Riftoff-hoz, vagy Jungle-ra a Jungle Trail-hez.",
           "2": "Minden játéknak megvan a saját megosztási kártyája, így egy link hozzá megfelelően kibontakozik, bárhol is tegye közzé."
         }
       },
@@ -14801,7 +14801,7 @@
     "c477b4ca4e30": "Bounty követelmény transzakció visszavonva",
     "c4c52572fc84": "Videó jelentése",
     "c4c9efd11cb4": "{{value1}} / 30 másodperc megerősítve · Készítő részvételi díj: ${{value2}}",
-    "c4e568f92ce6": "Első személyű nézet egy fegyveren keresztül a procedurálisan generált Claude of Duty terepen",
+    "c4e568f92ce6": "Első személyű nézet egy fegyveren keresztül a procedurálisan generált Riftoff terepen",
     "c50afe75aceb": "Legfeljebb {{value1}} mini-játékos engedélyezve",
     "c520795421e6": "Nem sikerült befejezni a DEX műveletet",
     "c52709757760": "Dánia",
@@ -16513,7 +16513,7 @@
     "63f8013d7b5a": "Kommunikációs zóna",
     "c683270a539e": "KIVONÁS / ÁLLÁSPONT",
     "2e09e3d50ce9": "NEM LEHET KÜLDÉS",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "KOMMUNIKÁCIÓS ZÓNÁKÉPZÉS",
     "74b886bd1df4": "Kommunikációs zóna készítése",
     "689b1ac5db50": "HIBA:",

@@ -12552,12 +12552,12 @@
         "intro": "Viisi peliä pyörii Riftnissa selainvälilehdessä – ei asennettavaa, ei ostettavaa.",
         "steps": {
           "1": "Avaa 'Peliareena' sivupalkista.",
-          "2": "Valitse peli: King's Gambit (3D-shakki online-Elo-listalla), Claude of Duty (ampuja, joka luo oman taiteensa latautuessaan), Jungle Trail (proseduraalinen sademetsäkävely), Street Slayer (Riftnille tehty beat 'em up) tai Chartopia (käveltävä kauppalattia).",
+          "2": "Valitse peli: King's Gambit (3D-shakki online-Elo-listalla), Riftoff (ampuja, joka luo oman taiteensa latautuessaan), Jungle Trail (proseduraalinen sademetsäkävely), Street Slayer (Riftnille tehty beat 'em up) tai Chartopia (käveltävä kauppalattia).",
           "3": "Pelaa välilehdellä. King's Gambit ja Street Slayer pitävät yllä tulostaulukoita.",
           "4": "Chartopia pyörii myös VR-lasien kautta WebXR:llä."
         },
         "tips": {
-          "1": "Kaksi niistä piiloutuu ulkoasuteemojen sisään – aseta sovellus War-teemaan Claude of Dutyä varten tai Jungle-teemaan Jungle Trailia varten.",
+          "1": "Kaksi niistä piiloutuu ulkoasuteemojen sisään – aseta sovellus War-teemaan Riftoffä varten tai Jungle-teemaan Jungle Trailia varten.",
           "2": "Jokaisella pelillä on oma jakokorttinsa, joten linkki yhteen niistä avautuu oikein missä tahansa julkaisetkin sen."
         }
       },
@@ -14799,7 +14799,7 @@
     "c477b4ca4e30": "Palkintovaatimuksen transaktio kumottiin",
     "c4c52572fc84": "Raportoi video",
     "c4c9efd11cb4": "{{value1}} / 30 sekuntia vahvistettu · Luojan osuus ${{value2}}",
-    "c4e568f92ce6": "Ensöön näkökulma aseen yli mennessä proceduraalisesti luodun maaston läpi *Claude of Duty* -pelissä",
+    "c4e568f92ce6": "Ensöön näkökulma aseen yli mennessä proceduraalisesti luodun maaston läpi *Riftoff* -pelissä",
     "c50afe75aceb": "Enintään {{value1}} mini-pelaajaa sallittu",
     "c520795421e6": "Ei voitu suorittaa DEX-toimintoa",
     "c52709757760": "Tanska",
@@ -16511,7 +16511,7 @@
     "63f8013d7b5a": "Taistelualue",
     "c683270a539e": "Pura / ESC",
     "2e09e3d50ce9": "EI VOIDA OTTAA KÄYTTÖÖN",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "KOMBATIIVI ZONE",
     "74b886bd1df4": "Taistelualueiden muodostaminen",
     "689b1ac5db50": "VIKA:",

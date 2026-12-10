@@ -12660,12 +12660,12 @@
         "intro": "Five Games Riftn-এর ভিতরে Browser Tab-এ চলে — Install করার কিছু নাই, Buy করার কিছু নাই।",
         "steps": {
           "1": "Sidebar-এ 'Arcade' Open করি।",
-          "2": "একটা Game Pick করি: King's Gambit (Online Elo Ladder সহ 3D Chess), Claude of Duty (Shooter যেটা Load হওয়ার সময় নিজের Art Generate করে), Jungle Trail (Procedural Rainforest Walk), Street Slayer (Riftn-এর জন্য বানানো Beat 'em up) অথবা Chartopia (Walkable Trading Floor)।",
+          "2": "একটা Game Pick করি: King's Gambit (Online Elo Ladder সহ 3D Chess), Riftoff (Shooter যেটা Load হওয়ার সময় নিজের Art Generate করে), Jungle Trail (Procedural Rainforest Walk), Street Slayer (Riftn-এর জন্য বানানো Beat 'em up) অথবা Chartopia (Walkable Trading Floor)।",
           "3": "Tab-এ Play করি। King's Gambit আর Street Slayer Leaderboards রাখে।",
           "4": "Chartopia WebXR দিয়ে VR Headset-এও চলে।"
         },
         "tips": {
-          "1": "Two of them Appearance Themes-এর ভিতরে লুকানো — Claude of Duty-র জন্য App-টাকে War সেট করি, অথবা Jungle Trail-এর জন্য Jungle।",
+          "1": "Two of them Appearance Themes-এর ভিতরে লুকানো — Riftoff-র জন্য App-টাকে War সেট করি, অথবা Jungle Trail-এর জন্য Jungle।",
           "2": "Every Game-এর নিজের Share Card আছে, তাই সেটার Link যেখানেই Post করি না কেন Properly Unfurl হয়।"
         }
       },
@@ -14904,7 +14904,7 @@
     "c477b4ca4e30": "বাউন্টি ক্লেয়াম ট্রান্সকেশন রিভার্টেড",
     "c4c52572fc84": "রিপোর্ট ভিডিও",
     "c4c9efd11cb4": "{{value1}} / 30 সেকেন্ড ভেরিফাইড · ক্রিয়েটর শেয়ার ${{value2}}",
-    "c4e568f92ce6": "প্রথম ব্যক্তির দৃষ্টিভঙ্গি একটি অস্ত্র নিচের দিকে ক্লোড অফ ডিউটির প্রোসেডুরালি জেনারেট করা ভূমির মধ্য দিয়ে",
+    "c4e568f92ce6": "প্রথম ব্যক্তির দৃষ্টিভঙ্গি একটি অস্ত্র নিচের দিকে Riftoffর প্রোসেডুরালি জেনারেট করা ভূমির মধ্য দিয়ে",
     "c50afe75aceb": "সর্বাধিক {{value1}} মিনি-খেলোয়াড় অনুমোদিত",
     "c520795421e6": "ডিএক্স অ্যাকশন সম্পূর্ণ করা সম্ভব হচ্ছে না",
     "c52709757760": "ডেনমার্ক",
@@ -16432,7 +16432,7 @@
     "63f8013d7b5a": "যুদ্ধ ক্ষেত্র",
     "c683270a539e": "আঁকা করুন / বাদ দিন",
     "2e09e3d50ce9": "চলতে পারবে না",
-    "60b676c3ea06": "ক্লোড অফ ডিউটি",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "যুদ্ধক্ষেত্র তৈরি করা",
     "74b886bd1df4": "যুদ্ধ ক্ষেত্র",
     "689b1ac5db50": "ফল্ট:",

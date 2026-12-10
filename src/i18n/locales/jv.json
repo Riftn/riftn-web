@@ -12553,12 +12553,12 @@
         "intro": "Lima game mlaku ing Riftn ing tab browser — ora ana sing kudu diinstal, ora ana sing kudu dituku.",
         "steps": {
           "1": "Buka 'Arkade' ing sidebar.",
-          "2": "Pilih game: King's Gambit (catur 3D kanthi tangga Elo online), Claude of Duty (shooter sing ngasilake seni dhewe nalika dimuat), Jungle Trail (mlaku-mlaku ing alas udan prosedural), Street Slayer (beat 'em up sing digawe kanggo Riftn) utawa Chartopia (lantai dagang sing bisa dilakoni).",
+          "2": "Pilih game: King's Gambit (catur 3D kanthi tangga Elo online), Riftoff (shooter sing ngasilake seni dhewe nalika dimuat), Jungle Trail (mlaku-mlaku ing alas udan prosedural), Street Slayer (beat 'em up sing digawe kanggo Riftn) utawa Chartopia (lantai dagang sing bisa dilakoni).",
           "3": "Main ing tab. King's Gambit lan Street Slayer nyimpen papan pimpinan.",
           "4": "Chartopia uga mlaku ing headset VR liwat WebXR."
         },
         "tips": {
-          "1": "Rong wong ndhelik ing tema tampilan — atur app dadi War kanggo Claude of Duty, utawa Jungle kanggo Jungle Trail.",
+          "1": "Rong wong ndhelik ing tema tampilan — atur app dadi War kanggo Riftoff, utawa Jungle kanggo Jungle Trail.",
           "2": "Saben game duwe kertu share dhewe, supaya link menyang siji unfurls kanthi bener ing ngendi wae sampeyan posting."
         }
       },
@@ -14796,7 +14796,7 @@
     "c477b4ca4e30": "Transaksi claim bounty gagal",
     "c4c52572fc84": "Laporkan video",
     "c4c9efd11cb4": "{{value1}} / 30 detik terverifikasi · Creator share ${{value2}}",
-    "c4e568f92ce6": "Pandangan first-person ke bawah senjata di atas medan yang dihasilin secara procedural dari *Claude of Duty*",
+    "c4e568f92ce6": "Pandangan first-person ke bawah senjata di atas medan yang dihasilin secara procedural dari *Riftoff*",
     "c50afe75aceb": "Maksimum {{value1}} mini-player yang diizinkan",
     "c520795421e6": "Gak bisa selesaikan aksi DEX",
     "c52709757760": "Dhènemarken",
@@ -16479,7 +16479,7 @@
     "63f8013d7b5a": "Gawé ngendhok",
     "c683270a539e": "EXTRAKT / ESC",
     "2e09e3d50ce9": "Gak bisa ngembel",
-    "60b676c3ea06": "Kawula Sumping",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "NGHASILAKE ZONA TEMPUR",
     "74b886bd1df4": "Kanggo ngembok ngarso laga ngarso",
     "689b1ac5db50": "FAULT:",

@@ -12542,7 +12542,7 @@
         "intro": "5 ເກມແລ່ນພາຍໃນ Riftn ໃນແທັບ browser — ບໍ່ມີຫຍັງທີ່ຈະຕິດຕັ້ງ, ບໍ່ມີຫຍັງທີ່ຈະຊື້.",
         "steps": {
           "1": "ເປີດ 'Arcade' ໃນແຖບຂ້າງ.",
-          "2": "ເລືອກເກມ: King's Gambit (3D chess with an online Elo ladder), Claude of Duty (shooter ທີ່ສ້າງສິລະປະຂອງຕົນເອງໃນຂະນະທີ່ມັນໂຫຼດ), Jungle Trail (ການຍ່າງປ່າຝົນຂັ້ນຕອນ), Street Slayer (a beat 'em up made for Riftn) ຫຼື Chartopia (ຊັ້ນການຄ້າທີ່ສາມາດຍ່າງໄດ້).",
+          "2": "ເລືອກເກມ: King's Gambit (3D chess with an online Elo ladder), Riftoff (shooter ທີ່ສ້າງສິລະປະຂອງຕົນເອງໃນຂະນະທີ່ມັນໂຫຼດ), Jungle Trail (ການຍ່າງປ່າຝົນຂັ້ນຕອນ), Street Slayer (a beat 'em up made for Riftn) ຫຼື Chartopia (ຊັ້ນການຄ້າທີ່ສາມາດຍ່າງໄດ້).",
           "3": "ຫຼິ້ນໃນ Tab. King's Gambit ແລະ Street Slayer ຮັກສາຜູ້ ນໍາ.",
           "4": "Chartopia ຍັງແລ່ນຢູ່ໃນຫູຟັງ VR ຜ່ານ WebXR."
         },
@@ -16442,7 +16442,7 @@
     "63f8013d7b5a": "ເຂດສູ້ຮົບ",
     "c683270a539e": "ສານສະກັດຈາກ / ESC",
     "2e09e3d50ce9": "ບໍ່ສາມາດຈັດຕັ້ງປະຕິບັດໄດ້",
-    "60b676c3ea06": "Claude ຂອງຫນ້າທີ່",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "ການສ້າງເຂດສູ້ຮົບ",
     "74b886bd1df4": "ການສ້າງເຂດສູ້ຮົບ",
     "689b1ac5db50": "ຂໍ້ຜິດພາດ:",

@@ -12531,12 +12531,12 @@
         "intro": "Cinci jocuri rulează în Riftn într-o filă de browser — nimic de instalat, nimic de cumpărat.",
         "steps": {
           "1": "Deschide 'Arcade' în bara laterală.",
-          "2": "Alege un joc: King's Gambit (șah 3D cu o scară Elo online), Claude of Duty (un shooter care își generează propria artă pe măsură ce se încarcă), Jungle Trail (o plimbare procedurală prin junglă), Street Slayer (un beat 'em up creat pentru Riftn) sau Chartopia (un etaj de tranzacționare parcurs).",
+          "2": "Alege un joc: King's Gambit (șah 3D cu o scară Elo online), Riftoff (un shooter care își generează propria artă pe măsură ce se încarcă), Jungle Trail (o plimbare procedurală prin junglă), Street Slayer (un beat 'em up creat pentru Riftn) sau Chartopia (un etaj de tranzacționare parcurs).",
           "3": "Joacă în filă. King's Gambit și Street Slayer păstrează clasamente.",
           "4": "Chartopia rulează și într-un set VR prin WebXR."
         },
         "tips": {
-          "1": "Două dintre ele se ascund în temele de aspect — setează aplicația la War pentru Claude of Duty sau Jungle pentru Jungle Trail.",
+          "1": "Două dintre ele se ascund în temele de aspect — setează aplicația la War pentru Riftoff sau Jungle pentru Jungle Trail.",
           "2": "Fiecare joc are propriul card de partajare, astfel încât un link către unul se desfășoară corect oriunde îl postezi."
         }
       },
@@ -14774,7 +14774,7 @@
     "c477b4ca4e30": "Tranzacția de reclamare a premiu a fost retrasă",
     "c4c52572fc84": "Raportați un video",
     "c4c9efd11cb4": "{{value1}} / 30 de secunde verificate · Partajarea creatorului ${{value2}}",
-    "c4e568f92ce6": "Vedere de primă persoană în josul unui armament pe terenul procedural de gen Claude of Duty",
+    "c4e568f92ce6": "Vedere de primă persoană în josul unui armament pe terenul procedural de gen Riftoff",
     "c50afe75aceb": "Sunt permise mini-jucătoare maxime {{value1}}",
     "c520795421e6": "Nu s-a putut finaliza acțiunea DEX",
     "c52709757760": "Danemarca",
@@ -16485,7 +16485,7 @@
     "63f8013d7b5a": "Zonă de luptă",
     "c683270a539e": "Extras / ESC",
     "2e09e3d50ce9": "IMPOSIBIL DE IMPLEMENTAT",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "ZONĂ DE COMBAT GENERAT",
     "74b886bd1df4": "Generarea zonei de luptă",
     "689b1ac5db50": "DEFECȚIUNE:",

@@ -1445,7 +1445,7 @@ const MARKETING_PAGES = {
 <li><a href="${APP_URL}/arcade/faultline">Faultline</a>, a falling-crystal puzzle with a custom grid.</li>
 <li><a href="${APP_URL}/arcade/gods-eye">God's Eye</a>, a live spatial-intelligence globe where you can find the Riftn community across a 3D Earth.</li>
 <li><a href="${APP_URL}/arcade/kings-gambit">King's Gambit</a>, cinematic 3D chess with three rigged civilisations, four battlegrounds and three engine strengths.</li>
-<li><a href="${APP_URL}/arcade/claude-of-duty">Claude of Duty</a>, a first-person shooter that generates every mesh, texture and sound on your machine as it loads.</li>
+<li><a href="${APP_URL}/arcade/claude-of-duty">Riftoff</a>, a first-person shooter that generates every mesh, texture and sound on your machine as it loads.</li>
 <li><a href="${APP_URL}/arcade/jungle-trail">Jungle Trail</a>, a walk through a procedurally generated rainforest, with no score and no timer.</li>
 <li><a href="${APP_URL}/arcade/street-slayer">Street Slayer</a>, a side-scrolling beat 'em up down a neon-lit street, built for Riftn rather than found.</li>
 <li><a href="${APP_URL}/arcade/trenchstar">Chartopia</a>, a trading floor you can walk, built out of forty live market screens.</li>
@@ -1488,9 +1488,9 @@ const MARKETING_PAGES = {
 <p><a href="${APP_URL}/arcade/kings-gambit">Play King's Gambit</a> or <a href="${APP_URL}/arcade">see the whole arcade</a>.</p>`,
   },
   'arcade/claude-of-duty': {
-    title: 'Claude of Duty | Riftn Arcade',
-    description: 'Play Claude of Duty on Riftn, a browser first-person shooter that ships no art at all and generates every mesh, texture and sound on your machine. Free, no install.',
-    heading: 'Claude of Duty: A Browser FPS With No Assets',
+    title: 'Riftoff | Riftn Arcade',
+    description: 'Play Riftoff on Riftn, a browser first-person shooter that ships no art at all and generates every mesh, texture and sound on your machine. Free, no install.',
+    heading: 'Riftoff: A Browser FPS With No Assets',
     ...arcadeGameLd('/arcade/claude-of-duty.webp'),
     bodyHtml: `<p>A first-person shooter that ships no art at all: every mesh, texture and sound is generated in JavaScript on your machine while the level loads.</p>
 <p>It is also hidden inside the War theme, where an arrow key offers to deploy you.</p>
@@ -1502,7 +1502,7 @@ const MARKETING_PAGES = {
 <li>1, 2 or Tab swap weapons. T is the flashlight. Escape pauses.</li>
 <li>On a phone, move with the on-screen stick and drag to look around.</li>
 </ul>
-<p><a href="${APP_URL}/arcade/claude-of-duty">Play Claude of Duty</a> or <a href="${APP_URL}/arcade">see the whole arcade</a>.</p>`,
+<p><a href="${APP_URL}/arcade/claude-of-duty">Play Riftoff</a> or <a href="${APP_URL}/arcade">see the whole arcade</a>.</p>`,
   },
   'arcade/jungle-trail': {
     title: 'Jungle Trail | Riftn Arcade',

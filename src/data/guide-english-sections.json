@@ -337,12 +337,12 @@
     "intro": "Five games run inside Riftn in a browser tab — nothing to install, nothing to buy.",
     "steps": {
       "1": "Open 'Arcade' in the sidebar.",
-      "2": "Pick a game: King's Gambit (3D chess with an online Elo ladder), Claude of Duty (a shooter that generates its own art as it loads), Jungle Trail (a procedural rainforest walk), Street Slayer (a beat 'em up made for Riftn) or Chartopia (a walkable trading floor).",
+      "2": "Pick a game: King's Gambit (3D chess with an online Elo ladder), Riftoff (a shooter that generates its own art as it loads), Jungle Trail (a procedural rainforest walk), Street Slayer (a beat 'em up made for Riftn) or Chartopia (a walkable trading floor).",
       "3": "Play in the tab. King's Gambit and Street Slayer keep leaderboards.",
       "4": "Chartopia also runs in a VR headset through WebXR."
     },
     "tips": {
-      "1": "Two of them hide inside the appearance themes — set the app to War for Claude of Duty, or Jungle for Jungle Trail.",
+      "1": "Two of them hide inside the appearance themes — set the app to War for Riftoff, or Jungle for Jungle Trail.",
       "2": "Every game has its own share card, so a link to one unfurls properly wherever you post it."
     }
   },

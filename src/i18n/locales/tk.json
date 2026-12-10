@@ -12539,12 +12539,12 @@
         "intro": "Riftn-yň içinde brauzer penjiresinde bäş oýun işleýär — hiç zat ýüklemeli, hiç zat satyn almaly däl.",
         "steps": {
           "1": "Gabyň içindäki 'Arkada' düwmesine basyň.",
-          "2": "Oýun saýlaň: King's Gambit (online Elo basgançagy bilen 3D şahmat), Claude of Duty (ýüklenende öz suratyny döredýän atyjy), Jungle Trail (prosedura ýagmyr tokaýynda gezelenç), Street Slayer (Riftn üçin döredilen uruş oýny) ýa-da Chartopia (gezip bolýan söwda meýdançasy).",
+          "2": "Oýun saýlaň: King's Gambit (online Elo basgançagy bilen 3D şahmat), Riftoff (ýüklenende öz suratyny döredýän atyjy), Jungle Trail (prosedura ýagmyr tokaýynda gezelenç), Street Slayer (Riftn üçin döredilen uruş oýny) ýa-da Chartopia (gezip bolýan söwda meýdançasy).",
           "3": "Penjirde oýnaň. King's Gambit we Street Slayer lider tablisalaryny saklaýar.",
           "4": "Chartopia WebXR arkaly VR başlygynda hem işleýär."
         },
         "tips": {
-          "1": "Olaryň ikisi görünýiş temalarynyň içinde gizlenýär — Claude of Duty üçin War ýa-da Jungle Trail üçin Jungle ýaly programmany sazlaň.",
+          "1": "Olaryň ikisi görünýiş temalarynyň içinde gizlenýär — Riftoff üçin War ýa-da Jungle Trail üçin Jungle ýaly programmany sazlaň.",
           "2": "Her oýnuň öz paýlaşma kartasy bar, şonuň üçin birine baglanyşyk, ony nirede ýazsaňyz hem dogry açylýar."
         }
       },
@@ -14776,7 +14776,7 @@
     "c477b4ca4e30": "Bounty talap transaksiýasy yzyna gaýtaryldy",
     "c4c52572fc84": "Wideony şikaýat et",
     "c4c9efd11cb4": "{{value1}} / 30 sekunt tassyklanan · Döredijiniň paýy ${{value2}}",
-    "c4e568f92ce6": "Claude of Duty-niň prosedural generirlenen landşaftynyň üstünden ýaragyň birinji şahs görnüşi",
+    "c4e568f92ce6": "Riftoff-niň prosedural generirlenen landşaftynyň üstünden ýaragyň birinji şahs görnüşi",
     "c50afe75aceb": "Iň köp {{value1}} mini-oýunçy rugsat berilýär",
     "c520795421e6": "DEX amaly tamamlanyp bilmedi",
     "c52709757760": "Daniýa",
@@ -16486,7 +16486,7 @@
     "63f8013d7b5a": "Sowuş zolagy",
     "c683270a539e": "ÇYKARYŇ / ESC",
     "2e09e3d50ce9": "IBERIP BOLMAÝAR",
-    "60b676c3ea06": "Claude of Duty iňlisçe",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "SOWUŞ ZOLAGY DÖREDILÝÄR",
     "74b886bd1df4": "Sowuş zolagy döredilýär",
     "689b1ac5db50": "ÝALŇYŞLYK:",

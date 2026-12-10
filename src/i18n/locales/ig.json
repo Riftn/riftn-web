@@ -12552,12 +12552,12 @@
         "intro": "Egwu ise na-agba n'ime Riftn na taabụ ihe nchọgharị - enweghị ihe a ga-etinye, enweghị ihe a ga-azụta.",
         "steps": {
           "1": "Mepee 'Arcade' na akụkụ akụkụ.",
-          "2": "Họrọ egwuregwu: King's Gambit (3D chess na Elo ladderị n'ịntanetị), Claude of Duty (onye na-agba ụgbọ mmiri nke na-emepụta nka nke ya ka ọ na-ebufe), Jungle Trail (njem rainforest procedural), Street Slayer (onye na-eti ihe nke emere maka Riftn) ma ọ bụ Chartopia (ala ahịa nwere ike ịga).",
+          "2": "Họrọ egwuregwu: King's Gambit (3D chess na Elo ladderị n'ịntanetị), Riftoff (onye na-agba ụgbọ mmiri nke na-emepụta nka nke ya ka ọ na-ebufe), Jungle Trail (njem rainforest procedural), Street Slayer (onye na-eti ihe nke emere maka Riftn) ma ọ bụ Chartopia (ala ahịa nwere ike ịga).",
           "3": "Kpọọ egwu na taabụ. King's Gambit na Street Slayer na-edobe tebụl ndu.",
           "4": "Chartopia na-agbakwa n'ime okpu VR site na WebXR."
         },
         "tips": {
-          "1": "Abụọ n'ime ha zoro n'ime isiokwu ọdịdị - tọọ ngwa ahụ ka ọ bụrụ Agha maka Claude of Duty, ma ọ bụ Jungle maka Jungle Trail.",
+          "1": "Abụọ n'ime ha zoro n'ime isiokwu ọdịdị - tọọ ngwa ahụ ka ọ bụrụ Agha maka Riftoff, ma ọ bụ Jungle maka Jungle Trail.",
           "2": "Egwuregwu ọ bụla nwere kaadị òkè nke ya, yabụ njikọ na otu na-apụta nke ọma ebe ọ bụla ị biputere ya."
         }
       },
@@ -16506,7 +16506,7 @@
     "63f8013d7b5a": "Combat zone",
     "c683270a539e": "EXTRACT / ESC",
     "2e09e3d50ce9": "CANNOT DEPLOY",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "GENERATING COMBAT ZONE",
     "74b886bd1df4": "Generating combat zone",
     "689b1ac5db50": "FAULT:",

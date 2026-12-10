@@ -12567,12 +12567,12 @@
         "intro": "Cinco jogos rodam dentro do Riftn em uma aba do navegador — nada para instalar, nada para comprar.",
         "steps": {
           "1": "Abra 'Arcade' na barra lateral.",
-          "2": "Escolha um jogo: King's Gambit (xadrez 3D com uma escada Elo online), Claude of Duty (um jogo de tiro que gera sua própria arte enquanto carrega), Jungle Trail (uma caminhada procedural pela floresta tropical), Street Slayer (um beat 'em up feito para Riftn) ou Chartopia (um pregão navegável).",
+          "2": "Escolha um jogo: King's Gambit (xadrez 3D com uma escada Elo online), Riftoff (um jogo de tiro que gera sua própria arte enquanto carrega), Jungle Trail (uma caminhada procedural pela floresta tropical), Street Slayer (um beat 'em up feito para Riftn) ou Chartopia (um pregão navegável).",
           "3": "Jogue na aba. King's Gambit e Street Slayer mantêm placares.",
           "4": "Chartopia também roda em um headset VR através de WebXR."
         },
         "tips": {
-          "1": "Dois deles se escondem nos temas de aparência — defina o aplicativo para War para Claude of Duty, ou Jungle para Jungle Trail.",
+          "1": "Dois deles se escondem nos temas de aparência — defina o aplicativo para War para Riftoff, ou Jungle para Jungle Trail.",
           "2": "Cada jogo tem seu próprio card de compartilhamento, para que um link para um se desdobre corretamente onde quer que você o poste."
         }
       },
@@ -14850,7 +14850,7 @@
     "c477b4ca4e30": "Transação de reivindicação de recompensa revertida",
     "c4c52572fc84": "Denunciar vídeo",
     "c4c9efd11cb4": "{{value1}} / 30 segundos verificado · Partilha do criador ${{value2}}",
-    "c4e568f92ce6": "Visão em primeira pessoa de uma arma através do terreno processualmente gerado de Claude of Duty",
+    "c4e568f92ce6": "Visão em primeira pessoa de uma arma através do terreno processualmente gerado de Riftoff",
     "c50afe75aceb": "Máximo de {{value1}} mini-jogadores permitidos",
     "c520795421e6": "Não foi possível concluir a ação de DES",
     "c52709757760": "Dinamarca",
@@ -16562,7 +16562,7 @@
     "63f8013d7b5a": "Zona de combate",
     "c683270a539e": "EXTRAIR / ESC",
     "2e09e3d50ce9": "NÃO É POSSÍVEL DEPLOYAR",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "GERANDO ZONA DE COMBATE",
     "74b886bd1df4": "Gerando zona de combate",
     "689b1ac5db50": "FALHA:",

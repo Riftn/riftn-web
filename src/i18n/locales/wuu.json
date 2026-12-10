@@ -12542,12 +12542,12 @@
         "intro": "五个游戏在 Riftn 的浏览器标签页里运行——无需安装，无需购买。",
         "steps": {
           "1": "在侧边栏打开“游戏厅”。",
-          "2": "选择一个游戏：King's Gambit（3D 国际象棋，有在线 Elo 排行榜）、Claude of Duty（一个在加载时生成自己艺术的射击游戏）、Jungle Trail（一个程序生成的雨林漫步游戏）、Street Slayer（一个为 Riftn 定制的格斗游戏）或 Chartopia（一个可步行的交易大厅）。",
+          "2": "选择一个游戏：King's Gambit（3D 国际象棋，有在线 Elo 排行榜）、Riftoff（一个在加载时生成自己艺术的射击游戏）、Jungle Trail（一个程序生成的雨林漫步游戏）、Street Slayer（一个为 Riftn 定制的格斗游戏）或 Chartopia（一个可步行的交易大厅）。",
           "3": "在标签页里玩。King's Gambit 和 Street Slayer 保留排行榜。",
           "4": "Chartopia 也通过 WebXR 在 VR 头显中运行。"
         },
         "tips": {
-          "1": "其中两个隐藏在外观主题里——将应用设置为 War 可以玩 Claude of Duty，或设置为 Jungle 可以玩 Jungle Trail。",
+          "1": "其中两个隐藏在外观主题里——将应用设置为 War 可以玩 Riftoff，或设置为 Jungle 可以玩 Jungle Trail。",
           "2": "每个游戏都有自己的分享卡片，所以指向一个游戏的链接无论在哪里发布都会正确展开。"
         }
       },
@@ -14777,7 +14777,7 @@
     "c477b4ca4e30": "獎金索取交易被撤銷",
     "c4c52572fc84": "報告視頻",
     "c4c9efd11cb4": "{{value1}} / 30 秒已驗證 · 創作者分享 ${{value2}}",
-    "c4e568f92ce6": "第一人稱視角下望著一把武器，穿過 Claude of Duty 的程序生成地形",
+    "c4e568f92ce6": "第一人稱視角下望著一把武器，穿過 Riftoff 的程序生成地形",
     "c50afe75aceb": "最大 {{value1}} mini-玩家允許",
     "c520795421e6": "無法完成 DEX 行動",
     "c52709757760": "丹麥",
@@ -16390,7 +16390,7 @@
     "63f8013d7b5a": "戰鬥區",
     "c683270a539e": "抽取 / ESC",
     "2e09e3d50ce9": "無法部署",
-    "60b676c3ea06": "克劳德的使命",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "生成戰鬥區",
     "74b886bd1df4": "生成戰鬥區",
     "689b1ac5db50": "錯誤：",

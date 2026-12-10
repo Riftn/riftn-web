@@ -14249,12 +14249,12 @@
         "intro": "Cinq jeux s'exécutent dans Riftn dans un onglet de navigateur — rien à installer, rien à acheter.",
         "steps": {
           "1": "Ouvrez 'Arcade' dans la barre latérale.",
-          "2": "Choisissez un jeu : King's Gambit (échecs 3D avec un classement Elo en ligne), Claude of Duty (un jeu de tir qui génère son propre art lors du chargement), Jungle Trail (une promenade procédurale dans la jungle), Street Slayer (un beat 'em up créé pour Riftn) ou Chartopia (un marché boursier navigable).",
+          "2": "Choisissez un jeu : King's Gambit (échecs 3D avec un classement Elo en ligne), Riftoff (un jeu de tir qui génère son propre art lors du chargement), Jungle Trail (une promenade procédurale dans la jungle), Street Slayer (un beat 'em up créé pour Riftn) ou Chartopia (un marché boursier navigable).",
           "3": "Jouez dans l'onglet. King's Gambit et Street Slayer conservent des classements.",
           "4": "Chartopia s'exécute également dans un casque VR via WebXR."
         },
         "tips": {
-          "1": "Deux d'entre eux se cachent dans les thèmes d'apparence — réglez l'application sur War pour Claude of Duty, ou Jungle pour Jungle Trail.",
+          "1": "Deux d'entre eux se cachent dans les thèmes d'apparence — réglez l'application sur War pour Riftoff, ou Jungle pour Jungle Trail.",
           "2": "Chaque jeu a sa propre carte de partage, de sorte qu'un lien vers l'un d'eux se déplie correctement où que vous le postiez."
         }
       },
@@ -16639,7 +16639,7 @@
     "c477b4ca4e30": "Transaction de réclamation de récompense annulée",
     "c4c52572fc84": "Signaler la vidéo",
     "c4c9efd11cb4": "{{value1}} / 30 secondes vérifiées · Partage du créateur ${{value2}}",
-    "c4e568f92ce6": "Vue à la première personne en bas d’une arme à travers le terrain généré de manière procédurale de *Claude of Duty*",
+    "c4e568f92ce6": "Vue à la première personne en bas d’une arme à travers le terrain généré de manière procédurale de *Riftoff*",
     "c50afe75aceb": "{{value1}} mini-joueurs maximum autorisés",
     "c520795421e6": "Impossible de terminer l'action DEX",
     "c52709757760": "Danemark",
@@ -18356,7 +18356,7 @@
     "63f8013d7b5a": "Zone de combat",
     "c683270a539e": "EXTRACT / EXTRACTION",
     "2e09e3d50ce9": "IMPOSSIBLE DE DÉPLOYER",
-    "60b676c3ea06": "Claude du Devoir",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "GÉNÉRATION DE LA ZONE DE COMBAT",
     "74b886bd1df4": "Génération de la zone de combat",
     "689b1ac5db50": "ERREUR : ",

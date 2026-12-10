@@ -3455,18 +3455,18 @@ export const newPostsMetadata: BlogPost[] = [
   {
     "id": "claude-of-duty-how-to-play",
     "slug": "claude-of-duty-how-to-play",
-    "title": "Claude of Duty: How to Play the Browser Shooter (Controls, Tips, FAQ)",
-    "excerpt": "Claude of Duty is a free first-person shooter that runs in your browser and builds every model, texture and sound on your own machine. Here are the controls, the settings that matter and how to get it running smoothly.",
+    "title": "Riftoff: How to Play the Browser Shooter (Controls, Tips, FAQ)",
+    "excerpt": "Riftoff is a free first-person shooter that runs in your browser and builds every model, texture and sound on your own machine. Here are the controls, the settings that matter and how to get it running smoothly.",
     "content": "",
     "bannerImage": "/media/claude-of-duty-how-to-play-banner-r2.jpg",
-    "bannerImageAlt": "Claude of Duty: how to play the free browser shooter, with controls and tips",
+    "bannerImageAlt": "Riftoff: how to play the free browser shooter, with controls and tips",
     "author": {
       "name": "Mal Jan"
     },
     "publishedAt": "2026-11-24T19:00:00.000Z",
     "updatedAt": "2026-11-24T19:00:00.000Z",
     "tags": [
-      "Claude of Duty",
+      "Riftoff",
       "Browser Games",
       "FPS",
       "Riftn Arcade",
@@ -3475,8 +3475,8 @@ export const newPostsMetadata: BlogPost[] = [
     "readingTime": 4,
     "featured": false,
     "status": "published",
-    "seoTitle": "Claude of Duty: How to Play, Controls and Tips (Free Browser FPS)",
-    "seoDescription": "How to play Claude of Duty, the free browser shooter: every control, the settings that matter, tips to win fights and why the first load takes a minute."
+    "seoTitle": "Riftoff: How to Play, Controls and Tips (Free Browser FPS)",
+    "seoDescription": "How to play Riftoff, the free browser shooter: every control, the settings that matter, tips to win fights and why the first load takes a minute."
   },
   {
     "id": "how-does-a-token-get-listed-on-an-exchange-2026",

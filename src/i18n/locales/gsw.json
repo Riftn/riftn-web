@@ -12572,12 +12572,12 @@
         "intro": "Füf Spiel laufed i de Riftn i aim Browser-Tab – nüt zum installiere, nüt zum choufe.",
         "steps": {
           "1": "Öffne 'Arcade' i de Sytelischte.",
-          "2": "Wähle aim Spiel: King's Gambit (3D-Schach mit aim Online-Elo-Ladder), Claude of Duty (aim Shooter, wo sich eigeti Art generiert, während er lade), Jungle Trail (aim prozedurale Regenwald-Spaziergang), Street Slayer (aim Beat 'em up für Riftn gmacht) oder Chartopia (aim begehbari Handelsplatz).",
+          "2": "Wähle aim Spiel: King's Gambit (3D-Schach mit aim Online-Elo-Ladder), Riftoff (aim Shooter, wo sich eigeti Art generiert, während er lade), Jungle Trail (aim prozedurale Regenwald-Spaziergang), Street Slayer (aim Beat 'em up für Riftn gmacht) oder Chartopia (aim begehbari Handelsplatz).",
           "3": "Im Tab spiele. King's Gambit und Street Slayer halte Rangliste.",
           "4": "Chartopia läuft au i aim VR-Headset über WebXR."
         },
         "tips": {
-          "1": "Zwei devo verstecked sich i de Appearance-Themes – stell d'App uf War für Claude of Duty, oder Jungle für Jungle Trail.",
+          "1": "Zwei devo verstecked sich i de Appearance-Themes – stell d'App uf War für Riftoff, oder Jungle für Jungle Trail.",
           "2": "Jedes Spiel het sini eigeti Share-Card, so dass aim Link zu aim richtig entfaltet, wo du ihn au postisch."
         }
       },
@@ -14818,7 +14818,7 @@
     "c477b4ca4e30": "Bounty-Claim-Transaktion isch abbroche worde",
     "c4c52572fc84": "Video mälde",
     "c4c9efd11cb4": "{{value1}} / 30 Sekunde verifiziert · Creator-Aateil ${{value2}}",
-    "c4e568f92ce6": "Ego-Perspektive über e Waffe gseh, wie sie über s prozedural generierte Gländ vo Claude of Duty luegt",
+    "c4e568f92ce6": "Ego-Perspektive über e Waffe gseh, wie sie über s prozedural generierte Gländ vo Riftoff luegt",
     "c50afe75aceb": "Maximal {{value1}} Minispieler erlaubt",
     "c520795421e6": "Kann die DEX-Aktion net vollendet gsi gsi.",
     "c52709757760": "Denemark",
@@ -16518,7 +16518,7 @@
     "63f8013d7b5a": "Kampfzone",
     "c683270a539e": "EXTRACT / ESC",
     "2e09e3d50ce9": "KANN NICHT DEPLOYE",
-    "60b676c3ea06": "Claude von der Pflicht",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "GENERIERE KAMPFZONE",
     "74b886bd1df4": "Generiert Kampfzone",
     "689b1ac5db50": "FAULT:",

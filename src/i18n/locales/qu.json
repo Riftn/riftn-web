@@ -12573,12 +12573,12 @@
         "intro": "Pichqa pukllaykuna Riftnpi llamk'anku browser tabpi — mana imapas instalasqa, mana imapas rantisqa.",
         "steps": {
           "1": "\"Arcade\"ninpi qhawariy.",
-          "2": "Huk pukllayta akllay: King's Gambit (3D ajedrez online Elo ladderwan), Claude of Duty (huk tirador paypa artinta ruwan chayta qallariptin), Jungle Trail (huk procedimiental selva puriy), Street Slayer (huk beat 'em up Riftnpaq ruwasqa) icha Chartopia (huk puriy atiq trading floor).",
+          "2": "Huk pukllayta akllay: King's Gambit (3D ajedrez online Elo ladderwan), Riftoff (huk tirador paypa artinta ruwan chayta qallariptin), Jungle Trail (huk procedimiental selva puriy), Street Slayer (huk beat 'em up Riftnpaq ruwasqa) icha Chartopia (huk puriy atiq trading floor).",
           "3": "Tabpi pukllay. King's Gambit chaymanta Street Slayerqa leaderboardsninpi llamk'anku.",
           "4": "Chartopiaqa VR headsetpi llamk'an WebXRwanpas."
         },
         "tips": {
-          "1": "Iskayninqa paykuna kawsayniyuq kachkanku chaymanta apariencia themesninpi — appta Warpaq Claude of Duty, icha Junglepaq Jungle Trail niqta churay.",
+          "1": "Iskayninqa paykuna kawsayniyuq kachkanku chaymanta apariencia themesninpi — appta Warpaq Riftoff, icha Junglepaq Jungle Trail niqta churay.",
           "2": "Sapa pukllayqa paypa huk share cardninwan, chayraykuna huk linkqa chayta qhawachkan maypi publicasqayki chaypi."
         }
       },
@@ -14813,7 +14813,7 @@
     "c477b4ca4e30": "Bounty claim transaction kutirichisqa",
     "c4c52572fc84": "Video willay",
     "c4c9efd11cb4": "{{value1}} / 30 segundos verificasqa · Creator share ${{value2}}",
-    "c4e568f92ce6": "Ñawpaq kaq runa hina qhawariy huk armawan Claude of Duty-pa procedurally generated allpanta",
+    "c4e568f92ce6": "Ñawpaq kaq runa hina qhawariy huk armawan Riftoff-pa procedurally generated allpanta",
     "c50afe75aceb": "Aswan achka {{value1}} mini-jugadores saqisqa",
     "c520795421e6": "DEX llamk'ayta manam hunt'ayta atikurqanchu",
     "c52709757760": "Dinamarca",
@@ -16525,7 +16525,7 @@
     "63f8013d7b5a": "Zona de combate",
     "c683270a539e": "EXTRACTO / ESC nisqa",
     "2e09e3d50ce9": "MANAM DESPLOYTA ATIWAQCHU",
-    "60b676c3ea06": "Claude de Deber nisqa",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "ZONA DE COMBATE GENERACIÓN",
     "74b886bd1df4": "Zona de combate nisqa paqarichiq",
     "689b1ac5db50": "HUCHA:",

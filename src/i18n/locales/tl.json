@@ -12665,12 +12665,12 @@
         "intro": "Limang laro ang tumatakbo sa loob ng Riftn sa isang browser tab — walang kailangang i-install, walang kailangang bilhin.",
         "steps": {
           "1": "Buksan ang 'Arcade' sa sidebar.",
-          "2": "Pumili ng laro: King's Gambit (3D chess na may online Elo ladder), Claude of Duty (isang shooter na bumubuo ng sarili nitong sining habang naglo-load), Jungle Trail (isang procedural rainforest walk), Street Slayer (isang beat 'em up na ginawa para sa Riftn) o Chartopia (isang walkable trading floor).",
+          "2": "Pumili ng laro: King's Gambit (3D chess na may online Elo ladder), Riftoff (isang shooter na bumubuo ng sarili nitong sining habang naglo-load), Jungle Trail (isang procedural rainforest walk), Street Slayer (isang beat 'em up na ginawa para sa Riftn) o Chartopia (isang walkable trading floor).",
           "3": "Maglaro sa tab. Ang King's Gambit at Street Slayer ay nagpapanatili ng mga leaderboard.",
           "4": "Ang Chartopia ay tumatakbo rin sa isang VR headset sa pamamagitan ng WebXR."
         },
         "tips": {
-          "1": "Dalawa sa mga ito ay nakatago sa loob ng mga appearance theme — itakda ang app sa War para sa Claude of Duty, o Jungle para sa Jungle Trail.",
+          "1": "Dalawa sa mga ito ay nakatago sa loob ng mga appearance theme — itakda ang app sa War para sa Riftoff, o Jungle para sa Jungle Trail.",
           "2": "Bawat laro ay may sariling share card, kaya ang isang link sa isa ay maayos na nagbubukas saanman mo ito i-post."
         }
       },
@@ -16609,7 +16609,7 @@
     "63f8013d7b5a": "Zona ng Labanan",
     "c683270a539e": "EXTRACT / ESC",
     "2e09e3d50ce9": "HINDI MAAARI ANG DEPLOY",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "GUMAGAWA NG ZONANG LABANAN",
     "74b886bd1df4": "Gumagawa ng zona ng labanan",
     "689b1ac5db50": "KAMALI:",

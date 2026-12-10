@@ -12529,12 +12529,12 @@
         "intro": "Fem spel körs inuti Riftn i en webbläsarflik — inget att installera, inget att köpa.",
         "steps": {
           "1": "Öppna 'Arkadhall' i sidomenyn.",
-          "2": "Välj ett spel: King's Gambit (3D-schack med en online Elo-stege), Claude of Duty (en shooter som genererar sin egen grafik när den laddas), Jungle Trail (en procedurell regnskogsvandring), Street Slayer (en beat 'em up gjord för Riftn) eller Chartopia (en promenadvänlig handelsgolv).",
+          "2": "Välj ett spel: King's Gambit (3D-schack med en online Elo-stege), Riftoff (en shooter som genererar sin egen grafik när den laddas), Jungle Trail (en procedurell regnskogsvandring), Street Slayer (en beat 'em up gjord för Riftn) eller Chartopia (en promenadvänlig handelsgolv).",
           "3": "Spela i fliken. King's Gambit och Street Slayer har topplistor.",
           "4": "Chartopia körs också i ett VR-headset via WebXR."
         },
         "tips": {
-          "1": "Två av dem gömmer sig inuti utseendesteman — ställ in appen på War för Claude of Duty, eller Jungle för Jungle Trail.",
+          "1": "Två av dem gömmer sig inuti utseendesteman — ställ in appen på War för Riftoff, eller Jungle för Jungle Trail.",
           "2": "Varje spel har sitt eget delningskort, så en länk till ett vecklas ut ordentligt var du än postar den."
         }
       },
@@ -14771,7 +14771,7 @@
     "c477b4ca4e30": "Bounty-anspråkstransaktion återkallades",
     "c4c52572fc84": "Anmäl video",
     "c4c9efd11cb4": "{{value1}} / 30 sekunder verifierat · Skaparens andel ${{value2}}",
-    "c4e568f92ce6": "Första-persons vy nerför ett vapen över procedurerat genererad terräng i Claude of Duty",
+    "c4e568f92ce6": "Första-persons vy nerför ett vapen över procedurerat genererad terräng i Riftoff",
     "c50afe75aceb": "Maximalt {{value1}} mini-spelare tillåtna",
     "c520795421e6": "Kunde inte slutföra DEX-åtgärden",
     "c52709757760": "Danmark",
@@ -16483,7 +16483,7 @@
     "63f8013d7b5a": "Kampzon",
     "c683270a539e": "EXTRACT / ESC",
     "2e09e3d50ce9": "KAN INTE DEPLOYA",
-    "60b676c3ea06": "Claude of Duty",
+    "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "GENERERA KAMPZON",
     "74b886bd1df4": "Genererar kampzon",
     "689b1ac5db50": "FEJL:",
