@@ -69,7 +69,7 @@ export function CleanWords<T extends string>({
               {active && size === 'md' && (
                 <motion.span
                   layoutId={layoutId}
-                  className="absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-white"
+                  className="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-white"
                   transition={{ type: 'spring', stiffness: 500, damping: 40 }}
                 />
               )}

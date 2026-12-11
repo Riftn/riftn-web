@@ -339,7 +339,7 @@ export function ScheduleSheet({ isOpen, onClose, scheduledDate, onSchedule, titl
                     <span className="text-[11px] font-medium">{i === 0 ? t('whenSheet.today', { defaultValue: 'Today' }) : d.toLocaleDateString(locale, { weekday: 'short' })}</span>
                     <span className={cn('text-lg leading-none tabular-nums', active ? 'font-extrabold' : 'font-semibold')}>{d.getDate()}</span>
                     {active && (
-                      <span aria-hidden className="absolute bottom-0 left-1/2 h-[3px] w-5 -translate-x-1/2 rounded-[3px]" style={{ background: 'currentColor', boxShadow: '0 0 10px currentColor, 0 0 2px currentColor' }} />
+                      <span aria-hidden className="absolute bottom-0 left-1/2 h-[2px] w-5 -translate-x-1/2 rounded-[2px]" style={{ background: 'currentColor', boxShadow: '0 0 10px currentColor, 0 0 2px currentColor' }} />
                     )}
                   </button>
                 );

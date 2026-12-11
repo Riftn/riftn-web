@@ -82,7 +82,7 @@ function SortWords({ value, onChange }: { value: TrendSort; onChange: (sort: Tre
             {active && (
               <motion.span
                 layoutId="trending-sort-underline"
-                className="absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-white"
+                className="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-white"
                 transition={{ type: 'spring', stiffness: 500, damping: 40 }}
               />
             )}
