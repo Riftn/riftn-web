@@ -6,6 +6,7 @@ import "./lib/media-session"; // Install page-close cleanup before any player mo
 import { seedDefaultFeedTab } from "./lib/feed-defaults";
 import { applyChatTextSize } from "./lib/chat-text-size";
 import { beginMobileBootWait } from "./lib/mobile-boot-cover";
+import { capturePublicThreadHead } from "./lib/head-meta";
 import { createRoot } from "react-dom/client";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { isChunkLoadError, recoverFromChunkError } from "./lib/lazy-with-retry";
@@ -175,6 +176,7 @@ window.addEventListener('vite:preloadError', (event) => {
 // On a post link the post page's code is waited for too, briefly: see
 // POST_PAGE_WAIT_MS above.
 // A fresh session opens on the viewer's default feed tab (Settings > Appearance).
+capturePublicThreadHead();
 seedDefaultFeedTab();
 applyChatTextSize();
 
