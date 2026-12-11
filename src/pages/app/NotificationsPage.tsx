@@ -367,8 +367,14 @@ function LoadMoreSentinel({ onReach, busy, children }: { onReach: () => unknown;
     if (!el || busy || typeof IntersectionObserver === 'undefined') return;
     let root: HTMLElement | null = el.parentElement;
     while (root && !/(auto|scroll)/.test(getComputedStyle(root).overflowY)) root = root.parentElement;
+    const phone = window.matchMedia('(max-width: 767px)').matches;
+    // On desktop the page scrolls the window, and the first "scroller" found
+    // is <body> (overflow-y set, but as tall as the whole list). Watching it
+    // put the sentinel in range forever, so every page of history loaded the
+    // moment the list opened. Watch the viewport there instead.
+    if (!phone && root && (root === document.body || root === document.documentElement || root.scrollHeight <= root.clientHeight)) root = null;
     const height = root?.clientHeight || window.innerHeight;
-    const lookahead = window.matchMedia('(max-width: 767px)').matches ? 0.35 : 1.5;
+    const lookahead = phone ? 0.35 : 1.5;
     const io = new IntersectionObserver(
       (entries) => { if (entries.some((e) => e.isIntersecting)) void reach.current(); },
       { root, rootMargin: `0px 0px ${Math.round(height * lookahead)}px 0px` },

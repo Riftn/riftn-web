@@ -797,7 +797,7 @@ export function VideosFeed({ showFilters = false, refreshKey = 0, searchQuery = 
     itemCount: allVideos.length,
     // An in-flight filter switch is not an empty feed — without this the retry
     // loop fires against the results the user is already waiting for.
-    isLoading: isApiLoading || filterTransition.active,
+    isLoading: isApiLoading || filterTransition.pending,
     isError,
     refetch,
   });

@@ -1,3 +1,4 @@
+import { isDesktopPointer } from '@/lib/desktop-pointer';
 import { namedFeedLabel } from '@/i18n/named-feed-label';
 import { topicLabel } from '@/lib/topic-label';
 import { BoostedPostContext } from '@/components/app/cards/boosted-post';
@@ -1826,8 +1827,14 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
     deferredSort, deferredDate, deferredPostType, deferredCategories, deferredContentFilters,
   );
 
+  // Desktop: a filter whose results are already cached shows them at once;
+  // only a switch still showing the previous filter's list counts as loading.
+  // Phones keep the old rule (any fetch holds the loader).
+  const showingPrevious = useInterleavedFeed
+    ? (videosFeed.isPlaceholderData || imagesFeed.isPlaceholderData || textsFeed.isPlaceholderData)
+    : singleFeed.isPlaceholderData;
   const filterTransition = useFeedFilterTransition(
-    isFetching || requestedFilters !== appliedFilters,
+    requestedFilters !== appliedFilters || (isFetching && (showingPrevious || !isDesktopPointer())),
   );
   useEffect(() => {
     beginFilterTransitionRef.current = filterTransition.begin;
@@ -2234,7 +2241,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
     itemCount: items.length,
     // An in-flight filter switch is not an empty feed — without this the retry
     // loop fires against the results the user is already waiting for.
-    isLoading: isLoadingState || filterTransition.active,
+    isLoading: isLoadingState || filterTransition.pending,
     isError,
     refetch,
   });

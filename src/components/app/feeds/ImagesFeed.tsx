@@ -664,7 +664,7 @@ export function ImagesFeed({
     itemCount: imagePosts.length,
     // An in-flight filter switch is not an empty feed — without this the retry
     // loop fires against the results the user is already waiting for.
-    isLoading: isApiLoading || filterTransition.active,
+    isLoading: isApiLoading || filterTransition.pending,
     isError,
     refetch,
   });
@@ -679,7 +679,7 @@ export function ImagesFeed({
 
   // An in-flight filter switch outranks "empty": bailing here would drop the
   // filter panel and the loader both, and read as the feed vanishing.
-  if (imagePosts.length === 0 && !filterTransition.active && !showFilters && !searchQuery) {
+  if (imagePosts.length === 0 && !filterTransition.pending && !showFilters && !searchQuery) {
     return <EmptyState />;
   }
 

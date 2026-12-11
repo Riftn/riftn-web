@@ -165,4 +165,37 @@ describe('useFeedFilterTransition', () => {
     expect(h.active).toBe(false);
     h.unmount();
   });
+
+  describe('desktop (mouse, wide screen)', () => {
+    beforeEach(() => {
+      vi.stubGlobal('matchMedia', (query: string) => ({ matches: true, media: query, addEventListener() {}, removeEventListener() {} }));
+    });
+    afterEach(() => { vi.unstubAllGlobals(); });
+
+    it('never shows the loader when the switch settles quickly (cached filter)', () => {
+      const h = renderTransition(false);
+      h.begin();
+      expect(h.active).toBe(false);
+      expect(h.value.pending).toBe(true);
+      h.setBusy(true);
+      h.advance(60);
+      expect(h.active).toBe(false);
+      h.setBusy(false);
+      expect(h.active).toBe(false);
+      expect(h.value.pending).toBe(false);
+      h.unmount();
+    });
+
+    it('shows the loader once a real fetch runs past the appear delay', () => {
+      const h = renderTransition(false);
+      h.begin();
+      h.setBusy(true);
+      h.advance(160);
+      expect(h.active).toBe(true);
+      h.setBusy(false);
+      h.advance(500);
+      expect(h.active).toBe(false);
+      h.unmount();
+    });
+  });
 });
