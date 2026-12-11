@@ -54,6 +54,18 @@ describe('now playing', () => {
     expect(getLocalListening()).toMatchObject({ id: '7', paused: true });
   });
 
+  it('gives the same snapshot until something changes (no render loop on profiles)', async () => {
+    listenStart('card', { kind: 'song', id: '7', title: 'Night drive' }, { position: 3, duration: 200 });
+    const a = getLocalListening();
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(getLocalListening()).toBe(a);
+    listenPlaying('card', false);
+    const b = getLocalListening();
+    expect(b).not.toBe(a);
+    expect(b).toMatchObject({ paused: true });
+    expect(getLocalListening()).toBe(b);
+  });
+
   it('heartbeats every minute while playing', async () => {
     listenStart('radio', { kind: 'radio', id: 'u', title: 'Jazz FM', artist: 'UK' });
     await vi.advanceTimersByTimeAsync(700);
