@@ -1,5 +1,6 @@
 import FileText from "@/components/ui/cut-icons/blog";
 import { useBottomNavHeld } from '@/lib/bottom-nav-hold';
+import { notifyShortsNavBarPress, useShortsNavBarDocked } from '@/lib/shorts-nav-bar';
 import { setPublicChatOnBar } from '@/lib/public-chat-on-bar';
 import { getFeedSearchState, parkFeedSearch } from '@/lib/feed-search';
 import Film from "@/components/ui/cut-icons/editor";
@@ -247,6 +248,8 @@ export function MobileBottomNav() {
     new URLSearchParams(location.search).get('chat') === '1';
   // A community chat's message box sits where the pill floats.
   const navHeld = useBottomNavHeld();
+  // Docked under the Shorts viewer: always shown and above it (the viewer is z-60).
+  const shortsDocked = useShortsNavBarDocked();
   const [isPostModalOpen, setIsPostModalOpen] = useState(false);
   const [postLiveMode, setPostLiveMode] = useState<'video' | undefined>();
   // Mount on first open, keep mounted afterwards (close animation).
@@ -351,6 +354,8 @@ export function MobileBottomNav() {
   }, []);
 
   const handleProtectedNavClick = (e: React.MouseEvent, path: string, requiresAuth?: boolean) => {
+    // Over Shorts, the viewer closes first so the bar acts on the page itself.
+    notifyShortsNavBarPress();
     if (requiresAuth && !isAuthenticated) {
       e.preventDefault();
       setShowAuthPrompt(true);
@@ -364,6 +369,7 @@ export function MobileBottomNav() {
     if (isAuthenticated && !onRequests) warmPostComposer();
   };
   const handleCreateClick = () => {
+    notifyShortsNavBarPress();
     if (!isAuthenticated) {
       setShowAuthPrompt(true);
       return;
@@ -385,7 +391,12 @@ export function MobileBottomNav() {
       <div
         data-bottom-nav
         className="lg:hidden fixed bottom-0 left-0 right-0 z-50 p-2 transition-transform duration-300 ease-in-out"
-        style={{ transform: navVisible && !keyboardOpen && !chatOpen && !navHeld ? 'translateY(0)' : 'translateY(110%)', willChange: 'transform' }}
+        data-shorts-docked={shortsDocked || undefined}
+        style={{
+          transform: (shortsDocked ? !keyboardOpen : navVisible && !keyboardOpen && !chatOpen && !navHeld) ? 'translateY(0)' : 'translateY(110%)',
+          willChange: 'transform',
+          ...(shortsDocked ? { zIndex: 61 } : null),
+        }}
       >
         <nav
           className={cn("relative bg-zinc-900/10 backdrop-blur-2xl border border-white/10 rounded-2xl mx-auto max-w-[72%] md:max-w-md shadow-xl", hasStageChip && "flex items-center")}

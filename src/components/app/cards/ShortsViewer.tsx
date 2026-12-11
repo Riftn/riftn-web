@@ -142,6 +142,7 @@ import {
 } from '@/lib/tap-reactions';
 import { profilePath } from '@/lib/profile-path';
 import { BoldText } from '@/lib/bold-markup';
+import { useDockShortsNavBar } from '@/lib/shorts-nav-bar';
 
 interface ShortsViewerProps {
   shorts: ShortVideo[];
@@ -648,6 +649,12 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
     allowSimulated: true,
   });
   const mini = useInAppVideoMini(containerRef, currentIndex, !isFullscreen && !showComments, isMobile);
+  // Phones keep the bottom bar under the picture, as other short-video apps do.
+  // The clip, caption, Follow and buttons all end above it, and a press on the
+  // bar closes the viewer before the bar acts. Comments, full screen and the
+  // corner player have the whole screen to themselves.
+  const navBarDocked = isMobile && !mini.minimized && !isFullscreen && !showComments;
+  const navBarSpace = useDockShortsNavBar(navBarDocked, onClose);
 
   /**
    * Phones: a wide video and the way the phone is held.
@@ -1854,7 +1861,7 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
   // never rested, and the scrubber's row is left out on purpose.
   const autoFade = (inInfo: boolean) => cn("transition-opacity duration-[250ms] ease-out", !inInfo && autoHidden && "opacity-0");
   const phoneStack = (inInfo: boolean) => (
-      <div className={inInfo ? "relative flex-shrink-0 pt-3 pb-3" : "absolute inset-x-0 bottom-0 pb-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.5rem))] pointer-events-none"}>
+      <div className={inInfo ? "relative flex-shrink-0 pt-3 pb-3" : cn("absolute inset-x-0 bottom-0 pointer-events-none", navBarSpace > 0 ? "pb-3" : "pb-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.5rem))]")}>
                 {/* Creator Info & Description */}
                 <div
                   // Hidden chrome is opacity-0, which still takes taps — kill
@@ -2154,7 +2161,12 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
       {mini.dragging && <motion.div data-shorts-drag-backdrop className="absolute inset-0 bg-black pointer-events-none" style={{ opacity: mini.backdropOpacity }} />}
       {theme === 'glass' && !isMobile && <GlassBackground />}
       {/* Desktop Layout with Side Panels */}
-      <div data-shorts-layout className={cn("relative flex h-full", isMobile ? "w-full flex-col" : "items-center justify-center gap-4 px-4")}>
+      <div
+        data-shorts-layout
+        data-shorts-nav-docked={navBarSpace > 0 || undefined}
+        className={cn("relative flex h-full", isMobile ? "w-full flex-col" : "items-center justify-center gap-4 px-4")}
+        style={navBarSpace > 0 ? { paddingBottom: navBarSpace } : undefined}
+      >
         
         {/* Left Side - Desktop Only: prev/next navigation. The action buttons
             now live in a horizontal bar across the bottom of the video (feed
