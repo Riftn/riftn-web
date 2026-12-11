@@ -496,7 +496,7 @@ describe('wiring', () => {
     expect(call).not.toMatch(/if \(proxiedPostId && POST_DESCRIPTION_TEMPLATE\.test\(html\)\)/);
     expect(call).toContain('const record = await fetchPostRecord(proxiedPostId);');
     expect(call).toContain('enrichPostMeta(html, proxiedPostId, record)');
-    expect(call).toContain('commentsHtml(record)');
+    expect(call).toContain('commentsHtml(threadRecord, nodes)');
   });
 
   it('does not reinstate the early return that made the title work unreachable', () => {
@@ -505,7 +505,7 @@ describe('wiring', () => {
       WORKER.indexOf('function profileTitle(html, handle, displayName) {'),
     );
     // The description half still needs a template; the title half must not.
-    const earlyReturn = fn.indexOf('if (!templated) return out;');
+    const earlyReturn = fn.indexOf('if (!templated) {');
     const titleWork = fn.indexOf('const untitled = placeholder && !caption;');
     expect(titleWork).toBeGreaterThan(-1);
     expect(earlyReturn).toBeGreaterThan(titleWork);

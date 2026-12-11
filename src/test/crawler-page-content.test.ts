@@ -210,6 +210,6 @@ describe('wiring', () => {
     expect(WORKER).toContain('await sectionLiveHtml(sectionKey, heldFeedRows)');
     expect(WORKER).toContain("await sectionLiveHtml('music', heldFeedRows)");
     expect(WORKER).toContain('postListHtml(\'Recent posts\', rows || []');
-    expect(WORKER).toContain('commentsHtml(record)');
+    expect(WORKER).toContain('commentsHtml(threadRecord, nodes)');
   });
 });
