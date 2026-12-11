@@ -15,7 +15,7 @@ import { corsHeaders, jsonResponse, rateLimitByIp } from "../_shared/auth.ts";
 
 // Base, BNB, Ethereum, Robinhood Chain, Arc — AA_CHAIN_CONFIGS on web,
 // libs/wallet-core/smart-account.ts on mobile.
-const CHAINS = new Set([8453, 56, 1, 4663, 5042]);
+const CHAINS = new Set([8453, 56, 1, 4663, 5042, 137]);
 
 const BUNDLER_METHODS = new Set([
   "eth_chainId",
