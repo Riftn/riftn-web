@@ -27,7 +27,7 @@ import Languages from "@/components/ui/cut-icons/language";
 import { supabase } from '@/integrations/supabase/client';
 import { autoTranslateEnabled, noteAutoOriginalTap, resetAutoOriginalStreak, setAutoTranslateEnabled, subscribeAutoTranslate } from '@/lib/auto-translate-setting';
 import { chatLineIsForeign, chatLineLanguage, chatLineMatchesLanguage } from '@/lib/chat-language-hint';
-import { noteSpeakerLanguage, speakerLanguage, speakerLanguagesVersion, subscribeSpeakerLanguages } from '@/lib/chat-speaker-language';
+import { noteSpeakerLanguage, speakerLanguage, subscribeSpeakerLanguages } from '@/lib/chat-speaker-language';
 import { baseLanguage, getReadLanguages, isReadLanguage, subscribeReadLanguages } from '@/lib/read-languages';
 import { takeAutoTranslateSlot } from '@/lib/auto-translate-budget';
 import { useUserLanguage, LANGUAGE_NAMES } from '@/hooks/use-user-language';
@@ -1143,10 +1143,7 @@ export function useTranslation(
   const [error, setError] = useState<string | null>(null);
   const readLanguages = useSyncExternalStore(subscribeReadLanguages, getReadLanguages);
   const guessedLang = useMemo(() => guessTextLanguage(text), [text]);
-  // Re-read when any sender's language is learned, so a line skipped as too
-  // short to tell gets another look once its sender's other lines have spoken.
-  useSyncExternalStore(subscribeSpeakerLanguages, speakerLanguagesVersion);
-  const speakerLang = speaker ? speakerLanguage(speaker) : null;
+  const speakerLang = useSyncExternalStore(subscribeSpeakerLanguages, () => speakerLanguage(speaker));
 
   // Whether a request is out, tracked in a ref rather than read off `isLoading`.
   //
