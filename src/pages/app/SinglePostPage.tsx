@@ -1731,7 +1731,8 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   const postAuthor = post?.minterDisplayName || post?.minterUsername;
   const postLabel = [contentType || 'Post', post?.tokenId || id].filter(Boolean).join(' ');
   const fallbackTitle = [postLabel, postAuthor].filter(Boolean).join(' by ') + ' | Riftn';
-  const publicExcerpt = post?.isLocked ? '' : post?.description?.trim();
+  const isPostLocked = Boolean(post?.is_locked || post?.streamInfo?.isLockContent);
+  const publicExcerpt = isPostLocked ? '' : post?.description?.trim();
 
   // Immersive layout for videos - uses fixed positioning to overlay the header area on mobile/tablet
   // Desktop gets standard layout with PageHeader
@@ -1746,7 +1747,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
     return (
       <>
         <h1 className="sr-only">{videoSeoTitle}</h1>
-        <SEOHead noindex={!!post.isLocked}
+        <SEOHead noindex={isPostLocked}
           title={videoSeoTitle}
           description={videoSeoDesc.slice(0, 155)}
           url={postSeoUrl(id, (post as any)?.articleSlug)}
@@ -2073,7 +2074,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   return (
     <>
       {post && <h1 className="sr-only">{seoTitle}</h1>}
-      <SEOHead noindex={!post || !!post.isLocked}
+      <SEOHead noindex={!post || isPostLocked}
         title={seoTitle}
         description={seoDesc}
         image={post?.socialImageUrl ? buildFeedImageUrls([post.socialImageUrl])?.[0] : post?.articleImageUrl ? buildFeedImageUrls([post.articleImageUrl])?.[0] : undefined}
