@@ -23256,6 +23256,18 @@
     "searchAll": "Buscar en todo Riftn \"{{q}}\"",
     "searchAllSub": "Publicaciones, videos, transmisiones en vivo"
   },
+  "bankTopup": {
+    "addTokens": "Añadir tokens",
+    "title": "Añadir tokens",
+    "subtitle": "Paga con la app de tu banco. Sin tarjeta.",
+    "pay": "Pagar {{price}} con tu app del banco",
+    "hint": "Tarda unos 10 segundos. Por ahora, bancos del Reino Unido.",
+    "closedLoop": "Los tokens se quedan en Riftn y no se pueden cobrar.",
+    "waiting": "Añadiendo tus tokens…",
+    "added": "Tokens añadidos a tu saldo.",
+    "failed": "Tu banco no confirmó el pago. No se te ha cobrado nada.",
+    "bestValue": "Mejor precio"
+  },
   "dmRequests": {
     "title": "Solicitudes",
     "hint": "Mensajes de personas a las que no sigues. Acepta uno, responde o síguelas y el chat pasa a tu bandeja.",

@@ -151,6 +151,7 @@ import { CreativeCommons } from 'lucide-react';
 import { CC_LICENSE_NAMES, type CcLicense, type PostLicense } from '@/lib/post-license';
 import { useQueryClient } from '@tanstack/react-query';
 import { AppTokensRow, AppTokenSendDialog } from '@/components/app/wallet/AppTokens';
+import { BankTopupDialog } from '@/components/app/wallet/BankTopup';
 import { APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
 import { AudioVisualizer } from '@/components/app/audio/AudioVisualizer';
 import { PollCard } from '@/components/app/cards/PollCard';
@@ -1871,6 +1872,11 @@ function VoiceNotesGallery() {
 function AppTokensGallery() {
   const queryClient = useQueryClient();
   const [sendOpen, setSendOpen] = useState(false);
+  const [bankOpen, setBankOpen] = useState(false);
+  useState(() => queryClient.setQueryData(['bank-topup-packs'], {
+    enabled: true,
+    packs: [5000, 10000, 25000, 50000, 100000].map(tokens => ({ tokens, amountMinor: tokens * 0.08, currency: 'GBP' })),
+  }));
   useState(() => queryClient.setQueryData([APP_TOKENS_QUERY_KEY, undefined], {
     symbol: 'RIFT',
     balance: '1204500.5',
@@ -1886,6 +1892,8 @@ function AppTokensGallery() {
       <AppTokensRow onSend={() => setSendOpen(true)} />
       <Button variant="glass" className="mt-2" onClick={() => setSendOpen(true)}>Send dialog</Button>
       <AppTokenSendDialog open={sendOpen} onOpenChange={setSendOpen} />
+      <Button variant="glass" className="mt-2 ml-2" data-bank-topup-open onClick={() => setBankOpen(true)}>Add tokens by bank</Button>
+      <BankTopupDialog open={bankOpen} onOpenChange={setBankOpen} />
     </section>
   );
 }

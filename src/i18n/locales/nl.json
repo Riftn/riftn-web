@@ -23504,6 +23504,18 @@
     "searchAll": "Doorzoek heel Riftn naar \"{{q}}\"",
     "searchAllSub": "Berichten, video's, livestreams"
   },
+  "bankTopup": {
+    "addTokens": "Tokens toevoegen",
+    "title": "Tokens toevoegen",
+    "subtitle": "Betaal met je bank-app. Geen kaart nodig.",
+    "pay": "Betaal {{price}} met je bank-app",
+    "hint": "Duurt ongeveer 10 seconden. Voorlopig alleen Britse banken.",
+    "closedLoop": "Tokens blijven op Riftn en kunnen niet worden uitbetaald.",
+    "waiting": "Je tokens worden toegevoegd…",
+    "added": "Tokens toegevoegd aan je saldo.",
+    "failed": "Je bank heeft de betaling niet bevestigd. Er is niets afgeschreven.",
+    "bestValue": "Beste deal"
+  },
   "dmRequests": {
     "title": "Verzoeken",
     "hint": "Berichten van mensen die je niet volgt. Accepteer er een, antwoord of volg ze en de chat gaat naar je inbox.",

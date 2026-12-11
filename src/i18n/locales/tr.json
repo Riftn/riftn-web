@@ -23268,6 +23268,18 @@
     "searchAll": "Riftn genelinde \"{{q}}\" araması yap",
     "searchAllSub": "Gönderiler, videolar, canlı yayınlar"
   },
+  "bankTopup": {
+    "addTokens": "Token ekle",
+    "title": "Token ekle",
+    "subtitle": "Banka uygulamanla öde. Kart gerekmez.",
+    "pay": "Banka uygulamanla {{price}} öde",
+    "hint": "Yaklaşık 10 saniye sürer. Şimdilik Birleşik Krallık bankaları.",
+    "closedLoop": "Tokenlar Riftn'de kalır ve nakde çevrilemez.",
+    "waiting": "Tokenların ekleniyor…",
+    "added": "Tokenlar bakiyene eklendi.",
+    "failed": "Bankan ödemeyi onaylamadı. Senden ücret alınmadı.",
+    "bestValue": "En iyi fiyat"
+  },
   "dmRequests": {
     "title": "İstekler",
     "hint": "Takip etmediğin kişilerden gelen mesajlar. Birini kabul et, yanıtla veya takip et; sohbet gelen kutuna taşınır.",
