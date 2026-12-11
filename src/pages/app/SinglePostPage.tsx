@@ -1728,6 +1728,11 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
     );
   };
 
+  const postAuthor = post?.minterDisplayName || post?.minterUsername;
+  const postLabel = [contentType || 'Post', post?.tokenId || id].filter(Boolean).join(' ');
+  const fallbackTitle = [postLabel, postAuthor].filter(Boolean).join(' by ') + ' | Riftn';
+  const publicExcerpt = post?.isLocked ? '' : post?.description?.trim();
+
   // Immersive layout for videos - uses fixed positioning to overlay the header area on mobile/tablet
   // Desktop gets standard layout with PageHeader
   // Both include the related videos feed below the main content
@@ -1735,12 +1740,13 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
     const videoData = toVideoItem(post);
     // This branch returns before the shared SEOHead below — without its own,
     // shared video links get the generic app title and no OG tags.
-    const videoSeoTitle = post.title || post.name || _copy("copy.d534be829e32", { defaultValue: "Video" });
-    const videoSeoDesc = post.description || _copy("copy.6d9f96048ba4", { defaultValue: "Watch this video on Riftn" });
+    const videoSeoTitle = post.title || post.name || fallbackTitle;
+    const videoSeoDesc = publicExcerpt || videoSeoTitle;
 
     return (
       <>
-        <SEOHead
+        <h1 className="sr-only">{videoSeoTitle}</h1>
+        <SEOHead noindex={!!post.isLocked}
           title={videoSeoTitle}
           description={videoSeoDesc.slice(0, 155)}
           url={postSeoUrl(id, (post as any)?.articleSlug)}
@@ -1945,8 +1951,8 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   }
 
   // Build SEO title/description from post data
-  const seoTitle = post?.title || post?.name || _copy("copy.a5554622c655", { defaultValue: "Post" });
-  const seoDesc = post?.description || _copy("copy.4fa459932407", { defaultValue: "View this post on Riftn" });
+  const seoTitle = post?.title || post?.name || fallbackTitle;
+  const seoDesc = publicExcerpt || fallbackTitle;
 
   // Standard layout for other content types
   const isLivePost = contentType === 'live';
@@ -2066,7 +2072,8 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
 
   return (
     <>
-      <SEOHead
+      {post && <h1 className="sr-only">{seoTitle}</h1>}
+      <SEOHead noindex={!post || !!post.isLocked}
         title={seoTitle}
         description={seoDesc}
         image={post?.socialImageUrl ? buildFeedImageUrls([post.socialImageUrl])?.[0] : post?.articleImageUrl ? buildFeedImageUrls([post.articleImageUrl])?.[0] : undefined}
