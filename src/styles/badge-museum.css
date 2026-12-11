@@ -170,3 +170,19 @@ html:is([data-theme='light'], [data-system-tone='light']) .bm-cat-label {
   from { opacity: 0.55; transform: scale(0.94); }
   to { opacity: 1; transform: scale(1.06); }
 }
+
+.bm-display-shelf {
+  display: flex;
+  min-height: 102px;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 5%, 32px);
+  padding: 12px;
+  border: 1px solid rgb(222 190 145 / .22);
+  border-bottom: 5px solid #53483b;
+  border-radius: 9px;
+  color: #eee8de;
+  background: radial-gradient(ellipse at 50% 0%, #51463b, transparent 66%), linear-gradient(180deg, #191817, #302a25);
+  box-shadow: inset 0 2px 8px #0007;
+}
+.bm-exhibit { margin-top: 12px; }

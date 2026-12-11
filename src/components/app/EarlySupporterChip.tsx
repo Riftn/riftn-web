@@ -1,3 +1,4 @@
+import { useTopBuilders } from '@/hooks/use-top-builders';
 /**
  * Early supporter badge
  * =====================
@@ -25,7 +26,7 @@
 import { useId, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { useEarlyAccess, useEarlySupporter, useTopSupporters } from '@/hooks/use-early-access';
+import { useEarlyAccess, useEarlySupporter } from '@/hooks/use-early-access';
 import { EARLY_SUPPORTER_OPEN_BY, EARLY_SUPPORTER_REQUEST_ID } from '@/lib/early-access';
 import { PROFILE_BADGE_SIZE } from '@/lib/badge-poster-bounds';
 import { formatCount } from '@/lib/format-count';
@@ -47,7 +48,7 @@ export function EarlySupporterChip({ address, username, className }: EarlySuppor
   const open = useEarlyAccess(EARLY_SUPPORTER_REQUEST_ID, EARLY_SUPPORTER_OPEN_BY);
   const { data } = useEarlySupporter(address, username, open);
   const [shown, setShown] = useState(false);
-  const top = useTopSupporters(open && shown);
+  const top = useTopBuilders('all', open && shown);
 
   if (!open || !data || data.shipped < 1) return null;
 
@@ -56,7 +57,7 @@ export function EarlySupporterChip({ address, username, className }: EarlySuppor
     value: formatCount(data.shipped),
   });
   const me = (address || '').toLowerCase();
-  const myPlace = top.data ? top.data.findIndex(row => row.key === me) : -1;
+  const myPlace = top.builders.slice(0, 3).findIndex(row => row.wallet === me);
   const placeLabel = (i: number) =>
     t(`features.earlySupporter.place${i + 1}`, { defaultValue: ['1st', '2nd', '3rd'][i] });
 
@@ -72,6 +73,7 @@ export function EarlySupporterChip({ address, username, className }: EarlySuppor
         type="button"
         aria-label={title}
         aria-expanded={shown}
+        onMouseEnter={() => setShown(true)}
         title={title}
         className="inline-flex h-8 items-center rounded-lg transition-transform duration-200 active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/60"
       >
@@ -96,28 +98,28 @@ export function EarlySupporterChip({ address, username, className }: EarlySuppor
           {myPlace >= 0 ? `${title} · ${placeLabel(myPlace)}` : title}
         </Link>
         <p className="px-2 pb-1.5 pt-1 text-xs font-semibold uppercase tracking-wide opacity-70">
-          {t('features.earlySupporter.top', 'Top supporters')}
+          {t('badgeMuseum.allTimeLeaders', 'Top builders · All time')}
         </p>
         <ol className="flex flex-col gap-0.5">
-          {(top.data ?? [null, null, null]).map((row, i) => (
-            <li key={row?.key ?? i}>
+          {(top.isLoading ? [null, null, null] : top.builders.slice(0, 3)).map((row, i) => (
+            <li key={row?.wallet ?? i}>
               <Link
                 to={row?.username ? profilePath(row.username) : '#'}
                 onClick={() => setShown(false)}
-                data-current={row?.key === me || undefined}
+                data-current={row?.wallet === me || undefined}
                 className={cn(
                   'flex h-11 items-center gap-2.5 rounded-xl px-2 text-sm transition-colors hover:bg-white/10',
-                  row?.key === me && 'bg-white/10 font-semibold',
+                  row?.wallet === me && 'bg-white/10 font-semibold',
                 )}
               >
                 <span aria-hidden className="w-6 text-center text-lg leading-none">{['👑', '🥈', '🥉'][i]}</span>
                 <span className="min-w-0 flex-1 truncate">
-                  {row ? `@${row.username ?? row.key.slice(0, 6)}` : <span className="inline-block h-3 w-24 animate-pulse rounded bg-current opacity-20" />}
+                  {row ? `@${row.username ?? row.wallet.slice(0, 6)}` : <span className="inline-block h-3 w-24 animate-pulse rounded bg-current opacity-20" />}
                   <span className="ml-1.5 text-xs font-normal opacity-60">{placeLabel(i)}</span>
                 </span>
                 {row && (
                   <span className="flex-none text-xs tabular-nums opacity-80">
-                    {t('features.earlySupporter.shipped', { defaultValue: '{{value}} shipped', value: formatCount(row.shipped) })}
+                    {t('features.topBuilders.pts', { defaultValue: '{{n}} pts', n: formatCount(row.points) })}
                   </span>
                 )}
               </Link>

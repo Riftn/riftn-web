@@ -61,3 +61,10 @@ export function useTopBuilders(period: BuilderPeriod, enabled = true) {
   );
   return { builders, isLoading: query.isLoading };
 }
+
+/** Match the Build board's wallet order, including its existing tie breakers. */
+export function useMuseumBuilder(address?: string | null) {
+  const { builders } = useTopBuilders('all', !!address);
+  const index = builders.findIndex(builder => builder.wallet === address?.toLowerCase());
+  return index >= 0 ? { rank: index + 1, builder: builders[index] } : null;
+}

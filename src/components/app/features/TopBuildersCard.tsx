@@ -1,3 +1,4 @@
+import { BuilderPin } from './BuilderPin';
 /**
  * Top builders — "Score Bars".
  *
@@ -125,7 +126,7 @@ function PointsInfo() {
   );
 }
 
-function BuilderRow({ b, rank, max, open, onToggle, mine }: { b: TopBuilder; rank: number; max: number; open: boolean; onToggle: () => void; mine?: boolean }) {
+function BuilderRow({ b, rank, period, max, open, onToggle, mine }: { b: TopBuilder; rank: number; period: BuilderPeriod; max: number; open: boolean; onToggle: () => void; mine?: boolean }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   // exact-number: the expanded leaderboard row reveals the actual score.
@@ -138,7 +139,7 @@ function BuilderRow({ b, rank, max, open, onToggle, mine }: { b: TopBuilder; ran
         aria-expanded={open}
         className="flex w-full items-center gap-2.5 rounded-xl px-1.5 py-1.5 text-left hover:bg-white/[0.05]"
       >
-        <span className="w-5 shrink-0 text-center text-xs tabular-nums text-zinc-500">{rank}</span>
+        {period === 'all' ? <BuilderPin rank={rank} /> : <span className="w-8 text-center tabular-nums">{rank}</span>}
         <BuilderAvatar builder={b} />
         <span className="min-w-0 flex-1">
           <span className="flex items-center justify-between gap-2 text-[13px] font-semibold text-white">
@@ -177,7 +178,7 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean } = {})
   const base = compact ? 3 : SHOWN;
   const [visible, setVisible] = useState(base);
   const { walletAddress } = useAuth();
-  const [period, setPeriod] = useState<BuilderPeriod>('month');
+  const [period, setPeriod] = useState<BuilderPeriod>('all');
   const [openKey, setOpenKey] = useState<string | null>(null);
   const { builders, isLoading } = useTopBuilders(period);
 
@@ -266,7 +267,7 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean } = {})
               <BuilderRow
                 key={b.wallet}
                 b={b}
-                rank={i + 1}
+                rank={i + 1} period={period}
                 max={max}
                 mine={b.wallet === me}
                 open={openKey === b.wallet}

@@ -54,7 +54,9 @@ import { cn } from '@/lib/utils';
 import { FanBadgeArt } from '@/components/app/fan-badge/FanBadgeArt';
 import { FanBadgeEntry } from '@/components/app/fan-badge/FanBadgeEntry';
 import { useMyFanBadge } from '@/hooks/use-fan-badge';
-import { useAppTheme } from '@/contexts/ThemeContext';
+import { BuilderPin } from '../features/BuilderPin';
+import { useMuseumBuilder } from '@/hooks/use-top-builders';
+import { BuilderExhibit } from './BuilderExhibit';
 import { fanCountryName, isFanBadge, type FanBadge } from '@/lib/fan-badge';
 import '@/styles/badge-museum.css';
 
@@ -251,6 +253,18 @@ export function MedalPodium({
   );
 }
 
+
+function DisplayShelf({ medals, fanBadge, rank }: { medals: Milestone[]; fanBadge: FanBadge | null; rank?: number }) {
+  const { t } = useTranslation();
+  return <div className="bm-display-shelf" data-medal-podium>
+    {rank || fanBadge ? <>
+      {medals[0] && <Medal m={medals[0]} size={54} />}
+      {rank && <span className="grid justify-items-center"><BuilderPin rank={rank} size={72} /><small>{t('features.topBuilders.allTime', 'All time')}</small></span>}
+      {fanBadge ? <FanBadgeArt badge={fanBadge} size={56} /> : medals[1] && <Medal m={medals[1]} size={54} />}
+    </> : <MedalPodium medals={medals.slice(0, 3)} sizes={[48, 62]} stagger />}
+  </div>;
+}
+
 interface BadgeMuseumPanelProps {
   /** Wallet of the person whose profile is on screen. */
   address?: string | null;
@@ -266,70 +280,16 @@ export function BadgeMuseumPanel({ address, className }: BadgeMuseumPanelProps) 
   const [open, setOpen] = useState(false);
   const { data } = useMilestones(address);
   const fanBadge = useShownFanBadge(address, data?.fanBadge);
-  const colourful = useAppTheme().themeChoice === 'colourful';
-
+  const entry = useMuseumBuilder(data && !data.hidden ? data.address : null);
   if (!data || data.hidden) return null;
   const earned = earnedByRarity(data.milestones);
-  if (!earned.length && !fanBadge) return null;
-
-  const title = t('badgeMuseum.title', 'Badge Museum');
-
-  // Colourful (Requests 58430b4a): one glowing card, the title on the left
-  // and the first four earned badges on the right.
-  if (colourful) {
-    return (
-      <section data-badge-museum-panel data-cf-museum aria-label={title} className={cn('mt-4', className)}>
-        <button
-          type="button"
-          data-badge-museum-open
-          onClick={() => setOpen(true)}
-          aria-label={t('badgeMuseum.open', 'Open Badge Museum')}
-          className="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left transition-transform duration-150 active:scale-[0.99]"
-        >
-          <span data-cf-museum-crown aria-hidden className="grid size-10 flex-none place-items-center rounded-xl">
-            <Crown className="size-5 text-white" strokeWidth={2.2} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[15px] font-semibold leading-5 text-white">{title}</span>
-            <span data-cf-museum-count className="mt-0.5 block truncate text-xs">
-              {t('badgeMuseum.earnedCount', { defaultValue: '{{value}} earned', value: formatCount(earned.length) })}
-            </span>
-          </span>
-          <span data-cf-museum-medals className="flex flex-none items-center gap-1">
-            {fanBadge && <FanBadgeArt badge={fanBadge} size={26} className="flex-none" />}
-            {earned.slice(0, fanBadge ? 3 : 4).map((m, index) => (
-              <Medal key={m.id} m={m} size={26} index={index} />
-            ))}
-          </span>
-          <ChevronRight aria-hidden className="size-4 flex-none text-white/70" />
-        </button>
-        <BadgeMuseumSheet address={address} open={open} onOpenChange={setOpen} />
-      </section>
-    );
-  }
-
+  if (!earned.length && !fanBadge && !entry) return null;
   return (
-    <section data-badge-museum-panel aria-label={title} className={cn('mt-4', className)}>
-      <button
-        type="button"
-        data-badge-museum-open
-        onClick={() => setOpen(true)}
-        aria-label={t('badgeMuseum.open', 'Open Badge Museum')}
-        className={cn(
-          'bm-panel flex w-full items-end gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3 pb-2.5 pt-3 text-left',
-          'transition-colors duration-200 hover:bg-white/[0.07] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/60',
-        )}
-      >
-        {fanBadge && <FanBadgeArt badge={fanBadge} size={50} className="flex-none self-center" />}
-        {earned.length > 0 && <MedalPodium medals={earned.slice(0, 3)} sizes={[40, 50]} stagger />}
-        <span className="ml-auto min-w-0 pb-1 text-right">
-          <span className="block text-sm font-semibold text-white">{title}</span>
-          <span className="mt-0.5 block text-xs text-white/50">
-            {t('badgeMuseum.earnedCount', { defaultValue: '{{value}} earned', value: formatCount(earned.length) })}
-            {' · '}
-            {t('badgeMuseum.seeAll', 'See all')}
-          </span>
-        </span>
+    <section data-badge-museum-panel className={cn('mt-4', className)}>
+      <button type="button" data-badge-museum-open onClick={() => setOpen(true)} className="bm-case w-full rounded-2xl border border-white/10 p-3 text-left">
+        <strong className="mb-2 flex items-center gap-2"><Landmark size={16} />{t('badgeMuseum.title', 'Badge Museum')}</strong>
+        <DisplayShelf medals={earned} fanBadge={fanBadge} rank={entry?.rank} />
+        <span className="mt-2 flex items-center justify-between text-xs">{t('badgeMuseum.open', 'Open Badge Museum')}<ChevronRight size={16} /></span>
       </button>
       <BadgeMuseumSheet address={address} open={open} onOpenChange={setOpen} />
     </section>
@@ -350,14 +310,9 @@ export function BadgeMuseumSheet({ address, open, onOpenChange }: BadgeMuseumShe
   const fanBadge = useShownFanBadge(address, data?.fanBadge);
 
   const earned = earnedByRarity(data?.milestones ?? []);
-  const podium = earned.slice(0, 3);
-  // The rest of the wall: earned ones (rarest first), then locked ones closest to done.
-  const wall = [
-    ...earned.slice(3),
-    ...(data?.milestones ?? [])
-      .filter((m) => !m.earned)
-      .sort((a, b) => b.value / b.goal - a.value / a.goal || a.rarity - b.rarity),
-  ];
+  const entry = useMuseumBuilder(open ? data?.address : null);
+  const locked = (data?.milestones ?? []).filter(m => !m.earned)
+    .sort((a, b) => b.value / b.goal - a.value / a.goal || a.rarity - b.rarity);
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
@@ -395,23 +350,14 @@ export function BadgeMuseumSheet({ address, open, onOpenChange }: BadgeMuseumShe
               </span>
             </div>
           ) : null}
-          {podium.length > 0 && (
-            <div className="pb-1 pt-4">
-              <MedalPodium medals={podium} sizes={[64, 80]} labels t={t} stagger breathe />
-            </div>
-          )}
-          {wall.length > 0 && (
-            <ul
-              className={cn(
-                'mx-auto grid max-w-2xl grid-cols-4 gap-x-1.5 gap-y-4 sm:grid-cols-5',
-                podium.length > 0 && 'border-t border-white/10 pt-4',
-              )}
-            >
-              {wall.map((m, i) => (
-                <WallMedal key={m.id} m={m} t={t} index={i + 3} />
-              ))}
-            </ul>
-          )}
+          {data && <DisplayShelf medals={earned} fanBadge={fanBadge} rank={entry?.rank} />}
+          {entry && <BuilderExhibit entry={entry} />}
+          {([['collection', earned], ['withinReach', locked]] as const).map(([key, group]) => group.length > 0 && (
+            <section key={key} className="mx-auto mt-5 max-w-2xl">
+              <h3 className="mb-3 font-semibold">{key === 'collection' ? t('badgeMuseum.collection', 'Collection') : t('badgeMuseum.withinReach', 'Within reach')}</h3>
+              <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5">{group.map((m, i) => <WallMedal key={m.id} m={m} t={t} index={i} />)}</ul>
+            </section>
+          ))}
           <p className="mt-5 text-center text-[11px] text-white/40">{t('badgeMuseum.footer', 'Badges unlock on their own as milestones are reached.')}</p>
         </div>
       </DrawerContent>
