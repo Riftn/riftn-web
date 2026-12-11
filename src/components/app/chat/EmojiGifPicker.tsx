@@ -1,5 +1,5 @@
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, type ReactNode } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -60,9 +60,14 @@ interface EmojiGifPickerProps {
   startTab?: 'emoji' | 'sticker' | 'gif';
   /** Shows this text in the trigger instead of the smiley (e.g. "GIF"). */
   triggerText?: string;
+  /** Shows this glyph in the trigger instead of the smiley (the phone comment
+   *  box uses its paperclip: files, emoji and GIFs all behind one button). */
+  triggerIcon?: ReactNode;
+  /** A row above the tabs, e.g. "Photo, video or audio"; gets a close(). */
+  header?: (close: () => void) => ReactNode;
 }
 
-export function EmojiGifPicker({ onEmojiSelect, onGifSelect, triggerClassName, triggerLabel, iconClassName, startTab, triggerText }: EmojiGifPickerProps) {
+export function EmojiGifPicker({ onEmojiSelect, onGifSelect, triggerClassName, triggerLabel, iconClassName, startTab, triggerText, triggerIcon, header }: EmojiGifPickerProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   // Touch screens: the picker opens beside the keyboard instead of taking
@@ -151,7 +156,7 @@ export function EmojiGifPicker({ onEmojiSelect, onGifSelect, triggerClassName, t
           onPointerDown={touch ? (e) => e.preventDefault() : undefined}
           onMouseDown={touch ? (e) => e.preventDefault() : undefined}
         >
-          {triggerText ? <span className="text-xs font-bold leading-none">{triggerText}</span> : <Smile className={cn("w-5 h-5", iconClassName)} />}
+          {triggerIcon ?? (triggerText ? <span className="text-xs font-bold leading-none">{triggerText}</span> : <Smile className={cn("w-5 h-5", iconClassName)} />)}
         </Button>
       </PopoverTrigger>
       <PopoverContent 
@@ -165,6 +170,7 @@ export function EmojiGifPicker({ onEmojiSelect, onGifSelect, triggerClassName, t
         align="start"
         side="top"
       >
+        {header?.(() => setOpen(false))}
         {/* Tab switcher */}
         <div className="flex border-b border-white/10">
           {(kids ? (['emoji', 'gif'] as const) : (['emoji', 'sticker', 'gif'] as const)).map((tab) => (
