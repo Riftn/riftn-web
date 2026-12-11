@@ -95,7 +95,10 @@ function playheadNow(c: Current, now = Date.now()): number {
   return c.paused ? c.pos : c.pos + (now - c.posAt) / 1000;
 }
 
+let version = 0;
+
 function notify() {
+  version++;
   for (const fn of listeners) fn();
 }
 
@@ -199,9 +202,19 @@ export function listenStop(owner: string) {
 }
 
 /** What this device is playing right now (own profile reads it instantly). */
-export function getLocalListening(): (ListenItem & { position: number; duration: number; paused: boolean }) | null {
+type LocalListening = ListenItem & { position: number; duration: number; paused: boolean };
+let snap: { c: Current | null; v: number; value: LocalListening | null } | null = null;
+
+/**
+ * Same object until something changes (useSyncExternalStore needs a stable
+ * snapshot, or React re-renders forever and the page crashes).
+ */
+export function getLocalListening(): LocalListening | null {
   const c = current;
-  return c ? { ...c.item, position: playheadNow(c), duration: c.duration, paused: c.paused } : null;
+  if (snap && snap.c === c && snap.v === version) return snap.value;
+  const value = c ? { ...c.item, position: playheadNow(c), duration: c.duration, paused: c.paused } : null;
+  snap = { c, v: version, value };
+  return value;
 }
 
 export function subscribeLocalListening(fn: () => void): () => void {
