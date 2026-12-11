@@ -4771,6 +4771,16 @@
     "noWalletAddress": "No wallet address available",
     "notificationsEnabled": "Notifications enabled for this profile"
   },
+  "votedOff": {
+    "title": "Your post was voted off Home",
+    "first": "Your post is no longer showing on the home feed, the community don't like your content. Riftn operates decentralized moderation where every like and dislike counts. For tips on making better content, speak with your assistant!",
+    "second": "This is the second time your post has been voted off the home feed. Users can auto-dislike your posts using their assistant and you might struggle getting back on the home feed",
+    "third": "Not looking great out there but don't worry, as long as your content is legal and doesn't harm anyone or the integrity of the platform you can still use the app and reach your followers. Posts you mint onto the blockchain are also censorship resistant and can never be removed!",
+    "askAssistant": "Ask my assistant",
+    "seePost": "See post",
+    "ok": "OK",
+    "assistantPrompt": "My post was voted off the home feed. How can I make better content?"
+  },
   "toasts": {
     "reactionTip": "Hover or hold down the like button for more reactions",
     "saved_to_bookmarks": "Saved to bookmarks",
@@ -23229,6 +23239,18 @@
     "inviteSub": "Share a link",
     "searchAll": "Search all of Riftn for \"{{q}}\"",
     "searchAllSub": "Posts, videos, live streams"
+  },
+  "bankTopup": {
+    "addTokens": "Add tokens",
+    "title": "Add tokens",
+    "subtitle": "Pay with your banking app. No card needed.",
+    "pay": "Pay {{price}} with your bank app",
+    "hint": "Takes about 10 seconds. UK banks for now.",
+    "closedLoop": "Tokens stay on Riftn and can't be cashed out.",
+    "waiting": "Adding your tokens…",
+    "added": "Tokens added to your balance.",
+    "failed": "Your bank didn't confirm the payment. You have not been charged.",
+    "bestValue": "Best value"
   },
   "dmRequests": {
     "title": "Requests",

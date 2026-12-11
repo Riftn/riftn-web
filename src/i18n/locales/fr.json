@@ -4775,6 +4775,16 @@
     "noWalletAddress": "Aucune adresse de portefeuille disponible",
     "notificationsEnabled": "Notifications activées pour ce profil"
   },
+  "votedOff": {
+    "title": "Ta publication a été retirée de l'accueil par les votes",
+    "first": "Ta publication n'apparaît plus dans le fil d'accueil, la communauté n'aime pas ton contenu. Riftn applique une modération décentralisée où chaque j'aime et je n'aime pas compte. Pour des conseils pour créer un meilleur contenu, parle à ton assistant !",
+    "second": "C'est la deuxième fois que ta publication est retirée du fil d'accueil par les votes. Les utilisateurs peuvent ne pas aimer automatiquement tes publications avec leur assistant et tu pourrais avoir du mal à revenir dans le fil d'accueil",
+    "third": "Ça ne se présente pas bien, mais pas d'inquiétude : tant que ton contenu est légal et ne nuit à personne ni à l'intégrité de la plateforme, tu peux continuer à utiliser l'app et toucher tes abonnés. Les publications que tu mintes sur la blockchain résistent aussi à la censure et ne peuvent jamais être supprimées !",
+    "askAssistant": "Demander à mon assistant",
+    "seePost": "Voir la publication",
+    "ok": "OK",
+    "assistantPrompt": "Ma publication a été retirée du fil d'accueil par les votes. Comment créer un meilleur contenu ?"
+  },
   "toasts": {
     "reactionTip": "Survolez ou maintenez le bouton J'aime pour plus de réactions",
     "saved_to_bookmarks": "Ajouté aux favoris",
@@ -23259,6 +23269,18 @@
     "inviteSub": "Partager un lien",
     "searchAll": "Rechercher \"{{q}}\" dans tout Riftn",
     "searchAllSub": "Publications, vidéos, diffusions en direct"
+  },
+  "bankTopup": {
+    "addTokens": "Ajouter des tokens",
+    "title": "Ajouter des tokens",
+    "subtitle": "Payez avec l'app de votre banque. Sans carte.",
+    "pay": "Payer {{price}} avec l'app de votre banque",
+    "hint": "Environ 10 secondes. Banques britanniques pour l'instant.",
+    "closedLoop": "Les tokens restent sur Riftn et ne peuvent pas être encaissés.",
+    "waiting": "Ajout de vos tokens…",
+    "added": "Tokens ajoutés à votre solde.",
+    "failed": "Votre banque n'a pas confirmé le paiement. Rien n'a été débité.",
+    "bestValue": "Meilleur prix"
   },
   "dmRequests": {
     "title": "Demandes",

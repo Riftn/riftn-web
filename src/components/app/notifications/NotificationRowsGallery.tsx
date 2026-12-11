@@ -7,7 +7,7 @@ import { useMemo } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { RequestCommentView, RequestView } from '@/lib/notification-request';
 import { AuthContext, type AuthContextType } from '@/contexts/AuthContext';
-import { NotificationItem, type BundledNotification } from '@/pages/app/NotificationsPage';
+import { bundleNotifications, NotificationItem, type BundledNotification } from '@/pages/app/NotificationsPage';
 import type { DeHubNotification } from '@/lib/api/dehub/notifications';
 
 const VIEWER = '0x00000000000000000000000000000000000000aa';
@@ -72,6 +72,20 @@ function moreRows(): DeHubNotification[] {
   ];
 }
 
+/** One person's likes over a day, as the server groups them: one row, every post listed. */
+function groupedLikeRows(): DeHubNotification[] {
+  const posts = [9837, 9832, 9831, 9823, 9821, 9820, 9804].map((tokenId) => ({
+    tokenId, thumbnail: `nfts/images/${tokenId}-1.jpg`, postType: 'feed-images',
+  }));
+  return [{
+    id: 'l-1', address: VIEWER, category: 'engagement', read: false, createdAt: ago(90), updatedAt: ago(2),
+    type: 'like', actorAddress: '0x3333333333333333333333333333333333333333', actorUsername: 'kai',
+    content: 'kai reacted to 7 of your posts', tokenId: 9837, tokenThumbnail: posts[0].thumbnail, postType: 'feed-images',
+    aggregatedCount: 7, latestActorNames: ['kai'], latestActors: ['0x3333333333333333333333333333333333333333'],
+    metadata: { likedPosts: posts },
+  } as unknown as DeHubNotification];
+}
+
 const REQUEST_COMMENT: RequestCommentView = {
   id: 'rc-1', featureRequestId: 'req-1', walletAddress: '0x4444444444444444444444444444444444444444', username: 'araf',
   content: 'Yes please. The wallet is the only screen still blinding me at night, everything else follows the theme now. Even a plain black version would do.',
@@ -95,6 +109,7 @@ export function NotificationRowsGallery() {
     { label: 'Before', items: rows(false) },
     { label: 'After', items: rows(true) },
     { label: 'More kinds', items: moreRows() },
+    { label: 'Likes from one person', items: groupedLikeRows(), bundled: true },
   ], []);
   return (
     <AuthContext.Provider value={AUTH}>
@@ -104,10 +119,12 @@ export function NotificationRowsGallery() {
             <p className="px-3 pb-1 text-xs uppercase tracking-wider opacity-60">{set.label}</p>
             <div data-notification-list>
               {set.items.map((n) => {
-                const bundle: BundledNotification = {
-                  primary: n, allIds: [n.id], allNotifications: [n], postCount: 1,
-                  actorNames: [n.actorUsername || ''], actorCount: 1, bundleType: 'single',
-                };
+                const bundle: BundledNotification = ('bundled' in set && set.bundled)
+                  ? bundleNotifications([n], enriched)[0]
+                  : {
+                    primary: n, allIds: [n.id], allNotifications: [n], postCount: 1,
+                    actorNames: [n.actorUsername || ''], actorCount: 1, bundleType: 'single',
+                  };
                 return (
                   <NotificationItem
                     key={n.id}

@@ -4,7 +4,7 @@ import { publicChatMentionPath } from '@/lib/chat-message-link-core';
 import { deleteNotificationIds } from '@/lib/delete-notifications';
 import { formatCount } from '@/lib/format-count';
 import { useTranslation as _useCopy } from 'react-i18next';
-import { localizedNotificationContent } from "@/lib/notification-content";
+import { likedPostCount, likedPostTokenIds, localizedNotificationContent } from "@/lib/notification-content";
 import appI18n from '@/i18n';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { memo, useContext, useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
@@ -209,7 +209,7 @@ export interface BundledNotification {
  * 1. Same actor + same type within 24h → "Frank liked 5 of your posts"
  * 2. Same type (follows) from different actors within 24h → "okanbey and 2 others started following you"
  */
-function bundleNotifications(notifications: DeHubNotification[], enrichedAvatars: Map<string, EnrichedAvatar>): BundledNotification[] {
+export function bundleNotifications(notifications: DeHubNotification[], enrichedAvatars: Map<string, EnrichedAvatar>): BundledNotification[] {
   if (!notifications.length) return [];
 
   // Older replies can have both records. Keep the reply, which points directly
@@ -250,13 +250,16 @@ function bundleNotifications(notifications: DeHubNotification[], enrichedAvatars
         // No time window — bundle all same-actor same-type notifications together
         group.push(m);
       }
-      if (group.length > 1) {
+      // A person's likes over a day can already arrive as one row listing
+      // several posts; it counts for all of them.
+      const postCount = group.reduce((sum, g) => sum + likedPostCount(g as any), 0);
+      if (group.length > 1 || postCount > 1) {
         group.forEach(g => consumed.add(g.id));
         bundles.push({
           primary: group[0],
           allIds: group.map(g => g.id),
           allNotifications: group,
-          postCount: group.length,
+          postCount,
           actorNames: [],
           actorCount: 1,
           bundleType: 'same-actor',
@@ -2051,7 +2054,7 @@ export const NotificationItem = memo(function NotificationItem({
             </DrawerTitle>
           </DrawerHeader>
           <div className="px-4 pb-6 overflow-y-auto max-h-[65vh] space-y-4" data-vaul-no-drag data-drawer-pull>
-            <NotificationPostCards tokenIds={bundle.allNotifications.map(n => n.tokenId).filter((id): id is number => id != null)} />
+            <NotificationPostCards tokenIds={[...new Set(bundle.allNotifications.flatMap(n => likedPostTokenIds(n as any)))]} />
           </div>
         </DrawerContent>
       </Drawer>

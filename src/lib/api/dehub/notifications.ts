@@ -144,6 +144,8 @@ export interface NotificationComment {
 
 /** Only the keys the client reads; the server sends more. */
 export interface NotificationMetadata {
+  /** like: one person's likes over a day, grouped into one row (newest first). */
+  likedPosts?: Array<{ tokenId: number; thumbnail?: string; title?: string; postType?: string }>;
   game?: string;
   conversationId?: string;
   deepLink?: string;

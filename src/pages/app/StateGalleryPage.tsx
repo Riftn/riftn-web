@@ -151,6 +151,7 @@ import { CreativeCommons } from 'lucide-react';
 import { CC_LICENSE_NAMES, type CcLicense, type PostLicense } from '@/lib/post-license';
 import { useQueryClient } from '@tanstack/react-query';
 import { AppTokensRow, AppTokenSendDialog } from '@/components/app/wallet/AppTokens';
+import { BankTopupDialog } from '@/components/app/wallet/BankTopup';
 import { APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
 import { AudioVisualizer } from '@/components/app/audio/AudioVisualizer';
 import { PollCard } from '@/components/app/cards/PollCard';
@@ -288,6 +289,11 @@ function ChatBackgroundGallery({ editorOpen }: { editorOpen: boolean }) {
       <div data-read-languages-gallery>
         <h2 className="mb-3 text-sm font-semibold">Languages I read</h2>
         <AutoTranslateSetting />
+        <div data-voted-off-gallery className="my-3 flex flex-wrap gap-2">
+          {(['first', 'second', 'third'] as const).map((level, i) => (
+            <button key={level} type="button" data-voted-off-open={level} onClick={() => void import('@/components/app/VotedOffToast').then((m) => m.showVotedOffToast({ tokenId: 1000 + i, nth: i + 1, level, at: '' }))} className="rounded-xl border border-white/15 px-4 py-2 text-sm font-medium">Voted off #{i + 1}</button>
+          ))}
+        </div>
         <button type="button" data-auto-translate-toast-open onClick={() => void import('@/components/ui/auto-translate-off-toast').then((m) => m.showAutoTranslateOffToast())} className="my-3 rounded-xl border border-white/15 px-4 py-2 text-sm font-medium">Show auto-translate toast</button>
         <ReadLanguagesSetting />
         <div className="mt-5 space-y-4 text-sm">
@@ -1871,6 +1877,11 @@ function VoiceNotesGallery() {
 function AppTokensGallery() {
   const queryClient = useQueryClient();
   const [sendOpen, setSendOpen] = useState(false);
+  const [bankOpen, setBankOpen] = useState(false);
+  useState(() => queryClient.setQueryData(['bank-topup-packs'], {
+    enabled: true,
+    packs: [5000, 10000, 25000, 50000, 100000].map(tokens => ({ tokens, amountMinor: tokens * 0.08, currency: 'GBP' })),
+  }));
   useState(() => queryClient.setQueryData([APP_TOKENS_QUERY_KEY, undefined], {
     symbol: 'RIFT',
     balance: '1204500.5',
@@ -1886,6 +1897,8 @@ function AppTokensGallery() {
       <AppTokensRow onSend={() => setSendOpen(true)} />
       <Button variant="glass" className="mt-2" onClick={() => setSendOpen(true)}>Send dialog</Button>
       <AppTokenSendDialog open={sendOpen} onOpenChange={setSendOpen} />
+      <Button variant="glass" className="mt-2 ml-2" data-bank-topup-open onClick={() => setBankOpen(true)}>Add tokens by bank</Button>
+      <BankTopupDialog open={bankOpen} onOpenChange={setBankOpen} />
     </section>
   );
 }
