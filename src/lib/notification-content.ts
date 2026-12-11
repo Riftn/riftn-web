@@ -126,3 +126,23 @@ export function localizedNotificationContent(
   const key = keys[item.type];
   return key ? t(key, { name: actor }) : null;
 }
+
+/**
+ * The posts a "reacted to N of your posts" row covers. One person's likes over
+ * a day arrive as a single row whose metadata lists the posts; any other row
+ * covers just its own post.
+ */
+export function likedPostTokenIds(item: { tokenId?: number | string | null; metadata?: { likedPosts?: unknown } | null }): number[] {
+  const listed = item.metadata?.likedPosts;
+  if (Array.isArray(listed) && listed.length) {
+    return listed.map((p: any) => Number(p?.tokenId)).filter((id) => Number.isFinite(id));
+  }
+  const own = item.tokenId == null ? NaN : Number(item.tokenId);
+  return Number.isFinite(own) ? [own] : [];
+}
+
+/** How many posts a row stands for: the grouped count for a person's likes, else one. */
+export function likedPostCount(item: { aggregatedCount?: number; metadata?: { likedPosts?: unknown } | null }): number {
+  const listed = item.metadata?.likedPosts;
+  return Array.isArray(listed) && listed.length ? Math.max(item.aggregatedCount ?? listed.length, listed.length) : 1;
+}
