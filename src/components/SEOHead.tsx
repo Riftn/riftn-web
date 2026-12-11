@@ -44,13 +44,15 @@ export function SEOHead({
   url,
   type = 'website',
   jsonLd,
-  noindex = false,
+  noindex: requestedNoindex = false,
   noCanonical = false,
   aiScraping,
   feed,
 }: SEOHeadProps) {
   const { t } = useTranslation();
   const location = useLocation();
+  const privateRoute = /^\/(?:app\/)?(?:wallet|settings|messages|notifications|command-centre)(?:\/|$)/i.test(location.pathname) || /^\/app(?:\/profile)?\/?$/.test(location.pathname);
+  const noindex = requestedNoindex || privateRoute;
   const page = usePublicPageLocale(location.pathname);
   // Hidden cached pages stay mounted; if they kept rendering Helmet, whichever
   // page happened to render last would own the tab title for every route.
