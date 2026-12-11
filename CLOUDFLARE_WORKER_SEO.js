@@ -3343,7 +3343,12 @@ function postLabel(row) {
   if (!titleSaysNothing(name)) return truncate(name, 90);
   const caption = postCaption('', row, false);
   const description = caption || (row.mediaDescriptions || []).find(Boolean) || (row.mediaCaptions || []).find(Boolean);
-  return description ? clipAtWord(description, POST_CAPTION_TITLE_MAX) : `Post #${Number(row.tokenId)}`;
+  if (description) return clipAtWord(description, POST_CAPTION_TITLE_MAX);
+  const [format] = postKind(row, '');
+  const author = row.displayName || row.username || row.mintername;
+  const day = /^\d{4}-\d{2}-\d{2}/.exec(String(row.createdAt || ''))?.[0];
+  const label = format.charAt(0).toUpperCase() + format.slice(1);
+  return label + (author ? ' by ' + author : '') + (day ? ' on ' + day : ' #' + Number(row.tokenId));
 }
 
 function postListHtml(heading, rows, { author = true } = {}) {

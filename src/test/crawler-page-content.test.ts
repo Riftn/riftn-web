@@ -41,6 +41,7 @@ const api = new Function(`
   ${decl('function cleanComposerText(value) {')}
   ${decl('function postCaption(html, nft, templated) {')}
   ${decl('function postLinkSegment(row) {')}
+  ${decl('function postKind(nft, html) {')}
   ${decl('function postLabel(row) {')}
   ${decl('function postListHtml(heading, rows, { author = true } = {}) {')}
   ${decl('function shortsOf(rows, max = 12) {')}
@@ -79,8 +80,8 @@ describe('post lists', () => {
 
   it('labels a junk title by its id rather than printing the filename', () => {
     const out = api.postListHtml('x', [video(122, 'VID-20220824-WA0031.mp4'), video(3674, '😍')]);
-    expect(out).toContain('>Post #122</a>');
-    expect(out).toContain('>Post #3674</a>');
+    expect(out).toContain('>Post by Trame e Recensioni #122</a>');
+    expect(out).toContain('>Post by Trame e Recensioni #3674</a>');
     expect(out).not.toContain('VID-2022');
   });
 
@@ -95,7 +96,7 @@ describe('post lists', () => {
       video(5, '', { description: 'gm https://example.com/x' }),
     ]);
     expect(out).toContain('>Exquisite watercolor of a Royal Haveli. A noble couple…</a>');
-    expect(out).toContain('>Post #5</a>');
+    expect(out).toContain('>Post by Trame e Recensioni #5</a>');
   });
 
   it("can leave the author off, for a page that is already the author's", () => {
