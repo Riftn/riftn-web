@@ -20,6 +20,7 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
 export const BASE_CHAIN_ID = 8453;
 export const BNB_CHAIN_ID = 56;
 export const ETH_CHAIN_ID = 1;
+export const POLYGON_CHAIN_ID = 137;
 export { ROBINHOOD_CHAIN_ID, ARC_CHAIN_ID };
 
 // Chain-specific configurations
@@ -89,6 +90,20 @@ export const CHAIN_CONFIGS: Record<ChainId, ChainConfig> = {
     streamCollection: '',
     streamController: '',
   },
+  // Polygon: NFT market only (list, offer, buy). Not a minting or tipping
+  // chain, so no picker offers it; this entry gives reads and sends the right
+  // RPC instead of falling back to Base's.
+  ...({
+    [POLYGON_CHAIN_ID]: {
+      chainId: POLYGON_CHAIN_ID as ChainId,
+      name: 'Polygon',
+      rpcUrl: 'https://polygon-bor-rpc.publicnode.com',
+      explorerUrl: 'https://polygonscan.com',
+      dhbToken: '0x6051e59eb50BB568415B6C476Fbd394EEF83834D',
+      streamCollection: '',
+      streamController: '',
+    },
+  } as Record<number, ChainConfig>),
 };
 
 // Alchemy RPC initialization

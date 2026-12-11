@@ -114,6 +114,19 @@ const AA_CHAIN_CONFIGS: Record<number, {
   },
 };
 
+// Polygon, for the NFT market. Safe 1.4.1 and EntryPoint 0.7 are at the
+// canonical addresses. The Safe pays its own gas in POL, so nothing depends
+// on a paymaster policy covering Polygon.
+AA_CHAIN_CONFIGS[137] = {
+  chainIdHex: "0x89",
+  rpcTarget: "https://polygon-bor-rpc.publicnode.com",
+  displayName: "Polygon",
+  blockExplorerUrl: "https://polygonscan.com",
+  ticker: "POL",
+  tickerName: "Polygon",
+  selfFunded: true,
+};
+
 const BASE_CHAIN = AA_CHAIN_CONFIGS[8453];
 
 // ── Module state ────────────────────────────────────────────────────────────

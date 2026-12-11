@@ -146,8 +146,20 @@ export function getStory(id: string, signedIn = false): Promise<{ author: StoryA
   return apiCall(`/api/stories/${encodeURIComponent(id)}`, { requiresAuth: signedIn });
 }
 
-export function getStoryArchive(cursor?: string): Promise<{ items: StoryItem[]; next: string | null }> {
-  return apiCall('/api/stories/archive', { params: { cursor }, requiresAuth: true });
+/** Your own moments, newest first. The first page also carries `cover`: the moment you picked for the archive bubble (null = newest). */
+export function getStoryArchive(cursor?: string, limit?: number): Promise<{ items: StoryItem[]; next: string | null; cover?: StoryItem | null }> {
+  return apiCall('/api/stories/archive', { params: { cursor, limit }, requiresAuth: true });
+}
+
+/** Pick one of your moments as the archive bubble's cover, or null for the newest. */
+export function setArchiveCover(storyId: string | null): Promise<{ cover: StoryItem | null }> {
+  return apiCall('/api/stories/archive/cover', { method: 'PUT', body: { storyId }, requiresAuth: true });
+}
+
+/** The picture a moment shows as a still: the video's poster, or the photo itself. */
+export function momentStill(item: Pick<StoryItem, 'type' | 'mediaUrl' | 'posterUrl'> | null | undefined): string | null {
+  if (!item) return null;
+  return (item.type === 'video' ? item.posterUrl : item.mediaUrl || item.posterUrl) || null;
 }
 
 export interface CreateStoryFields {

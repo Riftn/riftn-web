@@ -36,7 +36,7 @@ import {
   type FeeTerms,
 } from './seaport';
 
-export const MARKET_CHAINS = [56, 8453, 1, 4663] as const;
+export const MARKET_CHAINS = [56, 8453, 1, 4663, 137] as const;
 export type MarketChainId = (typeof MARKET_CHAINS)[number];
 
 export const CHAIN_LABEL: Record<number, string> = { 56: 'BNB', 8453: 'Base', 1: 'Ethereum', 4663: 'Robinhood', 137: 'Polygon' };
@@ -45,6 +45,7 @@ export const EXPLORER: Record<number, string> = {
   8453: 'https://basescan.org',
   1: 'https://etherscan.io',
   4663: ROBINHOOD_EXPLORER_URL,
+  137: 'https://polygonscan.com',
 };
 
 export interface MarketCurrency {
@@ -182,7 +183,7 @@ export interface OpenSeaListing {
 }
 
 /** Chains OpenSea lists that the market also runs on. */
-export const OPENSEA_CHAINS = [8453, 1] as const;
+export const OPENSEA_CHAINS = [8453, 1, 137] as const;
 
 export const fetchOpenSea = (chainId: number) =>
   apiCall<{ items: OpenSeaListing[] }>('/api/market/opensea', { params: { chainId } });
