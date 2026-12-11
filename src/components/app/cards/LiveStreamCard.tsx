@@ -14,6 +14,7 @@ import { tokenLabel } from '@/lib/token-label';
 
 import { lazy, Suspense, useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { getNFTInfo } from '@/lib/api/dehub/feed';
+import { rememberVideoAspect, useMediaAspect } from '@/hooks/use-media-aspect';
 import { extractReplayUrl, formatReplayTime } from '@/lib/live-replay';
 import { SEEK_JUMP_SECONDS } from '@/lib/video-hold-gestures';
 import { useFeedPlaybackAllowed, useLivePlaybackAllowed, visualActivity } from '@/lib/visual-activity';
@@ -600,6 +601,10 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
    * Only a recording has one. A broadcast on air has nothing behind the
    * live edge to move to, so only a recording supplies a playback clock.
    */
+  const replayKey = streamEnded && stream.replayUrl ? `replay:${stream.replayUrl}` : undefined;
+  const [replaySize, setReplaySize] = useState<{ key: string; ratio: number }>();
+  const replayAspect = useMediaAspect(replayKey ? stream.thumbnail : undefined,
+    replaySize && replaySize.key === replayKey ? replaySize.ratio : undefined, undefined, replayKey);
   const replayRef = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const video = replayRef.current;
@@ -2213,7 +2218,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 position: 'fixed', top: '50%', left: '50%', width: '100dvh', height: '100vw', zIndex: 60,
                 transform: 'translate(-50%, -50%) rotate(90deg)',
               }
-            : undefined
+            : replayKey && !immersive && !isFullscreen ? { aspectRatio: replayAspect } : undefined
         }
       >
 
@@ -2270,7 +2275,15 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                  screen, so the native bar would be a second timeline a
                  centimetre above it. */
               controls={!immersive}
-              onLoadedMetadata={(e) => syncReplayClock(e.currentTarget)}
+              onLoadedMetadata={(e) => {
+                const video = e.currentTarget;
+                if (replayKey && video.videoWidth && video.videoHeight) {
+                  const ratio = video.videoWidth / video.videoHeight;
+                  rememberVideoAspect(replayKey, ratio);
+                  setReplaySize({ key: replayKey, ratio });
+                }
+                syncReplayClock(video);
+              }
               onDurationChange={(e) => syncReplayClock(e.currentTarget)}
               onTimeUpdate={(e) => syncReplayClock(e.currentTarget)}
               onPlay={(e) => {
