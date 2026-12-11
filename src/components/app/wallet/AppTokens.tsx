@@ -20,6 +20,7 @@ import {
   type AppTokenEntry, type AppTokenPerson,
 } from '@/lib/api/dehub/app-tokens';
 import dehubCoin from '@/assets/dehub-coin.png';
+import { BankTopupDialog, useBankTopupPacks } from './BankTopup';
 
 /**
  * App tokens in the wallet: DHB held on Riftn, not on a chain. The row opens
@@ -72,6 +73,8 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
   const { data, isLoading } = useAppTokens();
   const label = tokensWord();
   const [open, setOpen] = useState(false);
+  const [topupOpen, setTopupOpen] = useState(false);
+  const canTopUp = useBankTopupPacks(open).data?.enabled === true;
   // Not useAuth: the state gallery draws this without an AuthProvider.
   const walletAddress = useContext(AuthContext)?.walletAddress;
   const { data: credits } = useQuery({
@@ -124,10 +127,17 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
                 </p>
               </div>
             )}
-            <Button variant="glass" className="w-full h-11 rounded-xl gap-2" onClick={() => { setOpen(false); onSend(); }}>
-              <Send className="w-4 h-4" />
-              {t('wallet.send')}
-            </Button>
+            <div className={canTopUp ? 'grid grid-cols-2 gap-2' : ''}>
+              {canTopUp && (
+                <Button variant="glass" className="w-full h-11 rounded-xl" onClick={() => { setOpen(false); setTopupOpen(true); }}>
+                  {t('bankTopup.addTokens')}
+                </Button>
+              )}
+              <Button variant="glass" className="w-full h-11 rounded-xl gap-2" onClick={() => { setOpen(false); onSend(); }}>
+                <Send className="w-4 h-4" />
+                {t('wallet.send')}
+              </Button>
+            </div>
             <div>
               <p className="text-xs uppercase tracking-wide text-zinc-500 mb-1">{t('appTokens.history')}</p>
               {data?.entries?.length ? (
@@ -141,6 +151,7 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
           </div>
         </DrawerContent>
       </Drawer>
+      {canTopUp && <BankTopupDialog open={topupOpen} onOpenChange={setTopupOpen} />}
     </>
   );
 }

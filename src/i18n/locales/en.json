@@ -23230,6 +23230,18 @@
     "searchAll": "Search all of Riftn for \"{{q}}\"",
     "searchAllSub": "Posts, videos, live streams"
   },
+  "bankTopup": {
+    "addTokens": "Add tokens",
+    "title": "Add tokens",
+    "subtitle": "Pay with your banking app. No card needed.",
+    "pay": "Pay {{price}} with your bank app",
+    "hint": "Takes about 10 seconds. UK banks for now.",
+    "closedLoop": "Tokens stay on Riftn and can't be cashed out.",
+    "waiting": "Adding your tokens…",
+    "added": "Tokens added to your balance.",
+    "failed": "Your bank didn't confirm the payment. You have not been charged.",
+    "bestValue": "Best value"
+  },
   "dmRequests": {
     "title": "Requests",
     "hint": "Messages from people you don't follow. Accept one, reply or follow them and the chat moves to your inbox.",

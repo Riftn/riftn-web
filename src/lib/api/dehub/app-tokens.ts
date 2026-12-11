@@ -11,6 +11,8 @@ export interface AppTokensConfig {
   symbol: string;
   deposits: boolean;
   staking?: boolean;
+  /** Token packs on sale by bank payment on the web. */
+  bankTopup?: boolean;
 }
 
 export interface AppTokenPerson {
@@ -195,4 +197,31 @@ export function toTokenAmount(value: number): string {
 
 export function newAppTokenKey(): string {
   return `w-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+/** Token packs sold on the web by bank payment (UK). `enabled` false = not on sale. */
+export interface BankTopupPack {
+  tokens: number;
+  amountMinor: number;
+  currency: 'GBP';
+}
+
+export function getBankTopupPacks(): Promise<{ enabled: boolean; packs: BankTopupPack[] }> {
+  return apiCall('/api/app-tokens/bank/packs');
+}
+
+export function startBankTopup(input: { tokens: number; key: string }): Promise<{ id: string; url: string; amountMinor: number }> {
+  return apiCall('/api/app-tokens/bank/start', { method: 'POST', body: { ...input }, requiresAuth: true });
+}
+
+export interface BankTopupStatus {
+  id: string;
+  state: 'created' | 'credited' | 'failed' | 'refunded';
+  tokens: number;
+  amountMinor: number;
+  currency: 'GBP';
+}
+
+export function getBankTopup(id: string): Promise<BankTopupStatus> {
+  return apiCall(`/api/app-tokens/bank/${encodeURIComponent(id)}`, { requiresAuth: true });
 }
