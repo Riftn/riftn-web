@@ -65,20 +65,26 @@ export function postCardMedia(post) {
   return url ? { url, video } : null;
 }
 
-/** Only anonymous, unrestricted, safe-rated posts are eligible for a public raster. */
-export function postCardData(post) {
-  if (!post || !/^[1-9]\d{0,14}$/.test(String(post.tokenId))) return null;
-  if (!CARD_POST_TYPES.includes(post.postType) || !hasSafeRating(post)) return null;
-  if (['draft', 'scheduled', 'deleted'].includes(post.status)) return null;
-  if (['private', 'followers', 'subscribers', 'unlisted'].includes(post.visibility)) return null;
-  if (post.isPublic === false || post.community?.is_private || post.community?.isPrivate) return null;
+export function publicThreadAllowed(post) {
+  if (!post || !hasSafeRating(post) || post.gated || post.spoilerText) return false;
+  if (['draft', 'scheduled', 'deleted'].includes(post.status)) return false;
+  if (post.visibility && !['public', 'everyone'].includes(post.visibility)) return false;
+  if (post.isPublic === false || post.community?.is_private || post.community?.isPrivate) return false;
   for (const source of [post, post.streamInfo, post.streamStatus]) {
     if (!source) continue;
     if (['isHidden', 'isDeleted', 'isPrivate', 'is_private', 'isPayPerView', 'is_ppv', 'isLockContent',
       'isLocked', 'is_locked', 'isSubscriberOnly', 'isLockedWithPPV', 'isLockedWithHoldings',
-      'isLockedWithSubscription'].some((key) => flag(source[key]))) return null;
+      'isLockedWithSubscription'].some((key) => flag(source[key]))) return false;
   }
-  if (post.plansDetails?.length || post.subscriberPlans?.length || post.subscriptionPlans?.length) return null;
+  if (post.plansDetails?.length || post.subscriberPlans?.length || post.subscriptionPlans?.length) return false;
+  return true;
+}
+
+/** Only anonymous, unrestricted, safe-rated posts are eligible for a public raster. */
+export function postCardData(post) {
+  if (!post || !/^[1-9]\d{0,14}$/.test(String(post.tokenId))) return null;
+  if (!CARD_POST_TYPES.includes(post.postType) || !hasSafeRating(post)) return null;
+  if (!publicThreadAllowed(post)) return null;
   const media = postCardMedia(post);
   // A video or photo post whose picture the record does not name keeps the page's own preview.
   // Audio posts may have no cover: their title on the brand backdrop is the card.

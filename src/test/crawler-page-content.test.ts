@@ -38,12 +38,14 @@ const api = new Function(`
   ${decl('function clipAtWord(text, max) {')}
   ${decl('function titleSaysNothing(title) {')}
   ${decl('function decodeFnText(s) {')}
+  ${decl('function cleanComposerText(value) {')}
   ${decl('function postCaption(html, nft, templated) {')}
   ${decl('function postLinkSegment(row) {')}
   ${decl('function postLabel(row) {')}
   ${decl('function postListHtml(heading, rows, { author = true } = {}) {')}
   ${decl('function shortsOf(rows, max = 12) {')}
-  ${decl('function commentsHtml(record) {')}
+  ${decl('function threadNodes(record, postUrl) {')}
+  ${decl('function commentsHtml(record, nodes = threadNodes(record)) {')}
   ${decl('function postFactsHtml(record) {')}
   ${decl('function injectBeforeCta(html, sectionHtml) {')}
   ${decl('function profileAddressOf(html) {')}

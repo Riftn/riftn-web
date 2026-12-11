@@ -63,6 +63,7 @@ const { enrichPostMeta, enrichProfileMeta, DESCRIPTION_MAX, HOME_DESCRIPTION, PR
   ${decl('function escJsonText(s) {')}
   ${decl('function postKind(nft, html) {')}
   ${decl('function titleSaysNothing(title) {')}
+  ${decl('function cleanComposerText(value) {')}
   ${decl('function postCaption(html, nft, templated) {')}
   ${decl('function postAuthor(html, nft, templated) {')}
   ${decl('function replacePostTitle(html, oldTitle, newTitle) {')}
