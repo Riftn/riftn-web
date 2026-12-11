@@ -186,6 +186,9 @@ function PinnedPostSection({ profileAddress }: { profileAddress: string }) {
 /** Longest the profile skeleton waits for tab counts and pins after the profile itself. */
 const PROFILE_REVEAL_CAP_MS = 900;
 const PROFILE_TABS_STICKY_TOP = 4;
+// The tab row sits in a p-1 pill: drop the underline the 4px padding, so it
+// rests on the pill's bottom edge instead of over the tab counts.
+const PROFILE_TAB_BEAM_DROP = 4;
 
 export default function ProfilePage() {
   const { t: _copy } = _useCopy();
@@ -888,9 +891,11 @@ return () => rail.removeEventListener('wheel', onWheel);
               </div>
             </div>}
           </>}
-          <div className="relative min-w-0 flex-1 overflow-hidden rounded-xl">
+          {/* The clip reaches down through the row's bottom padding, so the
+              underline can sit on the row's bottom edge, clear of the counts. */}
+          <div className="relative min-w-0 flex-1 overflow-hidden rounded-xl -mb-1 pb-1">
           <div ref={tabsIndicatorLayerRef} className="relative overflow-visible">
-            <TabBeam rect={profileDragDisplayRect} enableTransition={!isProfileDragging && tabTransition} wide={colourfulTabs && !isTabsStuck} />
+            <TabBeam rect={profileDragDisplayRect} enableTransition={!isProfileDragging && tabTransition} wide={colourfulTabs && !isTabsStuck} drop={PROFILE_TAB_BEAM_DROP} />
             {/* Drag handle overlay */}
             {profileDragDisplayRect.ready && (
               <div
