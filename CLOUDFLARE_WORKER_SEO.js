@@ -2865,7 +2865,14 @@ function enrichPostMeta(html, postId, nft) {
   // The description rewrite below only has something to rewrite when the fn
   // fell back to its per-author template, i.e. the post carries no body text.
   // A real body is better copy than anything built here, so it is left alone.
-  if (!templated) return out;
+  if (!templated) {
+    if (/\[soundtrack:/i.test(nft?.description || '')) {
+      const description = cleanComposerText(nft.description) || chosen || kind;
+      out = out.replace(/(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*(")/gi,
+        (_, before, after) => before + escHtml(clipAtWord(description, 280)) + after);
+    }
+    return out;
+  }
 
   const lead = untitled
     ? `${verb} ${kind} #${postId} by ${author} on Riftn`
@@ -7534,7 +7541,9 @@ async function handleRequest(request, env, ctx) {
     let related;
     if ([guide, '/app/communities/dehub'].includes(route)) related = [proposal, 'Why did the community vote to rename DeHub?'];
     if (route === proposal) related = [guide, 'What changed when DeHub became Riftn?'];
-    if (route === '/arcade/gods-eye' || route === '/arcade') related = [arcadeDiscussion, tr ? 'Topluluk oyun salonunda hangi yar\u0131\u015fmalar\u0131 istedi?' : 'Which daily arcade competitions did the community request?'];
+    if (route === '/arcade/gods-eye') related = ['/build?feature=4c8cc200-e8a9-4b4e-a7e8-a7cadb4309f7', tr ? 'C\u00fczdan bakiyemi nas\u0131l gizlerim?' : 'How can I hide my wallet balance?'];
+    if (route === '/arcade') related = [arcadeDiscussion, tr ? 'Topluluk oyun salonunda hangi yar\u0131\u015fmalar\u0131 istedi?' : 'Which daily arcade competitions did the community request?'];
+    if (route === '/build' && url.searchParams.get('feature') === '4c8cc200-e8a9-4b4e-a7e8-a7cadb4309f7') related = ['/arcade/gods-eye', "View the privacy controls in God's Eye"];
     if (route === '/build' && url.searchParams.get('feature') === arcadeDiscussion.split('=')[1]) related = ['/arcade', 'Play the community arcade games'];
     if (related && resp.status === 200) {
       const link = '<p class="dh-related"><a href="' + APP_URL + related[0] + '">' + escHtml(related[1]) + '</a></p>';
@@ -9403,10 +9412,7 @@ async function handleRequest(request, env, ctx) {
       // a miss costs the sections, not the page.
       const record = await fetchPostRecord(proxiedPostId);
       postShareRecord = record;
-      if (record && !publicThreadAllowed(record)) {
-        if (browserPublicDocument) return guardNext();
-        return entityNotFound();
-      }
+      if (browserPublicDocument && !publicThreadAllowed(record)) return guardNext();
       // An article lives at its readable slug. Asked for by number (or any
       // other shape), it moves there for good, keeping ?ref and the rest of
       // the query; asked for by slug, every self-link on the page says so.

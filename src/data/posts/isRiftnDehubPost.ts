@@ -22,7 +22,7 @@ export const isRiftnDehubPost: BlogPost = {
 
 ## Why did DeHub change its name?
 
-[The community voted on the new name](/app/governance/1) in October 2026 as part of the relaunch plan. The full reasoning is in [DeHub's next chapter](/guides/dehub-next-chapter-riftn-bnb-recovery-relaunch).
+The new name was put to the community in October 2026 as part of the relaunch plan. The full reasoning is in [DeHub's next chapter](/guides/dehub-next-chapter-riftn-bnb-recovery-relaunch).
 
 ## Is dehub.io still safe to use?
 

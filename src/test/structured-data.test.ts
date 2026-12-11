@@ -438,6 +438,11 @@ describe('proxied pages', () => {
       'https://api.dehub.io/api/nft_info/6126': json({
         result: { tokenId: 6126, username: 'jesse', displayName: 'Jesse Cochran', description: 'Monopoly night with the crew', commentCount: 2, reactionCounts: { like: 5 }, postType: 'video' },
       }),
+      'https://api.dehub.io/api/nft/6126/comments': json({ result: { hasMore: true, items: [
+        { id: 12, content: 'Which edition?', user: { username: 'jesse' } },
+        { id: 13, parentId: 12, content: 'A long reply. '.repeat(35), user: { username: 'reader' } },
+        { id: 14, parentId: 12, content: 'Hidden draft', hiddenByCreator: true },
+      ] } }),
     });
     const { body } = await crawl('/app/post/6126');
     const [post] = jsonLd(body);
@@ -445,6 +450,13 @@ describe('proxied pages', () => {
     expect(post.author).toEqual({ '@type': 'Person', name: 'Jesse Cochran', url: 'https://riftn.com/jesse' });
     expect(post.text).toBe('Monopoly night with the crew');
     expect(post.datePublished).toBe('2026-09-29T00:24:28.953Z');
+    expect(post.comment).toMatchObject([{ text: 'Which edition?', comment: [{
+      text: 'A long reply. '.repeat(35).trim(),
+      url: 'https://riftn.com/app/post/6126?c=13#comment-13',
+    }] }]);
+    expect(body).toContain('id="comment-13"');
+    expect(body).toContain('?replies=1');
+    expect(body).not.toContain('Hidden draft');
     expect(post.commentCount).toBe(2);
     expect((post.video as Ld)['@type']).toBe('VideoObject');
     expect((post.video as Ld).contentUrl).toBe(`${CDN}/videos/6126.mp4`);
