@@ -49,13 +49,12 @@ function Person({ person }: { person: AssistantActionPerson }) {
   );
 }
 
-function ChoiceChip({ choice, selected, disabled, onPick }: { choice: Choice; selected: boolean; disabled?: boolean; onPick: () => void }) {
+function ChoiceChip({ choice, selected, onPick }: { choice: Choice; selected: boolean; onPick: () => void }) {
   const { t } = useTranslation();
   const label = choice === 'fitting' ? t('assistantCards.fitting', { defaultValue: 'Fitting' }) : reactionMeta(choice).label;
   return (
     <button
       type="button"
-      disabled={disabled}
       onClick={onPick}
       aria-pressed={selected}
       aria-label={label}
@@ -64,7 +63,6 @@ function ChoiceChip({ choice, selected, disabled, onPick }: { choice: Choice; se
         'h-9 min-w-9 px-2 rounded-full text-base leading-none transition-colors border text-foreground',
         // The outline follows the text colour, so the pick shows on every theme.
         selected ? 'bg-white/20 border-white/40 outline outline-2 outline-current outline-offset-2' : 'bg-white/5 border-white/10 hover:bg-white/10',
-        disabled && 'opacity-30 pointer-events-none',
       )}
     >
       {choice === 'fitting' ? <span className="text-xs font-medium text-white/90">{label}</span> : reactionMeta(choice).emoji}
