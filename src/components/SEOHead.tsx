@@ -6,7 +6,7 @@ import { useContext, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
-import { removeCanonical, upsertCanonical, upsertMeta, upsertSocialMeta, setRobots, setJsonLd, setTdmReservation, setFeedLink } from '@/lib/head-meta';
+import { publicThreadHeadFor, removeCanonical, upsertCanonical, upsertMeta, upsertSocialMeta, setRobots, setJsonLd, setTdmReservation, setFeedLink } from '@/lib/head-meta';
 import { HUB_ROUTE_META, SHARE_IMAGE, SITE_URL, versionedShareImage, canonicalUrl as toCanonicalUrl } from '@/lib/seo/route-meta';
 import type { AiScrapingPreference } from '@/lib/ai-scraping';
 
@@ -59,8 +59,6 @@ export function SEOHead({
   const isActivePage = useContext(CachedPageActiveContext);
   const image = versionedShareImage(rawImage);
   // Defaults are the homepage's — the same strings the worker serves for "/".
-  const fullTitle = page.data?.title || title || t(HUB_ROUTE_META.home.titleKey);
-  const desc = page.data?.description ?? description ?? t(HUB_ROUTE_META.home.descriptionKey);
   // Canonical self-references the route but always on the canonical host with
   // no query/hash: preview mirror hosts and ?param variants must
   // consolidate to the clean dehub.io URL, never self-canonicalize. Explicit
@@ -71,9 +69,14 @@ export function SEOHead({
     ? localizedPageUrl(page.route, page.language)
     : toCanonicalUrl(url || currentUrl || SITE_URL);
   // A top-level JSON-LD `url` names the same page, so it follows the canonical.
-  const ld =
+  const initialThread = isActivePage && typeof window !== 'undefined'
+    ? publicThreadHeadFor(canonicalUrl) : undefined;
+  const thread = !noindex && type === 'article' ? initialThread : undefined;
+  const fullTitle = thread?.title || page.data?.title || title || t(HUB_ROUTE_META.home.titleKey);
+  const desc = thread?.description || (page.data?.description ?? description ?? t(HUB_ROUTE_META.home.descriptionKey));
+  const ld = thread?.jsonLd ?? (
     jsonLd && page.data ? localizePageJsonLd(jsonLd, page.route, page.language, page.data)
-      : jsonLd ? { ...jsonLd, inLanguage: page.language, ...(typeof jsonLd.url === 'string' ? { url: canonicalUrl } : {}) } : jsonLd;
+      : jsonLd ? { ...jsonLd, inLanguage: page.language, ...(typeof jsonLd.url === 'string' ? { url: canonicalUrl } : {}) } : jsonLd);
 
   // react-helmet-async (v3) renders nothing in this app: every route was left
   // on the static index.html title, so tabs and bookmarks were all identical.

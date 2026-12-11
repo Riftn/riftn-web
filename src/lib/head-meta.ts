@@ -110,6 +110,38 @@ export function setTdmReservation(value: '0' | '1' | null): void {
 
 const JSONLD_ID = 'seo-jsonld';
 
+interface PublicThreadHead {
+  canonical: string;
+  pathname: string;
+  title: string;
+  description: string;
+  jsonLd: Record<string, unknown>;
+}
+let initialThread: PublicThreadHead | undefined;
+
+/** Save the anonymous document before route-level effects rewrite its head during boot. */
+export function capturePublicThreadHead(): void {
+  if (!location.pathname.startsWith('/app/post/')) return;
+  const source = document.getElementById(JSONLD_ID)?.textContent;
+  const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href;
+  if (!source || !canonical) return;
+  try {
+    const graph = JSON.parse(source);
+    if (!Array.isArray(graph?.['@graph']) || !graph['@graph'].some((node: Record<string, unknown>) => node?.['@type'] === 'SocialMediaPosting')) return;
+    initialThread = {
+      canonical, pathname: location.pathname, title: document.title,
+      description: document.querySelector<HTMLMetaElement>('meta[name="description"]')?.content || '',
+      jsonLd: graph,
+    };
+  } catch { /* An unavailable public graph leaves the page to its client metadata. */ }
+}
+
+export function publicThreadHeadFor(canonical: string) {
+  if (initialThread && initialThread.pathname !== window.location.pathname) initialThread = undefined;
+  return initialThread?.canonical === canonical ? initialThread : undefined;
+}
+
+
 /** One page-owned JSON-LD block, replaced on navigation, removed when null.
  *  index.html's static Organization/WebSite blocks are separate and untouched. */
 export function setJsonLd(json: string | null): void {
