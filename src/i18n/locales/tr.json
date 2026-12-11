@@ -3927,6 +3927,7 @@
     "filterYourChannels": "Kanallarım",
     "filterMovies": "Filmler",
     "filterSports": "Spor",
+    "pip": "Pencere içinde pencere",
     "starChannel": "{{name}} kanalını Kanallarım'a ekle",
     "unstarChannel": "{{name}} kanalını Kanallarım'dan çıkar",
     "pairPrompt": "TV'de mi izliyorsun? Telefonundaki kodla giriş yap.",
