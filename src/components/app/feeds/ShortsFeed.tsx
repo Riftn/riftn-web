@@ -622,7 +622,7 @@ export function ShortsFeed({ showFilters = false, isRefreshing = false, refreshK
     itemCount: allShorts.length,
     // An in-flight filter switch is not an empty feed — without this the retry
     // loop fires against the results the user is already waiting for.
-    isLoading: isApiLoading || filterTransition.active,
+    isLoading: isApiLoading || filterTransition.pending,
     isError,
     refetch,
   });

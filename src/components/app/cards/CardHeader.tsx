@@ -12,7 +12,7 @@ import { MomentFace } from '@/components/app/stories/MomentFace';
  * Badge is fetched on-chain via useBadgeBalance hook.
  */
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AtSign, CheckCircle, Lock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -29,6 +29,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { ContentType } from '@/types/feed.types';
 import { preloadRoute } from '@/lib/route-preload';
+import { isDesktopPointer, PROFILE_HOVER_WARM_MS } from '@/lib/desktop-pointer';
 import type { BadgeLock } from '@/lib/staking-badges';
 import type { PostVisibility } from '@/lib/api/dehub/types';
 import { useCoAuthors } from '@/lib/co-author-store';
@@ -162,6 +163,30 @@ export function CardHeader({
   // Profile page code starts loading as the pointer arrives or the finger
   // lands, so the click shows the page instead of waiting on a download.
   const warmProfilePage = () => preloadRoute('/app/profile');
+  // Desktop mouse: a short rest on the name or avatar also starts the profile's
+  // own reads, so the page opens from cache. Phones and pens are unchanged.
+  const warmTimer = useRef<number | undefined>(undefined);
+  const warmProfileData = () => {
+    const name = creatorUsername?.replace('@', '') || undefined;
+    if (!name && !creatorId) return;
+    if (viewerAddress && creatorId && creatorId.toLowerCase() === viewerAddress.toLowerCase()) return;
+    // Loaded on demand: the profile reads ride in with the profile page's code.
+    void import('@/hooks/use-dehub-profile')
+      .then((m) => m.prefetchProfileOpen(queryClient, { username: name, userId: name ? undefined : creatorId, viewer: viewerAddress || undefined }))
+      .catch(() => {});
+  };
+  const onWarmEnter = (e: React.PointerEvent) => {
+    warmProfilePage();
+    if (e.pointerType !== 'mouse' || !isDesktopPointer()) return;
+    window.clearTimeout(warmTimer.current);
+    warmTimer.current = window.setTimeout(warmProfileData, PROFILE_HOVER_WARM_MS);
+  };
+  const onWarmDown = (e: React.PointerEvent) => {
+    warmProfilePage();
+    if (e.pointerType === 'mouse' && isDesktopPointer()) { window.clearTimeout(warmTimer.current); warmProfileData(); }
+  };
+  const onWarmLeave = () => window.clearTimeout(warmTimer.current);
+  useEffect(() => () => window.clearTimeout(warmTimer.current), []);
   const face = (
     <span className="relative flex">
       <Avatar className="w-9 h-9">
@@ -188,8 +213,9 @@ export function CardHeader({
           type="button"
           onClick={handleProfileClick}
           onMouseDown={handleProfileMouseDown}
-          onPointerEnter={warmProfilePage}
-          onPointerDown={warmProfilePage}
+          onPointerEnter={onWarmEnter}
+          onPointerLeave={onWarmLeave}
+          onPointerDown={onWarmDown}
           data-opens-page
           disabled={!isClickable}
           /* The avatar inside has no alt (it is decorative beside the name),
@@ -220,8 +246,9 @@ export function CardHeader({
             type="button"
             onClick={handleProfileClick}
             onMouseDown={handleProfileMouseDown}
-          onPointerEnter={warmProfilePage}
-          onPointerDown={warmProfilePage}
+          onPointerEnter={onWarmEnter}
+          onPointerLeave={onWarmLeave}
+          onPointerDown={onWarmDown}
           data-opens-page
             disabled={!isClickable}
             className={`inline-flex items-baseline gap-1 shrink min-w-0 max-w-full text-base leading-5 text-left ${isClickable ? 'cursor-pointer' : 'cursor-default'}`}
@@ -240,8 +267,9 @@ export function CardHeader({
                 type="button"
                 onClick={handleProfileClick}
                 onMouseDown={handleProfileMouseDown}
-          onPointerEnter={warmProfilePage}
-          onPointerDown={warmProfilePage}
+          onPointerEnter={onWarmEnter}
+          onPointerLeave={onWarmLeave}
+          onPointerDown={onWarmDown}
           data-opens-page
                 disabled={!isClickable}
                 tabIndex={-1}

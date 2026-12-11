@@ -7,7 +7,7 @@
  */
 
 import { noteSignInWall } from '@/lib/sign-in-wall';
-import { useQuery, useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useInfiniteQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { mergeLiveCounts } from '@/lib/live-counts';
 import { shouldRetryProfile } from '@/lib/profile-retry';
 import { useMemo, useEffect } from 'react';
@@ -243,6 +243,29 @@ function writeProfileCache(key: string, data: ProfileData): void {
   } catch { /* quota exceeded — ignore */ }
 }
 
+/** One profile read, shared by the page's query and the hover prefetch. */
+async function fetchProfileData(userId: string | undefined, username: string | undefined, address: string | undefined): Promise<ProfileData> {
+  let user: DeHubUser;
+
+  if (username) {
+    // Use username-based lookup
+    user = await getAccountByUsername(username, address);
+  } else if (userId) {
+    // Use ID-based lookup
+    user = await getAccountInfo(userId, address);
+  } else {
+    throw new Error('Either userId or username is required');
+  }
+
+  // Guard: API may return 200 with an empty shell (no _id, address, or username).
+  // Treat this as "not found" so the profile page shows an error state.
+  if (!user._id && !user.address && !user.wallet_address && !user.username) {
+    throw new Error('Profile not found');
+  }
+
+  return mapUserToProfile(user);
+}
+
 export function useDeHubProfile({ userId, username, address, enabled = true }: UseDeHubProfileOptions = {}) {
   const queryClient = useQueryClient();
   const cacheKey = userId || username || '';
@@ -252,27 +275,7 @@ export function useDeHubProfile({ userId, username, address, enabled = true }: U
 
   const query = useQuery({
     queryKey: ['dehub-profile', userId || username, address],
-    queryFn: async ({ queryKey }) => {
-      let user: DeHubUser;
-
-      if (username) {
-        // Use username-based lookup
-        user = await getAccountByUsername(username, address);
-      } else if (userId) {
-        // Use ID-based lookup
-        user = await getAccountInfo(userId, address);
-      } else {
-        throw new Error('Either userId or username is required');
-      }
-
-      // Guard: API may return 200 with an empty shell (no _id, address, or username).
-      // Treat this as "not found" so the profile page shows an error state.
-      if (!user._id && !user.address && !user.wallet_address && !user.username) {
-        throw new Error('Profile not found');
-      }
-
-      return mapUserToProfile(user);
-    },
+    queryFn: () => fetchProfileData(userId, username, address),
     enabled: enabled && !!(userId || username),
     staleTime: 1000 * 60 * 5, // 5 minutes
     retry: shouldRetryProfile,
@@ -390,6 +393,131 @@ export interface UseDeHubUserContentOptions {
   includeOwnScheduled?: boolean;
 }
 
+interface UserContentPageArgs {
+  userId?: string;
+  limit: number;
+  sortMode: ProfileSortMode;
+  trimmedSearch: string;
+  filters: ProfileContentFilters;
+  includeOwnScheduled: boolean;
+}
+
+/** The cache key for one creator's content list (see useDeHubUserContent). */
+function userContentKey(a: Omit<UserContentPageArgs, 'limit'> & { viewerAddress?: string }) {
+  return ['dehub-user-content', a.userId, a.viewerAddress, a.sortMode, a.trimmedSearch, a.filters, a.includeOwnScheduled] as const;
+}
+
+/** One page of a creator's content, shared by the profile query and the hover prefetch. */
+async function fetchUserContentPage(queryClient: QueryClient, { userId, limit, sortMode, trimmedSearch, filters, includeOwnScheduled }: UserContentPageArgs, pageParam: number) {
+  if (!userId) throw new Error('User ID (wallet address) is required');
+
+  // Public feeds must hide future posts, but the creator still needs a
+  // durable place to confirm what they just scheduled. The authenticated
+  // endpoint is deliberately the only list that includes those posts.
+  const isDefaultView =
+    sortMode === 'newest' &&
+    !trimmedSearch &&
+    countActiveProfileFilters(filters) === 0;
+  if (includeOwnScheduled && isDefaultView) {
+    const url = new URL('/api/myPosts', DEHUB_API_BASE);
+    url.searchParams.set('page', String(pageParam));
+    url.searchParams.set('limit', String(limit));
+    const token = getAuthToken();
+    const response = await fetch(url.toString(), {
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    });
+    if (!response.ok) throw new Error(`My posts API error: ${response.status}`);
+    const json = await response.json();
+    const items = json.result || [];
+    mergeLiveCounts(queryClient, items);
+    return {
+      data: items,
+      page: pageParam,
+      has_more: json.pagination?.hasMore ?? false,
+      total: json.pagination?.totalCount ?? items.length,
+    };
+  }
+
+  // Use /api/feed with minter parameter - the same API that powers the home feed
+  const url = new URL('/api/feed', DEHUB_API_BASE);
+  url.searchParams.set('page', String(pageParam));
+  url.searchParams.set('limit', String(limit));
+  url.searchParams.set('minter', userId);
+  const { sortBy, sortOrder } = PROFILE_SORT_PARAMS[sortMode] ?? PROFILE_SORT_PARAMS.newest;
+  url.searchParams.set('sortBy', sortBy);
+  url.searchParams.set('sortOrder', sortOrder);
+  if (trimmedSearch) url.searchParams.set('search', trimmedSearch);
+  // Show all confirmed and pending content on profiles
+  url.searchParams.set('status', 'all');
+
+  // Filter panel — same parameter names the home feed sends, so a lane that
+  // works there works here. postType is only ever sent for a type the
+  // deployed API already knows: an unrecognised value is answered with an
+  // unfiltered feed rather than an error.
+  if (filters.category) url.searchParams.set('category', filters.category);
+  const range = PROFILE_DATE_RANGE[filters.date];
+  if (range) url.searchParams.set('range', range);
+  if (filters.postType !== 'all') url.searchParams.set('postType', filters.postType);
+  if (filters.ppv) url.searchParams.set('isPPV', 'true');
+  if (filters.w2e) url.searchParams.set('hasBounty', 'true');
+  if (filters.locked) url.searchParams.set('isLocked', 'true');
+  // address param is deprecated - viewer context comes from JWT token
+
+  const token = getAuthToken();
+  const headers: HeadersInit = {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+  };
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  
+  const response = await fetch(url.toString(), { headers });
+  
+  if (!response.ok) {
+    throw new Error(`Feed API error: ${response.status}`);
+  }
+  
+  const json = await response.json();
+  noteSignInWall(json);
+  const items = json.result || [];
+  mergeLiveCounts(queryClient, items);
+  
+  // Enrich quote posts that are missing their quotedPost data
+  const needsEnrich: { idx: number; item: any }[] = [];
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    if (item.isQuotePost && item.quotedTokenId && !item.quotedPost) {
+      needsEnrich.push({ idx: i, item });
+    }
+  }
+  if (needsEnrich.length > 0) {
+    const BATCH_SIZE = 5;
+    for (let b = 0; b < needsEnrich.length; b += BATCH_SIZE) {
+      const batch = needsEnrich.slice(b, b + BATCH_SIZE);
+      const settled = await Promise.allSettled(
+        batch.map(({ item }) => getNFTInfo(String(item.quotedTokenId)))
+      );
+      settled.forEach((outcome, i) => {
+        if (outcome.status === 'fulfilled' && outcome.value) {
+          items[batch[i].idx] = { ...batch[i].item, quotedPost: outcome.value };
+        }
+      });
+    }
+  }
+  
+  return {
+    data: items,
+    page: pageParam,
+    has_more: json.pagination?.hasMore ?? false,
+    total: json.pagination?.totalCount ?? 0,
+  };
+}
+
 /**
  * Hook to fetch user's NFT content (videos/images)
  * Uses the /api/feed endpoint with minter filter for reliable content fetching
@@ -409,116 +537,8 @@ export function useDeHubUserContent({
   const queryClient = useQueryClient();
   const trimmedSearch = search.trim();
   return useInfiniteQuery({
-    queryKey: ['dehub-user-content', userId, viewerAddress, sortMode, trimmedSearch, filters, includeOwnScheduled],
-    queryFn: async ({ pageParam = 1 }) => {
-      if (!userId) throw new Error('User ID (wallet address) is required');
-
-      // Public feeds must hide future posts, but the creator still needs a
-      // durable place to confirm what they just scheduled. The authenticated
-      // endpoint is deliberately the only list that includes those posts.
-      const isDefaultView =
-        sortMode === 'newest' &&
-        !trimmedSearch &&
-        countActiveProfileFilters(filters) === 0;
-      if (includeOwnScheduled && isDefaultView) {
-        const url = new URL('/api/myPosts', DEHUB_API_BASE);
-        url.searchParams.set('page', String(pageParam));
-        url.searchParams.set('limit', String(limit));
-        const token = getAuthToken();
-        const response = await fetch(url.toString(), {
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-        });
-        if (!response.ok) throw new Error(`My posts API error: ${response.status}`);
-        const json = await response.json();
-        const items = json.result || [];
-        mergeLiveCounts(queryClient, items);
-        return {
-          data: items,
-          page: pageParam,
-          has_more: json.pagination?.hasMore ?? false,
-          total: json.pagination?.totalCount ?? items.length,
-        };
-      }
-
-      // Use /api/feed with minter parameter - the same API that powers the home feed
-      const url = new URL('/api/feed', DEHUB_API_BASE);
-      url.searchParams.set('page', String(pageParam));
-      url.searchParams.set('limit', String(limit));
-      url.searchParams.set('minter', userId);
-      const { sortBy, sortOrder } = PROFILE_SORT_PARAMS[sortMode] ?? PROFILE_SORT_PARAMS.newest;
-      url.searchParams.set('sortBy', sortBy);
-      url.searchParams.set('sortOrder', sortOrder);
-      if (trimmedSearch) url.searchParams.set('search', trimmedSearch);
-      // Show all confirmed and pending content on profiles
-      url.searchParams.set('status', 'all');
-
-      // Filter panel — same parameter names the home feed sends, so a lane that
-      // works there works here. postType is only ever sent for a type the
-      // deployed API already knows: an unrecognised value is answered with an
-      // unfiltered feed rather than an error.
-      if (filters.category) url.searchParams.set('category', filters.category);
-      const range = PROFILE_DATE_RANGE[filters.date];
-      if (range) url.searchParams.set('range', range);
-      if (filters.postType !== 'all') url.searchParams.set('postType', filters.postType);
-      if (filters.ppv) url.searchParams.set('isPPV', 'true');
-      if (filters.w2e) url.searchParams.set('hasBounty', 'true');
-      if (filters.locked) url.searchParams.set('isLocked', 'true');
-      // address param is deprecated - viewer context comes from JWT token
-
-      const token = getAuthToken();
-      const headers: HeadersInit = {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-      };
-      if (token) {
-        headers['Authorization'] = `Bearer ${token}`;
-      }
-      
-      const response = await fetch(url.toString(), { headers });
-      
-      if (!response.ok) {
-        throw new Error(`Feed API error: ${response.status}`);
-      }
-      
-      const json = await response.json();
-      noteSignInWall(json);
-      const items = json.result || [];
-      mergeLiveCounts(queryClient, items);
-      
-      // Enrich quote posts that are missing their quotedPost data
-      const needsEnrich: { idx: number; item: any }[] = [];
-      for (let i = 0; i < items.length; i++) {
-        const item = items[i];
-        if (item.isQuotePost && item.quotedTokenId && !item.quotedPost) {
-          needsEnrich.push({ idx: i, item });
-        }
-      }
-      if (needsEnrich.length > 0) {
-        const BATCH_SIZE = 5;
-        for (let b = 0; b < needsEnrich.length; b += BATCH_SIZE) {
-          const batch = needsEnrich.slice(b, b + BATCH_SIZE);
-          const settled = await Promise.allSettled(
-            batch.map(({ item }) => getNFTInfo(String(item.quotedTokenId)))
-          );
-          settled.forEach((outcome, i) => {
-            if (outcome.status === 'fulfilled' && outcome.value) {
-              items[batch[i].idx] = { ...batch[i].item, quotedPost: outcome.value };
-            }
-          });
-        }
-      }
-      
-      return {
-        data: items,
-        page: pageParam,
-        has_more: json.pagination?.hasMore ?? false,
-        total: json.pagination?.totalCount ?? 0,
-      };
-    },
+    queryKey: userContentKey({ userId, viewerAddress, sortMode, trimmedSearch, filters, includeOwnScheduled }),
+    queryFn: ({ pageParam = 1 }) => fetchUserContentPage(queryClient, { userId, limit, sortMode, trimmedSearch, filters, includeOwnScheduled }, pageParam as number),
     getNextPageParam: (lastPage) => {
       if (lastPage.has_more) {
         return lastPage.page + 1;
@@ -589,4 +609,52 @@ export function separateUserContent(items: UnifiedFeedItem[]): {
 function likesReceivedOf(user: unknown): number | undefined {
   const likes = (user as { likes?: unknown } | null | undefined)?.likes;
   return typeof likes === 'number' && Number.isFinite(likes) && likes >= 0 ? likes : undefined;
+}
+
+const warmedProfiles = new Map<string, number>();
+/** How long one hover keeps a profile from being asked for again. */
+const PROFILE_WARM_MS = 60_000;
+
+/**
+ * Start the two reads a profile page opens with (the account, then its first
+ * page of posts) before the click lands, into the exact cache entries the page
+ * reads. The page then paints from cache instead of waiting on two round trips
+ * in a row. Best-effort: any failure is left for the page's own fetch.
+ */
+export function prefetchProfileOpen(
+  queryClient: QueryClient,
+  { username, userId, viewer }: { username?: string; userId?: string; viewer?: string },
+): void {
+  const lookup = username || userId;
+  if (!lookup) return;
+  const warmKey = `${lookup}|${viewer ?? ''}`;
+  const now = Date.now();
+  if (now - (warmedProfiles.get(warmKey) ?? 0) < PROFILE_WARM_MS) return;
+  warmedProfiles.set(warmKey, now);
+  void queryClient
+    .fetchQuery({
+      queryKey: ['dehub-profile', lookup, viewer],
+      queryFn: () => fetchProfileData(username ? undefined : userId, username, viewer),
+      staleTime: 1000 * 60 * 5,
+      retry: false,
+    })
+    .then((profile) => {
+      const wallet = profile?.walletAddress;
+      // Your own profile lists scheduled posts from another endpoint.
+      if (!wallet || (viewer && wallet.toLowerCase() === viewer.toLowerCase())) return;
+      const args = {
+        userId: wallet,
+        sortMode: (profile.hasCustomOrder === true ? 'custom' : 'newest') as ProfileSortMode,
+        trimmedSearch: '',
+        filters: EMPTY_PROFILE_FILTERS,
+        includeOwnScheduled: false,
+      };
+      return queryClient.prefetchInfiniteQuery({
+        queryKey: userContentKey({ ...args, viewerAddress: viewer }),
+        queryFn: ({ pageParam }) => fetchUserContentPage(queryClient, { ...args, limit: 10 }, pageParam as number),
+        initialPageParam: 1,
+        staleTime: 1000 * 60 * 10,
+      });
+    })
+    .catch(() => { warmedProfiles.delete(warmKey); });
 }
