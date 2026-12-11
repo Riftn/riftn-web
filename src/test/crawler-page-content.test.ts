@@ -38,12 +38,15 @@ const api = new Function(`
   ${decl('function clipAtWord(text, max) {')}
   ${decl('function titleSaysNothing(title) {')}
   ${decl('function decodeFnText(s) {')}
+  ${decl('function cleanComposerText(value) {')}
   ${decl('function postCaption(html, nft, templated) {')}
   ${decl('function postLinkSegment(row) {')}
+  ${decl('function postKind(nft, html) {')}
   ${decl('function postLabel(row) {')}
   ${decl('function postListHtml(heading, rows, { author = true } = {}) {')}
   ${decl('function shortsOf(rows, max = 12) {')}
-  ${decl('function commentsHtml(record) {')}
+  ${decl('function threadNodes(record, postUrl) {')}
+  ${decl('function commentsHtml(record, nodes = threadNodes(record)) {')}
   ${decl('function postFactsHtml(record) {')}
   ${decl('function injectBeforeCta(html, sectionHtml) {')}
   ${decl('function profileAddressOf(html) {')}
@@ -77,8 +80,8 @@ describe('post lists', () => {
 
   it('labels a junk title by its id rather than printing the filename', () => {
     const out = api.postListHtml('x', [video(122, 'VID-20220824-WA0031.mp4'), video(3674, '😍')]);
-    expect(out).toContain('>Post #122</a>');
-    expect(out).toContain('>Post #3674</a>');
+    expect(out).toContain('>Post by Trame e Recensioni #122</a>');
+    expect(out).toContain('>Post by Trame e Recensioni #3674</a>');
     expect(out).not.toContain('VID-2022');
   });
 
@@ -93,7 +96,7 @@ describe('post lists', () => {
       video(5, '', { description: 'gm https://example.com/x' }),
     ]);
     expect(out).toContain('>Exquisite watercolor of a Royal Haveli. A noble couple…</a>');
-    expect(out).toContain('>Post #5</a>');
+    expect(out).toContain('>Post by Trame e Recensioni #5</a>');
   });
 
   it("can leave the author off, for a page that is already the author's", () => {
@@ -207,6 +210,6 @@ describe('wiring', () => {
     expect(WORKER).toContain('await sectionLiveHtml(sectionKey, heldFeedRows)');
     expect(WORKER).toContain("await sectionLiveHtml('music', heldFeedRows)");
     expect(WORKER).toContain('postListHtml(\'Recent posts\', rows || []');
-    expect(WORKER).toContain('commentsHtml(record)');
+    expect(WORKER).toContain('commentsHtml(threadRecord, nodes)');
   });
 });

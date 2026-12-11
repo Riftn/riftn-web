@@ -417,6 +417,7 @@ export default function ArcadeGamePage() {
             <p>{_copy("copy.3a0d0a6ad5c4", { defaultValue: "If you hold a large amount of tokens or live in an insecure area, hide your badge and balance before using this feature. On-chain transactions still reveal your address." })}{' '}<Link className="pointer-events-auto font-medium text-white underline underline-offset-2" to="/app/settings?tab=privacy#private-balance">{_copy("copy.592314529223", { defaultValue: "Change privacy settings" })}</Link>
             </p>
           </div>
+          <Link className="mt-2 block underline" to="/build?feature=4c8cc200-e8a9-4b4e-a7e8-a7cadb4309f7">{_copy('nav.featureRequests')}</Link>
         </details>
       ) : null}
 

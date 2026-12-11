@@ -183,6 +183,9 @@ const BlogPost = () => {
               </div>
             ) : <BodyShimmer />}
           />
+          {post.slug === 'is-riftn-the-same-as-dehub' && (
+            <Link className="underline" to="/app/governance/1">{t('docsSearchIndex.governanceTitle')}</Link>
+          )}
           <BlogPostFooter 
             shareUrl={shareUrl} 
             postTitle={post.title} 

@@ -5,7 +5,7 @@ import { handleWorkReceipt } from './server/work-receipts.ts';
 import { handleEditorPresence } from './server/editor-presence.ts';
 import { stageShareImageUrl } from './server/stage-share-card.js';
 import { entityShareImageUrl } from './server/entity-share-card.js';
-import { applyPostShareImage, applyProfileShareImage, postShareImageUrl, profileShareImageUrl } from './server/post-share-card.js';
+import { publicThreadAllowed, applyPostShareImage, applyProfileShareImage, postShareImageUrl, profileShareImageUrl } from './server/post-share-card.js';
 import { liveShareCopy } from './server/live-share-copy.js';
 import { handleFinanceRequest } from './server/finance-stats.js';
 import { handleCreatorMotionSource } from './server/creator-motion-source.js';
@@ -2720,7 +2720,7 @@ function postCaption(html, nft, templated) {
     const meta = html.match(/<meta name="description" content="([^"]*)">/);
     text = meta ? decodeFnText(meta[1]) : '';
   }
-  text = text.replace(/https?:\/\/\S+/g, ' ').replace(/\s+/g, ' ').trim();
+  text = cleanComposerText(text).replace(/https?:\/\/\S+/g, ' ').replace(/\s+/g, ' ').trim();
   return titleSaysNothing(text) ? '' : text;
 }
 
@@ -2828,9 +2828,9 @@ function enrichPostMeta(html, postId, nft) {
   // either kind sits on a post that does carry a caption, the caption's
   // opening words are the better title: /app/post/3419 has 140 characters
   // about a watercolour of a Royal Haveli and was indexed as a post number.
-  const placeholder = titleSaysNothing(title) || FN_FALLBACK_TITLE.test(title);
+  const placeholder = titleSaysNothing(title) || FN_FALLBACK_TITLE.test(title) || /\[soundtrack:/i.test(title);
   const caption = placeholder ? postCaption(html, nft, templated) : '';
-  const chosen = caption ? clipAtWord(caption, POST_CAPTION_TITLE_MAX) : title;
+  const chosen = caption ? clipAtWord(caption, POST_CAPTION_TITLE_MAX) : cleanComposerText(title);
   const untitled = placeholder && !caption;
   let out = html;
 
@@ -2865,7 +2865,14 @@ function enrichPostMeta(html, postId, nft) {
   // The description rewrite below only has something to rewrite when the fn
   // fell back to its per-author template, i.e. the post carries no body text.
   // A real body is better copy than anything built here, so it is left alone.
-  if (!templated) return out;
+  if (!templated) {
+    if (/\[soundtrack:/i.test(nft?.description || '')) {
+      const description = cleanComposerText(nft.description) || chosen || kind;
+      out = out.replace(/(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*(")/gi,
+        (_, before, after) => before + escHtml(clipAtWord(description, 280)) + after);
+    }
+    return out;
+  }
 
   const lead = untitled
     ? `${verb} ${kind} #${postId} by ${author} on Riftn`
@@ -3327,11 +3334,21 @@ function postLinkSegment(row) {
 
 /** What a feed row is called in a list: its title, else its caption's opening
  *  words (same rule as the post page's own title), else its id. */
+function cleanComposerText(value) {
+  return String(value || '').replace(/\[soundtrack:[^\]]*(?:\]|$)/gi, '').trim();
+}
+
 function postLabel(row) {
-  const name = String(row.name || '').replace(/\s+/g, ' ').trim();
+  const name = cleanComposerText(row.title || row.name).replace(/\s+/g, ' ').trim();
   if (!titleSaysNothing(name)) return truncate(name, 90);
   const caption = postCaption('', row, false);
-  return caption ? clipAtWord(caption, POST_CAPTION_TITLE_MAX) : `Post #${Number(row.tokenId)}`;
+  const description = caption || (row.mediaDescriptions || []).find(Boolean) || (row.mediaCaptions || []).find(Boolean);
+  if (description) return clipAtWord(description, POST_CAPTION_TITLE_MAX);
+  const [format] = postKind(row, '');
+  const author = row.displayName || row.username || row.mintername;
+  const day = /^\d{4}-\d{2}-\d{2}/.exec(String(row.createdAt || ''))?.[0];
+  const label = format.charAt(0).toUpperCase() + format.slice(1);
+  return label + (author ? ' by ' + author : '') + (day ? ' on ' + day : ' #' + Number(row.tokenId));
 }
 
 function postListHtml(heading, rows, { author = true } = {}) {
@@ -3368,21 +3385,70 @@ async function sectionLiveHtml(key, rowsOf = fetchFeedRows) {
   return '';
 }
 
-function commentsHtml(record) {
-  const list = Array.isArray(record && record.comments) ? record.comments : [];
-  const items = list
-    .filter((c) => c && String(c.content || '').trim())
-    .slice(0, 20)
-    .map((c) => {
-      const who = String(
-        (c.user && (c.user.displayName || c.user.username)) || (c.writor && c.writor.username) || '',
-      ).replace(/\s+/g, ' ').trim();
-      return `<li>${who ? `<strong>${escHtml(who)}</strong>: ` : ''}${escHtml(truncate(c.content, 300))}</li>`;
-    });
-  if (!items.length) return '';
-  const n = Number(record.commentCount) || list.length;
-  const heading = n === 1 ? '1 comment' : `${n.toLocaleString('en-US')} comments`;
-  return `<section class="dh-list"><h2>${heading}</h2><ul>${items.join('')}</ul></section>`;
+function threadNodes(record, postUrl) {
+  const nodes = new Map();
+  const parents = new Map();
+  for (const row of record?.comments || []) {
+    if (row.notFound || row.hiddenByCreator || row.isHidden || row.isDeleted) continue;
+    const text = String(row.content || '').trim();
+    if (!text) continue;
+    const id = String(row.id ?? '');
+    const user = row.user?.username ? row.user : row.writor;
+    const name = row.user?.displayName || user?.username;
+    const profile = postUrl && user?.username && couldBeProfileSegment(user.username.toLowerCase(), SYSTEM_ROUTES);
+    const node = {
+      '@type': 'Comment', text,
+      ...(name && { author: { '@type': 'Person', name, ...(profile && { url: APP_URL + '/' + encodeURIComponent(user.username) }) } }),
+      ...(row.createdAt && { datePublished: row.createdAt }),
+      ...(/^\d+$/.test(id) && postUrl && { url: postUrl + '?c=' + id + '#comment-' + id }),
+    };
+    nodes.set(id || Symbol(), node);
+    if (row.parentId != null) parents.set(id, String(row.parentId));
+    for (const child of row.replyIds || []) if (!parents.has(String(child))) parents.set(String(child), id);
+  }
+  const roots = [];
+  for (const [id, node] of nodes) {
+    const parent = nodes.get(parents.get(id));
+    const seen = new Set([id]);
+    let ancestor = parents.get(id);
+    while (nodes.has(ancestor) && !seen.has(ancestor)) {
+      seen.add(ancestor);
+      ancestor = parents.get(ancestor);
+    }
+    if (parent && !seen.has(ancestor)) (parent.comment ||= []).push(node);
+    else roots.push(node);
+  }
+  return roots;
+}
+
+function commentsHtml(record, nodes = threadNodes(record)) {
+  if (!nodes.length) return '';
+  function list(items) {
+    return '<ul>' + items.map(node => {
+      const who = node.author && escHtml(node.author.name);
+      const by = node.author?.url ? '<a href="' + escHtml(node.author.url) + '">' + who + '</a>' : who;
+      const id = node.url?.split('#')[1];
+      const link = id ? ' <a href="' + escHtml(node.url) + '">Permalink</a>' : '';
+      const date = node.datePublished ? ' <time datetime="' + escHtml(node.datePublished) + '">' + escHtml(String(node.datePublished).slice(0, 10)) + '</time>' : '';
+      return '<li' + (id ? ' id="' + id + '"' : '') + '>' + (by ? '<strong>' + by + '</strong>: ' : '') +
+        escHtml(node.text).replace(/\n/g, '<br>') + date + link + (node.comment ? list(node.comment) : '') + '</li>';
+    }).join('') + '</ul>';
+  }
+  const n = Number(record?.commentCount) || nodes.length;
+  return '<section class="dh-list"><h2>' + n.toLocaleString('en-US') + (n === 1 ? ' comment' : ' comments') + '</h2>' + list(nodes) + '</section>';
+}
+
+async function readThreadPage(postId, page, focus) {
+  const query = new URLSearchParams({ page: String(page), limit: '20' });
+  if (focus && /^\d+$/.test(focus)) query.set('commentId', focus);
+  try {
+    const response = await fetch('https://api.dehub.io/api/nft/' + encodeURIComponent(postId) + '/comments?' + query, { signal: AbortSignal.timeout(5000) });
+    if (!response.ok) return null;
+    const { result } = await response.json();
+    return Array.isArray(result?.items) ? result : null;
+  } catch {
+    return null;
+  }
 }
 
 function postFactsHtml(record) {
@@ -3510,7 +3576,7 @@ function injectBeforeCta(html, sectionHtml) {
   if (!sectionHtml) return html;
   const cta = html.search(/<p[^>]*><a class="dh-cta"/);
   if (cta > -1) return `${html.slice(0, cta)}${sectionHtml}\n    ${html.slice(cta)}`;
-  return html.replace('</body>', `${sectionHtml}</body>`);
+  return html.replace('</body>', () => `${sectionHtml}</body>`);
 }
 
 /** The wallet a proxied profile page belongs to, read off its own avatar URL. */
@@ -3726,7 +3792,7 @@ function profilePageLd(value, handle, verified = []) {
  * and comment counts come off the record the post branch already fetched. A
  * video's VideoObject is nested as `video` exactly as the fn wrote it.
  */
-function socialPostingLd(value, record) {
+function socialPostingLd(value, record, comments = []) {
   const nodes = Array.isArray(value['@graph']) ? value['@graph'] : [value];
   const article = nodes.find((n) => n && n['@type'] === 'Article');
   if (!article) return null;
@@ -3758,6 +3824,7 @@ function socialPostingLd(value, record) {
       { '@type': 'InteractionCounter', interactionType: 'https://schema.org/CommentAction', userInteractionCount: comments },
     ];
   }
+  if (comments.length) posting.comment = comments;
   if (videoNode) {
     const { '@context': _videoContext, ...video } = videoNode;
     posting.video = video;
@@ -5800,7 +5867,7 @@ const POST_SITEMAP_MIN_TEXT = 40;
 const POST_SITEMAP_MIN_COMMENTS = 3;
 
 export function postQualifiesForSitemap(post) {
-  if (!post || post.isHidden || post.isPrivate) return false;
+  if (!publicThreadAllowed(post)) return false;
   // A subscriber-gated post renders a paywall to a signed-out crawler, so the
   // page Google would index is not the page the URL promises.
   if (post.gated === true) return false;
@@ -7359,7 +7426,7 @@ const INITIAL_PUBLIC_ROUTES = new Set([
 
 const PAGE_META_TAGS = /<title>[^<]*<\/title>|<meta\b[^>]*(?:name|property)="(?:description|robots|og:[^"]+|twitter:[^"]+)"[^>]*>|<link\b[^>]*(?:rel="canonical"|hreflang="[^"]+")[^>]*>/gi;
 
-async function withInitialPublicContent(shell, page, pageStatus) {
+async function withInitialPublicContent(shell, page, pageStatus, showThread = false, pageHeaders) {
   if (!shell.ok || !shell.headers.get('Content-Type')?.includes('text/html')) return shell;
   const html = await shell.text();
   const root = '<div id="root">';
@@ -7382,7 +7449,7 @@ async function withInitialPublicContent(shell, page, pageStatus) {
   // in the open, the readable page sat there as plain text until the app
   // started and then swapped for a different layout. It stays as the
   // fallback for browsers without JavaScript, with its metadata in the head.
-  const initialBody = '<noscript><div class="edge-public-content">' + body + '</div></noscript>';
+  const initialBody = showThread ? '<div class="edge-public-content">' + body.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '') + '</div>' : '<noscript><div class="edge-public-content">' + body + '</div></noscript>';
   const result = html.replace(PAGE_META_TAGS, '')
     .replace('<head>', () => '<head>' + meta + style + fallbackStyle)
     .replace(/<html\b[^>]*>/i, tag => language ? tag.replace(/\blang="[^"]*"/i, 'lang="' + language + '"') : tag)
@@ -7390,7 +7457,10 @@ async function withInitialPublicContent(shell, page, pageStatus) {
   const response = new Response(result, { status: pageStatus, headers: shell.headers });
   for (const name of ['Content-Length', 'Content-Encoding', 'ETag']) response.headers.delete(name);
   response.headers.append('Vary', 'User-Agent');
-  if (pageStatus === 404) response.headers.set('X-Robots-Tag', 'noindex');
+  for (const name of ['X-Robots-Tag', 'tdm-reservation']) {
+    if (pageHeaders?.has(name)) response.headers.set(name, pageHeaders.get(name));
+  }
+  if (pageStatus === 404 || pageStatus === 410) response.headers.set('X-Robots-Tag', 'noindex');
   return response;
 }
 
@@ -7437,9 +7507,10 @@ async function handleRequest(request, env, ctx) {
   const isCanonicalHost = url.hostname === 'riftn.com';
   const initialPath = canonicalizePath(pathname).replace(/\/+$/, '') || '/';
   const isDocsDocument = initialPath === '/docs' || /^\/(?:docs|guides)\//.test(initialPath);
+  const postDocument = /^\/app\/post\/[a-z0-9-]+\/?$/i.test(pathname);
   const browserPublicDocument = request.method === 'GET' && request.headers.get('Accept')?.includes('text/html') &&
     !isCrawlerUa(request.headers.get('User-Agent') || '') && url.searchParams.get(APP_ESCAPE_PARAM) !== '1' &&
-    !url.searchParams.has('q') && (INITIAL_PUBLIC_ROUTES.has(initialPath) || isDocsDocument);
+    !url.searchParams.has('q') && (INITIAL_PUBLIC_ROUTES.has(initialPath) || isDocsDocument || postDocument);
   // Every prerendered response passes through here, which makes it the one
   // place that can put the site's own look on all of them — the pages built
   // in this file and the ones proxied from the ssr-seo function alike.
@@ -7468,8 +7539,24 @@ async function handleRequest(request, env, ctx) {
     if (route === '/compare' && !requestedLocale(url)) {
       html = html.replace('</main>', comparisonHighlights() + '</main>');
     }
+    const proposal = '/app/governance/1';
+    const guide = '/guides/is-riftn-the-same-as-dehub';
+    const arcadeDiscussion = '/build?feature=953dd3bf-a34c-4ad6-b466-fd0c30ac7b12';
+    const tr = requestedLocale(url) === 'tr';
+    let related;
+    if ([guide, '/app/communities/dehub'].includes(route)) related = [proposal, 'Why did the community vote to rename DeHub?'];
+    if (route === proposal) related = [guide, 'What changed when DeHub became Riftn?'];
+    if (route === '/arcade/gods-eye') related = ['/build?feature=4c8cc200-e8a9-4b4e-a7e8-a7cadb4309f7', tr ? 'C\u00fczdan bakiyemi nas\u0131l gizlerim?' : 'How can I hide my wallet balance?'];
+    if (route === '/arcade') related = [arcadeDiscussion, tr ? 'Topluluk oyun salonunda hangi yar\u0131\u015fmalar\u0131 istedi?' : 'Which daily arcade competitions did the community request?'];
+    if (route === '/build' && url.searchParams.get('feature') === '4c8cc200-e8a9-4b4e-a7e8-a7cadb4309f7') related = ['/arcade/gods-eye', "View the privacy controls in God's Eye"];
+    if (route === '/build' && url.searchParams.get('feature') === arcadeDiscussion.split('=')[1]) related = ['/arcade', 'Play the community arcade games'];
+    if (related && resp.status === 200) {
+      const link = '<p class="dh-related"><a href="' + APP_URL + related[0] + '">' + escHtml(related[1]) + '</a></p>';
+      html = html.replace(/<\/(main|article|body)>/i, match => link + match);
+    }
     if (browserPublicDocument && (resp.status === 200 || resp.status === 404 || resp.status === 410)) {
-      return withInitialPublicContent(await guardNext(), html, resp.status);
+      if (!(postDocument && Number(url.searchParams.get('replies')) > 0)) return withInitialPublicContent(await guardNext(), html, resp.status, postDocument, resp.headers);
+      html = html.replace(/<script\b(?![^>]*application\/ld\+json)[^>]*>[\s\S]*?<\/script>/gi, '');
     }
     return new Response(html, {
       status: resp.status,
@@ -9094,7 +9181,7 @@ async function handleRequest(request, env, ctx) {
   // never heard of at all. The fn emits its own canonical at the /app twin, so
   // the alternate shapes consolidate there instead of competing.
   const ssrKey = ssrCacheKey(request.url);
-  const ssrHit = await ssrCacheGet(ssrKey);
+  const ssrHit = isBot ? await ssrCacheGet(ssrKey) : null;
   if (ssrHit) return ssrHit;
 
   let ssrPath = pathname;
@@ -9330,6 +9417,7 @@ async function handleRequest(request, env, ctx) {
       // a miss costs the sections, not the page.
       const record = await fetchPostRecord(proxiedPostId);
       postShareRecord = record;
+      if (browserPublicDocument && !publicThreadAllowed(record)) return guardNext();
       // An article lives at its readable slug. Asked for by number (or any
       // other shape), it moves there for good, keeping ?ref and the rest of
       // the query; asked for by slug, every self-link on the page says so.
@@ -9357,7 +9445,20 @@ async function handleRequest(request, env, ctx) {
       // The VideoObject is repaired first, while it is still its own node;
       // socialPostingLd then nests it under the post as it stands.
       html = enrichVideoPost(html, record);
-      html = rewriteJsonLd(html, (ld) => socialPostingLd(ld, record));
+      const postUrl = APP_URL + '/app/post/' + encodeURIComponent(recordSlug || articleSlug || proxiedPostId);
+      const pageParam = url.searchParams.get('replies') || '0';
+      const page = /^\d{1,5}$/.test(pageParam) ? Number(pageParam) : 0;
+      const readable = publicThreadAllowed(record);
+      const thread = readable && (record.commentCount || record.comments?.length || page || url.searchParams.has('c') || url.searchParams.has('comment'))
+        ? await readThreadPage(proxiedPostId, page, url.searchParams.get('c') || url.searchParams.get('comment')) : null;
+      if (page && !thread) return entityUnavailable();
+      if (page && !thread.items.length) return entityNotFound();
+      const threadRecord = readable ? { ...record, comments: thread?.items || record.comments } : null;
+      const nodes = threadNodes(threadRecord, postUrl);
+      const pageUrl = page ? postUrl + '?replies=' + page : postUrl;
+      if (page) html = html.replace(/<link rel="canonical" href="[^"]*">/, '<link rel="canonical" href="' + pageUrl + '">');
+      const body = readable ? cleanComposerText(record.articleBody || record.description) : '';
+      html = rewriteJsonLd(html, (ld) => socialPostingLd(ld, readable ? { ...record, description: body } : null, nodes));
       html = injectPostByline(html, record, (segment) => couldBeProfileSegment(segment, SYSTEM_ROUTES));
       const minter = String((record && record.minter) || '').toLowerCase();
       const byAuthor = minter ? await fetchFeedRows(`minter=${minter}`, 7) : [];
@@ -9368,7 +9469,10 @@ async function handleRequest(request, env, ctx) {
       html = injectBeforeCta(
         html,
         postFactsHtml(record) +
-          commentsHtml(record) +
+          (body ? '<p class="dh-post-text" style="white-space:pre-wrap">' + escHtml(body) + '</p>' : '') +
+          commentsHtml(threadRecord, nodes) +
+          (page ? '<a href="' + postUrl + (page > 1 ? '?replies=' + (page - 1) : '') + '">Previous replies</a> ' : '') +
+          (thread?.hasMore ? '<a href="' + postUrl + '?replies=' + (page + 1) + '">Next replies</a>' : '') +
           postListHtml(who ? `More from ${who}` : 'More from this creator', others, { author: false }),
       );
     } else if (proxiedHandle) {
