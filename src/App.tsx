@@ -60,6 +60,7 @@ const DexPage = React.lazy(() => import("@/pages/app/DexPage"));
 // DM unread total for the nav badges; keeps the messaging stack out of the boot file.
 const DmUnreadBridge = lazyWithRetry(() => import("@/components/app/chat/DmUnreadBridge"));
 const DmMessageBanner = lazyWithRetry(() => import("@/components/app/chat/DmMessageBanner"));
+const VotedOffToast = lazyWithRetry(() => import("@/components/app/VotedOffToast"));
 const DesktopWordmarkPreview = React.lazy(() => import("@/pages/DesktopWordmarkPreview"));
 const DexPoolPage = React.lazy(() => import("@/pages/app/DexPoolPage"));
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -676,6 +677,8 @@ function AppContent() {
       {isAuthenticated && <Suspense fallback={null}><DmUnreadBridge /></Suspense>}
       {/* Phones: a DM that arrives elsewhere drops in at the top, pull down to reply. */}
       {isAuthenticated && <Suspense fallback={null}><DmMessageBanner /></Suspense>}
+      {/* Once per post the community votes off Home: a warning toast. */}
+      {isAuthenticated && <Suspense fallback={null}><VotedOffToast /></Suspense>}
       <Suspense fallback={<PageLoader />}>
         <SurfaceTransition>
           {(loc) => (

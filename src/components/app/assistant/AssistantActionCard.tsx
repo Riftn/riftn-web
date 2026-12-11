@@ -279,7 +279,7 @@ export function AssistantActionCard({ actionId, initial }: { actionId: string; i
       {kind === 'react' && status === 'pending' && (
         <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t('assistantCards.pickReaction', { defaultValue: 'Pick a reaction' })}>
           {[...POST_REACTIONS, 'fitting' as const].map((c) => (
-            <ChoiceChip key={c} choice={c} selected={picked === c} disabled={c === 'dislike' && count > 1} onPick={() => setChoice(c)} />
+            <ChoiceChip key={c} choice={c} selected={picked === c} onPick={() => setChoice(c)} />
           ))}
         </div>
       )}

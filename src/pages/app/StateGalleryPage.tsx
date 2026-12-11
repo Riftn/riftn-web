@@ -288,6 +288,11 @@ function ChatBackgroundGallery({ editorOpen }: { editorOpen: boolean }) {
       <div data-read-languages-gallery>
         <h2 className="mb-3 text-sm font-semibold">Languages I read</h2>
         <AutoTranslateSetting />
+        <div data-voted-off-gallery className="my-3 flex flex-wrap gap-2">
+          {(['first', 'second', 'third'] as const).map((level, i) => (
+            <button key={level} type="button" data-voted-off-open={level} onClick={() => void import('@/components/app/VotedOffToast').then((m) => m.showVotedOffToast({ tokenId: 1000 + i, nth: i + 1, level, at: '' }))} className="rounded-xl border border-white/15 px-4 py-2 text-sm font-medium">Voted off #{i + 1}</button>
+          ))}
+        </div>
         <button type="button" data-auto-translate-toast-open onClick={() => void import('@/components/ui/auto-translate-off-toast').then((m) => m.showAutoTranslateOffToast())} className="my-3 rounded-xl border border-white/15 px-4 py-2 text-sm font-medium">Show auto-translate toast</button>
         <ReadLanguagesSetting />
         <div className="mt-5 space-y-4 text-sm">
