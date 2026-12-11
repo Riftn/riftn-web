@@ -4,11 +4,13 @@
  * own text colour, so every theme's ink (white on dark, near-black on light)
  * carries through. Light surfaces use a softer shadow.
  */
-export function TabBeam({ rect, enableTransition, wide = false }: {
+export function TabBeam({ rect, enableTransition, wide = false, drop = 0 }: {
   rect: { x: number; y: number; width: number; height: number; ready: boolean };
   enableTransition: boolean;
   /** Under the whole tab name (Colourful's named tabs) instead of a short line. */
   wide?: boolean;
+  /** Pixels to lower the line below the tab, onto the edge of the row around it. */
+  drop?: number;
 }) {
   if (!rect.ready) return null;
   const width = wide ? Math.max(16, Math.round(rect.width - 16)) : Math.max(16, Math.round(rect.width * 0.4));
@@ -24,7 +26,7 @@ export function TabBeam({ rect, enableTransition, wide = false }: {
         borderRadius: 3,
         background: 'currentColor',
         boxShadow: '0 0 10px var(--profile-tab-glow, currentColor), 0 0 2px var(--profile-tab-glow, currentColor)',
-        transform: `translate(${rect.x + (rect.width - width) / 2}px, ${rect.y + rect.height - 4}px)`,
+        transform: `translate(${rect.x + (rect.width - width) / 2}px, ${rect.y + rect.height - 4 + drop}px)`,
         transition: enableTransition
           ? 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), width 0.4s cubic-bezier(0.16, 1, 0.3, 1)'
           : 'none',
