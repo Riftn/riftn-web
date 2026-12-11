@@ -38,7 +38,7 @@ function OwnArchive({ address }: { address: string }) {
     queryFn: async () => {
       const page = await getStoryArchive(undefined, 1);
       const usable = (item?: StoryItem | null) => item && item.address.toLowerCase() === address && (!item.isMature || canSeeMature) ? item : null;
-      return { picked: usable(page.cover), newest: usable(page.items[0]) };
+      return { hasItems: page.items.length > 0, picked: usable(page.cover), newest: usable(page.items[0]) };
     },
     staleTime: 60_000,
     retry: false,
@@ -48,12 +48,13 @@ function OwnArchive({ address }: { address: string }) {
   const pick = useMutation({
     mutationFn: (id: string | null) => setArchiveCover(id),
     onSuccess: ({ cover: picked }) => {
-      queryClient.setQueryData(coverKey, { picked, newest: cover.data?.newest ?? null });
+      queryClient.setQueryData(coverKey, { ...cover.data, picked });
       setPicking(false);
       toast.success(t('stories.archiveCoverSaved', { defaultValue: 'Archive cover saved' }));
     },
     onError: () => toast.error(t('stories.archiveCoverFailed', { defaultValue: "Couldn't save the cover. Try again." })),
   });
+  if (!cover.data?.hasItems) return null;
   const title = t('stories.momentArchive', { defaultValue: 'Moment archive' });
 
   return (
