@@ -33,6 +33,8 @@ import {
 } from '@/lib/media-session';
 import { useLocation, useNavigate } from 'react-router-dom';
 import MoreVertical from "@/components/ui/cut-icons/morevertical";
+import VideoIcon from "@/components/ui/cut-icons/video";
+import CheckIcon from "@/components/ui/cut-icons/check";
 import { Heart, StopCircle, Activity, Loader2, ChevronDown, Headphones } from "lucide-react";
 import AssistantNavIcon from "@/components/ui/AssistantNavIcon";
 import Flag from "@/components/ui/cut-icons/report";
@@ -82,7 +84,6 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
@@ -1990,24 +1991,33 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   };
 
   // The viewer's own pick between the light copy and the full stream.
+  const lightChecked = lightOn || (wantLight && lightPick === 'light');
   const lightOption = lightUrl && !streamEnded ? (
-    <DropdownMenuCheckboxItem
-      checked={lightOn || (wantLight && lightPick === 'light')}
-      onCheckedChange={(checked) => setLightChoice(checked ? 'light' : 'source')}
-      className="cursor-pointer text-white focus:bg-zinc-700 focus:text-white"
+    // A plain row with its icon, so it lines up with the rows under it (the
+    // checkbox row's empty indent sat it off to the right).
+    <DropdownMenuItem
+      role="menuitemcheckbox"
+      aria-checked={lightChecked}
+      onSelect={(e) => { e.preventDefault(); setLightChoice(lightChecked ? 'source' : 'light'); }}
+      className="text-white hover:bg-zinc-700 focus:bg-zinc-700 focus:text-white cursor-pointer gap-2"
     >
-      {t('liveQuality.lighter', 'Lighter video (saves data)')}
-    </DropdownMenuCheckboxItem>
+      <VideoIcon className="w-4 h-4" />
+      <span className="flex-1">{t('liveQuality.lighter', 'Lighter video (saves data)')}</span>
+      {lightChecked && <CheckIcon className="w-4 h-4" />}
+    </DropdownMenuItem>
   ) : null;
 
   const chatOverlayOption = canToggleChatOverlay ? (
-    <DropdownMenuCheckboxItem
-      checked={showChatOverlay}
-      onCheckedChange={setShowChatOverlay}
-      className="cursor-pointer text-white focus:bg-zinc-700 focus:text-white"
+    <DropdownMenuItem
+      role="menuitemcheckbox"
+      aria-checked={showChatOverlay}
+      onSelect={(e) => { e.preventDefault(); setShowChatOverlay(!showChatOverlay); }}
+      className="text-white hover:bg-zinc-700 focus:bg-zinc-700 focus:text-white cursor-pointer gap-2"
     >
-      {t('liveOverlay.showCreatorChat', 'Show creator’s chat overlay')}
-    </DropdownMenuCheckboxItem>
+      <MessageSquare className="w-4 h-4" />
+      <span className="flex-1">{t('liveOverlay.showCreatorChat', 'Show creator’s chat overlay')}</span>
+      {showChatOverlay && <CheckIcon className="w-4 h-4" />}
+    </DropdownMenuItem>
   ) : null;
 
   const optionsTrigger = (

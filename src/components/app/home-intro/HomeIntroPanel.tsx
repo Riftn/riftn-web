@@ -81,6 +81,7 @@ const entityCopy = () =>
 const LINKS: { to: string; label: string }[] = [
   { to: '/docs/overview', get label() { return _translateCopy("copy.370aae90c548", { defaultValue: "Riftn overview" }); } },
   { to: '/docs/faq', get label() { return _translateCopy("copy.e956a9404b46", { defaultValue: "Frequently asked questions" }); } },
+  { to: '/guides/best-decentralised-social-media-platforms-2026', get label() { return _translateCopy('home.compareSocialPlatforms', { defaultValue: 'Compare decentralized social platforms' }); } },
   { to: '/guides/what-is-watch-to-earn', get label() { return _translateCopy("copy.e38e06989024", { defaultValue: "What is watch-to-earn?" }); } },
   { to: '/guides/tokenized-subscriptions-explained', get label() { return _translateCopy("copy.23373242820a", { defaultValue: "Tokenised subscriptions" }); } },
 ];

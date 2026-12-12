@@ -264,7 +264,11 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
 
     // A switch is any move from one real account to a different one. On the very
     // first load of a persisted session (prev === null) it's not a switch.
-    const switching = prev !== null && prev !== addr;
+    let lastWallet = prev;
+    if (!lastWallet) {
+      try { lastWallet = localStorage.getItem(LAST_WALLET_KEY); } catch { /* storage unavailable */ }
+    }
+    const switching = lastWallet !== null && lastWallet !== addr;
 
     // Instant paint from this wallet's mirror. When switching, reset-absent so
     // the previous account's residue clears immediately (even if the mirror is
@@ -311,6 +315,7 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
         readyRef.current = true;
         setHydrated(true);
       } catch {
+        if (cancelled) return;
         readyRef.current = true;
         setHydrated(true);
       }

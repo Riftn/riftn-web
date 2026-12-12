@@ -267,7 +267,7 @@ describe('theme icon assets', () => {
       'src/pages/app/SuperPowersPage.tsx': /\bRocket\b/,
       'src/pages/app/DaoPage.tsx': /\bLandmark\b/,
       'src/components/app/tv/TVPreviewCard.tsx': /\bTv\b/,
-      'src/components/app/tv/TVChannelCard.tsx': /\bTv\b/,
+      'src/components/app/tv/TVSurf.tsx': /\bTv\b/,
     };
 
     for (const [file, pattern] of Object.entries(guardedImports)) {

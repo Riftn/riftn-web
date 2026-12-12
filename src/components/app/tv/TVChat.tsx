@@ -25,9 +25,12 @@ interface TVChatProps {
    * ungated panel would hold 50 realtime channels open for the whole session.
    */
   enabled?: boolean;
+  /** Height of the message list, where the default card height does not fit. */
+  listClassName?: string;
+  className?: string;
 }
 
-export function TVChat({ channelId, channelName, enabled = true }: TVChatProps) {
+export function TVChat({ channelId, channelName, enabled = true, listClassName = 'h-56', className }: TVChatProps) {
   const { t } = useTranslation();
   const {
     messages,
@@ -56,7 +59,8 @@ export function TVChat({ channelId, channelName, enabled = true }: TVChatProps) 
       onRemoveReaction={removeReaction}
       title={t('tv.liveChat')}
       subtitle={channelName}
-      listClassName="h-56"
+      listClassName={listClassName}
+      className={className}
       draftKey={channelId ? `tv:${channelId}` : null}
       // Playback controls sit right above this; a click in the chat must not
       // reach the card's play/pause handler.

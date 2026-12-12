@@ -128,7 +128,8 @@ export function AppSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
   // Opens on Favorites once it has something in it, otherwise on Main.
   const firstMenuTab = menuGroups[0]?.id === 'favorites' && menuGroups[0].items.length === 0 ? 1 : 0;
   const menuLayout = useMenuLayout();
-  const [menuTab, setMenuTab] = useState(firstMenuTab);
+  const [selectedTab, setMenuTab] = useState<number | null>(null);
+  const menuTab = selectedTab ?? firstMenuTab;
   // A tab dragged along the bar: save the order and stay on the same group.
   const prefs = useUserPreferences();
   const reorderMenuTabs = useCallback((ids: string[]) => {
@@ -178,7 +179,7 @@ export function AppSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
       menuReturns.delete(location.key);
       if (!isDesktop && saved.account === account) {
         const index = menuGroups.findIndex(group => group.id === saved.tab);
-        setMenuTab(index < 0 ? firstMenuTab : index);
+        setMenuTab(index < 0 ? null : index);
         setMenuQuery(saved.query);
         restoreTop.current = saved.top;
         onOpenChange(true);
@@ -188,7 +189,7 @@ export function AppSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
     if (!isOpen) {
       setMenuQuery('');
       setSearchOpen(false);
-      setMenuTab(firstMenuTab);
+      setMenuTab(null);
     }
   }, [location.key, navigationType, isOpen, isDesktop, account, menuGroups, firstMenuTab, onOpenChange]);
 

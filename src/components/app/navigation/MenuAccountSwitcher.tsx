@@ -76,14 +76,16 @@ export function MenuAccountSwitcher({ onNavigate, trigger, side, align = 'end' }
   // Accounts this person helps run (Settings, Team) that are not saved here yet.
   const [teams, setTeams] = useState<TeamMembershipRow[]>([]);
 
+  const activeAddress = auth?.walletAddress?.toLowerCase();
   useEffect(() => {
-    if (!open || !auth?.isAuthenticated || readLiveTeamSession()) return;
+    setTeams([]);
+    if (!activeAddress || !open || !auth?.isAuthenticated || readLiveTeamSession()) return;
     let cancelled = false;
     getTeam()
       .then((overview) => { if (!cancelled) setTeams(overview.teams.filter((m) => m.status === 'active')); })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [open, auth?.isAuthenticated]);
+  }, [open, auth?.isAuthenticated, activeAddress, activeId]);
 
   useEffect(() => {
     const sync = () => {
@@ -94,7 +96,6 @@ export function MenuAccountSwitcher({ onNavigate, trigger, side, align = 'end' }
     return () => window.removeEventListener(PROFILES_CHANGED_EVENT, sync);
   }, []);
 
-  const activeAddress = auth?.walletAddress?.toLowerCase();
   const me = profiles.find((p) => p.id === activeId || p.address.toLowerCase() === activeAddress);
   const others = profiles.filter((p) => p !== me);
   const myName = (me && label(me)) || user?.displayName || user?.username || '';

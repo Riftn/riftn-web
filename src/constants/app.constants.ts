@@ -5,6 +5,7 @@ import Film from "@/components/ui/cut-icons/editor";
 import Zap from "@/components/ui/cut-icons/superpowers";
 import AtSign from "@/components/ui/cut-icons/usernames";
 import Tv from "@/components/ui/cut-icons/live-tv";
+import Music2 from "@/components/ui/cut-icons/music";
 import ArrowDownToLine from "@/components/ui/cut-icons/converter";
 import FolderInput from "@/components/ui/cut-icons/migrate";
 import Blog from "@/components/ui/cut-icons/blog";
@@ -100,6 +101,8 @@ export const NAV_ITEMS: NavItem[] = [
   { icon: Users, label: 'Accounts', path: '/accounts' },
   { icon: Megaphone, label: 'Advertising', path: '/app/ads' },
   { icon: Tv, label: 'Live TV', path: '/tv' },
+  // Music videos, tracks and radio stations, next to Live TV.
+  { icon: Music2, label: 'Music', path: '/music' },
   { icon: Blocks, label: 'Apps', path: '/apps' },
   { icon: ArrowDownToLine, label: 'Converter', path: '/converter' },
   // The converter's batch twin: one link there, a whole channel here.

@@ -504,7 +504,7 @@ export const dehubLinkFor = {
   /** An off-chain post's own slug — use for posts at status 'signed' with a newPostId. */
   newPost: (n: string | number) => `${shareOrigin()}/newpost/${n}`,
   comment: (tokenId: string | number, commentId: string | number) =>
-    `${shareOrigin()}/app/post/${tokenId}?comment=${encodeURIComponent(String(commentId))}`,
+    `${shareOrigin()}/app/post/${tokenId}?c=${encodeURIComponent(String(commentId))}#comment-${encodeURIComponent(String(commentId))}`,
   /** Short post form — /posts/1. */
   postShort: (tokenId: string | number) => `${shareOrigin()}/posts/${tokenId}`,
   /** The author thread hanging off a post — /posts/1/b. */

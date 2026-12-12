@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppSidebar } from '@/components/app/AppSidebar';
+import { writeMenuFavorites } from '@/lib/menu-favorites';
 import { NAV_ITEMS } from '@/constants/app.constants';
 import { NAV_LABEL_KEYS } from '@/components/app/navigation/SidebarNavItem';
 import { MENU_OFF_BY_DEFAULT } from '@/components/app/navigation/menu-groups';
@@ -111,6 +112,18 @@ describe('mobile menu dismissal', () => {
     fireEvent.click(screen.getByText(label));
     expect(screen.getByTestId('path').textContent).toBe(path);
     expect(screen.queryByTestId('menu')).toBeNull();
+  });
+
+  it('shows Main when profile hydration empties Favorites while the menu is open', async () => {
+    localStorage.removeItem('menu-layout');
+    writeMenuFavorites(['nav.profile']);
+    await mount();
+    const favorites = await screen.findByRole('tab', { name: 'nav.groups.favorites' });
+    expect(favorites.getAttribute('aria-selected')).toBe('true');
+    act(() => { writeMenuFavorites([]); });
+    expect(favorites.getAttribute('aria-selected')).toBe('false');
+    fireEvent.click(favorites);
+    expect(favorites.getAttribute('aria-selected')).toBe('true');
   });
 
   it('opens on the Main tab by default and switches groups', async () => {

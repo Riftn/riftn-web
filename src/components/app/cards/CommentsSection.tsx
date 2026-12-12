@@ -52,6 +52,8 @@ import X from "@/components/ui/cut-icons/close";
 import Search from "@/components/ui/cut-icons/search";
 import MessageSquare from "@/components/ui/cut-icons/messages";
 import Mic from "@/components/ui/cut-icons/mic";
+import SendIcon from "@/components/ui/cut-icons/send";
+import ImagesIcon from "@/components/ui/cut-icons/images";
 import Share2 from "@/components/ui/cut-icons/feedshare";
 import Repeat2 from "@/components/ui/cut-icons/repost";
 import ChevronRight from "@/components/ui/cut-icons/next";
@@ -1509,7 +1511,9 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, embedded = fa
    * measuring at `rows={3}` set a floor under the first two lines of growth.
    * The field is `rows={1}` and sizes itself now; the well follows it.
    */
-  const composerMaxHeight = isMobile ? 140 : 180;
+  // Phones: five lines, then the field scrolls, so the tool row and Send
+  // always stay in view above the keyboard.
+  const composerMaxHeight = isMobile ? 114 : 180;
   const resizeInput = useCallback(() => {
     const el = inputRef.current;
     if (!el) return;
@@ -1517,9 +1521,20 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, embedded = fa
       el.style.height = '';
       return;
     }
+    // Measure at `auto` with the transition off, put the old height back,
+    // then set the new one, so phones ease a line at a time (the textarea's
+    // height transition) instead of jumping.
+    // Opening from the one-line well starts at its 20px line, so the box
+    // glides open instead of snapping to two lines.
+    const prev = el.style.height || (isMobile ? '20px' : '');
+    el.style.transition = 'none';
     el.style.height = 'auto';
-    el.style.height = `${Math.min(el.scrollHeight, composerMaxHeight)}px`;
-  }, [composerExpanded, composerMaxHeight]);
+    const next = `${Math.max(isMobile ? 54 : 0, Math.min(el.scrollHeight, composerMaxHeight))}px`;
+    el.style.height = prev;
+    void el.offsetHeight;
+    el.style.transition = '';
+    el.style.height = next;
+  }, [composerExpanded, composerMaxHeight, isMobile]);
 
   // Re-measure on every value change, not just keystrokes: the reply prefill,
   // an emoji, and a restored draft all arrive without an input event.
@@ -2558,7 +2573,12 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, embedded = fa
           return current;
         });
       });
-      inputRef.current?.focus({ preventScroll: true });
+      // A box still focused after the keyboard was closed (Android Back)
+      // ignores focus(), so the keys stayed down until it was tapped again.
+      // Blur and refocus inside the same tap so the keyboard always opens.
+      const field = inputRef.current;
+      if (field && document.activeElement === field) field.blur();
+      field?.focus({ preventScroll: true });
       // Keep the comment being answered in sight once the keyboard is up and
       // the sheet has grown to the space above it.
       const reveal = () => document.querySelector<HTMLElement>(`[data-chat-row="comment"][data-comment-id="${CSS.escape(found.id)}"]`)
@@ -3700,7 +3720,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, embedded = fa
                   className={cn(
                     "bg-transparent text-white text-sm resize-none focus:outline-none placeholder:text-zinc-500 w-full min-w-0",
                     composerExpanded
-                      ? cn("col-span-2 shrink-0 pt-2.5 pb-1 pr-1 min-h-[44px] leading-5", isMobile ? "max-h-[140px]" : "max-h-[180px]")
+                      ? cn("col-span-2 shrink-0 pt-2.5 pb-1 pr-1 leading-5", isMobile ? "max-h-[114px] text-[15px] transition-[height] duration-200 ease-out" : "min-h-[44px] max-h-[180px]")
                       : "flex-1 self-center h-5 min-h-5 py-0 leading-5 overflow-hidden whitespace-nowrap text-ellipsis pr-0"
                   )}
                   rows={1}
@@ -3749,24 +3769,50 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, embedded = fa
                 <div className={cn(
                   "flex items-center gap-1.5",
                   composerExpanded
-                    ? "col-start-1 row-start-2 min-w-0 shrink-0 justify-start pt-1"
+                    ? cn("col-start-1 row-start-2 min-w-0 shrink-0 justify-start pt-1", isMobile && "animate-in fade-in-0 slide-in-from-top-1 duration-200")
                     : "shrink-0 ml-1"
                 )}>
-                  <button
-                    onClick={() => imageInputRef.current?.click()}
-                    data-comment-tool="attach"
-                    className="w-8 h-8 flex-shrink-0 flex items-center justify-center bg-white/[0.08] backdrop-blur-xl border border-white/[0.12] rounded-lg text-zinc-400 hover:text-white transition-colors"
-                    aria-label={t('comments.attachMedia', 'Attach a photo, video or audio')}
-                    title={t('comments.attachMedia', 'Attach a photo, video or audio')}
-                  >
-                    <Paperclip className="w-4 h-4" />
-                  </button>
-                  <EmojiGifPicker
-                    onEmojiSelect={handleCommentEmojiSelect}
-                    onGifSelect={handleCommentGifSelect}
-                    triggerClassName="bg-white/[0.08] backdrop-blur-xl border border-white/[0.12] rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-colors"
-                    iconClassName="w-4 h-4"
-                  />
+                  {isMobile ? (
+                    /* Phones: one paperclip holds everything you can add. A
+                       file row on top, then the emoji, sticker and GIF tabs,
+                       so the box carries one tool instead of three. */
+                    <EmojiGifPicker
+                      onEmojiSelect={handleCommentEmojiSelect}
+                      onGifSelect={handleCommentGifSelect}
+                      triggerLabel={t('comments.attachMedia', 'Attach a photo, video or audio')}
+                      triggerClassName="w-9 h-9 bg-transparent border-0 rounded-[10px] text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors"
+                      triggerIcon={<Paperclip className="w-5 h-5" />}
+                      header={(close) => (
+                        <button
+                          type="button"
+                          data-comment-tool="attach"
+                          onClick={() => { close(); imageInputRef.current?.click(); }}
+                          className="w-full flex items-center gap-3 px-3 py-3 text-sm text-white border-b border-white/10 hover:bg-white/[0.06] transition-colors"
+                        >
+                          <ImagesIcon className="w-5 h-5 text-zinc-300" />
+                          {t('comments.attachMedia', 'Attach a photo, video or audio')}
+                        </button>
+                      )}
+                    />
+                  ) : (
+                    <>
+                      <button
+                        onClick={() => imageInputRef.current?.click()}
+                        data-comment-tool="attach"
+                        className="w-8 h-8 flex-shrink-0 flex items-center justify-center bg-white/[0.08] backdrop-blur-xl border border-white/[0.12] rounded-lg text-zinc-400 hover:text-white transition-colors"
+                        aria-label={t('comments.attachMedia', 'Attach a photo, video or audio')}
+                        title={t('comments.attachMedia', 'Attach a photo, video or audio')}
+                      >
+                        <Paperclip className="w-4 h-4" />
+                      </button>
+                      <EmojiGifPicker
+                        onEmojiSelect={handleCommentEmojiSelect}
+                        onGifSelect={handleCommentGifSelect}
+                        triggerClassName="bg-white/[0.08] backdrop-blur-xl border border-white/[0.12] rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-colors"
+                        iconClassName="w-4 h-4"
+                      />
+                    </>
+                  )}
                   <Drawer open={aiMenu !== 'closed'} onOpenChange={(open) => { if (!open) setAiMenu('closed'); }}>
                     <DrawerContent column glass className="border-t border-white/10 max-h-[90dvh]">
                       <DrawerHeader className="border-b border-white/10">
@@ -3836,17 +3882,18 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, embedded = fa
                       </div>
                     </DrawerContent>
                   </Drawer>
-                  {!voiceNote && (
+                  {!voiceNote && (!isMobile || !newComment.trim()) && (
                     <button
                       onClick={startRecording}
                       data-comment-tool="mic"
-                      className="w-8 h-8 flex-shrink-0 flex items-center justify-center bg-white/[0.08] backdrop-blur-xl border border-white/[0.12] rounded-lg text-zinc-400 hover:text-red-400 transition-colors"
+                      className={cn("flex-shrink-0 flex items-center justify-center text-zinc-400 hover:text-red-400 transition-colors", isMobile ? "w-9 h-9 rounded-[10px]" : "w-8 h-8 bg-white/[0.08] backdrop-blur-xl border border-white/[0.12] rounded-lg")}
                       aria-label={t('comments.recordVoiceNote')}
                     >
-                      <Mic className="w-4 h-4" />
+                      <Mic className={isMobile ? "w-5 h-5" : "w-4 h-4"} />
                     </button>
                   )}
-                  <FadeSlot show={newComment.trim().length > 0} gap={6}>
+                  {/* Desktop: translate sits with the tools. Phones keep it beside AI and Post. */}
+                  <FadeSlot show={!isMobile && newComment.trim().length > 0} gap={6}>
                     <button
                       type="button"
                       onClick={() => { void commentTranslator.translate(); }}
@@ -3874,8 +3921,20 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, embedded = fa
                     </button>
                   </FadeSlot>
                 </div>
-                <div data-comment-actions className={cn("shrink-0 flex items-center", composerExpanded ? "col-start-2 row-start-2 flex-row gap-1.5 pt-1" : "ml-1")}>
-                  <FadeSlot show={isMobile && newComment.trim().length > 0} gap={composerExpanded ? 6 : 0} gapSide="right">
+                <div data-comment-actions className={cn("shrink-0 flex items-center", composerExpanded ? cn("col-start-2 row-start-2 flex-row gap-1.5 pt-1", isMobile && "animate-in fade-in-0 slide-in-from-top-1 duration-200") : "ml-1")}>
+                  <FadeSlot show={isMobile && newComment.trim().length > 0} gap={0} gapSide="right">
+                    <button
+                      type="button"
+                      onClick={() => { void commentTranslator.translate(); }}
+                      disabled={commentTranslator.busy}
+                      data-comment-tool="translate"
+                      aria-label={`${t('copy.8fe147696fbf', { defaultValue: 'Translate' })} · ${translateTargetName()}`}
+                      className="h-9 w-9 flex-shrink-0 flex items-center justify-center rounded-[10px] text-zinc-400 hover:text-white transition-colors disabled:opacity-60"
+                    >
+                      {commentTranslator.busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Languages className="w-[19px] h-[19px]" />}
+                    </button>
+                  </FadeSlot>
+                  <FadeSlot show={isMobile && newComment.trim().length > 0} gap={composerExpanded ? 4 : 0} gapSide="right">
                     <button
                       type="button"
                       onClick={() => setAiMenu('open')}
@@ -3883,9 +3942,9 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, embedded = fa
                       data-comment-tool="ai"
                       aria-label={t('conversation.coach.aiMenu')}
                       title={t('conversation.coach.aiMenu')}
-                      className="h-8 w-8 flex-shrink-0 flex items-center justify-center bg-white/[0.08] backdrop-blur-xl border border-white/[0.12] rounded-lg text-zinc-400 hover:text-white transition-colors disabled:opacity-60"
+                      className="h-9 w-9 flex-shrink-0 flex items-center justify-center rounded-[10px] text-zinc-400 hover:text-white transition-colors disabled:opacity-60"
                     >
-                      {aiRewriting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                      {aiRewriting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-[18px] h-[18px]" />}
                     </button>
                   </FadeSlot>
                   <button
@@ -3908,9 +3967,17 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, embedded = fa
                     // word is swapped for a spinner and the button has no text.
                     aria-label={t('comments.post')}
                     data-comment-send
-                    className="h-8 min-w-8 px-2.5 rounded-lg text-xs font-medium transition-colors flex-shrink-0 bg-gradient-to-br from-white/20 via-white/10 to-white/5 backdrop-blur-xl border border-white/30 text-white shadow-[0_4px_16px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_0_rgba(255,255,255,0.1)] hover:from-white/30 hover:via-white/15 hover:to-white/10"
+                    className={isMobile
+                      // Phones: one filled square, the only solid thing in the box.
+                      ? cn("h-9 w-9 rounded-[10px] flex-shrink-0 flex items-center justify-center transition-colors", canPost ? "bg-[#F9FBFF] text-[#010305] [html[data-theme=light]_&]:bg-[var(--ink)] [html[data-theme=light]_&]:text-white [html[data-system-tone=light]_&]:bg-[var(--ink)] [html[data-system-tone=light]_&]:text-white" : "bg-white/10 text-zinc-500")
+                      : "h-8 min-w-8 px-2.5 rounded-lg text-xs font-medium transition-colors flex-shrink-0 bg-gradient-to-br from-white/20 via-white/10 to-white/5 backdrop-blur-xl border border-white/30 text-white shadow-[0_4px_16px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_0_rgba(255,255,255,0.1)] hover:from-white/30 hover:via-white/15 hover:to-white/10"}
                   >
-                    {isSubmitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : t('comments.post')}
+                    {isSubmitting
+                      ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      : isMobile
+                        // Filled white on dark themes, ink on light ones.
+                        ? <SendIcon className="w-[17px] h-[17px]" />
+                        : t('comments.post')}
                   </button>
                 </div>
               </div>
