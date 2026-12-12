@@ -7,16 +7,11 @@ const reels = (columns: number, total = 20) => Array.from({ length: total }, (_,
     return batch < 0 ? [] : [{ posts, batch }];
   });
 
-it('fills the opening fullscreen row without dropping or duplicating reel batches', () => {
-  expect(reels(3)).toEqual([{ posts: 3, batch: 0 }, { posts: 6, batch: 1 }, { posts: 18, batch: 2 }]);
-  expect(reels(2)[0]).toEqual({ posts: 2, batch: 0 });
-  expect(reels(1)).toEqual([{ posts: 1, batch: 0 }, { posts: 6, batch: 1 }, { posts: 18, batch: 2 }]);
-});
-
-it('still shows the opening reel on a feed shorter than a full row', () => {
-  expect(reels(3, 2)).toEqual([{ posts: 2, batch: 0 }]);
-  expect(reels(3, 1)).toEqual([{ posts: 1, batch: 0 }]);
-  expect(reels(3, 0)).toEqual([]);
+it('leaves the opening posts clear at every width', () => {
+  for (const columns of [1, 2, 3]) {
+    expect(reels(columns)).toEqual([{ posts: 6, batch: 0 }, { posts: 18, batch: 1 }]);
+    expect(reels(columns, 5)).toEqual([]);
+  }
 });
 
 it('keeps account suggestions apart from the opening reels', () => {
