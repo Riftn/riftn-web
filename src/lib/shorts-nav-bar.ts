@@ -8,9 +8,18 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
  * on the clip behind it and the clip never takes the bar's taps.
  */
 let docks = 0;
+let hiddenDocks = 0;
 const listeners = new Set<() => void>();
 const pressListeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
+
+export function useShortsNavBarHidden(): boolean {
+  return useSyncExternalStore(
+    (l) => { listeners.add(l); return () => { listeners.delete(l); }; },
+    () => hiddenDocks > 0,
+    () => false,
+  );
+}
 
 export function useShortsNavBarDocked(): boolean {
   return useSyncExternalStore(
@@ -31,7 +40,14 @@ const BAR_SELECTOR = '[data-bottom-nav]';
  * Docks the bar while `enabled` and returns the room to leave for it at the
  * bottom of the viewer: the bar's full height, or 0 when this page has no bar.
  */
-export function useDockShortsNavBar(enabled: boolean, onBarPress: () => void): number {
+export function useDockShortsNavBar(enabled: boolean, onBarPress: () => void, hidden = false): number {
+  // Reserve the same height while hidden so the current slide never resizes.
+  useEffect(() => {
+    if (!enabled || !hidden) return;
+    hiddenDocks++;
+    emit();
+    return () => { hiddenDocks--; emit(); };
+  }, [enabled, hidden]);
   const [space, setSpace] = useState(0);
   const pressRef = useRef(onBarPress);
   pressRef.current = onBarPress;

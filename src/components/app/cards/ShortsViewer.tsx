@@ -654,7 +654,7 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
   // bar closes the viewer before the bar acts. Comments, full screen and the
   // corner player have the whole screen to themselves.
   const navBarDocked = isMobile && !mini.minimized && !isFullscreen && !showComments;
-  const navBarSpace = useDockShortsNavBar(navBarDocked, onClose);
+  const navBarSpace = useDockShortsNavBar(navBarDocked, onClose, autoHidden || overlaysHidden);
 
   /**
    * Phones: a wide video and the way the phone is held.
