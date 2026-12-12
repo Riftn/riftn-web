@@ -237,6 +237,7 @@ const YoutubeMigratePage = React.lazy(() => import("./pages/app/YoutubeMigratePa
 const GovernanceProposalPage = React.lazy(() => import("./pages/app/GovernanceProposalPage"));
 const PacksPage = React.lazy(() => import("./pages/app/PacksPage"));
 const PackPage = React.lazy(() => import("./pages/app/PackPage"));
+const GameStudioPage = React.lazy(() => import("./pages/app/GameStudioPage"));
 const BuilderPage = React.lazy(() => import("./pages/app/BuilderPage"));
 const BuilderPreviewPage = React.lazy(() => import("./pages/app/BuilderPreviewPage"));
 const PairTestPage = React.lazy(() => import("./pages/app/PairTestPage"));
@@ -725,6 +726,8 @@ function AppContent() {
             }
           />
           {/* Public, auth-free renderer for a built app — the shareable link. */}
+          <Route
+            path="/builder/games" element={<Suspense fallback={<PageLoader />}><GameStudioPage /></Suspense>} />
           <Route
             path="/builder/preview/:id"
             element={
