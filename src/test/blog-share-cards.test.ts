@@ -147,6 +147,26 @@ describe('clean blog slugs', () => {
   });
 });
 
+describe('public reading pages', () => {
+  it.each(['text/html', '*/*'])('serves current USD plans with Accept %s', async accept => {
+    const response = await worker.fetch(new Request('https://riftn.com/pricing', {
+      headers: { Accept: accept, 'User-Agent': 'Mozilla/5.0 Chrome/149.0.0.0 Safari/537.36' },
+    }), makeEnv(), { waitUntil() {} });
+    const html = await response.text();
+    expect(response.status).toBe(200);
+    expect(html).toContain('Creator Studio plans in USD');
+    expect(html).toContain('$15 per month with 12,000 tokens');
+    expect(html).toContain('$19 per month with 15,000 tokens');
+    expect(html).not.toContain('£99/mo');
+    expect(html).toContain('src="/assets/app.js"');
+  });
+
+  it('includes guide text for link readers without an Accept header', async () => {
+    const response = await worker.fetch(new Request('https://riftn.com/guides/' + NEW_SLUG), makeEnv(), { waitUntil() {} });
+    expect(await response.text()).toContain('<article>');
+  });
+});
+
 describe('blog post crawler markup', () => {
   it('gives browser navigations a Docs skeleton and keeps the article as a no-JavaScript fallback', async () => {
     const response = await worker.fetch(new Request('https://riftn.com/guides/' + NEW_SLUG, {

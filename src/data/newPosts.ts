@@ -1,3 +1,4 @@
+import { creatorDecisionGuides } from './posts/creatorDecisionGuides';
 import { BlogPost as BlogPostType } from '@/types/blog';
 import { boomAirdropPost } from './posts/boomAirdropPost';
 import { fansiteAcquisitionPost } from './posts/fansiteAcquisitionPost';
@@ -1445,6 +1446,7 @@ const bnbPoolUpdatePost: BlogPostType = {
 };
 
 export const newPosts: BlogPostType[] = [
+  ...creatorDecisionGuides,
   blockchainsMostCommits2026Post,
   openSourceMostCommits2026Post,
   mostActiveCryptoDecember2026Post,

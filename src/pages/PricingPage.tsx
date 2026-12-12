@@ -114,6 +114,9 @@ export default function PricingPage() {
           >{_copy("copy.3132d47e432c", { defaultValue: "Open Creator" })}</Link>
         </header>
         <main>
+          <p className="mx-auto max-w-3xl px-5 pt-6 text-center text-sm leading-relaxed text-white/70">
+            {_copy("pricing.socialAndStudio", { defaultValue: "Joining Riftn and publishing a standard post are free. Creator Studio plans cover optional creative tools. Channel imports and on-chain mints have separate quotes. Check the amount before confirming." })}
+          </p>
           <PricingSection />
           {/* /pricing (Creator Studio AI plans) and /premium (Riftn Extra social
               membership) are different products — disambiguate for both users

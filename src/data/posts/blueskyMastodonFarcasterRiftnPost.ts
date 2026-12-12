@@ -9,6 +9,12 @@ export const blueskyMastodonFarcasterRiftnPost: BlogPost = {
 
 **The short answer:** for private messages, Riftn is the only one of the four with end-to-end encrypted direct messages built into its own app. Mastodon gives you the most control over who runs your server. Bluesky and Farcaster make almost everything you do public by design.
 
+## Which network fits your show?
+
+For an existing Twitch audience, Bluesky’s [Live Now badge](https://bsky.social/about/blog/01-26-2026-whats-next-at-bluesky) links to the broadcast. With Mastodon, check the server’s rules before promoting it. For a vote embedded in a post, [compare Farcaster Mini Apps with Riftn chat](/guides/riftn-vs-farcaster-decentralized-social-platform-comparison).
+
+Nostr adds another choice. A signed public event can travel across several relays, so removing one copy may leave others accessible. [Compare Nostr relays and zaps with Riftn](/guides/riftn-vs-nostr-censorship-resistance-token-incentives) before associating a public account with payments. On Riftn, keep private details out of posts you mint. Public blockchain records can outlast the original post.
+
 ## The comparison at a glance
 
 - **Encrypted direct messages:** Riftn yes, built in. Bluesky no, only through a separate app called Germ. Mastodon not yet, with work funded in 2026. Farcaster no.
@@ -94,7 +100,7 @@ Riftn is an open source social media protocol. Its code is public, its handles w
   bannerImageAlt: 'Bluesky vs Mastodon vs Farcaster vs Riftn: which decentralized social network is best for privacy in 2026',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-11-24T22:00:00.000Z',
-  updatedAt: '2026-11-24T22:00:00.000Z',
+  updatedAt: '2026-12-12T19:20:00.000Z',
   tags: ['Bluesky', 'Mastodon', 'Farcaster', 'Privacy', 'Decentralized Social Media', 'Riftn'],
   readingTime: 6,
   featured: false,

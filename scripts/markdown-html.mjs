@@ -1,3 +1,4 @@
+import { guideTable } from '../src/lib/guide-table.js';
 const APP_URL = 'https://riftn.com';
 const escHtml = (s) => String(s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -68,7 +69,8 @@ export function mdToHtml(md) {
     }
   };
 
-  for (const raw of lines) {
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
     const line = raw.trimEnd();
     if (line.trim().startsWith('```')) {
       if (inFence) {
@@ -82,6 +84,20 @@ export function mdToHtml(md) {
       continue;
     }
     if (inFence) { fence.push(raw); continue; }
+    if (line.trimStart().startsWith('|') && (i === 0 || !lines[i - 1].trim())) {
+      let end = i + 1;
+      while (end < lines.length && lines[end].trim()) end++;
+      const table = guideTable(lines.slice(i, end));
+      if (table) {
+        flushPara(); flushList();
+        const head = table.head.map(cell => `<th scope="col">${escHtml(cell)}</th>`).join('');
+        const rows = table.body.map(([label, ...cells]) =>
+          `<tr><th scope="row">${escHtml(label)}</th>${cells.map(cell => `<td>${escHtml(cell)}</td>`).join('')}</tr>`);
+        out.push(`<div style="overflow-x:auto" tabindex="0"><table><thead><tr>${head}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`);
+        i = end - 1;
+        continue;
+      }
+    }
 
     const h = line.match(/^(#{1,6})\s+(.*)$/);
     if (h) {

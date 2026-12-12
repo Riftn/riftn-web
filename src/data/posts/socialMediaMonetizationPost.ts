@@ -6,7 +6,17 @@ export const socialMediaMonetizationPost: BlogPostType = {
   title: 'How monetization works on social media apps',
   excerpt: 'Follower minimums, activity tests, invitation walls and payout floors for Instagram, TikTok, YouTube, Facebook, X, Snap and Twitch, with the 2026 and 2027 rule changes that reset the numbers.',
   content: `
-**On Riftn, anyone can monetize from their first view, using permissionless smart contracts for subscriptions, PPVs or paid messages. There are no thresholds or requirements, and everything is peer to peer with minor platform fees. All profit is shared between stakeholders too!**
+A creator earning a tip, selling a subscription and showing an ad is dealing with three different revenue calculations. Compare the same source of income and check which costs come out first.
+
+## What the creator keeps
+
+| Platform and product | Creator share | Basis |
+| --- | --- | --- |
+| Riftn tips, pay-per-view, subscriptions and bounties | 90% to 99% | After a 10% standard platform fee or as little as 1% with Megalodon |
+| YouTube Watch Page ads | 55% | Net ad revenue under the Watch Page Monetization Module |
+| Twitch Plus subscriptions | 60% or 70% | Eligible net subscription revenue at the qualifying Plus level |
+
+For a 100-unit Riftn tip, the platform fee leaves 90 units without a badge and 99 at the top tier. That calculation does not apply to ad revenue or guarantee an audience. Check [Riftn fee tiers](/docs/dapps), [YouTube partner terms](https://support.google.com/youtube/answer/72902) and [Twitch Plus eligibility](https://help.twitch.tv/s/article/plus-program?language=en_US).
 
 Every major social platform now runs some version of a creator revenue program. The labels sound similar (rewards, partnerships, subscriptions, gifts) but the rules behind them are not. One platform pays on watch time. Another pays on verified impressions. A third pays on product sales. A fourth pays only if it invites you first.
 
@@ -140,6 +150,7 @@ That is why "getting monetized" is no longer one milestone. It is a stack of pro
   author: {
     name: 'Riftn Team',
   },
+  updatedAt: '2026-12-12T19:20:00.000Z',
   publishedAt: '2026-09-03T09:00:00.000Z',
   tags: ['Creator Economy', 'Monetization', 'Instagram', 'TikTok', 'YouTube', 'Facebook', 'X', 'Snap', 'Twitch'],
   readingTime: 13,
