@@ -1,6 +1,6 @@
 # Riftn
 
-> Riftn (riftn.com), formerly DeHub (dehub.io), is an open source, user-owned and censorship-resistant social media protocol, in development since 2021, with a web app and mobile apps. Posts can be minted on-chain, creators keep their audience and up to 99% of their revenue, and its token, $RIFT, replaces the old DHB token for tips, watch-to-earn rewards, unlocks and Creator Studio. $RIFT is Riftn’s in-app currency. You can already use it inside Riftn. The on-chain token has yet to launch and has no official contract address or exchange listing. Governance voting is free. Not to be confused with DePaul University's DeHUB portal or Rowan's DEHub.
+> Riftn (riftn.com), formerly DeHub (dehub.io), is an open source, user-owned and censorship-resistant social media protocol, in development since 2021, with a web app and mobile apps. Posts can be minted on-chain, creators can receive tips and offer subscriptions, and its token, $RIFT, replaces the old DHB token for tips, watch-to-earn rewards, unlocks and Creator Studio. $RIFT is Riftn’s in-app currency. You can already use it inside Riftn. The on-chain token has yet to launch and has no official contract address or exchange listing. Governance voting is free. Not to be confused with DePaul University's DeHUB portal or Rowan's DEHub.
 
 Every link below is a public page that renders without an account. The app's signed-in screens (messages, wallet, notifications, settings) are private and not listed. Machine-readable API access for assistants is described in [skill.md](https://riftn.com/skill.md). The full text of the FAQ and every guide below is in [llms-full.txt](https://riftn.com/llms-full.txt).
 
@@ -8,7 +8,7 @@ Every link below is a public page that renders without an account. The app's sig
 
 - Name: Riftn. It was called DeHub until November 2026. The old address dehub.io forwards to riftn.com, and old links keep working.
 - What it is: a social media protocol. It is open source and user-owned, with video, shorts, live streaming, music, encrypted messaging, communities, browser games and a built-in wallet.
-- Cost: free to join and post. Creators keep up to 99% of what they earn, and tips arrive on-chain as they are sent.
+- Cost: free to join and post. The platform fee on tips, pay-per-view, subscriptions and bounties ranges from 10% without a badge to 1% with Megalodon. Creators keep 90% to 99% before other costs. This range does not apply to ad revenue.
 - Token: $RIFT is Riftn’s in-app currency. You can already use it inside Riftn. The on-chain token has yet to launch and has no official contract address or exchange listing. $RIFT is used for tips, unlocks and rewards. DHB is the legacy asset. See the rebrand guide for the announced migration plan.
 - Apps: web at riftn.com, Android on Google Play or direct APK, and iPhone on the App Store.
 - Is Riftn the same as DeHub? Yes. [What changed and what did not](https://riftn.com/guides/is-riftn-the-same-as-dehub).
@@ -45,7 +45,7 @@ Every link below is a public page that renders without an account. The app's sig
 - [Migrate a whole profile](https://riftn.com/migrate-youtube): Bulk-import a channel or profile to Riftn.
 - [Builder](https://riftn.com/builder): Build and host a mini app by messaging the Riftn assistant.
 - [Riftn Extra](https://riftn.com/premium): Premium membership perks and pricing.
-- [Pricing](https://riftn.com/pricing): Creator Studio plans.
+- [Pricing](https://riftn.com/pricing): Optional Creator Studio plans in USD with monthly and annual billing.
 
 ## Token, trading and governance
 
@@ -59,8 +59,14 @@ Every link below is a public page that renders without an account. The app's sig
 
 ## Guides
 
+- [Riftn vs Farcaster for creators running a live show](https://riftn.com/guides/riftn-vs-farcaster-decentralized-social-platform-comparison)
+- [Riftn vs Nostr for independent broadcasters](https://riftn.com/guides/riftn-vs-nostr-censorship-resistance-token-incentives)
+- [Riftn vs Lens Protocol for a members-only DAO](https://riftn.com/guides/riftn-vs-lens-protocol-dao-token-gated-content)
+- [How to mint a post or live stream on Riftn](https://riftn.com/guides/mint-posts-and-live-streams)
+- [When a live stream disappears, what should a creator check?](https://riftn.com/guides/protect-your-live-community)
+- [Riftn vs Discord vs Telegram for community rewards](https://riftn.com/guides/riftn-vs-discord-vs-telegram)
 - [Best decentralized streaming apps 2026](https://riftn.com/guides/best-decentralized-streaming-apps): Decentralized streaming apps you can actually watch on, compared.
-- [What is watch-to-earn?](https://riftn.com/guides/what-is-watch-to-earn): How watch-to-earn works and how Riftn pays viewers on-chain.
+- [What is watch-to-earn?](https://riftn.com/guides/what-is-watch-to-earn): How creators fund bounties for qualifying views. Rewards depend on eligibility and available budget.
 - [Is watch-to-earn legit?](https://riftn.com/guides/is-watch-to-earn-legit): Realistic earnings, red flags and a checklist for any platform.
 - [Best watch-to-earn platforms 2026](https://riftn.com/guides/best-watch-to-earn-platforms-2026): Which watch-to-earn apps pay real money.
 - [Tokenised subscriptions explained](https://riftn.com/guides/tokenized-subscriptions-explained): On-chain memberships you own and can resell.
