@@ -397,7 +397,7 @@ export const es = {
     harpoonDesc: 'Aparece en la línea de tiempo de titulares de insignias seleccionados, como ballenas, tiburones, etc.',
     feeTierTitle: 'Sistema de niveles de tarifas',
     feeTierSubtitle: 'Reducción de tarifas basada en insignias',
-    feeTierDesc: "La comisión inicial del 10% baja 0,69 puntos por nivel hasta el 1% con Megalodon, una reducción del 90%.",
+    feeTierDesc: "Sin insignia se aplica una comisión de plataforma del 10% a las propinas, las suscripciones, las recompensas y los pagos por visión. Cada nivel reduce la comisión en 0,69 puntos porcentuales. Con Megalodon pagas un 1%, una reducción del 90% frente a la tarifa inicial.",
     platformFeeStructure: 'Estructura de tarifas de la plataforma',
     fee: 'tarifa',
     feeCalcBenefits: 'Beneficios del cálculo de tarifas',

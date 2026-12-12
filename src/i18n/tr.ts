@@ -503,7 +503,7 @@ export const tr = {
     spTierNone: "Badge Yok",
     feeTierTitle: "Ücret Seviyesi Sistemi",
     feeTierSubtitle: "Rozete Dayalı Ücret İndirimi",
-    feeTierDesc: "%10 olan kesinti her kademede 0,69 puan düşer ve Megalodon ile %1 olur. Bu, %90 indirim demektir.",
+    feeTierDesc: "Rozeti olmayan kullanıcıların bahşiş, abonelik, ödül ve izleme başına ödemelerinde platform kesintisi %10 olarak başlar. Her rozet kademesinde 0,69 yüzde puanı azalır. Megalodon seviyesinde %1 kesinti uygulanır. Bu, başlangıç ücretine göre %90 indirimdir.",
     platformFeeStructure: "Platform Ücret Yapısı",
     fee: "ücret",
     feeCalcBenefits: "Ücret Hesaplamasının Avantajları",
