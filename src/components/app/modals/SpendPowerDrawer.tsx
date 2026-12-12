@@ -21,7 +21,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  * **Only offer what the server will accept.** Every refusal in
  * `superpower.service.ts` runs before the allowance is taken, so a bad pick
  * costs nothing — but it still reads as broken, which is the thing being
- * fixed. So Boost lists only posts under a week old and Second Wind only older
+ * fixed. So Boost lists only posts under 14 days old and Second Wind only older
  * ones, Deep Current hides your own posts because it is a gift, and Front Row
  * lists only Stages you host that have not ended. One rule is left to the
  * server: Comment Anchor's "somebody else's thread". The comments API does not
@@ -264,7 +264,7 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
           onOpenChange(false);
         },
         // The server writes these sentences for a person to read — "Post in
-        // that category first", "That post is over a week old". Show them.
+        // that category first", "That post is over 14 days old". Show them.
         onError: (error: unknown) =>
           toast.error(error instanceof Error ? error.message : t('superpowers.boostFailed')),
       },
@@ -348,14 +348,14 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
                           defaultValue: 'Search for a post, or paste a link to one.',
                         })
                       : power?.key === 'boost'
-                        ? t('superpowers.noRecentPosts', {
+                        ? t('superpowers.noRecentPosts14', {
                             defaultValue:
-                              'Nothing here from the last week. Anything older takes a Second Wind.',
+                              'Nothing here from the last 14 days. Anything older takes a Second Wind.',
                           })
                         : power?.key === 'second_wind'
-                          ? t('superpowers.noOlderPosts', {
+                          ? t('superpowers.noOlderPosts14', {
                               defaultValue:
-                                'Nothing here older than a week. Anything newer takes a Boost.',
+                                'Nothing here older than 14 days. Anything newer takes a Boost.',
                             })
                           : t('superpowers.noPostsFound', { defaultValue: 'No posts found.' })}
                   </p>

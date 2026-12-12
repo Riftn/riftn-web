@@ -9,7 +9,7 @@
  * the Boost/Second Wind age line cuts the right way round.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { WEEK_MS, ageSuits, postIdFromInput } from '../spend-power-target';
+import { BOOST_WINDOW_MS, ageSuits, postIdFromInput } from '../spend-power-target';
 
 describe('postIdFromInput', () => {
   it('reads a post id out of the three things people actually paste', () => {
@@ -39,7 +39,8 @@ describe('ageSuits', () => {
 
   it('gives Boost the recent half and Second Wind the archive', () => {
     const fresh = iso(2 * 24 * 60 * 60 * 1000);
-    const old = iso(WEEK_MS + 60_000);
+    expect(BOOST_WINDOW_MS).toBe(14 * 24 * 60 * 60 * 1000);
+    const old = iso(BOOST_WINDOW_MS + 60_000);
 
     expect(ageSuits('boost', fresh)).toBe(true);
     expect(ageSuits('boost', old)).toBe(false);
@@ -54,7 +55,7 @@ describe('ageSuits', () => {
     const now = Date.now();
     const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(now);
     try {
-      const exactly = new Date(now - WEEK_MS).toISOString();
+      const exactly = new Date(now - BOOST_WINDOW_MS).toISOString();
       expect(ageSuits('boost', exactly)).toBe(true);
       expect(ageSuits('second_wind', exactly)).toBe(false);
     } finally {
