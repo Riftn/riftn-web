@@ -392,6 +392,19 @@ export function TVSurf() {
     strip.scrollTo({ left: el.offsetLeft - (strip.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' });
   }, [index, channels]);
 
+  // Up to 3,000 channels. Mount only the rows around the viewport.
+  const guide = useRef<HTMLElement>(null);
+  const [firstRow, setFirstRow] = useState(0);
+  const start = Math.max(0, firstRow - 6);
+  useEffect(() => {
+    const el = guide.current;
+    if (!el || phone) return;
+    if (index * 48 < el.scrollTop || (index + 1) * 48 > el.scrollTop + el.clientHeight) {
+      el.scrollTop = Math.max(0, index * 48 - el.clientHeight / 2 + 24);
+    }
+    setFirstRow(Math.floor(el.scrollTop / 48));
+  }, [phone, index, channels.length]);
+
   if (!channel) {
     return (
       <div className="flex min-h-[60dvh] flex-col items-center justify-center gap-3 px-6 text-center">
@@ -468,7 +481,7 @@ export function TVSurf() {
         </div>
 
         <div className="px-3 pt-4">
-          <TVChat channelId={channel.id} channelName={channel.name} enabled={onScreen} listClassName="h-[38dvh]" className="border-0 bg-transparent p-0" />
+          <TVChat channelId={channel.id} channelName={channel.name} enabled={onScreen} listClassName="h-[30dvh]" className="border-0 bg-transparent p-0" />
         </div>
         {finder}
       </div>
@@ -529,7 +542,22 @@ export function TVSurf() {
 
       <div className="hidden w-[340px] flex-shrink-0 flex-col gap-3 lg:flex">
         <TvPairPanel />
-        <TVChat channelId={channel.id} channelName={channel.name} enabled={onScreen} listClassName="h-[calc(100dvh-13rem)] min-h-[200px]" className="rounded-2xl" />
+        <nav ref={guide} onScroll={e => setFirstRow(Math.floor(e.currentTarget.scrollTop / 48))} aria-label={t('tv.srHeading')} className="h-[36dvh] min-h-24 overflow-y-auto overscroll-contain rounded-2xl border border-white/10 p-2">
+          <div style={{ height: channels.length * 48, paddingTop: start * 48 }}>
+          {channels.slice(start, start + 48).map((ch, offset) => {
+            const at = start + offset;
+            return (
+            <button type="button" key={ch.id} aria-current={at === index ? 'true' : undefined}
+              onClick={() => setIndex(at)}
+              className={cn('flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left text-sm text-white', at === index && 'bg-white/10 font-semibold')}>
+              <ChannelLogo channel={ch} size={32} />
+              <span className="min-w-0 flex-1 truncate">{ch.name}</span>
+              {starredIds.includes(ch.id) && <Star aria-hidden className="h-4 w-4 fill-current" />}
+            </button>
+          ); })}
+          </div>
+        </nav>
+        <TVChat channelId={channel.id} channelName={channel.name} enabled={onScreen} listClassName="h-[calc(64dvh-14rem)] min-h-[100px]" className="rounded-2xl" />
       </div>
       {finder}
     </div>
