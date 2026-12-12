@@ -103,8 +103,8 @@ export function EditPostCover({ tokenId, disabled, onBusyChange }: {
   return <section className="space-y-2">
     <h3 className="text-sm font-medium text-zinc-300">{t('drawers.coverTitle')}</h3>
     <p className="text-xs text-zinc-400">{t('drawers.coverHint')}</p>
-    <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-white/10 bg-black">
-      {cover && <img src={cover} alt="" className="h-full w-full object-contain" />}
+    <div className="relative mx-auto w-fit max-w-full overflow-hidden rounded-xl">
+      {cover && <img src={cover} alt="" className="block h-auto max-h-[min(40dvh,320px)] w-auto max-w-full object-contain" />}
       {busy && <div className="absolute inset-0 flex items-center justify-center bg-black/60"><Loader2 className="h-6 w-6 animate-spin text-white" /></div>}
     </div>
     <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif" className="hidden" onChange={event => {
@@ -122,8 +122,8 @@ export function EditPostCover({ tokenId, disabled, onBusyChange }: {
       {loadingFrames && <div className="flex h-12 w-20 flex-shrink-0 items-center justify-center rounded-lg border border-white/10"><Loader2 className="h-4 w-4 animate-spin text-white/60" /></div>}
       {frames.map((frame, index) => <button key={frame.url} type="button" disabled={busy || disabled}
         onClick={() => void save(frame.blob, frame.url)}
-        className="h-12 w-20 flex-shrink-0 overflow-hidden rounded-lg border-2 border-transparent bg-black hover:border-white/60 disabled:opacity-50">
-        <img src={frame.url} alt={`${index + 1}`} className="h-full w-full object-contain" />
+        className="flex-shrink-0 overflow-hidden rounded-lg border-2 border-transparent hover:border-white/60 disabled:opacity-50">
+        <img src={frame.url} alt={`${index + 1}`} className="block h-12 w-auto max-w-none" />
       </button>)}
     </div>
   </section>;
