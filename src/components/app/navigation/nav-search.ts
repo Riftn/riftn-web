@@ -13,7 +13,6 @@ import Tag from "@/components/ui/cut-icons/pricing";
 import Coins from "@/components/ui/cut-icons/coins";
 import Gamepad2 from "@/components/ui/cut-icons/arcade";
 import History from "@/components/ui/cut-icons/history";
-import Music2 from "@/components/ui/cut-icons/music";
 import Video from "@/components/ui/cut-icons/video";
 import Chat from "@/components/ui/cut-icons/chat";
 import Clock from "@/components/ui/cut-icons/clock";
@@ -488,7 +487,6 @@ export const SEARCH_ONLY_ITEMS: readonly NavItem[] = [
   { icon: Mic, label: 'Stages', path: '/stages' },
   { icon: Video, label: "Videos", path: '/videos' },
   { icon: Film, label: "Shorts", path: '/shorts' },
-  { icon: Music2, label: "Music", path: '/music' },
   { icon: Coins, label: "Buy Tokens", path: '/app/buy' },
   { icon: ListOrdered, label: "Top 100", path: '/app/top-100' },
   { icon: Bot, label: "AI Agents", path: '/app/agents' },

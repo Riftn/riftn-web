@@ -345,9 +345,19 @@ function EncryptedMediaPlaceholder({
  * shown from a local blob. Photos and voice open as soon as they render;
  * videos and files wait for a tap, so scrolling past them downloads nothing.
  */
-function DmPhotoButton({ label, src, onClick }: { label: string; src: string; onClick?: () => void }) {
+/** Every opened photo in the album grid a tile sits in, in order. */
+function albumAround(target: HTMLElement): string[] | undefined {
+  const grid = target.closest('[data-dm-album]');
+  if (!grid) return undefined;
+  const srcs = Array.from(grid.querySelectorAll<HTMLElement>('[data-dm-photo]'))
+    .map((el) => el.dataset.dmPhoto || '')
+    .filter(Boolean);
+  return srcs.length > 1 ? srcs : undefined;
+}
+
+function DmPhotoButton({ label, src, onClick }: { label: string; src: string; onClick?: (album?: string[]) => void }) {
   return (
-    <Button type="button" variant="ghost" aria-label={label} onClick={onClick}
+    <Button type="button" variant="ghost" aria-label={label} data-dm-photo={src} onClick={(e) => onClick?.(albumAround(e.currentTarget))}
       className="relative h-auto aspect-square min-w-0 overflow-hidden bg-muted p-0 cursor-zoom-in focus-visible:ring-0 after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring">
       <SettledImg src={src} alt="" className="absolute inset-0 size-full object-cover" />
     </Button>
@@ -376,7 +386,7 @@ function EncryptedMediaBody({
   media: MediaDescriptor;
   mediaUrl?: string;
   voiceDuration?: number | null;
-  onOpenImage?: (url: string) => void;
+  onOpenImage?: (url: string, album?: string[]) => void;
 }) {
   const { t: _copy } = _useCopy();
   // A view-once photo sent to me is only opened on a tap, never drawn in the chat.
@@ -526,7 +536,7 @@ function EncryptedMediaBody({
 
   if (photoTile) {
     const label = _copy("copy.f9c984552075", { defaultValue: "Shared image" });
-    if (url) return <DmPhotoButton src={url} label={label} onClick={() => onOpenImage?.(url)} />;
+    if (url) return <DmPhotoButton src={url} label={label} onClick={(album) => onOpenImage?.(url, album)} />;
     const failed = status === 'error';
     return (
       <Button type="button" variant="ghost" disabled={!failed}
@@ -685,7 +695,7 @@ const MessageBubble = memo(function MessageBubble({
   onEdit?: (message: DmMessage) => void;
   onSaveEdit?: (messageId: string, content: string) => Promise<boolean>;
   onCancelEdit?: () => void;
-  onOpenImage?: (url: string) => void;
+  onOpenImage?: (url: string, album?: string[]) => void;
   currentUserAddress?: string;
   onReact?: (messageId: string, emoji: string) => void;
   onRemoveReaction?: (messageId: string, emoji: string) => void;
@@ -751,11 +761,11 @@ const MessageBubble = memo(function MessageBubble({
   const albumUploading = !!(plainPhotos || encryptedPhotos) && message.uploadStatus === 'pending';
   const privatePhoto = isPrivatePhoto(message);
   const ownPrivatePhoto = isOwnMessage && privatePhoto;
-  const openPlainPhoto = (url: string) => {
+  const openPlainPhoto = (url: string, album?: string[]) => {
     if (!isOwnMessage && message.destruct?.mode === 'time' && !message.destruct.openedAt) {
       void markDmMessageViewed(message._id).catch(() => undefined);
     }
-    onOpenImage?.(url);
+    onOpenImage?.(url, album);
   };
 
   // A plain photo, video or document can be saved from the hover actions.
@@ -1453,7 +1463,7 @@ const MessageBubble = memo(function MessageBubble({
                 {message.uploadStatus === 'failed' ? (
                   <p className="px-2 text-sm text-muted-foreground">{_copy("copy.ca1844969742", { defaultValue: "Unavailable" })}</p>
                 ) : encryptedPhotos ? (
-                  <div className={photoGridClass}>
+                  <div className={photoGridClass} data-dm-album>
                     {encryptedPhotos.map((photo, index) => (
                       <EncryptedMediaBody key={photo.k} messageId={photoMediaKey(message._id, index)}
                         photoTile media={photo} mediaUrl={message.mediaUrls?.[index]?.encrypted ? message.mediaUrls[index].url : undefined}
@@ -1500,12 +1510,12 @@ const MessageBubble = memo(function MessageBubble({
                   <p className="px-2 text-sm text-muted-foreground">{_copy("copy.ca1844969742", { defaultValue: "Unavailable" })}</p>
                 ) : plainPhotos ? (
                   <>
-                    <div className={photoGridClass}>
+                    <div className={photoGridClass} data-dm-album>
                       {plainPhotos.map(photo => {
                         const url = getMediaUrl(photo.url) || photo.url;
                         return <DmPhotoButton key={photo.url} src={url}
                           label={_copy("copy.f9c984552075", { defaultValue: "Shared image" })}
-                          onClick={() => openPlainPhoto(url)} />;
+                          onClick={(album) => openPlainPhoto(url, album)} />;
                       })}
                     </div>
                     {message.content && (
@@ -1945,7 +1955,14 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
   const [showPollDialog, setShowPollDialog] = useState(false);
   const [showSearchBar, setShowSearchBar] = useState(false);
   const [searchQuery, setSearchQuery] = useSurfaceDraft("components/app/chat/DirectMessageChat.tsx:searchQuery", '');
-  const [fullscreenImage, setFullscreenImage] = useState<string | null>(null);
+  const [fullscreenImage, setFullscreenImageUrl] = useState<string | null>(null);
+  // The other photos of the album it was opened from, so the viewer can page
+  // through them (arrows, swipe) instead of one photo at a time.
+  const [fullscreenAlbum, setFullscreenAlbum] = useState<string[] | null>(null);
+  const setFullscreenImage = useCallback((url: string | null, album?: string[]) => {
+    setFullscreenImageUrl(url);
+    setFullscreenAlbum(url && album && album.includes(url) ? album : null);
+  }, []);
   const [forwardMessageTarget, setForwardMessageTarget] = useState<DmMessage | null>(null);
   // Several messages forwarded at once from the Select bar.
   const [bulkForward, setBulkForward] = useState<DmMessage[] | null>(null);
@@ -4294,8 +4311,8 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         </div>
       )}
       <FullscreenImageViewerLazy
-        images={fullscreenImage ? [fullscreenImage] : []}
-        initialIndex={0}
+        images={fullscreenAlbum ?? (fullscreenImage ? [fullscreenImage] : [])}
+        initialIndex={fullscreenAlbum && fullscreenImage ? Math.max(0, fullscreenAlbum.indexOf(fullscreenImage)) : 0}
         isOpen={!!fullscreenImage}
         onClose={() => setFullscreenImage(null)}
         downloadable

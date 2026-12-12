@@ -845,6 +845,17 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
               });
             }}
             onKeyDown={handleKeyDown}
+            onPaste={(event) => {
+              // Pasting a picture attaches it, the same as the full-screen chat.
+              const file = Array.from(event.clipboardData?.items ?? [])
+                .find((item) => item.kind === 'file' && item.type.startsWith('image/'))
+                ?.getAsFile();
+              if (!file) return;
+              event.preventDefault();
+              const check = validatePublicChatMedia(file);
+              if (!check.ok) { toast.error(check.error); return; }
+              setImageFile(file);
+            }}
             maxLength={169}
             className="chat-text-input min-h-[36px] max-h-32 resize-none text-sm bg-transparent border-none text-white placeholder:text-zinc-500 p-0 pr-1 focus-visible:ring-0 focus-visible:ring-offset-0 leading-[1.35]"
             rows={1}
