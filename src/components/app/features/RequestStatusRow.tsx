@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Brain } from 'lucide-react';
 import { TranslatableText } from '@/components/app/TranslatableText';
 import { STATUS_LABELS, type FeatureStatus } from '@/hooks/use-feature-requests';
 import { earlyAccessHoursLeft } from '@/lib/early-access';
@@ -20,6 +21,7 @@ export function RequestStatusRow({
   categoryChip,
   earlyAccessUntil,
   isPoster = false,
+  shippedModel,
 }: {
   status: FeatureStatus;
   note: string;
@@ -27,17 +29,26 @@ export function RequestStatusRow({
   /** Shipped with a head start for its poster until this time. */
   earlyAccessUntil?: string | null;
   isPoster?: boolean;
+  /** Model that built it, shown on Shipped rows beside a brain icon. */
+  shippedModel?: string | null;
 }) {
   const { t } = useTranslation();
   const earlyHours = status === 'shipped' || status === 'completed' ? earlyAccessHoursLeft(earlyAccessUntil) : null;
   const tracked = TRACKED.includes(status);
   // Declined keeps its own "Why:" line below the row.
   const liveNote = status !== 'declined' ? note : '';
+  const model = status === 'shipped' || status === 'completed' ? shippedModel?.trim() || '' : '';
 
   return (
     <div className="rq">
       <div className="rq-row">
         {categoryChip}
+        {model && (
+          <span className="rq-model" data-shipped-model title={model}>
+            <Brain className="rq-model-icon" aria-hidden strokeWidth={2.2} />
+            {model}
+          </span>
+        )}
         {status === 'declined' && (
           <span className="rq-flat-status">
             <i className="rq-dot" aria-hidden />

@@ -48,6 +48,8 @@ export interface FeatureRequest {
   /** Every attachment; `image_url` mirrors the first. Read via featureAttachments(). */
   image_urls?: string[] | null;
   shipped_url?: string | null;
+  /** Model that built it, set when the row is marked Shipped. */
+  shipped_model?: string | null;
   /** Short tag shown next to the status, e.g. "Future review". */
   status_note?: string | null;
   /** Shipped with a head start for its poster until this time (lib/early-access). */
