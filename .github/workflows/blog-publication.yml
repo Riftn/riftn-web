@@ -42,6 +42,7 @@ jobs:
           node scripts/build-seo-i18n.mjs
           version=$(node -p "require('./src/i18n/public-locales.json').version")
           git diff --diff-filter=ACMRT --name-only -z > /tmp/generated-blog-files
+          git ls-files --others --exclude-standard -z -- public/blog-content/ >> /tmp/generated-blog-files
           tar -czf /tmp/blog-locale-assets.tar.gz --null -T /tmp/generated-blog-files "public/locale-pages/$version"
       - uses: actions/upload-artifact@v4
         with:

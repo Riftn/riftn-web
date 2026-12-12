@@ -53,7 +53,7 @@ function makeEnv() {
             return new Response(readFileSync(file, 'utf8'), { status: 200, headers: { 'Content-Type': 'application/json' } });
           }
         }
-        if (u.pathname.startsWith('/guides/') || u.pathname === '/docs/blog' || u.pathname === '/explore') {
+        if (u.pathname.startsWith('/guides/') || u.pathname === '/docs/blog' || u.pathname === '/explore' || u.pathname === '/pricing') {
           return new Response(APP_SHELL, {
             headers: { 'Content-Type': 'text/html' },
           });
