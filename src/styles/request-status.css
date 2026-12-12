@@ -46,6 +46,20 @@ html[data-theme='light'] .rq {
   color: var(--rq-ink);
   white-space: nowrap;
 }
+.rq-model {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--rq-ink);
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rq-model-icon { width: 12px; height: 12px; flex: none; color: var(--rq-accent); }
 .rq-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--rq-muted); flex: none; }
 
 /* Track */
