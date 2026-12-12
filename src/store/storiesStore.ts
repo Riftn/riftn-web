@@ -21,6 +21,7 @@ export interface StoryRemixSource {
 }
 
 interface StoriesState {
+  postReturn: { origin: string; path: string; wallet: string | null; entries: ShelfEntry[]; author: number; item: number } | null;
   mounted: boolean;
   viewer: { entries: ShelfEntry[]; author: number; item: number; openComments: boolean; from?: DOMRect | null } | null;
   creator: { remixSource?: StoryRemixSource; postTokenId?: number } | null;
@@ -36,14 +37,15 @@ interface StoriesState {
 
 export const useStoriesStore = create<StoriesState>((set) => ({
   mounted: false,
+  postReturn: null,
   viewer: null,
   creator: null,
   pending: null,
   openViewer: (entries, author, opts = {}) =>
-    set({ mounted: true, viewer: { entries, author, item: opts.item ?? -1, openComments: opts.openComments ?? false, from: opts.from ?? null } }),
+    set({ mounted: true, postReturn: null, viewer: { entries, author, item: opts.item ?? -1, openComments: opts.openComments ?? false, from: opts.from ?? null } }),
   closeViewer: () => set({ viewer: null }),
-  openCreator: (remixSource) => set({ mounted: true, creator: { remixSource } }),
-  openPostMoment: (postTokenId) => set({ mounted: true, viewer: null, creator: { postTokenId } }),
+  openCreator: (remixSource) => set({ mounted: true, postReturn: null, creator: { remixSource } }),
+  openPostMoment: (postTokenId) => set({ mounted: true, postReturn: null, viewer: null, creator: { postTokenId } }),
   closeCreator: () => set({ creator: null }),
   setPending: (pending) => set((s) => ({ pending: typeof pending === 'function' ? pending(s.pending) : pending })),
 }));
