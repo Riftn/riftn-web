@@ -3,13 +3,58 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <title>Arena</title>
+    <title>Riftoff</title>
     <style>
       :root { color-scheme: dark; }
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
       body { font-family: "Inter", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
       #game { display: block; width: 100vw; height: 100vh; touch-action: none; cursor: none; }
+      /* Keep every setting reachable in landscape and around camera cutouts. */
+      body .ow-menu-inner {
+        max-height: calc(100dvh - 32px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+        padding-right: 12px;
+      }
+      body .ow-btns { flex-wrap: wrap; }
+      body .ow-menu button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+      @media (max-height: 540px), (max-width: 640px) {
+        body .ow-menu-inner {
+          left: max(16px, env(safe-area-inset-left));
+          width: min(490px, calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+          padding: 10px 14px;
+          background: rgba(9, 13, 16, .92);
+          --k: 1;
+          --u: 3px;
+        }
+        body .ow-menu h1 { font-size: 24px; }
+        body .ow-row { flex-wrap: wrap; gap: 6px; padding: 5px 0; }
+        body .ow-menu button { min-height: 38px; }
+        body .ow-btns { margin-top: 10px; }
+      }
+      #touch-pause {
+        position: fixed;
+        z-index: 6;
+        top: max(10px, env(safe-area-inset-top));
+        right: calc(70px + env(safe-area-inset-right));
+        width: 44px;
+        height: 44px;
+        border: 1px solid #ffffff55;
+        background: #080e14ab;
+        border-radius: 50%;
+        touch-action: manipulation;
+      }
+      #touch-pause::before {
+        content: "";
+        display: block;
+        margin: auto;
+        width: 12px;
+        height: 16px;
+        border-inline: 4px solid white;
+        box-sizing: border-box;
+      }
     </style>
     <script>
       /*
@@ -101,7 +146,8 @@
         send('booting', 'module queued');
       })();
     </script>
-    <script type="module" crossorigin src="/war-game/assets/index-BJyUOg76.js"></script>
+    <link rel="modulepreload" crossorigin href="/war-game/assets/index-BJyUOg76.js" />
+    <script type="module" crossorigin src="/war-game/landscape.js"></script>
   </head>
   <body>
     <canvas id="game"></canvas>
@@ -167,7 +213,17 @@
           crouch: 'KeyC',
         };
 
-        function start(input) {
+        function start(input, ui) {
+          var pause = document.createElement('button');
+          pause.type = 'button';
+          pause.id = 'touch-pause';
+          pause.setAttribute('aria-label', 'Pause');
+          pause.hidden = true;
+          pause.addEventListener('click', function () {
+            if (ui && input.enabled && !input.frozen) ui.pause();
+          });
+          document.body.appendChild(pause);
+
           /* Straight into the pending sets rather than through synthetic DOM
              events. The real handlers would fire `requestPointerLock` on every
              touch of the fire button — a request that can only be refused here,
@@ -234,9 +290,11 @@
             requestAnimationFrame(frame);
             /* Hide the controls whenever the engine has taken input away —
                that is the pause menu, and the menu sits above this layer. */
-            touch.setVisible(!!input.enabled);
+            var playing = !!input.enabled && !ui?.menu?.open;
+            touch.setVisible(playing);
+            pause.hidden = !playing || !ui || input.frozen;
 
-            var want = input.enabled && Math.hypot(touch.move.x, touch.move.y) > SPRINT_AT;
+            var want = playing && Math.hypot(touch.move.x, touch.move.y) > SPRINT_AT;
             /* Edge-triggered: `down` is a set the engine holds until told
                otherwise, so re-adding every frame would be churn, and never
                releasing would leave the player sprinting on an idle stick. */
@@ -256,7 +314,7 @@
           var e = window.__ENGINE__;
           if (e && e.input && e.input._rawLook) {
             clearInterval(poll);
-            start(e.input);
+            start(e.input, e.ctx.peek('ui'));
           } else if (++tries > 1200) {
             clearInterval(poll);
           }

@@ -56,7 +56,10 @@ a rebuild does not produce it.
 deletes the bridge, and the only symptom is a boot readout that runs to its
 three-minute cap over a game you can already hear and see. That is exactly what
 happened once while adding the Leave Game button. Instead, copy `dist/assets/`
-and then update the one `<script src>` hash in this file by hand.
+and update both the module preload in `index.html` and the import in
+`landscape.js`. The latter applies the skyline to the dome and reflection
+probe and grades the final display pass. Check both shader insertion points
+after an engine upgrade. Capture mode keeps the reference rendering.
 
 ### 3. Touch controls, also in `index.html`
 
@@ -151,15 +154,12 @@ npm install
 npx vite build --base=/war-game/ --sourcemap false
 ```
 
-Then replace `assets/` here with the resulting `dist/assets/`, and repoint the
-`<script src>` in this directory's `index.html` at the new hash. Do not replace
+Then replace `assets/` here with the resulting `dist/assets/`, and update both module paths above. Do not replace
 `index.html` itself — see above.
 
 Building the pinned commit **without** the patch reproduces the previously
 vendored `assets/index-BQhdkP8T.js` byte for byte, which is worth knowing: if a
 rebuild ever disagrees with what is here, the source moved, not the toolchain.
-
-Then replace the contents of this directory with the resulting `dist/`.
 
 The `--base=/war-game/` flag is required: without it the built asset URLs are
 absolute to `/` and 404 when served from this subpath. On Git Bash for Windows,

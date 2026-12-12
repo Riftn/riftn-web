@@ -37,6 +37,7 @@ import Gamepad2 from "@/components/ui/cut-icons/arcade";
 import { SEOHead } from '@/components/SEOHead';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
+import './RiftoffBoot.css';
 import { useBootProgress } from '@/lib/game-boot-progress';
 import { useGameExitRequest } from '@/lib/game-exit-request';
 import { useGameHostBridge } from '@/lib/game-host-bridge';
@@ -427,7 +428,10 @@ export default function ArcadeGamePage() {
           should be getting, and the explicit dismiss is there for the case
           where a game is already playable behind it. */}
       {cap.ok && showBoot && !game.hasOwnBootScreen && !inLobby ? (
-        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-black/85">
+        <div
+          data-riftoff-boot={game.slug === 'claude-of-duty' || undefined}
+          className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-black/85"
+        >
           <p className="text-sm font-semibold text-white">{game.title}</p>
           <div
             role="progressbar"
@@ -450,7 +454,7 @@ export default function ArcadeGamePage() {
           </p>
           {fault ? <p className="max-w-sm px-8 text-center text-xs text-amber-400">{fault}</p> : null}
           {game.controls?.length ? (
-            <div className="max-w-sm px-8 text-center">
+            <div data-game-controls className="max-w-sm px-8 text-center">
               <p className="text-[11px] font-semibold tracking-[0.25em] text-zinc-500">{_copy("copy.799c26913574", { defaultValue: "Controls" })}</p>
               <ul className="mt-2 space-y-1 text-xs leading-relaxed text-zinc-400">
                 {game.controls.map((line) => <li key={line}>{line}</li>)}
