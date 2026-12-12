@@ -23,7 +23,7 @@ const item = { id: 'expired', viewCount: 1234567, likeCount: 0, replyCount: 42, 
 function setup() {
   const client = new QueryClient();
   const app = (address: string) => <QueryClientProvider client={client}><MemoryRouter><MomentArchive profileAddress={address} /></MemoryRouter></QueryClientProvider>;
-  return { app };
+  return { app, client };
 }
 
 it('shows the owner’s Moments as photo tiles on demand, paginates, and excludes other accounts and restricted media', async () => {
@@ -38,7 +38,7 @@ it('shows the owner’s Moments as photo tiles on demand, paginates, and exclude
   expect(read).not.toHaveBeenCalled();
   view.rerender(app('OWNER'));
   await waitFor(() => expect(read).toHaveBeenCalledWith(undefined, 1));
-  const archiveToggle = screen.getByRole('button', { name: 'stories.momentArchive' });
+  const archiveToggle = await screen.findByRole('button', { name: 'stories.momentArchive' });
   expect(archiveToggle).toHaveAccessibleDescription('stories.archiveOnlyYou');
   // The bubble shows the newest moment until a cover is picked.
   await waitFor(() => expect(archiveToggle.querySelector('img')).toHaveAttribute('src', '/a.jpg'));
@@ -79,4 +79,12 @@ it('picks one of your moments as the bubble cover', async () => {
   await waitFor(() => expect(archiveToggle.querySelector('img')).toHaveAttribute('src', '/older.jpg'));
   // Back to links once the cover is saved.
   expect(screen.getAllByRole('link')).toHaveLength(2);
+});
+
+it('hides the archive on an owner profile with no Moments', async () => {
+  read.mockResolvedValueOnce({ items: [], cover: null, next: null });
+  const { app, client } = setup();
+  const view = render(app('OWNER'));
+  await waitFor(() => expect(client.getQueryState(['moment-archive-cover', 'owner', false])?.status).toBe('success'));
+  expect(view.container).toBeEmptyDOMElement();
 });
