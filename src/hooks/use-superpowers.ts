@@ -320,7 +320,7 @@ export function powerForPostAge(createdAt: string | Date | undefined): SuperPowe
   if (!createdAt) return null;
   const age = Date.now() - new Date(createdAt).getTime();
   if (!Number.isFinite(age) || age < 0) return 'boost';
-  return age > 7 * 24 * 60 * 60 * 1000 ? 'second_wind' : 'boost';
+  return age > 14 * 24 * 60 * 60 * 1000 ? 'second_wind' : 'boost';
 }
 
 /**

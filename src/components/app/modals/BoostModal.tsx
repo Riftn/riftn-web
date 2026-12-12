@@ -159,7 +159,7 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
           onOpenChange(false);
         },
         // The server writes these sentences for a person to read — "That post
-        // is over a week old", "That account is private and cannot be
+        // is over 14 days old", "That account is private and cannot be
         // targeted". Show its words rather than a generic failure.
         onError: (error: unknown) =>
           toast.error(error instanceof Error ? error.message : t('superpowers.boostFailed')),
