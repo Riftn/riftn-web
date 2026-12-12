@@ -6,7 +6,9 @@
  * Moments are on screen; the creator (camera, filters, sound picker) is about
  * 70 files that only people tapping + need, so it waits for that tap.
  */
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
+import { useLocation, useNavigationType } from 'react-router-dom';
+import { useAuth } from '@/contexts/AuthContext';
 import { useStoriesStore } from '@/store/storiesStore';
 
 export const loadStoryViewer = () => import('./StoryViewer');
@@ -15,6 +17,20 @@ export const loadStoryCreator = () => import('./StoryCreator');
 const StoryCreator = lazy(() => loadStoryCreator().then(m => ({ default: m.StoryCreator })));
 
 export default function StoriesHost() {
+  const { key, pathname } = useLocation();
+  const action = useNavigationType();
+  const { walletAddress } = useAuth();
+  useEffect(() => {
+    const { postReturn: saved, openViewer } = useStoriesStore.getState();
+    if (!saved) return;
+    const sameAccount = saved.wallet === (walletAddress?.toLowerCase() ?? null);
+    if (sameAccount && pathname === saved.path) return;
+    useStoriesStore.setState({ postReturn: null });
+    const moment = saved.entries[saved.author]?.items[saved.item];
+    if (sameAccount && action === 'POP' && key === saved.origin && moment && Date.parse(moment.expiresAt) > Date.now()) {
+      openViewer(saved.entries, saved.author, { item: saved.item });
+    }
+  }, [key, pathname, action, walletAddress]);
   const viewer = useStoriesStore(s => s.viewer);
   const creator = useStoriesStore(s => s.creator);
   const closeViewer = useStoriesStore(s => s.closeViewer);

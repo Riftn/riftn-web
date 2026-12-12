@@ -239,11 +239,6 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
   const roomId = rooms[0]?.id || null;
   const [newMessage, setNewMessage] = useDraft(roomId ? `room:${roomId}` : null);
 
-  const mention = useMention({
-    inputRef: textareaRef,
-    onMentionInsert: (_user, newText) => setNewMessage(newText.slice(0, 169)),
-  });
-
   // Auto-resize writes a fixed inline height while the user types. Clearing
   // the controlled value after send does not clear that style, so a composer
   // that reached several lines otherwise stays tall with an empty value.
@@ -255,10 +250,21 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
 
   const {
     messages, isLoading: messagesLoading, isSending, send, retrySend, discardSend, addReaction, removeReaction, editMessage, deleteMessage,
-    staff, communityMute, toggleDownvote,
+    staff, communityMute, toggleDownvote, isModerator, catchUp,
     hasOlder, loadingOlder, loadOlder: loadOlderPage, signInWall,
   } = useLiveChatMessages(roomId, { pageSize: SIDE_CHAT_PAGE });
   const { onlineCount } = useLiveChatPresence(roomId);
+  const messageLimit = roomId === 'global' && isModerator ? 5000 : 169;
+  const wasActive = useRef(isActive);
+  useEffect(() => {
+    if (isActive && !wasActive.current) void catchUp();
+    wasActive.current = isActive;
+  }, [isActive, catchUp]);
+
+  const mention = useMention({
+    inputRef: textareaRef,
+    onMentionInsert: (_user, newText) => setNewMessage(newText.slice(0, messageLimit)),
+  });
 
   // Buy alerts
   const buyAlerts = useBuyAlerts();
@@ -726,7 +732,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
                           caret={editCaret}
                           onSave={(next) => editMessage(msg.id, next)}
                           onDone={stopEdit}
-                          maxLength={169}
+                          maxLength={messageLimit}
                           className="chat-body text-xs text-zinc-300"
                         />
                       ) : msg.message_type === 'image' && msg.image_url ? (
@@ -856,7 +862,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
               if (!check.ok) { toast.error(check.error); return; }
               setImageFile(file);
             }}
-            maxLength={169}
+            maxLength={messageLimit}
             className="chat-text-input min-h-[36px] max-h-32 resize-none text-sm bg-transparent border-none text-white placeholder:text-zinc-500 p-0 pr-1 focus-visible:ring-0 focus-visible:ring-offset-0 leading-[1.35]"
             rows={1}
             style={{ fieldSizing: 'content' } as React.CSSProperties}

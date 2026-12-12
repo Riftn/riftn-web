@@ -545,7 +545,11 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
 
   const openPost = (tokenId: number) => {
     close();
-    navigate(`/app/post/${tokenId}`);
+    const path = `/app/post/${tokenId}`;
+    useStoriesStore.setState({ postReturn: {
+      origin: window.history.state?.key ?? 'default', path, wallet: me, entries, author: authorIdx, item: itemIdx,
+    } });
+    navigate(path);
   };
 
   /** The shared post, or its creator's profile when the post can't be opened (private account). */

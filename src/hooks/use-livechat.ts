@@ -476,6 +476,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
     // Reading old history: the newest window would land far below a gap.
     if (hasNewerRef.current) return;
     const scope = historyScope.current;
+    const atStart = new Set(messagesRef.current.map(m => m.id));
     if (showLoading) setIsLoading(true);
     try {
       let apiMessages: LiveChatMessage[];
@@ -505,7 +506,10 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
         const keepOlder = olderPagesRef.current > 0
           ? prev.filter((m) => !m.id.startsWith('temp-') && new Date(m.created_at).getTime() < oldestFetched)
           : [];
-        const next = capMessages(deduplicateMessages([...keepOlder, ...keyedRows, ...keepOptimistic]), capFor());
+        // Preserve messages delivered by the socket while the REST snapshot
+        // was in flight. Opening another chat surface can trigger this race.
+        const arrived = prev.filter(m => !atStart.has(m.id) && !m.id.startsWith('temp-') && m.room_id === roomId);
+        const next = capMessages(deduplicateMessages([...keepOlder, ...keyedRows, ...arrived, ...keepOptimistic]), capFor());
         cacheRoomMessages(roomId, next);
         return next;
       });
@@ -1266,7 +1270,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
     messages, isLoading, historyError, isSending, isConnected, isBanned, isModerator, mutedUntil, staff, isSuperModerator,
     communityMute, toggleDownvote,
     send, retrySend, discardSend, addReaction, removeReaction, editMessage, deleteMessage,
-    refetch,
+    refetch, catchUp,
     hasOlder, loadingOlder, loadOlder, signInWall,
     hasNewer, jumpTo, loadNewer, backToLatest,
   };

@@ -90,11 +90,15 @@ async function call<T>(body: Record<string, unknown>): Promise<T> {
 }
 
 export interface BuilderProjectSummary extends BuilderProject {
+  prompt?: string;
   status_detail: string | null;
   updated_at: string;
 }
 
 export const builderApi = {
+  createGame: (prompt: string, model: string) => call<{ projectId: string }>({ action: "create", prompt, model }),
+  editGame: (projectId: string, content: string, model: string) => call<{ ok: boolean }>({ action: "send", projectId, content, model }),
+  remove: (projectId: string) => call<{ ok: boolean }>({ action: "remove", projectId }),
   /** Every app the signed-in wallet built, newest change first. */
   list: () => call<{ projects: BuilderProjectSummary[] }>({ action: 'list' }),
   /** The project, if the signed-in wallet owns it. Throws (404) otherwise. */

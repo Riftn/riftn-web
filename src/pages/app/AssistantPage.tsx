@@ -2989,7 +2989,7 @@ function AssistantPageForAccount() {
                         <div className="w-full min-w-0 flex-1 flex flex-col gap-2">
                           {message.content && (
                             <div className="rounded-2xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] px-4 py-2.5 text-white">
-                              <MarkdownText content={withoutAssistantActionLinks(message.content)} className="text-sm" />
+                              <MarkdownText content={withoutAssistantActionLinks(message.content)} className="select-text [-webkit-touch-callout:default] text-sm" />
                               {assistantActionIds(message.content).map((id) => (
                                 <AssistantActionCard key={id} actionId={id} />
                               ))}
@@ -3054,7 +3054,7 @@ function AssistantPageForAccount() {
                         /* Video generating placeholder */
                         <div className="max-w-[85%] flex flex-col gap-2">
                           <div className="bg-white/10 text-white rounded-2xl px-4 py-2.5">
-                            <MarkdownText content={message.content} className="text-sm" />
+                            <MarkdownText content={message.content} className="select-text [-webkit-touch-callout:default] text-sm" />
                           </div>
                           {/* Video generation loader */}
                           <div className="relative w-full aspect-video max-w-md rounded-lg overflow-hidden bg-gradient-to-br from-gray-900/80 to-gray-800/60">
@@ -3085,7 +3085,7 @@ function AssistantPageForAccount() {
                         <div className="max-w-[85%] flex flex-col gap-2">
                           {message.content && (
                             <div className="bg-white/10 text-white rounded-2xl px-4 py-2.5">
-                              <MarkdownText content={message.content} className="text-sm" />
+                              <MarkdownText content={message.content} className="select-text [-webkit-touch-callout:default] text-sm" />
                             </div>
                           )}
                           {/* Image container with button overlay */}
@@ -3158,7 +3158,7 @@ function AssistantPageForAccount() {
                         <div className="max-w-[85%] flex flex-col gap-2">
                           {/* Simulation content with markdown */}
                           <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
-                            <MarkdownText content={message.content} className="text-sm text-white" />
+                            <MarkdownText content={message.content} className="select-text [-webkit-touch-callout:default] text-sm text-white" />
                           
                             {/* Approve/Reject buttons - only show if pending */}
                             {message.simulationStatus === 'pending' && (
@@ -3260,7 +3260,7 @@ function AssistantPageForAccount() {
                           ) : (
                             /* Assistant message - no bubble */
                             <div className="text-white select-text">
-                              <MarkdownText content={withoutAssistantActionLinks(message.content)} className="text-sm" />
+                              <MarkdownText content={withoutAssistantActionLinks(message.content)} className="select-text [-webkit-touch-callout:default] text-sm" />
                               {/* "React ❤️ to every post by @x", "follow @x": the reply's confirm card, under the text */}
                               {!(streamingReply && message.id === messages[messages.length - 1]?.id) && assistantActionIds(message.content).map((id) => (
                                 <AssistantActionCard key={id} actionId={id} />

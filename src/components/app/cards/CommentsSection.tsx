@@ -631,8 +631,11 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
   if (onHide && !isOwnComment) holdActions.push({ key: 'hide', icon: comment.hiddenByCreator ? <Eye /> : <EyeOff />, label: comment.hiddenByCreator ? i18n.t('hideReply.unhide', 'Unhide') : i18n.t('hideReply.hide', 'Hide reply'), onSelect: () => onHide(comment.id) });
   if (isOwnComment) {
     holdActions.push({ key: 'edit', icon: <Pencil />, label: i18n.t('common.edit'), onSelect: () => startEdit() });
+  }
+  if (isOwnComment || onHide) {
     holdActions.push({ key: 'delete', destructive: true, icon: <Trash2 />, label: i18n.t('common.delete'), onSelect: () => onDelete(comment.id) });
-  } else if (onReport) {
+  }
+  if (!isOwnComment && onReport) {
     holdActions.push({ key: 'report', icon: <Flag />, label: i18n.t('chatHold.report', 'Report'), onSelect: () => onReport(comment.id) });
   }
   const holdEmoji = HOLD_REACTIONS.map((r) => holdReactionMeta(r).emoji);
@@ -1077,15 +1080,15 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
                 {comment.isPinned ? <PinOff className="w-4 h-4" /> : <Pin className="w-4 h-4" />}
               </button>
             )}
-            {isOwnComment && !isEditing && (
+            {(isOwnComment || onHide) && !isEditing && (
               <>
-                <button
+                {isOwnComment && <button
                   onClick={() => startEdit()}
                   className={cn(COMMENT_ACTION_HIT, "text-white hover:text-zinc-400 transition-colors")}
                   aria-label={i18n.t('common.edit')}
                 >
                   <Pencil className="w-4 h-4" />
-                </button>
+                </button>}
                 <button
                   onClick={() => onDelete(comment.id)}
                   className={cn(COMMENT_ACTION_HIT, "text-white hover:text-red-400 transition-colors")}

@@ -63,7 +63,7 @@ import '@/styles/tip-wall.css';
 import '@/styles/live-chat-send.css';
 import { flyChatLine, prefersReducedMotion, type FlyFrom } from '@/lib/live-chat-fly';
 import { buildAvatarUrl, buildAvatarCdnFallbackUrl } from '@/lib/media-url';
-import { getMediaUrl, getAuthToken, uploadLiveChatVoice } from '@/lib/api/dehub';
+import { getMediaUrl, getAuthToken, uploadLiveChatVoice, uploadChatImage } from '@/lib/api/dehub';
 import { addStreamModerator, banFromStreams, pinLiveChatMessage, timeOutInStream, unpinLiveChatMessage, streamChatRoomId } from '@/lib/api/dehub/livechat';
 import { VoiceRecorder } from '@/components/app/chat/VoiceRecorder';
 import { VoiceWaveformPlayer } from '@/components/app/chat/VoiceWaveformPlayer';
@@ -84,7 +84,9 @@ import type { ChatCreatorBadge } from '@/lib/live/chat-badges';
 import type { BadgeLock } from '@/lib/staking-badges';
 import { useFocusChatMessage, chatMessageDomId } from '@/hooks/use-focus-chat-message';
 import { canLinkMessage, copyChatMessageLink, copyLinkLabel, useLinkedMessage } from '@/lib/chat-message-link';
-import { Link2 } from 'lucide-react';
+import { PUBLIC_CHAT_IMAGE_TYPES, validatePublicChatMedia } from '@/lib/public-chat-media';
+import { sendPublicChatImage } from '@/lib/public-chat-attachment';
+import { ImagePlus, Link2 } from 'lucide-react';
 import { dblClickReply } from '@/lib/dblclick-reply';
 import { stripBold } from '@/lib/bold-markup';
 
@@ -263,6 +265,8 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
   // instead of jumping a line at a time. The words stay put while it grows:
   // the box is held at its old height scrolled to the caret, then eased up,
   // so its top edge glides over the lines above.
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
   const [replyTo, setReplyTo] = useState<SupabaseLiveChatMessage | null>(null);
   const boxHeightRef = useRef<number | null>(null);
   useLayoutEffect(() => {
@@ -310,7 +314,8 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
   }, [boxFocused]);
   // The send key stays mounted while it folds away.
   const [keyLeaving, setKeyLeaving] = useState(false);
-  const showSend = typing || !!newMessage.trim();
+  useEffect(() => { setPhoto(null); }, [streamId, replyTo?.id]);
+  const showSend = typing || !!newMessage.trim() || !!photo;
   const wasShowingSendRef = useRef(showSend);
   useEffect(() => {
     if (wasShowingSendRef.current && !showSend) {
@@ -656,6 +661,21 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
   const handleSend = async () => {
     if (!isAuthenticated) {
       openLoginModal();
+      return;
+    }
+    if (!canPickEmoji || uploading) return;
+    if (photo && replyTo) {
+      setUploading(true);
+      try {
+        await sendPublicChatImage(photo, newMessage.trim(), replyTo.id, uploadChatImage, send);
+        setPhoto(current => current === photo ? null : current);
+        setReplyTo(current => current?.id === replyTo.id ? null : current);
+        setNewMessage(current => current === newMessage ? '' : current);
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : 'Could not send image');
+      } finally {
+        setUploading(false);
+      }
       return;
     }
     // Empty the box the moment the line goes into the chat. Waiting for the
@@ -1034,7 +1054,10 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
                         <VoiceWaveformPlayer src={msg.audio_url || msg.image_url || ''} />
                       </div>
                     ) : msg.message_type === 'image' && msg.image_url ? (
+                      <>
                       <img src={getMediaUrl(msg.image_url)} alt="" className="max-w-full max-h-24 rounded mt-0.5 cursor-zoom-in" onClick={() => setViewingImage(getMediaUrl(msg.image_url) || msg.image_url)} />
+                      {msg.content && <span className="block break-words">{msg.content}</span>}
+                      </>
                     ) : msg.message_type === 'gif' && (msg.image_url || msg.content) ? (
                       <img src={outsideImage(msg.image_url || msg.content)} alt="GIF" className="max-w-full max-h-20 rounded mt-0.5" />
                     ) : (
@@ -1176,6 +1199,23 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
               data-live-reply-quote
               className={cn('live-reply-quote absolute left-3 top-2 z-[1] flex items-center gap-1.5 border-l-2 pl-2 text-[11px] leading-tight', overlay ? 'right-12 border-white' : 'right-12 border-current')}
             >
+              {canPickEmoji && (photo ? (
+                <button type="button" className="max-w-[45%] truncate underline" disabled={uploading}
+                  onClick={() => setPhoto(null)} aria-label="Remove attached image">{photo.name} ×</button>
+              ) : (
+                <label className="relative inline-flex shrink-0 cursor-pointer items-center p-1">
+                  <ImagePlus className="h-4 w-4" />
+                  <input type="file" aria-label="Attach image to reply" className="absolute inset-0 w-full cursor-pointer opacity-0"
+                    accept={PUBLIC_CHAT_IMAGE_TYPES.join(',')} onChange={event => {
+                      const file = event.target.files?.[0];
+                      event.target.value = '';
+                      if (!file) return;
+                      const check = validatePublicChatMedia(file);
+                      if (check.ok) setPhoto(file);
+                      else toast.error(check.error);
+                    }} />
+                </label>
+              ))}
               <div className="min-w-0 flex-1 truncate">
                 <span className={cn('font-semibold', overlay ? 'text-white' : 'text-foreground')}>
                   {t('features.replyingTo', { defaultValue: 'Replying to {{name}}', name: replyTo.sender_display_name || replyTo.sender_username || replyTo.sender_address.slice(0, 8) })}
@@ -1241,7 +1281,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
           <div className="absolute bottom-[7px] right-2 flex items-center gap-1">
             {/* GIFs from the chat panel, beside the smiley and the mic. Over
                 the picture (phone) the row is already full. */}
-            {canPickEmoji && !overlay && (
+            {canPickEmoji && !overlay && !photo && (
               <EmojiGifPicker
                 startTab="gif"
                 triggerText={t('emojiPicker.tabGif', { defaultValue: 'GIF' })}
@@ -1285,7 +1325,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
                 type="button"
                 onPointerDown={(e) => e.preventDefault()}
                 onClick={handleSend}
-                disabled={!newMessage.trim() || !canPickEmoji}
+                disabled={uploading || (!newMessage.trim() && !photo) || !canPickEmoji}
                 aria-label={t('tip.send', { defaultValue: 'Send' })}
                 data-keep-dark={overlay ? '' : undefined}
                 data-state={newMessage.trim() ? 'on' : 'off'}

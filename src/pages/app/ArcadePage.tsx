@@ -455,6 +455,7 @@ export default function ArcadePage() {
       >
         <p className="text-xs leading-relaxed text-zinc-400">
           {t('arcade.intro')}
+          <Link className="ml-2 font-semibold text-foreground underline underline-offset-4" to="/builder/games">Game Studio</Link>
         </p>
       </PageIsland>
 

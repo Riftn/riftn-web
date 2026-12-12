@@ -191,23 +191,24 @@ const SHADES = ['bg-white', 'bg-white opacity-70', 'bg-white opacity-50', 'bg-wh
 
 function SourceMix({ data, onPick }: { data: EarningsSummary; onPick: (s: EarningSource) => void }) {
   const { t, i18n } = useTranslation();
-  const earned = data.sources.filter((s) => s.gross > 0).sort((a, b) => b.gross - a.gross);
   const gross = data.totals.gross;
-  if (!earned.length || gross <= 0) return <p className="text-[13px] text-zinc-400">{t('earnings.noSources', 'No income in this range yet.')}</p>;
-  const shown = earned.slice(0, 5);
+  const shown = data.sources
+    .filter(s => s.gross > 0 || s.source === "tips" || s.source === "ppv")
+    .sort((a, b) => b.gross - a.gross);
+  const fraction = (value: number) => gross > 0 ? value / gross : 0;
   return (
     <div>
       <div className="mb-3 flex h-2 gap-0.5 overflow-hidden rounded-full bg-white/10">
-        {shown.map((s, i) => <div key={s.source} className={cn('h-full', SHADES[i])} style={{ width: `${(s.gross / gross) * 100}%` }} />)}
+        {shown.map((s, i) => <div key={s.source} className={cn('h-full', SHADES[Math.min(i, SHADES.length - 1)])} style={{ width: `${(fraction(s.gross)) * 100}%` }} />)}
       </div>
       <ul className="flex flex-col">
         {shown.map((s, i) => (
           <li key={s.source}>
             <button type="button" onClick={() => onPick(s.source)} className="flex min-h-[44px] w-full items-center justify-between gap-3 text-left text-[14px]">
               <span className="flex min-w-0 items-center gap-2 text-white">
-                <i className={cn('block h-2 w-2 shrink-0 rounded-full', SHADES[i])} />
+                <i className={cn('block h-2 w-2 shrink-0 rounded-full', SHADES[Math.min(i, SHADES.length - 1)])} />
                 <span className="truncate">{sourceLabel(t, s.source)}</span>
-                <span className="shrink-0 text-[12px] text-zinc-400">{Math.round((s.gross / gross) * 100)}%</span>
+                <span className="shrink-0 text-[12px] text-zinc-400">{Math.round((fraction(s.gross)) * 100)}%</span>
               </span>
               <span className="shrink-0 font-semibold tabular-nums text-white">{money(s.gross, i18n.language)}</span>
             </button>

@@ -355,15 +355,21 @@ export function UserMentionDropdown({
   useEffect(() => {
     if (isOpen) {
       setSearchQuery(initialQuery);
-      // Focus search input after drawer animates in
+    } else {
+      setSearchQuery('');
+    }
+  }, [isOpen, initialQuery]);
+
+  useEffect(() => {
+    if (isOpen) {
+      // Focus once per opening, never on every new letter.
       const focus = setTimeout(() => searchInputRef.current?.focus(), 150);
       return () => clearTimeout(focus);
     }
-    setSearchQuery('');
     setPeopleAnswer(null);
     setCommunityAnswer(null);
     firstAskRef.current = true;
-  }, [isOpen, initialQuery]);
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -498,6 +504,8 @@ export function UserMentionDropdown({
                 onSelectedIndexChange(0);
               }}
               onKeyDown={(e) => {
+                e.stopPropagation();
+                if (e.nativeEvent.isComposing) return;
                 if (e.key === 'ArrowDown') {
                   e.preventDefault();
                   const maxIdx = Math.max(0, users.length - 1);

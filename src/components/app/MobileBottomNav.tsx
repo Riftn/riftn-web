@@ -1,6 +1,6 @@
 import FileText from "@/components/ui/cut-icons/blog";
 import { useBottomNavHeld } from '@/lib/bottom-nav-hold';
-import { notifyShortsNavBarPress, useShortsNavBarDocked } from '@/lib/shorts-nav-bar';
+import { notifyShortsNavBarPress, useShortsNavBarDocked, useShortsNavBarHidden } from '@/lib/shorts-nav-bar';
 import { setPublicChatOnBar } from '@/lib/public-chat-on-bar';
 import { getFeedSearchState, parkFeedSearch } from '@/lib/feed-search';
 import Film from "@/components/ui/cut-icons/editor";
@@ -250,6 +250,7 @@ export function MobileBottomNav() {
   const navHeld = useBottomNavHeld();
   // Docked under the Shorts viewer: always shown and above it (the viewer is z-60).
   const shortsDocked = useShortsNavBarDocked();
+  const shortsHidden = useShortsNavBarHidden();
   const [isPostModalOpen, setIsPostModalOpen] = useState(false);
   const [postLiveMode, setPostLiveMode] = useState<'video' | undefined>();
   // Mount on first open, keep mounted afterwards (close animation).
@@ -391,9 +392,10 @@ export function MobileBottomNav() {
       <div
         data-bottom-nav
         className="lg:hidden fixed bottom-0 left-0 right-0 z-50 p-2 transition-transform duration-300 ease-in-out"
+        aria-hidden={shortsHidden || undefined}
         data-shorts-docked={shortsDocked || undefined}
         style={{
-          transform: (shortsDocked ? !keyboardOpen : navVisible && !keyboardOpen && !chatOpen && !navHeld) ? 'translateY(0)' : 'translateY(110%)',
+          transform: (shortsDocked ? !shortsHidden && !keyboardOpen : navVisible && !keyboardOpen && !chatOpen && !navHeld) ? 'translateY(0)' : 'translateY(110%)',
           willChange: 'transform',
           ...(shortsDocked ? { zIndex: 61 } : null),
         }}

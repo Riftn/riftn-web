@@ -93,6 +93,9 @@ export function useMention({ inputRef, onMentionInsert }: UseMentionOptions): Us
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const mentionStartRef = useRef<number>(-1);
+  // Once dismissed, let the writer finish this handle without the sheet
+  // taking focus again for every letter.
+  const dismissedPrefix = useRef<string | null>(null);
   const mentionEndRef = useRef(0);
   const textRef = useRef<string>('');
   // Set while the person is deleting: the list stays shut until they type
@@ -114,6 +117,7 @@ export function useMention({ inputRef, onMentionInsert }: UseMentionOptions): Us
     if (isDeletion(previous, text)) deletingRef.current = true;
     else if (text !== previous) deletingRef.current = false;
     
+    if (dismissedPrefix.current && !text.startsWith(dismissedPrefix.current)) dismissedPrefix.current = null;
     if (deletingRef.current) {
       setIsOpen(false);
       setQuery('');
@@ -142,6 +146,8 @@ export function useMention({ inputRef, onMentionInsert }: UseMentionOptions): Us
     // Check for @mention
     const mention = extractMentionQuery(text, cursorPos);
     
+    if (mention && text.slice(0, mention.startIndex + 1) === dismissedPrefix.current) return;
+    dismissedPrefix.current = null;
     if (mention) {
       // The list is opening: ask for its first answer now, while the sheet is
       // still being drawn, rather than after it is on screen.
@@ -164,6 +170,16 @@ export function useMention({ inputRef, onMentionInsert }: UseMentionOptions): Us
       mentionStartRef.current = -1;
     }
   }, [inputRef]);
+
+  // Handle close
+  const handleClose = useCallback(() => {
+    if (mentionStartRef.current >= 0) {
+      dismissedPrefix.current = textRef.current.slice(0, mentionStartRef.current + 1);
+    }
+    setIsOpen(false);
+    setQuery('');
+    mentionStartRef.current = -1;
+  }, []);
 
   // Handle keyboard navigation
   const handleKeyDown = useCallback((e: React.KeyboardEvent): boolean => {
@@ -189,13 +205,13 @@ export function useMention({ inputRef, onMentionInsert }: UseMentionOptions): Us
         
       case 'Escape':
         e.preventDefault();
-        setIsOpen(false);
+        handleClose();
         return true;
         
       default:
         return false;
     }
-  }, [isOpen]);
+  }, [isOpen, handleClose]);
 
   // Handle user selection
   const handleSelect = useCallback((user: MentionUser) => {
@@ -238,13 +254,6 @@ export function useMention({ inputRef, onMentionInsert }: UseMentionOptions): Us
       }
     }, 10);
   }, [inputRef, onMentionInsert]);
-
-  // Handle close
-  const handleClose = useCallback(() => {
-    setIsOpen(false);
-    setQuery('');
-    mentionStartRef.current = -1;
-  }, []);
 
   return {
     isOpen,

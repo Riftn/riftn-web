@@ -952,7 +952,7 @@ export function FollowersListDrawer({
   }, []);
 
   const hasVisibleFollowBacks = displayUsers.some(u => !isCurrentUser(u.address) && u.followsYou && !u.isFollowing && !u.isPending);
-  const followBackButtonVisible = canFollowBackAll && showFollowBackAll && (hasVisibleFollowBacks || hasMore || isFollowingBackAll || isFindingFollowBacks);
+  const followBackButtonVisible = canFollowBackAll && (apiFilter === 'notFollowedBack' || showFollowBackAll) && (hasVisibleFollowBacks || hasMore || isFollowingBackAll || isFindingFollowBacks);
   useEffect(() => {
     if (!followBackButtonVisible || followBackAnnouncedRef.current) return;
     followBackAnnouncedRef.current = true;
