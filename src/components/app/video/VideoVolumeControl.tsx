@@ -237,7 +237,7 @@ export function VideoVolumeControl({
       aria-valuenow={percent}
       data-volume-slider
       className={cn('relative shrink-0 cursor-pointer touch-none select-none outline-none focus-visible:ring-1 focus-visible:ring-white/70 rounded-full',
-        vertical ? 'h-[84px] w-6' : 'h-6 w-[64px]')}
+        vertical ? 'h-[84px] w-6' : 'h-8 w-[104px]')}
       onPointerDown={onTrackDown}
       onPointerMove={onTrackMove}
       onPointerUp={onTrackUp}
@@ -260,7 +260,7 @@ export function VideoVolumeControl({
       ref={wrapRef}
       data-volume-hover
       {...wrapperData}
-      className={cn(layout === 'beside' ? 'relative flex items-center' : 'relative', className)}
+      className={cn(layout === 'beside' ? 'relative z-20 flex items-center' : 'relative', className)}
       onPointerEnter={(event) => {
         if (event.pointerType !== 'mouse' || !canSetMediaVolume()) return;
         touchOpened.current = false;
@@ -300,11 +300,11 @@ export function VideoVolumeControl({
           data-volume-pop
           data-volume-open={open || undefined}
           aria-hidden={!open || undefined}
-          className="overflow-hidden transition-[width,opacity] duration-200 ease-out"
-          style={{ width: open ? 76 : 0, opacity: open ? 1 : 0 }}
+          className="absolute bottom-full left-0 z-30 pb-1 transition-opacity duration-150"
+          style={{ visibility: open ? 'visible' : 'hidden', opacity: open ? 1 : 0 }}
           onClick={(event) => event.stopPropagation()}
         >
-          <div className="flex h-8 w-[76px] items-center pl-1.5 pr-2">{track}</div>
+          <div className="flex h-10 items-center rounded-full bg-black/80 px-3">{track}</div>
         </div>
       ) : open ? (
         <div

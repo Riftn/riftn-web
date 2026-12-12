@@ -41,6 +41,21 @@ describe('video volume control', () => {
   beforeEach(() => { toggle.mockClear(); setLevel.mockClear(); resetMediaVolumeProbe(true); });
   afterEach(() => { cleanup(); vi.useRealTimers(); resetMediaVolumeProbe(null); });
 
+  it('drags right from mute across the full preview slider without toggling playback', () => {
+    render(<Speaker start={0} />);
+    const button = screen.getByRole('button', { name: 'Mute' });
+    fireEvent.pointerEnter(button.parentElement!, { pointerType: 'mouse' });
+    const track = slider()!;
+    vi.spyOn(track, 'getBoundingClientRect').mockReturnValue({ left: 10, width: 104 } as DOMRect);
+    fireEvent.pointerDown(track, { button: 0, clientX: 10 });
+    fireEvent.pointerMove(track, { clientX: 62 });
+    expect(track).toHaveAttribute('aria-valuenow', '50');
+    fireEvent.pointerMove(track, { clientX: 114 });
+    fireEvent.pointerUp(track, { clientX: 114 });
+    expect(track).toHaveAttribute('aria-valuenow', '100');
+    expect(toggle).not.toHaveBeenCalled();
+  });
+
   it('slides out on mouse hover and a click still mutes', () => {
     render(<Speaker />);
     const button = screen.getByRole('button', { name: 'Mute' });
