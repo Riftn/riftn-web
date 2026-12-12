@@ -288,7 +288,7 @@ function FinanceDefinitions({ stats }: { stats: FinanceStats }) {
         <ul className="px-4 pb-4 pt-3 space-y-2 text-[13px] text-zinc-400 leading-relaxed border-t border-zinc-800">
           {stats.sources.map((s) => (
             <li key={s.id}>
-              <span className="text-zinc-300">{s.label}</span> — {s.note}
+              <span className="text-zinc-300">{s.label.replace(/\$?\bDHB\b/g, t('buyCoins.tokensUnit')).replace(/^./, (c) => c.toUpperCase())}</span> — {s.note.replace(/\$?\bDHB\b/g, t('buyCoins.tokensUnit').toLowerCase())}
             </li>
           ))}
           <li>
@@ -299,10 +299,10 @@ function FinanceDefinitions({ stats }: { stats: FinanceStats }) {
               : t('stats.money.dhbPeg', 'No market price was available at this read, so tokens are at the peg.')}
           </li>
           {stats.provenance.excluded.map((line) => (
-            <li key={line}>{line}</li>
+            <li key={line}>{line.replace(/\$?\bDHB\b/g, t('buyCoins.tokensUnit').toLowerCase())}</li>
           ))}
           {stats.notes.map((line) => (
-            <li key={line}>{line}</li>
+            <li key={line}>{line.replace(/\$?\bDHB\b/g, t('buyCoins.tokensUnit').toLowerCase())}</li>
           ))}
         </ul>
       )}
