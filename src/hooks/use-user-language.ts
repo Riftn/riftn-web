@@ -8,7 +8,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 
 import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
-import { loadLanguage } from '@/i18n';
+import i18n, { loadLanguage } from '@/i18n';
 import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 import {
   LANGUAGE_STORAGE_KEY,
@@ -19,6 +19,7 @@ import {
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 
 const STORAGE_KEY = LANGUAGE_STORAGE_KEY;
+let selection = 0;
 
 export function useUserLanguage() {
   const { t: _copy } = _useCopy();
@@ -37,19 +38,20 @@ export function useUserLanguage() {
   }, []);
 
   const setPreferredLanguage = useCallback(async (lang: string) => {
+    const request = ++selection;
+    setLanguage(lang);
     const ok = await loadLanguage(lang);
+    if (request !== selection) return;
     if (!ok) {
+      setLanguage(resolveLanguage());
       toast.error(_copy("copy.51af2182291a", { defaultValue: "Could not load language. Please try again." }));
       return;
     }
-    localStorage.setItem(STORAGE_KEY, lang);
+    try { localStorage.setItem(STORAGE_KEY, lang); } catch { /* Private browsing */ }
     applyResolvedLanguage(lang);
-    // Persist to the account and await it BEFORE the reload, or the write would
-    // be lost when the page tears down.
-    if (prefs) {
-      await prefs.flushPref('language', lang);
-    }
-    window.location.reload();
+    void i18n.changeLanguage(lang);
+    // The preference provider coalesces rapid changes and flushes on page hide.
+    prefs?.setPref('language', lang);
   }, [prefs, _copy]);
 
   return { language, setPreferredLanguage };
