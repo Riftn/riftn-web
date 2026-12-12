@@ -1,0 +1,38 @@
+{
+  "/guides/riftn-vs-farcaster-decentralized-social-platform-comparison": {
+    "title": "Riftn وFarcaster للمبدعين | Riftn",
+    "h1": "Riftn وFarcaster للمبدعين",
+    "description": "استخدم OBS والدردشة للتصويت في Riftn.",
+    "md": "استخدم OBS والدردشة للتصويت في Riftn. في Farcaster استخدم Mini App لتصويت مخصص. راجع الرسوم وجرّب الخطوات على الهاتف.\n\n## حصة المبدع\n\nتتراوح رسوم الإكراميات والدفع مقابل المشاهدة والاشتراكات والمكافآت من 10% دون شارة إلى 1% مع Megalodon. يتبقى من 90% إلى 99% قبل التكاليف الأخرى.\n\n[Farcaster](https://miniapps.farcaster.xyz/) · [Riftn](/compare)"
+  },
+  "/guides/riftn-vs-nostr-censorship-resistance-token-incentives": {
+    "title": "Riftn وNostr للبث | Riftn",
+    "h1": "Riftn وNostr للبث",
+    "description": "يتيح Nostr اختيار المرحّلات وتوقيع الرسائل.",
+    "md": "يتيح Nostr اختيار المرحّلات وتوقيع الرسائل. قد يرفض المرحّل منشورًا. تستخدم إكراميات Zap شبكة Lightning. يجمع Riftn البث والدردشة. احتفظ بنسخة وقناة إعلان أخرى.\n\n## من يموّل المكافآت وهل تحصل كل مشاهدة على رموز؟\n\nيموّل المبدعون أو المعلنون المشاهدات المؤهلة. راجع الشروط والميزانية. لا تضمن كل مشاهدة مكافأة، ولا يضمن رصيد $RIFT داخل التطبيق دفعة نقدية.\n\n[NIP-57](https://github.com/nostr-protocol/nips/blob/master/57.md) · [Riftn](/compare)"
+  },
+  "/guides/riftn-vs-lens-protocol-dao-token-gated-content": {
+    "title": "Riftn وLens لأعضاء DAO | Riftn",
+    "h1": "Riftn وLens لأعضاء DAO",
+    "description": "يوفر Riftn إعدادات وصول للمنشور، ويتيح Lens تخصيص المجموعات والموجزات.",
+    "md": "يوفر Riftn إعدادات وصول للمنشور، ويتيح Lens تخصيص المجموعات والموجزات. اختبر مقطعًا بلا بيانات شخصية مع عضو وزائر وعضو سابق وافحص الرابط المباشر.\n\n## المحتوى\n\nانشر مجانًا أو قيّد الوصول. تعتمد الإيرادات على الجمهور والميزات المتاحة.\n\n[Lens V3](https://github.com/lens-protocol/lens-v3) · [Riftn](/compare)"
+  },
+  "/guides/mint-posts-and-live-streams": {
+    "title": "سك المنشورات والبث على السلسلة | Riftn",
+    "h1": "سك المنشورات والبث على السلسلة",
+    "description": "فعّل Mint post أو افتح معلومات المنشور لاحقًا.",
+    "md": "فعّل Mint post أو افتح معلومات المنشور لاحقًا. تحقق من اشتراط السك للمكافأة المباشرة. راجع الشبكة والمحفظة والرسوم ثم احفظ معرّف الرمز وبصمة المعاملة. لا يزيل حذف المنشور السجل العام.\n\n## كيف أبدأ بثًا وكم يكلف؟\n\nافتح المحرر واختر البث ثم الكاميرا أو OBS. اسمح للكاميرا والميكروفون أو اربط المشفر بمفتاح البث. افحص الصوت والصورة وأضف عنوانًا وابدأ. التسجيل مجاني. راجع السعر قبل الاستيراد أو السك.\n\n[$RIFT](/docs/token/where-to-buy) · [Riftn](/compare)"
+  },
+  "/guides/protect-your-live-community": {
+    "title": "ماذا تفعل إذا اختفى البث؟ | Riftn",
+    "h1": "ماذا تفعل إذا اختفى البث؟",
+    "description": "افحص الرابط والإشارة والصلاحيات.",
+    "md": "افحص الرابط والإشارة والصلاحيات. تراجع المشاهدات لا يثبت وجود عقوبة. احتفظ بالإشعار والوقت للاعتراض الرسمي وانشر التحديث في قناة معروفة.\n\n## Riftn أم Bluesky لمجتمع البث المباشر؟\n\nيجمع Riftn البث والدردشة. توجه شارة Live Now في Bluesky الجمهور إلى Twitch أو Streamplace. ادعُ المتابعين إلى هناك أو اختر Riftn للأسئلة داخل التطبيق نفسه.\n\n[Riftn](/stream) · [Riftn](/compare)"
+  },
+  "/guides/riftn-vs-discord-vs-telegram": {
+    "title": "المكافآت في Riftn وDiscord وTelegram | Riftn",
+    "h1": "المكافآت في Riftn وDiscord وTelegram",
+    "description": "استخدم أدوار Discord للتخطيط وTelegram للإعلانات وRiftn للبث.",
+    "md": "استخدم أدوار Discord للتخطيط وTelegram للإعلانات وRiftn للبث. اختبر جلسة واحدة وافحص صلاحيات الروبوتات وأعلن حدود المكافأة.\n\n## مكافآت مشاهدي البث\n\nيموّل المبدع المكافأة ويدفع المشاهد الإكرامية. افصل بين المبلغين. يموّل المبدعون أو المعلنون المشاهدات المؤهلة. راجع الشروط والميزانية. لا تضمن كل مشاهدة مكافأة، ولا يضمن رصيد $RIFT داخل التطبيق دفعة نقدية.\n\n[Telegram](https://telegram.org/faq_channels) · [Riftn](/compare)"
+  }
+}

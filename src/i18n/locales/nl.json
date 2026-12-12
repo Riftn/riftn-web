@@ -937,22 +937,22 @@
   "streamPage": {
     "eyebrow": "//VOOR_STREAMERS",
     "faq": {
-      "a1": "Ja. Lid worden van Riftn en posten is gratis, en een stream on-chain minten is optioneel. Een kanaal importeren kost geld; je ziet de prijs voordat je betaalt.",
+      "a1": "Open de editor, kies live en selecteer camera of OBS. Geef toegang tot camera en microfoon of verbind de encoder met de streamsleutel. Controleer beeld en geluid, geef een titel en start. Aanmelden is gratis. Controleer vooraf de prijs voor importeren of minten.",
       "a2": "Nee. Blijf streamen waar je publiek nu zit en bouw daarnaast op Riftn. Crosspost vanuit de Riftn-editor, zodat elk platform dat je al gebruikt terugverwijst naar het publiek dat van jou is.",
       "a3": "Ja. Kies OBS wanneer je live gaat en Riftn geeft je een permanente streamsleutel voor OBS, Streamlabs of elke andere RTMP-encoder. Je kunt ook rechtstreeks live gaan vanaf je telefoon, je browser of een capturekaart.",
-      "a4": "Kijkers geven fooien en sturen cadeaus tijdens je stream, en die worden on-chain in Riftn-tokens rechtstreeks in je wallet afgerekend. Uploads kunnen ook gratis, pay-per-view of alleen voor tokenhouders zijn.",
-      "a5": "Open de partnerpagina om je link te krijgen. Iedereen die zich via die link aanmeldt, wordt aan jou toegeschreven, en je verdient 20% van hun activiteit plus 5% terugkerend van de mensen die zij uitnodigen, uitbetaald in Riftn-tokens.",
-      "q1": "Is het gratis om te streamen op Riftn?",
+      "a4": "Een fooi kan al tijdens de eerste uitzending, zonder garantie. Van 100 eenheden blijven er na 10% kosten 90 over. Met Megalodon blijft na 1% nog 99 over vóór andere kosten. Voor beloningen gelden aparte regels.",
+      "a5": "Haal de link en voorwaarden op de partnerpagina op. Deel de link vóór de uitzending en controleer aanmeldingen.",
+      "q1": "Hoe start ik een uitzending en wat kost dat?",
       "q2": "Moet ik stoppen met streamen op TikTok of Twitch?",
       "q3": "Kan ik streamen met OBS?",
-      "q4": "Hoe word ik betaald?",
+      "q4": "Wanneer kan ik mijn eerste fooi krijgen en hoeveel houd ik over?",
       "q5": "Hoe werkt mijn uitnodigingslink?"
     },
     "faqTitle": "Veelgestelde vragen",
     "heading": "Stream op Riftn",
     "howToStart": "Meld je aan, open de post-editor en tik op Live gaan — vanaf je camera, OBS of een capturekaart.",
     "importYoutube": "Importeer je YouTube-kanaal",
-    "intro": "Breng je livepubliek naar een platform dat van jou is. Ga live vanaf je telefoon, je browser of OBS, ontvang on-chain fooien terwijl je streamt en houd het publiek dat je opbouwt. Riftn is gebouwd door het team achter First Class Agency, de nummer één onder de officiële TikTok LIVE-partnerbureaus in het VK, met meer dan 1.000 livestreamers.",
+    "intro": "Combineer video en chat op Riftn. Gebruik je telefoon of browser voor vragen en OBS voor meerdere scènes.",
     "inviteLink": "Krijg je uitnodigingslink",
     "moreGuides": "Kom je van TikTok? Lees <tiktok>de gids voor Britse creators die TikTok verlaten</tiktok> en <live>Web3-livestreaming: een gedecentraliseerd alternatief voor Twitch</live>.",
     "proof": {
@@ -962,20 +962,20 @@
       "value3": "Minder dan 200 ms"
     },
     "reasons": {
-      "body1": "Kijkers geven fooien en sturen cadeaus terwijl je live bent, met cadeau-animaties per niveau en fooiberichten die hardop worden voorgelezen in je stream. Fooien worden on-chain in Riftn-tokens afgerekend en komen rechtstreeks in je wallet terecht, zonder dat er onderweg iets van af gaat.",
+      "body1": "Waar beschikbaar kunnen kijkers fooien en cadeaus sturen. Je badge bepaalt de kosten. Met animaties en gesproken berichten kun je kijkers bedanken.",
       "body2": "Je volgers zijn geen rij in de database van iemand anders. Streams en uploads kunnen on-chain naar je wallet worden gemint, de feed is chronologisch en de code is open source, dus niemand verandert stilletjes de regels.",
-      "body3": "Je uitnodigingslink levert je 20% op van de activiteit van iedereen die zich via die link aanmeldt, plus 5% terugkerend van de mensen die zij vervolgens uitnodigen, uitbetaald in Riftn-tokens.",
+      "body3": "Deel de link vóór de uitzending. Bekijk voorwaarden en aanmeldingen op de partnerpagina.",
       "body4": "Host live audioruimtes voor vragen, collabs en watchparty's. Kondig er vooraf een aan met een kaart die je publiek kan delen, en luister opgenomen audioruimtes later terug.",
       "body5": "Koppel je andere accounts één keer en publiceer vanuit de Riftn-editor op X, Instagram, YouTube, TikTok, Farcaster en acht andere platforms. Gebruik TikTok gewoon om ontdekt te worden terwijl je een publiek opbouwt dat van jou is.",
       "body6": "Importeer een heel YouTube-kanaal, of een TikTok-, Vimeo- of SoundCloud-profiel, in één batch. De exacte prijs wordt weergegeven in Riftn-tokens voordat je betaalt.",
       "title1": "Fooien die in je wallet landen",
       "title2": "Een publiek dat van jou is",
-      "title3": "Verdien aan iedereen die je meebrengt",
+      "title3": "Nodig je publiek uit",
       "title4": "Live audioruimtes",
       "title5": "Post overal tegelijk",
       "title6": "Breng je kanaal mee"
     },
-    "seoDescription": "Ga live op Riftn: on-chain fooien die in je wallet landen, een publiek dat van jou is, in één stap posten op je andere platforms en 20% van iedereen die je uitnodigt.",
+    "seoDescription": "Start met een camera of OBS en bekijk de kosten, fooien en beloningen.",
     "seoTitle": "Stream op Riftn: Livestreaming voor TikTok- en Twitch-creators",
     "startStreaming": "Starten met streamen",
     "whyTitle": "Waarom streamen op Riftn"
@@ -8535,6 +8535,7 @@
     }
   },
   "pricing": {
+    "socialAndStudio": "Aanmelden en gewone berichten plaatsen is gratis. Creator Studio is optioneel. Controleer de prijs van imports en minten vooraf.",
     "plansForEveryWorkflow": "Plannen voor elke workflow",
     "findTheRightFit": "Van individuen tot enterprise-teams, vind de juiste oplossing",
     "monthly": "Maandelijks",
@@ -23768,6 +23769,8 @@
     "title": "Notities"
   },
   "comparison": {
+    "liveChoiceBody": "Riftn biedt beeld en chat samen. Live Now op Bluesky verwijst naar Twitch of Streamplace. Stuur volgers daarheen of kies Riftn voor vragen in dezelfde app.",
+    "liveChoiceTitle": "Riftn of Bluesky voor een livecommunity?",
     "f": {
       "text": "Tekstberichten",
       "images": "Foto- en afbeeldingsberichten",

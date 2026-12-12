@@ -1,0 +1,38 @@
+{
+  "/guides/riftn-vs-farcaster-decentralized-social-platform-comparison": {
+    "title": "Üreticiler için Riftn ve Farcaster | Riftn",
+    "h1": "Üreticiler için Riftn ve Farcaster",
+    "description": "Riftn’da OBS ile yayın yapıp sohbette oy alın.",
+    "md": "Riftn’da OBS ile yayın yapıp sohbette oy alın. Farcaster’da özel oylama için Mini App kullanın. Ücretleri kontrol edin ve telefonda deneyin.\n\n## Üreticinin payı\n\nBahşiş, izleme başına ödeme, abonelik ve ödüllerde kesinti rozet olmadan %10, Megalodon ile %1 olur. Diğer giderlerden önce %90 ile %99 arası kalır.\n\n[Farcaster](https://miniapps.farcaster.xyz/) · [Riftn](/compare)"
+  },
+  "/guides/riftn-vs-nostr-censorship-resistance-token-incentives": {
+    "title": "Yayıncılar için Riftn ve Nostr | Riftn",
+    "h1": "Yayıncılar için Riftn ve Nostr",
+    "description": "Nostr’da aktarıcı seçip iletileri imzalarsınız.",
+    "md": "Nostr’da aktarıcı seçip iletileri imzalarsınız. Aktarıcı gönderiyi reddedebilir. Zap ödemeleri Lightning kullanır. Riftn yayın ve sohbeti birleştirir. Yedek ve ikinci bir duyuru kanalı tutun.\n\n## Ödülleri kim karşılar ve her izleme kazandırır mı?\n\nÜreticiler veya reklamverenler uygun izlemeleri finanse eder. Koşulları ve bütçeyi kontrol edin. Her izleme ödül getirmez. Uygulama içi $RIFT nakit ödeme garantisi vermez.\n\n[NIP-57](https://github.com/nostr-protocol/nips/blob/master/57.md) · [Riftn](/compare)"
+  },
+  "/guides/riftn-vs-lens-protocol-dao-token-gated-content": {
+    "title": "DAO üyeleri için Riftn ve Lens | Riftn",
+    "h1": "DAO üyeleri için Riftn ve Lens",
+    "description": "Riftn’da gönderi erişimini seçin.",
+    "md": "Riftn’da gönderi erişimini seçin. Lens özel grup ve akış kuralları sunar. Örnek videoyu üye, misafir ve eski üyeyle deneyin. Doğrudan bağlantıyı kontrol edin.\n\n## İçerik\n\nÜcretsiz yayınlayın veya erişimi sınırlayın. Gelir kitleye ve mevcut özelliklere bağlıdır.\n\n[Lens V3](https://github.com/lens-protocol/lens-v3) · [Riftn](/compare)"
+  },
+  "/guides/mint-posts-and-live-streams": {
+    "title": "Gönderi ve canlı yayını zincirde basma | Riftn",
+    "h1": "Gönderi ve canlı yayını zincirde basma",
+    "description": "Mint post seçeneğini açın veya daha sonra gönderi bilgisini kullanın.",
+    "md": "Mint post seçeneğini açın veya daha sonra gönderi bilgisini kullanın. Canlı ödülün basım gerektirip gerektirmediğine bakın. Ağı, cüzdanı ve ücreti kontrol edin. Token kimliğini ve işlem özetini saklayın. Gönderiyi silmek zincir kaydını silmez.\n\n## Nasıl yayın açarım ve maliyeti nedir?\n\nDüzenleyicide canlı yayını ve kamera veya OBS’yi seçin. Mikrofon ve kamera izni verin ya da yayın anahtarıyla kodlayıcıyı bağlayın. Görüntü ve sesi kontrol edip başlık ekleyin ve başlayın. Kayıt ücretsizdir. İçe aktarma veya basım öncesi fiyatı kontrol edin.\n\n[$RIFT](/docs/token/where-to-buy) · [Riftn](/compare)"
+  },
+  "/guides/protect-your-live-community": {
+    "title": "Yayın kaybolursa ne yapmalı? | Riftn",
+    "h1": "Yayın kaybolursa ne yapmalı?",
+    "description": "Bağlantıyı, sinyali ve erişimi kontrol edin.",
+    "md": "Bağlantıyı, sinyali ve erişimi kontrol edin. Düşük izlenme yaptırım kanıtı değildir. Resmî itiraz için bildirim ve saati saklayın. Sonraki duyuruyu bilinen kanalda paylaşın.\n\n## Canlı topluluk için Riftn mı Bluesky mı?\n\nRiftn yayın ve sohbeti bir arada sunar. Bluesky Live Now izleyicileri Twitch veya Streamplace’e yönlendirir. Takipçilerinizi oraya çağırın ya da aynı uygulamada soru cevap için Riftn’ı seçin.\n\n[Riftn](/stream) · [Riftn](/compare)"
+  },
+  "/guides/riftn-vs-discord-vs-telegram": {
+    "title": "Riftn, Discord ve Telegram ödülleri | Riftn",
+    "h1": "Riftn, Discord ve Telegram ödülleri",
+    "description": "Planlama için Discord rollerini, duyuru için Telegram’ı, yayın için Riftn’ı kullanın.",
+    "md": "Planlama için Discord rollerini, duyuru için Telegram’ı, yayın için Riftn’ı kullanın. Bir oturum deneyin. Bot izinlerini kontrol edip ödül sınırlarını açıklayın.\n\n## Canlı izleyici ödülleri\n\nÖdülü üretici, bahşişi izleyici öder. Bütçede ayrı tutun. Üreticiler veya reklamverenler uygun izlemeleri finanse eder. Koşulları ve bütçeyi kontrol edin. Her izleme ödül getirmez. Uygulama içi $RIFT nakit ödeme garantisi vermez.\n\n[Telegram](https://telegram.org/faq_channels) · [Riftn](/compare)"
+  }
+}

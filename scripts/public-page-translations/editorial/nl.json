@@ -1,0 +1,38 @@
+{
+  "/guides/riftn-vs-farcaster-decentralized-social-platform-comparison": {
+    "title": "Riftn en Farcaster voor makers | Riftn",
+    "h1": "Riftn en Farcaster voor makers",
+    "description": "Gebruik OBS en chat op Riftn voor een stemming.",
+    "md": "Gebruik OBS en chat op Riftn voor een stemming. Kies op Farcaster een Mini App voor een eigen stemprocedure. Controleer de kosten en test de stappen op een telefoon.\n\n## Aandeel voor de maker\n\nBij fooien, betaalde weergaven, abonnementen en beloningen variëren de kosten van 10% zonder badge tot 1% met Megalodon. Vóór andere kosten blijft 90% tot 99% over.\n\n[Farcaster](https://miniapps.farcaster.xyz/) · [Riftn](/compare)"
+  },
+  "/guides/riftn-vs-nostr-censorship-resistance-token-incentives": {
+    "title": "Riftn en Nostr voor streamers | Riftn",
+    "h1": "Riftn en Nostr voor streamers",
+    "description": "Bij Nostr kies je relays en onderteken je berichten.",
+    "md": "Bij Nostr kies je relays en onderteken je berichten. Een relay kan berichten weigeren. Zaps gebruiken Lightning. Riftn combineert video en chat. Bewaar een kopie en een tweede aankondigingskanaal.\n\n## Wie betaalt de beloningen en levert elke weergave tokens op?\n\nMakers of adverteerders betalen voor geldige weergaven. Bekijk de voorwaarden en het budget. Een weergave garandeert geen beloning en $RIFT in de app garandeert geen uitbetaling in geld.\n\n[NIP-57](https://github.com/nostr-protocol/nips/blob/master/57.md) · [Riftn](/compare)"
+  },
+  "/guides/riftn-vs-lens-protocol-dao-token-gated-content": {
+    "title": "Riftn en Lens voor DAO-leden | Riftn",
+    "h1": "Riftn en Lens voor DAO-leden",
+    "description": "Riftn regelt toegang per bericht.",
+    "md": "Riftn regelt toegang per bericht. Met Lens bouw je groepen en feeds op maat. Test een onschuldige video als lid, gast en voormalig lid. Controleer de directe link.\n\n## Inhoud\n\nPubliceer gratis of beperk de toegang. Inkomsten hangen af van je publiek en beschikbare functies.\n\n[Lens V3](https://github.com/lens-protocol/lens-v3) · [Riftn](/compare)"
+  },
+  "/guides/mint-posts-and-live-streams": {
+    "title": "Berichten en uitzendingen minten | Riftn",
+    "h1": "Berichten en uitzendingen minten",
+    "description": "Schakel Mint post in of open later de berichtinformatie.",
+    "md": "Schakel Mint post in of open later de berichtinformatie. Kijk bij een uitzending of de beloning minten vereist. Controleer netwerk, wallet en prijs vooraf. Bewaar het tokennummer en de transactiehash. Het openbare spoor blijft na verwijdering.\n\n## Hoe start ik een uitzending en wat kost dat?\n\nOpen de editor, kies live en selecteer camera of OBS. Geef toegang tot camera en microfoon of verbind de encoder met de streamsleutel. Controleer beeld en geluid, geef een titel en start. Aanmelden is gratis. Controleer vooraf de prijs voor importeren of minten.\n\n[$RIFT](/docs/token/where-to-buy) · [Riftn](/compare)"
+  },
+  "/guides/protect-your-live-community": {
+    "title": "Wat als een uitzending verdwijnt? | Riftn",
+    "h1": "Wat als een uitzending verdwijnt?",
+    "description": "Controleer link, signaal en toegang.",
+    "md": "Controleer link, signaal en toegang. Minder kijkers bewijzen geen sanctie. Bewaar melding en tijd voor officieel bezwaar. Deel het volgende bericht via een bekend kanaal.\n\n## Riftn of Bluesky voor een livecommunity?\n\nRiftn biedt beeld en chat samen. Live Now op Bluesky verwijst naar Twitch of Streamplace. Stuur volgers daarheen of kies Riftn voor vragen in dezelfde app.\n\n[Riftn](/stream) · [Riftn](/compare)"
+  },
+  "/guides/riftn-vs-discord-vs-telegram": {
+    "title": "Beloningen op Riftn, Discord en Telegram | Riftn",
+    "h1": "Beloningen op Riftn, Discord en Telegram",
+    "description": "Gebruik Discord-rollen voor planning, Telegram voor nieuws en Riftn voor de uitzending.",
+    "md": "Gebruik Discord-rollen voor planning, Telegram voor nieuws en Riftn voor de uitzending. Test één sessie. Controleer botrechten en vermeld de grenzen van de beloning.\n\n## Beloningen voor livekijkers\n\nDe maker betaalt de beloning. De kijker geeft de fooi. Houd die bedragen apart. Makers of adverteerders betalen voor geldige weergaven. Bekijk de voorwaarden en het budget. Een weergave garandeert geen beloning en $RIFT in de app garandeert geen uitbetaling in geld.\n\n[Telegram](https://telegram.org/faq_channels) · [Riftn](/compare)"
+  }
+}

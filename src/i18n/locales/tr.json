@@ -942,22 +942,22 @@
   "streamPage": {
     "eyebrow": "//YAYINCILAR_İÇİN",
     "faq": {
-      "a1": "Evet. Riftn'a katılmak ve paylaşım yapmak ücretsizdir; bir yayını zincir üzerinde basmak ise isteğe bağlıdır. Kanal içe aktarma ücretlidir ve ücreti, ödeme yapmadan önce gösterilir.",
+      "a1": "Düzenleyicide canlı yayını ve kamera veya OBS’yi seçin. Mikrofon ve kamera izni verin ya da yayın anahtarıyla kodlayıcıyı bağlayın. Görüntü ve sesi kontrol edip başlık ekleyin ve başlayın. Kayıt ücretsizdir. İçe aktarma veya basım öncesi fiyatı kontrol edin.",
       "a2": "Hayır. Kitlenizin bugün bulunduğu yerde yayın yapmaya devam edin ve bir yandan da Riftn'da büyüyün. Riftn gönderi düzenleyicisinden çapraz paylaşım yapın; böylece kullandığınız her platform izleyicileri, sahip olduğunuz kitleye yönlendirir.",
       "a3": "Evet. Canlı yayına geçerken OBS'yi seçin; Riftn size OBS, Streamlabs veya herhangi bir RTMP kodlayıcı için kalıcı bir yayın anahtarı verir. Doğrudan telefonunuzdan, tarayıcınızdan veya bir yakalama kartından da canlı yayına geçebilirsiniz.",
-      "a4": "İzleyiciler yayınınız sırasında bahşiş ve hediye gönderir; bunlar zincir üzerinde Riftn token'ı olarak doğrudan cüzdanınıza aktarılır. Yüklemeleriniz ücretsiz, izleme başına ücretli veya yalnızca token sahiplerine açık da olabilir.",
-      "a5": "Bağlantınızı almak için satış ortaklığı sayfasını açın. Bu bağlantıyla katılan herkes size atfedilir; onların etkinliğinin %20'sini, ayrıca davet ettikleri kişilerden sürekli %5 kazanırsınız. Ödemeler Riftn token'ı olarak yapılır.",
-      "q1": "Riftn'da yayın yapmak ücretsiz mi?",
+      "a4": "İlk yayında bahşiş alabilirsiniz ancak süre garantisi yoktur. 100 birimden %10 kesintiyle 90, Megalodon ile %1 kesintiyle 99 kalır. Diğer masraflar ve izleyici ödülleri ayrıdır.",
+      "a5": "Ortaklık sayfasından bağlantınızı ve koşulları alın. Yayından önce paylaşın ve kayıtları kontrol edin.",
+      "q1": "Nasıl yayın açarım ve maliyeti nedir?",
       "q2": "TikTok'ta veya Twitch'te yayın yapmayı bırakmam gerekiyor mu?",
       "q3": "OBS ile yayın yapabilir miyim?",
-      "q4": "Nasıl ödeme alabilirim?",
+      "q4": "İlk bahşişimi ne zaman alabilirim ve ne kadarı bana kalır?",
       "q5": "Davet bağlantım nasıl çalışır?"
     },
     "faqTitle": "Sıkça sorulan sorular",
     "heading": "Riftn'da yayın yapın",
     "howToStart": "Kaydolun, gönderi düzenleyiciyi açın ve Canlı yayına geç'e dokunun; kameranızdan, OBS'den veya bir yakalama kartından yayın yapabilirsiniz.",
     "importYoutube": "YouTube kanalınızı içe aktarın",
-    "intro": "Canlı yayın kitlenizi sahip olduğunuz bir platforma taşıyın. Telefonunuzdan, tarayıcınızdan veya OBS'den canlı yayın yapın, yayın sırasında zincir üzerinde bahşiş alın ve oluşturduğunuz kitleyi elinizde tutun. Riftn, 1.000'den fazla canlı yayıncıyla çalışan ve Birleşik Krallık'ın bir numaralı resmi TikTok LIVE partner ajansı olan First Class Agency'nin arkasındaki ekip tarafından geliştirildi.",
+    "intro": "Riftn’da yayın ve sohbet bir arada. Sorular için telefonu veya tarayıcıyı, farklı sahneler için OBS’yi kullanın.",
     "inviteLink": "Davet bağlantınızı alın",
     "moreGuides": "TikTok'tan mı geliyorsunuz? <tiktok>Birleşik Krallık'taki içerik üreticileri için TikTok'tan ayrılma rehberini</tiktok> ve <live>Web3 canlı yayıncılığı: Twitch'e merkeziyetsiz bir alternatif</live> yazısını okuyun.",
     "proof": {
@@ -967,20 +967,20 @@
       "value3": "200 ms'nin altında"
     },
     "reasons": {
-      "body1": "İzleyiciler siz canlı yayındayken bahşiş ve hediye gönderir; buna kademeli hediye animasyonları ve yayında sesli okunan bahşiş mesajları eşlik eder. Bahşişler zincir üzerinde Riftn token'ı olarak ödenir ve arada kesinti yapılmadan doğrudan cüzdanınıza gelir.",
+      "body1": "Desteklenen yerlerde izleyiciler bahşiş ve hediye gönderebilir. Kesintiyi rozetinizden kontrol edin. Animasyon ve sesli mesajlarla teşekkür edin.",
       "body2": "Takipçileriniz başkasının veritabanındaki bir satır değildir. Yayınlarınız ve yüklemeleriniz zincir üzerinde cüzdanınıza basılabilir, akış kronolojiktir ve kod açık kaynaktır; yani kimse kuralları sessizce değiştiremez.",
-      "body3": "Davet bağlantınız, bu bağlantıyla katılan herkesin etkinliğinin %20'sini, ayrıca onların davet ettiği kişilerden sürekli %5'i Riftn token'ı olarak size öder.",
+      "body3": "Yayından önce bağlantıyı paylaşın. Koşulları ve kayıtları ortaklık sayfasından inceleyin.",
       "body4": "Soru-cevaplar, ortak yayınlar ve birlikte izleme partileri için canlı sesli odalar açın. Kitlenizin paylaşabileceği bir kartla odanızı önceden duyurun ve kaydedilen odaları sonradan dinleyin.",
       "body5": "Diğer hesaplarınızı bir kez bağlayın ve Riftn gönderi düzenleyicisinden X, Instagram, YouTube, TikTok, Farcaster ve sekiz platformda daha paylaşım yapın. Sahip olduğunuz kitleyi oluştururken keşfedilmek için TikTok'u kullanmaya devam edin.",
       "body6": "Bütün bir YouTube kanalını veya bir TikTok, Vimeo ya da SoundCloud profilini tek seferde içe aktarın. Kesin fiyat, ödeme yapmadan önce Riftn token'ı cinsinden gösterilir.",
       "title1": "Cüzdanınıza düşen bahşişler",
       "title2": "Sahip olduğunuz bir kitle",
-      "title3": "Getirdiğiniz herkesten para kazanın",
+      "title3": "İzleyicilerinizi davet edin",
       "title4": "Canlı sesli odalar",
       "title5": "Her yerde aynı anda paylaşın",
       "title6": "Kanalınızı da beraberinizde getirin"
     },
-    "seoDescription": "Riftn'da canlı yayın yapın: cüzdanınıza düşen zincir üstü bahşişler, sahip olduğunuz bir kitle, tek adımda diğer platformlarınızda paylaşım ve davet ettiğiniz herkesten %20.",
+    "seoDescription": "Kamera veya OBS ile yayın başlatın, ücretleri, bahşişleri ve ödülleri inceleyin.",
     "seoTitle": "Riftn'da yayın yapın: TikTok ve Twitch içerik üreticileri için canlı yayın",
     "startStreaming": "Yayına başlayın",
     "whyTitle": "Neden Riftn'da yayın yapmalısınız?"
@@ -8354,6 +8354,7 @@
     }
   },
   "pricing": {
+    "socialAndStudio": "Üyelik ve normal gönderiler ücretsizdir. Creator Studio isteğe bağlıdır. İçe aktarma ve zincirde basım tutarını onaylamadan önce kontrol edin.",
     "plansForEveryWorkflow": "Her iş akışına uygun planlar",
     "findTheRightFit": "Bireysel kullanıcıdan kurumsal ekiplere, size uyanı bulun",
     "monthly": "Aylık",
@@ -23532,6 +23533,8 @@
     "title": "Notlar"
   },
   "comparison": {
+    "liveChoiceBody": "Riftn yayın ve sohbeti bir arada sunar. Bluesky Live Now izleyicileri Twitch veya Streamplace’e yönlendirir. Takipçilerinizi oraya çağırın ya da aynı uygulamada soru cevap için Riftn’ı seçin.",
+    "liveChoiceTitle": "Canlı topluluk için Riftn mı Bluesky mı?",
     "f": {
       "text": "Metin gönderileri",
       "images": "Fotoğraf ve görsel gönderileri",

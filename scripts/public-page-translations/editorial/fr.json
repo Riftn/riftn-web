@@ -1,0 +1,38 @@
+{
+  "/guides/riftn-vs-farcaster-decentralized-social-platform-comparison": {
+    "title": "Riftn et Farcaster pour les créateurs | Riftn",
+    "h1": "Riftn et Farcaster pour les créateurs",
+    "description": "Sur Riftn, diffusez avec OBS et recueillez les votes dans le chat.",
+    "md": "Sur Riftn, diffusez avec OBS et recueillez les votes dans le chat. Sur Farcaster, intégrez une Mini App pour un vote personnalisé. Vérifiez ses frais et testez le parcours sur mobile.\n\n## Part du créateur\n\nPour les pourboires, les achats à la séance, les abonnements et les primes, les frais vont de 10% sans badge à 1% avec Megalodon. Il reste entre 90% et 99% avant les autres frais.\n\n[Farcaster](https://miniapps.farcaster.xyz/) · [Riftn](/compare)"
+  },
+  "/guides/riftn-vs-nostr-censorship-resistance-token-incentives": {
+    "title": "Riftn et Nostr pour les diffuseurs | Riftn",
+    "h1": "Riftn et Nostr pour les diffuseurs",
+    "description": "Nostr permet de choisir ses relais et de signer ses messages.",
+    "md": "Nostr permet de choisir ses relais et de signer ses messages. Un relais peut refuser une publication. Les zaps utilisent Lightning. Riftn intègre le direct et le chat. Gardez une copie et un second canal d’annonce.\n\n## Qui finance les récompenses et chaque vue rapporte-t-elle des jetons ?\n\nLes créateurs ou annonceurs financent les vues admissibles. Consultez les conditions et le budget. Les récompenses en $RIFT, monnaie interne de Riftn, ne garantissent aucun paiement en espèces.\n\n[NIP-57](https://github.com/nostr-protocol/nips/blob/master/57.md) · [Riftn](/compare)"
+  },
+  "/guides/riftn-vs-lens-protocol-dao-token-gated-content": {
+    "title": "Riftn et Lens pour les membres d’une DAO | Riftn",
+    "h1": "Riftn et Lens pour les membres d’une DAO",
+    "description": "Riftn propose des options d’accès par publication.",
+    "md": "Riftn propose des options d’accès par publication. Lens permet de personnaliser groupes et fils. Testez une vidéo sans données privées avec un membre, un invité et un ancien membre. Vérifiez aussi le lien direct.\n\n## Contenu\n\nPubliez gratuitement ou réservez l’accès aux abonnés. Les revenus dépendent du public et des fonctions disponibles.\n\n[Lens V3](https://github.com/lens-protocol/lens-v3) · [Riftn](/compare)"
+  },
+  "/guides/mint-posts-and-live-streams": {
+    "title": "Inscrire une publication ou un direct sur la blockchain | Riftn",
+    "h1": "Inscrire une publication ou un direct sur la blockchain",
+    "description": "Activez Mint post dans l’éditeur ou ouvrez les informations de la publication plus tard.",
+    "md": "Activez Mint post dans l’éditeur ou ouvrez les informations de la publication plus tard. Pour un direct, vérifiez si la prime impose cette option. Vérifiez réseau, portefeuille et frais avant de confirmer. Conservez le numéro du jeton et le hash. La suppression du post ne retire pas la trace publique.\n\n## Comment lancer un direct et combien coûte-t-il ?\n\nOuvrez l’éditeur, choisissez le direct puis la caméra ou OBS. Autorisez le micro et la caméra ou connectez l’encodeur avec la clé. Vérifiez son et image, ajoutez un titre et démarrez. L’inscription est gratuite. Vérifiez le devis pour un import ou une inscription sur la blockchain.\n\n[$RIFT](/docs/token/where-to-buy) · [Riftn](/compare)"
+  },
+  "/guides/protect-your-live-community": {
+    "title": "Que faire si un direct disparaît ? | Riftn",
+    "h1": "Que faire si un direct disparaît ?",
+    "description": "Testez le lien direct, le signal et les droits d’accès.",
+    "md": "Testez le lien direct, le signal et les droits d’accès. Une baisse d’audience ne prouve pas une sanction. Conservez l’avis et les horaires pour le recours officiel. Publiez la prochaine mise à jour sur un canal connu.\n\n## Riftn ou Bluesky pour une communauté en direct ?\n\nRiftn héberge le direct et le chat. Le badge Live Now de Bluesky redirige vers Twitch ou Streamplace. Utilisez-le pour y retrouver votre public ou choisissez Riftn pour les questions en direct dans la même application.\n\n[Riftn](/stream) · [Riftn](/compare)"
+  },
+  "/guides/riftn-vs-discord-vs-telegram": {
+    "title": "Récompenses sur Riftn, Discord et Telegram | Riftn",
+    "h1": "Récompenses sur Riftn, Discord et Telegram",
+    "description": "Utilisez les rôles Discord pour la préparation, Telegram pour les annonces et Riftn pour le direct.",
+    "md": "Utilisez les rôles Discord pour la préparation, Telegram pour les annonces et Riftn pour le direct. Testez une seule séance. Vérifiez les droits des robots et annoncez les limites de la prime.\n\n## Récompenses des spectateurs en direct\n\nLa prime est financée par le créateur. Le pourboire vient du spectateur. Séparez les deux dans votre budget. Les créateurs ou annonceurs financent les vues admissibles. Consultez les conditions et le budget. Les récompenses en $RIFT, monnaie interne de Riftn, ne garantissent aucun paiement en espèces.\n\n[Telegram](https://telegram.org/faq_channels) · [Riftn](/compare)"
+  }
+}
