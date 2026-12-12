@@ -3,7 +3,7 @@
  * Polygon, Robinhood) in one grid. Shown in the Wallet page NFT section and
  * as the profile Collected tab. The owner can hide it from visitors.
  */
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import { PageEmpty, KitButton } from '@/components/app/page-kit/PageKit';
@@ -43,6 +43,8 @@ function HideSwitch() {
   );
 }
 
+const assetId = (n: CollectedNft) => `${n.chainId}:${n.contract.toLowerCase()}:${n.tokenId}`;
+
 export default function CollectedNfts({ address, own, showSwitch }: {
   address: string;
   /** The signed-in person is looking at their own wallet. */
@@ -61,7 +63,37 @@ export default function CollectedNfts({ address, own, showSwitch }: {
     () => COLLECTED_CHAINS.filter((c) => q.items.some((n) => n.chainId === c)),
     [q.items],
   );
-  const shown = chain === 'all' ? q.items : q.items.filter((n) => n.chainId === chain);
+  const storageKey = own && showSwitch ? `wallet-hidden-nfts:${address.toLowerCase()}` : "";
+  const [editing, setEditing] = useState(false);
+  const [visibility, setVisibility] = useState<{ key: string; hidden: string[] } | null>(null);
+  useEffect(() => {
+    setEditing(false);
+    if (!storageKey) return;
+    let active = true;
+    const restore = async () => {
+      let hidden: string[] = [];
+      try {
+        const saved = JSON.parse((localStorage.getItem(storageKey)) ?? "[]");
+        if (Array.isArray(saved)) hidden = saved.filter(id => typeof id === "string");
+      } catch { /* Corrupt or unavailable device storage. */ }
+      if (active) setVisibility({ key: storageKey, hidden });
+    };
+    void restore();
+    return () => { active = false; };
+  }, [storageKey]);
+  const canEdit = !!storageKey && visibility?.key === storageKey;
+  const hidden = new Set(canEdit ? visibility.hidden : []);
+  const toggle = (id: string) => {
+    const next = new Set(hidden);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    const ids = [...next];
+    setVisibility({ key: storageKey, hidden: ids });
+    try { localStorage.setItem(storageKey, JSON.stringify(ids)); } catch { /* Session only */ }
+  };
+  const selected = chain === 'all' ? q.items : q.items.filter((n) => n.chainId === chain);
+  const shown = editing || !canEdit ? selected : selected.filter(n => !hidden.has(assetId(n)));
+
 
   const open = (n: CollectedNft) => {
     if (TRADED.has(n.chainId)) {
@@ -96,6 +128,12 @@ export default function CollectedNfts({ address, own, showSwitch }: {
   return (
     <div data-collected-nfts className="space-y-2.5">
       {switchRow}
+      {canEdit && q.items.length > 0 ? (
+        <div className="flex items-center justify-between gap-2 px-1 text-sm">
+          <span>{t("wallet.title")} · {t("settings.thisDevice")}</span>
+          <KitButton variant="quiet" onClick={() => setEditing(!editing)}>{editing ? t("common.done") : t("common.edit")}</KitButton>
+        </div>
+      ) : null}
       {chainsHeld.length > 1 ? (
         <GlowTabs
           label={t('collected.chains', { defaultValue: 'Chains' })}
@@ -121,7 +159,7 @@ export default function CollectedNfts({ address, own, showSwitch }: {
           title={t('collected.error', { defaultValue: 'Could not read NFTs right now' })}
           action={<KitButton variant="quiet" onClick={() => void q.refetch()}>{t('common.retry', { defaultValue: 'Retry' })}</KitButton>}
         />
-      ) : shown.length === 0 ? (
+      ) : shown.length === 0 && selected.length > 0 ? null : shown.length === 0 ? (
         <PageEmpty
           icon="nfts"
           title={own
@@ -132,8 +170,8 @@ export default function CollectedNfts({ address, own, showSwitch }: {
       ) : (
         <div data-nft-grid className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
           {shown.map((n, i) => (
+            <div className="min-w-0" key={assetId(n)}>
             <NftCard
-              key={`${n.chainId}:${n.contract}:${n.tokenId}`}
               index={i}
               name={n.name || `#${n.tokenId}`}
               collection={n.collectionName ?? COLLECTED_CHAIN_NAME[n.chainId]}
@@ -141,8 +179,14 @@ export default function CollectedNfts({ address, own, showSwitch }: {
               postTokenId={n.riftnPost ? n.tokenId : undefined}
               chainId={n.chainId}
               badge={n.standard === 'erc1155' && n.balance !== '1' ? `×${n.balance}` : null}
-              onClick={() => open(n)}
+              onClick={() => editing && canEdit ? toggle(assetId(n)) : open(n)}
             />
+            {editing && canEdit ? (
+              <div className="flex min-h-11 items-center justify-center">
+                <Switch checked={!hidden.has(assetId(n))} onCheckedChange={() => toggle(assetId(n))} aria-label={n.name || `#${n.tokenId}`} />
+              </div>
+            ) : null}
+            </div>
           ))}
         </div>
       )}
