@@ -75,7 +75,6 @@ describe('voice recording across chat surfaces', () => {
     await act(async () => { fireEvent.click(view.getByRole('button')); });
     act(() => vi.advanceTimersByTime(30_000));
     expect(current.state).toBe('recording');
-    fireEvent.click(view.getByRole('button'));
     view.unmount();
     expect(stopTrack).toHaveBeenCalled();
     expect(complete).not.toHaveBeenCalled();
