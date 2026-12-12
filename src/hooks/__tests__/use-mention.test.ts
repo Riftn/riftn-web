@@ -51,6 +51,19 @@ describe('useMention', () => {
     }
   });
 
+  it('keeps a dismissed handle closed until the next mention', () => {
+    const { result } = setup();
+    act(() => result.current.handleInput('@', 1));
+    act(() => result.current.handleClose());
+    for (const text of ['@a', '@al', '@alice', '@alice ']) {
+      act(() => result.current.handleInput(text, text.length));
+      expect(result.current.isOpen).toBe(false);
+    }
+    act(() => result.current.handleInput('@alice @b', 9));
+    expect(result.current.isOpen).toBe(true);
+    expect(result.current.query).toBe('b');
+  });
+
   it('shuts while deleting and comes back with the next character', () => {
     const { result } = setup();
     act(() => result.current.handleInput('hi @alic', 8));
