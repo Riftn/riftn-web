@@ -12,6 +12,8 @@ import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { useTranslation } from 'react-i18next';
 import {
   popOutAudioPost,
+  getAudioPostPlaybackState,
+  stopAudioPost,
   takeBackAudioPost,
   toggleAudioPost,
   useAudioPostPlayback,
@@ -1104,6 +1106,10 @@ export function AudioVisualizer({
     }
 
     if (isPlaying) {
+      // Inline playback owns the output. Close the other track and its queue
+      // before starting audio, including playback initiated by the Music feed.
+      const corner = getAudioPostPlaybackState();
+      if (corner.tokenId && corner.tokenId !== listenTokenId) stopAudioPost();
       audioRef.current.play().catch((err) => {
         console.error(err);
         // Refused or unplayable (iPhone rejects some formats): show the play
@@ -1114,7 +1120,7 @@ export function AudioVisualizer({
     } else {
       audioRef.current.pause();
     }
-  }, [isPlaying, isPoppedOut, isActiveClaim, audioElVersion]);
+  }, [isPlaying, isPoppedOut, isActiveClaim, audioElVersion, listenTokenId]);
 
   // Sync muted + volume. The caller's `muted` and the visualizer's own control
   // are OR'd rather than one overwriting the other: VideoCard mutes for its own

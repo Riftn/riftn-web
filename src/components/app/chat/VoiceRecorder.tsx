@@ -19,6 +19,13 @@ interface VoiceRecorderProps {
 
 export function VoiceRecorder({ onRecordingComplete, disabled, triggerLabel, triggerClassName, hideTrigger, maxDuration = VOICE_RECORDING_SECONDS }: VoiceRecorderProps) {
   const { t: _copy } = _useCopy();
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (!armed) return;
+    if (disabled || hideTrigger) { setArmed(false); return; }
+    const timer = window.setTimeout(() => setArmed(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [armed, disabled, hideTrigger]);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingDuration, setRecordingDuration] = useState(0);
   const [liveStream, setLiveStream] = useState<MediaStream | null>(null);
@@ -171,10 +178,19 @@ export function VoiceRecorder({ onRecordingComplete, disabled, triggerLabel, tri
       size="icon"
       className={triggerClassName ?? "h-8 w-8 text-zinc-400 hover:text-white hover:bg-zinc-700"}
       aria-label={triggerLabel}
-      onClick={startRecording}
+      aria-pressed={armed}
+      onClick={() => {
+        if (!armed) {
+          setArmed(true);
+          toast.info(_copy('chat.tapAgainRecord', { defaultValue: 'Tap again to record' }), { duration: 1800 });
+          return;
+        }
+        setArmed(false);
+        void startRecording();
+      }}
       disabled={disabled}
     >
-      <Mic className="w-5 h-5" />
+      <Mic className={armed ? "w-5 h-5 text-red-400" : "w-5 h-5"} />
     </Button>
   );
 }

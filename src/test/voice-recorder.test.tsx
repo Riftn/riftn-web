@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { VoiceRecorder } from '@/components/app/chat/VoiceRecorder';
 import { createVoiceRecorder, voiceRecordingFile } from '@/lib/voice-recording';
 
-vi.mock('sonner', () => ({ toast: { error: vi.fn() } }));
+vi.mock('sonner', () => ({ toast: { info: vi.fn(), error: vi.fn() } }));
 
 let supported: string;
 let current: Recorder;
@@ -43,6 +43,8 @@ describe('voice recording across chat surfaces', () => {
     supported = type;
     const complete = vi.fn();
     const view = render(<VoiceRecorder onRecordingComplete={complete} />);
+    fireEvent.click(view.getByRole('button'));
+    expect(getUserMedia).not.toHaveBeenCalled();
     await act(async () => { fireEvent.click(view.getByRole('button')); });
     act(() => { vi.advanceTimersByTime(1100); fireEvent.click(view.getByRole('button')); });
     const [blob] = complete.mock.calls[0];
@@ -56,6 +58,8 @@ describe('voice recording across chat surfaces', () => {
   it('stops public recordings below the 30 second server limit', async () => {
     const complete = vi.fn();
     const view = render(<VoiceRecorder onRecordingComplete={complete} />);
+    fireEvent.click(view.getByRole('button'));
+    expect(getUserMedia).not.toHaveBeenCalled();
     await act(async () => { fireEvent.click(view.getByRole('button')); });
     act(() => vi.advanceTimersByTime(29_000));
     expect(current.state).toBe('inactive');
@@ -66,6 +70,8 @@ describe('voice recording across chat surfaces', () => {
   it('allows the separate DM limit and releases the microphone when closed', async () => {
     const complete = vi.fn();
     const view = render(<VoiceRecorder onRecordingComplete={complete} maxDuration={59} />);
+    fireEvent.click(view.getByRole('button'));
+    expect(getUserMedia).not.toHaveBeenCalled();
     await act(async () => { fireEvent.click(view.getByRole('button')); });
     act(() => vi.advanceTimersByTime(30_000));
     expect(current.state).toBe('recording');
@@ -79,6 +85,7 @@ describe('voice recording across chat surfaces', () => {
     getUserMedia.mockReturnValue(new Promise<MediaStream>(done => { resolve = done; }));
     const complete = vi.fn();
     const view = render(<VoiceRecorder onRecordingComplete={complete} />);
+    fireEvent.click(view.getByRole('button'));
     fireEvent.click(view.getByRole('button'));
     view.unmount();
     await act(async () => resolve(stream));

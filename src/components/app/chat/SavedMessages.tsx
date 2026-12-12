@@ -62,6 +62,9 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat }: {
   const title = t('dm.savedMessages', { defaultValue: 'Saved messages' });
   const folder = folders.find(f => f.id === folderId) ?? null;
   const pinned = list.data?.pages[0]?.pinned ?? [];
+  const [sortByDate, setSortByDate] = useState(false);
+  const sentTime = (item: SavedMessage) =>
+    Date.parse(item.message?.createdAt ?? '') || parseInt(item.messageId.slice(0, 8), 16) * 1000 || 0;
   const items = list.data?.pages.flatMap(page => page.items) ?? [];
   const here = folderId ? [] : [...folders].sort(byName);
   const pinnedFolders = here.filter(f => f.pinned);
@@ -251,7 +254,10 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat }: {
               {pinned.map(line)}
             </section>
           )}
-          {Array.from(new Set(items.map(item => item.conversationId))).map(id =>
+          {items.length > 0 && <button type="button" aria-pressed={sortByDate} className="my-1 min-h-10 text-sm text-foreground" onClick={() => setSortByDate(v => !v)}>
+            {sortByDate ? t('savedFolders.byChat', { defaultValue: 'Group by chat' }) : t('savedFolders.byDate', { defaultValue: 'Newest first' })}
+          </button>}
+          {sortByDate ? [...items].sort((a, b) => sentTime(b) - sentTime(a)).map(line) : Array.from(new Set(items.map(item => item.conversationId))).map(id =>
             <section key={id} data-saved-chat className="mt-3">
               <h3 className="px-1 pb-1 text-[12px] font-semibold text-zinc-300">{chatName(id)}</h3>
               {items.filter(item => item.conversationId === id).map(line)}
