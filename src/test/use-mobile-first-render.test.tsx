@@ -68,3 +68,18 @@ it('updates separate consumers on the first event when crossing multiple breakpo
   card.unmount();
   controls.unmount();
 });
+
+it('settles on the latest size when a drag reverses before commit', () => {
+  const query = { matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() };
+  vi.stubGlobal('matchMedia', () => query);
+  const hook = renderHook(useIsMobile);
+  const changed = query.addEventListener.mock.calls[0][1];
+  act(() => {
+    query.matches = true;
+    changed();
+    query.matches = false;
+    changed();
+  });
+  expect(hook.result.current).toBe(false);
+  hook.unmount();
+});

@@ -1,13 +1,14 @@
-import { useContext, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
+import { startTransition, useContext, useLayoutEffect, useState } from 'react';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 
 const skip = () => () => {};
-const server = () => false;
 
 // Browsers deliver separate change events for each crossed breakpoint.
 // Read all active queries in the first callback so React can commit them together.
 const activeQueries = new Set<() => void>();
-const notify = () => activeQueries.forEach(check => check());
+// External store notifications force a synchronous render. Keep breakpoint
+// changes interruptible so pointer input and newer sizes can take priority.
+const notify = () => startTransition(() => activeQueries.forEach(check => check()));
 
 /** One native listener per breakpoint, shared by the shell and visible pages. */
 export function createViewportQuery(query: string) {
@@ -41,15 +42,15 @@ export function createViewportQuery(query: string) {
 
   return function useViewportQuery() {
     const active = useContext(CachedPageActiveContext);
-    // A cached route can still render for unrelated data changes. Keep its
-    // last committed layout until it becomes visible, then read before paint.
-    const previous = useRef<boolean | undefined>(undefined);
-    const matches = useSyncExternalStore(
-      active ? subscribe : skip,
-      active ? read : () => previous.current ?? read(),
-      server,
-    );
-    useLayoutEffect(() => { previous.current = matches; }, [matches]);
+    const [matches, setMatches] = useState(read);
+    useLayoutEffect(() => {
+      if (!active) return;
+      const sync = () => setMatches(read());
+      const unsubscribe = subscribe(sync);
+      // Close the render-to-subscribe gap and restore cached pages before paint.
+      sync();
+      return unsubscribe;
+    }, [active]);
     return matches;
   };
 }
