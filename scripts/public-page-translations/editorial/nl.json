@@ -34,5 +34,299 @@
     "h1": "Beloningen op Riftn, Discord en Telegram",
     "description": "Gebruik Discord-rollen voor planning, Telegram voor nieuws en Riftn voor de uitzending.",
     "md": "Gebruik Discord-rollen voor planning, Telegram voor nieuws en Riftn voor de uitzending. Test één sessie. Controleer botrechten en vermeld de grenzen van de beloning.\n\n## Beloningen voor livekijkers\n\nDe maker betaalt de beloning. De kijker geeft de fooi. Houd die bedragen apart. Makers of adverteerders betalen voor geldige weergaven. Bekijk de voorwaarden en het budget. Een weergave garandeert geen beloning en $RIFT in de app garandeert geen uitbetaling in geld.\n\n[Telegram](https://telegram.org/faq_channels) · [Riftn](/compare)"
+  },
+  "/guides/moving-from-youtube-or-instagram-without-losing-your-audience": {
+    "title": "In twee uitzendingen overstappen van YouTube of Instagram | Riftn",
+    "h1": "In twee uitzendingen overstappen van YouTube of Instagram",
+    "description": "Laat volgers zelf kiezen voor een herinnering.",
+    "md": "Laat volgers zelf kiezen voor een herinnering.\n\n![Schermafbeelding van Riftn — In twee uitzendingen overstappen van YouTube of Instagram](/media/creator-guides/screen-converter.jpg)\n\nExporteer alleen gegevens waarvoor je toestemming hebt en test de volgende uitnodiging met een ander account.\n\n![Schema — In twee uitzendingen overstappen van YouTube of Instagram](/media/creator-guides/moving-from-youtube-or-instagram-without-losing-your-audience-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/moving-from-youtube-or-instagram-without-losing-your-audience?hl=en)"
+  },
+  "/guides/riftn-vs-discord-and-telegram-for-a-private-community": {
+    "title": "Een besloten groep op Riftn, Discord of Telegram? | Riftn",
+    "h1": "Een besloten groep op Riftn, Discord of Telegram?",
+    "description": "Test dezelfde link als lid, gast en voormalig lid.",
+    "md": "Test dezelfde link als lid, gast en voormalig lid.\n\n![Schermafbeelding van Riftn — Een besloten groep op Riftn, Discord of Telegram?](/media/creator-guides/screen-communities.jpg)\n\nControleer de toegang tot de ruimte, de uitzending en de opname afzonderlijk.\n\n![Schema — Een besloten groep op Riftn, Discord of Telegram?](/media/creator-guides/riftn-vs-discord-and-telegram-for-a-private-community-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/riftn-vs-discord-and-telegram-for-a-private-community?hl=en)"
+  },
+  "/guides/how-to-multistream-with-viewer-rewards-and-keep-subscribers": {
+    "title": "Op meerdere kanalen uitzenden en kijkers belonen | Riftn",
+    "h1": "Op meerdere kanalen uitzenden en kijkers belonen",
+    "description": "Test elk kanaal kort.",
+    "md": "Test elk kanaal kort.\n\n![Schermafbeelding van Riftn — Op meerdere kanalen uitzenden en kijkers belonen](/media/fig-stream-multistream.jpg)\n\nControleer geluid, chat en deelnamevoorwaarden op de telefoon van een kijker voordat je de uitzending aankondigt.\n\n![Schema — Op meerdere kanalen uitzenden en kijkers belonen](/media/creator-guides/how-to-multistream-with-viewer-rewards-and-keep-subscribers-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/how-to-multistream-with-viewer-rewards-and-keep-subscribers?hl=en)"
+  },
+  "/guides/will-a-lower-platform-fee-make-up-for-losing-paying-fans": {
+    "title": "Maken lagere kosten vertrekkende abonnees goed? | Riftn",
+    "h1": "Maken lagere kosten vertrekkende abonnees goed?",
+    "description": "Vergelijk wat van dezelfde betaling overblijft na commissie, verwerking en opname.",
+    "md": "Vergelijk wat van dezelfde betaling overblijft na commissie, verwerking en opname.\n\n![Schermafbeelding van Riftn — Maken lagere kosten vertrekkende abonnees goed?](/media/creator-guides/screen-gated-pay-per-view.jpg)\n\nVermenigvuldig dat bedrag met het aantal klanten dat blijft.\n\n![Schema — Maken lagere kosten vertrekkende abonnees goed?](/media/creator-guides/will-a-lower-platform-fee-make-up-for-losing-paying-fans-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/will-a-lower-platform-fee-make-up-for-losing-paying-fans?hl=en)"
+  },
+  "/guides/can-you-earn-on-riftn-with-a-free-account-and-no-staking": {
+    "title": "Verdienen op Riftn zonder abonnement of staking | Riftn",
+    "h1": "Verdienen op Riftn zonder abonnement of staking",
+    "description": "Een eerste fooi en een eerste uitbetaling kunnen op verschillende dagen vallen.",
+    "md": "Een eerste fooi en een eerste uitbetaling kunnen op verschillende dagen vallen.\n\n![Schermafbeelding van Riftn — Verdienen op Riftn zonder abonnement of staking](/media/creator-guides/screen-post-options.jpg)\n\nNoteer het beschikbare bedrag, de kosten en de betaaldatum voordat je op vaste inkomsten rekent.\n\n![Schema — Verdienen op Riftn zonder abonnement of staking](/media/creator-guides/can-you-earn-on-riftn-with-a-free-account-and-no-staking-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/can-you-earn-on-riftn-with-a-free-account-and-no-staking?hl=en)"
+  },
+  "/guides/open-source-social-networks-for-community-led-moderation": {
+    "title": "Zelf modereren op opensourcenetwerken | Riftn",
+    "h1": "Zelf modereren op opensourcenetwerken",
+    "description": "Bewaar de melding, link en aangehaalde regel.",
+    "md": "Bewaar de melding, link en aangehaalde regel.\n\n![Schermafbeelding van Riftn — Zelf modereren op opensourcenetwerken](/media/creator-guides/screen-build.jpg)\n\nZoek uit wie een bericht mag verwijderen, een betaling kan tegenhouden of een bezwaar behandelt.\n\n![Schema — Zelf modereren op opensourcenetwerken](/media/creator-guides/open-source-social-networks-for-community-led-moderation-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/open-source-social-networks-for-community-led-moderation?hl=en)"
+  },
+  "/guides/livestream-tools-for-on-chain-payments-and-viewer-rewards": {
+    "title": "Blockchainbetalingen en livebeloningen | Riftn",
+    "h1": "Blockchainbetalingen en livebeloningen",
+    "description": "Op Riftn geeft de kijker een fooi en kan de organisator een beloning financieren.",
+    "md": "Op Riftn geeft de kijker een fooi en kan de organisator een beloning financieren.\n\n![Schermafbeelding van Riftn — Blockchainbetalingen en livebeloningen](/media/creator-guides/screen-claim1.jpg)\n\nStel een limiet in en controleer welke weergaven meetellen.\n\n![Schema — Blockchainbetalingen en livebeloningen](/media/creator-guides/livestream-tools-for-on-chain-payments-and-viewer-rewards-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/livestream-tools-for-on-chain-payments-and-viewer-rewards?hl=en)"
+  },
+  "/guides/how-much-does-a-riftn-livestream-with-rewards-cost": {
+    "title": "Wat kost een Riftn-uitzending met beloningen? | Riftn",
+    "h1": "Wat kost een Riftn-uitzending met beloningen?",
+    "description": "Op Riftn geeft de kijker een fooi en kan de organisator een beloning financieren.",
+    "md": "Op Riftn geeft de kijker een fooi en kan de organisator een beloning financieren.\n\n![Schermafbeelding van Riftn — Wat kost een Riftn-uitzending met beloningen?](/media/creator-guides/screen-stream.jpg)\n\nStel een limiet in en controleer welke weergaven meetellen.\n\n![Schema — Wat kost een Riftn-uitzending met beloningen?](/media/creator-guides/how-much-does-a-riftn-livestream-with-rewards-cost-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/how-much-does-a-riftn-livestream-with-rewards-cost?hl=en)"
+  },
+  "/guides/bluesky-vs-mastodon-for-feed-control-and-content-ownership": {
+    "title": "Tijdlijn en auteursrecht op Bluesky en Mastodon | Riftn",
+    "h1": "Tijdlijn en auteursrecht op Bluesky en Mastodon",
+    "description": "Plaats op twee tijdstippen een bericht.",
+    "md": "Plaats op twee tijdstippen een bericht.\n\n![Schermafbeelding van Riftn — Tijdlijn en auteursrecht op Bluesky en Mastodon](/media/creator-guides/screen-feed-settings.jpg)\n\nControleer de volgorde via een ander account en bewaar het originele bestand en de publicatierechten.\n\n![Schema — Tijdlijn en auteursrecht op Bluesky en Mastodon](/media/creator-guides/bluesky-vs-mastodon-for-feed-control-and-content-ownership-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/bluesky-vs-mastodon-for-feed-control-and-content-ownership?hl=en)"
+  },
+  "/guides/riftn-vs-bluesky-for-live-chat-moderation-and-appeals": {
+    "title": "Moderatie en bezwaar op Riftn en Bluesky | Riftn",
+    "h1": "Moderatie en bezwaar op Riftn en Bluesky",
+    "description": "Bewaar de melding, link en aangehaalde regel.",
+    "md": "Bewaar de melding, link en aangehaalde regel.\n\n![Schermafbeelding van Riftn — Moderatie en bezwaar op Riftn en Bluesky](/media/fig-stream-live-studio-v2.jpg)\n\nZoek uit wie een bericht mag verwijderen, een betaling kan tegenhouden of een bezwaar behandelt.\n\n![Schema — Moderatie en bezwaar op Riftn en Bluesky](/media/creator-guides/riftn-vs-bluesky-for-live-chat-moderation-and-appeals-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/riftn-vs-bluesky-for-live-chat-moderation-and-appeals?hl=en)"
+  },
+  "/guides/how-to-keep-more-creator-revenue-when-a-platform-takes-30": {
+    "title": "Wat houd je over na 30% commissie? | Riftn",
+    "h1": "Wat houd je over na 30% commissie?",
+    "description": "Vergelijk wat van dezelfde betaling overblijft na commissie, verwerking en opname.",
+    "md": "Vergelijk wat van dezelfde betaling overblijft na commissie, verwerking en opname.\n\n![Schermafbeelding van Riftn — Wat houd je over na 30% commissie?](/media/creator-guides/screen-tips.jpg)\n\nVermenigvuldig dat bedrag met het aantal klanten dat blijft.\n\n![Schema — Wat houd je over na 30% commissie?](/media/creator-guides/how-to-keep-more-creator-revenue-when-a-platform-takes-30-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/how-to-keep-more-creator-revenue-when-a-platform-takes-30?hl=en)"
+  },
+  "/guides/why-creator-earnings-can-vanish-after-a-policy-change": {
+    "title": "Inkomsten na een beleidswijziging | Riftn",
+    "h1": "Inkomsten na een beleidswijziging",
+    "description": "Bewaar de melding, link en aangehaalde regel.",
+    "md": "Bewaar de melding, link en aangehaalde regel.\n\n![Schermafbeelding van Riftn — Inkomsten na een beleidswijziging](/media/creator-guides/screen-appeal.jpg)\n\nZoek uit wie een bericht mag verwijderen, een betaling kan tegenhouden of een bezwaar behandelt.\n\n![Schema — Inkomsten na een beleidswijziging](/media/creator-guides/why-creator-earnings-can-vanish-after-a-policy-change-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/why-creator-earnings-can-vanish-after-a-policy-change?hl=en)"
+  },
+  "/guides/creator-revenue-sharing-without-monthly-fees-or-upfront-costs": {
+    "title": "Opbrengsten delen zonder vaste kosten | Riftn",
+    "h1": "Opbrengsten delen zonder vaste kosten",
+    "description": "Vergelijk wat van dezelfde betaling overblijft na commissie, verwerking en opname.",
+    "md": "Vergelijk wat van dezelfde betaling overblijft na commissie, verwerking en opname.\n\n![Schermafbeelding van Riftn — Opbrengsten delen zonder vaste kosten](/media/creator-guides/screen-pricing.jpg)\n\nVermenigvuldig dat bedrag met het aantal klanten dat blijft.\n\n![Schema — Opbrengsten delen zonder vaste kosten](/media/creator-guides/creator-revenue-sharing-without-monthly-fees-or-upfront-costs-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/creator-revenue-sharing-without-monthly-fees-or-upfront-costs?hl=en)"
+  },
+  "/guides/social-platforms-for-daos-that-pay-members-for-creative-work": {
+    "title": "Creatief werk voor een DAO betalen | Riftn",
+    "h1": "Creatief werk voor een DAO betalen",
+    "description": "Spreek vooraf de taak en vergoeding af.",
+    "md": "Spreek vooraf de taak en vergoeding af.\n\n![Schermafbeelding van Riftn — Creatief werk voor een DAO betalen](/media/creator-guides/screen-passed.jpg)\n\nLaat een ander lid de kwaliteit beoordelen en maak de betaalcriteria bekend.\n\n![Schema — Creatief werk voor een DAO betalen](/media/creator-guides/social-platforms-for-daos-that-pay-members-for-creative-work-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/social-platforms-for-daos-that-pay-members-for-creative-work?hl=en)"
+  },
+  "/guides/which-creator-tools-let-you-keep-90-or-more-of-a-payment": {
+    "title": "Hoe houd je 90% van een betaling over? | Riftn",
+    "h1": "Hoe houd je 90% van een betaling over?",
+    "description": "Vergelijk wat van dezelfde betaling overblijft na commissie, verwerking en opname.",
+    "md": "Vergelijk wat van dezelfde betaling overblijft na commissie, verwerking en opname.\n\n![Schermafbeelding van Riftn — Hoe houd je 90% van een betaling over?](/media/creator-guides/screen-fees.jpg)\n\nVermenigvuldig dat bedrag met het aantal klanten dat blijft.\n\n![Schema — Hoe houd je 90% van een betaling over?](/media/creator-guides/which-creator-tools-let-you-keep-90-or-more-of-a-payment-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/which-creator-tools-let-you-keep-90-or-more-of-a-payment?hl=en)"
+  },
+  "/guides/how-soon-can-you-earn-from-your-first-riftn-livestream": {
+    "title": "Je eerste live-inkomsten op Riftn | Riftn",
+    "h1": "Je eerste live-inkomsten op Riftn",
+    "description": "Een eerste fooi en een eerste uitbetaling kunnen op verschillende dagen vallen.",
+    "md": "Een eerste fooi en een eerste uitbetaling kunnen op verschillende dagen vallen.\n\n![Schermafbeelding van Riftn — Je eerste live-inkomsten op Riftn](/media/fig-stream-go-live-sheet.jpg)\n\nNoteer het beschikbare bedrag, de kosten en de betaaldatum voordat je op vaste inkomsten rekent.\n\n![Schema — Je eerste live-inkomsten op Riftn](/media/creator-guides/how-soon-can-you-earn-from-your-first-riftn-livestream-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/how-soon-can-you-earn-from-your-first-riftn-livestream?hl=en)"
+  },
+  "/guides/watch-to-earn-for-live-broadcasters-and-their-audiences": {
+    "title": "Wie betaalt de kijkbeloningen? | Riftn",
+    "h1": "Wie betaalt de kijkbeloningen?",
+    "description": "Op Riftn geeft de kijker een fooi en kan de organisator een beloning financieren.",
+    "md": "Op Riftn geeft de kijker een fooi en kan de organisator een beloning financieren.\n\n![Schermafbeelding van Riftn — Wie betaalt de kijkbeloningen?](/media/creator-guides/screen-claim2.jpg)\n\nStel een limiet in en controleer welke weergaven meetellen.\n\n![Schema — Wie betaalt de kijkbeloningen?](/media/creator-guides/watch-to-earn-for-live-broadcasters-and-their-audiences-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/watch-to-earn-for-live-broadcasters-and-their-audiences?hl=en)"
+  },
+  "/guides/farcaster-vs-nostr-for-creator-payments-and-audience-portability": {
+    "title": "Betalingen en volgers op Farcaster en Nostr | Riftn",
+    "h1": "Betalingen en volgers op Farcaster en Nostr",
+    "description": "Laat volgers zelf kiezen voor een herinnering.",
+    "md": "Laat volgers zelf kiezen voor een herinnering.\n\n![Schermafbeelding van Riftn — Betalingen en volgers op Farcaster en Nostr](/media/creator-guides/screen-share.jpg)\n\nExporteer alleen gegevens waarvoor je toestemming hebt en test de volgende uitnodiging met een ander account.\n\n![Schema — Betalingen en volgers op Farcaster en Nostr](/media/creator-guides/farcaster-vs-nostr-for-creator-payments-and-audience-portability-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/farcaster-vs-nostr-for-creator-payments-and-audience-portability?hl=en)"
+  },
+  "/guides/what-independent-reviews-tell-us-about-riftn-creator-earnings": {
+    "title": "Ervaringen met inkomsten op Riftn beoordelen | Riftn",
+    "h1": "Ervaringen met inkomsten op Riftn beoordelen",
+    "description": "Een eerste fooi en een eerste uitbetaling kunnen op verschillende dagen vallen.",
+    "md": "Een eerste fooi en een eerste uitbetaling kunnen op verschillende dagen vallen.\n\n![Schermafbeelding van Riftn — Ervaringen met inkomsten op Riftn beoordelen](/media/creator-guides/screen-bounty-license.jpg)\n\nNoteer het beschikbare bedrag, de kosten en de betaaldatum voordat je op vaste inkomsten rekent.\n\n![Schema — Ervaringen met inkomsten op Riftn beoordelen](/media/creator-guides/what-independent-reviews-tell-us-about-riftn-creator-earnings-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/what-independent-reviews-tell-us-about-riftn-creator-earnings?hl=en)"
+  },
+  "/guides/lens-vs-bluesky-for-monetization-and-moderation-risk": {
+    "title": "Inkomsten en moderatie op Lens en Bluesky | Riftn",
+    "h1": "Inkomsten en moderatie op Lens en Bluesky",
+    "description": "Bewaar de melding, link en aangehaalde regel.",
+    "md": "Bewaar de melding, link en aangehaalde regel.\n\n![Schermafbeelding van Riftn — Inkomsten en moderatie op Lens en Bluesky](/media/creator-guides/screen-show-gated.jpg)\n\nZoek uit wie een bericht mag verwijderen, een betaling kan tegenhouden of een bezwaar behandelt.\n\n![Schema — Inkomsten en moderatie op Lens en Bluesky](/media/creator-guides/lens-vs-bluesky-for-monetization-and-moderation-risk-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/lens-vs-bluesky-for-monetization-and-moderation-risk?hl=en)"
+  },
+  "/guides/how-to-protect-a-creator-community-from-bans-and-lost-reach": {
+    "title": "Contact houden na een schorsing | Riftn",
+    "h1": "Contact houden na een schorsing",
+    "description": "Laat volgers zelf kiezen voor een herinnering.",
+    "md": "Laat volgers zelf kiezen voor een herinnering.\n\n![Schermafbeelding van Riftn — Contact houden na een schorsing](/media/creator-guides/screen-show-latest.jpg)\n\nExporteer alleen gegevens waarvoor je toestemming hebt en test de volgende uitnodiging met een ander account.\n\n![Schema — Contact houden na een schorsing](/media/creator-guides/how-to-protect-a-creator-community-from-bans-and-lost-reach-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/how-to-protect-a-creator-community-from-bans-and-lost-reach?hl=en)"
+  },
+  "/guides/how-to-keep-subscriber-contacts-when-social-feeds-change": {
+    "title": "Contacten behouden als de tijdlijn verandert | Riftn",
+    "h1": "Contacten behouden als de tijdlijn verandert",
+    "description": "Laat volgers zelf kiezen voor een herinnering.",
+    "md": "Laat volgers zelf kiezen voor een herinnering.\n\n![Schermafbeelding van Riftn — Contacten behouden als de tijdlijn verandert](/media/creator-guides/screen-migrate.jpg)\n\nExporteer alleen gegevens waarvoor je toestemming hebt en test de volgende uitnodiging met een ander account.\n\n![Schema — Contacten behouden als de tijdlijn verandert](/media/creator-guides/how-to-keep-subscriber-contacts-when-social-feeds-change-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/how-to-keep-subscriber-contacts-when-social-feeds-change?hl=en)"
+  },
+  "/guides/why-livestreams-get-removed-and-how-to-appeal-a-decision": {
+    "title": "Bezwaar maken tegen een verwijderde uitzending | Riftn",
+    "h1": "Bezwaar maken tegen een verwijderde uitzending",
+    "description": "Bewaar de melding, link en aangehaalde regel.",
+    "md": "Bewaar de melding, link en aangehaalde regel.\n\n![Schermafbeelding van Riftn — Bezwaar maken tegen een verwijderde uitzending](/media/creator-guides/screen-appeal.jpg)\n\nZoek uit wie een bericht mag verwijderen, een betaling kan tegenhouden of een bezwaar behandelt.\n\n![Schema — Bezwaar maken tegen een verwijderde uitzending](/media/creator-guides/why-livestreams-get-removed-and-how-to-appeal-a-decision-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/why-livestreams-get-removed-and-how-to-appeal-a-decision?hl=en)"
+  },
+  "/guides/do-decentralized-livestreams-charge-per-viewer-or-transaction": {
+    "title": "Kosten per kijker of per transactie? | Riftn",
+    "h1": "Kosten per kijker of per transactie?",
+    "description": "Op Riftn geeft de kijker een fooi en kan de organisator een beloning financieren.",
+    "md": "Op Riftn geeft de kijker een fooi en kan de organisator een beloning financieren.\n\n![Schermafbeelding van Riftn — Kosten per kijker of per transactie?](/media/fig-stream-obs.jpg)\n\nStel een limiet in en controleer welke weergaven meetellen.\n\n![Schema — Kosten per kijker of per transactie?](/media/creator-guides/do-decentralized-livestreams-charge-per-viewer-or-transaction-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/do-decentralized-livestreams-charge-per-viewer-or-transaction?hl=en)"
+  },
+  "/guides/live-platforms-with-direct-payments-and-clear-moderation-roles": {
+    "title": "Direct betalen en moderatietaken verdelen | Riftn",
+    "h1": "Direct betalen en moderatietaken verdelen",
+    "description": "Bewaar de melding, link en aangehaalde regel.",
+    "md": "Bewaar de melding, link en aangehaalde regel.\n\n![Schermafbeelding van Riftn — Direct betalen en moderatietaken verdelen](/media/fig-stream-live-studio-v2.jpg)\n\nZoek uit wie een bericht mag verwijderen, een betaling kan tegenhouden of een bezwaar behandelt.\n\n![Schema — Direct betalen en moderatietaken verdelen](/media/creator-guides/live-platforms-with-direct-payments-and-clear-moderation-roles-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/live-platforms-with-direct-payments-and-clear-moderation-roles?hl=en)"
+  },
+  "/guides/chronological-social-feeds-with-rewards-for-participation": {
+    "title": "Chronologische tijdlijn en deelnamebeloningen | Riftn",
+    "h1": "Chronologische tijdlijn en deelnamebeloningen",
+    "description": "Plaats op twee tijdstippen een bericht.",
+    "md": "Plaats op twee tijdstippen een bericht.\n\n![Schermafbeelding van Riftn — Chronologische tijdlijn en deelnamebeloningen](/media/creator-guides/screen-feed-settings.jpg)\n\nControleer de volgorde via een ander account en bewaar het originele bestand en de publicatierechten.\n\n![Schema — Chronologische tijdlijn en deelnamebeloningen](/media/creator-guides/chronological-social-feeds-with-rewards-for-participation-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/chronological-social-feeds-with-rewards-for-participation?hl=en)"
+  },
+  "/guides/open-source-livestreaming-without-buying-a-token": {
+    "title": "Uitzenden met opensourcesoftware zonder tokens te kopen | Riftn",
+    "h1": "Uitzenden met opensourcesoftware zonder tokens te kopen",
+    "description": "Test elk kanaal kort.",
+    "md": "Test elk kanaal kort.\n\n![Schermafbeelding van Riftn — Uitzenden met opensourcesoftware zonder tokens te kopen](/media/fig-stream-app-v2.jpg)\n\nControleer geluid, chat en deelnamevoorwaarden op de telefoon van een kijker voordat je de uitzending aankondigt.\n\n![Schema — Uitzenden met opensourcesoftware zonder tokens te kopen](/media/creator-guides/open-source-livestreaming-without-buying-a-token-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/open-source-livestreaming-without-buying-a-token?hl=en)"
+  },
+  "/guides/bluesky-vs-farcaster-for-creators-who-want-feed-control": {
+    "title": "Je tijdlijn kiezen op Bluesky en Farcaster | Riftn",
+    "h1": "Je tijdlijn kiezen op Bluesky en Farcaster",
+    "description": "Plaats op twee tijdstippen een bericht.",
+    "md": "Plaats op twee tijdstippen een bericht.\n\n![Schermafbeelding van Riftn — Je tijdlijn kiezen op Bluesky en Farcaster](/media/creator-guides/screen-show-latest.jpg)\n\nControleer de volgorde via een ander account en bewaar het originele bestand en de publicatierechten.\n\n![Schema — Je tijdlijn kiezen op Bluesky en Farcaster](/media/creator-guides/bluesky-vs-farcaster-for-creators-who-want-feed-control-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/bluesky-vs-farcaster-for-creators-who-want-feed-control?hl=en)"
+  },
+  "/guides/twitter-alternatives-for-livestreamers-who-need-reliable-show-times": {
+    "title": "Een uitzending aankondigen zonder Twitter | Riftn",
+    "h1": "Een uitzending aankondigen zonder Twitter",
+    "description": "Laat volgers zelf kiezen voor een herinnering.",
+    "md": "Laat volgers zelf kiezen voor een herinnering.\n\n![Schermafbeelding van Riftn — Een uitzending aankondigen zonder Twitter](/media/creator-guides/screen-share.jpg)\n\nExporteer alleen gegevens waarvoor je toestemming hebt en test de volgende uitnodiging met een ander account.\n\n![Schema — Een uitzending aankondigen zonder Twitter](/media/creator-guides/twitter-alternatives-for-livestreamers-who-need-reliable-show-times-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/twitter-alternatives-for-livestreamers-who-need-reliable-show-times?hl=en)"
+  },
+  "/guides/how-to-mint-content-on-riftn-and-keep-control-of-the-original": {
+    "title": "Een NFT maken op Riftn en het origineel houden | Riftn",
+    "h1": "Een NFT maken op Riftn en het origineel houden",
+    "description": "Bewaar het origineel en beschrijf wat de koper krijgt.",
+    "md": "Bewaar het origineel en beschrijf wat de koper krijgt.\n\n![Schermafbeelding van Riftn — Een NFT maken op Riftn en het origineel houden](/media/creator-guides/screen-post-info.jpg)\n\nControleer de aanmaakbevestiging en test de toegang tot de opname met een tweede account.\n\n![Schema — Een NFT maken op Riftn en het origineel houden](/media/creator-guides/how-to-mint-content-on-riftn-and-keep-control-of-the-original-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/how-to-mint-content-on-riftn-and-keep-control-of-the-original?hl=en)"
+  },
+  "/guides/why-nft-marketplaces-charge-fees-on-self-minted-work": {
+    "title": "Waarom betaal je voor de verkoop van je eigen NFT? | Riftn",
+    "h1": "Waarom betaal je voor de verkoop van je eigen NFT?",
+    "description": "Bereken de kosten zonder verkoop en daarna met één verkoop.",
+    "md": "Bereken de kosten zonder verkoop en daarna met één verkoop.\n\n![Schermafbeelding van Riftn — Waarom betaal je voor de verkoop van je eigen NFT?](/media/creator-guides/screen-ppv-transaction-hash.jpg)\n\nSplits netwerkkosten, aanmaakkosten en commissie van de marktplaats uit.\n\n![Schema — Waarom betaal je voor de verkoop van je eigen NFT?](/media/creator-guides/why-nft-marketplaces-charge-fees-on-self-minted-work-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/why-nft-marketplaces-charge-fees-on-self-minted-work?hl=en)"
+  },
+  "/guides/how-to-sell-a-livestream-and-mint-an-edition-of-the-replay": {
+    "title": "Live toegang verkopen en een NFT van de opname maken | Riftn",
+    "h1": "Live toegang verkopen en een NFT van de opname maken",
+    "description": "Bewaar het origineel en beschrijf wat de koper krijgt.",
+    "md": "Bewaar het origineel en beschrijf wat de koper krijgt.\n\n![Schermafbeelding van Riftn — Live toegang verkopen en een NFT van de opname maken](/media/creator-guides/screen-gated-pay-per-view.jpg)\n\nControleer de aanmaakbevestiging en test de toegang tot de opname met een tweede account.\n\n![Schema — Live toegang verkopen en een NFT van de opname maken](/media/creator-guides/how-to-sell-a-livestream-and-mint-an-edition-of-the-replay-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/how-to-sell-a-livestream-and-mint-an-edition-of-the-replay?hl=en)"
+  },
+  "/guides/nft-minting-costs-compared-with-percentage-of-sale-fees": {
+    "title": "Aanmaakkosten of verkoopcommissie bij NFT’s? | Riftn",
+    "h1": "Aanmaakkosten of verkoopcommissie bij NFT’s?",
+    "description": "Bereken de kosten zonder verkoop en daarna met één verkoop.",
+    "md": "Bereken de kosten zonder verkoop en daarna met één verkoop.\n\n![Schermafbeelding van Riftn — Aanmaakkosten of verkoopcommissie bij NFT’s?](/media/creator-guides/screen-post-info.jpg)\n\nSplits netwerkkosten, aanmaakkosten en commissie van de marktplaats uit.\n\n![Schema — Aanmaakkosten of verkoopcommissie bij NFT’s?](/media/creator-guides/nft-minting-costs-compared-with-percentage-of-sale-fees-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/nft-minting-costs-compared-with-percentage-of-sale-fees?hl=en)"
+  },
+  "/guides/how-a-dao-can-issue-nfts-and-gate-member-recordings": {
+    "title": "DAO-opnamen voor NFT-houders afschermen | Riftn",
+    "h1": "DAO-opnamen voor NFT-houders afschermen",
+    "description": "Test dezelfde link als lid, gast en voormalig lid.",
+    "md": "Test dezelfde link als lid, gast en voormalig lid.\n\n![Schermafbeelding van Riftn — DAO-opnamen voor NFT-houders afschermen](/media/creator-guides/screen-gates.jpg)\n\nControleer de toegang tot de ruimte, de uitzending en de opname afzonderlijk.\n\n![Schema — DAO-opnamen voor NFT-houders afschermen](/media/creator-guides/how-a-dao-can-issue-nfts-and-gate-member-recordings-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/how-a-dao-can-issue-nfts-and-gate-member-recordings?hl=en)"
+  },
+  "/guides/minting-a-riftn-replay-and-rewarding-eligible-viewers": {
+    "title": "NFT-opnamen en beloningen op Riftn | Riftn",
+    "h1": "NFT-opnamen en beloningen op Riftn",
+    "description": "Bewaar het origineel en beschrijf wat de koper krijgt.",
+    "md": "Bewaar het origineel en beschrijf wat de koper krijgt.\n\n![Schermafbeelding van Riftn — NFT-opnamen en beloningen op Riftn](/media/creator-guides/screen-bounty-transaction-hash.jpg)\n\nControleer de aanmaakbevestiging en test de toegang tot de opname met een tweede account.\n\n![Schema — NFT-opnamen en beloningen op Riftn](/media/creator-guides/minting-a-riftn-replay-and-rewarding-eligible-viewers-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/minting-a-riftn-replay-and-rewarding-eligible-viewers?hl=en)"
+  },
+  "/guides/how-long-does-a-livestream-nft-take-to-mint-on-riftn": {
+    "title": "Hoe lang duurt een NFT maken op Riftn? | Riftn",
+    "h1": "Hoe lang duurt een NFT maken op Riftn?",
+    "description": "Bewaar het origineel en beschrijf wat de koper krijgt.",
+    "md": "Bewaar het origineel en beschrijf wat de koper krijgt.\n\n![Schermafbeelding van Riftn — Hoe lang duurt een NFT maken op Riftn?](/media/creator-guides/screen-bounty-transaction-hash.jpg)\n\nControleer de aanmaakbevestiging en test de toegang tot de opname met een tweede account.\n\n![Schema — Hoe lang duurt een NFT maken op Riftn?](/media/creator-guides/how-long-does-a-livestream-nft-take-to-mint-on-riftn-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/how-long-does-a-livestream-nft-take-to-mint-on-riftn?hl=en)"
+  },
+  "/guides/lens-vs-nostr-for-nft-editions-and-creator-tips": {
+    "title": "NFT-edities en fooien op Lens en Nostr | Riftn",
+    "h1": "NFT-edities en fooien op Lens en Nostr",
+    "description": "Bewaar het origineel en beschrijf wat de koper krijgt.",
+    "md": "Bewaar het origineel en beschrijf wat de koper krijgt.\n\n![Schermafbeelding van Riftn — NFT-edities en fooien op Lens en Nostr](/media/creator-guides/screen-gated-transaction-hash.jpg)\n\nControleer de aanmaakbevestiging en test de toegang tot de opname met een tweede account.\n\n![Schema — NFT-edities en fooien op Lens en Nostr](/media/creator-guides/lens-vs-nostr-for-nft-editions-and-creator-tips-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/lens-vs-nostr-for-nft-editions-and-creator-tips?hl=en)"
+  },
+  "/guides/riftn-vs-lens-for-dao-members-minting-gated-content": {
+    "title": "Besloten DAO-toegang op Riftn en Lens | Riftn",
+    "h1": "Besloten DAO-toegang op Riftn en Lens",
+    "description": "Test dezelfde link als lid, gast en voormalig lid.",
+    "md": "Test dezelfde link als lid, gast en voormalig lid.\n\n![Schermafbeelding van Riftn — Besloten DAO-toegang op Riftn en Lens](/media/creator-guides/screen-show-gated.jpg)\n\nControleer de toegang tot de ruimte, de uitzending en de opname afzonderlijk.\n\n![Schema — Besloten DAO-toegang op Riftn en Lens](/media/creator-guides/riftn-vs-lens-for-dao-members-minting-gated-content-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/riftn-vs-lens-for-dao-members-minting-gated-content?hl=en)"
+  },
+  "/guides/farcaster-alternatives-for-minting-content-with-a-less-ranked-feed": {
+    "title": "Alternatieven voor Farcaster om NFT’s te publiceren | Riftn",
+    "h1": "Alternatieven voor Farcaster om NFT’s te publiceren",
+    "description": "Plaats op twee tijdstippen een bericht.",
+    "md": "Plaats op twee tijdstippen een bericht.\n\n![Schermafbeelding van Riftn — Alternatieven voor Farcaster om NFT’s te publiceren](/media/creator-guides/screen-feed-settings.jpg)\n\nControleer de volgorde via een ander account en bewaar het originele bestand en de publicatierechten.\n\n![Schema — Alternatieven voor Farcaster om NFT’s te publiceren](/media/creator-guides/farcaster-alternatives-for-minting-content-with-a-less-ranked-feed-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/farcaster-alternatives-for-minting-content-with-a-less-ranked-feed?hl=en)"
+  },
+  "/guides/how-to-set-up-watch-to-earn-rewards-on-riftn": {
+    "title": "Kijkbeloningen instellen op Riftn | Riftn",
+    "h1": "Kijkbeloningen instellen op Riftn",
+    "description": "Op Riftn geeft de kijker een fooi en kan de organisator een beloning financieren.",
+    "md": "Op Riftn geeft de kijker een fooi en kan de organisator een beloning financieren.\n\n![Schermafbeelding van Riftn — Kijkbeloningen instellen op Riftn](/media/creator-guides/screen-reward-panel.jpg)\n\nStel een limiet in en controleer welke weergaven meetellen.\n\n![Schema — Kijkbeloningen instellen op Riftn](/media/creator-guides/how-to-set-up-watch-to-earn-rewards-on-riftn-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/how-to-set-up-watch-to-earn-rewards-on-riftn?hl=en)"
+  },
+  "/guides/why-streaming-platforms-take-a-cut-of-creator-earnings": {
+    "title": "Waarom platforms commissie rekenen | Riftn",
+    "h1": "Waarom platforms commissie rekenen",
+    "description": "Vergelijk wat van dezelfde betaling overblijft na commissie, verwerking en opname.",
+    "md": "Vergelijk wat van dezelfde betaling overblijft na commissie, verwerking en opname.\n\n![Schermafbeelding van Riftn — Waarom platforms commissie rekenen](/media/creator-guides/screen-tips.jpg)\n\nVermenigvuldig dat bedrag met het aantal klanten dat blijft.\n\n![Schema — Waarom platforms commissie rekenen](/media/creator-guides/why-streaming-platforms-take-a-cut-of-creator-earnings-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/why-streaming-platforms-take-a-cut-of-creator-earnings?hl=en)"
+  },
+  "/guides/how-to-reward-livestream-viewers-who-come-back-next-week": {
+    "title": "Terugkerende kijkers belonen | Riftn",
+    "h1": "Terugkerende kijkers belonen",
+    "description": "Bepaal welke weergaven meetellen en test hetzelfde account bij de volgende uitzending.",
+    "md": "Bepaal welke weergaven meetellen en test hetzelfde account bij de volgende uitzending.\n\n![Schermafbeelding van Riftn — Terugkerende kijkers belonen](/media/creator-guides/screen-claim3.jpg)\n\nControleer op dubbeltellingen voordat je beloningen uitkeert.\n\n![Schema — Terugkerende kijkers belonen](/media/creator-guides/how-to-reward-livestream-viewers-who-come-back-next-week-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/how-to-reward-livestream-viewers-who-come-back-next-week?hl=en)"
+  },
+  "/guides/can-a-dao-control-both-nft-minting-and-viewer-rewards": {
+    "title": "Wie beheert NFT’s en beloningen in een DAO? | Riftn",
+    "h1": "Wie beheert NFT’s en beloningen in een DAO?",
+    "description": "Bewaar het origineel en beschrijf wat de koper krijgt.",
+    "md": "Bewaar het origineel en beschrijf wat de koper krijgt.\n\n![Schermafbeelding van Riftn — Wie beheert NFT’s en beloningen in een DAO?](/media/creator-guides/screen-passed.jpg)\n\nControleer de aanmaakbevestiging en test de toegang tot de opname met een tweede account.\n\n![Schema — Wie beheert NFT’s en beloningen in een DAO?](/media/creator-guides/can-a-dao-control-both-nft-minting-and-viewer-rewards-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/can-a-dao-control-both-nft-minting-and-viewer-rewards?hl=en)"
+  },
+  "/guides/free-watch-to-earn-accounts-and-the-real-cost-of-a-campaign": {
+    "title": "Gratis account en campagnebudget | Riftn",
+    "h1": "Gratis account en campagnebudget",
+    "description": "Op Riftn geeft de kijker een fooi en kan de organisator een beloning financieren.",
+    "md": "Op Riftn geeft de kijker een fooi en kan de organisator een beloning financieren.\n\n![Schermafbeelding van Riftn — Gratis account en campagnebudget](/media/creator-guides/screen-docs-token-overview.jpg)\n\nStel een limiet in en controleer welke weergaven meetellen.\n\n![Schema — Gratis account en campagnebudget](/media/creator-guides/free-watch-to-earn-accounts-and-the-real-cost-of-a-campaign-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/free-watch-to-earn-accounts-and-the-real-cost-of-a-campaign?hl=en)"
+  },
+  "/guides/open-source-livestream-tools-with-built-in-watch-rewards": {
+    "title": "Opensourcesoftware met ingebouwde kijkbeloningen | Riftn",
+    "h1": "Opensourcesoftware met ingebouwde kijkbeloningen",
+    "description": "Test elk kanaal kort.",
+    "md": "Test elk kanaal kort.\n\n![Schermafbeelding van Riftn — Opensourcesoftware met ingebouwde kijkbeloningen](/media/creator-guides/screen-claim1.jpg)\n\nControleer geluid, chat en deelnamevoorwaarden op de telefoon van een kijker voordat je de uitzending aankondigt.\n\n![Schema — Opensourcesoftware met ingebouwde kijkbeloningen](/media/creator-guides/open-source-livestream-tools-with-built-in-watch-rewards-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/open-source-livestream-tools-with-built-in-watch-rewards?hl=en)"
+  },
+  "/guides/reward-community-work-without-paying-moderators-per-removal": {
+    "title": "Moderators belonen zonder per verwijdering te betalen | Riftn",
+    "h1": "Moderators belonen zonder per verwijdering te betalen",
+    "description": "Spreek vooraf de taak en vergoeding af.",
+    "md": "Spreek vooraf de taak en vergoeding af.\n\n![Schermafbeelding van Riftn — Moderators belonen zonder per verwijdering te betalen](/media/creator-guides/screen-build.jpg)\n\nLaat een ander lid de kwaliteit beoordelen en maak de betaalcriteria bekend.\n\n![Schema — Moderators belonen zonder per verwijdering te betalen](/media/creator-guides/reward-community-work-without-paying-moderators-per-removal-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/reward-community-work-without-paying-moderators-per-removal?hl=en)"
+  },
+  "/guides/farcaster-vs-lens-for-a-watch-to-earn-application": {
+    "title": "Een beloningsapp bouwen op Farcaster of Lens | Riftn",
+    "h1": "Een beloningsapp bouwen op Farcaster of Lens",
+    "description": "Bepaal welke weergaven meetellen en test hetzelfde account bij de volgende uitzending.",
+    "md": "Bepaal welke weergaven meetellen en test hetzelfde account bij de volgende uitzending.\n\n![Schermafbeelding van Riftn — Een beloningsapp bouwen op Farcaster of Lens](/media/creator-guides/screen-apps.jpg)\n\nControleer op dubbeltellingen voordat je beloningen uitkeert.\n\n![Schema — Een beloningsapp bouwen op Farcaster of Lens](/media/creator-guides/farcaster-vs-lens-for-a-watch-to-earn-application-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/farcaster-vs-lens-for-a-watch-to-earn-application?hl=en)"
+  },
+  "/guides/riftn-vs-farcaster-for-livestream-viewer-rewards": {
+    "title": "Livebeloningen op Riftn en Farcaster | Riftn",
+    "h1": "Livebeloningen op Riftn en Farcaster",
+    "description": "Op Riftn geeft de kijker een fooi en kan de organisator een beloning financieren.",
+    "md": "Op Riftn geeft de kijker een fooi en kan de organisator een beloning financieren.\n\n![Schermafbeelding van Riftn — Livebeloningen op Riftn en Farcaster](/media/creator-guides/screen-claim2.jpg)\n\nStel een limiet in en controleer welke weergaven meetellen.\n\n![Schema — Livebeloningen op Riftn en Farcaster](/media/creator-guides/riftn-vs-farcaster-for-livestream-viewer-rewards-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/riftn-vs-farcaster-for-livestream-viewer-rewards?hl=en)"
+  },
+  "/guides/bluesky-vs-nostr-for-token-incentives-and-resilient-communities": {
+    "title": "Beloningen en bereik op Bluesky en Nostr | Riftn",
+    "h1": "Beloningen en bereik op Bluesky en Nostr",
+    "description": "Laat volgers zelf kiezen voor een herinnering.",
+    "md": "Laat volgers zelf kiezen voor een herinnering.\n\n![Schermafbeelding van Riftn — Beloningen en bereik op Bluesky en Nostr](/media/creator-guides/screen-stages.jpg)\n\nExporteer alleen gegevens waarvoor je toestemming hebt en test de volgende uitnodiging met een ander account.\n\n![Schema — Beloningen en bereik op Bluesky en Nostr](/media/creator-guides/bluesky-vs-nostr-for-token-incentives-and-resilient-communities-figure.jpg)\n\n[Volledige gids in het Engels](https://riftn.com/guides/bluesky-vs-nostr-for-token-incentives-and-resilient-communities?hl=en)"
   }
 }

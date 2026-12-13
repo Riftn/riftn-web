@@ -34,5 +34,299 @@
     "h1": "Récompenses sur Riftn, Discord et Telegram",
     "description": "Utilisez les rôles Discord pour la préparation, Telegram pour les annonces et Riftn pour le direct.",
     "md": "Utilisez les rôles Discord pour la préparation, Telegram pour les annonces et Riftn pour le direct. Testez une seule séance. Vérifiez les droits des robots et annoncez les limites de la prime.\n\n## Récompenses des spectateurs en direct\n\nLa prime est financée par le créateur. Le pourboire vient du spectateur. Séparez les deux dans votre budget. Les créateurs ou annonceurs financent les vues admissibles. Consultez les conditions et le budget. Les récompenses en $RIFT, monnaie interne de Riftn, ne garantissent aucun paiement en espèces.\n\n[Telegram](https://telegram.org/faq_channels) · [Riftn](/compare)"
+  },
+  "/guides/moving-from-youtube-or-instagram-without-losing-your-audience": {
+    "title": "Migrer de YouTube ou Instagram en deux directs | Riftn",
+    "h1": "Migrer de YouTube ou Instagram en deux directs",
+    "description": "Invitez vos abonnés à choisir un rappel direct.",
+    "md": "Invitez vos abonnés à choisir un rappel direct.\n\n![Capture de Riftn — Migrer de YouTube ou Instagram en deux directs](/media/creator-guides/screen-converter.jpg)\n\nExportez uniquement les données autorisées et testez le lien du prochain rendez-vous depuis un autre compte.\n\n![Schéma — Migrer de YouTube ou Instagram en deux directs](/media/creator-guides/moving-from-youtube-or-instagram-without-losing-your-audience-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/moving-from-youtube-or-instagram-without-losing-your-audience?hl=en)"
+  },
+  "/guides/riftn-vs-discord-and-telegram-for-a-private-community": {
+    "title": "Groupe privé sur Riftn, Discord ou Telegram ? | Riftn",
+    "h1": "Groupe privé sur Riftn, Discord ou Telegram ?",
+    "description": "Testez le même lien avec un membre, un invité et un ancien membre.",
+    "md": "Testez le même lien avec un membre, un invité et un ancien membre.\n\n![Capture de Riftn — Groupe privé sur Riftn, Discord ou Telegram ?](/media/creator-guides/screen-communities.jpg)\n\nVérifiez séparément l’accès au salon, au direct et à l’enregistrement.\n\n![Schéma — Groupe privé sur Riftn, Discord ou Telegram ?](/media/creator-guides/riftn-vs-discord-and-telegram-for-a-private-community-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/riftn-vs-discord-and-telegram-for-a-private-community?hl=en)"
+  },
+  "/guides/how-to-multistream-with-viewer-rewards-and-keep-subscribers": {
+    "title": "Diffuser sur plusieurs réseaux et récompenser le public | Riftn",
+    "h1": "Diffuser sur plusieurs réseaux et récompenser le public",
+    "description": "Faites un essai court sur chaque canal.",
+    "md": "Faites un essai court sur chaque canal.\n\n![Capture de Riftn — Diffuser sur plusieurs réseaux et récompenser le public](/media/fig-stream-multistream.jpg)\n\nVérifiez le son, la discussion et les conditions de participation depuis le téléphone d’un spectateur avant toute annonce.\n\n![Schéma — Diffuser sur plusieurs réseaux et récompenser le public](/media/creator-guides/how-to-multistream-with-viewer-rewards-and-keep-subscribers-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/how-to-multistream-with-viewer-rewards-and-keep-subscribers?hl=en)"
+  },
+  "/guides/will-a-lower-platform-fee-make-up-for-losing-paying-fans": {
+    "title": "Des frais réduits compensent-ils les départs ? | Riftn",
+    "h1": "Des frais réduits compensent-ils les départs ?",
+    "description": "Comparez le montant net pour le même paiement après commission, traitement et retrait.",
+    "md": "Comparez le montant net pour le même paiement après commission, traitement et retrait.\n\n![Capture de Riftn — Des frais réduits compensent-ils les départs ?](/media/creator-guides/screen-gated-pay-per-view.jpg)\n\nMultipliez ce montant par le nombre de clients qui resteront réellement.\n\n![Schéma — Des frais réduits compensent-ils les départs ?](/media/creator-guides/will-a-lower-platform-fee-make-up-for-losing-paying-fans-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/will-a-lower-platform-fee-make-up-for-losing-paying-fans?hl=en)"
+  },
+  "/guides/can-you-earn-on-riftn-with-a-free-account-and-no-staking": {
+    "title": "Gagner sur Riftn sans abonnement ni staking | Riftn",
+    "h1": "Gagner sur Riftn sans abonnement ni staking",
+    "description": "Distinguez le premier pourboire du premier retrait.",
+    "md": "Distinguez le premier pourboire du premier retrait.\n\n![Capture de Riftn — Gagner sur Riftn sans abonnement ni staking](/media/creator-guides/screen-post-options.jpg)\n\nRelevez le montant disponible, les frais et la date du versement avant de prévoir un revenu régulier.\n\n![Schéma — Gagner sur Riftn sans abonnement ni staking](/media/creator-guides/can-you-earn-on-riftn-with-a-free-account-and-no-staking-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/can-you-earn-on-riftn-with-a-free-account-and-no-staking?hl=en)"
+  },
+  "/guides/open-source-social-networks-for-community-led-moderation": {
+    "title": "Modération communautaire et réseaux libres | Riftn",
+    "h1": "Modération communautaire et réseaux libres",
+    "description": "Conservez l’avis, le lien et la règle citée.",
+    "md": "Conservez l’avis, le lien et la règle citée.\n\n![Capture de Riftn — Modération communautaire et réseaux libres](/media/creator-guides/screen-build.jpg)\n\nIdentifiez qui peut retirer une publication, suspendre un versement ou examiner un recours.\n\n![Schéma — Modération communautaire et réseaux libres](/media/creator-guides/open-source-social-networks-for-community-led-moderation-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/open-source-social-networks-for-community-led-moderation?hl=en)"
+  },
+  "/guides/livestream-tools-for-on-chain-payments-and-viewer-rewards": {
+    "title": "Paiements sur la blockchain et primes en direct | Riftn",
+    "h1": "Paiements sur la blockchain et primes en direct",
+    "description": "Sur Riftn, le spectateur envoie un pourboire tandis que l’organisateur peut financer une prime.",
+    "md": "Sur Riftn, le spectateur envoie un pourboire tandis que l’organisateur peut financer une prime.\n\n![Capture de Riftn — Paiements sur la blockchain et primes en direct](/media/creator-guides/screen-claim1.jpg)\n\nFixez un plafond et vérifiez quelles vues comptent avant de diffuser.\n\n![Schéma — Paiements sur la blockchain et primes en direct](/media/creator-guides/livestream-tools-for-on-chain-payments-and-viewer-rewards-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/livestream-tools-for-on-chain-payments-and-viewer-rewards?hl=en)"
+  },
+  "/guides/how-much-does-a-riftn-livestream-with-rewards-cost": {
+    "title": "Quel budget pour un direct Riftn avec primes ? | Riftn",
+    "h1": "Quel budget pour un direct Riftn avec primes ?",
+    "description": "Sur Riftn, le spectateur envoie un pourboire tandis que l’organisateur peut financer une prime.",
+    "md": "Sur Riftn, le spectateur envoie un pourboire tandis que l’organisateur peut financer une prime.\n\n![Capture de Riftn — Quel budget pour un direct Riftn avec primes ?](/media/creator-guides/screen-stream.jpg)\n\nFixez un plafond et vérifiez quelles vues comptent avant de diffuser.\n\n![Schéma — Quel budget pour un direct Riftn avec primes ?](/media/creator-guides/how-much-does-a-riftn-livestream-with-rewards-cost-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/how-much-does-a-riftn-livestream-with-rewards-cost?hl=en)"
+  },
+  "/guides/bluesky-vs-mastodon-for-feed-control-and-content-ownership": {
+    "title": "Flux et droits sur Bluesky et Mastodon | Riftn",
+    "h1": "Flux et droits sur Bluesky et Mastodon",
+    "description": "Publiez deux messages à des heures différentes.",
+    "md": "Publiez deux messages à des heures différentes.\n\n![Capture de Riftn — Flux et droits sur Bluesky et Mastodon](/media/creator-guides/screen-feed-settings.jpg)\n\nTestez leur ordre depuis un autre compte et gardez une copie du fichier original et des droits de diffusion.\n\n![Schéma — Flux et droits sur Bluesky et Mastodon](/media/creator-guides/bluesky-vs-mastodon-for-feed-control-and-content-ownership-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/bluesky-vs-mastodon-for-feed-control-and-content-ownership?hl=en)"
+  },
+  "/guides/riftn-vs-bluesky-for-live-chat-moderation-and-appeals": {
+    "title": "Modération et recours sur Riftn et Bluesky | Riftn",
+    "h1": "Modération et recours sur Riftn et Bluesky",
+    "description": "Conservez l’avis, le lien et la règle citée.",
+    "md": "Conservez l’avis, le lien et la règle citée.\n\n![Capture de Riftn — Modération et recours sur Riftn et Bluesky](/media/fig-stream-live-studio-v2.jpg)\n\nIdentifiez qui peut retirer une publication, suspendre un versement ou examiner un recours.\n\n![Schéma — Modération et recours sur Riftn et Bluesky](/media/creator-guides/riftn-vs-bluesky-for-live-chat-moderation-and-appeals-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/riftn-vs-bluesky-for-live-chat-moderation-and-appeals?hl=en)"
+  },
+  "/guides/how-to-keep-more-creator-revenue-when-a-platform-takes-30": {
+    "title": "Que reste-t-il après 30 % de commission ? | Riftn",
+    "h1": "Que reste-t-il après 30 % de commission ?",
+    "description": "Comparez le montant net pour le même paiement après commission, traitement et retrait.",
+    "md": "Comparez le montant net pour le même paiement après commission, traitement et retrait.\n\n![Capture de Riftn — Que reste-t-il après 30 % de commission ?](/media/creator-guides/screen-tips.jpg)\n\nMultipliez ce montant par le nombre de clients qui resteront réellement.\n\n![Schéma — Que reste-t-il après 30 % de commission ?](/media/creator-guides/how-to-keep-more-creator-revenue-when-a-platform-takes-30-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/how-to-keep-more-creator-revenue-when-a-platform-takes-30?hl=en)"
+  },
+  "/guides/why-creator-earnings-can-vanish-after-a-policy-change": {
+    "title": "Revenus après un changement de règles | Riftn",
+    "h1": "Revenus après un changement de règles",
+    "description": "Conservez l’avis, le lien et la règle citée.",
+    "md": "Conservez l’avis, le lien et la règle citée.\n\n![Capture de Riftn — Revenus après un changement de règles](/media/creator-guides/screen-appeal.jpg)\n\nIdentifiez qui peut retirer une publication, suspendre un versement ou examiner un recours.\n\n![Schéma — Revenus après un changement de règles](/media/creator-guides/why-creator-earnings-can-vanish-after-a-policy-change-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/why-creator-earnings-can-vanish-after-a-policy-change?hl=en)"
+  },
+  "/guides/creator-revenue-sharing-without-monthly-fees-or-upfront-costs": {
+    "title": "Partager les recettes sans frais fixes | Riftn",
+    "h1": "Partager les recettes sans frais fixes",
+    "description": "Comparez le montant net pour le même paiement après commission, traitement et retrait.",
+    "md": "Comparez le montant net pour le même paiement après commission, traitement et retrait.\n\n![Capture de Riftn — Partager les recettes sans frais fixes](/media/creator-guides/screen-pricing.jpg)\n\nMultipliez ce montant par le nombre de clients qui resteront réellement.\n\n![Schéma — Partager les recettes sans frais fixes](/media/creator-guides/creator-revenue-sharing-without-monthly-fees-or-upfront-costs-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/creator-revenue-sharing-without-monthly-fees-or-upfront-costs?hl=en)"
+  },
+  "/guides/social-platforms-for-daos-that-pay-members-for-creative-work": {
+    "title": "Rémunérer les contributions à une DAO | Riftn",
+    "h1": "Rémunérer les contributions à une DAO",
+    "description": "Définissez une mission et un tarif avant de commencer.",
+    "md": "Définissez une mission et un tarif avant de commencer.\n\n![Capture de Riftn — Rémunérer les contributions à une DAO](/media/creator-guides/screen-passed.jpg)\n\nFaites vérifier la qualité du travail par un autre membre et publiez les critères de paiement.\n\n![Schéma — Rémunérer les contributions à une DAO](/media/creator-guides/social-platforms-for-daos-that-pay-members-for-creative-work-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/social-platforms-for-daos-that-pay-members-for-creative-work?hl=en)"
+  },
+  "/guides/which-creator-tools-let-you-keep-90-or-more-of-a-payment": {
+    "title": "Comment garder 90 % d’un paiement ? | Riftn",
+    "h1": "Comment garder 90 % d’un paiement ?",
+    "description": "Comparez le montant net pour le même paiement après commission, traitement et retrait.",
+    "md": "Comparez le montant net pour le même paiement après commission, traitement et retrait.\n\n![Capture de Riftn — Comment garder 90 % d’un paiement ?](/media/creator-guides/screen-fees.jpg)\n\nMultipliez ce montant par le nombre de clients qui resteront réellement.\n\n![Schéma — Comment garder 90 % d’un paiement ?](/media/creator-guides/which-creator-tools-let-you-keep-90-or-more-of-a-payment-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/which-creator-tools-let-you-keep-90-or-more-of-a-payment?hl=en)"
+  },
+  "/guides/how-soon-can-you-earn-from-your-first-riftn-livestream": {
+    "title": "Premiers revenus en direct sur Riftn | Riftn",
+    "h1": "Premiers revenus en direct sur Riftn",
+    "description": "Distinguez le premier pourboire du premier retrait.",
+    "md": "Distinguez le premier pourboire du premier retrait.\n\n![Capture de Riftn — Premiers revenus en direct sur Riftn](/media/fig-stream-go-live-sheet.jpg)\n\nRelevez le montant disponible, les frais et la date du versement avant de prévoir un revenu régulier.\n\n![Schéma — Premiers revenus en direct sur Riftn](/media/creator-guides/how-soon-can-you-earn-from-your-first-riftn-livestream-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/how-soon-can-you-earn-from-your-first-riftn-livestream?hl=en)"
+  },
+  "/guides/watch-to-earn-for-live-broadcasters-and-their-audiences": {
+    "title": "Qui finance les récompenses de visionnage ? | Riftn",
+    "h1": "Qui finance les récompenses de visionnage ?",
+    "description": "Sur Riftn, le spectateur envoie un pourboire tandis que l’organisateur peut financer une prime.",
+    "md": "Sur Riftn, le spectateur envoie un pourboire tandis que l’organisateur peut financer une prime.\n\n![Capture de Riftn — Qui finance les récompenses de visionnage ?](/media/creator-guides/screen-claim2.jpg)\n\nFixez un plafond et vérifiez quelles vues comptent avant de diffuser.\n\n![Schéma — Qui finance les récompenses de visionnage ?](/media/creator-guides/watch-to-earn-for-live-broadcasters-and-their-audiences-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/watch-to-earn-for-live-broadcasters-and-their-audiences?hl=en)"
+  },
+  "/guides/farcaster-vs-nostr-for-creator-payments-and-audience-portability": {
+    "title": "Paiements et abonnés sur Farcaster et Nostr | Riftn",
+    "h1": "Paiements et abonnés sur Farcaster et Nostr",
+    "description": "Invitez vos abonnés à choisir un rappel direct.",
+    "md": "Invitez vos abonnés à choisir un rappel direct.\n\n![Capture de Riftn — Paiements et abonnés sur Farcaster et Nostr](/media/creator-guides/screen-share.jpg)\n\nExportez uniquement les données autorisées et testez le lien du prochain rendez-vous depuis un autre compte.\n\n![Schéma — Paiements et abonnés sur Farcaster et Nostr](/media/creator-guides/farcaster-vs-nostr-for-creator-payments-and-audience-portability-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/farcaster-vs-nostr-for-creator-payments-and-audience-portability?hl=en)"
+  },
+  "/guides/what-independent-reviews-tell-us-about-riftn-creator-earnings": {
+    "title": "Évaluer les témoignages sur les revenus Riftn | Riftn",
+    "h1": "Évaluer les témoignages sur les revenus Riftn",
+    "description": "Distinguez le premier pourboire du premier retrait.",
+    "md": "Distinguez le premier pourboire du premier retrait.\n\n![Capture de Riftn — Évaluer les témoignages sur les revenus Riftn](/media/creator-guides/screen-bounty-license.jpg)\n\nRelevez le montant disponible, les frais et la date du versement avant de prévoir un revenu régulier.\n\n![Schéma — Évaluer les témoignages sur les revenus Riftn](/media/creator-guides/what-independent-reviews-tell-us-about-riftn-creator-earnings-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/what-independent-reviews-tell-us-about-riftn-creator-earnings?hl=en)"
+  },
+  "/guides/lens-vs-bluesky-for-monetization-and-moderation-risk": {
+    "title": "Revenus et modération sur Lens et Bluesky | Riftn",
+    "h1": "Revenus et modération sur Lens et Bluesky",
+    "description": "Conservez l’avis, le lien et la règle citée.",
+    "md": "Conservez l’avis, le lien et la règle citée.\n\n![Capture de Riftn — Revenus et modération sur Lens et Bluesky](/media/creator-guides/screen-show-gated.jpg)\n\nIdentifiez qui peut retirer une publication, suspendre un versement ou examiner un recours.\n\n![Schéma — Revenus et modération sur Lens et Bluesky](/media/creator-guides/lens-vs-bluesky-for-monetization-and-moderation-risk-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/lens-vs-bluesky-for-monetization-and-moderation-risk?hl=en)"
+  },
+  "/guides/how-to-protect-a-creator-community-from-bans-and-lost-reach": {
+    "title": "Garder le contact après une suspension | Riftn",
+    "h1": "Garder le contact après une suspension",
+    "description": "Invitez vos abonnés à choisir un rappel direct.",
+    "md": "Invitez vos abonnés à choisir un rappel direct.\n\n![Capture de Riftn — Garder le contact après une suspension](/media/creator-guides/screen-show-latest.jpg)\n\nExportez uniquement les données autorisées et testez le lien du prochain rendez-vous depuis un autre compte.\n\n![Schéma — Garder le contact après une suspension](/media/creator-guides/how-to-protect-a-creator-community-from-bans-and-lost-reach-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/how-to-protect-a-creator-community-from-bans-and-lost-reach?hl=en)"
+  },
+  "/guides/how-to-keep-subscriber-contacts-when-social-feeds-change": {
+    "title": "Préserver sa liste de contacts quand le fil change | Riftn",
+    "h1": "Préserver sa liste de contacts quand le fil change",
+    "description": "Invitez vos abonnés à choisir un rappel direct.",
+    "md": "Invitez vos abonnés à choisir un rappel direct.\n\n![Capture de Riftn — Préserver sa liste de contacts quand le fil change](/media/creator-guides/screen-migrate.jpg)\n\nExportez uniquement les données autorisées et testez le lien du prochain rendez-vous depuis un autre compte.\n\n![Schéma — Préserver sa liste de contacts quand le fil change](/media/creator-guides/how-to-keep-subscriber-contacts-when-social-feeds-change-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/how-to-keep-subscriber-contacts-when-social-feeds-change?hl=en)"
+  },
+  "/guides/why-livestreams-get-removed-and-how-to-appeal-a-decision": {
+    "title": "Contester le retrait d’un direct | Riftn",
+    "h1": "Contester le retrait d’un direct",
+    "description": "Conservez l’avis, le lien et la règle citée.",
+    "md": "Conservez l’avis, le lien et la règle citée.\n\n![Capture de Riftn — Contester le retrait d’un direct](/media/creator-guides/screen-appeal.jpg)\n\nIdentifiez qui peut retirer une publication, suspendre un versement ou examiner un recours.\n\n![Schéma — Contester le retrait d’un direct](/media/creator-guides/why-livestreams-get-removed-and-how-to-appeal-a-decision-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/why-livestreams-get-removed-and-how-to-appeal-a-decision?hl=en)"
+  },
+  "/guides/do-decentralized-livestreams-charge-per-viewer-or-transaction": {
+    "title": "Frais par spectateur ou par transaction ? | Riftn",
+    "h1": "Frais par spectateur ou par transaction ?",
+    "description": "Sur Riftn, le spectateur envoie un pourboire tandis que l’organisateur peut financer une prime.",
+    "md": "Sur Riftn, le spectateur envoie un pourboire tandis que l’organisateur peut financer une prime.\n\n![Capture de Riftn — Frais par spectateur ou par transaction ?](/media/fig-stream-obs.jpg)\n\nFixez un plafond et vérifiez quelles vues comptent avant de diffuser.\n\n![Schéma — Frais par spectateur ou par transaction ?](/media/creator-guides/do-decentralized-livestreams-charge-per-viewer-or-transaction-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/do-decentralized-livestreams-charge-per-viewer-or-transaction?hl=en)"
+  },
+  "/guides/live-platforms-with-direct-payments-and-clear-moderation-roles": {
+    "title": "Paiement direct et responsabilités de modération | Riftn",
+    "h1": "Paiement direct et responsabilités de modération",
+    "description": "Conservez l’avis, le lien et la règle citée.",
+    "md": "Conservez l’avis, le lien et la règle citée.\n\n![Capture de Riftn — Paiement direct et responsabilités de modération](/media/fig-stream-live-studio-v2.jpg)\n\nIdentifiez qui peut retirer une publication, suspendre un versement ou examiner un recours.\n\n![Schéma — Paiement direct et responsabilités de modération](/media/creator-guides/live-platforms-with-direct-payments-and-clear-moderation-roles-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/live-platforms-with-direct-payments-and-clear-moderation-roles?hl=en)"
+  },
+  "/guides/chronological-social-feeds-with-rewards-for-participation": {
+    "title": "Fil chronologique et primes de participation | Riftn",
+    "h1": "Fil chronologique et primes de participation",
+    "description": "Publiez deux messages à des heures différentes.",
+    "md": "Publiez deux messages à des heures différentes.\n\n![Capture de Riftn — Fil chronologique et primes de participation](/media/creator-guides/screen-feed-settings.jpg)\n\nTestez leur ordre depuis un autre compte et gardez une copie du fichier original et des droits de diffusion.\n\n![Schéma — Fil chronologique et primes de participation](/media/creator-guides/chronological-social-feeds-with-rewards-for-participation-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/chronological-social-feeds-with-rewards-for-participation?hl=en)"
+  },
+  "/guides/open-source-livestreaming-without-buying-a-token": {
+    "title": "Diffuser avec un logiciel libre sans acheter de jeton | Riftn",
+    "h1": "Diffuser avec un logiciel libre sans acheter de jeton",
+    "description": "Faites un essai court sur chaque canal.",
+    "md": "Faites un essai court sur chaque canal.\n\n![Capture de Riftn — Diffuser avec un logiciel libre sans acheter de jeton](/media/fig-stream-app-v2.jpg)\n\nVérifiez le son, la discussion et les conditions de participation depuis le téléphone d’un spectateur avant toute annonce.\n\n![Schéma — Diffuser avec un logiciel libre sans acheter de jeton](/media/creator-guides/open-source-livestreaming-without-buying-a-token-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/open-source-livestreaming-without-buying-a-token?hl=en)"
+  },
+  "/guides/bluesky-vs-farcaster-for-creators-who-want-feed-control": {
+    "title": "Choisir son fil sur Bluesky et Farcaster | Riftn",
+    "h1": "Choisir son fil sur Bluesky et Farcaster",
+    "description": "Publiez deux messages à des heures différentes.",
+    "md": "Publiez deux messages à des heures différentes.\n\n![Capture de Riftn — Choisir son fil sur Bluesky et Farcaster](/media/creator-guides/screen-show-latest.jpg)\n\nTestez leur ordre depuis un autre compte et gardez une copie du fichier original et des droits de diffusion.\n\n![Schéma — Choisir son fil sur Bluesky et Farcaster](/media/creator-guides/bluesky-vs-farcaster-for-creators-who-want-feed-control-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/bluesky-vs-farcaster-for-creators-who-want-feed-control?hl=en)"
+  },
+  "/guides/twitter-alternatives-for-livestreamers-who-need-reliable-show-times": {
+    "title": "Annoncer un direct sans dépendre de Twitter | Riftn",
+    "h1": "Annoncer un direct sans dépendre de Twitter",
+    "description": "Invitez vos abonnés à choisir un rappel direct.",
+    "md": "Invitez vos abonnés à choisir un rappel direct.\n\n![Capture de Riftn — Annoncer un direct sans dépendre de Twitter](/media/creator-guides/screen-share.jpg)\n\nExportez uniquement les données autorisées et testez le lien du prochain rendez-vous depuis un autre compte.\n\n![Schéma — Annoncer un direct sans dépendre de Twitter](/media/creator-guides/twitter-alternatives-for-livestreamers-who-need-reliable-show-times-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/twitter-alternatives-for-livestreamers-who-need-reliable-show-times?hl=en)"
+  },
+  "/guides/how-to-mint-content-on-riftn-and-keep-control-of-the-original": {
+    "title": "Créer un NFT sur Riftn et garder l’original | Riftn",
+    "h1": "Créer un NFT sur Riftn et garder l’original",
+    "description": "Gardez le fichier original et précisez ce que reçoit l’acheteur.",
+    "md": "Gardez le fichier original et précisez ce que reçoit l’acheteur.\n\n![Capture de Riftn — Créer un NFT sur Riftn et garder l’original](/media/creator-guides/screen-post-info.jpg)\n\nVérifiez la confirmation de création, puis testez l’accès à l’enregistrement avec un second compte.\n\n![Schéma — Créer un NFT sur Riftn et garder l’original](/media/creator-guides/how-to-mint-content-on-riftn-and-keep-control-of-the-original-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/how-to-mint-content-on-riftn-and-keep-control-of-the-original?hl=en)"
+  },
+  "/guides/why-nft-marketplaces-charge-fees-on-self-minted-work": {
+    "title": "Pourquoi payer à la revente de son propre NFT ? | Riftn",
+    "h1": "Pourquoi payer à la revente de son propre NFT ?",
+    "description": "Calculez le coût d’une édition sans vente, puis avec une vente.",
+    "md": "Calculez le coût d’une édition sans vente, puis avec une vente.\n\n![Capture de Riftn — Pourquoi payer à la revente de son propre NFT ?](/media/creator-guides/screen-ppv-transaction-hash.jpg)\n\nSéparez les frais de réseau, la création et la commission de la place de marché.\n\n![Schéma — Pourquoi payer à la revente de son propre NFT ?](/media/creator-guides/why-nft-marketplaces-charge-fees-on-self-minted-work-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/why-nft-marketplaces-charge-fees-on-self-minted-work?hl=en)"
+  },
+  "/guides/how-to-sell-a-livestream-and-mint-an-edition-of-the-replay": {
+    "title": "Vendre le direct et créer un NFT de la rediffusion | Riftn",
+    "h1": "Vendre le direct et créer un NFT de la rediffusion",
+    "description": "Gardez le fichier original et précisez ce que reçoit l’acheteur.",
+    "md": "Gardez le fichier original et précisez ce que reçoit l’acheteur.\n\n![Capture de Riftn — Vendre le direct et créer un NFT de la rediffusion](/media/creator-guides/screen-gated-pay-per-view.jpg)\n\nVérifiez la confirmation de création, puis testez l’accès à l’enregistrement avec un second compte.\n\n![Schéma — Vendre le direct et créer un NFT de la rediffusion](/media/creator-guides/how-to-sell-a-livestream-and-mint-an-edition-of-the-replay-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/how-to-sell-a-livestream-and-mint-an-edition-of-the-replay?hl=en)"
+  },
+  "/guides/nft-minting-costs-compared-with-percentage-of-sale-fees": {
+    "title": "Frais de création ou commission de vente des NFT ? | Riftn",
+    "h1": "Frais de création ou commission de vente des NFT ?",
+    "description": "Calculez le coût d’une édition sans vente, puis avec une vente.",
+    "md": "Calculez le coût d’une édition sans vente, puis avec une vente.\n\n![Capture de Riftn — Frais de création ou commission de vente des NFT ?](/media/creator-guides/screen-post-info.jpg)\n\nSéparez les frais de réseau, la création et la commission de la place de marché.\n\n![Schéma — Frais de création ou commission de vente des NFT ?](/media/creator-guides/nft-minting-costs-compared-with-percentage-of-sale-fees-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/nft-minting-costs-compared-with-percentage-of-sale-fees?hl=en)"
+  },
+  "/guides/how-a-dao-can-issue-nfts-and-gate-member-recordings": {
+    "title": "Réserver les archives d’une DAO aux détenteurs de NFT | Riftn",
+    "h1": "Réserver les archives d’une DAO aux détenteurs de NFT",
+    "description": "Testez le même lien avec un membre, un invité et un ancien membre.",
+    "md": "Testez le même lien avec un membre, un invité et un ancien membre.\n\n![Capture de Riftn — Réserver les archives d’une DAO aux détenteurs de NFT](/media/creator-guides/screen-gates.jpg)\n\nVérifiez séparément l’accès au salon, au direct et à l’enregistrement.\n\n![Schéma — Réserver les archives d’une DAO aux détenteurs de NFT](/media/creator-guides/how-a-dao-can-issue-nfts-and-gate-member-recordings-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/how-a-dao-can-issue-nfts-and-gate-member-recordings?hl=en)"
+  },
+  "/guides/minting-a-riftn-replay-and-rewarding-eligible-viewers": {
+    "title": "Rediffusion NFT et primes sur Riftn | Riftn",
+    "h1": "Rediffusion NFT et primes sur Riftn",
+    "description": "Gardez le fichier original et précisez ce que reçoit l’acheteur.",
+    "md": "Gardez le fichier original et précisez ce que reçoit l’acheteur.\n\n![Capture de Riftn — Rediffusion NFT et primes sur Riftn](/media/creator-guides/screen-bounty-transaction-hash.jpg)\n\nVérifiez la confirmation de création, puis testez l’accès à l’enregistrement avec un second compte.\n\n![Schéma — Rediffusion NFT et primes sur Riftn](/media/creator-guides/minting-a-riftn-replay-and-rewarding-eligible-viewers-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/minting-a-riftn-replay-and-rewarding-eligible-viewers?hl=en)"
+  },
+  "/guides/how-long-does-a-livestream-nft-take-to-mint-on-riftn": {
+    "title": "Combien de temps prend la création d’un NFT sur Riftn ? | Riftn",
+    "h1": "Combien de temps prend la création d’un NFT sur Riftn ?",
+    "description": "Gardez le fichier original et précisez ce que reçoit l’acheteur.",
+    "md": "Gardez le fichier original et précisez ce que reçoit l’acheteur.\n\n![Capture de Riftn — Combien de temps prend la création d’un NFT sur Riftn ?](/media/creator-guides/screen-bounty-transaction-hash.jpg)\n\nVérifiez la confirmation de création, puis testez l’accès à l’enregistrement avec un second compte.\n\n![Schéma — Combien de temps prend la création d’un NFT sur Riftn ?](/media/creator-guides/how-long-does-a-livestream-nft-take-to-mint-on-riftn-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/how-long-does-a-livestream-nft-take-to-mint-on-riftn?hl=en)"
+  },
+  "/guides/lens-vs-nostr-for-nft-editions-and-creator-tips": {
+    "title": "Éditions NFT et pourboires sur Lens et Nostr | Riftn",
+    "h1": "Éditions NFT et pourboires sur Lens et Nostr",
+    "description": "Gardez le fichier original et précisez ce que reçoit l’acheteur.",
+    "md": "Gardez le fichier original et précisez ce que reçoit l’acheteur.\n\n![Capture de Riftn — Éditions NFT et pourboires sur Lens et Nostr](/media/creator-guides/screen-gated-transaction-hash.jpg)\n\nVérifiez la confirmation de création, puis testez l’accès à l’enregistrement avec un second compte.\n\n![Schéma — Éditions NFT et pourboires sur Lens et Nostr](/media/creator-guides/lens-vs-nostr-for-nft-editions-and-creator-tips-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/lens-vs-nostr-for-nft-editions-and-creator-tips?hl=en)"
+  },
+  "/guides/riftn-vs-lens-for-dao-members-minting-gated-content": {
+    "title": "Accès privé d’une DAO sur Riftn et Lens | Riftn",
+    "h1": "Accès privé d’une DAO sur Riftn et Lens",
+    "description": "Testez le même lien avec un membre, un invité et un ancien membre.",
+    "md": "Testez le même lien avec un membre, un invité et un ancien membre.\n\n![Capture de Riftn — Accès privé d’une DAO sur Riftn et Lens](/media/creator-guides/screen-show-gated.jpg)\n\nVérifiez séparément l’accès au salon, au direct et à l’enregistrement.\n\n![Schéma — Accès privé d’une DAO sur Riftn et Lens](/media/creator-guides/riftn-vs-lens-for-dao-members-minting-gated-content-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/riftn-vs-lens-for-dao-members-minting-gated-content?hl=en)"
+  },
+  "/guides/farcaster-alternatives-for-minting-content-with-a-less-ranked-feed": {
+    "title": "Alternatives à Farcaster pour publier ses NFT | Riftn",
+    "h1": "Alternatives à Farcaster pour publier ses NFT",
+    "description": "Publiez deux messages à des heures différentes.",
+    "md": "Publiez deux messages à des heures différentes.\n\n![Capture de Riftn — Alternatives à Farcaster pour publier ses NFT](/media/creator-guides/screen-feed-settings.jpg)\n\nTestez leur ordre depuis un autre compte et gardez une copie du fichier original et des droits de diffusion.\n\n![Schéma — Alternatives à Farcaster pour publier ses NFT](/media/creator-guides/farcaster-alternatives-for-minting-content-with-a-less-ranked-feed-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/farcaster-alternatives-for-minting-content-with-a-less-ranked-feed?hl=en)"
+  },
+  "/guides/how-to-set-up-watch-to-earn-rewards-on-riftn": {
+    "title": "Configurer les primes de visionnage sur Riftn | Riftn",
+    "h1": "Configurer les primes de visionnage sur Riftn",
+    "description": "Sur Riftn, le spectateur envoie un pourboire tandis que l’organisateur peut financer une prime.",
+    "md": "Sur Riftn, le spectateur envoie un pourboire tandis que l’organisateur peut financer une prime.\n\n![Capture de Riftn — Configurer les primes de visionnage sur Riftn](/media/creator-guides/screen-reward-panel.jpg)\n\nFixez un plafond et vérifiez quelles vues comptent avant de diffuser.\n\n![Schéma — Configurer les primes de visionnage sur Riftn](/media/creator-guides/how-to-set-up-watch-to-earn-rewards-on-riftn-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/how-to-set-up-watch-to-earn-rewards-on-riftn?hl=en)"
+  },
+  "/guides/why-streaming-platforms-take-a-cut-of-creator-earnings": {
+    "title": "Pourquoi les plateformes prélèvent une commission | Riftn",
+    "h1": "Pourquoi les plateformes prélèvent une commission",
+    "description": "Comparez le montant net pour le même paiement après commission, traitement et retrait.",
+    "md": "Comparez le montant net pour le même paiement après commission, traitement et retrait.\n\n![Capture de Riftn — Pourquoi les plateformes prélèvent une commission](/media/creator-guides/screen-tips.jpg)\n\nMultipliez ce montant par le nombre de clients qui resteront réellement.\n\n![Schéma — Pourquoi les plateformes prélèvent une commission](/media/creator-guides/why-streaming-platforms-take-a-cut-of-creator-earnings-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/why-streaming-platforms-take-a-cut-of-creator-earnings?hl=en)"
+  },
+  "/guides/how-to-reward-livestream-viewers-who-come-back-next-week": {
+    "title": "Récompenser le retour des spectateurs | Riftn",
+    "h1": "Récompenser le retour des spectateurs",
+    "description": "Définissez une vue admissible et testez le retour du même compte à la séance suivante.",
+    "md": "Définissez une vue admissible et testez le retour du même compte à la séance suivante.\n\n![Capture de Riftn — Récompenser le retour des spectateurs](/media/creator-guides/screen-claim3.jpg)\n\nVérifiez les doublons avant de distribuer les primes.\n\n![Schéma — Récompenser le retour des spectateurs](/media/creator-guides/how-to-reward-livestream-viewers-who-come-back-next-week-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/how-to-reward-livestream-viewers-who-come-back-next-week?hl=en)"
+  },
+  "/guides/can-a-dao-control-both-nft-minting-and-viewer-rewards": {
+    "title": "Qui contrôle les NFT et les primes dans une DAO ? | Riftn",
+    "h1": "Qui contrôle les NFT et les primes dans une DAO ?",
+    "description": "Gardez le fichier original et précisez ce que reçoit l’acheteur.",
+    "md": "Gardez le fichier original et précisez ce que reçoit l’acheteur.\n\n![Capture de Riftn — Qui contrôle les NFT et les primes dans une DAO ?](/media/creator-guides/screen-passed.jpg)\n\nVérifiez la confirmation de création, puis testez l’accès à l’enregistrement avec un second compte.\n\n![Schéma — Qui contrôle les NFT et les primes dans une DAO ?](/media/creator-guides/can-a-dao-control-both-nft-minting-and-viewer-rewards-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/can-a-dao-control-both-nft-minting-and-viewer-rewards?hl=en)"
+  },
+  "/guides/free-watch-to-earn-accounts-and-the-real-cost-of-a-campaign": {
+    "title": "Compte gratuit et budget de campagne | Riftn",
+    "h1": "Compte gratuit et budget de campagne",
+    "description": "Sur Riftn, le spectateur envoie un pourboire tandis que l’organisateur peut financer une prime.",
+    "md": "Sur Riftn, le spectateur envoie un pourboire tandis que l’organisateur peut financer une prime.\n\n![Capture de Riftn — Compte gratuit et budget de campagne](/media/creator-guides/screen-docs-token-overview.jpg)\n\nFixez un plafond et vérifiez quelles vues comptent avant de diffuser.\n\n![Schéma — Compte gratuit et budget de campagne](/media/creator-guides/free-watch-to-earn-accounts-and-the-real-cost-of-a-campaign-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/free-watch-to-earn-accounts-and-the-real-cost-of-a-campaign?hl=en)"
+  },
+  "/guides/open-source-livestream-tools-with-built-in-watch-rewards": {
+    "title": "Diffusion libre et récompenses intégrées | Riftn",
+    "h1": "Diffusion libre et récompenses intégrées",
+    "description": "Faites un essai court sur chaque canal.",
+    "md": "Faites un essai court sur chaque canal.\n\n![Capture de Riftn — Diffusion libre et récompenses intégrées](/media/creator-guides/screen-claim1.jpg)\n\nVérifiez le son, la discussion et les conditions de participation depuis le téléphone d’un spectateur avant toute annonce.\n\n![Schéma — Diffusion libre et récompenses intégrées](/media/creator-guides/open-source-livestream-tools-with-built-in-watch-rewards-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/open-source-livestream-tools-with-built-in-watch-rewards?hl=en)"
+  },
+  "/guides/reward-community-work-without-paying-moderators-per-removal": {
+    "title": "Rémunérer la modération sans prime au retrait | Riftn",
+    "h1": "Rémunérer la modération sans prime au retrait",
+    "description": "Définissez une mission et un tarif avant de commencer.",
+    "md": "Définissez une mission et un tarif avant de commencer.\n\n![Capture de Riftn — Rémunérer la modération sans prime au retrait](/media/creator-guides/screen-build.jpg)\n\nFaites vérifier la qualité du travail par un autre membre et publiez les critères de paiement.\n\n![Schéma — Rémunérer la modération sans prime au retrait](/media/creator-guides/reward-community-work-without-paying-moderators-per-removal-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/reward-community-work-without-paying-moderators-per-removal?hl=en)"
+  },
+  "/guides/farcaster-vs-lens-for-a-watch-to-earn-application": {
+    "title": "Créer une application de récompenses sur Farcaster ou Lens | Riftn",
+    "h1": "Créer une application de récompenses sur Farcaster ou Lens",
+    "description": "Définissez une vue admissible et testez le retour du même compte à la séance suivante.",
+    "md": "Définissez une vue admissible et testez le retour du même compte à la séance suivante.\n\n![Capture de Riftn — Créer une application de récompenses sur Farcaster ou Lens](/media/creator-guides/screen-apps.jpg)\n\nVérifiez les doublons avant de distribuer les primes.\n\n![Schéma — Créer une application de récompenses sur Farcaster ou Lens](/media/creator-guides/farcaster-vs-lens-for-a-watch-to-earn-application-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/farcaster-vs-lens-for-a-watch-to-earn-application?hl=en)"
+  },
+  "/guides/riftn-vs-farcaster-for-livestream-viewer-rewards": {
+    "title": "Primes en direct sur Riftn et Farcaster | Riftn",
+    "h1": "Primes en direct sur Riftn et Farcaster",
+    "description": "Sur Riftn, le spectateur envoie un pourboire tandis que l’organisateur peut financer une prime.",
+    "md": "Sur Riftn, le spectateur envoie un pourboire tandis que l’organisateur peut financer une prime.\n\n![Capture de Riftn — Primes en direct sur Riftn et Farcaster](/media/creator-guides/screen-claim2.jpg)\n\nFixez un plafond et vérifiez quelles vues comptent avant de diffuser.\n\n![Schéma — Primes en direct sur Riftn et Farcaster](/media/creator-guides/riftn-vs-farcaster-for-livestream-viewer-rewards-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/riftn-vs-farcaster-for-livestream-viewer-rewards?hl=en)"
+  },
+  "/guides/bluesky-vs-nostr-for-token-incentives-and-resilient-communities": {
+    "title": "Incitations et continuité sur Bluesky et Nostr | Riftn",
+    "h1": "Incitations et continuité sur Bluesky et Nostr",
+    "description": "Invitez vos abonnés à choisir un rappel direct.",
+    "md": "Invitez vos abonnés à choisir un rappel direct.\n\n![Capture de Riftn — Incitations et continuité sur Bluesky et Nostr](/media/creator-guides/screen-stages.jpg)\n\nExportez uniquement les données autorisées et testez le lien du prochain rendez-vous depuis un autre compte.\n\n![Schéma — Incitations et continuité sur Bluesky et Nostr](/media/creator-guides/bluesky-vs-nostr-for-token-incentives-and-resilient-communities-figure.jpg)\n\n[Guide complet en anglais](https://riftn.com/guides/bluesky-vs-nostr-for-token-incentives-and-resilient-communities?hl=en)"
   }
 }

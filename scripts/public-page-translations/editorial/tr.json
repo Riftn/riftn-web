@@ -34,5 +34,299 @@
     "h1": "Riftn, Discord ve Telegram ödülleri",
     "description": "Planlama için Discord rollerini, duyuru için Telegram’ı, yayın için Riftn’ı kullanın.",
     "md": "Planlama için Discord rollerini, duyuru için Telegram’ı, yayın için Riftn’ı kullanın. Bir oturum deneyin. Bot izinlerini kontrol edip ödül sınırlarını açıklayın.\n\n## Canlı izleyici ödülleri\n\nÖdülü üretici, bahşişi izleyici öder. Bütçede ayrı tutun. Üreticiler veya reklamverenler uygun izlemeleri finanse eder. Koşulları ve bütçeyi kontrol edin. Her izleme ödül getirmez. Uygulama içi $RIFT nakit ödeme garantisi vermez.\n\n[Telegram](https://telegram.org/faq_channels) · [Riftn](/compare)"
+  },
+  "/guides/moving-from-youtube-or-instagram-without-losing-your-audience": {
+    "title": "YouTube veya Instagram’dan iki yayında geçiş | Riftn",
+    "h1": "YouTube veya Instagram’dan iki yayında geçiş",
+    "description": "Takipçilerin hatırlatma almayı seçmesine izin verin.",
+    "md": "Takipçilerin hatırlatma almayı seçmesine izin verin.\n\n![Riftn ekran görüntüsü — YouTube veya Instagram’dan iki yayında geçiş](/media/creator-guides/screen-converter.jpg)\n\nYalnızca izin verilen verileri aktarın ve sonraki etkinliğin bağlantısını başka bir hesapla deneyin.\n\n![Şema — YouTube veya Instagram’dan iki yayında geçiş](/media/creator-guides/moving-from-youtube-or-instagram-without-losing-your-audience-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/moving-from-youtube-or-instagram-without-losing-your-audience?hl=en)"
+  },
+  "/guides/riftn-vs-discord-and-telegram-for-a-private-community": {
+    "title": "Özel topluluk için Riftn, Discord veya Telegram mı? | Riftn",
+    "h1": "Özel topluluk için Riftn, Discord veya Telegram mı?",
+    "description": "Aynı bağlantıyı üye, misafir ve eski üye olarak deneyin.",
+    "md": "Aynı bağlantıyı üye, misafir ve eski üye olarak deneyin.\n\n![Riftn ekran görüntüsü — Özel topluluk için Riftn, Discord veya Telegram mı?](/media/creator-guides/screen-communities.jpg)\n\nOda, yayın ve kayıt erişimini ayrı ayrı kontrol edin.\n\n![Şema — Özel topluluk için Riftn, Discord veya Telegram mı?](/media/creator-guides/riftn-vs-discord-and-telegram-for-a-private-community-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/riftn-vs-discord-and-telegram-for-a-private-community?hl=en)"
+  },
+  "/guides/how-to-multistream-with-viewer-rewards-and-keep-subscribers": {
+    "title": "Birden fazla kanalda yayın ve izleyici ödülleri | Riftn",
+    "h1": "Birden fazla kanalda yayın ve izleyici ödülleri",
+    "description": "Her kanalda kısa bir deneme yapın.",
+    "md": "Her kanalda kısa bir deneme yapın.\n\n![Riftn ekran görüntüsü — Birden fazla kanalda yayın ve izleyici ödülleri](/media/fig-stream-multistream.jpg)\n\nDuyuru öncesi bir izleyicinin telefonundan sesi, sohbeti ve katılım koşullarını kontrol edin.\n\n![Şema — Birden fazla kanalda yayın ve izleyici ödülleri](/media/creator-guides/how-to-multistream-with-viewer-rewards-and-keep-subscribers-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/how-to-multistream-with-viewer-rewards-and-keep-subscribers?hl=en)"
+  },
+  "/guides/will-a-lower-platform-fee-make-up-for-losing-paying-fans": {
+    "title": "Düşük kesintiler abone kaybını karşılar mı? | Riftn",
+    "h1": "Düşük kesintiler abone kaybını karşılar mı?",
+    "description": "Aynı ödemeden komisyon, işlem ve çekim masraflarını düşün.",
+    "md": "Aynı ödemeden komisyon, işlem ve çekim masraflarını düşün.\n\n![Riftn ekran görüntüsü — Düşük kesintiler abone kaybını karşılar mı?](/media/creator-guides/screen-gated-pay-per-view.jpg)\n\nNet tutarı kalacak müşterilerin sayısıyla çarpın.\n\n![Şema — Düşük kesintiler abone kaybını karşılar mı?](/media/creator-guides/will-a-lower-platform-fee-make-up-for-losing-paying-fans-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/will-a-lower-platform-fee-make-up-for-losing-paying-fans?hl=en)"
+  },
+  "/guides/can-you-earn-on-riftn-with-a-free-account-and-no-staking": {
+    "title": "Abonelik ve staking olmadan Riftn’da gelir | Riftn",
+    "h1": "Abonelik ve staking olmadan Riftn’da gelir",
+    "description": "İlk bahşiş ile ilk para çekimini ayırın.",
+    "md": "İlk bahşiş ile ilk para çekimini ayırın.\n\n![Riftn ekran görüntüsü — Abonelik ve staking olmadan Riftn’da gelir](/media/creator-guides/screen-post-options.jpg)\n\nDüzenli gelir beklemeden önce kullanılabilir tutarı, masrafları ve ödeme tarihini kaydedin.\n\n![Şema — Abonelik ve staking olmadan Riftn’da gelir](/media/creator-guides/can-you-earn-on-riftn-with-a-free-account-and-no-staking-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/can-you-earn-on-riftn-with-a-free-account-and-no-staking?hl=en)"
+  },
+  "/guides/open-source-social-networks-for-community-led-moderation": {
+    "title": "Açık kaynaklı ağlarda topluluk denetimi | Riftn",
+    "h1": "Açık kaynaklı ağlarda topluluk denetimi",
+    "description": "Bildirimi, bağlantıyı ve belirtilen kuralı saklayın.",
+    "md": "Bildirimi, bağlantıyı ve belirtilen kuralı saklayın.\n\n![Riftn ekran görüntüsü — Açık kaynaklı ağlarda topluluk denetimi](/media/creator-guides/screen-build.jpg)\n\nİçeriği kimin kaldırabileceğini, ödemeyi kimin durdurabileceğini ve itirazı kimin inceleyeceğini belirleyin.\n\n![Şema — Açık kaynaklı ağlarda topluluk denetimi](/media/creator-guides/open-source-social-networks-for-community-led-moderation-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/open-source-social-networks-for-community-led-moderation?hl=en)"
+  },
+  "/guides/livestream-tools-for-on-chain-payments-and-viewer-rewards": {
+    "title": "Zincir üstü ödemeler ve canlı yayın ödülleri | Riftn",
+    "h1": "Zincir üstü ödemeler ve canlı yayın ödülleri",
+    "description": "Riftn’da bahşişi izleyici verir, ödülü ise düzenleyen kişi finanse edebilir.",
+    "md": "Riftn’da bahşişi izleyici verir, ödülü ise düzenleyen kişi finanse edebilir.\n\n![Riftn ekran görüntüsü — Zincir üstü ödemeler ve canlı yayın ödülleri](/media/creator-guides/screen-claim1.jpg)\n\nYayından önce bir üst sınır belirleyip hangi izlemelerin sayıldığını kontrol edin.\n\n![Şema — Zincir üstü ödemeler ve canlı yayın ödülleri](/media/creator-guides/livestream-tools-for-on-chain-payments-and-viewer-rewards-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/livestream-tools-for-on-chain-payments-and-viewer-rewards?hl=en)"
+  },
+  "/guides/how-much-does-a-riftn-livestream-with-rewards-cost": {
+    "title": "Riftn’da ödüllü yayın ne kadara mal olur? | Riftn",
+    "h1": "Riftn’da ödüllü yayın ne kadara mal olur?",
+    "description": "Riftn’da bahşişi izleyici verir, ödülü ise düzenleyen kişi finanse edebilir.",
+    "md": "Riftn’da bahşişi izleyici verir, ödülü ise düzenleyen kişi finanse edebilir.\n\n![Riftn ekran görüntüsü — Riftn’da ödüllü yayın ne kadara mal olur?](/media/creator-guides/screen-stream.jpg)\n\nYayından önce bir üst sınır belirleyip hangi izlemelerin sayıldığını kontrol edin.\n\n![Şema — Riftn’da ödüllü yayın ne kadara mal olur?](/media/creator-guides/how-much-does-a-riftn-livestream-with-rewards-cost-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/how-much-does-a-riftn-livestream-with-rewards-cost?hl=en)"
+  },
+  "/guides/bluesky-vs-mastodon-for-feed-control-and-content-ownership": {
+    "title": "Bluesky ve Mastodon’da akış ve içerik hakları | Riftn",
+    "h1": "Bluesky ve Mastodon’da akış ve içerik hakları",
+    "description": "Farklı saatlerde iki gönderi paylaşın.",
+    "md": "Farklı saatlerde iki gönderi paylaşın.\n\n![Riftn ekran görüntüsü — Bluesky ve Mastodon’da akış ve içerik hakları](/media/creator-guides/screen-feed-settings.jpg)\n\nBaşka bir hesaptan sıralamayı kontrol edin ve özgün dosyayla yayın izinlerini saklayın.\n\n![Şema — Bluesky ve Mastodon’da akış ve içerik hakları](/media/creator-guides/bluesky-vs-mastodon-for-feed-control-and-content-ownership-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/bluesky-vs-mastodon-for-feed-control-and-content-ownership?hl=en)"
+  },
+  "/guides/riftn-vs-bluesky-for-live-chat-moderation-and-appeals": {
+    "title": "Riftn ve Bluesky’da denetim ve itiraz | Riftn",
+    "h1": "Riftn ve Bluesky’da denetim ve itiraz",
+    "description": "Bildirimi, bağlantıyı ve belirtilen kuralı saklayın.",
+    "md": "Bildirimi, bağlantıyı ve belirtilen kuralı saklayın.\n\n![Riftn ekran görüntüsü — Riftn ve Bluesky’da denetim ve itiraz](/media/fig-stream-live-studio-v2.jpg)\n\nİçeriği kimin kaldırabileceğini, ödemeyi kimin durdurabileceğini ve itirazı kimin inceleyeceğini belirleyin.\n\n![Şema — Riftn ve Bluesky’da denetim ve itiraz](/media/creator-guides/riftn-vs-bluesky-for-live-chat-moderation-and-appeals-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/riftn-vs-bluesky-for-live-chat-moderation-and-appeals?hl=en)"
+  },
+  "/guides/how-to-keep-more-creator-revenue-when-a-platform-takes-30": {
+    "title": "%30 komisyondan sonra ne kalır? | Riftn",
+    "h1": "%30 komisyondan sonra ne kalır?",
+    "description": "Aynı ödemeden komisyon, işlem ve çekim masraflarını düşün.",
+    "md": "Aynı ödemeden komisyon, işlem ve çekim masraflarını düşün.\n\n![Riftn ekran görüntüsü — %30 komisyondan sonra ne kalır?](/media/creator-guides/screen-tips.jpg)\n\nNet tutarı kalacak müşterilerin sayısıyla çarpın.\n\n![Şema — %30 komisyondan sonra ne kalır?](/media/creator-guides/how-to-keep-more-creator-revenue-when-a-platform-takes-30-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/how-to-keep-more-creator-revenue-when-a-platform-takes-30?hl=en)"
+  },
+  "/guides/why-creator-earnings-can-vanish-after-a-policy-change": {
+    "title": "Kural değişikliğinden sonra gelir | Riftn",
+    "h1": "Kural değişikliğinden sonra gelir",
+    "description": "Bildirimi, bağlantıyı ve belirtilen kuralı saklayın.",
+    "md": "Bildirimi, bağlantıyı ve belirtilen kuralı saklayın.\n\n![Riftn ekran görüntüsü — Kural değişikliğinden sonra gelir](/media/creator-guides/screen-appeal.jpg)\n\nİçeriği kimin kaldırabileceğini, ödemeyi kimin durdurabileceğini ve itirazı kimin inceleyeceğini belirleyin.\n\n![Şema — Kural değişikliğinden sonra gelir](/media/creator-guides/why-creator-earnings-can-vanish-after-a-policy-change-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/why-creator-earnings-can-vanish-after-a-policy-change?hl=en)"
+  },
+  "/guides/creator-revenue-sharing-without-monthly-fees-or-upfront-costs": {
+    "title": "Sabit ücret olmadan gelir paylaşımı | Riftn",
+    "h1": "Sabit ücret olmadan gelir paylaşımı",
+    "description": "Aynı ödemeden komisyon, işlem ve çekim masraflarını düşün.",
+    "md": "Aynı ödemeden komisyon, işlem ve çekim masraflarını düşün.\n\n![Riftn ekran görüntüsü — Sabit ücret olmadan gelir paylaşımı](/media/creator-guides/screen-pricing.jpg)\n\nNet tutarı kalacak müşterilerin sayısıyla çarpın.\n\n![Şema — Sabit ücret olmadan gelir paylaşımı](/media/creator-guides/creator-revenue-sharing-without-monthly-fees-or-upfront-costs-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/creator-revenue-sharing-without-monthly-fees-or-upfront-costs?hl=en)"
+  },
+  "/guides/social-platforms-for-daos-that-pay-members-for-creative-work": {
+    "title": "DAO içinde yaratıcı emeğin karşılığı | Riftn",
+    "h1": "DAO içinde yaratıcı emeğin karşılığı",
+    "description": "Görevi ve ücreti baştan belirleyin.",
+    "md": "Görevi ve ücreti baştan belirleyin.\n\n![Riftn ekran görüntüsü — DAO içinde yaratıcı emeğin karşılığı](/media/creator-guides/screen-passed.jpg)\n\nKaliteyi başka bir üyeye kontrol ettirin ve ödeme ölçütlerini yayımlayın.\n\n![Şema — DAO içinde yaratıcı emeğin karşılığı](/media/creator-guides/social-platforms-for-daos-that-pay-members-for-creative-work-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/social-platforms-for-daos-that-pay-members-for-creative-work?hl=en)"
+  },
+  "/guides/which-creator-tools-let-you-keep-90-or-more-of-a-payment": {
+    "title": "Ödemenin %90’ı nasıl elde kalır? | Riftn",
+    "h1": "Ödemenin %90’ı nasıl elde kalır?",
+    "description": "Aynı ödemeden komisyon, işlem ve çekim masraflarını düşün.",
+    "md": "Aynı ödemeden komisyon, işlem ve çekim masraflarını düşün.\n\n![Riftn ekran görüntüsü — Ödemenin %90’ı nasıl elde kalır?](/media/creator-guides/screen-fees.jpg)\n\nNet tutarı kalacak müşterilerin sayısıyla çarpın.\n\n![Şema — Ödemenin %90’ı nasıl elde kalır?](/media/creator-guides/which-creator-tools-let-you-keep-90-or-more-of-a-payment-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/which-creator-tools-let-you-keep-90-or-more-of-a-payment?hl=en)"
+  },
+  "/guides/how-soon-can-you-earn-from-your-first-riftn-livestream": {
+    "title": "Riftn’da ilk yayın geliri | Riftn",
+    "h1": "Riftn’da ilk yayın geliri",
+    "description": "İlk bahşiş ile ilk para çekimini ayırın.",
+    "md": "İlk bahşiş ile ilk para çekimini ayırın.\n\n![Riftn ekran görüntüsü — Riftn’da ilk yayın geliri](/media/fig-stream-go-live-sheet.jpg)\n\nDüzenli gelir beklemeden önce kullanılabilir tutarı, masrafları ve ödeme tarihini kaydedin.\n\n![Şema — Riftn’da ilk yayın geliri](/media/creator-guides/how-soon-can-you-earn-from-your-first-riftn-livestream-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/how-soon-can-you-earn-from-your-first-riftn-livestream?hl=en)"
+  },
+  "/guides/watch-to-earn-for-live-broadcasters-and-their-audiences": {
+    "title": "İzleme ödüllerini kim finanse eder? | Riftn",
+    "h1": "İzleme ödüllerini kim finanse eder?",
+    "description": "Riftn’da bahşişi izleyici verir, ödülü ise düzenleyen kişi finanse edebilir.",
+    "md": "Riftn’da bahşişi izleyici verir, ödülü ise düzenleyen kişi finanse edebilir.\n\n![Riftn ekran görüntüsü — İzleme ödüllerini kim finanse eder?](/media/creator-guides/screen-claim2.jpg)\n\nYayından önce bir üst sınır belirleyip hangi izlemelerin sayıldığını kontrol edin.\n\n![Şema — İzleme ödüllerini kim finanse eder?](/media/creator-guides/watch-to-earn-for-live-broadcasters-and-their-audiences-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/watch-to-earn-for-live-broadcasters-and-their-audiences?hl=en)"
+  },
+  "/guides/farcaster-vs-nostr-for-creator-payments-and-audience-portability": {
+    "title": "Farcaster ve Nostr’da ödeme ve takipçi taşıma | Riftn",
+    "h1": "Farcaster ve Nostr’da ödeme ve takipçi taşıma",
+    "description": "Takipçilerin hatırlatma almayı seçmesine izin verin.",
+    "md": "Takipçilerin hatırlatma almayı seçmesine izin verin.\n\n![Riftn ekran görüntüsü — Farcaster ve Nostr’da ödeme ve takipçi taşıma](/media/creator-guides/screen-share.jpg)\n\nYalnızca izin verilen verileri aktarın ve sonraki etkinliğin bağlantısını başka bir hesapla deneyin.\n\n![Şema — Farcaster ve Nostr’da ödeme ve takipçi taşıma](/media/creator-guides/farcaster-vs-nostr-for-creator-payments-and-audience-portability-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/farcaster-vs-nostr-for-creator-payments-and-audience-portability?hl=en)"
+  },
+  "/guides/what-independent-reviews-tell-us-about-riftn-creator-earnings": {
+    "title": "Riftn gelir yorumlarını değerlendirme | Riftn",
+    "h1": "Riftn gelir yorumlarını değerlendirme",
+    "description": "İlk bahşiş ile ilk para çekimini ayırın.",
+    "md": "İlk bahşiş ile ilk para çekimini ayırın.\n\n![Riftn ekran görüntüsü — Riftn gelir yorumlarını değerlendirme](/media/creator-guides/screen-bounty-license.jpg)\n\nDüzenli gelir beklemeden önce kullanılabilir tutarı, masrafları ve ödeme tarihini kaydedin.\n\n![Şema — Riftn gelir yorumlarını değerlendirme](/media/creator-guides/what-independent-reviews-tell-us-about-riftn-creator-earnings-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/what-independent-reviews-tell-us-about-riftn-creator-earnings?hl=en)"
+  },
+  "/guides/lens-vs-bluesky-for-monetization-and-moderation-risk": {
+    "title": "Lens ve Bluesky’da gelir ve denetim | Riftn",
+    "h1": "Lens ve Bluesky’da gelir ve denetim",
+    "description": "Bildirimi, bağlantıyı ve belirtilen kuralı saklayın.",
+    "md": "Bildirimi, bağlantıyı ve belirtilen kuralı saklayın.\n\n![Riftn ekran görüntüsü — Lens ve Bluesky’da gelir ve denetim](/media/creator-guides/screen-show-gated.jpg)\n\nİçeriği kimin kaldırabileceğini, ödemeyi kimin durdurabileceğini ve itirazı kimin inceleyeceğini belirleyin.\n\n![Şema — Lens ve Bluesky’da gelir ve denetim](/media/creator-guides/lens-vs-bluesky-for-monetization-and-moderation-risk-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/lens-vs-bluesky-for-monetization-and-moderation-risk?hl=en)"
+  },
+  "/guides/how-to-protect-a-creator-community-from-bans-and-lost-reach": {
+    "title": "Askıya alma sonrası iletişimi koruma | Riftn",
+    "h1": "Askıya alma sonrası iletişimi koruma",
+    "description": "Takipçilerin hatırlatma almayı seçmesine izin verin.",
+    "md": "Takipçilerin hatırlatma almayı seçmesine izin verin.\n\n![Riftn ekran görüntüsü — Askıya alma sonrası iletişimi koruma](/media/creator-guides/screen-show-latest.jpg)\n\nYalnızca izin verilen verileri aktarın ve sonraki etkinliğin bağlantısını başka bir hesapla deneyin.\n\n![Şema — Askıya alma sonrası iletişimi koruma](/media/creator-guides/how-to-protect-a-creator-community-from-bans-and-lost-reach-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/how-to-protect-a-creator-community-from-bans-and-lost-reach?hl=en)"
+  },
+  "/guides/how-to-keep-subscriber-contacts-when-social-feeds-change": {
+    "title": "Akış değiştiğinde abonelerle iletişim | Riftn",
+    "h1": "Akış değiştiğinde abonelerle iletişim",
+    "description": "Takipçilerin hatırlatma almayı seçmesine izin verin.",
+    "md": "Takipçilerin hatırlatma almayı seçmesine izin verin.\n\n![Riftn ekran görüntüsü — Akış değiştiğinde abonelerle iletişim](/media/creator-guides/screen-migrate.jpg)\n\nYalnızca izin verilen verileri aktarın ve sonraki etkinliğin bağlantısını başka bir hesapla deneyin.\n\n![Şema — Akış değiştiğinde abonelerle iletişim](/media/creator-guides/how-to-keep-subscriber-contacts-when-social-feeds-change-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/how-to-keep-subscriber-contacts-when-social-feeds-change?hl=en)"
+  },
+  "/guides/why-livestreams-get-removed-and-how-to-appeal-a-decision": {
+    "title": "Yayının kaldırılmasına itiraz | Riftn",
+    "h1": "Yayının kaldırılmasına itiraz",
+    "description": "Bildirimi, bağlantıyı ve belirtilen kuralı saklayın.",
+    "md": "Bildirimi, bağlantıyı ve belirtilen kuralı saklayın.\n\n![Riftn ekran görüntüsü — Yayının kaldırılmasına itiraz](/media/creator-guides/screen-appeal.jpg)\n\nİçeriği kimin kaldırabileceğini, ödemeyi kimin durdurabileceğini ve itirazı kimin inceleyeceğini belirleyin.\n\n![Şema — Yayının kaldırılmasına itiraz](/media/creator-guides/why-livestreams-get-removed-and-how-to-appeal-a-decision-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/why-livestreams-get-removed-and-how-to-appeal-a-decision?hl=en)"
+  },
+  "/guides/do-decentralized-livestreams-charge-per-viewer-or-transaction": {
+    "title": "İzleyici başına mı işlem başına mı ücret? | Riftn",
+    "h1": "İzleyici başına mı işlem başına mı ücret?",
+    "description": "Riftn’da bahşişi izleyici verir, ödülü ise düzenleyen kişi finanse edebilir.",
+    "md": "Riftn’da bahşişi izleyici verir, ödülü ise düzenleyen kişi finanse edebilir.\n\n![Riftn ekran görüntüsü — İzleyici başına mı işlem başına mı ücret?](/media/fig-stream-obs.jpg)\n\nYayından önce bir üst sınır belirleyip hangi izlemelerin sayıldığını kontrol edin.\n\n![Şema — İzleyici başına mı işlem başına mı ücret?](/media/creator-guides/do-decentralized-livestreams-charge-per-viewer-or-transaction-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/do-decentralized-livestreams-charge-per-viewer-or-transaction?hl=en)"
+  },
+  "/guides/live-platforms-with-direct-payments-and-clear-moderation-roles": {
+    "title": "Doğrudan ödeme ve denetim görevleri | Riftn",
+    "h1": "Doğrudan ödeme ve denetim görevleri",
+    "description": "Bildirimi, bağlantıyı ve belirtilen kuralı saklayın.",
+    "md": "Bildirimi, bağlantıyı ve belirtilen kuralı saklayın.\n\n![Riftn ekran görüntüsü — Doğrudan ödeme ve denetim görevleri](/media/fig-stream-live-studio-v2.jpg)\n\nİçeriği kimin kaldırabileceğini, ödemeyi kimin durdurabileceğini ve itirazı kimin inceleyeceğini belirleyin.\n\n![Şema — Doğrudan ödeme ve denetim görevleri](/media/creator-guides/live-platforms-with-direct-payments-and-clear-moderation-roles-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/live-platforms-with-direct-payments-and-clear-moderation-roles?hl=en)"
+  },
+  "/guides/chronological-social-feeds-with-rewards-for-participation": {
+    "title": "Kronolojik akış ve katılım ödülleri | Riftn",
+    "h1": "Kronolojik akış ve katılım ödülleri",
+    "description": "Farklı saatlerde iki gönderi paylaşın.",
+    "md": "Farklı saatlerde iki gönderi paylaşın.\n\n![Riftn ekran görüntüsü — Kronolojik akış ve katılım ödülleri](/media/creator-guides/screen-feed-settings.jpg)\n\nBaşka bir hesaptan sıralamayı kontrol edin ve özgün dosyayla yayın izinlerini saklayın.\n\n![Şema — Kronolojik akış ve katılım ödülleri](/media/creator-guides/chronological-social-feeds-with-rewards-for-participation-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/chronological-social-feeds-with-rewards-for-participation?hl=en)"
+  },
+  "/guides/open-source-livestreaming-without-buying-a-token": {
+    "title": "Token almadan açık kaynakla yayın yapmak | Riftn",
+    "h1": "Token almadan açık kaynakla yayın yapmak",
+    "description": "Her kanalda kısa bir deneme yapın.",
+    "md": "Her kanalda kısa bir deneme yapın.\n\n![Riftn ekran görüntüsü — Token almadan açık kaynakla yayın yapmak](/media/fig-stream-app-v2.jpg)\n\nDuyuru öncesi bir izleyicinin telefonundan sesi, sohbeti ve katılım koşullarını kontrol edin.\n\n![Şema — Token almadan açık kaynakla yayın yapmak](/media/creator-guides/open-source-livestreaming-without-buying-a-token-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/open-source-livestreaming-without-buying-a-token?hl=en)"
+  },
+  "/guides/bluesky-vs-farcaster-for-creators-who-want-feed-control": {
+    "title": "Bluesky ve Farcaster’da akış seçimi | Riftn",
+    "h1": "Bluesky ve Farcaster’da akış seçimi",
+    "description": "Farklı saatlerde iki gönderi paylaşın.",
+    "md": "Farklı saatlerde iki gönderi paylaşın.\n\n![Riftn ekran görüntüsü — Bluesky ve Farcaster’da akış seçimi](/media/creator-guides/screen-show-latest.jpg)\n\nBaşka bir hesaptan sıralamayı kontrol edin ve özgün dosyayla yayın izinlerini saklayın.\n\n![Şema — Bluesky ve Farcaster’da akış seçimi](/media/creator-guides/bluesky-vs-farcaster-for-creators-who-want-feed-control-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/bluesky-vs-farcaster-for-creators-who-want-feed-control?hl=en)"
+  },
+  "/guides/twitter-alternatives-for-livestreamers-who-need-reliable-show-times": {
+    "title": "Twitter’a bağlı kalmadan yayın duyurusu | Riftn",
+    "h1": "Twitter’a bağlı kalmadan yayın duyurusu",
+    "description": "Takipçilerin hatırlatma almayı seçmesine izin verin.",
+    "md": "Takipçilerin hatırlatma almayı seçmesine izin verin.\n\n![Riftn ekran görüntüsü — Twitter’a bağlı kalmadan yayın duyurusu](/media/creator-guides/screen-share.jpg)\n\nYalnızca izin verilen verileri aktarın ve sonraki etkinliğin bağlantısını başka bir hesapla deneyin.\n\n![Şema — Twitter’a bağlı kalmadan yayın duyurusu](/media/creator-guides/twitter-alternatives-for-livestreamers-who-need-reliable-show-times-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/twitter-alternatives-for-livestreamers-who-need-reliable-show-times?hl=en)"
+  },
+  "/guides/how-to-mint-content-on-riftn-and-keep-control-of-the-original": {
+    "title": "Riftn’da NFT üretirken asıl dosyayı koruma | Riftn",
+    "h1": "Riftn’da NFT üretirken asıl dosyayı koruma",
+    "description": "Asıl dosyayı saklayın ve alıcının ne aldığını açıklayın.",
+    "md": "Asıl dosyayı saklayın ve alıcının ne aldığını açıklayın.\n\n![Riftn ekran görüntüsü — Riftn’da NFT üretirken asıl dosyayı koruma](/media/creator-guides/screen-post-info.jpg)\n\nOluşturma onayını kontrol edip kayda erişimi başka bir hesapla sınayın.\n\n![Şema — Riftn’da NFT üretirken asıl dosyayı koruma](/media/creator-guides/how-to-mint-content-on-riftn-and-keep-control-of-the-original-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/how-to-mint-content-on-riftn-and-keep-control-of-the-original?hl=en)"
+  },
+  "/guides/why-nft-marketplaces-charge-fees-on-self-minted-work": {
+    "title": "Kendi NFT’nizi satarken neden ücret ödersiniz? | Riftn",
+    "h1": "Kendi NFT’nizi satarken neden ücret ödersiniz?",
+    "description": "Hiç satış olmadığında ve bir satış olduğunda maliyeti hesaplayın.",
+    "md": "Hiç satış olmadığında ve bir satış olduğunda maliyeti hesaplayın.\n\n![Riftn ekran görüntüsü — Kendi NFT’nizi satarken neden ücret ödersiniz?](/media/creator-guides/screen-ppv-transaction-hash.jpg)\n\nAğ ücretini, üretim bedelini ve pazar komisyonunu ayırın.\n\n![Şema — Kendi NFT’nizi satarken neden ücret ödersiniz?](/media/creator-guides/why-nft-marketplaces-charge-fees-on-self-minted-work-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/why-nft-marketplaces-charge-fees-on-self-minted-work?hl=en)"
+  },
+  "/guides/how-to-sell-a-livestream-and-mint-an-edition-of-the-replay": {
+    "title": "Canlı erişim satışı ve kaydın NFT olarak sunulması | Riftn",
+    "h1": "Canlı erişim satışı ve kaydın NFT olarak sunulması",
+    "description": "Asıl dosyayı saklayın ve alıcının ne aldığını açıklayın.",
+    "md": "Asıl dosyayı saklayın ve alıcının ne aldığını açıklayın.\n\n![Riftn ekran görüntüsü — Canlı erişim satışı ve kaydın NFT olarak sunulması](/media/creator-guides/screen-gated-pay-per-view.jpg)\n\nOluşturma onayını kontrol edip kayda erişimi başka bir hesapla sınayın.\n\n![Şema — Canlı erişim satışı ve kaydın NFT olarak sunulması](/media/creator-guides/how-to-sell-a-livestream-and-mint-an-edition-of-the-replay-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/how-to-sell-a-livestream-and-mint-an-edition-of-the-replay?hl=en)"
+  },
+  "/guides/nft-minting-costs-compared-with-percentage-of-sale-fees": {
+    "title": "NFT üretim ücreti mi satış komisyonu mu? | Riftn",
+    "h1": "NFT üretim ücreti mi satış komisyonu mu?",
+    "description": "Hiç satış olmadığında ve bir satış olduğunda maliyeti hesaplayın.",
+    "md": "Hiç satış olmadığında ve bir satış olduğunda maliyeti hesaplayın.\n\n![Riftn ekran görüntüsü — NFT üretim ücreti mi satış komisyonu mu?](/media/creator-guides/screen-post-info.jpg)\n\nAğ ücretini, üretim bedelini ve pazar komisyonunu ayırın.\n\n![Şema — NFT üretim ücreti mi satış komisyonu mu?](/media/creator-guides/nft-minting-costs-compared-with-percentage-of-sale-fees-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/nft-minting-costs-compared-with-percentage-of-sale-fees?hl=en)"
+  },
+  "/guides/how-a-dao-can-issue-nfts-and-gate-member-recordings": {
+    "title": "DAO kayıtlarını NFT sahiplerine açma | Riftn",
+    "h1": "DAO kayıtlarını NFT sahiplerine açma",
+    "description": "Aynı bağlantıyı üye, misafir ve eski üye olarak deneyin.",
+    "md": "Aynı bağlantıyı üye, misafir ve eski üye olarak deneyin.\n\n![Riftn ekran görüntüsü — DAO kayıtlarını NFT sahiplerine açma](/media/creator-guides/screen-gates.jpg)\n\nOda, yayın ve kayıt erişimini ayrı ayrı kontrol edin.\n\n![Şema — DAO kayıtlarını NFT sahiplerine açma](/media/creator-guides/how-a-dao-can-issue-nfts-and-gate-member-recordings-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/how-a-dao-can-issue-nfts-and-gate-member-recordings?hl=en)"
+  },
+  "/guides/minting-a-riftn-replay-and-rewarding-eligible-viewers": {
+    "title": "Riftn’da kayıt NFT’leri ve ödüller | Riftn",
+    "h1": "Riftn’da kayıt NFT’leri ve ödüller",
+    "description": "Asıl dosyayı saklayın ve alıcının ne aldığını açıklayın.",
+    "md": "Asıl dosyayı saklayın ve alıcının ne aldığını açıklayın.\n\n![Riftn ekran görüntüsü — Riftn’da kayıt NFT’leri ve ödüller](/media/creator-guides/screen-bounty-transaction-hash.jpg)\n\nOluşturma onayını kontrol edip kayda erişimi başka bir hesapla sınayın.\n\n![Şema — Riftn’da kayıt NFT’leri ve ödüller](/media/creator-guides/minting-a-riftn-replay-and-rewarding-eligible-viewers-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/minting-a-riftn-replay-and-rewarding-eligible-viewers?hl=en)"
+  },
+  "/guides/how-long-does-a-livestream-nft-take-to-mint-on-riftn": {
+    "title": "Riftn’da NFT üretimi ne kadar sürer? | Riftn",
+    "h1": "Riftn’da NFT üretimi ne kadar sürer?",
+    "description": "Asıl dosyayı saklayın ve alıcının ne aldığını açıklayın.",
+    "md": "Asıl dosyayı saklayın ve alıcının ne aldığını açıklayın.\n\n![Riftn ekran görüntüsü — Riftn’da NFT üretimi ne kadar sürer?](/media/creator-guides/screen-bounty-transaction-hash.jpg)\n\nOluşturma onayını kontrol edip kayda erişimi başka bir hesapla sınayın.\n\n![Şema — Riftn’da NFT üretimi ne kadar sürer?](/media/creator-guides/how-long-does-a-livestream-nft-take-to-mint-on-riftn-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/how-long-does-a-livestream-nft-take-to-mint-on-riftn?hl=en)"
+  },
+  "/guides/lens-vs-nostr-for-nft-editions-and-creator-tips": {
+    "title": "Lens ve Nostr’da NFT sürümleri ve bahşiş | Riftn",
+    "h1": "Lens ve Nostr’da NFT sürümleri ve bahşiş",
+    "description": "Asıl dosyayı saklayın ve alıcının ne aldığını açıklayın.",
+    "md": "Asıl dosyayı saklayın ve alıcının ne aldığını açıklayın.\n\n![Riftn ekran görüntüsü — Lens ve Nostr’da NFT sürümleri ve bahşiş](/media/creator-guides/screen-gated-transaction-hash.jpg)\n\nOluşturma onayını kontrol edip kayda erişimi başka bir hesapla sınayın.\n\n![Şema — Lens ve Nostr’da NFT sürümleri ve bahşiş](/media/creator-guides/lens-vs-nostr-for-nft-editions-and-creator-tips-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/lens-vs-nostr-for-nft-editions-and-creator-tips?hl=en)"
+  },
+  "/guides/riftn-vs-lens-for-dao-members-minting-gated-content": {
+    "title": "Riftn ve Lens’te DAO üyelerine özel erişim | Riftn",
+    "h1": "Riftn ve Lens’te DAO üyelerine özel erişim",
+    "description": "Aynı bağlantıyı üye, misafir ve eski üye olarak deneyin.",
+    "md": "Aynı bağlantıyı üye, misafir ve eski üye olarak deneyin.\n\n![Riftn ekran görüntüsü — Riftn ve Lens’te DAO üyelerine özel erişim](/media/creator-guides/screen-show-gated.jpg)\n\nOda, yayın ve kayıt erişimini ayrı ayrı kontrol edin.\n\n![Şema — Riftn ve Lens’te DAO üyelerine özel erişim](/media/creator-guides/riftn-vs-lens-for-dao-members-minting-gated-content-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/riftn-vs-lens-for-dao-members-minting-gated-content?hl=en)"
+  },
+  "/guides/farcaster-alternatives-for-minting-content-with-a-less-ranked-feed": {
+    "title": "NFT yayımlamak için Farcaster seçenekleri | Riftn",
+    "h1": "NFT yayımlamak için Farcaster seçenekleri",
+    "description": "Farklı saatlerde iki gönderi paylaşın.",
+    "md": "Farklı saatlerde iki gönderi paylaşın.\n\n![Riftn ekran görüntüsü — NFT yayımlamak için Farcaster seçenekleri](/media/creator-guides/screen-feed-settings.jpg)\n\nBaşka bir hesaptan sıralamayı kontrol edin ve özgün dosyayla yayın izinlerini saklayın.\n\n![Şema — NFT yayımlamak için Farcaster seçenekleri](/media/creator-guides/farcaster-alternatives-for-minting-content-with-a-less-ranked-feed-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/farcaster-alternatives-for-minting-content-with-a-less-ranked-feed?hl=en)"
+  },
+  "/guides/how-to-set-up-watch-to-earn-rewards-on-riftn": {
+    "title": "Riftn’da izleme ödüllerini ayarlama | Riftn",
+    "h1": "Riftn’da izleme ödüllerini ayarlama",
+    "description": "Riftn’da bahşişi izleyici verir, ödülü ise düzenleyen kişi finanse edebilir.",
+    "md": "Riftn’da bahşişi izleyici verir, ödülü ise düzenleyen kişi finanse edebilir.\n\n![Riftn ekran görüntüsü — Riftn’da izleme ödüllerini ayarlama](/media/creator-guides/screen-reward-panel.jpg)\n\nYayından önce bir üst sınır belirleyip hangi izlemelerin sayıldığını kontrol edin.\n\n![Şema — Riftn’da izleme ödüllerini ayarlama](/media/creator-guides/how-to-set-up-watch-to-earn-rewards-on-riftn-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/how-to-set-up-watch-to-earn-rewards-on-riftn?hl=en)"
+  },
+  "/guides/why-streaming-platforms-take-a-cut-of-creator-earnings": {
+    "title": "Yayın platformları neden komisyon alır? | Riftn",
+    "h1": "Yayın platformları neden komisyon alır?",
+    "description": "Aynı ödemeden komisyon, işlem ve çekim masraflarını düşün.",
+    "md": "Aynı ödemeden komisyon, işlem ve çekim masraflarını düşün.\n\n![Riftn ekran görüntüsü — Yayın platformları neden komisyon alır?](/media/creator-guides/screen-tips.jpg)\n\nNet tutarı kalacak müşterilerin sayısıyla çarpın.\n\n![Şema — Yayın platformları neden komisyon alır?](/media/creator-guides/why-streaming-platforms-take-a-cut-of-creator-earnings-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/why-streaming-platforms-take-a-cut-of-creator-earnings?hl=en)"
+  },
+  "/guides/how-to-reward-livestream-viewers-who-come-back-next-week": {
+    "title": "Geri dönen izleyicileri ödüllendirme | Riftn",
+    "h1": "Geri dönen izleyicileri ödüllendirme",
+    "description": "Hangi izlemelerin sayılacağını belirleyin ve sonraki yayında aynı hesapla tekrar deneyin.",
+    "md": "Hangi izlemelerin sayılacağını belirleyin ve sonraki yayında aynı hesapla tekrar deneyin.\n\n![Riftn ekran görüntüsü — Geri dönen izleyicileri ödüllendirme](/media/creator-guides/screen-claim3.jpg)\n\nÖdülleri dağıtmadan önce yinelenen kayıtları kontrol edin.\n\n![Şema — Geri dönen izleyicileri ödüllendirme](/media/creator-guides/how-to-reward-livestream-viewers-who-come-back-next-week-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/how-to-reward-livestream-viewers-who-come-back-next-week?hl=en)"
+  },
+  "/guides/can-a-dao-control-both-nft-minting-and-viewer-rewards": {
+    "title": "DAO içinde NFT ve ödülleri kim yönetir? | Riftn",
+    "h1": "DAO içinde NFT ve ödülleri kim yönetir?",
+    "description": "Asıl dosyayı saklayın ve alıcının ne aldığını açıklayın.",
+    "md": "Asıl dosyayı saklayın ve alıcının ne aldığını açıklayın.\n\n![Riftn ekran görüntüsü — DAO içinde NFT ve ödülleri kim yönetir?](/media/creator-guides/screen-passed.jpg)\n\nOluşturma onayını kontrol edip kayda erişimi başka bir hesapla sınayın.\n\n![Şema — DAO içinde NFT ve ödülleri kim yönetir?](/media/creator-guides/can-a-dao-control-both-nft-minting-and-viewer-rewards-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/can-a-dao-control-both-nft-minting-and-viewer-rewards?hl=en)"
+  },
+  "/guides/free-watch-to-earn-accounts-and-the-real-cost-of-a-campaign": {
+    "title": "Ücretsiz hesap ve kampanya bütçesi | Riftn",
+    "h1": "Ücretsiz hesap ve kampanya bütçesi",
+    "description": "Riftn’da bahşişi izleyici verir, ödülü ise düzenleyen kişi finanse edebilir.",
+    "md": "Riftn’da bahşişi izleyici verir, ödülü ise düzenleyen kişi finanse edebilir.\n\n![Riftn ekran görüntüsü — Ücretsiz hesap ve kampanya bütçesi](/media/creator-guides/screen-docs-token-overview.jpg)\n\nYayından önce bir üst sınır belirleyip hangi izlemelerin sayıldığını kontrol edin.\n\n![Şema — Ücretsiz hesap ve kampanya bütçesi](/media/creator-guides/free-watch-to-earn-accounts-and-the-real-cost-of-a-campaign-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/free-watch-to-earn-accounts-and-the-real-cost-of-a-campaign?hl=en)"
+  },
+  "/guides/open-source-livestream-tools-with-built-in-watch-rewards": {
+    "title": "Yerleşik ödüllü açık kaynak yayın yazılımı | Riftn",
+    "h1": "Yerleşik ödüllü açık kaynak yayın yazılımı",
+    "description": "Her kanalda kısa bir deneme yapın.",
+    "md": "Her kanalda kısa bir deneme yapın.\n\n![Riftn ekran görüntüsü — Yerleşik ödüllü açık kaynak yayın yazılımı](/media/creator-guides/screen-claim1.jpg)\n\nDuyuru öncesi bir izleyicinin telefonundan sesi, sohbeti ve katılım koşullarını kontrol edin.\n\n![Şema — Yerleşik ödüllü açık kaynak yayın yazılımı](/media/creator-guides/open-source-livestream-tools-with-built-in-watch-rewards-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/open-source-livestream-tools-with-built-in-watch-rewards?hl=en)"
+  },
+  "/guides/reward-community-work-without-paying-moderators-per-removal": {
+    "title": "Silme sayısına bağlamadan denetim emeğini ödüllendirme | Riftn",
+    "h1": "Silme sayısına bağlamadan denetim emeğini ödüllendirme",
+    "description": "Görevi ve ücreti baştan belirleyin.",
+    "md": "Görevi ve ücreti baştan belirleyin.\n\n![Riftn ekran görüntüsü — Silme sayısına bağlamadan denetim emeğini ödüllendirme](/media/creator-guides/screen-build.jpg)\n\nKaliteyi başka bir üyeye kontrol ettirin ve ödeme ölçütlerini yayımlayın.\n\n![Şema — Silme sayısına bağlamadan denetim emeğini ödüllendirme](/media/creator-guides/reward-community-work-without-paying-moderators-per-removal-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/reward-community-work-without-paying-moderators-per-removal?hl=en)"
+  },
+  "/guides/farcaster-vs-lens-for-a-watch-to-earn-application": {
+    "title": "Farcaster veya Lens üzerinde ödül uygulaması | Riftn",
+    "h1": "Farcaster veya Lens üzerinde ödül uygulaması",
+    "description": "Hangi izlemelerin sayılacağını belirleyin ve sonraki yayında aynı hesapla tekrar deneyin.",
+    "md": "Hangi izlemelerin sayılacağını belirleyin ve sonraki yayında aynı hesapla tekrar deneyin.\n\n![Riftn ekran görüntüsü — Farcaster veya Lens üzerinde ödül uygulaması](/media/creator-guides/screen-apps.jpg)\n\nÖdülleri dağıtmadan önce yinelenen kayıtları kontrol edin.\n\n![Şema — Farcaster veya Lens üzerinde ödül uygulaması](/media/creator-guides/farcaster-vs-lens-for-a-watch-to-earn-application-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/farcaster-vs-lens-for-a-watch-to-earn-application?hl=en)"
+  },
+  "/guides/riftn-vs-farcaster-for-livestream-viewer-rewards": {
+    "title": "Riftn ve Farcaster’da canlı yayın ödülleri | Riftn",
+    "h1": "Riftn ve Farcaster’da canlı yayın ödülleri",
+    "description": "Riftn’da bahşişi izleyici verir, ödülü ise düzenleyen kişi finanse edebilir.",
+    "md": "Riftn’da bahşişi izleyici verir, ödülü ise düzenleyen kişi finanse edebilir.\n\n![Riftn ekran görüntüsü — Riftn ve Farcaster’da canlı yayın ödülleri](/media/creator-guides/screen-claim2.jpg)\n\nYayından önce bir üst sınır belirleyip hangi izlemelerin sayıldığını kontrol edin.\n\n![Şema — Riftn ve Farcaster’da canlı yayın ödülleri](/media/creator-guides/riftn-vs-farcaster-for-livestream-viewer-rewards-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/riftn-vs-farcaster-for-livestream-viewer-rewards?hl=en)"
+  },
+  "/guides/bluesky-vs-nostr-for-token-incentives-and-resilient-communities": {
+    "title": "Bluesky ve Nostr’da teşvikler ve süreklilik | Riftn",
+    "h1": "Bluesky ve Nostr’da teşvikler ve süreklilik",
+    "description": "Takipçilerin hatırlatma almayı seçmesine izin verin.",
+    "md": "Takipçilerin hatırlatma almayı seçmesine izin verin.\n\n![Riftn ekran görüntüsü — Bluesky ve Nostr’da teşvikler ve süreklilik](/media/creator-guides/screen-stages.jpg)\n\nYalnızca izin verilen verileri aktarın ve sonraki etkinliğin bağlantısını başka bir hesapla deneyin.\n\n![Şema — Bluesky ve Nostr’da teşvikler ve süreklilik](/media/creator-guides/bluesky-vs-nostr-for-token-incentives-and-resilient-communities-figure.jpg)\n\n[İngilizce tam rehber](https://riftn.com/guides/bluesky-vs-nostr-for-token-incentives-and-resilient-communities?hl=en)"
   }
 }
