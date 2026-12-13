@@ -24,7 +24,7 @@ import { NotificationRequestCard } from '@/components/app/notifications/Notifica
 import { notificationHasRequestCard } from '@/lib/notification-request';
 import { useFollow } from '@/hooks/use-follow';
 import { useFollowStatus } from '@/hooks/use-follow-status';
-import { AtSign, Heart, Loader2, AlertTriangle, Zap, Star, ShoppingBag, PieChart, Scale, Siren, Award, ChevronDown, Sparkles, Filter as FilterIcon } from "lucide-react";
+import { Music, FileText, AtSign, Heart, Loader2, AlertTriangle, Zap, Star, ShoppingBag, PieChart, Scale, Siren, Award, ChevronDown, Sparkles, Filter as FilterIcon } from "lucide-react";
 import MessageSquareText from "@/components/ui/cut-icons/messages";
 import Users from "@/components/ui/cut-icons/communities";
 import Check from "@/components/ui/cut-icons/check";
@@ -108,6 +108,69 @@ import { profilePath } from '@/lib/profile-path';
 // ============================================================================
 // NotificationPostCards — fetches full NFT data and renders real feed cards
 // ============================================================================
+function LikedPostTile({ id, thumbnail, postType, viewer, onOpen }: {
+  id: number; thumbnail?: string; postType?: string; viewer?: string | null; onOpen: () => void;
+}) {
+  const audio = /audio|music|song/i.test(postType ?? '');
+  const Icon = audio ? Music : FileText;
+  const width = deviceWidth(44);
+  const path = thumbnail?.trim();
+  const direct = path && cdnImage(/^https?:\/\//i.test(path) ? path : DEHUB_CDN_BASE + path.replace(/^\/+/, ''), { width });
+  const [failed, setFailed] = useState<string[]>([]);
+  const primary = direct && !failed.includes(direct) ? direct : undefined;
+  const { data: cover } = useQuery({
+    queryKey: ['notification-post-thumbnail', viewer?.toLowerCase(), id],
+    enabled: !!viewer && audio && !primary,
+    queryFn: async () => {
+      const post = await getNFTInfo(String(id));
+      if ((post.is_locked || post.streamInfo?.isLockContent) && !post.isUnlocked && !post.isOwner) return null;
+      return buildFeedImageUrls(post.imageUrls, width, post.imageSizes)?.[0] ||
+        buildImageUrl(id, post.imageUrl || post.thumbnail_url, width) || null;
+    },
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+  const src = primary || cover;
+  return (
+    <Link to={`/app/post/${id}`} onClick={e => { e.stopPropagation(); onOpen(); }}
+      className="relative grid aspect-square w-10 min-w-0 place-items-center overflow-hidden rounded-lg bg-muted text-muted-foreground">
+      <span className="sr-only">{appI18n.t('stories.goToPost', { defaultValue: 'Go to post' })} {id}</span>
+      <Icon aria-hidden className="size-5" />
+      {src && !failed.includes(src) && (
+        <img src={src} alt="" className="absolute inset-0 size-full object-cover" onError={() => setFailed(prev => [...prev, src])} />
+      )}
+    </Link>
+  );
+}
+
+function GroupedLikeTiles({ rows, viewer, onOpen }: {
+  rows: DeHubNotification[]; viewer?: string | null; onOpen: () => void;
+}) {
+  const posts = new Map<number, { thumbnail?: string; postType?: string }>();
+  for (const row of rows) {
+    const listed = row.metadata?.likedPosts;
+    for (const id of likedPostTokenIds(row)) {
+      if (posts.has(id) || id <= 0) continue;
+      const entry = Array.isArray(listed) ? listed.find(p => Number(p?.tokenId) === id) : undefined;
+      const own = Number(row.tokenId) === id;
+      posts.set(id, {
+        thumbnail: entry?.thumbnail || (own ? row.tokenThumbnail : undefined),
+        postType: entry?.postType || (own ? row.postType : undefined),
+      });
+      if (posts.size === 5) break;
+    }
+    if (posts.size === 5) break;
+  }
+  if (!posts.size) return null;
+  return (
+    <div className="mt-2 flex gap-1.5">
+      {Array.from(posts, ([id, post]) => (
+        <LikedPostTile key={id} id={id} {...post} viewer={viewer} onOpen={onOpen} />
+      ))}
+    </div>
+  );
+}
+
 function NotificationPostCards({ tokenIds }: { tokenIds: number[] }) {
   const results = useQueries({
     queries: tokenIds.map((id) => ({
@@ -1843,6 +1906,10 @@ export const NotificationItem = memo(function NotificationItem({
             Reply / Like or Upvote. */}
         {bundle.bundleType !== 'same-actor' && notificationHasRequestCard(notification) && (
           <NotificationRequestCard notification={notification} onEngaged={markEngaged} />
+        )}
+
+        {!selecting && bundle.bundleType === 'same-actor' && notification.type === 'like' && (
+          <GroupedLikeTiles rows={bundle.allNotifications} viewer={walletAddress} onOpen={markEngaged} />
         )}
 
         {/* Post preview snippet — for replies/mentions show the comment text, otherwise the post title */}
