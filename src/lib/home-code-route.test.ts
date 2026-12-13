@@ -10,7 +10,7 @@ describe('pages that open without the Home feed code', () => {
   });
 
   it('lets the standalone app pages start without it', () => {
-    for (const path of ['/app/messages', '/messages', '/app/messages/', '/app/settings/privacy', '/app/wallet', '/tv', '/app/tv', '/build', '/explore', '/app/notifications']) {
+    for (const path of ['/app/messages', '/messages', '/app/messages/', '/app/settings/privacy', '/app/wallet', '/tv', '/app/tv', '/build', '/explore', '/app/notifications', '/arcade', '/events', '/app/communities', '/top-100']) {
       expect(opensWithoutHome(path), path).toBe(true);
     }
   });

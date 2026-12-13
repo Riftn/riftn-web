@@ -213,7 +213,9 @@ export default function BinaryMetalPage() {
   const tick = useCallback(() => {
     const a = audio.current;
     if (!a.ctx || !a.source) return;
-    setClock(a.offset + a.ctx.currentTime - a.startedAt);
+    // Keep the audio clock authoritative without redrawing every tab on high-refresh screens.
+    const now = a.offset + a.ctx.currentTime - a.startedAt;
+    setClock(previous => Math.abs(now - previous) >= 1 / 30 ? now : previous);
     frame.current = window.requestAnimationFrame(tick);
   }, []);
 

@@ -64,6 +64,7 @@ import { warmPostPage } from '@/lib/preload-post-page';
 // prefetch below, so a tap after that finds them in cache. Direct file
 // imports, not the barrel — the barrel would drag the other seven back in.
 import { HomeFeed } from '@/components/app/feeds/HomeFeed';
+import { useWelcomeFocus } from '@/hooks/use-welcome-focus';
 import { FeedBodySkeleton } from '@/components/app/PageSkeletons';
 import { closeCommentsSplit } from '@/lib/comments-split';
 import { FeedSearchBar } from '@/components/app/navigation/FeedSearchBar';
@@ -136,6 +137,7 @@ const feedRouteForTab = (tab: string): string => TAB_TO_FEED_ROUTE[tab] ?? '/app
 export default function HomePage() {
   const { t: _copy } = _useCopy();
   const pageActive = useContext(CachedPageActiveContext);
+  const welcomeFocused = useWelcomeFocus();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -1332,7 +1334,7 @@ export default function HomePage() {
         {shouldMountFeed('home') && (
           <div style={{ display: deferredTab === 'home' && !searchQuery ? 'block' : 'none' }}>
             <CachedPageActiveContext.Provider value={pageActive && deferredTab === 'home'}>
-            <MemoHomeFeed active={deferredTab === 'home'} shuffleKey={refreshKey} isRefreshing={isRefreshing} showFilters={showHomeFilters && deferredTab === 'home'} pinnedPostId={pinnedPostId} filtersPortalRef={isCollapsed && globalFeedNav?.filtersPortalElement ? globalFeedNav.filtersPortalElement : homeFiltersRef} chipsPortalRef={isCollapsed && globalFeedNav?.chipsPortalElement ? globalFeedNav.chipsPortalElement : homeChipsRef} />
+            {welcomeFocused && !pinnedPostId && activeTab === 'home' ? <FeedBodySkeleton /> : <MemoHomeFeed active={deferredTab === 'home'} shuffleKey={refreshKey} isRefreshing={isRefreshing} showFilters={showHomeFilters && deferredTab === 'home'} pinnedPostId={pinnedPostId} filtersPortalRef={isCollapsed && globalFeedNav?.filtersPortalElement ? globalFeedNav.filtersPortalElement : homeFiltersRef} chipsPortalRef={isCollapsed && globalFeedNav?.chipsPortalElement ? globalFeedNav.chipsPortalElement : homeChipsRef} />}
             </CachedPageActiveContext.Provider>
           </div>
         )}

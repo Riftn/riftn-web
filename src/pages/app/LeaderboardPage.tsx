@@ -11,7 +11,8 @@ import { BrandIcon } from '@/components/app/war/WarHudIcon';
 import { PageBody, PageEmpty, PageIsland, PageTabs, usePhonePill } from '@/components/app/page-kit/PageKit';
 import { AppState } from '@/components/app/AppState';
 import { useState, useMemo, useCallback, useRef, useLayoutEffect, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { useRouteVisible } from '@/hooks/use-route-visible';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { Loader2, ArrowUpRight, CreditCard, Heart, UserCheck, ArrowDown, ArrowUp } from "lucide-react";
@@ -213,8 +214,7 @@ export default function LeaderboardPage() {
   // This page lives in PersistentPageCache (never unmounts), so
   // refetchOnMount only ever fires once — the route gate below is the only
   // automatic refresh path after the first visit.
-  const { pathname } = useLocation();
-  const isLeaderboardRouteActive = pathname === '/app/leaderboard';
+  const isLeaderboardRouteActive = useRouteVisible('leaderboard');
 
   // The key is shared with the sidebar widget and the home-feed carousel, so
   // whichever surface fetched first feeds the others.

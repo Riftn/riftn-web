@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useDeferredValue, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SEOHead } from '@/components/SEOHead';
@@ -59,7 +59,10 @@ export default function ComparePage() {
   const featureName = (feature: ComparisonFeature) => t(`comparison.f.${feature.id}`, { defaultValue: feature.name });
   const categoryName = (category: string) => t(`comparison.c.${categoryKey(category)}`, { defaultValue: category });
   const [params, setParams] = useSearchParams();
-  const query = params.get('q') ?? '';
+  const search = params.get('q') ?? '';
+  const query = useDeferredValue(search);
+  const matrix = useRef<HTMLDivElement>(null);
+  const [page, setPage] = useState(0);
   const view: View = params.get('view') === 'social' || params.get('view') === 'lacks' ? params.get('view') as View : 'all';
   const [open, setOpen] = useState<ComparisonFeature | null>(null);
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
@@ -80,6 +83,24 @@ export default function ComparePage() {
     const rows = filtered.filter(f => f.category === category);
     return { category, rows, totals: featureTotals(rows) };
   }).filter(g => g.rows.length), [filtered]);
+  // Paginate the rendered cells only. Totals and search always cover the full comparison.
+  const pageSize = 24;
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const current = Math.min(page, pageCount - 1);
+  const first = current * pageSize;
+  const visibleGroups = useMemo(() => {
+    let offset = 0;
+    return groups.flatMap(group => {
+      const start = offset;
+      offset += group.rows.length;
+      if (offset <= first || start >= first + pageSize) return [];
+      return [{ ...group, visible: group.rows.slice(Math.max(0, first - start), first + pageSize - start) }];
+    });
+  }, [groups, first]);
+  const changePage = (next: number) => {
+    setPage(next);
+    if (matrix.current) matrix.current.scrollTop = 0;
+  };
   const allCollapsed = groups.length > 0 && groups.every(g => collapsed.has(g.category));
   const toggleGroup = (category: string) => setCollapsed(prev => {
     const next = new Set(prev);
@@ -100,16 +121,19 @@ export default function ComparePage() {
     unknown: copy('markUnknown', 'Not found in their docs'),
   };
   const setQuery = (value: string) => {
+    changePage(0);
     const next = new URLSearchParams(params);
     if (value) next.set('q', value); else next.delete('q');
     setParams(next, { replace: true });
   };
   const setView = (value: View) => {
+    changePage(0);
     const next = new URLSearchParams(params);
     if (value === 'all') next.delete('view'); else next.set('view', value);
     setParams(next, { replace: true });
   };
   const resetFilters = () => {
+    changePage(0);
     const next = new URLSearchParams(params);
     next.delete('q');
     next.delete('view');
@@ -130,7 +154,7 @@ export default function ComparePage() {
         image="https://riftn.com/og/compare.jpg"
       />
       <PageIsland title={copy('title', 'Compare Riftn')} icon="glossary" back backFallback="/">
-        <input type="search" aria-label={copy('search', 'Search features')} placeholder={copy('search', 'Search features')} value={query} onChange={event => setQuery(event.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-white/30 focus:outline-none" />
+        <input type="search" aria-label={copy('search', 'Search features')} placeholder={copy('search', 'Search features')} value={search} onChange={event => setQuery(event.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:border-white/30 focus:outline-none" />
       </PageIsland>
       <PageBody>
         <PageSection>
@@ -167,7 +191,13 @@ export default function ComparePage() {
         {filtered.length === 0 ? (
           <PageEmpty icon="search" title={copy('empty', 'No matching features')} body={copy('emptyBody', 'Try another word.')} action={<KitButton onClick={resetFilters}>{copy('reset', 'Clear search')}</KitButton>} />
         ) : (
-          <div data-compare-matrix data-kit-flat-skip className="relative max-h-[calc(100dvh-9.5rem)] overflow-auto overscroll-x-contain rounded-xl border border-white/10 bg-zinc-950 lg:max-h-[calc(100dvh-7rem)]">
+          <>
+          {pageCount > 1 && <div className="flex items-center justify-between gap-2 py-2 text-sm">
+            <button type="button" className="min-h-11 px-3 disabled:opacity-40" disabled={!current} onClick={() => changePage(current - 1)}>{t('common.previous', 'Previous')}</button>
+            <span aria-live="polite" className="tabular-nums">{first + 1}–{Math.min(first + pageSize, filtered.length)} / {filtered.length}</span>
+            <button type="button" className="min-h-11 px-3 disabled:opacity-40" disabled={current + 1 >= pageCount} onClick={() => changePage(current + 1)}>{t('common.next', 'Next')}</button>
+          </div>}
+          <div ref={matrix} data-compare-matrix data-kit-flat-skip className="relative max-h-[calc(100dvh-9.5rem)] overflow-auto overscroll-x-contain rounded-xl border border-white/10 bg-zinc-950 lg:max-h-[calc(100dvh-7rem)]">
             <table className="w-max min-w-full border-separate border-spacing-0 text-sm">
               <thead>
                 <tr>
@@ -196,7 +226,7 @@ export default function ComparePage() {
                 </tr>
               </thead>
               <tbody>
-                {groups.map(group => (
+                {visibleGroups.map(group => (
                   <Fragment key={group.category}>
                     <tr>
                       <th scope="rowgroup" className="sticky left-0 z-10 border-b border-r border-white/10 bg-zinc-900 p-0 text-left">
@@ -212,7 +242,7 @@ export default function ComparePage() {
                         </td>
                       ))}
                     </tr>
-                    {!collapsed.has(group.category) && group.rows.map(feature => (
+                    {!collapsed.has(group.category) && group.visible.map(feature => (
                       <tr key={feature.id} className="group">
                         <th scope="row" className="sticky left-0 z-10 border-b border-r border-white/10 bg-zinc-950 p-0 text-left font-normal group-hover:bg-zinc-900">
                           <button type="button" onClick={() => setOpen(feature)} className="block w-full px-3 py-2 text-left text-[12.5px] leading-snug text-white sm:text-[13px]">
@@ -237,6 +267,7 @@ export default function ComparePage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
 
         <PageSection className="mt-3">

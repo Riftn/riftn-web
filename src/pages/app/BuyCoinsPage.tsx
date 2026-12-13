@@ -3,6 +3,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { DhbCoin } from '@/components/app/DhbAmount';
+import { useSurfaceVisible } from '@/hooks/use-route-visible';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CreditCard, Loader2, AlertCircle, Zap, CheckCircle2, XCircle, TrendingUp, Activity, Package } from "lucide-react";
@@ -160,7 +161,8 @@ function BuyCoinsCheckout() {
 
   // This page never unmounts (PersistentPageCache) — only poll supply/price
   // while it's the active route.
-  const isBuyRouteActive = isBuyRoute(useLocation().pathname);
+  const { pathname } = useLocation();
+  const isBuyRouteActive = useSurfaceVisible() && isBuyRoute(pathname);
 
   // Pre-fetch token supply so we can validate before checkout (prevents 406).
   // Scoped to the selected chain — the gateway holds a separate float on each.
