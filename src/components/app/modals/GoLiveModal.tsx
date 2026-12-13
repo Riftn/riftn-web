@@ -118,6 +118,8 @@ interface GoLiveModalProps {
    * of the button that opened it.
    */
   initialTitle?: string;
+  initialCover?: File | null;
+  gameDrawer?: boolean;
   initialCategories?: string[];
   /**
    * Opened over a game that keeps playing underneath. The sheet is non-modal,
@@ -229,7 +231,7 @@ function formatGb(bytes: number): string {
   return `${Math.max(1, Math.round(bytes / (1024 * 1024)))} MB`;
 }
 
-export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, initialTitle, initialCategories, gameDock = false }: GoLiveModalProps) {
+export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, initialTitle, initialCover, initialCategories, gameDock = false, gameDrawer = false }: GoLiveModalProps) {
   const { t } = useTranslation();
   const { walletAddress } = useAuth();
   const navigate = useNavigate();
@@ -507,10 +509,11 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
   const initialCategoryKey = initialCategories?.join('|||') ?? '';
   useEffect(() => {
     if (!isOpen || initialStream || step !== 'setup') return;
+    if (gameDrawer) chooseCover(initialCover ?? null);
     if (initialTitle) setTitle(initialTitle);
     if (initialCategoryKey) setSelectedCategory(initialCategoryKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, initialTitle, initialCategoryKey, initialStream]);
+  }, [isOpen, initialTitle, initialCategoryKey, initialStream, initialCover, gameDrawer]);
 
   // Only a live broadcast can be tucked away; every other step is the sheet.
   useEffect(() => {
@@ -1282,10 +1285,11 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
         aria-hidden={docked || undefined}
         // On a computer the broadcast takes a wide window of its own (picture
         // plus the chat / boards column) instead of the feed column.
-        column={!desktopBroadcast}
+        column={!desktopBroadcast && !gameDrawer}
         glass
         className={cn(
-          desktopBroadcast && 'md:inset-x-0 md:mx-auto md:w-[min(1120px,calc(100vw-3rem))]',
+          gameDrawer && 'md:inset-x-0 md:mx-auto md:w-[min(640px,calc(100vw-3rem))]',
+          !gameDrawer && desktopBroadcast && 'md:inset-x-0 md:mx-auto md:w-[min(1120px,calc(100vw-3rem))]',
           // Broadcasting from a phone takes the whole device. The sheet's own
           // chrome — height cap, padding, title bar — is what turned a portrait
           // camera into a wide strip with two thirds of the screen given over

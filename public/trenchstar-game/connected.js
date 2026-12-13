@@ -26,12 +26,13 @@ export function mountConnected(T){
   function notice(text){$('#tsToast').textContent=text;$('#tsToast').style.display='block';clearTimeout(notice.timer);notice.timer=setTimeout(()=>$('#tsToast').style.display='none',5000);}
   function status(text,error=false){const s=$('#tsStatus');if(s){s.textContent=text;s.classList.toggle('tsError',error);}}
   async function run(button,fn){if(button?.disabled)return;if(button)button.disabled=true;try{await fn();}catch(e){if($('#tsBody')?.innerHTML===loading)$('#tsBody').innerHTML='<p>Could not open this panel. Close it and try again after signing in.</p>';status(e.message,true);notice(e.message);}finally{if(button)button.disabled=false;}}
-  document.body.insertAdjacentHTML('beforeend',`<nav id="tsNav" aria-label="Chartopia"><button data-tab="focus" aria-pressed="false">Focus desk</button><button data-tab="desks">My desks</button><button data-tab="room">Room</button><button data-tab="paper">Compete</button><button data-tab="alerts">Alerts</button></nav><div id="tsRoomPill"></div><main id="tsFocus" class="ts"><div id="tsFocusHead"><div><span id="tsMarketName"></span><span id="tsFreshness">Connecting</span><div id="tsPrice">—</div></div><div class="tsRow"><button id="tsFavorite" aria-label="Toggle favourite market">Favourite</button><button id="tsPractice">Practice trade</button></div></div><div id="tsMarkets" aria-label="Favourite markets"></div><div class="tsRow"><label>Market<select id="tsSymbol">${symbols.map(s=>`<option>${s}</option>`).join('')}</select></label><div id="tsTimeframes">${['1m','5m','15m','1h','4h','1d'].map(t=>`<button data-tf="${t}">${t}</button>`).join('')}</div></div><canvas id="tsChart" aria-label="Live candlestick chart"></canvas><small>Swipe the chart to move between favourite markets. Practice trades use virtual funds.</small></main><div id="tsDialog" class="ts"><section class="tsPanel" role="dialog" aria-modal="true" aria-labelledby="tsTitle" tabindex="-1"><div class="tsHead"><div><span class="tsKicker" id="tsKicker"></span><h2 id="tsTitle"></h2></div><button id="tsClose" aria-label="Close panel">Close</button></div><div id="tsBody"></div><div id="tsStatus" class="tsStatus" role="status" aria-live="polite"></div></section></div><div id="tsToast" role="status" aria-live="polite"></div>`);
+  const frames=T.TIMEFRAMES.filter(t=>!['auto','10s'].includes(t.id));
+  document.body.insertAdjacentHTML('beforeend',`<nav id="tsNav" aria-label="Chartopia"><button data-tab="focus" aria-pressed="false">Focus desk</button><button data-tab="desks">My desks</button><button data-tab="room">Room</button><button data-tab="paper">Compete</button><button data-tab="alerts">Alerts</button></nav><div id="tsRoomPill"></div><main id="tsFocus" class="ts"><div id="tsFocusHead"><div><span id="tsMarketName"></span><span id="tsFreshness">Connecting</span><div id="tsPrice">—</div></div><div class="tsRow"><button id="tsFavorite" aria-label="Toggle favourite market">Favourite</button><button id="tsPractice">Practice trade</button></div></div><div id="tsMarkets" aria-label="Favourite markets"></div><div class="tsRow"><label>Market<select id="tsSymbol">${symbols.map(s=>`<option>${s}</option>`).join('')}</select></label><div id="tsTimeframes">${frames.map(t=>`<button data-tf="${t.id}">${t.label}</button>`).join('')}</div></div><canvas id="tsChart" aria-label="Live candlestick chart"></canvas><small>Swipe the chart to move between favourite markets. Practice trades use virtual funds.</small></main><div id="tsDialog" class="ts"><section class="tsPanel" role="dialog" aria-modal="true" aria-labelledby="tsTitle" tabindex="-1"><div class="tsHead"><div><span class="tsKicker" id="tsKicker"></span><h2 id="tsTitle"></h2></div><button id="tsClose" aria-label="Close panel">Close</button></div><div id="tsBody"></div><div id="tsStatus" class="tsStatus" role="status" aria-live="polite"></div></section></div><div id="tsToast" role="status" aria-live="polite"></div>`);
   function close(){dialogKind='';$('#tsDialog').classList.remove('open');previousFocus?.focus();}
   $('#tsClose').onclick=close;$('#tsDialog').onclick=e=>{if(e.target.id==='tsDialog')close();};
   /* Zoom the Focus desk chart to change its timeframe: pinch (or scroll) out for longer candles, in for shorter. */
-  {const ZT=['1m','5m','15m','1h','4h','1d'],c=$('#tsChart');let acc=0,lastW=0,lock=0,pin=null;
-  const step=d=>{const i=ZT.indexOf(tf),j=Math.max(0,Math.min(ZT.length-1,(i<0?ZT.indexOf('1h'):i)+d));if(ZT[j]===tf)return;tf=ZT[j];choose(selected);notice(selected+' · '+tf+' candles');};
+  {const ZT=frames.map(t=>t.id),c=$('#tsChart');let acc=0,lastW=0,lock=0,pin=null;
+  const step=d=>{const i=ZT.indexOf(tf),j=Math.max(0,Math.min(ZT.length-1,(i<0?ZT.indexOf('1h'):i)+d));if(ZT[j]===tf)return;tf=ZT[j];choose(selected);notice(selected+' · '+T.TF_BY_ID[tf].label+(T.TF_BY_ID[tf].limit?' history':' candles'));};
   c.addEventListener('wheel',e=>{e.preventDefault();const now=performance.now();if(now-lastW>600)acc=0;lastW=now;if(now<lock)return;let d=e.deltaY;if(e.deltaMode===1)d*=16;else if(e.deltaMode===2)d*=c.clientHeight||600;acc+=Math.max(-240,Math.min(240,d));if(Math.abs(acc)<(e.ctrlKey?30:45))return;step(acc>0?1:-1);acc=0;lock=now+300;},{passive:false});
   const spread=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)||1;
   c.addEventListener('touchstart',e=>{if(e.touches.length===2){pin=spread(e.touches);swipeX=null;}},{passive:true});
@@ -49,6 +50,7 @@ export function mountConnected(T){
   function choose(s){selected=s;$('#tsSymbol').value=s;chartScreen=null;paintMarkets();const screen=T.screens.find(x=>x.market?.sym===s&&x.kind==='tpl');if(screen){T.setScreenTf(screen,tf);if(!focusView)T.focusOn(screen);}write('favorites',favorites);}
   function paintMarkets(){$('#tsMarketName').textContent=selected+' / USDT';$('#tsMarkets').innerHTML=favorites.map(s=>{const e=String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));return `<button data-symbol="${e}" class="${s===selected?'selected':''}">${e}</button>`;}).join('');$('#tsFavorite').textContent=favorites.includes(selected)?'Unfavourite':'Favourite';$('#tsFavorite').setAttribute('aria-pressed',String(favorites.includes(selected)));$('#tsTimeframes').querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b.dataset.tf===tf));}
   function setFocus(on){focusView=on;document.body.classList.toggle('ts-focused',on);$('#tsNav [data-tab=focus]').textContent=on?'Trading floor':'Focus desk';$('#tsNav [data-tab=focus]').setAttribute('aria-pressed',String(on));write('view',on?'focus':'floor');if(on){T.exitWalk();T.setGuide(true);$('#charSel')?.classList.remove('on');choose(selected);}else{T.release();paintMarkets();}}
+  $('#roomBack').addEventListener('click',()=>{if(focusView)setFocus(false);});
   $('#tsMarkets').onclick=e=>{if(e.target.dataset.symbol)choose(e.target.dataset.symbol);};$('#tsSymbol').onchange=e=>choose(e.target.value);
   $('#tsFavorite').onclick=()=>{favorites=favorites.includes(selected)?favorites.filter(s=>s!==selected):[...favorites,selected];write('favorites',favorites);paintMarkets();};
   $('#tsTimeframes').onclick=e=>{if(!e.target.dataset.tf)return;tf=e.target.dataset.tf;choose(selected);};$('#tsPractice').onclick=()=>openPaper();
@@ -121,7 +123,39 @@ export function mountConnected(T){
   }
   async function leaveVoice(){clearInterval(voiceTimer);mic?.stop();mic?.close();mic=null;const v=voice;voice=null;if(v)await v.leave();}
   document.addEventListener('visibilitychange',()=>{if(document.hidden)leaveVoice();});window.addEventListener('pagehide',()=>{leaveVoice();clearInterval(roomTimer);});
-  $('#tsNav').onclick=e=>{const tab=e.target.dataset.tab;if(tab==='focus'){close();setFocus(!focusView);}else if(tab==='desks')openDesks();else if(tab==='alerts')openAlerts();else if(tab==='paper')openPaper();else if(tab==='room')openRoom();};
+  const dock=$('#tsNav'),tools=$('#btnRow');
+  const more=document.createElement('button');
+  more.id='dockMore';
+  more.setAttribute('aria-controls','btnRow');
+  more.setAttribute('aria-expanded','false');
+  more.innerHTML='<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M14 17.5h7m-3.5-3.5v7"/></svg>More';
+  for(const id of ['desks','room','alerts']){
+    const item=dock.querySelector('[data-tab='+id+']');
+    item.classList.add('btn');
+    tools.prepend(item);
+  }
+  dock.append($('#btnChar'),$('#btnSearch'),more);
+  tools.setAttribute('role','group');
+  tools.setAttribute('aria-label','Room tools');
+  document.body.append(tools);
+  function toggleTools(open){
+    tools.classList.toggle('expanded',open);
+    more.setAttribute('aria-expanded',String(open));
+  }
+  more.onclick=()=>toggleTools(!tools.classList.contains('expanded'));
+  document.addEventListener('pointerdown',e=>{
+    if(!tools.contains(e.target)&&!more.contains(e.target))toggleTools(false);
+  },true);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&tools.classList.contains('expanded')){
+      e.stopImmediatePropagation();toggleTools(false);more.focus();
+    }
+  },true);
+  dock.onclick=tools.onclick=e=>{
+    const button=e.target.closest('button');
+    if(!button||button===more)return;
+    toggleTools(false);
+    const tab=button.dataset.tab;if(tab==='focus'){close();setFocus(!focusView);}else if(tab==='desks')openDesks();else if(tab==='alerts')openAlerts();else if(tab==='paper')openPaper();else if(tab==='room')openRoom();};
   $('#tsRoomPill').onclick=()=>openRoom();
   /* The arena is the arrival experience on every device. A saved desk, a
      notification symbol, a deep-link parameter, or a narrow viewport must not

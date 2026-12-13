@@ -1038,7 +1038,7 @@
   /* focus ring for keyboard users, in the same light */
   .holo :focus-visible,.btn:focus-visible{outline:1px solid rgb(var(--holo));outline-offset:2px}
 </style>
-<link rel="stylesheet" href="connected.css">
+<link rel="stylesheet" href="connected.css?v=20261213-atelier">
 <link rel="stylesheet" href="wallets.css">
 <!-- Where the character library loads from. Blank = these folders,
      which is how it runs locally and offline. Point it at the bucket's public
@@ -1117,6 +1117,10 @@
   <div id="fpEsc"><span id="fpFlick">&larr; &rarr; &uarr; &darr; NEXT SCREEN &middot; &darr; EXITS<br></span><span id="fpRel">ESC / SCROLL TO RELEASE</span></div>
 </div>
 
+<div id="screenActions">
+  <button id="roomBack" type="button">&#8592; Back to room</button>
+    <button class="btn" id="btnChartControls" hidden aria-expanded="false" aria-controls="focusPanel">Chart controls</button>
+</div>
 <div id="tfBar" aria-label="Candle timeframe"><div id="tfBarTip">PINCH OR SCROLL TO ZOOM TIME</div><div id="tfBarRow" role="group"></div></div>
 <div id="tfPop" aria-live="polite"></div>
 <div id="prev">
@@ -1339,7 +1343,7 @@
     <!-- Only ever shown inside a frame: standalone this app has nothing to
          return to, and a dead button is worse than no button. -->
     <button class="btn" id="btnExit" style="display:none">✕ EXIT</button>
-    <button class="btn" id="btnChartControls" hidden aria-expanded="false" aria-controls="focusPanel">Chart controls</button>
+
     <button class="btn" id="btnAdd">+ SCREEN</button>
     <button class="btn" id="btnAlerts">⚡ ALERTS</button>
     <button class="btn" id="btnMove" style="display:none">↔ MOVE</button>
@@ -1672,6 +1676,12 @@ const TIMEFRAMES=[
   {id:'1h',  label:'1h',  ms:3600000,  iv:'1h'},
   {id:'4h',  label:'4h',  ms:14400000, iv:'4h'},
   {id:'1d',  label:'1D',  ms:86400000, iv:'1d'},
+  {id:'1w',label:'1W',ms:3600000,iv:'1h',limit:169,days:7},
+  {id:'1M',label:'1M',ms:14400000,iv:'4h',limit:187,months:1},
+  {id:'1y',label:'1Y',ms:86400000,iv:'1d',limit:367,months:12},
+  {id:'2y',label:'2Y',ms:86400000,iv:'1d',limit:732,months:24},
+  {id:'5y',label:'5Y',ms:604800000,iv:'1w',limit:263,months:60},
+  {id:'all',label:'All time',ms:2678400000,iv:'1M',limit:1000},
 ];
 const TF_BY_ID={};TIMEFRAMES.forEach(t=>{TF_BY_ID[t.id]=t;});
 const TF_ORDER=TIMEFRAMES.map(t=>t.id);
@@ -1700,7 +1710,7 @@ function tfFetch(m,tf){
   if(e.fails&&age<30000)return e;                 /* back off after a refusal */
   e.loading=true;tfInFlight++;
   const host=REST[0];
-  fget(host+'/api/v3/klines?symbol='+m.sym+'USDT&interval='+tf.iv+'&limit=200')
+  fget(host+'/api/v3/klines?symbol='+m.sym+'USDT&interval='+tf.iv+'&limit='+(tf.limit||200))
     .then(k=>{
       e.rows=k.map(x=>({t:x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]}));
       e.at=Date.now();e.fails=0;
@@ -1755,18 +1765,28 @@ function tfFetchGT(m,tf){
   if(!e){e={rows:null,at:0,loading:false,fails:0,dead:false,sim:false};TF_CACHE.set(key,e);}
   if(e.loading||e.dead)return e;
   const age=Date.now()-e.at;
-  if(e.rows&&age<tfRefreshMs(tf.ms))return e;
+  if(e.rows&&!e.older&&age<tfRefreshMs(tf.ms))return e;
   if(e.fails&&age<30000)return e;
   if(Date.now()-gtLastCall<2000)return e;         /* wait our turn at the gate */
-  const [unit,agg]=GT_TF[tf.id];
+  const [unit,agg]=GT_TF[tf.id]||GT_TF[tf.iv]||GT_TF['1d'];
+  const cursor=e.older||0;
   gtLastCall=Date.now();e.loading=true;
   fget('https://api.geckoterminal.com/api/v2/networks/'+GT_NET[m.chain]+'/pools/'+
-    m.pairAddr+'/ohlcv/'+unit+'?aggregate='+agg+'&limit=200',12000)
+    m.pairAddr+'/ohlcv/'+unit+'?aggregate='+agg+'&limit='+(tf.limit?1000:200)+(cursor?'&before_timestamp='+cursor:''),12000)
     .then(j=>{
       const rows=j&&j.data&&j.data.attributes&&j.data.attributes.ohlcv_list;
-      if(!rows||!rows.length)throw 0;
+      if(!rows?.length){
+        if(cursor){e.older=0;e.complete=true;return;}
+        throw 0;
+      }
       /* newest first from the API, and the chart reads left to right */
-      e.rows=rows.slice().reverse().map(x=>({t:x[0]*1000,o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]}));
+      const page=rows.slice().reverse().map(x=>({t:x[0]*1000,o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]}));
+      const previous=e.rows||[];
+      if(cursor)e.rows=page.filter(r=>r.t<cursor*1000).concat(previous);
+      else e.rows=previous.filter(r=>r.t<page[0].t).concat(page);
+      const oldest=e.rows[0].t;
+      if(page.length<1000||cursor&&oldest>=cursor*1000)e.complete=true;
+      e.older=tf.limit&&!e.complete&&oldest>rangeStart(tf,Date.now())?oldest/1000:0;
       e.at=Date.now();e.fails=0;e.sim=false;
     })
     .catch(()=>{e.at=Date.now();if(++e.fails>=3)e.dead=true;})
@@ -1786,10 +1806,11 @@ function tfSource(m,tf){
     if(had&&had.sim)TF_CACHE.delete(key);
     return tfFetch(m,tf);
   }
-  if(m.source==='DEX'&&m.pairAddr&&GT_NET[m.chain]&&GT_TF[tf.id]){
+  if(m.source==='DEX'&&m.pairAddr&&GT_NET[m.chain]&&(GT_TF[tf.id]||tf.limit)){
     const e=tfFetchGT(m,tf);
-    if(e.rows)return e;                            /* synth holds the screen meanwhile */
+    if(e.rows||tf.limit)return e;                  /* synth holds the screen meanwhile */
   }
+  if(tf.limit)return {dead:true};
   return tfSynth(m,tf);
 }
 
@@ -5011,6 +5032,41 @@ function samplesToCandles(m,ms){
    on BTC, ten minutes of seconds is 0.028% of range and draws as a flat line
    with a cliff in it; two hours of minutes is 0.139% and draws as a chart.
    Anything the viewer has picked overrides all of that. */
+// Choose the calendar window before reducing to screen resolution.
+function rangeStart(tf,now){
+  if(tf.days)return now-tf.days*86400000;
+  if(!tf.months)return 0;
+  const d=new Date(now),day=d.getUTCDate();
+  d.setUTCMonth(d.getUTCMonth()-tf.months,1);
+  const end=new Date(d);
+  end.setUTCMonth(end.getUTCMonth()+1,0);
+  d.setUTCDate(Math.min(day,end.getUTCDate()));
+  return +d;
+}
+function rangeBook(rows,tf,px,N,dex){
+  const now=Date.now(),start=rangeStart(tf,now);
+  const width=dex&&tf.ms>86400000?86400000:tf.ms;
+  const first=rows.findIndex(row=>row.t+width>start);
+  const src=first<0?[]:rows.slice(first);
+  if(!src.length)return {view:[],label:tf.label,pending:'NO HISTORY'};
+  const last=src.at(-1);
+  const boundary=tf.iv==='1M'&&!dex
+    ?Date.UTC(new Date(now).getUTCFullYear(),new Date(now).getUTCMonth(),1)
+    :Math.floor((now+(width===604800000?259200000:0))/width)*width-(width===604800000?259200000:0);
+  if(px>0){
+    if(last.t<boundary)src.push({t:boundary,o:last.c,h:Math.max(last.c,px),l:Math.min(last.c,px),c:px,v:0});
+    else src[src.length-1]={...last,h:Math.max(last.h,px),l:Math.min(last.l,px),c:px};
+  }
+  const view=[],count=Math.min(N,src.length);
+  for(let i=0;i<src.length;i++){
+    const a=src[i],j=Math.floor(i*count/src.length),b=view[j];
+    if(!b)view.push({...a});
+    else{b.h=Math.max(b.h,a.h);b.l=Math.min(b.l,a.l);b.c=a.c;b.v+=a.v;}
+  }
+  const since=new Date(src[0].t).toISOString().slice(0,10);
+  const partial=src[0].t>start+width;
+  return {view,label:tf.label+(partial?' · '+since:''),auto:false};
+}
 function resolveBook(s,m,big,N){
   const tf=TF_BY_ID[s.tf||'auto']||TF_BY_ID.auto;
   const slow=m.slow&&m.slow.length>20?m.slow:null;
@@ -5030,6 +5086,10 @@ function resolveBook(s,m,big,N){
       return {view:tfView(src,SLOW_CANDLE_MS,m.price,N),label:'1m',auto:false};
     }
     const e=tfSource(m,tf);
+    if(tf.limit){
+      if(e?.rows?.length)return rangeBook(e.rows,tf,m.price,N,m.source==='DEX');
+      return {view:[],label:tf.label,auto:false,pending:e?.dead||e?.fails?'HISTORY UNAVAILABLE':'LOADING HISTORY...'};
+    }
     if(e&&e.rows&&e.rows.length>3)
       return {view:tfView(e.rows,tf.ms,m.price,N),
         label:tf.label+(e.sim?' SIM':''),auto:false};
@@ -5100,8 +5160,10 @@ function paintCandles(s){
   ctx.fillStyle=m.dir>=0?UP:DOWN;ctx.textAlign='right';
   ctx.fillText(fmtPrice(m.price),w-10,hf+8);
   ctx.font='700 '+Math.round(hf*0.62)+'px "JetBrains Mono"';
-  ctx.fillStyle=m.pct24>=0?UP:DOWN;
-  ctx.fillText(fmtPct(m.pct24),w-10,hf+8+Math.round(hf*0.72));
+  const opening=TF_BY_ID[s.tf]?.limit&&bk.view[0]?.o;
+  const change=opening?(m.price/opening-1)*100:m.pct24;
+  ctx.fillStyle=change>=0?UP:DOWN;
+  ctx.fillText(fmtPct(change),w-10,hf+8+Math.round(hf*0.72));
   ctx.textAlign='left';
   const cy=hf+8+Math.round(hf*0.62);
   const srcW=chip(ctx,10,cy,m.source,m.source==='SIM'?AMBER:CYAN);
@@ -5112,7 +5174,7 @@ function paintCandles(s){
   chip(ctx,10+srcW+6,cy,bk.label,bk.auto?DIM:'#a78bfa');
 
   const view=bk.view;
-  if(view.length<4){ctx.fillStyle=DIM;ctx.font='600 12px "JetBrains Mono"';ctx.fillText(bk.pending||'SYNCING…',10,h/2);scanlines(ctx,w,h);return;}
+  if(!view.length||(view.length<4&&!TF_BY_ID[s.tf]?.limit)){ctx.fillStyle=DIM;ctx.font='600 12px "JetBrains Mono"';ctx.fillText(bk.pending||'SYNCING…',10,h/2);scanlines(ctx,w,h);return;}
   let lo=Infinity,hi=-Infinity,vmax=0;
   for(const k of view){lo=Math.min(lo,k.l);hi=Math.max(hi,k.h);vmax=Math.max(vmax,k.v);}
   /* FLOOR THE SCALE. Pure autoscale means the y-axis is always exactly as
@@ -7974,7 +8036,7 @@ function release(){
   $('#btnChartControls').hidden=true;
   $('#btnChartControls').setAttribute('aria-expanded','false');
   /* in walk mode the chase camera takes straight over — no fly-back */
-  if(MODE==='walk'){setCtl();return;}
+  if(MODE==='walk'){fly.on=false;fly.after=null;setCtl();return;}
   flyTo(focus.savedP,focus.savedT,1.05,()=>{setCtl();});
 }
 
@@ -11617,6 +11679,11 @@ function persistTf(){
 }
 function syncTfRow(){
   const s=focus.screen;
+  document.body.classList.toggle('screen-open',!!s);
+  if(s){
+    $('#btnRow').classList.remove('expanded');
+    $('#dockMore')?.setAttribute('aria-expanded','false');
+  }
   const on=isChartScreen(s);
   $('#fpTfWrap').classList.toggle('on',on);
   $('#tfBar').classList.toggle('on',on);
@@ -11630,7 +11697,7 @@ function syncTfRow(){
 function placeTfBar(){
   const bar=$('#tfBar');if(!bar)return;
   let top=innerHeight;
-  for(const el of document.querySelectorAll('#btnRow,#tsNav')){
+  for(const el of document.querySelectorAll('#btnRow,#tsNav,#screenActions')){
     const r=el.getBoundingClientRect();
     /* the nav sits at the top on a laptop and only counts when it is down here */
     if(r.height&&r.top>innerHeight*0.5&&r.top<top)top=r.top;
@@ -11654,7 +11721,7 @@ function stepTfZoom(s,dir,x,y){
   const j=clamp(i+dir,0,TF_ZOOM.length-1);
   if(j===i&&s.tf){tfPop(TF_BY_ID[s.tf].label,dir>0?'LONGEST':'SHORTEST',x,y);return;}
   setScreenTf(s,TF_ZOOM[j]);
-  tfPop(TF_BY_ID[TF_ZOOM[j]].label,(s.market?s.market.sym+' \u00b7 ':'')+'CANDLES',x,y);
+  tfPop(TF_BY_ID[TF_ZOOM[j]].label,(s.market?s.market.sym+' \u00b7 ':'')+(TF_BY_ID[s.tf]?.limit?'HISTORY':'CANDLES'),x,y);
   playSound('blip');
 }
 let tfPopT=0;
@@ -11688,11 +11755,11 @@ function tfWheel(s,e){
   const row=$('#fpTf');
   if(matchMedia('(hover:none) and (pointer:coarse)').matches)$('#tfBarTip').textContent='PINCH A CHART TO ZOOM TIME';
   for(const tf of TIMEFRAMES){
-    const b=document.createElement('div');
+    const b=document.createElement('button');
     b.className='tf';b.dataset.tf=tf.id;b.textContent=tf.label;
     b.title=tf.id==='auto'
       ? 'Let the screen choose — minutes on the big board, the live tape on the panels'
-      : 'Draw '+tf.label+' candles on this screen';
+      : tf.limit?'View '+(tf.id==='1M'?'1 month':tf.label): 'Draw '+tf.label+' candles on this screen';
     b.addEventListener('click',()=>setScreenTf(focus.screen,tf.id));
     row.appendChild(b);
     const c=b.cloneNode(true);
@@ -12794,6 +12861,13 @@ $('#btnAlerts').addEventListener('click',()=>{
    nothing in the app can strand you needing to remember which button opened
    it. Keyboard and backdrop routes stay where they were; this is the visible
    one people actually look for. */
+for(const ev of ['pointerdown','pointerup','touchstart','touchend','click','dblclick']){
+  $('#screenActions').addEventListener(ev,e=>e.stopPropagation());
+}
+$('#roomBack').onclick=()=>{
+  release();
+  renderer.domElement.focus({preventScroll:true});
+};
 $('#btnChartControls').addEventListener('click',()=>{
   if(!focus.screen)return;
   const open=$('#focusPanel').classList.toggle('on');
@@ -13141,6 +13215,35 @@ renderer.xr.addEventListener('sessionend',vrEnd);
 let frame=0,lastT=performance.now();
 /* per-frame work added by the side modules (online.js) */
 const tickHooks=[];
+// Read the next completed frame before WebGL clears its drawing buffer.
+// No continuous capture, screen permission or access to embedded pages.
+let coverRequest=null;
+window.TRENCHSTAR.captureCover=()=>new Promise(resolve=>{
+  coverRequest?.(null);
+  const finish=data=>{
+    if(coverRequest!==finish)return;
+    coverRequest=null;
+    clearTimeout(timeout);
+    resolve(data);
+  };
+  const timeout=setTimeout(()=>finish(null),1500);
+  coverRequest=finish;
+  if(document.body.classList.contains('ts-focused'))exportCover();
+});
+function exportCover(){
+  try{
+    const source=document.body.classList.contains('ts-focused')?$('#tsChart'):renderer.domElement;
+    const canvas=document.createElement('canvas');
+    const scale=Math.min(1,1440/Math.max(source.width,source.height));
+    canvas.width=Math.round(source.width*scale);
+    canvas.height=Math.round(source.height*scale);
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#0b1118';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(source,0,0,canvas.width,canvas.height);
+    coverRequest(canvas.toDataURL('image/jpeg',.89));
+  }catch{coverRequest(null);}
+}
 let firstFrame=false;
 /* ---- ADAPTIVE QUALITY -----------------------------------------------------
    A ladder, not a cliff. The old path averaged frames over two seconds and
@@ -13287,6 +13390,7 @@ function tick(t){
   if(!vr.on)envProbe.step(dt);
   if(vr.on)renderer.render(scene,camera);
   else composer.render();
+  if(coverRequest&&!vr.on)exportCover();
   if(!firstFrame){firstFrame=true;boot.stage('paint',1);warmAvatars();}
 
   /* Not while presenting: entry already took both levers (bloom off, mirror
@@ -13333,14 +13437,14 @@ window.TRENCHSTAR.restoreDesk=doc=>{
 Object.assign(window.TRENCHSTAR,{walk,placeAtDesk,enterWalk,exitWalk,disposeAvatar,toast,onTick:tickHooks,vr,vrClamp});
 Object.defineProperty(window.TRENCHSTAR,'MODE',{get(){return MODE;}});
 bloom.strength=Math.min(bloom.strength,.18);
-const connectedReady=import('./connected.js').then(({mountConnected})=>mountConnected(window.TRENCHSTAR));
+const connectedReady=import('./connected.js?v=20261213-atelier').then(({mountConnected})=>mountConnected(window.TRENCHSTAR));
 Promise.all([connectedReady,import('./wallets.js')]).then(([, {mountWallets}])=>mountWallets({
   chains:CHAINS,rpc:rpcPublic,isTrading:()=>td.busy,review:()=>localTradeReview,
   refresh:()=>{syncWalletUI();tdRender();},disarm:tdDisarm,
   select:next=>{localTradingWallet=next;wallet.chainId=null;walletRevision++;tdDisarm();wallet.assets=[];wallet.usd=0;wallet.pnl24=0;wallet.pnlReal=null;syncWalletUI();tdRender();renderFills();refreshWallet();}
 })).then(()=>{
   /* Online floor + avatar maker. Never allowed to hold up the desk. */
-  import('./online.js?v=20261213-detail').then(({mountOnline})=>{window.TRENCHSTAR.online=mountOnline(window.TRENCHSTAR);})
+  import('./online.js?v=20261213-atelier').then(({mountOnline})=>{window.TRENCHSTAR.online=mountOnline(window.TRENCHSTAR);})
     .catch(err=>console.warn('[CHARTOPIA] online floor unavailable',err));
 }).then(()=>boot.stage('interface',1)).catch(()=>{
   boot.fail('DESK CONTROLS DID NOT LOAD', 'Reload Chartopia to try again. Your saved trading wallets have not been changed.');

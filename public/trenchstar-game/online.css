@@ -134,10 +134,10 @@
 #amLoading { top: 42%; font-weight: 600; white-space: nowrap }
 #amRetry { top: 54% }
 .amOpts { min-height: 0; display: grid; grid-template-rows: auto auto minmax(0,1fr); gap: 8px }
-.amStyles, .amTabs, .amCollections { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px }
-.amStyles { padding: 4px; background: #050507; border-radius: 14px }
-#amDialog .amStyles button, #amDialog .amTabs button { background: transparent; border: 0; padding: 4px; color: #b2b2bd }
-#amDialog .amStyles button[aria-checked=true], #amDialog #amSave { background: #fff; color: #101014 }
+.amPreview, .amTabs, .amCollections { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px }
+.amPreview { padding: 4px; background: #050507; border-radius: 14px }
+#amDialog .amPreview button, #amDialog .amTabs button { background: transparent; border: 0; padding: 4px; color: #b2b2bd }
+#amDialog .amPreview button[aria-pressed=true], #amDialog #amSave { background: #fff; color: #101014 }
 .amTabs { grid-template-columns: repeat(5,minmax(0,1fr)); border-bottom: 1px solid #ffffff1c }
 #amDialog .amTabs button[aria-selected=true] { color: white; border-radius: 0; box-shadow: inset 0 -2px white }
 .amSecs { min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 8px 6px 16px 4px }
@@ -181,3 +181,7 @@
   .amStage canvas { height: calc(100% - 32px)!important }
   .amStage::after { bottom: 26% }
 }
+
+#amDialog .amPreview{grid-template-columns:1.6fr repeat(3,1fr)}
+
+[data-speaker]{margin-left:6px;vertical-align:middle}[data-speaker][hidden]{display:none}

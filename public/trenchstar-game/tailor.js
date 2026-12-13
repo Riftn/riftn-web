@@ -52,8 +52,8 @@ export function tailorAnime(scene) {
     const old = scene.getObjectByName(name);
     const group = new THREE.Group();
     group.name = name;
-    old.parent.add(group);
-    if (replace) old.removeFromParent();
+    (old?.parent ?? body.parent).add(group);
+    if (replace) old?.removeFromParent();
     else old.name = name + '_1';
     for (const [slot, { positions, joints, weights, faces }] of sections) {
       const geometry = new THREE.BufferGeometry();
@@ -142,8 +142,13 @@ export function tailorAnime(scene) {
     install(name, name === 'bottom_joggers');
   }
 
-  for (const name of ['top_jacket', 'top_hoodie']) {
-    const jacket = name === 'top_jacket';
+  for (const name of ['top_jacket', 'top_hoodie', 'top_coat', 'top_vest', 'top_knit']) {
+    const jacket = name !== 'top_hoodie';
+    const knit = name === 'top_knit';
+    if (name === 'top_coat') {
+      loft('top', 'hips', [[.575,.288,.222,0,-.024],[.72,.222,.18,0,-.02],[.89,.196,.152],[1,.164,.126]],24);
+      loft('trim', 'hips', [[.584,.29,.224,0,-.024],[.6,.285,.222,0,-.024]],24);
+    }
     const hem = jacket ? .961 : .891;
     loft('top', torso, [[hem-.012,0,0],[hem,.169,.132],[hem+.04,.181,.14],
       [1.09,.161,.13],[1.185,.197,.149],[1.275,.195,.136],[1.315,.166,.119],[1.34,.132,.102],[1.36,.09,.087],[1.365,0,0]], 24);
@@ -151,7 +156,16 @@ export function tailorAnime(scene) {
     loft('trim', torso, [[hem+.024,.182,.143],[hem+.032,.183,.144]]);
     loft('top', 'chest', [[1.29,.164,.133],[1.345,.151,.14],[1.396,.134,.124],[1.401,.085,.085],[1.37,.07,.074]]);
     loft('trim', 'chest', [[1.382,.14,.131],[1.39,.139,.13]]);
-    if (jacket) {
+    if (knit) {
+      loft('trim',torso,[[1.13,.18,.144],[1.18,.201,.154],[1.20,.20,.152]],24);
+    } else if (jacket) {
+      loft('ink','chest',[[1.16,0,0,0,.148],[1.3,.083,.028,0,.128],[1.38,.067,.02,0,.12]]);
+      for (const sign of [-1,1]) {
+        loft('trim','chest',[[1.165,0,0,0,.15],[1.27,.015,.01,sign*.06,.149],
+          [1.31,.034,.013,sign*.082,.137],[1.385,0,0,sign*.109,.095]],8);
+        for (const y of [1.118,1.164,1.21])
+          loft('metal',torso,[[y-.009,0,0,sign*.058,.143],[y,.009,.009,sign*.058,.144],[y+.009,0,0,sign*.058,.143]],8);
+      }
       for (const sign of [-1, 1]) {
         loft('ink', torso, [[1.008,.006,.006,sign*.066,.133],
           [1.018,.012,.006,sign*.072,.132],[1.079,.011,.006,sign*.124,.091],
@@ -166,6 +180,11 @@ export function tailorAnime(scene) {
     for (const sign of [-1,1]) {
       const side = sign === 1 ? 'l' : 'r';
       const arm = x => (x < .435 ? 'upperarm' : 'lowerarm') + side;
+      if (name === 'top_vest') {
+        loft('ink',arm,[[.084,0,0],[.115,.076,.088],[.158,.094,.097],[.217,.086,.09],[.229,.065,.072],[.231,0,0]],16,sign);
+        loft('trim',arm,[[.203,.087,.091],[.216,.087,.092]],16,sign);
+        continue;
+      }
       loft('top', arm, [[.095,0,0],[.128,.058,.072],[.154,.077,.084],
         [.181,.084,.089],[.218,.084,.088],[.245,.081,.086],
         [.383,.07,.074],[.407,.077,.075],[.434,.068,.07],[.462,.074,.076],
@@ -276,4 +295,67 @@ export function tailorAnime(scene) {
     }
   }
   install('shoes');
+
+  loft('skin','hips',[[.734,0,0],[.761,.124,.082],[.822,.164,.115],[.89,.154,.106],[1,.13,.094],[1.01,0,0]],24);
+  install('bottom_bare');
+  for (const style of ['flare','wide']) {
+    loft('bottom','hips',[[.736,.117,.091],[.8,.178,.126],[.91,.174,.123],[.979,.15,.114],[.986,0,0]]);
+    loft('ink','hips',[[.918,.177,.129],[.96,.166,.122]]);
+    if (style==='flare') {
+      loft('bottom','hips',[[.577,.286,.233],[.685,.249,.202],[.867,.185,.139],[.94,.163,.125]],24);
+      loft('trim','hips',[[.59,.285,.234],[.607,.279,.227]],24);
+    } else for (const sign of [-1,1]) {
+      const leg='upperleg'+(sign>0?'l':'r'), x=sign*.088;
+      loft('bottom',leg,[[.083,.091,.098,x],[.15,.104,.112,x],[.36,.104,.112,x],[.395,.098,.106,x],[.45,.087,.093,x,.01],
+        [.51,.088,.096,x],[.77,.096,.114,x],[.874,.087,.104,x]]);
+      loft('trim',leg,[[.113,.096,.102,x],[.13,.098,.104,x]]);
+    }
+    install('bottom_'+style);
+  }
+  for (const style of ['bare','boots','low']) {
+    for (const sign of [-1,1]) {
+      const side=sign>0?'l':'r',foot='foot'+side,x=sign*.073;
+      const bare=style==='bare';
+      loft(bare?'skin':'shoe',foot,[[.004,0,0,x,.044],[.012,.056,.115,x,.044],[.049,.056,.113,x,.043],
+        [.076,.049,.083,x,.018],[.112,.045,.051,x,-.008],[.126,0,0,x,-.008]]);
+      if (!bare) loft('sole',foot,[[.003,.06,.12,x,.044],[.029,.06,.12,x,.044]]);
+      if (style==='boots') {
+        loft('shoe','lowerleg'+side,[[.07,.064,.077,x],[.17,.063,.073,x],[.33,.084,.089,x],[.36,.082,.088,x],[.366,0,0,x]]);
+        loft('trim','lowerleg'+side,[[.326,.085,.09,x],[.348,.085,.091,x]]);
+      }
+    }
+    install('shoes_'+style);
+  }
+  for (const style of ['twins','wolf','cascade','luna']) {
+    for (const sign of [-1,1]) {
+      if (style==='luna') {
+        loft('hair','head',[[1.592,0,0,sign*.12],[1.65,.071,.074,sign*.142],[1.703,.066,.069,sign*.147],[1.745,0,0,sign*.15]]);
+        loft('trim','head',[[1.634,.07,.072,sign*.141],[1.644,.075,.077,sign*.141]]);
+      } else for (let j=0;j<7;j++) {
+        const rows=[],a=j*.89,tail=style==='twins',short=style==='wolf';
+        const tip=(short?1.26:tail?1.03:.93)+.095*Math.cos(a*2);
+        for(let i=0;i<=14;i++){
+          const t=i/14,w=.042*Math.sin(Math.PI*t)**.7;
+          const x=tail?.137+.085*Math.sin(3.9*t)+.075*(1-t):.105+.073*(1-t);
+          rows.push([tip+(1.65-tip)*t,w,w,sign*(x+.042*Math.cos(a)+.026*Math.sin(7*t+a)),
+            -.08+.046*Math.sin(a)-.078*(1-t)+.03*Math.cos(8*t+a)]);
+        }
+        loft('hair','head',rows,8);
+      }
+    }
+    install('hair_'+style);
+  }
+  for(const sign of [-1,1]){
+    loft('hat','head',[[1.637,.063,.044,sign*.116],[1.694,.047,.036,sign*.131],[1.782,0,0,sign*.146]],6);
+    loft('trim','head',[[1.67,.03,.01,sign*.126,.036],[1.754,0,0,sign*.146,.013]],6);
+  }
+  install('hat_ears');
+  loft('hat','head',[[1.785,.167,.167],[1.79,.182,.182],[1.8,.176,.176],[1.791,.165,.165],[1.785,.167,.167]],36);
+  install('hat_halo');
+  for(const sign of [-1,1]){
+    loft('metal','head',[[1.365,0,0,sign*.151,.067],[1.408,.014,.014,sign*.15,.067],[1.469,.005,.005,sign*.142,.056]],6);
+  }
+  install('acc_drops');
+  for(const y of [1.55,1.582])loft('metal','head',[[y,.006,.006,.148,.097],[y+.035,.007,.007,.089,.156]],6);
+  install('acc_pins');
 }

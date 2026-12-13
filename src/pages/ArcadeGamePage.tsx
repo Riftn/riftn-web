@@ -203,6 +203,17 @@ export default function ArcadeGamePage() {
   const chartopiaVoice = game?.slug === 'trenchstar';
   useEffect(() => {
     if (!chartopiaVoice) return;
+    let last = '';
+    const syncSpeakers = () => {
+      const state = gameVoice.getState();
+      const uids = state.people.filter(p => p.here && p.speaking && !p.muted && p.gain > 0.02).map(p => p.uid);
+      const message = { source: 'chartopia-speakers', uids, self: state.live && state.speaking };
+      const payload = JSON.stringify(message);
+      if (last === payload) return;
+      last = payload;
+      frameRef.current?.contentWindow?.postMessage(message, window.location.origin);
+    };
+    const unsubscribe = gameVoice.subscribe(syncSpeakers);
     const onMessage = (e: MessageEvent) => {
       if (e.source !== frameRef.current?.contentWindow) return;
       const d = e.data as { source?: string; type?: string; ev?: string; data?: unknown } | null;
@@ -213,6 +224,7 @@ export default function ArcadeGamePage() {
     window.addEventListener('message', onMessage);
     return () => {
       window.removeEventListener('message', onMessage);
+      unsubscribe();
       gameVoice.roster(null);
     };
   }, [chartopiaVoice]);
@@ -408,7 +420,7 @@ export default function ArcadeGamePage() {
 
       {/* Stream this game: the Go Live sheet with the game's name on it, and
           the broadcast tucked behind a LIVE pill while playing. */}
-      {cap.ok ? <ArcadeGameGoLive game={game} /> : null}
+      {cap.ok ? <ArcadeGameGoLive game={game} frameRef={frameRef} /> : null}
 
       {game.socialPresence ? (
         <details className="absolute bottom-4 right-4 z-20 max-w-[min(24rem,calc(100%-2rem))] rounded-xl border border-amber-400/25 bg-black/80 p-3 text-xs leading-relaxed text-zinc-300 backdrop-blur-xl">

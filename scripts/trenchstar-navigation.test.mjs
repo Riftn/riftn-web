@@ -31,13 +31,20 @@ test('zoom returns keyboard focus, leaves settings closed, and arrows switch sil
 });
 
 test('focus view opens from its control and arrows do not steal keys from fields or wallets',()=>{
-  const dom=new JSDOM('<div id="btnRow"></div><div id="charSel"></div>',{url:'https://staging.dehub.io/trenchstar-game/?view=focus',runScripts:'outside-only'});
+  const dom=new JSDOM('<button id="roomBack"></button><div id="btnRow"><button id="btnChar"></button><button id="btnSearch"></button></div><div id="charSel"></div>',{url:'https://riftn.com/trenchstar-game/?view=focus',runScripts:'outside-only'});
   const w=dom.window;w.matchMedia=()=>({matches:false});w.setInterval=()=>0;w.mountIcons=()=>{};
   const connected=fs.readFileSync('public/trenchstar-game/connected.js','utf8').replace(/^\s*import [^\n]+\n/,'').replace('export function mountConnected','function mountConnected');
   w.eval(connected+'\nwindow.mountConnected=mountConnected;');
-  w.mountConnected({screens:[],exitWalk(){},setGuide(){},release(){}});
+  const frames=vm.runInNewContext(source.slice(source.indexOf('const TIMEFRAMES='),source.indexOf('const TF_BY_ID='))+'TIMEFRAMES');
+  w.mountConnected({TIMEFRAMES:frames,screens:[],exitWalk(){},setGuide(){},release(){}});
   assert.equal(w.document.body.classList.contains('ts-focused'),false);
+  assert.ok(w.document.querySelector('#tsNav #btnChar'));
+  const more=w.document.querySelector('#dockMore');
+  more.click();
+  assert.equal(more.getAttribute('aria-expanded'),'true');
   w.document.querySelector('#tsNav [data-tab=focus]').click();
+  assert.equal(more.getAttribute('aria-expanded'),'false');
+  assert.equal(w.document.querySelector('#tsTimeframes [data-tf="1M"]').textContent,'1M');
   assert.equal(w.document.body.classList.contains('ts-focused'),true);
   const key=target=>target.dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}));
   const name=()=>w.document.querySelector('#tsMarketName').textContent;
@@ -46,5 +53,7 @@ test('focus view opens from its control and arrows do not steal keys from fields
   const wallet=w.document.createElement('dialog');wallet.setAttribute('open','');w.document.body.append(wallet);
   key(w.document.body);assert.equal(name(),'ETH / USDT');wallet.remove();
   key(w.document.body);assert.equal(name(),'SOL / USDT');
+  w.document.querySelector('#roomBack').click();
+  assert.equal(w.document.body.classList.contains('ts-focused'),false);
   w.close();
 });
