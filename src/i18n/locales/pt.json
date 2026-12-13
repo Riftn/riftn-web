@@ -1,5 +1,155 @@
 {
-  "dmVideo": {"text": "Texto", "textPlaceholder": "Escreve aqui", "split": "Dividir", "pieceDelete": "Apagar", "pieceRestore": "Repor", "splitReset": "Juntar tudo", "splitHint": "Divide na linha amarela e toca numa parte para a apagar", "textBox": "Fundo", "textRemove": "Remover texto", "textClean": "Simples", "textBold": "Negrito", "textSerif": "Serif", "textMono": "Mono", "textSize": "Tamanho do texto", "textHint": "Adiciona palavras que ficam no vídeo todo. Arrasta para mover, belisca para o tamanho.", "textAdd": "Adicionar texto", "edit": "Editar vídeo", "hiddenTag": "Oculto", "tapToEdit": "Toque para editar", "cover": "Capa", "trim": "Cortar", "mirror": "Espelhar", "rotate": "Girar", "hide": "Ocultar", "timer": "Temporizador", "sheetTitleAny": "Editar antes de enviar", "close": "Fechar", "replace": "Substituir", "hiddenUntilTap": "Oculto até que toquem nele", "pause": "Pausar", "play": "Reproduzir vídeo", "mute": "Silenciar", "unmute": "Ativar som", "scrub": "Percorrer o vídeo", "addMore": "Adicionar fotos ou vídeos", "trimAria": "Arraste as extremidades para cortar", "coverAria": "Toque em um quadro para definir a capa", "coverHint": "Toque em um quadro para definir a capa", "coverOwn": "Sua foto", "coverAuto": "Automático", "uploadCover": "Carregar uma foto de capa", "mirrored": "Espelhado", "original": "Original", "rotate90": "Girar 90°", "showNormally": "Mostrar normalmente", "showNormallyBody": "Eles veem imediatamente", "hideUntilTap": "Ocultar até que toquem", "hideUntilTapBody": "Desfocado até que toquem nele", "hidePrice": "Ocultar atrás de um preço", "hidePriceBody": "Desfocado até que paguem você", "priceUnavailable": "Não neste chat", "timerOff": "Desativado", "timerOffBody": "Fica no chat.", "timerViewBody": "Desaparece para ambos assim que visualizarem.", "confirm": "Confirmar", "lockedFor": "Desbloquear por {{value1}} tokens", "lockedForUsd": "Desbloquear por {{value1}}", "editItem": "Editar item {{value1}}", "kept": "{{time}} mantido", "timerTimeBody": "Desaparece para ambos {{value1}} após o envio.", "destruct": {"3600":"1 hora","43200":"12 horas","86400":"1 dia","604800":"1 semana","31536000":"1 ano","view":"1 visualização"}, "destructShort": {"view":"1 visualização"}, "destructSecs": "{{n}} seg"},
+  "ownKeys": {
+    "working": "Processando",
+    "invalid": "Rejeitado, substitua-o",
+    "noCredit": "Sem crédito",
+    "disabled": "Desativado pela Riftn",
+    "failed": "Ocorreu um erro. Tente novamente.",
+    "savedNoCredit": "Chave {{name}} salva, mas a conta está sem crédito.",
+    "saved": "Chave {{name}} salva. As ferramentas em {{name}} agora usam sua conta.",
+    "removed": "Chave {{name}} removida.",
+    "title": "Suas próprias chaves de IA",
+    "description": "Adicione uma chave de um provedor de IA e as ferramentas do Criador serão executadas na sua conta. A Riftn não cobra nada por esses trabalhos. As chaves são criptografadas e nunca mais serão exibidas.",
+    "replace": "Substituir chave",
+    "check": "Verificar",
+    "remove": "Remover",
+    "add": "Adicionar chave",
+    "paste": "Cole sua chave {{name}}",
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "getKey": "Obter uma chave {{name}}",
+    "showLess": "Mostrar apenas minhas chaves",
+    "addAnother": "Adicionar outro provedor",
+    "providerDescriptions": {
+      "openai": "Builder (modelos GPT)",
+      "fal": "Ferramentas de imagem, vídeo, 3D e fotografia",
+      "kie": "Imagens e vídeos",
+      "replicate": "Imagens e vídeos",
+      "xai": "Chat e imagens com Grok",
+      "elevenlabs": "Voz, dublagem, música e efeitos sonoros",
+      "gemini": "Tradução, ajuda na escrita e resumos",
+      "venice": "Conversa com o assistente",
+      "perplexity": "Pesquisa na web com o assistente",
+      "deepgram": "Transcrições e legendas ao vivo",
+      "openrouter": "Centenas de modelos de chat e texto com uma única chave",
+      "groq": "Chat e texto rápidos",
+      "mistral": "Chat e texto"
+    }
+  },
+  "resetWallet": {
+    "mismatch": "As palavras-passe não coincidem",
+    "tooShort": "A palavra-passe deve ter pelo menos {{count}} caracteres",
+    "breached": "Esta palavra-passe apareceu numa violação de dados. Escolha uma diferente",
+    "weak": "Escolha uma palavra-passe mais forte (misture letras, números e símbolos)",
+    "failed": "Não foi possível repor a sua carteira. Nada foi movido. Tente novamente.",
+    "twoFactor": "Introduza o código da sua aplicação de autenticação para mover a sua conta.",
+    "funds": "Tokens, NFTs e outros saldos não são movidos. Eles permanecem no endereço antigo. Se você ainda conseguir abrir a carteira antiga, envie-os para fora primeiro.",
+    "doneTitle": "A sua conta está na sua nova carteira",
+    "logOut": "Sair",
+    "intro": "Cria uma nova carteira Riftn e move seu nome de usuário, postagens, seguidores e mensagens para ela. Use isso se sua carteira for perdida ou se outra pessoa tiver a chave dela. A carteira antiga para de funcionar para login.",
+    "password": "Nova senha da carteira (mín. {{count}} caracteres)",
+    "confirm": "Confirmar senha",
+    "twoFactorPlaceholder": "Código do autenticador",
+    "ack": "Eu entendo que meus fundos antigos permanecem na carteira antiga.",
+    "submit": "Redefinir carteira",
+    "title": "Redefinir carteira",
+    "rowDesc": "Perdeu sua carteira ou outra pessoa tem a chave dela? Mova sua conta para uma nova carteira. Seu nome de usuário, postagens e seguidores vão com você."
+  },
+  "twoFactor": {
+    "turnOn": "Ativar",
+    "wrongCode": "Esse código não combinou. Tente o mais recente no seu aplicativo.",
+    "signingInAs": "Entrando como",
+    "signIn": "Entrar",
+    "trustDevice": "Não perguntar novamente neste dispositivo por 30 dias",
+    "useBackupShort": "Usar um código de backup",
+    "useApp": "Usar meu aplicativo autenticador",
+    "useAnotherShort": "Conta diferente",
+    "lostEverything": "Perdeu seu telefone e seus códigos de backup? Entre em contato com o suporte",
+    "turnedOff": "Login em duas etapas está desativado",
+    "introTitle": "Adicionar uma segunda trava",
+    "linkTitle": "Vincule seu aplicativo autenticador",
+    "codesTitle": "Salve seus códigos de backup",
+    "newCodesTitle": "Obter novos códigos de backup",
+    "turnOff": "Desligar",
+    "backupCodes": "Códigos de backup"
+  },
+  "chatTextSize": {
+    "title": "Tamanho do texto"
+  },
+  "dmVideo": {
+    "text": "Texto",
+    "textPlaceholder": "Escreve aqui",
+    "split": "Dividir",
+    "pieceDelete": "Apagar",
+    "pieceRestore": "Repor",
+    "splitReset": "Juntar tudo",
+    "splitHint": "Divide na linha amarela e toca numa parte para a apagar",
+    "textBox": "Fundo",
+    "textRemove": "Remover texto",
+    "textClean": "Simples",
+    "textBold": "Negrito",
+    "textSerif": "Serif",
+    "textMono": "Mono",
+    "textSize": "Tamanho do texto",
+    "textHint": "Adiciona palavras que ficam no vídeo todo. Arrasta para mover, belisca para o tamanho.",
+    "textAdd": "Adicionar texto",
+    "edit": "Editar vídeo",
+    "hiddenTag": "Oculto",
+    "tapToEdit": "Toque para editar",
+    "cover": "Capa",
+    "trim": "Cortar",
+    "mirror": "Espelhar",
+    "rotate": "Girar",
+    "hide": "Ocultar",
+    "timer": "Temporizador",
+    "sheetTitleAny": "Editar antes de enviar",
+    "close": "Fechar",
+    "replace": "Substituir",
+    "hiddenUntilTap": "Oculto até que toquem nele",
+    "pause": "Pausar",
+    "play": "Reproduzir vídeo",
+    "mute": "Silenciar",
+    "unmute": "Ativar som",
+    "scrub": "Percorrer o vídeo",
+    "addMore": "Adicionar fotos ou vídeos",
+    "trimAria": "Arraste as extremidades para cortar",
+    "coverAria": "Toque em um quadro para definir a capa",
+    "coverHint": "Toque em um quadro para definir a capa",
+    "coverOwn": "Sua foto",
+    "coverAuto": "Automático",
+    "uploadCover": "Carregar uma foto de capa",
+    "mirrored": "Espelhado",
+    "original": "Original",
+    "rotate90": "Girar 90°",
+    "showNormally": "Mostrar normalmente",
+    "showNormallyBody": "Eles veem imediatamente",
+    "hideUntilTap": "Ocultar até que toquem",
+    "hideUntilTapBody": "Desfocado até que toquem nele",
+    "hidePrice": "Ocultar atrás de um preço",
+    "hidePriceBody": "Desfocado até que paguem você",
+    "priceUnavailable": "Não neste chat",
+    "timerOff": "Desativado",
+    "timerOffBody": "Fica no chat.",
+    "timerViewBody": "Desaparece para ambos assim que visualizarem.",
+    "confirm": "Confirmar",
+    "lockedFor": "Desbloquear por {{value1}} tokens",
+    "lockedForUsd": "Desbloquear por {{value1}}",
+    "editItem": "Editar item {{value1}}",
+    "kept": "{{time}} mantido",
+    "timerTimeBody": "Desaparece para ambos {{value1}} após o envio.",
+    "destruct": {
+      "3600": "1 hora",
+      "43200": "12 horas",
+      "86400": "1 dia",
+      "604800": "1 semana",
+      "31536000": "1 ano",
+      "view": "1 visualização"
+    },
+    "destructShort": {
+      "view": "1 visualização"
+    },
+    "destructSecs": "{{n}} seg"
+  },
   "postBg": {
     "addMedia": "Adicionar imagem, GIF ou vídeo",
     "changeMedia": "Trocar imagem, GIF ou vídeo",
@@ -299,6 +449,7 @@
     "placeholderLink": "yoursite.com",
     "placeholderPronouns": "they/them",
     "placeholderLocation": "Cidade, país",
+    "placeholderCashtag": "$cashtag",
     "presets": {
       "website": "Website",
       "blog": "Blog",
@@ -311,8 +462,7 @@
       "custom": "Personalizado",
       "customOption": "Etiqueta personalizada",
       "cashapp": "Cash App"
-    },
-    "placeholderCashtag": "$cashtag"
+    }
   },
   "followedTags": {
     "follow": "Seguir #{{tag}}",
@@ -623,7 +773,16 @@
       "liveStudio": "entrar ao vivo, transmitir, streaming, OBS, sobreposições, alertas, widgets",
       "launchpad": "lançar um token, criar uma moeda, memecoin, curva de vinculação, tokenizar"
     },
+    "groups": {
+      "main": "Principal",
+      "create": "Criar",
+      "discover": "Descobrir",
+      "money": "Dinheiro",
+      "riftn": "Riftn"
+    },
     "reorderHint": "Segure e arraste qualquer ícone para reorganizar",
+    "moveGroupHint": "Solte em outra aba para movê-la para lá",
+    "reorderHintGroups": "Mantenha pressionado e arraste qualquer ícone para reorganizar, ou solte-o sobre outra aba para movê-lo",
     "reorderReset": "Redefinir",
     "reorderResetLong": "Redefinir ordem do menu",
     "home": "Início",
@@ -669,16 +828,7 @@
     "getTheApp": "Baixar o app",
     "connectAi": "Conectar IA",
     "converter": "Conversor",
-    "affiliate": "Afiliados",
-    "groups": {
-      "main": "Principal",
-      "create": "Criar",
-      "discover": "Descobrir",
-      "money": "Dinheiro",
-      "riftn": "Riftn"
-    },
-    "moveGroupHint": "Solte em outra aba para movê-la para lá",
-    "reorderHintGroups": "Mantenha pressionado e arraste qualquer ícone para reorganizar, ou solte-o sobre outra aba para movê-lo"
+    "affiliate": "Afiliados"
   },
   "feed": {
     "viewProfile": "Ver o perfil de {{name}}",
@@ -722,7 +872,40 @@
     "heading": "Curtas do Riftn"
   },
   "settings": {
-    "loginLook": {"title": "Tela de login", "desc": "Como o logo e o slogan da Riftn se movem na tela de login neste dispositivo.", "tube": "TV de tubo", "vhs": "Fita VHS", "led": "Painel de LED", "holo": "Holograma", "neon": "Neon", "3d": "3D", "flat": "Plano"}, "arrivalLook": {"title": "Depois de entrar", "desc": "O que aparece enquanto sua conta carrega, antes de sua foto chegar à página. Neste dispositivo.", "trace": "Traço", "tune": "Sintonizar", "rift": "Fenda", "deck": "Baralho", "glass": "Gota de vidro"},
+    "notificationShowCount": "Mostrar o número no sino",
+    "notificationShowCountDesc": "Ver quantas notificações não foram lidas em vez de apenas o brilho",
+    "messagesShowCount": "Mostrar o número em Mensagens",
+    "messagesShowCountDesc": "Ver quantas mensagens não foram lidas em vez de apenas o brilho",
+    "chatTextSize": "Tamanho do texto do chat",
+    "loginLook": {
+      "title": "Tela de login",
+      "desc": "Como o logo e o slogan da Riftn se movem na tela de login neste dispositivo.",
+      "tube": "TV de tubo",
+      "vhs": "Fita VHS",
+      "led": "Painel de LED",
+      "holo": "Holograma",
+      "neon": "Neon",
+      "3d": "3D",
+      "flat": "Plano"
+    },
+    "arrivalLook": {
+      "title": "Depois de entrar",
+      "desc": "O que aparece enquanto sua conta carrega, antes de sua foto chegar à página. Neste dispositivo.",
+      "trace": "Traço",
+      "tune": "Sintonizar",
+      "rift": "Fenda",
+      "deck": "Baralho",
+      "glass": "Gota de vidro"
+    },
+    "chatCards": "Chats como cartões",
+    "chatCardsDesc": "Cada chat no seu próprio cartão. Desative para uma lista simples com uma linha entre chats.",
+    "chatDeleteChoice": "Ao apagar uma mensagem",
+    "chatDeleteChoiceDesc": "Perguntar sempre, ou sempre apagar só para você ou para todos no chat.",
+    "chatDeleteAsk": "Perguntar sempre",
+    "chatDeleteMe": "Apagar para mim",
+    "chatDeleteMeDesc": "Some do seu chat, os outros ainda veem",
+    "chatDeleteEveryone": "Apagar para todos",
+    "chatDeleteEveryoneDesc": "Quando possível. A mensagem de outra pessoa em um grupo é apagada só para você",
     "postLanding": "Depois de publicar",
     "postLandingDesc": "Como sua nova publicação aparece no seu feed",
     "postLandingGhost": "Espaço fantasma",
@@ -1327,23 +1510,10 @@
     "menuLayoutFolders": "Pastas",
     "menuLayoutFoldersDesc": "Suas páginas principais e uma pasta por grupo",
     "publicChatInBar": "Chat público na barra inferior",
-    "publicChatInBarDesc": "Entre no Chat público com um toque na barra inferior da tela",
-    "chatCards": "Chats como cartões",
-    "chatCardsDesc": "Cada chat no seu próprio cartão. Desative para uma lista simples com uma linha entre chats.",
-    "chatDeleteChoice": "Ao apagar uma mensagem",
-    "chatDeleteChoiceDesc": "Perguntar sempre, ou sempre apagar só para você ou para todos no chat.",
-    "chatDeleteAsk": "Perguntar sempre",
-    "chatDeleteMe": "Apagar para mim",
-    "chatDeleteMeDesc": "Some do seu chat, os outros ainda veem",
-    "chatDeleteEveryone": "Apagar para todos",
-    "chatDeleteEveryoneDesc": "Quando possível. A mensagem de outra pessoa em um grupo é apagada só para você",
-    "notificationShowCount": "Mostrar o número no sino",
-    "notificationShowCountDesc": "Ver quantas notificações não foram lidas em vez de apenas o brilho",
-    "messagesShowCount": "Mostrar o número em Mensagens",
-    "messagesShowCountDesc": "Ver quantas mensagens não foram lidas em vez de apenas o brilho",
-    "chatTextSize": "Tamanho do texto do chat"
+    "publicChatInBarDesc": "Entre no Chat público com um toque na barra inferior da tela"
   },
   "common": {
+    "copy": "Copiar",
     "confirm": "Confirmar",
     "mute": "Mudo",
     "unmute": "Ativar mudo",
@@ -1374,8 +1544,7 @@
     "next": "Próximo",
     "previous": "Anterior",
     "redo": "Refazer",
-    "remove": "Remover",
-    "copy": "Copiar"
+    "remove": "Remover"
   },
   "tip": {
     "appSent": "Gorjeta de {{amount}} tokens enviada!",
@@ -2964,7 +3133,6 @@
     "email": "Email"
   },
   "loginModal": {
-    "didYouMean": "Você quis dizer {{email}}?",
     "bringLoginOver": "Usou o Riftn no dehub.io? <bring>Traga seu login</bring>",
     "restoreWalletTitle": "Volte com sua carteira",
     "restoreOriginalWallet": "Seu perfil está na carteira do seu registro original, não na que foi salva para esse login. Faça o login da forma como você se juntou ao Riftn para trazer essa carteira de volta. Seu perfil e fundos permanecem como estão.",
@@ -3002,6 +3170,7 @@
     "connectWallet": "Conectar Carteira",
     "emailPlaceholder": "Digite seu email",
     "invalidEmail": "Por favor digite um email válido",
+    "didYouMean": "Você quis dizer {{email}}?",
     "sendingLink": "Enviando link...",
     "continue": "Continuar",
     "magicLinkInfo": "Enviaremos um link mágico para entrar",
@@ -3497,6 +3666,16 @@
     "addressCopied": "Endereço copiado",
     "noWalletAddress": "Nenhum endereço de carteira disponível",
     "notificationsEnabled": "Notificações ativadas para este perfil"
+  },
+  "votedOff": {
+    "title": "Sua publicação foi removida da página inicial",
+    "first": "Sua publicação não está mais aparecendo no feed da página inicial; a comunidade não gosta do seu conteúdo. A Riftn opera com moderação descentralizada, na qual cada curtida e cada não curtida contam. Para receber dicas sobre como criar conteúdo melhor, fale com seu assistente!",
+    "second": "Esta é a segunda vez que sua publicação é removida do feed da página inicial. Os usuários podem configurar o assistente para não curtir automaticamente suas publicações, e você talvez tenha dificuldade para voltar ao feed da página inicial.",
+    "third": "As coisas não parecem muito boas por aí, mas não se preocupe: desde que seu conteúdo seja legal e não prejudique ninguém nem a integridade da plataforma, você ainda pode usar o aplicativo e alcançar seus seguidores. As publicações que você cunhar na blockchain também são resistentes à censura e nunca poderão ser removidas!",
+    "askAssistant": "Perguntar ao meu assistente",
+    "seePost": "Ver publicação",
+    "ok": "OK",
+    "assistantPrompt": "Minha publicação foi removida do feed da página inicial. Como posso criar conteúdo melhor?"
   },
   "toasts": {
     "reactionTip": "Passe o cursor ou mantenha pressionado o botão de curtir para mais reações",
@@ -4105,7 +4284,35 @@
       "approvalNote": "Um administrador precisa aprovar sua solicitação antes que você possa se juntar."
     },
     "bannedFromCommunity": "Você está banido desta comunidade",
-    "newChat": {"channelRow":"Canal · {{formattedCount}} membros","groupRow":"Grupo · {{formattedCount}} membros","newChannel":"Novo canal","newGroup":"Novo grupo","channelName":"Nome do canal","groupName":"Nome do grupo","description":"Sobre o que é? (opcional)","whoCanJoin":"Quem pode entrar","public":"Público","publicDetail":"Qualquer pessoa pode encontrar e entrar","inviteOnly":"Apenas por convite","private":"Privado","privateDetail":"As pessoas entram com seu convite ou sua aprovação","entry":"Entrada","free":"Grátis","freeDetail":"Sem custo para entrar","paid":"Pago","paidDetail":"Um pagamento em tokens, direto para você","price":"Preço em tokens","channelNote":"Apenas você e seus administradores podem publicar. Os membros leem e reagem.","createChannel":"Criar canal","createGroup":"Criar grupo","message":"Nova mensagem","messageDetail":"Um chat privado com uma pessoa","groupDetail":"Chat com muitas pessoas, público ou privado","channelDetail":"Transmissão para seguidores, gratuita ou paga","title":"Começar algo"}
+    "newChat": {
+      "channelRow": "Canal · {{formattedCount}} membros",
+      "groupRow": "Grupo · {{formattedCount}} membros",
+      "newChannel": "Novo canal",
+      "newGroup": "Novo grupo",
+      "channelName": "Nome do canal",
+      "groupName": "Nome do grupo",
+      "description": "Sobre o que é? (opcional)",
+      "whoCanJoin": "Quem pode entrar",
+      "public": "Público",
+      "publicDetail": "Qualquer pessoa pode encontrar e entrar",
+      "inviteOnly": "Apenas por convite",
+      "private": "Privado",
+      "privateDetail": "As pessoas entram com seu convite ou sua aprovação",
+      "entry": "Entrada",
+      "free": "Grátis",
+      "freeDetail": "Sem custo para entrar",
+      "paid": "Pago",
+      "paidDetail": "Um pagamento em tokens, direto para você",
+      "price": "Preço em tokens",
+      "channelNote": "Apenas você e seus administradores podem publicar. Os membros leem e reagem.",
+      "createChannel": "Criar canal",
+      "createGroup": "Criar grupo",
+      "message": "Nova mensagem",
+      "messageDetail": "Um chat privado com uma pessoa",
+      "groupDetail": "Chat com muitas pessoas, público ou privado",
+      "channelDetail": "Transmissão para seguidores, gratuita ou paga",
+      "title": "Começar algo"
+    }
   },
   "prompt": {
     "seoTitle": "Solicite seu feed | Riftn",
@@ -4732,6 +4939,7 @@
     "resolve": "Resolver"
   },
   "stores": {
+    "orderPending": "Pendente",
     "podToggle": "Item de impressão sob demanda",
     "podHint": "Vincule um produto da sua loja de impressão sob demanda. O fornecedor imprime e envia cada pedido, então você não precisa de estoque.",
     "podUrlLabel": "Link do produto",
@@ -4804,7 +5012,6 @@
     "orderCompleted": "Concluído",
     "orderCancelled": "Cancelado",
     "orderDisputed": "Contestado",
-    "orderPending": "Pendente",
     "noOrders": "Ainda não foram recebidas encomendas",
     "noPurchases": "Ainda não há compras",
     "listingArchived": "Anúncio arquivado",
@@ -5638,6 +5845,19 @@
     "sellYourFractions": "Venda suas frações ({{held}} mantidas)"
   },
   "creator": {
+    "gallery": {
+      "browse": "Explorar gerações",
+      "create": "Criar",
+      "fullscreen": "Ver em tela cheia",
+      "missing": "Esta geração não está disponível.",
+      "send": "Enviar",
+      "notifications": {
+        "generation_like": "{{name}} reagiu à sua geração",
+        "generation_comment_like": "{{name}} reagiu ao seu comentário",
+        "generation_reply": "{{name}} respondeu ao seu comentário",
+        "generation_comment": "{{name}} comentou na sua geração"
+      }
+    },
     "avatarTitle": "Retrato falante",
     "avatarRequirements": "Retrato PNG quadrado, 512–2048 pixels, até 5 MB. Mono 24 kHz 16-bit PCM WAV, 5–30 segundos. A última fração de segundo é preenchida com silêncio.",
     "avatarPortrait": "Escolher retrato PNG",
@@ -6256,6 +6476,7 @@
     "audioTaskSpeechPlaceholder": "Digite o que a voz deve dizer",
     "audioTaskDialogueLabel": "Diálogo",
     "audioTaskDialogueDesc": "Cena com vários alto-falantes, uma voz por linha",
+    "audioTaskDialoguePlaceholder": "Alice: Precisamos ir.\nBob: [risos] Você primeiro.",
     "audioTaskSfxLabel": "Efeito sonoro",
     "audioTaskSfxDesc": "Descreva um som e entenda",
     "audioTaskSfxPlaceholder": "Descreva o som, por exemplo, \"porta pesada batendo num salão de pedra\"",
@@ -6690,21 +6911,7 @@
       "needsImageToWork": "{{model}} precisa de uma imagem para trabalhar. Anexe um primeiro.",
       "speechLimit": "São {{length}} caracteres. O limite é {{limit}}.",
       "musicTrackLength": "Faixa de {{count}}s"
-    },
-    "gallery": {
-      "send": "Enviar",
-      "notifications": {
-        "generation_reply": "{{name}} respondeu ao seu comentário",
-        "generation_like": "{{name}} reagiu à sua geração",
-        "generation_comment_like": "{{name}} reagiu ao seu comentário",
-        "generation_comment": "{{name}} comentou na sua geração"
-      },
-      "browse": "Explorar gerações",
-      "create": "Criar",
-      "fullscreen": "Ver em tela cheia",
-      "missing": "Esta geração não está disponível."
-    },
-    "audioTaskDialoguePlaceholder": "Alice: Precisamos ir.\nBob: [risos] Você primeiro."
+    }
   },
   "pricing": {
     "plansForEveryWorkflow": "Planos para cada fluxo de trabalho",
@@ -6871,8 +7078,8 @@
     "createTheFirst": "Criar o primeiro",
     "docsSeoTitle": "Instruções de Habilidade de IA | Riftn",
     "docsSeoDescription": "Documentação de referência para as habilidades de assistente de IA do Riftn e biblioteca de prompt.",
-    "raw": "Raw",
-    "docsLoadFailed": "# Erro\nNão foi possível carregar a documentação da habilidade."
+    "docsLoadFailed": "# Erro\nNão foi possível carregar a documentação da habilidade.",
+    "raw": "Raw"
   },
   "nftMarket": {
     "actAll": "Todos",
@@ -6905,6 +7112,7 @@
     "title": "Mercado de NFT",
     "trending": "Coleções em destaque",
     "floor": "Chão",
+    "listedCount": "{{n}} à venda",
     "thisCollection": "Esta coleção",
     "collectionOffer": "Oferta em qualquer",
     "showAll": "Não posso cumprir esse pedido.",
@@ -6912,6 +7120,7 @@
     "seoTitle": "Mercado NFT: compre e venda NFTs no BNB e Base | Riftn",
     "seoDescription": "Compre, venda e faça ofertas de NFTs na BNB Chain e Base. Pague com BNB, ETH ou tokens Riftn. Cada negociação troca o NFT e o pagamento em um único passo.",
     "dehubPostsName": "Riftn Posts",
+    "allChains": "Todas as redes",
     "sortNew": "Mais recentes",
     "sortLow": "Preço mais baixo",
     "sortHigh": "Preço mais alto",
@@ -7009,12 +7218,21 @@
     "spotlight": "Destaque",
     "spotlightBuyNote": "O NFT e o pagamento são trocados em uma etapa.",
     "spotlightOfferNote": "Ainda não listado. Envie uma oferta e o detentor pode aceitá-la a qualquer momento.",
-    "signInToTradeCta": "Faça login para negociar",
-    "listedCount": "{{n}} à venda",
-    "allChains": "Todas as redes"
+    "signInToTradeCta": "Faça login para negociar"
   },
   "usernames": {
-    "swap": {"start": "Iniciar troca", "placeholder": "@sua_outra_conta", "sent": "Enviado. Mude para @{{name}} e aceite.", "waiting": "Aguardando @{{to}} aceitar. Mude para essa conta para terminar.", "done": "Trocado. Agora você é @{{name}}.", "decline": "Recusar", "accept": "Trocar agora", "incoming": "@{{from}} quer trocar: esta conta vira @{{from}} e aquela vira @{{to}}.", "body": "Tem duas contas? Troque os nomes de usuário em um passo. Comece aqui, mude para a outra conta e aceite. Nenhum nome fica livre para outra pessoa.", "title": "Trocar com sua outra conta"},
+    "swap": {
+      "start": "Iniciar troca",
+      "placeholder": "@sua_outra_conta",
+      "sent": "Enviado. Mude para @{{name}} e aceite.",
+      "waiting": "Aguardando @{{to}} aceitar. Mude para essa conta para terminar.",
+      "done": "Trocado. Agora você é @{{name}}.",
+      "decline": "Recusar",
+      "accept": "Trocar agora",
+      "incoming": "@{{from}} quer trocar: esta conta vira @{{from}} e aquela vira @{{to}}.",
+      "body": "Tem duas contas? Troque os nomes de usuário em um passo. Comece aqui, mude para a outra conta e aceite. Nenhum nome fica livre para outra pessoa.",
+      "title": "Trocar com sua outra conta"
+    },
     "seoTitle": "Nome de utilizador Marketplace | Riftn",
     "seoDescription": "Compre e venda nomes de utilizador Riftn com a tokens. Pesquise identificadores curtos, numéricos e originais para venda ou liste os seus próprios, a transferência acontece on-chain no momento em que o pagamento é liberado.",
     "title": "Usuários",
@@ -7345,6 +7563,7 @@
       "join": "Acabou de entrar"
     },
     "giftedSubs_one": "{{name}} presenteou uma substituta!",
+    "giftedSubs_other": "{{name}} presenteou {{count}} inscrições!",
     "someone": "Alguém",
     "newFollower": "Novo seguidor: {{name}}",
     "newSubscriber": "Novo assinante: {{name}}",
@@ -7377,8 +7596,7 @@
       "votes_other": "{{count}} votos",
       "howToVote_one": "Digite {{command}} e um número no chat para votar · {{count}} voto",
       "howToVote_other": "Digite {{command}} e um número no chat para votar · {{count}} votos"
-    },
-    "giftedSubs_other": "{{name}} presenteou {{count}} inscrições!"
+    }
   },
   "liveChatModeration": {
     "timeout1m": "Tempo limite para 1 minuto",
@@ -8077,6 +8295,9 @@
     "sourceEncoder": "OBS / Encoder",
     "sourceEncoderHint": "Obtenha detalhes RTMP",
     "screenPickHint": "Você escolherá a tela, janela ou aba a seguir — então ele fica ao vivo com seu microfone e o som da própria aba.",
+    "screenInAppHint": "No app Riftn",
+    "screenInAppNote": "Navegadores de celular não permitem que nenhum site compartilhe sua tela. Entre ao vivo pelo app Riftn e toque em Compartilhar tela.",
+    "screenInAppCta": "Baixar o app Riftn",
     "replayAllowanceUsed": "Você usou a cota de upload de hoje, então este stream não terá replay. A cota é redefinida à meia-noite UTC.",
     "replayFreeTier": "Contas gratuitas mantêm o primeiro {{size}} de uma transmissão como repetição — apostar em badges aumenta o limite.",
     "replayTiered": "Até {{size}} desta transmissão é mantido como repetição ({{tier}} de permissão diária).",
@@ -8115,10 +8336,7 @@
     "endStreamConfirmBody": "Sua transmissão para para todos que estão assistindo e não pode ser retomada.",
     "keepStreaming": "Continuar transmitindo",
     "encoderPermanentHint": "Esta chave nunca muda. Configure o codificador uma vez — da próxima vez, basta pressionar Iniciar e o Riftn cria o post para você.",
-    "notEnoughTokensForBounty": "Tokens insuficientes. Precisa de {{need}} tokens, mas tem {{have}}.",
-    "screenInAppHint": "No app Riftn",
-    "screenInAppNote": "Navegadores de celular não permitem que nenhum site compartilhe sua tela. Entre ao vivo pelo app Riftn e toque em Compartilhar tela.",
-    "screenInAppCta": "Baixar o app Riftn"
+    "notEnoughTokensForBounty": "Tokens insuficientes. Precisa de {{need}} tokens, mas tem {{have}}."
   },
   "events": {
     "seoTitle": "Eventos: Encontros e Eventos Comunitários no Riftn",
@@ -12133,8 +12351,8 @@
     "tokenAmount": "Tokens {{amount}}",
     "assistant": {
       "question1": "Qual é o Apy de staking atual para tokens Riftn?",
-      "question2": "Sim, se eu apostar 10.000 tokens por 90 dias",
       "answer1": "O APY atual de staking dos tokens Riftn é de 12,4% para um período de bloqueio de 30 dias. Veja o detalhamento:\n\n• Bloqueio de 7 dias: 8,2% APY\n• Bloqueio de 30 dias: 12,4% APY\n• Bloqueio de 90 dias: 18,7% APY\n\nQuer que eu ajude a calcular os ganhos possíveis?",
+      "question2": "Sim, se eu apostar 10.000 tokens por 90 dias",
       "answer2": "Para 10.000 tokens em staking a 18,7% APY por 90 dias:\n\n📊 Recompensa estimada: ~461 tokens\n\nIsso dá cerca de 5,13 tokens por dia. Lembre-se de que o APY pode variar conforme o valor total em staking."
     },
     "bookmarks": {
@@ -12877,14 +13095,14 @@
     "skippedOtherToast": "Ignorado {{platforms}}: eles não puderam aceitar este post."
   },
   "dm": {
-    "planRestricted": "Este usuário exige uma assinatura para receber mensagens.",
-    "planTypeNotAllowed": "O plano deste criador não permite este tipo de mensagem.",
-    "planMinTip": "A gorjeta deve ser de pelo menos {{amount}} tokens para este criador.",
     "shareGroups": "Grupos",
     "shareKindGroup": "Grupo",
     "shareKindChannel": "Canal",
     "shareKindCommunity": "Comunidade",
     "reportMessage": "Denunciar mensagem",
+    "planRestricted": "Este usuário exige uma assinatura para receber mensagens.",
+    "planTypeNotAllowed": "O plano deste criador não permite este tipo de mensagem.",
+    "planMinTip": "A gorjeta deve ser de pelo menos {{amount}} tokens para este criador.",
     "attachAnything": "Anexe uma foto, vídeo, áudio ou arquivo"
   },
   "credits": {
@@ -15473,6 +15691,9 @@
     "8c7afb50b89c": "Partilhar noutro",
     "bdd4f5015e96": "Fechar notificação de solicitação enviada",
     "8f3dc69e83c4": "O seu feedback foi enviado!",
+    "7f78bdc0762d": "+{{value1}} pts",
+    "f0c8bb34335b": "Você ganhou +{{value1}} pontos",
+    "0fbe06b679a8": "{{value1}} pontos por cada pedido entregue, somados à sua pontuação de Top builders.",
     "1aa7b1c1d5fb": "Obrigado!",
     "6b1037924516": "% de derrapagem",
     "e50f1f5e6029": "Tolerância ao Escorregamento",
@@ -15663,6 +15884,7 @@
     "87bf2bc08589": "Voz",
     "e9f96afd5448": "Letra",
     "37c4c0a62315": "(opcional — AI escreve se estiver em branco)",
+    "431bc73eb60b": "[verse]\nSua letra aqui...\n\n[chorus]\nLetra do refrão...",
     "8343b1273ba1": "A escrever...",
     "bac1555a01a0": "Continuar para o pagamento",
     "6decaedff6c1": "🎨 Riftn Poster Studio",
@@ -18078,6 +18300,7 @@
     "47e4ea17be3b": "Este convite não pode ser usado",
     "03745f37dded": "Os membros aparecerão aqui depois de aderirem.",
     "9b6e8abe425e": "YAML",
+    "9759193089b8": "{\n  \"subject\": \"…\"\n}",
     "d8e81e5597b0": "assunto: …",
     "680d5e9f5113": "— faturado neste",
     "736001faca59": "Aria",
@@ -18981,6 +19204,7 @@
     "00d9b35a823e": "Monetize instantaneamente, nunca fique sem plataforma, mantenha até 99% da receita e crie sem censura ou manipulação de plataforma.",
     "06d287d1588b": "Nenhum viés ou",
     "64cfc8b92063": "autoridade centralizada",
+    "85330dcbaadd": "Nenhum algoritmo que favoreça um lado da discussão. \nTodos são amplificados de forma igual e justa.",
     "753adbd945cf": "Vai ser dono de tudo",
     "23a1c460ebfc": "e ser feliz",
     "6c6b4f33bb99": "A economia da propriedade significa que os seus dados, ativos e público-alvo são seus para sempre. Até a rede Riftn é propriedade dos seus utilizadores, você.",
@@ -20272,13 +20496,7 @@
     "d14896aa4bf8": "A biblioteca gratuita não pôde ser carregada. Verifique a sua ligação e tente novamente.",
     "953e708b2287": "Falha na geração de voz.",
     "4a52cdd6ac72": "Não foi possível duplicar estas camadas",
-    "6e71ae3669b1": "Saída guardada indisponível",
-    "7f78bdc0762d": "+{{value1}} pts",
-    "f0c8bb34335b": "Você ganhou +{{value1}} pontos",
-    "0fbe06b679a8": "{{value1}} pontos por cada pedido entregue, somados à sua pontuação de Top builders.",
-    "431bc73eb60b": "[verse]\nSua letra aqui...\n\n[chorus]\nLetra do refrão...",
-    "9759193089b8": "{\n  \"subject\": \"…\"\n}",
-    "85330dcbaadd": "Nenhum algoritmo que favoreça um lado da discussão. \nTodos são amplificados de forma igual e justa."
+    "6e71ae3669b1": "Saída guardada indisponível"
   },
   "articles": {
     "cardLabel": "Artigo · {{count}} min de leitura",
@@ -20759,6 +20977,7 @@
     "notifyMe": "Avise-me",
     "sendTo": "Vamos enviar um email para {{email}}.",
     "emailLabel": "Email",
+    "emailPlaceholder": "Seu e-mail",
     "invalidEmail": "Entre com um e-mail válido",
     "joinedTitle": "Você está na lista.",
     "joinedBody": "Vamos enviar um email para {{email}} quando o token for lançado.",
@@ -20766,8 +20985,7 @@
     "failed": "Não foi possível salvar isso. Tente novamente.",
     "privacy": "Apenas para te contar sobre o lançamento.",
     "seoTitle": "Lançamento de token em breve | Riftn",
-    "seoDescription": "O novo token Riftn está prestes a ser lançado. Junte-se à lista e receba um e-mail assim que for lançado, então compre diretamente da sua carteira Riftn.",
-    "emailPlaceholder": "Seu e-mail"
+    "seoDescription": "O novo token Riftn está prestes a ser lançado. Junte-se à lista e receba um e-mail assim que for lançado, então compre diretamente da sua carteira Riftn."
   },
   "githubLink": {
     "hint": "Faça login no GitHub para comprovar que a conta é sua. O Riftn só vê seu perfil público do GitHub.",
@@ -20871,8 +21089,8 @@
     "error": "Isso não funcionou. Tente novamente."
   },
   "msgDelete": {
-    "titleMany": "Eliminar mensagens {{count}}?",
     "title": "Apagar mensagem?",
+    "titleMany": "Eliminar mensagens {{count}}?",
     "bodyOwn": "Remova só do seu chat ou para todos.",
     "bodyOwnMany": "Remova-as só do seu chat ou para todos.",
     "bodyOthers": "Ela será removida só do seu chat. A outra pessoa ainda poderá vê-la.",
@@ -20909,16 +21127,93 @@
     "promptMessage": "Me ajude a escrever uma mensagem para {{handle}}",
     "promptAbout": "Sobre {{handle}}: {{question}}"
   },
-  "ownKeys": {"working":"Processando","invalid":"Rejeitado, substitua-o","noCredit":"Sem crédito","disabled":"Desativado pela Riftn","failed":"Ocorreu um erro. Tente novamente.","savedNoCredit":"Chave {{name}} salva, mas a conta está sem crédito.","saved":"Chave {{name}} salva. As ferramentas em {{name}} agora usam sua conta.","removed":"Chave {{name}} removida.","title":"Suas próprias chaves de IA","description":"Adicione uma chave de um provedor de IA e as ferramentas do Criador serão executadas na sua conta. A Riftn não cobra nada por esses trabalhos. As chaves são criptografadas e nunca mais serão exibidas.","check":"Verificar","remove":"Remover","add":"Adicionar chave","paste":"Cole sua chave {{name}}","save":"Salvar","cancel":"Cancelar","getKey":"Obter uma chave {{name}}","showLess":"Mostrar apenas minhas chaves","addAnother":"Adicionar outro provedor","replace":"Substituir chave","providerDescriptions":{"openai":"Builder (modelos GPT)","fal":"Ferramentas de imagem, vídeo, 3D e fotografia","kie":"Imagens e vídeos","replicate":"Imagens e vídeos","xai":"Chat e imagens com Grok","elevenlabs":"Voz, dublagem, música e efeitos sonoros","gemini":"Tradução, ajuda na escrita e resumos","venice":"Conversa com o assistente","perplexity":"Pesquisa na web com o assistente","deepgram":"Transcrições e legendas ao vivo","openrouter":"Centenas de modelos de chat e texto com uma única chave","groq":"Chat e texto rápidos","mistral":"Chat e texto"}},
-  "resetWallet": {"mismatch":"As palavras-passe não coincidem","tooShort":"A palavra-passe deve ter pelo menos {{count}} caracteres","breached":"Esta palavra-passe apareceu numa violação de dados. Escolha uma diferente","weak":"Escolha uma palavra-passe mais forte (misture letras, números e símbolos)","failed":"Não foi possível repor a sua carteira. Nada foi movido. Tente novamente.","twoFactor":"Introduza o código da sua aplicação de autenticação para mover a sua conta.","funds":"Tokens, NFTs e outros saldos não são movidos. Eles permanecem no endereço antigo. Se você ainda conseguir abrir a carteira antiga, envie-os para fora primeiro.","doneTitle":"A sua conta está na sua nova carteira","logOut":"Sair","intro":"Cria uma nova carteira Riftn e move seu nome de usuário, postagens, seguidores e mensagens para ela. Use isso se sua carteira for perdida ou se outra pessoa tiver a chave dela. A carteira antiga para de funcionar para login.","password":"Nova senha da carteira (mín. {{count}} caracteres)","confirm":"Confirmar senha","twoFactorPlaceholder":"Código do autenticador","ack":"Eu entendo que meus fundos antigos permanecem na carteira antiga.","submit":"Redefinir carteira","title":"Redefinir carteira","rowDesc":"Perdeu sua carteira ou outra pessoa tem a chave dela? Mova sua conta para uma nova carteira. Seu nome de usuário, postagens e seguidores vão com você."},
-  "twoFactor": {"turnOn":"Ativar","wrongCode":"Esse código não combinou. Tente o mais recente no seu aplicativo.","signingInAs":"Entrando como","signIn":"Entrar","trustDevice":"Não perguntar novamente neste dispositivo por 30 dias","useBackupShort":"Usar um código de backup","useApp":"Usar meu aplicativo autenticador","useAnotherShort":"Conta diferente","lostEverything":"Perdeu seu telefone e seus códigos de backup? Entre em contato com o suporte","turnedOff":"Login em duas etapas está desativado","introTitle":"Adicionar uma segunda trava","linkTitle":"Vincule seu aplicativo autenticador","codesTitle":"Salve seus códigos de backup","newCodesTitle":"Obter novos códigos de backup","turnOff":"Desligar","backupCodes":"Códigos de backup"},
-  "chatTextSize": {"title":"Tamanho do texto"},
-  "notes": {"replyTo":"Responda a {{name}}…"},
-  "chatBulk": {"toolbar":"Chats selecionados","selected":"{{count}} selecionado","cancel":"Cancelar","read":"Marcar como lida","unread":"Marcar como não lida","reply":"Responder","delete":"Excluir","replyHint":"Cada pessoa recebe isto como uma mensagem normal no seu próprio chat.","replyPlaceholder":"Escreva uma mensagem…","sendAll":"Enviar para {{count}}","partSent":"Enviado para {{ok}} de {{total}} chats","notSent":"Não foi possível enviar. Tente novamente."},
-  "chatTabs": {"addToTab":"Adicionar à aba","newWith":"Nova aba…","hide":"Ocultar aba","edit":"Editar abas","renameEdit":"Renomear e editar","addChats":"Adicionar chats","moveLeft":"Mover para a esquerda","moveRight":"Mover para a direita","delete":"Excluir aba","new":"Nova aba","editTab":"Editar aba","create":"Criar aba","emoji":"Escolher emoji","namePlaceholder":"Nome da aba","noEmoji":"Sem emoji","sFriends":"Amigos","sWork":"Trabalho","sCreators":"Criadores","sGaming":"Jogos","chatsInTab":"Chats nesta aba","picked":"{{n}} escolhidos","deleteTitle":"Excluir “{{name}}”?","deleteBody":"A aba some. Os chats continuam em Todos com as mensagens.","builtIn":"Padrão","moveUp":"Mover para cima","moveDown":"Mover para baixo","alwaysOn":"Sempre ativa","show":"Mostrar aba","emptyTitle":"{{name}} está vazia","emptyBody":"Adicione chats aqui e eles continuam em Todos.","removedFrom":"Removido de {{name}}","addedTo":"Adicionado a {{name}}","kindPublic":"Público","kindChannel":"Canal","kindGroup":"Grupo","kindCommunity":"Comunidade","kindDirect":"Direta","tooMany":"Você pode ter até 10 abas","deleted":"{{name}} excluída"},
-  "msgSelect": {"partForwarded":"Reencaminhado {{ok}} de {{total}}","nothingToCopy":"Nada para copiar nas mensagens escolhidas","toolbar":"Mensagens selecionadas","selected":"{{count}} selecionado","copy":"Copiar","forward":"Encaminhar","deleteSome":"Eliminar {{count}}"},
-  "dmSafety": {"notReal":"Este não é o verdadeiro {{name}}.","neverLink":"A equipe da Riftn nunca enviará uma DM com um link para corrigir seu perfil ou carteira. Não abra links, não conecte sua carteira e não assine nada. Bloqueie e denuncie esta conta."},
-  "post": {"destruct":{"offBody":"A postagem permanece.","onBody":"A postagem se exclui {{value1}} após ser publicada."}},
-  "dmPaidLock": {"lockOnUsd":"Bloqueado · {{price}}","lockVideo":"Bloquear vídeo","lockPhoto":"Bloquear foto","lockCustom":"Outro","lockCustomUsdLabel":"Preço personalizado em dólares","lockHint":"A pessoa vê desfocado até te pagar. Arquivos bloqueados não têm criptografia de ponta a ponta."},
-  "chatReactions": {"oneNamed":"{{name}} reagiu com {{emoji}} à sua mensagem","one":"Reagiu com {{emoji}} à sua mensagem"}
+  "notes": {
+    "replyTo": "Responda a {{name}}…"
+  },
+  "chatBulk": {
+    "toolbar": "Chats selecionados",
+    "selected": "{{count}} selecionado",
+    "cancel": "Cancelar",
+    "read": "Marcar como lida",
+    "unread": "Marcar como não lida",
+    "reply": "Responder",
+    "delete": "Excluir",
+    "replyHint": "Cada pessoa recebe isto como uma mensagem normal no seu próprio chat.",
+    "replyPlaceholder": "Escreva uma mensagem…",
+    "sendAll": "Enviar para {{count}}",
+    "partSent": "Enviado para {{ok}} de {{total}} chats",
+    "notSent": "Não foi possível enviar. Tente novamente."
+  },
+  "chatTabs": {
+    "addToTab": "Adicionar à aba",
+    "newWith": "Nova aba…",
+    "hide": "Ocultar aba",
+    "edit": "Editar abas",
+    "renameEdit": "Renomear e editar",
+    "addChats": "Adicionar chats",
+    "moveLeft": "Mover para a esquerda",
+    "moveRight": "Mover para a direita",
+    "delete": "Excluir aba",
+    "new": "Nova aba",
+    "editTab": "Editar aba",
+    "create": "Criar aba",
+    "emoji": "Escolher emoji",
+    "namePlaceholder": "Nome da aba",
+    "noEmoji": "Sem emoji",
+    "sFriends": "Amigos",
+    "sWork": "Trabalho",
+    "sCreators": "Criadores",
+    "sGaming": "Jogos",
+    "chatsInTab": "Chats nesta aba",
+    "picked": "{{n}} escolhidos",
+    "deleteTitle": "Excluir “{{name}}”?",
+    "deleteBody": "A aba some. Os chats continuam em Todos com as mensagens.",
+    "builtIn": "Padrão",
+    "moveUp": "Mover para cima",
+    "moveDown": "Mover para baixo",
+    "alwaysOn": "Sempre ativa",
+    "show": "Mostrar aba",
+    "emptyTitle": "{{name}} está vazia",
+    "emptyBody": "Adicione chats aqui e eles continuam em Todos.",
+    "removedFrom": "Removido de {{name}}",
+    "addedTo": "Adicionado a {{name}}",
+    "kindPublic": "Público",
+    "kindChannel": "Canal",
+    "kindGroup": "Grupo",
+    "kindCommunity": "Comunidade",
+    "kindDirect": "Direta",
+    "tooMany": "Você pode ter até 10 abas",
+    "deleted": "{{name}} excluída"
+  },
+  "msgSelect": {
+    "partForwarded": "Reencaminhado {{ok}} de {{total}}",
+    "nothingToCopy": "Nada para copiar nas mensagens escolhidas",
+    "toolbar": "Mensagens selecionadas",
+    "selected": "{{count}} selecionado",
+    "copy": "Copiar",
+    "forward": "Encaminhar",
+    "deleteSome": "Eliminar {{count}}"
+  },
+  "dmSafety": {
+    "notReal": "Este não é o verdadeiro {{name}}.",
+    "neverLink": "A equipe da Riftn nunca enviará uma DM com um link para corrigir seu perfil ou carteira. Não abra links, não conecte sua carteira e não assine nada. Bloqueie e denuncie esta conta."
+  },
+  "post": {
+    "destruct": {
+      "offBody": "A postagem permanece.",
+      "onBody": "A postagem se exclui {{value1}} após ser publicada."
+    }
+  },
+  "dmPaidLock": {
+    "lockOnUsd": "Bloqueado · {{price}}",
+    "lockVideo": "Bloquear vídeo",
+    "lockPhoto": "Bloquear foto",
+    "lockCustom": "Outro",
+    "lockCustomUsdLabel": "Preço personalizado em dólares",
+    "lockHint": "A pessoa vê desfocado até te pagar. Arquivos bloqueados não têm criptografia de ponta a ponta."
+  },
+  "chatReactions": {
+    "oneNamed": "{{name}} reagiu com {{emoji}} à sua mensagem",
+    "one": "Reagiu com {{emoji}} à sua mensagem"
+  }
 }
