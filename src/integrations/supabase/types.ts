@@ -5228,6 +5228,25 @@ export type Database = {
           },
         ]
       }
+      feature_request_build_defaults: {
+        Row: {
+          id: number
+          shipped_model: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          shipped_model?: string | null
+          updated_at?: string
+        }
+        Update: {
+          id?: number
+          shipped_model?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       feature_request_comment_reactions: {
         Row: {
           comment_id: string
@@ -5426,6 +5445,7 @@ export type Database = {
           is_private: boolean
           like_count: number
           made_public_at: string | null
+          shipped_model: string | null
           shipped_url: string | null
           status: string
           status_note: string | null
@@ -5451,6 +5471,7 @@ export type Database = {
           is_private?: boolean
           like_count?: number
           made_public_at?: string | null
+          shipped_model?: string | null
           shipped_url?: string | null
           status?: string
           status_note?: string | null
@@ -5475,6 +5496,7 @@ export type Database = {
           is_private?: boolean
           like_count?: number
           made_public_at?: string | null
+          shipped_model?: string | null
           shipped_url?: string | null
           status?: string
           status_note?: string | null
@@ -9485,40 +9507,71 @@ export type Database = {
         }
         Relationships: []
       }
+      tv_channel_check_state: {
+        Row: {
+          id: boolean
+          last_sync_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          last_sync_at?: string | null
+        }
+        Update: {
+          id?: boolean
+          last_sync_at?: string | null
+        }
+        Relationships: []
+      }
       tv_channels_verified: {
         Row: {
+          auto_state: string | null
           broken_reports: number
           category: string
+          check_failures: number
+          check_status: string | null
           country: string
           id: string
           is_active: boolean
+          last_checked_at: string | null
           last_verified_at: string
           logo: string | null
           name: string
           stream_url: string
+          web_playable: boolean | null
         }
         ComputedFields: never
         Insert: {
+          auto_state?: string | null
           broken_reports?: number
           category?: string
+          check_failures?: number
+          check_status?: string | null
           country?: string
           id: string
           is_active?: boolean
+          last_checked_at?: string | null
           last_verified_at?: string
           logo?: string | null
           name: string
           stream_url: string
+          web_playable?: boolean | null
         }
         Update: {
+          auto_state?: string | null
           broken_reports?: number
           category?: string
+          check_failures?: number
+          check_status?: string | null
           country?: string
           id?: string
           is_active?: boolean
+          last_checked_at?: string | null
           last_verified_at?: string
           logo?: string | null
           name?: string
           stream_url?: string
+          web_playable?: boolean | null
         }
         Relationships: []
       }
@@ -12026,6 +12079,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      feature_request_default_model: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       feature_request_device_info_ids: {
         Args: Record<PropertyKey, never>
         Returns: string[]
@@ -12375,6 +12432,7 @@ export type Database = {
           is_private: boolean
           like_count: number
           made_public_at: string | null
+          shipped_model: string | null
           shipped_url: string | null
           status: string
           status_note: string | null
@@ -12408,6 +12466,7 @@ export type Database = {
           is_private: boolean
           like_count: number
           made_public_at: string | null
+          shipped_model: string | null
           shipped_url: string | null
           status: string
           status_note: string | null
@@ -12538,6 +12597,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      tv_channel_check_authorized: {
+        Args: { p_token: string }
+        Returns: boolean
       }
       upsert_phone_otp: {
         Args: { p_code_hash: string; p_phone: string; p_ttl_ms: number }
