@@ -389,7 +389,9 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
       id: `system:${moment.id}`, room_id: streamId, sender_address: moment.address || '',
       sender_username: moment.username || null, sender_display_name: null,
       sender_avatar_url: moment.avatarUrl || null,
-      content: moment.type === 'gift'
+      content: moment.type === 'reaction'
+        ? t('live.chatReaction', { defaultValue: 'sent {{taps}}x {{emoji}}', taps: moment.taps, emoji: moment.reactionEmoji })
+        : moment.type === 'gift'
         ? (moment.message || '')
         : moment.type === 'giftSub'
           ? t('liveHype.chat.giftedSubs', { count: moment.giftCount ?? 1 })
