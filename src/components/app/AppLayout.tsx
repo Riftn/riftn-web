@@ -13,11 +13,13 @@ import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 // so a phone never downloads it. Desktop kicks the fetch off here, at module
 // evaluation, so the chunk is in flight before React mounts and the rail
 // arrives a beat behind the rest of the shell instead of a round trip later.
-import { useWelcomeFocus } from '@/hooks/use-welcome-focus';
+import { isWelcomeFocused, useWelcomeFocus } from '@/hooks/use-welcome-focus';
 import { HomeRightSidebarSkeleton } from './PageSkeletons';
 const loadRightSidebar = () => import('./RightSidebar').then(m => ({ default: m.RightSidebar }));
 const RightSidebar = React.lazy(loadRightSidebar);
-if (typeof window !== 'undefined' && window.matchMedia?.('(min-width: 1024px)').matches) {
+// First-visit Home already reserves the covered rail. Leave its chat
+// and discovery modules off the critical path until that rail is requested.
+if (typeof window !== 'undefined' && window.matchMedia?.('(min-width: 1024px)').matches && !isWelcomeFocused()) {
   loadRightSidebar().catch(() => { /* React.lazy retries on render */ });
 }
 

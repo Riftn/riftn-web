@@ -5,6 +5,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useSessionText } from '@/hooks/use-session-text';
 import React, { Suspense, lazy, useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react';
 import { useLocation, useNavigate, NavLink } from 'react-router-dom';
+import { isWelcomeFocused } from '@/hooks/use-welcome-focus';
 import { isHomePath } from '@/lib/home-path';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
@@ -492,6 +493,19 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
     () => liveRailOrder.map((id) => railById.get(id)).filter((item): item is NavItem => !!item),
     [liveRailOrder, railById],
   );
+  // On first-visit Home paint a full viewport plus a buffer before
+  // constructing the remaining icons. Search and editing always use all rows.
+  const [initialLimit, setInitialLimit] = useState(() =>
+    isWelcomeFocused() ? Math.ceil(window.innerHeight / 36) + 3 : null,
+  );
+  useEffect(() => {
+    if (initialLimit === null) return;
+    const frame = requestAnimationFrame(() => React.startTransition(() => setInitialLimit(null)));
+    return () => cancelAnimationFrame(frame);
+  }, [initialLimit]);
+  const renderedRows = initialLimit !== null && !railSearching && !railEditing && location.pathname === '/'
+    ? railRows.slice(0, initialLimit)
+    : railRows;
   // The router renders a new page inside a transition, so location.pathname
   // only changes once that page is ready (up to half a second on a cold page).
   // The address bar changes on the click itself, so the rail follows that
@@ -927,7 +941,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
             !isCollapsed && "lg:space-y-[2px] lg:items-stretch",
             colourfulRail && "lg:hidden"
           )}>
-          {railRows.map((item) => renderRailRow(item))}
+          {renderedRows.map((item) => renderRailRow(item))}
           {navQuery && visibleRailItems.length === 0 && !isCollapsed && (
             navQuery.trim().length >= 2
               ? <Suspense fallback={null}><SearchRequestPrompt query={navQuery} source="menu" compact className="mx-1 my-2" /></Suspense>
