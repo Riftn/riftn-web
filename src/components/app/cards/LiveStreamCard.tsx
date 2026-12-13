@@ -2283,7 +2283,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                   setReplaySize({ key: replayKey, ratio });
                 }
                 syncReplayClock(video);
-              }
+              }}
               onDurationChange={(e) => syncReplayClock(e.currentTarget)}
               onTimeUpdate={(e) => syncReplayClock(e.currentTarget)}
               onPlay={(e) => {
