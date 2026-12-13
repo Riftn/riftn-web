@@ -5,6 +5,7 @@ import { StoryShelf } from './StoryShelf';
 import { useStoriesStore } from '@/store/storiesStore';
 import { setActivityBarHidden, setActivityItemsHidden } from '@/lib/activity-shelf-preferences';
 
+vi.mock('@/hooks/use-game-lobbies', () => ({ useGameLobbies: () => [] }));
 const prefs = vi.hoisted(() => ({ storiesEnabled: true, hiddenBadge: false }));
 const actions = vi.hoisted(() => ({ openLive: vi.fn(), mute: vi.fn(), block: vi.fn() }));
 vi.mock('@/hooks/use-mute-author', () => ({ useMuteAuthor: () => ({ muteAuthor: actions.mute }) }));
