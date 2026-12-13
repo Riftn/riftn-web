@@ -12,7 +12,7 @@ import { resolveViewCount } from '@/lib/engagement';
 import type { VideoItem, ImagePost, TextPost, FeedItem } from '@/types/feed.types';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 
-export type BookmarkType = 'all' | 'liked' | 'history' | 'folders' | 'recent' | 'ppv' | 'images' | 'videos' | 'music' | 'text';
+export type BookmarkType = 'all' | 'liked' | 'history' | 'folders' | 'recent' | 'oldest' | 'ppv' | 'images' | 'videos' | 'music' | 'text';
 
 // Songs and other audio posts map to video cards, so they need their own check
 // to get a Music filter instead of sitting under Videos (Requests 12b1c9e0).
@@ -254,10 +254,11 @@ export function useBookmarks(type: BookmarkType = 'all', searchQuery: string = '
   const queryClient = useQueryClient();
 
   // Saved posts query with infinite scroll
+  const postOrder = type === 'recent' ? 'newest' : type === 'oldest' ? 'oldest' : undefined;
   const savedQuery = useInfiniteQuery({
-    queryKey: ['bookmarks', 'saved', 'all'],
+    queryKey: ['bookmarks', 'saved', postOrder ?? 'all'],
     queryFn: async ({ pageParam = 1 }) => {
-      const response = await getSavedPosts(pageParam, PAGE_SIZE);
+      const response = await getSavedPosts(pageParam, PAGE_SIZE, postOrder);
       const data = response.result || [];
       const hasMore = response.pagination?.hasMore ?? data.length >= PAGE_SIZE;
       return {
@@ -399,12 +400,6 @@ export function useBookmarks(type: BookmarkType = 'all', searchQuery: string = '
     feedItems = feedItems.filter(item => musicIds.has(String(item.id)));
   } else if (type === 'text') {
     feedItems = feedItems.filter(item => item.type === 'post');
-  } else if (type === 'recent') {
-    feedItems = [...feedItems].sort((a, b) => {
-      const dateA = 'createdAt' in a ? new Date(a.createdAt || 0).getTime() : 0;
-      const dateB = 'createdAt' in b ? new Date(b.createdAt || 0).getTime() : 0;
-      return dateB - dateA;
-    });
   }
   
   // Apply search filter
