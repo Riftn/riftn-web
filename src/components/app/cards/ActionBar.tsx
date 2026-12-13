@@ -1329,7 +1329,7 @@ export function ActionBar({
               <ReactionEmoji reaction={thumbGlyph} animate={thumbGlyph === myReaction} />
             </span>
           ) : (
-            <ThumbIcon heart={showHeart} down={thumbDown} nod={thumbMine} className={cn(FEED_ICON_CLASS.like, thumbMine && "fill-current", showHeart && thumbMine && LIKED_HEART_CLASS)} />
+            <ThumbIcon heart={showHeart} down={thumbDown} nod={thumbMine} className={cn(FEED_ICON_CLASS.like, showHeart && "scale-[0.92]", thumbMine && "fill-current", showHeart && thumbMine && LIKED_HEART_CLASS)} />
           )}
           {!compact && (
             <span className="text-xs text-zinc-400">{formatCount(thumbCount)}</span>
