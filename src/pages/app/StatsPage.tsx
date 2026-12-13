@@ -1,5 +1,5 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
-import { useTranslation as _useCopy } from 'react-i18next';
+
 /**
  * Stats Page
  * ==========
@@ -51,7 +51,7 @@ import { FinanceSection } from '@/components/app/stats/FinanceSection';
 import { GroupHeading, ShareRow, StatTile } from '@/components/app/stats/StatsPieces';
 import { Skeleton } from '@/components/ui/skeleton';
 import { USER_STATS_ENDPOINT, useUserStats } from '@/hooks/use-user-stats';
-import { useFinanceStats } from '@/hooks/use-finance-stats';
+import { GrowthOverview } from '@/components/app/stats/GrowthOverview';
 import { useAgentStats } from '@/hooks/use-agent-stats';
 import { cn } from '@/lib/utils';
 import { PageBody, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
@@ -480,7 +480,7 @@ const ACTIVE_LAYERS = [
   { key: 'daily', color: '#3ecf8e', fill: 0.3, labelKey: 'stats.community.today', fallback: 'Today', legendKey: 'stats.community.layerDaily', legendFallback: 'Daily' },
 ] as const;
 
-function CommunitySection({ range }: { range: Range }) {
+function CommunitySection({ range, section }: { range: Range; section: string }) {
   const { t } = useTranslation();
   const { data: stats } = useUserStats();
   const { data: agentStats } = useAgentStats();
@@ -532,8 +532,8 @@ function CommunitySection({ range }: { range: Range }) {
   const newMembersLabel = t('stats.community.newMembers', 'New members');
   const activeLabel = t('stats.community.active', 'Active registered users');
   const todayLabel = t('stats.community.today', 'Today');
-  const weekLabel = t('stats.community.thisWeek', 'This week');
-  const monthLabel = t('stats.community.thisMonth', 'This month');
+  const weekLabel = 'Last 7 days';
+  const monthLabel = 'Last 30 days';
   const windowHint =
     windowDays == null
       ? t('stats.community.allTime', 'All time')
@@ -569,14 +569,15 @@ function CommunitySection({ range }: { range: Range }) {
 
   const periods = [
     { key: 'today', label: todayLabel, value: newUsers.today },
-    { key: 'week', label: weekLabel, value: newUsers.thisWeek },
-    { key: 'month', label: monthLabel, value: newUsers.thisMonth },
+    { key: 'week', label: t('stats.community.thisWeek', 'This week'), value: newUsers.thisWeek },
+    { key: 'month', label: t('stats.community.thisMonth', 'This month'), value: newUsers.thisMonth },
     { key: 'year', label: t('stats.community.thisYear', 'This year'), value: newUsers.thisYear },
     { key: 'all', label: t('stats.community.allTime', 'All time'), value: newUsers.allTime },
   ];
 
   return (
     <>
+      {section === 'community' && <>
       {/* One heading for the whole community half, then plain tile grids under
           it — the same shape the traffic half uses, rather than a card whose
           two halves were a big number and a cramped three-up cluster. */}
@@ -597,6 +598,7 @@ function CommunitySection({ range }: { range: Range }) {
               {formatCount(totals.total)}
             </div>
           </div>
+          <p className="text-xs text-zinc-400">{totals.registered.toLocaleString()} registered + {totals.legacy.toLocaleString()} legacy</p>
           {growth.monthly != null && (
             <div className="text-xs text-zinc-400 tabular-nums pb-1">
               {t('stats.community.growth', '+{{percent}}% this month', {
@@ -607,10 +609,13 @@ function CommunitySection({ range }: { range: Range }) {
         </div>
       </div>
 
+      </>}
+      {section === 'activity' && <>
       {/* Active gets its own heading and its own full-width row. It was
           previously wedged into the right half of the members card at a
           smaller type scale than any comparable figure on the page. */}
       <GroupHeading icon={Activity} title={activeLabel} />
+      <p className="text-xs text-zinc-400">Platform counts can include a configured external estimate. Milestones use logged activity only.</p>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
         {activeTiles.map((tile) => (
           <StatTile
@@ -622,6 +627,8 @@ function CommunitySection({ range }: { range: Range }) {
         ))}
       </div>
 
+      </>}
+      {section === 'community' && <>
       {/* New members by period — the same five figures the admin panel shows. */}
       <GroupHeading
         icon={UserPlus}
@@ -637,6 +644,8 @@ function CommunitySection({ range }: { range: Range }) {
         ))}
       </div>
 
+      </>}
+      {section === 'developers' && <>
       {/* Agents people have made at /app/agents that log in over MCP. Active
           means the agent called a tool in that window. */}
       {agentStats && (
@@ -674,6 +683,8 @@ function CommunitySection({ range }: { range: Range }) {
         </>
       )}
 
+      </>}
+      {section === 'community' && <>
       {/* The growth curve. Same currentColor treatment as the traffic chart, so
           every theme restyles it without a per-theme branch. */}
       <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 p-4">
@@ -737,6 +748,8 @@ function CommunitySection({ range }: { range: Range }) {
         )}
       </div>
 
+      </>}
+      {section === 'activity' && <>
       {/* Active people: daily, weekly and monthly as three layers, the same
           chart admin shows. Days before live recording are recounted from the
           activity log by the API, never estimated. */}
@@ -810,6 +823,7 @@ function CommunitySection({ range }: { range: Range }) {
         )}
       </div>
 
+      </>}
       {/* What each of these is a count of, in the endpoint's own words — the
           same reason the traffic half publishes its query. */}
       <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 p-4">
@@ -830,30 +844,35 @@ function CommunitySection({ range }: { range: Range }) {
 // Page
 // ---------------------------------------------------------------------------
 
-const LOWER_REVEAL_CAP_MS = 2500;
+const sections = [
+  ['overview', 'Overview'], ['community', 'Community & Growth'], ['activity', 'Activity & Retention'],
+  ['finance', 'Financial Transparency'], ['traffic', 'Traffic & Acquisition'],
+  ['developers', 'AI & Developer Ecosystem'], ['infrastructure', 'Infrastructure & Security'],
+  ['methodology', 'Historical Records & Methodology'],
+];
+
+function readSection() {
+  const key = new URLSearchParams(window.location.search).get('section');
+  return sections.find(([id]) => id === key)?.[0] ?? 'overview';
+}
 
 export default function StatsPage() {
-  const { t: _copy } = _useCopy();
+
   const { t } = useTranslation();
   const [range, setRange] = useState<Range>('all');
 
-  const { data, isLoading, isError, isFetching } = useSiteStats();
-  const stats: SiteStats | null = data && data.ok ? data : null;
-
-  // The community, money and audience halves come from three endpoints that
-  // answer at different moments. Showing each as it lands slid the ones
-  // under it down the page, so they appear together under the chart once all
-  // three have answered (or after a short cap, so one slow read never hides
-  // the rest).
-  const { isLoading: communityLoading } = useUserStats();
-  const { isLoading: financeLoading } = useFinanceStats();
-  const [lowerCapPassed, setLowerCapPassed] = useState(false);
+  const [section, setSection] = useState(readSection);
   useEffect(() => {
-    const timer = window.setTimeout(() => setLowerCapPassed(true), LOWER_REVEAL_CAP_MS);
-    return () => window.clearTimeout(timer);
+    const sync = () => setSection(readSection());
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
   }, []);
-  const showLower = lowerCapPassed || (!isLoading && !communityLoading && !financeLoading);
-  const unavailable: SiteStatsUnavailable | null = isUnavailable(data) ? data : null;
+  const community = useUserStats();
+  const { data, isLoading, isError } = useSiteStats();
+  const stats: SiteStats | null = data && data.ok ? data : null;
+  const unavailable = isUnavailable(data) ? data : null;
+  const edge = ['traffic', 'infrastructure', 'methodology'].includes(section);
+  const people = ['community', 'activity', 'developers'].includes(section);
 
   /**
    * Everything on the page below the header derives from the selected range,
@@ -923,52 +942,54 @@ export default function StatsPage() {
   return (
     <div className="min-h-screen">
       <SEOHead
-        title={_copy("copy.1340eb7a333e", { defaultValue: "Live Site Stats: Riftn Visitors and Members in Real Time" })}
-        description={_copy("copy.e1110847f32e", { defaultValue: "Live numbers for riftn.com: visitors measured at Cloudflare's edge, Riftn's own member counts, and what the platform earns and spends — revenue, costs and where the original token tax went, with every on-chain line linked to its transaction." })}
+        title="RIFTN Insights"
+        description="Public Platform & Ecosystem Analytics"
         url="https://riftn.com/stats"
         image="https://riftn.com/og/stats.jpg"
         jsonLd={{
           '@context': 'https://schema.org',
           '@type': 'Dataset',
-          name: 'Riftn live site statistics',
-          description: _copy("copy.67ae514e929e", { defaultValue: "Edge-measured visitor statistics for riftn.com alongside the platform’s own community figures — members, active users, signups and growth — published live." }),
+          name: 'RIFTN Insights',
+          description: 'Public Platform & Ecosystem Analytics',
           url: 'https://riftn.com/stats',
           creator: { '@type': 'Organization', name: 'Riftn' },
           isAccessibleForFree: true,
         }}
       />
-      <h1 className="sr-only">{_copy("copy.2baf411ba3c5", { defaultValue: "Riftn Live Site Statistics — Visitors, Page Views, Members and Active Users" })}</h1>
-
+      <h1 className="sr-only">RIFTN Insights</h1>
       <PageIsland
         icon="stats"
-        title={t('stats.title', 'Stats')}
-        subtitle={t('stats.subtitle', 'Real-time open source intel')}
-        actions={
-          stats ? (
-            <div className="flex items-center gap-1.5 pr-1">
-              <span className="relative flex h-2 w-2">
-                <span
-                  className={cn(
-                    'absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75',
-                    isFetching && 'animate-ping',
-                  )}
-                />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-              </span>
-              <span className="text-[11px] text-zinc-400">{t('stats.live', 'Live')}</span>
-            </div>
-          ) : undefined
-        }
-        tabs={
+        title="RIFTN Insights"
+        subtitle="Public Platform & Ecosystem Analytics"
+        tabs={['overview', 'developers', 'methodology'].includes(section) ? undefined : (
           <PageTabs
             value={range}
             onChange={setRange}
             tabs={RANGES.map((r) => ({ id: r.key, label: t(`stats.range.${r.key}`, r.label) }))}
           />
-        }
+        )}
       />
 
       <PageBody>
+        <nav aria-label="Insights sections" className="sticky top-0 z-10 flex gap-1 overflow-x-auto bg-zinc-950 p-2">
+          {sections.map(([id, title]) => (
+            <a key={id} href={'?section=' + id} aria-current={section === id ? 'page' : undefined}
+              className={cn('shrink-0 rounded-full px-4 py-3 text-sm', section === id ? 'bg-white text-black' : 'text-zinc-300 hover:bg-zinc-800')}
+              onClick={event => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                window.history.pushState(window.history.state, '', event.currentTarget.href);
+                setSection(id);
+                event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center' });
+              }}>{title}</a>
+          ))}
+        </nav>
+        {(people || section === 'overview') && !community.data && (
+          community.isLoading ? <Skeleton className="h-64" /> :
+            <button onClick={() => community.refetch()}>Community data unavailable · Retry</button>
+        )}
+        {section === 'overview' && community.data && <GrowthOverview stats={community.data} />}
+        {edge && <>
         {/* Same tiles and chart box as the loaded view, values blank, so the
             community half below never jumps when the traffic read lands. */}
         {isLoading && (
@@ -1008,12 +1029,12 @@ export default function StatsPage() {
           </div>
         )}
 
-        {stats && view && (
+        {section === 'traffic' && stats && view && (
           <>
             {/* Headline numbers */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
               <StatTile
-                label={t('stats.tile.visitorsToday', 'Visitors today')}
+                label={today?.estimated ? 'Estimated visitors today' : t('stats.tile.visitorsToday', 'Visitors today')}
                 value={formatCount(today?.visitors)}
                 hint={t('stats.tile.soFarToday', 'so far today, UTC')}
               />
@@ -1123,16 +1144,12 @@ export default function StatsPage() {
           </>
         )}
 
-        {/* Independent of the traffic half: a Cloudflare outage takes the
-            charts above with it, and there is no reason for it to take the
-            community numbers too. */}
-        {showLower && <CommunitySection range={range} />}
-
-        {/* Its own endpoint and its own failure, for the same reason. */}
-        {showLower && <FinanceSection range={range} />}
-
-        {showLower && stats && view && (
+        </>}
+        {people && <CommunitySection range={range} section={section} />}
+        {section === 'finance' && <FinanceSection range={range} />}
+        {edge && stats && view && (
           <>
+            {section === 'traffic' && <>
             {/* Where people are, and what they browse with */}
             <div data-kit-flat-skip className="grid grid-cols-1 lg:grid-cols-2 gap-0 sm:gap-3">
               <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 p-4">
@@ -1185,6 +1202,8 @@ export default function StatsPage() {
               </div>
             </div>
 
+            </>}
+            {section === 'infrastructure' && <>
             {/* Edge health */}
             <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 p-4">
               <div className="flex items-center gap-2 mb-3">
@@ -1221,6 +1240,8 @@ export default function StatsPage() {
               </div>
             </div>
 
+            </>}
+            {section === 'methodology' && <>
             <ProvenancePanel stats={stats} />
 
             {/* Reading the numbers honestly matters as much as publishing them:
@@ -1341,6 +1362,7 @@ export default function StatsPage() {
                 )}
               </ul>
             </div>
+            </>}
           </>
         )}
       </PageBody>
