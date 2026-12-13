@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-afterEach(() => { vi.unstubAllGlobals(); localStorage.clear(); });
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); localStorage.clear(); });
 describe('feature language packs', () => {
   it('loads an English feature only when its strings are used', async () => {
     vi.resetModules();
@@ -82,18 +82,23 @@ describe('announcing language packs', () => {
       return { ok: true, json: async () => packs[group] ?? {} };
     }));
     const { default: i18n } = await import('./index');
+    // The default waitFor interval and the announcement timer are both
+    // 50ms. Resolve the mocked downloads before advancing that timer.
+    vi.useFakeTimers();
     const announced = vi.fn();
     i18n.store.on('added', announced);
 
     i18n.t('editor.packProbe');
     i18n.t('careers.packProbe');
-    await vi.waitFor(() => expect(i18n.getResource('en', 'translation', 'careers.packProbe')).toBe('Shop loaded'));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(i18n.getResource('en', 'translation', 'careers.packProbe')).toBe('Shop loaded');
     // In the store, and readable, before anything is announced.
     expect(i18n.t('editor.packProbe')).toBe('Editor loaded');
     expect(announced).not.toHaveBeenCalled();
 
-    await vi.waitFor(() => expect(announced).toHaveBeenCalled());
-    await new Promise((resolve) => setTimeout(resolve, 150));
+    await vi.advanceTimersByTimeAsync(50);
+    expect(announced).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(150);
     expect(announced).toHaveBeenCalledTimes(1);
     expect(announced.mock.calls[0].slice(0, 2)).toEqual(['en', 'translation']);
   });
