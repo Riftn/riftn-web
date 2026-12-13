@@ -967,6 +967,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
 
       const tokenId = mintResponse.createdTokenId;
       mintedTokenId = String(tokenId);
+      if (playlist) mintedStreamId = mintResponse.stream?._id;
       logger.info('Live post created', { tokenId, mint: mintingThisStream });
       if (wasDismissed()) return;
 
@@ -1049,7 +1050,6 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
 
       if (playlist) {
         if (mintResponse.stream?.provider !== 'external') {
-          discardFailedLaunch(String(tokenId), mintResponse.stream?._id || '');
           throw new Error('External streaming is unavailable. Please try again later.');
         }
         draft.clear();
