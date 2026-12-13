@@ -277,7 +277,6 @@ function formatTimeAgo(dateStr: string): string {
 // ──────────────────────────────────────────────────
 // Feature Card Component (PostCard-style UI)
 // ──────────────────────────────────────────────────
-const MOVED_STATUSES = new Set<string>(['shipped', 'completed', 'in_progress']);
 
 function FeatureCard({
   feature,
@@ -470,7 +469,7 @@ function FeatureCard({
           badgeLookupId={feature.author_username || feature.author_wallet_address}
           // Queued and Shipped are listed by when they moved, so the header
           // shows that time; the posting date stays in the footer.
-          timestamp={formatTimeAgo(MOVED_STATUSES.has(feature.status) ? feature.updated_at || feature.created_at : feature.created_at)}
+          timestamp={formatTimeAgo(feature.status === 'in_progress' ? feature.updated_at || feature.created_at : feature.created_at)}
         />
         {(isAuthor || canSetStatus) && (
           <div className="relative shrink-0" ref={menuRef}>
@@ -1051,7 +1050,7 @@ function ShippedCard({ feature }: { feature: FeatureRequest }) {
 
         {/* Translate control */}
         <PostMetadata
-          timestamp={feature.updated_at}
+          timestamp={feature.created_at}
           translateControl={{
             isTranslated: isShippedTranslated,
             isLoading: isShippedTranslateLoading,
