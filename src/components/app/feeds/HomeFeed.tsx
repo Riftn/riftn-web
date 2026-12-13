@@ -425,8 +425,25 @@ function SortFilterSection({
   );
 }
 
-// Module-level so a feed re-render does not hand React a new component type and
-// remount the carousel (and everything inside it) on every update.
+/** A tall first post can put the opening reel several screens away. */
+function OpeningReelPlaceholder({ onNear }: { onNear: () => void }) {
+  const slot = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = slot.current;
+    if (!node || typeof IntersectionObserver === 'undefined') { onNear(); return; }
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        observer.disconnect();
+        onNear();
+      }
+    }, { rootMargin: '320px 0px' });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [onNear]);
+  return <div ref={slot}><ShortsReelPlaceholder /></div>;
+}
+
+// Keep a stable component type across feed updates.
 function RadioCarouselSection({ stations }: { stations: RadioStation[] }) {
   const navigate = useNavigate();
   const { t } = useI18n();
@@ -1326,6 +1343,14 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
   // before that filled it with seconds-long clips nobody had watched yet.
   // Gated: this is a SECOND /api/feed that used to race the primary feed at boot
   // (LCP audit 7/14), and it's dead weight entirely when shorts are disabled.
+  // Keep both requests off a phone's initial path when the row is distant.
+  // A gesture starts warming it even before it reaches the observer margin.
+  const interacted = useFirstInteraction();
+  const [reelNear, setReelNear] = useState(false);
+  const onReelNear = useCallback(() => startTransition(() => setReelNear(true)), []);
+  const reelsWanted = interacted || reelNear || viewMode !== 'posts' ||
+    typeof IntersectionObserver === 'undefined' || window.innerWidth >= 768;
+  const fetchReels = shortsEnabled && railsEnabled && isHomeActive && !isKidsMode && reelsWanted;
   const scrollFeed = useUnifiedFeed({
     limit: SCROLL_REEL_FETCH_LIMIT,
     postType: 'video',
@@ -1333,12 +1358,12 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
     sortOrder: 'desc',
     range: 'month',
     status: 'all',
-    enabled: shortsEnabled && railsEnabled && isHomeActive && !isKidsMode,
+    enabled: fetchReels,
   });
 
   const scrollPhotosFeed = useUnifiedFeed({
     limit: 20, postType: 'feed-images', search: 'soundtrack',
-    sortBy: 'views', sortOrder: 'desc', range: 'month', status: 'all', enabled: shortsEnabled && railsEnabled && isHomeActive && !isKidsMode,
+    sortBy: 'views', sortOrder: 'desc', range: 'month', status: 'all', enabled: fetchReels && shortsPhotosOn,
   });
 
   // Flip the rails gate once the primary feed's first page settles (data or error).
@@ -1711,29 +1736,28 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
   const shortsRotation = useShortsRotation(
     shortsCandidates, shortsCount, `${walletAddress ?? 'guest'}:${shuffleKey}:${shortsVisit}`,
     `home-shorts-recent:${walletAddress ?? 'guest'}`, shortsHistoryStore,
-    isHomeActive && (!!scrollFeed.data || scrollFeed.isError) && (!!scrollPhotosFeed.data || scrollPhotosFeed.isError),
-    (!scrollFeed.hasNextPage || scrollFeed.isError) && (!scrollPhotosFeed.hasNextPage || scrollPhotosFeed.isError),
+    isHomeActive && (!!scrollFeed.data || scrollFeed.isError) && (!shortsPhotosOn || !!scrollPhotosFeed.data || scrollPhotosFeed.isError),
+    (!scrollFeed.hasNextPage || scrollFeed.isError) && (!shortsPhotosOn || !scrollPhotosFeed.hasNextPage || scrollPhotosFeed.isError),
   );
   const shortsBatches = useMemo(() => shortsRotation.batches.map(batch => batch.map(mapCarouselItem)),
     [shortsRotation.batches, mapCarouselItem]);
   // What a row's viewer carries on into after the row's own shorts, and the
   // pages behind it: a row used to stop dead on its tenth short.
   const shortsPool = useMemo(() => shortsCandidates.map(mapCarouselItem), [shortsCandidates, mapCarouselItem]);
-  const shortsHasMore = !!(scrollFeed.hasNextPage || scrollPhotosFeed.hasNextPage);
-  const shortsLoadingMore = scrollFeed.isFetchingNextPage || scrollPhotosFeed.isFetchingNextPage;
+  const shortsHasMore = !!(scrollFeed.hasNextPage || (shortsPhotosOn && scrollPhotosFeed.hasNextPage));
+  const shortsLoadingMore = scrollFeed.isFetchingNextPage || (shortsPhotosOn && scrollPhotosFeed.isFetchingNextPage);
   const loadMoreShorts = useCallback(() => {
     if (scrollFeed.hasNextPage && !scrollFeed.isFetching) void scrollFeed.fetchNextPage();
-    if (scrollPhotosFeed.hasNextPage && !scrollPhotosFeed.isFetching) void scrollPhotosFeed.fetchNextPage();
-  }, [scrollFeed.hasNextPage, scrollFeed.isFetching, scrollFeed.fetchNextPage,
+    if (shortsPhotosOn && scrollPhotosFeed.hasNextPage && !scrollPhotosFeed.isFetching) void scrollPhotosFeed.fetchNextPage();
+  }, [shortsPhotosOn, scrollFeed.hasNextPage, scrollFeed.isFetching, scrollFeed.fetchNextPage,
     scrollPhotosFeed.hasNextPage, scrollPhotosFeed.isFetching, scrollPhotosFeed.fetchNextPage]);
   // Rows further down the feed need more clips, but nobody sees them before
   // scrolling: fetch the extra pages (50 videos each) after the first touch.
-  const interacted = useFirstInteraction();
   useEffect(() => {
     if (!isHomeActive || !interacted || !shortsCount || shortsRotation.batches.length >= shortsCount) return;
     if (scrollFeed.hasNextPage && !scrollFeed.isFetching && !scrollFeed.isError) void scrollFeed.fetchNextPage();
-    if (scrollPhotosFeed.hasNextPage && !scrollPhotosFeed.isFetching && !scrollPhotosFeed.isError) void scrollPhotosFeed.fetchNextPage();
-  }, [isHomeActive, interacted, shortsCount, shortsRotation.batches.length, scrollFeed.hasNextPage, scrollFeed.isFetching,
+    if (shortsPhotosOn && scrollPhotosFeed.hasNextPage && !scrollPhotosFeed.isFetching && !scrollPhotosFeed.isError) void scrollPhotosFeed.fetchNextPage();
+  }, [shortsPhotosOn, isHomeActive, interacted, shortsCount, shortsRotation.batches.length, scrollFeed.hasNextPage, scrollFeed.isFetching,
     scrollFeed.isError, scrollFeed.fetchNextPage, scrollPhotosFeed.hasNextPage, scrollPhotosFeed.isFetching,
     scrollPhotosFeed.isError, scrollPhotosFeed.fetchNextPage]);
 
@@ -2159,7 +2183,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
         // from two more requests. Hold its place until they answer, or it lands
         // seconds later and pushes the post being read down the screen.
         else if (batchIndex === 0 && shortsCount > 0 && shortsRotation.pending && colCount <= 1 && viewMode !== 'list') inserts.push(
-          <div key="shorts-pending" data-shorts-after-post={posts}><ShortsReelPlaceholder /></div>,
+          <div key="shorts-pending" data-shorts-after-post={posts}><OpeningReelPlaceholder onNear={onReelNear} /></div>,
         );
         // Keep other inserts at least two posts away from a Shorts boundary.
         if (slot === homeSuggestedAfter(colCount) && isAuthenticated) inserts.push(<MobileWhoToFollowCarousel key="who-to-follow" />);

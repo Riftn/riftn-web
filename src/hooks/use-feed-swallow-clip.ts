@@ -34,7 +34,7 @@ export function useFeedSwallowClip(
   containerRef: RefObject<HTMLElement | null>,
   cutSelector: string,
   deps: unknown[] = [],
-  opts: { allThemes?: boolean; off?: boolean; edge?: 'top' | 'bottom'; frameOnly?: boolean } = {},
+  opts: { allThemes?: boolean; off?: boolean; edge?: 'top' | 'bottom'; frameOnly?: boolean; measureAfterLayout?: boolean } = {},
 ) {
   const isActivePage = useContext(CachedPageActiveContext);
   useLayoutEffect(() => {
@@ -306,8 +306,10 @@ export function useFeedSwallowClip(
     document.addEventListener('transitionrun', onMotion, true);
     document.addEventListener('transitionend', onMotion, true);
     document.addEventListener('transitioncancel', onMotion, true);
-    // Apply before paint so the initial render never exposes uncut content.
-    update();
+    // Home observes its nonempty content and bounds. The first observer
+    // delivery already runs after layout and before paint, so avoid forcing
+    // a second layout synchronously in the React commit.
+    if (!opts.measureAfterLayout) update();
     return () => {
       window.removeEventListener('scroll', onScroll, { capture: true });
       window.removeEventListener('resize', onResize);
@@ -322,5 +324,5 @@ export function useFeedSwallowClip(
       if (bounds) bounds.style.overflow = originalOverflow;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [containerRef, cutSelector, opts.allThemes, opts.off, opts.edge, opts.frameOnly, isActivePage, ...deps]);
+  }, [containerRef, cutSelector, opts.allThemes, opts.off, opts.edge, opts.frameOnly, opts.measureAfterLayout, isActivePage, ...deps]);
 }

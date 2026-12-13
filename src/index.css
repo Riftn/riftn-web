@@ -6840,7 +6840,8 @@ html[data-theme="horror"] [data-creator-page] { --cr-accent: linear-gradient(135
   .dehub-intro .dehub-intro-brand { padding: 2px 0; }
   .dehub-intro .dehub-intro-brand img { height: 17px; }
   .dehub-intro .dehub-intro-pills { margin-top: 140px; margin-bottom: 14px; justify-content: center; }
-  .dehub-intro .dehub-intro-pills > button { width: 36px; height: 4px; }
+  .dehub-intro .dehub-intro-pills > button { width: 36px; height: 32px; margin-block: -14px; }
+  .dehub-intro .dehub-intro-pills > button > span { height: 4px; }
   .dehub-intro .dehub-intro-stage { padding-right: 0; text-align: center; }
   .dehub-intro .dehub-intro-head { font-size: 26px; }
   .dehub-intro .dehub-intro-desc { margin-left: auto; margin-right: auto; margin-top: 8px; font-size: 13.5px; }
@@ -6891,10 +6892,10 @@ html[data-theme="horror"] [data-creator-page] { --cr-accent: linear-gradient(135
   }
   html[data-theme="light"] .dehub-intro.dehub-intro .dehub-intro-about { border-color: rgb(0 0 0 / 0.08); }
   html[data-system-tone="light"] .dehub-intro.dehub-intro .dehub-intro-about { border-color: rgb(0 0 0 / 0.08); }
-  html[data-theme="light"] .dehub-intro.dehub-intro .dehub-intro-pills > button { background: rgb(0 0 0 / 0.1); }
-  html[data-system-tone="light"] .dehub-intro.dehub-intro .dehub-intro-pills > button { background: rgb(0 0 0 / 0.1); }
-  html[data-theme="light"] .dehub-intro.dehub-intro .dehub-intro-pills > button > span { background: #111114; }
-  html[data-system-tone="light"] .dehub-intro.dehub-intro .dehub-intro-pills > button > span { background: #111114; }
+  html[data-theme="light"] .dehub-intro.dehub-intro .dehub-intro-pills > button > span { background: rgb(0 0 0 / 0.1); }
+  html[data-system-tone="light"] .dehub-intro.dehub-intro .dehub-intro-pills > button > span { background: rgb(0 0 0 / 0.1); }
+  html[data-theme="light"] .dehub-intro.dehub-intro .dehub-intro-pills > button > span > span { background: #111114; }
+  html[data-system-tone="light"] .dehub-intro.dehub-intro .dehub-intro-pills > button > span > span { background: #111114; }
   html[data-theme="light"] .dehub-intro.dehub-intro .dehub-intro-ctas > *:not(#_):not(#_) {
     background: rgb(0 0 0 / 0.05) !important; color: #111114 !important; border-color: rgb(0 0 0 / 0.1) !important;
   }
