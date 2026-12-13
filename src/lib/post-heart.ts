@@ -4,10 +4,11 @@ import type { PostReaction } from './reactions';
 const key = 'riftn.posts.heart';
 const listeners = new Set<() => void>();
 
-// Use Love unless the viewer explicitly chose the thumb in Appearance.
+// Off by default for everyone: 👍 is the standard one-tap reaction. The heart is
+// a personal preference (Settings > Appearance), never a platform-wide default.
 function read() {
-  try { return localStorage.getItem(key) !== 'false'; }
-  catch { return true; }
+  try { return localStorage.getItem(key) === 'true'; }
+  catch { return false; }
 }
 
 let enabled = read();
@@ -36,12 +37,12 @@ export function setPostHeart(value: boolean) {
 }
 
 export function usePostHeart() {
-  return useSyncExternalStore(subscribe, () => enabled, () => true);
+  return useSyncExternalStore(subscribe, () => enabled, () => false);
 }
 
 // Preserve the exact reaction for undo, including older boolean-only likes.
-export function useHeartTap(held: PostReaction | null, liked: boolean, disliked: boolean): 'love' | 'like' | null {
-  const preferred = usePostHeart();
+export function useHeartTap(held: PostReaction | null, liked: boolean, disliked: boolean, live = false): 'love' | 'like' | null {
+  const preferred = usePostHeart() || live;
   if (!preferred || disliked || (held && held !== 'like' && held !== 'love')) return null;
   if (held === 'like' || held === 'love') return held;
   return liked ? 'like' : 'love';

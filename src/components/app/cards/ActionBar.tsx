@@ -772,7 +772,7 @@ export function ActionBar({
     }
   }, [onLiveReaction]);
 
-  const heartTap = useHeartTap(myReaction, isLiked, isDisliked);
+  const heartTap = useHeartTap(myReaction, isLiked, isDisliked, !!onLiveReaction);
   const handleVote = useCallback((vote: boolean) => {
     if (vote && onLiveReaction && isAuthenticated && !externalDisabled && isLiked) {
       return repeatLiveReaction(myReaction && isPositiveReaction(myReaction) ? myReaction : 'like');
