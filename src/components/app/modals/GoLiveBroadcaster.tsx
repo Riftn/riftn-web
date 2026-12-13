@@ -50,6 +50,7 @@ import {
   requestDisplayCapture,
   requestSharedTabCapture,
   setHearSharedAudioLocally,
+  tuneDisplayAudio,
   tuneDisplayTrack,
 } from '@/lib/livepeer/display-capture';
 import {
@@ -425,6 +426,7 @@ function mixAudio(tracks: MediaStreamTrack[]): AudioMix | null {
       void ctx.close().catch(() => undefined);
       return null;
     }
+    tuneDisplayAudio(track);
     return { ctx, track };
   } catch (error) {
     logger.warn('Audio mixing failed; publishing the microphone alone', error);
