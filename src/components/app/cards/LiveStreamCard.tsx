@@ -2525,7 +2525,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                       liveShare
                       visibility={stream.visibility}
                       quickRepost={isFullscreen}
-                      onLiveReaction={sendLiveReaction}
+                      onLiveReaction={stream.isLive && !streamEnded ? sendLiveReaction : undefined}
                       postId={stream.id}
                       tokenId={parseInt(stream.id, 10) || undefined}
                       isLiked={stream.isLiked}
@@ -2799,7 +2799,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 onShareToPublicChat={shareToPublicChat}
                 liveShare
                 visibility={stream.visibility}
-                onLiveReaction={sendLiveReaction}
+                onLiveReaction={stream.isLive && !streamEnded ? sendLiveReaction : undefined}
                 postId={stream.id}
                 tokenId={parseInt(stream.id, 10) || undefined}
                 isLiked={stream.isLiked}
@@ -2831,7 +2831,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           <ActionBar
             liveShare
             visibility={stream.visibility}
-            onLiveReaction={sendLiveReaction}
+            onLiveReaction={stream.isLive && !streamEnded ? sendLiveReaction : undefined}
             onShareToPublicChat={shareToPublicChat}
             postId={stream.id}
             tokenId={parseInt(stream.id, 10) || undefined}
