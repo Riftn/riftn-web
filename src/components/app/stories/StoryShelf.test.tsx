@@ -38,22 +38,24 @@ vi.mock('@/hooks/use-story-shelf', () => ({
 it('keeps Moment media off the shelf, opens Moments on tap, and keeps lives when Stories are hidden', () => {
   prefs.storiesEnabled = true;
   const view = render(<StoryShelf />);
-  const moment = screen.getByRole('listitem', { name: 'River Song' });
+  const activity = screen.getByRole('group', { name: 'Activity' });
+  expect(activity.querySelector('button[role="listitem"]')).toBeNull();
+  const moment = screen.getByRole('button', { name: 'River Song' });
   expect(moment.querySelector('[data-st-stack], img[src="/seen.jpg"], img[src="/opening.jpg"]')).toBeNull();
   fireEvent.click(moment);
   expect(useStoriesStore.getState().viewer?.entries[0].items.map(item => item.id)).toEqual(['seen', 'clip']);
   useStoriesStore.setState({ viewer: null });
   prefs.storiesEnabled = false;
   view.rerender(<StoryShelf />);
-  expect(screen.queryByRole('listitem', { name: 'River Song' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'River Song' })).toBeNull();
   expect(view.container.querySelector('[data-kind="me"]')).toBeNull();
-  expect(screen.getByRole('listitem', { name: 'Live now' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Live now' })).toBeTruthy();
 });
 
 it('opens the stage context menu from the keyboard and joins the selected stage', async () => {
   prefs.storiesEnabled = true;
   render(<StoryShelf />);
-  fireEvent.keyDown(screen.getByRole('listitem', { name: 'Live now' }), { key: 'F10', shiftKey: true });
+  fireEvent.keyDown(screen.getByRole('button', { name: 'Live now' }), { key: 'F10', shiftKey: true });
   expect(await screen.findByRole('menuitem', { name: 'Hide live' })).toBeTruthy();
   expect(screen.queryByRole('menuitem', { name: 'Hide story' })).toBeNull();
   fireEvent.click(screen.getByRole('menuitem', { name: 'Join' }));
@@ -64,23 +66,23 @@ it('hides a story without hiding live activity and can restore the full bar', as
   prefs.storiesEnabled = true;
   const view = render(<StoryShelf />);
   try {
-    fireEvent.contextMenu(screen.getByRole('listitem', { name: 'River Song' }));
+    fireEvent.contextMenu(screen.getByRole('button', { name: 'River Song' }));
     expect(await screen.findByRole('menuitem', { name: 'Watch' })).toBeTruthy();
     expect(screen.getByRole('menuitem', { name: 'Mute Account' })).toBeTruthy();
     expect(screen.getByRole('menuitem', { name: 'Block Creator' })).toBeTruthy();
     fireEvent.click(screen.getByRole('menuitem', { name: 'Hide story' }));
-    expect(screen.queryByRole('listitem', { name: 'River Song' })).toBeNull();
-    const live = screen.getByRole('listitem', { name: 'Live now' });
+    expect(screen.queryByRole('button', { name: 'River Song' })).toBeNull();
+    const live = screen.getByRole('button', { name: 'Live now' });
     fireEvent.contextMenu(live);
     fireEvent.click(screen.getByRole('menuitem', { name: 'Hide activity bar' }));
-    expect(screen.queryByRole('listitem', { name: 'Live now' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Live now' })).toBeNull();
     expect(view.container.querySelector('[data-create-ask]')).toBeTruthy();
     expect(expectedShelfSeat()).toBe('ask');
     expect(view.container.querySelector('[data-story-shelf]')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Show activity bar' })).toBeNull();
     act(() => setActivityBarHidden(false));
-    expect(screen.getByRole('listitem', { name: 'Live now' })).toBeTruthy();
-    expect(screen.queryByRole('listitem', { name: 'River Song' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Live now' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'River Song' })).toBeNull();
   } finally {
     view.unmount();
     setActivityBarHidden(false);
@@ -117,7 +119,7 @@ it('gives every pill a face, a name and a line', () => {
   expect(container.querySelector('[data-kind="person"] [data-live-orbit]')).toBeNull();
   // Your own tile only shows with a Moment up; the Create tile leads the row.
   expect(container.querySelector('[data-kind="me"]')).toBeNull();
-  expect(screen.getByRole('listitem', { name: 'Create' })).toHaveAttribute('aria-haspopup', 'menu');
+  expect(screen.getByRole('button', { name: 'Create' })).toHaveAttribute('aria-haspopup', 'menu');
 });
 
 it('reserves both rows on immersive home and clears the extra space on ordinary home', () => {

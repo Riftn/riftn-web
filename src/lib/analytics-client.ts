@@ -63,6 +63,7 @@ function load(): void {
         },
         autocapture: false,
         disable_session_recording: true,
+        disable_surveys: true,
         respect_dnt: true,
         persistence: 'localStorage+cookie',
       });
