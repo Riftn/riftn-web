@@ -123,11 +123,11 @@ export async function requestSharedTabCapture(
   throw new Error('The selected tab did not provide audio with the requested local playback');
 }
 
-/** Tells the encoder the shared sound is music, so it is not squeezed like speech. */
-export function tuneDisplayAudio(track: MediaStreamTrack | null | undefined): void {
+/** Web Audio destinations create fresh tracks without their inputs' music hint. */
+export function tuneDisplayAudio(track: MediaStreamTrack | null | undefined, music = true): void {
   if (!track) return;
   try {
-    track.contentHint = 'music';
+    track.contentHint = music ? 'music' : '';
   } catch {
     /* read-only on older engines */
   }

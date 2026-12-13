@@ -1,11 +1,19 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { displaySurfaceOf, requestDisplayCapture, requestSharedTabCapture, tuneDisplayTrack } from './display-capture';
+import { displaySurfaceOf, requestDisplayCapture, requestSharedTabCapture, tuneDisplayAudio, tuneDisplayTrack } from './display-capture';
 
 function track(displaySurface?: string) {
   return { getSettings: () => ({ displaySurface }), contentHint: '' } as unknown as MediaStreamTrack;
 }
 
 describe('display capture', () => {
+  it('keeps the music hint on a fresh mix and clears it when returning to voice', () => {
+    const mix = track();
+    tuneDisplayAudio(mix);
+    expect(mix.contentHint).toBe('music');
+    tuneDisplayAudio(mix, false);
+    expect(mix.contentHint).toBe('');
+  });
+
   afterEach(() => {
     vi.unstubAllGlobals();
   });

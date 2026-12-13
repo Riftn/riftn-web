@@ -21,6 +21,7 @@
  * Inputs are borrowed, never owned: stopping the mixer leaves the camera, the
  * microphone and the guests' tracks running.
  */
+import { tuneDisplayAudio } from '@/lib/livepeer/display-capture';
 import type { WhipSession } from '@/lib/livepeer/whip';
 import { createLogger } from '@/lib/logger';
 import { startFrameClock } from '@/lib/studio/frame-clock';
@@ -200,6 +201,7 @@ export function createGuestMixer(): GuestMixer {
 
   const wireHostAudio = () => {
     if (!audioCtx || !mixOut) return;
+    tuneDisplayAudio(mixOut.stream.getAudioTracks()[0], hostAudio?.contentHint === 'music');
     try { hostNode?.disconnect(); } catch { /* already gone */ }
     hostNode = null;
     if (hostAudio && hostAudio.readyState === 'live') {
