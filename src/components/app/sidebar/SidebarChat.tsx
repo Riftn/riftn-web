@@ -333,59 +333,17 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
     return () => window.clearTimeout(release);
   }, [visibleCount]);
 
-  // Scroll to bottom (jump, not animated). For initial load we retry a few times
-  // because async content (avatars, link previews, GIFs) keeps growing scrollHeight
-  // after the initial paint.
-  const scrollToBottom = useCallback((retry = false) => {
-    const el = scrollContainerRef.current;
-    if (!el) return;
-    el.scrollTop = el.scrollHeight;
-    if (retry) {
-      // Retry after async images/link previews settle.
-      [50, 150, 350, 800].forEach((ms) => {
-        setTimeout(() => {
-          const node = scrollContainerRef.current;
-          if (node) node.scrollTop = node.scrollHeight;
-        }, ms);
-      });
-    }
-  }, []);
-
-  // First time messages become available — jump to bottom synchronously before paint
-  // so the user never sees a "starts at top then jumps" flash.
-  const didInitialScrollRef = useRef(false);
-  useLayoutEffect(() => {
-    if (didInitialScrollRef.current) return;
-    if (mergedItems.length === 0) return;
-    const el = scrollContainerRef.current;
-    // Tab may be hidden (clientHeight 0) on initial mount — defer until visible.
-    if (!el || el.clientHeight === 0) return;
-    didInitialScrollRef.current = true;
-    scrollToBottom(true);
-  }, [mergedItems.length, scrollToBottom]);
-
-  // CSS-hidden tabs do not reliably produce a ResizeObserver transition, and
-  // browsers can reset a hidden scroll container to the top. The tab owner
-  // knows exactly when Chat becomes visible, so re-anchor on every activation.
-  useLayoutEffect(() => {
-    if (!isActive || mergedItems.length === 0 || addingOlder.current) return;
-    didInitialScrollRef.current = true;
-    scrollToBottom(true);
-  }, [isActive, mergedItems.length, scrollToBottom]);
-
-  // Rows keep growing after they land (images, reply quotes, reactions), so
-  // keep the newest line fully in view while the reader is at the bottom.
+  // Anchor once on activation or first data. The observer follows later
+  // image and message resizes without pulling a reader out of history.
   const followLatest = useRef(true);
+  const hasMessages = mergedItems.length > 0;
+  useLayoutEffect(() => {
+    if (!isActive || !hasMessages || addingOlder.current) return;
+    followLatest.current = true;
+    const node = scrollContainerRef.current;
+    if (node) node.scrollTop = node.scrollHeight;
+  }, [isActive, hasMessages]);
   useStickToBottom(scrollContainerRef, () => followLatest.current && !addingOlder.current && !olderAnchor.current, isActive);
-
-  // When subsequent new messages arrive, smooth-scroll to bottom.
-  useEffect(() => {
-    if (!didInitialScrollRef.current || addingOlder.current) return;
-    if (mergedItems.length > 0) {
-      scrollToBottom();
-    }
-  }, [mergedItems.length, scrollToBottom]);
-
 
   const handleVoiceRecordingComplete = useCallback(async (blob: Blob, _duration: number) => {
     if (!isAuthenticated) { openLoginModal(); return; }
