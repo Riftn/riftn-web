@@ -132,8 +132,6 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activeItemEl, setActiveItemEl] = useState<HTMLElement | null>(null);
   const indicatorRef = useRef<HTMLDivElement>(null);
-  const [renderCompactLogo, setRenderCompactLogo] = useState(isCollapsed);
-  const logoRevealTimerRef = useRef<number | null>(null);
 
   // Menu search. Always shown on the open rail; on the collapsed rail it stays
   // out of the way until the list is scrolled.
@@ -198,30 +196,6 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
     indicator.style.height = `${height}px`;
     indicator.style.visibility = 'visible';
   }, [activeItemEl]);
-
-  useEffect(() => {
-    if (logoRevealTimerRef.current !== null) {
-      window.clearTimeout(logoRevealTimerRef.current);
-      logoRevealTimerRef.current = null;
-    }
-
-    if (isCollapsed) {
-      setRenderCompactLogo(true);
-      return;
-    }
-
-    logoRevealTimerRef.current = window.setTimeout(() => {
-      setRenderCompactLogo(false);
-      logoRevealTimerRef.current = null;
-    }, 500);
-
-    return () => {
-      if (logoRevealTimerRef.current !== null) {
-        window.clearTimeout(logoRevealTimerRef.current);
-        logoRevealTimerRef.current = null;
-      }
-    };
-  }, [isCollapsed]);
 
   useEffect(() => {
     if (typeof ResizeObserver !== 'undefined') return;
@@ -293,13 +267,6 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
     } else {
       navigate('/app');
     }
-  };
-
-  const handleToggleCollapse = () => {
-    if (!isCollapsed) {
-      setRenderCompactLogo(true);
-    }
-    toggleCollapse();
   };
 
   const handlePostClick = async () => {
@@ -513,7 +480,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   // room for an input. Tapping it opens the rail and lands the caret in the
   // field that has just appeared.
   const handleCollapsedSearchClick = () => {
-    handleToggleCollapse();
+    toggleCollapse();
     window.setTimeout(() => searchInputRef.current?.focus(), 80);
   };
 
@@ -648,17 +615,14 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
         // instead, which made its width depend on its own inner padding — and
         // light/minimal strip that padding from [data-side-panel] (index.css),
         // so collapsed it measured 36px there vs 44px everywhere else.
-        "hidden lg:flex sticky top-0 h-screen px-2 pb-2 flex-col overflow-hidden items-stretch transition-[width,padding] duration-500 ease-in-out motion-reduce:transition-none z-0 isolate will-change-[width]",
+        "hidden lg:flex sticky top-0 h-screen px-2 pb-2 flex-col overflow-hidden items-stretch z-0 isolate",
         isCollapsed ? "w-[68px] pt-[16.5px]" : "w-[68px] pt-[2px] lg:w-[231px] lg:px-[18px] lg:pt-0 lg:-mt-[3px]"
       )}>
         {/* Logo & Coin Balance */}
         <div className={cn("relative z-10 flex items-center justify-between w-full", isCollapsed ? "mb-[14px]" : "mb-[14px] lg:mb-[15px]")}>
           <div className={cn("flex items-center", isCollapsed ? "mt-[0.5px] mx-auto" : "mt-[9px] mx-auto lg:mx-0")}>
             <button
-              onPointerDown={() => {
-                if (!isCollapsed) setRenderCompactLogo(true);
-              }}
-              onClick={handleToggleCollapse}
+              onClick={toggleCollapse}
               className={cn(
                 "flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-lg transition-colors relative -top-[1.5px]",
                 isLightTheme ? "hover:bg-zinc-200" : "hover:bg-zinc-800",
@@ -673,53 +637,25 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
               data-glass-bare-action
               className={cn(
                 "cursor-pointer flex items-center justify-center",
-                renderCompactLogo ? "overflow-hidden" : "overflow-visible",
-                // Compact width HUGS the 22px mark rather than padding it to 28.
-                // The row is mx-auto inside the rail's 44px content box, and
-                // margin:auto silently resolves to 0 the moment the row is wider
-                // than that — so the old 28 + 4 + 20 = 52px row could not centre
-                // and ran off to the right instead, putting the toggle outside
-                // the nav panel's column entirely. 22 + 4 + 18 = 44 fits exactly,
-                // so the pair sits on the panel's own centre line.
-                renderCompactLogo ? "w-[24px] h-[24px]" : "w-[135px] h-[42px]"
+                isCollapsed ? "overflow-hidden" : "overflow-visible",
+                isCollapsed ? "w-[24px] h-[24px]" : "w-[135px] h-[42px]"
               )}
             >
-              {!renderCompactLogo ? <RiftnWordmark light={isLightTheme} /> : isWarTheme ? (
-                <>
-                  <WarLogo
-                    src={dehubLogoCompact}
-                    alt="Riftn"
-                    className={cn("h-[20px] w-[24px] object-contain", !renderCompactLogo && "hidden")}
-                  />
-                  <WarLogo
-                    src={riftnWordmarkWhite}
-                    alt="Riftn"
-                    className={cn("h-[40.6px] w-[135px] relative -top-[3px]", renderCompactLogo && "hidden")}
-                  />
-                </>
+              {!isCollapsed ? <RiftnWordmark light={isLightTheme} /> : isWarTheme ? (
+                <WarLogo src={dehubLogoCompact} alt="Riftn" className="h-[20px] w-[24px] object-contain" />
               ) : (
-                <>
-                  <img
-                    src={isLightTheme ? dehubMarkBlack : dehubLogoCompact}
-                    data-logo-ink={isLightTheme || undefined}
-                    alt="Riftn"
-                    className={cn("h-[20px] w-[24px] object-contain", !renderCompactLogo && "hidden")}
-                    decoding="async"
-                  />
-                  <img
-                    src={riftnWordmarkWhite}
-                    alt="Riftn"
-                    className={cn("h-[40.6px] w-[135px] object-contain relative -top-[3px]", renderCompactLogo && "hidden")}
-                    fetchPriority="high"
-                    decoding="async"
-                    onError={() => setRenderCompactLogo(true)}
-                  />
-                </>
+                <img
+                  src={isLightTheme ? dehubMarkBlack : dehubLogoCompact}
+                  data-logo-ink={isLightTheme || undefined}
+                  alt="Riftn"
+                  className="h-[20px] w-[24px] object-contain"
+                  decoding="async"
+                />
               )}
             </button>
             {isCollapsed && (
               <button
-                onClick={handleToggleCollapse}
+                onClick={toggleCollapse}
                 className={cn(
                   // 18px, not 20: see the compact-logo comment above — the row
                   // has to land on exactly 44px to centre inside the rail, and

@@ -151,15 +151,19 @@ export function MobileHeader({ isOpen, onOpenChange, children }: MobileHeaderPro
       if (!pill) return;
       const rect = pill.getBoundingClientRect();
       if (!rect.width) return;
-      header.style.setProperty('--top-bar-edge', `${Math.max(0, rect.left) + TOP_BAR_PILL_INSET}px`);
+      const edge = `${Math.max(0, rect.left) + TOP_BAR_PILL_INSET}px`;
+      if (header.style.getPropertyValue('--top-bar-edge') !== edge) header.style.setProperty('--top-bar-edge', edge);
     };
-    sync();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(sync);
+    if (observer) observer.observe(document.documentElement);
+    else sync();
     // The pill mounts with the feed and themes restyle it after a switch.
     const timer = window.setTimeout(sync, 400);
-    window.addEventListener('resize', sync);
+    if (!observer) window.addEventListener('resize', sync);
     return () => {
       window.clearTimeout(timer);
-      window.removeEventListener('resize', sync);
+      observer?.disconnect();
+      if (!observer) window.removeEventListener('resize', sync);
     };
   }, [showBar, islandBar, theme, location.pathname]);
 
