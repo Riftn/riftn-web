@@ -121,6 +121,21 @@ const toonGrad = (() => {
   t.needsUpdate = true;
   return t;
 })();
+// View-space highlights follow the silhouette on both the floor and the turntable.
+function finishAnime(shader, slot) {
+  const sheen = slot === 'hair' ? `
+    float band = abs(normal.y - 0.28 + 0.07 * sin(normal.x * 12.0));
+    outgoingLight += vec3(0.16, 0.15, 0.20) * (1.0 - smoothstep(0.025, 0.12, band)) * facing;
+  ` : '';
+  shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+    float facing = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
+    float rim = smoothstep(0.58, 0.95, 1.0 - facing);
+    vec3 edge = mix(vec3(0.54, 0.21, 0.32), vec3(0.20, 0.48, 0.66), normal.x * 0.5 + 0.5);
+    outgoingLight += edge * rim * 0.44 + diffuseColor.rgb * 0.12;
+    ${sheen}
+    #include <opaque_fragment>
+  `);
+}
 function mat(style, slot, color) {
   const key = style + slot + color;
   let m = mats.get(key);
@@ -128,6 +143,8 @@ function mat(style, slot, color) {
   const c = new THREE.Color(color);
   if (style === 'anime') {
     m = new THREE.MeshToonMaterial({ color: c, gradientMap: toonGrad });
+    m.onBeforeCompile = shader => finishAnime(shader, slot);
+    m.customProgramCacheKey = () => slot === 'hair' ? 'animeHair' : 'animeBody';
   } else if (slot === 'skin') {
     m = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.45, clearcoat: 0.22, clearcoatRoughness: 0.5, sheen: 0.35, sheenColor: new THREE.Color('#ff9a8a'), sheenRoughness: 0.6 });
   } else if (slot === 'hair') {
@@ -166,7 +183,7 @@ function faceTexture(style, look) {
   const key = [style, look.ey, look.ec, look.mo, look.hc, look.bl].join(',');
   let f = faces.get(key);
   if (f) { f.users++; return f; }
-  const N = 256;
+  const N = 512;
   const cv = document.createElement('canvas');
   cv.width = cv.height = N;
   const c = cv.getContext('2d');
@@ -189,10 +206,11 @@ function faceTexture(style, look) {
       c.beginPath(); c.ellipse(cx, cy, w, h, 0, 0, Math.PI * 2); c.clip();
       c.fillStyle = '#faf8f6'; c.fillRect(cx - w, cy - h, w * 2, h * 2);
       const ir = h * (shape === 'sharp' ? 0.8 : 0.92), irw = ir * (toy ? 0.95 : 0.86), icx = cx - sx * w * 0.06, icy = cy + h * 0.05;
-      const g = c.createRadialGradient(icx, icy - ir * 0.3, ir * 0.1, icx, icy, ir);
-      g.addColorStop(0, '#' + iris.clone().multiplyScalar(1.25).getHexString());
-      g.addColorStop(0.7, '#' + iris.getHexString());
-      g.addColorStop(1, '#' + iris.clone().multiplyScalar(0.45).getHexString());
+      const g = c.createLinearGradient(icx, icy - ir, icx, icy + ir);
+      g.addColorStop(0, '#0c1021');
+      g.addColorStop(0.45, '#' + iris.getHexString());
+      g.addColorStop(0.82, '#' + iris.clone().lerp(new THREE.Color('#d2f6ff'), 0.35).getHexString());
+      g.addColorStop(1, '#' + iris.clone().multiplyScalar(0.42).getHexString());
       c.fillStyle = g; c.beginPath(); c.ellipse(icx, icy, irw, ir, 0, 0, Math.PI * 2); c.fill();
       c.fillStyle = '#0c0808'; c.beginPath(); c.ellipse(icx, icy, ir * 0.38, ir * 0.42, 0, 0, Math.PI * 2); c.fill();
       c.fillStyle = '#fff';
@@ -208,6 +226,15 @@ function faceTexture(style, look) {
       c.fillStyle = 'rgba(40,20,20,0.22)'; c.fillRect(cx - w, cy - h, w * 2, h * 0.35);
       if (lid) { c.fillStyle = '#0000'; c.restore(); c.save(); c.beginPath(); c.ellipse(cx, cy, w, h, 0, 0, Math.PI * 2); c.clip(); c.globalCompositeOperation = 'destination-out'; c.fillRect(cx - w, cy - h, w * 2, h * 2 * lid); c.globalCompositeOperation = 'source-over'; }
       c.restore();
+      if (!toy && !lid) {
+        c.fillStyle = ink;
+        c.beginPath();
+        c.moveTo(cx - sx * w, cy - h * 0.25);
+        c.quadraticCurveTo(cx, cy - h * 1.70, cx + sx * w * 1.36, cy - h * 0.82);
+        c.lineTo(cx + sx * w * 0.96, cy - h * 0.18);
+        c.quadraticCurveTo(cx, cy - h * 1.48, cx - sx * w, cy - h * 0.25);
+        c.fill();
+      }
       // lash line
       c.strokeStyle = ink; c.lineCap = 'round'; c.lineWidth = N * 0.018;
       c.beginPath();
@@ -278,6 +305,7 @@ function faceMat(style, skin, f) {
     ? new THREE.MeshToonMaterial({ color: new THREE.Color(skin), gradientMap: toonGrad, map: f.tex })
     : new THREE.MeshPhysicalMaterial({ color: new THREE.Color(skin), map: f.tex, roughness: 0.45, clearcoat: 0.22, clearcoatRoughness: 0.5, sheen: 0.35, sheenColor: new THREE.Color('#ff9a8a'), sheenRoughness: 0.6, emissive: new THREE.Color(skin), emissiveIntensity: 0.06 });
   m.onBeforeCompile = s => {
+    if (style === 'anime') finishAnime(s, 'face');
     s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>',
       'vec4 faceTex = texture2D( map, vMapUv ); diffuseColor.rgb = mix( diffuseColor.rgb, faceTex.rgb, faceTex.a );');
   };

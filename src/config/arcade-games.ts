@@ -238,7 +238,7 @@ const JUNGLE_URL = (import.meta.env.VITE_JUNGLE_GAME_URL as string | undefined) 
 const SLAYER_URL =
   (import.meta.env.VITE_STREET_SLAYER_URL as string | undefined) || '/street-slayer-game/play.html';
 const TRENCHSTAR_URL =
-  (import.meta.env.VITE_TRENCHSTAR_URL as string | undefined) || '/trenchstar-game/index.html';
+  (import.meta.env.VITE_TRENCHSTAR_URL as string | undefined) || '/trenchstar-game/index.html?v=20261213-studio';
 const LOVE_LOCK_URL =
   (import.meta.env.VITE_LOVE_LOCK_BRIDGE_URL as string | undefined) || '/love-lock-bridge-game/index.html';
 const GODS_EYE_URL =
