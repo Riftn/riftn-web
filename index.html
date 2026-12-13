@@ -885,6 +885,12 @@
         .bskel-feed { padding: 0 12px; }
       }
       @media (min-width: 1024px) {
+        /* The parser reaches the right rail after the entire welcome panel.
+           Reserve both columns while the page is still streaming. */
+        html:not([data-sidebar-collapsed="true"]):not([data-feed-wide]):not([data-boot-chat]):not([data-boot-docs]) .bskel {
+          display: grid;
+          grid-template-columns: 231px minmax(0, 1fr) var(--boot-right-width, 288px);
+        }
         .bskel-rail { display: block; width: 231px; padding: 8px 18px; }
         .bskel-rrail { display: block; width: 288px; padding: 8px 16px; }
         .bskel-main { padding-top: 0; }
@@ -900,7 +906,7 @@
     </style>
     <!-- Keep the wide rail query separate from the universal boot reset. -->
     <style>
-      @media (min-width: 1280px) { .bskel-rrail { width: 320px; } }
+      @media (min-width: 1280px) { .bskel { --boot-right-width: 320px; } .bskel-rrail { width: 320px; } }
     </style>
     <style>
       html[data-feed-wide] .bskel { max-width: none; }
