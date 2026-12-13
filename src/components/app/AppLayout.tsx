@@ -33,6 +33,14 @@ if (typeof window !== 'undefined' && window.matchMedia?.('(min-width: 1024px)').
 // empty spacer here: skeleton → blank → skeleton-ish → real).
 const RailPlaceholder = HomeRightSidebarSkeleton;
 
+function BottomNavigation() {
+  const desktop = useIsDesktopViewport();
+  // Keep a composer opened on a narrow window alive when it is resized.
+  const [mounted, setMounted] = useState(!desktop);
+  useEffect(() => { if (!desktop) setMounted(true); }, [desktop]);
+  return !desktop || mounted ? <MobileBottomNav /> : null;
+}
+
 function DesktopRightRail() {
   const waiting = useWelcomeFocus();
   const { pathname } = useLocation();
@@ -673,7 +681,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
       
       <NotificationsDrawer />
       <MagneticDockEntry />
-      <MobileBottomNav />
+      <BottomNavigation />
       {/* Slides each page's sticky nav pill away with the header and bottom
           nav — one subscription for the whole app, applied in CSS. */}
       <StickyNavHideSync />
