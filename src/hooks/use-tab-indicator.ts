@@ -140,11 +140,8 @@ export function useTabIndicator<T extends string>(
   }, [activeTab, layoutShiftKey, trackForDuration, stopTracking, update, pageActive]);
 
   useEffect(() => {
-    if (!pageActive) return;
-    const handler = () => {
-      requestAnimationFrame(update);
-      trackForDuration(350);
-    };
+    if (!pageActive || typeof ResizeObserver !== 'undefined') return;
+    const handler = () => trackForDuration(350);
 
     window.addEventListener('resize', handler);
     return () => window.removeEventListener('resize', handler);
@@ -163,8 +160,17 @@ export function useTabIndicator<T extends string>(
 
     observer.observe(layer);
     observer.observe(btn);
-
-    return () => observer.disconnect();
+    // A breakpoint can move the selected button without changing its
+    // width. Measure once after layout instead of polling for 350ms.
+    const onResize = () => {
+      observer.unobserve(layer);
+      observer.observe(layer);
+    };
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      observer.disconnect();
+    };
   }, [activeTab, update, layoutShiftKey, pageActive, isDraggingRef]);
 
   return { layerRef, setRef, rect, onScroll };

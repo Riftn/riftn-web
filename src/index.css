@@ -2,6 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer components {
+  /* A fluid width already stops at the cap. A 1400px media query here
+     invalidated the main stylesheet even on pages with no container. */
+  .container {
+    width: 100%;
+    max-width: 1400px;
+    margin-inline: auto;
+    padding-inline: 2rem;
+  }
+}
+
 /* 🔫 as an actual pistol. Apple, Google, Microsoft and Twitter all redrew
    U+1F52B as a water gun in 2016-2018, so every platform font now shows a toy.
    This 832-byte COLR font carries that one glyph (Twemoji 2.2 artwork, CC-BY 4.0,

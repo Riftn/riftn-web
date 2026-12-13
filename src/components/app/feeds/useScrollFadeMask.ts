@@ -49,38 +49,45 @@ export function useScrollFadeMask<T extends HTMLElement>(
     setEdges(prev => (prev.start === next.start && prev.end === next.end ? prev : next));
   }, [ref, enabled]);
 
-  // Runs after every render so chips arriving later (categories loading, a
-  // search narrowing the list) re-measure without the caller wiring up deps.
-  // On the next frame, not in a layout effect: reading scrollWidth there
-  // forced a full layout inside every commit, and a page change commits a lot
-  // of these rows at once (it was the top cost of opening a profile).
-  useEffect(() => {
-    const frame = requestAnimationFrame(measure);
-    return () => cancelAnimationFrame(frame);
-  });
-
+  const binding = useRef<{ element: T; release: () => void } | null>(null);
+  // A row can keep the same width while its chips change. Observe both
+  // and refresh the subscriptions only when the child list changes.
   useEffect(() => {
     const el = ref.current;
+    if (enabled && binding.current?.element === el) return;
+    binding.current?.release();
+    binding.current = null;
     if (!el || !enabled) return;
-
     let frame = 0;
     const schedule = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(measure);
     };
-
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    const watch = () => {
+      if (!observer) return schedule();
+      observer.disconnect();
+      observer.observe(el);
+      for (const child of Array.from(el.children)) observer.observe(child);
+    };
+    watch();
+    const changes = new MutationObserver(watch);
+    changes.observe(el, { childList: true });
     el.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
-    const observer = new ResizeObserver(schedule);
-    observer.observe(el);
-
-    return () => {
+    if (!observer) window.addEventListener('resize', schedule);
+    const release = () => {
       cancelAnimationFrame(frame);
       el.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
-      observer.disconnect();
+      changes.disconnect();
+      observer?.disconnect();
     };
-  }, [ref, measure, enabled]);
+    binding.current = { element: el, release };
+  });
+  useEffect(() => () => {
+    binding.current?.release();
+    binding.current = null;
+  }, []);
 
   const style = useMemo<CSSProperties | undefined>(() => {
     if (!enabled || (!edges.start && !edges.end)) return undefined;
