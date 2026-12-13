@@ -3,6 +3,8 @@
  * be edited as pictures. Video Moments are cut from the original by the server.
  */
 import { getNFTInfo } from '@/lib/api/dehub/feed';
+import { isBrainrotPlayable } from '@/lib/brainrot-feed';
+import { mapToShortVideo } from '@/lib/short-video';
 import { getMediaUrl } from '@/lib/api/dehub/core';
 import { buildAvatarCdnFallbackUrl, buildAvatarUrl, buildFeedImageUrls, buildImageUrl, cdnImageSource } from '@/lib/media-url';
 import { hasStreamEnded, isStreamLive } from '@/lib/live-status';
@@ -28,6 +30,7 @@ export interface PostMomentDetails {
   title?: string;
   description?: string;
   kind?: PostMomentKind;
+  short?: ReturnType<typeof mapToShortVideo>;
   /** The creator's account is private: open their profile, not the post. */
   authorPrivate?: boolean;
   views?: number;
@@ -77,7 +80,12 @@ export async function getPostMomentDetails(tokenId: number): Promise<PostMomentD
   const post: Record<string, any> = await getNFTInfo(String(tokenId));
   if (!post || isGatedPost(post) || post.isHidden || post.isDeleted || post.justMe || post.mediaPrivate
     || (post.postType === 'live' && post.stream && isGatedPost(post.stream))) return null;
-  return postDetails(post);
+  const details = postDetails(post);
+  if (details.kind === 'video' && !details.authorPrivate && post.videoUrl && !post.spoilerText
+    && !post.isBlocked && !post.blockedYou && post.status !== 'pending' && isBrainrotPlayable(post)) {
+    details.short = mapToShortVideo(post, 0);
+  }
+  return details;
 }
 
 export class PostMomentError extends Error {
