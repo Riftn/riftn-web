@@ -7,7 +7,8 @@ import { handleEditorPresence } from './server/editor-presence.ts';
 import { stageShareImageUrl } from './server/stage-share-card.js';
 import { entityShareImageUrl } from './server/entity-share-card.js';
 import { publicThreadAllowed, applyPostShareImage, applyProfileShareImage, postShareImageUrl, profileShareImageUrl } from './server/post-share-card.js';
-import { liveShareCopy } from './server/live-share-copy.js';
+import { searchDocument } from './server/search-copy.js';
+import { liveShareCopy, liveShareState } from './server/live-share-copy.js';
 import { handleFinanceRequest } from './server/finance-stats.js';
 import { handleCreatorMotionSource } from './server/creator-motion-source.js';
 import { handleAccountMcp, isAccountMcpRoute } from './server/account-mcp.js';
@@ -5243,7 +5244,7 @@ ${canonicalizePath(pathname) === '/' ? `  <meta name="google-site-verification" 
   <link rel="canonical" href="${url}">
 </head>
 <body>
-  <p><a href="${url}">${title}</a></p>
+  <h1><a href="${url}">${title}</a></h1>
 </body>
 </html>`;
 }
@@ -7528,7 +7529,7 @@ async function handleRequest(request, env, ctx) {
   // in this file and the ones proxied from the ssr-seo function alike.
   // guardNext() (the React SPA, which already has the look) deliberately
   // does not.
-  const guard = async (resp) => {
+  const guard = async (resp, searchPost = '', searchHandle = '', stream = false) => {
     if (!isCanonicalHost) resp.headers.set('X-Robots-Tag', 'noindex');
     if (!(resp.headers.get('Content-Type') || '').includes('text/html')) return resp;
     let html = stylePrerendered(await resp.text());
@@ -7547,6 +7548,10 @@ async function handleRequest(request, env, ctx) {
           html = localizePage(html, route, lang, { ...table, [route]: { ...table[route], [lang]: page } });
         } else html = localizePage(html, route, lang, table);
       }
+    }
+    if (resp.status === 200 && !NOINDEX_META.test(html) && !resp.headers.get('X-Robots-Tag')?.includes('noindex')) {
+      const language = html.match(/<html[^>]* lang="([^"]+)"/i)?.[1] || 'en';
+      html = searchDocument(html, route, language, searchPost, searchHandle, stream);
     }
     if (route === '/compare' && !requestedLocale(url)) {
       html = html.replace('</main>', comparisonHighlights() + '</main>');
@@ -8577,6 +8582,12 @@ async function handleRequest(request, env, ctx) {
   const userAgent = request.headers.get('User-Agent') || '';
   const forceApp = url.searchParams.get(APP_ESCAPE_PARAM) === '1';
   const isBot = !forceApp && isCrawlerUa(userAgent);
+  // Consolidate only the public landing pages. Preserve TV mode, deep links,
+  // checkout state and explicit app-mode URLs.
+  if (isCanonicalHost && !url.search && ['GET', 'HEAD'].includes(request.method) &&
+      ['/app/tv', '/app/buy', '/app/stores'].includes(pathname)) {
+    return redirect301(APP_URL + initialPath);
+  }
   // The feed rows a section page lists. Held at the edge, and a browser's
   // page never waits long for them: a miss costs the list, never the page.
   const heldFeedRows = async (query, limit = 12) => (await edgeHeldRead(
@@ -9725,7 +9736,7 @@ async function handleRequest(request, env, ctx) {
         ...(robotsHeader ? { 'X-Robots-Tag': robotsHeader } : {}),
         ...(aiReserved ? { 'tdm-reservation': '1' } : {}),
       },
-    }));
+    }), publicThreadAllowed(postShareRecord) ? proxiedPostId : '', proxiedHandle, !!liveShareState(postShareRecord));
     if (isBot && rendered.status === 200) ssrCachePut(ctx, ssrKey, rendered);
     return rendered;
   } catch (e) {
