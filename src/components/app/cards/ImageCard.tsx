@@ -223,16 +223,9 @@ function cacheAspectRatio(url: string, ratio: number) {
  * safely call the double-tap-to-like hook per-image (hooks may not run
  * inside a .map callback).
  */
-/**
- * Candidate widths (device px) for a feed image and the slot it renders into
- * (CSS px). The card is edge-to-edge on a phone and ~640 px wide beside the
- * sidebars, so a 1x desktop takes the 720 and a 3x phone the 1080 or 1440 —
- * instead of every device taking the 1080 the URL was built with.
- */
-// Widths sit just above what common phones ask for at sizes=100vw, or the
-// browser rounds up to the next rung: 412 CSS px at 1.75x is 721 device px,
-// so a 720 rung loses to 1080; 412 at 2.625x is 1081.5, so 1080 lost to 1440.
-const FEED_IMAGE_WIDTHS = [480, 736, 1100, 1440];
+// Match the generated CDN copies. The previous 480 and 736 requests
+// both resolved to the 800px file, leaving smaller slots no 400px option.
+const FEED_IMAGE_WIDTHS = [400, 800, 1440];
 const FEED_IMAGE_SIZES = '(max-width: 767px) 100vw, 640px';
 const BITMAP_RETAIN_MARGIN = '1200px 100%';
 const BITMAP_RELEASE_DELAY_MS = 15_000;

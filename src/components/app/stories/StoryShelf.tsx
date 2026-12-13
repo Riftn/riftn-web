@@ -53,6 +53,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   todayHidden: boolean;
   showCreateAboveActivity: boolean;
 }) {
+  const { t } = useTranslation();
   const { isAuthenticated, walletAddress, user, openLoginModal } = useAuth();
   const { items: live, open: openLive, loading: liveLoading } = useLiveNowItems();
   const { showMatureContent } = useMatureContent();
@@ -143,7 +144,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
     return (
       <>
         {showCreateBar ? createBar : placeholder}
-        <div data-stories data-story-shelf data-no-swipe data-no-pull role="list" aria-busy="true" {...menuEvents(openMenu)}>
+        <div data-stories data-story-shelf data-no-swipe data-no-pull role="group" aria-label={t('nav.activity', { defaultValue: 'Activity' })} aria-busy="true" {...menuEvents(openMenu)}>
           {isAuthenticated && !showCreateBar && <StoryCreateTile />}
           {[0, 1, 2].map(index => <LoadingPill key={index} />)}
         </div>
@@ -176,7 +177,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   return (
     <>
       {showCreateBar && createBar}
-      <div data-stories data-story-shelf data-no-swipe data-no-pull role="list" data-up={upCount || undefined} {...menuEvents(openMenu)}>
+      <div data-stories data-story-shelf data-no-swipe data-no-pull role="group" aria-label={t('nav.activity', { defaultValue: 'Activity' })} data-up={upCount || undefined} {...menuEvents(openMenu)}>
         {storiesEnabled && isAuthenticated && !showCreateBar && <StoryCreateTile />}
         {showMe && (
           <MeTile
@@ -274,7 +275,6 @@ function MeTile({ address, avatar, entry, processing, pending, onAdd, onOpen, on
   return (
     <button
       type="button"
-      role="listitem"
       data-story-tile
       data-kind="me"
       aria-label={you}
@@ -331,7 +331,7 @@ function LiveTile({ item, roomy, onOpen, onMenu }: { item: LiveNowItem; roomy: b
         item.views != null ? t('stories.spot.views', { n: formatCount(item.views), defaultValue: '{{n}} views' }) : '',
       ];
   return (
-    <button type="button" role="listitem" data-story-tile data-kind="live" onClick={onOpen} aria-label={item.title} {...menuEvents(onMenu)}>
+    <button type="button" data-story-tile data-kind="live" onClick={onOpen} aria-label={item.title} {...menuEvents(onMenu)}>
       <span data-live-orbit="shelf" role="img" aria-label={t('stages.liveBadge', { defaultValue: 'LIVE' })}>
         <span data-live-orbit-ring aria-hidden />
         <ShelfAvatar src={face} />
@@ -352,7 +352,6 @@ function PersonTile({ entry, onOpen, onMenu }: { entry: ShelfEntry; onOpen: (el:
   return (
     <button
       type="button"
-      role="listitem"
       data-story-tile
       data-kind="person"
       data-seen={entry.seen ? 'true' : 'false'}

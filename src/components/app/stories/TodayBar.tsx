@@ -199,7 +199,6 @@ export function TodayCreateButton({ children, menuOpen, label, onCreate }: {
     <>
       <button
         type="button"
-        role="listitem"
         data-story-tile
         data-kind="create"
         aria-haspopup="menu"
