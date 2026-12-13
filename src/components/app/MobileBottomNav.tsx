@@ -346,6 +346,11 @@ export function MobileBottomNav() {
   // Leaving home disarms the second click, so arriving back on the feed never
   // lands on a click that refetches.
   const onHome = isHomePath(location.pathname);
+  const foldHome = onHome && !shortsDocked && !hasStageChip && !barDraggingId;
+  const compact = foldHome && !navVisible;
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.inert = compact;
+  }, [compact]);
   useEffect(() => {
     if (!onHome) disarmHomeNavIntent();
   }, [onHome]);
@@ -395,20 +400,29 @@ export function MobileBottomNav() {
         aria-hidden={shortsHidden || undefined}
         data-shorts-docked={shortsDocked || undefined}
         style={{
-          transform: (shortsDocked ? !shortsHidden && !keyboardOpen : navVisible && !keyboardOpen && !chatOpen && !navHeld) ? 'translateY(0)' : 'translateY(110%)',
+          transform: (shortsDocked ? !shortsHidden && !keyboardOpen : (navVisible || compact) && !keyboardOpen && !chatOpen && !navHeld) ? 'translateY(0)' : 'translateY(110%)',
           willChange: 'transform',
+          containerType: 'inline-size',
+          pointerEvents: compact ? 'none' : undefined,
           ...(shortsDocked ? { zIndex: 61 } : null),
         }}
       >
         <nav
-          className={cn("relative bg-zinc-900/10 backdrop-blur-2xl border border-white/10 rounded-2xl mx-auto max-w-[72%] md:max-w-md shadow-xl", hasStageChip && "flex items-center")}
+          className={cn("relative bg-zinc-900/10 backdrop-blur-2xl border border-white/10 rounded-2xl mx-auto max-w-[72%] md:max-w-md shadow-xl", hasStageChip && "flex items-center",
+            foldHome && "overflow-hidden pointer-events-auto motion-safe:transition-[width] duration-300 ease-out ml-[14%] md:ml-[calc(50%_-_14rem)]",
+            foldHome && (compact ? "w-[50px] md:w-[58px]" : "w-[72%] md:w-[28rem]"))}
           style={hasStageChip ? { maxWidth: 'min(calc(72% + 44px), 492px)' } : undefined}
         >
           {/* Nav items container */}
           <div 
             ref={scrollRef}
-            className="flex min-w-0 flex-1 items-center h-12 md:h-14 overflow-x-auto scrollbar-hide scroll-smooth"
-            style={{ scrollSnapType: 'x proximity' }}
+            className={cn("flex min-w-0 flex-1 items-center h-12 md:h-14 overflow-x-auto scrollbar-hide scroll-smooth [--bar-viewport:calc(72cqw_-_2px)] md:[--bar-viewport:calc(28rem_-_2px)] motion-safe:transition-opacity duration-150", compact && "opacity-0 pointer-events-none")}
+            aria-hidden={compact || undefined}
+            style={{
+              scrollSnapType: 'x proximity',
+              // Keep the scroll viewport and reordered slots at full width as the pill clips them.
+              width: foldHome ? 'var(--bar-viewport)' : undefined,
+            }}
           >
             {barOrder.map((id) => {
               if (id === CREATE_ID) {
@@ -523,6 +537,17 @@ export function MobileBottomNav() {
               );
             })}
           </div>
+          {compact && (
+            <NavLink
+              to="/app"
+              aria-label={navLabel('Home')}
+              data-nav-active
+              onClick={(event) => handleProtectedNavClick(event, '/app')}
+              className="absolute inset-y-0 left-0 flex w-12 md:w-14 items-center justify-center text-white motion-safe:animate-in motion-safe:fade-in duration-300"
+            >
+              <Home data-home-nav-glyph className="w-5 h-5 md:w-6 md:h-6 drop-shadow-[0_0_12px_rgba(255,255,255,0.9)]" />
+            </NavLink>
+          )}
           {hasStageChip && <StageNavChip />}
         </nav>
       </div>
