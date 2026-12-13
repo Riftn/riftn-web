@@ -686,6 +686,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       ref={viewerRef}
       data-stories
       data-story-viewer
+      data-story-docked={docked || undefined}
       data-keep-dark
       role="dialog"
       aria-modal="true"
