@@ -37,6 +37,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { ARCADE_GAMES, type ArcadeGame } from '@/config/arcade-games';
 import { COCHRANIZ3R, groupArcadeGames } from '@/config/arcade-creators';
 import { getAccountSummariesByUsernames } from '@/lib/api/dehub/users';
+import { ArcadePricing } from './ArcadePricing';
 import { getArcadeListings, setArcadeListing, type ArcadeListingState } from '@/lib/api/dehub/games';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { profilePath } from '@/lib/profile-path';
@@ -117,6 +118,7 @@ const LINK_GAMES = [
   },
   {
     href: '/arcade/spend',
+    listingSlug: 'spend',
     creator: COCHRANIZ3R,
     art: '/og/arcade-spend.jpg',
     titleKey: 'games.spend.title',
@@ -328,6 +330,7 @@ function CreatorShelves({ wallet }: { wallet: string | null }) {
                     className="flex min-w-0 shrink-0 basis-[84%] flex-col items-stretch gap-2 snap-start sm:basis-[calc(50%_-_0.375rem)] lg:basis-[calc(33.333%_-_0.5rem)]"
                   >
                     {'slug' in game ? <GameCard game={game} /> : <LinkGameCard game={game} />}
+                    {canEdit && slug && <ArcadePricing slug={slug} />}
                     {canEdit && (
                       <Button
                         type="button"

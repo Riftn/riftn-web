@@ -4,7 +4,7 @@
  * Correspondence chess (days per move, a push when it is your turn) and
  * Okey 101 tables (four seats, bots fill the empty ones). The server is the
  * only judge of moves; these pages draw what it says and send what you tap.
- * Nothing here moves money.
+ * New games may require in-app tokens.
  *
  * @module lib/api/dehub/games
  */
@@ -16,12 +16,29 @@ const spendApiPath = (id: string) => SPEND_API + '/' + encodeURIComponent(id);
 export const spendList = () => apiCall<SpendLobby>(SPEND_API, { requiresAuth: true });
 export const spendGet = (id: string, signedIn: boolean) =>
   apiCall<{ game: SpendGame }>(spendApiPath(id), { requiresAuth: signedIn });
-export const spendCreate = (body: SpendCreate) =>
-  apiCall<{ game: SpendGame }>(SPEND_API, { method: 'POST', body, requiresAuth: true });
+export const spendCreate = async (body: SpendCreate) =>
+  apiCall<{ game: SpendGame }>(SPEND_API, { method: 'POST', body: { ...body, ...await playTicket('spend') }, requiresAuth: true });
 export const spendAction = (id: string, action: SpendAction) =>
   apiCall<{ game: SpendGame }>(spendApiPath(id) + '/' + action.name, {
     method: 'POST', body: 'body' in action ? action.body : {}, requiresAuth: true,
   });
+
+export type PlayRule = { mode: 'daily' | 'total'; price: number; free: number };
+type PlayQuote = PlayRule & { ticket: string; due: number };
+const pricingPath = (slug: string) => '/api/games/arcade-price/' + encodeURIComponent(slug);
+export const playQuote = (slug: string) => apiCall<PlayQuote>(pricingPath(slug), { requiresAuth: true });
+export const savePlayPrice = (slug: string, rule: PlayRule) =>
+  apiCall<PlayRule>(pricingPath(slug), { method: 'POST', body: rule, requiresAuth: true });
+
+async function playTicket(slug: string) {
+  const { due, ticket } = await playQuote(slug);
+  if (due) {
+    const message = 'Spend ' + due + ' in-app RIFT to start one game of ' + slug + '? The creator gets 90% and Riftn gets 10%.';
+    const confirmed = window.confirm(message);
+    if (!confirmed) throw new Error('Game cancelled. No tokens spent.');
+  }
+  return { arcadeTicket: ticket };
+}
 
 export interface ArcadeListingState {
   hidden: string[];
@@ -204,8 +221,8 @@ export interface OkeyLobbyRow {
 
 export const okeyLobby = (signedIn: boolean) =>
   apiCall<{ tables: OkeyLobbyRow[]; turnSeconds: number }>('/api/games/okey/tables', { requiresAuth: signedIn });
-export const okeyCreate = (body: { name?: string; password?: string; withBots?: boolean }) =>
-  apiCall<{ table: OkeyTable }>('/api/games/okey/tables', { method: 'POST', body, requiresAuth: true });
+export const okeyCreate = async (body: { name?: string; password?: string; withBots?: boolean }) =>
+  apiCall<{ table: OkeyTable }>('/api/games/okey/tables', { method: 'POST', body: { ...body, ...await playTicket('okey') }, requiresAuth: true });
 export const okeyGet = (id: string, signedIn: boolean) =>
   apiCall<{ table: OkeyTable }>(`/api/games/okey/tables/${encodeURIComponent(id)}`, { requiresAuth: signedIn });
 export const okeyJoin = (id: string, body: { password?: string; seat?: number }) =>
@@ -447,8 +464,8 @@ export interface GratitudeCheck {
 const gratitudePath = (id: string, tail = '') => `/api/games/gratitude/${encodeURIComponent(id)}${tail}`;
 export const gratitudeList = () => apiCall<GratitudeList>('/api/games/gratitude', { requiresAuth: true });
 export const gratitudeGet = (id: string, signedIn: boolean) => apiCall<{ game: GratitudeGame }>(gratitudePath(id), { requiresAuth: signedIn });
-export const gratitudeCreate = (body: { opponent?: string; days?: number; computer?: boolean; level?: GratitudeLevel; turnSeconds?: number }) =>
-  apiCall<{ game: GratitudeGame }>('/api/games/gratitude', { method: 'POST', body, requiresAuth: true });
+export const gratitudeCreate = async (body: { opponent?: string; days?: number; computer?: boolean; level?: GratitudeLevel; turnSeconds?: number }) =>
+  apiCall<{ game: GratitudeGame }>('/api/games/gratitude', { method: 'POST', body: { ...body, ...await playTicket('gratitude') }, requiresAuth: true });
 export const gratitudeAction = (id: string, action: 'accept' | 'decline' | 'give-up') =>
   apiCall<{ game: GratitudeGame }>(gratitudePath(id, `/${action}`), { method: 'POST', requiresAuth: true });
 export const gratitudeWrite = (id: string, text: string) =>
@@ -495,7 +512,7 @@ export interface ChestardState {
 }
 
 export const chestardState = (signedIn: boolean) => apiCall<ChestardState>('/api/games/chestard', { requiresAuth: signedIn });
-export const chestardStart = () => apiCall<{ run: ChestardRun }>('/api/games/chestard/start', { method: 'POST', requiresAuth: true });
+export const chestardStart = async () => apiCall<{ run: ChestardRun }>('/api/games/chestard/start', { method: 'POST', body: await playTicket('chestard'), requiresAuth: true });
 export const chestardRoll = (id: string) =>
   apiCall<{ roll: ChestardRoll }>(`/api/games/chestard/${encodeURIComponent(id)}/roll`, { method: 'POST', requiresAuth: true });
 
