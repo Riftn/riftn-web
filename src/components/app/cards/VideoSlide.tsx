@@ -141,6 +141,7 @@ interface VideoSlideProps {
   sideGestures?: boolean;
   /** A side hold owns the finger, so the pager must not page under it. */
   onHoldChange?: (active: boolean) => void;
+  onRevealTools?: () => void;
 }
 
 const VideoSlideBody = memo(function VideoSlideBody({
@@ -170,6 +171,7 @@ const VideoSlideBody = memo(function VideoSlideBody({
   onPlaybackFailed,
   sideGestures = false,
   onHoldChange,
+  onRevealTools,
 }: VideoSlideProps) {
   const { t: _copy } = _useCopy();
   const isLooping = useMediaLooping();
@@ -251,6 +253,10 @@ const VideoSlideBody = memo(function VideoSlideBody({
     // straight back if a second one turns up — no 260ms wait to find out. The
     // video never visibly pauses on a double tap, and tap-to-pause stays as
     // instant as it was before the ladder existed.
+    onHoldStart: onRevealTools ? () => {
+      onRevealTools();
+      return true;
+    } : undefined,
     onSingleTap: (event) => onTap?.(event),
     onUndoSingleTap: () => (onTapUndo ?? onTap)?.(),
   });
@@ -261,7 +267,10 @@ const VideoSlideBody = memo(function VideoSlideBody({
     playbackRate,
     onSingleTap: event => onTap?.(event),
     onUndoSingleTap: () => (onTapUndo ?? onTap)?.(),
-    onHoldChange,
+    onHoldChange: useCallback((active: boolean) => {
+      if (active) onRevealTools?.();
+      onHoldChange?.(active);
+    }, [onHoldChange, onRevealTools]),
   });
 
   // Handle video metadata load to detect aspect ratio
