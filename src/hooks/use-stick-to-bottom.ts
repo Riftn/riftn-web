@@ -22,42 +22,49 @@ export function useStickToBottom(
     const el = containerRef.current;
     if (!el || !enabled) return;
 
-    let frame = 0;
+    // ResizeObserver runs after layout. A frame callback instead can force
+    // layout for the entire shell during a breakpoint change.
     const pin = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        const node = containerRef.current;
-        if (!node || node.clientHeight === 0 || !followRef.current()) return;
-        const target = node.scrollHeight - node.clientHeight;
-        if (Math.abs(node.scrollTop - target) > 1) node.scrollTop = target;
-      });
+      if (containerRef.current !== el || !followRef.current()) return;
+      const height = el.clientHeight;
+      if (!height) return;
+      const target = el.scrollHeight - height;
+      if (Math.abs(el.scrollTop - target) > 1) el.scrollTop = target;
     };
 
-    // Size changes of the list itself (composer grows, keyboard, panel resize)
-    // and of each row (images, reactions, reply quotes, translations).
     const sizes = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(pin) : null;
-    const watchRows = () => {
-      if (!sizes) return;
-      sizes.disconnect();
-      sizes.observe(el);
-      for (const child of Array.from(el.children)) sizes.observe(child);
-    };
-    watchRows();
+    for (const child of Array.from(el.children)) sizes?.observe(child);
 
-    // Rows added or removed, and any change inside a row.
+    let frame = 0;
+    const schedule = () => {
+      if (sizes) {
+        // Request a fresh delivery even if only scrollHeight changed.
+        sizes.unobserve(el);
+        sizes.observe(el);
+      } else if (!frame) {
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          pin();
+        });
+      }
+    };
+
     const rows = new MutationObserver((records) => {
-      if (records.some((r) => r.type === 'childList' && r.target === el)) watchRows();
-      pin();
+      for (const record of records) {
+        if (!sizes || record.target !== el || record.type !== 'childList') continue;
+        record.removedNodes.forEach(node => { if (node instanceof Element) sizes.unobserve(node); });
+        record.addedNodes.forEach(node => { if (node instanceof Element) sizes.observe(node); });
+      }
+      schedule();
     });
     rows.observe(el, { childList: true, subtree: true, characterData: true });
 
     // Media that finishes loading changes height without a DOM mutation.
-    const onMedia = () => pin();
+    const onMedia = schedule;
     el.addEventListener('load', onMedia, true);
     el.addEventListener('loadedmetadata', onMedia, true);
 
-    pin();
+    schedule();
     return () => {
       if (frame) cancelAnimationFrame(frame);
       sizes?.disconnect();

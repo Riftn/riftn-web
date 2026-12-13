@@ -1,3 +1,4 @@
+import { useIsTabletOrMobile } from '@/hooks/use-viewport-query';
 import { TokenAmount } from '@/components/app/DhbAmount';
 import { ppvTokenLabel } from '@/lib/token-label';
 import { useOwnPostForAcronyms } from '@/lib/acronym-edit';
@@ -310,21 +311,6 @@ function isControlTarget(target: EventTarget | null) {
   return !!(target as HTMLElement | null)?.closest?.(
     'button, a, input, textarea, [role="button"], [data-video-controls]',
   );
-}
-
-// Use lg breakpoint (1024px) to determine if we show drawer vs inline
-function useIsTabletOrMobile() {
-  const [isTabletOrMobile, setIsTabletOrMobile] = useState(false);
-  
-  useEffect(() => {
-    const mql = window.matchMedia('(max-width: 1023px)');
-    const onChange = () => setIsTabletOrMobile(mql.matches);
-    mql.addEventListener('change', onChange);
-    setIsTabletOrMobile(mql.matches);
-    return () => mql.removeEventListener('change', onChange);
-  }, []);
-  
-  return isTabletOrMobile;
 }
 
 /**
