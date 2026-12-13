@@ -18,6 +18,7 @@ export function ExploreListSection({
   action,
   onAction,
   chevron = true,
+  boxed = false,
   children,
   id,
   className,
@@ -30,27 +31,41 @@ export function ExploreListSection({
   onAction?: () => void;
   /** Draw the small arrow after the action text. */
   chevron?: boolean;
+  boxed?: boolean;
   children: ReactNode;
   id?: string;
   className?: string;
 } & Record<`data-${string}`, string | boolean | undefined>) {
   return (
-    <section id={id} data-explore-list-section className={cn('px-1 py-4', className)} {...rest}>
-      <header className="mb-1.5 flex items-center gap-2.5">
-        <ThemedIcon icon={icon} className="h-6 w-6 shrink-0 object-contain" />
-        <h2 className="min-w-0 flex-1 truncate text-[17px] font-bold leading-tight text-white">{title}</h2>
-        {action && onAction ? (
-          <button
-            type="button"
-            data-explore-list-action
-            onClick={onAction}
-            className="-my-2 -mr-1 flex shrink-0 items-center gap-0.5 px-1 py-2 text-[13px] font-medium text-zinc-400"
-          >
-            {action}
-            {chevron && <ChevronRight className="h-3.5 w-3.5" />}
-          </button>
-        ) : null}
-      </header>
+    <section
+      id={id}
+      data-explore-list-section={boxed ? undefined : true}
+      data-page-bento={boxed || undefined}
+      className={cn(boxed ? 'bg-zinc-900 rounded-2xl p-4 sm:p-6' : 'px-1 py-4', className)}
+      {...rest}
+    >
+      {boxed ? (
+        <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-white sm:text-xl">
+          <ThemedIcon icon={icon} className="h-8 w-8 shrink-0 object-contain sm:h-9 sm:w-9" />
+          {title}
+        </h2>
+      ) : (
+        <header className="mb-1.5 flex items-center gap-2.5">
+          <ThemedIcon icon={icon} className="h-6 w-6 shrink-0 object-contain" />
+          <h2 className="min-w-0 flex-1 truncate text-[17px] font-bold leading-tight text-white">{title}</h2>
+          {action && onAction ? (
+            <button
+              type="button"
+              data-explore-list-action
+              onClick={onAction}
+              className="-my-2 -mr-1 flex shrink-0 items-center gap-0.5 px-1 py-2 text-[13px] font-medium text-zinc-400"
+            >
+              {action}
+              {chevron && <ChevronRight className="h-3.5 w-3.5" />}
+            </button>
+          ) : null}
+        </header>
+      )}
       {children}
     </section>
   );

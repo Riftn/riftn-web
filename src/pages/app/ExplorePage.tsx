@@ -726,6 +726,13 @@ export default function ExplorePage() {
   }, []);
 
   const phonePill = usePhonePill();
+  // On a cold phone visit wait for the lists above the videos. Once the
+  // videos are visible, keep their sort, player and measured slots on resize.
+  const [trendingReady, setTrendingReady] = useState(!phonePill);
+  const showTrending = useCallback(() => setTrendingReady(true), []);
+  useEffect(() => {
+    if (!phonePill) showTrending();
+  }, [phonePill, showTrending]);
   // On phones the type tabs sit behind the sliders button with the filters,
   // so a lit button also counts a type other than All.
   const optionCount = activeFilterCount + (phonePill && activeTab !== 'all' ? 1 : 0);
@@ -1177,101 +1184,104 @@ export default function ExplorePage() {
                     </div>
                   )}
                 </div>
-              ) : phonePill ? (
-                <ExplorePhoneHome
-                  categories={exploreCategories}
-                  onCategory={(id) => {
-                    setExploreCategoryId(id);
-                    scrollDocumentTo(0);
-                  }}
-                  recentSearches={recentSearches}
-                  onSearch={setSearchQuery}
-                  onRemoveSearch={removeFromHistory}
-                  onClearSearches={clearHistory}
-                >
-                  {/* The week's top videos by reactions, PPV or tips. */}
-                  <TrendingEarned phone />
-                </ExplorePhoneHome>
               ) : (
                 <>
-                  {/* Recent Searches Bento — only once there is a search to
-                      show; an empty box would take the top of the page. */}
-                  {recentSearches.length > 0 && <div data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6">
-                    <div className="flex items-center justify-between mb-4">
-                        <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-                        <BrandIcon src={search3dIcon} alt={_copy("copy.27392df73ae0", { defaultValue: "Search explore icon" })} className="w-8 h-8 sm:w-9 sm:h-9 object-contain" />
-                        {t('explorePage.searchHistory')}
-                      </h2>
-                      {recentSearches.length > 0 && (
-                        <button
-                          onClick={clearHistory}
-                          className="text-zinc-500 hover:text-white text-sm flex items-center gap-1 transition-colors"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                          {t('explorePage.clearHistory')}
-                        </button>
-                      )}
-                    </div>
-                    {recentSearches.length > 0 ? (
-                      <div className="flex flex-wrap gap-2">
-                        <AnimatePresence initial={false}>
-                        {recentSearches.map((term) => (
-                          /* Phones: swipe a chip sideways to drop it, as well
-                             as the X. Desktop keeps the X only. */
-                          <motion.div
-                            key={term}
-                            layout
-                            drag={isMobile ? 'x' : false}
-                            dragSnapToOrigin
-                            dragElastic={0.6}
-                            onDragEnd={(_, info) => {
-                              if (Math.abs(info.offset.x) > 72 || Math.abs(info.velocity.x) > 600) removeFromHistory(term);
-                            }}
-                            exit={{ opacity: 0, scale: 0.85, transition: { duration: 0.15 } }}
-                            style={isMobile ? { touchAction: 'pan-y' } : undefined}
-                            className="group flex items-center bg-zinc-800 hover:bg-zinc-700 rounded-xl transition-colors max-w-full"
-                          >
+                  {phonePill ? (
+                    <ExplorePhoneHome
+                      categories={exploreCategories}
+                      onCategory={(id) => {
+                        setExploreCategoryId(id);
+                        scrollDocumentTo(0);
+                      }}
+                      recentSearches={recentSearches}
+                      onSearch={setSearchQuery}
+                      onRemoveSearch={removeFromHistory}
+                      onClearSearches={clearHistory}
+                      onListsReady={showTrending}
+                    />
+                  ) : (
+                    <>
+                      {/* Recent Searches Bento — only once there is a search to
+                          show; an empty box would take the top of the page. */}
+                      {recentSearches.length > 0 && <div data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6">
+                        <div className="flex items-center justify-between mb-4">
+                            <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                            <BrandIcon src={search3dIcon} alt={_copy("copy.27392df73ae0", { defaultValue: "Search explore icon" })} className="w-8 h-8 sm:w-9 sm:h-9 object-contain" />
+                            {t('explorePage.searchHistory')}
+                          </h2>
+                          {recentSearches.length > 0 && (
                             <button
-                              onClick={() => setSearchQuery(term)}
-                              className="px-3 sm:px-4 py-2 text-white text-sm text-left break-all"
+                              onClick={clearHistory}
+                              className="text-zinc-500 hover:text-white text-sm flex items-center gap-1 transition-colors"
                             >
-                              {term}
+                              <Trash2 className="w-4 h-4" />
+                              {t('explorePage.clearHistory')}
                             </button>
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                removeFromHistory(term);
-                              }}
-                              className="pr-3 pl-1 py-2 text-zinc-500 hover:text-white transition-colors"
-                            >
-                              <X className="w-3.5 h-3.5" />
-                            </button>
-                          </motion.div>
-                        ))}
-                        </AnimatePresence>
-                      </div>
-                    ) : null}
-                  </div>}
+                          )}
+                        </div>
+                        {recentSearches.length > 0 ? (
+                          <div className="flex flex-wrap gap-2">
+                            <AnimatePresence initial={false}>
+                            {recentSearches.map((term) => (
+                              /* Phones: swipe a chip sideways to drop it, as well
+                                 as the X. Desktop keeps the X only. */
+                              <motion.div
+                                key={term}
+                                layout
+                                drag={isMobile ? 'x' : false}
+                                dragSnapToOrigin
+                                dragElastic={0.6}
+                                onDragEnd={(_, info) => {
+                                  if (Math.abs(info.offset.x) > 72 || Math.abs(info.velocity.x) > 600) removeFromHistory(term);
+                                }}
+                                exit={{ opacity: 0, scale: 0.85, transition: { duration: 0.15 } }}
+                                style={isMobile ? { touchAction: 'pan-y' } : undefined}
+                                className="group flex items-center bg-zinc-800 hover:bg-zinc-700 rounded-xl transition-colors max-w-full"
+                              >
+                                <button
+                                  onClick={() => setSearchQuery(term)}
+                                  className="px-3 sm:px-4 py-2 text-white text-sm text-left break-all"
+                                >
+                                  {term}
+                                </button>
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    removeFromHistory(term);
+                                  }}
+                                  className="pr-3 pl-1 py-2 text-zinc-500 hover:text-white transition-colors"
+                                >
+                                  <X className="w-3.5 h-3.5" />
+                                </button>
+                              </motion.div>
+                            ))}
+                            </AnimatePresence>
+                          </div>
+                        ) : null}
+                      </div>}
 
-                  {/* People to follow, as cover cards, the same row the feed
-                      carries. Nothing renders while it loads or when there is
-                      nobody left to suggest. */}
-                  <MobileWhoToFollowCarousel surface="explore" />
+                      {/* People to follow, as cover cards, the same row the feed
+                          carries. Nothing renders while it loads or when there is
+                          nobody left to suggest. */}
+                      <MobileWhoToFollowCarousel surface="explore" />
 
-                  {/* Trending Bento — same component as sidebar */}
-                  <WhatsHappening showCountrySelector surface="explore" />
+                      {/* Trending Bento — same component as sidebar */}
+                      <WhatsHappening showCountrySelector surface="explore" />
+                    </>
+                  )}
+                  {(trendingReady || !phonePill) && <TrendingEarned phone={phonePill} />}
+                  {!phonePill && (
+                    <>
+                      {/* Radio shows on air and coming up, with a way to start one. */}
+                      <ExploreRadioShows boxed />
 
-                  {/* The week's top videos by reactions, PPV or tips. */}
-                  <TrendingEarned phone={false} />
-
-                  {/* Radio shows on air and coming up, with a way to start one. */}
-                  <ExploreRadioShows boxed />
-
-                  {/* New members, last on the page: it is the one bento here
-                      whose contents change by the day, so it is worth scrolling
-                      to and worth coming back for. Renders nothing when nobody
-                      joined recently. */}
-                  <NewMembersBento />
+                      {/* New members, last on the page: it is the one bento here
+                          whose contents change by the day, so it is worth scrolling
+                          to and worth coming back for. Renders nothing when nobody
+                          joined recently. */}
+                      <NewMembersBento />
+                    </>
+                  )}
                 </>
               )}
             </motion.div>

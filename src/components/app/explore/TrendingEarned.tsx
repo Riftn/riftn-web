@@ -18,7 +18,6 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { AppState } from '@/components/app/AppState';
 import { ExploreListSection } from '@/components/app/explore/ExploreListSection';
-import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
 import { VideoCard } from '@/components/app/cards/VideoCard';
 import { DhbAmount } from '@/components/app/DhbAmount';
@@ -134,6 +133,7 @@ export function TrendingEarned({ phone }: { phone: boolean }) {
     [loading, feed.data],
   );
 
+  const videos = useMemo(() => rows.map((item, index) => mapToVideoItem(item, index)), [rows]);
   const empty = sort === 'tips'
     ? t('explorePage.noEarnedTips')
     : sort === 'ppv'
@@ -165,7 +165,7 @@ export function TrendingEarned({ phone }: { phone: boolean }) {
               estimatedHeight={phone ? 480 : 660}
             >
               <EarnedLine item={item} sort={sort} rank={index + 1} />
-              <VideoCard video={mapToVideoItem(item, index)} />
+              <VideoCard video={videos[index]} />
             </WindowedFeedItem>
           ))}
         </div>
@@ -173,21 +173,16 @@ export function TrendingEarned({ phone }: { phone: boolean }) {
     </>
   );
 
-  if (phone) {
-    return (
-      <ExploreListSection icon="videos" title={t('explorePage.trendingWeekTitle')} data-explore-trending-videos className="border-t border-zinc-800/60">
-        {body}
-      </ExploreListSection>
-    );
-  }
   return (
-    <div data-page-bento data-explore-trending-videos className="bg-zinc-900 rounded-2xl p-4 sm:p-6">
-      <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-white sm:text-xl">
-        <ThemedIcon icon="videos" className="h-8 w-8 shrink-0 object-contain sm:h-9 sm:w-9" />
-        {t('explorePage.trendingWeekTitle')}
-      </h2>
+    <ExploreListSection
+      icon="videos"
+      title={t('explorePage.trendingWeekTitle')}
+      data-explore-trending-videos
+      boxed={!phone}
+      className={phone ? 'border-t border-zinc-800/60' : undefined}
+    >
       {body}
-    </div>
+    </ExploreListSection>
   );
 }
 
