@@ -40,6 +40,9 @@ const BACKDROP = [
 const CLICK_WINDOW_MS = 700;
 
 let armed = false;
+// Only a fresh press and click on the same menu opener may interrupt an exit.
+// Never let a retargeted backdrop click activate the page underneath.
+let menuPress: Element | null = null;
 let releasedAt = 0;
 let replaying = false;
 
@@ -79,6 +82,7 @@ function closeTopLayer() {
 function onPointerDown(e: Event) {
   if (replaying) return;
   armed = false;
+  menuPress = null;
   releasedAt = 0;
   const target = e.target;
   if (!(target instanceof Element)) return;
@@ -91,7 +95,10 @@ function onPointerDown(e: Event) {
     }
     return;
   }
-  if (isOverlayExiting() && page()?.contains(target) && !isInteractionInsideOverlay(target)) armed = true;
+  if (isOverlayExiting() && page()?.contains(target) && !isInteractionInsideOverlay(target)) {
+    armed = true;
+    menuPress = target.closest('button[data-post-options]');
+  }
 }
 
 function onPointerUp() {
@@ -101,14 +108,16 @@ function onPointerUp() {
 function disarm() {
   if (replaying) return;
   armed = false;
+  menuPress = null;
   releasedAt = 0;
 }
 
 function onClick(e: Event) {
   if (replaying || !armed) return;
   const fresh = releasedAt === 0 || Date.now() - releasedAt < CLICK_WINDOW_MS;
+  const reopen = menuPress && e.target instanceof Element && menuPress === e.target.closest('button[data-post-options]');
   disarm();
-  if (!fresh) return;
+  if (!fresh || reopen) return;
   const target = e.target;
   if (!(target instanceof Element)) return;
   // Still on a backdrop, or inside some overlay's own content: not the page.
