@@ -74,6 +74,22 @@ describe('overlay click guard', () => {
     expect(onButton).not.toHaveBeenCalled();
   });
 
+  it('allows a new press on the post options glyph during exit but blocks click-through', () => {
+    exiting.mockReturnValue(true);
+    button.setAttribute('data-post-options', '');
+    button.innerHTML = '<svg><path /></svg>';
+    press(scrim);
+    click(button);
+    expect(onButton).not.toHaveBeenCalled();
+    press(button.querySelector('path')!);
+    click(button);
+    expect(onButton).toHaveBeenCalledTimes(1);
+    const other = button.cloneNode(true) as HTMLButtonElement;
+    button.after(other);
+    press(button);
+    expect(click(other).defaultPrevented).toBe(true);
+  });
+
   it('never touches clicks inside an overlay', () => {
     exiting.mockReturnValue(true);
     const inside = document.getElementById('inside') as HTMLButtonElement;
