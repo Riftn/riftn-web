@@ -80,7 +80,22 @@ export function MotionLibraryShowcase({ onPick, onMaboroshi }: { onPick: (clip: 
   return <section data-motion-library className="mx-auto w-full max-w-[1100px] px-3 py-10 text-white sm:px-4 sm:py-14">
     <h2 className="max-w-3xl font-exo text-[34px] font-black leading-[1.06] tracking-tight sm:text-[52px]">{t('motionLibrary.title')}</h2>
     <p className="mt-3 max-w-2xl text-base leading-relaxed text-white/65">{t('motionLibrary.intro')}</p>
-    {error ? <div role="status" className="mt-5"><p>{t('motionLibrary.failed')}</p><button type="button" onClick={() => setAttempt(value => value + 1)} className="mt-3 min-h-11 rounded-full border border-white/20 px-5">{t('common.retry')}</button></div> : !clips.length ? <p role="status" className="py-8">{t('common.loading')}</p> : <>
+    {error ? <div role="status" className="mt-5"><p>{t('motionLibrary.failed')}</p><button type="button" onClick={() => setAttempt(value => value + 1)} className="mt-3 min-h-11 rounded-full border border-white/20 px-5">{t('common.retry')}</button></div> : !clips.length ? <div role="status">
+      <span className="sr-only">{t('common.loading')}</span>
+      <div aria-hidden="true">
+        <div className="my-5 h-11 theme-skeleton rounded-xl" />
+        <div className="mb-5 h-[52px] theme-skeleton rounded-xl" />
+        <div className="aspect-video theme-skeleton rounded-2xl" />
+        <div className="mt-3 h-11 theme-skeleton rounded-xl" />
+        <div className={onMaboroshi ? 'mt-3 mb-6 h-24 theme-skeleton rounded-xl' : 'mt-3 mb-6 h-11 theme-skeleton rounded-xl'} />
+        <div className="flex gap-4 overflow-hidden pb-4">
+          {[0, 1, 2, 3].map(id => <div key={id} className="w-[76%] max-w-[310px] shrink-0 sm:w-[31%]">
+            <div className="aspect-[3/4] theme-skeleton rounded-2xl" />
+            <div className={onMaboroshi ? 'mt-3 h-[152px] theme-skeleton rounded-lg' : 'mt-3 h-[100px] theme-skeleton rounded-lg'} />
+          </div>)}
+        </div>
+      </div>
+    </div> : <>
       <div className="my-5 flex items-center justify-between gap-3">
         <button type="button" onClick={() => setLibrary(true)} className="min-h-11 text-sm font-semibold underline underline-offset-4">{t('motionLibrary.browse', { count: total })}</button>
         <div className="flex gap-2">{[-1, 1].map(direction => <button key={direction} type="button" aria-label={t(direction < 0 ? 'maboroshiShowcase.previous' : 'maboroshiShowcase.next')}

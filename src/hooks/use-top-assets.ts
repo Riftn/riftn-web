@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useLocation } from 'react-router-dom';
+import { useRouteVisible } from '@/hooks/use-route-visible';
 import { supabase } from '@/integrations/supabase/client';
 
 export interface TopAsset {
@@ -74,8 +74,7 @@ export function useTopAssets() {
   // exactly once per session there, so without the route-gated interval the
   // prices would freeze forever after the first visit (global
   // refetchOnWindowFocus is off).
-  const { pathname } = useLocation();
-  const isTop100RouteActive = pathname.replace(/\/+$/, '') === '/app/top-100';
+  const isTop100RouteActive = useRouteVisible('top-100');
   return useQuery({
     queryKey: ['top-assets', 'v6'],
     queryFn: fetchTopAssets,

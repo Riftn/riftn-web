@@ -587,8 +587,9 @@ export default function YoutubeMigratePage() {
 
         <FeedbackLink source="migration" />
         {stage === 'loading' && (
-          <div className="flex justify-center py-10">
-            <Loader2 className="w-6 h-6 animate-spin text-zinc-400" />
+          <div role="status" aria-label={t('common.loading')} className="grid gap-3">
+            <div className="theme-skeleton h-[268px] rounded-2xl" />
+            <div className="theme-skeleton h-[286px] rounded-2xl" />
           </div>
         )}
 

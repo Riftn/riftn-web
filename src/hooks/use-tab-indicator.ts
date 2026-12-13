@@ -20,7 +20,8 @@ export function useTabIndicator<T extends string>(
   const buttonRefs = useRef<Partial<Record<T, HTMLElement | null>>>({});
   const trackingRafRef = useRef<number | null>(null);
   const initialTabRef = useRef<T>(activeTab);
-  const hasMountedRef = useRef(false);
+  const previousTab = useRef(activeTab);
+  const previousLayout = useRef(layoutShiftKey);
   const [rect, setRect] = useState({ x: 0, y: 0, width: 0, height: 0, ready: false });
   const shrinkFactor = 1 - shrinkWidthByPercent / 100;
 
@@ -89,12 +90,13 @@ export function useTabIndicator<T extends string>(
   }, [update]);
 
   const setRef = useCallback((key: T) => (el: HTMLElement | null) => {
-    const prev = buttonRefs.current[key];
     buttonRefs.current[key] = el;
-    if (el && !prev) {
+    // Callback refs reattach on every render. Measuring for every button
+    // forces layout repeatedly while the rest of the shell is mounting.
+    if (el && key === activeTab && typeof ResizeObserver === 'undefined') {
       requestAnimationFrame(update);
     }
-  }, [update]);
+  }, [activeTab, update]);
 
   // Single layout update on mount and whenever activeTab changes.
   // Skip during drag — drag controls the indicator position directly via DOM,
@@ -115,7 +117,7 @@ export function useTabIndicator<T extends string>(
     }
     const frame = requestAnimationFrame(() => {
       firstMeasureDoneRef.current = true;
-      update();
+      if (typeof ResizeObserver === 'undefined') update();
     });
     return () => cancelAnimationFrame(frame);
   }, [update, isDraggingRef]);
@@ -123,14 +125,11 @@ export function useTabIndicator<T extends string>(
   // Only track for duration AFTER user switches tabs (not on initial mount)
   useEffect(() => {
     if (!pageActive) { stopTracking(); return; }
-    if (!hasMountedRef.current) {
-      hasMountedRef.current = true;
-      // On mount, just do a single delayed update instead of 700ms polling
-      const raf = requestAnimationFrame(() => {
-        requestAnimationFrame(update);
-      });
-      return () => cancelAnimationFrame(raf);
-    }
+    // A cached page becoming visible is measured by the layout effect.
+    // Only an actual tab or layout change needs transition tracking.
+    if (previousTab.current === activeTab && previousLayout.current === layoutShiftKey) return;
+    previousTab.current = activeTab;
+    previousLayout.current = layoutShiftKey;
     // Skip polling during drag — drag controls indicator position directly via DOM.
     // When activeTab changes mid-drag (boundary crossing), we don't want the RAF loop
     // fighting our imperative transform updates.
@@ -159,14 +158,14 @@ export function useTabIndicator<T extends string>(
     if (!layer || !btn || typeof ResizeObserver === 'undefined') return;
 
     const observer = new ResizeObserver(() => {
-      requestAnimationFrame(update);
+      if (!isDraggingRef?.current) update();
     });
 
     observer.observe(layer);
     observer.observe(btn);
 
     return () => observer.disconnect();
-  }, [activeTab, update, layoutShiftKey, pageActive]);
+  }, [activeTab, update, layoutShiftKey, pageActive, isDraggingRef]);
 
   return { layerRef, setRef, rect, onScroll };
 }

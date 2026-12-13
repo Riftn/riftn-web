@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef, useState, type ComponentType, type CSSProperties, type MutableRefObject, type ReactNode } from 'react';
-import { useQueryClient, type Query } from '@tanstack/react-query';
 import { takePendingCopy } from '@/i18n';
 
 /** Longest a fresh page waits behind its skeleton for its text. */
@@ -66,7 +65,7 @@ export function SkeletonAppear({ since, children }: { since: number; children: R
  *  - the copy it asked for has loaded, so it appears with its real words
  *    instead of stand-ins ("Bdm Title", "Hero Title") that reflow a second
  *    later;
- *  - its own first loading state is gone and no first request is still out,
+ *  - its visible first loading state is gone,
  *    so the skeleton is followed by the page and not by a second, differently
  *    shaped placeholder, a spinner or a page with holes in it.
  *
@@ -87,7 +86,6 @@ export function CopyGate({ skeleton: Skeleton, children, skeletonShown }: {
   /** When the placeholder started counting towards showing. */
   const since = useRef(0);
   const content = useRef<HTMLDivElement | null>(null);
-  const queries = useQueryClient();
   // Read during render: by the layout effect the boot skeleton is already gone.
   const [coldSince] = useState(placeholderSince);
 
@@ -101,11 +99,9 @@ export function CopyGate({ skeleton: Skeleton, children, skeletonShown }: {
     since.current = mountedAt || coldSince;
     // Only a placeholder that has actually faded in is worth dissolving.
     const seen = () => performance.now() >= since.current + SKELETON_APPEAR_MS;
-    // Requests already out before this page mounted belong to something else.
-    const earlier = new Set<Query>(queries.getQueryCache().findAll({ fetchStatus: 'fetching' }));
-    // Its own loader on the first screen, or a first request of its own still out.
-    const busy = () => loaderInView(content.current)
-      || queries.isFetching({ predicate: (q) => q.state.data === undefined && !earlier.has(q) }) > 0;
+    // Only a loader on this page can block its reveal. Queries started by
+    // the sidebar or another cached route have independent lifecycles.
+    const busy = () => loaderInView(content.current);
     if (!copy && !busy()) {
       // Ready at once. After a skeleton that was seen, dissolve rather than cut.
       if (!mountedAt || !seen()) return;
@@ -151,7 +147,7 @@ export function CopyGate({ skeleton: Skeleton, children, skeletonShown }: {
     if (copy) settle(copy);
     frame = requestAnimationFrame(check);
     return () => { alive = false; window.clearTimeout(timer); cancelAnimationFrame(frame); };
-  }, [skeletonShown, queries, coldSince]);
+  }, [skeletonShown, coldSince]);
 
   const hold = phase === 'hold';
   const covered = phase !== 'idle';

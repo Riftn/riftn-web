@@ -311,7 +311,7 @@ DrawerOverlay.displayName = DrawerPrimitive.Overlay.displayName;
  * the same day — a third of the surrounding column reads as a different app.
  */
 const COLUMN_CLASS =
-  "md:left-[var(--app-main-left,0px)] md:right-auto md:w-[var(--app-main-width,100vw)]";
+  "app-column-bounds md:left-[var(--app-main-left,0px)] md:right-auto md:w-[var(--app-main-width,100vw)]";
 
 /** How a sheet's own close control is recognised: the close glyph, or an explicit mark. */
 const OWN_CLOSE = '[data-cut-icon="CutClose"], .lucide-x, [data-drawer-close], [aria-label="Close"]';

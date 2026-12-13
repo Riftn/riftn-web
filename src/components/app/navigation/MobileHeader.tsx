@@ -146,6 +146,7 @@ export function MobileHeader({ isOpen, onOpenChange, children }: MobileHeaderPro
     const header = headerRef.current;
     if (!header || !showBar || islandBar) return;
     const sync = () => {
+      if (window.matchMedia?.('(min-width: 1024px)').matches) return;
       const pill = document.querySelector<HTMLElement>('[data-feed-nav]');
       if (!pill) return;
       const rect = pill.getBoundingClientRect();

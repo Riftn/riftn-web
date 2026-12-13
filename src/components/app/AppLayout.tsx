@@ -13,6 +13,7 @@ import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 // so a phone never downloads it. Desktop kicks the fetch off here, at module
 // evaluation, so the chunk is in flight before React mounts and the rail
 // arrives a beat behind the rest of the shell instead of a round trip later.
+import { useWelcomeFocus } from '@/hooks/use-welcome-focus';
 import { HomeRightSidebarSkeleton } from './PageSkeletons';
 const loadRightSidebar = () => import('./RightSidebar').then(m => ({ default: m.RightSidebar }));
 const RightSidebar = React.lazy(loadRightSidebar);
@@ -32,9 +33,20 @@ if (typeof window !== 'undefined' && window.matchMedia?.('(min-width: 1024px)').
 // empty spacer here: skeleton → blank → skeleton-ish → real).
 const RailPlaceholder = HomeRightSidebarSkeleton;
 
+function BottomNavigation() {
+  const desktop = useIsDesktopViewport();
+  // Keep a composer opened on a narrow window alive when it is resized.
+  const [mounted, setMounted] = useState(!desktop);
+  useEffect(() => { if (!desktop) setMounted(true); }, [desktop]);
+  return !desktop || mounted ? <MobileBottomNav /> : null;
+}
+
 function DesktopRightRail() {
+  const waiting = useWelcomeFocus();
+  const { pathname } = useLocation();
   const isDesktop = useIsDesktopViewport();
   if (!isDesktop) return null;
+  if (waiting && pathname === '/') return <RailPlaceholder />;
   return (
     <Suspense fallback={<RailPlaceholder />}>
       <ProfileRimColors />
@@ -298,13 +310,18 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   // terminal's <main> sits: the 80rem shell minus the left sidebar and the
   // rail width for the current breakpoint (RightSidebar: w-72 xl:w-80).
   const isWideMainRoute = location.pathname === '/dex' || location.pathname.startsWith('/dex/') || location.pathname === '/nftmarket' || location.pathname === '/app/nftmarket' || location.pathname === '/tv' || location.pathname === '/app/tv';
-  useEffect(() => () => {
-    const root = document.documentElement.style;
-    root.removeProperty('--app-main-left');
-    root.removeProperty('--app-main-width');
-    root.removeProperty('--app-main-center-x');
-    root.removeProperty('--app-feed-layer-left');
-    root.removeProperty('--app-feed-layer-width');
+  // Avoid inheriting resize-driven variables through every feed card. One
+  // rule also covers portals and overlays opened after the last resize.
+  const boundsStyle = useRef<CSSStyleDeclaration | null>(null);
+  useLayoutEffect(() => {
+    const tag = document.createElement('style');
+    tag.textContent = '.app-column-bounds, [data-post-overlay], [data-post-overlay-backdrop], [data-processing-dock-anchor], .signin-rift__stage {}';
+    document.head.appendChild(tag);
+    boundsStyle.current = (tag.sheet?.cssRules[0] as CSSStyleRule | undefined)?.style ?? null;
+    return () => {
+      boundsStyle.current = null;
+      tag.remove();
+    };
   }, []);
   // Disable browser's automatic scroll restoration globally
   useEffect(() => {
@@ -384,7 +401,8 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
     if (!onHomeFeed) return;
     // The URL moves on the tap, before this listener is removed, and the page
     // that replaces the feed can clamp the scroll on its way in.
-    const save = () => {
+    const save = (event: Event) => {
+      if (event.target !== document && event.target !== document.body && event.target !== document.documentElement) return;
       if (isHomeFeedRoute(window.location.pathname)) homeScrollTopRef.current = getDocumentScrollTop();
     };
     document.addEventListener('scroll', save, { capture: true, passive: true });
@@ -432,8 +450,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
     if (onHomeFeed) {
       if (isHomeFeedRoute(prev)) return;
       const top = homeScrollTopRef.current;
-      if (top > 0) return restoreDocumentScroll(top);
-      return;
+      return restoreDocumentScroll(top);
     }
 
     // A fresh visit to any other kept-alive page starts at its top, before
@@ -461,7 +478,8 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
     const mainEl = mainRef.current;
     if (!mainEl || typeof ResizeObserver === 'undefined') return;
 
-    const root = document.documentElement.style;
+    const root = boundsStyle.current;
+    if (!root) return;
     const standardColumnWidth = (rect: DOMRect) => {
       const shell = Math.min(window.innerWidth, 1280);
       const sidebar = rect.left - (mainEl.parentElement?.getBoundingClientRect().left ?? 0);
@@ -469,7 +487,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
       const rail = w >= 1280 ? 320 : w >= 1024 ? 288 : 0;
       return Math.max(0, shell - sidebar - rail);
     };
-    // Any write on <html> restyles every element: write only changes.
+    // Only invalidate overlays when their bounds change.
     const write = (name: string, value: string) => {
       if (root.getPropertyValue(name) !== value) root.setProperty(name, value);
     };
@@ -491,7 +509,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
       }
     };
 
-    updateBounds();
+    // ResizeObserver supplies the initial size before paint after layout.
     const observer = new ResizeObserver(updateBounds);
     observer.observe(mainEl);
     window.addEventListener('resize', updateBounds);
@@ -669,7 +687,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
       
       <NotificationsDrawer />
       <MagneticDockEntry />
-      <MobileBottomNav />
+      <BottomNavigation />
       {/* Slides each page's sticky nav pill away with the header and bottom
           nav — one subscription for the whole app, applied in CSS. */}
       <StickyNavHideSync />

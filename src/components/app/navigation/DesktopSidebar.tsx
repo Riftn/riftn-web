@@ -211,7 +211,15 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   // page had painted, and with a heavy page mounting that could be most of a
   // second later, so the old row kept the white-rimmed glass while the new row
   // was already bold.
-  useLayoutEffect(() => { updateIndicator(); }, [updateIndicator, isCollapsed, navQuery, isAuthenticated]);
+  const measured = useRef(false);
+  const initialIndicatorReady = useRef(false);
+  useLayoutEffect(() => {
+    if (!activeItemEl) return;
+    if (measured.current || typeof ResizeObserver === 'undefined') updateIndicator();
+    // The first ResizeObserver notification follows layout. Avoid flushing
+    // the whole document on mount just to position an unpainted indicator.
+    measured.current = true;
+  }, [activeItemEl, updateIndicator, isCollapsed, navQuery, isAuthenticated]);
 
   // Collapse/expand runs as 500ms CSS transitions (aside width/padding, the
   // layout row's max-width), so the one-shot measurement above captures
@@ -222,7 +230,10 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   // theme padding swaps, logo-swap reflows).
   useEffect(() => {
     if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(() => updateIndicator());
+    const observer = new ResizeObserver(() => {
+      if (activeItemEl) initialIndicatorReady.current = true;
+      updateIndicator();
+    });
     const panel = sidePanelRef.current;
     if (panel) observer.observe(panel);
     if (activeItemEl) observer.observe(activeItemEl);
@@ -257,6 +268,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   }, [isCollapsed]);
 
   useEffect(() => {
+    if (typeof ResizeObserver !== 'undefined') return;
     window.addEventListener('resize', updateIndicator);
     return () => window.removeEventListener('resize', updateIndicator);
   }, [updateIndicator]);
@@ -275,9 +287,14 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
       const overflow = el.scrollHeight - el.clientHeight;
       setNavAtBottom(overflow > 8 && el.scrollTop >= overflow - 8);
     };
-    handleScroll();
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(handleScroll) : null;
+    if (observer) observer.observe(el);
+    else handleScroll();
     el.addEventListener('scroll', handleScroll, { passive: true });
-    return () => el.removeEventListener('scroll', handleScroll);
+    return () => {
+      observer?.disconnect();
+      el.removeEventListener('scroll', handleScroll);
+    };
   }, [navQuery, isCollapsed, isAuthenticated]);
 
   // A route change re-renders the rail with a different active row; leaving a
@@ -459,6 +476,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   // ResizeObserver above wouldn't re-place the glass on its own. Placed on the
   // active row's new slot straight away, so the glass glides there with it.
   useEffect(() => {
+    if (!initialIndicatorReady.current && typeof ResizeObserver !== 'undefined') return;
     const frame = requestAnimationFrame(updateIndicator);
     return () => cancelAnimationFrame(frame);
   }, [updateIndicator, liveRailOrder, railEditing, hiddenRailSet]);

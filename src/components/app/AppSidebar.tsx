@@ -150,15 +150,16 @@ export function AppSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
     setMenuQuery('');
     setSearchOpen(false);
   }, []);
-  // Fetch the menu's tiles once the page is idle, so the first open is instant.
+  // Only the drawer uses these tiles. Desktop has its own navigation.
   useEffect(() => {
+    if (isDesktop) return;
     const idle = (window as any).requestIdleCallback as ((cb: () => void) => number) | undefined;
     const id = idle ? idle(() => { void loadMenuLayout(); void loadAccountSwitcher(); }) : window.setTimeout(() => { void loadMenuLayout(); void loadAccountSwitcher(); }, 2000);
     return () => {
       const cancel = (window as any).cancelIdleCallback as ((id: number) => void) | undefined;
       if (idle && cancel) cancel(id); else window.clearTimeout(id);
     };
-  }, []);
+  }, [isDesktop]);
   const navigationType = useNavigationType();
   const lastEntry = useRef<string | null>(null);
   const gridRef = useRef<HTMLDivElement | null>(null);

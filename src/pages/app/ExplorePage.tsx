@@ -283,20 +283,33 @@ export default function ExplorePage() {
       document.body.scrollTop = value;
     };
     
+    let frame: number;
+    let retry: number | undefined;
     if (urlQuery && cachedScroll) {
       // Restore scroll only if there's an active search query
       const scrollY = parseInt(cachedScroll, 10);
       scrollTo(scrollY);
       // Extra attempt after paint for lazy content
-      requestAnimationFrame(() => scrollTo(scrollY));
+      frame = requestAnimationFrame(() => scrollTo(scrollY));
     } else {
       // Always start at top when no search query
       scrollTo(0);
       sessionStorage.removeItem('EXPLORE_SCROLL_POSITION');
       // Extra attempts to fight browser restoration
-      requestAnimationFrame(() => scrollTo(0));
-      setTimeout(() => scrollTo(0), 0);
+      frame = requestAnimationFrame(() => scrollTo(0));
+      retry = window.setTimeout(() => scrollTo(0), 0);
     }
+    const cancel = () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(retry);
+    };
+    window.addEventListener('wheel', cancel, { passive: true, once: true });
+    window.addEventListener('pointerdown', cancel, { once: true });
+    return () => {
+      cancel();
+      window.removeEventListener('wheel', cancel);
+      window.removeEventListener('pointerdown', cancel);
+    };
   }, []); // Only run on mount
 
   // Sync search query FROM URL only on mount / back-navigation

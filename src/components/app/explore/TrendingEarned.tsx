@@ -19,6 +19,7 @@ import { motion } from 'framer-motion';
 import { AppState } from '@/components/app/AppState';
 import { ExploreListSection } from '@/components/app/explore/ExploreListSection';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
+import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
 import { VideoCard } from '@/components/app/cards/VideoCard';
 import { DhbAmount } from '@/components/app/DhbAmount';
 import { mapToVideoItem, useUnifiedFeed, type UnifiedFeedItem } from '@/hooks/use-unified-feed';
@@ -158,10 +159,14 @@ export function TrendingEarned({ phone }: { phone: boolean }) {
       ) : (
         <div className="space-y-4 pt-1">
           {rows.map((item, index) => (
-            <div key={String(item.tokenId)}>
+            <WindowedFeedItem
+              key={String(item.tokenId)}
+              eager={index === 0}
+              estimatedHeight={phone ? 480 : 660}
+            >
               <EarnedLine item={item} sort={sort} rank={index + 1} />
               <VideoCard video={mapToVideoItem(item, index)} />
-            </div>
+            </WindowedFeedItem>
           ))}
         </div>
       )}
