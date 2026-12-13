@@ -518,6 +518,10 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
   // from overlaysHidden: a swipe is deliberate, so it survives a tap and never
   // re-arms itself, and neither is true of this one.
   const [autoHidden, setAutoHidden] = useState(false);
+  const [toolsVisible, setToolsVisible] = useState(false);
+  useEffect(() => {
+    if (autoHidden || overlaysHidden) setToolsVisible(false);
+  }, [autoHidden, overlaysHidden]);
   const [isTimelineSeeking, setIsTimelineSeeking] = useState(false);
   // A scrub is attention: it brings rested chrome back with it.
   const beginTimelineSeek = useCallback(() => { setIsTimelineSeeking(true); setAutoHidden(false); }, []);
@@ -727,6 +731,12 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
   const handleHoldChange = useCallback((active: boolean) => {
     if (active) holdOwnsGesture.current = true;
   }, []);
+  const revealTools = useCallback(() => {
+    holdOwnsGesture.current = true;
+    setOverlaysHidden(false);
+    setAutoHidden(false);
+    setToolsVisible(true);
+  }, []);
   const minimizedRef = useRef(mini.minimized);
   minimizedRef.current = mini.minimized;
 
@@ -923,6 +933,7 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
     setCommentsInitialTab(undefined);
     setIsDescriptionExpanded(false);
     setIsPaused(false);
+    setToolsVisible(false);
     setShareDelta(0);
     setShareToDmOpen(false);
   }, [currentIndex, currentShort?.id, currentShort?.likes, currentShort?.isLiked, currentShort?.isDisliked]);
@@ -1724,7 +1735,7 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
     const timer = setTimeout(() => setAutoHidden(true), AUTO_HIDE_MS);
     return () => clearTimeout(timer);
   }, [
-    isMobile, isPaused, autoHidden, overlaysHidden, isTransitioning,
+    toolsVisible, isMobile, isPaused, autoHidden, overlaysHidden, isTransitioning,
     isTimelineSeeking, isDescriptionExpanded, showComments, shareSheetOpen, shareToDmOpen,
     showReportModal, showDeleteModal,
   ]);
@@ -1867,7 +1878,7 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
                   // Hidden chrome is opacity-0, which still takes taps — kill
                   // pointer events too so a restore tap can't hit an invisible
                   // avatar / follow button on its way in.
-                  className={cn("px-4 pointer-events-auto", autoFade(inInfo), !isDescriptionExpanded && "touch-none", (showComments || chromeInert) && "pointer-events-none")}
+                  className={cn("pl-4 pr-20 pointer-events-auto", autoFade(inInfo), !isDescriptionExpanded && "touch-none", (showComments || chromeInert) && "pointer-events-none")}
                   onTouchStart={handleOverlayGestureTouchStart}
                   onTouchEnd={handleOverlayGestureTouchEnd}
                   onTouchCancel={() => { overlaySwipeStartY.current = null; overlaySwipeStartX.current = null; }}
@@ -1899,6 +1910,10 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
                       )}
                       <span className="text-white/70 text-sm [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)] truncate leading-tight">@{currentShort.creatorUsername || currentShort.username}</span>
                     </button>
+                  <div className="flex ml-auto shrink-0 items-center justify-center gap-1">
+                    <Eye className="w-5 h-5 text-white drop-shadow-lg" />
+                    <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{currentShort.views || '0'}</span>
+                  </div>
                   </div>
                   
                   {/* Title + description - tap to expand/collapse */}
@@ -1918,55 +1933,17 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
                   <StitchAttribution key={`stitch-${currentShort.id}`} tokenId={currentShort.id} onNavigate={onClose} className="mt-2" />
                 </div>
 
-                {/* It steps aside during a scrub: the frame preview and its time
-                    float just above the scrubber, which is where this row is. */}
-                {/* Action bar — horizontal row evenly spread across the bottom,
-                    matching the feed post card action bar (like at far right). */}
                 <div
                   data-shorts-actions
                   data-on-media
-                  className={cn("mt-3 px-4 flex items-center justify-between pointer-events-auto", autoFade(inInfo), isTimelineSeeking && "opacity-0", (showComments || chromeInert) && "pointer-events-none")}
+                  className={cn("absolute right-2 flex flex-col items-center gap-[clamp(0px,calc(5dvh-29px),12px)] pointer-events-auto",
+                    toolsVisible ? "bottom-28" : "bottom-16", autoFade(inInfo),
+                    (isTimelineSeeking || showComments || chromeHidden) && "pointer-events-none opacity-0")}
                   onTouchStart={handleOverlayGestureTouchStart}
                   onTouchEnd={handleOverlayGestureTouchEnd}
                   onTouchCancel={() => { overlaySwipeStartY.current = null; overlaySwipeStartX.current = null; }}
                 >
-                  {/* Views */}
-                  <div className="flex min-w-10 items-center justify-center gap-1">
-                    <Eye className="w-5 h-5 text-white drop-shadow-lg" />
-                    <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{currentShort.views || '0'}</span>
-                  </div>
-
-                  {/* Tip */}
-                  <button
-                    onClick={() => setShowTipModal(true)}
-                    className="flex min-w-10 items-center justify-center gap-1"
-                    aria-label={_copy("copy.a4245a3c4f56", { defaultValue: "Tip" })}
-                  >
-                    <Gem className="w-5 h-5 text-white drop-shadow-lg" />
-                    <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{formatCount(tipCount)}</span>
-                  </button>
-
-                  {/* Share */}
-                  <button
-                    onClick={() => setShareSheetOpen(true)}
-                    className="flex min-w-10 items-center justify-center gap-1"
-                    aria-label={_copy("copy.29887a5ff984", { defaultValue: "Share" })}
-                  >
-                    <PostShareIcon className="w-5 h-5 text-white drop-shadow-lg" />
-                    <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{formatCount(displayShareCount)}</span>
-                  </button>
-
-                  {/* Comments */}
-                  <button
-                    onClick={() => setShowComments(true)}
-                    className="flex min-w-10 items-center justify-center gap-1"
-                    aria-label={_copy("copy.355f79f29d7d", { defaultValue: "Comments" })}
-                  >
-                    <MessageSquare className="w-5 h-5 text-white drop-shadow-lg" />
-                    <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{formatCount(currentShort.comments || 0)}</span>
-                  </button>
-
-                  {/* Like — furthest right for easy thumb reach, like feed cards */}
+                  {/* Hold Like for reactions */}
                   <span className="relative flex items-center" {...likeTray.areaProps}>
                     <ReactionPicker
                       open={likeTray.open}
@@ -1986,7 +1963,7 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
                       {...likeTray.buttonProps}
                       disabled={isVoting}
                       /* Same halo the tray puts on your pick — see ActionBar. */
-                      className="flex min-w-10 items-center justify-center gap-1 select-none touch-none"
+                      className="flex flex-col w-12 min-h-11 items-center justify-center gap-0.5 select-none touch-none"
                       animate={justVoted ? { scale: [1, 1.3, 1] } : {}}
                       transition={{ duration: 0.3, ease: "easeOut" }}
                       aria-label={myReaction ? _copy("copy.a3156ed263d2", { defaultValue: "{{value1}} — hold to change your reaction", value1: reactionMeta(myReaction).label }) : _copy("copy.12b91b0ac5dd", { defaultValue: "{{value1}} — hold to react", value1: reactionMeta(heartTap ?? reactionForThumbTap(myReaction, localReactionCounts)).label })}
@@ -2006,6 +1983,49 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
                       <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{formatCount(thumbCount)}</span>
                     </motion.button>
                   </span>
+                  {/* Comments */}
+                  <button
+                    onClick={() => setShowComments(true)}
+                    className="flex flex-col w-12 min-h-11 items-center justify-center gap-0.5"
+                    aria-label={_copy("copy.355f79f29d7d", { defaultValue: "Comments" })}
+                  >
+                    <MessageSquare className="w-5 h-5 text-white drop-shadow-lg" />
+                    <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{formatCount(currentShort.comments || 0)}</span>
+                  </button>
+                  {/* Share */}
+                  <button
+                    onClick={() => setShareSheetOpen(true)}
+                    className="flex flex-col w-12 min-h-11 items-center justify-center gap-0.5"
+                    aria-label={_copy("copy.29887a5ff984", { defaultValue: "Share" })}
+                  >
+                    <PostShareIcon className="w-5 h-5 text-white drop-shadow-lg" />
+                    <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{formatCount(displayShareCount)}</span>
+                  </button>
+                  {/* Tip */}
+                  <button
+                    onClick={() => setShowTipModal(true)}
+                    className="flex flex-col w-12 min-h-11 items-center justify-center gap-0.5"
+                    aria-label={_copy("copy.a4245a3c4f56", { defaultValue: "Tip" })}
+                  >
+                    <Gem className="w-5 h-5 text-white drop-shadow-lg" />
+                    <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{formatCount(tipCount)}</span>
+                  </button>
+                  <button
+                    className="flex w-12 min-h-11 items-center justify-center"
+                    onClick={() => toggleBookmark()}
+                    disabled={isBookmarkLoading}
+                    aria-pressed={isBookmarked}
+                    aria-label={_copy("copy.1bac4007880b", { defaultValue: "Bookmark" })}
+                  >
+                    <Bookmark className={cn("w-5 h-5 drop-shadow-lg", isBookmarked ? "fill-yellow-500 text-yellow-500" : "text-white")} />
+                  </button>
+                  <button
+                    onClick={() => setShareSheetOpen(true)}
+                    aria-label={t("player.moreOptions", "More options")}
+                    className="flex w-12 min-h-11 items-center justify-center"
+                  >
+                    <MoreHorizontal className="w-5 h-5 text-white" />
+                  </button>
                 </div>
 
                 {/* The scrubber. The active slide draws itself in here, touch
@@ -2018,7 +2038,7 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
                 />
 
                 {/* The player's buttons, on the bottom row under the scrubber. */}
-                <div
+                {toolsVisible && <div
                   data-shorts-tools
                   data-on-media
                   className={cn("px-4 flex items-center justify-between pointer-events-auto", autoFade(inInfo), (showComments || chromeInert) && "pointer-events-none")}
@@ -2073,22 +2093,23 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
                     {isFullscreen ? <Minimize className="w-5 h-5 text-white" /> : <Maximize className="w-5 h-5 text-white" />}
                   </button>}
 
-                  {/* Mute: hover (or press and hold on a phone) for the volume slider. */}
-                  <VideoVolumeControl
-                    layout="above"
-                    volume={shortsVolume} muted={speakerSilent}
-                    onToggleMute={handleSpeakerClick} onVolume={setShortsVolume}
-                    open={volumeOpen} onOpenChange={setVolumeOpen}
-                    label={speakerSilent ? _copy("copy.ce4ee4efc5e3", { defaultValue: "Unmute" }) : _copy("copy.8dd6857baf02", { defaultValue: "Mute" })}
-                    sliderLabel={t('videoPlayer.volume')}
-                    buttonClassName={VIEWER_CONTROL}
-                  >
-                    {speakerSilent ? (
-                      <VolumeX className="w-5 h-5 text-white" />
-                    ) : (
-                      <Volume2 className="w-5 h-5 text-white" />
-                    )}
-                  </VideoVolumeControl>
+                  {!isPaused && (
+                    <VideoVolumeControl
+                      layout="above"
+                      volume={shortsVolume} muted={speakerSilent}
+                      onToggleMute={handleSpeakerClick} onVolume={setShortsVolume}
+                      open={volumeOpen} onOpenChange={setVolumeOpen}
+                      label={speakerSilent ? _copy("copy.ce4ee4efc5e3", { defaultValue: "Unmute" }) : _copy("copy.8dd6857baf02", { defaultValue: "Mute" })}
+                      sliderLabel={t('videoPlayer.volume')}
+                      buttonClassName={VIEWER_CONTROL}
+                    >
+                      {speakerSilent ? (
+                        <VolumeX className="w-5 h-5 text-white" />
+                      ) : (
+                        <Volume2 className="w-5 h-5 text-white" />
+                      )}
+                    </VideoVolumeControl>
+                  )}
                   </>}
 
                   {/* The owner's Boost bolt, beside options as on the feed card. */}
@@ -2102,15 +2123,7 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
                       <Zap className="w-5 h-5 text-white" />
                     </button>
                   )}
-
-                  {/* More options button */}
-                  <button
-                    onClick={() => setShareSheetOpen(true)}
-                    className={VIEWER_CONTROL}
-                  >
-                    <MoreHorizontal className="w-5 h-5 text-white" />
-                  </button>
-                </div>
+                </div>}
                 </div>
   );
 
@@ -2297,9 +2310,10 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
                       onTapUndo={undoVideoTap}
                       sideGestures={isMobile}
                       onHoldChange={handleHoldChange}
+                      onRevealTools={isMobile && isActive ? revealTools : undefined}
                       onSeekStart={beginTimelineSeek}
                       onSeekEnd={endTimelineSeek}
-                      showPlayIndicator={isActive ? showPlayIndicator : null}
+                      showPlayIndicator={isActive ? (isMobile && isPaused ? "play" : showPlayIndicator) : null}
                       letterbox
                       phoneStage={phoneStage}
                       stageInsetTop={0}
@@ -2690,11 +2704,25 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
                 {/* Bottom gradient overlay - fades from transparent to black */}
                 {<div className={cn("absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/40 to-transparent pointer-events-none transition-opacity duration-[250ms] ease-out", autoHidden && "opacity-0")} />}
                 
-                {/* Bottom overlay stack — creator info + description, with the
-                    action bar below as the bottommost element (feed-card style
-                    horizontal row instead of the old side rail). The wrapper is
-                    pointer-events-none and carries the bottom padding, so the
-                    strip under the action row stays free for the timeline seek. */}
+                {isPaused && !chromeHidden && !showComments && (
+                  <div className="absolute bottom-[calc(50%+3rem)] left-1/2 -translate-x-1/2 pointer-events-auto">
+                    <VideoVolumeControl
+                      layout="above"
+                      volume={shortsVolume} muted={speakerSilent}
+                      onToggleMute={handleSpeakerClick} onVolume={setShortsVolume}
+                      open={volumeOpen} onOpenChange={setVolumeOpen}
+                      label={speakerSilent ? _copy("copy.ce4ee4efc5e3", { defaultValue: "Unmute" }) : _copy("copy.8dd6857baf02", { defaultValue: "Mute" })}
+                      sliderLabel={t('videoPlayer.volume')}
+                      buttonClassName={VIEWER_CONTROL}
+                    >
+                      {speakerSilent ? (
+                        <VolumeX className="w-5 h-5 text-white" />
+                      ) : (
+                        <Volume2 className="w-5 h-5 text-white" />
+                      )}
+                    </VideoVolumeControl>
+                  </div>
+                )}
                 {phoneStack(false)}
               </motion.div>
             </>
