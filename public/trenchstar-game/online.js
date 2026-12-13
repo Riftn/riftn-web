@@ -497,7 +497,7 @@ export function mountOnline(T) {
   };
   const STYLE_CHOICES = [['anime', 'Anime'], ['toy', 'Toy'], ['basic', 'Basic']];
   const collections = [
-    { name: 'Afterglow', outfit: { tp: 2, tc: 1, tt: 10, bt: 0, bc: 2, sc: 10, hat: 3, hac: 1, ac: 2 } },
+    { name: 'Afterglow', outfit: { tp: 2, tc: 12, tt: 0, bt: 0, bc: 1, sc: 12, hat: 3, hac: 1, ac: 0 } },
     { name: 'Glacier', outfit: { tp: 1, tc: 0, tt: 6, bt: 0, bc: 4, sc: 0, hat: 2, hac: 6, ac: 0 } },
     { name: 'Sakura', outfit: { tp: 2, tc: 13, tt: 0, bt: 2, bc: 1, sc: 13, hat: 0, hac: 0, ac: 0 } },
     { name: 'Circuit', outfit: { tp: 1, tc: 2, tt: 7, bt: 1, bc: 1, sc: 7, hat: 1, hac: 1, ac: 1 } },
@@ -513,7 +513,7 @@ export function mountOnline(T) {
     const drafts = {
       basic: randomLook(),
       toy: { ...defaultLook2(0), ...collections[1].outfit, hr: 1, hc: 9, ey: 4 },
-      anime: { ...defaultLook2(1), ...collections[0].outfit, hc: 7, ec: 6, ey: 3 },
+      anime: { ...defaultLook2(1), ...collections[0].outfit, hc: 0, ec: 5, ey: 3, mo: 2 },
     };
     let style = look ? (isV2(look) ? STYLES[look.st] : 'basic') : 'anime';
     if (look) drafts[style] = { ...look };
@@ -555,7 +555,7 @@ export function mountOnline(T) {
       Object.assign(want, { y: centre + 0.09, ty: centre, z: distance });
       $('#amZoom').setAttribute('aria-pressed', String(closeUp));
     };
-    let av = null, yaw = 0.18, drag = null, last = performance.now(), raf = 0, gen = 0;
+    let av = null, yaw = -0.31, drag = null, last = performance.now(), raf = 0, gen = 0;
     const loading = $('#amLoading');
     const rebuild = () => {
       const revision = ++gen;

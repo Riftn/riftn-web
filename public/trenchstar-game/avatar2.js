@@ -14,6 +14,7 @@
 
    Facing: +Z, like every other character on the floor. */
 import * as THREE from 'three';
+import { tailorAnime } from './tailor.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
@@ -104,6 +105,7 @@ export function loadKit(style) {
       c.tracks = c.tracks.filter(t => t.name);
       clips[c.name] = c;
     }
+    if (style === 'anime') tailorAnime(g.scene);
     const parts = new Set();
     g.scene.traverse(o => { const n = partName(o); if (n) parts.add(n); });
     return { scene: g.scene, clips, parts, meta: Object.assign({ top: 1.75 }, meta) };
@@ -124,14 +126,18 @@ const toonGrad = (() => {
 // View-space highlights follow the silhouette on both the floor and the turntable.
 function finishAnime(shader, slot) {
   const sheen = slot === 'hair' ? `
-    float band = abs(normal.y - 0.28 + 0.07 * sin(normal.x * 12.0));
-    outgoingLight += vec3(0.16, 0.15, 0.20) * (1.0 - smoothstep(0.025, 0.12, band)) * facing;
+    float band = abs(normal.y - 0.28 + 0.035 * sin(normal.x * 8.0));
+    outgoingLight += vec3(0.075, 0.07, 0.12) * (1.0 - smoothstep(0.025, 0.12, band)) * facing;
   ` : '';
   shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
     float facing = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
     float rim = smoothstep(0.58, 0.95, 1.0 - facing);
     vec3 edge = mix(vec3(0.54, 0.21, 0.32), vec3(0.20, 0.48, 0.66), normal.x * 0.5 + 0.5);
-    outgoingLight += edge * rim * 0.44 + diffuseColor.rgb * 0.12;
+    float keyLight = dot(normal, normalize(vec3(-0.52, 0.68, 0.56)));
+    float shade = smoothstep(-0.05, 0.16, keyLight);
+    vec3 shadow = vec3(0.45, 0.42, 0.61);
+    outgoingLight *= mix(shadow, vec3(1.0), 0.26 + 0.74 * shade);
+    outgoingLight += edge * rim * 0.63 + diffuseColor.rgb * 0.095;
     ${sheen}
     #include <opaque_fragment>
   `);
@@ -189,7 +195,7 @@ function faceTexture(style, look) {
   const c = cv.getContext('2d');
   const P = (u, v) => [N * (0.5 + u / 2), N * (0.5 - v / 2)];
   const toy = style === 'toy';
-  const [ey, ex, ew, eh] = toy ? [-0.16, 0.34, 0.15, 0.19] : [-0.10, 0.36, 0.15, 0.21];
+  const [ey, ex, ew, eh] = toy ? [-0.16, 0.34, 0.15, 0.19] : [-0.10, 0.36, 0.185, 0.17];
   const iris = new THREE.Color(PALETTE2.eye[look.ec]);
   const brow = PALETTE2.hair[look.hc];
   const ink = '#18100e';
@@ -197,15 +203,31 @@ function faceTexture(style, look) {
   for (const sx of [-1, 1]) {
     const [cx, cy] = P(sx * ex, ey);
     const w = ew * N / 2, h = eh * N / 2;
+    if (!toy) {
+      const shadow = c.createRadialGradient(cx, cy - h, 0, cx, cy - h, w * 1.62);
+      shadow.addColorStop(0, 'rgba(120, 48, 78, .24)');
+      shadow.addColorStop(1, 'rgba(120, 48, 78, 0)');
+      c.fillStyle = shadow;
+      c.fillRect(cx - w*2, cy - h*3, w*4, h*4);
+    }
     if (shape === 'happy') {
       c.strokeStyle = ink; c.lineWidth = N * 0.022; c.lineCap = 'round';
       c.beginPath(); c.ellipse(cx, cy + h * 0.35, w * 0.85, h * 0.6, 0, Math.PI * 1.08, Math.PI * 1.92); c.stroke();
     } else {
       const lid = shape === 'sleepy' ? 0.42 : 0;
       c.save();
-      c.beginPath(); c.ellipse(cx, cy, w, h, 0, 0, Math.PI * 2); c.clip();
+      c.beginPath();
+      if (toy || lid) {
+        c.ellipse(cx, cy, w, h, 0, 0, Math.PI * 2);
+      } else {
+        const lift = shape === 'sharp' ? 0.56 : 0.24;
+        c.moveTo(cx - sx*w, cy + h*.32);
+        c.bezierCurveTo(cx - sx*w*.85, cy - h, cx + sx*w*.42, cy - h*1.08, cx + sx*w*1.09, cy - h*lift);
+        c.bezierCurveTo(cx + sx*w*.9, cy + h*.94, cx - sx*w*.38, cy + h*1.11, cx - sx*w, cy + h*.32);
+      }
+      c.clip();
       c.fillStyle = '#faf8f6'; c.fillRect(cx - w, cy - h, w * 2, h * 2);
-      const ir = h * (shape === 'sharp' ? 0.8 : 0.92), irw = ir * (toy ? 0.95 : 0.86), icx = cx - sx * w * 0.06, icy = cy + h * 0.05;
+      const ir = h * (shape === 'sharp' ? 0.85 : 0.92), irw = ir * (toy ? 0.95 : 0.86), icx = cx - sx * w * 0.06, icy = cy + h * 0.05;
       const g = c.createLinearGradient(icx, icy - ir, icx, icy + ir);
       g.addColorStop(0, '#0c1021');
       g.addColorStop(0.45, '#' + iris.getHexString());
@@ -229,19 +251,19 @@ function faceTexture(style, look) {
       if (!toy && !lid) {
         c.fillStyle = ink;
         c.beginPath();
-        c.moveTo(cx - sx * w, cy - h * 0.25);
-        c.quadraticCurveTo(cx, cy - h * 1.70, cx + sx * w * 1.36, cy - h * 0.82);
-        c.lineTo(cx + sx * w * 0.96, cy - h * 0.18);
-        c.quadraticCurveTo(cx, cy - h * 1.48, cx - sx * w, cy - h * 0.25);
+        c.moveTo(cx - sx * w, cy + h * 0.32);
+        c.bezierCurveTo(cx - sx*w*.75, cy - h*1.14, cx + sx*w*.25, cy - h*1.09, cx + sx*w*1.4, cy - h*.85);
+        c.lineTo(cx + sx * w * 0.97, cy - h * 0.31);
+        c.quadraticCurveTo(cx, cy - h * 1.17, cx - sx * w, cy + h * 0.32);
         c.fill();
       }
       // lash line
       c.strokeStyle = ink; c.lineCap = 'round'; c.lineWidth = N * 0.018;
       c.beginPath();
       if (lid) { c.moveTo(cx - w * 1.02, cy - h + h * 2 * lid); c.lineTo(cx + w * 1.02, cy - h + h * 2 * lid); }
-      else c.ellipse(cx, cy, w * 1.03, h * 1.03, 0, Math.PI * 1.06, Math.PI * 1.94);
+      else if (toy) c.ellipse(cx, cy, w * 1.03, h * 1.03, 0, Math.PI * 1.06, Math.PI * 1.94);
       c.stroke();
-      if (shape === 'sharp' || !toy) {
+      if (toy && shape === 'sharp') {
         c.lineWidth = N * 0.014;
         c.beginPath(); c.moveTo(cx + sx * w * 0.95, cy - h * 0.3); c.lineTo(cx + sx * w * 1.3, cy - h * 0.62); c.stroke();
       }
@@ -258,13 +280,13 @@ function faceTexture(style, look) {
     for (const sx of [-1, 1]) {
       const [bx, by] = P(sx * 0.48, ey - eh - 0.12);
       const g = c.createRadialGradient(bx, by, 1, bx, by, N * 0.07);
-      g.addColorStop(0, 'rgba(255,110,110,0.32)'); g.addColorStop(1, 'rgba(255,110,110,0)');
+      g.addColorStop(0, 'rgba(255,110,110,0.49)'); g.addColorStop(1, 'rgba(255,110,110,0)');
       c.fillStyle = g; c.fillRect(bx - N * 0.08, by - N * 0.06, N * 0.16, N * 0.12);
     }
   }
   const [mx, my] = P(0, toy ? -0.55 : -0.52);
   const mouth = PARTS2.mo[look.mo][0];
-  const mw = (toy ? 0.11 : 0.075) * N / 2;
+  const mw = (toy ? 0.11 : 0.105) * N / 2;
   c.lineCap = 'round';
   if (mouth === 'smile' || mouth === 'grin') {
     const k = mouth === 'grin' ? 1.35 : 1;
@@ -280,8 +302,11 @@ function faceTexture(style, look) {
     c.strokeStyle = '#7a3b3b'; c.lineWidth = N * 0.012;
     c.beginPath(); c.moveTo(mx - mw * 0.6, my); c.lineTo(mx + mw * 0.6, my); c.stroke();
   } else {
-    c.strokeStyle = '#7a3b3b'; c.lineWidth = N * 0.012;
-    c.beginPath(); c.arc(mx, my - N * 0.02, mw * 0.6, Math.PI * 0.15, Math.PI * 0.85); c.stroke();
+    c.strokeStyle = '#7a3b3b'; c.lineWidth = N * 0.009;
+    c.beginPath();
+    c.moveTo(mx - mw, my);
+    c.quadraticCurveTo(mx, my + N * 0.018, mx + mw, my - N * 0.006);
+    c.stroke();
   }
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -408,7 +433,7 @@ export function buildAvatar2(lookIn) {
     const drop = [];
     const skin = PALETTE2.skin[look.sk];
     const colors = {
-      skin, hair: PALETTE2.hair[look.hc], top: PALETTE2.cloth[look.tc], trim: PALETTE2.cloth[look.tt],
+      skin, ink: '#161523', hair: PALETTE2.hair[look.hc], top: PALETTE2.cloth[look.tc], trim: PALETTE2.cloth[look.tt],
       bottom: PALETTE2.cloth[look.bc], shoe: PALETTE2.cloth[look.sc], sole: '#f4f5f7', hat: PALETTE2.cloth[look.hac], metal: '#f2c14e',
     };
     /* a hat flattens the hair under it */
@@ -427,7 +452,7 @@ export function buildAvatar2(lookIn) {
         o.material = mat(style, slot, colors[slot] || colors.top);
       }
       if (style === 'anime' && o.isSkinnedMesh) {
-        const ol = new THREE.SkinnedMesh(o.geometry, outlineMat(0.008));
+        const ol = new THREE.SkinnedMesh(o.geometry, outlineMat(o.geometry.attributes.position.normalized ? 0.008 : 0.0013));
         ol.bind(o.skeleton, o.bindMatrix);
         ol.frustumCulled = false;
         o.parent.add(ol);
@@ -457,7 +482,7 @@ export function buildAvatar2(lookIn) {
 
 /* The shared clips were made for wide-shouldered bodies; our arms hang a bit
    closer. Rotate each upper arm toward the body around the model's forward axis. */
-const ARM_DROP = { toy: 0.32, anime: 0.26 };
+const ARM_DROP = { toy: 0.32, anime: 0.30 };
 const _q = new THREE.Quaternion(), _pq = new THREE.Quaternion(), _mq = new THREE.Quaternion(), _ax = new THREE.Vector3();
 function armsDown(st) {
   if (!st.arms || !st.arms.length || !st.armDrop) return;
