@@ -10,7 +10,11 @@ let sizes: ResizeObserver | undefined;
 function observe(element: HTMLElement, subscription: Subscription) {
   visibility ??= new IntersectionObserver(entries => {
     for (const entry of entries) subscriptions.get(entry.target)?.intersect(entry);
-  }, { rootMargin: '1600px 0px' });
+  }, {
+    // On phones prepare roughly one screen ahead. Keep two screens behind
+    // for a quick reverse swipe and the full desktop grid buffer.
+    rootMargin: window.innerWidth < 768 ? '1600px 0px 800px 0px' : '1600px 0px',
+  });
   sizes ??= new ResizeObserver(entries => {
     for (const entry of entries) subscriptions.get(entry.target)?.resize(entry);
   });

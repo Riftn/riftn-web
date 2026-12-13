@@ -517,7 +517,18 @@
           // one route the panel renders on.
           // Not via hint() above: that helper sets only rel/href, and a
           // rel="preload" without an `as` is ignored by the browser (and warns).
-          if (p === "/") {
+          if (p === "/" && document.documentElement.dataset.homeIntro !== "off") {
+            // Match the first HomeIntroPanel image so it starts before the
+            // parser reaches the feed. The other slides load with React.
+            var hero = document.createElement("link");
+            if ("imageSrcset" in hero) {
+              hero.rel = "preload";
+              hero.as = "image";
+              hero.imageSrcset = "/brand-kit/icons/globe-240.webp 240w, /brand-kit/icons/globe-480.webp 480w";
+              hero.imageSizes = "(max-width: 639px) 120px, (max-width: 759px) 180px, 260px";
+              hero.setAttribute("fetchpriority", "high");
+              document.head.appendChild(hero);
+            }
             var plate = document.createElement("link");
             plate.rel = "preload";
             plate.as = "image";

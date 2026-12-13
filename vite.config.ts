@@ -733,11 +733,11 @@ function startEntryAfterFirstPaintPlugin() {
           'function mark(n){try{performance.mark(n);}catch(x){}}',
           'mark("boot-vis:"+d.visibilityState);',
           'function add(q){var t=d.getElementById("boot-preloads");if(!t||!t.content)return;var frag=d.createDocumentFragment(),l=t.content.querySelectorAll(q);for(var i=0;i<l.length;i++)frag.appendChild(l[i].cloneNode(true));d.head.appendChild(frag);}',
-          'function go(r){if(s)return;s=1;mark("entry-start:"+r);add("link:not([data-prefetch-only])");if(window.__preloadRouteCode)window.__preloadRouteCode();',
+          'function go(r){if(s)return;s=1;mark("entry-start:"+r);var css=window.__mainCss&&window.__mainCss();add("link:not([data-prefetch-only])");if(window.__preloadRouteCode)window.__preloadRouteCode();',
           // main.tsx waits for WalletProviders. Start its low-priority static
           // dependencies alongside the entry, after route hints and first paint.
-          'add("link[data-prefetch-only]");var c=window.__mainCss;function run(){import(e).catch(function(){});}',
-          'if(c)c().then(run);else run();}',
+          'add("link[data-prefetch-only]");function run(){import(e).catch(function(){});}',
+          'if(css)css.then(run);else run();}',
           'function afterPaint(){var p=0,sup=0;function f(r){if(p)return;p=1;setTimeout(function(){go(r);},0);}',
           'try{sup=PerformanceObserver.supportedEntryTypes.indexOf("paint")>=0;if(sup)new PerformanceObserver(function(l,o){o.disconnect();f("paint");}).observe({type:"paint",buffered:true});}catch(x){sup=0;}',
           'requestAnimationFrame(function(){mark("first-raf");if(sup)setTimeout(function(){f("frame");},1000);else requestAnimationFrame(function(){f("frame");});});}',

@@ -331,10 +331,9 @@ function onTouchMove(e: TouchEvent) {
   dragArmed = false; // one verdict per gesture
 
   if (getDocumentScrollTop() !== dragStartScroll) return; // it moved — nothing wrong
-  if (!pageIsTallerThanViewport()) return;
-  if (!couldHaveScrolled(dy)) return; // already at that end — staying put is correct
   if (overlayIsOpen()) return;
-  if (hasOwnScroller(dragTarget)) return;
+  // Leave layout and ancestor style reads until the page has had a
+  // chance to move. Normal swipes then need no geometry inspection.
 
   // Do not decide inside the gesture. Hold the candidate and look again once
   // the drag has had time to land: a page that was merely a frame behind has
@@ -347,6 +346,7 @@ function onTouchMove(e: TouchEvent) {
   settleTimer = window.setTimeout(() => {
     if (typeof document === 'undefined') return;
     if (getDocumentScrollTop() !== startScroll) return; // it scrolled, late — a stutter, not a freeze
+    if (!pageIsTallerThanViewport() || !couldHaveScrolled(dy) || hasOwnScroller(target)) return;
     if (overlayIsOpen()) return; // something opened under the finger and is holding the page on purpose
 
     const evidence = {
@@ -388,10 +388,8 @@ function onWheel(e: WheelEvent) {
   if (e.deltaMode === 0 && Math.abs(e.deltaY) < MIN_WHEEL_PX) return;
   if (Date.now() - lastDocumentScrollAt < SETTLE_MS) return;
   if (document.visibilityState !== 'visible' || reports >= MAX_REPORTS) return;
-  if (overlayIsOpen() || !pageIsTallerThanViewport() || !couldHaveScrolled(-e.deltaY)) return;
+  if (overlayIsOpen()) return;
   const target = e.target instanceof Element ? e.target : null;
-  if (hasOwnScroller(target)) return;
-
   const startScroll = getDocumentScrollTop();
   const { clientX, clientY, deltaY, deltaMode } = e;
   // Do not restart on every wheel tick: a continuous gesture must still get
@@ -399,7 +397,8 @@ function onWheel(e: WheelEvent) {
   wheelTimer = window.setTimeout(() => {
     wheelTimer = 0;
     if (typeof document === 'undefined' || document.visibilityState !== 'visible' || overlayIsOpen()) return;
-    if (getDocumentScrollTop() !== startScroll || !couldHaveScrolled(-deltaY)) return;
+    if (getDocumentScrollTop() !== startScroll) return;
+    if (!pageIsTallerThanViewport() || !couldHaveScrolled(-deltaY) || hasOwnScroller(target)) return;
     checkBodyState();
     report('A wheel gesture did not move the page', {
       input: 'wheel',

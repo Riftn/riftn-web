@@ -179,6 +179,7 @@ export interface HomeIntroPanelProps {
    * so the first frame keeps the score.
    */
   liveArt?: boolean;
+  panelRef?: React.Ref<HTMLElement>;
 }
 
 /** The hero file the browser picked from the <img> srcset below, mirrored for
@@ -186,7 +187,7 @@ export interface HomeIntroPanelProps {
 function heroArtSize(): 240 | 480 {
   if (typeof window === 'undefined') return 480;
   const w = window.innerWidth;
-  const slot = w <= 519 ? 112 : w <= 759 ? 180 : 260;
+  const slot = w <= 639 ? 120 : w <= 759 ? 180 : 260;
   return slot * (window.devicePixelRatio || 1) <= 240 ? 240 : 480;
 }
 
@@ -201,10 +202,12 @@ export function HomeIntroPanel({
   onMouseLeave,
   onDescriptionToggle,
   liveArt,
+  panelRef,
 }: HomeIntroPanelProps) {
   const { t: _copy } = _useCopy();
   return (
     <section
+      ref={panelRef}
       aria-labelledby="dehub-intro-heading"
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
@@ -254,14 +257,14 @@ export function HomeIntroPanel({
               borderImage: `url(/brand-kit/icons/${slide.artwork}-${heroArtSize()}.webp) 0 fill`,
             }}
           />
-        ) : (
+        ) : index !== active ? null : (
         <img
           key={slide.artwork}
           src={`/brand-kit/icons/${slide.artwork}-480.webp`}
           /* The hero renders at 96–260 CSS px (see .dehub-intro-hero); a phone
-             was pulling the 480 for a 112 px slot. */
+             was pulling the 480 for a 120 px slot. */
           srcSet={`/brand-kit/icons/${slide.artwork}-240.webp 240w, /brand-kit/icons/${slide.artwork}-480.webp 480w`}
-          sizes="(max-width: 519px) 112px, (max-width: 759px) 180px, 260px"
+          sizes="(max-width: 639px) 120px, (max-width: 759px) 180px, 260px"
           alt=""
           width={480}
           height={slide.imageHeight}
