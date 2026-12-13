@@ -21,6 +21,13 @@ function visibility(element: Element, visible: boolean, height = 520) {
 }
 
 describe('windowed feed cards', () => {
+  it('uses the current layout estimate until a slot has a real measurement', () => {
+    const slot = (estimatedHeight: number) => <WindowedFeedItem estimatedHeight={estimatedHeight} data-testid="slot">Media</WindowedFeedItem>;
+    const view = render(slot(660));
+    view.rerender(slot(480));
+    expect(screen.getByTestId('slot').style.height).toBe('480px');
+  });
+
   it('mounts near the viewport and preserves the measured scroll runway when released', () => {
     const view = render(<WindowedFeedItem estimatedHeight={520} data-testid="slot"><span>Heavy media</span></WindowedFeedItem>);
     const slot = screen.getByTestId('slot');
@@ -32,7 +39,7 @@ describe('windowed feed cards', () => {
     visibility(slot, false, 731);
     expect(screen.queryByText('Heavy media')).toBeNull();
     expect(slot.style.height).toBe('731px');
-    view.rerender(<WindowedFeedItem estimatedHeight={520} data-testid="slot"><span>Updated media</span></WindowedFeedItem>);
+    view.rerender(<WindowedFeedItem estimatedHeight={480} data-testid="slot"><span>Updated media</span></WindowedFeedItem>);
     expect(slot.style.height).toBe('731px');
     visibility(slot, true, 731);
     expect(screen.getByText('Updated media')).toBeTruthy();

@@ -5,6 +5,7 @@ import Flame from "@/components/ui/cut-icons/trending";
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
+import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import React, { Suspense, memo, useState, useRef, useCallback, useEffect } from 'react';
 // Lazy: GoLiveModal imports minting/wallet contract code, and WhatsHappening
 // is eager via RightSidebar/AppLayout — a static import here would pull the
@@ -144,19 +145,9 @@ interface WhatsHappeningProps {
 
 export const WhatsHappening = memo(function WhatsHappening({ showCountrySelector = false, surface = 'sidebar' }: WhatsHappeningProps) {
   const { t: _copy } = _useCopy();
-  // The RightSidebar instance is `hidden lg:block` — below 1024px it stays
-  // mounted but is never visible, so its polls/rotation are pure waste there.
-  // The Explore instance (showCountrySelector) is the one shown on mobile.
-  const [isDesktopViewport, setIsDesktopViewport] = useState(
-    () => typeof window === 'undefined' || window.matchMedia('(min-width: 1024px)').matches
-  );
-  useEffect(() => {
-    const mql = window.matchMedia('(min-width: 1024px)');
-    const onChange = () => setIsDesktopViewport(mql.matches);
-    mql.addEventListener('change', onChange);
-    return () => mql.removeEventListener('change', onChange);
-  }, []);
-  const isVisibleInstance = isDesktopViewport || showCountrySelector;
+  // RightSidebar already unmounts below lg. Pause cached Explore pages
+  // without subscribing each instance to another breakpoint listener.
+  const isVisibleInstance = React.useContext(CachedPageActiveContext);
   const navigate = useStableNavigate();
   const { openModal: openStagesModal, joinSpace } = useStage();
   const { t } = useTranslation();

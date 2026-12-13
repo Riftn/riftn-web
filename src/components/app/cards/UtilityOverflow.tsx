@@ -36,13 +36,14 @@ function contentKey(row: HTMLElement): string {
  * their cards mounted, each row made the browser lay the whole page out again
  * (a results page of fifteen cards: fifteen layouts in a row).
  */
-const rowChecks = new WeakMap<Element, () => (() => void) | null>();
+type CheckRow = (width: number) => (() => void) | null;
+const rowChecks = new WeakMap<Element, CheckRow>();
 let rowObserver: ResizeObserver | null = null;
-function watchRow(row: HTMLElement, check: () => (() => void) | null): () => void {
+function watchRow(row: HTMLElement, check: CheckRow): () => void {
   rowObserver ??= new ResizeObserver((entries) => {
     const writes: (() => void)[] = [];
     for (const entry of entries) {
-      const write = rowChecks.get(entry.target)?.();
+      const write = rowChecks.get(entry.target)?.(entry.contentRect.width);
       if (write) writes.push(write);
     }
     if (writes.length) flushSync(() => { for (const write of writes) write(); });
@@ -71,17 +72,15 @@ export function useFoldUtility(rowRef: RefObject<HTMLElement | null>, enabled: b
   const measured = useRef('');
 
   /** Measures the row; returns the change to make, if any. */
-  const check = useCallback((): (() => void) | null => {
+  const check = useCallback((width: number): (() => void) | null => {
     const row = rowRef.current;
     if (!row) return null;
     measured.current = contentKey(row);
-    const style = getComputedStyle(row);
-    const width = row.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
     if (width <= 0) return null;
     if (foldedRef.current) return width >= needed.current ? () => setFolded(false) : null;
     const items = flexItems(row);
     if (items.length < 2) return null;
-    const gap = parseFloat(style.columnGap) || 0;
+    const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
     const need = items.reduce((sum, el) => sum + el.getBoundingClientRect().width, 0) + gap * (items.length - 1);
     if (need <= width + 0.5) return null;
     needed.current = Math.ceil(need);
@@ -105,7 +104,12 @@ export function useFoldUtility(rowRef: RefObject<HTMLElement | null>, enabled: b
   useLayoutEffect(() => {
     if (!enabled || !measured.current) return;
     const row = rowRef.current;
-    if (row && contentKey(row) !== measured.current) check()?.();
+    if (!row || !rowObserver || contentKey(row) === measured.current) return;
+    // Request a fresh measurement even if the outer size stayed fixed.
+    // Do all geometry reads together after layout.
+    measured.current = '';
+    rowObserver.unobserve(row);
+    rowObserver.observe(row);
   });
 
   return enabled && folded;
