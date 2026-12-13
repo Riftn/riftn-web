@@ -13,7 +13,7 @@
    Facing: the model looks down +Z, like every other character on the floor. */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { isV2, cleanLook2, buildAvatar2 } from './avatar2.js?v=20261213';
+import { isV2, cleanLook2, buildAvatar2 } from './avatar2.js?v=20261213-detail';
 
 export const PALETTE = {
   skin: ['#ffe0c7', '#f6cfa8', '#e9b88f', '#d79e72', '#bf8456', '#a06a40', '#7d4f2c', '#5c3a20', '#3f2815', '#c9e7d9'],

@@ -14,7 +14,7 @@
 
    Facing: +Z, like every other character on the floor. */
 import * as THREE from 'three';
-import { tailorAnime } from './tailor.js';
+import { tailorAnime } from './tailor.js?v=20261213-detail';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
@@ -126,19 +126,24 @@ const toonGrad = (() => {
 // View-space highlights follow the silhouette on both the floor and the turntable.
 function finishAnime(shader, slot) {
   const sheen = slot === 'hair' ? `
-    float band = abs(normal.y - 0.28 + 0.035 * sin(normal.x * 8.0));
-    outgoingLight += vec3(0.075, 0.07, 0.12) * (1.0 - smoothstep(0.025, 0.12, band)) * facing;
+    float band = abs(normal.y - 0.32 + 0.035 * sin(normal.x * 8.0));
+    outgoingLight += vec3(0.047, 0.044, 0.08) * (1.0 - smoothstep(0.025, 0.12, band)) * facing;
+  ` : '';
+  const skinLight = slot === 'face' || slot === 'skin' ? `
+    outgoingLight = mix(outgoingLight, diffuseColor.rgb * vec3(1.05, 0.88, 0.87), 0.28);
   ` : '';
   shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
     float facing = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
     float rim = smoothstep(0.58, 0.95, 1.0 - facing);
     vec3 edge = mix(vec3(0.54, 0.21, 0.32), vec3(0.20, 0.48, 0.66), normal.x * 0.5 + 0.5);
     float keyLight = dot(normal, normalize(vec3(-0.52, 0.68, 0.56)));
-    float shade = smoothstep(-0.05, 0.16, keyLight);
+    float shade = smoothstep(-0.18, 0.34, keyLight);
     vec3 shadow = vec3(0.45, 0.42, 0.61);
     outgoingLight *= mix(shadow, vec3(1.0), 0.26 + 0.74 * shade);
+    outgoingLight *= 0.78 + 0.22 * max(0.0, keyLight);
     outgoingLight += edge * rim * 0.63 + diffuseColor.rgb * 0.095;
     ${sheen}
+    ${skinLight}
     #include <opaque_fragment>
   `);
 }
@@ -150,7 +155,7 @@ function mat(style, slot, color) {
   if (style === 'anime') {
     m = new THREE.MeshToonMaterial({ color: c, gradientMap: toonGrad });
     m.onBeforeCompile = shader => finishAnime(shader, slot);
-    m.customProgramCacheKey = () => slot === 'hair' ? 'animeHair' : 'animeBody';
+    m.customProgramCacheKey = () => ['hair', 'skin'].includes(slot) ? 'anime-' + slot : 'animeBody';
   } else if (slot === 'skin') {
     m = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.45, clearcoat: 0.22, clearcoatRoughness: 0.5, sheen: 0.35, sheenColor: new THREE.Color('#ff9a8a'), sheenRoughness: 0.6 });
   } else if (slot === 'hair') {
@@ -238,6 +243,17 @@ function faceTexture(style, look) {
       c.fillStyle = '#fff';
       c.beginPath(); c.ellipse(icx + irw * 0.32, icy - ir * 0.36, irw * 0.24, ir * 0.22, 0, 0, Math.PI * 2); c.fill();
       c.globalAlpha = 0.85; c.beginPath(); c.ellipse(icx - irw * 0.33, icy + ir * 0.46, irw * 0.12, ir * 0.11, 0, 0, Math.PI * 2); c.fill();
+      if (!toy) {
+        c.globalAlpha = .55;
+        for (let i = 0; i < 5; i++) {
+          const angle = Math.PI * (.24 + .13*i);
+          const x = icx + Math.cos(angle) * irw * .71;
+          const y = icy + Math.sin(angle) * ir * .65;
+          c.beginPath();
+          c.ellipse(x, y, ir * .038, ir * .085, angle - Math.PI/2, 0, Math.PI*2);
+          c.fill();
+        }
+      }
       if (shape === 'sparkle') {
         c.globalAlpha = 1;
         const st = (x, y, r) => { c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? r * 0.35 : r; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.fill(); };
@@ -482,7 +498,7 @@ export function buildAvatar2(lookIn) {
 
 /* The shared clips were made for wide-shouldered bodies; our arms hang a bit
    closer. Rotate each upper arm toward the body around the model's forward axis. */
-const ARM_DROP = { toy: 0.32, anime: 0.30 };
+const ARM_DROP = { toy: 0.32, anime: 0.265 };
 const _q = new THREE.Quaternion(), _pq = new THREE.Quaternion(), _mq = new THREE.Quaternion(), _ax = new THREE.Vector3();
 function armsDown(st) {
   if (!st.arms || !st.arms.length || !st.armDrop) return;
