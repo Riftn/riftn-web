@@ -1,15 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { searchCopy, searchDocument } from '../../server/search-copy.js';
+import { postSummary, profileSummary, searchCopy, searchDocument } from '../../server/search-copy.js';
 
 describe('public search results', () => {
-  it('keeps titles distinct across the published page and language combinations', () => {
+  it('keeps translated titles and descriptions distinct and within the search limits', () => {
     type Page = { title: string; description: string };
     const pages: Record<string, Record<string, Page>> = JSON.parse(
       readFileSync(resolve(__dirname, '../../public/seo-i18n.json'), 'utf8'),
     );
     const owners = new Map<string, string>();
+    const summaries = new Map<string, string>();
+    const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     for (const [route, languages] of Object.entries(pages)) {
       for (const [lang, page] of Object.entries(languages)) {
         const { title, description } = searchCopy(route, lang, page.title, page.description);
@@ -17,12 +19,34 @@ describe('public search results', () => {
         const label = route + ' (' + lang + ')';
         expect(owners.get(key), label + ' shares ' + title).toBeUndefined();
         owners.set(key, label);
-        if (lang === 'en') {
-          expect(title.length, label).toBeGreaterThanOrEqual(30);
-          expect(description.length, label).toBeGreaterThanOrEqual(90);
-        }
+        const summaryKey = description.trim().toLowerCase();
+        expect(summaries.get(summaryKey), label + ' shares a description').toBeUndefined();
+        summaries.set(summaryKey, label);
+        expect(Array.from(title).length, label).toBeGreaterThanOrEqual(lang === 'en' ? 30 : 15);
+        expect(Array.from(title).length, label).toBeLessThanOrEqual(70);
+        expect(Array.from(description).length, label).toBeGreaterThanOrEqual(lang === 'en' ? 90 : 25);
+        expect(Array.from(description).length, label).toBeLessThanOrEqual(160);
+        expect(searchCopy(route, lang, title, description), label).toEqual({ title, description });
+        const input = '<title>' + escape(page.title) + '</title><meta name="description" content="' + escape(page.description) + '">';
+        const output = searchDocument(input, route, lang.replace('_', '-'), '', '', false, true);
+        expect(output, label).toBe('<title>' + escape(title) + '</title><meta name="description" content="' + escape(description) + '">');
       }
     }
+  });
+  it('fits dynamic previews without splitting a word or emoji', () => {
+    const input = '🎙️ Live '.repeat(30);
+    for (const snippet of [postSummary('Live', input, '8444'), profileSummary('host', input)]) {
+      expect(Array.from(snippet).length).toBeLessThanOrEqual(160);
+      expect(snippet).toMatch(/(?:Live|🎙️)…$/u);
+    }
+  });
+  it('keeps a complete sentence and preserves markup outside the search preview', () => {
+    const lead = 'Riftn est un réseau social ouvert qui permet aux créateurs de publier des vidéos et de partager des directs.';
+    const long = lead + ' ' + 'Suite du texte. '.repeat(10);
+    const html = '<title>Les vidéos sur Riftn</title><meta name="description" content="' + long + '"><p>' + long + '</p>';
+    const result = searchDocument(html, '/example', 'fr', '', '', false, true);
+    expect(result).toContain('content="' + lead + ' Suite du texte. Suite du texte. Suite du texte."');
+    expect(result).toContain('<p>' + long + '</p>');
   });
   it.each(['/', '/stores', '/fractions', '/creators'])('distinguishes all published languages for %s', route => {
     const titles = ['ar','en','es','fr','nl','tr'].map(lang => searchCopy(route, lang, 'Riftn', '').title);

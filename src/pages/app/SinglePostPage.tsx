@@ -1758,7 +1758,10 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   const postLocked = !!(post?.is_locked || post?.streamInfo?.isLockContent);
   const publicExcerpt = postLocked ? '' : post?.description?.trim();
 
-  const searchTitle = post?.title || post?.name || fallbackTitle;
+  const displayTitle = post?.title || post?.name || fallbackTitle;
+  const searchTitle = post && !postLocked && Array.from(displayTitle.trim()).length < 15
+    ? displayTitle.trim() + ' · ' + fallbackTitle
+    : displayTitle;
   const searchDescription = post && !postLocked && i18n.language?.startsWith('en')
     ? postSummary(searchTitle, publicExcerpt || '', String(post.tokenId || id))
     : publicExcerpt || searchTitle;
@@ -1796,7 +1799,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
         <h1 className="sr-only">{videoSeoTitle}</h1>
         <SEOHead noindex={postLocked}
           title={videoSeoTitle}
-          description={videoSeoDesc.slice(0, 155)}
+          description={videoSeoDesc}
           url={postSeoUrl(id, (post as any)?.articleSlug)}
           type="article"
           aiScraping={getAiScrapingPreference((post as any).minterUser?.customs)}

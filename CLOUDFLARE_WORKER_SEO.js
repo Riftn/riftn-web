@@ -7561,9 +7561,11 @@ async function handleRequest(request, env, ctx) {
     if (!(resp.headers.get('Content-Type') || '').includes('text/html')) return resp;
     let html = stylePrerendered(await resp.text());
     const route = canonicalizePath(pathname).replace(/^\/docs\/blog\//, '/guides/');
+    let catalogPage = false;
     if (resp.status === 200) {
       const table = await seoI18nTable(env, request.url);
       if (table[route]) {
+        catalogPage = true;
         const redirect = unservedLocaleRedirect(url, route, table);
         if (redirect) return new Response(null, { status: 301, headers: { Location: redirect } });
         const lang = requestedLocale(url);
@@ -7578,7 +7580,7 @@ async function handleRequest(request, env, ctx) {
     }
     if (resp.status === 200 && !NOINDEX_META.test(html) && !resp.headers.get('X-Robots-Tag')?.includes('noindex')) {
       const language = html.match(/<html[^>]* lang="([^"]+)"/i)?.[1] || 'en';
-      html = searchDocument(html, route, language, searchPost, searchHandle, stream);
+      html = searchDocument(html, route, language, searchPost, searchHandle, stream, catalogPage);
     }
     if (route === '/compare' && !requestedLocale(url)) {
       html = html.replace('</main>', comparisonHighlights() + '</main>');
