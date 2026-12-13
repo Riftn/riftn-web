@@ -3061,7 +3061,10 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
                 // Unread rows lead with no heading: anything at the top is new.
                 const showLabel = group !== 'new' && (index === 0 || feedGroupOf(bundledNotifications[index - 1]) !== group);
                 return (
-                  <div key={bundle.primary.id}>
+                  <div key={bundle.primary.id} style={index < 12 ? undefined : {
+                    contentVisibility: 'auto',
+                    containIntrinsicSize: 'auto 80px',
+                  }}>
                     {showLabel && (
                       <div data-feed-group-label className={`px-[18px] pb-1 ${index === 0 ? 'pt-1.5' : 'pt-4'} text-xs font-semibold uppercase tracking-[0.06em] text-zinc-500`}>
                         {feedGroupLabel(group)}

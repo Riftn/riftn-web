@@ -65,7 +65,10 @@ export function ExploreCategoryWords({
   onChange: (id: string | null) => void;
 }) {
   const { t: _copy } = _useCopy();
-  const items = [{ id: null as string | null, name: _copy('filters.for-you', { defaultValue: 'For You' }) }, ...categories.filter((c) => c.name.toLowerCase() !== 'all').map((c) => ({ id: c.id as string | null, name: topicLabel(c.name, _copy) }))];
+  const [limit, setLimit] = useState(24);
+  const topics = categories.filter(c => c.name.toLowerCase() !== 'all');
+  const shown = topics.filter((c, index) => index < limit || c.id === value);
+  const items = [{ id: null as string | null, name: _copy('filters.for-you', { defaultValue: 'For You' }) }, ...shown.map((c) => ({ id: c.id as string | null, name: topicLabel(c.name, _copy) }))];
   return (
     <div data-explore-category-words data-fade-edges className="border-b border-zinc-800/60">
       <div className="flex gap-5 overflow-x-auto px-1 scrollbar-hide" role="tablist">
@@ -96,6 +99,12 @@ export function ExploreCategoryWords({
             </button>
           );
         })}
+        {shown.length < topics.length && (
+          <button type="button" className="shrink-0 whitespace-nowrap pb-2.5 pt-1.5 text-[15px] text-zinc-400"
+            onClick={() => setLimit(n => n + 24)}>
+            {_copy('common.loadMore', { defaultValue: 'Load more' })}
+          </button>
+        )}
       </div>
     </div>
   );

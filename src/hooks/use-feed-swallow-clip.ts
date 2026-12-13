@@ -140,7 +140,21 @@ export function useFeedSwallowClip(
     const shape = (y: number) => `inset(${y.toFixed(2)}px 0 0 0)`;
     const schedule = () => { if (frame === null) frame = requestAnimationFrame(update); };
     const invalidate = () => { findCut = true; schedule(); };
+    // A window resize can move a fixed-width pill without resizing it.
+    // Request a single post-layout observation instead of forcing layout
+    // from the animation frame that also swaps the responsive navigation.
+    let viewportPending = false;
+    const onResize = () => {
+      if (viewportPending) return;
+      viewportPending = true;
+      findCut = true;
+      resizeObserver.observe(document.documentElement);
+    };
     const resizeObserver = new ResizeObserver(() => {
+      if (viewportPending) {
+        viewportPending = false;
+        resizeObserver.unobserve(document.documentElement);
+      }
       // A new scroll range changes timeline progress immediately. Refresh
       // endpoints in this pre-paint callback, avoiding one stale range frame.
       findCut = true;
@@ -288,7 +302,7 @@ export function useFeedSwallowClip(
     const pageObserver = pageScope ? new MutationObserver(invalidate) : null;
     pageObserver?.observe(pageScope, { attributes: true, attributeFilter: ['style'] });
     window.addEventListener('scroll', onScroll, { passive: true, capture: true });
-    window.addEventListener('resize', invalidate, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
     document.addEventListener('transitionrun', onMotion, true);
     document.addEventListener('transitionend', onMotion, true);
     document.addEventListener('transitioncancel', onMotion, true);
@@ -296,7 +310,7 @@ export function useFeedSwallowClip(
     update();
     return () => {
       window.removeEventListener('scroll', onScroll, { capture: true });
-      window.removeEventListener('resize', invalidate);
+      window.removeEventListener('resize', onResize);
       document.removeEventListener('transitionrun', onMotion, true);
       document.removeEventListener('transitionend', onMotion, true);
       document.removeEventListener('transitioncancel', onMotion, true);
