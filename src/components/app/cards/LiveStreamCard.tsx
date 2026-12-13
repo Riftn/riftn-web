@@ -61,6 +61,7 @@ import { cn } from '@/lib/utils';
 // Type-only: the hls.js runtime (~400 kB raw) loads dynamically at attach time
 // so it stays out of the eager feed-card path (see the playback effect below).
 import type Hls from 'hls.js';
+import { startupFailover } from '@/lib/live/startup-failover';
 import { CardHeader } from './CardHeader';
 import { ActionBar } from './ActionBar';
 import { VideoVolumeControl } from '@/components/app/video/VideoVolumeControl';
@@ -370,7 +371,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     stream.playbackUrl,
     ...(stream.playbackUrls || []).filter((u): u is string => !!u && u !== stream.playbackUrl),
   ].filter((u): u is string => !!u && u.includes('.m3u8')).join('\n');
-  const urlsToTry = useMemo(() => (urlsKey ? urlsKey.split('\n') : []), [urlsKey]);
+  const urlsToTry = useMemo(() => (urlsKey ? [...new Set(urlsKey.split('\n'))] : []), [urlsKey]);
   const hasPlaybackUrl = urlsToTry.length > 0;
   // The feed card that was just tapped may have left its running WebRTC
   // session behind for this page (lib/live-handoff). It decides the transport
@@ -1344,6 +1345,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
 
     let disposed = false;
     let stopHlsWatch: (() => void) | undefined;
+    let started = false;
+    let startupFailures = 0;
+    const markStarted = () => { started = true; };
     // Retry timers must die with the effect — a timer firing after cleanup
     // would call loadSource/startLoad on a destroyed hls instance.
     const retryTimeouts = new Set<ReturnType<typeof setTimeout>>();
@@ -1379,6 +1383,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         hls.loadSource(streamUrl);
       };
 
+      video.addEventListener('playing', markStarted, { once: true });
       if (!warmed) tryLoad();
       hls.attachMedia(video);
       resumePlayback();
@@ -1388,6 +1393,17 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           logger.error('HLS Fatal Error', { type: data.type, details: data.details }, data);
 
           if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+            const alternate = startupFailover(!!stream.isLive, started, hlsUrls.length, ++startupFailures);
+            if (alternate) {
+              setError(alternate.delay ? 'reconnecting' : 'alternateSource');
+              scheduleRetry(() => {
+                if (started) return;
+                urlIndex = alternate.next;
+                tryLoad();
+                resumePlayback();
+              }, alternate.delay);
+              return;
+            }
             const retryCount = (hls as any)._networkRetryCount || 0;
             // Live streams get many more retries — connection blips shouldn't kill the player
             const maxRetriesPerUrl = stream.isLive ? 20 : 5;
@@ -1504,6 +1520,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
 
     return () => {
       disposed = true;
+      video.removeEventListener('playing', markStarted);
       stopHlsWatch?.();
       stopResumeListeners();
       retryTimeouts.forEach(clearTimeout);
@@ -1516,7 +1533,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     // is false, and when the late-isLive resync clears the latch this effect
     // must run again on the re-render that mounts the element — the isLive
     // flip alone fires it one render too early, against a null videoRef.
-  }, [stream.isLive, stream.thumbnail, videoId, hasPlaybackUrl, hlsUrls, streamEnded, transport, bigEvent]);
+  }, [stream.isLive, videoId, hasPlaybackUrl, hlsUrls, streamEnded, transport, bigEvent]);
 
   const togglePlay = useCallback(() => {
     if (!visualActivity.isLivePlaybackAllowed()) return;
