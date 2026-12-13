@@ -67,7 +67,9 @@ function sampler() {
         if (shown(el, 0.05)) { painted = true; break; }
       }
     }
-    log.frames.push([t, cards.length, head ? Math.round(head.getBoundingClientRect().top) : null, painted]);
+    const panel = cards[0]?.getBoundingClientRect();
+    log.frames.push([t, cards.length, head ? Math.round(head.getBoundingClientRect().top) : null, painted,
+      panel?.left ?? null, panel?.right ?? null]);
     if (t - lastKeys > 120 && root) {
       lastKeys = t;
       const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -132,6 +134,12 @@ try {
         if (run.cssDelay && frames[first][0] > run.cssDelay) fail(`the welcome card waited for the stylesheet (first shown at ${frames[first][0]} ms)`);
         const lost = frames.slice(first).find((f) => f[1] === 0);
         if (lost) fail(`the welcome card disappeared at ${lost[0]} ms (first shown at ${frames[first][0]} ms)`);
+        if (!run.phone) {
+          const [, , , , left, right] = frames[first];
+          const moved = frames.slice(first).find(f => f[4] !== null &&
+            (Math.abs(f[4] - left) > JUMP_PX || Math.abs(f[5] - right) > JUMP_PX));
+          if (moved) fail(`welcome bounds moved from ${left}–${right} to ${moved[4]}–${moved[5]} at ${moved[0]} ms`);
+        }
         const top = frames[first][2];
         const jump = frames.slice(first).find((f) => f[2] !== null && Math.abs(f[2] - top) > JUMP_PX);
         if (jump) fail(`the welcome card moved from ${top}px to ${jump[2]}px at ${jump[0]} ms`);

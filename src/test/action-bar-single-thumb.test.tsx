@@ -83,14 +83,14 @@ describe('a post action bar with reactions on', () => {
     expect(screen.getByRole('button', { name: /Dislike/ })).toHaveTextContent('1');
   });
 
-  it('uses Love on a plain tap by default', () => {
-    render(wrap(<ActionBar postId="104" likeCount={0} />));
+  it('sends Love on a plain tap with the default heart', () => {
+    render(wrap(<ActionBar postId="105" likeCount={0} />));
     fireEvent.click(screen.getByRole('button', { name: /hold to react/ }));
-    expect(reactToPost).toHaveBeenCalledExactlyOnceWith({ tokenId: 104, reaction: 'love' });
+    expect(reactToPost).toHaveBeenCalledExactlyOnceWith({ tokenId: 105, reaction: 'love' });
     expect(voteOnPost).not.toHaveBeenCalled();
   });
 
-  it('likes on a plain tap when the viewer prefers the thumb', () => {
+  it('still likes on a plain tap when the viewer chose the thumb', () => {
     setPostHeart(false);
     render(wrap(<ActionBar postId="103" likeCount={0} />));
     fireEvent.click(screen.getByRole('button', { name: /hold to react/ }));
