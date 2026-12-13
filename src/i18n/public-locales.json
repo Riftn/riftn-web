@@ -1,5 +1,5 @@
 {
-  "version": "9471ca37409d0c77",
+  "version": "7defeba9bbac7636",
   "routes": {
     "/": [
       "ar",
@@ -1428,6 +1428,13 @@
       "nl",
       "tr"
     ],
+    "/guides/mint-posts-and-live-streams": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
     "/guides/most-active-crypto-projects-github-december-2026": [
       "ar",
       "es",
@@ -1554,6 +1561,13 @@
       "nl",
       "tr"
     ],
+    "/guides/protect-your-live-community": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
     "/guides/protecting-innovation-patent-applications-for-streaming-watch2earn-tech": [
       "ar",
       "es",
@@ -1618,6 +1632,34 @@
       "tr"
     ],
     "/guides/riftn-acquires-fansite": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/riftn-vs-discord-vs-telegram": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/riftn-vs-farcaster-decentralized-social-platform-comparison": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/riftn-vs-lens-protocol-dao-token-gated-content": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/riftn-vs-nostr-censorship-resistance-token-incentives": [
       "ar",
       "es",
       "fr",
