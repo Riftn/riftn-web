@@ -18,7 +18,7 @@ import { useTopBuilders } from '@/hooks/use-top-builders';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { COMMENT_CAP, COMMENT_POINTS, SHIPPED_POINTS, VOTE_POINTS, type BuilderPeriod, type TopBuilder } from '@/lib/top-builders';
+import { COMMENT_CAP, REPLY_POINTS, REPLY_CAP, COMMENT_POINTS, SHIPPED_POINTS, VOTE_POINTS, type BuilderPeriod, type TopBuilder } from '@/lib/top-builders';
 
 import { formatCount } from '@/lib/format-count';
 const SHOWN = 8;
@@ -62,8 +62,8 @@ function Breakdown({ b }: { b: TopBuilder }) {
   const { t } = useTranslation();
   return (
     <span className="mt-1.5 block text-[11.5px] text-zinc-400">
-      {t('features.topBuilders.breakdown', '{{shipped}} shipped ({{sp}}) · {{votes}} upvotes ({{vp}}) · {{comments}} comments ({{cp}})', {
-        shipped: b.shipped, sp: b.shippedPoints, votes: b.votes, vp: b.votePoints, comments: b.comments, cp: b.commentPoints,
+      {t('features.topBuilders.replyBreakdown', '{{shipped}} shipped ({{sp}}) · {{votes}} upvotes ({{vp}}) · {{comments}} comments + {{replies}} replies ({{cp}})', {
+        shipped: b.shipped, sp: b.shippedPoints, votes: b.votes, vp: b.votePoints, comments: b.comments, replies: b.replies, cp: b.commentPoints,
       })}
     </span>
   );
@@ -83,6 +83,7 @@ function PointsInfo() {
     { color: SHIPPED_COLOR, pts: SHIPPED_POINTS, label: t('features.topBuilders.infoShipped', 'per shipped request') },
     { color: VOTES_COLOR, pts: VOTE_POINTS, label: t('features.topBuilders.infoVote', 'per upvote on your requests') },
     { color: COMMENTS_COLOR, pts: COMMENT_POINTS, label: t('features.topBuilders.infoComment', "per comment on someone else's request") },
+    { color: COMMENTS_COLOR, pts: REPLY_POINTS, label: t('features.topBuilders.infoReply', "for your first response after each Assistant message on your own Build (up to {{n}} per Build)", { n: REPLY_CAP }) },
   ];
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -119,7 +120,7 @@ function PointsInfo() {
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-[11px] text-zinc-500">{t('features.topBuilders.infoCap', 'Comments count up to {{n}} per period.', { n: COMMENT_CAP })}</p>
+        <p className="mt-2 text-[11px] text-zinc-500">{t('features.topBuilders.discussionCap', 'Comments and replies together earn up to {{n}} points per period.', { n: COMMENT_CAP * COMMENT_POINTS })}</p>
       </PopoverContent>
     </Popover>
   );
