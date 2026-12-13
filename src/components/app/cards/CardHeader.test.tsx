@@ -12,7 +12,7 @@ const { navigate, openMoment } = vi.hoisted(() => ({
 vi.mock('react-router-dom', () => ({ useNavigate: () => navigate }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ walletAddress: null }) }));
-vi.mock('@/components/app/BadgeIcon', () => ({ BadgeIcon: () => null }));
+vi.mock('@/components/app/BadgeIcon', () => ({ BadgeIcon: () => <span role="button" tabIndex={0} aria-label="Megalodon" /> }));
 vi.mock('@/components/app/NewMemberChip', () => ({ NewMemberChip: () => null }));
 vi.mock('@/components/app/ProfileHoverCard', () => ({ ProfileHoverCard: ({ children }: { children: ReactNode }) => children }));
 vi.mock('@/lib/route-preload', () => ({ preloadRoute: vi.fn() }));
@@ -34,6 +34,10 @@ it('opens the author from a post detail avatar and keeps the Moment shortcut in 
     </QueryClientProvider>
   );
   const view = render(header(true));
+  const badge = view.getByRole('button', { name: 'Megalodon' });
+  expect(badge.closest('button')).toBeNull();
+  fireEvent.click(badge);
+  expect(navigate).not.toHaveBeenCalled();
   const tapAvatar = () => fireEvent.click(within(view.getByRole('button', { name: 'feed.viewProfile' })).getByText('A'));
 
   tapAvatar();

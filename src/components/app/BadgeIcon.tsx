@@ -53,6 +53,8 @@ interface BadgeIconProps {
   src?: string | null;
   /** Grouped badges use one full artwork height and a common center. */
   artworkSize?: string;
+  /** Give the feed badge its own hit area without scaling the artwork. */
+  cardTarget?: boolean;
   /** Extra classes (positioning, sizing) */
   className?: string;
 }
@@ -96,7 +98,7 @@ function badgeNameFromAssetUrl(url: string | null): string | undefined {
   return Object.keys(BADGE_OPTICS).find((tier) => decodedUrl.includes(tier));
 }
 
-export function BadgeIcon({ badgeBalance, username, lookupId, holder, badgeLock, src, artworkSize, className = 'w-[1em] h-[1em]' }: BadgeIconProps) {
+export function BadgeIcon({ badgeBalance, username, lookupId, holder, badgeLock, src, artworkSize, cardTarget, className = 'w-[1em] h-[1em]' }: BadgeIconProps) {
   const { t: _copy } = _useCopy();
   const tierLabel = useBadgeTierLabel();
   const badgeRef = useInlineBadgeFont();
@@ -205,12 +207,36 @@ export function BadgeIcon({ badgeBalance, username, lookupId, holder, badgeLock,
     backgroundPosition: `${slice(bounds.left, artworkWidth)}% ${slice(bounds.top + bodyRows, tipRows)}%`,
   } : null;
 
+  const artwork = (
+    <>
+      {playing && <BadgeAnimation key={art.animation} src={art.animation} style={imageStyleFor(art.posterBounds)}
+        onError={() => setFailedAnimation(art.animation)} />}
+      {stillStyle && (
+        <span aria-hidden data-badge-still style={stillStyle} className="pointer-events-none peer-data-[ready=true]:opacity-0">
+          {tipStyle && <span style={tipStyle} />}
+        </span>
+      )}
+      <img
+        style={imageStyle}
+        data-badge-icon
+        src={poster}
+        srcSet={gold ? undefined : badgeSmallSrcSet(visualName)}
+        alt={displayName}
+        width={16}
+        height={16}
+        decoding="sync"
+        className={`relative block w-full h-full rounded-none bg-transparent object-contain ${stillStyle ? 'opacity-0' : 'peer-data-[ready=true]:opacity-0'}`}
+      />
+    </>
+  );
+
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <span
           ref={badgeRef}
-          style={opticalStyle}
+          style={cardTarget ? { display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+            minWidth: 24, minHeight: 24, marginBlock: -2, marginInline: -2, alignSelf: 'center' } : opticalStyle}
           className={`shrink-0 ${artworkSize ? 'self-center' : 'self-baseline align-baseline'} cursor-pointer ${className}`}
           role="button"
           tabIndex={0}
@@ -236,24 +262,7 @@ export function BadgeIcon({ badgeBalance, username, lookupId, holder, badgeLock,
             openBadgeShowcase(visualName ?? null, e.currentTarget, holder ?? lookupId ?? username ?? null);
           }}
         >
-          {playing && <BadgeAnimation key={art.animation} src={art.animation} style={imageStyleFor(art.posterBounds)}
-            onError={() => setFailedAnimation(art.animation)} />}
-          {stillStyle && (
-            <span aria-hidden data-badge-still style={stillStyle} className="pointer-events-none peer-data-[ready=true]:opacity-0">
-              {tipStyle && <span style={tipStyle} />}
-            </span>
-          )}
-          <img
-            style={imageStyle}
-            data-badge-icon
-            src={poster}
-            srcSet={gold ? undefined : badgeSmallSrcSet(visualName)}
-            alt={displayName}
-            width={16}
-            height={16}
-            decoding="sync"
-            className={`relative block w-full h-full rounded-none bg-transparent object-contain ${stillStyle ? 'opacity-0' : 'peer-data-[ready=true]:opacity-0'}`}
-          />
+          {cardTarget ? <span style={opticalStyle}>{artwork}</span> : artwork}
         </span>
       </TooltipTrigger>
       <TooltipContent side="top" className="text-xs capitalize">
