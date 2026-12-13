@@ -337,7 +337,7 @@ export function HomeIntroPanel({
 
         <h2 id="dehub-intro-heading" className="sr-only">{_copy("copy.6e881ada6406", { defaultValue: "Welcome to Riftn — the open-source, user-owned social platform" })}</h2>
 
-        {/* Progress pills — 47x8, white on white/25 (mobile ProgressPill). */}
+        {/* Keep the slim track inside a 32px button without shifting the headline. */}
         <div className="dehub-intro-pills mb-4 flex gap-1.5">
           {SLIDES.map((s, i) => (
             <button
@@ -346,13 +346,15 @@ export function HomeIntroPanel({
               onClick={() => onGoTo(i)}
               aria-label={_copy("copy.73638ce2dea2", { defaultValue: "Show slide {{value1}}: {{value2}} {{value3}}", value1: i + 1, value2: s.title, value3: s.subtitle })}
               aria-current={i === active ? 'true' : undefined}
-              className="h-2 w-[47px] overflow-hidden rounded-full bg-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-400"
+              className="flex h-8 -my-3 w-[47px] items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-400"
             >
-              <span
-                key={`${i}-${runId}`}
-                className={cn('block h-full rounded-full bg-white', i === active && 'motion-safe:animate-[dehub-pill_var(--pill-ms)_linear_forwards]')}
-                style={{ '--pill-ms': `${SLIDE_MS}ms`, transform: i > active ? 'translateX(-100%)' : 'none' } as CSSProperties}
-              />
+              <span className="block h-2 w-full overflow-hidden rounded-full bg-white/25">
+                <span
+                  key={`${i}-${runId}`}
+                  className={cn('block h-full rounded-full bg-white', i === active && 'motion-safe:animate-[dehub-pill_var(--pill-ms)_linear_forwards]')}
+                  style={{ '--pill-ms': `${SLIDE_MS}ms`, transform: i > active ? 'translateX(-100%)' : 'none' } as CSSProperties}
+                />
+              </span>
             </button>
           ))}
         </div>
