@@ -134,7 +134,9 @@ export const BlockRenderer: React.FC<BlockRendererProps> = ({ block, index }) =>
           src={src}
           alt={alt}
           loading="lazy"
-          className="w-full h-auto rounded-2xl my-8 shadow-md"
+          className={src.startsWith('/media/creator-guides/screen-')
+            ? 'block mx-auto w-full max-w-sm h-auto rounded-2xl my-8 shadow-md'
+            : 'w-full h-auto rounded-2xl my-8 shadow-md'}
         />
       );
     }
