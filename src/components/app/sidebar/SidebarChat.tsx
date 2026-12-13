@@ -306,7 +306,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
 
   // The rail is only 400px tall. Mount recent rows first so old link previews,
   // badges and media do not compete with the feed at startup.
-  const [visibleCount, setVisibleCount] = useState(SIDE_CHAT_PAGE);
+  const [visibleCount, setVisibleCount] = useState(12);
   const olderAnchor = useRef<{ top: number; height: number } | null>(null);
   /** Set while older rows are being added above, so the list does not jump to the newest line. */
   const addingOlder = useRef(false);
@@ -510,7 +510,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
           }}
           className="absolute inset-0 chat-text-zone overflow-y-auto overflow-x-hidden py-2 space-y-2"
         >
-          {!isLoading && (hiddenLoaded || hasOlder) && !signInWall && (
+          {!isLoading && (hiddenLoaded || (hasOlder && !signInWall)) && (
             <button type="button" data-side-chat-older onClick={loadOlder} disabled={loadingOlder} className="w-full py-2 text-xs text-zinc-400 hover:text-white disabled:opacity-60">
               {_copy("copy.f17671d83db0", { defaultValue: "Load older messages" })}
             </button>

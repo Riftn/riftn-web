@@ -140,6 +140,7 @@ export function NewMembersCarousel({ surface = 'feed', rows }: NewMembersCarouse
     <section
       id={surface === 'explore' ? 'new-members' : undefined}
       data-new-members
+      style={surface === 'explore' ? { contentVisibility: 'auto', containIntrinsicSize: 'auto 310px' } : undefined}
       data-follow-cards
       data-follow-surface={surface}
       data-no-swipe

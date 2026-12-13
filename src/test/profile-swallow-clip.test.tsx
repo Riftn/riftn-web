@@ -36,12 +36,15 @@ it.each([
 
 it('clears the profile cut when loaded content moves below the bar without another scroll', () => {
   let frame: FrameRequestCallback | undefined;
+  const observe = vi.fn();
+  const unobserve = vi.fn();
   let resized: (() => void) | undefined;
   vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => { frame = callback; return 1; });
   vi.stubGlobal('cancelAnimationFrame', vi.fn());
   vi.stubGlobal('ResizeObserver', class {
     constructor(callback: () => void) { resized = callback; }
-    observe() {}
+    observe = observe;
+    unobserve = unobserve;
     disconnect() {}
   });
   const pill = document.createElement('div');
@@ -58,7 +61,15 @@ it('clears the profile cut when loaded content moves below the bar without anoth
   act(() => frame?.(0));
   expect(content.style.clipPath).toBe('inset(156.00px 0 0 0)');
   top = 80;
+  observe.mockClear();
+  act(() => {
+    window.dispatchEvent(new Event('resize'));
+    window.dispatchEvent(new Event('resize'));
+  });
+  expect(observe).toHaveBeenCalledTimes(1);
+  expect(observe).toHaveBeenCalledWith(document.documentElement);
   act(() => { resized?.(); frame?.(0); });
+  expect(unobserve).toHaveBeenCalledWith(document.documentElement);
   expect(content.style.clipPath).toBe('');
   unmount();
   expect(content.style.clipPath).toBe('');

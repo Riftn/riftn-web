@@ -86,6 +86,7 @@ interface SearchFilterPanelProps {
 
 export function SearchFilterPanel({ filters, onChange, onReset }: SearchFilterPanelProps) {
   const { t } = useTranslation();
+  const [categoryLimit, setCategoryLimit] = useState(24);
   const [categorySearch, setCategorySearch] = useSurfaceDraft("components/app/search/SearchFilterPanel.tsx:categorySearch", '');
 
   // Shares the explore page's own cache entry, so opening this costs no request.
@@ -100,6 +101,10 @@ export function SearchFilterPanel({ filters, onChange, onReset }: SearchFilterPa
     if (!q) return categories;
     return categories.filter((cat) => cat.name.toLowerCase().includes(q) || topicLabel(cat.name, t).toLowerCase().includes(q));
   }, [categories, categorySearch, t]);
+  // Search all topics, but only build chips for the current batch and selection.
+  const shownCategories = filteredCategories.filter((cat, index) =>
+    index < categoryLimit || cat.id === filters.category,
+  );
 
   return (
     <div
@@ -137,8 +142,14 @@ export function SearchFilterPanel({ filters, onChange, onReset }: SearchFilterPa
             <GlassFilterRow
               items={[
                 { key: 'all', label: t('filters.all') },
-                ...filteredCategories.map((cat) => ({ key: cat.id, label: topicLabel(cat.name, t) })),
+                ...shownCategories.map((cat) => ({ key: cat.id, label: topicLabel(cat.name, t) })),
               ]}
+              trailingContent={shownCategories.length < filteredCategories.length && (
+                <button type="button" className="shrink-0 px-3 py-2 text-sm text-zinc-400"
+                  onClick={() => setCategoryLimit(n => n + 24)}>
+                  {t('common.loadMore', { defaultValue: 'Load more' })}
+                </button>
+              )}
               activeKey={filters.category ?? 'all'}
               onSelect={(key) => {
                 onChange({ ...filters, category: key === 'all' ? null : key });
