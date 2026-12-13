@@ -323,16 +323,31 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-st-glass] {
   z-index: 3;
   pointer-events: none;
 }
+/* Enlarge the touch target without thickening the visible line. */
+[data-sv-timing] :is(input, button) {
+  position: absolute;
+  inset: -5px 0 auto;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: none;
+}
+[data-sv-timing] span:focus-within { outline: 2px solid white; outline-offset: 2px; }
 [data-sv-timing] span {
+  position: relative;
   flex: 1;
   min-width: 0;
-  overflow: hidden;
   border-radius: 2px;
   background: rgb(255 255 255 / 0.4);
   box-shadow: 0 0 2px rgb(0 0 0 / 0.55);
 }
 [data-sv-timing] span[data-played="true"] { background: white; }
 [data-sv-timing] i {
+  border-radius: inherit;
   display: block;
   height: 100%;
   background: white;

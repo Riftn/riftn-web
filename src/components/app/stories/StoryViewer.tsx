@@ -138,6 +138,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const [entries, setEntries] = useState(initial);
   const [authorIdx, setAuthorIdx] = useState(startAuthor);
   const [itemIdx, setItemIdx] = useState(() => (startItem >= 0 ? startItem : startIndex(initial[startAuthor])));
+  const [videoSize, setVideoSize] = useState<{ id: string; width: number; height: number } | null>(null);
   const [progress, setProgress] = useState(0);
   const [held, setHeld] = useState(false);
   const [typing, setTyping] = useState(false);
@@ -363,7 +364,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
         else close();
         return;
       }
-      if (sheet || openingOriginal || (e.target as HTMLElement | null)?.closest?.('button, a')) return;
+      if (sheet || openingOriginal || (e.target as HTMLElement | null)?.closest?.('button, a, input')) return;
       if (e.key === 'ArrowRight') goItem(1);
       else if (e.key === 'ArrowLeft') goItem(-1);
       else if (e.key === ' ') { e.preventDefault(); setHeld(h => !h); }
@@ -628,7 +629,26 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   };
   const face = a.avatarImageUrl ? buildAvatarUrl(a.address, a.avatarImageUrl) : buildAvatarCdnFallbackUrl(a.address, undefined);
   const nextEntry = entries[authorIdx + 1];
-  const fit = fitFor(item.width, item.height, frameSize);
+  const size = videoSize?.id === item.id ? videoSize : item;
+  const fit = item.type === 'video' && (!size.width || !size.height)
+    ? 'contain' : fitFor(size.width, size.height, frameSize);
+  const seek = (fraction: number) => {
+    let seconds: number;
+    if (item.type === 'video') {
+      const video = videoRef.current;
+      if (!video || !Number.isFinite(video.duration) || video.duration <= 0) return;
+      seconds = fraction * video.duration;
+      video.currentTime = seconds;
+    } else {
+      elapsedRef.current = fraction * Math.max(1000, item.durationMs || 5000);
+      seconds = elapsedRef.current / 1000;
+    }
+    const audio = audioRef.current;
+    if (audio && item.song && Number.isFinite(audio.duration) && audio.duration > 0) {
+      audio.currentTime = ((item.song.startMs || 0) / 1000 + seconds) % audio.duration;
+    }
+    setProgress(fraction);
+  };
   const linkedKind = item.postKind ?? linkedPost.data?.kind ?? (item.type === 'video' ? 'video' : 'photo');
   const boxedPhoto = linkedPostId != null && item.type === 'photo' && linkedKind !== 'text' && !item.postFill;
   const photoRatio = item.width && item.height ? item.width / item.height : 9 / 16;
@@ -658,6 +678,12 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       data-sv-media
       src={item.mediaUrl ?? undefined}
       poster={item.posterUrl ?? undefined}
+      style={fit === 'contain' ? { objectFit: 'contain', objectPosition: 'center' } : undefined}
+      onLoadedMetadata={({ currentTarget: video }) => {
+        if (video.videoWidth && video.videoHeight) {
+          setVideoSize({ id: item.id, width: video.videoWidth, height: video.videoHeight });
+        }
+      }}
       playsInline
       autoPlay={!sheet}
       muted={muted || item.muted}
@@ -712,7 +738,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                   avatarUrl: item.postAuthorName ? undefined : face ?? undefined,
                 }}
                 kind={linkedKind}
-                ratio={item.width && item.height ? item.width / item.height : undefined}
+                ratio={size.width && size.height ? size.width / size.height : undefined}
                 fill={item.postFill === true}
                 pending={linkedPost.isPending}
                 onActivate={event => { if (event.detail === 0) openLinkedPost(); }}
@@ -743,10 +769,21 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
           {!boxedPhoto && mentionTargets}
         </div>
 
-        <div data-sv-timing aria-hidden="true">
+        <div data-sv-timing dir="ltr">
           {entry.items.map((story, index) => (
             <span key={story.id} data-played={index < itemIdx}>
-              {index === itemIdx && <i style={{ transform: `scaleX(${Math.min(1, progress)})` }} />}
+              {index === itemIdx ? (
+                <>
+                  <i style={{ transform: `scaleX(${Math.min(1, progress)})` }} />
+                  <input type="range" min={0} max={1000} value={Math.round(progress * 1000)}
+                    aria-label={t('stories.seek', { defaultValue: 'Moment progress' })}
+                    aria-valuetext={`${Math.round(progress * 100)}%`}
+                    onChange={e => seek(e.currentTarget.valueAsNumber / 1000)} />
+                </>
+              ) : (
+                <button type="button" onClick={() => setItemIdx(index)}
+                  aria-label={t('stories.jumpTo', { defaultValue: 'Go to Moment {{number}}', number: index + 1 })} />
+              )}
             </span>
           ))}
         </div>

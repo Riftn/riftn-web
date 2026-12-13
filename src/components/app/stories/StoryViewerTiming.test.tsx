@@ -92,3 +92,31 @@ it.each([false, true])('keeps private replies and comments separate (docked=%s)'
   view.unmount();
   client.clear();
 });
+
+it('uses native landscape dimensions and seeks within or between Moments', () => {
+  const client = new QueryClient();
+  const author = entry('first', ['one', 'two']);
+  Object.assign(author.items[0], { width: 720, height: 1280 });
+  const view = render(<MemoryRouter><QueryClientProvider client={client}>
+    <StoryViewer entries={[author]} startAuthor={0} startItem={0} onClose={vi.fn()} />
+  </QueryClientProvider></MemoryRouter>);
+  const video = document.querySelector('video')!;
+  Object.defineProperties(video, {
+    duration: { value: 20 }, videoWidth: { value: 1920 }, videoHeight: { value: 1080 },
+  });
+  fireEvent.loadedMetadata(video);
+  expect(video.style.objectFit).toBe('contain');
+  expect(video.style.objectPosition).toBe('center');
+  const slider = document.querySelector('[data-sv-timing] input')!;
+  fireEvent.change(slider, { target: { value: '750' } });
+  expect(video.currentTime).toBe(15);
+  fireEvent.change(slider, { target: { value: '250' } });
+  expect(video.currentTime).toBe(5);
+  const first = document.querySelector('[data-sv-timing] > span')!;
+  fireEvent.click(document.querySelector('[data-sv-timing] button')!);
+  expect(first.getAttribute('data-played')).toBe('true');
+  fireEvent.click(first.querySelector('button')!);
+  expect(first.querySelector('input')).toBeTruthy();
+  view.unmount();
+  client.clear();
+});
