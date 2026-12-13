@@ -306,6 +306,8 @@ project_id = "aigxuutjaqsywioxjefr"
     verify_jwt = false
   [functions.report-broken-channel]
     verify_jwt = false
+  [functions.tv-channel-health]
+    verify_jwt = false
   [functions.request-phone-otp]
     verify_jwt = false
   # Auth is the DeHub token in x-dehub-token, verified by requireDeHubAuth.

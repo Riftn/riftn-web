@@ -7349,37 +7349,52 @@ export type Database = {
       }
       tv_channels_verified: {
         Row: {
+          auto_state: string | null
           broken_reports: number
           category: string
+          check_failures: number
+          check_status: string | null
           country: string
           id: string
           is_active: boolean
+          last_checked_at: string | null
           last_verified_at: string
           logo: string | null
           name: string
           stream_url: string
+          web_playable: boolean | null
         }
         Insert: {
+          auto_state?: string | null
           broken_reports?: number
           category?: string
+          check_failures?: number
+          check_status?: string | null
           country?: string
           id: string
           is_active?: boolean
+          last_checked_at?: string | null
           last_verified_at?: string
           logo?: string | null
           name: string
           stream_url: string
+          web_playable?: boolean | null
         }
         Update: {
+          auto_state?: string | null
           broken_reports?: number
           category?: string
+          check_failures?: number
+          check_status?: string | null
           country?: string
           id?: string
           is_active?: boolean
+          last_checked_at?: string | null
           last_verified_at?: string
           logo?: string | null
           name?: string
           stream_url?: string
+          web_playable?: boolean | null
         }
         Relationships: []
       }
