@@ -268,6 +268,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   }, [isCollapsed]);
 
   useEffect(() => {
+    if (typeof ResizeObserver !== 'undefined') return;
     window.addEventListener('resize', updateIndicator);
     return () => window.removeEventListener('resize', updateIndicator);
   }, [updateIndicator]);
@@ -286,9 +287,14 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
       const overflow = el.scrollHeight - el.clientHeight;
       setNavAtBottom(overflow > 8 && el.scrollTop >= overflow - 8);
     };
-    handleScroll();
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(handleScroll) : null;
+    if (observer) observer.observe(el);
+    else handleScroll();
     el.addEventListener('scroll', handleScroll, { passive: true });
-    return () => el.removeEventListener('scroll', handleScroll);
+    return () => {
+      observer?.disconnect();
+      el.removeEventListener('scroll', handleScroll);
+    };
   }, [navQuery, isCollapsed, isAuthenticated]);
 
   // A route change re-renders the rail with a different active row; leaving a

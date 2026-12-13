@@ -16,8 +16,7 @@
  * does not meet it, switches the wrapper to `@media not all`. A stylesheet
  * leaves rules under a false media query out of matching altogether.
  *
- * Only `data-theme` and `data-system-tone` count as a condition: they change
- * when someone picks a look, not while the page is in use.
+ * Track theme attributes and the root ID used by specificity bumps.
  */
 import parser from 'postcss-selector-parser';
 
@@ -30,6 +29,9 @@ const CONTAINERS = new Set(['media', 'supports', 'layer', 'container']);
 
 /** True when a node of the first compound only asks about the theme attributes. */
 function onlyAsksAboutTheme(node) {
+  // Compiled theme overrides raise specificity with repeated :not(#_).
+  // Keep these tests intact when matching the condition against <html>.
+  if (node.type === 'pseudo' && String(node) === ':not(#_)') return true;
   if (node.type === 'attribute') return !node.namespace && GATE_ATTRIBUTES.has(node.attribute);
   if (node.type === 'pseudo' && GATE_PSEUDOS.has(node.value)) {
     return node.nodes.length > 0 && node.nodes.every((selector) => selector.nodes.length > 0 && selector.nodes.every(onlyAsksAboutTheme));

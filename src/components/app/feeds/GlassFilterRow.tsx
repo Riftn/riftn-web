@@ -64,7 +64,19 @@ export function GlassFilterRow<T extends string>({
     ) ? previous : next);
   }, [indicatorKey]);
 
-  useLayoutEffect(() => { update(); }, [update]);
+  // Read geometry after the browser lays out a new breakpoint. Observing
+  // each chip handles font and label changes that leave the row width fixed.
+  useLayoutEffect(() => {
+    const row = scrollRef.current;
+    if (!row || typeof ResizeObserver === 'undefined') {
+      update();
+      return;
+    }
+    const observer = new ResizeObserver(update);
+    observer.observe(row);
+    for (const chip of Array.from(row.children)) observer.observe(chip);
+    return () => observer.disconnect();
+  }, [update, items.length]);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -76,7 +88,7 @@ export function GlassFilterRow<T extends string>({
         update();
       });
     };
-    window.addEventListener('resize', schedule);
+    if (typeof ResizeObserver === 'undefined') window.addEventListener('resize', schedule);
     el?.addEventListener('scroll', schedule, { passive: true });
     return () => {
       window.removeEventListener('resize', schedule);

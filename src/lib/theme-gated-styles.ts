@@ -15,9 +15,9 @@
 const GATE_MEDIA = '(min-width:0)';
 const IS_GATE_MEDIA = /^\(min-width:\s*0(px)?\)$/;
 const OFF_MEDIA = 'not all';
-const THEME_ATTRIBUTES = ['data-theme', 'data-system-tone'];
-/** `html` or `:root`, then only theme-attribute tests, bare or inside :is/:where/:not. */
-const IS_GATE = /^(?:html|:root)(?::(?:is|where|not)\(|\[data-(?:theme|system-tone)(?:[~|^$*]?=(?:"[^"\]]*"|'[^'\]]*'|[\w-]+))?\]|[,\s)])+$/i;
+const THEME_ATTRIBUTES = ['data-theme', 'data-system-tone', 'id'];
+/** `html` or `:root`, then theme-attribute tests and :not(#_), bare or inside :is/:where/:not. */
+const IS_GATE = /^(?:html|:root)(?::not\(#_\)|:(?:is|where|not)\(|\[data-(?:theme|system-tone)(?:[~|^$*]?=(?:"[^"\]]*"|'[^'\]]*'|[\w-]+))?\]|[,\s)])+$/i;
 
 type Gate = { rule: CSSMediaRule; conditions: string[]; on: boolean };
 

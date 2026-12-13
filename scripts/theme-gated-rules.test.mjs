@@ -16,6 +16,13 @@ test('a rule is gated when every selector starts with a theme test on html', () 
   assert.equal(gateOfRule('html[data-theme="light"]'), 'html[data-theme="light"]');
 });
 
+test('theme gates preserve specificity bumps without accepting arbitrary IDs', () => {
+  const condition = 'html[data-theme="light"]:not(#_):not(#_)';
+  assert.equal(gateOfRule(condition + ' .row'), condition);
+  assert.equal(gateOfRule('html[data-theme="light"]:not(#other) .row'), null);
+  assert.equal(gateOfRule(condition + ' .row, .other'), null);
+});
+
 test('anything else on html, or one unconditional selector, leaves the rule alone', () => {
   for (const selector of [
     '.a',

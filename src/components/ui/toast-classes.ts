@@ -109,7 +109,7 @@ export const TOAST_FIT_CLASSES = [
 export const TOASTER_DESKTOP_WIDTH = 'min(30rem, calc(100vw - 2rem))';
 
 export const TOASTER_COLUMN_CLASSES =
-  'data-[x-position=center]:left-[var(--app-main-center-x,50%)]';
+  'app-column-bounds data-[x-position=center]:left-[var(--app-main-center-x,50%)]';
 
 /**
  * The heading has to read as a heading against a 13px/400 description, so it is
