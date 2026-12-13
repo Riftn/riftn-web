@@ -105,7 +105,15 @@
           } else if (Array.isArray(appLayoutCode) && !(conn && conn.saveData) && !/^\/(?:docs|guides)(?:\/|$)/.test(location.pathname)) {
             window.__preloadRouteCode = function () { want(withHome ? appLayoutCode.concat(homeCode) : appLayoutCode); };
           }
-          if (!m) return;
+          var slug = location.pathname.match(/^\/app\/post\/([a-z0-9-]+)\/?$/i);
+          var hint = document.querySelector('meta[name="riftn-post"]');
+          var resolved = hint && hint.content.split(':');
+          var postId = m && m[1];
+          if (!postId && slug && resolved && resolved[0] === slug[1].toLowerCase() && /^[1-9]\d{0,14}$/.test(resolved[1])) {
+            postId = resolved[1];
+            window.__initialPostSlug = { slug: resolved[0], id: postId, at: Date.now() };
+          }
+          if (!postId) return;
           if (code) want(code.r);
           if (!window.fetch) return;
           var ls = window.localStorage, h = { Accept: 'application/json' };
@@ -117,10 +125,10 @@
           }
           if (ls.getItem('dhb_kids_mode') === '1') h['X-Kids-Mode'] = '1';
           window.__postPrefetch = {
-            id: m[1],
+            id: postId,
             at: Date.now(),
             signedIn: !!tok,
-            p: fetch('https://api.dehub.io/api/nft_info/' + m[1], { headers: h, cache: 'no-store' })
+            p: fetch('https://api.dehub.io/api/nft_info/' + postId, { headers: h, cache: 'no-store' })
               .then(function (r) { return r.ok ? r.json() : null; })
               .then(function (j) {
                 try {

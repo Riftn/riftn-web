@@ -92,7 +92,7 @@ prepareSharedVideoLanding();
 // A post link: the post page's code is taken up now, alongside the boot waits
 // below, rather than once the router reaches the route. index.html asked for
 // the files, and for the post itself, at the start of the page.
-const POST_LINK = /^\/(?:app\/)?(?:post|video|posts)\/\d/.test(location.pathname);
+const POST_LINK = !!document.querySelector('meta[name="riftn-post"]') || /^\/(?:app\/)?(?:post|video|posts)\/\d/.test(location.pathname);
 const SAVE_DATA = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
 /**
  * How long the first render waits for the post page on a post link.

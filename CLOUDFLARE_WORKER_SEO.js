@@ -3504,11 +3504,19 @@ function isoDuration(seconds) {
 }
 
 /** The post's video file on the CDN: the record's own path, else the fn's og:video. */
+function watchFileUrl(raw) {
+  // Same legacy keys as getMediaUrl. Leave signed and third-party URLs intact.
+  const url = /^https?:\/\//i.test(raw) ? raw : `${CDN_ORIGIN}/${raw.replace(/^\/+/, '')}`;
+  if (!url.startsWith(CDN_ORIGIN + '/')) return url;
+  const legacy = url.slice(CDN_ORIGIN.length).match(/^\/(?:streams\/video|videos)\/(\d+)$/);
+  return legacy ? `${CDN_ORIGIN}/videos/${legacy[1]}.mp4` : url;
+}
+
 function postVideoUrl(html, record) {
   const raw = String((record && record.videoUrl) || '').trim();
-  if (raw) return /^https?:\/\//i.test(raw) ? raw : `${CDN_ORIGIN}/${raw.replace(/^\/+/, '')}`;
+  if (raw) return watchFileUrl(raw);
   const og = html.match(/<meta property="og:video(?::secure_url)?" content="([^"]+)">/);
-  return og ? decodeFnText(og[1]) : '';
+  return og ? watchFileUrl(decodeFnText(og[1])) : '';
 }
 
 /**
@@ -3521,13 +3529,14 @@ function postVideoUrl(html, record) {
  * rewrites the VideoObject from the post record: the file, its real upload
  * date, its length.
  */
-function enrichVideoPost(html, record) {
+function enrichVideoPost(html, record, pageUrl) {
   if (postKind(record, html)[0] !== 'video') return html;
   const media = postVideoUrl(html, record);
   if (!media) return html;
   const poster = (html.match(/<meta property="og:image" content="([^"]*)">/) || [])[1] || '';
   const type = /\.webm(?:$|\?)/i.test(media) ? 'video/webm' : 'video/mp4';
-  const out = html.replace(/<\/h1>([\s\S]*)/i, (_, content) => {
+  const out = html.replace(/(<meta property="og:video(?::secure_url|:url)?" content=")[^"]*"/gi,
+    (_, prefix) => prefix + escFnAttr(media) + '"').replace(/<\/h1>([\s\S]*)/i, (_, content) => {
     const thumbnail = content.match(/<img\b[^>]*>/i)?.[0] || '';
     const player = `<video class="dh-watch-player" controls playsinline preload="none"${poster ? ` poster="${poster}"` : ''}><source src="${escFnAttr(media)}" type="${type}">${thumbnail}</video>`;
     return `</h1>\n    ${player}${thumbnail ? content.replace(thumbnail, '') : content}`;
@@ -3539,6 +3548,10 @@ function enrichVideoPost(html, record) {
     if (!video) return null;
     const article = nodes.find((n) => n && n['@type'] === 'Article');
     video.contentUrl = media;
+    if (pageUrl) {
+      video['@id'] = pageUrl + '#video';
+      video.mainEntityOfPage = pageUrl;
+    }
     delete video.embedUrl;
     const uploaded = (record && record.createdAt) || (article && article.datePublished);
     if (uploaded) video.uploadDate = uploaded;
@@ -3836,6 +3849,7 @@ function socialPostingLd(value, record, comments = []) {
   if (videoNode) {
     const { '@context': _videoContext, ...video } = videoNode;
     posting.video = video;
+    if (video['@id']) posting.mainEntity = { '@id': video['@id'] };
   }
   return posting;
 }
@@ -5749,10 +5763,13 @@ async function resolveArticleSlugTokenId(slug, timeoutMs = 6000) {
       signal: AbortSignal.timeout(timeoutMs),
     });
     if (res.status === 429 || res.status >= 500) return undefined;
-    if (!res.ok) return null;
+    if (res.status === 404 || res.status === 410) return null;
+    if (!res.ok) return undefined;
     const data = await res.json();
+    if (data === null || data?.result === null && data.tokenId == null) return null;
     const id = data?.tokenId ?? data?.result?.tokenId;
-    return Number.isFinite(Number(id)) ? String(Number(id)) : null;
+    // An empty or malformed success cannot establish permanent removal.
+    return /^[1-9]\d{0,14}$/.test(String(id)) ? String(id) : undefined;
   } catch {
     return undefined;
   }
@@ -5942,7 +5959,7 @@ function postSitemapVideo(post) {
   // XML has no way to carry control characters, escaped or not.
   const title = String((v && v.title) || '').replace(/[\u0000-\u001f\u007f\ufffe\uffff]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100);
   if (!raw || !title) return null;
-  const url = /^https?:\/\//i.test(raw) ? raw : `${CDN_ORIGIN}/${raw.replace(/^\/+/, '')}`;
+  const url = watchFileUrl(raw);
   const seconds = Math.round(Number(v.duration));
   // The format's own bounds: 1 second to 8 hours.
   return { url, title, duration: seconds >= 1 && seconds <= 28800 ? seconds : 0 };
@@ -7434,7 +7451,7 @@ const INITIAL_PUBLIC_ROUTES = new Set([
 
 const PAGE_META_TAGS = /<title>[^<]*<\/title>|<meta\b[^>]*(?:name|property)="(?:description|robots|og:[^"]+|twitter:[^"]+)"[^>]*>|<link\b[^>]*(?:rel="canonical"|hreflang="[^"]+")[^>]*>/gi;
 
-async function withInitialPublicContent(shell, page, pageStatus, showThread = false, pageHeaders) {
+async function withInitialPublicContent(shell, page, pageStatus, showThread = false, pageHeaders, resolvedPost = null) {
   if (!shell.ok || !shell.headers.get('Content-Type')?.includes('text/html')) return shell;
   const html = await shell.text();
   const root = '<div id="root">';
@@ -7445,13 +7462,23 @@ async function withInitialPublicContent(shell, page, pageStatus, showThread = fa
     .flatMap(([, source]) => {
       try { const node = JSON.parse(source); return node['@graph'] || [node]; } catch { return []; }
     });
-  const meta = metadata + (graph.length
+  // Pass only the public slug mapping the edge already resolved. Viewer
+  // permissions and media still come from the normal authenticated request.
+  const hint = pageStatus === 200 && showThread && resolvedPost &&
+    /^[a-z0-9-]{1,121}$/.test(resolvedPost.slug) && /^[1-9]\d{0,14}$/.test(resolvedPost.id)
+    ? '<meta name="riftn-post" content="' + resolvedPost.slug + ':' + resolvedPost.id + '">' : '';
+  const meta = hint + metadata + (graph.length
     ? '<script id="seo-jsonld" type="application/ld+json">' +
       jsonLdScript({ '@context': 'https://schema.org', '@graph': graph }) + '</script>'
     : '');
   const body = page.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1] || '';
   const language = page.match(/<html\b[^>]*\blang="([^"]+)"/i)?.[1];
-  const style = '<style>#root .edge-public-content{box-sizing:border-box;max-width:74ch;margin:0 auto;padding:2rem 1rem;color:var(--boot-fg,CanvasText);background:var(--boot-bg,Canvas);line-height:1.55;overflow-wrap:anywhere}#root .edge-public-content img{max-width:100%;height:auto}#root .edge-public-content .dh-cta{display:none}</style>';
+  const style = `<style>#root .edge-public-content{box-sizing:border-box;max-width:74ch;margin:0 auto;padding:2rem 1rem;color:var(--boot-fg,CanvasText);background:var(--boot-bg,Canvas);line-height:1.55;overflow-wrap:anywhere}#root .edge-public-content img{max-width:100%;height:auto}#root .edge-public-content .dh-cta,#root>.edge-public-content~.bskel{display:none}
+#root .edge-public-content .dh-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#root .edge-public-content .dh-head img{width:auto;height:26px}
+#root .edge-public-content .dh-watch-player{display:block;width:100%;aspect-ratio:16/9;max-height:70vh;object-fit:contain;background:#000;border-radius:16px}
+#root .edge-public-content h1{font-size:1.25rem;line-height:1.25;margin:8px 0}
+</style>`;
   const fallbackStyle = '<noscript><style>#root>.bskel,#root+noscript{display:none}</style></noscript>';
   // The app paints its own first screen on every one of these pages. Drawn
   // in the open, the readable page sat there as plain text until the app
@@ -7572,7 +7599,8 @@ async function handleRequest(request, env, ctx) {
       html = html.replace(/<\/(main|article|body)>/i, match => link + match);
     }
     if (browserPublicDocument && (resp.status === 200 || resp.status === 404 || resp.status === 410)) {
-      if (!(postDocument && Number(url.searchParams.get('replies')) > 0)) return withInitialPublicContent(await guardNext(), html, resp.status, postDocument, resp.headers);
+      if (!(postDocument && Number(url.searchParams.get('replies')) > 0)) return withInitialPublicContent(await guardNext(), html, resp.status, postDocument, resp.headers,
+        searchPost && articleSlugOf(pathname) ? { slug: articleSlugOf(pathname), id: searchPost } : null);
       html = html.replace(/<script\b(?![^>]*application\/ld\+json)[^>]*>[\s\S]*?<\/script>/gi, '');
     }
     return new Response(html, {
@@ -9221,8 +9249,9 @@ async function handleRequest(request, env, ctx) {
     const tokenId = await resolveArticleSlugTokenId(articleSlug);
     // Lookup failed: ask crawlers to come back instead of calling it gone.
     if (tokenId === undefined) return entityUnavailable();
-    // Unresolvable: the fn's miss on the slug lands on the 404 below.
-    if (tokenId) ssrPath = `/app/post/${tokenId}`;
+    // A confirmed missing slug must not fall through to a generic share card.
+    if (tokenId === null) return entityNotFound();
+    ssrPath = `/app/post/${tokenId}`;
   } else if (newPostSlug) {
     const tokenId = await resolveNewPostTokenId(newPostSlug[1]);
     // Unresolvable slug: leave the path alone so the fn's miss lands on the
@@ -9467,8 +9496,8 @@ async function handleRequest(request, env, ctx) {
       if (oembedTag) html = html.replace('</head>', () => `${oembedTag}</head>`);
       // The VideoObject is repaired first, while it is still its own node;
       // socialPostingLd then nests it under the post as it stands.
-      html = enrichVideoPost(html, record);
       const postUrl = APP_URL + '/app/post/' + encodeURIComponent(recordSlug || articleSlug || proxiedPostId);
+      html = enrichVideoPost(html, record, postUrl);
       const pageParam = url.searchParams.get('replies') || '0';
       const page = /^\d{1,5}$/.test(pageParam) ? Number(pageParam) : 0;
       const readable = publicThreadAllowed(record);
