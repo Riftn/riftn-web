@@ -145,7 +145,6 @@ import { storedVideoAspect } from '@/lib/video-aspect';
 import { useFollowTag } from './FollowTagBar';
 import type { FeedFilterLineItem } from './FeedFilterLine';
 // Inside the filter panel: kept off the boot path.
-const FriendsDrawer = lazy(() => import('@/components/app/profile/FollowersListDrawer').then(m => ({ default: m.FollowersListDrawer })));
 const FeedPresetsRow = lazy(() => import('./FeedFilterLine').then((m) => ({ default: m.FeedPresetsRow })));
 // Home "Moderate" (after Echo): Decentralized Moderation in place of the post list.
 const ModerateFeed = lazy(() => import('@/components/app/moderation/ModerationHub').then((m) => ({ default: m.ModerateFeed })));
@@ -714,7 +713,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
   const queryClient = useQueryClient();
   // PersistentPageCache never unmounts this component once home has been
   // visited, so anything on a timer here has to ask whether home is on screen.
-  const { pathname, search, hash } = useLocation();
+  const { pathname, search } = useLocation();
   const isHomeActive = active && isHomeFeedRoute(pathname);
   const [shortsVisit, setShortsVisit] = useState(0);
   const previousHome = useRef({ active: isHomeActive, pathname });
@@ -1026,7 +1025,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
     enabled: railsEnabled,
   });
 
-  const { walletAddress, isAuthenticated, isLoading: authLoading, openLoginModal } = useAuth();
+  const { walletAddress, isAuthenticated, openLoginModal } = useAuth();
   // Set in Settings → Content, read here. A standing viewing preference, not a
   // per-visit filter, so it lives in localStorage and not the filter store.
   const [hideWatched] = useHideWatched();
@@ -1100,39 +1099,11 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
     setSelectedSort(option);
   }, [isAuthenticated, openLoginModal, optimisticSort.value, setSelectedSort, _copy]);
 
-  const [friendsOpen, setFriendsOpen] = useState(false);
-  const friendsSortBefore = useRef<typeof selectedSort | null>(null);
   useEffect(() => {
-    if (!isHomeActive || authLoading) return;
-    const params = new URLSearchParams(search);
-    if (params.get('friends') !== '1') return;
-    params.delete('friends');
-    navigate({ pathname, search: params.toString(), hash }, { replace: true });
-    if (isKidsMode) return;
-    if (!isAuthenticated) {
-      openLoginModal();
-      return;
+    if (isHomeActive && new URLSearchParams(search).get('friends') === '1') {
+      navigate('/app/friends', { replace: true });
     }
-    const following = SORT_OPTIONS.find(option => option.value === 'following');
-    if (following && !isFollowingMode) {
-      // Friends shows the Following feed only while it is open: remember the
-      // feed it replaced, so Home goes back to everyone's posts afterwards.
-      friendsSortBefore.current = selectedSort;
-      setSelectedSort(following);
-    }
-    setFriendsOpen(true);
-  }, [isHomeActive, authLoading, search, navigate, pathname, hash, isKidsMode, isAuthenticated, openLoginModal, isFollowingMode, setSelectedSort, selectedSort]);
-  const closeFriends = useCallback((open: boolean) => {
-    setFriendsOpen(open);
-    if (open) return;
-    const before = friendsSortBefore.current;
-    friendsSortBefore.current = null;
-    if (before) setSelectedSort(before);
-  }, [setSelectedSort]);
-  // Leaving Home with Friends open (another page) also ends the Following view.
-  useEffect(() => {
-    if (!isHomeActive && friendsOpen) closeFriends(false);
-  }, [isHomeActive, friendsOpen, closeFriends]);
+  }, [isHomeActive, search, navigate]);
 
   // Defer heavy filter-derived values so chip clicks paint instantly.
   // The chip buttons read `selectedSort`/`selectedCategories`/etc. directly (urgent),
@@ -2420,17 +2391,6 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
 
 
       <HomeShortcuts />
-      {friendsOpen && isHomeActive && isAuthenticated && walletAddress && !isKidsMode && (
-        <Suspense fallback={null}>
-          <FriendsDrawer
-            key={walletAddress}
-            open={friendsOpen}
-            onOpenChange={closeFriends}
-            profileAddress={walletAddress}
-            listType="friends"
-          />
-        </Suspense>
-      )}
       {!showFilterLoader && <StoryShelf showCreateAboveActivity={theme === 'immersive'} />}
       {deferredPostType === MODERATE_FEED ? (
         <Suspense fallback={<FeedCardSkeletonList count={3} columns={colCount} />}>
