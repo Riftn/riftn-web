@@ -273,9 +273,9 @@ function DiscardGuard({ onKeepWriting, onDiscard }: { onKeepWriting: () => void;
 }
 
 export function CommentsWrapper({ open, onOpenChange, tokenId, initialTab, immersive = false, commentsDisabled = false, replyPolicy, forKids = false, postAuthorAddress, forceInline = false, stage = false, stageCount, knownCount, onStageTabChange }: CommentsWrapperProps) {
-  const isTabletOrMobile = useIsTabletOrMobile();
-  const isPhone = useIsMobile();
-  const adaptiveDrawerHeight = useAdaptiveDrawerHeight(isTabletOrMobile && immersive);
+  const isTabletOrMobile = useIsTabletOrMobile(open && immersive);
+  const isPhone = useIsMobile(open);
+  const adaptiveDrawerHeight = useAdaptiveDrawerHeight(open && isTabletOrMobile && immersive);
   const { isCollapsed } = useSidebarCollapse();
 
   // This sheet holds the page itself.

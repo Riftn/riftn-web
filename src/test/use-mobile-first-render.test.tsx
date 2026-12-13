@@ -83,3 +83,26 @@ it('settles on the latest size when a drag reverses before commit', () => {
   expect(hook.result.current).toBe(false);
   hook.unmount();
 });
+
+it('skips closed overlays and reopens with the current layout immediately', () => {
+  const media = { matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() };
+  vi.stubGlobal('matchMedia', () => media);
+  const renders: boolean[] = [];
+  const hook = renderHook((open: boolean) => {
+    const phone = useIsMobile(open);
+    renders.push(phone);
+    return phone;
+  }, { initialProps: false });
+  expect(media.addEventListener).not.toHaveBeenCalled();
+  media.matches = true;
+  hook.rerender(true);
+  expect(renders[1]).toBe(true);
+  expect(media.addEventListener).toHaveBeenCalledTimes(1);
+  hook.rerender(false);
+  expect(media.removeEventListener).toHaveBeenCalledTimes(1);
+  media.matches = false;
+  renders.length = 0;
+  hook.rerender(true);
+  expect(renders[0]).toBe(false);
+  hook.unmount();
+});

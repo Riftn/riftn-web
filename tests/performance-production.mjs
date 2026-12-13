@@ -28,9 +28,9 @@ try {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     for (const visit of ['cold', 'warm']) {
-      const version = await (await context.request.get('https://dehub.io/version.json')).json();
+      const version = await (await context.request.get('https://riftn.com/version.json')).json();
       const started = Date.now();
-      await page.goto('https://dehub.io/app', { waitUntil: 'domcontentloaded' });
+      await page.goto('https://riftn.com/app', { waitUntil: 'domcontentloaded' });
       const author = page.getByRole('button', { name: /^View .+'s profile$/ }).first();
       await author.waitFor({ state: 'visible', timeout: 60000 });
       const feedVisibleMs = Date.now() - started;

@@ -8,7 +8,7 @@ const browser = await chromium.launch();
 try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-GB' });
   const page = await context.newPage();
-  await page.goto('https://dehub.io/shorts?app=1', { waitUntil: 'domcontentloaded' });
+  await page.goto('https://riftn.com/shorts?app=1', { waitUntil: 'domcontentloaded' });
 
   const videoWithPoster = 'video[poster]:not([poster=""])';
   const tiles = page.locator('[data-media-tile]').filter({ has: page.locator(videoWithPoster) });

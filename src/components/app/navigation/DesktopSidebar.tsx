@@ -5,7 +5,6 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useSessionText } from '@/hooks/use-session-text';
 import React, { Suspense, lazy, useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react';
 import { useLocation, useNavigate, NavLink } from 'react-router-dom';
-import { isWelcomeFocused } from '@/hooks/use-welcome-focus';
 import { isHomePath } from '@/lib/home-path';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
@@ -132,7 +131,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   const sidePanelRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activeItemEl, setActiveItemEl] = useState<HTMLElement | null>(null);
-  const [indicatorRect, setIndicatorRect] = useState({ x: 0, y: 0, width: 0, height: 0, ready: false });
+  const indicatorRef = useRef<HTMLDivElement>(null);
   const [renderCompactLogo, setRenderCompactLogo] = useState(isCollapsed);
   const logoRevealTimerRef = useRef<number | null>(null);
 
@@ -172,7 +171,8 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   const updateIndicator = useCallback(() => {
     const scroller = scrollRef.current;
     const active = activeItemEl;
-    if (!scroller || !active) return;
+    const indicator = indicatorRef.current;
+    if (!scroller || !active || !indicator || !scroller.contains(active)) return;
     // Summed up the offsetParent chain to the scroller: a row being dragged
     // or gliding carries a transform, which makes it the offsetParent of the
     // item inside it, and its own offsets are its resting slot either way.
@@ -188,61 +188,16 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
       x = active.offsetLeft;
       y = active.offsetTop;
     }
-    setIndicatorRect((prev) => {
-      const next = {
-        x,
-        y,
-        width: active.offsetWidth,
-        height: active.offsetHeight,
-        ready: true,
-      };
-      if (prev.ready && prev.x === next.x && prev.y === next.y && prev.width === next.width && prev.height === next.height) {
-        return prev;
-      }
-      return next;
-    });
+    // Keep the geometry out of React. A width transition can deliver a
+    // new size every frame without changing a single navigation item.
+    const width = active.offsetWidth;
+    const height = active.offsetHeight;
+    if (!width || !height) return;
+    indicator.style.transform = `translate(${x}px, ${y}px)`;
+    indicator.style.width = `${width}px`;
+    indicator.style.height = `${height}px`;
+    indicator.style.visibility = 'visible';
   }, [activeItemEl]);
-
-  // navQuery/isAuthenticated: filtering the list, or gaining/losing the
-  // signed-in rows, moves the active row without resizing it or the container,
-  // so neither the ResizeObserver below nor the scroll handler would notice.
-  //
-  // A layout effect, not a passive one: the glass has to land on the new row in
-  // the same paint that makes the row active. A passive effect ran after the
-  // page had painted, and with a heavy page mounting that could be most of a
-  // second later, so the old row kept the white-rimmed glass while the new row
-  // was already bold.
-  const measured = useRef(false);
-  const initialIndicatorReady = useRef(false);
-  useLayoutEffect(() => {
-    if (!activeItemEl) return;
-    if (measured.current || typeof ResizeObserver === 'undefined') updateIndicator();
-    // The first ResizeObserver notification follows layout. Avoid flushing
-    // the whole document on mount just to position an unpainted indicator.
-    measured.current = true;
-  }, [activeItemEl, updateIndicator, isCollapsed, navQuery, isAuthenticated]);
-
-  // Collapse/expand runs as 500ms CSS transitions (aside width/padding, the
-  // layout row's max-width), so the one-shot measurement above captures
-  // mid-transition geometry and goes stale once the transition settles —
-  // leaving the indicator the wrong width, or overhanging the panel's
-  // overflow clip so its right wall disappears. Re-measure on every frame
-  // of any panel/item size change, whatever caused it (collapse transitions,
-  // theme padding swaps, logo-swap reflows).
-  useEffect(() => {
-    if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(() => {
-      if (activeItemEl) initialIndicatorReady.current = true;
-      updateIndicator();
-    });
-    const panel = sidePanelRef.current;
-    if (panel) observer.observe(panel);
-    if (activeItemEl) observer.observe(activeItemEl);
-    // The scroll container too: it is what the offsets are measured against,
-    // and its width drives every row's width in stretch mode.
-    if (scrollRef.current) observer.observe(scrollRef.current);
-    return () => observer.disconnect();
-  }, [activeItemEl, updateIndicator]);
 
   useEffect(() => {
     if (logoRevealTimerRef.current !== null) {
@@ -473,14 +428,22 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
     resetRailHidden();
     setRailEditing(false);
   }, [animateRail, resetRailOrder, resetRailHidden]);
-  // A reorder moves the active row without resizing anything, so the
-  // ResizeObserver above wouldn't re-place the glass on its own. Placed on the
-  // active row's new slot straight away, so the glass glides there with it.
-  useEffect(() => {
-    if (!initialIndicatorReady.current && typeof ResizeObserver !== 'undefined') return;
-    const frame = requestAnimationFrame(updateIndicator);
-    return () => cancelAnimationFrame(frame);
-  }, [updateIndicator, liveRailOrder, railEditing, hiddenRailSet]);
+  // Re-observe on changes that can move an item without resizing it.
+  // The first delivery runs after layout and before paint, including on
+  // route changes. Reading offsets inside a commit forces the new page
+  // to lay out synchronously.
+  useLayoutEffect(() => {
+    if (!activeItemEl) return;
+    if (typeof ResizeObserver === 'undefined') {
+      updateIndicator();
+      return;
+    }
+    const observer = new ResizeObserver(updateIndicator);
+    observer.observe(activeItemEl);
+    if (sidePanelRef.current) observer.observe(sidePanelRef.current);
+    if (scrollRef.current) observer.observe(scrollRef.current);
+    return () => observer.disconnect();
+  }, [activeItemEl, updateIndicator, liveRailOrder, railEditing, hiddenRailSet, navQuery, isAuthenticated, isCollapsed]);
   // The lifted row needs its own fill, or the rows it passes show through it.
   const railLiftClass = cn(
     'rounded-2xl',
@@ -493,17 +456,17 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
     () => liveRailOrder.map((id) => railById.get(id)).filter((item): item is NavItem => !!item),
     [liveRailOrder, railById],
   );
-  // On first-visit Home paint a full viewport plus a buffer before
+  // When widening or loading a page, paint a viewport plus a buffer before
   // constructing the remaining icons. Search and editing always use all rows.
   const [initialLimit, setInitialLimit] = useState(() =>
-    isWelcomeFocused() ? Math.ceil(window.innerHeight / 36) + 3 : null,
+    typeof window === 'undefined' ? null : Math.ceil(window.innerHeight / 36) + 3,
   );
   useEffect(() => {
     if (initialLimit === null) return;
     const frame = requestAnimationFrame(() => React.startTransition(() => setInitialLimit(null)));
     return () => cancelAnimationFrame(frame);
   }, [initialLimit]);
-  const renderedRows = initialLimit !== null && !railSearching && !railEditing && location.pathname === '/'
+  const renderedRows = initialLimit !== null && !railSearching && !railEditing
     ? railRows.slice(0, initialLimit)
     : railRows;
   // The router renders a new page inside a transition, so location.pathname
@@ -904,8 +867,9 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
           {/* A plain div placed straight on the row, not a spring: a spring
               starts from the old row and is driven from the main thread, so
               while the new page mounts it sat on the row just left. */}
-          {indicatorRect.ready && activeItemEl && (
+          {activeItemEl && (
             <div
+              ref={indicatorRef}
               data-sidebar-active-indicator
               className={cn(
                 colourfulRail && 'lg:hidden',
@@ -915,11 +879,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
                   : "shadow-[0_4px_16px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_0_rgba(255,255,255,0.1)]",
                 isCollapsed ? 'rounded-xl' : 'rounded-2xl'
               )}
-              style={{
-                transform: `translate(${indicatorRect.x}px, ${indicatorRect.y}px)`,
-                width: indicatorRect.width,
-                height: indicatorRect.height,
-              }}
+              style={{ visibility: 'hidden' }}
             />
           )}
           {/* Rows live one level in, so `space-y` never lands a stray margin on

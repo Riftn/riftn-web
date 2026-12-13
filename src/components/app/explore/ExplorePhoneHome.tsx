@@ -129,7 +129,7 @@ export function ExplorePhoneHome({
 }) {
   const { t: _copy } = _useCopy();
   const navigate = useStableNavigate();
-  const isMobile = useIsMobile();
+  const isMobile = useIsMobile(recentSearches.length > 0);
   const { joinSpace } = useStage();
   const [recentOpen, setRecentOpen] = useState(false);
   const [topicsOpen, setTopicsOpen] = useState(false);
