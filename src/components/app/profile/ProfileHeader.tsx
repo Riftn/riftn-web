@@ -64,6 +64,9 @@ import { DISPLAY_WALLET_OVERRIDES, getDefaultBanner, type TabValue } from './Pro
 import type { ProfileData } from '@/hooks/use-dehub-profile';
 import { useNavigate } from 'react-router-dom';
 import { openDmDock } from '@/hooks/use-dm-dock';
+import { useGameLobbies } from '@/hooks/use-game-lobbies';
+import { useLobbyDetails } from '@/components/app/arcade/LobbyDetails';
+import { useLiveTarget } from '@/hooks/use-live-creators';
 import { LiveRipple } from '@/components/app/LiveRipple';
 import { MomentFace, useFaceMoment } from '@/components/app/stories/MomentFace';
 import { viewerShareUrl } from '@/lib/share-url';
@@ -292,6 +295,11 @@ export function ProfileHeader({
   });
   // With a Moment up, a tap on the picture plays it; the full-size photo moves to the hold menu.
   const avatarMoment = useFaceMoment(apiProfile?.walletAddress ?? profile.walletAddress);
+  const hostAddress = apiProfile?.walletAddress ?? profile.walletAddress;
+  const liveTarget = useLiveTarget(hostAddress, profile.handle);
+  const rooms = useGameLobbies();
+  const lobby = !isBlocked && !liveTarget && !avatarMoment ? rooms.find(room => room.hostAddress.toLowerCase() === hostAddress?.toLowerCase()) : undefined;
+  const { select, details } = useLobbyDetails(rooms);
   const avatarMenu = useProfileImageMenu({
     kind: 'avatar',
     canEdit: ownsImages,
@@ -356,6 +364,7 @@ export function ProfileHeader({
         </button>
       )}
       {coverMenu.menu}
+      {details}
       {avatarMenu.menu}
       
       {/* Profile Content */}
@@ -368,16 +377,19 @@ export function ProfileHeader({
                 <rect x="2" y="2" width="96" height="96" rx="20%" pathLength="100" />
               </svg>
               <MomentFace address={apiProfile?.walletAddress ?? profile.walletAddress} name={profile.name} orbit className="rounded-avatar">
+                <span className="inline-flex align-top" data-live-orbit={lobby ? 'lg' : undefined} data-game-lobby>
+                {lobby && <span data-live-orbit-ring aria-hidden />}
                 <LiveRipple ids={[apiProfile?.walletAddress ?? profile.walletAddress, profile.handle]} size="lg" orbit className="rounded-avatar">
                 <button 
                   data-keep-dark
                   data-pull-through
                   data-own-avatar={isViewingOwnProfile ? '' : undefined}
                   className="relative size-[var(--profile-avatar-size)] rounded-[var(--profile-avatar-radius)] bg-[linear-gradient(to_bottom,#18181b_50%,transparent_50%)] p-0.5 cursor-pointer disabled:cursor-default"
-                  onClick={() => profile.avatarUrl && setFullscreenImage(profile.avatarUrl)}
+                  aria-label={lobby ? t('arcade.viewLobby', { defaultValue: 'View Chartopia lobby' }) : undefined}
+                  onClick={() => lobby ? select(lobby.code) : profile.avatarUrl && setFullscreenImage(profile.avatarUrl)}
                   // Kept clickable for the owner with no picture yet, so the
                   // right-click / hold menu (Change, Paste) still reaches it.
-                  disabled={!profile.avatarUrl && !ownsImages && !avatarMoment}
+                  disabled={!profile.avatarUrl && !ownsImages && !avatarMoment && !lobby}
                   {...avatarMenu.targetProps}
                 >
                   {profile.avatarUrl && !avatarCdnFailed ? (
@@ -398,6 +410,7 @@ export function ProfileHeader({
                   {savingImage === 'avatar' && <span className="contents [&>span]:rounded-[calc(var(--profile-avatar-radius)-2px)]">{savingSpinner}</span>}
                 </button>
                 </LiveRipple>
+                </span>
               </MomentFace>
           </div>
           <div data-profile-actions className="-mr-1 sm:-mr-3 mt-[60px] sm:mt-[68px] self-start flex items-center gap-2">

@@ -95,6 +95,10 @@
   background: conic-gradient(from 0deg, var(--live-orbit-base) 0deg 268deg, #ff4e61 301deg, #ff9aa3 326deg, #ff576a 339deg, var(--live-orbit-base) 360deg);
   animation: live-avatar-orbit 3s linear infinite;
 }
+[data-live-orbit][data-game-lobby] { --live-orbit-base: #16bd87; }
+[data-live-orbit][data-game-lobby] > [data-live-orbit-ring]::before {
+  background: conic-gradient(var(--live-orbit-base) 268deg, #43e6ad 301deg, #beffe7 326deg, #43e6ad 339deg, var(--live-orbit-base));
+}
 @keyframes live-avatar-orbit {
   to { transform: rotate(1turn); }
 }

@@ -1,3 +1,5 @@
+import { useGameLobbies } from '@/hooks/use-game-lobbies';
+import { lobbyFace, useLobbyDetails } from '@/components/app/arcade/LobbyDetails';
 import Globe from "@/components/ui/cut-icons/world";
 import ChevronDown from "@/components/ui/cut-icons/next";
 import Hash from "@/components/ui/cut-icons/topics";
@@ -238,10 +240,13 @@ export const WhatsHappening = memo(function WhatsHappening({ showCountrySelector
     const all = liveData?.pages.flatMap(page => page.data || []) ?? [];
     return all.map((stream, index) => mapApiLiveStreamToLocal(stream, index)).filter(s => s.isLive).slice(0, 10);
   }, [liveData]);
-  const hasAnyLive = liveStreams.length > 0 || liveStages.length > 0;
+  const lobbies = useGameLobbies(isVisibleInstance);
+  const { select, details } = useLobbyDetails(lobbies);
+  const hasAnyLive = lobbies.length > 0 || liveStreams.length > 0 || liveStages.length > 0;
 
   return (
     <div data-side-panel data-discovery-surface={surface} className="bg-zinc-900 rounded-2xl overflow-hidden relative">
+      {details}
       {/* Icon tab switcher — matches TabbedSidePanel style */}
       <div data-side-panel-tabs className="flex">
         {(['posts', 'stages', 'tickers'] as Tab[]).map(tab => {
@@ -307,6 +312,22 @@ export const WhatsHappening = memo(function WhatsHappening({ showCountrySelector
         >
           {hasAnyLive ? (
             <div className="flex flex-col gap-1">
+              {lobbies.map(room => (
+                <button key={room.code} type="button" onClick={() => select(room.code)}
+                  className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl hover:bg-zinc-800/60 text-left">
+                  <span data-live-orbit="sm" data-game-lobby className="inline-flex shrink-0 rounded-avatar">
+                    <span data-live-orbit-ring aria-hidden />
+                    <img src={lobbyFace(room)} alt="" className="w-8 h-8 rounded-avatar object-cover" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-medium truncate">Chartopia</span>
+                    <span className="flex items-center gap-2 text-[11px] text-zinc-500">
+                      <span className="truncate">{room.host}</span>
+                      <span className="shrink-0"><span className="text-emerald-400">●</span> {_copy('arcade.lobbyLabel', { defaultValue: 'Lobby' })} · {room.players}/{room.max}</span>
+                    </span>
+                  </span>
+                </button>
+              ))}
               {liveStreams.map((stream) => (
                 <button
                   key={`stream-${stream.id}`}

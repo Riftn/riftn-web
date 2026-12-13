@@ -6,6 +6,8 @@
  * last. Pills share the row's width, with room for watcher avatars on live pills
  * when the shelf is quiet. A Moment pill opens the full-screen viewer.
  */
+import { useGameLobbies } from '@/hooks/use-game-lobbies';
+import { lobbyFace, useLobbyDetails } from '@/components/app/arcade/LobbyDetails';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -59,9 +61,12 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   const { showMatureContent } = useMatureContent();
   const kidsMode = useKidsModeLock();
   const canSeeMature = isAuthenticated && showMatureContent && !kidsMode;
-  const liveHosts = [...new Set(live.map(item => (item.wallet || '').toLowerCase()).filter(Boolean))].sort().slice(0, 100).join(',');
+  const rooms = useGameLobbies();
+  const liveHosts = [...new Set(live.map(item => (item.wallet || '').toLowerCase()).filter(Boolean).concat(rooms.map(room => room.hostAddress.toLowerCase())))].sort().slice(0, 100).join(',');
   const { storiesEnabled, storiesSettingLoading } = useStoriesEnabled();
   const { data, isLoading, isError } = useStoryShelf(liveHosts, canSeeMature, storiesEnabled || !!liveHosts);
+  const lobbies = rooms.filter(room => data?.liveHosts?.includes(room.hostAddress.toLowerCase()));
+  const { select, details } = useLobbyDetails(lobbies);
   const eligibleLive = live.filter(item => !dismissed.includes(liveKey(item)) && data?.liveHosts?.includes((item.wallet || '').toLowerCase()));
   const openViewer = useStoriesStore(s => s.openViewer);
   const openCreator = useStoriesStore(s => s.openCreator);
@@ -113,19 +118,19 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   // shape it had last visit (row of loading tiles, ask bar, or nothing), the
   // same one the boot skeleton drew.
   const waiting = storiesSettingLoading || (isLoading && !data);
-  const hidden = (!storiesEnabled || (!isAuthenticated && others.length === 0 && !isLoading)) && eligibleLive.length === 0;
+  const hidden = (!storiesEnabled || (!isAuthenticated && others.length === 0 && !isLoading)) && eligibleLive.length === 0 && lobbies.length === 0;
   // Signed in and nobody has a Moment up (yours included): a thin pill that
   // invites you to create takes the row's place instead of a lone tile.
   const hasOwnMoment = !!own?.items.some(item => !dismissed.includes(`story:${item.id}`));
   const bare = storiesEnabled && isAuthenticated && !isLoading && !pending && !hasOwnMoment
-    && others.length === 0 && eligibleLive.length === 0;
+    && others.length === 0 && eligibleLive.length === 0 && lobbies.length === 0;
   const showCreateBar = showCreateAboveActivity && storiesEnabled && isAuthenticated && !todayHidden;
   const seat: ShelfSeat = hidden || (bare && todayHidden) ? 'none' : bare ? 'ask' : showCreateBar ? 'both' : 'row';
   // Lives arrive a beat after the shelf, and the shelf then checks their
   // hosts again. Until both are in, "nothing up" is not an answer yet.
   const vetting = !!data && !isError && (data.askedHosts ?? '') !== liveHosts;
-  const nothingYet = eligibleLive.length === 0 && others.length === 0 && !hasOwnMoment;
-  const holding = eligibleLive.length === 0 && (waiting || ((liveLoading || vetting) && nothingYet));
+  const nothingYet = eligibleLive.length === 0 && lobbies.length === 0 && others.length === 0 && !hasOwnMoment;
+  const holding = eligibleLive.length === 0 && lobbies.length === 0 && (waiting || ((liveLoading || vetting) && nothingYet));
   // The seat on screen stays put while holding: what the last visit (or the
   // last settled answer this visit) had, so the feed under it never moves.
   const heldSeat = useRef<ShelfSeat | null>(null);
@@ -171,7 +176,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   const showMe = storiesEnabled && isAuthenticated && !!(pending || ownWatchable);
   const shownOthers = storiesEnabled ? others : [];
   // A live pill can show watcher avatars when the row has room.
-  const upCount = isLoading ? 0 : (showMe ? 1 : 0) + eligibleLive.length + shownOthers.length;
+  const upCount = isLoading ? 0 : (showMe ? 1 : 0) + eligibleLive.length + lobbies.length + shownOthers.length;
   const roomy = upCount >= 1 && upCount <= 2;
 
   return (
@@ -191,6 +196,18 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
             onMenu={ownWatchable && !pending ? event => openMenu(event, storyTarget(ownWatchable, event.currentTarget)) : undefined}
           />
         )}
+        {lobbies.map(room => (
+          <button key={room.code} type="button" data-story-tile data-kind="live" onClick={() => select(room.code)}>
+            <span data-live-orbit="shelf" data-game-lobby>
+              <span data-live-orbit-ring aria-hidden />
+              <ShelfAvatar src={lobbyFace(room)} />
+            </span>
+            <span data-st-text>
+              <TileIdentity address={room.hostAddress} username={room.host.replace(/^@/, '')} displayName={room.host} />
+              <span data-st-line>Chartopia · {room.players}/{room.max}</span>
+            </span>
+          </button>
+        ))}
         {eligibleLive.map(item => (
           <LiveTile key={liveKey(item)} item={item} roomy={roomy} onOpen={() => openLive(item)}
             onMenu={event => openMenu(event, {
@@ -204,6 +221,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
             onMenu={event => openMenu(event, storyTarget(entry, event.currentTarget))} />
         ))}
       </div>
+      {details}
       {menuElement}
     </>
   );
