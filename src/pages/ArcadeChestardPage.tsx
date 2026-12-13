@@ -34,9 +34,9 @@ import { chestardRoll, chestardStart, chestardState, type ChestardState, type Ga
 
 const PAGE_URL = 'https://riftn.com/arcade/chestard';
 const OG_IMAGE = 'https://riftn.com/og/arcade-chestard.jpg';
-const CYAN = '#55ffff';
-const MAGENTA = '#ff55ff';
-const WHITE = '#e8e8e8';
+const CYAN = 'var(--ch-ink, #55ffff)';
+const MAGENTA = 'var(--ch-bright, #ff55ff)';
+const WHITE = 'var(--ch-bright, #e8e8e8)';
 const PIXEL = "'Press Start 2P', ui-monospace, monospace";
 const TUMBLE_MS = 420;
 const CLEAR_MS = 300;
@@ -124,7 +124,7 @@ function Stacks({ heights }: { heights: number[] }) {
     <div className="flex items-end gap-2" aria-hidden>
       {heights.map((h, i) => (
         <div key={i} className="flex flex-col items-center gap-1.5">
-          <div className="relative h-24 w-5 overflow-hidden" style={{ backgroundImage: `repeating-conic-gradient(${CYAN}55 0 25%, transparent 0 50%)`, backgroundSize: '4px 4px' }}>
+          <div className="relative h-24 w-5 overflow-hidden" style={{ backgroundImage: `repeating-conic-gradient(var(--ch-muted, #55ffff55) 0 25%, transparent 0 50%)`, backgroundSize: '4px 4px' }}>
             <div className="absolute inset-x-0 bottom-0 transition-[height] duration-300" style={{ height: `${(Math.min(h, ROWS) / ROWS) * 100}%`, background: h >= ROWS - 2 ? MAGENTA : CYAN }} />
           </div>
           <span style={{ color: CYAN, fontFamily: PIXEL }} className="text-[10px]">{i + 1}</span>
@@ -134,7 +134,7 @@ function Stacks({ heights }: { heights: number[] }) {
   );
 }
 
-function Board({ stacks, column }: { stacks: Checker[][]; column: number | null }) {
+function Board({ stacks, column, terminal }: { stacks: Checker[][]; column: number | null; terminal: boolean }) {
   return (
     <div>
       <div
@@ -143,12 +143,12 @@ function Board({ stacks, column }: { stacks: Checker[][]; column: number | null 
         style={{
           width: `calc(var(--cell) * ${COLS})`,
           height: `calc(var(--cell) * ${ROWS})`,
-          border: `3px solid ${CYAN}`,
+          border: terminal ? '3px double #39ed80' : `3px solid ${CYAN}`,
           background: `radial-gradient(${CYAN} 0 1.6px, transparent 2.2px) 0 0 / var(--cell) var(--cell), #000`,
         }}
       >
         {column != null ? (
-          <div className="pointer-events-none absolute inset-y-0 transition-[left] duration-150" style={{ left: `calc(var(--cell) * ${column})`, width: 'var(--cell)', background: `${CYAN}14` }} />
+          <div className="pointer-events-none absolute inset-y-0 transition-[left] duration-150" style={{ left: `calc(var(--cell) * ${column})`, width: 'var(--cell)', background: 'var(--ch-lane, #55ffff14)' }} />
         ) : null}
         {stacks.map((stack, col) =>
           stack.map((c) => (
@@ -165,7 +165,11 @@ function Board({ stacks, column }: { stacks: Checker[][]; column: number | null 
                 animationDuration: c.state === 'enter' ? `${c.fall}ms` : undefined,
               } as CSSProperties}
             >
-              <div className="h-full w-full rounded-full" style={{ background: `radial-gradient(circle at 35% 30%, #fff 0 12%, ${MAGENTA} 13% 70%, #aa00aa 71%)`, boxShadow: 'inset 0 0 0 2px #fff' }} />
+              {terminal ? (
+                <span className="grid h-full place-items-center bg-black" style={{ color: WHITE, fontSize: 'calc(var(--cell) * .38)' }}>()</span>
+              ) : (
+                <div className="h-full w-full rounded-full" style={{ background: `radial-gradient(circle at 35% 30%, #fff 0 12%, ${MAGENTA} 13% 70%, #aa00aa 71%)`, boxShadow: 'inset 0 0 0 2px #fff' }} />
+              )}
             </div>
           )),
         )}
@@ -182,6 +186,17 @@ const STYLE = `
 [data-chestard] { --cell: min(calc((100vw - 64px) / 6), 48px); }
 @media (min-width: 768px) { [data-chestard] { --cell: 54px; } }
 [data-chestard-px], [data-chestard-px] * { font-family: 'Press Start 2P', ui-monospace, monospace !important; }
+[data-chestard-px][data-terminal] {
+  --ch-ink: #39ed80;
+  --ch-bright: #93ffad;
+  --ch-muted: #39ed8055;
+  --ch-lane: #39ed801a;
+  background: #000;
+  text-shadow: 0 0 8px #39ed8055;
+  box-shadow: 0 0 0 1px var(--ch-muted);
+}
+[data-terminal] [data-chestard-die] { background: black !important; color: var(--ch-ink) !important; border-style: double; }
+[data-terminal] [data-chestard-roll] { text-shadow: none; }
 @keyframes chestard-fall { 0% { transform: translateY(var(--fall)); animation-timing-function: cubic-bezier(.55,0,1,.45); } 86% { transform: translateY(0); animation-timing-function: ease-out; } 93% { transform: translateY(-6%); animation-timing-function: ease-in; } 100% { transform: translateY(0); } }
 .chestard-fall { animation-name: chestard-fall; animation-fill-mode: both; }
 @keyframes chestard-clear { 0%, 50% { opacity: 1; filter: brightness(1.8); } 25%, 75% { opacity: .35; } 100% { opacity: 0; transform: scale(.4); } }
@@ -194,6 +209,9 @@ const STYLE = `
 `;
 
 function ChestardGame({ wallet, data, onSignIn, snapshotRef }: { wallet: string | null; data: ChestardState | undefined; onSignIn: () => void; snapshotRef: SnapshotRef }) {
+  const [terminal, setTerminal] = useState(() =>
+    new URLSearchParams(window.location.search).get('display') === 'terminal' || readLocal('chestard.display') === 'terminal'
+  );
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const signedIn = !!wallet;
@@ -365,7 +383,7 @@ function ChestardGame({ wallet, data, onSignIn, snapshotRef }: { wallet: string 
       onClick={sounds.toggle}
       aria-label={sounds.muted ? t('games.chestard.soundOn', { defaultValue: 'Turn sound on' }) : t('games.chestard.soundOff', { defaultValue: 'Turn sound off' })}
       className="flex h-9 w-9 items-center justify-center rounded-full ring-1"
-      style={{ color: CYAN, ['--tw-ring-color' as string]: `${CYAN}55` } as CSSProperties}
+      style={{ color: CYAN, ['--tw-ring-color' as string]: 'var(--ch-muted, #55ffff55)' } as CSSProperties}
     >
       {sounds.muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
     </button>
@@ -374,7 +392,21 @@ function ChestardGame({ wallet, data, onSignIn, snapshotRef }: { wallet: string 
   return (
     <div data-chestard className="flex flex-col gap-4">
       <style>{STYLE}</style>
-      <section data-chestard-px className="relative overflow-hidden rounded-2xl bg-[#050505] px-4 pb-5 pt-4 ring-1 ring-[#55ffff]/25 md:px-8 md:py-7" aria-label="Chestard">
+      <section data-chestard-px data-terminal={terminal || undefined} className="relative overflow-hidden rounded-2xl bg-[#050505] px-4 pb-5 pt-4 ring-1 ring-[#55ffff]/25 md:px-8 md:py-7" aria-label="Chestard">
+        <div className="mb-4 flex items-center justify-between gap-2 text-[10px]" style={{ color: CYAN }}>
+          <span className="tracking-widest">CHESTARD</span>
+          <button
+            type="button"
+            aria-pressed={terminal}
+            className="min-h-9 border border-current px-2"
+            onClick={() => {
+              writeLocal('chestard.display', terminal ? 'classic' : 'terminal');
+              setTerminal(!terminal);
+            }}
+          >
+            {terminal ? '[X]' : '[ ]'} {t('games.chestard.terminal', { defaultValue: 'TERMINAL' })}
+          </button>
+        </div>
         <div className="pointer-events-none absolute inset-0 z-10" style={{ background: 'repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px)' }} />
 
         {/* Phone: stats on top, die and Roll under the board. */}
@@ -394,7 +426,7 @@ function ChestardGame({ wallet, data, onSignIn, snapshotRef }: { wallet: string 
           </div>
 
           <div className="relative">
-            <Board stacks={stacks} column={column} />
+            <Board terminal={terminal} stacks={stacks} column={column} />
             {float ? (
               <div key={float.id} className="chestard-float pointer-events-none absolute left-1/2 top-1/3 z-20 whitespace-nowrap text-sm md:text-lg" style={{ color: MAGENTA, fontFamily: PIXEL, textShadow: '0 0 12px #ff55ff88' }}>
                 {float.text}
