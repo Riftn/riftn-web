@@ -11,7 +11,7 @@ describe('public search results', () => {
     );
     const owners = new Map<string, string>();
     const summaries = new Map<string, string>();
-    const escape = (text: string) => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+    const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     for (const [route, languages] of Object.entries(pages)) {
       for (const [lang, page] of Object.entries(languages)) {
         const { title, description } = searchCopy(route, lang, page.title, page.description);
