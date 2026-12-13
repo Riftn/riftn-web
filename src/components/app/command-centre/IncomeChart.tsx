@@ -84,7 +84,7 @@ export function IncomeChart() {
   // keeps the last good numbers on screen.
   const loadFailed = (tipsFailed && !tipData) || (ppvFailed && !ppvData);
 
-  const { chartData, totalEarned } = useMemo(() => {
+  const { legend, chartData, totalEarned } = useMemo(() => {
     const startDate = getFilterStartDate(activeFilter);
 
     const inRange = (dateStr: string) => !startDate || new Date(dateStr) >= startDate;
@@ -118,7 +118,6 @@ export function IncomeChart() {
     const total = Object.values(totals).reduce((a, b) => a + b, 0);
 
     const data = SOURCE_CONFIG
-      .filter(s => totals[s.key] > 0)
       .map(s => ({
         name: s.label,
         value: total > 0 ? Math.round((totals[s.key] / total) * 1000) / 10 : 0,
@@ -126,7 +125,7 @@ export function IncomeChart() {
         color: s.color,
       }));
 
-    return { chartData: data, totalEarned: Math.round(total * 100) / 100 };
+    return { legend: data, chartData: data.filter(item => item.rawValue > 0), totalEarned: Math.round(total * 100) / 100 };
   }, [tipRecords, ppvRecords, onchainTransfers, activeFilter]);
 
   return (
@@ -161,30 +160,36 @@ export function IncomeChart() {
             loading: tipsFetching || ppvFetching,
           }}
         />
-      ) : chartData.length > 0 ? (
+      ) : (
         <div className="flex flex-col items-center gap-3">
-          <div className="w-36 h-36 flex-shrink-0">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={chartData}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={45}
-                  outerRadius={70}
-                  paddingAngle={3}
-                  dataKey="value"
-                >
-                  {chartData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
-                  ))}
-                </Pie>
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
+          {chartData.length > 0 ? (
+            <div className="w-36 h-36 flex-shrink-0">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={chartData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={45}
+                    outerRadius={70}
+                    paddingAngle={3}
+                    dataKey="value"
+                  >
+                    {chartData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                  </Pie>
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          ) : (
+            <div className="flex items-center justify-center h-40 text-zinc-500 text-sm">
+              {t('commandCentre.noIncomeInPeriod')}
+            </div>
+          )}
 
           <div className="flex flex-wrap justify-center gap-x-4 gap-y-1.5">
-            {chartData.map((item, index) => (
+            {legend.map((item, index) => (
               <div key={index} className="flex items-center gap-2">
                 <div
                   className="w-3 h-3 rounded-full flex-shrink-0"
@@ -198,10 +203,6 @@ export function IncomeChart() {
               </div>
             ))}
           </div>
-        </div>
-      ) : (
-        <div className="flex items-center justify-center h-40 text-zinc-500 text-sm">
-          {t('commandCentre.noIncomeInPeriod')}
         </div>
       )}
     </div>
