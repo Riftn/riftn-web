@@ -11,6 +11,20 @@ export const bestDecentralisedSocialPlatformsPost: BlogPostType = {
 
 Riftn publishes this comparison and is one of the platforms reviewed. Before moving an audience, check three things: what follows you when you change providers, who can moderate your posts, and how a reader can pay you. A portable identity, a portable follower list and a portable paid subscription are three different promises.
 
+## Ranked for a creator hosting a weekly live show
+
+This order prioritises hosting and chat in one app, then getting an existing audience to the show, then custom development. A community choosing its own server would put Mastodon higher.
+
+| Rank | Platform | Best fit | Main trade-off |
+| --- | --- | --- | --- |
+| 1 | Riftn | Broadcast, chat and tips together | Fees depend on badge tier |
+| 2 | Bluesky | Bring followers to a Twitch or Streamplace broadcast | Viewers open a separate service |
+| 3 | Farcaster | Interactive experiences inside a cast | Custom workflows may need development |
+| 4 | Mastodon | A community with its own server rules | Arrange separate video hosting |
+| 5 | Lens | Build custom membership and feed rules | Requires an app with those rules |
+
+Check [Bluesky’s Live Now announcement](https://bsky.social/about/blog/01-26-2026-whats-next-at-bluesky), [Farcaster for a weekly show](/guides/riftn-vs-farcaster-decentralized-social-platform-comparison) and [Lens for DAO membership](/guides/riftn-vs-lens-protocol-dao-token-gated-content). If control over relay choice comes first, [compare Nostr](/guides/riftn-vs-nostr-censorship-resistance-token-incentives).
+
 ## What "decentralised social media" actually means in 2026
 
 Before the rankings, a quick definition, because the label gets stretched. A genuinely decentralised social network removes the single point of control that defines platforms like Instagram, X and TikTok. In practice that shows up in four ways:
@@ -248,7 +262,7 @@ The fastest way to understand the difference is to use one. Explore the feed, to
   bannerImageAlt: 'Comparison of the best decentralised social media platforms in 2026 including Riftn, Bluesky, Farcaster, Lens and Mastodon',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-03-06T14:50:00.000Z',
-  updatedAt: '2026-09-15T10:00:00.000Z',
+  updatedAt: '2026-12-12T19:20:00.000Z',
   tags: ['decentralised social media', 'web3 social media', 'best platforms 2026', 'crypto social media app', 'creator monetisation', 'tradable subscriptions', 'paid DMs', 'decentralised moderation', 'Riftn', 'Bluesky'],
   readingTime: 20,
   featured: false,

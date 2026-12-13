@@ -170,6 +170,11 @@ export default function ComparePage() {
               editor: FEATURES.length - socialCount, dehub: social.dehub.yes, count: socialCount, rival: socialRunnerUp.name, rivalCount: social[socialRunnerUp.id].yes,
             })}
           </p>
+          <details className="mt-3 text-sm leading-relaxed">
+            <summary className="cursor-pointer font-semibold text-white">{copy('liveChoiceTitle', 'Riftn or Bluesky for a live community?')}</summary>
+            <p className="mt-2 text-zinc-400">{copy('liveChoiceBody', 'Riftn hosts the broadcast and live chat together. Bluesky’s Live Now badge sends viewers to Twitch or Streamplace. If you already stream there, use Bluesky to bring followers to the show. For a live Q&A inside the same app, start on Riftn.')}</p>
+            <a className="underline" href={SOURCES.bsky2026.url}>{SOURCES.bsky2026.title}</a>
+          </details>
           <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label={copy('viewLabel', 'Which features to show')}>
             {views.map(option => (
               <button key={option.id} type="button" aria-pressed={view === option.id} onClick={() => setView(option.id)} className={cn('rounded-full border px-3 py-1 text-xs font-medium transition-colors', view === option.id ? 'border-white bg-white text-black' : 'border-white/15 text-zinc-300 hover:border-white/40 hover:text-white')}>

@@ -1,3 +1,4 @@
+import planCatalog from './supabase/functions/_shared/ai-plan-offers.json';
 import { serveLocaleAsset } from './server/locale-assets.js';
 import { serveBroadcastDashboard } from './server/broadcast-dashboard.mjs';
 import { localizePublicChrome, localizeStructuredData } from './server/public-page-locales.js';
@@ -1418,13 +1419,19 @@ const MARKETING_PAGES = {
   },
   'pricing': {
     title: 'Pricing | Riftn Creator Studio',
-    description: 'Riftn Creator Studio pricing in GBP. Ultra, Team and Scale plans with monthly credits for AI image, video, music and poster generation.',
+    description: 'Creator Studio pricing in USD. Compare Creator, Ultra, Team and Scale allowances with monthly or annual billing.',
     heading: 'Riftn Creator Studio Pricing',
-    bodyHtml: `<ul>
-<li><strong>Ultra</strong>: £99/mo billed annually (£129 month-to-month): 3,500 credits/mo and access to all models including Seedance 2.0 and Nano Banana Pro.</li>
-<li><strong>Team</strong>: £65/seat/mo billed annually (£79 month-to-month): 2,500 shared credits/mo, 2–9 seats, shared workspace and priority support.</li>
-<li><strong>Scale</strong>: £150/seat/mo billed annually (£215 month-to-month): 15,000 credits/mo, 5–15 seats, SSO, priority queue and admin controls.</li>
-</ul>
+    bodyHtml: `<p>Joining Riftn and publishing a standard post are free. Creator Studio plans cover optional creative tools. Channel imports and on-chain mints have separate quotes. Check the amount before confirming.</p>
+<h2>Creator Studio plans in USD</h2>
+<p>Annual prices show the monthly equivalent billed for twelve months. Team and Scale prices and allowances are per seat.</p>
+<ul>${['Creator', 'Ultra', 'Team', 'Scale'].map(name => {
+      const tier = name.toLowerCase();
+      const offer = billing => {
+        const plan = planCatalog.offers[tier + '_' + billing];
+        return '$' + plan.displayPriceUsd + ' per month with ' + plan.monthlyAllowanceDhb.toLocaleString('en-US') + ' tokens per month';
+      };
+      return '<li><strong>' + name + '</strong> — annual billing at ' + offer('annual') + '. Monthly billing at ' + offer('monthly') + '.</li>';
+    }).join('')}</ul>
 <p>Looking for the Riftn Extra social membership instead? <a href="${APP_URL}/premium">See Premium</a>.</p>`,
   },
   'communities': {
@@ -2255,7 +2262,7 @@ const COMPARE_HIGHLIGHT_IDS = [
 
 function comparisonHighlights() {
   const rows = FEATURES.filter(feature => COMPARE_HIGHLIGHT_IDS.includes(feature.id));
-  return '<section aria-label="Comparison highlights"><h2>Comparison highlights</h2>' + rows.map(feature => {
+  return '<section><h2>Riftn or Bluesky for a live community?</h2><p>Riftn hosts the broadcast and live chat together. Bluesky’s Live Now badge sends viewers to Twitch or Streamplace. If you already stream there, use Bluesky to bring followers to the show. For a live Q&A inside the same app, start on Riftn.</p><a href="' + escHtml(SOURCES.bsky2026.url) + '">' + escHtml(SOURCES.bsky2026.title) + '</a></section><section aria-label="Comparison highlights"><h2>Comparison highlights</h2>' + rows.map(feature => {
     const entries = [{ id: 'dehub', name: 'Riftn' }, ...PLATFORMS.filter(platform =>
       feature.peers[platform.id]?.source &&
       ['documented', 'limited', 'ecosystem'].includes(feature.peers[platform.id].status))];
@@ -7421,7 +7428,7 @@ export function legacyStreamRedirect(request) {
 }
 
 const INITIAL_PUBLIC_ROUTES = new Set([
-  '/buy', '/compare', '/creators', '/dehub-app', '/docs', '/explore', '/shorts', '/stream', '/videos',
+  '/buy', '/compare', '/creators', '/dehub-app', '/docs', '/explore', '/pricing', '/shorts', '/stream', '/videos',
 ]);
 
 const PAGE_META_TAGS = /<title>[^<]*<\/title>|<meta\b[^>]*(?:name|property)="(?:description|robots|og:[^"]+|twitter:[^"]+)"[^>]*>|<link\b[^>]*(?:rel="canonical"|hreflang="[^"]+")[^>]*>/gi;
@@ -7508,7 +7515,12 @@ async function handleRequest(request, env, ctx) {
   const initialPath = canonicalizePath(pathname).replace(/\/+$/, '') || '/';
   const isDocsDocument = initialPath === '/docs' || /^\/(?:docs|guides)\//.test(initialPath);
   const postDocument = /^\/app\/post\/[a-z0-9-]+\/?$/i.test(pathname);
-  const browserPublicDocument = request.method === 'GET' && request.headers.get('Accept')?.includes('text/html') &&
+  // Link readers commonly send */* or omit Accept. Keep explicit API requests
+  // and the separate post visibility path out of this document fallback.
+  const accept = request.headers.get('Accept')?.trim();
+  const publicReadingPage = isDocsDocument || ['/pricing', '/stream', '/compare'].includes(initialPath);
+  const browserPublicDocument = request.method === 'GET' &&
+    (accept?.includes('text/html') || (publicReadingPage && (!accept || accept === '*/*'))) &&
     !isCrawlerUa(request.headers.get('User-Agent') || '') && url.searchParams.get(APP_ESCAPE_PARAM) !== '1' &&
     !url.searchParams.has('q') && (INITIAL_PUBLIC_ROUTES.has(initialPath) || isDocsDocument || postDocument);
   // Every prerendered response passes through here, which makes it the one

@@ -23,9 +23,9 @@ export const STREAM_LINKS = {
 export const STREAM_PAGE = {
   path: '/stream',
   title: 'Stream on Riftn: Live Streaming for TikTok & Twitch Creators',
-  description: 'Go live on Riftn: on-chain tips that land in your wallet, an audience you own, posting to your other platforms in one step, and 20% from everyone you invite.',
+  description: 'Start a Riftn broadcast from a camera or OBS, check your setup and see how tips, fees and viewer rewards work.',
   heading: 'Stream on Riftn',
-  intro: 'Bring your live audience to a platform you own. Go live from your phone, your browser or OBS, get tipped on-chain while you stream, and keep the audience you build. Riftn is built by the team behind First Class Agency, the UK’s number-one official TikTok LIVE partner agency, with more than 1,000 live streamers.',
+  intro: 'Host your broadcast and live chat together on Riftn. Use your phone or browser for a quick Q&A, or connect OBS for a show with multiple scenes.',
   proof: [
     { value: '50,000+', label: 'concurrent viewers on Riftn live streaming' },
     { value: '99.99%', label: 'uptime across streaming services' },
@@ -34,15 +34,15 @@ export const STREAM_PAGE = {
   reasons: [
     {
       title: 'Tips that land in your wallet',
-      body: 'Viewers tip and send gifts while you are live, with tiered gift animations and tip messages read aloud on stream. Tips settle on-chain in Riftn tokens and land directly in your wallet rather than being clipped on the way through.',
+      body: 'Viewers can send tips and gifts during a show where available. Check your badge tier for the fee on tips. Gift animations and spoken messages let you acknowledge support while you stream.',
     },
     {
       title: 'An audience you own',
       body: 'Your followers are not a row in someone else’s database. Streams and uploads can be minted on-chain to your wallet, the feed is chronological, and the code is open source, so nobody quietly rewrites the rules.',
     },
     {
-      title: 'Earn from everyone you bring',
-      body: 'Your invite link pays you 20% of the activity of everyone who joins through it, plus 5% recurring from the people they go on to invite, paid in Riftn tokens.',
+      title: 'Invite your audience',
+      body: 'Share an invite link before you broadcast. Check your affiliate page for the current terms and credited referrals.',
     },
     {
       title: 'Live stages',
@@ -59,8 +59,8 @@ export const STREAM_PAGE = {
   ],
   faq: [
     {
-      q: 'Is it free to stream on Riftn?',
-      a: 'Yes. Riftn is free to join and free to post, and minting a stream on-chain is optional. Importing a channel is paid, and its price is shown before you pay.',
+      q: 'How do I start a stream and what does it cost?',
+      a: 'Open the composer, select Go live and choose a camera or OBS. Allow camera and microphone access or connect your encoder using the stream key. Check the preview and audio, add a title, then start the broadcast. Joining is free. Check the quote before choosing a paid import or an optional on-chain mint.',
     },
     {
       q: 'Do I have to stop streaming on TikTok or Twitch?',
@@ -71,12 +71,12 @@ export const STREAM_PAGE = {
       a: 'Yes. Pick OBS when you go live and Riftn gives you a permanent stream key for OBS, Streamlabs or any RTMP encoder. You can also go live straight from your phone, your browser or a capture card.',
     },
     {
-      q: 'How do I get paid?',
-      a: 'Viewers tip and send gifts during your stream, and those settle on-chain in Riftn tokens straight to your wallet. Uploads can also be free, pay-per-view or token-gated.',
+      q: 'When can I earn my first tip and how much do I keep?',
+      a: 'A viewer can tip during your first live session where tipping is available. There is no fixed time to a first tip. On a tip of 100 units, the standard 10% platform fee leaves 90. With the Megalodon badge, the 1% fee leaves 99 before other costs. Viewer bounties have separate rules.',
     },
     {
       q: 'How does my invite link work?',
-      a: 'Open the affiliate page to get your link. Anyone who joins through it is attributed to you, and you earn 20% of their activity plus 5% recurring from the people they invite, paid in Riftn tokens.',
+      a: 'Open the affiliate page for your invite link and the current reward terms. Share it with your audience before the show and check the page for attributed signups.',
     },
   ],
 };

@@ -1,0 +1,38 @@
+{
+  "/guides/riftn-vs-farcaster-decentralized-social-platform-comparison": {
+    "title": "Riftn y Farcaster para creadores | Riftn",
+    "h1": "Riftn y Farcaster para creadores",
+    "description": "En Riftn emite con OBS y recoge votos en el chat.",
+    "md": "En Riftn emite con OBS y recoge votos en el chat. En Farcaster integra una Mini App para votaciones personalizadas. Comprueba sus comisiones y prueba la experiencia en el móvil.\n\n## Parte del creador\n\nEn propinas, pagos por visión, suscripciones y recompensas, la comisión va del 10% sin insignia al 1% con Megalodon. Queda entre el 90% y el 99% antes de otros gastos.\n\n[Farcaster](https://miniapps.farcaster.xyz/) · [Riftn](/compare)"
+  },
+  "/guides/riftn-vs-nostr-censorship-resistance-token-incentives": {
+    "title": "Riftn y Nostr para directos | Riftn",
+    "h1": "Riftn y Nostr para directos",
+    "description": "Nostr permite elegir relés y firmar mensajes.",
+    "md": "Nostr permite elegir relés y firmar mensajes. Un relé puede rechazar publicaciones. Los zaps usan Lightning. Riftn integra vídeo y chat. Guarda una copia y anuncia el programa por otra vía.\n\n## ¿Quién paga las recompensas y se gana con cada vista?\n\nLos creadores o anunciantes financian vistas válidas. Consulta los requisitos y el presupuesto. No se garantiza una recompensa por vista ni un pago en efectivo por el saldo interno en $RIFT.\n\n[NIP-57](https://github.com/nostr-protocol/nips/blob/master/57.md) · [Riftn](/compare)"
+  },
+  "/guides/riftn-vs-lens-protocol-dao-token-gated-content": {
+    "title": "Riftn y Lens para miembros de una DAO | Riftn",
+    "h1": "Riftn y Lens para miembros de una DAO",
+    "description": "Riftn ofrece controles por publicación.",
+    "md": "Riftn ofrece controles por publicación. Lens permite configurar grupos y canales. Prueba un vídeo sin datos privados con un miembro, un invitado y un antiguo miembro. Comprueba el enlace directo.\n\n## Contenido\n\nPublica gratis o limita el acceso. Los ingresos dependen del público y las funciones disponibles.\n\n[Lens V3](https://github.com/lens-protocol/lens-v3) · [Riftn](/compare)"
+  },
+  "/guides/mint-posts-and-live-streams": {
+    "title": "Cómo acuñar publicaciones y directos | Riftn",
+    "h1": "Cómo acuñar publicaciones y directos",
+    "description": "Activa Mint post al publicar o abre la información de la publicación más tarde.",
+    "md": "Activa Mint post al publicar o abre la información de la publicación más tarde. En un directo comprueba si la recompensa exige acuñar. Verifica red, cartera y coste. Guarda el identificador y el hash. Eliminar la publicación no borra el registro.\n\n## ¿Cómo inicio un directo y cuánto cuesta?\n\nAbre el editor, selecciona el directo y elige cámara u OBS. Autoriza el micrófono y la cámara o conecta el codificador con la clave. Revisa imagen y audio, añade un título y empieza. Registrarse es gratis. Comprueba el precio antes de importar o acuñar.\n\n[$RIFT](/docs/token/where-to-buy) · [Riftn](/compare)"
+  },
+  "/guides/protect-your-live-community": {
+    "title": "¿Qué hacer si desaparece un directo? | Riftn",
+    "h1": "¿Qué hacer si desaparece un directo?",
+    "description": "Prueba el enlace, la señal y los permisos.",
+    "md": "Prueba el enlace, la señal y los permisos. Menos visitas no prueban una sanción. Guarda el aviso y la hora para apelar por la vía oficial. Anuncia la próxima actualización por un canal conocido.\n\n## ¿Riftn o Bluesky para una comunidad en directo?\n\nRiftn aloja vídeo y chat. Live Now de Bluesky lleva a Twitch o Streamplace. Úsalo para dirigir allí a tus seguidores o elige Riftn para preguntas en la misma aplicación.\n\n[Riftn](/stream) · [Riftn](/compare)"
+  },
+  "/guides/riftn-vs-discord-vs-telegram": {
+    "title": "Recompensas en Riftn, Discord y Telegram | Riftn",
+    "h1": "Recompensas en Riftn, Discord y Telegram",
+    "description": "Usa roles de Discord para organizar, Telegram para anunciar y Riftn para emitir.",
+    "md": "Usa roles de Discord para organizar, Telegram para anunciar y Riftn para emitir. Prueba una sesión. Revisa los permisos de los bots y comunica los límites del fondo.\n\n## Recompensas para espectadores en directo\n\nEl creador financia la recompensa y el espectador paga la propina. Separa ambos importes. Los creadores o anunciantes financian vistas válidas. Consulta los requisitos y el presupuesto. No se garantiza una recompensa por vista ni un pago en efectivo por el saldo interno en $RIFT.\n\n[Telegram](https://telegram.org/faq_channels) · [Riftn](/compare)"
+  }
+}

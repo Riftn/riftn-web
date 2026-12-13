@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { guideTable } from '@/lib/guide-table';
 import React from 'react';
 import { createSanitizedHtml, processLineForHtml } from './contentUtils';
 
@@ -25,6 +26,25 @@ export const BlockRenderer: React.FC<BlockRendererProps> = ({ block, index }) =>
 
   const lines = block.split('\n');
   const firstLine = lines[0].trim();
+
+  const table = guideTable(lines);
+  if (table) {
+    return (
+      <div className="my-6 overflow-x-auto rounded-xl border border-border" tabIndex={0}>
+        <table className="m-0 w-full text-left text-sm">
+          <thead className="bg-muted"><tr>{table.head.map((cell, i) => (
+            <th key={i} scope="col" className="p-3 font-semibold">{cell}</th>
+          ))}</tr></thead>
+          <tbody>{table.body.map((row, i) => (
+            <tr key={i} className="border-t border-border align-top">
+              <th scope="row" className="p-3 font-medium">{row[0]}</th>
+              {row.slice(1).map((cell, j) => <td key={j} className="p-3">{cell}</td>)}
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+    );
+  }
 
   // Headers
   //

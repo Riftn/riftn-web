@@ -11,6 +11,16 @@ export const bestWatchToEarnPlatformsPost: BlogPostType = {
 
 We have kept this fair. Where a competitor has a strong feature, we say so; where Riftn has a limitation, we say that too. The aim is a guide you can act on, not a leaderboard with our name rubber-stamped at the top.
 
+## Watch-to-earn for live broadcasters
+
+A broadcaster funding a bounty is setting a budget for viewers. A viewer tipping the broadcaster is supporting the show. Keep the two amounts separate when calculating the cost of an event.
+
+1. Open **Go live** and check which reward options are available. Review any required mint and its quote before publishing.
+2. Tell viewers which activity qualifies, what the pool covers and when it ends. Do not promise that every viewer will earn.
+3. After the stream, compare reward spend with repeat attendance. Count tips separately and account for the fee on each tip.
+
+[Check the streaming setup](/stream) and [prepare a recovery plan](/guides/protect-your-live-community) before announcing the event.
+
 ## How we assessed the best watch-to-earn platforms
 
 Anyone can publish a list. What separates a useful ranking of watch2earn platforms from affiliate filler is the criteria, so here is exactly what we scored each platform against.
@@ -127,7 +137,7 @@ Generally, crypto you receive as a reward can be subject to UK tax, and disposin
   bannerImageAlt: 'Illustration ranking the best watch-to-earn platforms of 2026 with Riftn, Theta, XCAD and others',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-05-31T09:45:00.000Z',
-  updatedAt: '2026-05-31T09:45:00.000Z',
+  updatedAt: '2026-12-12T19:20:00.000Z',
   tags: ['watch-to-earn', 'best watch to earn platforms 2026', 'watch2earn', 'crypto', 'Riftn', 'web3', 'get paid to watch videos'],
   readingTime: 12,
   featured: false,

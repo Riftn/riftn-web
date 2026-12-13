@@ -937,22 +937,22 @@
   "streamPage": {
     "eyebrow": "//PARA_STREAMERS",
     "faq": {
-      "a1": "Sí. Unirte a Riftn y publicar es gratis, y acuñar una transmisión en cadena es opcional. Importar un canal es de pago, y verás el precio antes de pagar.",
+      "a1": "Abre el editor, selecciona el directo y elige cámara u OBS. Autoriza el micrófono y la cámara o conecta el codificador con la clave. Revisa imagen y audio, añade un título y empieza. Registrarse es gratis. Comprueba el precio antes de importar o acuñar.",
       "a2": "No. Sigue transmitiendo donde está hoy tu audiencia y crece en Riftn al mismo tiempo. Publica en todas tus redes a la vez desde el editor de Riftn para que cada plataforma que ya usas lleve de vuelta a la audiencia que es tuya.",
       "a3": "Sí. Elige OBS al empezar tu transmisión en vivo y Riftn te dará una clave de transmisión permanente para OBS, Streamlabs o cualquier codificador RTMP. También puedes transmitir en vivo directamente desde tu teléfono, tu navegador o una capturadora.",
-      "a4": "Los espectadores te dan propinas y te envían regalos durante tu transmisión, y se liquidan en cadena en tokens Riftn directamente en tu billetera. Tus videos también pueden ser gratuitos, de pago por visión o exclusivos para poseedores de tokens.",
-      "a5": "Abre la página de afiliados para obtener tu enlace. Todas las personas que se unan a través de él quedan atribuidas a ti, y ganas el 20 % de su actividad más un 5 % recurrente de las personas que ellas inviten, pagado en tokens Riftn.",
-      "q1": "¿Es gratis transmitir en Riftn?",
+      "a4": "Puedes recibir propinas desde el primer directo, sin plazo garantizado. De 100 unidades quedan 90 con el 10% de comisión o 99 con Megalodon al 1%, antes de otros gastos. Las recompensas tienen reglas propias.",
+      "a5": "Consulta tu enlace y las condiciones en la página de afiliación. Compártelo antes del directo y revisa las altas.",
+      "q1": "¿Cómo inicio un directo y cuánto cuesta?",
       "q2": "¿Tengo que dejar de transmitir en TikTok o Twitch?",
       "q3": "¿Puedo transmitir con OBS?",
-      "q4": "¿Cómo me pagan?",
+      "q4": "¿Cuándo puedo recibir la primera propina y cuánto conservo?",
       "q5": "¿Cómo funciona mi enlace de invitación?"
     },
     "faqTitle": "Preguntas frecuentes",
     "heading": "Transmite en Riftn",
     "howToStart": "Regístrate, abre el editor de publicaciones y toca Transmitir en vivo, desde tu cámara, OBS o una capturadora.",
     "importYoutube": "Importa tu canal de YouTube",
-    "intro": "Lleva a tu audiencia en vivo a una plataforma que es tuya. Transmite en vivo desde tu teléfono, tu navegador u OBS, recibe propinas en cadena mientras transmites y conserva la audiencia que construyes. Riftn es obra del equipo de First Class Agency, la agencia socia oficial de TikTok LIVE número uno del Reino Unido, con más de 1000 streamers en vivo.",
+    "intro": "Reúne directo y chat en Riftn. Usa el móvil o navegador para preguntas y OBS para varias escenas.",
     "inviteLink": "Obtén tu enlace de invitación",
     "moreGuides": "¿Vienes de TikTok? Lee <tiktok>la guía para creadores del Reino Unido que dejan TikTok</tiktok> y <live>Streaming en vivo con Web3: una alternativa descentralizada a Twitch</live>.",
     "proof": {
@@ -962,20 +962,20 @@
       "value3": "Menos de 200 ms"
     },
     "reasons": {
-      "body1": "Los espectadores te dan propinas y te envían regalos mientras estás en vivo, con animaciones de regalos por niveles y mensajes de propina leídos en voz alta durante la transmisión. Las propinas se liquidan en cadena en tokens Riftn y llegan directamente a tu billetera, sin recortes por el camino.",
+      "body1": "Los espectadores pueden enviar propinas y regalos donde estén disponibles. Consulta la comisión de tu insignia. Usa las animaciones y mensajes de voz para agradecer el apoyo.",
       "body2": "Tus seguidores no son una fila en la base de datos de otro. Tus transmisiones y videos se pueden acuñar en cadena directamente en tu billetera, el feed es cronológico y el código es abierto, así que nadie cambia las reglas a escondidas.",
-      "body3": "Tu enlace de invitación te paga el 20 % de la actividad de cada persona que se une con él, más un 5 % recurrente de las personas que esta invite después, en tokens Riftn.",
+      "body3": "Comparte el enlace antes del directo. Consulta las condiciones y altas en tu página de afiliación.",
       "body4": "Organiza salas de audio en vivo para preguntas, colaboraciones y visionados en grupo. Anuncia una con antelación con una tarjeta que tu audiencia pueda compartir y vuelve a escuchar las que se grabaron.",
       "body5": "Conecta tus otras cuentas una vez y publica en X, Instagram, YouTube, TikTok, Farcaster y ocho plataformas más desde el editor de Riftn. Sigue usando TikTok para que te descubran mientras construyes una audiencia propia.",
       "body6": "Importa un canal de YouTube completo, o un perfil de TikTok, Vimeo o SoundCloud, en un solo lote. El precio exacto se muestra en tokens Riftn antes de pagar.",
       "title1": "Propinas que llegan a tu billetera",
       "title2": "Una audiencia que es tuya",
-      "title3": "Gana con cada persona que traigas",
+      "title3": "Invita a tu audiencia",
       "title4": "Salas de audio en vivo",
       "title5": "Publica en todas partes a la vez",
       "title6": "Trae tu canal contigo"
     },
-    "seoDescription": "Transmite en vivo en Riftn: propinas en cadena que llegan a tu billetera, una audiencia que es tuya, publicación en tus otras plataformas en un solo paso y un 20 % de todas las personas que invites.",
+    "seoDescription": "Inicia un directo con cámara u OBS y consulta las comisiones, propinas y recompensas.",
     "seoTitle": "Transmite en Riftn: Streaming en vivo para creadores de TikTok y Twitch",
     "startStreaming": "Empezar a transmitir",
     "whyTitle": "Por qué transmitir en Riftn"
@@ -8346,6 +8346,7 @@
     }
   },
   "pricing": {
+    "socialAndStudio": "Crear una cuenta y publicar es gratis. Creator Studio es opcional. Consulta el precio de importar un canal o acuñar en cadena antes de confirmar.",
     "plansForEveryWorkflow": "Planes para cada forma de trabajar",
     "findTheRightFit": "De particulares a equipos de empresa, encuentra el plan que encaja",
     "monthly": "Mensual",
@@ -23520,6 +23521,8 @@
     "title": "Notas"
   },
   "comparison": {
+    "liveChoiceBody": "Riftn aloja vídeo y chat. Live Now de Bluesky lleva a Twitch o Streamplace. Úsalo para dirigir allí a tus seguidores o elige Riftn para preguntas en la misma aplicación.",
+    "liveChoiceTitle": "¿Riftn o Bluesky para una comunidad en directo?",
     "f": {
       "text": "Publicaciones de texto",
       "images": "Publicaciones de fotos e imágenes",

@@ -227,6 +227,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "author": {
       "name": "Mal Jan"
     },
+    "updatedAt": "2026-12-12T19:20:00.000Z",
     "publishedAt": "2026-09-03T09:00:00.000Z",
     "tags": [
       "Creator Economy",
@@ -510,7 +511,7 @@ export const blogPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-06-23T10:30:00.000Z",
-    "updatedAt": "2026-11-25T00:00:00.000Z",
+    "updatedAt": "2026-12-12T19:20:00.000Z",
     "tags": [
       "Riftn",
       "Explainer",
@@ -564,7 +565,7 @@ export const blogPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-05-31T09:45:00.000Z",
-    "updatedAt": "2026-05-31T09:45:00.000Z",
+    "updatedAt": "2026-12-12T19:20:00.000Z",
     "tags": [
       "watch-to-earn",
       "best watch to earn platforms 2026",
@@ -815,7 +816,7 @@ export const blogPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-03-06T14:50:00.000Z",
-    "updatedAt": "2026-09-15T10:00:00.000Z",
+    "updatedAt": "2026-12-12T19:20:00.000Z",
     "tags": [
       "decentralised social media",
       "web3 social media",
@@ -2989,6 +2990,138 @@ export const blogPostsMetadata: BlogPost[] = [
 // arrays at runtime in blogUtils.ts — metadata-only logic, no third copy here.
 export const newPostsMetadata: BlogPost[] = [
   {
+    "id": "riftn-vs-farcaster-decentralized-social-platform-comparison",
+    "slug": "riftn-vs-farcaster-decentralized-social-platform-comparison",
+    "title": "Riftn vs Farcaster for creators running a live show",
+    "excerpt": "Compare hosting a live show on Riftn with distributing an interactive Mini App on Farcaster. Follow a rehearsal from announcement to viewer feedback.",
+    "seoDescription": "Compare hosting a live show on Riftn with distributing an interactive Mini App on Farcaster. Follow a rehearsal from announcement to viewer feedback.",
+    "bannerImage": "/media/riftn-vs-farcaster-decentralized-social-platform-comparison-banner-r2.jpg",
+    "bannerImageAlt": "Riftn vs Farcaster for creators running a live show",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-12T19:15:00.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Farcaster",
+      "Creators",
+      "Live streaming"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "riftn-vs-nostr-censorship-resistance-token-incentives",
+    "slug": "riftn-vs-nostr-censorship-resistance-token-incentives",
+    "title": "Riftn vs Nostr for independent broadcasters",
+    "excerpt": "Compare Nostr relays and Lightning zaps with Riftn broadcasts, viewer bounties and tips. Test how followers can reconnect after a service goes offline.",
+    "seoDescription": "Compare Nostr relays and Lightning zaps with Riftn broadcasts, viewer bounties and tips. Test how followers can reconnect after a service goes offline.",
+    "bannerImage": "/media/riftn-vs-nostr-censorship-resistance-token-incentives-banner-r2.jpg",
+    "bannerImageAlt": "Riftn vs Nostr for independent broadcasters",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-12T19:14:00.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Nostr",
+      "Live streaming",
+      "Creator economy"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "riftn-vs-lens-protocol-dao-token-gated-content",
+    "slug": "riftn-vs-lens-protocol-dao-token-gated-content",
+    "title": "Riftn vs Lens Protocol for a members-only DAO",
+    "excerpt": "Decide whether to gate a single recording in Riftn or build group membership rules with Lens. Test access before posting private material.",
+    "seoDescription": "Decide whether to gate a single recording in Riftn or build group membership rules with Lens. Test access before posting private material.",
+    "bannerImage": "/media/riftn-vs-lens-protocol-dao-token-gated-content-banner-r2.jpg",
+    "bannerImageAlt": "Riftn vs Lens Protocol for a members-only DAO",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-12T19:13:00.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Lens Protocol",
+      "Communities",
+      "DAO"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "mint-posts-and-live-streams",
+    "slug": "mint-posts-and-live-streams",
+    "title": "How to mint a post or live stream on Riftn",
+    "excerpt": "Choose when to mint, review the network quote and verify the transaction for a post or live broadcast.",
+    "seoDescription": "Choose when to mint, review the network quote and verify the transaction for a post or live broadcast.",
+    "bannerImage": "/media/mint-posts-and-live-streams-banner-r2.jpg",
+    "bannerImageAlt": "How to mint a post or live stream on Riftn",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-12T19:12:00.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Minting",
+      "Live streaming",
+      "Creators"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "protect-your-live-community",
+    "slug": "protect-your-live-community",
+    "title": "When a live stream disappears, what should a creator check?",
+    "excerpt": "Tell a broadcast failure from an audience restriction, document an appeal and give viewers a reliable way back to your next show.",
+    "seoDescription": "Tell a broadcast failure from an audience restriction, document an appeal and give viewers a reliable way back to your next show.",
+    "bannerImage": "/media/protect-your-live-community-banner-r2.jpg",
+    "bannerImageAlt": "When a live stream disappears, what should a creator check?",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-12T19:11:00.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Live streaming",
+      "Moderation",
+      "Communities"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "riftn-vs-discord-vs-telegram",
+    "slug": "riftn-vs-discord-vs-telegram",
+    "title": "Riftn vs Discord vs Telegram for community rewards",
+    "excerpt": "Compare roles, channel announcements and funded viewer bounties before moving a community or promising rewards.",
+    "seoDescription": "Compare roles, channel announcements and funded viewer bounties before moving a community or promising rewards.",
+    "bannerImage": "/media/riftn-vs-discord-vs-telegram-banner-r2.jpg",
+    "bannerImageAlt": "Riftn vs Discord vs Telegram for community rewards",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-12T19:10:00.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Communities",
+      "Discord",
+      "Telegram"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
     "id": "blockchains-most-github-commits-december-2026",
     "slug": "blockchains-most-github-commits-december-2026",
     "title": "Blockchains With the Most GitHub Commits: December 2026",
@@ -3385,7 +3518,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-11-24T22:00:00.000Z",
-    "updatedAt": "2026-11-24T22:00:00.000Z",
+    "updatedAt": "2026-12-12T19:20:00.000Z",
     "tags": [
       "Bluesky",
       "Mastodon",
@@ -4431,35 +4564,26 @@ export const newPostsMetadata: BlogPost[] = [
 
 // getLatestPost() result — docs home hero.
 export const latestPostMetadata: BlogPost | undefined = {
-  "id": "blockchains-most-github-commits-december-2026",
-  "slug": "blockchains-most-github-commits-december-2026",
-  "title": "Blockchains With the Most GitHub Commits: December 2026",
-  "excerpt": "We ranked 67 blockchain projects by their GitHub commits from 10 September to 9 December 2026. Solana beats Arbitrum by a single commit, Ethereum's code lives in ten client teams, and Bitcoin still writes its code by hand.",
-  "content": "",
-  "bannerImage": "/media/blockchains-most-github-commits-december-2026-banner-r2.jpg",
-  "bannerImageAlt": "Most commits on chain: 67 blockchain projects ranked by GitHub commits from September to December 2026, by Riftn",
+  "id": "riftn-vs-farcaster-decentralized-social-platform-comparison",
+  "slug": "riftn-vs-farcaster-decentralized-social-platform-comparison",
+  "title": "Riftn vs Farcaster for creators running a live show",
+  "excerpt": "Compare hosting a live show on Riftn with distributing an interactive Mini App on Farcaster. Follow a rehearsal from announcement to viewer feedback.",
+  "seoDescription": "Compare hosting a live show on Riftn with distributing an interactive Mini App on Farcaster. Follow a rehearsal from announcement to viewer feedback.",
+  "bannerImage": "/media/riftn-vs-farcaster-decentralized-social-platform-comparison-banner-r2.jpg",
+  "bannerImageAlt": "Riftn vs Farcaster for creators running a live show",
   "author": {
     "name": "Mal Jan"
   },
-  "publishedAt": "2026-12-09T21:30:00.000Z",
-  "updatedAt": "2026-12-09T21:30:00.000Z",
+  "publishedAt": "2026-12-12T19:15:00.000Z",
+  "readingTime": 2,
   "tags": [
-    "blockchain",
-    "GitHub commits",
-    "crypto developers",
-    "leaderboard",
-    "Solana",
-    "Ethereum",
-    "Bitcoin",
-    "Arbitrum",
-    "AI",
-    "Riftn"
+    "Farcaster",
+    "Creators",
+    "Live streaming"
   ],
-  "readingTime": 9,
-  "featured": false,
   "status": "published",
-  "seoTitle": "Blockchains With the Most GitHub Commits, December 2026 | Riftn",
-  "seoDescription": "67 blockchain projects ranked by GitHub commits from 10 September to 9 December 2026. Solana leads Arbitrum by one commit. Full list, Ethereum's clients, AI use."
+  "featured": false,
+  "content": ""
 };
 
 export const excludedTitles: string[] = [

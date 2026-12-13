@@ -5,7 +5,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-for (const file of ['seo-i18n.json', 'sitemap-static.xml']) {
+for (const file of ['seo-i18n.json', 'sitemap-static.xml', 'blog-manifest.json', 'rss.xml']) {
   copyFileSync(resolve(root, 'public', file), resolve(root, 'dist', file));
 }
 // Publish the matching pointer and bounded locale generations together, even
@@ -14,6 +14,10 @@ const localeOutput = resolve(root, 'dist/locale-pages');
 if (dirname(localeOutput) !== resolve(root, 'dist')) throw new Error('Invalid locale output path');
 rmSync(localeOutput, { recursive: true, force: true });
 cpSync(resolve(root, 'public/locale-pages'), localeOutput, { recursive: true });
+
+// Keep article bodies in step with the generated index, even when the
+// public directory was copied before the guide generator ran.
+cpSync(resolve(root, 'public/blog-content'), resolve(root, 'dist/blog-content'), { recursive: true });
 
 // llms-full.txt: llms.txt plus the full text of the FAQ and every guide it
 // links, so answer engines can read Riftn's own words in one request. Built

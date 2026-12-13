@@ -937,22 +937,22 @@
   "streamPage": {
     "eyebrow": "//POUR_LES_STREAMERS",
     "faq": {
-      "a1": "Oui. L'inscription et la publication sur Riftn sont gratuites, et minter un live on-chain est facultatif. L'importation d'une chaîne est payante, et son prix vous est indiqué avant le paiement.",
+      "a1": "Ouvrez l’éditeur, choisissez le direct puis la caméra ou OBS. Autorisez le micro et la caméra ou connectez l’encodeur avec la clé. Vérifiez son et image, ajoutez un titre et démarrez. L’inscription est gratuite. Vérifiez le devis pour un import ou une inscription sur la blockchain.",
       "a2": "Non. Continuez à streamer là où se trouve votre public aujourd'hui et développez votre présence sur Riftn en parallèle. Publiez sur toutes vos plateformes depuis l'éditeur Riftn pour que chacune renvoie vers le public qui vous appartient.",
       "a3": "Oui. Choisissez OBS au moment de passer en direct et Riftn vous fournit une clé de stream permanente pour OBS, Streamlabs ou tout encodeur RTMP. Vous pouvez aussi passer en direct depuis votre téléphone, votre navigateur ou une carte d'acquisition.",
-      "a4": "Les spectateurs vous envoient des pourboires et des cadeaux pendant votre live, réglés on-chain en jetons Riftn directement dans votre portefeuille. Vos vidéos mises en ligne peuvent aussi être gratuites, payantes à l'unité ou réservées aux détenteurs de jetons.",
-      "a5": "Ouvrez la page d'affiliation pour obtenir votre lien. Toute personne qui s'inscrit via ce lien vous est attribuée, et vous gagnez 20 % de son activité, plus 5 % récurrents sur les personnes qu'elle invite, versés en jetons Riftn.",
-      "q1": "Le streaming sur Riftn est-il gratuit ?",
+      "a4": "Un premier pourboire est possible dès le premier direct, sans délai garanti. Sur 100 unités, il reste 90 après 10% de frais ou 99 avec Megalodon à 1%, avant les autres frais. Les primes ont leurs propres règles.",
+      "a5": "Obtenez votre lien et les conditions sur la page d’affiliation. Partagez-le avant le direct et vérifiez les inscriptions.",
+      "q1": "Comment lancer un direct et combien coûte-t-il ?",
       "q2": "Dois-je arrêter de streamer sur TikTok ou Twitch ?",
       "q3": "Puis-je diffuser avec OBS ?",
-      "q4": "Comment suis-je payé ?",
+      "q4": "Quand puis-je recevoir mon premier pourboire et quelle part me revient ?",
       "q5": "Comment fonctionne mon lien d'invitation ?"
     },
     "faqTitle": "Foire aux questions",
     "heading": "Streamez sur Riftn",
     "howToStart": "Inscrivez-vous, ouvrez l'éditeur de publication et appuyez sur Passer en direct — depuis votre caméra, OBS ou une carte d'acquisition.",
     "importYoutube": "Importez votre chaîne YouTube",
-    "intro": "Amenez votre public en direct sur une plateforme qui vous appartient. Passez en direct depuis votre téléphone, votre navigateur ou OBS, recevez des pourboires on-chain pendant votre live et gardez l'audience que vous construisez. Riftn est développé par l'équipe de First Class Agency, l'agence partenaire officielle TikTok LIVE numéro un au Royaume-Uni, qui compte plus de 1 000 streamers en direct.",
+    "intro": "Réunissez vidéo et chat sur Riftn. Utilisez votre téléphone ou navigateur pour les questions et OBS pour plusieurs scènes.",
     "inviteLink": "Obtenez votre lien d'invitation",
     "moreGuides": "Vous venez de TikTok ? Lisez <tiktok>le guide des créateurs britanniques pour quitter TikTok</tiktok> et <live>Le streaming en direct Web3 : une alternative décentralisée à Twitch</live>.",
     "proof": {
@@ -962,20 +962,20 @@
       "value3": "Moins de 200 ms"
     },
     "reasons": {
-      "body1": "Les spectateurs vous envoient des pourboires et des cadeaux pendant votre live, avec des animations de cadeaux à plusieurs niveaux et des messages de pourboire lus à voix haute en direct. Les pourboires sont réglés on-chain en jetons Riftn et arrivent directement dans votre portefeuille, sans être ponctionnés au passage.",
+      "body1": "Les spectateurs peuvent envoyer des cadeaux et des pourboires si disponibles. Consultez votre badge pour les frais. Les animations et messages vocaux permettent de les remercier en direct.",
       "body2": "Vos abonnés ne sont pas une ligne dans la base de données de quelqu'un d'autre. Vos lives et vos vidéos peuvent être mintés on-chain dans votre portefeuille, le fil est chronologique et le code est open source : personne ne réécrit les règles en douce.",
-      "body3": "Votre lien d'invitation vous verse 20 % de l'activité de chaque personne qui s'inscrit grâce à lui, plus 5 % récurrents sur les personnes qu'elle invite ensuite, en jetons Riftn.",
+      "body3": "Partagez le lien avant le direct. Consultez la page d’affiliation pour les conditions et les inscriptions attribuées.",
       "body4": "Organisez des salons audio en direct pour des questions, des collabs et des soirées de visionnage. Annoncez-en un à l'avance avec une carte que votre public peut partager, et réécoutez ceux qui ont été enregistrés.",
       "body5": "Connectez vos autres comptes une seule fois et publiez sur X, Instagram, YouTube, TikTok, Farcaster et huit autres plateformes depuis l'éditeur Riftn. Gardez TikTok pour vous faire découvrir pendant que vous construisez une audience qui vous appartient.",
       "body6": "Importez une chaîne YouTube entière, ou un profil TikTok, Vimeo ou SoundCloud, en un seul lot. Le prix exact est indiqué en jetons Riftn avant que vous ne payiez.",
       "title1": "Des pourboires versés dans votre portefeuille",
       "title2": "Un public qui vous appartient",
-      "title3": "Gagnez grâce à tous ceux que vous amenez",
+      "title3": "Invitez votre public",
       "title4": "Salons audio en direct",
       "title5": "Publiez partout en même temps",
       "title6": "Emportez votre chaîne avec vous"
     },
-    "seoDescription": "Passez en direct sur Riftn : des pourboires on-chain versés dans votre portefeuille, un public qui vous appartient, la publication sur vos autres plateformes en une seule étape et 20 % sur toutes les personnes que vous invitez.",
+    "seoDescription": "Lancez un direct avec une caméra ou OBS et découvrez les frais, pourboires et récompenses.",
     "seoTitle": "Streamez sur Riftn: Le live streaming pour les créateurs TikTok et Twitch",
     "startStreaming": "Commencer à streamer",
     "whyTitle": "Pourquoi streamer sur Riftn"
@@ -8350,6 +8350,7 @@
     }
   },
   "pricing": {
+    "socialAndStudio": "Créer un compte et publier un message ordinaire est gratuit. Les offres Creator Studio sont facultatives. Vérifiez le devis avant tout import ou inscription sur la blockchain.",
     "plansForEveryWorkflow": "Plans pour chaque flux de travail",
     "findTheRightFit": "Des individus aux équipes d'entreprise, trouvez la solution qui vous convient",
     "monthly": "Mensuel",
@@ -23524,6 +23525,8 @@
     "title": "Notes"
   },
   "comparison": {
+    "liveChoiceBody": "Riftn héberge le direct et le chat. Le badge Live Now de Bluesky redirige vers Twitch ou Streamplace. Utilisez-le pour y retrouver votre public ou choisissez Riftn pour les questions en direct dans la même application.",
+    "liveChoiceTitle": "Riftn ou Bluesky pour une communauté en direct ?",
     "f": {
       "text": "Publications textuelles",
       "images": "Publications photos et images",

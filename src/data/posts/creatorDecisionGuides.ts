@@ -1,0 +1,236 @@
+import type { BlogPost } from '@/types/blog';
+
+export const creatorDecisionGuides: BlogPost[] = [
+  {
+    id: "riftn-vs-farcaster-decentralized-social-platform-comparison",
+    slug: "riftn-vs-farcaster-decentralized-social-platform-comparison",
+    title: "Riftn vs Farcaster for creators running a live show",
+    excerpt: "Compare hosting a live show on Riftn with distributing an interactive Mini App on Farcaster. Follow a rehearsal from announcement to viewer feedback.",
+    seoDescription: "Compare hosting a live show on Riftn with distributing an interactive Mini App on Farcaster. Follow a rehearsal from announcement to viewer feedback.",
+    bannerImage: "/media/riftn-vs-farcaster-decentralized-social-platform-comparison-banner-r2.jpg",
+    bannerImageAlt: "Riftn vs Farcaster for creators running a live show",
+    author: {"name": "Riftn Team"},
+    publishedAt: "2026-12-12T19:15:00.000Z",
+    readingTime: 2,
+    tags: ["Farcaster", "Creators", "Live streaming"],
+    status: "published",
+    featured: false,
+    content: `
+Choose **Riftn** to run a broadcast with video, chat and tips in one place. Choose **Farcaster** if the main event is an interactive experience people can open from a cast, such as a prediction game or a voting tool. You can use both. Riftn publishes this comparison.
+
+## A practical test for a weekly show
+
+Imagine a music producer asking listeners to choose the next track. The most important difference is how much work stands between seeing the announcement and taking part.
+
+| Job | Riftn | Farcaster |
+| --- | --- | --- |
+| Announce a show | Publish a post for followers | Share a cast with an embedded Mini App |
+| Run the session | Go live from a camera or OBS and read chat | Pick a compatible app or build the experience with the SDK |
+| Ask for support | Enable available tipping features | Check which wallet and payment flow the chosen app supports |
+| Bring people back | Post the next date to followers | A saved Mini App can request notification permission |
+
+Farcaster’s [Mini Apps documentation](https://miniapps.farcaster.xyz/) describes how developers distribute and re-engage users. A feature in one Mini App tells you little about the fees or moderation policies of another. Check the product your audience will open.
+
+## Compare the same payment
+
+With a standard Riftn tip of 100 units the platform fee is 10 units. At the Megalodon tier the fee is one unit. These figures cover the platform fee on a tip. They say nothing about how often viewers will tip. For a Farcaster app, ask the operator for an example receipt showing what the recipient keeps after app and network charges.
+
+## Rehearse before announcing a move
+
+Have a listener open the announcement on their phone, join the session, vote and find the next date. Count how often they have to switch apps or sign in. If chat handles the vote, [host the show on Riftn](/stream). If votes need custom logic and a persistent scoreboard, prototype that part in a Mini App first.
+
+See [how public interactions affect privacy](/guides/bluesky-vs-mastodon-vs-farcaster-vs-riftn-privacy) before asking anyone to link a wallet.
+`,
+  },
+  {
+    id: "riftn-vs-nostr-censorship-resistance-token-incentives",
+    slug: "riftn-vs-nostr-censorship-resistance-token-incentives",
+    title: "Riftn vs Nostr for independent broadcasters",
+    excerpt: "Compare Nostr relays and Lightning zaps with Riftn broadcasts, viewer bounties and tips. Test how followers can reconnect after a service goes offline.",
+    seoDescription: "Compare Nostr relays and Lightning zaps with Riftn broadcasts, viewer bounties and tips. Test how followers can reconnect after a service goes offline.",
+    bannerImage: "/media/riftn-vs-nostr-censorship-resistance-token-incentives-banner-r2.jpg",
+    bannerImageAlt: "Riftn vs Nostr for independent broadcasters",
+    author: {"name": "Riftn Team"},
+    publishedAt: "2026-12-12T19:14:00.000Z",
+    readingTime: 2,
+    tags: ["Nostr", "Live streaming", "Creator economy"],
+    status: "published",
+    featured: false,
+    content: `
+**Choose Nostr for direct control over signing keys and relay selection. Choose Riftn for a hosted broadcast with live chat and viewer rewards.** The difference becomes clear when a service goes down. Riftn publishes this guide.
+
+## What happens to the next show?
+
+On Nostr a client signs events and sends them to relays. Readers need a way to find those events. A relay can reject a post or stop carrying older material. Publishing through several relays can help, but another client still needs to know where to look. See the [Nostr event and relay specification](https://github.com/nostr-protocol/nips/blob/master/01.md).
+
+On Riftn, publish the date to your followers and [start a live session](/stream) in the app. You can mint an eligible post to record it on-chain. That transaction alone cannot keep a video online or make a post appear in every feed. Keep a copy of your recordings and an independent schedule.
+
+## Three different ways value moves
+
+| Mechanism | Who funds it | What to check |
+| --- | --- | --- |
+| Nostr zap | A supporter using Lightning | Client support, recipient configuration and wallet fees |
+| Riftn tip | A viewer supporting a host | Availability and the host’s badge fee, from 10% down to 1% |
+| Riftn watch bounty | A creator or advertiser | Eligibility and remaining budget for viewers |
+
+[NIP-57](https://github.com/nostr-protocol/nips/blob/master/57.md) documents zaps and receipts. A public receipt can reveal a connection between accounts. Review visibility before involving viewers. Riftn’s in-app $RIFT rewards carry no guaranteed cash value. Check [current token status](/docs/token/where-to-buy).
+
+## A continuity drill
+
+Publish a short schedule change without personal information. Ask one listener to find it from another Nostr client and another to find it in Riftn’s following feed. Then ask both how they would locate the show if their usual app stopped working. Give them a second route before the next broadcast. Never share a private signing key to help someone follow you.
+`,
+  },
+  {
+    id: "riftn-vs-lens-protocol-dao-token-gated-content",
+    slug: "riftn-vs-lens-protocol-dao-token-gated-content",
+    title: "Riftn vs Lens Protocol for a members-only DAO",
+    excerpt: "Decide whether to gate a single recording in Riftn or build group membership rules with Lens. Test access before posting private material.",
+    seoDescription: "Decide whether to gate a single recording in Riftn or build group membership rules with Lens. Test access before posting private material.",
+    bannerImage: "/media/riftn-vs-lens-protocol-dao-token-gated-content-banner-r2.jpg",
+    bannerImageAlt: "Riftn vs Lens Protocol for a members-only DAO",
+    author: {"name": "Riftn Team"},
+    publishedAt: "2026-12-12T19:13:00.000Z",
+    readingTime: 2,
+    tags: ["Lens Protocol", "Communities", "DAO"],
+    status: "published",
+    featured: false,
+    content: `
+A DAO selling access to a workshop and a DAO building its own membership app have different needs. **Use Riftn to publish an eligible gated recording. Evaluate Lens when your developers need to define how a group, feed and social graph fit together.** Riftn publishes this comparison.
+
+## Start with the access decision
+
+| Question | Riftn | Lens |
+| --- | --- | --- |
+| Who publishes? | A creator using the composer | An account using a Lens application |
+| Where are rules defined? | In the audience and access options offered for the post | In the chosen app and configured protocol primitives |
+| What can change the price? | Paid access, optional minting and the applicable platform fee | App charges, contract operations and any sponsorship arrangement |
+
+The [Lens V3 repository](https://github.com/lens-protocol/lens-v3) describes separate Group, Graph, Feed and Namespace primitives. Group membership is one part of the design. Your application still needs to enforce access to the media itself.
+
+## Test a workshop recording
+
+1. Write down who qualifies. A subscriber, a token holder and a person who voted last week can be three different people.
+2. Upload a harmless sample. Check the available access controls for that content type. If your exact membership rule is unavailable, pause the rollout.
+3. Open the link as a member, a nonmember and a signed-out visitor. Check previews, downloads and the direct media link separately.
+4. Revoke a test membership and repeat the checks. Specify what happens to previously downloaded copies.
+
+## Separate minting from access
+
+[Minting a post](/guides/mint-posts-and-live-streams) creates an on-chain record. A public transaction alone cannot restrict playback or convey copyright. For sensitive meetings, keep minutes and attendee details out of public metadata. If your DAO needs custom revocation rules, budget for building and testing them before choosing a protocol. For a recurring subscriber workshop, try the simpler built-in controls first.
+`,
+  },
+  {
+    id: "mint-posts-and-live-streams",
+    slug: "mint-posts-and-live-streams",
+    title: "How to mint a post or live stream on Riftn",
+    excerpt: "Choose when to mint, review the network quote and verify the transaction for a post or live broadcast.",
+    seoDescription: "Choose when to mint, review the network quote and verify the transaction for a post or live broadcast.",
+    bannerImage: "/media/mint-posts-and-live-streams-banner-r2.jpg",
+    bannerImageAlt: "How to mint a post or live stream on Riftn",
+    author: {"name": "Riftn Team"},
+    publishedAt: "2026-12-12T19:12:00.000Z",
+    readingTime: 2,
+    tags: ["Minting", "Live streaming", "Creators"],
+    status: "published",
+    featured: false,
+    content: `
+You can publish a regular post on Riftn without minting it. Mint when you want an on-chain record tied to your wallet. Start with a public sample you own. Removing a post from the feed later cannot erase its blockchain history.
+
+## Publish now or mint later
+
+1. Select **Post** on desktop or **+** on mobile. Write your post and attach the media.
+2. Check the audience and the wallet you plan to use. Leave **Mint post** off for a regular post, or switch it on to mint as you publish.
+3. Review the network, quoted amount and any gas information. If you are using an external wallet, check that it is connected to the intended chain before confirming.
+4. To mint an existing eligible post, open its information page and choose **Mint**. If you already submitted a transaction, check its status before trying again.
+
+## Mint a live broadcast
+
+Open **Go live** and choose your video source. Set the title, check the preview and review the mint switch with the other publishing options. Some watch bounty configurations require minting. If the switch is locked, check the bounty settings before continuing. A standard broadcast and a funded viewer reward have different costs.
+
+## What does it cost?
+
+Riftn requests a quote for the selected network. A sponsored transaction can have a different out-of-pocket cost from an external wallet transaction. Read the displayed total, including whether it covers gas. If you change networks, check the new quote. A bounty budget is an additional commitment.
+
+## Verify the result
+
+Open the post information and look for the token ID and transaction hash. Check the transaction on the corresponding network explorer against your wallet. Publication in the feed alone does not establish that the mint succeeded. Save the original recording separately. A token record cannot replace a media backup.
+
+[Review streaming setup](/stream) or [check current token information](/docs/token/where-to-buy).
+`,
+  },
+  {
+    id: "protect-your-live-community",
+    slug: "protect-your-live-community",
+    title: "When a live stream disappears, what should a creator check?",
+    excerpt: "Tell a broadcast failure from an audience restriction, document an appeal and give viewers a reliable way back to your next show.",
+    seoDescription: "Tell a broadcast failure from an audience restriction, document an appeal and give viewers a reliable way back to your next show.",
+    bannerImage: "/media/protect-your-live-community-banner-r2.jpg",
+    bannerImageAlt: "When a live stream disappears, what should a creator check?",
+    author: {"name": "Riftn Team"},
+    publishedAt: "2026-12-12T19:11:00.000Z",
+    readingTime: 2,
+    tags: ["Live streaming", "Moderation", "Communities"],
+    status: "published",
+    featured: false,
+    content: `
+A drop in viewers alone cannot tell you whether a platform limited distribution. Start with one question. **Can an eligible viewer open the direct link and play the stream?** Save the link and the time before changing anything.
+
+## Work through the symptoms
+
+| What you see | First check | Useful evidence |
+| --- | --- | --- |
+| Preview works but nobody can play the show | Confirm the encoder is sending and the broadcast has started | Stream status, start time and dropped frames |
+| Members can watch but guests cannot | Check audience, membership and age settings | Exact message seen by each viewer |
+| Direct playback works but the post is missing from a feed | Compare following, discovery and active filters | Feed selection and publication time |
+| A removal notice appears | Read the cited rule and appeal instructions | Notice ID and relevant timestamp |
+
+## If you receive a notice
+
+Keep a private copy of the notice and the recording. For music or footage you licensed, gather the permission and the section of the show it covers. Explain the specific decision you want reviewed through the platform’s appeal route. Remove personal details from screenshots before sharing. Respect any active restrictions while a review is open.
+
+## Plan the next broadcast
+
+Publish a schedule somewhere your audience can bookmark. Agree with a moderator on who posts updates if the encoder drops. A useful message gives the time, time zone and location of the next update, even when you cannot promise a restart.
+
+For a Riftn show, [check the camera or OBS setup](/stream) and ask a moderator to test the viewer link before announcing it. Keep your own recording where permitted. A chronological feed can help followers locate a new post, but it cannot guarantee reach or prevent moderation. [Compare ways to keep in touch](/guides/riftn-vs-discord-vs-telegram).
+`,
+  },
+  {
+    id: "riftn-vs-discord-vs-telegram",
+    slug: "riftn-vs-discord-vs-telegram",
+    title: "Riftn vs Discord vs Telegram for community rewards",
+    excerpt: "Compare roles, channel announcements and funded viewer bounties before moving a community or promising rewards.",
+    seoDescription: "Compare roles, channel announcements and funded viewer bounties before moving a community or promising rewards.",
+    bannerImage: "/media/riftn-vs-discord-vs-telegram-banner-r2.jpg",
+    bannerImageAlt: "Riftn vs Discord vs Telegram for community rewards",
+    author: {"name": "Riftn Team"},
+    publishedAt: "2026-12-12T19:10:00.000Z",
+    readingTime: 2,
+    tags: ["Communities", "Discord", "Telegram"],
+    status: "published",
+    featured: false,
+    content: `
+**Use Discord for role-based rooms, Telegram for channel announcements and Riftn for a live event with an eligible viewer bounty.** A group can keep its existing chat and test a single rewarded event first. Riftn publishes this guide.
+
+## Match the tool to the job
+
+| Job | Starting point | Check before inviting everyone |
+| --- | --- | --- |
+| Private planning room | Discord server roles | Which members inherit channel permissions? |
+| One announcement to many readers | Telegram channel | Who can publish and where do replies go? |
+| Live session with a reward pool | Riftn broadcast | Which views qualify and how much budget remains? |
+
+[Discord permissions](https://support.discord.com/hc/en-us/articles/206029707-Setting-Up-Permissions-FAQ) work at server and channel level. [Telegram channels](https://telegram.org/faq_channels) let admins broadcast updates. A third-party rewards bot brings its own permissions, custody and eligibility rules. Check those before connecting a wallet or giving a bot admin access.
+
+## Run one event before moving a community
+
+For a weekly workshop, leave planning in the existing private room. Send the announced time and a single viewing link to the channel. If you enable a Riftn bounty, publish its budget, qualifying activity and end conditions. Give members a way to attend without assuming a reward.
+
+A viewer bounty pays eligible participants from a funded pool. A tip moves value in the other direction, from viewer to host. Neither guarantees income. Check [the current status of $RIFT](/docs/token/where-to-buy) before describing what members can do with rewards.
+
+## Decide what to keep
+
+Count successful joins, repeat attendance and unresolved support questions. Ask a moderator how much time the extra service took. If members only needed a reminder, keep the channel. If the live discussion mattered, [plan another broadcast](/stream). For paid replays, [test membership controls](/guides/riftn-vs-lens-protocol-dao-token-gated-content) separately.
+`,
+  },
+];

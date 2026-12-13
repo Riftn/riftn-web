@@ -76,7 +76,8 @@ export function collectPublicSources(root) {
   const source = fs.readFileSync(path.join(root, 'CLOUDFLARE_WORKER_SEO.js'), 'utf8');
   const ast = ts.createSourceFile('worker.js', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
   const declarations = ast.statements.filter(ts.isVariableStatement).flatMap(statement => [...statement.declarationList.declarations]);
-  const context = { APP_URL: 'https://riftn.com', arcadeGameLd: () => ({}), ...streamerPage, ...dehubAppPage };
+  const planCatalog = readJson(path.join(root, 'supabase/functions/_shared/ai-plan-offers.json'));
+  const context = { planCatalog, APP_URL: 'https://riftn.com', arcadeGameLd: () => ({}), ...streamerPage, ...dehubAppPage };
   const value = name => {
     const declaration = declarations.find(item => item.name.getText(ast) === name);
     if (!declaration?.initializer) throw new Error(`Missing crawler source: ${name}`);

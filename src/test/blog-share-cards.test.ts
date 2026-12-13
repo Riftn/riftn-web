@@ -53,7 +53,7 @@ function makeEnv() {
             return new Response(readFileSync(file, 'utf8'), { status: 200, headers: { 'Content-Type': 'application/json' } });
           }
         }
-        if (u.pathname.startsWith('/guides/') || u.pathname === '/docs/blog' || u.pathname === '/explore') {
+        if (u.pathname.startsWith('/guides/') || u.pathname === '/docs/blog' || u.pathname === '/explore' || u.pathname === '/pricing') {
           return new Response(APP_SHELL, {
             headers: { 'Content-Type': 'text/html' },
           });
@@ -144,6 +144,26 @@ describe('clean blog slugs', () => {
     const res = await get(`/guides/${from}`);
     expect(res.status).toBe(301);
     expect(res.location).toBe(`https://riftn.com/guides/${to}`);
+  });
+});
+
+describe('public reading pages', () => {
+  it.each(['text/html', '*/*'])('serves current USD plans with Accept %s', async accept => {
+    const response = await worker.fetch(new Request('https://riftn.com/pricing', {
+      headers: { Accept: accept, 'User-Agent': 'Mozilla/5.0 Chrome/149.0.0.0 Safari/537.36' },
+    }), makeEnv(), { waitUntil() {} });
+    const html = await response.text();
+    expect(response.status).toBe(200);
+    expect(html).toContain('Creator Studio plans in USD');
+    expect(html).toContain('$15 per month with 12,000 tokens');
+    expect(html).toContain('$19 per month with 15,000 tokens');
+    expect(html).not.toContain('£99/mo');
+    expect(html).toContain('src="/assets/app.js"');
+  });
+
+  it('includes guide text for link readers without an Accept header', async () => {
+    const response = await worker.fetch(new Request('https://riftn.com/guides/' + NEW_SLUG), makeEnv(), { waitUntil() {} });
+    expect(await response.text()).toContain('<article>');
   });
 });
 
