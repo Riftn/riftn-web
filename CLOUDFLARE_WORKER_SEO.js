@@ -7473,12 +7473,12 @@ async function withInitialPublicContent(shell, page, pageStatus, showThread = fa
     : '');
   const body = page.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1] || '';
   const language = page.match(/<html\b[^>]*\blang="([^"]+)"/i)?.[1];
-  const style = '<style>#root .edge-public-content{box-sizing:border-box;max-width:74ch;margin:0 auto;padding:2rem 1rem;color:var(--boot-fg,CanvasText);background:var(--boot-bg,Canvas);line-height:1.55;overflow-wrap:anywhere}#root .edge-public-content img{max-width:100%;height:auto}#root .edge-public-content .dh-cta,#root>.edge-public-content~.bskel{display:none}
+  const style = `<style>#root .edge-public-content{box-sizing:border-box;max-width:74ch;margin:0 auto;padding:2rem 1rem;color:var(--boot-fg,CanvasText);background:var(--boot-bg,Canvas);line-height:1.55;overflow-wrap:anywhere}#root .edge-public-content img{max-width:100%;height:auto}#root .edge-public-content .dh-cta,#root>.edge-public-content~.bskel{display:none}
 #root .edge-public-content .dh-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 #root .edge-public-content .dh-head img{width:auto;height:26px}
 #root .edge-public-content .dh-watch-player{display:block;width:100%;aspect-ratio:16/9;max-height:70vh;object-fit:contain;background:#000;border-radius:16px}
 #root .edge-public-content h1{font-size:1.25rem;line-height:1.25;margin:8px 0}
-</style>';
+</style>`;
   const fallbackStyle = '<noscript><style>#root>.bskel,#root+noscript{display:none}</style></noscript>';
   // The app paints its own first screen on every one of these pages. Drawn
   // in the open, the readable page sat there as plain text until the app
