@@ -40,6 +40,7 @@ import FullscreenIcon from "@/components/ui/cut-icons/fullscreen";
 import PrivateIcon from "@/components/ui/cut-icons/privacy";
 import { Switch } from '@/components/ui/switch';
 import { ImageMarkupDialog } from '@/components/app/features/ImageMarkupDialog';
+import { RequestVideoEditor } from '@/components/app/features/RequestVideoEditor';
 import { usePromptExpansion } from '@/hooks/use-prompt-expansion';
 import { HoldToTalkButton } from '@/components/app/features/HoldToTalkButton';
 import { RequestStatusRow } from '@/components/app/features/RequestStatusRow';
@@ -949,17 +950,21 @@ function PromptComposer({ initialCategory, focusRequest, onPosted }: { initialCa
             <button type="button" disabled={submitMutation.isPending} onClick={() => removeAttachment(index)}
               aria-label={t('features.removePromptAttachment', 'Remove {{name}}', { name: attachment.file.name })}
               data-keep-dark className="absolute right-1 top-1 w-6 h-6 rounded-full bg-black/80 ring-1 ring-white/50 text-white flex items-center justify-center"><X className="w-3.5 h-3.5" /></button>
-            {attachment.file.type.startsWith('image/') && <button type="button" disabled={submitMutation.isPending} onClick={() => setMarkupIndex(index)}
-              aria-label={t('features.cropDraw', 'Crop & draw')} title={t('features.cropDraw', 'Crop & draw')}
-              data-keep-dark className="absolute left-1 top-1 w-6 h-6 rounded-full bg-black/80 ring-1 ring-white/50 text-white flex items-center justify-center"><Pencil className="w-3.5 h-3.5" /></button>}
+            <button type="button" disabled={submitMutation.isPending} onClick={() => setMarkupIndex(index)}
+              aria-label={attachment.file.type.startsWith('video/') ? t('upload.editVideo', 'Edit video') : t('features.cropDraw', 'Crop & draw')}
+              title={attachment.file.type.startsWith('video/') ? t('upload.editVideo', 'Edit video') : t('features.cropDraw', 'Crop & draw')}
+              data-keep-dark className="absolute left-1 top-1 w-6 h-6 rounded-full bg-black/80 ring-1 ring-white/50 text-white flex items-center justify-center"><Pencil className="w-3.5 h-3.5" /></button>
             <p className="text-[10px] text-zinc-400 truncate mt-1">{attachment.file.name}</p>
           </div>)}
         </div>}
-        <ImageMarkupDialog
+        {markupIndex !== null && attachments[markupIndex]?.file.type.startsWith('video/') ? (
+          <RequestVideoEditor file={attachments[markupIndex].file}
+            onClose={() => setMarkupIndex(null)} onSave={file => replaceAttachment(markupIndex, file)} />
+        ) : <ImageMarkupDialog
           file={markupIndex !== null ? attachments[markupIndex]?.file ?? null : null}
           onClose={() => setMarkupIndex(null)}
           onSave={file => { if (markupIndex !== null) replaceAttachment(markupIndex, file); }}
-        />
+        />}
         <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-3 mt-2">
           <input ref={fileInputRef} type="file" accept="image/*,video/*" multiple className="hidden" onChange={e => { addFiles(Array.from(e.target.files ?? [])); e.target.value = ''; }} />
           <Button type="button" variant="ghost" size="sm" className="px-2" disabled={submitMutation.isPending || attachments.length >= MAX_FEATURE_ATTACHMENTS} onClick={() => fileInputRef.current?.click()}>
