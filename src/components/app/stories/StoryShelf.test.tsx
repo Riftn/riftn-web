@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
+import { expectedShelfSeat } from '@/lib/story-shelf-seat';
 import { StoryShelf } from './StoryShelf';
 import { useStoriesStore } from '@/store/storiesStore';
 import { setActivityBarHidden, setActivityItemsHidden } from '@/lib/activity-shelf-preferences';
@@ -74,6 +75,7 @@ it('hides a story without hiding live activity and can restore the full bar', as
     fireEvent.click(screen.getByRole('menuitem', { name: 'Hide activity bar' }));
     expect(screen.queryByRole('listitem', { name: 'Live now' })).toBeNull();
     expect(view.container.querySelector('[data-create-ask]')).toBeTruthy();
+    expect(expectedShelfSeat()).toBe('ask');
     expect(view.container.querySelector('[data-story-shelf]')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Show activity bar' })).toBeNull();
     act(() => setActivityBarHidden(false));
@@ -116,4 +118,14 @@ it('gives every pill a face, a name and a line', () => {
   // Your own tile only shows with a Moment up; the Create tile leads the row.
   expect(container.querySelector('[data-kind="me"]')).toBeNull();
   expect(screen.getByRole('listitem', { name: 'Create' })).toHaveAttribute('aria-haspopup', 'menu');
+});
+
+it('reserves both rows on immersive home and clears the extra space on ordinary home', () => {
+  prefs.storiesEnabled = true;
+  const view = render(<StoryShelf showCreateAboveActivity />);
+  expect(view.container.querySelector('[data-create-ask]')).toBeTruthy();
+  expect(view.container.querySelector('[data-story-shelf]')).toBeTruthy();
+  expect(expectedShelfSeat()).toBe('both');
+  view.rerender(<StoryShelf />);
+  expect(expectedShelfSeat()).toBe('row');
 });

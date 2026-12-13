@@ -31,18 +31,25 @@
           if (typeof code !== 'object' || (conn && conn.saveData)) code = null;
           // Fetched and compiled only: nothing runs early.
           var want = function (files) {
+            if (!files.length) return;
+            // One pass per batch, even when the route shares hundreds of chunks
+            // with the entry or a post that has already started loading.
+            var seen = new Set(), links = document.head.querySelectorAll('link[href]');
+            for (var k = 0; k < links.length; k++) seen.add(links[k].href);
+            var fragment = document.createDocumentFragment();
             for (var i = 0; i < files.length; i++) {
               var href = '/' + files[i], css = /\.css$/.test(href);
-              // Already asked for (the app got to it first, and writes whole
-              // addresses): nothing to add.
-              if (document.querySelector('link[href="' + href + '"],link[href="' + location.origin + href + '"]')) continue;
+              var absolute = location.origin + href;
+              if (seen.has(absolute)) continue;
+              seen.add(absolute);
               var l = document.createElement('link');
               l.rel = css ? 'preload' : 'modulepreload';
               if (css) l.as = 'style';
               l.crossOrigin = '';
               l.href = href;
-              document.head.appendChild(l);
+              fragment.appendChild(l);
             }
+            document.head.appendChild(fragment);
           };
           if (chat) {
             // The starter runs this after the HTML chat skeleton has painted.
@@ -96,7 +103,7 @@
           if (own.length) {
             window.__preloadRouteCode = function () { want(own); };
           } else if (Array.isArray(appLayoutCode) && !(conn && conn.saveData) && !/^\/(?:docs|guides)(?:\/|$)/.test(location.pathname)) {
-            window.__preloadRouteCode = function () { want(appLayoutCode); if (withHome) want(homeCode); };
+            window.__preloadRouteCode = function () { want(withHome ? appLayoutCode.concat(homeCode) : appLayoutCode); };
           }
           if (!m) return;
           if (code) want(code.r);
@@ -261,7 +268,7 @@
           // nothing, so the posts do not move when the real one lands.
           var shelfSeat = localStorage.getItem('dehub.shelfShown');
           if (!/^\/(app)?\/?$/.test(location.pathname) || shelfSeat === '0') d.dataset.bootShelf = 'off';
-          else if (shelfSeat === 'ask') d.dataset.bootShelf = 'ask';
+          else if (shelfSeat === 'ask' || shelfSeat === 'both') d.dataset.bootShelf = shelfSeat;
 
           if (location.pathname === '/' && window.innerWidth > 767) {
             var skip = localStorage.getItem('dehub.introFrostSeen') === '1' || introDismissed || introSignedIn;
@@ -836,15 +843,19 @@
       }
       @media (max-width: 1023px) {
         html:not([data-boot-shelf="off"]):not([data-boot-chat]) .bskel-shelf { display: flex; }
+        html[data-boot-shelf="both"] .bskel-feed::before {
+          content: ""; display: block; height: 48px; margin: 2px 0 12px;
+          border-radius: 12px; background: var(--bskel, rgba(255,255,255,.06));
+        }
         html[data-theme="immersive"] .bskel-main { padding-top: 0; }
         html[data-theme="immersive"] .bskel-tabs { display: none; }
         html[data-theme="immersive"] .bskel-island { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 6px); left: 50%; transform: translateX(-50%); width: 148px; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; border: 1px solid rgba(255,255,255,.12); border-radius: 16px; background: rgba(16,16,18,.9); z-index: 120; }
       }
       @media (max-width: 639px) {
         html[data-theme="immersive"] .bskel-feed-card { display: flex; flex-direction: column; margin: 0 -8px; padding: 22px 0; border: 0; border-bottom: 1px solid rgba(255,255,255,.12); border-radius: 0; background: transparent; }
-        html[data-theme="immersive"] .bskel-feed-card:first-child { padding-top: 0; }
-        html[data-theme="immersive"] .bskel-feed-card:first-child .bskel-media { order: -1; }
-        html[data-theme="immersive"] .bskel-feed-card:first-child .bskel-media { aspect-ratio: 9/16; }
+        html[data-theme="immersive"] .bskel-feed-card[data-skeleton-first] { padding-top: 0; }
+        html[data-theme="immersive"] .bskel-feed-card[data-skeleton-first] .bskel-media { order: -1; }
+        html[data-theme="immersive"] .bskel-feed-card[data-skeleton-first] .bskel-media { aspect-ratio: 9/16; }
         html[data-theme="immersive"] .bskel-feed-card :is(.bskel-header,.bskel-caption,.bskel-actions) { margin-left: 16px; margin-right: 16px; }
         html[data-theme="immersive"] .bskel-media { border-radius: 0; }
       }
@@ -957,7 +968,7 @@
         <div class="bskel-card" data-home-intro-slot></div>
         <div class="bskel-feed">
           <div class="bskel-shelf" aria-hidden="true"><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div></div>
-          <div class="bskel-feed-card" data-feed-item>
+          <div class="bskel-feed-card" data-feed-item data-skeleton-first>
             <div class="bskel-header"><div class="bskel-wash bskel-avatar"></div><div class="bskel-identity"><div class="bskel-wash"></div><div class="bskel-wash"></div></div><div class="bskel-wash bskel-menu"></div></div>
             <div class="bskel-wash bskel-media"></div>
             <div class="bskel-caption"><div class="bskel-wash"></div><div class="bskel-wash"></div></div>
