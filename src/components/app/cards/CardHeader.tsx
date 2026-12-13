@@ -241,7 +241,7 @@ export function CardHeader({
           bottom meets the avatar's bottom (measured: the text ink sat ~4px
           low against the 36px avatar). */}
       <div className="flex flex-1 flex-col items-start min-w-0">
-        <div className="flex items-center gap-1.5 min-w-0 max-w-full -translate-y-1">
+        <div className="flex items-center gap-1 min-w-0 max-w-full -translate-y-1">
           <button
             type="button"
             onClick={handleProfileClick}
@@ -251,12 +251,12 @@ export function CardHeader({
           onPointerDown={onWarmDown}
           data-opens-page
             disabled={!isClickable}
-            className={`inline-flex items-baseline gap-1 shrink min-w-0 max-w-full text-base leading-5 text-left ${isClickable ? 'cursor-pointer' : 'cursor-default'}`}
+            className={`inline-flex items-center h-6 -my-0.5 shrink min-w-[24px] max-w-full text-base leading-5 text-left ${isClickable ? 'cursor-pointer' : 'cursor-default'}`}
           >
             <span className="font-semibold text-white truncate min-w-0 leading-5">{username}</span>
-            <BadgeIcon artworkSize={verified ? VERIFIED_BADGE_SIZE : undefined} badgeBalance={badgeBalance} lookupId={badgeLookupId} username={handle || username} badgeLock={badgeLock} className="w-[1em] h-[1em]" />
-            <NewMemberChip address={creatorId} className="shrink-0 ml-0.5" />
           </button>
+          <BadgeIcon cardTarget artworkSize={verified ? VERIFIED_BADGE_SIZE : undefined} badgeBalance={badgeBalance} lookupId={badgeLookupId} username={handle || username} badgeLock={badgeLock} className="w-[1em] h-[1em]" />
+          <NewMemberChip address={creatorId} className="shrink-0 ml-0.5" />
           {verified && <CheckCircle size={VERIFIED_BADGE_SIZE} viewBox="1 1 22 22" className="text-white shrink-0 self-center" />}
           <CoAuthorNames users={coAuthors} />
         </div>
@@ -273,7 +273,7 @@ export function CardHeader({
           data-opens-page
                 disabled={!isClickable}
                 tabIndex={-1}
-                className={`text-zinc-500 text-sm truncate min-w-0 leading-4 text-left ${isClickable ? 'cursor-pointer' : 'cursor-default'}`}
+                className={`text-zinc-500 text-sm truncate min-w-[24px] h-6 pb-2 -mb-2 leading-4 text-left ${isClickable ? 'cursor-pointer' : 'cursor-default'}`}
               >
                 {formattedHandle}
               </button>

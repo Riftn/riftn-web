@@ -21,21 +21,30 @@ let warmed = false;
 const kept: HTMLImageElement[] = [];
 
 /**
- * Fetches every tier's small still for this screen once the page has settled,
+ * Warm the other tiers only after the viewer starts exploring,
  * so a badge that first appears further down a feed, in a chat or on a
  * leaderboard is already here. Thirteen files, a few KB each.
  */
 export function warmBadgeStills(): void {
   if (warmed || typeof window === 'undefined' || typeof Image === 'undefined') return;
   warmed = true;
-  window.setTimeout(() => {
+  const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
+  const preload = () => {
     const tiers = new Set(Object.keys(small).map((path) => path.split('/').pop()!.replace(/(-\dx)?\.webp$/, '')));
     for (const slug of tiers) {
       const base = '../assets/badges/small/' + slug;
       const image = new Image();
       image.decoding = 'async';
+      image.fetchPriority = 'low';
       image.srcset = `${small[base + '.webp']} 1x, ${small[base + '-2x.webp']} 2x, ${small[base + '-3x.webp']} 3x`;
       kept.push(image);
     }
-  }, 2500);
+  };
+  const schedule = () => {
+    for (const event of events) window.removeEventListener(event, schedule, true);
+    if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(preload);
+    else window.setTimeout(preload, 2500);
+  };
+  for (const event of events) window.addEventListener(event, schedule, { passive: true, capture: true });
 }
