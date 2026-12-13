@@ -1,3 +1,4 @@
+import { externalPlaylist } from '@/lib/external-playlist';
 import { rewindEndedVideo } from '@/lib/browser-playback-recovery';
 import { hasStreamEnded } from '@/lib/live-status';
 import { getStreamMomentTokenId } from '@/lib/moment-share';
@@ -366,7 +367,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // a fresh playbackUrls array, and the playback effects below (keyed on
   // urlsToTry) tore the player down and reloaded the stream each time, a
   // visible freeze every ~15 seconds while watching.
-  const urlsKey = [
+  const externalUrl = externalPlaylist(stream.externalHls);
+  const [trustedUrl, setTrustedUrl] = useState<string | null>(null);
+  const urlsKey = externalUrl ? (trustedUrl === externalUrl ? externalUrl : '') : [
     stream.playbackUrl,
     ...(stream.playbackUrls || []).filter((u): u is string => !!u && u !== stream.playbackUrl),
   ].filter((u): u is string => !!u && u.includes('.m3u8')).join('\n');
@@ -2257,6 +2260,15 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           }}
           preview={stream.thumbnail || undefined}
         >
+        {externalUrl && trustedUrl !== externalUrl && stream.isLive && !streamEnded && (
+          <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/80 p-6 text-center text-white">
+            <div className="max-w-xs">
+              <p className="text-sm break-words">This video connects directly to {new URL(externalUrl).hostname}. The provider can see your IP address.</p>
+              <button type="button" className="mt-4 rounded-full bg-white px-5 py-2 text-sm font-semibold text-black"
+                onClick={event => { event.stopPropagation(); setTrustedUrl(externalUrl); }}>Watch stream</button>
+            </div>
+          </div>
+        )}
         {/* A live stream recorded no view at all. Every other post type tracks
             one — VideoCard by watch progress, PostCard and ImageCard by dwell —
             but nothing on the live surfaces ever called it, and the viewer

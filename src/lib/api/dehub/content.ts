@@ -49,6 +49,7 @@ export interface MintPostParams {
    * self-hosted ingest and could not reach it (some ISPs null-route the
    * droplet's bare IP), so the server should create the stream on Livepeer.
    */
+  externalHls?: string;
   ingestPreference?: 'livepeer';
   /**
    * Live posts only. 'event' marks a big event: viewers play HLS from about
@@ -271,6 +272,7 @@ export async function mintPost(
     formData.append('nftOnly', 'true');
   }
 
+  if (params.externalHls) formData.append('externalHls', params.externalHls);
   if (params.ingestPreference) {
     formData.append('ingestPreference', params.ingestPreference);
   }

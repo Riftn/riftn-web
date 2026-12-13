@@ -365,7 +365,7 @@ function preconnectIngest(): void {
 /** HLS ladder — the fallback WHEP drops to, and what non-WebRTC clients get. */
 export function hlsUrlFor(stream: LiveStreamRef): string | undefined {
   const playbackId = stream?.playbackId;
-  if (!playbackId) return undefined;
+  if (!playbackId || stream?.provider === 'external' || playbackId.startsWith('external-')) return undefined;
   if (liveProviderOf(stream) !== 'mediamtx') {
     return `https://livepeercdn.studio/hls/${playbackId}/index.m3u8`;
   }
@@ -423,7 +423,7 @@ export const BIG_EVENT_HLS_CONFIG = {
  * rather than pointing an <img> at a 404.
  */
 export function liveThumbnailFor(stream: LiveStreamRef): string | undefined {
-  if (!stream?.playbackId) return undefined;
+  if (!stream?.playbackId || stream.provider === 'external') return undefined;
   if (liveProviderOf(stream) === 'mediamtx') return undefined;
   return `https://livepeercdn.studio/hls/${stream.playbackId}/thumbnail.jpg`;
 }

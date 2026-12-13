@@ -1,3 +1,4 @@
+import { externalPlaylist, checkPlaylist } from '@/lib/external-playlist';
 import React, { useState, useEffect, useMemo, useRef, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import Gamepad from '@/components/ui/cut-icons/arcade';
@@ -158,7 +159,7 @@ type Step = 'setup' | 'ready' | 'broadcasting';
  * desktop encoders, which is now only needed for scenes, overlays and capture
  * cards.
  */
-type StreamSource = 'camera' | 'screen' | 'capture' | 'rtmp';
+type StreamSource = 'camera' | 'screen' | 'capture' | 'rtmp' | 'external';
 
 /**
  * Screen capture is a desktop capability: getDisplayMedia is undefined on iOS
@@ -241,6 +242,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
   // A phone browser asked for 'screen' has none: it starts on the camera,
   // with the screen tile pointing to the app (see screenInApp).
   const startSource: StreamSource = initialSource === 'screen' && !canShareScreen ? 'camera' : initialSource ?? 'camera';
+  const [externalInput, setExternalInput] = useState('');
   const [source, setSource] = useState<StreamSource>(startSource);
   // Phone browsers have no screen capture at all; the tile explains and points to the app.
   const [screenInApp, setScreenInApp] = useState(false);
@@ -499,6 +501,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
    */
   useEffect(() => {
     if (!isOpen || !initialSource || initialStream) return;
+    setExternalInput('');
     setSource(startSource);
     // A phone browser has no screen picker: land on the note that points to
     // the app rather than on a camera the caller never asked for.
@@ -693,6 +696,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     // has stopped vouching for it, which is exactly right once the tab is gone.
     stopHeartbeat();
     setStep('setup');
+    setExternalInput('');
     setSource(startSource);
     setTitle('');
     setDescription('');
@@ -783,6 +787,15 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
       return;
     }
 
+    const playlist = source === 'external' ? externalPlaylist(externalInput) : null;
+    if (source === 'external' && !playlist) {
+      toast.error('Enter an HTTPS Owncast server or .m3u8 playlist without a query string.');
+      return;
+    }
+    if (playlist && (isPPV || isTokenGated || isSubscribersOnly)) {
+      toast.error('External streams are public. Turn off paid, token and subscriber access.');
+      return;
+    }
     // The access switches become the same `streamInfo` blob a normal post
     // writes. Resolved here, before the screen picker and before anything is
     // sent, so a gate that cannot be built costs a toast rather than a capture
@@ -854,7 +867,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     // start it downloading now, in parallel with the wallet module, instead
     // of leaving the creator on a spinner (with the stream already flagged
     // live) while it fetches after the fact.
-    if (source !== 'rtmp') {
+    if (!playlist && source !== 'rtmp') {
       void import('@/components/app/modals/GoLiveBroadcaster');
     }
 
@@ -873,10 +886,14 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     // DPI-throttled networks one small GET slips through intermittently while
     // the WHIP POST never does, so the device's own last direct connect is
     // better evidence than a probe taken seconds before the same dead end.
-    const ingestReachable = probeIngestReachable();
-    const turnServers = fetchTurnServers();
+    const ingestReachable = playlist ? Promise.resolve(true) : probeIngestReachable();
+    const turnServers = playlist ? Promise.resolve([]) : fetchTurnServers();
 
     try {
+      if (playlist) {
+        await checkPlaylist(playlist);
+        if (wasDismissed()) return;
+      }
       /*
        * Step 1: the wallet, but only if this stream is going on chain.
        *
@@ -932,7 +949,8 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
         // The relay only counts as a way out while this device has no fresh
         // record of the relay itself failing — an edge that refuses the SDP
         // POST refuses it every time, and Livepeer is the fallback then.
-        ingestPreference:
+        externalHls: playlist || undefined,
+        ingestPreference: playlist ? undefined :
           ((await ingestReachable) && !hadRecentIngestFailure()) ||
           ((await turnServers).length > 0 && !hadRecentRelayFailure())
             ? undefined
@@ -952,6 +970,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
 
       const tokenId = mintResponse.createdTokenId;
       mintedTokenId = String(tokenId);
+      if (playlist) mintedStreamId = mintResponse.stream?._id;
       logger.info('Live post created', { tokenId, mint: mintingThisStream });
       if (wasDismissed()) return;
 
@@ -1032,6 +1051,15 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
         if (wasDismissed()) return;
       }
 
+      if (playlist) {
+        if (mintResponse.stream?.provider !== 'external') {
+          throw new Error('External streaming is unavailable. Please try again later.');
+        }
+        draft.clear();
+        handleClose();
+        navigate('/app/post/' + tokenId);
+        return;
+      }
       /*
        * Step 4: the stream credentials.
        *
@@ -1430,7 +1458,24 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                     title={t('goLive.sourceEncoder')}
                     subtitle={t('goLive.sourceEncoderHint')}
                   />
+                  <SourceOption
+                    selected={source === 'external'}
+                    onClick={() => setSource('external')}
+                    icon={<ExternalLink className="w-4 h-4" />}
+                    title="Owncast / HLS"
+                    subtitle="Use your own server"
+                  />
                 </div>
+                {source === 'external' && (
+                  <label className="block space-y-2 text-sm">
+                    Public Owncast server or HLS playlist
+                    <input type="url" autoComplete="off" value={externalInput}
+                      onChange={event => setExternalInput(event.target.value)}
+                      placeholder="https://live.example.com"
+                      className="mt-2 w-full rounded-lg border border-white/15 bg-white/5 p-3 text-white" />
+                    <span className="block text-xs text-zinc-400">Start your broadcast first. Use a public HTTPS address with cross-origin playback enabled. Never paste a stream key. End the room here when finished. Rooms expire after 24 hours and have no Riftn replay.</span>
+                  </label>
+                )}
                 {source === 'screen' && (
                   <p className="text-[11px] text-zinc-500">
                     {t('goLive.screenPickHint')}
