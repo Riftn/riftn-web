@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useAuth } from '@/contexts/AuthContext';
 import type { Socket } from 'socket.io-client';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 
@@ -83,5 +85,19 @@ const getEmpty = () => empty;
 export function useGameLobbies(enabled = true) {
   const kidsMode = useKidsModeLock();
   const show = enabled && !kidsMode;
-  return useSyncExternalStore(show ? subscribe : disabled, show ? getSnapshot : getEmpty, getEmpty);
+  const rooms = useSyncExternalStore(show ? subscribe : disabled, show ? getSnapshot : getEmpty, getEmpty);
+  const { isAuthenticated } = useAuth();
+  const options = { enabled: isAuthenticated && rooms.length > 0, staleTime: 300_000 };
+  const blocks = useQuery({
+    ...options, queryKey: ['block-list'],
+    queryFn: async () => (await import('@/lib/api/dehub/blocks')).getBlockList(),
+  });
+  const mutes = useQuery({
+    ...options, queryKey: ['mute-list'],
+    queryFn: async () => (await import('@/lib/api/dehub/mutes')).getMuteList(),
+  });
+  if (!options.enabled) return rooms;
+  if (!blocks.data || !mutes.data) return empty;
+  const hidden = new Set([...blocks.data, ...mutes.data].map(person => person.address.toLowerCase()));
+  return rooms.filter(room => !hidden.has(room.hostAddress.toLowerCase()));
 }

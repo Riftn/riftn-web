@@ -298,7 +298,7 @@ export function ProfileHeader({
   const hostAddress = apiProfile?.walletAddress ?? profile.walletAddress;
   const liveTarget = useLiveTarget(hostAddress, profile.handle);
   const rooms = useGameLobbies();
-  const lobby = !liveTarget && !avatarMoment ? rooms.find(room => room.hostAddress.toLowerCase() === hostAddress?.toLowerCase()) : undefined;
+  const lobby = !isBlocked && !liveTarget && !avatarMoment ? rooms.find(room => room.hostAddress.toLowerCase() === hostAddress?.toLowerCase()) : undefined;
   const { select, details } = useLobbyDetails(rooms);
   const avatarMenu = useProfileImageMenu({
     kind: 'avatar',

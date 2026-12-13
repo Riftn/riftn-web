@@ -1,6 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import { publicLobbies } from './use-game-lobbies';
 
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: false }) }));
 vi.mock('./use-kids-mode', () => ({ useKidsModeLock: () => false }));
 
 it('only shows occupied public rooms with a host account and a valid invite', () => {
