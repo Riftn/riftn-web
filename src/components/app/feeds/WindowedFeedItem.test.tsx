@@ -59,6 +59,20 @@ describe('windowed feed cards', () => {
     expect(screen.queryByRole('textbox')).toBeNull();
   });
 
+  it('keeps an open thread across delayed exits after returning to desktop', () => {
+    const card = (child: React.ReactNode) => (
+      <WindowedFeedItem eager estimatedHeight={520} data-testid="slot">{child}</WindowedFeedItem>
+    );
+    const view = render(card(<span data-feed-split-anchor hidden />));
+    const slot = screen.getByTestId('slot');
+    view.rerender(card(<div data-comments-inline />));
+    visibility(slot, false);
+    expect(slot.dataset.feedMounted).toBe('true');
+    view.rerender(card(null));
+    visibility(slot, false);
+    expect(slot.dataset.feedMounted).toBe('false');
+  });
+
   it('keeps the source of a portalled comments split mounted', () => {
     render(<WindowedFeedItem eager estimatedHeight={520} data-testid="slot">
       <span data-feed-split-anchor hidden />
