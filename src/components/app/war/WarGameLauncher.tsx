@@ -235,7 +235,8 @@ function pickQuality(): string {
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(pointer: coarse)').matches;
   const small = Math.min(window.innerWidth, window.innerHeight) < 700;
-  if (coarse || small) return 'low';
+  if (coarse) return 'phone';
+  if (small) return 'low';
 
   const renderer = readRenderer();
   // Integrated graphics get the cheapest preset regardless of core count. It is
@@ -338,7 +339,7 @@ function WarGameOverlay({ onExit }: { onExit: () => void }) {
     // hitches in the opening seconds. That is a straightforward trade against a
     // game that never renders at all, and there is no way to detect the stall
     // from outside the frame to make it conditional.
-    return `${base}${sep}q=${pickQuality()}&prewarm=0`;
+    return `${base}${sep}q=${pickQuality()}&prewarm=0&title=Riftoff`;
   });
   // Probed once on mount. Running it during render would create a throwaway GL
   // context on every re-render.
