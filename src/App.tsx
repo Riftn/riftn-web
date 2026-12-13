@@ -319,6 +319,7 @@ const PlayCoinsPage = React.lazy(() => import("./pages/app/PlayCoinsPage"));
 const MyWeekPage = React.lazy(() => import("./pages/app/MyWeekPage"));
 // Money > Earnings: every income source, fees, holders and net, with a CSV.
 const EarningsPage = React.lazy(() => import("./pages/app/EarningsPage"));
+const FriendsPage = React.lazy(() => import("./pages/app/FriendsPage"));
 const FractionEarningsPage = React.lazy(() => import("./pages/app/FractionEarningsPage"));
 // Gratitude pen pals: turn-based, no repeats, miss your turn and lose (riftn-backend src/games).
 const ArcadeGratitudePage = React.lazy(() => import("./pages/ArcadeGratitudePage"));
@@ -841,7 +842,7 @@ function AppContent() {
               no app chrome. Standalone for the same reason as /apk: it owns
               the viewport. Reached from the button in Messages. */}
           <Route path="/chat" element={<Suspense fallback={<ChatPageLoader />}><FullScreenChatPage /></Suspense>} />
-          <Route path="/app/friends" element={<Navigate to="/app?friends=1" replace />} />
+          <Route path="/friends" element={<Navigate to="/app/friends" replace />} />
           <Route path="/app/chat" element={<Navigate to="/chat" replace />} />
           <Route path="/stream" element={<Suspense fallback={<PageLoader />}><StreamPage /></Suspense>} />
 
@@ -976,6 +977,7 @@ function AppContent() {
               <Route path="superpowers" element={<Suspense fallback={<PageLoader />}><SuperPowersPage /></Suspense>} />
               <Route path="playcoins" element={<Suspense fallback={<PageLoader />}><PlayCoinsPage /></Suspense>} />
               <Route path="week" element={<Suspense fallback={<PageLoader />}><MyWeekPage /></Suspense>} />
+              <Route path="friends" element={<Suspense fallback={<PageLoader />}><FriendsPage /></Suspense>} />
               <Route path="earnings" element={<Suspense fallback={<PageLoader />}><EarningsPage /></Suspense>} />
               <Route path="fraction-earnings" element={<Suspense fallback={<PageLoader />}><FractionEarningsPage /></Suspense>} />
               <Route path="bridge" element={null} />

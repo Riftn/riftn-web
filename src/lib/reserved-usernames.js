@@ -52,7 +52,7 @@ export const ROUTE_SEGMENTS = [
   // --- /app children. Not top-level routes, but the worker canonicalises
   // /app/<x> onto /<x>, so they resolve into the same space. Several were
   // already in the worker's list for exactly this reason. ---
-  'ads', 'bookmarks', 'buy', 'chat', 'command-centre', 'fractions', 'glossary', 'messages',
+  'ads', 'bookmarks', 'buy', 'chat', 'command-centre', 'fractions', 'friends', 'glossary', 'messages',
   'migrate-youtube', 'moment', 'notifications', 'planned', 'post', 'profile', 'settings', 'stores', 'superpowers',
   'upload', 'video', 'wallet',
 
