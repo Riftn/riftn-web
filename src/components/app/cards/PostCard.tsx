@@ -136,21 +136,6 @@ const SubscriberGateDrawer = lazy(() =>
   import('./SubscriberGateDrawer').then((m) => ({ default: m.SubscriberGateDrawer }))
 );
 
-// Use lg breakpoint (1024px) to determine if we show drawer vs inline
-function useIsTabletOrMobile() {
-  const [isTabletOrMobile, setIsTabletOrMobile] = useState(false);
-  
-  useEffect(() => {
-    const mql = window.matchMedia('(max-width: 1023px)');
-    const onChange = () => setIsTabletOrMobile(mql.matches);
-    mql.addEventListener('change', onChange);
-    setIsTabletOrMobile(mql.matches);
-    return () => mql.removeEventListener('change', onChange);
-  }, []);
-  
-  return isTabletOrMobile;
-}
-
 interface PostCardProps {
   post: TextPost;
   postPage?: boolean;
@@ -203,7 +188,6 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
   const createPollMutation = useCreatePoll();
   const { data: tipCount = 0 } = usePostTipCount(post.id, post.totalTips);
   const [visibility, setVisibility] = useState<TokenVisibility>('public');
-  const isTabletOrMobile = useIsTabletOrMobile();
   const navigate = useNavigate();
   const boosted = useBoostedPost();
   const queryClient = useQueryClient();

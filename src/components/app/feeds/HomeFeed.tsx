@@ -1414,16 +1414,19 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
       };
   }, [_copy]);
 
-  // Fetch curated radio stations for carousel. The carousel sits several posts
-  // down, so nobody sees it before scrolling; fetching at mount put a
-  // third-party request (radio-browser.info) into every first load. Wait for
-  // the first scroll anywhere — capture, because an inner scroller's scroll
-  // event does not bubble.
+  // Horizontal shelf positioning also emits scroll events during startup.
+  // Fetch stations only once the reader moves down the feed.
   const [radioWanted, setRadioWanted] = useState(() => typeof window !== 'undefined' && window.scrollY > 0);
   useEffect(() => {
     if (radioWanted) return;
-    const want = () => setRadioWanted(true);
-    document.addEventListener('scroll', want, { capture: true, passive: true, once: true });
+    const want = (event: Event) => {
+      const target = event.target;
+      if (target === document ? window.scrollY > 0 :
+          target instanceof HTMLElement && target.scrollTop > 0 && loaderRef.current && target.contains(loaderRef.current)) {
+        setRadioWanted(true);
+      }
+    };
+    document.addEventListener('scroll', want, { capture: true, passive: true });
     return () => document.removeEventListener('scroll', want, { capture: true });
   }, [radioWanted]);
   const { data: radioStations = [] } = useQuery({

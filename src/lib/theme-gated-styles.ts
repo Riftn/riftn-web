@@ -100,6 +100,10 @@ function gatesOf(sheet: CSSStyleSheet): Gate[] {
 
 /** Switches every wrapper to match the look `<html>` has now. */
 export function syncThemeGatedStyles(): void {
+  syncSheets(Array.from(document.styleSheets));
+}
+
+function syncSheets(sheets: CSSStyleSheet[]): void {
   const html = document.documentElement;
   const answers = new Map<string, boolean>();
   const meets = (condition: string): boolean => {
@@ -110,7 +114,7 @@ export function syncThemeGatedStyles(): void {
     }
     return answer;
   };
-  for (const sheet of Array.from(document.styleSheets)) {
+  for (const sheet of sheets) {
     for (const gate of gatesOf(sheet)) {
       const on = gate.conditions.some(meets);
       if (on === gate.on) continue;
@@ -134,18 +138,23 @@ export function installThemeGatedStyles(): void {
   try {
     syncThemeGatedStyles();
     new MutationObserver(syncThemeGatedStyles).observe(document.documentElement, { attributes: true, attributeFilter: THEME_ATTRIBUTES });
+    // An incoming route stylesheet cannot change the theme. Inspect just
+    // that sheet, reserving the full pass for root attribute changes.
+    const watchLink = (link: HTMLLinkElement) => {
+      if (link.sheet) syncSheets([link.sheet]);
+      else link.addEventListener('load', () => {
+        if (link.sheet) syncSheets([link.sheet]);
+      }, { once: true });
+    };
     const onSheet = (node: Node) => {
-      if (node instanceof HTMLStyleElement) syncThemeGatedStyles();
-      else if (node instanceof HTMLLinkElement && node.rel === 'stylesheet') {
-        if (node.sheet) syncThemeGatedStyles();
-        node.addEventListener('load', syncThemeGatedStyles, { once: true });
-      }
+      if (node instanceof HTMLStyleElement && node.sheet) syncSheets([node.sheet]);
+      else if (node instanceof HTMLLinkElement && node.rel === 'stylesheet') watchLink(node);
     };
     new MutationObserver((records) => {
       for (const record of records) record.addedNodes.forEach(onSheet);
     }).observe(document.head, { childList: true });
     document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]').forEach((link) => {
-      if (!link.sheet) link.addEventListener('load', syncThemeGatedStyles, { once: true });
+      if (!link.sheet) watchLink(link);
     });
   } catch { /* every wrapper stays on */ }
 }

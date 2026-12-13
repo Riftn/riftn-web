@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type HTMLAttributes } from 'react';
+import { startTransition, useEffect, useRef, useState, type HTMLAttributes } from 'react';
 import { useDislikeVanish } from '@/hooks/use-dislike-vanish';
 import { useRetainedPostPinned } from '@/lib/retained-post-surface';
 
@@ -59,7 +59,15 @@ export function WindowedFeedItem({ children, estimatedHeight, eager = false, sty
         if (mountedRef.current && box && box.blockSize > 0) height.current = box.blockSize;
       },
       intersect(entry) {
-        if (entry.isIntersecting) { setMounted(true); return; }
+        if (entry.isIntersecting) {
+          // The observer includes the prefetch buffer. Let taps interrupt
+          // rendering distant cards, but never defer a card already in view.
+          const rect = entry.boundingClientRect;
+          if (rect.top >= window.innerHeight || rect.bottom <= 0) {
+            startTransition(() => setMounted(true));
+          } else setMounted(true);
+          return;
+        }
         // Hidden cached tabs and an open dialog must retain their current state.
         if (pinnedRef.current || !entry.boundingClientRect.height || element.contains(document.activeElement)
           || document.querySelector('[role="dialog"][data-state="open"], [aria-modal="true"]')) return;

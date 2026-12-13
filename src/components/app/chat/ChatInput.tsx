@@ -1,3 +1,4 @@
+import { useIsTabletOrMobile } from '@/hooks/use-viewport-query';
 import { DM_PHOTO_BATCH_LIMIT } from '@/lib/dm-e2ee/media';
 import { useTranslation as _useCopy } from 'react-i18next';
 import BarChart3 from "@/components/ui/cut-icons/stats";
@@ -267,15 +268,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
   // width has the same layout and the same dead band, so it gets the strip.
   // Phones get the slim "Replying to" bar; desktop keeps its old preview.
   const phone = useIsMobile();
-  const [narrowViewport, setNarrowViewport] = useState(
-    () => window.matchMedia('(max-width: 1023px)').matches,
-  );
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 1023px)');
-    const onChange = () => setNarrowViewport(mq.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
+  const narrowViewport = useIsTabletOrMobile();
 
   // Thread tail a draft has already been spent on. One model call per message,
   // whichever side sent it: re-rendering, re-focusing and re-showing the rail

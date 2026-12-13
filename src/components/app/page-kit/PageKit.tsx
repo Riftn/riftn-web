@@ -30,7 +30,7 @@ import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { TabBeam } from '@/components/app/page-kit/TabBeam';
 import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { GlassIndicator } from '@/components/app/feeds/GlassIndicator';
-import { createViewportQuery } from '@/hooks/use-viewport-query';
+import { useIsTabletOrMobile } from '@/hooks/use-viewport-query';
 import { useTabIndicator } from '@/hooks/use-tab-indicator';
 
 import { formatCount } from '@/lib/format-count';
@@ -39,7 +39,7 @@ import { formatCount } from '@/lib/format-count';
  * same glass capsule, same icon tabs, same sliding glass indicator. Only what
  * sits inside it changes from page to page. Desktop keeps the island.
  */
-export const usePhonePill = createViewportQuery('(max-width: 1023px)');
+export const usePhonePill = useIsTabletOrMobile;
 
 /** Main dock pages: on phones these are where you go back to, so no arrow. */
 const PHONE_ROOT_PATHS = new Set(['/', '/app', '/app/explore', '/app/messages', '/chat', '/app/assistant']);
