@@ -71,9 +71,9 @@ export function WindowedFeedItem({ children, estimatedHeight, eager = false, sty
         }
         // Hidden cached tabs and an open dialog must retain their current state.
         if (pinnedRef.current || !entry.boundingClientRect.height || element.contains(document.activeElement)
-          // A split is portalled. Its owning card can leave the buffer
-          // when layout changes move the rows above it.
-          || element.querySelector('[data-feed-split-anchor]')
+          // During a breakpoint change an exit recorded for the split
+          // can arrive after the inline thread has replaced its anchor.
+          || element.querySelector('[data-feed-split-anchor], [data-comments-inline]')
           || document.querySelector('[role="dialog"][data-state="open"], [aria-modal="true"]')) return;
         if (mountedRef.current) height.current = entry.boundingClientRect.height;
         setMounted(false);

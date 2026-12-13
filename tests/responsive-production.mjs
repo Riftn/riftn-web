@@ -80,11 +80,12 @@ async function audit() {
   await card.getByRole('button', { name: 'Comment', exact: true }).first().click();
   const quotes = page.getByRole('tab', { name: 'Quotes', exact: true });
   await quotes.click();
-  for (const width of [740, 1440]) {
+  for (const width of [740, 1440, 740, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const surface = width === 740 ? 'html[data-comments-split-open] [data-comments-wrapper]' : '[data-comments-inline]';
-    await page.locator(surface).getByRole('tab', { name: 'Quotes', exact: true }).waitFor({ state: 'visible' });
-    assert.equal(await quotes.getAttribute('aria-selected'), 'true', 'Comments lost the Quotes tab');
+    const current = page.locator(surface).getByRole('tab', { name: 'Quotes', exact: true });
+    await current.waitFor({ state: 'visible' });
+    assert.equal(await current.getAttribute('aria-selected'), 'true', 'Comments lost the Quotes tab');
   }
   await page.getByRole('button', { name: 'Close comments', exact: true }).click();
   report.commentsRetained = true;
