@@ -401,7 +401,6 @@ export function PageTabs<T extends string>({
       // row can be measured otherwise never shows the tile).
       onScroll();
     };
-    check();
     const ro = new ResizeObserver(check);
     ro.observe(el);
     // The row keeps its size when a tab grows (a count arriving), so watch

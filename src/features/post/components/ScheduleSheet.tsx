@@ -188,7 +188,7 @@ export function ScheduleSheet({ isOpen, onClose, scheduledDate, onSchedule, titl
         hideHandle
         column
         scrollable
-        className="max-h-[92dvh] px-4 pb-2 md:left-[calc(var(--app-main-left,0px)+(var(--app-main-width,100vw)-488px)/2)] md:w-[488px] md:px-6 md:pb-0"
+        className="max-h-[92dvh] px-4 pb-2 app-column-bounds md:left-[calc(var(--app-main-left,0px)+(var(--app-main-width,100vw)-488px)/2)] md:w-[488px] md:px-6 md:pb-0"
         data-when-sheet
       >
         <DrawerHeader className="relative mx-auto w-full max-w-[440px] px-0 pb-3 pt-4 md:pt-6">

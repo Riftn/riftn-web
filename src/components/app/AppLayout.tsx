@@ -310,13 +310,18 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   // terminal's <main> sits: the 80rem shell minus the left sidebar and the
   // rail width for the current breakpoint (RightSidebar: w-72 xl:w-80).
   const isWideMainRoute = location.pathname === '/dex' || location.pathname.startsWith('/dex/') || location.pathname === '/nftmarket' || location.pathname === '/app/nftmarket' || location.pathname === '/tv' || location.pathname === '/app/tv';
-  useEffect(() => () => {
-    const root = document.documentElement.style;
-    root.removeProperty('--app-main-left');
-    root.removeProperty('--app-main-width');
-    root.removeProperty('--app-main-center-x');
-    root.removeProperty('--app-feed-layer-left');
-    root.removeProperty('--app-feed-layer-width');
+  // Avoid inheriting resize-driven variables through every feed card. One
+  // rule also covers portals and overlays opened after the last resize.
+  const boundsStyle = useRef<CSSStyleDeclaration | null>(null);
+  useLayoutEffect(() => {
+    const tag = document.createElement('style');
+    tag.textContent = '.app-column-bounds, [data-post-overlay], [data-post-overlay-backdrop], [data-processing-dock-anchor], .signin-rift__stage {}';
+    document.head.appendChild(tag);
+    boundsStyle.current = (tag.sheet?.cssRules[0] as CSSStyleRule | undefined)?.style ?? null;
+    return () => {
+      boundsStyle.current = null;
+      tag.remove();
+    };
   }, []);
   // Disable browser's automatic scroll restoration globally
   useEffect(() => {
@@ -473,7 +478,8 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
     const mainEl = mainRef.current;
     if (!mainEl || typeof ResizeObserver === 'undefined') return;
 
-    const root = document.documentElement.style;
+    const root = boundsStyle.current;
+    if (!root) return;
     const standardColumnWidth = (rect: DOMRect) => {
       const shell = Math.min(window.innerWidth, 1280);
       const sidebar = rect.left - (mainEl.parentElement?.getBoundingClientRect().left ?? 0);
@@ -481,7 +487,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
       const rail = w >= 1280 ? 320 : w >= 1024 ? 288 : 0;
       return Math.max(0, shell - sidebar - rail);
     };
-    // Any write on <html> restyles every element: write only changes.
+    // Only invalidate overlays when their bounds change.
     const write = (name: string, value: string) => {
       if (root.getPropertyValue(name) !== value) root.setProperty(name, value);
     };
