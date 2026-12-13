@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCsv, classifyError, groupReference, missingInviteeStatus, sourceList } from '../../public/bots/consolidator-core.js';
+import { buildCsv, classifyError, groupReference, isSupergroup, missingInviteeStatus, sourceList } from '../../public/bots/consolidator-core.js';
 // Parse the browser-only modules too; their initializers run only in the page.
 import '../../public/bots/consolidator-store.js';
 import '../../public/bots/consolidator.js';
@@ -12,6 +12,26 @@ describe('Telegram group consolidator source parsing', () => {
     expect(sourceList('@group_one\n')).toEqual(['@group_one']);
     expect(() => groupReference('https://t.me/+private', true)).toThrow();
     expect(() => groupReference('12345', true)).toThrow();
+  });
+});
+
+describe('Telegram supergroup validation', () => {
+  it('accepts supergroups without requiring the megagroup flag', () => {
+    class Channel {
+      broadcast?: boolean;
+      gigagroup?: boolean;
+    }
+    class Chat {}
+    const Api = { Channel };
+    const destination = new Channel();
+    expect(isSupergroup(destination, Api)).toBe(true);
+    destination.broadcast = false;
+    expect(isSupergroup(destination, Api)).toBe(true);
+    destination.gigagroup = true;
+    expect(isSupergroup(destination, Api)).toBe(true);
+    destination.broadcast = true;
+    expect(isSupergroup(destination, Api)).toBe(false);
+    expect(isSupergroup(new Chat(), Api)).toBe(false);
   });
 });
 

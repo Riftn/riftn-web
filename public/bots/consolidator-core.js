@@ -33,6 +33,12 @@ export function sourceList(value) {
   return sources;
 }
 
+export function isSupergroup(entity, Api) {
+  // The broadcast bit is definitive. megagroup may be omitted on valid
+  // supergroups, while large supergroups use the separate gigagroup bit.
+  return entity instanceof Api.Channel && entity.broadcast !== true;
+}
+
 export function displayName(user) {
   return [user.firstName, user.lastName].filter(Boolean).join(' ') || null;
 }
