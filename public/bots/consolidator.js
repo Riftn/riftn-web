@@ -1,4 +1,4 @@
-import { buildCsv, classifyError, groupReference, missingInviteeStatus, sourceList } from './consolidator-core.js';
+import { buildCsv, classifyError, groupReference, isSupergroup, missingInviteeStatus, sourceList } from './consolidator-core.js';
 import * as store from './consolidator-store.js';
 import { statusLabel, t, translateConsolidatorPage } from './consolidator-i18n.js';
 
@@ -161,7 +161,7 @@ async function prepareGroups() {
   const config = configFromForm();
   const { Api } = await library();
   destination = await client.getEntity(config.destination);
-  if (!(destination instanceof Api.Channel) || !destination.megagroup) {
+  if (!isSupergroup(destination, Api)) {
     throw new Error(t('Destination must be a Telegram supergroup, not a broadcast channel or basic group.'));
   }
   if (!destination.creator && !destination.adminRights?.inviteUsers) {
@@ -174,7 +174,7 @@ async function prepareGroups() {
   sources = new Map();
   for (const reference of config.sources) {
     const source = await client.getEntity(reference);
-    if (!(source instanceof Api.Channel) || !source.megagroup || !source.username) {
+    if (!isSupergroup(source, Api) || !source.username) {
       throw new Error(`${reference} ${t('is not a public Telegram supergroup.')}`);
     }
     if (String(source.id) === String(destination.id)) throw new Error(t('Destination cannot also be a source.'));
