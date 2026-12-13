@@ -37,6 +37,9 @@ const ActivityShelfMenu = lazy(() => import('./ActivityShelfMenu').then(module =
 export function StoryShelf({ showCreateAboveActivity = false }: { showCreateAboveActivity?: boolean }) {
   const { hidden, dismissed } = useActivityShelfPreferences();
   const todayHidden = useTodayBarHidden();
+  useEffect(() => {
+    if (hidden) rememberShelfSeat(todayHidden ? 'none' : 'ask');
+  }, [hidden, todayHidden]);
   if (hidden) return todayHidden ? null : <StoryCreatePill />;
   return <VisibleStoryShelf dismissed={dismissed} todayHidden={todayHidden} showCreateAboveActivity={showCreateAboveActivity} />;
 }
@@ -83,8 +86,26 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   const hasMoments = watchable.length > 0;
   useEffect(() => {
     if (!storiesEnabled || !hasMoments) return;
-    const id = window.setTimeout(() => void import('./StoriesHost').then(m => m.loadStoryViewer()), 1500);
-    return () => window.clearTimeout(id);
+    if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    // A tap still loads the viewer immediately through StoriesHost. Speculative
+    // work can wait if the main thread is busy handling an interaction.
+    let idle: number | undefined;
+    let cancelled = false;
+    const warm = () => {
+      if (cancelled || document.hidden) return;
+      void import('./StoriesHost').then(m => {
+        if (!cancelled && !document.hidden) return m.loadStoryViewer();
+      }).catch(() => { /* Retry on demand. */ });
+    };
+    const id = window.setTimeout(() => {
+      if (typeof window.requestIdleCallback === 'function') idle = window.requestIdleCallback(warm);
+      else warm();
+    }, 1500);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(id);
+      if (idle !== undefined) window.cancelIdleCallback(idle);
+    };
   }, [storiesEnabled, hasMoments]);
 
   // Until the Stories setting and the first shelf are in, the seat keeps the
@@ -97,7 +118,8 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   const hasOwnMoment = !!own?.items.some(item => !dismissed.includes(`story:${item.id}`));
   const bare = storiesEnabled && isAuthenticated && !isLoading && !pending && !hasOwnMoment
     && others.length === 0 && eligibleLive.length === 0;
-  const seat: ShelfSeat = hidden || (bare && todayHidden) ? 'none' : bare ? 'ask' : 'row';
+  const showCreateBar = showCreateAboveActivity && storiesEnabled && isAuthenticated && !todayHidden;
+  const seat: ShelfSeat = hidden || (bare && todayHidden) ? 'none' : bare ? 'ask' : showCreateBar ? 'both' : 'row';
   // Lives arrive a beat after the shelf, and the shelf then checks their
   // hosts again. Until both are in, "nothing up" is not an answer yet.
   const vetting = !!data && !isError && (data.askedHosts ?? '') !== liveHosts;
@@ -105,20 +127,22 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   const holding = eligibleLive.length === 0 && (waiting || ((liveLoading || vetting) && nothingYet));
   // The seat on screen stays put while holding: what the last visit (or the
   // last settled answer this visit) had, so the feed under it never moves.
-  const heldSeat = useRef<ShelfSeat>(expectedShelfSeat());
+  const heldSeat = useRef<ShelfSeat | null>(null);
+  if (heldSeat.current === null) heldSeat.current = expectedShelfSeat();
   if (!holding) heldSeat.current = seat;
   // The loading skeletons read this to hold the right seat on the next visit.
   useEffect(() => {
     if (!holding) rememberShelfSeat(seat);
   }, [holding, seat]);
-  const showCreateBar = showCreateAboveActivity && storiesEnabled && isAuthenticated && !todayHidden;
   if (holding) {
     const lastSeat = heldSeat.current;
     if (lastSeat === 'none') return showCreateBar ? createPill() : null;
-    if (lastSeat === 'ask') return isAuthenticated ? createPill() : null;
+    const reserveBar = (lastSeat === 'both' || lastSeat === 'ask') && !todayHidden && !isAuthenticated;
+    const placeholder = reserveBar ? <div aria-hidden="true" className="home-skeleton-block h-12 mt-[2px] mb-3 rounded-xl" /> : null;
+    if (lastSeat === 'ask') return isAuthenticated ? createPill() : placeholder;
     return (
       <>
-        {showCreateBar && createBar}
+        {showCreateBar ? createBar : placeholder}
         <div data-stories data-story-shelf data-no-swipe data-no-pull role="list" aria-busy="true" {...menuEvents(openMenu)}>
           {isAuthenticated && !showCreateBar && <StoryCreateTile />}
           {[0, 1, 2].map(index => <LoadingPill key={index} />)}

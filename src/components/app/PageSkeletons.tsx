@@ -101,16 +101,18 @@ export function ShelfSeatSkeleton() {
   if (typeof window === 'undefined' || !isShelfPath(window.location.pathname)) return null;
   const seat = expectedShelfSeat();
   if (seat === 'none') return null;
-  if (seat === 'ask') {
-    return <div data-shelf-seat="ask" aria-hidden="true" className="home-skeleton-block h-12 mt-[2px] mb-3 rounded-xl" />;
-  }
+  const ask = <div data-shelf-seat="ask" aria-hidden="true" className="home-skeleton-block h-12 mt-[2px] mb-3 rounded-xl" />;
+  if (seat === 'ask') return ask;
   return (
-    <div data-shelf-seat="row" aria-hidden="true" className="flex gap-2 overflow-hidden py-[2px] mb-[10px]">
-      <div className="home-skeleton-block flex-none w-[52px] h-[52px] rounded-[17px]" />
-      {[0, 1, 2].map(index => (
-        <div key={index} className="home-skeleton-block flex-none w-[150px] h-[52px] rounded-[17px]" />
-      ))}
-    </div>
+    <>
+      {seat === 'both' && ask}
+      <div data-shelf-seat="row" aria-hidden="true" className="flex gap-2 overflow-hidden py-[2px] mb-[10px]">
+        <div className="home-skeleton-block flex-none w-[52px] h-[52px] rounded-[17px]" />
+        {[0, 1, 2].map(index => (
+          <div key={index} className="home-skeleton-block flex-none w-[150px] h-[52px] rounded-[17px]" />
+        ))}
+      </div>
+    </>
   );
 }
 
