@@ -19,7 +19,7 @@ import { Loader2 } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
 import { KitButton, PageBody, PageEmpty, PageIsland, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
 import { FractionThumb } from '@/components/app/fractions/FractionThumb';
-import { TokenAmount } from '@/components/app/DhbAmount';
+import { DhbAmount } from '@/components/app/DhbAmount';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatCount } from '@/lib/format-count';
 import { toast } from 'sonner';
@@ -228,7 +228,7 @@ function Overview({ data, onSource }: { data: EarningsSummary; onSource: (s: Ear
       <PageSection>
         <p className="text-[12px] font-semibold text-zinc-400">{t('earnings.netEarned', 'Net earned')}</p>
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <TokenAmount amount={money(data.totals.net, locale)} coinClassName="h-6 w-6" className="text-[30px] font-bold leading-9 tabular-nums text-white" />
+          <DhbAmount amount={money(data.totals.net, locale)} iconClassName="h-6 w-6" className="text-[30px] font-bold leading-9 tabular-nums text-white" />
           <Change now={data.totals.net} before={data.previous?.net} />
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
