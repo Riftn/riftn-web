@@ -161,8 +161,8 @@ const massiveWeekPost: BlogPostType = {
 
     We had no questions submitted, and nobody has raised their hand to speak for the open mic, so we'll wrap it up there everyone. **Have an amazing night, Riftn family. The best is yet to come.**
   `,
-  bannerImage: '/media/town-hall-ama-banner-new-riftn.png',
-  bannerImageAlt: 'Riftn Town Hall and AMA Highlights showcasing major announcements',
+  bannerImage: '/media/dehub-massive-week-bnb-recognition-first-class-partnership-app-store-launch-banner-r3.jpg',
+  bannerImageAlt: 'Riftn partnerships and app launch highlights',
   author: {
     name: 'Riftn Team',
   },
@@ -278,8 +278,8 @@ const teamFirstClassAgencyPost: BlogPostType = {
 
     The journey from startup to market leader is never easy, but Team First Class Agency has proven that with the right vision, dedication, and creator-first approach, anything is possible. Here's to the next 1,000 streamers and beyond!
   `,
-  bannerImage: '/media/13d7ca20-9fba-4ea4-963d-3b95ec9be963.png',
-  bannerImageAlt: 'Mike Hales at TikTok Live Fest event, representing Team First Class Agency\'s official partnership with TikTok',
+  bannerImage: '/media/leading-the-way-dehub-founders-official-tiktok-partner-agency-becomes-uk-1-with-1000-streamers-banner-r3.jpg',
+  bannerImageAlt: 'First Class live streaming agency on TikTok',
   author: {
     name: 'Riftn Team',
   },
@@ -1163,8 +1163,8 @@ const flagshipGameLaunchPost: BlogPostType = {
 
     Check your allocations here: https://lastchadstanding.com/docs#airdrop-calculator
   `,
-  bannerImage: '/media/f8cf3fce-cacb-4696-b06d-8b1e2a5d170a.png',
-  bannerImageAlt: 'Military helicopter in flight representing the flagship game launch and strategic partnerships',
+  bannerImage: '/media/dehub-flagship-game-launch-partner-airdrop-banner-r3.jpg',
+  bannerImageAlt: 'Last Chad Standing partner airdrop announcement',
   author: {
     name: 'Riftn Team',
   },
@@ -1287,8 +1287,8 @@ const coinbaseDHBPost: BlogPostType = {
 
     **The revolution is here. The future is decentralized. And $DHB is leading the way.**
   `,
-  bannerImage: '/media/coinbase-dhb-banner.png',
-  bannerImageAlt: '$DHB now trading on Coinbase - Riftn leads the decentralized trading revolution',
+  bannerImage: '/media/dhb-now-trading-on-coinbase-banner-r3.jpg',
+  bannerImageAlt: 'Historical Coinbase listing of Base tokens including DHB',
   author: {
     name: 'Riftn Team',
   },
@@ -1431,8 +1431,8 @@ const bnbPoolUpdatePost: BlogPostType = {
 
     The road to recovery may be complex, but our destination remains clear: building the best possible ecosystem for our community while contributing meaningfully to the broader landscape on BNB Chain.
   `,
-  bannerImage: '/media/bnb-pool-update-banner-new.png',
-  bannerImageAlt: 'BNB Pool Update - Riftn\'s journey to recover 876 BNB stuck from 2022 contract issue',
+  bannerImage: '/media/bnb-pool-update-recovery-876-bnb-stuck-2022-pool-banner-r3.jpg',
+  bannerImageAlt: 'Recovery efforts for the old BNB pool',
   author: {
     name: 'Riftn Team',
   },

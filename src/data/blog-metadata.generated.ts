@@ -477,8 +477,8 @@ export const blogPostsMetadata: BlogPost[] = [
     "seoDescription": "Check the official Riftn $RIFT launch status, how to use it in the app, and how it relates to the legacy DHB token.",
     "excerpt": "A guide to Riftn’s in-app $RIFT, its pending on-chain launch, and the legacy DHB token.",
     "content": "",
-    "bannerImage": "/media/how-to-buy-dhb-token-uk-banner-r2.jpg",
-    "bannerImageAlt": "Riftn token guide with the Riftn logo",
+    "bannerImage": "/media/how-to-buy-dhb-token-uk-banner-r3.jpg",
+    "bannerImageAlt": "Riftn token guide to in-app $RIFT and its pending on-chain launch",
     "author": {
       "name": "Mal Jan"
     },
@@ -972,8 +972,8 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "dhb-tradable-on-coinbase-soon",
     "excerpt": "In a landmark move for accessibility, $DHB, along with other Base tokens, will soon be tradable directly on Coinbase, bridging the gap between DEX and CEX liquidity.",
     "content": "",
-    "bannerImage": "/media/435d9da9-f69a-405a-92e1-73c030728cd5.png",
-    "bannerImageAlt": "Base logo on a blue background, representing the Coinbase integration",
+    "bannerImage": "/media/dhb-tradable-on-coinbase-soon-banner-r3.jpg",
+    "bannerImageAlt": "Preview of Base token access on Coinbase",
     "author": {
       "name": "Mal Jan"
     },
@@ -995,8 +995,8 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "community-champions-ugc-ambassadorship-program-launched",
     "excerpt": "A Q2 2025 milestone from Riftn's roadmap: Launched UGC ambassadorship program with 50 vacancies.",
     "content": "",
-    "bannerImage": "/media/443805df-744b-4ab4-80a7-ae59cafe8baa.png",
-    "bannerImageAlt": "Riftn UGC Programme banner",
+    "bannerImage": "/media/community-champions-ugc-ambassadorship-program-launched-banner-r3.jpg",
+    "bannerImageAlt": "Riftn community ambassador program",
     "author": {
       "name": "Mal Jan"
     },
@@ -1070,8 +1070,8 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "get-ready-players-final-snapshot-for-last-chad-standing-airdrop",
     "excerpt": "A Q2 2025 milestone from Riftn's roadmap: Final snapshot for Last Chad Standing game airdrop, for both holders and stakers.",
     "content": "",
-    "bannerImage": "/media/6d868478-769e-4981-b285-4ca5fa215dc5.png",
-    "bannerImageAlt": "Last Chad Standing helicopter",
+    "bannerImage": "/media/get-ready-players-final-snapshot-for-last-chad-standing-airdrop-banner-r3.jpg",
+    "bannerImageAlt": "Final snapshot for the Last Chad Standing airdrop",
     "author": {
       "name": "Mal Jan"
     },
@@ -1220,8 +1220,8 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "main-event-ready-last-chad-standing-full-trailer-gains-mma-promoter-attention",
     "excerpt": "The full trailer landed, and the people who noticed were MMA promoters rather than crypto media. That was the entire objective.",
     "content": "",
-    "bannerImage": "/media/b632bee7-0228-48be-b4ac-7ac0ab5e9994.png",
-    "bannerImageAlt": "Last Chad Standing character helmet",
+    "bannerImage": "/media/main-event-ready-last-chad-standing-full-trailer-gains-mma-promoter-attention-banner-r3.jpg",
+    "bannerImageAlt": "Last Chad Standing trailer debut",
     "author": {
       "name": "Mal Jan"
     },
@@ -1597,8 +1597,8 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "1-million-dollar-raise-completed",
     "excerpt": "Riftn's adult fork, Blocjerk (now fan.site) has completed a $1,000,000 raise backed by several notable VCs, influencers, and launchpads.",
     "content": "",
-    "bannerImage": "/media/bdd1dd4c-eb62-44e7-a205-fced995bdf9f.png",
-    "bannerImageAlt": "$1,000,000 Fundraise",
+    "bannerImage": "/media/1-million-dollar-raise-completed-banner-r3.jpg",
+    "bannerImageAlt": "The funding round for the project now known as fan.site",
     "author": {
       "name": "Mal Jan"
     },
@@ -1722,8 +1722,8 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "full-disclosure-dehubs-comprehensive-transparency-reports",
     "excerpt": "A quick overview of exciting updates coming before the end of 2023, including Streaming, Arcade, Shop, and more.",
     "content": "",
-    "bannerImage": "/media/131924d4-97f2-468e-9b52-cbf384e718ea.png",
-    "bannerImageAlt": "Bird's Eye Overview",
+    "bannerImage": "/media/full-disclosure-dehubs-comprehensive-transparency-reports-banner-r3.jpg",
+    "bannerImageAlt": "Riftn plans for the end of 2023",
     "author": {
       "name": "Mal Jan"
     },
@@ -1994,8 +1994,8 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "the-vision-unfolds-alpha-launch-of-dehubs-integrated-dapp",
     "excerpt": "A Q1 2023 milestone from Riftn's roadmap: Alpha launch of complete d'app integrating all ecosystem components.",
     "content": "",
-    "bannerImage": "/media/c1cb14e2-cd34-452e-99c2-ad402724885e.png",
-    "bannerImageAlt": "Riftn D'App Test Beta Launch",
+    "bannerImage": "/media/the-vision-unfolds-alpha-launch-of-dehubs-integrated-dapp-banner-r3.jpg",
+    "bannerImageAlt": "Early preview of the integrated Riftn app",
     "author": {
       "name": "Mal Jan"
     },
@@ -2791,7 +2791,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "a-new-era-the-rebranding-to-dehub",
     "excerpt": "A rename is usually cosmetic. This one was an argument about what we were building, settled in public.",
     "content": "",
-    "bannerImage": "/media/milestone-rebrand-banner-manrope.jpg",
+    "bannerImage": "/media/a-new-era-the-rebranding-to-dehub-banner-r3.jpg",
     "bannerImageAlt": "Riftn Q3 2021 update: A New Era: The Rebranding to DeHub",
     "author": {
       "name": "Mal Jan"
@@ -2941,8 +2941,8 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "mvp-app-released-listed-on-google-play-store",
     "excerpt": "The Riftn MVP app is now live on the Google Play Store, featuring OTT streaming, protocol-uploaded content, and a YouTube aggregator. Discover what's next on our roadmap.",
     "content": "",
-    "bannerImage": "/media/7c5ce318-2248-49d4-bb92-dc686c8609f1.png",
-    "bannerImageAlt": "FTV - Futurov app on Google Play Store",
+    "bannerImage": "/media/mvp-app-released-listed-on-google-play-store-banner-r3.jpg",
+    "bannerImageAlt": "First app release on Google Play",
     "author": {
       "name": "Mal Jan"
     },
@@ -3933,8 +3933,8 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "DeHub’s next chapter: Riftn, BNB recovery and the road to relaunch",
     "excerpt": "Our proposed move to Riftn, the push for a proper assessment of our stuck BNB, and the plan to get Riftn relaunched and trading.",
     "content": "",
-    "bannerImage": "/media/dehub-to-riftn-transition.png",
-    "bannerImageAlt": "DeHub to Riftn, the next chapter",
+    "bannerImage": "/media/dehub-next-chapter-riftn-bnb-recovery-relaunch-banner-r3.jpg",
+    "bannerImageAlt": "Riftn relaunch and BNB recovery plans",
     "author": {
       "name": "Mal Jan"
     },
@@ -4166,8 +4166,8 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Riftn's Special Week: BNB Recognition, First Class Partnership, App Store Launch, and a Pipeline of Game-Changing Features",
     "excerpt": "What a week! Riftn finally earned serious recognition from the BNB Chain team, launched an official partnership with First Class Agency onboarding 1,200+ streamers, submitted to app stores, and unveiled a special pipeline of game-changing features.",
     "content": "",
-    "bannerImage": "/media/town-hall-ama-banner-new-riftn.png",
-    "bannerImageAlt": "Riftn Town Hall and AMA Highlights showcasing major announcements",
+    "bannerImage": "/media/dehub-massive-week-bnb-recognition-first-class-partnership-app-store-launch-banner-r3.jpg",
+    "bannerImageAlt": "Riftn partnerships and app launch highlights",
     "author": {
       "name": "Mal Jan"
     },
@@ -4193,8 +4193,8 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Leading the Way: Riftn Founder's Official TikTok Partner Agency Becomes UK #1 with 1,000 Streamers",
     "excerpt": "From a bold idea to a national force in livestreaming, Team First Class Agency has officially hit a milestone worth celebrating. Co-founded by Mike Hales and Indi Jay Cammish, the TikTok official partner agency has now grown to over 1,000 active live streamers.",
     "content": "",
-    "bannerImage": "/media/13d7ca20-9fba-4ea4-963d-3b95ec9be963.png",
-    "bannerImageAlt": "Mike Hales at TikTok Live Fest event, representing Team First Class Agency's official partnership with TikTok",
+    "bannerImage": "/media/leading-the-way-dehub-founders-official-tiktok-partner-agency-becomes-uk-1-with-1000-streamers-banner-r3.jpg",
+    "bannerImageAlt": "First Class live streaming agency on TikTok",
     "author": {
       "name": "Mal Jan"
     },
@@ -4490,8 +4490,8 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Riftn's Flag Ship Game Launch & Partner Airdrop",
     "excerpt": "We're thrilled to officially confirm the airdrop allocation for our flagship game, Last Chad Standing (LCS), and our most anticipated partner launch yet.",
     "content": "",
-    "bannerImage": "/media/f8cf3fce-cacb-4696-b06d-8b1e2a5d170a.png",
-    "bannerImageAlt": "Military helicopter in flight representing the flagship game launch and strategic partnerships",
+    "bannerImage": "/media/dehub-flagship-game-launch-partner-airdrop-banner-r3.jpg",
+    "bannerImageAlt": "Last Chad Standing partner airdrop announcement",
     "author": {
       "name": "Mal Jan"
     },
@@ -4515,8 +4515,8 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "$DHB now trading on Coinbase!",
     "excerpt": "Coinbase officially lists all Base tokens, including $DHB with direct access to hundreds of millions of investors. A monumental step forward for decentralized trading.",
     "content": "",
-    "bannerImage": "/media/coinbase-dhb-banner.png",
-    "bannerImageAlt": "$DHB now trading on Coinbase - Riftn leads the decentralized trading revolution",
+    "bannerImage": "/media/dhb-now-trading-on-coinbase-banner-r3.jpg",
+    "bannerImageAlt": "Historical Coinbase listing of Base tokens including DHB",
     "author": {
       "name": "Mal Jan"
     },
@@ -4541,8 +4541,8 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Old BNB Pool Update",
     "excerpt": "The road to recovering 876 BNB stuck in our old pool from 2022, & what happens if we do.",
     "content": "",
-    "bannerImage": "/media/bnb-pool-update-banner-new.png",
-    "bannerImageAlt": "BNB Pool Update - Riftn's journey to recover 876 BNB stuck from 2022 contract issue",
+    "bannerImage": "/media/bnb-pool-update-recovery-876-bnb-stuck-2022-pool-banner-r3.jpg",
+    "bannerImageAlt": "Recovery efforts for the old BNB pool",
     "author": {
       "name": "Mal Jan"
     },

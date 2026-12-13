@@ -34,12 +34,12 @@ const applyPostOverrides = (post: BlogPost): BlogPost => {
   const newPost = { ...withPostAuthor(post) };
 
   if (post.slug === '1-million-dollar-raise-completed') {
-    newPost.bannerImage = '/media/bdd1dd4c-eb62-44e7-a205-fced995bdf9f.png';
-    newPost.bannerImageAlt = '$1,000,000 Fundraise';
+    newPost.bannerImage = '/media/1-million-dollar-raise-completed-banner-r3.jpg';
+    newPost.bannerImageAlt = 'The funding round for the project now known as fan.site';
     newPost.featured = true;
   } else if (post.slug === 'get-ready-players-final-snapshot-for-last-chad-standing-airdrop---a-dehub-milestone-from-q2-2025') {
-    newPost.bannerImage = '/media/6d868478-769e-4981-b285-4ca5fa215dc5.png';
-    newPost.bannerImageAlt = 'Last Chad Standing helicopter';
+    newPost.bannerImage = '/media/get-ready-players-final-snapshot-for-last-chad-standing-airdrop-banner-r3.jpg';
+    newPost.bannerImageAlt = 'Final snapshot for the Last Chad Standing airdrop';
     newPost.publishedAt = '2025-04-01T10:00:00.000Z';
     newPost.readingTime = 5;
     newPost.content = `## A New Era of Gaming: Why Last Chad Standing is a Game-Changer
@@ -94,8 +94,8 @@ To ensure you qualify, hold or stake your assets before the deadline and until y
 
 Stay tuned, and get ready to play. The arena awaits.`;
   } else if (post.slug === 'main-event-ready-last-chad-standing-full-trailer-gains-mma-promoter-attention---a-dehub-milestone-from-q1-2025') {
-    newPost.bannerImage = '/media/b632bee7-0228-48be-b4ac-7ac0ab5e9994.png';
-    newPost.bannerImageAlt = 'Last Chad Standing character helmet';
+    newPost.bannerImage = '/media/main-event-ready-last-chad-standing-full-trailer-gains-mma-promoter-attention-banner-r3.jpg';
+    newPost.bannerImageAlt = 'Last Chad Standing trailer debut';
   } else if (post.slug === 'fresh-experience-revamped-app-feed-with-audio-replies--live-talk-spaces---a-dehub-milestone-from-q2-2025') {
     newPost.bannerImage = '/media/eeb2e5c9-2347-4865-876e-31f38fe4412a.png';
     newPost.bannerImageAlt = 'Riftn Revamped App Feed';
@@ -104,8 +104,8 @@ Stay tuned, and get ready to play. The arena awaits.`;
     newPost.bannerImage = '/media/transparency-hub-dhbscancom-launches-for-contract-activity-t-banner-r2.jpg';
     newPost.bannerImageAlt = 'DHBScan.com banner';
   } else if (post.slug === 'community-champions-ugc-ambassadorship-program-launched---a-dehub-milestone-from-q2-2025') {
-    newPost.bannerImage = '/media/443805df-744b-4ab4-80a7-ae59cafe8baa.png';
-    newPost.bannerImageAlt = 'Riftn UGC Programme banner';
+    newPost.bannerImage = '/media/community-champions-ugc-ambassadorship-program-launched-banner-r3.jpg';
+    newPost.bannerImageAlt = 'Riftn community ambassador program';
     newPost.publishedAt = '2025-05-10T10:00:00.000Z';
     newPost.readingTime = 5;
     newPost.content = `## Become a Riftn Ambassador: Announcing Our UGC Programme
@@ -370,8 +370,8 @@ As we rapidly enter the middle age of our development stages, we will no longer 
   } else if (post.slug === 'the-vision-unfolds-alpha-launch-of-dehubs-integrated-dapp---a-dehub-milestone-from-q1-2023') {
     newPost.title = "The Vision Unfolds: Test Beta Launch of the Riftn d'App";
     newPost.publishedAt = '2023-01-16T10:00:00.000Z';
-    newPost.bannerImage = '/media/c1cb14e2-cd34-452e-99c2-ad402724885e.png';
-    newPost.bannerImageAlt = 'Riftn D\'App Test Beta Launch';
+    newPost.bannerImage = '/media/the-vision-unfolds-alpha-launch-of-dehubs-integrated-dapp-banner-r3.jpg';
+    newPost.bannerImageAlt = 'Early preview of the integrated Riftn app';
     newPost.content = `To start, we've listed all the functions available to test in this stage of the private beta. The rest will be available in the coming days to weeks prior to public launch but as you can see, we're through the bulk of the developments and all but complete! Thank you for taking the time to test the d'app and we look forward to receiving all feedback publicly and privately to tech@dehub.net.
 
 - Standard Uploads (live stream disabled)
@@ -754,8 +754,8 @@ This is Coinbase's rollout, not ours. We do not control the timing, the ordering
 What we can say is that when it arrives, it will not require anything from you, and it will not require anything from us.
 
 Stay tuned for more updates as we approach this exciting milestone!`,
-    bannerImage: '/media/435d9da9-f69a-405a-92e1-73c030728cd5.png',
-    bannerImageAlt: 'Base logo on a blue background, representing the Coinbase integration',
+    bannerImage: '/media/dhb-tradable-on-coinbase-soon-banner-r3.jpg',
+    bannerImageAlt: 'Preview of Base token access on Coinbase',
     author: {
       name: 'Riftn Team',
     },
@@ -862,8 +862,8 @@ The journey is just beginning. Our MVP is a launchpad for a host of revolutionar
 We invite you to download the app, explore the features, and share your feedback. You are the pioneers of this new era, and your insights are crucial as we continue to build and innovate.
 
 Thank you for being part of our community. The future is bright, and it is being built on Riftn.`,
-    bannerImage: '/media/7c5ce318-2248-49d4-bb92-dc686c8609f1.png',
-    bannerImageAlt: 'FTV - Futurov app on Google Play Store',
+    bannerImage: '/media/mvp-app-released-listed-on-google-play-store-banner-r3.jpg',
+    bannerImageAlt: 'First app release on Google Play',
     author: {
       name: 'Riftn Team',
     },

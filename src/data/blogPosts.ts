@@ -170,7 +170,7 @@ const MILESTONE_BANNERS: Record<string, string> = {
   'building-for-all-app-rebuild-with-react-native---a-dehub-milestone-from-q3-2021':
     '/media/milestone-react-native-banner-manrope.jpg',
   'a-new-era-the-rebranding-to-dehub---a-dehub-milestone-from-q3-2021':
-    '/media/milestone-rebrand-banner-manrope.jpg',
+    '/media/a-new-era-the-rebranding-to-dehub-banner-r3.jpg',
   'navigating-challenges-addressing-a-v1-smart-contract-security-issue---a-dehub-milestone-from-q2-2021':
     '/media/milestone-v1-security-banner-manrope.jpg',
   'diving-in-first-dehub-liquidity-pools-on-pancake-swap---a-dehub-milestone-from-q2-2021':
@@ -637,8 +637,8 @@ We are together, forever.`,
     // The image applyPostOverrides already substitutes for this slug. It was a
     // stock photo, so the one path that reads this post without the overrides
     // disagreed with every path that applies them.
-    bannerImage: '/media/bdd1dd4c-eb62-44e7-a205-fced995bdf9f.png',
-    bannerImageAlt: '$1,000,000 raise for fan.site',
+    bannerImage: '/media/1-million-dollar-raise-completed-banner-r3.jpg',
+    bannerImageAlt: 'The funding round for the project now known as fan.site',
     author: { name: 'Riftn Team' },
     publishedAt: new Date('2024-03-08').toISOString(),
     tags: ['Fundraising', 'Fan.site', 'Investment', '2024', 'Ecosystem'],
@@ -808,8 +808,8 @@ const transparencyPost = blogPosts.find(p => p.slug === transparencyPostSlug);
 if (transparencyPost) {
   transparencyPost.title = "What's in store for the end of the year?";
   transparencyPost.excerpt = "A quick overview of exciting updates coming before the end of 2023, including Streaming, Arcade, Shop, and more.";
-  transparencyPost.bannerImage = '/media/131924d4-97f2-468e-9b52-cbf384e718ea.png';
-  transparencyPost.bannerImageAlt = "Bird's Eye Overview";
+  transparencyPost.bannerImage = '/media/full-disclosure-dehubs-comprehensive-transparency-reports-banner-r3.jpg';
+  transparencyPost.bannerImageAlt = "Riftn plans for the end of 2023";
   transparencyPost.content = `### What's in store for the end of the year?
 
 2023 has quickly flashed before our eyes, but we still have many exciting updates coming before yearend.
