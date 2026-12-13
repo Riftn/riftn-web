@@ -20,7 +20,8 @@ export function useTabIndicator<T extends string>(
   const buttonRefs = useRef<Partial<Record<T, HTMLElement | null>>>({});
   const trackingRafRef = useRef<number | null>(null);
   const initialTabRef = useRef<T>(activeTab);
-  const hasMountedRef = useRef(false);
+  const previousTab = useRef(activeTab);
+  const previousLayout = useRef(layoutShiftKey);
   const [rect, setRect] = useState({ x: 0, y: 0, width: 0, height: 0, ready: false });
   const shrinkFactor = 1 - shrinkWidthByPercent / 100;
 
@@ -123,14 +124,11 @@ export function useTabIndicator<T extends string>(
   // Only track for duration AFTER user switches tabs (not on initial mount)
   useEffect(() => {
     if (!pageActive) { stopTracking(); return; }
-    if (!hasMountedRef.current) {
-      hasMountedRef.current = true;
-      // On mount, just do a single delayed update instead of 700ms polling
-      const raf = requestAnimationFrame(() => {
-        requestAnimationFrame(update);
-      });
-      return () => cancelAnimationFrame(raf);
-    }
+    // A cached page becoming visible is measured by the layout effect.
+    // Only an actual tab or layout change needs transition tracking.
+    if (previousTab.current === activeTab && previousLayout.current === layoutShiftKey) return;
+    previousTab.current = activeTab;
+    previousLayout.current = layoutShiftKey;
     // Skip polling during drag — drag controls indicator position directly via DOM.
     // When activeTab changes mid-drag (boundary crossing), we don't want the RAF loop
     // fighting our imperative transform updates.

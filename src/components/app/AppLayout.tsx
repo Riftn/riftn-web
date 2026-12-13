@@ -13,6 +13,7 @@ import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 // so a phone never downloads it. Desktop kicks the fetch off here, at module
 // evaluation, so the chunk is in flight before React mounts and the rail
 // arrives a beat behind the rest of the shell instead of a round trip later.
+import { useWelcomeFocus } from '@/hooks/use-welcome-focus';
 import { HomeRightSidebarSkeleton } from './PageSkeletons';
 const loadRightSidebar = () => import('./RightSidebar').then(m => ({ default: m.RightSidebar }));
 const RightSidebar = React.lazy(loadRightSidebar);
@@ -33,8 +34,11 @@ if (typeof window !== 'undefined' && window.matchMedia?.('(min-width: 1024px)').
 const RailPlaceholder = HomeRightSidebarSkeleton;
 
 function DesktopRightRail() {
+  const waiting = useWelcomeFocus();
+  const { pathname } = useLocation();
   const isDesktop = useIsDesktopViewport();
   if (!isDesktop) return null;
+  if (waiting && pathname === '/') return <RailPlaceholder />;
   return (
     <Suspense fallback={<RailPlaceholder />}>
       <ProfileRimColors />
@@ -384,7 +388,8 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
     if (!onHomeFeed) return;
     // The URL moves on the tap, before this listener is removed, and the page
     // that replaces the feed can clamp the scroll on its way in.
-    const save = () => {
+    const save = (event: Event) => {
+      if (event.target !== document && event.target !== document.body && event.target !== document.documentElement) return;
       if (isHomeFeedRoute(window.location.pathname)) homeScrollTopRef.current = getDocumentScrollTop();
     };
     document.addEventListener('scroll', save, { capture: true, passive: true });
@@ -432,8 +437,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
     if (onHomeFeed) {
       if (isHomeFeedRoute(prev)) return;
       const top = homeScrollTopRef.current;
-      if (top > 0) return restoreDocumentScroll(top);
-      return;
+      return restoreDocumentScroll(top);
     }
 
     // A fresh visit to any other kept-alive page starts at its top, before
@@ -491,7 +495,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
       }
     };
 
-    updateBounds();
+    // ResizeObserver supplies the initial size before paint after layout.
     const observer = new ResizeObserver(updateBounds);
     observer.observe(mainEl);
     window.addEventListener('resize', updateBounds);

@@ -2,6 +2,7 @@
  * Hook for fetching staking page data
  */
 import { useQuery } from '@tanstack/react-query';
+import { useRouteVisible, useSurfaceVisible } from '@/hooks/use-route-visible';
 import { useLocation } from 'react-router-dom';
 import { fetchStakingStats, getUserLegacyStake, getUserEarnedBNB, getStakingAllowance } from '@/lib/contracts/staking';
 import { useTokenPrices } from './use-token-prices';
@@ -87,8 +88,7 @@ export function useStakingStats() {
 
 /** True while the user is actually on the staking page (reactive). */
 export function useIsStakeRouteActive(): boolean {
-  const { pathname } = useLocation();
-  return pathname === '/stake' || pathname === '/app/stake';
+  return useRouteVisible('stake');
 }
 
 /**
@@ -153,8 +153,7 @@ export function useUserStakingData() {
   // /stake, /app/stake and /app/wallet. useLocation re-renders on navigation,
   // so the interval below flips on/off as the user moves around the app.
   const { pathname } = useLocation();
-  const isStakingSurfaceActive =
-    pathname === '/stake' || pathname === '/app/stake' || pathname === '/app/wallet';
+  const isStakingSurfaceActive = useSurfaceVisible() && /^\/(?:stake|app\/(?:stake|wallet))\/?$/.test(pathname);
 
   return useQuery({
     queryKey: ['user-staking-data', walletAddress?.toLowerCase()],
