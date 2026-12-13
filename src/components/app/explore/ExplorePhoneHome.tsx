@@ -17,7 +17,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  *
  * @module components/app/explore/ExplorePhoneHome
  */
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import { useStableNavigate } from '@/hooks/use-stable-navigate';
@@ -117,7 +117,7 @@ export function ExplorePhoneHome({
   onSearch,
   onRemoveSearch,
   onClearSearches,
-  children,
+  onListsReady,
 }: {
   categories: DeHubCategory[];
   onCategory: (id: string) => void;
@@ -125,8 +125,7 @@ export function ExplorePhoneHome({
   onSearch: (term: string) => void;
   onRemoveSearch: (term: string) => void;
   onClearSearches: () => void;
-  /** What follows the lists on the page. It waits for them like they wait for each other. */
-  children?: ReactNode;
+  onListsReady: () => void;
 }) {
   const { t: _copy } = _useCopy();
   const navigate = useStableNavigate();
@@ -160,6 +159,9 @@ export function ExplorePhoneHome({
   const belowTrending = !weekTopicsLoading && !allTopicsLoading;
   const belowLive = belowTrending && !liveLoading;
   const belowTokens = belowLive && !tickersLoading;
+  useEffect(() => {
+    if (belowTokens) onListsReady();
+  }, [belowTokens, onListsReady]);
   const live = useMemo(() => {
     const streams = (liveData?.pages.flatMap((p) => p.data || []) ?? [])
       .map((s, i) => mapApiLiveStreamToLocal(s, i))
@@ -197,7 +199,6 @@ export function ExplorePhoneHome({
   const shownLive = liveOpen ? live : live.slice(0, LIVE_COLLAPSED);
 
   return (
-    <>
     <div data-explore-phone-home className="divide-y divide-zinc-800/60">
       {recentSearches.length > 0 && (
         <ExploreListSection
@@ -341,7 +342,5 @@ export function ExplorePhoneHome({
       {belowTokens && <MobileWhoToFollowCarousel surface="explore" rows />}
       {belowTokens && <NewMembersCarousel surface="explore" rows />}
     </div>
-    {belowTokens && children}
-    </>
   );
 }
