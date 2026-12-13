@@ -9,6 +9,7 @@ afterEach(() => {
 
 function feed(width: number, columnWidth: number, mainWidth = width, mainLeft = 0) {
   vi.stubGlobal('innerWidth', width);
+  vi.stubGlobal('innerHeight', 360);
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
   const main = document.createElement('main');
   main.setAttribute('data-main-panel', '');
@@ -30,6 +31,17 @@ describe('portrait layout in the actual feed column', () => {
     expect(view.result.current).toBe(true);
     act(() => {
       vi.stubGlobal('innerWidth', 390);
+      window.dispatchEvent(new Event('resize'));
+    });
+    expect(view.result.current).toBe(false);
+  });
+
+  it('stacks the player when the window becomes taller than the feed is wide', () => {
+    const ref = feed(800, 768);
+    const view = renderHook(() => useTabletPortraitFeed(ref, true));
+    expect(view.result.current).toBe(true);
+    act(() => {
+      vi.stubGlobal('innerHeight', 1280);
       window.dispatchEvent(new Event('resize'));
     });
     expect(view.result.current).toBe(false);

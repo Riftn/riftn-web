@@ -14,7 +14,7 @@ export function useTabletPortraitFeed(ref: RefObject<HTMLDivElement>, enabled: b
     const update = () => {
       const rect = main.getBoundingClientRect();
       const hasSidePanels = rect.left > 1 || rect.width < window.innerWidth - 2;
-      setFits(isTabletPortraitFeed(window.innerWidth, card.getBoundingClientRect().width, hasSidePanels));
+      setFits(isTabletPortraitFeed(window.innerWidth, window.innerHeight, card.getBoundingClientRect().width, hasSidePanels));
     };
     update();
     const observer = new ResizeObserver(update);
