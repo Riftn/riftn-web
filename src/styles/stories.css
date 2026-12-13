@@ -35,6 +35,7 @@ html[data-theme='war'] [data-stories] {
   gap: 8px;
   overflow-x: auto;
   overscroll-behavior-x: none;
+  touch-action: manipulation;
   scrollbar-width: none;
   padding: 2px 0;
   margin: 0 0 10px;
@@ -97,6 +98,14 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-story-tile] {
   --st-key: var(--st-acc);
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   backdrop-filter: blur(18px) saturate(1.4);
+}
+/* Avoid sampling the moving feed behind every pill on touch screens. */
+@media (pointer: coarse) {
+  html [data-story-shelf] > [data-story-tile] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    touch-action: manipulation;
+  }
 }
 @media (hover: hover) and (pointer: fine) {
   [data-story-tile]:active { transform: scale(0.97); }
