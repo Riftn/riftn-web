@@ -30,6 +30,33 @@ type Phase = 'entry' | 'confirm' | 'approved' | 'refused';
 
 export default function LinkTvPage() {
   const { t } = useTranslation();
+  const [params] = useSearchParams();
+  if (params.get('tvTips') === '1') {
+    return (
+      <div className="min-h-screen">
+        <PageIsland back icon="tv" title={t('linkTv.tips', { defaultValue: 'TV requests' })} />
+        <PageBody measure>
+          <PageEmpty
+            icon="tv"
+            title={t('linkTv.reviewTip', { defaultValue: 'Review your tip on your phone' })}
+            body={t('linkTv.tipSteps', {
+              defaultValue: 'Sign in to the Riftn app with the same account as your TV. Open Settings → Privacy → TV requests. Check the TV, creator and amount before confirming. Scanning alone sends nothing.',
+            })}
+            action={
+              <KitButton onClick={() => window.location.assign('dehub://link?tvTips=1')}>
+                {t('linkTv.openApp', { defaultValue: 'Open Riftn' })}
+              </KitButton>
+            }
+          />
+        </PageBody>
+      </div>
+    );
+  }
+  return <PairTv />;
+}
+
+function PairTv() {
+  const { t } = useTranslation();
   const { isAuthenticated, openLoginModal } = useAuth();
   const [params] = useSearchParams();
   const [code, setCode] = useState(() => normalisePairingCode(params.get('code') ?? ''));
