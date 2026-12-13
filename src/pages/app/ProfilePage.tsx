@@ -1,3 +1,4 @@
+import { profileSummary } from '../../../server/search-copy.js';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { tokenLabel } from '@/lib/token-label';
@@ -192,7 +193,7 @@ const PROFILE_TAB_BEAM_DROP = 4;
 
 export default function ProfilePage() {
   const { t: _copy } = _useCopy();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { theme, themeChoice } = useAppTheme();
   // Colourful (Requests 58430b4a): the open tab row names each tab beside its icon.
   const colourfulTabs = themeChoice === 'colourful';
@@ -801,7 +802,9 @@ return () => rail.removeEventListener('wheel', onWheel);
           split the signal between two URLs for every profile. */}
       <SEOHead
         title={(data.profile?.name || data.profile?.handle) ? _copy("copy.d63869b9dc77", { defaultValue: "{{value1}} on Riftn — posts, videos & profile", value1: data.profile?.name || data.profile?.handle }) : _copy("copy.31169fe03ec0", { defaultValue: "Profile on Riftn" })}
-        description={data.profile?.bio || _copy("copy.11ef7a60f50a", { defaultValue: "View {{value1}} on Riftn", value1: data.profile?.name || data.profile?.handle || _copy("copy.f119e4acc42e", { defaultValue: "this profile" }) })}
+        description={data.profile?.handle && !data.isTargetPrivate && i18n.language?.startsWith('en')
+            ? profileSummary(data.profile.handle, data.profile.bio || '')
+            : data.profile?.bio || _copy("copy.11ef7a60f50a", { defaultValue: "View {{value1}} on Riftn", value1: data.profile?.name || data.profile?.handle || _copy("copy.f119e4acc42e", { defaultValue: "this profile" }) })}
         url={`https://riftn.com/${(data.profile?.handle || '').replace(/^@/, '')}`}
         aiScraping={data.profile ? getAiScrapingPreference(data.profile.customs) : undefined}
         feed={data.profile?.handle && !data.isTargetPrivate ? { url: profileFeedUrl(data.profile.handle) } : undefined}

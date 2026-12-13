@@ -1,3 +1,4 @@
+import { searchCopy } from '../../server/search-copy.js';
 import { localizePageJsonLd } from '../../server/public-page-locales.js';
 import { useLocation } from 'react-router-dom';
 import { usePublicPageLocale } from '@/hooks/usePublicPageLocale';
@@ -72,8 +73,11 @@ export function SEOHead({
   const initialThread = isActivePage && typeof window !== 'undefined'
     ? publicThreadHeadFor(canonicalUrl) : undefined;
   const thread = !noindex && type === 'article' ? initialThread : undefined;
-  const fullTitle = thread?.title || page.data?.title || title || t(HUB_ROUTE_META.home.titleKey);
-  const desc = thread?.description || (page.data?.description ?? description ?? t(HUB_ROUTE_META.home.descriptionKey));
+  const rawTitle = thread?.title || page.data?.title || title || t(HUB_ROUTE_META.home.titleKey);
+  const rawDesc = thread?.description || (page.data?.description ?? description ?? t(HUB_ROUTE_META.home.descriptionKey));
+  const { title: fullTitle, description: desc } = noindex || noCanonical || thread
+    ? { title: rawTitle, description: rawDesc }
+    : searchCopy(page.route, page.language, rawTitle, rawDesc);
   const ld = thread?.jsonLd ?? (
     jsonLd && page.data ? localizePageJsonLd(jsonLd, page.route, page.language, page.data)
       : jsonLd ? { ...jsonLd, inLanguage: page.language, ...(typeof jsonLd.url === 'string' ? { url: canonicalUrl } : {}) } : jsonLd);

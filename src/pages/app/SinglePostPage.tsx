@@ -1,3 +1,4 @@
+import { postSummary } from '../../../server/search-copy.js';
 import { canShareToMoment } from '@/lib/moment-share';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { CoAuthorInviteBanner } from '@/components/app/co-authors/CoAuthorInviteBanner';
@@ -909,7 +910,7 @@ function SlugNotFound() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-8 text-center">
       <SEOHead title="Post not found | Riftn" noindex noCanonical />
-      <p className="text-foreground font-medium">{_copy("copy.fb44f57948b0", { defaultValue: "This post doesn't exist" })}</p>
+      <h1 className="text-foreground font-medium">{_copy("copy.fb44f57948b0", { defaultValue: "This post doesn't exist" })}</h1>
       <p className="text-muted-foreground text-sm">{_copy("copy.23b0c7979c69", { defaultValue: "The link may be wrong, or the post was deleted." })}</p>
       <button
         onClick={() => navigate('/app')}
@@ -1734,6 +1735,11 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   const postLocked = !!(post?.is_locked || post?.streamInfo?.isLockContent);
   const publicExcerpt = postLocked ? '' : post?.description?.trim();
 
+  const searchTitle = post?.title || post?.name || fallbackTitle;
+  const searchDescription = post && !postLocked && i18n.language?.startsWith('en')
+    ? postSummary(searchTitle, publicExcerpt || '', String(post.tokenId || id))
+    : publicExcerpt || searchTitle;
+
   // Immersive layout for videos - uses fixed positioning to overlay the header area on mobile/tablet
   // Desktop gets standard layout with PageHeader
   // Both include the related videos feed below the main content
@@ -1741,8 +1747,8 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
     const videoData = toVideoItem(post);
     // This branch returns before the shared SEOHead below — without its own,
     // shared video links get the generic app title and no OG tags.
-    const videoSeoTitle = post.title || post.name || fallbackTitle;
-    const videoSeoDesc = publicExcerpt || videoSeoTitle;
+    const videoSeoTitle = searchTitle;
+    const videoSeoDesc = searchDescription;
 
     return (
       <>
@@ -1952,8 +1958,13 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   }
 
   // Build SEO title/description from post data
-  const seoTitle = post?.title || post?.name || fallbackTitle;
-  const seoDesc = publicExcerpt || fallbackTitle;
+  const unavailable = !post && !isLoading;
+  const seoTitle = unavailable
+    ? _copy("copy.0a78f0f5908f", { defaultValue: "Post Not Found" }) + ' | Riftn'
+    : searchTitle;
+  const seoDesc = unavailable
+    ? _copy("copy.cc0a24992143", { defaultValue: "This post may have been removed or the link is incorrect." })
+    : searchDescription;
 
   // Standard layout for other content types
   const isLivePost = contentType === 'live';
@@ -2073,15 +2084,15 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
 
   return (
     <>
-      {post && <h1 className="sr-only">{seoTitle}</h1>}
-      <SEOHead noindex={!post || postLocked}
+      {(post || unavailable) && <h1 className="sr-only">{seoTitle}</h1>}
+      <SEOHead noindex={!post || postLocked} noCanonical={unavailable}
         title={seoTitle}
         description={seoDesc}
         image={post?.socialImageUrl ? buildFeedImageUrls([post.socialImageUrl])?.[0] : post?.articleImageUrl ? buildFeedImageUrls([post.articleImageUrl])?.[0] : undefined}
         url={postSeoUrl(id, (post as any)?.articleSlug)}
         type="article"
         aiScraping={getAiScrapingPreference((post as any)?.minterUser?.customs)}
-        jsonLd={{
+        jsonLd={!post ? undefined : {
           '@context': 'https://schema.org',
           '@type': 'Article',
           headline: seoTitle,
