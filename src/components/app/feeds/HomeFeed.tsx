@@ -1968,17 +1968,19 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
 
   // Desktop can show a row of cards. On narrow screens let viewport
   // observation mount the next cards after the first one commits.
-  const eagerCardCount = useIsDesktopViewport() ? 3 : 1;
+  const desktopFeed = useIsDesktopViewport();
   const renderFeedItem = (item: FeedItemType, index: number, section: 'optimistic' | 'pinned' | 'feed' = 'feed', beforeShorts = false, afterShorts = false) => {
     const firstFeedPost = isFirstVisibleFeedCard(section, index, visibleOptimisticPosts.length, !!pinnedItem);
+    // The card and its media share one priority budget, including pinned posts.
+    const eager = desktopFeed ? index < 3 : firstFeedPost;
     const card = (() => {
       switch (item.type) {
         case 'post':
           return <FeedPostBgSlot key={`post-${item.data.id}`} post={item.data}><PostCard post={item.data} /></FeedPostBgSlot>;
         case 'video':
-          return <VideoCard key={`video-${item.data.id}`} video={item.data} aboveFold={index < 3} deferMediaOnBoot firstFeedPost={firstFeedPost} disableAutoplay={shouldSkipInlineAutoplay()} />;
+          return <VideoCard key={`video-${item.data.id}`} video={item.data} aboveFold={eager} deferMediaOnBoot firstFeedPost={firstFeedPost} disableAutoplay={shouldSkipInlineAutoplay()} />;
         case 'image':
-          return <ImageCard key={`image-${item.data.id}`} post={item.data} aboveFold={index < 3} />;
+          return <ImageCard key={`image-${item.data.id}`} post={item.data} aboveFold={eager} />;
         case 'shorts':
           return <ShortsReel key={`shorts-${index}`} shorts={item.data} pool={shortsPool} onLoadMore={loadMoreShorts}
             hasMore={shortsHasMore} isLoadingMore={shortsLoadingMore} />;
@@ -2025,11 +2027,11 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
           key={`list-${key}`}
           data-feed-list-item=""
           data-feed-token-id={frameProps['data-feed-token-id']}
-          eager={index < eagerCardCount} estimatedHeight={LIST_CARD_ESTIMATE}
+          eager={eager} estimatedHeight={LIST_CARD_ESTIMATE}
           vanishOnDislike={(item.data as any)?.id}
         >
           <Suspense fallback={<div className="aspect-video w-full" />}>
-            <FeedListCard entry={item as FeedListItem} eager={index < 3} />
+            <FeedListCard entry={item as FeedListItem} eager={eager} />
           </Suspense>
         </WindowedFeedItem>
       );
@@ -2038,7 +2040,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
       <WindowedFeedItem
         key={key}
         {...(retained ? {} : frameProps)}
-        eager={index < eagerCardCount} estimatedHeight={parseInt(intrinsicH, 10)}
+        eager={eager} estimatedHeight={parseInt(intrinsicH, 10)}
         // A card arriving with a new page eases in once (the slot outlives
         // windowing, so scrolling back never replays it). Single column only:
         // masonry re-packs columns and would replay it.
