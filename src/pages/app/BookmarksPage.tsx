@@ -2,7 +2,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { BrandIcon, ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { useState, useEffect, useRef, useCallback, type TouchEvent } from 'react';
-import { Clock, FileText, Loader2, Ticket, FolderOpen } from "lucide-react";
+import { ArrowDownWideNarrow, ArrowUpWideNarrow, FileText, Loader2, Ticket, FolderOpen } from "lucide-react";
 import LayoutGrid from "@/components/ui/cut-icons/apps";
 import Image from "@/components/ui/cut-icons/images";
 import Video from "@/components/ui/cut-icons/video";
@@ -36,7 +36,8 @@ const tabKeys = [
   { labelKey: 'bookmarks.liked', value: 'liked' as BookmarkType, icon: ThumbsUp },
   { labelKey: 'bookmarks.history', value: 'history' as BookmarkType, icon: History },
   { labelKey: 'bookmarks.folders', value: 'folders' as BookmarkType, icon: FolderOpen },
-  { labelKey: 'bookmarks.recent', value: 'recent' as BookmarkType, icon: Clock },
+  { labelKey: 'profile.sortNewest', value: 'recent' as BookmarkType, icon: ArrowDownWideNarrow },
+  { labelKey: 'profile.sortOldest', value: 'oldest' as BookmarkType, icon: ArrowUpWideNarrow },
   { labelKey: 'bookmarks.paidPpv', value: 'ppv' as BookmarkType, icon: Ticket },
   { labelKey: 'bookmarks.images', value: 'images' as BookmarkType, icon: Image },
   { labelKey: 'bookmarks.videos', value: 'videos' as BookmarkType, icon: Video },

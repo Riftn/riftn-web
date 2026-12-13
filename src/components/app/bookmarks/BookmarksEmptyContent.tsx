@@ -9,6 +9,7 @@ const tabConfig: Record<BookmarkType, { icon: ThemeIconKey; titleKey: string; de
   history: { icon: 'stats', titleKey: 'bookmarks.noHistoryYet', descKey: 'bookmarks.historyStartSaving' },
   folders: { icon: 'bookmarks', titleKey: 'bookmarks.noBookmarksYet', descKey: 'bookmarks.startSaving' },
   recent: { icon: 'stats', titleKey: 'bookmarks.noRecentYet', descKey: 'bookmarks.recentStartSaving' },
+  oldest: { icon: 'bookmarks', titleKey: 'bookmarks.noBookmarksYet', descKey: 'bookmarks.startSaving' },
   ppv: { icon: 'lock', titleKey: 'bookmarks.noPpvYet', descKey: 'bookmarks.ppvStartSaving' },
   images: { icon: 'images', titleKey: 'bookmarks.noImagesYet', descKey: 'bookmarks.imagesStartSaving' },
   videos: { icon: 'videos', titleKey: 'bookmarks.noVideosYet', descKey: 'bookmarks.videosStartSaving' },

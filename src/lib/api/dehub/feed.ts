@@ -235,9 +235,9 @@ export async function toggleSavePost(tokenId: string | number): Promise<SavePost
   });
 }
 
-export async function getSavedPosts(page: number = 1, limit: number = 20): Promise<{ result: DeHubNFT[]; pagination?: { page: number; limit: number; totalCount: number; totalPages: number; hasMore: boolean } }> {
+export async function getSavedPosts(page: number = 1, limit: number = 20, postOrder?: 'oldest' | 'newest'): Promise<{ result: DeHubNFT[]; pagination?: { page: number; limit: number; totalCount: number; totalPages: number; hasMore: boolean } }> {
   return apiCall<{ result: DeHubNFT[]; pagination?: any }>("/api/savedPosts", {
-    params: { page, limit },
+    params: { page, limit, ...(postOrder && { postOrder }) },
     requiresAuth: true,
   });
 }
