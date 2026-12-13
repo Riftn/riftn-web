@@ -15,7 +15,7 @@ const titles = {
   '/buy': { en: 'Riftn In-App Currency and $RIFT Launch Status' },
   '/docs': { ms: 'Dokumentasi Riftn | Panduan Pengguna dan Soalan Lazim' },
   '/docs/brand-guidelines': { en: 'Riftn Brand Guidelines for Logos and Colors' },
-  '/docs/donate': { en: 'Support Riftn Development with a Donation' },
+  '/docs/donate': { en: 'Support Riftn Development with a Donation', es: 'Apoya el desarrollo de Riftn con una donación' },
   '/docs/guidelines': { en: 'Riftn Community Guidelines and Reporting Rules' },
   '/docs/privacy': { en: 'Riftn Privacy Policy and Data Practices' },
   '/docs/terms': { en: 'Riftn Legal Disclaimer and Terms of Use' },
@@ -79,32 +79,83 @@ const descriptions = {
   '/docs/terms-of-service': 'Read the terms that govern your use of Riftn, including account responsibilities, content rules and the conditions for accessing the platform.',
 };
 
+const translatedDescriptions = {
+  '/': {
+    fr: 'Riftn est un réseau social open source qui appartient à ses utilisateurs. Publiez des vidéos, lancez des directs et échangez sans censure.',
+    es: 'Riftn es una red social de código abierto que pertenece a sus usuarios. Publica videos, transmite en vivo y conversa sin censura.',
+  },
+  '/docs/overview': {
+    zh: '了解 Riftn 这个由用户共同拥有的开源社交媒体协议，探索它的起源、功能以及社区如何参与开发。',
+    zh_tw: '認識 Riftn 這個由使用者共同擁有的開放原始碼社群媒體協定，了解它的起源、功能及社群如何參與開發。',
+  },
+  '/guides/how-to-multistream-with-viewer-rewards-and-keep-subscribers': {
+    nl: 'Leer hoe je op meerdere kanalen tegelijk uitzendt, kijkers beloont en je bestaande abonnees behoudt.',
+  },
+  '/guides/open-source-livestream-tools-with-built-in-watch-rewards': {
+    nl: 'Vergelijk opensourcetools voor livestreams met ingebouwde kijkbeloningen en test hoe kijkers die beloningen ontvangen.',
+  },
+  '/guides/open-source-livestreaming-without-buying-a-token': {
+    nl: 'Ontdek hoe je met opensourcesoftware een livestream opzet en je uitzending test zonder eerst tokens te kopen.',
+  },
+};
+
+// Prefer complete sentences. If one sentence exceeds the budget, break at
+// a word boundary and keep Unicode characters intact, including emoji.
+function fit(text, limit, sentenceMin = 0) {
+  const value = String(text || '').replace(/\s+/gu, ' ').trim();
+  if (value.length <= limit) return value;
+  const chars = Array.from(value);
+  if (chars.length <= limit) return value;
+  const prefix = chars.slice(0, limit).join('');
+  if (sentenceMin) {
+    const sentences = prefix.match(/^.*[.!?。！？؟](?=\s|$)/u)?.[0];
+    if (sentences && Array.from(sentences).length >= sentenceMin) return sentences;
+  }
+  const cut = chars.slice(0, limit - 1).join('');
+  const words = cut.replace(/\s+\S*$/u, '');
+  const head = words.length >= cut.length * 0.68 ? words : cut;
+  return head.replace(/[\s,.;:،؛|–—-]+$/u, '') + '…';
+}
+
 export function searchCopy(route, language, title, description) {
-  const lang = (language || 'en').toLowerCase().split('-')[0];
-  return {
-    title: (Object.hasOwn(titles, route) && Object.hasOwn(titles[route], lang) && titles[route][lang]) || title,
-    description: (lang === 'en' && descriptions[route]) || description,
-  };
+  const locale = (language || 'en').toLowerCase().replace('-', '_');
+  const lang = locale.split('_')[0];
+  const heading = (Object.hasOwn(titles, route) && Object.hasOwn(titles[route], lang) && titles[route][lang]) || title || '';
+  const bare = heading.replace(/\s+[|–—]\s+Riftn$/iu, '');
+  const shortTitle = fit(Array.from(heading).length > 70 ? bare : heading, 70);
+  const local = Object.hasOwn(translatedDescriptions, route) ? translatedDescriptions[route] : {};
+  let summary = (Object.hasOwn(local, locale) && local[locale]) || (Object.hasOwn(local, lang) && local[lang]) ||
+    (lang === 'en' && Object.hasOwn(descriptions, route) && descriptions[route]) || description || '';
+  // Several guides share the same one-line advice. Keep the subject visible
+  // even when the reader sees only the description in search results.
+  const subject = shortTitle.replace(/\s+[|–—]\s+Riftn$/iu, '');
+  if (route.startsWith('/guides/') && summary.length < 100 && subject && !summary.startsWith(subject)) {
+    summary = subject + (/[?؟!。.]$/u.test(subject) ? ' ' : ' — ') + summary;
+  }
+  return { title: shortTitle, description: fit(summary, 160, route.startsWith('/guides/') ? 100 : 90) };
 }
 
 export function profileSummary(handle, bio) {
   const name = handle.replace(/^@/, '');
-  if (!name || bio.length >= 90) return bio;
-  return [bio, `Explore posts, videos and live streams from @${name} on Riftn. Follow this creator to see new updates in your feed.`]
-    .filter(Boolean).join(' ').slice(0, 155).trim();
+  if (!name || bio.length >= 90) return fit(bio, 160, 90);
+  const intro = bio ? bio + ' ' : '';
+  return fit(intro + `Explore posts, videos and live streams from @${name} on Riftn. Follow this creator to see new updates in your feed.`, 160, 90);
 }
 
 export function postSummary(title, summary, id) {
-  if (summary.length >= 90) return summary;
-  const lead = summary && summary !== title ? summary : title;
-  return `${lead} — Read the replies to post #${id} on Riftn and join the conversation with the creator and their community.`.slice(0, 155).trim();
+  if (summary.length >= 90) return fit(summary, 160, 90);
+  const lead = (summary && summary !== title ? summary : title).trim();
+  const call = `Read the replies to post #${id} on Riftn and join the conversation with the creator and their community.`;
+  const compact = `Read the replies and join the discussion on Riftn about post #${id}.`;
+  const separator = /[.!?。！？؟]$/u.test(lead) ? ' ' : ' — ';
+  return fit(lead + separator + (lead.length + call.length + separator.length <= 160 ? call : compact), 160, 90);
 }
 
 const escapeText = value => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const plain = value => value.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 
-export function searchDocument(html, route, language, postId = '', handle = '', stream = false) {
-  if (!Object.hasOwn(titles, route) && !postId && !handle) return html;
+export function searchDocument(html, route, language, postId = '', handle = '', stream = false, catalogPage = false) {
+  if (!catalogPage && !Object.hasOwn(titles, route) && !Object.hasOwn(translatedDescriptions, route) && !postId && !handle) return html;
   const original = plain(html.match(/<title>([^<]*)<\/title>/i)?.[1] || '');
   const summary = plain(html.match(/<meta name="description" content="([^"]*)"/i)?.[1] || '');
   let { title, description } = searchCopy(route, language, original, summary);
@@ -112,7 +163,7 @@ export function searchDocument(html, route, language, postId = '', handle = '', 
     title ||= `Community post #${postId} on Riftn`;
     if (stream || title.length < 30) {
       const suffix = stream ? ` · Stream #${postId}` : ` · Riftn post #${postId}`;
-      if (!title.includes('#' + postId)) title = title.slice(0, 70 - suffix.length).trimEnd() + suffix;
+      if (!title.includes('#' + postId)) title = fit(title, 70 - suffix.length) + suffix;
     }
     description = postSummary(title, summary, postId);
     if (!/<h1\b/i.test(html)) html = html.replace(/<main\b[^>]*>/i, tag => tag + '<h1>' + escapeText(original || title) + '</h1>');
