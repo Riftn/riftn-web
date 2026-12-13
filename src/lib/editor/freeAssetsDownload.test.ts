@@ -5,6 +5,21 @@ const asset: FreeAsset = { id: 'audio', source: 'Openverse', kind: 'audio', titl
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 const respond = (response: Response) => vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response));
 
+it('finds wide CC0 photos first even when Commons is unavailable', async () => {
+  const photo = (id: string, width: number, license = 'cc0') => ({
+    id, width, height: 720, license, license_url: 'https://creativecommons.org/publicdomain/zero/1.0/',
+    url: 'https://media.example/' + id + '.jpg', foreign_landing_url: 'https://example.org/' + id,
+  });
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValueOnce(Response.json({ results: [
+      photo('small', 500), photo('wide', 1280), photo('wide', 1280), photo('credit', 1500, 'by'),
+    ] })));
+  expect((await searchFreeCoverPhotos('ocean')).map(item => item.id)).toEqual(['openverse:wide', 'openverse:small']);
+  const params = new URL(String(vi.mocked(fetch).mock.calls[1][0])).searchParams;
+  expect(params.get('license')).toBe('cc0');
+  expect(params.get('q')).toBe('ocean');
+});
+
 it('only offers supported Wikimedia photos explicitly marked CC0 and credit-free for covers', async () => {
   const cc0 = 'https://creativecommons.org/publicdomain/zero/1.0/deed.en';
   const photo = (pageid: number, license: string, credit: string | undefined, mime = 'image/jpeg') => ({
