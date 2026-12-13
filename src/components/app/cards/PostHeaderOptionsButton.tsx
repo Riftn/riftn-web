@@ -34,6 +34,7 @@ export function PostHeaderOptionsButton({
   return (
     <button
       type="button"
+      data-post-options
       aria-label={_copy("copy.2545613b2ba8", { defaultValue: "Post options" })}
       {...props}
       className={cn('relative flex h-11 w-11 shrink-0 items-center justify-center text-zinc-400 hover:text-white transition-colors', className)}

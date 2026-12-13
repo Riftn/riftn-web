@@ -3836,7 +3836,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
           to be one in the header — mounted a duplicate sheet on top of this one
           on every non-immersive card. Items stay conditional, not the sheet. */}
       <Drawer open={showOptionsDrawer} onOpenChange={setShowOptionsDrawer}>
-        <DrawerContent scrollable column glass className="px-4 pb-6">
+        {showOptionsDrawer && <DrawerContent scrollable column glass className="px-4 pb-6">
           <DrawerHeader className="pb-2">
             <DrawerTitle className="text-white text-lg">{t('postOptions.options')}</DrawerTitle>
           </DrawerHeader>
@@ -4002,7 +4002,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
               </>
             )}
           </div>
-        </DrawerContent>
+        </DrawerContent>}
       </Drawer>
 
       {/* Delete Post Modal */}

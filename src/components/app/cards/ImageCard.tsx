@@ -1272,7 +1272,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
           <PostHeaderOptionsButton
             onClick={() => { if (!walletAddress) { openLoginModal(); return; } setShowOptionsDrawer(true); }}
           />
-          <DrawerContent scrollable column glass className="px-4 pb-6">
+          {showOptionsDrawer && <DrawerContent scrollable column glass className="px-4 pb-6">
             <DrawerHeader className="pb-2">
               <DrawerTitle className="text-white text-lg">{t('postOptions.options')}</DrawerTitle>
             </DrawerHeader>
@@ -1444,7 +1444,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
                 </>
               )}
             </div>
-          </DrawerContent>
+          </DrawerContent>}
         </Drawer>
       </div>
     </div>
