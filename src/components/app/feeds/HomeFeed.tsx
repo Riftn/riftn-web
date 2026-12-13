@@ -1,3 +1,4 @@
+import { spaceHomeAuthors } from "./spaceHomeAuthors";
 import { isDesktopPointer } from '@/lib/desktop-pointer';
 import { namedFeedLabel } from '@/i18n/named-feed-label';
 import { topicLabel } from '@/lib/topic-label';
@@ -1659,7 +1660,7 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
   }, [rawItems, deferredSort.value]);
 
   // Client-side multi-category filtering (when >1 category selected, API returns all)
-  const organicItems = useMemo(() => {
+  const eligibleItems = useMemo(() => {
     const deletedIds = getDeletedPostIds();
     let filtered = deletedIds.size > 0
       ? tierCappedItems.filter(item => !deletedIds.has(String((item.data as any)?.id)))
@@ -1688,6 +1689,15 @@ export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters 
       return itemCats.some(c => catSet.has(String(c).toLowerCase()));
     });
   }, [tierCappedItems, selectedCategories, hideWatched, watchedIds, isGroupFiltered, followGroupMembers]);
+
+  const organicItems = useMemo(() => {
+    if (isGroupFiltered || (deferredSort.value !== 'latest' && deferredSort.value !== 'for-you')) return eligibleItems;
+    return spaceHomeAuthors(eligibleItems, item => {
+      if (item.type === 'post') return item.data.author?.id;
+      if (item.type === 'video' || item.type === 'image') return item.data.creatorId;
+      return undefined;
+    });
+  }, [eligibleItems, deferredSort.value, isGroupFiltered]);
 
   // Served POVR ads spliced in after every `adInterval` organic items — eight
   // by default, sixteen for a reader who asked for fewer (Settings → Content).
