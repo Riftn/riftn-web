@@ -73,6 +73,21 @@ async function audit() {
   }
   await selected.waitFor({ state: 'visible' });
   assert.equal(await selected.innerText(), choice, 'Cached Explore lost its selection');
+  // Comments render inside the card on desktop and in a portal on phones.
+  // Wait for the new surface before checking the tab, not the outgoing tree.
+  await page.locator('[data-trending-sort] [role=tab]').first().click();
+  const card = page.locator('[data-explore-trending-videos] [data-video-card]').first();
+  await card.getByRole('button', { name: 'Comment', exact: true }).first().click();
+  const quotes = page.getByRole('tab', { name: 'Quotes', exact: true });
+  await quotes.click();
+  for (const width of [740, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const surface = width === 740 ? 'html[data-comments-split-open] [data-comments-wrapper]' : '[data-comments-inline]';
+    await page.locator(surface).getByRole('tab', { name: 'Quotes', exact: true }).waitFor({ state: 'visible' });
+    assert.equal(await quotes.getAttribute('aria-selected'), 'true', 'Comments lost the Quotes tab');
+  }
+  await page.getByRole('button', { name: 'Close comments', exact: true }).click();
+  report.commentsRetained = true;
   assert.equal(await version(), report.revision, 'Production changed during the test');
   const peaks = report.runs.filter(r => Math.min(r.from, r.to) === 710).map(r => r.peak).sort((a,b) => a-b);
   report.medianPeak = (peaks[1] + peaks[2]) / 2;

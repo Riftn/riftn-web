@@ -59,6 +59,15 @@ describe('windowed feed cards', () => {
     expect(screen.queryByRole('textbox')).toBeNull();
   });
 
+  it('keeps the source of a portalled comments split mounted', () => {
+    render(<WindowedFeedItem eager estimatedHeight={520} data-testid="slot">
+      <span data-feed-split-anchor hidden />
+    </WindowedFeedItem>);
+    const slot = screen.getByTestId('slot');
+    visibility(slot, false);
+    expect(slot.dataset.feedMounted).toBe('true');
+  });
+
   it('does not dismiss a card-owned open dialog when its card leaves the window', () => {
     render(<WindowedFeedItem eager estimatedHeight={520} data-testid="slot"><div role="dialog" aria-modal="true">Reply</div></WindowedFeedItem>);
     visibility(screen.getByTestId('slot'), false);
