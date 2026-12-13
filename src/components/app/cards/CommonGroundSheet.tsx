@@ -49,7 +49,7 @@ const FIELD_CLASS =
 
 export function CommonGroundSheet({ open, onOpenChange, draft, onConfirm }: CommonGroundSheetProps) {
   const { t } = useTranslation();
-  const isMobile = useIsMobile();
+  const isMobile = useIsMobile(open);
   const coachEnabled = useCoachEnabled();
   const coach = useConversationCoach();
 

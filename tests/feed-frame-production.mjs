@@ -79,8 +79,8 @@ try {
         }
       }).observe(document, { childList: true, subtree: true });
     });
-    const version = await (await context.request.get('https://dehub.io/version.json')).json();
-    await page.goto('https://dehub.io/app', { waitUntil: 'domcontentloaded' });
+    const version = await (await context.request.get('https://riftn.com/version.json')).json();
+    await page.goto('https://riftn.com/app', { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: /^View .+'s profile$/ }).first().waitFor({ timeout: 60000 });
     await page.waitForTimeout(2500);
     const cdp = await context.newCDPSession(page);

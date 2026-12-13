@@ -131,7 +131,7 @@ export function ReactionPicker({
   const positives = polarity === 'negative' ? [] : POSITIVE_REACTION_LIST;
   const negatives = polarity === 'positive' ? [] : NEGATIVE_REACTION_LIST;
   const reactions = [...positives, ...negatives];
-  const isDrawer = useIsMobile();
+  const isDrawer = useIsMobile(open);
   const trayRef = useRef<HTMLDivElement>(null);
   // Marks where the tray hangs in the action bar. The tray itself is portalled
   // out of the post card (see below), so it is placed from this box.

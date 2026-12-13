@@ -1,4 +1,4 @@
-import { startTransition, useContext, useLayoutEffect, useState } from 'react';
+import { startTransition, useContext, useLayoutEffect, useRef, useState } from 'react';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 
 const skip = () => () => {};
@@ -40,18 +40,22 @@ export function createViewportQuery(query: string) {
     };
   }
 
-  return function useViewportQuery() {
-    const active = useContext(CachedPageActiveContext);
+  return function useViewportQuery(enabled = true) {
+    const active = useContext(CachedPageActiveContext) && enabled;
+    const wasActive = useRef(active);
     const [matches, setMatches] = useState(read);
     useLayoutEffect(() => {
+      wasActive.current = active;
       if (!active) return;
       const sync = () => setMatches(read());
       const unsubscribe = subscribe(sync);
       // Close the render-to-subscribe gap and restore cached pages before paint.
-      sync();
+      if (matches !== read()) sync();
       return unsubscribe;
     }, [active]);
-    return matches;
+    // Closed controls retain their exit layout. Opening after a resize
+    // must mount the correct drawer or popover on the very first render.
+    return active && !wasActive.current ? read() : matches;
   };
 }
 

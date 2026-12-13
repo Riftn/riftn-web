@@ -13,7 +13,7 @@
  *
  * @module components/app/explore/TrendingEarned
  */
-import { useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { AppState } from '@/components/app/AppState';
@@ -113,7 +113,7 @@ function EarnedLine({ item, sort, rank }: { item: UnifiedFeedItem; sort: TrendSo
   );
 }
 
-export function TrendingEarned({ phone }: { phone: boolean }) {
+export const TrendingEarned = memo(function TrendingEarned({ phone }: { phone: boolean }) {
   const { t } = useTranslation();
   const [sort, setSort] = useState<TrendSort>('reactions');
   const feed = useUnifiedFeed({
@@ -184,6 +184,6 @@ export function TrendingEarned({ phone }: { phone: boolean }) {
       {body}
     </ExploreListSection>
   );
-}
+});
 
 export default TrendingEarned;

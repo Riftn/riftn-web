@@ -1,4 +1,3 @@
-import { useIsTabletOrMobile } from '@/hooks/use-viewport-query';
 import { TokenAmount } from '@/components/app/DhbAmount';
 import { ppvTokenLabel } from '@/lib/token-label';
 import { useOwnPostForAcronyms } from '@/lib/acronym-edit';
@@ -891,7 +890,6 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
   // Playing without sound only because it was not the clip on screen when it
   // autoplayed — it gets the sound once it is, unless the viewer muted it.
   const autoMutedRef = useRef(false);
-  const isTabletOrMobile = useIsTabletOrMobile();
   const navigate = useNavigate();
   const boosted = useBoostedPost();
   const queryClient = useQueryClient();
@@ -2181,7 +2179,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
     return () => impression(null);
   }, [impression]);
   const tabletPortrait = useTabletPortraitFeed(scrubEventRef,
-    isTabletOrMobile && mediaAspect < 1 && !isImmersive && !postPage && !stage && !hideActions
+    !isDesktopViewport && mediaAspect < 1 && !isImmersive && !postPage && !stage && !hideActions
     && !isFullscreen && !video.isAudio && !video.isAd && !video.isLivePost && !!video.videoUrl
     && !isContentGated && !matureGate.isGated && !contentWarning.hidden);
   const scrubZone = useVideoScrubZone({
