@@ -1,5 +1,5 @@
 {
-  "version": "7defeba9bbac7636",
+  "version": "2e99e58aeda9826c",
   "routes": {
     "/": [
       "ar",
@@ -833,7 +833,28 @@
       "nl",
       "tr"
     ],
+    "/guides/bluesky-vs-farcaster-for-creators-who-want-feed-control": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/bluesky-vs-mastodon-for-feed-control-and-content-ownership": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
     "/guides/bluesky-vs-mastodon-vs-farcaster-vs-riftn-privacy": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/bluesky-vs-nostr-for-token-incentives-and-resilient-communities": [
       "ar",
       "es",
       "fr",
@@ -875,7 +896,28 @@
       "nl",
       "tr"
     ],
+    "/guides/can-a-dao-control-both-nft-minting-and-viewer-rewards": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/can-you-earn-on-riftn-with-a-free-account-and-no-staking": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
     "/guides/challenge-accepted-social-features-and-friend-challenges-arrive": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/chronological-social-feeds-with-rewards-for-participation": [
       "ar",
       "es",
       "fr",
@@ -918,6 +960,13 @@
       "tr"
     ],
     "/guides/creator-payout-thresholds-compared-2026": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/creator-revenue-sharing-without-monthly-fees-or-upfront-costs": [
       "ar",
       "es",
       "fr",
@@ -1071,6 +1120,13 @@
       "nl",
       "tr"
     ],
+    "/guides/do-decentralized-livestreams-charge-per-viewer-or-transaction": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
     "/guides/dream-big-the-1m-home-crypto-raffle-by-dehub": [
       "ar",
       "es",
@@ -1127,6 +1183,27 @@
       "nl",
       "tr"
     ],
+    "/guides/farcaster-alternatives-for-minting-content-with-a-less-ranked-feed": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/farcaster-vs-lens-for-a-watch-to-earn-application": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/farcaster-vs-nostr-for-creator-payments-and-audience-portability": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
     "/guides/faster-and-sleeker-ui-overhaul-and-200-backend-speed-boost": [
       "ar",
       "es",
@@ -1163,6 +1240,13 @@
       "tr"
     ],
     "/guides/free-play-to-earn-games-no-investment-2026": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/free-watch-to-earn-accounts-and-the-real-cost-of-a-campaign": [
       "ar",
       "es",
       "fr",
@@ -1274,6 +1358,13 @@
       "nl",
       "tr"
     ],
+    "/guides/how-a-dao-can-issue-nfts-and-gate-member-recordings": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
     "/guides/how-does-a-token-get-listed-on-an-exchange-2026": [
       "ar",
       "es",
@@ -1302,6 +1393,13 @@
       "vi",
       "zh"
     ],
+    "/guides/how-long-does-a-livestream-nft-take-to-mint-on-riftn": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
     "/guides/how-monetization-works-on-social-media-apps": [
       "ar",
       "es",
@@ -1309,7 +1407,77 @@
       "nl",
       "tr"
     ],
+    "/guides/how-much-does-a-riftn-livestream-with-rewards-cost": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/how-soon-can-you-earn-from-your-first-riftn-livestream": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
     "/guides/how-to-buy-dhb-token-uk": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/how-to-keep-more-creator-revenue-when-a-platform-takes-30": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/how-to-keep-subscriber-contacts-when-social-feeds-change": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/how-to-mint-content-on-riftn-and-keep-control-of-the-original": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/how-to-multistream-with-viewer-rewards-and-keep-subscribers": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/how-to-protect-a-creator-community-from-bans-and-lost-reach": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/how-to-reward-livestream-viewers-who-come-back-next-week": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/how-to-sell-a-livestream-and-mint-an-edition-of-the-replay": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/how-to-set-up-watch-to-earn-rewards-on-riftn": [
       "ar",
       "es",
       "fr",
@@ -1393,6 +1561,20 @@
       "nl",
       "tr"
     ],
+    "/guides/lens-vs-bluesky-for-monetization-and-moderation-risk": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/lens-vs-nostr-for-nft-editions-and-creator-tips": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
     "/guides/level-up-dehub-arcade-launches-with-5-games-predictions": [
       "ar",
       "es",
@@ -1421,6 +1603,20 @@
       "nl",
       "tr"
     ],
+    "/guides/live-platforms-with-direct-payments-and-clear-moderation-roles": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/livestream-tools-for-on-chain-payments-and-viewer-rewards": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
     "/guides/main-event-ready-last-chad-standing-full-trailer-gains-mma-promoter-attention": [
       "ar",
       "es",
@@ -1429,6 +1625,13 @@
       "tr"
     ],
     "/guides/mint-posts-and-live-streams": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/minting-a-riftn-replay-and-rewarding-eligible-viewers": [
       "ar",
       "es",
       "fr",
@@ -1456,6 +1659,13 @@
       "nl",
       "tr"
     ],
+    "/guides/moving-from-youtube-or-instagram-without-losing-your-audience": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
     "/guides/mvp-app-released-listed-on-google-play-store": [
       "ar",
       "es",
@@ -1471,6 +1681,13 @@
       "tr"
     ],
     "/guides/new-multi-year-sponsorship-crusaders": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/nft-minting-costs-compared-with-percentage-of-sale-fees": [
       "ar",
       "es",
       "fr",
@@ -1512,7 +1729,28 @@
       "nl",
       "tr"
     ],
+    "/guides/open-source-livestream-tools-with-built-in-watch-rewards": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/open-source-livestreaming-without-buying-a-token": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
     "/guides/open-source-projects-most-github-commits-december-2026": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/open-source-social-networks-for-community-led-moderation": [
       "ar",
       "es",
       "fr",
@@ -1624,6 +1862,13 @@
       "nl",
       "tr"
     ],
+    "/guides/reward-community-work-without-paying-moderators-per-removal": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
     "/guides/rewarding-loyalty-automatic-airdrop-for-all-holders": [
       "ar",
       "es",
@@ -1638,6 +1883,20 @@
       "nl",
       "tr"
     ],
+    "/guides/riftn-vs-bluesky-for-live-chat-moderation-and-appeals": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/riftn-vs-discord-and-telegram-for-a-private-community": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
     "/guides/riftn-vs-discord-vs-telegram": [
       "ar",
       "es",
@@ -1646,6 +1905,20 @@
       "tr"
     ],
     "/guides/riftn-vs-farcaster-decentralized-social-platform-comparison": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/riftn-vs-farcaster-for-livestream-viewer-rewards": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/riftn-vs-lens-for-dao-members-minting-gated-content": [
       "ar",
       "es",
       "fr",
@@ -1681,6 +1954,13 @@
       "tr"
     ],
     "/guides/smarter-liquidity-automated-liquidity-provision-on-dexs": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/social-platforms-for-daos-that-pay-members-for-creative-work": [
       "ar",
       "es",
       "fr",
@@ -1869,7 +2149,21 @@
       "nl",
       "tr"
     ],
+    "/guides/twitter-alternatives-for-livestreamers-who-need-reliable-show-times": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
     "/guides/uk-creators-guide-leaving-tiktok": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/watch-to-earn-for-live-broadcasters-and-their-audiences": [
       "ar",
       "es",
       "fr",
@@ -1897,6 +2191,13 @@
       "nl",
       "tr"
     ],
+    "/guides/what-independent-reviews-tell-us-about-riftn-creator-earnings": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
     "/guides/what-is-a-social-media-protocol": [
       "ar",
       "es",
@@ -1918,7 +2219,49 @@
       "nl",
       "tr"
     ],
+    "/guides/which-creator-tools-let-you-keep-90-or-more-of-a-payment": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
     "/guides/who-owns-your-posts-instagram-tiktok-youtube": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/why-creator-earnings-can-vanish-after-a-policy-change": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/why-livestreams-get-removed-and-how-to-appeal-a-decision": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/why-nft-marketplaces-charge-fees-on-self-minted-work": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/why-streaming-platforms-take-a-cut-of-creator-earnings": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/will-a-lower-platform-fee-make-up-for-losing-paying-fans": [
       "ar",
       "es",
       "fr",

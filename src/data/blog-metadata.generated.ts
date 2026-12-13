@@ -2990,6 +2990,1061 @@ export const blogPostsMetadata: BlogPost[] = [
 // arrays at runtime in blogUtils.ts — metadata-only logic, no third copy here.
 export const newPostsMetadata: BlogPost[] = [
   {
+    "id": "moving-from-youtube-or-instagram-without-losing-your-audience",
+    "slug": "moving-from-youtube-or-instagram-without-losing-your-audience",
+    "title": "Moving from YouTube or Instagram without losing your audience",
+    "excerpt": "Plan a two-show move to Riftn with Converter, multistreaming and permission-based reminders. See which files, contacts and memberships travel with you.",
+    "seoDescription": "Plan a two-show move to Riftn with Converter, multistreaming and permission-based reminders. See which files, contacts and memberships travel with you.",
+    "bannerImage": "/media/creator-guides/moving-from-youtube-or-instagram-without-losing-your-audience-cover.jpg",
+    "bannerImageAlt": "Moving from YouTube or Instagram without losing your audience",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:33:05.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Communities"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "riftn-vs-discord-and-telegram-for-a-private-community",
+    "slug": "riftn-vs-discord-and-telegram-for-a-private-community",
+    "title": "Riftn vs Discord and Telegram for a private community",
+    "excerpt": "Compare Discord roles, Telegram channels and Riftn communities for a workshop, from private questions to public replays and member-led changes.",
+    "seoDescription": "Compare Discord roles, Telegram channels and Riftn communities for a workshop, from private questions to public replays and member-led changes.",
+    "bannerImage": "/media/creator-guides/riftn-vs-discord-and-telegram-for-a-private-community-cover.jpg",
+    "bannerImageAlt": "Riftn vs Discord and Telegram for a private community",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:33:04.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Communities",
+      "Comparisons"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "how-to-multistream-with-viewer-rewards-and-keep-subscribers",
+    "slug": "how-to-multistream-with-viewer-rewards-and-keep-subscribers",
+    "title": "How to multistream with viewer rewards and keep subscribers",
+    "excerpt": "Send one broadcast to several channels with Riftn Live Studio. Show subscribers which player qualifies for a reward and how to keep their existing access.",
+    "seoDescription": "Send one broadcast to several channels with Riftn Live Studio. Show subscribers which player qualifies for a reward and how to keep their existing access.",
+    "bannerImage": "/media/creator-guides/how-to-multistream-with-viewer-rewards-and-keep-subscribers-cover.jpg",
+    "bannerImageAlt": "How to multistream with viewer rewards and keep subscribers",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:33:03.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Viewer rewards"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "will-a-lower-platform-fee-make-up-for-losing-paying-fans",
+    "slug": "will-a-lower-platform-fee-make-up-for-losing-paying-fans",
+    "title": "Will a lower platform fee make up for losing paying fans?",
+    "excerpt": "Calculate how many paying fans need to follow you to Riftn at the standard and Megalodon fee tiers, including the cost of running two channels.",
+    "seoDescription": "Calculate how many paying fans need to follow you to Riftn at the standard and Megalodon fee tiers, including the cost of running two channels.",
+    "bannerImage": "/media/creator-guides/will-a-lower-platform-fee-make-up-for-losing-paying-fans-cover.jpg",
+    "bannerImageAlt": "Will a lower platform fee make up for losing paying fans?",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:33:02.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Monetization"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "can-you-earn-on-riftn-with-a-free-account-and-no-staking",
+    "slug": "can-you-earn-on-riftn-with-a-free-account-and-no-staking",
+    "title": "Can you earn on Riftn with a free account and no staking?",
+    "excerpt": "See what a free Riftn account can do before you buy anything, from a first live tip to a viewer bounty and the daily allowance for saved media.",
+    "seoDescription": "See what a free Riftn account can do before you buy anything, from a first live tip to a viewer bounty and the daily allowance for saved media.",
+    "bannerImage": "/media/creator-guides/can-you-earn-on-riftn-with-a-free-account-and-no-staking-cover.jpg",
+    "bannerImageAlt": "Can you earn on Riftn with a free account and no staking?",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:33:01.000Z",
+    "readingTime": 3,
+    "tags": [
+      "Creators",
+      "Monetization"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "open-source-social-networks-for-community-led-moderation",
+    "slug": "open-source-social-networks-for-community-led-moderation",
+    "title": "Open-source social networks for community-led moderation",
+    "excerpt": "Compare Riftn, Mastodon, Bluesky and Owncast by who sets policy, who handles a report and how a member can change the tools their group uses.",
+    "seoDescription": "Compare Riftn, Mastodon, Bluesky and Owncast by who sets policy, who handles a report and how a member can change the tools their group uses.",
+    "bannerImage": "/media/creator-guides/open-source-social-networks-for-community-led-moderation-cover.jpg",
+    "bannerImageAlt": "Open-source social networks for community-led moderation",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:33:00.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Communities"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "livestream-tools-for-on-chain-payments-and-viewer-rewards",
+    "slug": "livestream-tools-for-on-chain-payments-and-viewer-rewards",
+    "title": "Livestream tools for on-chain payments and viewer rewards",
+    "excerpt": "Check which livestream tools can document a viewing reward, a Lightning tip or a payment for an approved clip before you agree to sponsor terms.",
+    "seoDescription": "Check which livestream tools can document a viewing reward, a Lightning tip or a payment for an approved clip before you agree to sponsor terms.",
+    "bannerImage": "/media/creator-guides/livestream-tools-for-on-chain-payments-and-viewer-rewards-cover.jpg",
+    "bannerImageAlt": "Livestream tools for on-chain payments and viewer rewards",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:59.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Viewer rewards",
+      "Live streaming"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "how-much-does-a-riftn-livestream-with-rewards-cost",
+    "slug": "how-much-does-a-riftn-livestream-with-rewards-cost",
+    "title": "How much does a Riftn livestream with rewards cost?",
+    "excerpt": "Budget a first Riftn livestream with a 40-viewer reward pool. Separate free broadcasting, optional imports, network charges and campaign funding.",
+    "seoDescription": "Budget a first Riftn livestream with a 40-viewer reward pool. Separate free broadcasting, optional imports, network charges and campaign funding.",
+    "bannerImage": "/media/creator-guides/how-much-does-a-riftn-livestream-with-rewards-cost-cover.jpg",
+    "bannerImageAlt": "How much does a Riftn livestream with rewards cost?",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:58.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Viewer rewards",
+      "Live streaming"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "bluesky-vs-mastodon-for-feed-control-and-content-ownership",
+    "slug": "bluesky-vs-mastodon-for-feed-control-and-content-ownership",
+    "title": "Bluesky vs Mastodon for feed control and content ownership",
+    "excerpt": "Compare Bluesky custom feeds and Mastodon servers for promoting a creative release, moving followers and keeping an independent archive of the work.",
+    "seoDescription": "Compare Bluesky custom feeds and Mastodon servers for promoting a creative release, moving followers and keeping an independent archive of the work.",
+    "bannerImage": "/media/creator-guides/bluesky-vs-mastodon-for-feed-control-and-content-ownership-cover.jpg",
+    "bannerImageAlt": "Bluesky vs Mastodon for feed control and content ownership",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:57.000Z",
+    "readingTime": 3,
+    "tags": [
+      "Creators",
+      "Communities",
+      "Comparisons"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "riftn-vs-bluesky-for-live-chat-moderation-and-appeals",
+    "slug": "riftn-vs-bluesky-for-live-chat-moderation-and-appeals",
+    "title": "Riftn vs Bluesky for live chat, moderation and appeals",
+    "excerpt": "Decide where to host a show and where to announce it. Follow a live chat incident through Riftn moderation, Bluesky labels and the appeal process.",
+    "seoDescription": "Decide where to host a show and where to announce it. Follow a live chat incident through Riftn moderation, Bluesky labels and the appeal process.",
+    "bannerImage": "/media/creator-guides/riftn-vs-bluesky-for-live-chat-moderation-and-appeals-cover.jpg",
+    "bannerImageAlt": "Riftn vs Bluesky for live chat, moderation and appeals",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:56.000Z",
+    "readingTime": 3,
+    "tags": [
+      "Creators",
+      "Communities",
+      "Comparisons",
+      "Live streaming"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "how-to-keep-more-creator-revenue-when-a-platform-takes-30",
+    "slug": "how-to-keep-more-creator-revenue-when-a-platform-takes-30",
+    "title": "How to keep more creator revenue when a platform takes 30%",
+    "excerpt": "Compare a 20-unit tip under three fee rates and see how YouTube’s net revenue rules change the calculation for memberships and watch-page ads.",
+    "seoDescription": "Compare a 20-unit tip under three fee rates and see how YouTube’s net revenue rules change the calculation for memberships and watch-page ads.",
+    "bannerImage": "/media/creator-guides/how-to-keep-more-creator-revenue-when-a-platform-takes-30-cover.jpg",
+    "bannerImageAlt": "How to keep more creator revenue when a platform takes 30%",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:55.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Monetization"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "why-creator-earnings-can-vanish-after-a-policy-change",
+    "slug": "why-creator-earnings-can-vanish-after-a-policy-change",
+    "title": "Why creator earnings can vanish after a policy change",
+    "excerpt": "Trace a missing creator payment using statements, receipts and renewal records, then plan how to deliver paid sessions during an account review.",
+    "seoDescription": "Trace a missing creator payment using statements, receipts and renewal records, then plan how to deliver paid sessions during an account review.",
+    "bannerImage": "/media/creator-guides/why-creator-earnings-can-vanish-after-a-policy-change-cover.jpg",
+    "bannerImageAlt": "Why creator earnings can vanish after a policy change",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:54.000Z",
+    "readingTime": 3,
+    "tags": [
+      "Creators",
+      "Monetization"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "creator-revenue-sharing-without-monthly-fees-or-upfront-costs",
+    "slug": "creator-revenue-sharing-without-monthly-fees-or-upfront-costs",
+    "title": "Creator revenue sharing without monthly fees or upfront costs",
+    "excerpt": "Try a creator business without a monthly plan. Compare tips, replay purchases, subscriptions and advertising in a month with only two buyers.",
+    "seoDescription": "Try a creator business without a monthly plan. Compare tips, replay purchases, subscriptions and advertising in a month with only two buyers.",
+    "bannerImage": "/media/creator-guides/creator-revenue-sharing-without-monthly-fees-or-upfront-costs-cover.jpg",
+    "bannerImageAlt": "Creator revenue sharing without monthly fees or upfront costs",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:53.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Monetization"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "social-platforms-for-daos-that-pay-members-for-creative-work",
+    "slug": "social-platforms-for-daos-that-pay-members-for-creative-work",
+    "title": "Social platforms for DAOs that pay members for creative work",
+    "excerpt": "Plan a DAO screening using funded creative work, audience incentives and a separate vote. Compare Riftn, Farcaster Mini Apps and Lens membership rules.",
+    "seoDescription": "Plan a DAO screening using funded creative work, audience incentives and a separate vote. Compare Riftn, Farcaster Mini Apps and Lens membership rules.",
+    "bannerImage": "/media/creator-guides/social-platforms-for-daos-that-pay-members-for-creative-work-cover.jpg",
+    "bannerImageAlt": "Social platforms for DAOs that pay members for creative work",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:52.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Monetization"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "which-creator-tools-let-you-keep-90-or-more-of-a-payment",
+    "slug": "which-creator-tools-let-you-keep-90-or-more-of-a-payment",
+    "title": "Which creator tools let you keep 90% or more of a payment?",
+    "excerpt": "Compare the cost of a 100-unit payment on Riftn, a Nostr Lightning setup and a self-hosted Owncast show, including fees that affect the final margin.",
+    "seoDescription": "Compare the cost of a 100-unit payment on Riftn, a Nostr Lightning setup and a self-hosted Owncast show, including fees that affect the final margin.",
+    "bannerImage": "/media/creator-guides/which-creator-tools-let-you-keep-90-or-more-of-a-payment-cover.jpg",
+    "bannerImageAlt": "Which creator tools let you keep 90% or more of a payment?",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:51.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Monetization"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "how-soon-can-you-earn-from-your-first-riftn-livestream",
+    "slug": "how-soon-can-you-earn-from-your-first-riftn-livestream",
+    "title": "How soon can you earn from your first Riftn livestream?",
+    "excerpt": "Follow a first Riftn broadcast from camera setup to a supporter’s purchase. Check when credit appears and how it differs from a viewer reward.",
+    "seoDescription": "Follow a first Riftn broadcast from camera setup to a supporter’s purchase. Check when credit appears and how it differs from a viewer reward.",
+    "bannerImage": "/media/creator-guides/how-soon-can-you-earn-from-your-first-riftn-livestream-cover.jpg",
+    "bannerImageAlt": "How soon can you earn from your first Riftn livestream?",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:50.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Monetization",
+      "Live streaming"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "watch-to-earn-for-live-broadcasters-and-their-audiences",
+    "slug": "watch-to-earn-for-live-broadcasters-and-their-audiences",
+    "title": "Watch-to-earn for live broadcasters and their audiences",
+    "excerpt": "See who funds a live viewing bounty and who receives a tip. Rehearse a viewer claim on Riftn and compare Nostr and PeerTube integrations.",
+    "seoDescription": "See who funds a live viewing bounty and who receives a tip. Rehearse a viewer claim on Riftn and compare Nostr and PeerTube integrations.",
+    "bannerImage": "/media/creator-guides/watch-to-earn-for-live-broadcasters-and-their-audiences-cover.jpg",
+    "bannerImageAlt": "Watch-to-earn for live broadcasters and their audiences",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:49.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Viewer rewards",
+      "Live streaming"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "farcaster-vs-nostr-for-creator-payments-and-audience-portability",
+    "slug": "farcaster-vs-nostr-for-creator-payments-and-audience-portability",
+    "title": "Farcaster vs Nostr for creator payments and audience portability",
+    "excerpt": "Test what readers can recover when a Farcaster or Nostr client changes, including your identity, published work, audience connections and payment route.",
+    "seoDescription": "Test what readers can recover when a Farcaster or Nostr client changes, including your identity, published work, audience connections and payment route.",
+    "bannerImage": "/media/creator-guides/farcaster-vs-nostr-for-creator-payments-and-audience-portability-cover.jpg",
+    "bannerImageAlt": "Farcaster vs Nostr for creator payments and audience portability",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:48.000Z",
+    "readingTime": 3,
+    "tags": [
+      "Creators",
+      "Communities",
+      "Comparisons"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "what-independent-reviews-tell-us-about-riftn-creator-earnings",
+    "slug": "what-independent-reviews-tell-us-about-riftn-creator-earnings",
+    "title": "What independent reviews tell us about Riftn creator earnings",
+    "excerpt": "Review the public evidence for Riftn earnings and moderation, including App Store review limits, fee disclosures and questions for working creators.",
+    "seoDescription": "Review the public evidence for Riftn earnings and moderation, including App Store review limits, fee disclosures and questions for working creators.",
+    "bannerImage": "/media/creator-guides/what-independent-reviews-tell-us-about-riftn-creator-earnings-cover.jpg",
+    "bannerImageAlt": "What independent reviews tell us about Riftn creator earnings",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:47.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Monetization"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "lens-vs-bluesky-for-monetization-and-moderation-risk",
+    "slug": "lens-vs-bluesky-for-monetization-and-moderation-risk",
+    "title": "Lens vs Bluesky for monetization and moderation risk",
+    "excerpt": "Choose between Lens and Bluesky for a paid premiere by comparing discovery, on-chain interactions, content moderation and recovery after an outage.",
+    "seoDescription": "Choose between Lens and Bluesky for a paid premiere by comparing discovery, on-chain interactions, content moderation and recovery after an outage.",
+    "bannerImage": "/media/creator-guides/lens-vs-bluesky-for-monetization-and-moderation-risk-cover.jpg",
+    "bannerImageAlt": "Lens vs Bluesky for monetization and moderation risk",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:46.000Z",
+    "readingTime": 3,
+    "tags": [
+      "Creators",
+      "Communities",
+      "Comparisons"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "how-to-protect-a-creator-community-from-bans-and-lost-reach",
+    "slug": "how-to-protect-a-creator-community-from-bans-and-lost-reach",
+    "title": "How to protect a creator community from bans and lost reach",
+    "excerpt": "Investigate a drop in reach using a direct link, follower account and policy notice. Give regular viewers a reliable way to find the next show.",
+    "seoDescription": "Investigate a drop in reach using a direct link, follower account and policy notice. Give regular viewers a reliable way to find the next show.",
+    "bannerImage": "/media/creator-guides/how-to-protect-a-creator-community-from-bans-and-lost-reach-cover.jpg",
+    "bannerImageAlt": "How to protect a creator community from bans and lost reach",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:45.000Z",
+    "readingTime": 3,
+    "tags": [
+      "Creators",
+      "Communities"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "how-to-keep-subscriber-contacts-when-social-feeds-change",
+    "slug": "how-to-keep-subscriber-contacts-when-social-feeds-change",
+    "title": "How to keep subscriber contacts when social feeds change",
+    "excerpt": "Use a follower export, opt-in reminders and purchase records to keep a class reachable when a feed changes or a creator moves to another platform.",
+    "seoDescription": "Use a follower export, opt-in reminders and purchase records to keep a class reachable when a feed changes or a creator moves to another platform.",
+    "bannerImage": "/media/creator-guides/how-to-keep-subscriber-contacts-when-social-feeds-change-cover.jpg",
+    "bannerImageAlt": "How to keep subscriber contacts when social feeds change",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:44.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Communities"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "why-livestreams-get-removed-and-how-to-appeal-a-decision",
+    "slug": "why-livestreams-get-removed-and-how-to-appeal-a-decision",
+    "title": "Why livestreams get removed and how to appeal a decision",
+    "excerpt": "Diagnose a stopped stream, preserve the evidence and prepare a focused appeal. Compare a YouTube restriction with Riftn’s community review process.",
+    "seoDescription": "Diagnose a stopped stream, preserve the evidence and prepare a focused appeal. Compare a YouTube restriction with Riftn’s community review process.",
+    "bannerImage": "/media/creator-guides/why-livestreams-get-removed-and-how-to-appeal-a-decision-cover.jpg",
+    "bannerImageAlt": "Why livestreams get removed and how to appeal a decision",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:43.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Communities",
+      "Live streaming"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "do-decentralized-livestreams-charge-per-viewer-or-transaction",
+    "slug": "do-decentralized-livestreams-charge-per-viewer-or-transaction",
+    "title": "Do decentralized livestreams charge per viewer or transaction?",
+    "excerpt": "Estimate the bandwidth for 25 or 250 viewers and separate video delivery costs from optional transaction fees, paid unlocks and viewing incentives.",
+    "seoDescription": "Estimate the bandwidth for 25 or 250 viewers and separate video delivery costs from optional transaction fees, paid unlocks and viewing incentives.",
+    "bannerImage": "/media/creator-guides/do-decentralized-livestreams-charge-per-viewer-or-transaction-cover.jpg",
+    "bannerImageAlt": "Do decentralized livestreams charge per viewer or transaction?",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:42.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Monetization",
+      "Live streaming"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "live-platforms-with-direct-payments-and-clear-moderation-roles",
+    "slug": "live-platforms-with-direct-payments-and-clear-moderation-roles",
+    "title": "Live platforms with direct payments and clear moderation roles",
+    "excerpt": "Compare Riftn, Owncast and PeerTube for a call-in show. Test who handles interruptions, who manages payments and how viewers can report a problem.",
+    "seoDescription": "Compare Riftn, Owncast and PeerTube for a call-in show. Test who handles interruptions, who manages payments and how viewers can report a problem.",
+    "bannerImage": "/media/creator-guides/live-platforms-with-direct-payments-and-clear-moderation-roles-cover.jpg",
+    "bannerImageAlt": "Live platforms with direct payments and clear moderation roles",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:41.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Communities",
+      "Live streaming"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "chronological-social-feeds-with-rewards-for-participation",
+    "slug": "chronological-social-feeds-with-rewards-for-participation",
+    "title": "Chronological social feeds with rewards for participation",
+    "excerpt": "Use Riftn Following for timely announcements, a viewing bounty for attendance and a funded brief for captions. Measure each outcome separately.",
+    "seoDescription": "Use Riftn Following for timely announcements, a viewing bounty for attendance and a funded brief for captions. Measure each outcome separately.",
+    "bannerImage": "/media/creator-guides/chronological-social-feeds-with-rewards-for-participation-cover.jpg",
+    "bannerImageAlt": "Chronological social feeds with rewards for participation",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:40.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Viewer rewards"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "open-source-livestreaming-without-buying-a-token",
+    "slug": "open-source-livestreaming-without-buying-a-token",
+    "title": "Open-source livestreaming without buying a token",
+    "excerpt": "Compare free hosted streaming on Riftn with PeerTube and Owncast. Check server access, replay storage and the costs of keeping an event archive.",
+    "seoDescription": "Compare free hosted streaming on Riftn with PeerTube and Owncast. Check server access, replay storage and the costs of keeping an event archive.",
+    "bannerImage": "/media/creator-guides/open-source-livestreaming-without-buying-a-token-cover.jpg",
+    "bannerImageAlt": "Open-source livestreaming without buying a token",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:39.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Communities",
+      "Live streaming"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "bluesky-vs-farcaster-for-creators-who-want-feed-control",
+    "slug": "bluesky-vs-farcaster-for-creators-who-want-feed-control",
+    "title": "Bluesky vs Farcaster for creators who want feed control",
+    "excerpt": "Test whether a venue change reaches people on Bluesky and Farcaster. Compare custom feeds, client choices and how to investigate a missing post.",
+    "seoDescription": "Test whether a venue change reaches people on Bluesky and Farcaster. Compare custom feeds, client choices and how to investigate a missing post.",
+    "bannerImage": "/media/creator-guides/bluesky-vs-farcaster-for-creators-who-want-feed-control-cover.jpg",
+    "bannerImageAlt": "Bluesky vs Farcaster for creators who want feed control",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:38.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Communities",
+      "Comparisons"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "twitter-alternatives-for-livestreamers-who-need-reliable-show-times",
+    "slug": "twitter-alternatives-for-livestreamers-who-need-reliable-show-times",
+    "title": "Twitter alternatives for livestreamers who need reliable show times",
+    "excerpt": "Choose a Twitter alternative for live announcements and test the order of three updates on Riftn, Bluesky or Mastodon before the next broadcast.",
+    "seoDescription": "Choose a Twitter alternative for live announcements and test the order of three updates on Riftn, Bluesky or Mastodon before the next broadcast.",
+    "bannerImage": "/media/creator-guides/twitter-alternatives-for-livestreamers-who-need-reliable-show-times-cover.jpg",
+    "bannerImageAlt": "Twitter alternatives for livestreamers who need reliable show times",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:37.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Communities",
+      "Live streaming"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "how-to-mint-content-on-riftn-and-keep-control-of-the-original",
+    "slug": "how-to-mint-content-on-riftn-and-keep-control-of-the-original",
+    "title": "How to mint content on Riftn and keep control of the original",
+    "excerpt": "Take a post from an approved recording to a verified NFT on Riftn. Preserve the original, describe collector rights and check long-term file access.",
+    "seoDescription": "Take a post from an approved recording to a verified NFT on Riftn. Preserve the original, describe collector rights and check long-term file access.",
+    "bannerImage": "/media/creator-guides/how-to-mint-content-on-riftn-and-keep-control-of-the-original-cover.jpg",
+    "bannerImageAlt": "How to mint content on Riftn and keep control of the original",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:36.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "NFTs"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "why-nft-marketplaces-charge-fees-on-self-minted-work",
+    "slug": "why-nft-marketplaces-charge-fees-on-self-minted-work",
+    "title": "Why NFT marketplaces charge fees on self-minted work",
+    "excerpt": "Read an NFT receipt by recipient and timing. Understand network fees, storefront commissions, optional resale royalties and collaborator splits.",
+    "seoDescription": "Read an NFT receipt by recipient and timing. Understand network fees, storefront commissions, optional resale royalties and collaborator splits.",
+    "bannerImage": "/media/creator-guides/why-nft-marketplaces-charge-fees-on-self-minted-work-cover.jpg",
+    "bannerImageAlt": "Why NFT marketplaces charge fees on self-minted work",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:35.000Z",
+    "readingTime": 3,
+    "tags": [
+      "Creators",
+      "NFTs"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "how-to-sell-a-livestream-and-mint-an-edition-of-the-replay",
+    "slug": "how-to-sell-a-livestream-and-mint-an-edition-of-the-replay",
+    "title": "How to sell a livestream and mint an edition of the replay",
+    "excerpt": "Plan a paid screening and a collectible encore on Riftn. Price the ticket, calculate the production margin and check rights before minting an excerpt.",
+    "seoDescription": "Plan a paid screening and a collectible encore on Riftn. Price the ticket, calculate the production margin and check rights before minting an excerpt.",
+    "bannerImage": "/media/creator-guides/how-to-sell-a-livestream-and-mint-an-edition-of-the-replay-cover.jpg",
+    "bannerImageAlt": "How to sell a livestream and mint an edition of the replay",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:34.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "NFTs",
+      "Live streaming"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "nft-minting-costs-compared-with-percentage-of-sale-fees",
+    "slug": "nft-minting-costs-compared-with-percentage-of-sale-fees",
+    "title": "NFT minting costs compared with percentage-of-sale fees",
+    "excerpt": "Compare a flat mint cost with a percentage of sales at four sell-through levels, then apply the calculation to the charges in a real marketplace quote.",
+    "seoDescription": "Compare a flat mint cost with a percentage of sales at four sell-through levels, then apply the calculation to the charges in a real marketplace quote.",
+    "bannerImage": "/media/creator-guides/nft-minting-costs-compared-with-percentage-of-sale-fees-cover.jpg",
+    "bannerImageAlt": "NFT minting costs compared with percentage-of-sale fees",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:33.000Z",
+    "readingTime": 3,
+    "tags": [
+      "Creators",
+      "NFTs"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "how-a-dao-can-issue-nfts-and-gate-member-recordings",
+    "slug": "how-a-dao-can-issue-nfts-and-gate-member-recordings",
+    "title": "How a DAO can issue NFTs and gate member recordings",
+    "excerpt": "Design a DAO release with a public summary, private member video and collectible edition. Test eligibility before and after a pass changes hands.",
+    "seoDescription": "Design a DAO release with a public summary, private member video and collectible edition. Test eligibility before and after a pass changes hands.",
+    "bannerImage": "/media/creator-guides/how-a-dao-can-issue-nfts-and-gate-member-recordings-cover.jpg",
+    "bannerImageAlt": "How a DAO can issue NFTs and gate member recordings",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:32.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "NFTs"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "minting-a-riftn-replay-and-rewarding-eligible-viewers",
+    "slug": "minting-a-riftn-replay-and-rewarding-eligible-viewers",
+    "title": "Minting a Riftn replay and rewarding eligible viewers",
+    "excerpt": "Check a complete Riftn replay, verify the collectible edition and document which viewing claims used the sponsor’s budget after a live class.",
+    "seoDescription": "Check a complete Riftn replay, verify the collectible edition and document which viewing claims used the sponsor’s budget after a live class.",
+    "bannerImage": "/media/creator-guides/minting-a-riftn-replay-and-rewarding-eligible-viewers-cover.jpg",
+    "bannerImageAlt": "Minting a Riftn replay and rewarding eligible viewers",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:31.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "NFTs"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "how-long-does-a-livestream-nft-take-to-mint-on-riftn",
+    "slug": "how-long-does-a-livestream-nft-take-to-mint-on-riftn",
+    "title": "How long does a livestream NFT take to mint on Riftn?",
+    "excerpt": "Track a replay NFT through wallet approval, transaction confirmation and marketplace indexing. Identify the delay before retrying a pending mint.",
+    "seoDescription": "Track a replay NFT through wallet approval, transaction confirmation and marketplace indexing. Identify the delay before retrying a pending mint.",
+    "bannerImage": "/media/creator-guides/how-long-does-a-livestream-nft-take-to-mint-on-riftn-cover.jpg",
+    "bannerImageAlt": "How long does a livestream NFT take to mint on Riftn?",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:30.000Z",
+    "readingTime": 3,
+    "tags": [
+      "Creators",
+      "NFTs",
+      "Live streaming"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "lens-vs-nostr-for-nft-editions-and-creator-tips",
+    "slug": "lens-vs-nostr-for-nft-editions-and-creator-tips",
+    "title": "Lens vs Nostr for NFT editions and creator tips",
+    "excerpt": "Compare a Lens collection with a signed Nostr announcement and Lightning zap. Learn which details a buyer needs to verify a numbered edition.",
+    "seoDescription": "Compare a Lens collection with a signed Nostr announcement and Lightning zap. Learn which details a buyer needs to verify a numbered edition.",
+    "bannerImage": "/media/creator-guides/lens-vs-nostr-for-nft-editions-and-creator-tips-cover.jpg",
+    "bannerImageAlt": "Lens vs Nostr for NFT editions and creator tips",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:29.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "NFTs",
+      "Comparisons"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "riftn-vs-lens-for-dao-members-minting-gated-content",
+    "slug": "riftn-vs-lens-for-dao-members-minting-gated-content",
+    "title": "Riftn vs Lens for DAO members minting gated content",
+    "excerpt": "Decide whether a DAO needs Riftn post controls or custom Lens membership rules. Test mint permissions, direct media links and revoked access.",
+    "seoDescription": "Decide whether a DAO needs Riftn post controls or custom Lens membership rules. Test mint permissions, direct media links and revoked access.",
+    "bannerImage": "/media/creator-guides/riftn-vs-lens-for-dao-members-minting-gated-content-cover.jpg",
+    "bannerImageAlt": "Riftn vs Lens for DAO members minting gated content",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:28.000Z",
+    "readingTime": 3,
+    "tags": [
+      "Creators",
+      "NFTs",
+      "Comparisons"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "farcaster-alternatives-for-minting-content-with-a-less-ranked-feed",
+    "slug": "farcaster-alternatives-for-minting-content-with-a-less-ranked-feed",
+    "title": "Farcaster alternatives for minting content with a less ranked feed",
+    "excerpt": "Compare Riftn, Lens and Nostr for publishing a trailer and selling an edition. Find out whether collectors struggle with discovery or checkout.",
+    "seoDescription": "Compare Riftn, Lens and Nostr for publishing a trailer and selling an edition. Find out whether collectors struggle with discovery or checkout.",
+    "bannerImage": "/media/creator-guides/farcaster-alternatives-for-minting-content-with-a-less-ranked-feed-cover.jpg",
+    "bannerImageAlt": "Farcaster alternatives for minting content with a less ranked feed",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:27.000Z",
+    "readingTime": 3,
+    "tags": [
+      "Creators",
+      "NFTs"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "how-to-set-up-watch-to-earn-rewards-on-riftn",
+    "slug": "how-to-set-up-watch-to-earn-rewards-on-riftn",
+    "title": "How to set up watch-to-earn rewards on Riftn",
+    "excerpt": "Set up a capped watch bounty on Riftn, explain the qualifying player and test one claim. See how a 300-unit viewer allocation works before fees.",
+    "seoDescription": "Set up a capped watch bounty on Riftn, explain the qualifying player and test one claim. See how a 300-unit viewer allocation works before fees.",
+    "bannerImage": "/media/creator-guides/how-to-set-up-watch-to-earn-rewards-on-riftn-cover.jpg",
+    "bannerImageAlt": "How to set up watch-to-earn rewards on Riftn",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:26.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Viewer rewards"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "why-streaming-platforms-take-a-cut-of-creator-earnings",
+    "slug": "why-streaming-platforms-take-a-cut-of-creator-earnings",
+    "title": "Why streaming platforms take a cut of creator earnings",
+    "excerpt": "Follow creator revenue from checkout to credited balance. Separate the platform commission on tips from the money you choose to pay viewers.",
+    "seoDescription": "Follow creator revenue from checkout to credited balance. Separate the platform commission on tips from the money you choose to pay viewers.",
+    "bannerImage": "/media/creator-guides/why-streaming-platforms-take-a-cut-of-creator-earnings-cover.jpg",
+    "bannerImageAlt": "Why streaming platforms take a cut of creator earnings",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:25.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Viewer rewards"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "how-to-reward-livestream-viewers-who-come-back-next-week",
+    "slug": "how-to-reward-livestream-viewers-who-come-back-next-week",
+    "title": "How to reward livestream viewers who come back next week",
+    "excerpt": "Run a two-week livestream experiment with a funded first show and an ordinary follow-up. Calculate whether rewarded viewers came back.",
+    "seoDescription": "Run a two-week livestream experiment with a funded first show and an ordinary follow-up. Calculate whether rewarded viewers came back.",
+    "bannerImage": "/media/creator-guides/how-to-reward-livestream-viewers-who-come-back-next-week-cover.jpg",
+    "bannerImageAlt": "How to reward livestream viewers who come back next week",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:24.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Viewer rewards",
+      "Live streaming"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "can-a-dao-control-both-nft-minting-and-viewer-rewards",
+    "slug": "can-a-dao-control-both-nft-minting-and-viewer-rewards",
+    "title": "Can a DAO control both NFT minting and viewer rewards?",
+    "excerpt": "Audit control of a DAO’s NFT release and reward campaign. Check publishing rights, treasury permissions, viewing evidence and media continuity.",
+    "seoDescription": "Audit control of a DAO’s NFT release and reward campaign. Check publishing rights, treasury permissions, viewing evidence and media continuity.",
+    "bannerImage": "/media/creator-guides/can-a-dao-control-both-nft-minting-and-viewer-rewards-cover.jpg",
+    "bannerImageAlt": "Can a DAO control both NFT minting and viewer rewards?",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:23.000Z",
+    "readingTime": 3,
+    "tags": [
+      "Creators",
+      "NFTs"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "free-watch-to-earn-accounts-and-the-real-cost-of-a-campaign",
+    "slug": "free-watch-to-earn-accounts-and-the-real-cost-of-a-campaign",
+    "title": "Free watch-to-earn accounts and the real cost of a campaign",
+    "excerpt": "Test watch-to-earn as a viewer and producer on Riftn. Separate the cost of a free account from the cost of bringing a participant back.",
+    "seoDescription": "Test watch-to-earn as a viewer and producer on Riftn. Separate the cost of a free account from the cost of bringing a participant back.",
+    "bannerImage": "/media/creator-guides/free-watch-to-earn-accounts-and-the-real-cost-of-a-campaign-cover.jpg",
+    "bannerImageAlt": "Free watch-to-earn accounts and the real cost of a campaign",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:22.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Viewer rewards"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "open-source-livestream-tools-with-built-in-watch-rewards",
+    "slug": "open-source-livestream-tools-with-built-in-watch-rewards",
+    "title": "Open-source livestream tools with built-in watch rewards",
+    "excerpt": "Compare built-in Riftn rewards with Nostr, PeerTube and Owncast components. Ask maintainers to demonstrate duplicate claims and exhausted budgets.",
+    "seoDescription": "Compare built-in Riftn rewards with Nostr, PeerTube and Owncast components. Ask maintainers to demonstrate duplicate claims and exhausted budgets.",
+    "bannerImage": "/media/creator-guides/open-source-livestream-tools-with-built-in-watch-rewards-cover.jpg",
+    "bannerImageAlt": "Open-source livestream tools with built-in watch rewards",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:21.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Viewer rewards",
+      "Live streaming"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "reward-community-work-without-paying-moderators-per-removal",
+    "slug": "reward-community-work-without-paying-moderators-per-removal",
+    "title": "Reward community work without paying moderators per removal",
+    "excerpt": "Pay for translation, captions and moderation coverage without rewarding removals. Define acceptance criteria and a fair route for appeals.",
+    "seoDescription": "Pay for translation, captions and moderation coverage without rewarding removals. Define acceptance criteria and a fair route for appeals.",
+    "bannerImage": "/media/creator-guides/reward-community-work-without-paying-moderators-per-removal-cover.jpg",
+    "bannerImageAlt": "Reward community work without paying moderators per removal",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:20.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Viewer rewards"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "farcaster-vs-lens-for-a-watch-to-earn-application",
+    "slug": "farcaster-vs-lens-for-a-watch-to-earn-application",
+    "title": "Farcaster vs Lens for a watch-to-earn application",
+    "excerpt": "Compare Farcaster and Lens for a custom viewing campaign, from the first invitation to eligibility checks, duplicate attempts and final payment.",
+    "seoDescription": "Compare Farcaster and Lens for a custom viewing campaign, from the first invitation to eligibility checks, duplicate attempts and final payment.",
+    "bannerImage": "/media/creator-guides/farcaster-vs-lens-for-a-watch-to-earn-application-cover.jpg",
+    "bannerImageAlt": "Farcaster vs Lens for a watch-to-earn application",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:19.000Z",
+    "readingTime": 2,
+    "tags": [
+      "Creators",
+      "Viewer rewards",
+      "Comparisons"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "riftn-vs-farcaster-for-livestream-viewer-rewards",
+    "slug": "riftn-vs-farcaster-for-livestream-viewer-rewards",
+    "title": "Riftn vs Farcaster for livestream viewer rewards",
+    "excerpt": "Rehearse a rewarded live show on Riftn and Farcaster. Follow viewers from a cast to the qualifying player and distinguish tips from viewer earnings.",
+    "seoDescription": "Rehearse a rewarded live show on Riftn and Farcaster. Follow viewers from a cast to the qualifying player and distinguish tips from viewer earnings.",
+    "bannerImage": "/media/creator-guides/riftn-vs-farcaster-for-livestream-viewer-rewards-cover.jpg",
+    "bannerImageAlt": "Riftn vs Farcaster for livestream viewer rewards",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:18.000Z",
+    "readingTime": 3,
+    "tags": [
+      "Creators",
+      "Viewer rewards",
+      "Comparisons",
+      "Live streaming"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "bluesky-vs-nostr-for-token-incentives-and-resilient-communities",
+    "slug": "bluesky-vs-nostr-for-token-incentives-and-resilient-communities",
+    "title": "Bluesky vs Nostr for token incentives and resilient communities",
+    "excerpt": "Compare Bluesky feeds and Nostr relays for a reading group. Plan speaker tips, funded viewer incentives and a fallback when an event link fails.",
+    "seoDescription": "Compare Bluesky feeds and Nostr relays for a reading group. Plan speaker tips, funded viewer incentives and a fallback when an event link fails.",
+    "bannerImage": "/media/creator-guides/bluesky-vs-nostr-for-token-incentives-and-resilient-communities-cover.jpg",
+    "bannerImageAlt": "Bluesky vs Nostr for token incentives and resilient communities",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-13T05:32:17.000Z",
+    "readingTime": 3,
+    "tags": [
+      "Creators",
+      "Viewer rewards",
+      "Comparisons"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
     "id": "riftn-vs-farcaster-decentralized-social-platform-comparison",
     "slug": "riftn-vs-farcaster-decentralized-social-platform-comparison",
     "title": "Riftn vs Farcaster for creators running a live show",
@@ -4564,22 +5619,21 @@ export const newPostsMetadata: BlogPost[] = [
 
 // getLatestPost() result — docs home hero.
 export const latestPostMetadata: BlogPost | undefined = {
-  "id": "riftn-vs-farcaster-decentralized-social-platform-comparison",
-  "slug": "riftn-vs-farcaster-decentralized-social-platform-comparison",
-  "title": "Riftn vs Farcaster for creators running a live show",
-  "excerpt": "Compare hosting a live show on Riftn with distributing an interactive Mini App on Farcaster. Follow a rehearsal from announcement to viewer feedback.",
-  "seoDescription": "Compare hosting a live show on Riftn with distributing an interactive Mini App on Farcaster. Follow a rehearsal from announcement to viewer feedback.",
-  "bannerImage": "/media/riftn-vs-farcaster-decentralized-social-platform-comparison-banner-r2.jpg",
-  "bannerImageAlt": "Riftn vs Farcaster for creators running a live show",
+  "id": "moving-from-youtube-or-instagram-without-losing-your-audience",
+  "slug": "moving-from-youtube-or-instagram-without-losing-your-audience",
+  "title": "Moving from YouTube or Instagram without losing your audience",
+  "excerpt": "Plan a two-show move to Riftn with Converter, multistreaming and permission-based reminders. See which files, contacts and memberships travel with you.",
+  "seoDescription": "Plan a two-show move to Riftn with Converter, multistreaming and permission-based reminders. See which files, contacts and memberships travel with you.",
+  "bannerImage": "/media/creator-guides/moving-from-youtube-or-instagram-without-losing-your-audience-cover.jpg",
+  "bannerImageAlt": "Moving from YouTube or Instagram without losing your audience",
   "author": {
     "name": "Mal Jan"
   },
-  "publishedAt": "2026-12-12T19:15:00.000Z",
+  "publishedAt": "2026-12-13T05:33:05.000Z",
   "readingTime": 2,
   "tags": [
-    "Farcaster",
     "Creators",
-    "Live streaming"
+    "Communities"
   ],
   "status": "published",
   "featured": false,
