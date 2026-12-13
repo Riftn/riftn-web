@@ -5,7 +5,7 @@ import { Switch } from '@/components/ui/switch';
 import { SettingsRow } from '@/components/app/settings/SettingsRow';
 import { feedPostBgEnabled, setFeedPostBgEnabled, subscribeFeedPostBg } from '@/lib/feed-post-bg-setting';
 
-/** Show creators' text-post backgrounds in feeds, not only on their profile. Off by default. */
+/** Show creators' text-post backgrounds in feeds, not only on their profile. On by default. */
 export function FeedPostBgSetting() {
   const { t } = useTranslation();
   const on = useSyncExternalStore(subscribeFeedPostBg, feedPostBgEnabled, () => false);
