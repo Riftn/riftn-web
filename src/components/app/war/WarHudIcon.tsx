@@ -13,7 +13,7 @@ import BookOpen from "@/components/ui/cut-icons/docs";
 import Briefcase from "@/components/ui/cut-icons/bounties";
 import Hammer from "@/components/ui/cut-icons/work";
 import Gamepad2 from "@/components/ui/cut-icons/arcade";
-import BuildHammer from "@/components/ui/cut-icons/build";
+import Lightbulb from "@/components/ui/cut-icons/feature-requests";
 import MarketBasket from "@/components/ui/cut-icons/market";
 import LayoutDashboard from "@/components/ui/cut-icons/command";
 import Lock from "@/components/ui/cut-icons/privacy";
@@ -98,7 +98,7 @@ const GLYPHS: ReadonlyArray<readonly [string, LucideIcon]> = [
   ['trophy-icon', Trophy],
   ['stages-mic-icon', Mic],
   ['careers-briefcase', Briefcase],
-  ['features-lightbulb', BuildHammer],
+  ['features-lightbulb', Lightbulb],
   ['trending-fire-icon', Flame],
   ['ppv-ticket-icon', Ticket],
   ['lava-lamp-icon', Lamp],
@@ -210,7 +210,7 @@ const SYSTEM_REFRESHED_KEYS = new Set<ThemeIconKey>([
 ]);
 
 /** Bump when a file is redrawn in place, or browsers and the app keep the old art. */
-export const THEME_ICON_REVISION = '15';
+export const THEME_ICON_REVISION = '16';
 
 const TRANSPARENT_PNG_KEYS = new Set<ThemeIconKey>([
   'boost', 'second-wind', 'comment-anchor', 'trend-jacker', 'timeline-bomber',
@@ -235,7 +235,7 @@ const THEME_KEY_GLYPHS: Record<ThemeIconKey, LucideIcon> = {
   paint: Palette,
   communities: Users,
   careers: Briefcase,
-  features: BuildHammer,
+  features: Lightbulb,
   glossary: BookOpen,
   governance: ShieldCheck,
   trophy: Trophy,
