@@ -103,11 +103,14 @@ const reportedChannels = new Set<string>();
  * Fetch verified channels from the database
  */
 async function fetchVerifiedChannels(): Promise<TVChannel[]> {
-  const { data, error } = await supabase
-    .from('tv_channels_verified')
-    .select('id,name,logo,category,stream_url,country')
-    .eq('is_active', true)
-    .order('name');
+  const read = (columns: string) =>
+    supabase.from('tv_channels_verified').select(columns).eq('is_active', true).order('name');
+
+  type Row = { id: string; name: string; logo: string | null; category: string; stream_url: string; country: string; web_playable?: boolean | null };
+  // `web_playable` comes from the scheduled channel check. Until that column
+  // exists the first read fails and the plain one is used.
+  let { data, error } = await read('id,name,logo,category,stream_url,country,web_playable');
+  if (error) ({ data, error } = await read('id,name,logo,category,stream_url,country'));
 
   if (error) {
     console.warn('[live-tv] Database fetch error, will use fallback:', error.message);
@@ -119,19 +122,90 @@ async function fetchVerifiedChannels(): Promise<TVChannel[]> {
     return [];
   }
 
-  return data.map((row) => {
-    const name = cleanChannelName(row.name);
-    return {
-      id: row.id,
-      name,
-      logo: row.logo,
-      category: row.category,
-      streamUrl: row.stream_url,
-      country: row.country,
-      languages: [],
-      genre: channelGenre(name, row.category),
-    };
-  });
+  // Browsers that play HLS themselves (Safari, iPhone) need no cross-origin
+  // access. The rest do, so channels known to refuse it are left out there.
+  const needsOpenPlaylist = !playsHlsNatively();
+  return (data as unknown as Row[])
+    .filter((row) => !(needsOpenPlaylist && row.web_playable === false))
+    .map((row) => {
+      const name = cleanChannelName(row.name);
+      return {
+        id: row.id,
+        name,
+        logo: row.logo,
+        category: row.category,
+        streamUrl: row.stream_url,
+        country: row.country,
+        languages: [],
+        genre: channelGenre(name, row.category),
+      };
+    });
+}
+
+function playsHlsNatively(): boolean {
+  try {
+    return !!document.createElement('video').canPlayType('application/vnd.apple.mpegurl');
+  } catch {
+    return false;
+  }
+}
+
+// ============================================================================
+// ORDER: THE VIEWER'S OWN CHANNELS FIRST
+// ============================================================================
+
+// Region or language code to the country names the channel list uses.
+const REGION_COUNTRY: Record<string, string> = {
+  GB: 'UK', US: 'USA', AU: 'Australia', CA: 'Canada', IE: 'Ireland', NZ: 'New Zealand', IN: 'India',
+  IT: 'Italy', GR: 'Greece', HU: 'Hungary', TR: 'Turkey', ES: 'Spain', FR: 'France', DE: 'Germany',
+  NL: 'Netherlands', PL: 'Poland', PT: 'Portugal', BR: 'Brazil', RU: 'Russia', UA: 'Ukraine',
+  AE: 'United Arab Emirates', SA: 'Saudi Arabia', EG: 'Egypt', CL: 'Chile', AR: 'Argentina',
+  FI: 'Finland', SE: 'Sweden', CZ: 'Czech Republic', KR: 'Korea', JP: '日本 / Japan', AT: 'Austria',
+  MK: 'North Macedonia', AL: 'Albania', IQ: 'Iraq', QA: 'Qatar', IL: 'Israel', MX: 'Mexico',
+};
+const LANGUAGE_COUNTRY: Record<string, string> = {
+  it: 'Italy', el: 'Greece', hu: 'Hungary', tr: 'Turkey', es: 'Spain', fr: 'France', de: 'Germany',
+  nl: 'Netherlands', pl: 'Poland', pt: 'Portugal', ru: 'Russia', uk: 'Ukraine', fi: 'Finland',
+  sv: 'Sweden', cs: 'Czech Republic', ko: 'Korea', ja: '日本 / Japan', ar: 'News (AR)',
+};
+const ENGLISH_GROUPS = ['News', 'UK', 'USA', 'Australia', 'Canada', 'Ireland', 'Documentaries (EN)', 'Business'];
+
+/**
+ * Country groups to lead the list for this viewer, best first: where their
+ * browser says they are, then groups in a language they read.
+ */
+export function viewerCountryOrder(languages: readonly string[]): string[] {
+  const out: string[] = [];
+  const add = (c?: string) => { if (c && !out.includes(c)) out.push(c); };
+  for (const tag of languages) {
+    const [language, ...rest] = tag.split('-');
+    const region = rest.find((part) => /^[A-Za-z]{2}$/.test(part))?.toUpperCase();
+    add(region ? REGION_COUNTRY[region] : undefined);
+    add(LANGUAGE_COUNTRY[language.toLowerCase()]);
+  }
+  if (languages.some((tag) => tag.toLowerCase().startsWith('en'))) ENGLISH_GROUPS.forEach(add);
+  return out;
+}
+
+/** Viewer's groups first, then channels with logos, then by name. */
+export function inViewerOrder(channels: TVChannel[], languages: readonly string[]): TVChannel[] {
+  const order = viewerCountryOrder(languages);
+  const rank = (ch: TVChannel) => {
+    const at = order.indexOf(ch.country);
+    return at < 0 ? order.length : at;
+  };
+  return [...channels].sort((a, b) =>
+    rank(a) - rank(b)
+    || Number(!a.logo) - Number(!b.logo)
+    || a.name.localeCompare(b.name));
+}
+
+function viewerLanguages(): readonly string[] {
+  try {
+    return navigator.languages?.length ? navigator.languages : [navigator.language || 'en'];
+  } catch {
+    return ['en'];
+  }
 }
 
 // ============================================================================
@@ -270,9 +344,10 @@ export async function getTVChannelsByCountry(
   let filtered: TVChannel[];
   
   if (country === 'all') {
-    filtered = allChannels;
+    return inViewerOrder(allChannels, viewerLanguages()).slice(0, limit);
   } else if (GENRE_FILTERS[country]) {
-    filtered = allChannels.filter((ch) => ch.genre === GENRE_FILTERS[country]);
+    const genre = allChannels.filter((ch) => ch.genre === GENRE_FILTERS[country]);
+    return inViewerOrder(genre, viewerLanguages()).slice(0, limit);
   } else {
     filtered = allChannels.filter((ch) => ch.country === country);
   }
