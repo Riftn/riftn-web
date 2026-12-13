@@ -45,7 +45,9 @@ function DesktopRightRail() {
   const waiting = useWelcomeFocus();
   const { pathname } = useLocation();
   const isDesktop = useIsDesktopViewport();
-  if (!isDesktop) return null;
+  // Reserve the column immediately on widening, even while React is
+  // preparing the desktop rail in the background.
+  if (!isDesktop) return <div aria-hidden="true" className="hidden lg:block w-72 xl:w-80 shrink-0" />;
   if (waiting && pathname === '/') return <RailPlaceholder />;
   return (
     <Suspense fallback={<RailPlaceholder />}>

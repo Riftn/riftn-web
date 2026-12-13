@@ -22,6 +22,7 @@ vi.mock('@/hooks/use-link-copy-count', () => ({
 vi.mock('@/hooks/use-post-tip-count', () => ({ useViewerTippedPost: () => false }));
 vi.mock('@/components/app/cards/PostUtilityButtons', () => ({ PostUtilityButtons: () => null }));
 
+import { setPostHeart } from '@/lib/post-heart';
 import { ActionBar } from '@/components/app/cards/ActionBar';
 
 function wrap(children: ReactNode) {
@@ -37,6 +38,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  setPostHeart(true);
   vi.clearAllMocks();
   try { localStorage.clear(); } catch { /* storage may be unavailable */ }
 });
@@ -81,7 +83,15 @@ describe('a post action bar with reactions on', () => {
     expect(screen.getByRole('button', { name: /Dislike/ })).toHaveTextContent('1');
   });
 
-  it('still likes on a plain tap when nothing is held', () => {
+  it('uses Love on a plain tap by default', () => {
+    render(wrap(<ActionBar postId="104" likeCount={0} />));
+    fireEvent.click(screen.getByRole('button', { name: /hold to react/ }));
+    expect(reactToPost).toHaveBeenCalledExactlyOnceWith({ tokenId: 104, reaction: 'love' });
+    expect(voteOnPost).not.toHaveBeenCalled();
+  });
+
+  it('likes on a plain tap when the viewer prefers the thumb', () => {
+    setPostHeart(false);
     render(wrap(<ActionBar postId="103" likeCount={0} />));
     fireEvent.click(screen.getByRole('button', { name: /hold to react/ }));
     expect(voteOnPost).toHaveBeenCalledExactlyOnceWith({ tokenId: 103, voteType: 'for' });
