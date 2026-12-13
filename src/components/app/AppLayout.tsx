@@ -231,9 +231,15 @@ function RetainedPostOverlay({ entry }: { entry: RetainedPostEntry }) {
   </>;
 }
 
+// Menu visibility is local to the sidebar. Keep its urgent updates out of
+// the layout that owns the active route, retained pages and post overlays.
+const SidebarHost = React.memo(function SidebarHost() {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  return <AppSidebar isOpen={sidebarOpen} onOpenChange={setSidebarOpen} />;
+});
+
 function AppLayoutContent({ children }: AppLayoutContentProps) {
   const { t: _copy } = _useCopy();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const { isPostModalOpen, closePostModal, pendingFiles, clearPendingFiles, initialText, clearInitialText, initialCategory, clearInitialCategory, initialSound, clearInitialSound, openPostModal } = useGlobalDropZone();
 
   // A post written somewhere on this origin that has no composer of its own —
@@ -561,7 +567,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
           maxWidth: isWideMainRoute ? '112rem' : feedWideShell || (isCollapsed && (isHomeFeedRoute(location.pathname) || showHomePagePersisted)) ? '100%' : '80rem',
         }}
       >
-        <AppSidebar isOpen={sidebarOpen} onOpenChange={setSidebarOpen} />
+        <SidebarHost />
         
          <main ref={mainRef} data-main-panel data-post-route={isPostRoute ? '' : undefined} className={cn(
           "flex-1 min-h-screen lg:pt-0 lg:pb-0 min-w-0 w-full bg-black pt-11 relative",

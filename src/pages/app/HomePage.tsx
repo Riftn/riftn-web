@@ -390,6 +390,7 @@ export default function HomePage() {
   // ShortsFeed clears the id once it has opened, so it does not reopen later.
   const pinnedShortId = searchParams.get('short') || undefined;
   const [startShortId, setStartShortId] = useState<string | undefined>(undefined);
+  const consumeStartShort = useCallback(() => setStartShortId(undefined), []);
   useEffect(() => {
     if (!pinnedShortId) return;
     setActiveTab('shorts');
@@ -1390,7 +1391,7 @@ export default function HomePage() {
           <div className={isCollapsed && !(islandTopBar && isMobile) ? 'pt-2' : undefined} style={{ display: deferredTab === 'shorts' ? 'block' : 'none' }}>
             <CachedPageActiveContext.Provider value={pageActive && deferredTab === 'shorts'}>
             <Suspense fallback={<FeedBodySkeleton />}>
-              <MemoShortsFeed showFilters={showShortsFilters} isRefreshing={isRefreshing} refreshKey={refreshKey} startShortId={startShortId} onStartShortConsumed={() => setStartShortId(undefined)} searchQuery={deferredTab === 'shorts' ? searchQuery : ''} />
+              <MemoShortsFeed showFilters={showShortsFilters} isRefreshing={isRefreshing} refreshKey={refreshKey} startShortId={startShortId} onStartShortConsumed={consumeStartShort} searchQuery={deferredTab === 'shorts' ? searchQuery : ''} />
             </Suspense>
             </CachedPageActiveContext.Provider>
           </div>

@@ -68,3 +68,22 @@ it('removes portals from an inactive cached page even if its owner still says op
   expect(result.current.present).toBe(false);
   expect(onChange).toHaveBeenCalledWith(false);
 });
+
+it('does not schedule a second render for a controlled instant overlay', () => {
+  let renders = 0;
+  const change = vi.fn();
+  const { result, rerender } = renderHook(({ open }) => {
+    renders++;
+    return useOverlayLifetime(open, false, change);
+  }, { initialProps: { open: false } });
+  const initial = renders;
+  act(() => result.current.onChange(true));
+  expect(change).toHaveBeenCalledWith(true);
+  expect(renders).toBe(initial);
+  rerender({ open: true });
+  expect(result.current.present).toBe(true);
+  expect(renders).toBe(initial * 2);
+  rerender({ open: false });
+  expect(result.current.present).toBe(false);
+  expect(renders).toBe(initial * 3);
+});

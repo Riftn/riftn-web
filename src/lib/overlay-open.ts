@@ -22,31 +22,33 @@ import { settleAfterOverlayClose } from './scroll-freeze-watchdog';
 let openOverlayCount = 0;
 const listeners = new Set<() => void>();
 
-function notifyListeners() {
+function notifyListeners(changed: boolean) {
+  wireBack();
+  syncBackEntry();
+  if (!changed) return;
   listeners.forEach((l) => l());
 }
 
+function subscribeOverlay(cb: () => void) {
+  listeners.add(cb);
+  return () => { listeners.delete(cb); };
+}
+
+const hasOverlay = () => openOverlayCount > 0;
+
 /** True while any registered overlay (drawer / dialog / sheet / …) is open. */
 export function useAnyOverlayOpen(): boolean {
-  return React.useSyncExternalStore(
-    (cb) => {
-      listeners.add(cb);
-      return () => {
-        listeners.delete(cb);
-      };
-    },
-    () => openOverlayCount > 0,
-  );
+  return React.useSyncExternalStore(subscribeOverlay, hasOverlay);
 }
 
 /** Mount inside an overlay's portal (or open-only JSX) to register it. */
 export function OverlayOpenTracker(): null {
   React.useEffect(() => {
     openOverlayCount++;
-    notifyListeners();
+    notifyListeners(openOverlayCount === 1);
     return () => {
       openOverlayCount--;
-      notifyListeners();
+      notifyListeners(openOverlayCount === 0);
       // Also covers uncontrolled dialogs and route unmounts, where the
       // drawer's onOpenChange callback never runs.
       settleAfterOverlayClose();
@@ -133,8 +135,3 @@ function wireBack() {
     if (openOverlayCount === 0 && onSentinel()) window.history.back();
   });
 }
-
-listeners.add(() => {
-  wireBack();
-  syncBackEntry();
-});

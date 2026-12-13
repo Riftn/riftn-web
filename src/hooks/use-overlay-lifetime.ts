@@ -13,33 +13,39 @@ export function useOverlayLifetime(
   const pageActive = useContext(CachedPageActiveContext);
   const [internalOpen, setInternalOpen] = useState(defaultOpen ?? false);
   const open = pageActive && (controlledOpen ?? internalOpen);
-  const [exitPresent, setExitPresent] = useState(open);
+  const controlled = controlledOpen !== undefined;
+  const [exitPresent, setExitPresent] = useState(open && exitDurationMs > 0);
   useEffect(() => {
+    // Only an animated exit needs to retain a separate presence state.
+    if (exitDurationMs <= 0) {
+      if (exitPresent) setExitPresent(false);
+      return;
+    }
     if (open) {
       setExitPresent(true);
       return;
     }
-    if (!pageActive || exitDurationMs === 0) {
+    if (!pageActive || !exitPresent) {
       setExitPresent(false);
       return;
     }
     const timer = setTimeout(() => setExitPresent(false), exitDurationMs);
     return () => clearTimeout(timer);
-  }, [open, pageActive, exitDurationMs]);
+  }, [open, pageActive, exitDurationMs, exitPresent]);
   const changeRef = useRef(onOpenChange);
   changeRef.current = onOpenChange;
 
   useEffect(() => {
     if (!pageActive && (controlledOpen ?? internalOpen)) {
-      setInternalOpen(false);
+      if (!controlled) setInternalOpen(false);
       changeRef.current?.(false);
     }
-  }, [pageActive, controlledOpen, internalOpen]);
+  }, [pageActive, controlledOpen, internalOpen, controlled]);
 
   const onChange = useCallback((next: boolean) => {
-    setInternalOpen(next);
+    if (!controlled) setInternalOpen(next);
     changeRef.current?.(next);
-  }, []);
+  }, [controlled]);
 
   // Radix's exiting content still owns RemoveScroll and DismissableLayer.
   // Even a bounded exit swallows the next touch gesture on the feed, and an
