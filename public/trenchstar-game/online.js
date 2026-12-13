@@ -7,8 +7,8 @@
    people glide instead of jumping. */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildAvatar, nameTag, emoteBubble, EMOTES, emoteGlyph, savedLook, saveLook, randomLook, cleanLook, PALETTE, OPTIONS } from './avatar.js?v=20261213';
-import { isV2, STYLES, PALETTE2, OPTIONS2, PARTS2, defaultLook2, randomLook2 } from './avatar2.js?v=20261213';
+import { buildAvatar, nameTag, emoteBubble, EMOTES, emoteGlyph, savedLook, saveLook, randomLook, cleanLook, PALETTE, OPTIONS } from './avatar.js?v=20261213-detail';
+import { isV2, STYLES, PALETTE2, OPTIONS2, PARTS2, defaultLook2, randomLook2 } from './avatar2.js?v=20261213-detail';
 import { icon } from './icons.js';
 
 // The live API; a local test run may point this elsewhere before the floor loads.

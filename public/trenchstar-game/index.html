@@ -13340,7 +13340,7 @@ Promise.all([connectedReady,import('./wallets.js')]).then(([, {mountWallets}])=>
   select:next=>{localTradingWallet=next;wallet.chainId=null;walletRevision++;tdDisarm();wallet.assets=[];wallet.usd=0;wallet.pnl24=0;wallet.pnlReal=null;syncWalletUI();tdRender();renderFills();refreshWallet();}
 })).then(()=>{
   /* Online floor + avatar maker. Never allowed to hold up the desk. */
-  import('./online.js?v=20261213').then(({mountOnline})=>{window.TRENCHSTAR.online=mountOnline(window.TRENCHSTAR);})
+  import('./online.js?v=20261213-detail').then(({mountOnline})=>{window.TRENCHSTAR.online=mountOnline(window.TRENCHSTAR);})
     .catch(err=>console.warn('[CHARTOPIA] online floor unavailable',err));
 }).then(()=>boot.stage('interface',1)).catch(()=>{
   boot.fail('DESK CONTROLS DID NOT LOAD', 'Reload Chartopia to try again. Your saved trading wallets have not been changed.');
