@@ -39,6 +39,7 @@ describe('badge stage lifecycle', () => {
     const ready = stage.show(0, { instant: true, hold: true }); await flushImages(); expect(await ready).toBe(true);
     expect(scene.clear).toHaveBeenCalled(); expect(frames.size).toBe(0);
     await stage.open({ from: null, onLanded: landed });
+    expect(scene.prepare).toHaveBeenCalledTimes(1);
     stage.skip(); stage.skip();
     expect(landed).toHaveBeenCalledTimes(1); expect(frames.size).toBe(0);
     stage.dispose();

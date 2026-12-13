@@ -9,7 +9,7 @@ export class ThemeStage {
     const loads = new Map();
     let items = [], index = 0, disposed = false, serial = 0, frame = 0;
     let width = 1, height = 1, elapsed = 0, previous = 0, pending = null, held = true;
-    let closing = null, hasArt = false;
+    let closing = null, hasArt = false, heldSource = null;
     const reduce = () => !!options.reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const local = box => {
       if (!box) return null;
@@ -117,6 +117,7 @@ export class ThemeStage {
       held = !!configuration.hold;
       try {
         if (!await prepare(next, null, version)) return disposed || version !== serial;
+        heldSource = held ? items[next].src : null;
         if (held) scene.clear();
         else if (configuration.instant || reduce()) scene.still();
         else play(options.hero(), false);
@@ -125,7 +126,11 @@ export class ThemeStage {
     };
     this.open = async ({ from, fromArt, promote, onLanded }) => {
       const version = ++serial;
-      if (!await prepare(index, fromArt, version)) return;
+      // A normal tap already prepared both faces during the held frame.
+      if (disposed) return;
+      const reuse = held && heldSource && heldSource === items[index]?.src && !fromArt;
+      heldSource = null;
+      if (!reuse && !await prepare(index, fromArt, version)) return;
       // A first badge has no predecessor to destroy; use its arrival instead.
       play(from, !!promote && !!fromArt, onLanded);
     };
