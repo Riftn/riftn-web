@@ -351,6 +351,7 @@ export function usePostForm(
   /** The new post's token id, once the server has it (a duet links itself to its source here). */
   onPosted?: (tokenId: string) => void,
   composerOpen = true,
+  articleMode = false,
 ): UsePostFormReturn {
   const { t: _copy } = _useCopy();
   const isQuoting = !!quotedPost;
@@ -765,7 +766,7 @@ export function usePostForm(
   // Enough in the composer to publish or save. Drafts key off this, so running
   // out of posts for the day still leaves the draft path open.
   const quizIsValid = isQuizDraftValid(quiz);
-  const hasContent = Boolean((text.trim() || media.length > 0 || isLive || pollIsValid || quizIsValid) && !isGeneratingThumbnail);
+  const hasContent = Boolean((articleMode || text.trim() || media.length > 0 || isLive || pollIsValid || quizIsValid) && !isGeneratingThumbnail);
   const canPost = hasContent;
 
   // Actions
@@ -1677,7 +1678,7 @@ export function usePostForm(
     }
 
     // Validate required fields
-    if (!text.trim() && media.length === 0 && !liveMode && !pollIsValid) {
+    if (!extra?.articleBody && !text.trim() && media.length === 0 && !liveMode && !pollIsValid) {
       toast.error(_copy("copy.26fc0b87a364", { defaultValue: "Add some content first" }));
       return;
     }
@@ -2014,7 +2015,7 @@ export function usePostForm(
           postTitle = borrowed.title || ' ';
           postDescription = borrowed.description;
         }
-      } else if (showTitle && titleText.trim()) {
+      } else if ((extra?.articleBody || showTitle) && titleText.trim()) {
         // Text/Image posts with explicit title
         postTitle = titleText.trim().slice(0, 140);
         postDescription = text.trim();

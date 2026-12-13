@@ -92,7 +92,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   const articleCoverEdited = useRef(false);
   const finishPost = () => { setArticleBody.complete(articleBody, ''); setArticleBody.clear(); setArticleMode(false); setArticleMode.clear(); setArticleImage(null); onClose(); };
   const { user: authUser, walletAddress } = useAuth();
-  const { state, actions, computed, refs } = usePostForm(finishPost, setLiveStream, draftScope, quotedPost, onPosted, isOpen);
+  const { state, actions, computed, refs } = usePostForm(finishPost, setLiveStream, draftScope, quotedPost, onPosted, isOpen, articleMode);
   const suggestVideo = state.media.find((m) => m.type === 'video');
   const videoSuggestions = useVideoSuggestions(suggestVideo, state.titleText, state.text);
   const queryClient = useQueryClient();

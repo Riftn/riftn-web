@@ -5,12 +5,9 @@
  */
 
 /** Characters of writing. Picture markup does not count toward it. */
-export const ARTICLE_BODY_MAX = 20000;
-export const ARTICLE_BODY_MIN = 100;
+export const ARTICLE_BODY_MIN = 1;
 /** Pictures inside one article (the cover is separate). Same as the backend. */
 export const ARTICLE_IMAGE_MAX = 40;
-/** Raw body cap: the writing plus room for every picture with a long caption. */
-export const ARTICLE_RAW_MAX = ARTICLE_BODY_MAX + ARTICLE_IMAGE_MAX * 450;
 export const ARTICLE_CAPTION_MAX = 200;
 /** Article summaries keep the base post cap whatever the author's tier. */
 export const ARTICLE_SUMMARY_MAX = 500;

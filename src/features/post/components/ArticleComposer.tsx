@@ -1,6 +1,6 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Bold, Heading1, Heading2, ImagePlus, Italic, List, ListOrdered, Loader2, PencilLine } from "lucide-react";
 import Check from "@/components/ui/cut-icons/check";
@@ -13,8 +13,8 @@ import X from "@/components/ui/cut-icons/close";
 
 import { toast } from 'sonner';
 import {
-  ARTICLE_BODY_MAX, ARTICLE_BODY_MIN, ARTICLE_CAPTION_MAX, ARTICLE_IMAGE_MAX, ARTICLE_RAW_MAX, ARTICLE_SUMMARY_MAX,
-  articleImageMarkdown, articleImages, articleReadingMinutes, articleSummaryFromBody, articleTextLength, articleWordCount,
+  ARTICLE_BODY_MIN, ARTICLE_CAPTION_MAX, ARTICLE_IMAGE_MAX, ARTICLE_SUMMARY_MAX,
+  articleImageMarkdown, articleImages, articleReadingMinutes, articleTextLength, articleWordCount,
   removeArticleImage, setArticleImageCaption,
 } from '@/lib/article';
 import { uploadArticleImage } from '../lib/articleImages';
@@ -83,7 +83,6 @@ export function ArticleComposer(props: ArticleComposerProps) {
   const [preview, setPreview] = useState(false);
   const titleRef = useRef<HTMLTextAreaElement>(null);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
-  const summaryTouched = useRef(false);
   useAutoGrow(titleRef, title);
   useAutoGrow(bodyRef, preview ? '' : body);
 
@@ -92,9 +91,8 @@ export function ArticleComposer(props: ArticleComposerProps) {
   const textLength = articleTextLength(body);
   const images = articleImages(body);
   const bodyReady = textLength >= ARTICLE_BODY_MIN;
-  const bodyTooLong = textLength > ARTICLE_BODY_MAX;
   const tooManyImages = images.length > ARTICLE_IMAGE_MAX;
-  const canContinue = title.trim().length > 0 && bodyReady && !bodyTooLong && !tooManyImages;
+  const canContinue = title.trim().length > 0 && bodyReady && !tooManyImages;
   const [uploading, setUploading] = useState(0);
   // Latest body for uploads that finish after more typing.
   const bodyNow = useRef(body);
@@ -125,7 +123,6 @@ export function ArticleComposer(props: ArticleComposerProps) {
         const after = current.slice(pos).replace(/^\n*/, '');
         const block = `${before ? '\n\n' : ''}${articleImageMarkdown(url)}\n\n`;
         const next = `${before}${block}${after}`;
-        if (next.length > ARTICLE_RAW_MAX) throw new Error('too long');
         at = before.length + block.length;
         bodyNow.current = next;
         setBody(next);
@@ -136,15 +133,7 @@ export function ArticleComposer(props: ArticleComposerProps) {
       }
     }
   };
-  const canPublish = canContinue && summary.trim().length > 0 && formReady && !isPosting;
-
-  // The summary starts as the article's first paragraph until the writer
-  // types their own. Text carried over from the post composer can be longer
-  // than the summary cap, which would block publishing, so swap it out too.
-  useEffect(() => {
-    if (step !== 'publish' || summaryTouched.current) return;
-    if (!summary.trim() || summary.length > ARTICLE_SUMMARY_MAX) setSummary(articleSummaryFromBody(body) || summary.slice(0, ARTICLE_SUMMARY_MAX));
-  }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
+  const canPublish = canContinue && summary.length <= ARTICLE_SUMMARY_MAX && formReady && !isPosting;
 
   const format = (tool: Tool) => {
     const editor = bodyRef.current;
@@ -153,7 +142,7 @@ export function ArticleComposer(props: ArticleComposerProps) {
     const end = editor.selectionEnd;
     const selected = body.slice(start, end) || tool.placeholder;
     const prefix = tool.block && start > 0 && body[start - 1] !== '\n' ? '\n' : '';
-    setBody(`${body.slice(0, start)}${prefix}${tool.before}${selected}${tool.after}${body.slice(end)}`.slice(0, ARTICLE_RAW_MAX));
+    setBody(`${body.slice(0, start)}${prefix}${tool.before}${selected}${tool.after}${body.slice(end)}`);
     requestAnimationFrame(() => {
       editor.focus();
       const from = start + prefix.length + tool.before.length;
@@ -166,10 +155,8 @@ export function ArticleComposer(props: ArticleComposerProps) {
     : !title.trim()
       ? t('articles.needTitle', 'Add a title to continue')
       : !bodyReady
-        ? t('articles.needBody', { count: ARTICLE_BODY_MIN - textLength, defaultValue: '{{count}} more characters to go' })
-        : bodyTooLong
-          ? t('articles.bodyTooLong', { count: textLength - ARTICLE_BODY_MAX, defaultValue: '{{count}} characters over the limit' })
-          : tooManyImages
+        ? t('articles.writeBody', 'Write some article text')
+        : tooManyImages
             ? t('articles.imageLimit', { count: ARTICLE_IMAGE_MAX, defaultValue: 'Articles can hold up to {{count}} images' })
             : null;
 
@@ -189,17 +176,17 @@ export function ArticleComposer(props: ArticleComposerProps) {
                 : <div className="article-meta flex aspect-[1.91/1] items-center justify-center bg-[color:var(--art-wash)] px-6 text-center text-sm">{t('articles.noCoverShare', 'No cover yet. Links will show without an image.')}</div>}
               <div className="space-y-1 p-3">
                 <p className="article-ink line-clamp-1 text-sm font-semibold">{title.trim()}</p>
-                <p className="article-meta line-clamp-2 text-xs">{summary.trim() || t('articles.summaryPlaceholder', 'A sentence or two about your article')}</p>
+                <p className="article-meta line-clamp-2 text-xs">{summary.trim()}</p>
                 <p className="article-meta text-[11px]">{_copy("copy.bf640b85d499", { defaultValue: "riftn.com · " })}{t('articles.minRead', { count: minutes, defaultValue: '{{count}} min read' })}</p>
               </div>
             </div>
           </section>
           <section>
-            <label htmlFor="article-summary" className="article-label mb-2 block">{t('articles.summaryLabel', 'Summary · shown in the feed and link previews')}</label>
+            <label htmlFor="article-summary" className="article-label mb-2 block">{t('articles.summaryLabel', 'Summary · shown in the feed and link previews')} · {t('common.optional', 'Optional')}</label>
             <textarea
               id="article-summary"
               value={summary}
-              onChange={e => { summaryTouched.current = true; setSummary(e.target.value.slice(0, ARTICLE_SUMMARY_MAX)); }}
+              onChange={e => setSummary(e.target.value.slice(0, ARTICLE_SUMMARY_MAX))}
               rows={4}
               placeholder={t('articles.summaryPlaceholder', 'A sentence or two about your article')}
               className="article-input rounded-[calc(var(--art-radius)*0.75)] border border-[color:var(--art-line)] p-3 text-[15px] leading-relaxed focus:border-[color:var(--art-accent)]"
@@ -252,7 +239,7 @@ export function ArticleComposer(props: ArticleComposerProps) {
         ) : (
           <label className="article-drop flex aspect-[3/1] cursor-pointer flex-col items-center justify-center gap-1.5 px-4 text-center text-sm">
             <ThemedIcon icon="images" className="h-10 w-10 object-contain" />
-            <span className="article-ink-2 font-medium">{t('articles.addCover', 'Add a cover')}</span>
+            <span className="article-ink-2 font-medium">{t('articles.addCover', 'Add a cover')} · {t('common.optional', 'Optional')}</span>
             <span className="text-xs">{t('articles.coverHint', 'It sits on top of your article and is the picture people see when it is shared')}</span>
             <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={e => onCoverChange(e.target.files?.[0] || null)} />
           </label>
@@ -315,7 +302,7 @@ export function ArticleComposer(props: ArticleComposerProps) {
               ref={bodyRef}
               id="article-body"
               value={body}
-              onChange={e => setBody(e.target.value.slice(0, ARTICLE_RAW_MAX))}
+              onChange={e => setBody(e.target.value)}
               placeholder={t('articles.bodyPlaceholder', 'Tell your story. Select text and use the bar above for headings, bold, quotes and lists.')}
               aria-label={t('articles.bodyLabel', 'Article body')}
               className="article-input article-body mt-2 min-h-[40dvh] overflow-hidden"
