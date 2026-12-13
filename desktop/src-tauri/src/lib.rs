@@ -10,7 +10,7 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use tauri::webview::{DownloadEvent, NewWindowResponse};
-use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use tauri_plugin_opener::OpenerExt;
 
 mod update;
@@ -179,6 +179,50 @@ fn open_main(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         .min_inner_size(400.0, 560.0)
         .center()
         .build()
+        .inspect(fit_to_screen)
+}
+
+/// Keeps the main window inside the screen's usable area. Small laptop
+/// screens (e.g. 1366x768, or 1920x1080 at 125% scaling) are shorter than
+/// the default size, which would leave the window running off the edge.
+fn fit_to_screen(window: &WebviewWindow) {
+    if window.is_maximized().unwrap_or(false) {
+        return;
+    }
+    let monitor = match window.current_monitor() {
+        Ok(Some(m)) => m,
+        _ => match window.primary_monitor() {
+            Ok(Some(m)) => m,
+            _ => return,
+        },
+    };
+    let (Ok(outer), Ok(inner)) = (window.outer_size(), window.inner_size()) else {
+        return;
+    };
+    // Before the window is on screen some platforms report a bogus outer
+    // size, so fall back to a typical title bar when it looks wrong.
+    let frame_w = outer.width.checked_sub(inner.width).filter(|f| *f < 200).unwrap_or(0);
+    let frame_h = outer.height.checked_sub(inner.height).filter(|f| *f < 200).unwrap_or(40);
+    let work = monitor.work_area();
+    let (mut origin, mut area) = (work.position, work.size);
+    if area.width == 0 || area.height == 0 {
+        origin = *monitor.position();
+        area = *monitor.size();
+    }
+    if area.width < 200 || area.height < 200 {
+        return;
+    }
+    if inner.width + frame_w <= area.width && inner.height + frame_h <= area.height {
+        return;
+    }
+    let max_w = (area.width as f64 * 0.94) as u32;
+    let max_h = (area.height as f64 * 0.94) as u32;
+    let width = inner.width.min(max_w.saturating_sub(frame_w)).max(400);
+    let height = inner.height.min(max_h.saturating_sub(frame_h)).max(560);
+    let _ = window.set_size(PhysicalSize::new(width, height));
+    let x = origin.x + (area.width.saturating_sub(width + frame_w) / 2) as i32;
+    let y = origin.y + (area.height.saturating_sub(height + frame_h) / 2) as i32;
+    let _ = window.set_position(PhysicalPosition::new(x, y));
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
