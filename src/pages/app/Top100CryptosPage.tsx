@@ -18,7 +18,7 @@ import tsmcLogoImg from '@/assets/logo-tsmc.png';
 import broadcomLogoImg from '@/assets/logo-broadcom.png';
 import jpmcLogoImg from '@/assets/logo-jpmc.png';
 
-const PAGE_SIZE = 100;
+const PAGE_SIZE = 25;
 
 interface UnifiedAsset {
   id: string;
