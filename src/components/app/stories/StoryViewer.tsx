@@ -27,6 +27,8 @@ import Send from '@/components/ui/cut-icons/send';
 import ShareIcon from '@/components/ui/cut-icons/feedshare';
 import { SharedMomentCard } from './SharedMomentCard';
 import { getPostMomentDetails } from './post-moment';
+import { useShortsEnabled } from '@/contexts/ShortsEnabledContext';
+import { openBrainrotFeed } from '@/lib/brainrot-feed';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import Music from '@/components/ui/cut-icons/music';
@@ -194,6 +196,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   });
   const viewCount = audience.data?.pages[0]?.viewCount ?? item?.viewCount ?? 0;
   const viewsLabel = t('stories.viewsCount', { defaultValue: '{{formatted}} views', formatted: formatCount(viewCount) });
+  const { shortsEnabled } = useShortsEnabled();
   const linkedPostId = item?.postTokenId;
   const linkedPost = useQuery({
     queryKey: ['story-source-post', linkedPostId, me],
@@ -544,22 +547,25 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     navigate(`/filter/${id}`);
   };
 
-  const openPost = (tokenId: number) => {
+  const openLinkedPost = async () => {
+    if (!item || item.postTokenId == null) return;
+    const viewer = useStoriesStore.getState().viewer;
+    const details = linkedPost.isPending
+      ? (await linkedPost.refetch({ cancelRefetch: false })).data
+      : linkedPost.data;
+    const position = previousPosition.current;
+    if (viewer !== useStoriesStore.getState().viewer || position.authorIdx !== authorIdx || position.itemIdx !== itemIdx) return;
+    const author = details?.authorAddress || item.postAuthorAddress || (item.postAuthorName ? undefined : entry?.author.address);
+    if ((details?.authorPrivate || !details) && author) return openProfile(author);
+
+    const short = shortsEnabled && details?.short;
+    const path = short ? null : `/app/post/${item.postTokenId}`;
     close();
-    const path = `/app/post/${tokenId}`;
     useStoriesStore.setState({ postReturn: {
       origin: window.history.state?.key ?? 'default', path, wallet: me, entries, author: authorIdx, item: itemIdx,
     } });
-    navigate(path);
-  };
-
-  /** The shared post, or its creator's profile when the post can't be opened (private account). */
-  const openLinkedPost = () => {
-    if (!item || item.postTokenId == null) return;
-    const details = linkedPost.data;
-    const author = details?.authorAddress || item.postAuthorAddress || (item.postAuthorName ? undefined : entry?.author.address);
-    if ((details?.authorPrivate || (!details && !linkedPost.isPending)) && author) openProfile(author);
-    else openPost(item.postTokenId);
+    if (short) openBrainrotFeed(short.id, short);
+    else if (path) navigate(path);
   };
 
   const followAuthor = () => {

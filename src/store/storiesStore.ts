@@ -21,7 +21,7 @@ export interface StoryRemixSource {
 }
 
 interface StoriesState {
-  postReturn: { origin: string; path: string; wallet: string | null; entries: ShelfEntry[]; author: number; item: number } | null;
+  postReturn: { origin: string; path: string | null; wallet: string | null; entries: ShelfEntry[]; author: number; item: number } | null;
   mounted: boolean;
   viewer: { entries: ShelfEntry[]; author: number; item: number; openComments: boolean; from?: DOMRect | null } | null;
   creator: { remixSource?: StoryRemixSource; postTokenId?: number } | null;

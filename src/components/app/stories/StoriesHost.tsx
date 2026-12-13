@@ -10,6 +10,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useStoriesStore } from '@/store/storiesStore';
+import { useBrainrotSession } from '@/lib/brainrot-feed';
 
 export const loadStoryViewer = () => import('./StoryViewer');
 const StoryViewer = lazy(() => loadStoryViewer().then(m => ({ default: m.StoryViewer })));
@@ -19,18 +20,21 @@ const StoryCreator = lazy(() => loadStoryCreator().then(m => ({ default: m.Story
 export default function StoriesHost() {
   const { key, pathname } = useLocation();
   const action = useNavigationType();
+  const shorts = useBrainrotSession();
   const { walletAddress } = useAuth();
   useEffect(() => {
     const { postReturn: saved, openViewer } = useStoriesStore.getState();
     if (!saved) return;
     const sameAccount = saved.wallet === (walletAddress?.toLowerCase() ?? null);
-    if (sameAccount && pathname === saved.path) return;
+    // Shorts covers the current route. Restore the Moment when the player closes.
+    const overlay = saved.path === null;
+    if (sameAccount && (overlay ? shorts && key === saved.origin : pathname === saved.path)) return;
     useStoriesStore.setState({ postReturn: null });
     const moment = saved.entries[saved.author]?.items[saved.item];
-    if (sameAccount && action === 'POP' && key === saved.origin && moment && Date.parse(moment.expiresAt) > Date.now()) {
+    if (sameAccount && (overlay || action === 'POP') && key === saved.origin && moment && Date.parse(moment.expiresAt) > Date.now()) {
       openViewer(saved.entries, saved.author, { item: saved.item });
     }
-  }, [key, pathname, action, walletAddress]);
+  }, [key, pathname, action, walletAddress, shorts]);
   const viewer = useStoriesStore(s => s.viewer);
   const creator = useStoriesStore(s => s.creator);
   const closeViewer = useStoriesStore(s => s.closeViewer);
