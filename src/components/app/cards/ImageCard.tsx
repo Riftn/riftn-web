@@ -148,21 +148,6 @@ import { usePostStage } from '@/components/app/post-stage/post-stage-context';
 import { useImagesFeedScrollView } from '@/lib/images-feed-mode';
 import { StageCreatorRow } from '@/components/app/post-stage/StageCreatorRow';
 
-// Use lg breakpoint (1024px) to determine if we show drawer vs inline
-function useIsTabletOrMobile() {
-  const [isTabletOrMobile, setIsTabletOrMobile] = useState(false);
-  
-  useEffect(() => {
-    const mql = window.matchMedia('(max-width: 1023px)');
-    const onChange = () => setIsTabletOrMobile(mql.matches);
-    mql.addEventListener('change', onChange);
-    setIsTabletOrMobile(mql.matches);
-    return () => mql.removeEventListener('change', onChange);
-  }, []);
-  
-  return isTabletOrMobile;
-}
-
 /**
  * Tallest a photo gets on the post page — the same cap the post page video
  * uses (index.css, --post-media-max-h). On phones that is at least a
@@ -927,7 +912,6 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
   const [pollExpiry, setPollExpiry] = useSurfaceDraft("components/app/cards/ImageCard.tsx:pollExpiry", '', draftIdentity(post));
   const createPollMutation = useCreatePoll();
   const { data: tipCount = 0 } = usePostTipCount(post.id, post.totalTips);
-  const isTabletOrMobile = useIsTabletOrMobile();
   const navigate = useNavigate();
   const boosted = useBoostedPost();
   const queryClient = useQueryClient();

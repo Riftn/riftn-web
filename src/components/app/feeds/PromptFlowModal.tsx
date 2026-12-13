@@ -1,3 +1,4 @@
+import { useIsTabletOrMobile } from '@/hooks/use-viewport-query';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -181,14 +182,7 @@ export function PromptFlowModal({ open, onOpenChange, categories, initialPrompt 
   };
 
   // Use drawer on tablets and phones (< lg breakpoint), dialog on desktop.
-  const [isTouchLayout, setIsTouchLayout] = useState(false);
-  useEffect(() => {
-    const mql = window.matchMedia('(max-width: 1023px)');
-    const sync = () => setIsTouchLayout(mql.matches);
-    sync();
-    mql.addEventListener('change', sync);
-    return () => mql.removeEventListener('change', sync);
-  }, []);
+  const isTouchLayout = useIsTabletOrMobile();
 
   const body = (
     <>

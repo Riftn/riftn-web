@@ -1,6 +1,8 @@
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { renderHook, act } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
+import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
+import { useIsTabletOrMobile } from '@/hooks/use-viewport-query';
 import { useIsMobile } from '@/hooks/use-mobile';
 afterEach(() => vi.unstubAllGlobals());
 it('renders phone layout immediately and follows breakpoint changes', () => {
@@ -43,4 +45,26 @@ it('shares a breakpoint subscription and catches up on cache activation', () => 
   expect(media.removeEventListener).not.toHaveBeenCalled();
   cached.unmount();
   expect(media.removeEventListener).toHaveBeenCalledTimes(1);
+});
+
+it('updates separate consumers on the first event when crossing multiple breakpoints', () => {
+  const query = (matches: boolean) => ({ matches, addEventListener: vi.fn(), removeEventListener: vi.fn() });
+  const desktop = query(true);
+  const tablet = query(false);
+  const phone = query(false);
+  vi.stubGlobal('matchMedia', (q: string) => q.includes('1024') ? desktop : q.includes('1023') ? tablet : phone);
+  const rail = renderHook(useIsDesktopViewport);
+  const card = renderHook(useIsTabletOrMobile);
+  const controls = renderHook(useIsMobile);
+  act(() => {
+    desktop.matches = false;
+    tablet.matches = phone.matches = true;
+    desktop.addEventListener.mock.calls[0][1]();
+  });
+  expect(rail.result.current).toBe(false);
+  expect(card.result.current).toBe(true);
+  expect(controls.result.current).toBe(true);
+  rail.unmount();
+  card.unmount();
+  controls.unmount();
 });

@@ -12,6 +12,8 @@
  * Collapsed sidebar (multi-column): compact height to fit smaller cards.
  */
 
+import { useIsTabletOrMobile } from '@/hooks/use-viewport-query';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
@@ -66,30 +68,6 @@ interface CommentsWrapperProps {
   /** The post's own comment count, when the host has it (see CommentsSection). */
   knownCount?: number;
   onStageTabChange?: (tab: 'replies' | 'quotes' | 'reposts' | 'search') => void;
-}
-
-function useIsTabletOrMobile() {
-  const [isTabletOrMobile, setIsTabletOrMobile] = useState(false);
-  useEffect(() => {
-    const query = window.matchMedia('(max-width: 1023px)');
-    const check = () => setIsTabletOrMobile(query.matches);
-    check();
-    query.addEventListener('change', check);
-    return () => query.removeEventListener('change', check);
-  }, []);
-  return isTabletOrMobile;
-}
-
-function useIsPhone() {
-  const [isPhone, setIsPhone] = useState(false);
-  useEffect(() => {
-    const query = window.matchMedia('(max-width: 767px)');
-    const check = () => setIsPhone(query.matches);
-    check();
-    query.addEventListener('change', check);
-    return () => query.removeEventListener('change', check);
-  }, []);
-  return isPhone;
 }
 
 function useAdaptiveDrawerHeight(enabled: boolean) {
@@ -296,7 +274,7 @@ function DiscardGuard({ onKeepWriting, onDiscard }: { onKeepWriting: () => void;
 
 export function CommentsWrapper({ open, onOpenChange, tokenId, initialTab, immersive = false, commentsDisabled = false, replyPolicy, forKids = false, postAuthorAddress, forceInline = false, stage = false, stageCount, knownCount, onStageTabChange }: CommentsWrapperProps) {
   const isTabletOrMobile = useIsTabletOrMobile();
-  const isPhone = useIsPhone();
+  const isPhone = useIsMobile();
   const adaptiveDrawerHeight = useAdaptiveDrawerHeight(isTabletOrMobile && immersive);
   const { isCollapsed } = useSidebarCollapse();
 
