@@ -485,3 +485,6 @@ verify_jwt = false
 
 [functions.subscriber-groups]
   verify_jwt = false
+
+[functions.tv-channel-health]
+  verify_jwt = false
