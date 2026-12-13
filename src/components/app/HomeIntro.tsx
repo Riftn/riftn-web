@@ -72,6 +72,7 @@ export function HomeIntro({ tab }: { tab?: string } = {}) {
   });
   const [active, setActive] = useState(0);
   const [runId, setRunId] = useState(0);
+  const panel = useRef<HTMLElement>(null);
   const paused = useRef(false);
   const descriptionOpen = useRef(false);
 
@@ -80,12 +81,24 @@ export function HomeIntro({ tab }: { tab?: string } = {}) {
   useEffect(() => {
     if (!show) return;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    // Cached pages remain mounted. Stop advancing an invisible panel so
+    // the feed doesn't reconcile three slides during a scroll or tap.
+    let inView = true;
+    const observer = typeof IntersectionObserver === 'function'
+      ? new IntersectionObserver(entries => {
+          for (const entry of entries) inView = entry.isIntersecting;
+        })
+      : null;
+    if (panel.current) observer?.observe(panel.current);
     const t = window.setInterval(() => {
-      if (paused.current || descriptionOpen.current) return;
+      if (!inView || document.hidden || paused.current || descriptionOpen.current) return;
       setActive((i) => (i + 1) % SLIDES.length);
       setRunId((r) => r + 1);
     }, SLIDE_MS);
-    return () => window.clearInterval(t);
+    return () => {
+      observer?.disconnect();
+      window.clearInterval(t);
+    };
   }, [show]);
 
   // The frost points at this panel. Once the panel is gone without being
@@ -134,6 +147,7 @@ export function HomeIntro({ tab }: { tab?: string } = {}) {
   return (
     <HomeIntroPanel
       liveArt
+      panelRef={panel}
       active={active}
       runId={runId}
       onDismiss={dismiss}
