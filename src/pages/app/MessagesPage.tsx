@@ -398,8 +398,11 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
   // Your own pins, archives, mutes, "marked unread" and Show in Chats, for DMs
   // and for group/channel/community chats alike.
   const { byId: chatPrefs, update: updateChatPref, seeReactions } = useChatPrefs();
-  const groupChats = chatsFromMemberships(myMemberships, id => !!chatPrefs.get(roomChatId(id))?.listedAt).filter(c =>
-    !searchQuery.trim() || groupMatchesSearch(c, searchQuery));
+  const allGroupChats = useMemo(() => chatsFromMemberships(myMemberships,
+    id => !!chatPrefs.get(roomChatId(id))?.listedAt), [myMemberships, chatPrefs]);
+  const groupChats = useMemo(() => searchQuery.trim()
+    ? allGroupChats.filter(c => groupMatchesSearch(c, searchQuery))
+    : allGroupChats, [allGroupChats, searchQuery]);
   const { isAuthenticated, walletAddress, user, isLoading: authLoading, openLoginModal } = useAuth();
   const guest = !authLoading && !isAuthenticated;
 
@@ -533,11 +536,12 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
     void refetch();
   }), [refetch]);
 
-  const liveConversations = (conversations || []).filter(c => !pendingDeletes.has(c.id));
+  const liveConversations = useMemo(() => (conversations || []).filter(c => !pendingDeletes.has(c.id)), [conversations, pendingDeletes]);
   // First messages from people you don't follow wait under Requests. A search
   // looks through both, so a request is never unfindable.
   const [showRequests, setShowRequests] = useState(false);
-  const requestConversations = liveConversations.filter(c => c.isRequest);
+  const requestConversations = useMemo(() => liveConversations.filter(c => c.isRequest), [liveConversations]);
+  const inboxConvs = useMemo(() => liveConversations.filter(c => !c.isRequest), [liveConversations]);
   const requestUnread = requestConversations.reduce((n, c) => n + (c.unreadCount || 0), 0);
 
   /*
@@ -569,7 +573,7 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
     ? liveConversations
     : requestsMode
       ? requestConversations
-      : liveConversations.filter(c => !c.isRequest);
+      : inboxConvs;
 
   const handleBlockConversationUser = useCallback(async (conv: DeHubConversation) => {
     const user = conv.otherUser || conv.participants?.[0];
@@ -607,15 +611,21 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
   }, [selectedConversation, showPublicChat, selectedRoom]);
   const [clearTarget, setClearTarget] = useState<DeHubConversation | null>(null);
   const lastActivity = (c: DeHubConversation) => c.lastMessage?.createdAt || c.updatedAt;
-  const archivedConversations = visibleConversations.filter(c => isArchived(chatPrefs.get(c.id), lastActivity(c)));
   const pinnedAt = (c: DeHubConversation) => {
     const at = chatPrefs.get(c.id)?.pinnedAt;
     return at ? new Date(at).getTime() : 0;
   };
-  const otherConversations = visibleConversations.filter(c => !isArchived(chatPrefs.get(c.id), lastActivity(c)));
+  const { archivedConversations, otherConversations } = useMemo(() => {
+    const archivedConversations: DeHubConversation[] = [];
+    const otherConversations: DeHubConversation[] = [];
+    for (const c of visibleConversations) {
+      (isArchived(chatPrefs.get(c.id), lastActivity(c)) ? archivedConversations : otherConversations).push(c);
+    }
+    return { archivedConversations, otherConversations };
+  }, [visibleConversations, chatPrefs]);
   const phoneSearch = phonePill && !!searchQuery.trim();
   const listedConversations = phoneSearch ? visibleConversations : showArchived ? archivedConversations
-    : richList ? otherConversations.sort((a, b) => pinnedAt(b) - pinnedAt(a)) : otherConversations;
+    : richList ? [...otherConversations].sort((a, b) => pinnedAt(b) - pinnedAt(a)) : otherConversations;
   // Group, channel and community chats share the same settings, keyed by
   // community id: archived ones move under Archived chats, pinned ones go first.
   const roomPref = (c: { id: string }) => chatPrefs.get(roomChatId(c.id));
@@ -868,15 +878,15 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
     setPendingConversationTrigger(prev => prev + 1);
   };
 
-  // Get existing conversation addresses to filter search results
-  const existingAddresses = new Set(
-    (conversations || []).map(c => c.otherUser?.address?.toLowerCase()).filter(Boolean)
-  );
-
-  // Filter user search results to exclude users we already have conversations with
-  const newUserResults = (userSearchResults?.items || []).filter(
-    (user: DeHubUser) => !existingAddresses.has(user.address?.toLowerCase())
-  );
+  const newUserResults = useMemo(() => {
+    if (!userSearchResults?.items?.length) return [];
+    const existingAddresses = new Set(
+      (conversations || []).map(c => c.otherUser?.address?.toLowerCase()).filter(Boolean)
+    );
+    return userSearchResults.items.filter(
+      (user: DeHubUser) => !existingAddresses.has(user.address?.toLowerCase())
+    );
+  }, [conversations, userSearchResults?.items]);
 
   // A search that matches none of your chats shows who and what does match,
   // instead of a blank list.
@@ -1381,7 +1391,6 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
   }
 
   // Unread chats per tab, for the counts on the tab row.
-  const inboxConvs = liveConversations.filter(c => !c.isRequest);
   const unreadOf = (c: DeHubConversation) => c.unreadCount || 0;
   const roomsUnread = listedRooms.filter(c => !isMuted(roomPref(c))).reduce((n, c) => n + (roomSummaries[c.id]?.unread ?? 0), 0);
   const directUnread = inboxConvs.filter(c => groupsShown || !c.isGroup).reduce((n, c) => n + unreadOf(c), 0);
@@ -1403,9 +1412,10 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
     ? chatTabs.tabs
     : chatTabs.tabs.map(x => (x.id === 'requests' && activeTab !== 'requests' ? { ...x, hidden: true } : x));
   // Every chat the tab editor can put in a tab.
-  const tabCandidates: TabCandidate[] = [
+  // Avatar URLs for every chat are only needed by these two pickers.
+  const tabCandidates: TabCandidate[] = !tabEditor && !savedOpen ? [] : [
     { id: PUBLIC_CHAT_TAB_ID, name: t('publicChat.title'), avatar: dehubLogo, kind: _copy('chatTabs.kindPublic', { defaultValue: 'Public' }) },
-    ...chatsFromMemberships(myMemberships, id => !!chatPrefs.get(roomChatId(id))?.listedAt).map(c => ({
+    ...allGroupChats.map(c => ({
       id: roomChatId(c.id),
       name: c.name,
       avatar: c.avatar_url ? storageImage(c.avatar_url, 80) : undefined,

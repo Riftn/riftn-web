@@ -2,7 +2,7 @@
  * Responsive lanes of selected clips above the email-first login. The drawer and
  * phone screen share the catalogue, with a new order on each mount.
  */
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { shouldSkipInlineAutoplay } from '@/lib/embedded-browser';
 import { loginClipLanes } from '@/lib/login-clip-lanes';
@@ -76,7 +76,7 @@ function stillSettled() {
   if (stillsPending === 0) stillsListeners.forEach((fn) => fn());
 }
 
-function Clip({ name, blur, postersOnly }: { name: ClipName; blur?: string; postersOnly: boolean }) {
+const Clip = memo(function Clip({ name, blur, postersOnly }: { name: ClipName; blur?: string; postersOnly: boolean }) {
   const tileRef = useRef<HTMLDivElement>(null);
   const ref = useRef<HTMLVideoElement>(null);
   const [loaded, setLoaded] = useState(false);
@@ -176,7 +176,7 @@ function Clip({ name, blur, postersOnly }: { name: ClipName; blur?: string; post
       )}
     </div>
   );
-}
+});
 
 function Lane({ clips, reverse, blurs, postersOnly }: { clips: ClipName[]; reverse?: boolean; blurs: Record<string, string> | null; postersOnly: boolean }) {
   return (

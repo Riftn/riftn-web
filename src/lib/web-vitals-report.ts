@@ -72,6 +72,17 @@ export function routeShape(pathname: string): string {
   return pathname.replace(/\/(?:\d+|0x[0-9a-f]{6,})(?=\/|$)/gi, '/:id').slice(0, 80) || '/';
 }
 
+type Tap = { at: number; element: string | null; route: string; type: string };
+
+export function tapNear(taps: readonly Tap[], time: number, type: string) {
+  let best: Tap | undefined;
+  for (const tap of taps) {
+    if (tap.type !== type || Math.abs(tap.at - time) >= 250) continue;
+    if (!best || Math.abs(tap.at - time) < Math.abs(best.at - time)) best = tap;
+  }
+  return best;
+}
+
 const round = (value: number) => Math.round(value);
 
 export function startWebVitals(): void {
@@ -97,20 +108,15 @@ export function startWebVitals(): void {
   let lastInputAt = 0;
   // Frames that ran long, with the script that took the time: kept short.
   const frames: FrameEntry[] = [];
-  const interactions = new Map<number, { entry: EventEntry; route: string; element: string | null }>();
+  const interactions = new Map<number, { entry: EventEntry; route: string; source?: string; element: string | null }>();
   // Elements are described the moment they are seen: by the time the report is sent most are gone.
-  const taps: { at: number; element: string | null }[] = [];
+  const taps: Tap[] = [];
   const noteTap = (event: Event) => {
-    taps.push({ at: event.timeStamp, element: describeElement(event.target as Node | null) });
+    taps.push({ at: event.timeStamp, type: event.type, route: routeShape(location.pathname), element: describeElement(event.target as Node | null) });
     lastInputAt = event.timeStamp;
     if (taps.length > 20) taps.shift();
   };
-  for (const type of ['pointerdown', 'click', 'keydown']) addEventListener(type, noteTap, { capture: true, passive: true });
-  const tapNear = (time: number) => {
-    let best: { at: number; element: string | null } | null = null;
-    for (const tap of taps) if (Math.abs(tap.at - time) < 250 && (!best || Math.abs(tap.at - time) < Math.abs(best.at - time))) best = tap;
-    return best?.element ?? null;
-  };
+  for (const type of ['pointerdown', 'pointerup', 'click', 'keydown', 'keyup']) addEventListener(type, noteTap, { capture: true, passive: true });
   let interactionCount = 0;
 
   const watch = (type: string, read: (entry: PerformanceEntry) => void, extra: Record<string, unknown> = {}) => {
@@ -156,10 +162,13 @@ export function startWebVitals(): void {
     const known = interactions.get(entry.interactionId);
     if (!known) interactionCount++;
     if (!known || entry.duration > known.entry.duration) {
+      // History may already have changed when Event Timing delivers the entry.
+      const tap = tapNear(taps, entry.startTime, entry.name);
       interactions.set(entry.interactionId, {
+        source: known?.source ?? tap?.route,
         entry,
         route: known?.route ?? routeShape(location.pathname),
-        element: describeElement(entry.target) ?? known?.element ?? tapNear(entry.startTime),
+        element: describeElement(entry.target) ?? known?.element ?? tap?.element ?? null,
       });
     }
     // Only the slowest few matter.
@@ -228,6 +237,8 @@ export function startWebVitals(): void {
       inp_event: slow?.entry.name ?? null,
       inp_element: slow?.element ?? null,
       inp_route: slow?.route ?? null,
+      inp_source_route: slow?.source ?? null,
+      inp_timing_anomaly: slow ? slow.entry.startTime + slow.entry.duration > performance.now() + 16 : null,
       inp_at_ms: slow ? round(slow.entry.startTime) : null,
       inp_wait_ms: slow ? round(slow.entry.processingStart - slow.entry.startTime) : null,
       inp_handler_ms: slow ? round(slow.entry.processingEnd - slow.entry.processingStart) : null,

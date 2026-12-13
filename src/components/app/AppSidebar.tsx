@@ -109,14 +109,14 @@ export function AppSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
   // directly rather than taking it as an argument — without it here the sheet
   // keeps its adult destinations until the query or the language changes.
   const isKidsMode = useKidsModeLock();
-  const visibleNavItems = useMemo(
-    () => filterNavItems(NAV_ITEMS, menuQuery, t, canManageAgents(walletAddress)),
-    [menuQuery, t, isKidsMode, walletAddress],
-  );
   // Every page the menu may show, before any search: what the groups sort.
   const allNavItems = useMemo(
     () => filterNavItems(NAV_ITEMS, '', t, canManageAgents(walletAddress)),
     [t, isKidsMode, walletAddress],
+  );
+  const visibleNavItems = useMemo(
+    () => menuQuery ? filterNavItems(NAV_ITEMS, menuQuery, t, canManageAgents(walletAddress)) : allNavItems,
+    [menuQuery, t, isKidsMode, walletAddress, allNavItems],
   );
   const menuGroupMoves = useMenuGroupMoves();
   const menuGroupOrder = useMenuGroupOrder();

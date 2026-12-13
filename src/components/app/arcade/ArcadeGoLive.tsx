@@ -13,14 +13,15 @@
 import React, { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { warmLoginSheet } from '@/components/app/LoginModal';
 import LiveIcon from '@/components/ui/cut-icons/live';
 import { useAuth } from '@/contexts/AuthContext';
 import type { ArcadeGame } from '@/config/arcade-games';
 import { cn } from '@/lib/utils';
 
-const GoLiveModal = React.lazy(() =>
-  import('@/components/app/modals/GoLiveModal').then((m) => ({ default: m.GoLiveModal })),
-);
+const loadGoLive = () =>
+  import('@/components/app/modals/GoLiveModal').then((m) => ({ default: m.GoLiveModal }));
+const GoLiveModal = React.lazy(loadGoLive);
 
 /** Same feature test as the Go Live sheet: phones have no screen picker. */
 const canShareScreen = () =>
@@ -35,6 +36,11 @@ export function ArcadeGameGoLive({ game }: { game: ArcadeGame }) {
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
   const [desktop] = useState(canShareScreen);
+
+  const prepare = () => {
+    if (!walletAddress) warmLoginSheet();
+    else if (!mounted) void loadGoLive().catch(() => {});
+  };
 
   const start = () => {
     if (!walletAddress) {
@@ -52,6 +58,9 @@ export function ArcadeGameGoLive({ game }: { game: ArcadeGame }) {
           type="button"
           data-on-media
           data-arcade-game-go-live
+          onPointerEnter={event => { if (event.pointerType === 'mouse') prepare(); }}
+          onPointerDown={prepare}
+          onFocus={event => { if (event.currentTarget.matches(':focus-visible')) prepare(); }}
           onClick={start}
           className={cn(
             'absolute z-30 flex h-10 items-center gap-2 rounded-[10px] bg-black/70 px-3 text-[13px] font-semibold text-white ring-1 ring-white/15 backdrop-blur-xl transition-transform active:scale-[0.97] [@media(hover:hover)]:hover:bg-black/85',
@@ -64,7 +73,11 @@ export function ArcadeGameGoLive({ game }: { game: ArcadeGame }) {
         </button>
       ) : null}
       {mounted ? (
-        <Suspense fallback={null}>
+        <Suspense fallback={open ? (
+          <span role="status" className={cn('absolute z-30 rounded-[10px] bg-black/70 px-3 py-2 text-white', desktop ? 'bottom-4 left-4' : 'right-3 top-3')}>
+            {t('arcade.goLive.button', { defaultValue: 'Go live' })}…
+          </span>
+        ) : null}>
           <GoLiveModal
             isOpen={open}
             onClose={() => setOpen(false)}

@@ -86,8 +86,16 @@ export function useTabIndicator<T extends string>(
   }, [stopTracking, update]);
 
   const onScroll = useCallback(() => {
-    requestAnimationFrame(update);
+    // Transition tracking already measures once per frame. Share its slot
+    // with scrolling so simultaneous scroll events can't queue duplicate reads.
+    if (trackingRafRef.current !== null) return;
+    trackingRafRef.current = requestAnimationFrame(() => {
+      trackingRafRef.current = null;
+      update();
+    });
   }, [update]);
+
+  useLayoutEffect(() => stopTracking, [stopTracking, update]);
 
   const setRef = useCallback((key: T) => (el: HTMLElement | null) => {
     buttonRefs.current[key] = el;

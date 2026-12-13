@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { describeDialog, describeElement, routeShape } from './web-vitals-report';
+import { describeDialog, describeElement, routeShape, tapNear } from './web-vitals-report';
 
 describe('web vitals report', () => {
+  it('matches the input before navigation even when the clicked element is gone', () => {
+    const taps = [
+      { at: 100, type: 'click', route: routeShape('/app/post/1234'), element: 'a' },
+      { at: 104, type: 'keydown', route: '/app', element: 'input' },
+    ];
+    expect(tapNear(taps, 104, 'click')?.route).toBe('/app/post/:id');
+    expect(tapNear(taps, 500, 'click')).toBeUndefined();
+  });
+
   it('groups pages by kind', () => {
     expect(routeShape('/post/2008')).toBe('/post/:id');
     expect(routeShape('/app/post/2008/info')).toBe('/app/post/:id/info');
