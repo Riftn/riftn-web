@@ -18,7 +18,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * attributes below, so a page never paints itself per theme.
  */
 
-import { Fragment, createContext, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react';
+import { Fragment, createContext, useContext, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Search, X } from 'lucide-react';
 import ArrowLeft from "@/components/ui/cut-icons/back";
@@ -30,6 +30,7 @@ import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { TabBeam } from '@/components/app/page-kit/TabBeam';
 import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { GlassIndicator } from '@/components/app/feeds/GlassIndicator';
+import { createViewportQuery } from '@/hooks/use-viewport-query';
 import { useTabIndicator } from '@/hooks/use-tab-indicator';
 
 import { formatCount } from '@/lib/format-count';
@@ -38,23 +39,11 @@ import { formatCount } from '@/lib/format-count';
  * same glass capsule, same icon tabs, same sliding glass indicator. Only what
  * sits inside it changes from page to page. Desktop keeps the island.
  */
-const PHONE_QUERY = '(max-width: 1023px)';
-function subscribePhone(cb: () => void) {
-  const mql = window.matchMedia(PHONE_QUERY);
-  mql.addEventListener('change', cb);
-  return () => mql.removeEventListener('change', cb);
-}
+export const usePhonePill = createViewportQuery('(max-width: 1023px)');
+
 /** Main dock pages: on phones these are where you go back to, so no arrow. */
 const PHONE_ROOT_PATHS = new Set(['/', '/app', '/app/explore', '/app/messages', '/chat', '/app/assistant']);
 export const isPhoneRootPath = (pathname: string) => PHONE_ROOT_PATHS.has(pathname.replace(/\/+$/, '') || '/');
-
-export function usePhonePill() {
-  return useSyncExternalStore(
-    subscribePhone,
-    () => window.matchMedia(PHONE_QUERY).matches,
-    () => false,
-  );
-}
 
 /** True inside the phone pill, so tabs and actions draw in the home pill's style. */
 const PillContext = createContext(false);

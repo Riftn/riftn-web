@@ -5,20 +5,6 @@
  * `hidden lg:block` — CSS-hidden components still run their queries, intervals
  * and animations for chrome that can never be seen.
  */
-import { useSyncExternalStore } from 'react';
+import { createViewportQuery } from './use-viewport-query';
 
-const QUERY = '(min-width: 1024px)';
-
-function subscribe(callback: () => void) {
-  const mql = window.matchMedia(QUERY);
-  mql.addEventListener('change', callback);
-  return () => mql.removeEventListener('change', callback);
-}
-
-function getSnapshot() {
-  return window.matchMedia(QUERY).matches;
-}
-
-export function useIsDesktopViewport(): boolean {
-  return useSyncExternalStore(subscribe, getSnapshot);
-}
+export const useIsDesktopViewport = createViewportQuery('(min-width: 1024px)');
