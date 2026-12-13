@@ -88,6 +88,13 @@ async function audit() {
   }
   await page.getByRole('button', { name: 'Close comments', exact: true }).click();
   report.commentsRetained = true;
+  report.sidebarWidths = [];
+  for (const name of ['Toggle sidebar', 'Expand sidebar']) {
+    await rail.getByRole('button', { name, exact: true }).click();
+    await indicatorAligned();
+    report.sidebarWidths.push(await rail.evaluate(el => el.offsetWidth));
+  }
+  assert.ok(report.sidebarWidths[0] < report.sidebarWidths[1], 'Sidebar did not collapse and expand');
   assert.equal(await version(), report.revision, 'Production changed during the test');
   const peaks = report.runs.filter(r => Math.min(r.from, r.to) === 710).map(r => r.peak).sort((a,b) => a-b);
   report.medianPeak = (peaks[1] + peaks[2]) / 2;

@@ -1,5 +1,6 @@
-import { createContext, useContext, useState, useCallback, useEffect, useMemo, type ReactNode } from 'react';
+import { createContext, useContext, useState, useCallback, useMemo, type ReactNode } from 'react';
 import { useSyncedPreference } from '@/contexts/UserPreferencesContext';
+import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 
 interface SidebarCollapseContextType {
   isCollapsed: boolean;
@@ -14,9 +15,6 @@ const SidebarCollapseContext = createContext<SidebarCollapseContextType>({
 });
 
 const STORAGE_KEY = 'sidebar-collapsed';
-// Collapse feature only applies on desktop (lg = 1024px).
-// On mobile/tablet the desktop sidebar is hidden anyway, so isCollapsed is always false.
-const isLargeScreen = () => typeof window !== 'undefined' && window.innerWidth >= 1024;
 
 export function SidebarCollapseProvider({ children }: { children: ReactNode }) {
   const [storedCollapsed, setStoredCollapsed] = useState(() => {
@@ -27,13 +25,7 @@ export function SidebarCollapseProvider({ children }: { children: ReactNode }) {
     }
   });
 
-  const [isDesktop, setIsDesktop] = useState(isLargeScreen);
-
-  useEffect(() => {
-    const onResize = () => setIsDesktop(isLargeScreen());
-    window.addEventListener('resize', onResize, { passive: true });
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
+  const isDesktop = useIsDesktopViewport(storedCollapsed);
 
   // Reconcile inbound synced value (server → local) for the signed-in account.
   const applyCollapsed = useCallback((v: unknown) => {

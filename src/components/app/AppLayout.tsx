@@ -522,10 +522,10 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
     // ResizeObserver supplies the initial size before paint after layout.
     const observer = new ResizeObserver(updateBounds);
     observer.observe(mainEl);
-    window.addEventListener('resize', updateBounds);
+    // A centered column can move without changing its own width.
+    observer.observe(document.documentElement);
     return () => {
       observer.disconnect();
-      window.removeEventListener('resize', updateBounds);
     };
   }, [location.pathname, isCollapsed, feedWideShell]);
 
