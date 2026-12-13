@@ -45,12 +45,13 @@ export function WindowedFeedItem({ children, estimatedHeight, eager = false, sty
   pinnedRef.current = pinned;
   const [mounted, setMounted] = useState(eager || !supported);
   const root = useRef<HTMLDivElement>(null);
-  const height = useRef(estimatedHeight);
+  const height = useRef<number | null>(null);
   const mountedRef = useRef(mounted);
   mountedRef.current = mounted;
 
+  const vanished = useDislikeVanish(vanishOnDislike, root);
   useEffect(() => {
-    if (!supported || !root.current) return;
+    if (!supported || vanished || !root.current) return;
     const element = root.current;
     return observe(element, {
       resize(entry) {
@@ -75,14 +76,13 @@ export function WindowedFeedItem({ children, estimatedHeight, eager = false, sty
         setMounted(false);
       },
     });
-  }, [supported]);
+  }, [supported, vanished]);
 
-  const vanished = useDislikeVanish(vanishOnDislike, root);
   if (vanished) return null;
 
   const keepMounted = mounted || pinned;
   return <div {...props} ref={root} data-feed-mounted={keepMounted ? 'true' : 'false'}
-    style={keepMounted ? style : { ...style, height: height.current, boxSizing: 'border-box', overflow: 'hidden' }}>
+    style={keepMounted ? style : { ...style, height: height.current ?? estimatedHeight, boxSizing: 'border-box', overflow: 'hidden' }}>
     {keepMounted ? children : null}
   </div>;
 }
