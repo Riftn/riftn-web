@@ -176,13 +176,14 @@ const Drawer = ({ shouldScaleBackground = false, modal = true, onOpenChange, war
       !props.open && !props.defaultOpen && isDeferrable(children, DrawerContent);
   }
 
-  const [phase, setPhase] = React.useState<"dormant" | "mounting" | "live">(
+  const [storedPhase, setPhase] = React.useState<"dormant" | "mounting" | "live">(
     canDeferRef.current ? "dormant" : "live",
   );
 
-  React.useEffect(() => {
-    if (phase === "dormant" && (lifetime.open || warm)) setPhase("mounting");
-  }, [phase, lifetime.open, warm]);
+  // Mount the closed Root in the opening commit. Waiting for a passive effect
+  // here used to commit the dormant subtree again before Vaul could start.
+  // Keep the closed-to-open frame below for the slide and focus behavior.
+  const phase = storedPhase === "dormant" && (lifetime.open || warm) ? "mounting" : storedPhase;
 
   // Same transition the open path runs, just early: a warm request mounts the
   // Root closed now so the real `open` flip later is same-frame. Once live the

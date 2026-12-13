@@ -72,3 +72,15 @@ it('keeps an underlying dialog locked when the top dialog closes', () => {
   expect(document.body.getAttribute('data-scroll-locked')).toBeNull();
   expect(document.body.style.pointerEvents).not.toBe('none');
 });
+
+it('opens a cold drawer and releases its locks on immediate close and reopen', async () => {
+  const { rerender, findByRole } = render(<Surface kind="drawer" open={false} />);
+  rerender(<Surface kind="drawer" open />);
+  expect(await findByRole('dialog')).toBeTruthy();
+  rerender(<Surface kind="drawer" open={false} />);
+  expect(document.body.hasAttribute('data-scroll-locked')).toBe(false);
+  rerender(<Surface kind="drawer" open />);
+  expect(await findByRole('dialog')).toBeTruthy();
+  rerender(<Surface kind="drawer" open={false} />);
+  expect(document.body.hasAttribute('data-scroll-locked')).toBe(false);
+});
