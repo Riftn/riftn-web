@@ -2995,8 +2995,8 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Riftn vs Farcaster for creators running a live show",
     "excerpt": "Compare hosting a live show on Riftn with distributing an interactive Mini App on Farcaster. Follow a rehearsal from announcement to viewer feedback.",
     "seoDescription": "Compare hosting a live show on Riftn with distributing an interactive Mini App on Farcaster. Follow a rehearsal from announcement to viewer feedback.",
-    "bannerImage": "/og/creators.jpg",
-    "bannerImageAlt": "Creators on Riftn",
+    "bannerImage": "/media/riftn-vs-farcaster-decentralized-social-platform-comparison-banner-r2.jpg",
+    "bannerImageAlt": "Riftn vs Farcaster for creators running a live show",
     "author": {
       "name": "Mal Jan"
     },
@@ -3017,8 +3017,8 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Riftn vs Nostr for independent broadcasters",
     "excerpt": "Compare Nostr relays and Lightning zaps with Riftn broadcasts, viewer bounties and tips. Test how followers can reconnect after a service goes offline.",
     "seoDescription": "Compare Nostr relays and Lightning zaps with Riftn broadcasts, viewer bounties and tips. Test how followers can reconnect after a service goes offline.",
-    "bannerImage": "/og/live-studio.jpg",
-    "bannerImageAlt": "Live studio on Riftn",
+    "bannerImage": "/media/riftn-vs-nostr-censorship-resistance-token-incentives-banner-r2.jpg",
+    "bannerImageAlt": "Riftn vs Nostr for independent broadcasters",
     "author": {
       "name": "Mal Jan"
     },
@@ -3039,8 +3039,8 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Riftn vs Lens Protocol for a members-only DAO",
     "excerpt": "Decide whether to gate a single recording in Riftn or build group membership rules with Lens. Test access before posting private material.",
     "seoDescription": "Decide whether to gate a single recording in Riftn or build group membership rules with Lens. Test access before posting private material.",
-    "bannerImage": "/og/communities.jpg",
-    "bannerImageAlt": "Communities on Riftn",
+    "bannerImage": "/media/riftn-vs-lens-protocol-dao-token-gated-content-banner-r2.jpg",
+    "bannerImageAlt": "Riftn vs Lens Protocol for a members-only DAO",
     "author": {
       "name": "Mal Jan"
     },
@@ -3061,8 +3061,8 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "How to mint a post or live stream on Riftn",
     "excerpt": "Choose when to mint, review the network quote and verify the transaction for a post or live broadcast.",
     "seoDescription": "Choose when to mint, review the network quote and verify the transaction for a post or live broadcast.",
-    "bannerImage": "/og/creator.jpg",
-    "bannerImageAlt": "Creator on Riftn",
+    "bannerImage": "/media/mint-posts-and-live-streams-banner-r2.jpg",
+    "bannerImageAlt": "How to mint a post or live stream on Riftn",
     "author": {
       "name": "Mal Jan"
     },
@@ -3083,8 +3083,8 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "When a live stream disappears, what should a creator check?",
     "excerpt": "Tell a broadcast failure from an audience restriction, document an appeal and give viewers a reliable way back to your next show.",
     "seoDescription": "Tell a broadcast failure from an audience restriction, document an appeal and give viewers a reliable way back to your next show.",
-    "bannerImage": "/og/live-studio.jpg",
-    "bannerImageAlt": "Live studio on Riftn",
+    "bannerImage": "/media/protect-your-live-community-banner-r2.jpg",
+    "bannerImageAlt": "When a live stream disappears, what should a creator check?",
     "author": {
       "name": "Mal Jan"
     },
@@ -3105,8 +3105,8 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Riftn vs Discord vs Telegram for community rewards",
     "excerpt": "Compare roles, channel announcements and funded viewer bounties before moving a community or promising rewards.",
     "seoDescription": "Compare roles, channel announcements and funded viewer bounties before moving a community or promising rewards.",
-    "bannerImage": "/og/communities.jpg",
-    "bannerImageAlt": "Communities on Riftn",
+    "bannerImage": "/media/riftn-vs-discord-vs-telegram-banner-r2.jpg",
+    "bannerImageAlt": "Riftn vs Discord vs Telegram for community rewards",
     "author": {
       "name": "Mal Jan"
     },
@@ -4569,8 +4569,8 @@ export const latestPostMetadata: BlogPost | undefined = {
   "title": "Riftn vs Farcaster for creators running a live show",
   "excerpt": "Compare hosting a live show on Riftn with distributing an interactive Mini App on Farcaster. Follow a rehearsal from announcement to viewer feedback.",
   "seoDescription": "Compare hosting a live show on Riftn with distributing an interactive Mini App on Farcaster. Follow a rehearsal from announcement to viewer feedback.",
-  "bannerImage": "/og/creators.jpg",
-  "bannerImageAlt": "Creators on Riftn",
+  "bannerImage": "/media/riftn-vs-farcaster-decentralized-social-platform-comparison-banner-r2.jpg",
+  "bannerImageAlt": "Riftn vs Farcaster for creators running a live show",
   "author": {
     "name": "Mal Jan"
   },
