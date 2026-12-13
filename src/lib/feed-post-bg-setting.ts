@@ -1,5 +1,5 @@
 /**
- * "Post backgrounds in feeds" (Settings > Appearance > Layout). Off by default.
+ * "Post backgrounds in feeds" (Settings > Appearance > Layout). On by default (Requests board); a reader can switch it off.
  *
  * Creators pick a backdrop for their text posts (hold your profile header).
  * It always shows on their profile and on an opened post. This switch lets a
@@ -21,9 +21,9 @@ export function subscribeFeedPostBg(listener: () => void): () => void {
 
 export function feedPostBgEnabled(): boolean {
   try {
-    return localStorage.getItem(KEY) === 'on';
+    return localStorage.getItem(KEY) !== 'off';
   } catch {
-    return false;
+    return true;
   }
 }
 

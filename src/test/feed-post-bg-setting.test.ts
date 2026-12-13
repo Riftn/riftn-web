@@ -4,20 +4,20 @@ import { feedPostBgEnabled, mayHavePostBg, setFeedPostBgEnabled, subscribeFeedPo
 describe('post backgrounds in feeds setting', () => {
   beforeEach(() => localStorage.clear());
 
-  it('is off until the reader turns it on', () => {
-    expect(feedPostBgEnabled()).toBe(false);
-    setFeedPostBgEnabled(true);
+  it('is on until the reader turns it off', () => {
     expect(feedPostBgEnabled()).toBe(true);
     setFeedPostBgEnabled(false);
     expect(feedPostBgEnabled()).toBe(false);
+    setFeedPostBgEnabled(true);
+    expect(feedPostBgEnabled()).toBe(true);
   });
 
   it('tells listeners when it changes', () => {
     const listener = vi.fn();
     const off = subscribeFeedPostBg(listener);
-    setFeedPostBgEnabled(true);
-    off();
     setFeedPostBgEnabled(false);
+    off();
+    setFeedPostBgEnabled(true);
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
