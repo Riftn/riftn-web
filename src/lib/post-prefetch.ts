@@ -23,6 +23,14 @@ const MAX_AGE_MS = 20_000;
 /** A request still out after this long is given up on: the page asks again with its own timeout and relay fallback. */
 const WAIT_MS = 6_000;
 
+export function initialPostSlug(slug?: string) {
+  if (!slug || typeof window === 'undefined') return undefined;
+  const hint = (window as Window & { __initialPostSlug?: { slug: string; id: string; at: number } }).__initialPostSlug;
+  if (!hint || hint.slug !== slug.toLowerCase() || Date.now() - hint.at > MAX_AGE_MS ||
+      !/^[1-9]\d{0,14}$/.test(hint.id)) return undefined;
+  return { tokenId: Number(hint.id), articleSlug: hint.slug };
+}
+
 export async function takePrefetchedPost(tokenId: string): Promise<DeHubNFT | null> {
   const w = window as Window & { __postPrefetch?: PostPrefetch };
   const pre = w.__postPrefetch;
@@ -42,5 +50,5 @@ export async function takePrefetchedPost(tokenId: string): Promise<DeHubNFT | nu
   noteImageSizes(data);
   noteCoAuthors(data);
   const nft = ('result' in (data as object) ? (data as { result: unknown }).result : data) as DeHubNFT | null;
-  return nft && typeof nft === 'object' && (nft as DeHubNFT).tokenId != null ? nft : null;
+  return nft && typeof nft === 'object' && String((nft as DeHubNFT).tokenId) === tokenId ? nft : null;
 }

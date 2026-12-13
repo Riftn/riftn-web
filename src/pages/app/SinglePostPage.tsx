@@ -45,7 +45,7 @@ import { hasSharedVideoLanding, holdBackForViewer, takeSharedVideoLanding } from
 import { useLayoutEffect, useEffect, useState, useRef, useCallback, useMemo, useContext, Suspense, type ReactNode } from 'react';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { useOpenedOnce } from '@/hooks/use-opened-once';
-import { takePrefetchedPost } from '@/lib/post-prefetch';
+import { initialPostSlug, takePrefetchedPost } from '@/lib/post-prefetch';
 import { loadPostData } from '@/lib/post-warm';
 import { Clock, Code } from "lucide-react";
 import { copyPostEmbedCode } from '@/lib/post-embed-code';
@@ -155,6 +155,28 @@ function AuthorThread(props: React.ComponentProps<typeof LazyAuthorThread>) {
   return <Suspense fallback={null}><LazyAuthorThread {...props} /></Suspense>;
 }
 function RelatedVideosFeed(props: React.ComponentProps<typeof LazyRelatedVideosFeed>) {
+  // Wait for the end of the post to enter the viewport before starting
+  // the ad and recommendation players. Keep them mounted when scrolling back.
+  const end = useRef<HTMLDivElement>(null);
+  const [visibleFor, setVisibleFor] = useState<string>();
+  const ready = visibleFor === props.currentVideoId;
+  useEffect(() => {
+    if (ready) return;
+    const node = end.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setVisibleFor(props.currentVideoId);
+      return;
+    }
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        observer.disconnect();
+        setVisibleFor(props.currentVideoId);
+      }
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [props.currentVideoId, ready]);
+  if (!ready) return <div ref={end} aria-hidden="true" className="h-px" />;
   return <Suspense fallback={null}><LazyRelatedVideosFeed {...props} /></Suspense>;
 }
 function RelatedImagesFeed(props: React.ComponentProps<typeof LazyRelatedImagesFeed>) {
@@ -898,6 +920,7 @@ function isArticleSlugParam(value?: string): value is string {
 function useSlugTokenId(slug?: string) {
   return useQuery({
     queryKey: ['article-slug', (slug || '').toLowerCase()],
+    initialData: () => initialPostSlug(slug),
     queryFn: () => resolveArticleSlug((slug || '').toLowerCase()),
     enabled: !!slug,
     staleTime: 10 * 60_000,
@@ -1740,6 +1763,24 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
     ? postSummary(searchTitle, publicExcerpt || '', String(post.tokenId || id))
     : publicExcerpt || searchTitle;
 
+  // Both the phone feed-style page and the immersive player represent the
+  // same video. SEOHead preserves the richer public thread graph on first load.
+  const watchUrl = postSeoUrl(id, articleSlug);
+  const watchVideo = isVideoPost && post && !postLocked && !post.audioUrl && !post.is_ppv && !post.streamInfo?.isPayPerView
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'VideoObject',
+        '@id': watchUrl + '#video',
+        mainEntityOfPage: watchUrl,
+        name: searchTitle,
+        description: searchDescription,
+        url: watchUrl,
+        ...(post.imageUrl && { thumbnailUrl: buildImageUrl(post.tokenId, post.imageUrl) }),
+        ...(post.createdAt && { uploadDate: post.createdAt }),
+        publisher: { '@type': 'Organization', name: 'Riftn', url: 'https://riftn.com' },
+        usageInfo: getAiScrapingPreference((post as any).minterUser?.customs) === 'allow' ? 'ai-training-allowed' : 'ai-training-prohibited',
+      } : undefined;
+
   // Immersive layout for videos - uses fixed positioning to overlay the header area on mobile/tablet
   // Desktop gets standard layout with PageHeader
   // Both include the related videos feed below the main content
@@ -1759,17 +1800,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
           url={postSeoUrl(id, (post as any)?.articleSlug)}
           type="article"
           aiScraping={getAiScrapingPreference((post as any).minterUser?.customs)}
-          jsonLd={{
-            '@context': 'https://schema.org',
-            '@type': 'VideoObject',
-            name: videoSeoTitle,
-            description: videoSeoDesc,
-            url: postSeoUrl(id, (post as any)?.articleSlug),
-            ...(videoData.thumbnail && { thumbnailUrl: videoData.thumbnail }),
-            ...(post.createdAt && { uploadDate: post.createdAt }),
-            publisher: { '@type': 'Organization', name: 'Riftn', url: 'https://riftn.com' },
-            usageInfo: getAiScrapingPreference((post as any).minterUser?.customs) === 'allow' ? 'ai-training-allowed' : 'ai-training-prohibited',
-          }}
+          jsonLd={watchVideo}
         />
         {/* Mobile/tablet: a plain page, immersive media first, back button in the
             top nav pill. This used to be a vaul bottom sheet, which brought a
@@ -2092,7 +2123,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
         url={postSeoUrl(id, (post as any)?.articleSlug)}
         type="article"
         aiScraping={getAiScrapingPreference((post as any)?.minterUser?.customs)}
-        jsonLd={!post ? undefined : {
+        jsonLd={watchVideo ?? (!post ? undefined : {
           '@context': 'https://schema.org',
           '@type': 'Article',
           headline: seoTitle,
@@ -2102,7 +2133,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
           ...(post?.createdAt && { datePublished: post.createdAt }),
           publisher: { '@type': 'Organization', name: 'Riftn', url: 'https://riftn.com' },
           usageInfo: getAiScrapingPreference((post as any)?.minterUser?.customs) === 'allow' ? 'ai-training-allowed' : 'ai-training-prohibited',
-        }}
+        })}
       />
       {/* One layout for every breakpoint. `chromeClearance` is padding INSIDE the
           scrolling content (not an outer margin) so the post scrolls up UNDER the

@@ -160,6 +160,16 @@ describe('the sitemap index', () => {
 describe('post and profile rows', () => {
   const text = 'A long enough caption to clear the sitemap quality bar easily.';
 
+  it.each([
+    ['streams/video/773', 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/videos/773.mp4'],
+    ['/videos/773', 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/videos/773.mp4'],
+    ['https://other.example/videos/773', 'https://other.example/videos/773'],
+  ])('lists the playable file for %s', (url, file) => {
+    const xml = postSitemapXml([{ tokenId: 773, name: text, slug: 'my-film', imageUrl: 'images/773.jpg', video: { url, title: 'My film' } }]);
+    expect(xml).toContain('<loc>https://riftn.com/app/post/my-film</loc>');
+    expect(xml).toContain(`<video:content_loc>${file}</video:content_loc>`);
+  });
+
   it('a video row becomes a video entry with its file, title and length; other rows do not', () => {
     const xml = postSitemapXml([
       { tokenId: 8, name: text, createdAt: '2026-09-04T10:00:00.000Z', imageUrl: 'images/8.jpg', video: { url: 'videos/8.mp4', title: 'Cats & <dogs>\u0007 at play', duration: 42 } },

@@ -320,6 +320,15 @@ describe('video post', () => {
     expect(video).toMatch(/<img [^>]*6126\.jpg/);
   });
 
+  it.each(['streams/video/6126', 'videos/6126', CDN + '/streams/video/6126'])('repairs the old video key %s', async videoUrl => {
+    const html = await serve({ ...RECORD, videoUrl });
+    expect(html).toContain(`<source src="${CDN}/videos/6126.mp4"`);
+    expect(videoOf(html)).toMatchObject({
+      contentUrl: CDN + '/videos/6126.mp4', mainEntityOfPage: URL_, '@id': URL_ + '#video',
+    });
+    expect(ldOf(html).mainEntity).toEqual({ '@id': URL_ + '#video' });
+  });
+
   it('rewrites the VideoObject from the record', async () => {
     const html = await serve();
     const video = videoOf(html);

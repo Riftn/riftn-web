@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { takePrefetchedPost } from '@/lib/post-prefetch';
+import { initialPostSlug, takePrefetchedPost } from '@/lib/post-prefetch';
 
 type W = Window & { __postPrefetch?: unknown };
 
@@ -11,6 +11,22 @@ describe('post link prefetch', () => {
   beforeEach(() => {
     localStorage.clear();
     (window as W).__postPrefetch = undefined;
+  });
+
+  it('only uses a recent resolution of the requested slug', () => {
+    const w = window as Window & { __initialPostSlug?: { id: string; slug: string; at: number } };
+    try {
+      w.__initialPostSlug = { id: '773', slug: 'my-film', at: Date.now() };
+      expect(initialPostSlug('My-Film')).toEqual({ tokenId: 773, articleSlug: 'my-film' });
+      expect(initialPostSlug('another-film')).toBeUndefined();
+      w.__initialPostSlug.at -= 21_000;
+      expect(initialPostSlug('my-film')).toBeUndefined();
+    } finally { delete w.__initialPostSlug; }
+  });
+
+  it('discards mismatched post data', async () => {
+    prefetch('1', { result: { tokenId: 2 } });
+    expect(await takePrefetchedPost('1')).toBeNull();
   });
 
   it('hands over the post asked for during page load, once', async () => {
