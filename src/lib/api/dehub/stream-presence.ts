@@ -170,7 +170,7 @@ export function sendStreamReaction(streamId: string, value: unknown): void {
   // Reactions are ephemeral: don't buffer old clicks over a disconnect.
   if (!active?.socket.connected || active.token !== getAuthToken()) return;
   // Taps for another live go out before this one starts its own run.
-  if (unsent && unsent.streamId !== streamId) flushReaction();
+  if (unsent && (unsent.streamId !== streamId || unsent.reactionType !== reactionType)) flushReaction();
   unsent = { streamId, reactionType, taps: (unsent?.taps ?? 0) + 1 };
   const wait = REACTION_SEND_GAP_MS - (Date.now() - lastReactionSentAt);
   if (wait <= 0) flushReaction();
@@ -561,7 +561,7 @@ export type LiveRoomEvent =
   | { type: 'giftSub'; user: StreamJoinUser; count: number; recipients: StreamJoinUser[]; planName?: string }
   | { type: 'viewers'; count: number }
   | { type: 'overlayUpdated'; version: number }
-  | { type: 'reaction'; reactionType: string; user: StreamJoinUser }
+  | { type: 'reaction'; reactionType: string; taps?: number; user: StreamJoinUser }
   // From the stream's chat room, which is a different connection (use-overlay-chat).
   | { type: 'chat'; id: string; text: string; user: StreamJoinUser }
   | { type: 'chatDeleted'; id: string }
@@ -632,7 +632,7 @@ export function watchLiveRoomEvents(streamId: string, onEvent: (event: LiveRoomE
 
   const onReaction = (data: any) => {
     if (!isForStream(data, streamId) || typeof data?.reactionType !== 'string') return;
-    onEvent({ type: 'reaction', reactionType: data.reactionType, user: roomUser(data.user) });
+    onEvent({ type: 'reaction', reactionType: data.reactionType, ...(data.taps ? { taps: data.taps } : {}), user: roomUser(data.user) });
   };
 
   const person = (type: 'follow' | 'share') => (data: any) => {

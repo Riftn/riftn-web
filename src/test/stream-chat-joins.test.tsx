@@ -39,9 +39,19 @@ describe('stream chat arrivals', () => {
     act(() => mock.watchGifts.mock.calls[0][1]({ amount: 50, address: 'b', username: 'Bob', message: 'gg', transactionHash: '0xdead' }));
     expect(result.current).toHaveLength(3);
     expect(result.current[2]).toMatchObject({ type: 'gift', giftAmount: 50, username: 'Bob', message: 'gg', id: 'gift:0xdead' });
+    act(() => mock.watchRoom.mock.calls[0][1]({ type: 'tipConfirmed', paidAmount: 49, address: 'b', transactionHash: '0xdead' }));
+    expect(result.current[2]).toMatchObject({ username: 'Bob', giftAmount: 49 });
     // A join from the same sender right after does not swallow the gift.
     act(() => mock.watch.mock.calls[0][1]({ address: 'a', username: 'Alice', avatarImageUrl: 'avatars/a.jpg' }));
     expect(result.current).toHaveLength(3);
+    const react = mock.watchRoom.mock.calls[0][1];
+    act(() => {
+      for (let i = 0; i < 20; i++) react({ type: 'reaction', reactionType: 'HEART', taps: 5, user: { address: 'a' } });
+      react({ type: 'reaction', reactionType: 'HOT', user: { address: 'a' } });
+      react({ type: 'reaction', reactionType: 'HEART', user: { address: 'b' } });
+    });
+    expect(result.current).toHaveLength(6);
+    expect(result.current[3]).toMatchObject({ taps: 100, reactionEmoji: '❤️' });
   });
 
   it('loads replay history without subscribing and clears it when switching streams', async () => {
@@ -64,7 +74,8 @@ describe('stream chat arrivals', () => {
     await waitFor(() => expect(result.current).toHaveLength(0));
     act(() => mock.watchRoom.mock.calls[0][1]({ type: 'tipConfirmed', paidAmount: 5, address: 'x', transactionHash: '0x1' }));
     act(() => mock.watchRoom.mock.calls[0][1]({ type: 'giftSub', user: { address: 'c', username: 'Cy' }, count: 10, recipients: [] }));
-    expect(result.current).toHaveLength(1);
-    expect(result.current[0]).toMatchObject({ type: 'giftSub', giftCount: 10, username: 'Cy', address: 'c' });
+    expect(result.current).toHaveLength(2);
+    expect(result.current[0]).toMatchObject({ type: 'gift', giftAmount: 5 });
+    expect(result.current[1]).toMatchObject({ type: 'giftSub', giftCount: 10, username: 'Cy', address: 'c' });
   });
 });

@@ -1,3 +1,4 @@
+import { LIVE_REACTION_EMOJI, liveReactionType } from '@/lib/live/reaction-flow';
 import { useEffect, useState } from 'react';
 import { getStreamActivities, type StreamActivity } from '@/lib/api/dehub/livestream';
 import { watchLiveRoomEvents, watchStreamGifts, watchStreamJoins } from '@/lib/api/dehub/stream-presence';
@@ -25,12 +26,29 @@ export function uniqueStreamJoins(joins: StreamActivity[]): StreamActivity[] {
   });
 }
 
+function appendMoment(rows: StreamActivity[], event: StreamActivity): StreamActivity[] {
+  if (event.type === 'reaction') {
+    const previous = rows.slice().reverse().find(row => row.type === 'reaction' && row.address === event.address &&
+      row.reactionEmoji === event.reactionEmoji && Date.parse(event.timestamp) - Date.parse(row.timestamp) <= 3000);
+    if (previous) return [...rows.filter(row => row !== previous),
+      { ...event, id: previous.id, taps: (previous.taps ?? 1) + (event.taps ?? 1) }];
+    return [...rows, event];
+  }
+  if (event.type === 'gift') {
+    const existing = rows.find(row => row.id === event.id);
+    if (existing) return rows.map(row => row === existing ? { ...row, giftAmount: event.giftAmount,
+      username: event.username || row.username, message: event.message || row.message } : row);
+  }
+  return uniqueStreamJoins([...rows, event]);
+}
+
 const isMoment = (a: StreamActivity) => a.type === 'join' || a.type === 'gift';
 
 /** The same event, seen once in the initial request and once from the socket. */
 function alreadyRecorded(history: StreamActivity[], event: StreamActivity): boolean {
   return history.some((a) => {
     if (a.type !== event.type) return false;
+    if (event.type === 'gift' && a.id.startsWith('gift:')) return false;
     return a.address.toLowerCase() === event.address.toLowerCase() &&
       Math.abs(Date.parse(a.timestamp) - Date.parse(event.timestamp)) < 2000;
   });
@@ -52,7 +70,7 @@ export function useStreamChatJoins(streamId?: string, offline = false) {
     let loaded = false;
     const push = (event: StreamActivity) => {
       if (!loaded) pending.push(event);
-      else setState((prev) => ({ streamId, joins: uniqueStreamJoins([...prev.joins, event]).slice(-300) }));
+      else setState((prev) => ({ streamId, joins: appendMoment(prev.joins, event).slice(-300) }));
     };
     const joins = offline ? null : watchStreamJoins(streamId, (user) => {
       push({
@@ -76,6 +94,25 @@ export function useStreamChatJoins(streamId?: string, offline = false) {
     });
     // Gifted subscriptions: one line per checkout, however many it bought.
     const giftSubs = offline ? null : watchLiveRoomEvents(streamId, (event) => {
+      if (event.type === 'reaction') {
+        const type = liveReactionType(event.reactionType);
+        if (!type || !event.user.address) return;
+        push({
+          id: `reaction:${streamId}:${++sequence}`, type: 'reaction',
+          address: event.user.address.toLowerCase(), username: event.user.displayName || event.user.username,
+          avatarUrl: event.user.avatarImageUrl || undefined, reactionEmoji: LIVE_REACTION_EMOJI[type],
+          taps: event.taps ?? 1, timestamp: new Date().toISOString(),
+        });
+        return;
+      }
+      if (event.type === 'tipConfirmed' && event.transactionHash) {
+        push({
+          id: `gift:${event.transactionHash}`, type: 'gift', address: event.address,
+          username: event.user?.displayName || event.user?.username, message: event.message,
+          giftAmount: event.paidAmount, giftCurrency: 'DHB', timestamp: new Date().toISOString(),
+        });
+        return;
+      }
       // A viewer spending channel points: one line, the reward and what they typed.
       if (event.type === 'reward') {
         push({
@@ -116,9 +153,9 @@ export function useStreamChatJoins(streamId?: string, offline = false) {
       if (cancelled) return;
       const history = result.filter(isMoment);
       const fresh = pending.filter((event) => !alreadyRecorded(history, event));
-      setState({ streamId, joins: uniqueStreamJoins([...history, ...fresh]) });
+      setState({ streamId, joins: fresh.reduce(appendMoment, uniqueStreamJoins(history)).slice(-300) });
     }).catch(() => {
-      if (!cancelled) setState({ streamId, joins: uniqueStreamJoins(pending) });
+      if (!cancelled) setState({ streamId, joins: pending.reduce<StreamActivity[]>(appendMoment, []).slice(-300) });
     }).finally(() => { loaded = true; });
     return () => { cancelled = true; joins?.leave(); gifts?.leave(); giftSubs?.leave(); };
   }, [streamId, offline]);

@@ -38,6 +38,8 @@ export interface StreamActivity {
   username?: string;
   avatarUrl?: string;
   message?: string;
+  reactionEmoji?: string;
+  taps?: number;
   giftAmount?: number;
   giftCurrency?: string;
   /** Subscriptions bought for others, on a `giftSub` moment. */
@@ -93,7 +95,8 @@ const ACTIVITY_TYPE_MAP: Record<string, StreamActivity['type']> = {
 function mapRawActivity(raw: RawStreamActivity): StreamActivity {
   const account = raw.account;
   return {
-    id: raw._id,
+    id: raw.status === 'TIP' && raw.meta?.transactionHash
+      ? `gift:${String(raw.meta.transactionHash).toLowerCase()}` : raw._id,
     type: ACTIVITY_TYPE_MAP[raw.status] || 'message',
     address: raw.address || '',
     username: account?.displayName || account?.username || raw.meta?.displayName || raw.meta?.username,
