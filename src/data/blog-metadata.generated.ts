@@ -3001,6 +3001,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:33:05.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3022,6 +3023,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:33:04.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3044,6 +3046,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:33:03.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3065,6 +3068,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:33:02.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3086,6 +3090,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:33:01.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 3,
     "tags": [
       "Creators",
@@ -3107,6 +3112,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:33:00.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3128,6 +3134,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:59.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3150,6 +3157,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:58.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3172,6 +3180,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:57.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 3,
     "tags": [
       "Creators",
@@ -3194,6 +3203,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:56.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 3,
     "tags": [
       "Creators",
@@ -3217,6 +3227,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:55.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3238,6 +3249,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:54.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 3,
     "tags": [
       "Creators",
@@ -3259,6 +3271,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:53.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3280,6 +3293,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:52.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3301,6 +3315,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:51.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3322,6 +3337,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:50.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3344,6 +3360,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:49.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3366,6 +3383,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:48.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 3,
     "tags": [
       "Creators",
@@ -3388,6 +3406,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:47.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3409,6 +3428,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:46.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 3,
     "tags": [
       "Creators",
@@ -3431,6 +3451,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:45.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 3,
     "tags": [
       "Creators",
@@ -3452,6 +3473,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:44.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3473,6 +3495,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:43.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3495,6 +3518,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:42.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3517,6 +3541,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:41.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3539,6 +3564,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:40.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3560,6 +3586,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:39.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3582,6 +3609,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:38.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3604,6 +3632,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:37.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3626,6 +3655,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:36.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3647,6 +3677,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:35.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 3,
     "tags": [
       "Creators",
@@ -3668,6 +3699,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:34.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3690,6 +3722,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:33.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 3,
     "tags": [
       "Creators",
@@ -3711,6 +3744,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:32.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3732,6 +3766,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:31.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3753,6 +3788,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:30.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 3,
     "tags": [
       "Creators",
@@ -3775,6 +3811,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:29.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3797,6 +3834,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:28.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 3,
     "tags": [
       "Creators",
@@ -3819,6 +3857,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:27.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 3,
     "tags": [
       "Creators",
@@ -3840,6 +3879,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:26.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3861,6 +3901,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:25.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3882,6 +3923,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:24.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3904,6 +3946,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:23.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 3,
     "tags": [
       "Creators",
@@ -3925,6 +3968,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:22.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3946,6 +3990,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:21.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3968,6 +4013,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:20.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -3989,6 +4035,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:19.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 2,
     "tags": [
       "Creators",
@@ -4011,6 +4058,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:18.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 3,
     "tags": [
       "Creators",
@@ -4034,6 +4082,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-13T05:32:17.000Z",
+    "updatedAt": "2026-12-13T07:09:10.000Z",
     "readingTime": 3,
     "tags": [
       "Creators",
@@ -5630,6 +5679,7 @@ export const latestPostMetadata: BlogPost | undefined = {
     "name": "Mal Jan"
   },
   "publishedAt": "2026-12-13T05:33:05.000Z",
+  "updatedAt": "2026-12-13T07:09:10.000Z",
   "readingTime": 2,
   "tags": [
     "Creators",
