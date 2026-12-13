@@ -30,7 +30,20 @@ const canShareScreen = () =>
 /** What a game stream is filed under, so it shows up with other gaming lives. */
 const GAME_CATEGORIES = ['gaming'];
 
-export function ArcadeGameGoLive({ game }: { game: ArcadeGame }) {
+type GameWindow = Window & { TRENCHSTAR?: { captureCover?: () => Promise<string | null> } };
+
+async function captureGameCover(frame?: HTMLIFrameElement | null): Promise<File | null> {
+  try {
+    const data = await (frame?.contentWindow as GameWindow | null)?.TRENCHSTAR?.captureCover?.();
+    if (!data?.startsWith('data:image/jpeg;base64,')) return null;
+    const bytes = Uint8Array.from(atob(data.split(',')[1]), c => c.charCodeAt(0));
+    return new File([bytes], 'chartopia.jpg', { type: 'image/jpeg' });
+  } catch {
+    return null;
+  }
+}
+
+export function ArcadeGameGoLive({ game, frameRef }: { game: ArcadeGame; frameRef?: React.RefObject<HTMLIFrameElement | null> }) {
   const { t } = useTranslation();
   const { walletAddress, openLoginModal } = useAuth();
   const [mounted, setMounted] = useState(false);
@@ -42,10 +55,18 @@ export function ArcadeGameGoLive({ game }: { game: ArcadeGame }) {
     else if (!mounted) void loadGoLive().catch(() => {});
   };
 
-  const start = () => {
+  const [cover, setCover] = useState<File | null>(null);
+  const [capturing, setCapturing] = useState(false);
+  const chartopia = game.slug === 'trenchstar';
+  const start = async () => {
     if (!walletAddress) {
       openLoginModal({ path: `/arcade/${game.slug}` });
       return;
+    }
+    if (chartopia) {
+      setCapturing(true);
+      setCover(await captureGameCover(frameRef?.current));
+      setCapturing(false);
     }
     setMounted(true);
     setOpen(true);
@@ -61,6 +82,8 @@ export function ArcadeGameGoLive({ game }: { game: ArcadeGame }) {
           onPointerEnter={event => { if (event.pointerType === 'mouse') prepare(); }}
           onPointerDown={prepare}
           onFocus={event => { if (event.currentTarget.matches(':focus-visible')) prepare(); }}
+          disabled={capturing}
+          aria-busy={capturing}
           onClick={start}
           className={cn(
             'absolute z-30 flex h-10 items-center gap-2 rounded-[10px] bg-black/70 px-3 text-[13px] font-semibold text-white ring-1 ring-white/15 backdrop-blur-xl transition-transform active:scale-[0.97] [@media(hover:hover)]:hover:bg-black/85',
@@ -85,6 +108,8 @@ export function ArcadeGameGoLive({ game }: { game: ArcadeGame }) {
             initialTitle={t('arcade.goLive.playing', { defaultValue: 'Playing {{game}}', game: game.title })}
             initialCategories={GAME_CATEGORIES}
             gameDock={desktop}
+            gameDrawer={chartopia}
+            initialCover={cover}
           />
         </Suspense>
       ) : null}

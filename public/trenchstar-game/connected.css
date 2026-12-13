@@ -38,3 +38,45 @@
 
 #btnChartControls[hidden]{display:none!important}#gl canvas:focus{outline:none}
 #focusPanel{background:#10171ff5!important;border:1px solid #ffffff20!important;border-radius:16px!important;box-shadow:0 20px 60px #0008!important}
+
+#screenActions{display:none;position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);gap:8px;z-index:44;pointer-events:auto;white-space:nowrap}
+body:is(.screen-open,.ts-focused) #screenActions{display:flex}
+body:is(.screen-open,.ts-focused) :is(#btnRow,#tsNav),body.ts-focused :is(#btnChartControls,#tfBar){display:none!important}
+#screenActions button{cursor:pointer;min-height:46px;padding:0 16px;border:1px solid #ffffff36;border-radius:12px;background:#10191ff5;color:white;font:700 14px 'Chakra Petch',sans-serif;box-shadow:0 4px 18px #0006;touch-action:manipulation}
+#screenActions #roomBack{background:#a7f6d8;color:#0b211b}
+#screenActions button:hover{filter:brightness(1.14)}
+body.screen-open #focusPanel{bottom:calc(70px + env(safe-area-inset-bottom));max-width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 130px);overflow:auto}
+#tfBarRow{max-width:calc(100vw - 16px);flex-wrap:wrap;justify-content:center}
+#tfBarRow .tf,#fpTf .tf{background:transparent;border:0;text-transform:none;white-space:nowrap}
+#tfBarRow .tf.on,#fpTf .tf.on{background:#a7f6d8;color:#10271e;border-radius:5px}
+#tsFocus{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+@media(max-width:700px){#tfBar{width:calc(100vw - 16px)}#tfBarRow .tf{min-height:34px;flex:1}#tfBarTip{display:none}}
+
+/* A single floating dock with a compact tool palette. */
+body #tsNav,body #btnRow{
+  position:fixed;inset:auto auto calc(14px + env(safe-area-inset-bottom)) 50%;
+  transform:translateX(-50%);width:max-content;max-width:calc(100vw - 20px);
+  background:linear-gradient(168deg,#1b2531f5,#080e17f5 72%);
+  border:1px solid #b9d8ff36;box-shadow:inset 0 1px #ffffff15,0 12px 35px #0009;
+  border-radius:23px;backdrop-filter:blur(24px);padding:6px;gap:3px;
+  z-index:39;pointer-events:auto;box-sizing:border-box
+}
+body #tsNav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:min(540px,calc(100vw - 24px))}
+body #tsNav button,body #btnRow .btn{
+  font:600 11px/1.15 'Chakra Petch',sans-serif;color:#d8e4f3;letter-spacing:.01em;
+  border:0;box-shadow:none;min-width:0;min-height:58px;padding:5px 1px;
+  align-items:center;justify-content:center;flex-direction:column;gap:5px;
+  text-transform:capitalize;cursor:pointer;border-radius:17px;background:transparent;
+  white-space:nowrap;touch-action:manipulation;animation:none
+}
+body #tsNav button{display:flex;position:relative}
+body #tsNav button:before,body #tsNav button:after{display:none}
+body #tsNav button .tsIcon,body #btnRow button .tsIcon{width:25px;height:25px}
+body #tsNav button[data-tab=paper]{background:linear-gradient(150deg,#6855cb,#312872);box-shadow:inset 0 1px #daccff5c;color:white}
+body #tsNav button:hover,body #tsNav button[aria-expanded=true],body #btnRow button.btn:hover{background:#ffffff16;color:white}
+body #tsNav .tsNavBadge{position:absolute;right:4px;top:1px}
+body #btnRow{display:none;bottom:calc(94px + env(safe-area-inset-bottom));width:min(430px,calc(100vw - 24px));grid-template-columns:repeat(3,minmax(0,1fr));overflow:auto;max-height:calc(100dvh - 120px - env(safe-area-inset-bottom));padding:10px;gap:5px}
+body #btnRow.expanded{display:grid}
+body #btnRow .btn{background:#ffffff08;white-space:normal;text-align:center}
+@media(max-width:540px){body #tsNav{width:calc(100vw - 12px);gap:1px;padding:4px}body #tsNav button{font-size:clamp(8px,2.55vw,11px)}}
+@media(max-height:480px){body #tsNav{bottom:calc(5px + env(safe-area-inset-bottom))}body #tsNav button{min-height:44px;gap:1px}body #btnRow{bottom:calc(68px + env(safe-area-inset-bottom));max-height:calc(100dvh - 80px - env(safe-area-inset-bottom))}}

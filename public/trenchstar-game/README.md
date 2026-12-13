@@ -43,13 +43,10 @@ The **◉ VR** button shows only when the browser says it can run immersive VR; 
 
 ## Avatars
 
-The avatar maker has three styles, all free:
+New characters start with a bare anime base. Older saved looks are mapped to
+the shared anime kit in `avatars/anime.glb`. Hair, clothing and accessories
+are assembled once in the bind pose. Faces use a canvas texture.
 
-- **Basic** (`avatar.js`): built from three.js shapes in code, nothing to download.
-- **Toy** and **Anime** (`avatar2.js`, look has `v: 2`): one parts kit per style in
-  `avatars/<style>.glb` (about 0.75 MB, fetched once, shared by everyone on the
-  floor). About 13K triangles per avatar. Faces are drawn on a small canvas from
-  the look, so they cost no download. Kits are built by `tools/avatar-kit`.
 - The moves in the kits are KayKit Character Animations by Kay Lousberg (CC0).
 - A look is a handful of small numbers in `localStorage` `chartopia.look`; the
   online floor sends it as is (the server keeps any short key with a small int).

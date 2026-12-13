@@ -7,8 +7,8 @@
    people glide instead of jumping. */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildAvatar, nameTag, emoteBubble, EMOTES, emoteGlyph, savedLook, saveLook, randomLook, cleanLook, PALETTE, OPTIONS } from './avatar.js?v=20261213-detail';
-import { isV2, STYLES, PALETTE2, OPTIONS2, PARTS2, defaultLook2, randomLook2 } from './avatar2.js?v=20261213-detail';
+import { buildAvatar, nameTag, emoteBubble, EMOTES, emoteGlyph, savedLook, saveLook, cleanLook } from './avatar.js?v=20261213-atelier';
+import { PALETTE2, OPTIONS2, PARTS2, defaultLook2, randomLook2 } from './avatar2.js?v=20261213-atelier';
 import { icon } from './icons.js';
 
 // The live API; a local test run may point this elsewhere before the floor loads.
@@ -47,7 +47,7 @@ export function mountOnline(T) {
   let look = savedLook();
 
   /* ------------------------------------------------------------- markup */
-  document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="online.css?v=20261213">');
+  document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="online.css?v=20261213-atelier">');
   document.body.insertAdjacentHTML('beforeend', `
     <div id="olDialog" class="olDialog ts"><section class="tsPanel" role="dialog" aria-modal="true" aria-labelledby="olTitle" tabindex="-1">
       <div class="tsHead"><div><span class="tsKicker">${icon('online', 34)}Play together</span><h2 id="olTitle">Online floor</h2></div>
@@ -141,7 +141,31 @@ export function mountOnline(T) {
   /* ------------------------------------------------------------- voice */
   /* The page around the game (riftn.com or the app) does the talking; this
      hands it who is in the lobby's voice and how loud each of them is. */
+  let roster = null;
+  let talking = new Set();
+  function syncSpeakers(uids, self) {
+    talking = new Set();
+    if (self && S.lobby) talking.add(String(S.lobby.you));
+    for (const person of roster?.people || []) {
+      if (!uids.includes(person.uid)) continue;
+      const matches = [...S.people].filter(([,p]) => p.name === person.name);
+      const id = person.id ?? (matches.length === 1 ? matches[0][0] : null);
+      if (id != null) talking.add(String(id));
+    }
+    for (const [id, remote] of S.remotes) remote.tag.setSpeaking(talking.has(String(id)));
+    document.querySelectorAll('[data-speaker]').forEach(el => { el.hidden = !talking.has(el.dataset.speaker); });
+  }
+  window.addEventListener('message', e => {
+    if (e.source !== parent && e.source !== window) return;
+    if (e.origin !== location.origin && e.origin !== '') return;
+    if (e.data?.source === 'chartopia-speakers' && Array.isArray(e.data.uids))
+      syncSpeakers(e.data.uids, e.data.self);
+  });
   function voiceToHost(ev, data) {
+    if (ev === 'voice') {
+      if (roster?.ch !== data?.ch || !data) syncSpeakers([], false);
+      roster = data;
+    }
     const msg = { source: 'chartopia-online', type: 'voice', ev, data };
     try {
       if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify(msg));
@@ -222,7 +246,7 @@ export function mountOnline(T) {
 
   /* ------------------------------------------------------------- lobbies */
   function myLook() {
-    if (!look) { look = randomLook(); saveLook(look); }
+    if (!look) { look = defaultLook2(); }
     return look;
   }
   function spawnPose() {
@@ -277,6 +301,7 @@ export function mountOnline(T) {
     const av = buildAvatar(p.look || {});
     const tag = nameTag(p.name, { dot: !!p.host });
     tag.position.y = av.height + 0.24;
+    tag.setSpeaking(talking.has(String(p.id)));
     av.root.add(tag);
     const [x, z, yaw, , w] = Array.isArray(p.pose) ? p.pose : [0, 2, Math.PI, 0, 1];
     av.root.position.set(x, 0, z);
@@ -289,6 +314,7 @@ export function mountOnline(T) {
     S.people.delete(id);
     const rm = S.remotes.get(id);
     if (!rm) return;
+    rm.tag.releaseTag();
     rm.av.dispose();
     S.remotes.delete(id);
   }
@@ -296,6 +322,7 @@ export function mountOnline(T) {
     const rm = S.remotes.get(id), p = S.people.get(id);
     if (!rm || !p) return;
     const pos = rm.av.root.position.clone(), rot = rm.av.root.rotation.y, vis = rm.av.root.visible;
+    rm.tag.releaseTag();
     rm.av.dispose();
     const av = buildAvatar(p.look || {});
     const tag = nameTag(p.name, { dot: p.host });
@@ -305,6 +332,7 @@ export function mountOnline(T) {
     av.root.rotation.y = rot;
     av.root.visible = vis;
     T.scene.add(av.root);
+    tag.setSpeaking(talking.has(String(id)));
     rm.av = av; rm.tag = tag;
   }
 
@@ -414,7 +442,7 @@ export function mountOnline(T) {
     const me = `<div class="olMe"><img alt="Your avatar" src="${lookThumb()}"><div class="olMain"><b>Your avatar</b><small>This is how everyone sees you on the floor.</small></div><button id="olEdit">${icon('avatar')}Edit avatar</button></div>`;
     if (S.lobby) {
       const L = S.lobby;
-      const people = [...S.people.entries()].map(([id, p]) => `<div class="olRow"><div class="olMain"><b>${esc(p.name)}${id === L.you ? '<span class="olTag me">You</span>' : ''}${p.host ? '<span class="olTag">Host</span>' : ''}</b></div></div>`).join('');
+      const people = [...S.people.entries()].map(([id, p]) => `<div class="olRow"><div class="olMain"><b>${esc(p.name)}<span data-speaker="${esc(String(id))}" aria-label="Speaking" ${talking.has(String(id))?'':'hidden'}>${icon('volume',16)}</span>${id === L.you ? '<span class="olTag me">You</span>' : ''}${p.host ? '<span class="olTag">Host</span>' : ''}</b></div></div>`).join('');
       body.innerHTML = `
         <p>${live}</p>
         <div class="olRow"><div class="olMain"><b>${esc(L.name)}</b><small>${L.open ? 'Open lobby · anyone can join from the list' : 'Private lobby · join with the code'}</small></div><span class="olCount">${fmt(S.people.size)}/${fmt(L.max)}</span></div>
@@ -478,47 +506,37 @@ export function mountOnline(T) {
 
   /* ------------------------------------------------------------- avatar maker */
   let mk = null;
-  /* Basic is the made-in-code avatar; Toy and Anime are the V2 parts kits.
-     Every option sits under one of five tabs, so the list stays short on a phone. */
+
   const TABS = [['body', 'Body'], ['face', 'Face'], ['hair', 'Hair'], ['outfit', 'Outfit'], ['extras', 'Extras']];
-  const SECTIONS = {
-    body: [['sk', 'Skin', 'skin'], ['bd', 'Body'], ['h', 'Height']],
-    face: [['ey', 'Eyes']],
-    hair: [['hr', 'Hair'], ['hc', 'Hair colour', 'hair']],
-    outfit: [['tp', 'Top'], ['tc', 'Top colour', 'cloth'], ['bt', 'Bottoms'], ['bc', 'Bottoms colour', 'cloth'], ['sc', 'Shoes', 'cloth']],
-    extras: [['hat', 'Hat'], ['ac', 'Extra']],
-  };
   const SECTIONS2 = {
     body: [['sk', 'Skin', 'skin'], ['h', 'Height']],
     face: [['ey', 'Eyes'], ['ec', 'Eye colour', 'eye'], ['mo', 'Mouth'], ['bl', 'Blush']],
     hair: [['hr', 'Hair'], ['hc', 'Hair colour', 'hair']],
-    outfit: [['tp', 'Top'], ['tc', 'Top colour', 'cloth'], ['tt', 'Trim colour', 'cloth'], ['bt', 'Bottoms'], ['bc', 'Bottoms colour', 'cloth'], ['sc', 'Shoes colour', 'cloth']],
+    outfit: [['tp', 'Top'], ['tc', 'Top colour', 'cloth'], ['tt', 'Trim colour', 'cloth'], ['bt', 'Bottoms'], ['bc', 'Bottoms colour', 'cloth'], ['ft', 'Footwear'], ['sc', 'Shoes colour', 'cloth']],
     extras: [['hat', 'Hat'], ['hac', 'Hat colour', 'cloth'], ['ac', 'Extra']],
   };
-  const STYLE_CHOICES = [['anime', 'Anime'], ['toy', 'Toy'], ['basic', 'Basic']];
   const collections = [
-    { name: 'Afterglow', outfit: { tp: 2, tc: 12, tt: 0, bt: 0, bc: 1, sc: 12, hat: 3, hac: 1, ac: 0 } },
-    { name: 'Glacier', outfit: { tp: 1, tc: 0, tt: 6, bt: 0, bc: 4, sc: 0, hat: 2, hac: 6, ac: 0 } },
-    { name: 'Sakura', outfit: { tp: 2, tc: 13, tt: 0, bt: 2, bc: 1, sc: 13, hat: 0, hac: 0, ac: 0 } },
-    { name: 'Circuit', outfit: { tp: 1, tc: 2, tt: 7, bt: 1, bc: 1, sc: 7, hat: 1, hac: 1, ac: 1 } },
+    { name: 'Afterglow', outfit: { ft: 0, tp: 2, tc: 12, tt: 0, bt: 0, bc: 1, sc: 12, hat: 3, hac: 1, ac: 0 } },
+    { name: 'Glacier', outfit: { ft: 0, tp: 1, tc: 0, tt: 6, bt: 0, bc: 4, sc: 0, hat: 2, hac: 6, ac: 0 } },
+    { name: 'Sakura', outfit: { ft: 0, tp: 2, tc: 13, tt: 0, bt: 2, bc: 1, sc: 13, hat: 0, hac: 0, ac: 0 } },
+    { name: 'Circuit', outfit: { ft: 0, tp: 1, tc: 2, tt: 7, bt: 1, bc: 1, sc: 7, hat: 1, hac: 1, ac: 1 } },
+    { name: 'Nighthawk', outfit: { ft:2, tp:5, tc:1, tt:9, bt:5, bc:2, sc:1, hat:0, hac:0, ac:3 } },
+    { name: 'Solstice', outfit: { ft:2, tp:6, tc:0, tt:9, bt:4, bc:0, sc:0, hat:5, hac:9, ac:3 } },
+    { name: 'Voltage', outfit: { ft:3, tp:4, tc:1, tt:7, bt:1, bc:2, sc:7, hat:3, hac:7, ac:0 } },
+    { name: 'Tempest', outfit: { ft:2, tp:5, tc:4, tt:6, bt:0, bc:1, sc:1, hat:0, hac:0, ac:4 } },
+    { name: 'Calico', outfit: { ft:3, tp:6, tc:10, tt:1, bt:5, bc:1, sc:0, hat:4, hac:1, ac:0 } },
+    { name: 'Orchid', outfit: { ft:2, tp:4, tc:15, tt:13, bt:4, bc:1, sc:1, hat:0, hac:0, ac:3 } },
   ];
-  function optionNames(style, k) {
-    if (style === 'basic') return OPTIONS[k];
-    if (k === 'hr') return OPTIONS2[style].hr.map(x => x[1]);
+  function optionNames(k) {
+    if (k === 'hr') return OPTIONS2.anime.hr.map(x => x[1]);
     if (k === 'bl') return ['Off', 'On'];
     return PARTS2[k].map(x => x[1]);
   }
   function openMaker() {
     closePanel();
-    const drafts = {
-      basic: randomLook(),
-      toy: { ...defaultLook2(0), ...collections[1].outfit, hr: 1, hc: 9, ey: 4 },
-      anime: { ...defaultLook2(1), ...collections[0].outfit, hc: 0, ec: 5, ey: 3, mo: 2 },
-    };
-    let style = look ? (isV2(look) ? STYLES[look.st] : 'basic') : 'anime';
-    if (look) drafts[style] = { ...look };
-    let tabNow = style === 'basic' ? 'body' : 'outfit';
-    const draft = () => drafts[style];
+    let current = look ? { ...look } : defaultLook2();
+    let tabNow = 'body', gait = 0;
+    const draft = () => current;
     const wearing = outfit => Object.entries(outfit).every(([key, value]) => draft()[key] === value);
     $('#amDialog').classList.add('open');
     const stage = $('#amStage');
@@ -549,8 +567,8 @@ export function mountOnline(T) {
     const frame = () => {
       const height = av.height;
       const head = av.headY || height * 0.84;
-      const centre = closeUp ? head - height * 0.04 : height * 0.44;
-      const span = closeUp ? Math.max(1.02, (height - centre) * 2.4) : height * 1.32;
+      const centre = closeUp ? head - height * 0.065 : height * 0.44;
+      const span = closeUp ? Math.max(.84, (height - centre) * 2.32) : height * 1.32;
       const distance = span / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)));
       Object.assign(want, { y: centre + 0.09, ty: centre, z: distance });
       $('#amZoom').setAttribute('aria-pressed', String(closeUp));
@@ -586,7 +604,7 @@ export function mountOnline(T) {
       raf = requestAnimationFrame(loop);
       const dt = Math.min(0.05, (t - last) / 1000); last = t;
       if (spinning && !drag) yaw += dt * 0.75;
-      if (av) { av.root.rotation.y = yaw; av.update(dt, 0); }
+      if (av) { av.root.rotation.y = yaw; av.update(dt, [0,1.5,3.2][gait]); }
       const e = Math.min(1, dt * 6);
       for (const k of ['y', 'ty', 'z']) shot[k] += (want[k] - shot[k]) * e;
       cam.position.set(0, shot.y, shot.z); cam.lookAt(0, shot.ty, 0);
@@ -617,17 +635,17 @@ export function mountOnline(T) {
     const opts = $('#amOpts');
     const paintOpts = () => {
       const d = draft();
-      const secs = (style === 'basic' ? SECTIONS : SECTIONS2)[tabNow];
-      const styleRow = `<div class="amStyles" role="radiogroup" aria-label="Style">${STYLE_CHOICES.map(([id, name]) => `<button role="radio" data-style="${id}" aria-checked="${style === id}">${esc(name)}</button>`).join('')}</div>`;
+      const secs = SECTIONS2[tabNow];
+      const styleRow = `<div class="amPreview"><button data-reset>Start over</button>${['Idle','Walk','Run'].map((label,i)=>`<button data-gait="${i}" aria-pressed="${i===gait}">${label}</button>`).join('')}</div>`;
       const tabs = `<div class="amTabs" role="tablist" aria-label="Avatar parts">${TABS.map(([id, name]) => `<button role="tab" data-tab="${id}" aria-selected="${tabNow === id}">${esc(name)}</button>`).join('')}</div>`;
       const body = secs.map(([k, label, pal]) => {
-        const colours = pal ? (style === 'basic' ? PALETTE[pal] : PALETTE2[pal]) : null;
+        const colours = pal ? PALETTE2[pal] : null;
         const chips = colours
           ? colours.map((c, i) => `<button class="amSw" data-k="${k}" data-v="${i}" aria-pressed="${d[k] === i}" aria-label="${label} ${i + 1}" style="background:${c}"></button>`).join('')
-          : optionNames(style, k).map((name, i) => `<button data-k="${k}" data-v="${i}" aria-pressed="${d[k] === i}">${esc(name)}</button>`).join('');
+          : optionNames(k).map((name, i) => `<button data-k="${k}" data-v="${i}" aria-pressed="${d[k] === i}">${esc(name)}</button>`).join('');
         return `<div class="amOpt"><h4>${label}</h4><div class="amChips" role="group" aria-label="${label}">${chips}</div></div>`;
       }).join('');
-      const wardrobe = style !== 'basic' && tabNow === 'outfit' ? collections.map(({ name, outfit }, i) => {
+      const wardrobe = tabNow === 'outfit' ? collections.map(({ name, outfit }, i) => {
         const swatches = [outfit.tc, outfit.tt, outfit.bc].map(index =>
           `<i style="background:${PALETTE2.cloth[index]}"></i>`).join('');
         return `<button data-collection="${i}" aria-pressed="${wearing(outfit)}"><span>${swatches}</span>${name}</button>`;
@@ -636,13 +654,16 @@ export function mountOnline(T) {
         ${wardrobe ? `<div class="amCollections">${wardrobe}</div>` : ''}${body}</div>`;
     };
     opts.onclick = e => {
-      const s = e.target.closest('[data-style]');
-      if (s) {
-        if (s.dataset.style === style) return;
-        style = s.dataset.style;
-        yaw = 0.12;
-        setSpin(false);
-        paintOpts(); rebuild();
+      if (e.target.closest('[data-reset]')) {
+        current = defaultLook2(); gait = 0; yaw = 0; closeUp = false; tabNow = 'body';
+        setSpin(false); paintOpts(); rebuild(); frame(); return;
+      }
+      const motion = e.target.closest('[data-gait]');
+      if (motion) {
+        gait = Number(motion.dataset.gait);
+        closeUp = false; yaw = gait ? .52 : .12;
+        setSpin(false); frame();
+        opts.querySelectorAll('[data-gait]').forEach(b=>b.setAttribute('aria-pressed',String(b===motion)));
         return;
       }
       const t = e.target.closest('[data-tab]');
@@ -673,8 +694,7 @@ export function mountOnline(T) {
       if (tabNow !== 'body' && tabNow !== 'outfit') yaw = 0;
     };
     $('#amDice').onclick = () => {
-      if (style === 'basic') Object.assign(drafts.basic, randomLook());
-      else drafts[style] = randomLook2(STYLES.indexOf(style));
+      current = randomLook2();
       paintOpts(); rebuild();
     };
     $('#amCancel').onclick = $('#amClose').onclick = () => closeMaker();

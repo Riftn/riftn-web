@@ -175,3 +175,32 @@ describe('Chartopia quote review', () => {
     expect(context.td.busy).toBe(false);
   });
 });
+
+describe('Chartopia history windows', () => {
+  const history = runInNewContext(
+    section('const TIMEFRAMES=', 'const TF_ORDER=') +
+    section('function rangeStart(', 'function resolveBook(') +
+    '({rangeBook, rangeStart, frames:TF_BY_ID})',
+  );
+
+  it('keeps minutes distinct from calendar months and clamps leap dates', () => {
+    const { frames, rangeStart } = history;
+    expect(frames['1m'].ms).toBe(60000);
+    expect(rangeStart(frames['1M'], Date.UTC(2024, 2, 31))).toBe(Date.UTC(2024, 1, 29));
+    expect(rangeStart(frames['1y'], Date.UTC(2024, 1, 29))).toBe(Date.UTC(2023, 1, 28));
+  });
+
+  it.each(['1w', '1M', '1y', '2y', '5y', 'all'])('preserves extrema and volume for %s on small screens', id => {
+    const frame = history.frames[id];
+    const now = Date.now();
+    const rows = Array.from({ length: 100 }, (_, i) => ({
+      t: now - (99 - i) * frame.ms, o: i, h: i === 2 ? 500 : i + 1, l: i - 1, c: i + 1, v: 1,
+    }));
+    const { view } = history.rangeBook(rows, frame, 120, 44, false);
+    expect(view).toHaveLength(44);
+    expect(view[0]).toMatchObject({ o: 0, h: 500, l: -1 });
+    expect(view.at(-1).c).toBe(120);
+    expect(view.reduce((sum: number, row: { v: number }) => sum + row.v, 0)).toBe(100);
+    expect(rows[99].c).toBe(100);
+  });
+});

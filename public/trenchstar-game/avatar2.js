@@ -1,60 +1,45 @@
-/* Chartopia avatars V2: Toy and Anime styles.
-
-   Each style is ONE parts kit (avatars/<style>.glb): a single skeleton, every
-   body, hair, outfit, hat and extra skinned to it, and the shared moves (idle,
-   walk, run, wave, cheer...). The kit is fetched once and every person on the
-   floor reuses it, so sixteen avatars cost one download. A look is still a
-   handful of small numbers, so it travels online exactly like a Basic look.
-
-   The face is drawn here, on a small canvas, from the look's numbers (eye shape,
-   eye colour, mouth), so faces cost no download at all.
-
+/* The shared anime kit and its animation clips.
    The moves are KayKit's character animations (CC0, Kay Lousberg). The kits are
    built by tools/avatar-kit (headless Blender), see avatars/README.md.
 
    Facing: +Z, like every other character on the floor. */
 import * as THREE from 'three';
-import { tailorAnime } from './tailor.js?v=20261213-detail';
+import { paintAnimeFace } from './anime-face.js?v=20261213-atelier';
+import { tailorAnime } from './tailor.js?v=20261213-atelier';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
-
-export const STYLES = ['toy', 'anime'];
-export const STYLE_NAMES = ['Toy', 'Anime'];
-
 export const PALETTE2 = {
   skin: ['#ffe8d6', '#ffe0c7', '#f6cfa8', '#f0c4a0', '#e9b88f', '#d79e72', '#c98a5e', '#a86d45', '#8d5a3b', '#6b4430', '#4e3020', '#c9e7d9'],
-  hair: ['#1c1714', '#2b1b14', '#3b2a1f', '#6b4527', '#a5652f', '#d8a656', '#f2dc9b', '#e9e5df', '#8f949c', '#c2362f', '#ff7ab8', '#e879f9', '#6b4ad6', '#5b8cff', '#38e0ff', '#36d39a'],
-  cloth: ['#f4f5f7', '#1d2129', '#3a4556', '#6d7787', '#2b62d9', '#5b8cff', '#38e0ff', '#2fe88c', '#1f7a4c', '#ffc24b', '#ff8a3d', '#ff4d6a', '#b03050', '#ff7ab8', '#e879f9', '#7a5cff', '#8b6a4a', '#d9c7a3'],
-  eye: ['#4a3426', '#6b4527', '#3b5f8a', '#2f6f8a', '#4a7a3a', '#2f8a7a', '#7a4bd6', '#d6453b', '#c28a2b', '#1c1714'],
+  hair: ['#1c1714', '#2b1b14', '#3b2a1f', '#6b4527', '#a5652f', '#d8a656', '#f2dc9b', '#e9e5df', '#8f949c', '#c2362f', '#ff7ab8', '#e879f9', '#6b4ad6', '#5b8cff', '#38e0ff', '#36d39a', '#f4c7bb', '#b7abff', '#6b203d', '#083d56', '#00bca4', '#e6ff66', '#f94638', '#332657', '#aa7463', '#d4edff'],
+  cloth: ['#f4f5f7', '#1d2129', '#3a4556', '#6d7787', '#2b62d9', '#5b8cff', '#38e0ff', '#2fe88c', '#1f7a4c', '#ffc24b', '#ff8a3d', '#ff4d6a', '#b03050', '#ff7ab8', '#e879f9', '#7a5cff', '#8b6a4a', '#d9c7a3', '#f4c7bb', '#b7abff', '#6b203d', '#083d56', '#00bca4', '#e6ff66', '#f94638', '#332657', '#aa7463', '#d4edff'],
+  eye: ['#4a3426', '#6b4527', '#3b5f8a', '#2f6f8a', '#4a7a3a', '#2f8a7a', '#7a4bd6', '#d6453b', '#c28a2b', '#1c1714', '#f4c7bb', '#b7abff', '#6b203d', '#083d56', '#00bca4', '#e6ff66', '#f94638', '#332657', '#aa7463', '#d4edff'],
 };
 
 /* Options per style. The order is the number that travels, so only ever add to the end. */
 export const OPTIONS2 = {
-  toy: {
-    hr: [['bob', 'Bob'], ['puffs', 'Puffs'], ['spiky', 'Spiky'], ['crop', 'Crop'], ['long', 'Long'], ['buzz', 'Buzz'], ['ponytail', 'Ponytail'], ['none', 'Bald']],
-  },
   anime: {
-    hr: [['long', 'Long'], ['bob', 'Bob'], ['spiky', 'Spiky'], ['crop', 'Crop'], ['ponytail', 'Ponytail'], ['puffs', 'Puffs'], ['buzz', 'Buzz'], ['none', 'Bald']],
+    hr: [['long', 'Long'], ['bob', 'Bob'], ['spiky', 'Spiky'], ['crop', 'Crop'], ['ponytail', 'Ponytail'], ['puffs', 'Puffs'], ['buzz', 'Buzz'], ['none', 'Bald'], ['twins', 'Twin tails'], ['wolf', 'Wolf cut'], ['cascade', 'Cascade'], ['luna', 'Moon buns']],
   },
 };
 export const PARTS2 = {
-  tp: [['tee', 'T-shirt'], ['hoodie', 'Hoodie'], ['jacket', 'Jacket']],
-  bt: [['joggers', 'Joggers'], ['shorts', 'Shorts'], ['skirt', 'Skirt']],
-  hat: [['', 'None'], ['cap', 'Cap'], ['beanie', 'Beanie'], ['phones', 'Headphones']],
-  ac: [['', 'None'], ['glasses', 'Glasses'], ['chain', 'Gold chain']],
+  tp: [['tee', 'T-shirt'], ['hoodie', 'Hoodie'], ['jacket', 'Jacket'], ['none', 'None'], ['vest', 'Tech vest'], ['coat', 'Long coat'], ['knit', 'Mock neck']],
+  bt: [['joggers', 'Joggers'], ['shorts', 'Shorts'], ['skirt', 'Skirt'], ['bare', 'None'], ['flare', 'Flared skirt'], ['wide', 'Wide leg']],
+  ft: [['shoes','High tops'], ['shoes_bare','Barefoot'], ['shoes_boots','Boots'], ['shoes_low','Trainers']],
+  hat: [['', 'None'], ['cap', 'Cap'], ['beanie', 'Beanie'], ['phones', 'Headphones'], ['ears','Cat ears'], ['halo','Halo']],
+  ac: [['', 'None'], ['glasses', 'Glasses'], ['chain', 'Gold chain'], ['drops','Drop earrings'], ['pins','Hair pins']],
   ey: [['round', 'Round'], ['happy', 'Happy'], ['sleepy', 'Sleepy'], ['sharp', 'Sharp'], ['sparkle', 'Sparkle']],
   mo: [['smile', 'Smile'], ['grin', 'Grin'], ['small', 'Small'], ['cat', 'Cat'], ['flat', 'Calm']],
   h: [['', 'Short'], ['', 'Small'], ['', 'Average'], ['', 'Tall'], ['', 'Very tall']],
 };
 
 const RANGES = {
-  st: 2, sk: PALETTE2.skin.length, hr: 8, hc: PALETTE2.hair.length, ey: PARTS2.ey.length, ec: PALETTE2.eye.length,
+  st: 2, sk: PALETTE2.skin.length, hr: OPTIONS2.anime.hr.length, ft: PARTS2.ft.length, hc: PALETTE2.hair.length, ey: PARTS2.ey.length, ec: PALETTE2.eye.length,
   mo: PARTS2.mo.length, bl: 2, tp: PARTS2.tp.length, tc: PALETTE2.cloth.length, tt: PALETTE2.cloth.length,
   bt: PARTS2.bt.length, bc: PALETTE2.cloth.length, sc: PALETTE2.cloth.length, hat: PARTS2.hat.length,
   hac: PALETTE2.cloth.length, ac: PARTS2.ac.length, h: 5,
 };
-const DEFAULT2 = { v: 2, st: 0, sk: 3, hr: 0, hc: 1, ey: 0, ec: 0, mo: 0, bl: 1, tp: 1, tc: 15, tt: 0, bt: 0, bc: 1, sc: 0, hat: 0, hac: 11, ac: 0, h: 2 };
+const DEFAULT2 = { v: 2, st: 1, sk: 3, hr: 7, hc: 1, ey: 0, ec: 0, mo: 0, bl: 0, ft: 1, tp: 3, tc: 15, tt: 0, bt: 3, bc: 1, sc: 0, hat: 0, hac: 11, ac: 0, h: 2 };
 
 export function isV2(look) { return !!look && typeof look === 'object' && Number(look.v) === 2; }
 
@@ -66,20 +51,26 @@ export function cleanLook2(input) {
     const v = Number(src[k]);
     out[k] = Number.isInteger(v) && v >= 0 && v < n ? v : DEFAULT2[k];
   }
+  if (Number(src.st) === 0) out.hr = [1,5,2,3,0,6,4,7][out.hr] ?? out.hr;
+  if (isV2(src) && src.ft == null) out.ft = 0;
+  out.st = 1;
   return out;
 }
 
-export function defaultLook2(style = 0) { return Object.assign(cleanLook2(DEFAULT2), { st: style, hr: 0 }); }
+export function defaultLook2() { return { ...DEFAULT2 }; }
 
-export function randomLook2(style) {
+export function randomLook2() {
   const r = n => Math.floor(Math.random() * n);
-  const look = { v: 2, st: style ?? r(2) };
+  const look = { v: 2, st: 1 };
   for (const [k, n] of Object.entries(RANGES)) if (k !== 'st') look[k] = r(n);
   look.sk = r(PALETTE2.skin.length - 1);
   if (Math.random() < 0.55) look.hat = 0;
   if (Math.random() < 0.6) look.ac = 0;
   if (Math.random() < 0.85 && look.hr === 7) look.hr = r(7);
   if (look.tc === look.bc) look.bc = (look.bc + 3) % PALETTE2.cloth.length;
+  if (look.tp === 3) look.tp = 4;
+  if (look.bt === 3) look.bt = 5;
+  if (look.ft === 1) look.ft = 2;
   look.bl = 1;
   return cleanLook2(look);
 }
@@ -87,7 +78,8 @@ export function randomLook2(style) {
 /* ------------------------------------------------------------ the kit */
 const kits = {};
 let loader = null;
-export function loadKit(style) {
+function loadKit() {
+  const style = 'anime';
   if (kits[style]) return kits[style];
   if (!loader) {
     loader = new GLTFLoader();
@@ -105,7 +97,8 @@ export function loadKit(style) {
       c.tracks = c.tracks.filter(t => t.name);
       clips[c.name] = c;
     }
-    if (style === 'anime') tailorAnime(g.scene);
+    retargetStride(g.scene, clips);
+    tailorAnime(g.scene);
     const parts = new Set();
     g.scene.traverse(o => { const n = partName(o); if (n) parts.add(n); });
     return { scene: g.scene, clips, parts, meta: Object.assign({ top: 1.75 }, meta) };
@@ -126,11 +119,12 @@ const toonGrad = (() => {
 // View-space highlights follow the silhouette on both the floor and the turntable.
 function finishAnime(shader, slot) {
   const sheen = slot === 'hair' ? `
-    float band = abs(normal.y - 0.32 + 0.035 * sin(normal.x * 8.0));
-    outgoingLight += vec3(0.047, 0.044, 0.08) * (1.0 - smoothstep(0.025, 0.12, band)) * facing;
+    float band = abs(normal.y - 0.36 + 0.028 * sin(normal.x * 8.0));
+    outgoingLight += vec3(0.082, 0.068, 0.11) * (1.0 - smoothstep(0.025, 0.12, band)) * facing;
   ` : '';
   const skinLight = slot === 'face' || slot === 'skin' ? `
-    outgoingLight = mix(outgoingLight, diffuseColor.rgb * vec3(1.05, 0.88, 0.87), 0.28);
+    outgoingLight = mix(outgoingLight, diffuseColor.rgb * vec3(1.03, 0.86, 0.84), 0.46);
+    outgoingLight += vec3(0.052, 0.011, 0.009) * (1.0 - facing) * diffuseColor.r;
   ` : '';
   shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
     float facing = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
@@ -152,23 +146,9 @@ function mat(style, slot, color) {
   let m = mats.get(key);
   if (m) return m;
   const c = new THREE.Color(color);
-  if (style === 'anime') {
     m = new THREE.MeshToonMaterial({ color: c, gradientMap: toonGrad });
     m.onBeforeCompile = shader => finishAnime(shader, slot);
     m.customProgramCacheKey = () => ['hair', 'skin'].includes(slot) ? 'anime-' + slot : 'animeBody';
-  } else if (slot === 'skin') {
-    m = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.45, clearcoat: 0.22, clearcoatRoughness: 0.5, sheen: 0.35, sheenColor: new THREE.Color('#ff9a8a'), sheenRoughness: 0.6 });
-  } else if (slot === 'hair') {
-    m = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.34, clearcoat: 0.55, clearcoatRoughness: 0.35 });
-  } else if (slot === 'metal') {
-    m = new THREE.MeshStandardMaterial({ color: c, metalness: 1, roughness: 0.25 });
-  } else if (slot === 'shoe' || slot === 'hat') {
-    m = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.45, clearcoat: 0.3 });
-  } else {
-    m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 });
-  }
-  /* the floor is lit for screens; a touch of its own colour keeps dark cloth readable */
-  if (!m.isMeshToonMaterial) { m.emissive = c.clone(); m.emissiveIntensity = 0.06; }
   m.userData.shared = true;
   mats.set(key, m);
   return m;
@@ -198,132 +178,10 @@ function faceTexture(style, look) {
   const cv = document.createElement('canvas');
   cv.width = cv.height = N;
   const c = cv.getContext('2d');
-  const P = (u, v) => [N * (0.5 + u / 2), N * (0.5 - v / 2)];
-  const toy = style === 'toy';
-  const [ey, ex, ew, eh] = toy ? [-0.16, 0.34, 0.15, 0.19] : [-0.10, 0.36, 0.185, 0.17];
-  const iris = new THREE.Color(PALETTE2.eye[look.ec]);
-  const brow = PALETTE2.hair[look.hc];
-  const ink = '#18100e';
-  const shape = PARTS2.ey[look.ey][0];
-  for (const sx of [-1, 1]) {
-    const [cx, cy] = P(sx * ex, ey);
-    const w = ew * N / 2, h = eh * N / 2;
-    if (!toy) {
-      const shadow = c.createRadialGradient(cx, cy - h, 0, cx, cy - h, w * 1.62);
-      shadow.addColorStop(0, 'rgba(120, 48, 78, .24)');
-      shadow.addColorStop(1, 'rgba(120, 48, 78, 0)');
-      c.fillStyle = shadow;
-      c.fillRect(cx - w*2, cy - h*3, w*4, h*4);
-    }
-    if (shape === 'happy') {
-      c.strokeStyle = ink; c.lineWidth = N * 0.022; c.lineCap = 'round';
-      c.beginPath(); c.ellipse(cx, cy + h * 0.35, w * 0.85, h * 0.6, 0, Math.PI * 1.08, Math.PI * 1.92); c.stroke();
-    } else {
-      const lid = shape === 'sleepy' ? 0.42 : 0;
-      c.save();
-      c.beginPath();
-      if (toy || lid) {
-        c.ellipse(cx, cy, w, h, 0, 0, Math.PI * 2);
-      } else {
-        const lift = shape === 'sharp' ? 0.56 : 0.24;
-        c.moveTo(cx - sx*w, cy + h*.32);
-        c.bezierCurveTo(cx - sx*w*.85, cy - h, cx + sx*w*.42, cy - h*1.08, cx + sx*w*1.09, cy - h*lift);
-        c.bezierCurveTo(cx + sx*w*.9, cy + h*.94, cx - sx*w*.38, cy + h*1.11, cx - sx*w, cy + h*.32);
-      }
-      c.clip();
-      c.fillStyle = '#faf8f6'; c.fillRect(cx - w, cy - h, w * 2, h * 2);
-      const ir = h * (shape === 'sharp' ? 0.85 : 0.92), irw = ir * (toy ? 0.95 : 0.86), icx = cx - sx * w * 0.06, icy = cy + h * 0.05;
-      const g = c.createLinearGradient(icx, icy - ir, icx, icy + ir);
-      g.addColorStop(0, '#0c1021');
-      g.addColorStop(0.45, '#' + iris.getHexString());
-      g.addColorStop(0.82, '#' + iris.clone().lerp(new THREE.Color('#d2f6ff'), 0.35).getHexString());
-      g.addColorStop(1, '#' + iris.clone().multiplyScalar(0.42).getHexString());
-      c.fillStyle = g; c.beginPath(); c.ellipse(icx, icy, irw, ir, 0, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#0c0808'; c.beginPath(); c.ellipse(icx, icy, ir * 0.38, ir * 0.42, 0, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#fff';
-      c.beginPath(); c.ellipse(icx + irw * 0.32, icy - ir * 0.36, irw * 0.24, ir * 0.22, 0, 0, Math.PI * 2); c.fill();
-      c.globalAlpha = 0.85; c.beginPath(); c.ellipse(icx - irw * 0.33, icy + ir * 0.46, irw * 0.12, ir * 0.11, 0, 0, Math.PI * 2); c.fill();
-      if (!toy) {
-        c.globalAlpha = .55;
-        for (let i = 0; i < 5; i++) {
-          const angle = Math.PI * (.24 + .13*i);
-          const x = icx + Math.cos(angle) * irw * .71;
-          const y = icy + Math.sin(angle) * ir * .65;
-          c.beginPath();
-          c.ellipse(x, y, ir * .038, ir * .085, angle - Math.PI/2, 0, Math.PI*2);
-          c.fill();
-        }
-      }
-      if (shape === 'sparkle') {
-        c.globalAlpha = 1;
-        const st = (x, y, r) => { c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? r * 0.35 : r; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.fill(); };
-        st(icx - irw * 0.1, icy + ir * 0.05, ir * 0.3);
-      }
-      c.globalAlpha = 1;
-      // upper lid shade, and the sleepy lid
-      c.fillStyle = 'rgba(40,20,20,0.22)'; c.fillRect(cx - w, cy - h, w * 2, h * 0.35);
-      if (lid) { c.fillStyle = '#0000'; c.restore(); c.save(); c.beginPath(); c.ellipse(cx, cy, w, h, 0, 0, Math.PI * 2); c.clip(); c.globalCompositeOperation = 'destination-out'; c.fillRect(cx - w, cy - h, w * 2, h * 2 * lid); c.globalCompositeOperation = 'source-over'; }
-      c.restore();
-      if (!toy && !lid) {
-        c.fillStyle = ink;
-        c.beginPath();
-        c.moveTo(cx - sx * w, cy + h * 0.32);
-        c.bezierCurveTo(cx - sx*w*.75, cy - h*1.14, cx + sx*w*.25, cy - h*1.09, cx + sx*w*1.4, cy - h*.85);
-        c.lineTo(cx + sx * w * 0.97, cy - h * 0.31);
-        c.quadraticCurveTo(cx, cy - h * 1.17, cx - sx * w, cy + h * 0.32);
-        c.fill();
-      }
-      // lash line
-      c.strokeStyle = ink; c.lineCap = 'round'; c.lineWidth = N * 0.018;
-      c.beginPath();
-      if (lid) { c.moveTo(cx - w * 1.02, cy - h + h * 2 * lid); c.lineTo(cx + w * 1.02, cy - h + h * 2 * lid); }
-      else if (toy) c.ellipse(cx, cy, w * 1.03, h * 1.03, 0, Math.PI * 1.06, Math.PI * 1.94);
-      c.stroke();
-      if (toy && shape === 'sharp') {
-        c.lineWidth = N * 0.014;
-        c.beginPath(); c.moveTo(cx + sx * w * 0.95, cy - h * 0.3); c.lineTo(cx + sx * w * 1.3, cy - h * 0.62); c.stroke();
-      }
-    }
-    // brow
-    c.strokeStyle = brow; c.lineWidth = N * 0.016; c.lineCap = 'round';
-    const by = cy - h - N * (toy ? 0.05 : 0.045) - (shape === 'sharp' ? -N * 0.01 : 0);
-    c.beginPath();
-    c.moveTo(cx - sx * w * 0.85, by + N * (shape === 'sharp' ? 0.018 : 0.008));
-    c.quadraticCurveTo(cx, by - N * 0.012, cx + sx * w * 0.95, by + N * (shape === 'sharp' ? -0.004 : 0.006));
-    c.stroke();
-  }
-  if (look.bl) {
-    for (const sx of [-1, 1]) {
-      const [bx, by] = P(sx * 0.48, ey - eh - 0.12);
-      const g = c.createRadialGradient(bx, by, 1, bx, by, N * 0.07);
-      g.addColorStop(0, 'rgba(255,110,110,0.49)'); g.addColorStop(1, 'rgba(255,110,110,0)');
-      c.fillStyle = g; c.fillRect(bx - N * 0.08, by - N * 0.06, N * 0.16, N * 0.12);
-    }
-  }
-  const [mx, my] = P(0, toy ? -0.55 : -0.52);
-  const mouth = PARTS2.mo[look.mo][0];
-  const mw = (toy ? 0.11 : 0.105) * N / 2;
-  c.lineCap = 'round';
-  if (mouth === 'smile' || mouth === 'grin') {
-    const k = mouth === 'grin' ? 1.35 : 1;
-    c.fillStyle = '#6e282d';
-    c.beginPath(); c.moveTo(mx - mw * k, my - N * 0.01); c.quadraticCurveTo(mx, my + N * 0.07 * k, mx + mw * k, my - N * 0.01); c.closePath(); c.fill();
-    c.fillStyle = '#eb787d';
-    c.beginPath(); c.ellipse(mx, my + N * 0.028 * k, mw * 0.5 * k, N * 0.014 * k, 0, 0, Math.PI * 2); c.fill();
-    if (mouth === 'grin') { c.fillStyle = '#fff'; c.fillRect(mx - mw * 0.9, my - N * 0.008, mw * 1.8, N * 0.012); }
-  } else if (mouth === 'cat') {
-    c.strokeStyle = '#7a3b3b'; c.lineWidth = N * 0.012;
-    c.beginPath(); c.arc(mx - mw * 0.45, my, mw * 0.45, 0, Math.PI); c.arc(mx + mw * 0.45, my, mw * 0.45, 0, Math.PI); c.stroke();
-  } else if (mouth === 'flat') {
-    c.strokeStyle = '#7a3b3b'; c.lineWidth = N * 0.012;
-    c.beginPath(); c.moveTo(mx - mw * 0.6, my); c.lineTo(mx + mw * 0.6, my); c.stroke();
-  } else {
-    c.strokeStyle = '#7a3b3b'; c.lineWidth = N * 0.009;
-    c.beginPath();
-    c.moveTo(mx - mw, my);
-    c.quadraticCurveTo(mx, my + N * 0.018, mx + mw, my - N * 0.006);
-    c.stroke();
-  }
+    paintAnimeFace(c, {
+      eye: PARTS2.ey[look.ey][0], iris: PALETTE2.eye[look.ec],
+      brows: PALETTE2.hair[look.hc], mouth: PARTS2.mo[look.mo][0], blush: look.bl,
+    });
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.flipY = false;
@@ -342,11 +200,9 @@ function faceMat(style, skin, f) {
   const key = style + skin + f.key;
   let m = faceMats.get(key);
   if (m) { m.userData.users++; return m; }
-  m = style === 'anime'
-    ? new THREE.MeshToonMaterial({ color: new THREE.Color(skin), gradientMap: toonGrad, map: f.tex })
-    : new THREE.MeshPhysicalMaterial({ color: new THREE.Color(skin), map: f.tex, roughness: 0.45, clearcoat: 0.22, clearcoatRoughness: 0.5, sheen: 0.35, sheenColor: new THREE.Color('#ff9a8a'), sheenRoughness: 0.6, emissive: new THREE.Color(skin), emissiveIntensity: 0.06 });
+  m = new THREE.MeshToonMaterial({ color: new THREE.Color(skin), gradientMap: toonGrad, map: f.tex });
   m.onBeforeCompile = s => {
-    if (style === 'anime') finishAnime(s, 'face');
+    finishAnime(s, 'face');
     s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>',
       'vec4 faceTex = texture2D( map, vMapUv ); diffuseColor.rgb = mix( diffuseColor.rgb, faceTex.rgb, faceTex.a );');
   };
@@ -367,7 +223,7 @@ const HEIGHTS = [0.9, 0.95, 1, 1.05, 1.1];
 
 export function buildAvatar2(lookIn) {
   const look = cleanLook2(lookIn);
-  const style = STYLES[look.st];
+  const style = 'anime';
   const root = new THREE.Group();
   const inner = new THREE.Group();
   root.add(inner);
@@ -399,7 +255,6 @@ export function buildAvatar2(lookIn) {
         inner.position.y = Math.abs(Math.sin(st.t * 6)) * 0.06 * Math.min(1, st.danceT * 2);
       } else { inner.rotation.y *= 0.85; inner.position.y *= 0.85; }
       st.mixer.update(dt);
-      armsDown(st);
     },
     play(e) {
       const map = { wave: 'wave', clap: 'interact', heart: 'cheer', laugh: 'cheer', fire: 'cheer', dance: 'cheer' };
@@ -431,9 +286,9 @@ export function buildAvatar2(lookIn) {
     st.cur = name;
   }
 
-  api.ready = loadKit(style).then(kit => {
+  api.ready = loadKit().then(kit => {
     if (st.dead) return api;
-    const want = new Set(['body', 'head', 'shoes',
+    const want = new Set(['body', 'head', PARTS2.ft[look.ft][0],
       'top_' + PARTS2.tp[look.tp][0], 'bottom_' + PARTS2.bt[look.bt][0]]);
     const hr = OPTIONS2[style].hr[look.hr][0];
     const hat = PARTS2.hat[look.hat][0];
@@ -442,6 +297,10 @@ export function buildAvatar2(lookIn) {
       // a buzz cut (no cut version in the kit) hides under the hat entirely
       if (hat !== 'cap' && hat !== 'beanie') want.add('hair_' + hr);
       else if (kit.parts.has('hair_' + hr + '_hat')) want.add('hair_' + hr + '_hat');
+    }
+    if (['twins','wolf','cascade','luna'].includes(hr)) {
+      want.add(hat === 'cap' || hat === 'beanie' ? 'hair_bob_hat' : 'hair_bob');
+      want.add('hair_' + hr);
     }
     if (hat) want.add('hat_' + hat);
     if (PARTS2.ac[look.ac][0]) want.add('acc_' + PARTS2.ac[look.ac][0]);
@@ -467,7 +326,7 @@ export function buildAvatar2(lookIn) {
       } else {
         o.material = mat(style, slot, colors[slot] || colors.top);
       }
-      if (style === 'anime' && o.isSkinnedMesh) {
+      if (o.isSkinnedMesh) {
         const ol = new THREE.SkinnedMesh(o.geometry, outlineMat(o.geometry.attributes.position.normalized ? 0.008 : 0.0013));
         ol.bind(o.skeleton, o.bindMatrix);
         ol.frustumCulled = false;
@@ -486,37 +345,83 @@ export function buildAvatar2(lookIn) {
       const a = st.mixer.clipAction(clip);
       st.acts[name] = a;
     }
-    st.arms = ['upperarml', 'upperarmr'].map(n => model.getObjectByName(n)).filter(Boolean);
-    st.armDrop = ARM_DROP[style] || 0;
     fade('idle');
     st.mixer.update(Math.random() * 2);
-    armsDown(st);
     return api;
   });
   return api;
 }
 
-/* The shared clips were made for wide-shouldered bodies; our arms hang a bit
-   closer. Rotate each upper arm toward the body around the model's forward axis. */
-const ARM_DROP = { toy: 0.32, anime: 0.265 };
-const _q = new THREE.Quaternion(), _pq = new THREE.Quaternion(), _mq = new THREE.Quaternion(), _ax = new THREE.Vector3();
-function armsDown(st) {
-  if (!st.arms || !st.arms.length || !st.armDrop) return;
-  st.model.updateMatrixWorld(true);
-  st.model.getWorldQuaternion(_mq);
-  st.arms.forEach((b, i) => {
-    _ax.set(0, 0, 1).applyQuaternion(_mq);
-    _q.setFromAxisAngle(_ax, i === 0 ? -st.armDrop : st.armDrop);
-    b.parent.getWorldQuaternion(_pq);
-    // local' = parent^-1 * R * parent * local
-    b.quaternion.premultiply(_pq.clone().invert().multiply(_q).multiply(_pq));
+// Retarget the broad source rig once, before any characters share its clips.
+// Use the opposite phase of each thigh for a forward/back swing and retain
+// the wrist twist from the neutral pose. Gestures keep their authored keys.
+function retargetStride(scene, clips) {
+  scene.updateMatrixWorld(true);
+  const mixer = new THREE.AnimationMixer(scene);
+  const arms = ['l', 'r'].map(side => {
+    const upper = scene.getObjectByName('upperarm' + side);
+    const lower = scene.getObjectByName('lowerarm' + side);
+    return {
+      upper, lower, sign: side === 'l' ? 1 : -1,
+      hip: scene.getObjectByName('upperleg' + side),
+      knee: scene.getObjectByName('lowerleg' + side),
+      rest: upper.getWorldQuaternion(new THREE.Quaternion()),
+      lowerRest: lower.quaternion.clone(),
+    };
   });
+  const forward = new THREE.Vector3();
+  const shoulder = new THREE.Quaternion();
+  const armWorld = new THREE.Quaternion();
+  const target = new THREE.Vector3();
+  const sideAxis = new THREE.Vector3();
+  const bend = new THREE.Quaternion();
+  for (const name of ['idle', 'walk', 'run']) {
+    const clip = clips[name];
+    if (!clip) continue;
+    const action = mixer.clipAction(clip);
+    const count = Math.ceil(clip.duration * 30);
+    const times = Array.from({length: count + 1}, (_, i) => i * clip.duration / count);
+    const keys = new Map();
+    for (const {upper, lower} of arms) {
+      keys.set(upper.name + '.quaternion', []);
+      keys.set(lower.name + '.quaternion', []);
+    }
+    action.play();
+    for (const time of times) {
+      mixer.setTime(time);
+      scene.updateMatrixWorld(true);
+      for (const {upper, lower, hip, knee, sign, rest, lowerRest} of arms) {
+        forward.setFromMatrixPosition(knee.matrixWorld);
+        const stride = (hip.matrixWorld.elements[14] - forward.z) / .39;
+        const running = name === 'run';
+        const swing = name === 'idle' ? -.1 : THREE.MathUtils.clamp(stride * .71, -.75, .67) - (running ? .33 : .13);
+        const angle = running ? 1.02 : .32;
+        sideAxis.set(sign, 0, 0);
+        target.set(.225 * sign, -Math.cos(swing), Math.sin(swing)).normalize();
+        armWorld.setFromUnitVectors(sideAxis, target).multiply(rest);
+        upper.parent.getWorldQuaternion(shoulder).invert().multiply(armWorld);
+        keys.get(upper.name + '.quaternion').push(...shoulder.toArray());
+        // Fold the forearm forward in the character frame, then convert back
+        // into the upper arm's local space.
+        bend.setFromAxisAngle(sideAxis.set(1, 0, 0), -angle).multiply(armWorld);
+        armWorld.invert().multiply(bend).multiply(lowerRest);
+        keys.get(lower.name + '.quaternion').push(...armWorld.toArray());
+      }
+    }
+    action.stop();
+    mixer.uncacheClip(clip);
+    clip.tracks = clip.tracks.filter(track => !keys.has(track.name));
+    for (const [track, values] of keys) {
+      clip.tracks.push(new THREE.QuaternionKeyframeTrack(track, times, values));
+    }
+  }
+  mixer.uncacheRoot(scene);
+  scene.updateMatrixWorld(true);
 }
-
 /* glTF meshes with several materials load as a group of meshes; the part is the named node */
 function partName(o) {
   let n = o;
-  const re = /^(body|head|shoes|(?:top|bottom|hair|hat|acc)_[a-z]+(?:_hat)?)(?:_\d+)?$/;
+  const re = /^(body|head|shoes(?:_[a-z]+)?|(?:top|bottom|hair|hat|acc)_[a-z]+(?:_hat)?)(?:_\d+)?$/;
   while (n && n.parent && !re.test(n.name)) n = n.parent;
   const m = n && re.exec(n.name);
   return m ? m[1] : '';
