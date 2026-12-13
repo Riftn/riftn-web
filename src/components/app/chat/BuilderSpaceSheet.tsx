@@ -75,6 +75,8 @@ export function BuilderSpaceSheet({ open, onOpenChange }: { open: boolean; onOpe
       toast.success(done);
       await queryClient.invalidateQueries({ queryKey: ['builder-space'] });
       await queryClient.invalidateQueries({ queryKey: ['arcade-builds'] });
+      await queryClient.invalidateQueries({ queryKey: ['game-projects'] });
+      await queryClient.invalidateQueries({ queryKey: ['builder-showcase'] });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : String(e));
     } finally {
@@ -139,6 +141,7 @@ export function BuilderSpaceSheet({ open, onOpenChange }: { open: boolean; onOpe
                     </Link>
                     <p className="truncate text-xs text-muted-foreground">{labels[state]}</p>
                   </div>
+                  <div className="flex flex-col items-end">
                   {state === 'arcade' ? (
                     <Button
                       size="sm"
@@ -147,7 +150,7 @@ export function BuilderSpaceSheet({ open, onOpenChange }: { open: boolean; onOpe
                       disabled={busyId !== null}
                       onClick={() => void run(project.id, () => setBuildOnArcade(project.id, wallet, false), t('builderSpace.removed', 'Taken off the Arcade'))}
                     >
-                      {t('builderSpace.remove', 'Remove')}
+                      {t('builderSpace.unlist', 'Unlist')}
                     </Button>
                   ) : (
                     <Button
@@ -160,6 +163,20 @@ export function BuilderSpaceSheet({ open, onOpenChange }: { open: boolean; onOpe
                       {t('builderSpace.publish', 'Publish to Arcade')}
                     </Button>
                   )}
+                  <Button size="sm" variant="ghost" className="text-red-500"
+                    disabled={busyId !== null || state === 'building'}
+                    onClick={() => {
+                      if (!window.confirm(t('builderSpace.deleteWarning', 'Permanently delete “{{name}}”, all versions, play counts and scores? This cannot be undone.', { name: project.name || project.id }))) return;
+                      void run(project.id, async () => {
+                        const result = await builderApi.remove(project.id);
+                        if (!result.ok || (await builderApi.list()).projects.some(row => row.id === project.id)) {
+                          throw new Error(t('builderSpace.deleteFailed', 'Deletion could not be verified.'));
+                        }
+                      }, t('builderSpace.deleted', 'Project deleted'));
+                    }}>
+                    {t('common.delete', 'Delete')}
+                  </Button>
+                  </div>
                 </li>
               );
             })}

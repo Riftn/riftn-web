@@ -107,7 +107,7 @@ function Workspace({ wallet }: { wallet: string }) {
           else if (window.confirm('Make “' + p.name + '” public and publish it to Arcade?')) void run(() => publishToArcade(p.id, wallet));
         }}>{p.listed ? 'Unlist' : 'Publish'}</Button>
         <Button size="sm" variant="ghost" className="text-red-500" disabled={pending || busy.has(p.status)} onClick={() => {
-          if (!window.confirm('Permanently delete “' + p.name + '” and its build files? This cannot be undone.')) return;
+          if (!window.confirm('Permanently delete “' + (p.name || 'New game') + '”, all versions, play counts and scores? This cannot be undone.')) return;
           void run(async () => {
             const result = await builderApi.remove(p.id);
             if (!result.ok || (await builderApi.list()).projects.some(row => row.id === p.id)) throw new Error('Deletion could not be verified.');
