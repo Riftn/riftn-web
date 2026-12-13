@@ -1335,7 +1335,7 @@ export default function HomePage() {
         {shouldMountFeed('home') && (
           <div style={{ display: deferredTab === 'home' && !searchQuery ? 'block' : 'none' }}>
             <CachedPageActiveContext.Provider value={pageActive && deferredTab === 'home'}>
-            {welcomeFocused && !pinnedPostId && activeTab === 'home' ? <FeedBodySkeleton /> : <MemoHomeFeed active={deferredTab === 'home'} shuffleKey={refreshKey} isRefreshing={isRefreshing} showFilters={showHomeFilters && deferredTab === 'home'} pinnedPostId={pinnedPostId} filtersPortalRef={isCollapsed && globalFeedNav?.filtersPortalElement ? globalFeedNav.filtersPortalElement : homeFiltersRef} chipsPortalRef={isCollapsed && globalFeedNav?.chipsPortalElement ? globalFeedNav.chipsPortalElement : homeChipsRef} />}
+            {welcomeFocused && (!pageActive || location.pathname === '/') && !pinnedPostId && activeTab === 'home' ? <FeedBodySkeleton /> : <MemoHomeFeed active={deferredTab === 'home'} shuffleKey={refreshKey} isRefreshing={isRefreshing} showFilters={showHomeFilters && deferredTab === 'home'} pinnedPostId={pinnedPostId} filtersPortalRef={isCollapsed && globalFeedNav?.filtersPortalElement ? globalFeedNav.filtersPortalElement : homeFiltersRef} chipsPortalRef={isCollapsed && globalFeedNav?.chipsPortalElement ? globalFeedNav.chipsPortalElement : homeChipsRef} />}
             </CachedPageActiveContext.Provider>
           </div>
         )}
