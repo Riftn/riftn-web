@@ -19,7 +19,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 import { dismissKeyboard, useKeyboardSafeSheet } from '@/hooks/use-keyboard-open';
-import { lazy, Suspense, useState, useEffect, useRef, useCallback, type PointerEvent as ReactPointerEvent } from 'react';
+import { lazy, Suspense, useMemo, useState, useEffect, useRef, useCallback, type PointerEvent as ReactPointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ReplyPolicy } from '@/lib/api/dehub/types';
 import { PostCommentsSplit } from '@/components/app/post-stage/PostCommentsSplit';
@@ -273,6 +273,18 @@ function DiscardGuard({ onKeepWriting, onDiscard }: { onKeepWriting: () => void;
 }
 
 export function CommentsWrapper({ open, onOpenChange, tokenId, initialTab, immersive = false, commentsDisabled = false, replyPolicy, forKids = false, postAuthorAddress, forceInline = false, stage = false, stageCount, knownCount, onStageTabChange }: CommentsWrapperProps) {
+  // Inline, split and immersive layouts mount different thread trees.
+  // Keep the committed selection local to this opening of this post. A
+  // late exit from an older thread can only write to its own session.
+  const tabSession = useMemo(() => {
+    if (!open) return null;
+    const session = {
+      tokenId,
+      tab: initialTab,
+      remember(tab: NonNullable<CommentsWrapperProps['initialTab']>) { session.tab = tab; },
+    };
+    return session;
+  }, [open, tokenId, initialTab]);
   const isTabletOrMobile = useIsTabletOrMobile(open && immersive);
   const isPhone = useIsMobile(open);
   const adaptiveDrawerHeight = useAdaptiveDrawerHeight(open && isTabletOrMobile && immersive);
@@ -319,7 +331,7 @@ export function CommentsWrapper({ open, onOpenChange, tokenId, initialTab, immer
   if (phoneSheet) {
     return (
       <>
-        <span ref={splitAnchorRef} hidden />
+        <span ref={splitAnchorRef} data-feed-split-anchor={open || undefined} hidden />
         <AnimatePresence>
           {open && (
             <PostCommentsSplit key="feed-comments-split" onClose={guard.requestClose} closeOnTapAbove>
@@ -332,7 +344,8 @@ export function CommentsWrapper({ open, onOpenChange, tokenId, initialTab, immer
                     key={tokenId}
                     tokenId={tokenId}
                     onClose={guard.requestClose}
-                    initialTab={initialTab}
+                    initialTab={tabSession?.tab ?? initialTab}
+                    onSelectionChange={tabSession?.remember}
                     commentsDisabled={commentsDisabled}
                     replyPolicy={replyPolicy}
                     forKids={forKids}
@@ -393,7 +406,8 @@ export function CommentsWrapper({ open, onOpenChange, tokenId, initialTab, immer
                 key={tokenId}
                 tokenId={tokenId}
                 onClose={guard.requestClose}
-                initialTab={initialTab}
+                initialTab={tabSession?.tab ?? initialTab}
+                onSelectionChange={tabSession?.remember}
                 commentsDisabled={commentsDisabled}
                 replyPolicy={replyPolicy}
                 forKids={forKids}
@@ -425,7 +439,8 @@ export function CommentsWrapper({ open, onOpenChange, tokenId, initialTab, immer
             key={tokenId}
             tokenId={tokenId}
             onClose={() => onOpenChange(false)}
-            initialTab={initialTab}
+            initialTab={tabSession?.tab ?? initialTab}
+            onSelectionChange={tabSession?.remember}
             commentsDisabled={commentsDisabled}
             replyPolicy={replyPolicy}
             forKids={forKids}
@@ -478,7 +493,8 @@ export function CommentsWrapper({ open, onOpenChange, tokenId, initialTab, immer
                 key={tokenId}
                 tokenId={tokenId}
                 onClose={() => onOpenChange(false)}
-                initialTab={initialTab}
+                initialTab={tabSession?.tab ?? initialTab}
+                onSelectionChange={tabSession?.remember}
                 commentsDisabled={commentsDisabled}
                 replyPolicy={replyPolicy}
                 forKids={forKids}

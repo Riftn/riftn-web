@@ -174,6 +174,7 @@ interface CommentsSectionProps {
   tokenId: string;
   onClose: () => void;
   initialTab?: 'replies' | 'quotes' | 'reposts' | 'search';
+  onSelectionChange?: (tab: NonNullable<CommentsSectionProps['initialTab']>) => void;
   embedded?: boolean;
   /** Creator turned replies off. The composer is replaced with a notice, but
    *  existing comments stay listed — the server refuses new ones either way
@@ -1268,7 +1269,7 @@ function useFloatingPin(
   }, [on, barRef, slotRef, sectionRef]);
 }
 
-function CommentsSectionForAccount({ tokenId, onClose, initialTab, embedded = false, commentsDisabled = false, replyPolicy, forKids = false, postAuthorAddress, onDirtyChange, page = false, stage = false, stageCount, knownCount, onStageTabChange, placeholder }: CommentsSectionProps) {
+function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionChange, embedded = false, commentsDisabled = false, replyPolicy, forKids = false, postAuthorAddress, onDirtyChange, page = false, stage = false, stageCount, knownCount, onStageTabChange, placeholder }: CommentsSectionProps) {
   const displayStageCount = useCommentCount(stage ? tokenId : undefined, stageCount ?? 0);
   // A kids post's thread is open to Kids Mode only. The post's own author is
   // exempt server-side, but they are also the one person who can always reach
@@ -1358,6 +1359,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, embedded = fa
   }, [focusCommentId]);
 
   const [activeTab, setActiveTab] = useState<'replies' | 'quotes' | 'reposts' | 'search'>(initialTab ?? 'replies');
+  useLayoutEffect(() => { onSelectionChange?.(activeTab); }, [activeTab, onSelectionChange]);
   // The mount-time initial value alone doesn't cover a section that's already
   // open: tapping the like count while comments are expanded changes initialTab
   // without remounting, and the tab has to follow.
