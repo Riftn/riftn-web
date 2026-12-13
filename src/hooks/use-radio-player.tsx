@@ -19,6 +19,7 @@ import {
 } from 'react';
 import type { RadioStation } from '@/lib/api/radio-browser';
 import { registerStationClick } from '@/lib/api/radio-browser';
+import { apiCall, getAuthToken } from '@/lib/api/dehub/core';
 import { toast } from 'sonner';
 import {
   claimMediaSession,
@@ -147,6 +148,23 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
     audioRef.current.crossOrigin = 'anonymous'; // Required for CORS audio streams
     
     const audio = audioRef.current;
+    let session = '';
+    let nextBeat = 0;
+    const resetMeal = () => {
+      session = '';
+      nextBeat = 0;
+    };
+    const onProgress = () => {
+      if (audio.paused || audio.ended || audio.readyState < 3) return;
+      const now = Date.now();
+      if (now < nextBeat) return;
+      nextBeat = now + 30_000;
+      if (!getAuthToken()) return;
+      session ||= now.toString(36) + '-' + Math.random().toString(36).slice(2);
+      void apiCall('/api/live-overlay/pet/radio', {
+        method: 'POST', requiresAuth: true, body: { session },
+      }).catch(() => undefined);
+    };
     
     const handleCanPlay = () => {
       setState(prev => ({ ...prev, isLoading: false }));
@@ -187,6 +205,10 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
     audio.addEventListener('pause', handlePause);
     audio.addEventListener('error', handleError);
     audio.addEventListener('waiting', handleWaiting);
+    audio.addEventListener('timeupdate', onProgress);
+    for (const event of ['pause', 'ended', 'waiting', 'emptied', 'error', 'loadstart']) {
+      audio.addEventListener(event, resetMeal);
+    }
     
     return () => {
       audio.removeEventListener('canplay', handleCanPlay);
@@ -194,6 +216,10 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
       audio.removeEventListener('pause', handlePause);
       audio.removeEventListener('error', handleError);
       audio.removeEventListener('waiting', handleWaiting);
+      audio.removeEventListener('timeupdate', onProgress);
+      for (const event of ['pause', 'ended', 'waiting', 'emptied', 'error', 'loadstart']) {
+        audio.removeEventListener(event, resetMeal);
+      }
       audio.pause();
       audio.src = '';
     };
