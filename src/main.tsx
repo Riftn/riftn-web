@@ -74,8 +74,13 @@ import "./lib/chat-own-bubble";
 
 // A multi-post sign-in window started from the composer reports back and closes.
 finishMultipostPopup();
-// Before the first render: rules for looks that are not in use stop taking part in every restyle.
-installThemeGatedStyles();
+// Scan the stylesheet in its own task, while the route chunks load. The
+// browser can handle input between entry evaluation and the CSSOM walk.
+const themeGatesReady = new Promise<void>((resolve) => {
+  setTimeout(() => {
+    try { installThemeGatedStyles(); } finally { resolve(); }
+  }, 0);
+});
 installSupabaseInterceptor();
 // Serve original images on networks that cannot reach the dehub.io transforms.
 installImageOriginFallback();
@@ -211,7 +216,10 @@ const bootDependencies = import.meta.env.DEV && location.pathname === '/app/stat
   ? [bootThemeCss]
   : [bootThemeCss, preloadWalletProviders(), routeReady, postPageReady];
 const renderReadyApp = () => { finishMobileBootWait(); render(); };
-Promise.all(bootDependencies).then(renderReadyApp, renderReadyApp);
+// A failed route import must not skip theme setup on the fallback screen.
+void Promise.all(bootDependencies).catch(() => undefined)
+  .then(() => themeGatesReady)
+  .then(renderReadyApp);
 
 // Register the offline-shell / asset-cache service worker (production only,
 // deferred to `load` so it doesn't compete with first paint). See lib/register-sw.ts.

@@ -646,6 +646,12 @@ function inlineCriticalCssPlugin() {
           const css = typeof asset.source === 'string' ? asset.source : Buffer.from(asset.source).toString('utf8');
           const critical: string = await extractCriticalCss(html, css);
           if (critical.includes('</style')) throw new Error('critical CSS contains a closing style tag');
+          const { default: postcss } = await import('postcss');
+          // @ts-expect-error plain .mjs build script, no types
+          const { splitWideUtilities } = await import('./scripts/wide-utilities.mjs');
+          const root = postcss.parse(css);
+          const wide: string = splitWideUtilities(root);
+          if (/<\/style/i.test(wide)) throw new Error('unsafe inline stylesheet');
           const href = m[1];
           const loader = [
             `<style data-critical>${critical}</style>`,
@@ -657,7 +663,10 @@ function inlineCriticalCssPlugin() {
             `<noscript><link rel="stylesheet" crossorigin href="${href}"></noscript>`,
           ].join('');
           console.log(`[inline-critical-css] ${Math.round(css.length / 1024)} KB stylesheet, ${Math.round(critical.length / 1024)} KB inlined for the first frame`);
-          return html.replace(tag, () => loader);
+          if (!wide) return html.replace(tag, () => loader);
+          const output = html.replace(tag, () => loader + '<style data-wide-utilities>' + wide + '</style>');
+          asset.source = root.toString();
+          return output;
         } catch (e) {
           console.warn('[inline-critical-css] failed; leaving the stylesheet render-blocking', e);
           return html;
@@ -834,8 +843,9 @@ export default defineConfig(({ mode }) => ({
         // step starts changing stylesheet text after the name is taken.
         // s3: indexClassAttributeSelectorsPlugin.
         // s4: the same step wraps rules for looks that are not in use.
+        // s5: wide utility rules ship inline beside the main sheet.
         assetFileNames: (asset: { names?: string[] }) =>
-          asset.names?.some((name) => name.endsWith('.css')) ? 'assets/[name]-[hash].s4[extname]' : 'assets/[name]-[hash][extname]',
+          asset.names?.some((name) => name.endsWith('.css')) ? 'assets/[name]-[hash].s5[extname]' : 'assets/[name]-[hash][extname]',
         // Vite 8 bundles with Rolldown, which (unlike Rollup under Vite 5) does
         // not fold modules shared between the entry and lazy routes back into
         // the entry. Left on its own it split the boot path into ~280 chunks,

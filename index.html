@@ -878,7 +878,12 @@
         html[data-sidebar-collapsed="true"] .bskel-tabs { display: none; }
         html[data-sidebar-collapsed="true"] .bskel-feed { column-count: 3; column-gap: 12px; padding-top: 8px; }
       }
+    </style>
+    <!-- Keep the wide rail query separate from the universal boot reset. -->
+    <style>
       @media (min-width: 1280px) { .bskel-rrail { width: 320px; } }
+    </style>
+    <style>
       html[data-feed-wide] .bskel { max-width: none; }
       html[data-feed-wide] .bskel-rrail { display: none !important; }
       /* No wider step at 1536px: the real rail tops out at w-80 (320px). */
