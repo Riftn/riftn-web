@@ -1829,6 +1829,8 @@
     "navBarGoldDesc": "Altın kenar, altın simgeler ve hafif bir parıltı",
     "navBarBadge": "Rozet rengim",
     "navBarBadgeDesc": "Rozet kademenin rengi, örneğin Yengeç bakırı ya da Kral Kobra yeşili. Rozetin olana kadar altın",
+    "navShrink": "Kaydırırken alt çubuğu küçült",
+    "navShrinkDesc": "Ana sayfa akışında aşağı kaydırırken yalnızca Ana sayfa düğmesini göster.",
     "navCentre": "Ortadaki düğme",
     "navCentreDesc": "Alt menünün ortasındaki Oluştur düğmesi",
     "navCentrePlus": "Artı",

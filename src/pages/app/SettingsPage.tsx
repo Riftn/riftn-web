@@ -179,7 +179,7 @@ import { ShareIconSetting } from '@/components/app/settings/ShareIconSetting';
 import { ChatTextSizeSetting } from '@/components/app/settings/ChatTextSizeSetting';
 import { setActivityBarHidden, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
 import { ChatOwnBubbleSetting, MessagesPillsSetting } from '@/components/app/settings/ChatOwnBubbleSetting';
-import { NavBarColourSetting, NavCentreSetting } from '@/components/app/settings/NavBarSetting';
+import { NavBarColourSetting, NavCentreSetting, NavShrinkSetting } from '@/components/app/settings/NavBarSetting';
 import { LoginLookSetting } from '@/components/app/settings/LoginLookSetting';
 import { ArrivalLookSetting } from '@/components/app/settings/ArrivalLookSetting';
 import { ChatDeleteChoiceSetting } from '@/components/app/settings/ChatDeleteChoiceSetting';
@@ -3012,6 +3012,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
           <ShareIconSetting />
           <NavBarColourSetting />
           <NavCentreSetting />
+          <NavShrinkSetting />
           <MenuLayoutRow />
           <DefaultFeedSetting />
           <FeedTogglesSetting />

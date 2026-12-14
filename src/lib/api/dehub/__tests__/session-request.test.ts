@@ -5,6 +5,25 @@ vi.mock('@/lib/logger', () => ({ createLogger: () => ({ error: vi.fn() }) }));
 afterEach(() => vi.unstubAllGlobals());
 
 describe('session request recovery', () => {
+  it('switches a stalled wallet challenge to the relay after four seconds', async () => {
+    vi.useFakeTimers();
+    try {
+      const response = new Response('{}');
+      const fetchMock = vi.fn().mockImplementationOnce((_, init) => new Promise((_, reject) => {
+        init.signal.addEventListener('abort', () => reject(new Error('aborted')));
+      })).mockResolvedValueOnce(response);
+      vi.stubGlobal('fetch', fetchMock);
+      const pending = requestSession('/api/auth/wallet-challenge', { method: 'POST', body: '{}' });
+      await vi.advanceTimersByTimeAsync(3999);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(1);
+      await expect(pending).resolves.toBe(response);
+      expect(fetchMock.mock.calls[1][0]).toBe('https://riftn.com/_api/api/auth/wallet-challenge');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('reuses the proof once through the relay without asking for another signature', async () => {
     const response = new Response('{}', { status: 201 });
     const fetchMock = vi.fn().mockRejectedValueOnce(new TypeError('Failed to fetch')).mockResolvedValueOnce(response);

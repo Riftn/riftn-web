@@ -13,15 +13,15 @@ import Pause from "@/components/ui/cut-icons/pause";
 import Play from "@/components/ui/cut-icons/play";
 import X from "@/components/ui/cut-icons/close";
 
-import { StickerStage, stickerArtRect, type StickerFinish, type StickerItem } from './sticker-stage';
+import type { StickerStage, StickerFinish, StickerItem } from './sticker-stage';
+import { stickerArtRect } from './sticker-geometry';
 import { SHOWCASE_CSS } from './showcase-ui';
 import { playAscension, type AscensionHandle } from './ascension';
 import type { BadgeMotion } from '@/lib/badge-motion';
 import { SYSTEM_LIGHT, useAppTheme } from '@/contexts/ThemeContext';
 import { badgeAnimationStyle } from '@/lib/badge-animation-style';
-import { MetalStage } from './metal-stage';
-import { acquireMetalStage } from './metal-warmup';
-import { ThemeStage } from './theme-stage';
+import type { MetalStage } from './metal-stage';
+import type { ThemeStage } from './theme-stage';
 import { badgeLook, badgeWorld } from '@/lib/badge-world';
 import { badgeShowcaseHandoff, badgeShowcaseJustOpened } from '@/lib/badge-showcase';
 
@@ -320,7 +320,9 @@ export function ShowcaseShell({
     // flying badge reach the screen first, so the tap is answered at once.
     await new Promise<void>(resolve => requestAnimationFrame(() => window.setTimeout(resolve, 0)));
     if (!live) return;
+    const { MetalStage, ThemeStage, StickerStage, acquireMetalStage } = await import('./renderers');
     try {
+      if (!live || closingRef.current) return;
       const handlersForStage = {
         onTap: () => handlers.current.next(),
         onMiss: () => handlers.current.close(),
@@ -393,12 +395,17 @@ export function ShowcaseShell({
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage || index === shownIndex.current) return;
+    // Keep the latest selection through startup without cancelling show(hold).
+    if (phase !== 'open') {
+      if (phase === 'enter' && stickerOn && 'skip' in stage) stage.skip();
+      return;
+    }
     const forward = (index - shownIndex.current + count) % count <= count / 2;
     shownIndex.current = index;
     const fail = () => { setGlFailed(true); setStickerOn(false); setStickerReady(false); };
     void stage.show(index, { direction: forward ? 1 : -1 }).then(ok => { if (!ok) fail(); }).catch(fail);
     stage.preload((index + (forward ? 1 : -1) + count) % count);
-  }, [index, count]);
+  }, [index, count, phase, stickerOn]);
 
   /* ---------- navigation ---------- */
 
@@ -444,7 +451,7 @@ export function ShowcaseShell({
     const hero = heroBox();
     const flyHome = !!home && !!hero && !reduceMotion && index === originIndex;
     if (cinematic && !glFailed) {
-      if (flyHome && home && (stageRef.current instanceof MetalStage || stageRef.current instanceof ThemeStage)) stageRef.current.close(home, finish);
+      if (flyHome && home && stageRef.current && 'close' in stageRef.current) stageRef.current.close(home, finish);
       else { setFading(true); window.setTimeout(finish, reduceMotion ? 0 : 240); }
       return;
     }
@@ -555,7 +562,9 @@ export function ShowcaseShell({
   }, [index, reduceMotion, isDesktop]);
 
   const open = shown && phase !== 'exit';
-  const panelIn = phase === 'open';
+  // Ordinary taps can show the tiers while the artwork flies in. Promotions
+  // still reveal their details only after the ceremony.
+  const panelIn = intro ? phase === 'open' : open;
   const closeShown = (panelIn || closeEarly) && phase !== 'exit';
   const autoplaying = playing && phase === 'open';
 
@@ -729,7 +738,7 @@ export function ShowcaseShell({
             />}
             <p
               className="pointer-events-none absolute inset-x-0 bottom-1 hidden text-center text-[11px] text-white/35 transition-opacity duration-500 sm:block"
-              style={{ opacity: panelIn && !touched && !glFailed && !cinematic ? 1 : 0 }}
+              style={{ opacity: phase === 'open' && !touched && !glFailed && !cinematic ? 1 : 0 }}
             >
               {t('badgeShowcase.hint')}
             </p>

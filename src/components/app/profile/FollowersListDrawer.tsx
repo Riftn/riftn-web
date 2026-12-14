@@ -130,6 +130,7 @@ interface UserListItem {
 }
 
 interface FollowersListDrawerProps {
+  inline?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   profileAddress: string;
@@ -303,7 +304,7 @@ function PanelSheet({ title, children, onClose }: { title: string; children: Rea
     return () => window.removeEventListener('keydown', onKey, true);
   }, [onClose]);
   return (
-    <div data-network-sheet data-vaul-no-drag className="absolute inset-0 z-30 flex flex-col justify-end md:justify-center">
+    <div data-network-sheet data-vaul-no-drag className="absolute inset-0 z-50 flex flex-col justify-end md:justify-center">
       <button
         type="button"
         aria-label={t('common.close', 'Close')}
@@ -365,6 +366,7 @@ type SheetState =
   | { kind: 'deleteList'; group: FollowGroup };
 
 export function FollowersListDrawer({
+  inline = false,
   open,
   onOpenChange,
   profileAddress,
@@ -381,8 +383,13 @@ export function FollowersListDrawer({
 
   const isOwn = !!currentUserAddress && profileAddress.toLowerCase() === currentUserAddress.toLowerCase();
   const [tab, setTab] = useState<NetworkTab>(listType);
+  const [filter, setFilter] = useState<NetworkFilter>('all');
   // Opening again (or from another button) starts on the tab it was opened for.
-  useEffect(() => { if (open) setTab(listType === 'lists' && !isOwn ? 'following' : listType); }, [open, listType, isOwn]);
+  useEffect(() => {
+    if (!open) return;
+    setTab(listType === 'lists' && !isOwn ? 'following' : listType);
+    setFilter('all');
+  }, [open, listType, isOwn]);
 
   const officialFollowers = tab === 'followers' && profileAddress?.toLowerCase() === OFFICIAL_ACCOUNT_ADDRESS;
   const [savedSort, setSavedSort] = useState<NetworkSort | null>(() => readSavedSort());
@@ -391,9 +398,6 @@ export function FollowersListDrawer({
     setSavedSort(next);
     try { localStorage.setItem(SORT_STORAGE_KEY, next); } catch { /* private mode */ }
   }, []);
-  const [filter, setFilter] = useState<NetworkFilter>('all');
-  useEffect(() => { setFilter('all'); }, [tab]);
-
   const [users, setUsers] = useState<UserListItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -967,15 +971,19 @@ export function FollowersListDrawer({
     const value = counts?.[key];
     return typeof value === 'number' ? value : null;
   };
-  const tabs: NetworkTab[] = isOwn ? ['friends', 'following', 'followers', 'lists'] : ['friends', 'following', 'followers'];
-  const tabLabel: Record<NetworkTab, string> = {
+  type DisplayTab = NetworkTab | 'notBack';
+  const tabs: DisplayTab[] = inline && isOwn
+    ? ['friends', 'following', 'followers', 'notBack', 'lists']
+    : isOwn ? ['friends', 'following', 'followers', 'lists'] : ['friends', 'following', 'followers'];
+  const tabLabel: Record<DisplayTab, string> = {
+    notBack: t('network.notFollowingBack', 'Not following you back'),
     friends: t('network.friends', 'Friends'),
     following: t('follow.following', 'Following'),
     followers: t('follow.followers', 'Followers'),
     lists: t('network.lists', 'Lists'),
   };
   const tabItems = tabs.map(key => {
-    const n = tabCount(key);
+    const n = key === 'notBack' ? null : tabCount(key);
     return {
       key,
       // Count over the name, like a profile's counters. The count line is
@@ -994,7 +1002,7 @@ export function FollowersListDrawer({
   const filterLabel = tab === 'following'
     ? t('network.notFollowingBack', 'Not following you back')
     : t('network.notFollowedBack', "You don't follow back");
-  const showFilters = isOwn && (tab === 'following' || tab === 'followers');
+  const showFilters = isOwn && ((!inline && tab === 'following') || tab === 'followers');
   const inListView = tab === 'lists' && !!activeList;
   const showSearch = tab !== 'lists' || inListView;
   const shown = inListView ? shownListMembers : displayUsers;
@@ -1303,23 +1311,19 @@ export function FollowersListDrawer({
     );
   };
 
-  return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent column glass className="h-[92dvh] max-h-[92dvh] md:h-[85dvh] md:max-h-[85dvh]" hideHandle data-network-panel>
-        <DrawerHeader className="px-4 pb-2">
-          <DrawerTitle className="flex items-center gap-2 text-white">
-            <Users className="h-5 w-5" />
-            {isOwn ? t('network.title', 'My Network') : t('network.titleOther', 'Network')}
-          </DrawerTitle>
-        </DrawerHeader>
-
+  const content = (
+    <>
         <div className="px-3 pb-2">
-          <GlassFilterRow<NetworkTab>
+          <GlassFilterRow<DisplayTab>
             items={tabItems}
-            activeKey={tab}
-            onSelect={(key) => { setTab(key); setActiveListId(null); }}
+            activeKey={inline && tab === 'following' && filter === 'notBack' ? 'notBack' : tab}
+            onSelect={(key) => {
+              setTab(key === 'notBack' ? 'following' : key);
+              setFilter(key === 'notBack' ? 'notBack' : 'all');
+              setActiveListId(null);
+            }}
             borderRadius="0.625rem"
-            buttonClassName="min-w-[72px] flex-1 px-2 py-2"
+            buttonClassName="min-w-max flex-1 px-2 py-2"
           />
         </div>
 
@@ -1433,6 +1437,27 @@ export function FollowersListDrawer({
           reportType="user"
           userId={reportUser || ''}
         />
+    </>
+  );
+
+  if (inline) {
+    return (
+      <div data-network-panel className="relative isolate flex h-[calc(100dvh-10rem)] min-h-[22rem] flex-col text-white md:h-[calc(100dvh-7rem)]">
+        {content}
+      </div>
+    );
+  }
+
+  return (
+    <Drawer open={open} onOpenChange={onOpenChange}>
+      <DrawerContent column glass className="h-[92dvh] max-h-[92dvh] md:h-[85dvh] md:max-h-[85dvh]" hideHandle data-network-panel>
+        <DrawerHeader className="px-4 pb-2">
+          <DrawerTitle className="flex items-center gap-2 text-white">
+            <Users className="h-5 w-5" />
+            {isOwn ? t('network.title', 'My Network') : t('network.titleOther', 'Network')}
+          </DrawerTitle>
+        </DrawerHeader>
+        {content}
       </DrawerContent>
     </Drawer>
   );

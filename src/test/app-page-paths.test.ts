@@ -1,9 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { LINKABLE_PAGE_ROWS, appPageRow } from '@/components/app/navigation/app-page-rows';
 import { appPageFor } from '@/lib/app-page-paths';
-import { parseDehubLink, mentionLinkFor } from '@/lib/dehub-links';
+import { findDehubLinks, parseDehubLink, mentionLinkFor } from '@/lib/dehub-links';
 
 describe('linkable pages', () => {
+  it('opens the Git directory from a page mention or pasted link', () => {
+    for (const raw of ['https://git.riftn.com/build', 'https://riftn.com/build?tab=git', 'https://riftn.com/build/git']) {
+      expect(findDehubLinks('See ' + raw + ' today')).toEqual([
+        { raw, kind: 'page', pagePath: '/build/git', path: '/build?tab=git' },
+      ]);
+    }
+    expect(parseDehubLink('https://riftn.com/build')?.pagePath).toBe('/build');
+    expect(parseDehubLink('https://git.riftn.com.evil.example/build')).toBeNull();
+    expect(parseDehubLink('https://git.riftn.com/build#/author/maldoteth')?.pagePath).not.toBe('/build/git');
+  });
+
   it('cards every menu and search-only page as itself', () => {
     for (const item of LINKABLE_PAGE_ROWS) {
       expect(appPageFor(item.path), item.path).not.toBeNull();

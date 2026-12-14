@@ -39,8 +39,10 @@ async function sendSessionRequest(endpoint: SessionEndpoint, init: RequestInit):
   for (const [attempt, base] of [DEHUB_API_BASE, relay].entries()) {
     log.trace?.('session-request-start', { endpoint, route: attempt ? 'relay' : 'direct' });
     const controller = new AbortController();
+    // Only the unsigned challenge can switch routes early without risking a consumed proof.
+    const timeoutMs = endpoint === '/api/auth/wallet-challenge' ? (attempt ? 10_000 : 4_000) : 20_000;
     let timedOut = false;
-    const timer = setTimeout(() => { timedOut = true; controller.abort(); }, 20_000);
+    const timer = setTimeout(() => { timedOut = true; controller.abort(); }, timeoutMs);
     try {
       const response = await fetch(`${base}${endpoint}`, { ...init, signal: controller.signal });
       log.trace?.('session-request-result', { endpoint, route: attempt ? 'relay' : 'direct', status: response.status });
@@ -50,7 +52,7 @@ async function sendSessionRequest(endpoint: SessionEndpoint, init: RequestInit):
       log.trace?.('session-request-error', { endpoint, route: attempt ? 'relay' : 'direct', timed_out: timedOut });
       if (attempt === 0 && transportFailed) continue;
       log.error('login transport failed', { endpoint, route: attempt ? 'relay' : 'direct' }, error);
-      if (timedOut) throw new RequestTimeoutError(`${base}${endpoint}`, 20_000);
+      if (timedOut) throw new RequestTimeoutError(`${base}${endpoint}`, timeoutMs);
       throw error;
     } finally {
       clearTimeout(timer);

@@ -197,6 +197,13 @@ export function parseDehubLink(input: string): DehubLinkMatch | null {
   const raw = trimTrailingPunctuation(input.trim());
   if (!raw) return null;
 
+  // Only the directory opens the native Git view. Preserve repository and profile links.
+  if (/^(?:https?:\/\/)?git\.riftn\.com(?:\/(?:build\/?)?)?(?:#\/?)?$/i.test(raw) ||
+      /^(?:https?:\/\/)?(?:www\.)?riftn\.com\/(?:app\/)?build(?:\/git\/?|\?tab=git)$/i.test(raw)) {
+    return { raw, kind: 'page', pagePath: '/build/git', path: '/build?tab=git' };
+  }
+  if (/^(?:https?:\/\/)?git\.riftn\.com\//i.test(raw)) return null;
+
   let pathname: string;
   let search: string;
 
@@ -394,6 +401,7 @@ export function parseDehubLink(input: string): DehubLinkMatch | null {
   // link, so a typo never becomes a card that opens a 404.
   if (!raw.startsWith('/')) {
     const page = appPageFor(pathname);
+    if (page === '/build/git') return { ...base, kind: 'page', pagePath: page, path: '/build?tab=git' };
     if (page) return { ...base, kind: 'page', pagePath: page };
   }
 
@@ -551,7 +559,7 @@ export const dehubLinkFor = {
 export const LIVE_ORIGIN = 'https://riftn.com';
 export const mentionLinkFor = {
   community: (slug: string) => `${LIVE_ORIGIN}/app/communities/${encodeURIComponent(slug)}`,
-  page: (path: string) => `${LIVE_ORIGIN}${path.startsWith('/') ? path : `/${path}`}`,
+  page: (path: string) => path === '/build/git' ? 'https://git.riftn.com/build' : `${LIVE_ORIGIN}${path.startsWith('/') ? path : `/${path}`}`,
 };
 
 /**

@@ -35,6 +35,7 @@ export const APP_PAGE_PATHS: readonly string[] = [
   '/app/leaderboard',
   '/leaderboard',
   '/build',
+  '/build/git',
   '/feedback',
   '/app/stake',
   '/app/superpowers',

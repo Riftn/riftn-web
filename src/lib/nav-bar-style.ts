@@ -13,6 +13,7 @@ export type NavBarColour = 'theme' | 'gold' | 'badge';
 export type NavCentre = 'plus' | 'camera';
 
 const COLOUR_KEY = 'riftn.nav.barColour';
+const SHRINK_KEY = 'riftn.nav.shrink';
 const CENTRE_KEY = 'riftn.nav.centre';
 
 export const isNavBarColour = (v: unknown): v is NavBarColour => v === 'theme' || v === 'gold' || v === 'badge';
@@ -34,6 +35,7 @@ function readCentre(): NavCentre {
 
 let colour = readColour();
 let centre = readCentre();
+let shrink = readKey(SHRINK_KEY) === 'true';
 const listeners = new Set<() => void>();
 
 function mirror() {
@@ -74,12 +76,24 @@ export function setNavCentre(next: NavCentre) {
   emit();
 }
 
+export function setNavShrink(next: boolean) {
+  if (next === shrink) return;
+  shrink = next;
+  save(SHRINK_KEY, String(next), 'false');
+  emit();
+}
+
+export function useNavShrink(): boolean {
+  return useSyncExternalStore(subscribe, () => shrink, () => false);
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
   const onStorage = (e: StorageEvent) => {
-    if (e.key !== COLOUR_KEY && e.key !== CENTRE_KEY && e.key !== null) return;
+    if (e.key !== COLOUR_KEY && e.key !== CENTRE_KEY && e.key !== SHRINK_KEY && e.key !== null) return;
     colour = readColour();
     centre = readCentre();
+    shrink = readKey(SHRINK_KEY) === 'true';
     mirror();
     listener();
   };

@@ -1238,7 +1238,21 @@ export function GoLiveBroadcaster({
    * webcam has to degrade to a blanked sender rather than a frozen desktop
    * frame the creator can't see they're still publishing.
    */
+  // Only a broadcast that started on camera may return to it.
+  const onEndRef = useRef(onEnd);
+  onEndRef.current = onEnd;
+  const endingShare = useRef(false);
   const stopScreenShare = useCallback(async () => {
+    if (initialScreenRef.current) {
+      if (endingShare.current) return;
+      endingShare.current = true;
+      try {
+        await teardown();
+      } finally {
+        onEndRef.current();
+      }
+      return;
+    }
     if (videoSwapRef.current) return;
     if (!streamRef.current || !sessionRef.current) return;
     videoSwapRef.current = true;
@@ -1295,7 +1309,7 @@ export function GoLiveBroadcaster({
     if (bgModeRef.current !== 'none' && captureModeRef.current === 'camera') {
       await applyBackgroundRef.current?.(bgModeRef.current, bgOptionsRef.current);
     }
-  }, [swapVideoTrack, applySystemAudio, releaseScreenCapture, releaseBubble, applyLook]);
+  }, [teardown, swapVideoTrack, applySystemAudio, releaseScreenCapture, releaseBubble, applyLook]);
 
   /** Ends the share when the creator uses the browser's own stop-sharing bar. */
   const watchForShareStop = useCallback(
@@ -1519,7 +1533,7 @@ export function GoLiveBroadcaster({
         const handed = initialScreenRef.current;
         // readyState guards the window between the modal's picker and this
         // mount: 15-30s of minting, during which the creator can hit the
-        // browser's stop-sharing bar. A dead track means fall back to camera.
+        // browser's stop-sharing bar.
         const screenTrack =
           handed?.getVideoTracks().find((t) => t.readyState === 'live') ?? null;
 
@@ -1527,6 +1541,11 @@ export function GoLiveBroadcaster({
         let micTrack: MediaStreamTrack | null = null;
         let systemAudio: MediaStreamTrack | null = null;
 
+        if (handed && !screenTrack) {
+          handed.getTracks().forEach(track => track.stop());
+          await stopScreenShare();
+          return;
+        }
         if (screenTrack) {
           screenStreamRef.current = handed;
           videoTrack = screenTrack;
@@ -1650,7 +1669,13 @@ export function GoLiveBroadcaster({
 
         streamRef.current = stream;
         if (videoRef.current) videoRef.current.srcObject = stream;
-        if (screenTrack) watchForShareStop(screenTrack);
+        if (screenTrack) {
+          watchForShareStop(screenTrack);
+          if (screenTrack.readyState !== 'live') {
+            await stopScreenShare();
+            return;
+          }
+        }
         setPhase('connecting');
 
         // Decide direct vs relayed at connect time, not mint time — the
@@ -1982,7 +2007,7 @@ export function GoLiveBroadcaster({
     // facingMode deliberately excluded: switching cameras swaps the track in
     // place (see flipCamera) rather than restarting the whole ingest session.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [streamKey, teardown, acquireWakeLock, acquireMic, probeCameras, watchForShareStop]);
+  }, [streamKey, teardown, acquireWakeLock, acquireMic, probeCameras, watchForShareStop, stopScreenShare]);
 
   // Re-acquire the wake lock when the tab comes back to the foreground; the
   // browser drops it on visibility change and will not restore it itself.
@@ -2573,7 +2598,7 @@ export function GoLiveBroadcaster({
             active={!isScreen}
             onClick={isScreen ? stopScreenShare : startScreenShare}
             disabled={phase === 'error'}
-            label={isScreen ? _copy("copy.1e8e2445dc09", { defaultValue: "Stop sharing and go back to camera" }) : _copy("copy.190735ff385e", { defaultValue: "Share your screen" })}
+            label={isScreen && initialScreenStream ? t('goLive.endStream') : isScreen ? _copy("copy.1e8e2445dc09", { defaultValue: "Stop sharing and go back to camera" }) : _copy("copy.190735ff385e", { defaultValue: "Share your screen" })}
           >
             {isScreen ? (
               <ScreenShareOff className="h-5 w-5" />

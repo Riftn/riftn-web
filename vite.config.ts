@@ -86,7 +86,7 @@ function blogManifestPlugin() {
   };
 }
 
-const GITHUB_REPO = 'https://github.com/Riftn/riftn-web';
+const RIFTN_REPO = 'https://git.riftn.com/Riftn/riftn-web';
 
 /** `git ...` as a plain string, or '' if git isn't there / this isn't a checkout. */
 function git(args: string[]): string {
@@ -102,7 +102,7 @@ function git(args: string[]): string {
 /**
  * Identity of the build, as shown by the "new version available" toast.
  *
- * GitHub writes a merge commit's SUBJECT as "Merge pull request #N from
+ * The legacy merge format writes a merge commit's SUBJECT as "Merge pull request #N from
  * owner/branch" and puts the PR *title* in the body — so the readable sentence
  * and the PR number live in different places, and the subject alone would
  * surface branch names to users. Squash merges do the opposite and put both in
@@ -144,7 +144,7 @@ function resolveBuildVersion() {
     // One line in a toast — long commit subjects get clipped rather than
     // pushing the Refresh button off a phone screen.
     note: clean ? (headline.length > 140 ? `${headline.slice(0, 139)}…` : headline) : '',
-    url: pr ? `${GITHUB_REPO}/pull/${pr}` : sha ? `${GITHUB_REPO}/commit/${sha}` : '',
+    url: pr ? `${RIFTN_REPO}/pulls/${pr}` : sha ? `${RIFTN_REPO}/commit/${sha}` : '',
   };
 }
 

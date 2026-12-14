@@ -239,13 +239,11 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
   const [step, setStep] = useState<Step>('setup');
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [viewersOpen, setViewersOpen] = useState(false);
-  // A phone browser asked for 'screen' has none: it starts on the camera,
-  // with the screen tile pointing to the app (see screenInApp).
-  const startSource: StreamSource = initialSource === 'screen' && !canShareScreen ? 'camera' : initialSource ?? 'camera';
+  const startSource: StreamSource = initialSource ?? 'camera';
   const [externalInput, setExternalInput] = useState('');
   const [source, setSource] = useState<StreamSource>(startSource);
   // Phone browsers have no screen capture at all; the tile explains and points to the app.
-  const [screenInApp, setScreenInApp] = useState(false);
+  const screenInApp = source === 'screen' && !canShareScreen;
   // Game streams only: the broadcast is tucked away so the game is playable.
   const [docked, setDocked] = useState(false);
   const [title, setTitle] = useState('');
@@ -503,9 +501,6 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     if (!isOpen || !initialSource || initialStream) return;
     setExternalInput('');
     setSource(startSource);
-    // A phone browser has no screen picker: land on the note that points to
-    // the app rather than on a camera the caller never asked for.
-    if (initialSource === 'screen' && !canShareScreen) setScreenInApp(true);
   }, [isOpen, initialSource, initialStream]);
 
   // Same reasoning for a game's title: reapplied per open, after the draft.
@@ -782,6 +777,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
   };
 
   const handleStartStream = async () => {
+    if (screenInApp) return;
     if (!title.trim()) {
       toast.error(t('goLive.enterTitle'));
       return;
@@ -857,7 +853,11 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     // Releasing the capture here covers every one of those exits at once.
     const run = ++goLiveRunRef.current;
     const wasDismissed = () => {
-      if (goLiveRunRef.current === run) return false;
+      if (goLiveRunRef.current === run) {
+        if (source !== 'screen' || pendingScreenRef.current?.getVideoTracks().some(track => track.readyState === 'live')) return false;
+        toast.dismiss('golive-progress');
+        toast.error(t('goLive.screenShareCancelled'));
+      }
       releasePendingScreen();
       if (mintedTokenId) discardFailedLaunch(mintedTokenId, mintedStreamId);
       return true;
@@ -1434,7 +1434,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                   {!canShareScreen && (
                     <SourceOption
                       selected={screenInApp}
-                      onClick={() => setScreenInApp((v) => !v)}
+                      onClick={() => setSource('screen')}
                       icon={<ScreenShare className="w-4 h-4" />}
                       title={t('goLive.sourceScreen')}
                       subtitle={t('goLive.screenInAppHint')}
@@ -1476,12 +1476,12 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                     <span className="block text-xs text-zinc-400">Start your broadcast first. Use a public HTTPS address with cross-origin playback enabled. Never paste a stream key. End the room here when finished. Rooms expire after 24 hours and have no Riftn replay.</span>
                   </label>
                 )}
-                {source === 'screen' && (
+                {source === 'screen' && canShareScreen && (
                   <p className="text-[11px] text-zinc-500">
                     {t('goLive.screenPickHint')}
                   </p>
                 )}
-                {!canShareScreen && screenInApp && (
+                {screenInApp && (
                   <div className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2">
                     <p className="text-[11px] text-zinc-400">{t('goLive.screenInAppNote')}</p>
                     <button
@@ -1812,7 +1812,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
               label={isLoading ? '' : t('goLive.goLive')}
               icon={isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Radio className="w-5 h-5" />}
               onClick={handleStartStream}
-              disabled={!title.trim() || isLoading}
+              disabled={screenInApp || !title.trim() || isLoading}
               width="100%"
               height="56px"
             />

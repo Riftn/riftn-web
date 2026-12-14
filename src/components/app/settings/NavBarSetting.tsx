@@ -7,12 +7,13 @@
 import { useTranslation } from 'react-i18next';
 import Camera from '@/components/ui/cut-icons/camera';
 import Plus from '@/components/ui/cut-icons/add';
-import { Palette } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
+import { House, Palette } from 'lucide-react';
 
 import { SettingsRow } from '@/components/app/settings/SettingsRow';
 import { SettingDrawerSelect } from '@/components/app/settings/SettingDrawerSelect';
 import {
-  isNavBarColour, isNavCentre, setNavBarColour, setNavCentre, useNavBarColour, useNavCentre,
+  isNavBarColour, isNavCentre, setNavBarColour, setNavCentre, useNavBarColour, useNavCentre, setNavShrink, useNavShrink,
 } from '@/lib/nav-bar-style';
 
 export function NavBarColourSetting() {
@@ -37,6 +38,21 @@ export function NavBarColourSetting() {
           ]}
         />
       }
+    />
+  );
+}
+
+export function NavShrinkSetting() {
+  const { t } = useTranslation();
+  const checked = useNavShrink();
+  const title = t('settings.navShrink', 'Shrink bottom bar on scroll');
+  return (
+    <SettingsRow
+      icon={<House />}
+      anchor="bottom-bar-shrink"
+      title={title}
+      description={t('settings.navShrinkDesc', 'Show only the Home button when you scroll down the Home feed.')}
+      action={<Switch aria-label={title} checked={checked} onCheckedChange={setNavShrink} />}
     />
   );
 }

@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
@@ -30,7 +31,7 @@ afterAll(() => {
 });
 
 function LocationProbe() {
-  return <output>{useLocation().search}</output>;
+  return <output aria-label="Current search">{useLocation().search}</output>;
 }
 
 it.each(['/build', '/build/'])('routes Create to the request composer from %s', path => {
@@ -38,7 +39,7 @@ it.each(['/build', '/build/'])('routes Create to the request composer from %s', 
   const create = screen.getByRole('button');
   fireEvent.focus(create);
   fireEvent.click(create);
-  expect(screen.getByRole('status')).toHaveTextContent('tab=shipped&id=42&compose=request');
+  expect(screen.getByRole('status', { name: 'Current search' })).toHaveTextContent('tab=shipped&id=42&compose=request');
   expect(warmPostComposer).not.toHaveBeenCalled();
   expect(screen.queryByRole('dialog')).toBeNull();
 });
@@ -63,7 +64,13 @@ vi.mock('@/hooks/use-feature-requests', () => ({
 }));
 
 it('takes a queued-board reader to the existing request field on every tap', () => {
-  const view = render(<MemoryRouter initialEntries={['/build?tab=queued']}><FeaturesPage /><MobileBottomNav /><LocationProbe /></MemoryRouter>);
+  const client = new QueryClient();
+  client.setQueryDefaults(['public-client-activity'], { enabled: false });
+  const view = render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={['/build?tab=queued']}><FeaturesPage /><MobileBottomNav /><LocationProbe /></MemoryRouter>
+    </QueryClientProvider>,
+  );
   const field = view.container.querySelector('[data-feature-composer] textarea')!;
   expect(field).not.toBeVisible();
   const create = view.container.querySelector('[data-bottom-nav] [data-nav-create]')!.closest('button')!;
@@ -72,6 +79,6 @@ it('takes a queued-board reader to the existing request field on every tap', () 
     fireEvent.click(create);
     expect(field).toBeVisible();
     expect(field).toHaveFocus();
-    expect(screen.getByRole('status')).toHaveTextContent('?tab=requests');
+    expect(screen.getByRole('status', { name: 'Current search' })).toHaveTextContent('?tab=requests');
   }
 });
