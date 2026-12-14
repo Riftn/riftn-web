@@ -135,6 +135,7 @@ export function useBadgeShowcaseRequest(): BadgeShowcaseRequest | null {
 
 /** Start fetching the holder showcase chunk, so a click opens it without a wait. */
 export function preloadBadgeShowcase(tier?: string, replace = true) {
+  void import('@/components/app/badge-showcase/renderers').catch(() => {});
   return import('@/components/app/badge-showcase/BadgeShowcase').then(module => {
     holderShowcase = module.default;
     if (tier) module.warmHolderBadge(tier, replace);
@@ -144,6 +145,7 @@ export function preloadBadgeShowcase(tier?: string, replace = true) {
 
 /** Start fetching the streamer showcase chunk. */
 export function preloadStreamerShowcase() {
+  void import('@/components/app/badge-showcase/renderers').catch(() => {});
   return import('@/components/app/badge-showcase/StreamerShowcase').then(module => {
     streamerShowcase = module.default;
     return module;

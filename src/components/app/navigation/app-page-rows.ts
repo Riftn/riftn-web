@@ -3,6 +3,7 @@
  * navigate the menu: the page card a riftn.com link turns into, and the
  * "Pages" group in the @ list.
  */
+import { Code2 } from 'lucide-react';
 import type { NavItem } from '@/types/app.types';
 import { NAV_ITEMS } from '@/constants/app.constants';
 import { SEARCH_ONLY_ITEMS } from './nav-search';
@@ -15,6 +16,8 @@ export const LINKABLE_PAGE_ROWS: NavItem[] = [...NAV_ITEMS, ...SEARCH_ONLY_ITEMS
   // use the parent page's card.
   (item) => !item.external && !item.action && item.path.startsWith('/') && !item.path.includes('?'),
 );
+
+LINKABLE_PAGE_ROWS.push({ label: 'Riftn Git', path: '/build/git', icon: Code2 });
 
 function swap(path: string): string {
   return path.startsWith('/app/') ? path.slice(4) : `/app${path}`;

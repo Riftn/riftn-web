@@ -40,7 +40,7 @@ import MessageEnvelope from "@/components/ui/cut-icons/message-envelope";
 import { MessagesNavGlyph } from '@/components/app/navigation/MessagesNavGlyph';
 import Plus from "@/components/ui/cut-icons/add";
 import Camera from "@/components/ui/cut-icons/camera";
-import { useNavBarColour, useNavCentre } from "@/lib/nav-bar-style";
+import { useNavBarColour, useNavCentre, useNavShrink } from "@/lib/nav-bar-style";
 // "My badge colour" only: reads your badge tier, so it loads when picked.
 const NavBadgeTint = lazy(() => import("@/components/app/NavBadgeTint"));
 import "@/styles/nav-gold.css";
@@ -346,7 +346,7 @@ export function MobileBottomNav() {
   // Leaving home disarms the second click, so arriving back on the feed never
   // lands on a click that refetches.
   const onHome = isHomePath(location.pathname);
-  const foldHome = onHome && !shortsDocked && !hasStageChip && !barDraggingId;
+  const foldHome = useNavShrink() && onHome && !shortsDocked && !hasStageChip && !barDraggingId;
   const compact = foldHome && !navVisible;
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.inert = compact;

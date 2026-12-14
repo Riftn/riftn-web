@@ -1858,6 +1858,23 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
   const posterOffShape = wideRails && resolvedVideoAspect != null && Math.abs(resolvedVideoAspect / mediaAspect - 1) < 0.02
     && posterShape?.url === thumbnail && Math.abs(posterShape.ratio / mediaAspect - 1) > 0.08;
 
+  // Measure the picture itself, excluding the controls and accounting for height caps.
+  const [postSlot, setPostSlot] = useState<HTMLDivElement | null>(null);
+  const [slotAspect, setSlotAspect] = useState(0);
+  useEffect(() => {
+    if (!postSlot || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      setSlotAspect(height > 0 ? width / height : 0);
+    });
+    observer.observe(postSlot);
+    return () => observer.disconnect();
+  }, [postSlot]);
+  const fitsPost = (ratio: number | null | undefined) =>
+    postPage && !isFullscreen && slotAspect > 0 && ratio != null && Math.abs(ratio / slotAspect - 1) < 0.02;
+  const fillVideo = fitsPost(intrinsicAspect ?? video.storedAspect);
+  const fillPoster = fitsPost(posterShape && posterShape.url === thumbnail ? posterShape.ratio : getMeasuredMediaAspect(thumbnail));
+
   // Before the handoff assigns `src`, so a refreshed signature resumes in place.
   useResumeAcrossRefresh(videoRef, mediaAttached && !isVideoNotReady ? playableVideoUrl : undefined);
 
@@ -1873,13 +1890,13 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
     aspect: video.storedAspect,
     // A cover of another shape stays off the element, which would letterbox
     // it: the picture behind the slot shows it filling the frame instead.
-    poster: posterOffShape ? undefined : thumbnail || undefined,
+    poster: posterOffShape || (fillPoster && !fillVideo) ? undefined : thumbnail || undefined,
     muted: isMuted,
     loop: !!(video.isAd || isLooping),
     preload: videoPreload,
     // Phones crop tall footage to fill the column; desktop shows the whole
     // picture on the left (a short stays a short, not a stretched wide crop).
-    className: `dehub-inline-video w-full h-full ${(isFullscreen || showWholePhoneVideo) ? 'object-contain' : isPhone ? 'object-cover' : wideCentered ? 'object-contain' : 'object-contain object-left'}`,
+    className: `dehub-inline-video w-full h-full ${fillVideo ? 'object-cover' : (isFullscreen || showWholePhoneVideo) ? 'object-contain' : isPhone ? 'object-cover' : wideCentered ? 'object-contain' : 'object-contain object-left'}`,
     onEnded: handleVideoEnded,
     onError: handleVideoError,
     onTimeUpdate: handleTimeUpdate,
@@ -1911,6 +1928,11 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
       setIsPlaying(playing);
     },
   });
+
+  const attachPostSlot = useCallback((node: HTMLDivElement | null) => {
+    attachVideoSlot(node);
+    setPostSlot(node);
+  }, [attachVideoSlot]);
 
   // Handing the element to the post page has to hand the audio over with it.
   // The playback manager tracks audio ownership per card instance, so the feed
@@ -3066,13 +3088,13 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
                     // player: a cover of another shape used to spill out behind
                     // a tall clip, filling the screen on both sides of it. A cover that is not the clip's shape
                     // fills the inline frame instead of sitting in it with bars.
-                    className={`absolute inset-0 w-full h-full ${isFullscreen ? (ownsVideoElement ? 'object-contain opacity-0' : 'object-contain') : showWholePhoneVideo ? 'object-contain' : isPhone || posterOffShape ? 'object-cover' : wideCentered ? 'object-contain' : 'object-contain object-left'}`}
+                    className={`absolute inset-0 w-full h-full ${isFullscreen ? (ownsVideoElement ? 'object-contain opacity-0' : 'object-contain') : fillPoster ? 'object-cover' : showWholePhoneVideo ? 'object-contain' : isPhone || posterOffShape ? 'object-cover' : wideCentered ? 'object-contain' : 'object-contain object-left'}`}
                     loading={aboveFold ? 'eager' : 'lazy'}
                     fetchPriority={aboveFold ? 'high' : 'auto'}
                   />
                 )}
                 <div
-                  ref={attachVideoSlot}
+                  ref={postPage ? attachPostSlot : attachVideoSlot}
                   aria-hidden={!mediaAttached || undefined}
                   className={cn("absolute inset-0 w-full h-full", hasError && "invisible")}
                 />

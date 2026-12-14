@@ -29,7 +29,7 @@ const REFRESH_MARGIN_MS = 60 * 60 * 1000;
 /** After a failed mint (signed out, offline), wait before asking again. */
 const RETRY_AFTER_MS = 60 * 1000;
 /** How long the first request for a wallet waits for its session. */
-const FIRST_WAIT_MS = 12000;
+const FIRST_WAIT_MS = 8_000;
 
 interface Session { token: string; expiresAt: number }
 
@@ -103,8 +103,6 @@ async function mint(wallet: string): Promise<Session | null> {
     throw new MintError('mint_error', 'session minted for a different wallet');
   }
   const session = { token: String(data.token), expiresAt: new Date(data.expiresAt).getTime() };
-  sessions.set(wallet, session);
-  save();
   return session;
 }
 
@@ -114,10 +112,21 @@ export function ensureWalletSession(wallet: string): Promise<Session | null> {
   const have = fresh(w);
   if (have) return Promise.resolve(have);
   const failed = failedAt.get(w);
-  if (failed && Date.now() - failed < RETRY_AFTER_MS) return Promise.resolve(sessions.get(w) ?? null);
+  const cached = sessions.get(w);
+  const usable = () => cached && cached.expiresAt - 30_000 > Date.now() ? cached : null;
+  const backoff = lastFailure.get(w)?.reason === 'timeout' ? 3_000 : RETRY_AFTER_MS;
+  if (failed && Date.now() - failed < backoff) return Promise.resolve(usable());
   let pending = inflight.get(w);
   if (!pending) {
-    pending = mint(w)
+    // Bound the shared mint itself so one stalled request cannot trap every retry.
+    pending = timeout(mint(w), FIRST_WAIT_MS)
+      .then((session) => {
+        if (session === TIMED_OUT) throw new MintError('timeout', `no session within ${FIRST_WAIT_MS}ms`);
+        if (!session || !(session.expiresAt - 30_000 > Date.now())) throw new MintError('mint_error', 'invalid session expiry');
+        sessions.set(w, session);
+        save();
+        return session;
+      })
       .catch((e: unknown) => {
         lastFailure.set(w, e instanceof MintError
           ? { reason: e.reason, detail: e.message }
@@ -127,7 +136,7 @@ export function ensureWalletSession(wallet: string): Promise<Session | null> {
       .then((s) => {
         if (!s) failedAt.set(w, Date.now());
         inflight.delete(w);
-        return s ?? sessions.get(w) ?? null;
+        return s ?? usable();
       });
     inflight.set(w, pending);
   }
@@ -219,11 +228,9 @@ export function installWalletSessionFetch(): void {
     const valid = sessions.get(wallet);
     const usable = valid && valid.expiresAt - 30_000 > Date.now() ? valid : null;
     if (usable && !fresh(wallet)) void ensureWalletSession(wallet);
-    const session = usable ?? (await timeout(ensureWalletSession(wallet), FIRST_WAIT_MS));
-    if (!session || session === TIMED_OUT) {
-      reportUnsigned(wallet, url, session === TIMED_OUT
-        ? { reason: 'timeout', detail: `no session within ${FIRST_WAIT_MS}ms` }
-        : lastFailure.get(wallet) ?? { reason: 'mint_error', detail: 'unknown' });
+    const session = usable ?? await ensureWalletSession(wallet);
+    if (!session) {
+      reportUnsigned(wallet, url, lastFailure.get(wallet) ?? { reason: 'mint_error', detail: 'unknown' });
       return new Response(JSON.stringify({message:_translateCopy('copy.25038f9d0520', { defaultValue: 'Session verification is temporarily unavailable. Please retry.' }),code:'42501'}),{status:401,headers:{'Content-Type':'application/json'}});
     }
     headers.set('x-wallet-session', session.token);

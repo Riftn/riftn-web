@@ -1,3 +1,5 @@
+import { ClientSource } from './ClientSource';
+import { BuildActivity } from './BuildActivity';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { FullscreenImageViewerLazy } from '@/components/app/cards/FullscreenImageViewerLazy';
 import { FeedSwallowMotion } from '@/components/app/feeds/FeedSwallowMotion';
@@ -24,7 +26,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTabIndicator } from '@/hooks/use-tab-indicator';
 import { GlassIndicator } from '@/components/app/feeds/GlassIndicator';
 import { useScrollFadeMask } from '@/components/app/feeds/useScrollFadeMask';
-import { Loader2, CheckCircle2, MoreVertical, ImagePlus, Github } from "lucide-react";
+import { Loader2, CheckCircle2, MoreVertical, ImagePlus, Code2 } from "lucide-react";
 import Sparkles from "@/components/ui/cut-icons/assistant";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Pencil from "@/components/ui/cut-icons/edit";
@@ -40,6 +42,7 @@ import FullscreenIcon from "@/components/ui/cut-icons/fullscreen";
 import PrivateIcon from "@/components/ui/cut-icons/privacy";
 import { Switch } from '@/components/ui/switch';
 import { ImageMarkupDialog } from '@/components/app/features/ImageMarkupDialog';
+import { RequestVideoEditor } from '@/components/app/features/RequestVideoEditor';
 import { usePromptExpansion } from '@/hooks/use-prompt-expansion';
 import { HoldToTalkButton } from '@/components/app/features/HoldToTalkButton';
 import { RequestStatusRow } from '@/components/app/features/RequestStatusRow';
@@ -127,7 +130,7 @@ type PageTab = 'requests' | 'shipping' | 'shipped';
 const NOT_FEASIBLE = 'not_feasible' as const;
 type CategoryChip = FeatureCategory | 'all' | typeof NOT_FEASIBLE;
 
-const DEHUB_GITHUB_URL = 'https://github.com/Riftn';
+
 
 const SHIPPED_PAGE_SIZE = 20;
 
@@ -948,17 +951,21 @@ function PromptComposer({ initialCategory, focusRequest, onPosted }: { initialCa
             <button type="button" disabled={submitMutation.isPending} onClick={() => removeAttachment(index)}
               aria-label={t('features.removePromptAttachment', 'Remove {{name}}', { name: attachment.file.name })}
               data-keep-dark className="absolute right-1 top-1 w-6 h-6 rounded-full bg-black/80 ring-1 ring-white/50 text-white flex items-center justify-center"><X className="w-3.5 h-3.5" /></button>
-            {attachment.file.type.startsWith('image/') && <button type="button" disabled={submitMutation.isPending} onClick={() => setMarkupIndex(index)}
-              aria-label={t('features.cropDraw', 'Crop & draw')} title={t('features.cropDraw', 'Crop & draw')}
-              data-keep-dark className="absolute left-1 top-1 w-6 h-6 rounded-full bg-black/80 ring-1 ring-white/50 text-white flex items-center justify-center"><Pencil className="w-3.5 h-3.5" /></button>}
+            <button type="button" disabled={submitMutation.isPending} onClick={() => setMarkupIndex(index)}
+              aria-label={attachment.file.type.startsWith('video/') ? t('upload.editVideo', 'Edit video') : t('features.cropDraw', 'Crop & draw')}
+              title={attachment.file.type.startsWith('video/') ? t('upload.editVideo', 'Edit video') : t('features.cropDraw', 'Crop & draw')}
+              data-keep-dark className="absolute left-1 top-1 w-6 h-6 rounded-full bg-black/80 ring-1 ring-white/50 text-white flex items-center justify-center"><Pencil className="w-3.5 h-3.5" /></button>
             <p className="text-[10px] text-zinc-400 truncate mt-1">{attachment.file.name}</p>
           </div>)}
         </div>}
-        <ImageMarkupDialog
+        {markupIndex !== null && attachments[markupIndex]?.file.type.startsWith('video/') ? (
+          <RequestVideoEditor file={attachments[markupIndex].file}
+            onClose={() => setMarkupIndex(null)} onSave={file => replaceAttachment(markupIndex, file)} />
+        ) : <ImageMarkupDialog
           file={markupIndex !== null ? attachments[markupIndex]?.file ?? null : null}
           onClose={() => setMarkupIndex(null)}
           onSave={file => { if (markupIndex !== null) replaceAttachment(markupIndex, file); }}
-        />
+        />}
         <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-3 mt-2">
           <input ref={fileInputRef} type="file" accept="image/*,video/*" multiple className="hidden" onChange={e => { addFiles(Array.from(e.target.files ?? [])); e.target.value = ''; }} />
           <Button type="button" variant="ghost" size="sm" className="px-2" disabled={submitMutation.isPending || attachments.length >= MAX_FEATURE_ATTACHMENTS} onClick={() => fileInputRef.current?.click()}>
@@ -1098,6 +1105,18 @@ function InfiniteScrollSentinel({ onIntersect, isFetching }: { onIntersect: () =
 // Main Page
 // ──────────────────────────────────────────────────
 export default function FeaturesPage() {
+  const [params, setParams] = useSearchParams();
+  if (params.get('tab') === 'git') {
+    return <ClientSource close={() => {
+      const next = new URLSearchParams(params);
+      next.delete('tab');
+      setParams(next, { replace: true });
+    }} />;
+  }
+  return <BuildBoard />;
+}
+
+function BuildBoard() {
   const { t: _copy } = _useCopy();
   const { t } = useI18n();
   const { isAuthenticated, openLoginModal, walletAddress } = useAuth();
@@ -1457,7 +1476,7 @@ export default function FeaturesPage() {
             Sort stays Requests-only: Shipping and Shipped are ordered by ship
             date, which is the order people expect on a changelog. */}
         {/* One scrollable row: sort chips first (Requests only), then every
-            category, with the GitHub link pinned bottom-right. Sort and
+            category, with Riftn Git pinned bottom-right. Sort and
             category each keep their own glass indicator in the shared layer,
             so both selections stay visible and independent. */}
         <div className="flex items-center gap-2">
@@ -1531,16 +1550,10 @@ export default function FeaturesPage() {
                 </div>
               </div>
             </div>
-            <a
-              href={DEHUB_GITHUB_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${t('commandCentre.viewAll')} GitHub`}
-              className="shrink-0 inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-sm font-medium text-zinc-400 hover:text-white transition-colors"
-            >
-              {t('commandCentre.viewAll')}
-              <Github className="w-4 h-4" aria-hidden="true" />
-            </a>
+            <button type="button" onClick={() => navigate('/build?tab=git')}
+              className="inline-flex shrink-0 items-center gap-1.5 px-2 py-2 text-sm text-zinc-300 hover:text-white">
+              <Code2 className="h-4 w-4" aria-hidden="true" /> Riftn Git
+            </button>
         </div>
         </div>
       </div>
@@ -1552,6 +1565,7 @@ export default function FeaturesPage() {
       <div hidden={activeTab !== 'requests' || showNotFeasible}>
         <PromptComposer initialCategory={initialCategory} focusRequest={composerFocus} onPosted={() => { setPerson(null); setCategory('all'); setSearchInput(''); setSort('newest'); }} />
         {!isFiltering && <TopBuildersCard compact />}
+        {!isFiltering && <BuildActivity preview />}
         {privateRequests.length > 0 && (
           <section data-private-requests aria-label={t('features.private.sectionTitle', 'Private')} className="mb-3 space-y-3">
             <h2 className="flex items-center gap-2 px-1 text-sm font-semibold text-white">

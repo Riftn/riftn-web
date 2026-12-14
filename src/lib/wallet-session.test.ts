@@ -128,13 +128,17 @@ describe('wallet session fetch', () => {
   it('reports a timeout when the mint is slower than the first-request wait', async () => {
     vi.useFakeTimers();
     try {
-      mocks.invoke.mockReturnValue(new Promise(() => { /* never settles */ }));
+      mocks.invoke.mockReturnValueOnce(new Promise(() => { /* never settles */ }));
       await setup();
       const sent = window.fetch(REST, { headers: { 'x-wallet-address': WALLET } });
-      await vi.advanceTimersByTimeAsync(12000);
+      await vi.advanceTimersByTimeAsync(8000);
       await sent;
       expect(mocks.base).not.toHaveBeenCalled();
       expect(mocks.warn).toHaveBeenCalledWith('Unsigned wallet request (timeout)', expect.objectContaining({ reason: 'timeout' }));
+      await vi.advanceTimersByTimeAsync(3000);
+      await window.fetch(REST, { headers: { 'x-wallet-address': WALLET } });
+      expect(mocks.base).toHaveBeenCalledTimes(1);
+      expect(sentHeaders().get('x-wallet-session')).toBeTruthy();
     } finally {
       vi.useRealTimers();
     }

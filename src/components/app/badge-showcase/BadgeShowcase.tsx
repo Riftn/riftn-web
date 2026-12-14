@@ -5,7 +5,7 @@
  * details column for a staking tier: what it costs, a token slider that
  * answers "what does this much buy", and what the tier grants.
  *
- * Loaded on demand by BadgeShowcaseHost; three.js lives in this chunk only.
+ * Loaded independently of the 3D renderer.
  */
 import { useBadgeTierLabel } from '@/i18n/badge-tier-label';
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -48,7 +48,7 @@ import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
 import { ShowcaseShell, type ShowcaseApi, type ShowcaseEntry, type ShowcaseIntro } from './ShowcaseShell';
 import { BENTO, BENTO_IDLE, BENTO_LIT, tiltAt } from './showcase-ui';
 import type { StickerFinish } from './sticker-stage';
-import { warmMetalBadge } from './metal-warmup';
+
 
 interface BadgeShowcaseProps {
   /** Tier that was clicked; the showcase opens on it. */
@@ -76,7 +76,9 @@ const artFor = (tier: string) =>
 
 export function warmHolderBadge(tier: string, replace = true) {
   const name = canonicalTierName(tier);
-  if (name) warmMetalBadge({ src: artFor(name), label: name, finish: 'glitter', tilt: 0 }, replace);
+  if (name) void import('./renderers').then(({ warmMetalBadge }) => {
+    warmMetalBadge({ src: artFor(name), label: name, finish: 'glitter', tilt: 0 }, replace);
+  }).catch(() => {});
 }
 
 /** Finishes get fancier up the ladder. */

@@ -420,7 +420,6 @@ export async function getContacts(
     params: { page, limit },
     requiresAuth: true,
   });
-  console.log('[DM API] getContacts raw response:', response);
 
   let items: unknown[] = [];
   const r = response as Record<string, unknown>;

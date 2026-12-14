@@ -43,7 +43,7 @@ export function PageLinkEmbed({ pagePath, path, fallback = null }: PageLinkEmbed
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-white truncate">{label}</p>
-        <p className="text-xs text-zinc-500 truncate">riftn.com{path}</p>
+        <p className="text-xs text-zinc-500 truncate">{pagePath === '/build/git' ? 'git.riftn.com/build' : `riftn.com${path}`}</p>
       </div>
       <ChevronRight className="w-4 h-4 text-zinc-500 flex-shrink-0" />
     </button>
