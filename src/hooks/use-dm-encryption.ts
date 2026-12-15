@@ -49,7 +49,7 @@ export function useDmEncryption(enabled = true) {
     if (!enabled || !isAuthenticated || !walletAddress || inFlight.current) return;
     inFlight.current = true;
     try {
-      if (loadIdentity(walletAddress)) {
+      if (loadIdentity(walletAddress) && !mayPrompt) {
         setNeedsWalletConnection(false);
         setStatus('ready');
         // Best effort: make sure peers see the key this device can open.
@@ -67,6 +67,7 @@ export function useDmEncryption(enabled = true) {
       setNeedsWalletConnection(false);
       await setupIdentity(walletAddress, (message) =>
         signEncryptionMessage(message, walletAddress, connectionSource),
+        mayPrompt,
       );
       setNeedsWalletConnection(false);
       setStatus('ready');

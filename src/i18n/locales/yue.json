@@ -7180,6 +7180,7 @@
     "youGet": "你得到",
     "holderGets": "持有人得到",
     "offerNote": "你的{{symbol}}會留在你的錢包，直到持有人接受。隨時可以取消。",
+    "dhbPausedNote": "以舊 DHB 定價，DHB 而家轉唔到帳，所以冇人買得到。請取消再用 {{coin}} 重新放售。",
     "listNote": "NFT會留在你的錢包，直到賣出。第一次，你的錢包會要求讓市場移動這個系列。",
     "notOpen": "市場尚未開放。",
     "list": "上架",

@@ -7167,6 +7167,7 @@
     "youGet": "You get",
     "holderGets": "Holder gets",
     "offerNote": "Akwalaccen {{symbol}} ya kasance a cibiyar kuɗi har sai an amince da ita. Kada a yi amfani da ita.",
+    "dhbPausedNote": "An saka farashi da tsohon DHB, wanda ba za a iya aikawa yanzu ba, don haka babu wanda zai iya saya. Soke kuma ka sake jerawa da {{coin}}.",
     "listNote": "Kada NFT ya kasa, yana kewaye a cibiyar ku a gaba da ya kasa. Wannan ya farko, cibiyar ku ta yi shawarar ku amince da ku a kewaye wannan manyan kasa.",
     "notOpen": "Karkashin kasuwa ba ake buka ba.",
     "list": "Sauraro",

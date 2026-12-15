@@ -25,10 +25,10 @@ it('opens only the chosen run and selects the individual original message', () =
   const rows = [locked('one', 'First sender'), locked('two', 'Second sender')];
   const other = [locked('three', 'Third sender'), locked('four', 'Fourth sender')];
   const { container } = render(<>
-    <DmUndecryptableMessages messages={rows} onDelete={onDelete} />
-    <DmUndecryptableMessages messages={other} onDelete={onDelete} />
+    <DmUndecryptableMessages messages={rows} onDelete={onDelete} onDecrypt={vi.fn()} busy={false} />
+    <DmUndecryptableMessages messages={other} onDelete={onDelete} onDecrypt={vi.fn()} busy={false} />
   </>);
-  const [first, second] = screen.getAllByRole('button');
+  const [first, second] = screen.getAllByRole('button', { expanded: false });
   fireEvent.click(first);
   expect(first.getAttribute('aria-expanded')).toBe('true');
   expect(second.getAttribute('aria-expanded')).toBe('false');
@@ -46,7 +46,29 @@ it('opens only the chosen run and selects the individual original message', () =
 it('lets a singleton choose its existing delete action immediately', () => {
   const row = locked('only', 'Peer');
   const onDelete = vi.fn();
-  render(<DmUndecryptableMessages messages={[row]} onDelete={onDelete} />);
+  render(<DmUndecryptableMessages messages={[row]} onDelete={onDelete} onDecrypt={vi.fn()} busy={false} />);
   fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
   expect(onDelete).toHaveBeenCalledWith(row);
+});
+
+it('requests decryption only on tap and prevents another request while signing', () => {
+  const props = { messages: [locked('only', 'Peer')], onDelete: vi.fn(), onDecrypt: vi.fn() };
+  const view = render(<DmUndecryptableMessages {...props} busy={false} />);
+  const button = screen.getByRole('button', { name: 'messages.decryptMessage' });
+  expect(props.onDecrypt).not.toHaveBeenCalled();
+  fireEvent.click(button);
+  view.rerender(<DmUndecryptableMessages {...props} busy />);
+  fireEvent.click(button);
+  expect(props.onDecrypt).toHaveBeenCalledOnce();
+  expect(props.onDelete).not.toHaveBeenCalled();
+});
+
+it('waits for embedded wallet confirmation before requesting a signature', () => {
+  const onDecrypt = vi.fn();
+  render(<DmUndecryptableMessages messages={[locked('one', 'Peer')]} onDelete={vi.fn()} onDecrypt={onDecrypt} busy={false} confirmSignature />);
+  fireEvent.click(screen.getByRole('button', { name: 'messages.decryptMessage' }));
+  expect(screen.getByRole('alertdialog').textContent).toContain('messages.confirmDecryption');
+  expect(onDecrypt).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'common.confirm' }));
+  expect(onDecrypt).toHaveBeenCalledOnce();
 });

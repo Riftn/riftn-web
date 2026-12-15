@@ -158,11 +158,7 @@ interface ChatInputProps {
    * lib/conversation-identity). Omit it and the composer behaves as before.
    */
   draftKey?: string | null;
-  /**
-   * Show the document picker (PDF, Office files, archives…). Documents are a
-   * DM-only feature on the backend, so a room that cannot post them should
-   * pass false rather than offer a file that will be refused on send.
-   */
+  allowTimer?: boolean;
   allowDocuments?: boolean;
   voiceMaxDuration?: number;
   /** Offer "Lock photo" (pay to unlock) on a picked photo or video. 1:1 DMs only. */
@@ -171,7 +167,7 @@ interface ChatInputProps {
   videoNotes?: boolean;
 }
 
-export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false, onTipClick, onScheduleClick, scheduledCount = 0, onPollClick, onNoteClick, sendDisabled, sendDisabledReason, isSendingFee, feeAmount, confirmBeforeSend, canSend, replyTo, onCancelReply, incomingFile, initialText, incomingLink, onIncomingLinkApplied, thread, peerName, draftKey, allowDocuments = true, voiceMaxDuration = 59, allowLock = false, videoNotes = false, autoFocus = false, phoneB = false, voiceAsPrimaryAction = phoneB }: ChatInputProps) {
+export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false, onTipClick, onScheduleClick, scheduledCount = 0, onPollClick, onNoteClick, sendDisabled, sendDisabledReason, isSendingFee, feeAmount, confirmBeforeSend, canSend, replyTo, onCancelReply, incomingFile, initialText, incomingLink, onIncomingLinkApplied, thread, peerName, draftKey, allowDocuments = true, allowTimer = allowDocuments, voiceMaxDuration = 59, allowLock = false, videoNotes = false, autoFocus = false, phoneB = false, voiceAsPrimaryAction = phoneB }: ChatInputProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const [message, setMessage] = useDraft(draftKey, initialText ?? '');
@@ -414,7 +410,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
           type: 'media',
           ...(photoBatch ? { photoBatch } : { mediaFile: it.file }),
           ...(it.kind === 'video' ? { mediaOptions: cleanVideoOptions(it.options, it.duration) } : {}),
-          ...(it.destruct && allowDocuments ? { destruct: withReplay(it.destruct, it.destructReplay) } : {}),
+          ...(it.destruct && allowTimer ? { destruct: withReplay(it.destruct, it.destructReplay) } : {}),
           ...(allowLock && it.lockPrice ? { lockPrice: it.lockPrice } : {}),
         });
         if (!sent) {
@@ -942,7 +938,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
             open={studioOpen}
             onConfirm={() => { setStudioOpen(false); requestAnimationFrame(() => textareaRef.current?.focus()); }}
             allowLock={allowLock}
-            allowTimer={allowDocuments}
+            allowTimer={allowTimer}
             onDropFiles={attachFiles}
             onEditPhoto={(i) => { setStudioOpen(false); setPhotoEditAt(i); }}
           />

@@ -534,7 +534,7 @@ export function RealtimeChatPanel({
       <ChatHoldSheet
         open={!!held}
         onOpenChange={(open) => { if (!open) setHeld(null); }}
-        anchor={held?.el ?? null}
+        preview={{ sender: heldMsg?.display_name || heldMsg?.username || heldMsg?.wallet_address?.slice(0, 8), text: heldMsg?.content }}
         quickReactions={isAuthenticated ? QUICK_CHAT_REACTIONS.slice(0, 6) : null}
         mine={heldMineReactions}
         onReact={(emoji) => { if (heldMsg) handleReact(heldMsg.id, emoji); }}

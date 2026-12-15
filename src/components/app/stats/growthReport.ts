@@ -1,17 +1,18 @@
 interface Snapshot {
   fetchedAt: string;
-  totals: { registered: number };
+  totals: { registered: number; total?: number };
   recorded?: { daily: number; monthly: number };
   history: { days: Array<{
     date: string;
     registered: number;
+    total?: number;
     recorded?: { daily: number; monthly: number };
   }> };
 }
 
 const goals = [
   { key: 'activeDaily', label: 'Daily active users', target: 1000, steps: [250, 500, 750], lag: 1 },
-  { key: 'registered', label: 'Registered members', target: 10000, steps: [5000, 7500], lag: 1 },
+  { key: 'registered', label: 'Members', target: 10000, steps: [5000, 7500], lag: 1 },
   { key: 'activeMonthly', label: 'Monthly active users', target: 1000, steps: [500, 750], lag: 30 },
 ] as const;
 
@@ -25,10 +26,11 @@ export function growthReport(data: Snapshot) {
   const week = Array.from({ length: 7 }, (_, i) => history.get(date(i + 1))?.recorded?.daily);
   const average = week.every(valid) ? week.reduce((sum, n) => sum + n, 0) / 7 : null;
   return goals.map(({ key, label, target, steps, lag }) => {
-    const current = key === 'registered' ? data.totals.registered :
+    // Members = the same total the Members card and chart show.
+    const current = key === 'registered' ? (data.totals.total ?? data.totals.registered) :
       key === 'activeDaily' ? data.recorded?.daily : data.recorded?.monthly;
     function read(row?: Snapshot['history']['days'][number]) {
-      return key === 'registered' ? row?.registered :
+      return key === 'registered' ? (row?.total ?? row?.registered) :
         key === 'activeDaily' ? row?.recorded?.daily : row?.recorded?.monthly;
     }
     const series = Array.from({ length: 31 }, (_, i) => {
@@ -49,7 +51,7 @@ export function growthReport(data: Snapshot) {
       first: first?.date,
       average: key === 'activeDaily' ? average : null,
       through: date(1),
-      period: key === 'registered' ? 'Current accounts excluding the legacy baseline' :
+      period: key === 'registered' ? 'All members' :
         key === 'activeDaily' ? 'Today so far (UTC)' : 'Last 30 days including today',
     };
   });

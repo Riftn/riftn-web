@@ -49,7 +49,7 @@ import { useLiveAudience } from '@/hooks/use-live-audience';
 import { LiveAudienceSheet, audienceAvatar, audienceName } from './LiveAudienceSheet';
 import { profilePath } from '@/lib/profile-path';
 import { formatReplayTime } from '@/lib/live-replay';
-import { LivePlayPause, LiveTag, LiveTimelineLine, useTimeshiftSnap, type LiveTimeshift } from './LiveTimeline';
+import { LiveTag, LiveTimelineLine, useTimeshiftSnap, type LiveTimeshift } from './LiveTimeline';
 
 const compact = (n: number) => {
   try {
@@ -398,16 +398,7 @@ export function ImmersiveLiveChrome({
         {/* Live and how long, in one tag: red is the only hue on the frame. */}
         {isLive && !isEnded ? (
           <span className={PILL}>
-            {/* Pause and back-to-live sit on the tag itself: red at the
-                live edge, white with how far back once behind. */}
-            {timeshift && timeshiftSnap ? (
-              <>
-                <LivePlayPause snap={timeshiftSnap} onToggle={timeshift.togglePlay} className="-ml-0.5 h-7 w-6 [filter:drop-shadow(0_1px_2px_rgb(0_0_0/0.7))]" />
-                <LiveTag snap={timeshiftSnap} onGoLive={timeshift.goLive} />
-              </>
-            ) : (
-              <LiveTag snap={null} />
-            )}
+            <LiveTag snap={timeshiftSnap} onGoLive={timeshift?.goLive} />
             {running && startedMs != null ? (
               <LiveElapsed startedMs={startedMs} />
             ) : null}

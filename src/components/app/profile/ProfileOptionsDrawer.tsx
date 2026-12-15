@@ -27,7 +27,10 @@ import { viewerShareUrl } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
 import { profileFeedUrl } from '@/lib/profile-feed-url';
 
+import type { ProfileAsk } from './useProfileChat';
+
 interface ProfileOptionsDrawerProps {
+  onAsk: (ask: ProfileAsk) => void;
   profile: ProfileData;
   isViewingOwnProfile: boolean | undefined;
   isFollowing: boolean;
@@ -53,6 +56,7 @@ export function ProfileOptionsContent({
   isBlocked = false,
   isBlockLoading = false,
   handleBlock,
+  onAsk,
   onPostBackground,
 }: ProfileOptionsDrawerProps) {
   const { t: _copy } = _useCopy();
@@ -106,6 +110,7 @@ export function ProfileOptionsContent({
   if (askingAi && !isViewingOwnProfile) {
     return (
       <ProfileAskAiRows
+        onAsk={onAsk}
         profile={profile}
         isFollowing={isFollowing}
         onBack={() => setAskingAi(false)}
