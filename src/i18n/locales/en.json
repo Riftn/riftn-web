@@ -26000,5 +26000,45 @@
     "unmuted": "Unmuted {{name}}",
     "failed": "Couldn’t unmute. Try again.",
     "alertsLink": "Muted notifications are under Notifications."
+  },
+  "cryptoTopup": {
+    "title": "Buy Tokens with crypto",
+    "subtitle": "Pay with any coin. Tokens go straight to your Riftn balance.",
+    "delivered": "Your Tokens have been added to your Riftn balance.",
+    "seoDescription": "Buy Riftn Tokens with ETH, USDC, BTC, SOL and more. Tokens land in your Riftn balance within a few minutes."
+  },
+  "statsGrowth": {
+    "title": "Together We Grow",
+    "mission": "One Community. One Mission.",
+    "ariaLabel": "Community milestones",
+    "invite": "Invite friends & creators",
+    "inviteText": "Join the RIFTN community",
+    "roadTo": "Road to {{target}} · {{label}}",
+    "unavailable": "Unavailable",
+    "remaining": "{{remaining}} remaining · Next {{next}}",
+    "targetMet": "Target met in current snapshot",
+    "history": "31 days through {{date}} UTC",
+    "registeredNote": "Cumulative registrations in account history.",
+    "lastVs": "Last snapshot vs {{days}}d earlier · {{delta}}",
+    "average": "7 daily snapshots · {{average}} daily average",
+    "first": "First snapshot at target · {{date}}",
+    "share": "Share progress",
+    "copied": "Copied to clipboard",
+    "meetNew": "Meet new members",
+    "discover": "Discover creators",
+    "source": "Data source",
+    "csv": "History CSV",
+    "json": "Community JSON",
+    "footer": "Community snapshot · {{time}} · Refreshes every minute. Today is partial. Active goals count logged users only. Historical snapshots can precede midnight. CSV activity columns include external estimates.",
+    "goals": {
+      "activeDaily": "Daily active users",
+      "registered": "Registered members",
+      "activeMonthly": "Monthly active users"
+    },
+    "periods": {
+      "activeDaily": "Today so far (UTC)",
+      "registered": "Current accounts excluding the legacy baseline",
+      "activeMonthly": "Last 30 days including today"
+    }
   }
 }

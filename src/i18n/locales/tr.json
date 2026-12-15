@@ -26041,5 +26041,45 @@
     "unmuted": "{{name}} sessizden çıkarıldı",
     "failed": "Ses açılamadı. Tekrar dene.",
     "alertsLink": "Sessize alınan bildirimler Bildirimler bölümünde."
+  },
+  "cryptoTopup": {
+    "title": "Kriptoyla Token satın al",
+    "subtitle": "Herhangi bir coinle öde. Tokenler doğrudan Riftn bakiyene eklenir.",
+    "delivered": "Tokenlerin Riftn bakiyene eklendi.",
+    "seoDescription": "ETH, USDC, BTC, SOL ve daha fazlasıyla Riftn Token satın al. Tokenler dakikalar içinde Riftn bakiyene geçer."
+  },
+  "statsGrowth": {
+    "title": "Birlikte büyüyoruz",
+    "mission": "Tek topluluk. Tek amaç.",
+    "ariaLabel": "Topluluk hedefleri",
+    "invite": "Arkadaşlarını ve içerik üreticilerini davet et",
+    "inviteText": "RIFTN topluluğuna katıl",
+    "roadTo": "{{target}} hedefine doğru · {{label}}",
+    "unavailable": "Mevcut değil",
+    "remaining": "{{remaining}} kaldı · Sonraki {{next}}",
+    "targetMet": "Güncel anlık görüntüde hedefe ulaşıldı",
+    "history": "{{date}} UTC'ye kadar 31 gün",
+    "registeredNote": "Hesap geçmişindeki toplam kayıtlar.",
+    "lastVs": "Son anlık görüntü, {{days}} gün öncesine göre · {{delta}}",
+    "average": "7 günlük anlık görüntü · günlük ortalama {{average}}",
+    "first": "Hedefe ulaşılan ilk anlık görüntü · {{date}}",
+    "share": "İlerlemeyi paylaş",
+    "copied": "Panoya kopyalandı",
+    "meetNew": "Yeni üyelerle tanış",
+    "discover": "İçerik üreticilerini keşfet",
+    "source": "Veri kaynağı",
+    "csv": "Geçmiş (CSV)",
+    "json": "Topluluk (JSON)",
+    "footer": "Topluluk anlık görüntüsü · {{time}} · Her dakika yenilenir. Bugünün verisi henüz eksik. Aktif hedefler yalnızca giriş yapmış kullanıcıları sayar. Geçmiş anlık görüntüler gece yarısından önce alınmış olabilir. CSV etkinlik sütunları dış tahminler içerir.",
+    "goals": {
+      "activeDaily": "Günlük aktif kullanıcı",
+      "registered": "Kayıtlı üye",
+      "activeMonthly": "Aylık aktif kullanıcı"
+    },
+    "periods": {
+      "activeDaily": "Bugün şu ana kadar (UTC)",
+      "registered": "Eski temel sayı hariç mevcut hesaplar",
+      "activeMonthly": "Bugün dahil son 30 gün"
+    }
   }
 }

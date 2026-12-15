@@ -26277,5 +26277,45 @@
     "unmuted": "{{name}} niet meer gedempt",
     "failed": "Dempen opheffen lukte niet. Probeer opnieuw.",
     "alertsLink": "Gedempte meldingen staan onder Meldingen."
+  },
+  "cryptoTopup": {
+    "title": "Koop Tokens met crypto",
+    "subtitle": "Betaal met elke munt. Tokens gaan direct naar je Riftn-saldo.",
+    "delivered": "Je Tokens zijn toegevoegd aan je Riftn-saldo.",
+    "seoDescription": "Koop Riftn Tokens met ETH, USDC, BTC, SOL en meer. Tokens staan binnen enkele minuten op je Riftn-saldo."
+  },
+  "statsGrowth": {
+    "title": "Samen groeien we",
+    "mission": "Eén community. Eén missie.",
+    "ariaLabel": "Community-mijlpalen",
+    "invite": "Nodig vrienden en makers uit",
+    "inviteText": "Word lid van de RIFTN-community",
+    "roadTo": "Op weg naar {{target}} · {{label}}",
+    "unavailable": "Niet beschikbaar",
+    "remaining": "Nog {{remaining}} · Volgende {{next}}",
+    "targetMet": "Doel gehaald in de huidige momentopname",
+    "history": "31 dagen tot en met {{date}} UTC",
+    "registeredNote": "Totaal aantal registraties in de accountgeschiedenis.",
+    "lastVs": "Laatste momentopname vs {{days}} d eerder · {{delta}}",
+    "average": "7 dagelijkse momentopnamen · gemiddeld {{average}} per dag",
+    "first": "Eerste momentopname op doel · {{date}}",
+    "share": "Voortgang delen",
+    "copied": "Gekopieerd naar klembord",
+    "meetNew": "Ontmoet nieuwe leden",
+    "discover": "Ontdek makers",
+    "source": "Gegevensbron",
+    "csv": "Geschiedenis (CSV)",
+    "json": "Community (JSON)",
+    "footer": "Community-momentopname · {{time}} · Wordt elke minuut vernieuwd. Vandaag is nog niet compleet. Actieve doelen tellen alleen ingelogde gebruikers. Oudere momentopnamen kunnen vóór middernacht zijn gemaakt. CSV-activiteitskolommen bevatten externe schattingen.",
+    "goals": {
+      "activeDaily": "Dagelijks actieve gebruikers",
+      "registered": "Geregistreerde leden",
+      "activeMonthly": "Maandelijks actieve gebruikers"
+    },
+    "periods": {
+      "activeDaily": "Vandaag tot nu toe (UTC)",
+      "registered": "Huidige accounts zonder de oude basislijn",
+      "activeMonthly": "Laatste 30 dagen inclusief vandaag"
+    }
   }
 }

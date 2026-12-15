@@ -13,6 +13,8 @@ export interface AppTokensConfig {
   staking?: boolean;
   /** Token packs on sale by bank payment on the web. */
   bankTopup?: boolean;
+  /** Tokens on sale for crypto on the web. */
+  cryptoTopup?: boolean;
 }
 
 export interface AppTokenPerson {

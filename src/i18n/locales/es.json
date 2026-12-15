@@ -26029,5 +26029,45 @@
     "unmuted": "{{name}} ya no está silenciado",
     "failed": "No se pudo quitar el silencio. Inténtalo de nuevo.",
     "alertsLink": "Las notificaciones silenciadas están en Notificaciones."
+  },
+  "cryptoTopup": {
+    "title": "Compra Tokens con cripto",
+    "subtitle": "Paga con cualquier moneda. Los Tokens van directamente a tu saldo de Riftn.",
+    "delivered": "Tus Tokens se han añadido a tu saldo de Riftn.",
+    "seoDescription": "Compra Tokens de Riftn con ETH, USDC, BTC, SOL y más. Los Tokens llegan a tu saldo de Riftn en minutos."
+  },
+  "statsGrowth": {
+    "title": "Crecemos juntos",
+    "mission": "Una comunidad. Una misión.",
+    "ariaLabel": "Hitos de la comunidad",
+    "invite": "Invita a amigos y creadores",
+    "inviteText": "Únete a la comunidad de RIFTN",
+    "roadTo": "Camino a {{target}} · {{label}}",
+    "unavailable": "No disponible",
+    "remaining": "Faltan {{remaining}} · Siguiente {{next}}",
+    "targetMet": "Meta alcanzada en la instantánea actual",
+    "history": "31 días hasta el {{date}} UTC",
+    "registeredNote": "Registros acumulados en el historial de cuentas.",
+    "lastVs": "Última instantánea frente a {{days}} d antes · {{delta}}",
+    "average": "7 instantáneas diarias · media diaria de {{average}}",
+    "first": "Primera instantánea en la meta · {{date}}",
+    "share": "Compartir progreso",
+    "copied": "Copiado al portapapeles",
+    "meetNew": "Conoce a los nuevos miembros",
+    "discover": "Descubre creadores",
+    "source": "Fuente de datos",
+    "csv": "Historial (CSV)",
+    "json": "Comunidad (JSON)",
+    "footer": "Instantánea de la comunidad · {{time}} · Se actualiza cada minuto. El día de hoy está incompleto. Las metas de actividad solo cuentan usuarios con sesión iniciada. Las instantáneas históricas pueden ser anteriores a la medianoche. Las columnas de actividad del CSV incluyen estimaciones externas.",
+    "goals": {
+      "activeDaily": "Usuarios activos diarios",
+      "registered": "Miembros registrados",
+      "activeMonthly": "Usuarios activos mensuales"
+    },
+    "periods": {
+      "activeDaily": "Hoy hasta ahora (UTC)",
+      "registered": "Cuentas actuales sin la base heredada",
+      "activeMonthly": "Últimos 30 días, hoy incluido"
+    }
   }
 }
