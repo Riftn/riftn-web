@@ -48,6 +48,7 @@ import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
 import { SEOHead } from '@/components/SEOHead';
 import { format } from 'date-fns';
 import { invalidateSelfBadgeBalance } from '@/hooks/use-self-badge-balance';
+import { PeerEstimate } from '@/components/app/wallet/PeerEstimate';
 import { NearIntentBuy } from '@/components/app/NearIntentBuy';
 import { isBuyRoute } from '@/lib/buy-route';
 import { DHB_SALES_PAUSED } from '@/lib/dhb-sales';
@@ -111,7 +112,7 @@ function BuyTokensWithCrypto() {
           <h1 className="text-xl font-bold">{t('tokenPacks.title', { defaultValue: 'Buy Tokens' })}</h1>
         </header>
         {isAuthenticated
-          ? <CryptoTokenBuy />
+          ? <><CryptoTokenBuy /><PeerEstimate /></>
           : <AuthGate description={t('cryptoTopup.subtitle')} />}
       </PageBody>
     </div>
@@ -873,6 +874,8 @@ function BuyCoinsCheckout() {
             );
           })()}
         </div>
+
+        <PeerEstimate />
 
         {/* Disclaimer */}
         <p className="text-xs text-zinc-500 text-center px-4">

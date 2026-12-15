@@ -55,7 +55,7 @@ Riftn subscriptions are minted on-chain and are tradable, and the original creat
 
 Retention is the whole game on long-form and the thing YouTube rewards most opaquely. Riftn lets you attach watch-to-earn bounties that pay viewers in crypto for genuinely watching, which buys real attention rather than the impressions that inflate a view count without moving anything. Start with [what watch-to-earn is](/guides/what-is-watch-to-earn) if the model is new.
 
-Earnings settle in DHB, primarily on Base, an Ethereum Layer 2, with contracts on BNB Chain and Polygon. It trades on decentralised exchanges and on Coinbase and is listed on CoinGecko and CoinMarketCap, so what you earn is liquid rather than stuck inside one company's ledger.
+Before moving paid work, check how your account can receive and use earnings. Legacy DHB and in-app RIFT credits are separate assets.
 
 ### Live, without the middleman
 
