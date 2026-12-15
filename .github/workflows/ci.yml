@@ -285,8 +285,12 @@ jobs:
           path: badge-runtime/index.html
           retention-days: 7
 
-  tests:
-    name: Tests
+  vitest:
+    name: Vitest ${{ matrix.part }}/4
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -305,16 +309,34 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # vitest has been a devDependency for months with nothing running it and
-      # no `test` script to run — so 67 test files, including the ones covering
-      # auth, engagement counts and profile switching, had never executed in
-      # CI. A suite nobody runs is worse than no suite: it reads as coverage.
+      - name: Run test shard
+        run: pnpm test --maxWorkers=3 --shard=${{ matrix.part }}/4
+
+  worker-tests:
+    name: Worker and script tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+
+      # Use the same frozen dependency graph as typecheck and production.
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
       - name: Run tests
         run: |
           node --test scripts/security-dependencies.test.cjs
           node --test scripts/class-attr-selectors.test.mjs
           node --test scripts/theme-gated-rules.test.mjs scripts/wide-utilities.test.mjs
-          pnpm test
 
       - name: Render text post share cards
         run: |
@@ -340,6 +362,17 @@ jobs:
         run: |
           node scripts/trenchstar-wallets.test.mjs
           node scripts/trenchstar-navigation.test.mjs
+
+  tests:
+    name: Tests
+    needs: [vitest, worker-tests]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all test jobs
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"
 
   editor-screen-browser:
     name: Browser screen recording output
