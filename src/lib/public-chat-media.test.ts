@@ -4,14 +4,12 @@ import { validatePublicChatMedia, PUBLIC_CHAT_IMAGE_MAX_SIZE } from './public-ch
 const file = (name: string, type: string, size = 1024) => ({ name, type, size });
 
 describe('validatePublicChatMedia', () => {
-  it('refuses a PDF with a message pointing at direct messages', () => {
-    const r = validatePublicChatMedia(file('report.pdf', 'application/pdf'));
-    expect(r.ok).toBe(false);
-    expect(r.error).toMatch(/direct messages/i);
-  });
-
-  it('refuses other documents and files with no type', () => {
-    expect(validatePublicChatMedia(file('a.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')).ok).toBe(false);
+  it('accepts documents and recordings within the upload limits', () => {
+    for (const [name, type] of [['a.pdf', 'application/pdf'], ['a.docx', ''], ['a.mp3', 'audio/mpeg'], ['a.mov', 'video/quicktime']]) {
+      expect(validatePublicChatMedia(file(name, type)).ok).toBe(true);
+    }
+    expect(validatePublicChatMedia(file('a.mp4', 'video/mp4', 25 * 1024 * 1024 + 1)).ok).toBe(false);
+    expect(validatePublicChatMedia(file('a.pdf', 'application/pdf', PUBLIC_CHAT_IMAGE_MAX_SIZE + 1)).ok).toBe(false);
     expect(validatePublicChatMedia(file('a.bin', '')).ok).toBe(false);
   });
 

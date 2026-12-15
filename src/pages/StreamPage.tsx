@@ -44,7 +44,7 @@ const CTA_SECONDARY =
  * attributed by the time this page paints.
  */
 export default function StreamPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { isAuthenticated, openLoginModal } = useAuth();
   const navigate = useNavigate();
 
@@ -96,6 +96,14 @@ export default function StreamPage() {
           {t("streamPage.heading")}
         </h1>
         <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/70 sm:text-lg">{t("streamPage.intro")}</p>
+        {i18n.resolvedLanguage?.startsWith("en") && (
+          <div className="mt-4 max-w-2xl text-left text-sm leading-relaxed text-white/80">
+            <ol className="list-decimal pl-5">
+              {STREAM_PAGE.setup.map((step) => <li key={step}>{step}</li>)}
+            </ol>
+            <Link className="underline underline-offset-4" to="/guides/how-to-stream-on-riftn">{STREAM_PAGE.setupLabel}</Link>
+          </div>
+        )}
 
         <div className="mt-8 grid gap-3 sm:grid-cols-3">
           <button

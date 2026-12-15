@@ -15,6 +15,7 @@ import { KitButton } from '@/components/app/page-kit/PageKit';
 import {
   ensureNftApproval,
   ensureTokenAllowance,
+  ensureWrapped,
   fetchTerms,
   fillOrder,
   postOrder,
@@ -151,6 +152,7 @@ export function AuctionBox({ target, me, isAuthenticated, held, standard, dhb, o
         const terms = await fetchTerms({ chainId: auction.chainId, contract: auction.contract, tokenId: auction.tokenId, price: priceWei.toString(), currency: auction.currency });
         if (!terms.feeRecipient) throw new Error(t('collect.marketOff', { defaultValue: 'The market is not open on this chain yet.' }));
         const buyer = await walletAddress();
+        if (auction.currency === dhb?.address) await ensureWrapped(auction.currency, buyer, priceWei, auction.chainId);
         await ensureTokenAllowance(auction.currency, buyer, priceWei, auction.chainId);
         // A bid stays valid a few days past the end, so the seller has time to accept it.
         const days = Math.max(1, Math.ceil((Date.parse(auction.endsAt) - Date.now()) / 86_400_000) + 3);

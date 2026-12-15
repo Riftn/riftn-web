@@ -152,6 +152,7 @@ import { CC_LICENSE_NAMES, type CcLicense, type PostLicense } from '@/lib/post-l
 import { useQueryClient } from '@tanstack/react-query';
 import { AppTokensRow, AppTokenSendDialog } from '@/components/app/wallet/AppTokens';
 import { BankTopupDialog } from '@/components/app/wallet/BankTopup';
+import { CryptoTokenBuyDialog } from '@/components/app/wallet/CryptoTokenBuy';
 import { APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
 import { AudioVisualizer } from '@/components/app/audio/AudioVisualizer';
 import { PollCard } from '@/components/app/cards/PollCard';
@@ -1878,6 +1879,11 @@ function AppTokensGallery() {
   const queryClient = useQueryClient();
   const [sendOpen, setSendOpen] = useState(false);
   const [bankOpen, setBankOpen] = useState(false);
+  const [cryptoOpen, setCryptoOpen] = useState(false);
+  useState(() => queryClient.setQueryData(['app-tokens-config'], {
+    ...(queryClient.getQueryData(['app-tokens-config']) as object | undefined),
+    enabled: true, symbol: 'RIFT', deposits: false, bankTopup: true, cryptoTopup: true,
+  }));
   useState(() => queryClient.setQueryData(['bank-topup-packs'], {
     enabled: true,
     packs: [5000, 10000, 25000, 50000, 100000].map(tokens => ({ tokens, amountMinor: tokens * 0.08, currency: 'GBP' })),
@@ -1899,6 +1905,8 @@ function AppTokensGallery() {
       <AppTokenSendDialog open={sendOpen} onOpenChange={setSendOpen} />
       <Button variant="glass" className="mt-2 ml-2" data-bank-topup-open onClick={() => setBankOpen(true)}>Add tokens by bank</Button>
       <BankTopupDialog open={bankOpen} onOpenChange={setBankOpen} />
+      <Button variant="glass" className="mt-2 ml-2" data-crypto-topup-open onClick={() => setCryptoOpen(true)}>Buy tokens with crypto</Button>
+      <CryptoTokenBuyDialog open={cryptoOpen} onOpenChange={setCryptoOpen} />
     </section>
   );
 }
@@ -2968,7 +2976,7 @@ function VideoProcessingGallery({ docked }: { docked: PostProcessingPhase | null
 
 const THEMES = [
   'system', 'system-light', 'colourful', 'minimal', 'light', 'glass', 'cosmic', 'hazy', 'swarms',
-  'lavalamp', 'winter', 'war', 'osaka', 'jungle', 'island', 'hacker', 'horror',
+  'scroller', 'lavalamp', 'winter', 'war', 'osaka', 'jungle', 'island', 'hacker', 'horror',
 ] as const;
 
 const ICONS: ThemeIconKey[] = [

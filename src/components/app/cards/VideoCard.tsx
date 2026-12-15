@@ -120,7 +120,7 @@ import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
 import { VerifyUnlockButton } from './VerifyUnlockButton';
 import { TranslatableText, SharedTranslationProvider, useTranslation, splitTranslatedTitleAndBody } from '../TranslatableText';
 import { DehubLinkEmbeds, useDehubLinks } from '@/components/app/cards/DehubLinkEmbedsLazy';
-import { FeedCaptionExpander, squeezeBlankLines } from './FeedCaptionExpander';
+import { FeedCaptionExpander, isClamped, onFontsSettled, squeezeBlankLines } from './FeedCaptionExpander';
 import { FeedLinkPreviews } from '@/components/app/cards/FeedLinkPreviews';
 import { AssetRefCards, useAssetRefsInText } from '@/components/app/cards/AssetRefCards';
 import { useTranslation as useI18n } from 'react-i18next';
@@ -707,11 +707,11 @@ function ExpandableDescription({ description: rawDescription, isImmersive, clamp
   useEffect(() => {
     if (!isImmersive || !containerRef.current) return;
     const el = containerRef.current;
-    const ro = new ResizeObserver(() => {
-      setNeedsExpansion(el.scrollHeight > el.clientHeight);
-    });
+    const measure = () => setNeedsExpansion(isClamped(el));
+    const ro = new ResizeObserver(measure);
     ro.observe(el);
-    return () => ro.disconnect();
+    const stopFonts = onFontsSettled(measure);
+    return () => { ro.disconnect(); stopFonts(); };
   }, [isImmersive, description]);
 
   // auto={false} throughout: VideoCard translates title+description itself and

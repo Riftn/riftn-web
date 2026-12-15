@@ -27,7 +27,7 @@ import { lockBodyScroll } from '@/lib/body-scroll-lock';
 import { useKeyboardOpen, useVisualViewportBox } from '@/hooks/use-keyboard-open';
 import { useDarkSurface } from '@/contexts/ThemeContext';
 import { AppState } from '@/components/app/AppState';
-import { ButtonLoader } from '@/components/app/DeHubLoader';
+import { LiveBufferRing } from '@/components/app/live/LiveBufferRing';
 import {
   claimMediaSession,
   releaseMediaSession,
@@ -515,6 +515,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   }, [stream.streamId, stream.isLive, streamEnded, liveReactionWeight]);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [error, setError] = useState<PlaybackError | null>(null);
+  const playbackStatusUp = Boolean(isBuffering || error || broadcastPaused);
   const [giftAmount, setGiftAmount] = useSurfaceDraft("components/app/cards/LiveStreamCard.tsx:giftAmount", '', draftIdentity(stream));
   const [giftMessage, setGiftMessage] = useSurfaceDraft("components/app/cards/LiveStreamCard.tsx:giftMessage", '', draftIdentity(stream));
   // USDC/USDT to pay the gift with, sent straight to the creator. The gift is
@@ -553,14 +554,28 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const [chromeHidden, setChromeHidden] = useState(() =>
     immersive && !swipeFeed && routeState?.liveControlsHidden === true,
   );
+  const [transportVisible, setTransportVisible] = useState(false);
+  useEffect(() => {
+    setTransportVisible(false);
+  }, [stream.streamId, stream.id, streamEnded, immersive]);
   // The click that follows the touch which cleared the chrome would land on
   // the restore layer and bring it straight back.
   const chromeToggledAt = useRef(0);
   const setHidden = useCallback((hidden: boolean) => {
     if (Date.now() - chromeToggledAt.current < 400) return;
     chromeToggledAt.current = Date.now();
+    if (hidden) setTransportVisible(false);
     setChromeHidden(hidden);
   }, []);
+  const onPictureClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    if (keyboardOpen || Date.now() - chromeToggledAt.current < 400) return;
+    const box = e.currentTarget.getBoundingClientRect();
+    const center = Math.abs(e.clientX - box.left - box.width / 2) <= box.width / 4
+      && Math.abs(e.clientY - box.top - box.height / 2) <= box.height / 6;
+    if (center) setTransportVisible(shown => !shown);
+    if (chromeHidden || !center) setHidden(!chromeHidden);
+  };
   const swipeStart = useRef<{ id: number; x: number; y: number } | null>(null);
   const onSwipeStart = useCallback((e: React.TouchEvent) => {
     const touch = e.touches.length === 1 ? e.touches[0] : null;
@@ -2186,6 +2201,63 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           </DropdownMenu>
   );
 
+  const playing = streamEnded ? replayPlaying : isPlaying;
+  const jumpPlayback = (direction: -1 | 1) => {
+    if (streamEnded) return jumpReplay(direction);
+    const snap = timeshift.snapshot();
+    if (!snap || !snap.windowSec) return;
+    const behind = snap.behind - direction * SEEK_JUMP_SECONDS;
+    if (behind <= 0) timeshift.goLive();
+    else timeshift.seek(Math.max(0, 1 - behind / snap.windowSec));
+  };
+  const centerControls = (
+    <div
+      data-no-navigate
+      data-replay-transport={streamEnded || undefined}
+      onClick={(e) => e.stopPropagation()}
+      className={cn(
+        'absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 transition-opacity',
+        !immersive && replayPlaying && 'pointer-events-none opacity-0 group-hover/replay:pointer-events-auto group-hover/replay:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100',
+      )}
+    >
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          disabled={streamEnded && !replayClock}
+          onClick={() => jumpPlayback(-1)}
+          aria-label={_copy('copy.ba85bf0351d5', { defaultValue: 'Rewind {{value1}} seconds', value1: SEEK_JUMP_SECONDS })}
+          className="flex size-10 flex-col items-center justify-center rounded-xl border border-white/10 bg-black/40 text-white backdrop-blur-sm disabled:opacity-50"
+        >
+          <Rewind className="size-4" aria-hidden="true" />
+          <span aria-hidden="true" className="text-[10px] font-semibold">{SEEK_JUMP_SECONDS}s</span>
+        </button>
+        <button
+          type="button"
+          onClick={streamEnded ? toggleReplay : timeshift.togglePlay}
+          aria-label={playing ? t('audioPost.pause', 'Pause') : t('audioPost.play', 'Play')}
+          className="flex size-16 items-center justify-center rounded-xl border border-white/10 bg-black/40 text-white backdrop-blur-sm"
+        >
+          {playing ? <Pause className="size-8 fill-white" aria-hidden="true" /> : <Play className="ml-1 size-8 fill-white" aria-hidden="true" />}
+        </button>
+        <button
+          type="button"
+          disabled={streamEnded && !replayClock}
+          onClick={() => jumpPlayback(1)}
+          aria-label={_copy('copy.e4ee35029d20', { defaultValue: 'Skip forward {{value1}} seconds', value1: SEEK_JUMP_SECONDS })}
+          className="flex size-10 flex-col items-center justify-center rounded-xl border border-white/10 bg-black/40 text-white backdrop-blur-sm disabled:opacity-50"
+        >
+          <FastForward className="size-4" aria-hidden="true" />
+          <span aria-hidden="true" className="text-[10px] font-semibold">{SEEK_JUMP_SECONDS}s</span>
+        </button>
+      </div>
+      {!immersive && replayClock && (
+        <span className="pointer-events-none absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap rounded bg-black/70 px-2 py-0.5 text-xs font-semibold tabular-nums text-white">
+          {formatReplayTime(replayClock.position)} / {formatReplayTime(replayClock.duration)}
+        </span>
+      )}
+    </div>
+  );
+
   const card = (
     <div
       style={keyboardFit}
@@ -2341,58 +2413,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               preload="metadata"
               {...{"webkit-playsinline": ""}}
             />
-            {immersive && replayBuffering && (
-              <div role="status" aria-label={t('common.loading', 'Loading')} className="absolute inset-0 z-10 pointer-events-none flex items-center justify-center">
-                <ButtonLoader size={40} className="!filter-none" />
+            {immersive && (
+              <div role={replayBuffering ? 'status' : undefined} aria-label={replayBuffering ? t('common.loading', 'Loading') : undefined} className="absolute inset-0 z-10 pointer-events-none flex items-center justify-center">
+                <LiveBufferRing show={replayBuffering} />
               </div>
             )}
-            {(!immersive || !chromeHidden) && (
-              <div
-                data-no-navigate
-                data-replay-transport
-                onClick={(e) => e.stopPropagation()}
-                className={cn(
-                  'absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 transition-opacity',
-                  !immersive && replayPlaying && 'pointer-events-none opacity-0 group-hover/replay:pointer-events-auto group-hover/replay:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100',
-                )}
-              >
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    disabled={!replayClock}
-                    onClick={() => jumpReplay(-1)}
-                    aria-label={_copy('copy.ba85bf0351d5', { defaultValue: 'Rewind {{value1}} seconds', value1: SEEK_JUMP_SECONDS })}
-                    className="flex size-10 flex-col items-center justify-center rounded-xl border border-white/10 bg-black/40 text-white backdrop-blur-sm disabled:opacity-50"
-                  >
-                    <Rewind className="size-4" aria-hidden="true" />
-                    <span aria-hidden="true" className="text-[10px] font-semibold">{SEEK_JUMP_SECONDS}s</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={toggleReplay}
-                    aria-label={replayPlaying ? t('audioPost.pause', 'Pause') : t('audioPost.play', 'Play')}
-                    className="flex size-16 items-center justify-center rounded-xl border border-white/10 bg-black/40 text-white backdrop-blur-sm"
-                  >
-                    {replayPlaying ? <Pause className="size-8 fill-white" aria-hidden="true" /> : <Play className="ml-1 size-8 fill-white" aria-hidden="true" />}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={!replayClock}
-                    onClick={() => jumpReplay(1)}
-                    aria-label={_copy('copy.e4ee35029d20', { defaultValue: 'Skip forward {{value1}} seconds', value1: SEEK_JUMP_SECONDS })}
-                    className="flex size-10 flex-col items-center justify-center rounded-xl border border-white/10 bg-black/40 text-white backdrop-blur-sm disabled:opacity-50"
-                  >
-                    <FastForward className="size-4" aria-hidden="true" />
-                    <span aria-hidden="true" className="text-[10px] font-semibold">{SEEK_JUMP_SECONDS}s</span>
-                  </button>
-                </div>
-                {!immersive && replayClock && (
-                  <span className="pointer-events-none absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap rounded bg-black/70 px-2 py-0.5 text-xs font-semibold tabular-nums text-white">
-                    {formatReplayTime(replayClock.position)} / {formatReplayTime(replayClock.duration)}
-                  </span>
-                )}
-              </div>
-            )}
+            {!immersive && centerControls}
 
             {/* PARTIAL when the capture was cut to the creator's daily
                 allowance — presenting the opening stretch as the whole
@@ -2491,14 +2517,13 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             {/* No separate "Unmute" pill: the speaker in the control bar is
                 the one sound control, and it showed muted already. */}
             {/* Playback feedback stays visible even when the controls are hidden. */}
-            {(isBuffering || error || broadcastPaused) && (
-              <div role="status" aria-label={error ? playbackErrorText(error) : t('common.loading', 'Loading')} className="absolute inset-0 z-10 pointer-events-none flex items-center justify-center">
-                <div className="flex flex-col items-center gap-2 text-center px-4">
-                  {!broadcastPaused && !waitingTooLong && error !== 'unavailable' && error !== 'playFailed' && <ButtonLoader size={40} className="!filter-none" />}
-                  {(broadcastPaused || waitingTooLong || error) && <p className="text-white/80 text-sm bg-black/60 rounded px-2 py-1">{broadcastPaused ? _copy("copy.91b75d1b48f9", { defaultValue: "Live paused" }) : waitingTooLong ? _copy("copy.510db6ad26be", { defaultValue: "Waiting for live video" }) : error && playbackErrorText(error)}</p>}
-                </div>
+            {/* Always mounted, so the buffering ring can leave with motion. */}
+            <div role={playbackStatusUp ? 'status' : undefined} aria-label={playbackStatusUp ? (error ? playbackErrorText(error) : t('common.loading', 'Loading')) : undefined} className="absolute inset-0 z-10 pointer-events-none flex items-center justify-center">
+              <div className="flex flex-col items-center gap-2 text-center px-4">
+                <LiveBufferRing show={playbackStatusUp && !broadcastPaused && !waitingTooLong && error !== 'unavailable' && error !== 'playFailed'} />
+                {playbackStatusUp && (broadcastPaused || waitingTooLong || error) && <p className="text-white/80 text-sm bg-black/60 rounded px-2 py-1">{broadcastPaused ? _copy("copy.91b75d1b48f9", { defaultValue: "Live paused" }) : waitingTooLong ? _copy("copy.510db6ad26be", { defaultValue: "Waiting for live video" }) : error && playbackErrorText(error)}</p>}
               </div>
-            )}
+            </div>
             
             {/* While the picture is loading the spinner is the only thing in
                 the middle: the play/pause button stays tappable but never
@@ -2506,23 +2531,20 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 any status is up (connecting, reconnecting, waiting) there is
                 nothing to pause yet, so Pause stays hidden even on hover;
                 Play still shows when playback actually stopped. */}
-            <div className={cn('absolute inset-0 flex items-center justify-center transition-opacity',
+            {!immersive && <div className={cn('absolute inset-0 flex items-center justify-center transition-opacity',
               (isBuffering && !error && !broadcastPaused) || ((isBuffering || error || broadcastPaused) && isPlaying)
                 ? 'opacity-0'
                 : isPlaying ? 'bg-black/30 opacity-0 hover:opacity-100 focus-within:opacity-100' : 'bg-black/30 opacity-100',
-              // Full-bleed: a tap on the picture clears the chrome, so only a
-              // paused live's Play sits above that layer and takes the tap.
-              immersive && 'pointer-events-none z-[16]')}>
+            )}>
               <button
                 onClick={togglePlay}
                 data-no-navigate
-                style={immersive ? { pointerEvents: isPlaying ? 'none' : 'auto' } : undefined}
                 aria-label={isPlaying ? t('audioPost.pause', 'Pause') : t('audioPost.play', 'Play')}
                 className="w-16 h-16 rounded-xl bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] flex items-center justify-center border border-white/10 hover:bg-black/60 transition-colors"
               >
                 {isPlaying ? <Pause className="w-8 h-8 text-white fill-white" /> : <Play className="w-8 h-8 text-white fill-white ml-1" />}
               </button>
-            </div>
+            </div>}
             
             {/* The card's own control bar. Full-bleed replaces all of it:
                 the state moved to a pill, the audience to the header, and
@@ -2637,6 +2659,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             <ShopBoardLazy tokenId={stream.tokenId || stream.id} links={stream.shopLinks} listingCount={stream.shopListingCount} />
           </>
         )}
+        {immersive && transportVisible && !chromeHidden &&
+          (streamEnded ? !!stream.replayUrl : hasPlaybackUrl && !broadcastPaused) && centerControls}
         </GatedMedia>
 
         {/* A tip plays as a card in the lower left with coins flying to the
@@ -2746,7 +2770,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             onTouchStart={swipeFeed ? undefined : onSwipeStart}
             onTouchEnd={swipeFeed ? undefined : onSwipeEnd}
             onTouchCancel={swipeFeed ? undefined : onSwipeCancel}
-            onClick={(e) => { e.stopPropagation(); setHidden(true); }}
+            onClick={onPictureClick}
           />
         )}
         {immersive && chromeHidden && (
@@ -2754,6 +2778,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             onToggleChat={chatSlot && rotation !== 'css' ? () => setClearedChat(open => !open) : undefined}
             chatOpen={clearedChat}
             onRestore={() => setHidden(false)}
+            onPictureClick={onPictureClick}
             onRotate={() => void toggleRotation()}
             onTouchStart={swipeFeed ? undefined : onSwipeStart}
             onTouchEnd={swipeFeed ? undefined : onSwipeEnd}

@@ -7162,6 +7162,7 @@
     "youGet": "Tu distînî",
     "holderGets": "Girtiyê distîne",
     "offerNote": "Ya te {{symbol}} di wallet-a te de dimîne heya ku girtiyê qebûl bike. Her dem betal bike.",
+    "dhbPausedNote": "Bi DHB-ya kevn biha hatiye danîn, ku niha nayê şandin, ji ber vê kes nikare bikire. Betal bike û bi {{coin}} dîsa lîste bike.",
     "listNote": "NFT di wallet-a te de dimîne heya ku tê firotin. Carekî yekem, wallet-a te dipirse ku vê civata bazarê bigerîne.",
     "notOpen": "Bazaar hîn vekî nebûye.",
     "list": "Lîst bike",
