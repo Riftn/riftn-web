@@ -157,11 +157,24 @@ export function unloadIdentity() {
 export async function setupIdentity(
   address: string,
   sign: (message: string) => Promise<string>,
+  recover = false,
 ): Promise<{ publicKey: string }> {
   const addr = norm(address);
   const { encryptionSignMessage } = await import('./crypto');
+  const existing = current;
   const signature = await sign(encryptionSignMessage(addr));
   const keys = deriveIdentityFromSignature(signature);
+  if (current !== existing) throw new Error('DM account changed while signing');
+  if (recover && existing?.address === addr) {
+    // A historical signature must never replace the active sending key.
+    const pub = toBase64(keys.publicKey);
+    if (![existing.keys, ...previousIdentities].some(key => toBase64(key.publicKey) === pub)) {
+      previousIdentities.push(keys);
+    }
+    refreshAttempts.clear();
+    notify();
+    return { publicKey: toBase64(existing.keys.publicKey) };
+  }
   await writeStored(addr, keys);
   current = { address: addr, keys };
   sessionKeys.clear();
