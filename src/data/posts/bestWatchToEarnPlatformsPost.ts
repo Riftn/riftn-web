@@ -3,15 +3,13 @@ import { BlogPost as BlogPostType } from '@/types/blog';
 export const bestWatchToEarnPlatformsPost: BlogPostType = {
   id: 'best-watch-to-earn-platforms-2026',
   slug: 'best-watch-to-earn-platforms-2026',
-  title: 'Best Watch-to-Earn Platforms 2026 (Honest, Tested for Real Payouts)',
-  seoTitle: 'Best Watch-to-Earn Platforms 2026: Real Payouts | Riftn',
-  seoDescription: 'An honest ranking of the best watch to earn platforms 2026: which watch-to-earn apps pay real money, which have quietly pivoted, and which to avoid.',
-  excerpt: 'A fair, up-to-date look at the best watch-to-earn platforms of 2026, which apps still pay real crypto, which have gone quiet, and how to avoid the scams.',
-  content: `Looking for the best watch to earn platforms 2026 actually has to offer? The short answer: the field has thinned out. Several once-hyped watch-to-earn apps have capped rewards, pivoted to business-to-business tools, or attracted serious scam complaints, while a smaller group of genuinely on-chain platforms keep paying. Below is an honest, tested ranking, written by the team behind Riftn, but graded on the same criteria we apply to everyone: do you get paid real money, is there a hidden paywall, and does it still work in 2026?
+  title: "Watch-to-earn platforms compared by entry cost and reward type",
+  seoTitle: "Watch-to-earn platforms compared by entry cost and reward type",
+  seoDescription: "Compare in-app credits, transferable tokens and withdrawal conditions before spending time on a viewing campaign.",
+  excerpt: "Compare in-app credits, transferable tokens and withdrawal conditions before spending time on a viewing campaign.",
+  content: `We run Riftn and include it here. This comparison describes how rewards work. We have no comparable withdrawal receipts for every service, so we have removed the claim that we tested cash payouts across the list.
 
-We have kept this fair. Where a competitor has a strong feature, we say so; where Riftn has a limitation, we say that too. The aim is a guide you can act on, not a leaderboard with our name rubber-stamped at the top.
-
-## Watch-to-earn for live broadcasters
+Riftn credits can be spent inside the app. If your goal is cash, count only what you can withdraw after fees. A campaign awarding 100 credits with no withdrawal route contributes zero to that calculation.
 
 ## How to enable watch-to-earn on a Riftn live stream
 
@@ -45,8 +43,6 @@ A broadcaster funding a bounty is setting a budget for viewers. A viewer tipping
 
 ## How we assessed the best watch-to-earn platforms
 
-Anyone can publish a list. What separates a useful ranking of watch2earn platforms from affiliate filler is the criteria, so here is exactly what we scored each platform against.
-
 - **Real payouts.** Does watching actually convert into a token or currency you can withdraw and sell, or only into points, "credits", or in-app perks you can never cash out? A watch to earn app that pays real money has to let the money leave.
 - **No paywall to start.** Genuine watch-to-earn should reward attention. If you must first buy an NFT, a subscription, or a piece of hardware to unlock any earnings, that is a pay-to-earn scheme wearing a watch-to-earn badge, and the risk sits with you.
 - **Transparency.** Are the rewards on-chain and auditable? Are the tokenomics and withdrawal fees documented before you sign up, or discovered painfully after? Can you verify the project team and company?
@@ -57,19 +53,11 @@ If you are new to the model itself, start with our explainer on [what watch-to-e
 
 ## The best watch-to-earn platforms in 2026
 
-### Riftn, best all-round watch-to-earn tied to a real social network
-
-We will be upfront that this is our platform, so weigh the section accordingly. What earns Riftn a place near the top is not marketing; it is that the earning mechanics are wired into a working, open-source social network rather than a standalone rewards gimmick.
+### Riftn and in-app bounties
 
 On [Riftn, the decentralised social network](/guides/what-is-dehub), watch-to-earn takes the form of **bounties**: creators and advertisers fund a reward pool, and viewers who watch qualifying content can earn a share in $RIFT for use inside the app. There is no browser extension to install and no NFT to buy before you can start, you watch in the [Riftn app](https://riftn.com/) and eligible rewards accrue to your account.
 
-Creators can mint content on-chain as they upload it or any time after, the feed is chronological rather than algorithm-gated, and up to 90% of ad revenue is shared back into the ecosystem. Alongside watch-to-earn there is a play-to-earn arcade, including the flagship MMA battle royale **Last Chad Standing**, plus on-chain live streaming on Livepeer that has scaled past 50,000 concurrent viewers, and end-to-end encrypted messaging.
-
 $RIFT is Riftn’s in-app currency. You can already use it inside Riftn. The on-chain token has yet to launch and has no official contract address or exchange listing. See the [official launch status](/docs/token/where-to-buy).
-
-**Honest limitations.** Riftn is a full social platform, so watch-to-earn is one mechanic among many rather than the single headline number, if you only want a slot-machine "watch, tap, claim" loop, that is not the design. Bounty pools are funded by creators and advertisers, so earnings scale with genuine engagement and available campaigns rather than a fixed guaranteed rate.
-
-**Best for:** viewers who want in-app rewards with no paywall inside a censorship-resistant network they actually own a stake in. Try it at [the Riftn web app](https://riftn.com) or on [Google Play](https://play.google.com/store/apps/details?id=io.dehub.mobile).
 
 ### Theta.tv, established, but watch-to-earn is rate-limited
 
