@@ -1,3 +1,4 @@
+import './notification-tabs.css';
 import { ReplyThreadSettings } from '@/components/app/notifications/ReplyThreadSettings';
 import { NotificationMuteMenu } from '@/components/app/notifications/NotificationMuteMenu';
 import { publicChatMentionPath } from '@/lib/chat-message-link-core';
@@ -2982,7 +2983,7 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
       {!inDrawer && <SEOHead title={_copy("copy.c598c6a2fa2a", { defaultValue: "Notifications - Stay Updated" })} description={_copy("copy.3ac4d647017f", { defaultValue: "Stay on top of likes, comments, follows, tips, mentions and more on Riftn. Never miss an interaction from your community." })} url="https://riftn.com/app/notifications" />}
       <h1 className="sr-only">{_copy("copy.231ec14284fc", { defaultValue: "Riftn Notifications - Decentralised Social Media, Censorship Resistant & Freedom of Speech" })}</h1>
       {/* Header */}
-      <div ref={islandHostRef} className="contents" data-drawer-grab={inDrawer ? '' : undefined}>
+      <div ref={islandHostRef} data-notification-header className="contents" data-drawer-grab={inDrawer ? '' : undefined}>
         <PageIsland
           className={inDrawer ? 'top-0 lg:top-0 pt-2' : undefined}
           icon="notifications"
@@ -3019,9 +3020,11 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
             </div>
           ) : (
             <PageTabs
-              pillUnderline={phonePill}
+              variant="glass"
+              className="notification-tabs"
+              followSelection
               beforeTabs={
-                <div className="flex shrink-0 items-center gap-1.5">
+                <div className="notification-actions flex shrink-0 items-center gap-1.5">
                   {settingsControl}
                   {!phonePill && (
                     <Button type="button" variant="ghost" ref={selectButton} className="min-h-11 px-2"
@@ -3064,7 +3067,9 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
                 const count = getTabCount(tab.value);
                 return {
                   id: tab.value,
-                  label: <span className="sr-only">{translateFilterLabel(tab.value)}</span>,
+                  label: <span className={tabKey === activeTab ? 'notification-tab-label' : 'sr-only'}>
+                    {tabKey === 'all' ? t('notifications.all') : translateFilterLabel(tab.value)}
+                  </span>,
                   icon: <tab.icon className={tab.value === 'reposts' ? 'size-[22px]' : 'size-5'} aria-hidden="true" />,
                   pillIconSize: tab.value === 'reposts' ? 22 : 20,
                   count: count > 0 ? count : undefined,

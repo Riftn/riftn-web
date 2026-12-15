@@ -371,7 +371,7 @@ export function PageTabs<T extends string>({
   /** Keep the active pill visible and animate it when selection can change outside the tab row. */
   followSelection?: boolean;
   /** Outside a pill: 'underline' marks the open tab with the glowing line (GlowTabs) instead of a filled chip. */
-  variant?: 'chip' | 'underline';
+  variant?: 'chip' | 'underline' | 'glass';
 }) {
   const inPill = useContext(PillContext);
   const layoutId = useId();
@@ -438,7 +438,7 @@ export function PageTabs<T extends string>({
           >
             {tabs.map((tab) => {
               const active = tab.id === value;
-              const iconOnly = !!tab.icon;
+              const iconOnly = !!tab.icon && variant !== 'glass';
               return (
                 <button
                   key={tab.id}
@@ -524,11 +524,17 @@ export function PageTabs<T extends string>({
               type="button"
               role="tab"
               aria-selected={active}
-              data-kit-chip
+              data-kit-chip={variant === 'glass' ? undefined : true}
               title={tab.hint}
               data-size={size}
               data-active={active ? 'true' : undefined}
-              onClick={() => onChange(tab.id)}
+              onClick={(event) => {
+                if (variant === 'glass') {
+                  const button = event.currentTarget;
+                  requestAnimationFrame(() => button.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+                }
+                onChange(tab.id);
+              }}
             >
               {tab.icon ? (
                 typeof tab.icon === 'string' ? (
