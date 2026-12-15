@@ -7170,6 +7170,7 @@
     "youGet": "Sa saad",
     "holderGets": "Haldur saab",
     "offerNote": "Sinu {{symbol}} jääb sinu rahakotti, kuni haldur aktsepteerib. Võta tühistada igal ajal.",
+    "dhbPausedNote": "Hinnatud vanas DHB-s, mida praegu saata ei saa, nii et keegi ei saa seda osta. Tühista ja pane uuesti müüki {{coin}}-is.",
     "listNote": "NFT jääb sinu rahakotti, kuni see müüakse. Esimesel korral küsib sinu rahakott, et lubada turul selle kogumi liikumist.",
     "notOpen": "Turg pole veel avatud.",
     "list": "Loetle",

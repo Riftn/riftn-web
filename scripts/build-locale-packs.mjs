@@ -53,33 +53,103 @@ function writePacks(source, client, expectedVersion, sourcePolicyText = policyTe
     for (const group of groups) fs.writeFileSync(path.join(directory, `${group}.json`), JSON.stringify(packs[group]));
   }
   console.log(`${client}: ${source.length} languages, version ${manifest.version}`);
+  return manifest.version;
 }
 
-async function fetchText(url) {
+async function fetchText(url, headers = {}) {
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+      const response = await fetch(url, { headers, signal: AbortSignal.timeout(30_000) });
       if (!response.ok) throw new Error(`Language source HTTP ${response.status}`);
       return (await response.text()).replace(/\r\n/g, '\n');
     } catch (error) { if (attempt === 2) throw error; }
   }
 }
 
-async function mobileSourceAt(ref) {
-  const origin = `https://raw.githubusercontent.com/Riftn/riftn-mobile/${ref}/i18n`;
-  const manifest = JSON.parse(await fetchText(`${origin}/locale-manifest.json`));
-  const source = new Array(manifest.languages.length);
+async function inParallel(items, run) {
+  const out = new Array(items.length);
   let next = 0;
   await Promise.all(Array.from({ length: 6 }, async () => {
-    while (next < source.length) {
+    while (next < items.length) {
       const index = next++;
-      const name = `${manifest.languages[index]}.json`;
-      source[index] = { name, text: await fetchText(`${origin}/locales/${name}`) };
+      out[index] = await run(items[index]);
     }
   }));
+  return out;
+}
+
+/** `fileUrl('i18n/locales/tr.json')` → a URL for that file at one fixed commit. */
+async function mobileSourceFrom(fileUrl, headers = {}) {
+  const manifest = JSON.parse(await fetchText(fileUrl('i18n/locale-manifest.json'), headers));
+  const source = await inParallel(manifest.languages.map(lang => `${lang}.json`),
+    async name => ({ name, text: await fetchText(fileUrl(`i18n/locales/${name}`), headers) }));
   source.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
-  const sourcePolicyText = await fetchText(`https://raw.githubusercontent.com/Riftn/riftn-mobile/${ref}/scripts/locale-policy.json`);
+  if (!source.some(file => file.name === 'en.json')) throw new Error('Mobile language source has no English');
+  for (const file of source) JSON.parse(file.text);
+  const sourcePolicyText = await fetchText(fileUrl('scripts/locale-policy.json'), headers);
   return { source, version: manifest.version, sourcePolicyText };
+}
+
+async function mobileSourceAt(ref) {
+  return mobileSourceFrom(file => `https://raw.githubusercontent.com/Riftn/riftn-mobile/${ref}/${file}`);
+}
+
+// The app's code lives on Riftn Git now; GitHub's copy stopped at the move.
+// Every file is read from the one commit main points at. The repository is
+// private, so the build needs RIFTN_GIT_TOKEN (read access is enough).
+async function riftnGitMobileSource(branch = 'main') {
+  const api = 'https://git.riftn.com/api/v1/repos/Riftn/riftn-mobile';
+  const token = process.env.RIFTN_GIT_TOKEN;
+  const headers = token ? { Authorization: `token ${token}` } : {};
+  const head = JSON.parse(await fetchText(`${api}/branches/${encodeURIComponent(branch)}`, headers));
+  const ref = head?.commit?.id;
+  if (!/^[a-f0-9]{40}$/.test(ref || '')) throw new Error('Riftn Git returned no mobile commit');
+  const source = await mobileSourceFrom(file => `${api}/raw/${file.split('/').map(encodeURIComponent).join('/')}?ref=${ref}`, headers);
+  return { ...source, ref };
+}
+
+// The same app files copied into a folder (i18n/locale-manifest.json,
+// i18n/locales/*.json, scripts/locale-policy.json), for builds that should
+// not hold a git token: APP_LOCALES_DIR points at it.
+function folderMobileSource(root) {
+  const read = file => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
+  const manifest = JSON.parse(read('i18n/locale-manifest.json'));
+  const source = manifest.languages.map(lang => ({ name: `${lang}.json`, text: read(`i18n/locales/${lang}.json`) }));
+  source.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+  if (!source.some(file => file.name === 'en.json')) throw new Error('Mobile language source has no English');
+  for (const file of source) JSON.parse(file.text);
+  return { source, version: manifest.version, sourcePolicyText: read('scripts/locale-policy.json'), ref: process.env.APP_LOCALES_REF || root };
+}
+
+const LIVE_ORIGIN = process.env.LOCALE_PACK_ORIGIN || 'https://riftn.com';
+const VERSION = /^[a-f0-9]{16}$/;
+
+// Keep what riftn.com serves now when this build cannot read the app's latest
+// copy: a deploy must never take away packs an installed app update asks for.
+async function keepLivePacks(skip) {
+  const current = JSON.parse(await fetchText(`${LIVE_ORIGIN}/locale-packs/mobile/current.json`));
+  // The few most recent are enough: older app updates have since been replaced.
+  const versions = (current.versions || []).filter(version => VERSION.test(version) && !skip.has(version)).slice(0, 4);
+  const languages = (current.languages || []).filter(lang => /^[a-z_]{2,8}$/.test(lang));
+  if (!languages.includes('en')) throw new Error('Live pack list has no English');
+  for (const version of versions) {
+    await inParallel(languages.flatMap(lang => groups.map(group => [lang, group])), async ([lang, group]) => {
+      const text = await fetchText(`${LIVE_ORIGIN}/locale-packs/mobile/${version}/${lang}/${group}.json`);
+      JSON.parse(text);
+      const directory = path.join('public/locale-packs/mobile', version, lang);
+      fs.mkdirSync(directory, { recursive: true });
+      fs.writeFileSync(path.join(directory, `${group}.json`), text);
+    });
+    console.log(`mobile: kept live packs ${version}`);
+  }
+  return versions;
+}
+
+/** Which mobile pack versions this build publishes, so the next build can keep them. */
+function writeMobileCurrent(versions, languages) {
+  fs.mkdirSync('public/locale-packs/mobile', { recursive: true });
+  fs.writeFileSync('public/locale-packs/mobile/current.json',
+    JSON.stringify({ versions: [...new Set(versions)], languages }) + '\n');
 }
 
 async function pinnedMobileSource() {
@@ -101,23 +171,34 @@ if (isWeb && !process.argv.includes('--metadata-only')) {
     writePacks(localSource(mobileRoot, 'i18n'), 'mobile', manifest.version, sourcePolicyText);
   } else {
     const mobile = await pinnedMobileSource();
-    writePacks(mobile.source, 'mobile', mobile.version, mobile.sourcePolicyText);
+    const published = [writePacks(mobile.source, 'mobile', mobile.version, mobile.sourcePolicyText)];
+    let languages = mobile.source.map(file => file.name.slice(0, -5));
     // The app asks riftn.com for the packs of the version its update carries.
     // The pin above only moves by hand, so every app update that changed copy
     // got 404s here and fell back to raw.githubusercontent.com, which many
     // networks (mainland China without a VPN) cannot reach: the app stayed in
     // English. Also publish the app's current main, best effort.
     try {
-      const latest = await mobileSourceAt('main');
+      const latest = process.env.APP_LOCALES_DIR ? folderMobileSource(process.env.APP_LOCALES_DIR) : await riftnGitMobileSource();
+      console.log(`mobile: latest language source ${latest.ref}`);
       // App updates rebuild their manifest on install, so they ask for the
       // version hashed from the copy itself, not the one committed in the
       // manifest (which goes stale between commits). Publish under both.
       const hashed = metadata(latest.source, latest.sourcePolicyText).manifest.version;
       for (const version of new Set([latest.version, hashed])) {
-        if (version !== mobile.version) writePacks(latest.source, 'mobile', null, latest.sourcePolicyText, version);
+        if (version !== mobile.version) published.push(writePacks(latest.source, 'mobile', null, latest.sourcePolicyText, version));
       }
+      languages = [...new Set([...languages, ...latest.source.map(file => file.name.slice(0, -5))])];
     } catch (error) {
-      console.warn(`mobile: latest language packs skipped (${error.message})`);
+      console.warn(`mobile: latest language packs unavailable (${error.message}); keeping the live ones`);
     }
+    // Packs an earlier deploy published for app updates already out stay up.
+    try {
+      published.push(...await keepLivePacks(new Set(published)));
+    } catch (error) {
+      console.warn(`mobile: no live packs to keep (${error.message})`);
+    }
+    // Newest first; the pinned set is rebuilt every time, so it goes last.
+    writeMobileCurrent([...published.slice(1), published[0]], languages);
   }
 }

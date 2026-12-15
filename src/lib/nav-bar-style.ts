@@ -3,21 +3,21 @@ import { useSyncExternalStore } from 'react';
 /**
  * Settings → Appearance: the phone bottom bar's colour ("theme", "gold" or
  * "badge", the colour of your badge tier)
- * and its middle button ("plus" or "camera"). Both are personal choices, off
+ * and its middle button ("plus", "camera" or the Riftn mark). Both are personal choices, off
  * by default, saved per device. Gold is mirrored onto <html data-nav-gold>
  * so styles/nav-gold.css can dress the bar in every theme. The app keeps the
  * same choices under its own `navBarColour` / `navCentre` prefs, same keys.
  */
 
 export type NavBarColour = 'theme' | 'gold' | 'badge';
-export type NavCentre = 'plus' | 'camera';
+export type NavCentre = 'plus' | 'camera' | 'riftn';
 
 const COLOUR_KEY = 'riftn.nav.barColour';
 const SHRINK_KEY = 'riftn.nav.shrink';
 const CENTRE_KEY = 'riftn.nav.centre';
 
 export const isNavBarColour = (v: unknown): v is NavBarColour => v === 'theme' || v === 'gold' || v === 'badge';
-export const isNavCentre = (v: unknown): v is NavCentre => v === 'plus' || v === 'camera';
+export const isNavCentre = (v: unknown): v is NavCentre => v === 'plus' || v === 'camera' || v === 'riftn';
 
 function readKey(key: string): string | null {
   try { return window.localStorage.getItem(key); } catch { return null; }
@@ -28,9 +28,9 @@ function readColour(): NavBarColour {
   return isNavBarColour(v) ? v : 'theme';
 }
 
-function readCentre(): NavCentre {
+function readCentre(): NavCentre | null {
   const v = typeof window === 'undefined' ? null : readKey(CENTRE_KEY);
-  return isNavCentre(v) ? v : 'plus';
+  return isNavCentre(v) ? v : null;
 }
 
 let colour = readColour();
@@ -72,7 +72,7 @@ export function setNavBarColour(next: NavBarColour) {
 export function setNavCentre(next: NavCentre) {
   if (next === centre) return;
   centre = next;
-  save(CENTRE_KEY, next, 'plus');
+  save(CENTRE_KEY, next, '');
   emit();
 }
 
@@ -108,6 +108,6 @@ export function useNavBarColour(): NavBarColour {
   return useSyncExternalStore(subscribe, () => colour, () => 'theme' as NavBarColour);
 }
 
-export function useNavCentre(): NavCentre {
-  return useSyncExternalStore(subscribe, () => centre, () => 'plus' as NavCentre);
+export function useNavCentre(colourful = false): NavCentre {
+  return useSyncExternalStore(subscribe, () => centre, () => null) ?? (colourful ? 'riftn' : 'plus');
 }

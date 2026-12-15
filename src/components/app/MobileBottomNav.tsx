@@ -1,6 +1,5 @@
 import FileText from "@/components/ui/cut-icons/blog";
 import { useBottomNavHeld } from '@/lib/bottom-nav-hold';
-import { notifyShortsNavBarPress, useShortsNavBarDocked, useShortsNavBarHidden } from '@/lib/shorts-nav-bar';
 import { setPublicChatOnBar } from '@/lib/public-chat-on-bar';
 import { getFeedSearchState, parkFeedSearch } from '@/lib/feed-search';
 import Film from "@/components/ui/cut-icons/editor";
@@ -41,6 +40,8 @@ import { MessagesNavGlyph } from '@/components/app/navigation/MessagesNavGlyph';
 import Plus from "@/components/ui/cut-icons/add";
 import Camera from "@/components/ui/cut-icons/camera";
 import { useNavBarColour, useNavCentre, useNavShrink } from "@/lib/nav-bar-style";
+import riftnMark from '@/assets/dehub-mark-tight.png';
+import { useAppTheme } from '@/contexts/ThemeContext';
 // "My badge colour" only: reads your badge tier, so it loads when picked.
 const NavBadgeTint = lazy(() => import("@/components/app/NavBadgeTint"));
 import "@/styles/nav-gold.css";
@@ -191,7 +192,9 @@ export function MobileBottomNav() {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const { t } = useTranslation();
-  const navCentre = useNavCentre();
+  const { theme, themeChoice } = useAppTheme();
+  const scroller = theme === 'scroller';
+  const navCentre = useNavCentre(themeChoice === 'colourful');
   const navColour = useNavBarColour();
   const { currentSpace, isConnected, isModalOpen } = useStage();
   const hasStageChip = !!currentSpace && isConnected && !isModalOpen && !isKidsModeLocked();
@@ -218,9 +221,17 @@ export function MobileBottomNav() {
   });
   const barOrder = useMemo(() => {
     const out = [...liveBarOrder];
+    if (scroller) {
+      const labels = ['Home', 'Explore', 'Messages', 'Profile'];
+      const rank = (id: string) => {
+        const index = labels.indexOf(barById.get(id)?.label ?? '');
+        return index < 0 ? labels.length : index;
+      };
+      out.sort((a, b) => rank(a) - rank(b));
+    }
     out.splice(Math.min(CREATE_SLOT, out.length), 0, CREATE_ID);
     return out;
-  }, [liveBarOrder]);
+  }, [liveBarOrder, barById, scroller]);
 
   const dmUnread = useTotalUnreadCount();
   const publicChatUnread = usePublicChatUnreadCount();
@@ -248,9 +259,6 @@ export function MobileBottomNav() {
     new URLSearchParams(location.search).get('chat') === '1';
   // A community chat's message box sits where the pill floats.
   const navHeld = useBottomNavHeld();
-  // Docked under the Shorts viewer: always shown and above it (the viewer is z-60).
-  const shortsDocked = useShortsNavBarDocked();
-  const shortsHidden = useShortsNavBarHidden();
   const [isPostModalOpen, setIsPostModalOpen] = useState(false);
   const [postLiveMode, setPostLiveMode] = useState<'video' | undefined>();
   // Mount on first open, keep mounted afterwards (close animation).
@@ -346,7 +354,7 @@ export function MobileBottomNav() {
   // Leaving home disarms the second click, so arriving back on the feed never
   // lands on a click that refetches.
   const onHome = isHomePath(location.pathname);
-  const foldHome = useNavShrink() && onHome && !shortsDocked && !hasStageChip && !barDraggingId;
+  const foldHome = useNavShrink() && !scroller && onHome && !hasStageChip && !barDraggingId;
   const compact = foldHome && !navVisible;
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.inert = compact;
@@ -360,8 +368,6 @@ export function MobileBottomNav() {
   }, []);
 
   const handleProtectedNavClick = (e: React.MouseEvent, path: string, requiresAuth?: boolean) => {
-    // Over Shorts, the viewer closes first so the bar acts on the page itself.
-    notifyShortsNavBarPress();
     if (requiresAuth && !isAuthenticated) {
       e.preventDefault();
       setShowAuthPrompt(true);
@@ -375,7 +381,6 @@ export function MobileBottomNav() {
     if (isAuthenticated && !onRequests) warmPostComposer();
   };
   const handleCreateClick = () => {
-    notifyShortsNavBarPress();
     if (!isAuthenticated) {
       setShowAuthPrompt(true);
       return;
@@ -397,14 +402,11 @@ export function MobileBottomNav() {
       <div
         data-bottom-nav
         className="lg:hidden fixed bottom-0 left-0 right-0 z-50 p-2 transition-transform duration-300 ease-in-out"
-        aria-hidden={shortsHidden || undefined}
-        data-shorts-docked={shortsDocked || undefined}
         style={{
-          transform: (shortsDocked ? !shortsHidden && !keyboardOpen : (navVisible || compact) && !keyboardOpen && !chatOpen && !navHeld) ? 'translateY(0)' : 'translateY(110%)',
+          transform: (navVisible || compact || (scroller && onHome)) && !keyboardOpen && !chatOpen && !navHeld ? 'translateY(0)' : 'translateY(110%)',
           willChange: 'transform',
           containerType: 'inline-size',
           pointerEvents: compact ? 'none' : undefined,
-          ...(shortsDocked ? { zIndex: 61 } : null),
         }}
       >
         <nav
@@ -448,7 +450,18 @@ export function MobileBottomNav() {
                             backgroundColor: 'rgba(255,255,255,0.18)',
                           }}
                         />
-                        {navCentre === 'camera' ? (
+                        {!scroller && navCentre === 'riftn' ? (
+                          <span
+                            aria-hidden="true"
+                            data-nav-mark
+                            className="relative z-10 h-6 w-5"
+                            style={{
+                              backgroundColor: 'var(--nav-hi, currentColor)',
+                              mask: `url(${riftnMark}) center / contain no-repeat`,
+                              WebkitMask: `url(${riftnMark}) center / contain no-repeat`,
+                            }}
+                          />
+                        ) : !scroller && navCentre === 'camera' ? (
                           <Camera
                             data-nav-create-camera
                             className="w-6 h-6 md:w-7 md:h-7 relative"
@@ -533,6 +546,7 @@ export function MobileBottomNav() {
                       </span>
                     )}
                   </div>
+                  {scroller && <span className="scroller-label">{navLabel(item.label)}</span>}
                 </NavLink>
               );
             })}

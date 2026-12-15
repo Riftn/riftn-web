@@ -517,12 +517,17 @@ describe('robots.txt', () => {
   const robots = readFileSync(resolve(ROOT, 'public/robots.txt'), 'utf8');
   const groups = robots.split(/\n\s*\n/).filter((g) => /^User-agent:/im.test(g));
   const everyone = groups.find((g) => /^User-agent: \*$/m.test(g)) || '';
-  const aiTraining = groups.find((g) => /^User-agent: GPTBot$/m.test(g)) || '';
+  const aiTraining = groups.find((g) => /^User-agent: Bytespider$/m.test(g)) || '';
 
-  it('has one group for everyone and one for AI training crawlers', () => {
+  it('has one group for everyone and one for aggressive AI scrapers', () => {
     expect(groups).toHaveLength(2);
     expect(everyone).toBeTruthy();
     expect(aiTraining).toMatch(/^Disallow: \/$/m);
+  });
+  it('lets the major AI crawlers read Riftn under the rules for everyone', () => {
+    for (const ua of ['GPTBot', 'CCBot', 'ClaudeBot', 'Claude-Web', 'anthropic-ai', 'Applebot-Extended']) {
+      expect(robots).not.toMatch(new RegExp(`^User-agent: ${ua}$`, 'im'));
+    }
   });
   it('leaves Google-Extended on the rules for everyone, so Gemini can ground answers on Riftn', () => {
     expect(robots).not.toMatch(/^User-agent: Google-Extended$/im);
@@ -538,19 +543,28 @@ describe('robots.txt', () => {
   it('keeps everyone else out of the API relays and the ?app=1 shell copies, and nothing else', () => {
     const disallows = everyone.match(/^Disallow: .*$/gm);
     expect(disallows).toEqual(['Disallow: /_api/', 'Disallow: /_sb/', 'Disallow: /api/', 'Disallow: /*?app=1', 'Disallow: /*&app=1']);
-    expect(everyone).toContain('Content-Signal: search=yes, ai-input=yes, ai-train=no');
+    expect(everyone).toContain('Content-Signal: search=yes, ai-input=yes, ai-train=yes');
     expect(robots).toContain('Sitemap: https://riftn.com/sitemap.xml');
   });
 });
 
-describe('AI training crawlers', () => {
+describe('AI crawlers', () => {
   const GPTBOT = 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.2; +https://openai.com/gptbot';
   const CLAUDEBOT = 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)';
+  const CCBOT = 'CCBot/2.0 (https://commoncrawl.org/faq/)';
   const BYTESPIDER = 'Mozilla/5.0 (Linux; Android 5.0) AppleWebKit/537.36 (KHTML, like Gecko) Mobile Safari/537.36 (compatible; Bytespider; spider-feedback@bytedance.com)';
   const META_AGENT = 'meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)';
 
-  it('get a 403 on pages, relays and files', async () => {
-    for (const ua of [GPTBOT, CLAUDEBOT, BYTESPIDER, META_AGENT]) {
+  it('let the major AI crawlers read members\' pages', async () => {
+    for (const ua of [GPTBOT, CLAUDEBOT, CCBOT, 'Mozilla/5.0 (compatible; Applebot-Extended/0.1)', 'anthropic-ai', 'Claude-Web/1.0']) {
+      expect(isAiTrainingBotUa(ua), ua).toBe(false);
+      for (const path of ['/explore', '/maldoteth', '/app/post/7001']) {
+        expect((await get(path, ua)).status, `${ua} ${path}`).not.toBe(403);
+      }
+    }
+  });
+  it('give aggressive scrapers a 403 on pages, relays and files', async () => {
+    for (const ua of [BYTESPIDER, META_AGENT]) {
       for (const path of ['/explore', '/maldoteth', '/app/post/7001', '/docsfake', '/_api/api/feed',
         '/premiumfan', '/compare/x', '/creators', '/bridgetjones']) {
         const res = await get(path, ua);
@@ -561,7 +575,7 @@ describe('AI training crawlers', () => {
   it('may read what Riftn publishes about itself, as robots.txt says', async () => {
     for (const path of ['/', '/llms.txt', '/docs', '/docs/faq', '/guides/what-is-dehub', '/rss.xml',
       '/compare', '/glossary', '/pricing', '/premium', '/bridge', '/connect', '/connect/claude', '/creator']) {
-      expect((await get(path, GPTBOT)).status, path).not.toBe(403);
+      expect((await get(path, BYTESPIDER)).status, path).not.toBe(403);
     }
     const robots = readFileSync(resolve(ROOT, 'public/robots.txt'), 'utf8');
     for (const allow of ['Allow: /$', 'Allow: /llms.txt', 'Allow: /docs', 'Allow: /guides/', 'Allow: /blog',
@@ -570,7 +584,7 @@ describe('AI training crawlers', () => {
     }
   });
   it('can still read robots.txt', async () => {
-    expect((await get('/robots.txt', GPTBOT)).status).toBe(200);
+    expect((await get('/robots.txt', BYTESPIDER)).status).toBe(200);
   });
   it('leave search engines, previews and AI search fetchers alone', async () => {
     const allowed = [

@@ -1,10 +1,11 @@
-import { Fragment, useDeferredValue, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useDeferredValue, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SEOHead } from '@/components/SEOHead';
 import { PageBody, PageIsland, PageSection, PageEmpty, KitButton } from '@/components/app/page-kit/PageKit';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { CATEGORIES, FEATURES, PLATFORMS, COMPETITOR_REVIEWED_ON, UPDATES_REVIEWED_ON, SOURCES, COMPARISON_FALLBACK_NOTES, STATUS_LABELS, entryFor, featureTotals, filterFeatures, markFor, type ComparisonFeature, type Mark, type PlatformId } from '@/data/platform-comparison';
+import { comparisonSorts, sortFeatures, supportCount, type ComparisonSort } from '@/data/platform-comparison-sort';
 import { BRAND_MARKS } from '@/data/platform-comparison-marks';
 import { cn } from '@/lib/utils';
 
@@ -49,20 +50,57 @@ const MARK_TONE: Record<Mark, string> = {
   unknown: 'text-zinc-400 opacity-40',
 };
 
+// Keep one keyboard stop per feature. Every cell opens the same evidence dialog.
+const FeatureRow = memo(function FeatureRow({ feature, name, labels, onOpen, subtitle }: {
+  feature: ComparisonFeature;
+  name: string;
+  subtitle?: string;
+  labels: Record<Mark, string>;
+  onOpen: (feature: ComparisonFeature) => void;
+}) {
+  return (
+    <tr className="group cursor-pointer" onClick={() => onOpen(feature)}>
+      <th scope="row" className="sticky left-0 z-10 border-b border-r border-white/10 bg-zinc-950 p-0 text-left font-normal group-hover:bg-zinc-900">
+        <button type="button" className="block w-[136px] break-words px-3 py-2 text-left text-[12.5px] leading-snug text-white sm:w-[190px] sm:text-[13px]">
+          {name}
+          {subtitle && <span className="mt-1 block text-[11px] text-zinc-400">{subtitle}</span>}
+        </button>
+      </th>
+      {COLUMNS.map(col => {
+        const mark = markFor(entryFor(feature, col.id));
+        return (
+          <td key={col.id} title={`${col.name}: ${labels[mark]}`} aria-label={labels[mark]}
+            className={cn('h-9 border-b border-white/10 p-0 text-center text-base group-hover:bg-white/[0.04]', MARK_TONE[mark])}
+            style={col.id === 'dehub' ? DEHUB_TINT : undefined}>
+            {mark === 'yes' ? '\u2713' : mark === 'partial' ? '\u25d0' : mark === 'no' ? '\u00d7' : '\u2022'}
+          </td>
+        );
+      })}
+    </tr>
+  );
+});
+
 export default function ComparePage() {
   const { t, i18n } = useTranslation();
   const locale = (i18n.resolvedLanguage ?? i18n.language)?.replace('_', '-');
   const percentFormat = useMemo(() => new Intl.NumberFormat(locale, { style: 'percent' }), [locale]);
   const percent = (part: number, whole: number) => percentFormat.format(whole ? part / whole : 0);
-  const copy = (key: string, fallback: string, vars: Record<string, string | number> = {}) => t(`comparison.${key}`, { defaultValue: fallback, ...vars });
+  const copy = useCallback((key: string, fallback: string, vars: Record<string, string | number> = {}) => t(`comparison.${key}`, { defaultValue: fallback, ...vars }), [t]);
   // Feature names and section titles are English in the data file; each has a key so the table reads in the viewer's language.
-  const featureName = (feature: ComparisonFeature) => t(`comparison.f.${feature.id}`, { defaultValue: feature.name });
+  const featureName = useCallback((feature: ComparisonFeature) => t(`comparison.f.${feature.id}`, { defaultValue: feature.name }), [t]);
   const categoryName = (category: string) => t(`comparison.c.${categoryKey(category)}`, { defaultValue: category });
   const [params, setParams] = useSearchParams();
+  const sort = comparisonSorts.find(id => id === params.get('sort')) ?? 'category';
+  const sortOptions: { id: ComparisonSort; label: string }[] = [
+    { id: 'category', label: copy('sortCategory', 'Category') },
+    { id: 'az', label: copy('sortAsc', 'A-Z') },
+    { id: 'za', label: copy('sortDesc', 'Z-A') },
+    { id: 'most', label: copy('sortMost', 'Most platforms') },
+    { id: 'fewest', label: copy('sortFewest', 'Fewest platforms') },
+  ];
   const search = params.get('q') ?? '';
   const query = useDeferredValue(search);
   const matrix = useRef<HTMLDivElement>(null);
-  const [page, setPage] = useState(0);
   const view: View = params.get('view') === 'social' || params.get('view') === 'lacks' ? params.get('view') as View : 'all';
   const [open, setOpen] = useState<ComparisonFeature | null>(null);
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
@@ -79,27 +117,30 @@ export default function ComparePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query, view, t, locale]);
   const totals = useMemo(() => (query || view !== 'all' ? featureTotals(filtered) : ALL_TOTALS), [filtered, query, view]);
+  const sorted = useMemo(() => sort === 'category' ? filtered : sortFeatures(filtered, sort, featureName, locale),
+    [filtered, sort, featureName, locale]);
   const groups = useMemo(() => CATEGORIES.map(category => {
     const rows = filtered.filter(f => f.category === category);
     return { category, rows, totals: featureTotals(rows) };
   }).filter(g => g.rows.length), [filtered]);
-  // Paginate the rendered cells only. Totals and search always cover the full comparison.
-  const pageSize = 24;
-  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const current = Math.min(page, pageCount - 1);
-  const first = current * pageSize;
-  const visibleGroups = useMemo(() => {
-    let offset = 0;
-    return groups.flatMap(group => {
-      const start = offset;
-      offset += group.rows.length;
-      if (offset <= first || start >= first + pageSize) return [];
-      return [{ ...group, visible: group.rows.slice(Math.max(0, first - start), first + pageSize - start) }];
-    });
-  }, [groups, first]);
-  const changePage = (next: number) => {
-    setPage(next);
+  const resetMatrix = () => {
+    setCollapsed(new Set());
     if (matrix.current) matrix.current.scrollTop = 0;
+  };
+  const jumpTo = (category: string) => {
+    setCollapsed(previous => {
+      const next = new Set(previous);
+      next.delete(category);
+      return next;
+    });
+    requestAnimationFrame(() => {
+      const table = matrix.current?.querySelector('table');
+      if (!table || !matrix.current) return;
+      const section = Array.from(table.tBodies).find(body => body.dataset.category === category);
+      if (!section) return;
+      matrix.current.scrollTop = section.offsetTop - (table.tHead?.offsetHeight ?? 0);
+      section.querySelector('button')?.focus({ preventScroll: true });
+    });
   };
   const allCollapsed = groups.length > 0 && groups.every(g => collapsed.has(g.category));
   const toggleGroup = (category: string) => setCollapsed(prev => {
@@ -114,26 +155,32 @@ export default function ComparePage() {
   const runnerUp = rivals.reduce((top, c) => (ALL_TOTALS[c.id].yes > ALL_TOTALS[top.id].yes ? c : top), rivals[0]);
   const socialRunnerUp = rivals.reduce((top, c) => (social[c.id].yes > social[top.id].yes ? c : top), rivals[0]);
   const best = Math.max(...COLUMNS.map(c => totals[c.id].yes), 1);
-  const markLabel: Record<Mark, string> = {
+  const markLabel = useMemo<Record<Mark, string>>(() => ({
     yes: copy('markYes', 'Has it'),
     partial: copy('markPartial', 'Partly, or through a separate app'),
     no: copy('markNo', 'Not offered'),
     unknown: copy('markUnknown', 'Not found in their docs'),
+  }), [copy]);
+  const setSort = (value: string) => {
+    resetMatrix();
+    const next = new URLSearchParams(params);
+    if (value === 'category') next.delete('sort'); else next.set('sort', value);
+    setParams(next, { replace: true });
   };
   const setQuery = (value: string) => {
-    changePage(0);
+    resetMatrix();
     const next = new URLSearchParams(params);
     if (value) next.set('q', value); else next.delete('q');
     setParams(next, { replace: true });
   };
   const setView = (value: View) => {
-    changePage(0);
+    resetMatrix();
     const next = new URLSearchParams(params);
     if (value === 'all') next.delete('view'); else next.set('view', value);
     setParams(next, { replace: true });
   };
   const resetFilters = () => {
-    changePage(0);
+    resetMatrix();
     const next = new URLSearchParams(params);
     next.delete('q');
     next.delete('view');
@@ -182,9 +229,9 @@ export default function ComparePage() {
                 {option.label}
               </button>
             ))}
-            <button type="button" onClick={() => setCollapsed(allCollapsed ? new Set() : new Set(groups.map(g => g.category)))} className="ml-auto rounded-full px-2 py-1 text-xs text-zinc-400 underline-offset-4 hover:text-white hover:underline">
+            {sort === 'category' && <button type="button" onClick={() => setCollapsed(allCollapsed ? new Set() : new Set(groups.map(g => g.category)))} className="ml-auto rounded-full px-2 py-1 text-xs text-zinc-400 underline-offset-4 hover:text-white hover:underline">
               {allCollapsed ? copy('expandAll', 'Open all sections') : copy('collapseAll', 'Close all sections')}
-            </button>
+            </button>}
           </div>
           <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-zinc-400">
             {(['yes', 'partial', 'no', 'unknown'] as Mark[]).map(mark => (
@@ -197,13 +244,23 @@ export default function ComparePage() {
           <PageEmpty icon="search" title={copy('empty', 'No matching features')} body={copy('emptyBody', 'Try another word.')} action={<KitButton onClick={resetFilters}>{copy('reset', 'Clear search')}</KitButton>} />
         ) : (
           <>
-          {pageCount > 1 && <div className="flex items-center justify-between gap-2 py-2 text-sm">
-            <button type="button" className="min-h-11 px-3 disabled:opacity-40" disabled={!current} onClick={() => changePage(current - 1)}>{t('common.previous', 'Previous')}</button>
-            <span aria-live="polite" className="tabular-nums">{first + 1}–{Math.min(first + pageSize, filtered.length)} / {filtered.length}</span>
-            <button type="button" className="min-h-11 px-3 disabled:opacity-40" disabled={current + 1 >= pageCount} onClick={() => changePage(current + 1)}>{t('common.next', 'Next')}</button>
-          </div>}
+          <div className="flex flex-wrap items-center gap-2 py-2 text-sm">
+            <label className="flex min-w-0 items-center gap-2 text-zinc-400">
+              <span className="shrink-0">{copy('sortBy', 'Sort by')}</span>
+              <select value={sort} onChange={event => setSort(event.target.value)}
+                className="min-h-11 min-w-0 rounded-lg border border-white/15 bg-zinc-950 px-3 text-white">
+                {sortOptions.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
+              </select>
+            </label>
+            {sort === 'category' && <select aria-label={copy('jumpCategory', 'Jump to category')} value="" onChange={event => jumpTo(event.target.value)}
+              className="min-h-11 min-w-0 max-w-full rounded-lg border border-white/15 bg-zinc-950 px-3 text-white">
+              <option value="" disabled>{copy('jumpCategory', 'Jump to category')}</option>
+              {groups.map(group => <option key={group.category} value={group.category}>{categoryName(group.category)} ({group.rows.length})</option>)}
+            </select>}
+            <span aria-live="polite" className="ml-auto shrink-0 tabular-nums text-zinc-400">{filtered.length} {copy('features', 'features')}</span>
+          </div>
           <div ref={matrix} data-compare-matrix data-kit-flat-skip className="relative max-h-[calc(100dvh-9.5rem)] overflow-auto overscroll-x-contain rounded-xl border border-white/10 bg-zinc-950 lg:max-h-[calc(100dvh-7rem)]">
-            <table className="w-max min-w-full border-separate border-spacing-0 text-sm">
+            <table className="relative w-max min-w-full border-separate border-spacing-0 text-sm">
               <thead>
                 <tr>
                   <th scope="col" className="sticky left-0 top-0 z-30 w-[136px] min-w-[136px] border-b border-r border-white/10 bg-zinc-950 px-3 py-2 text-left align-bottom text-[11px] font-medium text-zinc-400 sm:w-[190px] sm:min-w-[190px]">
@@ -230,9 +287,17 @@ export default function ComparePage() {
                   })}
                 </tr>
               </thead>
-              <tbody>
-                {visibleGroups.map(group => (
-                  <Fragment key={group.category}>
+              {sort !== 'category' ? (
+                <tbody>
+                  {sorted.map(feature => (
+                    <FeatureRow key={feature.id} feature={feature} name={featureName(feature)} labels={markLabel} onOpen={setOpen}
+                      subtitle={sort === 'most' || sort === 'fewest'
+                        ? `${supportCount(feature)}/${COLUMNS.length}  \u00b7  ${categoryName(feature.category)}`
+                        : categoryName(feature.category)} />
+                  ))}
+                </tbody>
+              ) : groups.map(group => (
+                  <tbody key={group.category} data-category={group.category}>
                     <tr>
                       <th scope="rowgroup" className="sticky left-0 z-10 border-b border-r border-white/10 bg-zinc-900 p-0 text-left">
                         <button type="button" aria-expanded={!collapsed.has(group.category)} onClick={() => toggleGroup(group.category)} className="flex w-full items-center gap-1.5 px-3 pb-1.5 pt-3 text-left text-[10.5px] font-semibold uppercase tracking-[0.12em] text-zinc-400 hover:text-white">
@@ -247,29 +312,11 @@ export default function ComparePage() {
                         </td>
                       ))}
                     </tr>
-                    {!collapsed.has(group.category) && group.visible.map(feature => (
-                      <tr key={feature.id} className="group">
-                        <th scope="row" className="sticky left-0 z-10 border-b border-r border-white/10 bg-zinc-950 p-0 text-left font-normal group-hover:bg-zinc-900">
-                          <button type="button" onClick={() => setOpen(feature)} className="block w-full px-3 py-2 text-left text-[12.5px] leading-snug text-white sm:text-[13px]">
-                            {featureName(feature)}
-                          </button>
-                        </th>
-                        {COLUMNS.map(col => {
-                          const entry = entryFor(feature, col.id);
-                          const mark = markFor(entry);
-                          return (
-                            <td key={col.id} className={cn('border-b border-white/10 p-0 text-center group-hover:bg-white/[0.04]')} style={col.id === 'dehub' ? DEHUB_TINT : undefined}>
-                              <button type="button" onClick={() => setOpen(feature)} title={`${col.name}: ${markLabel[mark]}`} aria-label={`${featureName(feature)}, ${col.name}: ${markLabel[mark]}`} className={cn('grid h-9 w-full place-items-center', MARK_TONE[mark])}>
-                                <MarkGlyph mark={mark} />
-                              </button>
-                            </td>
-                          );
-                        })}
-                      </tr>
+                    {!collapsed.has(group.category) && group.rows.map(feature => (
+                      <FeatureRow key={feature.id} feature={feature} name={featureName(feature)} labels={markLabel} onOpen={setOpen} />
                     ))}
-                  </Fragment>
-                ))}
-              </tbody>
+                  </tbody>
+              ))}
             </table>
           </div>
           </>

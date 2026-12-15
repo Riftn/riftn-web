@@ -115,7 +115,7 @@ export const es = {
   },
   dapp: {
     title: 'Un ecosistema completo',
-    intro1: "Riftn reúne publicaciones, directos, mensajes y una cartera en una sola aplicación. Los desarrolladores pueden crear servicios sobre el protocolo abierto.",
+    intro1: "Con Riftn puedes anunciar un directo, emitirlo, responder a preguntas en el chat y recibir propinas en una sola aplicación. La insignia Live Now de Bluesky enlaza a una emisión externa. Elige Riftn para organizar el directo en la propia aplicación o Bluesky para dirigir a tus seguidores a otra plataforma donde ya emites. Los desarrolladores pueden crear aplicaciones con el protocolo de código abierto.",
     intro2: 'La app escala mediante una red descentralizada de mineros, proporcionando poder de cómputo compartido para alojar, transcodificar y entregar contenido que, por diseño, debería vivir para siempre.',
     intro3: 'Como el primer protocolo en tokenizar contenido en 2023, hemos construido una solución socialfi sostenible que empodera a creadores y consumidores con una gran cantidad de herramientas.',
     intro4: 'Dado que los datos son el nuevo petróleo, puede ser prudente construir tu base comunitaria principal aquí y utilizar tus redes sociales existentes para canalizar usuarios y hacer crecer tu propia base de datos valiosa y asegurar que siempre seas resistente a la censura.',

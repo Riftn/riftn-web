@@ -7208,6 +7208,7 @@
     "youGet": "Anda mendapatkan",
     "holderGets": "Pemegang mendapatkan",
     "offerNote": "{{symbol}} Anda tetap di dompet Anda sampai pemegang menerima. Batalkan kapan saja.",
+    "dhbPausedNote": "Dihargai dalam DHB lama, yang saat ini tidak bisa dikirim, jadi tidak ada yang bisa membelinya. Batalkan dan pasang lagi dalam {{coin}}.",
     "listNote": "NFT tetap di dompet Anda sampai dijual. Pertama kali, dompet Anda meminta untuk membiarkan pasar menggerakkan koleksi ini.",
     "notOpen": "Pasar belum terbuka.",
     "list": "Daftarkan",
