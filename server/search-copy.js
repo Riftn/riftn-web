@@ -12,7 +12,7 @@ const titles = {
   '/arcade/splurge': { en: 'Splurge | Play the Budget Game on Riftn', nl: 'Splurge | Speel het budgetspel op Riftn', tr: 'Splurge | Riftn’de bütçe oyunu oyna' },
   '/arcade/street-slayer': { en: 'Street Slayer | Side-Scrolling Arcade Game on Riftn' },
   '/arcade/trenchstar': { en: 'Chartopia | Live Market Charts on Riftn Arcade', es: 'Chartopia | Gráficos en vivo en Riftn', fr: 'Chartopia | Graphiques en direct sur Riftn' },
-  '/buy': { en: 'Riftn In-App Currency and $RIFT Launch Status' },
+  '/buy': { en: 'Buy Tokens with crypto | Riftn' },
   '/docs': { ms: 'Dokumentasi Riftn | Panduan Pengguna dan Soalan Lazim' },
   '/docs/brand-guidelines': { en: 'Riftn Brand Guidelines for Logos and Colors' },
   '/docs/donate': { en: 'Support Riftn Development with a Donation', es: 'Apoya el desarrollo de Riftn con una donación' },

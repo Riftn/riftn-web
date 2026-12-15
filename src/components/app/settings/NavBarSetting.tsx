@@ -15,6 +15,7 @@ import { SettingDrawerSelect } from '@/components/app/settings/SettingDrawerSele
 import {
   isNavBarColour, isNavCentre, setNavBarColour, setNavCentre, useNavBarColour, useNavCentre, setNavShrink, useNavShrink,
 } from '@/lib/nav-bar-style';
+import { useAppTheme } from '@/contexts/ThemeContext';
 
 export function NavBarColourSetting() {
   const { t } = useTranslation();
@@ -59,7 +60,7 @@ export function NavShrinkSetting() {
 
 export function NavCentreSetting() {
   const { t } = useTranslation();
-  const value = useNavCentre();
+  const value = useNavCentre(useAppTheme().themeChoice === 'colourful');
   const title = t('settings.navCentre', 'Middle button');
   return (
     <SettingsRow

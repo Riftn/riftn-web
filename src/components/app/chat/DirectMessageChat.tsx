@@ -1691,7 +1691,7 @@ const MessageBubble = memo(function MessageBubble({
         {!message.isDeleted && !ownPrivatePhoto && message.undecryptable && (
           <div className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 border border-white/[0.10] text-zinc-500 text-sm italic ${isOwnMessage ? 'rounded-br-sm' : 'rounded-bl-sm'}`}>
             <Lock className="w-3.5 h-3.5 flex-shrink-0" />
-            {tr('messages.cannotDecrypt')}
+            {tr('messages.encryptedPreview')}
           </div>
         )}
 
@@ -1920,7 +1920,7 @@ const UNREAD_MARKER_TOP_GAP = 48;
 
 export function DirectMessageChat({ conversation, onBack, fullscreen = false, initialComposerText, dock = false, headerActions, focusComposer = false, cozy = false, phoneB = false, options }: DirectMessageChatProps) {
   const { t: _copy } = _useCopy();
-  const { user, walletAddress, openLoginModal } = useAuth();
+  const { user, walletAddress, openLoginModal, connectionSource } = useAuth();
   const isChatActive = useContext(CachedPageActiveContext);
   // The note button shows only where the Notes sheet can open (Messages).
   const notesAvailable = useNotesSheetAvailable() && !dock;
@@ -3591,7 +3591,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         if (prev?.undecryptable && !prev.isDeleted) return null;
         let count = 1;
         while (filtered[index + count]?.undecryptable && !filtered[index + count].isDeleted) count++;
-        return <DmUndecryptableMessages key={message._id} messages={filtered.slice(index, index + count)} onDelete={setConfirmDeleteOne} />;
+        return <DmUndecryptableMessages key={message._id} messages={filtered.slice(index, index + count)} onDelete={setConfirmDeleteOne} confirmSignature={connectionSource !== 'wagmi' && !encryptionNeedsWalletConnection} onDecrypt={retryEncryption} busy={encryptionStatus === 'pending'} />;
       }
       const ownAddress = walletAddress?.toLowerCase();
       const ownId = user?._id;
@@ -3669,7 +3669,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
     )});
   }, [
     // txConfirmations: re-reads confirmedTxHashes (a ref) after a payment lands.
-    messages, searchQuery, walletAddress, user?._id, cozy, unreadAnchor, txConfirmations,
+    retryEncryption, encryptionStatus, messages, searchQuery, walletAddress, user?._id, cozy, unreadAnchor, txConfirmations,
     editingMessageId, canPinHere, handlePinMessage, handleForward, handleReply, handleCameraReply, handleStartEdit,
     handleSaveEdit, handleCancelEdit, handleReact, handleRemoveReaction, handleRetrySend,
     handleDiscardSend, isGroupChat, otherUser?.address, pickedMsgs, togglePick, startPick,

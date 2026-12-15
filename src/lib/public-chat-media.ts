@@ -1,21 +1,11 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 
-/**
- * What a picture or file attached in Public Chat has to be to get posted.
- *
- * Public Chat uploads through the `dm-upload-media` edge function, which only
- * takes these image types (see supabase/functions/dm-upload-media/index.ts),
- * and the chat message type only knows how to show a picture. Documents are a
- * DM-only feature on the backend (cdn.service.ts, ALLOWED_DOCUMENT_TYPES), so
- * a PDF here used to go all the way to the upload, be refused there, and come
- * back as a bare "Failed to send message" with the typed text already gone.
- * Checking first keeps the composer intact and says what went wrong.
- */
+import { ATTACHMENT_ACCEPT, isAllowedAttachment } from './attachments';
 
-/** Mirrors the image half of `allowedTypes` in dm-upload-media. */
+const mediaTypes = ['video/mp4', 'video/webm', 'video/quicktime', 'audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg'];
 export const PUBLIC_CHAT_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'] as const;
 
-/** Mirrors the size cap in dm-upload-media. */
+export const PUBLIC_CHAT_ACCEPT = [...PUBLIC_CHAT_IMAGE_TYPES, ...mediaTypes, ATTACHMENT_ACCEPT].join(',');
 export const PUBLIC_CHAT_IMAGE_MAX_SIZE = 10 * 1024 * 1024;
 
 export interface PublicChatMediaCheck {
@@ -26,10 +16,14 @@ export interface PublicChatMediaCheck {
 
 export function validatePublicChatMedia(file: Pick<File, 'type' | 'size' | 'name'>): PublicChatMediaCheck {
   const type = (file.type || '').toLowerCase();
+  if (!file.size) return { ok: false, error: _translateCopy('chat.emptyFile', { defaultValue: 'This file is empty.' }) };
   if (!type.startsWith('image/')) {
-    return {
-      ok: false,
-      error: _translateCopy('copy.71ba503b40e2', { defaultValue: 'Files can only be shared in direct messages. Public Chat accepts photos (JPG, PNG, GIF, WebP).' }),
+    if (!mediaTypes.includes(type) && !isAllowedAttachment(file.name)) {
+      return { ok: false, error: _translateCopy('chat.invalidFile', { defaultValue: 'Unsupported chat attachment.' }) };
+    }
+    const size = mediaTypes.includes(type) && type.startsWith('video/') ? 25 : 10;
+    return file.size <= size * 1024 * 1024 ? { ok: true } : {
+      ok: false, error: _translateCopy('dm.attachTooLarge', { defaultValue: '{{name}} is over the {{size}} MB limit.', name: file.name, size }),
     };
   }
   if (!(PUBLIC_CHAT_IMAGE_TYPES as readonly string[]).includes(type)) {

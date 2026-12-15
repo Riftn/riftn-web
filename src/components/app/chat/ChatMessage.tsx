@@ -1,3 +1,4 @@
+import { PublicAttachment } from '@/components/app/chat/PublicAttachment';
 import { formatMessageTime } from '@/i18n/date-locale';
 import { outsideImage } from '@/lib/outside-image';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -638,12 +639,14 @@ export const ChatMessage = memo(function ChatMessage({
         
         {message.type === 'image' && message.imageUrl && (
           <div className="mt-1">
-            <img 
-              src={message.imageUrl} 
-              alt={_copy("copy.f9c984552075", { defaultValue: "Shared image" })} 
+            <PublicAttachment url={message.imageUrl}>
+            <img
+              src={message.imageUrl}
+              alt={_copy("copy.f9c984552075", { defaultValue: "Shared image" })}
               className="max-w-xs max-h-64 rounded-lg object-cover cursor-zoom-in"
               onClick={() => setViewingImage(message.imageUrl!)}
             />
+            </PublicAttachment>
             <FullscreenImageViewerLazy
               images={viewingImage ? [viewingImage] : []}
               initialIndex={0}

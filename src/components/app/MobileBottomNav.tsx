@@ -41,6 +41,7 @@ import { MessagesNavGlyph } from '@/components/app/navigation/MessagesNavGlyph';
 import Plus from "@/components/ui/cut-icons/add";
 import Camera from "@/components/ui/cut-icons/camera";
 import { useNavBarColour, useNavCentre, useNavShrink } from "@/lib/nav-bar-style";
+import { useAppTheme } from '@/contexts/ThemeContext';
 // "My badge colour" only: reads your badge tier, so it loads when picked.
 const NavBadgeTint = lazy(() => import("@/components/app/NavBadgeTint"));
 import "@/styles/nav-gold.css";
@@ -191,7 +192,7 @@ export function MobileBottomNav() {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const { t } = useTranslation();
-  const navCentre = useNavCentre();
+  const navCentre = useNavCentre(useAppTheme().themeChoice === 'colourful');
   const navColour = useNavBarColour();
   const { currentSpace, isConnected, isModalOpen } = useStage();
   const hasStageChip = !!currentSpace && isConnected && !isModalOpen && !isKidsModeLocked();
