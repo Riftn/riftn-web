@@ -1,0 +1,52 @@
+name: Verify Riftn 2f9296384fee4b8e391566d4920a039a36e8bd2b
+on:
+  push:
+    branches: [checks/riftn-2f9296384fee4b8e]
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: Verify 2f9296384fee4b8e391566d4920a039a36e8bd2b
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d1b07ba2cb82d5f390c8bc84bfb15a35f846e694
+          persist-credentials: false
+      - name: Verify source tree
+        run: test "$(git rev-parse HEAD^{tree})" = 19cef94cc13ea3b5bab54a2071049cad5c4f6c05
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: TypeScript and release checks
+        shell: bash
+        run: |
+          npm install --global pnpm@9.15.9
+          pnpm install --frozen-lockfile
+          pnpm exec tsc --noEmit -p tsconfig.app.json
+          pnpm exec tsc --noEmit -p tsconfig.node.json
+          node scripts/check-priority-locales.mjs
+          node scripts/i18n-coverage.mjs --floor
+          node scripts/i18n-key-check.mjs
+          node scripts/i18n-fanout.mjs --check
+          node scripts/i18n-script-check.mjs
+          node --test scripts/i18n-guards.test.mjs scripts/security-dependencies.test.cjs scripts/class-attr-selectors.test.mjs scripts/theme-gated-rules.test.mjs scripts/wide-utilities.test.mjs
+          pnpm exec vitest run --maxWorkers=3
+          export WORKERS_CI_COMMIT_SHA=2f9296384fee4b8e391566d4920a039a36e8bd2b
+          node scripts/production-routing.mjs
+          pnpm build
+          node -e "if(require('./dist/version.json').id !== '2f929638')process.exit(1)"
+          CI=true node scripts/carry-retired-assets.mjs https://riftn.com dist
+          unset CI
+          pnpm exec wrangler deploy --dry-run --outdir worker --config wrangler.jsonc
+          tar czf "$RUNNER_TEMP/web-2f929638.tgz" dist worker
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-2f929638
+          path: ${{ runner.temp }}/web-2f929638.tgz
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
