@@ -114,7 +114,6 @@ import { trackShare } from '@/lib/analytics';
 import { toStoryboard } from '@/lib/storyboard';
 import { storedVideoAspect, storedVideoSizeShown } from '@/lib/video-aspect';
 import { profilePath } from '@/lib/profile-path';
-import { displayPostTitle } from '@/lib/post-caption';
 
 /*
  * The post goes up first; everything below it waits its turn. These were
@@ -262,14 +261,12 @@ function getContentType(post: DeHubNFT): 'video' | 'image' | 'post' | 'live' {
  */
 function toVideoItem(nft: DeHubNFT): VideoItem {
   const views = formatViews(resolveViewCount(nft)).replace(' views', '');
-  const storedTitle = nft.title || nft.name || '';
-  const rawDescription = nft.description && nft.description !== storedTitle ? nft.description : undefined;
+  const title = nft.title || nft.name || '';
+  const rawDescription = nft.description && nft.description !== title ? nft.description : undefined;
   // Videos can carry an attached sound as a [soundtrack:…] tag — play it, don't print it.
   const soundtrack = parseSoundtrackTag(rawDescription);
   const soundtrackTokenId = soundtrack.soundtrackUrl ? rawDescription?.match(/\[soundtrack:(\d+)/)?.[1] : undefined;
   const description = rawDescription?.replace(/\[soundtrack:[^\]]*\]/g, '').trim() || undefined;
-  // Same rule as the feed: a title that is just the caption's first line is not shown twice.
-  const title = displayPostTitle(storedTitle, description);
   const rawTimestamp = nft.createdAt || nft.created_at || (nft as any).mintedAt || (nft as any).minted_at || (nft as any).updatedAt || (nft as any).updated_at;
   const timestamp = rawTimestamp && !/^(just now|\d+[smhdwy]|\d+mo)$/i.test(String(rawTimestamp).trim()) ? rawTimestamp : undefined;
 
@@ -1859,7 +1856,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
           postContext={{
             type: 'video',
             author: videoData.channel,
-            title: post.title || post.name || videoData.title,
+            title: videoData.title,
             imageUrl: videoData.thumbnail,
             videoUrl: videoData.videoUrl,
           }}
@@ -1961,7 +1958,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
           onOpenChange={setShowEditModal}
           tokenId={id || ''}
           canReplaceVideo={!videoData.isAudio}
-          currentTitle={post.title || post.name || ''}
+          currentTitle={videoData.title}
           currentDescription={videoData.description}
           currentContentRating={videoData.contentRating}
           currentSpoilerText={videoData.spoilerText}

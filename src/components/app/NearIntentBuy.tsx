@@ -12,7 +12,8 @@ import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { cryptoPurchaseApi } from '@/lib/api/crypto-purchase';
+import { cryptoPurchaseApi, tokenPurchaseApi } from '@/lib/api/crypto-purchase';
+import { APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
 import { canSendPayment, estimateMinutes, formatPaymentAmount, paymentChainName, purchasePhase, validDhbAmount } from '@/lib/crypto-purchase';
 import { useCryptoPurchase } from '@/hooks/use-crypto-purchase';
 import { refreshWalletBalances } from '@/lib/wallet/balance-refresh';
@@ -35,7 +36,7 @@ import { DHB_SALES_PAUSED } from '@/lib/dhb-sales';
 
 const tokenLogos: Record<string, string> = { ETH: ethLogo, USDC: usdcLogo, USDT: usdtLogo, BTC: btcLogo, SOL: solLogo, BNB: bnbLogo };
 
-function PaymentPair({ payAmount, paySymbol, payChain, receiveAmount, editable = false, onPayChange, onReceiveChange }: { payAmount?: string; paySymbol?: string; payChain?: string; receiveAmount: number; editable?: boolean; onPayChange?: (value: string) => void; onReceiveChange?: (value: string) => void }) {
+function PaymentPair({ payAmount, paySymbol, payChain, receiveAmount, receiveChain = 'Base', editable = false, onPayChange, onReceiveChange }: { payAmount?: string; paySymbol?: string; payChain?: string; receiveAmount: number; receiveChain?: string; editable?: boolean; onPayChange?: (value: string) => void; onReceiveChange?: (value: string) => void }) {
   const { t } = useTranslation();
   const payLogo = paySymbol ? tokenLogos[paySymbol] : undefined;
   return <div className="relative space-y-2" aria-label={t('nearBuy.title')}>
@@ -49,13 +50,21 @@ function PaymentPair({ payAmount, paySymbol, payChain, receiveAmount, editable =
     </div>
     <div className="relative z-10 -my-4 flex justify-center"><span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-zinc-900 text-white"><ArrowDown className="h-4 w-4" /></span></div>
     <div className="rounded-2xl border border-white/15 bg-white/[0.07] px-4 py-3.5">
-      <div className="flex items-center justify-between text-xs text-zinc-400"><span>{t('buyCoins.youReceive')}</span><span>Base</span></div>
+      <div className="flex items-center justify-between text-xs text-zinc-400"><span>{t('buyCoins.youReceive')}</span><span>{receiveChain}</span></div>
       <div className="mt-2 flex items-center gap-3"><img src={dehubCoin} alt="" className="h-9 w-9 shrink-0 rounded-full object-contain" />{editable ? <Input inputMode="numeric" value={receiveAmount > 0 ? String(receiveAmount) : ''} onChange={e => onReceiveChange?.(e.target.value)} className="min-w-0 flex-1 border-0 bg-transparent px-0 text-xl font-semibold tabular-nums text-white focus-visible:ring-0" aria-label={t('buyCoins.youReceive')} /> : <span className="min-w-0 flex-1 truncate text-xl font-semibold tabular-nums text-white">{receiveAmount > 0 ? receiveAmount.toLocaleString(undefined, { maximumFractionDigits: 2 }) : '—'}</span>}<span className="text-sm font-semibold text-white">{t('buyCoins.tokensUnit')}</span></div>
     </div>
   </div>;
 }
 
-export function NearIntentBuy({ tokensToReceive, active, onDelivered }: { tokensToReceive: number; active?: boolean; onDelivered?: () => void }) {
+/** Smallest Token purchase, US$1 at 1,000 Tokens per dollar. */
+export const MIN_TOKEN_PURCHASE = 1000;
+
+/**
+ * `deliverAs="app_tokens"` buys Riftn Tokens: the payment is added to the
+ * buyer's Token balance and nothing is sent on chain, so the DHB sales pause
+ * does not apply.
+ */
+export function NearIntentBuy({ tokensToReceive, active, onDelivered, deliverAs }: { tokensToReceive: number; active?: boolean; onDelivered?: () => void; deliverAs?: 'app_tokens' }) {
   const { t } = useTranslation();
   const { walletAddress, user, refreshUser } = useAuth();
   const location = useLocation();
@@ -66,8 +75,11 @@ export function NearIntentBuy({ tokensToReceive, active, onDelivered }: { tokens
   const [connectingSolana, setConnectingSolana] = useState(false);
   const [amountText, setAmountText] = useState(String(Math.max(1, Math.floor(tokensToReceive))));
   const amount = Math.floor(Number(amountText) || 0);
+  const appTokens = deliverAs === 'app_tokens';
+  const salesPaused = DHB_SALES_PAUSED && !appTokens;
+  const validAmount = validDhbAmount(amount) && (!appTokens || amount >= MIN_TOKEN_PURCHASE);
   const isActive = visible && (active || isBuyRoute(location.pathname));
-  const flow = useCryptoPurchase(cryptoPurchaseApi, walletAddress || '', amount, isActive, user?.solanaAddress || undefined);
+  const flow = useCryptoPurchase(appTokens ? tokenPurchaseApi : cryptoPurchaseApi, walletAddress || '', amount, isActive, user?.solanaAddress || undefined);
   const { purchase, quote, selected, busy } = flow;
   const deliveredRef = useRef<string | null>(null);
   const picker = usePaymentPicker(flow.assets, walletAddress || '', user?.solanaAddress || undefined, isActive, loadPaymentBalances, flow.selectAsset);
@@ -133,7 +145,7 @@ export function NearIntentBuy({ tokensToReceive, active, onDelivered }: { tokens
   const begin = async () => {
     picker.lockSelection();
     if (!quote) return flow.price();
-    if (DHB_SALES_PAUSED) return;
+    if (salesPaused) return;
     const saved = await flow.create();
     if (saved?.route === 'direct' && saved.amountInFormatted === quote.amountInFormatted) await flow.pay(saved, sendPayment);
   };
@@ -154,9 +166,13 @@ export function NearIntentBuy({ tokensToReceive, active, onDelivered }: { tokens
     if (purchase?.tokenSendStatus === 'sent' && purchase.id !== deliveredRef.current) {
       deliveredRef.current = purchase.id;
       refreshWalletBalances(queryClient);
+      if (appTokens) {
+        queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
+        toast.success(t('bankTopup.added'));
+      }
       onDelivered?.();
     }
-  }, [purchase?.id, purchase?.tokenSendStatus, queryClient, onDelivered]);
+  }, [purchase?.id, purchase?.tokenSendStatus, queryClient, onDelivered, appTokens, t]);
   const copy = async (value: string) => {
     try { await navigator.clipboard.writeText(value); toast.success(t('nearBuy.copied')); }
     catch { toast.error(t('nearBuy.copyFailed')); }
@@ -166,25 +182,25 @@ export function NearIntentBuy({ tokensToReceive, active, onDelivered }: { tokens
   const field = 'bg-zinc-800 border-zinc-700 text-white';
 
   return <section data-page-bento className="bg-zinc-900 rounded-2xl p-4 space-y-4" aria-label={t('nearBuy.title')}>
-    <div><h2 className="text-white font-semibold">{t('nearBuy.title')}</h2><p className="text-xs text-zinc-400 mt-1">{t('nearBuy.description')}</p></div>
+    <div><h2 className="text-white font-semibold">{t('nearBuy.title')}</h2><p className="text-xs text-zinc-400 mt-1">{t(appTokens ? 'cryptoTopup.subtitle' : 'nearBuy.description')}</p></div>
     {flow.historyFailed && <p role="alert" className="text-amber-300 text-sm">{t('nearBuy.historyError')} <button onClick={flow.refresh} className="underline">{t('nearBuy.retry')}</button></p>}
     {purchase ? <div className="space-y-3">
-      <div aria-live="polite" className="space-y-1"><h3 className="text-white font-semibold">{t(`nearBuy.phase_${phase}`)}</h3><p className="text-zinc-400 text-sm">{t(direct && phase === 'awaiting' ? 'nearBuy.reviewPay' : `nearBuy.detail_${phase}`)}</p></div>
-      <PaymentPair payAmount={purchase.amountInFormatted} paySymbol={purchase.originSymbol} payChain={purchase.originBlockchain} receiveAmount={Number(purchase.tokenReceived || purchase.estimatedTokensToReceive || 0)} />
+      <div aria-live="polite" className="space-y-1"><h3 className="text-white font-semibold">{t(`nearBuy.phase_${phase}`)}</h3><p className="text-zinc-400 text-sm">{t(direct && phase === 'awaiting' ? 'nearBuy.reviewPay' : appTokens && phase === 'delivered' ? 'cryptoTopup.delivered' : `nearBuy.detail_${phase}`)}</p></div>
+      <PaymentPair payAmount={purchase.amountInFormatted} paySymbol={purchase.originSymbol} payChain={purchase.originBlockchain} receiveAmount={Number(purchase.creditedTokens || purchase.tokenReceived || purchase.estimatedTokensToReceive || 0)} receiveChain={appTokens ? 'Riftn' : 'Base'} />
       {flow.statusFailed && <p role="alert" className="text-amber-300 text-sm">{t('nearBuy.statusError')}</p>}
       {phase === 'awaiting' && !canSendPayment(purchase, flow.now) && <p role="alert" className="text-amber-300 text-sm">{t('nearBuy.statusError')}</p>}
       <Button variant="glass" onClick={flow.refresh}>{t('nearBuy.checkStatus')}</Button>
       {flow.lastChecked && <p className="text-xs text-zinc-500">{t('nearBuy.lastChecked', { time: new Date(flow.lastChecked).toLocaleTimeString() })}</p>}
       {!direct && canSendPayment(purchase, flow.now) && <p className="text-xs text-amber-200">{t('nearBuy.sendExact', { amount: purchase.amountInFormatted || '', symbol: purchase.originSymbol || '', chain: paymentChainName(purchase.originBlockchain || '') })}</p>}
-      <div className="space-y-1 text-xs text-zinc-500">{estimate}<p>{t('nearBuy.gasReserve', { amount: (purchase.gasReserveUsd || 0).toFixed(4) })}</p><p>{t('nearBuy.saved')}</p></div>
+      <div className="space-y-1 text-xs text-zinc-500">{estimate}{!appTokens && <p>{t('nearBuy.gasReserve', { amount: (purchase.gasReserveUsd || 0).toFixed(4) })}</p>}<p>{t('nearBuy.saved')}</p></div>
       <p className="text-xs text-zinc-400">{t('nearBuy.deadline', { date: new Date(purchase.expiresAt * 1000).toLocaleString() })}</p>
       {direct && canSendPayment(purchase, flow.now) && <Button variant="glass" className="w-full" disabled={!!busy} onClick={() => flow.pay(purchase, sendPayment)}>{busy ? t('nearBuy.loading') : t('nearBuy.pay')}</Button>}
       {!direct && <div className="rounded-lg bg-zinc-800 p-3 break-all font-mono text-xs text-white select-all">{purchase.depositAddress}</div>}
       {!direct && canSendPayment(purchase, flow.now) && <Button variant="glass" className="w-full" onClick={() => copy(purchase.depositAddress)}>{t('nearBuy.copyPayment')}</Button>}
       {purchase.depositMemo != null && <div className="rounded-xl border border-amber-400/40 p-3 space-y-2"><p className="text-amber-300 text-sm">{t('nearBuy.memoNotice')}</p><p className="text-white font-mono break-all select-all">{purchase.depositMemo}</p>{canSendPayment(purchase, flow.now) && <Button variant="glass" onClick={() => copy(purchase.depositMemo!)}>{t('nearBuy.copyMemo')}</Button>}</div>}
       {!direct && <p className="text-xs text-zinc-400 break-all">{t('nearBuy.refundReceipt', { address: purchase.refundTo || '' })}</p>}
-      <p className="text-xs text-zinc-400 break-all">{t('nearBuy.destination', { address: purchase.receiverAddress || walletAddress })}</p>
-      {purchase.tokenSendTxnHash && /^0x[0-9a-fA-F]{64}$/.test(purchase.tokenSendTxnHash) && <a className="text-white underline text-sm" href={`https://basescan.org/tx/${purchase.tokenSendTxnHash}`} target="_blank" rel="noreferrer">{t('nearBuy.viewDelivery')}</a>}
+      {!appTokens && <p className="text-xs text-zinc-400 break-all">{t('nearBuy.destination', { address: purchase.receiverAddress || walletAddress })}</p>}
+      {!appTokens && purchase.tokenSendTxnHash && /^0x[0-9a-fA-F]{64}$/.test(purchase.tokenSendTxnHash) && <a className="text-white underline text-sm" href={`https://basescan.org/tx/${purchase.tokenSendTxnHash}`} target="_blank" rel="noreferrer">{t('nearBuy.viewDelivery')}</a>}
       <button className="block text-xs text-zinc-400 underline break-all" onClick={() => copy(purchase.id)}>{t('nearBuy.purchaseId', { id: purchase.id })}</button>
       <Button variant="ghost" className="w-full text-white" onClick={() => { flow.setPurchase(null); setAgreed(false); }}>{t('nearBuy.startAnother')}</Button>
     </div> : <>
@@ -203,11 +219,11 @@ export function NearIntentBuy({ tokensToReceive, active, onDelivered }: { tokens
       {selected && (picker.other || selected.symbol === picker.currency) && <>
         {!direct && <><label className="block text-sm text-zinc-300">{t('nearBuy.refundAddress', { chain: paymentChainName(selected.blockchain) })}<Input value={flow.refund} onChange={e => flow.setRefund(e.target.value)} disabled={!!busy} placeholder={t('nearBuy.refundPlaceholder')} className={`mt-1 ${field}`} /></label>
         <p className="text-xs text-zinc-400">{t('nearBuy.refundHint')}</p></>}
-        <PaymentPair editable onPayChange={changePayAmount} onReceiveChange={changeReceiveAmount} payAmount={quote?.amountInFormatted} paySymbol={selected.symbol} payChain={selected.blockchain} receiveAmount={quote?.estimatedTokensToReceive || amount} />
-        {quote && <div className="space-y-1 text-xs text-zinc-500"><p>{t('nearBuy.gasReserve', { amount: (quote.gasReserveUsd || 0).toFixed(4) })}</p>{estimate}</div>}
+        <PaymentPair editable onPayChange={changePayAmount} onReceiveChange={changeReceiveAmount} payAmount={quote?.amountInFormatted} paySymbol={selected.symbol} payChain={selected.blockchain} receiveAmount={quote?.estimatedTokensToReceive || amount} receiveChain={appTokens ? 'Riftn' : 'Base'} />
+        {quote && <div className="space-y-1 text-xs text-zinc-500">{!appTokens && <p>{t('nearBuy.gasReserve', { amount: (quote.gasReserveUsd || 0).toFixed(4) })}</p>}{estimate}</div>}
         {quote && <label className="flex gap-2 text-xs text-zinc-300"><input type="checkbox" checked={agreed} disabled={busy === 'create'} onChange={e => setAgreed(e.target.checked)} /><span>{t('nearBuy.acceptTerms')} <a href="/docs/terms-of-service" target="_blank" rel="noreferrer" className="underline">{t('nearBuy.terms')}</a></span></label>}
         {needsSolana && <Button variant="glass" className="w-full" disabled={connectingSolana} onClick={connectSolana}>{t(connectingSolana ? 'nearBuy.loading' : 'nearBuy.connectSolana')}</Button>}
-        {!needsSolana && <Button variant="glass" className="w-full" disabled={flow.loading || flow.historyFailed || !!busy || !validDhbAmount(amount) || (!!quote && (DHB_SALES_PAUSED || !flow.refund.trim() || !agreed))} onClick={begin}>{busy ? t('nearBuy.loading') : quote && DHB_SALES_PAUSED ? t('stores.soldOutButton') : quote ? t(direct ? 'nearBuy.pay' : 'nearBuy.paymentAction') : t('nearBuy.getQuote')}</Button>}
+        {!needsSolana && <Button variant="glass" className="w-full" disabled={flow.loading || flow.historyFailed || !!busy || !validAmount || (!!quote && (salesPaused || !flow.refund.trim() || !agreed))} onClick={begin}>{busy ? t('nearBuy.loading') : quote && salesPaused ? t('stores.soldOutButton') : quote ? t(direct ? 'nearBuy.pay' : 'nearBuy.paymentAction') : t('nearBuy.getQuote')}</Button>}
       </>}
     </>}
     {flow.error && <p role="alert" className="text-sm text-red-400">{flow.error}</p>}

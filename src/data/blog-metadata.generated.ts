@@ -4184,15 +4184,16 @@ export const newPostsMetadata: BlogPost[] = [
   {
     "id": "protect-your-live-community",
     "slug": "protect-your-live-community",
-    "title": "When a live stream disappears, what should a creator check?",
-    "excerpt": "Tell a broadcast failure from an audience restriction, document an appeal and give viewers a reliable way back to your next show.",
-    "seoDescription": "Tell a broadcast failure from an audience restriction, document an appeal and give viewers a reliable way back to your next show.",
+    "title": "Why live streams get removed or shadowbanned and how to protect your community",
+    "excerpt": "Compare YouTube and TikTok restrictions, appeal a removal and keep your live community connected through Riftn.",
+    "seoDescription": "Compare YouTube and TikTok restrictions, appeal a removal and keep your live community connected through Riftn.",
     "bannerImage": "/media/protect-your-live-community-banner-r2.jpg",
-    "bannerImageAlt": "When a live stream disappears, what should a creator check?",
+    "bannerImageAlt": "Why live streams get removed or shadowbanned and how to protect your community",
     "author": {
       "name": "Mal Jan"
     },
     "publishedAt": "2026-12-12T19:11:00.000Z",
+    "updatedAt": "2026-12-15T07:04:00.000Z",
     "readingTime": 2,
     "tags": [
       "Live streaming",
@@ -4613,8 +4614,8 @@ export const newPostsMetadata: BlogPost[] = [
   {
     "id": "bluesky-vs-mastodon-vs-farcaster-vs-riftn-privacy",
     "slug": "bluesky-vs-mastodon-vs-farcaster-vs-riftn-privacy",
-    "title": "Bluesky vs Mastodon vs Farcaster vs Riftn: Which Is Best for Privacy in 2026?",
-    "excerpt": "Four decentralized social networks, compared on what matters for privacy: who can read your messages, what is public by default, who holds your data and who can change the rules.",
+    "title": "Bluesky vs Farcaster vs Nostr for creators, with Mastodon, Lens and Riftn",
+    "excerpt": "Compare six networks on creator income, feed control, portability and privacy. See how Riftn hosts keep 90% to 99% of tips before other costs.",
     "content": "",
     "bannerImage": "/media/bluesky-vs-mastodon-vs-farcaster-vs-riftn-banner-r2.jpg",
     "bannerImageAlt": "Bluesky vs Mastodon vs Farcaster vs Riftn: which decentralized social network is best for privacy in 2026",
@@ -4622,7 +4623,7 @@ export const newPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-11-24T22:00:00.000Z",
-    "updatedAt": "2026-12-12T19:20:00.000Z",
+    "updatedAt": "2026-12-15T07:04:00.000Z",
     "tags": [
       "Bluesky",
       "Mastodon",
@@ -4634,8 +4635,8 @@ export const newPostsMetadata: BlogPost[] = [
     "readingTime": 6,
     "featured": false,
     "status": "published",
-    "seoTitle": "Bluesky vs Mastodon vs Farcaster vs Riftn: Best for Privacy (2026)",
-    "seoDescription": "Bluesky, Mastodon, Farcaster and Riftn compared on privacy in 2026: encrypted DMs, public likes, hidden follows, who holds your data and who sets the rules."
+    "seoTitle": "Bluesky, Farcaster and Nostr for creators in 2026",
+    "seoDescription": "Compare six networks on creator income, feed control, portability and privacy. See how Riftn hosts keep 90% to 99% of tips before other costs."
   },
   {
     "id": "tanrinin-gozu-nedir",
