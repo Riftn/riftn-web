@@ -29,7 +29,7 @@ import "./lib/toast-i18n-interceptor";
 // locales/en.json and other languages are merged lazily by loadLanguage()
 // (see src/i18n/index.ts). The old static import evaluated a 600-line
 // all-language map on the main thread at boot.
-import App, { preloadAppLayout, preloadDocsSurface, preloadFullScreenChat, preloadPostPage, preloadWalletProviders } from "./App.tsx";
+import App, { preloadArcadePlayer, preloadAppLayout, preloadDocsSurface, preloadFullScreenChat, preloadPostPage, preloadWalletProviders } from "./App.tsx";
 import { opensWithoutHome } from "./lib/home-code-route";
 import { preloadHomePage } from "./lib/home-page-code";
 import { loadThemeCss } from "./lib/theme-css";
@@ -195,7 +195,10 @@ const render = () => {
 const finishMobileBootWait = beginMobileBootWait();
 const bootThemeCss = loadThemeCss(document.documentElement.hasAttribute('data-colourful') ? 'colourful' : document.documentElement.dataset.theme);
 // Docs and full-screen chat own their viewport without the feed layout.
-const preloadRoute = document.documentElement.hasAttribute('data-boot-docs')
+// The full-screen globe owns the viewport and never mounts the feed layout.
+const globePlayer = /^\/arcade\/gods-eye\/?$/i.test(location.pathname);
+const preloadRoute = globePlayer ? preloadArcadePlayer
+  : document.documentElement.hasAttribute('data-boot-docs')
   ? preloadDocsSurface
   : /^\/chat\/?$/i.test(location.pathname) ? preloadFullScreenChat
     // Home's feed is behind every address except the pages that stand alone
@@ -204,7 +207,7 @@ const preloadRoute = document.documentElement.hasAttribute('data-boot-docs')
     : opensWithoutHome(location.pathname) ? preloadAppLayout
       : () => Promise.all([preloadAppLayout(), preloadHomePage()]);
 const routeReady = preloadRoute();
-if (opensWithoutHome(location.pathname) && !SAVE_DATA) {
+if (!globePlayer && opensWithoutHome(location.pathname) && !SAVE_DATA) {
   // Fetched once this page has settled, so a tap on Home finds it ready.
   const warmHome = () => { void preloadHomePage().catch(() => undefined); };
   const whenIdle = () => ('requestIdleCallback' in window

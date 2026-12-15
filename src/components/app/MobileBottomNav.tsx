@@ -11,7 +11,6 @@ import { useStage } from '@/contexts/StageContext';
 import { useScrollDirection } from '@/hooks/use-scroll-direction';
 import { useKeyboardOpen } from '@/hooks/use-keyboard-open';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { useAppTheme } from '@/contexts/ThemeContext';
 import { isHomePath, isOnLiveFeed } from '@/lib/home-path';
 import { isHomeFeedRoute } from '@/lib/home-routes';
 import { disarmHomeNavIntent, resolveHomeNavIntent } from '@/lib/home-nav-intent';
@@ -41,6 +40,8 @@ import { MessagesNavGlyph } from '@/components/app/navigation/MessagesNavGlyph';
 import Plus from "@/components/ui/cut-icons/add";
 import Camera from "@/components/ui/cut-icons/camera";
 import { useNavBarColour, useNavCentre, useNavShrink } from "@/lib/nav-bar-style";
+import riftnMark from '@/assets/dehub-mark-tight.png';
+import { useAppTheme } from '@/contexts/ThemeContext';
 // "My badge colour" only: reads your badge tier, so it loads when picked.
 const NavBadgeTint = lazy(() => import("@/components/app/NavBadgeTint"));
 import "@/styles/nav-gold.css";
@@ -191,8 +192,9 @@ export function MobileBottomNav() {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const { t } = useTranslation();
-  const scroller = useAppTheme().theme === 'scroller';
-  const navCentre = useNavCentre();
+  const { theme, themeChoice } = useAppTheme();
+  const scroller = theme === 'scroller';
+  const navCentre = useNavCentre(themeChoice === 'colourful');
   const navColour = useNavBarColour();
   const { currentSpace, isConnected, isModalOpen } = useStage();
   const hasStageChip = !!currentSpace && isConnected && !isModalOpen && !isKidsModeLocked();
@@ -448,7 +450,18 @@ export function MobileBottomNav() {
                             backgroundColor: 'rgba(255,255,255,0.18)',
                           }}
                         />
-                        {!scroller && navCentre === 'camera' ? (
+                        {!scroller && navCentre === 'riftn' ? (
+                          <span
+                            aria-hidden="true"
+                            data-nav-mark
+                            className="relative z-10 h-6 w-5"
+                            style={{
+                              backgroundColor: 'var(--nav-hi, currentColor)',
+                              mask: `url(${riftnMark}) center / contain no-repeat`,
+                              WebkitMask: `url(${riftnMark}) center / contain no-repeat`,
+                            }}
+                          />
+                        ) : !scroller && navCentre === 'camera' ? (
                           <Camera
                             data-nav-create-camera
                             className="w-6 h-6 md:w-7 md:h-7 relative"
