@@ -12,9 +12,16 @@ describe('guide tables', () => {
     expect(guideTable(['![Poster|avatar](/image.png)'])).toBeNull();
   });
 
-  it.each(creatorDecisionGuides.filter(guide => guide.content.includes('\n|')))('renders the comparison in $slug', ({ content }) => {
+  it.each(creatorDecisionGuides.filter(guide => guide.content.includes('\n|')))('renders every comparison in $slug', ({ content, slug }) => {
     const blocks = content.trim().split('\n\n').filter(block => block.startsWith('|'));
-    expect(blocks).toHaveLength(1);
-    expect(guideTable(blocks[0].split('\n'))?.body.length).toBeGreaterThanOrEqual(3);
+    const paired = [
+      'riftn-vs-nostr-censorship-resistance-token-incentives',
+      'protect-your-live-community',
+      'riftn-vs-discord-vs-telegram',
+    ];
+    expect(blocks).toHaveLength(paired.includes(slug) ? 2 : 1);
+    for (const block of blocks) {
+      expect(guideTable(block.split('\n'))?.body.length).toBeGreaterThanOrEqual(3);
+    }
   });
 });

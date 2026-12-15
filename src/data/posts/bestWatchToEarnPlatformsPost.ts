@@ -11,6 +11,15 @@ export const bestWatchToEarnPlatformsPost: BlogPostType = {
 
 We have kept this fair. Where a competitor has a strong feature, we say so; where Riftn has a limitation, we say that too. The aim is a guide you can act on, not a leaderboard with our name rubber-stamped at the top.
 
+For a live show, ask who can set a reward and who receives it. Run a small test before advertising a payout.
+
+| Service | What to check before a show | Budget question |
+| --- | --- | --- |
+| Riftn | Open the live composer and check bounty eligibility | Hosts keep 90% of standard tips or 99% at Megalodon before other costs. Viewer rewards use a separate pool |
+| Theta | Confirm your chosen video service still supports viewing rewards | Are there current withdrawal limits? |
+| DLive | Check the channel reward chest and its distribution rules | Who can contribute and when can viewers claim? |
+| Rewarded.tv | Confirm current availability and support for your own live feed | Can you fund an event or only earn by watching a catalogue? |
+
 ## Watch-to-earn for live broadcasters
 
 A broadcaster funding a bounty is setting a budget for viewers. A viewer tipping the broadcaster is supporting the show. Keep the two amounts separate when calculating the cost of an event.

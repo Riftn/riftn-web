@@ -57,6 +57,14 @@ See [how public interactions affect privacy](/guides/bluesky-vs-mastodon-vs-farc
     status: "published",
     featured: false,
     content: `
+Riftn hosts keep 90 to 99 of every 100 units tipped before other costs, while Nostr zaps send value through Lightning without a protocol-wide revenue split. A Riftn bounty pays qualifying viewers from a funded pool, so a first view alone earns the host nothing.
+
+| Creator decision | Choose Nostr if | Choose Riftn if |
+| --- | --- | --- |
+| Taking payments | You want to choose a zap client and wallet and check their fees | You want tips in the show, with a 10% standard or 1% Megalodon fee |
+| Distributing an announcement | You want to sign once and publish to several relays | You want followers to find the newest update first in Following |
+| Handling removal | You can manage keys and find relays willing to carry your posts | You want integrated live chat and can keep a separate backup of the show |
+
 **Choose Nostr for direct control over signing keys and relay selection. Choose Riftn for a hosted broadcast with live chat and viewer rewards.** The difference becomes clear when a service goes down. Riftn publishes this guide.
 
 ## What happens to the next show?
@@ -173,6 +181,15 @@ Open the post information and look for the token ID and transaction hash. Check 
     status: "published",
     featured: false,
     content: `
+A removed stream and a stream missing from recommendations need different responses. People often call the second case a shadowban. Check what a viewer can actually play before announcing a takedown.
+
+| What changed | Possible cause | Protect your community |
+| --- | --- | --- |
+| A platform sends a rights notice | Music or footage triggered a copyright claim | Save the notice and licence evidence. Use the appeal route before rebroadcasting |
+| A channel loses live access | A platform rule or account restriction applies | Check the stated duration and update your independent schedule. Respect restrictions during review |
+| The direct link works but discovery falls | Ranking, age filters or audience settings changed | Test with a consenting follower. Post the next start time to an opt-in list |
+| Every link fails without a notice | Encoder or hosting outage | Check the provider status page and give viewers a time for the next update |
+
 A drop in viewers alone cannot tell you whether a platform limited distribution. Start with one question. **Can an eligible viewer open the direct link and play the stream?** Save the link and the time before changing anything.
 
 ## Work through the symptoms
@@ -211,6 +228,14 @@ For a Riftn show, [check the camera or OBS setup](/stream) and ask a moderator t
     featured: false,
     content: `
 **Use Discord for role-based rooms, Telegram for channel announcements and Riftn for a live event with an eligible viewer bounty.** A group can keep its existing chat and test a single rewarded event first. Riftn publishes this guide.
+
+Start with a free room or channel for planning. For a paid event, price any optional bot, subscription or mint separately. A 100-unit viewer pool shared equally among 20 qualifying accounts gives a budget of 5 each before costs. That example assumes equal shares. Check the actual campaign rules.
+
+| Best fit | Cost to plan for | Limitation |
+| --- | --- | --- |
+| Discord for private coordination | Basic server roles are free | A role gives access but does not fund a payout |
+| Telegram for announcements | Basic channels are free | A channel view does not establish who qualifies for a reward |
+| Riftn for a rewarded broadcast | Fund the bounty and review any mint quote | Once the pool runs out, extra views cannot draw from it |
 
 ## Match the tool to the job
 

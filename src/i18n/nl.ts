@@ -115,7 +115,7 @@ export const nl = {
   },
   dapp: {
     title: 'Een compleet ecosysteem',
-    intro1: "Riftn combineert berichten, livevideo, chat en een wallet in één app. Ontwikkelaars kunnen op het open protocol voortbouwen.",
+    intro1: "Met Riftn kun je in één app een uitzending aankondigen, live gaan, vragen in de chat beantwoorden en fooien ontvangen. De Live Now-badge op Bluesky verwijst naar een externe stream. Kies Riftn als je de uitzending en de chat op één plek wilt houden. Gebruik Bluesky om volgers naar een bestaande stream op een andere dienst te sturen. Ontwikkelaars kunnen apps bouwen met het opensourceprotocol.",
     intro2: 'De app wordt geschaald via een gedecentraliseerd mijnwerkersnetwerk en biedt gedeelde rekenkracht om inhoud te hosten, te transcoderen en te leveren die door het ontwerp voor altijd zou moeten leven.',
     intro3: 'Als het eerste protocol om inhoud te tokeniseren in 2023, hebben we een duurzame socialfi-oplossing gebouwd die makers en consumenten een overvloed aan tools biedt. Functies omvatten gecodeerde privécommunicatie, on-chain PPV-releases, verhandelbare abonnementen, betaalde DM\'s, ontgrendelbare inhoud, gedeelde advertentie-inkomsten en nog veel meer die deze documenten volledig dekken.',
     intro4: 'Aangezien gegevens de nieuwe olie zijn, kan het verstandig zijn om hier je kerngemeenschapsbasis op te bouwen en je bestaande sociale media-apps te gebruiken om gebruikers naar binnen te leiden om je eigen waardevolle database te laten groeien en ervoor te zorgen dat je bestand blijft tegen censuur. Wat er ook gebeurt, verlies nooit het contact met je publiek, fans, community of klanten.',

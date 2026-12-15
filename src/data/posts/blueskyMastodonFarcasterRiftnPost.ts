@@ -9,6 +9,17 @@ export const blueskyMastodonFarcasterRiftnPost: BlogPost = {
 
 **The short answer:** for private messages, Riftn is the only one of the four with end-to-end encrypted direct messages built into its own app. Mastodon gives you the most control over who runs your server. Bluesky and Farcaster make almost everything you do public by design.
 
+Bluesky vs Farcaster comes down to a broadcast link or an embedded interaction. For Farcaster vs Nostr, compare the app you want viewers to use with the relays you want to publish through. For Bluesky vs Nostr, decide whether choosing a feed or controlling relay distribution matters more.
+
+| Network | Feed and removal control | Creator income and rewards |
+| --- | --- | --- |
+| Bluesky | Choose feeds. A label or hosting decision can affect discovery | Check the linked video host for payment terms |
+| Mastodon | Choose a server and review its moderation policy | Link a supporter page where server rules allow |
+| Farcaster | Clients can rank or filter casts | A Mini App can set its own transaction terms |
+| Nostr | Clients select events from relays that may drop them | Lightning zaps depend on client and wallet support |
+| Lens Protocol | Check the app and its publishing rules | Check collect terms and fees for the specific post |
+| Riftn | Following sorts by time. Minting does not keep media online | Hosts retain 90 to 99 units per 100 tipped before other costs. Funded bounties reward eligible viewers |
+
 ## Which network fits your show?
 
 For an existing Twitch audience, Bluesky’s [Live Now badge](https://bsky.social/about/blog/01-26-2026-whats-next-at-bluesky) links to the broadcast. With Mastodon, check the server’s rules before promoting it. For a vote embedded in a post, [compare Farcaster Mini Apps with Riftn chat](/guides/riftn-vs-farcaster-decentralized-social-platform-comparison).
