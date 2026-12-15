@@ -1,3 +1,4 @@
+import { useIsMobile } from '@/hooks/use-mobile';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
 import { BrandIcon, ThemedIcon } from '@/components/app/war/WarHudIcon';
@@ -203,7 +204,10 @@ export default function ExplorePage() {
     staleTime: 5 * 60 * 1000,
   });
 
-  // Category browse feed (when a category is selected, not searching)
+  const mobileViewport = useIsMobile();
+  const scrollerGrid = theme === 'scroller' && !mobileViewport;
+  // Show a finite preview above the discovery sections. Categories still paginate.
+  const previewAll = scrollerGrid && !exploreCategoryId;
   const categoryBrowseFeed = useInfiniteQuery({
     queryKey: ['explore-category-feed', exploreCategoryId],
     queryFn: async ({ pageParam = 0 }) => {
@@ -222,7 +226,7 @@ export default function ExplorePage() {
     },
     getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.page + 1 : undefined,
     initialPageParam: 0,
-    enabled: !!exploreCategoryId && !searchQuery.trim(),
+    enabled: (!!exploreCategoryId || previewAll) && !searchQuery.trim(),
     staleTime: 1000 * 60 * 2,
   });
 
@@ -1122,13 +1126,13 @@ export default function ExplorePage() {
               )}
 
               {/* Category Browse Feed */}
-              {exploreCategoryId ? (
+              {(exploreCategoryId || previewAll) && (
                 <div
                   data-page-bento={phonePill ? undefined : true}
                   className={phonePill ? 'pt-2' : 'bg-zinc-900 rounded-2xl p-4 sm:p-6'}
                 >
                   {/* Phones name the category in the lit word above already. */}
-                  {!phonePill && (
+                  {!phonePill && exploreCategoryId && (
                   <h2 className="text-lg sm:text-xl font-bold text-white mb-4">
                     {exploreCategories.find(c => c.id === exploreCategoryId)?.name || exploreCategoryId}
                   </h2>
@@ -1156,8 +1160,8 @@ export default function ExplorePage() {
                       size="section"
                     />
                   ) : (
-                    <div className="space-y-4">
-                      {categoryFeedItems.map((feedItem, index) => {
+                    <div className={scrollerGrid ? "scroller-explore-grid" : "space-y-4"}>
+                      {(previewAll ? categoryFeedItems.slice(0, 6) : categoryFeedItems).map((feedItem, index) => {
                         const drawn = index < categoryCardsDrawn;
                         const cvStyle = !drawn ? PENDING_RESULT_STYLE : index < 3 ? undefined : OFFSCREEN_RESULT_STYLE;
                         if (feedItem.type === 'video') {
@@ -1168,7 +1172,7 @@ export default function ExplorePage() {
                           return <div key={image.id} style={cvStyle}>{drawn && <ImageCard post={image} />}</div>;
                         }
                       })}
-                      <div ref={categoryLoaderRef} className="h-10 flex items-center justify-center">
+                      {!previewAll && <div data-category-loader ref={categoryLoaderRef} className="h-10 flex items-center justify-center">
                         {categoryBrowseFeed.isFetchingNextPage && (
                           <div className="flex items-center gap-2 text-zinc-400">
                             <Loader2 className="w-4 h-4 animate-spin" />
@@ -1178,11 +1182,12 @@ export default function ExplorePage() {
                         {!categoryBrowseFeed.hasNextPage && categoryFeedItems.length > 0 && (
                           <p className="text-zinc-500 text-sm">{t('explorePage.noMoreResults')}</p>
                         )}
-                      </div>
+                      </div>}
                     </div>
                   )}
                 </div>
-              ) : (
+              )}
+              {!exploreCategoryId && (
                 <>
                   {phonePill ? (
                     <ExplorePhoneHome

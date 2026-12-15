@@ -1,5 +1,6 @@
 import { apiCall, getAuthToken } from './core';
 import { noteSignInWall } from '@/lib/sign-in-wall';
+import { followCountsHidden } from '@/lib/follow-counts';
 import { normalizeCategoryList } from '@/lib/category-names';
 import type {
   DeHubNFT,
@@ -120,7 +121,7 @@ export async function universalSearch(params: UniversalSearchParams): Promise<Un
         avatarUrl: item.avatarImageUrl || item.avatarUrl,
         avatarImageUrl: item.avatarImageUrl,
         verified: item.isVerified || false,
-        followerCount: typeof item.followers === 'number' ? item.followers : undefined,
+        followerCount: typeof item.followers === 'number' && !followCountsHidden(item) ? item.followers : undefined,
         isFollowing: item.isFollowing,
         followsYou: item.followsYou,
         coverImageUrl: item.coverImageUrl ?? null,
@@ -166,7 +167,7 @@ export async function universalSearch(params: UniversalSearchParams): Promise<Un
         avatarUrl: item.avatarImageUrl || item.avatarUrl,
         avatarImageUrl: item.avatarImageUrl,
         verified: item.isVerified || false,
-        followerCount: typeof item.followers === 'number' ? item.followers : undefined,
+        followerCount: typeof item.followers === 'number' && !followCountsHidden(item) ? item.followers : undefined,
         isFollowing: item.isFollowing,
         followsYou: item.followsYou,
         coverImageUrl: item.coverImageUrl ?? null,

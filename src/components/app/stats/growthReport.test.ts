@@ -12,12 +12,12 @@ describe('community milestones', () => {
     })) },
   };
 
-  it('excludes external allowances and legacy accounts', () => {
+  it('excludes external allowances and counts members like the chart', () => {
     const [daily, members, monthly] = growthReport(data);
     expect(daily.value).toBeNull();
     expect(monthly.value).toBeNull();
-    expect(members.value).toBe(4482);
-    expect(members.next).toBe(5000);
+    expect(members.value).toBe(6482);
+    expect(members.next).toBe(7500);
   });
 
   it('preserves zero and requires consecutive UTC dates across leap day', () => {

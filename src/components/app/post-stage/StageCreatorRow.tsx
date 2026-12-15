@@ -8,6 +8,7 @@
  * every other Follow button for the same person always agree.
  */
 import { useState, type ReactNode } from 'react';
+import { followCountsHidden } from '@/lib/follow-counts';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -63,7 +64,7 @@ export function StageCreatorRow({ name, avatar, handle, creatorId, badgeBalance,
     ? (overrides.get(creatorId.toLowerCase()) ?? profile?.isFollowing === true)
     : false;
   const isSelf = !!(walletAddress && creatorId && walletAddress.toLowerCase() === creatorId.toLowerCase());
-  const followers = typeof profile?.followers === 'number' ? profile.followers : undefined;
+  const followers = typeof profile?.followers === 'number' && (isSelf || !followCountsHidden(profile)) ? profile.followers : undefined;
 
   const openProfile = () => {
     if (cleanHandle) navigate(profilePath(cleanHandle));

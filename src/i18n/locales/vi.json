@@ -7211,6 +7211,7 @@
     "youGet": "Bạn nhận được",
     "holderGets": "Người sở hữu nhận được",
     "offerNote": "{{symbol}} của bạn vẫn ở trong ví của bạn cho đến khi người sở hữu chấp nhận. Bạn có thể hủy bất kỳ lúc nào.",
+    "dhbPausedNote": "Được định giá bằng DHB cũ, hiện không thể gửi, nên không ai mua được. Hãy hủy và đăng bán lại bằng {{coin}}.",
     "listNote": "NFT vẫn ở trong ví của bạn cho đến khi nó được bán. Lần đầu tiên, ví của bạn sẽ yêu cầu cho phép thị trường điều hành bộ sưu tập này.",
     "notOpen": "Thị trường chưa mở cửa.",
     "list": "Đăng bán",

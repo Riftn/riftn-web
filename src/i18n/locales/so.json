@@ -7160,6 +7160,7 @@
     "youGet": "Waxaad heleysaa",
     "holderGets": "Qaataha waxaa helay",
     "offerNote": "{{symbol}} kaaga ayaa jira wallet-kaaga ilaa qaatahu aqbalo. Jooji waqti kasta.",
+    "dhbPausedNote": "Waxaa lagu qiimeeyay DHB-gii hore, oo hadda la diri karin, sidaa darteed qofna ma iibsan karo. Jooji oo dib ugu soo bandhig {{coin}}.",
     "listNote": "NFT-ga ayaa jira wallet-kaaga ilaa lagu iibsado. Markii hore, wallet-kaagu waxaa ku weyddiinaya inuu oggolaado suuqga ay soo dhex maraan collection-kan.",
     "notOpen": "Suuqgu weli ma furan.",
     "list": "Liiska",

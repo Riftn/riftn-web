@@ -25,7 +25,13 @@ export const STREAM_PAGE = {
   title: 'Stream on Riftn: Live Streaming for TikTok & Twitch Creators',
   description: 'Start a Riftn broadcast from a camera or OBS, check your setup and see how tips, fees and viewer rewards work.',
   heading: 'Stream on Riftn',
-  intro: 'Host your broadcast and live chat together on Riftn. Use your phone or browser for a quick Q&A, or connect OBS for a show with multiple scenes.',
+  intro: 'Your first viewer can tip during your first show where tips are enabled. A view alone pays nothing. A 100-unit tip leaves 90 at the standard tier or 99 at Megalodon before other costs.',
+  setup: [
+    'Open the composer and choose Go live.',
+    'Allow camera and microphone access or connect OBS with your stream key.',
+    'Check the preview and audience settings, then start the broadcast.',
+  ],
+  setupLabel: 'How to stream on Riftn',
   proof: [
     { value: '50,000+', label: 'concurrent viewers on Riftn live streaming' },
     { value: '99.99%', label: 'uptime across streaming services' },

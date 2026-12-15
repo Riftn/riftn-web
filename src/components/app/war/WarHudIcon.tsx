@@ -305,7 +305,7 @@ export function resolveThemeIconKey(src: string): ThemeIconKey | null {
 
 /** Return a public, cacheable WebP URL when this theme owns the icon. */
 export function resolveThemeIconAsset(src: string, requestedTheme: string): string | null {
-  const theme = requestedTheme;
+  const theme = requestedTheme === 'scroller' ? 'minimal' : requestedTheme;
   const key = resolveThemeIconKey(src);
   if (!key) return null;
   if (theme === 'glass') return `/theme-icons/glass/${key}.svg`;

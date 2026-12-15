@@ -7179,6 +7179,7 @@
     "youGet": "Siz olasiz",
     "holderGets": "Egasi oladi",
     "offerNote": "Sizning {{symbol}} sizning jamgʻarmangizda qoladi, egasi qabul qilsa. Har qanday vaqtda bekor qilishingiz mumkin.",
+    "dhbPausedNote": "Narxi eski DHB'da, uni hozir yuborib bo'lmaydi, shuning uchun hech kim sotib ololmaydi. Bekor qiling va {{coin}}da qayta joylang.",
     "listNote": "NFT sizning jamgʻarmangizda qoladi, qachon sotiladi. Birinchi marta, jamgʻarmangiz bu kolleksiyani bozor harakatini ruxsat berish uchun soʻraydi.",
     "notOpen": "Bozor hali ochilmagan.",
     "list": "Roʻyxatga olish",

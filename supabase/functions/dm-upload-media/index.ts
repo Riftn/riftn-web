@@ -42,23 +42,22 @@ Deno.serve(async (req) => {
       return jsonResponse({ ok: false, error: 'No file provided. Send a file with field name "file".' }, 400);
     }
 
-    // Validate file type
-    // Video is for round video notes in group chats (a minute, front camera).
-    const videoTypes = ['video/mp4', 'video/webm', 'video/quicktime'];
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg', ...videoTypes];
-    if (!allowedTypes.includes(file.type)) {
-      return jsonResponse({ ok: false, error: `Invalid file type: ${file.type}. Allowed: ${allowedTypes.join(', ')}` }, 400);
+    // Never trust the original extension for inline media. Serve documents as downloads.
+    const formats: Record<string, string> = {
+      'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp',
+      'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov',
+      'audio/webm': 'weba', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a', 'audio/mpeg': 'mp3',
+    };
+    const media = Object.hasOwn(formats, file.type);
+    const doc = file.name.match(/\.(pdf|docx?|odt|rtf|txt|md|xlsx?|ods|csv|pptx?|odp|zip|rar|7z|gz|json|xml|epub)$/i);
+    if (!media && !doc) return jsonResponse({ ok: false, error: 'Unsupported attachment' }, 400);
+    const maxBytes = (media && file.type.startsWith('video/') ? 25 : 10) * 1024 * 1024;
+    if (!file.size || file.size > maxBytes) {
+      return jsonResponse({ ok: false, error: 'Invalid attachment size' }, 400);
     }
-
-    // Max 10MB (25MB for a video note)
-    const maxBytes = videoTypes.includes(file.type) ? 25 * 1024 * 1024 : 10 * 1024 * 1024;
-    if (file.size > maxBytes) {
-      return jsonResponse({ ok: false, error: `File too large. Max ${maxBytes / 1024 / 1024}MB.` }, 400);
-    }
-
-    // Generate unique filename
-    const ext = file.name.split('.').pop() || 'jpg';
-    const fileName = `${walletAddress}/${Date.now()}-${Math.random().toString(36).substring(2, 10)}.${ext}`;
+    const suffix = media ? '.' + formats[file.type] :
+      '-' + (file.name.slice(0, doc!.index).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80) || 'file') + doc![0].toLowerCase();
+    const fileName = walletAddress + '/' + Date.now() + '-' + Math.random().toString(36).substring(2, 10) + suffix;
 
     console.log(`[dm-upload-media] Uploading ${file.name} (${file.size} bytes) as ${fileName}`);
 
@@ -67,7 +66,7 @@ Deno.serve(async (req) => {
       .upload(fileName, file, {
         cacheControl: '3600',
         upsert: false,
-        contentType: file.type,
+        contentType: media ? file.type : 'application/octet-stream',
       });
 
     if (error) {

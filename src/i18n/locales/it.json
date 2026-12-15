@@ -7205,6 +7205,7 @@
     "youGet": "Ricevi",
     "holderGets": "Il titolare riceve",
     "offerNote": "Il tuo {{symbol}} rimane nel tuo portafoglio fino a quando il titolare non accetta. Annulla in qualsiasi momento.",
+    "dhbPausedNote": "Prezzo in vecchi DHB, che al momento non si possono inviare, quindi nessuno può comprarlo. Annulla e rimettilo in vendita in {{coin}}.",
     "listNote": "L'NFT rimane nel tuo portafoglio fino a quando non viene venduto. La prima volta, il tuo portafoglio ti chiede di permettere al mercato di spostare questa collezione.",
     "notOpen": "Il mercato non è ancora aperto.",
     "list": "Elenca",
