@@ -801,6 +801,17 @@ html[data-feed-loading="off"] #root::after {
   backdrop-filter: blur(0px) saturate(100%);
   opacity: 0;
 }
+/* On touch screens fade the composited layer without recalculating a
+   full-screen blur radius on each frame of the first swipe. */
+@media (pointer: coarse) {
+  html[data-feed-loading] #root::after {
+    backdrop-filter: blur(10px) saturate(115%);
+    transition: opacity 1200ms ease;
+  }
+  html[data-feed-loading="off"] #root::after {
+    backdrop-filter: blur(10px) saturate(115%);
+  }
+}
 /* Lift the welcome panel out of the sheet's backdrop so it alone stays sharp —
    the whole point of the effect is that the bento is the one thing in focus
    while the shell resolves around it.
