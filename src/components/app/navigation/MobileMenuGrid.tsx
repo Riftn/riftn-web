@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { House, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -37,7 +37,7 @@ const DEFAULT_MENU_IDS = NAV_ITEMS.map(navItemId);
  * and empty states use (public/theme-icons/<theme>/<key>.webp), so the sheet
  * reskins with the theme for free. Every rail row maps to a piece of that set:
  * a flat glyph beside the glossy renders reads as a broken tile, so the glyph
- * is only the fallback for artwork that fails to load.
+ * stays visible while artwork loads or if it fails.
  */
 
 interface TileShellProps {
@@ -50,11 +50,31 @@ interface TileShellProps {
   badge?: number;
 }
 
+function TileIcon({ iconKey, glyph: Glyph, big, war }: Pick<TileShellProps, 'iconKey' | 'glyph' | 'big'> & { war: boolean }) {
+  const [loaded, setLoaded] = useState(false);
+  const size = big ? 'h-[58px] w-[58px]' : 'h-[44px] w-[44px]';
+  // The War theme paints its own artwork without an image load event.
+  if (iconKey && war) return <ThemedIcon icon={iconKey} alt="" className={size} />;
+  return (
+    <>
+      {!loaded && <Glyph data-menu-glyph className={cn('text-zinc-200', big ? 'h-9 w-9' : 'h-7 w-7')} strokeWidth={1.75} />}
+      {iconKey && (
+        <ThemedIcon
+          icon={iconKey}
+          alt=""
+          className={cn('absolute inset-0 object-contain', size, !loaded && 'invisible')}
+          loading="eager"
+          decoding="async"
+          onLoad={() => setLoaded(true)}
+          onError={() => setLoaded(false)}
+        />
+      )}
+    </>
+  );
+}
+
 function TileBody({ big = false, label, iconKey, glyph: Glyph, active, badge }: TileShellProps) {
-  // A missing or blocked file would otherwise leave a broken-image box.
-  const [artFailed, setArtFailed] = useState(false);
-  const { theme } = useAppTheme();
-  useEffect(() => setArtFailed(false), [iconKey, theme]);
+  const { theme, themeChoice } = useAppTheme();
   const labelRef = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const el = labelRef.current;
@@ -74,18 +94,7 @@ function TileBody({ big = false, label, iconKey, glyph: Glyph, active, badge }: 
   return (
     <>
       <span className={cn('relative flex items-center justify-center', big ? 'h-[58px] w-[58px]' : 'h-[44px] w-[44px]')}>
-        {iconKey && !artFailed ? (
-          <ThemedIcon
-            icon={iconKey}
-            alt=""
-            className={cn('object-contain', big ? 'h-[58px] w-[58px]' : 'h-[44px] w-[44px]')}
-            loading="lazy"
-            decoding="async"
-            onError={() => setArtFailed(true)}
-          />
-        ) : (
-          <Glyph data-menu-glyph className={cn('text-zinc-200', big ? 'h-9 w-9' : 'h-7 w-7')} strokeWidth={1.75} />
-        )}
+        <TileIcon key={`${themeChoice}:${theme}:${iconKey}`} iconKey={iconKey} glyph={Glyph} big={big} war={theme === 'war'} />
         {!!badge && badge > 0 && (
           <span data-unread-chip data-menu-badge className="absolute -top-1 -right-1.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center bg-red-500 text-white text-[10px] font-bold rounded-full leading-none">
             {badge > 99 ? '99+' : badge}
