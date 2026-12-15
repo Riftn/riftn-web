@@ -15,6 +15,8 @@ import { SettingDrawerSelect } from '@/components/app/settings/SettingDrawerSele
 import {
   isNavBarColour, isNavCentre, setNavBarColour, setNavCentre, useNavBarColour, useNavCentre, setNavShrink, useNavShrink,
 } from '@/lib/nav-bar-style';
+import riftnMark from '@/assets/dehub-mark-tight.png';
+import { useAppTheme } from '@/contexts/ThemeContext';
 
 export function NavBarColourSetting() {
   const { t } = useTranslation();
@@ -59,11 +61,11 @@ export function NavShrinkSetting() {
 
 export function NavCentreSetting() {
   const { t } = useTranslation();
-  const value = useNavCentre();
+  const value = useNavCentre(useAppTheme().themeChoice === 'colourful');
   const title = t('settings.navCentre', 'Middle button');
   return (
     <SettingsRow
-      icon={value === 'camera' ? <Camera /> : <Plus />}
+      icon={value === 'riftn' ? <img src={riftnMark} alt="" className="size-5 object-contain" /> : value === 'camera' ? <Camera /> : <Plus />}
       anchor="bottom-bar-middle"
       title={title}
       description={t('settings.navCentreDesc', 'The Create button in the middle of the bottom bar')}
@@ -73,6 +75,7 @@ export function NavCentreSetting() {
           onValueChange={(next) => { if (isNavCentre(next)) setNavCentre(next); }}
           title={title}
           options={[
+            { value: 'riftn', label: t('nav.groups.riftn'), description: title },
             { value: 'plus', label: t('settings.navCentrePlus', 'Plus'), description: t('settings.navCentrePlusDesc', 'A + sign') },
             { value: 'camera', label: t('settings.navCentreCamera', 'Camera'), description: t('settings.navCentreCameraDesc', 'A camera. Tapping it still opens Create') },
           ]}

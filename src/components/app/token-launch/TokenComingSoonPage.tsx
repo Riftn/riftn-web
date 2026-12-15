@@ -1,3 +1,4 @@
+import { PeerEstimate } from '@/components/app/wallet/PeerEstimate';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { PageBody, PageIsland } from '@/components/app/page-kit/PageKit';
@@ -25,6 +26,7 @@ export function TokenComingSoonPage({ path, title }: { path: string; title?: str
       <PageIsland back onBack={() => navigate(-1)} icon="buy" title={title ?? t('buyCoins.title')} />
       <PageBody className="max-w-lg mx-auto">
         <TokenLaunchNotify />
+        {path === '/buy' && <PeerEstimate />}
       </PageBody>
     </div>
   );

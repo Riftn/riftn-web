@@ -4,7 +4,7 @@
  * colours. Loaded on top of System only when <html data-colourful> is set.
  *
  * Group colours: Main gold, Create violet, Discover orange, Money green, Riftn
- * blue. The Create key uses violet to pink. Live-room actions stay violet.
+ * blue. The bottom dock defaults to gold. Live-room actions stay violet.
  */
 
 :root[data-colourful] {
@@ -187,17 +187,9 @@
   filter: drop-shadow(0 2px 6px rgb(var(--cf-g) / 0.45));
 }
 
-/* ---------- bottom dock ---------- */
-:root[data-colourful] [data-nav-active]::before {
-  background: linear-gradient(160deg, rgb(139 92 255 / 0.38), rgb(255 79 163 / 0.22)) !important;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 0 18px rgb(255 79 163 / 0.28) !important;
-}
-:root[data-colourful] [data-nav-create] > [aria-hidden='true'] {
-  border-radius: 50%;
-  background: var(--cf-gradient) !important;
-  border-color: rgb(255 255 255 / 0.35) !important;
-  box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.35), 0 6px 18px rgb(255 79 163 / 0.45) !important;
-}
+/* Gold dock and badge tint share nav-gold.css. */
+html[data-colourful] [data-bottom-nav] > nav { background-image: none !important; }
+html[data-colourful] [data-nav-create] > div[aria-hidden='true'] { border-radius: 50%; }
 
 /* ---------- voice rooms: each room in its own colour (lib/stage-room-colour) ---------- */
 :root[data-colourful] [data-stage-card='live']:not(#_):not(#_):not(#_) {
@@ -442,18 +434,26 @@ html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not
   background-image: none !important;
 }
 
+/* The overlay backing inherits main. Keep full-bleed media opaque. */
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app-root [data-post-page]:not(.bg-black):not([data-post-stage]) {
+  background: transparent !important;
+}
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #app-root [data-post-page].bg-black {
+  background: #000 !important;
+}
+
 /* Black and near-black blocks inside the app become indigo glass. */
-html[data-colourful] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) :is(.bg-black, .bg-zinc-950, .bg-zinc-900, .bg-background, .bg-card, .bg-popover, [class*="bg-black/"], [class*="bg-zinc-900/"], [class*="bg-zinc-950/"]):not([data-media-full]):not([data-media-full] *):not([data-feed-video-frame]):not([data-feed-video-frame] *):not(video):not(img):not([data-keep-dark]):not([data-keep-dark] *):not([data-menu-tile]):not([data-stage-card]) {
+html[data-colourful] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) :is(.bg-black, .bg-zinc-950, .bg-zinc-900, .bg-background, .bg-card, .bg-popover, [class*="bg-black/"], [class*="bg-zinc-900/"], [class*="bg-zinc-950/"]):not([data-post-page]):not([data-post-drawer]):not([data-media-full]):not([data-media-full] *):not([data-feed-video-frame]):not([data-feed-video-frame] *):not(video):not(img):not([data-keep-dark]):not([data-keep-dark] *):not([data-menu-tile]):not([data-stage-card]) {
   background-color: var(--cf-panel) !important;
 }
 html[data-colourful] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) :is(.bg-zinc-800, .bg-zinc-700, .bg-muted, .bg-secondary, [class*="bg-zinc-800/"]):not([data-keep-dark]):not([data-keep-dark] *):not([data-menu-tile]) {
   background-color: var(--cf-panel-2) !important;
 }
 /* Grey washes, lines and text turn violet and lavender. */
-html[data-colourful] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) :is([class^="bg-white/"], [class*=" bg-white/"]):not([data-on-media]):not([data-on-media] *):not([data-menu-tile]):not([data-menu-tile] *) {
+html[data-colourful] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) :is([class^="bg-white/"], [class*=" bg-white/"]):not([data-community-card]):not([data-on-media]):not([data-on-media] *):not([data-menu-tile]):not([data-menu-tile] *) {
   background-color: var(--cf-wash) !important;
 }
-html[data-colourful] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) :is([class*="border-white/"], [class*="border-zinc-"], .border-border, [class*="border-foreground/"]):not([data-menu-tile]) {
+html[data-colourful] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) :is([class*="border-white/"], [class*="border-zinc-"], .border-border, [class*="border-foreground/"]):not([data-community-card]):not([data-menu-tile]) {
   border-color: var(--cf-line) !important;
 }
 html[data-colourful] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) :is(.text-muted-foreground, .text-zinc-400, .text-zinc-500, .text-zinc-600, [class*="text-white/5"], [class*="text-white/6"], [class*="text-white/4"]):not([data-keep-dark] *) {
@@ -467,9 +467,9 @@ html[data-colourful] :is(#root, [data-vaul-drawer], [role="dialog"], [role="aler
 html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-page-bento], [data-side-panel], [data-feed-item], [data-sidebar-glass-surface]):not([data-stage-card]):not([data-feed-nav]):not([data-keep-dark]) {
   border: 1px solid transparent !important;
   background:
-    linear-gradient(180deg, rgb(38 30 92 / 0.78), rgb(24 18 64 / 0.84)) padding-box,
+    linear-gradient(155deg, rgb(40 32 88 / 0.94), rgb(25 20 62 / 0.97) 68%, rgb(33 22 67 / 0.95)) padding-box,
     var(--cf-rim) border-box !important;
-  box-shadow: 0 10px 30px rgb(10 6 40 / 0.55), 0 0 24px rgb(139 92 255 / 0.12) !important;
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.07), 0 8px 22px rgb(7 3 30 / 0.36), 0 0 15px rgb(139 92 255 / 0.08) !important;
   backdrop-filter: blur(18px) saturate(1.4);
 }
 html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sidebar-glass-backdrop] { display: none !important; }
@@ -480,13 +480,13 @@ html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not
 }
 
 /* Pills and bars (feed tabs, bottom dock, search fields). */
-html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-feed-nav], [data-bottom-nav] > nav, [data-search-surface]:not([data-menu-tabs])) {
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-feed-nav], [data-search-surface]:not([data-menu-tabs])) {
   background: rgb(30 24 74 / 0.7) !important;
   border: 1px solid var(--cf-line-strong) !important;
   box-shadow: 0 8px 24px rgb(10 6 40 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.08) !important;
   backdrop-filter: blur(20px) saturate(1.5) !important;
 }
-html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-feed-nav], [data-bottom-nav] > nav, [data-desktop-nav-list]) :is([data-glass-indicator], [data-sidebar-active-indicator]),
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-feed-nav], [data-desktop-nav-list]) :is([data-glass-indicator], [data-sidebar-active-indicator]),
 html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-feed-nav] [data-feed-tab-btn][data-active="true"] {
   background: linear-gradient(160deg, rgb(139 92 255 / 0.55), rgb(74 168 255 / 0.3)) !important;
   border-color: rgb(196 170 255 / 0.6) !important;
@@ -502,16 +502,16 @@ html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not
 }
 html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(.bg-white, .bg-primary):is(button, a) :is(svg, span) { color: #fff !important; }
 /* The rail's Create / Log in button and every primary call to action. */
-html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-primary-cta], [data-nav-create]):not([data-menu-tile]) {
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-primary-cta]:not([data-menu-tile]) {
   background: var(--cf-violet) !important;
   color: #fff !important;
   border-color: rgb(214 190 255 / 0.5) !important;
   box-shadow: 0 6px 22px rgb(139 61 255 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.3) !important;
 }
-html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-primary-cta], [data-nav-create]) :is(svg, span, div) { color: #fff !important; }
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-primary-cta] :is(svg, span, div) { color: #fff !important; }
 /* Active chips (page tabs, filters): violet glow instead of a white pill. */
 html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-kit-chip], [data-chip], [role="tab"])[data-active]:not([data-active="false"]):not([data-menu-tile]),
-html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-kit-chip], [data-chip], [role="tab"])[aria-selected="true"]:not([data-menu-tile]) {
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-kit-chip], [data-chip], [role="tab"])[aria-selected="true"]:not([data-clean-words] *):not([data-menu-tile]) {
   background: linear-gradient(160deg, rgb(139 92 255 / 0.85), rgb(193 63 217 / 0.7)) !important;
   color: #fff !important;
   border-color: rgb(214 190 255 / 0.55) !important;
@@ -541,3 +541,72 @@ html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not
 html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-side-panel], [data-sidebar-glass-surface], [data-page-bento])::after { background: none !important; }
 html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-feed-nav-outer], [data-kit-island-outer]) { background-color: transparent !important; }
 html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-feed-nav]::after { background: none !important; }
+
+/* Shared sort tabs, including the group directory. Keep the scrollable
+   tablist intact for long translations and enlarged text. */
+html[data-colourful] [data-clean-words] { border-bottom: 0; }
+html[data-colourful] [data-clean-words] > [role=tablist] {
+  gap: 6px;
+  padding-block: 5px;
+}
+html[data-colourful] [data-clean-words] [role=tab] {
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 1px solid #57468d;
+  border-radius: 100px;
+  background: #211946;
+  color: #dcd4ff !important;
+  font-size: 14px;
+}
+html[data-colourful] [data-clean-words] [role=tab][aria-selected=true] {
+  background: linear-gradient(145deg, #8536d9, #54229e);
+  color: white !important;
+  border-color: #ca98ff;
+  box-shadow: inset 0 1px 4px #ffffff29, 0 0 9px #a755ff66;
+}
+html[data-colourful] [data-clean-words] [role=tab] > .absolute { display: none; }
+html[data-colourful] [data-clean-words] [role=tab] > .tabular-nums { color: inherit !important; }
+
+html[data-colourful] :is([data-group-row], [data-community-card]) {
+  border: 1px solid #56458a !important;
+  border-radius: 18px;
+  background: linear-gradient(115deg, #302359, #1d183e) !important;
+  box-shadow: inset 0 1px #ffffff12, 0 3px 10px #09052155;
+}
+html[data-colourful] [data-group-row][data-favourite] { border-color: #ba8b48 !important; }
+html[data-colourful] [data-group-row] [data-community-card] {
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none;
+}
+html[data-colourful] [data-group-row] > button { min-width: 44px; min-height: 44px; }
+html[data-colourful] [data-community-card]:is(:hover, :focus-visible) { border-color: #c692ff !important; }
+
+/* Preserve progress and rarity order, with a rim in each medal's own hue. */
+html[data-colourful] [data-badge-museum] li[data-milestone] {
+  min-width: 0;
+  padding: 10px 2px;
+  border-radius: 14px;
+  border: 1px solid rgb(var(--bm-c) / .3);
+  background: #1c173e;
+}
+html[data-colourful] [data-badge-museum] li[data-milestone][data-earned] {
+  border-color: rgb(var(--bm-c) / .75);
+  background: radial-gradient(ellipse at top, rgb(var(--bm-c) / .28), transparent 85%), #1c173e;
+}
+
+/* Equal touch targets keep the mark centred as the menu opens. */
+html[data-colourful] :is([data-mobile-header], [data-colourful-header]) [data-entry-logo] img {
+  filter: drop-shadow(0 0 7px rgb(172 129 255 / .56));
+}
+html[data-colourful] [data-colourful-header] button:is(:hover, :focus-visible) {
+  color: #e0cbff;
+  filter: drop-shadow(0 0 5px #9972ff);
+}
+html[data-colourful] [data-group-row][data-favourite] {
+  background: linear-gradient(105deg, #302359, #211941 70%, #3c293b) !important;
+  box-shadow: inset 0 1px #ffd87529, 0 4px 14px #09052155;
+}
+html[data-colourful] [data-community-card] [data-community-art] {
+  box-shadow: 0 0 0 1px #c79aff52, 0 3px 9px #09052166;
+}
