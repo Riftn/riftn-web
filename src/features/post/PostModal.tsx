@@ -330,6 +330,18 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
     actions.setIsSubscribersOnly(false);
   };
 
+  const postModes = !isQuoting && (
+    <div className="flex items-center justify-center flex-wrap gap-x-3 gap-y-1 px-4 pt-2 pb-1 text-xs font-medium">
+      <button type="button" aria-pressed={!articleMode && state.liveMode === null} onClick={selectPostMode} className={cn('transition-colors', !articleMode && state.liveMode === null ? 'text-white' : 'text-white/55 hover:text-white')}>{_copy("copy.a5554622c655", { defaultValue: "Post" })}</button>
+      <span className="text-white/25" aria-hidden="true">|</span>
+      <button type="button" aria-pressed={state.liveMode === 'video'} onClick={() => selectLiveMode('video')} className={cn('transition-colors', state.liveMode === 'video' ? 'text-white' : 'text-white/55 hover:text-white')}>{_copy("copy.9d4e6fe6676d", { defaultValue: "Livestream" })}</button>
+      <span className="text-white/25" aria-hidden="true">|</span>
+      <button type="button" aria-pressed={state.liveMode === 'townhall'} onClick={() => selectLiveMode('townhall')} className={cn('transition-colors', state.liveMode === 'townhall' ? 'text-white' : 'text-white/55 hover:text-white')}>{_copy("copy.3a17aa4e4abb", { defaultValue: "Stages" })}</button>
+      <span className="text-white/25" aria-hidden="true">|</span>
+      <button type="button" aria-pressed={articleMode} onClick={selectArticleMode} className={cn('transition-colors', articleMode ? 'text-white' : 'text-white/55 hover:text-white')}>{_copy("copy.29d94922512b", { defaultValue: "Article" })}</button>
+    </div>
+  );
+
   // A banned account can read every post on Riftn and write none of them.
   // The API refuses the mint either way; showing the composer first would
   // only mean losing whatever was typed into it.
@@ -339,18 +351,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
     </div>
   ) : (
     <>
-      {!isQuoting && (
-      <div className="flex items-center justify-center gap-3 px-4 pt-4 pb-1 text-xs font-medium">
-        <button type="button" aria-pressed={!articleMode && state.liveMode === null} onClick={selectPostMode} className={cn('transition-colors', !articleMode && state.liveMode === null ? 'text-white' : 'text-white/55 hover:text-white')}>{_copy("copy.a5554622c655", { defaultValue: "Post" })}</button>
-        <span className="text-white/25" aria-hidden="true">|</span>
-        <button type="button" aria-pressed={state.liveMode === 'video'} onClick={() => selectLiveMode('video')} className={cn('transition-colors', state.liveMode === 'video' ? 'text-white' : 'text-white/55 hover:text-white')}>{_copy("copy.9d4e6fe6676d", { defaultValue: "Livestream" })}</button>
-        <span className="text-white/25" aria-hidden="true">|</span>
-        <button type="button" aria-pressed={state.liveMode === 'townhall'} onClick={() => selectLiveMode('townhall')} className={cn('transition-colors', state.liveMode === 'townhall' ? 'text-white' : 'text-white/55 hover:text-white')}>{_copy("copy.3a17aa4e4abb", { defaultValue: "Stages" })}</button>
-        <span className="text-white/25" aria-hidden="true">|</span>
-        <button type="button" aria-pressed={articleMode} onClick={selectArticleMode} className={cn('transition-colors', articleMode ? 'text-white' : 'text-white/55 hover:text-white')}>{_copy("copy.29d94922512b", { defaultValue: "Article" })}</button>
-      </div>
-      )}
-
+      {articleMode && <div className="pt-2">{postModes}</div>}
       {articleMode ? (
         <ArticleComposer
           title={state.titleText}
@@ -376,6 +377,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
       ) : (
       <>
       <PostContentArea
+        modeTabs={postModes}
         quoteMode={isQuoting}
         text={state.text}
         maxChars={postTextLimit(computed.postQuota)}
@@ -741,6 +743,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         <DrawerContent
           glass
           hideHandle
+          hideClose={!articleMode && !isBanned}
           data-post-modal
           onPointerDown={flick.onPointerDown}
           onPointerMove={flick.onPointerMove}
