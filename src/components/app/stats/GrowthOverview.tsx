@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { USER_STATS_ENDPOINT, type UserStats } from '@/hooks/use-user-stats';
 import { growthReport } from './growthReport';
@@ -24,7 +25,8 @@ export function GrowthOverview({ stats }: { stats: UserStats }) {
   const goals = growthReport(stats);
   const number = (n: number) => n.toLocaleString(i18n.language || 'en-US');
   const labelOf = (key: string, fallback: string) => t(`statsGrowth.goals.${key}`, { defaultValue: fallback });
-  const periodOf = (key: string, fallback: string) => t(`statsGrowth.periods.${key}`, { defaultValue: fallback });
+  // Members is every account, one figure everywhere on the page.
+  const periodOf = (key: string, fallback: string) => key === 'registered' ? t('statsGrowth.allMembers') : t(`statsGrowth.periods.${key}`, { defaultValue: fallback });
   async function share(text: string) {
     const url = 'https://riftn.com/stats';
     try {
@@ -45,8 +47,10 @@ export function GrowthOverview({ stats }: { stats: UserStats }) {
           <h2 className="text-xl font-semibold">{t('statsGrowth.title')}</h2>
           <p className="text-sm text-zinc-400">{t('statsGrowth.mission')}</p>
         </div>
-        <button className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-black"
-          onClick={() => share(t('statsGrowth.inviteText'))}>{t('statsGrowth.invite')}</button>
+        {/* The person's own affiliate page: their invite link and what it has earned. */}
+        <Link to="/affiliate" className="inline-flex h-[42px] items-center rounded-[10px] bg-white px-4 text-sm font-semibold text-black transition-transform active:scale-[0.97]">
+          {t('statsGrowth.invite')}
+        </Link>
       </div>
       <div className="grid gap-3 lg:grid-cols-3">
         {goals.map(goal => (
@@ -98,7 +102,7 @@ export function GrowthOverview({ stats }: { stats: UserStats }) {
         <button onClick={() => download(stats, true)}>{t('statsGrowth.csv')}</button>
         <button onClick={() => download(stats, false)}>{t('statsGrowth.json')}</button>
       </div>
-      <p className="text-xs text-zinc-400">{t('statsGrowth.footer', { time: stats.fetchedAt })}</p>
+      <p className="text-xs text-zinc-400">{t('statsGrowth.snapshotFooter', { time: stats.fetchedAt })}</p>
     </section>
   );
 }

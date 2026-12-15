@@ -10,12 +10,12 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { BrandIcon } from '@/components/app/war/WarHudIcon';
 import { PageBody, PageEmpty, PageIsland, PageTabs, usePhonePill } from '@/components/app/page-kit/PageKit';
 import { AppState } from '@/components/app/AppState';
-import { useState, useMemo, useCallback, useRef, useLayoutEffect, useEffect } from 'react';
+import { useState, useMemo, useCallback, useRef, useLayoutEffect, useEffect, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useRouteVisible } from '@/hooks/use-route-visible';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
-import { Loader2, ArrowUpRight, CreditCard, Heart, UserCheck, ArrowDown, ArrowUp } from "lucide-react";
+import { Loader2, ArrowUpRight, CreditCard, Heart, UserCheck, ArrowDown, ArrowUp, ChevronLeft, ChevronRight } from "lucide-react";
 import Wallet from "@/components/ui/cut-icons/wallet";
 import Users from "@/components/ui/cut-icons/communities";
 import RefreshCw from "@/components/ui/cut-icons/refresh";
@@ -446,11 +446,13 @@ export default function LeaderboardPage() {
         title={t('leaderboard.title')}
         subtitle={t('leaderboard.subtitle')}
         tabs={phone ? undefined : (
-          <PageTabs<CategoryType>
-            value={category}
-            onChange={pickCategory}
-            tabs={categoryTabs}
-          />
+          <ScrollableTabs>
+            <PageTabs<CategoryType>
+              value={category}
+              onChange={pickCategory}
+              tabs={categoryTabs}
+            />
+          </ScrollableTabs>
         )}
       >
         {/* Affiliates: rank on people who joined or on link views */}
@@ -517,12 +519,14 @@ export default function LeaderboardPage() {
 
       {phone && (
         <div data-leaderboard-phone-head className="space-y-2 px-3">
-          <PageTabs<CategoryType>
-            key={category}
-            value={category}
-            onChange={pickCategory}
-            tabs={phoneCategoryTabs}
-          />
+          <ScrollableTabs watch={category}>
+            <PageTabs<CategoryType>
+              key={category}
+              value={category}
+              onChange={pickCategory}
+              tabs={phoneCategoryTabs}
+            />
+          </ScrollableTabs>
           {category === 'affiliates' && (
             <PageTabs<AffiliateMetric>
               size="sm"
@@ -729,6 +733,78 @@ export default function LeaderboardPage() {
       </PageBody>
 
       <AuthPrompt isOpen={isAuthOpen} onClose={closeAuth} />
+    </div>
+  );
+}
+
+/**
+ * A category row wider than the screen: fades the edge that has more behind
+ * it, so a phone can see the row swipes, and gives mouse users arrows to page
+ * through it (a mouse wheel cannot scroll a row sideways).
+ */
+function ScrollableTabs({ children, watch }: { children: ReactNode; watch?: string }) {
+  const { t } = useTranslation();
+  const wrap = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
+  const [canHover, setCanHover] = useState(false);
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const query = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const update = () => setCanHover(query.matches);
+    update();
+    query.addEventListener?.('change', update);
+    return () => query.removeEventListener?.('change', update);
+  }, []);
+  useEffect(() => {
+    const row = wrap.current?.querySelector<HTMLElement>('[data-kit-tabs]');
+    if (!row) return;
+    const check = () => {
+      const max = row.scrollWidth - row.clientWidth;
+      // RTL rows scroll from 0 down to -max.
+      const rtl = getComputedStyle(row).direction === 'rtl';
+      const fromStart = Math.abs(row.scrollLeft);
+      const left = rtl ? max - fromStart > 2 : fromStart > 2;
+      const right = rtl ? fromStart > 2 : max - fromStart > 2;
+      setEdges((prev) => (prev.left === left && prev.right === right ? prev : { left, right }));
+    };
+    check();
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(check);
+    ro?.observe(row);
+    row.addEventListener('scroll', check, { passive: true });
+    return () => { ro?.disconnect(); row.removeEventListener('scroll', check); };
+  }, [watch]);
+  const nudge = (dir: -1 | 1) => {
+    const row = wrap.current?.querySelector<HTMLElement>('[data-kit-tabs]');
+    row?.scrollBy({ left: dir * Math.max(120, row.clientWidth * 0.7), behavior: 'smooth' });
+  };
+  const overflowing = edges.left || edges.right;
+  // Touch screens get the fade; mouse screens get arrows instead, and no mask
+  // over the desktop kit's frosted chips.
+  const mask = canHover ? undefined : edges.left && edges.right
+    ? 'linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent)'
+    : edges.left
+      ? 'linear-gradient(90deg, transparent, #000 28px)'
+      : edges.right
+        ? 'linear-gradient(90deg, #000 calc(100% - 28px), transparent)'
+        : undefined;
+  const arrow = (dir: -1 | 1) => (
+    <button
+      type="button"
+      data-kit-square
+      onClick={() => nudge(dir)}
+      disabled={dir < 0 ? !edges.left : !edges.right}
+      aria-label={dir < 0 ? t('common.previous') : t('common.next')}
+      title={dir < 0 ? t('common.previous') : t('common.next')}
+      className={cn('disabled:pointer-events-none disabled:opacity-45', FOCUS_RING)}
+    >
+      {dir < 0 ? <ChevronLeft className="h-4 w-4" aria-hidden="true" /> : <ChevronRight className="h-4 w-4" aria-hidden="true" />}
+    </button>
+  );
+  return (
+    <div ref={wrap} data-leaderboard-tabs-scroll className="flex min-w-0 items-center gap-1.5">
+      {canHover && overflowing && arrow(-1)}
+      <div className="min-w-0 flex-1" style={mask ? { maskImage: mask, WebkitMaskImage: mask } : undefined}>{children}</div>
+      {canHover && overflowing && arrow(1)}
     </div>
   );
 }

@@ -11,7 +11,6 @@ import { keepsMeaning, tidyDictationLocally } from '@/lib/dictation-tidy';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-const HOLD_MS = 380;
 const MAX_SECONDS = 120;
 
 type Props = {
@@ -23,24 +22,25 @@ type Props = {
 };
 
 /**
- * Hold the mic, talk, let go: the take is written up as tidy text.
+ * Tap the mic, talk, tap again: the take is written up as tidy text.
  */
 export function HoldToTalkButton({ onText, disabled, beforeStart }: Props) {
   const { t } = useTranslation();
   const [working, setWorking] = useState(false);
   const mounted = useRef(false);
-  const gesture = useRef<number | string | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** A tap asked for a take; cleared when it ends or fails. */
+  const armed = useRef(false);
   const live = useRef(false);
   const latest = useRef(onText);
   latest.current = onText;
   useEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; clearTimeout(timer.current); };
+    return () => { mounted.current = false; };
   }, []);
 
   const recorder = useVoiceSampleRecorder(true, async (file, seconds) => {
     live.current = false;
+    armed.current = false;
     if (seconds < 1 && file.size < 2000) return;
     setWorking(true);
     try {
@@ -68,25 +68,25 @@ export function HoldToTalkButton({ onText, disabled, beforeStart }: Props) {
     }
   }, () => {
     live.current = false;
+    armed.current = false;
     toast.error(t('editor.voiceClone.noMic', 'Could not use the microphone.'));
   }, MAX_SECONDS, () => { live.current = true; });
 
-  const begin = (id: number | string) => {
-    if (gesture.current !== null || disabled || working || recorder.recording) return;
-    gesture.current = id;
-    timer.current = setTimeout(() => {
-      if (gesture.current === id && !beforeStart?.()) void recorder.startRecording();
-    }, HOLD_MS);
-  };
-
-  const finish = (id: number | string | null, discard = false) => {
-    if (id === null || gesture.current !== id) return;
-    gesture.current = null;
-    clearTimeout(timer.current);
-    // Cancel also closes a stream that arrives after release.
-    if (discard || !live.current) recorder.cancelRecording();
-    else recorder.stopRecording();
-    live.current = false;
+  // Tap to start, tap again to stop. Holding fought the phone's own gestures:
+  // a small drift became a swipe back, which dropped the take.
+  const toggle = () => {
+    if (working) return;
+    if (armed.current || recorder.recording) {
+      armed.current = false;
+      // Cancel also closes a stream that arrives after the second tap.
+      if (live.current) recorder.stopRecording();
+      else recorder.cancelRecording();
+      live.current = false;
+      return;
+    }
+    if (disabled || beforeStart?.()) return;
+    armed.current = true;
+    void recorder.startRecording();
   };
 
   const recording = recorder.recording;
@@ -94,32 +94,16 @@ export function HoldToTalkButton({ onText, disabled, beforeStart }: Props) {
   const label = working
     ? t('features.voiceWorking', 'Writing it up…')
     : recording
-      ? t('features.voiceLetGo', 'Let go to add')
-      : t('features.voiceHold', 'Hold to talk');
+      ? t('features.voiceTapDone', 'Tap when done')
+      : t('copy.a7c1e0f4b2d9', 'Tap to talk');
 
   return (
     <Button type="button" variant="ghost" size="sm" data-hold-to-talk data-recording={recording || undefined}
       aria-label={label} aria-pressed={recording}
       disabled={(disabled && !recording) || working}
-      onPointerDown={event => {
-        if (event.button !== 0 || !event.isPrimary) return;
-        event.preventDefault();
-        event.currentTarget.setPointerCapture?.(event.pointerId);
-        begin(event.pointerId);
-      }}
-      onPointerUp={event => finish(event.pointerId)}
-      onPointerCancel={event => finish(event.pointerId, true)}
-      onLostPointerCapture={event => finish(event.pointerId, true)}
-      onKeyDown={event => {
-        if (event.key !== 'Enter' && event.key !== ' ') return;
-        event.preventDefault();
-        if (!event.repeat) begin(event.key);
-      }}
-      onKeyUp={event => finish(event.key)}
-      onBlur={() => finish(gesture.current, true)}
-      onContextMenu={event => event.preventDefault()}
+      onClick={toggle}
       className={cn(
-        'px-2 select-none [touch-action:none] [-webkit-touch-callout:none]',
+        'px-2 select-none [-webkit-touch-callout:none]',
         recording && 'bg-red-500/15 text-red-500 ring-1 ring-red-500/40 hover:bg-red-500/20 hover:text-red-500',
       )}>
       {working

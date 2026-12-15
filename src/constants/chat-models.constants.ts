@@ -21,14 +21,14 @@ export const CHAT_MODEL_OPTIONS: ChatModelOption[] = [
     emoji: '✨'
   },
   {
-    id: 'gemini-3-flash',
-    name: 'Gemini 3 Flash',
+    id: 'gemini-4-hydrogen',
+    name: 'Gemini 4 Hydrogen',
     get description() { return _translateCopy("copy.98f96a4d8578", { defaultValue: "Fast & free" }); },
     emoji: '⚡'
   },
   {
-    id: 'gemini-3-pro',
-    name: 'Gemini 3 Pro',
+    id: 'gemini-4-carbon',
+    name: 'Gemini 4 Carbon',
     get description() { return _translateCopy("copy.6157bb4bd99f", { defaultValue: "Best reasoning $$" }); },
     emoji: '💎'
   },
@@ -46,8 +46,13 @@ export const CHAT_MODEL_OPTIONS: ChatModelOption[] = [
   }
 ];
 
-/** Picks saved before the Gemini 3 update open as their new versions. */
-const CHAT_MODEL_RENAMES: Record<string, string> = { 'gemini-2.5-flash': 'gemini-3-flash', 'gemini-2.5-pro': 'gemini-3-pro' };
+/** Older picks open as today's Gemini: the fast slot is Hydrogen, the reasoning slot is Carbon. */
+const CHAT_MODEL_RENAMES: Record<string, string> = {
+  'gemini-2.5-flash': 'gemini-4-hydrogen',
+  'gemini-3-flash': 'gemini-4-hydrogen',
+  'gemini-2.5-pro': 'gemini-4-carbon',
+  'gemini-3-pro': 'gemini-4-carbon',
+};
 
 // Helper to get model by ID
 export function getChatModelById(id: string): ChatModelOption | undefined {

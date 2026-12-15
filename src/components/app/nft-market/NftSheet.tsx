@@ -228,6 +228,8 @@ export function NftSheet({
   const listings = detail.data?.listings ?? [];
   const offers = detail.data?.offers ?? [];
   const sales = detail.data?.sales ?? [];
+  // Power first: it is what collectors compare.
+  const traits = [...(nft?.attributes ?? [])].sort((a, b) => Number(/power/i.test(b.trait)) - Number(/power/i.test(a.trait)));
   const held = holding.data?.held ?? 0n;
   const cheapest = listings.find((l) => l.maker !== me && isBuyable(l)) ?? null;
   const mine = [...listings, ...offers].filter((o) => o.maker === me);
@@ -432,6 +434,20 @@ export function NftSheet({
                   <KitButton onClick={() => auth?.openLoginModal?.()}>{t('nftMarket.signInToTradeCta', { defaultValue: 'Sign in to trade' })}</KitButton>
                   <p className="text-[12.5px] text-zinc-500">{t('nftMarket.signInToTrade', { defaultValue: 'Sign in with your wallet to buy, sell or make offers.' })}</p>
                 </div>
+              ) : null}
+
+              {!isBundle && traits.length ? (
+                <section data-nft-traits className="flex flex-col gap-2">
+                  <h3 className="text-[13px] font-semibold text-white">{t('nftMarket.traits', { defaultValue: 'Traits' })}</h3>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {traits.map((a, i) => (
+                      <div key={`${a.trait}:${i}`} className="min-w-0 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2">
+                        <p className="truncate text-[11px] text-zinc-400">{a.trait || '—'}</p>
+                        <p className="truncate text-[13px] font-semibold text-white" title={a.value}>{a.value}</p>
+                      </div>
+                    ))}
+                  </div>
+                </section>
               ) : null}
 
               {offers.length ? (

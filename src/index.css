@@ -7640,6 +7640,19 @@ html:is([data-theme="light"], [data-system-tone="light"]) :is(
   html[data-theme="system"][data-system-tone="light"]::-webkit-scrollbar { background: #f2f2f3; }
   html[data-theme="light"]::-webkit-scrollbar-thumb,
   html[data-theme="system"][data-system-tone="light"]::-webkit-scrollbar-thumb { background: #0b0b0c; border-color: #f2f2f3; }
+  /* With a post open, the page's own bar would drag the hidden feed under it
+     and nothing on screen would move. The open post scrolls itself, so its
+     column carries the handle and the page's bar keeps its space but goes
+     blank. */
+  html:has(main [data-post-overlay][data-scroll-nav-source]) { scrollbar-color: transparent transparent; }
+  html:has(main [data-post-overlay][data-scroll-nav-source])::-webkit-scrollbar-thumb { background: transparent; border-color: transparent; }
+  [data-post-overlay][data-scroll-nav-source] { scrollbar-width: thin; scrollbar-color: #ffffff transparent; }
+  html[data-theme="light"] [data-post-overlay][data-scroll-nav-source],
+  html[data-theme="system"][data-system-tone="light"] [data-post-overlay][data-scroll-nav-source] { scrollbar-color: #0b0b0c transparent; }
+  [data-post-overlay][data-scroll-nav-source]::-webkit-scrollbar { display: block; width: 8px; background: transparent; }
+  [data-post-overlay][data-scroll-nav-source]::-webkit-scrollbar-thumb { background: #ffffff; border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+  html[data-theme="light"] [data-post-overlay][data-scroll-nav-source]::-webkit-scrollbar-thumb,
+  html[data-theme="system"][data-system-tone="light"] [data-post-overlay][data-scroll-nav-source]::-webkit-scrollbar-thumb { background: #0b0b0c; background-clip: padding-box; }
 }
 
 /* Phones: a very tall single feed photo fills the column at the height cap,

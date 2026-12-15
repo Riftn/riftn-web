@@ -261,8 +261,8 @@ export function MobileMenuGrid({ items, searching = false, currentPath, notifica
     <>
       {draggingId && createPortal(
         <div ref={homeTarget} data-home-shortcut-drop role="status" className="pointer-events-none fixed inset-x-0 top-0 z-[10000] flex h-[14dvh] items-end justify-center pb-2">
-          <span className="flex items-center gap-2 rounded-full bg-background px-4 py-2 text-sm font-semibold text-foreground shadow-lg">
-            <House className="size-4" />{t(pins.includes(draggingId) ? 'communities.unpin' : 'communities.pin')} · {t('nav.home')}
+          <span className="flex min-h-11 items-center gap-2 rounded-[10px] border border-dashed border-foreground/25 bg-background px-3.5 text-sm font-semibold text-foreground">
+            <House aria-hidden className="size-4 shrink-0" />{t(pins.includes(draggingId) ? 'nav.dropToUnpinHome' : 'nav.dropToPinHome')}
           </span>
         </div>, document.body)}
       <nav className={cn('grid gap-2', big ? 'grid-cols-3' : 'grid-cols-4')} data-menu-reorder={draggingId ? 'dragging' : 'idle'}>

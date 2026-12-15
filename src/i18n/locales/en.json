@@ -1561,6 +1561,8 @@
     "seoDescription": "See the views, likes and tips your Riftn posts got this week, day by day, against last week."
   },
   "nav": {
+    "dropToPinHome": "Drop here to pin to Home",
+    "dropToUnpinHome": "Drop here to remove from Home",
     "market": "Market",
     "earnings": "Earnings",
     "activity": "Activity",
@@ -8677,6 +8679,7 @@
     "accept": "Accept",
     "yourListings": "Your listings",
     "recentSales": "Recent sales",
+    "traits": "Traits",
     "notListed": "Not for sale yet. Make an offer and the holder can accept it.",
     "listBundle": "List as a bundle",
     "thisNft": "This NFT",
@@ -11341,6 +11344,8 @@
   },
   "liveGift": {
     "notEnoughToken": "Not enough {{symbol}} for this gift",
+    "notEnoughTokens": "Not enough Tokens for this gift",
+    "appBalance": "Paid from your Tokens balance: {{amount}}",
     "pickTier": "Pick a celebration",
     "plays": "Plays {{tier}} on the stream",
     "you": "You",
@@ -26104,6 +26109,9 @@
     "seoDescription": "Buy Riftn Tokens with ETH, USDC, BTC, SOL and other supported currencies. Tokens go directly to your Riftn balance."
   },
   "statsGrowth": {
+    "allMembers": "All members",
+    "snapshotFooter": "Community snapshot · {{time}} · Refreshes every minute. Today is partial. Historical snapshots can precede midnight.",
+    "estimateNote": "Active counts can include a configured external estimate.",
     "title": "Together We Grow",
     "mission": "One Community. One Mission.",
     "ariaLabel": "Community milestones",

@@ -1357,8 +1357,14 @@ function BuildBoard() {
   const { data: counts } = useFeatureCounts(authorWallet);
 
   const remainingCount = (counts?.open ?? features.length) + privateByStatus.requests.length;
-  const shippedCount = (shippedFeatures?.length ?? 0) + privateByStatus.shipped.length;
-  const inProgressCount = (inProgressFeatures?.length ?? 0) + privateByStatus.shipping.length;
+  // While a search or category chip is on, Queued and Shipped count only what
+  // matches, so a prompt that moved off Prompts shows where it went.
+  const countsFollowFilters = search.trim().length > 0 || listCategory !== 'all';
+  const tabCount = (rows: FeatureRequest[] | undefined, privateRows: FeatureRequest[]) => countsFollowFilters
+    ? (rows ?? []).filter(matchesFilters).length + privateRows.filter(matchesFilters).length
+    : (rows?.length ?? 0) + privateRows.length;
+  const shippedCount = tabCount(shippedFeatures, privateByStatus.shipped);
+  const inProgressCount = tabCount(inProgressFeatures, privateByStatus.shipping);
 
 
   // Swallow the feature-request list at the sticky header bento's top edge under
@@ -1680,6 +1686,21 @@ function BuildBoard() {
               </div>
               <h3 className="text-white font-semibold mb-1">{isFiltering ? t('filters.noMatches') : t('features.noRequestsYet')}</h3>
               {!isFiltering && <p className="text-zinc-500 text-sm mb-4">{t('features.beFirstIdea')}</p>}
+              {/* A filtered prompt that moved to Queued or Shipped is one tap away. */}
+              {isFiltering && (inProgressCount > 0 || shippedCount > 0) && (
+                <div className="flex flex-wrap justify-center gap-2 mb-4">
+                  {inProgressCount > 0 && (
+                    <Button type="button" variant="outline" size="sm" onClick={() => openTab('shipping')}>
+                      {t('features.queued', 'Queued')} · {formatCount(inProgressCount)}
+                    </Button>
+                  )}
+                  {shippedCount > 0 && (
+                    <Button type="button" variant="outline" size="sm" onClick={() => openTab('shipped')}>
+                      {t('features.shipped')} · {formatCount(shippedCount)}
+                    </Button>
+                  )}
+                </div>
+              )}
               <Button
                 onClick={handleSubmitClick}
                 variant="glass"

@@ -9,7 +9,7 @@ import Music2 from "@/components/ui/cut-icons/music";
 import ArrowDownToLine from "@/components/ui/cut-icons/converter";
 import FolderInput from "@/components/ui/cut-icons/migrate";
 import Blog from "@/components/ui/cut-icons/blog";
-import Hammer from "@/components/ui/cut-icons/work";
+import Target from "@/components/ui/cut-icons/target";
 import Shorts from "@/components/ui/cut-icons/shorts";
 import Quote from "@/components/ui/cut-icons/quote";
 import Handshake from "@/components/ui/cut-icons/affiliate";
@@ -91,7 +91,7 @@ export const NAV_ITEMS: NavItem[] = [
   // Decentralized Moderation: community downvotes, bans and ban appeals.
   { icon: Gavel, label: 'Moderation', path: '/moderation' },
   { icon: Landmark, label: 'DAO', path: '/dao' },
-  { icon: Hammer, label: 'Bounties', path: '/work' },
+  { icon: Target, label: 'Bounties', path: '/work' },
   { icon: Handshake, label: 'Affiliate', path: '/affiliate' },
   { icon: Briefcase, label: 'Careers', path: '/app/jobs' },
   { icon: Store, label: 'Stores', path: '/app/stores' },

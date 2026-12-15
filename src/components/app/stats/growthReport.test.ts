@@ -8,20 +8,26 @@ describe('community milestones', () => {
     active: { daily: 500, monthly: 800 },
     history: { days: Array.from({ length: 7 }, (_, i) => ({
       date: '2024-02-' + (23 + i), registered: 4000 + i,
-      recorded: { daily: i, monthly: 100 },
+      activeDaily: i, activeMonthly: 100,
     })) },
   };
 
-  it('excludes external allowances and counts members like the chart', () => {
+  it('reads the same active counts and member total as the detail tiles', () => {
     const [daily, members, monthly] = growthReport(data);
-    expect(daily.value).toBeNull();
-    expect(monthly.value).toBeNull();
+    expect(daily.value).toBe(500);
+    expect(monthly.value).toBe(800);
     expect(members.value).toBe(6482);
     expect(members.next).toBe(7500);
   });
 
+  it('shows unavailable without active counts', () => {
+    const [daily, , monthly] = growthReport({ ...data, active: undefined });
+    expect(daily.value).toBeNull();
+    expect(monthly.value).toBeNull();
+  });
+
   it('preserves zero and requires consecutive UTC dates across leap day', () => {
-    const [daily] = growthReport({ ...data, recorded: { daily: 0, monthly: 150 } });
+    const [daily] = growthReport({ ...data, active: { daily: 0, monthly: 150 } });
     expect(daily.value).toBe(0);
     expect(daily.average).toBe(3);
     expect(daily.through).toBe('2024-02-29');

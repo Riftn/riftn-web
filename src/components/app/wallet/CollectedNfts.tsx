@@ -3,7 +3,7 @@
  * Polygon, Robinhood) in one grid. Shown in the Wallet page NFT section and
  * as the profile Collected tab. The owner can hide it from visitors.
  */
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import { PageEmpty, KitButton } from '@/components/app/page-kit/PageKit';
@@ -13,7 +13,8 @@ import type { NftSheetTarget } from '@/components/app/nft-market/NftSheet';
 import { Switch } from '@/components/ui/switch';
 import { useCollectedNfts } from '@/hooks/use-collected-nfts';
 import { usePrivacySettings } from '@/hooks/use-privacy-settings';
-import { COLLECTED_CHAINS, COLLECTED_CHAIN_NAME, outsideNftUrl, type CollectedNft } from '@/lib/market/collected';
+import { useSyncedPreference } from '@/contexts/UserPreferencesContext';
+import { COLLECTED_CHAINS, COLLECTED_CHAIN_NAME, newestMintedFirst, outsideNftUrl, type CollectedNft } from '@/lib/market/collected';
 
 const NftSheet = lazy(() => import('@/components/app/nft-market/NftSheet').then((m) => ({ default: m.NftSheet })));
 
@@ -44,6 +45,50 @@ function HideSwitch() {
 }
 
 const assetId = (n: CollectedNft) => `${n.chainId}:${n.contract.toLowerCase()}:${n.tokenId}`;
+
+/**
+ * The NFTs a person hid from their wallet grid, saved on the account in the
+ * synced preferences blob so every device (web and the app) shows the same
+ * picks. Shape: wallet address (lowercase) -> hidden asset ids. The app reads
+ * and writes the same key (dehub-mobile components/NftMarket/CollectedGrid.tsx).
+ */
+const HIDDEN_NFTS_PREF = 'walletHiddenNfts';
+type HiddenNftsMap = Record<string, string[]>;
+
+function cleanHiddenIds(value: unknown): string[] {
+  return Array.isArray(value) ? [...new Set(value.filter((id): id is string => typeof id === 'string'))] : [];
+}
+
+function HiddenNftsSync({ address, hidden, onRemote, pushRef }: {
+  address: string;
+  hidden: string[];
+  onRemote: (ids: string[]) => void;
+  pushRef: MutableRefObject<((ids: string[]) => void) | null>;
+}) {
+  const addr = address.toLowerCase();
+  const remote = useRef<HiddenNftsMap>({});
+  const local = useRef(hidden);
+  local.current = hidden;
+  const pushMapRef = useRef<(value: unknown) => void>(() => {});
+  const apply = (value: unknown) => {
+    const map: HiddenNftsMap = {};
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      for (const [key, ids] of Object.entries(value as Record<string, unknown>)) map[key] = cleanHiddenIds(ids);
+    }
+    remote.current = map;
+    if (addr in map) onRemote(map[addr]);
+    // Picks made on this device before they were saved to the account.
+    else if (local.current.length) pushMapRef.current({ ...map, [addr]: local.current });
+  };
+  const { push } = useSyncedPreference<HiddenNftsMap | undefined>(HIDDEN_NFTS_PREF, { ...remote.current, [addr]: hidden }, apply, undefined);
+  pushMapRef.current = push;
+  pushRef.current = (ids) => {
+    remote.current = { ...remote.current, [addr]: ids };
+    push(remote.current);
+  };
+  useEffect(() => () => { pushRef.current = null; }, [pushRef]);
+  return null;
+}
 
 export default function CollectedNfts({ address, own, showSwitch }: {
   address: string;
@@ -90,8 +135,16 @@ export default function CollectedNfts({ address, own, showSwitch }: {
     const ids = [...next];
     setVisibility({ key: storageKey, hidden: ids });
     try { localStorage.setItem(storageKey, JSON.stringify(ids)); } catch { /* Session only */ }
+    pushHidden.current?.(ids);
   };
-  const selected = chain === 'all' ? q.items : q.items.filter((n) => n.chainId === chain);
+  const pushHidden = useRef<((ids: string[]) => void) | null>(null);
+  const receiveHidden = (ids: string[]) => {
+    if (!storageKey) return;
+    setVisibility({ key: storageKey, hidden: ids });
+    try { localStorage.setItem(storageKey, JSON.stringify(ids)); } catch { /* Session only */ }
+  };
+  const sorted = useMemo(() => newestMintedFirst(q.items), [q.items]);
+  const selected = chain === 'all' ? sorted : sorted.filter((n) => n.chainId === chain);
   const shown = editing || !canEdit ? selected : selected.filter(n => !hidden.has(assetId(n)));
 
 
@@ -128,9 +181,10 @@ export default function CollectedNfts({ address, own, showSwitch }: {
   return (
     <div data-collected-nfts className="space-y-2.5">
       {switchRow}
+      {canEdit ? <HiddenNftsSync address={address} hidden={visibility.hidden} onRemote={receiveHidden} pushRef={pushHidden} /> : null}
       {canEdit && q.items.length > 0 ? (
         <div className="flex items-center justify-between gap-2 px-1 text-sm">
-          <span>{t("wallet.title")} · {t("settings.thisDevice")}</span>
+          <span>{t("wallet.title")}</span>
           <KitButton variant="quiet" onClick={() => setEditing(!editing)}>{editing ? t("common.done") : t("common.edit")}</KitButton>
         </div>
       ) : null}

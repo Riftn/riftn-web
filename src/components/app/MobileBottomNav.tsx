@@ -20,6 +20,7 @@ import Trophy from "@/components/ui/cut-icons/leaderboard";
 import LayoutDashboard from "@/components/ui/cut-icons/command";
 import AssistantNavIcon from '@/components/ui/AssistantNavIcon';
 import Wallet from "@/components/ui/cut-icons/wallet";
+import MarketBasket from "@/components/ui/cut-icons/market";
 import BookOpen from "@/components/ui/cut-icons/docs";
 import Lightbulb from "@/components/ui/cut-icons/feature-requests";
 import Briefcase from "@/components/ui/cut-icons/bounties";
@@ -115,6 +116,8 @@ const NAV_LABEL_KEYS: Record<string, string> = {
   Prompt: 'nav.prompt',
   Communities: 'nav.communities',
   'Live chat': 'publicChat.title',
+  // Same id as the app's bar (nav.market), so a pin carries across.
+  Fractions: 'nav.market',
 };
 
 type MobileNavItem = {
@@ -154,6 +157,7 @@ const SCROLL_NAV_ITEMS = [
   { icon: FileText, label: 'Blog', path: '/docs/blog' },
   { icon: Briefcase, label: 'Careers', path: '/app/jobs' },
   { icon: Users, label: 'Communities', path: '/app/communities' },
+  { icon: MarketBasket, label: 'Fractions', path: '/app/fractions' },
 ] satisfies MobileNavItem[];
 
 /**

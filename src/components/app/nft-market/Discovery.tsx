@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useEffect, useRef } from 'react';
 import { Star, ChevronLeft, Search, BadgeCheck } from 'lucide-react';
 import { NftArt, formatPrice } from './NftCard';
+import { FractionSearchResults } from './FractionSearchResults';
 import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { boards, networks, orders, keyOf, changeText, display, dateText, useDiscovery, type Entry } from '@/lib/market/useDiscovery';
 import type { OpenSeaListing } from '@/lib/market/market';
@@ -97,6 +98,7 @@ export function Discovery({ viewer, onBuy, onNative }: { viewer: string; onBuy: 
           <button type="submit" data-kit-chip disabled={!d.canApply}>{t('common.apply', { defaultValue: 'Apply' })}</button><button type="button" data-kit-chip onClick={d.clear}>{t('common.clear', { defaultValue: 'Clear' })}</button>
         </form>}
       </>}
+      {mode === 'search' && !d.busy && <FractionSearchResults search={d.search} />}
       {d.saveError && <p role="alert">{t('market.discovery.saveError', { defaultValue: 'Couldn’t save this watchlist on your device.' })}</p>}
       {!grid && <div className="flex items-center gap-1.5 sm:gap-3 text-xs font-semibold opacity-80">
         <span className="min-w-0 flex-1">{d.hint}</span>

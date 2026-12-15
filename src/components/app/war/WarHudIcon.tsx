@@ -11,7 +11,7 @@ import Radio from "@/components/ui/cut-icons/live";
 import Users from "@/components/ui/cut-icons/communities";
 import BookOpen from "@/components/ui/cut-icons/docs";
 import Briefcase from "@/components/ui/cut-icons/bounties";
-import Hammer from "@/components/ui/cut-icons/work";
+import BountyTarget from "@/components/ui/cut-icons/target";
 import Gamepad2 from "@/components/ui/cut-icons/arcade";
 import Lightbulb from "@/components/ui/cut-icons/feature-requests";
 import MarketBasket from "@/components/ui/cut-icons/market";
@@ -105,7 +105,7 @@ const GLYPHS: ReadonlyArray<readonly [string, LucideIcon]> = [
   ['dehub-originals', Clapperboard],
   ['arcade.webp', Gamepad2],
   ['stores.webp', Store],
-  ['bounties.webp', Hammer],
+  ['bounties.webp', BountyTarget],
   ['events.webp', CalendarDays],
   ['stats.webp', BarChart3],
   ['ads.webp', Megaphone],
@@ -247,7 +247,7 @@ const THEME_KEY_GLYPHS: Record<ThemeIconKey, LucideIcon> = {
   profile: User,
   arcade: Gamepad2,
   stores: Store,
-  bounties: Hammer,
+  bounties: BountyTarget,
   events: CalendarDays,
   stats: BarChart3,
   ads: Megaphone,

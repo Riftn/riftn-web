@@ -15,7 +15,7 @@ import { useNavigate } from 'react-router-dom';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
-import { IslandAction, KitButton, PageBody, PageEmpty, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
+import { IslandAction, KitButton, PageBody, PageEmpty, PageIsland, PageTabs, usePhonePill } from '@/components/app/page-kit/PageKit';
 import { Loader2, CheckCircle2, RotateCcw } from "lucide-react";
 import Sparkles from "@/components/ui/cut-icons/assistant";
 import ShieldCheck from "@/components/ui/cut-icons/security";
@@ -731,6 +731,30 @@ export default function GovernancePage() {
   const rejectedProposals = useMemo(() => (completedProposals ?? []).filter(p => verdictOf(p) === 'rejected'), [completedProposals]);
   const passedCount = passedProposals.length;
   const rejectedCount = rejectedProposals.length;
+  // The phone pill is one fixed-height row: the vote weight chip would wrap
+  // under the tabs there and push them up out of the pill, so it moves into
+  // the page body on phones.
+  const phonePill = usePhonePill();
+  const governanceTabs = (
+    <PageTabs
+      className="min-w-0"
+      value={activeTab}
+      onChange={setActiveTab}
+      tabs={[
+        { id: 'proposals', label: t('governance.proposals') },
+        { id: 'passed', label: t('governance.passed'), icon: <CheckCircle2 className="h-3.5 w-3.5" />, count: passedCount > 0 ? passedCount : undefined },
+        { id: 'rejected', label: t('governance.rejected'), icon: <X className="h-3.5 w-3.5" />, count: rejectedCount > 0 ? rejectedCount : undefined },
+      ]}
+    />
+  );
+  const voteWeightChip = isAuthenticated ? (
+    <VoteWeightChip
+      badgeBalance={userBadgeBalance}
+      username={username}
+      showTiers={showTiers}
+      onToggleTiers={() => setShowTiers((open) => !open)}
+    />
+  ) : null;
 
   return (
     <div className="min-h-screen">
@@ -745,34 +769,16 @@ export default function GovernancePage() {
             <Plus className="h-[18px] w-[18px]" />
           </IslandAction>
         }
-        tabs={
+        tabs={phonePill ? governanceTabs : (
           // Vote weight shares the tab row; when the row is too narrow it
           // wraps under the tabs rather than squeezing them.
           <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
-            <PageTabs
-              className="min-w-0"
-              value={activeTab}
-              onChange={setActiveTab}
-              tabs={[
-                { id: 'proposals', label: t('governance.proposals') },
-                { id: 'passed', label: t('governance.passed'), icon: <CheckCircle2 className="h-3.5 w-3.5" />, count: passedCount > 0 ? passedCount : undefined },
-                { id: 'rejected', label: t('governance.rejected'), icon: <X className="h-3.5 w-3.5" />, count: rejectedCount > 0 ? rejectedCount : undefined },
-              ]}
-            />
-            {isAuthenticated && (
-              <div className="ml-auto min-w-0 max-w-full">
-                <VoteWeightChip
-                  badgeBalance={userBadgeBalance}
-                  username={username}
-                  showTiers={showTiers}
-                  onToggleTiers={() => setShowTiers((open) => !open)}
-                />
-              </div>
-            )}
+            {governanceTabs}
+            {voteWeightChip && <div className="ml-auto min-w-0 max-w-full">{voteWeightChip}</div>}
           </div>
-        }
+        )}
       >
-        {isAuthenticated && <VoteWeightTiers open={showTiers} />}
+        {!phonePill && isAuthenticated && <VoteWeightTiers open={showTiers} />}
 
         {/* Search, with the sort on its right */}
         <div className="flex items-center gap-2">
@@ -792,6 +798,12 @@ export default function GovernancePage() {
 
       {/* Content */}
       <PageBody>
+      {phonePill && voteWeightChip && (
+        <div className="mb-3 flex flex-col gap-2">
+          <div className="flex justify-end">{voteWeightChip}</div>
+          <VoteWeightTiers open={showTiers} />
+        </div>
+      )}
       {/* Proposals Tab */}
       {activeTab === 'proposals' && (
         <>

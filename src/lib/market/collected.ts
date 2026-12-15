@@ -27,6 +27,41 @@ export interface CollectedNft {
   balance: string;
   /** A Riftn post minted as an NFT: tokenId is the post. */
   riftnPost?: boolean;
+  /** When it was minted (ISO), where the chain data has it. */
+  mintedAt?: string | null;
+}
+
+function mintTime(n: CollectedNft): number | null {
+  const at = n.mintedAt ? Date.parse(n.mintedAt) : NaN;
+  return Number.isFinite(at) ? at : null;
+}
+
+/** Bigger token id first; ids are decimal strings of any length. */
+function tokenIdDesc(a: string, b: string): number {
+  const x = a.replace(/^0+/, ''), y = b.replace(/^0+/, '');
+  if (x.length !== y.length) return y.length - x.length;
+  return x < y ? 1 : x > y ? -1 : 0;
+}
+
+/**
+ * Newest minted first. NFTs with a mint time go by it; the rest follow, each
+ * collection in the order it came with its highest (latest) token id first.
+ */
+export function newestMintedFirst(items: CollectedNft[]): CollectedNft[] {
+  const firstSeen = new Map<string, number>();
+  items.forEach((n, i) => {
+    const key = `${n.chainId}:${n.contract.toLowerCase()}`;
+    if (!firstSeen.has(key)) firstSeen.set(key, i);
+  });
+  return [...items].sort((a, b) => {
+    const ta = mintTime(a), tb = mintTime(b);
+    if (ta !== null && tb !== null && ta !== tb) return tb - ta;
+    if (ta !== null && tb === null) return -1;
+    if (ta === null && tb !== null) return 1;
+    const ca = `${a.chainId}:${a.contract.toLowerCase()}`, cb = `${b.chainId}:${b.contract.toLowerCase()}`;
+    if (ca !== cb) return (firstSeen.get(ca) ?? 0) - (firstSeen.get(cb) ?? 0);
+    return tokenIdDesc(a.tokenId, b.tokenId);
+  });
 }
 
 export interface CollectedPage {

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactElement } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -21,7 +21,13 @@ import { clearAllNotifications } from '@/lib/api/dehub/notifications';
 type Confirmation = { wallet: string; through: number };
 const focusRing = 'focus-visible:ring-[color:var(--nf-ink)] focus-visible:ring-offset-[color:var(--nf-surface)]';
 
-export function ClearNotificationsControl({ wallet, disabled }: { wallet: string; disabled: boolean }) {
+export function ClearNotificationsControl({ wallet, disabled, trigger, onCleared }: {
+  wallet: string;
+  disabled: boolean;
+  /** Opens the same confirmation from somewhere else (the select bar). */
+  trigger?: ReactElement;
+  onCleared?: () => void;
+}) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
@@ -35,6 +41,7 @@ export function ClearNotificationsControl({ wallet, disabled }: { wallet: string
         void queryClient.resetQueries({ queryKey });
       }
       setConfirmation(null);
+      onCleared?.();
       toast.success(t('notifications.clearAllSuccess'));
     },
     onError: () => {
@@ -56,7 +63,7 @@ export function ClearNotificationsControl({ wallet, disabled }: { wallet: string
       }}
     >
       <AlertDialogTrigger asChild>
-        <Button
+        {trigger ?? <Button
           type="button"
           variant="secondary"
           className={`h-auto min-h-11 w-full justify-start whitespace-normal px-4 py-3 disabled:opacity-70 ${focusRing}`}
@@ -67,7 +74,7 @@ export function ClearNotificationsControl({ wallet, disabled }: { wallet: string
             <span className="block text-[color:var(--nf-ink)]">{t('notifications.clearAll')}</span>
             <span className="block text-[color:var(--nf-mute)]">{t('notifications.removeHistory')}</span>
           </span>
-        </Button>
+        </Button>}
       </AlertDialogTrigger>
       <AlertDialogContent
         overlayClassName="z-[110]"

@@ -13,7 +13,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  * Uses the livechat_messages table with realtime subscriptions.
  */
 
-import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, type UIEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
@@ -245,6 +245,9 @@ const TIMEOUTS = [
   { seconds: 3600, key: 'timeout1h' },
 ] as const;
 
+/** Lines drawn while the reader is at the newest one (see shownMessages). */
+const CHAT_TAIL_LINES = 80;
+
 export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = false, isHost = false, overlay = false, menuInDrawer = false }: LivePostChatProps) {
   // A mention notification names the line that tagged the reader.
   useFocusChatMessage();
@@ -383,8 +386,10 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
   // viewer's face and name, then what they did. They used to be a bare grey
   // line with no avatar, and gifts were not in the chat at all.
   const moments = useStreamChatJoins(liveStreamId, isOffline);
-  const momentById = new Map(moments.map((m) => [`system:${m.id}`, m]));
-  const messages: SupabaseLiveChatMessage[] = [
+  // Built once per change of the lines, not on every render: typing a single
+  // letter used to re-sort the whole room.
+  const momentById = useMemo(() => new Map(moments.map((m) => [`system:${m.id}`, m])), [moments]);
+  const messages: SupabaseLiveChatMessage[] = useMemo(() => [
     ...chatMessages,
     ...moments.map((moment): SupabaseLiveChatMessage => ({
       id: `system:${moment.id}`, room_id: streamId, sender_address: moment.address || '',
@@ -403,7 +408,15 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
           : t('live.chatJoined'),
       message_type: 'system', image_url: null, is_pinned: false, created_at: moment.timestamp,
     })),
-  ].sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
+  ].sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at)), [chatMessages, moments, streamId, t]);
+  // A busy room drew every line it held (up to 300) on each new message, and
+  // that work starved the stream's picture beside it. While the reader sits
+  // at the newest line only the tail is drawn; scrolling up, or jumping to an
+  // older line, draws the rest.
+  // A mention link (?chatMessage=) may point above the tail.
+  const [showAllLines, setShowAllLines] = useState(() => new URLSearchParams(window.location.search).has('chatMessage'));
+  const shownMessages = showAllLines || messages.length <= CHAT_TAIL_LINES ? messages : messages.slice(-CHAT_TAIL_LINES);
+  const tailOnly = shownMessages.length < messages.length;
   // The stream's real audience, shared with the host's broadcast console. This
   // slot used to hold `useLiveChatPresence`, which ignores the room it is given
   // and returns the number of people connected to the ONE global platform chat
@@ -478,6 +491,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
   // Auto-scroll on new messages, except while a line is held: the busy room
   // kept scrolling the held line out from under the finger.
   const heldRef = useRef(false);
+  const lastAutoScrollRef = useRef(0);
   useEffect(() => {
     if (heldRef.current) return;
     if (bottomRef.current) {
@@ -488,11 +502,23 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
           // that slid the whole player up by most of a screen, and on the
           // live page it dragged the page down to the chat.
           const list = messagesContainerRef.current;
-          list?.scrollTo({ top: list.scrollHeight, behavior: 'smooth' });
+          // Lines arriving back to back jump to the end: a smooth scroll
+          // restarted on every line kept the page repainting non-stop.
+          const now = performance.now();
+          const rapid = now - lastAutoScrollRef.current < 700;
+          lastAutoScrollRef.current = now;
+          list?.scrollTo({ top: list.scrollHeight, behavior: rapid ? 'auto' : 'smooth' });
         });
       });
     }
   }, [messages.length]);
+  // Back at the newest line: draw only the tail again.
+  const onListScroll = useCallback((e: UIEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    const atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+    if (!atEnd && el.scrollTop < el.clientHeight) setShowAllLines(true);
+    else if (atEnd) setShowAllLines(false);
+  }, []);
 
   // The broadcaster's modal makes everything outside it inert. Keep the
   // desktop menus inside that layer, outside the scrolling chat and preview.
@@ -513,9 +539,15 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
     return () => document.removeEventListener('click', close);
   }, [contextMenuMsg]);
 
-  const scrollToMessage = useCallback((messageId: string) => {
+  const scrollToMessage = useCallback((messageId: string, retried = false) => {
     const el = messageRefs.current.get(messageId);
     const list = messagesContainerRef.current;
+    if (!el && list && !retried) {
+      // An older line than the drawn tail: draw them all, then go to it.
+      setShowAllLines(true);
+      requestAnimationFrame(() => requestAnimationFrame(() => scrollToMessageRef.current(messageId, true)));
+      return;
+    }
     if (el && list) {
       // Centre the line inside the list without moving anything around it.
       const offset = el.getBoundingClientRect().top - list.getBoundingClientRect().top;
@@ -524,13 +556,19 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
       setTimeout(() => el.classList.remove('bg-white/10'), 1200);
     }
   }, []);
+  const scrollToMessageRef = useRef(scrollToMessage);
+  scrollToMessageRef.current = scrollToMessage;
 
   // A copied message link to this stream's chat: light the line up. The chat
   // holds the newest 200 lines, so an older one says it is too far back.
   useLinkedMessage(
     tokenId ? `stream:${tokenId}` : null,
     !isLoading,
-    (id) => chatMessages.some((m) => m.id === id),
+    (id) => {
+      const there = chatMessages.some((m) => m.id === id);
+      if (there) setShowAllLines(true);
+      return there;
+    },
     (id) => messageRefs.current.get(id) ?? null,
   );
 
@@ -930,6 +968,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
         // theme; System Light turned them dark ink on the video.
         data-keep-dark={overlay ? '' : undefined}
         {...messageHold}
+        onScroll={onListScroll}
         className={cn(
           'chat-text-zone overflow-y-auto overscroll-contain scrollbar-hide',
           overlay
@@ -940,13 +979,13 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
             : 'h-64 space-y-1 mb-3'
         )}
       >
-        <p className="py-1.5 px-1 text-xs text-zinc-300">{_copy("copy.4ff3e008d45e", { defaultValue: "Live started" })}</p>
+        {!tailOnly && <p className="py-1.5 px-1 text-xs text-zinc-300">{_copy("copy.4ff3e008d45e", { defaultValue: "Live started" })}</p>}
         {isLoading ? (
           <div className="flex items-center justify-center h-full">
             <Loader2 className="w-5 h-5 animate-spin text-zinc-500" />
           </div>
         ) : (
-          messages.map((msg) => {
+          shownMessages.map((msg) => {
             if (msg.message_type === 'system') {
               const moment = momentById.get(msg.id);
               const who = msg.sender_username

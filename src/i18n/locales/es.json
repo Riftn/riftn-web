@@ -1561,6 +1561,8 @@
     "seoDescription": "Mira las vistas, me gusta y propinas que recibieron tus publicaciones en Riftn esta semana, día a día, frente a la semana pasada."
   },
   "nav": {
+    "dropToPinHome": "Suelta aquí para fijar en Inicio",
+    "dropToUnpinHome": "Suelta aquí para quitar de Inicio",
     "market": "Mercado",
     "earnings": "Ganancias",
     "activity": "Actividad",
@@ -8679,6 +8681,7 @@
     "accept": "Aceptar",
     "yourListings": "Tus anuncios",
     "recentSales": "Ventas recientes",
+    "traits": "Atributos",
     "notListed": "Aún no está en venta. Haz una oferta y el dueño podrá aceptarla.",
     "listBundle": "Publicar como lote",
     "thisNft": "Este NFT",
@@ -11258,7 +11261,7 @@
     "shareScreenFailed": "No se pudo compartir tu pantalla. Inténtalo de nuevo.",
     "roomChat": "Chat",
     "screenShare": "Pantalla compartida",
-    "townHall": "Asamblea",
+    "townHall": "Evento en directo",
     "gridView": "Cuadrícula",
     "unpin": "Desfijar",
     "townHallTalking": "{{n}} hablando",
@@ -11343,6 +11346,8 @@
   },
   "liveGift": {
     "notEnoughToken": "No tienes suficiente {{symbol}} para este regalo",
+    "notEnoughTokens": "No tienes suficientes Tokens para este regalo",
+    "appBalance": "Se paga con tu saldo de Tokens: {{amount}}",
     "pickTier": "Elige una celebración",
     "plays": "Reproduce {{tier}} en el stream",
     "you": "Tú",
@@ -26133,6 +26138,9 @@
     "seoDescription": "Compra Tokens de Riftn con ETH, USDC, BTC, SOL y más. Los Tokens llegan a tu saldo de Riftn en minutos."
   },
   "statsGrowth": {
+    "allMembers": "Todos los miembros",
+    "snapshotFooter": "Instantánea de la comunidad · {{time}} · Se actualiza cada minuto. Hoy es parcial. Las instantáneas históricas pueden ser anteriores a la medianoche.",
+    "estimateNote": "Los recuentos de activos pueden incluir una estimación externa configurada.",
     "title": "Crecemos juntos",
     "mission": "Una comunidad. Una misión.",
     "ariaLabel": "Hitos de la comunidad",

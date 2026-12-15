@@ -197,6 +197,26 @@ function PostOverlayEffects({
   useLayoutEffect(() => {
     if (overlayRef.current) overlayRef.current.scrollTop = 0;
   }, [overlayRef, postId]);
+  // The open post is its own scroller; the page under it is the feed. A wheel
+  // over the side rails (chat, trending, ads) used to fall through to that
+  // hidden feed, so nothing on screen moved. Hand it to the post instead,
+  // unless something under the pointer can scroll on its own.
+  useEffect(() => {
+    const onWheel = (event: WheelEvent) => {
+      const overlay = overlayRef.current;
+      if (!overlay || event.defaultPrevented || event.ctrlKey || !event.deltaY) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target || overlay.contains(target) || target.closest('[role="dialog"], [data-radix-popper-content-wrapper]')) return;
+      for (let el: Element | null = target; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+        if (/(auto|scroll)/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 1) return;
+      }
+      event.preventDefault();
+      const step = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? overlay.clientHeight : 1;
+      overlay.scrollBy({ top: event.deltaY * step });
+    };
+    window.addEventListener('wheel', onWheel, { passive: false });
+    return () => window.removeEventListener('wheel', onWheel);
+  }, [overlayRef]);
   return null;
 }
 
