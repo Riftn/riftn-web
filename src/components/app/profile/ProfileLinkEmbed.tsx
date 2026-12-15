@@ -12,7 +12,7 @@ import { useQuery } from '@tanstack/react-query';
 import { CheckCircle } from "lucide-react";
 import UserRound from "@/components/ui/cut-icons/profile";
 
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { getAccountByUsername } from '@/lib/api/dehub/users';
 import { buildAvatarUrl, buildImageUrl } from '@/lib/media-url';
 import { getPublicPlaylists, publicPlaylistPath } from '@/lib/api/dehub/bookmarks';
@@ -20,6 +20,8 @@ import { BadgeIcon } from '@/components/app/BadgeIcon';
 
 import { formatCount as formatShortCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
+import { followCountsHidden } from '@/lib/follow-counts';
+import { AuthContext } from '@/contexts/AuthContext';
 interface ProfileLinkEmbedProps {
   username: string;
   /** A copied playlist link cards as that playlist (name, cover, posts). */
@@ -34,6 +36,8 @@ function formatCount(n: number): string {
 export function ProfileLinkEmbed({ username, playlistId, fallback = null }: ProfileLinkEmbedProps) {
   const { t: _copy } = _useCopy();
   const navigate = useNavigate();
+  // Optional: link cards also render outside the signed-in shell.
+  const walletAddress = useContext(AuthContext)?.walletAddress;
 
   const { data: user, isLoading, isError } = useQuery({
     queryKey: ['profile-link-embed', username.toLowerCase()],
@@ -71,6 +75,8 @@ export function ProfileLinkEmbed({ username, playlistId, fallback = null }: Prof
     ? user.followers
     : (user.follower_count ?? (Array.isArray(user.followers) ? user.followers.length : 0));
   const bio = user.bio || user.aboutMe || '';
+  const isOwner = !!walletAddress && walletAddress.toLowerCase() === address.toLowerCase();
+  const showCount = isOwner || !followCountsHidden(user as { customs?: Record<string, unknown> | null; followerCountVisible?: boolean });
 
   const playlist = playlistId ? playlists?.result?.find((p) => p.id === playlistId) : undefined;
   if (playlistId && !playlist) return <>{fallback}</>;
@@ -138,10 +144,12 @@ export function ProfileLinkEmbed({ username, playlistId, fallback = null }: Prof
         </div>
         <p className="text-xs text-zinc-500 truncate mt-0.5">@{handle}</p>
         {bio && <p className="text-xs text-slate-50 truncate mt-0.5">{bio}</p>}
+        {showCount && (
         <div className="flex items-center gap-1.5 mt-1">
           <span className="text-xs text-zinc-500">
             <span className="font-semibold text-zinc-300">{formatCount(followers)}</span>{_copy("copy.734016725161", { defaultValue: " Followers" })}</span>
         </div>
+        )}
       </div>
     </button>
   );

@@ -27,8 +27,6 @@ import Send from '@/components/ui/cut-icons/send';
 import ShareIcon from '@/components/ui/cut-icons/feedshare';
 import { SharedMomentCard } from './SharedMomentCard';
 import { getPostMomentDetails } from './post-moment';
-import { useShortsEnabled } from '@/contexts/ShortsEnabledContext';
-import { openBrainrotFeed } from '@/lib/brainrot-feed';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import Music from '@/components/ui/cut-icons/music';
@@ -196,7 +194,6 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   });
   const viewCount = audience.data?.pages[0]?.viewCount ?? item?.viewCount ?? 0;
   const viewsLabel = t('stories.viewsCount', { defaultValue: '{{formatted}} views', formatted: formatCount(viewCount) });
-  const { shortsEnabled } = useShortsEnabled();
   const linkedPostId = item?.postTokenId;
   const linkedPost = useQuery({
     queryKey: ['story-source-post', linkedPostId, me],
@@ -558,14 +555,14 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     const author = details?.authorAddress || item.postAuthorAddress || (item.postAuthorName ? undefined : entry?.author.address);
     if ((details?.authorPrivate || !details) && author) return openProfile(author);
 
-    const short = shortsEnabled && details?.short;
-    const path = short ? null : `/app/post/${item.postTokenId}`;
+    // Always the post page. Handing a shared video to the shorts player
+    // left people on a paused clip with no way into the post itself.
+    const path = `/app/post/${item.postTokenId}`;
     close();
     useStoriesStore.setState({ postReturn: {
       origin: window.history.state?.key ?? 'default', path, wallet: me, entries, author: authorIdx, item: itemIdx,
     } });
-    if (short) openBrainrotFeed(short.id, short);
-    else if (path) navigate(path);
+    navigate(path);
   };
 
   const followAuthor = () => {

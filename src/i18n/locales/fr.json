@@ -2483,6 +2483,7 @@
     "blurMomentsDesc": "Les Moments des autres restent floutés sur l'accueil jusqu'à ce que tu les ouvres."
   },
   "common": {
+    "changesConfirmed": "Modifications confirmées",
     "showMore": "Afficher plus",
     "send": "Envoyer",
     "notNow": "Pas maintenant",
@@ -2647,6 +2648,7 @@
     "castFailed": "Impossible de joindre la TV. Vérifiez qu'elle est sur le même Wi-Fi et réessayez."
   },
   "filters": {
+    "forYou": "Pour vous",
     "sort": "Trier",
     "category": "Catégorie",
     "searchCategories": "Rechercher des catégories...",
@@ -3004,6 +3006,16 @@
     "loadingMore": "Chargement de l’activité en chaîne…"
   },
   "wallet": {
+    "peer": {
+      "address": "Votre adresse Riftn sur Base",
+      "balance": "Solde USDC sur Base",
+      "error": "Impossible d’ouvrir Peer. Réessayez.",
+      "guide": "Choisissez USDC sur Base. Vérifiez les frais, les blocages et le portefeuille destinataire avant de payer le vendeur. Peer peut nécessiter son application ou son extension de navigateur.",
+      "more": "Tous les moyens de paiement",
+      "refresh": "Actualiser le solde",
+      "title": "Acheter des USDC avec Peer",
+      "transfer": "Si Peer verse les fonds sur un autre portefeuille que vous contrôlez, envoyez les USDC depuis celui-ci à cette adresse sur Base. Vérifiez l’adresse complète avant l’envoi. Acheter des USDC ne vous donne pas de jetons Riftn."
+    },
     "title": "Portefeuille",
     "loginRequired": "Connectez-vous pour accéder à votre portefeuille.",
     "addressCopied": "Adresse copiée",
@@ -3668,6 +3680,10 @@
     "encryptionReconnectWallet": "Reconnecter le portefeuille",
     "encryptionSetupFailed": "La configuration du chiffrement a échoué. Veuillez réessayer.",
     "encryptionTurnOn": "Activer",
+    "confirmDecryption": "Signer avec votre portefeuille pour déchiffrer cette discussion ? Aucun frais de réseau.",
+    "decryptMessage": "Déchiffrer le message",
+    "decryptMessages": "Déchiffrer les messages",
+    "encryptedPreview": "Message chiffré",
     "cannotDecrypt": "Message chiffré — impossible à ouvrir sur cet appareil",
     "lockedTitle": "Déverrouillez pour lire vos messages",
     "lockedBody": "Votre discussion avec {{name}} est chiffrée de bout en bout. Déverrouillez votre portefeuille sur cet appareil pour l'ouvrir.",
@@ -5874,6 +5890,8 @@
     "noRecentPosts": "Rien ici de la semaine dernière. Tout ce qui est plus ancien prend un Souffle.",
     "noOlderPosts": "Rien ici de plus ancien qu'une semaine. Tout ce qui est plus récent prend un Coup de pouce.",
     "noPostsFound": "Aucune publication trouvée.",
+    "noRecentPosts14": "Rien ici des 14 derniers jours. Ce qui est plus ancien demande un Second Wind.",
+    "noOlderPosts14": "Rien ici de plus de 14 jours. Ce qui est plus récent demande un Boost.",
     "anchorNeedsTheirThread": "Une Ancre maintient votre commentaire en haut du fil de quelqu'un d'autre — sur votre propre publication, une épingle est déjà disponible.",
     "noComments": "Vous n'avez pas encore commenté.",
     "noStages": "Aucune de vos Scènes n'est en direct ou programmée pour le moment.",
@@ -5947,6 +5965,19 @@
     "buyTokensToUnlockBadge": "Tout détenteur de badge obtient des SuperPouvoirs. Achetez des jetons Riftn pour débloquer un badge — le staking n'est pas requis.",
     "buyTokensToUnlock": "Achetez des jetons Riftn pour débloquer un badge et ses SuperPouvoirs. Tout détenteur de badge les obtient — le staking n'est pas requis.",
     "currentIntro": "Les détenteurs de badge reçoivent de nouveaux boosts toutes les deux semaines. Team up est ouvert à tous : combinez la puissance de votre portefeuille avec jusqu'à sept autres et chaque membre obtient le badge que votre total débloque.",
+    "orbit": {
+      "openTeamUp": "Ouvrir Team up",
+      "boostsLeft_one": "{{count}} boost",
+      "boostsLeft_other": "{{count}} boosts",
+      "leftRefills": "restants ce cycle · recharge le {{date}}",
+      "left": "restants ce cycle",
+      "twelve": "12 pouvoirs",
+      "teamUpOpen": "Team up est ouvert à tous",
+      "unlockedAt": "Débloqué au niveau {{tier}}",
+      "unlocksAt": "Se débloque au niveau {{tier}}",
+      "use": "Utiliser",
+      "perCycle": "Temps de boost par cycle"
+    },
     "currentPowersHeading": "Les douze puissances",
     "signalFlareTo": "Flare de signal pour {{people}} personnes",
     "goldenHourStarted": "Golden Hour en cours depuis {{minutes}} minutes — tout ce que vous publiez compte désormais double"
@@ -8647,6 +8678,7 @@
     "youGet": "Tu reçois",
     "holderGets": "Le détenteur reçoit",
     "offerNote": "Tes {{symbol}} restent dans ton portefeuille jusqu'à ce que le détenteur accepte. Annule quand tu veux.",
+    "dhbPausedNote": "Prix en ancien DHB, qui ne peut pas être envoyé pour le moment, donc personne ne peut l'acheter. Annule et remets-le en vente en {{coin}}.",
     "listNote": "Le NFT reste dans ton portefeuille jusqu'à sa vente. La première fois, ton portefeuille demande d'autoriser le marché à déplacer cette collection.",
     "notOpen": "Le marché n'est pas encore ouvert.",
     "list": "Mettre en vente",
@@ -14152,6 +14184,37 @@
     "step2Body": "@assistant écrit et héberge l'application, puis envoie le lien vers vos messages.",
     "step3Title": "Partagez-le ou modifiez-le",
     "step3Body": "Tout le monde peut ouvrir le lien. Répondez dans le chat pour changer quoi que ce soit."
+  },
+  "buildActivity": {
+    "retry": "Recharger l'activité",
+    "loading": "Chargement de l'activité…",
+    "builders": "Créateurs",
+    "contributors": "Contributeurs",
+    "allBuilders": "← Tous les créateurs",
+    "allContributors": "← Tous les contributeurs",
+    "commits_one": "{{count}} commit",
+    "commits_other": "{{count}} commits",
+    "actions_one": "{{count}} action",
+    "actions_other": "{{count}} actions",
+    "year": "Année d'activité",
+    "lastYear": "Année écoulée",
+    "pickDay": "Touchez un jour pour voir son activité (UTC).",
+    "mostActive": "Les plus actifs · {{date}} · {{total}} commits du client",
+    "findPerson": "Trouver une personne",
+    "noMatches": "Aucun résultat",
+    "requests_one": "{{count}} demande",
+    "requests_other": "{{count}} demandes",
+    "comments_one": "{{count}} commentaire",
+    "comments_other": "{{count}} commentaires",
+    "replies_one": "{{count}} réponse",
+    "replies_other": "{{count}} réponses",
+    "shipped": "{{count}} livrées",
+    "votes_one": "{{count}} vote",
+    "votes_other": "{{count}} votes",
+    "points": "{{count}} pts",
+    "otherCommits": "{{count}} autres commits sur la branche principale",
+    "branchCommits": "{{count}} commits sur des branches uniquement",
+    "githubActivity": "Activité GitHub (à part) {{list}}"
   },
   "connect": {
     "chatgptFaqAccount": "Aucun compte n'est requis pour lire le contenu public via le connecteur. Un compte Riftn n'est nécessaire que si vous souhaitez publier, donner un pourboire ou détenir des tokens Riftn.",
@@ -23527,6 +23590,13 @@
     "title": "Notes"
   },
   "comparison": {
+    "sortBy": "Trier par",
+    "sortCategory": "Catégorie",
+    "sortAsc": "A–Z",
+    "sortDesc": "Z–A",
+    "sortMost": "Plus de plateformes",
+    "sortFewest": "Moins de plateformes",
+    "jumpCategory": "Aller à une catégorie",
     "liveChoiceBody": "Riftn héberge le direct et le chat. Le badge Live Now de Bluesky redirige vers Twitch ou Streamplace. Utilisez-le pour y retrouver votre public ou choisissez Riftn pour les questions en direct dans la même application.",
     "liveChoiceTitle": "Riftn ou Bluesky pour une communauté en direct ?",
     "f": {
@@ -26033,5 +26103,60 @@
     "unmuted": "{{name}} réactivé",
     "failed": "Impossible de réactiver. Réessaie.",
     "alertsLink": "Les notifications en sourdine sont dans Notifications."
+  },
+  "cryptoTopup": {
+    "title": "Acheter des Tokens en crypto",
+    "subtitle": "Payez avec n'importe quelle crypto. Les Tokens arrivent directement sur votre solde Riftn.",
+    "delivered": "Vos Tokens ont été ajoutés à votre solde Riftn.",
+    "seoDescription": "Achetez des Tokens Riftn avec ETH, USDC, BTC, SOL et plus. Les Tokens arrivent sur votre solde Riftn en quelques minutes."
+  },
+  "statsGrowth": {
+    "title": "Grandir ensemble",
+    "mission": "Une communauté. Une mission.",
+    "ariaLabel": "Étapes de la communauté",
+    "invite": "Invitez amis et créateurs",
+    "inviteText": "Rejoignez la communauté RIFTN",
+    "roadTo": "En route vers {{target}} · {{label}}",
+    "unavailable": "Indisponible",
+    "remaining": "Encore {{remaining}} · Prochain palier {{next}}",
+    "targetMet": "Objectif atteint dans l'instantané actuel",
+    "history": "31 jours jusqu'au {{date}} UTC",
+    "registeredNote": "Inscriptions cumulées dans l'historique des comptes.",
+    "lastVs": "Dernier instantané vs {{days}} j plus tôt · {{delta}}",
+    "average": "7 instantanés quotidiens · moyenne de {{average}} par jour",
+    "first": "Premier instantané à l'objectif · {{date}}",
+    "share": "Partager la progression",
+    "copied": "Copié dans le presse-papiers",
+    "meetNew": "Rencontrer les nouveaux membres",
+    "discover": "Découvrir des créateurs",
+    "source": "Source des données",
+    "csv": "Historique (CSV)",
+    "json": "Communauté (JSON)",
+    "footer": "Instantané de la communauté · {{time}} · Actualisé chaque minute. La journée en cours est partielle. Les objectifs d'activité ne comptent que les utilisateurs connectés. Les instantanés historiques peuvent précéder minuit. Les colonnes d'activité du CSV incluent des estimations externes.",
+    "goals": {
+      "activeDaily": "Utilisateurs actifs par jour",
+      "registered": "Membres inscrits",
+      "activeMonthly": "Utilisateurs actifs par mois"
+    },
+    "periods": {
+      "activeDaily": "Aujourd'hui jusqu'à présent (UTC)",
+      "registered": "Comptes actuels hors base historique",
+      "activeMonthly": "30 derniers jours, aujourd'hui compris"
+    }
+  },
+  "tokenPacks": {
+    "all": "Les {{count}} niveaux ›",
+    "choose": "Choisir un pack",
+    "less": "Voir moins",
+    "none": "Aucun badge",
+    "owned": "Solde de {{amount}}",
+    "payWith": "Payer avec",
+    "progress": "Progression des badges",
+    "refresh": "Actualiser le prix",
+    "remaining": "Encore {{amount}} jetons pour {{tier}}",
+    "title": "Acheter des jetons",
+    "top": "Niveau maximal atteint",
+    "total": "Total",
+    "with": "Avec ce pack"
   }
 }

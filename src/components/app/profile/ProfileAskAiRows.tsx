@@ -1,25 +1,12 @@
-/**
- * "Ask AI" from somebody else's profile.
- *
- * The ⋮ menu row opens these rows in place (same swap as LendBadgeRows: an
- * overlay opened from the drawer would dismiss the drawer). Each row hands a
- * ready-made ask about this person to the Assistant, which opens in a fresh chat
- * and sends it straight away. The Assistant answers with its usual confirm cards
- * (follow, react to every post), so nothing happens until the person taps.
- */
+import type { ProfileAsk } from "./useProfileChat";
 import { useState } from 'react';
 import { ChevronLeft, PenLine, Plus, Zap, ArrowUp } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+
 import { useTranslation } from 'react-i18next';
 import CutAssistant from '@/components/ui/cut-icons/assistant';
 import type { ProfileData } from '@/hooks/use-dehub-profile';
 import { cn } from '@/lib/utils';
 import { formatCount } from '@/lib/format-count';
-
-/** The link the Assistant reads: fresh chat, prompt sent on arrival. */
-function askAiHref(prompt: string) {
-  return `/app/assistant#preset=chat&send=1&prompt=${encodeURIComponent(prompt)}`;
-}
 
 const STAR_PATH =
   'M14.450 3.600L14.900 3.600Q17.550 3.600 17.550 6.250C17.550 11.000 21.000 14.450 28.400 14.450L28.400 14.900Q28.400 17.550 25.750 17.550C21.000 17.550 17.550 21.000 17.550 28.400L17.100 28.400Q14.450 28.400 14.450 25.750C14.450 21.000 11.000 17.550 3.600 17.550L3.600 17.100Q3.600 14.450 6.250 14.450C11.000 14.450 14.450 11.000 14.450 3.600Z M16.000 10.600C17.458 12.976 19.024 14.542 21.400 16.000C19.024 17.458 17.458 19.024 16.000 21.400C14.542 19.024 12.976 17.458 10.600 16.000C12.976 14.542 14.542 12.976 16.000 10.600Z';
@@ -62,18 +49,19 @@ interface ProfileAskAiRowsProps {
   onBack: () => void;
   /** Closes the menu before the Assistant opens. */
   onClose: () => void;
+  onAsk: (ask: ProfileAsk) => void;
 }
 
-export function ProfileAskAiRows({ profile, isFollowing, onBack, onClose }: ProfileAskAiRowsProps) {
+export function ProfileAskAiRows({ profile, isFollowing, onBack, onClose, onAsk }: ProfileAskAiRowsProps) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+
   const [question, setQuestion] = useState('');
   const handle = profile.handle?.startsWith('@') ? profile.handle : `@${profile.handle || ''}`;
   const posts = profile.postsCount > 0 ? profile.postsCount : null;
 
-  const ask = (prompt: string) => {
+  const ask = (prompt: string, key?: string) => {
     onClose();
-    navigate(askAiHref(prompt));
+    onAsk({ prompt, handle, key });
   };
 
   const actions = [
@@ -150,7 +138,7 @@ export function ProfileAskAiRows({ profile, isFollowing, onBack, onClose }: Prof
         return (
           <button
             key={a.key}
-            onClick={() => ask(a.prompt)}
+            onClick={() => ask(a.prompt, a.key)}
             data-ask-ai-action={a.key}
             data-keep-white={primary || undefined}
             className={cn(

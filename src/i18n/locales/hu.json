@@ -7176,6 +7176,7 @@
     "youGet": "Ön kap",
     "holderGets": "A tulajdonos kap",
     "offerNote": "Az Ön {{symbol}} a tárcájában marad, amíg a tulajdonos el nem fogadja. Bármikor lemondhat.",
+    "dhbPausedNote": "Régi DHB-ben van beárazva, amelyet most nem lehet küldeni, így senki sem tudja megvenni. Töröld, és hirdesd meg újra {{coin}}-ban.",
     "listNote": "Az NFT a tárcájában marad, amíg el nem adódik. Először a tárcája megkérdezi, hogy engedélyezi-e a piacnak, hogy ezt a gyűjteményt mozgassa.",
     "notOpen": "A piac még nem nyitott meg.",
     "list": "Felsorolás",

@@ -1,3 +1,4 @@
+import { PublicAttachment } from '@/components/app/chat/PublicAttachment';
 import { outsideImage } from '@/lib/outside-image';
 import { FullscreenImageViewerLazy } from '@/components/app/cards/FullscreenImageViewerLazy';
 import CornerDownRight from "@/components/ui/cut-icons/reply";
@@ -26,7 +27,7 @@ import { EmojiGifPicker } from '../chat/EmojiGifPicker';
 import { formatTimeAgo } from '@/lib/feed-utils';
 import { useLiveChatRooms, useLiveChatMessages, useLiveChatPresence, type SupabaseLiveChatMessage } from '@/hooks/use-livechat';
 import { getMediaUrl, getAuthToken, uploadLiveChatVoice, uploadChatImage } from '@/lib/api/dehub';
-import { PUBLIC_CHAT_IMAGE_TYPES, validatePublicChatMedia } from '@/lib/public-chat-media';
+import { PUBLIC_CHAT_ACCEPT, validatePublicChatMedia } from '@/lib/public-chat-media';
 import { SendStatus } from '@/components/app/chat/SendStatus';
 import { sendPublicChatImage } from '@/lib/public-chat-attachment';
 import { buildAvatarUrl, buildAvatarCdnFallbackUrl } from '@/lib/media-url';
@@ -694,7 +695,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
                           className="chat-body text-xs text-zinc-300"
                         />
                       ) : msg.message_type === 'image' && msg.image_url ? (
-                        <img src={getMediaUrl(msg.image_url)} alt="" className="max-w-full max-h-24 rounded mt-0.5 cursor-zoom-in" onClick={() => setViewingImage(getMediaUrl(msg.image_url) || msg.image_url)} />
+                        <PublicAttachment url={msg.image_url}><img src={getMediaUrl(msg.image_url)} alt="" className="max-w-full max-h-24 rounded mt-0.5 cursor-zoom-in" onClick={() => setViewingImage(getMediaUrl(msg.image_url) || msg.image_url)} /></PublicAttachment>
                       ) : msg.message_type === 'gif' && (msg.image_url || msg.content) ? (
                         <img src={outsideImage(msg.image_url || msg.content)} alt="GIF" className="max-w-full max-h-20 rounded mt-0.5" />
                       ) : (msg.message_type === 'audio' || msg.message_type === 'voice') && (msg.audio_url || msg.image_url) ? (
@@ -776,13 +777,13 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
       <div data-sidebar-chat-composer className="p-3">
         {imagePreview && (
           <div className="relative mb-2 w-fit">
-            <img src={imagePreview} alt={imageFile?.name || ''} className="h-16 max-w-full rounded-lg object-contain" />
+            {imageFile?.type.startsWith('image/') ? <img src={imagePreview} alt={imageFile?.name || ''} className="h-16 max-w-full rounded-lg object-contain" /> : <span className="break-all pr-6">{imageFile?.name}</span>}
             <button type="button" disabled={uploadingImage} onClick={() => setImageFile(null)} aria-label={_copy("copy.595b066a8838", { defaultValue: "Remove attachment" })} className="absolute -right-1 -top-1 rounded-full bg-zinc-800 p-1 text-white">
               <X className="h-3 w-3" />
             </button>
           </div>
         )}
-        <input ref={imageInputRef} type="file" accept={PUBLIC_CHAT_IMAGE_TYPES.join(',')} className="hidden" aria-label={_copy("copy.21298c62c8e5", { defaultValue: "Attach a file" })} onChange={(event) => {
+        <input ref={imageInputRef} type="file" accept={PUBLIC_CHAT_ACCEPT} className="hidden" aria-label={_copy("copy.21298c62c8e5", { defaultValue: "Attach a file" })} onChange={(event) => {
           const file = event.target.files?.[0];
           event.target.value = '';
           if (!file) return;
@@ -812,7 +813,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
             onPaste={(event) => {
               // Pasting a picture attaches it, the same as the full-screen chat.
               const file = Array.from(event.clipboardData?.items ?? [])
-                .find((item) => item.kind === 'file' && item.type.startsWith('image/'))
+                .find((item) => item.kind === 'file')
                 ?.getAsFile();
               if (!file) return;
               event.preventDefault();

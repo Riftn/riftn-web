@@ -7178,6 +7178,7 @@
     "youGet": "Obții",
     "holderGets": "Deținătorul obține",
     "offerNote": "{{symbol}}-ul tău rămâne în portofel până când deținătorul acceptă. Anulează oricând.",
+    "dhbPausedNote": "Prețul este în DHB vechi, care nu poate fi trimis acum, așa că nimeni nu îl poate cumpăra. Anulează și listează din nou în {{coin}}.",
     "listNote": "NFT-ul rămâne în portofel până când se vinde. Prima dată, portofelul îți cere să permiti pieței să deplaseze această colecție.",
     "notOpen": "Piesa nu este încă disponibilă pe piață.",
     "list": "Listează",

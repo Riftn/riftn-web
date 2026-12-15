@@ -7181,6 +7181,7 @@
     "youGet": "Unafaa",
     "holderGets": "Mlolongo anapata",
     "offerNote": "Yako ya {{symbol}} inapoishi katika gharama yako hadi mlolongo akikubali. Unafanya ufukuzaji kila wakati.",
+    "dhbPausedNote": "Bei yake iko kwa DHB ya zamani, ambayo haiwezi kutumwa kwa sasa, kwa hivyo hakuna anayeweza kuinunua. Ghairi kisha uiorodheshe tena kwa {{coin}}.",
     "listNote": "NFT inapoishi katika gharama yako hadi ikipatikana. Maradufu, gharama yako inapozama kuwawezesha kiwango cha kufanya chaguo hiki katika kundi hili.",
     "notOpen": "Kiwango cha kufanya chaguo haina umuhimu bado.",
     "list": "Kufanya chaguo",

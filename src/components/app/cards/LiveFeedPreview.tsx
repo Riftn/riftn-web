@@ -38,7 +38,7 @@ import { useFeedPlaybackAllowed, useLivePlaybackAllowed, visualActivity } from '
 import { useLocation } from 'react-router-dom';
 import type Hls from 'hls.js';
 import { LiveEndedMedia } from './LiveEndedMedia';
-import { ButtonLoader } from '../DeHubLoader';
+import { LiveBufferRing } from '../live/LiveBufferRing';
 import {
   liveSourceFromHlsUrl,
   whepEndpointFor,
@@ -154,6 +154,8 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fal
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
   const { broadcastPaused, broadcastEnded, waitingTooLong } = useLivePlaybackFeedback(streamId, loading, visible && !postOpen, streamStatus);
+  const statusText = Boolean(broadcastPaused || (paused && playing) || waitingTooLong || failed);
+  const statusUp = Boolean(loading || statusText);
   const broadcastPausedRef = useRef(broadcastPaused);
   broadcastPausedRef.current = broadcastPaused;
   const wasBroadcastPaused = useRef(broadcastPaused);
@@ -504,11 +506,10 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fal
       />
       {liveBadge}
       <LiveReactionFlow streamId={streamId} enabled={visible && !postOpen} self={selfReaction} bottom={56} />
-      {visible && !postOpen && (loading || broadcastPaused || failed || (paused && playing)) && (
-        <div role="status" aria-label={broadcastPaused || (paused && playing) ? _copy("copy.91b75d1b48f9", { defaultValue: "Live paused" }) : failed || waitingTooLong ? _copy("copy.510db6ad26be", { defaultValue: "Waiting for live video" }) : _copy("copy.dc380888c4e2", { defaultValue: "Loading" })} className="absolute inset-0 pointer-events-none flex items-center justify-center">
-          {broadcastPaused || (paused && playing) || waitingTooLong || failed
-            ? <span className="rounded-xl bg-black/75 px-4 py-2 text-sm text-white">{broadcastPaused || (paused && playing) ? _copy("copy.91b75d1b48f9", { defaultValue: "Live paused" }) : _copy("copy.510db6ad26be", { defaultValue: "Waiting for live video" })}</span>
-            : <ButtonLoader size={40} className="!filter-none" />}
+      {visible && !postOpen && (
+        <div role={statusUp ? 'status' : undefined} aria-label={!statusUp ? undefined : statusText ? (broadcastPaused || (paused && playing) ? _copy("copy.91b75d1b48f9", { defaultValue: "Live paused" }) : _copy("copy.510db6ad26be", { defaultValue: "Waiting for live video" })) : _copy("copy.dc380888c4e2", { defaultValue: "Loading" })} className="absolute inset-0 pointer-events-none flex items-center justify-center">
+          {statusText && <span className="rounded-xl bg-black/75 px-4 py-2 text-sm text-white">{broadcastPaused || (paused && playing) ? _copy("copy.91b75d1b48f9", { defaultValue: "Live paused" }) : _copy("copy.510db6ad26be", { defaultValue: "Waiting for live video" })}</span>}
+          <LiveBufferRing show={statusUp && !statusText} size={56} className="absolute" />
         </div>
       )}
       {(controlsVisible || isFullscreen) && (

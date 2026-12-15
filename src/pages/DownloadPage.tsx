@@ -324,7 +324,7 @@ export default function DownloadPage() {
       "@type": "Organization",
       name: "Riftn",
       url: SITE,
-      sameAs: ["https://x.com/riftn_com", "https://t.me/riftn_com", "https://github.com/Riftn", GOOGLE_PLAY_URL],
+      sameAs: ["https://x.com/riftn_com", "https://t.me/riftn_com", "https://git.riftn.com/RiftnApps", GOOGLE_PLAY_URL],
     },
   };
 

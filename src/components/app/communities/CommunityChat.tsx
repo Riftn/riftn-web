@@ -1870,7 +1870,9 @@ export function CommunityChat({ communityId, community, membership, isMember, me
       <ChatHoldSheet
         open={!!held}
         onOpenChange={(open) => { if (!open) setHeld(null); }}
-        anchor={held?.el ?? null}
+        preview={{ sender: held?.msg.display_name || held?.msg.username || held?.msg.wallet_address?.slice(0, 8),
+          text: held?.msg.message_type === 'gif' ? 'GIF' : held?.msg.content,
+          image: held?.msg.message_type !== 'gif' ? held?.msg.image_url : undefined }}
         quickReactions={isAuthenticated && isMember ? QUICK_CHAT_REACTIONS.slice(0, 6) : null}
         mine={reactedByMe(held?.msg)}
         onReact={(emoji) => { if (held) handleReact(held.msg.id, emoji); }}

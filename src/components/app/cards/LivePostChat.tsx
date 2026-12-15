@@ -1,3 +1,4 @@
+import { PublicAttachment } from '@/components/app/chat/PublicAttachment';
 import { formatMessageTime } from '@/i18n/date-locale';
 import { outsideImage } from '@/lib/outside-image';
 import { FullscreenImageViewerLazy } from '@/components/app/cards/FullscreenImageViewerLazy';
@@ -84,7 +85,7 @@ import type { ChatCreatorBadge } from '@/lib/live/chat-badges';
 import type { BadgeLock } from '@/lib/staking-badges';
 import { useFocusChatMessage, chatMessageDomId } from '@/hooks/use-focus-chat-message';
 import { canLinkMessage, copyChatMessageLink, copyLinkLabel, useLinkedMessage } from '@/lib/chat-message-link';
-import { PUBLIC_CHAT_IMAGE_TYPES, validatePublicChatMedia } from '@/lib/public-chat-media';
+import { PUBLIC_CHAT_ACCEPT, validatePublicChatMedia } from '@/lib/public-chat-media';
 import { sendPublicChatImage } from '@/lib/public-chat-attachment';
 import { ImagePlus, Link2 } from 'lucide-react';
 import { dblClickReply } from '@/lib/dblclick-reply';
@@ -1057,7 +1058,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
                       </div>
                     ) : msg.message_type === 'image' && msg.image_url ? (
                       <>
-                      <img src={getMediaUrl(msg.image_url)} alt="" className="max-w-full max-h-24 rounded mt-0.5 cursor-zoom-in" onClick={() => setViewingImage(getMediaUrl(msg.image_url) || msg.image_url)} />
+                      <PublicAttachment url={msg.image_url}><img src={getMediaUrl(msg.image_url)} alt="" className="max-w-full max-h-24 rounded mt-0.5 cursor-zoom-in" onClick={() => setViewingImage(getMediaUrl(msg.image_url) || msg.image_url)} /></PublicAttachment>
                       {msg.content && <span className="block break-words">{msg.content}</span>}
                       </>
                     ) : msg.message_type === 'gif' && (msg.image_url || msg.content) ? (
@@ -1160,7 +1161,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
       <ChatHoldSheet
         open={!!held}
         onOpenChange={(open) => { if (!open) setHeld(null); }}
-        anchor={held?.el ?? null}
+        preview={{ sender: heldMsg?.sender_display_name || heldMsg?.sender_username || heldMsg?.sender_address?.slice(0, 8), text: heldMsg?.message_type && heldMsg.message_type !== 'text' ? heldMsg.message_type : heldMsg?.content }}
         quickReactions={isAuthenticated ? QUICK_CHAT_REACTIONS.slice(0, 6) : null}
         mine={heldMsg ? reactedBy(heldMsg) : []}
         onReact={(emoji) => { if (heldMsg) toggleReaction(heldMsg, emoji); }}
@@ -1203,12 +1204,12 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
             >
               {canPickEmoji && (photo ? (
                 <button type="button" className="max-w-[45%] truncate underline" disabled={uploading}
-                  onClick={() => setPhoto(null)} aria-label="Remove attached image">{photo.name} ×</button>
+                  onClick={() => setPhoto(null)} aria-label="Remove attachment">{photo.name} ×</button>
               ) : (
                 <label className="relative inline-flex shrink-0 cursor-pointer items-center p-1">
                   <ImagePlus className="h-4 w-4" />
                   <input type="file" aria-label="Attach image to reply" className="absolute inset-0 w-full cursor-pointer opacity-0"
-                    accept={PUBLIC_CHAT_IMAGE_TYPES.join(',')} onChange={event => {
+                    accept={PUBLIC_CHAT_ACCEPT} onChange={event => {
                       const file = event.target.files?.[0];
                       event.target.value = '';
                       if (!file) return;

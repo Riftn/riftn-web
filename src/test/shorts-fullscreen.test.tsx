@@ -271,7 +271,7 @@ describe('the two players share one fullscreen implementation', () => {
     // above its close.
     const container = VIEWER.slice(VIEWER.indexOf('ref={attachVideoContainer}'));
     expect(container).toMatch(/label=\{speakerSilent \? _copy\([^\n]+defaultValue: "Unmute"[^\n]+defaultValue: "Mute"/);
-    expect(container.indexOf('{/* Creator + description, fullscreen only.')).toBeGreaterThan(-1);
+    expect(container).toMatch(/\{\(isFullscreen \|\| desktopFeed\) && \([\s\S]*?<ShortCaption\b/);
   });
 
   it('hands the hook no video, so it cannot take the iOS path', () => {

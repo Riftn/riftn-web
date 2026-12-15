@@ -5,7 +5,7 @@ describe('public chat attachment delivery', () => {
   it('does not upload or post a file that the room cannot accept', async () => {
     const upload = vi.fn();
     const send = vi.fn();
-    await expect(sendPublicChatImage(new File(['pdf'], 'test.pdf', { type: 'application/pdf' }), 'caption', 'reply', upload, send)).rejects.toThrow();
+    await expect(sendPublicChatImage(new File(['pdf'], 'test.exe', { type: 'application/octet-stream' }), 'caption', 'reply', upload, send)).rejects.toThrow();
     expect(upload).not.toHaveBeenCalled();
     expect(send).not.toHaveBeenCalled();
   });

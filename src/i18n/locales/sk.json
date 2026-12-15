@@ -7267,6 +7267,7 @@
     "youGet": "Vy dostanete",
     "holderGets": "Vlastník dostane",
     "offerNote": "Vaše {{symbol}} zostane v vašej peňazení, dokiaľ vlastník prijíma. Zrušte akokoľvek.",
+    "dhbPausedNote": "Cena je v starých DHB, ktoré sa teraz nedajú posielať, takže to nikto nemôže kúpiť. Zruš ponuku a vystav ju znova v {{coin}}.",
     "listNote": "NFT zostane v vašej peňazení, dokiaľ sa nepredá. Prvýkrát vás peňazenie požaduje, aby ste povolili trhu pohybovať touto zbierkou.",
     "notOpen": "Trh ešte nie je otvorený.",
     "list": "Zoznam",

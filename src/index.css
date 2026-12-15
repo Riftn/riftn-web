@@ -2010,19 +2010,8 @@ html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-
 html:is([data-theme="system"], [data-theme="immersive"]) [data-feed-nav-outer] {
   background-color: transparent !important;
 }
-/* Lag-free leak guard (system only). The swallow-clip is set on the main
-   thread via rAF, so a hard fling scrolls the compositor faster than the clip
-   can follow and a post's top edge briefly appears in the padding gap above
-   the pill. On the canvas themes that flash lands over the animated canvas and
-   is invisible; on system's solid-black background it reads as a stark colour
-   flash. Cover the gap with a black strip anchored to the sticky (therefore
-   lag-free) nav wrapper: black-on-black so it's invisible at rest, and sitting
-   BEHIND the pill (z-index -1). The strip must end exactly at the pill's top
-   edge: the pill is see-through glass, so any strip that reaches into it
-   blacks out the top of the pill and the feed looks cut off partway down the
-   pill instead of at its top edge. Its height is the wrapper's top padding —
-   pt-1 below lg, lg:pt-2 above — and a wrapper with a different gap sets
-   --feed-nav-gap. Scoped to system — no other theme is affected. */
+/* Transparent page headers need a sticky cover above their glass. Dark feed
+   headers cover the entire wrapper separately below. */
 html:is([data-theme="system"], [data-theme="immersive"]) [data-feed-nav-outer]::before {
   content: '';
   position: absolute;
@@ -2066,12 +2055,17 @@ html[data-docs-open]:not([data-theme="cosmic"]):not([data-theme="hazy"]):not([da
   z-index: -1;
   pointer-events: none;
 }
-html:is([data-theme="system"], [data-theme="immersive"]) [data-feed-nav] {
-  background: rgb(9 9 11 / 0.40) !important;
-  backdrop-filter: blur(20px) saturate(160%) !important;
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.08),
-    0 8px 32px rgb(0 0 0 / 0.30) !important;
+/* Cover the sticky gutters too, even when a fling outruns the feed clip. */
+html:is([data-theme="system"]:not([data-system-tone="light"]), [data-theme="immersive"]) [data-feed-nav-outer]:has([data-feed-nav]) {
+  background-color: #000 !important;
+}
+html:is([data-theme="system"]:not([data-system-tone="light"]), [data-theme="immersive"]) [data-feed-nav] {
+  --feed-nav-fill: #18181b;
+  background: var(--feed-nav-fill) !important;
+}
+html:is([data-theme="system"]:not([data-system-tone="light"]), [data-theme="immersive"]) [data-feed-nav] > [data-nav-glass-backdrop]::before,
+html:is([data-theme="system"]:not([data-system-tone="light"]), [data-theme="immersive"]) [data-feed-nav] > [data-nav-glass-backdrop]::after {
+  content: none !important;
 }
 
 /* On phones the canvas-theme pill loses its blur along with every other glass
@@ -2399,7 +2393,7 @@ html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-
   html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) :is([data-feed-item], [data-side-panel], [data-page-bento], [data-feed-nav], [data-mobile-header][data-scrolled="true"]) {
     background: rgb(24 24 27 / 0.94) !important;
   }
-  html:is([data-theme="system"], [data-theme="immersive"]) :is([data-feed-nav], [data-mobile-header][data-scrolled="true"]) {
+  html:is([data-theme="system"], [data-theme="immersive"]) [data-mobile-header][data-scrolled="true"] {
     background: rgb(24 24 27 / 0.94) !important;
   }
 }
@@ -2410,7 +2404,7 @@ html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-
     background: rgb(24 24 27) !important;
     backdrop-filter: none !important;
   }
-  html:is([data-theme="system"], [data-theme="immersive"]) :is([data-feed-nav], [data-mobile-header][data-scrolled="true"]) {
+  html:is([data-theme="system"], [data-theme="immersive"]) [data-mobile-header][data-scrolled="true"] {
     background: rgb(24 24 27) !important;
     backdrop-filter: none !important;
   }

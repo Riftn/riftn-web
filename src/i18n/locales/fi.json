@@ -7170,6 +7170,7 @@
     "youGet": "Saat",
     "holderGets": "Omistaja saa",
     "offerNote": "Sinun {{symbol}} pysyy taskussasi, kunnes omistaja hyväksyy. Voit perua milloin tahansa.",
+    "dhbPausedNote": "Hinnoiteltu vanhassa DHB:ssä, jota ei voi juuri nyt lähettää, joten kukaan ei voi ostaa sitä. Peru ja listaa uudelleen {{coin}}-valuutassa.",
     "listNote": "NFT pysyy taskussasi, kunnes se myydään. Ensimmäisen kerran taskusi pyytää sallimaan markkinan liikuttavan tätä kokoelmaa.",
     "notOpen": "Markkinat eivät ole vielä auki.",
     "list": "Listaa",

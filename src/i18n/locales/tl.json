@@ -7220,6 +7220,7 @@
     "youGet": "Makukuha mo",
     "holderGets": "Makukuha ng holder",
     "offerNote": "Ang iyong {{symbol}} ay manatili sa iyong wallet hanggang tanggapin ng holder. Maaari mong kanselahin anumang oras.",
+    "dhbPausedNote": "Naka-presyo sa lumang DHB, na hindi maipapadala ngayon, kaya walang makakabili nito. Kanselahin at ilista ulit sa {{coin}}.",
     "listNote": "Ang NFT ay manatili sa iyong wallet hanggang ito ay mabenta. Sa unang pagkakataon, ang iyong wallet ay magsasabing hayaan ang merkado na ilipat ang koleksyong ito.",
     "notOpen": "Ang merkado ay hindi pa bukas.",
     "list": "Ilista",

@@ -1,0 +1,104 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import scrollerMark from '@/assets/dehub-mark-tight.png';
+import { Bell, Bookmark, Compass, House, MessageCircle, PanelLeft, Search, Settings, SquarePlus, User, UserRoundCheck } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import { useUnifiedFeed } from '@/hooks/use-unified-feed';
+import { useDeHubLive, mapApiLiveStreamToLocal } from '@/hooks/use-dehub-feed';
+import { useVerticalOptOuts } from '@/hooks/use-stream-overlay';
+import { interleaveLive, isVerticalFeedLive, liveToShort } from '@/lib/live-shorts';
+import { toReelShorts } from '@/lib/profile-reel';
+import { ShortsViewer } from '../cards/ShortsViewer';
+
+export default function ScrollerFeed({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation();
+  const { isAuthenticated, openLoginModal } = useAuth();
+  const [friends, setFriends] = useState(false);
+  const following = friends && isAuthenticated;
+  const navigate = useNavigate();
+  const feed = useUnifiedFeed({
+    sortBy: following ? 'createdAt' : 'score', followingOnly: following || undefined,
+    limit: 20, postType: 'all', status: 'all',
+  });
+  const live = useDeHubLive();
+  const candidates = useMemo(() => (live.data?.pages.flatMap(page => page.data || []) ?? [])
+    .map(mapApiLiveStreamToLocal).filter(isVerticalFeedLive).slice(0, 8), [live.data]);
+  const ids = useMemo(() => candidates.map(s => s.streamId).filter((id): id is string => !!id), [candidates]);
+  const off = useVerticalOptOuts(ids);
+  const slides = useMemo(() => {
+    const rows = feed.data?.pages.flatMap(page => page.items || []) ?? [];
+    const posts = toReelShorts(rows.filter(item => item.postType !== 'live'));
+    if (following) return posts;
+    const rooms = candidates.filter(s => !s.streamId || !off.has(s.streamId)).map(liveToShort);
+    return interleaveLive(posts, rooms);
+  }, [feed.data, following, candidates, off]);
+  const { hasNextPage, isFetching, isError, fetchNextPage } = feed;
+  useEffect(() => {
+    if (!slides.length && hasNextPage && !isFetching && !isError) void fetchNextPage();
+  }, [slides.length, hasNextPage, isFetching, isError, fetchNextPage]);
+
+  const mobile = useIsMobile();
+  const [compact, setCompact] = useState(false);
+  const followFeed = () => isAuthenticated ? setFriends(true) : openLoginModal();
+  const links = [
+    ['explore', Compass, t('nav.explore')],
+    ['upload', SquarePlus, t('nav.create')],
+    ['messages', MessageCircle, t('nav.messages')],
+    ['notifications', Bell, t('nav.notifications')],
+    ['bookmarks', Bookmark, t('nav.bookmarks')],
+    ['profile', User, t('nav.profile')],
+    ['settings', Settings, t('nav.settings')],
+  ] as const;
+  const header = !mobile ? (
+    <nav className="scroller-menu" data-shorts-scrollable data-compact={compact || undefined}
+      aria-label={t('nav.home')} onPointerDown={e => e.stopPropagation()}>
+      <div className="scroller-brand">
+        <button onClick={onClose} title={t('nav.home')} aria-label={t('nav.home')}>
+          <img src={scrollerMark} alt="" width={24} height={31} />
+        </button>
+        <button className="scroller-collapse" onClick={() => setCompact(v => !v)}
+          aria-expanded={!compact} aria-label={t('copy.041aefc44394', 'Toggle sidebar')}><PanelLeft size={19} /></button>
+      </div>
+      <form role="search" onSubmit={e => {
+        e.preventDefault();
+        const q = String(new FormData(e.currentTarget).get('q') || '').trim();
+        navigate('/app/explore' + (q ? '?q=' + encodeURIComponent(q) : ''));
+      }}>
+        <button type="submit" aria-label={t('common.search')}><Search size={20} /></button>
+        <input name="q" type="search" placeholder={t('common.search')} aria-label={t('common.search')} />
+      </form>
+      <button onClick={() => setFriends(false)} aria-pressed={!following} title={t('filters.forYou')} aria-label={t('filters.forYou')}>
+        <House /><span>{t('filters.forYou')}</span>
+      </button>
+      <button onClick={followFeed} aria-pressed={following} title={t('filters.following')} aria-label={t('filters.following')}>
+        <UserRoundCheck /><span>{t('filters.following')}</span>
+      </button>
+      {links.map(([path, Icon, label]) => (
+        <Link key={path} to={'/app/' + path} aria-label={label} title={label}><Icon /><span>{label}</span></Link>
+      ))}
+      {!isAuthenticated && <button className="scroller-login" onClick={() => openLoginModal()} aria-label={t('nav.login')}>
+        <User /><span>{t('nav.login')}</span>
+      </button>}
+    </nav>
+  ) : (
+    <div className="scroller-head" data-no-swipe onPointerDown={e => e.stopPropagation()}>
+      <button onClick={onClose} aria-label={t('nav.home')}><img src={scrollerMark} alt="" width={24} height={31} /></button>
+      <button aria-pressed={following} onClick={followFeed}>
+        {t('filters.following', 'Following')}
+      </button>
+      <button aria-pressed={!following} onClick={() => setFriends(false)}>{t('filters.forYou', 'For You')}</button>
+      <button aria-label={t('nav.explore')} onClick={() => navigate('/app/explore')}><Search /></button>
+    </div>
+  );
+  if (!slides.length) return <div className="scroller-empty">
+    {header}
+    {isFetching ? <span role="status">{t('common.loading')}</span> :
+      <button onClick={() => void feed.refetch()}>{isError ? t('common.retry') :
+        t(following ? 'feed.followingEmptyTitle' : 'feed.emptyTitle', 'No posts yet')}</button>}
+  </div>;
+  return <ShortsViewer key={String(following)} scrollerHeader={header} shorts={slides}
+    initialIndex={0} onClose={onClose} hasMore={!!hasNextPage && !isError}
+    isLoadingMore={isFetching} onLoadMore={() => void fetchNextPage()} />;
+}

@@ -7160,6 +7160,7 @@
     "youGet": "Du får",
     "holderGets": "Holder får",
     "offerNote": "Din {{symbol}} forblir i lomma til eieren godtar. Avbryt når som helst.",
+    "dhbPausedNote": "Priset i gammel DHB, som ikke kan sendes akkurat nå, så ingen kan kjøpe den. Avbryt og legg den ut på nytt i {{coin}}.",
     "listNote": "Din NFT forblir i lommeboken din til den selges. Første gang spør lommeboken om du vil tillate markedet å flytte denne samlingen.",
     "notOpen": "Marked ikke er åpent ennå.",
     "list": "Legg ut",

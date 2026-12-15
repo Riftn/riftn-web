@@ -7112,6 +7112,7 @@
     "youGet": "You get",
     "holderGets": "Holder gets",
     "offerNote": "Your {{symbol}} go stay for your wallet until the holder accept. Cancel anytime.",
+    "dhbPausedNote": "Dem price am for old DHB, wey no fit send now, so nobody fit buy am. Cancel am and list am again for {{coin}}.",
     "listNote": "Yon NFT stay inside yon wallet until fit sell. First time, yon wallet go ask for permission to let market move dis collection.",
     "notOpen": "Market no open yet.",
     "list": "List",

@@ -7158,6 +7158,7 @@
     "youGet": "Siz alarsyňyz",
     "holderGets": "Eýesi alýar",
     "offerNote": "Siziň {{symbol}} eýesi kabul edýänçä şu walletde galýar. Islendik wagt ýatyrylmak mümkin.",
+    "dhbPausedNote": "Bahasy köne DHB bilen, ony häzir iberip bolmaýar, şonuň üçin hiç kim satyn alyp bilmez. Ýatyryň we {{coin}} bilen täzeden goýuň.",
     "listNote": "NFT satylýança şu walletde galýar. Ilkinji gezek, walletiniz bu koleksiýany hereketlendirmäge rugsat bermegi soraýar.",
     "notOpen": "Bazar henizem açylmady.",
     "list": "Sanawlama",

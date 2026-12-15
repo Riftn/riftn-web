@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
+import { scrollerColor } from '@/lib/scroller-colors';
 import { loadThemeCss } from '@/lib/theme-css';
 import { badgeLightArtworkCss } from '@/lib/badge-light-artwork';
 import { THEME_COLOR, themeTintAccent } from '@/lib/theme-color';
@@ -339,6 +340,18 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   // Glass on the customisable themes is tinted with the picked Theme Color
   // (glass-surfaces.css). Every other theme keeps the fixed tint its sheet sets.
+  const scroller = theme === 'scroller' ? scrollerColor(themeHues.scroller) : null;
+  useLayoutEffect(() => {
+    if (!scroller) return;
+    const root = document.documentElement.style;
+    root.setProperty('--scroller-color', scroller.hex);
+    root.setProperty('--scroller-hsl', scroller.hsl);
+    return () => {
+      root.removeProperty('--scroller-color');
+      root.removeProperty('--scroller-hsl');
+    };
+  }, [scroller]);
+
   const tintValue = theme in DEFAULT_THEME_HUES ? themeHues[theme] ?? DEFAULT_THEME_HUES[theme] : null;
   useEffect(() => {
     const root = document.documentElement.style;

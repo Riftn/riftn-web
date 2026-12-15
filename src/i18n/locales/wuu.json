@@ -6987,6 +6987,7 @@
     "youGet": "侬得到",
     "holderGets": "持有人得到",
     "offerNote": "持有人接受前，侬的 {{symbol}} 一直留勒侬钱包里。随时可以取消。",
+    "dhbPausedNote": "以旧 DHB 定价，DHB 目前无法转账，所以没人能购买。请取消并改用 {{coin}} 重新上架。",
     "list": "挂牌"
   },
   "usernames": {

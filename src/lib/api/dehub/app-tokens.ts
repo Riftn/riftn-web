@@ -13,6 +13,8 @@ export interface AppTokensConfig {
   staking?: boolean;
   /** Token packs on sale by bank payment on the web. */
   bankTopup?: boolean;
+  /** Tokens on sale for crypto on the web. */
+  cryptoTopup?: boolean;
 }
 
 export interface AppTokenPerson {
@@ -23,6 +25,7 @@ export interface AppTokenPerson {
 }
 
 export interface AppTokenEntry {
+  receipt?: { contract: string; id: string };
   kind: 'opening' | 'send' | 'receive' | 'spend' | 'refund' | 'deposit' | 'adjust' | 'reward' | 'stake' | 'unstake';
   /** Signed decimal string: "-12.5" left, "12.5" arrived. */
   amount: string;

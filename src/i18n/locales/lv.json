@@ -7155,6 +7155,7 @@
     "youGet": "Jūs saņemat",
     "holderGets": "Turētājs saņem",
     "offerNote": "Jūsu {{symbol}} paliek jūsu maciņā, līdz turētājs pieņem. Jebkurā laikā atceliet.",
+    "dhbPausedNote": "Cena norādīta vecajos DHB, ko pašlaik nevar nosūtīt, tāpēc neviens to nevar nopirkt. Atcel un izliec vēlreiz par {{coin}}.",
     "listNote": "NFT paliek jūsu maciņā, līdz tas tiek pārdots. Pirmo reizi jūsu maciņš lūdz atļaut tirgum pārvietot šo kolekciju.",
     "notOpen": "Tirgus vēl nav atvērts.",
     "list": "Uzskaitīt",

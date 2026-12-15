@@ -7203,6 +7203,7 @@
     "youGet": "Jy kry",
     "holderGets": "Houer kry",
     "offerNote": "Jou {{symbol}} bly in jou beursie totdat die houer dit aanvaar. Kanselleer enige tyd.",
+    "dhbPausedNote": "Geprys in ou DHB, wat nou nie gestuur kan word nie, so niemand kan dit koop nie. Kanselleer en lys weer in {{coin}}.",
     "listNote": "Die NFT bly in jou beursie totdat dit verkoop word. Die eerste keer vra jou beursie om die mark toe te laat om hierdie versameling te beweeg.",
     "notOpen": "Die mark is nog nie oop nie.",
     "list": "Lys",

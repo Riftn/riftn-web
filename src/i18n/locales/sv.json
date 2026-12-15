@@ -7183,6 +7183,7 @@
     "youGet": "Du får",
     "holderGets": "Innehavaren får",
     "offerNote": "Din {{symbol}} förblir i din plånbok tills innehavaren accepterar. Avbryt när som helst.",
+    "dhbPausedNote": "Prissatt i gammal DHB, som inte kan skickas just nu, så ingen kan köpa den. Avbryt och lägg ut den igen i {{coin}}.",
     "listNote": "NFT:n förblir i din plånbok tills den säljs. Första gången frågar din plånbok om du vill låta marknaden hantera denna samling.",
     "notOpen": "Marknaden är inte öppen ännu.",
     "list": "Lista",

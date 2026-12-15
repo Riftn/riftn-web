@@ -61,6 +61,9 @@ export interface Purchase extends PaymentQuote {
   tokenSendTxnHash?: string;
   ethSendStatus?: string;
   ethSendTxnHash?: string;
+  /** 'app_tokens': paid into the Riftn Token balance, nothing sent on chain. */
+  deliverAs?: 'dhb' | 'app_tokens';
+  creditedTokens?: number;
 }
 
 export type PurchasePhase = 'awaiting' | 'confirming' | 'swapping' | 'delivering' | 'deliveryDelayed' | 'delivered' | 'gasPending' | 'refunded' | 'failed' | 'expired' | 'incomplete' | 'checking';

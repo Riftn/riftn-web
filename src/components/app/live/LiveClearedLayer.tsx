@@ -1,7 +1,7 @@
 /**
  * The phone live viewer once its chrome is cleared: nothing but the picture,
  * a small rotate button in the top corner and the chat button in the bottom
- * one. A live can't be paused, so the whole frame is the way back: a tap
+ * one. A tap on the picture
  * brings the controls back. The app's LiveStreamPlayer draws the same thing.
  *
  * Rotate used to sit bottom-right, where the like button is: tapping likes
@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
 
 interface Props {
   onRestore: () => void;
+  onPictureClick?: React.MouseEventHandler<HTMLDivElement>;
   onRotate: () => void;
   onTouchStart?: (e: React.TouchEvent) => void;
   onTouchEnd?: (e: React.TouchEvent) => void;
@@ -29,7 +30,7 @@ interface Props {
 /** A tap this soon after the layer appears was aimed at the button that was there. */
 export const CLEARED_ARM_MS = 700;
 
-export function LiveClearedLayer({ onRestore, onRotate, onTouchStart, onTouchEnd, onTouchCancel, swipeRooms, onToggleChat, chatOpen = false }: Props) {
+export function LiveClearedLayer({ onRestore, onPictureClick, onRotate, onTouchStart, onTouchEnd, onTouchCancel, swipeRooms, onToggleChat, chatOpen = false }: Props) {
   const { t } = useTranslation();
   const shownAt = useRef(Date.now());
   const armed = () => Date.now() - shownAt.current >= CLEARED_ARM_MS;
@@ -45,7 +46,7 @@ export function LiveClearedLayer({ onRestore, onRotate, onTouchStart, onTouchEnd
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
         onTouchCancel={onTouchCancel}
-        onClick={(e) => { e.stopPropagation(); onRestore(); }}
+        onClick={onPictureClick ?? ((e) => { e.stopPropagation(); onRestore(); })}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') onRestore(); }}
       />
       {onToggleChat && (

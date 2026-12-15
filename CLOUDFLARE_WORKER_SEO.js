@@ -161,7 +161,7 @@ const GOOGLE_SITE_VERIFICATION = 'fCbsM2lCr6JdQuMh1uHAHwzbLC1OoXzvK-VKFnkbZnQ';
 
 // The Riftn TV app's APK (GitHub release asset, newest build) and the short
 // addresses people type on a TV remote to get it. Matches src/lib/tv-app.ts.
-const TV_APK_URL = 'https://github.com/Riftn/riftn-tv/releases/latest/download/riftn-tv.apk';
+const TV_APK_URL = 'https://git.riftn.com/RiftnApps/tv/releases/download/v0.4.6-test.66/riftn-tv.apk';
 const TV_APK_SHORT_LINKS = new Set(['/tvapk', '/tv-apk', '/tv/apk']);
 
 // Per-route share cards, rendered from the banner kit into public/og/ and
@@ -290,7 +290,7 @@ function crumbsFromHtml(html) {
 const ORG_SAME_AS = [
   'https://www.wikidata.org/wiki/Q140518527',
   'https://x.com/riftn_com',
-  'https://github.com/Riftn',
+  'https://git.riftn.com/RiftnApps',
   'https://www.linkedin.com/company/dehub-dao',
   'https://t.me/riftn_com',
   'https://play.google.com/store/apps/details?id=io.dehub.mobile',
@@ -1332,11 +1332,12 @@ const MARKETING_PAGES = {
 <p><a href="${APP_URL}/ads">Open Ads Manager</a> or <a href="${APP_URL}/docs/advertising">read how POVR works</a>.</p>`,
   },
   'buy': {
-    title: '$RIFT on-chain launch',
-    description: '$RIFT is Riftn’s in-app currency. You can already use it inside Riftn. The on-chain token has yet to launch and has no official contract address or exchange listing.',
-    heading: '$RIFT on-chain launch',
-    bodyHtml: `<p>$RIFT is Riftn’s in-app currency. You can already use it inside Riftn. The on-chain token has yet to launch and has no official contract address or exchange listing.</p>
-<p><a href="${APP_URL}/docs/token/where-to-buy">Check the official $RIFT launch status</a>.</p>`,
+    title: 'Buy Tokens with crypto | Riftn',
+    description: 'Buy Riftn Tokens with ETH, USDC, BTC, SOL and other supported currencies. Tokens go directly to your Riftn balance.',
+    heading: 'Buy Tokens with crypto',
+    bodyHtml: `<p>Pay with any coin. Tokens go straight to your Riftn balance.</p>
+<p>Buy Riftn Tokens with ETH, USDC, BTC, SOL and other supported currencies. Tokens go directly to your Riftn balance.</p>
+<p><a href="${APP_URL}/buy">Buy Tokens with crypto</a>.</p>`,
   },
   'builder': {
     title: 'Builder: Build Apps with AI on Riftn',
@@ -1757,6 +1758,8 @@ const MARKETING_PAGES = {
     og: 'creators',
     extraJsonLd: [streamFaqLd()],
     bodyHtml: `<p>${STREAM_PAGE.intro}</p>
+<ol>${STREAM_PAGE.setup.map(step => `<li>${step}</li>`).join('')}</ol>
+<p><a href="https://riftn.com/guides/how-to-stream-on-riftn">${STREAM_PAGE.setupLabel}</a></p>
 <ul>${STREAM_PAGE.proof.map(({ value, label }) => `<li><strong>${value}</strong> ${label}</li>`).join('\n')}</ul>
 ${STREAM_PAGE.reasons.map(({ title, body }) => `<h2>${title}</h2>\n<p>${body}</p>`).join('\n')}
 <h2>Get started</h2>
@@ -5327,19 +5330,21 @@ const BOT_UA_PATTERN = /bot|crawl|spider|wordpress|facebook|twitter|linkedin|wha
 // card, and a stand-in card beats a failed unfurl.
 const SEARCH_BOT_UA_PATTERN = /googlebot|google-inspectiontool|googleother|storebot-google|adsbot-google|bingbot|msnbot|bingpreview|applebot|duckduckbot|duckassistbot|yandex|baiduspider|petalbot|seznambot|qwantbot|yeti|slurp|gptbot|oai-searchbot|claudebot|claude-searchbot|perplexitybot|perplexity-user|chatgpt-user|claude-user|meta-externalagent|mistralai-user|ccbot|amazonbot|bytespider|ahrefsbot|semrushbot|mj12bot|dotbot/i;
 
-// Crawlers that only collect pages to train AI models. They send no visitors
-// back, so they get nothing: a 403 on every path except /robots.txt, which
-// also names them (public/robots.txt). Robots rules alone are a request; this
-// is the part that holds for the ones that ignore it.
+// Aggressive scrapers that collect pages to train AI models and send no
+// visitors back: a 403 on every path except Riftn's own pages about itself,
+// matching their group in public/robots.txt. Robots rules alone are a
+// request; this is the part that holds for the ones that ignore it.
 //
-// Deliberately NOT here: search engines (Googlebot, Bingbot, Applebot), link
+// Deliberately NOT here: the major AI crawlers (GPTBot, ClaudeBot, Claude-Web,
+// anthropic-ai, CCBot, Applebot-Extended), which may read Riftn so it shows up
+// in AI answers; search engines (Googlebot, Bingbot, Applebot), link
 // previewers (facebookexternalhit, Twitterbot, Discordbot, TelegramBot...),
 // and the AI search / user-triggered fetchers (OAI-SearchBot, ChatGPT-User,
 // Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User,
 // DuckAssistBot, MistralAI-User). Those show Riftn links to people and send
 // them here. Meta-ExternalFetcher is a user fetch; Meta-ExternalAgent and
 // FacebookBot are Meta's training crawlers.
-const AI_TRAINING_BOT_UA_PATTERN = /\b(?:gptbot|ccbot|claudebot|claude-web|anthropic-ai|bytespider|meta-externalagent|facebookbot|diffbot|omgilibot|omgili|imagesiftbot|timpibot|ai2bot|pangubot|img2dataset|cohere-ai|cohere-training-data-crawler|webzio-extended|scrapy|iaskspider|kangaroo bot|velenpublicwebcrawler|friendlycrawler|icc-crawler|sidetrade indexer bot)\b/i;
+const AI_TRAINING_BOT_UA_PATTERN = /\b(?:bytespider|meta-externalagent|facebookbot|diffbot|omgilibot|omgili|imagesiftbot|timpibot|ai2bot|pangubot|img2dataset|cohere-ai|cohere-training-data-crawler|webzio-extended|scrapy|iaskspider|kangaroo bot|velenpublicwebcrawler|friendlycrawler|icc-crawler|sidetrade indexer bot)\b/i;
 
 export function isAiTrainingBotUa(ua) {
   return AI_TRAINING_BOT_UA_PATTERN.test(ua || '');

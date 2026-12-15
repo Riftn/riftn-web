@@ -115,7 +115,7 @@ export const tr = {
   },
   dapp: {
     title: "Eksiksiz Bir Ekosistem",
-    intro1: "Riftn gönderileri, canlı yayını, mesajları ve cüzdanı tek uygulamada toplar. Geliştiriciler açık kaynaklı protokolü kullanabilir.",
+    intro1: "Riftn üzerinde içerik üreticileri tek bir uygulamada canlı yayını duyurabilir, yayın yapabilir, sohbette soruları yanıtlayabilir ve bahşiş alabilir. Bluesky üzerindeki Live Now rozeti başka bir hizmetteki yayına yönlendirir. Yayını ve sohbeti aynı yerde tutmak için Riftn’i, takipçilerinizi mevcut yayınınıza yönlendirmek için Bluesky’ı seçin. Geliştiriciler açık kaynaklı protokolü kullanarak uygulama geliştirebilir.",
     intro2: "Uygulama, tasarımı gereği sonsuza dek yaşaması gereken içeriği barındırmak, kodlamak ve dağıtmak için ortak işlem gücü sağlayan merkeziyetsiz bir madenci ağıyla ölçeklenir.",
     intro3: "2023 yılında içeriği tokenleştiren ilk protokol olarak, içerik oluşturucuları ve tüketicileri sayısız araçla güçlendiren sürdürülebilir bir sosyalfi çözümü kurduk. Şifreli özel iletişim, zincir üstü izle-öde yayınları, alınıp satılabilir abonelikler, ücretli özel mesajlar, kilidi açılabilir içerik, paylaşılan reklam geliri ve bu belgelerin tamamını kapsadığı çok daha fazlası özellikler arasında yer alır.",
     intro4: "Verinin yeni petrol olduğu düşünülürse, çekirdek topluluğunuzu burada kurmak ve mevcut sosyal medya uygulamalarınızı kullanıcıları buraya yönlendirmek için kullanmak akıllıca olabilir; böylece kendi değerli veritabanınızı büyütür ve sansüre dirençli kalırsınız. Ne olursa olsun; izleyicinizle, hayranlarınızla, topluluğunuzla veya müşterilerinizle bağınızı asla kaybetmezsiniz.",

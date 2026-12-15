@@ -1,3 +1,4 @@
+import { PublicAttachment } from '@/components/app/chat/PublicAttachment';
 import { formatMessageTime } from '@/i18n/date-locale';
 import { outsideImage } from '@/lib/outside-image';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -137,8 +138,6 @@ interface ChatMessageProps {
   onCopyLink?: (message: Message) => void;
   /** Public Chat: send this line to someone's DM as a quote card. */
   onForward?: (message: Message) => void;
-  /** Live chat on phones: frame the held line, and outline the line being answered. */
-  holdFrame?: boolean;
   replying?: boolean;
   /** Moderators: pin or unpin this line for the room. */
   onTogglePin?: (message: Message) => void;
@@ -297,7 +296,6 @@ export const ChatMessage = memo(function ChatMessage({
   onSeeMessages,
   onCopyLink,
   onForward,
-  holdFrame,
   replying,
   onTogglePin,
   isPinned = false,
@@ -499,13 +497,12 @@ export const ChatMessage = memo(function ChatMessage({
     <ChatHoldSheet
       open={holdOpen}
       onOpenChange={setHoldOpen}
-      anchor={holdOpen ? rowRef.current : null}
+      preview={{ sender: message.userName, text: message.type === 'text' ? chatDisplayText : message.type }}
       quickReactions={onReact ? QUICK_CHAT_REACTIONS.slice(0, 6) : null}
       mine={mineReactions}
       onReact={handleQuickReact}
       actions={holdActions}
       scrollActions
-      frame={holdFrame}
       reactors={reactors}
       meta={localTimeLabel}
     />
@@ -638,12 +635,14 @@ export const ChatMessage = memo(function ChatMessage({
         
         {message.type === 'image' && message.imageUrl && (
           <div className="mt-1">
-            <img 
-              src={message.imageUrl} 
-              alt={_copy("copy.f9c984552075", { defaultValue: "Shared image" })} 
+            <PublicAttachment url={message.imageUrl}>
+            <img
+              src={message.imageUrl}
+              alt={_copy("copy.f9c984552075", { defaultValue: "Shared image" })}
               className="max-w-xs max-h-64 rounded-lg object-cover cursor-zoom-in"
               onClick={() => setViewingImage(message.imageUrl!)}
             />
+            </PublicAttachment>
             <FullscreenImageViewerLazy
               images={viewingImage ? [viewingImage] : []}
               initialIndex={0}

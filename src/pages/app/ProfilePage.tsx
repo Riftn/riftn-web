@@ -53,6 +53,8 @@ import { ProfileHeader } from '@/components/app/profile/ProfileHeader';
 import { ProfileTabContent } from '@/components/app/profile/ProfileTabContent';
 import { ProfileContentToolbar } from '@/components/app/profile/ProfileContentToolbar';
 import { ProfileSkeleton } from '@/components/app/PageSkeletons';
+import type { ProfileAsk } from '@/components/app/profile/useProfileChat';
+const ProfileChat = lazy(() => import('@/components/app/profile/ProfileChat'));
 import { ProfileOptionsContent } from '@/components/app/profile/ProfileOptionsDrawer';
 import { parseDefaultProfileTab, isProfileTabValue, type TabValue } from '@/components/app/profile/ProfileConstants';
 import { useScrollFadeMask } from '@/components/app/feeds/useScrollFadeMask';
@@ -208,6 +210,7 @@ export default function ProfilePage() {
   const tabContentRef = useRef<HTMLDivElement>(null);
   const [tabContentMinHeight, setTabContentMinHeight] = useState(0);
   const nextTabScroll = useRef<number | null>(null);
+  const [profileAsk, setProfileAsk] = useState<ProfileAsk | null>(null);
   const [shareSheetOpen, setShareSheetOpen] = useState(false);
   const [arrangeOpen, setArrangeOpen] = useState(false);
   const [createPlanModalOpen, setCreatePlanModalOpen] = useState(false);
@@ -643,6 +646,7 @@ return () => rail.removeEventListener('wheel', onWheel);
   // Share options component (passed to ProfileHeader for the drawer)
   const ShareOptions = () => (
     <ProfileOptionsContent
+      onAsk={setProfileAsk}
       profile={data.profile!}
       isViewingOwnProfile={data.isViewingOwnProfile}
       isFollowing={data.isFollowing}
@@ -1194,7 +1198,12 @@ return () => rail.removeEventListener('wheel', onWheel);
     </div>
   );
 
-  return profileContent;
+  return <>
+    {profileContent}
+    {profileAsk && data.profile && !data.isBlocked && profileAsk.handle.replace(/^@/, '') === data.profile.handle?.replace(/^@/, '') && (
+      <Suspense fallback={null}><ProfileChat ask={profileAsk} close={() => setProfileAsk(null)} /></Suspense>
+    )}
+  </>;
 }
 
 /**

@@ -7200,6 +7200,7 @@
     "youGet": "Du bechunsch",
     "holderGets": "Holder bechunnt",
     "offerNote": "Dii {{symbol}} bliibt in dim Wallet bis de Holder akzeptiert. Chunnsch jederziit abbräche.",
+    "dhbPausedNote": "Im alte DHB pryst, wo grad nöd gschickt werde cha, drum chas niemer chaufe. Stornier und biet's i {{coin}} neu aa.",
     "listNote": "S'NFT bliibt in dim Wallet bis es verchauft wird. S'erschte Mal fragt dii Wallet, ob de Märkt die Sammlig bewäge darf.",
     "notOpen": "De Märkt isch no nid offe.",
     "list": "Ufglischte",

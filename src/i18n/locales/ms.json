@@ -7213,6 +7213,7 @@
     "youGet": "You get",
     "holderGets": "Holder gets",
     "offerNote": "Your {{symbol}} tetap berada di dompet anda sehingga pemegang menerima. Batal bila-bila masa.",
+    "dhbPausedNote": "Diberi harga dalam DHB lama, yang tidak boleh dihantar sekarang, jadi tiada siapa boleh membelinya. Batalkan dan senaraikan semula dalam {{coin}}.",
     "listNote": "NFT tetap berada di dompet anda sehingga ia dijual. Kali pertama, dompet anda meminta untuk membenarkan pasaran menggerakkan koleksi ini.",
     "notOpen": "Pasaran belum dibuka.",
     "list": "List",

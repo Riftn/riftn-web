@@ -8,7 +8,7 @@ const SECTIONS = [1, 2, 3, 4, 5, 6, 7] as const;
 const STATS_SECTION = 6;
 
 const Overview = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   return (
     <div className="space-y-8">
@@ -19,6 +19,9 @@ const Overview = () => {
         </h1>
         <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
           {t('overview.subtitle')}
+          {language === 'en' && (
+            <>{' '}Compare Lens Protocol for building a social app, Farcaster for Mini Apps and Bluesky for linking to an existing stream. On a 100-unit tip, a standard host keeps 90 and a Megalodon host keeps 99 before other costs. This example applies to tips. It does not describe advertising revenue.</>
+          )}
         </p>
       </div>
 

@@ -952,7 +952,7 @@
     "heading": "Stream on Riftn",
     "howToStart": "Sign up, open the post composer and tap Go live — from your camera, OBS or a capture card.",
     "importYoutube": "Import your YouTube channel",
-    "intro": "Host your broadcast and live chat together on Riftn. Use your phone or browser for a quick Q&A, or connect OBS for a show with multiple scenes.",
+    "intro": "Your first viewer can tip during your first show where tips are enabled. A view alone pays nothing. A 100-unit tip leaves 90 at the standard tier or 99 at Megalodon before other costs.",
     "inviteLink": "Get your invite link",
     "moreGuides": "Coming from TikTok? Read <tiktok>the UK creator guide to leaving TikTok</tiktok> and <live>Web3 live streaming: a decentralised Twitch alternative</live>.",
     "proof": {
@@ -2483,6 +2483,7 @@
     "blurMomentsDesc": "Other people's Moments stay blurred on Home until you open them."
   },
   "common": {
+    "changesConfirmed": "Changes confirmed",
     "showMore": "Show more",
     "send": "Send",
     "notNow": "Not now",
@@ -2647,6 +2648,7 @@
     "castFailed": "Couldn't reach the TV. Check it's on the same Wi-Fi and try again."
   },
   "filters": {
+    "forYou": "For You",
     "sort": "Sort",
     "category": "Category",
     "searchCategories": "Search categories...",
@@ -3004,6 +3006,16 @@
     "loadingMore": "Loading on-chain activity…"
   },
   "wallet": {
+    "peer": {
+      "error": "Could not open Peer. Try again.",
+      "title": "Buy USDC with Peer",
+      "guide": "Choose USDC on Base. Check fees, holds and the receiving wallet before paying the seller. Peer may require its app or browser extension.",
+      "address": "Your Riftn address on Base",
+      "transfer": "If Peer pays a different wallet you control, send the USDC from there to this address on Base. Verify the full address before sending. Buying USDC does not buy Riftn tokens.",
+      "more": "All payment methods",
+      "balance": "Base USDC balance",
+      "refresh": "Refresh balance"
+    },
     "title": "Wallet",
     "loginRequired": "Log in to access your wallet.",
     "addressCopied": "Address copied",
@@ -3668,6 +3680,10 @@
     "encryptionReconnectWallet": "Reconnect wallet",
     "encryptionSetupFailed": "Encryption setup failed. Please try again.",
     "encryptionTurnOn": "Turn on",
+    "confirmDecryption": "Sign with your wallet to decrypt this chat? This costs no gas.",
+    "decryptMessage": "Decrypt message",
+    "decryptMessages": "Decrypt messages",
+    "encryptedPreview": "Encrypted message",
     "cannotDecrypt": "Encrypted message — can't be opened on this device",
     "lockedTitle": "Unlock to read your messages",
     "lockedBody": "Your chat with {{name}} is end-to-end encrypted. Unlock your wallet on this device to open it.",
@@ -5870,6 +5886,8 @@
     "noRecentPosts": "Nothing here from the last week. Anything older takes a Second Wind.",
     "noOlderPosts": "Nothing here older than a week. Anything newer takes a Boost.",
     "noPostsFound": "No posts found.",
+    "noRecentPosts14": "Nothing here from the last 14 days. Anything older takes a Second Wind.",
+    "noOlderPosts14": "Nothing here older than 14 days. Anything newer takes a Boost.",
     "anchorNeedsTheirThread": "An Anchor holds your comment at the top of somebody else’s thread — on your own post a pin is already free.",
     "noComments": "You have not commented yet.",
     "noStages": "No Stage of yours is live or scheduled right now.",
@@ -5943,6 +5961,19 @@
     "buyTokensToUnlockBadge": "Any badge holder gets SuperPowers. Buy Riftn tokens to unlock a badge — staking is not required.",
     "buyTokensToUnlock": "Buy Riftn tokens to unlock a badge and its SuperPowers. Any badge holder gets them — staking is not required.",
     "currentIntro": "Badge holders get fresh boosts every fortnight. Team up is open to everyone: combine wallet power with up to seven others and every member gets the badge your total unlocks.",
+    "orbit": {
+      "openTeamUp": "Open Team up",
+      "boostsLeft_one": "{{count}} boost",
+      "boostsLeft_other": "{{count}} boosts",
+      "leftRefills": "left this cycle · refills {{date}}",
+      "left": "left this cycle",
+      "twelve": "12 powers",
+      "teamUpOpen": "Team up is open to everyone",
+      "unlockedAt": "Unlocked at {{tier}}",
+      "unlocksAt": "Unlocks at {{tier}}",
+      "use": "Use",
+      "perCycle": "Boost time per cycle"
+    },
     "currentPowersHeading": "The twelve powers",
     "signalFlareTo": "Signal Flare to {{people}} people"
   },
@@ -8641,6 +8672,7 @@
     "youGet": "You get",
     "holderGets": "Holder gets",
     "offerNote": "Your {{symbol}} stays in your wallet until the holder accepts. Cancel any time.",
+    "dhbPausedNote": "Priced in old DHB, which can't be sent right now, so nobody can buy it. Cancel and relist in {{coin}}.",
     "listNote": "The NFT stays in your wallet until it sells. The first time, your wallet asks to let the market move this collection.",
     "notOpen": "The market is not open yet.",
     "list": "List",
@@ -14146,6 +14178,37 @@
     "step2Body": "@assistant writes and hosts the app, then sends the link to your messages.",
     "step3Title": "Share it or change it",
     "step3Body": "Anyone can open the link. Reply in the chat to change anything."
+  },
+  "buildActivity": {
+    "retry": "Retry loading activity",
+    "loading": "Loading activity…",
+    "builders": "Builders",
+    "contributors": "Contributors",
+    "allBuilders": "← All builders",
+    "allContributors": "← All contributors",
+    "commits_one": "{{count}} commit",
+    "commits_other": "{{count}} commits",
+    "actions_one": "{{count}} action",
+    "actions_other": "{{count}} actions",
+    "year": "Activity year",
+    "lastYear": "Last year",
+    "pickDay": "Tap a day to see its activity (UTC).",
+    "mostActive": "Most active · {{date}} · {{total}} client commits",
+    "findPerson": "Find a person",
+    "noMatches": "No matches",
+    "requests_one": "{{count}} request",
+    "requests_other": "{{count}} requests",
+    "comments_one": "{{count}} comment",
+    "comments_other": "{{count}} comments",
+    "replies_one": "{{count}} reply",
+    "replies_other": "{{count}} replies",
+    "shipped": "{{count}} shipped",
+    "votes_one": "{{count}} vote",
+    "votes_other": "{{count}} votes",
+    "points": "{{count}} pts",
+    "otherCommits": "{{count}} other default-branch commits",
+    "branchCommits": "{{count}} branch-only commits",
+    "githubActivity": "GitHub activity (separate) {{list}}"
   },
   "connect": {
     "chatgptFaqAccount": "No account is required to read public content through the connector. A Riftn account is only needed if you want to post, tip or hold Riftn tokens.",
@@ -23496,6 +23559,13 @@
     "title": "Status"
   },
   "comparison": {
+    "sortBy": "Sort by",
+    "sortCategory": "Category",
+    "sortAsc": "A–Z",
+    "sortDesc": "Z–A",
+    "sortMost": "Most platforms",
+    "sortFewest": "Fewest platforms",
+    "jumpCategory": "Jump to category",
     "f": {
       "text": "Text posts",
       "images": "Photo and image posts",
@@ -26000,5 +26070,60 @@
     "unmuted": "Unmuted {{name}}",
     "failed": "Couldn’t unmute. Try again.",
     "alertsLink": "Muted notifications are under Notifications."
+  },
+  "cryptoTopup": {
+    "title": "Buy Tokens with crypto",
+    "subtitle": "Pay with any coin. Tokens go straight to your Riftn balance.",
+    "delivered": "Your Tokens have been added to your Riftn balance.",
+    "seoDescription": "Buy Riftn Tokens with ETH, USDC, BTC, SOL and other supported currencies. Tokens go directly to your Riftn balance."
+  },
+  "statsGrowth": {
+    "title": "Together We Grow",
+    "mission": "One Community. One Mission.",
+    "ariaLabel": "Community milestones",
+    "invite": "Invite friends & creators",
+    "inviteText": "Join the RIFTN community",
+    "roadTo": "Road to {{target}} · {{label}}",
+    "unavailable": "Unavailable",
+    "remaining": "{{remaining}} remaining · Next {{next}}",
+    "targetMet": "Target met in current snapshot",
+    "history": "31 days through {{date}} UTC",
+    "registeredNote": "Cumulative registrations in account history.",
+    "lastVs": "Last snapshot vs {{days}}d earlier · {{delta}}",
+    "average": "7 daily snapshots · {{average}} daily average",
+    "first": "First snapshot at target · {{date}}",
+    "share": "Share progress",
+    "copied": "Copied to clipboard",
+    "meetNew": "Meet new members",
+    "discover": "Discover creators",
+    "source": "Data source",
+    "csv": "History CSV",
+    "json": "Community JSON",
+    "footer": "Community snapshot · {{time}} · Refreshes every minute. Today is partial. Active goals count logged users only. Historical snapshots can precede midnight. CSV activity columns include external estimates.",
+    "goals": {
+      "activeDaily": "Daily active users",
+      "registered": "Registered members",
+      "activeMonthly": "Monthly active users"
+    },
+    "periods": {
+      "activeDaily": "Today so far (UTC)",
+      "registered": "Current accounts excluding the legacy baseline",
+      "activeMonthly": "Last 30 days including today"
+    }
+  },
+  "tokenPacks": {
+    "all": "All {{count}} tiers ›",
+    "choose": "Choose a pack",
+    "less": "Show less",
+    "none": "No badge yet",
+    "owned": "{{amount}} owned",
+    "payWith": "Pay with",
+    "progress": "Badge progress",
+    "refresh": "Refresh price",
+    "remaining": "{{amount}} more Tokens for {{tier}}",
+    "title": "Buy Tokens",
+    "top": "Top tier reached",
+    "total": "Total",
+    "with": "With this pack"
   }
 }

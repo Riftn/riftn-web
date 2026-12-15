@@ -57,6 +57,14 @@ See [how public interactions affect privacy](/guides/bluesky-vs-mastodon-vs-farc
     status: "published",
     featured: false,
     content: `
+Riftn hosts keep 90 to 99 of every 100 units tipped before other costs, while Nostr zaps send value through Lightning without a protocol-wide revenue split. A Riftn bounty pays qualifying viewers from a funded pool, so a first view alone earns the host nothing.
+
+| Creator decision | Choose Nostr if | Choose Riftn if |
+| --- | --- | --- |
+| Taking payments | You want to choose a zap client and wallet and check their fees | You want tips in the show, with a 10% standard or 1% Megalodon fee |
+| Distributing an announcement | You want to sign once and publish to several relays | You want followers to find the newest update first in Following |
+| Handling removal | You can manage keys and find relays willing to carry your posts | You want integrated live chat and can keep a separate backup of the show |
+
 **Choose Nostr for direct control over signing keys and relay selection. Choose Riftn for a hosted broadcast with live chat and viewer rewards.** The difference becomes clear when a service goes down. Riftn publishes this guide.
 
 ## What happens to the next show?
@@ -161,18 +169,53 @@ Open the post information and look for the token ID and transaction hash. Check 
   {
     id: "protect-your-live-community",
     slug: "protect-your-live-community",
-    title: "When a live stream disappears, what should a creator check?",
-    excerpt: "Tell a broadcast failure from an audience restriction, document an appeal and give viewers a reliable way back to your next show.",
-    seoDescription: "Tell a broadcast failure from an audience restriction, document an appeal and give viewers a reliable way back to your next show.",
+    title: "Why live streams get removed or shadowbanned and how to protect your community",
+    excerpt: "Compare YouTube and TikTok restrictions, appeal a removal and keep your live community connected through Riftn.",
+    seoDescription: "Compare YouTube and TikTok restrictions, appeal a removal and keep your live community connected through Riftn.",
     bannerImage: "/media/protect-your-live-community-banner-r2.jpg",
-    bannerImageAlt: "When a live stream disappears, what should a creator check?",
+    bannerImageAlt: "Why live streams get removed or shadowbanned and how to protect your community",
     author: {"name": "Riftn Team"},
     publishedAt: "2026-12-12T19:11:00.000Z",
+    updatedAt: "2026-12-15T07:04:00.000Z",
     readingTime: 2,
     tags: ["Live streaming", "Moderation", "Communities"],
     status: "published",
     featured: false,
     content: `
+Updated 15 December 2026
+
+A YouTube Community Guidelines strike can stop a scheduled show. The first strike blocks live streaming for one week and stays on the channel for 90 days. See the [YouTube strike rules](https://support.google.com/youtube/answer/2802032?hl=en). On TikTok, check whether the notice affects LIVE access or recommendations. On Riftn, share the next show in the chronological Following feed so members can find it directly.
+
+## Why YouTube and TikTok remove live streams or limit discovery
+
+A copyright match can interrupt a YouTube live stream. Even a licensed track can cause a problem if the rights holder has not added the channel to its allowlist. Check the [YouTube live copyright policy](https://support.google.com/youtube/answer/3367684?hl=en) and look in Studio for a strike. Save the time of the interruption and proof of permission.
+
+TikTok can restrict LIVE access during review. A recommendation restriction is different. A video can still open from a direct link. Check the notice in the app and use the appeal option described in [TikTok content violations and bans](https://support.tiktok.com/en/safety-hc/account-and-user-safety/content-violations-and-bans).
+
+## Shadowban or removal? Compare the evidence
+
+| Platform | What viewers see | What the host should do |
+| --- | --- | --- |
+| YouTube | A warning, placeholder or interrupted stream during third-party footage | Check Studio and resolve the rights issue before resuming |
+| TikTok | LIVE access restricted or a post excluded from recommendations | Read the stated reason and appeal in the app if it is wrong |
+| Riftn | A follower can find an announcement but a guest cannot join | Check membership, audience settings and any moderation notice |
+
+## Protect a creator community before a takedown
+
+1. Before a show, publish a permanent schedule page and offer an opt-in email list. Give a second moderator permission to update the schedule.
+2. Rehearse with two consenting viewers. Test a direct link and the Following feed separately. Log the time and any notice. A discovery drop alone cannot prove a shadowban.
+3. If access is restricted, preserve the evidence, appeal through the service and respect its decision. Tell subscribers when to expect an update.
+4. For future permitted shows, a [Riftn community](/communities) gives members a separate meeting place with chronological updates. Keep a local recording where permitted. Even a minted post cannot guarantee hosting or prevent moderation.
+
+A removed stream and a stream missing from recommendations need different responses. People often call the second case a shadowban. Check what a viewer can actually play before announcing a takedown.
+
+| What changed | Possible cause | Protect your community |
+| --- | --- | --- |
+| A platform sends a rights notice | Music or footage triggered a copyright claim | Save the notice and licence evidence. Use the appeal route before rebroadcasting |
+| A channel loses live access | A platform rule or account restriction applies | Check the stated duration and update your independent schedule. Respect restrictions during review |
+| The direct link works but discovery falls | Ranking, age filters or audience settings changed | Test with a consenting follower. Post the next start time to an opt-in list |
+| Every link fails without a notice | Encoder or hosting outage | Check the provider status page and give viewers a time for the next update |
+
 A drop in viewers alone cannot tell you whether a platform limited distribution. Start with one question. **Can an eligible viewer open the direct link and play the stream?** Save the link and the time before changing anything.
 
 ## Work through the symptoms
@@ -210,7 +253,39 @@ For a Riftn show, [check the camera or OBS setup](/stream) and ask a moderator t
     status: "published",
     featured: false,
     content: `
+## Why would a community move from Discord or Telegram?
+
+Members may want more control over how posts are ordered, who moderates live chat and where rewards come from. A user-owned network can give them another place to meet if a channel closes. Moving also costs members time. Keep an existing chat if the only goal is to announce a show.
+
+## What tools support token incentives and member moderation?
+
+Use Discord roles to restrict discussion, Telegram Stars for a paid channel or a funded Riftn bounty for eligible viewers. A token gate checks access. A reward transfers value. A moderator still needs separate permission to remove messages. Read the [Riftn community options](/communities), [moderation rules](/moderation) and [administration handbook](/admin-manual).
+
+## Best for each community and the limits
+
+- **Discord is best for role-based discussion.** A server role does not pay viewers. External reward tools require a separate permissions review.
+- **Telegram is best for announcements.** A paid invite grants access. It does not verify that someone watched a show.
+- **Riftn is best for live participation.** Following uses time order. Hosts moderate live chat and the community owner manages the group. A limited reward pool cannot pay everyone indefinitely.
+
+## Feature and price comparison
+
+| Platform | Starting price and paid option | Moderation and incentives |
+| --- | --- | --- |
+| Discord | $0 for basic roles. Paid server subscriptions have separate fees | Role permissions control rooms. A bot requires its own budget |
+| Telegram | $0 for a basic channel. A paid invite can charge Stars monthly | Admins choose publishers. A subscription is not a viewer reward |
+| Riftn | $0 to publish an ordinary post. A 100-unit tip leaves 90 at standard or 99 at Megalodon before other costs | Hosts manage chat. A separate bounty of 2 tokens for 20 viewers requires 40 tokens |
+
+Compare the [Discord monetization terms](https://support.discord.com/hc/en-us/articles/5330075836311-Monetization-Terms) and [Telegram Star subscriptions](https://core.telegram.org/api/subscriptions). Prices above cover basic participation. Check optional services, network fees and eligibility separately.
+
 **Use Discord for role-based rooms, Telegram for channel announcements and Riftn for a live event with an eligible viewer bounty.** A group can keep its existing chat and test a single rewarded event first. Riftn publishes this guide.
+
+Start with a free room or channel for planning. For a paid event, price any optional bot, subscription or mint separately. A 100-unit viewer pool shared equally among 20 qualifying accounts gives a budget of 5 each before costs. That example assumes equal shares. Check the actual campaign rules.
+
+| Best fit | Cost to plan for | Limitation |
+| --- | --- | --- |
+| Discord for private coordination | Basic server roles are free | A role gives access but does not fund a payout |
+| Telegram for announcements | Basic channels are free | A channel view does not establish who qualifies for a reward |
+| Riftn for a rewarded broadcast | Fund the bounty and review any mint quote | Once the pool runs out, extra views cannot draw from it |
 
 ## Match the tool to the job
 

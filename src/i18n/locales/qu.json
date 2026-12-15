@@ -7192,6 +7192,7 @@
     "youGet": "Qamqa apakuyki",
     "holderGets": "Rikuq apakuyki",
     "offerNote": "Ama {{symbol}} qampa billeterapiqa llaquiychu kaychu holder aceptasqankamaña. Anumanta llaquiy.",
+    "dhbPausedNote": "Mawk'a DHB-wanmi chaninchasqa, kunanqa manam kachayta atikunchu, chayrayku manam pipas rantiyta atinchu. Chinkachiy hinaspa {{coin}}-wan watiqmanta churay.",
     "listNote": "NFT qampa billeterapiqa llaquiy kaychu icha vendisqankamaña. Sulpayki, qampa billetera market kay coleccionmanta llaquiymanata ama diychu niymanata apakuyki.",
     "notOpen": "Market mana qallarisqachu kaychu.",
     "list": "Llaquiy",
