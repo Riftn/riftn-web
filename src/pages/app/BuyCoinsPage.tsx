@@ -7,6 +7,8 @@ import { useSurfaceVisible } from '@/hooks/use-route-visible';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CreditCard, Loader2, AlertCircle, Zap, CheckCircle2, XCircle, TrendingUp, Activity, Package } from "lucide-react";
+import ArrowLeft from '@/components/ui/cut-icons/back';
+import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import Wallet from "@/components/ui/cut-icons/wallet";
 import Check from "@/components/ui/cut-icons/check";
 
@@ -100,9 +102,14 @@ function BuyTokensWithCrypto() {
         url={url}
         jsonLd={{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Buy Tokens with crypto', url, description: t('cryptoTopup.seoDescription'), isPartOf: { '@type': 'WebSite', name: 'Riftn', url: 'https://riftn.com' } }}
       />
-      <h1 className="sr-only">{t('cryptoTopup.title')}</h1>
-      <PageIsland back onBack={() => navigate(-1)} icon="buy" title={t('cryptoTopup.title')} />
-      <PageBody className="max-w-lg mx-auto">
+      <PageBody className="mx-auto max-w-3xl px-3 sm:px-6">
+        <header className="mb-5 flex items-center gap-3 pb-3 text-white">
+          <button type="button" data-swipe-back className="-ml-2 grid size-10 place-items-center" aria-label={t('common.back', { defaultValue: 'Go back' })} onClick={() => navigate(-1)}>
+            <ArrowLeft className="size-5" />
+          </button>
+          <ThemedIcon icon="buy" alt="" className="size-8 object-contain" />
+          <h1 className="text-xl font-bold">{t('tokenPacks.title', { defaultValue: 'Buy Tokens' })}</h1>
+        </header>
         {isAuthenticated
           ? <CryptoTokenBuy />
           : <AuthGate description={t('cryptoTopup.subtitle')} />}

@@ -8,6 +8,7 @@
  */
 
 import { signTypedData, getAccount } from '@wagmi/core';
+import { Interface } from 'ethers';
 import { apiCall } from '@/lib/api/dehub/core';
 import { wagmiConfig } from '@/lib/wagmi';
 import { isSmartWalletSession } from '@/lib/connection-source';
@@ -16,6 +17,7 @@ import {
   ensureSignerOnChain,
   getActiveProvider,
   getERC20Allowance,
+  getERC20Balance,
   getWalletAddress,
   readContract,
   writeContractAA,
@@ -53,6 +55,23 @@ export interface MarketCurrency {
   symbol: string;
   decimals: number;
   feeBps: number;
+  /** A wrapped coin (WETH, WBNB, WPOL): offers only, listings use the plain coin. */
+  offerOnly?: boolean;
+}
+
+/** Listings are priced in the chain's own coin; never in DHB, whose transfers are paused. */
+export function listingCurrencies(currencies: MarketCurrency[]): MarketCurrency[] {
+  return currencies.filter((c) => !c.offerOnly && c.symbol.toUpperCase() !== 'DHB');
+}
+
+/** The token offers are made in on this chain (its wrapped coin), if any. */
+export function offerCurrency(currencies: MarketCurrency[]): MarketCurrency | undefined {
+  return currencies.find((c) => c.offerOnly);
+}
+
+/** Whether an order can be filled right now. Old DHB orders cannot. */
+export function isBuyable(o: Pick<MarketOrder, 'currencySymbol'> & { buyable?: boolean }): boolean {
+  return o.buyable !== false && String(o.currencySymbol ?? '').toUpperCase() !== 'DHB';
 }
 
 export interface MarketConfig {
@@ -97,6 +116,9 @@ export interface MarketOrder {
   components: OrderComponents;
   signature: string;
   makerProfile?: { username: string | null; displayName: string | null; avatarImageUrl: string | null } | null;
+  /** False for orders nobody can fill right now (old DHB orders). */
+  buyable?: boolean;
+  unbuyableReason?: string | null;
 }
 
 /** Only single Riftn post listings share token IDs with the post API. */
@@ -251,6 +273,21 @@ export async function ensureNftApproval(contract: string, owner: string, chainId
 }
 
 /** Make sure Seaport may take `amount` of `token` from `owner`. */
+/**
+ * Tops up the wrapped coin (WETH / WBNB / WPOL) from the plain coin when the
+ * wallet holds less than an offer needs. Seaport offers must pay in a token.
+ */
+export async function ensureWrapped(token: string, owner: string, amount: bigint, chainId: number) {
+  const held = BigInt((await getERC20Balance(token, owner, chainId as ChainId).catch(() => 0n)) as bigint | string | number);
+  if (held >= amount) return;
+  const tx = await writeContractAA(token, new Interface(['function deposit() payable']), 'deposit', [], {
+    value: amount - held,
+    context: 'wrap coin',
+    chainId,
+  });
+  await tx.wait();
+}
+
 export async function ensureTokenAllowance(token: string, owner: string, amount: bigint, chainId: number) {
   const allowance = await getERC20Allowance(token, owner, SEAPORT_ADDRESS, chainId as ChainId).catch(() => 0n);
   if (BigInt(allowance as bigint | string | number) >= amount) return;

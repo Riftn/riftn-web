@@ -2488,6 +2488,7 @@
     "blurMomentsDesc": "Diğer kişilerin Anları, sen açana kadar Ana sayfada bulanık kalır."
   },
   "common": {
+    "changesConfirmed": "Değişiklikler onaylandı",
     "showMore": "Daha fazla göster",
     "send": "Gönder",
     "notNow": "Şimdi değil",
@@ -2652,6 +2653,7 @@
     "castFailed": "TV'ye ulaşılamadı. Aynı Wi-Fi ağında olduğundan emin olup tekrar deneyin."
   },
   "filters": {
+    "forYou": "Senin İçin",
     "sort": "Sırala",
     "category": "Kategori",
     "searchCategories": "Kategorileri ara...",
@@ -3009,6 +3011,16 @@
     "loadingMore": "Zincirde aktivite yükleniyor…"
   },
   "wallet": {
+    "peer": {
+      "address": "Base üzerindeki Riftn adresiniz",
+      "balance": "Base üzerindeki USDC bakiyesi",
+      "error": "Peer açılamadı. Tekrar deneyin.",
+      "guide": "Base üzerinde USDC seçin. Satıcıya ödeme yapmadan önce ücretleri, blokeleri ve alıcı cüzdanı kontrol edin. Peer uygulaması veya tarayıcı uzantısı gerekebilir.",
+      "more": "Tüm ödeme yöntemleri",
+      "refresh": "Bakiyeyi yenile",
+      "title": "Peer ile USDC satın al",
+      "transfer": "Peer ödemeyi kontrol ettiğiniz başka bir cüzdana yaparsa USDC’yi oradan Base üzerindeki bu adrese gönderin. Göndermeden önce adresin tamamını doğrulayın. USDC satın aldığınızda Riftn tokeni satın almış olmazsınız."
+    },
     "title": "Cüzdan",
     "loginRequired": "Cüzdanınıza erişmek için giriş yapın.",
     "addressCopied": "Adres kopyalandı",
@@ -8670,6 +8682,7 @@
     "youGet": "Alacağın",
     "holderGets": "Sahibinin alacağı",
     "offerNote": "{{symbol}} tutarın, sahibi kabul edene kadar cüzdanında kalır. İstediğin zaman iptal et.",
+    "dhbPausedNote": "Eski DHB ile fiyatlandırılmış; DHB şu anda gönderilemediği için kimse satın alamıyor. İptal edip {{coin}} ile yeniden listele.",
     "listNote": "NFT satılana kadar cüzdanında kalır. İlk seferde cüzdanın, pazarın bu koleksiyonu taşımasına izin vermeni ister.",
     "notOpen": "Pazar henüz açık değil.",
     "list": "Listele",
@@ -23585,6 +23598,13 @@
     "title": "Notlar"
   },
   "comparison": {
+    "sortBy": "Sıralama",
+    "sortCategory": "Kategori",
+    "sortAsc": "A–Z",
+    "sortDesc": "Z–A",
+    "sortMost": "En çok platform",
+    "sortFewest": "En az platform",
+    "jumpCategory": "Kategoriye git",
     "liveChoiceBody": "Riftn yayın ve sohbeti bir arada sunar. Bluesky Live Now izleyicileri Twitch veya Streamplace’e yönlendirir. Takipçilerinizi oraya çağırın ya da aynı uygulamada soru cevap için Riftn’ı seçin.",
     "liveChoiceTitle": "Canlı topluluk için Riftn mı Bluesky mı?",
     "f": {
@@ -26131,5 +26151,20 @@
       "registered": "Eski temel sayı hariç mevcut hesaplar",
       "activeMonthly": "Bugün dahil son 30 gün"
     }
+  },
+  "tokenPacks": {
+    "all": "Tüm seviyeler ({{count}}) ›",
+    "choose": "Paket seç",
+    "less": "Daha az göster",
+    "none": "Henüz rozet yok",
+    "owned": "Bakiye {{amount}}",
+    "payWith": "Ödeme yöntemi",
+    "progress": "Rozet ilerlemesi",
+    "refresh": "Fiyatı yenile",
+    "remaining": "{{tier}} için {{amount}} jeton daha gerekiyor",
+    "title": "Jeton satın al",
+    "top": "En yüksek seviyeye ulaşıldı",
+    "total": "Toplam",
+    "with": "Bu paketle"
   }
 }

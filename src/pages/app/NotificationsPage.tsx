@@ -12,7 +12,7 @@ import { memo, useContext, useState, useEffect, useLayoutEffect, useRef, useCall
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { toast } from 'sonner';
 import { isDhb } from '@/components/app/DhbAmount';
-import { IslandAction, PageBody, PageIsland, PageTabs, usePhonePill } from '@/components/app/page-kit/PageKit';
+import { IslandAction, PageBody, PageIsland, PageTabs, PILL_ACTION_CLASS, usePhonePill } from '@/components/app/page-kit/PageKit';
 import { NotificationSearchLine, notificationMatches, type MeltFrom } from '@/components/app/notifications/NotificationSearchLine';
 import SearchIcon from '@/components/ui/cut-icons/search';
 import { useDrawerPullClose } from '@/hooks/use-drawer-pull-close';
@@ -2731,7 +2731,7 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
   const settingsTrigger = (
     <button
       type="button"
-      data-kit-square
+      data-kit-square={phonePill || undefined}
       data-notification-settings
       className="text-white"
       aria-label={t('notifications.settings')}
@@ -3027,14 +3027,14 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
                 <div className="notification-actions flex shrink-0 items-center gap-1.5">
                   {settingsControl}
                   {!phonePill && (
-                    <Button type="button" variant="ghost" ref={selectButton} className="min-h-11 px-2"
+                    <button type="button" ref={selectButton} className="px-2 text-sm font-medium"
                       disabled={!selectableIds.length}
                       onClick={(event) => {
                         restoreSelectionFocus.current = event.detail === 0;
                         setSelection(new Set());
                       }}>
                       {t('notifications.select', { defaultValue: 'Select' })}
-                    </Button>
+                    </button>
                   )}
                   {phonePill && (
                     <IslandAction
@@ -3047,8 +3047,12 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
                       <span data-notif-search-open className="flex"><SearchIcon className="size-5 text-white" /></span>
                     </IslandAction>
                   )}
-                  <IslandAction
-                    label={t('notifications.markAllRead')}
+                  <button
+                    type="button"
+                    title={t('notifications.markAllRead')}
+                    className={phonePill ? PILL_ACTION_CLASS : undefined}
+                    data-kit-pill-action={phonePill || undefined}
+                    aria-label={t('notifications.markAllRead')}
                     onClick={handleMarkAllAsRead}
                     disabled={totalUnread === 0 || markAllAsRead.isPending}
                   >
@@ -3057,7 +3061,7 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
                     ) : (
                       <Check className="size-5 text-white" />
                     )}
-                  </IslandAction>
+                  </button>
                 </div>
               }
               value={activeTab}

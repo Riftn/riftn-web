@@ -7171,6 +7171,7 @@
     "youGet": "Siz əldə edirsiniz",
     "holderGets": "Hədd edən əldə edir",
     "offerNote": "Sizin {{symbol}} pulqabınızda qalır, hədd edən qəbul edənə qədər. İstənilən vaxt ləğv edin.",
+    "dhbPausedNote": "Köhnə DHB ilə qiymətləndirilib, hazırda göndərilə bilmir, ona görə heç kim ala bilməz. Ləğv edin və {{coin}} ilə yenidən siyahıya qoyun.",
     "listNote": "NFT pulqabınızda qalır, satılana qədər. İlk dəfə, pulqabınız bu kolleksiyanı bazara buraxmağa icazə istəyir.",
     "notOpen": "Bazar hələ açıq deyil.",
     "list": "Siyahıya əlavə et",

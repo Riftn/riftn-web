@@ -57,6 +57,27 @@
   padding-inline-end: 6px;
 }
 
+/* Only the selected category has a surface. Keep the toolbar hit areas. */
+[data-notification-header] [data-kit-island] .notification-actions > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 44px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  transition: opacity 150ms;
+}
+
+[data-notification-header] [data-kit-island] .notification-actions > button:enabled:hover { opacity: .8; }
+[data-notification-header] [data-kit-island] .notification-actions > button:enabled:active { opacity: .6; }
+[data-notification-header] [data-kit-island] .notification-actions > button:disabled { opacity: .4; }
+[data-notification-header] [data-kit-island] .notification-actions > button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
 [data-notification-header] [data-kit-pill] .notification-actions {
   gap: 0;
   padding-inline-end: 2px;

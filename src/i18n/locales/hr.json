@@ -7170,6 +7170,7 @@
     "youGet": "Dobivate",
     "holderGets": "Vlasnik dobiva",
     "offerNote": "Tvoj {{symbol}} ostaje u tvojoj novčaniku dok vlasnik ne prihvati. Otkaži bilo kada.",
+    "dhbPausedNote": "Cijena je u starom DHB-u, koji se trenutačno ne može slati, pa ga nitko ne može kupiti. Otkaži i ponovno oglasi u {{coin}}.",
     "listNote": "NFT ostaje u tvojoj novčaniku dok se ne proda. Prvi put, tvoj novčanik traži dozvolu da tržište premjesti ovu kolekciju.",
     "notOpen": "Tržište još nije otvoreno.",
     "list": "Navedi",

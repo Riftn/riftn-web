@@ -14,12 +14,12 @@ describe('guide tables', () => {
 
   it.each(creatorDecisionGuides.filter(guide => guide.content.includes('\n|')))('renders every comparison in $slug', ({ content, slug }) => {
     const blocks = content.trim().split('\n\n').filter(block => block.startsWith('|'));
-    const paired = [
-      'riftn-vs-nostr-censorship-resistance-token-incentives',
+    const expanded = [
       'protect-your-live-community',
       'riftn-vs-discord-vs-telegram',
     ];
-    expect(blocks).toHaveLength(paired.includes(slug) ? 2 : 1);
+    const expected = expanded.includes(slug) ? 3 : slug === 'riftn-vs-nostr-censorship-resistance-token-incentives' ? 2 : 1;
+    expect(blocks).toHaveLength(expected);
     for (const block of blocks) {
       expect(guideTable(block.split('\n'))?.body.length).toBeGreaterThanOrEqual(3);
     }

@@ -7160,6 +7160,7 @@
     "youGet": "Ka riro koe",
     "holderGets": "Ka riro te kaipupuri",
     "offerNote": "Ko tou {{symbol}} ka noho i roto i tou pokapoka kete kia whakaae te kaipupuri. Whakakore i tetahi wa.",
+    "dhbPausedNote": "Kua utua ki te DHB tawhito, kāore e taea te tuku ināianei, nō reira kāore he tangata e taea te hoko. Whakakorea, ā, rārangitia anō ki te {{coin}}.",
     "listNote": "Ka noho te NFT i roto i tou pokapoka kete kia hokona. I te tuatahi, ka ui tou pokapoka kete kia tukua e te market tenei kohinga.",
     "notOpen": "Kaore ano te market kua tuwhera.",
     "list": "Whakatakoto",

@@ -1,3 +1,6 @@
+import { scrollerColor } from '@/lib/scroller-colors';
+import { useAppTheme } from '@/contexts/ThemeContext';
+import { isBuildingTheme } from '@/lib/building-theme';
 import type { CSSProperties } from 'react';
 
 import { cn } from '@/lib/utils';
@@ -46,6 +49,7 @@ export const THEME_SWATCHES: Record<string, Swatch> = {
   lavalamp: { page: '#120704', image: 'lavalamp', ...GLASS },
   winter: { page: '#05070a', image: 'winter', ...GLASS },
   war: { page: '#060a09', image: 'war', bento: 'rgba(14,20,18,0.82)', border: 'rgba(79,227,224,0.4)', line: 'rgba(214,208,190,0.9)', faint: 'rgba(79,227,224,0.3)', accent: '#4fe3e0', square: true },
+  scroller: { page: '#000000', bento: '#1c1c1e', border: '#333333', line: '#ffffff', faint: '#888888', accent: '#c1ff39' },
   osaka: { page: '#0a0812', image: 'osaka', bento: 'rgba(17,14,28,0.8)', border: 'rgba(255,111,181,0.28)', line: 'rgba(236,233,245,0.9)', faint: 'rgba(176,170,196,0.35)', accent: '#ff6fb5' },
   island: { page: '#1a2a4a', image: 'island', bento: 'rgba(220,245,255,0.16)', border: 'rgba(255,255,255,0.4)', line: 'rgba(255,255,255,0.9)', faint: 'rgba(255,255,255,0.4)', accent: '#ff7a8a' },
   hacker: { page: '#000000', image: 'hacker', bento: 'rgba(0,8,3,0.88)', border: 'rgba(57,255,136,0.45)', line: 'rgba(57,255,136,0.95)', faint: 'rgba(57,255,136,0.28)', accent: '#39ff88', square: true },
@@ -83,18 +87,21 @@ interface ThemePreviewCardProps {
 }
 
 export function ThemePreviewCard({ value, label, active, available, onSelect }: ThemePreviewCardProps) {
-  const s = THEME_SWATCHES[value] ?? COMING_SOON;
+  const { themeHues } = useAppTheme();
+  const base = THEME_SWATCHES[value] ?? COMING_SOON;
+  const s = value === 'scroller' ? { ...base, accent: scrollerColor(themeHues.scroller).hex } : base;
   const pad = s.square ? 0 : 999;
   return (
     <button
       type="button"
       onClick={onSelect}
       aria-pressed={active}
-      aria-label={value === 'colourful' ? `${label}: Building` : label}
+      aria-label={isBuildingTheme(value) ? `${label}: Building` : label}
       className={cn('group flex shrink-0 flex-col items-center gap-2', !available && 'cursor-not-allowed opacity-40')}
     >
       <div
         data-theme-option
+        style={active && value === 'scroller' ? { borderColor: s.accent } : undefined}
         data-active={active ? 'true' : 'false'}
         className={cn(
           'relative h-[160px] w-[112px] overflow-hidden rounded-xl border-2 transition-[border-color,transform] duration-200',
@@ -152,7 +159,7 @@ export function ThemePreviewCard({ value, label, active, available, onSelect }: 
             <div style={{ width: 10, height: 6, borderRadius: s.square ? 0 : 2, background: s.accent }} />
           </div>
         </div>
-        {value === 'colourful' && (
+        {isBuildingTheme(value) && (
           <span className="absolute right-1 top-1 rounded-full bg-zinc-950 px-2 py-0.5 text-[10px] font-semibold text-white">Building</span>
         )}
       </div>

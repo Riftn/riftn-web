@@ -283,16 +283,13 @@ export function EditPostModal({
     // Not a field on the post — a Supabase row of its own, saved alongside.
     const commonGroundChanged = commonGround !== null && commonGround !== discussion.commonGround;
 
-    if (Object.keys(params).length === 0 && !commonGroundChanged) {
-      toast.message(_copy("copy.d608d0f65354", { defaultValue: "No changes to save" }));
-      return;
-    }
-
+    const confirmation = t("common.changesConfirmed", { defaultValue: "Changes confirmed" });
+    // File, cover and image replacements save independently of post fields.
     if (Object.keys(params).length === 0) {
       setIsSubmitting(true);
       try {
-        await setCommonGroundMutation.mutateAsync(commonGround === true);
-        toast.success(_copy("copy.0aa8226f0657", { defaultValue: "Post updated successfully" }));
+        if (commonGroundChanged) await setCommonGroundMutation.mutateAsync(commonGround === true);
+        toast.success(confirmation);
         onOpenChange(false);
       } catch (error: any) {
         console.error('[EditPostModal] Discussion settings error:', error);
@@ -330,7 +327,7 @@ export function EditPostModal({
 
       const result = await editPost(tokenId, params as any);
       if (result.result) {
-        toast.success(_copy("copy.0aa8226f0657", { defaultValue: "Post updated successfully" }));
+        toast.success(confirmation);
         setName.complete(name, name);
       setDescription.complete(description, description);
       setArticleBody.complete(articleBody, articleBody);

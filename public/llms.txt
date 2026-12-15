@@ -13,7 +13,7 @@ Every link below is a public page that renders without an account. The app's sig
 - Apps: web at riftn.com, Android on Google Play or direct APK, and iPhone on the App Store.
 - Is Riftn the same as DeHub? Yes. [What changed and what did not](https://riftn.com/guides/is-riftn-the-same-as-dehub).
 - Since: in development since 2021. The rename and what changed is explained in [DeHub is now Riftn](https://riftn.com/guides/dehub-next-chapter-riftn-bnb-recovery-relaunch).
-- Source code: [github.com/Riftn](https://github.com/Riftn).
+- Source code: [git.riftn.com/RiftnApps](https://git.riftn.com/RiftnApps).
 
 ## Start here
 

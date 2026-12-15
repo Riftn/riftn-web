@@ -7192,6 +7192,7 @@
     "youGet": "Uthola",
     "holderGets": "Holder gets",
     "offerNote": "I-{{symbol}} yakho ihlala ku-wallet yakho kuze kube yilapho umuntu onayo ayivume. Khansela noma nini.",
+    "dhbPausedNote": "Inenani le-DHB endala, engakwazi ukuthunyelwa manje, ngakho akekho ongayithenga. Khansela bese uyibeka futhi nge-{{coin}}.",
     "listNote": "I-NFT ihlala ku-wallet yakho kuze kube yilapho ithengiswe. Okokuqala, i-wallet yakho icela ukuvumela imarkethi ukuthi isuse le collection.",
     "notOpen": "Imarkethi ayivulekile okwamanje.",
     "list": "Elist",

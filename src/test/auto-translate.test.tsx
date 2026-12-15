@@ -74,7 +74,7 @@ describe('auto-translate', () => {
   it('keeps the original when a cached and fresh translation use the wrong script', async () => {
     const text = 'Display current and past viewers everywhere';
     const wrong = '显示当前和过去的所有观看者，到处显示。';
-    localStorage.setItem('dehub-translation-cache-v4', JSON.stringify([
+    localStorage.setItem('dehub-translation-cache-v5', JSON.stringify([
       [`${text}-es`, { translated: wrong, sourceLang: 'en' }],
     ]));
     invoke.mockResolvedValueOnce({ data: { translatedText: wrong }, error: null });
@@ -104,7 +104,7 @@ describe('auto-translate', () => {
 
   it('retries a stored chat echo and allows a fresh tap after another unconfirmed echo', async () => {
     const text = 'I guess four hours of sleep is enough.';
-    localStorage.setItem('dehub-translation-cache-v4', JSON.stringify([
+    localStorage.setItem('dehub-translation-cache-v5', JSON.stringify([
       [`${text}-es`, { translated: text, sourceLang: 'unknown' }],
     ]));
     invoke.mockResolvedValueOnce({ data: { translatedText: text }, error: null })

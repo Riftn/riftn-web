@@ -7162,6 +7162,7 @@
     "youGet": "Siz oladiz",
     "holderGets": "Darozi oladiz",
     "offerNote": "{{symbol}}-siz dar pulxonasiz qoldi, agar darozi qabul qariad. Har qanday vaqtda bekor qiling.",
+    "dhbPausedNote": "Нарх бо DHB-и кӯҳна аст, ки ҳоло фиристодан ғайриимкон аст, бинобар ин касе харида наметавонад. Бекор кунед ва бо {{coin}} аз нав гузоред.",
     "listNote": "NFT dar pulxonasiz qoldi, agar u furo shod. Ilk marotab, pulxona dar ro hamon kolleksiyani bozorga taqdim qildani sozand.",
     "notOpen": "Bozor hali ochilmagan.",
     "list": "Ro taqid",

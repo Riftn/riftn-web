@@ -198,19 +198,15 @@ it('counts rejected direct output and fal failure in one batch before gateway su
   expect(JSON.stringify(batches)).not.toContain('private provider error');
 });
 
-it('records free translation attempts and keeps private content away from the training tier', async () => {
+it('uses Luna for private text even when free providers are configured', async () => {
   env.OPENAI_API_KEY = 'fixture-openai-key';
   env.GROQ_API_KEY = 'fixture-free-key'; env.MISTRAL_API_KEY = 'fixture-training-key';
-  provider = url => url.includes('groq.com') ? new Response(JSON.stringify({ model: 'fixture-free-model',
-    choices: [{ message: { content: translated } }], usage: { prompt_tokens: 9, completion_tokens: 4 },
-  })) : gateway();
+  provider = () => luna();
   await import('../../supabase/functions/translate-text/index');
   expect(await (await hooks.handler!(request())).json()).toMatchObject({ translatedText: translated });
   await Promise.all(pending);
-  expect(batches[0][0]).toMatchObject({ route: 'free', input_tokens: 9, output_tokens: 4 });
-  expect(requests.some(url => url.includes('mistral'))).toBe(false);
-  expect(requests).not.toContain(lunaUrl);
-  expect(requests.some(url => url.includes('googleapis'))).toBe(false);
+  expect(requests).toEqual([lunaUrl]);
+  expect(batches[0][0]).toMatchObject({ route: 'direct', served_model: 'gpt-6-luna' });
 });
 
 it('keeps fallback reasons local when requests overlap and marks absent fal usage as unknown', async () => {
@@ -229,37 +225,35 @@ it('keeps fallback reasons local when requests overlap and marks absent fal usag
 
 const knownSource = 'We are meeting at the community centre tomorrow morning to discuss plans for the next event.';
 
-it('reserves the translation memory for known public standard language pairs', async () => {
-  provider = url => url.includes('mymemory')
-    ? Response.json({ responseStatus: 200, responseData: { translatedText: translated } })
-    : native();
+it('uses Luna for known public pairs and isolates private translations', async () => {
+  env.OPENAI_API_KEY = 'fixture-openai-key';
+  env.GROQ_API_KEY = 'fixture-free-key';
+  provider = () => luna();
   await import('../../supabase/functions/translate-text/index');
   const publicRequest = request(knownSource, { public: true, sourceLang: 'en' });
   expect(await (await hooks.handler!(publicRequest)).json()).toMatchObject({ translatedText: translated });
   expect(requests).toHaveLength(1);
-  expect(new URL(requests[0]).searchParams.get('langpair')).toBe('en|es');
+  expect(requests).toEqual([lunaUrl]);
 
   const privateRequest = request(knownSource, { sourceLang: 'en' });
   const result = await (await hooks.handler!(privateRequest)).json();
   expect(result).toMatchObject({ translatedText: translated });
   expect(result.cached).toBeUndefined();
   expect(requests).toHaveLength(2);
-  expect(requests[1]).toContain('googleapis');
+  expect(requests[1]).toBe(lunaUrl);
 });
 
 it('uses the whole chat message and isolates conversational cache entries by visibility', async () => {
   const text = 'Yeah, right. I am definitely not holding my breath until Friday. Ni de broma.\n@ana https://example.com/plan';
   const expected = 'Sí, claro. No pienso hacerme ilusiones hasta el viernes. Ni de broma.\n@ana https://example.com/plan';
-  provider = url => url.includes('mymemory')
-    ? Response.json({ responseStatus: 200, responseData: { translatedText: `Vieja traducción. @ana https://example.com/plan` } })
-    : native(expected);
+  provider = () => native(expected);
   await import('../../supabase/functions/translate-text/index');
   const standard = await (await hooks.handler!(request(text, { public: true, sourceLang: 'en' }))).json();
-  expect(standard.translatedText).toBe('Vieja traducción. @ana https://example.com/plan');
+  expect(standard.translatedText).toBe(expected);
 
   const publicChat = () => request(text, { public: true, sourceLang: 'es', purpose: 'chat' });
   expect(await (await hooks.handler!(publicChat())).json()).toMatchObject({ translatedText: expected });
-  const modelCall = vi.mocked(fetch).mock.calls.find(([url]) => String(url).includes('googleapis'));
+  const modelCall = vi.mocked(fetch).mock.calls.filter(([url]) => String(url).includes('googleapis'))[1];
   const payload = JSON.parse(String(modelCall?.[1]?.body));
   expect(payload.contents[0].parts[0].text).toBe(text);
   expect(payload.systemInstruction.parts[0].text).toContain('Keep questions, uncertainty and negation intact');
@@ -268,8 +262,7 @@ it('uses the whole chat message and isolates conversational cache entries by vis
   const privateChat = await (await hooks.handler!(request(text, { purpose: 'chat' }))).json();
   expect(privateChat).toMatchObject({ translatedText: expected });
   expect(privateChat.cached).toBeUndefined();
-  expect(requests.filter(url => url.includes('mymemory'))).toHaveLength(1);
-  expect(requests.filter(url => url.includes('googleapis'))).toHaveLength(2);
+  expect(requests).toHaveLength(3);
 });
 
 it.each([
@@ -288,27 +281,27 @@ it.each([
   if ((options as { targetLang?: string }).targetLang === 'zh-TW') expect(payload.systemInstruction.parts[0].text).toContain('Traditional Chinese');
 });
 
-it('ignores old segmented cache rows and replaces them after regeneration', async () => {
+it.each(['mymemory-segments', 'mymemory', 'free-llm:groq/gpt-oss-20b'])('replaces cached %s results', async providerName => {
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`v3:${knownSource}`));
   const key = `${Buffer.from(hash).toString('hex')}:es`;
-  hooks.cache.set(key, { translated_text: 'Vieja traducción.', provider: 'mymemory-segments' });
+  hooks.cache.set(key, { translated_text: 'Texto antiguo.', provider: providerName });
   await import('../../supabase/functions/translate-text/index');
   expect(await (await hooks.handler!(request(knownSource, { public: true }))).json()).toMatchObject({ translatedText: translated });
   expect(hooks.cache.get(key)).toMatchObject({ translated_text: translated, provider: 'gemini' });
 });
 
 it('rejects truncated text and altered handles before recording provider success', async () => {
-  env.GROQ_API_KEY = 'fixture-free-key';
+  env.OPENAI_API_KEY = 'fixture-openai-key';
   const tagged = `${source} @Riftn @Riftn https://example.net/post`;
   const accepted = `${translated} @Riftn @Riftn https://example.net/post`;
-  provider = url => url.includes('groq.com')
+  provider = url => url === lunaUrl
     ? Response.json({ choices: [{ finish_reason: 'stop', message: { content: `${translated} @Riftn https://example.net/post` } }] })
     : url.includes('googleapis') ? native(accepted, 'MAX_TOKENS')
     : Response.json({ choices: [{ finish_reason: 'stop', message: { content: accepted } }] });
   await import('../../supabase/functions/translate-text/index');
   expect(await (await hooks.handler!(request(tagged))).json()).toMatchObject({ translatedText: accepted });
   await Promise.all(pending);
-  expect(batches[0].filter(row => row.route === 'free').length).toBeGreaterThan(0);
+  expect(batches[0][0]).toMatchObject({ provider: 'openai', outcome: 'unusable_output' });
   expect(batches[0].slice(0, -1).every(row => row.outcome === 'unusable_output')).toBe(true);
   expect(batches[0]).toContainEqual(expect.objectContaining({ provider: 'google', outcome: 'unusable_output' }));
   expect(batches[0].at(-1)).toMatchObject({ route: 'gateway', outcome: 'accepted' });

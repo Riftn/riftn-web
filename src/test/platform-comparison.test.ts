@@ -41,8 +41,8 @@ describe('public platform comparison', () => {
   it('pins source ownership to real web files and discloses peer evidence gaps', () => {
     for (const feature of FEATURES) if (feature.implementation) {
       expect(existsSync(resolve(process.cwd(), feature.implementation.web)), feature.id).toBe(true);
-      expect(SOURCES[feature.dehub.source!].url).toContain('/blob/');
-      expect(feature.dehub.relatedSources?.some(source => SOURCES[source]?.url.startsWith('https://github.com/Riftn/riftn-mobile/blob/'))).toBe(true);
+      expect(SOURCES[feature.dehub.source!].url).toBe(`https://git.riftn.com/RiftnApps/web/src/branch/main/${feature.implementation.web}`);
+      expect(feature.dehub.relatedSources?.some(source => SOURCES[source]?.url.startsWith('https://git.riftn.com/RiftnApps/mobile/src/branch/main/'))).toBe(true);
     }
     const all = comparisonCoverage('all');
     expect(all.total).toBe(FEATURES.length * PLATFORMS.length);

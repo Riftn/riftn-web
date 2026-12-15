@@ -368,7 +368,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     action: 'Play',
     art: '/og/arcade-faultline.jpg',
     artAlt: 'Coloured crystal pairs on the Faultline playing field',
-    credit: { name: 'Faultline', author: 'c0chraniz3r', url: 'https://github.com/Riftn/riftn-web', licence: 'MIT', licenceFile: 'LICENSE' },
+    credit: { name: 'Faultline', author: 'c0chraniz3r', url: 'https://git.riftn.com/RiftnApps/web', licence: 'MIT', licenceFile: 'LICENSE' },
     bootTauMs: 200,
     buildUrl: () => '/faultline-game/index.html',
     exitSource: 'faultline-game',

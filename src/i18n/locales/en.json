@@ -2483,6 +2483,7 @@
     "blurMomentsDesc": "Other people's Moments stay blurred on Home until you open them."
   },
   "common": {
+    "changesConfirmed": "Changes confirmed",
     "showMore": "Show more",
     "send": "Send",
     "notNow": "Not now",
@@ -2647,6 +2648,7 @@
     "castFailed": "Couldn't reach the TV. Check it's on the same Wi-Fi and try again."
   },
   "filters": {
+    "forYou": "For You",
     "sort": "Sort",
     "category": "Category",
     "searchCategories": "Search categories...",
@@ -3004,6 +3006,16 @@
     "loadingMore": "Loading on-chain activity…"
   },
   "wallet": {
+    "peer": {
+      "error": "Could not open Peer. Try again.",
+      "title": "Buy USDC with Peer",
+      "guide": "Choose USDC on Base. Check fees, holds and the receiving wallet before paying the seller. Peer may require its app or browser extension.",
+      "address": "Your Riftn address on Base",
+      "transfer": "If Peer pays a different wallet you control, send the USDC from there to this address on Base. Verify the full address before sending. Buying USDC does not buy Riftn tokens.",
+      "more": "All payment methods",
+      "balance": "Base USDC balance",
+      "refresh": "Refresh balance"
+    },
     "title": "Wallet",
     "loginRequired": "Log in to access your wallet.",
     "addressCopied": "Address copied",
@@ -8660,6 +8672,7 @@
     "youGet": "You get",
     "holderGets": "Holder gets",
     "offerNote": "Your {{symbol}} stays in your wallet until the holder accepts. Cancel any time.",
+    "dhbPausedNote": "Priced in old DHB, which can't be sent right now, so nobody can buy it. Cancel and relist in {{coin}}.",
     "listNote": "The NFT stays in your wallet until it sells. The first time, your wallet asks to let the market move this collection.",
     "notOpen": "The market is not open yet.",
     "list": "List",
@@ -23546,6 +23559,13 @@
     "title": "Status"
   },
   "comparison": {
+    "sortBy": "Sort by",
+    "sortCategory": "Category",
+    "sortAsc": "A–Z",
+    "sortDesc": "Z–A",
+    "sortMost": "Most platforms",
+    "sortFewest": "Fewest platforms",
+    "jumpCategory": "Jump to category",
     "f": {
       "text": "Text posts",
       "images": "Photo and image posts",
@@ -26055,7 +26075,7 @@
     "title": "Buy Tokens with crypto",
     "subtitle": "Pay with any coin. Tokens go straight to your Riftn balance.",
     "delivered": "Your Tokens have been added to your Riftn balance.",
-    "seoDescription": "Buy Riftn Tokens with ETH, USDC, BTC, SOL and more. Tokens land in your Riftn balance within a few minutes."
+    "seoDescription": "Buy Riftn Tokens with ETH, USDC, BTC, SOL and other supported currencies. Tokens go directly to your Riftn balance."
   },
   "statsGrowth": {
     "title": "Together We Grow",
@@ -26090,5 +26110,20 @@
       "registered": "Current accounts excluding the legacy baseline",
       "activeMonthly": "Last 30 days including today"
     }
+  },
+  "tokenPacks": {
+    "all": "All {{count}} tiers ›",
+    "choose": "Choose a pack",
+    "less": "Show less",
+    "none": "No badge yet",
+    "owned": "{{amount}} owned",
+    "payWith": "Pay with",
+    "progress": "Badge progress",
+    "refresh": "Refresh price",
+    "remaining": "{{amount}} more Tokens for {{tier}}",
+    "title": "Buy Tokens",
+    "top": "Top tier reached",
+    "total": "Total",
+    "with": "With this pack"
   }
 }

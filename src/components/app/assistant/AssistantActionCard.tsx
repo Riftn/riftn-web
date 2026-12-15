@@ -111,6 +111,7 @@ export function AssistantActionCard({ actionId, initial }: { actionId: string; i
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [choice, setChoice] = useState<Choice | null>(null);
+  const alive = useRef(true);
   const poll = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const load = useCallback(async () => {
@@ -118,16 +119,18 @@ export function AssistantActionCard({ actionId, initial }: { actionId: string; i
       const next = await getAssistantAction(actionId);
       setAction(next);
       setError(null);
-      if (next.status === 'running') poll.current = setTimeout(load, 1200);
+      if (alive.current && next.status === 'running') poll.current = setTimeout(load, 1200);
     } catch {
       setError(t('assistantCards.loadFailed', { defaultValue: 'This card could not be loaded. Sign in, or ask again.' }));
     }
   }, [actionId, t]);
 
   useEffect(() => {
+    alive.current = true;
     // `initial` is a fixed card (the state gallery): nothing to fetch.
     if (!initial) load();
     return () => {
+      alive.current = false;
       if (poll.current) clearTimeout(poll.current);
     };
   }, [load, initial]);
@@ -145,7 +148,7 @@ export function AssistantActionCard({ actionId, initial }: { actionId: string; i
         action.kind === 'request_post' ? { requestPost: true } : action.kind === 'react' ? { reaction: picked } : {},
       );
       setAction(next);
-      if (next.status === 'running') poll.current = setTimeout(load, 1200);
+      if (alive.current && next.status === 'running') poll.current = setTimeout(load, 1200);
     } catch (e: any) {
       setError(e?.message || t('assistantCards.failed', { defaultValue: 'That did not work. Try again.' }));
     } finally {
@@ -335,6 +338,9 @@ export function AssistantActionCard({ actionId, initial }: { actionId: string; i
       )}
       {status === 'cancelled' && (
         <div className="text-xs text-white/50">{t('assistantCards.cancelled', { defaultValue: 'Cancelled' })}</div>
+      )}
+      {status === 'done' && kind === 'react' && (result?.added ?? 0) < total && (
+        <div className="text-xs text-white/60">{t('assistantCards.progress', { done: result?.added ?? 0, total })}{!!result?.failed && ' · ' + t('assistantCards.failed')}</div>
       )}
       {status === 'failed' && (
         <div className="text-xs text-white/60">{t('assistantCards.failed', { defaultValue: 'That did not work. Try again.' })}</div>

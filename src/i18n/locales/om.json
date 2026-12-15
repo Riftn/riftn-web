@@ -7171,6 +7171,7 @@
     "youGet": "Ati argatta",
     "holderGets": "Qabduu argata",
     "offerNote": "Maqaa {{symbol}} kee kuusaa kee keessatti turaa hanga namni kuusaa fudhatu. Yeroo kamiyyuu dhiisu.",
+    "dhbPausedNote": "Gatiin DHB moofaatiin kaa'ame, amma erguun hin danda'amu, kanaaf namni bitachuu hin danda'u. Haqiitii {{coin}}n irra deebi'ii tarreessi.",
     "listNote": "NFTn kuufama kuusaa kee keessatti tajaajila hanga gurguramu. Yeroo jalqaba, kuusaan kee gurgurtaa kana gara gabaa geessuuf gaafata.",
     "notOpen": "Gabaan hin banne.",
     "list": "Tarree",

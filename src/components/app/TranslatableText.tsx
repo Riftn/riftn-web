@@ -119,7 +119,7 @@ interface TranslatableTextProps {
    * for the post length floor.
    */
   auto?: boolean | 'chat';
-  /** Public text only: may reach a free tier that trains on input. */
+  /** Use the public cache only for publicly visible content. */
   publicContent?: boolean;
   /** Post's link was flagged by the Community Alert threshold — border it like a highlighter instead of the plain 🔗 chip. */
   flagged?: boolean;
@@ -669,8 +669,8 @@ const translationCache = new Map<string, CachedTranslation>();
 // a wrong-language guess as the "translation", and this cache is checked before
 // the server is ever re-asked — so on affected devices the bad text would
 // outlive every server-side fix. Bumping the key is the only way to reach it.
-const TRANSLATION_STORE_KEY = 'dehub-translation-cache-v4';
-const LEGACY_TRANSLATION_STORE_KEYS = ['dehub-translation-cache-v1', 'dehub-translation-cache-v2', 'dehub-translation-cache-v3'];
+const TRANSLATION_STORE_KEY = 'dehub-translation-cache-v5';
+const LEGACY_TRANSLATION_STORE_KEYS = ['dehub-translation-cache-v1', 'dehub-translation-cache-v2', 'dehub-translation-cache-v3', 'dehub-translation-cache-v4'];
 // Well under the ~5MB localStorage budget: post bodies are large, and this
 // shares that budget with everything else the app keeps there.
 const MAX_PERSISTED_TRANSLATIONS = 300;
@@ -862,8 +862,7 @@ const inFlightRequests = new Map<string, Promise<TranslateResult>>();
 const translationCooldown = new TranslationCooldown();
 
 /**
- * `isPublic` marks text anyone can read — a feed post, a bio. Only that may go
- * to a free model tier that trains on what it is sent; a DM never does.
+ * Only publicly visible content can use the public translation cache.
  */
 function requestTranslation(text: string, targetLang: string, isPublic: boolean, isChat: boolean): Promise<TranslateResult> {
   const key = `${text}-${targetLang}-${isPublic ? 'p' : 'x'}${isChat ? '-chat' : ''}`;
@@ -1349,12 +1348,7 @@ export function useTranslation(
   // original" on this text is not overridden. A cancelled queue entry does not
   // count as an attempt; it can be scheduled again when the setting changes.
   //
-  // Call sites opt out with auto=false, and private content must. Translating
-  // sends the body to a third party, and the free tier is MyMemory — a SHARED
-  // translation memory, which is why an unrelated segment somebody else once
-  // submitted can come back out of it. A reader choosing to translate one
-  // message accepts that; doing it silently to every message they receive does
-  // not, and a direct message is not ours to upload on their behalf.
+  // Private messages require a deliberate tap before sending text to a provider.
   const [nearScreen, setNearScreen] = useState(false);
   const translateRef = useRef(runTranslate);
   useEffect(() => { translateRef.current = runTranslate; }, [runTranslate]);

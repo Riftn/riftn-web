@@ -137,24 +137,6 @@ export function LiveTag({ snap, onGoLive, className }: { snap: TimeshiftSnap | n
   );
 }
 
-/** Play / pause, sized for the pill row over a full-screen live. */
-export function LivePlayPause({ snap, onToggle, className }: { snap: TimeshiftSnap | null; onToggle: () => void; className?: string }) {
-  const { t } = useTranslation();
-  const paused = !!snap?.paused;
-  return (
-    <button
-      type="button"
-      data-live-play-pause
-      data-on-media
-      onClick={(e) => { e.stopPropagation(); onToggle(); }}
-      aria-label={paused ? t('audioPost.play', 'Play') : t('audioPost.pause', 'Pause')}
-      className={cn('flex items-center justify-center text-white', className)}
-    >
-      {paused ? <Play className="h-3.5 w-3.5 fill-white" /> : <Pause className="h-3.5 w-3.5 fill-white" />}
-    </button>
-  );
-}
-
 /**
  * Full-screen phone live: the hairline along the foot of the picture, the
  * same line the shorts viewer draws. Drag left to go back up to three

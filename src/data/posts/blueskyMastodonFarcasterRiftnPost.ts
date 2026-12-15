@@ -3,13 +3,9 @@ import { BlogPost } from '@/types/blog';
 export const blueskyMastodonFarcasterRiftnPost: BlogPost = {
   id: 'bluesky-vs-mastodon-vs-farcaster-vs-riftn-privacy',
   slug: 'bluesky-vs-mastodon-vs-farcaster-vs-riftn-privacy',
-  title: 'Bluesky vs Mastodon vs Farcaster vs Riftn: Which Is Best for Privacy in 2026?',
-  excerpt: 'Four decentralized social networks, compared on what matters for privacy: who can read your messages, what is public by default, who holds your data and who can change the rules.',
-  content: `Bluesky, Mastodon, Farcaster and Riftn all promise to take social media back from big tech. On privacy, they make very different choices. Here is what each one shows the world, who can read your messages, and who can change the rules.
-
-**The short answer:** for private messages, Riftn is the only one of the four with end-to-end encrypted direct messages built into its own app. Mastodon gives you the most control over who runs your server. Bluesky and Farcaster make almost everything you do public by design.
-
-Bluesky vs Farcaster comes down to a broadcast link or an embedded interaction. For Farcaster vs Nostr, compare the app you want viewers to use with the relays you want to publish through. For Bluesky vs Nostr, decide whether choosing a feed or controlling relay distribution matters more.
+  title: 'Bluesky vs Farcaster vs Nostr for creators, with Mastodon, Lens and Riftn',
+  excerpt: 'Compare six networks on creator income, feed control, portability and privacy. See how Riftn hosts keep 90% to 99% of tips before other costs.',
+  content: `Creator comparison updated 15 December 2026
 
 | Network | Feed and removal control | Creator income and rewards |
 | --- | --- | --- |
@@ -20,6 +16,24 @@ Bluesky vs Farcaster comes down to a broadcast link or an embedded interaction. 
 | Lens Protocol | Check the app and its publishing rules | Check collect terms and fees for the specific post |
 | Riftn | Following sorts by time. Minting does not keep media online | Hosts retain 90 to 99 units per 100 tipped before other costs. Funded bounties reward eligible viewers |
 
+## Bluesky vs Farcaster for live shows
+
+Choose Bluesky if your audience already watches on Twitch. The Live Now badge directs followers there. Choose Farcaster for an interactive RSVP inside a Mini App. For a show with chat and tips in one app, choose Riftn.
+
+## Farcaster vs Nostr for income and ownership
+
+A Farcaster Mini App can define the payment experience. Nostr lets a creator sign an event once and publish through multiple relays. Choose Nostr for control of keys and Lightning zaps. Choose Farcaster if your priority is an in-app transaction. A relay can refuse a post and a client can filter it.
+
+## Bluesky vs Nostr for feed control
+
+Choose Bluesky to switch between feeds without running a server. Choose Nostr to choose your relays and client. Test removal risk by keeping a copy of your show and checking the same announcement in two clients. Neither system guarantees distribution.
+
+## Monetization and token rewards
+
+Compare three separate decisions. Use Mastodon for local server governance, Lens Protocol for programmable publishing and Riftn for funded viewer rewards. Riftn Following sorts by time, not likes. A host keeps 90 of a 100-unit tip at the standard tier and up to 99 at Megalodon before other costs. A bounty spends a separate budget on eligible viewers. No host can guarantee permanent access.
+
+Bluesky vs Farcaster comes down to a broadcast link or an embedded interaction. For Farcaster vs Nostr, compare the app you want viewers to use with the relays you want to publish through. For Bluesky vs Nostr, decide whether choosing a feed or controlling relay distribution matters more.
+
 ## Which network fits your show?
 
 For an existing Twitch audience, Bluesky’s [Live Now badge](https://bsky.social/about/blog/01-26-2026-whats-next-at-bluesky) links to the broadcast. With Mastodon, check the server’s rules before promoting it. For a vote embedded in a post, [compare Farcaster Mini Apps with Riftn chat](/guides/riftn-vs-farcaster-decentralized-social-platform-comparison).
@@ -27,6 +41,10 @@ For an existing Twitch audience, Bluesky’s [Live Now badge](https://bsky.socia
 Nostr adds another choice. A signed public event can travel across several relays, so removing one copy may leave others accessible. [Compare Nostr relays and zaps with Riftn](/guides/riftn-vs-nostr-censorship-resistance-token-incentives) before associating a public account with payments. On Riftn, keep private details out of posts you mint. Public blockchain records can outlast the original post.
 
 ## The comparison at a glance
+
+Bluesky, Mastodon, Farcaster and Riftn all promise to take social media back from big tech. On privacy, they make very different choices. Here is what each one shows the world, who can read your messages, and who can change the rules.
+
+**The short answer:** for private messages, Riftn is the only one of the four with end-to-end encrypted direct messages built into its own app. Mastodon gives you the most control over who runs your server. Bluesky and Farcaster make almost everything you do public by design.
 
 - **Encrypted direct messages:** Riftn yes, built in. Bluesky no, only through a separate app called Germ. Mastodon not yet, with work funded in 2026. Farcaster no.
 - **Likes public by default:** Riftn no. Bluesky yes. Mastodon yes, listed on the post. Farcaster yes.
@@ -111,11 +129,11 @@ Riftn is an open source social media protocol. Its code is public, its handles w
   bannerImageAlt: 'Bluesky vs Mastodon vs Farcaster vs Riftn: which decentralized social network is best for privacy in 2026',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-11-24T22:00:00.000Z',
-  updatedAt: '2026-12-12T19:20:00.000Z',
+  updatedAt: '2026-12-15T07:04:00.000Z',
   tags: ['Bluesky', 'Mastodon', 'Farcaster', 'Privacy', 'Decentralized Social Media', 'Riftn'],
   readingTime: 6,
   featured: false,
   status: 'published',
-  seoTitle: 'Bluesky vs Mastodon vs Farcaster vs Riftn: Best for Privacy (2026)',
-  seoDescription: 'Bluesky, Mastodon, Farcaster and Riftn compared on privacy in 2026: encrypted DMs, public likes, hidden follows, who holds your data and who sets the rules.',
+  seoTitle: 'Bluesky, Farcaster and Nostr for creators in 2026',
+  seoDescription: 'Compare six networks on creator income, feed control, portability and privacy. See how Riftn hosts keep 90% to 99% of tips before other costs.',
 };

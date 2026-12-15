@@ -7184,6 +7184,7 @@
     "youGet": "Azo anao",
     "holderGets": "Azo amin'ny mpanana",
     "offerNote": "Ny {{symbol}} anao dia mijanona ao amin'ny wallet anao kambara ny mpanana dia manaiky. Afaho amin'ny fotoana rehetra.",
+    "dhbPausedNote": "Voavidy amin'ny DHB taloha, izay tsy azo alefa amin'izao, ka tsy misy afaka mividy azy. Foano ary avereno amidy amin'ny {{coin}}.",
     "listNote": "Ny NFT dia mijanona ao amin'ny wallet anao kambara izy dia mivarotra. Ny voalohany, ny wallet anao dia mangataka ahafahana hamindra ity koleksyon ity amin'ny market.",
     "notOpen": "Ny market dia tsy mbola misokatra.",
     "list": "Lisitra",

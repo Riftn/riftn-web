@@ -1133,7 +1133,20 @@ const MessageBubble = memo(function MessageBubble({
       <ChatHoldSheet
         open={holdOpen}
         onOpenChange={setHoldOpen}
-        anchor={holdOpen ? rowRef.current : null}
+        preview={{
+          sender: isOwnMessage ? _copy('copy.08b041935798', { defaultValue: 'You' }) : displayName,
+          text: privatePhoto || message.destruct || message.lock || message.undecryptable
+            ? _copy('copy.d357175cfe89', { defaultValue: 'Media' })
+            : message.msgType === 'voice' ? _copy('chatSearch.voice', { defaultValue: 'Voice message' })
+            : message.msgType === 'gif' ? 'GIF'
+            : isFileMedia ? primaryMedia?.name
+            : primaryMedia?.type === 'video' ? _copy('copy.d534be829e32', { defaultValue: 'Video' })
+            : message.msgType === 'media' ? _copy('chatSearch.photo', { defaultValue: 'Photo' })
+            : textContent,
+          image: !privatePhoto && !message.destruct && !message.lock && !message.undecryptable && !encMedia && !isLockedMedia
+            && primaryMedia?.type === 'image' && primaryMediaUrl && message.msgType === 'media' && primaryMedia.mimeType !== 'image/gif'
+            ? getMediaUrl(primaryMediaUrl) : undefined,
+         }}
         quickReactions={reactable ? QUICK_CHAT_REACTIONS.slice(0, 6) : null}
         mine={myReactions}
         onReact={toggleReact}

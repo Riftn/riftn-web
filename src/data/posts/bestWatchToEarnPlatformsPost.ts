@@ -11,6 +11,21 @@ export const bestWatchToEarnPlatformsPost: BlogPostType = {
 
 We have kept this fair. Where a competitor has a strong feature, we say so; where Riftn has a limitation, we say that too. The aim is a guide you can act on, not a leaderboard with our name rubber-stamped at the top.
 
+## Watch-to-earn for live broadcasters
+
+## How to enable watch-to-earn on a Riftn live stream
+
+1. Open Go live and turn on the bounty option under access settings if available.
+2. Set the reward per person and the number of viewers and commenters. A reward of 2 tokens for 40 viewers and 10 commenters requires 100 tokens.
+3. Confirm the budget. Check your in-app balance or review the wallet mint and network quote when required.
+4. Start the stream and check that the bounty is active before announcing it. If funding fails, the show can be live without rewards.
+
+## Compare live broadcaster costs and payout rules
+
+On Riftn a creator keeps up to 99% of tips at Megalodon and 90% at the standard tier before other costs. That split does not apply to viewing time. The example above budgets 100 tokens even if the host receives zero tips. Follow the [streaming setup guide](/guides/how-to-stream-on-riftn).
+
+For Theta, confirm the viewing programme is open. For DLive, check who controls the chest. For Rewarded.tv, verify whether the catalogue supports your own broadcast. A viewing reward is not a host revenue share. To compare latency, show a clock and record the delay on a second phone three times on the same connection. Use the median. No comparable delay or guaranteed payout is assumed here.
+
 For a live show, ask who can set a reward and who receives it. Run a small test before advertising a payout.
 
 | Service | What to check before a show | Budget question |
@@ -19,8 +34,6 @@ For a live show, ask who can set a reward and who receives it. Run a small test 
 | Theta | Confirm your chosen video service still supports viewing rewards | Are there current withdrawal limits? |
 | DLive | Check the channel reward chest and its distribution rules | Who can contribute and when can viewers claim? |
 | Rewarded.tv | Confirm current availability and support for your own live feed | Can you fund an event or only earn by watching a catalogue? |
-
-## Watch-to-earn for live broadcasters
 
 A broadcaster funding a bounty is setting a budget for viewers. A viewer tipping the broadcaster is supporting the show. Keep the two amounts separate when calculating the cost of an event.
 

@@ -17,7 +17,7 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
  * plainly what that does and does not prove. See ProvenancePanel below.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Area,
@@ -54,6 +54,7 @@ import { USER_STATS_ENDPOINT, useUserStats } from '@/hooks/use-user-stats';
 import { GrowthOverview } from '@/components/app/stats/GrowthOverview';
 import { useAgentStats } from '@/hooks/use-agent-stats';
 import { cn } from '@/lib/utils';
+import '@/styles/chat-tabs.css';
 import { PageBody, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
 
 import { formatCount as formatShortCount } from '@/lib/format-count';
@@ -481,6 +482,8 @@ const ACTIVE_LAYERS = [
 ] as const;
 
 function CommunitySection({ range, section }: { range: Range; section: string }) {
+  // Overview stacks every block under the milestones, so people just scroll.
+  const show = (id: string) => section === id || section === 'overview';
   const { t } = useTranslation();
   const { data: stats } = useUserStats();
   const { data: agentStats } = useAgentStats();
@@ -577,7 +580,7 @@ function CommunitySection({ range, section }: { range: Range; section: string })
 
   return (
     <>
-      {section === 'community' && <>
+      {show('community') && <>
       {/* One heading for the whole community half, then plain tile grids under
           it — the same shape the traffic half uses, rather than a card whose
           two halves were a big number and a cramped three-up cluster. */}
@@ -598,7 +601,6 @@ function CommunitySection({ range, section }: { range: Range; section: string })
               {formatCount(totals.total)}
             </div>
           </div>
-          <p className="text-xs text-zinc-400">{totals.registered.toLocaleString()} registered + {totals.legacy.toLocaleString()} legacy</p>
           {growth.monthly != null && (
             <div className="text-xs text-zinc-400 tabular-nums pb-1">
               {t('stats.community.growth', '+{{percent}}% this month', {
@@ -610,7 +612,7 @@ function CommunitySection({ range, section }: { range: Range; section: string })
       </div>
 
       </>}
-      {section === 'activity' && <>
+      {show('activity') && <>
       {/* Active gets its own heading and its own full-width row. It was
           previously wedged into the right half of the members card at a
           smaller type scale than any comparable figure on the page. */}
@@ -628,7 +630,7 @@ function CommunitySection({ range, section }: { range: Range; section: string })
       </div>
 
       </>}
-      {section === 'community' && <>
+      {show('community') && <>
       {/* New members by period — the same five figures the admin panel shows. */}
       <GroupHeading
         icon={UserPlus}
@@ -645,7 +647,7 @@ function CommunitySection({ range, section }: { range: Range; section: string })
       </div>
 
       </>}
-      {section === 'developers' && <>
+      {show('developers') && <>
       {/* Agents people have made at /app/agents that log in over MCP. Active
           means the agent called a tool in that window. */}
       {agentStats && (
@@ -684,7 +686,7 @@ function CommunitySection({ range, section }: { range: Range; section: string })
       )}
 
       </>}
-      {section === 'community' && <>
+      {show('community') && <>
       {/* The growth curve. Same currentColor treatment as the traffic chart, so
           every theme restyles it without a per-theme branch. */}
       <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 p-4">
@@ -749,7 +751,7 @@ function CommunitySection({ range, section }: { range: Range; section: string })
       </div>
 
       </>}
-      {section === 'activity' && <>
+      {show('activity') && <>
       {/* Active people: daily, weekly and monthly as three layers, the same
           chart admin shows. Days before live recording are recounted from the
           activity log by the API, never estimated. */}
@@ -862,6 +864,7 @@ export default function StatsPage() {
   const [range, setRange] = useState<Range>('all');
 
   const [section, setSection] = useState(readSection);
+  const navTopRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const sync = () => setSection(readSection());
     window.addEventListener('popstate', sync);
@@ -871,8 +874,10 @@ export default function StatsPage() {
   const { data, isLoading, isError } = useSiteStats();
   const stats: SiteStats | null = data && data.ok ? data : null;
   const unavailable = isUnavailable(data) ? data : null;
-  const edge = ['traffic', 'infrastructure', 'methodology'].includes(section);
-  const people = ['community', 'activity', 'developers'].includes(section);
+  const overview = section === 'overview';
+  const edge = overview || ['traffic', 'infrastructure', 'methodology'].includes(section);
+  const people = overview || ['community', 'activity', 'developers'].includes(section);
+  const show = (id: string) => section === id || overview;
 
   /**
    * Everything on the page below the header derives from the selected range,
@@ -961,30 +966,47 @@ export default function StatsPage() {
         icon="stats"
         title="RIFTN Insights"
         subtitle="Public Platform & Ecosystem Analytics"
-        tabs={['overview', 'developers', 'methodology'].includes(section) ? undefined : (
+        tabs={(
           <PageTabs
             value={range}
             onChange={setRange}
+            variant="underline"
+            pillUnderline
+            followSelection
             tabs={RANGES.map((r) => ({ id: r.key, label: t(`stats.range.${r.key}`, r.label) }))}
           />
         )}
       />
 
-      <PageBody>
-        <nav aria-label="Insights sections" className="sticky top-0 z-10 flex gap-1 overflow-x-auto bg-zinc-950 p-2">
+      {/* At least a screen tall, so a short tab never pulls the page up
+          under the reader when switching. */}
+      <PageBody className="min-h-[100svh]">
+        {/* Section row: plain labels, the open one lit by the thin glowing
+            underline (chat-tabs.css), same as profile and Messages tabs. */}
+        <div ref={navTopRef} aria-hidden className="h-0" />
+        <nav aria-label="Insights sections" data-chat-tabs data-stats-sections
+          className="scrollbar-hide sticky top-0 z-10 flex overflow-x-auto border-b border-[color-mix(in_srgb,currentColor_10%,transparent)] bg-zinc-950 px-1 pt-1">
           {sections.map(([id, title]) => (
-            <a key={id} href={'?section=' + id} aria-current={section === id ? 'page' : undefined}
-              className={cn('shrink-0 rounded-full px-4 py-3 text-sm', section === id ? 'bg-white text-black' : 'text-zinc-300 hover:bg-zinc-800')}
+            <a key={id} href={'?section=' + id} data-chat-tab aria-selected={section === id}
+              aria-current={section === id ? 'page' : undefined}
               onClick={event => {
                 if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                 event.preventDefault();
+                if (section === id) return;
                 window.history.pushState(window.history.state, '', event.currentTarget.href);
+                // Keep the row where it is: only the row scrolls sideways, and the
+                // page goes back to the top of the content if it was further down,
+                // so the new tab never opens mid-way or jumps the window.
+                const tab = event.currentTarget;
+                const row = tab.parentElement;
+                if (row) row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' });
+                const top = navTopRef.current ? navTopRef.current.getBoundingClientRect().top + window.scrollY : 0;
+                if (window.scrollY > top) window.scrollTo({ top, behavior: 'instant' as ScrollBehavior });
                 setSection(id);
-                event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center' });
               }}>{title}</a>
           ))}
         </nav>
-        {(people || section === 'overview') && !community.data && (
+        {people && !community.data && (
           community.isLoading ? <Skeleton className="h-64" /> :
             <button onClick={() => community.refetch()}>Community data unavailable · Retry</button>
         )}
@@ -1029,7 +1051,7 @@ export default function StatsPage() {
           </div>
         )}
 
-        {section === 'traffic' && stats && view && (
+        {show('traffic') && stats && view && (
           <>
             {/* Headline numbers */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
@@ -1146,10 +1168,10 @@ export default function StatsPage() {
 
         </>}
         {people && <CommunitySection range={range} section={section} />}
-        {section === 'finance' && <FinanceSection range={range} />}
+        {show('finance') && <FinanceSection range={range} />}
         {edge && stats && view && (
           <>
-            {section === 'traffic' && <>
+            {show('traffic') && <>
             {/* Where people are, and what they browse with */}
             <div data-kit-flat-skip className="grid grid-cols-1 lg:grid-cols-2 gap-0 sm:gap-3">
               <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 p-4">
@@ -1203,7 +1225,7 @@ export default function StatsPage() {
             </div>
 
             </>}
-            {section === 'infrastructure' && <>
+            {show('infrastructure') && <>
             {/* Edge health */}
             <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 p-4">
               <div className="flex items-center gap-2 mb-3">

@@ -1,9 +1,15 @@
+import './crypto-token-buy.css';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { TokenAmount } from '@/components/app/DhbAmount';
+import { DhbCoin } from '@/components/app/DhbAmount';
+import { useAuth } from '@/contexts/AuthContext';
+import { useBadgeScale } from '@/hooks/use-badge-scale';
+import { useSelfBadge } from '@/hooks/use-self-badge-balance';
+import { useBadgeTierLabel } from '@/i18n/badge-tier-label';
+import { badgeImage, badgeThresholds, getBadgeStanding } from '@/lib/staking-badges';
 import { NearIntentBuy } from '@/components/app/NearIntentBuy';
-import { useAppTokensConfig } from '@/hooks/use-app-tokens';
+import { useAppTokens, useAppTokensConfig } from '@/hooks/use-app-tokens';
 import { formatCount } from '@/lib/format-count';
 
 /**
@@ -34,32 +40,85 @@ export function CryptoTokenBuy({ onDelivered, active = true }: { onDelivered?: (
   const { t } = useTranslation();
   const [picked, setPicked] = useState<number>(CRYPTO_TOKEN_PACKS[1]);
 
+  const { data } = useAppTokens(active);
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-3 gap-2" role="group" aria-label={t('bankTopup.title')}>
-        {CRYPTO_TOKEN_PACKS.map((tokens, i) => (
-          <button
-            key={tokens}
-            type="button"
-            aria-pressed={picked === tokens}
-            onClick={() => setPicked(tokens)}
-            className={`relative min-h-[64px] rounded-xl border px-3 py-2.5 text-left transition-colors ${
-              picked === tokens ? 'border-white/60 bg-white/10' : 'border-white/10 bg-white/5 hover:bg-white/10'
-            }`}
-          >
-            <span className="block text-sm font-semibold text-white">
-              <TokenAmount amount={formatCount(tokens)} coinClassName="h-4 w-4" />
-            </span>
-            <span className="block text-xs text-zinc-400">{usd(tokens)}</span>
-            {i === CRYPTO_TOKEN_PACKS.length - 1 && (
-              <span className="sr-only">{t('bankTopup.bestValue')}</span>
-            )}
-          </button>
-        ))}
+    <NearIntentBuy tokensToReceive={picked} active={active} deliverAs="app_tokens" onDelivered={onDelivered}
+      renderPacks={locked => (
+        <div className="space-y-7 text-white" style={{ containerType: 'inline-size' }}>
+          {data && <BadgePreview owned={Number(data.balance) + Number(data.staked || 0)} pack={picked} />}
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-semibold">{t('tokenPacks.choose', { defaultValue: 'Choose a pack' })}</h2>
+              {data && <span className="flex items-center gap-1.5 text-sm text-zinc-400">
+                <DhbCoin />{t('tokenPacks.owned', { defaultValue: '{{amount}} owned', amount: Number(data.balance).toLocaleString() })}
+              </span>}
+            </div>
+            <div className="token-pack-options mt-3 grid grid-cols-3 gap-2" role="group" aria-label={t('bankTopup.title')}>
+              {CRYPTO_TOKEN_PACKS.map(tokens => (
+                <button key={tokens} type="button" disabled={locked} aria-pressed={picked === tokens}
+                  onClick={() => setPicked(tokens)}
+                  className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-[10px] border border-white/15 text-zinc-400 hover:text-white aria-pressed:border-[#f4d49c]/60 aria-pressed:text-white">
+                  <span className="font-semibold tabular-nums">{tokens.toLocaleString()}</span>
+                  <span className={picked === tokens ? 'text-sm text-[#f4d49c]' : 'text-sm'}>{usd(tokens)}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    />
+  );
+}
+
+function BadgePreview({ owned, pack }: { owned: number; pack: number }) {
+  const { t } = useTranslation();
+  const [expanded, setExpanded] = useState(false);
+  const { user } = useAuth();
+  const { lock } = useSelfBadge();
+  const label = useBadgeTierLabel();
+  const scale = useBadgeScale();
+  const ladder = badgeThresholds(scale);
+  const preview = getBadgeStanding(owned + pack, { scale, lock, username: user?.username });
+  const start = Math.max(0, Math.min(preview.index - 1, ladder.length - 4));
+  const visible = expanded ? ladder : ladder.slice(start, start + 4);
+  const next = preview.nextTier;
+  const fill = Math.max(0, Math.min(1, (preview.index - start + preview.progress) / 3));
+  return (
+    <section className="space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="font-semibold">{t('tokenPacks.progress', { defaultValue: 'Badge progress' })}</h2>
+        <button type="button" className="py-2 text-sm text-zinc-400" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+          {expanded ? t('tokenPacks.less', { defaultValue: 'Show less' }) : t('tokenPacks.all', { defaultValue: 'All {{count}} tiers ›', count: ladder.length })}
+        </button>
       </div>
-      <NearIntentBuy tokensToReceive={picked} active={active} deliverAs="app_tokens" onDelivered={onDelivered} />
-      <p className="text-xs text-zinc-500 text-center">{t('bankTopup.closedLoop')}</p>
-    </div>
+      <div className="flex items-center gap-3" aria-live="polite">
+        <img src={preview.imageUrl || badgeImage(ladder[0].name) || undefined} alt="" className={preview.tier ? 'size-14 object-contain' : 'size-14 object-contain opacity-40'} />
+        <div>
+          <div className="text-sm text-zinc-400">{t('tokenPacks.with', { defaultValue: 'With this pack' })}</div>
+          <strong className="text-xl">{preview.tier ? label(preview.tier) : t('tokenPacks.none', { defaultValue: 'No badge yet' })}</strong>
+        </div>
+      </div>
+      {!preview.tier && <div className="h-1 overflow-hidden rounded-full bg-white/20">
+        <div className="h-full bg-[#f4d49c]" style={{ width: `${preview.progress * 100}%` }} />
+      </div>}
+      <ol className="relative grid grid-cols-4 gap-y-4">
+        {!expanded && preview.tier && <li aria-hidden className="absolute inset-x-[12.5%] top-[45px] h-0.5 bg-white/20">
+          <div className="h-full bg-[#f4d49c]" style={{ width: `${fill * 100}%` }} />
+        </li>}
+        {visible.map((tier, i) => {
+          const reached = (expanded ? i : start + i) <= preview.index;
+          return <li key={tier.name} className="relative flex flex-col items-center gap-1 text-center text-xs">
+            <img src={badgeImage(tier.name) || undefined} alt="" className="size-9 object-contain" />
+            <span className={reached ? 'size-3 rounded-full border-2 border-black bg-[#f4d49c]' : 'size-3 rounded-full border-2 border-black bg-zinc-600'} />
+            <span className="text-balance">{label(tier.name)}</span>
+            <span className={reached ? 'mt-auto text-[#f4d49c]' : 'mt-auto text-zinc-400'} title={tier.min.toLocaleString()}>{formatCount(tier.min)}</span>
+          </li>;
+        })}
+      </ol>
+      <p className="text-center text-sm">{next
+        ? t('tokenPacks.remaining', { defaultValue: '{{amount}} more Tokens for {{tier}}', amount: Math.ceil(preview.remaining).toLocaleString(), tier: label(next) })
+        : t('tokenPacks.top', { defaultValue: 'Top tier reached' })}</p>
+    </section>
   );
 }
 

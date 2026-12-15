@@ -52,7 +52,7 @@ import { TranslatableText, SharedTranslationProvider, useSharedTranslationContro
 import { PostMetadata } from '@/components/app/cards/PostMetadata';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { featurePromptFields, FEATURE_PROMPT_MAX_LENGTH } from '@/lib/feature-prompt';
+import { promptSection, featurePromptFields, FEATURE_PROMPT_MAX_LENGTH } from '@/lib/feature-prompt';
 import { CardHeader } from '@/components/app/cards/CardHeader';
 import { ActionBar } from '@/components/app/cards/ActionBar';
 import { useAuth } from '@/contexts/AuthContext';
@@ -680,10 +680,9 @@ function FeatureCard({
             </div>
             {(isAuthor || canSetStatus) && (
               <div>
-                <label data-edit-private-switch className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-3 text-xs text-zinc-300">
-                  <Switch checked={editPrivate} disabled={editMutation.isPending} onCheckedChange={setEditPrivate}
+                <label data-edit-private-switch className="inline-flex h-10 cursor-pointer items-center gap-1.5 text-xs text-zinc-300">
+                  <Switch className="h-5 w-9 [&>span]:h-4 [&>span]:w-4 [&>span[data-state=checked]]:translate-x-4" checked={editPrivate} disabled={editMutation.isPending} onCheckedChange={setEditPrivate}
                     aria-label={t('features.private.switchLabel', 'Private: only you and the team see it')} />
-                  <PrivateIcon className="h-4 w-4" />
                   {t('features.private.switch', 'Private')}
                 </label>
                 {editPrivate && <p className="mt-2 text-[11px] text-zinc-400">{t('features.private.hint', 'Only you and the team will see it. Make it public on Build whenever you want.')}</p>}
@@ -974,10 +973,9 @@ function PromptComposer({ initialCategory, focusRequest, onPosted }: { initialCa
           <HoldToTalkButton disabled={submitMutation.isPending || description.length >= FEATURE_PROMPT_MAX_LENGTH}
             beforeStart={() => { if (isAuthenticated) return false; openLoginModal(); return true; }}
             onText={addSpoken} />
-          <label data-private-switch className="flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-3 text-xs text-zinc-300">
-            <Switch checked={isPrivate} disabled={submitMutation.isPending} onCheckedChange={setIsPrivate}
+          <label data-private-switch className="flex h-10 cursor-pointer items-center gap-1.5 text-xs text-zinc-300">
+            <Switch className="h-5 w-9 [&>span]:h-4 [&>span]:w-4 [&>span[data-state=checked]]:translate-x-4" checked={isPrivate} disabled={submitMutation.isPending} onCheckedChange={setIsPrivate}
               aria-label={t('features.private.switchLabel', 'Private: only you and the team see it')} />
-            <PrivateIcon className="h-4 w-4" />
             {t('features.private.switch', 'Private')}
           </label>
           <Button type="button" variant="glass" className="ml-auto" disabled={!description.trim() || submitMutation.isPending || expansion.busy} onClick={handleSubmit}>
@@ -1252,8 +1250,6 @@ function BuildBoard() {
     [focusedId],
   );
   const features = useMemo(() => withoutFocused(allFeatures), [allFeatures, withoutFocused]);
-  // Private requests sit in their own section on Requests, never in the lists
-  // (row-level security keeps them out of every public read).
   // Shipped and Shipping arrive as whole arrays rather than a paged query, so
   // the search box and category chips have to filter them here. Wiring the term
   // into those queries instead would buy nothing -- the rows are already in
@@ -1281,10 +1277,20 @@ function BuildBoard() {
       : rows,
     [sort],
   );
+  const privateByStatus = useMemo(() => {
+    const groups: Record<ReturnType<typeof promptSection>, FeatureRequest[]> = {
+      requests: [], shipping: [], shipped: [], declined: [],
+    };
+    for (const row of privateData ?? []) {
+      if (authorWallet && row.author_wallet_address.toLowerCase() !== authorWallet.toLowerCase()) continue;
+      groups[promptSection(row.status)].push(row);
+    }
+    return groups;
+  }, [privateData, authorWallet]);
+  const privateRows = privateByStatus[showNotFeasible ? 'declined' : activeTab];
   const privateRequests = useMemo(
-    () => sortRows(withoutFocused(privateData).filter(row =>
-      (!authorWallet || row.author_wallet_address.toLowerCase() === authorWallet.toLowerCase()) && matchesFilters(row))),
-    [privateData, withoutFocused, authorWallet, matchesFilters, sortRows],
+    () => sortRows(privateRows.filter(row => row.id !== focusedId && matchesFilters(row))),
+    [privateRows, focusedId, matchesFilters, sortRows],
   );
   const visibleInProgress = useMemo(
     () => sortRows(withoutFocused(inProgressFeatures).filter(matchesFilters)),
@@ -1302,7 +1308,7 @@ function BuildBoard() {
     () => sortRows(withoutFocused(notFeasibleFeatures).filter(matchesFilters)),
     [notFeasibleFeatures, withoutFocused, matchesFilters, sortRows],
   );
-  const notFeasibleCount = notFeasibleFeatures?.length ?? 0;
+  const notFeasibleCount = (notFeasibleFeatures?.length ?? 0) + privateByStatus.declined.length;
   const visibleShipped = useMemo(
     () => sortRows(withoutFocused(shippedFeatures).filter(matchesFilters)),
     [shippedFeatures, withoutFocused, matchesFilters, sortRows],
@@ -1317,7 +1323,7 @@ function BuildBoard() {
     : activeTab === 'shipped' ? renderedShipped
       : activeTab === 'shipping' ? visibleInProgress : features;
   const authorWallets = visibleRequests.map((feature) => feature.author_wallet_address);
-  if (activeTab === 'requests' && !showNotFeasible) authorWallets.push(...privateRequests.map(row => row.author_wallet_address));
+  authorWallets.push(...privateRequests.map(row => row.author_wallet_address));
   if (focusedId && focusedRequest) authorWallets.push(focusedRequest.author_wallet_address);
   const authorProfiles = useWalletProfiles(authorWallets);
   const showMoreShipped = useCallback(() => setShippedLimit((limit) => limit + SHIPPED_PAGE_SIZE), []);
@@ -1350,9 +1356,9 @@ function BuildBoard() {
   // the tab badge always matches the rows below it.
   const { data: counts } = useFeatureCounts(authorWallet);
 
-  const remainingCount = counts?.open ?? features.length;
-  const shippedCount = shippedFeatures?.length ?? 0;
-  const inProgressCount = inProgressFeatures?.length ?? 0;
+  const remainingCount = (counts?.open ?? features.length) + privateByStatus.requests.length;
+  const shippedCount = (shippedFeatures?.length ?? 0) + privateByStatus.shipped.length;
+  const inProgressCount = (inProgressFeatures?.length ?? 0) + privateByStatus.shipping.length;
 
 
   // Swallow the feature-request list at the sticky header bento's top edge under
@@ -1566,26 +1572,26 @@ function BuildBoard() {
         <PromptComposer initialCategory={initialCategory} focusRequest={composerFocus} onPosted={() => { setPerson(null); setCategory('all'); setSearchInput(''); setSort('newest'); }} />
         {!isFiltering && <TopBuildersCard compact />}
         {!isFiltering && <BuildActivity preview />}
-        {privateRequests.length > 0 && (
-          <section data-private-requests aria-label={t('features.private.sectionTitle', 'Private')} className="mb-3 space-y-3">
-            <h2 className="flex items-center gap-2 px-1 text-sm font-semibold text-white">
-              <PrivateIcon className="h-4 w-4" />
-              {t('features.private.sectionTitle', 'Private')}
-            </h2>
-            {privateRequests.map((feature) => (
-              <SharedTranslationProvider key={feature.id}>
-                <FeatureCard
-                  feature={feature}
-                  authorDisplayName={authorProfiles[feature.author_wallet_address]?.displayName}
-                  currentVote={userVotes?.[feature.id]}
-                  onVote={handleVote}
-                  voteDisabled={voteMutation.isPending}
-                />
-              </SharedTranslationProvider>
-            ))}
-          </section>
-        )}
       </div>
+      {privateRequests.length > 0 && (
+        <section data-private-requests aria-label={t('features.private.sectionTitle', 'Private')} className="mb-3 space-y-3">
+          <h2 className="flex items-center gap-2 px-1 text-sm font-semibold text-white">
+            <PrivateIcon className="h-4 w-4" />
+            {t('features.private.sectionTitle', 'Private')}
+          </h2>
+          {privateRequests.map((feature) => (
+            <SharedTranslationProvider key={feature.id}>
+              <FeatureCard
+                feature={feature}
+                authorDisplayName={authorProfiles[feature.author_wallet_address]?.displayName}
+                currentVote={userVotes?.[feature.id]}
+                onVote={handleVote}
+                voteDisabled={voteMutation.isPending}
+              />
+            </SharedTranslationProvider>
+          ))}
+        </section>
+      )}
       {/* Keep the linked request and its comment in the matching status section. */}
       {focusedRequest && showFocusedRequest && (
         <div className="mb-3">
@@ -1612,7 +1618,7 @@ function BuildBoard() {
             <FeatureSkeletons />
           ) : isErrorNotFeasible ? (
             <RequestLoadError retry={() => refetchNotFeasible()} />
-          ) : visibleNotFeasible.length > 0 || focusedId ? (
+          ) : visibleNotFeasible.length > 0 || privateRequests.length > 0 || focusedId ? (
             <div className="space-y-3">
               {visibleNotFeasible.map((feature) => (
                 <SharedTranslationProvider key={feature.id}>
@@ -1693,7 +1699,7 @@ function BuildBoard() {
             <FeatureSkeletons />
           ) : isErrorInProgress ? (
             <RequestLoadError retry={() => refetchInProgress()} />
-          ) : visibleInProgress.length > 0 || focusedId ? (
+          ) : visibleInProgress.length > 0 || privateRequests.length > 0 || focusedId ? (
             <div className="space-y-3">
               {visibleInProgress.map((feature) => (
                 <SharedTranslationProvider key={feature.id}>
@@ -1729,7 +1735,7 @@ function BuildBoard() {
             <FeatureSkeletons />
           ) : isShippedLoadError ? (
             <RequestLoadError retry={() => refetchShipped()} />
-          ) : visibleShipped.length > 0 || focusedId ? (
+          ) : visibleShipped.length > 0 || privateRequests.length > 0 || focusedId ? (
             <div className="space-y-3">
               {renderedShipped.map((feature) => (
                 <SharedTranslationProvider key={feature.id}>

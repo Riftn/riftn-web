@@ -2483,6 +2483,7 @@
     "blurMomentsDesc": "Les Moments des autres restent floutés sur l'accueil jusqu'à ce que tu les ouvres."
   },
   "common": {
+    "changesConfirmed": "Modifications confirmées",
     "showMore": "Afficher plus",
     "send": "Envoyer",
     "notNow": "Pas maintenant",
@@ -2647,6 +2648,7 @@
     "castFailed": "Impossible de joindre la TV. Vérifiez qu'elle est sur le même Wi-Fi et réessayez."
   },
   "filters": {
+    "forYou": "Pour vous",
     "sort": "Trier",
     "category": "Catégorie",
     "searchCategories": "Rechercher des catégories...",
@@ -3004,6 +3006,16 @@
     "loadingMore": "Chargement de l’activité en chaîne…"
   },
   "wallet": {
+    "peer": {
+      "address": "Votre adresse Riftn sur Base",
+      "balance": "Solde USDC sur Base",
+      "error": "Impossible d’ouvrir Peer. Réessayez.",
+      "guide": "Choisissez USDC sur Base. Vérifiez les frais, les blocages et le portefeuille destinataire avant de payer le vendeur. Peer peut nécessiter son application ou son extension de navigateur.",
+      "more": "Tous les moyens de paiement",
+      "refresh": "Actualiser le solde",
+      "title": "Acheter des USDC avec Peer",
+      "transfer": "Si Peer verse les fonds sur un autre portefeuille que vous contrôlez, envoyez les USDC depuis celui-ci à cette adresse sur Base. Vérifiez l’adresse complète avant l’envoi. Acheter des USDC ne vous donne pas de jetons Riftn."
+    },
     "title": "Portefeuille",
     "loginRequired": "Connectez-vous pour accéder à votre portefeuille.",
     "addressCopied": "Adresse copiée",
@@ -8666,6 +8678,7 @@
     "youGet": "Tu reçois",
     "holderGets": "Le détenteur reçoit",
     "offerNote": "Tes {{symbol}} restent dans ton portefeuille jusqu'à ce que le détenteur accepte. Annule quand tu veux.",
+    "dhbPausedNote": "Prix en ancien DHB, qui ne peut pas être envoyé pour le moment, donc personne ne peut l'acheter. Annule et remets-le en vente en {{coin}}.",
     "listNote": "Le NFT reste dans ton portefeuille jusqu'à sa vente. La première fois, ton portefeuille demande d'autoriser le marché à déplacer cette collection.",
     "notOpen": "Le marché n'est pas encore ouvert.",
     "list": "Mettre en vente",
@@ -23577,6 +23590,13 @@
     "title": "Notes"
   },
   "comparison": {
+    "sortBy": "Trier par",
+    "sortCategory": "Catégorie",
+    "sortAsc": "A–Z",
+    "sortDesc": "Z–A",
+    "sortMost": "Plus de plateformes",
+    "sortFewest": "Moins de plateformes",
+    "jumpCategory": "Aller à une catégorie",
     "liveChoiceBody": "Riftn héberge le direct et le chat. Le badge Live Now de Bluesky redirige vers Twitch ou Streamplace. Utilisez-le pour y retrouver votre public ou choisissez Riftn pour les questions en direct dans la même application.",
     "liveChoiceTitle": "Riftn ou Bluesky pour une communauté en direct ?",
     "f": {
@@ -26123,5 +26143,20 @@
       "registered": "Comptes actuels hors base historique",
       "activeMonthly": "30 derniers jours, aujourd'hui compris"
     }
+  },
+  "tokenPacks": {
+    "all": "Les {{count}} niveaux ›",
+    "choose": "Choisir un pack",
+    "less": "Voir moins",
+    "none": "Aucun badge",
+    "owned": "Solde de {{amount}}",
+    "payWith": "Payer avec",
+    "progress": "Progression des badges",
+    "refresh": "Actualiser le prix",
+    "remaining": "Encore {{amount}} jetons pour {{tier}}",
+    "title": "Acheter des jetons",
+    "top": "Niveau maximal atteint",
+    "total": "Total",
+    "with": "Avec ce pack"
   }
 }

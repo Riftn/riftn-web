@@ -2483,6 +2483,7 @@
     "blurMomentsDesc": "Momenten van anderen blijven vaag op Home tot je ze opent."
   },
   "common": {
+    "changesConfirmed": "Wijzigingen bevestigd",
     "showMore": "Meer tonen",
     "send": "Versturen",
     "notNow": "Niet nu",
@@ -2836,6 +2837,7 @@
     "castFailed": "Kan de tv niet bereiken. Controleer of hij op hetzelfde wifi-netwerk zit en probeer het opnieuw."
   },
   "filters": {
+    "forYou": "Voor jou",
     "sort": "Sorteren",
     "category": "Categorie",
     "searchCategories": "Categorieën zoeken...",
@@ -3193,6 +3195,16 @@
     "loadingMore": "Laden van ketenactiviteit…"
   },
   "wallet": {
+    "peer": {
+      "address": "Je Riftn-adres op Base",
+      "balance": "USDC-saldo op Base",
+      "error": "Kan Peer niet openen. Probeer het opnieuw.",
+      "guide": "Kies USDC op Base. Controleer de kosten, eventuele blokkeringen en de ontvangende wallet voordat je de verkoper betaalt. Mogelijk heb je de app of browserextensie van Peer nodig.",
+      "more": "Alle betaalmethoden",
+      "refresh": "Saldo vernieuwen",
+      "title": "USDC kopen met Peer",
+      "transfer": "Als Peer uitbetaalt naar een andere wallet die je beheert, stuur de USDC dan vanuit die wallet naar dit adres op Base. Controleer het volledige adres voor verzending. Met de aankoop van USDC koop je geen Riftn-tokens."
+    },
     "title": "Portemonnee",
     "loginRequired": "Log in om je portemonnee te openen.",
     "addressCopied": "Adres gekopieerd",
@@ -8851,6 +8863,7 @@
     "youGet": "Jij krijgt",
     "holderGets": "Eigenaar krijgt",
     "offerNote": "Je {{symbol}} blijft in je wallet tot de eigenaar accepteert. Annuleer wanneer je wilt.",
+    "dhbPausedNote": "Geprijsd in oude DHB, die nu niet verstuurd kan worden, dus niemand kan het kopen. Annuleer en zet het opnieuw te koop in {{coin}}.",
     "listNote": "De NFT blijft in je wallet tot hij verkocht is. De eerste keer vraagt je wallet of de markt deze collectie mag verplaatsen.",
     "notOpen": "De markt is nog niet open.",
     "list": "Te koop zetten",
@@ -23821,6 +23834,13 @@
     "title": "Notities"
   },
   "comparison": {
+    "sortBy": "Sorteren op",
+    "sortCategory": "Categorie",
+    "sortAsc": "A–Z",
+    "sortDesc": "Z–A",
+    "sortMost": "Meeste platforms",
+    "sortFewest": "Minste platforms",
+    "jumpCategory": "Ga naar categorie",
     "liveChoiceBody": "Riftn biedt beeld en chat samen. Live Now op Bluesky verwijst naar Twitch of Streamplace. Stuur volgers daarheen of kies Riftn voor vragen in dezelfde app.",
     "liveChoiceTitle": "Riftn of Bluesky voor een livecommunity?",
     "f": {
@@ -26367,5 +26387,20 @@
       "registered": "Huidige accounts zonder de oude basislijn",
       "activeMonthly": "Laatste 30 dagen inclusief vandaag"
     }
+  },
+  "tokenPacks": {
+    "all": "Alle {{count}} niveaus ›",
+    "choose": "Kies een pakket",
+    "less": "Toon minder",
+    "none": "Nog geen badge",
+    "owned": "Saldo {{amount}}",
+    "payWith": "Betalen met",
+    "progress": "Badgevoortgang",
+    "refresh": "Prijs vernieuwen",
+    "remaining": "Nog {{amount}} tokens voor {{tier}}",
+    "title": "Tokens kopen",
+    "top": "Hoogste niveau bereikt",
+    "total": "Totaal",
+    "with": "Met dit pakket"
   }
 }

@@ -40,6 +40,9 @@ function personName(p?: AppTokenPerson) {
 function EntryRow({ entry }: { entry: AppTokenEntry }) {
   const { t } = useTranslation();
   const who = personName(entry.counterparty);
+  const receipt = entry.receipt;
+  const url = receipt && /^0x[a-fA-F0-9]{40}$/.test(receipt.contract) && /^[1-9][0-9]{0,77}$/.test(receipt.id)
+    ? `https://bscscan.com/nft/${receipt.contract}/${receipt.id}` : null;
   const label = {
     opening: t('appTokens.kindOpening'),
     send: t('appTokens.kindSent', { name: who }),
@@ -60,6 +63,11 @@ function EntryRow({ entry }: { entry: AppTokenEntry }) {
         <p className="text-xs text-zinc-500 truncate">
           {new Date(entry.at).toLocaleString()}{entry.note ? ` · ${entry.note}` : ''}
         </p>
+        {url && (
+          <a className="text-sm text-white underline underline-offset-2" href={url} target="_blank" rel="noopener noreferrer">
+            {t("postInfo.viewOnExplorer", { explorer: "BscScan" })} ↗
+          </a>
+        )}
       </div>
       <span className={`shrink-0 text-sm font-medium ${positive ? 'text-emerald-400' : 'text-white'}`}>
         {positive ? '+' : '−'}{fmt(entry.amount.replace('-', ''))} <DhbCoin />

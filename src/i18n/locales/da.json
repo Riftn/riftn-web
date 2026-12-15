@@ -7174,6 +7174,7 @@
     "youGet": "Du får",
     "holderGets": "Holdere får",
     "offerNote": "Din {{symbol}} forbliver i din tegnebog, indtil holderen accepterer. Annullér når som helst.",
+    "dhbPausedNote": "Prissat i gammel DHB, som ikke kan sendes lige nu, så ingen kan købe den. Annuller og sæt den til salg igen i {{coin}}.",
     "listNote": "NFT'en forbliver i din tegnebog, indtil den sælges. Første gang spørger din tegnebog om at lade markedet flytte denne samling.",
     "notOpen": "Markedet er endnu ikke åbent.",
     "list": "List",

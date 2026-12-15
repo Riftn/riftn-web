@@ -2483,6 +2483,7 @@
     "blurMomentsDesc": "Los Momentos de otras personas se ven difuminados en Inicio hasta que los abras."
   },
   "common": {
+    "changesConfirmed": "Cambios confirmados",
     "showMore": "Mostrar más",
     "send": "Enviar",
     "notNow": "Ahora no",
@@ -2647,6 +2648,7 @@
     "castFailed": "No se pudo conectar con la TV. Comprueba que esté en la misma Wi-Fi e inténtalo de nuevo."
   },
   "filters": {
+    "forYou": "Para ti",
     "sort": "Ordenar",
     "category": "Categoría",
     "searchCategories": "Buscar categorías...",
@@ -3004,6 +3006,16 @@
     "loadingMore": "Cargando actividad en cadena…"
   },
   "wallet": {
+    "peer": {
+      "address": "Tu dirección de Riftn en Base",
+      "balance": "Saldo de USDC en Base",
+      "error": "No se pudo abrir Peer. Inténtalo de nuevo.",
+      "guide": "Elige USDC en Base. Comprueba las comisiones, las retenciones y la billetera de destino antes de pagar al vendedor. Peer puede requerir su aplicación o extensión del navegador.",
+      "more": "Todos los métodos de pago",
+      "refresh": "Actualizar saldo",
+      "title": "Comprar USDC con Peer",
+      "transfer": "Si Peer paga a otra billetera que controlas, envía los USDC desde ella a esta dirección en Base. Verifica la dirección completa antes de enviar. Comprar USDC no implica comprar tokens de Riftn."
+    },
     "title": "Billetera",
     "loginRequired": "Inicia sesión para acceder a tu billetera.",
     "addressCopied": "Dirección copiada",
@@ -8662,6 +8674,7 @@
     "youGet": "Recibes",
     "holderGets": "El dueño recibe",
     "offerNote": "Tus {{symbol}} se quedan en tu billetera hasta que el dueño acepte. Cancela cuando quieras.",
+    "dhbPausedNote": "Tiene precio en DHB antiguo, que ahora no se puede enviar, así que nadie puede comprarlo. Cancélalo y vuelve a publicarlo en {{coin}}.",
     "listNote": "El NFT se queda en tu billetera hasta que se venda. La primera vez, tu billetera pedirá permiso para que el mercado mueva esta colección.",
     "notOpen": "El mercado aún no está abierto.",
     "list": "Publicar",
@@ -23573,6 +23586,13 @@
     "title": "Notas"
   },
   "comparison": {
+    "sortBy": "Ordenar por",
+    "sortCategory": "Categoría",
+    "sortAsc": "A–Z",
+    "sortDesc": "Z–A",
+    "sortMost": "Más plataformas",
+    "sortFewest": "Menos plataformas",
+    "jumpCategory": "Ir a una categoría",
     "liveChoiceBody": "Riftn aloja vídeo y chat. Live Now de Bluesky lleva a Twitch o Streamplace. Úsalo para dirigir allí a tus seguidores o elige Riftn para preguntas en la misma aplicación.",
     "liveChoiceTitle": "¿Riftn o Bluesky para una comunidad en directo?",
     "f": {
@@ -26119,5 +26139,20 @@
       "registered": "Cuentas actuales sin la base heredada",
       "activeMonthly": "Últimos 30 días, hoy incluido"
     }
+  },
+  "tokenPacks": {
+    "all": "Ver los {{count}} niveles ›",
+    "choose": "Elige un paquete",
+    "less": "Ver menos",
+    "none": "Aún sin insignia",
+    "owned": "Tienes {{amount}}",
+    "payWith": "Pagar con",
+    "progress": "Progreso de insignias",
+    "refresh": "Actualizar precio",
+    "remaining": "Faltan {{amount}} tokens para {{tier}}",
+    "title": "Comprar tokens",
+    "top": "Nivel máximo alcanzado",
+    "total": "Total",
+    "with": "Con este paquete"
   }
 }

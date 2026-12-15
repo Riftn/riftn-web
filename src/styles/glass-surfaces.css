@@ -160,7 +160,7 @@ html[data-theme][data-theme]:is([data-theme='system'], [data-theme='immersive'],
   :is([data-feed-nav], [data-kit-island], [data-feed-new-posts-chip]):has(> [data-nav-glass-backdrop]):not(#_):not(#_) {
   position: relative;
   isolation: isolate;
-  background: transparent !important;
+  background: var(--feed-nav-fill, transparent) !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
   box-shadow: none !important;

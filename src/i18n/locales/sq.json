@@ -7160,6 +7160,7 @@
     "youGet": "Ti merr",
     "holderGets": "Mbajtësi merr",
     "offerNote": "{{symbol}} juaj qëndron në portofolin tuaj derisa mbajtësi të pranojë. Anuloni në çdo kohë.",
+    "dhbPausedNote": "Çmimi është në DHB të vjetër, që tani nuk mund të dërgohet, ndaj askush nuk mund ta blejë. Anuloje dhe listoje sërish në {{coin}}.",
     "listNote": "NFT qëndron në portofolin tuaj derisa të shitet. Herën e parë, portofoli juaj kërkon të lejojë tregun të lëvizë këtë koleksion.",
     "notOpen": "Tregu nuk është hapur ende.",
     "list": "Listoj",
