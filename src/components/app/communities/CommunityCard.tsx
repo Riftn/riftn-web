@@ -40,6 +40,7 @@ export function CommunityCard({ community, isMember, role, unreadCount, onClick 
 
   return (
     <button
+      data-community-card
       onClick={onClick}
       className="w-full flex items-center gap-3 p-3 pr-16 rounded-xl bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] transition-colors text-left relative overflow-hidden"
     >
@@ -60,7 +61,7 @@ export function CommunityCard({ community, isMember, role, unreadCount, onClick 
         <Clock className="w-3 h-3 text-zinc-400" />
         <span className="text-[10px] text-zinc-300 font-medium leading-none">{formatRelativeTime(community.created_at)}</span>
       </div>
-      <div className="relative w-12 h-12 rounded-xl bg-white/[0.08] flex items-center justify-center flex-shrink-0">
+      <div data-community-art className="relative w-12 h-12 rounded-xl bg-white/[0.08] flex items-center justify-center flex-shrink-0">
        <div className="w-full h-full rounded-xl overflow-hidden flex items-center justify-center">
         {community.avatar_url ? (
           <img src={storageImage(community.avatar_url, deviceWidth(48))} alt={community.name} className="w-full h-full object-cover rounded-lg" loading="lazy" decoding="async" />
