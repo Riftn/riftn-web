@@ -50,4 +50,15 @@ export const cryptoPurchaseApi: PurchaseApi = {
   },
 };
 
+/**
+ * The same rails, buying app Tokens: a settled payment is added to the
+ * buyer's Riftn Token balance instead of sending DHB on chain.
+ */
+export const tokenPurchaseApi: PurchaseApi = {
+  ...cryptoPurchaseApi,
+  quote: params => request('quote', { ...params, deliverAs: 'app_tokens' }),
+  create: params => request('intent', { ...params, deliverAs: 'app_tokens' }, true),
+  list: async () => (await request<{ intents: Purchase[] }>('intents', undefined, true)).intents.filter(row => row.deliverAs === 'app_tokens'),
+};
+
 export const buildDirectSolanaPayment = (id: string) => request<{ transaction: string }>('direct/transaction', { id }, true);

@@ -21,6 +21,7 @@ import {
 } from '@/lib/api/dehub/app-tokens';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { BankTopupDialog, useBankTopupPacks } from './BankTopup';
+import { CryptoTokenBuyDialog, useCryptoTopupEnabled } from './CryptoTokenBuy';
 
 /**
  * App tokens in the wallet: DHB held on Riftn, not on a chain. The row opens
@@ -75,6 +76,9 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
   const [open, setOpen] = useState(false);
   const [topupOpen, setTopupOpen] = useState(false);
   const canTopUp = useBankTopupPacks(open).data?.enabled === true;
+  const canBuyWithCrypto = useCryptoTopupEnabled();
+  const [cryptoOpen, setCryptoOpen] = useState(false);
+  const actionCount = 1 + (canTopUp ? 1 : 0) + (canBuyWithCrypto ? 1 : 0);
   // Not useAuth: the state gallery draws this without an AuthProvider.
   const walletAddress = useContext(AuthContext)?.walletAddress;
   const { data: credits } = useQuery({
@@ -127,7 +131,12 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
                 </p>
               </div>
             )}
-            <div className={canTopUp ? 'grid grid-cols-2 gap-2' : ''}>
+            <div className={actionCount === 3 ? 'grid grid-cols-3 gap-2' : actionCount === 2 ? 'grid grid-cols-2 gap-2' : ''}>
+              {canBuyWithCrypto && (
+                <Button variant="glass" className="w-full h-11 rounded-xl" onClick={() => { setOpen(false); setCryptoOpen(true); }}>
+                  {canTopUp ? t('nearBuy.title') : t('bankTopup.addTokens')}
+                </Button>
+              )}
               {canTopUp && (
                 <Button variant="glass" className="w-full h-11 rounded-xl" onClick={() => { setOpen(false); setTopupOpen(true); }}>
                   {t('bankTopup.addTokens')}
@@ -152,6 +161,7 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
         </DrawerContent>
       </Drawer>
       {canTopUp && <BankTopupDialog open={topupOpen} onOpenChange={setTopupOpen} />}
+      {canBuyWithCrypto && <CryptoTokenBuyDialog open={cryptoOpen} onOpenChange={setCryptoOpen} />}
     </>
   );
 }

@@ -50,6 +50,7 @@ import { NearIntentBuy } from '@/components/app/NearIntentBuy';
 import { isBuyRoute } from '@/lib/buy-route';
 import { DHB_SALES_PAUSED } from '@/lib/dhb-sales';
 import { TokenComingSoonPage } from '@/components/app/token-launch/TokenComingSoonPage';
+import { CryptoTokenBuy, useCryptoTopupState } from '@/components/app/wallet/CryptoTokenBuy';
 import { useGlobalDropZone } from '@/hooks/use-global-drop-zone';
 
 import { formatCount } from '@/lib/format-count';
@@ -78,8 +79,36 @@ const NOT_STARTED = ['', 'not_sent', 'pending', 'queued'];
  * comes back when DHB_SALES_PAUSED is switched off.
  */
 export default function BuyCoinsPage() {
-  if (DHB_SALES_PAUSED) return <TokenComingSoonPage path="/buy" />;
+  // The crypto page shows while the config loads; "coming soon" only once the
+  // server has said crypto buying is off.
+  const cryptoTopup = useCryptoTopupState(DHB_SALES_PAUSED);
+  if (DHB_SALES_PAUSED) return cryptoTopup === 'off' ? <TokenComingSoonPage path="/buy" /> : <BuyTokensWithCrypto />;
   return <BuyCoinsCheckout />;
+}
+
+/** Buy Riftn Tokens with any coin; they land in the Token balance. */
+function BuyTokensWithCrypto() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+  const url = 'https://riftn.com/buy';
+  return (
+    <div className="min-h-screen" data-buy-tokens-crypto-page>
+      <SEOHead
+        title={t('cryptoTopup.title')}
+        description={t('cryptoTopup.seoDescription')}
+        url={url}
+        jsonLd={{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Buy Tokens with crypto', url, description: t('cryptoTopup.seoDescription'), isPartOf: { '@type': 'WebSite', name: 'Riftn', url: 'https://riftn.com' } }}
+      />
+      <h1 className="sr-only">{t('cryptoTopup.title')}</h1>
+      <PageIsland back onBack={() => navigate(-1)} icon="buy" title={t('cryptoTopup.title')} />
+      <PageBody className="max-w-lg mx-auto">
+        {isAuthenticated
+          ? <CryptoTokenBuy />
+          : <AuthGate description={t('cryptoTopup.subtitle')} />}
+      </PageBody>
+    </div>
+  );
 }
 
 function BuyCoinsCheckout() {

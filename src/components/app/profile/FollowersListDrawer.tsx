@@ -1454,7 +1454,7 @@ export function FollowersListDrawer({
         <DrawerHeader className="px-4 pb-2">
           <DrawerTitle className="flex items-center gap-2 text-white">
             <Users className="h-5 w-5" />
-            {isOwn ? t('network.title', 'My Network') : t('network.titleOther', 'Network')}
+            {isOwn ? (listType === 'friends' ? t('network.friends', 'Friends') : t('network.title', 'My Network')) : t('network.titleOther', 'Network')}
           </DrawerTitle>
         </DrawerHeader>
         {content}
