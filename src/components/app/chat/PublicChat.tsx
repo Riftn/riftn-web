@@ -40,6 +40,7 @@ import { PUBLIC_CHAT_PAGE_SIZE } from '@/lib/api/dehub/livechat';
 import { Pin, X as XIcon } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { buildAvatarUrl } from '@/lib/media-url';
+import { sendPublicChatImage } from '@/lib/public-chat-attachment';
 import { validatePublicChatMedia } from '@/lib/public-chat-media';
 import { useAuth } from '@/contexts/AuthContext';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -709,8 +710,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
     const replyToId = replyTo?.id;
     try {
       if (args.type === 'media' && args.mediaFile) {
-        const { url: imageUrl } = await uploadChatImage(args.mediaFile);
-        await send(args.content || '', 'image', imageUrl, replyToId);
+        await sendPublicChatImage(args.mediaFile, args.content || '', replyToId, uploadChatImage, send);
       } else if (args.type === 'gif' && args.gifUrl) {
         // The picture goes in the attachment, never in the body. A GIF posted
         // with its URL as the message text reads as a picture here — every
@@ -875,7 +875,6 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
         onSeeMessages={handleSeeMessages}
         onCopyLink={canLinkMessage(message.id) ? handleCopyLink : undefined}
         onForward={isAuthenticated && /^[0-9a-f]{24}$/i.test(message.id) ? setForwardLine : undefined}
-        holdFrame
         replying={!!replyTo && replyTo.id === message.id}
         onTogglePin={isModerator ? handleTogglePin : undefined}
         isPinned={pinnedMessage?.id === message.id}
@@ -1287,7 +1286,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
         voiceMaxDuration={29}
           onSendMessage={handleSendMessage}
           canSend={canSendPublic}
-          allowDocuments={false}
+          allowTimer={false}
           replyTo={replyTo}
           onCancelReply={handleCancelReply}
           draftKey={selectedRoomId ? `room:${selectedRoomId}` : null}

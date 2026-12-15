@@ -7,6 +7,8 @@ import { useSurfaceVisible } from '@/hooks/use-route-visible';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CreditCard, Loader2, AlertCircle, Zap, CheckCircle2, XCircle, TrendingUp, Activity, Package } from "lucide-react";
+import ArrowLeft from '@/components/ui/cut-icons/back';
+import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import Wallet from "@/components/ui/cut-icons/wallet";
 import Check from "@/components/ui/cut-icons/check";
 
@@ -50,6 +52,7 @@ import { NearIntentBuy } from '@/components/app/NearIntentBuy';
 import { isBuyRoute } from '@/lib/buy-route';
 import { DHB_SALES_PAUSED } from '@/lib/dhb-sales';
 import { TokenComingSoonPage } from '@/components/app/token-launch/TokenComingSoonPage';
+import { CryptoTokenBuy, useCryptoTopupState } from '@/components/app/wallet/CryptoTokenBuy';
 import { useGlobalDropZone } from '@/hooks/use-global-drop-zone';
 
 import { formatCount } from '@/lib/format-count';
@@ -78,8 +81,41 @@ const NOT_STARTED = ['', 'not_sent', 'pending', 'queued'];
  * comes back when DHB_SALES_PAUSED is switched off.
  */
 export default function BuyCoinsPage() {
-  if (DHB_SALES_PAUSED) return <TokenComingSoonPage path="/buy" />;
+  // The crypto page shows while the config loads; "coming soon" only once the
+  // server has said crypto buying is off.
+  const cryptoTopup = useCryptoTopupState(DHB_SALES_PAUSED);
+  if (DHB_SALES_PAUSED) return cryptoTopup === 'off' ? <TokenComingSoonPage path="/buy" /> : <BuyTokensWithCrypto />;
   return <BuyCoinsCheckout />;
+}
+
+/** Buy Riftn Tokens with any coin; they land in the Token balance. */
+function BuyTokensWithCrypto() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+  const url = 'https://riftn.com/buy';
+  return (
+    <div className="min-h-screen" data-buy-tokens-crypto-page>
+      <SEOHead
+        title={t('cryptoTopup.title')}
+        description={t('cryptoTopup.seoDescription')}
+        url={url}
+        jsonLd={{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Buy Tokens with crypto', url, description: t('cryptoTopup.seoDescription'), isPartOf: { '@type': 'WebSite', name: 'Riftn', url: 'https://riftn.com' } }}
+      />
+      <PageBody className="mx-auto max-w-3xl px-3 sm:px-6">
+        <header className="mb-5 flex items-center gap-3 pb-3 text-white">
+          <button type="button" data-swipe-back className="-ml-2 grid size-10 place-items-center" aria-label={t('common.back', { defaultValue: 'Go back' })} onClick={() => navigate(-1)}>
+            <ArrowLeft className="size-5" />
+          </button>
+          <ThemedIcon icon="buy" alt="" className="size-8 object-contain" />
+          <h1 className="text-xl font-bold">{t('tokenPacks.title', { defaultValue: 'Buy Tokens' })}</h1>
+        </header>
+        {isAuthenticated
+          ? <CryptoTokenBuy />
+          : <AuthGate description={t('cryptoTopup.subtitle')} />}
+      </PageBody>
+    </div>
+  );
 }
 
 function BuyCoinsCheckout() {

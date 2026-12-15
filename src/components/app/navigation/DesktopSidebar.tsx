@@ -43,6 +43,7 @@ import { useSelfBadge } from '@/hooks/use-self-badge-balance';
 import { useCustomUnreadCount } from '@/hooks/use-custom-notifications';
 import { useDmUnreadCount as useTotalUnreadCount } from '@/lib/dm-unread-store';
 import { usePublicChatUnreadCount } from '@/hooks/use-public-chat-unread';
+import scrollerMark from '@/assets/dehub-mark-tight.png';
 import dehubLogoCompact from '@/assets/dehub-logo-compact.png';
 // Derived from public/brand/mark-black.png, which stays full-resolution because
 // the docs Brand Assets page serves it as a download. The rail renders the mark
@@ -638,10 +639,12 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
               className={cn(
                 "cursor-pointer flex items-center justify-center",
                 isCollapsed ? "overflow-hidden" : "overflow-visible",
-                isCollapsed ? "w-[24px] h-[24px]" : "w-[135px] h-[42px]"
+                theme === "scroller" ? "w-10 h-10" : isCollapsed ? "w-[24px] h-[24px]" : "w-[135px] h-[42px]"
               )}
             >
-              {!isCollapsed ? <RiftnWordmark light={isLightTheme} /> : isWarTheme ? (
+              {theme === 'scroller' ? (
+                <img src={scrollerMark} alt="Riftn" width={24} height={31} />
+              ) : !isCollapsed ? <RiftnWordmark light={isLightTheme} /> : isWarTheme ? (
                 <WarLogo src={dehubLogoCompact} alt="Riftn" className="h-[20px] w-[24px] object-contain" />
               ) : (
                 <img

@@ -41,6 +41,6 @@ describe('download page device detection', () => {
   it('links the exact file names the desktop build publishes', () => {
     const workflow = readFileSync('.github/workflows/desktop-app.yml', 'utf8');
     for (const name of Object.values(DESKTOP_FILES)) expect(workflow).toContain(`out/${name}`);
-    expect(desktopDownloadUrl('windows')).toBe('https://github.com/Riftn/riftn-web/releases/latest/download/Riftn-Setup-x64.exe');
+    expect(desktopDownloadUrl('windows')).toBe('https://git.riftn.com/RiftnApps/web/releases/download/desktop-v0.1.1/Riftn-Setup-x64.exe');
   });
 });
