@@ -91,6 +91,7 @@ export function collectPublicSources(root) {
   const homeBody = value('HOME_INTRO_HTML').match(/<!--hl-body-->([\s\S]*?)<!--\/hl-body-->/)[1];
   const en = readJson(path.join(root, 'src/i18n/locales/en.json'));
   const manifest = readJson(path.join(root, 'public/blog-manifest.json'));
+  const readingNotes = readJson(path.join(root, 'scripts/guide-reading-notes.json'));
   const sitemap = fs.readFileSync(path.join(root, 'public/sitemap-static.xml'), 'utf8');
   const routes = [...sitemap.matchAll(/<loc>https:\/\/riftn\.com([^<]*)<\/loc>/g)].map(match => match[1] || '/').filter(route => !route.includes('?'));
   const out = {};
@@ -106,6 +107,10 @@ export function collectPublicSources(root) {
           meta = { title: post.seoTitle || post.title, description: post.seoDescription || post.excerpt, heading: post.title };
           const content = readJson(path.join(root, `public/blog-content/${slug}.json`));
           body = content.html; md = content.md;
+          // Reading notes belong to the English edition. Translated editions
+          // have their own introductions. Keep the shared article intact.
+          const note = readingNotes[slug];
+          if (note && md.startsWith(note + '\n\n')) md = md.slice(note.length + 2);
         }
       }
     } else if (route.startsWith('/docs/') && route !== '/docs/blog') {
