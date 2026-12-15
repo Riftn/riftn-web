@@ -8,6 +8,10 @@
  * now would go out in the clear) with one place to unlock from.
  */
 import { useId, useState } from 'react';
+import {
+  AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction,
+} from '@/components/ui/alert-dialog';
 import type { DmMessage } from '@/lib/api/dehub';
 import { useTranslation as useI18n } from 'react-i18next';
 import { AppState } from '@/components/app/AppState';
@@ -63,43 +67,71 @@ export function DmLockedState({ status, needsWalletConnection, peerName, onUnloc
   );
 }
 
-/** One quiet line standing in for a run of lines encrypted for another device. */
-export function DmUndecryptableRun({ count }: { count: number }) {
-  const { t: tr } = useI18n();
+export function DmUndecryptableRun({ count, onDecrypt, busy = false }: {
+  count: number;
+  onDecrypt?: () => void;
+  busy?: boolean;
+}) {
+  const { t } = useI18n();
   return (
-    <span data-dm-undecryptable-run className="flex items-center gap-2 my-3 text-xs text-zinc-500">
-      <span className="flex-1 h-px bg-white/10" />
-      <Lock className="w-3 h-3 flex-shrink-0 text-current" />
-      <span>{tr('messages.undecryptableRun', { count, defaultValue: "{{count}} messages can't be opened on this device" })}</span>
-      <span className="flex-1 h-px bg-white/10" />
-    </span>
+    <button
+      type="button"
+      disabled={busy || !onDecrypt}
+      aria-busy={busy}
+      onClick={onDecrypt}
+      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 text-sm font-medium hover:bg-white/10 disabled:opacity-60"
+    >
+      <Lock aria-hidden="true" className="h-4 w-4" />
+      {count > 1 ? t('messages.decryptMessages') : t('messages.decryptMessage')}
+    </button>
   );
 }
 
 /** Select an individual locked message without passing its envelope to a renderer. */
-export function DmUndecryptableMessages({ messages, onDelete }: {
+export function DmUndecryptableMessages({ messages, onDelete, onDecrypt, busy, confirmSignature }: {
+  confirmSignature?: boolean;
+  onDecrypt: () => void;
+  busy: boolean;
   messages: DmMessage[];
   onDelete: (message: DmMessage) => void;
 }) {
   const { t, i18n } = useI18n();
   const [expanded, setExpanded] = useState(false);
   const descriptionId = useId();
+  const [confirming, setConfirming] = useState(false);
   const grouped = messages.length > 1;
   return (
     <div>
-      {grouped && (
-        <button type="button" className="flex w-full items-center gap-2 [&>span:first-child]:flex-1" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-          <DmUndecryptableRun count={messages.length} />
-          <span aria-hidden="true" className={`h-2 w-2 shrink-0 border-b border-r border-current ${expanded ? 'rotate-[225deg]' : 'rotate-45'}`} />
-        </button>
-      )}
+      <div className="my-2 flex items-center justify-center gap-2">
+        <DmUndecryptableRun count={messages.length} busy={busy}
+          onDecrypt={confirmSignature ? () => setConfirming(true) : onDecrypt} />
+        {confirmSignature && (
+          <AlertDialog open={confirming} onOpenChange={setConfirming}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>{grouped ? t('messages.decryptMessages') : t('messages.decryptMessage')}</AlertDialogTitle>
+                <AlertDialogDescription>{t('messages.confirmDecryption')}</AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+                <AlertDialogAction disabled={busy} onClick={() => onDecrypt()}>{t('common.confirm')}</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        )}
+        {grouped && (
+          <button type="button" className="flex min-h-11 items-center gap-2 px-3 text-sm" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+            {messages.length}
+            <span aria-hidden="true" className={`h-2 w-2 shrink-0 border-b border-r border-current ${expanded ? 'rotate-[225deg]' : 'rotate-45'}`} />
+          </button>
+        )}
+      </div>
       {(!grouped || expanded) && (
         <ul className="space-y-1">
           {messages.map(message => (
             <li key={message._id} className="flex items-center gap-3 py-2 text-xs text-zinc-400">
               <Lock aria-hidden="true" className="h-4 w-4 shrink-0" />
               <span className="min-w-0 flex-1">
-                <span className="block">{t('messages.cannotDecrypt')}</span>
                 <span id={`${descriptionId}-${message._id}`}>
                   {message.sender?.displayName || message.sender?.username}{' '}
                   <time dateTime={message.createdAt}>

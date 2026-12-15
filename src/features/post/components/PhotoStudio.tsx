@@ -284,7 +284,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', onClose, o
       return { ...e, crop: { ...e.crop, quarter, rect: fitRect(r, tz) } };
     });
 
-  const startCropDrag = (kind: 'move' | 'tl' | 'tr' | 'bl' | 'br') => (ev: React.PointerEvent) => {
+  const startCropDrag = (kind: 'move' | 'tl' | 'tr' | 'bl' | 'br' | 't' | 'b' | 'l' | 'r') => (ev: React.PointerEvent) => {
     if (!box) return;
     ev.preventDefault();
     ev.stopPropagation();
@@ -301,6 +301,33 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', onClose, o
       if (kind === 'move') {
         next.x = clamp(r0.x + dx, 0, 1 - r0.w);
         next.y = clamp(r0.y + dy, 0, 1 - r0.h);
+      } else if (kind === 't' || kind === 'b') {
+        // One edge: the height changes; a fixed ratio carries the width along.
+        const fy = kind === 't' ? r0.y + r0.h : r0.y;
+        let h = clamp(kind === 't' ? r0.h - dy : r0.h + dy, MIN_CROP, kind === 't' ? fy : 1 - fy);
+        let w = r0.w;
+        if (ratio) {
+          w = (h * tz.h * ratio) / tz.w;
+          if (w > 1 - r0.x) {
+            w = 1 - r0.x;
+            h = (w * tz.w) / ratio / tz.h;
+          }
+          if (w < MIN_CROP || h < MIN_CROP) return;
+        }
+        next = { x: r0.x, y: kind === 't' ? fy - h : fy, w, h };
+      } else if (kind === 'l' || kind === 'r') {
+        const fx = kind === 'l' ? r0.x + r0.w : r0.x;
+        let w = clamp(kind === 'l' ? r0.w - dx : r0.w + dx, MIN_CROP, kind === 'l' ? fx : 1 - fx);
+        let h = r0.h;
+        if (ratio) {
+          h = (w * tz.w) / ratio / tz.h;
+          if (h > 1 - r0.y) {
+            h = 1 - r0.y;
+            w = (h * tz.h * ratio) / tz.w;
+          }
+          if (w < MIN_CROP || h < MIN_CROP) return;
+        }
+        next = { x: kind === 'l' ? fx - w : fx, y: r0.y, w, h };
       } else {
         const left = kind === 'tl' || kind === 'bl';
         const top = kind === 'tl' || kind === 'tr';
@@ -593,6 +620,27 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', onClose, o
                   <div className="pointer-events-none absolute inset-y-0 left-2/3 w-px bg-white/35" />
                   <div className="pointer-events-none absolute inset-x-0 top-1/3 h-px bg-white/35" />
                   <div className="pointer-events-none absolute inset-x-0 top-2/3 h-px bg-white/35" />
+                  {(['t', 'b', 'l', 'r'] as const).map((edge) => (
+                    <div
+                      key={edge}
+                      onPointerDown={startCropDrag(edge)}
+                      className={cn(
+                        'absolute',
+                        (edge === 't' || edge === 'b') && 'left-1/2 h-6 w-12 -translate-x-1/2 cursor-ns-resize',
+                        (edge === 'l' || edge === 'r') && 'top-1/2 h-12 w-6 -translate-y-1/2 cursor-ew-resize',
+                        edge === 't' && '-top-3',
+                        edge === 'b' && '-bottom-3',
+                        edge === 'l' && '-left-3',
+                        edge === 'r' && '-right-3',
+                      )}
+                      style={{ touchAction: 'none' }}
+                    >
+                      <div className={cn(
+                        'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white',
+                        edge === 't' || edge === 'b' ? 'h-1 w-6' : 'h-6 w-1',
+                      )} />
+                    </div>
+                  ))}
                   {(['tl', 'tr', 'bl', 'br'] as const).map((c) => (
                     <div
                       key={c}

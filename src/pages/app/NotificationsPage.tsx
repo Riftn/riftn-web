@@ -1,3 +1,4 @@
+import './notification-tabs.css';
 import { ReplyThreadSettings } from '@/components/app/notifications/ReplyThreadSettings';
 import { NotificationMuteMenu } from '@/components/app/notifications/NotificationMuteMenu';
 import { publicChatMentionPath } from '@/lib/chat-message-link-core';
@@ -11,7 +12,7 @@ import { memo, useContext, useState, useEffect, useLayoutEffect, useRef, useCall
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { toast } from 'sonner';
 import { isDhb } from '@/components/app/DhbAmount';
-import { IslandAction, PageBody, PageIsland, PageTabs, usePhonePill } from '@/components/app/page-kit/PageKit';
+import { IslandAction, PageBody, PageIsland, PageTabs, PILL_ACTION_CLASS, usePhonePill } from '@/components/app/page-kit/PageKit';
 import { NotificationSearchLine, notificationMatches, type MeltFrom } from '@/components/app/notifications/NotificationSearchLine';
 import SearchIcon from '@/components/ui/cut-icons/search';
 import { useDrawerPullClose } from '@/hooks/use-drawer-pull-close';
@@ -2730,7 +2731,7 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
   const settingsTrigger = (
     <button
       type="button"
-      data-kit-square
+      data-kit-square={phonePill || undefined}
       data-notification-settings
       className="text-white"
       aria-label={t('notifications.settings')}
@@ -2982,7 +2983,7 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
       {!inDrawer && <SEOHead title={_copy("copy.c598c6a2fa2a", { defaultValue: "Notifications - Stay Updated" })} description={_copy("copy.3ac4d647017f", { defaultValue: "Stay on top of likes, comments, follows, tips, mentions and more on Riftn. Never miss an interaction from your community." })} url="https://riftn.com/app/notifications" />}
       <h1 className="sr-only">{_copy("copy.231ec14284fc", { defaultValue: "Riftn Notifications - Decentralised Social Media, Censorship Resistant & Freedom of Speech" })}</h1>
       {/* Header */}
-      <div ref={islandHostRef} className="contents" data-drawer-grab={inDrawer ? '' : undefined}>
+      <div ref={islandHostRef} data-notification-header className="contents" data-drawer-grab={inDrawer ? '' : undefined}>
         <PageIsland
           className={inDrawer ? 'top-0 lg:top-0 pt-2' : undefined}
           icon="notifications"
@@ -3019,19 +3020,21 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
             </div>
           ) : (
             <PageTabs
-              pillUnderline={phonePill}
+              variant="glass"
+              className="notification-tabs"
+              followSelection
               beforeTabs={
-                <div className="flex shrink-0 items-center gap-1.5">
+                <div className="notification-actions flex shrink-0 items-center gap-1.5">
                   {settingsControl}
                   {!phonePill && (
-                    <Button type="button" variant="ghost" ref={selectButton} className="min-h-11 px-2"
+                    <button type="button" ref={selectButton} className="px-2 text-sm font-medium"
                       disabled={!selectableIds.length}
                       onClick={(event) => {
                         restoreSelectionFocus.current = event.detail === 0;
                         setSelection(new Set());
                       }}>
                       {t('notifications.select', { defaultValue: 'Select' })}
-                    </Button>
+                    </button>
                   )}
                   {phonePill && (
                     <IslandAction
@@ -3044,8 +3047,12 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
                       <span data-notif-search-open className="flex"><SearchIcon className="size-5 text-white" /></span>
                     </IslandAction>
                   )}
-                  <IslandAction
-                    label={t('notifications.markAllRead')}
+                  <button
+                    type="button"
+                    title={t('notifications.markAllRead')}
+                    className={phonePill ? PILL_ACTION_CLASS : undefined}
+                    data-kit-pill-action={phonePill || undefined}
+                    aria-label={t('notifications.markAllRead')}
                     onClick={handleMarkAllAsRead}
                     disabled={totalUnread === 0 || markAllAsRead.isPending}
                   >
@@ -3054,7 +3061,7 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
                     ) : (
                       <Check className="size-5 text-white" />
                     )}
-                  </IslandAction>
+                  </button>
                 </div>
               }
               value={activeTab}
@@ -3064,7 +3071,9 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
                 const count = getTabCount(tab.value);
                 return {
                   id: tab.value,
-                  label: <span className="sr-only">{translateFilterLabel(tab.value)}</span>,
+                  label: <span className={tabKey === activeTab ? 'notification-tab-label' : 'sr-only'}>
+                    {tabKey === 'all' ? t('notifications.all') : translateFilterLabel(tab.value)}
+                  </span>,
                   icon: <tab.icon className={tab.value === 'reposts' ? 'size-[22px]' : 'size-5'} aria-hidden="true" />,
                   pillIconSize: tab.value === 'reposts' ? 22 : 20,
                   count: count > 0 ? count : undefined,

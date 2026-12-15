@@ -213,6 +213,16 @@ const MentionRow = memo(function MentionRow({ user, index, selected, showHeading
                 aria-label={kind === 'user'
                   ? _copy("copy.6aad3f5a25b5", { defaultValue: "Mention @{{value1}}", value1: user.username })
                   : _copy('mentionLinks.linkTo', { defaultValue: 'Link {{name}}', name: user.displayName || user.username })}
+                // Mouse and trackpad: commit on pointer-down, before the sheet's
+                // own drag handler captures the pointer. On desktop that capture
+                // could swallow the mousedown and leave the row unclickable.
+                // Cancelling it here also stops the duplicate mousedown.
+                onPointerDown={(e) => {
+                  if (e.pointerType === 'touch') return;
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onPick(user);
+                }}
                 onMouseDown={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
@@ -452,7 +462,13 @@ export function UserMentionDropdown({
     return () => { delete (window as any).__mentionResults; };
   }, [users]);
 
+  // Pointer-down and mouse-down can both report one press of the same row: take the first.
+  const lastPickRef = useRef<{ id: string; at: number } | null>(null);
   const handleSelect = useCallback((user: MentionUser) => {
+    const now = Date.now();
+    const last = lastPickRef.current;
+    if (last && last.id === user.id && now - last.at < 400) return;
+    lastPickRef.current = { id: user.id, at: now };
     rememberMentionPick(user);
     onSelect(user);
   }, [onSelect]);
@@ -513,7 +529,7 @@ export function UserMentionDropdown({
                 } else if (e.key === 'ArrowUp') {
                   e.preventDefault();
                   onSelectedIndexChange(Math.max(selectedIndex - 1, 0));
-                } else if (e.key === 'Enter' && users[selectedIndex]) {
+                } else if ((e.key === 'Enter' || e.key === 'Tab') && users[selectedIndex]) {
                   e.preventDefault();
                   handleSelect(users[selectedIndex]);
                 } else if (e.key === 'Escape') {

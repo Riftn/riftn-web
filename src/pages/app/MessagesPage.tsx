@@ -185,7 +185,7 @@ export function ConversationItem({
     (otherUser?.address ? `${otherUser.address.slice(0, 6)}...${otherUser.address.slice(-4)}` : 'User');
   const lastMessage = conversation.lastMessage;
   const lastMessagePreview = lastMessage?.undecryptable
-    ? `🔒 ${t('messages.cannotDecrypt')}`
+    ? `🔒 ${t('messages.encryptedPreview')}`
     : localizeDmCallPreview(lastMessage, t)
       || (lastMessage?.content && stripBold(previewLinks(lastMessage.content)))
       || _copy("copy.f42e0f66017d", { defaultValue: "No messages yet" });
