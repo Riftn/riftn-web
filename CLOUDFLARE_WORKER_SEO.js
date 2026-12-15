@@ -843,10 +843,15 @@ async function getBlogContent(request, env, slug) {
 }
 
 function relatedPostsHtml(manifest, currentSlug, limit = 4) {
-  const others = [...manifest.values()]
-    .filter((p) => p.slug !== currentSlug)
-    .sort((a, b) => new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0))
-    .slice(0, limit);
+  const posts = [...manifest.values()].sort((a, b) =>
+    Date.parse(b.publishedAt || '1970') - Date.parse(a.publishedAt || '1970') || a.slug.localeCompare(b.slug));
+  const at = posts.findIndex(p => p.slug === currentSlug);
+  const tags = new Set(posts[at]?.tags || []);
+  // Retain a route through the archive even for articles without tags.
+  const neighbours = at < 0 ? [] : [posts[at - 1], posts[at + 1]];
+  const tagged = posts.filter(p => p.tags?.some(tag => tags.has(tag)));
+  const others = [...new Set([...neighbours, ...tagged, ...posts])]
+    .filter(p => p && p.slug !== currentSlug).slice(0, limit);
   if (!others.length) return '';
   const items = others.map((p) =>
     `<li><a href="${APP_URL}/guides/${encodeURIComponent(p.slug)}">${escHtml(p.title)}</a></li>`).join('');
@@ -3538,6 +3543,12 @@ function enrichVideoPost(html, record, pageUrl) {
   if (!media) return html;
   const poster = (html.match(/<meta property="og:image" content="([^"]*)">/) || [])[1] || '';
   const type = /\.webm(?:$|\?)/i.test(media) ? 'video/webm' : 'video/mp4';
+  // Legacy video documents can lack a heading. Give the player an anchor
+  // before the later metadata pass, which otherwise inserts the heading too late.
+  if (!/<h1\b/i.test(html)) {
+    const title = html.match(/<title>([^<]+)<\/title>/i)?.[1];
+    if (title) html = html.replace(/<main\b[^>]*>/i, tag => tag + '<h1>' + escHtml(decodeFnText(title)) + '</h1>');
+  }
   const out = html.replace(/(<meta property="og:video(?::secure_url|:url)?" content=")[^"]*"/gi,
     (_, prefix) => prefix + escFnAttr(media) + '"').replace(/<\/h1>([\s\S]*)/i, (_, content) => {
     const thumbnail = content.match(/<img\b[^>]*>/i)?.[0] || '';
@@ -3563,7 +3574,9 @@ function enrichVideoPost(html, record, pageUrl) {
     if (!video.description && video.name) video.description = video.name;
     // Search Console: "Missing field url (in author)" on every video.
     const authored = nodes.find((n) => n && n !== video && n.author && n.author.url);
-    const authorUrl = authored && authored.author.url;
+    const handle = String(record?.mintername || record?.username || '').trim().replace(/^@+/, '');
+    const authorUrl = authored?.author.url || (handle && couldBeProfileSegment(handle.toLowerCase(), SYSTEM_ROUTES)
+      ? APP_URL + '/' + encodeURIComponent(handle) : '');
     if (authorUrl && video.author && typeof video.author === 'object' && !video.author.url) video.author.url = authorUrl;
     const duration = isoDuration(record && record.videoDuration);
     if (duration) video.duration = duration;
@@ -7451,7 +7464,7 @@ export function legacyStreamRedirect(request) {
 }
 
 const INITIAL_PUBLIC_ROUTES = new Set([
-  '/buy', '/compare', '/creators', '/dehub-app', '/docs', '/explore', '/pricing', '/shorts', '/stream', '/videos',
+  '/buy', '/compare', '/creators', '/dehub-app', '/docs', '/explore', '/pricing', '/shorts', '/stream', '/tv', '/videos',
 ]);
 
 const PAGE_META_TAGS = /<title>[^<]*<\/title>|<meta\b[^>]*(?:name|property)="(?:description|robots|og:[^"]+|twitter:[^"]+)"[^>]*>|<link\b[^>]*(?:rel="canonical"|hreflang="[^"]+")[^>]*>/gi;
@@ -7472,7 +7485,12 @@ async function withInitialPublicContent(shell, page, pageStatus, showThread = fa
   const hint = pageStatus === 200 && showThread && resolvedPost &&
     /^[a-z0-9-]{1,121}$/.test(resolvedPost.slug) && /^[1-9]\d{0,14}$/.test(resolvedPost.id)
     ? '<meta name="riftn-post" content="' + resolvedPost.slug + ':' + resolvedPost.id + '">' : '';
-  const meta = hint + metadata + (graph.length
+  // Start the same fetch as BlogPost during HTML parsing, before the app boots.
+  const article = graph.find(node => node?.['@type'] === 'BlogPosting');
+  const slug = !/<html\b[^>]*lang="(?!en")/i.test(page) &&
+    article?.['@id']?.match(/^https:\/\/riftn\.com\/guides\/([a-z0-9-]+)#article$/)?.[1];
+  const preload = slug ? '<link rel="preload" as="fetch" crossorigin href="/blog-content/' + slug + '.json">' : '';
+  const meta = hint + preload + metadata + (graph.length
     ? '<script id="seo-jsonld" type="application/ld+json">' +
       jsonLdScript({ '@context': 'https://schema.org', '@graph': graph }) + '</script>'
     : '');
@@ -7551,7 +7569,7 @@ async function handleRequest(request, env, ctx) {
   // Link readers commonly send */* or omit Accept. Keep explicit API requests
   // and the separate post visibility path out of this document fallback.
   const accept = request.headers.get('Accept')?.trim();
-  const publicReadingPage = isDocsDocument || ['/pricing', '/stream', '/compare'].includes(initialPath);
+  const publicReadingPage = isDocsDocument || ['/pricing', '/stream', '/compare', '/tv'].includes(initialPath);
   const browserPublicDocument = request.method === 'GET' &&
     (accept?.includes('text/html') || (publicReadingPage && (!accept || accept === '*/*'))) &&
     !isCrawlerUa(request.headers.get('User-Agent') || '') && url.searchParams.get(APP_ESCAPE_PARAM) !== '1' &&
@@ -7595,6 +7613,15 @@ async function handleRequest(request, env, ctx) {
     const arcadeDiscussion = '/build?feature=953dd3bf-a34c-4ad6-b466-fd0c30ac7b12';
     const tr = requestedLocale(url) === 'tr';
     let related;
+    if (route === '/tv') {
+      const path = '/guides/how-to-watch-free-live-tv-online-2026';
+      const lang = requestedLocale(url) || 'en';
+      const catalog = await seoI18nTable(env, request.url);
+      const label = catalog[path]?.[lang]?.h1;
+      if (label || lang === 'en') {
+        related = [localizedUrl(path, lang).slice(APP_URL.length), label || 'How to watch free live TV online'];
+      }
+    }
     if ([guide, '/app/communities/dehub'].includes(route)) related = [proposal, 'Why did the community vote to rename DeHub?'];
     if (route === proposal) related = [guide, 'What changed when DeHub became Riftn?'];
     if (route === '/arcade/gods-eye') related = ['/build?feature=4c8cc200-e8a9-4b4e-a7e8-a7cadb4309f7', tr ? 'C\u00fczdan bakiyemi nas\u0131l gizlerim?' : 'How can I hide my wallet balance?'];
@@ -8964,7 +8991,7 @@ async function handleRequest(request, env, ctx) {
     // The TV page's bot HTML described the guide without naming one channel,
     // which reads as a thin page for "free live tv" searches. The list is the
     // same active channels the browser loads, grouped the way the filter is.
-    if (sectionKey === 'tv') {
+    if (sectionKey === 'tv' && !browserPublicDocument) {
       html = injectBeforeCta(html, tvGuideHtml(await supabaseRows(
         'tv_channels_verified?is_active=eq.true&select=name,country&order=name&limit=3000',
       )));

@@ -7,6 +7,8 @@ import { openNotificationsDrawer, warmNotificationsDrawer } from '../Notificatio
 import { useLocation, useNavigate } from 'react-router-dom';
 import { isHomePath } from '@/lib/home-path';
 import { isHomeFeedRoute } from '@/lib/home-routes';
+import Search from "@/components/ui/cut-icons/search";
+import compactMark from '@/assets/dehub-mark-tight.png';
 import Menu from "@/components/ui/cut-icons/menu";
 import { NotificationBell } from './NotificationBell';
 
@@ -42,7 +44,7 @@ const HeaderLogo = memo(function HeaderLogo({ onClick, onPointerDown, isAuthenti
   isAuthenticated: boolean;
 }) {
   const { t: _copy } = _useCopy();
-  const { theme } = useAppTheme();
+  const { theme, themeChoice } = useAppTheme();
   return (
     <button data-entry-logo onClick={onClick} onPointerDown={onPointerDown} className="flex h-11 min-w-11 shrink-0 items-center justify-center cursor-pointer" aria-label={isAuthenticated ? _copy("copy.8ee0cba52fcd", { defaultValue: "dehub home" }) : _copy("copy.c189840cf7e2", { defaultValue: "Log in" })}>
       <FeedRefreshLogo>
@@ -52,9 +54,9 @@ const HeaderLogo = memo(function HeaderLogo({ onClick, onPointerDown, isAuthenti
         <WarLogo src={dehubMark} alt="Riftn" className="h-[36px] w-[42px]" />
       ) : (
         <img
-          src={dehubMark}
+          src={themeChoice === 'colourful' ? compactMark : dehubMark}
           alt="Riftn"
-          className="block h-[36px] w-[42px] object-contain"
+          className={themeChoice === 'colourful' ? 'block h-7 w-6 object-contain' : 'block h-[36px] w-[42px] object-contain'}
           loading="eager"
           decoding="async"
           fetchPriority="high"
@@ -91,7 +93,8 @@ export function MobileHeader({ isOpen, onOpenChange, children }: MobileHeaderPro
   const anyOverlayOpen = useAnyOverlayOpen();
   // Same hide-on-scroll-down / show-on-scroll-up behaviour as the mobile nav bars.
   const navVisible = useScrollDirection();
-  const { theme } = useAppTheme();
+  const { theme, themeChoice } = useAppTheme();
+  const colourful = themeChoice === 'colourful';
   // Immersive theme: no bar at all. The island capsule (FeedIslandCapsule) is the
   // home feed's only top chrome; the header stays mounted, hidden, for its menu
   // drawer.
@@ -203,7 +206,7 @@ export function MobileHeader({ isOpen, onOpenChange, children }: MobileHeaderPro
           When opened as an overlay from the feed, the feed's tab bar already hosts a back button,
           so we keep the normal menu/avatar here to preserve the "you never left the feed" feel. */}
       <div className="flex items-center">
-        {isAuthenticated ? (
+        {isAuthenticated || colourful ? (
           <Drawer open={isOpen} onOpenChange={onOpenChange} repositionInputs={false}>
 
             <DrawerTrigger asChild>
@@ -212,7 +215,7 @@ export function MobileHeader({ isOpen, onOpenChange, children }: MobileHeaderPro
                 className="flex h-11 w-11 shrink-0 items-center justify-start rounded-lg hover:opacity-80 transition-opacity"
                 aria-label={_copy("copy.c02651240c87", { defaultValue: "Toggle menu" })}
               >
-                {menuFace}
+                {colourful ? menuIcon : menuFace}
               </button>
             </DrawerTrigger>
             {/* 85dvh, not 85vh: `vh` is the LARGE viewport, measured as if the
@@ -245,7 +248,16 @@ export function MobileHeader({ isOpen, onOpenChange, children }: MobileHeaderPro
       {/* Notifications — right slot, only visible when logged in.
           When the post overlay is opened from the feed, keep the RIFTN header exactly as it was. */}
       <div className="flex items-center">
-        {isAuthenticated && (
+        {colourful ? (
+          <button
+            type="button"
+            className="flex h-11 w-11 items-center justify-end text-white active:opacity-70"
+            aria-label={t('common.search')}
+            onClick={() => navigate('/app/explore')}
+          >
+            <Search className="size-6" aria-hidden="true" />
+          </button>
+        ) : isAuthenticated && (
           <button
             onClick={() => openNotificationsDrawer()}
             onPointerDown={warmNotificationsDrawer}
@@ -261,7 +273,7 @@ export function MobileHeader({ isOpen, onOpenChange, children }: MobileHeaderPro
             </span>
           </button>
         )}
-        {!isAuthenticated && (
+        {!colourful && !isAuthenticated && (
           <MobileAccountButton action="signin" onClick={() => openLoginModal()} onPointerDown={warmSheetForLogin} />
         )}
       </div>

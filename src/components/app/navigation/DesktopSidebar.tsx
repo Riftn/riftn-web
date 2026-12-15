@@ -621,6 +621,19 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
       )}>
         {/* Logo & Coin Balance */}
         <div className={cn("relative z-10 flex items-center justify-between w-full", isCollapsed ? "mb-[14px]" : "mb-[14px] lg:mb-[15px]")}>
+          {themeChoice === 'colourful' && !isCollapsed ? (
+            <div data-colourful-header className="mt-2 grid w-full grid-cols-3 items-center text-white">
+              <button type="button" onClick={toggleCollapse} aria-label={_copy("copy.041aefc44394", { defaultValue: "Toggle sidebar" })} className="flex size-11 items-center justify-start">
+                <Menu className="size-6" />
+              </button>
+              <button type="button" data-entry-logo onClick={handleLogoClick} className="grid size-11 place-items-center justify-self-center">
+                <img src={scrollerMark} alt="Riftn" width={22} height={28} />
+              </button>
+              <button type="button" onClick={() => searchInputRef.current?.focus()} aria-label={t('sidebar.searchMenu')} className="flex size-11 items-center justify-end justify-self-end">
+                <Search className="size-6" />
+              </button>
+            </div>
+          ) : (
           <div className={cn("flex items-center", isCollapsed ? "mt-[0.5px] mx-auto" : "mt-[9px] mx-auto lg:mx-0")}>
             <button
               onClick={toggleCollapse}
@@ -673,6 +686,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
               </button>
             )}
           </div>
+          )}
         </div>
 
         {/* Navigation Bento - scrollable */}
