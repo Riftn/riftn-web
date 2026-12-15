@@ -801,6 +801,17 @@ html[data-feed-loading="off"] #root::after {
   backdrop-filter: blur(0px) saturate(100%);
   opacity: 0;
 }
+/* On touch screens fade the composited layer without recalculating a
+   full-screen blur radius on each frame of the first swipe. */
+@media (pointer: coarse) {
+  html[data-feed-loading] #root::after {
+    backdrop-filter: blur(10px) saturate(115%);
+    transition: opacity 1200ms ease;
+  }
+  html[data-feed-loading="off"] #root::after {
+    backdrop-filter: blur(10px) saturate(115%);
+  }
+}
 /* Lift the welcome panel out of the sheet's backdrop so it alone stays sharp —
    the whole point of the effect is that the bento is the one thing in focus
    while the shell resolves around it.
@@ -2134,7 +2145,7 @@ html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-
    canvas through instead, and hide the home feed itself so it doesn't bleed
    into the post content — except its tab bar, which hosts the back toggle
    and must keep peeking above the overlay. */
-html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) [data-post-overlay] {
+html:is([data-colourful], [data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) [data-post-overlay] {
   background-color: transparent !important;
 }
 /* The post layer's backing is a sibling of the scroller (it must survive the
@@ -2158,17 +2169,17 @@ html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-
 [data-post-overlay-backdrop] {
   background-color: inherit;
 }
-html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) main:has([data-post-overlay]) [data-cached-page="home"] {
+html:is([data-colourful], [data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) main:has([data-post-overlay]) [data-cached-page="home"] {
   visibility: hidden;
 }
-html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) main:has([data-post-overlay]) [data-cached-page="home"] [data-feed-nav-outer] {
+html:is([data-colourful], [data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) main:has([data-post-overlay]) [data-cached-page="home"] [data-feed-nav-outer] {
   visibility: visible;
 }
 
 /* Mobile single-post drawer: same flat black surface over the canvas.
    Immersive video and live posts keep their own inner bg-black so media
    viewing stays dark. */
-html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) [data-post-drawer] {
+html:is([data-colourful], [data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) [data-post-drawer] {
   background-color: transparent !important;
 }
 

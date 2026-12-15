@@ -55,6 +55,9 @@ export const BlogBanner: React.FC<BlogBannerProps> = ({
       {fit === 'contain' && (
         <img
           src={url}
+          srcSet={srcSet}
+          sizes={sizes}
+          decoding="async"
           alt=""
           aria-hidden="true"
           className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl opacity-60"

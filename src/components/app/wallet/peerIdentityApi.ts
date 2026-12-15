@@ -135,7 +135,7 @@ export async function requestProof(peer: PeerAuth, wallet: Signer, platform: Pla
   const account = proof.identity.username || proof.identity.payeeId;
   if (typeof account !== 'string' || !account.trim() || account.length > 256) throw Error('Missing account');
   return {
-    account,
+    paymentHandle: account,
     async confirm(current: Signer, abort: AbortSignal) {
       if (current.address !== wallet.address || Number(signed.validUntil) <= Date.now() / 1000) throw Error('Expired proof');
       await identityRequest(current, platform, abort, proof);

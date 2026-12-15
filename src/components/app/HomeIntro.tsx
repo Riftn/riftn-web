@@ -44,7 +44,7 @@
  * mirrors dehub-mobile's screens/auth/OnboardingScreen.tsx, so first-time web
  * visitors meet the same intro as first-time app downloaders.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { startTransition, useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { warmLoginSheet } from '@/components/app/LoginModal';
 import { HomeIntroPanel, SLIDES, SLIDE_MS } from '@/components/app/home-intro/HomeIntroPanel';
@@ -92,8 +92,10 @@ export function HomeIntro({ tab }: { tab?: string } = {}) {
     if (panel.current) observer?.observe(panel.current);
     const t = window.setInterval(() => {
       if (!inView || document.hidden || paused.current || descriptionOpen.current) return;
-      setActive((i) => (i + 1) % SLIDES.length);
-      setRunId((r) => r + 1);
+      startTransition(() => {
+        setActive((i) => (i + 1) % SLIDES.length);
+        setRunId((r) => r + 1);
+      });
     }, SLIDE_MS);
     return () => {
       observer?.disconnect();

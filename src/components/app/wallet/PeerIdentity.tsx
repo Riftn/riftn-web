@@ -46,7 +46,7 @@ function LinkAccount({ platform, walletAddress, external }: { platform: Platform
     <div className="flex flex-wrap gap-2">
       {status === 'working' ? <button type="button" className={button} onClick={cancel}>{t('peerBuy.cancel')}</button>
         : proof ? <>
-          <bdi className="w-full break-all">{proof.account}</bdi>
+          <bdi className="w-full break-all">{proof.paymentHandle}</bdi>
           <button type="button" className={button} onClick={() => { setProof(null); void run(proof.confirm); }}>{t('peerBuy.confirm')}</button>
           <button type="button" className={button} onClick={() => setProof(null)}>{t('peerBuy.cancel')}</button>
         </> : <>
