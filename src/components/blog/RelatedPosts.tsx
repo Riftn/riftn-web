@@ -45,14 +45,17 @@ const RelatedPostCard: React.FC<{ post: BlogPost }> = ({ post }) => {
 
 export const RelatedPosts: React.FC<RelatedPostsProps> = ({ currentPost, allPosts }) => {
   const { t: _copy } = _useCopy();
-  // Find related posts based on tags or recent posts
-  const relatedPosts = allPosts
-    .filter(post => 
-      post.id !== currentPost.id && 
-      post.status === 'published' &&
-      (post.tags.some(tag => currentPost.tags.includes(tag)) || true)
-    )
-    .slice(0, 3);
+  const relatedPosts = React.useMemo(() => {
+    const posts = allPosts.filter(post => post.status === 'published')
+      .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt) || a.slug.localeCompare(b.slug));
+    const at = posts.findIndex(post => post.slug === currentPost.slug);
+    const neighbours = at < 0 ? [] : [posts[at - 1], posts[at + 1]];
+    const tags = new Set(currentPost.tags);
+    const tagged = posts.filter(post => post.tags.some(tag => tags.has(tag)));
+    return [...new Set([...neighbours, ...tagged, ...posts])]
+      .filter((post): post is BlogPost => !!post && post.slug !== currentPost.slug)
+      .slice(0, 3);
+  }, [allPosts, currentPost]);
 
   if (relatedPosts.length === 0) return null;
 

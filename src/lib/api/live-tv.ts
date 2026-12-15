@@ -304,12 +304,24 @@ async function fetchFallbackChannels(): Promise<TVChannel[]> {
 /**
  * Fetch all channels — tries database first, falls back to raw playlist
  */
+let channelsLoad: Promise<TVChannel[]> | null = null;
+
 async function fetchAllChannels(): Promise<TVChannel[]> {
   const now = Date.now();
   if (channelsCache && channelsCache.length > 0 && now - cacheTimestamp < CACHE_TTL) {
     return channelsCache;
   }
   
+  if (channelsLoad) return channelsLoad;
+  channelsLoad = loadChannelList();
+  try {
+    return await channelsLoad;
+  } finally {
+    channelsLoad = null;
+  }
+}
+
+async function loadChannelList(): Promise<TVChannel[]> {
   // Try database first
   let channels = await fetchVerifiedChannels();
   
@@ -320,7 +332,7 @@ async function fetchAllChannels(): Promise<TVChannel[]> {
   }
   
   channelsCache = channels;
-  cacheTimestamp = now;
+  cacheTimestamp = Date.now();
   
   return channelsCache;
 }

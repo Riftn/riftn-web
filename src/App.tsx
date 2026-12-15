@@ -302,7 +302,8 @@ const AdminManualPage = React.lazy(() => import("./pages/AdminManualPage"));
 // games take the whole window and two of them take the pointer, so the header
 // and sidebars would be in the way rather than useful. Its own chunk, like the
 // theme launchers', so the iframe plumbing never rides along in a page bundle.
-const ArcadeGamePage = React.lazy(() => import("./pages/ArcadeGamePage"));
+const ArcadeGamePage = lazyWithRetry(() => import("./pages/ArcadeGamePage"));
+export const preloadArcadePlayer = () => ArcadeGamePage.preload();
 const ArcadeChessOnlinePage = React.lazy(() => import("./pages/ArcadeChessOnlinePage"));
 // Games with friends: correspondence chess and Okey 101 (riftn-backend src/games).
 const ArcadeCorrespondenceChessPage = React.lazy(() => import("./pages/ArcadeCorrespondenceChessPage"));

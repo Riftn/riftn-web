@@ -243,7 +243,7 @@ export default function CommunitiesPage() {
           ) : groups.map(group => {
             const starred = favorites.includes(group.id);
             return (
-              <div key={group.id} className="flex items-center gap-1">
+              <div key={group.id} data-group-row data-favourite={starred || undefined} className="flex items-center gap-1">
                 <div className="min-w-0 flex-1">
                   <CommunityCard
                     community={group}
