@@ -7172,6 +7172,7 @@
     "youGet": "Sampeyan entuk",
     "holderGets": "Pemegang entuk",
     "offerNote": "{{symbol}} sampeyan tetep ing dompet sampeyan nganti pemegang nampa. Bisa dibatalake kapan wae.",
+    "dhbPausedNote": "Regané nganggo DHB lawas, sing saiki ora bisa dikirim, dadi ora ana sing bisa tuku. Batalna lan pasang manèh nganggo {{coin}}.",
     "listNote": "NFT tetep ing dompet sampeyan nganti adol. Kaping pisanan, dompet sampeyan njaluk ijin supaya pasar bisa mindhah koleksi iki.",
     "notOpen": "Pasar durung mbukak.",
     "list": "Daftar",

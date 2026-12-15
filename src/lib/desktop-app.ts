@@ -2,16 +2,20 @@
  * Riftn desktop app downloads
  * ===========================
  * The Windows, Mac and Linux apps are built from desktop/ by
- * .github/workflows/desktop-app.yml and published as GitHub releases on this
- * repo. `releases/latest/download/<name>` always serves the newest build, so
- * the names below must match the workflow's "Collect" step exactly.
+ * .github/workflows/desktop-app.yml. The files are published as a release on
+ * the public RiftnApps/web repo on git.riftn.com. Riftn Git has no
+ * `latest/download` address, so DESKTOP_TAG names the release to link; move it
+ * when a new build is published. The names below must match the workflow's
+ * "Collect" step exactly.
  *
  * @module lib/desktop-app
  */
 
-export const DESKTOP_RELEASE_REPO = 'Riftn/riftn-web';
-export const DESKTOP_RELEASE_API = `https://api.github.com/repos/${DESKTOP_RELEASE_REPO}/releases/latest`;
-const LATEST = `https://github.com/${DESKTOP_RELEASE_REPO}/releases/latest/download`;
+const RELEASES_HOST = 'https://git.riftn.com';
+export const DESKTOP_RELEASE_REPO = 'RiftnApps/web';
+export const DESKTOP_TAG = 'desktop-v0.1.1';
+export const DESKTOP_RELEASE_API = `${RELEASES_HOST}/api/v1/repos/${DESKTOP_RELEASE_REPO}/releases/latest`;
+const LATEST = `${RELEASES_HOST}/${DESKTOP_RELEASE_REPO}/releases/download/${DESKTOP_TAG}`;
 
 export const DESKTOP_FILES = {
   windows: 'Riftn-Setup-x64.exe',
@@ -27,7 +31,7 @@ export function desktopDownloadUrl(file: DesktopFile): string {
   return `${LATEST}/${DESKTOP_FILES[file]}`;
 }
 
-export const ANDROID_APK_URL = 'https://github.com/Riftn/riftn-mobile/releases/latest/download/dehub.apk';
-export const ANDROID_RELEASE_API = 'https://api.github.com/repos/Riftn/riftn-mobile/releases/latest';
+export const ANDROID_APK_URL = `${RELEASES_HOST}/RiftnApps/mobile/releases/download/v1.21.0/dehub.apk`;
+export const ANDROID_RELEASE_API = `${RELEASES_HOST}/api/v1/repos/RiftnApps/mobile/releases/latest`;
 export const GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=io.dehub.mobile';
 export const APP_STORE_URL = 'https://apps.apple.com/app/id6770382811';

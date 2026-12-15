@@ -309,6 +309,7 @@ import {
   type SettingsSearchHit,
 } from '@/lib/settings-search';
 import { useThemeToggle } from '@/hooks/use-theme-toggle';
+import { SCROLLER_COLORS, scrollerColor } from '@/lib/scroller-colors';
 import { useAppTheme, DEFAULT_THEME_HUES } from '@/contexts/ThemeContext';
 import { THEME_COLOR, isSpecialThemeColor } from '@/lib/theme-color';
 import { extractBrandColors } from '@/lib/brand-colors';
@@ -2698,6 +2699,35 @@ function brandGradient(colors: string[]): string {
   return BRAND_METALLIC_SHEEN;
 }
 
+function ScrollerColors() {
+  const { t } = useTranslation();
+  const { themeHues, setThemeHue } = useAppTheme();
+  const selected = scrollerColor(themeHues.scroller);
+  return (
+    <div data-setting-anchor="theme-color" className="rounded-2xl bg-zinc-900 p-4">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="font-semibold">{t('settings.themeColor')}</h3>
+        <button type="button" className="text-sm text-zinc-300 disabled:opacity-50"
+          disabled={selected === SCROLLER_COLORS[0]} onClick={() => setThemeHue('scroller', null)}>
+          {t('settings.themeColorReset')}
+        </button>
+      </div>
+      <div role="group" aria-label={t('settings.themeColor')} className="mt-3 flex flex-wrap gap-2">
+        {SCROLLER_COLORS.map(color => (
+          <button key={color.hue} type="button" title={t(color.label, color.name)} aria-label={t(color.label, color.name)}
+            aria-pressed={color === selected} onClick={() => setThemeHue('scroller', color.hue)}
+            className="grid h-11 w-11 place-items-center rounded-full focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-white">
+            <span className="grid h-9 w-9 place-items-center rounded-full text-black" style={{ backgroundColor: color.hex }}>
+              {color === selected && <Check className="h-5 w-5" />}
+            </span>
+          </button>
+        ))}
+      </div>
+      <p className="mt-2 text-sm" style={{ color: selected.hex }}>{t(selected.label, selected.name)} · {selected.hex}</p>
+    </div>
+  );
+}
+
 function ThemeColorPicker({ theme }: { theme: string }) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
@@ -2881,6 +2911,7 @@ function ThemeColorPicker({ theme }: { theme: string }) {
 const THEME_OPTIONS = [
   { value: 'system', labelKey: 'settings.system', available: true },
   { value: 'system-light', labelKey: 'settings.systemLight', available: true },
+  { value: 'scroller', labelKey: 'settings.scroller', available: true },
   { value: 'immersive', labelKey: 'settings.immersive', available: true },
   { value: 'minimal', labelKey: 'settings.minimal', available: true },
   { value: 'light', labelKey: 'settings.minimalLight', available: true },
@@ -2924,7 +2955,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
               <ThemePreviewCard
                 key={option.value}
                 value={option.value}
-                label={t(option.labelKey)}
+                label={option.value === 'scroller' ? 'Scroller' : t(option.labelKey)}
                 active={themeChoice === option.value}
                 available={option.available}
                 onSelect={() => {
@@ -2938,6 +2969,8 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
             ))}
           </div>
         </div>
+
+        {theme === 'scroller' && <ScrollerColors />}
 
         {/* Custom color for hue-driven WebGL themes */}
         {(theme === 'glass' || theme === 'cosmic' || theme === 'hazy' || theme === 'swarms' || theme === 'lavalamp') && (

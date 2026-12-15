@@ -26,3 +26,18 @@ it('the home capsule and bottom nav match the same liquid-glass rule', () => {
   expect(values.background).toContain('var(--nav-glass-base)');
   expect(readFileSync('src/components/app/navigation/FeedIslandCapsule.tsx', 'utf8')).not.toContain('rounded-[15px]');
 });
+
+it('keeps the dark feed fill through shared glass and desktop overrides', () => {
+  const css = readFileSync('src/index.css', 'utf8');
+  expect(css).toContain('--feed-nav-fill: #18181b');
+  expect(css).toMatch(/\[data-feed-nav-outer\]:has\(\[data-feed-nav\]\)\s*\{\s*background-color: #000 !important/);
+  for (const file of ['glass-surfaces', 'desktop-kit']) {
+    const sheet = postcss.parse(readFileSync(`src/styles/${file}.css`, 'utf8'));
+    const fills: string[] = [];
+    sheet.walkRules(rule => {
+      if (!rule.selector.includes(':is([data-feed-nav], [data-kit-island]') || rule.selector.includes('::')) return;
+      rule.walkDecls('background', decl => { fills.push(decl.value); });
+    });
+    expect(fills).toContainEqual(expect.stringContaining('var(--feed-nav-fill,'));
+  }
+});

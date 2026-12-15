@@ -161,7 +161,7 @@ const GOOGLE_SITE_VERIFICATION = 'fCbsM2lCr6JdQuMh1uHAHwzbLC1OoXzvK-VKFnkbZnQ';
 
 // The Riftn TV app's APK (GitHub release asset, newest build) and the short
 // addresses people type on a TV remote to get it. Matches src/lib/tv-app.ts.
-const TV_APK_URL = 'https://github.com/Riftn/riftn-tv/releases/latest/download/riftn-tv.apk';
+const TV_APK_URL = 'https://git.riftn.com/RiftnApps/tv/releases/download/v0.4.6-test.66/riftn-tv.apk';
 const TV_APK_SHORT_LINKS = new Set(['/tvapk', '/tv-apk', '/tv/apk']);
 
 // Per-route share cards, rendered from the banner kit into public/og/ and
@@ -290,7 +290,7 @@ function crumbsFromHtml(html) {
 const ORG_SAME_AS = [
   'https://www.wikidata.org/wiki/Q140518527',
   'https://x.com/riftn_com',
-  'https://github.com/Riftn',
+  'https://git.riftn.com/RiftnApps',
   'https://www.linkedin.com/company/dehub-dao',
   'https://t.me/riftn_com',
   'https://play.google.com/store/apps/details?id=io.dehub.mobile',
@@ -843,10 +843,15 @@ async function getBlogContent(request, env, slug) {
 }
 
 function relatedPostsHtml(manifest, currentSlug, limit = 4) {
-  const others = [...manifest.values()]
-    .filter((p) => p.slug !== currentSlug)
-    .sort((a, b) => new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0))
-    .slice(0, limit);
+  const posts = [...manifest.values()].sort((a, b) =>
+    Date.parse(b.publishedAt || '1970') - Date.parse(a.publishedAt || '1970') || a.slug.localeCompare(b.slug));
+  const at = posts.findIndex(p => p.slug === currentSlug);
+  const tags = new Set(posts[at]?.tags || []);
+  // Retain a route through the archive even for articles without tags.
+  const neighbours = at < 0 ? [] : [posts[at - 1], posts[at + 1]];
+  const tagged = posts.filter(p => p.tags?.some(tag => tags.has(tag)));
+  const others = [...new Set([...neighbours, ...tagged, ...posts])]
+    .filter(p => p && p.slug !== currentSlug).slice(0, limit);
   if (!others.length) return '';
   const items = others.map((p) =>
     `<li><a href="${APP_URL}/guides/${encodeURIComponent(p.slug)}">${escHtml(p.title)}</a></li>`).join('');
@@ -1332,11 +1337,12 @@ const MARKETING_PAGES = {
 <p><a href="${APP_URL}/ads">Open Ads Manager</a> or <a href="${APP_URL}/docs/advertising">read how POVR works</a>.</p>`,
   },
   'buy': {
-    title: '$RIFT on-chain launch',
-    description: '$RIFT is Riftn’s in-app currency. You can already use it inside Riftn. The on-chain token has yet to launch and has no official contract address or exchange listing.',
-    heading: '$RIFT on-chain launch',
-    bodyHtml: `<p>$RIFT is Riftn’s in-app currency. You can already use it inside Riftn. The on-chain token has yet to launch and has no official contract address or exchange listing.</p>
-<p><a href="${APP_URL}/docs/token/where-to-buy">Check the official $RIFT launch status</a>.</p>`,
+    title: 'Buy Tokens with crypto | Riftn',
+    description: 'Buy Riftn Tokens with ETH, USDC, BTC, SOL and other supported currencies. Tokens go directly to your Riftn balance.',
+    heading: 'Buy Tokens with crypto',
+    bodyHtml: `<p>Pay with any coin. Tokens go straight to your Riftn balance.</p>
+<p>Buy Riftn Tokens with ETH, USDC, BTC, SOL and other supported currencies. Tokens go directly to your Riftn balance.</p>
+<p><a href="${APP_URL}/buy">Buy Tokens with crypto</a>.</p>`,
   },
   'builder': {
     title: 'Builder: Build Apps with AI on Riftn',
@@ -1757,6 +1763,8 @@ const MARKETING_PAGES = {
     og: 'creators',
     extraJsonLd: [streamFaqLd()],
     bodyHtml: `<p>${STREAM_PAGE.intro}</p>
+<ol>${STREAM_PAGE.setup.map(step => `<li>${step}</li>`).join('')}</ol>
+<p><a href="https://riftn.com/guides/how-to-stream-on-riftn">${STREAM_PAGE.setupLabel}</a></p>
 <ul>${STREAM_PAGE.proof.map(({ value, label }) => `<li><strong>${value}</strong> ${label}</li>`).join('\n')}</ul>
 ${STREAM_PAGE.reasons.map(({ title, body }) => `<h2>${title}</h2>\n<p>${body}</p>`).join('\n')}
 <h2>Get started</h2>
@@ -2052,8 +2060,9 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
   'tv': {
     title: 'Live TV: Free Channels From Around the World',
     description: 'Watch free live TV channels from around the world on Riftn. News, sports, entertainment and more, streamed in the browser, no subscription needed.',
-    heading: 'Riftn TV',
+    heading: 'Watch Free Live TV on Riftn',
     bodyHtml: `<p>Riftn TV streams free live channels from around the world, news, sports and entertainment, alongside creator streams and curated shows. Picture-in-picture keeps playback going while you scroll, and you can tip in tokens straight from the player.</p>
+<p><a href="${APP_URL}/guides/how-to-watch-free-live-tv-online-2026">How to watch free live TV online</a></p>
 <h2>What is on</h2>
 <p>The guide is grouped by country and by genre, news, sport, film, music, kids, documentary, and every channel is a free, publicly available stream that plays in the browser with no account and no subscription. Creators who go live on Riftn appear alongside them, so a live stream from someone you follow sits in the same guide as a national broadcaster.</p>
 <p>Playback works on the web and in the apps, with the player able to detach into a corner while you read the feed. A live creator stream can be tipped in tokens from the player, and it is kept afterwards as a normal video post on the creator's profile, with the chat that ran beside it.</p>`,
@@ -3535,6 +3544,12 @@ function enrichVideoPost(html, record, pageUrl) {
   if (!media) return html;
   const poster = (html.match(/<meta property="og:image" content="([^"]*)">/) || [])[1] || '';
   const type = /\.webm(?:$|\?)/i.test(media) ? 'video/webm' : 'video/mp4';
+  // Legacy video documents can lack a heading. Give the player an anchor
+  // before the later metadata pass, which otherwise inserts the heading too late.
+  if (!/<h1\b/i.test(html)) {
+    const title = html.match(/<title>([^<]+)<\/title>/i)?.[1];
+    if (title) html = html.replace(/<main\b[^>]*>/i, tag => tag + '<h1>' + escHtml(decodeFnText(title)) + '</h1>');
+  }
   const out = html.replace(/(<meta property="og:video(?::secure_url|:url)?" content=")[^"]*"/gi,
     (_, prefix) => prefix + escFnAttr(media) + '"').replace(/<\/h1>([\s\S]*)/i, (_, content) => {
     const thumbnail = content.match(/<img\b[^>]*>/i)?.[0] || '';
@@ -3560,7 +3575,9 @@ function enrichVideoPost(html, record, pageUrl) {
     if (!video.description && video.name) video.description = video.name;
     // Search Console: "Missing field url (in author)" on every video.
     const authored = nodes.find((n) => n && n !== video && n.author && n.author.url);
-    const authorUrl = authored && authored.author.url;
+    const handle = String(record?.mintername || record?.username || '').trim().replace(/^@+/, '');
+    const authorUrl = authored?.author.url || (handle && couldBeProfileSegment(handle.toLowerCase(), SYSTEM_ROUTES)
+      ? APP_URL + '/' + encodeURIComponent(handle) : '');
     if (authorUrl && video.author && typeof video.author === 'object' && !video.author.url) video.author.url = authorUrl;
     const duration = isoDuration(record && record.videoDuration);
     if (duration) video.duration = duration;
@@ -5327,19 +5344,21 @@ const BOT_UA_PATTERN = /bot|crawl|spider|wordpress|facebook|twitter|linkedin|wha
 // card, and a stand-in card beats a failed unfurl.
 const SEARCH_BOT_UA_PATTERN = /googlebot|google-inspectiontool|googleother|storebot-google|adsbot-google|bingbot|msnbot|bingpreview|applebot|duckduckbot|duckassistbot|yandex|baiduspider|petalbot|seznambot|qwantbot|yeti|slurp|gptbot|oai-searchbot|claudebot|claude-searchbot|perplexitybot|perplexity-user|chatgpt-user|claude-user|meta-externalagent|mistralai-user|ccbot|amazonbot|bytespider|ahrefsbot|semrushbot|mj12bot|dotbot/i;
 
-// Crawlers that only collect pages to train AI models. They send no visitors
-// back, so they get nothing: a 403 on every path except /robots.txt, which
-// also names them (public/robots.txt). Robots rules alone are a request; this
-// is the part that holds for the ones that ignore it.
+// Aggressive scrapers that collect pages to train AI models and send no
+// visitors back: a 403 on every path except Riftn's own pages about itself,
+// matching their group in public/robots.txt. Robots rules alone are a
+// request; this is the part that holds for the ones that ignore it.
 //
-// Deliberately NOT here: search engines (Googlebot, Bingbot, Applebot), link
+// Deliberately NOT here: the major AI crawlers (GPTBot, ClaudeBot, Claude-Web,
+// anthropic-ai, CCBot, Applebot-Extended), which may read Riftn so it shows up
+// in AI answers; search engines (Googlebot, Bingbot, Applebot), link
 // previewers (facebookexternalhit, Twitterbot, Discordbot, TelegramBot...),
 // and the AI search / user-triggered fetchers (OAI-SearchBot, ChatGPT-User,
 // Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User,
 // DuckAssistBot, MistralAI-User). Those show Riftn links to people and send
 // them here. Meta-ExternalFetcher is a user fetch; Meta-ExternalAgent and
 // FacebookBot are Meta's training crawlers.
-const AI_TRAINING_BOT_UA_PATTERN = /\b(?:gptbot|ccbot|claudebot|claude-web|anthropic-ai|bytespider|meta-externalagent|facebookbot|diffbot|omgilibot|omgili|imagesiftbot|timpibot|ai2bot|pangubot|img2dataset|cohere-ai|cohere-training-data-crawler|webzio-extended|scrapy|iaskspider|kangaroo bot|velenpublicwebcrawler|friendlycrawler|icc-crawler|sidetrade indexer bot)\b/i;
+const AI_TRAINING_BOT_UA_PATTERN = /\b(?:bytespider|meta-externalagent|facebookbot|diffbot|omgilibot|omgili|imagesiftbot|timpibot|ai2bot|pangubot|img2dataset|cohere-ai|cohere-training-data-crawler|webzio-extended|scrapy|iaskspider|kangaroo bot|velenpublicwebcrawler|friendlycrawler|icc-crawler|sidetrade indexer bot)\b/i;
 
 export function isAiTrainingBotUa(ua) {
   return AI_TRAINING_BOT_UA_PATTERN.test(ua || '');
@@ -7446,7 +7465,7 @@ export function legacyStreamRedirect(request) {
 }
 
 const INITIAL_PUBLIC_ROUTES = new Set([
-  '/buy', '/compare', '/creators', '/dehub-app', '/docs', '/explore', '/pricing', '/shorts', '/stream', '/videos',
+  '/buy', '/compare', '/creators', '/dehub-app', '/docs', '/explore', '/pricing', '/shorts', '/stream', '/tv', '/videos',
 ]);
 
 const PAGE_META_TAGS = /<title>[^<]*<\/title>|<meta\b[^>]*(?:name|property)="(?:description|robots|og:[^"]+|twitter:[^"]+)"[^>]*>|<link\b[^>]*(?:rel="canonical"|hreflang="[^"]+")[^>]*>/gi;
@@ -7467,7 +7486,12 @@ async function withInitialPublicContent(shell, page, pageStatus, showThread = fa
   const hint = pageStatus === 200 && showThread && resolvedPost &&
     /^[a-z0-9-]{1,121}$/.test(resolvedPost.slug) && /^[1-9]\d{0,14}$/.test(resolvedPost.id)
     ? '<meta name="riftn-post" content="' + resolvedPost.slug + ':' + resolvedPost.id + '">' : '';
-  const meta = hint + metadata + (graph.length
+  // Start the same fetch as BlogPost during HTML parsing, before the app boots.
+  const article = graph.find(node => node?.['@type'] === 'BlogPosting');
+  const slug = !/<html\b[^>]*lang="(?!en")/i.test(page) &&
+    article?.['@id']?.match(/^https:\/\/riftn\.com\/guides\/([a-z0-9-]+)#article$/)?.[1];
+  const preload = slug ? '<link rel="preload" as="fetch" crossorigin href="/blog-content/' + slug + '.json">' : '';
+  const meta = hint + preload + metadata + (graph.length
     ? '<script id="seo-jsonld" type="application/ld+json">' +
       jsonLdScript({ '@context': 'https://schema.org', '@graph': graph }) + '</script>'
     : '');
@@ -7546,7 +7570,7 @@ async function handleRequest(request, env, ctx) {
   // Link readers commonly send */* or omit Accept. Keep explicit API requests
   // and the separate post visibility path out of this document fallback.
   const accept = request.headers.get('Accept')?.trim();
-  const publicReadingPage = isDocsDocument || ['/pricing', '/stream', '/compare'].includes(initialPath);
+  const publicReadingPage = isDocsDocument || ['/pricing', '/stream', '/compare', '/tv'].includes(initialPath);
   const browserPublicDocument = request.method === 'GET' &&
     (accept?.includes('text/html') || (publicReadingPage && (!accept || accept === '*/*'))) &&
     !isCrawlerUa(request.headers.get('User-Agent') || '') && url.searchParams.get(APP_ESCAPE_PARAM) !== '1' &&
@@ -8959,7 +8983,7 @@ async function handleRequest(request, env, ctx) {
     // The TV page's bot HTML described the guide without naming one channel,
     // which reads as a thin page for "free live tv" searches. The list is the
     // same active channels the browser loads, grouped the way the filter is.
-    if (sectionKey === 'tv') {
+    if (sectionKey === 'tv' && !browserPublicDocument) {
       html = injectBeforeCta(html, tvGuideHtml(await supabaseRows(
         'tv_channels_verified?is_active=eq.true&select=name,country&order=name&limit=3000',
       )));

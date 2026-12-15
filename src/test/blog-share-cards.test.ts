@@ -53,7 +53,7 @@ function makeEnv() {
             return new Response(readFileSync(file, 'utf8'), { status: 200, headers: { 'Content-Type': 'application/json' } });
           }
         }
-        if (u.pathname.startsWith('/guides/') || u.pathname === '/docs/blog' || u.pathname === '/explore' || u.pathname === '/pricing') {
+        if (u.pathname.startsWith('/guides/') || u.pathname === '/docs/blog' || u.pathname === '/explore' || u.pathname === '/pricing' || u.pathname === '/tv') {
           return new Response(APP_SHELL, {
             headers: { 'Content-Type': 'text/html' },
           });
@@ -167,6 +167,18 @@ describe('public reading pages', () => {
   });
 });
 
+describe('public TV document', () => {
+  it('starts a channel link with the TV canonical and the browser app', async () => {
+    const response = await worker.fetch(new Request('https://riftn.com/tv?c=42', {
+      headers: { Accept: 'text/html', 'User-Agent': 'Mozilla/5.0 Chrome/149.0.0.0 Safari/537.36' },
+    }), makeEnv(), { waitUntil() {} });
+    const html = await response.text();
+    expect(html).toContain('rel="canonical" href="https://riftn.com/tv"');
+    expect(html).toContain('/guides/how-to-watch-free-live-tv-online-2026');
+    expect(html).toContain('src="/assets/app.js"');
+  });
+});
+
 describe('blog post crawler markup', () => {
   it('gives browser navigations a Docs skeleton and keeps the article as a no-JavaScript fallback', async () => {
     const response = await worker.fetch(new Request('https://riftn.com/guides/' + NEW_SLUG, {
@@ -177,6 +189,7 @@ describe('blog post crawler markup', () => {
     const html = await response.text();
     const fallback = html.match(/<noscript><div class="edge-public-content">([\s\S]*?)<\/noscript>/)?.[1];
     expect(fallback).toContain('<article>');
+    expect(html).toContain('as="fetch" crossorigin href="/blog-content/' + NEW_SLUG + '.json"');
     expect(html.replace(/<noscript>[\s\S]*?<\/noscript>/g, '')).not.toContain('<article>');
     expect(html).toContain('class="bskel-docs docs-loading-shell"');
     expect(html).toContain('class="docs-loading-cover"');

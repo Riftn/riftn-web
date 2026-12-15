@@ -74,3 +74,12 @@ describe('opening a chat', () => {
     expect(result.current.status).toBe('ready');
   });
 });
+
+it('requests wallet recovery for unreadable history even with a saved identity', async () => {
+  mocks.load.mockReturnValue(true);
+  const { result } = renderHook(() => useDmEncryption());
+  await waitFor(() => expect(result.current.status).toBe('ready'));
+  expect(mocks.setup).not.toHaveBeenCalled();
+  await act(async () => { await result.current.retry(); });
+  expect(mocks.setup).toHaveBeenCalledWith(expect.any(String), expect.any(Function), true);
+});

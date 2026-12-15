@@ -1154,6 +1154,7 @@ export function ActionBar({
       {onTip ? (
         <button
           onClick={(e) => { e.stopPropagation(); onTip(); }}
+          data-room-tip={compact ? '' : undefined}
           data-tipped={viewerTipped || tipBurst > 0 ? '' : undefined}
           className={cn('flex items-center gap-0 text-white hover:text-zinc-400 transition-colors', compact && COMPACT_BUTTON_CLASS)}
           aria-label={_copy("copy.3838a4d8cb8c", { defaultValue: "Tips" })}

@@ -7155,6 +7155,7 @@
     "youGet": "Jūs gausite",
     "holderGets": "Turėtojas gauna",
     "offerNote": "Jūsų {{symbol}} lieka jūsų piniginėje, kol turėtojas priima. Atšaukite bet kuriuo metu.",
+    "dhbPausedNote": "Kaina nurodyta senais DHB, kurių dabar negalima siųsti, todėl niekas negali to nupirkti. Atšauk ir įkelk iš naujo už {{coin}}.",
     "listNote": "NFT lieka jūsų piniginėje, kol jis parduodamas. Pirmą kartą jūsų piniginė prašo leisti rinkai perkelti šią kolekciją.",
     "notOpen": "Rinka dar neatidengta.",
     "list": "Išvardyti",
