@@ -7182,6 +7182,7 @@
     "youGet": "Ty dostajesz",
     "holderGets": "Posiadacz dostaje",
     "offerNote": "Twoje {{symbol}} pozostaje w Twoim portfelu, aż do momentu, gdy posiadacz zaakceptuje. Anuluj w każdej chwili.",
+    "dhbPausedNote": "Cena jest w starych DHB, których teraz nie da się wysłać, więc nikt nie może tego kupić. Anuluj i wystaw ponownie w {{coin}}.",
     "listNote": "NFT pozostaje w Twoim portfelu, aż do sprzedaży. Po raz pierwszy Twój portfel poprosi o zezwolenie na przeniesienie tej kolekcji na rynek.",
     "notOpen": "Rynek jeszcze nie jest otwarty.",
     "list": "Wystaw",

@@ -63,6 +63,7 @@ import { FeedBodySkeleton } from '@/components/app/PageSkeletons';
 import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
 import { useFeedFilterTransition } from '@/hooks/use-feed-filter-transition';
 import { useFeedIslandPortal } from '@/lib/feed-island-portal';
+import { isHomePath } from '@/lib/home-path';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { NewPostsBead, FEED_DRAWER_HEIGHT, type FeedDrawerFilters } from '@/components/app/navigation/NewPostsBead';
 import { feedDrawerClosed, feedDrawerOpen, feedDrawerExit, feedDrawerTransition } from '@/components/app/navigation/feed-drawer-motion';
@@ -211,6 +212,8 @@ const DEFAULT_HOME_SORT = SORT_OPTIONS.find(o => o.value === 'latest') || SORT_O
 const CLASSIC_INSERT_INTERVAL = 6;
 
 interface HomeFeedProps {
+  /** The viewer portals to the document, outside the hidden cached tab. */
+  scrollerVisible?: boolean;
   active?: boolean;
   shuffleKey: number;
   isRefreshing: boolean;
@@ -679,7 +682,26 @@ function nftToFeedItem(pinnedPost: any): FeedItemType {
 /** Time away from the tab after which the feed at the top is fetched again on return. */
 const FEED_RESUME_REFRESH_MS = 5 * 60_000;
 
-export function HomeFeed({ active = true, shuffleKey, isRefreshing, showFilters = false, pinnedPostId, filtersPortalRef, chipsPortalRef }: HomeFeedProps) {
+const ScrollerFeed = lazy(() => import('./ScrollerFeed'));
+
+export function HomeFeed(props: HomeFeedProps) {
+  const { theme } = useAppTheme();
+  const kids = useKidsModeLock();
+  const { pathname } = useLocation();
+  const [browse, setBrowse] = useState(false);
+  const close = useCallback(() => setBrowse(true), []);
+  const enabled = theme === 'scroller' && !kids && props.active !== false &&
+    props.scrollerVisible !== false && !props.pinnedPostId && !props.showFilters && isHomePath(pathname);
+  useEffect(() => { if (!enabled) setBrowse(false); }, [enabled]);
+  if (!enabled) return <StandardHomeFeed {...props} />;
+  if (browse) return <>
+    <button className="scroller-return" onClick={() => setBrowse(false)}>{'Scroller'}</button>
+    <StandardHomeFeed {...props} />
+  </>;
+  return <Suspense fallback={null}><ScrollerFeed onClose={close} /></Suspense>;
+}
+
+function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters = false, pinnedPostId, filtersPortalRef, chipsPortalRef }: HomeFeedProps) {
   // Posts, List or Grid (lib/feed-view-mode), picked in the View row.
   const viewMode = useFeedViewMode();
   const listCols = useListColumns();

@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { expect, it, vi } from 'vitest';
+import { beforeAll, expect, it, vi } from 'vitest';
 import { expectedShelfSeat } from '@/lib/story-shelf-seat';
 import { StoryShelf } from './StoryShelf';
 import { useStoriesStore } from '@/store/storiesStore';
@@ -35,6 +35,10 @@ vi.mock('@/hooks/use-story-shelf', () => ({
     ],
   }] } }),
 }));
+
+// The context menu is code-split; load it once so the first menu test does not
+// race a cold import against findByRole's one-second wait on slow machines.
+beforeAll(() => import('./ActivityShelfMenu'));
 
 it('keeps Moment media off the shelf, opens Moments on tap, and keeps lives when Stories are hidden', () => {
   prefs.storiesEnabled = true;

@@ -420,7 +420,7 @@ function LegacyBuilderRedirect() {
  *  off the boot path). */
 function TvApkRedirect() {
   useEffect(() => {
-    window.location.replace('https://github.com/Riftn/riftn-tv/releases/latest/download/riftn-tv.apk');
+    window.location.replace('https://git.riftn.com/RiftnApps/tv/releases/download/v0.4.6-test.66/riftn-tv.apk');
   }, []);
   return null;
 }

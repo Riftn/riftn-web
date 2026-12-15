@@ -7208,6 +7208,7 @@
     "youGet": "Você recebe",
     "holderGets": "O detentor recebe",
     "offerNote": "Seu {{symbol}} permanece em sua carteira até o detentor aceitar. Cancele a qualquer momento.",
+    "dhbPausedNote": "Preço em DHB antigo, que não pode ser enviado agora, então ninguém consegue comprar. Cancele e anuncie de novo em {{coin}}.",
     "listNote": "O NFT permanece em sua carteira até ser vendido. Na primeira vez, sua carteira pede permissão para o mercado mover esta coleção.",
     "notOpen": "O mercado ainda não está aberto.",
     "list": "Listar",

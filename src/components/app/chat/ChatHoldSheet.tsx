@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Plus from '@/components/ui/cut-icons/add';
 import { EmojiPanel } from '@/components/app/emoji/EmojiPanel';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, MoreHorizontal, X } from 'lucide-react';
 import { InlineEmoji } from '@/components/app/emoji/EmojiText';
 import { cn } from '@/lib/utils';
 import { reactionEntries, reactorCount, type ReactorsSource } from './ChatReactorsList';
@@ -30,8 +30,7 @@ export interface ChatHoldAction {
 interface ChatHoldSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** The held row. It stays where it is and the list lifts it clear of the sheet. */
-  anchor: HTMLElement | null;
+  preview?: { sender?: string | null; text?: string | null; image?: string | null };
   /** Quick reactions shown as the top row; null hides the row (signed out). */
   quickReactions: readonly string[] | null;
   /** Emoji the viewer already used on this message, drawn as selected. */
@@ -42,30 +41,15 @@ interface ChatHoldSheetProps {
   actions: ChatHoldAction[];
   /** Keep the main actions in one swipeable row. */
   scrollActions?: boolean;
-  /** Draw a soft frame around the held row (live chat). */
-  frame?: boolean;
   /** Who reacted: a row above the tiles that opens the people sheet. */
   reactors?: ReactorsSource | null;
   meta?: string;
 }
 
 
-function scrollParent(el: HTMLElement): HTMLElement | null {
-  let node = el.parentElement;
-  while (node && node !== document.body) {
-    const oy = getComputedStyle(node).overflowY;
-    if (oy === 'auto' || oy === 'scroll') return node;
-    node = node.parentElement;
-  }
-  return null;
-}
-
-const GAP = 12;
-/** A held line slid up with its whole list stops this far under the top of the screen (the top bar). */
-const TOP_BAR = 64;
 /** Up to five tiles sit in one row; six make two rows of three. */
 const columns = (n: number) => (n <= 5 ? n : n === 6 ? 3 : 4);
-let releases = 0;
+
 const SLIDE = { type: 'tween', duration: 0.26, ease: [0.32, 0.72, 0, 1] } as const;
 
 /**
@@ -81,18 +65,7 @@ const KEEP = {
   onContextMenu: keep, onWheel: keep, onKeyDown: keep,
 };
 
-/**
- * The hold menu for a chat line or a comment on a phone: the line stays put,
- * the rest of the list dims, and a glass sheet rises with the quick reactions
- * and the actions. Nothing is copied: the old menus drew a second card of the
- * message over the real one, which read as the message twice.
- *
- * A plain layer, not a dialog: no focus trap and no scroll lock, so Reply can
- * put the caret in the composer straight away (a closing dialog pulled focus
- * back and the keyboard dropped), and nothing here closes the sheet it sits
- * in.
- */
-export function ChatHoldSheet({ open, onOpenChange, anchor, quickReactions, mine = [], onReact, allowMore = true, actions, scrollActions = false, frame = false, reactors, meta }: ChatHoldSheetProps) {
+export function ChatHoldSheet({ open, onOpenChange, preview, quickReactions, mine = [], onReact, allowMore = true, actions, scrollActions = false, reactors, meta }: ChatHoldSheetProps) {
   const { t } = useTranslation();
   // The people sheet outlives the hold sheet: a tap on the reactions row
   // closes this one and opens that one.
@@ -101,12 +74,12 @@ export function ChatHoldSheet({ open, onOpenChange, anchor, quickReactions, mine
   const [whoMounted, setWhoMounted] = useState(false);
   useEffect(() => { if (who) setWhoMounted(true); }, [who]);
   const reactorTotal = reactorCount(reactors?.reactions);
-  const sheetRef = useRef<HTMLDivElement>(null);
+  const [expanded, setExpanded] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const pressedOff = useRef(false);
 
   useEffect(() => {
-    if (!open) setMoreOpen(false);
+    if (!open) { setMoreOpen(false); setExpanded(false); }
     pressedOff.current = false;
     if (!open) return;
     window.dispatchEvent(new CustomEvent(HOLD_EVENT, { detail: true }));
@@ -120,71 +93,11 @@ export function ChatHoldSheet({ open, onOpenChange, anchor, quickReactions, mine
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onOpenChange]);
 
-  // Mark the held row and its list, then lift the row above the sheet: scroll
-  // first, and when the list is already at the bottom slide it up instead.
-  useEffect(() => {
-    if (!open || !anchor) return;
-    // A list in its own scroller (chat, the comments sheet), or the page
-    // itself (comments under a post on the post page).
-    const own = scrollParent(anchor);
-    const scroller = own ?? (document.scrollingElement as HTMLElement | null);
-    const holder = own ?? document.body;
-    // A new hold inside the last one's 0.3s ease-back takes over the list.
-    delete holder.dataset.chatHoldRelease;
-    holder.querySelectorAll('[data-chat-held]').forEach((row) => row.removeAttribute('data-chat-held'));
-    anchor.setAttribute('data-chat-held', frame ? 'frame' : '');
-    holder.setAttribute('data-chat-holding', '');
-    const raf = requestAnimationFrame(() => {
-      const sheet = sheetRef.current;
-      if (!sheet || !scroller) return;
-      const sheetTop = window.innerHeight - sheet.offsetHeight - 8;
-      const row = anchor.getBoundingClientRect();
-      const overlap = row.bottom - (sheetTop - GAP);
-      if (overlap <= 0) return;
-      // One motion, not two: the list slides up by the whole overlap (eased
-      // in chat-hold.css) and, once the sheet closes, slides back. Scrolling
-      // first jumped the list in one frame and then slid it again.
-      const top = own ? own.getBoundingClientRect().top : 0;
-      const inside = row.top - top - GAP;
-      if (own && overlap > inside) {
-        // A short list (the live chat over the picture) has no room to lift
-        // the line inside its own box, so the newest lines stayed half under
-        // the sheet. Slide the whole box up instead, never past the top bar.
-        const lift = Math.min(overlap, row.top - TOP_BAR - GAP);
-        if (lift > 0) {
-          own.setAttribute('data-chat-hold-box', '');
-          own.style.setProperty('--chat-hold-box-lift', `${-lift}px`);
-        }
-        return;
-      }
-      const lift = Math.min(overlap, inside);
-      if (lift > 0) holder.style.setProperty('--chat-hold-lift', `${-lift}px`);
-    });
-    return () => {
-      cancelAnimationFrame(raf);
-      // Ease back: the list slides down and the others brighten over the same
-      // 0.3s, then the marks come off. Taking them off at once snapped the
-      // list back in a single frame.
-      holder.setAttribute('data-chat-holding', 'out');
-      holder.style.setProperty('--chat-hold-lift', '0px');
-      holder.style.setProperty('--chat-hold-box-lift', '0px');
-      const token = String(++releases);
-      holder.dataset.chatHoldRelease = token;
-      window.setTimeout(() => {
-        if (holder.dataset.chatHoldRelease !== token) return;
-        anchor.removeAttribute('data-chat-held');
-        holder.removeAttribute('data-chat-holding');
-        holder.removeAttribute('data-chat-hold-box');
-        holder.style.removeProperty('--chat-hold-lift');
-        holder.style.removeProperty('--chat-hold-box-lift');
-        delete holder.dataset.chatHoldRelease;
-      }, 320);
-    };
-  }, [open, anchor, frame]);
-
   const close = () => onOpenChange(false);
-  const mainActions = actions.filter((a) => !a.secondary);
-  const sideActions = actions.filter((a) => a.secondary);
+  const reply = actions.find((a) => a.key === 'reply');
+  const others = actions.filter((a) => a !== reply);
+  const mainActions = others.filter((a) => !a.secondary);
+  const sideActions = others.filter((a) => a.secondary);
   const pick = (emoji: string) => {
     onReact?.(emoji);
     close();
@@ -214,18 +127,25 @@ export function ChatHoldSheet({ open, onOpenChange, anchor, quickReactions, mine
             onClick={(e) => { e.stopPropagation(); if (pressedOff.current) close(); pressedOff.current = false; }}
           />
           <motion.div
-            ref={sheetRef}
             role="menu"
             aria-label={t('chatHold.title', 'Message options')}
             initial={{ y: '110%' }}
             animate={{ y: 0 }}
             exit={{ y: '110%' }}
             transition={SLIDE}
-            className="fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-[201] rounded-[28px] px-3.5 pb-4 pt-2.5"
+            className="fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-[201] mx-auto max-h-[80dvh] max-w-lg overflow-y-auto overscroll-contain rounded-[28px] px-3.5 pb-4 pt-2.5"
             data-chat-hold-sheet
           >
             <div className="mx-auto mb-3 h-1 w-9 shrink-0 rounded-full" data-chat-hold-grab />
 
+            <div className="mb-3 flex items-center gap-3 pl-1">
+              {preview?.image && <img alt="" src={preview.image} className="h-11 w-11 shrink-0 rounded-xl object-cover" />}
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-sm font-semibold" dir="auto">{preview?.sender || t('chatHold.title', 'Message options')}</div>
+                <div className="truncate text-sm opacity-75" dir="auto">{preview?.text?.trim() || t('copy.d357175cfe89', 'Media')}</div>
+              </div>
+              <button type="button" className="grid h-11 w-11 place-items-center" aria-label={t('common.close', 'Close')} onClick={close}><X size={19} /></button>
+            </div>
             {quickReactions && onReact && (
               moreOpen ? (
                 <div className="-mx-1.5 mb-1 overflow-hidden rounded-2xl">
@@ -278,6 +198,17 @@ export function ChatHoldSheet({ open, onOpenChange, anchor, quickReactions, mine
               </button>
             )}
 
+            {reply && !moreOpen && (
+              <div className="mt-3 flex gap-2">
+                <button type="button" role="menuitem" data-chat-hold-tile="prime"
+                  className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl font-semibold [&>svg]:h-5 [&>svg]:w-5"
+                  onClick={() => { reply.onSelect(); close(); }}>{reply.icon}{reply.label}</button>
+                {others.length > 0 && <button type="button" aria-expanded={expanded} aria-label={t('postStage.more', 'More')}
+                  className="grid h-12 w-12 place-items-center rounded-2xl" data-chat-hold-tile=""
+                  onClick={() => setExpanded(!expanded)}><MoreHorizontal /></button>}
+              </div>
+            )}
+            {(!reply || expanded) && <>
             {meta && !moreOpen && <p className="px-2 pt-2 text-xs opacity-70">{meta}</p>}
 
             {mainActions.length > 0 && !moreOpen && (
@@ -319,6 +250,7 @@ export function ChatHoldSheet({ open, onOpenChange, anchor, quickReactions, mine
                 ))}
               </div>
             )}
+            </>}
           </motion.div>
         </motion.div>
       )}
