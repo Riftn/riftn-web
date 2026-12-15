@@ -113,7 +113,7 @@ export function NftCard({
       data-selected={selected ? 'true' : undefined}
       aria-pressed={selected === undefined ? undefined : selected}
       onClick={onClick}
-      className={`${selected ? 'ring-2 ring-white ring-offset-2 ring-offset-black ' : ''}${dimmed ? 'opacity-40 ' : ''}group flex min-w-0 flex-col overflow-hidden rounded-xl bg-zinc-900 text-left transition-[transform,box-shadow] duration-300 animate-in zoom-in-95 fill-mode-both hover:-translate-y-0.5 hover:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)] active:scale-[0.98]`}
+      className={`${selected ? 'ring-2 ring-white ring-offset-2 ring-offset-black ' : ''}${dimmed ? 'opacity-40 ' : ''}group flex w-full min-w-0 flex-col overflow-hidden rounded-xl bg-zinc-900 text-left transition-[transform,box-shadow] duration-300 animate-in zoom-in-95 fill-mode-both hover:-translate-y-0.5 hover:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)] active:scale-[0.98]`}
       style={{ animationDelay: `${Math.min(index, 18) * 35}ms` }}
     >
       <div className="relative aspect-square w-full overflow-hidden">

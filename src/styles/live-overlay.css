@@ -185,6 +185,17 @@
   text-transform: uppercase;
   color: var(--ow-muted);
 }
+/* The goal name wraps to a second line instead of cutting to a few letters. */
+[data-ow-goal-head] > :first-child {
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  letter-spacing: 0.06em;
+  line-height: 1.15;
+}
 [data-ow-goal-head] > :last-child {
   flex: none;
   display: inline-flex;

@@ -1566,6 +1566,8 @@
     "seoDescription": "Riftn gönderilerinin bu hafta aldığı görüntülenme, beğeni ve bahşişleri gün gün, geçen haftayla karşılaştırarak gör."
   },
   "nav": {
+    "dropToPinHome": "Ana sayfaya sabitlemek için buraya bırak",
+    "dropToUnpinHome": "Ana sayfadan kaldırmak için buraya bırak",
     "market": "Pazar",
     "earnings": "Kazançlar",
     "activity": "Hareketler",
@@ -8687,6 +8689,7 @@
     "accept": "Kabul et",
     "yourListings": "İlanların",
     "recentSales": "Son satışlar",
+    "traits": "Özellikler",
     "notListed": "Henüz satışta değil. Teklif ver, sahibi kabul edebilir.",
     "listBundle": "Paket olarak listele",
     "thisNft": "Bu NFT",
@@ -11351,6 +11354,8 @@
   },
   "liveGift": {
     "notEnoughToken": "Bu hediye için yeterli {{symbol}} yok",
+    "notEnoughTokens": "Bu hediye için yeterli Token yok",
+    "appBalance": "Token bakiyenden ödenir: {{amount}}",
     "pickTier": "Bir kutlama seçin",
     "plays": "Yayında {{tier}} oynat",
     "you": "Siz",
@@ -26145,6 +26150,9 @@
     "seoDescription": "ETH, USDC, BTC, SOL ve daha fazlasıyla Riftn Token satın al. Tokenler dakikalar içinde Riftn bakiyene geçer."
   },
   "statsGrowth": {
+    "allMembers": "Tüm üyeler",
+    "snapshotFooter": "Topluluk anlık görüntüsü · {{time}} · Her dakika yenilenir. Bugün kısmidir. Geçmiş anlık görüntüler gece yarısından önce olabilir.",
+    "estimateNote": "Aktif sayıları yapılandırılmış bir harici tahmin içerebilir.",
     "title": "Birlikte büyüyoruz",
     "mission": "Tek topluluk. Tek amaç.",
     "ariaLabel": "Topluluk hedefleri",

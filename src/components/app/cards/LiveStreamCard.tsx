@@ -162,6 +162,8 @@ import { usePostTipCount } from '@/hooks/use-post-tip-count';
 import { useTipPayment, MIN_TIP_DHB, MIN_DIRECT_TIP } from '@/hooks/use-tip-payment';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { useAppTokens, useAppTokensEnabled, APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
+import { newAppTokenKey, tipWithAppTokens, toTokenAmount } from '@/lib/api/dehub/app-tokens';
 import { fundTipFromSource } from '@/lib/tip-funding-run';
 import type { DirectTipToken } from '@/lib/direct-tip-tokens';
 import { DHB_PRELISTING_USD } from '@/lib/subscription-pricing';
@@ -1929,6 +1931,51 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     },
   });
 
+  // In-app Tokens: the gift is a tip from the Tokens balance. The server picks
+  // the streamer from the post and moves it; nothing goes on chain.
+  const appTokens = useAppTokensEnabled();
+  const { data: appGiftAccount } = useAppTokens(appTokens && showGiftDrawer);
+  const appGiftBalance = appTokens && appGiftAccount ? Math.floor(Number(appGiftAccount.balance) * 100) / 100 : null;
+  /** One key per gift attempt, kept across a retry so a gift can't be paid twice. */
+  const appGiftKey = useRef<string | null>(null);
+  const [sendingAppGift, setSendingAppGift] = useState(false);
+  const sendAppGift = async (amount: number) => {
+    if (!numericTokenId || !stream.creatorId) return;
+    if (!appGiftKey.current) appGiftKey.current = newAppTokenKey();
+    setSendingAppGift(true);
+    try {
+      const res = await tipWithAppTokens({
+        tokenId: numericTokenId,
+        to: stream.creatorId,
+        amount: toTokenAmount(amount),
+        key: appGiftKey.current,
+      });
+      appGiftKey.current = null;
+      const paid = Number(res.amount) || amount;
+      queryClient.setQueryData(['post-tip-count', stream.id], (old: number | undefined) => (old || 0) + paid);
+      queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
+      const spokenMessage = giftMessage.trim().slice(0, MAX_TTS_CHARS);
+      enqueueGift({
+        amount: paid,
+        selectedTier: tierFromAmount(paid).name,
+        username: t('liveGift.you', 'You'),
+        message: spokenMessage || undefined,
+      });
+      speakTipMessage(spokenMessage);
+      toast.success(t('tip.appSent', 'Tip of {{amount}} tokens sent!', { amount: paid.toLocaleString() }));
+      setGiftAmount.complete(giftAmount, '');
+      setGiftMessage.complete(giftMessage, '');
+    } catch (err: any) {
+      // The server answered (not enough Tokens, tips off...): that attempt is
+      // over. A dropped connection keeps the key, so the next tap finishes
+      // the same gift instead of paying twice.
+      if (err && !/network|fetch|timed out/i.test(String(err.message))) appGiftKey.current = null;
+      toast.error(err?.message || t('tip.appFailed', 'Your tip was not sent. Try again.'));
+    } finally {
+      setSendingAppGift(false);
+    }
+  };
+
   const handleSendGift = useCallback(() => {
     if (!isAuthenticated) {
       openLoginModal();
@@ -1945,6 +1992,15 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     const amount = Number(giftAmount);
     if (!Number.isFinite(amount) || amount < minimumGift) {
       toast.error(dhbText(_copy("copy.645b3cac6cc1", { defaultValue: "Minimum gift is {{value1}} DHB", value1: minimumGift })));
+      return;
+    }
+    if (appTokens) {
+      if (appGiftBalance != null && amount > appGiftBalance) {
+        toast.error(t('liveGift.notEnoughTokens', 'Not enough Tokens for this gift'));
+        return;
+      }
+      setShowGiftDrawer(false);
+      void sendAppGift(amount);
       return;
     }
     // The drawer goes away on the tap. The chain work runs behind it with
@@ -1974,7 +2030,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     void fundTipFromSource(giftPayWith, amount, walletAddress, t)
       .then(ready => { if (ready) return sendGiftTip(amount); })
       .finally(() => setFundingGift(false));
-  }, [isAuthenticated, openLoginModal, streamEnded, numericTokenId, giftAmount, sendGiftTip, giftPayWith, giftDirect, minimumGift, walletAddress, t, _copy]);
+  }, [isAuthenticated, openLoginModal, streamEnded, numericTokenId, giftAmount, sendGiftTip, giftPayWith, giftDirect, minimumGift, walletAddress, t, _copy, appTokens, appGiftBalance, sendAppGift]);
 
   const handleEndStream = useCallback(async () => {
     if (!isAuthenticated) return;
@@ -3019,7 +3075,11 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 min={minimumGift}
                 step="1"
               />
-              <p className="text-[11px] text-zinc-500">{_copy("copy.50413ca0f259", { defaultValue: "Sent on-chain to the streamer's wallet and shown in the stream activity." })}</p>
+              <p className="text-[11px] text-zinc-500">
+                {appTokens
+                  ? t('liveGift.appBalance', 'Paid from your Tokens balance: {{amount}}', { amount: appGiftBalance != null ? appGiftBalance.toLocaleString() : '…' })
+                  : _copy("copy.50413ca0f259", { defaultValue: "Sent on-chain to the streamer's wallet and shown in the stream activity." })}
+              </p>
               {selectedGiftTier && (
                 <p className="text-[11px] text-zinc-300">
                   {t('liveGift.plays', 'Plays {{tier}} on the stream', {
@@ -3062,7 +3122,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               </p>
             </div>
 
-            {showGiftDrawer && walletAddress ? (
+            {showGiftDrawer && walletAddress && !appTokens ? (
               <Suspense fallback={null}>
                 <TipPayWith
                   amountDhb={0}
@@ -3077,10 +3137,10 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             <div className="space-y-2">
               <Button
                 onClick={handleSendGift}
-                disabled={isSendingGift || fundingGift || !giftAmount}
+                disabled={isSendingGift || fundingGift || sendingAppGift || !giftAmount}
                 className="w-full bg-white hover:bg-zinc-200 text-black py-5 font-semibold rounded-xl"
               >
-                {isSendingGift || fundingGift ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Gem className="w-4 h-4 mr-2" />}{_copy("copy.1c5ccbd708df", { defaultValue: "Send Gift" })}
+                {isSendingGift || fundingGift || sendingAppGift ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Gem className="w-4 h-4 mr-2" />}{_copy("copy.1c5ccbd708df", { defaultValue: "Send Gift" })}
                 {giftDirect && Number(giftAmount) > 0 ? <span className="ml-1.5 tabular-nums">· {giftCostIn(Number(giftAmount))} <span>{giftDirect.symbol}</span></span> : null}</Button>
               {giftSubsReady && stream.creatorId && !isOwnStream && (
                 <Button

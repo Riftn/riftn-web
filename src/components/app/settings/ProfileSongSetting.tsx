@@ -9,6 +9,7 @@ import { Switch } from '@/components/ui/switch';
 import { SoundPicker } from '@/features/post/components/SoundPicker';
 import { ProfileSongRow } from '@/components/app/profile/ProfileSong';
 import {
+  PROFILE_SONG_KEY,
   profileSongFromSound,
   profileSongPartLabel,
   readProfileSong,
@@ -54,7 +55,9 @@ export function ProfileSongSetting({ previewSong }: { /** State gallery: show th
     try {
       const info = await getAccountInfo(address);
       const merged = withProfileSong(info?.customs as Record<string, unknown> | undefined, next);
-      await updateProfile({ customs: merged });
+      // Removing says so out loud: the server keeps a song an older copy of
+      // customs merely left out, so only an explicit "" clears it.
+      await updateProfile({ customs: next ? merged : { [PROFILE_SONG_KEY]: '', ...merged } });
       auth?.patchUser?.({ customs: merged } as never);
       void queryClient.invalidateQueries({ queryKey: ['dehub-profile'] });
       if (done) toast.success(done);

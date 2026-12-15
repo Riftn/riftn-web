@@ -265,9 +265,10 @@ export function AppSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
         </div>
       )}
 
-      {/* Who is signed in, and what they hold. The chip opens the wallet. */}
+      {/* Who is signed in, and what they hold. The chip opens the wallet.
+          Right padding keeps the account switcher clear of the sheet's corner X. */}
       {isAuthenticated && user && (
-        <div className="mb-3 flex items-center gap-3 px-1">
+        <div className="mb-3 flex items-center gap-3 pl-1 pr-8">
           <Avatar className="h-11 w-11 flex-shrink-0">
             {user.avatarImageUrl && user.address && (
               <AvatarImage src={buildAvatarUrl(user.address, user.avatarImageUrl)} alt="" className="object-cover" />

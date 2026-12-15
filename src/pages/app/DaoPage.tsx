@@ -104,11 +104,11 @@ function RecentRow({ item }: { item: DaoContribution }) {
       href={daoTxUrl(item.chainId, item.txHash)}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-center justify-between gap-3 rounded-xl px-3 py-2 bg-white/[0.03] hover:bg-white/[0.06] transition-colors"
+      className="grid grid-cols-[minmax(0,1fr)_4.75rem_5rem_0.875rem] items-center gap-2 rounded-xl px-3 py-2 bg-white/[0.03] [@media(hover:hover)]:hover:bg-white/[0.06] transition-colors"
     >
-      <span className="text-sm text-zinc-300 truncate">{profile.name}</span>
-      <span className="text-xs text-zinc-500 shrink-0">{when}</span>
-      <span className="text-sm font-medium text-white tabular-nums shrink-0">+{formatDhb(item.amount)}</span>
+      <span className="min-w-0 text-sm text-zinc-300 truncate">{profile.name}</span>
+      <span className="text-xs text-zinc-500 tabular-nums text-right whitespace-nowrap">{when}</span>
+      <span className="text-sm font-medium text-white tabular-nums text-right whitespace-nowrap">+{formatDhb(item.amount)}</span>
       <ExternalLink className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
     </a>
   );

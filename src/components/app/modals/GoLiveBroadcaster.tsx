@@ -367,6 +367,13 @@ function isPathDeadError(error: unknown): boolean {
  * broadcast dropping, which must never be restarted underneath the creator.
  */
 const MEDIA_FAILURE_WINDOW_MS = 20_000;
+/**
+ * A broadcast that was on air and lost its connection (a Wi-Fi change, a dead
+ * spot) keeps publishing again for as long as the server holds the live open
+ * (STREAM_GRACE_PERIOD_SECONDS in the API), every few seconds.
+ */
+const DROP_RECONNECT_GRACE_MS = 90_000;
+const DROP_RECONNECT_EVERY_MS = 3_000;
 
 /** Turns the DOM's terse permission errors into something a creator can act on. */
 function describeMediaError(error: unknown): string {
@@ -1724,6 +1731,8 @@ export function GoLiveBroadcaster({
         // two the signaling fallback uses, and a route whose media has
         // already died is not worth a third attempt.
         let mediaRecoveryUsed = false;
+        // Set while a broadcast that was on air is being put back up.
+        let dropDeadline: number | null = null;
 
         // The last way out for a self-hosted start: every route has failed
         // before a byte of media, so the same stream moves to Livepeer and
@@ -1813,6 +1822,7 @@ export function GoLiveBroadcaster({
               if (cancelled) return;
               if (state === 'live') {
                 sawLive = true;
+                dropDeadline = null;
                 // A byte actually arrived: whatever this device remembered
                 // about the path it just used being dead is stale.
                 if (directSelfHosted) clearIngestUnreachable();
@@ -1821,6 +1831,12 @@ export function GoLiveBroadcaster({
                 onLiveRef.current?.();
               } else if (state === 'reconnecting') setPhase('reconnecting');
               else if (state === 'failed') {
+                // It was on air (or is already being put back): publish again
+                // rather than end the live on the first failure.
+                if (sawLive || dropDeadline != null) {
+                  void reconnectAfterDrop(opened, viaRelay);
+                  return;
+                }
                 // The server accepted the broadcast and the media never
                 // followed. That condemns the ROUTE exactly as a refused POST
                 // does, but the signaling side never sees it — which is how
@@ -1919,6 +1935,41 @@ export function GoLiveBroadcaster({
             setErrorMessage(describeMediaError(error));
             void teardown();
           }
+        };
+
+        /**
+         * Put a broadcast that dropped off the air back up on the same route,
+         * on the capture already running, until the server's grace runs out.
+         */
+        const reconnectAfterDrop = async (
+          dead: WhipSession | null,
+          viaRelay: boolean
+        ): Promise<void> => {
+          if (dropDeadline == null) dropDeadline = Date.now() + DROP_RECONNECT_GRACE_MS;
+          setPhase('reconnecting');
+          await dead?.stop().catch(() => undefined);
+          if (program.unwrap(guestMixer.unwrap(sessionRef.current)) === dead) sessionRef.current = null;
+          while (!cancelled && dropDeadline != null && Date.now() < dropDeadline) {
+            await new Promise((resolve) => setTimeout(resolve, DROP_RECONNECT_EVERY_MS));
+            if (cancelled) return;
+            try {
+              const next = await openSession(viaRelay);
+              if (cancelled) {
+                await next.stop();
+                return;
+              }
+              sessionRef.current = guestMixer.wrap(program.wrap(next, stream), stream);
+              // Its own state changes take it from here: live, or another try.
+              return;
+            } catch (error) {
+              logger.warn('Publishing again after a drop failed; retrying', { viaRelay, error: String(error) });
+            }
+          }
+          if (cancelled) return;
+          dropDeadline = null;
+          setPhase('error');
+          setErrorMessage(t('goLive.connectionFailed'));
+          void teardown();
         };
 
         let session: WhipSession;

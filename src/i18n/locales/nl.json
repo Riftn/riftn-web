@@ -1561,6 +1561,8 @@
     "seoDescription": "Bekijk de weergaven, likes en fooien die je Riftn-posts deze week kregen, per dag, vergeleken met vorige week."
   },
   "nav": {
+    "dropToPinHome": "Sleep hierheen om aan Home vast te pinnen",
+    "dropToUnpinHome": "Sleep hierheen om van Home te verwijderen",
     "market": "Markt",
     "earnings": "Inkomsten",
     "activity": "Activiteit",
@@ -8868,6 +8870,7 @@
     "accept": "Accepteren",
     "yourListings": "Jouw aanbiedingen",
     "recentSales": "Recente verkopen",
+    "traits": "Kenmerken",
     "notListed": "Nog niet te koop. Doe een bod en de eigenaar kan het accepteren.",
     "listBundle": "Als bundel te koop zetten",
     "thisNft": "Deze NFT",
@@ -11532,6 +11535,8 @@
   },
   "liveGift": {
     "notEnoughToken": "Niet genoeg {{symbol}} voor dit cadeau",
+    "notEnoughTokens": "Niet genoeg Tokens voor dit cadeau",
+    "appBalance": "Betaald met je Tokens-saldo: {{amount}}",
     "pickTier": "Kies een viering",
     "plays": "Speelt {{tier}} op de stream",
     "you": "Jij",
@@ -26381,6 +26386,9 @@
     "seoDescription": "Koop Riftn Tokens met ETH, USDC, BTC, SOL en meer. Tokens staan binnen enkele minuten op je Riftn-saldo."
   },
   "statsGrowth": {
+    "allMembers": "Alle leden",
+    "snapshotFooter": "Communitysnapshot · {{time}} · Wordt elke minuut vernieuwd. Vandaag is gedeeltelijk. Historische snapshots kunnen vóór middernacht vallen.",
+    "estimateNote": "Aantallen actieve gebruikers kunnen een ingestelde externe schatting bevatten.",
     "title": "Samen groeien we",
     "mission": "Eén community. Eén missie.",
     "ariaLabel": "Community-mijlpalen",

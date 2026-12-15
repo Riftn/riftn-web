@@ -1,12 +1,14 @@
 interface Snapshot {
   fetchedAt: string;
   totals: { registered: number; total?: number };
-  recorded?: { daily: number; monthly: number };
+  /** The platform's active counts: the same figures the activity tiles and chart show. */
+  active?: { daily: number; monthly: number };
   history: { days: Array<{
     date: string;
     registered: number;
     total?: number;
-    recorded?: { daily: number; monthly: number };
+    activeDaily?: number | null;
+    activeMonthly?: number | null;
   }> };
 }
 
@@ -23,15 +25,16 @@ export function growthReport(data: Snapshot) {
   const today = Date.parse(data.fetchedAt.slice(0, 10) + 'T00:00:00Z');
   const date = (offset: number) => new Date(today - offset * day).toISOString().slice(0, 10);
   const history = new Map(data.history.days.map(row => [row.date, row]));
-  const week = Array.from({ length: 7 }, (_, i) => history.get(date(i + 1))?.recorded?.daily);
+  const week = Array.from({ length: 7 }, (_, i) => history.get(date(i + 1))?.activeDaily);
   const average = week.every(valid) ? week.reduce((sum, n) => sum + n, 0) / 7 : null;
   return goals.map(({ key, label, target, steps, lag }) => {
-    // Members = the same total the Members card and chart show.
+    // One source per metric: members is the same total the Members card and
+    // chart show, and active users are the same counts as the activity tiles.
     const current = key === 'registered' ? (data.totals.total ?? data.totals.registered) :
-      key === 'activeDaily' ? data.recorded?.daily : data.recorded?.monthly;
+      key === 'activeDaily' ? data.active?.daily : data.active?.monthly;
     function read(row?: Snapshot['history']['days'][number]) {
       return key === 'registered' ? (row?.total ?? row?.registered) :
-        key === 'activeDaily' ? row?.recorded?.daily : row?.recorded?.monthly;
+        key === 'activeDaily' ? row?.activeDaily : row?.activeMonthly;
     }
     const series = Array.from({ length: 31 }, (_, i) => {
       const stamp = date(31 - i);

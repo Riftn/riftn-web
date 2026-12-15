@@ -1561,6 +1561,8 @@
     "seoDescription": "Vois les vues, j’aime et pourboires de tes publications Riftn cette semaine, jour par jour, par rapport à la semaine dernière."
   },
   "nav": {
+    "dropToPinHome": "Déposez ici pour épingler à l'accueil",
+    "dropToUnpinHome": "Déposez ici pour retirer de l'accueil",
     "market": "Marché",
     "earnings": "Gains",
     "activity": "Activité",
@@ -8683,6 +8685,7 @@
     "accept": "Accepter",
     "yourListings": "Tes annonces",
     "recentSales": "Ventes récentes",
+    "traits": "Attributs",
     "notListed": "Pas encore en vente. Fais une offre et le détenteur pourra l'accepter.",
     "listBundle": "Mettre en vente en lot",
     "thisNft": "Ce NFT",
@@ -11347,6 +11350,8 @@
   },
   "liveGift": {
     "notEnoughToken": "Pas assez de {{symbol}} pour ce cadeau",
+    "notEnoughTokens": "Pas assez de Tokens pour ce cadeau",
+    "appBalance": "Payé avec ton solde de Tokens : {{amount}}",
     "pickTier": "Choisissez une célébration",
     "plays": "Joue {{tier}} sur le stream",
     "you": "Vous",
@@ -26137,6 +26142,9 @@
     "seoDescription": "Achetez des Tokens Riftn avec ETH, USDC, BTC, SOL et plus. Les Tokens arrivent sur votre solde Riftn en quelques minutes."
   },
   "statsGrowth": {
+    "allMembers": "Tous les membres",
+    "snapshotFooter": "Instantané de la communauté · {{time}} · Actualisé chaque minute. Aujourd'hui est partiel. Les instantanés historiques peuvent précéder minuit.",
+    "estimateNote": "Les comptes d'actifs peuvent inclure une estimation externe configurée.",
     "title": "Grandir ensemble",
     "mission": "Une communauté. Une mission.",
     "ariaLabel": "Étapes de la communauté",

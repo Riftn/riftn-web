@@ -282,3 +282,11 @@ html:is([data-theme='light'], [data-system-tone='light'])
   [data-emoji-section-heading]:not(:where([data-keep-dark], [data-keep-dark] *)) {
   background-color: var(--sl-card, #f4f4f6) !important;
 }
+
+/* The audio mini player's waveform is drawn in white for the dark panel. On
+   the light panel the played part vanished, so the song's progress could not
+   be seen. Ink bars instead: the opacity per bar still separates played from
+   unplayed. */
+html:is([data-theme='light'], [data-system-tone='light']) [data-glass-mini-audio] svg rect {
+  fill: #0b0b0d;
+}

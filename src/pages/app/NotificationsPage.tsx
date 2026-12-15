@@ -1759,7 +1759,9 @@ export const NotificationItem = memo(function NotificationItem({
             setIsClosing(true);
             bundle.allIds.forEach(id => onMarkAsRead(id));
           }}
-          className="absolute left-0 top-[19px] flex h-6 w-[18px] items-center justify-center"
+          // Phones: the whole strip left of the avatar takes the tap; a near
+          // miss on the 24px target opened the row (Requests d18c42bf).
+          className="absolute left-0 top-[19px] z-[2] flex h-6 w-[18px] items-center justify-center max-sm:top-2 max-sm:h-[54px]"
           aria-label={_copy("copy.50c8b81faf51", { defaultValue: "Mark as read" })}
           title={_copy("copy.50c8b81faf51", { defaultValue: "Mark as read" })}
         >
@@ -2650,6 +2652,10 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
     ? bundledNotifications.filter(bundle => bundle.allIds.some(id => selection.has(id))).length
     : 0;
   const allShownSelected = selectableIds.length > 0 && selectedIds.length === selectableIds.length;
+  // Every loaded row picked on the unfiltered list while older pages remain:
+  // deleting just those let older ones surface straight after (Requests
+  // 1618c2ba). Delete then clears the whole history on the server instead.
+  const deleteAllMode = allShownSelected && !!hasNextPage && activeTab === 'all' && !searchQuery;
 
   const deleteSelected = async () => {
     const wallet = pageWalletAddress;
@@ -2999,24 +3005,48 @@ export default function NotificationsPage({ inDrawer = false }: { inDrawer?: boo
             />
           ) : undefined}
           tabs={selection ? (
-            <div className="flex flex-wrap items-center justify-end gap-2 px-3 py-2" data-notification-selection-actions>
-              <Button type="button" variant="ghost" ref={cancelSelectionButton} className="min-h-11 px-2" disabled={isDeleting}
+            // Phones: one line that fits the 36px pill row. Wrapped onto two
+            // lines it was clipped by the pill (Requests 8095b1ac).
+            <div className={phonePill
+                ? "flex h-9 flex-nowrap items-center justify-end gap-1.5 pr-1"
+                : "flex flex-wrap items-center justify-end gap-2 px-3 py-2"} data-notification-selection-actions>
+              <Button type="button" variant="ghost" ref={cancelSelectionButton}
+                className={phonePill ? "h-8 w-8 shrink-0 p-0" : "min-h-11 px-2"} disabled={isDeleting}
+                aria-label={phonePill ? t('common.cancel', { defaultValue: 'Cancel' }) : undefined}
                 onClick={() => setSelection(null)}>
-                {t('common.cancel', { defaultValue: 'Cancel' })}
+                {phonePill ? <XIcon className="h-4 w-4" aria-hidden="true" /> : t('common.cancel', { defaultValue: 'Cancel' })}
               </Button>
-              <Button type="button" variant="secondary" className="min-h-11 px-2"
+              <Button type="button" variant="secondary" className={phonePill ? "h-8 min-w-0 shrink px-2.5 text-[13px]" : "min-h-11 px-2"}
                 disabled={isDeleting || !selectableIds.length}
                 onClick={() => setSelection(new Set(allShownSelected ? [] : selectableIds))}>
-                {allShownSelected
-                  ? t('notifications.deselectAll', { defaultValue: 'Deselect all' })
-                  : t('notifications.selectAllShown', { defaultValue: 'Select all shown' })}
+                <span className="min-w-0 truncate">
+                  {allShownSelected
+                    ? t('notifications.deselectAll', { defaultValue: 'Deselect all' })
+                    : t('notifications.selectAllShown', { defaultValue: 'Select all shown' })}
+                </span>
               </Button>
-              <Button type="button" variant="destructive" className="min-h-11 min-w-[104px] px-2"
-                loading={isDeleting} disabled={!selectedIds.length} onClick={() => void deleteSelected()}>
-                {selectedCount
-                  ? t('notifications.deleteSelection', { selected: formatCount(selectedCount), defaultValue: 'Delete ({{selected}})' })
-                  : t('common.delete', { defaultValue: 'Delete' })}
-              </Button>
+              {deleteAllMode && pageWalletAddress ? (
+                <ClearNotificationsControl
+                  key={pageWalletAddress}
+                  wallet={pageWalletAddress}
+                  disabled={false}
+                  onCleared={() => setSelection(null)}
+                  trigger={
+                    <Button type="button" variant="destructive" className={phonePill ? "h-8 min-w-0 shrink px-2.5 text-[13px]" : "min-h-11 min-w-[104px] px-2"}>
+                      <span className="min-w-0 truncate">{t('notifications.clearAllAction')}</span>
+                    </Button>
+                  }
+                />
+              ) : (
+                <Button type="button" variant="destructive" className={phonePill ? "h-8 min-w-0 shrink px-2.5 text-[13px]" : "min-h-11 min-w-[104px] px-2"}
+                  loading={isDeleting} disabled={!selectedIds.length} onClick={() => void deleteSelected()}>
+                  <span className="min-w-0 truncate">
+                    {selectedCount
+                      ? t('notifications.deleteSelection', { selected: formatCount(selectedCount), defaultValue: 'Delete ({{selected}})' })
+                      : t('common.delete', { defaultValue: 'Delete' })}
+                  </span>
+                </Button>
+              )}
             </div>
           ) : (
             <PageTabs
