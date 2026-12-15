@@ -53,7 +53,7 @@ const PillContext = createContext(false);
  * (a 16px icon in 10px of padding), page icons at 18px (the size Home's tab
  * glyphs draw at), and one 14px semibold line of text.
  */
-export const PILL_ROW = 'min-h-9';
+export const PILL_ROW = 'h-9 shrink-0';
 export const PILL_LEAD_ICON = 'h-[18px] w-[18px]';
 export const PILL_TEXT = 'text-[14px] font-semibold leading-tight';
 /** A plain icon button in the pill (IslandAction's look), for triggers that
