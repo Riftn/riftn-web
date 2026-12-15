@@ -688,17 +688,10 @@ export function HomeFeed(props: HomeFeedProps) {
   const { theme } = useAppTheme();
   const kids = useKidsModeLock();
   const { pathname } = useLocation();
-  const [browse, setBrowse] = useState(false);
-  const close = useCallback(() => setBrowse(true), []);
   const enabled = theme === 'scroller' && !kids && props.active !== false &&
-    props.scrollerVisible !== false && !props.pinnedPostId && !props.showFilters && isHomePath(pathname);
-  useEffect(() => { if (!enabled) setBrowse(false); }, [enabled]);
+    props.scrollerVisible !== false && !props.pinnedPostId && isHomePath(pathname);
   if (!enabled) return <StandardHomeFeed {...props} />;
-  if (browse) return <>
-    <button className="scroller-return" onClick={() => setBrowse(false)}>{'Scroller'}</button>
-    <StandardHomeFeed {...props} />
-  </>;
-  return <Suspense fallback={null}><ScrollerFeed onClose={close} /></Suspense>;
+  return <Suspense fallback={null}><ScrollerFeed showFilters={props.showFilters} /></Suspense>;
 }
 
 function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters = false, pinnedPostId, filtersPortalRef, chipsPortalRef }: HomeFeedProps) {
