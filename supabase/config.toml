@@ -488,3 +488,6 @@ verify_jwt = false
 
 [functions.tv-channel-health]
   verify_jwt = false
+
+[functions.official-crosspost-relay]
+verify_jwt = false
