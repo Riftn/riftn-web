@@ -1,7 +1,7 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { tokenLabel } from '@/lib/token-label';
-import { useState, useMemo, useCallback, lazy, Suspense } from 'react';
+import { useEffect, useState, useMemo, useCallback, lazy, Suspense } from 'react';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import qrcode from 'qrcode-generator';
 import { useQuery } from '@tanstack/react-query';
@@ -114,6 +114,14 @@ interface GroupedToken {
   chains: WalletToken[]; // individual per-chain entries
 }
 
+// Peer handles payment verification. Never infer settlement from a browser return.
+const PEER_BUY = 'https://app.peer.xyz/buy';
+const PEER_METHODS = [
+  ['Revolut', '/revolut'], ['Wise', '/wise'], ['PayPal', '/paypal'],
+  ['Venmo', '/venmo'], ['Cash App', '/cashapp'], ['Zelle', '/zelle'], ['UPI', '/upi'],
+] as const;
+const BASE_USDC_ADDRESS = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913';
+
 export default function FullWalletPage() {
   const { t: _copy } = _useCopy();
   const { isAuthenticated, walletAddress } = useAuth();
@@ -135,6 +143,17 @@ export default function FullWalletPage() {
   const [tradeOpen, setTradeOpen] = useState(false);
 
   const { allTokens, isLoading, failedChains, refetch } = useAllChainsTokens();
+
+  const [peerOwner, setPeerOwner] = useState<string | null>(null);
+  const peerAddress = walletAddress && /^0x[0-9a-f]{40}$/i.test(walletAddress) && !/^0x0{40}$/i.test(walletAddress) ? walletAddress : null;
+  const peerOpen = !!peerAddress && peerOwner === peerAddress;
+  const peerUsdc = allTokens.find(token => token.chainId === BASE_CHAIN_ID && token.address.toLowerCase() === BASE_USDC_ADDRESS);
+  useEffect(() => {
+    if (!peerOpen) return;
+    const refresh = () => { void refetch(); };
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, [peerOpen, refetch]);
 
   // Wallet + staked + giveaway, defined once in the hook so this page, the
   // Settings row and the badge ladder cannot drift apart again.
@@ -471,6 +490,12 @@ export default function FullWalletPage() {
       </div>
 
 
+      {peerAddress && (
+        <Button variant="glass" className="w-full rounded-xl gap-2" onClick={() => setPeerOwner(peerAddress)}>
+          <Globe className="h-4 w-4" />{t('wallet.peer.title', { defaultValue: 'Buy USDC with Peer' })} · Base
+        </Button>
+      )}
+
       {/* Search */}
       <div className="relative">
         <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
@@ -606,6 +631,32 @@ export default function FullWalletPage() {
         allTokens={allWithBalance}
         onTokenChange={setSelectedToken}
       />
+
+      {peerOpen && peerAddress && (
+        <Dialog open onOpenChange={open => { if (!open) setPeerOwner(null); }}>
+          <DialogContent data-wallet-page className="max-h-[85dvh] overflow-y-auto bg-zinc-950 text-white border-white/10 sm:max-w-sm">
+            <DialogHeader><DialogTitle>{t('wallet.peer.title', { defaultValue: 'Buy USDC with Peer' })}</DialogTitle></DialogHeader>
+            <p className="text-sm text-zinc-300">{t('wallet.peer.guide', { defaultValue: 'Choose USDC on Base. Check fees, holds and the receiving wallet before paying the seller. Peer may require its app or browser extension.' })}</p>
+            <div className="rounded-xl bg-white/5 p-3 space-y-2">
+              <p className="text-xs text-zinc-400">{t('wallet.peer.address', { defaultValue: 'Your Riftn address on Base' })}</p>
+              <p className="font-mono text-sm break-all select-all">{peerAddress}</p>
+              <Button variant="glass" className="w-full" onClick={() => handleCopy(peerAddress)}>{t('wallet.copyAddress', 'Copy address')}</Button>
+            </div>
+            <p className="text-xs text-zinc-300">{t('wallet.peer.transfer', { defaultValue: 'If Peer pays a different wallet you control, send the USDC from there to this address on Base. Verify the full address before sending. Buying USDC does not buy Riftn tokens.' })}</p>
+            <div className="grid grid-cols-2 gap-2">
+              {PEER_METHODS.map(([name, path]) => (
+                <a key={path} href={PEER_BUY + path} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-white/10 p-3 text-center text-sm hover:bg-white/20">{name} ↗</a>
+              ))}
+              <a href={PEER_BUY} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-white p-3 text-center text-sm text-black">{t('wallet.peer.more', { defaultValue: 'All payment methods' })} ↗</a>
+            </div>
+            <p aria-live="polite" className="text-sm">{t('wallet.peer.balance', { defaultValue: 'Base USDC balance' })} · {peerUsdc ? peerUsdc.formattedBalance : '—'}</p>
+            <Button variant="glass" onClick={() => void refetch()}>{t('wallet.peer.refresh', { defaultValue: 'Refresh balance' })}</Button>
+            {peerUsdc && peerUsdc.balance > BigInt(0) && (
+              <Button onClick={() => { setPeerOwner(null); setTradeOpen(true); }}>{t('wallet.trade')}</Button>
+            )}
+          </DialogContent>
+        </Dialog>
+      )}
 
       {/* Receive Dialog */}
       <Dialog open={receiveDialogOpen} onOpenChange={setReceiveDialogOpen}>
