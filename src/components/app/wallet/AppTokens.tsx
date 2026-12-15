@@ -21,6 +21,7 @@ import {
 } from '@/lib/api/dehub/app-tokens';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { BankTopupDialog, useBankTopupPacks } from './BankTopup';
+import { CryptoTokenBuyDialog, useCryptoTopupEnabled } from './CryptoTokenBuy';
 
 /**
  * App tokens in the wallet: DHB held on Riftn, not on a chain. The row opens
@@ -39,6 +40,9 @@ function personName(p?: AppTokenPerson) {
 function EntryRow({ entry }: { entry: AppTokenEntry }) {
   const { t } = useTranslation();
   const who = personName(entry.counterparty);
+  const receipt = entry.receipt;
+  const url = receipt && /^0x[a-fA-F0-9]{40}$/.test(receipt.contract) && /^[1-9][0-9]{0,77}$/.test(receipt.id)
+    ? `https://bscscan.com/nft/${receipt.contract}/${receipt.id}` : null;
   const label = {
     opening: t('appTokens.kindOpening'),
     send: t('appTokens.kindSent', { name: who }),
@@ -59,6 +63,11 @@ function EntryRow({ entry }: { entry: AppTokenEntry }) {
         <p className="text-xs text-zinc-500 truncate">
           {new Date(entry.at).toLocaleString()}{entry.note ? ` · ${entry.note}` : ''}
         </p>
+        {url && (
+          <a className="text-sm text-white underline underline-offset-2" href={url} target="_blank" rel="noopener noreferrer">
+            {t("postInfo.viewOnExplorer", { explorer: "BscScan" })} ↗
+          </a>
+        )}
       </div>
       <span className={`shrink-0 text-sm font-medium ${positive ? 'text-emerald-400' : 'text-white'}`}>
         {positive ? '+' : '−'}{fmt(entry.amount.replace('-', ''))} <DhbCoin />
@@ -75,6 +84,9 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
   const [open, setOpen] = useState(false);
   const [topupOpen, setTopupOpen] = useState(false);
   const canTopUp = useBankTopupPacks(open).data?.enabled === true;
+  const canBuyWithCrypto = useCryptoTopupEnabled();
+  const [cryptoOpen, setCryptoOpen] = useState(false);
+  const actionCount = 1 + (canTopUp ? 1 : 0) + (canBuyWithCrypto ? 1 : 0);
   // Not useAuth: the state gallery draws this without an AuthProvider.
   const walletAddress = useContext(AuthContext)?.walletAddress;
   const { data: credits } = useQuery({
@@ -127,7 +139,12 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
                 </p>
               </div>
             )}
-            <div className={canTopUp ? 'grid grid-cols-2 gap-2' : ''}>
+            <div className={actionCount === 3 ? 'grid grid-cols-3 gap-2' : actionCount === 2 ? 'grid grid-cols-2 gap-2' : ''}>
+              {canBuyWithCrypto && (
+                <Button variant="glass" className="w-full h-11 rounded-xl" onClick={() => { setOpen(false); setCryptoOpen(true); }}>
+                  {canTopUp ? t('nearBuy.title') : t('bankTopup.addTokens')}
+                </Button>
+              )}
               {canTopUp && (
                 <Button variant="glass" className="w-full h-11 rounded-xl" onClick={() => { setOpen(false); setTopupOpen(true); }}>
                   {t('bankTopup.addTokens')}
@@ -152,6 +169,7 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
         </DrawerContent>
       </Drawer>
       {canTopUp && <BankTopupDialog open={topupOpen} onOpenChange={setTopupOpen} />}
+      {canBuyWithCrypto && <CryptoTokenBuyDialog open={cryptoOpen} onOpenChange={setCryptoOpen} />}
     </>
   );
 }

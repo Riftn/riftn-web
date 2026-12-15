@@ -1,19 +1,17 @@
 /**
  * Translate Text Edge Function
  * ============================
- * Uses free translation APIs (MyMemory) for translations with AI fallback.
+ * Translate with Luna first and use paid fallbacks on failure.
  *
  * Two caches then provider tiers, cheapest first. Every provider returns null
  * rather than throwing, so a dead tier falls through to the next:
  *   L1  in-isolate Map      — free, but dies with the isolate and is not shared
  *   L2  post_translations   — shared across isolates, evicted when idle
- *   P1  MyMemory            — public prose, known standard language pair, at most 500 UTF-8 bytes
- *   P2  free model tiers    — Groq / Mistral / Cloudflare, see _shared/free-models.ts
- *   P3  OpenAI direct       — GPT-6 Luna via the Edge secret or Supabase Vault
- *   P4  Gemini direct       — GEMINI_API_KEY, parked on 402/429
- *   P5  fal / OpenRouter    — FAL_KEY, routed to a non-Google model on purpose,
+ *   P1  OpenAI direct       — GPT-6 Luna via the Edge secret or Supabase Vault
+ *   P2  Gemini direct       — GEMINI_API_KEY, parked on 402/429
+ *   P3  fal / OpenRouter    — FAL_KEY, routed to a non-Google model on purpose,
  *                             parked on 401/402/403/429
- *   P6  AI gateway          — metered reseller, last resort
+ *   P4  AI gateway          — metered reseller, last resort
  *
  * Which paid account is out of credit changes from week to week, so it is not
  * written down here: the breakers skip a dead tier on their own, and the
@@ -27,11 +25,10 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { rateLimitByIp } from "../_shared/auth.ts";
 import { languageNameFor } from "../_shared/language-names.ts";
-import { tryFree } from "../_shared/free-models.ts";
 import { hasUnexpectedHan } from '../_shared/translation-target-script.ts';
-import { answersInsteadOfTranslating, canUseMyMemory, comparableLanguage, preservesProtectedText, translationProse } from './quality.ts';
+import { answersInsteadOfTranslating, comparableLanguage, preservesProtectedText, translationProse } from './quality.ts';
 import { createTranslationUsage, type TranslationUsage } from './usage.ts';
-import { controlRpc, controlledProviderFetch, ProviderControlError } from '../_shared/provider-control.ts';
+import { controlRpc, ProviderControlError } from '../_shared/provider-control.ts';
 
 const corsHeaders = {
   'Access-Control-Expose-Headers': 'Retry-After',
@@ -280,66 +277,6 @@ function looksLikeTranslationJunk(input: string, output: string): boolean {
     }
   }
   return false;
-}
-
-async function translateWithMyMemory(text: string, targetLang: string, sourceLang: string): Promise<TranslateResponse | null> {
-  const source = sourceLang === 'zh' ? 'zh-CN' : sourceLang;
-  const target = targetLang === 'zh' ? 'zh-CN' : targetLang;
-  const query = new URLSearchParams({ q: text, langpair: `${source}|${target}` });
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 5000);
-  try {
-    const response = await controlledProviderFetch('mymemory', `https://api.mymemory.translated.net/get?${query}`, { signal: controller.signal });
-    if (!response.ok) return null;
-    const data = await response.json();
-    const translatedText = data.responseData?.translatedText;
-    if (Number(data.responseStatus) !== 200 || !isUsableTranslation(text, translatedText, sourceLang)) return null;
-    if (translatedText.trim().toLowerCase() === text.trim().toLowerCase()) return null;
-    if (data.responseData.detectedLanguage && comparableLanguage(data.responseData.detectedLanguage) !== sourceLang) return null;
-    return { translatedText, detectedLanguage: { language: sourceLang, confidence: 0.9 } };
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
-/**
- * The free model tiers (Groq, Mistral, Cloudflare — whichever have keys set),
- * with the same prompt as the paid ones. Null when none is configured, all are
- * rate limited, or the answer is empty or a refusal.
- */
-async function translateWithFreeModels(
-  text: string,
-  systemPrompt: string,
-  publicContent: boolean,
-  accepts: (output: unknown) => boolean,
-  usage: TranslationUsage,
-): Promise<{ result: TranslateResponse; provider: string } | null> {
-  const res = await tryFree({
-    messages: [
-      { role: 'system', content: systemPrompt },
-      { role: 'user', content: text },
-    ],
-    temperature: 0.1,
-    max_tokens: 4000,
-  }, {
-    label: 'translate-text', publicContent, meter: usage.meter, fetchProvider: usage.fetchProvider,
-    acceptOutput: payload => accepts(chatTranslation(payload)),
-  }).catch(() => null);
-  if (!res) return null;
-
-  try {
-    const data = await res.json();
-    const translatedText = chatTranslation(data);
-    if (!translatedText) return null;
-    return {
-      result: { translatedText, detectedLanguage: { language: 'auto', confidence: 0.9 } },
-      provider: res.headers.get('x-free-provider') ?? 'unknown',
-    };
-  } catch {
-    return null;
-  }
 }
 
 const TRANSLATOR_SYSTEM_PROMPT = (targetLanguageName: string) =>
@@ -889,7 +826,6 @@ serve(async (req) => {
     const comparableTarget = comparableLanguage(targetLang);
     if (sourceLang === comparableTarget) return json({ translatedText: text, sameLanguage: true });
 
-    const useMyMemory = canUseMyMemory(isPublicText, text, sourceLang, targetLang);
     // A provider that hands back a light rewording of the input has told us the
     // text is already in the target language. Answer that, rather than trying
     // the next provider until one changes the words enough to pass.
@@ -903,9 +839,9 @@ serve(async (req) => {
       return isUsableTranslation(text, output, sourceLang) && !hasUnexpectedHan(text, output, targetLang);
     };
     const alreadyInTarget = () => json({ translatedText: text, sameLanguage: true });
-    const acceptsCached = (output: string, provider: string, source: string | null) => {
-      if (provider === 'same-language' || provider === 'mymemory-segments' || provider.includes('verbatim')) return false;
-      if (provider === 'mymemory' && (!useMyMemory || !source || comparableLanguage(source) !== sourceLang)) return false;
+    const acceptsCached = (output: string, provider: string) => {
+      if (provider === 'same-language' || provider.includes('verbatim')) return false;
+      if (provider.startsWith('mymemory') || provider.startsWith('free-llm:')) return false;
       return accepts(output) && output.trim() !== text.trim();
     };
     const isChineseVariant = comparableTarget === 'zh' || comparableTarget === 'zh-tw';
@@ -961,35 +897,11 @@ serve(async (req) => {
       return json(result);
     }
 
-    if (useMyMemory) {
-      const result = await translateWithMyMemory(text, comparableTarget, sourceLang);
-      if (result && accepts(result.translatedText)) return respond(result, 'mymemory');
-      if (reworded) return alreadyInTarget();
-    }
-
     // Models see full context for long, ambiguous, dialect and mixed-language
     // text. Each attempt reserves capacity before its network request.
     const systemPrompt = TRANSLATOR_SYSTEM_PROMPT(targetLanguageName) + (isChat ? CHAT_TRANSLATION_RULES : '');
     usage = createTranslationUsage(isLocaleFill, workStarted + 240000);
     const maxOutputTokens = Math.max(4000, Math.min(12000, new TextEncoder().encode(text).length));
-    const free = maxOutputTokens === 4000
-      ? await translateWithFreeModels(text, systemPrompt, isPublicText, accepts, usage)
-      : null;
-    if (free) return respond(free.result, `free-llm:${free.provider}`);
-    if (reworded) return alreadyInTarget();
-
-    if (usage.blocked) {
-      console.warn('Daily paid translation cap reached, refusing paid tiers');
-      return new Response(
-        JSON.stringify({
-          error: 'Translation is busy right now, try again later.',
-          code: usage.blocked.code,
-        }),
-        { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Retry-After': String(usage.blocked.retryAfter) } },
-      );
-    }
-    usage.skip('free', isPublicText ? 'unavailable' : 'private_unavailable');
-
     const luna = await translateWithLuna(text, systemPrompt, accepts, maxOutputTokens, usage);
     if (luna) return respond(luna, 'openai:gpt-6-luna');
     if (reworded) return alreadyInTarget();

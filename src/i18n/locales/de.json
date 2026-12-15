@@ -7213,6 +7213,7 @@
     "youGet": "Du bekommst",
     "holderGets": "Der Inhaber bekommt",
     "offerNote": "Dein {{symbol}} bleibt in deinem Wallet, bis der Inhaber akzeptiert. Jederzeit abbrechen.",
+    "dhbPausedNote": "In altem DHB bepreist, das gerade nicht gesendet werden kann, deshalb kann es niemand kaufen. Storniere und biete es in {{coin}} neu an.",
     "listNote": "Das NFT bleibt in deinem Wallet, bis es verkauft wird. Beim ersten Mal fragt dein Wallet, ob der Markt diese Sammlung bewegen darf.",
     "notOpen": "Der Markt ist noch nicht geöffnet.",
     "list": "Listen",

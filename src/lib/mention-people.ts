@@ -17,6 +17,7 @@
  */
 
 import { apiCall } from '@/lib/api/dehub/core';
+import { followCountsHidden } from '@/lib/follow-counts';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { ASSISTANT_AVATAR, isAssistantAddress } from '@/lib/assistant';
 import type { MentionUser } from '@/components/app/mentions';
@@ -105,6 +106,8 @@ export interface PeopleApiRow {
   followings?: number;
   followerCount?: number;
   followingCount?: number;
+  customs?: Record<string, unknown> | null;
+  followerCountVisible?: boolean;
 }
 
 export function toMentionUser(u: PeopleApiRow): MentionUser {
@@ -117,8 +120,8 @@ export function toMentionUser(u: PeopleApiRow): MentionUser {
     isVerified: u.isVerified ?? false,
     badgeBalance: u.hideBadgeAndBalance ? 0 : u.badgeBalance,
     badgeLock: u.hideBadgeAndBalance ? null : u.badgeLock,
-    followerCount: typeof u.followerCount === 'number' ? u.followerCount : (typeof u.followers === 'number' ? u.followers : undefined),
-    followingCount: typeof u.followingCount === 'number' ? u.followingCount : (typeof u.followings === 'number' ? u.followings : undefined),
+    followerCount: followCountsHidden(u) ? undefined : typeof u.followerCount === 'number' ? u.followerCount : (typeof u.followers === 'number' ? u.followers : undefined),
+    followingCount: followCountsHidden(u) ? undefined : typeof u.followingCount === 'number' ? u.followingCount : (typeof u.followings === 'number' ? u.followings : undefined),
     isFollowing: u.isFollowing,
     followsYou: u.followsYou,
     isAssistant: assistant,
