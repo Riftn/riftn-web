@@ -145,16 +145,15 @@ export function replaceEditorSuggestion(root: HTMLElement, next: string): void {
     end--;
     nextEnd--;
   }
-  root.focus();
-  setEditorCaret(root, start);
-  const selection = window.getSelection();
-  if (!selection?.rangeCount) return;
-  const range = selection.getRangeAt(0).cloneRange();
-  setEditorCaret(root, end);
-  const ending = selection.getRangeAt(0);
+  // Built from the DOM alone. A pick from the mention sheet arrives while the
+  // sheet still holds focus, and a selection-based edit then silently did
+  // nothing on desktop browsers that keep the selection in the sheet's input.
+  const range = editorRangeAt(root, start);
+  const ending = editorRangeAt(root, end);
   range.setEnd(ending.endContainer, ending.endOffset);
   range.deleteContents();
   range.insertNode(document.createTextNode(next.slice(start, nextEnd)));
+  root.focus();
   setEditorCaret(root, nextEnd);
 }
 
@@ -183,6 +182,13 @@ export function getEditorCaret(root: HTMLElement): number | null {
 export function setEditorCaret(root: HTMLElement, offset: number): void {
   const selection = window.getSelection();
   if (!selection) return;
+  const range = editorRangeAt(root, offset);
+  selection.removeAllRanges();
+  selection.addRange(range);
+}
+
+/** A collapsed range at `offset` in the post text. Touches neither focus nor the selection. */
+function editorRangeAt(root: HTMLElement, offset: number): Range {
   const range = document.createRange();
   let placed = false;
   walk(root, (piece) => {
@@ -206,6 +212,5 @@ export function setEditorCaret(root: HTMLElement, offset: number): void {
     range.collapse(false);
   }
   range.collapse(true);
-  selection.removeAllRanges();
-  selection.addRange(range);
+  return range;
 }

@@ -32,6 +32,7 @@ import type { DeHubUser } from '@/lib/api/dehub/types';
 
 import { formatCount as formatShortCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
+import { followCountsHidden } from '@/lib/follow-counts';
 import { localTimeLine, useProfileLocalTime } from '@/hooks/use-profile-local-time';
 interface ProfileHoverCardProps {
   /** The wallet address / creator ID */
@@ -64,6 +65,8 @@ interface ProfileData {
   isOwnProfile: boolean;
   /** Set only when they switched on "show my local time". */
   timeZone: string | null;
+  /** They switched off "Show my follower numbers". */
+  hideCounts: boolean;
 }
 
 export function ProfileHoverCard({
@@ -127,6 +130,7 @@ export function ProfileHoverCard({
         isFollowing: following,
         isOwnProfile: walletAddress?.toLowerCase() === address.toLowerCase(),
         timeZone: typeof user.customs?.publicTimeZone === 'string' ? user.customs.publicTimeZone : null,
+        hideCounts: followCountsHidden(user as { customs?: Record<string, unknown> | null; followerCountVisible?: boolean }),
       });
       fetchedRef.current = userId;
 
@@ -263,6 +267,7 @@ export function ProfileHoverCard({
             )}
 
             {/* Stats */}
+            {(!profile.hideCounts || profile.isOwnProfile) && (
             <div className="flex items-center gap-4 mt-3">
               <span className="text-xs">
                 <span className="text-white font-semibold">{formatCount(profile.following)}</span>
@@ -273,6 +278,7 @@ export function ProfileHoverCard({
                 <span className="text-white/60 ml-1">{_copy("copy.a145ab342a4a", { defaultValue: "Followers" })}</span>
               </span>
             </div>
+            )}
           </div>
         ) : null}
       </HoverCardContent>

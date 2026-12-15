@@ -32,6 +32,34 @@ export function squeezeBlankLines(text: string): string {
 const overflowVerdicts = new Map<string, boolean>();
 const VERDICT_CACHE_MAX = 500;
 
+/**
+ * Whether a line-clamped box is hiding text. Only a hidden part of at least
+ * half a line counts: emoji and mixed fonts make line boxes a pixel or two
+ * taller than the clamp, which used to put "Show more" under text that fits.
+ */
+export function isClamped(el: HTMLElement): boolean {
+  const hidden = el.scrollHeight - el.clientHeight;
+  if (hidden <= 2) return false;
+  // The text's own line height; the clamp box usually inherits "normal".
+  const text = el.firstElementChild instanceof HTMLElement ? el.firstElementChild : el;
+  const lineHeight = parseFloat(getComputedStyle(text).lineHeight);
+  return hidden >= (Number.isFinite(lineHeight) ? lineHeight / 2 : 8);
+}
+
+/** Runs `measure` once web fonts have loaded, and again whenever more load. */
+export function onFontsSettled(measure: () => void): () => void {
+  const fonts = typeof document !== 'undefined' ? document.fonts : undefined;
+  if (!fonts) return () => {};
+  let live = true;
+  void fonts.ready.then(() => { if (live) measure(); });
+  const onDone = () => { if (live) measure(); };
+  fonts.addEventListener?.('loadingdone', onDone);
+  return () => {
+    live = false;
+    fonts.removeEventListener?.('loadingdone', onDone);
+  };
+}
+
 interface FeedCaptionExpanderProps {
   /** The full caption. */
   children: ReactNode;
@@ -67,7 +95,7 @@ export function FeedCaptionExpander({ children, preview, textKey, className, lin
     const el = clampRef.current;
     if (!el) return;
     const measure = () => {
-      const next = el.scrollHeight > el.clientHeight + 2;
+      const next = isClamped(el);
       if (verdictKey) {
         if (overflowVerdicts.size >= VERDICT_CACHE_MAX) overflowVerdicts.clear();
         overflowVerdicts.set(verdictKey, next);
@@ -80,7 +108,11 @@ export function FeedCaptionExpander({ children, preview, textKey, className, lin
     // extra layout of the whole feed for every caption as cards mounted.
     const ro = new ResizeObserver(measure);
     ro.observe(el);
-    return () => ro.disconnect();
+    // A web font landing can rewrap the text without changing the clamped
+    // box's size, so the observer never hears of it: the caption then fits
+    // but kept the "Show more" it was given in the fallback font.
+    const stopFonts = onFontsSettled(measure);
+    return () => { ro.disconnect(); stopFonts(); };
   }, [open, showFull, textKey, verdictKey]);
 
   // A new text (translation) closes the box again and is measured afresh.

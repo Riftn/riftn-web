@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import type { TFunction } from 'i18next';
 
 export interface Activity {
   id: string;
@@ -86,17 +87,25 @@ export function contributionGrid(person: Activity, year: string) {
   return { cells, years, total };
 }
 
-export function breakdown(p: Activity) {
+export function breakdown(p: Activity, t: TFunction) {
   if (p.repos) {
     const sum = (counts?: Record<string, number>) => Object.values(counts ?? {}).reduce((a, b) => a + b, 0);
     const parts = Object.entries(p.repos).map(([k, n]) => k + ' ' + n);
     if (p.branches) {
-      parts.push((sum(p.otherDays) + sum(p.outside)) + ' other default-branch commits',
-        sum(p.branches) + ' branch-only commits');
+      parts.push(t('buildActivity.otherCommits', { count: sum(p.otherDays) + sum(p.outside) }),
+        t('buildActivity.branchCommits', { count: sum(p.branches) }));
     }
-    if (p.eventTotals) parts.push('GitHub activity (separate) ' +
-      Object.entries(p.eventTotals).map(([k, n]) => k + ' ' + n).join(', '));
+    if (p.eventTotals) parts.push(t('buildActivity.githubActivity', {
+      list: Object.entries(p.eventTotals).map(([k, n]) => k + ' ' + n).join(', '),
+    }));
     return parts.join(' · ');
   }
-  return [p.requests + ' requests', p.comments + ' comments', p.replies + ' replies', p.shipped + ' shipped', p.votes + ' votes', p.points + ' pts'].join(' · ');
+  return [
+    t('buildActivity.requests', { count: p.requests ?? 0 }),
+    t('buildActivity.comments', { count: p.comments ?? 0 }),
+    t('buildActivity.replies', { count: p.replies ?? 0 }),
+    t('buildActivity.shipped', { count: p.shipped ?? 0 }),
+    t('buildActivity.votes', { count: p.votes ?? 0 }),
+    t('buildActivity.points', { count: p.points ?? 0 }),
+  ].join(' · ');
 }

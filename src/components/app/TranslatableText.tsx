@@ -1030,7 +1030,11 @@ export function isOwnLanguage(lang: string | null | undefined, readerLang: strin
   return baseLanguage(lang) === baseLanguage(readerLang);
 }
 
-export function guessTextLanguage(text: string): string | null {
+export function guessTextLanguage(raw: string): string | null {
+  // @handles and links say nothing about the language. A reply opens with
+  // the handle it answers, and counting that as English hid the Translate
+  // offer under replies that top-level comments in the same language got.
+  const text = raw.replace(/(^|\s)@[\w.-]+/g, '$1').replace(/https?:\/\/\S+/g, ' ').trim() || raw;
   const script = detectNonLatinScript(text);
   if (script) return isLatinText(text) ? null : script;
   return chatLineLanguage(text);

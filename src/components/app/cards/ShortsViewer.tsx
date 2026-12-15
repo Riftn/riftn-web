@@ -11,6 +11,7 @@ import { useMatureGate } from "./MatureContentGate";
  */
 
 import { useState, useRef, useEffect, useCallback, useMemo, useId, lazy, Suspense } from 'react';
+import { isClamped, onFontsSettled } from './FeedCaptionExpander';
 import {
   claimMediaSession,
   releaseMediaSession,
@@ -180,8 +181,14 @@ function ExpandableDescription({ text }: { text: string }) {
 
   useEffect(() => {
     const el = ref.current;
-    if (el) setClamped(el.scrollHeight > el.clientHeight + 1);
-  }, [text]);
+    if (!el || expanded) return;
+    const measure = () => setClamped(isClamped(el));
+    if (typeof ResizeObserver === 'undefined') { measure(); return; }
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    const stopFonts = onFontsSettled(measure);
+    return () => { ro.disconnect(); stopFonts(); };
+  }, [text, expanded]);
 
   return (
     // Spacing above belongs to ShortCaption, which may be drawing a title
@@ -265,6 +272,22 @@ function ShortCaption({
     [shownTitle, shownBody] = splitTranslatedTitleAndBody(translatedText, title || undefined, body || undefined);
   }
 
+  // "more" only when the clamped lines are actually hiding text, measured on
+  // screen rather than guessed from the character count.
+  const textBoxRef = useRef<HTMLDivElement>(null);
+  const [clamped, setClamped] = useState(false);
+  useEffect(() => {
+    const box = textBoxRef.current;
+    if (!box || expanded) return;
+    const lines = Array.from(box.children).filter((child): child is HTMLElement => child instanceof HTMLElement);
+    const measure = () => setClamped(lines.some(isClamped));
+    if (typeof ResizeObserver === 'undefined') { measure(); return; }
+    const ro = new ResizeObserver(measure);
+    lines.forEach(line => ro.observe(line));
+    const stopFonts = onFontsSettled(measure);
+    return () => { ro.disconnect(); stopFonts(); };
+  }, [expanded, shownTitle, shownBody, variant]);
+
   const reactionChips = (
     <div className="mt-1.5 flex flex-wrap gap-1.5 empty:hidden">
       <ReactionOfChip tokenId={short.id} />
@@ -303,6 +326,7 @@ function ShortCaption({
               and nothing else; with a title above it, the first line of the
               caption sat half outside the box. */}
           <div
+            ref={textBoxRef}
             data-shorts-scrollable={expanded || undefined}
             style={expanded ? { touchAction: 'pan-y' } : undefined}
             className={`overflow-y-auto scrollbar-hide transition-all duration-200 ${
@@ -324,7 +348,7 @@ function ShortCaption({
               </p>
             )}
           </div>
-          {((shownBody?.length ?? 0) > 80 || (shownTitle?.length ?? 0) > 40) && (
+          {(expanded || clamped) && (
             <span className="text-white/60 text-xs mt-1">
               {expanded ? _copy("copy.4fdd3b6201a2", { defaultValue: "less" }) : _copy("copy.187897ce0afc", { defaultValue: "more" })}
             </span>
@@ -1204,10 +1228,20 @@ export function ShortsViewer({ shorts: entries, initialIndex, onClose, onLoadMor
     engagementRef.current = watch;
     return () => { watch.dispose(); engagementRef.current = null; };
   }, []);
+  // When the current slide came on screen. An 'ended' right after opening is
+  // not the person's video finishing: the element handed over from the feed
+  // can report the end of what it played there (or of a swapped-out source)
+  // while the opened video is still loading, and paging on from that threw
+  // people straight past the video they had just pressed play on.
+  const slideShownAtRef = useRef(Date.now());
+  useEffect(() => { slideShownAtRef.current = Date.now(); }, [currentIndex]);
   const handleShortEnded = useCallback(() => {
     if (shortEndedBlockedRef.current || getVideoPreferences().isLooping) return;
+    const player = containerRef.current?.querySelector<HTMLVideoElement>(`[data-shorts-slide="${currentIndexRef.current}"] video`);
+    const playedThrough = !!player && player.ended && player.currentTime > 0.5
+      && (!Number.isFinite(player.duration) || player.currentTime >= player.duration - 0.75);
+    if (!playedThrough || Date.now() - slideShownAtRef.current < 1500) return;
     if (engagementRef.current?.isEngaged()) {
-      const player = containerRef.current?.querySelector<HTMLVideoElement>(`[data-shorts-slide="${currentIndexRef.current}"] video`);
       if (player) {
         player.currentTime = 0;
         player.play().catch(() => {});
