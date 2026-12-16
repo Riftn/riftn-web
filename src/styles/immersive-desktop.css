@@ -39,7 +39,7 @@
     max-width: 1120px;
   }
   [data-immersive-page] [data-cached-page='settings'] {
-    max-width: 960px;
+    max-width: 1100px;
     margin-inline: auto;
   }
   [data-immersive-page] :is([data-feed-nav-outer], [data-kit-island-outer]).sticky {

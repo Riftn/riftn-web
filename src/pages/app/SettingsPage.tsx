@@ -137,6 +137,7 @@ import { getCreatorPlaybackRateCount, clearCreatorPlaybackRates } from '@/lib/vi
 import { normaliseFeedVideoShape, useFeedVideoShape, writeFeedVideoShape } from '@/lib/feed-video-shape';
 import { MENU_LAYOUT_PREF_KEY, normaliseMenuLayout, useMenuLayout, writeMenuLayout } from '@/lib/menu-layout';
 import { isWideVideoMode, useWideVideoMode, writeWideVideoMode } from '@/lib/wide-video-mode';
+import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { useCoinPlacement } from '@/hooks/use-coin-placement';
 import { usePrivacySettings } from '@/hooks/use-privacy-settings';
@@ -357,6 +358,7 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
 
   const { theme, themeChoice, setTheme } = useAppTheme();
   const mode = useThemeToggle();
+  const immersiveSettings = !!useImmersiveDesktop() && !initialTab;
   const { isAuthenticated } = useAuth();
 
   const { t } = useTranslation();
@@ -469,7 +471,7 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen" data-im-settings={immersiveSettings || undefined}>
       {signOutDialog}
       <SEOHead title={_copy("copy.5171c5a15461", { defaultValue: "Settings: Manage Your Account" })} description={_copy("copy.6f1213e68e58", { defaultValue: "Customize your Riftn experience. Update your profile, privacy settings, notification preferences, and connected wallets." })} url="https://riftn.com/app/settings" />
       <h1 className="sr-only">{_copy("copy.4761c6b1cd64", { defaultValue: "Riftn Settings — Decentralised Social Media, Censorship Resistant & Freedom of Speech" })}</h1>
@@ -572,7 +574,7 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
           )}
         </div>
 
-        {!phonePill && settingsTabRow}
+        {!phonePill && !immersiveSettings && settingsTabRow}
       </PageIsland>
 
       {/* Phones: the island folds into a pill whose extra rows only show
@@ -582,6 +584,20 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
 
       {/* Content — scrolls under the anchored header and is swallowed at its
           top edge (clip logic in PageBody). */}
+      {immersiveSettings && (
+        <nav aria-label={t('settings.title')} data-im-categories>
+          {tabs.map(({ value, icon: Icon, label }) => (
+            <button key={value} type="button" aria-current={activeTab === value ? 'page' : undefined}
+              onClick={() => {
+                setActiveTab(value);
+                window.scrollTo({ top: 0, behavior: 'instant' });
+              }}>
+              <Icon className="size-[18px] shrink-0" aria-hidden />
+              <span>{t(label)}</span>
+            </button>
+          ))}
+        </nav>
+      )}
       <PageBody>
       <div data-page-bento data-kit-section className="bg-zinc-900 p-4 sm:p-6">
         {activeTab === 'profile' && <ProfileSettings />}
