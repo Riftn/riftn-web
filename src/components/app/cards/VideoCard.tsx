@@ -797,7 +797,6 @@ function ExpandableDescription({ description: rawDescription, isImmersive, clamp
 interface VideoCardProps {
   video: VideoItem;
   onPostPlayback?: (playback: PostPlayback | null) => void;
-  optionsInDiscussion?: boolean;
   /** Dedicated post: navigation stays on the player and utilities below it. */
   postPage?: boolean;
   onBack?: () => void;
@@ -842,7 +841,7 @@ function WideRailsRow({ enabled, rails, panel, children }: { enabled: boolean; r
   );
 }
 
-const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, playAudioInline = false, aboveFold = false, deferMediaOnBoot = false, firstFeedPost = false, onOpenComments, onPostPlayback, optionsInDiscussion }: VideoCardProps) {
+const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, playAudioInline = false, aboveFold = false, deferMediaOnBoot = false, firstFeedPost = false, onOpenComments, onPostPlayback }: VideoCardProps) {
   const { previewHandoff, openAudienceProfile } = usePreviewAudienceProfile(
     video.id, video.title, video.creatorUsername ? `@${video.creatorUsername}` : video.channel, video.channelAvatar,
   );
@@ -1855,7 +1854,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
   // Feed rails measure spare space beside the frame. A post uses the
   // original clip instead, even with a cropped cover or inline playback off.
   const widePost = !!onPostPlayback && isWideVideoPost(video.id, video.storedAspect, intrinsicAspect);
-  const wideRailsRow = !widePost && wideSlot && wideVideoMode === 'rails' && mediaAspect < WIDE_RAILS_MAX_ASPECT;
+  const wideRailsRow = !onPostPlayback && wideSlot && wideVideoMode === 'rails' && mediaAspect < WIDE_RAILS_MAX_ASPECT;
   const wideRails = wideRailsRow && !isFullscreen;
   const wideCentered = wideAmbient || wideRails;
   const wideMaxHeight = desktopFeedHug ? DESKTOP_FEED_MAX_HEIGHT : IMMERSIVE_MAX_MEDIA_HEIGHT;
@@ -1890,6 +1889,10 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
     postPage && !isFullscreen && slotAspect > 0 && ratio != null && Math.abs(ratio / slotAspect - 1) < 0.02;
   const fillVideo = fitsPost(intrinsicAspect ?? video.storedAspect);
   const fillPoster = fitsPost(posterShape && posterShape.url === thumbnail ? posterShape.ratio : getMeasuredMediaAspect(thumbnail));
+  // The base poster, loading effects and moving picture share the same fit.
+  const pictureFit = isFullscreen || showWholePhoneVideo ? 'object-contain'
+    : isPhone ? 'object-cover' : wideCentered ? 'object-contain' : 'object-contain object-left';
+  const posterFit = fillPoster || posterOffShape ? 'object-cover' : pictureFit;
 
   // Before the handoff assigns `src`, so a refreshed signature resumes in place.
   useResumeAcrossRefresh(videoRef, mediaAttached && !isVideoNotReady ? playableVideoUrl : undefined);
@@ -1912,7 +1915,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
     preload: videoPreload,
     // Phones crop tall footage to fill the column; desktop shows the whole
     // picture on the left (a short stays a short, not a stretched wide crop).
-    className: `dehub-inline-video w-full h-full ${fillVideo ? 'object-cover' : (isFullscreen || showWholePhoneVideo) ? 'object-contain' : isPhone ? 'object-cover' : wideCentered ? 'object-contain' : 'object-contain object-left'}`,
+    className: `dehub-inline-video w-full h-full ${fillVideo ? 'object-cover' : pictureFit}`,
     onEnded: handleVideoEnded,
     onError: handleVideoError,
     onTimeUpdate: handleTimeUpdate,
@@ -2696,7 +2699,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
                 aria-label={isOwnPost ? t('postOptions.boostPost') : _copy("copy.c1f1c8819e33", { defaultValue: "Boosted" })}
               />
             )}
-            {!optionsInDiscussion && <PostHeaderOptionsButton onClick={openPostOptions} data-head-options />}
+            <PostHeaderOptionsButton onClick={openPostOptions} data-head-options />
           </div>,
           postHeadSlot,
         )}
@@ -2746,6 +2749,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
         data-no-navigate
         data-feed-video-frame={cropFeedVideo || undefined}
         data-video-split-controls={splitControls || undefined}
+        data-watch-aspect={onPostPlayback && splitControls && !isFullscreen ? mediaAspect : undefined}
         data-video-fullscreen={isFullscreen || undefined}
         data-media-full
         className={`bg-black cursor-pointer group/thumb outline-none focus:outline-none focus-visible:outline-none overflow-hidden ${mediaRadius} ${isFullscreen ? 'fixed inset-0 z-[9999] w-screen h-[100dvh] flex items-center justify-center' : `relative ${isImmersive ? 'mx-auto' : ''} ${isImmersive && showComments ? 'aspect-[2/1]' : ''}`}`}
@@ -3111,7 +3115,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
                     // player: a cover of another shape used to spill out behind
                     // a tall clip, filling the screen on both sides of it. A cover that is not the clip's shape
                     // fills the inline frame instead of sitting in it with bars.
-                    className={`absolute inset-0 w-full h-full ${isFullscreen ? (ownsVideoElement ? 'object-contain opacity-0' : 'object-contain') : fillPoster ? 'object-cover' : showWholePhoneVideo ? 'object-contain' : isPhone || posterOffShape ? 'object-cover' : wideCentered ? 'object-contain' : 'object-contain object-left'}`}
+                    className={`absolute inset-0 w-full h-full ${posterFit} ${isFullscreen && ownsVideoElement ? 'opacity-0' : ''}`}
                     loading={aboveFold ? 'eager' : 'lazy'}
                     fetchPriority={aboveFold ? 'high' : 'auto'}
                   />
@@ -3254,7 +3258,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
         {!isContentGated && <>
         {/* First-frame glitch loader */}
         {isLoading && (
-          <VideoGlitchLoader poster={thumbnail} />
+          <VideoGlitchLoader poster={thumbnail} posterFit={posterFit} />
         )}
         {/* Offline: the frame stays, a small spinner waits for the network
             and the clip carries on by itself when it is back. */}
