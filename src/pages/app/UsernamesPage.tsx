@@ -8,7 +8,7 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
  * marketplace that looks like a different product for no reason is just noise.
  */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SEOHead } from '@/components/SEOHead';
@@ -87,6 +87,12 @@ export function UsernamesMarketBody({ market }: { market: ReturnType<typeof useU
 export default function UsernamesPage() {
   const { t } = useTranslation();
   const market = useUsernamesMarket();
+  const [linkedParams] = useSearchParams();
+  const handle = linkedParams.get('handle')?.replace(/^@/, '') || '';
+  const { setTab } = market;
+  useEffect(() => {
+    if (handle) setTab('browse');
+  }, [handle, setTab]);
 
   return (
     <div className="min-h-screen">
@@ -94,7 +100,7 @@ export default function UsernamesPage() {
         title={t('usernames.seoTitle')}
         description={t('usernames.seoDescription')}
         image="https://riftn.com/og/usernames.jpg"
-        url="https://riftn.com/usernames"
+        url={handle ? `https://riftn.com/app/usernames?handle=${encodeURIComponent(handle)}` : "https://riftn.com/usernames"}
         jsonLd={JSON_LD}
       />
 

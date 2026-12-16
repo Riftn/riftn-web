@@ -288,7 +288,7 @@ export function BuyAccountDrawer({ listing, open, onClose }: Props) {
       <ShareEntityDrawer
         open={shareOpen}
         onOpenChange={setShareOpen}
-        url={`${window.location.origin}/accounts?handle=${encodeURIComponent(listing.username)}`}
+        url={`${window.location.origin}/app/accounts?handle=${encodeURIComponent(listing.username)}`}
         shareTitle={t('accounts.shareTitle', { handle: listing.username })}
       />
     </>

@@ -1,3 +1,4 @@
+import { useSharedListing } from '@/hooks/useSharedListing';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
 /**
@@ -12,10 +13,10 @@ import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
  * Settings is not one anybody comes back to.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { Tag } from "lucide-react";
 import Check from "@/components/ui/cut-icons/check";
 import Lock from "@/components/ui/cut-icons/privacy";
@@ -76,16 +77,20 @@ export function BrowseTab() {
     maxPriceUsd,
   });
 
-  // Drop the deep-link param once it has been read into the box, so a later
-  // search does not fight a stale URL.
-  useEffect(() => {
-    if (!searchParams.get('handle')) return;
+  const { pathname } = useLocation();
+  const handle = /^\/(?:app\/)?usernames\/?$/.test(pathname) ? searchParams.get('handle') || '' : '';
+  useSharedListing<UsernameListing>(handle, debouncedSearch, data?.listings, setSelected, value => {
+    setMinPriceUsd(undefined);
+    setMaxPriceUsd(undefined);
+    setSort('newest');
+    setSearch(value);
+  });
+  const clearSharedHandle = () => {
+    if (!handle) return;
     const next = new URLSearchParams(searchParams);
     next.delete('handle');
     setSearchParams(next, { replace: true });
-    // Runs once for the incoming link.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  };
 
   const listings = data?.listings ?? [];
   const hasPriceFilter = minPriceUsd !== undefined || maxPriceUsd !== undefined;
@@ -107,7 +112,7 @@ export function BrowseTab() {
         <Input
           type="search"
           value={search}
-          onChange={e => setSearch(e.target.value)}
+          onChange={e => { clearSharedHandle(); setSearch(e.target.value); }}
           placeholder={t('usernames.searchPlaceholder')}
           spellCheck={false}
           autoCapitalize="none"
@@ -206,7 +211,7 @@ export function BrowseTab() {
       <BuyUsernameDrawer
         listing={selected}
         open={!!selected}
-        onClose={() => setSelected(null)}
+        onClose={() => { setSelected(null); clearSharedHandle(); }}
       />
 
       {!isAuthenticated && listings.length > 0 && (

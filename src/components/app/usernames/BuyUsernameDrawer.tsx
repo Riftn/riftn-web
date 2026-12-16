@@ -205,7 +205,7 @@ export function BuyUsernameDrawer({ listing, open, onClose }: Props) {
       <ShareEntityDrawer
         open={shareOpen}
         onOpenChange={setShareOpen}
-        url={`${window.location.origin}/usernames?handle=${encodeURIComponent(listing.username)}`}
+        url={`${window.location.origin}/app/usernames?handle=${encodeURIComponent(listing.username)}`}
         shareTitle={t('usernames.shareTitle', { handle: listing.username })}
       />
     </>
