@@ -25,6 +25,16 @@
     margin-top: 12px;
   }
 
+  /* Reserve the navigation, creator, caption and action rows so reaching
+     Comment does not push the top of the post under the fixed navigation. */
+  [data-watch-post] [data-watch-body] {
+    --post-media-max-h: clamp(18rem, 100dvh - 15rem, 80dvh);
+  }
+
+  [data-watch-body][data-live-card] > [data-media-full]:not([data-live-fullscreen]) {
+    max-height: var(--post-media-max-h);
+  }
+
   /* Keep the player and full-width controls in place. Only the image layers
      take the clip's natural width when the space beside them fits replies. */
   [data-watch-body]:not([data-live-card]) {
@@ -100,8 +110,7 @@
     grid-column: 1;
   }
 
-  /* In the narrower sidebar, keep Options and Close together on the title
-     line, with the discussion tools on the second line. */
+  /* Keep options on the title line with the discussion tools below. */
   @container (max-width: 20rem) {
     [data-stage-comments-head] {
       display: grid;

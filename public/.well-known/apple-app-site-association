@@ -7,6 +7,10 @@
         "components": [
           { "/": "/app", "comment": "App home" },
           { "/": "/app/*", "comment": "Posts, communities, events, messages, notifications, leaderboard" },
+          { "/": "/stores/*", "comment": "Store and listing links" },
+          { "/": "/clip/*", "comment": "Published video clips" },
+          { "/": "/filter/*", "comment": "Shared filters" },
+          { "/": "/moment/*", "comment": "Moment replies" },
           { "/": "/newpost/*", "comment": "Off-chain post slug" },
           { "/": "/stage/*", "comment": "Stage invite by uuid" },
           { "/": "/stages", "comment": "Stages hub" },

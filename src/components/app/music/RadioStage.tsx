@@ -49,7 +49,7 @@ export function RadioStage({ station, onNext }: { station: RadioStation; onNext?
   const listen = () => (isCurrent ? togglePlayPause() : play(station));
 
   const share = async () => {
-    const url = `${window.location.origin}/music`;
+    const url = `${window.location.origin}/app/music?station=${encodeURIComponent(station.stationuuid)}`;
     const title = _copy('music.shareStationTitle', { defaultValue: '{{name}} on Riftn Radio', name: station.name });
     try {
       if (navigator.share) {

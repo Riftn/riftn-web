@@ -1021,6 +1021,7 @@ function AppContent() {
               <Route path="post/:postId" element={<Suspense fallback={<PageLoader />}><SinglePostPage /></Suspense>} />
               <Route path="video/:tokenId" element={<Suspense fallback={<PageLoader />}><SinglePostPage /></Suspense>} />
               <Route path="newpost/:n" element={<Suspense fallback={<PageLoader />}><NewPostPage /></Suspense>} />
+              <Route path="clip/:id" element={<Suspense fallback={<PageLoader />}><ClipPage /></Suspense>} />
               <Route path="moment/:id" element={<Suspense fallback={<PageLoader />}><StoryPermalinkPage /></Suspense>} />
               <Route path="filter/:id" element={<Suspense fallback={<PageLoader />}><FilterPage /></Suspense>} />
               <Route path="filters" element={<Suspense fallback={<PageLoader />}><FiltersPage /></Suspense>} />
