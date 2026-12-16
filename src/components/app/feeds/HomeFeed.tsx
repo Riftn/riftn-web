@@ -134,7 +134,7 @@ import { useFollowGroupList } from '@/lib/follow-groups';
 import { AD_INTERVALS, useAdLoad } from '@/lib/ad-load';
 import { useOptimisticPosts } from '@/hooks/use-optimistic-posts';
 import { SwipeableCarousel } from '@/components/app/SwipeableCarousel';
-import { ImmersiveTopics } from '@/components/app/navigation/ImmersiveTopics';
+import { ImmersiveCategoryRow } from '@/components/app/navigation/ImmersiveCategoryRow';
 import { HomeShortcuts } from '../navigation/HomeShortcuts';
 import { StoryShelf } from '@/components/app/stories/StoryShelf';
 import { PromptFlowModalLazy as PromptFlowModal } from '@/components/app/feeds/PromptFlowModalLazy';
@@ -2424,20 +2424,15 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
       })()}
 
 
-      {topicsHost && !isKidsMode && categories.length > 0 && createPortal(
-        <ImmersiveTopics>
-          {categories.filter(cat => String(cat.id).toLowerCase() !== 'all').map(cat => {
-            const selected = optimisticCategories.includes(cat.id);
-            return (
-              <button key={cat.id} type="button" aria-pressed={selected} onClick={() => {
-                setSelectedCategories(selected ? [] : [cat.id]);
-                scrollDocumentTo(0);
-              }}>
-                {topicLabel(cat.name, t)}
-              </button>
-            );
-          })}
-        </ImmersiveTopics>, topicsHost,
+      {!isKidsMode && (
+        <ImmersiveCategoryRow
+          host={topicsHost ?? null}
+          selected={optimisticCategories}
+          onPick={(id) => {
+            setSelectedCategories(id ? [id] : []);
+            scrollDocumentTo(0);
+          }}
+        />
       )}
       <HomeShortcuts />
       {!showFilterLoader && <StoryShelf showCreateAboveActivity={theme === 'immersive' && !desktopFeed} />}
