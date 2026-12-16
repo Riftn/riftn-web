@@ -11,11 +11,14 @@ import { Suspense, lazy, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useDmDock, closeDmDock } from '@/hooks/use-dm-dock';
+import { closeChatInbox, useChatInboxOpen } from '@/hooks/use-chat-inbox-dock';
 
 const DmDock = lazy(() => import('./DmDock').then(m => ({ default: m.DmDock })));
+const ChatInboxDock = lazy(() => import('./ChatInboxDock').then(m => ({ default: m.ChatInboxDock })));
 
 export function DmDockMount() {
   const { dms } = useDmDock();
+  const inboxOpen = useChatInboxOpen();
   const isMobile = useIsMobile();
   const navigate = useNavigate();
 
@@ -35,11 +38,19 @@ export function DmDockMount() {
     });
   }, [isMobile, dms, navigate]);
 
-  if (isMobile || dms.length === 0) return null;
+  // The Messages window has no phone form either: the inbox is the Messages page.
+  useEffect(() => {
+    if (!isMobile || !inboxOpen) return;
+    closeChatInbox();
+    navigate('/app/messages');
+  }, [isMobile, inboxOpen, navigate]);
+
+  if (isMobile || (dms.length === 0 && !inboxOpen)) return null;
 
   return (
     <Suspense fallback={null}>
-      <DmDock />
+      {dms.length > 0 && <DmDock />}
+      {inboxOpen && <ChatInboxDock />}
     </Suspense>
   );
 }

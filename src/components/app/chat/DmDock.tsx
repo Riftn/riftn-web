@@ -22,6 +22,7 @@ import { useConversations, useCreateConversation } from '@/hooks/use-messages';
 import { useMinimizedChats } from '@/hooks/use-minimized-chats';
 import { useOpenChatsRegistry } from '@/hooks/use-open-chats-registry';
 import { useDmDock, closeDmDock, type DockedDm } from '@/hooks/use-dm-dock';
+import { openChatInbox } from '@/hooks/use-chat-inbox-dock';
 import { getAccountInfo, type DeHubConversation, type DeHubUser } from '@/lib/api/dehub';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { emitSendMessage } from '@/lib/api/dehub/dm-socket';
@@ -54,22 +55,22 @@ function DmDockPanel({ dm }: { dm: DockedDm }) {
   const createConversation = useCreateConversation();
   const { addChat, removeChat, isMinimized } = useMinimizedChats();
   const isThisMinimized = isMinimized(chatId);
-  const { position } = useOpenChatsRegistry(chatId, !isThisMinimized);
 
   const [conversation, setConversation] = useState<DeHubConversation | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const startedRef = useRef(false);
 
-  const [chatWidth, setChatWidth] = useState(380);
-  const isResizingRef = useRef(false);
-  const startXRef = useRef(0);
-  const startWidthRef = useRef(380);
-
   const close = useCallback(() => {
     removeChat(chatId);
     closeDmDock(dm.address);
   }, [chatId, dm.address, removeChat]);
+
+  // Back arrow: this thread gives its place to the Messages window.
+  const backToInbox = useCallback(() => {
+    close();
+    openChatInbox();
+  }, [close]);
 
   const minimize = useCallback(() => {
     const peer = conversation?.otherUser;
@@ -151,31 +152,6 @@ function DmDockPanel({ dm }: { dm: DockedDm }) {
       .catch(() => { setPrefill(body); });
   }, [conversation]);
 
-  const handleResizeStart = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
-    isResizingRef.current = true;
-    startXRef.current = e.clientX;
-    startWidthRef.current = chatWidth;
-
-    const handleMouseMove = (ev: MouseEvent) => {
-      if (!isResizingRef.current) return;
-      const delta = startXRef.current - ev.clientX;
-      setChatWidth(Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, startWidthRef.current + delta)));
-    };
-    const handleMouseUp = () => {
-      isResizingRef.current = false;
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
-      document.body.style.cursor = '';
-      document.body.style.userSelect = '';
-    };
-
-    document.body.style.cursor = 'ew-resize';
-    document.body.style.userSelect = 'none';
-    document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseup', handleMouseUp);
-  }, [chatWidth]);
-
   const windowControls = (
     <>
       <Button
@@ -203,7 +179,8 @@ function DmDockPanel({ dm }: { dm: DockedDm }) {
       dock
       conversation={conversation}
       initialComposerText={prefill}
-      onBack={close}
+      onBack={backToInbox}
+      dockBack
       headerActions={windowControls}
     />
   ) : (
@@ -232,6 +209,46 @@ function DmDockPanel({ dm }: { dm: DockedDm }) {
 
   if (isThisMinimized) return null;
 
+  return <DockWindow chatId={chatId}>{body}</DockWindow>;
+}
+
+/**
+ * The floating window itself: bottom-right, resizable from its left edge,
+ * stacked beside the other open chat windows. Shared by docked DMs and the
+ * Messages window so both look and move the same.
+ */
+export function DockWindow({ chatId, children }: { chatId: string; children: React.ReactNode }) {
+  const { position } = useOpenChatsRegistry(chatId, true);
+  const [chatWidth, setChatWidth] = useState(380);
+  const isResizingRef = useRef(false);
+  const startXRef = useRef(0);
+  const startWidthRef = useRef(380);
+
+  const handleResizeStart = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    isResizingRef.current = true;
+    startXRef.current = e.clientX;
+    startWidthRef.current = chatWidth;
+
+    const handleMouseMove = (ev: MouseEvent) => {
+      if (!isResizingRef.current) return;
+      const delta = startXRef.current - ev.clientX;
+      setChatWidth(Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, startWidthRef.current + delta)));
+    };
+    const handleMouseUp = () => {
+      isResizingRef.current = false;
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+    };
+
+    document.body.style.cursor = 'ew-resize';
+    document.body.style.userSelect = 'none';
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
+  }, [chatWidth]);
+
   const rightOffset = 16 + (position >= 0 ? position : 0) * (chatWidth + CHAT_GAP);
 
   return createPortal(
@@ -247,6 +264,7 @@ function DmDockPanel({ dm }: { dm: DockedDm }) {
            blur, i.e. a see-through window. [data-ai-chat] is the opt-out that
            repaints a floating chat panel as opaque paper. */
         data-ai-chat
+        data-dm-dock-window={chatId}
         className="fixed bottom-4 z-50 flex flex-col bg-black/60 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/10 shadow-2xl rounded-2xl overflow-hidden"
         style={{ right: `${rightOffset}px`, width: `${chatWidth}px`, height: '520px' }}
       >
@@ -261,7 +279,7 @@ function DmDockPanel({ dm }: { dm: DockedDm }) {
           onMouseDown={handleResizeStart}
           className="absolute top-0 left-0 w-1.5 h-full cursor-ew-resize z-10 hover:bg-white/10 transition-colors"
         />
-        <div className="flex-1 overflow-hidden">{body}</div>
+        <div className="flex-1 overflow-hidden">{children}</div>
       </motion.div>
     </AnimatePresence>,
     document.body

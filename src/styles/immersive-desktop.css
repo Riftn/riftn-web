@@ -89,7 +89,7 @@
     height: 40px;
   }
   [data-immersive-header] .im-icon { width: 40px; flex: none; }
-  [data-immersive-header] .im-icon:hover { background: var(--im-control); }
+  [data-immersive-header] .im-icon:is(:hover, [aria-pressed='true']) { background: var(--im-control); }
   [data-immersive-header] .im-action {
     gap: 6px;
     padding-inline: 14px;
