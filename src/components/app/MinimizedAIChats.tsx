@@ -40,7 +40,9 @@ function DockPills({ chats, onRestore }: { chats: MinimizedChat[]; onRestore: (c
               exit={{ y: 24, opacity: 0 }}
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
               onClick={() => onRestore(chat)}
-              data-ai-chat
+              /* Stays a dark glass chip on light themes too: light mode forces
+                 white text into button spans, so a paper pill went blank. */
+              data-keep-dark
               data-chat-dock-pill
               aria-label={chat.title}
               className="flex h-10 max-w-[240px] items-center gap-2 rounded-full border border-white/10 bg-black/60 py-1 pl-1.5 pr-3.5 text-white shadow-2xl backdrop-blur-[24px] backdrop-saturate-[180%] transition-colors hover:bg-black/80"
