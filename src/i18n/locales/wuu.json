@@ -18,6 +18,7 @@
     "videoSize": "该视频超过 {{n}} MB，请选择更小的视频。"
   },
   "textFeed": {
+    "searchPlaceholder": "搜索文字帖子",
     "tab": "文字",
     "errorTitle": "帖子加载勿出来",
     "errorBody": "请重新加载文字动态。",
@@ -2559,6 +2560,10 @@
     "searchResultCount": "“{{query}}”有 1 个结果"
   },
   "tv": {
+    "filterCountries": "国家/地区",
+    "filterThemes": "主题",
+    "sortMostChannels": "频道最多",
+    "sortAZ": "A 到 Z",
     "filterCountry": "国家/地区",
     "seoTitle": "Live TV: 免費全球頻道",
     "seoDescription": "在Riftn上免費觀看全世界的直播頻道。新聞、運動、娛樂等, 在瀏覽器中直播，不需訂閱。",

@@ -10,8 +10,12 @@
  * hidden and held (parked), and Back shows it again in the same render as the
  * page under it, on the same Moment. Closing it and opening it again on the
  * way back showed that page first.
+ *
+ * The router location this host sees can be held on the page under a post
+ * overlay (SurfaceTransition, PersistentPageCache), so the history entry is
+ * read from the browser itself, and Back (popstate) re-renders the host.
  */
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useStoriesStore } from '@/store/storiesStore';
@@ -21,8 +25,16 @@ const StoryViewer = lazy(() => loadStoryViewer().then(m => ({ default: m.StoryVi
 export const loadStoryCreator = () => import('./StoryCreator');
 const StoryCreator = lazy(() => loadStoryCreator().then(m => ({ default: m.StoryCreator })));
 
+function subscribeHistory(onChange: () => void) {
+  window.addEventListener('popstate', onChange);
+  return () => window.removeEventListener('popstate', onChange);
+}
+const historySnapshot = () => `${(window.history.state as { key?: string } | null)?.key ?? 'default'}\n${window.location.pathname}`;
+
 export default function StoriesHost() {
-  const { key, pathname } = useLocation();
+  // Still read so a router change re-renders the host; the entry itself comes from the browser.
+  useLocation();
+  const [key, pathname] = useSyncExternalStore(subscribeHistory, historySnapshot).split('\n');
   const { walletAddress } = useAuth();
   const parked = useStoriesStore(s => s.parked);
   useEffect(() => {

@@ -154,6 +154,7 @@
     "videoSize": "Video kuwi luwih saka {{n}} MB. Pilih sing luwih cilik."
   },
   "textFeed": {
+    "searchPlaceholder": "Golek kiriman teks",
     "errorTitle": "Kiriman ora bisa dimuat",
     "errorBody": "Coba muat maneh feed teks.",
     "emptyTitle": "Durung ana kiriman teks",
@@ -2706,6 +2707,10 @@
     "searchResultCountPlural": "{{count}} asil kanggo \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "Negara",
+    "filterThemes": "Tema",
+    "sortMostChannels": "Kanal paling akeh",
+    "sortAZ": "A nganti Z",
     "filterCountry": "Negara",
     "seoTitle": "Live TV: Saluran Gratis Dari Luar Negeri",
     "seoDescription": "Nonton saluran TV langsung gratis dari sekeliling dunia di Riftn. Berita, olahraga, hiburan, dan lebih lagi, disiarkan di browser, tanpa keperluan berlangganan.",

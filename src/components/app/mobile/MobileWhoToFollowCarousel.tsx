@@ -116,6 +116,11 @@ export function MobileWhoToFollowCarousel({ surface = 'feed', rows }: MobileWhoT
     });
   }, [allSuggestions, followedUsers]);
 
+  // The empty notice is for running out while you follow: a feed that opens
+  // with nobody to suggest shows no row at all.
+  const hadSuggestions = useRef(false);
+  if (filteredSuggestions.length > 0) hadSuggestions.current = true;
+
   // Keep a few cards ahead: following or skipping pulls the next page in.
   useEffect(() => {
     if (filteredSuggestions.length < 5 && hasNextPage && !isFetchingNextPage) {
@@ -233,7 +238,17 @@ export function MobileWhoToFollowCarousel({ surface = 'feed', rows }: MobileWhoT
   }
 
   if (filteredSuggestions.length === 0) {
-    if (surface === 'explore') return null;
+    if (surface === 'explore' || !hadSuggestions.current) return null;
+    // More are on the way: hold the row's place instead of saying it is empty.
+    if (hasNextPage || isFetchingNextPage) {
+      return (
+        <div data-discovery-section className="py-4">
+          <div className="flex items-center justify-center py-8">
+            <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
+          </div>
+        </div>
+      );
+    }
     return (
       <div data-discovery-section data-who-to-follow data-no-swipe className="py-4 border-b border-zinc-800/50">
         <AppState

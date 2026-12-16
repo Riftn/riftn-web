@@ -4,8 +4,9 @@
  * and a chip beside it that opens the chooser.
  *
  * Typing lists matching channels under the field; picking one plays it.
- * The chip opens the filter chooser (All, Your channels, Movies, Sports and
- * every country), which sets the channels the player moves through.
+ * The chip opens the filter chooser (All, Your channels, Movies, Sports, then
+ * themes, then countries, A to Z or by channel count), which sets the
+ * channels the player moves through.
  *
  * @module components/app/tv/TVFilterBar
  */
@@ -25,8 +26,10 @@ import { LiveDot } from '@/components/app/live/LiveDot';
 import { cn } from '@/lib/utils';
 import { formatCount } from '@/lib/format-count';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { PageTabs } from '@/components/app/page-kit/PageKit';
 import {
   getAvailableCountries,
+  sortTVFilterOptions,
   getCountryFlag,
   searchTVChannels,
   TV_FILTER_MOVIES,
@@ -35,6 +38,7 @@ import {
   type TVCategory,
   type TVChannel,
   type TVCountryFilter,
+  type TVFilterSort,
 } from '@/lib/api/live-tv';
 import { toggleChannelStar, useStarredChannelIds } from '@/lib/tv-starred';
 import { TV_APP_COPY } from '@/lib/tv-app-copy';
@@ -51,6 +55,12 @@ interface TVFilterBarProps {
   /** Sits before the search field, e.g. the back button. */
   leading?: ReactNode;
   className?: string;
+}
+
+const SORT_KEY = 'tv-filter-sort';
+
+function readSort(): TVFilterSort {
+  try { return localStorage.getItem(SORT_KEY) === 'count' ? 'count' : 'az'; } catch { return 'az'; }
 }
 
 const FIELD =
@@ -97,9 +107,15 @@ export function TVFilterBar({ filter, onFilterChange, currentId, onPick, onActiv
     queryFn: getAvailableCountries,
     staleTime: 5 * 60 * 1000,
   });
-  const options: TVCategory[] = !starredIds.length || !baseCountries.length
-    ? baseCountries
-    : [baseCountries[0], { id: TV_FILTER_STARRED, label: 'Your channels', count: starredIds.length }, ...baseCountries.slice(1)];
+  const [sort, setSort] = useState<TVFilterSort>(readSort);
+  const pickSort = (next: TVFilterSort) => {
+    setSort(next);
+    try { localStorage.setItem(SORT_KEY, next); } catch { /* private mode */ }
+  };
+  const sorted = sortTVFilterOptions(baseCountries, sort);
+  const options: TVCategory[] = !starredIds.length || !sorted.length
+    ? sorted
+    : [sorted[0], { id: TV_FILTER_STARRED, label: 'Your channels', count: starredIds.length }, ...sorted.slice(1)];
 
   const label = (id: TVCountryFilter) => {
     switch (id) {
@@ -225,28 +241,44 @@ export function TVFilterBar({ filter, onFilterChange, currentId, onPick, onActiv
       <Dialog open={chooserOpen} onOpenChange={setChooserOpen}>
         <DialogContent className="flex max-h-[80dvh] w-full max-w-sm flex-col gap-2 p-3">
           <DialogTitle className="px-3 pt-1 text-[15px] font-semibold text-white">{t('tv.filterCountry')}</DialogTitle>
+          <div role="group" className="px-1" aria-label={t('filters.sort')}>
+            <PageTabs<TVFilterSort>
+              size="sm"
+              value={sort}
+              onChange={pickSort}
+              tabs={[
+                { id: 'az', label: t('tv.sortAZ') },
+                { id: 'count', label: t('tv.sortMostChannels') },
+              ]}
+            />
+          </div>
           <div role="radiogroup" aria-label={t('tv.filterCountry')} className="-mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1">
             {options.map((cat, i) => {
               const on = cat.id === filter;
-              const pinnedEnd = i > 0 && options[i - 1].id.startsWith('@') && !cat.id.startsWith('@');
+              const heading = cat.kind && cat.kind !== options[i - 1]?.kind
+                ? t(cat.kind === 'theme' ? 'tv.filterThemes' : 'tv.filterCountries')
+                : null;
               return (
+                <div key={cat.id}>
+                {heading && (
+                  <div className={cn('px-3 pb-1 text-[12px] font-semibold text-zinc-400', i > 0 && 'mt-1 border-t border-white/[0.08] pt-2')}>
+                    {heading}
+                  </div>
+                )}
                 <button
-                  key={cat.id}
                   type="button"
                   role="radio"
                   aria-checked={on}
                   onClick={() => { onFilterChange(cat.id); setChooserOpen(false); }}
-                  className={cn(
-                    'flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 text-left text-[14px] font-medium text-white [@media(hover:hover)]:hover:bg-white/[0.06]',
-                    pinnedEnd && 'mt-1 border-t border-white/[0.08] pt-1',
-                  )}
+                  className="flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 text-left text-[14px] font-medium text-white [@media(hover:hover)]:hover:bg-white/[0.06]"
                 >
                   {cat.id === TV_FILTER_STARRED && <Star className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden />}
-                  {!cat.id.startsWith('@') && cat.id !== 'all' && <span aria-hidden>{getCountryFlag(cat.id)}</span>}
+                  {cat.kind === 'country' && <span aria-hidden>{getCountryFlag(cat.id)}</span>}
                   <span className="min-w-0 flex-1 truncate">{optionLabel(cat)}</span>
                   <span className="shrink-0 text-[12px] tabular-nums text-zinc-400">{formatCount(cat.count)}</span>
                   <span className="flex h-4 w-4 shrink-0 items-center justify-center">{on && <Check className="h-4 w-4" />}</span>
                 </button>
+                </div>
               );
             })}
           </div>

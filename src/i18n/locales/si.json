@@ -154,6 +154,7 @@
     "videoSize": "මෙම වීඩියෝව {{n}} MB ට වඩා විශාලයි. කුඩා එකක් තෝරන්න."
   },
   "textFeed": {
+    "searchPlaceholder": "පෙළ පළ කිරීම් සොයන්න",
     "errorTitle": "පළකිරීම් පූරණය කළ නොහැකි විය",
     "errorBody": "පෙළ සංග්‍රහය නැවත පූරණය කිරීමට උත්සාහ කරන්න.",
     "emptyTitle": "තවම පෙළ පළකිරීම් නැත",
@@ -2719,6 +2720,10 @@
     "searchResultCountPlural": "\"{{query}}\" සඳහා {{count}} ප් රති results ල"
   },
   "tv": {
+    "filterCountries": "රටවල්",
+    "filterThemes": "තේමා",
+    "sortMostChannels": "වැඩිම නාලිකා",
+    "sortAZ": "A සිට Z",
     "filterCountry": "රට",
     "seoTitle": "Live TV: ලෝකය පුරා නිදහස් නාලිකා",
     "seoDescription": "Riftn හි ලෝකය පුරා නිදහස් live TV නාලිකා නරඹන්න. පුවත්, ක්‍රීඩා, විනෝදන සහ තවත් බොහෝ දේ, බ්‍රවුසරයේ ප්‍රවාහිත, දැක්ම සඳහා දැමුම අවශ්‍ය නොවේ.",

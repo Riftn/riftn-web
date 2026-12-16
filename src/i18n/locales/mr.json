@@ -153,6 +153,7 @@
     "videoSize": "हा व्हिडिओ {{n}} MB पेक्षा मोठा आहे. लहान निवडा."
   },
   "textFeed": {
+    "searchPlaceholder": "मजकूर पोस्ट शोधा",
     "errorTitle": "पोस्ट लोड होऊ शकल्या नाहीत",
     "errorBody": "टेक्स्ट फीड पुन्हा लोड करून पहा.",
     "emptyTitle": "अजून टेक्स्ट पोस्ट नाहीत",
@@ -2705,6 +2706,10 @@
     "searchResultCountPlural": "\"{{query}}\" साठी {{count}} परिणाम"
   },
   "tv": {
+    "filterCountries": "देश",
+    "filterThemes": "थीम्स",
+    "sortMostChannels": "सर्वाधिक चॅनेल",
+    "sortAZ": "A ते Z",
     "filterCountry": "देश",
     "seoTitle": "Live TV: जगभरातील विनामुल्य चॅनेल",
     "seoDescription": "Riftn वर जगभरातील विनामुल्य लाइव्ह TV चॅनेल पहा. बातम्या, खेळ, मनोरंजन आणि बरेच काही, ब्राउझरमध्ये स्ट्रीम केले, कोणतीही सदस्यता आवश्यक नाही.",

@@ -152,6 +152,7 @@
     "videoSize": "Kjo video është mbi {{n}} MB. Zgjidh një më të vogël."
   },
   "textFeed": {
+    "searchPlaceholder": "Kërko postime me tekst",
     "errorTitle": "Postimet nuk u ngarkuan",
     "errorBody": "Provo ta ngarkosh sërish rrjedhën e tekstit.",
     "emptyTitle": "Ende pa postime me tekst",
@@ -2704,6 +2705,10 @@
     "searchResultCountPlural": "{{count}} rezultatet për \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "Vende",
+    "filterThemes": "Tema",
+    "sortMostChannels": "Më shumë kanale",
+    "sortAZ": "Nga A në Z",
     "filterCountry": "Shteti",
     "seoTitle": "TV Live: Kanalet e Gratuita nga Çdo Përballë Botës",
     "seoDescription": "Shikoni kanalet e TV-së të gratuita nga çdo pjesë e botës në Riftn. Shfaqje të ditës, sport, divertim dhe më shumë, transmetuar në browser, pa nevojë për abonim.",

@@ -150,6 +150,7 @@
     "videoSize": "Bu wideo {{n}} MB-dan uly. Kiçiräk birini saýlaň."
   },
   "textFeed": {
+    "searchPlaceholder": "Tekst ýazgylaryny gözle",
     "errorTitle": "Ýazgylar ýüklenmedi",
     "errorBody": "Tekst lentasyny gaýtadan ýüklemäge synanyşyň.",
     "emptyTitle": "Entek tekst ýazgysy ýok",
@@ -2702,6 +2703,10 @@
     "searchResultCountPlural": "{{count}} \"{{query}}\" üçin netijeler"
   },
   "tv": {
+    "filterCountries": "Ýurtlar",
+    "filterThemes": "Temalar",
+    "sortMostChannels": "Iň köp kanal",
+    "sortAZ": "A-dan Z-e",
     "filterCountry": "Ýurt",
     "seoTitle": "Telewizýa - Dünýäniň ähli künjeginden pulsuz kanallar",
     "seoDescription": "Riftn-de dünýäniň dürli ýerlerinden mugt göni TW kanallaryny görüň. Habarlar, sport, güýmenje we başgalar, brauzerde ýaýlymda, abuna gerek däl.",

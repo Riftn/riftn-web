@@ -151,6 +151,7 @@
     "videoSize": "Daardie video is groter as {{n}} MB. Kies 'n kleiner een."
   },
   "textFeed": {
+    "searchPlaceholder": "Soek teksplasings",
     "errorTitle": "Plasings kon nie laai nie",
     "errorBody": "Probeer die teksvoer weer laai.",
     "emptyTitle": "Nog geen teksplasings nie",
@@ -2733,6 +2734,10 @@
     "logout": "Teken uit"
   },
   "tv": {
+    "filterCountries": "Lande",
+    "filterThemes": "Temas",
+    "sortMostChannels": "Meeste kanale",
+    "sortAZ": "A tot Z",
     "filterCountry": "Land",
     "seoTitle": "Live TV: Gratis Kanale Uit Die Hele Wêreld",
     "seoDescription": "Kyk gratis live TV-kanale uit die hele wêreld op Riftn. Nuus, sport, vermaak en meer, gestroom in die blaaier, geen inskrywing nodig.",

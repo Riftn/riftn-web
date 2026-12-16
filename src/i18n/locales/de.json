@@ -169,6 +169,7 @@
     "videoSize": "Dieses Video ist größer als {{n}} MB. Wähle ein kleineres."
   },
   "textFeed": {
+    "searchPlaceholder": "Textbeiträge durchsuchen",
     "errorTitle": "Beiträge konnten nicht geladen werden",
     "errorBody": "Versuchen Sie, den Text-Feed erneut zu laden.",
     "emptyTitle": "Noch keine Textbeiträge",
@@ -2745,6 +2746,10 @@
     "searchResultCountPlural": "{{count}} Ergebnisse für \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "Länder",
+    "filterThemes": "Themen",
+    "sortMostChannels": "Meiste Kanäle",
+    "sortAZ": "A bis Z",
     "filterCountry": "Land",
     "seoTitle": "Live TV: Kostenlose Kanäle aus der ganzen Welt",
     "seoDescription": "Schauen Sie sich kostenlose Live-TV-Kanäle aus der ganzen Welt auf Riftn an. Nachrichten, Sport, Unterhaltung und mehr, im Browser gestreamt, kein Abonnement erforderlich.",

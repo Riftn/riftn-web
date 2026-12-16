@@ -150,6 +150,7 @@
     "videoSize": "Viidiyoon kun {{n}} MB caala. Isa xiqqaa filadhu."
   },
   "textFeed": {
+    "searchPlaceholder": "Barreeffamoota maxxanfaman barbaadi",
     "errorTitle": "Barreeffamoonni fe'amuu hin dandeenye",
     "errorBody": "Feed barreeffamaa irra deebi'ii fe'uu yaali.",
     "emptyTitle": "Ammaaf barreeffamni barruu hin jiru",
@@ -2715,6 +2716,10 @@
     "searchResultCountPlural": "{{count}} bu&#39;aa &quot;{{query}}&quot;"
   },
   "tv": {
+    "filterCountries": "Biyyoota",
+    "filterThemes": "Mata dureewwan",
+    "sortMostChannels": "Chaanaalota baay'ee",
+    "sortAZ": "A hanga Z",
     "filterCountry": "Biyya",
     "seoTitle": "Live TV: Chaanaalii Bilisaa Addunyaa Irraa",
     "seoDescription": "Chaanaalii TV kallattiin bilisaan addunyaa irraa Riftn irratti ilaalaa. Oduu, ispoortii, bashannanaa fi kkf, browser keessatti tamsa'e, maallaqa galchuun hin barbaachisu.",

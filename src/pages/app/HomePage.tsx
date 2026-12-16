@@ -1370,12 +1370,19 @@ export default function HomePage() {
           </div>
         )}
         {shouldMountFeed('text') && (
-          <div style={{ display: deferredTab === 'text' ? 'block' : 'none' }}>
+          <div style={{ display: deferredTab === 'text' && !searchQuery ? 'block' : 'none' }}>
             <CachedPageActiveContext.Provider value={pageActive && deferredTab === 'text'}>
             <Suspense fallback={<FeedBodySkeleton />}>
               <MemoTextFeed refreshKey={refreshKey} />
             </Suspense>
             </CachedPageActiveContext.Provider>
+          </div>
+        )}
+        {searchQuery && deferredTab === 'text' && (
+          <div className="px-2 sm:px-3">
+            <Suspense fallback={<FeedBodySkeleton />}>
+              <FeedSearchResults tab="text" query={searchQuery} />
+            </Suspense>
           </div>
         )}
         {shouldMountFeed('images') && (

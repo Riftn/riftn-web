@@ -152,6 +152,7 @@
     "videoSize": "ວິດີໂອນີ້ໃຫຍ່ກວ່າ {{n}} MB. ເລືອກອັນທີ່ນ້ອຍກວ່າ."
   },
   "textFeed": {
+    "searchPlaceholder": "ຊອກຫາໂພສຂໍ້ຄວາມ",
     "errorTitle": "ໂຫຼດໂພສບໍ່ໄດ້",
     "errorBody": "ລອງໂຫຼດຟີດຂໍ້ຄວາມອີກຄັ້ງ.",
     "emptyTitle": "ຍັງບໍ່ມີໂພສຂໍ້ຄວາມ",
@@ -2704,6 +2705,10 @@
     "searchResultCountPlural": "{{count}} ຜົນ ສໍາ ເລັດ ສໍາ ລັບ \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "ປະເທດ",
+    "filterThemes": "ທີມ",
+    "sortMostChannels": "ຊ່ອງຫຼາຍທີ່ສຸດ",
+    "sortAZ": "A ຫາ Z",
     "filterCountry": "ປະເທດ",
     "seoTitle": "ໂທລະພາບສົດ - ຊ່ອງທາງຟຣີຈາກທົ່ວໂລກ",
     "seoDescription": "ເບິ່ງຊ່ອງໂທລະພາບສົດຟຣີຈາກທົ່ວໂລກໃນ Riftn. ຂ່າວ, ກິລາ, ການບັນເທີງແລະອື່ນໆ, ຖ່າຍທອດໃນຕົວທ່ອງເວັບ, ບໍ່ ຈໍາ ເປັນຕ້ອງລົງທະບຽນ.",

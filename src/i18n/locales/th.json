@@ -154,6 +154,7 @@
     "videoSize": "วิดีโอนี้ใหญ่กว่า {{n}} MB เลือกอันที่เล็กกว่านี้"
   },
   "textFeed": {
+    "searchPlaceholder": "ค้นหาโพสต์ข้อความ",
     "errorTitle": "โหลดโพสต์ไม่ได้",
     "errorBody": "ลองโหลดฟีดข้อความอีกครั้ง",
     "emptyTitle": "ยังไม่มีโพสต์ข้อความ",
@@ -2753,6 +2754,10 @@
     "searchResultCountPlural": "{{count}} ผลลัพธ์สำหรับ {{query}}"
   },
   "tv": {
+    "filterCountries": "ประเทศ",
+    "filterThemes": "ธีม",
+    "sortMostChannels": "ช่องมากที่สุด",
+    "sortAZ": "A ถึง Z",
     "filterCountry": "ประเทศ",
     "seoTitle": "Live TV: ช่องทีวีฟรีจากทั่วโลก",
     "seoDescription": "ชมช่องทีวีสดฟรีจากทั่วโลกบน Riftn ข่าวสาร กีฬา บันเทิง และอื่นๆ อีกมากมาย, สตรีมในเบราว์เซอร์ ไม่ต้องสมัครสมาชิก",

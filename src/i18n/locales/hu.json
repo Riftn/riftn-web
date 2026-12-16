@@ -154,6 +154,7 @@
     "videoSize": "Ez a videó nagyobb {{n}} MB-nál. Válassz kisebbet."
   },
   "textFeed": {
+    "searchPlaceholder": "Szöveges bejegyzések keresése",
     "errorTitle": "Nem sikerült betölteni a bejegyzéseket",
     "errorBody": "Próbáld újra betölteni a szöveges hírfolyamot.",
     "emptyTitle": "Még nincsenek szöveges bejegyzések",
@@ -2706,6 +2707,10 @@
     "searchResultCountPlural": "{{count}} találat \"{{query}}\"-ra"
   },
   "tv": {
+    "filterCountries": "Országok",
+    "filterThemes": "Témák",
+    "sortMostChannels": "Legtöbb csatorna",
+    "sortAZ": "A–Z",
     "filterCountry": "Ország",
     "seoTitle": "Élő TV: Ingyenes csatornák a világ minden tájáról",
     "seoDescription": "Nézz ingyenes élő TV csatornákat a világ minden tájáról a Riftn-on. Hírek, sport, szórakoztatás és még sok más, közvetítve a böngészőben, nincs szükség előfizetésre.",

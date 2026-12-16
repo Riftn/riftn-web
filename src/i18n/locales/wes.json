@@ -126,6 +126,7 @@
     "videoSize": "Dis video pass {{n}} MB. Chos wan weh smol pass."
   },
   "textFeed": {
+    "searchPlaceholder": "Find text posts",
     "errorTitle": "Post dem no fit load",
     "errorBody": "Try load di text feed again.",
     "emptyTitle": "No text post yet",
@@ -2678,6 +2679,10 @@
     "searchResultCountPlural": "{{count}} result fo \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "Kontris",
+    "filterThemes": "Themes",
+    "sortMostChannels": "Plenty channels pass",
+    "sortAZ": "A to Z",
     "filterCountry": "Kontri",
     "seoTitle": "Live TV: Free Channel From Around da World",
     "seoDescription": "Wach free live TV channel from around da world on Riftn. News, sport, entertainment and moa, stream from browser, no subscription need.",

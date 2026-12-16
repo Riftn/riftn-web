@@ -151,6 +151,7 @@
     "videoSize": "ይህ ቪዲዮ ከ{{n}} MB በላይ ነው። ትንሽ የሆነ ይምረጡ።"
   },
   "textFeed": {
+    "searchPlaceholder": "የጽሑፍ ልጥፎችን ፈልግ",
     "errorTitle": "ልጥፎቹ ሊጫኑ አልቻሉም",
     "errorBody": "የጽሑፍ ምግቡን እንደገና ለመጫን ይሞክሩ።",
     "emptyTitle": "እስካሁን የጽሑፍ ልጥፎች የሉም",
@@ -2703,6 +2704,10 @@
     "searchResultCountPlural": "{{count}} ውጤቶች ለ \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "አገሮች",
+    "filterThemes": "ገጽታዎች",
+    "sortMostChannels": "ብዙ ቻናሎች",
+    "sortAZ": "ከA እስከ Z",
     "filterCountry": "ሀገር",
     "seoTitle": "የቀጥታ ቴሌቪዥን: በዓለም ዙሪያ ነፃ ቻናሎች",
     "seoDescription": "Riftn ላይ በዓለም ዙሪያ ከ ነጻ የቀጥታ የቴሌቪዥን ሰርጦች ይመልከቱ. ዜና, ስፖርት, መዝናኛ እና ተጨማሪ, በአሳሽ ውስጥ ዥረት, ምንም የደንበኝነት ምዝገባ አያስፈልግም.",

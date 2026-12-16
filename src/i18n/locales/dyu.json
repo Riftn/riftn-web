@@ -18,6 +18,7 @@
     "videoSize": "Nin widewo ka bon ni {{n}} MB ye. Dɔ sugandi min ka dɔgɔ."
   },
   "textFeed": {
+    "searchPlaceholder": "Sɛbɛnni posiw ɲini",
     "tab": "Sɛbɛn",
     "errorTitle": "Post ma se ka don",
     "errorBody": "I ka sɛbɛn feed lajɛ ka a don tugun.",
@@ -2559,6 +2560,10 @@
     "searchResultCountPlural": "Jaabi {{count}} \"{{query}}\" kama"
   },
   "tv": {
+    "filterCountries": "Jamanaw",
+    "filterThemes": "Kunkanw",
+    "sortMostChannels": "Kanali caman",
+    "sortAZ": "A ka taa Z",
     "filterCountry": "Jamana",
     "seoTitle": "Lɪv TV: Frɪ Chɛnɛl Frɔm ɔn dɔn Wɔld",
     "seoDescription": "Wɔt frɪ lɪv TV chɛnɛl frɔm ɔn dɔn wɔld ɔn DɛHʊb. Nɪwz, spɔts, ɛntɛrtɛnmt ɛn mɔr, strɛmɪd ɪn dɪ brɔuzɪ, nɔ sʊbskrɪpʃn nɛdɪd.",

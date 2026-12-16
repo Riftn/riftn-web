@@ -154,6 +154,7 @@
     "videoSize": "هذا الفيديو أكبر من {{n}} ميغابايت. اختر فيديو أصغر."
   },
   "textFeed": {
+    "searchPlaceholder": "ابحث في المنشورات النصية",
     "errorTitle": "ما قدرنا نحمّل المنشورات",
     "errorBody": "جرّب تحمّل الفيد النصي مرة تانية.",
     "emptyTitle": "لسا ما في منشورات نصية",
@@ -2706,6 +2707,10 @@
     "searchResultCountPlural": "{{count}} نتيجة ل\"{{query}}\""
   },
   "tv": {
+    "filterCountries": "الدول",
+    "filterThemes": "المواضيع",
+    "sortMostChannels": "الأكثر قنوات",
+    "sortAZ": "من أ إلى ي",
     "filterCountry": "البلد",
     "seoTitle": "TV حية: قنوات مجانية من كل أنحاء العالم",
     "seoDescription": "شوف قنوات TV حية مجانية من كل أنحاء العالم على Riftn. أخبار، رياضة، ترفيه واكتر, بتستريم في المتصفح، مش لازم اشتراك",
