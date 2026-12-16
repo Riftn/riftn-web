@@ -25201,6 +25201,20 @@
     "one": "Reageerde met {{emoji}} op je bericht"
   },
   "games": {
+    "santa": {
+      "rules": "Pak cadeaus en ontwijk je spoor. Vlieg je over de rand, dan kom je aan de overkant terug.",
+      "star": "Elk vijfde cadeau beschermt je tegen één botsing.",
+      "swipe": "Veeg om te sturen",
+      "keys": "Pijltjes of WASD · Spatie voor pauze",
+      "protected": "Schild klaar",
+      "saved": "Je schild heeft je gered!",
+      "gifts": "Cadeaus",
+      "best": "Beste score",
+      "record": "Nieuw record",
+      "won": "Alle cadeaus verzameld!",
+      "crash": "De kerstman is gebotst!",
+      "leaders": "Beste scores ooit"
+    },
     "spend": {
       "openInApp": "Openen in de Riftn-app",
       "title": "SPEND!",

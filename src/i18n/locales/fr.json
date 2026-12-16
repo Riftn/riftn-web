@@ -24957,6 +24957,20 @@
     "one": "A réagi {{emoji}} à votre message"
   },
   "games": {
+    "santa": {
+      "rules": "Ramasse les cadeaux sans croiser ta traîne. Franchis un bord pour revenir de l’autre côté.",
+      "star": "Tous les cinq cadeaux, un bouclier te protège d’un choc.",
+      "swipe": "Glisse pour tourner",
+      "keys": "Flèches ou WASD · Espace pour la pause",
+      "protected": "Bouclier prêt",
+      "saved": "Sauvé par le bouclier !",
+      "gifts": "Cadeaux",
+      "best": "Meilleur score",
+      "record": "Nouveau record",
+      "won": "Tous les cadeaux récupérés !",
+      "crash": "Le traîneau a dérapé !",
+      "leaders": "Meilleurs scores"
+    },
     "spend": {
       "openInApp": "Ouvrir dans l’application Riftn",
       "title": "SPEND!",

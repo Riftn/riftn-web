@@ -325,6 +325,8 @@ const MyWeekPage = React.lazy(() => import("./pages/app/MyWeekPage"));
 const EarningsPage = React.lazy(() => import("./pages/app/EarningsPage"));
 const FriendsPage = React.lazy(() => import("./pages/app/FriendsPage"));
 const FractionEarningsPage = React.lazy(() => import("./pages/app/FractionEarningsPage"));
+const SantaDash = lazyWithRetry(() => import("./components/app/winter/SantaDash"));
+export const preloadSantaDash = () => SantaDash.preload();
 // Gratitude pen pals: turn-based, no repeats, miss your turn and lose (riftn-backend src/games).
 const ArcadeGratitudePage = React.lazy(() => import("./pages/ArcadeGratitudePage"));
 const ArcadeSpendPage = React.lazy(() => import("./pages/ArcadeSpendPage"));
@@ -877,6 +879,7 @@ function AppContent() {
           <Route path="/fraction-earnings" element={<Navigate to="/app/fraction-earnings" replace />} />
           <Route path="/activity" element={<Navigate to="/fractions?tab=activity&scope=all" replace />} />
           <Route path="/arcade/playcoins/:symbol" element={<Suspense fallback={<PageLoader />}><ArcadePlayCoinPage /></Suspense>} />
+          <Route path="/arcade/santa-dash" element={<Suspense fallback={<PageLoader />}><SantaDash /></Suspense>} />
           <Route path="/arcade/gratitude" element={<Suspense fallback={<PageLoader />}><ArcadeGratitudePage /></Suspense>} />
           <Route path="/arcade/spend" element={<Suspense fallback={<PageLoader />}><ArcadeSpendPage /></Suspense>} />
           <Route path="/arcade/chestard" element={<Suspense fallback={<PageLoader />}><ArcadeChestardPage /></Suspense>} />

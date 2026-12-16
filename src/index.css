@@ -1689,7 +1689,6 @@ html[data-theme="winter"] {
   background: linear-gradient(rgb(3 12 25 / .33), rgb(3 12 25 / .09) 32%, rgb(3 12 25 / .12) 72%, rgb(3 12 25 / .36));
 }
 [data-winter-snow] { z-index: -1; }
-[data-winter-snow][data-playing] { z-index: 9998; }
 
 /* Canvas themes: remove the dark square box behind the top feed nav bar so
    the active glass pill and tab icons float over the shader/canvas

@@ -24953,6 +24953,20 @@
     "one": "Reaccionó {{emoji}} a tu mensaje"
   },
   "games": {
+    "santa": {
+      "rules": "Recoge regalos y evita tu estela. Si sales por un borde, vuelves por el opuesto.",
+      "star": "Cada quinto regalo te protege de un choque.",
+      "swipe": "Desliza para girar",
+      "keys": "Flechas o WASD · Espacio para pausar",
+      "protected": "Escudo listo",
+      "saved": "¡El escudo te salvó!",
+      "gifts": "Regalos",
+      "best": "Mejor puntuación",
+      "record": "Nuevo récord",
+      "won": "¡Todos los regalos recogidos!",
+      "crash": "¡Santa se estrelló!",
+      "leaders": "Clasificación histórica"
+    },
     "spend": {
       "openInApp": "Abrir en la app de Riftn",
       "title": "SPEND!",
