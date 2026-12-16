@@ -32,6 +32,11 @@ export function parseDurationToSeconds(duration: string): number {
   return parts[0] || 0;
 }
 
+/** Non-video posts can still have a fallback MP4 URL derived from the token ID. */
+export function isVideoSlide(short?: ShortVideo | null): boolean {
+  return !!short?.videoUrl && !short.live && !short.reelPost && !short.imageUrls?.length;
+}
+
 /** Cover mature media before any viewer player, poster or preloader receives it. */
 export function asViewerSlide(short: ShortVideo): ShortVideo {
   if (short.contentRating !== 'mature' || short.reelPost?.kind === 'mature') return short;
