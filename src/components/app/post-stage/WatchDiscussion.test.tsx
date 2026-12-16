@@ -128,3 +128,40 @@ it('tracks live and replay frames without a picture wrapper or a new chat mount'
   expect(card.querySelector('video')).toBe(video);
   expect(card.querySelector('textarea')).toBe(input);
 });
+
+it('starts with a split behind a wide cover and remembers the actual stream across visits', () => {
+  let width = 681;
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    const w = this.hasAttribute('data-desktop-right-rail') ? 288 : width;
+    return { top: 0, left: 0, width: w, height: 480, right: w, bottom: 480, x: 0, y: 0, toJSON: () => ({}) };
+  });
+  const view = (open: boolean) => (
+    <div data-app-columns>
+      <main data-feed-item>
+        <div data-watch-body data-live-card>
+          <div data-media-full data-watch-aspect={16 / 9}><video /></div>
+          <WatchDiscussion open={open} streamKey="replay:wide-cover" label="Live Chat"><textarea /></WatchDiscussion>
+        </div>
+      </main>
+      <aside data-desktop-right-rail />
+    </div>
+  );
+  const { container, rerender, unmount } = render(view(true));
+  const video = container.querySelector('video')!;
+  const input = container.querySelector('textarea');
+  expect(video.closest('[data-watch-split][data-watch-cover]')).toBeTruthy();
+  width = 457;
+  rerender(view(false));
+  expect(video.closest('[data-watch-joined]')).toBeNull();
+  rerender(view(true));
+  expect(video.closest('[data-watch-joined]')).toBeTruthy();
+  expect(container.querySelector('textarea')).toBe(input);
+  Object.defineProperties(video, { videoWidth: { value: 1280 }, videoHeight: { value: 720 } });
+  fireEvent.loadedMetadata(video);
+  expect(video.closest('[data-watch-cover]')).toBeNull();
+  expect(video.closest('[data-watch-split]')).toBeNull();
+  unmount();
+  const revisit = render(view(true));
+  expect(revisit.container.querySelector('[data-watch-split]')).toBeNull();
+  expect(revisit.container.querySelector('[data-watch-joined]')).toBeTruthy();
+});

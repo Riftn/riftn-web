@@ -707,6 +707,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const chatBeside = !immersive && isFullscreen && fullscreenChat && !!chatSlot;
   const watchRoom = !!postPage && !immersive && !!chatSlot;
   const roomOpen = watchRoom && showComments && !chatBeside;
+  const roomMediaKey = replayKey ?? (stream.isLive && !streamEnded ? `live:${stream.streamId ?? stream.id}` : undefined);
   const toggleRoom = () => setShowComments(open => !open);
   // Records the view once the player has been on screen long enough to mean it.
   const viewRef = useFeedViewTracking(stream.tokenId || stream.id);
@@ -2422,7 +2423,6 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       <div
         ref={containerRef}
         data-live-fullscreen={isFullscreen || undefined}
-        data-watch-aspect={watchRoom && replayKey ? measuredReplayAspect : undefined}
         data-media-frame-key={inlineReplay ? `replay:${stream.id}` : undefined}
         data-media-full
         className={cn(
@@ -3069,7 +3069,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           same slot while they are on screen. The player stays mounted. */}
       {watchRoom ? (
         !chatBeside && (
-          <WatchDiscussion open={showComments} label={t("copy.c4ea7311107b", "Live Chat")}>
+          <WatchDiscussion open={showComments} streamKey={roomMediaKey} label={t("copy.c4ea7311107b", "Live Chat")}>
             <LiveChatHeaderActions.Provider value={optionsMenu}>
               {chatSlot}
             </LiveChatHeaderActions.Provider>

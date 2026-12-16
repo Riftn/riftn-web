@@ -36,6 +36,12 @@ export function isWideVideoPost(key: string, stored?: number | null, intrinsic?:
   return aspect == null || aspect > 1;
 }
 
+// Stream covers are often 16:9 stills even for vertical broadcasts.
+// Reserve the two equal columns until playback supplies a real measurement.
+export function streamPostAspect(key: string): number {
+  return videoAspects.get(key) ?? 9 / 16;
+}
+
 export function rememberVideoAspect(key: string, ratio: number): void {
   if (!Number.isFinite(ratio) || ratio <= 0) return;
   videoAspects.set(key, ratio);
