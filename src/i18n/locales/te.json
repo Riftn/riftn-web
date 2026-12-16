@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "ఈ పరిధిని పోల్చడానికి తగినంత చరిత్ర లేదు", "total": "మొత్తం", "previous": "మునుపటి కాలం", "change": "మునుపటి కాలంతో పోలిస్తే {{abs}} ({{pct}}%)", "compare": "మునుపటి కాలంతో పోల్చండి"},
   "buildActivity": {"loadingSource": "లోడ్ అవుతోంది…", "sourceError": "మూలాన్ని లోడ్ చేయడం సాధ్యం కాలేదు. మళ్లీ ప్రయత్నించండి", "parentFolder": "మాతృ ఫోల్డర్", "docsOnly": "డాక్యుమెంటేషన్ మాత్రమే", "people": "వ్యక్తులు", "repositories": "రిపోజిటరీలు", "copyLink": "Riftn Git లింక్‌ను కాపీ చేయి", "linkCopied": "లింక్ కాపీ చేయబడింది", "share": "షేర్ చేయి", "backToBuild": "← బిల్డ్"},
   "upload": {"editVideo": "వీడియోను సవరించండి"},
   "collected": {

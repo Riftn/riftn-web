@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "এই পরিসর তুলনা করার মতো যথেষ্ট ইতিহাস নেই", "total": "মোট", "previous": "আগের সময়কাল", "change": "আগের সময়কালের তুলনায় {{abs}} ({{pct}}%)", "compare": "আগের সময়কালের সাথে তুলনা করুন"},
   "buildActivity": {"loadingSource": "লোড হচ্ছে…", "sourceError": "সোর্স লোড করা সম্ভব হয়নি। পুনরায় চেষ্টা করুন", "parentFolder": "প্যারেন্ট ফোল্ডার", "docsOnly": "শুধুমাত্র ডকুমেন্টেশন", "people": "মানুষ", "repositories": "রেপোজিটরি", "copyLink": "Riftn গিট লিঙ্ক কপি করুন", "linkCopied": "লিঙ্ক কপি করা হয়েছে", "share": "শেয়ার করুন", "backToBuild": "← বিল্ড"},
   "upload": {"editVideo": "ভিডিও এডিট করুন"},
   "collected": {

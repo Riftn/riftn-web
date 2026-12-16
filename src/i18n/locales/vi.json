@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Chưa đủ lịch sử để so sánh khoảng này", "total": "Tổng", "previous": "Kỳ trước", "change": "{{abs}} ({{pct}}%) so với kỳ trước", "compare": "So sánh với kỳ trước"},
   "buildActivity": {"loadingSource": "Đang tải…", "sourceError": "Không thể tải mã nguồn. Thử lại", "parentFolder": "Thư mục cha", "docsOnly": "Chỉ tài liệu", "people": "Mọi người", "repositories": "Kho mã", "copyLink": "Sao chép liên kết Riftn Git", "linkCopied": "Đã sao chép liên kết", "share": "Chia sẻ", "backToBuild": "← Build"},
   "upload": {"editVideo": "Sửa video"},
   "collected": {

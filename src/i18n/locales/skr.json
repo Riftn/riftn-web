@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "اس مدت کا موازنہ کرنے کے لیے کافی ہسٹری نہیں ہے", "total": "کل", "previous": "پچھلی مدت", "change": "پچھلی مدت کے مقابلے میں {{abs}} ({{pct}}%)", "compare": "پچھلی مدت سے موازنہ کریں"},
   "buildActivity": {"loadingSource": "لوڈ تھیندا پیا اے…", "sourceError": "ماخذ لوڈ نہیں تھی سڳیا۔ ولدا کوشش کرو", "parentFolder": "والد فولڈر", "docsOnly": "صرف دستاویزات", "people": "لوک", "repositories": "ذخیرے", "copyLink": "Riftn دا Git لنک نقل کرو", "linkCopied": "لنک نقل تھی ڳیا", "share": "سانجھا کرو", "backToBuild": "← تعمیر کرو"},
   "upload": {"editVideo": "ویڈیو وچ ترمیم"},
   "collected": {

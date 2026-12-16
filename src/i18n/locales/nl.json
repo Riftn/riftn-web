@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Niet genoeg geschiedenis om deze periode te vergelijken", "total": "Totaal", "previous": "Vorige periode", "change": "{{abs}} ({{pct}}%) t.o.v. vorige periode", "compare": "Vergelijken met vorige periode"},
   "upload": {"editVideo": "Video bewerken"},
   "moderationPage": {
     "title": "Gedecentraliseerde moderatie",

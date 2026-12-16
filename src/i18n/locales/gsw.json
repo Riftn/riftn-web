@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Nicht genug Verlauf, um diesen Zeitraum zu vergleichen", "total": "Gesamt", "previous": "Vorheriger Zeitraum", "change": "{{abs}} ({{pct}}%) gegenüber dem vorherigen Zeitraum", "compare": "Mit vorherigem Zeitraum vergleichen"},
   "buildActivity": {"loadingSource": "Wird glade …", "sourceError": "Quell cha nöd glade werde. Nomol probiere", "parentFolder": "Übergeordnete Ordner", "docsOnly": "Nur Dokumentation", "people": "Lüt", "repositories": "Repositories", "copyLink": "Riftn-Link kopiere", "linkCopied": "Link kopiert", "share": "Teile", "backToBuild": "← Build"},
   "upload": {"editVideo": "Video bearbeite"},
   "collected": {

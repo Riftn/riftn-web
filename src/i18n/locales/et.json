@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Selle vahemiku võrdlemiseks pole piisavalt ajalugu", "total": "Kokku", "previous": "Eelmine periood", "change": "{{abs}} ({{pct}}%) võrreldes eelmise perioodiga", "compare": "Võrdle eelmise perioodiga"},
   "buildActivity": {"loadingSource": "Laadimine…", "sourceError": "Lähtefaili ei õnnestunud laadida. Proovi uuesti", "parentFolder": "Vanemkaust", "docsOnly": "Ainult dokumentatsioon", "people": "Inimesed", "repositories": "Hoidlad", "copyLink": "Kopeeri Riftn Giti link", "linkCopied": "Link kopeeritud", "share": "Jaga", "backToBuild": "← Build"},
   "upload": {"editVideo": "Muuda videot"},
   "collected": {
