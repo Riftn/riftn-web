@@ -3157,9 +3157,6 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                   <MoreVertical className="size-5" />
                 </button>
               )}
-              <button type="button" aria-label={t('comments.close')} onClick={onClose} className="grid size-8 place-items-center rounded-lg hover:bg-white/10">
-                <X className="size-4" />
-              </button>
             </div>
           )}
         </div>
