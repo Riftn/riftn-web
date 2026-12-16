@@ -9,25 +9,20 @@ import { applyMenuGroupOrder, useMenuGroupOrder } from '@/lib/menu-group-order';
 import { favoritesGroup, groupMenuItems } from './menu-groups';
 import { filterNavItems } from './nav-search';
 import { MenuTabs, MobileMenuLayout } from './MobileMenuLayout';
-import { ThemedIcon } from '@/components/app/war/WarHudIcon';
-import { useChatInboxToggle } from '@/hooks/use-chat-inbox-dock';
 
 interface ColourfulRailProps {
   walletAddress?: string | null;
   currentPath: string;
   notificationCount: number;
   messageCount: number;
-  /** Signed in: show the chat window button in the group title. */
-  showInbox?: boolean;
 }
 
 /**
  * The desktop side menu in the Colourful theme: the phone menu's group tabs
  * over that group's coloured tiles, so desktop matches the Colourful design.
  */
-export default function ColourfulRail({ walletAddress, currentPath, notificationCount, messageCount, showInbox }: ColourfulRailProps) {
+export default function ColourfulRail({ walletAddress, currentPath, notificationCount, messageCount }: ColourfulRailProps) {
   const { t } = useTranslation();
-  const inbox = useChatInboxToggle();
   const isKidsMode = useKidsModeLock();
   const items = useMemo(
     () => filterNavItems(NAV_ITEMS, '', t, canManageAgents(walletAddress as Parameters<typeof canManageAgents>[0])),
@@ -57,25 +52,8 @@ export default function ColourfulRail({ walletAddress, currentPath, notification
     <div data-cf-rail className="relative flex flex-col gap-2.5 pb-3">
       <MenuTabs groups={groups} activeTab={tab} onTabChange={setTab} className="flex-none" />
       {active && (
-        <div data-cf-rail-title data-cf-group={active.id} className="relative">
+        <div data-cf-rail-title data-cf-group={active.id}>
           {t(active.labelKey, active.fallback)}
-          {showInbox && (
-            <button
-              type="button"
-              data-chat-inbox-toggle
-              onClick={inbox.toggle}
-              aria-label={t('nav.messages')}
-              aria-pressed={inbox.open}
-              className="absolute right-1 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full transition-colors hover:bg-white/15 aria-pressed:bg-white/20"
-            >
-              <ThemedIcon icon="messages" alt="" className="h-6 w-6 object-contain" />
-              {messageCount > 0 && (
-                <span data-unread-chip className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold leading-none text-white [text-shadow:none]">
-                  {messageCount > 99 ? '99+' : messageCount}
-                </span>
-              )}
-            </button>
-          )}
         </div>
       )}
       <MobileMenuLayout
