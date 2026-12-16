@@ -159,6 +159,16 @@ describe('the edge route', () => {
 });
 
 describe('profiles Google can actually reach', () => {
+  it('omits the confirmed missing snapshot without reserving the handle', () => {
+    const username = 'bravemercury_6eb0';
+    const xml = profileSitemapXml([
+      { username, lastmod: '2026-11-05' },
+      { username, lastmod: '2026-12-16' },
+    ], PROFILE_SITEMAP_SKIP);
+    expect(xml).not.toContain('2026-11-05');
+    expect(locs(xml)).toEqual(['https://riftn.com/' + username]);
+  });
+
   it('leaves out a handle the edge redirects, like @support', () => {
     const xml = profileSitemapXml([{ username: 'support' }, { username: 'alice' }], PROFILE_SITEMAP_SKIP);
     expect(locs(xml)).toEqual(['https://riftn.com/alice']);
