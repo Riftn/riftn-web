@@ -2,6 +2,7 @@ import { LanguageRouteSync } from '@/components/LanguageRouteSync';
 import MaintenanceGate from '@/components/MaintenanceGate';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { Toaster as Sonner } from "@/components/ui/sonner";
+import { DownloadDockMount } from "@/components/app/downloads/DownloadDockMount";
 import { PostReader } from '@/components/app/PostReader';
 import { OfflineConnectionToast } from "@/components/OfflineConnectionToast";
 import { NotificationsPromptToast } from "@/components/app/NotificationsPromptToast";
@@ -1259,6 +1260,8 @@ const App = () => (
           <LanguageRouteSync />
           <SEOHead />
           <Sonner />
+          {/* Video download progress; loads on the first download. */}
+          <DownloadDockMount />
           <OfflineConnectionToast />
           {/* Watches /version.json for a newer deploy; renders nothing itself. */}
           <Suspense fallback={null}><NewVersionToast /></Suspense>
