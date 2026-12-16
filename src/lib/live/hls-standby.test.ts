@@ -5,7 +5,7 @@ type Handler = (event: string, data: unknown) => void;
 const made: FakeHls[] = [];
 
 class FakeHls {
-  static Events = { LEVEL_LOADED: 'levelLoaded', ERROR: 'error' };
+  static Events = { FRAG_LOADED: 'fragment', LEVEL_LOADED: 'levelLoaded', ERROR: 'error' };
   static isSupported = () => true;
   handlers = new Map<string, Set<Handler>>();
   destroyed = false;
@@ -48,7 +48,7 @@ vi.mock('@/lib/live-handoff', () => ({
   peekLiveSession: (id?: string | null) => (id && handedOver.has(id) ? {} : null),
 }));
 
-const { dropWarmLiveHls, takeWarmLiveHls, warmLiveHls, warmLiveStandbyFor, warmNativeLiveHls } = await import('./hls-standby');
+const { dropWarmLiveHls, hasWarmFragment, takeWarmLiveHls, warmLiveHls, warmLiveStandbyFor, warmNativeLiveHls } = await import('./hls-standby');
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 let n = 0;
@@ -85,7 +85,13 @@ describe('HLS made ready while WebRTC tries', () => {
     expect(made[0].source).toBe(url);
     expect(made[0].config.startFragPrefetch).toBe(true);
 
+    expect(hasWarmFragment(url)).toBe(false);
+    made[0].emit('fragment', { frag: { sn: 'initSegment' } });
+    expect(hasWarmFragment(url)).toBe(false);
+    made[0].emit('fragment', { frag: { sn: 1 } });
+    expect(hasWarmFragment(url)).toBe(true);
     const taken = await takeWarmLiveHls(url);
+    expect(hasWarmFragment(url)).toBe(false);
     expect(taken?.hls).toBe(made[0]);
     expect(made[0].destroyed).toBe(false);
     // Handed over once: the caller owns it now.

@@ -222,8 +222,6 @@ We [listed sDHB on Base in Q2 2024](/guides/layer-2-expansion-sdhb-lists-on-base
 
 ### Solana next
 
-Base is the focus, not the endpoint. Solana's high-throughput, low-latency design complements it, its DeFi and NFT ecosystems are active, and a Coinbase listing opens cleaner integration paths. It is on the roadmap as a second leg rather than a replacement.
-
 ### What the freed capacity goes to
 
 - **Liquidity provisioning** with leading AMMs on Base, building organic depth, an extension of the [automated provision strategies](/guides/smarter-liquidity-automated-liquidity-provision-on-dexs---a-dehub-milestone-from-q4-2023) running since late 2023.

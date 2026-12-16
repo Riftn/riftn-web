@@ -2473,6 +2473,8 @@
     "socialFollowersPending": "Mise à jour des abonnés",
     "menuLayout": "Disposition du menu",
     "menuLayoutDesc": "Comment le menu regroupe ses pages",
+    "tapVibration": "Vibration au toucher",
+    "tapVibrationDesc": "Une courte vibration quand vous touchez la barre du bas et d'autres boutons",
     "menuLayoutTabs": "Onglets",
     "menuLayoutTabsDesc": "Un groupe à la fois, avec de grandes icônes",
     "menuLayoutSections": "Sections",
@@ -6485,6 +6487,7 @@
     "noRecordedStages": "Aucun salon audio enregistré pour le moment",
     "noRecordedStagesHint": "Les salons audio que vous animez sont enregistrés et apparaissent ici une fois terminés.",
     "deleteRecordingConfirm": "Supprimer l'enregistrement de ce salon audio ?",
+    "deleteStageConfirm": "Supprimer ce salon audio ? Cette action est irréversible.",
     "stageDeleted": "Salon audio supprimé",
     "playRecording": "Lire l'enregistrement",
     "pause": "Mettre en pause",
@@ -8951,7 +8954,7 @@
     "trimTitle": "Garde jusqu’à 60 secondes",
     "start": "Début",
     "end": "Fin",
-    "spot": {"oneMoment": "1 moment", "moments": "{{n}} moments", "listening": "{{n}} à l’écoute", "watching": "{{n}} spectateurs", "views": "{{n}} vues"},
+    "spot": {"oneMoment": "1 moment", "moments": "{{n}} moments", "listening": "{{n}} à l’écoute", "watching": "{{n}} spectateurs", "views": "{{n}} vues", "views_one": "{{n}} vue", "views_other": "{{n}} vues"},
     "you": "Toi",
     "tapToRetry": "Touche pour réessayer",
     "posting": "Publication…",
@@ -9093,6 +9096,8 @@
     "watchedCount": "{{n}} vues",
     "viewersCount": "{{formatted}} spectateurs",
     "viewsCount": "{{formatted}} vues",
+    "viewsCount_one": "{{formatted}} vue",
+    "viewsCount_other": "{{formatted}} vues",
     "watchedTimes": "Vu {{formatted}} fois",
     "playsShort": "{{formatted}}×",
     "nOfM": "{{n}} sur {{m}}",
@@ -9223,6 +9228,9 @@
     "creatorEarnsDirect": "Les abonnés paient en jetons Riftn. Votre part atterrit dans votre portefeuille au moment où ils s'abonnent, moins les frais de plateforme pour votre niveau de badge."
   },
   "liveQuality": {
+    "auto": "Auto",
+    "source": "Qualité maximale",
+    "saver": "Économie de données",
     "lighter": "Vidéo plus légère (économise les données)"
   },
   "liveOverlay": {

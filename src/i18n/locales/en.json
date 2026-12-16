@@ -2473,6 +2473,8 @@
     "socialFollowersPending": "Follower count updating",
     "menuLayout": "Menu layout",
     "menuLayoutDesc": "How the menu groups its pages",
+    "tapVibration": "Vibration on taps",
+    "tapVibrationDesc": "A short buzz when you tap the bottom bar and other buttons",
     "menuLayoutTabs": "Tabs",
     "menuLayoutTabsDesc": "One group at a time, with big icons",
     "menuLayoutSections": "Sections",
@@ -6480,6 +6482,7 @@
     "noRecordedStages": "No recorded stages yet",
     "noRecordedStagesHint": "Stages you host are recorded and show up here once they end.",
     "deleteRecordingConfirm": "Delete this stage recording?",
+    "deleteStageConfirm": "Delete this stage? This can't be undone.",
     "stageDeleted": "Stage deleted",
     "playRecording": "Play recording",
     "pause": "Pause",
@@ -8945,7 +8948,7 @@
     "trimTitle": "Keep up to 60 seconds",
     "start": "Start",
     "end": "End",
-    "spot": {"oneMoment": "1 Moment", "moments": "{{n}} Moments", "listening": "{{n}} listening", "watching": "{{n}} watching", "views": "{{n}} views"},
+    "spot": {"oneMoment": "1 Moment", "moments": "{{n}} Moments", "listening": "{{n}} listening", "watching": "{{n}} watching", "views": "{{n}} views", "views_one": "{{n}} view", "views_other": "{{n}} views"},
     "you": "You",
     "tapToRetry": "Tap to retry",
     "posting": "Posting…",
@@ -9087,6 +9090,8 @@
     "watchedCount": "{{n}} watched",
     "viewersCount": "{{formatted}} viewers",
     "viewsCount": "{{formatted}} views",
+    "viewsCount_one": "{{formatted}} view",
+    "viewsCount_other": "{{formatted}} views",
     "watchedTimes": "Watched {{formatted}} times",
     "playsShort": "{{formatted}}×",
     "nOfM": "{{n}} of {{m}}",
@@ -9217,6 +9222,9 @@
     "creatorEarnsDirect": "Subscribers pay in Riftn tokens. Your share lands in your wallet the moment they subscribe, less the platform fee for your badge tier."
   },
   "liveQuality": {
+    "auto": "Auto",
+    "source": "Highest quality",
+    "saver": "Data saver",
     "lighter": "Lighter video (saves data)"
   },
   "liveOverlay": {

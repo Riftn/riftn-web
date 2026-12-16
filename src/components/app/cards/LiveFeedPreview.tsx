@@ -32,7 +32,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
 import { nativeLiveEdge, watchLiveProgress } from '@/lib/live/stall-watchdog';
 import { forgetWhepSilent, hasRealPicture, rememberWhepRouteBlocked, rememberWhepSilent, whepRecentlySilent, whepRouteBlocked } from '@/lib/live/whep-memory';
-import { dropWarmLiveHls, LIVE_BEHIND_SEC, SLOW_KEYFRAME_SEC, takeWarmLiveHls, warmLiveHls } from '@/lib/live/hls-standby';
+import { dropWarmLiveHls, hasWarmFragment, LIVE_BEHIND_SEC, SLOW_KEYFRAME_SEC, takeWarmLiveHls, warmLiveHls } from '@/lib/live/hls-standby';
 import { startOnKeyframe } from '@/lib/live/keyframe-start';
 import { useFeedPlaybackAllowed, useLivePlaybackAllowed, visualActivity } from '@/lib/visual-activity';
 import { useLocation } from 'react-router-dom';
@@ -266,11 +266,14 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fal
         fallBack();
       });
     }
+    const headStart = setTimeout(() => {
+      if (!cancelled && !hasRealPicture(el) && hasWarmFragment(src)) fallBack();
+    }, 2200);
     const onPicture = () => {
       if (el.srcObject && hasRealPicture(el)) dropWarmLiveHls(src);
     };
     const stopWatch = watchLiveProgress(el, {
-      stallMs: 6000,
+      stallMs: 3500,
       preferVideoFrames: () => true,
       shouldWatch: () => !broadcastPausedRef.current && !!el.srcObject && hasRealPicture(el),
       onStall: fallBack,
@@ -331,6 +334,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fal
       controller.abort();
       if (takeWhepSession.current === takeSession) takeWhepSession.current = null;
       clearTimeout(timer);
+      clearTimeout(headStart);
       clearTimeout(connectTimer);
       stopWatch();
       el.removeEventListener('resize', onPicture);
@@ -378,7 +382,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fal
         // Safari's native HLS never recovers a stalled live playlist on its
         // own: jump to the live edge, then reload, instead of a frozen tile.
         stopWatch = watchLiveProgress(el, {
-          stallMs: 8000,
+          stallMs: bigEvent ? 8000 : 4000,
           onStall: (count) => {
             const edge = count === 1 ? nativeLiveEdge(el) : null;
             if (edge != null && edge > el.currentTime + 1) el.currentTime = edge;

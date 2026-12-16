@@ -1,3 +1,4 @@
+import { tapVibrate } from '@/lib/tap-vibration';
 import { useEffect, useRef, type RefObject } from 'react';
 
 const START = 14;
@@ -64,7 +65,7 @@ export function useSwipeReply(
       if (state === 'drag') reset();
       state = 'idle';
       if (fire) {
-        try { navigator.vibrate?.(8); } catch { /* no vibration */ }
+        try { tapVibrate(8); } catch { /* no vibration */ }
         replyRef.current?.();
       }
     };

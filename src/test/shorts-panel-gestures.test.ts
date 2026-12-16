@@ -17,7 +17,7 @@ function viewer(overrides: Record<string, unknown> = {}) {
   const context = {
     useCallback: (callback: unknown) => callback,
     videoContainer: { getBoundingClientRect: () => ({ top: 100, height: 800 }) },
-    window: { scrollY: 0, innerHeight: 800 }, isMobile: true, overlaysHidden: true, autoHidden: false, showComments: false,
+    window: { scrollY: 0, innerHeight: 800 }, isMobile: true, scrollerHeader: undefined, overlaysHidden: true, autoHidden: false, showComments: false,
     RESTORE_ZONE_TOP: 0.61, RESTORE_ZONE_BOTTOM: 0.85,
     setDragOffset: vi.fn(), resetDragOffset: vi.fn(), setOverlaysHidden: vi.fn(), setAutoHidden: vi.fn(),
     mini: { drag: vi.fn(() => false), finish: vi.fn(() => false), cancel: vi.fn() },
@@ -100,6 +100,15 @@ describe('shorts panel swipe arbitration', () => {
     expect(v.goToNext).not.toHaveBeenCalled();
     expect(v.goToPrev).not.toHaveBeenCalled();
     expect(v.setOverlaysHidden).not.toHaveBeenCalled();
+  });
+
+  it('keeps Scroller Home on screen when pulling down on the first post', () => {
+    const v = viewer({ currentIndex: 0, scrollerHeader: true });
+    const info = drag(310, 320);
+    v.handleDrag({ type: 'pointermove' }, info);
+    expect(v.leaveY.get()).toBe(0);
+    v.handleDragEnd({ type: 'pointerup' }, info);
+    expect(v.leaveViewer).not.toHaveBeenCalled();
   });
 
   it('drags the first short down to leave, following the finger', () => {

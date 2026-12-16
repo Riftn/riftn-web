@@ -32,7 +32,12 @@ export interface LiveHlsStandby {
   Hls: HlsCtor;
 }
 
+export function hasWarmFragment(url: string | undefined): boolean {
+  return !!url && entries.get(url)?.fragmentReady === true;
+}
+
 interface Entry {
+  fragmentReady: boolean;
   ready: Promise<LiveHlsStandby | null>;
   /** Longest segment the playlist allows, in seconds, once it is known. */
   targetDuration: number | null;
@@ -119,6 +124,7 @@ export function warmLiveHls(
   }
 
   const entry: Entry = {
+    fragmentReady: false,
     targetDuration: null,
     listeners: new Set(onTargetDuration ? [onTargetDuration] : []),
     dropped: false,
@@ -144,9 +150,14 @@ export function warmLiveHls(
       const onError = (_: unknown, data: { fatal?: boolean }) => {
         if (data.fatal) close(url, entry);
       };
+      const onFragment = (_: unknown, data: { frag: { sn: number | string } }) => {
+        if (typeof data.frag.sn === 'number') entry.fragmentReady = true;
+      };
+      hls.on(HlsClass.Events.FRAG_LOADED, onFragment);
       hls.on(HlsClass.Events.LEVEL_LOADED, onLevel);
       hls.on(HlsClass.Events.ERROR, onError);
       entry.release = () => {
+        hls.off(HlsClass.Events.FRAG_LOADED, onFragment);
         hls.off(HlsClass.Events.LEVEL_LOADED, onLevel);
         hls.off(HlsClass.Events.ERROR, onError);
       };
