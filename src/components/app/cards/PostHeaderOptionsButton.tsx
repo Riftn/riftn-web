@@ -1,5 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import type { ButtonHTMLAttributes } from 'react';
+import { forwardRef, type ButtonHTMLAttributes } from 'react';
 import { Zap } from 'lucide-react';
 import MoreVertical from '@/components/ui/cut-icons/morevertical';
 import { cn } from '@/lib/utils';
@@ -22,18 +22,19 @@ type PostHeaderOptionsButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 /** Align the visible dots with the card corner, retaining a 44px tap target. */
-export function PostHeaderOptionsButton({
+export const PostHeaderOptionsButton = forwardRef<HTMLButtonElement, PostHeaderOptionsButtonProps>(function PostHeaderOptionsButton({
   iconSize = HEADER_ICON_SIZE,
   corner = true,
   className,
   style,
   ...props
-}: PostHeaderOptionsButtonProps) {
+}, ref) {
   const { t: _copy } = _useCopy();
   const padding = (44 - iconSize) / 2;
   return (
     <button
       type="button"
+      ref={ref}
       data-post-options
       aria-label={_copy("copy.2545613b2ba8", { defaultValue: "Post options" })}
       {...props}
@@ -52,7 +53,7 @@ export function PostHeaderOptionsButton({
       />
     </button>
   );
-}
+});
 
 /**
  * The owner's Boost bolt beside the corner dots: same size, same drop, and
