@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "មិនមានប្រវត្តិគ្រប់គ្រាន់ដើម្បីប្រៀបធៀបចន្លោះនេះទេ", "total": "សរុប", "previous": "រយៈពេលមុន", "change": "{{abs}} ({{pct}}%) ធៀបនឹងរយៈពេលមុន", "compare": "ប្រៀបធៀបជាមួយរយៈពេលមុន"},
   "buildActivity": {"loadingSource": "កំពុងផ្ទុក...", "sourceError": "មិនអាចផ្ទុកប្រភពបានទេ។ សាកល្បងម្តងទៀត", "parentFolder": "ថតមេ", "docsOnly": "ឯកសារតែប៉ុណ្ណោះ", "people": "មនុស្ស", "repositories": "ឃ្លាំងផ្ទុកទិន្នន័យ (Repositories)", "copyLink": "ចម្លងតំណ Riftn Git", "linkCopied": "បានចម្លងតំណ", "share": "ចែករំលែក", "backToBuild": "← សាងសង់"},
   "upload": {"editVideo": "កែវីដេអូ"},
   "collected": {

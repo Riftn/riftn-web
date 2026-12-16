@@ -4,10 +4,7 @@ import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import Mic from '@/components/ui/cut-icons/mic';
 import { useVoiceSampleRecorder } from '@/hooks/use-voice-sample-recorder';
-import { invokeAi, readFunctionError } from '@/lib/ai-invoke';
-import { ownKeyHeaders } from '@/lib/api/dehub/own-key-headers';
-import { supabase } from '@/integrations/supabase/client';
-import { keepsMeaning, tidyDictationLocally } from '@/lib/dictation-tidy';
+import { writeUpTake } from '@/lib/dictation-take';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -44,22 +41,7 @@ export function HoldToTalkButton({ onText, disabled, beforeStart }: Props) {
     if (seconds < 1 && file.size < 2000) return;
     setWorking(true);
     try {
-      const form = new FormData();
-      form.append('file', file);
-      form.append('diarize', 'false');
-      form.append('tagAudioEvents', 'false');
-      const { data, error } = await invokeAi<{ text?: string }>('elevenlabs-transcribe', { body: form });
-      if (error) throw new Error(await readFunctionError(error, data));
-      const spoken = tidyDictationLocally(data?.text ?? '');
-      if (!spoken) throw new Error(t('editor.captions.noSpeech', 'No speech found in this clip.'));
-      let text = spoken;
-      try {
-        const { data: tidy } = await supabase.functions.invoke<{ enhancedText?: string }>('enhance-text', {
-          body: { text: spoken, mode: 'grammar' }, headers: ownKeyHeaders(),
-        });
-        const better = tidy?.enhancedText?.trim();
-        if (better && keepsMeaning(spoken, better)) text = better;
-      } catch { /* The spoken words are already clean enough to keep. */ }
+      const text = await writeUpTake(file, t('editor.captions.noSpeech', 'No speech found in this clip.'));
       if (mounted.current) latest.current(text);
     } catch (error) {
       if (mounted.current) toast.error(error instanceof Error ? error.message : t('copy.ccb684944295'));

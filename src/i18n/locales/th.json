@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "มีประวัติไม่พอสำหรับเปรียบเทียบช่วงนี้", "total": "ทั้งหมด", "previous": "ช่วงก่อนหน้า", "change": "{{abs}} ({{pct}}%) เทียบกับช่วงก่อนหน้า", "compare": "เปรียบเทียบกับช่วงก่อนหน้า"},
   "buildActivity": {"loadingSource": "กำลังโหลด…", "sourceError": "โหลดแหล่งที่มาไม่ได้ ลองอีกครั้ง", "parentFolder": "โฟลเดอร์หลัก", "docsOnly": "เฉพาะเอกสารประกอบ", "people": "ผู้คน", "repositories": "คลังเก็บ", "copyLink": "คัดลอกลิงก์ Riftn ของ Build", "linkCopied": "คัดลอกลิงก์แล้ว", "share": "แชร์", "backToBuild": "← สร้าง"},
   "upload": {"editVideo": "แก้ไขวิดีโอ"},
   "collected": {

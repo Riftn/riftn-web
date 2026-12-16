@@ -88,8 +88,8 @@ export function FeatureRequestComments({
     authorChip: t('features.requestAuthorChip'),
   }), [t]);
 
-  // Same paperclip, GIFs and voice notes a post comment has; files land in
-  // the board's own bucket.
+  // Same paperclip and GIFs a post comment has; files land in the board's own
+  // bucket. The mic only dictates into the box here, it never sends audio.
   const media = useMemo(() => ({
     upload: (file: File) => {
       if (!walletAddress) return Promise.reject(new Error('Not signed in'));
@@ -105,6 +105,7 @@ export function FeatureRequestComments({
   return (
     <ThreadedComments<FeatureRequestComment>
       translateDraft
+      dictate
       draftScope={`thread:featureRequestId:${featureRequestId}`}
       threads={threads}
       isLoading={isLoading}

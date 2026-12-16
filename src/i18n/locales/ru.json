@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Недостаточно истории для сравнения этого периода", "total": "Всего", "previous": "Предыдущий период", "change": "{{abs}} ({{pct}}%) к предыдущему периоду", "compare": "Сравнить с предыдущим периодом"},
   "buildActivity": {"loadingSource": "Загрузка…", "sourceError": "Не удалось загрузить источник. Повторить", "parentFolder": "Родительская папка", "docsOnly": "Только документация", "people": "Люди", "repositories": "Репозитории", "copyLink": "Скопировать ссылку Riftn", "linkCopied": "Ссылка скопирована", "share": "Поделиться", "backToBuild": "← Билд"},
   "upload": {"editVideo": "Редактировать видео"},
   "collected": {

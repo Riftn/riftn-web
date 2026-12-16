@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "未有足夠紀錄比較呢個範圍", "total": "總數", "previous": "上一段時間", "change": "比上一段時間 {{abs}}（{{pct}}%）", "compare": "同上一段時間比較"},
   "buildActivity": {"loadingSource": "載入緊…", "sourceError": "載入唔到原始碼。再試一次", "parentFolder": "上層資料夾", "docsOnly": "淨係文件", "people": "人", "repositories": "程式庫", "copyLink": "複製 Riftn Git 連結", "linkCopied": "已複製連結", "share": "分享", "backToBuild": "← Build"},
   "upload": {"editVideo": "編輯影片"},
   "collected": {
