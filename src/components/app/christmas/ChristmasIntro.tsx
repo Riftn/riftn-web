@@ -5,7 +5,7 @@ import { christmasIntroPlan } from '@/lib/christmas-intro';
 import { playChristmasScene } from './christmasScene';
 import './christmas-intro.css';
 
-const PLAY_MS = 1600;
+const PLAY_MS = 5000;
 const FADE_MS = 350;
 
 export default function ChristmasIntro({ onDone }: { onDone: () => void }) {
@@ -36,27 +36,21 @@ export default function ChristmasIntro({ onDone }: { onDone: () => void }) {
       return () => window.clearTimeout(timer);
     }
     const timer = window.setTimeout(() => setLeaving(true), PLAY_MS);
-    const onKey = () => setLeaving(true);
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener('keydown', onKey);
-    };
+    return () => window.clearTimeout(timer);
   }, [leaving]);
 
   return createPortal(
-    <div
+    <button
+      type="button"
       className="riftn-xmas-intro"
       data-keep-dark
       data-scene={scene}
       data-leaving={leaving ? '' : undefined}
-      role="button"
-      tabIndex={-1}
       aria-label={greeting}
       onClick={() => setLeaving(true)}
     >
       <canvas ref={canvas} aria-hidden="true" />
-    </div>,
+    </button>,
     document.body,
   );
 }
