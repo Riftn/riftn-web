@@ -280,11 +280,12 @@ export default function BookmarksPage() {
           <BookmarksEmptyContent activeTab={activeTab} searchQuery={searchQuery} />
         </div>
       ) : (
-        <div data-kit-flat-skip className="space-y-4">
+        <div data-kit-flat-skip data-bookmark-library className="space-y-4">
           {bookmarks.map((item, index) => (
             // Below-fold cards skip layout/paint until scrolled near
             <div
               key={item.id}
+              data-bookmark-entry
               style={index < 3 ? undefined : { contentVisibility: 'auto', containIntrinsicSize: 'auto 320px' }}
             >
               <FeedItemRenderer item={item} />
