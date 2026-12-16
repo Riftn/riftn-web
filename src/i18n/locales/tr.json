@@ -3981,6 +3981,13 @@
     "pairNewCodeIn": "{{seconds}} sn sonra yeni kod"
   },
   "peerBuy": {
+    "crypto": "Kripto",
+    "euro": "Euro",
+    "all": "Tüm yöntemler",
+    "back": "Geri",
+    "funding": "Peer, Base ağındaki cüzdanına USDC gönderir. Token satın almak ayrı bir adımdır.",
+    "available": "Kullanılabilir",
+    "near": "NEAR Intents",
     "title": "Peer · Base ağında USDC",
     "note": "Doğrulanmış hesap kullanın. Yalnızca teminatsız otomatik aktarım teklifleri kullanılabilir.",
     "amount": "Tutar ({{currency}})",
