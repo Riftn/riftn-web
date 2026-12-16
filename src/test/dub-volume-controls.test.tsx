@@ -17,9 +17,16 @@ describe('dub volume controls', () => {
   beforeEach(() => { setDubMix(DEFAULT_DUB_MIX); mute.mockClear(); unmute.mockClear(); });
   afterEach(() => { cleanup(); vi.useRealTimers(); });
 
-  it('opens on desktop click and saves independent track levels', () => {
+  it('mutes on a desktop click without opening the mix', () => {
     render(<Controls />);
     fireEvent.click(screen.getByRole('button', { name: 'videoPlayer.volume' }));
+    expect(mute).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('slider')).not.toBeInTheDocument();
+  });
+
+  it('opens from the keyboard and saves independent track levels', () => {
+    render(<Controls />);
+    fireEvent.keyDown(screen.getByRole('button', { name: 'videoPlayer.volume' }), { key: 'ArrowDown' });
     expect(screen.getByRole('slider', { name: 'dub.dubbed' })).toHaveValue('100');
     const original = screen.getByRole('slider', { name: 'dub.original' });
     expect(original).toHaveValue('10');
