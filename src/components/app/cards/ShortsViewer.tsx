@@ -1,6 +1,7 @@
 import { canQuotePost, openQuoteComposer } from '@/features/post/lib/quote-composer';
 import { canShareToMoment } from '@/lib/moment-share';
 import { useTranslation as _useCopy } from 'react-i18next';
+import { cdnImageSource } from "@/lib/media-url";
 import { useVideoDownload } from "@/hooks/use-video-download";
 import { useMatureGate } from "./MatureContentGate";
 /**
@@ -3229,7 +3230,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
               <button onClick={() => {
                 setShareSheetOpen(false);
                 setIsPaused(true);
-                void downloadVideo({ url: currentShort.videoUrl, title: currentShort.title || "video", username: currentShort.creatorUsername || currentShort.username });
+                void downloadVideo({ url: currentShort.videoUrl, title: currentShort.title || "video", username: currentShort.creatorUsername || currentShort.username, avatarUrl: cdnImageSource(currentShort.avatar) });
               }} className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left">
                 <Download className="w-5 h-5" /> {t("postOptions.download")}
               </button>
