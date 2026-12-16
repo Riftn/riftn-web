@@ -1,10 +1,15 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * December intro (components/app/christmas): a short Riftn intro
- * on the first load of the day in December. On by default; Settings >
- * Appearance turns it off. Saved per device. The app keeps the same choice
- * under its own `christmasIntro` pref (libs/christmasIntro).
+ * December intro (components/app/christmas): a short Riftn intro that plays
+ * once per person each December. On by default; Settings > Appearance turns
+ * it off (saved per device). The app keeps the same choice under its own
+ * `christmasIntro` pref (libs/christmasIntro).
+ *
+ * "Seen" is kept twice: on this device (`riftn.xmasIntroSeen`, set the moment
+ * it starts) and on the account (`customs.xmasIntroSeen`, the year), so a
+ * signed-in person does not get it again on a new device. Both hold the
+ * year, so next December plays it once more.
  */
 
 const STORAGE_KEY = 'riftn.christmasIntro';
@@ -65,23 +70,69 @@ export function useChristmasIntro(): boolean {
   return useSyncExternalStore(subscribe, getChristmasIntro, () => true);
 }
 
-function dayKey(now: Date): string {
-  return `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+const SEEN_KEY = 'riftn.xmasIntroSeen';
+/** The per-day marker this replaced: a play this December still counts. */
+const OLD_SHOWN_KEY = 'riftn.christmasIntro.lastShown';
+/** The account flag in `customs`, shared with the app. */
+export const CHRISTMAS_INTRO_SEEN_FIELD = 'xmasIntroSeen';
+
+/** The season a "seen" mark belongs to: the local year. */
+export function christmasSeason(now: Date = new Date()): string {
+  return String(now.getFullYear());
+}
+
+export function christmasIntroSeenOnAccount(
+  customs: Record<string, unknown> | null | undefined,
+  now: Date = new Date(),
+): boolean {
+  const v = customs?.[CHRISTMAS_INTRO_SEEN_FIELD];
+  return v != null && String(v) === christmasSeason(now);
+}
+
+/** Played (or marked played) on this device this season. */
+export function christmasIntroSeenHere(now: Date = new Date()): boolean {
+  try {
+    if (window.localStorage.getItem(SEEN_KEY) === christmasSeason(now)) return true;
+    const old = window.localStorage.getItem(OLD_SHOWN_KEY);
+    return !!old && old.startsWith(`${christmasSeason(now)}-12-`);
+  } catch {
+    return false;
+  }
+}
+
+export function markChristmasIntroSeen(now: Date = new Date()): void {
+  try {
+    window.localStorage.setItem(SEEN_KEY, christmasSeason(now));
+  } catch {
+    // Storage blocked: the account flag (when signed in) still holds it.
+  }
+}
+
+/** The account flag as a customs entry, for a profile save. */
+export function christmasIntroSeenCustoms(now: Date = new Date()): Record<string, string> {
+  return { [CHRISTMAS_INTRO_SEEN_FIELD]: christmasSeason(now) };
 }
 
 /**
- * Whether to play the intro on this load, and if so marks today as played:
- * December, switched on, not played yet today on this device.
+ * Whether to play the intro on this load, and if so marks it seen right away
+ * (closing it mid-way still counts): December, switched on, not seen yet this
+ * season on this device or, when known, on the account.
  */
-export function claimChristmasIntro(now: Date = new Date()): boolean {
+export function claimChristmasIntro(
+  now: Date = new Date(),
+  accountCustoms?: Record<string, unknown> | null,
+): boolean {
   if (!isDecember(now) || !current) return false;
+  if (christmasIntroSeenOnAccount(accountCustoms, now)) {
+    markChristmasIntroSeen(now);
+    return false;
+  }
+  if (christmasIntroSeenHere(now)) return false;
   try {
-    const today = dayKey(now);
-    if (window.localStorage.getItem(SHOWN_KEY) === today) return false;
-    window.localStorage.setItem(SHOWN_KEY, today);
-    return true;
+    window.localStorage.setItem(SEEN_KEY, christmasSeason(now));
+    return window.localStorage.getItem(SEEN_KEY) === christmasSeason(now);
   } catch {
-    // No storage, so no way to keep it to once a day: skip it.
+    // No storage, so no way to keep it to once: skip it.
     return false;
   }
 }
