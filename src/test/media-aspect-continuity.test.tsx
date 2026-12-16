@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { rememberVideoAspect, useMediaAspect } from '@/hooks/use-media-aspect';
+import { isWideVideoPost, rememberVideoAspect, useMediaAspect } from '@/hooks/use-media-aspect';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -60,5 +60,23 @@ describe('feed video dimensions', () => {
     expect(view.result.current).toBe(394 / 700);
     view.rerender({ intrinsic: 360 / 640 });
     expect(view.result.current).toBe(394 / 700);
+  });
+});
+
+describe('desktop video post layout', () => {
+  it('reserves the discussion on a cold open and keeps it for all landscape ratios', () => {
+    expect(isWideVideoPost('cold')).toBe(true);
+    expect(isWideVideoPost('cold', 16 / 9)).toBe(true);
+    expect(isWideVideoPost('cold', 6 / 5)).toBe(true);
+    expect(isWideVideoPost('cold', 1)).toBe(false);
+    expect(isWideVideoPost('cold', 9 / 16)).toBe(false);
+  });
+
+  it('prefers playback over coded rotation and remembers the result only for this post', () => {
+    expect(isWideVideoPost('rotated', 9 / 16, 16 / 9)).toBe(true);
+    rememberVideoAspect('rotated', 16 / 9);
+    expect(isWideVideoPost('rotated', 9 / 16)).toBe(true);
+    expect(isWideVideoPost('other-post', 9 / 16)).toBe(false);
+    expect(isWideVideoPost('rotated', 16 / 9, 9 / 16)).toBe(false);
   });
 });

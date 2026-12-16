@@ -13,7 +13,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  * Uses the livechat_messages table with realtime subscriptions.
  */
 
-import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, type UIEvent } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useContext, type UIEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
@@ -41,7 +41,7 @@ import { StreamBotCommands } from './StreamBotCommands';
 import { UserMentionDropdown } from '@/components/app/mentions';
 import { useMention } from '@/hooks/use-mention';
 import { useDraft } from '@/hooks/use-draft';
-import { useLiveViewerActions } from '@/components/app/live/live-viewer-actions';
+import { LiveChatHeaderActions, useLiveViewerActions } from '@/components/app/live/live-viewer-actions';
 import { PointsIcon } from '@/components/app/live/points/PointsIcon';
 import { GivePointsSheet, type GiveTarget } from '@/components/app/live/points/GivePointsSheet';
 import { useQuery as useGivingQuery } from '@tanstack/react-query';
@@ -257,6 +257,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
   // Gift, share and the reaction thumb, when a full-bleed viewer is around
   // this chat. They share the composer's row — see live-viewer-actions.
   const viewerActions = useLiveViewerActions();
+  const panelActions = useContext(LiveChatHeaderActions);
   const { t } = useI18n();
   const streamId = tokenId ? streamChatRoomId(tokenId) : '';
   // The card unmounts every time the post scrolls out of the feed, so without
@@ -885,21 +886,21 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
     <div
       ref={rootRef}
       className={cn(
-        'relative',
-        overlay
-          ? 'flex min-h-0 flex-1 flex-col justify-end'
-          // Flat inside the post's own bento: a hairline under the caption
-          // instead of a second card, which read as a box inside a box.
-          : 'mt-3 border-t border-white/[0.08] pt-3'
+        panelActions
+          ? 'absolute inset-0 flex min-h-0 flex-col px-3 pb-3'
+          : overlay
+            ? 'relative flex min-h-0 flex-1 flex-col justify-end'
+            : 'relative mt-3 border-t border-white/[0.08] pt-3'
       )}
     >
       {/* Header — the overlay has none. The host already has the room's
           numbers over the picture, and a title bar is the panel this layout
           is trying not to be. */}
-      <div className={cn('flex items-center justify-between mb-3', overlay && 'hidden')}>
-        <div className="flex items-center gap-2">
-          <MessageSquare className="w-4 h-4 text-zinc-400" />
-          <h3 className="font-semibold text-white text-sm">{_copy("copy.c4ea7311107b", { defaultValue: "Live Chat" })}</h3>
+      <div className={cn('flex items-center justify-between', overlay && 'hidden',
+        panelActions ? 'mb-2 shrink-0 flex-wrap gap-1 border-b border-white/10 pb-2 pt-3' : 'mb-3')}>
+        <div className="flex min-w-0 items-center gap-2">
+          {!panelActions && <MessageSquare className="w-4 h-4 text-zinc-400" />}
+          <h3 className={panelActions ? "truncate text-[17px] font-bold" : "font-semibold text-white text-sm"}>{_copy("copy.c4ea7311107b", { defaultValue: "Live Chat" })}</h3>
           {isOffline && (
             <span className="text-xs text-zinc-500 px-2 py-0.5 rounded-full bg-zinc-800">{_copy("copy.a1794783aab7", { defaultValue: "Offline" })}</span>
           )}
@@ -907,7 +908,8 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
         {/* The audience, not the platform. A bare people-icon-plus-number is
             exactly what the old global count looked like, so this one says
             what it is counting. */}
-        <div className="flex items-center gap-2">
+        {panelActions}
+        <div className={cn("flex items-center gap-2", panelActions && "w-full flex-wrap justify-between empty:hidden")}>
         {!isHost && !isOffline && <PointsButton streamId={liveStreamId} variant="chip" />}
         {watching !== null && (
           <button
@@ -976,7 +978,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
             // the top edge while messages travel under it. -webkit- kept for
             // the iOS Safari this layout exists for.
             ? 'min-h-0 flex-1 max-h-[42vh] space-y-0.5 mb-2 pr-1 [text-shadow:0_1px_3px_rgb(0_0_0/0.85)] [mask-image:linear-gradient(to_bottom,transparent,#000_3.5rem)] [-webkit-mask-image:linear-gradient(to_bottom,transparent,#000_3.5rem)]'
-            : 'h-64 space-y-1 mb-3'
+            : panelActions ? 'min-h-0 flex-1 space-y-1 [overflow-wrap:anywhere]' : 'h-64 space-y-1 mb-3'
         )}
       >
         {!tailOnly && <p className="py-1.5 px-1 text-xs text-zinc-300">{_copy("copy.4ff3e008d45e", { defaultValue: "Live started" })}</p>}

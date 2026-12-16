@@ -145,7 +145,8 @@ import { createVoiceRecorder, voiceRecordingBlob, VOICE_RECORDING_SECONDS } from
 import { emitCommentsDeleted } from '@/lib/comment-count-events';
 import { deliverReply, replyIdOf, useReplyDelivery } from '@/lib/reply-delivery';
 import { useCommentCount } from '@/lib/comment-count-store';
-import { CommentClock, useCommentPlayer } from '@/components/app/post-stage/VideoMoments';
+import MoreVertical from '@/components/ui/cut-icons/morevertical';
+import { CommentClock, useCommentPlayer, VideoMoments } from '@/components/app/post-stage/VideoMoments';
 import { commentTime, seekPostVideo } from '@/lib/video-comment-time';
 import { useMention } from '@/hooks/use-mention';
 import { useAssistantPendingReply } from '@/hooks/use-assistant-pending-reply';
@@ -1324,6 +1325,7 @@ function useFloatingPin(
 }
 
 function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionChange, embedded = false, commentsDisabled = false, replyPolicy, forKids = false, postAuthorAddress, onDirtyChange, page = false, stage = false, stageCount, knownCount, onStageTabChange, placeholder, watchPanel = false }: CommentsSectionProps) {
+  const watchVideo = useContext(VideoMoments);
   const displayStageCount = useCommentCount(stage || watchPanel ? tokenId : undefined, stageCount ?? knownCount ?? 0);
   const player = useCommentPlayer(tokenId);
   // A kids post's thread is open to Kids Mode only. The post's own author is
@@ -3088,7 +3090,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
       {hideEmptyInline ? null : stage || watchPanel ? (
         /* Stage header: the count, sort and search. Quotes and reposts open
            from the repost sheet and get a back arrow to the comments. */
-        <div data-stage-comments-head className={cn("flex items-center justify-between gap-2 pt-3", watchPanel ? "border-b border-white/10 pb-2 mb-2" : "pb-1")}>
+        <div data-stage-comments-head className={cn("flex items-center justify-between pt-3", watchPanel ? "gap-1 border-b border-white/10 pb-2 mb-2" : "gap-2 pb-1")}>
           {activeTab === 'quotes' || activeTab === 'reposts' ? (
             <button
               type="button"
@@ -3102,7 +3104,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
               </span>
             </button>
           ) : (
-            <h2 data-stage-ink className="text-[17px] font-bold">
+            <h2 data-stage-ink className="min-w-0 truncate text-[17px] font-bold">
               {t('postStage.comments', 'Comments')}
               {(watchPanel || typeof stageCount === 'number') && (
                 <span data-stage-muted className="ml-1.5 font-semibold tabular-nums">{formatCount(displayStageCount)}</span>
@@ -3143,14 +3145,22 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                 className="flex h-8 items-center gap-1 px-1 text-xs font-semibold"
               >
                 <ArrowUpDown className="h-3.5 w-3.5" />
-                <span className={watchPanel ? 'hidden xl:inline' : undefined}>{t(sortOption.short)}</span>
+                <span className={watchPanel ? 'watch-sort-label' : undefined}>{t(sortOption.short)}</span>
               </button>
             </div>
           )}
           {watchPanel && (
-            <button type="button" aria-label={t('comments.close')} onClick={onClose} className="grid size-8 shrink-0 place-items-center rounded-lg hover:bg-white/10">
-              <X className="size-4" />
-            </button>
+            <div className="flex shrink-0 items-center">
+              {watchVideo && (
+                <button type="button" data-post-options aria-label={t('postStage.more', 'Post options')} onClick={watchVideo.openOptions}
+                  className="grid size-8 place-items-center rounded-lg hover:bg-white/10">
+                  <MoreVertical className="size-5" />
+                </button>
+              )}
+              <button type="button" aria-label={t('comments.close')} onClick={onClose} className="grid size-8 place-items-center rounded-lg hover:bg-white/10">
+                <X className="size-4" />
+              </button>
+            </div>
           )}
         </div>
       ) : (
