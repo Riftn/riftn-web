@@ -22,6 +22,7 @@ import Ban from "@/components/ui/cut-icons/blocked";
 import Search from "@/components/ui/cut-icons/search";
 import Plus from "@/components/ui/cut-icons/add";
 import MessageCircle from "@/components/ui/cut-icons/message-envelope";
+import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import Fullscreen from "@/components/ui/cut-icons/fullscreen";
 import { FullScreenChatShell } from '@/components/app/chat/FullScreenChatShell';
 import { ChatTextSizeButton } from '@/components/app/chat/ChatTextSizeButton';
@@ -337,10 +338,13 @@ function groupMatchesSearch(c: { name: string; slug?: string | null }, query: st
   return c.name.toLowerCase().includes(q) || (c.slug || '').toLowerCase().includes(q);
 }
 
-export default function MessagesPage({ fullscreen = false }: { fullscreen?: boolean } = {}) {
+export default function MessagesPage({ fullscreen: standalone = false }: { fullscreen?: boolean } = {}) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const location = useLocation();
+  // Reuse the two-pane inbox without changing the route, auth gate or document shell.
+  const embedded = !!useImmersiveDesktop() && !standalone;
+  const fullscreen = standalone || embedded;
   const [selectedConversation, setSelectedConversation] = useState<DeHubConversation | null>(null);
   /** Saved messages open as its own chat page. */
   const [savedOpen, setSavedOpen] = useState(false);
@@ -450,8 +454,8 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
   // Signed out on a computer, the public room is open beside the list rather
   // than an empty "Pick a chat" pane: it is the one chat they can read.
   useEffect(() => {
-    if (fullscreen && guest && !phonePill) setShowPublicChat(true);
-  }, [fullscreen, guest, phonePill]);
+    if (standalone && guest && !phonePill) setShowPublicChat(true);
+  }, [standalone, guest, phonePill]);
 
   const openNewMessage = useCallback(() => {
     if (guest) { openLoginModal({ path: '/chat?chat=public' }); return; }
@@ -1068,7 +1072,7 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
     (selectedConversation.id.startsWith('new_') || /^0x[0-9a-fA-F]{40}$/i.test(selectedConversation.id));
   // The route this instance answers on. /chat mounts its own copy outside the
   // app layout, so each copy only polls and pushes history while it is shown.
-  const routeBase = fullscreen ? '/chat' : '/app/messages';
+  const routeBase = standalone ? '/chat' : '/app/messages';
   const isMessagesRouteActive = location.pathname === routeBase;
   const publicUnread = usePublicChatUnreadCount();
   usePublicChatReading(isMessagesRouteActive && showPublicChat);
@@ -1108,7 +1112,7 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
     if (!isMessagesRouteActive) return;
     // Signed out, /app/messages is only a gate (or a hop to /chat for a
     // Public Chat link): pushing ?chat=1 here would pull them back from /chat.
-    if (!isAuthenticated && !fullscreen) return;
+    if (!isAuthenticated && !standalone) return;
     if (!chatOpen || (chatParamWasPresent.current && !chatParamPresent)) return;
     const nextChatParam = showPublicChat ? 'public' : '1';
     if (chatParam === nextChatParam) return;
@@ -1118,7 +1122,7 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
       replace,
       state: showPublicChat && shareLiveTokenId ? { shareLiveTokenId } : undefined,
     });
-  }, [chatOpen, chatParam, chatParamPresent, isMessagesRouteActive, navigate, routeBase, isAuthenticated, fullscreen, showPublicChat, shareLiveTokenId]);
+  }, [chatOpen, chatParam, chatParamPresent, isMessagesRouteActive, navigate, routeBase, isAuthenticated, standalone, showPublicChat, shareLiveTokenId]);
 
   // Back was pressed: the param is gone, so close the chat rather than leave
   // the route. This also clears a selection that would otherwise survive —
@@ -1240,7 +1244,7 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
 
   // /chat's own title, card and canonical. Shown signed out too, so a shared
   // riftn.com/chat link unfurls as the chat page rather than the homepage.
-  const chatSeo = fullscreen ? (
+  const chatSeo = standalone ? (
     <>
       <SEOHead
         title="Chat: Full-Screen Messages on Riftn"
@@ -1261,7 +1265,7 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
   // public room readable: sending, reacting, starting a chat or scrolling past
   // its one page of history opens the sign-in sheet in place.
   // Block access for unauthenticated users everywhere else.
-  if (!isAuthenticated && !fullscreen) {
+  if (!isAuthenticated && !standalone) {
     // A copied Public Chat link opened while signed out: the public room is
     // readable at riftn.com/chat, so carry the visitor there to see the line.
     if (!authLoading && (new URLSearchParams(location.search).get('chat') === 'public' || peekPendingChatLink('public'))) {
@@ -2105,7 +2109,8 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
   if (fullscreen) {
     return (
       <FullScreenChatShell
-        style={shellKeyboardStyle}
+        inline={embedded}
+        style={embedded ? undefined : shellKeyboardStyle}
         chatOpen={chatOpen}
         chat={settingsPane ?? savedView ?? publicChatPane ?? roomPane ?? dmPane}
         list={<>

@@ -922,6 +922,41 @@
     </style>
     <style>
       html[data-feed-wide] .bskel { max-width: none; }
+      /* Both the streamed shell and React fallback precede the app stylesheet. */
+      @media (min-width: 1024px) {
+        html[data-theme="immersive"]:not([data-boot-chat]):not([data-boot-docs]) {
+          --boot-bg: #0f0f0f;
+          --boot-guide: 240px;
+        }
+        html[data-theme="immersive"][data-sidebar-collapsed="true"]:not([data-boot-chat]):not([data-boot-docs]) {
+          --boot-guide: 72px;
+        }
+        html[data-theme="immersive"]:not([data-boot-chat]):not([data-boot-docs]) :is(.bskel, [data-home-shell-skeleton]) {
+          display: flex !important;
+          position: relative;
+          max-width: none !important;
+          padding-top: 56px !important;
+          background: #0f0f0f;
+        }
+        html[data-theme="immersive"] :is(.bskel, [data-home-shell-skeleton])::before {
+          content: "";
+          position: absolute;
+          top: 8px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: min(48vw, 640px);
+          height: 40px;
+          border-radius: 24px;
+          background: #202020;
+        }
+        html[data-theme="immersive"] :is(.bskel-rail, [data-home-shell-skeleton] > aside:first-of-type) {
+          width: var(--boot-guide);
+          overflow: hidden;
+        }
+        html[data-theme="immersive"] :is(.bskel-rrail, [data-home-shell-skeleton] > [data-right-rail-skeleton]) {
+          display: none !important;
+        }
+      }
       html[data-feed-wide] .bskel-rrail { display: none !important; }
       /* No wider step at 1536px: the real rail tops out at w-80 (320px). */
       /* The light theme needs dark blocks, not white ones. data-theme is

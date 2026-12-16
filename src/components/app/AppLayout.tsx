@@ -135,6 +135,7 @@ import { isHomeFeedRoute } from '@/lib/home-routes';
 import { useFeedWide, ImmersiveDesktopContext, type FeedViewMode } from '@/lib/feed-view-mode';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import '@/styles/immersive-desktop.css';
+import '@/styles/immersive-pages.css';
 import { useRetainedPost, type RetainedPostEntry } from '@/lib/retained-post-surface';
 import { RetainedPostDock } from '@/components/app/feeds/RetainedPostSurface';
 import { QuietPostLoading } from '@/components/app/QuietPostLoading';
