@@ -113,17 +113,18 @@ html[data-theme='lavalamp'] {
   --stage-on-accent: #2a0a05;
   --stage-avatar: #6a2a18;
 }
+/* Shared by the phone post, desktop discussion and floating panels. */
 html[data-theme='winter'] {
-  --stage-ink: #10263a;
-  --stage-muted: #4f6a82;
-  --stage-solid: #eef6fc;
-  --stage-glass: rgb(255 255 255 / 0.55);
-  --stage-border: rgb(20 60 100 / 0.14);
-  --stage-chip: rgb(20 70 120 / 0.1);
-  --stage-field: rgb(255 255 255 / 0.55);
-  --stage-accent: #1f5f94;
-  --stage-on-accent: #fff;
-  --stage-avatar: #7fa3c2;
+  --stage-ink: #eff9ff;
+  --stage-muted: #b0c5d7;
+  --stage-solid: #0c2035;
+  --stage-glass: rgb(7 20 35 / 0.78);
+  --stage-border: rgb(185 227 255 / 0.22);
+  --stage-chip: rgb(155 211 251 / 0.14);
+  --stage-field: rgb(185 227 255 / 0.09);
+  --stage-accent: #bae6fd;
+  --stage-on-accent: #071423;
+  --stage-avatar: #34536d;
 }
 html[data-theme='war'] {
   --stage-ink: #e9e3c8;

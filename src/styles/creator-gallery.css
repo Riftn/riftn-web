@@ -63,15 +63,14 @@ html[data-theme='minimal'] [data-gallery-look] {
   --cg-shadow: none;
 }
 html[data-theme='winter'] [data-gallery-look] {
-  --cg-ink: #10263a;
-  --cg-muted: #4f6a82;
-  --cg-accent: #1f5f94;
-  --cg-soft: rgb(20 70 120 / 0.1);
-  --cg-hover: rgb(20 70 120 / 0.05);
-  --cg-card: rgb(255 255 255 / 0.62);
-  --cg-rim: inset 0 0 0 1px rgb(20 60 100 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.9);
-  --cg-well: rgb(20 60 100 / 0.08);
-  --cg-shadow: 0 14px 30px -18px rgb(20 60 100 / 0.4);
+  --cg-ink: var(--stage-ink);
+  --cg-muted: var(--stage-muted);
+  --cg-accent: var(--stage-accent);
+  --cg-accent-ink: var(--stage-on-accent);
+  --cg-soft: var(--stage-chip);
+  --cg-hover: var(--stage-field);
+  --cg-card: var(--glass-highlight), var(--stage-glass);
+  --cg-rim: var(--glass-edge-flat);
 }
 html[data-theme='osaka'] [data-gallery-look] { --cg-accent: #ff6fb5; }
 
