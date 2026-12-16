@@ -17,6 +17,7 @@
 
 import { createLogger } from '@/lib/logger';
 import { gapFiller, startFrameClock } from '@/lib/studio/frame-clock';
+import { openCanvasOutput, openFrameSource } from './track-frames';
 
 const logger = createLogger('Compositor');
 
@@ -55,39 +56,6 @@ const BUBBLE_DIAMETER = 0.22;
 const BUBBLE_MARGIN = 0.025;
 const MIN_BUBBLE_PX = 96;
 
-/**
- * A hidden <video> is the only way to get a MediaStreamTrack into a canvas —
- * drawImage takes an element, not a track. Kept out of the layout entirely;
- * `muted` matters because the audio path is handled elsewhere and a second
- * audible copy here would echo.
- */
-async function playTrack(track: MediaStreamTrack): Promise<HTMLVideoElement> {
-  const video = document.createElement('video');
-  video.srcObject = new MediaStream([track]);
-  video.muted = true;
-  video.playsInline = true;
-  video.autoplay = true;
-
-  await new Promise<void>((resolve) => {
-    if (video.readyState >= 1) {
-      resolve();
-      return;
-    }
-    video.addEventListener('loadedmetadata', () => resolve(), { once: true });
-    // A track that never fires metadata (a paused capture, a permission race)
-    // must not hang go-live: draw a blank frame instead of waiting forever.
-    setTimeout(resolve, 3000);
-  });
-
-  try {
-    await video.play();
-  } catch (error) {
-    // Autoplay is allowed for muted video; log rather than fail the broadcast.
-    logger.warn('Compositor source failed to play', error);
-  }
-  return video;
-}
-
 /** Fits `source` into a square using cover semantics, returning the crop rect. */
 function coverCrop(sourceWidth: number, sourceHeight: number) {
   const side = Math.min(sourceWidth, sourceHeight);
@@ -103,14 +71,15 @@ export async function composeCameraBubble({
   camera,
   corner = 'bottom-right',
 }: ComposeOptions): Promise<CameraBubble> {
-  const [screenVideo, cameraVideo] = await Promise.all([
-    playTrack(screen),
-    playTrack(camera),
-  ]);
+  // Read frame by frame where the browser allows: hidden <video> elements stop
+  // updating once the creator is looking at the shared window instead of Riftn.
+  const screenIn = openFrameSource(screen);
+  const cameraIn = openFrameSource(camera);
+  await Promise.all([screenIn.ready(3000), cameraIn.ready(3000)]);
 
   const settings = screen.getSettings?.() ?? {};
-  const sourceWidth = settings.width || screenVideo.videoWidth || 1280;
-  const sourceHeight = settings.height || screenVideo.videoHeight || 720;
+  const sourceWidth = settings.width || screenIn.size().w || 1280;
+  const sourceHeight = settings.height || screenIn.size().h || 720;
   const scale = Math.min(MAX_WIDTH / sourceWidth, MAX_HEIGHT / sourceHeight, 1);
 
   const canvas = document.createElement('canvas');
@@ -122,28 +91,36 @@ export async function composeCameraBubble({
   // alpha:false lets the compositor skip blending — measurably cheaper at
   // 1080p30, and nothing here is transparent.
   const ctx = canvas.getContext('2d', { alpha: false });
-  if (!ctx) throw new Error('Canvas 2D is unavailable, so the camera bubble cannot be composited.');
+  if (!ctx) {
+    screenIn.stop();
+    cameraIn.stop();
+    throw new Error('Canvas 2D is unavailable, so the camera bubble cannot be composited.');
+  }
 
   let activeCorner = corner;
   let stopped = false;
+  const output = openCanvasOutput(canvas, FRAME_RATE);
 
   const drawFrame = () => {
     if (stopped) return;
     const { width, height } = canvas;
 
-    if (screenVideo.readyState >= 2) {
-      ctx.drawImage(screenVideo, 0, 0, width, height);
+    const screenImage = screenIn.image();
+    if (screenImage) {
+      ctx.drawImage(screenImage, 0, 0, width, height);
     } else {
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, width, height);
     }
 
-    if (cameraVideo.readyState >= 2 && cameraVideo.videoWidth > 0) {
+    const cameraImage = cameraIn.image();
+    const cam = cameraIn.size();
+    if (cameraImage && cam.w > 0 && cam.h > 0) {
       const diameter = Math.max(MIN_BUBBLE_PX, Math.round(width * BUBBLE_DIAMETER));
       const margin = Math.round(width * BUBBLE_MARGIN);
       const x = activeCorner.endsWith('right') ? width - diameter - margin : margin;
       const y = activeCorner.startsWith('bottom') ? height - diameter - margin : margin;
-      const { sx, sy, size } = coverCrop(cameraVideo.videoWidth, cameraVideo.videoHeight);
+      const { sx, sy, size } = coverCrop(cam.w, cam.h);
 
       ctx.save();
       ctx.beginPath();
@@ -152,7 +129,7 @@ export async function composeCameraBubble({
       ctx.clip();
       // Not mirrored: the preview shows the composite, so the creator sees
       // exactly what viewers see rather than a self-view that lies.
-      ctx.drawImage(cameraVideo, sx, sy, size, size, x, y, diameter, diameter);
+      ctx.drawImage(cameraImage, sx, sy, size, size, x, y, diameter, diameter);
       ctx.restore();
 
       ctx.beginPath();
@@ -161,54 +138,27 @@ export async function composeCameraBubble({
       ctx.lineWidth = Math.max(2, Math.round(diameter * 0.02));
       ctx.stroke();
     }
+    output.push();
   };
 
   /**
-   * Frame pump. requestVideoFrameCallback is the good one — it fires per
-   * decoded frame of the screen capture, so the composite keeps its rate while
-   * the creator is looking at their game rather than the tab. rAF is the
-   * fallback (Firefox has no rVFC) and the interval is a floor under both:
-   * a backgrounded tab throttles rAF to a stop and timers to roughly 1Hz, so
-   * viewers get a slow picture rather than a frozen one.
+   * Frame pump. With frame-by-frame input every new screen frame draws one
+   * composite, in the foreground or not. The worker clock fills the gaps (a
+   * still screen while the camera moves) and is the whole pump on browsers
+   * that only have the element path, where the timers are what keep a
+   * background tab moving.
    */
-  type FrameCallbackVideo = HTMLVideoElement & {
-    requestVideoFrameCallback?: (cb: () => void) => number;
-    cancelVideoFrameCallback?: (handle: number) => void;
-  };
-  const pump = screenVideo as FrameCallbackVideo;
-  let rafHandle = 0;
-  let frameHandle = 0;
-
-  if (typeof pump.requestVideoFrameCallback === 'function') {
-    const onFrame = () => {
-      if (stopped) return;
-      filler.draw();
-      frameHandle = pump.requestVideoFrameCallback!(onFrame);
-    };
-    frameHandle = pump.requestVideoFrameCallback(onFrame);
-  } else {
-    const onRaf = () => {
-      if (stopped) return;
-      filler.draw();
-      rafHandle = requestAnimationFrame(onRaf);
-    };
-    rafHandle = requestAnimationFrame(onRaf);
-  }
-
-  // Background tabs: a worker clock keeps the picture moving at full rate
-  // when rVFC/rAF stop (frame-clock.ts), instead of a throttled 1 fps floor.
   const filler = gapFiller(FRAME_RATE, drawFrame);
-  const stopClock = startFrameClock(FRAME_RATE, filler.fill);
+  if (screenIn.frameDriven) screenIn.onFrame(filler.draw);
+  const stopClock = startFrameClock(FRAME_RATE, screenIn.frameDriven ? filler.fill : drawFrame);
 
   drawFrame();
-  const stream = canvas.captureStream(FRAME_RATE);
-  const track = stream.getVideoTracks()[0];
-  if (!track) throw new Error('The composited canvas produced no video track.');
+  const track = output.track;
 
   logger.info('Camera bubble composited', {
     width: canvas.width,
     height: canvas.height,
-    pump: typeof pump.requestVideoFrameCallback === 'function' ? 'rvfc' : 'raf',
+    pump: screenIn.frameDriven ? 'frames' : 'clock',
   });
 
   return {
@@ -221,15 +171,10 @@ export async function composeCameraBubble({
       if (stopped) return;
       stopped = true;
       stopClock();
-      if (rafHandle) cancelAnimationFrame(rafHandle);
-      if (frameHandle && typeof pump.cancelVideoFrameCallback === 'function') {
-        pump.cancelVideoFrameCallback(frameHandle);
-      }
-      track.stop();
-      // Detaching is what lets the elements be collected; the tracks inside
-      // belong to the caller and keep running.
-      screenVideo.srcObject = null;
-      cameraVideo.srcObject = null;
+      output.stop();
+      // The tracks being read belong to the caller and keep running.
+      screenIn.stop();
+      cameraIn.stop();
     },
   };
 }

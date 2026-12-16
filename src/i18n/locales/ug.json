@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "بۇ دائىرىنى سېلىشتۇرۇشقا يېتەرلىك تارىخ يوق", "total": "جەمئىي", "previous": "ئالدىنقى مەزگىل", "change": "ئالدىنقى مەزگىلگە نىسبەتەن {{abs}} ({{pct}}%)", "compare": "ئالدىنقى مەزگىل بىلەن سېلىشتۇرۇش"},
   "buildActivity": {"loadingSource": "يۈكلىنىۋاتىدۇ…", "sourceError": "مەنبەنى يۈكلىگىلى بولمىدى. قايتا سىناڭ", "parentFolder": "ئانا قىسقۇچ", "docsOnly": "پەقەت ھۆججەتلەر", "people": "كىشىلەر", "repositories": "ئامبارلار", "copyLink": "Riftn Git ئۇلانمىسىنى كۆچۈرۈش", "linkCopied": "ئۇلانما كۆچۈرۈلدى", "share": "ھەمبەھىرلەش", "backToBuild": "← Build"},
   "upload": {"editVideo": "ۋىدىئونى تەھرىرلەش"},
   "collected": {

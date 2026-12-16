@@ -30,6 +30,10 @@ async function forwardFrames(readable: ReadableStream<VideoFrame>, writable: Wri
   let timestampOffset = 0;
   let writing = false;
   let failed = false;
+  // The newest capture that arrived while a write was in flight. Sent as soon
+  // as that write lands instead of being dropped: dropping every frame that
+  // overlapped a slow write turned a steady 30 or 60 fps into uneven judder.
+  let waiting: VideoFrame | undefined;
 
   function send(frame: VideoFrame) {
     writing = true;
@@ -41,6 +45,10 @@ async function forwardFrames(readable: ReadableStream<VideoFrame>, writable: Wri
     }).finally(() => {
       frame.close();
       writing = false;
+      const next = waiting;
+      waiting = undefined;
+      if (next && !failed && enabled && next.timestamp > lastTimestamp) send(next);
+      else next?.close();
     });
   }
 
@@ -56,7 +64,7 @@ async function forwardFrames(readable: ReadableStream<VideoFrame>, writable: Wri
       const { done, value } = await reader.read();
       if (done) break;
       let frame = value;
-      if (!enabled || writing) {
+      if (!enabled) {
         frame.close();
         continue;
       }
@@ -83,11 +91,18 @@ async function forwardFrames(readable: ReadableStream<VideoFrame>, writable: Wri
         frame.close();
         continue;
       }
+      if (writing) {
+        waiting?.close();
+        waiting = frame;
+        continue;
+      }
       send(frame);
     }
   } finally {
     clearInterval(repeat);
     clearFrame();
+    waiting?.close();
+    waiting = undefined;
     await writer.close().catch(() => undefined);
   }
 }

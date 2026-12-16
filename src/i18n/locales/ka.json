@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "ამ დიაპაზონის შესადარებლად საკმარისი ისტორია არ არის", "total": "სულ", "previous": "წინა პერიოდი", "change": "{{abs}} ({{pct}}%) წინა პერიოდთან შედარებით", "compare": "წინა პერიოდთან შედარება"},
   "buildActivity": {"loadingSource": "იტვირთება…", "sourceError": "წყაროს ჩატვირთვა ვერ მოხერხდა. სცადეთ ხელახლა", "parentFolder": "მშობელი საქაღალდე", "docsOnly": "მხოლოდ დოკუმენტაცია", "people": "ადამიანები", "repositories": "რეპოზიტორიები", "copyLink": "Riftn-ის Git ბმულის კოპირება", "linkCopied": "ბმული დაკოპირდა", "share": "გაზიარება", "backToBuild": "← აშენება"},
   "upload": {"editVideo": "ვიდეოს რედაქტირება"},
   "collected": {

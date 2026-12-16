@@ -133,7 +133,10 @@ export async function createAudioDesk(): Promise<AudioDesk> {
     (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Ctor) throw new Error('Web Audio is unavailable');
 
-  const ctx = new Ctor();
+  // Nothing here is heard live by the creator, so the desk can take bigger
+  // buffers: the default call-sized ones underrun whenever the page is busy
+  // encoding a share, and every underrun is an audible skip in the music.
+  const ctx = new Ctor({ latencyHint: 'playback' });
   const destination = ctx.createMediaStreamDestination();
 
   // The gate sits on the mic strip only: game audio and clips are music, and

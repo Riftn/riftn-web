@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "ಈ ಶ್ರೇಣಿಯನ್ನು ಹೋಲಿಸಲು ಸಾಕಷ್ಟು ಇತಿಹಾಸವಿಲ್ಲ", "total": "ಒಟ್ಟು", "previous": "ಹಿಂದಿನ ಅವಧಿ", "change": "ಹಿಂದಿನ ಅವಧಿಗೆ ಹೋಲಿಸಿದರೆ {{abs}} ({{pct}}%)", "compare": "ಹಿಂದಿನ ಅವಧಿಯೊಂದಿಗೆ ಹೋಲಿಸಿ"},
   "buildActivity": {"loadingSource": "ಲೋಡ್ ಆಗುತ್ತಿದೆ…", "sourceError": "ಮೂಲವನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ", "parentFolder": "ಮೂಲ ಫೋಲ್ಡರ್", "docsOnly": "ದಾಖಲೀಕರಣ ಮಾತ್ರ", "people": "ಜನರು", "repositories": "ರೆಪೊಸಿಟರಿಗಳು", "copyLink": "Riftn ಲಿಂಕ್ ನಕಲಿಸಿ", "linkCopied": "ಲಿಂಕ್ ನಕಲಿಸಲಾಗಿದೆ", "share": "ಹಂಚಿಕೊಳ್ಳಿ", "backToBuild": "← ನಿರ್ಮಿಸಿ"},
   "upload": {"editVideo": "ವೀಡಿಯೊ ಸಂಪಾದಿಸಿ"},
   "collected": {

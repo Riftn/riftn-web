@@ -5,7 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
 import { useAuth } from '@/contexts/AuthContext';
-import { getBroadcasterViewers, type ViewerPeriod } from '@/lib/api/dehub/livestream';
+import { getBroadcasterViewers, getStreamAudience, type BroadcasterViewers, type ViewerPeriod } from '@/lib/api/dehub/livestream';
 import { buildAvatarUrl } from '@/lib/media-url';
 
 interface Props {
@@ -29,6 +29,29 @@ function ViewerList({ streamId, address, live }: { streamId: string; address: st
     retry: false,
     refetchInterval: live && offset === 0 ? 15_000 : false,
   });
+  // The host list only carries viewers who opted into it, so a full room could
+  // read as empty. The room's public "here" list is the same one viewers see.
+  const needsRoom = live && period === 'now' && offset === 0 && (query.isError || query.data?.viewers.length === 0);
+  const room = useQuery({
+    queryKey: ['broadcaster-viewers-room', streamId],
+    queryFn: () => getStreamAudience(streamId),
+    enabled: needsRoom,
+    staleTime: 0,
+    retry: false,
+    refetchInterval: needsRoom ? 15_000 : false,
+  });
+  const roomViewers: Array<BroadcasterViewers['viewers'][number] & { address?: string }> = needsRoom
+    ? (room.data?.here ?? []).map((a) => ({
+        id: a.address,
+        username: a.username,
+        displayName: a.displayName,
+        avatarImageUrl: a.avatarImageUrl,
+        address: a.address,
+      }))
+    : [];
+  const viewers: Array<BroadcasterViewers['viewers'][number] & { address?: string }> =
+    roomViewers.length ? roomViewers : query.data?.viewers ?? [];
+  const waitingForRoom = needsRoom && room.isPending;
   const next = query.isError ? null : query.data?.nextOffset;
 
   return (
@@ -44,23 +67,23 @@ function ViewerList({ streamId, address, live }: { streamId: string; address: st
         </div>
       )}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" key={`${period}:${offset}`} data-vaul-no-drag data-drawer-pull>
-        {query.isPending ? (
+        {query.isPending || waitingForRoom ? (
           <p role="status" className="py-4 text-sm text-muted-foreground">{t('common.loading', 'Loading…')}</p>
-        ) : query.isError ? (
+        ) : query.isError && !roomViewers.length ? (
           <div className="space-y-2 py-4">
             <p role="status" className="text-sm text-muted-foreground">{t('liveAudience.viewersFailed', 'Could not load viewers.')}</p>
             <Button type="button" size="sm" variant="outline" onClick={() => void query.refetch()}>{t('common.retry', 'Retry')}</Button>
           </div>
-        ) : query.data.viewers.length === 0 ? (
+        ) : viewers.length === 0 ? (
           <p role="status" className="py-4 text-sm text-muted-foreground">{t('liveAudience.noViewersSharing', 'No viewers to show.')}</p>
         ) : (
           <ul className="divide-y divide-white/[0.08]">
-            {query.data.viewers.map((viewer) => {
+            {viewers.map((viewer) => {
               const name = viewer.displayName || viewer.username || t('liveAudience.unnamedViewer', 'Riftn viewer');
               return (
                 <li key={viewer.id} className="flex min-h-12 items-center gap-3 py-1.5">
                   <Avatar className="size-8 shrink-0">
-                    <AvatarImage src={buildAvatarUrl('', viewer.avatarImageUrl)} alt="" />
+                    <AvatarImage src={buildAvatarUrl(viewer.address ?? '', viewer.avatarImageUrl)} alt="" />
                     <AvatarFallback>{name[0]?.toUpperCase()}</AvatarFallback>
                   </Avatar>
                   <span className="min-w-0">

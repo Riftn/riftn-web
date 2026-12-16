@@ -2738,6 +2738,10 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                       likeCount={stream.likeCount}
                       dislikeCount={stream.dislikeCount}
                       commentCount={stream.commentCount}
+                      tipCount={tipCount}
+                      // The gift sheet cannot draw over a fullscreen player, so
+                      // tipping steps out of fullscreen first.
+                      onTip={() => { if (isFullscreen) toggleFullscreen(); setShowGiftDrawer(true); }}
                       nativeShare={{ title: stream.title }}
                       streamMomentTokenId={streamMomentTokenId}
                     />

@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "இந்த வரம்பை ஒப்பிட போதுமான வரலாறு இல்லை", "total": "மொத்தம்", "previous": "முந்தைய காலம்", "change": "முந்தைய காலத்துடன் ஒப்பிடுகையில் {{abs}} ({{pct}}%)", "compare": "முந்தைய காலத்துடன் ஒப்பிடு"},
   "buildActivity": {"loadingSource": "ஏற்றுகிறது…", "sourceError": "மூலத்தை ஏற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும்", "parentFolder": "தாய் கோப்புறை", "docsOnly": "ஆவணங்கள் மட்டுமே", "people": "நபர்கள்", "repositories": "களஞ்சியங்கள்", "copyLink": "Riftn Git இணைப்பை நகலெடு", "linkCopied": "இணைப்பு நகலெடுக்கப்பட்டது", "share": "பகிர்", "backToBuild": "← உருவாக்கு"},
   "upload": {"editVideo": "வீடியோவைத் திருத்து"},
   "collected": {

@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "ਇਸ ਮਿਆਦ ਦੀ ਤੁਲਨਾ ਲਈ ਲੋੜੀਂਦਾ ਇਤਿਹਾਸ ਨਹੀਂ ਹੈ", "total": "ਕੁੱਲ", "previous": "ਪਿਛਲੀ ਮਿਆਦ", "change": "ਪਿਛਲੀ ਮਿਆਦ ਦੇ ਮੁਕਾਬਲੇ {{abs}} ({{pct}}%)", "compare": "ਪਿਛਲੀ ਮਿਆਦ ਨਾਲ ਤੁਲਨਾ ਕਰੋ"},
   "buildActivity": {"loadingSource": "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…", "sourceError": "ਸਰੋਤ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ", "parentFolder": "ਮੂਲ ਫੋਲਡਰ", "docsOnly": "ਸਿਰਫ਼ ਦਸਤਾਵੇਜ਼", "people": "ਲੋਕ", "repositories": "ਰਿਪੋਜ਼ਟਰੀਆਂ", "copyLink": "Riftn ਲਿੰਕ ਕਾਪੀ ਕਰੋ", "linkCopied": "ਲਿੰਕ ਕਾਪੀ ਹੋ ਗਿਆ", "share": "ਸਾਂਝਾ ਕਰੋ", "backToBuild": "← ਬਿਲਡ"},
   "upload": {"editVideo": "ਵੀਡੀਓ ਸੰਪਾਦਿਤ ਕਰੋ"},
   "collected": {

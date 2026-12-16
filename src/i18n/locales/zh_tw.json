@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "歷史資料不足，無法比較此範圍", "total": "總計", "previous": "上一期間", "change": "較上一期間 {{abs}}（{{pct}}%）", "compare": "與上一期間比較"},
   "buildActivity": {"loadingSource": "載入中…", "sourceError": "無法載入原始碼。重試", "parentFolder": "上層資料夾", "docsOnly": "僅文件", "people": "成員", "repositories": "程式庫", "copyLink": "複製 Riftn Git 連結", "linkCopied": "已複製連結", "share": "分享", "backToBuild": "← Build"},
   "upload": {"editVideo": "編輯影片"},
   "collected": {
