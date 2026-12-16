@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Remova {{name}} da sua carteira",
+    "oldestFirst": "Mais antigos primeiro",
+    "newestFirst": "Mais recentes primeiro"
+  },
   "ownKeys": {
     "working": "Processando",
     "invalid": "Rejeitado, substitua-o",
@@ -2735,6 +2740,7 @@
     "searchResultCountPlural": "{{count}} resultados para \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "País",
     "seoTitle": "TV ao Vivo: Canais Gratuitos de Todo o Mundo",
     "seoDescription": "Assista a canais de TV ao vivo gratuitos de todo o mundo no Riftn. Notícias, esportes, entretenimento e muito mais, transmitido no navegador, sem necessidade de assinatura.",
     "srHeading": "Riftn Live TV — Mídia Social Descentralizada, Resistente à Censura e Liberdade de Expressão",
@@ -5109,6 +5115,9 @@
     "shopAllowanceUsed": "{{allowance}} de {{allowance}} usados. Faça mais staking de tokens Riftn para um badge superior e outro slot."
   },
   "stages": {
+    "lowerHand": "Abaixar a mão",
+    "raiseHand": "Levantar a mão",
+    "show": "Mostrar",
     "allStages": "Todas as salas de áudio",
     "title": "Salas de áudio",
     "tabLive": "Ao vivo",

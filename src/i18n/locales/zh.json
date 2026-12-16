@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "从你的钱包中移除 {{name}}",
+    "oldestFirst": "最旧优先",
+    "newestFirst": "最新优先"
+  },
   "ownKeys": {
     "working": "处理中",
     "invalid": "已拒绝，请替换它",
@@ -2715,6 +2720,7 @@
     "searchResultCountPlural": "{{count}} 个结果为“{{query}}”"
   },
   "tv": {
+    "filterCountry": "国家/地区",
     "seoTitle": "电视直播: 来自世界各地的免费频道",
     "seoDescription": "在 Riftn 观看来自世界各地的免费电视直播频道。新闻、体育、娱乐等等, 直接在浏览器里看，无需订阅。",
     "srHeading": "Riftn 电视直播 — 去中心化社交媒体，抗审查、言论自由",
@@ -5087,6 +5093,9 @@
     "shopAllowanceUsed": "已使用 {{allowance}} / {{allowance}}。质押更多 Riftn 代币以获得更高徽章和另一个插槽。"
   },
   "stages": {
+    "lowerHand": "放下手",
+    "raiseHand": "举手",
+    "show": "显示",
     "allStages": "全部语音房",
     "title": "语音房",
     "tabLive": "直播中",

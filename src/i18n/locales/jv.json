@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Copot {{name}} saka dompetmu",
+    "oldestFirst": "Paling lawas dhisik",
+    "newestFirst": "Paling anyar dhisik"
+  },
   "ownKeys": {
     "working": "Nglakoni",
     "invalid": "Ditolak, ganti",
@@ -2695,6 +2700,7 @@
     "searchResultCountPlural": "{{count}} asil kanggo \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "Negara",
     "seoTitle": "Live TV: Saluran Gratis Dari Luar Negeri",
     "seoDescription": "Nonton saluran TV langsung gratis dari sekeliling dunia di Riftn. Berita, olahraga, hiburan, dan lebih lagi, disiarkan di browser, tanpa keperluan berlangganan.",
     "srHeading": "Riftn Live TV — Media Sosial Desentralisasi, Resisten Sensur & Kebebasan Berbicara",
@@ -5072,6 +5078,9 @@
     "shopAllowanceUsed": "{{allowance}} saka {{allowance}} digunakake. Stake token Riftn luwih akeh kanggo badge sing luwih dhuwur lan slot liyane."
   },
   "stages": {
+    "lowerHand": "Mudhunake tangan",
+    "raiseHand": "Angkat tangan",
+    "show": "Tuduhake",
     "allStages": "Kabeh ruang swara",
     "title": "Ruang swara",
     "tabLive": "Langsung",

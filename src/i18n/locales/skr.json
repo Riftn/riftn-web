@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "اپنے بٹوہے توں {{name}} ہٹاؤ",
+    "oldestFirst": "پراݨے توں نویں",
+    "newestFirst": "نویں توں پراݨے"
+  },
   "ownKeys": {
     "working": "کام",
     "invalid": "رد تھی ڳئی، بدلو",
@@ -2694,6 +2699,7 @@
     "searchResultCountPlural": "{{count}} نتایج برائے \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "ملک",
     "seoTitle": "جگہ جگہ سے دنیا بھر کے مفت لائیو ٹی وی چینلز دیکھیں",
     "seoDescription": "Riftn تے پوری دنیا دے مفت لائیو TV چینل ݙیکھو۔ خبراں، کھیڈاں، تفریح تے ٻیا وی، براؤزر وچ سٹریم، کوئی سبسکرپشن نئیں چاہیدی۔",
     "srHeading": "Riftn لائیو ٹی وی — ڈی سینٹرلائزڈ سوشل میڈیا، سانسور ریزیسٹنٹ اور فریڈم آف اسپیکچ",
@@ -5061,6 +5067,9 @@
     "shopAllowanceUsed": "{{allowance}} آف {{allowance}} استعمال ہوئے۔ ودھ بیج تے اک ہور سلاٹ واسطے ودھ Riftn ٹوکن سٹیک کرن۔"
   },
   "stages": {
+    "lowerHand": "ہتھ تھلے کرو",
+    "raiseHand": "ہتھ اُچا کرو",
+    "show": "وکھاؤ",
     "allStages": "سارے آڈیو روم",
     "title": "آڈیو روم",
     "tabLive": "جائو",
