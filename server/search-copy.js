@@ -479,6 +479,12 @@ export function profileSummary(handle, bio) {
   ]);
 }
 
+// Keep legacy uploads resolvable without advertising their storage filenames.
+export function readableSlug(slug) {
+  if (typeof slug !== 'string' || /^(soundtrack-|untitled-|vid-|img-|dsc-)|-(mp4|mp3|webm|mov|jpeg|jpg|png)(-|$)/i.test(slug)) return '';
+  return slug;
+}
+
 export function postSummary(title, summary, id) {
   const lead = summary.trim() || title;
   return withContext(lead, [
