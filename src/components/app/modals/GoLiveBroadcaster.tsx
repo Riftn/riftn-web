@@ -419,7 +419,9 @@ function mixAudio(tracks: MediaStreamTrack[]): AudioMix | null {
   if (!Ctor || tracks.length < 2) return null;
 
   try {
-    const ctx = new Ctor();
+    // Larger buffers than a call needs: this mix is only sent, never monitored,
+    // and the small default ones skip under load (see audio-desk).
+    const ctx = new Ctor({ latencyHint: 'playback' });
     const destination = ctx.createMediaStreamDestination();
     tracks.forEach((track) => {
       ctx.createMediaStreamSource(new MediaStream([track])).connect(destination);
