@@ -16,6 +16,7 @@
  * menu does the work itself.
  */
 
+import { tapVibrate } from '@/lib/tap-vibration';
 import { useCallback, useRef, useSyncExternalStore, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import type { PostVisibility, QuotePolicy } from '@/lib/api/dehub/types';
 import type { PostReaction } from '@/lib/reactions';
@@ -321,7 +322,7 @@ export function postTileMenuProps(build: () => PostMenuTarget | null, { touch = 
           hold.timer = undefined;
           if (open(point, hit)) {
             hold.fired = Date.now();
-            try { navigator.vibrate?.(8); } catch { /* not on iOS */ }
+            try { tapVibrate(8); } catch { /* not on iOS */ }
           }
         }, HOLD_MS);
       },

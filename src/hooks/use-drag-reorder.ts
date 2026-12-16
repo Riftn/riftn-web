@@ -27,6 +27,7 @@
  * @module hooks/use-drag-reorder
  */
 
+import { tapVibrate } from '@/lib/tap-vibration';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type React from 'react';
 
@@ -414,7 +415,7 @@ export function useDragReorder({ ids, onCommit, onDropOutside, disabled = false,
     el.style.translate = '0px 0px';
     el.style.scale = reduce ? '' : String(liftScale);
     document.documentElement.style.userSelect = 'none';
-    try { navigator.vibrate?.(12); } catch { /* not supported */ }
+    try { tapVibrate(12); } catch { /* not supported */ }
     setDraggingId(d.id);
     setLiveOrder(idsRef.current);
     liveHandOff = () => handOffRef.current();

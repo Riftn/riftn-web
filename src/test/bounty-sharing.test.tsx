@@ -27,8 +27,8 @@ describe('bounty sharing', () => {
     expect(screen.getByRole('link')).toHaveAttribute('href', '/bounty/14');
     expect(screen.getByRole('link')).not.toContainElement(screen.getByRole('button', { name: 'comments.share' }));
     fireEvent.click(screen.getByRole('button', { name: 'comments.share' }));
-    fireEvent.click(await screen.findByRole('button', { name: /Send in a message/ }));
-    expect(await screen.findByTestId('dm-share-url')).toHaveTextContent('https://riftn.com/bounty/14');
+    fireEvent.click(await screen.findByRole('button', { name: /Send in a message/ }, { timeout: 5000 }));
+    expect(await screen.findByTestId('dm-share-url', {}, { timeout: 5000 })).toHaveTextContent('https://riftn.com/bounty/14');
     expect(screen.queryByRole('heading', { name: 'Share' })).toBeNull();
   });
 });

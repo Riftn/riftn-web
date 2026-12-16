@@ -130,7 +130,7 @@ function ArchiveItems({ address, canSeeMature, picking, coverId, saving, onPick 
         const day = created.toLocaleDateString(i18n.language, { day: 'numeric' });
         const month = created.toLocaleDateString(i18n.language, { month: 'short' });
         const stats = ([
-          [Eye, item.viewCount, t('stories.viewsCount', { formatted: item.viewCount })],
+          [Eye, item.viewCount, t('stories.viewsCount', { count: item.viewCount ?? 0, formatted: formatCount(item.viewCount ?? 0) })],
           [Heart, item.likeCount, t('postInfo.likes', { defaultValue: 'Likes' })],
           [MessageCircle, item.replyCount, t('stories.replies')],
         ] as const).filter(([, count]) => typeof count === 'number');

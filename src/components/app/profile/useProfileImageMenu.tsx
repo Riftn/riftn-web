@@ -1,3 +1,4 @@
+import { tapVibrate } from '@/lib/tap-vibration';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ClipboardPaste, Copy, ImagePlus, Maximize2, Trash2 } from 'lucide-react';
@@ -169,7 +170,7 @@ export function useProfileImageMenu({ kind, canEdit, imageUrl, hasImage, onFile,
             timer: window.setTimeout(() => {
               if (!hold.current || hold.current.id !== id) return;
               hold.current.fired = true;
-              try { navigator.vibrate?.(12); } catch { /* not supported */ }
+              try { tapVibrate(12); } catch { /* not supported */ }
               openAt({ x, y });
             }, HOLD_MS),
           };

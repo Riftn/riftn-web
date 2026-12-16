@@ -2821,7 +2821,9 @@ export function GoLiveBroadcaster({
           )}
         >
           {!fullBleed && (
-            <button type="button" className="flex items-center gap-1.5" disabled={!streamId}
+            <button type="button"
+              className="-mx-2 flex items-center gap-1.5 rounded-lg px-2 py-1 transition-colors [@media(hover:hover)]:hover:bg-white/[0.06] [@media(hover:hover)]:hover:text-white"
+              disabled={!streamId} title={t('liveAudience.viewers', 'Viewers')}
               aria-label={t('liveAudience.viewers', 'Viewers')} aria-haspopup="dialog" onClick={() => setViewersOpen(true)}>
               <Users className="h-3.5 w-3.5" />
               {watching}{_copy("copy.dcb8e1a4fcaa", { defaultValue: " watching" })}

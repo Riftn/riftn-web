@@ -346,7 +346,7 @@ function LiveTile({ item, roomy, onOpen, onMenu }: { item: LiveNowItem; roomy: b
     ? [item.count && t('stories.spot.listening', { n: item.count, defaultValue: '{{n}} listening' })]
     : [
         item.count && t('stories.spot.watching', { n: item.count, defaultValue: '{{n}} watching' }),
-        item.views != null ? t('stories.spot.views', { n: formatCount(item.views), defaultValue: '{{n}} views' }) : '',
+        item.views != null ? t('stories.spot.views', { count: item.views, n: formatCount(item.views) }) : '',
       ];
   return (
     <button type="button" data-story-tile data-kind="live" onClick={onOpen} aria-label={item.title} {...menuEvents(onMenu)}>

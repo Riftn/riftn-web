@@ -1,3 +1,4 @@
+import { tapVibrate } from '@/lib/tap-vibration';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -154,7 +155,7 @@ export function NoteRecordButton({
         if (mounted.current) setElapsed(s);
         if (s >= max) finish(true);
       }, 100);
-      try { navigator.vibrate?.(12); } catch { /* no vibration */ }
+      try { tapVibrate(12); } catch { /* no vibration */ }
     } catch (error) {
       media?.getTracks().forEach(track => track.stop());
       reset();
@@ -187,7 +188,7 @@ export function NoteRecordButton({
     if (p.y - e.clientY > LOCK_PX) {
       lockedRef.current = true;
       setLocked(true);
-      try { navigator.vibrate?.(8); } catch { /* no vibration */ }
+      try { tapVibrate(8); } catch { /* no vibration */ }
     }
   };
   const onPointerUp = () => {

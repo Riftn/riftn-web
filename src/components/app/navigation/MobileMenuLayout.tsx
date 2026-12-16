@@ -1,3 +1,4 @@
+import { tapVibrate } from '@/lib/tap-vibration';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -425,7 +426,7 @@ function TabsPager({ groups, activeTab, onTabChange, reduceMotion, renderPage }:
       if (!carry) return;
       const item = source.items.find((i) => navItemId(i) === carry.id);
       queueDragCarry(carry, viewportRef.current);
-      try { navigator.vibrate?.(10); } catch { /* not supported */ }
+      try { tapVibrate(10); } catch { /* not supported */ }
       emitTabDrag(to, true);
       // No new wait at the side until the page has landed.
       sliding.current = -1;
