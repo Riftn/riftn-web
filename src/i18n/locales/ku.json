@@ -1,4 +1,5 @@
 {
+  "upload": {"editVideo": "Vîdyoyê biguherîne"},
   "moderationPage": {
     "title": "Moderatoriya nenavendî",
     "menuLabel": "Moderatorî",
@@ -2465,6 +2466,7 @@
     "blurMomentsDesc": "Momentên kesên din li ser malê mîxalîf dimînin heta ku tu wan vekî."
   },
   "common": {
+    "play": "Lîstik",
     "changesConfirmed": "Guhertin hatin pejirandin",
     "showMore": "Zêdetir nîşan bide",
     "send": "Bişîne",
@@ -3513,6 +3515,8 @@
     "followBack": "Tu jî bişopîne"
   },
   "features": {
+    "videoEditFailed": "Nekarî vî vîdyoyê derxe. Ji bo ku ya orîjînal bimîne, betal bike.",
+    "topBuilders": {"showEveryone_other": "Hemû avakerên {{count}} nîşan bide", "showEveryone_one": "Avakerê {{count}} nîşan bide", "commentCap": "Ji bo her heyamekê şîroveyan heta {{n}} xal tê dayîn. Bersivên çêkirinê jî lê zêde dibin, heta {{r}} xal ji bo her Çêkirinê.", "you": "Tu", "votes": "Deng", "viewProfile": "Profîlê bibîne", "title": "Avakerên herî jor", "showMore": "{{n}} zêdetir nîşan bide", "showLess": "Kêmtir nîşan bide", "shipped": "Hat şandin", "replyBreakdown": "{{shipped}} hat şandin ({{sp}}) · {{votes}} dengên erê ({{vp}}) · {{comments}} şîrove + {{replies}} bersiv ({{cp}})", "pts": "{{n}} xal", "pt": "1 xal", "points": "Xal", "month": "Vê mehê", "join": "Promptekê ku derdikeve biweşîne da ku tevlî tabloyê bibî", "infoVote": "ji bo her dengê erênî li ser daxwazên te", "infoTitle": "Xal çawa dixebitin", "infoShipped": "ji bo her daxwaza derketî", "infoReply": "ji bo bersiva te ya yekem piştî her peyama Assistant-ê di Build-a xwe de (heta {{n}} ji bo her Build-ê)", "infoLabel": "Xal çawa dixebitin", "infoComment": "ji bo her şîroveyê li ser daxwaza kesekî din", "gap": "{{n}} xal heta derbaskirina {{name}}", "comments": "Şîrove", "allTime": "Her dem"},
     "private": {
       "posted": "Bi taybetî hate şandin. Tenê tu û tîm dikarin wê bibînin.",
       "madePrivate": "Taybet. Tenê tu û tîm dikarin wê bibînin.",
@@ -12104,6 +12108,9 @@
     "priceChartCleared": "Grafîka bihayê hat paqijkirin. Bihayê referansê yê sabît: $0.0001. Bihayên bicihanînê girêdayî siparîşên berdest in."
   },
   "editor": {
+    "original": "Orîjînal",
+    "end": "Dawî",
+    "start": "Destpêk",
     "stage": {
       "create": "Dîmeneke 3D zêde bike",
       "title": "Dîmena 3D",
@@ -14531,6 +14538,16 @@
     "step3Body": "Her kes dikare girêdanê veke. Ji bo guhertina her tiştî di sohbetê de bersiv bide."
   },
   "buildActivity": {
+    "loadingSource": "Tê barkirin…",
+    "sourceError": "Çavkaniyê barkirin nehat. Dîsa biceribîne",
+    "parentFolder": "Peldanka dêûbav",
+    "docsOnly": "Tenê belgekirin",
+    "people": "Mirov",
+    "repositories": "Depoyan",
+    "copyLink": "Girêdana Riftn Gitê kopî bike",
+    "linkCopied": "Girêdan hat kopîkirin",
+    "share": "Parve bike",
+    "backToBuild": "← Çêkirin",
     "retry": "Barkirina çalakiyê dîsa biceribîne",
     "loading": "Çalakî tê barkirin…",
     "builders": "Avaker",
@@ -15861,6 +15878,22 @@
     "reminderLater": "Ne niha"
   },
   "copy": {
+    "9db7b5ba03bb": "Vegeriya daxwazan",
+    "bb2be752e079": "Rewş nehat guhertin",
+    "ae6a0ffbe609": "Wek Di rêzê de hat nîşankirin",
+    "ad389aa4c08e": "Çima:",
+    "89b4d1850766": "Daxwazên ku em niha nikarin ava bikin li vir bi sedemê xuya dibin.",
+    "79688f176607": "Wek Nayê kirin hat nîşankirin",
+    "78b3ae9561ee": "Tiştek nehatiye redkirin",
+    "63eb38b938b8": "Wek Di rêzê de nîşan bike",
+    "465fe84f18fc": "Wek Nayê kirin nîşan bike",
+    "3ee050a08bfa": "Vegere Buildê",
+    "3d024b567634": "Sedemeke kurt ku kes dê bibînin",
+    "366cb56b38ce": "Wek Derketî hat nîşankirin",
+    "2fffca525795": "Wek Derketî nîşan bike",
+    "2ab63e6ced90": "Nayê kirin",
+    "0d24977e6943": "Sedemê biguherîne",
+    "0a54f1d10336": "Çima ev nayê kirin? (ne mecbûrî)",
     "3129e320b599": "Me hîn nekariye ji bo vê vîdyoyê transkrîptekê çêbike.",
     "1944d5ab19cd": "Wergerîne bo",
     "98cdcf4f2415": "Zimanên lêgerînê",

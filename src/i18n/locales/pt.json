@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Carregando…", "sourceError": "Não foi possível carregar a origem. Tente novamente", "parentFolder": "Pasta pai", "docsOnly": "Apenas documentação", "people": "Pessoas", "repositories": "Repositórios", "copyLink": "Copiar link do Riftn", "linkCopied": "Link copiado", "share": "Compartilhar", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Editar vídeo"},
   "collected": {
     "removeShown": "Remova {{name}} da sua carteira",
     "oldestFirst": "Mais antigos primeiro",
@@ -1521,6 +1523,7 @@
     "publicChatInBarDesc": "Entre no Chat público com um toque na barra inferior da tela"
   },
   "common": {
+    "play": "Reproduzir",
     "copy": "Copiar",
     "confirm": "Confirmar",
     "mute": "Mudo",
@@ -2401,6 +2404,8 @@
     "followBack": "Seguir de volta"
   },
   "features": {
+    "videoEditFailed": "Não foi possível exportar este vídeo. Cancele para manter o original.",
+    "topBuilders": {"showEveryone_other": "Mostrar todos os {{count}} criadores", "showEveryone_one": "Mostrar {{count}} criador", "replyBreakdown": "{{shipped}} enviado ({{sp}}) · {{votes}} votos positivos ({{vp}}) · {{comments}} comentários + {{replies}} respostas ({{cp}})", "infoReply": "pela sua primeira resposta após cada mensagem do Assistente no seu próprio Build (até {{n}} por Build)", "commentCap": "Os comentários rendem até {{n}} pontos por período. As respostas no Build contam à parte, até {{r}} pontos por Build.", "you": "Você", "votes": "Votos", "viewProfile": "Ver perfil", "title": "Principais construtores", "showMore": "Mostrar mais {{n}}", "showLess": "Mostrar menos", "shipped": "Entregues", "pts": "{{n}} pts", "pt": "1 pt", "points": "Pontos", "month": "Este mês", "join": "Publique um prompt que seja enviado para entrar no quadro", "infoVote": "por voto nas suas solicitações", "infoTitle": "Como os pontos funcionam", "infoShipped": "por solicitação enviada", "infoLabel": "Como os pontos funcionam", "infoComment": "por comentário na solicitação de outra pessoa", "gap": "{{n}} pts para passar de {{name}}", "comments": "Comentários", "allTime": "Todo o tempo"},
     "prompts": "Prompts",
     "queued": "Fila",
     "promptPageTitle": "Construir",
@@ -9933,6 +9938,9 @@
     "priceChartCleared": "Gráfico de preços limpo. Preço fixo de referência: $0,0001. Os preços de execução dependem das ordens disponíveis."
   },
   "editor": {
+    "original": "Original",
+    "end": "Fim",
+    "start": "Início",
     "stage": {
       "create": "Adicionar um palco 3D",
       "title": "Palco de cena 3D",
@@ -13470,6 +13478,22 @@
     "reminderLater": "Agora não"
   },
   "copy": {
+    "9db7b5ba03bb": "Voltei para Solicitações",
+    "bb2be752e079": "Não foi possível alterar o status",
+    "ae6a0ffbe609": "Marcado como na fila",
+    "ad389aa4c08e": "Motivo:",
+    "89b4d1850766": "Pedidos que não podemos fazer agora aparecem aqui, com o motivo.",
+    "79688f176607": "Marcado como inviável",
+    "78b3ae9561ee": "Nada descartado",
+    "63eb38b938b8": "Marcar como na fila",
+    "465fe84f18fc": "Marcar como inviável",
+    "3ee050a08bfa": "Voltar para Construir",
+    "3d024b567634": "Motivo curto que as pessoas verão",
+    "366cb56b38ce": "Marcado como enviado",
+    "2fffca525795": "Marcar como enviado",
+    "2ab63e6ced90": "Inviável",
+    "0d24977e6943": "Editar motivo",
+    "0a54f1d10336": "Por que isso é inviável? (opcional)",
     "3f9b2c71d0a4": "{{n}} resultados",
     "8c4e1a6b2f57": "{{query}}",
     "1d7234ff1b79": "in {{feed}}",

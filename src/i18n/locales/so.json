@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Waa la soo rarayaa…", "sourceError": "Lama soo rari karo isha. Isku day mar kale", "parentFolder": "Galka waalidka", "docsOnly": "Keliya dukumentiyada", "people": "Dadka", "repositories": "Kaydadka", "copyLink": "Nuqul ka samee xiriirka Riftn Git", "linkCopied": "Xiriirka waa la nuqulay", "share": "La wadaag", "backToBuild": "← Dhisme"},
+  "upload": {"editVideo": "Wax ka beddel muuqaalka"},
   "collected": {
     "removeShown": "{{name}} ka saar boorsadaada lacagta",
     "oldestFirst": "Kuwa ugu da’da weyn marka hore",
@@ -1484,6 +1486,7 @@
     "publicChatInBarDesc": "Hal taabasho ku gal Sheekaysiga Guud adigoo ka imanaya barta hoose ee shaashadda"
   },
   "common": {
+    "play": "Daar",
     "copy": "Koobi",
     "confirm": "Xaqiiji",
     "mute": "Afka",
@@ -2359,6 +2362,8 @@
     "followBack": "Raac dib"
   },
   "features": {
+    "videoEditFailed": "Fiidyowgan lama dhoofin karin. Jooji si aad kan asalka ah u haysato.",
+    "topBuilders": {"showEveryone_other": "Tus dhammaan {{count}} dhisayaasha", "showEveryone_one": "Tus {{count}} dhise", "replyBreakdown": "{{shipped}} la diray ({{sp}}) · {{votes}} cod oo taageero ah ({{vp}}) · {{comments}} faallooyin + {{replies}} jawaabood ({{cp}})", "infoReply": "jawaabtaada ugu horreysa ka dib farriin kasta oo Assistant ah ee Dhismahaaga (ilaa {{n}} Dhisme kasta)", "commentCap": "Faallooyinku waxay kasban karaan ilaa {{n}} dhibcood muddadiiba. Jawaabaha Dhismuhu intaas ayay ku darsamaan, ilaa {{r}} dhibcood Dhisme kasta.", "you": "Adiga", "votes": "Codadka", "viewProfile": "Eeg astaanta", "title": "Dhisayaasha ugu sarreeya", "showMore": "Muuji {{n}} kale", "showLess": "Muuji wax yar", "shipped": "La Diray", "pts": "{{n}} dhibcood", "pt": "1 dhibic", "points": "Dhibcaha", "month": "Bishan", "join": "Soo dhig codsi la sii daayo si aad ugu biirto liiska", "infoVote": "cod kasta oo codsiyadaada ah", "infoTitle": "Sida dhibcuhu u shaqeeyaan", "infoShipped": "codsi kasta oo la sii daayay", "infoLabel": "Sida dhibcuhu u shaqeeyaan", "infoComment": "faallo kasta oo ku saabsan codsi qof kale", "gap": "{{n}} dhibcood si aad uga gudubto {{name}}", "comments": "Faallooyinka", "allTime": "Waqtiga oo dhan"},
     "prompts": "Dhiirigelin",
     "queued": "La safay",
     "promptPageTitle": "Dhiso",
@@ -9873,6 +9878,9 @@
     "priceChartCleared": "Jaantuska qiimaha waa la nadiifiyey. Qiimaha tixraaca ee go'an: $0.0001. Qiimaha fulintu waxay ku xiran tahay amarada la heli karo."
   },
   "editor": {
+    "original": "Asalka",
+    "end": "Dhammaad",
+    "start": "Bilow",
     "stage": {
       "create": "Ku dar masrax 3D ah",
       "title": "Masraxa muuqaalka 3D",
@@ -13410,6 +13418,22 @@
     "reminderLater": "Hadda ma aha"
   },
   "copy": {
+    "9db7b5ba03bb": "Dib loogu celiyey Codsiyada",
+    "bb2be752e079": "Xaaladda lama beddeli karin",
+    "ae6a0ffbe609": "Loo calaamadeeyay Safka",
+    "ad389aa4c08e": "Sababta:",
+    "89b4d1850766": "Codsiyada aanan hadda dhisi karin halkan ayay ka muuqdaan, iyagoo leh sababta.",
+    "79688f176607": "Loo calaamadeeyay Suurtagal ma aha",
+    "78b3ae9561ee": "Waxba lama diidin",
+    "63eb38b938b8": "Calaamadee Safka",
+    "465fe84f18fc": "Calaamadee Suurtagal ma aha",
+    "3ee050a08bfa": "Ku soo laabo Dhisidda",
+    "3d024b567634": "Sabab gaaban oo dadku arki doonaan",
+    "366cb56b38ce": "Loo calaamadeeyay La sii daayay",
+    "2fffca525795": "Calaamadee La sii daayay",
+    "2ab63e6ced90": "Suurtagal ma aha",
+    "0d24977e6943": "Wax ka beddel sababta",
+    "0a54f1d10336": "Maxay tani suurtagal u ahayn? (ikhtiyaari)",
     "3f9b2c71d0a4": "{{n}} natiijo",
     "8c4e1a6b2f57": "“{{query}}”",
     "1d7234ff1b79": "gudaha {{feed}}",

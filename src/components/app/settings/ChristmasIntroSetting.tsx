@@ -1,6 +1,5 @@
 /**
- * Settings → Appearance, December only: the snowy intro on the first load of
- * the day (lib/christmas-intro, components/app/christmas).
+ * Settings → Appearance, December only: the snowy intro, once per person (lib/christmas-intro, components/app/christmas).
  */
 
 import { useTranslation } from 'react-i18next';
