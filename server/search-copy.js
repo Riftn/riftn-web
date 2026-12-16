@@ -482,9 +482,9 @@ export function profileSummary(handle, bio) {
 export function postSummary(title, summary, id) {
   const lead = summary.trim() || title;
   return withContext(lead, [
-    `Open post #${id} on Riftn to see the original publication, explore the creator’s profile and follow their latest updates in your feed.`,
-    `View post #${id} on Riftn, explore the creator’s profile and follow their latest updates in your feed.`,
-    `Visit post #${id} on Riftn and discover more from the creator.`,
+    `Open the post on Riftn to see the original publication, explore the creator’s profile and follow their latest updates in your feed.`,
+    `View the post on Riftn, explore the creator’s profile and follow their latest updates in your feed.`,
+    `Visit the post on Riftn and discover more from the creator.`,
     'Explore more posts from this creator on Riftn.',
     'Browse this creator’s posts on Riftn.',
   ]);
@@ -535,21 +535,15 @@ export function searchDocument(html, route, language, postId = '', handle = '', 
   const summary = plain(html.match(/<meta name="description" content="([^"]*)"/i)?.[1] || '');
   let { title, description } = searchCopy(route, language, original, summary);
   if (postId) {
-    title ||= `Community post #${postId} on Riftn`;
-    if (!stream && Array.from(title).length < 42 && title.includes('#' + postId)) {
-      title += ' | Creator Posts and Replies';
-    } else if (stream || title.length < 30) {
-      const suffix = stream ? ` · Stream #${postId}` : ` · Riftn post #${postId}`;
-      if (!title.includes('#' + postId)) title = fit(title, 70 - suffix.length) + suffix;
-    }
-    description = postSummary(title, summary, postId);
+    title = title.replace(/^Post #\d+ (by .+ on Riftn|on Riftn)$/, 'Post $1') || 'Community post on Riftn';
+    if (!stream) description = postSummary(title, summary, postId);
     if (!/<h1\b/i.test(html)) {
       const container = /<main\b/i.test(html) ? /<main\b[^>]*>/i : /<body\b[^>]*>/i;
-      html = html.replace(container, tag => tag + '<h1>' + escapeText(original || title) + '</h1>');
+      html = html.replace(container, tag => tag + '<h1>' + escapeText(title) + '</h1>');
     }
     // Keep existing image descriptions, including intentionally empty alt.
     html = html.replace(/<img\b[^>]*>/gi, tag => /\salt\s*=/i.test(tag) ? tag :
-      tag.replace(/^<img/i, () => '<img alt="' + escapeText(original || title) + '"'));
+      tag.replace(/^<img/i, () => '<img alt="' + escapeText(title) + '"'));
   } else if (handle) {
     const display = original.match(/^(.+) \(@[^)]+\) on Riftn$/i)?.[1];
     if (display || original.startsWith('@') || title.length < 30) title = profileSearchTitle(handle, display);

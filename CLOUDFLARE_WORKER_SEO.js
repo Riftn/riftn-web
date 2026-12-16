@@ -9,7 +9,7 @@ import { entityShareImageUrl } from './server/entity-share-card.js';
 import { publicThreadAllowed, applyPostShareImage, applyProfileShareImage, postShareImageUrl, profileShareImageUrl } from './server/post-share-card.js';
 import { listingPreview, proposalSummary, requestPreview, searchCopy, searchDocument } from './server/search-copy.js';
 import { feedbackPage } from './server/feedback-page.js';
-import { liveShareCopy, liveShareState } from './server/live-share-copy.js';
+import { broadcastVideo, liveShareCopy, liveShareState } from './server/live-share-copy.js';
 import { handleFinanceRequest } from './server/finance-stats.js';
 import { handleCreatorMotionSource } from './server/creator-motion-source.js';
 import { handleAccountMcp, isAccountMcpRoute } from './server/account-mcp.js';
@@ -2852,10 +2852,7 @@ function enrichPostMeta(html, postId, nft) {
   let out = html;
 
   if (untitled) {
-    // A caption the composer or the phone wrote, not one anybody chose, so
-    // three of those from one account are three identical <title>s. The fn's
-    // own fallback shape, with the id keeping siblings apart.
-    const named = `${kind.charAt(0).toUpperCase()}${kind.slice(1)} #${postId}`;
+    const named = kind.charAt(0).toUpperCase() + kind.slice(1);
     out = replacePostTitle(out, title, authorName ? `${named} by ${authorName} on Riftn` : `${named} on Riftn`);
   } else if (authorName) {
     // A real but short title — `Fun`, `stream`, `Riftn` — is a weak result on
@@ -2892,7 +2889,7 @@ function enrichPostMeta(html, postId, nft) {
   }
 
   const lead = untitled
-    ? `${verb} ${kind} #${postId} by ${author} on Riftn`
+    ? `${verb} ${kind} by ${author} on Riftn`
     : `${verb} "${chosen}", a${/^[aeiou]/i.test(kind) ? 'n' : ''} ${kind} by ${author} on Riftn`;
   const topicsText = topics.length ? ` Topics: ${topics.join(', ')}.` : '';
   const description = truncate(`${lead}, the open source, user-owned social network.${topicsText}`, DESCRIPTION_MAX);
@@ -5244,7 +5241,7 @@ function buildFallbackHtml(pathname, canonicalUrl) {
   const postMatch = pathname.match(/\/post\/(\d+)/);
   const postId = postMatch ? postMatch[1] : null;
   const title = postId
-    ? `Post #${postId} on Riftn`
+    ? 'Post on Riftn'
     : 'Riftn | Open Source, User Owned & Censorship Resistant Media';
   const description = 'Open source, user owned and censorship resistant media.';
   const image = shareImage('fallback');
@@ -5308,6 +5305,9 @@ const SPA_REDIRECTS = {
   '/developer': '/docs/developers',
   // The sign-in help link in the app opens /support.
   '/support': '/docs/contact',
+  // Activity is the Market's Activity tab (App.tsx redirects it the same way).
+  '/activity': '/fractions?tab=activity&scope=all',
+  '/app/activity': '/fractions?tab=activity&scope=all',
 };
 export const PROFILE_SITEMAP_SKIP = new Set([
   ...SYSTEM_ROUTES,
@@ -7327,7 +7327,7 @@ const SSR_CACHE_SECONDS = 300;
 
 function ssrCacheKey(requestUrl) {
   const u = new URL(requestUrl);
-  u.searchParams.set('__dh_ssr', '1');
+  u.searchParams.set('__dh_ssr', '2');
   return new Request(u.toString(), { method: 'GET' });
 }
 
@@ -7534,6 +7534,10 @@ async function handleRequest(request, env, ctx) {
   const visitorIp = edgeVisitorIp(request);
   const maintenance = await edgeMaintenanceResponse(request, env);
   if (maintenance) return maintenance;
+  const cardUrl = new URL(request.url);
+  if (cardUrl.origin === APP_URL && cardUrl.pathname === X_CARD_PATH && ['GET', 'HEAD'].includes(request.method)) {
+    return xCardAsset(cardUrl, env);
+  }
   if (isAccountMcpRoute(new URL(request.url).pathname)) return handleAccountMcp(canonicalOriginRequest(request), env);
   if (new URL(request.url).pathname.startsWith('/api/editor/presence/')) {
     return handleEditorPresence(canonicalOriginRequest(request), env);
@@ -7549,6 +7553,17 @@ async function handleRequest(request, env, ctx) {
   request = canonicalOriginRequest(request);
   const url = new URL(request.url);
   const pathname = url.pathname;
+  // The handle follows the current broadcast. Each recording keeps its own URL.
+  const liveHandle = pathname.match(/^\/@([a-z0-9_.-]{1,64})\/live\/?$/i);
+  if (liveHandle && ['GET', 'HEAD'].includes(request.method)) {
+    const account = await fetchAccountInfo(liveHandle[1]);
+    const rows = account && await fetchFeedRows('minter=' + encodeURIComponent(account.address), 24);
+    const current = rows?.find(row => publicThreadAllowed(row) && liveShareState(row) === 'live' &&
+      String(row.minter).toLowerCase() === account.address.toLowerCase());
+    const key = current && (/^[a-z0-9-]+$/i.test(current.articleSlug || '') ? current.articleSlug : current.tokenId);
+    const target = key ? '/app/post/' + encodeURIComponent(key) : '/@' + liveHandle[1];
+    return new Response(null, { status: 302, headers: { Location: APP_URL + target + url.search, 'Cache-Control': 'no-store' } });
+  }
   const broadcastDashboard = await serveBroadcastDashboard(request, env, url);
   if (broadcastDashboard) return broadcastDashboard;
   const handoff = handleDomainHandoff(url);
@@ -9542,7 +9557,8 @@ async function handleRequest(request, env, ctx) {
       }
       aiReserved = aiTrainingReserved(record && record.minterUser && record.minterUser.customs);
       html = enrichPostMeta(html, proxiedPostId, record);
-      html = enrichLivePostMeta(html, liveShareCopy(record, postAuthor(html, record, null), { titleMax: TITLE_MAX }));
+      const liveCopy = publicThreadAllowed(record) && liveShareCopy(record, postAuthor(html, record, null), { titleMax: 70 });
+      if (liveCopy) html = enrichLivePostMeta(html, liveCopy);
       // oEmbed discovery: WordPress, Ghost, Iframely, Embedly and Mastodon's
       // link cards turn a pasted post link into the embedded post.
       const oembedTag = oembedLinkTag(APP_URL, record);
@@ -9564,6 +9580,11 @@ async function handleRequest(request, env, ctx) {
       if (page) html = html.replace(/<link rel="canonical" href="[^"]*">/, '<link rel="canonical" href="' + pageUrl + '">');
       const body = readable ? cleanComposerText(record.articleBody || record.description) : '';
       html = rewriteJsonLd(html, (ld) => socialPostingLd(ld, readable ? { ...record, description: body } : null, nodes));
+      if (liveCopy && !page && !NOINDEX_META.test(html)) {
+        const thumbnail = decodeFnText(html.match(/<meta property="og:image" content="([^"]+)"/i)?.[1] || '');
+        const video = broadcastVideo(record, liveCopy, postUrl, thumbnail);
+        if (video) html = html.replace('</head>', () => `<script type="application/ld+json">${jsonLdScript(video)}</script></head>`);
+      }
       html = injectPostByline(html, record, (segment) => couldBeProfileSegment(segment, SYSTEM_ROUTES));
       const minter = String((record && record.minter) || '').toLowerCase();
       const byAuthor = minter ? await fetchFeedRows(`minter=${minter}`, 7) : [];
@@ -9810,7 +9831,7 @@ async function handleRequest(request, env, ctx) {
       status: 200,
       headers: {
         'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': isBot
+        'Cache-Control': isBot && !liveShareState(postShareRecord)
           ? 'public, s-maxage=300, stale-while-revalidate=600'
           : 'no-store',
         'Vary': 'User-Agent',
@@ -9819,7 +9840,7 @@ async function handleRequest(request, env, ctx) {
         ...(aiReserved ? { 'tdm-reservation': '1' } : {}),
       },
     }), publicThreadAllowed(postShareRecord) ? proxiedPostId : '', proxiedHandle, !!liveShareState(postShareRecord));
-    if (isBot && rendered.status === 200) ssrCachePut(ctx, ssrKey, rendered);
+    if (isBot && rendered.status === 200 && !liveShareState(postShareRecord)) ssrCachePut(ctx, ssrKey, rendered);
     return rendered;
   } catch (e) {
     if (e.name === 'AbortError') {
@@ -9835,8 +9856,74 @@ async function handleRequest(request, env, ctx) {
   }
 }
 
+
+// Keep X's image URL on Riftn. Only the existing, fixed card transforms
+// may be fetched, never an arbitrary URL supplied by a reader.
+const X_CARD_PATH = '/_og/x-card/v1.jpg';
+function trustedCardTransform(value) {
+  if (!value?.startsWith(IMAGE_TRANSFORM_BASE) || value.length > 2048) return false;
+  const rest = value.slice(IMAGE_TRANSFORM_BASE.length);
+  const slash = rest.indexOf('/');
+  if (![CARD_COVER, CARD_PAD, 'format=jpeg,width=1200,height=630,fit=pad,background=%23000000'].includes(rest.slice(0, slash))) return false;
+  const source = rest.slice(slash + 1);
+  if (/[\s\\#]|\.\.|%2e/i.test(source)) return false;
+  return source.startsWith(CDN_ORIGIN + '/') || source.startsWith(TRANSFORM_SOURCE_ORIGIN + '/_og/storage/');
+}
+
+async function xCardAsset(url, env) {
+  const source = url.searchParams.get('image');
+  if (!trustedCardTransform(source)) return new Response(null, { status: 404 });
+  try {
+    const image = await fetch(source, { redirect: 'error', signal: AbortSignal.timeout(4500) });
+    if (image.status === 200 && /^image\/jpeg\b/i.test(image.headers.get('content-type') || '') &&
+        Number(image.headers.get('content-length')) < 5000000) {
+      const bytes = new Uint8Array(await image.arrayBuffer());
+      if (bytes.length < 5000000 && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) {
+        return new Response(bytes, { headers: {
+          'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff',
+        } });
+      }
+    }
+  } catch { /* A timed-out thumbnail should still have a card. */ }
+  const fallback = await env.ASSETS.fetch(new Request(shareImage('fallback')));
+  return new Response(fallback.body, { status: fallback.status, headers: {
+    'Content-Type': fallback.headers.get('content-type') || 'image/jpeg', 'Cache-Control': 'no-store',
+  } });
+}
+
+function xCardHead(html, url) {
+  return html.replace(/<head\b[^>]*>[\s\S]*?<\/head>/i, head => {
+    const tags = [];
+    const rest = head.replace(/<meta\s+(?:name|property)="(?:twitter:|og:)[^"]+"[^>]*>/gi, tag => {
+      tags.push(tag);
+      return '';
+    });
+    const value = key => tags.find(t => t.includes('="' + key + '"'))?.match(/content="([^"]*)"/)?.[1];
+    const path = url.pathname.replace(/^\/(?:app\/)?|\/$/g, '');
+    const original = value('og:image') || value('twitter:image');
+    let image = original;
+    if (!image || (path && image.startsWith(APP_URL + '/og/home.jpg'))) {
+      image = shareImage(OG_CARD_ROUTES.has(path) ? path : 'fallback');
+    }
+    if (trustedCardTransform(image)) image = APP_URL + X_CARD_PATH + '?image=' + encodeURIComponent(image.replace(/&amp;/g, '&'));
+    if (image.startsWith(APP_URL + '/og/')) image = image.replace(/\?v=\d+$/, '?v=' + (Number(OG_CARD_REV) + 1));
+    const keep = tags.filter(t => !/="(?:twitter:card|twitter:image|og:image|og:image:secure_url)"/i.test(t));
+    const safe = escHtml(image.replace(/&amp;/g, '&'));
+    const card = '<meta name="twitter:card" content="summary_large_image">\n' +
+      '<meta name="twitter:image" content="' + safe + '">\n<meta property="og:image" content="' + safe + '">';
+    return rest.replace(/^(<head\b[^>]*>(?:\s*<meta charset=[^>]+>)?)/i, prefix => prefix + '\n' + card + '\n' + keep.join('\n') + '\n');
+  });
+}
+
 export default {
   async fetch(request, env, ctx) {
+    const target = new URL(request.url);
+    const publicRead = target.origin === APP_URL && ['GET', 'HEAD'].includes(request.method);
+    const twitter = publicRead && /\bTwitterbot\b/i.test(request.headers.get('User-Agent') || '');
+    if (twitter && target.searchParams.get(APP_ESCAPE_PARAM) === '1' && !/^\/(?:api|_api|_sb|auth)\//.test(target.pathname)) {
+      target.searchParams.delete(APP_ESCAPE_PARAM);
+      request = new Request(target, request);
+    }
     const response = await handleRequest(request, env, ctx);
     if (!response.headers.get('content-type')?.toLowerCase().startsWith('text/html')) return response;
     const url = new URL(request.url);
@@ -9849,6 +9936,13 @@ export default {
     if (!headers.has('Content-Security-Policy')) {
       headers.set('Content-Security-Policy', "base-uri 'self'; object-src 'none'; frame-ancestors 'self'");
       if (!headers.has('X-Frame-Options')) headers.set('X-Frame-Options', 'SAMEORIGIN');
+    }
+    if (twitter && request.method === 'GET' && response.status === 200 && !/^\/(?:api|_api|_sb|auth)\//.test(url.pathname)) {
+      headers.delete('content-length');
+      headers.delete('content-encoding');
+      headers.delete('etag');
+      if (!/user-agent/i.test(headers.get('vary') || '')) headers.append('Vary', 'User-Agent');
+      return new Response(xCardHead(await response.text(), url), { headers });
     }
     return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
   },
