@@ -80,12 +80,6 @@ export const useBlogData = () => {
           title: _copy("copy.908faafd71bb", { defaultValue: "Scaling New Heights: Livepeer Integration for initially 50k+ Concurrent Viewers With Unlimited Viewer abilities as we scale up." })
         };
       }
-      if (post.slug === 'dhb-tradable-on-coinbase-soon') {
-        return {
-          ...post,
-          title: _copy("copy.82c85a8e86c6", { defaultValue: "Confirmed! $DHB To Be Available Directly On Coinbase CEX" })
-        };
-      }
       return post;
     });
     

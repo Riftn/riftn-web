@@ -40,6 +40,8 @@ With a standard Riftn tip of 100 units the platform fee is 10 units. At the Mega
 Have a listener open the announcement on their phone, join the session, vote and find the next date. Count how often they have to switch apps or sign in. If chat handles the vote, [host the show on Riftn](/stream). If votes need custom logic and a persistent scoreboard, prototype that part in a Mini App first.
 
 See [how public interactions affect privacy](/guides/bluesky-vs-mastodon-vs-farcaster-vs-riftn-privacy) before asking anyone to link a wallet.
+
+Assign one person to host and another to post a last-minute change. Time how long it takes a follower to reach the replacement stream from the original announcement.
 `,
   },
   {
@@ -86,6 +88,8 @@ On Riftn, publish the date to your followers and [start a live session](/stream)
 ## A continuity drill
 
 Publish a short schedule change without personal information. Ask one listener to find it from another Nostr client and another to find it in Riftn’s following feed. Then ask both how they would locate the show if their usual app stopped working. Give them a second route before the next broadcast. Never share a private signing key to help someone follow you.
+
+Save a broadcast announcement in a second client before rehearsal. If the usual relay goes offline, check whether that copy still leads to a playable stream.
 `,
   },
   {
@@ -125,6 +129,8 @@ The [Lens V3 repository](https://github.com/lens-protocol/lens-v3) describes sep
 ## Separate minting from access
 
 [Minting a post](/guides/mint-posts-and-live-streams) creates an on-chain record. A public transaction alone cannot restrict playback or convey copyright. For sensitive meetings, keep minutes and attendee details out of public metadata. If your DAO needs custom revocation rules, budget for building and testing them before choosing a protocol. For a recurring subscriber workshop, try the simpler built-in controls first.
+
+Test a member who has voting rights but no recording access. If the two permissions always change together, the group cannot delegate one independently.
 `,
   },
   {
@@ -164,6 +170,8 @@ Riftn requests a quote for the selected network. A sponsored transaction can hav
 Open the post information and look for the token ID and transaction hash. Check the transaction on the corresponding network explorer against your wallet. Publication in the feed alone does not establish that the mint succeeded. Save the original recording separately. A token record cannot replace a media backup.
 
 [Review streaming setup](/stream) or [check current token information](/docs/token/where-to-buy).
+
+For a post with a guest photograph, record permission to issue editions separately from permission to publish the post. Resolve that difference before minting.
 `,
   },
   {
@@ -236,6 +244,8 @@ Keep a private copy of the notice and the recording. For music or footage you li
 Publish a schedule somewhere your audience can bookmark. Agree with a moderator on who posts updates if the encoder drops. A useful message gives the time, time zone and location of the next update, even when you cannot promise a restart.
 
 For a Riftn show, [check the camera or OBS setup](/stream) and ask a moderator to test the viewer link before announcing it. Keep your own recording where permitted. A chronological feed can help followers locate a new post, but it cannot guarantee reach or prevent moderation. [Compare ways to keep in touch](/guides/riftn-vs-discord-vs-telegram).
+
+Compare the replay URL with a search for the exact title. An accessible replay missing from search calls for different evidence from a replay showing a removal notice.
 `,
   },
   {
@@ -306,6 +316,8 @@ A viewer bounty pays eligible participants from a funded pool. A tip moves value
 ## Decide what to keep
 
 Count successful joins, repeat attendance and unresolved support questions. Ask a moderator how much time the extra service took. If members only needed a reminder, keep the channel. If the live discussion mattered, [plan another broadcast](/stream). For paid replays, [test membership controls](/guides/riftn-vs-lens-protocol-dao-token-gated-content) separately.
+
+Give a volunteer credit for one event and then change their group role. Check whether the contribution record survives the role change and who can correct it.
 `,
   },
 ];

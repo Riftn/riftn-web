@@ -244,6 +244,7 @@ function ReactionBar({
           <button
             key={emoji}
             data-chat-reaction-chip
+            data-reaction-emoji={emoji}
             onClick={() => {
               if (ownLine) {
                 setShowWho(true);
@@ -402,8 +403,15 @@ export const ChatMessage = memo(function ChatMessage({
   const authorLocalTime = useProfileLocalTime(author?.customs?.publicTimeZone);
   const localTimeLabel = localTimeLine(_copy as never, authorLocalTime, author?.customs?.publicTimeZone) || undefined;
   const canHold = !message.sendState;
+  // Holding (or right-clicking) a reaction under any line opens who left it.
+  const [whoFor, setWhoFor] = useState<string | null>(null);
   const hold = useHoldMenu((point, target) => {
     if (isEditing) return false;
+    const chip = target.closest?.('[data-reaction-emoji]');
+    if (chip && !message.sendState) {
+      setWhoFor(chip.getAttribute('data-reaction-emoji') || '');
+      return;
+    }
     if (isTouchHold()) { setHoldOpen(true); return; }
     if (keepBrowserMenu(target, rowRef.current)) return false;
     menuPoint.openAt(point);
@@ -524,6 +532,14 @@ export const ChatMessage = memo(function ChatMessage({
     <>
     {holdSheet}
     {menu}
+    {whoFor !== null && (
+      <ChatReactorsDrawer
+        messageId={message.id}
+        reactions={message.reactions}
+        initialEmoji={whoFor || null}
+        onClose={() => setWhoFor(null)}
+      />
+    )}
     <div
       ref={rowRef}
       onDoubleClick={(e) => dblClickReply(e, !isEditing && onReply && (() => onReply(message)))}

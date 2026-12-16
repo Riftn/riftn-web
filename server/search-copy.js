@@ -145,8 +145,8 @@ export function profileSummary(handle, bio) {
 export function postSummary(title, summary, id) {
   if (summary.length >= 90) return fit(summary, 160, 90);
   const lead = (summary && summary !== title ? summary : title).trim();
-  const call = `Read the replies to post #${id} on Riftn and join the conversation with the creator and their community.`;
-  const compact = `Read the replies and join the discussion on Riftn about post #${id}.`;
+  const call = `Read the replies on Riftn and join the conversation with the creator and their community.`;
+  const compact = `Read the replies and join the discussion on Riftn.`;
   const separator = /[.!?。！？؟]$/u.test(lead) ? ' ' : ' — ';
   return fit(lead + separator + (lead.length + call.length + separator.length <= 160 ? call : compact), 160, 90);
 }
@@ -160,12 +160,8 @@ export function searchDocument(html, route, language, postId = '', handle = '', 
   const summary = plain(html.match(/<meta name="description" content="([^"]*)"/i)?.[1] || '');
   let { title, description } = searchCopy(route, language, original, summary);
   if (postId) {
-    title ||= `Community post #${postId} on Riftn`;
-    if (stream || title.length < 30) {
-      const suffix = stream ? ` · Stream #${postId}` : ` · Riftn post #${postId}`;
-      if (!title.includes('#' + postId)) title = fit(title, 70 - suffix.length) + suffix;
-    }
-    description = postSummary(title, summary, postId);
+    title ||= 'Community post on Riftn';
+    if (!stream) description = postSummary(title, summary, postId);
     if (!/<h1\b/i.test(html)) html = html.replace(/<main\b[^>]*>/i, tag => tag + '<h1>' + escapeText(original || title) + '</h1>');
     // Keep existing image descriptions, including intentionally empty alt.
     html = html.replace(/<img\b[^>]*>/gi, tag => /\salt\s*=/i.test(tag) ? tag :

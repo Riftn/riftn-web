@@ -93,7 +93,7 @@ It solves being underpaid while you are eligible, which was a genuine injustice.
 
 ### Do I need to understand crypto to use Riftn?
 
-No. You can sign in with Google, Apple, email or SMS and a wallet is created for you in the background, with gas sponsored for non-wallet sign-ins. Payouts settle in DHB, which trades on decentralised exchanges and on Coinbase, so what you earn is liquid rather than points inside one app.
+No. You can sign in with email or a supported social account. Check payment options separately before promising a sponsor a particular settlement method.
 
 ### Should I stop posting on Instagram and TikTok?
 
