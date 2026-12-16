@@ -517,7 +517,7 @@ export function PostAccessToggles({
   return (
     <>
       <div className="relative border-t border-white/10">
-        <div className={cn("px-4 py-2 space-y-1 overflow-y-auto scrollbar-none transition-[max-height] duration-200", compact ? "max-h-[56px]" : "max-h-[140px]")} style={{ maskImage: 'linear-gradient(to bottom, black 60%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to bottom, black 60%, transparent 100%)' }}>
+        <div className={cn("px-4 py-2 space-y-1 overflow-y-auto scrollbar-none transition-[max-height] duration-200", compact ? "max-h-[56px]" : "max-h-[140px] [@media(max-height:480px)]:max-h-[56px]")} style={{ maskImage: 'linear-gradient(to bottom, black 60%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to bottom, black 60%, transparent 100%)' }}>
         {/* Mint post — off by default, so a first post needs no wallet at all */}
         <label
           className={cn(

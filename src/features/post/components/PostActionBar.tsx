@@ -116,8 +116,8 @@ interface PostActionBarProps {
   hasContentWarning?: boolean;
   /** Multi-post account controls rendered inside the shared options sheet. */
   extraTool?: React.ReactNode;
-  /** No Go Live control — a quote cannot be a livestream. */
-  hideLive?: boolean;
+  /** Use the broadcast form that can carry an original post. */
+  quoteMode?: boolean;
 }
 
 export function PostActionBar({
@@ -171,7 +171,7 @@ export function PostActionBar({
   onTextImage,
   onOpenFreeImages,
   extraTool,
-  hideLive = false,
+  quoteMode = false,
 }: PostActionBarProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
@@ -511,8 +511,9 @@ export function PostActionBar({
         </div>
       ) : null}
 
-    <div data-composer-action-bar className="px-4 py-2 border-t border-white/10 flex items-center justify-between gap-2">
-      <div className="flex items-center gap-0.5">
+    <div data-composer-action-bar className="flex shrink-0 items-center justify-between gap-1 border-t border-white/10 px-2 py-2 sm:gap-2 sm:px-4">
+      {/* Keep Post in view even when attachments or a translated label leave less room for the tools. */}
+      <div data-vaul-no-drag className="flex min-w-0 items-center gap-0.5 overflow-x-auto overscroll-x-contain scrollbar-none [&>button]:shrink-0">
         <input ref={imageInputRef} type="file" accept="image/*" multiple onChange={onImageSelect} className="hidden" />
         <input ref={videoInputRef} type="file" accept="video/*" onChange={onVideoSelect} className="hidden" />
         <input ref={audioInputRef} type="file" accept="audio/mp3,audio/mpeg,audio/wav,audio/ogg,audio/m4a,audio/*" onChange={onAudioSelect} className="hidden" />
@@ -622,10 +623,13 @@ export function PostActionBar({
           </Popover>
         )}
         
-        {/* Always present. Hiding it once an image was attached left live mode
-            with no way back off it, now that a cover is a normal thing to
-            attach to a stream. */}
-        {!hideLive && (
+        {quoteMode ? (
+          <button type="button" onClick={() => setLiveMode(isLive ? null : 'video')}
+            className={cn("p-2 hover:bg-white/10 rounded-xl transition-colors", isLive && "bg-white/20")}
+            aria-pressed={isLive} aria-label={_copy("copy.a9f690169703", { defaultValue: "Go live" })}>
+            <Radio className="w-5 h-5 text-white" />
+          </button>
+        ) : (
           <Popover open={livePopoverOpen} onOpenChange={setLivePopoverOpen} modal={true}>
             <PopoverTrigger asChild>
               <button 
@@ -838,7 +842,7 @@ export function PostActionBar({
 
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-1 sm:gap-2">
         {/* Enhance: Always use Drawer/Sheet on all devices */}
         <Button
           variant="outline"

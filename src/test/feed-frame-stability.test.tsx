@@ -15,6 +15,30 @@ afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 const visible = (value: boolean) => act(() => deliver([{ target: element.current, isIntersecting: value }]));
 
 describe('visible feed media frames', () => {
+  it('keeps a visible desktop replay steady through wheel stops, adoption and remount', () => {
+    const renders = vi.fn();
+    const view = renderHook(({ ratio, inline }) => {
+      renders();
+      return useFeedFrameAspect('video:desktop-replay', ratio, element, inline);
+    }, { initialProps: { ratio: 16 / 9, inline: true } });
+    const initial = renders.mock.calls.length;
+    visible(true);
+    expect(renders).toHaveBeenCalledTimes(initial);
+    act(() => window.dispatchEvent(new Event('wheel')));
+    view.rerender({ ratio: 9 / 16, inline: true });
+    act(() => vi.advanceTimersByTime(750));
+    expect(view.result.current).toBe(16 / 9);
+    view.rerender({ ratio: 1, inline: true });
+    expect(view.result.current).toBe(16 / 9);
+    view.rerender({ ratio: 9 / 16, inline: false });
+    expect(view.result.current).toBe(9 / 16);
+    view.rerender({ ratio: 9 / 16, inline: true });
+    expect(view.result.current).toBe(16 / 9);
+    view.unmount();
+    const returned = renderHook(() => useFeedFrameAspect('video:desktop-replay', 9 / 16, element));
+    expect(returned.result.current).toBe(16 / 9);
+  });
+
   it('waits for wheel momentum and a held touch before correcting a portrait fallback', () => {
     const view = renderHook(({ measured }: { measured: number | null }) =>
       useFeedFrameAspect('scrolling-web-portrait', measured ?? 16 / 9, element, true, measured), {

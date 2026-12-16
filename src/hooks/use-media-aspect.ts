@@ -5,14 +5,9 @@ import { LruCache } from '@/lib/lru-cache';
  * Reports the real width/height ratio of a video, so a card can size itself to
  * the clip instead of forcing every post into a 16:9 box.
  *
- * Two sources, in order of trust:
- *
- * 1. The poster/thumbnail image. Thumbnails are extracted from the clip, so
- *    they carry its shape, and the probe resolves before the video is ever
- *    attached — the card lands on the right height on first paint instead of
- *    snapping once playback starts.
- * 2. The `<video>` element's intrinsic size, once metadata is in. Passed in by
- *    the caller and preferred whenever it is known.
+ * Prefer display dimensions from the video or a rotation-aware upload. A
+ * poster is an estimate for older clips and recordings without metadata.
+ * The rendered poster and a small probe can finish in either order.
  *
  * Results are cached per URL so one thumbnail is measured once across every
  * card and every navigation. The probe is a plain no-CORS `<img>` at the same
@@ -27,9 +22,19 @@ const cache = new LruCache<string, number>(1000);
 /** Wide enough that rounding moves the ratio well under the 2% stored-size tolerance. */
 const ASPECT_PROBE_WIDTH = 160;
 export const getMeasuredMediaAspect = (url?: string | null) => url ? cache.get(url) ?? null : null;
+export function rememberPosterAspect(url: string, ratio: number) {
+  if (Number.isFinite(ratio) && ratio > 0) cache.set(url, ratio);
+}
 const videoAspects = createMediaAspectCache(
   () => localStorage.getItem('video-aspects-v1'), value => localStorage.setItem('video-aspects-v1', value),
 );
+
+/** A cropped cover is not the shape of the player. Reserve the side panel
+ * on a cold open, then use the actual clip dimensions across navigations. */
+export function isWideVideoPost(key: string, stored?: number | null, intrinsic?: number | null) {
+  const aspect = intrinsic ?? videoAspects.get(key) ?? stored;
+  return aspect == null || aspect > 1;
+}
 
 export function rememberVideoAspect(key: string, ratio: number): void {
   if (!Number.isFinite(ratio) || ratio <= 0) return;
@@ -91,7 +96,7 @@ export function useMediaAspect(
   const shownRatio = storedShown ? storedRatio : null;
   // A rendition a few pixels off the stored shape keeps the stored one, so the
   // frame does not shift by a pixel when the clip's metadata arrives.
-  const played = intrinsic || (mediaKey ? videoAspects.get(mediaKey) : null);
+  const played = intrinsic || (!shownRatio && mediaKey ? videoAspects.get(mediaKey) : null);
   const real = played && shownRatio && Math.abs(played / shownRatio - 1) < 0.02 ? shownRatio : played;
   const known = real || shownRatio || poster || storedRatio;
   const ratio = known || (shown.current && shown.current.key === key ? shown.current.ratio : null);
@@ -99,7 +104,7 @@ export function useMediaAspect(
 
   useEffect(() => {
     // Nothing to learn from the poster when the real shape is already stored.
-    if (!posterUrl || shownRatio) {
+    if (!posterUrl || shownRatio || played) {
       return;
     }
     const cached = cache.get(posterUrl);
@@ -111,7 +116,7 @@ export function useMediaAspect(
     const img = new Image();
     img.decoding = 'async';
     img.onload = () => {
-      if (cancelled) return;
+      if (cancelled || cache.get(posterUrl) !== undefined) return;
       const { naturalWidth: w, naturalHeight: h } = img;
       if (!w || !h) return;
       const ratio = w / h;
@@ -126,7 +131,7 @@ export function useMediaAspect(
     return () => {
       cancelled = true;
     };
-  }, [posterUrl, shownRatio]);
+  }, [posterUrl, shownRatio, played]);
 
   if (ratio) return clampAspect(ratio, minRatio);
   return DEFAULT_ASPECT;

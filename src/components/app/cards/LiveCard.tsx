@@ -1,3 +1,4 @@
+import { QuotedPostEmbed, RemovedQuoteNotice } from './QuotedPostEmbed';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Live Card Component
@@ -266,6 +267,9 @@ export function LiveCard({ stream }: LiveCardProps) {
         />
         <p className="font-semibold text-white text-sm">{_copy("copy.34905eee7328", { defaultValue: "{{value1}} tuned in", value1: stream.viewers })}</p>
         <h3 className="text-white text-sm mt-1">{stream.title}</h3>
+        {stream.isQuotePost && (stream.quoteRevoked || !stream.quotedPost
+          ? <RemovedQuoteNotice className="mt-2" />
+          : <QuotedPostEmbed quotedPost={stream.quotedPost} quoteTokenId={stream.id} className="mt-2" />)}
         <p className="text-zinc-500 text-xs mt-1">{stream.game}</p>
       </div>
 

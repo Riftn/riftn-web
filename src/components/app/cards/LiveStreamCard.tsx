@@ -1,3 +1,4 @@
+import { QuotedPostEmbed, RemovedQuoteNotice } from './QuotedPostEmbed';
 import { externalPlaylist } from '@/lib/external-playlist';
 import { rewindEndedVideo } from '@/lib/browser-playback-recovery';
 import { hasStreamEnded } from '@/lib/live-status';
@@ -15,6 +16,8 @@ import { tokenLabel } from '@/lib/token-label';
 
 import { lazy, Suspense, useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { getNFTInfo } from '@/lib/api/dehub/feed';
+import { useFeedFrameAspect } from '@/hooks/use-feed-frame-aspect';
+import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { rememberVideoAspect, useMediaAspect } from '@/hooks/use-media-aspect';
 import { extractReplayUrl, formatReplayTime } from '@/lib/live-replay';
 import { SEEK_JUMP_SECONDS } from '@/lib/video-hold-gestures';
@@ -74,7 +77,9 @@ import { ImmersiveLiveChrome } from '../live/ImmersiveLiveChrome';
 import { LiveAudienceProfileContext } from '../live/live-audience-profile';
 import { PASS_THROUGH_STYLE, VERTICAL_FRAME_STYLE, VERTICAL_WINDOW_STYLE, verticalCropStyle, type VerticalCrop } from '@/lib/live-overlay/vertical-crop';
 import { LiveClearedLayer } from '../live/LiveClearedLayer';
-import { LiveViewerActionsProvider } from '../live/live-viewer-actions';
+import X from '@/components/ui/cut-icons/close';
+import { scrollDocumentTo } from '@/lib/document-scroll';
+import { LiveChatHeaderActions, LiveViewerActionsProvider } from '../live/live-viewer-actions';
 import { useLiveClip } from '../live/ClipButton';
 import { ReactingToChip } from '../remix/LazyReactionChips';
 import Scissors from '@/components/ui/cut-icons/trim';
@@ -626,7 +631,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
    */
   const replayKey = streamEnded && stream.replayUrl ? `replay:${stream.replayUrl}` : undefined;
   const [replaySize, setReplaySize] = useState<{ key: string; ratio: number }>();
-  const replayAspect = useMediaAspect(replayKey ? stream.thumbnail : undefined,
+  const measuredReplayAspect = useMediaAspect(replayKey ? stream.thumbnail : undefined,
     replaySize && replaySize.key === replayKey ? replaySize.ratio : undefined, undefined, replayKey);
   const replayRef = useRef<HTMLVideoElement>(null);
   useEffect(() => {
@@ -695,9 +700,23 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const liveClip = useLiveClip(stream.id, getReplayTime);
   const containerRef = useRef<HTMLDivElement>(null);
   const { isFullscreen, toggleFullscreen } = useVideoFullscreen(videoRef, containerRef, { escapeAncestors: true });
+  const desktop = useIsDesktopViewport();
+  const inlineReplay = desktop && !!replayKey && !postPage && !immersive && !isFullscreen;
+  const replayAspect = useFeedFrameAspect(`replay:${stream.id}`, measuredReplayAspect, containerRef, inlineReplay);
   // Fullscreen chat open: the picture steps left to sit beside the chat
   // column instead of running under it.
   const chatBeside = !immersive && isFullscreen && fullscreenChat && !!chatSlot;
+  const watchRoom = !!postPage && !immersive && !!chatSlot;
+  const roomOpen = watchRoom && showComments && !chatBeside;
+  const toggleRoom = () => {
+    const frame = containerRef.current;
+    if (watchRoom && !showComments && frame && frame.getBoundingClientRect().top < 56) {
+      const overlay = frame.closest('[data-post-overlay]');
+      if (overlay) overlay.scrollTo({ top: 0 });
+      else scrollDocumentTo(0);
+    }
+    setShowComments(open => !open);
+  };
   // Records the view once the player has been on screen long enough to mean it.
   const viewRef = useFeedViewTracking(stream.tokenId || stream.id);
   // Read here rather than below the presence hook: whether this viewer is the
@@ -2175,8 +2194,10 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
 
   const optionsTrigger = (
     <DropdownMenuTrigger asChild>
-      <button type="button" onClick={(e) => { if (!walletAddress && !canToggleChatOverlay && !lightOption) { e.preventDefault(); e.stopPropagation(); openLoginModal(); } }} aria-label={_copy("copy.2545613b2ba8", { defaultValue: "Post options" })} className={immersive ? "flex h-10 w-10 items-center justify-center text-white [filter:drop-shadow(0_1px_2px_rgb(0_0_0/0.7))]" : "w-8 h-[37.5px] rounded-xl flex items-start justify-center pt-[6.25px] text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"}>
-        <MoreVertical className="w-[23.5px] h-[23.5px]" />
+      <button type="button" data-post-options onClick={(e) => { if (!walletAddress && !canToggleChatOverlay && !lightOption) { e.preventDefault(); e.stopPropagation(); openLoginModal(); } }} aria-label={_copy("copy.2545613b2ba8", { defaultValue: "Post options" })} className={immersive ? "flex h-10 w-10 items-center justify-center text-white [filter:drop-shadow(0_1px_2px_rgb(0_0_0/0.7))]"
+        : roomOpen ? "grid size-8 place-items-center rounded-lg hover:bg-white/10"
+        : "w-8 h-[37.5px] rounded-xl flex items-start justify-center pt-[6.25px] text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"}>
+        <MoreVertical className={roomOpen ? "size-5" : "w-[23.5px] h-[23.5px]"} />
       </button>
     </DropdownMenuTrigger>
   );
@@ -2376,6 +2397,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       style={keyboardFit}
       data-live-frame={immersive ? '' : undefined}
       data-live-card={immersive ? undefined : ''}
+      data-watch-body={watchRoom || undefined}
+      data-discussion-open={roomOpen || undefined}
       className={cn(
         immersive
           ? // The picture is the screen. `fixed` rather than a tall block in
@@ -2401,20 +2424,14 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           creatorUsername={stream.creatorUsername}
           badgeBalance={stream.creatorBadgeBalance}
         />
-        <div className="flex items-center gap-2 pr-3">
-          {/* Liking a live post is the same reaction as on any other post —
-              it lives in the ActionBar below with the tray, the counts and the
-              viewer's own state. A stream-only heart here kept a second
-              counter nobody else could see and never showed as pressed. */}
-          {/* Gifting is the diamond in the action bar under the picture,
-              beside every other button; a second one up here was a copy. */}
-          {optionsMenu}
-        </div>
+        {!immersive && !roomOpen && <div className="flex items-center pr-3">{optionsMenu}</div>}
       </div>
 
       {/* Video Player or Stream Ended State */}
       <div
         ref={containerRef}
+        data-live-fullscreen={isFullscreen || undefined}
+        data-media-frame-key={inlineReplay ? `replay:${stream.id}` : undefined}
         data-media-full
         className={cn(
           'bg-black overflow-hidden',
@@ -2922,6 +2939,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             badgeBalance={stream.creatorBadgeBalance}
             avatar={stream.avatar}
             title={stream.title?.trim() || undefined}
+            quotedPost={stream.quoteRevoked ? null : stream.quotedPost}
             isLive={!!stream.isLive && !streamEnded}
             isEnded={streamEnded}
             viewers={livePresence}
@@ -3012,7 +3030,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           </LiveViewerActionsProvider>
         </div>
       ) : (
-        <div className="pt-3">
+        <div className="min-w-0 pt-3" data-live-details>
           <ActionBar
             liveShare
             articleSlug={stream.articleSlug}
@@ -3035,10 +3053,10 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             nativeShare={{ title: stream.title }}
             streamMomentTokenId={streamMomentTokenId}
             utilityDesktopAnchor
-            onComment={() => setShowComments(prev => !prev)}
+            onComment={toggleRoom}
             className="p-0 mb-2"
           />
-          <div className="mt-1 flex items-start gap-3">
+          <div data-live-title className="mt-1 flex items-start gap-3">
             <h3 className="min-w-0 flex-1 text-white text-sm">{stream.title}</h3>
             {canAskToJoin && (
               <Suspense fallback={null}>
@@ -3047,13 +3065,33 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             )}
           </div>
           <p className="text-zinc-500 text-xs mt-1">{stream.game}</p>
+          {stream.isQuotePost && (stream.quoteRevoked || !stream.quotedPost
+            ? <RemovedQuoteNotice className="mt-2" />
+            : <QuotedPostEmbed quotedPost={stream.quotedPost} quoteTokenId={stream.id} className="mt-2" />)}
         </div>
       )}
 
-      {/* The chat, or the comments when there is no chat to show — same
-          button, same drop-down position under the action bar. */}
-      {chatSlot ? (
-        !immersive && showComments && !(isFullscreen && fullscreenChat) && (
+      {/* One room per stream. The fullscreen and phone viewers own the
+          same slot while they are on screen. The player stays mounted. */}
+      {watchRoom ? (
+        roomOpen && (
+          <aside data-watch-discussion data-no-navigate aria-label={t("copy.c4ea7311107b", "Live Chat")}
+            onClick={(e) => e.stopPropagation()}>
+            <LiveChatHeaderActions.Provider value={
+              <div className="flex shrink-0 items-center">
+                {optionsMenu}
+                <button type="button" className="grid size-8 place-items-center rounded-lg hover:bg-white/10"
+                  aria-label={t('stages.hideChat', 'Hide chat')} onClick={toggleRoom}>
+                  <X className="size-4" />
+                </button>
+              </div>
+            }>
+              {chatSlot}
+            </LiveChatHeaderActions.Provider>
+          </aside>
+        )
+      ) : chatSlot ? (
+        !immersive && showComments && !chatBeside && (
           <div className="mt-3" data-no-navigate onClick={(e) => e.stopPropagation()}>
             {chatSlot}
           </div>

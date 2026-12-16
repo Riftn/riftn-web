@@ -464,6 +464,8 @@ export function mapNFTToLiveStream(nft: DeHubNFT, index: number): LiveStream {
     license: nft.license,
     visibility: nft.visibility,
     quoteRevoked: nft.quoteRevoked,
+    isQuotePost: nft.isQuotePost,
+    quotedPost: nft.quoteRevoked ? null : nft.quotedPost,
     replyPolicy: nft.replyPolicy,
     shopLinks: nft.shopLinks,
     shopListingCount: nft.shopListingCount,

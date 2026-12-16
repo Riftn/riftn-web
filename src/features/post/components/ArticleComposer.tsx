@@ -24,6 +24,7 @@ import { Button } from '@/components/ui/button';
 import Images from '@/components/ui/cut-icons/images';
 
 interface ArticleComposerProps {
+  quotedContent?: React.ReactNode;
   title: string;
   setTitle: (v: string) => void;
   /** The post text, which for an article is its summary. */
@@ -75,7 +76,7 @@ function useAutoGrow(ref: React.RefObject<HTMLTextAreaElement>, value: string) {
 export function ArticleComposer(props: ArticleComposerProps) {
   const { t: _copy } = _useCopy();
   const {
-    title, setTitle, summary, setSummary, body, setBody, coverPreview, onCoverChange,
+    quotedContent, title, setTitle, summary, setSummary, body, setBody, coverPreview, onCoverChange,
     onOpenFreeImages, onSaveDraft, onPublish, formReady, isPosting, uploadProgress, mintAwaitingWallet, onAbandonMint,
   } = props;
   const { t } = useTranslation();
@@ -168,19 +169,21 @@ export function ArticleComposer(props: ArticleComposerProps) {
           <h2 className="article-ink text-base font-semibold">{t('articles.readyTitle', 'Ready to publish')}</h2>
         </div>
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 pb-4">
-          <section>
-            <p className="article-label mb-2">{t('articles.sharePreview', 'How it looks when shared')}</p>
-            <div className="overflow-hidden rounded-[var(--art-radius)] border border-[color:var(--art-line)]">
-              {coverPreview
-                ? <img src={coverPreview} alt="" className="aspect-[1.91/1] w-full object-cover" />
-                : <div className="article-meta flex aspect-[1.91/1] items-center justify-center bg-[color:var(--art-wash)] px-6 text-center text-sm">{t('articles.noCoverShare', 'No cover yet. Links will show without an image.')}</div>}
-              <div className="space-y-1 p-3">
-                <p className="article-ink line-clamp-1 text-sm font-semibold">{title.trim()}</p>
-                <p className="article-meta line-clamp-2 text-xs">{summary.trim()}</p>
-                <p className="article-meta text-[11px]">{_copy("copy.bf640b85d499", { defaultValue: "riftn.com · " })}{t('articles.minRead', { count: minutes, defaultValue: '{{count}} min read' })}</p>
+          {quotedContent || (
+            <section>
+              <p className="article-label mb-2">{t('articles.sharePreview', 'How it looks when shared')}</p>
+              <div className="overflow-hidden rounded-[var(--art-radius)] border border-[color:var(--art-line)]">
+                {coverPreview
+                  ? <img src={coverPreview} alt="" className="aspect-[1.91/1] w-full object-cover" />
+                  : <div className="article-meta flex aspect-[1.91/1] items-center justify-center bg-[color:var(--art-wash)] px-6 text-center text-sm">{t('articles.noCoverShare', 'No cover yet. Links will show without an image.')}</div>}
+                <div className="space-y-1 p-3">
+                  <p className="article-ink line-clamp-1 text-sm font-semibold">{title.trim()}</p>
+                  <p className="article-meta line-clamp-2 text-xs">{summary.trim()}</p>
+                  <p className="article-meta text-[11px]">{_copy("copy.bf640b85d499", { defaultValue: "riftn.com · " })}{t('articles.minRead', { count: minutes, defaultValue: '{{count}} min read' })}</p>
+                </div>
               </div>
-            </div>
-          </section>
+            </section>
+          )}
           <section>
             <label htmlFor="article-summary" className="article-label mb-2 block">{t('articles.summaryLabel', 'Summary · shown in the feed and link previews')} · {t('common.optional', 'Optional')}</label>
             <textarea
@@ -217,10 +220,12 @@ export function ArticleComposer(props: ArticleComposerProps) {
     <div data-article className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-center gap-2 whitespace-nowrap px-4 py-2">
         <button type="button" onClick={onSaveDraft} disabled={!title.trim() && !body.trim()} className="article-chip ml-auto py-1.5 disabled:opacity-40">{t('articles.saveDraft', 'Save draft')}</button>
-        <button type="button" onClick={() => setPreview(p => !p)} aria-pressed={preview} className="article-chip py-1.5">
-          {preview ? <PencilLine className="h-3.5 w-3.5" aria-hidden /> : <Eye className="h-3.5 w-3.5" aria-hidden />}
-          {preview ? t('articles.edit', 'Edit') : t('articles.preview', 'Preview')}
-        </button>
+        {!quotedContent && (
+          <button type="button" onClick={() => setPreview(p => !p)} aria-pressed={preview} className="article-chip py-1.5">
+            {preview ? <PencilLine className="h-3.5 w-3.5" aria-hidden /> : <Eye className="h-3.5 w-3.5" aria-hidden />}
+            {preview ? t('articles.edit', 'Edit') : t('articles.preview', 'Preview')}
+          </button>
+        )}
         <button type="button" onClick={() => setStep('publish')} disabled={!canContinue || uploading > 0} className="article-cta py-1.5">{t('articles.next', 'Next')}</button>
       </div>
 
@@ -341,6 +346,7 @@ export function ArticleComposer(props: ArticleComposerProps) {
             )}
           </>
         )}
+        {quotedContent}
       </div>
       <p className="article-meta px-4 pb-[calc(env(safe-area-inset-bottom)+10px)] pt-1 text-center text-xs tabular-nums">
         {hint ?? `${t('articles.wordCount', { count: words, defaultValue: '{{count}} words' })} · ${t('articles.minRead', { count: minutes, defaultValue: '{{count}} min read' })}`}

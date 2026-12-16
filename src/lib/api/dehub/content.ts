@@ -24,10 +24,7 @@ export interface StreamInfo {
 }
 
 export interface MintPostParams {
-  /**
-   * Publish this post as a quote of another token. Same upload, sent to
-   * /quote_post instead of /user_mint.
-   */
+  /** Original post to attach to this upload, including a broadcast. */
   quotedTokenId?: number;
   name: string;
   description: string;
@@ -287,7 +284,7 @@ export async function mintPost(
     formData.append('idempotencyKey', params.idempotencyKey);
   }
 
-  if (params.draftVideoId && !params.quotedTokenId) {
+  if (params.draftVideoId) {
     formData.append('draftVideoId', params.draftVideoId);
     if (typeof params.trimStart === 'number' && typeof params.trimEnd === 'number') {
       formData.append('trimStart', String(params.trimStart));
@@ -300,7 +297,7 @@ export async function mintPost(
     formData.append('destruct', String(params.destruct));
   }
 
-  if (params.draftImageIds?.length && params.postType === 'feed-images' && !params.quotedTokenId) {
+  if (params.draftImageIds?.length && params.postType === 'feed-images') {
     formData.append('draftImageIds', JSON.stringify(params.draftImageIds));
   }
 
@@ -398,7 +395,7 @@ export async function mintPost(
   }
   // After the thumbnail: a server that does not know the text layer yet
   // keeps reading the thumbnail where it always has.
-  if (params.videoOverlay && params.draftVideoId && !params.quotedTokenId) {
+  if (params.videoOverlay && params.draftVideoId) {
     formData.append('videoOverlay', params.videoOverlay, 'video-text.png');
   }
   if (params.articleBody) {
@@ -410,7 +407,7 @@ export async function mintPost(
     formData.append('quotedTokenId', String(params.quotedTokenId));
   }
 
-  return authedUpload<MintResponse>(params.quotedTokenId ? '/api/quote_post' : '/api/user_mint', formData, {
+  return authedUpload<MintResponse>('/api/user_mint', formData, {
     onProgress,
     // 8-minute timeout for large video files on slow mobile connections
     timeoutMs: 8 * 60 * 1000,

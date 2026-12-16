@@ -1,18 +1,25 @@
 /* A feed click opens a fixed layer. Keep the underlying feed's column
    widths and scroll position intact for Back. A direct link has no layer. */
 @media (min-width: 1024px) {
+  /* Before either the route chunk or its data is ready there is no post
+     shape yet. Hold the sidebars out of the first paint. A retained photo
+     or text card has its own layout already, so leave that one alone. */
+  [data-app-columns]:has(> [data-post-route]):not(:has([data-post-page], [data-retained-post-dock])) > :is([data-desktop-left-rail], [data-desktop-right-rail]),
   [data-app-columns]:has([data-watch-post]) > :is([data-desktop-left-rail], [data-desktop-right-rail]) {
     visibility: hidden;
   }
 
+  [data-app-columns]:has(> [data-post-route]):not(:has([data-post-page], [data-post-overlay])),
   [data-app-columns]:has([data-watch-post]):not(:has([data-post-overlay])) {
     max-width: 96rem !important;
   }
 
+  [data-app-columns]:has(> [data-post-route]):not(:has([data-post-page], [data-post-overlay])) > :is([data-desktop-left-rail], [data-desktop-right-rail]),
   [data-app-columns]:has([data-watch-post]):not(:has([data-post-overlay])) > :is([data-desktop-left-rail], [data-desktop-right-rail]) {
     display: none !important;
   }
 
+  [data-main-panel][data-post-route]:not(:has([data-post-page], [data-retained-post-dock])) > :is([data-post-overlay], [data-post-overlay-backdrop]),
   [data-main-panel]:has([data-watch-post]) > :is([data-post-overlay], [data-post-overlay-backdrop]) {
     left: 0 !important;
     width: 100% !important;
@@ -30,7 +37,33 @@
     gap: clamp(1rem, 1.5vw, 1.5rem);
   }
 
+  /* The stream card owns both the transport and its single chat room.
+     Let the room span the picture and actions below the creator row. */
+  [data-live-card][data-discussion-open] {
+    grid-template-rows: auto min-content 1fr;
+    row-gap: 0;
+  }
+
+  [data-live-card][data-discussion-open] > [data-live-streamer] {
+    grid-column: 1 / -1;
+  }
+
+  [data-live-card][data-watch-body] > [data-media-full]:not([data-live-fullscreen]) {
+    width: 100%;
+    min-width: 0;
+    max-height: var(--post-media-max-h);
+    align-self: start;
+  }
+
+  [data-live-card] > [data-watch-discussion] {
+    grid-column: 2;
+    grid-row: 2 / 4;
+    height: var(--discussion-height);
+    align-self: start;
+  }
+
   [data-watch-discussion] {
+    container-type: inline-size;
     position: sticky;
     top: 4rem;
     /* The first frame also has the creator row above the video. Leave space
@@ -70,6 +103,27 @@
     grid-column: 1;
   }
 
+  .watch-sort-label {
+    display: none;
+  }
+
+  @container (min-width: 25rem) {
+    .watch-sort-label {
+      display: inline;
+    }
+  }
+
+  [data-watch-post] [data-live-details] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  [data-watch-post] [data-live-title] {
+    order: -1;
+    margin: 0 0 0.5rem;
+  }
+
+  [data-watch-post] [data-live-title] h3,
   [data-watch-post] [data-card-caption] h3 {
     font-size: clamp(1.125rem, 1.6vw, 1.5rem);
     font-weight: 600;

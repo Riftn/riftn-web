@@ -97,8 +97,6 @@ interface PostContentAreaProps {
   onLoadDraft: (draft: Draft) => void;
   onDeleteDraft: (id: string) => void;
   canSaveDraft: boolean;
-  /** Quotes publish now and are not saved as drafts — hide both controls. */
-  hideScheduleAndDrafts?: boolean;
   /** Replaces the media preview (the Comic tab's page list). */
   mediaSlot?: React.ReactNode;
   dictation?: React.ReactNode;
@@ -244,7 +242,6 @@ export function PostContentArea({
   onLoadDraft,
   onDeleteDraft,
   canSaveDraft,
-  hideScheduleAndDrafts = false,
   mediaSlot,
   dictation,
   isRecording,
@@ -264,7 +261,7 @@ export function PostContentArea({
   const { t: _copy } = _useCopy();
   const t = _copy;
   // The saved "Space my posts" gap: shown as a chip so a spaced post is never a surprise.
-  const spacing = usePostSpacing(!hideScheduleAndDrafts && !liveMode);
+  const spacing = usePostSpacing(!liveMode);
   const isLive = liveMode !== null;
   const isProcessingLinks = useRef(false);
   const linkDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -576,7 +573,7 @@ export function PostContentArea({
     : (showTitle || hasVideo || hasAudio)
       ? _copy('postComposer.descriptionOptional', { defaultValue: 'Description (optional)' })
       : _copy('postComposer.whatsHappening', { defaultValue: "What's happening?" });
-  const headerAction = "flex h-10 w-10 items-center justify-center text-white/70 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2";
+  const iconButton = "flex h-10 w-10 shrink-0 items-center justify-center text-white/70 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2";
   const scheduleLabel = scheduledDate ? _copy("copy.559b3708d9b1", { defaultValue: "Edit schedule" }) : liveMode === 'townhall' ? _copy("copy.e6c671395de3", { defaultValue: "Schedule stage" }) : liveMode === 'video' ? _copy("copy.e8b72dfec3eb", { defaultValue: "Schedule livestream" }) : _copy("copy.f88c723a216b", { defaultValue: "Schedule post" });
 
   return (
@@ -591,80 +588,49 @@ export function PostContentArea({
             {_copy('copy.6570c039b004', { defaultValue: 'Quote post' })}
           </span>
         )}
-        <div className="flex items-center">
-          {!hideScheduleAndDrafts && !isLive && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button type="button" onClick={() => setShowSchedule(true)} aria-label={scheduleLabel}
-                  className={cn(headerAction, scheduledDate && "text-amber-400 hover:text-amber-300")}>
-                  <Calendar className="h-[18px] w-[18px]" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent>{scheduleLabel}</TooltipContent>
-            </Tooltip>
-          )}
-          {isQuote && canSaveDraft && (
-            <button type="button" aria-label={_copy('drafts.saveCurrent')} onClick={onSaveDraft} className={headerAction}>
-              <Save className="h-[18px] w-[18px]" />
-            </button>
-          )}
-          {!hideScheduleAndDrafts && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button type="button" aria-label={_copy('drafts.title')} onClick={() => setShowDrafts(true)} className={headerAction}>
-                  <Save className="h-[18px] w-[18px]" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent>{_copy('drafts.title')}</TooltipContent>
-            </Tooltip>
-          )}
-          <DrawerClose className={headerAction} aria-label={_copy("copy.7d9eb7acb13e", { defaultValue: "Close" })}>
-            <X className="h-5 w-5" />
-          </DrawerClose>
-        </div>
+        <DrawerClose className={iconButton} aria-label={_copy("copy.7d9eb7acb13e", { defaultValue: "Close" })}>
+          <X className="h-5 w-5" />
+        </DrawerClose>
       </div>
       {modeTabs}
       <div 
         // A live setup sheet keeps one height (PostModal); this box takes the
         // room that is left, so switching Title or Category on adds a field
         // inside it instead of growing the sheet.
-        className={cn("px-4 pt-1 pb-4 min-h-0 overflow-y-auto overscroll-contain [touch-action:pan-y] relative", isLive ? "flex-1" : "max-h-[60dvh]", isQuote && "min-h-[min(7rem,25dvh)]")}
+        className={cn("px-4 pt-1 pb-4 min-h-0 overflow-y-auto overscroll-contain [touch-action:pan-y] relative", isLive ? "flex-1" : "max-h-[60dvh]", isQuote && "min-h-[min(7rem,25dvh)] [@media(max-height:390px)]:min-h-14")}
         data-vaul-no-drag
         onDragEnter={handleDragEnter}
         onDragLeave={handleDragLeave}
         onDragOver={handleDragOver}
         onDrop={handleDrop}
       >
-        {!hideScheduleAndDrafts && (
-          <div className="flex flex-wrap justify-end gap-2 empty:hidden">
-            {/* Schedule indicator. A live has its own Now / Later row below. */}
-            {scheduledDate && !isLive && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-400 text-xs font-medium"
-              >
-                <Clock className="w-3 h-3" />
-                {format(scheduledDate, 'MMM d, h:mm a')}
-              </motion.div>
-            )}
-
-            {/* Space my posts / One post each: where this post will land. */}
-            {!liveMode && (dripGap && dripCount > 1 ? (
-              <button type="button" onClick={() => setShowSchedule(true)} data-post-spacing-chip className="flex items-center gap-1.5 rounded-lg border border-white/15 px-2.5 py-1 text-xs font-medium text-white/80">
-                <Layers className="h-3 w-3" />
-                {_copy("postSpacing.dripChip", { defaultValue: "{{count}} posts, {{gap}} apart", count: dripCount, gap: gapLabel(dripGap, t) })}
-              </button>
-            ) : !scheduledDate && spacing.data?.gapMinutes ? (
-              <button type="button" onClick={() => setShowSchedule(true)} data-post-spacing-chip className="flex items-center gap-1.5 rounded-lg border border-white/15 px-2.5 py-1 text-xs font-medium text-white/80">
-                <AlignLeft className="h-3 w-3" />
-                {spacing.data.nextAt
-                  ? _copy("postSpacing.chipAt", { defaultValue: "Spaced · {{time}}", time: format(new Date(spacing.data.nextAt), 'h:mm a') })
-                  : _copy("postSpacing.chipNow", { defaultValue: "Spaced · now" })}
-              </button>
-            ) : null)}
-          </div>
-        )}
+        <div className="flex flex-wrap justify-end gap-2 empty:hidden">
+          {/* Schedule indicator. A live has its own Now / Later row below. */}
+          {scheduledDate && !isLive && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-400 text-xs font-medium"
+            >
+              <Clock className="w-3 h-3" />
+              {format(scheduledDate, 'MMM d, h:mm a')}
+            </motion.div>
+          )}
+          {/* Space my posts / One post each: where this post will land. */}
+          {!liveMode && (dripGap && dripCount > 1 ? (
+            <button type="button" onClick={() => setShowSchedule(true)} data-post-spacing-chip className="flex items-center gap-1.5 rounded-lg border border-white/15 px-2.5 py-1 text-xs font-medium text-white/80">
+              <Layers className="h-3 w-3" />
+              {_copy("postSpacing.dripChip", { defaultValue: "{{count}} posts, {{gap}} apart", count: dripCount, gap: gapLabel(dripGap, t) })}
+            </button>
+          ) : !scheduledDate && spacing.data?.gapMinutes ? (
+            <button type="button" onClick={() => setShowSchedule(true)} data-post-spacing-chip className="flex items-center gap-1.5 rounded-lg border border-white/15 px-2.5 py-1 text-xs font-medium text-white/80">
+              <AlignLeft className="h-3 w-3" />
+              {spacing.data.nextAt
+                ? _copy("postSpacing.chipAt", { defaultValue: "Spaced · {{time}}", time: format(new Date(spacing.data.nextAt), 'h:mm a') })
+                : _copy("postSpacing.chipNow", { defaultValue: "Spaced · now" })}
+            </button>
+          ) : null)}
+        </div>
 
         {/* Drag overlay */}
         <AnimatePresence>
@@ -921,14 +887,9 @@ export function PostContentArea({
         {quiz && onQuizChange && (
           <QuizEditor quiz={quiz} onChange={onQuizChange} onRemove={() => onQuizChange(null)} />
         )}
-      </div>
-
-      {/* Destinations + character count sit under the scrolling editor, not
-          inside it, so the count stays in view however long the post gets. */}
-      <div className="flex shrink-0 items-center justify-between gap-2 px-4 pb-1 pt-1.5">
         <div className={cn(
-          "flex items-center gap-1.5 flex-wrap transition-opacity duration-200",
-          canPost ? "opacity-100" : "opacity-0"
+          "flex items-center gap-1.5 flex-wrap pt-2",
+          !canPost && "hidden"
         )}>
           <span className="text-xs text-zinc-500">{_copy("copy.76d6aad1a2a0", { defaultValue: "In:" })}</span>
           {destinations.map(dest => (
@@ -949,8 +910,33 @@ export function PostContentArea({
             </button>
           )}
         </div>
+      </div>
+
+      {/* Keep both actions in reach while the editor and original scroll. */}
+      <div className="flex shrink-0 items-center gap-2 px-4 py-1">
+        <div data-post-planning className="mr-auto flex shrink-0 items-center">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button type="button" aria-label={_copy('drafts.title')} onClick={() => setShowDrafts(true)} className={iconButton}>
+                <Save className="h-[18px] w-[18px]" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>{_copy('drafts.title')}</TooltipContent>
+          </Tooltip>
+          {!isLive && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button type="button" onClick={() => setShowSchedule(true)} aria-label={scheduleLabel}
+                  className={cn(iconButton, scheduledDate && "text-amber-400 hover:text-amber-300")}>
+                  <Calendar className="h-[18px] w-[18px]" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>{scheduleLabel}</TooltipContent>
+            </Tooltip>
+          )}
+        </div>
         {dictation}
-        <span className={cn("text-xs", charCount >= maxChars ? "text-amber-400" : "text-white/60")}>
+        <span className={cn("shrink-0 text-xs", charCount >= maxChars ? "text-amber-400" : "text-white/60")}>
           {/* exact-number: the writer needs the exact character limit */}
           {charCount.toLocaleString('en-US')}/{maxChars.toLocaleString('en-US')}
         </span>

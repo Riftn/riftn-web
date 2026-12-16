@@ -9,12 +9,9 @@
  * similar bottoms share a single wide ad spanning them, and slivers too
  * small to hold an ad are left untouched.
  *
- * Row alignment: cards that start level (the opening row, and any later run
- * that happens to line up) end level too. A card that is taller only because
- * its caption wrapped gives the difference back from its video frame, which
- * crops a little shorter, so the row reads as one even band instead of a
- * ragged edge. Only video frames trim, and never by more than a quarter of
- * their height; anything else keeps its natural size.
+ * The column width is fixed even when a carousel splits a partial row.
+ * Measure the whole card at its natural height. A caption wrapping or a
+ * neighbour loading must never crop an already visible video.
  */
 
 import { ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -27,47 +24,6 @@ const MIN_AD_PX = 140;
 const COMPACT_AD_PX = 240;
 // Adjacent column bottoms within this range merge into one spanning ad
 const MERGE_TOL_PX = 48;
-// Cards whose tops sit within this distance count as one row
-const ROW_TOL_PX = 32;
-// A video frame gives up at most this share of its height, and this many px
-const MAX_TRIM_SHARE = 0.25;
-const MAX_TRIM_PX = 180;
-
-const FRAME_SELECTOR = '[data-feed-video-frame]';
-
-interface ItemSize {
-  /** Card height at its natural (untrimmed) size */
-  h: number;
-  /** Natural content-box height of its video frame; 0 when it has none */
-  frame: number;
-  /** Padding + border of the frame when it is content-box sized */
-  frameExtra: number;
-}
-
-/**
- * Reads a card at its natural size. A card that is currently trimmed has the
- * trim lifted for the read and put straight back, inside the same task, so
- * nothing paints in between and the observer sees no net change.
- */
-function measureItem(node: HTMLElement, observedHeight?: number): ItemSize {
-  const trimmed = node.hasAttribute('data-masonry-trim');
-  if (trimmed) node.removeAttribute('data-masonry-trim');
-  const h = trimmed || observedHeight === undefined ? node.offsetHeight : observedHeight;
-  const frameEl = node.querySelector<HTMLElement>(FRAME_SELECTOR);
-  let frame = 0;
-  let frameExtra = 0;
-  if (frameEl) {
-    const total = frameEl.offsetHeight;
-    const cs = getComputedStyle(frameEl);
-    if (cs.boxSizing === 'content-box') {
-      frameExtra = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0)
-        + (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
-    }
-    frame = Math.max(0, total - frameExtra);
-  }
-  if (trimmed) node.setAttribute('data-masonry-trim', '');
-  return { h: Math.round(h), frame: Math.round(frame), frameExtra };
-}
 
 interface MasonrySegmentProps {
   items: ReactNode[];
@@ -89,11 +45,11 @@ export const MasonrySegment = ({
   beforeShorts = false,
   afterShorts = false,
 }: MasonrySegmentProps) => {
-  const columns = Math.min(colCount, Math.max(1, items.length));
+  const columns = Math.max(1, colCount);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const itemRefs = useRef<(HTMLElement | null)[]>([]);
   const [width, setWidth] = useState(0);
-  const [measured, setMeasured] = useState<Record<number, ItemSize>>({});
+  const [measured, setMeasured] = useState<Record<number, number>>({});
 
   // Measure container width and item heights; re-measure on any resize
   // (images loading, content-visibility swaps, viewport changes).
@@ -110,15 +66,14 @@ export const MasonrySegment = ({
     const indexOf = new Map<Element, number>();
     itemRefs.current.forEach((node, i) => node && indexOf.set(node, i));
 
-    const mergeHeights = (pairs: Array<[number, ItemSize]>) => {
+    const mergeHeights = (pairs: Array<[number, number]>) => {
       if (pairs.length === 0) return;
       setMeasured((prev) => {
         let changed = false;
-        const next: Record<number, ItemSize> = { ...prev };
-        for (const [i, size] of pairs) {
-          const old = prev[i];
-          if (size.h > 0 && (!old || Math.abs(old.h - size.h) > 1 || Math.abs(old.frame - size.frame) > 1)) {
-            next[i] = size;
+        const next = { ...prev };
+        for (const [i, height] of pairs) {
+          if (height > 0 && Math.abs((prev[i] ?? 0) - height) > 0.5) {
+            next[i] = height;
             changed = true;
           }
         }
@@ -129,20 +84,19 @@ export const MasonrySegment = ({
     // Initial pass: single synchronous measure at mount.
     const cw = el.clientWidth;
     setWidth((w) => (Math.abs(cw - w) > 1 ? cw : w));
-    const initial: Array<[number, ItemSize]> = [];
+    const initial: Array<[number, number]> = [];
     itemRefs.current.forEach((node, i) => {
-      if (node) initial.push([i, measureItem(node)]);
+      if (node) initial.push([i, node.offsetHeight]);
     });
     mergeHeights(initial);
 
     const ro = new ResizeObserver((entries) => {
-      const pairs: Array<[number, ItemSize]> = [];
-      const trimmedNodes: Array<[number, HTMLElement]> = [];
+      const pairs: Array<[number, number]> = [];
       for (const entry of entries) {
         if (entry.target === el) {
           // Container has no padding/border, so contentRect.width == clientWidth.
           const w = entry.contentRect.width;
-          setWidth((prev) => (Math.abs(w - prev) > 1 ? w : prev));
+          if (w > 0) setWidth((prev) => (Math.abs(w - prev) > 1 ? w : prev));
           continue;
         }
         const i = indexOf.get(entry.target);
@@ -150,14 +104,8 @@ export const MasonrySegment = ({
         // Item wrappers are unstyled divs (no padding/border), so border-box
         // and content-box heights coincide; borderBoxSize matches the old
         // offsetHeight semantics where supported.
-        const node = entry.target as HTMLElement;
-        // Trimmed cards are read last: lifting their trim dirties layout, and
-        // every other read here should still come from the clean pass.
-        if (node.hasAttribute('data-masonry-trim')) { trimmedNodes.push([i, node]); continue; }
-        const h = entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height;
-        pairs.push([i, measureItem(node, h)]);
+        pairs.push([i, entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height]);
       }
-      for (const [i, node] of trimmedNodes) pairs.push([i, measureItem(node)]);
       mergeHeights(pairs);
     });
     ro.observe(el);
@@ -167,63 +115,12 @@ export const MasonrySegment = ({
 
   const layout = useMemo(() => {
     const colW = width > 0 ? (width - gap * (columns - 1)) / columns : 0;
-    const natural = items.map((_, i) => measured[i]?.h ?? estimates[i] ?? 320);
-
-    // Pass 1: pack shortest-column-first at natural heights.
-    const packH = new Array(columns).fill(0);
-    const col: number[] = [];
-    items.forEach((_, i) => {
-      let c = 0;
-      for (let k = 1; k < columns; k++) if (packH[k] < packH[c]) c = k;
-      col.push(c);
-      packH[c] += natural[i] + gap;
-    });
-
-    // Rows: cards in different columns whose tops are level end level. The
-    // common bottom is the lowest one every card in the row can reach. Rows
-    // settle top-down, and each one is found on the tops left by the trims
-    // above it, so a row that only lines up once the one above is evened out
-    // is caught too.
-    const trim = new Array(items.length).fill(0);
-    if (columns > 1) {
-      const topOf = (k: number) => {
-        let y = 0;
-        for (let m = 0; m < k; m++) if (col[m] === col[k]) y += natural[m] - trim[m] + gap;
-        return y;
-      };
-      const used = new Array(items.length).fill(false);
-      for (let i = 0; i < items.length; i++) {
-        if (used[i] || !measured[i]) continue;
-        const ti = topOf(i);
-        const row = [i];
-        const tops = new Map([[i, ti]]);
-        const cols = new Set([col[i]]);
-        for (let j = i + 1; j < items.length; j++) {
-          if (used[j] || !measured[j] || cols.has(col[j])) continue;
-          const tj = topOf(j);
-          if (Math.abs(tj - ti) > ROW_TOL_PX) continue;
-          row.push(j);
-          tops.set(j, tj);
-          cols.add(col[j]);
-        }
-        if (row.length < 2) continue;
-        row.forEach((k) => { used[k] = true; });
-        const bottom = (k: number) => tops.get(k)! + natural[k];
-        const maxTrim = (k: number) => Math.min(MAX_TRIM_PX, Math.floor(measured[k].frame * MAX_TRIM_SHARE));
-        // The shortest card sets the line, unless a taller one cannot crop
-        // that far; then the line drops to the lowest it can reach.
-        const shortest = Math.min(...row.map(bottom));
-        const target = Math.max(shortest, ...row.map((k) => bottom(k) - maxTrim(k)));
-        for (const k of row) trim[k] = Math.max(0, Math.round(bottom(k) - target));
-      }
-    }
-
-    // Pass 2: same columns and order, trimmed heights.
-    const colH = new Array(columns).fill(0);
+    const colH = new Array<number>(columns).fill(0);
     const pos = items.map((_, i) => {
-      const c = col[i];
+      let c = 0;
+      for (let k = 1; k < columns; k++) if (colH[k] < colH[c]) c = k;
       const p = { x: c * (colW + gap), y: colH[c] };
-      colH[c] += natural[i] - trim[i] + gap;
+      colH[c] += (measured[i] ?? estimates[i] ?? 320) + gap;
       return p;
     });
 
@@ -267,7 +164,7 @@ export const MasonrySegment = ({
       }
     }
 
-    return { colW, pos, height: maxH, ads, trim };
+    return { colW, pos, height: maxH, ads };
   }, [items, estimates, measured, width, columns, gap, padEnd]);
 
   return (
@@ -285,16 +182,12 @@ export const MasonrySegment = ({
           ref={(el) => {
             itemRefs.current[i] = el;
           }}
-          data-masonry-trim={layout.trim[i] > 0 ? '' : undefined}
           className="absolute top-0 left-0"
           style={{
             width: layout.colW > 0
               ? layout.colW
               : `calc((100% - ${gap * (columns - 1)}px) / ${columns})`,
             transform: `translate(${layout.pos[i].x}px, ${layout.pos[i].y}px)`,
-            ...(layout.trim[i] > 0 && measured[i]
-              ? { ['--masonry-frame-max' as string]: `${Math.max(0, measured[i].frame - layout.trim[i])}px` }
-              : {}),
           }}
         >
           {node}
