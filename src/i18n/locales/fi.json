@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Poista {{name}} lompakostasi",
+    "oldestFirst": "Vanhimmat ensin",
+    "newestFirst": "Uusimmat ensin"
+  },
   "ownKeys": {
     "working": "Käynnissä",
     "invalid": "Hylätty, vaihda se",
@@ -2693,6 +2698,7 @@
     "searchResultCountPlural": "{{count}} tulosta \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "Maa",
     "seoTitle": "Live TV: Ilmaiset kanavat ympäri maailmaa",
     "seoDescription": "Katso ilmaisia live-TV-kanavia ympäri maailmaa Riftnissa. Uutiset, urheilu, viihde ja paljon muuta, suoratoistettuna selaimessa, ei tilauspalvelua tarvita.",
     "srHeading": "Riftn Live TV — Hajautettu sosiaalinen media, sensuurin kestävä ja sananvapaus",
@@ -5071,6 +5077,9 @@
     "shopAllowanceUsed": "{{allowance}} / {{allowance}} käytetty. Panosta lisää Riftn-tokeneita saadaksesi korkeamman merkin ja toisen paikan."
   },
   "stages": {
+    "lowerHand": "Laske käsi",
+    "raiseHand": "Nosta käsi",
+    "show": "Näytä",
     "allStages": "Kaikki äänihuoneet",
     "title": "Äänihuoneet",
     "tabLive": "Livenä",

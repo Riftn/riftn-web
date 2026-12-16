@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { fireEvent, render, renderHook } from '@testing-library/react';
+import { act, fireEvent, render, renderHook } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import {
@@ -8,6 +8,8 @@ import {
   useFeedViewMode, useFeedViewModes, writeFeedViewModes,
 } from '@/lib/feed-view-mode';
 import { ImmersiveHeader } from '@/components/app/navigation/ImmersiveHeader';
+import { closeChatInbox, registerChatInboxMinimize } from '@/hooks/use-chat-inbox-dock';
+import { useMinimizedChats } from '@/hooks/use-minimized-chats';
 
 const mocks = vi.hoisted(() => ({ toggle: vi.fn(), history: vi.fn() }));
 vi.mock('@/components/app/navigation/SidebarNavItem', () => ({ NAV_LABEL_KEYS: {} }));
@@ -91,4 +93,29 @@ it('uses the same watch layout for the feed overlay and a direct video link', ()
   expect(css).toContain("[data-cached-page='settings']");
   expect(css).toContain('[data-feed-nav-outer][data-profile-tabs].sticky');
   expect(css).toContain('top: var(--im-height)');
+});
+
+it('opens, minimises and restores the Messages window from the button beside the bell', () => {
+  const minimize = vi.fn();
+  const rail = renderHook(() => useMinimizedChats());
+  const view = render(<MemoryRouter>
+    <ImmersiveHeader post={false} onHome={vi.fn()} onCreate={vi.fn()} onWarm={vi.fn()}
+      connecting={false} signedIn actionLabel="Create" account={{ name: 'Viewer', avatar: null, unread: 0, messages: 3 }} />
+  </MemoryRouter>);
+  const button = view.getByRole('button', { name: 'nav.messages' });
+  expect(button.textContent).toBe('3');
+  expect(button.getAttribute('aria-pressed')).toBe('false');
+  fireEvent.click(button);
+  expect(button.getAttribute('aria-pressed')).toBe('true');
+  registerChatInboxMinimize(minimize);
+  fireEvent.click(button);
+  expect(minimize).toHaveBeenCalledOnce();
+  act(() => rail.result.current.addChat({ id: 'dm-dock-inbox', type: 'dm', title: 'Messages' }));
+  expect(button.getAttribute('aria-pressed')).toBe('false');
+  fireEvent.click(button);
+  expect(rail.result.current.chats).toEqual([]);
+  expect(button.getAttribute('aria-pressed')).toBe('true');
+  act(() => { registerChatInboxMinimize(null); closeChatInbox(); });
+  view.unmount();
+  rail.unmount();
 });

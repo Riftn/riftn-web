@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "ඔබේ පසුම්බියෙන් {{name}} ඉවත් කරන්න",
+    "oldestFirst": "පැරණිම ඒවා පළමුව",
+    "newestFirst": "අලුත්ම ඒවා පළමුව"
+  },
   "ownKeys": {
     "working": "ක්‍රියාත්මක වේ",
     "invalid": "ප්‍රතික්ෂේප විය, එය ප්‍රතිස්ථාපනය කරන්න",
@@ -2708,6 +2713,7 @@
     "searchResultCountPlural": "\"{{query}}\" සඳහා {{count}} ප් රති results ල"
   },
   "tv": {
+    "filterCountry": "රට",
     "seoTitle": "Live TV: ලෝකය පුරා නිදහස් නාලිකා",
     "seoDescription": "Riftn හි ලෝකය පුරා නිදහස් live TV නාලිකා නරඹන්න. පුවත්, ක්‍රීඩා, විනෝදන සහ තවත් බොහෝ දේ, බ්‍රවුසරයේ ප්‍රවාහිත, දැක්ම සඳහා දැමුම අවශ්‍ය නොවේ.",
     "srHeading": "Riftn Live TV — විමධ්‍යගත සමාජ මාධ්‍ය, වාරණයට ප්‍රතිරෝධී සහ භාෂණයේ නිදහස",
@@ -5076,6 +5082,9 @@
     "shopAllowanceUsed": "{{allowance}} න් {{allowance}} භාවිතා කරන ලදී. ඉහළ බැජ් එකක් සහ තවත් ස්ලොට් එකක් සඳහා වැඩි Riftn ටෝකන කොටස් කරන්න."
   },
   "stages": {
+    "lowerHand": "අත පහත් කරන්න",
+    "raiseHand": "අත ඔසවන්න",
+    "show": "පෙන්වන්න",
     "allStages": "සියලුම ශ්‍රව්‍ය කාමර",
     "title": "ශ්‍රව්‍ය කාමර",
     "tabLive": "සජීවී",

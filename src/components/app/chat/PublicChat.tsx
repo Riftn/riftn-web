@@ -1,6 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useDraftState } from "@/hooks/use-draft-state";
-import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useContext, Fragment } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useContext, Fragment, type ReactNode } from 'react';
 import { UnreadMarker, UnreadJumpButton } from './UnreadJump';
 import type { UnreadAnchor } from '@/lib/chat-unread-anchor';
 import { anchorFromReadSpot, newestLineOnScreen } from '@/lib/chat-read-position';
@@ -93,6 +93,8 @@ interface PublicChatProps {
   /** /app/messages on phones: "24 online" moves under the title, search and
    *  text size stay, and calls, translate and room settings move behind +. */
   phoneB?: boolean;
+  /** Window controls (minimise/close) when shown in the desktop chat window. */
+  headerActions?: ReactNode;
 }
 
 /**
@@ -171,7 +173,7 @@ const LOAD_OLDER_AT = 240;
 /** Older pages (20 lines each) the room may pull in at open to reach where you left off. */
 const MAX_READ_SPOT_PAGES = 10;
 
-export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicChatProps) {
+export function PublicChat({ onBack, embedded = false, phoneB = false, headerActions }: PublicChatProps) {
   const { t: _copy } = _useCopy();
   const { t, i18n } = useTranslation();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -1115,6 +1117,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
           )}
         </div>
         )}
+        {headerActions}
       </div>
       )}
 

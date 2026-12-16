@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "{{name}} ካብ ቦርሳኻ ኣውጽእ",
+    "oldestFirst": "እቲ ኣረጊት ቀዳምነት",
+    "newestFirst": "እቲ ሓድሽ ቀዳምነት"
+  },
   "ownKeys": {
     "working": "ስራሕ",
     "invalid": "ተነጺጉ፣ ቀይሮ",
@@ -2695,6 +2700,7 @@
     "searchResultCountPlural": "ን \"{{query}}\" {{count}} ውጽኢታት"
   },
   "tv": {
+    "filterCountry": "ሃገር",
     "seoTitle": "Live TV: ካብ መላእ ዓለም ናጻ ቻነላት",
     "seoDescription": "ኣብ Riftn ካብ መላእ ዓለም ብቀጥታ ቴሌቪዥን ቻነላት ክትርኢ ትኽእል ኢኻ ። ዜና ፣ ስፖርት ፣ መዘናግዒን ካልእን, ኣብ መርበብ ሓበሬታ ተዘርጊሑ ፣ ዝኾነ ኣባልነት ኣየድልዮን እዩ ።",
     "srHeading": "Riftn ቀጥታ ቲቪ — ዘይማእከላዊ ማሕበራዊ ሚድያ፡ ንሳንሱር ዝጻወር ናጽነት ሓሳብን",
@@ -5063,6 +5069,9 @@
     "shopAllowanceUsed": "{{allowance}} ካብ {{allowance}} ተጠቒሙ። ንላዕሊ ባጅን ካልኣይ ቦታን ብምስላፍ Riftn ቶክን ብዝበለጸ ሰልፍ።"
   },
   "stages": {
+    "lowerHand": "ኢድ ኣውርድ",
+    "raiseHand": "ኢድ ኣልዕል",
+    "show": "ኣርኢ",
     "allStages": "ኩሎም ናይ ድምጺ ክፍልታት",
     "title": "ናይ ድምጺ ክፍልታት",
     "tabLive": "ህያው",

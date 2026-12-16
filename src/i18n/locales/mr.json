@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "तुमच्या वॉलेटमधून {{name}} काढा",
+    "oldestFirst": "सर्वात जुने आधी",
+    "newestFirst": "नवीनतम आधी"
+  },
   "ownKeys": {
     "working": "कार्यरत",
     "invalid": "नाकारली, ती बदला",
@@ -2694,6 +2699,7 @@
     "searchResultCountPlural": "\"{{query}}\" साठी {{count}} परिणाम"
   },
   "tv": {
+    "filterCountry": "देश",
     "seoTitle": "Live TV: जगभरातील विनामुल्य चॅनेल",
     "seoDescription": "Riftn वर जगभरातील विनामुल्य लाइव्ह TV चॅनेल पहा. बातम्या, खेळ, मनोरंजन आणि बरेच काही, ब्राउझरमध्ये स्ट्रीम केले, कोणतीही सदस्यता आवश्यक नाही.",
     "srHeading": "Riftn Live TV — विकेंद्रीकृत सोशल मीडिया, सेन्सरशिप प्रतिरोधक आणि भाषण स्वातंत्र्य",
@@ -5066,6 +5072,9 @@
     "shopAllowanceUsed": "{{allowance}} पैकी {{allowance}} वापरले. उच्च बॅज आणि आणखी एका स्लॉटसाठी अधिक Riftn टोकन स्टेक करा."
   },
   "stages": {
+    "lowerHand": "हात खाली करा",
+    "raiseHand": "हात वर करा",
+    "show": "दाखवा",
     "allStages": "सर्व ऑडिओ रूम",
     "title": "ऑडिओ रूम",
     "tabLive": "थेट",

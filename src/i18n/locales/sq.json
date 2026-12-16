@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Hiq {{name}} nga portofoli yt",
+    "oldestFirst": "Më të vjetrat në fillim",
+    "newestFirst": "Më të rejat në fillim"
+  },
   "ownKeys": {
     "working": "Në punë",
     "invalid": "Refuzuar, zëvendësoje",
@@ -2693,6 +2698,7 @@
     "searchResultCountPlural": "{{count}} rezultatet për \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "Shteti",
     "seoTitle": "TV Live: Kanalet e Gratuita nga Çdo Përballë Botës",
     "seoDescription": "Shikoni kanalet e TV-së të gratuita nga çdo pjesë e botës në Riftn. Shfaqje të ditës, sport, divertim dhe më shumë, transmetuar në browser, pa nevojë për abonim.",
     "srHeading": "Riftn Live TV — Media Sociale Dekentralizuar, Rezistente ndaj Cenzurës & Lirisë së Fjalës",
@@ -5061,6 +5067,9 @@
     "shopAllowanceUsed": "{{allowance}} nga {{allowance}} të përdorura. Stakoni më shumë tokena Riftn për një medalje më të lartë dhe një slot tjetër."
   },
   "stages": {
+    "lowerHand": "Ule dorën",
+    "raiseHand": "Ngrije dorën",
+    "show": "Shfaq",
     "allStages": "Të gjitha dhomat audio",
     "title": "Dhoma audio",
     "tabLive": "Drejtpërdrejt",

@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Bɔ {{name}} wuli la",
+    "oldestFirst": "Kɔrɔ bɛ fɔlɔ",
+    "newestFirst": "Kɔfɛ bɛ fɔlɔ"
+  },
   "dmVideo": {"edit": "Video caman", "hiddenTag": "A bɔra", "tapToEdit": "Fɛɛrɛ ka caman", "cover": "Cover", "trim": "Trim", "mirror": "Mirror", "rotate": "Rotate", "hide": "Hide", "timer": "Timer", "sheetTitleAny": "Fɛɛrɛ ka caman ka kɔfɛ ka ci", "close": "Close", "replace": "Yɛlɛma", "hiddenUntilTap": "Kà kɛ̀ bɛ̀ nɛ̀ kɔ̀", "pause": "Pause", "play": "Play video", "mute": "Mɛn", "unmute": "Mɛn bɔ", "scrub": "Fɔlɔ video la", "addMore": "Kɛ foto kɛ video", "coverAria": "Kɔ̀nɲi kɛ̀nɛ kɔ̀nɔ̀ kɛ̀nɛ", "coverHint": "Kɔ̀nɲi kɛ̀nɛ kɔ̀nɔ̀ kɛ̀nɛ", "coverOwn": "I ka ja", "coverAuto": "Auto", "uploadCover": "Sɔrɔ kɛlɛ fɔlɔ", "mirrored": "Mirrored", "original": "Original", "rotate90": "Rotate 90°", "showNormally": "Show normally", "showNormallyBody": "A yi kaŋ", "hideUntilTap": "Hide until tapped", "hideUntilTapBody": "Bɔ̀lɔ kɔ̀n bɛ̀ kɔ̀n kɔ̀n", "priceUnavailable": "ma ni kɔ̀", "timerOff": "Off", "timerOffBody": "E nɔ kɔ̀ŋ kɔ̀ŋ", "confirm": "Confirm", "lockedFor": "Yɛlɛma {{value1}} o ye koo ɲuman ye. fɛ", "editItem": "Edit item {{value1}}", "kept": "{{time}} mara", "destruct": {"60":"miniti kelen","3600":"lɔrɔ kelen","43200":"lɔrɔ tan ni fila","86400":"tile kelen","604800":"karan kelen","31536000":"san kelen","view":"yɛlɛma kelen"}, "destructShort": {"view":"yɛlɛma kelen"}, "destructSecs": "sekondi {{n}}", "destructShortSecs": "s{{n}}"},
   "postBg": {
     "names": {
@@ -2548,6 +2553,7 @@
     "searchResultCountPlural": "Jaabi {{count}} \"{{query}}\" kama"
   },
   "tv": {
+    "filterCountry": "Jamana",
     "seoTitle": "Lɪv TV: Frɪ Chɛnɛl Frɔm ɔn dɔn Wɔld",
     "seoDescription": "Wɔt frɪ lɪv TV chɛnɛl frɔm ɔn dɔn wɔld ɔn DɛHʊb. Nɪwz, spɔts, ɛntɛrtɛnmt ɛn mɔr, strɛmɪd ɪn dɪ brɔuzɪ, nɔ sʊbskrɪpʃn nɛdɪd.",
     "srHeading": "DɛHʊb Lɪv TV — Dɛsɛntrɑlɪzɪd Sɔshl Mɛdɪɑ, Sɛnsʊrʃ Rɛzɪstɑnt ɛn Frɛdʊm ɔv Spɛʃ",
@@ -4888,6 +4894,9 @@
     "statePlaceholder": "NY"
   },
   "stages": {
+    "lowerHand": "Sɛgɛsɛgɛ ni bolokɔrɔ",
+    "raiseHand": "Wuli ni bolo",
+    "show": "Yira",
     "allStages": "Kan bonw bɛɛ",
     "title": "Kan bonw",
     "tabLive": "A be to niin na",

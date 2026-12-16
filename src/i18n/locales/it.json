@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Togli {{name}} dal tuo portafoglio",
+    "oldestFirst": "Dal più vecchio al più recente",
+    "newestFirst": "Dal più recente al più vecchio"
+  },
   "ownKeys": {
     "working": "In elaborazione",
     "invalid": "Rifiutata, sostituiscila",
@@ -2728,6 +2733,7 @@
     "searchResultCountPlural": "{{count}} risultati per \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "Paese",
     "seoTitle": "TV in diretta: Canali gratuiti da tutto il mondo",
     "seoDescription": "Guarda canali TV in diretta gratuiti da tutto il mondo su Riftn. Notizie, sport, intrattenimento e altro, trasmessi nel browser, nessun abbonamento necessario.",
     "srHeading": "Riftn Live TV — Social media decentralizzato, resistente alla censura e libertà di parola",
@@ -5106,6 +5112,9 @@
     "shopAllowanceUsed": "{{allowance}} di {{allowance}} utilizzati. Metti in staking più token Riftn per un badge superiore e un altro slot."
   },
   "stages": {
+    "lowerHand": "Abbassa la mano",
+    "raiseHand": "Alza la mano",
+    "show": "Mostra",
     "allStages": "Tutte le stanze audio",
     "title": "Stanze audio",
     "tabLive": "In diretta",

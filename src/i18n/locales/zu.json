@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Susa u-{{name}} esikhwameni sakho semali",
+    "oldestFirst": "Okudala kakhulu kuqala",
+    "newestFirst": "Okusha kakhulu kuqala"
+  },
   "ownKeys": {
     "working": "Ukusebenza",
     "invalid": "Wenqatshiwe, wushintshe",
@@ -2695,6 +2700,7 @@
     "searchResultCountPlural": "{{count}} imiphumela ye-\"{{query}}\""
   },
   "tv": {
+    "filterCountry": "Izwe",
     "seoTitle": "I-TV Ebukhoma: Amashaneli Wamahhala Avela Emhlabeni Wonke",
     "seoDescription": "Buka iziteshi ze-TV ezibukhoma zamahhala emhlabeni wonke ku-Riftn. Izindaba, ezemidlalo, ezokuzijabulisa nokunye, kusakazwa kubhrawuza, akukho okubhaliselwe okudingekayo.",
     "srHeading": "I-Riftn Live TV — Izinkundla Zokuxhumana Ezihlukanisiwe, Umphikisi Wokulawulwa Nokukhululeka Kokukhuluma",
@@ -5093,6 +5099,9 @@
     "shopAllowanceUsed": "{{allowance}} kwezi-{{allowance}} kusetshenzisiwe. Beka amathuluzi engeziwe e-Riftn ukuze uthole ibheji eliphezulu nenye indawo."
   },
   "stages": {
+    "lowerHand": "Yehlisa isandla",
+    "raiseHand": "Phakamisa isandla",
+    "show": "Bonisa",
     "allStages": "Wonke amagumbi omsindo",
     "title": "Amagumbi omsindo",
     "tabLive": "Bukhoma",
