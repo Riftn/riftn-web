@@ -190,7 +190,7 @@ import { StitchAttribution } from './StitchAttribution';
 import { useBlockAuthor } from '@/hooks/use-block-author';
 import { useMuteAuthor } from '@/hooks/use-mute-author';
 import { useBlankPoster, BLANK_PROBE_WIDTH } from '@/hooks/use-blank-poster';
-import { useMediaAspect, getMeasuredMediaAspect, rememberVideoAspect, DEFAULT_ASPECT, THIN_MIN_RATIO } from '@/hooks/use-media-aspect';
+import { useMediaAspect, getMeasuredMediaAspect, rememberVideoAspect, isWideVideoPost, DEFAULT_ASPECT, THIN_MIN_RATIO } from '@/hooks/use-media-aspect';
 import { useFeedFrameAspect } from '@/hooks/use-feed-frame-aspect';
 import { FEED_VIDEO_MIN_ASPECT, useFeedVideoShape } from '@/lib/feed-video-shape';
 import { useWideVideoMode, WIDE_RAILS_MAX_ASPECT } from '@/lib/wide-video-mode';
@@ -797,6 +797,7 @@ function ExpandableDescription({ description: rawDescription, isImmersive, clamp
 interface VideoCardProps {
   video: VideoItem;
   onPostPlayback?: (playback: PostPlayback | null) => void;
+  optionsInDiscussion?: boolean;
   /** Dedicated post: navigation stays on the player and utilities below it. */
   postPage?: boolean;
   onBack?: () => void;
@@ -841,7 +842,7 @@ function WideRailsRow({ enabled, rails, panel, children }: { enabled: boolean; r
   );
 }
 
-const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, playAudioInline = false, aboveFold = false, deferMediaOnBoot = false, firstFeedPost = false, onOpenComments, onPostPlayback }: VideoCardProps) {
+const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, playAudioInline = false, aboveFold = false, deferMediaOnBoot = false, firstFeedPost = false, onOpenComments, onPostPlayback, optionsInDiscussion }: VideoCardProps) {
   const { previewHandoff, openAudienceProfile } = usePreviewAudienceProfile(
     video.id, video.title, video.creatorUsername ? `@${video.creatorUsername}` : video.channel, video.channelAvatar,
   );
@@ -1845,7 +1846,10 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
   // The row and its panel stay mounted while the player is full screen: the
   // panel keeps a half-written comment and the page keeps its height, so
   // leaving full screen lands on the same spot instead of a rebuilt card.
-  const wideRailsRow = wideSlot && wideVideoMode === 'rails' && mediaAspect < WIDE_RAILS_MAX_ASPECT;
+  // Feed rails measure spare space beside the frame. A post uses the
+  // original clip instead, even with a cropped cover or inline playback off.
+  const widePost = !!onPostPlayback && isWideVideoPost(video.id, video.storedAspect, intrinsicAspect);
+  const wideRailsRow = !widePost && wideSlot && wideVideoMode === 'rails' && mediaAspect < WIDE_RAILS_MAX_ASPECT;
   const wideRails = wideRailsRow && !isFullscreen;
   const wideCentered = wideAmbient || wideRails;
   const wideMaxHeight = desktopFeedHug ? DESKTOP_FEED_MAX_HEIGHT : IMMERSIVE_MAX_MEDIA_HEIGHT;
@@ -1946,15 +1950,12 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
     if (!ownsVideoElement) videoPlaybackManager.stop(instanceId);
   }, [ownsVideoElement, instanceId]);
 
-  // Use the displayed dimensions, including rotation and a late metadata
-  // correction. Never promote a portrait clip on the default 16:9 guess.
-  const widePost = resolvedVideoAspect != null && measuredAspect >= WIDE_RAILS_MAX_ASPECT;
   const canSeekPost = ownsVideoElement && !isContentGated && !!playableVideoUrl && duration > 0 && Number.isFinite(duration);
   useLayoutEffect(() => {
     if (!onPostPlayback || video.isAudio || video.isLivePost) return;
-    onPostPlayback({ id: video.id, wide: widePost, player: canSeekPost ? videoRef.current : null });
+    onPostPlayback({ id: video.id, wide: widePost, openOptions: openPostOptions, player: canSeekPost ? videoRef.current : null });
     return () => onPostPlayback(null);
-  }, [onPostPlayback, video.id, video.isAudio, video.isLivePost, widePost, canSeekPost, playableVideoUrl]);
+  }, [onPostPlayback, video.id, video.isAudio, video.isLivePost, widePost, openPostOptions, canSeekPost, playableVideoUrl]);
 
   // A chapter or timestamp link (/app/post/123?t=95) opens the post at that
   // moment. Read once: scrubbing afterwards must not snap back to it.
@@ -2687,7 +2688,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
                 aria-label={isOwnPost ? t('postOptions.boostPost') : _copy("copy.c1f1c8819e33", { defaultValue: "Boosted" })}
               />
             )}
-            <PostHeaderOptionsButton onClick={() => { if (!walletAddress) { openLoginModal(); return; } setShowOptionsDrawer(true); }} data-head-options />
+            {!optionsInDiscussion && <PostHeaderOptionsButton onClick={openPostOptions} data-head-options />}
           </div>,
           postHeadSlot,
         )}

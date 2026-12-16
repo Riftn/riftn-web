@@ -31,6 +31,13 @@ const videoAspects = createMediaAspectCache(
   () => localStorage.getItem('video-aspects-v1'), value => localStorage.setItem('video-aspects-v1', value),
 );
 
+/** A cropped cover is not the shape of the player. Reserve the side panel
+ * on a cold open, then use the actual clip dimensions across navigations. */
+export function isWideVideoPost(key: string, stored?: number | null, intrinsic?: number | null) {
+  const aspect = intrinsic ?? videoAspects.get(key) ?? stored;
+  return aspect == null || aspect > 1;
+}
+
 export function rememberVideoAspect(key: string, ratio: number): void {
   if (!Number.isFinite(ratio) || ratio <= 0) return;
   videoAspects.set(key, ratio);
