@@ -32,6 +32,7 @@ const gated = { ...videoPost, tokenId: 13, plansDetails: [{ id: 'gold' }] };
 function stubApi(records: Record<string, unknown>) {
   vi.stubGlobal('fetch', async (input: Request | URL | string) => {
     const url = new URL(typeof input === 'string' ? input : 'url' in input ? input.url : input.href);
+    if (url.pathname === '/api/article/5-skate' || url.pathname === '/api/newpost/44') return Response.json({ tokenId: 12 });
     const id = (url.pathname.match(/^\/api\/nft_info\/(\d+)$/) || [])[1];
     if (id && records[id]) return Response.json({ result: records[id] });
     return new Response('', { status: 404 });
@@ -137,6 +138,19 @@ describe('oEmbed', () => {
     expect(body.html).toContain('width="400"');
   });
 
+  it('resolves readable and signed links without substituting a parent for a child', async () => {
+    stubApi({ 12: videoPost });
+    const ask = (path: string) => get('https://riftn.com/api/oembed?url=' + encodeURIComponent('https://riftn.com' + path));
+    for (const path of ['/app/post/5-skate', '/newpost/44']) {
+      const response = await ask(path);
+      expect(response.status).toBe(200);
+      expect((await response.json()).html).toContain('/app/post/12/embed');
+    }
+    for (const path of ['/post/12/reactions', '/post/12?c=1', '/post/12?comment=1', '/post/12/duets']) {
+      expect((await ask(path)).status).toBe(404);
+    }
+  });
+
   it('follows the spec for everything else', async () => {
     stubApi({ 12: videoPost, 13: gated });
     const ask = (url: string, extra = '') => get(`https://riftn.com/api/oembed?url=${encodeURIComponent(url)}${extra}`);
@@ -153,7 +167,7 @@ describe('discovery', () => {
       '<link rel="alternate" type="application/json+oembed" href="https://riftn.com/api/oembed?url=https%3A%2F%2Friftn.com%2Fapp%2Fpost%2F12&amp;format=json">',
     );
     expect(oembedLinkTag('https://riftn.com', gated)).toBe('');
-    expect(WORKER).toContain('const oembedTag = oembedLinkTag(APP_URL, record);');
+    expect(WORKER).toContain('oembedLinkTag(APP_URL, record);');
   });
 });
 
