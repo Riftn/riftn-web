@@ -81,3 +81,21 @@ describe('web update detection', () => {
     expect(fetchVersion).toHaveBeenCalledOnce();
   });
 });
+
+describe('update toast note', () => {
+  it('drops deploy tooling notes so the toast shows its translated line', async () => {
+    fetchVersion.mockImplementationOnce(async () => ({
+      ok: true,
+      json: async () => ({ id: 'new-build', note: 'Check Riftn web revision 10eb41cc847b81c7320571ba61ffbba577250757', url: '' }),
+    }));
+    const notify = vi.fn();
+    stop = watcher.startVersionWatch(notify);
+    await flush();
+    expect(notify).toHaveBeenCalledWith({ id: 'new-build', note: '', url: '' });
+  });
+
+  it('keeps a normal release title', () => {
+    expect(watcher.isReaderNote('Save videos from the server copy with a downloads tray (#5727)')).toBe(true);
+    expect(watcher.isReaderNote('Check Riftn web revision 10eb41cc')).toBe(false);
+  });
+});

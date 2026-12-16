@@ -88,6 +88,9 @@ function blogManifestPlugin() {
 
 const RIFTN_REPO = 'https://git.riftn.com/Riftn/riftn-web';
 
+/** Subject of the commit deploy tooling wraps a revision in; group 1 is the real sha. */
+const DEPLOY_WRAPPER_SUBJECT = /^Check Riftn [\w-]+ revision ([0-9a-f]{7,40})\b/i;
+
 /** `git ...` as a plain string, or '' if git isn't there / this isn't a checkout. */
 function git(args: string[]): string {
   try {
@@ -121,8 +124,22 @@ function resolveBuildVersion() {
     process.env.WORKERS_CI_COMMIT_SHA ||
     process.env.CF_PAGES_COMMIT_SHA ||
     git(['rev-parse', 'HEAD']);
-  const subject = git(['log', '-1', '--format=%s']);
-  const body = git(['log', '-1', '--format=%b']);
+  let subject = git(['log', '-1', '--format=%s']);
+  let body = git(['log', '-1', '--format=%b']);
+
+  // Deploys can build from a wrapper commit ("Check Riftn web revision <sha>")
+  // or from a checkout whose HEAD is not the commit being shipped. The toast
+  // must describe the shipped commit, so read that commit's message instead.
+  const wrapped = subject.match(DEPLOY_WRAPPER_SUBJECT);
+  const head = git(['rev-parse', 'HEAD']);
+  const target = (wrapped && wrapped[1]) || (sha && head && !head.startsWith(sha) ? sha : '');
+  if (target) {
+    const targetSubject = git(['log', '-1', '--format=%s', target]);
+    if (targetSubject) {
+      subject = targetSubject;
+      body = git(['log', '-1', '--format=%b', target]);
+    }
+  }
 
   const merge = subject.match(/^Merge pull request #(\d+)/);
   const squash = subject.match(/\(#(\d+)\)\s*$/);
@@ -137,7 +154,12 @@ function resolveBuildVersion() {
   // titles before. Those are internal, not for
   // an end user's toast, so a match blanks the note rather than surfacing it;
   // NewVersionToast already falls back to its generic copy when note is ''.
-  const clean = !/lovable/i.test(headline);
+  // Same for deploy wrapper subjects and anything carrying a raw commit hash:
+  // readers get the translated generic line instead of internal ids.
+  const clean =
+    !/lovable/i.test(headline) &&
+    !DEPLOY_WRAPPER_SUBJECT.test(headline) &&
+    !/\b[0-9a-f]{12,40}\b/i.test(headline);
 
   return {
     id: sha.slice(0, 8),
