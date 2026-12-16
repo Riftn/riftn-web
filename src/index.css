@@ -591,6 +591,14 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* vaul paints a ::after 200% tall below every bottom sheet (cover for an
+   upward overshoot). In a sheet that scrolls itself that box is scrollable
+   overflow: a wheel or swipe on the sheet's fixed parts (top bar, tool bar)
+   scrolled the whole sheet two heights down into empty space. */
+[data-vaul-drawer]:is(.overflow-y-auto, .overflow-auto, .overflow-y-scroll)::after {
+  display: none;
+}
+
 /* Prevent vaul drawer from shifting page */
 [vaul-drawer-wrapper] {
   transform: none !important;
