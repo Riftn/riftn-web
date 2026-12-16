@@ -1,6 +1,7 @@
 import { isBackgroundPaused, subscribeBackgroundPaused } from '@/lib/background-gate';
-import { snowCount, winterSky } from '@/lib/winterSky';
-import { useEffect, useRef } from 'react';
+import { snowCount } from '@/lib/winterSky';
+import preview from '@/assets/winter/preview.json';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -63,7 +64,34 @@ type SantaGame = {
   debris: Array<{ kind: 'sack' | 'gift'; x: number; y: number; vx: number; vy: number; rot: number; vr: number; o: number; size: number }>;
 };
 
-const SKY = `url("data:image/svg+xml,${encodeURIComponent(winterSky())}")`;
+// Share the small picker image until the matching full-size composition arrives.
+// Keep both large images out of the initial app and out of other themes.
+function WinterSky() {
+  const [uri, setUri] = useState(preview.uri);
+  useEffect(() => {
+    const wide = window.matchMedia('(min-aspect-ratio: 1/1)');
+    let active = true;
+    const load = async () => {
+      const landscape = wide.matches;
+      try {
+        const art = landscape
+          ? await import('@/assets/winter/landscape.json')
+          : await import('@/assets/winter/portrait.json');
+        if (active && wide.matches === landscape) setUri(art.default.uri);
+      } catch {
+        // The preview stays usable offline or across a release.
+      }
+    };
+    void load();
+    wide.addEventListener('change', load);
+    return () => {
+      active = false;
+      wide.removeEventListener('change', load);
+    };
+  }, []);
+  return <div data-winter-sky aria-hidden="true" style={{ backgroundImage: `url("${uri}")` }} />;
+}
+
 const BUCKET = 6;
 const MAX_PILE = 26;
 
@@ -1428,7 +1456,7 @@ function WinterScene({ pathname }: { pathname: string }) {
 
   return (
     <>
-      <div data-winter-sky aria-hidden="true" style={{ backgroundImage: SKY }} />
+      <WinterSky />
       <canvas ref={canvasRef} data-winter-snow aria-hidden="true" className="fixed inset-0 pointer-events-none" />
     </>
   );

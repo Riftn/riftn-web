@@ -10,7 +10,7 @@ import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { NftArt } from '@/components/app/nft-market/NftCard';
 import { supabase } from '@/integrations/supabase/client';
 import { withWalletHeader } from '@/lib/supabase-wallet-client';
-import { resolveArticleSlug } from '@/lib/api/dehub/content';
+import { resolvePostTarget as postIdFrom } from '@/lib/resolve-post-target';
 import { createEarnNft, MAX_EARN_COPIES, type EarnAction, type EarnNft } from '@/lib/api/dehub/earn';
 import { renderTextArt, TEXT_ART_STYLE } from '@/lib/nft/text-art';
 import { EarnNftRow, earnHowLine } from './EarnNft';
@@ -21,17 +21,6 @@ const RESALE_CHOICES = [0, 250, 500, 1000];
 const pctLabel = (bps: number) => `${(bps / 100).toFixed(bps % 100 ? 1 : 0)}%`;
 
 interface Target { id: string; name: string; image: string | null }
-
-/** "riftn.com/app/post/123", "/app/post/some-article-slug" or just "123". */
-async function postIdFrom(input: string): Promise<string | null> {
-  const s = input.trim();
-  if (/^\d+$/.test(s)) return s;
-  const m = s.match(/\/(?:app\/)?posts?\/([^/?#]+)/);
-  if (!m) return null;
-  if (/^\d+$/.test(m[1])) return m[1];
-  const res = await resolveArticleSlug(decodeURIComponent(m[1]));
-  return res ? String(res.tokenId) : null;
-}
 
 /**
  * Make an earned NFT: picture (or words), name, how people earn it (join one of
