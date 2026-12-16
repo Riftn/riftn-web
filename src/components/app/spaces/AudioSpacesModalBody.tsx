@@ -29,7 +29,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Hand, Gem, ChevronLeft, Loader2, Minimize2, PictureInPicture2, Clock, FileText, ScreenShare, ScreenShareOff, Crown } from "lucide-react";
 import MicOff from "@/components/ui/cut-icons/mic-off";
 import Users from "@/components/ui/cut-icons/communities";
-import Volume2 from "@/components/ui/cut-icons/volume";
 import Link from "@/components/ui/cut-icons/link";
 import UserPlus from "@/components/ui/cut-icons/add-account";
 import Trash2 from "@/components/ui/cut-icons/delete";
@@ -51,7 +50,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
-import { useStage, useStageVolumeLevel } from '@/contexts/StageContext';
+import { useStage } from '@/contexts/StageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import stagesMicIcon from '@/assets/icons/stages-mic-icon.webp';
 import { StageSoundboard } from './StageSoundboard';
@@ -67,6 +66,7 @@ import { StageRateButton } from '@/components/app/stages/StageRateButton';
 import { LiveWaveform } from '@/components/app/audio/LiveWaveform';
 import { StageReactions, type AvatarReactions } from './StageReactions';
 import { StageChat } from './StageChat';
+import { StageSynthLoops, stageSynthInks } from './StageSynthLoops';
 import { StageCaptionsButton, StageCaptionsOverlay } from './StageCaptions';
 import { dubVoiceConsentGiven, setDubVoiceConsent } from '@/lib/stage-dub-voice';
 import { StageVoiceSetup } from './StageVoiceSetup';
@@ -134,8 +134,6 @@ export function AudioSpacesModalBody() {
     startScreenShare,
     stopScreenShare,
   } = useStage();
-  // Subscribed separately so only this modal re-renders on Agora volume ticks
-  const volumeLevel = useStageVolumeLevel();
 
   const [view, setView] = useState<View>(initialModalView);
   const [title, setTitle] = useSurfaceDraft("components/app/spaces/AudioSpacesModalBody.tsx:title", '');
@@ -156,6 +154,8 @@ export function AudioSpacesModalBody() {
   const [dubVoice, setDubVoice] = useState(() => dubVoiceConsentGiven());
   const [tipSpaceId, setTipSpaceId] = useState<string | null>(null);
   const [avatarReactions, setAvatarReactions] = useState<AvatarReactions>({});
+  // The room's people list folds behind the face-pile chip so the chat gets the screen.
+  const [showPeople, setShowPeople] = useState(false);
   // The recording player is app-wide now (lib/stage-playback), so this modal
   // reads its state rather than owning it.
   const {
@@ -336,6 +336,17 @@ export function AudioSpacesModalBody() {
 
   const speakers = participants.filter(p => p.role === 'host' || p.role === 'speaker');
   const listeners = participants.filter(p => p.role === 'listener');
+  // The hero seat: the host while they are on stage, else the first speaker.
+  const featuredSpeaker = speakers.find(p => p.role === 'host') ?? speakers[0];
+  const otherSpeakers = speakers.filter(p => p !== featuredSpeaker);
+  const wideRoom = typeof window !== 'undefined' && window.innerWidth >= 1024;
+  const heroAvatar = wideRoom ? 150 : 108;
+  const heroCanvasW = Math.round(heroAvatar * 2.5);
+  const heroCanvasH = Math.round(heroAvatar * 2.4);
+  const stageInk = stageSynthInks(typeof document !== 'undefined' ? document.documentElement.dataset.theme : null)[0];
+  const stageHostAvatar = currentSpace?.host_wallet_address
+    ? buildAvatarUrl(currentSpace.host_wallet_address, currentSpace.host_avatar ?? undefined)
+    : undefined;
 
   // Everyone who set a reminder and hasn't walked in yet, shown in the crowd
   // behind the real listeners so a room that just opened isn't visibly empty.
@@ -829,87 +840,118 @@ export function AudioSpacesModalBody() {
 
           {/* ── Live View ───────────────────────────────────────────────── */}
           {(view === 'live' || currentSpace) && currentSpace && (
-            <div className="space-y-4 pb-4 relative">
+            <div className="relative pb-4 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-8">
 
-              {/* Host's cover graphic, behind the room.
-                  Deliberately faint and heavily scrimmed: this is a listening
-                  surface with avatars, a waveform and controls stacked over it,
-                  and a graphic bright enough to admire is a graphic that makes
-                  the speaker names hard to read. Bleeds past the content box so
-                  it reads as the room's backdrop rather than a panel inside it.
-                  Only rendered when the host actually set one. */}
-              {currentSpace.cover_image_url && (
-                <div
-                  data-media-scrim
-                  aria-hidden
-                  className="absolute -inset-x-4 -top-4 bottom-0 -z-10 overflow-hidden pointer-events-none rounded-2xl"
-                >
+              {/* The room's backdrop: the host's cover, or their picture when
+                  there is none, blurred far back and heavily scrimmed so the
+                  names and chat on top stay easy to read. */}
+              <div
+                data-media-scrim
+                aria-hidden
+                className="absolute -inset-x-4 -top-4 bottom-0 -z-10 overflow-hidden pointer-events-none rounded-2xl"
+              >
+                {(currentSpace.cover_image_url || stageHostAvatar) && (
                   <img
-                    src={currentSpace.cover_image_url}
+                    src={currentSpace.cover_image_url || stageHostAvatar}
                     alt=""
-                    className="w-full h-full object-cover opacity-25"
+                    className={cn('w-full h-full object-cover', currentSpace.cover_image_url ? 'opacity-25' : 'opacity-30 blur-3xl scale-125')}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/80 to-black" />
-                </div>
-              )}
-
-              {/* Stage Info - top left */}
-              <div className="pb-2">
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
-                  </span>
-                  <span className="text-xs font-medium text-white">{t('stages.liveBadge')}</span>
-                  <h2 className="text-lg font-semibold text-white">{currentSpace.title}</h2>
-                </div>
-                {currentSpace.description && (
-                  <p className="text-sm text-white/60 ml-4">{currentSpace.description}</p>
                 )}
+                <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/70 to-black" />
               </div>
+
+              <div className="space-y-4 min-w-0">
+                {/* Hero: whoever holds the stage, wrapped in lines that move with the voice. */}
+                <div className="relative flex flex-col items-center pt-8 text-center">
+                  <button
+                    type="button"
+                    onClick={() => setShowPeople(v => !v)}
+                    aria-expanded={showPeople}
+                    title={_copy("copy.bdf7c3345a42", { defaultValue: "Listeners ({{value1}})", value1: listeners.length })}
+                    className="absolute left-0 top-0 flex items-center gap-2 h-10 pl-1.5 pr-3 rounded-full bg-black/35 border border-white/10 backdrop-blur-xl text-white hover:bg-black/50 transition-colors"
+                  >
+                    <span className="flex">
+                      {listeners.slice(0, 3).map((l, i) => (
+                        <StageAvatar
+                          key={l.id}
+                          address={l.wallet_address}
+                          avatar={l.avatar}
+                          name={l.username}
+                          size={26}
+                          className={cn('w-[26px] h-[26px] rounded-[20%] border-2 border-black bg-white/10 text-[10px]', i > 0 && '-ml-2')}
+                        />
+                      ))}
+                      {listeners.length === 0 && <Users className="w-4 h-4 mx-1 text-white/70" />}
+                    </span>
+                    <span className="text-[13px] font-bold tabular-nums">{listeners.length}</span>
+                  </button>
+
+                  {featuredSpeaker && (
+                    <div
+                      className="relative flex items-center justify-center"
+                      style={{ width: heroCanvasW, height: heroCanvasH }}
+                    >
+                      <StageSynthLoops
+                        avatarSize={heroAvatar}
+                        width={heroCanvasW}
+                        height={heroCanvasH}
+                        className="absolute inset-0 pointer-events-none"
+                      />
+                      <StageAvatar
+                        address={featuredSpeaker.wallet_address}
+                        avatar={featuredSpeaker.avatar}
+                        name={featuredSpeaker.username}
+                        size={heroAvatar}
+                        className={cn(
+                          'relative rounded-[20%] bg-white/10 text-3xl shadow-[0_10px_40px_rgba(0,0,0,0.6)]',
+                          wideRoom ? 'w-[150px] h-[150px]' : 'w-[108px] h-[108px]',
+                        )}
+                      />
+                      {featuredSpeaker.is_muted && (
+                        <div className="absolute bottom-[22%] right-[30%] w-7 h-7 rounded-full bg-black/70 border border-white/15 flex items-center justify-center">
+                          <MicOff className="w-3.5 h-3.5 text-white/80" />
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  <h2 className="mt-1 px-12 text-[22px] lg:text-[28px] font-extrabold leading-tight text-white">{currentSpace.title}</h2>
+                  <div className="mt-1.5 flex items-center justify-center gap-2 text-[13px]">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-wider" style={{ color: stageInk }}>
+                      <span className="w-1.5 h-1.5 rounded-full" style={{ background: stageInk, boxShadow: `0 0 8px ${stageInk}` }} />
+                      {t('stages.liveBadge')}
+                    </span>
+                    {featuredSpeaker && (
+                      <span className="text-white/55 truncate max-w-[60vw]">@{featuredSpeaker.username || t('stages.anonymous')}</span>
+                    )}
+                  </div>
+                  {currentSpace.description && (
+                    <p className="mt-2 max-w-md text-sm text-white/55">{currentSpace.description}</p>
+                  )}
+
+                  {/* Everyone else with a mic, small, under the host. */}
+                  {otherSpeakers.length > 0 && (
+                    <div className="mt-4 flex flex-wrap justify-center gap-3">
+                      {otherSpeakers.map((speaker) => (
+                        <ParticipantAvatar
+                          key={speaker.id}
+                          participant={speaker}
+                          isHost={speaker.role === 'host'}
+                          canRemove={myRole === 'host' && speaker.role === 'speaker'}
+                          onRemove={() => removeSpeaker(speaker.wallet_address)}
+                          reactionEmoji={avatarReactions[speaker.wallet_address]}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
 
               {myRole === 'host' && walletAddress && (
                 <StageEntryControls refreshSpaces={refreshSpaces} key={currentSpace.id} spaceId={currentSpace.id} wallet={walletAddress} />
               )}
 
-              {/* Shared screen — only rendered while someone is actually
-                  sharing, and it takes the room's headline slot when it is. */}
+              {/* Shared screen — only rendered while someone is actually sharing. */}
               <StageScreenShare sharerName={currentSpace.host_username} />
-
-              {/* Live Waveform Visualizer. Shrinks out of the way behind a
-                  shared screen: the room still wants the "is anyone talking"
-                  cue, but not two competing blocks at full height. */}
-              <div
-                className={cn(
-                  'w-full rounded-xl bg-white/5 border border-white/10 overflow-hidden p-2',
-                  screenShare ? 'h-12' : 'h-24 sm:h-32',
-                )}
-              >
-                <LiveWaveform
-                  active={true}
-                  barCount={screenShare ? 40 : 80}
-                  volumeLevel={volumeLevel}
-                />
-              </div>
-
-              {/* Speakers Section */}
-              <div className="space-y-2">
-                <h3 className="text-sm font-medium text-white/60 flex items-center gap-2">
-                  <Volume2 className="w-4 h-4" />{_copy("copy.54d28b5e7550", { defaultValue: "Speakers ({{value1}})", value1: speakers.length })}
-                </h3>
-                <div className="flex flex-wrap gap-3">
-                  {speakers.map((speaker) => (
-                    <ParticipantAvatar
-                      key={speaker.id}
-                      participant={speaker}
-                      isHost={speaker.role === 'host'}
-                      canRemove={myRole === 'host' && speaker.role === 'speaker'}
-                      onRemove={() => removeSpeaker(speaker.wallet_address)}
-                      reactionEmoji={avatarReactions[speaker.wallet_address]}
-                    />
-                  ))}
-                </div>
-              </div>
 
               {/* Hand Requests (Host only) */}
               {myRole === 'host' && handRequests.length > 0 && (
@@ -929,11 +971,9 @@ export function AudioSpacesModalBody() {
                 </div>
               )}
 
-              {/* Listeners Section — real listeners first, then the
-                  pre-audience: people who set a reminder on this stage and
-                  haven't arrived yet. They are dimmed and carry a bell so the
-                  room is never claiming they can hear it, and they are counted
-                  separately from the live headcount for the same reason. */}
+              {/* The whole room, folded behind the face-pile chip. */}
+              {showPeople && (
+                <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3">
               {(listeners.length > 0 || waitingTotal > 0) && (
                 <div className="space-y-2">
                   <h3 className="text-sm font-medium text-white/60 flex items-center gap-2">
@@ -983,6 +1023,9 @@ export function AudioSpacesModalBody() {
                 </div>
               )}
 
+                </div>
+              )}
+
               {/* Voice Effect Selector (speakers only) */}
               {(myRole === 'host' || myRole === 'speaker') && (
                 <VoiceEffectSelector activeEffect={voiceEffect} onSelect={setVoiceEffect} />
@@ -1016,15 +1059,14 @@ export function AudioSpacesModalBody() {
                 onAvatarReaction={setAvatarReactions}
               />
 
-              {/* The audience's own channel. Last in the room on purpose: it
-                  is the one block that grows, and everything above it — who is
-                  speaking, who is listening, the controls a host reaches for —
-                  should keep its place as the conversation runs on.
+              </div>
 
-                  A reaction is a wave; this is where a listener can actually
-                  say something without asking for the mic, and it is what the
-                  stage leaves behind once the audio has ended. */}
-              <StageChat space={currentSpace} listClassName="h-64" />
+              {/* The audience's own channel. On desktop it is its own column,
+                  full height; on a phone it takes the rest of the room under
+                  the host, so the conversation is what you see, not a grid. */}
+              <div className="mt-4 lg:mt-0 lg:sticky lg:top-0 lg:self-start min-w-0">
+                <StageChat space={currentSpace} listClassName="h-[44dvh] lg:h-[calc(90dvh-230px)]" />
+              </div>
             </div>
           )}
         </div>
@@ -1037,7 +1079,7 @@ export function AudioSpacesModalBody() {
 
         {/* Anchored Controls Bar — outside ScrollArea */}
         {currentSpace && (
-          <div className="shrink-0 p-3 bg-black/60 backdrop-blur-[24px] border-t border-white/10">
+          <div className="shrink-0 p-3 bg-black/40 backdrop-blur-[24px]">
             {/* Wraps rather than overflowing: a host on a narrow phone can have
                 mute, screen share, subtitles, minimise and leave all at once. */}
             <div className="flex flex-wrap items-center justify-center gap-3 max-w-md mx-auto">
@@ -1047,7 +1089,7 @@ export function AudioSpacesModalBody() {
                   onClick={toggleMute}
                   size="lg"
                   className={cn(
-                    "rounded-xl w-12 h-12",
+                    "rounded-full w-12 h-12",
                     isMuted
                       ? "bg-red-500/80 hover:bg-red-500 text-white"
                       : "bg-white/10 backdrop-blur-md border border-white/10 hover:bg-white/20 text-white",
@@ -1067,7 +1109,7 @@ export function AudioSpacesModalBody() {
                   title={hasRaisedHand ? t('stages.lowerHand') : t('stages.raiseHand')}
                   data-hand-raised={hasRaisedHand || undefined}
                   className={cn(
-                    "rounded-xl w-12 h-12",
+                    "rounded-full w-12 h-12",
                     // Solid key while the hand is up, so it reads as on at a glance.
                     hasRaisedHand
                       ? "bg-none bg-white hover:bg-white text-[#111114] border border-white shadow-none"
@@ -1085,7 +1127,7 @@ export function AudioSpacesModalBody() {
                 <Button
                   onClick={() => setTipSpaceId(currentSpace.id)}
                   size="lg"
-                  className="rounded-xl w-12 h-12 bg-white/10 backdrop-blur-md border border-white/10 hover:bg-white/20 text-white"
+                  className="rounded-full w-12 h-12 bg-white/10 backdrop-blur-md border border-white/10 hover:bg-white/20 text-white"
                   title={t('tip.toCreator', { name: currentSpace.host_username || t('stages.anonymous') })}
                   aria-label={t('tip.toCreator', { name: currentSpace.host_username || t('stages.anonymous') })}
                 >
@@ -1100,7 +1142,7 @@ export function AudioSpacesModalBody() {
                   onClick={() => (isScreenSharing ? void stopScreenShare() : void startScreenShare())}
                   size="lg"
                   className={cn(
-                    'rounded-xl w-12 h-12',
+                    'rounded-full w-12 h-12',
                     isScreenSharing
                       ? 'bg-white/20 hover:bg-white/30 text-white ring-2 ring-white/30'
                       : 'bg-white/10 backdrop-blur-md border border-white/10 hover:bg-white/20 text-white',
@@ -1124,7 +1166,7 @@ export function AudioSpacesModalBody() {
                 onClick={handleMinimize}
                 size="lg"
                 variant="outline"
-                className="rounded-xl border-white/10 bg-white/5 hover:bg-white/15 text-white/70 hover:text-white w-12 h-12"
+                className="rounded-full border-white/10 bg-white/5 hover:bg-white/15 text-white/70 hover:text-white w-12 h-12"
                 title={t('stages.minimize')}
               >
                 <Minimize2 className="w-4 h-4" />
@@ -1134,9 +1176,10 @@ export function AudioSpacesModalBody() {
               <Button
                 onClick={handleEndOrLeave}
                 size="lg"
-                className="rounded-xl bg-red-500/80 hover:bg-red-500 w-12 h-12 text-white"
+                className="rounded-full h-12 px-5 gap-2 bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-[#ff8a8a] font-bold shadow-none"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
+                {myRole === 'host' ? t('stages.endStage') : t('stages.leaveStage')}
               </Button>
             </div>
           </div>
