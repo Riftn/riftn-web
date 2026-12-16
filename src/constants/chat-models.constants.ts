@@ -27,6 +27,12 @@ export const CHAT_MODEL_OPTIONS: ChatModelOption[] = [
     emoji: '⚡'
   },
   {
+    id: 'gemini-4-neon',
+    name: 'Gemini 4 Neon',
+    get description() { return _translateCopy("copy.5386ea5db81c", { defaultValue: "Balanced" }); },
+    emoji: '🌟'
+  },
+  {
     id: 'gemini-4-carbon',
     name: 'Gemini 4 Carbon',
     get description() { return _translateCopy("copy.6157bb4bd99f", { defaultValue: "Best reasoning $$" }); },

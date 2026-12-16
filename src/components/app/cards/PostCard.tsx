@@ -22,6 +22,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Globe, UserCheck, BarChart2, Star } from "lucide-react";
 import Link2 from "@/components/ui/cut-icons/link";
 import Flag from "@/components/ui/cut-icons/report";
+import Help from "@/components/ui/cut-icons/help";
 import Ban from "@/components/ui/cut-icons/blocked";
 import Eye from "@/components/ui/cut-icons/visibility";
 import EyeOff from "@/components/ui/cut-icons/hidden";
@@ -89,7 +90,7 @@ import { useCreatePoll } from '@/hooks/use-polls';
 import { PollCard } from './PollCard';
 import { LazyQuizCard } from '@/components/app/quiz/LazyQuizCard';
 import { PostUtilityMenuItems } from './PostUtilityMenuItems';
-import { usePostMenuContext } from '@/lib/post-menu';
+import { openWhySeeing, usePostMenuContext, type PostMenuTarget } from '@/lib/post-menu';
 import { useBlockAuthor } from '@/hooks/use-block-author';
 import { useMuteAuthor } from '@/hooks/use-mute-author';
 import { useTapGestures } from '@/hooks/use-tap-gestures';
@@ -453,7 +454,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
   }, [post.id, post.newPostId, post.content, _copy]);
 
   // Right-click anywhere on the card: every action for the post at the pointer.
-  const onPostContextMenu = usePostMenuContext(() => ({
+  const buildMenuTarget = (): PostMenuTarget => ({
     id: post.id,
     newPostId: post.status === 'signed' ? post.newPostId ?? null : null,
     articleSlug: post.articleSlug,
@@ -468,6 +469,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
     myReaction: post.myReaction,
     isReposted: post.isReposted,
     noTip: !!post.author.paymentsDisabled,
+    why: { boosted, createdAt: post.createdAt, likes: post.stats?.likes, comments: post.stats?.comments, views: post.views, categories: post.categories },
     actions: {
       comments: () => {
         if (onOpenComments) { onOpenComments(); return; }
@@ -487,7 +489,8 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
       edit: isOwnPost ? () => setShowEditModal(true) : undefined,
       delete: isOwnPost ? () => setShowDeleteModal(true) : undefined,
     },
-  }));
+  });
+  const onPostContextMenu = usePostMenuContext(buildMenuTarget);
 
   return (
     <div
@@ -581,6 +584,14 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
                 linkText={dehubLinks.length === 0 ? post.content : undefined}
                 onClose={() => setShowOptionsDrawer(false)}
               />
+              {!isOwnPost && (
+                <button
+                  onClick={() => { setShowOptionsDrawer(false); const target = buildMenuTarget(); setTimeout(() => openWhySeeing(target, effectiveFollowingAuthor), 300); }}
+                  className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
+                >
+                  <Help className="w-5 h-5" /> {t('whySeeing.menu')}
+                </button>
+              )}
               <button
                 onClick={() => setShowReportModal(true)}
                 className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
