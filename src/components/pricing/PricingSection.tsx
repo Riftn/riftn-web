@@ -4,6 +4,7 @@ import Check from "@/components/ui/cut-icons/check";
 
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
+import { useAppTheme } from '@/contexts/ThemeContext';
 import { PremiumCheckoutModal } from '@/components/premium/PremiumCheckoutModal';
 import { toast } from 'sonner';
 import { usePlanFromLink } from '@/hooks/usePlanFromLink';
@@ -13,6 +14,8 @@ type Billing = 'monthly' | 'annual';
 
 const metallicBg =
   'linear-gradient(135deg, rgba(255,255,255,0.92) 0%, rgba(228,228,231,0.85) 22%, rgba(161,161,170,0.75) 50%, rgba(212,212,216,0.85) 78%, rgba(255,255,255,0.92) 100%)';
+
+const INK_KEY_STYLE: React.CSSProperties = { background: '#111114', color: '#ffffff' };
 
 const metallicStyle: React.CSSProperties = {
   backgroundImage: metallicBg,
@@ -261,22 +264,26 @@ function BillingToggle({
   label: string;
 }) {
   const { t } = useTranslation();
+  const { theme, themeChoice } = useAppTheme();
+  // The pale metallic key vanishes on paper; light themes use the solid ink key.
+  const light = theme === 'light' || themeChoice === 'system-light';
   const active = billing === value;
   return (
     <button
       type="button"
       aria-pressed={active}
       onClick={() => setBilling(value)}
+      data-keep-white={active && light ? '' : undefined}
       className={cn(
         'inline-flex min-h-[34px] items-center justify-center rounded-[10px] px-2 py-1.5 text-sm font-semibold transition sm:px-5',
-        active ? 'text-black' : 'text-white/70 hover:text-white'
+        active ? (light ? '' : 'text-black') : 'text-white/70 hover:text-white'
       )}
-      style={active ? metallicStyle : undefined}
+      style={active ? (light ? INK_KEY_STYLE : metallicStyle) : undefined}
     >
       <Check aria-hidden="true" className={cn('me-1 size-3 shrink-0', !active && 'invisible')} />
       {label}
       {value === 'annual' && (
-        <span className={cn('ml-2 text-[10px] font-bold', active ? 'text-black/70' : 'text-white/50')}>
+        <span className={cn('ml-2 text-[10px] font-bold', active ? (light ? 'opacity-75' : 'text-black/70') : 'text-white/50')}>
           {/* Annual discounts range 18–30% across the tiers (each card wears
               its own), so the toggle can only honestly claim the ceiling. */}
           {t('pricing.upToDiscount', { pct: 30 })}

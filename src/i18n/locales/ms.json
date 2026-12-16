@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Sejarah tidak mencukupi untuk membandingkan julat ini", "total": "Jumlah", "previous": "Tempoh sebelumnya", "change": "{{abs}} ({{pct}}%) berbanding tempoh sebelumnya", "compare": "Bandingkan dengan tempoh sebelumnya"},
   "buildActivity": {"loadingSource": "Sedang dimuatkan…", "sourceError": "Tidak dapat memuatkan sumber. Cuba lagi", "parentFolder": "Folder induk", "docsOnly": "Dokumentasi sahaja", "people": "Orang", "repositories": "Repositori", "copyLink": "Salin pautan Git Riftn", "linkCopied": "Pautan disalin", "share": "Kongsi", "backToBuild": "← Build"},
   "upload": {"editVideo": "Sunting video"},
   "collected": {

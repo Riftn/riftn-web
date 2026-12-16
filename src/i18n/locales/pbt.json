@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "د دې مودې د پرتلې لپاره کافي تاریخچه نشته", "total": "ټول", "previous": "تېره موده", "change": "{{abs}} ({{pct}}%) د تېرې مودې په پرتله", "compare": "د تېرې مودې سره پرتله کړئ"},
   "buildActivity": {"loadingSource": "بارېږي…", "sourceError": "سرچینه نه شي بارېدای. بیا هڅه وکړئ", "parentFolder": "مورنۍ پوښۍ", "docsOnly": "یوازې اسناد", "people": "خلک", "repositories": "زېرمتونونه", "copyLink": "د Riftn د Git لینک کاپي کړئ", "linkCopied": "لینک کاپي شو", "share": "شریکول", "backToBuild": "← جوړول"},
   "upload": {"editVideo": "ویډیو سمه کړئ"},
   "collected": {

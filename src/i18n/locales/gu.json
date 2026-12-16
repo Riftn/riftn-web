@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "આ શ્રેણીની સરખામણી માટે પૂરતો ઇતિહાસ નથી", "total": "કુલ", "previous": "અગાઉનો સમયગાળો", "change": "અગાઉના સમયગાળાની સરખામણીએ {{abs}} ({{pct}}%)", "compare": "અગાઉના સમયગાળા સાથે સરખાવો"},
   "buildActivity": {"loadingSource": "લોડ થઈ રહ્યું છે…", "sourceError": "સ્રોત લોડ કરવામાં અસમર્થ. ફરી પ્રયાસ કરો", "parentFolder": "પેરેન્ટ ફોલ્ડર", "docsOnly": "માત્ર દસ્તાવેજીકરણ", "people": "લોકો", "repositories": "રિપોઝિટરીઝ", "copyLink": "Riftn Git લિંક કૉપી કરો", "linkCopied": "લિંક કૉપી થઈ", "share": "શેર કરો", "backToBuild": "← બિલ્ડ"},
   "upload": {"editVideo": "વીડિયો સંપાદિત કરો"},
   "collected": {

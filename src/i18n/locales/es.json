@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "No hay suficiente historial para comparar este rango", "total": "Total", "previous": "Período anterior", "change": "{{abs}} ({{pct}}%) frente al período anterior", "compare": "Comparar con el período anterior"},
   "upload": {"editVideo": "Editar vídeo"},
   "moderationPage": {
     "title": "Moderación descentralizada",

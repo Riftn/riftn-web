@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Riwayat belum cukup untuk membandingkan rentang ini", "total": "Total", "previous": "Periode sebelumnya", "change": "{{abs}} ({{pct}}%) dibanding periode sebelumnya", "compare": "Bandingkan dengan periode sebelumnya"},
   "buildActivity": {"loadingSource": "Memuat…", "sourceError": "Tidak dapat memuat sumber. Coba lagi", "parentFolder": "Folder induk", "docsOnly": "Hanya dokumentasi", "people": "Orang", "repositories": "Repositori", "copyLink": "Salin tautan Riftn Build", "linkCopied": "Tautan disalin", "share": "Bagikan", "backToBuild": "← Build"},
   "upload": {"editVideo": "Edit video"},
   "collected": {

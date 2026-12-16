@@ -240,6 +240,16 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
   const roomId = rooms[0]?.id || null;
   const [newMessage, setNewMessage] = useDraft(roomId ? `room:${roomId}` : null);
 
+  // A saved draft of only spaces hides the placeholder and looks like an empty,
+  // unlabeled box. Start such a room empty so "Type a message..." shows.
+  const whitespaceDraft = !!newMessage && !newMessage.trim();
+  const draftChecked = useRef<string | null>(null);
+  useEffect(() => {
+    if (!roomId || draftChecked.current === roomId) return;
+    draftChecked.current = roomId;
+    if (whitespaceDraft) setNewMessage('');
+  }, [roomId, whitespaceDraft, setNewMessage]);
+
   // Auto-resize writes a fixed inline height while the user types. Clearing
   // the controlled value after send does not clear that style, so a composer
   // that reached several lines otherwise stays tall with an empty value.

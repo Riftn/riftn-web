@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Nicht genug Verlauf, um diesen Zeitraum zu vergleichen", "total": "Gesamt", "previous": "Vorheriger Zeitraum", "change": "{{abs}} ({{pct}}%) gegenüber dem vorherigen Zeitraum", "compare": "Mit vorherigem Zeitraum vergleichen"},
   "buildActivity": {"loadingSource": "Wird geladen …", "sourceError": "Quelle konnte nicht geladen werden. Erneut versuchen", "parentFolder": "Übergeordneter Ordner", "docsOnly": "Nur Dokumentation", "people": "Personen", "repositories": "Repositories", "copyLink": "Riftn-Git-Link kopieren", "linkCopied": "Link kopiert", "share": "Teilen", "backToBuild": "← Build"},
   "upload": {"editVideo": "Video bearbeiten"},
   "collected": {

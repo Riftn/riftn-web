@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Nie genoeg geskiedenis om hierdie tydperk te vergelyk nie", "total": "Totaal", "previous": "Vorige tydperk", "change": "{{abs}} ({{pct}}%) teenoor vorige tydperk", "compare": "Vergelyk met vorige tydperk"},
   "buildActivity": {"loadingSource": "Laai tans…", "sourceError": "Kan nie bron laai nie. Probeer weer", "parentFolder": "Ouerlêergids", "docsOnly": "Slegs dokumentasie", "people": "Mense", "repositories": "Bewaarplekke", "copyLink": "Kopieer Riftn-Git-skakel", "linkCopied": "Skakel gekopieer", "share": "Deel", "backToBuild": "← Bou"},
   "upload": {"editVideo": "Wysig video"},
   "collected": {

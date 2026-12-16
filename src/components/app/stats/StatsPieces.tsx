@@ -5,14 +5,16 @@
  */
 
 import { Link } from 'react-router-dom';
+import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 
-export function StatTile({ label, value, hint }: { label: string; value: string; hint?: string }) {
+export function StatTile({ label, value, hint, change }: { label: string; value: string; hint?: string; change?: ReactNode }) {
   return (
     <div data-page-bento className="rounded-2xl bg-zinc-900 border border-zinc-800 px-4 py-3">
       <div className="text-[11px] uppercase tracking-wide text-zinc-500">{label}</div>
       <div className="text-xl sm:text-2xl font-bold text-white mt-0.5 tabular-nums">{value}</div>
       {hint && <div className="text-[11px] text-zinc-500 mt-0.5">{hint}</div>}
+      {change ? <div className="mt-0.5">{change}</div> : null}
     </div>
   );
 }

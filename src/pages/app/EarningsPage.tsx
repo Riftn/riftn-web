@@ -24,6 +24,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { formatCount } from '@/lib/format-count';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { ChartChange, CompareToggle, DateRangeInputs, TrendChart } from '@/components/app/charts/TrendChart';
 import {
   EARNING_SOURCES,
   downloadEarningsCsv,
@@ -118,22 +119,6 @@ const money = (n: number, locale: string) => {
   }
 };
 
-function Change({ now, before }: { now: number; before: number | null | undefined }) {
-  const { t } = useTranslation();
-  if (before == null) return null;
-  if (before <= 0) {
-    return now > 0 ? <span className="text-[12px] font-semibold text-zinc-400">{t('earnings.newThisPeriod', 'New this period')}</span> : null;
-  }
-  const pct = Math.round(((now - before) / before) * 100);
-  if (pct === 0) return <span className="text-[12px] font-semibold text-zinc-400">{t('earnings.same', 'Same as before')}</span>;
-  const up = pct > 0;
-  return (
-    <span className={cn('text-[12px] font-semibold', up ? 'text-emerald-400' : 'text-red-400')}>
-      {up ? '▲' : '▼'} {t('earnings.vsBefore', { defaultValue: '{{pct}}% vs previous period', pct: Math.abs(pct) > 999 ? '999+' : Math.abs(pct) })}
-    </span>
-  );
-}
-
 function Tile({ label, value, sub, className }: { label: string; value: React.ReactNode; sub?: React.ReactNode; className?: string }) {
   return (
     <div className={cn('min-w-0 rounded-lg bg-white/5 p-3', className)} data-rtl-end="">
@@ -144,45 +129,38 @@ function Tile({ label, value, sub, className }: { label: string; value: React.Re
   );
 }
 
-function Chart({ data, locale }: { data: EarningsSummary; locale: string }) {
+function bucketLabel(key: string, month: boolean, locale: string, long = false): string {
+  try {
+    if (month) return new Date(`${key}-15T12:00:00Z`).toLocaleDateString(locale, { month: 'short', year: long ? 'numeric' : undefined, timeZone: 'UTC' });
+    return new Date(`${key}T12:00:00Z`).toLocaleDateString(locale, long
+      ? { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }
+      : { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  } catch {
+    return key;
+  }
+}
+
+/** Net per day or month as bars; the period before, when asked for, as a dashed line. */
+function Chart({ data, previous, locale }: { data: EarningsSummary; previous: EarningsSummary | null; locale: string }) {
   const { t } = useTranslation();
-  const max = Math.max(0, ...data.buckets.map((b) => b.net));
+  const max = Math.max(0, ...data.buckets.map((b) => b.net), ...(previous?.buckets.map((b) => b.net) ?? []));
   if (max <= 0) {
     return <p className="py-6 text-center text-[13px] text-zinc-400">{t('earnings.chartEmpty', 'Nothing earned in this range yet.')}</p>;
   }
-  const label = (key: string) => {
-    try {
-      if (data.granularity === 'month') return new Date(`${key}-15T12:00:00Z`).toLocaleDateString(locale, { month: 'short', timeZone: 'UTC' });
-      return new Date(`${key}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' });
-    } catch {
-      return key;
-    }
-  };
-  const many = data.buckets.length > 14;
+  const month = data.granularity === 'month';
+  // Lined up bucket by bucket; the two ranges are the same length.
+  const prev = previous && previous.granularity === data.granularity ? previous.buckets.slice(-data.buckets.length) : null;
   return (
-    <div>
-      <div className="flex h-[140px] items-end gap-[3px]" role="list">
-        {data.buckets.map((b) => {
-          const pct = b.net > 0 ? Math.max(3, (b.net / max) * 100) : 1.5;
-          return (
-            <div
-              key={b.key}
-              role="listitem"
-              title={`${label(b.key)}: ${money(b.net, locale)}`}
-              aria-label={`${label(b.key)}: ${money(b.net, locale)}`}
-              className="flex h-full min-w-0 flex-1 items-end justify-center"
-            >
-              <div className={cn('w-full max-w-[28px] rounded-[4px]', b.net > 0 ? 'bg-white' : 'bg-[rgba(128,128,140,0.45)]')} style={{ height: `${pct}%` }} />
-            </div>
-          );
-        })}
-      </div>
-      <div className="mt-1.5 flex justify-between text-[11.5px] text-zinc-400">
-        <span>{label(data.buckets[0].key)}</span>
-        {many ? null : <span>{label(data.buckets[Math.floor(data.buckets.length / 2)].key)}</span>}
-        <span>{label(data.buckets[data.buckets.length - 1].key)}</span>
-      </div>
-    </div>
+    <TrendChart
+      kind="bars"
+      height={140}
+      label={month ? t('earnings.byMonth', 'Net per month') : t('earnings.byDay', 'Net per day')}
+      format={(n) => money(n, locale)}
+      parts={[t('earnings.net')]}
+      points={data.buckets.map((b) => ({ tick: bucketLabel(b.key, month, locale), title: bucketLabel(b.key, month, locale, true), values: [b.net] }))}
+      previous={prev ? prev.map((b) => b.net) : null}
+      previousTitles={prev ? prev.map((b) => bucketLabel(b.key, month, locale, true)) : undefined}
+    />
   );
 }
 
@@ -226,7 +204,14 @@ function SourceMix({ data, onPick }: { data: EarningsSummary; onPick: (s: Earnin
   );
 }
 
-function Overview({ data, onSource }: { data: EarningsSummary; onSource: (s: EarningSource) => void }) {
+function Overview({ data, previous, compare, onCompare, onSource }: {
+  data: EarningsSummary;
+  /** The period before, fetched only while comparing. */
+  previous: EarningsSummary | null;
+  compare: boolean;
+  onCompare: (on: boolean) => void;
+  onSource: (s: EarningSource) => void;
+}) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language || 'en';
   const perDay = data.range.days > 0 ? data.totals.net / data.range.days : 0;
@@ -236,7 +221,7 @@ function Overview({ data, onSource }: { data: EarningsSummary; onSource: (s: Ear
         <p className="text-[12px] font-semibold text-zinc-400">{t('earnings.netEarned', 'Net earned')}</p>
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <TokenAmount amount={money(data.totals.net, locale)} coinClassName="h-6 w-6" className="text-[30px] font-bold leading-9 tabular-nums text-white" />
-          <Change now={data.totals.net} before={data.previous?.net} />
+          <ChartChange now={data.totals.net} before={data.previous?.net} format={(n) => money(n, locale)} />
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           <Tile label={t('earnings.gross', 'Gross')} value={money(data.totals.gross, locale)} sub={t('earnings.payments', { defaultValue: '{{n}} payments', n: formatCount(data.totals.count) })} />
@@ -257,8 +242,11 @@ function Overview({ data, onSource }: { data: EarningsSummary; onSource: (s: Ear
           />
         </div>
       </PageSection>
-      <PageSection title={data.granularity === 'month' ? t('earnings.byMonth', 'Net per month') : t('earnings.byDay', 'Net per day')}>
-        <Chart data={data} locale={locale} />
+      <PageSection
+        title={data.granularity === 'month' ? t('earnings.byMonth', 'Net per month') : t('earnings.byDay', 'Net per day')}
+        action={data.previousRange ? <CompareToggle on={compare} onChange={onCompare} /> : undefined}
+      >
+        <Chart data={data} previous={compare ? previous : null} locale={locale} />
       </PageSection>
       <PageSection title={t('earnings.whereFrom', 'Where it came from')}>
         <SourceMix data={data} onPick={onSource} />
@@ -451,6 +439,7 @@ export default function EarningsPage() {
   const [custom, setCustom] = useState({ from: daysAgo(29), to: localDay(new Date()) });
   const [source, setSource] = useState<EarningSource | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [compare, setCompare] = useState(false);
   const range = useMemo(() => presetRange(preset, custom), [preset, custom]);
 
   const { data, isLoading, isError, refetch } = useQuery({
@@ -459,6 +448,15 @@ export default function EarningsPage() {
     enabled: signedIn,
     staleTime: 60_000,
     placeholderData: keepPreviousData,
+  });
+  // The same-length range just before, for the dashed line. Same endpoint,
+  // only while comparing.
+  const previousRange = data?.previousRange ?? null;
+  const previous = useQuery({
+    queryKey: ['earnings', walletAddress?.toLowerCase() ?? null, previousRange, tz],
+    queryFn: () => getEarnings(previousRange!, tz),
+    enabled: signedIn && compare && !!previousRange,
+    staleTime: 60_000,
   });
 
   const openSource = (s: EarningSource) => {
@@ -519,11 +517,7 @@ export default function EarningsPage() {
                     <PageTabs size="sm" value={preset} onChange={setPreset} tabs={PRESETS.map((p) => ({ id: p, label: presetLabel(t, p) }))} />
                   </div>
                   {preset === 'custom' ? (
-                    <div className="flex flex-wrap items-center gap-2 text-[13px] text-zinc-400">
-                      <input type="date" value={custom.from} max={custom.to} onChange={(e) => setCustom((c) => ({ ...c, from: e.target.value }))} aria-label={t('earnings.from', 'From')} className="h-10 rounded-[10px] border border-white/10 bg-white/5 px-3 text-[16px] text-white sm:text-[14px]" />
-                      <span>–</span>
-                      <input type="date" value={custom.to} min={custom.from} max={localDay(new Date())} onChange={(e) => setCustom((c) => ({ ...c, to: e.target.value }))} aria-label={t('earnings.to', 'To')} className="h-10 rounded-[10px] border border-white/10 bg-white/5 px-3 text-[16px] text-white sm:text-[14px]" />
-                    </div>
+                    <DateRangeInputs value={custom} onChange={setCustom} max={localDay(new Date())} />
                   ) : null}
                   <div className="flex items-center justify-between gap-3">
                     <p className="min-w-0 truncate text-[12px] text-zinc-400">
@@ -547,7 +541,7 @@ export default function EarningsPage() {
                     />
                   </PageSection>
                 ) : tab === 'overview' ? (
-                  <Overview data={data} onSource={openSource} />
+                  <Overview data={data} previous={previous.data ?? null} compare={compare} onCompare={setCompare} onSource={openSource} />
                 ) : tab === 'sources' ? (
                   <Sources data={data} onSource={openSource} />
                 ) : tab === 'posts' ? (

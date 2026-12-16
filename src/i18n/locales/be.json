@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Недастаткова гісторыі, каб параўнаць гэты перыяд", "total": "Усяго", "previous": "Папярэдні перыяд", "change": "{{abs}} ({{pct}}%) у параўнанні з папярэднім перыядам", "compare": "Параўнаць з папярэднім перыядам"},
   "buildActivity": {"loadingSource": "Загрузка…", "sourceError": "Не ўдалося загрузіць крыніцу. Паўтарыць спробу", "parentFolder": "Бацькоўская папка", "docsOnly": "Толькі дакументацыя", "people": "Людзі", "repositories": "Рэпазіторыі", "copyLink": "Скапіраваць Git-спасылку Riftn", "linkCopied": "Спасылка скапіравана", "share": "Падзяліцца", "backToBuild": "← Зборка"},
   "upload": {"editVideo": "Рэдагаваць відэа"},
   "collected": {

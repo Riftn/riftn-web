@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Taariikh ku filan ma jirto si loo isbarbardhigo muddadan", "total": "Wadarta", "previous": "Muddadii hore", "change": "{{abs}} ({{pct}}%) marka loo eego muddadii hore", "compare": "Isbarbardhig muddadii hore"},
   "buildActivity": {"loadingSource": "Waa la soo rarayaa…", "sourceError": "Lama soo rari karo isha. Isku day mar kale", "parentFolder": "Galka waalidka", "docsOnly": "Keliya dukumentiyada", "people": "Dadka", "repositories": "Kaydadka", "copyLink": "Nuqul ka samee xiriirka Riftn Git", "linkCopied": "Xiriirka waa la nuqulay", "share": "La wadaag", "backToBuild": "← Dhisme"},
   "upload": {"editVideo": "Wax ka beddel muuqaalka"},
   "collected": {

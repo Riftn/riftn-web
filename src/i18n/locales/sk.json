@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Nedostatok histórie na porovnanie tohto rozsahu", "total": "Spolu", "previous": "Predchádzajúce obdobie", "change": "{{abs}} ({{pct}}%) oproti predchádzajúcemu obdobiu", "compare": "Porovnať s predchádzajúcim obdobím"},
   "buildActivity": {"loadingSource": "Načítava sa…", "sourceError": "Zdroj sa nepodarilo načítať. Skúste znova", "parentFolder": "Nadradený priečinok", "docsOnly": "Iba dokumentácia", "people": "Ľudia", "repositories": "Repozitáre", "copyLink": "Kopírovať odkaz na Riftn Git", "linkCopied": "Odkaz skopírovaný", "share": "Zdieľať", "backToBuild": "← Build"},
   "upload": {"editVideo": "Upraviť video"},
   "collected": {

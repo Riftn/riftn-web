@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Hakuna historia ya kutosha kulinganisha kipindi hiki", "total": "Jumla", "previous": "Kipindi kilichopita", "change": "{{abs}} ({{pct}}%) dhidi ya kipindi kilichopita", "compare": "Linganisha na kipindi kilichopita"},
   "buildActivity": {"loadingSource": "Inapakia…", "sourceError": "Imeshindikana kupakia chanzo. Jaribu tena", "parentFolder": "Folda kuu", "docsOnly": "Nyaraka pekee", "people": "Watu", "repositories": "Hifadhi", "copyLink": "Nakili kiungo cha Riftn", "linkCopied": "Kiungo kimenakiliwa", "share": "Shiriki", "backToBuild": "← Build"},
   "upload": {"editVideo": "Hariri video"},
   "collected": {

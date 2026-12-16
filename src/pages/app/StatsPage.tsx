@@ -54,11 +54,16 @@ import { USER_STATS_ENDPOINT, useUserStats } from '@/hooks/use-user-stats';
 import { GrowthOverview } from '@/components/app/stats/GrowthOverview';
 import { useAgentStats } from '@/hooks/use-agent-stats';
 import { cn } from '@/lib/utils';
+import { ChartChange, CompareToggle, DateRangeInputs, TrendChart } from '@/components/app/charts/TrendChart';
+import { lastIndexes, previousSlice, shiftDay, windowIndexes, type DayWindow } from '@/lib/chart-compare';
 import '@/styles/chat-tabs.css';
 import { PageBody, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
 
 import { formatCount as formatShortCount } from '@/lib/format-count';
-type Range = '24h' | '3d' | '7d' | '30d' | '1y' | 'all';
+type Range = '24h' | '3d' | '7d' | '30d' | '1y' | 'all' | 'custom';
+
+/** Sections whose numbers are kept per day and so can follow any custom range. */
+const CUSTOM_SECTIONS = ['traffic', 'infrastructure', 'community', 'activity'];
 
 /**
  * The six ranges, and the resolution each one can actually be drawn at.
@@ -67,7 +72,7 @@ type Range = '24h' | '3d' | '7d' | '30d' | '1y' | 'all';
  * and 3d are the only hourly views that can exist — everything longer is daily.
  * `days: null` means all time: every day Cloudflare still retains.
  */
-const RANGES: { key: Range; label: string; hourly: boolean; hours?: number; days?: number | null }[] = [
+const RANGES: { key: Exclude<Range, 'custom'>; label: string; hourly: boolean; hours?: number; days?: number | null }[] = [
   { key: '24h', get label() { return _translateCopy("copy.f0514e8df841", { defaultValue: "24 hours" }); }, hourly: true, hours: 24 },
   { key: '3d', get label() { return _translateCopy("copy.360719440e92", { defaultValue: "3 days" }); }, hourly: true, hours: 72 },
   { key: '7d', get label() { return _translateCopy("copy.7f920bb639c9", { defaultValue: "7 days" }); }, hourly: false, days: 7 },
@@ -152,6 +157,19 @@ function formatHourLabel(iso: string): string {
   return `${String(new Date(iso).getUTCHours()).padStart(2, '0')}:00`;
 }
 
+/** Full day for the chart's hover label, in UTC like everything else here. */
+function formatFullDay(iso: string, locale?: string): string {
+  try {
+    return new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  } catch {
+    return iso.slice(0, 10);
+  }
+}
+
+function formatFullHour(iso: string, locale?: string): string {
+  return `${formatFullDay(iso, locale)} ${formatHourLabel(iso)} UTC`;
+}
+
 /** Regional-indicator flag for an ISO-3166 alpha-2 code. */
 function countryFlag(code: string): string {
   if (!/^[A-Z]{2}$/.test(code)) return '🏳️';
@@ -182,38 +200,6 @@ function countryName(code: string): string {
 // ---------------------------------------------------------------------------
 // Pieces
 // ---------------------------------------------------------------------------
-
-function ChartTooltip({
-  active,
-  payload,
-  label,
-}: {
-  active?: boolean;
-  payload?: { value: number | null; dataKey: string }[];
-  label?: string;
-}) {
-  const { t } = useTranslation();
-  const entries = (payload ?? []).filter((entry) => entry.value != null);
-  if (!active || !entries.length) return null;
-  return (
-    // Liquid glass like every hover label (glass-surfaces.css), which also
-    // sets the ink per theme: the old keep-dark card got light-theme ink
-    // text on its dark fill, so the numbers vanished in light themes.
-    <div data-glass-tooltip className="rounded-xl px-3 py-2">
-      <div className="text-[11px] opacity-80 mb-1">{label}</div>
-      {entries.map((entry) => (
-        <div key={entry.dataKey} className="text-xs tabular-nums">
-          {formatCount(entry.value)}{' '}
-          <span className="opacity-80">
-            {entry.dataKey === 'pageViews'
-              ? t('stats.chart.pageViews', 'page views')
-              : t('stats.chart.visitors', 'visitors')}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 /**
  * The newest bucket on every chart is still filling up — today so far, or this
@@ -409,7 +395,7 @@ function ProvenancePanel({ stats }: { stats: SiteStats }) {
  * instead of borrowing the tab's label.
  */
 function communityWindowDays(range: Range): number | null {
-  if (range === 'all') return null;
+  if (range === 'all' || range === 'custom') return null;
   if (range === '1y') return 365;
   if (range === '30d') return 30;
   if (range === '7d') return 7;
@@ -481,7 +467,7 @@ const ACTIVE_LAYERS = [
   { key: 'daily', color: '#3ecf8e', fill: 0.3, labelKey: 'stats.community.today', fallback: 'Today', legendKey: 'stats.community.layerDaily', legendFallback: 'Daily' },
 ] as const;
 
-function CommunitySection({ range, section }: { range: Range; section: string }) {
+function CommunitySection({ range, custom, section }: { range: Range; custom: DayWindow; section: string }) {
   // Overview is the missions board alone; every block here has its own tab.
   const show = (id: string) => section === id;
   const { t } = useTranslation();
@@ -493,7 +479,9 @@ function CommunitySection({ range, section }: { range: Range; section: string })
   const view = useMemo(() => {
     if (!stats) return null;
     const all = stats.history.days;
-    const days = windowDays == null ? all : all.slice(-windowDays);
+    const days = range === 'custom'
+      ? all.filter((d) => d.date >= custom.from && d.date <= custom.to)
+      : windowDays == null ? all : all.slice(-windowDays);
     const span = days.length;
 
     return {
@@ -526,7 +514,7 @@ function CommunitySection({ range, section }: { range: Range; section: string })
         DAY_MS,
       ),
     };
-  }, [stats, windowDays]);
+  }, [stats, windowDays, range, custom]);
 
   if (!stats || !view) return null;
 
@@ -538,7 +526,9 @@ function CommunitySection({ range, section }: { range: Range; section: string })
   const weekLabel = 'Last 7 days';
   const monthLabel = 'Last 30 days';
   const windowHint =
-    windowDays == null
+    range === 'custom'
+      ? t('postStats.rangeTitleCustom', { from: formatDayLabel(custom.from), to: formatDayLabel(custom.to) })
+      : windowDays == null
       ? t('stats.community.allTime', 'All time')
       : t('stats.countries.window', 'last {{days}} days', { days: view.span });
 
@@ -860,8 +850,10 @@ function readSection() {
 
 export default function StatsPage() {
 
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [range, setRange] = useState<Range>('all');
+  const [custom, setCustom] = useState<DayWindow>(() => ({ from: shiftDay(new Date().toISOString().slice(0, 10), -29), to: new Date().toISOString().slice(0, 10) }));
+  const [compare, setCompare] = useState(false);
 
   const [section, setSection] = useState(readSection);
   const navTopRef = useRef<HTMLDivElement>(null);
@@ -880,6 +872,10 @@ export default function StatsPage() {
   const edge = ['traffic', 'infrastructure', 'methodology'].includes(section);
   const people = ['community', 'activity', 'developers'].includes(section);
   const show = (id: string) => section === id;
+  // Custom is offered only where the numbers are kept per day; elsewhere
+  // (Finance's ledger reads fixed windows) it reads as the last 30 days.
+  const customOk = CUSTOM_SECTIONS.includes(section);
+  const shownRange: Range = range === 'custom' && !customOk ? '30d' : range;
 
   /**
    * Everything on the page below the header derives from the selected range,
@@ -888,25 +884,39 @@ export default function StatsPage() {
    */
   const view = useMemo(() => {
     if (!stats) return null;
-    const cfg = RANGES.find((r) => r.key === range) ?? RANGES[0];
+    const cfg = shownRange === 'custom' ? null : RANGES.find((r) => r.key === shownRange) ?? RANGES[0];
     const sum = <T,>(rows: T[], pick: (row: T) => number) => rows.reduce((a, r) => a + pick(r), 0);
+    const avg = (list: number[]) => (list.length ? sum(list, (v) => v) / list.length : 0);
+    const locale = i18n.language;
 
-    if (cfg.hourly) {
-      const buckets = stats.hourly.slice(-(cfg.hours ?? 24));
+    if (cfg?.hourly) {
+      const [start, end] = lastIndexes(stats.hourly.length, cfg.hours ?? 24);
+      const buckets = stats.hourly.slice(start, end);
       const peak = buckets.length
         ? buckets.reduce((best, h) => (h.visitors > best.visitors ? h : best))
         : null;
+      // Hourly history only reaches back 72 hours, so 3 days has nothing before it.
+      const prevVisitors = previousSlice(stats.hourly.map((h) => h.visitors), start, end);
+      const prevPageViews = previousSlice(stats.hourly.map((h) => h.pageViews), start, end);
+      const prevHours = prevVisitors ? stats.hourly.slice(start - (end - start), start) : [];
       // Breakdown rows are daily, so an hourly range takes the days it spans.
       const breakdownRows = stats.breakdown.slice(-Math.max(1, Math.ceil((cfg.hours ?? 24) / 24)));
+      const chart = smoothLiveTail(
+        visitorSeries(buckets, (h) => formatHourLabel(h.hour)),
+        ['visitors'],
+        Date.parse(buckets[buckets.length - 1]?.hour ?? ''),
+        HOUR_MS,
+      );
       return {
         hourly: true,
         buckets: buckets.length,
-        chart: smoothLiveTail(
-          visitorSeries(buckets, (h) => formatHourLabel(h.hour)),
-          ['visitors'],
-          Date.parse(buckets[buckets.length - 1]?.hour ?? ''),
-          HOUR_MS,
-        ),
+        chart,
+        titles: buckets.map((h) => formatFullHour(h.hour, locale)),
+        prevVisitors,
+        prevTitles: prevHours.map((h) => formatFullHour(h.hour, locale)),
+        avgVisitors: avg(chart.map((r) => r.visitors)),
+        prevAvgVisitors: prevVisitors ? avg(prevVisitors) : null,
+        prevPageViews: prevPageViews ? sum(prevPageViews, (v) => v) : null,
         pageViews: sum(buckets, (h) => h.pageViews),
         requests: sum(buckets, (h) => h.requests),
         bytes: null as number | null,
@@ -917,18 +927,35 @@ export default function StatsPage() {
       };
     }
 
-    const days = cfg.days == null ? stats.daily : stats.daily.slice(-cfg.days);
+    const dates = stats.daily.map((d) => d.date);
+    const [start, end] = cfg
+      ? lastIndexes(stats.daily.length, cfg.days ?? null)
+      : windowIndexes(dates, custom) ?? ([stats.daily.length, stats.daily.length] as [number, number]);
+    const days = stats.daily.slice(start, end);
     const peak = days.length ? days.reduce((best, d) => (d.visitors > best.visitors ? d : best)) : null;
-    const breakdownRows = cfg.days == null ? stats.breakdown : stats.breakdown.slice(-cfg.days);
+    const breakdownRows = cfg
+      ? cfg.days == null ? stats.breakdown : stats.breakdown.slice(-cfg.days)
+      : stats.breakdown.filter((r) => r.date >= custom.from && r.date <= custom.to);
+    const allTime = cfg != null && cfg.days == null;
+    const prevVisitors = allTime ? null : previousSlice(stats.daily.map((d) => d.visitors), start, end);
+    const prevPageViews = allTime ? null : previousSlice(stats.daily.map((d) => d.pageViews), start, end);
+    const prevDays = prevVisitors ? stats.daily.slice(start - (end - start), start) : [];
+    const chart = smoothLiveTail(
+      visitorSeries(days, (d) => formatDayLabel(d.date)),
+      ['visitors'],
+      dayStart(days[days.length - 1]?.date),
+      DAY_MS,
+    );
     return {
       hourly: false,
       buckets: days.length,
-      chart: smoothLiveTail(
-        visitorSeries(days, (d) => formatDayLabel(d.date)),
-        ['visitors'],
-        dayStart(days[days.length - 1]?.date),
-        DAY_MS,
-      ),
+      chart,
+      titles: days.map((d) => formatFullDay(d.date, locale)),
+      prevVisitors,
+      prevTitles: prevDays.map((d) => formatFullDay(d.date, locale)),
+      avgVisitors: avg(chart.map((r) => r.visitors)),
+      prevAvgVisitors: prevVisitors ? avg(prevVisitors) : null,
+      prevPageViews: prevPageViews ? sum(prevPageViews, (v) => v) : null,
       pageViews: sum(days, (d) => d.pageViews),
       requests: sum(days, (d) => d.requests),
       bytes: sum(days, (d) => d.bytes) as number | null,
@@ -937,7 +964,7 @@ export default function StatsPage() {
       peakWhen: peak ? formatDayLabel(peak.date) : null,
       breakdown: aggregateBreakdown(breakdownRows),
     };
-  }, [stats, range]);
+  }, [stats, shownRange, custom, i18n.language]);
 
   const maxCountry = view?.breakdown.countries[0]?.requests ?? 0;
   const maxBrowser = view?.breakdown.browsers[0]?.pageViews ?? 0;
@@ -970,12 +997,15 @@ export default function StatsPage() {
         subtitle="Public Platform & Ecosystem Analytics"
         tabs={(
           <PageTabs
-            value={range}
+            value={shownRange}
             onChange={setRange}
             variant="underline"
             pillUnderline
             followSelection
-            tabs={RANGES.map((r) => ({ id: r.key, label: t(`stats.range.${r.key}`, r.label) }))}
+            tabs={[
+              ...RANGES.map((r) => ({ id: r.key as Range, label: t(`stats.range.${r.key}`, r.label) })),
+              ...(customOk ? [{ id: 'custom' as Range, label: t('earnings.custom') }] : []),
+            ]}
           />
         )}
       />
@@ -1008,6 +1038,14 @@ export default function StatsPage() {
               }}>{title}</a>
           ))}
         </nav>
+        {shownRange === 'custom' ? (
+          <DateRangeInputs
+            value={custom}
+            onChange={setCustom}
+            min={stats?.daily[0]?.date}
+            max={stats?.daily[stats.daily.length - 1]?.date ?? new Date().toISOString().slice(0, 10)}
+          />
+        ) : null}
         {(people || overview) && !community.data && (
           community.isLoading ? <Skeleton className="h-64" /> :
             <button type="button" data-kit-button="quiet" onClick={() => community.refetch()}>{t('statsGrowth.retry')}</button>
@@ -1087,6 +1125,7 @@ export default function StatsPage() {
               <StatTile
                 label={t('stats.tile.pageViews', 'Page views')}
                 value={formatCompact(view.pageViews)}
+                change={<ChartChange now={view.pageViews} before={view.prevPageViews} format={formatCompact} className="text-[11px]" />}
                 hint={
                   view.hourly
                     ? t('stats.tile.overHours', 'over {{count}}h', { count: view.buckets })
@@ -1108,17 +1147,24 @@ export default function StatsPage() {
                 from the wrapper's text-white — which light and minimal remap to
                 ink, so the chart follows the theme with no per-theme branch. */}
             <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 p-4">
-              <div className="flex items-baseline justify-between mb-3">
-                <span className="text-sm font-semibold text-white">
-                  {view.hourly
-                    ? t('stats.chart.hourly', 'Visitors per hour')
-                    : t('stats.chart.daily', 'Visitors per day')}
-                </span>
-                <span className="text-[11px] text-zinc-500">
-                  {view.hourly
-                    ? t('stats.chart.hourlyHint', '{{count}} hourly buckets, UTC', { count: view.buckets })
-                    : t('stats.chart.dailyHint', 'unique visitors per day')}
-                </span>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                <div className="min-w-0">
+                  <span className="block text-sm font-semibold text-white">
+                    {view.hourly
+                      ? t('stats.chart.hourly', 'Visitors per hour')
+                      : t('stats.chart.daily', 'Visitors per day')}
+                  </span>
+                  <span className="block text-[11px] text-zinc-500">
+                    {view.hourly
+                      ? t('stats.chart.hourlyHint', '{{count}} hourly buckets, UTC', { count: view.buckets })
+                      : t('stats.chart.dailyHint', 'unique visitors per day')}
+                  </span>
+                  {/* Average per bucket, never a sum: unique counts overlap. */}
+                  <ChartChange now={Math.round(view.avgVisitors)} before={view.prevAvgVisitors == null ? null : Math.round(view.prevAvgVisitors)} format={formatCompact} className="text-[11px]" />
+                </div>
+                {shownRange !== 'all' ? (
+                  <CompareToggle on={compare} onChange={setCompare} disabled={!view.prevVisitors} />
+                ) : null}
               </div>
 
               {view.chart.length === 0 ? (
@@ -1126,51 +1172,27 @@ export default function StatsPage() {
                   {t('stats.chart.empty', 'No data for this window yet')}
                 </div>
               ) : (
-                <div className="text-white">
-                  <ResponsiveContainer width="100%" height={180}>
-                    <AreaChart data={view.chart} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
-                      <defs>
-                        <linearGradient id="statsVisitorsFill" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="currentColor" stopOpacity={0.35} />
-                          <stop offset="100%" stopColor="currentColor" stopOpacity={0.02} />
-                        </linearGradient>
-                      </defs>
-                      <XAxis
-                        dataKey="label"
-                        tick={{ fontSize: 10, fill: 'currentColor', opacity: 0.45 }}
-                        tickLine={false}
-                        axisLine={false}
-                        interval="preserveStartEnd"
-                        minTickGap={16}
-                      />
-                      <YAxis
-                        tick={{ fontSize: 10, fill: 'currentColor', opacity: 0.45 }}
-                        tickLine={false}
-                        axisLine={false}
-                        allowDecimals={false}
-                        width={44}
-                        tickFormatter={(v: number) => formatCompact(v)}
-                      />
-                      <Tooltip content={<ChartTooltip />} cursor={{ stroke: 'currentColor', strokeOpacity: 0.15 }} />
-                      <Area
-                        type="monotone"
-                        dataKey="visitors"
-                        stroke="currentColor"
-                        strokeWidth={2}
-                        fill="url(#statsVisitorsFill)"
-                        dot={false}
-                      />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
+                <TrendChart
+                  height={180}
+                  label={view.hourly ? t('stats.chart.hourly', 'Visitors per hour') : t('stats.chart.daily', 'Visitors per day')}
+                  format={formatCompact}
+                  parts={[t('stats.chart.visitors', 'visitors')]}
+                  legend={compare && !!view.prevVisitors}
+                  points={view.chart.map((row, i) => ({ tick: row.label, title: view.titles[i] ?? row.label, values: [row.visitors] }))}
+                  previous={compare ? view.prevVisitors : null}
+                  previousTitles={view.prevTitles}
+                />
               )}
+              {shownRange !== 'all' && !view.prevVisitors ? (
+                <p className="mt-2 text-[11px] text-zinc-500">{t('charts.noPrevious')}</p>
+              ) : null}
             </div>
           </>
         )}
 
         </>}
-        {people && <CommunitySection range={range} section={section} />}
-        {show('finance') && <FinanceSection range={range} />}
+        {people && <CommunitySection range={shownRange} custom={custom} section={section} />}
+        {show('finance') && <FinanceSection range={shownRange === 'custom' ? '30d' : shownRange} />}
         {edge && stats && view && (
           <>
             {show('traffic') && <>

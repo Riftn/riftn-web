@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Za mało historii, by porównać ten zakres", "total": "Łącznie", "previous": "Poprzedni okres", "change": "{{abs}} ({{pct}}%) względem poprzedniego okresu", "compare": "Porównaj z poprzednim okresem"},
   "buildActivity": {"loadingSource": "Ładowanie…", "sourceError": "Nie można wczytać źródła. Spróbuj ponownie", "parentFolder": "Folder nadrzędny", "docsOnly": "Tylko dokumentacja", "people": "Osoby", "repositories": "Repozytoria", "copyLink": "Kopiuj link Riftn", "linkCopied": "Link skopiowany", "share": "Udostępnij", "backToBuild": "← Build"},
   "upload": {"editVideo": "Edytuj wideo"},
   "collected": {
