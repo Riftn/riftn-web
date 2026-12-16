@@ -1,5 +1,7 @@
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
 import { topicLabel } from '@/lib/topic-label';
+import { ImmersiveCategoryRow } from '@/components/app/navigation/ImmersiveCategoryRow';
+import { scrollDocumentTo } from '@/lib/document-scroll';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { TranslationText } from '@/components/TranslationText';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -69,7 +71,11 @@ import { orderByInterests, useFeedInterests } from '@/lib/feed-interests';
 // TYPES
 // ============================================================================
 
+const NO_CATEGORIES: readonly string[] = [];
+
 interface VideosFeedProps {
+  /** Immersive desktop: where the category carousel goes, after the feed buttons. */
+  topicsHost?: HTMLElement | null;
   showFilters?: boolean;
   /** Words typed in the feed pill's search box: the feed shows search results under its filters. */
   searchQuery?: string;
@@ -453,7 +459,7 @@ function CategoryFilterSection({
 // MAIN COMPONENT
 // ============================================================================
 
-export function VideosFeed({ showFilters = false, refreshKey = 0, searchQuery = '' }: VideosFeedProps) {
+export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey = 0, searchQuery = '' }: VideosFeedProps) {
   // Posts, List or Grid (lib/feed-view-mode), picked in the View row.
   const viewMode = useFeedViewMode();
   const immersive = useImmersiveDesktop();
@@ -815,6 +821,7 @@ export function VideosFeed({ showFilters = false, refreshKey = 0, searchQuery = 
 
   return (
     <div data-feed-root className="p-2 sm:p-3 pt-0 sm:pt-0">
+      <ImmersiveCategoryRow host={topicsHost} selected={selectedCategory ? [selectedCategory] : NO_CATEGORIES} onPick={(id) => { selectCategory(id); scrollDocumentTo(0); }} />
       {/* Filters */}
       <AnimatePresence mode="wait">
         {showFilters && (
