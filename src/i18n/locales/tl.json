@@ -82,6 +82,12 @@
     "backupCodes": "Mga backup code"
   },
   "chatTextSize": {
+    "preview": "Kumusta!",
+    "largest": "Pinakamalaki",
+    "larger": "Mas malaki",
+    "large": "Malaki",
+    "default": "Pangkalahatang",
+    "small": "Maliit",
     "title": "Kabuuang sukat ng teksto"
   },
   "dmVideo": {

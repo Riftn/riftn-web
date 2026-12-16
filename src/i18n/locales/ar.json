@@ -564,6 +564,12 @@
     "keyCopied": "تم نسخ مفتاح الإعداد"
   },
   "chatTextSize": {
+    "preview": "مرحبًا!",
+    "largest": "الأكبر",
+    "larger": "أكبر",
+    "large": "كبير",
+    "default": "افتراضي",
+    "small": "صغير",
     "title": "حجم النص"
   },
   "savedFolders": {

@@ -83,6 +83,12 @@
     "backupCodes": "Κωδικοί αποθήκευσης"
   },
   "chatTextSize": {
+    "preview": "Γεια σου!",
+    "largest": "Πολύ μεγάλο",
+    "larger": "Μεγαλύτερο",
+    "large": "Μεγάλο",
+    "default": "Προεπιλογή",
+    "small": "Μικρό",
     "title": "Μέγεθος κειμένου"
   },
   "dmVideo": {

@@ -83,6 +83,12 @@
     "backupCodes": "رموز النسخ الاحتياطي"
   },
   "chatTextSize": {
+    "preview": "مرحبًا!",
+    "largest": "الأكبر",
+    "larger": "أكبر",
+    "large": "كبير",
+    "default": "الافتراضي",
+    "small": "صغير",
     "title": "حجم النص"
   },
   "dmVideo": {

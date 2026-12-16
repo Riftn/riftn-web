@@ -83,6 +83,12 @@
     "backupCodes": "Резервтік кодтар"
   },
   "chatTextSize": {
+    "preview": "Сәлем!",
+    "largest": "Ең үлкен",
+    "larger": "Үлкен",
+    "large": "Үлкен",
+    "default": "Әдепкі",
+    "small": "Кіші",
     "title": "Размер текста"
   },
   "dmVideo": {

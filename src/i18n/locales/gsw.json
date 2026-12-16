@@ -83,6 +83,12 @@
     "backupCodes": "Backup-Codes"
   },
   "chatTextSize": {
+    "preview": "Grüezi!",
+    "largest": "Am gröschte",
+    "larger": "Grosser",
+    "large": "Gross",
+    "default": "Standard",
+    "small": "Chlii",
     "title": "Textgrösse"
   },
   "dmVideo": {

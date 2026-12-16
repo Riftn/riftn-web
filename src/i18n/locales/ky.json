@@ -83,6 +83,12 @@
     "backupCodes": "Резервдик коддор"
   },
   "chatTextSize": {
+    "preview": "Салам!",
+    "largest": "Эң чоң",
+    "larger": "Чоңураак",
+    "large": "Чоң",
+    "default": "Баштапкы",
+    "small": "Кичине",
     "title": "Тексттин өлчөмү"
   },
   "dmVideo": {

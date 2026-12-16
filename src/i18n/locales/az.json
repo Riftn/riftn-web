@@ -83,6 +83,12 @@
     "backupCodes": "Ehtiyat kodlar"
   },
   "chatTextSize": {
+    "preview": "Salam!",
+    "largest": "Ən böyük",
+    "larger": "Daha böyük",
+    "large": "Böyük",
+    "default": "Standart",
+    "small": "Kiçik",
     "title": "Mətn ölçüsü"
   },
   "dmVideo": {

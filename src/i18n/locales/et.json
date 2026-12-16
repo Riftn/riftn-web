@@ -83,6 +83,12 @@
     "backupCodes": "Varukoopia koodid"
   },
   "chatTextSize": {
+    "preview": "Tere!",
+    "largest": "Suurimad",
+    "larger": "Suurem",
+    "large": "Suur",
+    "default": "Vaikimisi",
+    "small": "Väike",
     "title": "Teksti suurus"
   },
   "dmVideo": {

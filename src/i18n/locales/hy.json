@@ -83,6 +83,12 @@
     "backupCodes": "Պահուստային կոդեր"
   },
   "chatTextSize": {
+    "preview": "Բարև։",
+    "largest": "Ամենամեծ",
+    "larger": "Ավելի մեծ",
+    "large": "Մեծ",
+    "default": "Կանխադրված",
+    "small": "Փոքր",
     "title": "Շարքի չափը"
   },
   "dmVideo": {

@@ -83,6 +83,12 @@
     "backupCodes": "Rugsteunkodes"
   },
   "chatTextSize": {
+    "preview": "Hallo daar!",
+    "largest": "Grootste",
+    "larger": "Groter",
+    "large": "Groot",
+    "default": "Verstek",
+    "small": "Klein",
     "title": "Tekstgrootte"
   },
   "dmVideo": {

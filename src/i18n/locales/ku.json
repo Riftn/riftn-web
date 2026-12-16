@@ -610,6 +610,12 @@
     "keyCopied": "Mifteya sazkirinê hat kopîkirin"
   },
   "chatTextSize": {
+    "preview": "Silav!",
+    "largest": "Herî mezin",
+    "larger": "Mezintir",
+    "large": "Mezin",
+    "default": "Standard",
+    "small": "Piçûk",
     "title": "Mezinahiya nivîsê"
   },
   "savedFolders": {

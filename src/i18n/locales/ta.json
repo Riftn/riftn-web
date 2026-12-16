@@ -83,6 +83,12 @@
     "backupCodes": "காப்பு குறியீடுகள்"
   },
   "chatTextSize": {
+    "preview": "வணக்கம்!",
+    "largest": "மிகப் பெரியது",
+    "larger": "பெரியது",
+    "large": "பெரியது",
+    "default": "இயல்புநிலை",
+    "small": "சிறியது",
     "title": "உரை அளவு"
   },
   "dmVideo": {

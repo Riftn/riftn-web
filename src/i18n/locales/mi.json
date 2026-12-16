@@ -81,6 +81,12 @@
     "newCodesTitle": "Tukua ngā kōnae rongoa hou"
   },
   "chatTextSize": {
+    "preview": "Kia ora!",
+    "largest": "Nui rawa",
+    "larger": "Nui ake",
+    "large": "Nui",
+    "default": "Whakakorea",
+    "small": "Iti",
     "title": "Rahi kuputuhi"
   },
   "dmVideo": {

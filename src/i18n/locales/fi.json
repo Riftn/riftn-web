@@ -83,6 +83,12 @@
     "backupCodes": "Varmistuskoodit"
   },
   "chatTextSize": {
+    "preview": "Moikka!",
+    "largest": "Suurin",
+    "larger": "Suurempi",
+    "large": "Suuri",
+    "default": "Oletus",
+    "small": "Pieni",
     "title": "Tekstin koko"
   },
   "dmVideo": {

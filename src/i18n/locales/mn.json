@@ -83,6 +83,12 @@
     "backupCodes": "Нөөц кодууд"
   },
   "chatTextSize": {
+    "preview": "Сайн уу!",
+    "largest": "Хамгийн том",
+    "larger": "Илүү том",
+    "large": "Том",
+    "default": "Анхны төлөв",
+    "small": "Жижиг",
     "title": "Усны хэмжээ"
   },
   "dmVideo": {

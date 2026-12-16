@@ -83,6 +83,12 @@
     "backupCodes": "Sikkerhetskoder"
   },
   "chatTextSize": {
+    "preview": "Hei på deg!",
+    "largest": "Størst",
+    "larger": "Større",
+    "large": "Stor",
+    "default": "Misligholde",
+    "small": "Liten",
     "title": "Tekststørrelse"
   },
   "dmVideo": {

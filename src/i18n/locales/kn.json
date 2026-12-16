@@ -83,6 +83,12 @@
     "backupCodes": "ಬ್ಯಾಕಪ್ ಕೋಡ್ಗಳು"
   },
   "chatTextSize": {
+    "preview": "ನಮಸ್ಕಾರ!",
+    "largest": "ಅತಿ ದೊಡ್ಡದು",
+    "larger": "ವಿಸ್ತೃತವಾದ",
+    "large": "ದೊಡ್ಡ",
+    "default": "ಡೀಫಾಲ್ಟ್",
+    "small": "ಚಿಕ್ಕ",
     "title": "ಟೆಕ್ಸ್ಟ್ ಗಾತ್ರ"
   },
   "dmVideo": {

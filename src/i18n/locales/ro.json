@@ -83,6 +83,12 @@
     "backupCodes": "Coduri de rezervă"
   },
   "chatTextSize": {
+    "preview": "Salut!",
+    "largest": "Cel mai mare",
+    "larger": "Grupare",
+    "large": "Mare",
+    "default": "Implicit",
+    "small": "Mic",
     "title": "Mărime text"
   },
   "dmVideo": {

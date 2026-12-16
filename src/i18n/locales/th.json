@@ -83,6 +83,12 @@
     "backupCodes": "รหัสสำรอง"
   },
   "chatTextSize": {
+    "preview": "สวัสดี!",
+    "largest": "ใหญ่ที่สุด",
+    "larger": "ใหญ่ขึ้น",
+    "large": "ใหญ่",
+    "default": "ค่าเริ่มต้น",
+    "small": "เล็ก",
     "title": "ขนาดตัวอักษร"
   },
   "dmVideo": {

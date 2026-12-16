@@ -83,6 +83,12 @@
     "backupCodes": "Lambobin ajiyar"
   },
   "chatTextSize": {
+    "preview": "Sannu!",
+    "largest": "Mafi girma",
+    "larger": "Mafi Girma",
+    "large": "Babba",
+    "default": "Nakadashi",
+    "small": "Ƙarami",
     "title": "Girman rubutu"
   },
   "dmVideo": {

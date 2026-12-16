@@ -83,6 +83,12 @@
     "backupCodes": "የመጠባበቂያ ኮዶች"
   },
   "chatTextSize": {
+    "preview": "ሰላም!",
+    "largest": "ትልቁ",
+    "larger": "ትልቅ",
+    "large": "ትልቅ",
+    "default": "ነባሪ",
+    "small": "ትንሽ",
     "title": "የጽሑፍ መጠን"
   },
   "dmVideo": {

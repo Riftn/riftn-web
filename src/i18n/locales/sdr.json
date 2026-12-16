@@ -83,6 +83,12 @@
     "backupCodes": "बैकअप कोड"
   },
   "chatTextSize": {
+    "preview": "नमस्ते!",
+    "largest": "सबले बड़",
+    "larger": "बड़",
+    "large": "बड़",
+    "default": "डिफॉल्ट",
+    "small": "छोटा",
     "title": "Mətn ölçüsü"
   },
   "dmVideo": {

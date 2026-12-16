@@ -83,6 +83,12 @@
     "backupCodes": "მარქაფის კოდები"
   },
   "chatTextSize": {
+    "preview": "გამარჯობა!",
+    "largest": "უდიდესი",
+    "larger": "უფრო დიდი",
+    "large": "დიდი",
+    "default": "ნაგულისხმევი",
+    "small": "პატარა",
     "title": "ტექსტის ზომა"
   },
   "dmVideo": {

@@ -83,6 +83,12 @@
     "backupCodes": "പുനരുദ്ധാരണ കോഡുകൾ"
   },
   "chatTextSize": {
+    "preview": "നമസ്കാരം!",
+    "largest": "ഏറ്റവും വലുത്",
+    "larger": "വലുത്",
+    "large": "വലുത്",
+    "default": "സ്ഥിരസ്ഥിതി",
+    "small": "ചെറുത്",
     "title": "വാചക വലുപ്പം"
   },
   "dmVideo": {

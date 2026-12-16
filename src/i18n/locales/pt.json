@@ -83,6 +83,12 @@
     "backupCodes": "Códigos de backup"
   },
   "chatTextSize": {
+    "preview": "Olá!",
+    "largest": "Máximo",
+    "larger": "Maior",
+    "large": "Grande",
+    "default": "Padrão",
+    "small": "Pequeno",
     "title": "Tamanho do texto"
   },
   "dmVideo": {

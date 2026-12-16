@@ -83,6 +83,12 @@
     "backupCodes": "備用代碼"
   },
   "chatTextSize": {
+    "preview": "你好！",
+    "largest": "最大",
+    "larger": "放大",
+    "large": "大",
+    "default": "預設",
+    "small": "細",
     "title": "文字大小"
   },
   "dmVideo": {

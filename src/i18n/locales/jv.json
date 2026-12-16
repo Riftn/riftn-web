@@ -83,6 +83,12 @@
     "backupCodes": "Kode cadangan"
   },
   "chatTextSize": {
+    "preview": "Halo!",
+    "largest": "Paling gedhe",
+    "larger": "Luwih gedhe",
+    "large": "Gedhe",
+    "default": "Kudu",
+    "small": "Cilik",
     "title": "Géngéngan tulisan"
   },
   "dmVideo": {

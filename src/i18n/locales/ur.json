@@ -83,6 +83,12 @@
     "backupCodes": "بیک اپ کوڈز"
   },
   "chatTextSize": {
+    "preview": "ہیلو!",
+    "largest": "سب سے بڑا",
+    "larger": "بڑا",
+    "large": "بڑا",
+    "default": "ڈیفالٹ",
+    "small": "چھوٹا",
     "title": "متن کا سائز"
   },
   "dmVideo": {

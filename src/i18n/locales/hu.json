@@ -83,6 +83,12 @@
     "backupCodes": "Mentési kódok"
   },
   "chatTextSize": {
+    "preview": "Szia!",
+    "largest": "Legnagyobb",
+    "larger": "Nagyobb",
+    "large": "Nagy",
+    "default": "Alapértelmezett",
+    "small": "Kicsi",
     "title": "Szövegméret"
   },
   "dmVideo": {

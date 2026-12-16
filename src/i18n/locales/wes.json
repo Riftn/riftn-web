@@ -71,6 +71,12 @@
     "newCodesTitle": "Get new backup code dem"
   },
   "chatTextSize": {
+    "preview": "How far!",
+    "largest": "Big pass",
+    "larger": "Larjer",
+    "large": "Big",
+    "default": "Default",
+    "small": "Small",
     "title": "Teksi saiz"
   },
   "dmVideo": {

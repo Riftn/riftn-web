@@ -83,6 +83,12 @@
     "backupCodes": "Резервни кодови"
   },
   "chatTextSize": {
+    "preview": "Здраво!",
+    "largest": "Највећа",
+    "larger": "Веће",
+    "large": "Велико",
+    "default": "Подразумевано",
+    "small": "Мало",
     "title": "Величина текста"
   },
   "dmVideo": {

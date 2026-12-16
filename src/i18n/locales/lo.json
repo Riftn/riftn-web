@@ -83,6 +83,12 @@
     "backupCodes": "ລະຫັດການສະເຫຼີມ"
   },
   "chatTextSize": {
+    "preview": "ສະບາຍດີ!",
+    "largest": "ໃຫຍ່ທີ່ສຸດ",
+    "larger": "ໃຫຍ່ກວ່າ",
+    "large": "ໃຫຍ່",
+    "default": "ຄ່າເລີ່ມຕົ້ນ",
+    "small": "ນ້ອຍ",
     "title": "ຂະໜາດຂໍ້ຄວາມ"
   },
   "dmVideo": {

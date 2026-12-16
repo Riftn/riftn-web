@@ -83,6 +83,12 @@
     "backupCodes": "Ätiýaçlyk kodlary"
   },
   "chatTextSize": {
+    "preview": "Salam!",
+    "largest": "Iň uly",
+    "larger": "Has uly",
+    "large": "Uly",
+    "default": "Öňki",
+    "small": "Kiçi",
     "title": "Tekstiň ölçegi"
   },
   "dmVideo": {

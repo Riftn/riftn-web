@@ -83,6 +83,12 @@
     "backupCodes": "کدهای پشتیبان"
   },
   "chatTextSize": {
+    "preview": "سلام!",
+    "largest": "بزرگ‌ترین",
+    "larger": "بزرگتر",
+    "large": "بزرگ",
+    "default": "پیش فرض",
+    "small": "کوچک",
     "title": "اندازه متن"
   },
   "dmVideo": {

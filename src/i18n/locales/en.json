@@ -564,6 +564,12 @@
     "keyCopied": "Setup key copied"
   },
   "chatTextSize": {
+    "preview": "Hello there",
+    "largest": "Largest",
+    "larger": "Larger",
+    "large": "Large",
+    "default": "Default",
+    "small": "Small",
     "title": "Text size"
   },
   "savedFolders": {

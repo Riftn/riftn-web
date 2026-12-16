@@ -83,6 +83,12 @@
     "backupCodes": "बॅकअप कोड्स"
   },
   "chatTextSize": {
+    "preview": "नमस्कार!",
+    "largest": "सर्वात मोठा",
+    "larger": "मोठे",
+    "large": "मोठा",
+    "default": "डीफॉल्ट",
+    "small": "लहान",
     "title": "मजकुराचा आकार"
   },
   "dmVideo": {

@@ -83,6 +83,12 @@
     "backupCodes": "ব্যাকআপ কোডস"
   },
   "chatTextSize": {
+    "preview": "হ্যালো!",
+    "largest": "সবচাইতে বড়",
+    "larger": "লার্জার",
+    "large": "বড়",
+    "default": "ডিফল্ট",
+    "small": "ছোড",
     "title": "টেক্সট সাইজ"
   },
   "dmVideo": {

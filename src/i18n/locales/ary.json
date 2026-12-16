@@ -83,6 +83,12 @@
     "backupCodes": "الرموز الاحتياطية"
   },
   "chatTextSize": {
+    "preview": "مرحبًا!",
+    "largest": "الأكبر",
+    "larger": "أكبر",
+    "large": "كبير",
+    "default": "افتراضي",
+    "small": "صغير",
     "title": "حجم النص"
   },
   "dmVideo": {

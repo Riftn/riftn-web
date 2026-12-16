@@ -359,12 +359,14 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
               icon={<ExternalLink className="w-4 h-4" />}
               label={t('referral.stats.pageViews')}
               value={loading ? null : stats ? formatCount(stats.totalViews ?? 0) : "—"}
+              exact={loading || !stats ? null : stats.totalViews ?? 0}
               hint={t('referral.stats.inLast30Days', { count: stats?.views30d ?? 0 })}
             />
             <StatCard
               icon={<Users className="w-4 h-4" />}
               label={t('referral.stats.uniqueVisitors')}
               value={loading ? null : stats ? formatCount(stats.uniqueVisitors ?? 0) : "—"}
+              exact={loading || !stats ? null : stats.uniqueVisitors ?? 0}
               hint={stats?.uniqueVisitors
                 ? t('referral.stats.percentJoined', { pct: joinedPercent(stats.referrals, stats.uniqueVisitors) })
                 : t('referral.stats.noVisits')}
@@ -373,12 +375,14 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
               icon={<Users className="w-4 h-4" />}
               label={_copy("copy.002c7c68468b", { defaultValue: "Direct" })}
               value={loading ? null : stats ? formatCount(stats.referrals ?? 0) : "—"}
+              exact={loading || !stats ? null : stats.referrals ?? 0}
               hint={`${AFFILIATE_L1_COMMISSION_PCT}%`}
             />
             <StatCard
               icon={<Users className="w-4 h-4" />}
               label={_copy("copy.62f2ccfffcc5", { defaultValue: "Secondary" })}
               value={loading ? null : stats ? formatCount(stats.l2Referrals ?? 0) : "—"}
+              exact={loading || !stats ? null : stats.l2Referrals ?? 0}
               hint={`${AFFILIATE_L2_COMMISSION_PCT}%`}
             />
             <StatCard
@@ -598,7 +602,15 @@ function StreamerInviteKit({ code, onCopy }: { code: string; onCopy: (text: stri
   );
 }
 
-function StatCard({ icon, label, value, hint }: { icon: React.ReactNode; label: string; value: string | null; hint?: string }) {
+/**
+ * Counters stay short (1K). When the short form hides the real figure, a hover
+ * or tap on it shows the exact number, and the detail line under it carries it.
+ */
+function StatCard({ icon, label, value, hint, exact }: { icon: React.ReactNode; label: string; value: string | null; hint?: string; exact?: number | null }) {
+  const [showExact, setShowExact] = useState(false);
+  const exactText = exact == null ? null : new Intl.NumberFormat().format(exact); // exact-number
+  const shortened = !!exactText && value !== null && value !== exactText;
+  const detail = shortened ? [exactText, hint].filter(Boolean).join(' · ') : hint;
   return (
     <Card className="border-white/10 bg-white/[0.03] backdrop-blur">
       <CardContent className="p-4">
@@ -606,9 +618,20 @@ function StatCard({ icon, label, value, hint }: { icon: React.ReactNode; label: 
           {icon} {label}
         </div>
         <div className="mt-2 text-2xl font-semibold text-white">
-          {value === null ? <Skeleton className="h-7 w-24" /> : value}
+          {value === null ? <Skeleton className="h-7 w-24" /> : shortened ? (
+            <button
+              type="button"
+              onClick={() => setShowExact((v) => !v)}
+              title={exactText!}
+              aria-label={`${label}: ${exactText}`}
+              aria-pressed={showExact}
+              className="-mx-1 rounded-lg px-1 tabular-nums text-inherit active:scale-[0.97] transition-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              {showExact ? exactText : value}
+            </button>
+          ) : value}
         </div>
-        {hint ? <div className="mt-1 text-[11px] text-white/40">{hint}</div> : null}
+        {detail ? <div className="mt-1 text-[11px] text-white/40">{detail}</div> : null}
       </CardContent>
     </Card>
   );
