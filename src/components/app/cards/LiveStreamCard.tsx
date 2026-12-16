@@ -75,7 +75,7 @@ import { useMediaVolume, setVolume as vpSetVolume } from '@/lib/video-preference
 import { CommentsWrapper } from './CommentsWrapper';
 import { LiveEndedMedia } from './LiveEndedMedia';
 import { StreamShopPinnedCard } from '../live/StreamShop';
-import { ImmersiveLiveChrome } from '../live/ImmersiveLiveChrome';
+import { ImmersiveLiveChrome, LikesChip } from '../live/ImmersiveLiveChrome';
 import { LiveAudienceProfileContext } from '../live/live-audience-profile';
 import { PASS_THROUGH_STYLE, VERTICAL_FRAME_STYLE, VERTICAL_WINDOW_STYLE, verticalCropStyle, type VerticalCrop } from '@/lib/live-overlay/vertical-crop';
 import { LiveClearedLayer } from '../live/LiveClearedLayer';
@@ -517,7 +517,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     setSelfReaction({ type: reaction, weight: liveReactionWeight, nonce: selfReactionNonce.current });
     // A missing stream id only costs the room its copy, never the sender theirs.
     if (!stream.streamId) return;
-    bumpLiveLikes(stream.streamId);
+    bumpLiveLikes(stream.streamId, liveReactionWeight);
     void import('@/lib/api/dehub/stream-presence').then(({ sendStreamReaction }) => {
       sendStreamReaction(stream.streamId!, reaction);
     }).catch(() => undefined);
@@ -2891,6 +2891,14 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           live={!!stream.isLive && !streamEnded}
           className={cn('absolute left-3 z-20 max-w-[70%]', immersive ? 'top-[max(6.5rem,calc(env(safe-area-inset-top)+6.5rem))]' : 'top-14')}
         />
+        {/* The desktop player's like counter, top-right like the phone's
+            beside the coins: reactions climb the lane below it and are
+            pulled into it. Inline and fullscreen alike. */}
+        {desktop && !immersive && stream.isLive && !streamEnded && (
+          <div data-live-likes-corner className={cn('pointer-events-none absolute top-3 z-20', isFullscreen && fullscreenChat && chatSlot ? 'right-[calc(min(380px,40%)+0.75rem)]' : 'right-3')}>
+            <LikesChip count={liveTapCount} />
+          </div>
+        )}
         <LiveReactionFlow streamId={stream.streamId} enabled={!!stream.isLive && !streamEnded} bottom={immersive ? 100 : 56} self={selfReaction} />
         {/* Fullscreen chat, YouTube style: a column down the right edge. The
             chat under the card steps aside while this one is open, so the

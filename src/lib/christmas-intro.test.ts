@@ -1,5 +1,12 @@
-import { describe, expect, it } from 'vitest';
-import { christmasIntroPlan, isChristmasDay, isDecember } from './christmas-intro';
+import { beforeEach, describe, expect, it } from 'vitest';
+import {
+  christmasIntroPlan,
+  christmasIntroSeenHere,
+  christmasIntroSeenOnAccount,
+  claimChristmasIntro,
+  isChristmasDay,
+  isDecember,
+} from './christmas-intro';
 
 describe('Christmas intro on the local calendar', () => {
   it('shows the Christmas logo for the whole local 25th only', () => {
@@ -30,5 +37,37 @@ describe('Christmas intro on the local calendar', () => {
   it('keeps the intro out of November and January', () => {
     expect(isDecember(new Date(2026, 10, 24))).toBe(false);
     expect(isDecember(new Date(2027, 0, 1))).toBe(false);
+  });
+});
+
+describe('Christmas intro once per person', () => {
+  const dec = new Date(2026, 11, 16, 10);
+  beforeEach(() => { window.localStorage.clear(); });
+
+  it('plays on the first load only, marking the device the moment it starts', () => {
+    expect(claimChristmasIntro(dec)).toBe(true);
+    expect(window.localStorage.getItem('riftn.xmasIntroSeen')).toBe('2026');
+    expect(claimChristmasIntro(dec)).toBe(false);
+    expect(claimChristmasIntro(new Date(2026, 11, 20))).toBe(false);
+  });
+
+  it('skips on a new device when the account has seen it this season', () => {
+    expect(claimChristmasIntro(dec, { xmasIntroSeen: '2026' })).toBe(false);
+    expect(christmasIntroSeenHere(dec)).toBe(true);
+  });
+
+  it('plays again next December', () => {
+    expect(claimChristmasIntro(dec)).toBe(true);
+    expect(christmasIntroSeenOnAccount({ xmasIntroSeen: '2026' }, new Date(2027, 11, 2))).toBe(false);
+    expect(claimChristmasIntro(new Date(2027, 11, 2), { xmasIntroSeen: '2026' })).toBe(true);
+  });
+
+  it('counts a play under the old once-a-day marker this December', () => {
+    window.localStorage.setItem('riftn.christmasIntro.lastShown', '2026-12-15');
+    expect(claimChristmasIntro(dec)).toBe(false);
+  });
+
+  it('never plays outside December', () => {
+    expect(claimChristmasIntro(new Date(2026, 10, 30))).toBe(false);
   });
 });
