@@ -34,6 +34,8 @@ import { QuotedPostEmbed } from '@/components/app/cards/QuotedPostEmbed';
 import type { DeHubNFT } from '@/lib/api/dehub/types';
 import { toast } from 'sonner';
 import { PhotoTagger } from '@/components/app/photo-tags/PhotoTagger';
+import type { Draft } from './components/DraftsSheet';
+import { onOpenDraftRequest, takePendingDraft } from './lib/open-draft';
 
 const PostPreviewSheet = lazy(() => import('./components/PostPreviewSheet').then((m) => ({ default: m.PostPreviewSheet })));
 
@@ -152,6 +154,41 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   // The draft this composer was filled from, so closing it again updates that
   // draft rather than stacking a copy beside it.
   const openedDraftRef = useRef<{ id: string; text: string; body: string } | null>(null);
+  const loadDraftIntoComposer = (draft: Draft) => {
+    setAllowLyricSongs(false);
+    const opened = { id: draft.id, text: draft.text, body: draft.articleBody || '' };
+    openedDraftRef.current = opened;
+    articleCoverEdited.current = false;
+    actions.loadDraft(draft);
+    if (draft.articleBody) {
+      setArticleMode(true);
+      setArticleBody(draft.articleBody);
+      actions.setTitleText(draft.articleTitle || '');
+      actions.setShowTitle(true);
+      void restoreDraftImage(draft.socialImageData || draft.articleImageData, 'article-share-image.jpg', (file) => {
+        if (openedDraftRef.current === opened && !articleCoverEdited.current) setArticleImage(file);
+      });
+    } else {
+      // Loading a plain draft while the article editor is open used to
+      // leave the article's body and cover sitting under the new text.
+      setArticleMode(false);
+      setArticleBody.complete(articleBody, '');
+      setArticleImage(null);
+    }
+  };
+  // A draft opened from the Drafts tab on your profile fills the composer as
+  // soon as it is open, the same as picking it in the Drafts sheet here.
+  const loadDraftRef = useRef(loadDraftIntoComposer);
+  loadDraftRef.current = loadDraftIntoComposer;
+  useEffect(() => {
+    if (!isOpen) return;
+    const take = () => {
+      const draft = takePendingDraft();
+      if (draft) loadDraftRef.current(draft);
+    };
+    take();
+    return onOpenDraftRequest(take);
+  }, [isOpen]);
   const draftImageData = async (file: File | null): Promise<string | undefined> => {
     if (!file) return undefined;
     const bitmap = await createImageBitmap(file);
@@ -442,28 +479,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
           actions.resetForm();
           handleClose();
         }}
-        onLoadDraft={draft => {
-          setAllowLyricSongs(false);
-          const opened = { id: draft.id, text: draft.text, body: draft.articleBody || '' };
-          openedDraftRef.current = opened;
-          articleCoverEdited.current = false;
-          actions.loadDraft(draft);
-          if (draft.articleBody) {
-            setArticleMode(true);
-            setArticleBody(draft.articleBody);
-            actions.setTitleText(draft.articleTitle || '');
-            actions.setShowTitle(true);
-            void restoreDraftImage(draft.socialImageData || draft.articleImageData, 'article-share-image.jpg', (file) => {
-              if (openedDraftRef.current === opened && !articleCoverEdited.current) setArticleImage(file);
-            });
-          } else {
-            // Loading a plain draft while the article editor is open used to
-            // leave the article's body and cover sitting under the new text.
-            setArticleMode(false);
-            setArticleBody.complete(articleBody, '');
-            setArticleImage(null);
-          }
-        }}
+        onLoadDraft={loadDraftIntoComposer}
         onDeleteDraft={actions.deleteDraft}
         canSaveDraft={computed.hasContent}
         isRecording={state.isRecording}

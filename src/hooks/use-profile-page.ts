@@ -15,6 +15,9 @@ import Home from "@/components/ui/cut-icons/home";
 import ArticleIcon from "@/components/ui/cut-icons/blog";
 import MessageSquare from "@/components/ui/cut-icons/messages";
 import Play from "@/components/ui/cut-icons/play";
+import DraftsIcon from "@/components/ui/cut-icons/edit";
+import ScheduledIcon from "@/components/ui/cut-icons/clock";
+import { useMyDrafts, useMyScheduledPosts } from "@/components/app/profile/OwnerQueueTabs";
 
 import { useQuery, useInfiniteQuery as useInfiniteQueryTQ, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
@@ -585,6 +588,11 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
   const showCollectedTab = !!isViewingOwnProfile || collectedIsPublic(apiProfile?.customs as Record<string, unknown> | undefined);
   const collectedQuery = useCollectedNfts(apiProfile?.walletAddress, showCollectedTab && activeTab === 'collected');
   const collectedCount: number | null = collectedQuery.data ? collectedQuery.items.length : null;
+  // Drafts and Scheduled: your own profile only, never anyone else's.
+  const draftsQuery = useMyDrafts(!!isViewingOwnProfile && secondaryEnabled);
+  const draftsCount: number | null = draftsQuery.data ? draftsQuery.data.length : null;
+  const scheduledQuery = useMyScheduledPosts(!!isViewingOwnProfile && secondaryEnabled);
+  const scheduledCount: number | null = scheduledQuery.data ? scheduledQuery.data.length : null;
   const PROFILE_TABS: { icon: typeof Home; label: string; value: TabValue; count: number | null }[] = useMemo(() => {
     // All also merges in reposts the server total leaves out.
     const homeCount = Math.max(tabCount('home', 0), activeTab === 'home' && !isContentFiltered ? ALL_CONTENT.length : 0);
@@ -617,16 +625,23 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
     const dislikesTab = showDislikesTab
       ? [{ icon: ThumbsDown as unknown as typeof Home, label: _copy("profile.tabs.dislikes", { defaultValue: "Dislikes" }), value: 'dislikes' as TabValue, count: dislikesCount }]
       : [];
+    // Owner-only, after everything public: what you have not posted yet.
+    const ownerTabs = isViewingOwnProfile
+      ? [
+          { icon: DraftsIcon as unknown as typeof Home, label: _copy("profile.tabs.drafts", { defaultValue: "Drafts" }), value: 'drafts' as TabValue, count: draftsCount },
+          { icon: ScheduledIcon as unknown as typeof Home, label: _copy("profile.tabs.scheduled", { defaultValue: "Scheduled" }), value: 'scheduled' as TabValue, count: scheduledCount },
+        ]
+      : [];
     // Blank, never a false 0, until the number that tab shows has answered.
     const answered = (tab: TabValue) =>
       tab === 'subscribers' ? secondaryEnabled && !isLoadingPlans
-        : tab === 'pinned' || tab === 'playlists' || tab === 'likes' || tab === 'dislikes' || tab === 'fractions' || tab === 'collected' ? true
+        : tab === 'pinned' || tab === 'playlists' || tab === 'likes' || tab === 'dislikes' || tab === 'fractions' || tab === 'collected' || tab === 'drafts' || tab === 'scheduled' ? true
         : isCountsSettled;
-    return [homeTab, ...restTabs, ...likesTab, ...dislikesTab].map((tab) =>
+    return [homeTab, ...restTabs, ...likesTab, ...dislikesTab, ...ownerTabs].map((tab) =>
       tab.count === 0 && !answered(tab.value) ? { ...tab, count: null } : tab);
     // tabCount reads only the values listed here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isCountsSettled, secondaryEnabled, isLoadingPlans, serverCounts, activeTab, isContentFiltered, contentTotal, ALL_CONTENT.length, PROFILE_POSTS.length, PROFILE_IMAGES.length, ALL_PROFILE_VIDEOS.length, PROFILE_LIVE.length, commentCount, plans.length, pinnedCount, playlistCount, isViewingOwnProfile, articleCount, fractionsCount, showCollectedTab, collectedCount, showDislikesTab, dislikesCount, showLikesTab, likesCount, _copy]);
+  }, [isCountsSettled, secondaryEnabled, isLoadingPlans, serverCounts, activeTab, isContentFiltered, contentTotal, ALL_CONTENT.length, PROFILE_POSTS.length, PROFILE_IMAGES.length, ALL_PROFILE_VIDEOS.length, PROFILE_LIVE.length, commentCount, plans.length, pinnedCount, playlistCount, isViewingOwnProfile, articleCount, fractionsCount, showCollectedTab, collectedCount, showDislikesTab, dislikesCount, showLikesTab, likesCount, draftsCount, scheduledCount, _copy]);
   const { isSubscribed, isLoading: isLoadingSubscription } = useIsSubscribed(
     !isViewingOwnProfile ? apiProfile?.walletAddress : undefined,
     secondaryEnabled

@@ -3799,6 +3799,14 @@
     "returnHome": "العودة للرئيسية"
   },
   "profile": {
+    "ownerQueue": {
+      "scheduledEmpty": "جدول منشورًا أثناء إنشائه وسينتظر هنا حتى يُنشر. أنت وحدك تراه.",
+      "scheduledEmptyTitle": "لا شيء مجدول",
+      "keepEditing": "متابعة التعديل",
+      "savedAt": "حُفظت {{when}}",
+      "draftsEmpty": "المنشورات التي تحفظها لوقت لاحق تنتظرك هنا. أنت وحدك تراها.",
+      "onlyYou": "أنت وحدك ترى هذا"
+    },
     "videoOptions": "خيارات الفيديو",
     "localTime": "التوقيت المحلي {{time}}",
     "lastSeen": "آخر ظهور {{when}}",
@@ -3886,6 +3894,8 @@
       "commentUnavailable": "لم يعد هذا التعليق متاحًا"
     },
     "tabs": {
+      "scheduled": "المجدولة",
+      "drafts": "المسودات",
       "playlists": "قوائم التشغيل",
       "dislikes": "عدم الإعجاب",
       "likes": "الإعجابات",
@@ -22857,6 +22867,7 @@
   },
   "liveAudience": {
     "whosHere": "من هنا",
+    "viewers": "المشاهدون",
     "watchingCount": "{{formatted}} يشاهدون",
     "hereCount": "{{formatted}} هنا",
     "startedAgo": "بدأ {{time}}",
