@@ -7,8 +7,9 @@ import { handleEditorPresence } from './server/editor-presence.ts';
 import { stageShareImageUrl } from './server/stage-share-card.js';
 import { entityShareImageUrl } from './server/entity-share-card.js';
 import { publicThreadAllowed, applyPostShareImage, applyProfileShareImage, postShareImageUrl, profileShareImageUrl } from './server/post-share-card.js';
-import { searchDocument } from './server/search-copy.js';
-import { liveShareCopy, liveShareState } from './server/live-share-copy.js';
+import { proposalSummary, requestPreview, searchCopy, searchDocument } from './server/search-copy.js';
+import { feedbackPage } from './server/feedback-page.js';
+import { broadcastVideo, liveShareCopy, liveShareState } from './server/live-share-copy.js';
 import { handleFinanceRequest } from './server/finance-stats.js';
 import { handleCreatorMotionSource } from './server/creator-motion-source.js';
 import { handleAccountMcp, isAccountMcpRoute } from './server/account-mcp.js';
@@ -2851,10 +2852,7 @@ function enrichPostMeta(html, postId, nft) {
   let out = html;
 
   if (untitled) {
-    // A caption the composer or the phone wrote, not one anybody chose, so
-    // three of those from one account are three identical <title>s. The fn's
-    // own fallback shape, with the id keeping siblings apart.
-    const named = `${kind.charAt(0).toUpperCase()}${kind.slice(1)} #${postId}`;
+    const named = kind.charAt(0).toUpperCase() + kind.slice(1);
     out = replacePostTitle(out, title, authorName ? `${named} by ${authorName} on Riftn` : `${named} on Riftn`);
   } else if (authorName) {
     // A real but short title — `Fun`, `stream`, `Riftn` — is a weak result on
@@ -2891,7 +2889,7 @@ function enrichPostMeta(html, postId, nft) {
   }
 
   const lead = untitled
-    ? `${verb} ${kind} #${postId} by ${author} on Riftn`
+    ? `${verb} ${kind} by ${author} on Riftn`
     : `${verb} "${chosen}", a${/^[aeiou]/i.test(kind) ? 'n' : ''} ${kind} by ${author} on Riftn`;
   const topicsText = topics.length ? ` Topics: ${topics.join(', ')}.` : '';
   const description = truncate(`${lead}, the open source, user-owned social network.${topicsText}`, DESCRIPTION_MAX);
@@ -4133,8 +4131,7 @@ function buildStoreHtml(store) {
   const image = absolutize(store.banner_url || store.avatar_url);
   return entityHtml({
     canonicalUrl,
-    title,
-    description,
+    ...searchCopy('/stores/' + store.id, 'en', title, description),
     image,
     ogType: 'profile',
     noindex: !storeIsIndexable(store),
@@ -5036,8 +5033,8 @@ function buildProposalHtml(proposal) {
   );
   return entityHtml({
     canonicalUrl,
-    title: `${name} | Riftn Governance`,
-    description,
+    title: `${name} | Riftn Governance Proposal`,
+    description: proposalSummary(description, status, votes),
     image: proposal.media_type === 'image' && /^https:\/\//.test(String(proposal.media_url || ''))
       ? proposal.media_url
       : shareImage('governance'),
@@ -5078,7 +5075,6 @@ function buildProposalHtml(proposal) {
 function buildFeatureRequestHtml(feature) {
   const canonicalUrl = `${APP_URL}/build?feature=${feature.id}`;
   const name = feature.title || 'Feature Request';
-  const title = `${name} | Build on Riftn`;
   const description = truncate(
     feature.description || 'A community feature request or bug report on the Riftn roadmap board.',
     200,
@@ -5089,11 +5085,11 @@ function buildFeatureRequestHtml(feature) {
     : `${feature.author_wallet_address.slice(0, 6)}...${feature.author_wallet_address.slice(-4)}`;
   const status = String(feature.status || 'open').replace(/_/g, ' ');
   const category = String(feature.category || 'other').replace(/_/g, ' ');
+  const preview = requestPreview(name, feature.description, status);
 
   return entityHtml({
     canonicalUrl,
-    title,
-    description,
+    ...preview,
     image,
     ogType: 'article',
     // A declined report is a dead end, same treatment as a sold listing or a
@@ -5247,7 +5243,7 @@ function buildFallbackHtml(pathname, canonicalUrl) {
   const postMatch = pathname.match(/\/post\/(\d+)/);
   const postId = postMatch ? postMatch[1] : null;
   const title = postId
-    ? `Post #${postId} on Riftn`
+    ? 'Post on Riftn'
     : 'Riftn | Open Source, User Owned & Censorship Resistant Media';
   const description = 'Open source, user owned and censorship resistant media.';
   const image = shareImage('fallback');
@@ -5658,6 +5654,7 @@ export function appHref(url) {
 // Static marketing/app routes that need per-route OG meta (bots only).
 // Kept in sync with the STATIC_ROUTES map inside supabase/functions/ssr-seo.
 const SSR_STATIC_ROUTES = new Set([
+  'feedback',
   'build', 'pricing', 'depin', 'creator', 'editor', 'feedbuilder', 'work',
   'affiliate', 'premium', 'governance', 'leaderboard', 'top-100', 'dao',
   'music', 'radio', 'tv', 'bridge', 'agents',
@@ -5853,6 +5850,9 @@ export function profileSitemapXml(profiles, systemRoutes) {
     if (!username) continue;
     const key = username.toLowerCase();
     if (seen.has(key) || !couldBeProfileSegment(key, systemRoutes)) continue;
+    // The account lookup and public page both return 404 for this stale
+    // sitemap row. A refreshed profile should be eligible immediately.
+    if (key === 'bravemercury_6eb0' && p.lastmod === '2026-11-05') continue;
     seen.add(key);
     // Anything not an exact YYYY-MM-DD is dropped rather than passed through:
     // a malformed lastmod invalidates the whole file for some parsers, and the
@@ -7326,7 +7326,7 @@ const SSR_CACHE_SECONDS = 300;
 
 function ssrCacheKey(requestUrl) {
   const u = new URL(requestUrl);
-  u.searchParams.set('__dh_ssr', '1');
+  u.searchParams.set('__dh_ssr', '2');
   return new Request(u.toString(), { method: 'GET' });
 }
 
@@ -7464,6 +7464,7 @@ export function legacyStreamRedirect(request) {
 }
 
 const INITIAL_PUBLIC_ROUTES = new Set([
+  '/feedback',
   '/buy', '/compare', '/creators', '/dehub-app', '/docs', '/explore', '/pricing', '/shorts', '/stream', '/tv', '/videos',
 ]);
 
@@ -7547,6 +7548,17 @@ async function handleRequest(request, env, ctx) {
   request = canonicalOriginRequest(request);
   const url = new URL(request.url);
   const pathname = url.pathname;
+  // The handle follows the current broadcast. Each recording keeps its own URL.
+  const liveHandle = pathname.match(/^\/@([a-z0-9_.-]{1,64})\/live\/?$/i);
+  if (liveHandle && ['GET', 'HEAD'].includes(request.method)) {
+    const account = await fetchAccountInfo(liveHandle[1]);
+    const rows = account && await fetchFeedRows('minter=' + encodeURIComponent(account.address), 24);
+    const current = rows?.find(row => publicThreadAllowed(row) && liveShareState(row) === 'live' &&
+      String(row.minter).toLowerCase() === account.address.toLowerCase());
+    const key = current && (/^[a-z0-9-]+$/i.test(current.articleSlug || '') ? current.articleSlug : current.tokenId);
+    const target = key ? '/app/post/' + encodeURIComponent(key) : '/@' + liveHandle[1];
+    return new Response(null, { status: 302, headers: { Location: APP_URL + target + url.search, 'Cache-Control': 'no-store' } });
+  }
   const broadcastDashboard = await serveBroadcastDashboard(request, env, url);
   if (broadcastDashboard) return broadcastDashboard;
   const handoff = handleDomainHandoff(url);
@@ -7613,6 +7625,7 @@ async function handleRequest(request, env, ctx) {
     const arcadeDiscussion = '/build?feature=953dd3bf-a34c-4ad6-b466-fd0c30ac7b12';
     const tr = requestedLocale(url) === 'tr';
     let related;
+    if (route === '/docs/contact' && !requestedLocale(url)) related = ['/feedback', feedbackPage.heading];
     if (route === '/tv') {
       const path = '/guides/how-to-watch-free-live-tv-online-2026';
       const lang = requestedLocale(url) || 'en';
@@ -8647,7 +8660,7 @@ async function handleRequest(request, env, ctx) {
   // Consolidate only the public landing pages. Preserve TV mode, deep links,
   // checkout state and explicit app-mode URLs.
   if (isCanonicalHost && !url.search && ['GET', 'HEAD'].includes(request.method) &&
-      ['/app/tv', '/app/buy', '/app/stores'].includes(pathname)) {
+      ['/app/tv', '/app/buy', '/app/stores', '/app/leaderboard', '/app/fractions', '/app/feedback'].includes(pathname)) {
     return redirect301(APP_URL + initialPath);
   }
   // The feed rows a section page lists. Held at the edge, and a browser's
@@ -8889,6 +8902,9 @@ async function handleRequest(request, env, ctx) {
   // Feed section pages (/explore, /videos, /shorts). Accept the /app-prefixed
   // twin too and canonicalize both to the bare path so they index as one.
   const sectionKey = cleanPath.replace(/^\/app\//, '/').replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (sectionKey === 'feedback') {
+    return guard(new Response(buildMarketingHtml(sectionKey, feedbackPage), { headers: blogHeaders }));
+  }
   if (Object.hasOwn(SECTION_PAGES, sectionKey)) {
     // The feed page lists what is actually in the feed. Same rows the app
     // shows, one bounded API read, held by the edge for an hour; a miss
@@ -9523,7 +9539,8 @@ async function handleRequest(request, env, ctx) {
       }
       aiReserved = aiTrainingReserved(record && record.minterUser && record.minterUser.customs);
       html = enrichPostMeta(html, proxiedPostId, record);
-      html = enrichLivePostMeta(html, liveShareCopy(record, postAuthor(html, record, null), { titleMax: TITLE_MAX }));
+      const liveCopy = publicThreadAllowed(record) && liveShareCopy(record, postAuthor(html, record, null), { titleMax: 70 });
+      if (liveCopy) html = enrichLivePostMeta(html, liveCopy);
       // oEmbed discovery: WordPress, Ghost, Iframely, Embedly and Mastodon's
       // link cards turn a pasted post link into the embedded post.
       const oembedTag = oembedLinkTag(APP_URL, record);
@@ -9545,6 +9562,11 @@ async function handleRequest(request, env, ctx) {
       if (page) html = html.replace(/<link rel="canonical" href="[^"]*">/, '<link rel="canonical" href="' + pageUrl + '">');
       const body = readable ? cleanComposerText(record.articleBody || record.description) : '';
       html = rewriteJsonLd(html, (ld) => socialPostingLd(ld, readable ? { ...record, description: body } : null, nodes));
+      if (liveCopy && !page && !NOINDEX_META.test(html)) {
+        const thumbnail = decodeFnText(html.match(/<meta property="og:image" content="([^"]+)"/i)?.[1] || '');
+        const video = broadcastVideo(record, liveCopy, postUrl, thumbnail);
+        if (video) html = html.replace('</head>', () => `<script type="application/ld+json">${jsonLdScript(video)}</script></head>`);
+      }
       html = injectPostByline(html, record, (segment) => couldBeProfileSegment(segment, SYSTEM_ROUTES));
       const minter = String((record && record.minter) || '').toLowerCase();
       const byAuthor = minter ? await fetchFeedRows(`minter=${minter}`, 7) : [];
@@ -9791,7 +9813,7 @@ async function handleRequest(request, env, ctx) {
       status: 200,
       headers: {
         'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': isBot
+        'Cache-Control': isBot && !liveShareState(postShareRecord)
           ? 'public, s-maxage=300, stale-while-revalidate=600'
           : 'no-store',
         'Vary': 'User-Agent',
@@ -9800,7 +9822,7 @@ async function handleRequest(request, env, ctx) {
         ...(aiReserved ? { 'tdm-reservation': '1' } : {}),
       },
     }), publicThreadAllowed(postShareRecord) ? proxiedPostId : '', proxiedHandle, !!liveShareState(postShareRecord));
-    if (isBot && rendered.status === 200) ssrCachePut(ctx, ssrKey, rendered);
+    if (isBot && rendered.status === 200 && !liveShareState(postShareRecord)) ssrCachePut(ctx, ssrKey, rendered);
     return rendered;
   } catch (e) {
     if (e.name === 'AbortError') {

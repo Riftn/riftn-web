@@ -1,4 +1,4 @@
-import { profileSummary } from '../../../server/search-copy.js';
+import { profileSearchTitle, profileSummary } from '../../../server/search-copy.js';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { tokenLabel } from '@/lib/token-label';
@@ -805,7 +805,9 @@ return () => rail.removeEventListener('wheel', onWheel);
           and the worker's bot HTML both use it, and an @-prefixed canonical
           split the signal between two URLs for every profile. */}
       <SEOHead
-        title={(data.profile?.name || data.profile?.handle) ? _copy("copy.d63869b9dc77", { defaultValue: "{{value1}} on Riftn — posts, videos & profile", value1: data.profile?.name || data.profile?.handle }) : _copy("copy.31169fe03ec0", { defaultValue: "Profile on Riftn" })}
+        title={data.profile?.handle && !data.isTargetPrivate && i18n.language?.startsWith('en')
+          ? profileSearchTitle(data.profile.handle, data.profile.name || '')
+          : (data.profile?.name || data.profile?.handle) ? _copy("copy.d63869b9dc77", { defaultValue: "{{value1}} on Riftn — posts, videos & profile", value1: data.profile?.name || data.profile?.handle }) : _copy("copy.31169fe03ec0", { defaultValue: "Profile on Riftn" })}
         description={data.profile?.handle && !data.isTargetPrivate && i18n.language?.startsWith('en')
             ? profileSummary(data.profile.handle, data.profile.bio || '')
             : data.profile?.bio || _copy("copy.11ef7a60f50a", { defaultValue: "View {{value1}} on Riftn", value1: data.profile?.name || data.profile?.handle || _copy("copy.f119e4acc42e", { defaultValue: "this profile" }) })}
