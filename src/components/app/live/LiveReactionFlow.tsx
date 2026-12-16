@@ -4,6 +4,7 @@ import { useReducedMotion } from 'framer-motion';
 import { useReactionFlow } from '@/hooks/use-reaction-flow';
 import { COMBO_GAP_MS, LIVE_REACTION_EMOJI, REACTION_LANE_WIDTH, fountainDuration, fountainPose, fountainSize, type FountainLane, type ReactionParticle } from '@/lib/live/reaction-flow';
 import { useAuth } from '@/contexts/AuthContext';
+import { LiveHeartGlyph } from '@/components/app/live/LiveHeartGlyph';
 
 /**
  * What the viewer who tapped is about to see, played locally.
@@ -229,13 +230,53 @@ function ReactionParticleView({ item, lane, still }: { item: ReactionParticle; l
     // A particle's path is fixed at birth.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  return <span ref={ref} data-live-reaction={item.type} data-own={own ? '' : undefined}
-    className="absolute left-0 top-0 leading-none"
-    style={{ fontSize: size, width: size, height: size, opacity: 0, willChange: 'transform, opacity',
-      // text-shadow, not a drop-shadow filter: a filter on a moving glyph is
-      // an offscreen repaint every frame in Safari, over a playing video.
-      textShadow: '0 2px 6px rgba(0,0,0,.45)' }}
-  >{LIVE_REACTION_EMOJI[item.type]}</span>;
+  return <>
+    <span ref={ref} data-live-reaction={item.type} data-own={own ? '' : undefined}
+      className="absolute left-0 top-0 leading-none"
+      style={{ fontSize: size, width: size, height: size, opacity: 0, willChange: 'transform, opacity',
+        // text-shadow, not a drop-shadow filter: a filter on a moving glyph is
+        // an offscreen repaint every frame in Safari, over a playing video.
+        textShadow: '0 2px 6px rgba(0,0,0,.45)' }}
+    >{item.type === 'HEART' ? <LiveHeartGlyph size={size} /> : LIVE_REACTION_EMOJI[item.type]}</span>
+    {item.value ? <ValueTag item={item} size={size} lane={lane} still={still} /> : null}
+  </>;
+}
+
+/**
+ * "+14" riding a badge holder's own reaction: what their tap adds to the
+ * likes. Same path as the reaction, just above it and upright, and gone as it
+ * reaches the counter. Plain bold white with the counter's text shadow.
+ */
+function ValueTag({ item, size, lane, still }: { item: ReactionParticle; size: number; lane: React.RefObject<HTMLDivElement>; still: boolean }) {
+  const seed = Number(item.id);
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || typeof el.animate !== 'function') return;
+    const from = launchPoint(lane.current);
+    const duration = fountainDuration(seed, true);
+    const left = from.fromX;
+    const top = from.fromY - size * 0.95;
+    const frames: Keyframe[] = [];
+    for (let i = 0; i <= POSE_FRAMES; i++) {
+      const pose = fountainPose(seed, true, i / POSE_FRAMES, from);
+      frames.push({
+        opacity: pose.opacity,
+        transform: still
+          ? `translate3d(${left.toFixed(2)}px, ${(top - 24).toFixed(2)}px, 0) translate(-50%, -50%)`
+          : `translate3d(${(left + pose.x).toFixed(2)}px, ${(top + pose.y).toFixed(2)}px, 0) translate(-50%, -50%) scale(${(0.72 + 0.28 * Math.min(1, pose.scale)).toFixed(4)})`,
+      });
+    }
+    const animation = el.animate(frames, { duration, easing: 'linear', fill: 'both' });
+    // Joins the reaction where it is now, if the tag mounted after it.
+    animation.currentTime = Math.max(0, Math.min(duration, duration - (item.expiresAt - Date.now())));
+    return () => animation.cancel();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return <span ref={ref} data-live-reaction-value
+    className="absolute left-0 top-0 whitespace-nowrap text-[15px] font-extrabold leading-none tabular-nums text-white"
+    style={{ opacity: 0, willChange: 'transform, opacity', textShadow: '0 1px 2px rgb(0 0 0 / 0.8), 0 0 8px rgb(0 0 0 / 0.4)' }}
+  >+{item.value}</span>;
 }
 
 /**
