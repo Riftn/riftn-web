@@ -1,0 +1,281 @@
+/* Desktop discovery and watch routes share one fixed toolbar. The page and
+   the post overlay scroll independently below it. */
+@media (min-width: 1024px) {
+  html[data-theme='immersive'] [data-immersive-desktop] {
+    --im-page: #0f0f0f;
+    --im-control: #272727;
+    --im-hover: #3f3f3f;
+    --im-ink: #f1f1f1;
+    --im-secondary: #aaa;
+    --im-height: 56px;
+    --im-gutter: 24px;
+    background: var(--im-page);
+    color: var(--im-ink);
+    padding-top: var(--im-height);
+  }
+
+  [data-immersive-desktop] > [data-main-panel],
+  [data-immersive-desktop] :is([data-post-overlay], [data-post-overlay-backdrop]) {
+    background-color: var(--im-page);
+  }
+
+  [data-immersive-header] {
+    position: fixed;
+    inset: 0 0 auto;
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(0, min(48vw, 640px)) minmax(220px, 1fr);
+    align-items: center;
+    gap: 16px;
+    padding-inline: 16px 24px;
+    height: var(--im-height);
+    background: var(--im-page);
+  }
+
+  [data-immersive-header] :is(.im-icon, .im-account, .im-action),
+  [data-immersive-header] form button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    position: relative;
+    height: 40px;
+  }
+  [data-immersive-header] .im-icon { width: 40px; flex: none; }
+  [data-immersive-header] .im-icon:hover { background: var(--im-control); }
+  [data-immersive-header] .im-action {
+    gap: 6px;
+    padding-inline: 14px;
+    min-width: 0;
+    height: 36px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    background: var(--im-control);
+  }
+  [data-immersive-header] .im-account {
+    height: 32px;
+    width: 32px;
+    flex: none;
+    overflow: hidden;
+    background: var(--im-hover);
+    font-weight: 600;
+  }
+  [data-immersive-header] .im-account img { width: 100%; height: 100%; object-fit: cover; }
+  [data-immersive-header] .im-unread {
+    position: absolute;
+    top: 1px;
+    inset-inline-start: 21px;
+    border: 2px solid var(--im-page);
+    border-radius: 10px;
+    padding-inline: 4px;
+    font-size: 11px;
+    line-height: 15px;
+    background: #c00;
+    color: white;
+  }
+  [data-immersive-header] form {
+    display: flex;
+    height: 40px;
+    border: 1px solid #353535;
+    border-radius: 22px;
+  }
+  [data-immersive-header] input {
+    padding: 0 16px;
+    min-width: 0;
+    flex: 1;
+    font-size: 16px;
+    border-radius: 22px 0 0 22px;
+    outline: none;
+    background: transparent;
+  }
+  [data-immersive-header] input::placeholder { color: var(--im-secondary); }
+  [data-immersive-header] input:focus { box-shadow: 0 0 0 1px #3ea6ff; }
+  [data-immersive-header] form button {
+    width: 64px;
+    height: 100%;
+    background: #222;
+    border-inline-start: 1px solid #353535;
+    border-radius: 0 22px 22px 0;
+  }
+  [data-immersive-header] :is(form button, .im-action):hover { background: var(--im-hover); }
+  [data-immersive-desktop] :is(a, button):focus-visible {
+    outline: 2px solid var(--im-ink);
+    outline-offset: 2px;
+  }
+
+  /* Keep the existing menu, including reordering, menu search and badges. */
+  [data-immersive-desktop] [data-desktop-left-rail] {
+    top: var(--im-height);
+    height: calc(100dvh - var(--im-height));
+    width: 240px;
+    flex-shrink: 0;
+    padding: 12px 4px 0;
+    margin-top: 0;
+    --g-pane: transparent;
+    --g-pane-edge: none;
+    --g-raised: var(--im-control);
+    --g-raised-edge: none;
+    --dk-control: 10px;
+  }
+  [data-immersive-desktop] [data-desktop-left-rail]:has([data-rail-collapsed]) {
+    width: 72px;
+    padding-inline: 2px;
+  }
+  [data-immersive-desktop] [data-desktop-nav-list] :is(a, button) {
+    min-height: 40px;
+    font-size: 14px;
+  }
+  [data-immersive-desktop] [data-desktop-nav-list] :is(a, button) > .w-9 {
+    background: transparent;
+  }
+  [data-immersive-desktop] [data-rail-group='main'] + [data-rail-group]:not([data-rail-group='main']),
+  [data-immersive-desktop] [data-rail-group='create'] + [data-rail-group='discover'] {
+    border-top: 1px solid #303030;
+    padding-top: 10px;
+    margin-top: 10px;
+  }
+
+  /* The filters and the selected category share the feed's own state. */
+  html[data-theme='immersive'] [data-immersive-desktop] [data-home-tabs][data-feed-nav-outer] {
+    top: var(--im-height);
+    padding-inline: var(--im-gutter);
+    background-color: var(--im-page) !important;
+  }
+  [data-immersive-desktop] [data-home-tabs]::before { display: none; }
+  html[data-theme='immersive'] [data-immersive-desktop] [data-home-tabs] [data-feed-nav] {
+    --feed-nav-fill: transparent;
+  }
+  [data-immersive-tabs] {
+    gap: 10px;
+    align-items: center;
+    white-space: nowrap;
+    min-height: 36px;
+    overflow-x: auto;
+  }
+  [data-immersive-tabs] > button,
+  [data-immersive-tabs] .im-topic-track button {
+    flex: none;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 32px;
+    color: var(--im-ink);
+    background-color: var(--im-control);
+    transition: background-color 120ms;
+  }
+  [data-immersive-tabs] > button:first-child { padding: 0 9px; }
+  [data-immersive-tabs] button:hover { background-color: var(--im-hover); }
+  [data-immersive-tabs] button:is([data-active='true'], [aria-pressed='true'], [aria-expanded='true']) {
+    background-color: var(--im-ink);
+    color: var(--im-page);
+  }
+  [data-immersive-desktop] [data-immersive-tabs] button:focus-visible { outline-offset: -2px; outline-color: #3ea6ff; }
+  .im-topics { position: relative; flex: 1; min-width: 140px; }
+  .im-topics:empty { display: none; }
+  .im-topic-scroll { overflow-x: auto; overscroll-behavior-inline: contain; }
+  .im-topic-track { display: flex; width: max-content; gap: 10px; }
+  .im-topics :is(.im-prev, .im-next) {
+    position: absolute;
+    top: 0;
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    background: var(--im-page);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px var(--im-page), 0 0 12px 8px var(--im-page);
+  }
+  .im-prev { inset-inline-start: 0; }
+  .im-next { inset-inline-end: 0; }
+  .im-topics:dir(rtl) svg { transform: rotate(180deg); }
+  [data-immersive-desktop] [data-feed-pull-motion] {
+    padding-inline: calc(var(--im-gutter) - 12px);
+    padding-top: 12px;
+  }
+  [data-immersive-desktop='posts'] [data-feed-pull-motion] { max-width: 800px; margin-inline: auto; }
+
+  [data-immersive-desktop] [data-feed-view-list-grid] {
+    gap: 36px 16px;
+    align-items: start;
+  }
+  [data-immersive-desktop] [data-immersive-loading] {
+    display: grid;
+    gap: 36px 16px;
+  }
+  [data-immersive-loading] .im-placeholder {
+    background: var(--im-control);
+    border-radius: 12px;
+    aspect-ratio: 16 / 9;
+    margin-bottom: 12px;
+  }
+  [data-immersive-desktop] [data-feed-list-card] {
+    --fvl-ink: var(--im-ink);
+    --fvl-sub: var(--im-secondary);
+    gap: 12px;
+  }
+  [data-immersive-desktop] .fvl-thumb { transition: border-radius 160ms; }
+  [data-immersive-desktop] .fvl-thumb:hover { border-radius: 2px; }
+  [data-immersive-desktop] .fvl-chip { height: 20px; padding: 0 5px; border-radius: 4px; }
+  [data-immersive-desktop] .fvl-body { gap: 12px; }
+  [data-immersive-desktop] .fvl-avatar { border-radius: 50%; overflow: hidden; }
+  [data-immersive-desktop] .fvl-words { gap: 0; cursor: default; text-align: start; }
+  [data-immersive-desktop] .fvl-title { font-size: 16px; line-height: 22px; margin-bottom: 4px; }
+  [data-immersive-desktop] :is(.fvl-channel, .fvl-meta) {
+    color: var(--im-secondary);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  [data-immersive-desktop] .fvl-channel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-immersive-desktop] a.fvl-channel:hover { color: var(--im-ink); }
+  [data-immersive-desktop] .fvl-more { color: var(--im-ink); border-radius: 50%; }
+
+  /* Keep the feed's scroll height behind an open post. Its sticky tabs must
+     neither float above the player nor take clicks intended for the player. */
+  [data-immersive-desktop] [data-post-route] [data-home-tabs] { visibility: hidden; pointer-events: none; }
+  [data-immersive-desktop] [data-post-page]:not(:has([data-immersive-watch])) {
+    max-width: 920px;
+    margin-inline: auto;
+  }
+  [data-immersive-watch] {
+    display: grid;
+    gap: 24px;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px 12px 0;
+    max-width: 1920px;
+    margin-inline: auto;
+    --g-post-line: transparent;
+  }
+  [data-immersive-watch] > [data-feed-item] { padding: 0; min-width: 0; }
+  [data-immersive-watch] [data-card-info] h3 { font-size: 20px; font-weight: 700; line-height: 1.4; }
+  [data-watch-creator] { margin-block: 12px; }
+  [data-immersive-watch] > div + div { min-width: 0; }
+  [data-immersive-watch] > div + div [data-feed-root] { padding-top: 0; gap: 12px; }
+  [data-immersive-watch] .fvl-card {
+    display: grid;
+    grid-template-columns: minmax(112px, 42%) minmax(0, 1fr);
+    gap: 8px;
+    align-items: start;
+  }
+  [data-immersive-watch] .fvl-body { gap: 2px; }
+  [data-immersive-watch] .fvl-avatar { display: none; }
+  [data-immersive-watch] .fvl-thumb { border-radius: 8px; }
+  [data-immersive-watch] .fvl-more { width: 24px; margin-right: 0; }
+  [data-immersive-watch] .fvl-title { font-size: 14px; line-height: 19px; }
+  [data-immersive-watch] :is(.fvl-channel, .fvl-meta) { font-size: 12px; line-height: 17px; }
+  [data-immersive-watch] .fvl-poster-text { font-size: 12px; -webkit-line-clamp: 2; }
+}
+
+@media (min-width: 1200px) {
+  [data-immersive-watch] { grid-template-columns: minmax(0, 1fr) clamp(320px, 27vw, 420px); }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .im-topic-scroll { scroll-behavior: smooth; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-immersive-desktop] :is(.fvl-thumb, [data-immersive-tabs] button) { transition: none; }
+}

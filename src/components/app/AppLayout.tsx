@@ -132,7 +132,9 @@ import { PersistentPageCache, isCachedPageRoute } from './PersistentPageCache';
 import { useOwnProfileUrl } from '@/hooks/use-own-profile-url';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { isHomeFeedRoute } from '@/lib/home-routes';
-import { useFeedWide } from '@/lib/feed-view-mode';
+import { useFeedWide, ImmersiveDesktopContext, type FeedViewMode } from '@/lib/feed-view-mode';
+import { useAppTheme } from '@/contexts/ThemeContext';
+import '@/styles/immersive-desktop.css';
 import { useRetainedPost, type RetainedPostEntry } from '@/lib/retained-post-surface';
 import { RetainedPostDock } from '@/components/app/feeds/RetainedPostSurface';
 import { QuietPostLoading } from '@/components/app/QuietPostLoading';
@@ -502,7 +504,14 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   // rail steps aside and the shell opens to the full width. Kept while a post
   // opened from that feed sits on top, so the feed behind it never re-lays out.
   const feedWide = useFeedWide();
-  const feedWideShell = feedWide && (isHomeFeedRoute(location.pathname) || showHomePagePersisted);
+  const { theme } = useAppTheme();
+  const desktop = useIsDesktopViewport(theme === 'immersive');
+  const [desktopMode, setDesktopMode] = useState<FeedViewMode>('list');
+  const mediaRoute = onHomeFeed || isPostRoute;
+  const immersive = React.useMemo(() => theme === 'immersive' && desktop && mediaRoute
+    ? { mode: desktopMode, select: setDesktopMode, post: isPostRoute }
+    : null, [theme, desktop, mediaRoute, desktopMode, isPostRoute]);
+  const feedWideShell = !!immersive || (feedWide && (isHomeFeedRoute(location.pathname) || showHomePagePersisted));
 
   // A Wide/Grid feed widens <main> the same way: sheets, the login modal and
   // dialogs keep the normal column width, centred on the feed.
@@ -574,8 +583,10 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
 
   return (
     <div id="app-root" className="min-h-screen bg-black text-white overflow-x-clip" style={{ touchAction: 'manipulation', overscrollBehavior: 'none' }}>
+      <ImmersiveDesktopContext.Provider value={immersive}>
       <div
         data-app-columns
+        data-immersive-desktop={immersive?.mode}
         data-no-right-rail={isWideMainRoute || feedWideShell || undefined}
         className="flex w-full relative min-h-screen mx-auto"
         style={{
@@ -608,6 +619,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
                 bar slide up instead of clipping. isCollapsed is desktop-only, so
                 on mobile/tablet the home page's own tab bar shows instead. */}
             {(() => {
+              if (immersive) return null;
               const isHome = isHomeFeedRoute(location.pathname);
               if (isHome && isCollapsed) return <GlobalFeedNav />;
               // Directly-loaded post/video pages have no home feed mounted
@@ -718,6 +730,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
 
         {!isWideMainRoute && !feedWideShell && <DesktopRightRail />}
       </div>
+      </ImmersiveDesktopContext.Provider>
       
       <NotificationsDrawer />
       <MagneticDockEntry />
