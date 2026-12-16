@@ -280,6 +280,13 @@ export function useStageVolumeLevel(): number {
   return useSyncExternalStore(subscribeStageVolume, () => stageVolumeLevel);
 }
 
+let liveLevelReader: () => number = () => stageVolumeLevel;
+
+/** Loudest voice in the room right now, 0-1, read straight from the audio tracks. */
+export function readStageLiveLevel(): number {
+  try { return liveLevelReader(); } catch { return 0; }
+}
+
 /**
  * Columns the live / upcoming lists actually render. ended_at and
  * recording_url are always null on a live or scheduled row, so they are left
@@ -720,6 +727,24 @@ export function StageProvider({ children }: { children: ReactNode }) {
   currentSpaceIdRef.current = currentSpace?.id ?? null;
   /** Last time this client reported the local user speaking (throttle: once a minute). */
   const lastSpeechTouchRef = useRef(0);
+
+  // Per-frame level for the speaker lines: the 2 s volume indicator is far too slow.
+  useEffect(() => {
+    liveLevelReader = () => {
+      let max = 0;
+      for (const track of remoteAudioTracksRef.current.values()) {
+        const v = track?.getVolumeLevel?.() ?? 0;
+        if (v > max) max = v;
+      }
+      const local = localAudioTrackRef.current;
+      if (local && !isMutedRef.current) {
+        const v = local.getVolumeLevel?.() ?? 0;
+        if (v > max) max = v;
+      }
+      return max > 0 ? max : stageVolumeLevel;
+    };
+    return () => { liveLevelReader = () => stageVolumeLevel; };
+  }, []);
   const hasHandledStageEndRef = useRef(false);
   /**
    * Bump the stage's last_speech_at so the 30-minute idle sweep leaves it up.
