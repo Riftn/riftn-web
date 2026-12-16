@@ -583,7 +583,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
     const isStagesItem = item.action === 'open-stages';
 
     return (
-      <div key={item.label} {...rowProps(item, inMore)} data-rail-group={defaultMenuGroupOf(item) ?? undefined} className={cn(rowClass(item), isNotificationsItem && 'relative lg:[&_.truncate]:pr-9')}>
+      <div key={item.label} {...rowProps(item, inMore)} data-rail-group={defaultMenuGroupOf(item) ?? undefined} className={cn(rowClass(item), isNotificationsItem && 'relative lg:[&_.truncate]:pr-8')}>
       <SidebarNavItem
         item={item}
         isActive={isActive}
@@ -609,11 +609,11 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
           aria-label={t('nav.messages')}
           aria-pressed={inbox.open}
           className={cn(
-            'absolute right-1.5 top-1/2 z-20 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full lg:flex',
+            'absolute right-0.5 top-1/2 z-20 hidden h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full lg:flex',
             'text-foreground/80 transition-colors hover:bg-foreground/10 hover:text-foreground aria-pressed:bg-foreground/10 aria-pressed:text-foreground',
           )}
         >
-          <MessageEnvelope className="h-[18px] w-[18px]" />
+          <MessageEnvelope className="h-[17px] w-[17px]" />
           {messagesUnread > 0 && (
             <span data-unread-chip className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold leading-none text-white">
               {messagesUnread > 99 ? '99+' : messagesUnread}
