@@ -145,8 +145,7 @@ import { createVoiceRecorder, voiceRecordingBlob, VOICE_RECORDING_SECONDS } from
 import { emitCommentsDeleted } from '@/lib/comment-count-events';
 import { deliverReply, replyIdOf, useReplyDelivery } from '@/lib/reply-delivery';
 import { useCommentCount } from '@/lib/comment-count-store';
-import MoreVertical from '@/components/ui/cut-icons/morevertical';
-import { CommentClock, useCommentPlayer, VideoMoments } from '@/components/app/post-stage/VideoMoments';
+import { CommentClock, useCommentPlayer } from '@/components/app/post-stage/VideoMoments';
 import { commentTime, seekPostVideo } from '@/lib/video-comment-time';
 import { useMention } from '@/hooks/use-mention';
 import { useAssistantPendingReply } from '@/hooks/use-assistant-pending-reply';
@@ -1325,7 +1324,6 @@ function useFloatingPin(
 }
 
 function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionChange, embedded = false, commentsDisabled = false, replyPolicy, forKids = false, postAuthorAddress, onDirtyChange, page = false, stage = false, stageCount, knownCount, onStageTabChange, placeholder, watchPanel = false }: CommentsSectionProps) {
-  const watchVideo = useContext(VideoMoments);
   const displayStageCount = useCommentCount(stage || watchPanel ? tokenId : undefined, stageCount ?? knownCount ?? 0);
   const player = useCommentPlayer(tokenId);
   // A kids post's thread is open to Kids Mode only. The post's own author is
@@ -3147,16 +3145,6 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                 <ArrowUpDown className="h-3.5 w-3.5" />
                 <span className={watchPanel ? 'watch-sort-label' : undefined}>{t(sortOption.short)}</span>
               </button>
-            </div>
-          )}
-          {watchPanel && (
-            <div className="flex shrink-0 items-center">
-              {watchVideo && (
-                <button type="button" data-post-options aria-label={t('postStage.more', 'Post options')} onClick={watchVideo.openOptions}
-                  className="grid size-8 place-items-center rounded-lg hover:bg-white/10">
-                  <MoreVertical className="size-5" />
-                </button>
-              )}
             </div>
           )}
         </div>
