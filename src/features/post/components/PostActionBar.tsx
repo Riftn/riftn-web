@@ -116,8 +116,8 @@ interface PostActionBarProps {
   hasContentWarning?: boolean;
   /** Multi-post account controls rendered inside the shared options sheet. */
   extraTool?: React.ReactNode;
-  /** No Go Live control — a quote cannot be a livestream. */
-  hideLive?: boolean;
+  /** Use the broadcast form that can carry an original post. */
+  quoteMode?: boolean;
 }
 
 export function PostActionBar({
@@ -171,7 +171,7 @@ export function PostActionBar({
   onTextImage,
   onOpenFreeImages,
   extraTool,
-  hideLive = false,
+  quoteMode = false,
 }: PostActionBarProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
@@ -622,10 +622,13 @@ export function PostActionBar({
           </Popover>
         )}
         
-        {/* Always present. Hiding it once an image was attached left live mode
-            with no way back off it, now that a cover is a normal thing to
-            attach to a stream. */}
-        {!hideLive && (
+        {quoteMode ? (
+          <button type="button" onClick={() => setLiveMode(isLive ? null : 'video')}
+            className={cn("p-2 hover:bg-white/10 rounded-xl transition-colors", isLive && "bg-white/20")}
+            aria-pressed={isLive} aria-label={_copy("copy.a9f690169703", { defaultValue: "Go live" })}>
+            <Radio className="w-5 h-5 text-white" />
+          </button>
+        ) : (
           <Popover open={livePopoverOpen} onOpenChange={setLivePopoverOpen} modal={true}>
             <PopoverTrigger asChild>
               <button 

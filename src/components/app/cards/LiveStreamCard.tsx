@@ -1,3 +1,4 @@
+import { QuotedPostEmbed, RemovedQuoteNotice } from './QuotedPostEmbed';
 import { externalPlaylist } from '@/lib/external-playlist';
 import { rewindEndedVideo } from '@/lib/browser-playback-recovery';
 import { hasStreamEnded } from '@/lib/live-status';
@@ -2922,6 +2923,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             badgeBalance={stream.creatorBadgeBalance}
             avatar={stream.avatar}
             title={stream.title?.trim() || undefined}
+            quotedPost={stream.quoteRevoked ? null : stream.quotedPost}
             isLive={!!stream.isLive && !streamEnded}
             isEnded={streamEnded}
             viewers={livePresence}
@@ -3047,6 +3049,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             )}
           </div>
           <p className="text-zinc-500 text-xs mt-1">{stream.game}</p>
+          {stream.isQuotePost && (stream.quoteRevoked || !stream.quotedPost
+            ? <RemovedQuoteNotice className="mt-2" />
+            : <QuotedPostEmbed quotedPost={stream.quotedPost} quoteTokenId={stream.id} className="mt-2" />)}
         </div>
       )}
 
