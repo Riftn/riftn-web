@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"loadFailed": "Temaşevanên te nehatin barkirin", "empty": "Hîn di van hefteyan de temaşevanên têketî tune ne.", "soonBody": "Temaşevanên nû, vegerok û birêkûpêk û şopîner dê li vir hefte bi hefte xuya bibin.", "soonTitle": "Temaşevan li gorî hefteyê di demek nêzîk de tê", "howCounted": "Nû: cara yekem şandiyên te dibînin. Vegerok: berê dîtine. Birêkûpêk: di 3 ji 4 hefteyên dawî de temaşe kirine. Şopîner: temaşevanên ku te dişopînin. Tenê temaşevanên têketî.", "perWeek": "Temaşevan her hefte", "followersShare": "{{pct}}% ji temaşevanan", "followers": "Şopîner", "regular": "Birêkûpêk", "returning": "Vegerok", "new": "Nû", "last7": "7 rojên dawî", "title": "Temaşevan li gorî hefteyê"},
   "charts": {"noPrevious": "Dîrok têrê nake ku vê navberê bide ber hev", "total": "Tevahî", "previous": "Heyama berê", "change": "{{abs}} ({{pct}}%) li gorî heyama berê", "compare": "Bi heyama berê re bide ber hev"},
   "upload": {"editVideo": "Vîdyoyê biguherîne"},
   "moderationPage": {

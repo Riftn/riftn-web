@@ -19,6 +19,7 @@ import { SplitBar, StatTile, StatsSection, VsUsual, fmt, fmtDuration } from './s
 import { ChartChange, CompareToggle, DateRangeInputs, TrendChart } from '@/components/app/charts/TrendChart';
 import { lastIndexes, previousSlice, shiftDay, windowIndexes, type DayWindow } from '@/lib/chart-compare';
 import { ReachSources, defaultCustomDays } from './ReachSources';
+import { AudienceWeeks } from './AudienceWeeks';
 import { rangeForDays, type StatsRange } from './range';
 import { asReaction, reactionMeta } from '@/lib/reactions';
 
@@ -478,6 +479,9 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
 
       {show('audience') ? (
       <>
+      <StatsSection title={t('audienceWeeks.title')} aside={data.audience?.weeks?.length ? t('audienceWeeks.last7') : undefined}>
+        <AudienceWeeks data={data.audience} />
+      </StatsSection>
       <StatsSection title={t('postStats.audience', 'Audience')}>
         <div className="flex flex-col gap-3">
           <StatTile label={t('postStats.newFollowers', 'New followers')} value={`+${fmt(followers.gained)}`} sub={t('postStats.afterWatching', 'followed after seeing it')} />

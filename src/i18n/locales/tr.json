@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"loadFailed": "Kitleniz yüklenemedi", "empty": "Bu haftalarda henüz oturum açmış izleyici yok.", "soonBody": "Yeni, geri dönen ve düzenli izleyiciler ile takipçiler burada hafta hafta gösterilecek.", "soonTitle": "Haftalık kitle çok yakında", "howCounted": "Yeni: gönderilerinizi ilk kez görüyor. Geri dönen: daha önce görmüş. Düzenli: son 4 haftanın 3'ünde izlemiş. Takipçiler: sizi takip eden izleyiciler. Yalnızca oturum açmış izleyiciler.", "perWeek": "Haftalık izleyici", "followersShare": "İzleyicilerin {{pct}}%", "followers": "Takipçiler", "regular": "Düzenli", "returning": "Geri dönen", "new": "Yeni", "last7": "son 7 gün", "title": "Haftalık kitle"},
   "charts": {"noPrevious": "Bu aralığı karşılaştırmak için yeterli geçmiş yok", "total": "Toplam", "previous": "Önceki dönem", "change": "Önceki döneme göre {{abs}} ({{pct}}%)", "compare": "Önceki dönemle karşılaştır"},
   "upload": {"editVideo": "Videoyu düzenle"},
   "moderationPage": {
