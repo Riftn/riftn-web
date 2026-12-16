@@ -148,6 +148,7 @@ import { BoldText } from '@/lib/bold-markup';
 interface ShortsViewerProps {
   onFeedMenu?: () => void;
   menuOpen?: boolean;
+  feedOptions?: import('react').ReactNode;
   scrollerHeader?: import('react').ReactNode;
   shorts: ShortVideo[];
   initialIndex: number;
@@ -451,7 +452,7 @@ const CORNER_CONTROL =
  */
 const followAnswers = new Map<string, boolean>();
 
-export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: entries, initialIndex, onClose, onLoadMore, hasMore, isLoadingMore, reuseInitialVideo = false }: ShortsViewerProps) {
+export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen: filtersOpen, shorts: entries, initialIndex, onClose, onLoadMore, hasMore, isLoadingMore, reuseInitialVideo = false }: ShortsViewerProps) {
   const shorts = useMemo(() => entries.map(asViewerSlide), [entries]);
   const { t: _copy } = _useCopy();
   const { t } = useI18n();
@@ -530,6 +531,11 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
   }, [showComments]);
   const [commentsInitialTab, setCommentsInitialTab] = useState<'replies' | 'quotes' | 'reposts' | 'search' | undefined>(undefined);
   const [shareSheetOpen, setShareSheetOpen] = useState(false);
+  const menuOpen = shareSheetOpen || !!filtersOpen;
+  const closeOptions = () => {
+    if (filtersOpen) onClose();
+    setShareSheetOpen(false);
+  };
   // Loop off (the default): a short that ends moves on to the next one.
   const isLooping = useMediaLooping();
   const [captionSlot, setCaptionSlot] = useState<HTMLDivElement | null>(null);
@@ -760,7 +766,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
       window.removeEventListener('blur', cancelFeedPress);
       cancelFeedPress();
     };
-  }, [currentIndex, onFeedMenu, cancelFeedPress]);
+  }, [currentIndex, onFeedMenu, menuOpen, showComments, isFullscreen, cancelFeedPress]);
   const minimizedRef = useRef(mini.minimized);
   minimizedRef.current = mini.minimized;
 
@@ -1214,7 +1220,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
   // Stable, so the memoised slides don't re-render for it. Not while a sheet
   // or the menu is open over the video: moving on under it would lose the place.
   const shortEndedBlockedRef = useRef(false);
-  shortEndedBlockedRef.current = shareSheetOpen || showComments;
+  shortEndedBlockedRef.current = menuOpen || showComments;
   // Typing a comment or reading the thread beside the video (the desktop
   // panel is always open, so `showComments` never covers it): the post plays
   // again instead of paging on, and the next end checks again, so the viewer
@@ -1282,7 +1288,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
   // handler catches the gesture wherever it is dispatched.
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
-      if (minimizedRef.current) return;
+      if (minimizedRef.current || menuOpen) return;
       // Regions that own their own scrolling (the desktop comments panel) opt
       // out by attribute. This has to be a target test rather than the
       // `stopPropagation` it replaces: a window-level capture listener runs
@@ -1340,13 +1346,13 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
       if (settleTimer) clearTimeout(settleTimer);
       window.removeEventListener('wheel', handleWheel, { capture: true });
     };
-  }, [dragOffset]);
+  }, [dragOffset, menuOpen]);
 
   // Handle keyboard navigation
   useEffect(() => {
     if (mini.minimized) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.closest?.('.scroller-options')) return;
+      if (menuOpen) return;
       const tag = (e.target as HTMLElement)?.tagName;
       if (scrollerHeader && e.key === ' ' && (e.target as HTMLElement)?.closest?.('button, a')) return;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target as HTMLElement)?.isContentEditable) return;
@@ -1380,7 +1386,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [goToNext, goToPrev, onClose, isFullscreen, toggleFullscreen, showComments, toggleMute, mini.minimized, shareSheetOpen, scrollerHeader]);
+  }, [goToNext, goToPrev, onClose, isFullscreen, toggleFullscreen, showComments, toggleMute, mini.minimized, shareSheetOpen, menuOpen, scrollerHeader]);
 
   /**
    * The short a drag is heading for, already playing (silently) while it
@@ -1911,6 +1917,8 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
   // Chrome that rests after a few seconds of play. The info stage's sheet
   // never rested, and the scrubber's row is left out on purpose.
   const autoFade = (inInfo: boolean) => cn("transition-opacity duration-[250ms] ease-out", !inInfo && autoHidden && "opacity-0");
+  const scrollerPost = !!scrollerHeader && !isLiveSlide && !isFullscreen;
+  const playableVideo = !!currentShort?.videoUrl && !currentShort.imageUrls?.length && !currentShort.reelPost;
   const desktopFeed = !!scrollerHeader && !isMobile && !isFullscreen && !mini.minimized;
   // On the phone the actions run down the right edge, as in the app: Like at
   // the top, then Comments, Share, Tip, views and Save, each count under its
@@ -1924,6 +1932,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
     <div
       data-shorts-actions
       data-scroller-rail
+      data-scroller-compact={scrollerPost && !desktop ? "" : undefined}
       data-on-media
       data-shorts-scrollable={desktop || undefined}
       className={desktop ? "scroller-side-actions" : cn(theme === 'scroller'
@@ -1963,10 +1972,10 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
         </button>
       )}
       {/* Views */}
-      <div data-scroller-views className={cn("flex min-w-10 items-center justify-center gap-1", sideCell(inInfo, desktop, "order-4"))}>
+      {(!scrollerPost || desktop) && <div data-scroller-views className={cn("flex min-w-10 items-center justify-center gap-1", sideCell(inInfo, desktop, "order-4"))}>
         <Eye className="w-5 h-5 text-white drop-shadow-lg" />
         <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{currentShort.views || '0'}</span>
-      </div>
+      </div>}
 
       {/* Tip */}
       <button
@@ -2046,9 +2055,10 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
     </div>
   );
   const phoneStack = (inInfo: boolean) => (
-      <div className={inInfo ? "relative flex-shrink-0 pt-3 pb-3" : "absolute inset-x-0 bottom-0 pb-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.5rem))] pointer-events-none"}>
+      <div data-scroller-stack={scrollerPost ? "" : undefined} className={inInfo ? "relative flex-shrink-0 pt-3 pb-3" : "absolute inset-x-0 bottom-0 pb-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.5rem))] pointer-events-none"}>
                 {/* Creator Info & Description */}
                 <div
+                  data-scroller-caption={scrollerPost ? "" : undefined}
                   // Hidden chrome is opacity-0, which still takes taps — kill
                   // pointer events too so a restore tap can't hit an invisible
                   // avatar / follow button on its way in.
@@ -2084,14 +2094,19 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
                       )}
                       <span className="text-white/70 text-sm [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)] truncate leading-tight">@{currentShort.creatorUsername || currentShort.username}</span>
                     </button>
+                    {scrollerPost && (
+                      <span className="scroller-count" data-scroller-views>
+                        <Eye className="h-4 w-4" />{currentShort.views || '0'}
+                      </span>
+                    )}
                   </div>
-                  
+
                   {/* Title + description - tap to expand/collapse */}
                   <DuetCredit duetOf={currentShort.duetOf} className="mb-1.5" />
                   {/* On a short phone the plain stage has no room for the caption
                       between the video card and the scrubber; it is one tap away
                       in the info stage. */}
-                  <div className={cn(cleanWide && !inInfo && "[@media(max-height:700px)]:hidden")}>
+                  <div className={cn(!scrollerPost && cleanWide && !inInfo && "[@media(max-height:700px)]:hidden")}>
                   <ShortCaption
                     key={currentShort.id}
                     short={currentShort}
@@ -2114,7 +2129,10 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
                   className={cn("relative z-10 mx-4 mt-1 h-11 empty:hidden pointer-events-auto", autoFade(inInfo), (showComments || chromeInert) && "pointer-events-none")}
                 />
 
-                {/* The player's buttons, on the bottom row under the scrubber. */}
+                {/* The CC overlay needs a persistent portal while its menu is closed. */}
+                {scrollerPost ? (
+                  playableVideo && <div ref={setCaptionSlot} data-shorts-caption-slot hidden />
+                ) : (
                 <div
                   data-shorts-tools
                   data-on-media
@@ -2208,6 +2226,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
                     <MoreHorizontal className="w-5 h-5 text-white" />
                   </button>
                 </div>
+                )}
                 </div>
   );
 
@@ -2224,6 +2243,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
       data-media-full={isMobile ? '' : undefined}
       data-scroller-desktop={desktopFeed ? "" : undefined}
       data-scroller-home={scrollerHeader ? "" : undefined}
+      data-no-quick-actions={scrollerHeader ? "" : undefined}
       data-scroller-dock={scrollerHeader && isMobile && !isLiveSlide && !mini.minimized && !isFullscreen && !showComments && !chromeHidden ? "" : undefined}
       data-shorts-viewer
       data-shorts-mini={mini.minimized || undefined}
@@ -2252,7 +2272,48 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
         ...mini.frame,
       }}
       // Pressing a faded button also brings the rest of the chrome back.
-      onPointerDownCapture={autoHidden ? (event) => { if ((event.target as Element).closest?.('button')) setAutoHidden(false); } : undefined}
+      onPointerDownCapture={event => {
+        const target = event.target as Element;
+        if (autoHidden && target.closest?.('button')) setAutoHidden(false);
+        if (!onFeedMenu || !event.currentTarget.contains(target)) return;
+        cancelFeedPress();
+        if (!event.isPrimary || event.button !== 0) return;
+        holdOwnsGesture.current = false;
+        // Scrubbing, text entry and holding Like each have their own gesture.
+        if (menuOpen || showComments || isFullscreen || isTransitioning || likeTray.open ||
+          target.closest('input,textarea,select,[contenteditable=true],[role="slider"],[aria-haspopup="menu"],[data-shorts-scrubber],[data-shorts-seek-slot],.scroller-menu') ||
+          (isLiveSlide && target.closest('button,a,[data-no-swipe]'))) return;
+        feedPress.current = {
+          x: event.clientX, y: event.clientY,
+          timer: window.setTimeout(() => {
+            feedPress.current = null;
+            holdOwnsGesture.current = true;
+            overlaySwipeStartX.current = overlaySwipeStartY.current = null;
+            if (isLiveSlide) onFeedMenu();
+            else setShareSheetOpen(true);
+          }, 400),
+        };
+      }}
+      onPointerMoveCapture={event => {
+        const start = feedPress.current;
+        if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) cancelFeedPress();
+      }}
+      onPointerUpCapture={event => {
+        cancelFeedPress();
+        if (!event.currentTarget.contains(event.target as Node)) return;
+        if (menuOpen && holdOwnsGesture.current) event.stopPropagation();
+      }}
+      onPointerCancelCapture={cancelFeedPress}
+      onPointerLeave={cancelFeedPress}
+      onContextMenuCapture={onFeedMenu ? event => {
+        if (feedPress.current || menuOpen) event.preventDefault();
+      } : undefined}
+      onClickCapture={onFeedMenu ? event => {
+        if (event.detail && holdOwnsGesture.current && event.currentTarget.contains(event.target as Node)) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      } : undefined}
       onTouchStart={mini.minimized ? undefined : handleTouchStart}
       onTouchMove={mini.minimized ? undefined : handleTouchMove}
       onTouchEnd={mini.minimized ? undefined : handleTouchEnd}
@@ -2327,33 +2388,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
           initial={false}
           animate={isMobile ? { height: showComments ? (theme === 'scroller' ? '41%' : '25%') : '100%' } : undefined}
           transition={SMOOTH_TRANSITION}
-          onPointerDownCapture={event => {
-            holdOwnsGesture.current = false;
-            cancelFeedPress();
-            if (!onFeedMenu || menuOpen || showComments || isFullscreen || !event.isPrimary || event.button !== 0 ||
-              (event.target as Element).closest('button,a,input,textarea,[role="slider"],[data-no-swipe],[data-shorts-scrubber]')) return;
-            feedPress.current = {
-              x: event.clientX, y: event.clientY,
-              timer: window.setTimeout(() => {
-                feedPress.current = null;
-                holdOwnsGesture.current = true;
-                onFeedMenu();
-              }, 450),
-            };
-          }}
-          onPointerMoveCapture={event => {
-            const start = feedPress.current;
-            if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) cancelFeedPress();
-          }}
-          onPointerUpCapture={event => {
-            cancelFeedPress();
-            if (menuOpen && holdOwnsGesture.current) event.stopPropagation();
-          }}
-          onPointerLeave={cancelFeedPress}
-          onContextMenuCapture={onFeedMenu ? event => { if (feedPress.current || menuOpen) event.preventDefault(); } : undefined}
-          onClickCapture={onFeedMenu ? event => {
-            if (holdOwnsGesture.current) { event.preventDefault(); event.stopPropagation(); }
-          } : undefined}
+          onPointerDownCapture={!onFeedMenu ? () => { holdOwnsGesture.current = false; } : undefined}
           onPointerCancelCapture={() => { cancelFeedPress(); mini.cancel(); resetDragOffset(); endTimelineSeek(); }}
           onMouseMove={isMobile ? undefined : handleDesktopPointerMove}
           onMouseLeave={isMobile ? undefined : handleDesktopPointerLeave}
@@ -2408,7 +2443,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
                     ) : (
                     <VideoSlide
                       short={short}
-                      isActive={isActive && !isPaused && !menuOpen}
+                      isActive={isActive && !isPaused && !filtersOpen}
                       handoffKey={reuseInitialVideo && index === initialIndex ? short.id : undefined}
                       isMuted={isMuted}
                       onAutoMuted={handleAutoMuted}
@@ -2809,7 +2844,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
                 </AnimatePresence>
 
                 {/* Bottom gradient overlay - fades from transparent to black */}
-                {<div className={cn("absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/40 to-transparent pointer-events-none transition-opacity duration-[250ms] ease-out", autoHidden && "opacity-0")} />}
+                {<div data-scroller-fade={scrollerPost ? "" : undefined} className={cn("absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/40 to-transparent pointer-events-none transition-opacity duration-[250ms] ease-out", autoHidden && "opacity-0")} />}
                 
                 {/* Bottom overlay stack — creator info + description, with the
                     action bar below as the bottommost element (feed-card style
@@ -3051,17 +3086,53 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
         onOpenChange={setShareToDmOpen}
         url={viewerShareUrl(window.location.origin + postSharePath(currentShort.id, currentShort.articleSlug))}
       />
-      <Drawer open={shareSheetOpen} onOpenChange={setShareSheetOpen}>
+      <Drawer open={menuOpen} onOpenChange={open => { if (!open) closeOptions(); }}>
         {/* On desktop a centred column under the player, not a sheet across the whole window. */}
-        <DrawerContent scrollable glass className="px-4 pb-6 md:left-[calc(50%_-_15rem)] md:right-auto md:w-[30rem]">
+        <DrawerContent scrollable glass={!scrollerHeader} hideHandle={!scrollerHeader}
+          className={scrollerHeader ? 'scroller-drawer' : 'px-4 pb-6 md:left-[calc(50%_-_15rem)] md:right-auto md:w-[30rem]'}>
+          {scrollerHeader ? (
+            <DrawerHeader className="scroller-drawer-head">
+              <DrawerTitle className="sr-only">{t('postOptions.options')}</DrawerTitle>
+              {!isLiveSlide && (
+                <button type="button" aria-pressed={!filtersOpen} onClick={() => {
+                  onClose();
+                  setShareSheetOpen(true);
+                }}>{t('feedView.untitled')}</button>
+              )}
+              <button type="button" aria-pressed={!!filtersOpen} onClick={() => {
+                setShareSheetOpen(false);
+                onFeedMenu?.();
+              }}>{t('explorePage.filters')}</button>
+              <button type="button" data-drawer-close onClick={closeOptions} aria-label={t('common.close')}><X /></button>
+            </DrawerHeader>
+          ) : (
           <DrawerHeader className="relative pb-2">
             <DrawerTitle className="text-white text-lg">{_copy("copy.d0db8b5e364b", { defaultValue: "Options" })}</DrawerTitle>
           </DrawerHeader>
+          )}
+          {filtersOpen || isLiveSlide ? feedOptions : (
           <div className="flex flex-col gap-1">
+            {scrollerHeader && (
+              <div className="scroller-shortcuts">
+                <button type="button" disabled={isVoting} aria-pressed={thumbMine}
+                  onClick={() => { closeOptions(); handleVote(); }}>
+                  <ThumbIcon heart nod={thumbMine} down={thumbDown} />{t('reactionInfo.labels.like')}
+                </button>
+                <button type="button" onClick={() => { closeOptions(); setCommentsInitialTab('replies'); setShowComments(true); }}>
+                  <MessageSquare />{_copy("copy.355f79f29d7d", { defaultValue: "Comments" })}
+                </button>
+                <button type="button" onClick={handleCopyLink}>
+                  <Link />{_copy("copy.d9a664a0310b", { defaultValue: " Copy Link" })}
+                </button>
+                <button type="button" onClick={() => { closeOptions(); setShowTipModal(true); }}>
+                  <Gem />{_copy("copy.a4245a3c4f56", { defaultValue: "Tip" })}
+                </button>
+              </div>
+            )}
             {/* The player's own buttons, as on a video in the feed: loop,
                 speed, subtitles, picture in picture, full screen, sound. The
                 toggles keep the menu open so you can see what changed. */}
-            {!!currentShort.videoUrl && !currentShort.imageUrls?.length && !currentShort.reelPost && (
+            {playableVideo && (
               <div data-shorts-player-rows className="flex flex-col gap-1 border-b border-white/10 pb-1 mb-1">
                 <button
                   type="button"
@@ -3091,8 +3162,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
                     type="button"
                     onClick={() => {
                       setShareSheetOpen(false);
-                      // The subtitles menu belongs to the CC button in the
-                      // control row; open it once the drawer has gone.
+                      // Keep the same CC trigger mounted when the drawer closes.
                       window.setTimeout(() => captionSlot.querySelector<HTMLButtonElement>('button')?.click(), 320);
                     }}
                     className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
@@ -3117,10 +3187,19 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
                   {isFullscreen ? <Minimize className="w-5 h-5" /> : <Maximize className="w-5 h-5" />}
                   {isFullscreen ? _copy("copy.37fd4e355ba3", { defaultValue: "Exit fullscreen" }) : _copy("copy.4a56b3cb6008", { defaultValue: "Enter fullscreen" })}
                 </button>
-                <button type="button" onClick={toggleMute} className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left">
-                  {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
-                  {isMuted ? _copy("copy.ce4ee4efc5e3", { defaultValue: "Unmute" }) : _copy("copy.8dd6857baf02", { defaultValue: "Mute" })}
+              </div>
+            )}
+            {(playableVideo || (scrollerHeader && !!currentShort.soundtrackUrl)) && (
+              <div className={scrollerHeader ? 'scroller-volume' : 'contents'}>
+                <button type="button" onClick={handleSpeakerClick} className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left">
+                  {speakerSilent ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+                  {speakerSilent ? _copy("copy.ce4ee4efc5e3", { defaultValue: "Unmute" }) : _copy("copy.8dd6857baf02", { defaultValue: "Mute" })}
                 </button>
+                {scrollerHeader && (
+                  <input type="range" min="0" max="1" step="0.01" data-vaul-no-drag
+                    aria-label={t('videoPlayer.volume')} value={speakerSilent ? 0 : shortsVolume}
+                    onChange={event => setShortsVolume(event.currentTarget.valueAsNumber)} />
+                )}
               </div>
             )}
             {!!currentShort.videoUrl && !currentShort.imageUrls?.length && !currentShort.gated
@@ -3183,11 +3262,11 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
               className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
             >
               <Flag className="w-5 h-5" />{_copy("copy.5d0faf6c887c", { defaultValue: " Report" })}</button>
-            <button
+            {!scrollerHeader && <button
               onClick={handleCopyLink}
               className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
             >
-              <Link className="w-5 h-5" />{_copy("copy.d9a664a0310b", { defaultValue: " Copy Link" })}</button>
+              <Link className="w-5 h-5" />{_copy("copy.d9a664a0310b", { defaultValue: " Copy Link" })}</button>}
             <button
               onClick={() => { setShareSheetOpen(false); setCommentsInitialTab('reposts'); setShowComments(true); }}
               className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
@@ -3271,6 +3350,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
               </>
             )}
           </div>
+          )}
         </DrawerContent>
       </Drawer>
 
