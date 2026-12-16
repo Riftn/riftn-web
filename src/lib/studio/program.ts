@@ -28,6 +28,7 @@
 import type { WhipSession } from '@/lib/livepeer/whip';
 import { createLogger } from '@/lib/logger';
 import { startFrameClock } from './frame-clock';
+import { openCanvasOutput, openFrameSource, type CanvasOutput, type FrameSource } from '@/lib/livepeer/track-frames';
 
 const logger = createLogger('ProgramOutput');
 
@@ -132,6 +133,7 @@ export function pixelRect(rect: FrameRect, width: number, height: number) {
 }
 
 function mediaSize(el: CanvasImageSource): { w: number; h: number } {
+  if (typeof VideoFrame !== 'undefined' && el instanceof VideoFrame) return { w: el.displayWidth, h: el.displayHeight };
   if (el instanceof HTMLVideoElement) return { w: el.videoWidth, h: el.videoHeight };
   if (el instanceof HTMLImageElement) return { w: el.naturalWidth, h: el.naturalHeight };
   const sized = el as { width?: number; height?: number };
@@ -183,21 +185,12 @@ function shapePath(ctx: CanvasRenderingContext2D, shape: SourceShape, x: number,
   ctx.closePath();
 }
 
-function playTrack(track: MediaStreamTrack): HTMLVideoElement {
-  const video = document.createElement('video');
-  video.srcObject = new MediaStream([track]);
-  video.muted = true;
-  video.playsInline = true;
-  video.autoplay = true;
-  void video.play().catch((error) => logger.warn('Base picture failed to play', error));
-  return video;
-}
-
 export function createProgramOutput(): ProgramOutput {
   let raw: WhipSession | null = null;
   let wrapped: WhipSession | null = null;
   let baseTrack: MediaStreamTrack | null = null;
-  let baseVideo: HTMLVideoElement | null = null;
+  // Read frame by frame where possible, so a hidden tab keeps feeding it.
+  let baseIn: FrameSource | null = null;
 
   let card: ProgramCard | null = null;
   let cardChangedAt = 0;
@@ -209,6 +202,7 @@ export function createProgramOutput(): ProgramOutput {
   let ctx: CanvasRenderingContext2D | null = null;
   let canvasStream: MediaStream | null = null;
   let canvasTrack: MediaStreamTrack | null = null;
+  let output: CanvasOutput | null = null;
   let stopClock: (() => void) | null = null;
   let onSender: 'base' | 'canvas' = 'base';
   const listeners = new Set<(active: boolean) => void>();
@@ -227,14 +221,15 @@ export function createProgramOutput(): ProgramOutput {
   const setBase = (track: MediaStreamTrack | null) => {
     if (track === baseTrack) return;
     baseTrack = track;
-    if (baseVideo) baseVideo.srcObject = null;
-    baseVideo = track ? playTrack(track) : null;
+    baseIn?.stop();
+    baseIn = track ? openFrameSource(track) : null;
   };
 
   const size = () => {
     const settings = baseTrack?.getSettings?.() ?? {};
-    const w = baseVideo?.videoWidth || settings.width || 0;
-    const h = baseVideo?.videoHeight || settings.height || 0;
+    const base = baseIn?.size();
+    const w = base?.w || settings.width || 0;
+    const h = base?.h || settings.height || 0;
     return outputSize(w, h);
   };
 
@@ -290,7 +285,8 @@ export function createProgramOutput(): ProgramOutput {
     if (!card && previousCard && fade >= 1) previousCard = null;
 
     if (cardAlpha < 1) {
-      if (!baseVideo || baseVideo.readyState < 2 || !drawCover(ctx, baseVideo, 0, 0, width, height)) {
+      const baseImage = baseIn?.image();
+      if (!baseImage || !drawCover(ctx, baseImage, 0, 0, width, height)) {
         ctx.fillStyle = '#000';
         ctx.fillRect(0, 0, width, height);
       }
@@ -321,6 +317,7 @@ export function createProgramOutput(): ProgramOutput {
         painter = null;
       }
     }
+    output?.push();
   };
 
   const ensureCanvas = () => {
@@ -331,14 +328,12 @@ export function createProgramOutput(): ProgramOutput {
     canvas.height = height;
     ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) throw new Error('Canvas 2D is unavailable, so the studio cannot be composited.');
+    // Frames are pushed after each draw rather than captured off the page,
+    // so the output keeps its rate while the creator is on another tab.
+    output = openCanvasOutput(canvas, FRAME_RATE);
+    canvasStream = output.stream;
+    canvasTrack = output.track;
     drawFrame();
-    canvasStream = canvas.captureStream(FRAME_RATE);
-    canvasTrack = canvasStream.getVideoTracks()[0] ?? null;
-    try {
-      if (canvasTrack) canvasTrack.contentHint = 'motion';
-    } catch {
-      /* read-only on older engines */
-    }
     stopClock = startFrameClock(FRAME_RATE, drawFrame);
     logger.info('Program output started', { width, height });
   };
@@ -346,7 +341,8 @@ export function createProgramOutput(): ProgramOutput {
   const retireCanvas = () => {
     stopClock?.();
     stopClock = null;
-    canvasTrack?.stop();
+    output?.stop();
+    output = null;
     canvasTrack = null;
     canvasStream = null;
     canvas = null;
@@ -428,8 +424,8 @@ export function createProgramOutput(): ProgramOutput {
       painter = null;
       await sync();
       retireCanvas();
-      if (baseVideo) baseVideo.srcObject = null;
-      baseVideo = null;
+      baseIn?.stop();
+      baseIn = null;
       baseTrack = null;
     },
   };

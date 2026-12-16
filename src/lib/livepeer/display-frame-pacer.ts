@@ -33,7 +33,10 @@ export function paceDisplayFrames(
     track = new Generator({ kind: 'video' });
     const { readable } = new Processor({ track: source, maxBufferSize: 1 });
     const { writable } = track;
-    const enabled = source.enabled && !source.muted;
+    // Only the creator's own pause turns the picture off. A capture the
+    // browser mutes (the shared tab or window went to the background) keeps
+    // its last frame on air: disabling it here sent viewers black frames.
+    const enabled = source.enabled;
     track.enabled = enabled;
     tuneDisplayTrack(track);
     worker = new Worker(new URL('./display-frame-pacer.worker.ts', import.meta.url), { type: 'module' });
@@ -47,7 +50,7 @@ export function paceDisplayFrames(
   const output = track;
   const frameWorker = worker;
   const syncEnabled = () => {
-    const enabled = source.enabled && !source.muted && source.readyState === 'live';
+    const enabled = source.enabled && source.readyState === 'live';
     if (output.enabled === enabled) return;
     output.enabled = enabled;
     frameWorker.postMessage({ type: 'enabled', enabled });
