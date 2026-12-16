@@ -1,7 +1,7 @@
 /**
  * VideoGlitchLoader
  * -----------------
- * Loading state for videos: renders the poster/first-frame with an
+ * Overlay on the player’s own poster or first frame. Optional
  * RGB-split glitch + scanlines + a jittering TV-static texture, plus a
  * full-width horizontal "tracking error" line of pure TV snow that rolls
  * down the frame.
@@ -12,8 +12,8 @@
  * and the static/scanlines/slice keep running on their own.
  *
  * The glitch itself is opt-in (lib/video-glitch, off by default). Without it
- * this is still the video loading state — the first frame, dimmed, with a
- * soft pulse — so both mount sites render it unconditionally either way.
+ * the existing picture stays in place under a dimmed, pulsing overlay.
+ * Only the optional colour channels need copies of the picture.
  */
 import { memo, useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
@@ -34,12 +34,15 @@ const CHANNEL_EDGE_MASK =
 
 interface VideoGlitchLoaderProps {
   poster?: string;
+  /** Match the underlying picture, including the left edge in standard feeds. */
+  posterFit?: string;
   className?: string;
   rounded?: string;
 }
 
 export const VideoGlitchLoader = memo(function VideoGlitchLoader({
   poster,
+  posterFit = 'object-cover',
   className,
   rounded = 'rounded-lg',
 }: VideoGlitchLoaderProps) {
@@ -59,23 +62,14 @@ export const VideoGlitchLoader = memo(function VideoGlitchLoader({
       data-keep-dark
       aria-hidden="true"
     >
-      {showPoster ? (
+      {showPoster && glitch && (
         <>
-          {/* Base frame */}
-          <img
-            src={poster}
-            alt=""
-            onError={() => setPosterFailed(true)}
-            className="absolute inset-0 w-full h-full object-cover"
-            draggable={false}
-          />
-          {glitch && (
-          <>
           {/* Red channel offset */}
           <img
             src={poster}
             alt=""
-            className="absolute inset-0 w-full h-full object-cover mix-blend-screen opacity-70"
+            onError={() => setPosterFailed(true)}
+            className={cn('absolute inset-0 w-full h-full mix-blend-screen opacity-70', posterFit)}
             style={{
               filter: 'brightness(1.1) contrast(1.05) drop-shadow(2px 0 0 rgba(255,0,64,0.9))',
               animation: 'video-glitch-r 0.9s steps(1) infinite',
@@ -88,7 +82,8 @@ export const VideoGlitchLoader = memo(function VideoGlitchLoader({
           <img
             src={poster}
             alt=""
-            className="absolute inset-0 w-full h-full object-cover mix-blend-screen opacity-70"
+            onError={() => setPosterFailed(true)}
+            className={cn('absolute inset-0 w-full h-full mix-blend-screen opacity-70', posterFit)}
             style={{
               filter: 'brightness(1.1) contrast(1.05) drop-shadow(-2px 0 0 rgba(0,220,255,0.9))',
               animation: 'video-glitch-c 0.9s steps(1) infinite',
@@ -97,10 +92,9 @@ export const VideoGlitchLoader = memo(function VideoGlitchLoader({
             }}
             draggable={false}
           />
-          </>
-          )}
         </>
-      ) : (
+      )}
+      {!showPoster && (
         <div className="absolute inset-0 theme-skeleton animate-pulse" />
       )}
       {glitch ? (
