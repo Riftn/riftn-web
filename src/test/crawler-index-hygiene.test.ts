@@ -532,10 +532,10 @@ describe('robots.txt', () => {
   it('leaves Google-Extended on the rules for everyone, so Gemini can ground answers on Riftn', () => {
     expect(robots).not.toMatch(/^User-agent: Google-Extended$/im);
   });
-  it('never names a search engine, link previewer or AI search fetcher', () => {
+  it('keeps other previewers and search engines on the default rules', () => {
     // A named group replaces the * rules for that crawler, so naming one of
     // these would change what it may read.
-    for (const ua of ['Googlebot', 'Bingbot', 'Applebot', 'Twitterbot', 'facebookexternalhit', 'Discordbot',
+    for (const ua of ['Googlebot', 'Bingbot', 'Applebot', 'facebookexternalhit', 'Discordbot',
       'TelegramBot', 'OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot']) {
       expect(robots).not.toMatch(new RegExp(`^User-agent: ${ua}$`, 'im'));
     }

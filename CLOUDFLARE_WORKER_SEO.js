@@ -7532,6 +7532,10 @@ async function handleRequest(request, env, ctx) {
   const visitorIp = edgeVisitorIp(request);
   const maintenance = await edgeMaintenanceResponse(request, env);
   if (maintenance) return maintenance;
+  const cardUrl = new URL(request.url);
+  if (cardUrl.origin === APP_URL && cardUrl.pathname === X_CARD_PATH && ['GET', 'HEAD'].includes(request.method)) {
+    return xCardAsset(cardUrl, env);
+  }
   if (isAccountMcpRoute(new URL(request.url).pathname)) return handleAccountMcp(canonicalOriginRequest(request), env);
   if (new URL(request.url).pathname.startsWith('/api/editor/presence/')) {
     return handleEditorPresence(canonicalOriginRequest(request), env);
@@ -9816,8 +9820,74 @@ async function handleRequest(request, env, ctx) {
   }
 }
 
+
+// Keep X's image URL on Riftn. Only the existing, fixed card transforms
+// may be fetched, never an arbitrary URL supplied by a reader.
+const X_CARD_PATH = '/_og/x-card/v1.jpg';
+function trustedCardTransform(value) {
+  if (!value?.startsWith(IMAGE_TRANSFORM_BASE) || value.length > 2048) return false;
+  const rest = value.slice(IMAGE_TRANSFORM_BASE.length);
+  const slash = rest.indexOf('/');
+  if (![CARD_COVER, CARD_PAD, 'format=jpeg,width=1200,height=630,fit=pad,background=%23000000'].includes(rest.slice(0, slash))) return false;
+  const source = rest.slice(slash + 1);
+  if (/[\s\\#]|\.\.|%2e/i.test(source)) return false;
+  return source.startsWith(CDN_ORIGIN + '/') || source.startsWith(TRANSFORM_SOURCE_ORIGIN + '/_og/storage/');
+}
+
+async function xCardAsset(url, env) {
+  const source = url.searchParams.get('image');
+  if (!trustedCardTransform(source)) return new Response(null, { status: 404 });
+  try {
+    const image = await fetch(source, { redirect: 'error', signal: AbortSignal.timeout(4500) });
+    if (image.status === 200 && /^image\/jpeg\b/i.test(image.headers.get('content-type') || '') &&
+        Number(image.headers.get('content-length')) < 5000000) {
+      const bytes = new Uint8Array(await image.arrayBuffer());
+      if (bytes.length < 5000000 && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) {
+        return new Response(bytes, { headers: {
+          'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff',
+        } });
+      }
+    }
+  } catch { /* A timed-out thumbnail should still have a card. */ }
+  const fallback = await env.ASSETS.fetch(new Request(shareImage('fallback')));
+  return new Response(fallback.body, { status: fallback.status, headers: {
+    'Content-Type': fallback.headers.get('content-type') || 'image/jpeg', 'Cache-Control': 'no-store',
+  } });
+}
+
+function xCardHead(html, url) {
+  return html.replace(/<head\b[^>]*>[\s\S]*?<\/head>/i, head => {
+    const tags = [];
+    const rest = head.replace(/<meta\s+(?:name|property)="(?:twitter:|og:)[^"]+"[^>]*>/gi, tag => {
+      tags.push(tag);
+      return '';
+    });
+    const value = key => tags.find(t => t.includes('="' + key + '"'))?.match(/content="([^"]*)"/)?.[1];
+    const path = url.pathname.replace(/^\/(?:app\/)?|\/$/g, '');
+    const original = value('og:image') || value('twitter:image');
+    let image = original;
+    if (!image || (path && image.startsWith(APP_URL + '/og/home.jpg'))) {
+      image = shareImage(OG_CARD_ROUTES.has(path) ? path : 'fallback');
+    }
+    if (trustedCardTransform(image)) image = APP_URL + X_CARD_PATH + '?image=' + encodeURIComponent(image.replace(/&amp;/g, '&'));
+    if (image.startsWith(APP_URL + '/og/')) image = image.replace(/\?v=\d+$/, '?v=' + (Number(OG_CARD_REV) + 1));
+    const keep = tags.filter(t => !/="(?:twitter:card|twitter:image|og:image|og:image:secure_url)"/i.test(t));
+    const safe = escHtml(image.replace(/&amp;/g, '&'));
+    const card = '<meta name="twitter:card" content="summary_large_image">\n' +
+      '<meta name="twitter:image" content="' + safe + '">\n<meta property="og:image" content="' + safe + '">';
+    return rest.replace(/^(<head\b[^>]*>(?:\s*<meta charset=[^>]+>)?)/i, prefix => prefix + '\n' + card + '\n' + keep.join('\n') + '\n');
+  });
+}
+
 export default {
   async fetch(request, env, ctx) {
+    const target = new URL(request.url);
+    const publicRead = target.origin === APP_URL && ['GET', 'HEAD'].includes(request.method);
+    const twitter = publicRead && /\bTwitterbot\b/i.test(request.headers.get('User-Agent') || '');
+    if (twitter && target.searchParams.get(APP_ESCAPE_PARAM) === '1' && !/^\/(?:api|_api|_sb|auth)\//.test(target.pathname)) {
+      target.searchParams.delete(APP_ESCAPE_PARAM);
+      request = new Request(target, request);
+    }
     const response = await handleRequest(request, env, ctx);
     if (!response.headers.get('content-type')?.toLowerCase().startsWith('text/html')) return response;
     const url = new URL(request.url);
@@ -9830,6 +9900,13 @@ export default {
     if (!headers.has('Content-Security-Policy')) {
       headers.set('Content-Security-Policy', "base-uri 'self'; object-src 'none'; frame-ancestors 'self'");
       if (!headers.has('X-Frame-Options')) headers.set('X-Frame-Options', 'SAMEORIGIN');
+    }
+    if (twitter && request.method === 'GET' && response.status === 200 && !/^\/(?:api|_api|_sb|auth)\//.test(url.pathname)) {
+      headers.delete('content-length');
+      headers.delete('content-encoding');
+      headers.delete('etag');
+      if (!/user-agent/i.test(headers.get('vary') || '')) headers.append('Vary', 'User-Agent');
+      return new Response(xCardHead(await response.text(), url), { headers });
     }
     return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
   },
