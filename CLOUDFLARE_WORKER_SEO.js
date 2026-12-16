@@ -4143,7 +4143,7 @@ async function sharedItemPreview(section, url) {
     });
   };
   const read = async (endpoint, headers = {}) => {
-    const response = await fetch(endpoint, { headers, redirect: 'manual', signal: AbortSignal.timeout(5500) });
+    const response = await fetch(endpoint, { headers, redirect: 'error', signal: AbortSignal.timeout(3000) });
     return response.ok ? response.json() : null;
   };
   try {
@@ -4656,7 +4656,7 @@ const LIVE_CLIP_PATH = /^\/(?:app\/)?clip\/(\d{1,15})\/?$/;
 const LIVE_CLIP_COLUMNS = 'short_id,title,stream_title,stream_token_id,streamer_username,clipper_username,kind,video_url,poster_url,card_url,duration_seconds,post_token_id,posted_at';
 
 function buildClipHtml(clip) {
-  const canonicalUrl = `${APP_URL}/app/clip/${clip.short_id}`;
+  const canonicalUrl = `${APP_URL}/clip/${clip.short_id}`;
   const name = clip.title || clip.stream_title || 'Live clip';
   const streamer = clip.streamer_username ? `@${clip.streamer_username}` : 'a Riftn streamer';
   const by = clip.kind === 'viewer' && clip.clipper_username ? `, clipped by @${clip.clipper_username}` : '';
@@ -7741,7 +7741,6 @@ async function handleRequest(request, env, ctx) {
       const language = html.match(/<html[^>]* lang="([^"]+)"/i)?.[1] || 'en';
       html = searchDocument(html, route, language, searchPost, searchHandle, stream, catalogPage);
       if (replyPreview) {
-        html = html.replace(/<title>[^<]*<\/title>/i, () => '<title>' + escHtml(replyPreview.title) + '</title>');
         html = html.replace(/(<meta (?:property|name)="(?:og|twitter):(title|description|url)" content=")[^"]*"/gi,
           (_, before, key) => before + escFnAttr(replyPreview[key.toLowerCase()]) + '"');
       }
@@ -8103,8 +8102,6 @@ async function handleRequest(request, env, ctx) {
     const embedDeps = {
       appUrl: APP_URL,
       fetchPost: fetchPostRecord,
-      resolveSlug: resolveArticleSlugTokenId,
-      resolveNewPost: resolveNewPostTokenId,
       labelOf: postLabel,
       imageOf: postSitemapImage,
       mediaUrl: (raw) => (/^https?:\/\//i.test(raw) ? raw : `${CDN_ORIGIN}/${String(raw).replace(/^\/+/, '')}`),
@@ -9695,7 +9692,7 @@ async function handleRequest(request, env, ctx) {
       if (liveCopy) html = enrichLivePostMeta(html, liveCopy);
       // oEmbed discovery: WordPress, Ghost, Iframely, Embedly and Mastodon's
       // link cards turn a pasted post link into the embedded post.
-      const oembedTag = ['c', 'comment', 'replies'].some(key => url.searchParams.has(key)) ? '' : oembedLinkTag(APP_URL, record);
+      const oembedTag = oembedLinkTag(APP_URL, record);
       if (oembedTag) html = html.replace('</head>', () => `${oembedTag}</head>`);
       // The VideoObject is repaired first, while it is still its own node;
       // socialPostingLd then nests it under the post as it stands.

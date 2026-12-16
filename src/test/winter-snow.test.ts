@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { snowCount, snowDots, winterSky } from '@/lib/winterSky';
+import { snowCount } from '@/lib/winterSky';
 
 const source = (path: string) => readFileSync(resolve(process.cwd(), 'src', path), 'utf8');
 
@@ -10,9 +10,19 @@ describe('Winter', () => {
     expect(snowCount(390, 844)).toBe(snowCount(844, 390));
     expect(snowCount(390, 844)).toBeLessThan(snowCount(1360, 852) / 2);
     expect(snowCount(3840, 2160)).toBe(230);
-    expect(snowDots(80, 120, 9, 57, 1).match(/M/g)).toHaveLength(9);
-    expect(winterSky(true)).toContain(snowDots(720, 670, 105, 779, 1.05));
-    expect(winterSky()).not.toMatch(/NaN|Infinity/);
+  });
+
+  it('selects the alpine painting by shape without downloading both in the feed', () => {
+    const scene = source('components/app/WinterSnow.tsx');
+    expect(scene).toContain('min-aspect-ratio: 1/1');
+    for (const name of ['landscape', 'portrait']) {
+      expect(scene).toContain("import('@/assets/winter/" + name + ".json')");
+      const { width, height, uri } = JSON.parse(source('assets/winter/' + name + '.json'));
+      expect(width > height).toBe(name === 'landscape');
+      expect(uri).toMatch(/^data:image\/webp;base64,UklGR/);
+      expect(uri.length).toBeLessThan(400_000);
+    }
+    expect(JSON.parse(source('assets/winter/preview.json')).uri.length).toBeLessThan(32_000);
   });
 
   it('keeps the boot fill, feed and both ways into a post open to the sky', () => {

@@ -382,8 +382,8 @@ async function render(db: any, wallet: string, body: any) {
 
   const streamer = row.streamer_username ? `@${row.streamer_username}` : 'the stream';
   const ass = buildAss([], end - start, {
-    title: `Clip from ${streamer}`,
-    url: `riftn.com/app/clip/${row.short_id}`,
+    title: `Watch ${streamer} live`,
+    url: `dehub.io/clip/${row.short_id}`,
     host: row.streamer_username ? `@${row.streamer_username}` : undefined,
   });
   const failed = await sendToWorker(worker, {
