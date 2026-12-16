@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { normalizeSubReferral } from '@/lib/affiliate-subref';
@@ -16,6 +16,7 @@ import { resolveDeepLinkTarget } from "@/lib/affiliateDeepLink";
 import { getAffiliateShareImageUrl } from "@/lib/affiliateShareImage";
 import { DEFAULT_AFFILIATE_LANDING, ownLandingCtaLabel, ownLandingHeadline, ownLandingMessage, parseLandingCtas, withAffiliateRef, type AffiliateLandingCustomization } from "@/lib/affiliate";
 import { API_ORIGIN } from '@/lib/api/api-origin';
+import { APP_STORE_URL, GOOGLE_PLAY_URL } from '@/lib/desktop-app';
 
 
 const SITE = typeof window !== "undefined" ? window.location.origin : "https://riftn.com";
@@ -48,6 +49,38 @@ export default function ReferralLanding() {
   const pageUrl = `${SITE}/r/${code}`;
   const shareUrl = subId ? `${pageUrl}?sub=${encodeURIComponent(subId)}` : pageUrl;
   const ctaUrl = withAffiliateRef("/app", code, subId);
+
+  // On a phone without the app, send people to their store with the invite
+  // still attached. Google Play hands `referrer` to the app on first launch;
+  // the App Store has no equivalent, so the link goes on the clipboard and the
+  // app picks it up on its first open.
+  const store = useMemo(() => {
+    if (!valid || typeof navigator === "undefined") return null;
+    const ua = navigator.userAgent || "";
+    if (/android/i.test(ua)) {
+      const referrer = new URLSearchParams({ ref: code });
+      if (subId) referrer.set("sub", subId);
+      return { os: "android" as const, href: `${GOOGLE_PLAY_URL}&referrer=${encodeURIComponent(referrer.toString())}` };
+    }
+    if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) {
+      return { os: "ios" as const, href: APP_STORE_URL };
+    }
+    return null;
+  }, [valid, code, subId]);
+
+  const openStore = async (e: MouseEvent<HTMLAnchorElement>) => {
+    if (!store) return;
+    recordAffiliateCtaClick(code, store.os === "ios" ? "/app-store" : "/google-play", getPersistedViewerAddress());
+    if (store.os !== "ios") return;
+    e.preventDefault();
+    try {
+      await Promise.race([
+        navigator.clipboard?.writeText(shareUrl),
+        new Promise((resolve) => setTimeout(resolve, 500)),
+      ]);
+    } catch { /* the store still opens; the web sign-up keeps the invite */ }
+    window.location.href = store.href;
+  };
 
   // Attribution has to be written before the destination page mounts, so the
   // cookie and the redirect happen in one effect rather than racing a <Navigate>
@@ -214,7 +247,14 @@ export default function ReferralLanding() {
                 </nav>
               )}
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                <Button asChild size="lg">
+                {store && (
+                  <Button asChild size="lg">
+                    <a href={store.href} onClick={openStore} rel="noopener">
+                      {store.os === "ios" ? t('download.ios.button') : t('dehubAppPage.googlePlay')}
+                    </a>
+                  </Button>
+                )}
+                <Button asChild size="lg" variant={store ? "outline" : "default"}>
                   <Link
                     to={landing.destination ? withAffiliateRef(landing.destination, code, subId) : ctaUrl}
                     onClick={() => recordAffiliateCtaClick(code, landing.destination || "/app", getPersistedViewerAddress())}
