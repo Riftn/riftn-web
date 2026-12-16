@@ -799,6 +799,7 @@ interface VideoCardProps {
   onPostPlayback?: (playback: PostPlayback | null) => void;
   /** Dedicated post: navigation stays on the player and utilities below it. */
   postPage?: boolean;
+  postCreator?: ReactNode;
   onBack?: () => void;
   /** Dedicated pages own one shared comments window below the post card. */
   onOpenComments?: (tab?: 'replies' | 'quotes' | 'reposts' | 'search') => void;
@@ -841,7 +842,7 @@ function WideRailsRow({ enabled, rails, panel, children }: { enabled: boolean; r
   );
 }
 
-const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, playAudioInline = false, aboveFold = false, deferMediaOnBoot = false, firstFeedPost = false, onOpenComments, onPostPlayback }: VideoCardProps) {
+const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCreator, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, playAudioInline = false, aboveFold = false, deferMediaOnBoot = false, firstFeedPost = false, onOpenComments, onPostPlayback }: VideoCardProps) {
   const { previewHandoff, openAudienceProfile } = usePreviewAudienceProfile(
     video.id, video.title, video.creatorUsername ? `@${video.creatorUsername}` : video.channel, video.channelAvatar,
   );
@@ -3701,7 +3702,9 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
                     <TranslatableText publicContent text={shownTitle} className={tabletPortrait ? "text-white text-inherit leading-snug mb-3 break-words" : stage ? "text-white text-[15px] font-bold mb-0.5" : "text-white text-[14px] mb-1"} as="h3" hideControls auto={false} />
                   </div>
                 )}
-                {shownDesc && (
+                </>)}
+                {postCreator && <div data-watch-creator>{postCreator}</div>}
+                {!contentWarning.hidden && !wideRails && shownDesc && (
                   <ExpandableDescription
                     description={shownDesc}
                     isImmersive={isImmersive || !!stage || tabletPortrait}
@@ -3710,7 +3713,6 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
                     hiddenLinkPreviews={video.hiddenLinkPreviews}
                   />
                 )}
-                </>)}
               </>
             );
           })()}

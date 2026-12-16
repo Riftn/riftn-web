@@ -1,0 +1,83 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fireEvent, render, renderHook } from '@testing-library/react';
+import { MemoryRouter, useLocation } from 'react-router-dom';
+import { afterEach, expect, it, vi } from 'vitest';
+import {
+  ImmersiveDesktopContext, immersiveColumnsFor, listColumnsFor,
+  useFeedViewMode, useFeedViewModes, writeFeedViewModes,
+} from '@/lib/feed-view-mode';
+import { ImmersiveHeader } from '@/components/app/navigation/ImmersiveHeader';
+
+const mocks = vi.hoisted(() => ({ toggle: vi.fn(), history: vi.fn() }));
+vi.mock('@/components/app/navigation/SidebarNavItem', () => ({ NAV_LABEL_KEYS: {} }));
+vi.mock('@/constants/app.constants', () => ({ isKidsModePath: () => false }));
+vi.mock('@/contexts/SidebarCollapseContext', () => ({
+  useSidebarCollapse: () => ({ toggleCollapse: mocks.toggle, isCollapsed: false }),
+}));
+vi.mock('@/hooks/use-search-history', () => ({ useSearchHistory: () => ({ addToHistory: mocks.history }) }));
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('@/lib/overlay-open', () => ({ useAnyOverlayOpen: () => false }));
+vi.mock('@/lib/comments-split', () => ({ closeCommentsSplit: () => false }));
+
+afterEach(() => { localStorage.removeItem('feed-view-mode'); });
+
+it('keeps the synced phone view when Immersive changes the desktop presentation', () => {
+  writeFeedViewModes({ home: 'grid', videos: 'grid' });
+  const desktop = { mode: 'list' as const, select: vi.fn(), post: false };
+  let active = true;
+  const probe = renderHook(() => [useFeedViewMode(), useFeedViewModes().home], {
+    wrapper: ({ children }) => (
+      <ImmersiveDesktopContext.Provider value={active ? desktop : null}>{children}</ImmersiveDesktopContext.Provider>
+    ),
+  });
+  expect(probe.result.current).toEqual(['list', 'grid']);
+  active = false;
+  probe.rerender();
+  expect(probe.result.current).toEqual(['grid', 'grid']);
+  probe.unmount();
+});
+
+it('keeps the other themes and narrow screens on their original column counts', () => {
+  expect([390, 768, 1023, 1024, 1199, 1200, 1440, 1680, 2200].map(immersiveColumnsFor))
+    .toEqual([1, 2, 2, 2, 2, 3, 3, 4, 5]);
+  expect(listColumnsFor(1440)).toBe(4);
+});
+
+it('opens the guide, uses the existing composer and sends one trimmed query to Explore', () => {
+  const create = vi.fn();
+  function CurrentPath() {
+    const { pathname, search } = useLocation();
+    return <output>{pathname}{search}</output>;
+  }
+  const view = render(<MemoryRouter>
+    <ImmersiveHeader post={false} onHome={vi.fn()} onCreate={create} onWarm={vi.fn()}
+      connecting={false} signedIn actionLabel="Create" account={{ name: 'Viewer', avatar: null, unread: 4 }} />
+    <CurrentPath />
+  </MemoryRouter>);
+  fireEvent.click(view.getByRole('button', { name: 'copy.041aefc44394' }));
+  fireEvent.click(view.getByRole('button', { name: 'Create' }));
+  expect(mocks.toggle).toHaveBeenCalledOnce();
+  expect(create).toHaveBeenCalledOnce();
+  expect(view.getByRole('link', { name: 'nav.notifications' }).getAttribute('href')).toBe('/app/notifications');
+  const form = view.getByRole('search');
+  fireEvent.submit(form);
+  expect(mocks.history).not.toHaveBeenCalled();
+  fireEvent.change(view.getByRole('searchbox'), { target: { value: '  film & games  ' } });
+  fireEvent.submit(form);
+  expect(mocks.history).toHaveBeenCalledWith('film & games');
+  expect(view.getByText('/app/explore?q=film%20%26%20games')).toBeTruthy();
+  view.unmount();
+});
+
+it('uses the same watch layout for the feed overlay and a direct video link', () => {
+  const read = (file: string) => readFileSync(resolve(__dirname, '..', file), 'utf8');
+  const layout = read('components/app/AppLayout.tsx');
+  expect(layout).toContain('onHomeFeed || isPostRoute');
+  expect(layout).toContain("theme === 'immersive' && desktop && mediaRoute");
+  expect(read('pages/app/SinglePostPage.tsx')).toContain('data-immersive-watch={desktopWatch || undefined}');
+  const css = read('styles/immersive-desktop.css');
+  expect(css).toContain('@media (min-width: 1024px)');
+  expect(css).toContain('[data-post-overlay], [data-post-overlay-backdrop]');
+  expect(css).toContain('[data-post-route] [data-home-tabs]');
+});
