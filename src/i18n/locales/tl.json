@@ -148,6 +148,7 @@
     "videoSize": "Lampas sa {{n}} MB ang video na iyan. Pumili ng mas maliit."
   },
   "textFeed": {
+    "searchPlaceholder": "Maghanap ng text post",
     "errorTitle": "Hindi ma-load ang mga post",
     "errorBody": "Subukang i-load ulit ang text feed.",
     "emptyTitle": "Wala pang text post",
@@ -2764,6 +2765,10 @@
     "searchResultCountPlural": "Mga resulta ng {{count}} para sa \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "Mga bansa",
+    "filterThemes": "Mga tema",
+    "sortMostChannels": "Pinakamaraming channel",
+    "sortAZ": "A hanggang Z",
     "filterCountry": "Bansa",
     "seoTitle": "Live TV: Libreng Channels Mula sa Buong Mundo",
     "seoDescription": "Manood ng libreng live TV channels mula sa buong mundo sa Riftn. Balita, sports, entertainment at marami pang iba, streamed sa browser, walang subscription na kailangan.",

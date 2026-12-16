@@ -781,6 +781,7 @@
     "videoSize": "That video is over {{n}} MB. Pick a smaller one."
   },
   "textFeed": {
+    "searchPlaceholder": "Search text posts",
     "errorTitle": "Posts could not load",
     "errorBody": "Try loading the text feed again.",
     "emptyTitle": "No text posts yet",
@@ -3949,6 +3950,10 @@
     "searchResultCountPlural": "{{count}} results for \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "Countries",
+    "filterThemes": "Themes",
+    "sortMostChannels": "Most channels",
+    "sortAZ": "A to Z",
     "filterCountry": "Country",
     "seoTitle": "Live TV: Free Channels From Around the World",
     "seoDescription": "Watch free live TV channels from around the world on Riftn. News, sports, entertainment and more, streamed in the browser, no subscription needed.",

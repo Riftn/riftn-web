@@ -18,7 +18,8 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import Settings2 from '@/components/ui/cut-icons/settings';
 import X from '@/components/ui/cut-icons/close';
 import { cn } from '@/lib/utils';
-import { FEED_TABS, FEED_TAB_ICON_SCALE, feedTabIconTransform } from '@/constants/app.constants';
+import { FEED_TABS, FEED_TAB_ICON_SCALE, TEXT_FEED_TAB, feedTabIconTransform, feedTabsFor } from '@/constants/app.constants';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { useShortsEnabled } from '@/contexts/ShortsEnabledContext';
 import { FEED_SEARCH_TABS, closeFeedSearch, setFeedSearchQuery, useFeedSearch, type FeedSearchTab } from '@/lib/feed-search';
 
@@ -130,12 +131,16 @@ export function FeedSearchBar({ tab, hasActiveFilters, filtersOpen, onToggleFilt
   };
 
   const { shortsEnabled } = useShortsEnabled();
-  const Icon = FEED_TABS.find((t) => t.value === tab)?.icon;
+  const isPhone = useIsMobile();
+  // The picker offers the feeds the tab row shows (Text on phones, Videos wider).
+  const rowTabs = feedTabsFor(isPhone, shortsEnabled);
+  const Icon = [...FEED_TABS, TEXT_FEED_TAB].find((t) => t.value === tab)?.icon;
   const placeholder = {
     home: _copy("copy.57e2faa5ec63", { defaultValue: "Search Riftn" }),
     shorts: _copy("copy.e8756c6865a5", { defaultValue: "Search shorts" }),
     images: _copy("copy.9e13d826baaf", { defaultValue: "Search images" }),
     videos: _copy("copy.c7661da99c41", { defaultValue: "Search videos" }),
+    text: _copy("textFeed.searchPlaceholder"),
     music: _copy("copy.cbf6f228327c", { defaultValue: "Search music" }),
   }[tab];
 
@@ -233,8 +238,7 @@ export function FeedSearchBar({ tab, hasActiveFilters, filtersOpen, onToggleFilt
           className="absolute left-0 top-[calc(100%+6px)] z-50 flex gap-1 rounded-xl border border-white/[0.14] bg-zinc-900 p-1"
         >
           {FEED_SEARCH_TABS.map((value) => {
-            if (value === 'shorts' && !shortsEnabled) return null;
-            const T = FEED_TABS.find((t) => t.value === value);
+            const T = rowTabs.find((t) => t.value === value);
             if (!T) return null;
             return (
               <button

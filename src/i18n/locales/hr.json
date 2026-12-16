@@ -152,6 +152,7 @@
     "videoSize": "Taj video ima više od {{n}} MB. Odaberite manji."
   },
   "textFeed": {
+    "searchPlaceholder": "Pretraži tekstualne objave",
     "errorTitle": "Objave se nisu mogle učitati",
     "errorBody": "Pokušajte ponovno učitati tekstualni feed.",
     "emptyTitle": "Još nema tekstualnih objava",
@@ -2704,6 +2705,10 @@
     "searchResultCountPlural": "{{count}} rezultata za \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "Države",
+    "filterThemes": "Teme",
+    "sortMostChannels": "Najviše kanala",
+    "sortAZ": "A do Ž",
     "filterCountry": "Država",
     "seoTitle": "Live TV: Besplatni kanali iz cijelog svijeta",
     "seoDescription": "Gledajte besplatne live TV kanale iz cijelog svijeta na Riftn-u. Vijesti, sport, zabava i još mnogo toga, strujano u pregledniku, bez potrebe za pretplatom.",

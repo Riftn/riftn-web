@@ -147,6 +147,7 @@
     "videoSize": "Šis video ir lielāks par {{n}} MB. Izvēlies mazāku."
   },
   "textFeed": {
+    "searchPlaceholder": "Meklēt teksta ierakstus",
     "errorTitle": "Ierakstus neizdevās ielādēt",
     "errorBody": "Mēģiniet vēlreiz ielādēt teksta plūsmu.",
     "emptyTitle": "Vēl nav teksta ierakstu",
@@ -2699,6 +2700,10 @@
     "searchResultCountPlural": "{{count}} rezultāti par \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "Valstis",
+    "filterThemes": "Tēmas",
+    "sortMostChannels": "Visvairāk kanālu",
+    "sortAZ": "No A līdz Z",
     "filterCountry": "Valsts",
     "seoTitle": "Tiešraides TV: bezmaksas kanāli no visas pasaules",
     "seoDescription": "Skatieties bezmaksas tiešraides TV kanālus no visas pasaules Riftn. Ziņas, sports, izklaide un daudz kas cits, straumēts pārlūkprogrammā, nav nepieciešama abonēšana.",

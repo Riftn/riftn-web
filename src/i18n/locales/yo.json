@@ -153,6 +153,7 @@
     "videoSize": "Fídíò yìí ju {{n}} MB lọ. Yan èyí tí ó kéré."
   },
   "textFeed": {
+    "searchPlaceholder": "Wá àwọn ìfìwéránṣẹ́ ọ̀rọ̀",
     "errorTitle": "Àwọn ìfiweránṣẹ́ kò lè ṣí",
     "errorBody": "Gbìyànjú láti tún ṣí àkójọ ìfiweránṣẹ́ ọ̀rọ̀.",
     "emptyTitle": "Kò sí ìfiweránṣẹ́ ọ̀rọ̀ síbẹ̀",
@@ -2706,6 +2707,10 @@
     "searchResultCountPlural": "{{count}} èsì fún \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "Àwọn orílẹ̀-èdè",
+    "filterThemes": "Àwọn àkòrí",
+    "sortMostChannels": "Àwọn ìkànnì tó pọ̀ jù",
+    "sortAZ": "A sí Z",
     "filterCountry": "Orílẹ̀-èdè",
     "seoTitle": "TV Live: Awọn ikanni ọfẹ lati kakiri agbaye",
     "seoDescription": "Wo àwọn ẹ̀rọ amóhùnmáwòrán alágbèéká lọ́fẹ̀ẹ́ láti gbogbo àgbáyé lórí Riftn. Ìròyìn, eré ìdárayá, eré ìnàjú àti púpọ̀ sí i, tí a gbé jáde nínú aṣàwákiri, kò sí ìforúkọsílẹ̀ tí a nílò.",

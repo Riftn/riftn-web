@@ -781,6 +781,7 @@
     "videoSize": "Die video is groter dan {{n}} MB. Kies een kleinere."
   },
   "textFeed": {
+    "searchPlaceholder": "Tekstberichten zoeken",
     "errorTitle": "Berichten konden niet laden",
     "errorBody": "Probeer de tekstfeed opnieuw te laden.",
     "emptyTitle": "Nog geen tekstberichten",
@@ -4138,6 +4139,10 @@
     "searchResultCountPlural": "{{count}} resultaten voor \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "Landen",
+    "filterThemes": "Thema's",
+    "sortMostChannels": "Meeste kanalen",
+    "sortAZ": "A tot Z",
     "filterCountry": "Land",
     "seoTitle": "Live TV: Gratis kanalen van over de hele wereld",
     "seoDescription": "Bekijk gratis live TV-kanalen van over de hele wereld op Riftn. Nieuws, sport, entertainment en meer, gestreamd in de browser, geen abonnement nodig.",

@@ -154,6 +154,7 @@
     "videoSize": "วิดีโอนี้ใหญ่กว่า {{n}} MB เลือกอันน้อยกว่านี้"
   },
   "textFeed": {
+    "searchPlaceholder": "ค้นหาโพสต์ข้อความ",
     "errorTitle": "โหลดโพสต์บ่ได้",
     "errorBody": "ลองโหลดฟีดข้อความใหม่อีกเทื่อ",
     "emptyTitle": "ยังบ่มีโพสต์ข้อความ",
@@ -2706,6 +2707,10 @@
     "searchResultCountPlural": "{{count}} ผลการค้นหาสำหรับ \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "ประเทศ",
+    "filterThemes": "ธีม",
+    "sortMostChannels": "ช่องมากที่สุด",
+    "sortAZ": "A ถึง Z",
     "filterCountry": "ประเทศ",
     "seoTitle": "โทรทัศน์สด: ช่องฟรีทั่วโลก",
     "seoDescription": "ดูช่องโทรทัศน์สดฟรีจากทั่วโลกบน Riftn ความข่าว, สปอร์ต, สื่อบันเทิง และอื่นๆ, สตรีมในเบราว์เซอร์ ไม่ต้องสมัครสมาชิก",

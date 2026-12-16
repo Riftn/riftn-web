@@ -61,6 +61,39 @@ export interface TVCategory {
   id: string;
   label: string;
   count: number;
+  /** 'theme' for genre groups (Music, Religious, News...), 'country' for places. Pinned filters leave it unset. */
+  kind?: 'theme' | 'country';
+}
+
+/** How the theme and country groups are ordered in the filter chooser. */
+export type TVFilterSort = 'az' | 'count';
+
+// Group names in the channel list that are a genre, not a place. A group like
+// 'Music;Religious' is a theme when every part is one of these.
+const THEME_WORDS = new Set([
+  'animation', 'kids', 'religious', 'business', 'classic', 'comedy', 'public', 'series',
+  'documentaries', 'entertainment', 'family', 'general', 'lifestyle', 'relax', 'music',
+  'news', 'weather', 'undefined', 'other', 'shopping', 'education', 'culture', 'cooking',
+  'travel', 'science', 'auto', 'outdoor', 'legislative', 'movies', 'sports',
+]);
+
+export function isThemeGroup(group: string): boolean {
+  const parts = group.split(';').map((p) => p.replace(/\(.*?\)/g, '').trim().toLowerCase()).filter(Boolean);
+  return parts.length > 0 && parts.every((p) => THEME_WORDS.has(p));
+}
+
+/**
+ * Themes first, then countries; inside each, A to Z or by channel count.
+ * Pinned filters (All, Movies, Sports...) keep their place at the top.
+ */
+export function sortTVFilterOptions<T extends TVCategory>(options: T[], sort: TVFilterSort): T[] {
+  const pinned = options.filter((o) => !o.kind);
+  const by = (a: T, b: T) => (sort === 'count' && b.count !== a.count
+    ? b.count - a.count
+    : a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }));
+  const themes = options.filter((o) => o.kind === 'theme').sort(by);
+  const countries = options.filter((o) => o.kind === 'country').sort(by);
+  return [...pinned, ...themes, ...countries];
 }
 
 // ============================================================================
@@ -416,8 +449,8 @@ export async function searchTVChannels(
 }
 
 /**
- * Get available countries with channel counts, sorted by count descending.
- * Returns TVCategory[] with 'All' as the first entry.
+ * Available filters with channel counts: All, Movies, Sports, then theme
+ * groups, then countries, each A to Z. Re-sort with sortTVFilterOptions.
  */
 export async function getAvailableCountries(): Promise<TVCategory[]> {
   const allChannels = await fetchAllChannels();
@@ -437,15 +470,13 @@ export async function getAvailableCountries(): Promise<TVCategory[]> {
   if (movies) countries.push({ id: TV_FILTER_MOVIES, label: 'Movies', count: movies });
   if (sports) countries.push({ id: TV_FILTER_SPORTS, label: 'Sports', count: sports });
 
-  // Sort by channel count descending
-  const sorted = [...countMap.entries()].sort((a, b) => b[1] - a[1]);
-
-  for (const [country, count] of sorted) {
-    const displayName = COUNTRY_DISPLAY_OVERRIDES[country] || country;
-    countries.push({ id: country, label: displayName, count });
+  const groups: TVCategory[] = [];
+  for (const [country, count] of countMap) {
+    const displayName = COUNTRY_DISPLAY_OVERRIDES[country] || country.split(';').join(' · ');
+    groups.push({ id: country, label: displayName, count, kind: isThemeGroup(country) ? 'theme' : 'country' });
   }
 
-  return countries;
+  return sortTVFilterOptions([...countries, ...groups], 'az');
 }
 
 /**

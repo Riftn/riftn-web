@@ -161,8 +161,9 @@ export function ShortsFeedSkeleton() {
 
   return (
     <div className="space-y-3">
-      <div className={cn("grid gap-1", isCollapsed ? "grid-cols-4 sm:grid-cols-5" : "grid-cols-3")}>
-        {Array.from({ length: isCollapsed ? 10 : 6 }).map((_, i) => (
+      {/* Same columns as the loaded grid (ShortsFeed gridCols): two, three on wide screens with the sidebar collapsed. */}
+      <div className={cn("grid grid-cols-2 gap-2 sm:gap-3", isCollapsed && "lg:grid-cols-3")}>
+        {Array.from({ length: isCollapsed ? 6 : 4 }).map((_, i) => (
           <Skeleton key={i} className="aspect-[9/16] rounded-lg" />
         ))}
       </div>

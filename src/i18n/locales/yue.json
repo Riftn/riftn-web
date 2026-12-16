@@ -153,6 +153,7 @@
     "videoSize": "呢條影片超過 {{n}} MB，揀條細啲嘅。"
   },
   "textFeed": {
+    "searchPlaceholder": "搜尋文字帖文",
     "errorTitle": "啲帖子載入唔到",
     "errorBody": "再試下載入文字動態。",
     "emptyTitle": "仲未有文字帖子",
@@ -2725,6 +2726,10 @@
     "searchResultCountPlural": "{{count}} 結果為「 {{query}} 」"
   },
   "tv": {
+    "filterCountries": "國家/地區",
+    "filterThemes": "主題",
+    "sortMostChannels": "頻道最多",
+    "sortAZ": "A 至 Z",
     "filterCountry": "國家",
     "seoTitle": "直播電視: 來自世界各地嘅免費頻道",
     "seoDescription": "喺 Riftn 睇世界各地嘅免費電視直播頻道。新聞、體育、娛樂等等, 喺瀏覽器入面串流，唔需要訂閱。",

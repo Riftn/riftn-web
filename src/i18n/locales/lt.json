@@ -147,6 +147,7 @@
     "videoSize": "Šis vaizdo įrašas didesnis nei {{n}} MB. Pasirinkite mažesnį."
   },
   "textFeed": {
+    "searchPlaceholder": "Ieškoti tekstinių įrašų",
     "errorTitle": "Nepavyko įkelti įrašų",
     "errorBody": "Pabandykite iš naujo įkelti tekstinį srautą.",
     "emptyTitle": "Tekstinių įrašų dar nėra",
@@ -2699,6 +2700,10 @@
     "searchResultCountPlural": "{{count}} rezultatų už \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "Šalys",
+    "filterThemes": "Temos",
+    "sortMostChannels": "Daugiausia kanalų",
+    "sortAZ": "Nuo A iki Ž",
     "filterCountry": "Šalis",
     "seoTitle": "Tiesioginė televizija: nemokami kanalai iš viso pasaulio",
     "seoDescription": "Žiūrėkite nemokamus tiesioginės televizijos kanalus iš viso pasaulio per Riftn. Naujienos, sportas, pramogos ir kt., transliuojama naršyklėje, nereikia abonemento.",

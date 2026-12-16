@@ -171,6 +171,7 @@
     "videoSize": "Video này lớn hơn {{n}} MB. Hãy chọn video nhỏ hơn."
   },
   "textFeed": {
+    "searchPlaceholder": "Tìm bài đăng văn bản",
     "errorTitle": "Không tải được bài đăng",
     "errorBody": "Hãy thử tải lại bảng tin văn bản.",
     "emptyTitle": "Chưa có bài đăng văn bản",
@@ -2753,6 +2754,10 @@
     "searchResultCountPlural": "{{count}} kết quả cho \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "Quốc gia",
+    "filterThemes": "Chủ đề",
+    "sortMostChannels": "Nhiều kênh nhất",
+    "sortAZ": "A đến Z",
     "filterCountry": "Quốc gia",
     "seoTitle": "Live TV: Các Kênh Miễn Phí Từ Khắp Nơi Trên Thế Giới",
     "seoDescription": "Xem các kênh truyền hình trực tiếp miễn phí từ khắp nơi trên thế giới trên Riftn. Tin tức, thể thao, giải trí và nhiều hơn nữa, phát trực tuyến trong trình duyệt, không cần đăng ký.",

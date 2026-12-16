@@ -2552,6 +2552,10 @@
     "arrangeButton": "Ordena les publicacions"
   },
   "tv": {
+    "filterCountries": "Països",
+    "filterThemes": "Temes",
+    "sortMostChannels": "Més canals",
+    "sortAZ": "De la A a la Z",
     "filterCountry": "País",
     "seoTitle": "TV en Directe: Canals Gratuïts de Tot el Món",
     "seoDescription": "Mira canals de TV en directe gratuïts de tot el món a Riftn. Notícies, esports, entreteniment i més, transmès al navegador, sense necessitat de subscripció.",
@@ -20876,6 +20880,7 @@
     "title": "Menciona o enllaça"
   },
   "textFeed": {
+    "searchPlaceholder": "Cerca publicacions de text",
     "errorTitle": "No s'han pogut carregar les publicacions",
     "errorBody": "Torna a provar de carregar el feed de text.",
     "emptyTitle": "Encara no hi ha publicacions de text",

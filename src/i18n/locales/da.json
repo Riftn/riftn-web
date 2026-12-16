@@ -152,6 +152,7 @@
     "videoSize": "Den video er over {{n}} MB. Vælg en mindre."
   },
   "textFeed": {
+    "searchPlaceholder": "Søg i tekstopslag",
     "errorTitle": "Opslagene kunne ikke indlæses",
     "errorBody": "Prøv at indlæse tekstfeedet igen.",
     "emptyTitle": "Ingen tekstopslag endnu",
@@ -2704,6 +2705,10 @@
     "searchResultCountPlural": "{{count}} resultater for \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "Lande",
+    "filterThemes": "Temaer",
+    "sortMostChannels": "Flest kanaler",
+    "sortAZ": "A til Å",
     "filterCountry": "Land",
     "seoTitle": "Live TV: Gratis kanaler fra hele verden",
     "seoDescription": "Se gratis live TV-kanaler fra hele verden på Riftn. Nyheder, sport, underholdning og mere, streamet i browseren, intet abonnement nødvendigt.",

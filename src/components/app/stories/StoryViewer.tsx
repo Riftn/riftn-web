@@ -448,6 +448,21 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     goItem(rel < 0.33 ? -1 : 1);
   };
 
+  // A mouse or trackpad scroll down closes the Moment, as the swipe does on touch.
+  const wheel = useRef({ sum: 0, at: 0 });
+  const onWheel = (e: React.WheelEvent) => {
+    const target = e.target as Element;
+    if (sheet || typing || openingOriginal || target.closest('[data-sv-panel], [data-sv-sheet], input, textarea')) return;
+    const now = performance.now();
+    if (now - wheel.current.at > 300) wheel.current.sum = 0;
+    wheel.current.at = now;
+    wheel.current.sum = Math.max(0, wheel.current.sum + e.deltaY);
+    if (wheel.current.sum > 120) {
+      wheel.current.sum = 0;
+      close();
+    }
+  };
+
   // ── Actions ───────────────────────────────────────────────────────
   const toggleLike = async () => {
     if (!item) return;
@@ -740,6 +755,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={cancelPress}
+      onWheel={onWheel}
     >
       <div data-sv-backdrop style={{ backgroundImage: item.posterUrl ? `url("${item.posterUrl}")` : undefined }} />
       <div

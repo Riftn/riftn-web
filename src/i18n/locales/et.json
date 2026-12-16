@@ -152,6 +152,7 @@
     "videoSize": "See video on üle {{n}} MB. Vali väiksem."
   },
   "textFeed": {
+    "searchPlaceholder": "Otsi tekstipostitusi",
     "errorTitle": "Postitusi ei õnnestunud laadida",
     "errorBody": "Proovi tekstivoogu uuesti laadida.",
     "emptyTitle": "Tekstipostitusi veel pole",
@@ -2704,6 +2705,10 @@
     "searchResultCountPlural": "{{count}} tulemust otsingule „{{query}}“"
   },
   "tv": {
+    "filterCountries": "Riigid",
+    "filterThemes": "Teemad",
+    "sortMostChannels": "Enim kanaleid",
+    "sortAZ": "A–Z",
     "filterCountry": "Riik",
     "seoTitle": "Live TV: tasuta kanalid kogu maailmast",
     "seoDescription": "Vaata tasuta otseülekandeid kanaleid kogu maailmast Riftnis. Uudised, sport, meelelahutus ja palju muud, striimitud brauseris, tellimust pole vaja.",

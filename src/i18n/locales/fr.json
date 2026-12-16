@@ -781,6 +781,7 @@
     "videoSize": "Cette vidéo dépasse {{n}} Mo. Choisissez-en une plus petite."
   },
   "textFeed": {
+    "searchPlaceholder": "Rechercher des publications texte",
     "errorTitle": "Impossible de charger les publications",
     "errorBody": "Réessayez de charger le fil de texte.",
     "emptyTitle": "Aucune publication texte pour l'instant",
@@ -3949,6 +3950,10 @@
     "searchResultCountPlural": "{{count}} résultats pour \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "Pays",
+    "filterThemes": "Thèmes",
+    "sortMostChannels": "Le plus de chaînes",
+    "sortAZ": "De A à Z",
     "filterCountry": "Pays",
     "seoTitle": "Télévision en direct: Chaînes gratuites du monde entier",
     "seoDescription": "Regardez des chaînes de télévision en direct gratuites du monde entier sur Riftn. Actualités, sports, divertissement et plus, diffusés dans le navigateur, aucun abonnement nécessaire.",

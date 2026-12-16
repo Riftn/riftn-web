@@ -152,6 +152,7 @@
     "videoSize": "Muuqaalkani wuxuu ka weyn yahay {{n}} MB. Dooro mid ka yar."
   },
   "textFeed": {
+    "searchPlaceholder": "Raadi qoraallada",
     "errorTitle": "Qoraallada lama soo dejin karin",
     "errorBody": "Isku day inaad mar kale soo dejiso feed-ka qoraalka.",
     "emptyTitle": "Weli qoraallo ma jiraan",
@@ -2704,6 +2705,10 @@
     "searchResultCountPlural": "{{count}} natiijo oo ku saabsan \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "Waddamo",
+    "filterThemes": "Mawduucyo",
+    "sortMostChannels": "Kanaallada ugu badan",
+    "sortAZ": "A ilaa Z",
     "filterCountry": "Dalka",
     "seoTitle": "Telefishanka tooska ah: Khaanadaha bilaashka ah ee ka imanaya adduunka oo dhan",
     "seoDescription": "Halkan Ka Daawo Idaacadaha Tv-ga Tooska Ah Ee Bilaashka Ah Ee Dunida Oo Dhan | Dhaymoole News Wararka, isboortiga, madadaalada iyo in ka badan, ayaa ku qulqulaya biraawsarka, looma baahna is-diiwaangelin.",

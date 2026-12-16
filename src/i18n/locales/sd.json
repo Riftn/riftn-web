@@ -154,6 +154,7 @@
     "videoSize": "هي وڊيو {{n}} MB کان وڏي آهي. ننڍي چونڊيو."
   },
   "textFeed": {
+    "searchPlaceholder": "ٽيڪسٽ پوسٽون ڳوليو",
     "errorTitle": "پوسٽون لوڊ نه ٿي سگهيون",
     "errorBody": "ٽيڪسٽ فيڊ ٻيهر لوڊ ڪرڻ جي ڪوشش ڪريو.",
     "emptyTitle": "اڃا ڪا ٽيڪسٽ پوسٽ ناهي",
@@ -2706,6 +2707,10 @@
     "searchResultCountPlural": "{{count}} نتيجن لاءِ \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "ملڪ",
+    "filterThemes": "موضوع",
+    "sortMostChannels": "سڀ کان وڌيڪ چينل",
+    "sortAZ": "A کان Z",
     "filterCountry": "ملڪ",
     "seoTitle": "لائيو ٽي وي: مفت چينلز س aroundي دنيا مان",
     "seoDescription": "Riftn تي دنيا جي آس پاس کان مفت لائيو ٽي وي چينل ڏسو. خبرون، رانديون، تفريح ۽ وڌيڪ, برائوزر ۾ اسٽريم ٿيل، رڪنيت جي ضرورت ناهي.",

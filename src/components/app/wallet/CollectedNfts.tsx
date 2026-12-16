@@ -119,12 +119,14 @@ function useGridColumns(): number {
 /** Full rows shown before "Show more". */
 const PREVIEW_ROWS = 3;
 
-export default function CollectedNfts({ address, own, showSwitch }: {
+export default function CollectedNfts({ address, own, showSwitch, quickRemove }: {
   address: string;
   /** The signed-in person is looking at their own wallet. */
   own: boolean;
   /** Show the "Show on my profile" switch above the grid. */
   showSwitch?: boolean;
+  /** An X on every shown NFT, outside the editor too, to take it off the list in one tap. */
+  quickRemove?: boolean;
 }) {
   const { t } = useTranslation();
   const q = useCollectedNfts(address);
@@ -292,6 +294,7 @@ export default function CollectedNfts({ address, own, showSwitch }: {
             const editable = editing && canEdit;
             const off = editable && hidden.has(id);
             const label = n.name || `#${n.tokenId}`;
+            const removable = editable ? !off : !!quickRemove && canEdit;
             return (
             <div className="relative min-w-0" key={id}>
             <NftCard
@@ -301,11 +304,11 @@ export default function CollectedNfts({ address, own, showSwitch }: {
               image={n.image}
               postTokenId={n.riftnPost ? n.tokenId : undefined}
               chainId={n.chainId}
-              badge={!editable && n.standard === 'erc1155' && n.balance !== '1' ? `×${n.balance}` : null}
+              badge={!removable && n.standard === 'erc1155' && n.balance !== '1' ? `×${n.balance}` : null}
               dimmed={off}
               onClick={() => editable ? toggle(id) : open(n)}
             />
-            {editable && !off ? (
+            {removable ? (
               // Sits on the art, so its colours are pinned like the card's own badges.
               <button
                 type="button"

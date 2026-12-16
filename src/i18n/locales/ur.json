@@ -153,6 +153,7 @@
     "videoSize": "یہ ویڈیو {{n}} MB سے بڑی ہے۔ چھوٹی منتخب کریں۔"
   },
   "textFeed": {
+    "searchPlaceholder": "ٹیکسٹ پوسٹس تلاش کریں",
     "errorTitle": "پوسٹس لوڈ نہیں ہو سکیں",
     "errorBody": "ٹیکسٹ فیڈ دوبارہ لوڈ کرنے کی کوشش کریں۔",
     "emptyTitle": "ابھی کوئی ٹیکسٹ پوسٹ نہیں",
@@ -2725,6 +2726,10 @@
     "searchResultCountPlural": "{{count}} نتائج کے لیے \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "ممالک",
+    "filterThemes": "تھیمز",
+    "sortMostChannels": "سب سے زیادہ چینلز",
+    "sortAZ": "A سے Z",
     "filterCountry": "ملک",
     "seoTitle": "لائیو ٹی وی: دنیا بھر سے مفت چینلز",
     "seoDescription": "Riftn پر دنیا بھر سے مفت لائیو ٹی وی چینلز دیکھیں۔ خبریں، کھیل، تفریح اور بہت کچھ, براؤزر میں سٹریم کیا جاتا ہے، کوئی رکنیت کی ضرورت نہیں۔",

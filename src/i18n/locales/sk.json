@@ -152,6 +152,7 @@
     "videoSize": "Toto video má viac ako {{n}} MB. Vyberte menšie."
   },
   "textFeed": {
+    "searchPlaceholder": "Hľadať textové príspevky",
     "errorTitle": "Príspevky sa nepodarilo načítať",
     "errorBody": "Skúste textový kanál načítať znova.",
     "emptyTitle": "Zatiaľ žiadne textové príspevky",
@@ -2781,6 +2782,10 @@
     "tip": "Tip"
   },
   "tv": {
+    "filterCountries": "Krajiny",
+    "filterThemes": "Témy",
+    "sortMostChannels": "Najviac kanálov",
+    "sortAZ": "A až Z",
     "filterCountry": "Krajina",
     "seoTitle": "Živé TV: Zdarma Kanály zo Celého Sveta",
     "seoDescription": "Sledujte zdarma živé TV kanály zo celého sveta na Riftn. Noviny, šport, zábava a viac, streamované v prehliadači, bez nutnosti predplatného.",

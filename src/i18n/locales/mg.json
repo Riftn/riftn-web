@@ -153,6 +153,7 @@
     "videoSize": "Mihoatra ny {{n}} MB io horonan-tsary io. Mifidiana kely kokoa."
   },
   "textFeed": {
+    "searchPlaceholder": "Hitady lahatsoratra",
     "errorTitle": "Tsy nety nisokatra ny lahatsoratra",
     "errorBody": "Andramo sokafana indray ny lahatsoratra soratra.",
     "emptyTitle": "Mbola tsy misy lahatsoratra soratra",
@@ -2728,6 +2729,10 @@
     "searchResultCountPlural": "{{count}} valiny ho an'ny \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "Firenena",
+    "filterThemes": "Lohahevitra",
+    "sortMostChannels": "Fantsona betsaka indrindra",
+    "sortAZ": "A hatramin'ny Z",
     "filterCountry": "Firenena",
     "seoTitle": "Fahitalavitra Live ¢avy amin'ny lafivalon'izao tontolo izao",
     "seoDescription": "Jereo ny fahitalavitra maimaim-poana maneran-tany ao amin'ny Riftn. News, fanatanjahan-tena, fialam-boly ary bebe kokoa Â ¢nirohotra tao amin'ny navigateur, tsy misy famandrihana ilaina.",

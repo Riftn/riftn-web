@@ -154,6 +154,7 @@
     "videoSize": "እዚ ቪድዮ ካብ {{n}} MB ይዓቢ። ዝነኣሰ ምረጽ።"
   },
   "textFeed": {
+    "searchPlaceholder": "ጽሑፋዊ ልጥፋት ድለ",
     "errorTitle": "ጽሑፋት ክጽዓኑ ኣይከኣሉን",
     "errorBody": "ናይ ጽሑፍ ምግቢ እንደገና ክትጽዕኖ ፈትን።",
     "emptyTitle": "ገና ናይ ጽሑፍ ልጥፋት የለን",
@@ -2706,6 +2707,10 @@
     "searchResultCountPlural": "ን \"{{query}}\" {{count}} ውጽኢታት"
   },
   "tv": {
+    "filterCountries": "ሃገራት",
+    "filterThemes": "ኣርእስትታት",
+    "sortMostChannels": "ዝበዝሑ ቻነላት",
+    "sortAZ": "ካብ A ክሳብ Z",
     "filterCountry": "ሃገር",
     "seoTitle": "Live TV: ካብ መላእ ዓለም ናጻ ቻነላት",
     "seoDescription": "ኣብ Riftn ካብ መላእ ዓለም ብቀጥታ ቴሌቪዥን ቻነላት ክትርኢ ትኽእል ኢኻ ። ዜና ፣ ስፖርት ፣ መዘናግዒን ካልእን, ኣብ መርበብ ሓበሬታ ተዘርጊሑ ፣ ዝኾነ ኣባልነት ኣየድልዮን እዩ ።",

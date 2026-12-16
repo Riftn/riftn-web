@@ -168,6 +168,7 @@
     "videoSize": "Esse vídeo tem mais de {{n}} MB. Escolha um menor."
   },
   "textFeed": {
+    "searchPlaceholder": "Pesquisar publicações de texto",
     "errorTitle": "Não foi possível carregar as publicações",
     "errorBody": "Tente carregar o feed de texto novamente.",
     "emptyTitle": "Ainda não há publicações de texto",
@@ -2746,6 +2747,10 @@
     "searchResultCountPlural": "{{count}} resultados para \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "Países",
+    "filterThemes": "Temas",
+    "sortMostChannels": "Mais canais",
+    "sortAZ": "De A a Z",
     "filterCountry": "País",
     "seoTitle": "TV ao Vivo: Canais Gratuitos de Todo o Mundo",
     "seoDescription": "Assista a canais de TV ao vivo gratuitos de todo o mundo no Riftn. Notícias, esportes, entretenimento e muito mais, transmitido no navegador, sem necessidade de assinatura.",

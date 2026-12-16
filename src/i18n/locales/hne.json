@@ -149,6 +149,7 @@
     "videoSize": "ये वीडियो {{n}} MB ले बड़े हे। छोटे वाला चुनव।"
   },
   "textFeed": {
+    "searchPlaceholder": "टेक्स्ट पोस्ट खोजें",
     "errorTitle": "पोस्ट लोड नइ हो सकिस",
     "errorBody": "टेक्स्ट फीड ला फेर लोड करे के कोसिस करव।",
     "emptyTitle": "अभी तक कोनो टेक्स्ट पोस्ट नइ हे",
@@ -2701,6 +2702,10 @@
     "searchResultCountPlural": "\"{{query}}\" बर {{count}} नतीजा"
   },
   "tv": {
+    "filterCountries": "देश",
+    "filterThemes": "थीम",
+    "sortMostChannels": "सबसे ज़्यादा चैनल",
+    "sortAZ": "A से Z",
     "filterCountry": "देहात",
     "seoTitle": "लाइव टीवी: दुनिया भर ले मुफ्त चैनल",
     "seoDescription": "Riftn म दुनिया भर ले मुफ्त लाइव टीवी चैनल देखव । समाचार, खेल, मनोरंजन अउ अधिक, ब्राउज़र म स्ट्रीमिंग, कोनो सदस्यता के आवश्यकता नी हवय ।",

@@ -149,6 +149,7 @@
     "videoSize": "Wannan bidiyon ya wuce {{n}} MB. Zaɓi ƙarami."
   },
   "textFeed": {
+    "searchPlaceholder": "Nemi rubutattun posts",
     "errorTitle": "Ba a iya loda rubuce-rubuce ba",
     "errorBody": "Sake gwada loda ciyarwar rubutu.",
     "emptyTitle": "Babu rubuce-rubuce tukuna",
@@ -2701,6 +2702,10 @@
     "searchResultCountPlural": "{{count}} sakamakon don \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "Ƙasashe",
+    "filterThemes": "Jigogi",
+    "sortMostChannels": "Mafi yawan tashoshi",
+    "sortAZ": "A zuwa Z",
     "filterCountry": "Ƙasa",
     "seoTitle": "Live TV: Kyauta Channels Daga Ko'ina cikin Duniya",
     "seoDescription": "Watch free live TV tashoshi daga ko'ina cikin duniya a kan Riftn. Labarai, wasanni, nishaɗi da ƙari, yawo a cikin mai bincike, babu biyan kuɗi da ake buƙata.",

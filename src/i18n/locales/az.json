@@ -153,6 +153,7 @@
     "videoSize": "Bu video {{n}} MB-dan böyükdür. Daha kiçik birini seç."
   },
   "textFeed": {
+    "searchPlaceholder": "Mətn paylaşımlarında axtar",
     "errorTitle": "Paylaşımlar yüklənmədi",
     "errorBody": "Mətn lentini yenidən yükləməyə cəhd edin.",
     "emptyTitle": "Hələ mətn paylaşımı yoxdur",
@@ -2705,6 +2706,10 @@
     "searchResultCountPlural": "{{count}} \"{{query}}\" üçün nəticələr"
   },
   "tv": {
+    "filterCountries": "Ölkələr",
+    "filterThemes": "Mövzular",
+    "sortMostChannels": "Ən çox kanal",
+    "sortAZ": "A-dan Z-yə",
     "filterCountry": "Ölkə",
     "seoTitle": "Live TV: Dünyanın Hər Yerindən Pulsuz Kanallar",
     "seoDescription": "Riftn-da dünyanın hər yerindən pulsuz canlı TV kanallarını izləyin. Xəbərlər, idman, əyləncə və daha çoxu, brauzerə yayımlanır, abonelik tələb olunmur.",

@@ -153,6 +153,7 @@
     "videoSize": "ایہ ویڈیو {{n}} MB توں وݙی ہے۔ نکی چݨو۔"
   },
   "textFeed": {
+    "searchPlaceholder": "ٹیکسٹ پوسٹس تلاش کریں",
     "errorTitle": "پوسٹاں لوڈ نئیں تھی سڳیاں",
     "errorBody": "ٹیکسٹ فیڈ ولدا لوڈ کرݨ دی کوشش کرو۔",
     "emptyTitle": "اڄݨ تئیں کوئی ٹیکسٹ پوسٹ کائنی",
@@ -2705,6 +2706,10 @@
     "searchResultCountPlural": "{{count}} نتایج برائے \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "ممالک",
+    "filterThemes": "تھیمز",
+    "sortMostChannels": "سب سے زیادہ چینلز",
+    "sortAZ": "A سے Z",
     "filterCountry": "ملک",
     "seoTitle": "جگہ جگہ سے دنیا بھر کے مفت لائیو ٹی وی چینلز دیکھیں",
     "seoDescription": "Riftn تے پوری دنیا دے مفت لائیو TV چینل ݙیکھو۔ خبراں، کھیڈاں، تفریح تے ٻیا وی، براؤزر وچ سٹریم، کوئی سبسکرپشن نئیں چاہیدی۔",

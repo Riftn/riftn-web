@@ -550,7 +550,7 @@ export default function FullWalletPage() {
             {_copy("collected.walletTitle", { defaultValue: "NFTs" })}
           </h2>
           <Suspense fallback={null}>
-            <CollectedNfts address={walletAddress} own showSwitch />
+            <CollectedNfts address={walletAddress} own showSwitch quickRemove />
           </Suspense>
         </section>
       ) : null}

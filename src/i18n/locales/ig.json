@@ -151,6 +151,7 @@
     "videoSize": "Vidiyo ahụ karịrị {{n}} MB. Họrọ nke pere mpe."
   },
   "textFeed": {
+    "searchPlaceholder": "Chọọ post ederede",
     "errorTitle": "Enweghị ike ibulite posts",
     "errorBody": "Nwaa ibulite feed ederede ọzọ.",
     "emptyTitle": "Enweghị posts ederede ka",
@@ -2703,6 +2704,10 @@
     "searchResultCountPlural": "Nsonaazụ {{count}} maka \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "Mba",
+    "filterThemes": "Isiokwu",
+    "sortMostChannels": "Ọwa kachasị",
+    "sortAZ": "A ruo Z",
     "filterCountry": "Obodo",
     "seoTitle": "Live TV: Free Channels Site gburugburu ụwa",
     "seoDescription": "Ekiri free ndụ TV ọwa si gburugburu ụwa na Riftn. News, egwuregwu, ntụrụndụ na ndị ọzọ, streamed na nchọgharị, ọ dịghị ndenye aha mkpa.",

@@ -170,6 +170,7 @@
     "videoSize": "Video itu lebih dari {{n}} MB. Pilih yang lebih kecil."
   },
   "textFeed": {
+    "searchPlaceholder": "Cari postingan teks",
     "errorTitle": "Postingan tidak dapat dimuat",
     "errorBody": "Coba muat ulang feed teks.",
     "emptyTitle": "Belum ada postingan teks",
@@ -2742,6 +2743,10 @@
     "searchResultCountPlural": "{{count}} hasil untuk \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "Negara",
+    "filterThemes": "Tema",
+    "sortMostChannels": "Kanal terbanyak",
+    "sortAZ": "A sampai Z",
     "filterCountry": "Negara",
     "seoTitle": "TV Langsung: Kanal gratis dari seluruh dunia",
     "seoDescription": "Tonton kanal TV langsung gratis dari seluruh dunia di Riftn. Berita, olahraga, hiburan, dan lainnya, disiarkan di peramban, tanpa langganan.",

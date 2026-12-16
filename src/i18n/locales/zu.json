@@ -153,6 +153,7 @@
     "videoSize": "Leyo vidiyo idlula u-{{n}} MB. Khetha encane."
   },
   "textFeed": {
+    "searchPlaceholder": "Sesha okuthunyelwe kombhalo",
     "errorTitle": "Okuthunyelwe akukwazanga ukulayisha",
     "errorBody": "Zama ukulayisha kabusha okuthunyelwe kombhalo.",
     "emptyTitle": "Akukabikho okuthunyelwe kombhalo",
@@ -2706,6 +2707,10 @@
     "searchResultCountPlural": "{{count}} imiphumela ye-\"{{query}}\""
   },
   "tv": {
+    "filterCountries": "Amazwe",
+    "filterThemes": "Izindikimba",
+    "sortMostChannels": "Iziteshi eziningi",
+    "sortAZ": "A kuya ku-Z",
     "filterCountry": "Izwe",
     "seoTitle": "I-TV Ebukhoma: Amashaneli Wamahhala Avela Emhlabeni Wonke",
     "seoDescription": "Buka iziteshi ze-TV ezibukhoma zamahhala emhlabeni wonke ku-Riftn. Izindaba, ezemidlalo, ezokuzijabulisa nokunye, kusakazwa kubhrawuza, akukho okubhaliselwe okudingekayo.",

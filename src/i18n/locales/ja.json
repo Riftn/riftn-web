@@ -154,6 +154,7 @@
     "videoSize": "この動画は {{n}} MB を超えています。もっと小さいものを選んでください。"
   },
   "textFeed": {
+    "searchPlaceholder": "テキスト投稿を検索",
     "errorTitle": "投稿を読み込めませんでした",
     "errorBody": "テキストフィードをもう一度読み込んでください。",
     "emptyTitle": "テキスト投稿はまだありません",
@@ -2726,6 +2727,10 @@
     "searchResultCountPlural": "「{{query}}」の検索結果{{count}}件"
   },
   "tv": {
+    "filterCountries": "国",
+    "filterThemes": "テーマ",
+    "sortMostChannels": "チャンネル数順",
+    "sortAZ": "A〜Z",
     "filterCountry": "国",
     "seoTitle": "ライブTV: 世界中の無料チャンネル",
     "seoDescription": "世界中の無料ライブTVチャンネルをRiftnで視聴できます。ニュース、スポーツ、エンターテインメントなど, ブラウザでストリーミング、サブスクリプション不要。",

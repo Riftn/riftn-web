@@ -21,7 +21,8 @@ import { createPortal } from 'react-dom';
 import { useTranslation as _useCopy } from 'react-i18next';
 import Settings2 from '@/components/ui/cut-icons/settings';
 import { cn } from '@/lib/utils';
-import { FEED_TABS, FEED_TAB_ICON_SCALE, feedTabIconTransform } from '@/constants/app.constants';
+import { FEED_TABS, FEED_TAB_ICON_SCALE, TEXT_FEED_TAB, feedTabIconTransform, feedTabsFor } from '@/constants/app.constants';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { useShortsEnabled } from '@/contexts/ShortsEnabledContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { FEED_SEARCH_TABS, closeFeedSearch, setFeedSearchQuery, useFeedSearch, type FeedSearchTab } from '@/lib/feed-search';
@@ -193,13 +194,17 @@ export function FeedSearchLens({ tab, hasActiveFilters, filtersOpen, onToggleFil
   };
 
   const { shortsEnabled } = useShortsEnabled();
-  const feed = FEED_TABS.find((t) => t.value === tab);
+  const isPhone = useIsMobile();
+  // The picker offers the feeds the tab row shows (Text on phones, Videos wider).
+  const rowTabs = feedTabsFor(isPhone, shortsEnabled);
+  const feed = [...FEED_TABS, TEXT_FEED_TAB].find((t) => t.value === tab);
   const Icon = feed?.icon;
   const placeholder = {
     home: _copy("copy.57e2faa5ec63", { defaultValue: "Search Riftn" }),
     shorts: _copy("copy.e8756c6865a5", { defaultValue: "Search shorts" }),
     images: _copy("copy.9e13d826baaf", { defaultValue: "Search images" }),
     videos: _copy("copy.c7661da99c41", { defaultValue: "Search videos" }),
+    text: _copy("textFeed.searchPlaceholder"),
     music: _copy("copy.cbf6f228327c", { defaultValue: "Search music" }),
   }[tab];
 
@@ -314,8 +319,7 @@ export function FeedSearchLens({ tab, hasActiveFilters, filtersOpen, onToggleFil
         {picking && (
           <div role="menu" data-feed-search-picker className="mx-auto mt-1 flex w-fit gap-1 rounded-full border border-white/[0.14] bg-zinc-900/95 p-1">
             {FEED_SEARCH_TABS.map((value) => {
-              if (value === 'shorts' && !shortsEnabled) return null;
-              const T = FEED_TABS.find((t) => t.value === value);
+              const T = rowTabs.find((t) => t.value === value);
               if (!T) return null;
               return (
                 <button
