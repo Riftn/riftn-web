@@ -1,3 +1,4 @@
+import { peekPendingChatLink, setPendingChatLink } from '@/lib/chat-message-link-core';
 import { liveShareCopy } from '../../../server/live-share-copy.js';
 import { postSummary } from '../../../server/search-copy.js';
 import { canShareToMoment } from '@/lib/moment-share';
@@ -990,6 +991,11 @@ export default function SinglePostPage(props: SinglePostPageProps = {}) {
   const { search } = useLocation();
   const slug = !props.overrideId && isArticleSlugParam(postId) ? postId : undefined;
   const slugQuery = useSlugTokenId(slug);
+  useEffect(() => {
+    if (!slug || !slugQuery.data?.tokenId) return;
+    const jump = peekPendingChatLink(`stream:${slug}`);
+    if (jump) setPendingChatLink({ kind: 'stream', tokenId: slugQuery.data.tokenId }, jump.messageId);
+  }, [slug, slugQuery.data?.tokenId, search]);
   const focusCommentId = commentId || commentFromSearch(search);
 
   // The Requests board once shared its cards as /app/post/<request id>. Posts
