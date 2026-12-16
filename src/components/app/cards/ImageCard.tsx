@@ -186,7 +186,7 @@ interface ImageCardProps {
  */
 import { createMediaAspectCache } from '@/lib/media-aspect-cache';
 import { hintedImageRatio } from '@/lib/image-size-hints';
-import { viewerShareUrl } from '@/lib/share-url';
+import { viewerShareUrl, postSharePath } from '@/lib/share-url';
 import { AltTextBadge } from './AltTextBadge';
 import { KeywordFilterGate } from './KeywordFilterGate';
 import { noteProfileFeedOpen, useProfileFeedContext } from '@/lib/profile-feed-origin';
@@ -1324,7 +1324,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
               </button>
               <button
                 onClick={() => {
-                  const url = viewerShareUrl(`${window.location.origin}/app/post/${post.articleSlug || post.id}`);
+                  const url = viewerShareUrl(window.location.origin + postSharePath(post.id, post.articleSlug));
                   navigator.clipboard.writeText(url);
                   toast.success(t('postOptions.postUrlCopied'));
                   trackLinkCopy(post.id, walletAddress, linkCopyCount);

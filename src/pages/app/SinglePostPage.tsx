@@ -1,5 +1,6 @@
+import { peekPendingChatLink, setPendingChatLink } from '@/lib/chat-message-link-core';
 import { liveShareCopy } from '../../../server/live-share-copy.js';
-import { postSummary } from '../../../server/search-copy.js';
+import { postSummary, readableSlug } from '../../../server/search-copy.js';
 import { canShareToMoment } from '@/lib/moment-share';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { CoAuthorInviteBanner } from '@/components/app/co-authors/CoAuthorInviteBanner';
@@ -111,7 +112,7 @@ import { VideoMoments, type PostPlayback } from '@/components/app/post-stage/Vid
 import { WatchDiscussion } from '@/components/app/post-stage/WatchDiscussion';
 import type { CommentsSplitRouteState } from '@/lib/comments-split';
 import { POST_STAGE_COMPOSE_EVENT, type PostStageValue } from '@/components/app/post-stage/post-stage-context';
-import { viewerShareUrl } from '@/lib/share-url';
+import { viewerShareUrl, postSharePath } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
 import { toStoryboard } from '@/lib/storyboard';
 import { storedVideoAspect, storedVideoSizeShown } from '@/lib/video-aspect';
@@ -913,7 +914,7 @@ interface SinglePostPageProps {
  * canonical on /posts/* pointed the other way.
  */
 function postSeoUrl(id?: string, articleSlug?: string): string {
-  return canonicalUrl(`/app/post/${articleSlug || id}`);
+  return canonicalUrl(`/app/post/${readableSlug(articleSlug) || id}`);
 }
 
 const FEATURE_REQUEST_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -990,6 +991,11 @@ export default function SinglePostPage(props: SinglePostPageProps = {}) {
   const { search } = useLocation();
   const slug = !props.overrideId && isArticleSlugParam(postId) ? postId : undefined;
   const slugQuery = useSlugTokenId(slug);
+  useEffect(() => {
+    if (!slug || !slugQuery.data?.tokenId) return;
+    const jump = peekPendingChatLink(`stream:${slug}`);
+    if (jump) setPendingChatLink({ kind: 'stream', tokenId: slugQuery.data.tokenId }, jump.messageId);
+  }, [slug, slugQuery.data?.tokenId, search]);
   const focusCommentId = commentId || commentFromSearch(search);
 
   // The Requests board once shared its cards as /app/post/<request id>. Posts
@@ -1309,7 +1315,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   // The resolved slug is seeded so the slug route paints without a lookup.
   const articleSlug = (post as any)?.articleSlug as string | undefined;
   useEffect(() => {
-    if (inOverlay || overrideId || !articleSlug || !id) return;
+    if (inOverlay || overrideId || !articleSlug || !readableSlug(articleSlug) || !id) return;
     if (!/^\/(?:app\/)?post\/\d+\/?$/.test(location.pathname)) return;
     queryClient.setQueryData(['article-slug', articleSlug], { tokenId: Number(id), articleSlug });
     navigate(`/app/post/${articleSlug}${location.search}${location.hash}`, { replace: true, state: location.state });
@@ -1962,7 +1968,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
               {/* Download removed until implemented — dead button. */}
               <button 
                 onClick={() => {
-                  const url = viewerShareUrl(`${window.location.origin}/app/post/${(post as any)?.articleSlug || id}`);
+                  const url = viewerShareUrl(window.location.origin + postSharePath(id, (post as any)?.articleSlug));
                   trackShare('copy_link', { kind: 'post' });
                   navigator.clipboard.writeText(url)
                     .then(() => toast.success(t('postOptions.linkCopied')))

@@ -110,7 +110,7 @@ import { usePostStage } from '@/components/app/post-stage/post-stage-context';
 import { FeedCaptionExpander } from './FeedCaptionExpander';
 import { StageMediaChrome } from '@/components/app/post-stage/StageMediaChrome';
 import { StageCreatorRow } from '@/components/app/post-stage/StageCreatorRow';
-import { viewerShareUrl } from '@/lib/share-url';
+import { viewerShareUrl, postSharePath } from '@/lib/share-url';
 import { KeywordFilterGate } from './KeywordFilterGate';
 import { noteProfileFeedOpen, useProfileFeedContext } from '@/lib/profile-feed-origin';
 
@@ -156,7 +156,7 @@ interface PostCardProps {
  * /app/post/<tokenId>. Every one of them resolves on web and in the app.
  */
 function postOwnPath(post: { id: string; articleSlug?: string; newPostId?: number }): string {
-  if (post.articleSlug) return `/app/post/${post.articleSlug}`;
+  if (post.articleSlug) return postSharePath(post.id, post.articleSlug);
   if (post.newPostId) return `/newpost/${post.newPostId}`;
   return `/app/post/${post.id}`;
 }
