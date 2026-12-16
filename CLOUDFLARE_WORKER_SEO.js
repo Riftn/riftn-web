@@ -8,7 +8,7 @@ import { stageShareImageUrl } from './server/stage-share-card.js';
 import { entityShareImageUrl } from './server/entity-share-card.js';
 import { publicThreadAllowed, applyPostShareImage, applyProfileShareImage, postShareImageUrl, profileShareImageUrl } from './server/post-share-card.js';
 import { searchDocument } from './server/search-copy.js';
-import { liveShareCopy, liveShareState } from './server/live-share-copy.js';
+import { broadcastVideo, liveShareCopy, liveShareState } from './server/live-share-copy.js';
 import { handleFinanceRequest } from './server/finance-stats.js';
 import { handleCreatorMotionSource } from './server/creator-motion-source.js';
 import { handleAccountMcp, isAccountMcpRoute } from './server/account-mcp.js';
@@ -2851,10 +2851,7 @@ function enrichPostMeta(html, postId, nft) {
   let out = html;
 
   if (untitled) {
-    // A caption the composer or the phone wrote, not one anybody chose, so
-    // three of those from one account are three identical <title>s. The fn's
-    // own fallback shape, with the id keeping siblings apart.
-    const named = `${kind.charAt(0).toUpperCase()}${kind.slice(1)} #${postId}`;
+    const named = kind.charAt(0).toUpperCase() + kind.slice(1);
     out = replacePostTitle(out, title, authorName ? `${named} by ${authorName} on Riftn` : `${named} on Riftn`);
   } else if (authorName) {
     // A real but short title — `Fun`, `stream`, `Riftn` — is a weak result on
@@ -2891,7 +2888,7 @@ function enrichPostMeta(html, postId, nft) {
   }
 
   const lead = untitled
-    ? `${verb} ${kind} #${postId} by ${author} on Riftn`
+    ? `${verb} ${kind} by ${author} on Riftn`
     : `${verb} "${chosen}", a${/^[aeiou]/i.test(kind) ? 'n' : ''} ${kind} by ${author} on Riftn`;
   const topicsText = topics.length ? ` Topics: ${topics.join(', ')}.` : '';
   const description = truncate(`${lead}, the open source, user-owned social network.${topicsText}`, DESCRIPTION_MAX);
@@ -5247,7 +5244,7 @@ function buildFallbackHtml(pathname, canonicalUrl) {
   const postMatch = pathname.match(/\/post\/(\d+)/);
   const postId = postMatch ? postMatch[1] : null;
   const title = postId
-    ? `Post #${postId} on Riftn`
+    ? 'Post on Riftn'
     : 'Riftn | Open Source, User Owned & Censorship Resistant Media';
   const description = 'Open source, user owned and censorship resistant media.';
   const image = shareImage('fallback');
@@ -7326,7 +7323,7 @@ const SSR_CACHE_SECONDS = 300;
 
 function ssrCacheKey(requestUrl) {
   const u = new URL(requestUrl);
-  u.searchParams.set('__dh_ssr', '1');
+  u.searchParams.set('__dh_ssr', '2');
   return new Request(u.toString(), { method: 'GET' });
 }
 
@@ -7547,6 +7544,17 @@ async function handleRequest(request, env, ctx) {
   request = canonicalOriginRequest(request);
   const url = new URL(request.url);
   const pathname = url.pathname;
+  // The handle follows the current broadcast. Each recording keeps its own URL.
+  const liveHandle = pathname.match(/^\/@([a-z0-9_.-]{1,64})\/live\/?$/i);
+  if (liveHandle && ['GET', 'HEAD'].includes(request.method)) {
+    const account = await fetchAccountInfo(liveHandle[1]);
+    const rows = account && await fetchFeedRows('minter=' + encodeURIComponent(account.address), 24);
+    const current = rows?.find(row => publicThreadAllowed(row) && liveShareState(row) === 'live' &&
+      String(row.minter).toLowerCase() === account.address.toLowerCase());
+    const key = current && (/^[a-z0-9-]+$/i.test(current.articleSlug || '') ? current.articleSlug : current.tokenId);
+    const target = key ? '/app/post/' + encodeURIComponent(key) : '/@' + liveHandle[1];
+    return new Response(null, { status: 302, headers: { Location: APP_URL + target + url.search, 'Cache-Control': 'no-store' } });
+  }
   const broadcastDashboard = await serveBroadcastDashboard(request, env, url);
   if (broadcastDashboard) return broadcastDashboard;
   const handoff = handleDomainHandoff(url);
@@ -9523,7 +9531,8 @@ async function handleRequest(request, env, ctx) {
       }
       aiReserved = aiTrainingReserved(record && record.minterUser && record.minterUser.customs);
       html = enrichPostMeta(html, proxiedPostId, record);
-      html = enrichLivePostMeta(html, liveShareCopy(record, postAuthor(html, record, null), { titleMax: TITLE_MAX }));
+      const liveCopy = publicThreadAllowed(record) && liveShareCopy(record, postAuthor(html, record, null), { titleMax: 70 });
+      if (liveCopy) html = enrichLivePostMeta(html, liveCopy);
       // oEmbed discovery: WordPress, Ghost, Iframely, Embedly and Mastodon's
       // link cards turn a pasted post link into the embedded post.
       const oembedTag = oembedLinkTag(APP_URL, record);
@@ -9545,6 +9554,11 @@ async function handleRequest(request, env, ctx) {
       if (page) html = html.replace(/<link rel="canonical" href="[^"]*">/, '<link rel="canonical" href="' + pageUrl + '">');
       const body = readable ? cleanComposerText(record.articleBody || record.description) : '';
       html = rewriteJsonLd(html, (ld) => socialPostingLd(ld, readable ? { ...record, description: body } : null, nodes));
+      if (liveCopy && !page && !NOINDEX_META.test(html)) {
+        const thumbnail = decodeFnText(html.match(/<meta property="og:image" content="([^"]+)"/i)?.[1] || '');
+        const video = broadcastVideo(record, liveCopy, postUrl, thumbnail);
+        if (video) html = html.replace('</head>', () => `<script type="application/ld+json">${jsonLdScript(video)}</script></head>`);
+      }
       html = injectPostByline(html, record, (segment) => couldBeProfileSegment(segment, SYSTEM_ROUTES));
       const minter = String((record && record.minter) || '').toLowerCase();
       const byAuthor = minter ? await fetchFeedRows(`minter=${minter}`, 7) : [];
@@ -9791,7 +9805,7 @@ async function handleRequest(request, env, ctx) {
       status: 200,
       headers: {
         'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': isBot
+        'Cache-Control': isBot && !liveShareState(postShareRecord)
           ? 'public, s-maxage=300, stale-while-revalidate=600'
           : 'no-store',
         'Vary': 'User-Agent',
@@ -9800,7 +9814,7 @@ async function handleRequest(request, env, ctx) {
         ...(aiReserved ? { 'tdm-reservation': '1' } : {}),
       },
     }), publicThreadAllowed(postShareRecord) ? proxiedPostId : '', proxiedHandle, !!liveShareState(postShareRecord));
-    if (isBot && rendered.status === 200) ssrCachePut(ctx, ssrKey, rendered);
+    if (isBot && rendered.status === 200 && !liveShareState(postShareRecord)) ssrCachePut(ctx, ssrKey, rendered);
     return rendered;
   } catch (e) {
     if (e.name === 'AbortError') {

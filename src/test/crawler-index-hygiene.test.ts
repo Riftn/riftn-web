@@ -349,7 +349,7 @@ describe('proxied render failures', () => {
     upstream = (u) => (u.pathname.endsWith('/ssr-seo') ? new Response('err', { status: 502 }) : undefined);
     const res = await get('/app/post/123', FACEBOOK);
     expect(res.status).toBe(200);
-    expect(res.body).toContain('Post #123 on Riftn');
+    expect(res.body).toContain('Post on Riftn');
   });
 });
 

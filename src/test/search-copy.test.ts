@@ -56,13 +56,14 @@ describe('public search results', () => {
   it('leaves translated article copy intact', () => {
     expect(searchCopy('/guides/example', 'fr', 'Les réseaux sociaux', 'Guide').title).toBe('Les réseaux sociaux');
   });
-  it('distinguishes repeated broadcasts and repairs missing post markup without replacing existing alt text', () => {
+  it('keeps broadcast IDs out of metadata and repairs missing post markup without replacing existing alt text', () => {
     const doc = '<title>Alex &amp; DJ is live</title><meta name="description" content="Live"><main><img src="cover"><img alt="DJ"><img alt=""></main>';
     const render = (id: string) => searchDocument(doc, '/app/post/' + id, 'en', id, '', true);
     const first = render('6296');
-    expect(first.match(/<title>.*?<\/title>/)?.[0]).not.toBe(render('6734').match(/<title>.*?<\/title>/)?.[0]);
+    expect(first.match(/<title>.*?<\/title>/)?.[0]).toBe(render('6734').match(/<title>.*?<\/title>/)?.[0]);
     expect(first).toContain('<h1>Alex &amp; DJ is live</h1>');
     expect(first).toContain('<img alt="Alex &amp; DJ is live" src="cover"><img alt="DJ"><img alt="">');
-    expect(first.match(/name="description" content="([^"]*)"/)?.[1].length).toBeGreaterThan(90);
+    expect(first).not.toContain('6296');
+    expect(first).toContain('content="Live"');
   });
 });
