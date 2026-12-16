@@ -5,6 +5,7 @@ import { formatTimestamp } from '@/lib/transcript-format';
 export interface PostPlayback {
   id: string;
   wide: boolean;
+  openOptions: () => void;
   player: HTMLVideoElement | null;
 }
 
