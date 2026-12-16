@@ -45,6 +45,9 @@ describe('feature language packs', () => {
   it('starts in the saved language while the replacement core pack is still downloading', async () => {
     vi.resetModules();
     const manifest = (await import('./locale-manifest.json')).default;
+    // Keep the Turkish pack's delayed notification inside this test. The
+    // following import reuses the same i18next instance with a fresh store.
+    vi.useFakeTimers();
     const oldKey = 'locale-pack:previous-build:tr:core';
     const currentKey = `locale-pack:${manifest.version}:tr:core`;
     localStorage.setItem('user-preferred-language', 'tr');
@@ -66,6 +69,7 @@ describe('feature language packs', () => {
     expect(localStorage.getItem(currentKey)).not.toBeNull();
     expect(localStorage.getItem(oldKey)).toBeNull();
     expect(localStorage.getItem('user-preferred-language')).toBe('tr');
+    await vi.advanceTimersByTimeAsync(50);
   });
 });
 

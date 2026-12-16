@@ -61,6 +61,7 @@ import { useScrollFadeMask } from '@/components/app/feeds/useScrollFadeMask';
 import type { SubscriptionPlan } from '@/lib/api/dehub';
 import { useCreateUsernameOffer } from '@/hooks/use-username-offers';
 import { useUsernameMarketConfig } from '@/hooks/use-username-market';
+import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { formatCount } from '@/lib/format-count';
 import { CollapsingProfileHeader } from '@/components/app/profile/CollapsingProfileHeader';
@@ -463,6 +464,7 @@ export default function ProfilePage() {
 
   // At the top edge, the tabs become the single profile navigation row.
   const stuckSentinelRef = useRef<HTMLDivElement>(null);
+  const tabsStickyTop = PROFILE_TABS_STICKY_TOP + (useImmersiveDesktop() ? 56 : 0);
   const [isTabsStuck, setIsTabsStuck] = useState(false);
   useEffect(() => {
     const el = stuckSentinelRef.current;
@@ -473,8 +475,8 @@ export default function ProfilePage() {
     const observe = () => {
       observer?.disconnect();
       observer = new IntersectionObserver(
-        ([entry]) => setIsTabsStuck(entry.boundingClientRect.top <= (entry.rootBounds?.top ?? PROFILE_TABS_STICKY_TOP)),
-        { rootMargin: `-${PROFILE_TABS_STICKY_TOP}px 0px 0px 0px`, threshold: 0 },
+        ([entry]) => setIsTabsStuck(entry.boundingClientRect.top <= (entry.rootBounds?.top ?? tabsStickyTop)),
+        { rootMargin: `-${tabsStickyTop}px 0px 0px 0px`, threshold: 0 },
       );
       observer.observe(el);
     };
@@ -484,7 +486,7 @@ export default function ProfilePage() {
       desktop.removeEventListener('change', observe);
       observer?.disconnect();
     };
-  }, [!!data.profile, holdForReveal]);
+  }, [!!data.profile, holdForReveal, tabsStickyTop]);
 
   const selectTab = useCallback((tab: TabValue) => {
     if (tab === activeTab) return;
@@ -499,7 +501,7 @@ export default function ProfilePage() {
       const sentinelTop = current + sentinel.getBoundingClientRect().bottom;
       const railMargin = parseFloat(getComputedStyle(rail).marginTop) || 0;
       const railTop = rail.getBoundingClientRect().top;
-      const pinnedAt = Math.ceil(sentinelTop + Math.max(1 - PROFILE_TABS_STICKY_TOP, railMargin - railTop));
+      const pinnedAt = Math.ceil(sentinelTop + Math.max(1 - tabsStickyTop, railMargin - railTop));
       target = Math.max(0, Math.min(current, pinnedAt));
     }
     // A loading or empty panel still needs enough height to reach the target.
@@ -512,7 +514,7 @@ export default function ProfilePage() {
     setTabContentMinHeight(minHeight);
     nextTabScroll.current = target;
     setActiveTab(tab);
-  }, [activeTab, isTabsStuck]);
+  }, [activeTab, isTabsStuck, tabsStickyTop]);
 
   useLayoutEffect(() => {
     const target = nextTabScroll.current;
@@ -527,14 +529,14 @@ export default function ProfilePage() {
     const content = tabContentRef.current;
     const rail = profileTabsRef.current;
     if (!content || !rail) return;
-    const offset = rail.offsetHeight + PROFILE_TABS_STICKY_TOP;
+    const offset = rail.offsetHeight + tabsStickyTop;
     setTabContentMinHeight(Math.max(0, window.innerHeight - offset));
     const frame = requestAnimationFrame(() => {
       const top = content.getBoundingClientRect().top + window.scrollY - offset;
       window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
     });
     return () => cancelAnimationFrame(frame);
-  }, [linkedPlaylist, activeTab, holdForReveal, profileKey, location.key]);
+  }, [linkedPlaylist, activeTab, holdForReveal, profileKey, location.key, tabsStickyTop]);
 
   const { layerRef: tabsIndicatorLayerRef, setRef: setTabRef, rect: tabIndicator, onScroll: handleTabsScroll } = useTabIndicator(activeTab, isTabsStuck);
   const { ref: tabsFadeRef, style: tabsFadeStyle } = useScrollFadeMask<HTMLDivElement>();

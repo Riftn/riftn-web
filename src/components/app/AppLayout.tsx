@@ -507,10 +507,10 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   const { theme } = useAppTheme();
   const desktop = useIsDesktopViewport(theme === 'immersive');
   const [desktopMode, setDesktopMode] = useState<FeedViewMode>('list');
-  const mediaRoute = onHomeFeed || isPostRoute;
-  const immersive = React.useMemo(() => theme === 'immersive' && desktop && mediaRoute
+  // The guide and toolbar belong to the entire desktop app, including cached pages.
+  const immersive = React.useMemo(() => theme === 'immersive' && desktop
     ? { mode: desktopMode, select: setDesktopMode, post: isPostRoute }
-    : null, [theme, desktop, mediaRoute, desktopMode, isPostRoute]);
+    : null, [theme, desktop, desktopMode, isPostRoute]);
   const feedWideShell = !!immersive || (feedWide && (isHomeFeedRoute(location.pathname) || showHomePagePersisted));
 
   // A Wide/Grid feed widens <main> the same way: sheets, the login modal and
@@ -601,12 +601,14 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
           // second — during the navigation that most needs to feel immediate.
           // `will-change` could not help either, since the property is not
           // compositable. The width now changes on the same frame as the route.
-          maxWidth: isWideMainRoute ? '112rem' : feedWideShell || (isCollapsed && (isHomeFeedRoute(location.pathname) || showHomePagePersisted)) ? '100%' : '80rem',
+          maxWidth: immersive ? '100%' : isWideMainRoute ? '112rem' : feedWideShell || (isCollapsed && (isHomeFeedRoute(location.pathname) || showHomePagePersisted)) ? '100%' : '80rem',
         }}
       >
         <SidebarHost />
         
-         <main ref={mainRef} data-main-panel data-post-route={isPostRoute ? '' : undefined} className={cn(
+         <main ref={mainRef} data-main-panel
+          data-immersive-page={immersive && !onHomeFeed && !isPostRoute ? (isWideMainRoute ? 'wide' : 'standard') : undefined}
+          data-post-route={isPostRoute ? '' : undefined} className={cn(
           "flex-1 min-h-screen lg:pt-0 lg:pb-0 min-w-0 w-full bg-black pt-11 relative",
           isMessagesRoute ? "pb-0" : "pb-16"
          )}>
