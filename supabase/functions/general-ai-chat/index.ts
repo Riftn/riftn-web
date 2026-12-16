@@ -636,12 +636,16 @@ function requiresWebSearch(message: string): boolean {
 // somebody else) used to escalate to Pro on a keyword match, which put most
 // traffic, anonymous included, on the expensive model.
 // Returns: { model: string, tier: 'free' | 'standard' | 'premium', reason: string }
-/** Picker ids → gateway models. Gemini 3 replaced the 2.5 pair in the picker. */
-const GEMINI_3_GATEWAY: Record<'gemini-3-flash' | 'gemini-3-pro', string> = {
-  'gemini-3-flash': 'google/gemini-3-flash-preview',
-  'gemini-3-pro': 'google/gemini-3-pro-preview',
+/** Picker ids → models. Gemini 4 Hydrogen (fast) and Carbon (reasoning) replaced the Gemini 3 pair. */
+const GEMINI_PICKER_MODELS: Record<'gemini-4-hydrogen' | 'gemini-4-carbon', string> = {
+  'gemini-4-hydrogen': 'google/gemini-4-hydrogen',
+  'gemini-4-carbon': 'google/gemini-4-carbon',
 };
-const CHAT_MODEL_RENAMES: Record<string, string> = { 'gemini-2.5-flash': 'gemini-3-flash', 'gemini-2.5-pro': 'gemini-3-pro' };
+const CHAT_MODEL_RENAMES: Record<string, string> = {
+  'gemini-3-flash': 'gemini-4-hydrogen',
+  'gemini-3-pro': 'gemini-4-carbon',
+  'gemini-2.5-pro': 'gemini-4-carbon',
+};
 function currentChatModelId(id: unknown): string {
   const raw = typeof id === 'string' && id ? id : 'auto';
   return CHAT_MODEL_RENAMES[raw] ?? raw;
@@ -1530,8 +1534,8 @@ ${requestedSurface === 'chat' ? `- The chat rules at the top of this prompt win:
               : 'google/gemini-2.5-flash'
             : effectiveModel === 'gpt-5-mini'
               ? 'openai/gpt-5-mini'
-              : effectiveModel === 'gemini-3-pro' || effectiveModel === 'gemini-3-flash'
-              ? GEMINI_3_GATEWAY[effectiveModel]
+              : effectiveModel === 'gemini-4-carbon' || effectiveModel === 'gemini-4-hydrogen'
+              ? GEMINI_PICKER_MODELS[effectiveModel]
               : effectiveModel === 'gemini-2.5-pro'
                 ? 'google/gemini-2.5-pro'
                 : 'google/gemini-2.5-flash';
@@ -1726,8 +1730,8 @@ ${requestedSurface === 'chat' ? `- The chat rules at the top of this prompt win:
       apiKey = lovableApiKey;
       
       // Map model IDs to full model paths
-      if (effectiveModel === 'gemini-3-flash' || effectiveModel === 'gemini-3-pro') {
-        modelName = GEMINI_3_GATEWAY[effectiveModel];
+      if (effectiveModel === 'gemini-4-hydrogen' || effectiveModel === 'gemini-4-carbon') {
+        modelName = GEMINI_PICKER_MODELS[effectiveModel];
       } else if (effectiveModel === 'gemini-2.5-flash') {
         modelName = 'google/gemini-2.5-flash';
       } else if (effectiveModel === 'gemini-2.5-pro') {
