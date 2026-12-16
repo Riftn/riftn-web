@@ -1890,6 +1890,10 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
     postPage && !isFullscreen && slotAspect > 0 && ratio != null && Math.abs(ratio / slotAspect - 1) < 0.02;
   const fillVideo = fitsPost(intrinsicAspect ?? video.storedAspect);
   const fillPoster = fitsPost(posterShape && posterShape.url === thumbnail ? posterShape.ratio : getMeasuredMediaAspect(thumbnail));
+  // The base poster, loading effects and moving picture share the same fit.
+  const pictureFit = isFullscreen || showWholePhoneVideo ? 'object-contain'
+    : isPhone ? 'object-cover' : wideCentered ? 'object-contain' : 'object-contain object-left';
+  const posterFit = fillPoster || posterOffShape ? 'object-cover' : pictureFit;
 
   // Before the handoff assigns `src`, so a refreshed signature resumes in place.
   useResumeAcrossRefresh(videoRef, mediaAttached && !isVideoNotReady ? playableVideoUrl : undefined);
@@ -1912,7 +1916,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
     preload: videoPreload,
     // Phones crop tall footage to fill the column; desktop shows the whole
     // picture on the left (a short stays a short, not a stretched wide crop).
-    className: `dehub-inline-video w-full h-full ${fillVideo ? 'object-cover' : (isFullscreen || showWholePhoneVideo) ? 'object-contain' : isPhone ? 'object-cover' : wideCentered ? 'object-contain' : 'object-contain object-left'}`,
+    className: `dehub-inline-video w-full h-full ${fillVideo ? 'object-cover' : pictureFit}`,
     onEnded: handleVideoEnded,
     onError: handleVideoError,
     onTimeUpdate: handleTimeUpdate,
@@ -3111,7 +3115,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
                     // player: a cover of another shape used to spill out behind
                     // a tall clip, filling the screen on both sides of it. A cover that is not the clip's shape
                     // fills the inline frame instead of sitting in it with bars.
-                    className={`absolute inset-0 w-full h-full ${isFullscreen ? (ownsVideoElement ? 'object-contain opacity-0' : 'object-contain') : fillPoster ? 'object-cover' : showWholePhoneVideo ? 'object-contain' : isPhone || posterOffShape ? 'object-cover' : wideCentered ? 'object-contain' : 'object-contain object-left'}`}
+                    className={`absolute inset-0 w-full h-full ${posterFit} ${isFullscreen && ownsVideoElement ? 'opacity-0' : ''}`}
                     loading={aboveFold ? 'eager' : 'lazy'}
                     fetchPriority={aboveFold ? 'high' : 'auto'}
                   />
@@ -3254,7 +3258,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
         {!isContentGated && <>
         {/* First-frame glitch loader */}
         {isLoading && (
-          <VideoGlitchLoader poster={thumbnail} />
+          <VideoGlitchLoader poster={thumbnail} posterFit={posterFit} />
         )}
         {/* Offline: the frame stays, a small spinner waits for the network
             and the clip carries on by itself when it is back. */}
