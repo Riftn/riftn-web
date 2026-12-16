@@ -1894,6 +1894,8 @@ html[data-theme="winter"] {
    sample the full background again on every paint. */
 html[data-theme="winter"] [data-feed-item] {
   --glass-blur: none;
+  --tint-glass-blur: none;
+  --tint-card: .68;
   --glass-thin: .68;
 }
 
