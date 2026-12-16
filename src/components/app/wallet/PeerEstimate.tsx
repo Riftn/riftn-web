@@ -1,3 +1,4 @@
+import { PeerCheckout } from './PeerCheckout';
 import { PeerIdentity } from './PeerIdentity';
 import { useTranslation } from 'react-i18next';
 import { currencies, usePeerEstimate } from './usePeerEstimate';
@@ -13,7 +14,7 @@ function localCurrency() {
 
 export function PeerEstimate() {
   const { t } = useTranslation();
-  const { state, method, select, amount, changeAmount, check, disabled, currency, changeCurrency, rows, expired, message } = usePeerEstimate(localCurrency());
+  const { state, cents, method, select, amount, changeAmount, check, disabled, currency, changeCurrency, rows, expired, message } = usePeerEstimate(localCurrency());
   return (
     <details className="my-4 rounded-2xl border border-white/10 bg-white/5 p-4">
       <summary className="cursor-pointer font-medium">{t('peerBuy.title')}</summary>
@@ -44,6 +45,8 @@ export function PeerEstimate() {
         </button>
       ))}
       {method && <PeerIdentity platform={method} />}
+      <PeerCheckout choice={method && !expired && rows.some(row => row.platform === method && row.offer && !row.offer.stake)
+         ? { platform: method, cents, currency } : undefined} />
     </details>
   );
 }
