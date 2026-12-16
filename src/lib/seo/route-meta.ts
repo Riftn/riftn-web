@@ -36,6 +36,7 @@ export const BARE_CANONICAL_KEYS: ReadonlySet<string> = new Set([
   // SECTION_PAGES
   'explore', 'videos', 'images', 'shorts',
   // SSR_STATIC_ROUTES
+  'feedback',
   'build', 'pricing', 'depin', 'creator', 'editor', 'feedbuilder', 'work',
   'affiliate', 'premium', 'governance', 'leaderboard', 'top-100', 'dao',
   'music', 'radio', 'tv', 'bridge', 'agents', 'assistant', 'creators', 'jobs',
