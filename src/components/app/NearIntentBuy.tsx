@@ -1,3 +1,4 @@
+import './wallet/crypto-token-buy.css';
 import { PeerEstimate } from './wallet/PeerEstimate';
 import { ArrowLeft, Check } from 'lucide-react';
 import { isPrimaryPayment } from '@/lib/payment-options';
@@ -284,7 +285,7 @@ export function NearIntentBuy({ tokensToReceive, active, onDelivered, deliverAs,
             {picker.balances[asset.assetId] == null ? t('nearBuy.balanceUnknown') :
               t('nearBuy.balanceAmount', { amount: picker.balances[asset.assetId], symbol: asset.symbol })}
           </span>
-          <span className="flex size-5 shrink-0 items-center justify-center rounded-full border border-current aria-[current=true]:border-[#f4d49c] aria-[current=true]:bg-[#f4d49c] aria-[current=true]:text-black"
+          <span className="flex size-5 shrink-0 items-center justify-center rounded-full border border-current token-gold-check"
             aria-current={asset.assetId === flow.assetId}>
             {asset.assetId === flow.assetId && <Check size={13} />}
           </span>

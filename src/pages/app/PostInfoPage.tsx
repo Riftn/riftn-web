@@ -177,8 +177,11 @@ export default function PostInfoPage() {
     return v === 'reach' || v === 'audience' || v === 'earnings' || v === 'ownership' ? v : 'overview';
   });
   const [statsRange, setStatsRange] = useState<StatsRange>('30');
-  // 24 hours and Custom are Reach-only ranges (the other tabs count by the day).
-  const shownRange: StatsRange = infoTab === 'reach' ? statsRange : rangeForDays(statsRange);
+  // 24 hours is Reach-only and Custom is Reach and Overview; Earnings counts
+  // in fixed windows.
+  const shownRange: StatsRange = infoTab === 'reach'
+    ? statsRange
+    : infoTab === 'overview' && statsRange !== '24h' ? statsRange : rangeForDays(statsRange);
 
   // Mint-later for a post published off-chain. On success the page's own data
   // is refetched, which flips isUnminted and swaps the placeholder for the
@@ -463,6 +466,7 @@ export default function PostInfoPage() {
                     { id: '30', label: t('postStats.range30', '30 days') },
                     { id: '90', label: t('postStats.range90', '90 days') },
                     { id: 'all', label: t('postStats.rangeAll', 'All time') },
+                    ...(infoTab === 'overview' ? [{ id: 'custom' as const, label: t('postStats.rangeCustom', 'Custom') }] : []),
                   ]}
                 />
               ) : null}

@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Bu aralığı müqayisə etmək üçün kifayət qədər tarixçə yoxdur", "total": "Cəmi", "previous": "Əvvəlki dövr", "change": "Əvvəlki dövrlə müqayisədə {{abs}} ({{pct}}%)", "compare": "Əvvəlki dövrlə müqayisə et"},
   "buildActivity": {"loadingSource": "Yüklənir…", "sourceError": "Mənbə yüklənə bilmir. Yenidən cəhd edin", "parentFolder": "Ana qovluq", "docsOnly": "Yalnız sənədləşmə", "people": "İnsanlar", "repositories": "Repozitoriyalar", "copyLink": "Riftn Git linkini kopyala", "linkCopied": "Link kopyalandı", "share": "Paylaş", "backToBuild": "← Build"},
   "upload": {"editVideo": "Videonu redaktə et"},
   "collected": {

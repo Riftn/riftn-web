@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Таърих барои муқоисаи ин давра кофӣ нест", "total": "Ҳамагӣ", "previous": "Давраи қаблӣ", "change": "{{abs}} ({{pct}}%) нисбат ба давраи қаблӣ", "compare": "Муқоиса бо давраи қаблӣ"},
   "buildActivity": {"loadingSource": "Бор шуда истодааст…", "sourceError": "Манбаъро бор карда натавонистем. Аз нав кӯшиш кунед", "parentFolder": "Ҷузвдони волидайн", "docsOnly": "Танҳо ҳуҷҷатгузорӣ", "people": "Одамон", "repositories": "Анборҳо", "copyLink": "Нусхабардории пайванди Riftn", "linkCopied": "Пайванд нусхабардорӣ шуд", "share": "Мубодила кардан", "backToBuild": "← Build"},
   "upload": {"editVideo": "Таҳрири видео"},
   "collected": {

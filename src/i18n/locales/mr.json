@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "या कालावधीची तुलना करण्यासाठी पुरेसा इतिहास नाही", "total": "एकूण", "previous": "मागील कालावधी", "change": "मागील कालावधीच्या तुलनेत {{abs}} ({{pct}}%)", "compare": "मागील कालावधीशी तुलना करा"},
   "buildActivity": {"loadingSource": "लोड होत आहे…", "sourceError": "स्रोत लोड करता आला नाही. पुन्हा प्रयत्न करा", "parentFolder": "पालक फोल्डर", "docsOnly": "फक्त दस्तऐवजीकरण", "people": "लोक", "repositories": "रिपॉझिटरीज", "copyLink": "Riftn Git लिंक कॉपी करा", "linkCopied": "लिंक कॉपी केली", "share": "शेअर करा", "backToBuild": "← बिल्ड"},
   "upload": {"editVideo": "व्हिडिओ संपादित करा"},
   "collected": {

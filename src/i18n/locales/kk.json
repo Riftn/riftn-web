@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Бұл аралықты салыстыруға тарих жеткіліксіз", "total": "Барлығы", "previous": "Алдыңғы кезең", "change": "Алдыңғы кезеңмен салыстырғанда {{abs}} ({{pct}}%)", "compare": "Алдыңғы кезеңмен салыстыру"},
   "buildActivity": {"loadingSource": "Жүктелуде…", "sourceError": "Бастапқы дереккөзді жүктеу мүмкін болмады. Қайталап көріңіз", "parentFolder": "Ата-аналық қалта", "docsOnly": "Тек құжаттама", "people": "Адамдар", "repositories": "Репозиторийлер", "copyLink": "Riftn Git сілтемесін көшіру", "linkCopied": "Сілтеме көшірілді", "share": "Бөлісу", "backToBuild": "← Құрастыру"},
   "upload": {"editVideo": "Бейнені өңдеу"},
   "collected": {

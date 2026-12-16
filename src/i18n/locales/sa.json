@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "अस्य कालस्य तुलनायै पर्याप्तः इतिहासः नास्ति", "total": "आहत्य", "previous": "पूर्वकालः", "change": "पूर्वकालापेक्षया {{abs}} ({{pct}}%)", "compare": "पूर्वकालेन सह तुलनां कुरु"},
   "buildActivity": {"loadingSource": "भारयति…", "sourceError": "स्रोतं भारयितुम् असमर्थः। पुनः प्रयतताम्", "parentFolder": "मूलसञ्चिका (Parent folder)", "docsOnly": "केवलम् प्रलेखनम्", "people": "जनाः", "repositories": "भण्डाराणि (Repositories)", "copyLink": "Riftn Git लिङ्कम् प्रतिलिपिं कुरुत", "linkCopied": "लिङ्कः प्रतिलिपितः", "share": "भागं कुरुत", "backToBuild": "← बिल्ड् (Build)"},
   "upload": {"editVideo": "चलचित्रं सम्पादय"},
   "collected": {

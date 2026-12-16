@@ -484,6 +484,7 @@ export function TVSurf() {
       <div
         ref={stageRef}
         data-on-media
+        data-tv-stage
         onWheel={onWheel}
         className="relative min-w-0 flex-1 overflow-hidden rounded-2xl bg-black"
       >

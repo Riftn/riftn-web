@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Kay pachata tupachinapaq mana aswan willakuy kanchu", "total": "Llapan", "previous": "Ñawpaq pacha", "change": "{{abs}} ({{pct}}%) ñawpaq pachawan", "compare": "Ñawpaq pachawan tupachiy"},
   "buildActivity": {"loadingSource": "Churachkan…", "sourceError": "Fuente nisqata kichayta manam atikunchu. Musuqmanta ruway", "parentFolder": "Tayta willañiqi", "docsOnly": "Qillqaykunalla", "people": "Runakuna", "repositories": "Repositorio-kuna", "copyLink": "Riftn Git tupanata kopiy", "linkCopied": "Tupanakuyqa kopiasqañam", "share": "Rakiy", "backToBuild": "← Build"},
   "upload": {"editVideo": "Videota tikray"},
   "collected": {

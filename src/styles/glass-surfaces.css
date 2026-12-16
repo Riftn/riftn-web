@@ -380,6 +380,13 @@ html {
     [data-page-bento].cursor-pointer:not([data-bento-flat]):not(:has([data-page-bento])):hover:not(#_):not(#_) {
     background-color: color-mix(in srgb, var(--tint-mix) calc(var(--tint-bento-raised) * 100%), transparent) !important;
   }
+  /* Hand-built page sections (DAO, SuperPowers, Glossary, Jobs, Agents...) and
+     the wide TV stage carry a hardcoded black fill; give them the bento glass. */
+  html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror'])
+    :is([data-kit-section]:is(.bg-zinc-900, .bg-zinc-950, [class*="bg-black/"]), [data-tv-stage]):not([data-page-bento] *):not(#_):not(#_) {
+    background-color: color-mix(in srgb, var(--tint-mix) calc(var(--tint-bento) * 100%), transparent) !important;
+    backdrop-filter: var(--tint-glass-blur) !important;
+  }
 }
 
 /* Horror is a dungeon: cards are black iron with only a breath of crimson,
