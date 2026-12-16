@@ -24924,6 +24924,20 @@
     "one": "Reacted {{emoji}} to your message"
   },
   "games": {
+    "santa": {
+      "rules": "Collect gifts and avoid your trail. Fly off an edge to wrap around.",
+      "star": "Every fifth gift shields you from one crash.",
+      "swipe": "Swipe to steer",
+      "keys": "Arrows or WASD · Space to pause",
+      "protected": "Shield ready",
+      "saved": "Shield saved you!",
+      "gifts": "Gifts",
+      "best": "Best score",
+      "record": "New best",
+      "won": "All gifts collected!",
+      "crash": "Santa crashed!",
+      "leaders": "All-time leaders"
+    },
     "spend": {
       "openInApp": "Open in Riftn app",
       "title": "SPEND!",

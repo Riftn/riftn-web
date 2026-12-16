@@ -1,5 +1,5 @@
 /**
- * Santa Snake — all-time leaderboard.
+ * Santa Dash — all-time leaderboard.
  * ===================================
  * Backed by the `santa_snake_scores` Supabase table (one row per wallet, holding
  * that player's best run). Reads are direct — the board is public. Writes go
