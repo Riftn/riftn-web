@@ -23,7 +23,9 @@ export function WatchDiscussion({ open, label, children }: Props) {
     const body = slot.closest<HTMLElement>('[data-watch-body]')!;
     const columns = body.closest('[data-app-columns]');
     const picture = body.querySelector<HTMLElement>('[data-video-picture]');
-    const frame = picture?.closest<HTMLElement>('[data-media-full]');
+    const frame = picture?.closest<HTMLElement>('[data-media-full]')
+      ?? body.querySelector<HTMLElement>(':scope > [data-media-full]');
+    const card = body.closest<HTMLElement>('[data-feed-item]') ?? body;
     host.dataset.watchDiscussion = '';
     host.dataset.noNavigate = '';
 
@@ -50,6 +52,17 @@ export function WatchDiscussion({ open, label, children }: Props) {
       }
       const target = inline ? slot : columns?.querySelector('[data-rail-discussion]') ?? slot;
       if (host.parentNode !== target) target.appendChild(host);
+
+      // The card and rail start below the same navigation row. Measure the
+      // creator inset within the card so scrolling never moves the sticky chat.
+      if (target !== slot && rect && rect.height > 0) {
+        const offset = Math.max(0, rect.top - card.getBoundingClientRect().top);
+        host.style.setProperty('--watch-rail-offset', offset + 'px');
+        host.style.setProperty('--watch-player-height', rect.height + 'px');
+      } else {
+        host.style.removeProperty('--watch-rail-offset');
+        host.style.removeProperty('--watch-player-height');
+      }
     };
 
     place();
@@ -59,10 +72,10 @@ export function WatchDiscussion({ open, label, children }: Props) {
     if (columns) changes.observe(columns, { childList: true });
     if (frame) changes.observe(frame, { attributeFilter: ['data-watch-aspect'] });
     const sizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
-    if (picture) {
-      sizes?.observe(body);
-      sizes?.observe(picture);
-      if (frame) sizes?.observe(frame);
+    if (frame) {
+      sizes?.observe(card);
+      sizes?.observe(frame);
+      if (picture) sizes?.observe(picture);
     }
     return () => {
       changes.disconnect();

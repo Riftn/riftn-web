@@ -25,6 +25,12 @@
     margin-top: 12px;
   }
 
+  /* Fit the header, scrolling list and composer alongside the player. */
+  [data-rail-discussion] > [data-watch-discussion] {
+    top: var(--watch-rail-offset, 0px);
+    height: min(var(--watch-player-height, 100%), calc(100% - var(--watch-rail-offset, 0px)));
+  }
+
   /* Reserve the navigation, creator, caption and action rows so reaching
      Comment does not push the top of the post under the fixed navigation. */
   [data-watch-post] [data-watch-body] {
