@@ -19,6 +19,54 @@
     background-color: var(--im-page);
   }
 
+  /* The toolbar stays fixed when the outlet or a cached page changes. */
+  [data-immersive-desktop] > [data-main-panel] {
+    --app-top-bar: var(--im-height);
+    min-height: calc(100dvh - var(--im-height));
+  }
+  [data-immersive-page] {
+    --feed-nav-fill: var(--im-page);
+    --g-pane: var(--im-control);
+    --g-pane-edge: none;
+    --g-raised: var(--im-hover);
+    --g-raised-edge: none;
+    --dk-panel: 12px;
+    --dk-control: 10px;
+    margin-inline: auto;
+    padding-inline: 12px;
+  }
+  [data-immersive-page='standard'] {
+    max-width: 1120px;
+  }
+  [data-immersive-page] [data-cached-page='settings'] {
+    max-width: 960px;
+    margin-inline: auto;
+  }
+  [data-immersive-page] :is([data-feed-nav-outer], [data-kit-island-outer]).sticky {
+    top: var(--im-height);
+    background-color: var(--im-page);
+  }
+  [data-immersive-page] [data-feed-nav-outer][data-profile-tabs].sticky {
+    top: calc(var(--im-height) + 4px);
+  }
+  [data-immersive-page] [data-kit-island] {
+    --feed-nav-fill: var(--im-page);
+  }
+  [data-immersive-page] [data-kit-island] h1 {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  [data-immersive-page] :is([data-kit-body], [data-feed-swallow-content]) [id] {
+    scroll-margin-top: calc(var(--im-height) + 120px);
+  }
+  [data-immersive-page] [data-cached-page='assistant'] .lg\:h-screen {
+    height: calc(100dvh - var(--im-height));
+  }
+  [data-immersive-page] [data-cached-page='messages'] [class~="lg:h-[calc(100dvh-32px)]"] {
+    height: calc(100dvh - var(--im-height) - 32px);
+  }
+
   [data-immersive-header] {
     position: fixed;
     inset: 0 0 auto;

@@ -73,11 +73,15 @@ it('opens the guide, uses the existing composer and sends one trimmed query to E
 it('uses the same watch layout for the feed overlay and a direct video link', () => {
   const read = (file: string) => readFileSync(resolve(__dirname, '..', file), 'utf8');
   const layout = read('components/app/AppLayout.tsx');
-  expect(layout).toContain('onHomeFeed || isPostRoute');
-  expect(layout).toContain("theme === 'immersive' && desktop && mediaRoute");
+  expect(layout).toMatch(/const immersive = React\.useMemo\(\(\) => theme === 'immersive' && desktop\s*\?/);
+  expect(layout).toMatch(/<ImmersiveDesktopContext.Provider[\s\S]*<SidebarHost \/>[\s\S]*<PersistentPageCache[\s\S]*<Outlet \/>[\s\S]*<\/ImmersiveDesktopContext.Provider>/);
+  expect(layout).toContain('const feedWideShell = !!immersive ||');
   expect(read('pages/app/SinglePostPage.tsx')).toContain('data-immersive-watch={desktopWatch || undefined}');
   const css = read('styles/immersive-desktop.css');
   expect(css).toContain('@media (min-width: 1024px)');
   expect(css).toContain('[data-post-overlay], [data-post-overlay-backdrop]');
   expect(css).toContain('[data-post-route] [data-home-tabs]');
+  expect(css).toContain("[data-cached-page='settings']");
+  expect(css).toContain('[data-feed-nav-outer][data-profile-tabs].sticky');
+  expect(css).toContain('top: var(--im-height)');
 });
