@@ -1965,9 +1965,9 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
   const canSeekPost = ownsVideoElement && !isContentGated && !!playableVideoUrl && duration > 0 && Number.isFinite(duration);
   useLayoutEffect(() => {
     if (!onPostPlayback || video.isAudio || video.isLivePost) return;
-    onPostPlayback({ id: video.id, wide: widePost, openOptions: openPostOptions, player: canSeekPost ? videoRef.current : null });
+    onPostPlayback({ id: video.id, wide: widePost, player: canSeekPost ? videoRef.current : null });
     return () => onPostPlayback(null);
-  }, [onPostPlayback, video.id, video.isAudio, video.isLivePost, widePost, openPostOptions, canSeekPost, playableVideoUrl]);
+  }, [onPostPlayback, video.id, video.isAudio, video.isLivePost, widePost, canSeekPost, playableVideoUrl]);
 
   // A chapter or timestamp link (/app/post/123?t=95) opens the post at that
   // moment. Read once: scrubbing afterwards must not snap back to it.

@@ -17,8 +17,7 @@
     pointer-events: auto;
   }
 
-  [data-app-columns]:has([data-watch-joined]) [data-rail-panels],
-  [data-watch-post]:has([data-discussion-open]) [data-post-head-actions] [data-head-options] {
+  [data-app-columns]:has([data-watch-joined]) [data-rail-panels] {
     display: none;
   }
 
@@ -37,8 +36,14 @@
     max-width: none;
   }
 
-  [data-feed-item][data-watch-joined] > * {
+  /* Only the media column is narrow. The creator row reaches the far
+     corner of the shared card, including when chat sits under search. */
+  [data-feed-item][data-watch-joined] > :is([data-watch-body], [data-read-body]) {
     max-width: calc(100% - var(--watch-extension));
+  }
+
+  [data-feed-item][data-watch-joined] [data-watch-body] > [data-live-streamer] {
+    width: calc(100% + var(--watch-extension));
   }
 
   /* Reserve the navigation, creator, caption and action rows so reaching
@@ -138,19 +143,14 @@
     grid-column: 1;
   }
 
-  /* Keep options on the title line with the discussion tools below. */
+  /* Tuck the discussion tools under the title on narrow columns. */
   @container (max-width: 20rem) {
     [data-stage-comments-head] {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    [data-stage-comments-head] > div:last-child {
-      grid-area: 1 / 2;
-    }
-
-    [data-stage-comments-head] > div:not(:last-child) {
-      grid-column: 1 / -1;
+    [data-stage-comments-head] > div {
       width: 100%;
       justify-content: space-between;
     }
