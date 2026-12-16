@@ -1,5 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import React from 'react';
+import { guideCompanions } from './guide-companions';
 import { Link } from 'react-router-dom';
 import { BlogPost } from '@/types/blog';
 import { BlogBanner } from '@/components/blog/BlogBanner';
@@ -52,7 +53,9 @@ export const RelatedPosts: React.FC<RelatedPostsProps> = ({ currentPost, allPost
     const neighbours = at < 0 ? [] : [posts[at - 1], posts[at + 1]];
     const tags = new Set(currentPost.tags);
     const tagged = posts.filter(post => post.tags.some(tag => tags.has(tag)));
-    return [...new Set([...neighbours, ...tagged, ...posts])]
+    const published = new Map(posts.map(post => [post.slug, post] as const));
+    const curated = guideCompanions(currentPost.slug, published);
+    return [...new Set([...curated, ...neighbours, ...tagged, ...posts])]
       .filter((post): post is BlogPost => !!post && post.slug !== currentPost.slug)
       .slice(0, 3);
   }, [allPosts, currentPost]);
