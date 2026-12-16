@@ -21,8 +21,8 @@ import ExternalLink from "@/components/ui/cut-icons/open-externally";
 import ThumbsDown from "@/components/ui/cut-icons/dislike";
 import Eye from "@/components/ui/cut-icons/visibility";
 import Lock from "@/components/ui/cut-icons/privacy";
-import EyeOff from "@/components/ui/cut-icons/hidden";
 import Pencil from "@/components/ui/cut-icons/edit";
+import Trash from "@/components/ui/cut-icons/delete";
 import Radio from "@/components/ui/cut-icons/live";
 import Coins from "@/components/ui/cut-icons/coins";
 
@@ -68,6 +68,7 @@ import medal2 from '@/assets/medal-2.png';
 import dehubCoin from '@/assets/dehub-coin.png';
 import medal3 from '@/assets/medal-3.png';
 import { EditPostModal } from '@/components/app/modals/EditPostModal';
+import { DeletePostModal } from '@/components/app/modals/DeletePostModal';
 import { applyOptimisticEdit } from '@/lib/optimistic-edit';
 import { usePPVPurchaseCount } from '@/hooks/use-ppv-purchase-count';
 import { TranscriptSection } from '@/components/app/post-info/TranscriptSection';
@@ -79,10 +80,10 @@ import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import type { StatsPart, StatsRange } from '@/components/app/post-stats/PostStatsPanel';
 import { rangeForDays } from '@/components/app/post-stats/range';
 
-// Visibility options configuration
+// The server stores one flag (isHidden) and a hidden post is owner-only,
+// so there is no separate "unlisted" state to offer.
 const VISIBILITY_OPTIONS: { value: TokenVisibility; icon: React.ReactNode }[] = [
   { value: 'public', icon: <Globe className="w-4 h-4" /> },
-  { value: 'unlisted', icon: <EyeOff className="w-4 h-4" /> },
   { value: 'private', icon: <Lock className="w-4 h-4" /> },
 ];
 
@@ -237,14 +238,17 @@ export default function PostInfoPage() {
   // never a ceiling, just a floor under whatever tip_records currently has.
   const postTipTotal = Math.max(recordedTipTotal, nftInfo?.totalTips ?? 0);
 
-  // Current visibility state (default to 'public' if not set)
-  const currentVisibility: TokenVisibility = (nftInfo as any)?.visibility || 'public';
-  
-  // Visibility mutation
+  // `visibility` on nft_info is the audience (followers/direct), not this
+  // switch; the switch is `isHidden`.
+  const currentVisibility: TokenVisibility = (nftInfo as { isHidden?: boolean } | undefined)?.isHidden === true ? 'private' : 'public';
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+
   const visibilityMutation = useMutation({
     mutationFn: (newVisibility: TokenVisibility) => 
       updateTokenVisibility(nftInfo!.tokenId, newVisibility),
-    onSuccess: () => {
+    onSuccess: (_data, newVisibility) => {
+      queryClient.setQueryData(['nft-info', postId], (old: unknown) =>
+        old && typeof old === 'object' ? { ...old, isHidden: newVisibility !== 'public' } : old);
       toast.success(t('postInfo.visibilityUpdated'));
       // Invalidate the NFT info query to refetch
       queryClient.invalidateQueries({ queryKey: ['nft-info', postId] });
@@ -639,6 +643,13 @@ export default function PostInfoPage() {
                 <Pencil className="w-4 h-4" />
                 <span className="font-medium">{t('postOptions.editPost')}</span>
               </button>
+              <button
+                onClick={() => setShowDeleteModal(true)}
+                className="mt-4 flex items-center gap-3 w-full text-left text-red-400 hover:text-red-300 transition-colors"
+              >
+                <Trash className="w-4 h-4" />
+                <span className="font-medium">{t('postOptions.deletePost')}</span>
+              </button>
             </section>
           )}
 
@@ -1011,6 +1022,19 @@ export default function PostInfoPage() {
           isMinting={isMinting}
           hideEdition={!(nftInfo as { nftOnly?: boolean }).nftOnly}
           onConfirm={handleMintNow}
+        />
+      )}
+
+      {isOwner && nftInfo && (
+        <DeletePostModal
+          open={showDeleteModal}
+          onOpenChange={setShowDeleteModal}
+          tokenId={nftInfo.tokenId}
+          onSuccess={() => {
+            queryClient.invalidateQueries({ queryKey: ['unified-feed'] });
+            queryClient.invalidateQueries({ queryKey: ['dehub-feed'] });
+            navigate('/app', { replace: true });
+          }}
         />
       )}
 
