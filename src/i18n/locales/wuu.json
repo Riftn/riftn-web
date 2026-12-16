@@ -4889,6 +4889,7 @@
     "shopAllowanceUsed": "已使用 {{allowance}} 個中的 {{allowance}} 個。質押更多 Riftn 代幣以獲得更高的徽章和另一個插槽。"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "火爆", "buzzing": "热闹", "warming": "升温中", "quiet": "安静", "title": "现场热度"},
     "lowerHand": "放下手",
     "raiseHand": "举手",
     "show": "显示",

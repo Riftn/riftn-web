@@ -5093,6 +5093,7 @@
     "shopAllowanceUsed": "{{allowance}} kati ya {{allowance}} zimetumika. Weka tokeni zaidi za Riftn kwa beji ya juu na nafasi nyingine."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Moto kabisa", "buzzing": "Inachangamka", "warming": "Inapamba moto", "quiet": "Kimya", "title": "Nguvu ya umati"},
     "lowerHand": "Punguza mkono",
     "raiseHand": "Inua mkono",
     "show": "Onyesha",

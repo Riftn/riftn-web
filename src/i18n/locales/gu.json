@@ -5084,6 +5084,7 @@
     "shopAllowanceUsed": "{{allowance}} માંથી {{allowance}} વપરાયેલ. ઉચ્ચ બેજ અને અન્ય સ્લોટ માટે વધુ Riftn ટોકન્સ સ્ટેક કરો."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "ધમાકેદાર", "buzzing": "જોશમાં", "warming": "ગરમાઈ રહ્યું છે", "quiet": "શાંત", "title": "ભીડની ઊર્જા"},
     "lowerHand": "હાથ નીચે કરો",
     "raiseHand": "હાથ ઊંચો કરો",
     "show": "બતાવો",

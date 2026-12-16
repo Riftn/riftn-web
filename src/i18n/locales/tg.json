@@ -5074,6 +5074,7 @@
     "shopAllowanceUsed": "{{allowance}} аз {{allowance}} истифода шуд. Токенҳои Riftn-и бештарро барои нишони баландтар ва як слоти дигар стейк кунед."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Оташин", "buzzing": "Ҷӯшу хурӯш", "warming": "Гарм шуда истодааст", "quiet": "Ором", "title": "Энергияи издиҳом"},
     "lowerHand": "Дасти поён",
     "raiseHand": "Дастро боло баред",
     "show": "Нишон додан",

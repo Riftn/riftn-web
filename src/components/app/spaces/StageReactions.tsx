@@ -11,6 +11,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Smile } from 'lucide-react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { useAuth } from '@/contexts/AuthContext';
+import { noteCrowdReaction, readCrowdEnergy } from '@/lib/stage-crowd-energy';
 
 const REACTIONS = [
   { id: 'thumbsup', emoji: '👍' },
@@ -70,15 +71,15 @@ export function StageReactions({ spaceId, onAvatarReaction }: StageReactionsProp
     const id = ++reactionCounter;
     // Spread across the full width (0-100%) — more reactions = more coverage
     const x = Math.random() * 100;
-    // Randomize size for visual variety
-    const scale = 0.8 + Math.random() * 0.6;
+    // Randomize size for visual variety; a hotter room throws bigger ones.
+    const scale = (0.8 + Math.random() * 0.6) * (1 + readCrowdEnergy(spaceId).score / 160);
     // Slight speed variation
     const duration = 1.8 + Math.random() * 0.8;
     setFloating(prev => [...prev, { id, emoji, x, scale, duration }]);
     setTimeout(() => {
       setFloating(prev => prev.filter(r => r.id !== id));
     }, duration * 1000);
-  }, []);
+  }, [spaceId]);
 
   // Subscribe to reactions channel
   useEffect(() => {
@@ -88,6 +89,7 @@ export function StageReactions({ spaceId, onAvatarReaction }: StageReactionsProp
       .channel(`stage-reactions:${spaceId}`)
       .on('broadcast', { event: 'reaction' }, ({ payload }) => {
         if (payload?.emoji) {
+          noteCrowdReaction(spaceId, payload.emoji);
           spawnFloating(payload.emoji);
           if (payload.wallet) {
             setAvatarReaction(payload.wallet, payload.emoji);
@@ -115,6 +117,7 @@ export function StageReactions({ spaceId, onAvatarReaction }: StageReactionsProp
       setCooldown(false);
     }, 300);
 
+    noteCrowdReaction(spaceId, emoji);
     spawnFloating(emoji);
     if (walletAddress) {
       setAvatarReaction(walletAddress, emoji);
@@ -127,7 +130,7 @@ export function StageReactions({ spaceId, onAvatarReaction }: StageReactionsProp
         payload: { emoji, wallet: walletAddress },
       }).catch(() => {});
     }
-  }, [spawnFloating, walletAddress, setAvatarReaction]);
+  }, [spaceId, spawnFloating, walletAddress, setAvatarReaction]);
 
   return (
     <>

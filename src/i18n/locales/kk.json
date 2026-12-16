@@ -5102,6 +5102,7 @@
     "shopAllowanceUsed": "{{allowance}}-і {{allowance}} пайдаланылды. Жоғары белгі мен қосымша орын үшін көбірек Riftn токендерін стейкингке қойыңыз."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "От шашып тұр", "buzzing": "Қайнап жатыр", "warming": "Қызып келеді", "quiet": "Тыныш", "title": "Көпшілік энергиясы"},
     "lowerHand": "Қолды түсіру",
     "raiseHand": "Қолды көтеру",
     "show": "Көрсету",

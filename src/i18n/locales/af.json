@@ -5115,6 +5115,7 @@
     "shopAllowanceUsed": "{{allowance}} van {{allowance}} gebruik. Staking meer Riftn tokens vir 'n hoër badge en nog 'n gleuf."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Op dreef", "buzzing": "Gons", "warming": "Word warm", "quiet": "Stil", "title": "Skare-energie"},
     "lowerHand": "Laer hand",
     "raiseHand": "Lig hand op",
     "show": "Wys",

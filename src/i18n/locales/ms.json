@@ -5145,6 +5145,7 @@
     "shopAllowanceUsed": "{{allowance}} daripada {{allowance}} digunakan. Pertaruhkan lebih banyak token Riftn untuk lencana yang lebih tinggi dan satu lagi slot."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Membara", "buzzing": "Meriah", "warming": "Semakin panas", "quiet": "Sunyi", "title": "Tenaga penonton"},
     "lowerHand": "Turunkan tangan",
     "raiseHand": "Angkat tangan",
     "show": "Tunjukkan",

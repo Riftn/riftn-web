@@ -10,12 +10,12 @@ vi.mock('react-i18next', () => ({
 beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { vi.useRealTimers(); });
 
-it('waits five seconds before fading and ignores unrelated keys', () => {
+it('waits 4.5 seconds before fading and ignores unrelated keys', () => {
   const done = vi.fn();
   render(<ChristmasIntro onDone={done} />);
   const intro = screen.getByRole('button');
   fireEvent.keyDown(window, { key: 'Shift' });
-  act(() => { vi.advanceTimersByTime(4999); });
+  act(() => { vi.advanceTimersByTime(4499); });
   expect(intro).not.toHaveAttribute('data-leaving');
   act(() => { vi.advanceTimersByTime(1); });
   expect(intro).toHaveAttribute('data-leaving');

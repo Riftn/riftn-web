@@ -5074,6 +5074,7 @@
     "shopAllowanceUsed": "ใช้ไป {{allowance}} จาก {{allowance}} วางเดิมพันโทเคน Riftn เพิ่มเติมเพื่อรับป้ายที่สูงขึ้นและช่องอีกช่อง"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "ลุกเป็นไฟ", "buzzing": "คึกคัก", "warming": "กำลังอุ่นเครื่อง", "quiet": "เงียบ", "title": "พลังของผู้ชม"},
     "lowerHand": "ลดมือลง",
     "raiseHand": "ยกมือขึ้น",
     "show": "แสดง",

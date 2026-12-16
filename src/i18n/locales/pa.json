@@ -5078,6 +5078,7 @@
     "shopAllowanceUsed": "{{allowance}} ਵਿੱਚੋਂ {{allowance}} ਵਰਤਿਆ ਗਿਆ। ਉੱਚ ਬੈਜ ਅਤੇ ਇੱਕ ਹੋਰ ਸਲਾਟ ਲਈ ਹੋਰ Riftn ਟੋਕਨ ਸਟੇਕ ਕਰੋ।"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "ਧਮਾਕੇਦਾਰ", "buzzing": "ਜੋਸ਼ ਵਿੱਚ", "warming": "ਗਰਮਾ ਰਿਹਾ ਹੈ", "quiet": "ਸ਼ਾਂਤ", "title": "ਭੀੜ ਦੀ ਊਰਜਾ"},
     "lowerHand": "ਹੱਥ ਹੇਠਾਂ ਕਰੋ",
     "raiseHand": "ਹੱਥ ਉੱਪਰ ਕਰੋ",
     "show": "ਦਿਖਾਓ",

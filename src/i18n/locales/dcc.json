@@ -4898,6 +4898,7 @@
     "reviewPlaceholder": "اس پراڈکٹ کے ساتھ اپنا تجربہ بتاؤ..."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "زبردست", "buzzing": "جوش میں", "warming": "گرم ہو رہا ہے", "quiet": "خاموش", "title": "مجمع کی توانائی"},
     "lowerHand": "ہاتھ نیچے کرو",
     "raiseHand": "ہاتھ اوپر کرو",
     "show": "دکھاؤ",

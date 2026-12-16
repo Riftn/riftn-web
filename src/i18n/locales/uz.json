@@ -5091,6 +5091,7 @@
     "shopAllowanceUsed": "{{allowance}} dan {{allowance}} ishlatildi. Yuqori medal va boshqa o'rin uchun ko'proq Riftn tokenlarini stavka qiling."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Olovli", "buzzing": "Gavjum", "warming": "Qizimoqda", "quiet": "Sokin", "title": "Olomon energiyasi"},
     "lowerHand": "Qo‘lni tushiring",
     "raiseHand": "Qo‘lni ko‘taring",
     "show": "Ko‘rsat",

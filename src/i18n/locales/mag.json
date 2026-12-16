@@ -5074,6 +5074,7 @@
     "shopAllowanceUsed": "{{allowance}} में से {{allowance}} इस्तेमाल भईल बा। ऊँच बैज आ दोसर स्लॉट खातिर आउर Riftn टोकन स्टेक करs।"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "धमाकेदार", "buzzing": "जोश में", "warming": "गरमा रहा है", "quiet": "शांत", "title": "भीड़ की ऊर्जा"},
     "lowerHand": "हाथ नीचे करऽ",
     "raiseHand": "हाथ ऊपर उठा",
     "show": "देखावऽ",

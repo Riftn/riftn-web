@@ -5087,6 +5087,7 @@
     "shopAllowanceUsed": "{{allowance}} ၏ {{allowance}} ကို အသုံးပြုပြီးပါပြီ။ ပိုမိုမြင့်မားသော badge နှင့် အခြား slot တစ်ခုအတွက် Riftn တိုကင်များကို ပိုမို stake လုပ်ပါ။"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "မီးတောက်နေ", "buzzing": "စည်ကားနေ", "warming": "ပူလာနေ", "quiet": "တိတ်ဆိတ်", "title": "ပရိသတ်စွမ်းအင်"},
     "lowerHand": "လက်ကို အောက်ချပါ",
     "raiseHand": "လက်ကို မြှောက်ပါ",
     "show": "ပြပါ",

@@ -5,7 +5,7 @@ import { christmasIntroPlan } from '@/lib/christmas-intro';
 import { playChristmasScene } from './christmasScene';
 import './christmas-intro.css';
 
-const PLAY_MS = 5000;
+const PLAY_MS = 4500;
 const FADE_MS = 350;
 
 export default function ChristmasIntro({ onDone }: { onDone: () => void }) {
