@@ -2422,6 +2422,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       <div
         ref={containerRef}
         data-live-fullscreen={isFullscreen || undefined}
+        data-watch-aspect={watchRoom && replayKey ? measuredReplayAspect : undefined}
         data-media-frame-key={inlineReplay ? `replay:${stream.id}` : undefined}
         data-media-full
         className={cn(
@@ -2441,8 +2442,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 position: 'fixed', top: '50%', left: '50%', width: '100dvh', height: '100vw', zIndex: 60,
                 transform: 'translate(-50%, -50%) rotate(90deg)',
               }
-            // Keep the desktop stage stable from cover to playback. A replay
-            // can report portrait dimensions behind a landscape cover.
+            // On post pages the picture and chat share the same layout.
+            // The feed keeps its independent replay aspect.
             : replayKey && !watchRoom && !immersive && !isFullscreen ? { aspectRatio: replayAspect } : undefined
         }
       >

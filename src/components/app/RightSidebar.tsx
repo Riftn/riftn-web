@@ -40,7 +40,6 @@ export const RightSidebar = memo(function RightSidebar({ showSearch = true }: Ri
           <WhatsHappening />
         </div>
       </div>
-      <div data-rail-discussion />
     </motion.aside>
   );
 });
