@@ -1,3 +1,5 @@
+import { parsePostTarget } from '@/lib/post-target';
+import { resolvePostTarget } from '@/lib/resolve-post-target';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -56,7 +58,7 @@ import {
   useSuperpowerLadder,
   useSuperpowers,
 } from '@/hooks/use-superpowers';
-import { FRONT_ROW_STATUSES, ageSuits, postIdFromInput } from '@/lib/spend-power-target';
+import { FRONT_ROW_STATUSES, ageSuits } from '@/lib/spend-power-target';
 import {
   waitForSignalFlareReceipt,
   type SuperPowerInfo,
@@ -102,13 +104,16 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
     setTargetTiers([]);
   }, [open, setQuery, setTargetAccount]);
 
-  const pastedId = postIdFromInput(query);
+  const pastedId = parsePostTarget(query) ? query.trim() : null;
   const wantsPosts = open && (home === 'post' || home === 'gift');
 
   /** A pasted link resolves to exactly one post, fetched by id. */
   const { data: pastedPost, isFetching: resolvingPaste } = useQuery({
     queryKey: ['spend-power-paste', pastedId],
-    queryFn: () => getNFTInfo(String(pastedId)),
+    queryFn: async () => {
+      const id = await resolvePostTarget(pastedId!);
+      return id ? getNFTInfo(id) : null;
+    },
     enabled: wantsPosts && pastedId !== null,
     retry: false,
     staleTime: 60_000,
@@ -320,6 +325,7 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
                   onChange={e => {
                     setQuery(e.target.value);
                     setPickedPost(null);
+                    setPickedComment(null);
                   }}
                   placeholder={
                     home === 'gift'

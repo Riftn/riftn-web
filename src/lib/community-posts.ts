@@ -1,8 +1,9 @@
+import { resolvePostTarget } from './resolve-post-target';
 import { supabase } from '@/integrations/supabase/client';
 import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import { ensureWalletSession } from '@/lib/wallet-session';
-import { getNFTInfo, resolveNewPost } from '@/lib/api/dehub';
-import { communityPostTarget, validCommunityPostId, type CommunityPostShare } from './community-posts-core';
+import { getNFTInfo } from '@/lib/api/dehub';
+import { validCommunityPostId, type CommunityPostShare } from './community-posts-core';
 
 export async function listCommunityPostShares(communityId: string, wallet: string | null, page: number, size: number) {
   if (wallet) await ensureWalletSession(wallet);
@@ -15,10 +16,7 @@ export async function listCommunityPostShares(communityId: string, wallet: strin
 }
 
 export async function addCommunityPost(communityId: string, wallet: string, input: string) {
-  const link = communityPostTarget(input.trim());
-  let id = link?.tokenId ?? null;
-  // The canonical off-chain link resolves to the same token id used by likes and views.
-  if (!id && link?.newPostId) id = validCommunityPostId((await resolveNewPost(link.newPostId))?.tokenId);
+  const id = await resolvePostTarget(input);
   if (!id) throw new Error('invalidLink');
   const post = await getNFTInfo(id);
   if (validCommunityPostId(post?.tokenId) !== id) throw new Error('unavailable');
