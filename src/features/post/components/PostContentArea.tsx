@@ -382,6 +382,11 @@ export function PostContentArea({
     const editor = e?.currentTarget || editorRef.current;
     if (!editor) return;
 
+    // Browsers leave a single filler break when the last character is
+    // deleted. It hides the hint and would be saved as a one-line draft.
+    if (editor.childNodes.length === 1 && editor.firstChild?.nodeName === 'BR') {
+      editor.replaceChildren();
+    }
     let plainText = serializeEditor(editor);
     let next = serializeFormattedEditor(editor);
 
@@ -530,12 +535,19 @@ export function PostContentArea({
     const editor = editorRef.current;
     if (!editor) return;
     if (text === lastEmittedText.current) return;
+    // Discard filler breaks persisted by earlier versions on reopen.
+    if (text === '\n') {
+      lastEmittedText.current = '';
+      editor.replaceChildren();
+      setText('');
+      return;
+    }
     lastEmittedText.current = text;
     const focused = document.activeElement === editor;
     if (serializeFormattedEditor(editor) !== text) restoreFormattedEditor(editor, text);
     processLinks(true);
     if (focused) setEditorCaret(editor, serializeEditor(editor).length);
-  }, [text, editorRef, processLinks]);
+  }, [text, editorRef, processLinks, setText]);
 
   useEffect(() => () => {
     if (linkDebounceRef.current) clearTimeout(linkDebounceRef.current);

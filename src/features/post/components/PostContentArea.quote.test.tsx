@@ -32,7 +32,7 @@ it('focuses the quote textbox and scrolls a tall source with it, separately from
     text: '', setText, editorRef: createRef<HTMLDivElement>(), media: [], destinations: [],
     liveMode: null, hideScheduleAndDrafts: true, quotedContent: <div style={{ height: 1200 }}>Original</div>,
   } as unknown as ComponentProps<typeof PostContentArea>;
-  render(<div data-post-modal><PostContentArea {...props} /></div>);
+  const { rerender } = render(<div data-post-modal><PostContentArea {...props} /></div>);
   const editor = screen.getByRole('textbox', { name: 'Add your own words' });
   const scroller = editor.closest('[data-vaul-no-drag]');
   expect(scroller?.contains(screen.getByText('Original'))).toBe(true);
@@ -41,4 +41,19 @@ it('focuses the quote textbox and scrolls a tall source with it, separately from
   editor.textContent = 'My own words';
   fireEvent.input(editor);
   expect(setText).toHaveBeenLastCalledWith('My own words');
+
+  editor.append(document.createElement('br'), 'Second line');
+  fireEvent.input(editor);
+  expect(setText).toHaveBeenLastCalledWith('My own words\nSecond line');
+
+  editor.replaceChildren(document.createElement('br'));
+  fireEvent.input(editor, { inputType: 'deleteContentBackward' });
+  expect(setText).toHaveBeenLastCalledWith('');
+  expect(editor.matches(':empty')).toBe(true);
+  expect(document.activeElement).toBe(editor);
+
+  setText.mockClear();
+  rerender(<div data-post-modal><PostContentArea {...props} text={'\n'} /></div>);
+  expect(setText).toHaveBeenCalledWith('');
+  expect(editor.matches(':empty')).toBe(true);
 });
