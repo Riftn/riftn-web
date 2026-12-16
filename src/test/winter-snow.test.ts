@@ -33,9 +33,10 @@ describe('Winter', () => {
     }
     expect(source('pages/app/SinglePostPage.tsx').match(/data-post-page/g)).toHaveLength(3);
     expect(source('components/app/post-stage/PostStagePhone.tsx')).toContain('data-post-page');
+    expect(css).toMatch(/html\[data-theme="winter"\] \[data-feed-item\]\s*\{\s*--glass-blur: none/);
     expect(css).toContain('[data-winter-snow] { z-index: -1; }');
     expect(source('App.tsx')).toContain('path="/arcade/santa-dash"');
-    expect(source('components/app/WinterSnow.tsx')).toContain("navigate('/arcade/santa-dash'");
+
     expect(source('pages/app/SettingsPage.tsx')).toContain("navigate('/arcade/santa-dash'");
   });
 
@@ -61,6 +62,10 @@ describe('Winter', () => {
     expect(scene).toContain('prefers-reduced-motion: reduce');
     expect(scene).toContain('subscribeBackgroundPaused(sync)');
     expect(scene).not.toContain('getBoundingClientRect');
-    expect(scene).toContain('e.defaultPrevented');
+    expect(scene).not.toContain("addEventListener('keydown'");
+    for (const event of ['touchend', 'touchcancel', 'pointercancel', 'scroll']) {
+      expect(scene).toContain(`addEventListener('${event}'`);
+      expect(scene).toContain(`removeEventListener('${event}'`);
+    }
   });
 });

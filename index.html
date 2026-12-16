@@ -549,11 +549,14 @@
             window.__DEHUB_FEED_VIEWER__ = live
               ? (localStorage.getItem("dehub_wallet") || "").toLowerCase() || null
               : null;
+            var feedAbort = new AbortController();
+            var feedTimer = setTimeout(function () { feedAbort.abort(); }, 6000);
             window.__DEHUB_FEED__ = fetch(
               "https://api.dehub.io/api/feed?page=1&limit=10&sortBy=createdAt&sortOrder=desc&status=all",
-              { headers: h }
+              { headers: h, signal: feedAbort.signal }
             ).then(function (r) { return r.ok ? r.json() : null; })
-             .catch(function () { return null; });
+             .catch(function () { return null; })
+             .finally(function () { clearTimeout(feedTimer); });
 
             // First poster: on phones the first feed card's <video poster> is
             // the LCP, and the app only names it after the entry bundle has
