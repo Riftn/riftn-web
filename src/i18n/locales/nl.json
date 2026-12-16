@@ -3972,6 +3972,14 @@
     "returnHome": "Terug naar home"
   },
   "profile": {
+    "ownerQueue": {
+      "scheduledEmpty": "Plan een bericht in terwijl je het maakt, dan wacht het hier tot het online gaat. Alleen jij kunt het zien.",
+      "scheduledEmptyTitle": "Niets gepland",
+      "keepEditing": "Verder bewerken",
+      "savedAt": "Opgeslagen {{when}}",
+      "draftsEmpty": "Berichten die je voor later bewaart, wachten hier. Alleen jij kunt ze zien.",
+      "onlyYou": "Alleen jij kunt dit zien"
+    },
     "videoOptions": "Video-opties",
     "localTime": "Lokale tijd {{time}}",
     "lastSeen": "Laatst gezien {{when}}",
@@ -4059,6 +4067,8 @@
       "commentUnavailable": "Deze reactie is niet meer beschikbaar"
     },
     "tabs": {
+      "scheduled": "Gepland",
+      "drafts": "Concepten",
       "playlists": "Afspeellijsten",
       "dislikes": "Dislikes",
       "likes": "Likes",
@@ -23066,6 +23076,7 @@
   },
   "liveAudience": {
     "whosHere": "Wie is hier",
+    "viewers": "Kijkers",
     "watchingCount": "{{formatted}} kijken",
     "hereCount": "{{formatted}} hier",
     "startedAgo": "Begonnen {{time}}",

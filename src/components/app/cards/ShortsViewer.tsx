@@ -1909,9 +1909,11 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
   // On the phone the actions run down the right edge, as in the app: Like at
   // the top, then Comments, Share, Tip, views and Save, each count under its
   // icon. Save carries a blank count line so it sits level with the rest.
+  // The rail ends above the scrubber's time readout, and each cell is a full
+  // 44px touch target.
   const sideRail = (inInfo: boolean, desktop: boolean) => !desktop && !inInfo && theme !== 'scroller';
   const sideCell = (inInfo: boolean, desktop: boolean, order: string) =>
-    sideRail(inInfo, desktop) ? cn("flex-col gap-0.5", order) : undefined;
+    sideRail(inInfo, desktop) ? cn("min-h-11 min-w-11 flex-col gap-0.5", order) : undefined;
   const actionRail = (inInfo: boolean, desktop = false) => (
     <div
       data-shorts-actions
@@ -1921,7 +1923,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
       className={desktop ? "scroller-side-actions" : cn(theme === 'scroller'
         ? "absolute right-2 bottom-28 flex flex-col items-center gap-2 pointer-events-auto"
         : sideRail(inInfo, desktop)
-          ? "absolute right-2 bottom-[4.5rem] flex flex-col items-center gap-[clamp(4px,calc(5dvh-26px),14px)] pointer-events-auto"
+          ? "absolute right-2 bottom-[7.25rem] flex flex-col items-center gap-[clamp(4px,calc(5dvh-30px),14px)] pointer-events-auto"
           : "mt-3 px-4 flex items-center justify-between pointer-events-auto", autoFade(inInfo), isTimelineSeeking && "opacity-0", (showComments || chromeInert) && "pointer-events-none")}
       onTouchStart={handleOverlayGestureTouchStart}
       onTouchEnd={handleOverlayGestureTouchEnd}
@@ -1948,7 +1950,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
       )}
       {sideRail(inInfo, desktop) && (
         <button data-scroller-save onClick={() => toggleBookmark()} disabled={isBookmarkLoading}
-          className="order-5 flex min-w-10 flex-col items-center justify-center gap-0.5"
+          className="order-5 flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5"
           aria-pressed={isBookmarked} aria-label={_copy("copy.1bac4007880b", { defaultValue: "Bookmark" })}>
           <Bookmark className={cn("w-5 h-5 drop-shadow-lg", isBookmarked ? "fill-yellow-500 text-yellow-500" : "text-white")} />
           <span aria-hidden="true" className="invisible text-xs font-medium">0</span>

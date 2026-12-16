@@ -36,6 +36,7 @@ import {
   waitForDmSocket,
   emitReadReceipt,
   onDmSendMessage,
+  onConversationDeleted,
   onDmReconnect,
   onEditMessage,
   onDmDeleteMessage,
@@ -239,6 +240,21 @@ export function useConversations(searchQuery: string = '', enabled = true) {
       queryClient.invalidateQueries({ queryKey: messagesKeys.conversations() });
     });
     return unsub;
+  }, [enabled, isAuthenticated, hasData, queryClient]);
+
+  // A 1:1 chat deleted for both (by the other person, or by you on another
+  // device) leaves every list at once: the inbox, the desktop dock and the
+  // share pickers, not only the Messages page.
+  useEffect(() => {
+    if (!enabled || !isAuthenticated || !hasData) return;
+    return onConversationDeleted((data) => {
+      if (!data?.forEveryone || !data.dmId) return;
+      queryClient.setQueriesData({ queryKey: messagesKeys.conversations() }, (old: unknown) =>
+        Array.isArray(old) ? old.filter((c: any) => (c?.id || c?._id) !== data.dmId) : old,
+      );
+      queryClient.removeQueries({ queryKey: messagesKeys.messages(data.dmId) });
+      void queryClient.invalidateQueries({ queryKey: messagesKeys.conversations() });
+    });
   }, [enabled, isAuthenticated, hasData, queryClient]);
 
   // Re-render when the set of open conversations changes so the badge clears instantly

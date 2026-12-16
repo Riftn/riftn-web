@@ -18,6 +18,7 @@ import ChevronRight from '@/components/ui/cut-icons/next';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { KitButton, PageEmpty, PageTabs } from '@/components/app/page-kit/PageKit';
 import { NftCard } from '@/components/app/nft-market/NftCard';
+import { AppState } from '@/components/app/AppState';
 import { useAuth } from '@/contexts/AuthContext';
 import { fetchAuctions, fetchCreations } from '@/lib/api/dehub/collect';
 import { fetchOrders, listingPostTokenId } from '@/lib/market/market';
@@ -135,6 +136,19 @@ export function MineTab({
     );
   }
 
+  // A list that could not be read says so, with a way to try again, instead
+  // of passing for an empty one.
+  const failed = (query: { refetch: () => unknown; isFetching: boolean }) => (
+    <div className="rounded-xl border border-white/10 bg-white/5">
+      <AppState
+        kind="error"
+        size="compact"
+        title={t('common.failedToLoad')}
+        primaryAction={{ label: t('common.retry'), onClick: () => void query.refetch(), loading: query.isFetching }}
+      />
+    </div>
+  );
+
   return (
     <div className="space-y-4" data-market-mine={part}>
       <SettlementRail />
@@ -171,7 +185,7 @@ export function MineTab({
       ) : null}
 
       {part === 'created' ? (
-        (creations.isLoading || positionsLoading) && !created.length ? <Spinner /> : created.length ? (
+        (creations.isLoading || positionsLoading) && !created.length ? <Spinner /> : creations.isError && !created.length ? failed(creations) : created.length ? (
           <div className={GRID} data-market-mine-grid>
             {created.map((c, i) => (
               <NftCard
@@ -199,7 +213,7 @@ export function MineTab({
       ) : null}
 
       {part === 'selling' ? (
-        nftListings.isLoading && !activeFractionListings.length ? <Spinner /> : sellingCount ? (
+        nftListings.isLoading && !activeFractionListings.length ? <Spinner /> : nftListings.isError && !sellingCount ? failed(nftListings) : sellingCount ? (
           <div className="space-y-6">
             <PortfolioTab part="listed" />
             {nftOrders.length ? (
@@ -234,7 +248,7 @@ export function MineTab({
       ) : null}
 
       {part === 'auctions' ? (
-        auctions.isLoading ? <Spinner /> : liveAuctions.length ? (
+        auctions.isLoading ? <Spinner /> : auctions.isError && !liveAuctions.length ? failed(auctions) : liveAuctions.length ? (
           <div className={GRID} data-market-mine-grid>
             {liveAuctions.map((a, i) => (
               <NftCard

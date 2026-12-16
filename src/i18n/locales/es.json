@@ -3783,6 +3783,14 @@
     "returnHome": "Volver al inicio"
   },
   "profile": {
+    "ownerQueue": {
+      "scheduledEmpty": "Programa una publicación al crearla y esperará aquí hasta que se publique. Solo tú puedes verla.",
+      "scheduledEmptyTitle": "Nada programado",
+      "keepEditing": "Seguir editando",
+      "savedAt": "Guardado {{when}}",
+      "draftsEmpty": "Las publicaciones que guardas para después esperan aquí. Solo tú puedes verlas.",
+      "onlyYou": "Solo tú puedes ver esto"
+    },
     "videoOptions": "Opciones del video",
     "localTime": "Hora local {{time}}",
     "lastSeen": "Últ. vez {{when}}",
@@ -3870,6 +3878,8 @@
       "commentUnavailable": "Este comentario ya no está disponible"
     },
     "tabs": {
+      "scheduled": "Programados",
+      "drafts": "Borradores",
       "playlists": "Listas de reproducción",
       "dislikes": "No me gusta",
       "likes": "Me gusta",
@@ -22818,6 +22828,7 @@
   },
   "liveAudience": {
     "whosHere": "Quién está aquí",
+    "viewers": "Espectadores",
     "watchingCount": "{{formatted}} viendo",
     "hereCount": "{{formatted}} aquí",
     "startedAgo": "Comenzó {{time}}",
