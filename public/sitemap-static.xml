@@ -1693,6 +1693,84 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/guides/best-decentralized-streaming-apps"/>
   </url>
   <url>
+    <loc>https://riftn.com/feedback</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/feedback?hl=ar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/feedback"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/feedback?hl=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/feedback?hl=fr"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/feedback?hl=nl"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/feedback?hl=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/feedback"/>
+  </url>
+  <url>
+    <loc>https://riftn.com/feedback?hl=ar</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/feedback?hl=ar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/feedback"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/feedback?hl=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/feedback?hl=fr"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/feedback?hl=nl"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/feedback?hl=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/feedback"/>
+  </url>
+  <url>
+    <loc>https://riftn.com/feedback?hl=es</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/feedback?hl=ar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/feedback"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/feedback?hl=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/feedback?hl=fr"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/feedback?hl=nl"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/feedback?hl=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/feedback"/>
+  </url>
+  <url>
+    <loc>https://riftn.com/feedback?hl=fr</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/feedback?hl=ar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/feedback"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/feedback?hl=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/feedback?hl=fr"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/feedback?hl=nl"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/feedback?hl=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/feedback"/>
+  </url>
+  <url>
+    <loc>https://riftn.com/feedback?hl=nl</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/feedback?hl=ar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/feedback"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/feedback?hl=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/feedback?hl=fr"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/feedback?hl=nl"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/feedback?hl=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/feedback"/>
+  </url>
+  <url>
+    <loc>https://riftn.com/feedback?hl=tr</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/feedback?hl=ar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/feedback"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/feedback?hl=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/feedback?hl=fr"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/feedback?hl=nl"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/feedback?hl=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/feedback"/>
+  </url>
+  <url>
     <loc>https://riftn.com/jobs</loc>
     <lastmod>2026-07-06T02:05:04.589Z</lastmod>
     <changefreq>weekly</changefreq>
@@ -7532,7 +7610,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/moving-from-youtube-or-instagram-without-losing-your-audience</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/moving-from-youtube-or-instagram-without-losing-your-audience?hl=ar"/>
@@ -7610,7 +7688,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/riftn-vs-discord-and-telegram-for-a-private-community</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/riftn-vs-discord-and-telegram-for-a-private-community?hl=ar"/>
@@ -7688,7 +7766,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/how-to-multistream-with-viewer-rewards-and-keep-subscribers</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/how-to-multistream-with-viewer-rewards-and-keep-subscribers?hl=ar"/>
@@ -7766,7 +7844,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/will-a-lower-platform-fee-make-up-for-losing-paying-fans</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/will-a-lower-platform-fee-make-up-for-losing-paying-fans?hl=ar"/>
@@ -7844,7 +7922,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/can-you-earn-on-riftn-with-a-free-account-and-no-staking</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/can-you-earn-on-riftn-with-a-free-account-and-no-staking?hl=ar"/>
@@ -7922,7 +8000,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/open-source-social-networks-for-community-led-moderation</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/open-source-social-networks-for-community-led-moderation?hl=ar"/>
@@ -8000,7 +8078,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/livestream-tools-for-on-chain-payments-and-viewer-rewards</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/livestream-tools-for-on-chain-payments-and-viewer-rewards?hl=ar"/>
@@ -8078,7 +8156,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/how-much-does-a-riftn-livestream-with-rewards-cost</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/how-much-does-a-riftn-livestream-with-rewards-cost?hl=ar"/>
@@ -8156,7 +8234,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/bluesky-vs-mastodon-for-feed-control-and-content-ownership</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/bluesky-vs-mastodon-for-feed-control-and-content-ownership?hl=ar"/>
@@ -8234,7 +8312,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/riftn-vs-bluesky-for-live-chat-moderation-and-appeals</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/riftn-vs-bluesky-for-live-chat-moderation-and-appeals?hl=ar"/>
@@ -8312,7 +8390,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/how-to-keep-more-creator-revenue-when-a-platform-takes-30</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/how-to-keep-more-creator-revenue-when-a-platform-takes-30?hl=ar"/>
@@ -8390,7 +8468,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/why-creator-earnings-can-vanish-after-a-policy-change</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/why-creator-earnings-can-vanish-after-a-policy-change?hl=ar"/>
@@ -8468,7 +8546,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/creator-revenue-sharing-without-monthly-fees-or-upfront-costs</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/creator-revenue-sharing-without-monthly-fees-or-upfront-costs?hl=ar"/>
@@ -8546,7 +8624,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/social-platforms-for-daos-that-pay-members-for-creative-work</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/social-platforms-for-daos-that-pay-members-for-creative-work?hl=ar"/>
@@ -8624,7 +8702,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/which-creator-tools-let-you-keep-90-or-more-of-a-payment</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/which-creator-tools-let-you-keep-90-or-more-of-a-payment?hl=ar"/>
@@ -8702,7 +8780,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/how-soon-can-you-earn-from-your-first-riftn-livestream</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/how-soon-can-you-earn-from-your-first-riftn-livestream?hl=ar"/>
@@ -8780,7 +8858,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/watch-to-earn-for-live-broadcasters-and-their-audiences</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/watch-to-earn-for-live-broadcasters-and-their-audiences?hl=ar"/>
@@ -8858,7 +8936,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/farcaster-vs-nostr-for-creator-payments-and-audience-portability</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/farcaster-vs-nostr-for-creator-payments-and-audience-portability?hl=ar"/>
@@ -8936,7 +9014,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/what-independent-reviews-tell-us-about-riftn-creator-earnings</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/what-independent-reviews-tell-us-about-riftn-creator-earnings?hl=ar"/>
@@ -9014,7 +9092,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/lens-vs-bluesky-for-monetization-and-moderation-risk</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/lens-vs-bluesky-for-monetization-and-moderation-risk?hl=ar"/>
@@ -9092,7 +9170,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/how-to-protect-a-creator-community-from-bans-and-lost-reach</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/how-to-protect-a-creator-community-from-bans-and-lost-reach?hl=ar"/>
@@ -9170,7 +9248,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/how-to-keep-subscriber-contacts-when-social-feeds-change</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/how-to-keep-subscriber-contacts-when-social-feeds-change?hl=ar"/>
@@ -9248,7 +9326,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/why-livestreams-get-removed-and-how-to-appeal-a-decision</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/why-livestreams-get-removed-and-how-to-appeal-a-decision?hl=ar"/>
@@ -9326,7 +9404,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/do-decentralized-livestreams-charge-per-viewer-or-transaction</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/do-decentralized-livestreams-charge-per-viewer-or-transaction?hl=ar"/>
@@ -9404,7 +9482,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/live-platforms-with-direct-payments-and-clear-moderation-roles</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/live-platforms-with-direct-payments-and-clear-moderation-roles?hl=ar"/>
@@ -9482,7 +9560,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/chronological-social-feeds-with-rewards-for-participation</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/chronological-social-feeds-with-rewards-for-participation?hl=ar"/>
@@ -9560,7 +9638,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/open-source-livestreaming-without-buying-a-token</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/open-source-livestreaming-without-buying-a-token?hl=ar"/>
@@ -9638,7 +9716,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/bluesky-vs-farcaster-for-creators-who-want-feed-control</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/bluesky-vs-farcaster-for-creators-who-want-feed-control?hl=ar"/>
@@ -9716,7 +9794,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/twitter-alternatives-for-livestreamers-who-need-reliable-show-times</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/twitter-alternatives-for-livestreamers-who-need-reliable-show-times?hl=ar"/>
@@ -9794,7 +9872,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/how-to-mint-content-on-riftn-and-keep-control-of-the-original</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/how-to-mint-content-on-riftn-and-keep-control-of-the-original?hl=ar"/>
@@ -9872,7 +9950,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/why-nft-marketplaces-charge-fees-on-self-minted-work</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/why-nft-marketplaces-charge-fees-on-self-minted-work?hl=ar"/>
@@ -9950,7 +10028,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/how-to-sell-a-livestream-and-mint-an-edition-of-the-replay</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/how-to-sell-a-livestream-and-mint-an-edition-of-the-replay?hl=ar"/>
@@ -10028,7 +10106,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/nft-minting-costs-compared-with-percentage-of-sale-fees</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/nft-minting-costs-compared-with-percentage-of-sale-fees?hl=ar"/>
@@ -10106,7 +10184,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/how-a-dao-can-issue-nfts-and-gate-member-recordings</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/how-a-dao-can-issue-nfts-and-gate-member-recordings?hl=ar"/>
@@ -10184,7 +10262,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/minting-a-riftn-replay-and-rewarding-eligible-viewers</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/minting-a-riftn-replay-and-rewarding-eligible-viewers?hl=ar"/>
@@ -10262,7 +10340,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/how-long-does-a-livestream-nft-take-to-mint-on-riftn</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/how-long-does-a-livestream-nft-take-to-mint-on-riftn?hl=ar"/>
@@ -10340,7 +10418,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/lens-vs-nostr-for-nft-editions-and-creator-tips</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/lens-vs-nostr-for-nft-editions-and-creator-tips?hl=ar"/>
@@ -10418,7 +10496,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/riftn-vs-lens-for-dao-members-minting-gated-content</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/riftn-vs-lens-for-dao-members-minting-gated-content?hl=ar"/>
@@ -10496,7 +10574,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/farcaster-alternatives-for-minting-content-with-a-less-ranked-feed</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/farcaster-alternatives-for-minting-content-with-a-less-ranked-feed?hl=ar"/>
@@ -10574,7 +10652,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/how-to-set-up-watch-to-earn-rewards-on-riftn</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/how-to-set-up-watch-to-earn-rewards-on-riftn?hl=ar"/>
@@ -10652,7 +10730,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/why-streaming-platforms-take-a-cut-of-creator-earnings</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/why-streaming-platforms-take-a-cut-of-creator-earnings?hl=ar"/>
@@ -10730,7 +10808,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/how-to-reward-livestream-viewers-who-come-back-next-week</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/how-to-reward-livestream-viewers-who-come-back-next-week?hl=ar"/>
@@ -10808,7 +10886,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/can-a-dao-control-both-nft-minting-and-viewer-rewards</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/can-a-dao-control-both-nft-minting-and-viewer-rewards?hl=ar"/>
@@ -10886,7 +10964,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/free-watch-to-earn-accounts-and-the-real-cost-of-a-campaign</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/free-watch-to-earn-accounts-and-the-real-cost-of-a-campaign?hl=ar"/>
@@ -10964,7 +11042,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/open-source-livestream-tools-with-built-in-watch-rewards</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/open-source-livestream-tools-with-built-in-watch-rewards?hl=ar"/>
@@ -11042,7 +11120,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/reward-community-work-without-paying-moderators-per-removal</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/reward-community-work-without-paying-moderators-per-removal?hl=ar"/>
@@ -11120,7 +11198,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/farcaster-vs-lens-for-a-watch-to-earn-application</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/farcaster-vs-lens-for-a-watch-to-earn-application?hl=ar"/>
@@ -11198,7 +11276,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/riftn-vs-farcaster-for-livestream-viewer-rewards</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/riftn-vs-farcaster-for-livestream-viewer-rewards?hl=ar"/>
@@ -11276,7 +11354,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/bluesky-vs-nostr-for-token-incentives-and-resilient-communities</loc>
-    <lastmod>2026-12-13T07:09:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/bluesky-vs-nostr-for-token-incentives-and-resilient-communities?hl=ar"/>
@@ -11354,7 +11432,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/riftn-vs-farcaster-decentralized-social-platform-comparison</loc>
-    <lastmod>2026-12-12T19:15:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/riftn-vs-farcaster-decentralized-social-platform-comparison?hl=ar"/>
@@ -11432,7 +11510,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/riftn-vs-nostr-censorship-resistance-token-incentives</loc>
-    <lastmod>2026-12-12T19:14:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/riftn-vs-nostr-censorship-resistance-token-incentives?hl=ar"/>
@@ -11510,7 +11588,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/riftn-vs-lens-protocol-dao-token-gated-content</loc>
-    <lastmod>2026-12-12T19:13:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/riftn-vs-lens-protocol-dao-token-gated-content?hl=ar"/>
@@ -11588,7 +11666,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/mint-posts-and-live-streams</loc>
-    <lastmod>2026-12-12T19:12:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/mint-posts-and-live-streams?hl=ar"/>
@@ -11666,7 +11744,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/protect-your-live-community</loc>
-    <lastmod>2026-12-15T07:04:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/protect-your-live-community?hl=ar"/>
@@ -11744,7 +11822,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/riftn-vs-discord-vs-telegram</loc>
-    <lastmod>2026-12-12T19:10:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/riftn-vs-discord-vs-telegram?hl=ar"/>
@@ -11822,7 +11900,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/blockchains-most-github-commits-december-2026</loc>
-    <lastmod>2026-12-09T21:30:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/blockchains-most-github-commits-december-2026?hl=ar"/>
@@ -11900,7 +11978,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/open-source-projects-most-github-commits-december-2026</loc>
-    <lastmod>2026-12-09T21:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/open-source-projects-most-github-commits-december-2026?hl=ar"/>
@@ -11978,7 +12056,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/most-active-crypto-projects-github-december-2026</loc>
-    <lastmod>2026-12-09T18:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/most-active-crypto-projects-github-december-2026?hl=ar"/>
@@ -12056,7 +12134,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/most-secure-blockchains-2026</loc>
-    <lastmod>2026-12-09T16:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/most-secure-blockchains-2026?hl=ar"/>
@@ -12134,7 +12212,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/gif-paketi-cikartma-paketleri-2026</loc>
-    <lastmod>2026-12-09T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/gif-paketi-cikartma-paketleri-2026?hl=ar"/>
@@ -12212,7 +12290,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/who-owns-your-posts-instagram-tiktok-youtube</loc>
-    <lastmod>2026-12-09T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/who-owns-your-posts-instagram-tiktok-youtube?hl=ar"/>
@@ -12290,7 +12368,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/what-is-a-social-media-protocol</loc>
-    <lastmod>2026-12-08T23:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/what-is-a-social-media-protocol?hl=ar"/>
@@ -12368,7 +12446,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/github-trending-open-source-december-2026</loc>
-    <lastmod>2026-12-08T22:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/github-trending-open-source-december-2026?hl=ar"/>
@@ -12446,7 +12524,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/bomb-shelter-inu-rift-airdrop</loc>
-    <lastmod>2026-12-01T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/bomb-shelter-inu-rift-airdrop?hl=ar"/>
@@ -12524,7 +12602,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/riftn-acquires-fansite</loc>
-    <lastmod>2026-11-27T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/riftn-acquires-fansite?hl=ar"/>
@@ -12602,7 +12680,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/fastest-blockchains-2026</loc>
-    <lastmod>2026-11-25T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/fastest-blockchains-2026?hl=ar"/>
@@ -12680,7 +12758,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/films-huren-online-2026</loc>
-    <lastmod>2026-11-24T23:30:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/films-huren-online-2026?hl=ar"/>
@@ -12758,7 +12836,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/sell-paid-memberships-instagram-tiktok-followers-2026</loc>
-    <lastmod>2026-11-24T23:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/sell-paid-memberships-instagram-tiktok-followers-2026?hl=ar"/>
@@ -12836,7 +12914,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/higgsfield-katana-vs-genjutsu</loc>
-    <lastmod>2026-11-24T22:30:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/higgsfield-katana-vs-genjutsu?hl=ar"/>
@@ -12914,7 +12992,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/bluesky-vs-mastodon-vs-farcaster-vs-riftn-privacy</loc>
-    <lastmod>2026-12-15T07:04:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/bluesky-vs-mastodon-vs-farcaster-vs-riftn-privacy?hl=ar"/>
@@ -12992,7 +13070,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/tanrinin-gozu-nedir</loc>
-    <lastmod>2026-11-24T21:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/tanrinin-gozu-nedir?hl=ar"/>
@@ -13070,7 +13148,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/is-riftn-legit</loc>
-    <lastmod>2026-11-24T20:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/is-riftn-legit?hl=ar"/>
@@ -13148,7 +13226,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/claude-of-duty-how-to-play</loc>
-    <lastmod>2026-11-24T19:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/claude-of-duty-how-to-play?hl=ar"/>
@@ -13226,7 +13304,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/how-does-a-token-get-listed-on-an-exchange-2026</loc>
-    <lastmod>2026-11-24T18:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/how-does-a-token-get-listed-on-an-exchange-2026?hl=ar"/>
@@ -13304,7 +13382,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/best-free-browser-games-no-download-2026</loc>
-    <lastmod>2026-11-24T17:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/best-free-browser-games-no-download-2026?hl=ar"/>
@@ -13382,7 +13460,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/how-to-watch-free-live-tv-online-2026</loc>
-    <lastmod>2026-11-24T16:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/how-to-watch-free-live-tv-online-2026?hl=ar"/>
@@ -13460,7 +13538,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/github-trending-open-source-november-2026</loc>
-    <lastmod>2026-11-24T15:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/github-trending-open-source-november-2026?hl=ar"/>
@@ -13538,7 +13616,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/creator-payout-thresholds-compared-2026</loc>
-    <lastmod>2026-11-24T14:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/creator-payout-thresholds-compared-2026?hl=ar"/>
@@ -13616,7 +13694,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/how-to-stream-on-riftn</loc>
-    <lastmod>2026-11-22T18:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/how-to-stream-on-riftn?hl=ar"/>
@@ -13694,7 +13772,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/youtube-features-users-want-2026</loc>
-    <lastmod>2026-11-20T20:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/youtube-features-users-want-2026?hl=ar"/>
@@ -13772,7 +13850,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/top-10-alternative-social-media-apps-2026</loc>
-    <lastmod>2026-11-20T15:30:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/top-10-alternative-social-media-apps-2026?hl=ar"/>
@@ -13850,7 +13928,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/decentralization-spectrum-social-media</loc>
-    <lastmod>2026-11-13T22:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/decentralization-spectrum-social-media?hl=ar"/>
@@ -13928,7 +14006,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/is-riftn-the-same-as-dehub</loc>
-    <lastmod>2026-11-11T06:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/is-riftn-the-same-as-dehub?hl=ar"/>
@@ -14188,7 +14266,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/you-will-own-everything-and-be-happy</loc>
-    <lastmod>2026-11-11T04:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/you-will-own-everything-and-be-happy?hl=ar"/>
@@ -14266,7 +14344,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/open-appeal-binance-recover-876-bnb-pioneer-burn</loc>
-    <lastmod>2026-11-06T19:26:20.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/open-appeal-binance-recover-876-bnb-pioneer-burn?hl=ar"/>
@@ -14344,7 +14422,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/top-100-crypto-projects-2026</loc>
-    <lastmod>2026-10-26T23:30:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/top-100-crypto-projects-2026?hl=ar"/>
@@ -14422,7 +14500,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/top-50-most-active-open-source-projects-2026</loc>
-    <lastmod>2026-10-26T20:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/top-50-most-active-open-source-projects-2026?hl=ar"/>
@@ -14500,7 +14578,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/top-50-blockchain-projects-2026</loc>
-    <lastmod>2026-10-26T20:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/top-50-blockchain-projects-2026?hl=ar"/>
@@ -14578,7 +14656,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/top-50-decentralized-social-apps-2026</loc>
-    <lastmod>2026-10-25T20:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/top-50-decentralized-social-apps-2026?hl=ar"/>
@@ -14656,7 +14734,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/how-does-higgsfield-genjutsu-work</loc>
-    <lastmod>2026-10-24T06:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/how-does-higgsfield-genjutsu-work?hl=ar"/>
@@ -15196,7 +15274,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/higgsfield-genjutsu-alternative</loc>
-    <lastmod>2026-10-24T03:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/higgsfield-genjutsu-alternative?hl=ar"/>
@@ -15736,7 +15814,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/dehub-next-chapter-riftn-bnb-recovery-relaunch</loc>
-    <lastmod>2026-10-22T18:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/dehub-next-chapter-riftn-bnb-recovery-relaunch?hl=ar"/>
@@ -15814,7 +15892,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/q4-development-overview</loc>
-    <lastmod>2026-10-17T12:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/q4-development-overview?hl=ar"/>
@@ -15892,7 +15970,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/dehub-token-exchange-listings-update-2026</loc>
-    <lastmod>2026-09-18T19:32:10.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/dehub-token-exchange-listings-update-2026?hl=ar"/>
@@ -15970,7 +16048,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/ready-to-debate-your-side-bring-it-to-dehub</loc>
-    <lastmod>2026-09-14T10:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/ready-to-debate-your-side-bring-it-to-dehub?hl=ar"/>
@@ -16048,7 +16126,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/how-monetization-works-on-social-media-apps</loc>
-    <lastmod>2026-12-12T19:20:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/how-monetization-works-on-social-media-apps?hl=ar"/>
@@ -16126,7 +16204,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/young-creators-ground-you-own</loc>
-    <lastmod>2026-08-28T13:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/young-creators-ground-you-own?hl=ar"/>
@@ -16204,7 +16282,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/nil-ends-your-audience-does-not</loc>
-    <lastmod>2026-08-28T12:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/nil-ends-your-audience-does-not?hl=ar"/>
@@ -16282,7 +16360,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/teaching-the-creator-economy</loc>
-    <lastmod>2026-08-28T11:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/teaching-the-creator-economy?hl=ar"/>
@@ -16360,7 +16438,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/athlete-is-becoming-a-media-platform</loc>
-    <lastmod>2026-08-28T10:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/athlete-is-becoming-a-media-platform?hl=ar"/>
@@ -16438,7 +16516,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/creators-guide-leaving-instagram</loc>
-    <lastmod>2026-08-27T13:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/creators-guide-leaving-instagram?hl=ar"/>
@@ -16516,7 +16594,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/creators-guide-leaving-youtube</loc>
-    <lastmod>2026-08-27T12:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/creators-guide-leaving-youtube?hl=ar"/>
@@ -16594,7 +16672,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/creators-guide-leaving-tiktok</loc>
-    <lastmod>2026-08-27T11:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/creators-guide-leaving-tiktok?hl=ar"/>
@@ -16672,7 +16750,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/q3-development-overview</loc>
-    <lastmod>2026-08-24T12:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/q3-development-overview?hl=ar"/>
@@ -16750,7 +16828,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/dehub-creator-vs-higgsfield-ai-credits</loc>
-    <lastmod>2026-08-13T09:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/dehub-creator-vs-higgsfield-ai-credits?hl=ar"/>
@@ -16828,7 +16906,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/how-to-buy-dhb-token-uk</loc>
-    <lastmod>2026-11-15T18:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/how-to-buy-dhb-token-uk?hl=ar"/>
@@ -16906,7 +16984,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/what-is-dehub</loc>
-    <lastmod>2026-12-12T19:20:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/what-is-dehub?hl=ar"/>
@@ -16984,7 +17062,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/what-is-watch-to-earn</loc>
-    <lastmod>2026-06-12T14:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/what-is-watch-to-earn?hl=ar"/>
@@ -17062,7 +17140,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/best-watch-to-earn-platforms-2026</loc>
-    <lastmod>2026-12-12T19:20:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/best-watch-to-earn-platforms-2026?hl=ar"/>
@@ -17140,7 +17218,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/is-watch-to-earn-legit</loc>
-    <lastmod>2026-05-21T16:20:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/is-watch-to-earn-legit?hl=ar"/>
@@ -17218,7 +17296,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/dehub-vs-cheelee-theta-xcad-watch-to-earn</loc>
-    <lastmod>2026-05-12T10:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/dehub-vs-cheelee-theta-xcad-watch-to-earn?hl=ar"/>
@@ -17296,7 +17374,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/tokenized-subscriptions-explained</loc>
-    <lastmod>2026-05-02T13:15:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/tokenized-subscriptions-explained?hl=ar"/>
@@ -17374,7 +17452,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/uk-creators-guide-leaving-tiktok</loc>
-    <lastmod>2026-04-23T11:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/uk-creators-guide-leaving-tiktok?hl=ar"/>
@@ -17452,7 +17530,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/free-play-to-earn-games-no-investment-2026</loc>
-    <lastmod>2026-04-13T15:30:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/free-play-to-earn-games-no-investment-2026?hl=ar"/>
@@ -17530,7 +17608,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/last-chad-standing-mma-battle-royale-play-to-earn</loc>
-    <lastmod>2026-04-03T10:15:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/last-chad-standing-mma-battle-royale-play-to-earn?hl=ar"/>
@@ -17608,7 +17686,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/watch-to-earn-vs-play-to-earn-vs-move-to-earn</loc>
-    <lastmod>2026-03-25T12:40:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/watch-to-earn-vs-play-to-earn-vs-move-to-earn?hl=ar"/>
@@ -17686,7 +17764,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/decentralised-social-media-explained-uk</loc>
-    <lastmod>2026-03-16T09:30:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/decentralised-social-media-explained-uk?hl=ar"/>
@@ -17764,7 +17842,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/best-decentralised-social-media-platforms-2026</loc>
-    <lastmod>2026-12-12T19:20:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/best-decentralised-social-media-platforms-2026?hl=ar"/>
@@ -17862,7 +17940,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/web3-live-streaming-decentralised-twitch-alternative</loc>
-    <lastmod>2026-02-26T11:20:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/web3-live-streaming-decentralised-twitch-alternative?hl=ar"/>
@@ -17940,7 +18018,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/play-to-earn-uk-2026-earnings-hmrc-tax</loc>
-    <lastmod>2026-02-19T10:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/play-to-earn-uk-2026-earnings-hmrc-tax?hl=ar"/>
@@ -18018,7 +18096,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/were-finally-here-a-major-dehub-update</loc>
-    <lastmod>2026-02-14T12:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/were-finally-here-a-major-dehub-update?hl=ar"/>
@@ -18096,7 +18174,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/development-update-dehub-era-starts-final-updates-bug-fixes</loc>
-    <lastmod>2026-02-02T14:22:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/development-update-dehub-era-starts-final-updates-bug-fixes?hl=ar"/>
@@ -18174,7 +18252,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/town-hall-200k-private-sale-partner-tge-march-2026</loc>
-    <lastmod>2026-01-28T12:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/town-hall-200k-private-sale-partner-tge-march-2026?hl=ar"/>
@@ -18252,7 +18330,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/yearly-wrap-up-2025-and-2026-roadmap</loc>
-    <lastmod>2025-12-31T12:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/yearly-wrap-up-2025-and-2026-roadmap?hl=ar"/>
@@ -18330,7 +18408,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/google-play-store-listing-confirmed</loc>
-    <lastmod>2025-12-01T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/google-play-store-listing-confirmed?hl=ar"/>
@@ -18408,7 +18486,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/countdown-begins-dehub-app-store-launch</loc>
-    <lastmod>2025-11-17T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/countdown-begins-dehub-app-store-launch?hl=ar"/>
@@ -18486,7 +18564,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/dehub-massive-week-bnb-recognition-first-class-partnership-app-store-launch</loc>
-    <lastmod>2025-11-07T12:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/dehub-massive-week-bnb-recognition-first-class-partnership-app-store-launch?hl=ar"/>
@@ -18564,7 +18642,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/privacy-first-open-source-e2ee-dehub</loc>
-    <lastmod>2025-10-22T00:00:00Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/privacy-first-open-source-e2ee-dehub?hl=ar"/>
@@ -18642,7 +18720,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/bnb-pool-update-recovery-876-bnb-stuck-2022-pool</loc>
-    <lastmod>2025-09-14T12:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/bnb-pool-update-recovery-876-bnb-stuck-2022-pool?hl=ar"/>
@@ -18720,7 +18798,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/dhb-now-trading-on-coinbase</loc>
-    <lastmod>2025-08-19T12:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/dhb-now-trading-on-coinbase?hl=ar"/>
@@ -18798,7 +18876,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/dehub-flagship-game-launch-partner-airdrop</loc>
-    <lastmod>2025-07-04T12:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/dehub-flagship-game-launch-partner-airdrop?hl=ar"/>
@@ -18876,7 +18954,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/off-ramp-service-revealed-dehub-card-coming-soon</loc>
-    <lastmod>2025-06-18T12:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/off-ramp-service-revealed-dehub-card-coming-soon?hl=ar"/>
@@ -18954,7 +19032,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/dhb-tradable-on-coinbase-soon</loc>
-    <lastmod>2025-06-15T10:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/dhb-tradable-on-coinbase-soon?hl=ar"/>
@@ -19032,7 +19110,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/community-champions-ugc-ambassadorship-program-launched</loc>
-    <lastmod>2025-05-10T10:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/community-champions-ugc-ambassadorship-program-launched?hl=ar"/>
@@ -19110,7 +19188,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/fresh-experience-revamped-app-feed-with-audio-replies-live-talk-spaces</loc>
-    <lastmod>2025-05-03T00:00:00Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/fresh-experience-revamped-app-feed-with-audio-replies-live-talk-spaces?hl=ar"/>
@@ -19188,7 +19266,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/transparency-hub-dhbscancom-launches-for-contract-activity-tracking</loc>
-    <lastmod>2025-04-03T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/transparency-hub-dhbscancom-launches-for-contract-activity-tracking?hl=ar"/>
@@ -19266,7 +19344,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/get-ready-players-final-snapshot-for-last-chad-standing-airdrop</loc>
-    <lastmod>2025-04-01T10:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/get-ready-players-final-snapshot-for-last-chad-standing-airdrop?hl=ar"/>
@@ -19344,7 +19422,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/reliability-perfected-9999-uptime-for-dehub-streaming</loc>
-    <lastmod>2025-03-30T10:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/reliability-perfected-9999-uptime-for-dehub-streaming?hl=ar"/>
@@ -19422,7 +19500,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/scaling-new-heights-livepeer-integration-for-50k-concurrent-viewers</loc>
-    <lastmod>2025-03-14T10:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/scaling-new-heights-livepeer-integration-for-50k-concurrent-viewers?hl=ar"/>
@@ -19500,7 +19578,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/connect-and-converse-advanced-messaging-system-with-paidfree-dms</loc>
-    <lastmod>2025-02-25T10:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/connect-and-converse-advanced-messaging-system-with-paidfree-dms?hl=ar"/>
@@ -19578,7 +19656,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/strategic-shift-discontinuing-ethereum-mainnet-support-for-dhb</loc>
-    <lastmod>2025-02-01T10:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/strategic-shift-discontinuing-ethereum-mainnet-support-for-dhb?hl=ar"/>
@@ -19656,7 +19734,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/main-event-ready-last-chad-standing-full-trailer-gains-mma-promoter-attention</loc>
-    <lastmod>2025-01-07T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/main-event-ready-last-chad-standing-full-trailer-gains-mma-promoter-attention?hl=ar"/>
@@ -19734,7 +19812,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/speed-of-light-custom-cdn-achieves-sub-200ms-global-latency</loc>
-    <lastmod>2025-01-03T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/speed-of-light-custom-cdn-achieves-sub-200ms-global-latency?hl=ar"/>
@@ -19812,7 +19890,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/the-future-of-infrastructure-depin-phase-1-goes-live</loc>
-    <lastmod>2024-12-13T10:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/the-future-of-infrastructure-depin-phase-1-goes-live?hl=ar"/>
@@ -19890,7 +19968,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/leading-the-way-dehub-founders-official-tiktok-partner-agency-becomes-uk-1-with-1000-streamers</loc>
-    <lastmod>2024-11-22T12:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/leading-the-way-dehub-founders-official-tiktok-partner-agency-becomes-uk-1-with-1000-streamers?hl=ar"/>
@@ -19968,7 +20046,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/1-year-review-a-quick-look-back</loc>
-    <lastmod>2024-11-12T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/1-year-review-a-quick-look-back?hl=ar"/>
@@ -20046,7 +20124,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/the-hype-is-real-last-chad-standing-teaser-hits-1m-views</loc>
-    <lastmod>2024-11-05T10:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/the-hype-is-real-last-chad-standing-teaser-hits-1m-views?hl=ar"/>
@@ -20124,7 +20202,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/revolutionizing-access-on-chain-tradable-subscriptions-launch</loc>
-    <lastmod>2024-10-30T12:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/revolutionizing-access-on-chain-tradable-subscriptions-launch?hl=ar"/>
@@ -20202,7 +20280,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/faster-and-sleeker-ui-overhaul-and-200-backend-speed-boost</loc>
-    <lastmod>2024-10-28T12:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/faster-and-sleeker-ui-overhaul-and-200-backend-speed-boost?hl=ar"/>
@@ -20280,7 +20358,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/town-hall-ama-october-2024</loc>
-    <lastmod>2024-10-11T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/town-hall-ama-october-2024?hl=ar"/>
@@ -20358,7 +20436,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/developments-overview</loc>
-    <lastmod>2024-09-26T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/developments-overview?hl=ar"/>
@@ -20436,7 +20514,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/dehub-takeover</loc>
-    <lastmod>2024-08-22T12:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/dehub-takeover?hl=ar"/>
@@ -20514,7 +20592,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/leveling-up-major-app-upgrade-earns-95-positive-feedback</loc>
-    <lastmod>2024-07-01T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/leveling-up-major-app-upgrade-earns-95-positive-feedback?hl=ar"/>
@@ -20592,7 +20670,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/new-multi-year-sponsorship-crusaders</loc>
-    <lastmod>2024-06-30T12:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/new-multi-year-sponsorship-crusaders?hl=ar"/>
@@ -20670,7 +20748,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/base-pool-going-live-soon</loc>
-    <lastmod>2024-05-14T12:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/base-pool-going-live-soon?hl=ar"/>
@@ -20748,7 +20826,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/global-footprint-dehub-expands-middle-east-presence-via-dubai-event</loc>
-    <lastmod>2024-04-10T12:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/global-footprint-dehub-expands-middle-east-presence-via-dubai-event?hl=ar"/>
@@ -20826,7 +20904,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/worldwide-creators-partnerships-spanning-15-countries</loc>
-    <lastmod>2024-04-04T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/worldwide-creators-partnerships-spanning-15-countries?hl=ar"/>
@@ -20904,7 +20982,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/layer-2-expansion-sdhb-lists-on-base</loc>
-    <lastmod>2024-04-01T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/layer-2-expansion-sdhb-lists-on-base?hl=ar"/>
@@ -20982,7 +21060,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/interactive-streaming-on-chain-live-streams-with-animated-tip</loc>
-    <lastmod>2024-03-10T12:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/interactive-streaming-on-chain-live-streams-with-animated-tip?hl=ar"/>
@@ -21060,7 +21138,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/1-million-dollar-raise-completed</loc>
-    <lastmod>2024-03-08T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/1-million-dollar-raise-completed?hl=ar"/>
@@ -21138,7 +21216,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/q1-overview-a-birds-eye-view</loc>
-    <lastmod>2024-02-06T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/q1-overview-a-birds-eye-view?hl=ar"/>
@@ -21216,7 +21294,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/entrepreneurial-spirit-co-founders-launch-tiktok-agency</loc>
-    <lastmod>2024-01-09T12:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/entrepreneurial-spirit-co-founders-launch-tiktok-agency?hl=ar"/>
@@ -21294,7 +21372,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/expanding-reach-dhb-lists-on-ethereum-mainnet</loc>
-    <lastmod>2024-01-01T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/expanding-reach-dhb-lists-on-ethereum-mainnet?hl=ar"/>
@@ -21372,7 +21450,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/expanding-horizons-partner-airdrop-for-fansite-bj-fork</loc>
-    <lastmod>2023-11-21T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/expanding-horizons-partner-airdrop-for-fansite-bj-fork?hl=ar"/>
@@ -21450,7 +21528,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/full-disclosure-dehubs-comprehensive-transparency-reports</loc>
-    <lastmod>2023-10-04T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/full-disclosure-dehubs-comprehensive-transparency-reports?hl=ar"/>
@@ -21528,7 +21606,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/smarter-liquidity-automated-liquidity-provision-on-dexs</loc>
-    <lastmod>2023-10-03T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/smarter-liquidity-automated-liquidity-provision-on-dexs?hl=ar"/>
@@ -21606,7 +21684,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/open-and-clear-dex-policy-implementation-and-transparency-commitment</loc>
-    <lastmod>2023-10-02T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/open-and-clear-dex-policy-implementation-and-transparency-commitment?hl=ar"/>
@@ -21684,7 +21762,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/prioritizing-principles-voluntary-delisting-from-gateio-for-decentralization</loc>
-    <lastmod>2023-10-01T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/prioritizing-principles-voluntary-delisting-from-gateio-for-decentralization?hl=ar"/>
@@ -21762,7 +21840,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/feature-spotlight-ad-tech</loc>
-    <lastmod>2023-09-30T10:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/feature-spotlight-ad-tech?hl=ar"/>
@@ -21840,7 +21918,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/paving-the-way-framework-for-community-driven-forks</loc>
-    <lastmod>2023-07-04T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/paving-the-way-framework-for-community-driven-forks?hl=ar"/>
@@ -21918,7 +21996,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/decentralization-in-practice-the-fansite-fork-story</loc>
-    <lastmod>2023-07-03T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/decentralization-in-practice-the-fansite-fork-story?hl=ar"/>
@@ -21996,7 +22074,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/supporting-growth-knowledge-transfer-to-fansite-team</loc>
-    <lastmod>2023-07-02T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/supporting-growth-knowledge-transfer-to-fansite-team?hl=ar"/>
@@ -22074,7 +22152,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/tokenised-uploads-are-here</loc>
-    <lastmod>2023-06-10T12:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/tokenised-uploads-are-here?hl=ar"/>
@@ -22152,7 +22230,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/award-winning-innovation-dehub-recognised</loc>
-    <lastmod>2023-04-20T12:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/award-winning-innovation-dehub-recognised?hl=ar"/>
@@ -22230,7 +22308,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/protecting-innovation-patent-applications-for-streaming-watch2earn-tech</loc>
-    <lastmod>2023-04-03T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/protecting-innovation-patent-applications-for-streaming-watch2earn-tech?hl=ar"/>
@@ -22308,7 +22386,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/public-beta-dapp-report</loc>
-    <lastmod>2023-03-25T12:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/public-beta-dapp-report?hl=ar"/>
@@ -22386,7 +22464,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/the-vision-unfolds-alpha-launch-of-dehubs-integrated-dapp</loc>
-    <lastmod>2023-01-16T10:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/the-vision-unfolds-alpha-launch-of-dehubs-integrated-dapp?hl=ar"/>
@@ -22464,7 +22542,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/2022-wrap-up</loc>
-    <lastmod>2023-01-04T12:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/2022-wrap-up?hl=ar"/>
@@ -22542,7 +22620,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/back-in-action-dehub-v2-trading-resumes-on-gateio</loc>
-    <lastmod>2023-01-04T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/back-in-action-dehub-v2-trading-resumes-on-gateio?hl=ar"/>
@@ -22620,7 +22698,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/insights-for-creators-advanced-analytics-dashboard-development-begins</loc>
-    <lastmod>2023-01-03T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/insights-for-creators-advanced-analytics-dashboard-development-begins?hl=ar"/>
@@ -22698,7 +22776,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/creator-economy-reimagined-tokenized-uploads-90-ad-revenue-share</loc>
-    <lastmod>2023-01-02T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/creator-economy-reimagined-tokenized-uploads-90-ad-revenue-share?hl=ar"/>
@@ -22776,7 +22854,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/dehub-development-update-dapp-dec-2022</loc>
-    <lastmod>2022-12-12T10:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/dehub-development-update-dapp-dec-2022?hl=ar"/>
@@ -22854,7 +22932,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/dehub-featured-in-press</loc>
-    <lastmod>2022-11-18T12:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/dehub-featured-in-press?hl=ar"/>
@@ -22932,7 +23010,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/stability-first-adopting-standard-erc20-tokenomics</loc>
-    <lastmod>2022-10-03T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/stability-first-adopting-standard-erc20-tokenomics?hl=ar"/>
@@ -23010,7 +23088,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/moving-forward-successful-migration-of-25000-holders-to-v2</loc>
-    <lastmod>2022-10-02T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/moving-forward-successful-migration-of-25000-holders-to-v2?hl=ar"/>
@@ -23088,7 +23166,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/the-unforeseen-navigating-a-contract-malfunction-and-v2-relaunch</loc>
-    <lastmod>2022-10-01T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/the-unforeseen-navigating-a-contract-malfunction-and-v2-relaunch?hl=ar"/>
@@ -23166,7 +23244,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/trust-and-transparency-on-chain-verified-raffle-mechanics</loc>
-    <lastmod>2022-07-05T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/trust-and-transparency-on-chain-verified-raffle-mechanics?hl=ar"/>
@@ -23244,7 +23322,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/strategic-alliances-partnering-with-real-estate-and-legal-experts</loc>
-    <lastmod>2022-07-04T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/strategic-alliances-partnering-with-real-estate-and-legal-experts?hl=ar"/>
@@ -23322,7 +23400,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/ambitious-ventures-the-palawan-real-estate-tokenization-attempt</loc>
-    <lastmod>2022-07-03T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/ambitious-ventures-the-palawan-real-estate-tokenization-attempt?hl=ar"/>
@@ -23400,7 +23478,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/dream-big-the-1m-home-crypto-raffle-by-dehub</loc>
-    <lastmod>2022-07-02T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/dream-big-the-1m-home-crypto-raffle-by-dehub?hl=ar"/>
@@ -23478,7 +23556,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/empowering-creators-dehub-nft-marketplace-with-royalties</loc>
-    <lastmod>2022-04-06T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/empowering-creators-dehub-nft-marketplace-with-royalties?hl=ar"/>
@@ -23556,7 +23634,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/efficient-streaming-advanced-video-compression-reduces-costs</loc>
-    <lastmod>2022-04-05T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/efficient-streaming-advanced-video-compression-reduces-costs?hl=ar"/>
@@ -23634,7 +23712,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/building-bridges-philippine-sec-registration-secured</loc>
-    <lastmod>2022-04-04T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/building-bridges-philippine-sec-registration-secured?hl=ar"/>
@@ -23712,7 +23790,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/the-chads-arrive-genesis-mint-of-the-chads-nft-collection</loc>
-    <lastmod>2022-04-03T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/the-chads-arrive-genesis-mint-of-the-chads-nft-collection?hl=ar"/>
@@ -23790,7 +23868,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/lights-camera-blockchain-dehubs-first-tokenized-documentary</loc>
-    <lastmod>2022-04-02T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/lights-camera-blockchain-dehubs-first-tokenized-documentary?hl=ar"/>
@@ -23868,7 +23946,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/crystal-clear-dehub-stream-app-with-4k-support-high-uptime</loc>
-    <lastmod>2022-04-01T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/crystal-clear-dehub-stream-app-with-4k-support-high-uptime?hl=ar"/>
@@ -23946,7 +24024,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/powering-play-dehubs-custom-mobile-game-engine</loc>
-    <lastmod>2022-01-05T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/powering-play-dehubs-custom-mobile-game-engine?hl=ar"/>
@@ -24024,7 +24102,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/challenge-accepted-social-features-and-friend-challenges-arrive</loc>
-    <lastmod>2022-01-04T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/challenge-accepted-social-features-and-friend-challenges-arrive?hl=ar"/>
@@ -24102,7 +24180,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/on-chain-glory-blockchain-leaderboards-and-rewards-in-dehub-arcade</loc>
-    <lastmod>2022-01-03T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/on-chain-glory-blockchain-leaderboards-and-rewards-in-dehub-arcade?hl=ar"/>
@@ -24180,7 +24258,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/high-score-dehub-gaming-hits-5000-monthly-active-users</loc>
-    <lastmod>2022-01-02T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/high-score-dehub-gaming-hits-5000-monthly-active-users?hl=ar"/>
@@ -24258,7 +24336,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/level-up-dehub-arcade-launches-with-5-games-predictions</loc>
-    <lastmod>2022-01-01T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/level-up-dehub-arcade-launches-with-5-games-predictions?hl=ar"/>
@@ -24336,7 +24414,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/strength-in-numbers-dehub-community-exceeds-8000-active-members</loc>
-    <lastmod>2021-10-05T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/strength-in-numbers-dehub-community-exceeds-8000-active-members?hl=ar"/>
@@ -24414,7 +24492,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/fair-play-provably-fair-randomization-in-dehub-games</loc>
-    <lastmod>2021-10-04T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/fair-play-provably-fair-randomization-in-dehub-games?hl=ar"/>
@@ -24492,7 +24570,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/trials-and-tribulations-the-gateio-listing-agent-incident</loc>
-    <lastmod>2021-10-03T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/trials-and-tribulations-the-gateio-listing-agent-incident?hl=ar"/>
@@ -24570,7 +24648,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/to-the-moon-gateio-listing-and-10m-lp-milestone</loc>
-    <lastmod>2021-10-02T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/to-the-moon-gateio-listing-and-10m-lp-milestone?hl=ar"/>
@@ -24648,7 +24726,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/game-on-dehub-launches-prediction-and-raffle-games</loc>
-    <lastmod>2021-10-01T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/game-on-dehub-launches-prediction-and-raffle-games?hl=ar"/>
@@ -24726,7 +24804,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/global-reach-dehub-team-grows-to-15-strong</loc>
-    <lastmod>2021-07-05T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/global-reach-dehub-team-grows-to-15-strong?hl=ar"/>
@@ -24804,7 +24882,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/fortifying-our-walls-v1-security-hardened-with-certik-audit</loc>
-    <lastmod>2021-07-04T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/fortifying-our-walls-v1-security-hardened-with-certik-audit?hl=ar"/>
@@ -24882,7 +24960,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/rewarding-loyalty-automatic-airdrop-for-all-holders</loc>
-    <lastmod>2021-07-03T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/rewarding-loyalty-automatic-airdrop-for-all-holders?hl=ar"/>
@@ -24960,7 +25038,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/building-for-all-app-rebuild-with-react-native</loc>
-    <lastmod>2021-07-02T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/building-for-all-app-rebuild-with-react-native?hl=ar"/>
@@ -25038,7 +25116,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/a-new-era-the-rebranding-to-dehub</loc>
-    <lastmod>2021-07-01T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/a-new-era-the-rebranding-to-dehub?hl=ar"/>
@@ -25116,7 +25194,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/navigating-challenges-addressing-a-v1-smart-contract-security-issue</loc>
-    <lastmod>2021-06-19T10:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/navigating-challenges-addressing-a-v1-smart-contract-security-issue?hl=ar"/>
@@ -25194,7 +25272,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/diving-in-first-dehub-liquidity-pools-on-pancake-swap</loc>
-    <lastmod>2021-05-30T10:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/diving-in-first-dehub-liquidity-pools-on-pancake-swap?hl=ar"/>
@@ -25272,7 +25350,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/power-to-the-people-community-governed-listings</loc>
-    <lastmod>2021-05-15T10:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/power-to-the-people-community-governed-listings?hl=ar"/>
@@ -25350,7 +25428,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/early-traction-dehubs-beta-app-hits-2000-daus</loc>
-    <lastmod>2021-04-20T10:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/early-traction-dehubs-beta-app-hits-2000-daus?hl=ar"/>
@@ -25428,7 +25506,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/listening-to-our-users-50-interviews-shape-dehub</loc>
-    <lastmod>2021-03-30T10:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/listening-to-our-users-50-interviews-shape-dehub?hl=ar"/>
@@ -25506,7 +25584,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/mvp-app-released-listed-on-google-play-store</loc>
-    <lastmod>2021-03-20T10:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/mvp-app-released-listed-on-google-play-store?hl=ar"/>
@@ -25584,7 +25662,7 @@
   </url>
   <url>
     <loc>https://riftn.com/guides/building-the-dream-dehubs-core-team-assembled</loc>
-    <lastmod>2021-01-01T00:00:00.000Z</lastmod>
+    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/guides/building-the-dream-dehubs-core-team-assembled?hl=ar"/>

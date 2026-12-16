@@ -101,7 +101,7 @@ export function couldBeProfileSegment(segment, systemRoutes) {
  * slugs and handles can carry a dot and must still reach the SPA; .html is
  * left out because a real HTML file and the SPA fallback look the same.
  */
-const FILE_EXTENSION = /\.(?:php\d?|phtml|aspx?|jsp|cgi|env|ini|cfg|conf|config|ya?ml|toml|sql|bak|old|orig|swp|log|txt|md|csv|json|xml|rss|atom|js|mjs|cjs|map|ts|css|pdf|docx?|xlsx?|pptx?|zip|gz|tgz|tar|rar|7z|exe|dmg|apk|ipa|png|jpe?g|gif|webp|avif|svg|ico|bmp|mp3|mp4|m4a|mov|webm|ogg|opus|wav|woff2?|ttf|otf|eot|wasm|webmanifest|glb|fbx)$/i;
+const FILE_EXTENSION = /\.(?:php\d?|phtml|aspx?|jsp|cgi|env|ini|cfg|conf|config|ya?ml|toml|sql|bak|old|orig|swp|log|txt|md|csv|json|xml|xhtml|rss|atom|js|mjs|cjs|map|ts|css|pdf|docx?|xlsx?|pptx?|zip|gz|tgz|tar|rar|7z|exe|dmg|apk|ipa|png|jpe?g|gif|webp|avif|svg|ico|bmp|mp3|mp4|m4a|mov|webm|ogg|opus|wav|woff2?|ttf|otf|eot|wasm|webmanifest|glb|fbx)$/i;
 export function isFilePath(pathname) {
   const segments = String(pathname).split('/').filter(Boolean);
   if (!segments.length) return false;
@@ -5305,6 +5305,8 @@ const SPA_REDIRECTS = {
   '/developer': '/docs/developers',
   // The sign-in help link in the app opens /support.
   '/support': '/docs/contact',
+  // A relative Telegram link on the old site. Contact lists the current channel.
+  '/t.me/dehubofficial': '/docs/contact',
   // Activity is the Market's Activity tab (App.tsx redirects it the same way).
   '/activity': '/fractions?tab=activity&scope=all',
   '/app/activity': '/fractions?tab=activity&scope=all',
@@ -7492,6 +7494,14 @@ async function withInitialPublicContent(shell, page, pageStatus, showThread = fa
   const slug = !/<html\b[^>]*lang="(?!en")/i.test(page) &&
     article?.['@id']?.match(/^https:\/\/riftn\.com\/guides\/([a-z0-9-]+)#article$/)?.[1];
   const preload = slug ? '<link rel="preload" as="fetch" crossorigin href="/blog-content/' + slug + '.json">' : '';
+  // Match BlogPostBody's candidates. Insert after the viewport so mobile
+  // browsers choose the same file when the banner mounts.
+  const hero = slug && article.image?.[1]?.url?.match(/^https:\/\/riftn\.com(\/media\/[a-z0-9_./-]+\.(?:jpe?g|png))$/i)?.[1];
+  const candidates = hero && [480, 736, 1100, 1440].map(width =>
+    'https://origin.dehub.io/cdn-cgi/image/format=auto,quality=80,width=' + width + '/https://dehub.io' + hero + ' ' + width + 'w'
+  ).join(', ');
+  const heroHint = candidates ? '<link rel="preload" as="image" fetchpriority="high" imagesrcset="' +
+    candidates + '" imagesizes="(min-width: 896px) 896px, 100vw">' : '';
   const meta = hint + preload + metadata + (graph.length
     ? '<script id="seo-jsonld" type="application/ld+json">' +
       jsonLdScript({ '@context': 'https://schema.org', '@graph': graph }) + '</script>'
@@ -7512,6 +7522,7 @@ async function withInitialPublicContent(shell, page, pageStatus, showThread = fa
   const readable = showThread ? body.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '') : body;
   const initialBody = '<noscript><div class="edge-public-content">' + readable + '</div></noscript>';
   const result = html.replace(PAGE_META_TAGS, '')
+    .replace(/<meta\b[^>]*\bname=["']viewport["'][^>]*>/i, tag => tag + heroHint)
     .replace('<head>', () => '<head>' + meta + style + fallbackStyle)
     .replace(/<html\b[^>]*>/i, tag => language ? tag.replace(/\blang="[^"]*"/i, 'lang="' + language + '"') : tag)
     .replace(root, () => root + initialBody);
@@ -7718,6 +7729,7 @@ async function handleRequest(request, env, ctx) {
   // Google keeps in the index and shows for brand queries. Every target below
   // is a real page that renders its own meta.
   const LEGACY_NET_PATHS = {
+    '/t.me/dehubofficial': SPA_REDIRECTS['/t.me/dehubofficial'],
     '/staking': '/stake',
     '/claim': '/stake',
     '/buy': '/docs/token/where-to-buy',
