@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { ThemePreviewCard } from '@/components/app/settings/ThemePreviewCard';
+import { isBuildingTheme } from '@/lib/building-theme';
 import { DEHUB_MARK_PATH, DEHUB_MARK_VIEWBOX } from './dehub-mark-path';
 
 const THEMES: Array<[string, string]> = [
@@ -169,7 +170,7 @@ export default function HalloweenGhostPopup({ onClose }: { onClose: () => void }
         <button type="button" className="hg-enter" onClick={close}>{t('halloween.enter', 'Enter the dungeon')}</button>
         <p className="hg-sub">{t('halloween.otherThemes', 'Not feeling spooky? Find other themes:')}</p>
         <div className="hg-rail" ref={railRef}>
-          {THEMES.map(([value, labelKey]) => (
+          {THEMES.filter(([value]) => !isBuildingTheme(value)).map(([value, labelKey]) => (
             <ThemePreviewCard
               key={value}
               value={value}

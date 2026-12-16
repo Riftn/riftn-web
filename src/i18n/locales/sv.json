@@ -135,6 +135,9 @@
     "destructSecs": "{{n}} sek"
   },
   "postBg": {
+    "names": {
+      "photo": "Din bild"
+    },
     "addMedia": "Lägg till en bild, GIF eller video",
     "changeMedia": "Byt bild, GIF eller video",
     "mediaType": "Välj en bild, en GIF eller en video.",

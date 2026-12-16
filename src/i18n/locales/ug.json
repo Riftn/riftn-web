@@ -137,6 +137,9 @@
     "destructShortSecs": "{{n}}س"
   },
   "postBg": {
+    "names": {
+      "photo": "رەسىمىڭىز"
+    },
     "addMedia": "رەسىم، GIF ياكى سىن قوشۇش",
     "changeMedia": "رەسىم، GIF ياكى سىننى ئالماشتۇرۇش",
     "mediaType": "رەسىم، GIF ياكى سىن تاللاڭ.",

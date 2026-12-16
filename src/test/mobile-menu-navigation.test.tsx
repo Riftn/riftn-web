@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, useLocation } from 'react-router-dom';
+import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppSidebar } from '@/components/app/AppSidebar';
 import { writeMenuFavorites } from '@/lib/menu-favorites';
@@ -188,5 +188,25 @@ describe('mobile menu dismissal', () => {
     fireEvent.click(screen.getByRole('button', { name: 'sidebar.post' }));
     expect(screen.queryByTestId('menu')).toBeNull();
     expect(await screen.findByText('Composer open')).toBeTruthy();
+  });
+});
+
+// Requests d76d54ec: Music from the menu must come back to the menu like any
+// other page (the app used to only switch Home's feed tab).
+function BackHarness() {
+  const navigate = useNavigate();
+  return <><button onClick={() => navigate(-1)}>Browser back</button><Harness /></>;
+}
+
+describe('browser back from a menu page', () => {
+  it('opens Music and brings the menu back on Back', async () => {
+    render(<MemoryRouter initialEntries={['/app']}><BackHarness /></MemoryRouter>);
+    await waitFor(() => expect(document.querySelector('[data-menu-layout]')).not.toBeNull());
+    fireEvent.click(screen.getByText(NAV_LABEL_KEYS.Music));
+    expect(screen.getByTestId('path').textContent).toBe('/music');
+    expect(screen.queryByTestId('menu')).toBeNull();
+    fireEvent.click(screen.getByText('Browser back'));
+    await waitFor(() => expect(screen.getByTestId('path').textContent).toBe('/app'));
+    expect(screen.getByTestId('menu')).toBeTruthy();
   });
 });

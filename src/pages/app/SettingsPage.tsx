@@ -2913,8 +2913,6 @@ function ThemeColorPicker({ theme }: { theme: string }) {
 const THEME_OPTIONS = [
   { value: 'system', labelKey: 'settings.system', available: true },
   { value: 'system-light', labelKey: 'settings.systemLight', available: true },
-  { value: 'scroller', labelKey: 'settings.scroller', available: true },
-  { value: 'immersive', labelKey: 'settings.immersive', available: true },
   { value: 'minimal', labelKey: 'settings.minimal', available: true },
   { value: 'light', labelKey: 'settings.minimalLight', available: true },
   { value: 'glass', labelKey: 'settings.glass', available: true },
@@ -2930,6 +2928,8 @@ const THEME_OPTIONS = [
   { value: 'hacker', labelKey: 'settings.hacker', available: true },
   { value: 'horror', labelKey: 'settings.horror', available: true },
   { value: 'colourful', labelKey: 'settings.colourful', available: true },
+  { value: 'scroller', labelKey: 'settings.scroller', available: true },
+  { value: 'immersive', labelKey: 'settings.immersive', available: true },
 ];
 
 function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; themeChoice: string; setTheme: (v: string) => void }) {

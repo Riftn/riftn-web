@@ -22,8 +22,11 @@ it('keeps kids and pinned posts on the standard feed and restricts Following', (
 });
 
 it('marks unfinished themes in Settings and excludes them from first-run choices', () => {
-  expect(['system', 'scroller', 'colourful', 'minimal'].filter(value => !isBuildingTheme(value)))
-    .toEqual(['system', 'minimal']);
+  const options = read('pages/app/SettingsPage.tsx').split('const THEME_OPTIONS = [')[1].split('];')[0];
+  const names = [...options.matchAll(/value: '([^']+)'/g)].map(match => match[1]);
+  expect(names.slice(-2)).toEqual(['scroller', 'immersive']);
+  expect(names.filter(isBuildingTheme)).toEqual(['colourful', 'scroller', 'immersive']);
+  expect(names.filter(value => !isBuildingTheme(value))).toContain('system');
   expect(read('components/app/login/LoginProfileStep.tsx')).toContain('!isBuildingTheme(value)');
   expect(read('components/app/settings/ThemePreviewCard.tsx')).toContain('isBuildingTheme(value) &&');
 });

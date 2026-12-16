@@ -135,6 +135,9 @@
     "destructSecs": "{{n}} sekunde"
   },
   "postBg": {
+    "names": {
+      "photo": "Picha yako"
+    },
     "addMedia": "Ongeza picha, GIF au video",
     "changeMedia": "Badilisha picha, GIF au video",
     "mediaType": "Chagua picha, GIF au video.",

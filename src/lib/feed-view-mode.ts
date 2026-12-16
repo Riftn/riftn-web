@@ -20,7 +20,7 @@
  * @module lib/feed-view-mode
  */
 
-import { useSyncExternalStore } from 'react';
+import { createContext, useContext, useSyncExternalStore } from 'react';
 
 export type FeedViewMode = 'posts' | 'list' | 'grid';
 export type FeedViewTab = 'home' | 'videos';
@@ -98,9 +98,20 @@ export function useFeedViewModes(): FeedViewModes {
   return useSyncExternalStore(subscribe, readFeedViewModes, () => DEFAULT_FEED_VIEW_MODES);
 }
 
+// The desktop theme owns a temporary display choice. Keep the stored modes
+// untouched: ViewingPreferencesSync also sends them to phones.
+export const ImmersiveDesktopContext = createContext<{
+  mode: FeedViewMode;
+  select: (mode: FeedViewMode) => void;
+  post: boolean;
+} | null>(null);
+
+export const useImmersiveDesktop = () => useContext(ImmersiveDesktopContext);
+
 /** The feed's view, the same on every tab. */
 export function useFeedViewMode(): FeedViewMode {
-  return useFeedViewModes().home;
+  const saved = useFeedViewModes();
+  return useImmersiveDesktop()?.mode ?? saved.home;
 }
 
 // ── Wide feed ───────────────────────────────────────────────────────────────
@@ -136,8 +147,15 @@ function subscribeResize(onChange: () => void) {
   return () => window.removeEventListener('resize', onChange);
 }
 
+export function immersiveColumnsFor(width: number): number {
+  if (width >= 2200) return 5;
+  if (width >= 1680) return 4;
+  if (width >= 1200) return 3;
+  return width >= 1024 ? 2 : listColumnsFor(width);
+}
+
 export function useListColumns(): number {
-  return useSyncExternalStore(subscribeResize, () => listColumnsFor(window.innerWidth), () => 1);
+  return useWidthColumns(useImmersiveDesktop() ? immersiveColumnsFor : listColumnsFor);
 }
 
 // ── Wide columns for the other tabs ─────────────────────────────────────────

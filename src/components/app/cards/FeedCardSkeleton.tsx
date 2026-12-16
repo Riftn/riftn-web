@@ -1,6 +1,7 @@
 import { cn } from '@/lib/utils';
 import '@/styles/home-skeleton.css';
 import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
+import { useImmersiveDesktop, useListColumns } from '@/lib/feed-view-mode';
 
 interface FeedCardSkeletonProps {
   variant?: 'video' | 'image' | 'text';
@@ -54,8 +55,29 @@ export function FeedCardSkeleton({ variant = 'video', first = false, className }
   );
 }
 
+export function ImmersiveGridSkeleton() {
+  const columns = useListColumns();
+  return (
+    <div data-immersive-loading aria-hidden="true" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+      {Array.from({ length: columns * 2 }, (_, i) => (
+        <div key={i}>
+          <div className="im-placeholder" />
+          <div className="flex gap-3">
+            <div className="size-9 rounded-full bg-white/10" />
+            <div className="flex-1">
+              <div className="h-4 rounded bg-white/10" />
+              <div className="mt-2 h-3 w-1/2 rounded bg-white/10" />
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function FeedCardSkeletonList({ count = 6, columns }: { count?: number; columns?: number }) {
   const { isCollapsed } = useSidebarCollapse();
+  if (useImmersiveDesktop()?.mode === 'list') return <ImmersiveGridSkeleton />;
   const cols = columns ?? (isCollapsed ? 3 : 1);
   const pattern = ['video', 'image', 'text'] as const;
   return (
