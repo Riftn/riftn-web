@@ -1,3 +1,4 @@
+import { tapVibrate } from '@/lib/tap-vibration';
 import React, { useRef, useCallback, useState, startTransition } from 'react';
 
 /** Tab rect cached at drag-start — avoids getBoundingClientRect on every pointermove */
@@ -189,7 +190,7 @@ export function useDragTabIndicator<T extends string>({
 
     if (nearest !== activeTabRef.current) {
       // Haptic pulse on boundary crossing
-      if ('vibrate' in navigator) navigator.vibrate(6);
+      tapVibrate(6);
 
       // Content switch is low-priority — yield to pointer events
       startTransition(() => { onTabChange(nearest); });

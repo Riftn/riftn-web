@@ -193,7 +193,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     gcTime: 0,
   });
   const viewCount = audience.data?.pages[0]?.viewCount ?? item?.viewCount ?? 0;
-  const viewsLabel = t('stories.viewsCount', { defaultValue: '{{formatted}} views', formatted: formatCount(viewCount) });
+  const viewsLabel = t('stories.viewsCount', { count: viewCount, formatted: formatCount(viewCount) });
   const linkedPostId = item?.postTokenId;
   const linkedPost = useQuery({
     queryKey: ['story-source-post', linkedPostId, me],

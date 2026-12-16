@@ -1994,6 +1994,29 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       });
       speakTipMessage(spokenMessage);
       toast.success(t('tip.appSent', 'Tip of {{amount}} tokens sent!', { amount: paid.toLocaleString() }));
+      // Record it on the stream with the tip's receipt, so the activity log
+      // and the room's celebration fire for everyone else too. The server
+      // checks the receipt against the tip it just took; nothing moves here.
+      if (res.receipt && apiStreamId) {
+        ownGiftHashes.current.add(res.receipt.toLowerCase());
+        const payload = {
+          transactionHash: res.receipt,
+          tokenId: stream.id,
+          amount: paid,
+          recipient: stream.creatorId,
+          tokenAddress: 'app-dhb',
+          selectedTier: tierFromAmount(paid).name,
+          message: spokenMessage || undefined,
+          timestamp: Date.now(),
+        };
+        const record = (attempt: number) => {
+          gift(apiStreamId, payload).catch((err) => {
+            if (attempt < 3) setTimeout(() => record(attempt + 1), attempt === 1 ? 8000 : 20000);
+            else logger.warn('Token gift activity record failed after retries', err);
+          });
+        };
+        record(1);
+      }
       setGiftAmount.complete(giftAmount, '');
       setGiftMessage.complete(giftMessage, '');
     } catch (err: any) {

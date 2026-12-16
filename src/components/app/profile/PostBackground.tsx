@@ -1,3 +1,4 @@
+import { tapVibrate } from '@/lib/tap-vibration';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -198,7 +199,7 @@ export function usePostBgHold(enabled: boolean, onOpen: (held?: HTMLElement | nu
       if (p >= 1) {
         s.fired = true;
         stop();
-        try { navigator.vibrate?.(12); } catch { /* not supported */ }
+        try { tapVibrate(12); } catch { /* not supported */ }
         onOpen(held);
         return;
       }

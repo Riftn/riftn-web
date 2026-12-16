@@ -1,3 +1,4 @@
+import { tapVibrate } from '@/lib/tap-vibration';
 import { useCallback, useEffect, useRef, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -128,7 +129,7 @@ export function VideoVolumeControl({
         dragging.current = true;
         cancelClose();
         latest.current.onOpenChange(true);
-        try { navigator.vibrate?.(8); } catch { /* not every browser */ }
+        try { tapVibrate(8); } catch { /* not every browser */ }
       }, VOLUME_HOLD_MS);
     };
     const onMove = (event: TouchEvent) => {

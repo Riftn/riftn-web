@@ -13,6 +13,7 @@
  * Look: a dark cabinet lit in the coin's own colours (from its generated
  * picture), the same in every theme, like every Arcade game.
  */
+import { tapVibrate } from '@/lib/tap-vibration';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -184,7 +185,7 @@ function CoinGame({ symbol, wallet, data, onSignIn }: { symbol: string; wallet: 
       }
     }
     setPop((p) => p + 1);
-    try { navigator.vibrate?.(6); } catch { /* not every browser has it */ }
+    try { tapVibrate(6); } catch { /* not every browser has it */ }
     const rect = event.currentTarget.getBoundingClientRect();
     const hasPoint = 'clientX' in event && event.clientX > 0;
     const x = hasPoint ? (event as ReactPointerEvent).clientX - rect.left : rect.width / 2;

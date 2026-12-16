@@ -1,3 +1,4 @@
+import { tapVibrate } from '@/lib/tap-vibration';
 import { useCallback, useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -208,7 +209,7 @@ export function SwipeableRow({ actions, children, className }: SwipeableRowProps
     const past = stretches && px > g.width * FULL_SWIPE_RATIO;
     if (past !== armed.current) {
       armed.current = past;
-      if (past) navigator.vibrate?.(8);
+      if (past) tapVibrate(8);
       lastActionRef.current?.toggleAttribute('data-armed', past);
     }
   }, [close, maxOffset, paint, stretches]);

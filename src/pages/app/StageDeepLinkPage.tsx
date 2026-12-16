@@ -36,7 +36,7 @@ import { BrandIcon, ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format, formatDistanceToNowStrict } from 'date-fns';
 import { CalendarPlus, Loader2, BellRing, Headphones, Square, Clock, PictureInPicture2, FileText } from "lucide-react";
 import CalendarDays from "@/components/ui/cut-icons/events";
@@ -44,6 +44,7 @@ import Radio from "@/components/ui/cut-icons/live";
 import Users from "@/components/ui/cut-icons/communities";
 
 import Share2 from "@/components/ui/cut-icons/feedshare";
+import Trash2 from "@/components/ui/cut-icons/delete";
 import Bell from "@/components/ui/cut-icons/alerts";
 import Play from "@/components/ui/cut-icons/play";
 import Pause from "@/components/ui/cut-icons/pause";
@@ -77,9 +78,12 @@ import {
   closeStagePopout,
   popOutStageRecording,
   seekStageRecording,
+  stopStageRecording,
   toggleStageRecording,
   useStagePlayback,
 } from '@/lib/stage-playback';
+import { deleteStageRecordings } from '@/lib/stage-recording-delete';
+import { myStagesKeys } from '@/hooks/use-my-stages';
 import { cn } from '@/lib/utils';
 import stagesMicIcon from '@/assets/icons/stages-mic-icon.webp';
 import { DeHubPageLoader } from '@/components/app/DeHubLoader';
@@ -152,6 +156,39 @@ export default function StageDeepLinkPage() {
   // Light/minimal are paper themes: white waveform bars vanish on them.
   const isPaper = (theme === 'light' || themeChoice === 'system-light') || theme === 'minimal';
   const [transcriptOpen, setTranscriptOpen] = useState(false);
+  const queryClient = useQueryClient();
+  const [deleting, setDeleting] = useState(false);
+
+  // The host can delete a stage once it has ended, recorded or not. Files go
+  // first so the row is never removed on top of recordings still stored.
+  const handleDeleteStage = useCallback(async () => {
+    if (!stage || !walletAddress || deleting) return;
+    if (!confirm(t(stage.recording_url ? 'stages.deleteRecordingConfirm' : 'stages.deleteStageConfirm'))) return;
+    setDeleting(true);
+    try {
+      if (playback.spaceId === stage.id) stopStageRecording();
+      const { error } = await deleteStageRecordings(stage.id, walletAddress);
+      if (error) {
+        toast.error(t('stages.deleteRecordingFailed'));
+        return;
+      }
+      const { error: rowError } = await supabase
+        .from('audio_spaces')
+        .delete()
+        .eq('id', stage.id)
+        .setHeader('x-wallet-address', walletAddress.toLowerCase());
+      if (rowError) {
+        toast.error(t('stages.deleteStageFailed'));
+        return;
+      }
+      queryClient.invalidateQueries({ queryKey: ['past-stages'] });
+      queryClient.invalidateQueries({ queryKey: myStagesKeys.all });
+      toast.success(t('stages.stageDeleted'));
+      navigate('/stages', { replace: true });
+    } finally {
+      setDeleting(false);
+    }
+  }, [stage, walletAddress, deleting, t, playback.spaceId, queryClient, navigate]);
 
   // Stop a listen-only session when the page unmounts — for a guest, this page
   // IS the player, and audio with no visible control is a haunting, not a
@@ -573,6 +610,19 @@ export default function StageDeepLinkPage() {
                   <Share2 className="w-4 h-4" />
                 </button>
               </div>
+            )}
+
+            {isHost && (
+              <button
+                type="button"
+                data-stage-delete
+                onClick={handleDeleteStage}
+                disabled={deleting}
+                className="mt-3 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-sm font-medium transition-colors disabled:opacity-50"
+              >
+                {deleting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+                {t('stages.deleteStage')}
+              </button>
             )}
           </div>
         </div>
