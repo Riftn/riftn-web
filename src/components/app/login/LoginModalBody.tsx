@@ -46,6 +46,17 @@ import { PROFILE_MOVED_EVENT, WALLET_SIGNUP_BLOCKED_EVENT } from '@/lib/api/dehu
  */
 let lastEmailCode: { email: string; resendAt: number } | null = null;
 
+// "+961 71 123 456", "+44 (0)7911 123456" and "00961…" are how people type
+// and autofill numbers; the server takes bare E.164 only. A number with no
+// "+" or "00" is left as typed so it fails with the country-code hint.
+function toE164Phone(raw: string): string {
+  const text = raw.replace(/\(\s*0\s*\)/g, '').trim();
+  const digits = text.replace(/\D/g, '');
+  if (text.startsWith('+')) return `+${digits}`;
+  if (digits.startsWith('00')) return `+${digits.slice(2)}`;
+  return text;
+}
+
 const flowLog = createLogger('LoginFlow');
 
 // The wallet list carries RainbowKit — ~270 KB that has to be evaluated before
@@ -479,14 +490,16 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
     setPhoneError('');
 
     const e164Regex = /^\+[1-9]\d{6,14}$/;
-    if (!e164Regex.test(phone.trim())) {
+    const number = toE164Phone(phone);
+    if (!e164Regex.test(number)) {
       setPhoneError(t('loginModal.invalidPhone', 'Enter your number with country code, e.g. +14155552671'));
       return;
     }
 
     setActiveProvider('phone');
     try {
-      await connectWithSMS(phone.trim());
+      await connectWithSMS(number);
+      setPhone(number);
       setStep('phone-code');
     } catch (error) {
       console.error('Phone login failed:', error);
@@ -1179,6 +1192,7 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
         <div className="space-y-2">
           <Input
             type="tel"
+            autoComplete="tel"
             placeholder={t('loginModal.phonePlaceholder', '+1 415 555 2671')}
             value={phone}
             onChange={(e) => setPhone(e.target.value)}

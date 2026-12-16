@@ -21,6 +21,8 @@ export interface TrendPoint {
 }
 
 const W = 300;
+/** Fill strength of each stacked part, solid first. */
+const shade = (k: number) => (k ? (k === 1 ? 0.4 : 0.2) : 1);
 const PAD_TOP = 6;
 const PAD_BOTTOM = 2;
 
@@ -111,13 +113,13 @@ export function DateRangeInputs({ value, onChange, min, max }: {
   );
 }
 
-function Swatch({ faint, dashed }: { faint?: boolean; dashed?: boolean }) {
+function Swatch({ k = 0, dashed }: { k?: number; dashed?: boolean }) {
   return dashed ? (
     <svg aria-hidden width="12" height="2" className="shrink-0">
       <line x1="0" x2="12" y1="1" y2="1" stroke="currentColor" strokeOpacity="0.6" strokeWidth="2" strokeDasharray="3 2" />
     </svg>
   ) : (
-    <span aria-hidden className={cn('inline-block h-0.5 w-3 shrink-0 rounded bg-current', faint && 'opacity-40')} />
+    <span aria-hidden className="inline-block h-0.5 w-3 shrink-0 rounded bg-current" style={k ? { opacity: shade(k) } : undefined} />
   );
 }
 
@@ -268,11 +270,11 @@ export function TrendChart({
                 const w = Math.max(1, Math.min(28, slot * 0.72));
                 return (
                   <rect key={`b${i}-${k}`} x={X(i) - w / 2} y={top > base ? y : Y(base) - h} width={w} height={h} rx={Math.min(3, w / 3)}
-                    fill="currentColor" fillOpacity={(a == null || a === i ? 1 : 0.55) * (k ? 0.4 : top > base ? 1 : 0.3)} />
+                    fill="currentColor" fillOpacity={(a == null || a === i ? 1 : 0.55) * (k ? shade(k) : top > base ? 1 : 0.3)} />
                 );
               }))
             : Array.from({ length: depth }, (_, k) => (
-                <path key={`a${k}`} d={area(k)} fill={k ? 'currentColor' : `url(#${gradId})`} fillOpacity={k ? 0.12 : 1} />
+                <path key={`a${k}`} d={area(k)} fill={k ? 'currentColor' : `url(#${gradId})`} fillOpacity={k ? shade(k) * 0.3 : 1} />
               ))}
           {prev && prev.length > 1 ? (
             <path d={line(prev)} fill="none" stroke="currentColor" strokeOpacity="0.5" strokeWidth="1.6" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
@@ -308,7 +310,7 @@ export function TrendChart({
               <>
                 {parts.map((name, k) => (
                   <div key={name} className="flex items-center gap-1.5 text-[12px] tabular-nums">
-                    <Swatch faint={k > 0} />
+                    <Swatch k={k} />
                     <span className="flex-1 opacity-80">{name}</span>
                     <span className="font-semibold">{format(points[a].values[k] ?? 0)}</span>
                   </div>
@@ -344,7 +346,7 @@ export function TrendChart({
       {showLegend ? (
         <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-white/60">
           {parts.map((name, k) => (
-            <span key={name} className="flex items-center gap-1.5"><Swatch faint={k > 0} />{name}</span>
+            <span key={name} className="flex items-center gap-1.5"><Swatch k={k} />{name}</span>
           ))}
           {prev ? <span className="flex items-center gap-1.5"><Swatch dashed />{t('charts.previous')}</span> : null}
         </div>

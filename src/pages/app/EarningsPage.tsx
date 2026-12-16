@@ -35,10 +35,12 @@ import {
   type EarningsSummary,
   type EarningsTx,
 } from '@/lib/api/dehub/earnings';
+import { getMyAudience } from '@/lib/api/dehub/post-stats';
+import { AudienceWeeks } from '@/components/app/post-stats/AudienceWeeks';
 
 type Preset = 'today' | 'yesterday' | '7' | '30' | '90' | 'month' | 'year' | 'all' | 'custom';
 const PRESETS: Preset[] = ['today', 'yesterday', '7', '30', '90', 'month', 'year', 'all', 'custom'];
-type Tab = 'overview' | 'sources' | 'posts' | 'transactions';
+type Tab = 'overview' | 'sources' | 'posts' | 'transactions' | 'audience';
 
 function deviceTimeZone(): string {
   try {
@@ -428,6 +430,28 @@ function Transactions({ range, tz, source, setSource }: { range: EarningsRangeQu
   );
 }
 
+/** Who watched your posts, week by week. Has its own weeks, so no range picker. */
+function Audience({ tz }: { tz: string }) {
+  const { t } = useTranslation();
+  const { walletAddress } = useAuth();
+  const q = useQuery({
+    queryKey: ['my-audience', walletAddress?.toLowerCase() ?? null, tz],
+    queryFn: () => getMyAudience(tz),
+    enabled: !!walletAddress,
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+  return (
+    <PageSection title={t('audienceWeeks.title')} action={q.data?.weeks?.length ? <span className="text-[12px] text-zinc-400">{t('audienceWeeks.last7')}</span> : undefined}>
+      {q.isLoading ? (
+        <div data-page-loading className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>
+      ) : (
+        <AudienceWeeks data={q.data} failed={q.isError} onRetry={() => void q.refetch()} />
+      )}
+    </PageSection>
+  );
+}
+
 export default function EarningsPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -479,6 +503,7 @@ export default function EarningsPage() {
     { id: 'sources' as const, label: t('earnings.tabSources', 'Sources') },
     { id: 'posts' as const, label: t('earnings.tabPosts', 'Posts') },
     { id: 'transactions' as const, label: t('earnings.tabTransactions', 'Transactions') },
+    { id: 'audience' as const, label: t('postStats.audience', 'Audience') },
   ];
 
   return (
@@ -510,6 +535,8 @@ export default function EarningsPage() {
                   action={<KitButton onClick={() => void connect()}>{t('myWeek.signInAction', 'Sign in')}</KitButton>}
                 />
               </PageSection>
+            ) : tab === 'audience' ? (
+              <Audience tz={tz} />
             ) : (
               <>
                 <div className="flex flex-col gap-2">
