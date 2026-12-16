@@ -64,6 +64,19 @@ export function newestMintedFirst(items: CollectedNft[]): CollectedNft[] {
   });
 }
 
+/**
+ * Oldest minted first: the reverse of newestMintedFirst for NFTs with a mint
+ * time; the rest still follow, lowest (earliest) token id first.
+ */
+export function oldestMintedFirst(items: CollectedNft[]): CollectedNft[] {
+  const newest = newestMintedFirst(items);
+  const timed = newest.filter((n) => mintTime(n) !== null).reverse();
+  const untimed = newest.filter((n) => mintTime(n) === null).reverse();
+  return [...timed, ...untimed];
+}
+
+export type CollectedSort = 'newest' | 'oldest';
+
 export interface CollectedPage {
   hidden: boolean;
   items: CollectedNft[];

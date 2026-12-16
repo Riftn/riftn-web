@@ -51,6 +51,19 @@ const RELOADED_KEY = 'version-reloaded-id';
  */
 let newerDeployId: string | null = null;
 
+/**
+ * Deploy tooling has written notes like "Check Riftn web revision 10eb41cc…".
+ * Those are internal ids, not a summary, so the toast drops them and shows its
+ * translated generic line instead.
+ */
+export function isReaderNote(note: string): boolean {
+  return (
+    !/^check riftn [\w-]+ revision\b/i.test(note) &&
+    !/\b[0-9a-f]{12,40}\b/i.test(note) &&
+    !/lovable/i.test(note)
+  );
+}
+
 async function fetchDeployedVersion(): Promise<BuildVersion | null> {
   try {
     // Cache-busting param AND no-store. public/_headers already marks this file
@@ -63,7 +76,7 @@ async function fetchDeployedVersion(): Promise<BuildVersion | null> {
     if (!data || typeof data.id !== 'string' || !data.id) return null;
     return {
       id: data.id,
-      note: typeof data.note === 'string' ? data.note : '',
+      note: typeof data.note === 'string' && isReaderNote(data.note) ? data.note : '',
       url: typeof data.url === 'string' ? data.url : '',
     };
   } catch {
