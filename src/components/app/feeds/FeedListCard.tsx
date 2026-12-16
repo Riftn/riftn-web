@@ -12,7 +12,7 @@
  */
 
 import { memo, type MouseEvent as ReactMouseEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { EllipsisVertical, Lock } from 'lucide-react';
 import Music from '@/components/ui/cut-icons/music';
@@ -27,6 +27,10 @@ import { warmPostData } from '@/lib/post-warm';
 import { openPostMenu, postTileMenuProps, type PostMenuTarget } from '@/lib/post-menu';
 import { imagePostMenuTarget, textPostMenuTarget, videoMenuTarget } from '@/lib/post-menu-targets';
 import type { ImagePost, TextPost, VideoItem } from '@/types/feed.types';
+import { useImmersiveDesktop } from '@/lib/feed-view-mode';
+import { isHoldGated, isSubscriberGated } from '@/lib/content-gate';
+import { KeywordFilterGate } from '../cards/KeywordFilterGate';
+import { useMatureGate } from '../cards/MatureContentGate';
 import './feed-view.css';
 
 export type FeedListEntry =
@@ -132,10 +136,41 @@ function faceOf(entry: FeedListEntry, fallbackTitle: string): Face {
   };
 }
 
-export const FeedListCard = memo(function FeedListCard({ entry, eager = false }: { entry: FeedListEntry; eager?: boolean }) {
+interface ListProps { entry: FeedListEntry; eager?: boolean }
+
+export const FeedListCard = memo(function FeedListCard(props: ListProps) {
+  const immersive = useImmersiveDesktop();
+  return immersive ? <ImmersiveListCard {...props} /> : <ListCard {...props} />;
+});
+
+function ImmersiveListCard({ entry, eager }: ListProps) {
+  const mature = useMatureGate(entry.data.contentRating);
+  const data = entry.data;
+  const body = entry.type === 'post' ? [entry.data.content, entry.data.articleBody]
+    : entry.type === 'image' ? [entry.data.description, entry.data.caption] : [entry.data.description];
+  return (
+    <KeywordFilterGate authorId={entry.type === 'post' ? entry.data.author?.id : entry.data.creatorId}
+      texts={[data.title, ...body, data.spoilerText, ...(data.mediaDescriptions ?? [])]}>
+      <ListCard entry={entry} eager={eager} immersive mature={mature.isGated} />
+    </KeywordFilterGate>
+  );
+}
+
+function ListCard({ entry, eager = false, immersive, mature }: ListProps & { immersive?: boolean; mature?: boolean }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const face = faceOf(entry, t('feedView.untitled', 'Post'));
+  const data = entry.data;
+  const locked = face.locked || (!data.isOwner && !data.isUnlocked &&
+    (isHoldGated(data.isLocked, data.lockedPrice) || isSubscriberGated(data.subscriberPlans, false)));
+  if (immersive && (mature || data.spoilerText?.trim() || locked)) {
+    // A thumbnail must not reveal a protected caption, even through alt text.
+    face.cover = undefined;
+    face.locked = locked;
+    face.poster = mature ? t('copy.9b8b53102e77', 'Mature content')
+      : data.spoilerText?.trim() || t('copy.e8315b2fde86', 'Locked Content');
+    face.title = face.poster;
+  }
   const avatar = face.avatar || undefined;
 
   const open = () => {
@@ -155,7 +190,7 @@ export const FeedListCard = memo(function FeedListCard({ entry, eager = false }:
   };
 
   const meta = [
-    face.channel,
+    immersive ? null : face.channel,
     face.views > 0 ? t('feedView.views', '{{views}} views', { views: formatCount(face.views) }) : null,
     face.age,
   ].filter(Boolean).join(' · ');
@@ -203,14 +238,22 @@ export const FeedListCard = memo(function FeedListCard({ entry, eager = false }:
             <AvatarFallback className="text-xs">{(face.channel || '?').slice(0, 1).toUpperCase()}</AvatarFallback>
           </Avatar>
         </button>
-        <button type="button" className="fvl-words" onClick={open}>
+        {immersive ? (
+          <div className="fvl-words">
+            <Link to={face.href} state={{ fromFeed: true }} onClick={() => warmPostData(face.id)} className="fvl-title">{face.title}</Link>
+            {face.handle
+              ? <Link className="fvl-channel" to={profilePath(face.handle)}>{face.channel}</Link>
+              : <span className="fvl-channel">{face.channel}</span>}
+            <span className="fvl-meta">{meta}</span>
+          </div>
+        ) : <button type="button" className="fvl-words" onClick={open}>
           <span className="fvl-title">{face.title}</span>
           <span className="fvl-meta">{meta}</span>
-        </button>
+        </button>}
         <button type="button" className="fvl-more" onClick={openMenu} aria-label={t('feedView.more', 'More options')}>
           <EllipsisVertical className="h-[18px] w-[18px]" />
         </button>
       </div>
     </article>
   );
-});
+}

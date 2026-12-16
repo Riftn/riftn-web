@@ -110,6 +110,7 @@ import { setPostFeedLook } from '@/lib/post-feed-look';
 import { PostCommentsSplit } from '@/components/app/post-stage/PostCommentsSplit';
 import { VideoMoments, type PostPlayback } from '@/components/app/post-stage/VideoMoments';
 import { WatchDiscussion } from '@/components/app/post-stage/WatchDiscussion';
+import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import type { CommentsSplitRouteState } from '@/lib/comments-split';
 import { POST_STAGE_COMPOSE_EVENT, type PostStageValue } from '@/components/app/post-stage/post-stage-context';
 import { viewerShareUrl, postSharePath } from '@/lib/share-url';
@@ -1377,6 +1378,17 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   const postPlayback = isVideoPost && playback?.id === String(post?.tokenId) ? playback : null;
   const videoItem = useMemo(() => post && contentType === 'video' ? toVideoItem(post) : null, [post, contentType]);
   const watchPost = !isMobileView && isVideoPost && !!post && !detailsOnly && post.status !== 'pending';
+  const desktopWatch = useImmersiveDesktop()?.post && watchPost;
+  const creator = useMemo(() => videoItem && (
+    <DesktopCreatorInfo
+      channel={videoItem.channel}
+      channelAvatar={videoItem.channelAvatar}
+      creatorUsername={videoItem.creatorUsername}
+      creatorId={videoItem.creatorId}
+      verified={videoItem.verified}
+      badgeBalance={videoItem.creatorBadgeBalance}
+    />
+  ), [videoItem]);
   const watchLive = !isMobileView && !!liveData && !detailsOnly && post?.status !== 'pending';
   const isImagePost = contentType === 'image';
   const isTextPost = contentType === 'post' || contentType === null;
@@ -1574,7 +1586,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
 
     switch (contentType) {
       case 'video':
-        return <VideoCard video={videoItem ?? toVideoItem(post)} postPage onBack={isAudioPost || !isMobileView || feedLookPhone ? undefined : goBack} isImmersive={!isAudioPost && !feedLookPhone} onOpenComments={openPageComments} onPostPlayback={isVideoPost ? setPlayback : undefined} />;
+        return <VideoCard video={videoItem ?? toVideoItem(post)} postPage postCreator={desktopWatch ? creator : undefined} onBack={isAudioPost || !isMobileView || feedLookPhone ? undefined : goBack} isImmersive={!isAudioPost && !feedLookPhone} onOpenComments={openPageComments} onPostPlayback={isVideoPost ? setPlayback : undefined} />;
       case 'image':
         return <ImageCard post={toImagePost(post)} aboveFold postPage isImmersive={isImmersiveImage} onOpenComments={openPageComments} />;
       case 'live': {
@@ -1862,7 +1874,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
           /* Desktop: flush layout — top nav bar handles chrome, no floating back-button bento */
           <div data-post-page data-watch-post={watchPost || undefined} ref={inOverlay ? undefined : postRootRef} className="flex flex-col">
             <div className={cn('px-2 sm:px-3', chromeClearance)}>
-              <div className="w-full">
+              <div className="w-full" data-immersive-watch={desktopWatch || undefined}>
                 {/* One bento around the whole post — creator row included — with
                     the exact className HomeFeed wraps every feed card in, so the
                     canvas themes' shared [data-feed-item] glass frosts it
@@ -1870,14 +1882,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
                     above this div, which left the card starting mid-post at the
                     video's top edge. */}
                 <div data-feed-item className="rounded-2xl border border-white/[0.12] bg-white/[0.03] p-3">
-                  <DesktopCreatorInfo
-                    channel={videoData.channel}
-                    channelAvatar={videoData.channelAvatar}
-                    creatorUsername={videoData.creatorUsername}
-                    creatorId={videoData.creatorId}
-                    verified={videoData.verified}
-                    badgeBalance={videoData.creatorBadgeBalance}
-                  />
+                  {!desktopWatch && creator}
                   {/* Keep the same player mounted when the discussion closes or the
                       actual clip dimensions arrive after a custom cover. */}
                   <div data-watch-body data-discussion-open={(watchPost && !watchClosed) || undefined}>

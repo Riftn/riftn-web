@@ -60,6 +60,8 @@ import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
 import { leftRailVariants } from '@/lib/surface-motion';
 import { scrollDocumentToSmooth } from '@/lib/document-scroll';
 import { warmLoginSheet } from '@/components/app/LoginModal';
+import { useImmersiveDesktop } from '@/lib/feed-view-mode';
+import { ImmersiveHeader } from './ImmersiveHeader';
 
 // Loaded on first empty search: it pulls in the Requests board's submit code.
 const SearchRequestPrompt = lazy(() => import('./SearchRequestPrompt').then((m) => ({ default: m.SearchRequestPrompt })));
@@ -120,6 +122,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   const isLightTheme = (theme === 'light' || themeChoice === 'system-light');
   const isWarTheme = theme === 'war';
   const isMinimal = theme === 'minimal';
+  const immersive = useImmersiveDesktop();
   const desktopNavTextColor = isLightTheme ? 'text-black' : 'text-white';
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
   const { data: unreadCount } = useUnreadNotificationCount();
@@ -602,6 +605,16 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
 
   return (
     <>
+      {immersive && <ImmersiveHeader
+        post={immersive.post}
+        onHome={handleLogoClick}
+        onCreate={handlePostClick}
+        onWarm={warmSheetForLogin}
+        signedIn={isAuthenticated}
+        connecting={isConnecting}
+        actionLabel={isAuthenticated ? t('nav.create') : isConnecting ? t('nav.connecting') : needsSignature ? t('nav.signMessage') : t('nav.login')}
+        account={isAuthenticated && !isKidsMode ? { name: displayName, avatar: userAvatarUrl ?? null, unread: totalNotifUnread } : undefined}
+      />}
       {/* motion.aside inherits the surface transition label (center/exit/enter)
           from SurfaceTransition — this is the left rail that slides OFF to the
           left when opening docs and slides back IN when returning. Desktop-only
@@ -620,7 +633,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
         isCollapsed ? "w-[68px] pt-[16.5px]" : "w-[68px] pt-[2px] lg:w-[231px] lg:px-[18px] lg:pt-0 lg:-mt-[3px]"
       )}>
         {/* Logo & Coin Balance */}
-        <div className={cn("relative z-10 flex items-center justify-between w-full", isCollapsed ? "mb-[14px]" : "mb-[14px] lg:mb-[15px]")}>
+        {!immersive && <div className={cn("relative z-10 flex items-center justify-between w-full", isCollapsed ? "mb-[14px]" : "mb-[14px] lg:mb-[15px]")}>
           {themeChoice === 'colourful' && !isCollapsed ? (
             <div data-colourful-header className="mt-2 grid w-full grid-cols-3 items-center text-white">
               <button type="button" onClick={toggleCollapse} aria-label={_copy("copy.041aefc44394", { defaultValue: "Toggle sidebar" })} className="flex size-11 items-center justify-start">
@@ -687,7 +700,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
             )}
           </div>
           )}
-        </div>
+        </div>}
 
         {/* Navigation Bento - scrollable */}
         {/* data-rail-collapsed is a STYLING hook, not state the component reads.
@@ -1052,7 +1065,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
         {/* Post / Login Button — w-full with no side padding so the button's box
             is the rail's content box, i.e. identical to the nav bento above it
             in both collapsed and expanded mode, on every theme. */}
-        <div className="mt-3 w-full">
+        {!immersive && <div className="mt-3 w-full">
           <button
             type="button"
             /* The rail's primary action. Tagged so themes can treat it as one:
@@ -1102,7 +1115,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
               )}
             </div>
           </button>
-        </div>
+        </div>}
       </motion.aside>
 
       {/* Auth Prompt Dialog */}
