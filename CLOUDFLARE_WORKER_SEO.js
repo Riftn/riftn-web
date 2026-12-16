@@ -101,7 +101,7 @@ export function couldBeProfileSegment(segment, systemRoutes) {
  * slugs and handles can carry a dot and must still reach the SPA; .html is
  * left out because a real HTML file and the SPA fallback look the same.
  */
-const FILE_EXTENSION = /\.(?:php\d?|phtml|aspx?|jsp|cgi|env|ini|cfg|conf|config|ya?ml|toml|sql|bak|old|orig|swp|log|txt|md|csv|json|xml|xhtml|rss|atom|js|mjs|cjs|map|ts|css|pdf|docx?|xlsx?|pptx?|zip|gz|tgz|tar|rar|7z|exe|dmg|apk|ipa|png|jpe?g|gif|webp|avif|svg|ico|bmp|mp3|mp4|m4a|mov|webm|ogg|opus|wav|woff2?|ttf|otf|eot|wasm|webmanifest|glb|fbx)$/i;
+const FILE_EXTENSION = /\.(?:php\d?|phtml|aspx?|jsp|cgi|env|ini|cfg|conf|config|ya?ml|toml|sql|bak|old|orig|swp|log|txt|md|csv|json|xml|rss|atom|js|mjs|cjs|map|ts|css|pdf|docx?|xlsx?|pptx?|zip|gz|tgz|tar|rar|7z|exe|dmg|apk|ipa|png|jpe?g|gif|webp|avif|svg|ico|bmp|mp3|mp4|m4a|mov|webm|ogg|opus|wav|woff2?|ttf|otf|eot|wasm|webmanifest|glb|fbx)$/i;
 export function isFilePath(pathname) {
   const segments = String(pathname).split('/').filter(Boolean);
   if (!segments.length) return false;
@@ -5013,12 +5013,6 @@ function buildCreatorPackHtml(pack) {
   });
 }
 
-function boardAuthor(name, username) {
-  const handle = String(username || '').trim().replace(/^@+/, '');
-  const profile = /^[a-z0-9_.-]+$/i.test(handle) && couldBeProfileSegment(handle.toLowerCase(), SYSTEM_ROUTES);
-  return { '@type': 'Person', name, ...(profile ? { url: APP_URL + '/' + encodeURIComponent(handle) } : {}) };
-}
-
 /**
  * A single DAO proposal, /app/governance/<n> (or the legacy uuid). An attached
  * image is the share card; otherwise the governance card stands in.
@@ -5055,7 +5049,7 @@ function buildProposalHtml(proposal) {
       url: canonicalUrl,
       datePublished: proposal.created_at,
       ...(proposal.updated_at ? { dateModified: proposal.updated_at } : {}),
-      author: boardAuthor(author, proposal.author_username),
+      author: { '@type': 'Person', name: author },
       commentCount: Number(proposal.comment_count) || 0,
       interactionStatistic: {
         '@type': 'InteractionCounter',
@@ -5076,21 +5070,7 @@ function buildProposalHtml(proposal) {
  * card below. Read straight from PostgREST, same as stores/events/stages/
  * bounties above: ssr-seo has never heard of this table either.
  */
-function buildFeatureRequestHtml(feature, replies = []) {
-  const comments = replies.flatMap(reply => {
-    const text = String(reply.content || '').trim();
-    const handle = String(reply.username || '').trim();
-    if (!text || !handle || !reply.created_at || reply.parent_id) return [];
-    return [{
-      '@type': 'Comment',
-      text,
-      datePublished: reply.created_at,
-      author: boardAuthor('@' + handle, handle),
-    }];
-  });
-  const thread = comments.map(comment =>
-    '<blockquote><p>' + escHtml(comment.text) + '</p><footer>' + escHtml(comment.author.name) + '</footer></blockquote>'
-  ).join('');
+function buildFeatureRequestHtml(feature) {
   const canonicalUrl = `${APP_URL}/build?feature=${feature.id}`;
   const name = feature.title || 'Feature Request';
   const description = truncate(
@@ -5117,7 +5097,7 @@ function buildFeatureRequestHtml(feature, replies = []) {
     breadcrumb: `<a href="${APP_URL}">Riftn</a> › <a href="${APP_URL}/build">Build</a>`,
     bodyHtml: `<p>${escHtml(description)}</p>
 <p><strong>${escHtml(status)}</strong> · ${escHtml(category)}</p>
-<p>${Number(feature.vote_count) || 0} votes · ${Number(feature.comment_count) || 0} comments · posted by ${escHtml(authorName)}</p>${thread}`,
+<p>${Number(feature.vote_count) || 0} votes · ${Number(feature.comment_count) || 0} comments · posted by ${escHtml(authorName)}</p>`,
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'DiscussionForumPosting',
@@ -5127,8 +5107,7 @@ function buildFeatureRequestHtml(feature, replies = []) {
       datePublished: feature.created_at,
       ...(feature.updated_at ? { dateModified: feature.updated_at } : {}),
       ...(image ? { image } : {}),
-      author: boardAuthor(authorName, feature.author_username),
-      ...(comments.length ? { comment: comments } : {}),
+      author: { '@type': 'Person', name: authorName },
       commentCount: Number(feature.comment_count) || 0,
       interactionStatistic: {
         '@type': 'InteractionCounter',
@@ -5326,8 +5305,6 @@ const SPA_REDIRECTS = {
   '/developer': '/docs/developers',
   // The sign-in help link in the app opens /support.
   '/support': '/docs/contact',
-  // A relative Telegram link on the old site. Contact lists the current channel.
-  '/t.me/dehubofficial': '/docs/contact',
   // Activity is the Market's Activity tab (App.tsx redirects it the same way).
   '/activity': '/fractions?tab=activity&scope=all',
   '/app/activity': '/fractions?tab=activity&scope=all',
@@ -7515,14 +7492,6 @@ async function withInitialPublicContent(shell, page, pageStatus, showThread = fa
   const slug = !/<html\b[^>]*lang="(?!en")/i.test(page) &&
     article?.['@id']?.match(/^https:\/\/riftn\.com\/guides\/([a-z0-9-]+)#article$/)?.[1];
   const preload = slug ? '<link rel="preload" as="fetch" crossorigin href="/blog-content/' + slug + '.json">' : '';
-  // Match BlogPostBody's candidates. Insert after the viewport so mobile
-  // browsers choose the same file when the banner mounts.
-  const hero = slug && article.image?.[1]?.url?.match(/^https:\/\/riftn\.com(\/media\/[a-z0-9_./-]+\.(?:jpe?g|png))$/i)?.[1];
-  const candidates = hero && [480, 736, 1100, 1440].map(width =>
-    'https://origin.dehub.io/cdn-cgi/image/format=auto,quality=80,width=' + width + '/https://dehub.io' + hero + ' ' + width + 'w'
-  ).join(', ');
-  const heroHint = candidates ? '<link rel="preload" as="image" fetchpriority="high" imagesrcset="' +
-    candidates + '" imagesizes="(min-width: 896px) 896px, 100vw">' : '';
   const meta = hint + preload + metadata + (graph.length
     ? '<script id="seo-jsonld" type="application/ld+json">' +
       jsonLdScript({ '@context': 'https://schema.org', '@graph': graph }) + '</script>'
@@ -7543,7 +7512,6 @@ async function withInitialPublicContent(shell, page, pageStatus, showThread = fa
   const readable = showThread ? body.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '') : body;
   const initialBody = '<noscript><div class="edge-public-content">' + readable + '</div></noscript>';
   const result = html.replace(PAGE_META_TAGS, '')
-    .replace(/<meta\b[^>]*\bname=["']viewport["'][^>]*>/i, tag => tag + heroHint)
     .replace('<head>', () => '<head>' + meta + style + fallbackStyle)
     .replace(/<html\b[^>]*>/i, tag => language ? tag.replace(/\blang="[^"]*"/i, 'lang="' + language + '"') : tag)
     .replace(root, () => root + initialBody);
@@ -7750,7 +7718,6 @@ async function handleRequest(request, env, ctx) {
   // Google keeps in the index and shows for brand queries. Every target below
   // is a real page that renders its own meta.
   const LEGACY_NET_PATHS = {
-    '/t.me/dehubofficial': SPA_REDIRECTS['/t.me/dehubofficial'],
     '/staking': '/stake',
     '/claim': '/stake',
     '/buy': '/docs/token/where-to-buy',
@@ -9026,15 +8993,8 @@ async function handleRequest(request, env, ctx) {
       const feature = await supabaseLookup(
         `feature_requests?id=eq.${encodeURIComponent(featureId)}&select=*&limit=1`,
       );
-      if (feature?.is_private) return entityMiss(null);
       if (feature) {
-        // Use the same anonymous access as public board readers. Omit markup
-        // for empty threads and keep the request readable if replies fail.
-        const replies = featureIsIndexable(feature) && Number(feature.comment_count) > 0
-          ? await supabaseRows('feature_request_comments?feature_request_id=eq.' + encodeURIComponent(featureId) +
-              '&select=username,content,created_at&parent_id=is.null&username=not.is.null&order=created_at.asc&limit=5')
-          : [];
-        return guard(new Response(buildFeatureRequestHtml(feature, replies || []), {
+        return guard(new Response(buildFeatureRequestHtml(feature), {
           status: 200,
           headers: !featureIsIndexable(feature)
             ? { ...blogHeaders, 'X-Robots-Tag': 'noindex, follow' }
