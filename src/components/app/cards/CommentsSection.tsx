@@ -145,6 +145,8 @@ import { createVoiceRecorder, voiceRecordingBlob, VOICE_RECORDING_SECONDS } from
 import { emitCommentsDeleted } from '@/lib/comment-count-events';
 import { deliverReply, replyIdOf, useReplyDelivery } from '@/lib/reply-delivery';
 import { useCommentCount } from '@/lib/comment-count-store';
+import { CommentClock, useCommentPlayer } from '@/components/app/post-stage/VideoMoments';
+import { commentTime, seekPostVideo } from '@/lib/video-comment-time';
 import { useMention } from '@/hooks/use-mention';
 import { useAssistantPendingReply } from '@/hooks/use-assistant-pending-reply';
 import { ASSISTANT_AVATAR, mentionsAssistant, isAssistantAddress } from '@/lib/assistant';
@@ -173,6 +175,7 @@ export type { Comment, VoiceNote };
 // ============================================================================
 
 interface CommentsSectionProps {
+  watchPanel?: boolean;
   tokenId: string;
   onClose: () => void;
   initialTab?: 'replies' | 'quotes' | 'reposts' | 'search';
@@ -571,6 +574,9 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
   const { links: commentLinks, displayText: commentLinkFreeText } = useDehubLinks(commentBody);
   const { refs: commentAssetRefs, displayText: commentDisplayText } =
     useAssetRefsInText(commentLinkFreeText);
+  const player = useCommentPlayer(tokenId);
+  const time = player && commentDisplayText ? commentTime(commentDisplayText) : null;
+  const jump = time && player && time.seconds < player.duration ? time : null;
   // Picture links in the words show as the picture, not as a link card.
   const textImages = useMemo(() => commentTextImageUrls(comment.text, comment.imageUrl), [comment.text, comment.imageUrl]);
   const [brokenTextImages, setBrokenTextImages] = useState<string[]>([]);
@@ -889,10 +895,21 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
                   startEdit(commentDisplayText === comment.text ? caretOffsetAt(e.currentTarget, e.clientX, e.clientY) : null);
                 } : undefined}
               >
+                {jump && player && (
+                  <button
+                    type="button"
+                    data-comment-time
+                    aria-label={`${i18n.t('postBg.jump')} ${jump.label}`}
+                    className="me-1 rounded-md bg-white/10 px-1.5 py-0.5 text-xs font-semibold tabular-nums hover:bg-white/20"
+                    onClick={event => { event.stopPropagation(); seekPostVideo(player, jump.seconds); }}
+                  >
+                    <bdi>{jump.label}</bdi>
+                  </button>
+                )}
                 <TranslatableText publicContent
-                  text={commentDisplayText}
+                  text={jump ? commentDisplayText.slice(jump.label.length).trimStart() : commentDisplayText}
                   className={cn("text-zinc-300 text-base leading-6 break-words", isPending && "dh-sent-text-glow")}
-                  as="p"
+                  as={jump ? "span" : "p"}
                   hideControls
                   auto={false}
                 />
@@ -1306,8 +1323,9 @@ function useFloatingPin(
   }, [on, barRef, slotRef, sectionRef]);
 }
 
-function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionChange, embedded = false, commentsDisabled = false, replyPolicy, forKids = false, postAuthorAddress, onDirtyChange, page = false, stage = false, stageCount, knownCount, onStageTabChange, placeholder }: CommentsSectionProps) {
-  const displayStageCount = useCommentCount(stage ? tokenId : undefined, stageCount ?? 0);
+function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionChange, embedded = false, commentsDisabled = false, replyPolicy, forKids = false, postAuthorAddress, onDirtyChange, page = false, stage = false, stageCount, knownCount, onStageTabChange, placeholder, watchPanel = false }: CommentsSectionProps) {
+  const displayStageCount = useCommentCount(stage || watchPanel ? tokenId : undefined, stageCount ?? knownCount ?? 0);
+  const player = useCommentPlayer(tokenId);
   // A kids post's thread is open to Kids Mode only. The post's own author is
   // exempt server-side, but they are also the one person who can always reach
   // it, so there is nothing to show them here.
@@ -3067,10 +3085,10 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
     >
 
       {/* Tab Switcher - Left: Replies, Quotes, Search, Sort | Right: Like, Dislike, Bookmark, Share (desktop/tablet only) */}
-      {hideEmptyInline ? null : stage ? (
+      {hideEmptyInline ? null : stage || watchPanel ? (
         /* Stage header: the count, sort and search. Quotes and reposts open
            from the repost sheet and get a back arrow to the comments. */
-        <div data-stage-comments-head className="flex items-center justify-between gap-2 pb-1 pt-3">
+        <div data-stage-comments-head className={cn("flex items-center justify-between gap-2 pt-3", watchPanel ? "border-b border-white/10 pb-2 mb-2" : "pb-1")}>
           {activeTab === 'quotes' || activeTab === 'reposts' ? (
             <button
               type="button"
@@ -3086,13 +3104,23 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
           ) : (
             <h2 data-stage-ink className="text-[17px] font-bold">
               {t('postStage.comments', 'Comments')}
-              {typeof stageCount === 'number' && (
+              {(watchPanel || typeof stageCount === 'number') && (
                 <span data-stage-muted className="ml-1.5 font-semibold tabular-nums">{formatCount(displayStageCount)}</span>
               )}
             </h2>
           )}
           {activeTab !== 'quotes' && activeTab !== 'reposts' && (
-            <div className="flex items-center gap-2">
+            <div className={cn("flex items-center", watchPanel ? "ms-auto gap-0.5" : "gap-2")}>
+              {watchPanel && (
+                <>
+                  <button type="button" aria-label={t('comments.tabQuotes')} onClick={() => setActiveTab('quotes')} className="grid size-7 place-items-center rounded-lg hover:bg-white/10">
+                    <Quote className="size-4" />
+                  </button>
+                  <button type="button" aria-label={t('comments.tabReposts')} onClick={() => setActiveTab('reposts')} className="grid size-7 place-items-center rounded-lg hover:bg-white/10">
+                    <Repeat2 className="size-5" />
+                  </button>
+                </>
+              )}
               <button
                 type="button"
                 data-stage-plain
@@ -3115,9 +3143,14 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                 className="flex h-8 items-center gap-1 px-1 text-xs font-semibold"
               >
                 <ArrowUpDown className="h-3.5 w-3.5" />
-                {t(sortOption.short)}
+                <span className={watchPanel ? 'hidden xl:inline' : undefined}>{t(sortOption.short)}</span>
               </button>
             </div>
+          )}
+          {watchPanel && (
+            <button type="button" aria-label={t('comments.close')} onClick={onClose} className="grid size-8 shrink-0 place-items-center rounded-lg hover:bg-white/10">
+              <X className="size-4" />
+            </button>
           )}
         </div>
       ) : (
@@ -3680,7 +3713,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
 
           <BannedAccountNotice variant="line" className="mt-2" />
 
-          <div className={cn("flex flex-col gap-1.5", page ? "pb-0 mt-0" : isMobile ? "pb-0 mt-1" : "pb-1 mt-[18px]")}>
+          <div className={cn("flex flex-col gap-1.5", page || watchPanel ? "pb-0 mt-0" : isMobile ? "pb-0 mt-1" : "pb-1 mt-[18px]")}>
             {/* The coach's cards sit above the field. Advice only — Post stays
                 live underneath, and "Post anyway" is the same call. */}
             <CoachSuggestions
@@ -3734,6 +3767,12 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                     : "bg-white/[0.08] border-white/[0.12]",
                   composerExpanded ? "min-h-0" : "min-h-0 h-10"
                 )}>
+                {watchPanel && player && !commentTime(newComment) && (
+                  <CommentClock player={player} insert={time => {
+                    setNewComment(text => `${time} ${text}`);
+                    inputRef.current?.focus({ preventScroll: true });
+                  }} />
+                )}
                 <textarea
                   ref={inputRef}
                   data-vaul-no-drag
@@ -4009,14 +4048,14 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                     // word is swapped for a spinner and the button has no text.
                     aria-label={t('comments.post')}
                     data-comment-send
-                    className={isMobile
+                    className={isMobile || watchPanel
                       // Phones: one filled square, the only solid thing in the box.
                       ? cn("h-9 w-9 rounded-[10px] flex-shrink-0 flex items-center justify-center transition-colors", canPost ? "bg-[#F9FBFF] text-[#010305] [html[data-theme=light]_&]:bg-[var(--ink)] [html[data-theme=light]_&]:text-white [html[data-system-tone=light]_&]:bg-[var(--ink)] [html[data-system-tone=light]_&]:text-white" : "bg-white/10 text-zinc-500")
                       : "h-8 min-w-8 px-2.5 rounded-lg text-xs font-medium transition-colors flex-shrink-0 bg-gradient-to-br from-white/20 via-white/10 to-white/5 backdrop-blur-xl border border-white/30 text-white shadow-[0_4px_16px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_0_rgba(255,255,255,0.1)] hover:from-white/30 hover:via-white/15 hover:to-white/10"}
                   >
                     {isSubmitting
                       ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      : isMobile
+                      : isMobile || watchPanel
                         // Filled white on dark themes, ink on light ones.
                         ? <SendIcon className="w-[17px] h-[17px]" />
                         : t('comments.post')}

@@ -27,7 +27,8 @@ import { isVideoInPictureInPicture } from '@/lib/picture-in-picture';
  */
 
 import { audioStudioPlaceholderHeight } from '@/components/app/audio/audio-studio-shape';
-import { useState, useRef, useCallback, useMemo, memo, useEffect, useId, lazy, Suspense, useContext, type ReactNode } from 'react';
+import { useState, useRef, useCallback, useMemo, memo, useEffect, useLayoutEffect, useId, lazy, Suspense, useContext, type ReactNode } from 'react';
+import type { PostPlayback } from '@/components/app/post-stage/VideoMoments';
 import { createPortal } from 'react-dom';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 const BountyClaimActions = lazy(() => import('./BountyClaimActions'));
@@ -794,6 +795,7 @@ function ExpandableDescription({ description: rawDescription, isImmersive, clamp
 
 interface VideoCardProps {
   video: VideoItem;
+  onPostPlayback?: (playback: PostPlayback | null) => void;
   /** Dedicated post: navigation stays on the player and utilities below it. */
   postPage?: boolean;
   onBack?: () => void;
@@ -838,7 +840,7 @@ function WideRailsRow({ enabled, rails, panel, children }: { enabled: boolean; r
   );
 }
 
-const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, playAudioInline = false, aboveFold = false, deferMediaOnBoot = false, firstFeedPost = false, onOpenComments }: VideoCardProps) {
+const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, playAudioInline = false, aboveFold = false, deferMediaOnBoot = false, firstFeedPost = false, onOpenComments, onPostPlayback }: VideoCardProps) {
   const { previewHandoff, openAudienceProfile } = usePreviewAudienceProfile(
     video.id, video.title, video.creatorUsername ? `@${video.creatorUsername}` : video.channel, video.channelAvatar,
   );
@@ -1941,6 +1943,16 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
   useEffect(() => {
     if (!ownsVideoElement) videoPlaybackManager.stop(instanceId);
   }, [ownsVideoElement, instanceId]);
+
+  // Use the displayed dimensions, including rotation and a late metadata
+  // correction. Never promote a portrait clip on the default 16:9 guess.
+  const widePost = resolvedVideoAspect != null && measuredAspect >= WIDE_RAILS_MAX_ASPECT;
+  const canSeekPost = ownsVideoElement && !isContentGated && !!playableVideoUrl && duration > 0 && Number.isFinite(duration);
+  useLayoutEffect(() => {
+    if (!onPostPlayback || video.isAudio || video.isLivePost) return;
+    onPostPlayback({ id: video.id, wide: widePost, player: canSeekPost ? videoRef.current : null });
+    return () => onPostPlayback(null);
+  }, [onPostPlayback, video.id, video.isAudio, video.isLivePost, widePost, canSeekPost, playableVideoUrl]);
 
   // A chapter or timestamp link (/app/post/123?t=95) opens the post at that
   // moment. Read once: scrubbing afterwards must not snap back to it.
