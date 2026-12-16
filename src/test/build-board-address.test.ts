@@ -50,6 +50,25 @@ describe('Build board address', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
+  it('shows public replies and links real board profiles in structured data', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (input: Request | URL | string) => {
+      const url = new URL(input instanceof Request ? input.url : String(input));
+      if (url.pathname.endsWith('/feature_requests')) return Response.json([{
+        id: ID, title: 'Add captions', description: 'Caption options for videos. '.repeat(20),
+        author_username: 'alex22', comment_count: 1, created_at: '2026-10-01T00:00:00Z',
+      }]);
+      if (url.pathname.endsWith('/feature_request_comments')) return Response.json([
+        { username: 'sam33', content: 'Allow <custom> sizes', created_at: '2026-10-02T00:00:00Z' },
+      ]);
+      return Response.json([]);
+    }));
+    const { body } = await get('/build?feature=' + ID);
+    expect(body).toContain('https://riftn.com/alex22');
+    expect(body).toContain('https://riftn.com/sam33');
+    expect(body).toContain('Allow &lt;custom&gt; sizes');
+    expect(body).not.toContain('Allow <custom> sizes');
+  });
+
   it('returns a real 404 for an unknown request UUID', async () => {
     const { status } = await get('/app/post/00000000-0000-0000-0000-000000000000');
     expect(status).toBe(404);
