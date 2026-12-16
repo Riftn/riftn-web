@@ -3090,7 +3090,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
       {hideEmptyInline ? null : stage || watchPanel ? (
         /* Stage header: the count, sort and search. Quotes and reposts open
            from the repost sheet and get a back arrow to the comments. */
-        <div data-stage-comments-head className={cn("flex items-center justify-between pt-3", watchPanel ? "gap-1 border-b border-white/10 pb-2 mb-2" : "gap-2 pb-1")}>
+        <div data-stage-comments-head className={cn("flex items-center justify-between pt-3", watchPanel ? "gap-1 pb-1 pt-1 mb-2" : "gap-2 pb-1")}>
           {activeTab === 'quotes' || activeTab === 'reposts' ? (
             <button
               type="button"

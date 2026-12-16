@@ -108,7 +108,7 @@ import { PostStagePhone } from '@/components/app/post-stage/PostStagePhone';
 import { setPostFeedLook } from '@/lib/post-feed-look';
 import { PostCommentsSplit } from '@/components/app/post-stage/PostCommentsSplit';
 import { VideoMoments, type PostPlayback } from '@/components/app/post-stage/VideoMoments';
-import { isWideVideoPost } from '@/hooks/use-media-aspect';
+import { WatchDiscussion } from '@/components/app/post-stage/WatchDiscussion';
 import type { CommentsSplitRouteState } from '@/lib/comments-split';
 import { POST_STAGE_COMPOSE_EVENT, type PostStageValue } from '@/components/app/post-stage/post-stage-context';
 import { viewerShareUrl } from '@/lib/share-url';
@@ -1065,7 +1065,6 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   const [showPageComments, setShowPageComments] = useState(() => !desktopView() || !!focusCommentId || askedForComments.current);
   const [playback, setPlayback] = useState<PostPlayback | null>(null);
   const [watchClosed, setWatchClosed] = useState(false);
-  const watchBodyRef = useRef<HTMLDivElement>(null);
   const [postOptions, setPostOptions] = useState<(() => void) | null>(null);
   const registerPostOptions = useCallback((open: (() => void) | null) => setPostOptions(() => open), []);
   const [pageCommentsInitialTab, setPageCommentsInitialTab] = useState<'replies' | 'quotes' | 'reposts' | 'search' | undefined>();
@@ -1370,9 +1369,8 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   const isAudioPost = !!post && ((post as any).postType === 'audio' || (post as any).postType === 'feed-audio' || !!(post as any).audioUrl);
   const isVideoPost = contentType === 'video' && !isAudioPost;
   const postPlayback = isVideoPost && playback?.id === String(post?.tokenId) ? playback : null;
-  const watchPost = !isMobileView && isVideoPost && !!post && (
-    postPlayback?.wide ?? isWideVideoPost(String(post.tokenId), storedVideoAspect(post.videoInfo))
-  );
+  const videoItem = useMemo(() => post && contentType === 'video' ? toVideoItem(post) : null, [post, contentType]);
+  const watchPost = !isMobileView && isVideoPost && !!post && !detailsOnly && post.status !== 'pending';
   const watchLive = !isMobileView && !!liveData && !detailsOnly && post?.status !== 'pending';
   const isImagePost = contentType === 'image';
   const isTextPost = contentType === 'post' || contentType === null;
@@ -1396,7 +1394,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
       onSharedHold?.(false);
       return;
     }
-    const video = isVideoPost ? toVideoItem(post) : null;
+    const video = isVideoPost ? videoItem : null;
     const phone = window.matchMedia('(max-width: 767px)').matches;
     const playable = !!video && phone && shortsEnabled && !!video.videoUrl && !video.spoilerText
       && post.status !== 'pending' && isBrainrotPlayable(post as Parameters<typeof isBrainrotPlayable>[0]);
@@ -1408,7 +1406,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
     const viewer = { seen: false, release: () => {} };
     viewer.release = holdBackForViewer(closeBrainrotFeed, () => !!sharedViewer.current);
     sharedViewer.current = viewer;
-  }, [post, inOverlay, detailsOnly, isVideoPost, shortsEnabled, onSharedHold]);
+  }, [post, inOverlay, detailsOnly, isVideoPost, videoItem, shortsEnabled, onSharedHold]);
   useEffect(() => {
     const viewer = sharedViewer.current;
     if (!viewer) return;
@@ -1537,13 +1535,6 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   const splitComments = splitPhone && contentType !== 'live';
   const openPageComments = useCallback((tab?: 'replies' | 'quotes' | 'reposts' | 'search') => {
     if (watchPost) {
-      // With the discussion closed the larger player can push Comment below
-      // the fold. Bring both columns back without moving the feed underneath.
-      const body = watchBodyRef.current;
-      if ((watchClosed || tab) && body && body.getBoundingClientRect().top < 56) {
-        if (inOverlay) body.closest('[data-post-overlay]')?.scrollTo({ top: 0 });
-        else scrollDocumentTo(0);
-      }
       setPageCommentsInitialTab(tab);
       setWatchClosed(closed => tab ? false : !closed);
       return;
@@ -1555,7 +1546,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
     setPageCommentsInitialTab(tab ?? 'replies');
     setShowPageComments(true);
     setCommentsSplit(true);
-  }, [watchPost, watchClosed, inOverlay, splitComments, handleOpenPageComments]);
+  }, [watchPost, splitComments, handleOpenPageComments]);
 
   const renderContent = () => {
     // Only show loading if we have no data at all (not even cached)
@@ -1577,7 +1568,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
 
     switch (contentType) {
       case 'video':
-        return <VideoCard video={toVideoItem(post)} postPage onBack={isAudioPost || !isMobileView || feedLookPhone ? undefined : goBack} isImmersive={!isAudioPost && !feedLookPhone} onOpenComments={openPageComments} onPostPlayback={isVideoPost ? setPlayback : undefined} optionsInDiscussion={watchPost && !watchClosed} />;
+        return <VideoCard video={videoItem ?? toVideoItem(post)} postPage onBack={isAudioPost || !isMobileView || feedLookPhone ? undefined : goBack} isImmersive={!isAudioPost && !feedLookPhone} onOpenComments={openPageComments} onPostPlayback={isVideoPost ? setPlayback : undefined} />;
       case 'image':
         return <ImageCard post={toImagePost(post)} aboveFold postPage isImmersive={isImmersiveImage} onOpenComments={openPageComments} />;
       case 'live': {
@@ -1699,7 +1690,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
     <VideoMoments.Provider value={postPlayback}>
     {!watchPost && earnStrip}
     <CommentsWrapper
-      open={watchPost ? !watchClosed : showPageComments}
+      open={watchPost || showPageComments}
       onOpenChange={watchPost ? open => setWatchClosed(!open) : setShowPageComments}
       watchPanel={watchPost}
       tokenId={String(id)}
@@ -1832,7 +1823,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   // Desktop gets standard layout with PageHeader
   // Both include the related videos feed below the main content
   if (isVideoPost && post && !feedLookPhone) {
-    const videoData = toVideoItem(post);
+    const videoData = videoItem ?? toVideoItem(post);
     // This branch returns before the shared SEOHead below — without its own,
     // shared video links get the generic app title and no OG tags.
     const videoSeoTitle = searchTitle;
@@ -1883,25 +1874,25 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
                   />
                   {/* Keep the same player mounted when the discussion closes or the
                       actual clip dimensions arrive after a custom cover. */}
-                  <div ref={watchBodyRef} data-watch-body data-discussion-open={(watchPost && !watchClosed) || undefined}>
+                  <div data-watch-body data-discussion-open={(watchPost && !watchClosed) || undefined}>
                     <div className="min-w-0">
                       {renderContent()}
-                      {watchPost && postPlayback?.player && (
+                      {watchPost && postPlayback?.wide && postPlayback.player && (
                         <Suspense fallback={null}>
                           <WatchChapters video={videoData} player={postPlayback.player} />
                         </Suspense>
                       )}
                       {watchPost && earnStrip}
                     </div>
-                    {watchPost ? !watchClosed && (
-                      <aside data-watch-discussion aria-label={t('postInfo.comments')}>
+                    {watchPost ? (
+                      <WatchDiscussion open={!watchClosed} label={t('postInfo.comments')}>
                         {pageComments}
-                      </aside>
+                      </WatchDiscussion>
                     ) : pageComments}
                   </div>
                 </div>
                 {/* Related Videos Feed */}
-                <div className={watchPost ? 'mx-auto w-full max-w-3xl' : undefined}>
+                <div>
                   {showRelated && id && <NoFocusComment><RelatedVideosFeed currentVideoId={id} /></NoFocusComment>}
                 </div>
               </div>
