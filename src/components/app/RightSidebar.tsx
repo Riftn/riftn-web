@@ -30,7 +30,7 @@ export const RightSidebar = memo(function RightSidebar({ showSearch = true }: Ri
           <DesktopPeopleSearch compact={isCollapsed} />
         </div>
       )}
-      <div className={cn("space-y-4", isCollapsed ? "mt-[8px]" : "mt-[11px]")}>
+      <div data-rail-panels className={cn("space-y-4", isCollapsed ? "mt-[8px]" : "mt-[11px]")}>
         {/* Above the panels rather than below them: it renders nothing at all
             for everyone except a member who is mid-walkthrough, and when it
             does render it is the thing that person came back for. */}
@@ -40,6 +40,7 @@ export const RightSidebar = memo(function RightSidebar({ showSearch = true }: Ri
           <WhatsHappening />
         </div>
       </div>
+      <div data-rail-discussion />
     </motion.aside>
   );
 });
