@@ -7,7 +7,7 @@ import { handleEditorPresence } from './server/editor-presence.ts';
 import { stageShareImageUrl } from './server/stage-share-card.js';
 import { entityShareImageUrl } from './server/entity-share-card.js';
 import { publicThreadAllowed, applyPostShareImage, applyProfileShareImage, postShareImageUrl, profileShareImageUrl } from './server/post-share-card.js';
-import { proposalSummary, requestPreview, searchCopy, searchDocument } from './server/search-copy.js';
+import { listingPreview, proposalSummary, requestPreview, searchCopy, searchDocument } from './server/search-copy.js';
 import { feedbackPage } from './server/feedback-page.js';
 import { liveShareCopy, liveShareState } from './server/live-share-copy.js';
 import { handleFinanceRequest } from './server/finance-stats.js';
@@ -162,7 +162,7 @@ const GOOGLE_SITE_VERIFICATION = 'fCbsM2lCr6JdQuMh1uHAHwzbLC1OoXzvK-VKFnkbZnQ';
 
 // The Riftn TV app's APK (GitHub release asset, newest build) and the short
 // addresses people type on a TV remote to get it. Matches src/lib/tv-app.ts.
-const TV_APK_URL = 'https://git.riftn.com/RiftnApps/tv/releases/download/v0.4.6-test.66/riftn-tv.apk';
+const TV_APK_URL = 'https://git.riftn.com/RiftnApps/tv/releases/download/v0.4.8-test.69/riftn-tv.apk';
 const TV_APK_SHORT_LINKS = new Set(['/tvapk', '/tv-apk', '/tv/apk']);
 
 // Per-route share cards, rendered from the banner kit into public/og/ and
@@ -352,7 +352,7 @@ const HOME_INTRO_LINKS = [
 // always mounted in the SPA (stacked and cross-faded, never conditionally
 // rendered), so all three belong here too.
 const HOME_INTRO_SLIDES = [
-  ['Censorship resistant media for the next generation', 'Instantly monetize, never get deplatformed, keep up to 99% of revenue and create free from censorship or platform manipulation.'],
+  ['Censorship resistant media for the next generation', 'Start free without a wallet. Host a show and keep 90% of tips at the standard tier or 99% at Megalodon, before other costs.'],
   ['No bias or centralized authority', 'No algorithms that favor one side of the argument. Everyone is amplified equally and fairly with open source code.'],
   ['You will own everything and be happy', 'The ownership economy means your data, assets and audience are yours forever. Even the Riftn network is owned by its users, you.'],
 ];
@@ -4163,7 +4163,6 @@ function buildListingHtml(listing) {
   const storeName = (listing.stores && listing.stores.name) || 'a Riftn store';
   const price = Number(listing.price) || 0;
   const currency = (listing.currency || 'USD').toUpperCase();
-  const title = `${name}, ${storeName} on Riftn`;
   const description = truncate(
     listing.description || `${name} from ${storeName}, on Riftn. Paid in tokens or USDC.`,
     200,
@@ -4174,8 +4173,7 @@ function buildListingHtml(listing) {
 
   return entityHtml({
     canonicalUrl,
-    title,
-    description,
+    ...listingPreview(name, storeName, listing.description),
     image,
     ogType: 'product',
     // A sold or withdrawn item is not something to leave in the index; the
@@ -7519,7 +7517,7 @@ async function withInitialPublicContent(shell, page, pageStatus, showThread = fa
   const response = new Response(result, { status: pageStatus, headers: shell.headers });
   for (const name of ['Content-Length', 'Content-Encoding', 'ETag']) response.headers.delete(name);
   response.headers.append('Vary', 'User-Agent');
-  for (const name of ['X-Robots-Tag', 'tdm-reservation']) {
+  for (const name of ['X-Robots-Tag', 'tdm-reservation', 'Content-Signal']) {
     if (pageHeaders?.has(name)) response.headers.set(name, pageHeaders.get(name));
   }
   if (pageStatus === 404 || pageStatus === 410) response.headers.set('X-Robots-Tag', 'noindex');
@@ -7605,9 +7603,22 @@ async function handleRequest(request, env, ctx) {
         } else html = localizePage(html, route, lang, table);
       }
     }
-    if (resp.status === 200 && !NOINDEX_META.test(html) && !resp.headers.get('X-Robots-Tag')?.includes('noindex')) {
+    const pageHeaders = new Headers(resp.headers);
+    if (resp.status === 200 && !NOINDEX_META.test(html) && !pageHeaders.get('X-Robots-Tag')?.includes('noindex')) {
       const language = html.match(/<html[^>]* lang="([^"]+)"/i)?.[1] || 'en';
       html = searchDocument(html, route, language, searchPost, searchHandle, stream, catalogPage);
+      // Bing reports nonstandard fields in robots.txt as syntax errors.
+      // Keep the signal local to public pages and respect creator reservations.
+      if (!pageHeaders.has('Content-Signal') && pageHeaders.get('tdm-reservation') !== '1' &&
+          !/noai|noimageai/i.test(pageHeaders.get('X-Robots-Tag') || '') &&
+          !/<meta\b[^>]*\bcontent=["'][^"']*(?:noai|noimageai)/i.test(html)) {
+        pageHeaders.set('Content-Signal', 'search=yes, ai-input=yes, ai-train=yes');
+      }
+    }
+    // The translated TV pages also carry the original download in their
+    // saved HTML. Resolve both the page link and structured data here.
+    if (route === '/tv-app') {
+      html = html.replaceAll(MARKETING_PAGES['tv-app'].jsonLdExtra.significantLink, TV_APK_URL);
     }
     if (route === '/compare' && !requestedLocale(url)) {
       html = html.replace('</main>', comparisonHighlights() + '</main>');
@@ -7638,13 +7649,13 @@ async function handleRequest(request, env, ctx) {
       html = html.replace(/<\/(main|article|body)>/i, match => link + match);
     }
     if (browserPublicDocument && (resp.status === 200 || resp.status === 404 || resp.status === 410)) {
-      if (!(postDocument && Number(url.searchParams.get('replies')) > 0)) return withInitialPublicContent(await guardNext(), html, resp.status, postDocument, resp.headers,
+      if (!(postDocument && Number(url.searchParams.get('replies')) > 0)) return withInitialPublicContent(await guardNext(), html, resp.status, postDocument, pageHeaders,
         searchPost && articleSlugOf(pathname) ? { slug: articleSlugOf(pathname), id: searchPost } : null);
       html = html.replace(/<script\b(?![^>]*application\/ld\+json)[^>]*>[\s\S]*?<\/script>/gi, '');
     }
     return new Response(html, {
       status: resp.status,
-      headers: resp.headers,
+      headers: pageHeaders,
     });
   };
   // Response.redirect() headers are immutable — build redirects by hand so

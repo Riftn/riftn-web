@@ -5,7 +5,7 @@ export const blueskyMastodonFarcasterRiftnPost: BlogPost = {
   slug: 'bluesky-vs-mastodon-vs-farcaster-vs-riftn-privacy',
   title: 'Bluesky vs Farcaster vs Nostr for creators, with Mastodon, Lens and Riftn',
   excerpt: 'Compare six networks on creator income, feed control, portability and privacy. See how Riftn hosts keep 90% to 99% of tips before other costs.',
-  content: `Creator comparison updated 15 December 2026
+  content: `**For direct support during a broadcast, host on Riftn and share the link with Bluesky and Mastodon followers.** A public profile can be followed from Mastodon through ActivityPub. A follower opens Riftn to tip where available. Check the [creator reward comparison](/guides/riftn-vs-hive-blog-vs-3speak-creator-rewards) for a worked payout example.
 
 | Network | Feed and removal control | Creator income and rewards |
 | --- | --- | --- |
