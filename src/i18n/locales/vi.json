@@ -1,5 +1,8 @@
 {
   "collected": {
+    "removeShown": "Gỡ {{name}} khỏi ví của bạn",
+    "oldestFirst": "Cũ nhất trước",
+    "newestFirst": "Mới nhất trước",
     "tab": "Bộ sưu tập",
     "walletTitle": "NFT",
     "all": "Tất cả",
@@ -2744,6 +2747,7 @@
     "searchResultCountPlural": "{{count}} kết quả cho \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "Quốc gia",
     "seoTitle": "Live TV: Các Kênh Miễn Phí Từ Khắp Nơi Trên Thế Giới",
     "seoDescription": "Xem các kênh truyền hình trực tiếp miễn phí từ khắp nơi trên thế giới trên Riftn. Tin tức, thể thao, giải trí và nhiều hơn nữa, phát trực tuyến trong trình duyệt, không cần đăng ký.",
     "srHeading": "Riftn Live TV — Phương Tiện Truyền Thông Xã Hội Phi Tập Trung, Chống Kiểm Duyệt & Tự Do Ngôn Luận",
@@ -5112,6 +5116,9 @@
     "shopAllowanceUsed": "{{allowance}} trên {{allowance}} đã được sử dụng. Staking thêm token Riftn để có huy hiệu cao hơn và thêm một ô."
   },
   "stages": {
+    "lowerHand": "Hạ tay",
+    "raiseHand": "Giơ tay",
+    "show": "Hiển thị",
     "allStages": "Tất cả phòng âm thanh",
     "title": "Phòng âm thanh",
     "tabLive": "Trực tiếp",

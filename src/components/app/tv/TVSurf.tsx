@@ -6,8 +6,8 @@
  * Wide screens: the channel fills a stage, the wheel, the arrow keys or the
  * two chevrons move to the next one, and the chat sits beside it.
  *
- * There is no top bar: back and search are two quiet icons on the picture,
- * and the controls on the video are bare icons like the feed's.
+ * A row at the top holds back, channel search and the filter chip; the
+ * controls on the video are bare icons like the feed's.
  *
  * @module components/app/tv/TVSurf
  */
@@ -19,7 +19,6 @@ import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ChevronDown, ChevronUp, Loader2, PictureInPicture2, RotateCcw, Star } from 'lucide-react';
 import ArrowLeft from '@/components/ui/cut-icons/back';
-import Search from '@/components/ui/cut-icons/search';
 import Share from '@/components/ui/cut-icons/share';
 import Volume2 from '@/components/ui/cut-icons/volume';
 import VolumeX from '@/components/ui/cut-icons/mute';
@@ -40,7 +39,7 @@ import { getStarredChannelIds, toggleChannelStar, useStarredChannelIds } from '@
 import { trackShare } from '@/lib/analytics';
 import { useTvPlayer } from './use-tv-player';
 import { TVChat } from './TVChat';
-import { TVChannelFinder } from './TVChannelFinder';
+import { TVFilterBar } from './TVFilterBar';
 import { TvPairPanel } from './TvPairPanel';
 
 /** Every channel of a filter: only one player is ever mounted. */
@@ -306,16 +305,6 @@ export function TVSurf() {
       <Maximize className="h-[18px] w-[18px]" />
     </button>
   );
-  const backButton = (
-    <button type="button" onClick={back} aria-label={t('common.back')} title={t('common.back')} className={cn(ICON_BUTTON, ON_PICTURE)}>
-      <ArrowLeft className="h-5 w-5" />
-    </button>
-  );
-  const searchButton = (
-    <button type="button" onClick={() => setFinderOpen(true)} aria-label={t('common.search')} title={t('common.search')} className={cn(ICON_BUTTON, ON_PICTURE)}>
-      <Search className="h-5 w-5" />
-    </button>
-  );
 
   /** The picture: the playing channel, or its poster until the first frame. */
   const picture = channel && (
@@ -364,18 +353,17 @@ export function TVSurf() {
     </div>
   );
 
-  const finder = (
-    <TVChannelFinder
-      open={finderOpen}
-      onOpenChange={setFinderOpen}
+  // Search covers every channel: one outside the current filter switches to All.
+  const filterBar = (
+    <TVFilterBar
       filter={filter}
       onFilterChange={(value) => { setActiveFilter(value); setIndex(0); }}
-      channels={channels}
       currentId={channel?.id ?? null}
-      onPick={(id, fromSearch) => {
-        if (fromSearch && filter !== 'all') { setPendingId(id); setActiveFilter('all'); }
-        else select(id);
-        setFinderOpen(false);
+      onActiveChange={setFinderOpen}
+      leading={<button type="button" onClick={back} aria-label={t('common.back')} title={t('common.back')} className={ICON_BUTTON}><ArrowLeft className="h-5 w-5" /></button>}
+      onPick={(id) => {
+        if (channels.some((ch) => ch.id === id)) select(id);
+        else { setPendingId(id); setActiveFilter('all'); }
       }}
     />
   );
@@ -407,8 +395,9 @@ export function TVSurf() {
 
   if (!channel) {
     return (
+      <div className="flex flex-col">
+      <div className="px-3 pb-2 pt-[max(12px,env(safe-area-inset-top))]">{filterBar}</div>
       <div className="flex min-h-[60dvh] flex-col items-center justify-center gap-3 px-6 text-center">
-        <div className="absolute left-2 top-[max(8px,env(safe-area-inset-top))]">{backButton}</div>
         {isLoading ? (
           <Loader2 className="h-6 w-6 animate-spin text-zinc-500" />
         ) : (
@@ -422,6 +411,7 @@ export function TVSurf() {
           </>
         )}
       </div>
+      </div>
     );
   }
 
@@ -429,6 +419,7 @@ export function TVSurf() {
   if (phone) {
     return (
       <div className="flex flex-col pb-28">
+        <div className="px-3 pb-2 pt-[max(8px,env(safe-area-inset-top))]">{filterBar}</div>
         <div
           ref={stageRef}
           data-on-media
@@ -447,8 +438,6 @@ export function TVSurf() {
               <div className="absolute inset-0">{picture}</div>
               {next && <div className="absolute inset-y-0 left-full w-full"><ChannelPoster channel={next} /></div>}
             </div>
-            <div className="absolute left-1 top-1">{backButton}</div>
-            <div className="absolute right-1 top-1">{searchButton}</div>
             <div className="absolute bottom-1 right-1 flex items-center">{muteButton}{pipButton}{fullscreenButton}</div>
           </div>
         </div>
@@ -483,14 +472,15 @@ export function TVSurf() {
         <div className="px-3 pt-4">
           <TVChat channelId={channel.id} channelName={channel.name} enabled={onScreen} listClassName="h-[30dvh]" className="border-0 bg-transparent p-0" />
         </div>
-        {finder}
       </div>
     );
   }
 
   // ── Wide screens: one channel fills the stage ──────────────────────────
   return (
-    <div className="flex h-[calc(100dvh-1.5rem)] min-h-[420px] w-full gap-3 p-3">
+    <div className="flex h-[calc(100dvh-1.5rem)] min-h-[420px] w-full flex-col gap-3 p-3">
+      {filterBar}
+      <div className="flex min-h-0 w-full flex-1 gap-3">
       <div
         ref={stageRef}
         data-on-media
@@ -514,9 +504,6 @@ export function TVSurf() {
             </div>
           )}
         </div>
-
-        <div className="absolute left-3 top-3">{backButton}</div>
-        <div className="absolute right-3 top-3">{searchButton}</div>
 
         <div className="absolute bottom-4 left-5 right-20 flex items-center gap-3">
           <ChannelLogo channel={channel} size={40} eager />
@@ -557,9 +544,9 @@ export function TVSurf() {
           ); })}
           </div>
         </nav>
-        <TVChat channelId={channel.id} channelName={channel.name} enabled={onScreen} listClassName="h-[calc(64dvh-14rem)] min-h-[100px]" className="rounded-2xl" />
+        <TVChat channelId={channel.id} channelName={channel.name} enabled={onScreen} listClassName="h-[calc(64dvh-17.25rem)] min-h-[100px]" className="rounded-2xl" />
       </div>
-      {finder}
+      </div>
     </div>
   );
 }

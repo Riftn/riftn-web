@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "지갑에서 {{name}} 빼기",
+    "oldestFirst": "오래된 순",
+    "newestFirst": "최신순"
+  },
   "ownKeys": {
     "working": "작업 중",
     "invalid": "거부됨, 교체하세요",
@@ -2715,6 +2720,7 @@
     "searchResultCountPlural": "{{count}} 개 결과 {{query}}"
   },
   "tv": {
+    "filterCountry": "국가",
     "seoTitle": "라이브 TV: 전 세계의 무료 채널",
     "seoDescription": "Riftn에서 전 세계의 무료 라이브 TV 채널을 시청하세요. 뉴스, 스포츠, 엔터테인먼트 등, 브라우저에서 스트리밍되며 구독이 필요하지 않습니다.",
     "srHeading": "Riftn 라이브 TV — 분산형 소셜 미디어, 검열 저항성 및 언론의 자유",
@@ -5087,6 +5093,9 @@
     "shopAllowanceUsed": "{{allowance}} / {{allowance}} 사용됨. 더 높은 뱃지와 추가 슬롯을 위해 Riftn 토큰을 더 스테이킹하세요."
   },
   "stages": {
+    "lowerHand": "손 내리기",
+    "raiseHand": "손 들기",
+    "show": "표시하기",
     "allStages": "모든 오디오 룸",
     "title": "오디오 룸",
     "tabLive": "라이브",

@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Izņemiet {{name}} no maka",
+    "oldestFirst": "Vecākie vispirms",
+    "newestFirst": "Jaunākie vispirms"
+  },
   "ownKeys": {
     "working": "Darbojas",
     "invalid": "Noraidīta, nomainiet to",
@@ -2688,6 +2693,7 @@
     "searchResultCountPlural": "{{count}} rezultāti par \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "Valsts",
     "seoTitle": "Tiešraides TV: bezmaksas kanāli no visas pasaules",
     "seoDescription": "Skatieties bezmaksas tiešraides TV kanālus no visas pasaules Riftn. Ziņas, sports, izklaide un daudz kas cits, straumēts pārlūkprogrammā, nav nepieciešama abonēšana.",
     "srHeading": "Riftn Live TV — decentralizēti sociālie mediji, izturīgi pret cenzūru un vārda brīvība",
@@ -5056,6 +5062,9 @@
     "shopAllowanceUsed": "Izmantoti {{allowance}} no {{allowance}}. Likiet vairāk Riftn žetonu, lai iegūtu augstāku emblēmu un vēl vienu vietu."
   },
   "stages": {
+    "lowerHand": "Nolaist roku",
+    "raiseHand": "Pacelt roku",
+    "show": "Rādīt",
     "allStages": "Visas audio istabas",
     "title": "Audio istabas",
     "tabLive": "Tiešraide",

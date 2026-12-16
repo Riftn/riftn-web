@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Esory ao amin’ny poketrao ny {{name}}",
+    "oldestFirst": "Ny tranainy indrindra aloha",
+    "newestFirst": "Ny vaovao indrindra aloha"
+  },
   "ownKeys": {
     "working": "Miasa",
     "invalid": "Nolavina, soloy",
@@ -2717,6 +2722,7 @@
     "searchResultCountPlural": "{{count}} valiny ho an'ny \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "Firenena",
     "seoTitle": "Fahitalavitra Live ¢avy amin'ny lafivalon'izao tontolo izao",
     "seoDescription": "Jereo ny fahitalavitra maimaim-poana maneran-tany ao amin'ny Riftn. News, fanatanjahan-tena, fialam-boly ary bebe kokoa Â ¢nirohotra tao amin'ny navigateur, tsy misy famandrihana ilaina.",
     "srHeading": "Riftn Live TV âDécentralisées Social Media, mahatohitra ny sivana & Fahalalahana miteny",
@@ -5085,6 +5091,9 @@
     "shopAllowanceUsed": "{{allowance}} amin'ny {{allowance}} nampiasaina. Ampiakaro ny tapaho Riftn mba hahazoana mari-pahaizana ambony kokoa sy toerana hafa."
   },
   "stages": {
+    "lowerHand": "Ampidino ny tanana",
+    "raiseHand": "Asandrato ny tanana",
+    "show": "Asehoy",
     "allStages": "Ireo efitrano feo rehetra",
     "title": "Efitrano feo",
     "tabLive": "Mivantana",

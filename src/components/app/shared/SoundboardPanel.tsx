@@ -101,6 +101,12 @@ export interface SoundboardPanelProps {
   stopClip: () => void;
   /** What to tell the host when playClip rejects; surfaces fail differently. */
   errorMessage?: string;
+  /**
+   * When given, the header shows a Hide/Show toggle in place of the close
+   * button and the body folds away while collapsed.
+   */
+  collapsed?: boolean;
+  onToggleCollapsed?: () => void;
 }
 
 export function SoundboardPanel({
@@ -109,6 +115,8 @@ export function SoundboardPanel({
   playClip,
   stopClip,
   errorMessage: errorMessageProp,
+  collapsed = false,
+  onToggleCollapsed,
 }: SoundboardPanelProps) {
   const { t: _copy } = _useCopy();
   const errorMessage = errorMessageProp ?? _copy("copy.ad6ad16e9ae0", { defaultValue: "Could not play that sound" });
@@ -274,6 +282,7 @@ export function SoundboardPanel({
         <h3 className="text-sm font-medium text-white flex items-center gap-2">
           <Music className="w-4 h-4" />{_copy("copy.07ff885c843a", { defaultValue: "Soundboard" })}</h3>
         <div className="flex items-center gap-1">
+          {!collapsed && (
           <Button
             variant="ghost"
             size="sm"
@@ -287,16 +296,36 @@ export function SoundboardPanel({
           >
             {showCustom ? _copy("copy.1f43948106d1", { defaultValue: "Built-in" }) : _copy("copy.fb57e7863d72", { defaultValue: "My Sounds" })}
           </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onClose}
-            className="w-6 h-6 text-white/50 hover:text-white hover:bg-white/10 rounded-lg"
-          >
-            <X className="w-3 h-3" />
-          </Button>
+          )}
+          {onToggleCollapsed ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onToggleCollapsed}
+              aria-expanded={!collapsed}
+              className={cn(
+                'h-6 px-2 text-[10px] rounded-lg',
+                !collapsed
+                  ? 'bg-white/15 text-white'
+                  : 'text-white/50 hover:text-white hover:bg-white/10'
+              )}
+            >
+              {collapsed ? _copy('stages.show') : _copy('stages.hide')}
+            </Button>
+          ) : (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onClose}
+              className="w-6 h-6 text-white/50 hover:text-white hover:bg-white/10 rounded-lg"
+            >
+              <X className="w-3 h-3" />
+            </Button>
+          )}
         </div>
       </div>
+
+      {!collapsed && (<>
 
       <div className="flex items-center gap-2">
         <VolumeX className="w-3 h-3 text-white/40 shrink-0" />
@@ -437,6 +466,7 @@ export function SoundboardPanel({
           )}
         </div>
       )}
+      </>)}
     </div>
   );
 }

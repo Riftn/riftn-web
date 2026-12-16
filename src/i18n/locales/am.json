@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "ከኪስ ቦርሳዎ {{name}} ያውጡ",
+    "oldestFirst": "አሮጌ መጀመሪያ",
+    "newestFirst": "አዲስ መጀመሪያ"
+  },
   "ownKeys": {
     "working": "መስራት",
     "invalid": "ውድቅ ተደርጓል፣ ይተኩት",
@@ -2692,6 +2697,7 @@
     "searchResultCountPlural": "{{count}} ውጤቶች ለ \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "ሀገር",
     "seoTitle": "የቀጥታ ቴሌቪዥን: በዓለም ዙሪያ ነፃ ቻናሎች",
     "seoDescription": "Riftn ላይ በዓለም ዙሪያ ከ ነጻ የቀጥታ የቴሌቪዥን ሰርጦች ይመልከቱ. ዜና, ስፖርት, መዝናኛ እና ተጨማሪ, በአሳሽ ውስጥ ዥረት, ምንም የደንበኝነት ምዝገባ አያስፈልግም.",
     "srHeading": "Riftn የቀጥታ ቴሌቪዥን — Decentralised ማህበራዊ ሚዲያ ፣ ሳንሱር ተከላካይ እና የንግግር ነፃነት",
@@ -5100,6 +5106,9 @@
     "shopAllowanceUsed": "{{allowance}} ከ {{allowance}} ጥቅም ላይ ውሏል። ለከፍተኛ ባጅ እና ለሌላ ቦታ ተጨማሪ Riftn ቶከኖችን ይቆልፉ።"
   },
   "stages": {
+    "lowerHand": "እጅ ዝቅ ያድርጉ",
+    "raiseHand": "እጅ ያንሱ",
+    "show": "አሳይ",
     "allStages": "ሁሉም የድምፅ ክፍሎች",
     "title": "የድምፅ ክፍሎች",
     "tabLive": "በቀጥታ",
