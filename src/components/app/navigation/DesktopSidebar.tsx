@@ -64,8 +64,6 @@ import { scrollDocumentToSmooth } from '@/lib/document-scroll';
 import { warmLoginSheet } from '@/components/app/LoginModal';
 import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import { ImmersiveHeader } from './ImmersiveHeader';
-import MessageEnvelope from '@/components/ui/cut-icons/message-envelope';
-import { useChatInboxToggle } from '@/hooks/use-chat-inbox-dock';
 
 // Loaded on first empty search: it pulls in the Requests board's submit code.
 const SearchRequestPrompt = lazy(() => import('./SearchRequestPrompt').then((m) => ({ default: m.SearchRequestPrompt })));
@@ -136,7 +134,6 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   const totalNotifUnread = (unreadCount?.total ?? 0) + (customUnread ?? 0);
   const dmUnread = useTotalUnreadCount();
   const messagesUnread = dmUnread + usePublicChatUnreadCount();
-  const inbox = useChatInboxToggle();
 
   // Desktop sidebar active item overlay indicator refs/state
   const sidePanelRef = useRef<HTMLDivElement>(null);
@@ -583,7 +580,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
     const isStagesItem = item.action === 'open-stages';
 
     return (
-      <div key={item.label} {...rowProps(item, inMore)} data-rail-group={defaultMenuGroupOf(item) ?? undefined} className={cn(rowClass(item), isNotificationsItem && 'relative lg:[&_.truncate]:pr-8')}>
+      <div key={item.label} {...rowProps(item, inMore)} data-rail-group={defaultMenuGroupOf(item) ?? undefined} className={rowClass(item)}>
       <SidebarNavItem
         item={item}
         isActive={isActive}
@@ -599,28 +596,6 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
         layoutId={isCollapsed ? 'sidebar-nav-collapsed' : 'sidebar-nav-expanded'}
         registerActiveRef={isActive ? setActiveItemEl : undefined}
       />
-      {/* The chat window opens from beside the bell; the Messages row below
-          still goes to the full Messages page. */}
-      {isNotificationsItem && !isCollapsed && !railEditing && isAuthenticated && !isKidsMode && (
-        <button
-          type="button"
-          data-chat-inbox-toggle
-          onClick={inbox.toggle}
-          aria-label={t('nav.messages')}
-          aria-pressed={inbox.open}
-          className={cn(
-            'absolute right-0.5 top-1/2 z-20 hidden h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full lg:flex',
-            'text-foreground/80 transition-colors hover:bg-foreground/10 hover:text-foreground aria-pressed:bg-foreground/10 aria-pressed:text-foreground',
-          )}
-        >
-          <MessageEnvelope className="h-[17px] w-[17px]" />
-          {messagesUnread > 0 && (
-            <span data-unread-chip className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold leading-none text-white">
-              {messagesUnread > 99 ? '99+' : messagesUnread}
-            </span>
-          )}
-        </button>
-      )}
       {railTick(item)}
       </div>
     );
@@ -902,7 +877,6 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
                   currentPath={location.pathname}
                   notificationCount={totalNotifUnread}
                   messageCount={messagesUnread}
-                  showInbox={isAuthenticated && !isKidsMode}
                 />
               </Suspense>
             </div>
