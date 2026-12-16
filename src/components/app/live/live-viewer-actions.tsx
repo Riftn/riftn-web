@@ -28,3 +28,6 @@ export const LiveViewerActionsProvider = LiveViewerActionsContext.Provider;
 export function useLiveViewerActions(): React.ReactNode {
   return useContext(LiveViewerActionsContext);
 }
+
+/** The desktop card owns the stream menu and the room's open state. */
+export const LiveChatHeaderActions = createContext<React.ReactNode>(null);

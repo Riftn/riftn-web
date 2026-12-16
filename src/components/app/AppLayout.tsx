@@ -136,6 +136,7 @@ import { useFeedWide } from '@/lib/feed-view-mode';
 import { useRetainedPost, type RetainedPostEntry } from '@/lib/retained-post-surface';
 import { RetainedPostDock } from '@/components/app/feeds/RetainedPostSurface';
 import { QuietPostLoading } from '@/components/app/QuietPostLoading';
+import '@/pages/app/watch-post.css';
 import { getDocumentScrollTop, scrollDocumentTo } from '@/lib/document-scroll';
 import { rememberScroll, restoreDocumentScroll, savedScroll } from '@/lib/back-scroll';
 import { revealNavChrome } from '@/hooks/use-scroll-direction';

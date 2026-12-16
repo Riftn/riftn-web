@@ -1,6 +1,7 @@
 import { createRef, type ComponentProps } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { PostContentArea } from './PostContentArea';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({
@@ -30,13 +31,19 @@ it('focuses the quote textbox and scrolls a tall source with it, separately from
   const setText = vi.fn();
   const props = {
     text: '', setText, editorRef: createRef<HTMLDivElement>(), media: [], destinations: [],
-    liveMode: null, hideScheduleAndDrafts: true, quotedContent: <div style={{ height: 1200 }}>Original</div>,
+    liveMode: null, dictation: <button>Dictate</button>, quotedContent: <div style={{ height: 1200 }}>Original</div>,
   } as unknown as ComponentProps<typeof PostContentArea>;
-  const { rerender } = render(<div data-post-modal><PostContentArea {...props} /></div>);
+  const { rerender } = render(<TooltipProvider><div data-post-modal><PostContentArea {...props} /></div></TooltipProvider>);
   const editor = screen.getByRole('textbox', { name: 'Add your own words' });
   const scroller = editor.closest('[data-vaul-no-drag]');
   expect(scroller?.contains(screen.getByText('Original'))).toBe(true);
   expect(scroller?.contains(screen.getByRole('button', { name: 'Close' }))).toBe(false);
+  const drafts = screen.getByRole('button', { name: 'drafts.title' });
+  const schedule = screen.getByRole('button', { name: 'Schedule post' });
+  expect(drafts.parentElement).toBe(schedule.parentElement);
+  expect(drafts.className).toBe(schedule.className);
+  expect(drafts.parentElement?.nextElementSibling).toBe(screen.getByText('Dictate'));
+  expect(scroller?.contains(schedule)).toBe(false);
   expect(document.activeElement).toBe(editor);
   editor.textContent = 'My own words';
   fireEvent.input(editor);
@@ -53,7 +60,7 @@ it('focuses the quote textbox and scrolls a tall source with it, separately from
   expect(document.activeElement).toBe(editor);
 
   setText.mockClear();
-  rerender(<div data-post-modal><PostContentArea {...props} text={'\n'} /></div>);
+  rerender(<TooltipProvider><div data-post-modal><PostContentArea {...props} text={'\n'} /></div></TooltipProvider>);
   expect(setText).toHaveBeenCalledWith('');
   expect(editor.matches(':empty')).toBe(true);
 });

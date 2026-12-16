@@ -1,3 +1,4 @@
+import { guideCompanions } from './src/components/blog/guide-companions.js';
 import planCatalog from './supabase/functions/_shared/ai-plan-offers.json';
 import { serveLocaleAsset } from './server/locale-assets.js';
 import { serveBroadcastDashboard } from './server/broadcast-dashboard.mjs';
@@ -851,7 +852,8 @@ function relatedPostsHtml(manifest, currentSlug, limit = 4) {
   // Retain a route through the archive even for articles without tags.
   const neighbours = at < 0 ? [] : [posts[at - 1], posts[at + 1]];
   const tagged = posts.filter(p => p.tags?.some(tag => tags.has(tag)));
-  const others = [...new Set([...neighbours, ...tagged, ...posts])]
+  const curated = guideCompanions(currentSlug, manifest);
+  const others = [...new Set([...curated, ...neighbours, ...tagged, ...posts])]
     .filter(p => p && p.slug !== currentSlug).slice(0, limit);
   if (!others.length) return '';
   const items = others.map((p) =>

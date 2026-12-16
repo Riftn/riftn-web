@@ -108,7 +108,7 @@ import { PostStagePhone } from '@/components/app/post-stage/PostStagePhone';
 import { setPostFeedLook } from '@/lib/post-feed-look';
 import { PostCommentsSplit } from '@/components/app/post-stage/PostCommentsSplit';
 import { VideoMoments, type PostPlayback } from '@/components/app/post-stage/VideoMoments';
-import './watch-post.css';
+import { isWideVideoPost } from '@/hooks/use-media-aspect';
 import type { CommentsSplitRouteState } from '@/lib/comments-split';
 import { POST_STAGE_COMPOSE_EVENT, type PostStageValue } from '@/components/app/post-stage/post-stage-context';
 import { viewerShareUrl } from '@/lib/share-url';
@@ -653,6 +653,8 @@ function toLiveStream(nft: DeHubNFT): LiveStream {
     quotePolicy: nft.quotePolicy,
     visibility: nft.visibility,
     quoteRevoked: nft.quoteRevoked,
+    isQuotePost: nft.isQuotePost,
+    quotedPost: nft.quoteRevoked ? null : nft.quotedPost,
     replyPolicy: nft.replyPolicy,
     // The Shop board rides straight through to LiveStreamCard, which is what
     // renders the player here — the button lives inside it.
@@ -1365,10 +1367,13 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
     () => (post && getContentType(post) === 'live' ? toLiveStream(post) : null),
     [post]
   );
-  const isAudioPost = post ? ((post as any).postType === 'audio' || (post as any).postType === 'feed-audio') : false;
+  const isAudioPost = !!post && ((post as any).postType === 'audio' || (post as any).postType === 'feed-audio' || !!(post as any).audioUrl);
   const isVideoPost = contentType === 'video' && !isAudioPost;
   const postPlayback = isVideoPost && playback?.id === String(post?.tokenId) ? playback : null;
-  const watchPost = !isMobileView && !!postPlayback?.wide;
+  const watchPost = !isMobileView && isVideoPost && !!post && (
+    postPlayback?.wide ?? isWideVideoPost(String(post.tokenId), storedVideoAspect(post.videoInfo))
+  );
+  const watchLive = !isMobileView && !!liveData && !detailsOnly && post?.status !== 'pending';
   const isImagePost = contentType === 'image';
   const isTextPost = contentType === 'post' || contentType === null;
   // Text and photo posts: time on the page and how far down it got, for the
@@ -1572,7 +1577,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
 
     switch (contentType) {
       case 'video':
-        return <VideoCard video={toVideoItem(post)} postPage onBack={isAudioPost || !isMobileView || feedLookPhone ? undefined : goBack} isImmersive={!isAudioPost && !feedLookPhone} onOpenComments={openPageComments} onPostPlayback={isVideoPost ? setPlayback : undefined} />;
+        return <VideoCard video={toVideoItem(post)} postPage onBack={isAudioPost || !isMobileView || feedLookPhone ? undefined : goBack} isImmersive={!isAudioPost && !feedLookPhone} onOpenComments={openPageComments} onPostPlayback={isVideoPost ? setPlayback : undefined} optionsInDiscussion={watchPost && !watchClosed} />;
       case 'image':
         return <ImageCard post={toImagePost(post)} aboveFold postPage isImmersive={isImmersiveImage} onOpenComments={openPageComments} />;
       case 'live': {
@@ -1815,6 +1820,13 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
         publisher: { '@type': 'Organization', name: 'Riftn', url: 'https://riftn.com' },
         usageInfo: getAiScrapingPreference((post as any).minterUser?.customs) === 'allow' ? 'ai-training-allowed' : 'ai-training-prohibited',
       } : undefined;
+
+  // Keep unresolved slugs and post data on the same quiet loading surface.
+  // The generic feed card would flash its border and sidebars before the
+  // player got to choose a layout, including on a hard refresh.
+  if (!post && isLoading && !detailsOnly) {
+    return <><SEOHead title="Riftn" noindex noCanonical /><PostPageLoading /></>;
+  }
 
   // Immersive layout for videos - uses fixed positioning to overlay the header area on mobile/tablet
   // Desktop gets standard layout with PageHeader
@@ -2137,25 +2149,15 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
             {/* Desktop: comments open inside the post's bento, attached to it like on the feed. */}
             {!isMobileView && !isLivePost && !commentsSplit && pageComments}
           </div>
-          {/* A live post has one conversation: the chat, open under the player.
-              It used to have comments as well, so what people said during the
-              broadcast and what they said "about the post" were two lists that
-              never met. Old comments were folded into the chat room. */}
+          {/* A live post has one conversation, the room in LiveStreamCard. */}
           {isMobileView && !isLivePost && !commentsSplit && pageComments}
           {!isLivePost && commentsSplitSheet}
-          {/* Shop rail sits between the player and the chat: close enough to the
-              stream to read as part of it, above the chat so a busy room does
-              not push it off screen. The host sees the manager instead — they
-              are not a customer of their own broadcast. */}
+          {/* The host manages the shop. Viewers see the product rail. */}
           {isLivePost && id && post && (
             walletAddress && post.minter?.toLowerCase() === walletAddress.toLowerCase()
               ? <Suspense fallback={null}><StreamShopManager tokenId={liveRoomTokenId} /></Suspense>
               : <Suspense fallback={null}><StreamShopRail tokenId={liveRoomTokenId} /></Suspense>
           )}
-          {/* The chat is no longer a panel down here. It hangs off the message
-              button in the stream's own action bar (see `chatSlot` above), so a
-              broadcast has one conversation in one place instead of a chat
-              slab under the player that read as the platform's. */}
           {showRelated && isImagePost && id && <NoFocusComment><RelatedImagesFeed currentPostId={id} /></NoFocusComment>}
           {showRelated && (isAudioPost || isVideoPost) && id && <NoFocusComment><RelatedVideosFeed currentVideoId={id} /></NoFocusComment>}
           {showRelated && !isImagePost && !isVideoPost && !isAudioPost && !isLivePost && id && <NoFocusComment><RelatedPostsFeed currentPostId={id} /></NoFocusComment>}
@@ -2198,6 +2200,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
       <div
         ref={inOverlay ? undefined : postRootRef}
         data-post-page
+        data-watch-post={watchLive || undefined}
         data-glass-page
         className={cn('flex flex-col', isLivePost && 'bg-black min-h-screen', isImmersiveImage && 'bg-black')}
       >

@@ -20,6 +20,7 @@ import { useServedAds } from '@/hooks/use-ad-serving';
 import { ProfileFormatFeed } from './ProfileFormatFeed';
 import { usePostProfileFeedOrigin } from '@/lib/profile-feed-origin';
 import { formatDuration, formatTimeAgo, formatViews } from '@/lib/feed-utils';
+import { storedVideoAspect, storedVideoSizeShown } from '@/lib/video-aspect';
 import { resolveViewCount } from '@/lib/engagement';
 import type { VideoItem } from '@/types/feed.types';
 
@@ -48,6 +49,8 @@ function toVideoItem(nft: any): VideoItem {
       ? `https://dehubcdn.ams3.cdn.digitaloceanspaces.com/videos/${nft.tokenId}.mp4`
       : undefined,
     hlsUrl: buildHlsUrl(nft.hlsUrl),
+    storedAspect: storedVideoAspect(nft.videoInfo),
+    storedAspectShown: storedVideoSizeShown(nft.videoInfo),
     duration: formatDuration(durationSeconds),
     durationSeconds: typeof durationSeconds === 'number' ? durationSeconds : 0,
     title: nft.title || nft.name || '',

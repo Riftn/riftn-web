@@ -80,6 +80,7 @@ import { updateProfile, setPostBackground } from '@/lib/api/dehub';
 import { PROFILE_VIEW_DEFAULT_KEY, ProfileViewModeContext, parseProfileViewDefault, startingProfileView, useProfileViewState, type ProfileViewMode } from '@/lib/profile-view-mode';
 import { usePrivacySettings } from '@/hooks/use-privacy-settings';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { storedVideoAspect, storedVideoSizeShown } from '@/lib/video-aspect';
 import { checkUsernameAvailability } from '@/lib/api/dehub/auth';
 
 // Only the creator on their own profile ever opens this, so it stays out of every visitor's download.
@@ -113,6 +114,8 @@ function PinnedPostItem({ pin }: { pin: any }) {
           thumbnail: buildImageUrl(post.tokenId, post.imageUrl) || '/placeholder.svg',
           videoUrl: buildVideoUrl(post.tokenId),
           hlsUrl: buildHlsUrl(post.hlsUrl),
+          storedAspect: storedVideoAspect(post.videoInfo),
+          storedAspectShown: storedVideoSizeShown(post.videoInfo),
           title: post.title || post.name || '',
           channel: post.minterDisplayName || post.minterUsername || creatorObj?.display_name || 'Unknown',
           channelAvatar: avatar, verified: false,

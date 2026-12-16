@@ -8,6 +8,17 @@ import type { ImagePost, VideoItem } from '@/types/feed.types';
 vi.mock('@/lib/preload-post-page', () => ({ warmPostPage: vi.fn() }));
 
 describe('media navigation cache', () => {
+  it.each([true, false])('preserves rotation-aware size status (%s) when opening a video', storedAspectShown => {
+    const client = new QueryClient();
+    cacheVideoForNavigation(client, {
+      id: '44', title: 'Clip', duration: '0:30', views: '12', storedAspect: 9 / 16, storedAspectShown,
+    } as VideoItem);
+    const cached = client.getQueryData<DeHubNFT>(['single-post', '44']);
+    expect(cached?.videoInfo?.w).toBe(9 / 16);
+    expect(cached?.videoInfo?.v).toBe(storedAspectShown ? 3 : undefined);
+    client.clear();
+  });
+
   it('renders an audio post as audio before the network response arrives', () => {
     const client = new QueryClient();
     cacheVideoForNavigation(client, {

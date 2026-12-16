@@ -221,12 +221,7 @@ export function usePostForm(
    */
   onLiveStreamReady?: (stream: LiveStreamHandoff) => void,
   draftScope = "post:new",
-  /**
-   * Set when this composer is writing a quote. The quote goes out through
-   * /quote_post with the same media, rating and mint choices as any post;
-   * what a quote cannot carry (paywalls, bounty, schedule, live, shop) is
-   * hidden by the modal and never sent.
-   */
+  /** The original travels with the upload in every post format. */
   quotedPost?: DeHubNFT | null,
   /** The new post's token id, once the server has it (a duet links itself to its source here). */
   onPosted?: (tokenId: string) => void,
@@ -523,14 +518,14 @@ export function usePostForm(
    * lib/draft-video. Keyed on the file itself, so removing or replacing the
    * video, or the composer going away, aborts it; closing the sheet with the
    * video still attached does not, because the composer stays mounted and the
-   * video is still there on the next open. Quotes keep the old flow.
+   * video is still there on the next open.
    */
   const draftVideoRef = useRef<DraftVideoUpload | null>(null);
   const [draftVideo, setDraftVideo] = useState<DraftVideoSnapshot | null>(null);
   const attachedVideoFile = media.find((m) => m.type === 'video')?.file ?? null;
   const signedInForDraft = !!user?.address;
   useEffect(() => {
-    if (!attachedVideoFile || isQuoting || !signedInForDraft) return;
+    if (!attachedVideoFile || !signedInForDraft) return;
     const upload = startDraftVideo(attachedVideoFile, 'video', {
       onRejected: (message) => toast.error(message),
     });
@@ -543,14 +538,14 @@ export function usePostForm(
       if (draftVideoRef.current === upload) draftVideoRef.current = null;
       setDraftVideo(null);
     };
-  }, [attachedVideoFile, isQuoting, signedInForDraft]);
+  }, [attachedVideoFile, signedInForDraft]);
 
   // Photos go up as they are attached or edited, so Post only sends ids.
   useEffect(() => {
-    if (isQuoting || !signedInForDraft) return;
+    if (!signedInForDraft) return;
     if (media.some((m) => m.type !== 'image')) return;
     for (const m of media) startDraftImage(m.file);
-  }, [media, isQuoting, signedInForDraft]);
+  }, [media, signedInForDraft]);
 
   // Auto-save active draft to localStorage whenever text fields change.
   // Debounced: JSON.stringify + synchronous localStorage.setItem on EVERY
@@ -1559,14 +1554,14 @@ export function usePostForm(
     }
 
     // Validate required fields
-    if (!extra?.articleBody && !text.trim() && media.length === 0 && !liveMode && !pollIsValid) {
+    if (!extra?.articleBody && !text.trim() && media.length === 0 && !liveMode && !pollIsValid && !quizIsValid) {
       toast.error(_copy("copy.26fc0b87a364", { defaultValue: "Add some content first" }));
       return;
     }
 
     // A post for mentioned people only needs somebody mentioned. The server
     // refuses one without (VISIBILITY_NEEDS_MENTION); say so before uploading.
-    if (visibility === 'direct' && !liveMode && !isQuoting && !/@[a-zA-Z0-9_]{1,30}\b/.test(text)) {
+    if (visibility === 'direct' && !liveMode && !/@[a-zA-Z0-9_]{1,30}\b/.test(text)) {
       toast.error(t('postVisibility.needsMention'));
       return;
     }
@@ -1657,12 +1652,6 @@ export function usePostForm(
       const postingOnSolana = isSolanaChain(chainId);
       const uploadChainId = postUploadChainId(chainId, effectiveShouldMint);
       const uploadOnSolana = isSolanaChain(uploadChainId);
-
-      if (isQuoting && uploadOnSolana) {
-        toast.error(_copy("copy.20cd34f41ecd", { defaultValue: "Quotes post on Base — switch chain to quote this post" }));
-        setIsPosting(false);
-        return;
-      }
 
       if (postingOnSolana && isWatch2Earn) {
         toast.error(_copy("copy.f8b1ff604858", { defaultValue: "Bounty is not available on Solana" }));
@@ -2080,7 +2069,7 @@ export function usePostForm(
         name: submittedTitle,
         description: submittedDescription,
         quotedTokenId: isQuoting ? Number(quotedPost!.tokenId) : undefined,
-        articleBody: isQuoting ? undefined : extra?.articleBody,
+        articleBody: extra?.articleBody,
         articleImage: extra?.articleImage,
         socialImage: extra?.socialImage,
         postType,
@@ -2091,7 +2080,7 @@ export function usePostForm(
         thumbnail,
         minterAddress,
         mintOptOut: !mintingThisPost,
-        scheduledAt: !liveMode && !isQuoting && scheduledDate ? scheduledDate.toISOString() : undefined,
+        scheduledAt: !liveMode && scheduledDate ? scheduledDate.toISOString() : undefined,
         scheduledFor: liveMode === 'video' && scheduledDate ? scheduledDate.toISOString() : undefined,
         idempotencyKey: postAttemptRef.current.key,
         contentRating: isMature ? 'mature' : undefined,
@@ -2120,9 +2109,9 @@ export function usePostForm(
           return closed.length ? closed : undefined;
         })(),
         // Self-destructing video post: the server deletes it when time is up.
-        destruct: media[0]?.type === 'video' && !liveMode && !isQuoting ? media[0].destructSeconds ?? undefined : undefined,
+        destruct: media[0]?.type === 'video' && !liveMode ? media[0].destructSeconds ?? undefined : undefined,
         // A comic: the photos show as collector cards, a caption per page.
-        layout: postLayout === 'comic' && hasImage && !liveMode && !isQuoting ? 'comic' : undefined,
+        layout: postLayout === 'comic' && hasImage && !liveMode ? 'comic' : undefined,
         mediaCaptions: postLayout === 'comic' && media.some(m => m.caption?.trim())
           ? media.filter(m => m.type === 'image').map(m => m.caption?.trim() || '')
           : undefined,
@@ -2131,8 +2120,7 @@ export function usePostForm(
         replyPolicy,
         // A live has nothing lasting to license.
         license: liveMode ? undefined : license,
-        // A livestream and a quote are always public.
-        visibility: liveMode || isQuoting ? undefined : visibility,
+        visibility: liveMode ? undefined : visibility,
       };
       const uploadWithFile = (percent: number) => setUploadProgress(Math.round(percent * 0.6)); // XHR bytes map to 0-60%
 
@@ -2142,7 +2130,7 @@ export function usePostForm(
        * A draft the server has lost or already spent comes back 409
        * DRAFT_UNAVAILABLE and the post goes again the old way, file and all.
        */
-      const draft = postType === 'video' && !isQuoting && media[0]?.type === 'video'
+      const draft = postType === 'video' && media[0]?.type === 'video'
         && draftVideoRef.current?.file === media[0].file ? draftVideoRef.current : null;
       let draftVideoId: string | null = null;
       if (draft && isDraftUsable(draft.getSnapshot())) {
@@ -2226,7 +2214,7 @@ export function usePostForm(
           mintResponse = await mintPost(mintParams, uploadWithFile);
           warnUntrimmed();
         }
-      } else if (postType === 'feed-images' && !isQuoting) {
+      } else if (postType === 'feed-images') {
         // Photos uploaded while the caption was written go by id; a 409 means
         // the server lost one, so the post goes again with every file.
         const early = await resolveDraftImages(files);
@@ -2328,14 +2316,6 @@ export function usePostForm(
       if (alreadyOnChain) {
         console.log('[Mint] Duplicate of an already-minted post — skipping the chain step');
         mintingThisPost = false;
-      }
-
-      // /quote_post always signs for a mint. A quote published off-chain is
-      // kept the same way a post whose wallet never answered is: marked
-      // deliberately off-chain so the expiry sweep leaves it up — and no
-      // wallet is ever asked for.
-      if (isQuoting && !mintingThisPost && !alreadyOnChain && !mintResponse.duplicate) {
-        await keepPostOffChain(mintResponse.createdTokenId);
       }
 
       const isSolanaMint = !!(mintResponse.isSolana && mintResponse.transaction && mintResponse.mintAddress);
@@ -2815,7 +2795,7 @@ export function usePostForm(
             dislikes: 0,
           },
           // An article lands as its article card, not as a bare summary line.
-          ...(!isQuoting && extra?.articleBody ? {
+          ...(extra?.articleBody ? {
             title: titleText.trim(),
             articleBody: extra.articleBody,
             articleImageUrl: extra.articleImage ? URL.createObjectURL(extra.articleImage) : undefined,
