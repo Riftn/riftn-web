@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Hapus {{name}} dari dompet Anda",
+    "oldestFirst": "Terlama dahulu",
+    "newestFirst": "Terbaru dahulu"
+  },
   "ownKeys": {
     "working": "Sedang bekerja",
     "invalid": "Ditolak, ganti kunci",
@@ -2731,6 +2736,7 @@
     "searchResultCountPlural": "{{count}} hasil untuk \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "Negara",
     "seoTitle": "TV Langsung: Kanal gratis dari seluruh dunia",
     "seoDescription": "Tonton kanal TV langsung gratis dari seluruh dunia di Riftn. Berita, olahraga, hiburan, dan lainnya, disiarkan di peramban, tanpa langganan.",
     "srHeading": "Riftn TV Langsung — Media sosial terdesentralisasi, tahan sensor, dan bebas berpendapat",
@@ -5109,6 +5115,9 @@
     "shopAllowanceUsed": "{{allowance}} dari {{allowance}} terpakai. Staking lebih banyak token Riftn untuk lencana yang lebih tinggi dan slot lainnya."
   },
   "stages": {
+    "lowerHand": "Turunkan tangan",
+    "raiseHand": "Angkat tangan",
+    "show": "Tampilkan",
     "allStages": "Semua ruang audio",
     "title": "Ruang audio",
     "tabLive": "Langsung",

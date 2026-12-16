@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "从你的钱包中移除 {{name}}",
+    "oldestFirst": "最旧优先",
+    "newestFirst": "最新优先"
+  },
   "dmVideo": {"edit": "编辑视频", "hiddenTag": "隐藏", "tapToEdit": "点击以编辑", "cover": "封面", "trim": "修剪", "mirror": "镜像", "rotate": "旋转", "hide": "隐藏", "timer": "定时器", "sheetTitleAny": "发送前编辑", "close": "关闭", "replace": "替换", "hiddenUntilTap": "隐藏，直到他们点击", "pause": "暂停", "play": "播放视频", "mute": "静音", "unmute": "取消静音", "scrub": "在视频中快速浏览", "addMore": "添加照片或视频", "trimAria": "拖动两端进行修剪", "coverAria": "点击帧以设置封面", "coverHint": "点击帧以设置封面", "coverOwn": "你的照片", "coverAuto": "自动", "uploadCover": "上传封面图片", "mirrored": "已镜像", "original": "原始", "rotate90": "旋转90°", "showNormally": "正常显示", "showNormallyBody": "他们会立即看到", "hideUntilTap": "隐藏，直到点击", "hideUntilTapBody": "模糊，直到他们点击", "hidePrice": "隐藏在价格后面", "hidePriceBody": "模糊，直到他们付费", "priceUnavailable": "不在此聊天中", "timerOff": "关闭", "timerOffBody": "它会保留在聊天中。", "timerViewBody": "一旦他们看到后，你们双方都会失去它。", "confirm": "确认", "lockedFor": "解锁需 {{value1}} 代币", "lockedForUsd": "解锁给 {{value1}}", "editItem": "编辑项目 {{value1}}", "kept": "{{time}} 已保留", "timerTimeBody": "发送后，你们双方都会失去 {{value1}}。", "destruct": {"60":"1 分钟","3600":"1 小时","43200":"12 小时","86400":"1 天","604800":"1 周","31536000":"1 年","view":"1 次观看"}, "destructShort": {"view":"1次观看"}, "destructSecs": "{{n}} 秒", "destructShortSecs": "{{n}}秒"},
   "postBg": {
     "names": {
@@ -2548,6 +2553,7 @@
     "arrangeButton": "排列帖子"
   },
   "tv": {
+    "filterCountry": "国家/地区",
     "seoTitle": "直播电视: 全球免费频道",
     "seoDescription": "观看来自世界各地的免费直播电视频道，包括新闻、体育、娱乐等内容, 在浏览器中直播，无需订阅。",
     "srHeading": "Riftn Live TV —— 去中心化社交媒体，抵制审查与言论自由",
@@ -4888,6 +4894,9 @@
     "shopAllowanceUsed": "已使用 {{allowance}} 个中的 {{allowance}} 个。质押更多 Riftn 代币以获得更高的徽章和另一个插槽。"
   },
   "stages": {
+    "lowerHand": "放下手",
+    "raiseHand": "举手",
+    "show": "显示",
     "allStages": "所有语音房",
     "title": "语音房",
     "tabLive": "直播中",

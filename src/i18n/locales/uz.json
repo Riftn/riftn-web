@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Hamyoningizdan {{name}} ni olib tashlang",
+    "oldestFirst": "Eng eskisi avval",
+    "newestFirst": "Eng yangisi avval"
+  },
   "ownKeys": {
     "working": "Ishlamoqda",
     "invalid": "Rad etildi, almashtiring",
@@ -2712,6 +2717,7 @@
     "searchResultCountPlural": "{{count}} natijalari uchun \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "Mamlakat",
     "seoTitle": "Jonli TV: Dunyo bo'ylab bepul kanallar",
     "seoDescription": "Riftn’da butun dunyo bo‘ylab bepul jonli telekanallarni tomosha qiling. Yangiliklar, sport, ko‘ngilochar va boshqa ko‘p narsalar, brauzerda translyatsiya qilinadi, obuna bo‘lish shart emas.",
     "srHeading": "Riftn Live TV — Markazlashtirilmagan ijtimoiy media, senzuraga qarshilik va so'z erkinligi",
@@ -5080,6 +5086,9 @@
     "shopAllowanceUsed": "{{allowance}} dan {{allowance}} ishlatildi. Yuqori medal va boshqa o'rin uchun ko'proq Riftn tokenlarini stavka qiling."
   },
   "stages": {
+    "lowerHand": "Qo‘lni tushiring",
+    "raiseHand": "Qo‘lni ko‘taring",
+    "show": "Ko‘rsat",
     "allStages": "Barcha audio xonalar",
     "title": "Audio xonalar",
     "tabLive": "Jonli",

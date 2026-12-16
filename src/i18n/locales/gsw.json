@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "{{name}} us dim Portemonnaie näh",
+    "oldestFirst": "S Ältischte zerscht",
+    "newestFirst": "S Neuschte zerscht"
+  },
   "ownKeys": {
     "working": "Funktioniert",
     "invalid": "Abglehnt, ersetz ne",
@@ -2693,6 +2698,7 @@
     "searchResultCountPlural": "{{count}} Ergebnisse für \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "Land",
     "seoTitle": "Live TV: Frei Kanäle us em ganze Wält",
     "seoDescription": "Schau kostenlos Live-TV-Kanäle aus der ganzen Welt auf Riftn. Nachrichten, Sport, Unterhaltung und mehr, direkt im Browser, ohne Abo.",
     "srHeading": "Riftn Live TV — dezentralisierte Social Media, zensurresistent & Freiheitsausdruck",
@@ -5101,6 +5107,9 @@
     "shopAllowanceUsed": "{{allowance}} von {{allowance}} verwendet. Setzen Sie mehr Riftn-Tokens für einen höheren Badge und einen weiteren Slot."
   },
   "stages": {
+    "lowerHand": "Hand abe",
+    "raiseHand": "Hand ufe",
+    "show": "Aazeige",
     "allStages": "Alli Audio-Rüüm",
     "title": "Audio-Rüüm",
     "tabLive": "Lebe",

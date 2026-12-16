@@ -126,7 +126,7 @@
     "share": "Partager",
     "shareText": "Podcasteurs : amenez votre émission sur Riftn. Publiez des épisodes, passez en direct et soyez payé par vos auditeurs."
   },
-  "collected": {"tab": "Collection", "walletTitle": "NFTs", "all": "Tous", "chains": "Réseaux", "showOnProfile": "Afficher sur mon profil", "showOnProfileOn": "Tout le monde peut voir vos NFTs dans l'onglet Collection.", "showOnProfileOff": "Vous seul voyez votre onglet Collection.", "private": "La collection est privée", "privateBody": "Cette personne garde pour elle les NFTs qu'elle possède.", "error": "Impossible de lire les NFTs pour le moment", "emptyOwn": "Aucun NFT dans votre portefeuille pour l'instant", "empty": "Aucun NFT pour l'instant", "emptyBody": "Les NFTs sur BNB, Base, Ethereum, Polygon et Robinhood s'affichent ici.", "someFailed": "Impossible de lire {{chains}} pour le moment.", "more": "Voir plus", "settingsTitle": "Afficher mes NFTs sur mon profil", "settingsDesc": "Votre onglet Collection liste les NFTs de votre portefeuille sur tous les réseaux."},
+  "collected": {"tab": "Collection", "walletTitle": "NFTs", "all": "Tous", "chains": "Réseaux", "showOnProfile": "Afficher sur mon profil", "showOnProfileOn": "Tout le monde peut voir vos NFTs dans l'onglet Collection.", "showOnProfileOff": "Vous seul voyez votre onglet Collection.", "private": "La collection est privée", "privateBody": "Cette personne garde pour elle les NFTs qu'elle possède.", "error": "Impossible de lire les NFTs pour le moment", "emptyOwn": "Aucun NFT dans votre portefeuille pour l'instant", "empty": "Aucun NFT pour l'instant", "emptyBody": "Les NFTs sur BNB, Base, Ethereum, Polygon et Robinhood s'affichent ici.", "someFailed": "Impossible de lire {{chains}} pour le moment.", "more": "Voir plus", "settingsTitle": "Afficher mes NFTs sur mon profil", "settingsDesc": "Votre onglet Collection liste les NFTs de votre portefeuille sur tous les réseaux.", "newestFirst": "Les plus récents d’abord", "oldestFirst": "Les plus anciens d’abord", "removeShown": "Retirer {{name}} de votre portefeuille"},
   "tvAppPage": {
     "title": "App TV",
     "metaTitle": "App Riftn TV pour Android TV, Google TV et Fire TV | Riftn",
@@ -3944,6 +3944,7 @@
     "searchResultCountPlural": "{{count}} résultats pour \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "Pays",
     "seoTitle": "Télévision en direct: Chaînes gratuites du monde entier",
     "seoDescription": "Regardez des chaînes de télévision en direct gratuites du monde entier sur Riftn. Actualités, sports, divertissement et plus, diffusés dans le navigateur, aucun abonnement nécessaire.",
     "srHeading": "Riftn Live TV — Médias sociaux décentralisés, résistants à la censure et liberté d'expression",
@@ -6527,6 +6528,9 @@
     "shopAllowanceUsed": "{{allowance}} sur {{allowance}} utilisés. Staké plus de jetons Riftn pour un badge supérieur et un emplacement supplémentaire."
   },
   "stages": {
+    "lowerHand": "Baisser la main",
+    "raiseHand": "Lever la main",
+    "show": "Afficher",
     "showChat": "Afficher le chat",
     "hideChat": "Masquer le chat",
     "radioShow": {

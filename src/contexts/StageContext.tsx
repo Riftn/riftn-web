@@ -2474,8 +2474,13 @@ export function StageProvider({ children }: { children: ReactNode }) {
 
   // ─── Raise / lower hand ──────────────────────────────────────────────────
 
+  // One hand write at a time: a second tap during the round trip used to
+  // lower the hand it had just raised, so the host saw it flash and vanish.
+  const handBusyRef = useRef(false);
+
   const raiseHand = useCallback(async () => {
-    if (!currentSpace || !walletAddress || myRole !== 'listener' || hasRaisedHand) return;
+    if (!currentSpace || !walletAddress || myRole !== 'listener' || hasRaisedHand || handBusyRef.current) return;
+    handBusyRef.current = true;
     try {
       const { error } = await signed(
         supabase.from('raise_hand_requests').insert({
@@ -2497,11 +2502,14 @@ export function StageProvider({ children }: { children: ReactNode }) {
     } catch (err) {
       console.error('Error raising hand:', err);
       toast.error(_copy("copy.522ebbcf89da", { defaultValue: "Failed to raise hand" }));
+    } finally {
+      handBusyRef.current = false;
     }
   }, [currentSpace, walletAddress, user, myRole, hasRaisedHand, signed, _copy]);
 
   const lowerHand = useCallback(async () => {
-    if (!currentSpace || !walletAddress) return;
+    if (!currentSpace || !walletAddress || handBusyRef.current) return;
+    handBusyRef.current = true;
     try {
       await signed(
         supabase
@@ -2514,6 +2522,8 @@ export function StageProvider({ children }: { children: ReactNode }) {
       setHasRaisedHand(false);
     } catch (err) {
       console.error('Error lowering hand:', err);
+    } finally {
+      handBusyRef.current = false;
     }
   }, [currentSpace, walletAddress, signed]);
 
@@ -2618,6 +2628,18 @@ export function StageProvider({ children }: { children: ReactNode }) {
         .then(({ data }) => { if (data) setParticipants(data as SpaceParticipant[]); });
     };
     const loadHandRequests = () => {
+      // A pending row outlives a reload or a dropped socket; show the hand as
+      // still up so the next tap lowers it instead of looking like nothing.
+      if (myRoleRef.current === 'listener' && walletAddressRef.current) {
+        supabase
+          .from('raise_hand_requests')
+          .select('id')
+          .eq('space_id', currentSpace.id)
+          .eq('wallet_address', walletAddressRef.current)
+          .eq('status', 'pending')
+          .limit(1)
+          .then(({ data }) => { if (data && data.length > 0) setHasRaisedHand(true); });
+      }
       if (myRoleRef.current !== 'host') return;
       supabase
         .from('raise_hand_requests')

@@ -64,6 +64,7 @@ import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
 import { useFeedFilterTransition } from '@/hooks/use-feed-filter-transition';
 import { useFeedIslandPortal } from '@/lib/feed-island-portal';
 import { isHomePath } from '@/lib/home-path';
+import { ScrollerSkeleton } from './ScrollerSkeleton';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { NewPostsBead, FEED_DRAWER_HEIGHT, type FeedDrawerFilters } from '@/components/app/navigation/NewPostsBead';
 import { feedDrawerClosed, feedDrawerOpen, feedDrawerExit, feedDrawerTransition } from '@/components/app/navigation/feed-drawer-motion';
@@ -696,7 +697,7 @@ export function HomeFeed(props: HomeFeedProps) {
   const enabled = theme === 'scroller' && !kids && props.active !== false &&
     props.scrollerVisible !== false && !props.pinnedPostId && isHomePath(pathname);
   if (!enabled) return <StandardHomeFeed {...props} />;
-  return <Suspense fallback={null}><ScrollerFeed showFilters={props.showFilters} /></Suspense>;
+  return <Suspense fallback={<ScrollerSkeleton />}><ScrollerFeed showFilters={props.showFilters} /></Suspense>;
 }
 
 function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters = false, pinnedPostId, filtersPortalRef, chipsPortalRef, topicsHost }: HomeFeedProps) {

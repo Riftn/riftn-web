@@ -916,6 +916,59 @@
         html[data-sidebar-collapsed="true"] .bskel-feed { column-count: 3; column-gap: 12px; padding-top: 8px; }
       }
     </style>
+    <style>
+      /* Scroller theme: Home is one full-screen vertical feed, so its loading
+         state is a black slide, not feed cards. The same rules serve the boot
+         markup below and the React placeholder (ScrollerSkeleton.tsx). */
+      .bscroll { display: none; }
+      html[data-theme="scroller"][data-boot-home] .bscroll { display: block; }
+      html[data-theme="scroller"][data-boot-home] .bskel { display: none !important; }
+      .ssk { position: fixed; inset: 0; z-index: 60; overflow: hidden; background: #000; color: #fff; --ssk: #232326; }
+      .ssk i { display: block; background: var(--ssk); border-radius: 6px; }
+      /* The page's own header and sticky feed pills sit at z 60-110. */
+      body:has(> .ssk) :is([data-feed-nav-outer], [data-mobile-header]) { visibility: hidden; }
+      .ssk-stage { position: absolute; inset: 0 0 calc(60px + env(safe-area-inset-bottom, 0px)); }
+      .ssk-card { position: absolute; inset: 0; background: linear-gradient(#0d0d10, #050506); }
+      .ssk-author { position: absolute; left: 14px; bottom: 22px; display: grid; gap: 9px; }
+      .ssk-author i:nth-child(1) { width: 128px; height: 14px; }
+      .ssk-author i:nth-child(2) { width: 88px; height: 11px; }
+      .ssk-author i:nth-child(3) { width: min(220px, 56vw); height: 12px; margin-top: 4px; }
+      .ssk-rail { position: absolute; right: 10px; bottom: 18px; display: grid; justify-items: center; gap: 22px; }
+      .ssk-rail i { width: 40px; height: 40px; border-radius: 50%; }
+      .ssk-rail i:first-child { border-radius: 12px; width: 44px; height: 44px; }
+      .ssk-head { position: absolute; z-index: 2; top: calc(env(safe-area-inset-top, 0px) + 6px); left: 50%; transform: translateX(-50%); width: min(100%, 500px); height: 44px; padding: 0 12px; display: grid; grid-template-columns: 1fr auto auto 1fr; align-items: center; gap: clamp(8px, 3.5vw, 24px); }
+      .ssk-head i:nth-child(1) { width: 24px; height: 30px; margin-inline-start: 16px; }
+      .ssk-head i:nth-child(2), .ssk-head i:nth-child(3) { width: 64px; height: 13px; }
+      .ssk-head i:nth-child(3) { box-shadow: 0 13px 0 -10px var(--scroller-color, #c1ff39); }
+      .ssk-head i:nth-child(4) { width: 22px; height: 22px; border-radius: 50%; justify-self: end; margin-inline-end: 11px; }
+      .ssk-nav { position: absolute; inset: auto 0 0; height: calc(60px + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); border-top: 1px solid #ffffff14; display: flex; align-items: center; justify-content: space-around; }
+      .ssk-nav i { width: 22px; height: 22px; }
+      .ssk-nav i:nth-child(3) { width: 46px; height: 36px; border-radius: 12px; background: var(--scroller-color, #c1ff39); }
+      .ssk-menu { display: none; }
+      @media (prefers-reduced-motion: no-preference) {
+        .ssk i { animation: bskel-pulse 2s ease-in-out infinite; }
+        .ssk-nav i:nth-child(3) { animation: none; }
+      }
+      @media (min-width: 768px) {
+        .ssk { --menu-width: 240px; --pager-width: 72px; padding-inline: var(--menu-width) var(--pager-width); }
+        .ssk:has(.scroller-menu[data-compact]) { --menu-width: 76px; }
+        .ssk-head, .ssk-nav { display: none; }
+        .ssk-stage { position: relative; inset: auto; height: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 18px; padding: 14px 0; }
+        .ssk-card { position: relative; inset: auto; height: 100%; aspect-ratio: 9 / 16; max-width: calc(100% - 82px); border-radius: 12px; background: #111113; }
+        .ssk-author { left: 16px; bottom: 34px; }
+        .ssk-rail { position: static; gap: 30px; padding-bottom: 24px; }
+        .ssk-rail i { width: 46px; height: 46px; }
+        .ssk-menu { display: grid; align-content: start; gap: 3px; position: absolute; inset: 0 auto 0 0; width: var(--menu-width); padding: 12px 16px; }
+        .ssk-menu i { height: 20px; width: 110px; margin: 12px 8px; }
+        .ssk-menu i:first-child { width: 24px; height: 31px; margin: 6px 8px 8px; }
+        .ssk-menu i:nth-child(2) { width: auto; height: 40px; border-radius: 22px; margin: 8px 0 14px; }
+      }
+      @media (min-width: 768px) and (max-width: 1099px) {
+        .ssk { --menu-width: 76px; --pager-width: 58px; }
+        .ssk-menu i:not(:first-child) { width: 24px; height: 24px; }
+        .ssk-menu i:nth-child(2) { border-radius: 50%; }
+      }
+    </style>
     <!-- Keep the wide rail query separate from the universal boot reset. -->
     <style>
       @media (min-width: 1280px) { .bskel { --boot-right-width: 320px; } .bskel-rrail { width: 320px; } }
@@ -956,8 +1009,31 @@
         html[data-theme="immersive"] :is(.bskel-rrail, [data-home-shell-skeleton] > [data-right-rail-skeleton]) {
           display: none !important;
         }
+        /* Home on this theme is a grid of 16:9 videos (ImmersiveGridSkeleton),
+           not one wide card: same columns, chips row and Moments seat. */
+        html[data-theme="immersive"]:not([data-boot-chat]):not([data-boot-docs]):not([data-boot-post]) .bskel-main { flex: 1; min-width: 0; padding: 0 24px; }
+        html[data-theme="immersive"]:not([data-boot-post]) .bskel-tabs { display: flex; align-items: stretch; gap: 12px; height: 32px; margin: 10px 0 28px; background: none; }
+        html[data-theme="immersive"]:not([data-boot-post]) .bskel-tabs > div { flex: none; width: 62px; border-radius: 8px; background: #272727; }
+        html[data-theme="immersive"]:not([data-boot-post]) .bskel-tabs > div:first-child { width: 34px; }
+        html[data-theme="immersive"]:not([data-boot-post]) .bskel-tabs .bskel-wash { display: none; }
+        html[data-theme="immersive"] .bskel-card { display: none; }
+        html[data-theme="immersive"]:not([data-boot-shelf="off"]) .bskel-shelf { display: flex; grid-column: 1 / -1; height: 52px; gap: 8px; margin: -2px 0 -22px; }
+        html[data-theme="immersive"] .bskel-shelf > div { flex: none; width: 150px; height: 52px; border-radius: 17px; }
+        html[data-theme="immersive"] .bskel-shelf > div:first-child { width: 52px; }
+        html[data-theme="immersive"] .bskel-shelf > div:nth-child(n+5) { display: none; }
+        html[data-theme="immersive"] .bskel-feed { display: grid; grid-template-columns: repeat(var(--boot-im-cols, 3), minmax(0, 1fr)); gap: 36px 16px; padding: 0; column-count: auto; }
+        html[data-theme="immersive"] .bskel-feed-card { display: flex; flex-direction: column; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+        html[data-theme="immersive"] .bskel-feed-card :is(.bskel-caption, .bskel-actions, .bskel-menu) { display: none; }
+        html[data-theme="immersive"] .bskel-feed-card .bskel-media,
+        html[data-theme="immersive"] .bskel-feed-card:not(:has(.bskel-media))::before { content: ""; order: -1; display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; margin: 0 0 12px; border-radius: 12px; background: #272727; }
+        html[data-theme="immersive"] .bskel-feed-card .bskel-avatar { width: 36px; height: 36px; border-radius: 50%; }
+        html[data-theme="immersive"] .bskel-im { display: flex; }
       }
       html[data-feed-wide] .bskel-rrail { display: none !important; }
+      .bskel-im { display: none; }
+      @media (min-width: 1680px) { html[data-theme="immersive"] { --boot-im-cols: 4; } }
+      @media (min-width: 2200px) { html[data-theme="immersive"] { --boot-im-cols: 5; } }
+      @media (min-width: 1024px) and (max-width: 1199px) { html[data-theme="immersive"] { --boot-im-cols: 2; } }
       /* No wider step at 1536px: the real rail tops out at w-80 (320px). */
       /* The light theme needs dark blocks, not white ones. data-theme is
          already on <html> by this point — the script at the top of <head>
@@ -994,6 +1070,7 @@
     <script>
       try {
         var bootPath = location.pathname.replace(/\/+$/, '');
+        if (bootPath === '' || bootPath === '/app') document.documentElement.setAttribute('data-boot-home', '');
         if (bootPath === '/chat') document.documentElement.setAttribute('data-boot-chat', '');
         if (/^\/(?:docs|guides)(?:\/|$)/.test(bootPath)) {
           document.documentElement.setAttribute('data-boot-docs', /^\/(?:guides|docs\/blog)\/[^/]+$/.test(bootPath) ? 'article' : 'page');
@@ -1028,7 +1105,7 @@
           </div>
         </div></div>
       </div>
-    </div><div class="bskel-chat" aria-hidden="true"><div class="bskel-chat-list"><div class="bskel-chat-top"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div></div></div><div class="bprof" aria-hidden="true"><div class="bprof-card"><i class="bprof-cover"></i><div class="bprof-body"><div class="bprof-top"><i class="bprof-avatar"></i><i class="bprof-follow"></i></div><i class="bprof-name"></i><i class="bprof-handle"></i><i class="bprof-line"></i><i class="bprof-line"></i><div class="bprof-stats"><i></i><i></i></div></div></div><div class="bprof-tabs"><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div></div></div><div class="bskel" aria-hidden="true">
+    </div><div class="bskel-chat" aria-hidden="true"><div class="bskel-chat-list"><div class="bskel-chat-top"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div></div></div><div class="bprof" aria-hidden="true"><div class="bprof-card"><i class="bprof-cover"></i><div class="bprof-body"><div class="bprof-top"><i class="bprof-avatar"></i><i class="bprof-follow"></i></div><i class="bprof-name"></i><i class="bprof-handle"></i><i class="bprof-line"></i><i class="bprof-line"></i><div class="bprof-stats"><i></i><i></i></div></div></div><div class="bprof-tabs"><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div></div></div><div class="ssk bscroll" aria-hidden="true"><div class="ssk-menu"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ssk-stage"><div class="ssk-card"><div class="ssk-author"><i></i><i></i><i></i></div></div><div class="ssk-rail"><i></i><i></i><i></i><i></i><i></i></div></div><div class="ssk-head"><i></i><i></i><i></i><i></i></div><div class="ssk-nav"><i></i><i></i><i></i><i></i><i></i></div></div><div class="bskel" aria-hidden="true">
       <div class="bskel-rail">
         <div class="bskel-logo"><div class="bskel-wash" style="width:28px;height:28px"></div><div class="bskel-wash" style="width:135px;height:28px"></div></div>
         <div class="bskel-sidebar" data-desktop-sidebar-bento>
@@ -1063,6 +1140,7 @@
             <div class="bskel-caption"><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div></div>
             <div class="bskel-actions"><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div></div>
           </div>
+          <div class="bskel-feed-card bskel-im" data-feed-item><div class="bskel-header"><div class="bskel-wash bskel-avatar"></div><div class="bskel-identity"><div class="bskel-wash"></div><div class="bskel-wash"></div></div></div><div class="bskel-wash bskel-media"></div></div><div class="bskel-feed-card bskel-im" data-feed-item><div class="bskel-header"><div class="bskel-wash bskel-avatar"></div><div class="bskel-identity"><div class="bskel-wash"></div><div class="bskel-wash"></div></div></div><div class="bskel-wash bskel-media"></div></div><div class="bskel-feed-card bskel-im" data-feed-item><div class="bskel-header"><div class="bskel-wash bskel-avatar"></div><div class="bskel-identity"><div class="bskel-wash"></div><div class="bskel-wash"></div></div></div><div class="bskel-wash bskel-media"></div></div><div class="bskel-feed-card bskel-im" data-feed-item><div class="bskel-header"><div class="bskel-wash bskel-avatar"></div><div class="bskel-identity"><div class="bskel-wash"></div><div class="bskel-wash"></div></div></div><div class="bskel-wash bskel-media"></div></div><div class="bskel-feed-card bskel-im" data-feed-item><div class="bskel-header"><div class="bskel-wash bskel-avatar"></div><div class="bskel-identity"><div class="bskel-wash"></div><div class="bskel-wash"></div></div></div><div class="bskel-wash bskel-media"></div></div><div class="bskel-feed-card bskel-im" data-feed-item><div class="bskel-header"><div class="bskel-wash bskel-avatar"></div><div class="bskel-identity"><div class="bskel-wash"></div><div class="bskel-wash"></div></div></div><div class="bskel-wash bskel-media"></div></div><div class="bskel-feed-card bskel-im" data-feed-item><div class="bskel-header"><div class="bskel-wash bskel-avatar"></div><div class="bskel-identity"><div class="bskel-wash"></div><div class="bskel-wash"></div></div></div><div class="bskel-wash bskel-media"></div></div>
         </div>
       </div>
       <div class="bskel-rrail">

@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "अपन बटुआ ले {{name}} हटावव",
+    "oldestFirst": "सबसे जुन्ना पहिली",
+    "newestFirst": "सबसे नवा पहिली"
+  },
   "ownKeys": {
     "working": "काम",
     "invalid": "नामंजूर, एला बदलव",
@@ -2690,6 +2695,7 @@
     "searchResultCountPlural": "\"{{query}}\" बर {{count}} नतीजा"
   },
   "tv": {
+    "filterCountry": "देहात",
     "seoTitle": "लाइव टीवी: दुनिया भर ले मुफ्त चैनल",
     "seoDescription": "Riftn म दुनिया भर ले मुफ्त लाइव टीवी चैनल देखव । समाचार, खेल, मनोरंजन अउ अधिक, ब्राउज़र म स्ट्रीमिंग, कोनो सदस्यता के आवश्यकता नी हवय ।",
     "srHeading": "Riftn Live TV — विकेन्द्रीकृत सोशल मीडिया, सेंसरशिप प्रतिरोधक अउ अभिव्यक्ति की स्वतंत्रता",
@@ -5068,6 +5074,9 @@
     "shopAllowanceUsed": "{{allowance}} म ले {{allowance}} उपयोग हो गे हावय। अउर बैज अउर स्लॉट बर अउर Riftn टोकन स्टेक कर।"
   },
   "stages": {
+    "lowerHand": "हाथ नीचे करव",
+    "raiseHand": "हाथ ऊपर करव",
+    "show": "देखावव",
     "allStages": "सबो ऑडियो रूम",
     "title": "ऑडियो रूम",
     "tabLive": "लाइव",
