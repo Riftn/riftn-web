@@ -4899,6 +4899,7 @@
     "statePlaceholder": "NY"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Tasuma don", "buzzing": "A ka di", "warming": "A bɛ ka goya", "quiet": "A sumanen", "title": "Jamaa fanga"},
     "lowerHand": "Sɛgɛsɛgɛ ni bolokɔrɔ",
     "raiseHand": "Wuli ni bolo",
     "show": "Yira",

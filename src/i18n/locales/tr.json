@@ -6536,6 +6536,7 @@
     "shopAllowanceUsed": "{{allowance}} / {{allowance}} kullanıldı. Daha yüksek bir rozet ve başka bir yuva için daha fazla Riftn jetonu stake edin."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Alev alev", "buzzing": "Hareketli", "warming": "Isınıyor", "quiet": "Sakin", "title": "Kalabalığın enerjisi"},
     "lowerHand": "Elini indir",
     "raiseHand": "Elini kaldır",
     "show": "Göster",

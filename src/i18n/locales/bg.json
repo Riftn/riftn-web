@@ -5088,6 +5088,7 @@
     "shopAllowanceUsed": "{{allowance}} от {{allowance}} използвани. Стейкнете повече Riftn токени за по-висока значка и още едно място."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Огън", "buzzing": "Кипи", "warming": "Загрява", "quiet": "Тихо", "title": "Енергия на публиката"},
     "lowerHand": "Свали ръката",
     "raiseHand": "Вдигни ръка",
     "show": "Покажи",

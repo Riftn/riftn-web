@@ -5238,6 +5238,7 @@
     "shopAllowanceUsed": "{{allowance}} এর মধ্যে {{allowance}} ব্যবহৃত। একটি উচ্চতর ব্যাজ এবং অন্য স্লটের জন্য আরও Riftn টোকেন স্টেক করুন।"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "আগুন ঝরানো", "buzzing": "জমজমাট", "warming": "জমে উঠছে", "quiet": "শান্ত", "title": "দর্শকের উদ্দীপনা"},
     "lowerHand": "হাত নামাও",
     "raiseHand": "হাত উঠাও",
     "show": "দেখাও",

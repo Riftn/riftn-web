@@ -5072,6 +5072,7 @@
     "shopAllowanceUsed": "{{allowance}} آف {{allowance}} استعمال ہوئے۔ ودھ بیج تے اک ہور سلاٹ واسطے ودھ Riftn ٹوکن سٹیک کرن۔"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "زبردست", "buzzing": "جوش میں", "warming": "گرم ہو رہا ہے", "quiet": "خاموش", "title": "مجمع کی توانائی"},
     "lowerHand": "ہتھ تھلے کرو",
     "raiseHand": "ہتھ اُچا کرو",
     "show": "وکھاؤ",

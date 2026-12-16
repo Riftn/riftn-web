@@ -5121,6 +5121,7 @@
     "shopAllowanceUsed": "{{allowance}} trên {{allowance}} đã được sử dụng. Staking thêm token Riftn để có huy hiệu cao hơn và thêm một ô."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Bùng cháy", "buzzing": "Sôi động", "warming": "Đang nóng lên", "quiet": "Yên ắng", "title": "Năng lượng khán giả"},
     "lowerHand": "Hạ tay",
     "raiseHand": "Giơ tay",
     "show": "Hiển thị",

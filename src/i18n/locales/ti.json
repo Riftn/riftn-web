@@ -5074,6 +5074,7 @@
     "shopAllowanceUsed": "{{allowance}} ካብ {{allowance}} ተጠቒሙ። ንላዕሊ ባጅን ካልኣይ ቦታን ብምስላፍ Riftn ቶክን ብዝበለጸ ሰልፍ።"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "ሓዊ", "buzzing": "ደማቕ", "warming": "ይውዕይ ኣሎ", "quiet": "ህዱእ", "title": "ሓይሊ ህዝቢ"},
     "lowerHand": "ኢድ ኣውርድ",
     "raiseHand": "ኢድ ኣልዕል",
     "show": "ኣርኢ",

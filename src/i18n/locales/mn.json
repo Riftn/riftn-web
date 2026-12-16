@@ -5074,6 +5074,7 @@
     "shopAllowanceUsed": "{{allowance}} -аас {{allowance}} ашигласан. Илүү өндөр багц болон нэмэлт орон зай авахын тулд Riftn токенээ стейк хийнэ үү."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Галтай", "buzzing": "Буцалж байна", "warming": "Халж байна", "quiet": "Нам гүм", "title": "Олны эрч хүч"},
     "lowerHand": "Гараа доошлуул",
     "raiseHand": "Гараа өргө",
     "show": "Харуулах",

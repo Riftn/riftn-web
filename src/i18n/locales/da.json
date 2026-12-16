@@ -5086,6 +5086,7 @@
     "shopAllowanceUsed": "{{allowance}} af {{allowance}} brugt. Stak flere Riftn tokens for en højere badge og en ekstra plads."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "I brand", "buzzing": "Summer", "warming": "Varmer op", "quiet": "Stille", "title": "Publikumsenergi"},
     "lowerHand": "Sænk hånden",
     "raiseHand": "Ræk hånden op",
     "show": "Vis",

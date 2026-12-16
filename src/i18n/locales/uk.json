@@ -5453,6 +5453,7 @@
     "shopAllowanceUsed": "Використано {{allowance}} з {{allowance}}. Зробіть більше стейків Riftn токенів для вищого значка та ще одного слота."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Вогонь", "buzzing": "Вирує", "warming": "Розігрівається", "quiet": "Тихо", "title": "Енергія натовпу"},
     "lowerHand": "Опустити руку",
     "raiseHand": "Підняти руку",
     "show": "Показати",

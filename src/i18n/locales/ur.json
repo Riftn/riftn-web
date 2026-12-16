@@ -5097,6 +5097,7 @@
     "shopAllowanceUsed": "{{allowance}} میں سے {{allowance}} استعمال ہوا۔ اعلیٰ بیج اور ایک اور سلاٹ کے لیے مزید Riftn ٹوکنز اسٹیک کریں۔"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "زبردست", "buzzing": "جوش میں", "warming": "گرم ہو رہا ہے", "quiet": "خاموش", "title": "مجمع کی توانائی"},
     "lowerHand": "ہاتھ نیچے کریں",
     "raiseHand": "ہاتھ اٹھائیں",
     "show": "دکھائیں",

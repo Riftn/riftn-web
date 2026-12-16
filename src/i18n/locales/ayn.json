@@ -5084,6 +5084,7 @@
     "shopAllowanceUsed": "تم استخدام {{allowance}} من {{allowance}}. قم بتخزين المزيد من توكنات Riftn للحصول على شارة أعلى وفتحة أخرى."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "مشتعل", "buzzing": "متحمس", "warming": "يسخن", "quiet": "هادئ", "title": "طاقة الجمهور"},
     "lowerHand": "نزّل يدك",
     "raiseHand": "ارفع يدك",
     "show": "عرض",

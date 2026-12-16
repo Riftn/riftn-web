@@ -6717,6 +6717,7 @@
     "shopAllowanceUsed": "{{allowance}} van {{allowance}} gebruikt. Stake meer Riftn tokens voor een hogere badge en een extra slot."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "In vuur en vlam", "buzzing": "Bruisend", "warming": "Warmt op", "quiet": "Rustig", "title": "Publieksenergie"},
     "lowerHand": "Hand omlaag",
     "raiseHand": "Hand omhoog",
     "show": "Tonen",

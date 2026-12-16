@@ -5079,6 +5079,7 @@
     "shopAllowanceUsed": "{{allowance}} daga cikin {{allowance}} an yi amfani da su. Sanya ƙarin Riftn tokens don samun babba badge da wani wuri."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Ya yi zafi", "buzzing": "Ana hayaniya", "warming": "Yana ɗumama", "quiet": "Shiru", "title": "Kuzarin taro"},
     "lowerHand": "Rage hannu",
     "raiseHand": "Ɗaga hannu",
     "show": "Nuna",

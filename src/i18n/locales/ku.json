@@ -6651,6 +6651,7 @@
     "shopAllowanceUsed": "{{allowance}} ji {{allowance}} hatiye bikaranîn. Ji bo nîşaneke bilindtir û cihekî din, bêtir tokenên Riftn stake bike."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Agir e", "buzzing": "Bi coş", "warming": "Germ dibe", "quiet": "Bêdeng", "title": "Enerjiya girseyê"},
     "lowerHand": "Destê xwe nizm bike",
     "raiseHand": "Destê xwe bilind bike",
     "show": "Nîşan bide",

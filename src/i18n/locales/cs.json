@@ -5106,6 +5106,7 @@
     "shopAllowanceUsed": "Použito {{allowance}} z {{allowance}}. Vsaďte více tokenů Riftn pro vyšší odznak a další slot."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Hoří to", "buzzing": "Bzučí to", "warming": "Rozehřívá se", "quiet": "Klid", "title": "Energie davu"},
     "lowerHand": "Spusťte ruku",
     "raiseHand": "Zvedněte ruku",
     "show": "Zobrazit",

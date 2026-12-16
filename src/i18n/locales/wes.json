@@ -5033,6 +5033,7 @@
     "shopAllowanceUsed": "{{allowance}} of {{allowance}} use wey. Stake more Riftn token fo’ higher badge na slot tori."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "E dey burn", "buzzing": "E dey buzz", "warming": "E dey warm up", "quiet": "E quiet", "title": "Crowd energy"},
     "lowerHand": "Put hand down",
     "raiseHand": "Raise hand",
     "show": "Show",

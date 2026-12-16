@@ -5082,6 +5082,7 @@
     "shopAllowanceUsed": "Kasutatud {{allowance}} {{allowance}}-st. Panustage rohkem Riftn märke, et saada kõrgem märk ja veel üks koht."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Leekides", "buzzing": "Sumiseb", "warming": "Soojeneb", "quiet": "Vaikne", "title": "Rahva energia"},
     "lowerHand": "Langeta käsi",
     "raiseHand": "Tõsta käsi",
     "show": "Näita",

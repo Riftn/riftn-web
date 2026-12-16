@@ -5072,6 +5072,7 @@
     "shopAllowanceUsed": "{{allowance}} o {{allowance}} kua whakamahia. Whakapau atu ngā tohu Riftn mō tētahi tohu teitei ake me tētahi atu mokowā."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "E kā ana", "buzzing": "E hihiko ana", "warming": "E mahana haere ana", "quiet": "Mārie", "title": "Te kaha o te mano"},
     "lowerHand": "Whakahekea te ringa",
     "raiseHand": "Whakaarahia te ringa",
     "show": "Whakaatu",

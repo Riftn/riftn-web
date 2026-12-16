@@ -5112,6 +5112,7 @@
     "shopAllowanceUsed": "{{allowance}} من {{allowance}} مستعملة. دير ستيكينغ لتوكنز Riftn أكثر باش تاخد شارة أعلى و بلاصة أخرى."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "مشتعل", "buzzing": "متحمس", "warming": "يسخن", "quiet": "هادئ", "title": "طاقة الجمهور"},
     "lowerHand": "هبّط يدك",
     "raiseHand": "طلّع يدك",
     "show": "ورّي",

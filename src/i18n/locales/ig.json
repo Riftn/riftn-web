@@ -5081,6 +5081,7 @@
     "shopAllowanceUsed": "{{allowance}} nke {{allowance}} ejirila. Kwado tokenịị Riftn karịa maka akara ngosi dị elu na oghere ọzọ."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Ọ na-agba ọkụ", "buzzing": "Ọ na-ama jijiji", "warming": "Ọ na-ekpo ọkụ", "quiet": "Nwayọọ", "title": "Ike ìgwè mmadụ"},
     "lowerHand": "Wetuo aka",
     "raiseHand": "Welie aka",
     "show": "Gosi",
