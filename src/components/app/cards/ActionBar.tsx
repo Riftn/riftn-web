@@ -102,7 +102,7 @@ import {
 } from '@/components/ui/drawer';
 import type { PostStageValue } from '@/components/app/post-stage/post-stage-context';
 const RepostShareSheet = lazy(() => import('@/components/app/post-stage/RepostShareSheet').then(m => ({ default: m.RepostShareSheet })));
-import { viewerLiveShareUrl, viewerShareUrl } from '@/lib/share-url';
+import { viewerLiveShareUrl, viewerShareUrl, postSharePath } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
 import { POST_MENU_EVENT, type PostMenuBridgeDetail } from '@/lib/post-menu';
 
@@ -896,7 +896,7 @@ export function ActionBar({
     shareUrl
       ? shareUrl
       : articleSlug
-      ? dehubLinkFor.article(articleSlug)
+      ? window.location.origin + postSharePath(tokenId ?? postId ?? undefined, articleSlug)
       : newPostSlug != null
       ? dehubLinkFor.newPost(newPostSlug)
       : postId
@@ -1384,7 +1384,7 @@ export function ActionBar({
 
       {canSendInDm && dmShareOpen && (
         <Suspense fallback={null}>
-          <ShareToDmModal open={dmShareOpen} onOpenChange={setDmShareOpen} url={articleSlug ? dehubLinkFor.article(articleSlug) : newPostSlug != null ? dehubLinkFor.newPost(newPostSlug) : dehubLinkFor.post(tokenId!)} />
+          <ShareToDmModal open={dmShareOpen} onOpenChange={setDmShareOpen} url={articleSlug ? window.location.origin + postSharePath(tokenId ?? postId ?? undefined, articleSlug) : newPostSlug != null ? dehubLinkFor.newPost(newPostSlug) : dehubLinkFor.post(tokenId!)} />
         </Suspense>
       )}
 
