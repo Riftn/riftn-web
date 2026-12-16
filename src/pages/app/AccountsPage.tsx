@@ -10,7 +10,7 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
  * marketplace that looks like a different product for no reason is just noise.
  */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SEOHead } from '@/components/SEOHead';
@@ -57,6 +57,12 @@ export function AccountsMarketBody({ market }: { market: ReturnType<typeof useAc
 export default function AccountsPage() {
   const { t } = useTranslation();
   const market = useAccountsMarket();
+  const [linkedParams] = useSearchParams();
+  const handle = linkedParams.get('handle')?.replace(/^@/, '') || '';
+  const { setTab } = market;
+  useEffect(() => {
+    if (handle) setTab('browse');
+  }, [handle, setTab]);
 
   return (
     <div className="min-h-screen">
@@ -64,7 +70,7 @@ export default function AccountsPage() {
         title={t('accounts.seoTitle')}
         description={t('accounts.seoDescription')}
         image="https://riftn.com/og/accounts.jpg"
-        url="https://riftn.com/accounts"
+        url={handle ? `https://riftn.com/app/accounts?handle=${encodeURIComponent(handle)}` : "https://riftn.com/accounts"}
         jsonLd={JSON_LD}
       />
 

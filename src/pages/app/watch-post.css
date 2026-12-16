@@ -7,28 +7,38 @@
     visibility: hidden;
   }
 
-  [data-desktop-right-rail]:has([data-rail-discussion] > :not([hidden])) {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+  /* The post owns the entire surface, including the strip under search.
+     Keep the feed and header at their original widths. */
+  [data-app-columns]:has([data-watch-joined]) [data-desktop-right-rail] {
+    pointer-events: none;
   }
 
-  [data-rail-panels]:has(+ [data-rail-discussion] > :not([hidden])),
-  [data-rail-discussion]:not(:has(> :not([hidden]))),
+  [data-app-columns]:has([data-watch-joined]) [data-search-bento] {
+    pointer-events: auto;
+  }
+
+  [data-app-columns]:has([data-watch-joined]) [data-rail-panels],
   [data-watch-post]:has([data-discussion-open]) [data-post-head-actions] [data-head-options] {
     display: none;
   }
 
-  [data-rail-discussion] {
-    flex: 1;
-    min-height: 0;
-    margin-top: 12px;
+  [data-post-overlay]:has([data-watch-joined]) {
+    width: calc(var(--app-feed-layer-width, var(--app-main-width, 100%)) + var(--watch-extension)) !important;
+    padding-right: var(--watch-extension);
+    pointer-events: none;
   }
 
-  /* Fit the header, scrolling list and composer alongside the player. */
-  [data-rail-discussion] > [data-watch-discussion] {
-    top: var(--watch-rail-offset, 0px);
-    height: min(var(--watch-player-height, 100%), calc(100% - var(--watch-rail-offset, 0px)));
+  [data-post-overlay]:has([data-watch-joined]) [data-watch-post] {
+    pointer-events: auto;
+  }
+
+  [data-feed-item][data-watch-joined] {
+    width: calc(100% + var(--watch-extension));
+    max-width: none;
+  }
+
+  [data-feed-item][data-watch-joined] > * {
+    max-width: calc(100% - var(--watch-extension));
   }
 
   /* Reserve the navigation, creator, caption and action rows so reaching
@@ -41,9 +51,14 @@
     max-height: var(--post-media-max-h);
   }
 
-  /* Keep the player and full-width controls in place. Only the image layers
-     take the clip's natural width when the space beside them fits replies. */
-  [data-watch-body]:not([data-live-card]) {
+  /* One half for the entire live player, including its controls. */
+  [data-watch-split] > [data-media-full]:not([data-live-fullscreen]) {
+    width: calc((100% + var(--watch-extension) - 16px) / 2);
+    aspect-ratio: var(--watch-stream-ratio);
+    background-color: transparent;
+  }
+
+  [data-watch-body] {
     position: relative;
   }
 
@@ -58,14 +73,16 @@
     border-radius: inherit;
   }
 
-  [data-watch-inline] > [data-watch-anchor] {
+  [data-watch-inline] > [data-watch-anchor]:has(> :not([hidden])),
+  [data-watch-split] > [data-watch-anchor]:has(> :not([hidden])),
+  [data-watch-anchor][data-rail-discussion]:has(> :not([hidden])) {
     display: block;
     position: absolute;
     z-index: 2;
   }
 
   /* Wide feeds have deliberately disabled their right column. */
-  [data-no-right-rail] [data-watch-body]:not([data-watch-inline]) > [data-watch-anchor]:has(> :not([hidden])) {
+  [data-no-right-rail] [data-watch-body]:not([data-watch-inline], [data-watch-split]) > [data-watch-anchor]:has(> :not([hidden])) {
     display: block;
     height: min(70dvh, 38rem);
     margin-top: 1rem;
