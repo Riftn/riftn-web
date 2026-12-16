@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Ta bort {{name}} från din plånbok",
+    "oldestFirst": "Äldsta först",
+    "newestFirst": "Nyaste först"
+  },
   "ownKeys": {
     "working": "Arbetar",
     "invalid": "Avvisad, ersätt den",
@@ -2713,6 +2718,7 @@
     "searchResultCountPlural": "{{count}} resultat för \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "Land",
     "seoTitle": "Live TV: Gratis kanaler från hela världen",
     "seoDescription": "Titta på gratis live TV-kanaler från hela världen på Riftn. Nyheter, sport, underhållning och mer, strömmat i webbläsaren, ingen prenumeration behövs.",
     "srHeading": "Riftn Live TV — Decentraliserad social media, censurresistent och yttrandefrihet",
@@ -5084,6 +5090,9 @@
     "shopAllowanceUsed": "{{allowance}} av {{allowance}} använda. Staka fler Riftn-tokens för en högre badge och en plats till."
   },
   "stages": {
+    "lowerHand": "Sänk handen",
+    "raiseHand": "Räck upp handen",
+    "show": "Visa",
     "allStages": "Alla ljudrum",
     "title": "Ljudrum",
     "tabLive": "Liv",

@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "從你嘅錢包移除 {{name}}",
+    "oldestFirst": "由舊至新",
+    "newestFirst": "由新至舊"
+  },
   "ownKeys": {
     "working": "做緊嘢",
     "invalid": "被拒絕，請更換",
@@ -2714,6 +2719,7 @@
     "searchResultCountPlural": "{{count}} 結果為「 {{query}} 」"
   },
   "tv": {
+    "filterCountry": "國家",
     "seoTitle": "直播電視: 來自世界各地嘅免費頻道",
     "seoDescription": "喺 Riftn 睇世界各地嘅免費電視直播頻道。新聞、體育、娛樂等等, 喺瀏覽器入面串流，唔需要訂閱。",
     "srHeading": "Riftn Live TV — 分散化社交媒體，抗審查及言論自由",
@@ -5081,6 +5087,9 @@
     "shopAllowanceUsed": "已使用 {{allowance}} 個中的 {{allowance}} 個。質押更多 Riftn 代幣以獲得更高徽章和另一個插槽。"
   },
   "stages": {
+    "lowerHand": "舉低隻手",
+    "raiseHand": "舉高隻手",
+    "show": "顯示",
     "allStages": "所有語音房",
     "title": "語音房",
     "tabLive": "生活",

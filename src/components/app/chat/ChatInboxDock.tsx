@@ -125,7 +125,7 @@ function ChatInboxPanel() {
       </Suspense>
     );
   } else if (view.kind === 'public') {
-    body = <PublicChat onBack={toList} headerActions={controls} />;
+    body = <PublicChat onBack={toList} phoneB headerActions={controls} />;
   } else if (view.kind === 'room') {
     body = (
       <Suspense fallback={<Spinner />}>
