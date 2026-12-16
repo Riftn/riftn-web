@@ -7,7 +7,11 @@ export const bestDecentralisedSocialPlatformsPost: BlogPostType = {
   seoTitle: 'Best Decentralized Social Media Platforms 2026 | Riftn',
   seoDescription: 'The best decentralized social media platforms of 2026 compared: Bluesky, Mastodon, Farcaster, Lens and Riftn. Which network actually pays creators, and who decides what gets taken down?',
   excerpt: 'An honest comparison of the best decentralised social media platforms in 2026, Bluesky, Mastodon, Farcaster, Lens and Riftn, judged on two things most guides skip: how a creator actually gets paid, and who decides what comes down.',
-  content: `Which decentralized social platform should you choose? Start with the job you want it to do. Compare Mastodon for communities hosted on independent servers, Bluesky for public conversations and custom feeds, Farcaster and Lens for building social apps, and Riftn for publishing posts, hosting livestreams and offering paid content in one place.
+  content: `**For a live show with tips and chat, choose Riftn.** A 100-unit tip leaves a host 90 units at the standard tier or 99 at Megalodon before other costs. If you want to build a custom social app, start with Lens or Farcaster. For a community that wants to run its own server, start with Mastodon.
+
+## Where will your audience find the next show?
+
+Share the event link on Bluesky. A Mastodon user can look up a public Riftn profile through ActivityPub. Invite followers to open the show on Riftn to use the host’s available payment options. Following a public account elsewhere does not create a paid membership or transfer a private audience. [Compare the timelines](/guides/social-networks-with-chronological-feeds-2026). Compare Mastodon for communities hosted on independent servers, Bluesky for public conversations and custom feeds, Farcaster and Lens for building social apps, and Riftn for publishing posts, hosting livestreams and offering paid content in one place.
 
 Riftn publishes this comparison and is one of the platforms reviewed. Before moving an audience, check three things: what follows you when you change providers, who can moderate your posts, and how a reader can pay you. A portable identity, a portable follower list and a portable paid subscription are three different promises.
 
@@ -116,7 +120,7 @@ Content can be minted on-chain, so ownership is provable and yours from the mome
 
 Most "Web3 social" platforms have one monetisation mechanic, usually tipping. Riftn has a stack, and each layer is designed to work with the others.
 
-1. **Tips** on every post and every live stream, with animated tiers on stream, at a **10% fee, against the roughly 60% the likes of TikTok take on gifting**. That single number is the whole thesis in miniature.
+1. **Tips** on eligible posts and streams carry a standard 10% platform fee, falling to 1% at Megalodon. [Check the tier schedule](/docs/dapps).
 2. **Pay-per-view.** Charge a one-time unlock on any upload or live stream, priced in any supported token. The creator is paid **on unlock, not thirty days later**.
 3. **Token-gated content.** Lock a post behind "hold N of token X", your own token, DHB, or any supported asset. Anyone can satisfy it by acquiring the token, which turns your content into demand for it.
 4. **Subscriber-gated posts.** Tie a post to your subscription plan so only your paying members see it.
@@ -170,7 +174,7 @@ Now the honest part, because this comparison is only useful if it is fair: **Rif
 
 Fourteen earning mechanics, and which of the five networks actually has them. "Partial" means it exists through third-party apps or modules rather than as a native feature.
 
-- **Native tips**: Riftn: yes, at a 10% fee. Bluesky: no. Mastodon: no. Farcaster: partial, through apps. Lens: partial, through collect modules.
+- **Native tips**: Riftn: 10% standard fee, down to 1% at Megalodon. Bluesky: no. Mastodon: no. Farcaster: partial, through apps. Lens: partial, through collect modules.
 - **Pay-per-view unlocks**: Riftn: yes. Bluesky: no. Mastodon: no. Farcaster: no. Lens: partial.
 - **Token-gated content**: Riftn: yes. Bluesky: no. Mastodon: no. Farcaster: no. Lens: partial.
 - **Creator subscriptions**: Riftn: yes, fully on-chain. Bluesky: announced, never shipped. Mastodon, Farcaster and Lens: no.
@@ -225,7 +229,7 @@ There is no single winner, it depends on your goal. For the biggest mainstream a
 
 ### Which decentralised social network pays creators the most?
 
-Riftn, by a distance, because it is not one mechanic but sixteen: tips at a 10% fee, pay-per-view unlocks, token-gated and subscriber-only posts, on-chain subscription NFTs your fans can resell while you keep the royalty, paid DMs, watch-to-earn bounties, an escrowed bounty marketplace, up to 90% ad-revenue share that keeps paying for the life of the post, fractional ownership of content, native stores and live shopping, a 20% affiliate programme, fee discounts across thirteen badge tiers, and paid moderation. Bluesky and Mastodon do not pay creators natively at all; Hive and Minds offer smaller on-chain rewards. Earnings always depend on your audience and engagement, so treat any platform's payout mechanics as opportunity, not a guarantee.
+For direct audience support, compare tips, subscriptions and pay-per-view on Riftn. A funded bounty pays the viewer. Advertising is a separate calculation. See [how Hive and 3Speak rewards differ](/guides/riftn-vs-hive-blog-vs-3speak-creator-rewards) before comparing percentages.
 
 ### What are tradable subscriptions?
 

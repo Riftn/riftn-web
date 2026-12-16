@@ -26,7 +26,7 @@ Imagine a music producer asking listeners to choose the next track. The most imp
 | --- | --- | --- |
 | Announce a show | Publish a post for followers | Share a cast with an embedded Mini App |
 | Run the session | Go live from a camera or OBS and read chat | Pick a compatible app or build the experience with the SDK |
-| Ask for support | Enable available tipping features | Check which wallet and payment flow the chosen app supports |
+| Ask for support | For built-in tips, a host keeps 90 of 100 units at standard or 99 at Megalodon before other costs | For a custom checkout, verify app fees and wallet prompts in the Mini App |
 | Bring people back | Post the next date to followers | A saved Mini App can request notification permission |
 
 Farcaster’s [Mini Apps documentation](https://miniapps.farcaster.xyz/) describes how developers distribute and re-engage users. A feature in one Mini App tells you little about the fees or moderation policies of another. Check the product your audience will open.
@@ -115,6 +115,13 @@ A DAO selling access to a workshop and a DAO building its own membership app hav
 
 The [Lens V3 repository](https://github.com/lens-protocol/lens-v3) describes separate Group, Graph, Feed and Namespace primitives. Group membership is one part of the design. Your application still needs to enforce access to the media itself.
 
+## Set up a DAO workshop
+
+1. Choose a channel for announcements. Publish the membership rule, support contact and date of the next vote there. A private discussion and a gated recording need separate checks.
+2. For a token-gated session, specify the asset, network and minimum balance. Only use a gate that verifies those conditions. A subscription is an alternative if the group agrees to it.
+3. For a viewer bounty, agree on a spending limit and eligibility rules before funding it. Keep a separate record of who can vote. Watching a recording does not confer voting rights.
+4. Use the DAO’s agreed governance process to approve changes. Record the decision and name the person responsible for removing expired access.
+
 ## Test a workshop recording
 
 1. Write down who qualifies. A subscriber, a token holder and a person who voted last week can be three different people.
@@ -158,6 +165,14 @@ Open **Go live** and choose your video source. Set the title, check the preview 
 ## What does it cost?
 
 Riftn requests a quote for the selected network. A sponsored transaction can have a different out-of-pocket cost from an external wallet transaction. Read the displayed total, including whether it covers gas. If you change networks, check the new quote. A bounty budget is an additional commitment.
+
+| Publishing route | What you pay | What you can verify |
+| --- | --- | --- |
+| Publish without a mint | No mint fee or network gas for a mint | The post URL, without a new token |
+| Sponsored mint, where offered | The quoted total after sponsorship. Check whether any mint fee remains | The receiving address on the transaction, even if another account paid gas |
+| External wallet mint | The quoted mint fee plus any gas shown separately by the wallet | The recipient, network and token ID on the receipt |
+
+The recipient holds the token. Copyright and permission to reuse the file require separate terms.
 
 ## Verify the result
 

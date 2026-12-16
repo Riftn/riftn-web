@@ -220,6 +220,10 @@ export default function ComparePage() {
           <details className="mt-3 text-sm leading-relaxed">
             <summary className="cursor-pointer font-semibold text-white">{copy('liveChoiceTitle', 'Riftn or Bluesky for a live community?')}</summary>
             <p className="mt-2 text-zinc-400">{copy('liveChoiceBody', 'Riftn hosts the broadcast and live chat together. Bluesky’s Live Now badge sends viewers to Twitch or Streamplace. If you already stream there, use Bluesky to bring followers to the show. For a live Q&A inside the same app, start on Riftn.')}</p>
+            <div className="my-2 flex flex-wrap gap-x-4 gap-y-2">
+              <a className="underline" href="/guides/riftn-vs-hive-blog-vs-3speak-creator-rewards">{copy('rewardsGuide', 'Compare creator rewards on Riftn, Hive Blog and 3Speak')}</a>
+              <a className="underline" href="/guides/social-networks-with-chronological-feeds-2026">{copy('timelineGuide', 'Find a chronological feed')}</a>
+            </div>
             <a className="underline" href={SOURCES.bsky2026.url}>{SOURCES.bsky2026.title}</a>
           </details>
           <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label={copy('viewLabel', 'Which features to show')}>

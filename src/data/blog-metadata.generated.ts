@@ -2990,6 +2990,50 @@ export const blogPostsMetadata: BlogPost[] = [
 // arrays at runtime in blogUtils.ts — metadata-only logic, no third copy here.
 export const newPostsMetadata: BlogPost[] = [
   {
+    "id": "riftn-vs-hive-blog-vs-3speak-creator-rewards",
+    "slug": "riftn-vs-hive-blog-vs-3speak-creator-rewards",
+    "title": "Riftn vs Hive Blog vs 3Speak for creator rewards",
+    "excerpt": "Compare a 100-unit tip with a Hive post payout and a 3Speak video. See who funds each reward, what gets deducted and when to check the receipt.",
+    "seoDescription": "Compare a 100-unit tip with a Hive post payout and a 3Speak video. See who funds each reward, what gets deducted and when to check the receipt.",
+    "bannerImage": "/media/social-media-monetization-2026-banner-riftn.jpg",
+    "bannerImageAlt": "Who pays and when, with falling coins",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-16T01:26:00.000Z",
+    "readingTime": 3,
+    "tags": [
+      "Creator income",
+      "Hive",
+      "3Speak"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "social-networks-with-chronological-feeds-2026",
+    "slug": "social-networks-with-chronological-feeds-2026",
+    "title": "Social networks with chronological feeds in 2026",
+    "excerpt": "Compare Following on Riftn and Bluesky with Home on Mastodon. Test the order of posts, replies and reshares before announcing a live show.",
+    "seoDescription": "Compare Following on Riftn and Bluesky with Home on Mastodon. Test the order of posts, replies and reshares before announcing a live show.",
+    "bannerImage": "/media/fig-desoc-networks-riftn.jpg",
+    "bannerImageAlt": "The big networks, with a megaphone",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-16T01:25:00.000Z",
+    "readingTime": 3,
+    "tags": [
+      "Social networks",
+      "Feeds",
+      "Creators"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
     "id": "moving-from-youtube-or-instagram-without-losing-your-audience",
     "slug": "moving-from-youtube-or-instagram-without-losing-your-audience",
     "title": "Moving from YouTube or Instagram without losing your audience",
@@ -5669,22 +5713,22 @@ export const newPostsMetadata: BlogPost[] = [
 
 // getLatestPost() result — docs home hero.
 export const latestPostMetadata: BlogPost | undefined = {
-  "id": "moving-from-youtube-or-instagram-without-losing-your-audience",
-  "slug": "moving-from-youtube-or-instagram-without-losing-your-audience",
-  "title": "Moving from YouTube or Instagram without losing your audience",
-  "excerpt": "Plan a two-show move to Riftn with Converter, multistreaming and permission-based reminders. See which files, contacts and memberships travel with you.",
-  "seoDescription": "Plan a two-show move to Riftn with Converter, multistreaming and permission-based reminders. See which files, contacts and memberships travel with you.",
-  "bannerImage": "/media/creator-guides/moving-from-youtube-or-instagram-without-losing-your-audience-cover.jpg",
-  "bannerImageAlt": "Moving from YouTube or Instagram without losing your audience",
+  "id": "riftn-vs-hive-blog-vs-3speak-creator-rewards",
+  "slug": "riftn-vs-hive-blog-vs-3speak-creator-rewards",
+  "title": "Riftn vs Hive Blog vs 3Speak for creator rewards",
+  "excerpt": "Compare a 100-unit tip with a Hive post payout and a 3Speak video. See who funds each reward, what gets deducted and when to check the receipt.",
+  "seoDescription": "Compare a 100-unit tip with a Hive post payout and a 3Speak video. See who funds each reward, what gets deducted and when to check the receipt.",
+  "bannerImage": "/media/social-media-monetization-2026-banner-riftn.jpg",
+  "bannerImageAlt": "Who pays and when, with falling coins",
   "author": {
     "name": "Mal Jan"
   },
-  "publishedAt": "2026-12-13T05:33:05.000Z",
-  "updatedAt": "2026-12-13T07:09:10.000Z",
-  "readingTime": 2,
+  "publishedAt": "2026-12-16T01:26:00.000Z",
+  "readingTime": 3,
   "tags": [
-    "Creators",
-    "Communities"
+    "Creator income",
+    "Hive",
+    "3Speak"
   ],
   "status": "published",
   "featured": false,

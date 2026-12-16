@@ -9,7 +9,23 @@
     <copyright>Copyright 2026 Riftn</copyright>
     <managingEditor>dev@riftn.com (Riftn Team)</managingEditor>
     <webMaster>dev@riftn.com (Riftn Team)</webMaster>
-    <lastBuildDate>Sun, 13 Dec 2026 05:33:05 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 01:26:00 GMT</lastBuildDate>
+    <item>
+      <title>Riftn vs Hive Blog vs 3Speak for creator rewards</title>
+      <description>Compare a 100-unit tip with a Hive post payout and a 3Speak video. See who funds each reward, what gets deducted and when to check the receipt.</description>
+      <link>https://riftn.com/guides/riftn-vs-hive-blog-vs-3speak-creator-rewards</link>
+      <guid>https://riftn.com/guides/riftn-vs-hive-blog-vs-3speak-creator-rewards</guid>
+      <pubDate>Wed, 16 Dec 2026 01:26:00 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
+    <item>
+      <title>Social networks with chronological feeds in 2026</title>
+      <description>Compare Following on Riftn and Bluesky with Home on Mastodon. Test the order of posts, replies and reshares before announcing a live show.</description>
+      <link>https://riftn.com/guides/social-networks-with-chronological-feeds-2026</link>
+      <guid>https://riftn.com/guides/social-networks-with-chronological-feeds-2026</guid>
+      <pubDate>Wed, 16 Dec 2026 01:25:00 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
     <item>
       <title>Moving from YouTube or Instagram without losing your audience</title>
       <description>Plan a two-show move to Riftn with Converter, multistreaming and permission-based reminders. See which files, contacts and memberships travel with you.</description>
@@ -152,22 +168,6 @@
       <link>https://riftn.com/guides/farcaster-vs-nostr-for-creator-payments-and-audience-portability</link>
       <guid>https://riftn.com/guides/farcaster-vs-nostr-for-creator-payments-and-audience-portability</guid>
       <pubDate>Sun, 13 Dec 2026 05:32:48 GMT</pubDate>
-      <dc:creator>Mal Jan</dc:creator>
-    </item>
-    <item>
-      <title>What independent reviews tell us about Riftn creator earnings</title>
-      <description>Review the public evidence for Riftn earnings and moderation, including App Store review limits, fee disclosures and questions for working creators.</description>
-      <link>https://riftn.com/guides/what-independent-reviews-tell-us-about-riftn-creator-earnings</link>
-      <guid>https://riftn.com/guides/what-independent-reviews-tell-us-about-riftn-creator-earnings</guid>
-      <pubDate>Sun, 13 Dec 2026 05:32:47 GMT</pubDate>
-      <dc:creator>Mal Jan</dc:creator>
-    </item>
-    <item>
-      <title>Lens vs Bluesky for monetization and moderation risk</title>
-      <description>Choose between Lens and Bluesky for a paid premiere by comparing discovery, on-chain interactions, content moderation and recovery after an outage.</description>
-      <link>https://riftn.com/guides/lens-vs-bluesky-for-monetization-and-moderation-risk</link>
-      <guid>https://riftn.com/guides/lens-vs-bluesky-for-monetization-and-moderation-risk</guid>
-      <pubDate>Sun, 13 Dec 2026 05:32:46 GMT</pubDate>
       <dc:creator>Mal Jan</dc:creator>
     </item>
   </channel>
