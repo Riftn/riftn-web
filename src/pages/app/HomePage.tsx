@@ -94,6 +94,8 @@ function warmFeedOnIntent(tab: string, ready: boolean) {
 // Memoized wrappers — prevent feed re-renders during drag tab switches.
 // React.memo skips re-render when props are unchanged, so heavy feeds
 // (infinite scroll lists, media cards, etc.) stay frozen during drag.
+// Feeds with a category filter get Immersive's category carousel after the feed buttons.
+const TOPIC_TABS = new Set(['home', 'videos', 'shorts']);
 const MemoHomeFeed    = memo(HomeFeed);
 // Search results (and their music shelves) only show once someone types, so
 // they load then rather than at startup.
@@ -1268,7 +1270,7 @@ export default function HomePage() {
 
                 );
               })}
-              {immersive && activeTab === 'home' && <div ref={setTopicsHost} className="im-topics" />}
+              {immersive && TOPIC_TABS.has(activeTab) && <div ref={setTopicsHost} className="im-topics" />}
             </div>
             {searchOpen && isFeedSearchTab(activeTab) && searchLens && (
               <FeedSearchLens
@@ -1341,7 +1343,7 @@ export default function HomePage() {
         {shouldMountFeed('home') && (
           <div style={{ display: deferredTab === 'home' && !searchQuery ? 'block' : 'none' }}>
             <CachedPageActiveContext.Provider value={pageActive && deferredTab === 'home'}>
-            {welcomeFocused && (!pageActive || location.pathname === '/') && !pinnedPostId && activeTab === 'home' ? <FeedBodySkeleton /> : <MemoHomeFeed topicsHost={topicsHost} scrollerVisible={pageActive && activeTab === 'home' && !searchOpen} active={deferredTab === 'home'} shuffleKey={refreshKey} isRefreshing={isRefreshing} showFilters={showHomeFilters && deferredTab === 'home'} pinnedPostId={pinnedPostId} filtersPortalRef={isCollapsed && globalFeedNav?.filtersPortalElement ? globalFeedNav.filtersPortalElement : homeFiltersRef} chipsPortalRef={isCollapsed && globalFeedNav?.chipsPortalElement ? globalFeedNav.chipsPortalElement : homeChipsRef} />}
+            {welcomeFocused && (!pageActive || location.pathname === '/') && !pinnedPostId && activeTab === 'home' ? <FeedBodySkeleton /> : <MemoHomeFeed topicsHost={activeTab === 'home' ? topicsHost : null} scrollerVisible={pageActive && activeTab === 'home' && !searchOpen} active={deferredTab === 'home'} shuffleKey={refreshKey} isRefreshing={isRefreshing} showFilters={showHomeFilters && deferredTab === 'home'} pinnedPostId={pinnedPostId} filtersPortalRef={isCollapsed && globalFeedNav?.filtersPortalElement ? globalFeedNav.filtersPortalElement : homeFiltersRef} chipsPortalRef={isCollapsed && globalFeedNav?.chipsPortalElement ? globalFeedNav.chipsPortalElement : homeChipsRef} />}
             </CachedPageActiveContext.Provider>
           </div>
         )}
@@ -1362,7 +1364,7 @@ export default function HomePage() {
           <div className={isCollapsed ? 'pt-2' : undefined} style={{ display: deferredTab === 'videos' ? 'block' : 'none' }}>
             <CachedPageActiveContext.Provider value={pageActive && deferredTab === 'videos'}>
             <Suspense fallback={<FeedBodySkeleton />}>
-              <MemoVideosFeed showFilters={showVideosFilters} refreshKey={refreshKey} searchQuery={deferredTab === 'videos' ? searchQuery : ''} />
+              <MemoVideosFeed topicsHost={activeTab === 'videos' ? topicsHost : null} showFilters={showVideosFilters} refreshKey={refreshKey} searchQuery={deferredTab === 'videos' ? searchQuery : ''} />
             </Suspense>
             </CachedPageActiveContext.Provider>
           </div>
@@ -1397,7 +1399,7 @@ export default function HomePage() {
           <div className={isCollapsed && !(islandTopBar && isMobile) ? 'pt-2' : undefined} style={{ display: deferredTab === 'shorts' ? 'block' : 'none' }}>
             <CachedPageActiveContext.Provider value={pageActive && deferredTab === 'shorts'}>
             <Suspense fallback={<FeedBodySkeleton />}>
-              <MemoShortsFeed showFilters={showShortsFilters} isRefreshing={isRefreshing} refreshKey={refreshKey} startShortId={startShortId} onStartShortConsumed={consumeStartShort} searchQuery={deferredTab === 'shorts' ? searchQuery : ''} />
+              <MemoShortsFeed topicsHost={activeTab === 'shorts' ? topicsHost : null} showFilters={showShortsFilters} isRefreshing={isRefreshing} refreshKey={refreshKey} startShortId={startShortId} onStartShortConsumed={consumeStartShort} searchQuery={deferredTab === 'shorts' ? searchQuery : ''} />
             </Suspense>
             </CachedPageActiveContext.Provider>
           </div>

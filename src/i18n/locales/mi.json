@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Tangohia a {{name}} i tō putea pūtea",
+    "oldestFirst": "Ko ngā mea tawhito rawa i te tuatahi",
+    "newestFirst": "Ko ngā mea hou rawa i te tuatahi"
+  },
   "ownKeys": {
     "working": "Mahi",
     "invalid": "Kua whakakāhoretia, whakakapia",
@@ -2693,6 +2698,7 @@
     "searchResultCountPlural": "{{count}} hua mō \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "Whenua",
     "seoTitle": "Te pouaka whakaata ora: Nga hongere koreutu mai i te ao katoa",
     "seoDescription": "Tirohia nga hongere pouaka whakaata ora koreutu mai i te ao katoa i Riftn. News, hākinakina, whakangahau me te maha atu, rere i roto i te pūtirotiro, kahore he ohaurunga e hiahiatia ana.",
     "srHeading": "Riftn Live TV — Whakakorehia nga Pāpāho Hapori, Censorship Resistant & Freedom of Speech",
@@ -5061,6 +5067,9 @@
     "shopAllowanceUsed": "{{allowance}} o {{allowance}} kua whakamahia. Whakapau atu ngā tohu Riftn mō tētahi tohu teitei ake me tētahi atu mokowā."
   },
   "stages": {
+    "lowerHand": "Whakahekea te ringa",
+    "raiseHand": "Whakaarahia te ringa",
+    "show": "Whakaatu",
     "allStages": "Ngā rūma ororongo katoa",
     "title": "Ngā rūma ororongo",
     "tabLive": "Ora",

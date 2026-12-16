@@ -1062,10 +1062,15 @@ export function AudioSpacesModalBody() {
                 <Button
                   onClick={hasRaisedHand ? lowerHand : raiseHand}
                   size="lg"
+                  aria-pressed={hasRaisedHand}
+                  aria-label={hasRaisedHand ? t('stages.lowerHand') : t('stages.raiseHand')}
+                  title={hasRaisedHand ? t('stages.lowerHand') : t('stages.raiseHand')}
+                  data-hand-raised={hasRaisedHand || undefined}
                   className={cn(
                     "rounded-xl w-12 h-12",
+                    // Solid key while the hand is up, so it reads as on at a glance.
                     hasRaisedHand
-                      ? "bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-400"
+                      ? "bg-none bg-white hover:bg-white text-[#111114] border border-white shadow-none"
                       : "bg-white/10 hover:bg-white/20 text-white",
                   )}
                 >

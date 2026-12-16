@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Yọ {{name}} kúrò nínú àpò owó rẹ",
+    "oldestFirst": "Èyí tó ti pẹ́ jù lọ kọ́kọ́",
+    "newestFirst": "Èyí tó ṣẹ̀ṣẹ̀ dé jù lọ kọ́kọ́"
+  },
   "ownKeys": {
     "working": "Ṣiṣẹ",
     "invalid": "A kọ̀ ọ́, rọ́pò rẹ̀",
@@ -2695,6 +2700,7 @@
     "searchResultCountPlural": "{{count}} èsì fún \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "Orílẹ̀-èdè",
     "seoTitle": "TV Live: Awọn ikanni ọfẹ lati kakiri agbaye",
     "seoDescription": "Wo àwọn ẹ̀rọ amóhùnmáwòrán alágbèéká lọ́fẹ̀ẹ́ láti gbogbo àgbáyé lórí Riftn. Ìròyìn, eré ìdárayá, eré ìnàjú àti púpọ̀ sí i, tí a gbé jáde nínú aṣàwákiri, kò sí ìforúkọsílẹ̀ tí a nílò.",
     "srHeading": "Riftn Live TV — Àjọṣepọ̀ Àwọn Ènìyàn Tó Ṣe Àgbékalẹ̀ Ọ̀rọ̀, Tó Lè Kọ̀ Àṣẹ́wọ̀n, Àti Ẹ̀tọ́ Ọ̀rọ̀ Ọ̀fẹ́",
@@ -5063,6 +5069,9 @@
     "shopAllowanceUsed": "{{allowance}} ninu {{allowance}} ni a lo. Fi awọn àmi-ìṣẹ́ Riftn diẹ sii fun aṣẹ-aṣẹ ti o ga julọ ati iho miiran."
   },
   "stages": {
+    "lowerHand": "Ọwọ́ ìsàlẹ̀",
+    "raiseHand": "Gbé ọwọ́ sókè",
+    "show": "Fi hàn",
     "allStages": "Gbogbo àwọn yàrá ohùn",
     "title": "Àwọn yàrá ohùn",
     "tabLive": "Gbe",

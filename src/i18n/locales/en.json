@@ -126,7 +126,7 @@
     "share": "Share",
     "shareText": "Podcasters: bring your show to Riftn. Post episodes, go live and get paid by your listeners."
   },
-  "collected": {"tab": "Collected", "walletTitle": "NFTs", "all": "All", "chains": "Chains", "showOnProfile": "Show on my profile", "showOnProfileOn": "Anyone can see your NFTs in the Collected tab.", "showOnProfileOff": "Only you can see your Collected tab.", "private": "Collected is private", "privateBody": "This person keeps the NFTs they hold to themselves.", "error": "Could not read NFTs right now", "emptyOwn": "No NFTs in your wallet yet", "empty": "No NFTs yet", "emptyBody": "NFTs on BNB, Base, Ethereum, Polygon and Robinhood show up here.", "someFailed": "Could not read {{chains}} right now.", "more": "Show more", "settingsTitle": "Show my NFTs on my profile", "settingsDesc": "Your Collected tab lists the NFTs your wallet holds on every chain."},
+  "collected": {"tab": "Collected", "walletTitle": "NFTs", "all": "All", "chains": "Chains", "showOnProfile": "Show on my profile", "showOnProfileOn": "Anyone can see your NFTs in the Collected tab.", "showOnProfileOff": "Only you can see your Collected tab.", "private": "Collected is private", "privateBody": "This person keeps the NFTs they hold to themselves.", "error": "Could not read NFTs right now", "emptyOwn": "No NFTs in your wallet yet", "empty": "No NFTs yet", "emptyBody": "NFTs on BNB, Base, Ethereum, Polygon and Robinhood show up here.", "someFailed": "Could not read {{chains}} right now.", "more": "Show more", "settingsTitle": "Show my NFTs on my profile", "settingsDesc": "Your Collected tab lists the NFTs your wallet holds on every chain.", "newestFirst": "Newest first", "oldestFirst": "Oldest first", "removeShown": "Take {{name}} off your wallet"},
   "tvAppPage": {
     "title": "TV app",
     "metaTitle": "Riftn TV app for Android TV, Google TV and Fire TV | Riftn",
@@ -3944,6 +3944,7 @@
     "searchResultCountPlural": "{{count}} results for \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "Country",
     "seoTitle": "Live TV: Free Channels From Around the World",
     "seoDescription": "Watch free live TV channels from around the world on Riftn. News, sports, entertainment and more, streamed in the browser, no subscription needed.",
     "srHeading": "Riftn Live TV — Decentralised Social Media, Censorship Resistant & Freedom of Speech",
@@ -6522,6 +6523,9 @@
     "shopAllowanceUsed": "{{allowance}} of {{allowance}} used. Stake more Riftn tokens for a higher badge and another slot."
   },
   "stages": {
+    "lowerHand": "Lower hand",
+    "raiseHand": "Raise hand",
+    "show": "Show",
     "showChat": "Show chat",
     "hideChat": "Hide chat",
     "radioShow": {
