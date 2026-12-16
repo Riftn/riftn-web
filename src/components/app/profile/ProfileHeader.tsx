@@ -508,7 +508,8 @@ export function ProfileHeader({
                     <EllipsisVertical className="w-4 h-4" />
                   </Button>
                 </DrawerTrigger>
-                <DrawerContent column glass hideHandle={false} className="px-4 pt-1 pb-8">
+                {/* pt-7 keeps the first row 8px under the corner close button. */}
+                <DrawerContent column glass hideHandle={false} className="px-4 pt-7 pb-8">
                   <DrawerHeader className="sr-only">
                     <DrawerTitle>{t('profile.options')}</DrawerTitle>
                   </DrawerHeader>

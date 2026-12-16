@@ -21,12 +21,33 @@ export function DubVolumeControl({ open, onOpenChange, muted, onToggleMute, onUn
   const mix = useDubMix();
   const touch = useRef({ x: 0, y: 0, held: false, moved: false, until: 0 });
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hoverClose = useRef<ReturnType<typeof setTimeout> | null>(null);
   const clearHold = () => { if (timer.current !== null) clearTimeout(timer.current); timer.current = null; };
-  useEffect(() => clearHold, []);
+  const cancelHoverClose = () => { if (hoverClose.current !== null) clearTimeout(hoverClose.current); hoverClose.current = null; };
+  useEffect(() => () => { clearHold(); cancelHoverClose(); }, []);
+  // A mouse reaches the mix by hovering, like the plain speaker; a click
+  // always mutes or unmutes at once.
+  const hoverOpen = (event: React.PointerEvent) => {
+    if (event.pointerType !== 'mouse') return;
+    cancelHoverClose();
+    onOpenChange(true);
+  };
+  const hoverLeave = (event: React.PointerEvent) => {
+    if (event.pointerType !== 'mouse') return;
+    cancelHoverClose();
+    hoverClose.current = setTimeout(() => { hoverClose.current = null; onOpenChange(false); }, 350);
+  };
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
         <button type="button" className="h-8 w-8 text-white flex items-center justify-center"
+          onPointerEnter={hoverOpen}
+          onPointerLeave={hoverLeave}
+          onKeyDown={(event) => {
+            if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+            event.preventDefault();
+            onOpenChange(true);
+          }}
           onTouchStart={(event) => {
             event.stopPropagation();
             clearHold();
@@ -48,16 +69,21 @@ export function DubVolumeControl({ open, onOpenChange, muted, onToggleMute, onUn
           onContextMenu={(event) => { if (Date.now() < touch.current.until) event.preventDefault(); }}
           onClick={(event) => {
             event.stopPropagation();
+            // Keeps the popover trigger from toggling the mix on a click.
+            event.preventDefault();
             if (Date.now() < touch.current.until) {
-              event.preventDefault();
               if (!touch.current.held && !touch.current.moved) onToggleMute(event);
+              return;
             }
+            onToggleMute(event);
           }} aria-label={t('videoPlayer.volume')}>
           <MediaControlIcon icon={muted ? VolumeX : Volume2} plain={plain} />
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" side="bottom" sideOffset={6}
         className="w-60 rounded-xl border-white/15 bg-black/90 p-4 text-white backdrop-blur-xl"
+        onOpenAutoFocus={(event) => event.preventDefault()}
+        onPointerEnter={hoverOpen} onPointerLeave={hoverLeave}
         onClick={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()}>
         <div className="space-y-4">
           {(['voice', 'original'] as const).map((track) => {
