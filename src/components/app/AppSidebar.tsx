@@ -66,7 +66,7 @@ import { canManageAgents } from '@/lib/agent-access';
 // The phone menu's tiles and tab row: only drawn once the menu opens, so they
 // load then (and on idle before that), off the first paint.
 const loadMenuLayout = () => import('./navigation/MobileMenuLayout');
-const MobileMenuLayout = lazy(() => loadMenuLayout().then((m) => ({ default: m.MobileMenuLayout })));
+const MobileMenuLayout = lazy(() => loadMenuLayout().then((m) => ({ default: React.memo(m.MobileMenuLayout) })));
 const MenuTabs = lazy(() => loadMenuLayout().then((m) => ({ default: m.MenuTabs })));
 const SearchRequestPrompt = lazy(() => import('./navigation/SearchRequestPrompt').then((m) => ({ default: m.SearchRequestPrompt })));
 
