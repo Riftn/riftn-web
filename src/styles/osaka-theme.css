@@ -893,7 +893,7 @@ html[data-theme='osaka'] [data-primary-cta]:disabled {
    outranks this and still gets the bloom. */
 html[data-theme='osaka'] #app-root
   :is(button, a, [role='button']):is([class~='bg-white'], [class*=' bg-white/9'], [class^='bg-white/9']):not(
-    :where([data-keep-white], [data-keep-dark], [data-primary-cta], [data-switch-track], [data-glass-indicator])
+    :where([data-keep-white], [data-keep-dark], [data-primary-cta], [data-switch-track], [data-glass-indicator], [data-filter-chip])
   ) {
   background-color: rgb(var(--osaka-neon)) !important;
   background-image: none !important;
@@ -902,7 +902,7 @@ html[data-theme='osaka'] #app-root
 }
 html[data-theme='osaka'] #app-root
   :is(button, a, [role='button']):is([class~='bg-white'], [class*=' bg-white/9'], [class^='bg-white/9']):not(
-    :where([data-keep-white], [data-keep-dark], [data-primary-cta], [data-switch-track], [data-glass-indicator])
+    :where([data-keep-white], [data-keep-dark], [data-primary-cta], [data-switch-track], [data-glass-indicator], [data-filter-chip])
   ) * {
   color: rgb(var(--osaka-void)) !important;
 }

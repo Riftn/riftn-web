@@ -448,6 +448,9 @@ html[data-theme='jungle'] [data-primary-cta] {
   text-shadow: none !important;
 }
 
+html[data-theme='jungle'] [data-primary-cta] :is([class*='text-white'], [class*='text-zinc-'], [class*='text-neutral-']) {
+  color: inherit !important;
+}
 html[data-theme='jungle'] [data-primary-cta]:hover {
   box-shadow:
     inset 0 1px 0 rgb(var(--jungle-glint) / 0.7),
@@ -908,9 +911,11 @@ html[data-theme='jungle'] #app-root
    zinc-500 is 3.9:1, which does not.
    ========================================================================== */
 
+/* Labels inside the gold primary plaque keep its loam ink: bone on gold was
+   2.2:1 on the desktop "Log in / Sign up" button. */
 html[data-theme='jungle'] #app-root
   :is([class*='text-zinc-1'], [class*='text-zinc-2'], [class*='text-white'], [class*='text-neutral-1']):not(
-    [data-keep-dark]
+    [data-keep-dark], [data-primary-cta] *
   ) {
   color: rgb(var(--jungle-bone)) !important;
 }
@@ -924,7 +929,7 @@ html[data-theme='jungle'] #app-root
     [class*='text-neutral-4'],
     [class*='text-neutral-5'],
     [class*='text-gray-4']
-  ):not([data-keep-dark]) {
+  ):not([data-keep-dark], [data-primary-cta] *) {
   color: rgb(var(--jungle-sand)) !important;
 }
 
