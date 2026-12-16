@@ -64,6 +64,16 @@ export async function streamChat({ body, onDelta, onMeta, onTool, onDone, onErro
       return;
     }
 
+    if (resp.headers.get('content-type')?.includes('application/json')) {
+      const reply = await resp.json();
+      const text = reply?.response ?? reply?.choices?.[0]?.message?.content;
+      if (typeof text !== 'string' || !text.trim()) throw new Error('No response body');
+      onDelta(text);
+      onDone();
+      return;
+    }
+
+    let receivedText = false;
     const reader = resp.body.getReader();
     const decoder = new TextDecoder();
     let buffer = '';
@@ -81,9 +91,9 @@ export async function streamChat({ body, onDelta, onMeta, onTool, onDone, onErro
 
         if (line.endsWith('\r')) line = line.slice(0, -1);
         if (line.startsWith(':') || line.trim() === '') continue;
-        if (!line.startsWith('data: ')) continue;
+        if (!line.startsWith('data:')) continue;
 
-        const jsonStr = line.slice(6).trim();
+        const jsonStr = line.slice(5).trim();
         if (jsonStr === '[DONE]') {
           streamDone = true;
           break;
@@ -105,7 +115,7 @@ export async function streamChat({ body, onDelta, onMeta, onTool, onDone, onErro
           }
 
           const content = parsed.choices?.[0]?.delta?.content as string | undefined;
-          if (content) onDelta(content);
+          if (content) { receivedText ||= !!content.trim(); onDelta(content); }
         } catch {
           // Incomplete JSON — put it back
           buffer = line + '\n' + buffer;
@@ -120,19 +130,20 @@ export async function streamChat({ body, onDelta, onMeta, onTool, onDone, onErro
         if (!raw) continue;
         if (raw.endsWith('\r')) raw = raw.slice(0, -1);
         if (raw.startsWith(':') || raw.trim() === '') continue;
-        if (!raw.startsWith('data: ')) continue;
-        const jsonStr = raw.slice(6).trim();
+        if (!raw.startsWith('data:')) continue;
+        const jsonStr = raw.slice(5).trim();
         if (jsonStr === '[DONE]') continue;
         try {
           const parsed = JSON.parse(jsonStr);
           if (parsed.__meta) { onMeta?.(parsed.__meta); continue; }
           if (parsed.__tool) { onTool?.(parsed.__tool); continue; }
           const content = parsed.choices?.[0]?.delta?.content as string | undefined;
-          if (content) onDelta(content);
+          if (content) { receivedText ||= !!content.trim(); onDelta(content); }
         } catch { /* ignore partial leftovers */ }
       }
     }
 
+    if (!receivedText) throw new Error('No response body');
     onDone();
   } catch (err: any) {
     if (err.name === 'AbortError') return;

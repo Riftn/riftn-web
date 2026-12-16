@@ -12,6 +12,10 @@ export function matchSkill(message: string, skills: UserSkill[]): UserSkill | nu
     for (const phrase of skill.trigger_phrases ?? []) {
       const p = phrase.trim().toLowerCase();
       if (p.length < 3) continue;
+      // A brand name alone occurs in ordinary questions, memory and action requests.
+      // Explicit slash commands are resolved before automatic matching.
+      if (skill.kind === 'image' && /^(riftn|dehub|dhb)$/.test(p) &&
+          !/\b(?:draw|illustrate|render|paint|visuali[sz]e)\b|\b(?:create|make|generate|design|edit)\b[^.!?]*\b(?:image|poster|graphic|banner|artwork|logo|picture|photo|illustration|thumbnail|avatar)\b/i.test(message)) continue;
       if (lower.includes(p)) {
         if (!best || p.length > best.phraseLen) {
           best = { skill, phraseLen: p.length };
