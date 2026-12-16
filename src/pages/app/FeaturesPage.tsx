@@ -26,7 +26,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTabIndicator } from '@/hooks/use-tab-indicator';
 import { GlassIndicator } from '@/components/app/feeds/GlassIndicator';
 import { useScrollFadeMask } from '@/components/app/feeds/useScrollFadeMask';
-import { Loader2, CheckCircle2, MoreVertical, ImagePlus, Code2 } from "lucide-react";
+import { Loader2, CheckCircle2, MoreVertical, ImagePlus, Code2, Languages } from "lucide-react";
 import Sparkles from "@/components/ui/cut-icons/assistant";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Pencil from "@/components/ui/cut-icons/edit";
@@ -44,6 +44,8 @@ import { Switch } from '@/components/ui/switch';
 import { ImageMarkupDialog } from '@/components/app/features/ImageMarkupDialog';
 import { RequestVideoEditor } from '@/components/app/features/RequestVideoEditor';
 import { usePromptExpansion } from '@/hooks/use-prompt-expansion';
+import { useComposeTranslate } from '@/hooks/use-compose-translate';
+import { SUPPORTED_LANGUAGES } from '@/i18n';
 import { HoldToTalkButton } from '@/components/app/features/HoldToTalkButton';
 import { RequestStatusRow } from '@/components/app/features/RequestStatusRow';
 
@@ -830,6 +832,18 @@ function PromptComposer({ initialCategory, focusRequest, onPosted }: { initialCa
   previewsRef.current = attachments;
   const submitMutation = useSubmitFeatureRequest();
   const expansion = usePromptExpansion(description, setDescription, () => setError(t('conversation.coach.rewriteFailed')));
+  // Same Translate as the app's composer and the reply box: English unless
+  // the person picked another language for the board.
+  const [translateTo, setTranslateTo] = useState<string>(() => {
+    try { return localStorage.getItem('riftn.requests.translateTo') || 'en'; } catch { return 'en'; }
+  });
+  const translator = useComposeTranslate(description, translated => {
+    if (translated.length > FEATURE_PROMPT_MAX_LENGTH) {
+      setError(t('articles.bodyTooLong', { count: translated.length - FEATURE_PROMPT_MAX_LENGTH }));
+      return;
+    }
+    setDescription(translated);
+  });
   const draft = useFormDraft('feature-request', { title, description, deviceDetails }, (saved) => {
     if (saved.title !== undefined) setTitle(saved.title);
     if (saved.description !== undefined) setDescription(saved.description);
@@ -941,6 +955,32 @@ function PromptComposer({ initialCategory, focusRequest, onPosted }: { initialCa
             {expansion.busy ? <Loader2 className="w-4 h-4 animate-spin" /> : !expansion.canUndo && <Sparkles className="w-4 h-4" />}
             {expansion.canUndo ? t('common.undo', 'Undo') : t('calls.expand', 'Expand')}
           </Button>
+        )}
+        {description.trim() && (
+          <span data-prompt-translate className="inline-flex items-center gap-1">
+            <Button type="button" variant="ghost" size="sm" className="px-1" disabled={submitMutation.isPending || expansion.busy || translator.busy}
+              onClick={() => {
+                if (!isAuthenticated) { openLoginModal(); return; }
+                setError('');
+                void translator.translate(translateTo);
+              }}>
+              {translator.busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Languages className="w-4 h-4" />}
+              {t('comments.translate')}
+            </Button>
+            <select
+              aria-label={t('copy.a4fe65264ef7', 'Language')}
+              className="max-w-32 rounded-md bg-zinc-900 px-1 py-1 text-base sm:text-xs text-zinc-400 outline-none [@media(hover:hover)]:hover:text-white"
+              value={translateTo}
+              disabled={submitMutation.isPending || translator.busy}
+              onChange={event => {
+                const code = event.target.value;
+                setTranslateTo(code);
+                try { localStorage.setItem('riftn.requests.translateTo', code); } catch { /* still used for this draft */ }
+              }}
+            >
+              {SUPPORTED_LANGUAGES.map(language => <option key={language.code} value={language.code}>{language.nativeName}</option>)}
+            </select>
+          </span>
         )}
         {attachments.length > 0 && <div className="flex gap-2 overflow-x-auto py-2">
           {attachments.map((attachment, index) => <div key={attachment.preview} className="relative shrink-0 w-28">
