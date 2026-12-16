@@ -90,10 +90,11 @@ const PILL =
 const TEXT_SHADOW = '[text-shadow:0_1px_2px_rgb(0_0_0/0.8),0_0_8px_rgb(0_0_0/0.4)]';
 
 /**
- * The live's likes, beside the coins. Reactions on screen are pulled into it
- * (see fountainPose), and the mark gives a small beat each time it goes up.
+ * The live's likes, beside the coins (and top-right of the desktop player).
+ * Reactions on screen are pulled into it (see fountainPose), and the mark
+ * gives a small beat each time it goes up.
  */
-function LikesChip({ count }: { count: number }) {
+export function LikesChip({ count }: { count: number }) {
   const mark = useRef<HTMLSpanElement>(null);
   const last = useRef(count);
   useEffect(() => {
