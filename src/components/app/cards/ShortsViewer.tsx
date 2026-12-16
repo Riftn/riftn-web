@@ -71,6 +71,7 @@ import { useBlockAuthor } from '@/hooks/use-block-author';
 import { useAuth } from '@/contexts/AuthContext';
 import { useEngagementWeight } from '@/hooks/use-engagement-weight';
 import { useBookmarkPost } from '@/hooks/use-bookmarks';
+import { usePostSaveCount } from '@/hooks/use-post-save-count';
 import { voteOnPost, reactToPost, isFollowing as checkIsFollowing, updateTokenVisibility, type TokenVisibility } from '@/lib/api/dehub';
 import {
   applyReactionDelta,
@@ -932,6 +933,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
 
   // Bookmark hook
   const { isBookmarked, isLoading: isBookmarkLoading, toggleBookmark } = useBookmarkPost(postId || '');
+  const saveCount = usePostSaveCount(postId);
   
   // Sync voting state from short data when changing videos
   // Check vote cache first to preserve optimistic updates across scroll
@@ -1920,14 +1922,8 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
   const autoFade = (inInfo: boolean) => cn("transition-opacity duration-[250ms] ease-out", !inInfo && autoHidden && "opacity-0");
   const scrollerPost = !!scrollerHeader && !isLiveSlide && !isFullscreen;
   const desktopFeed = !!scrollerHeader && !isMobile && !isFullscreen && !mini.minimized;
-  // On the phone the actions run down the right edge, as in the app: Like at
-  // the top, then Comments, Share, Tip, views and Save, each count under its
-  // icon. Save carries a blank count line so it sits level with the rest.
-  // The rail ends above the scrubber's time readout, and each cell is a full
-  // 44px touch target.
-  const sideRail = (inInfo: boolean, desktop: boolean) => !desktop && !inInfo && theme !== 'scroller';
-  const sideCell = (inInfo: boolean, desktop: boolean, order: string) =>
-    sideRail(inInfo, desktop) ? cn("min-h-11 min-w-11 flex-col gap-0.5", order) : undefined;
+  // On the phone the actions sit in one row under the caption, as on feed
+  // cards: views, Tip, Share, Comments, then Like furthest right for the thumb.
   const actionRail = (inInfo: boolean, desktop = false) => (
     <div
       data-shorts-actions
@@ -1937,9 +1933,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
       data-shorts-scrollable={desktop || undefined}
       className={desktop ? "scroller-side-actions" : cn(theme === 'scroller'
         ? "absolute right-2 bottom-28 flex flex-col items-center gap-2 pointer-events-auto"
-        : sideRail(inInfo, desktop)
-          ? "absolute right-2 bottom-[7.25rem] flex flex-col items-center gap-[clamp(4px,calc(5dvh-30px),14px)] pointer-events-auto"
-          : "mt-3 px-4 flex items-center justify-between pointer-events-auto", autoFade(inInfo), isTimelineSeeking && "opacity-0", (showComments || chromeInert) && "pointer-events-none")}
+        : "mt-3 px-4 flex items-center justify-between pointer-events-auto", autoFade(inInfo), isTimelineSeeking && "opacity-0", (showComments || chromeInert) && "pointer-events-none")}
       onTouchStart={handleOverlayGestureTouchStart}
       onTouchEnd={handleOverlayGestureTouchEnd}
       onTouchCancel={() => { overlaySwipeStartY.current = null; overlaySwipeStartX.current = null; }}
@@ -1963,16 +1957,8 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
           <Bookmark className={isBookmarked ? "fill-yellow-500 text-yellow-500" : "text-white"} />
         </button>
       )}
-      {sideRail(inInfo, desktop) && (
-        <button data-scroller-save onClick={() => toggleBookmark()} disabled={isBookmarkLoading}
-          className="order-5 flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5"
-          aria-pressed={isBookmarked} aria-label={_copy("copy.1bac4007880b", { defaultValue: "Bookmark" })}>
-          <Bookmark className={cn("w-5 h-5 drop-shadow-lg", isBookmarked ? "fill-yellow-500 text-yellow-500" : "text-white")} />
-          <span aria-hidden="true" className="invisible text-xs font-medium">0</span>
-        </button>
-      )}
       {/* Views */}
-      {(!scrollerPost || desktop) && <div data-scroller-views className={cn("flex min-w-10 items-center justify-center gap-1", sideCell(inInfo, desktop, "order-4"))}>
+      {(!scrollerPost || desktop) && <div data-scroller-views className="flex min-w-10 items-center justify-center gap-1">
         <Eye className="w-5 h-5 text-white drop-shadow-lg" />
         <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{currentShort.views || '0'}</span>
       </div>}
@@ -1981,18 +1967,33 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
       <button
         data-scroller-tip
         onClick={() => setShowTipModal(true)}
-        className={cn("flex min-w-10 items-center justify-center gap-1", sideCell(inInfo, desktop, "order-3"))}
+        className="flex min-w-10 items-center justify-center gap-1"
         aria-label={_copy("copy.a4245a3c4f56", { defaultValue: "Tip" })}
       >
         <Gem className="w-5 h-5 text-white drop-shadow-lg" />
         <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{formatCount(tipCount)}</span>
       </button>
 
+      {/* Save, with how many people saved it, on the phone row. */}
+      {!desktop && theme !== 'scroller' && (
+        <button
+          data-shorts-save
+          onClick={() => toggleBookmark()}
+          disabled={isBookmarkLoading}
+          className="flex min-w-10 items-center justify-center gap-1"
+          aria-pressed={isBookmarked}
+          aria-label={_copy("copy.1bac4007880b", { defaultValue: "Bookmark" })}
+        >
+          <Bookmark className={cn("w-5 h-5 drop-shadow-lg", isBookmarked ? "fill-yellow-500 text-yellow-500" : "text-white")} />
+          <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{formatCount(saveCount)}</span>
+        </button>
+      )}
+
       {/* Share */}
       <button
         data-scroller-share
         onClick={() => setShareSheetOpen(true)}
-        className={cn("flex min-w-10 items-center justify-center gap-1", sideCell(inInfo, desktop, "order-2"))}
+        className="flex min-w-10 items-center justify-center gap-1"
         aria-label={_copy("copy.29887a5ff984", { defaultValue: "Share" })}
       >
         <PostShareIcon className="w-5 h-5 text-white drop-shadow-lg" />
@@ -2003,7 +2004,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
       <button
         aria-expanded={desktop ? showComments : undefined}
         onClick={() => { if (desktop) setCommentsInitialTab("replies"); setShowComments(v => desktop ? !v : true); }}
-        className={cn("flex min-w-10 items-center justify-center gap-1", sideCell(inInfo, desktop, "order-1"))}
+        className="flex min-w-10 items-center justify-center gap-1"
         aria-label={_copy("copy.355f79f29d7d", { defaultValue: "Comments" })}
       >
         <MessageSquare className="w-5 h-5 text-white drop-shadow-lg" />
@@ -2011,7 +2012,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
       </button>
 
       {/* Like — furthest right for easy thumb reach, like feed cards */}
-      <span className={cn("relative flex items-center", sideRail(inInfo, desktop) && "order-first")} {...likeTray.areaProps}>
+      <span className="relative flex items-center" {...likeTray.areaProps}>
         <ReactionPicker
           open={likeTray.open}
           current={myReaction}
@@ -2030,7 +2031,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
           {...likeTray.buttonProps}
           disabled={isVoting}
           /* Same halo the tray puts on your pick — see ActionBar. */
-          className={cn("flex min-w-10 items-center justify-center gap-1 select-none touch-none", sideCell(inInfo, desktop, ""))}
+          className="flex min-w-10 items-center justify-center gap-1 select-none touch-none"
           animate={justVoted ? { scale: [1, 1.3, 1] } : {}}
           transition={{ duration: 0.3, ease: "easeOut" }}
           aria-label={myReaction ? _copy("copy.a3156ed263d2", { defaultValue: "{{value1}} — hold to change your reaction", value1: reactionMeta(myReaction).label }) : _copy("copy.12b91b0ac5dd", { defaultValue: "{{value1}} — hold to react", value1: reactionMeta(heartTap ?? reactionForThumbTap(myReaction, localReactionCounts)).label })}
@@ -2062,7 +2063,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
                   // Hidden chrome is opacity-0, which still takes taps — kill
                   // pointer events too so a restore tap can't hit an invisible
                   // avatar / follow button on its way in.
-                  className={cn("px-4 pointer-events-auto", sideRail(inInfo, false) && "pr-20", autoFade(inInfo), !isDescriptionExpanded && "touch-none", (showComments || chromeInert) && "pointer-events-none")}
+                  className={cn("px-4 pointer-events-auto", autoFade(inInfo), !isDescriptionExpanded && "touch-none", (showComments || chromeInert) && "pointer-events-none")}
                   onTouchStart={handleOverlayGestureTouchStart}
                   onTouchEnd={handleOverlayGestureTouchEnd}
                   onTouchCancel={() => { overlaySwipeStartY.current = null; overlaySwipeStartX.current = null; }}
@@ -2171,7 +2172,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
 
                   {/* Subtitles: the playing short puts its CC button in here. */}
                   {!currentShort?.reelPost && !currentShort?.imageUrls?.length && (
-                    <div ref={setCaptionSlot} data-shorts-caption-slot className="relative flex h-10 w-10 shrink-0 items-center justify-center empty:hidden" />
+                    <div ref={setCaptionSlot} data-shorts-caption-slot className={cn(VIEWER_CONTROL, "relative shrink-0 empty:hidden")} />
                   )}
 
                   {/* Full screen: a wide video also turns sideways where the browser allows it. */}
@@ -2459,7 +2460,9 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
                       onSeekStart={beginTimelineSeek}
                       onSeekEnd={endTimelineSeek}
                       showPlayIndicator={isActive ? showPlayIndicator : null}
-                      letterbox
+                      // Phones fill the screen with upright clips; only wide ones
+                      // keep their stage. Desktop shows the whole frame.
+                      letterbox={!phoneStage}
                       phoneStage={phoneStage}
                       stageInsetTop={0}
                       onRatio={isActive ? (ratio: number) => setSlideRatio({ id: short.id, ratio }) : undefined}
@@ -3056,13 +3059,18 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
           animate={{ opacity: (chromeHidden || showComments) ? 0 : 1 }}
           transition={{ duration: 0.25, ease: 'easeOut' }}
         >
-          {/* Back button - top left. All four buttons wear the black/50 square
-              and cut icons of the app's picture-in-picture button. */}
+          {/* A soft shade in the corner so the bare Back arrow reads on a
+              white picture too; it fades out with no visible edge. */}
+          <div aria-hidden="true" data-shorts-back-shade
+            className="!pointer-events-none absolute left-0 top-0 h-40 w-40 bg-[radial-gradient(circle_at_0_0,rgb(0_0_0/0.28),rgb(0_0_0/0.12)_40%,transparent_70%)]" />
+          {/* Back button - top left: a bare icon like the action row, with a
+              full 44px touch target. */}
           <button
             onClick={onClose}
-            className={cn(VIEWER_CONTROL, 'absolute top-4 left-4 z-20')}
+            className="absolute top-3 left-3 z-20 flex h-11 w-11 items-center justify-center text-white"
+            aria-label={_copy('copy.7d9eb7acb13e', { defaultValue: 'Close' })}
           >
-            <ArrowLeft className="w-5 h-5 text-white" />
+            <ArrowLeft className="w-6 h-6 text-white drop-shadow-lg" />
           </button>
           
           {/* The player's own buttons live in the bottom stack (see `phoneStack`). */}

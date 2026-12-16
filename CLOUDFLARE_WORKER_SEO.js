@@ -5,6 +5,7 @@ import { serveBroadcastDashboard } from './server/broadcast-dashboard.mjs';
 import { localizePublicChrome, localizeStructuredData } from './server/public-page-locales.js';
 import { handleWorkReceipt } from './server/work-receipts.ts';
 import { handleEditorPresence } from './server/editor-presence.ts';
+import { inviteImageUrl, resolveInviteProfile } from './server/invite-share-card.js';
 import { stageShareImageUrl } from './server/stage-share-card.js';
 import { entityShareImageUrl } from './server/entity-share-card.js';
 import { publicThreadAllowed, applyPostShareImage, applyProfileShareImage, postShareImageUrl, profileShareImageUrl } from './server/post-share-card.js';
@@ -3238,46 +3239,25 @@ function inviteCardTag(input) {
   return h.toString(36);
 }
 
-/**
- * Invite landings (/r/<CODE>). The deployed fn names the inviter from the
- * share_name snapshot saved the last time they opened their invite page, and
- * its card image URL never changes (…&v=6). X, Telegram and WhatsApp keep a
- * card under its URL for days, so a rename, or a wallet that briefly belonged
- * to another account, kept showing the old name (Mart's invite showed the
- * blank "Brave Mercury" account, 2026-11). Here the title names the live
- * profile, the image URL is versioned by the account, name, handle and photo,
- * and a shared ?n=<tag> (src/lib/inviteLink.ts) is kept on og:url, so every
- * change is a URL the platforms have never cached.
- */
+// Use the same verified inviter for the title and card. The account's
+// identity and current media paths version the image on every new unfurl.
 export async function refreshReferralCard(html, pathname, requestUrl) {
-  const match = /^\/r\/([A-Za-z0-9]+)/.exec(pathname);
+  const match = /^\/r\/([a-z0-9_-]{3,40})(?:\/|$)/i.exec(pathname);
   if (!match) return html;
   const code = match[1].toUpperCase();
-  let out = html;
-  const rows = await supabaseRows(
-    `affiliate_codes?code=eq.${encodeURIComponent(code)}&active=eq.true&select=owner_address&limit=1`,
-  );
-  const owner = rows && rows[0] && typeof rows[0].owner_address === 'string' ? rows[0].owner_address : null;
-  const account = owner ? await fetchAccountInfo(owner) : null;
-  if (account) {
-    const live = (String(account.displayName || '').trim() || String(account.username || '').trim())
-      .replace(/^@+/, '')
-      .slice(0, 60);
-    const old = (out.match(/property="og:title" content="([^"]*?) invited you to Riftn/) || [])[1];
-    if (live && old != null) {
-      out = out.split(`${old} invited you to Riftn`).join(`${escFnAttr(live)} invited you to Riftn`);
-      const oldJson = escJsonText(decodeFnText(old));
-      out = out.split(`${oldJson} invited you to Riftn`).join(`${escJsonText(live)} invited you to Riftn`);
-    }
-    const tag = inviteCardTag(
-      [account._id, account.displayName, account.username, account.avatarImageUrl, account.coverImageUrl]
-        .map((v) => String(v == null ? '' : v))
-        .join('|'),
-    );
-    out = out.replace(
-      /(affiliate-share-image\?[^"'\s<]*?[?&](?:amp;)?v=)6(?![0-9A-Za-z-])/g,
-      (m, head) => `${head}8-${tag}`,
-    );
+  const profile = await resolveInviteProfile(code, supabaseRows, fetchAccountInfo);
+  if (profile === undefined) return html;
+  const image = profile ? inviteImageUrl(code, inviteCardTag(JSON.stringify(profile))) : shareImage('fallback');
+  let out = html.replace(/https:\/\/[^"'<\s]+\/functions\/v1\/affiliate-share-image\?[^"'<\s]+/g, () => image);
+  const title = profile ? profile.name + ' invited you to Riftn' : 'Join Riftn';
+  const old = out.match(/property="og:title" content="([^"]*? invited you to Riftn[^"]*)"/)?.[1];
+  if (old) {
+    const jsonTitle = escJsonText(decodeFnText(old).replace(/&amp;/g, '&'));
+    const safeTitle = escFnAttr(title.replace(/&/g, '&amp;'));
+    const safeJson = escJsonText(title).replace(/</g, '\\u003c');
+    out = out.split(/(<script\b[^>]*>[\s\S]*?<\/script>)/gi).map((part, index) =>
+      index % 2 ? part.split(jsonTitle).join(safeJson) : part.split(old).join(safeTitle),
+    ).join('');
   }
   let linkTag = '';
   try {
@@ -4155,7 +4135,7 @@ async function sharedItemPreview(section, url) {
       const stations = await read('https://de1.api.radio-browser.info/json/stations/byuuid?uuids=' + id,
         { 'User-Agent': 'Riftn/1.0 (https://riftn.com)' });
       const radio = stations?.find(row => row.stationuuid === id);
-      if (radio?.name) return card('/music?station=' + id, `${radio.name} | Riftn Radio`,
+      if (radio?.name) return card('/app/music?station=' + id, `${radio.name} | Riftn Radio`,
         `Listen to ${radio.name}${radio.country ? ' from ' + radio.country : ''} on Riftn.`,
         shareImage('music'), 'RadioStation');
     }
@@ -4171,7 +4151,7 @@ async function sharedItemPreview(section, url) {
       const data = await read(`${DEHUB_API}/${market}_market/listings?search=${handle}&limit=20`);
       const listing = data?.result?.listings?.find(row => row.username?.toLowerCase() === handle &&
         (!row.status || row.status === 'active'));
-      if (listing) return card(`/${section}?handle=${handle}`,
+      if (listing) return card(`/app/${section}?handle=${handle}`,
         `@${listing.username} | Riftn ${market === 'account' ? 'Account' : 'Username'} Marketplace`,
         `View the current listing for @${listing.username} on the Riftn ${market} marketplace.`, shareImage(section));
     }
@@ -8686,6 +8666,11 @@ async function handleRequest(request, env, ctx) {
   // Share-card sources for the image transform (see shareCardImage). Ahead of
   // the `/_` static-asset skip below, which would hand these to ASSETS.
   // Older installed apps and already-shared URLs continue to receive the current card.
+  const guestPass = pathname.match(/^\/_og\/invite\/v1\/([a-z0-9_-]{3,40})\/(wide|square|story|welcome)\.png$/i);
+  if (guestPass) {
+    const { handleInviteImage } = await import('./server/invite-share-image.js');
+    return handleInviteImage(request, env, ctx, guestPass[1].toUpperCase(), guestPass[2].toLowerCase(), supabaseRows, fetchAccountInfo);
+  }
   const textPostCard = pathname.match(/^\/_og\/post\/v(?:1|2|3|4|5|6|7|8)\/([1-9]\d{0,14})\.png$/);
   if (textPostCard) {
     const { handlePostShareImage } = await import('./server/post-share-image.js');
@@ -8807,6 +8792,15 @@ async function handleRequest(request, env, ctx) {
       ['/app/tv', '/app/buy', '/app/stores', '/app/leaderboard', '/app/fractions', '/app/feedback'].includes(pathname)) {
     return redirect301(APP_URL + initialPath);
   }
+  // These /app twins already canonical to their bare page and the bare path
+  // serves the same page, so fold them in with one 301 instead of leaving
+  // Search Console a pile of "alternate page with proper canonical" URLs.
+  if (isCanonicalHost && !url.search && ['GET', 'HEAD'].includes(request.method) &&
+      ['/app/music', '/app/explore', '/app/top-100', '/app/stages', '/app/jobs', '/app/agents',
+        '/app/governance', '/app/glossary', '/app/bridge', '/app/stake', '/app/communities',
+        '/app/affiliate', '/app/migrate-youtube'].includes(pathname)) {
+    return redirect301(APP_URL + pathname.replace(/^\/app/, ''));
+  }
   // The feed rows a section page lists. Held at the edge, and a browser's
   // page never waits long for them: a miss costs the list, never the page.
   const heldFeedRows = async (query, limit = 12) => (await edgeHeldRead(
@@ -8824,6 +8818,17 @@ async function handleRequest(request, env, ctx) {
   // does not fail, and neither version asks to be indexed.
   const entityNotFound = () => guard(new Response(buildFallbackHtml(pathname, request.url), {
     status: 404,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'public, s-maxage=300',
+      'Vary': 'User-Agent',
+      'X-Robots-Tag': 'noindex',
+    },
+  }));
+  // A post the API confirms is gone answers 410, so search engines drop it
+  // on the first visit instead of re-checking a 404 for weeks.
+  const entityGone = () => guard(new Response(buildFallbackHtml(pathname, request.url), {
+    status: 410,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'public, s-maxage=300',
@@ -9452,7 +9457,7 @@ async function handleRequest(request, env, ctx) {
     // Lookup failed: ask crawlers to come back instead of calling it gone.
     if (tokenId === undefined) return entityUnavailable();
     // A confirmed missing slug must not fall through to a generic share card.
-    if (tokenId === null) return entityNotFound();
+    if (tokenId === null) return entityGone();
     ssrPath = `/app/post/${tokenId}`;
   } else if (newPostSlug) {
     const tokenId = await resolveNewPostTokenId(newPostSlug[1]);
