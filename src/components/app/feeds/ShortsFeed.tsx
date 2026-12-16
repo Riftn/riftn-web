@@ -1,5 +1,7 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { topicLabel } from '@/lib/topic-label';
+import { ImmersiveCategoryRow } from '@/components/app/navigation/ImmersiveCategoryRow';
+import { scrollDocumentTo } from '@/lib/document-scroll';
 import { TranslationText } from '@/components/TranslationText';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -291,7 +293,11 @@ function UploadDateFilterSection({ selected, onSelect }: { selected: DateFilterO
 // MAIN COMPONENT
 // ============================================================================
 
+const NO_CATEGORIES: readonly string[] = [];
+
 interface ShortsFeedProps {
+  /** Immersive desktop: where the category carousel goes, after the feed buttons. */
+  topicsHost?: HTMLElement | null;
   showFilters?: boolean;
   isRefreshing?: boolean;
   refreshKey?: number;
@@ -302,7 +308,7 @@ interface ShortsFeedProps {
   searchQuery?: string;
 }
 
-export function ShortsFeed({ showFilters = false, isRefreshing = false, refreshKey = 0, startShortId, onStartShortConsumed, searchQuery = '' }: ShortsFeedProps) {
+export function ShortsFeed({ topicsHost = null, showFilters = false, isRefreshing = false, refreshKey = 0, startShortId, onStartShortConsumed, searchQuery = '' }: ShortsFeedProps) {
   const { t: _copy } = _useCopy();
   const { t } = useI18n();
   const { isCollapsed } = useSidebarCollapse();
@@ -638,6 +644,7 @@ export function ShortsFeed({ showFilters = false, isRefreshing = false, refreshK
   return (
     <>
       <div data-feed-root data-grid-feed className="px-2 pb-2 sm:px-3 sm:pb-3">
+        <ImmersiveCategoryRow host={topicsHost} selected={selectedCategory ? [selectedCategory] : NO_CATEGORIES} onPick={(id) => { selectCategory(id); scrollDocumentTo(0); }} />
         {/* Filters */}
         <AnimatePresence mode="wait">
           {showFilters && (
