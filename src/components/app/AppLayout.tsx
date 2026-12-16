@@ -847,7 +847,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                       <Suspense fallback={null}>
                         <ShippedFeatureNotificationModal />
                       </Suspense>
-                      {/* December: a short snowy intro on the first load of the day. */}
+                      {/* December: a short snowy intro, once per person. */}
                       <ChristmasIntroGate />
                      </OnboardingChecklistProvider>
                     </GlobalDropZoneProvider>
