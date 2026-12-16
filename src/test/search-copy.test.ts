@@ -85,6 +85,30 @@ describe('public search results', () => {
   it('leaves translated article copy intact', () => {
     expect(searchCopy('/guides/example', 'fr', 'Les réseaux sociaux', 'Guide').title).toBe('Les réseaux sociaux');
   });
+  it('uses only the published caption and title when the post thread is unavailable', () => {
+    const card = '<meta property="og:description" content="💯😂😂"><body><img alt=""></body>';
+    const input = '<title>Photo post by A &amp; B on Riftn</title><meta name="description" content="💯😂😂">' + card;
+    const output = searchDocument(input, '/app/post/4949', 'en');
+    expect(output).toBe(input.replace('content="💯😂😂"', 'content="💯😂😂 · Photo post by A &amp; B on Riftn"'));
+    expect(searchDocument(input, '/unrelated', 'en')).toBe(input);
+    expect(searchDocument(output, '/app/post/4949', 'en')).toBe(output);
+  });
+  it('keeps a short caption once when the public title already contains it', () => {
+    const title = 'Funny video | a video by Alex on Riftn';
+    const doc = '<title>' + title + '</title><meta name="description" content="Funny video">';
+    expect(searchDocument(doc, '/app/post/funny-video', 'en')).toBe(doc.replace('content="Funny video"', 'content="' + title + '"'));
+  });
+  it.each([24, 25, 160, 161, 200])('fits preview descriptions at the character limits (%i)', size => {
+    const text = '🎵'.repeat(size);
+    const doc = '<title>Post #42 on Riftn</title><meta name="description" content="' + text + '">';
+    const result = searchDocument(doc, '/app/post/42', 'en');
+    const summary = result.match(/content="([^"]*)"/)?.[1] || '';
+    expect(Array.from(summary).length).toBeGreaterThanOrEqual(25);
+    expect(Array.from(summary).length).toBeLessThanOrEqual(160);
+    expect(summary).not.toContain('#42');
+    if (size === 25 || size === 160) expect(result).toBe(doc);
+    if (size > 160) expect(summary).toBe('🎵'.repeat(159) + '…');
+  });
   it('keeps broadcast IDs out of metadata and repairs missing post markup without replacing existing alt text', () => {
     const doc = '<title>Alex &amp; DJ is live</title><meta name="description" content="Live"><main><img src="cover"><img alt="DJ"><img alt=""></main>';
     const render = (id: string) => searchDocument(doc, '/app/post/' + id, 'en', id, '', true);
