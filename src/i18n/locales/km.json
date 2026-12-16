@@ -5096,6 +5096,7 @@
     "shopAllowanceUsed": "{{allowance}} នៃ {{allowance}} បានប្រើ ។ ចាក់ថូខឹន Riftn បន្ថែមទៀតសម្រាប់ផ្លាកសញ្ញាកាន់តែខ្ពស់ និងរន្ធផ្សេងទៀត ។"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "ឆេះ", "buzzing": "អ៊ូអរ", "warming": "កំពុងក្តៅ", "quiet": "ស្ងាត់", "title": "ថាមពលហ្វូងមនុស្ស"},
     "lowerHand": "ដាក់ដៃចុះ",
     "raiseHand": "លើកដៃឡើង",
     "show": "បង្ហាញ",

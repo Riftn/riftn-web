@@ -5078,6 +5078,7 @@
     "shopAllowanceUsed": "{{allowance}} లో {{allowance}} ఉపయోగించబడింది. అధిక బ్యాడ్జ్ మరియు మరొక స్లాట్ కోసం మరిన్ని Riftn టోకెన్లను స్టేక్ చేయండి."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "మంటల్లా", "buzzing": "హుషారుగా", "warming": "వేడెక్కుతోంది", "quiet": "నిశ్శబ్దం", "title": "జనసమూహ శక్తి"},
     "lowerHand": "చేయి కిందికి దించు",
     "raiseHand": "చేయి పైకి ఎత్తు",
     "show": "చూపించు",

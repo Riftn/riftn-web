@@ -5082,6 +5082,7 @@
     "shopAllowanceUsed": "{{allowance}} / {{allowance}} käytetty. Panosta lisää Riftn-tokeneita saadaksesi korkeamman merkin ja toisen paikan."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Liekeissä", "buzzing": "Kuhisee", "warming": "Lämpenee", "quiet": "Hiljaista", "title": "Yleisön energia"},
     "lowerHand": "Laske käsi",
     "raiseHand": "Nosta käsi",
     "show": "Näytä",

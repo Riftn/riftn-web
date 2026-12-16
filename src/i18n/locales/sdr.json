@@ -5065,6 +5065,7 @@
     "shopAllowanceUsed": "{{allowance}} में से {{allowance}} उपयोग होलक। ऊँचा बैज आउर दोसर जगह ले आउर Riftn टोकन स्टेक करा।"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "धमाकेदार", "buzzing": "जोश में", "warming": "गरमा रहा है", "quiet": "शांत", "title": "भीड़ की ऊर्जा"},
     "lowerHand": "हाथ नीचे करऽ",
     "raiseHand": "हाथ ऊपर करऽ",
     "show": "देखाव",

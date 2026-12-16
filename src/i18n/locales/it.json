@@ -5117,6 +5117,7 @@
     "shopAllowanceUsed": "{{allowance}} di {{allowance}} utilizzati. Metti in staking più token Riftn per un badge superiore e un altro slot."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "In fiamme", "buzzing": "In fermento", "warming": "Si scalda", "quiet": "Tranquillo", "title": "Energia del pubblico"},
     "lowerHand": "Abbassa la mano",
     "raiseHand": "Alza la mano",
     "show": "Mostra",

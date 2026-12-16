@@ -4882,6 +4882,7 @@
     "shopAllowanceUsed": "{{allowance}} de {{allowance}} utilitzats. Fes staking de més testimonis Riftn per a un distintiu superior i una altra ranura."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Que crema", "buzzing": "Animat", "warming": "S'escalfa", "quiet": "Tranquil", "title": "Energia del públic"},
     "lowerHand": "Baixa la mà",
     "raiseHand": "Aixeca la mà",
     "show": "Mostra",

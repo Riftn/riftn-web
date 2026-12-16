@@ -5074,6 +5074,7 @@
     "shopAllowanceUsed": "{{allowance}} مان {{allowance}} استعمال ٿيو. اعليٰ بيج ۽ ٻئي سلاٽ لاءِ وڌيڪ Riftn ٽوڪن اسٽيڪ ڪريو."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "باهه", "buzzing": "جوش ۾", "warming": "گرم ٿي رهيو آهي", "quiet": "خاموش", "title": "ميڙ جي توانائي"},
     "lowerHand": "هٿ هيٺ ڪريو",
     "raiseHand": "هٿ مٿي ڪريو",
     "show": "ڏيکاريو",

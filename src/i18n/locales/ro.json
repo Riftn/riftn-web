@@ -5090,6 +5090,7 @@
     "shopAllowanceUsed": "{{allowance}} din {{allowance}} utilizate. Mizează mai multe token-uri Riftn pentru o insignă superioară și un alt slot."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "În flăcări", "buzzing": "Freamătă", "warming": "Se încălzește", "quiet": "Liniște", "title": "Energia publicului"},
     "lowerHand": "Coboară mâna",
     "raiseHand": "Ridică mâna",
     "show": "Arată",

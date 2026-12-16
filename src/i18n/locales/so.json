@@ -5072,6 +5072,7 @@
     "shopAllowanceUsed": "{{allowance}} oo ah {{allowance}} ayaa la isticmaalay. Ku kaydi Riftn tokens badan dallad sare iyo meel kale."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Dab ah", "buzzing": "Firfircoon", "warming": "Kululaanaya", "quiet": "Aamusan", "title": "Tamarta dadweynaha"},
     "lowerHand": "Gacanta hoos u dhig",
     "raiseHand": "Gacanta kor u taag",
     "show": "Muuji",

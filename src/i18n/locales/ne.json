@@ -5086,6 +5086,7 @@
     "shopAllowanceUsed": "{{allowance}} मध्ये {{allowance}} प्रयोग गरियो। उच्च ब्याज र अर्को स्लटको लागि थप Riftn टोकनहरू स्टेक गर्नुहोस्।"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "आगो बल्दै", "buzzing": "जोसमा", "warming": "रमाइलो बढ्दै", "quiet": "शान्त", "title": "भीडको ऊर्जा"},
     "lowerHand": "हात तल राख्नुहोस्",
     "raiseHand": "हात उठाउनुहोस्",
     "show": "देखाउनुहोस्",

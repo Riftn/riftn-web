@@ -5083,6 +5083,7 @@
     "shopAllowanceUsed": "{{allowance}} من {{allowance}} اتستخدموا. اعمل ستاكينج لتوكنات Riftn أكتر عشان تاخد شارة أعلى وفتحة تانية."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "مشتعل", "buzzing": "متحمس", "warming": "يسخن", "quiet": "هادئ", "title": "طاقة الجمهور"},
     "lowerHand": "نزّل إيدك",
     "raiseHand": "ارفع إيدك",
     "show": "عرض",

@@ -5079,6 +5079,7 @@
     "shopAllowanceUsed": "{{allowance}} म ले {{allowance}} उपयोग हो गे हावय। अउर बैज अउर स्लॉट बर अउर Riftn टोकन स्टेक कर।"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "धमाकेदार", "buzzing": "जोश में", "warming": "गरमा रहा है", "quiet": "शांत", "title": "भीड़ की ऊर्जा"},
     "lowerHand": "हाथ नीचे करव",
     "raiseHand": "हाथ ऊपर करव",
     "show": "देखावव",

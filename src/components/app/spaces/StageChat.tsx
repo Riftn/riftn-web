@@ -18,10 +18,11 @@
 
 import MessageSquare from "@/components/ui/cut-icons/message-envelope";
 
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RealtimeChatPanel, type ChatSenderProfile } from '@/components/app/chat/RealtimeChatPanel';
 import { useStageChat } from '@/hooks/use-stage-chat';
+import { noteCrowdChat } from '@/lib/stage-crowd-energy';
 import type { AudioSpace } from '@/types/audio-spaces.types';
 
 type StageLike = Pick<AudioSpace, 'id' | 'host_wallet_address' | 'status'>;
@@ -67,6 +68,12 @@ export function StageChat({
 
   const ended = space.status === 'ended';
   const scheduled = space.status === 'scheduled';
+
+  // A live room's chat feeds its crowd energy meter.
+  const live = space.status === 'live';
+  useEffect(() => {
+    if (live && enabled) noteCrowdChat(space.id, messages, space.host_wallet_address);
+  }, [live, enabled, space.id, space.host_wallet_address, messages]);
 
   return (
     <RealtimeChatPanel

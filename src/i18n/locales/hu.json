@@ -5088,6 +5088,7 @@
     "shopAllowanceUsed": "{{allowance}} a {{allowance}} -ból használva. Stakeljen több Riftn tokent egy magasabb jelvényért és egy újabb slotért."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Lángol", "buzzing": "Pörög", "warming": "Melegszik", "quiet": "Csendes", "title": "Közönségenergia"},
     "lowerHand": "Engedd le a kezed",
     "raiseHand": "Emeld fel a kezed",
     "show": "Mutasd meg",

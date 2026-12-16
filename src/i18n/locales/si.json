@@ -5087,6 +5087,7 @@
     "shopAllowanceUsed": "{{allowance}} න් {{allowance}} භාවිතා කරන ලදී. ඉහළ බැජ් එකක් සහ තවත් ස්ලොට් එකක් සඳහා වැඩි Riftn ටෝකන කොටස් කරන්න."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "ගිනි ගන්නවා", "buzzing": "කලබලයි", "warming": "උණුසුම් වෙමින්", "quiet": "නිහඬ", "title": "සෙනඟගේ ශක්තිය"},
     "lowerHand": "අත පහත් කරන්න",
     "raiseHand": "අත ඔසවන්න",
     "show": "පෙන්වන්න",

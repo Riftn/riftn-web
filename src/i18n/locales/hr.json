@@ -5082,6 +5082,7 @@
     "shopAllowanceUsed": "Iskorišteno {{allowance}} od {{allowance}}. Uložite više Riftn tokena za višu značku i još jedno mjesto."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Gori", "buzzing": "Bruji", "warming": "Zagrijava se", "quiet": "Tiho", "title": "Energija publike"},
     "lowerHand": "Spustite ruku",
     "raiseHand": "Podignite ruku",
     "show": "Prikaži",

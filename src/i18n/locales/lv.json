@@ -5067,6 +5067,7 @@
     "shopAllowanceUsed": "Izmantoti {{allowance}} no {{allowance}}. Likiet vairāk Riftn žetonu, lai iegūtu augstāku emblēmu un vēl vienu vietu."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Liesmās", "buzzing": "Rosās", "warming": "Iesilst", "quiet": "Kluss", "title": "Pūļa enerģija"},
     "lowerHand": "Nolaist roku",
     "raiseHand": "Pacelt roku",
     "show": "Rādīt",

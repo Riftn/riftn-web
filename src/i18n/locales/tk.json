@@ -5070,6 +5070,7 @@
     "shopAllowanceUsed": "{{allowance}} sanly wagtyň {{allowance}} ulanyldy. Has ýokary nyşan we başga bir ýer üçin has köp Riftn sanly wagt goýuň."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Ot ýaly", "buzzing": "Joşýar", "warming": "Gyzyşýar", "quiet": "Asuda", "title": "Mähelläniň energiýasy"},
     "lowerHand": "Elleriňizi aşak düşüriň",
     "raiseHand": "Elleriňizi galdyryň",
     "show": "Görkez",

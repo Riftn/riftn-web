@@ -5074,6 +5074,7 @@
     "shopAllowanceUsed": "{{allowance}} ninu {{allowance}} ni a lo. Fi awọn àmi-ìṣẹ́ Riftn diẹ sii fun aṣẹ-aṣẹ ti o ga julọ ati iho miiran."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Ó ń jó", "buzzing": "Ó ń dún", "warming": "Ó ń gbóná", "quiet": "Ìdákẹ́jẹ́ẹ́", "title": "Agbára èrò"},
     "lowerHand": "Ọwọ́ ìsàlẹ̀",
     "raiseHand": "Gbé ọwọ́ sókè",
     "show": "Fi hàn",
