@@ -66,7 +66,12 @@ html[data-theme="scroller"] {
 .scroller-head [aria-pressed=true]::after {
   content: ""; position: absolute; inset: auto 0 2px; width: 32px; margin: auto; height: 3px; background: var(--scroller-accent); border-radius: 4px;
 }
-.scroller-empty { position: fixed; inset: 0; display: grid; place-items: center; background: black; color: white; z-index: 45; }
+/* Same layer as the viewer it stands in for, so the normal Home header and
+   filter row never show through while the first slides load. */
+.scroller-empty { position: fixed; inset: 0; display: grid; place-items: center; background: black; color: white; z-index: 60; }
+.scroller-empty.ssk { display: block; }
+html[data-theme="scroller"]:has(.scroller-empty) [data-bottom-nav] { z-index: 61; }
+body:has(> .scroller-empty) :is([data-feed-nav-outer], [data-mobile-header]) { visibility: hidden; }
 .scroller-follow { position: absolute; bottom: -9px; left: 9px; border-radius: 50%; width: 22px; height: 22px; font: bold 20px/22px sans-serif; }
 .scroller-follow, html[data-theme="scroller"] [data-live-follow] { background: var(--scroller-accent); color: black; }
 html[data-theme="scroller"] [data-bottom-nav] { padding: 0 0 env(safe-area-inset-bottom); background: #000; }
