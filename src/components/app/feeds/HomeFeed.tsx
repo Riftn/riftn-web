@@ -900,7 +900,9 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
         onRemove: () => setSelectedPostType('all'),
       });
     }
-    optimisticCategories.forEach((c) => items.push({
+    // Immersive desktop shows the picked category as the white chip in its
+    // carousel, so it gets no second chip under the bar.
+    if (!topicsHost) optimisticCategories.forEach((c) => items.push({
       key: `tag:${c}`,
       group: t('feedFilters.groupTag', 'Tag'),
       label: `#${c.replace(/^#+/, '')}`,
@@ -928,9 +930,9 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
       });
     });
     return items;
-  }, [t, i18n.language, optimisticPostType, optimisticCategories, optimisticDate, optimisticSort, optimisticContentFilters, setSelectedPostType, setSelectedCategories, setSelectedDate, setSelectedSort, toggleContentFilter]);
+  }, [t, i18n.language, optimisticPostType, optimisticCategories, optimisticDate, optimisticSort, optimisticContentFilters, setSelectedPostType, setSelectedCategories, setSelectedDate, setSelectedSort, toggleContentFilter, topicsHost]);
   // One hashtag and nothing else keeps the hashtag bar with its Follow button.
-  const onlyTag = filterLineItems.length === 1 && optimisticCategories.length === 1 ? optimisticCategories[0] : '';
+  const onlyTag = !topicsHost && filterLineItems.length === 1 && optimisticCategories.length === 1 ? optimisticCategories[0] : '';
   const tagFollow = useFollowTag(onlyTag);
   const showFilterDrawer = filterLineItems.length > 0;
   const drawerFilters = useMemo<FeedDrawerFilters>(() => ({
