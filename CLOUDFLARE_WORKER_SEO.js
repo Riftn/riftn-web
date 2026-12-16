@@ -101,7 +101,7 @@ export function couldBeProfileSegment(segment, systemRoutes) {
  * slugs and handles can carry a dot and must still reach the SPA; .html is
  * left out because a real HTML file and the SPA fallback look the same.
  */
-const FILE_EXTENSION = /\.(?:php\d?|phtml|aspx?|jsp|cgi|env|ini|cfg|conf|config|ya?ml|toml|sql|bak|old|orig|swp|log|txt|md|csv|json|xml|rss|atom|js|mjs|cjs|map|ts|css|pdf|docx?|xlsx?|pptx?|zip|gz|tgz|tar|rar|7z|exe|dmg|apk|ipa|png|jpe?g|gif|webp|avif|svg|ico|bmp|mp3|mp4|m4a|mov|webm|ogg|opus|wav|woff2?|ttf|otf|eot|wasm|webmanifest|glb|fbx)$/i;
+const FILE_EXTENSION = /\.(?:php\d?|phtml|aspx?|jsp|cgi|env|ini|cfg|conf|config|ya?ml|toml|sql|bak|old|orig|swp|log|txt|md|csv|json|xml|xhtml|rss|atom|js|mjs|cjs|map|ts|css|pdf|docx?|xlsx?|pptx?|zip|gz|tgz|tar|rar|7z|exe|dmg|apk|ipa|png|jpe?g|gif|webp|avif|svg|ico|bmp|mp3|mp4|m4a|mov|webm|ogg|opus|wav|woff2?|ttf|otf|eot|wasm|webmanifest|glb|fbx)$/i;
 export function isFilePath(pathname) {
   const segments = String(pathname).split('/').filter(Boolean);
   if (!segments.length) return false;
@@ -3827,14 +3827,14 @@ function profilePageLd(value, handle, verified = []) {
  * and comment counts come off the record the post branch already fetched. A
  * video's VideoObject is nested as `video` exactly as the fn wrote it.
  */
-function socialPostingLd(value, record, comments = []) {
+function socialPostingLd(value, record, comments = [], bylineHandle = '') {
   const nodes = Array.isArray(value['@graph']) ? value['@graph'] : [value];
   const article = nodes.find((n) => n && n['@type'] === 'Article');
   if (!article) return null;
   const videoNode = nodes.find((n) => n && n['@type'] === 'VideoObject');
   const { '@context': _context, '@type': _type, author, ...fields } = article;
   // nft_info calls the author's handle `mintername`; `username` never arrives.
-  const username = String((record && (record.mintername || record.username)) || '').trim().replace(/^@+/, '');
+  const username = String(bylineHandle).trim().replace(/^@+/, '');
   const name = [author?.name, record?.minterDisplayName, record?.displayName, username]
     .map((value) => String(value || '').replace(/\s+/g, ' ').trim())
     .find(Boolean);
@@ -5013,6 +5013,12 @@ function buildCreatorPackHtml(pack) {
   });
 }
 
+function boardAuthor(name, username) {
+  const handle = String(username || '').trim().replace(/^@+/, '');
+  const profile = /^[a-z0-9_.-]+$/i.test(handle) && couldBeProfileSegment(handle.toLowerCase(), SYSTEM_ROUTES);
+  return { '@type': 'Person', name, ...(profile ? { url: APP_URL + '/' + encodeURIComponent(handle) } : {}) };
+}
+
 /**
  * A single DAO proposal, /app/governance/<n> (or the legacy uuid). An attached
  * image is the share card; otherwise the governance card stands in.
@@ -5049,7 +5055,7 @@ function buildProposalHtml(proposal) {
       url: canonicalUrl,
       datePublished: proposal.created_at,
       ...(proposal.updated_at ? { dateModified: proposal.updated_at } : {}),
-      author: { '@type': 'Person', name: author },
+      author: boardAuthor(author, proposal.author_username),
       commentCount: Number(proposal.comment_count) || 0,
       interactionStatistic: {
         '@type': 'InteractionCounter',
@@ -5070,7 +5076,21 @@ function buildProposalHtml(proposal) {
  * card below. Read straight from PostgREST, same as stores/events/stages/
  * bounties above: ssr-seo has never heard of this table either.
  */
-function buildFeatureRequestHtml(feature) {
+function buildFeatureRequestHtml(feature, replies = []) {
+  const comments = replies.flatMap(reply => {
+    const text = String(reply.content || '').trim();
+    const handle = String(reply.username || '').trim();
+    if (!text || !handle || !reply.created_at || reply.parent_id) return [];
+    return [{
+      '@type': 'Comment',
+      text,
+      datePublished: reply.created_at,
+      author: boardAuthor('@' + handle, handle),
+    }];
+  });
+  const thread = comments.map(comment =>
+    '<blockquote><p>' + escHtml(comment.text) + '</p><footer>' + escHtml(comment.author.name) + '</footer></blockquote>'
+  ).join('');
   const canonicalUrl = `${APP_URL}/build?feature=${feature.id}`;
   const name = feature.title || 'Feature Request';
   const description = truncate(
@@ -5097,7 +5117,7 @@ function buildFeatureRequestHtml(feature) {
     breadcrumb: `<a href="${APP_URL}">Riftn</a> › <a href="${APP_URL}/build">Build</a>`,
     bodyHtml: `<p>${escHtml(description)}</p>
 <p><strong>${escHtml(status)}</strong> · ${escHtml(category)}</p>
-<p>${Number(feature.vote_count) || 0} votes · ${Number(feature.comment_count) || 0} comments · posted by ${escHtml(authorName)}</p>`,
+<p>${Number(feature.vote_count) || 0} votes · ${Number(feature.comment_count) || 0} comments · posted by ${escHtml(authorName)}</p>${thread}`,
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'DiscussionForumPosting',
@@ -5107,7 +5127,8 @@ function buildFeatureRequestHtml(feature) {
       datePublished: feature.created_at,
       ...(feature.updated_at ? { dateModified: feature.updated_at } : {}),
       ...(image ? { image } : {}),
-      author: { '@type': 'Person', name: authorName },
+      author: boardAuthor(authorName, feature.author_username),
+      ...(comments.length ? { comment: comments } : {}),
       commentCount: Number(feature.comment_count) || 0,
       interactionStatistic: {
         '@type': 'InteractionCounter',
@@ -5305,6 +5326,8 @@ const SPA_REDIRECTS = {
   '/developer': '/docs/developers',
   // The sign-in help link in the app opens /support.
   '/support': '/docs/contact',
+  // A relative Telegram link on the old site. Contact lists the current channel.
+  '/t.me/dehubofficial': '/docs/contact',
   // Activity is the Market's Activity tab (App.tsx redirects it the same way).
   '/activity': '/fractions?tab=activity&scope=all',
   '/app/activity': '/fractions?tab=activity&scope=all',
@@ -7492,6 +7515,14 @@ async function withInitialPublicContent(shell, page, pageStatus, showThread = fa
   const slug = !/<html\b[^>]*lang="(?!en")/i.test(page) &&
     article?.['@id']?.match(/^https:\/\/riftn\.com\/guides\/([a-z0-9-]+)#article$/)?.[1];
   const preload = slug ? '<link rel="preload" as="fetch" crossorigin href="/blog-content/' + slug + '.json">' : '';
+  // Match BlogPostBody's candidates. Insert after the viewport so mobile
+  // browsers choose the same file when the banner mounts.
+  const hero = slug && article.image?.[1]?.url?.match(/^https:\/\/riftn\.com(\/media\/[a-z0-9_./-]+\.(?:jpe?g|png))$/i)?.[1];
+  const candidates = hero && [480, 736, 1100, 1440].map(width =>
+    'https://origin.dehub.io/cdn-cgi/image/format=auto,quality=80,width=' + width + '/https://dehub.io' + hero + ' ' + width + 'w'
+  ).join(', ');
+  const heroHint = candidates ? '<link rel="preload" as="image" fetchpriority="high" imagesrcset="' +
+    candidates + '" imagesizes="(min-width: 896px) 896px, 100vw">' : '';
   const meta = hint + preload + metadata + (graph.length
     ? '<script id="seo-jsonld" type="application/ld+json">' +
       jsonLdScript({ '@context': 'https://schema.org', '@graph': graph }) + '</script>'
@@ -7512,6 +7543,7 @@ async function withInitialPublicContent(shell, page, pageStatus, showThread = fa
   const readable = showThread ? body.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '') : body;
   const initialBody = '<noscript><div class="edge-public-content">' + readable + '</div></noscript>';
   const result = html.replace(PAGE_META_TAGS, '')
+    .replace(/<meta\b[^>]*\bname=["']viewport["'][^>]*>/i, tag => tag + heroHint)
     .replace('<head>', () => '<head>' + meta + style + fallbackStyle)
     .replace(/<html\b[^>]*>/i, tag => language ? tag.replace(/\blang="[^"]*"/i, 'lang="' + language + '"') : tag)
     .replace(root, () => root + initialBody);
@@ -7718,6 +7750,7 @@ async function handleRequest(request, env, ctx) {
   // Google keeps in the index and shows for brand queries. Every target below
   // is a real page that renders its own meta.
   const LEGACY_NET_PATHS = {
+    '/t.me/dehubofficial': SPA_REDIRECTS['/t.me/dehubofficial'],
     '/staking': '/stake',
     '/claim': '/stake',
     '/buy': '/docs/token/where-to-buy',
@@ -8993,8 +9026,15 @@ async function handleRequest(request, env, ctx) {
       const feature = await supabaseLookup(
         `feature_requests?id=eq.${encodeURIComponent(featureId)}&select=*&limit=1`,
       );
+      if (feature?.is_private) return entityMiss(null);
       if (feature) {
-        return guard(new Response(buildFeatureRequestHtml(feature), {
+        // Use the same anonymous access as public board readers. Omit markup
+        // for empty threads and keep the request readable if replies fail.
+        const replies = featureIsIndexable(feature) && Number(feature.comment_count) > 0
+          ? await supabaseRows('feature_request_comments?feature_request_id=eq.' + encodeURIComponent(featureId) +
+              '&select=username,content,created_at&parent_id=is.null&username=not.is.null&order=created_at.asc&limit=5')
+          : [];
+        return guard(new Response(buildFeatureRequestHtml(feature, replies || []), {
           status: 200,
           headers: !featureIsIndexable(feature)
             ? { ...blogHeaders, 'X-Robots-Tag': 'noindex, follow' }
@@ -9580,7 +9620,10 @@ async function handleRequest(request, env, ctx) {
       const pageUrl = page ? postUrl + '?replies=' + page : postUrl;
       if (page) html = html.replace(/<link rel="canonical" href="[^"]*">/, '<link rel="canonical" href="' + pageUrl + '">');
       const body = readable ? cleanComposerText(record.articleBody || record.description) : '';
-      html = rewriteJsonLd(html, (ld) => socialPostingLd(ld, readable ? { ...record, description: body } : null, nodes));
+      // The public byline still links to the author when the thread is
+      // withheld. Pass only that handle separately from the gated content.
+      const bylineHandle = record?.mintername || record?.username || '';
+      html = rewriteJsonLd(html, (ld) => socialPostingLd(ld, readable ? { ...record, description: body } : null, nodes, bylineHandle));
       if (liveCopy && !page && !NOINDEX_META.test(html)) {
         const thumbnail = decodeFnText(html.match(/<meta property="og:image" content="([^"]+)"/i)?.[1] || '');
         const video = broadcastVideo(record, liveCopy, postUrl, thumbnail);

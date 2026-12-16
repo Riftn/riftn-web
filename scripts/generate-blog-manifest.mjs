@@ -161,9 +161,16 @@ const renameSlug = (p) => {
 const relinkGuides = (md) => typeof md === 'string'
   ? md.replace(/(\/guides\/)([a-z0-9-]+)/g, (_, prefix, s) => prefix + (MILESTONE_REDIRECTS[s] || cleanBlogSlug(s)))
   : md;
+// Batch edits to the rendered guides can happen outside the original post files.
+// Keep their actual edit dates across builds and prefer newer source edits.
+const revisions = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/guide-revisions.json'), 'utf8'));
 const posts = applyManifestDisplayOverrides(kept)
   .map(renameSlug)
-  .map((p) => ({ ...p, content: relinkGuides(p.content) }));
+  .map((p) => {
+    const revision = revisions[p.slug];
+    const updatedAt = Date.parse(revision) > Date.parse(p.updatedAt || p.publishedAt) ? revision : p.updatedAt;
+    return { ...p, updatedAt, content: relinkGuides(p.content) };
+  });
 {
   const owners = new Map();
   for (const p of posts) {
@@ -229,9 +236,16 @@ const readingNotes = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/guide-r
 const contentDir = path.join(PUBLIC, 'blog-content');
 fs.rmSync(contentDir, { recursive: true, force: true });
 fs.mkdirSync(contentDir, { recursive: true });
+const figureSizes = new Map();
 for (const p of sorted) {
   const note = readingNotes[p.slug];
   const md = note ? note + '\n\n' + p.content : p.content;
+  // Reserve each local figure's actual aspect ratio before lazy loading.
+  for (const [, src] of md.matchAll(/!\[[^\]]*\]\((\/media\/[a-zA-Z0-9_./-]+\.(?:png|jpe?g))\)/gi)) {
+    if (figureSizes.has(src) || src.includes('..')) continue;
+    const size = bannerSize(src);
+    if (size) figureSizes.set(src, [size.width, size.height]);
+  }
   const html = mdToHtml(md);
   const wordCount = html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
   fs.writeFileSync(
@@ -364,6 +378,19 @@ const blogUrls = sorted.map((p) => {
   const lastmod = p.updatedAt || p.publishedAt;
   return `  <url>\n    <loc>${APP_URL}/guides/${xmlEsc(encodeURIComponent(p.slug))}</loc>\n    <lastmod>${xmlEsc(lastmod)}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>`;
 }).join('\n');
+const figures = [...figureSizes.keys()].sort().map(src => {
+  const [width, height] = figureSizes.get(src);
+  return '  ' + JSON.stringify(src) + ': [' + width + ', ' + height + '],';
+});
+fs.writeFileSync(path.join(ROOT, 'src/components/blog/content/figureSizes.generated.ts'),
+  'export const figureSizes: Record<string, [number, number]> = {\n' + figures.join('\n') + '\n};\n');
+
+// A separately submittable set for guide-only Search Console reporting.
+fs.writeFileSync(path.join(PUBLIC, 'sitemap-guides.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${blogUrls}
+</urlset>
+`);
 sm = sm.replace(/\s*<\/urlset>\s*$/, `\n${blogUrls}\n</urlset>\n`);
 
 // 3b. docs URLs: the hand-written sitemap listed phantom routes
