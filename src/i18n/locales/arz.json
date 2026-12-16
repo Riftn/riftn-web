@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "شيل {{name}} من محفظتك",
+    "oldestFirst": "الأقدم الأول",
+    "newestFirst": "الأحدث الأول"
+  },
   "ownKeys": {
     "working": "العمل",
     "invalid": "مرفوض، استبدله",
@@ -2694,6 +2699,7 @@
     "searchResultCountPlural": "{{count}} نتيجة لـ \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "البلد",
     "seoTitle": "التلفزيون الحي: قنوات مجانية من حول العالم",
     "seoDescription": "شاهد قنوات تلفزيون حي مجانية من حول العالم على Riftn. أخبار، رياضة، ترفيه وغيرها, يتم بثها في المتصفح، بدون اشتراك مطلوب.",
     "srHeading": "Riftn Live TV — وسائل التواصل الاجتماعي اللامركزية، مقاومة الرقابة & حرية التعبير",
@@ -5072,6 +5078,9 @@
     "shopAllowanceUsed": "تم استخدام {{allowance}} من أصل {{allowance}}. قم بتخزين المزيد من توكن Riftn للحصول على شارة أعلى وفتحة أخرى."
   },
   "stages": {
+    "lowerHand": "نزّل إيدك",
+    "raiseHand": "ارفع إيدك",
+    "show": "عرض",
     "allStages": "كل الغرف الصوتية",
     "title": "الغرف الصوتية",
     "tabLive": "مباشر",

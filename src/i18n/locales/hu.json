@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Vedd le a tárcádról: {{name}}",
+    "oldestFirst": "Legrégebbi elöl",
+    "newestFirst": "Legújabb elöl"
+  },
   "ownKeys": {
     "working": "Feldolgozás alatt",
     "invalid": "Elutasítva, cseréld le",
@@ -2695,6 +2700,7 @@
     "searchResultCountPlural": "{{count}} találat \"{{query}}\"-ra"
   },
   "tv": {
+    "filterCountry": "Ország",
     "seoTitle": "Élő TV: Ingyenes csatornák a világ minden tájáról",
     "seoDescription": "Nézz ingyenes élő TV csatornákat a világ minden tájáról a Riftn-on. Hírek, sport, szórakoztatás és még sok más, közvetítve a böngészőben, nincs szükség előfizetésre.",
     "srHeading": "Riftn Live TV — Decentralizált közösségi média, cenzúrarezisztens és szabad véleménynyilvánítás",
@@ -5077,6 +5083,9 @@
     "shopAllowanceUsed": "{{allowance}} a {{allowance}} -ból használva. Stakeljen több Riftn tokent egy magasabb jelvényért és egy újabb slotért."
   },
   "stages": {
+    "lowerHand": "Engedd le a kezed",
+    "raiseHand": "Emeld fel a kezed",
+    "show": "Mutasd meg",
     "allStages": "Összes hangszoba",
     "title": "Hangszobák",
     "tabLive": "Élő",

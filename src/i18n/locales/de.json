@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "{{name}} aus deiner Wallet entfernen",
+    "oldestFirst": "Älteste zuerst",
+    "newestFirst": "Neueste zuerst"
+  },
   "ownKeys": {
     "working": "Wird verarbeitet",
     "invalid": "Abgelehnt, ersetze ihn",
@@ -2734,6 +2739,7 @@
     "searchResultCountPlural": "{{count}} Ergebnisse für \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "Land",
     "seoTitle": "Live TV: Kostenlose Kanäle aus der ganzen Welt",
     "seoDescription": "Schauen Sie sich kostenlose Live-TV-Kanäle aus der ganzen Welt auf Riftn an. Nachrichten, Sport, Unterhaltung und mehr, im Browser gestreamt, kein Abonnement erforderlich.",
     "srHeading": "Riftn Live TV — Dezentralisierte soziale Medien, zensurresistent und Meinungsfreiheit",
@@ -5114,6 +5120,9 @@
     "shopAllowanceUsed": "{{allowance}} von {{allowance}} verwendet. Setzen Sie mehr Riftn-Token für eine höhere Badge und einen weiteren Slot."
   },
   "stages": {
+    "lowerHand": "Hand senken",
+    "raiseHand": "Hand heben",
+    "show": "Anzeigen",
     "allStages": "Alle Audioräume",
     "title": "Audioräume",
     "tabLive": "Leben",

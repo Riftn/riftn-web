@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Keluarkan {{name}} daripada dompet anda",
+    "oldestFirst": "Terlama dahulu",
+    "newestFirst": "Terbaharu dahulu"
+  },
   "dmVideo": {"edit": "Edit video", "hiddenTag": "Tersembunyi", "tapToEdit": "Ketik untuk edit", "cover": "Kulit", "trim": "Potong", "mirror": "Cermin", "rotate": "Putar", "hide": "Sembunyi", "timer": "Pemasa", "sheetTitleAny": "Edit sebelum menghantar", "close": "Tutup", "replace": "Ganti", "hiddenUntilTap": "Disembunyikan sehingga mereka mengetuknya", "pause": "Jeda", "play": "Mainkan video", "mute": "Nyahaktifkan bunyi", "unmute": "Aktifkan bunyi", "scrub": "Tatal video", "addMore": "Tambah foto atau video", "trimAria": "Seret hujung untuk memotong", "coverAria": "Ketuk bingkai untuk menetapkan kulit", "coverHint": "Ketuk bingkai untuk menetapkan kulit", "coverOwn": "Gambar anda", "coverAuto": "Auto", "uploadCover": "Muat naik gambar kulit", "mirrored": "Dicerminkan", "original": "Asal", "rotate90": "Putar 90°", "showNormally": "Tunjuk seperti biasa", "showNormallyBody": "Mereka melihatnya serta-merta", "hideUntilTap": "Sembunyi sehingga diketuk", "hideUntilTapBody": "Dikaburkan sehingga mereka mengetuknya", "hidePrice": "Sembunyi di sebalik harga", "hidePriceBody": "Dikaburkan sehingga mereka membayar anda", "priceUnavailable": "Tiada dalam sembang ini", "timerOff": "Mati", "timerOffBody": "Ia kekal dalam sembang.", "timerViewBody": "Hilang untuk anda berdua sebaik sahaja mereka melihatnya.", "confirm": "Sahkan", "lockedFor": "Buka kunci untuk {{value1}} token", "lockedForUsd": "Buka kunci untuk {{value1}}", "editItem": "Edit item {{value1}}", "kept": "{{time}} disimpan", "timerTimeBody": "Hilang untuk anda berdua {{value1}} selepas anda menghantarnya.", "destruct": {"3600":"1 jam","43200":"12 jam","86400":"1 hari","604800":"1 minggu","31536000":"1 tahun","view":"1 tontonan"}, "destructShort": {"view":"1 tontonan"}, "destructSecs": "{{n}} saat"},
   "postBg": {
     "names": {
@@ -2804,6 +2809,7 @@
     "arrangeButton": "Susun siaran"
   },
   "tv": {
+    "filterCountry": "Negara",
     "seoTitle": "Live TV: Saluran Percuma Dari Seluruh Dunia",
     "seoDescription": "Tonton saluran TV langsung percuma dari seluruh dunia di Riftn. Berita, sukan, hiburan dan banyak lagi, disiarkan dalam pelayar, tiada langganan diperlukan.",
     "srHeading": "Riftn Live TV — Media Sosial Terdesentralisasi, Tahan Penapisan & Kebebasan Bersuara",
@@ -5134,6 +5140,9 @@
     "shopAllowanceUsed": "{{allowance}} daripada {{allowance}} digunakan. Pertaruhkan lebih banyak token Riftn untuk lencana yang lebih tinggi dan satu lagi slot."
   },
   "stages": {
+    "lowerHand": "Turunkan tangan",
+    "raiseHand": "Angkat tangan",
+    "show": "Tunjukkan",
     "allStages": "Semua bilik audio",
     "title": "Bilik audio",
     "tabLive": "Secara Langsung",

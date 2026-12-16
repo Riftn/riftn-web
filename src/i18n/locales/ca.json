@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Treu {{name}} de la cartera",
+    "oldestFirst": "Els més antics primer",
+    "newestFirst": "Els més nous primer"
+  },
   "dmVideo": {"edit": "Edita el vídeo", "hiddenTag": "Ocult", "tapToEdit": "Toca per editar", "cover": "Coberta", "trim": "Retalla", "mirror": "Reflecteix", "rotate": "Gira", "hide": "Amaga", "timer": "Temporitzador", "sheetTitleAny": "Edita abans d'enviar", "close": "Tanca", "replace": "Substitueix", "hiddenUntilTap": "Ocult fins que hi toquin", "pause": "Pausa", "play": "Reprodueix el vídeo", "mute": "Silencia", "unmute": "Activa el so", "scrub": "Fes un recorregut pel vídeo", "addMore": "Afegeix fotos o vídeos", "trimAria": "Arrossega els extrems per retallar", "coverAria": "Toca un fotograma per establir-lo com a portada", "coverHint": "Toca un fotograma per establir-lo com a portada", "coverOwn": "La teva foto", "coverAuto": "Automàtic", "uploadCover": "Puja una imatge de portada", "mirrored": "Reflectit", "original": "Original", "rotate90": "Gira 90°", "showNormally": "Mostra normalment", "showNormallyBody": "Ho veuen de seguida", "hideUntilTap": "Amaga fins que s’hi toqui", "hideUntilTapBody": "Es veurà borrosa fins que hi toquin", "hidePrice": "Amaga-ho darrere d'un preu", "hidePriceBody": "Es mostra borrosa fins que et paguin", "priceUnavailable": "No en aquest xat", "timerOff": "Desactivat", "timerOffBody": "Es queda al xat.", "timerViewBody": "Desapareixerà per a tots dos un cop l'hagin vist.", "confirm": "Confirma", "lockedFor": "Desbloqueja per {{value1}} fitxes", "lockedForUsd": "Desbloqueja per a {{value1}}", "editItem": "Modifica l'element {{value1}}", "kept": "{{time}} mantingut", "timerTimeBody": "Desapareixerà per a tots dos {{value1}} després d'enviar-ho.", "destruct": {"3600":"1 hora","43200":"12 hores","86400":"1 dia","604800":"1 setmana","31536000":"1 any","view":"1 visualització"}, "destructShort": {"view":"1 visualització"}, "destructSecs": "{{n}} seg"},
   "postBg": {
     "names": {
@@ -2541,6 +2546,7 @@
     "arrangeButton": "Ordena les publicacions"
   },
   "tv": {
+    "filterCountry": "País",
     "seoTitle": "TV en Directe: Canals Gratuïts de Tot el Món",
     "seoDescription": "Mira canals de TV en directe gratuïts de tot el món a Riftn. Notícies, esports, entreteniment i més, transmès al navegador, sense necessitat de subscripció.",
     "srHeading": "Riftn Live TV — Xarxa Social Descentralitzada, Resistent a la Censura i Llibertat d'Expressió",
@@ -4871,6 +4877,9 @@
     "shopAllowanceUsed": "{{allowance}} de {{allowance}} utilitzats. Fes staking de més testimonis Riftn per a un distintiu superior i una altra ranura."
   },
   "stages": {
+    "lowerHand": "Baixa la mà",
+    "raiseHand": "Aixeca la mà",
+    "show": "Mostra",
     "allStages": "Totes les sales d'àudio",
     "title": "Sales d'àudio",
     "tabLive": "En directe",

@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Odeberte {{name}} ze své peněženky",
+    "oldestFirst": "Nejstarší jako první",
+    "newestFirst": "Nejnovější jako první"
+  },
   "ownKeys": {
     "working": "Probíhá",
     "invalid": "Odmítnut, nahraďte ho",
@@ -2713,6 +2718,7 @@
     "searchResultCountPlural": "{{count}} výsledků pro \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "Země",
     "seoTitle": "Live TV: Bezplatné kanály z celého světa",
     "seoDescription": "Sledujte bezplatné živé TV kanály z celého světa na Riftn. Zprávy, sport, zábava a další, streamováno v prohlížeči, není potřeba předplatné.",
     "srHeading": "Riftn Live TV — Decentralizované sociální sítě, odolné vůči cenzuře a svoboda projevu",
@@ -5095,6 +5101,9 @@
     "shopAllowanceUsed": "Použito {{allowance}} z {{allowance}}. Vsaďte více tokenů Riftn pro vyšší odznak a další slot."
   },
   "stages": {
+    "lowerHand": "Spusťte ruku",
+    "raiseHand": "Zvedněte ruku",
+    "show": "Zobrazit",
     "allStages": "Všechny audio místnosti",
     "title": "Audio místnosti",
     "tabLive": "Živě",

@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Comot {{name}} for your wallet",
+    "oldestFirst": "Na old one first",
+    "newestFirst": "Na fresh one first"
+  },
   "ownKeys": {
     "working": "Wokking",
     "invalid": "Dem reject am, change am",
@@ -2667,6 +2672,7 @@
     "searchResultCountPlural": "{{count}} result fo \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "Kontri",
     "seoTitle": "Live TV: Free Channel From Around da World",
     "seoDescription": "Wach free live TV channel from around da world on Riftn. News, sport, entertainment and moa, stream from browser, no subscription need.",
     "srHeading": "Riftn Live TV — Decentralised Social Media, Censorship Resistant & Freedom of Speech",
@@ -5022,6 +5028,9 @@
     "shopAllowanceUsed": "{{allowance}} of {{allowance}} use wey. Stake more Riftn token fo’ higher badge na slot tori."
   },
   "stages": {
+    "lowerHand": "Put hand down",
+    "raiseHand": "Raise hand",
+    "show": "Show",
     "allStages": "All Audio room dem",
     "title": "Audio room dem",
     "tabLive": "Live",

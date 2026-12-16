@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "{{name}}-ta billeteraykimanta hurquy",
+    "oldestFirst": "Ñawpaq kaqkunata ñawpaqpi",
+    "newestFirst": "Musuqkunata ñawpaqpi"
+  },
   "ownKeys": {
     "working": "Llamkay",
     "invalid": "Mana chaskisqa, tikray",
@@ -2695,6 +2700,7 @@
     "searchResultCountPlural": "{{count}} &quot;{{query}}&quot; nisqapaq taripaykuna."
   },
   "tv": {
+    "filterCountry": "Suyu",
     "seoTitle": "Kawsaq TV: Tukuy pachamanta mana qullqiyuq Canalkuna",
     "seoDescription": "Riftn nisqapi tukuy pachamanta mana qullqiyuq kawsaq TV canalkunata qhaway. Willakuykuna, pukllaykuna, kusirikuykuna chaymanta aswan, navegador kaqpi purichisqa, mana suscripción necesitakun.",
     "srHeading": "Riftn Kawsaq TV — Descentralizado Social Media, Censura Resistente & Libertad de Rima",
@@ -5093,6 +5099,9 @@
     "shopAllowanceUsed": "{{allowance}} de {{allowance}} llamk'achisqa. Aswan Riftn tokenkunata apuesta huk aswan hatun insigniapaq chaymanta huk ranurapaq."
   },
   "stages": {
+    "lowerHand": "Makiyki urayachiy",
+    "raiseHand": "Makiyki wichachiy",
+    "show": "Rikuchiy",
     "allStages": "Tukuy rimanakuy wasikuna",
     "title": "Rimanakuy wasikuna",
     "tabLive": "Kawsay",

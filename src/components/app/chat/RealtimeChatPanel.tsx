@@ -33,6 +33,7 @@ import { BadgeIcon } from '@/components/app/BadgeIcon';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { ChatLinkTextarea } from '@/components/app/chat/ChatLinkTextarea';
+import { EmojiPicker } from '@/components/app/chat/EmojiPicker';
 import { formatTimeAgo } from '@/lib/feed-utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { useDraft } from '@/hooks/use-draft';
@@ -120,6 +121,8 @@ export interface RealtimeChatPanelProps {
    * the life of the room. Omit it and the composer behaves as before.
    */
   draftKey?: string | null;
+  /** Adds the shared emoji picker to the composer, beside send. */
+  showEmojiPicker?: boolean;
 }
 
 /** Avatar with cascading fallback: primary → CDN → initials */
@@ -215,6 +218,7 @@ export function RealtimeChatPanel({
   footer,
   onClick,
   draftKey,
+  showEmojiPicker = false,
 }: RealtimeChatPanelProps) {
   const { t: _copy } = _useCopy();
   const title = titleProp ?? _copy("copy.1c7cc7287ca8", { defaultValue: "Live chat" });
@@ -595,7 +599,15 @@ export function RealtimeChatPanel({
                 rows={1}
               />
             </div>
-            <div className="flex items-center justify-end pt-1">
+            <div className={cn('flex items-center pt-1', showEmojiPicker ? 'justify-between' : 'justify-end')}>
+              {showEmojiPicker && (
+                <EmojiPicker
+                  label={_copy('emojiPicker.tabEmoji')}
+                  onEmojiSelect={(emoji) => {
+                    setNewMessage((draft) => (draft + emoji).slice(0, maxLength));
+                  }}
+                />
+              )}
               <Button
                 size="icon"
                 onClick={handleSend}

@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Zdejmij {{name}} z portfela",
+    "oldestFirst": "Od najstarszych",
+    "newestFirst": "Od najnowszych"
+  },
   "ownKeys": {
     "working": "W trakcie",
     "invalid": "Odrzucony, wymień go",
@@ -2715,6 +2720,7 @@
     "searchResultCountPlural": "{{count}} wyniki dla {{query}}"
   },
   "tv": {
+    "filterCountry": "Kraj",
     "seoTitle": "Live TV: Bezpłatne kanały z całego świata",
     "seoDescription": "Oglądaj bezpłatne kanały telewizji na żywo z całego świata na Riftn. Wiadomości, sport, rozrywka i wiele więcej, transmitowane w przeglądarce, bez potrzeby subskrypcji.",
     "srHeading": "Riftn Live TV — Zdecentralizowane media społecznościowe, odporne na cenzurę i wolność słowa",
@@ -5083,6 +5089,9 @@
     "shopAllowanceUsed": "Wykorzystano {{allowance}} z {{allowance}}. Zablokuj więcej tokenów Riftn, aby uzyskać wyższą odznakę i dodatkowe miejsce."
   },
   "stages": {
+    "lowerHand": "Opuść rękę",
+    "raiseHand": "Podnieś rękę",
+    "show": "Pokaż",
     "allStages": "Wszystkie pokoje audio",
     "title": "Pokoje audio",
     "tabLive": "Na żywo",

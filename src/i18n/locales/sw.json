@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Ondoa {{name}} kwenye pochi yako",
+    "oldestFirst": "Ya zamani zaidi kwanza",
+    "newestFirst": "Mpya zaidi kwanza"
+  },
   "ownKeys": {
     "working": "Inafanya kazi",
     "invalid": "Umekataliwa, ubadilishe",
@@ -2714,6 +2719,7 @@
     "searchResultCountPlural": "{{count}} matokeo ya \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "Nchi",
     "seoTitle": "TV ya Moja kwa Moja: Vituo vya Bure Kutoka Ulimwenguni Pote",
     "seoDescription": "Tazama chaneli za TV za moja kwa moja za bure kutoka kote ulimwenguni kwenye Riftn. Habari, michezo, burudani na zaidi, zinazotiririka kwenye kivinjari, hakuna usajili unaohitajika.",
     "srHeading": "Riftn Live TV — Mitandao ya Kijamii Iliyogatuliwa, Inastahimili Udhibiti & Uhuru wa Kusema",
@@ -5082,6 +5088,9 @@
     "shopAllowanceUsed": "{{allowance}} kati ya {{allowance}} zimetumika. Weka tokeni zaidi za Riftn kwa beji ya juu na nafasi nyingine."
   },
   "stages": {
+    "lowerHand": "Punguza mkono",
+    "raiseHand": "Inua mkono",
+    "show": "Onyesha",
     "allStages": "Vyumba vyote vya sauti",
     "title": "Vyumba vya sauti",
     "tabLive": "Moja kwa moja",

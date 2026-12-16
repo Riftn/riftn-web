@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "ウォレットから {{name}} を削除",
+    "oldestFirst": "古い順",
+    "newestFirst": "新しい順"
+  },
   "ownKeys": {
     "working": "処理中",
     "invalid": "キーが拒否されました、置き換えます",
@@ -2715,6 +2720,7 @@
     "searchResultCountPlural": "「{{query}}」の検索結果{{count}}件"
   },
   "tv": {
+    "filterCountry": "国",
     "seoTitle": "ライブTV: 世界中の無料チャンネル",
     "seoDescription": "世界中の無料ライブTVチャンネルをRiftnで視聴できます。ニュース、スポーツ、エンターテインメントなど, ブラウザでストリーミング、サブスクリプション不要。",
     "srHeading": "Riftn Live TV — 分散型ソーシャルメディア、検閲耐性 & 言論の自由",
@@ -5095,6 +5101,9 @@
     "shopAllowanceUsed": "{{allowance}} / {{allowance}} を使用しました。より高いバッジと別のスロットを得るには、Riftnトークンをさらにステークしてください。"
   },
   "stages": {
+    "lowerHand": "手を下げる",
+    "raiseHand": "手を挙げる",
+    "show": "表示",
     "allStages": "すべての音声ルーム",
     "title": "音声ルーム",
     "tabLive": "ライブ",

@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Haal {{name}} uit jou beursie",
+    "oldestFirst": "Oudste eerste",
+    "newestFirst": "Nuutste eerste"
+  },
   "ownKeys": {
     "working": "Besig",
     "invalid": "Verwerp, vervang dit",
@@ -2722,6 +2727,7 @@
     "logout": "Teken uit"
   },
   "tv": {
+    "filterCountry": "Land",
     "seoTitle": "Live TV: Gratis Kanale Uit Die Hele Wêreld",
     "seoDescription": "Kyk gratis live TV-kanale uit die hele wêreld op Riftn. Nuus, sport, vermaak en meer, gestroom in die blaaier, geen inskrywing nodig.",
     "srHeading": "Riftn Live TV — Gedesentraliseerde Sosiale Media, Sensuurbestendig & Vryheid van Spraak",
@@ -5104,6 +5110,9 @@
     "shopAllowanceUsed": "{{allowance}} van {{allowance}} gebruik. Staking meer Riftn tokens vir 'n hoër badge en nog 'n gleuf."
   },
   "stages": {
+    "lowerHand": "Laer hand",
+    "raiseHand": "Lig hand op",
+    "show": "Wys",
     "allStages": "Alle oudiokamers",
     "title": "Oudiokamers",
     "tabLive": "Regstreeks",

@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "{{name}}-ı pul kisəndən çıxar",
+    "oldestFirst": "Ən köhnələr əvvəl",
+    "newestFirst": "Ən yenilər əvvəl"
+  },
   "ownKeys": {
     "working": "İşləyir",
     "invalid": "Rədd edildi, onu dəyişin",
@@ -2694,6 +2699,7 @@
     "searchResultCountPlural": "{{count}} \"{{query}}\" üçün nəticələr"
   },
   "tv": {
+    "filterCountry": "Ölkə",
     "seoTitle": "Live TV: Dünyanın Hər Yerindən Pulsuz Kanallar",
     "seoDescription": "Riftn-da dünyanın hər yerindən pulsuz canlı TV kanallarını izləyin. Xəbərlər, idman, əyləncə və daha çoxu, brauzerə yayımlanır, abonelik tələb olunmur.",
     "srHeading": "Riftn Live TV — Mərkəzləşdirilməmiş Sosial Media, Senzuraya Müqavimət & Söz Azadlığı",
@@ -5072,6 +5078,9 @@
     "shopAllowanceUsed": "{{allowance}} / {{allowance}} istifadə edildi. Daha yüksək nişan və başqa bir yer üçün daha çox Riftn tokeni steykinq edin."
   },
   "stages": {
+    "lowerHand": "Əlini aşağı sal",
+    "raiseHand": "Əlini qaldır",
+    "show": "Göstər",
     "allStages": "Bütün səsli otaqlar",
     "title": "Səsli otaqlar",
     "tabLive": "Canlı",

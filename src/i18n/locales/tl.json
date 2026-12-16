@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Alisin ang {{name}} sa iyong wallet",
+    "oldestFirst": "Pinakaluma muna",
+    "newestFirst": "Pinakabago muna"
+  },
   "ownKeys": {
     "working": "Nagtatrabaho",
     "invalid": "Tinanggihan, palitan ito",
@@ -2753,6 +2758,7 @@
     "searchResultCountPlural": "Mga resulta ng {{count}} para sa \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "Bansa",
     "seoTitle": "Live TV: Libreng Channels Mula sa Buong Mundo",
     "seoDescription": "Manood ng libreng live TV channels mula sa buong mundo sa Riftn. Balita, sports, entertainment at marami pang iba, streamed sa browser, walang subscription na kailangan.",
     "srHeading": "FacebookTwitterLinkedInRedditWhatsappGoogle + TumblrPinterestVkEmail",
@@ -5121,6 +5127,9 @@
     "shopAllowanceUsed": "{{allowance}} sa {{allowance}} ang nagamit. Mag-stake ng mas maraming Riftn tokens para sa mas mataas na badge at isa pang slot."
   },
   "stages": {
+    "lowerHand": "Ibaba ang kamay",
+    "raiseHand": "Itaas ang kamay",
+    "show": "Ipakita",
     "allStages": "Lahat ng audio room",
     "title": "Mga audio room",
     "tabLive": "Buhay",

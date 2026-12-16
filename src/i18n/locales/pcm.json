@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Comot {{name}} from your wallet",
+    "oldestFirst": "Wetin Oldest first",
+    "newestFirst": "Wetin Newest first"
+  },
   "ownKeys": {
     "working": "E dey work",
     "invalid": "Dem reject am, change am",
@@ -2660,6 +2665,7 @@
     "searchResultCountPlural": "{{count}} results wey match \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "Country",
     "seoTitle": "Live TV: Free Channels From All Over the World",
     "seoDescription": "Watch free live TV channels from all over the world for Riftn. News, sports, entertainment and more, streaming for browser, no subscription needed.",
     "srHeading": "Riftn Live TV — Decentralised Social Media, Wey No Dey Censor & Freedom of Speech",
@@ -5013,6 +5019,9 @@
     "shopAllowanceUsed": "You don use {{allowance}} of {{allowance}}. Stake more Riftn tokens for higher badge and another slot."
   },
   "stages": {
+    "lowerHand": "Lower hand",
+    "raiseHand": "Raise hand",
+    "show": "Show",
     "allStages": "All Audio room dem",
     "title": "Audio room dem",
     "tabLive": "Dei",
