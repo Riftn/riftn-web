@@ -385,7 +385,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
     </div>
   );
   const postModes = (
-    <div className="flex items-center justify-center flex-wrap gap-x-3 gap-y-1 px-4 pt-2 pb-1 text-xs font-medium">
+    <div data-post-mode-tabs className="flex min-w-0 items-center justify-center flex-wrap gap-x-2 gap-y-1 text-xs font-medium sm:gap-x-3">
       <button type="button" aria-pressed={!articleMode && state.liveMode === null} onClick={selectPostMode} className={cn('transition-colors', !articleMode && state.liveMode === null ? 'text-white' : 'text-white/55 hover:text-white')}>{_copy("copy.a5554622c655", { defaultValue: "Post" })}</button>
       <span className="text-white/25" aria-hidden="true">|</span>
       <button type="button" aria-pressed={state.liveMode === 'video'} onClick={() => selectLiveMode('video')} className={cn('transition-colors', state.liveMode === 'video' ? 'text-white' : 'text-white/55 hover:text-white')}>{_copy("copy.9d4e6fe6676d", { defaultValue: "Livestream" })}</button>

@@ -583,16 +583,20 @@ export function PostContentArea({
           <AvatarImage src={userAvatarUrl || undefined} />
           <AvatarFallback>{displayName.charAt(0).toUpperCase()}</AvatarFallback>
         </Avatar>
-        {isQuote && (
+        {isQuote ? (
           <span className="mx-3 min-w-0 flex-1 truncate font-semibold text-white">
             {_copy('copy.6570c039b004', { defaultValue: 'Quote post' })}
           </span>
+        ) : (
+          // Post / Livestream / Stages / Article share the top bar with the
+          // avatar and the X, so the text box starts right under it.
+          <div className="mx-2 min-w-0 flex-1">{modeTabs}</div>
         )}
         <DrawerClose className={iconButton} aria-label={_copy("copy.7d9eb7acb13e", { defaultValue: "Close" })}>
           <X className="h-5 w-5" />
         </DrawerClose>
       </div>
-      {modeTabs}
+      {isQuote && modeTabs && <div className="px-4 pt-2 pb-1">{modeTabs}</div>}
       <div 
         // A live setup sheet keeps one height (PostModal); this box takes the
         // room that is left, so switching Title or Category on adds a field
@@ -685,7 +689,7 @@ export function PostContentArea({
           )}
         </AnimatePresence>
         {/* One full-width editor below the avatar and control row. */}
-        <div className="mt-3 min-w-0">
+        <div className={cn("min-w-0", isQuote ? "mt-3" : "mt-2")}>
             {/* Content warning: shown instead of the post until a viewer opens it. */}
             {contentWarning !== null && contentWarning !== undefined && onContentWarningChange && (
               <div className="mb-2 flex items-center gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2">
