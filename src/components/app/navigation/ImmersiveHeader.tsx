@@ -1,4 +1,4 @@
-import { useRef, type MouseEventHandler } from 'react';
+import { Suspense, useRef, type MouseEventHandler, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Plus } from 'lucide-react';
@@ -14,6 +14,7 @@ import { exploreSearchHref } from './nav-search';
 
 interface Props {
   post: boolean;
+  logo?: ReactNode;
   onHome: MouseEventHandler<HTMLButtonElement>;
   onCreate: () => void;
   onWarm: () => void;
@@ -23,13 +24,14 @@ interface Props {
   account?: { name: string; avatar: string | null; unread: number };
 }
 
-export function ImmersiveHeader({ post, onHome, onCreate, onWarm, actionLabel, connecting, signedIn, account }: Props) {
+export function ImmersiveHeader({ post, logo, onHome, onCreate, onWarm, actionLabel, connecting, signedIn, account }: Props) {
   const { t } = useTranslation();
   const { toggleCollapse, isCollapsed } = useSidebarCollapse();
   const { addToHistory } = useSearchHistory();
   const navigate = useNavigate();
   const input = useRef<HTMLInputElement>(null);
   const overlay = useAnyOverlayOpen();
+  const defaultLogo = <img src={wordmark} alt="Riftn" width={108} height={36} />;
 
   function goBack() {
     if (closeCommentsSplit()) return;
@@ -45,7 +47,7 @@ export function ImmersiveHeader({ post, onHome, onCreate, onWarm, actionLabel, c
           <Menu className="size-6" />
         </button>
         <button type="button" onClick={onHome} aria-label={t('nav.home')}>
-          <img src={wordmark} alt="Riftn" width={108} height={36} />
+          <Suspense fallback={defaultLogo}>{logo ?? defaultLogo}</Suspense>
         </button>
         {post && <button type="button" className="im-icon" onClick={goBack} data-post-nav-back
           aria-label={t('copy.34c445f7d739', { defaultValue: 'Back to feed' })}>

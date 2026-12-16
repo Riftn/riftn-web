@@ -104,7 +104,7 @@ export function playChristmasScene(canvas, scene, greeting, rtl) {
     c.globalAlpha *= clamp(a);
     c.fillStyle = fill;
     c.fill(wordmark);
-    c.fillStyle = shade(c, 457, 35, 487, 212, '#ffedb6', '#ffda83', '#fff0bd', '#ecae49');
+    c.fillStyle = shade(c, 457, 35, 487, 212, ...CROSS_GOLD);
     c.fill(cross);
     c.restore();
   }
@@ -849,7 +849,7 @@ export function playChristmasScene(canvas, scene, greeting, rtl) {
 }
 
 // Letter outlines from riftn-wordmark-white.svg, with a Christmas-only cross.
-const WORDMARK_PATH = [
+export const WORDMARK_PATH = [
   'M45.062,212.122C43.66,212.082 43.42,212.06 43.062,211.939C42.528,211.759 42.294,211.572 42.1,211.172C41.667,210.277',
   '41.646,209.769 41.664,200.625C41.671,196.861 41.694,182.334 41.713,168.344C41.733,154.353 41.777,141.753',
   '41.81,140.344C41.905,136.368 42.005,135.719 43.001,132.594C43.205,131.951 44.215,129.815 44.594,129.222C44.712,129.038',
@@ -1221,7 +1221,8 @@ const WORDMARK_PATH = [
   '197.76,61.995C196.943,62.412 195.414,62.7 194.156,62.674C193.881,62.668 192.658,62.645 191.438,62.622Z'
 ].join(' ');
 
-const CROSS_PATH = [
+export const CROSS_GOLD = ['#ffedb6', '#ffda83', '#fff0bd', '#ecae49'];
+export const CROSS_PATH = [
   'M467.406,212.124C466.032,212.076 464.769,211.939 464.188,211.776C463.998,211.723 463.562,211.551 463.219,211.395C462.875,211.239',
   '462.418,211.031 462.203,210.934C461.699,210.705 460.433,209.823 460.172,209.517C460.061,209.388 459.812,209.113',
   '459.62,208.906C459.085,208.332 458.208,206.949 457.857,206.125C457.06,204.254 457.008,203.948 456.942,200.75C456.913,199.358',
