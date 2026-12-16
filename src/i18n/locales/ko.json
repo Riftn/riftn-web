@@ -137,6 +137,9 @@
     "destructShortSecs": "{{n}}초"
   },
   "postBg": {
+    "names": {
+      "photo": "내 사진"
+    },
     "addMedia": "사진, GIF 또는 동영상 추가",
     "changeMedia": "사진, GIF 또는 동영상 변경",
     "mediaType": "사진, GIF 또는 동영상을 선택하세요.",

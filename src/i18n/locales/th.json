@@ -137,6 +137,9 @@
     "destructShortSecs": "{{n}}ว."
   },
   "postBg": {
+    "names": {
+      "photo": "รูปภาพของคุณ"
+    },
     "addMedia": "เพิ่มรูปภาพ GIF หรือวิดีโอ",
     "changeMedia": "เปลี่ยนรูปภาพ GIF หรือวิดีโอ",
     "mediaType": "เลือกรูปภาพ GIF หรือวิดีโอ",

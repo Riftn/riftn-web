@@ -137,6 +137,9 @@
     "destructShortSecs": "{{n}}с"
   },
   "postBg": {
+    "names": {
+      "photo": "Сиздин сүрөтүңүз"
+    },
     "addMedia": "Сүрөт, GIF же видео кошуу",
     "changeMedia": "Сүрөттү, GIF же видеону алмаштыруу",
     "mediaType": "Сүрөт, GIF же видео тандаңыз.",

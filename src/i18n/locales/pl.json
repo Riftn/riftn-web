@@ -135,6 +135,9 @@
     "destructSecs": "{{n}} sek."
   },
   "postBg": {
+    "names": {
+      "photo": "Twoje zdjęcie"
+    },
     "addMedia": "Dodaj obraz, GIF lub film",
     "changeMedia": "Zmień obraz, GIF lub film",
     "mediaType": "Wybierz obraz, GIF lub film.",

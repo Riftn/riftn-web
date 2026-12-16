@@ -38,7 +38,7 @@ import type { BackgroundMode, BackgroundOptions } from '@/lib/studio/background'
 import { getNFTInfo } from '@/lib/api/dehub';
 import { buildVideoUrl } from '@/lib/media-url';
 import { endLiveReaction, startLiveReaction } from '@/lib/remix-links';
-import { tokenIdFromPostUrl } from '@/lib/remix/reactions';
+import { resolvePostTarget } from '@/lib/resolve-post-target';
 import { checkRemixSource } from '@/lib/remix/checkRemixSource';
 
 const chip = (on: boolean) =>
@@ -290,17 +290,17 @@ export function SourcesPanel({ sources, frameAspect, streamTokenId }: { sources:
    */
   const addReaction = async () => {
     const raw = (reactLink ?? '').trim();
-    const tokenId = /^\d+$/.test(raw) ? Number(raw) : tokenIdFromPostUrl(raw);
-    if (!tokenId) {
-      toast.error(t('studioDeck.sources.reactInvalid', 'Paste a link to a Riftn video.'));
-      return;
-    }
     if (!streamTokenId) {
       toast.error(t('studioDeck.sources.reactNotLive', 'Go live first, then add the video.'));
       return;
     }
     setAdding(true);
     try {
+      const tokenId = Number(await resolvePostTarget(raw));
+      if (!tokenId) {
+        toast.error(t('studioDeck.sources.reactInvalid', 'Paste a link to a Riftn video.'));
+        return;
+      }
       await checkRemixSource(`https://riftn.com/app/post/${tokenId}`, 'react');
       const post = await getNFTInfo(String(tokenId));
       // Marks the stream for the viewers' chip, the original's credit and its
