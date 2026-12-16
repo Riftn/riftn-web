@@ -8,11 +8,21 @@ export const socialMediaMonetizationPost: BlogPostType = {
   content: `
 A creator earning a tip, selling a subscription and showing an ad is dealing with three different revenue calculations. Compare the same source of income and check which costs come out first.
 
+## What a 100-unit Riftn payment leaves
+
+| Badge | Platform fee | Creator amount before other costs |
+| --- | --- | --- |
+| No badge | 10% | 90 |
+| Crab | 9.31% | 90.69 |
+| Megalodon | 1% | 99 |
+
+Use the applicable tier for an eligible tip, subscription or pay-per-view purchase. A watch bounty pays an eligible viewer from a separate budget. For an ad-supported video, check the ad terms instead. [Compare direct payments with Hive and 3Speak rewards](/guides/riftn-vs-hive-blog-vs-3speak-creator-rewards).
+
 ## What the creator keeps
 
 | Platform and product | Creator share | Basis |
 | --- | --- | --- |
-| Riftn tips, pay-per-view, subscriptions and bounties | 90% to 99% | After a 10% standard platform fee or as little as 1% with Megalodon |
+| Riftn tips, pay-per-view and subscriptions | 90% to 99% | After a 10% standard platform fee or as little as 1% with Megalodon |
 | YouTube Watch Page ads | 55% | Net ad revenue under the Watch Page Monetization Module |
 | Twitch Plus subscriptions | 60% or 70% | Eligible net subscription revenue at the qualifying Plus level |
 

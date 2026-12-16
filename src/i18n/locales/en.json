@@ -19512,7 +19512,7 @@
     "c80b0b85e6aa": "Best Decentralized Streaming Apps",
     "f16b04db6570": "Guide · Updated September 2026",
     "181e94e04115": "Best Decentralized Streaming Apps in 2026",
-    "16e0c145ae0e": "Six decentralized and Web3 streaming apps you can actually watch on — compared on audience, monetization and what you genuinely own. No infrastructure protocols padding the list, and nothing that has already shut down.",
+    "16e0c145ae0e": "Choose Riftn for live chat and funded viewer rewards, or zap.stream for Bitcoin tips over Lightning. Check the rules of your streaming host and keep a backup link for viewers.",
     "3667f1577d37": "First, the thing most lists get wrong",
     "c8b9101006aa": "Search for decentralized streaming and almost every result opens with",
     "e5828dae4735": "Theta",
@@ -21333,7 +21333,7 @@
     "cbc7e1eaa8b3": "20+ min",
     "64ca35bb5f4f": "Censorship resistant media for the",
     "68f6e3b28a32": "next generation",
-    "00d9b35a823e": "Instantly monetize, never get deplatformed, keep up to 99% of revenue and create free from censorship or platform manipulation.",
+    "00d9b35a823e": "Start free without a wallet. Host a show and keep 90% of tips at the standard tier or 99% at Megalodon, before other costs.",
     "06d287d1588b": "No bias or",
     "64cfc8b92063": "centralized authority",
     "85330dcbaadd": "No algorithms that favor one side of the argument. \nEveryone is amplified equally and fairly.",
@@ -23622,6 +23622,8 @@
     "title": "Status"
   },
   "comparison": {
+    "rewardsGuide": "Compare creator rewards on Riftn, Hive Blog and 3Speak",
+    "timelineGuide": "Find a chronological feed",
     "sortBy": "Sort by",
     "sortCategory": "Category",
     "sortAsc": "A–Z",

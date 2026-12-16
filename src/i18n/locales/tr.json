@@ -19526,7 +19526,7 @@
     "c80b0b85e6aa": "En İyi Merkezi Olmayan Akış Uygulamaları",
     "f16b04db6570": "Kılavuz · Eylül 2026 'da güncellendi",
     "181e94e04115": "2026 'nın En İyi Merkezi Olmayan Akış Uygulamaları",
-    "16e0c145ae0e": "Kitle, para kazanma ve gerçekten sahip olduklarınızla karşılaştırıldığında, gerçekten izleyebileceğiniz altı merkezi olmayan ve Web3 akış uygulaması. Listeyi dolduran hiçbir altyapı protokolü yok ve zaten kapatılmış bir şey yok.",
+    "16e0c145ae0e": "Canlı sohbet ve fonlanan izleyici ödülleri için Riftn, Lightning ile Bitcoin bahşişleri için zap.stream seç. Yayın hizmetinin kurallarını kontrol et ve izleyiciler için yedek bir bağlantı hazırla.",
     "3667f1577d37": "İlk olarak, çoğu listenin yanlış yaptığı şey",
     "c8b9101006aa": "Merkezi olmayan akış arayın ve hemen hemen her sonuç",
     "e5828dae4735": "Teta",
@@ -21347,7 +21347,7 @@
     "cbc7e1eaa8b3": "20+ dk",
     "64ca35bb5f4f": "Sansüre dayanıklı medya",
     "68f6e3b28a32": "yeni nesil",
-    "00d9b35a823e": "Anında para kazanın, asla platformdan düşmeyin, gelirin % 99 'unu koruyun ve sansür veya platform manipülasyonundan arındırın.",
+    "00d9b35a823e": "Cüzdan olmadan ücretsiz başla. Canlı yayında diğer masraflar öncesinde bahşişlerin standart seviyede %90’ını, Megalodon seviyesinde %99’unu al.",
     "06d287d1588b": "Önyargı yok veya",
     "64cfc8b92063": "merkezi otorite",
     "85330dcbaadd": "Argümanın bir tarafını destekleyen algoritma yok. \nHerkes eşit ve adil bir şekilde büyütülür.",
@@ -23661,6 +23661,8 @@
     "title": "Notlar"
   },
   "comparison": {
+    "rewardsGuide": "Riftn, Hive Blog ve 3Speak ödüllerini karşılaştır",
+    "timelineGuide": "Kronolojik akış bul",
     "sortBy": "Sıralama",
     "sortCategory": "Kategori",
     "sortAsc": "A–Z",

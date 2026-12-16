@@ -65,7 +65,13 @@ If you stream, Riftn's live streaming runs on Livepeer, has scaled past 50,000 c
 
 ## How to migrate a YouTube channel without losing it
 
-The mistake is treating this as a switch. It is a hedge.
+Give regular viewers two shows to try the new destination while your YouTube channel stays available. Subscribers and paid memberships do not transfer automatically.
+
+- **A week before the first show**, announce one stable profile link and the time in two time zones. Pin the announcement and offer a reminder people can opt into.
+- **During the first show**, ask a returning viewer to open the link on a phone and check that the replay is easy to find. Keep a public fallback if the stream fails.
+- **After the second show**, compare link visits with actual follows and returning viewers. If fans clicked but did not return, test the reminder and replay before moving more of the schedule.
+
+[Plan a two-show migration](/guides/moving-from-youtube-or-instagram-without-losing-your-audience) and keep a copy of your original recordings.
 
 1. **Claim your handle.** Free, first-come, and much less awkward to do before you need it.
 2. **Mirror your back catalogue.** Long-form archives are the easiest thing in the world to double-post, and they populate a new home instantly.
