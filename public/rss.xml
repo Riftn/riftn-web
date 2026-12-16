@@ -9,7 +9,15 @@
     <copyright>Copyright 2026 Riftn</copyright>
     <managingEditor>dev@riftn.com (Riftn Team)</managingEditor>
     <webMaster>dev@riftn.com (Riftn Team)</webMaster>
-    <lastBuildDate>Wed, 16 Dec 2026 01:26:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 14:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Riftn: The First Truly User-Owned Social Network</title>
+      <description>Riftn is a user-owned social network: anyone can build features, shape the app to their needs and share the profits. How it compares with Mastodon and Bluesky.</description>
+      <link>https://riftn.com/guides/first-user-owned-social-network</link>
+      <guid>https://riftn.com/guides/first-user-owned-social-network</guid>
+      <pubDate>Wed, 16 Dec 2026 14:00:00 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
     <item>
       <title>Riftn vs Hive Blog vs 3Speak for creator rewards</title>
       <description>Compare a 100-unit tip with a Hive post payout and a 3Speak video. See who funds each reward, what gets deducted and when to check the receipt.</description>
@@ -160,14 +168,6 @@
       <link>https://riftn.com/guides/watch-to-earn-for-live-broadcasters-and-their-audiences</link>
       <guid>https://riftn.com/guides/watch-to-earn-for-live-broadcasters-and-their-audiences</guid>
       <pubDate>Sun, 13 Dec 2026 05:32:49 GMT</pubDate>
-      <dc:creator>Mal Jan</dc:creator>
-    </item>
-    <item>
-      <title>Farcaster vs Nostr for creator payments and audience portability</title>
-      <description>Test what readers can recover when a Farcaster or Nostr client changes, including your identity, published work, audience connections and payment route.</description>
-      <link>https://riftn.com/guides/farcaster-vs-nostr-for-creator-payments-and-audience-portability</link>
-      <guid>https://riftn.com/guides/farcaster-vs-nostr-for-creator-payments-and-audience-portability</guid>
-      <pubDate>Sun, 13 Dec 2026 05:32:48 GMT</pubDate>
       <dc:creator>Mal Jan</dc:creator>
     </item>
   </channel>

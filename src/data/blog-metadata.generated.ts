@@ -4271,6 +4271,34 @@ export const newPostsMetadata: BlogPost[] = [
     "content": ""
   },
   {
+    "id": "first-user-owned-social-network",
+    "slug": "first-user-owned-social-network",
+    "title": "Riftn: The First Truly User-Owned Social Network",
+    "excerpt": "Most \"decentralized\" networks let you run your own server. Riftn lets you change the app everyone already uses. Here is the case, with real numbers from the Build board, and where it still falls short.",
+    "content": "",
+    "bannerImage": "/media/first-user-owned-social-network-banner-r2.jpg",
+    "bannerImageAlt": "Owned by its users: why Riftn is the first truly user-owned social network",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-16T14:00:00.000Z",
+    "updatedAt": "2026-12-16T14:00:00.000Z",
+    "tags": [
+      "User-Owned Social Network",
+      "Decentralized Social",
+      "Build",
+      "Mastodon",
+      "Fediverse",
+      "Bluesky",
+      "Riftn"
+    ],
+    "readingTime": 9,
+    "featured": false,
+    "status": "published",
+    "seoTitle": "The First User-Owned Social Network: Why Riftn Beats Mastodon",
+    "seoDescription": "Riftn is a user-owned social network: anyone can build features, shape the app to their needs and share the profits. How it compares with Mastodon and Bluesky."
+  },
+  {
     "id": "blockchains-most-github-commits-december-2026",
     "slug": "blockchains-most-github-commits-december-2026",
     "title": "Blockchains With the Most GitHub Commits: December 2026",
@@ -5713,26 +5741,32 @@ export const newPostsMetadata: BlogPost[] = [
 
 // getLatestPost() result — docs home hero.
 export const latestPostMetadata: BlogPost | undefined = {
-  "id": "riftn-vs-hive-blog-vs-3speak-creator-rewards",
-  "slug": "riftn-vs-hive-blog-vs-3speak-creator-rewards",
-  "title": "Riftn vs Hive Blog vs 3Speak for creator rewards",
-  "excerpt": "Compare a 100-unit tip with a Hive post payout and a 3Speak video. See who funds each reward, what gets deducted and when to check the receipt.",
-  "seoDescription": "Compare a 100-unit tip with a Hive post payout and a 3Speak video. See who funds each reward, what gets deducted and when to check the receipt.",
-  "bannerImage": "/media/social-media-monetization-2026-banner-riftn.jpg",
-  "bannerImageAlt": "Who pays and when, with falling coins",
+  "id": "first-user-owned-social-network",
+  "slug": "first-user-owned-social-network",
+  "title": "Riftn: The First Truly User-Owned Social Network",
+  "excerpt": "Most \"decentralized\" networks let you run your own server. Riftn lets you change the app everyone already uses. Here is the case, with real numbers from the Build board, and where it still falls short.",
+  "content": "",
+  "bannerImage": "/media/first-user-owned-social-network-banner-r2.jpg",
+  "bannerImageAlt": "Owned by its users: why Riftn is the first truly user-owned social network",
   "author": {
     "name": "Mal Jan"
   },
-  "publishedAt": "2026-12-16T01:26:00.000Z",
-  "readingTime": 3,
+  "publishedAt": "2026-12-16T14:00:00.000Z",
+  "updatedAt": "2026-12-16T14:00:00.000Z",
   "tags": [
-    "Creator income",
-    "Hive",
-    "3Speak"
+    "User-Owned Social Network",
+    "Decentralized Social",
+    "Build",
+    "Mastodon",
+    "Fediverse",
+    "Bluesky",
+    "Riftn"
   ],
-  "status": "published",
+  "readingTime": 9,
   "featured": false,
-  "content": ""
+  "status": "published",
+  "seoTitle": "The First User-Owned Social Network: Why Riftn Beats Mastodon",
+  "seoDescription": "Riftn is a user-owned social network: anyone can build features, shape the app to their needs and share the profits. How it compares with Mastodon and Bluesky."
 };
 
 export const excludedTitles: string[] = [
