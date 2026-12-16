@@ -107,6 +107,7 @@ import {
 } from '@/lib/live-ingest';
 import type { WhepState, WhepSubscription } from '@/lib/livepeer/whep';
 import { nativeLiveEdge, watchLiveProgress } from '@/lib/live/stall-watchdog';
+import { useAutoLight } from '@/lib/live/use-auto-light';
 import { keepLightCopy, lightChoice, lightCopyUrlFor, onLightChoice, setLightChoice, waitForLightCopy } from '@/lib/live/light-copy';
 import { NO_RELAY_CANDIDATE, firstWhepRoute, forgetWhepRouteBlocked, forgetWhepSilent, hasRealPicture, rememberWhepRouteBlocked, rememberWhepSilent, whepRecentlySilent, whepRouteBlocked, type WhepRoute } from '@/lib/live/whep-memory';
 import { behindForRatio, liveEdgeSnap, timeForBehind, timelineSnap, type TimeshiftSnap } from '@/lib/live/timeshift';
@@ -115,7 +116,7 @@ import { startOnKeyframe } from '@/lib/live/keyframe-start';
 import { trackEvent } from '@/lib/analytics';
 import { coldLandingMs, liveStartClock, MIN_QUIT_MS, waitedMs, type LiveStartClock } from '@/lib/live/start-clock';
 import { watchMeter, type WatchMeter } from '@/lib/live/watch-meter';
-import { dropWarmLiveHls, LIVE_HLS_CONFIG, playsNativeHls, SLOW_KEYFRAME_SEC, takeWarmLiveHls, warmLiveHls, warmNativeLiveHls } from '@/lib/live/hls-standby';
+import { dropWarmLiveHls, hasWarmFragment, LIVE_HLS_CONFIG, playsNativeHls, SLOW_KEYFRAME_SEC, takeWarmLiveHls, warmLiveHls, warmNativeLiveHls } from '@/lib/live/hls-standby';
 import { peekLiveSession, snapshot as snapshotLiveFrame, takeLiveSession } from '@/lib/live-handoff';
 import { claimLiveMini, getLiveMiniVideo, openLiveMini, type LiveMiniMode } from '@/lib/live-mini';
 import { useStreamActions, useStreamActivities } from '@/hooks/use-livestream';
@@ -442,8 +443,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   /*
    * The light copy (about 480p, 1 Mbps) for weak connections. The full
    * stream keeps playing while the server starts it; the player swaps over
-   * once its playlist answers (lib/live/light-copy). Only when the viewer
-   * turns it on; it never switches itself on.
+   * once its playlist answers.
    */
   const lightUrl = useMemo(
     () => (!bigEvent && whepSource?.provider === 'mediamtx' ? lightCopyUrlFor(urlsToTry[0]) : undefined),
@@ -451,8 +451,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   );
   const [lightPick, setLightPick] = useState(lightChoice);
   useEffect(() => onLightChoice(setLightPick), []);
-  const wantLight = !!lightUrl && lightPick === 'light';
-  const [lightOn, setLightOn] = useState(false);
+  const failedLight = useRef<string | null>(null);
+  const [readyLight, setReadyLight] = useState<string | null>(null);
+  const lightOn = !!lightUrl && readyLight === lightUrl;
   const lightOnRef = useRef(lightOn);
   lightOnRef.current = lightOn;
   const hlsUrls = useMemo(
@@ -1098,7 +1099,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         whepSessionRef.current = opened;
         video.srcObject = opened.stream;
         stopWatch = watchLiveProgress(video, {
-          stallMs: 6000,
+          stallMs: 3500,
           preferVideoFrames: () => true,
           shouldWatch: () => playbackRequestedRef.current && !broadcastPausedRef.current && video.videoWidth > 0,
           onStall: () => void failOver('frozen picture'),
@@ -1158,8 +1159,15 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         });
       }
     }
+    // Stop waiting for signalling or a keyframe once HLS has actual media.
+    const headStart = setTimeout(() => {
+      if (!cancelled && playbackRequestedRef.current && !hasRealPicture(video) && hasWarmFragment(standbyUrl)) {
+        fallBack('HLS ready');
+      }
+    }, 2200);
     const onPicture = () => {
       if (!video.srcObject || !hasRealPicture(video)) return;
+      clearTimeout(headStart);
       stopNativeStandby?.();
       dropWarmLiveHls(standbyUrl);
     };
@@ -1171,6 +1179,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     return () => {
       cancelled = true;
       pendingWhep?.abort();
+      clearTimeout(headStart);
       clearTimeout(timer);
       stopWatch?.();
       stopNativeStandby?.();
@@ -1195,24 +1204,36 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [transport, whepPlaybackId, whepSource?.provider, streamEnded, videoId, stream.id, setPlaybackWanted]);
 
+  const autoQuality = useAutoLight(
+    lightPick === 'auto' && liveNow && !streamEnded && (startSurface !== 'card' || immersive || isFullscreen)
+      ? lightUrl : null,
+    lightOn,
+    () => {
+      const video = videoRef.current;
+      return !!video && !video.paused && !video.seeking && video.readyState >= 3 &&
+        !timeshiftRef.current.active && !broadcastPausedRef.current && !document.hidden;
+    },
+  );
+  const wantLight = lightPick === 'light' || autoQuality.wanted;
   // Swap to the light copy once it is up; back to the full stream when it
   // is no longer wanted (the viewer picked it). Nothing waits on the server:
   // a copy that does not come up in time just leaves the full stream playing.
   useEffect(() => {
     if (!wantLight || !lightUrl || streamEnded) {
-      setLightOn(false);
+      failedLight.current = null;
+      setReadyLight(null);
       return;
     }
-    if (lightOn) return;
+    if (failedLight.current === lightUrl || lightOn || !playbackWanted || broadcastPaused || timeshiftRef.current.active) return;
     const controller = new AbortController();
     void waitForLightCopy(lightUrl, controller.signal).then((ready) => {
-      if (!ready || controller.signal.aborted) return;
+      if (!ready || controller.signal.aborted || timeshiftRef.current.active || document.hidden) return;
       logger.info('Switching to the light copy', { streamId: stream.id });
-      setLightOn(true);
+      setReadyLight(lightUrl);
       setTransport('hls');
     });
     return () => controller.abort();
-  }, [wantLight, lightUrl, streamEnded, lightOn, stream.id]);
+  }, [wantLight, lightUrl, streamEnded, lightOn, stream.id, playbackWanted, broadcastPaused]);
   // The server runs the copy only while someone keeps asking for it.
   useEffect(() => (lightOn && lightUrl ? keepLightCopy(lightUrl) : undefined), [lightOn, lightUrl]);
 
@@ -1287,6 +1308,11 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         resumePlayback();
       };
       const onNativeError = () => {
+        if (lightOn && !nativeUrlIndex) {
+          failedLight.current = lightUrl ?? null;
+          setReadyLight(null);
+          return;
+        }
         if (nativeUrlIndex < hlsUrls.length - 1) {
           nativeUrlIndex++;
           setError('alternateSource');
@@ -1319,8 +1345,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       // hole, then reload the playlist and carry on from the same spot. Only
       // a third freeze in a row jumps to live.
       const stopWatch = watchLiveProgress(video, {
-        stallMs: 8000,
-        shouldWatch: () => playbackRequestedRef.current,
+        stallMs: bigEvent ? 8000 : 4000,
+        shouldWatch: () => playbackRequestedRef.current && !broadcastPausedRef.current,
         onStall: (count) => {
           logger.info('Live picture frozen', { streamId: stream.id, count, native: true });
           if (count === 1) {
@@ -1410,6 +1436,11 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
 
       hls.on(Hls.Events.ERROR, (_, data) => {
         if (data.fatal) {
+          if (lightOn && !urlIndex) {
+            failedLight.current = lightUrl ?? null;
+            setReadyLight(null);
+            return;
+          }
           logger.error('HLS Fatal Error', { type: data.type, details: data.details }, data);
 
           if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
@@ -1496,8 +1527,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       // playlist that carries on from the same spot. Only a third freeze in
       // a row gives up on it and jumps to live.
       stopHlsWatch = watchLiveProgress(video, {
-        stallMs: 10000,
-        shouldWatch: () => playbackRequestedRef.current && stream.isLive,
+        stallMs: bigEvent ? 10000 : 4000,
+        shouldWatch: () => playbackRequestedRef.current && stream.isLive && !broadcastPausedRef.current,
         onStall: (count) => {
           if (disposed) return;
           logger.info('Live picture frozen', { streamId: stream.id, count, native: false });
@@ -1553,7 +1584,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     // is false, and when the late-isLive resync clears the latch this effect
     // must run again on the re-render that mounts the element — the isLive
     // flip alone fires it one render too early, against a null videoRef.
-  }, [stream.isLive, videoId, hasPlaybackUrl, hlsUrls, streamEnded, transport, bigEvent]);
+  }, [stream.isLive, videoId, hasPlaybackUrl, hlsUrls, streamEnded, transport, bigEvent, lightOn, lightUrl]);
 
   const togglePlay = useCallback(() => {
     if (!visualActivity.isLivePlaybackAllowed()) return;
@@ -2087,20 +2118,23 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   };
 
   // The viewer's own pick between the light copy and the full stream.
-  const lightChecked = lightOn || (wantLight && lightPick === 'light');
   const lightOption = lightUrl && !streamEnded ? (
-    // A plain row with its icon, so it lines up with the rows under it (the
-    // checkbox row's empty indent sat it off to the right).
-    <DropdownMenuItem
-      role="menuitemcheckbox"
-      aria-checked={lightChecked}
-      onSelect={(e) => { e.preventDefault(); setLightChoice(lightChecked ? 'source' : 'light'); }}
-      className="text-white hover:bg-zinc-700 focus:bg-zinc-700 focus:text-white cursor-pointer gap-2"
-    >
-      <VideoIcon className="w-4 h-4" />
-      <span className="flex-1">{t('liveQuality.lighter', 'Lighter video (saves data)')}</span>
-      {lightChecked && <CheckIcon className="w-4 h-4" />}
-    </DropdownMenuItem>
+    <>
+      {(['auto', 'source', 'light'] as const).map((quality) => (
+        <DropdownMenuItem
+          key={quality}
+          role="menuitemradio"
+          aria-checked={lightPick === quality}
+          onSelect={() => setLightChoice(quality)}
+          className="text-white hover:bg-zinc-700 focus:bg-zinc-700 focus:text-white cursor-pointer gap-2"
+        >
+          <VideoIcon className="w-4 h-4" />
+          <span className="flex-1">{quality === 'auto' ? t('liveQuality.auto', 'Auto')
+            : quality === 'source' ? t('liveQuality.source', 'Highest quality') : t('liveQuality.saver', 'Data saver')}</span>
+          {lightPick === quality && <CheckIcon className="w-4 h-4" />}
+        </DropdownMenuItem>
+      ))}
+    </>
   ) : null;
 
   const chatOverlayOption = canToggleChatOverlay ? (
@@ -2559,7 +2593,19 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 setIsBuffering(true);
                 // A seek buffers too, but the viewer asked for that one.
                 if (e.currentTarget.seeking) watchMeterRef.current?.idle(performance.now());
-                else watchMeterRef.current?.stalled(performance.now());
+                else {
+                  watchMeterRef.current?.stalled(performance.now());
+                  const video = e.currentTarget;
+                  if (liveNow && !bigEvent && !broadcastPaused && !document.hidden && !timeshiftRef.current.active &&
+                      playbackWanted && video.currentTime > 0 && video.videoWidth > 0) {
+                    autoQuality.stall();
+                    const hls = hlsRef.current;
+                    if (hls && transport === 'hls') {
+                      // Retain the delay gained during a stall instead of racing back to the edge.
+                      hls.config.liveSyncDuration = Math.min(9, (hls.config.liveSyncDuration ?? 3) + 3);
+                    }
+                  }
+                }
               }}
               onPause={() => { setIsPlaying(false); setIsBuffering(false); watchMeterRef.current?.idle(performance.now()); }}
               /* A live element "ends" whenever its source does: a WebRTC

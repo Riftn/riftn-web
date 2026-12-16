@@ -9217,6 +9217,9 @@
     "creatorEarnsDirect": "Subscribers pay in Riftn tokens. Your share lands in your wallet the moment they subscribe, less the platform fee for your badge tier."
   },
   "liveQuality": {
+    "auto": "Auto",
+    "source": "Highest quality",
+    "saver": "Data saver",
     "lighter": "Lighter video (saves data)"
   },
   "liveOverlay": {
