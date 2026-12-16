@@ -137,6 +137,9 @@
     "destructShortSecs": "{{n}}с"
   },
   "postBg": {
+    "names": {
+      "photo": "Твоја слика"
+    },
     "addMedia": "Додај слику, GIF или видео",
     "changeMedia": "Промени слику, GIF или видео",
     "mediaType": "Изаберите слику, GIF или видео.",

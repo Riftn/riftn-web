@@ -133,6 +133,9 @@
     "destructSecs": "{{n}} sek"
   },
   "postBg": {
+    "names": {
+      "photo": "Suuraa kee"
+    },
     "addMedia": "Suuraa, GIF ykn viidiyoo dabali",
     "changeMedia": "Suuraa, GIF ykn viidiyoo jijjiiri",
     "mediaType": "Suuraa, GIF ykn viidiyoo filadhu.",

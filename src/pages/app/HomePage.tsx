@@ -15,6 +15,7 @@ import { setFeedRefresh } from '@/lib/feed-refresh';
 import { useState, useContext, useEffect, useLayoutEffect, useRef, useCallback, useMemo, useDeferredValue, memo, lazy, Suspense } from 'react';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
+import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTabIndicator } from '@/hooks/use-tab-indicator';
 import { useDragTabIndicator } from '@/hooks/use-drag-tab-indicator';
@@ -141,7 +142,11 @@ export default function HomePage() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { isCollapsed } = useSidebarCollapse();
+  const immersive = useImmersiveDesktop();
+  const [topicsHost, setTopicsHost] = useState<HTMLDivElement | null>(null);
+  // The same strip stays mounted when the desktop guide folds away.
+  const { isCollapsed: sidebarCollapsed } = useSidebarCollapse();
+  const isCollapsed = sidebarCollapsed && !immersive;
   const { theme, themeChoice } = useAppTheme();
   const isLightTheme = (theme === 'light' || themeChoice === 'system-light');
   // Immersive theme on phones: the tab pill rests hidden and the island capsule
@@ -259,7 +264,7 @@ export default function HomePage() {
   const searchOpen = feedSearch.open && isFeedSearchTab(activeTab);
   // Colour themes search through a lens that drops out of the bar; the tab
   // row stays up under it (System and Minimal melt the bar instead).
-  const searchLens = useFeedSearchLens();
+  const searchLens = useFeedSearchLens() && !immersive;
   const meltOpen = searchOpen && !searchLens;
   const searchQuery = activeFeedSearchQuery(feedSearch);
   useEffect(() => {
@@ -618,7 +623,7 @@ export default function HomePage() {
   // Two variants match: this page's pill and the collapsed GlobalFeedNav's.
   // Not on Immersive phones: the pill only drops in on demand under the capsule,
   // and posts run under it to the top of the screen.
-  useFeedSwallowClip(swallowContentRef, '[data-feed-nav]', [], { allThemes: true, off: islandTopBar && isMobile, measureAfterLayout: true });
+  useFeedSwallowClip(swallowContentRef, '[data-feed-nav]', [], { allThemes: true, off: !!immersive || (islandTopBar && isMobile), measureAfterLayout: true });
 
   // --------------------------------------------------------------------------
   // PULL-TO-REFRESH HOOK
@@ -1148,10 +1153,10 @@ export default function HomePage() {
 
           <div ref={homeTabLayerRef} className="relative overflow-visible">
             <div data-feed-search-tabs data-hidden={searchOpen ? '' : undefined} className="absolute inset-0 pointer-events-none">
-            <GlassIndicator ref={homeIndicatorRef} rect={homeTabRect} borderRadius="0.75rem" layoutKey={`home-${isCollapsed}-${activeTab}`} enableTransition={!isHomeDragging && enableHomeTransition} fixedHeightPx={35} variant="nav" />
+            {!immersive && <GlassIndicator ref={homeIndicatorRef} rect={homeTabRect} borderRadius="0.75rem" layoutKey={`home-${isCollapsed}-${activeTab}`} enableTransition={!isHomeDragging && enableHomeTransition} fixedHeightPx={35} variant="nav" />}
             {/* Drag handle overlay */}
             </div>
-            {homeTabRect.ready && !meltOpen && (
+            {!immersive && homeTabRect.ready && !meltOpen && (
               <div
                 className="absolute z-30 cursor-grab active:cursor-grabbing"
                 style={{
@@ -1168,7 +1173,7 @@ export default function HomePage() {
                 onContextMenu={(event) => event.preventDefault()}
               />
             )}
-            <div data-feed-search-tabs data-hidden={meltOpen ? '' : undefined} className="relative z-20 flex scrollbar-hide">
+            <div data-feed-search-tabs data-immersive-tabs={immersive ? '' : undefined} data-hidden={meltOpen ? '' : undefined} className="relative z-20 flex scrollbar-hide">
               {/* Settings Button - toggles current tab's filters.
                   When a post overlay is open on top of the feed — or the images
                   tab has swapped its grid for the scroll view — this slot becomes
@@ -1258,11 +1263,12 @@ export default function HomePage() {
                       isActive ? 'text-white' : 'text-zinc-400 hover:text-white'
                     )}
                   >
-                    <tab.icon data-home-nav-glyph={tab.value === 'home' || undefined} className="relative z-10 w-4 h-4 origin-center" style={{ transform: feedTabIconTransform(tab.value) }} />
+                    {immersive ? tab.label : <tab.icon data-home-nav-glyph={tab.value === 'home' || undefined} className="relative z-10 w-4 h-4 origin-center" style={{ transform: feedTabIconTransform(tab.value) }} />}
                   </button>
 
                 );
               })}
+              {immersive && activeTab === 'home' && <div ref={setTopicsHost} className="im-topics" />}
             </div>
             {searchOpen && isFeedSearchTab(activeTab) && searchLens && (
               <FeedSearchLens
@@ -1335,7 +1341,7 @@ export default function HomePage() {
         {shouldMountFeed('home') && (
           <div style={{ display: deferredTab === 'home' && !searchQuery ? 'block' : 'none' }}>
             <CachedPageActiveContext.Provider value={pageActive && deferredTab === 'home'}>
-            {welcomeFocused && (!pageActive || location.pathname === '/') && !pinnedPostId && activeTab === 'home' ? <FeedBodySkeleton /> : <MemoHomeFeed scrollerVisible={pageActive && activeTab === 'home' && !searchOpen} active={deferredTab === 'home'} shuffleKey={refreshKey} isRefreshing={isRefreshing} showFilters={showHomeFilters && deferredTab === 'home'} pinnedPostId={pinnedPostId} filtersPortalRef={isCollapsed && globalFeedNav?.filtersPortalElement ? globalFeedNav.filtersPortalElement : homeFiltersRef} chipsPortalRef={isCollapsed && globalFeedNav?.chipsPortalElement ? globalFeedNav.chipsPortalElement : homeChipsRef} />}
+            {welcomeFocused && (!pageActive || location.pathname === '/') && !pinnedPostId && activeTab === 'home' ? <FeedBodySkeleton /> : <MemoHomeFeed topicsHost={topicsHost} scrollerVisible={pageActive && activeTab === 'home' && !searchOpen} active={deferredTab === 'home'} shuffleKey={refreshKey} isRefreshing={isRefreshing} showFilters={showHomeFilters && deferredTab === 'home'} pinnedPostId={pinnedPostId} filtersPortalRef={isCollapsed && globalFeedNav?.filtersPortalElement ? globalFeedNav.filtersPortalElement : homeFiltersRef} chipsPortalRef={isCollapsed && globalFeedNav?.chipsPortalElement ? globalFeedNav.chipsPortalElement : homeChipsRef} />}
             </CachedPageActiveContext.Provider>
           </div>
         )}

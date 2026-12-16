@@ -131,6 +131,9 @@
     "destructSecs": "{{n}} segundo"
   },
   "postBg": {
+    "names": {
+      "photo": "Ang larawan mo"
+    },
     "addMedia": "Magdagdag ng larawan, GIF, o video",
     "changeMedia": "Palitan ang larawan, GIF, o video",
     "mediaType": "Pumili ng larawan, GIF, o video.",

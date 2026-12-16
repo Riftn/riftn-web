@@ -33,20 +33,23 @@ html[data-theme="scroller"] {
   display: grid;
   grid-template-columns: 1fr auto auto 1fr;
   align-items: center;
-  gap: clamp(12px, 4vw, 24px);
-  padding: calc(env(safe-area-inset-top) + 6px) 16px 24px;
-  background: linear-gradient(#0006, transparent);
+  gap: clamp(8px, 3.5vw, 24px);
+  padding: calc(env(safe-area-inset-top) + 6px) 12px 32px;
+  background: linear-gradient(#0009, #0004 54%, transparent);
   color: white;
   font-size: clamp(14px, 4vw, 17px);
   font-weight: 700;
-  text-shadow: 0 1px 5px #0008;
+  text-shadow: 0 1px 5px #000b;
   pointer-events: none;
 }
 .scroller-head button { pointer-events: auto; position: relative; min-height: 44px; }
 .scroller-head button:first-child { justify-self: start; min-width: 44px; display: grid; align-items: center; }
-.scroller-head button:last-child { justify-self: end; min-width: 36px; display: grid; place-items: center; }
+.scroller-head button:last-child { justify-self: end; min-width: 44px; display: grid; place-items: center; }
+.scroller-head img { margin-inline-start: 6px; }
+.scroller-head [aria-pressed=false] { color: rgb(255 255 255 / 78%); font-weight: 600; }
+.scroller-head [aria-pressed] { overflow-wrap: anywhere; }
 .scroller-head [aria-pressed=true]::after {
-  content: ""; position: absolute; inset: auto 15% 0; height: 3px; background: var(--scroller-accent); border-radius: 4px;
+  content: ""; position: absolute; inset: auto 0 2px; width: 32px; margin: auto; height: 3px; background: var(--scroller-accent); border-radius: 4px;
 }
 .scroller-empty { position: fixed; inset: 0; display: grid; place-items: center; background: black; color: white; z-index: 45; }
 .scroller-follow { position: absolute; bottom: -9px; left: 9px; border-radius: 50%; width: 22px; height: 22px; font: bold 20px/22px sans-serif; }
@@ -56,7 +59,10 @@ html[data-theme="scroller"] [data-bottom-nav] nav { max-width: 540px; background
 html[data-theme="scroller"] [data-bottom-nav] nav > div:first-child { height: 60px; }
 html[data-theme="scroller"] [data-bottom-nav] a { flex-direction: column; gap: 4px; }
 .scroller-label { font-size: 11px; line-height: 14px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-html[data-theme="scroller"] [data-nav-create] { width: 46px; height: 36px; background: var(--scroller-accent) !important; }
+html[data-theme="scroller"] [data-bottom-nav] { border-top: 1px solid #ffffff14; }
+html[data-theme="scroller"] [data-bottom-nav] [data-nav-active] .scroller-label { color: var(--scroller-accent); }
+html[data-theme="scroller"] [data-bottom-nav] a:not([data-nav-active]) .scroller-label { color: #b6b6bd; }
+html[data-theme="scroller"] [data-nav-create] { border-radius: 12px; width: 46px; height: 36px; background: var(--scroller-accent) !important; }
 html[data-theme="scroller"] [data-nav-create] > div { display: none; }
 html[data-theme="scroller"] [data-nav-create] svg { color: black !important; }
 html[data-theme="scroller"] [data-comment-sheet] { height: 59%; background: #1c1c1e; border-radius: 18px 18px 0 0; }
@@ -113,6 +119,50 @@ html[data-theme="scroller"] [data-scroller-rail] > span > button {
   display: flex; align-items: center; justify-content: center;
   flex-direction: column; width: 48px; min-height: 44px; gap: 2px;
 }
+/* Keep the caption and the action rail in separate columns, even when expanded. */
+html[data-theme="scroller"] [data-scroller-stack] { padding-bottom: 14px; }
+html[data-theme="scroller"] [data-scroller-stack]:has([data-shorts-seek-slot]:not(:empty)) { padding-bottom: 0; }
+html[data-theme="scroller"] [data-scroller-caption] {
+  margin-right: 64px;
+  padding-right: 4px;
+  text-shadow: 0 1px 4px #000a;
+  overflow-wrap: anywhere;
+}
+html[data-theme="scroller"] [data-scroller-caption] [data-slide-author] { margin-bottom: 7px; gap: 10px; }
+html[data-theme="scroller"] [data-scroller-caption] [data-slide-author] button > span:last-child:not(:first-child) {
+  color: #ffffffbd;
+  font-size: 13px;
+  font-weight: 500;
+  max-width: 100%;
+  margin-top: 2px;
+}
+.scroller-count { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #ffffffca; font-variant-numeric: tabular-nums; }
+html[data-theme="scroller"] [data-scroller-caption] p { text-shadow: 0 1px 3px #0009; line-height: 1.45; }
+html[data-theme="scroller"] [data-scroller-fade] {
+  height: min(44%, 340px);
+  background: linear-gradient(transparent, #0003 34%, #0009 75%, #000d);
+}
+html[data-theme="scroller"] [data-scroller-compact] {
+  right: 8px;
+  bottom: 16px;
+  gap: clamp(4px, 4dvh - 21px, 15px);
+  max-height: calc(100dvh - 192px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  text-shadow: 0 1px 4px #000e;
+  font-variant-numeric: tabular-nums;
+}
+html[data-theme="scroller"] [data-scroller-compact] :is(button, span) > svg { filter: drop-shadow(0 1px 3px #0009); }
+html[data-theme="scroller"] [data-scroller-compact] button > span { color: #fff; font-weight: 600; }
+html[data-theme="scroller"] [data-scroller-compact] [data-scroller-save][aria-pressed=true] svg {
+  color: var(--scroller-accent);
+  fill: currentColor;
+}
+html[data-theme="scroller"] [data-scroller-stack]:has([data-shorts-seek-slot]:not(:empty)) [data-scroller-compact] { bottom: 52px; }
+html[data-theme="scroller"] [data-scroller-home] [data-shorts-player] { -webkit-touch-callout: none; }
+html[data-theme="scroller"] [data-scroller-home] [data-shorts-player] img { -webkit-user-drag: none; }
+html[data-theme="scroller"] [data-scroller-dock] :is([data-reel-text] > div.relative, [data-reel-article]) { padding-right: 72px; }
 html[data-theme="scroller"] [data-scroller-dock] [data-shorts-layout] {
   padding-bottom: calc(60px + env(safe-area-inset-bottom));
 }
@@ -154,7 +204,10 @@ html[data-theme="scroller"]:has([data-scroller-dock]) [data-bottom-nav] {
   .scroller-menu svg { flex-shrink: 0; }
   .scroller-menu span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .scroller-menu > :is(a,button):hover { background: #202020; }
-  .scroller-menu > [aria-pressed=true] { color: var(--scroller-accent); }
+  .scroller-menu > [aria-pressed=true] { color: var(--scroller-accent); background: color-mix(in srgb, var(--scroller-accent) 10%, transparent); }
+  .scroller-menu > :is(a,button) { margin-block: 3px; }
+  .scroller-menu > :is(a,button) svg { width: 21px; height: 21px; }
+  .scroller-menu { border-right: 1px solid #ffffff14; }
   .scroller-menu > button.scroller-login { margin-top: 12px; justify-content: center; background: var(--scroller-accent); color: black; }
   .scroller-menu:not([data-compact]) .scroller-login svg { display: none; }
   .scroller-menu[data-compact] :is(span,input) { display: none; }
@@ -205,33 +258,51 @@ html[data-theme="scroller"] [data-kit-button]:not(#_):not(#_):not(#_) {
   overflow-wrap: anywhere;
   padding-block: 9px;
 }
-html[data-theme="scroller"] :is([data-kit-tabs], [data-kit-pill], .scroller-options) :focus-visible {
+html[data-theme="scroller"] :is([data-kit-tabs], [data-kit-pill], .scroller-drawer, .scroller-menu, .scroller-head) :focus-visible {
   outline: 2px solid var(--scroller-accent);
   outline-offset: -2px;
 }
-.scroller-options {
-  margin: auto auto 0;
-  width: min(100%, 480px);
-  max-width: none;
-  max-height: calc(100dvh - env(safe-area-inset-top) - 16px);
-  overscroll-behavior: contain;
-  border: 0;
+html[data-theme="scroller"] .scroller-drawer {
+  margin-inline: auto;
+  width: min(100%, 500px);
+  max-height: min(82dvh, calc(100dvh - env(safe-area-inset-top) - 12px));
   border-radius: 24px 24px 0 0;
+  border: 1px solid #ffffff14;
   color: white;
   background: #151517;
-  padding: 0;
+  padding: 0 12px max(12px, env(safe-area-inset-bottom));
 }
-.scroller-options::backdrop { background: rgb(0 0 0 / 60%); }
-.scroller-options section { display: grid; gap: 16px; padding: 20px 16px calc(16px + env(safe-area-inset-bottom)); }
-.scroller-options h2 { font-size: 18px; font-weight: 700; }
-.scroller-options section > div { display: flex; flex-wrap: wrap; gap: 8px; }
-.scroller-options :is(button, a) {
-  display: flex; align-items: center; justify-content: center; gap: 6px;
-  flex: 1 0 29%; min-height: 46px; padding: 8px 12px; border-radius: 16px;
-  background: #29292c; font-size: 14px; font-weight: 600; overflow-wrap: anywhere;
+.scroller-drawer [data-drawer-scroll] { overscroll-behavior: contain; scrollbar-width: thin; }
+.scroller-drawer .scroller-drawer-head {
+  position: sticky; top: 0; z-index: 2; display: flex; gap: 20px; align-items: center;
+  background: #151517; border-bottom: 1px solid #ffffff14; padding: 0 4px 0 12px; margin-bottom: 12px;
 }
-.scroller-options [aria-pressed="true"] { background: var(--scroller-accent); color: #000; }
-@media (min-width: 768px) {
-  .scroller-options { margin: auto; border-radius: 24px; }
-  .scroller-options :is(button, a):hover { filter: brightness(1.18); }
+.scroller-drawer-head button { min-height: 48px; min-width: 44px; color: #b6b6bd; font-weight: 600; }
+.scroller-drawer-head [aria-pressed=true] { color: white; box-shadow: inset 0 -3px var(--scroller-accent); }
+.scroller-drawer-head button:last-child { display: grid; place-items: center; margin-inline-start: auto; }
+.scroller-drawer-head svg { width: 20px; height: 20px; }
+.scroller-options { display: grid; gap: 14px; padding: 0 4px 10px; }
+.scroller-options > div, .scroller-shortcuts { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.scroller-options .scroller-types { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.scroller-options .scroller-links { border-top: 1px solid #ffffff14; padding-top: 12px; gap: 2px; }
+.scroller-options :is(button, a), .scroller-shortcuts button {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 8px; border-radius: 12px; background: #29292c;
+  font-size: 14px; font-weight: 600; overflow-wrap: anywhere;
+}
+.scroller-options a { justify-content: start; background: transparent; }
+.scroller-options a svg { flex-shrink: 0; }
+.scroller-options [aria-pressed=true] { background: var(--scroller-accent); color: #000; }
+.scroller-shortcuts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 4px 8px; }
+.scroller-shortcuts button { flex-direction: column; padding: 12px 4px; font-size: 12px; }
+.scroller-shortcuts button[aria-pressed=true] { color: var(--scroller-accent); }
+.scroller-shortcuts svg { width: 21px; height: 21px; }
+.scroller-volume { display: flex; align-items: center; gap: 8px; padding-right: 16px; border-bottom: 1px solid #ffffff14; }
+.scroller-volume input { accent-color: var(--scroller-accent); min-width: 0; flex: 1; height: 44px; }
+.scroller-drawer [data-shorts-player-rows] { margin: 0; padding: 0; border: 0; gap: 0; }
+.scroller-drawer [role=switch][aria-checked=true] > span:last-child { background: var(--scroller-accent); }
+.scroller-drawer :is(button, a):active { opacity: .75; }
+@media (hover: hover) {
+  .scroller-options :is(button, a):hover, .scroller-shortcuts button:hover { filter: brightness(1.22); }
+  .scroller-options a:hover { background: #29292c; }
 }
