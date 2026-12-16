@@ -1030,6 +1030,55 @@ function ExperienceGallery({ mode }: { mode: string | null }) {
   );
 }
 
+/** ?downloads=1 — the download dock: desktop tray and phone strip in every state. */
+function galleryDownload(id: string, title: string, over: Partial<DownloadItem> = {}): DownloadItem {
+  return { id, title, thumb: pillArtA, state: 'saving', received: 0, total: 0, startedAt: 0, ...over };
+}
+function DownloadsGallery() {
+  const MB = 1024 * 1024;
+  const saving = galleryDownload('dl-1', 'This must be an endless loop', { received: 31 * MB, total: 50 * MB });
+  const states: Array<{ label: string; items: DownloadItem[] }> = [
+    { label: 'Saving', items: [saving] },
+    { label: '3 at once', items: [
+      saving,
+      galleryDownload('dl-2', 'Trance Stage highlights', { thumb: pillArtB, received: 12 * MB, total: 43 * MB }),
+      galleryDownload('dl-3', 'Rehearsals, take 3', { thumb: pillArtC, state: 'waiting' }),
+    ] },
+    { label: 'Getting it ready', items: [galleryDownload('dl-4', 'Night ride through the city', { thumb: pillArtB, state: 'preparing' })] },
+    { label: 'Done', items: [galleryDownload('dl-5', 'This must be an endless loop', { state: 'done', bytes: 50 * MB, received: 50 * MB, total: 50 * MB, openUrl: '#' })] },
+    { label: 'Failed', items: [galleryDownload('dl-6', 'This must be an endless loop', { state: 'failed', failedAt: 0.62 })] },
+  ];
+  return (
+    <section data-downloads-gallery className="mb-5 space-y-6">
+      <h2 className="text-lg font-semibold">Downloads</h2>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="space-y-4">
+          <p className="text-xs text-zinc-500">Phone strip</p>
+          {states.map(({ label, items }) => (
+            <div key={label} className="max-w-[390px] space-y-1">
+              <p className="text-[11px] text-zinc-500">{label}</p>
+              <DownloadStrip inline items={items} onCancel={noop} onRetry={noop} onOpen={noop} onShowAll={noop} onClose={noop} />
+            </div>
+          ))}
+          <div className="max-w-[390px] space-y-1">
+            <p className="text-[11px] text-zinc-500">Phone list</p>
+            <DownloadSheetList items={states[1].items.concat(states[3].items, states[4].items)} onCancel={noop} onRetry={noop} onOpen={noop} />
+          </div>
+        </div>
+        <div className="space-y-4">
+          <p className="text-xs text-zinc-500">Desktop tray</p>
+          {states.map(({ label, items }) => (
+            <div key={label} className="space-y-1">
+              <p className="text-[11px] text-zinc-500">{label}</p>
+              <DownloadTray inline items={items} onClose={noop} onCancel={noop} onRetry={noop} onOpen={noop} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /** ?tallvideos=1 — the profile Videos tab on a phone: tall tiles, three across. */
 function TallVideosGallery() {
   const entries = [
@@ -1318,6 +1367,8 @@ import type { StreamPet } from '@/lib/api/dehub/stream-pet';
 import { CoStreamInviteCard } from '@/components/app/live/costream/CoStreamInviteCard';
 import { CoStreamAskButton } from '@/components/app/live/costream/CoStreamAskButton';
 import { coStreamViewerKey } from '@/components/app/live/costream/use-costream-viewer';
+import { DownloadSheetList, DownloadStrip, DownloadTray } from '@/components/app/downloads/DownloadViews';
+import type { DownloadItem } from '@/lib/downloads/store';
 const BadgeShowcase = lazy(() => import('@/components/app/badge-showcase/BadgeShowcase'));
 
 // The standard public BIP-39 test vector: owns nothing, safe to show.
@@ -3368,6 +3419,7 @@ export default function StateGalleryPage() {
         {params.get('profilesong') === '1' && <ProfileSongGallery />}
         {params.get('listening') === '1' && <ListeningGallery />}
         {params.get('tallvideos') === '1' && <TallVideosGallery />}
+        {params.get('downloads') === '1' && <DownloadsGallery />}
         {params.get('experience') && <ExperienceGallery mode={params.get('experience')} />}
         {params.get('thread') === '1' && <AuthorThreadGallery />}
         {params.get('coauthors') && <CoAuthorsGallery mode={params.get('coauthors')} />}

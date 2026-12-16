@@ -1,7 +1,7 @@
 import type { ProjectSnapshot } from "./types";
 import { EditorError } from "./editorError";
 
-export interface VideoDownloadRequest { url: string; title?: string; username?: string | null }
+export interface VideoDownloadRequest { url: string; title?: string; username?: string | null; postId?: string | number; thumbnail?: string | null }
 export function downloadProject(mediaId: string, info: { duration?: number; width?: number; height?: number }, title = "video", contentDuration = info.duration): ProjectSnapshot {
   const { width = 0, height = 0, duration = 0 } = info;
   if (!Number.isFinite(duration) || duration <= 0 || !Number.isFinite(contentDuration) || !contentDuration || contentDuration <= 0 || contentDuration > duration
