@@ -135,6 +135,9 @@
     "destructSecs": "{{n}} sek"
   },
   "postBg": {
+    "names": {
+      "photo": "Fotoja jote"
+    },
     "addMedia": "Shto një foto, GIF ose video",
     "changeMedia": "Ndrysho foton, GIF-in ose videon",
     "mediaType": "Zgjidh një foto, GIF ose video.",

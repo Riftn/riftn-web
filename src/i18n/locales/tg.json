@@ -137,6 +137,9 @@
     "destructShortSecs": "{{n}}с"
   },
   "postBg": {
+    "names": {
+      "photo": "Тасвири шумо"
+    },
     "addMedia": "Илова кардани акс, GIF ё видео",
     "changeMedia": "Иваз кардани акс, GIF ё видео",
     "mediaType": "Акс, GIF ё видео интихоб кунед.",

@@ -136,6 +136,9 @@
     "destructSecs": "{{n}} san"
   },
   "postBg": {
+    "names": {
+      "photo": "Sizin şəkliniz"
+    },
     "addMedia": "Şəkil, GIF və ya video əlavə et",
     "changeMedia": "Şəkli, GIF-i və ya videonu dəyiş",
     "mediaType": "Şəkil, GIF və ya video seç.",

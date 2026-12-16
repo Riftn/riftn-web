@@ -72,3 +72,25 @@ it('isolates each feed source and cancels a pending hold when scrolling', () => 
   expect(viewer).toContain('event.clientY - start.y) > 10');
   expect(viewer).toContain('!scrollerHeader && isMobile && currentIndex === 0');
 });
+
+it('uses one drawer for the current post and filters without removing the subtitle portal or timeline', () => {
+  const viewer = read('components/app/cards/ShortsViewer.tsx');
+  const feed = read('components/app/feeds/ScrollerFeed.tsx');
+  expect(viewer).toContain('const menuOpen = shareSheetOpen || !!filtersOpen');
+  expect(viewer).toContain('if (isLiveSlide) onFeedMenu();');
+  expect(viewer).toContain('else setShareSheetOpen(true)');
+  expect(viewer).toContain('shortEndedBlockedRef.current = menuOpen || showComments');
+  expect(viewer).toContain('data-shorts-seek-slot');
+  expect(viewer).toMatch(/scrollerPost \? \(\s+playableVideo && <div ref=\{setCaptionSlot\} data-shorts-caption-slot hidden \/>\s+\) : \(\s+<div\s+data-shorts-tools/);
+  expect(viewer).toContain("aria-label={t('videoPlayer.volume')} value={speakerSilent ? 0 : shortsVolume}");
+  expect(viewer).toContain('filtersOpen || isLiveSlide ? feedOptions');
+  expect(feed).toContain('feedOptions={options}');
+  expect(feed).not.toContain('<dialog');
+});
+
+it('keeps the captions clear of the right rail in Scroller', () => {
+  const css = read('styles/scroller.css');
+  expect(css).toMatch(/\[data-scroller-caption\] \{\s+margin-right: 64px/);
+  expect(css).toContain('[data-scroller-compact]');
+  expect(css).toContain('var(--scroller-accent)');
+});

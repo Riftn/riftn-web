@@ -137,6 +137,9 @@
     "destructShortSecs": "{{n}}с"
   },
   "postBg": {
+    "names": {
+      "photo": "Таны зураг"
+    },
     "addMedia": "Зураг, GIF эсвэл видео нэмэх",
     "changeMedia": "Зураг, GIF эсвэл видео солих",
     "mediaType": "Зураг, GIF эсвэл видео сонгоно уу.",

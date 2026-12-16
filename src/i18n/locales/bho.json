@@ -137,6 +137,9 @@
     "destructShortSecs": "{{n}}से"
   },
   "postBg": {
+    "names": {
+      "photo": "राउर फोटो"
+    },
     "addMedia": "फोटो, GIF भा वीडियो जोड़ीं",
     "changeMedia": "फोटो, GIF भा वीडियो बदलीं",
     "mediaType": "फोटो, GIF भा वीडियो चुनीं।",

@@ -748,6 +748,9 @@
     "cancel": "Niet nu"
   },
   "postBg": {
+    "names": {
+      "photo": "Jouw afbeelding"
+    },
     "photoSize": "Dat bestand is groter dan 15 MB. Kies een kleiner bestand.",
     "moving": "Bewegend",
     "yours": "Van jou",

@@ -137,6 +137,9 @@
     "destructShortSecs": "{{n}}સે"
   },
   "postBg": {
+    "names": {
+      "photo": "તમારું ચિત્ર"
+    },
     "addMedia": "ફોટો, GIF અથવા વીડિયો ઉમેરો",
     "changeMedia": "ફોટો, GIF અથવા વીડિયો બદલો",
     "mediaType": "ફોટો, GIF અથવા વીડિયો પસંદ કરો.",

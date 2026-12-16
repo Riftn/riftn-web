@@ -135,6 +135,9 @@
     "destructSecs": "{{n}} Sekundä"
   },
   "postBg": {
+    "names": {
+      "photo": "Dis Bild"
+    },
     "addMedia": "Bild, GIF oder Video derzuetue",
     "changeMedia": "Bild, GIF oder Video ändere",
     "mediaType": "Wähl es Bild, es GIF oder es Video.",

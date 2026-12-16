@@ -137,6 +137,9 @@
     "destructShortSecs": "{{n}}ث"
   },
   "postBg": {
+    "names": {
+      "photo": "ستاسو انځور"
+    },
     "addMedia": "انځور، GIF یا ویډیو ورزیات کړئ",
     "changeMedia": "انځور، GIF یا ویډیو بدل کړئ",
     "mediaType": "یو انځور، GIF یا ویډیو وټاکئ.",

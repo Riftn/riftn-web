@@ -137,6 +137,9 @@
     "destructShortSecs": "{{n}}තත්"
   },
   "postBg": {
+    "names": {
+      "photo": "ඔබේ පින්තූරය"
+    },
     "addMedia": "රූපයක්, GIF එකක් හෝ වීඩියෝවක් එක් කරන්න",
     "changeMedia": "රූපය, GIF හෝ වීඩියෝව වෙනස් කරන්න",
     "mediaType": "රූපයක්, GIF එකක් හෝ වීඩියෝවක් තෝරන්න.",

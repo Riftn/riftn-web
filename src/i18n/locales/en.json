@@ -748,6 +748,9 @@
     "cancel": "Not now"
   },
   "postBg": {
+    "names": {
+      "photo": "Your photo"
+    },
     "photoSize": "That file is over 15 MB. Pick a smaller one.",
     "moving": "Moving",
     "yours": "Yours",

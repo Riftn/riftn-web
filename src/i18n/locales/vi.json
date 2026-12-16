@@ -156,6 +156,9 @@
     "destructShortSecs": "{{n}}g"
   },
   "postBg": {
+    "names": {
+      "photo": "Ảnh của bạn"
+    },
     "addMedia": "Thêm ảnh, GIF hoặc video",
     "changeMedia": "Đổi ảnh, GIF hoặc video",
     "mediaType": "Hãy chọn ảnh, GIF hoặc video.",

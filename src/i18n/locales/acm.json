@@ -134,6 +134,9 @@
     "destructSecs": "{{n}} ثانية"
   },
   "postBg": {
+    "names": {
+      "photo": "صورتك"
+    },
     "addMedia": "أضف صورة أو GIF أو فيديو",
     "changeMedia": "غيّر الصورة أو GIF أو الفيديو",
     "mediaType": "اختر صورة أو GIF أو فيديو.",

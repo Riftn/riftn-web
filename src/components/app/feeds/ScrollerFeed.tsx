@@ -1,4 +1,4 @@
-import { createPortal } from 'react-dom';
+import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Link, useNavigate } from 'react-router-dom';
@@ -40,7 +40,6 @@ function ScrollerSource({ following, postType, choose, showFilters }: {
   const { t } = useTranslation();
   const { isAuthenticated, openLoginModal } = useAuth();
   const [menu, setMenu] = useState(false);
-  const dialog = useRef<HTMLDialogElement>(null);
   const openMenu = useCallback(() => setMenu(true), []);
   const onClose = useCallback(() => setMenu(false), []);
   const previousFilters = useRef(showFilters);
@@ -48,12 +47,6 @@ function ScrollerSource({ following, postType, choose, showFilters }: {
     if (showFilters && !previousFilters.current) openMenu();
     previousFilters.current = showFilters;
   }, [showFilters, openMenu]);
-  useEffect(() => {
-    const node = dialog.current;
-    if (!menu || !node) return;
-    node.showModal();
-    return () => node.close();
-  }, [menu]);
   const select = (next: boolean, type?: PostType) => { onClose(); choose(next, type); };
   const navigate = useNavigate();
   const feed = useUnifiedFeed({
@@ -94,7 +87,7 @@ function ScrollerSource({ following, postType, choose, showFilters }: {
     <nav className="scroller-menu" data-shorts-scrollable data-compact={compact || undefined}
       aria-label={t('nav.home')} onPointerDown={e => e.stopPropagation()}>
       <div className="scroller-brand">
-        <button onClick={openMenu} title={t('quickActions.title')} aria-label={t('quickActions.title')}>
+        <button onClick={openMenu} aria-haspopup="dialog" title={t('quickActions.title')} aria-label={t('quickActions.title')}>
           <img src={scrollerMark} alt="" width={24} height={31} />
         </button>
         <button className="scroller-collapse" onClick={() => setCompact(v => !v)}
@@ -123,7 +116,7 @@ function ScrollerSource({ following, postType, choose, showFilters }: {
     </nav>
   ) : (
     <div className="scroller-head" data-no-swipe onPointerDown={e => e.stopPropagation()}>
-      <button onClick={openMenu} aria-label={t('quickActions.title')}><img src={scrollerMark} alt="" width={24} height={31} /></button>
+      <button onClick={openMenu} aria-haspopup="dialog" aria-label={t('quickActions.title')}><img src={scrollerMark} alt="" width={24} height={31} /></button>
       <button aria-pressed={following} onClick={followFeed}>
         {t('filters.following', 'Following')}
       </button>
@@ -131,35 +124,36 @@ function ScrollerSource({ following, postType, choose, showFilters }: {
       <button aria-label={t('nav.explore')} onClick={() => navigate('/app/explore')}><Search /></button>
     </div>
   );
-  const options = menu && createPortal(
-    <dialog ref={dialog} className="scroller-options" aria-label={t('quickActions.title')} data-shorts-scrollable
-      onCancel={onClose} onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-      <section>
-        <h2>{t('quickActions.title')}</h2>
-        <div>
-          <button aria-pressed={!following} onClick={() => select(false)}>{t('filters.forYou')}</button>
-          <button aria-pressed={following} onClick={followFeed}>{t('filters.following')}</button>
-        </div>
-        <div>
-          {types.map(([type, label]) => <button key={type} aria-pressed={postType === type}
-            onClick={() => select(following, type)}>{t(label)}</button>)}
-        </div>
-        <div>
-          {links.map(([path, Icon, label]) => <Link key={path} to={'/app/' + path} onClick={onClose}>
-            <Icon size={18} />{label}
-          </Link>)}
-        </div>
-        <button onClick={onClose}>{t('common.close')}</button>
-      </section>
-    </dialog>, document.body);
+  const options = (
+    <section className="scroller-options">
+      <div className="scroller-sources">
+        <button aria-pressed={!following} onClick={() => select(false)}>{t('filters.forYou')}</button>
+        <button aria-pressed={following} onClick={followFeed}>{t('filters.following')}</button>
+      </div>
+      <div className="scroller-types">
+        {types.map(([type, label]) => <button key={type} aria-pressed={postType === type}
+          onClick={() => select(following, type)}>{t(label)}</button>)}
+      </div>
+      <div className="scroller-links">
+        {links.map(([path, Icon, label]) => <Link key={path} to={'/app/' + path} onClick={onClose}>
+          <Icon size={19} />{label}
+        </Link>)}
+      </div>
+    </section>
+  );
   if (!slides.length) return <div className="scroller-empty">
     {header}
-    {options}
+    <Drawer open={menu} onOpenChange={setMenu}>
+      <DrawerContent scrollable hideHandle={false} className="scroller-drawer">
+        <DrawerTitle className="p-4">{t('explorePage.filters')}</DrawerTitle>
+        {options}
+      </DrawerContent>
+    </Drawer>
     {isFetching ? <span role="status">{t('common.loading')}</span> :
       <button onClick={() => void feed.refetch()}>{isError ? t('common.retry') :
         t(following ? 'feed.followingEmptyTitle' : 'feed.emptyTitle', 'No posts yet')}</button>}
   </div>;
-  return <>{options}<ShortsViewer onFeedMenu={openMenu} menuOpen={menu} scrollerHeader={header} shorts={slides}
+  return <ShortsViewer onFeedMenu={openMenu} feedOptions={options} menuOpen={menu} scrollerHeader={header} shorts={slides}
     initialIndex={0} onClose={onClose} hasMore={!!hasNextPage && !isError}
-    isLoadingMore={isFetching} onLoadMore={() => void fetchNextPage()} /></>;
+    isLoadingMore={isFetching} onLoadMore={() => void fetchNextPage()} />;
 }

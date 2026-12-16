@@ -137,6 +137,9 @@
     "destructShortSecs": "{{n}}d"
   },
   "postBg": {
+    "names": {
+      "photo": "Gambarmu"
+    },
     "addMedia": "Tambah gambar, GIF, utawa video",
     "changeMedia": "Ganti gambar, GIF, utawa video",
     "mediaType": "Pilih gambar, GIF, utawa video.",

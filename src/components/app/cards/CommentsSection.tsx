@@ -3980,12 +3980,14 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                       <Mic className={isMobile ? "w-5 h-5" : "w-4 h-4"} />
                     </button>
                   )}
-                  {/* Desktop: translate sits with the tools. Phones keep it beside AI and Post. */}
-                  <FadeSlot show={!isMobile && newComment.trim().length > 0} gap={6}>
+                  {/* Desktop: translate sits with the tools. Phones keep it beside AI and Post.
+                      It shows as soon as the box is open, before anything is typed,
+                      so it can be found (Requests 87658128). */}
+                  <FadeSlot show={!isMobile && composerExpanded} gap={6}>
                     <button
                       type="button"
                       onClick={() => { void commentTranslator.translate(); }}
-                      disabled={commentTranslator.busy}
+                      disabled={commentTranslator.busy || !newComment.trim()}
                       data-comment-tool="translate"
                       aria-label={`${t('copy.8fe147696fbf', { defaultValue: 'Translate' })} · ${translateTargetName()}`}
                       title={`${t('copy.8fe147696fbf', { defaultValue: 'Translate' })} · ${translateTargetName()}`}
@@ -4010,11 +4012,11 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                   </FadeSlot>
                 </div>
                 <div data-comment-actions className={cn("shrink-0 flex items-center", composerExpanded ? cn("col-start-2 row-start-2 flex-row gap-1.5 pt-1", isMobile && "animate-in fade-in-0 slide-in-from-top-1 duration-200") : "ml-1")}>
-                  <FadeSlot show={isMobile && newComment.trim().length > 0} gap={0} gapSide="right">
+                  <FadeSlot show={isMobile && composerExpanded} gap={0} gapSide="right">
                     <button
                       type="button"
                       onClick={() => { void commentTranslator.translate(); }}
-                      disabled={commentTranslator.busy}
+                      disabled={commentTranslator.busy || !newComment.trim()}
                       data-comment-tool="translate"
                       aria-label={`${t('copy.8fe147696fbf', { defaultValue: 'Translate' })} · ${translateTargetName()}`}
                       className="h-9 w-9 flex-shrink-0 flex items-center justify-center rounded-[10px] text-zinc-400 hover:text-white transition-colors disabled:opacity-60"

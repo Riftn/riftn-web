@@ -135,6 +135,9 @@
     "destructShortSecs": "{{n}}ilb"
   },
   "postBg": {
+    "names": {
+      "photo": "Sawirkaaga"
+    },
     "addMedia": "Ku dar sawir, GIF ama muuqaal",
     "changeMedia": "Beddel sawirka, GIF-ka ama muuqaalka",
     "mediaType": "Dooro sawir, GIF ama muuqaal.",

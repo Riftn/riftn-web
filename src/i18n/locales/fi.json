@@ -135,6 +135,9 @@
     "destructSecs": "{{n}} sek"
   },
   "postBg": {
+    "names": {
+      "photo": "Oma kuvasi"
+    },
     "addMedia": "Lisää kuva, GIF tai video",
     "changeMedia": "Vaihda kuva, GIF tai video",
     "mediaType": "Valitse kuva, GIF tai video.",
