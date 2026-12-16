@@ -4265,7 +4265,7 @@ function MessagesSettings() {
             icon={Ban}
             anchor="do-not-disturb"
             title={t('settings.doNotDisturb', 'Do not disturb')}
-            description={t('settings.doNotDisturbDesc', 'Mute all message notifications')}
+            description={t('settings.doNotDisturbDesc', 'Mute message alerts while the app is open')}
             defaultChecked={doNotDisturb}
             onCheckedChange={(checked) => updateDoNotDisturb(checked)}
             disabled={isDmUpdating}

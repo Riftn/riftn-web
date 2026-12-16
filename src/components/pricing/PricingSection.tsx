@@ -216,7 +216,7 @@ export function PricingSection({ showHeader = true }: Props) {
           </p>
 
           <div
-            className="mx-auto mt-6 inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 p-1 backdrop-blur-xl"
+            className="mx-auto mt-6 inline-flex max-w-full items-center gap-1 rounded-xl border border-white/10 bg-white/5 p-1 backdrop-blur-xl"
           >
             <BillingToggle billing={billing} setBilling={setBilling} value="monthly" label={t('pricing.monthly')} />
             <BillingToggle billing={billing} setBilling={setBilling} value="annual" label={t('pricing.annual')} />
@@ -265,13 +265,15 @@ function BillingToggle({
   return (
     <button
       type="button"
+      aria-pressed={active}
       onClick={() => setBilling(value)}
       className={cn(
-        'rounded-full px-5 py-1.5 text-sm font-semibold transition',
+        'inline-flex min-h-[34px] items-center justify-center rounded-[10px] px-2 py-1.5 text-sm font-semibold transition sm:px-5',
         active ? 'text-black' : 'text-white/70 hover:text-white'
       )}
       style={active ? metallicStyle : undefined}
     >
+      <Check aria-hidden="true" className={cn('me-1 size-3 shrink-0', !active && 'invisible')} />
       {label}
       {value === 'annual' && (
         <span className={cn('ml-2 text-[10px] font-bold', active ? 'text-black/70' : 'text-white/50')}>

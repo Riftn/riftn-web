@@ -18,6 +18,7 @@ import { AnimatePresence, motion, useReducedMotion, type PanInfo } from 'framer-
 import { Check, Loader2, MessageCircle, Reply, Send } from 'lucide-react';
 
 import { useAuth } from '@/contexts/AuthContext';
+import { isDmMuted, useDmMute } from '@/hooks/use-dm-mute';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { isConversationOpen, messagesKeys } from '@/hooks/use-messages';
 import { emitSendMessage, onDmSendMessage } from '@/lib/api/dehub/dm-socket';
@@ -59,6 +60,7 @@ function conversationIdOf(msg: IncomingDm): string {
 }
 
 export default function DmMessageBanner() {
+  const muted = useDmMute();
   const { t } = useTranslation();
   const { walletAddress } = useAuth();
   const isPhone = useIsMobile();
@@ -104,6 +106,7 @@ export default function DmMessageBanner() {
     if (!isPhone || !walletAddress) return;
     const me = lower(walletAddress);
     return onDmSendMessage((incoming) => {
+      if (isDmMuted()) return;
       const msg = incoming as unknown as IncomingDm;
       const sender: NonNullable<IncomingDm['sender']> = msg?.sender || {};
       const from = lower(sender.address);
@@ -139,6 +142,7 @@ export default function DmMessageBanner() {
           group: isGroup,
           canReply: !isGroup && !paid,
         };
+        if (isDmMuted()) return;
         if (replyingRef.current && bannerRef.current?.conversationId === conversationId) {
           setBanner(next);
           return;
@@ -154,8 +158,8 @@ export default function DmMessageBanner() {
 
   // Leaving phone width or going into Messages puts the card away.
   useEffect(() => {
-    if ((!isPhone || onMessagesPage) && bannerRef.current) hide();
-  }, [isPhone, onMessagesPage, hide]);
+    if ((!isPhone || onMessagesPage || muted) && bannerRef.current) hide();
+  }, [isPhone, onMessagesPage, muted, hide]);
 
   useEffect(() => () => clearTimer(), []);
 

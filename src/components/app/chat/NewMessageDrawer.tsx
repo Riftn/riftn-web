@@ -269,7 +269,7 @@ export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDra
                   onMouseDown={keepFocus}
                   onClick={() => setQuery('')}
                   aria-label={t('sidebar.clearSearch', { defaultValue: 'Clear search' })}
-                  className="w-6 h-6 rounded-md bg-white/10 flex items-center justify-center text-zinc-300"
+                  className="relative w-8 h-8 shrink-0 rounded-lg after:absolute after:-inset-1.5 bg-white/10 flex items-center justify-center text-zinc-300"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -278,21 +278,21 @@ export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDra
           </div>
 
           {(onNote || onGroup || onChannel) && !q && (
-            <div className="flex gap-2 px-4 pt-3">
+            <div className="flex flex-wrap gap-2 px-4 pt-3">
               {onNote && (
-                <button type="button" data-new-message-pill="note" onClick={onNote} className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-semibold text-white">
+                <button type="button" data-new-message-pill="note" onClick={onNote} className="flex min-h-[34px] max-w-full items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-semibold text-white">
                   <Quote className="w-3.5 h-3.5" />
                   {t('notes.addStatus', { defaultValue: 'Add status' })}
                 </button>
               )}
               {onGroup && (
-                <button type="button" data-new-message-pill="group" onClick={onGroup} className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-semibold text-white">
+                <button type="button" data-new-message-pill="group" onClick={onGroup} className="flex min-h-[34px] max-w-full items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-semibold text-white">
                   <Users className="w-3.5 h-3.5" />
                   {t('communities.newChat.newGroup', { defaultValue: 'New group' })}
                 </button>
               )}
               {onChannel && (
-                <button type="button" data-new-message-pill="channel" onClick={onChannel} className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-semibold text-white">
+                <button type="button" data-new-message-pill="channel" onClick={onChannel} className="flex min-h-[34px] max-w-full items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-semibold text-white">
                   <Megaphone className="w-3.5 h-3.5" />
                   {t('communities.newChat.newChannel', { defaultValue: 'New channel' })}
                 </button>
