@@ -62,8 +62,20 @@ describe('sitemap-static.xml', () => {
     const undated = rows.filter((r) => !/<lastmod>\d{4}-\d{2}-\d{2}/.test(r)).map((r) => r.match(/<loc>([^<]+)/)![1]);
     expect(undated).toEqual([]);
     const today = new Date().toISOString().slice(0, 10);
-    const stampedToday = rows.filter((r) => r.includes(`<lastmod>${today}`)).length;
-    expect(stampedToday).toBeLessThan(rows.length / 2);
+    // One documented editorial batch can affect most rows once its language
+    // variants are included. Check each of those dates against the revision
+    // record, and keep the build-stamp check for the remaining population.
+    const revisions: Record<string, string> = JSON.parse(readFileSync(resolve(ROOT, 'scripts/guide-revisions.json'), 'utf8'));
+    const otherRows = rows.filter((row) => {
+      const url = new URL(row.match(/<loc>([^<]+)/)![1]);
+      const slug = url.pathname.match(/^\/guides\/([^/]+)$/)?.[1];
+      if (!slug || !Object.prototype.hasOwnProperty.call(revisions, slug)) return true;
+      const date = row.match(/<lastmod>([^<]+)/)![1];
+      expect(Date.parse(date), url.href).toBeGreaterThanOrEqual(Date.parse(revisions[slug]));
+      return date !== revisions[slug];
+    });
+    const stampedToday = otherRows.filter((r) => r.includes(`<lastmod>${today}`)).length;
+    expect(stampedToday).toBeLessThan(otherRows.length / 2);
   });
 
   /**
