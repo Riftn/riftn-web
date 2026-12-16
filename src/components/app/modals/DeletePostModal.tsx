@@ -93,7 +93,9 @@ function DeletePostModalBody({
             <Button
               onClick={handleDelete}
               disabled={isDeleting}
-              className="flex-1 bg-red-600 text-white hover:bg-red-700"
+              aria-busy={isDeleting || undefined}
+              data-keep-white
+              className={`flex-1 bg-none text-white disabled:opacity-100 active:scale-[0.97] active:bg-red-800 [@media(hover:hover)]:hover:brightness-90 ${isDeleting ? 'bg-red-800' : 'bg-red-600'}`}
             >
               {isDeleting ? (
                 <>
