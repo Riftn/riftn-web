@@ -12,6 +12,7 @@ export function ChristmasIntroGate() {
   const { animationsEnabled } = useAnimations();
   const [play, setPlay] = useState(() => {
     if (typeof window === 'undefined' || !animationsEnabled) return false;
+    if (/^\/arcade\/santa-dash\/?$/i.test(window.location.pathname)) return false;
     if (navigator.webdriver) return false;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
     // Not inside someone else's page (embeds, previews).
