@@ -62,6 +62,8 @@ interface CommentsWrapperProps {
    * the page with a phone drawer.
    */
   forceInline?: boolean;
+  /** Keep the composer and header in view while the list scrolls beside a video. */
+  watchPanel?: boolean;
   /** Phone post page ("Stage") — see CommentsSection `stage`. Inline only. */
   stage?: boolean;
   stageCount?: number;
@@ -272,7 +274,7 @@ function DiscardGuard({ onKeepWriting, onDiscard }: { onKeepWriting: () => void;
   );
 }
 
-export function CommentsWrapper({ open, onOpenChange, tokenId, initialTab, immersive = false, commentsDisabled = false, replyPolicy, forKids = false, postAuthorAddress, forceInline = false, stage = false, stageCount, knownCount, onStageTabChange }: CommentsWrapperProps) {
+export function CommentsWrapper({ open, onOpenChange, tokenId, initialTab, immersive = false, commentsDisabled = false, replyPolicy, forKids = false, postAuthorAddress, forceInline = false, watchPanel = false, stage = false, stageCount, knownCount, onStageTabChange }: CommentsWrapperProps) {
   // Inline, split and immersive layouts mount different thread trees.
   // Keep the committed selection local to this opening of this post. A
   // late exit from an older thread can only write to its own session.
@@ -433,7 +435,7 @@ export function CommentsWrapper({ open, onOpenChange, tokenId, initialTab, immer
   // CommentsSection lose their sticky containing block.
   if (forceInline) {
     return open ? (
-      <div data-comments-wrapper data-no-navigate className={stage ? undefined : 'mt-3'} onClick={(e) => e.stopPropagation()}>
+      <div data-comments-wrapper data-no-navigate className={watchPanel ? 'absolute inset-0 px-3 pb-3' : stage ? undefined : 'mt-3'} onClick={(e) => e.stopPropagation()}>
         <Suspense fallback={null}>
           <CommentsSection
             key={tokenId}
@@ -445,7 +447,9 @@ export function CommentsWrapper({ open, onOpenChange, tokenId, initialTab, immer
             replyPolicy={replyPolicy}
             forKids={forKids}
             postAuthorAddress={postAuthorAddress}
-            page
+            page={!watchPanel}
+            embedded={watchPanel}
+            watchPanel={watchPanel}
             stage={stage}
             stageCount={stageCount}
             knownCount={knownCount}

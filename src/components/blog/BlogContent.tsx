@@ -31,4 +31,4 @@ const BlogContent: React.FC<BlogContentProps> = ({ content }) => {
   );
 };
 
-export default BlogContent;
+export default React.memo(BlogContent);

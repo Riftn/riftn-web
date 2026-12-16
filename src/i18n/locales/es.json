@@ -3976,6 +3976,13 @@
     "pairNewCodeIn": "Nuevo código en {{seconds}} s"
   },
   "peerBuy": {
+    "crypto": "Cripto",
+    "euro": "Euro",
+    "all": "Todos los métodos",
+    "back": "Volver",
+    "funding": "Peer envía USDC a tu cartera en Base. La compra de Tokens es un paso aparte.",
+    "available": "Disponible",
+    "near": "NEAR Intents",
     "title": "Peer · USDC en Base",
     "note": "Usa una cuenta verificada. Solo ofertas de liberación automática sin depósito de garantía.",
     "amount": "Importe en {{currency}}",

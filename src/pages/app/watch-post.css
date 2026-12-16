@@ -1,0 +1,80 @@
+/* A feed click opens a fixed layer. Keep the underlying feed's column
+   widths and scroll position intact for Back. A direct link has no layer. */
+@media (min-width: 1024px) {
+  [data-app-columns]:has([data-watch-post]) > :is([data-desktop-left-rail], [data-desktop-right-rail]) {
+    visibility: hidden;
+  }
+
+  [data-app-columns]:has([data-watch-post]):not(:has([data-post-overlay])) {
+    max-width: 96rem !important;
+  }
+
+  [data-app-columns]:has([data-watch-post]):not(:has([data-post-overlay])) > :is([data-desktop-left-rail], [data-desktop-right-rail]) {
+    display: none !important;
+  }
+
+  [data-main-panel]:has([data-watch-post]) > :is([data-post-overlay], [data-post-overlay-backdrop]) {
+    left: 0 !important;
+    width: 100% !important;
+  }
+
+  [data-watch-post] {
+    margin-inline: auto;
+    width: min(100%, 96rem);
+    --post-media-max-h: max(20rem, calc(100dvh - 13rem));
+  }
+
+  [data-watch-body][data-discussion-open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(21rem, 29%, 26rem);
+    gap: clamp(1rem, 1.5vw, 1.5rem);
+  }
+
+  [data-watch-discussion] {
+    position: sticky;
+    top: 4rem;
+    /* The first frame also has the creator row above the video. Leave space
+       for both that row and the navigation so the entire composer is visible. */
+    --discussion-height: max(16rem, calc(100dvh - 8.5rem));
+    min-height: min(26rem, var(--discussion-height));
+    max-height: var(--discussion-height);
+    min-width: 0;
+    border: 1px solid rgb(255 255 255 / 10%);
+    background: rgb(255 255 255 / 4%);
+    border-radius: 1rem;
+  }
+
+  [data-watch-discussion] [data-comments-list] > div {
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+  }
+
+  [data-watch-discussion] [data-comments-list] > div::-webkit-scrollbar {
+    display: none;
+  }
+
+  [data-watch-discussion] [data-comment-field] textarea {
+    min-width: 0;
+  }
+
+  [data-watch-discussion] [data-comment-field][data-expanded] [data-comment-clock] {
+    grid-row: 1;
+    grid-column: 2;
+    align-self: start;
+    margin-top: 0.5rem;
+  }
+
+  [data-watch-discussion] [data-comment-field][data-expanded]:has([data-comment-clock]) textarea {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  [data-watch-post] [data-card-caption] h3 {
+    font-size: clamp(1.125rem, 1.6vw, 1.5rem);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
+  }
+}

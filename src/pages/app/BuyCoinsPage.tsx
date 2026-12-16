@@ -112,7 +112,7 @@ function BuyTokensWithCrypto() {
           <h1 className="text-xl font-bold">{t('tokenPacks.title', { defaultValue: 'Buy Tokens' })}</h1>
         </header>
         {isAuthenticated
-          ? <><CryptoTokenBuy /><PeerEstimate /></>
+          ? <CryptoTokenBuy />
           : <AuthGate description={t('cryptoTopup.subtitle')} />}
       </PageBody>
     </div>

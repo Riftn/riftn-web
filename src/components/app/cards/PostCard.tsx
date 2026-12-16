@@ -75,7 +75,7 @@ const EditPostModal = lazy(() =>
 );
 import { applyOptimisticEdit } from '@/lib/optimistic-edit';
 import { useMintExistingPost } from '@/hooks/use-mint-existing-post';
-import { QuotePostModalLazy } from '../modals/QuotePostModalLazy';
+import { openQuoteComposer } from '@/features/post/lib/quote-composer';
 import { TipModalLazy as TipModal } from '../modals/TipModalLazy';
 import { useFeedViewTracking } from '@/hooks/use-view-tracking';
 import { usePostTipCount } from '@/hooks/use-post-tip-count';
@@ -178,7 +178,6 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
   const [showBoostModal, setShowBoostModal] = useState(false);
 
   const [showOptionsDrawer, setShowOptionsDrawer] = useState(false);
-  const [showQuoteModal, setShowQuoteModal] = useState(false);
   const [showTipModal, setShowTipModal] = useState(false);
   const [showPollCreator, setShowPollCreator] = useState(false);
   const [pollQuestion, setPollQuestion] = useSurfaceDraft("components/app/cards/PostCard.tsx:pollQuestion", '', draftIdentity(post));
@@ -397,10 +396,26 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
     }
   }, [post.id, walletAddress, openLoginModal, queryClient, _copy]);
 
-  const handleQuote = useCallback(() => {
-    if (!walletAddress) { openLoginModal(); return; }
-    setShowQuoteModal(true);
-  }, [walletAddress, openLoginModal]);
+  const handleQuote = useCallback(() => openQuoteComposer({
+    tokenId: Number(post.id),
+    name: post.title || post.content?.slice(0, 100) || '',
+    articleBody: post.articleBody,
+    description: post.content,
+    imageUrl: '',
+    postType: 'image' as const,
+    minter: post.author.id,
+    minterUsername: post.author.handle?.replace(/^@/, ''),
+    minterDisplayName: post.author.name,
+    minterAvatarUrl: post.author.avatarSeed,
+    createdAt: post.createdAt || '',
+    visibility: post.visibility,
+    quotePolicy: post.quotePolicy,
+    isOwner: !!isOwnPost,
+    isUnlocked: post.isUnlocked,
+    is_locked: post.isLocked,
+    locked_price: post.lockedPrice,
+    ...(post.subscriberPlans?.length ? { plansDetails: post.subscriberPlans } : {}),
+  }), [post, isOwnPost]);
 
   const handleShareAsImage = useCallback(async () => {
     try {
@@ -473,20 +488,6 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
       delete: isOwnPost ? () => setShowDeleteModal(true) : undefined,
     },
   }));
-
-  // Build a minimal DeHubNFT for the quote modal from post data
-  const postAsNFT = {
-    tokenId: parseInt(post.id, 10) || 0,
-    name: post.content?.slice(0, 100) || '',
-    description: post.content,
-    imageUrl: '',
-    postType: 'image' as const,
-    minter: post.author.id,
-    minterUsername: post.author.handle,
-    minterDisplayName: post.author.name,
-    minterAvatarUrl: post.author.avatarSeed,
-    createdAt: post.createdAt || '',
-  };
 
   return (
     <div
@@ -870,7 +871,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
         )}
 
         {/* Quoted post embed (Twitter-style) */}
-        {post.isQuotePost && post.quotedPost && (
+        {post.isQuotePost && !post.quoteRevoked && post.quotedPost && (
           <QuotedPostEmbed quotedPost={post.quotedPost} quoteTokenId={post.id} className="mt-2" />
         )}
         {post.isQuotePost && post.quoteRevoked && <RemovedQuoteNotice className="mt-2" />}
@@ -1226,12 +1227,6 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
         </Suspense>
       )}
 
-      {/* Quote Post Modal */}
-      <QuotePostModalLazy
-        open={showQuoteModal}
-        onOpenChange={setShowQuoteModal}
-        quotedPost={postAsNFT}
-      />
 
       {/* Tip Modal */}
       <TipModal

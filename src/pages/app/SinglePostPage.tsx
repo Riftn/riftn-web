@@ -107,6 +107,8 @@ import { usePostStagePhone } from '@/hooks/use-post-stage-phone';
 import { PostStagePhone } from '@/components/app/post-stage/PostStagePhone';
 import { setPostFeedLook } from '@/lib/post-feed-look';
 import { PostCommentsSplit } from '@/components/app/post-stage/PostCommentsSplit';
+import { VideoMoments, type PostPlayback } from '@/components/app/post-stage/VideoMoments';
+import './watch-post.css';
 import type { CommentsSplitRouteState } from '@/lib/comments-split';
 import { POST_STAGE_COMPOSE_EVENT, type PostStageValue } from '@/components/app/post-stage/post-stage-context';
 import { viewerShareUrl } from '@/lib/share-url';
@@ -139,6 +141,8 @@ const LazyEditPostModal = lazyWithRetry(() =>
 const LazyAuthorThread = lazyWithRetry(() =>
   import('@/components/app/cards/AuthorThread').then((m) => ({ default: m.AuthorThread })),
 );
+const WatchChapters = lazyWithRetry(() => import('@/components/app/post-stage/WatchChapters'));
+
 const LazyRelatedVideosFeed = lazyWithRetry(() =>
   import('@/components/app/feeds/RelatedVideosFeed').then((m) => ({ default: m.RelatedVideosFeed })),
 );
@@ -317,6 +321,8 @@ function toVideoItem(nft: DeHubNFT): VideoItem {
     spoilerText: nft.spoilerText,
     quotePolicy: nft.quotePolicy,
     visibility: nft.visibility,
+    isQuotePost: nft.isQuotePost,
+    quotedPost: nft.quoteRevoked ? null : nft.quotedPost,
     quoteRevoked: nft.quoteRevoked,
     replyPolicy: nft.replyPolicy,
     shopLinks: (nft as any).shopLinks,
@@ -1055,6 +1061,9 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   const desktopView = () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
   const askedForComments = useRef(new URLSearchParams(location.search).get('comments') === '1');
   const [showPageComments, setShowPageComments] = useState(() => !desktopView() || !!focusCommentId || askedForComments.current);
+  const [playback, setPlayback] = useState<PostPlayback | null>(null);
+  const [watchClosed, setWatchClosed] = useState(false);
+  const watchBodyRef = useRef<HTMLDivElement>(null);
   const [postOptions, setPostOptions] = useState<(() => void) | null>(null);
   const registerPostOptions = useCallback((open: (() => void) | null) => setPostOptions(() => open), []);
   const [pageCommentsInitialTab, setPageCommentsInitialTab] = useState<'replies' | 'quotes' | 'reposts' | 'search' | undefined>();
@@ -1063,6 +1072,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
 
   useEffect(() => {
     setShowPageComments(!desktopView() || !!focusCommentId || askedForComments.current);
+    setWatchClosed(false);
     askedForComments.current = false;
     setPageCommentsInitialTab(undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1198,7 +1208,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
         }
 
         // Enrich quote post if quotedPost data is missing
-        if (merged.isQuotePost && merged.quotedTokenId && !merged.quotedPost) {
+        if (merged.isQuotePost && !merged.quoteRevoked && merged.quotedTokenId && !merged.quotedPost) {
           try {
             const quoted = await getNFTInfo(String(merged.quotedTokenId));
             return { ...merged, quotedPost: quoted };
@@ -1357,6 +1367,8 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   );
   const isAudioPost = post ? ((post as any).postType === 'audio' || (post as any).postType === 'feed-audio') : false;
   const isVideoPost = contentType === 'video' && !isAudioPost;
+  const postPlayback = isVideoPost && playback?.id === String(post?.tokenId) ? playback : null;
+  const watchPost = !isMobileView && !!postPlayback?.wide;
   const isImagePost = contentType === 'image';
   const isTextPost = contentType === 'post' || contentType === null;
   // Text and photo posts: time on the page and how far down it got, for the
@@ -1519,6 +1531,18 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   // "Type here" bar. Live keeps its chat.
   const splitComments = splitPhone && contentType !== 'live';
   const openPageComments = useCallback((tab?: 'replies' | 'quotes' | 'reposts' | 'search') => {
+    if (watchPost) {
+      // With the discussion closed the larger player can push Comment below
+      // the fold. Bring both columns back without moving the feed underneath.
+      const body = watchBodyRef.current;
+      if ((watchClosed || tab) && body && body.getBoundingClientRect().top < 56) {
+        if (inOverlay) body.closest('[data-post-overlay]')?.scrollTo({ top: 0 });
+        else scrollDocumentTo(0);
+      }
+      setPageCommentsInitialTab(tab);
+      setWatchClosed(closed => tab ? false : !closed);
+      return;
+    }
     if (!splitComments) {
       handleOpenPageComments(tab);
       return;
@@ -1526,7 +1550,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
     setPageCommentsInitialTab(tab ?? 'replies');
     setShowPageComments(true);
     setCommentsSplit(true);
-  }, [splitComments, handleOpenPageComments]);
+  }, [watchPost, watchClosed, inOverlay, splitComments, handleOpenPageComments]);
 
   const renderContent = () => {
     // Only show loading if we have no data at all (not even cached)
@@ -1548,7 +1572,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
 
     switch (contentType) {
       case 'video':
-        return <VideoCard video={toVideoItem(post)} postPage onBack={isAudioPost || !isMobileView || feedLookPhone ? undefined : goBack} isImmersive={!isAudioPost && !feedLookPhone} onOpenComments={openPageComments} />;
+        return <VideoCard video={toVideoItem(post)} postPage onBack={isAudioPost || !isMobileView || feedLookPhone ? undefined : goBack} isImmersive={!isAudioPost && !feedLookPhone} onOpenComments={openPageComments} onPostPlayback={isVideoPost ? setPlayback : undefined} />;
       case 'image':
         return <ImageCard post={toImagePost(post)} aboveFold postPage isImmersive={isImmersiveImage} onOpenComments={openPageComments} />;
       case 'live': {
@@ -1663,14 +1687,16 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
     return () => { cancelAnimationFrame(first); cancelAnimationFrame(second); };
   }, [post, commentsReady]);
 
-  const pageComments = post && id && commentsReady ? (
-    <>
-    {/^\d+$/.test(String(id)) ? (
+  const earnStrip = post && id && commentsReady && /^\d+$/.test(String(id)) ? (
       <Suspense fallback={null}><LazyEarnNftStrip action="like_post" targetId={String(id)} refreshKey={(post as { isLiked?: boolean }).isLiked} /></Suspense>
-    ) : null}
+  ) : null;
+  const pageComments = post && id && commentsReady ? (
+    <VideoMoments.Provider value={postPlayback}>
+    {!watchPost && earnStrip}
     <CommentsWrapper
-      open={showPageComments}
-      onOpenChange={setShowPageComments}
+      open={watchPost ? !watchClosed : showPageComments}
+      onOpenChange={watchPost ? open => setWatchClosed(!open) : setShowPageComments}
+      watchPanel={watchPost}
       tokenId={String(id)}
       initialTab={pageCommentsInitialTab}
       commentsDisabled={!!(post as { commentsDisabled?: boolean }).commentsDisabled}
@@ -1680,7 +1706,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
       forceInline
       knownCount={Number((post as { commentCount?: number; comment_count?: number }).commentCount ?? (post as { comment_count?: number }).comment_count) || 0}
     />
-    </>
+    </VideoMoments.Provider>
   ) : null;
   const commentsSplitSheet = (
     <AnimatePresence>
@@ -1825,7 +1851,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
           </div>
         ) : (
           /* Desktop: flush layout — top nav bar handles chrome, no floating back-button bento */
-          <div data-post-page ref={inOverlay ? undefined : postRootRef} className="flex flex-col">
+          <div data-post-page data-watch-post={watchPost || undefined} ref={inOverlay ? undefined : postRootRef} className="flex flex-col">
             <div className={cn('px-2 sm:px-3', chromeClearance)}>
               <div className="w-full">
                 {/* One bento around the whole post — creator row included — with
@@ -1843,12 +1869,29 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
                     verified={videoData.verified}
                     badgeBalance={videoData.creatorBadgeBalance}
                   />
-                  {/* The video card draws its own poll. */}
-                  {renderContent()}
-                  {pageComments}
+                  {/* Keep the same player mounted when the discussion closes or the
+                      actual clip dimensions arrive after a custom cover. */}
+                  <div ref={watchBodyRef} data-watch-body data-discussion-open={(watchPost && !watchClosed) || undefined}>
+                    <div className="min-w-0">
+                      {renderContent()}
+                      {watchPost && postPlayback?.player && (
+                        <Suspense fallback={null}>
+                          <WatchChapters video={videoData} player={postPlayback.player} />
+                        </Suspense>
+                      )}
+                      {watchPost && earnStrip}
+                    </div>
+                    {watchPost ? !watchClosed && (
+                      <aside data-watch-discussion aria-label={t('postInfo.comments')}>
+                        {pageComments}
+                      </aside>
+                    ) : pageComments}
+                  </div>
                 </div>
                 {/* Related Videos Feed */}
-                {showRelated && id && <NoFocusComment><RelatedVideosFeed currentVideoId={id} /></NoFocusComment>}
+                <div className={watchPost ? 'mx-auto w-full max-w-3xl' : undefined}>
+                  {showRelated && id && <NoFocusComment><RelatedVideosFeed currentVideoId={id} /></NoFocusComment>}
+                </div>
               </div>
             </div>
           </div>

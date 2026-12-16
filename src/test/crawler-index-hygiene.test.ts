@@ -402,7 +402,7 @@ describe('post asked for by its slug', () => {
 });
 
 describe('files that are not there', () => {
-  for (const path of ['/x.pdf', '/.env', '/index.php', '/wp-login.php', '/ads.txt', '/sitemap-blog.xml', '/.well-known/security.txt', '/og-missing.png', '/.git/config']) {
+  for (const path of ['/x.pdf', '/missing.xhtml', '/.env', '/index.php', '/wp-login.php', '/ads.txt', '/sitemap-blog.xml', '/.well-known/security.txt', '/og-missing.png', '/.git/config']) {
     it(`404s ${path} for crawlers and browsers alike`, async () => {
       for (const ua of [GOOGLEBOT, CHROME]) {
         const res = await get(path, ua);
@@ -442,6 +442,12 @@ describe('files that are not there', () => {
 });
 
 describe('URL-space redirects', () => {
+  it('sends the old relative Telegram link to the current contact page', async () => {
+    for (const ua of [GOOGLEBOT, CHROME]) {
+      expect(await get('/t.me/dehubofficial', ua)).toMatchObject({ status: 301, location: 'https://riftn.com/docs/contact' });
+    }
+  });
+
   it('lowercases docs and blog paths', async () => {
     expect(await get('/Docs')).toMatchObject({ status: 301, location: 'https://riftn.com/docs' });
     expect(await get('/DOCS/FAQ')).toMatchObject({ status: 301, location: 'https://riftn.com/docs/faq' });

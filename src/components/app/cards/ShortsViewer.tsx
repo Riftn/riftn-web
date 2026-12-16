@@ -1,3 +1,4 @@
+import { canQuotePost, openQuoteComposer } from '@/features/post/lib/quote-composer';
 import { canShareToMoment } from '@/lib/moment-share';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useVideoDownload } from "@/hooks/use-video-download";
@@ -1885,9 +1886,14 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
     }
   };
 
+  const quoteId = Number(currentShort?.id);
+  const canQuote = visibility === 'public' && canQuotePost(quoteId, currentShort?.visibility, currentShort?.quotePolicy, isOwnShort);
   const handleQuote = () => {
-    toast.info(_copy("copy.5dd5e168bdf8", { defaultValue: "Quote for shorts coming soon!" }));
+    if (!canQuote) return;
     setShareSheetOpen(false);
+    if (isFullscreen) toggleFullscreen();
+    setIsPaused(true);
+    openQuoteComposer(quoteId);
   };
 
   // Portalled to <body>. `backdrop-filter` only samples what is painted inside
@@ -3192,11 +3198,13 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
               className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
             >
               <Share2 className="w-5 h-5" />{_copy("copy.ae3db03ac230", { defaultValue: " Repost" })}</button>
-            <button
-              onClick={handleQuote}
-              className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
-            >
-              <Quote className="w-5 h-5" />{_copy("copy.4b24c14ae0eb", { defaultValue: " Quote" })}</button>
+            {canQuote && (
+              <button
+                onClick={handleQuote}
+                className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
+              >
+                <Quote className="w-5 h-5" />{_copy("copy.4b24c14ae0eb", { defaultValue: " Quote" })}</button>
+            )}
             {!isOwnShort && currentShort?.creatorId && !isCreatorFollowed(currentShort.creatorId) && (
               <button
                 onClick={handleFollow}

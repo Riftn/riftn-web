@@ -170,7 +170,7 @@ export function PhoneChatListTop({
             value={searchValue}
             onChange={(e) => onSearch(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Escape') { onSearch(''); e.currentTarget.blur(); } }}
-            className="h-10 w-full rounded-xl border-0 bg-white/[0.06] pl-10 pr-10 text-[15px] text-white outline-none placeholder:text-zinc-500"
+            className="h-10 w-full rounded-xl border-0 bg-white/[0.06] pl-10 pr-10 text-[16px] text-white outline-none placeholder:text-zinc-500"
           />
           {searchValue && (
             <button type="button" data-phone-chat-tool="close-search" onClick={() => onSearch('')}
@@ -204,7 +204,7 @@ export function PhoneChatListTop({
             value={searchValue}
             onChange={(e) => onSearch(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Escape') closeSearch(); }}
-            className="h-10 w-full rounded-xl border-0 bg-white/[0.06] pl-10 pr-3 text-[15px] text-white outline-none placeholder:text-zinc-500"
+            className="h-10 w-full rounded-xl border-0 bg-white/[0.06] pl-10 pr-3 text-[16px] text-white outline-none placeholder:text-zinc-500"
           />
         </div>
         <button type="button" data-phone-chat-tool="close-search" onClick={closeSearch}

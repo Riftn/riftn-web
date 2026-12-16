@@ -27,7 +27,8 @@ import { isVideoInPictureInPicture } from '@/lib/picture-in-picture';
  */
 
 import { audioStudioPlaceholderHeight } from '@/components/app/audio/audio-studio-shape';
-import { useState, useRef, useCallback, useMemo, memo, useEffect, useId, lazy, Suspense, useContext, type ReactNode } from 'react';
+import { useState, useRef, useCallback, useMemo, memo, useEffect, useLayoutEffect, useId, lazy, Suspense, useContext, type ReactNode } from 'react';
+import type { PostPlayback } from '@/components/app/post-stage/VideoMoments';
 import { createPortal } from 'react-dom';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 const BountyClaimActions = lazy(() => import('./BountyClaimActions'));
@@ -144,7 +145,8 @@ const BoostModal = lazy(() =>
   import('../modals/BoostModal').then((m) => ({ default: m.BoostModal }))
 );
 import { applyOptimisticEdit } from '@/lib/optimistic-edit';
-import { QuotePostModalLazy } from '../modals/QuotePostModalLazy';
+import { QuotedPostEmbed, RemovedQuoteNotice } from './QuotedPostEmbed';
+import { openQuoteComposer } from '@/features/post/lib/quote-composer';
 import { TipModalLazy as TipModal } from '../modals/TipModalLazy';
 import { CommentsWrapper } from './CommentsWrapper';
 import { LiveEndedMedia } from './LiveEndedMedia';
@@ -794,6 +796,7 @@ function ExpandableDescription({ description: rawDescription, isImmersive, clamp
 
 interface VideoCardProps {
   video: VideoItem;
+  onPostPlayback?: (playback: PostPlayback | null) => void;
   /** Dedicated post: navigation stays on the player and utilities below it. */
   postPage?: boolean;
   onBack?: () => void;
@@ -838,7 +841,7 @@ function WideRailsRow({ enabled, rails, panel, children }: { enabled: boolean; r
   );
 }
 
-const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, playAudioInline = false, aboveFold = false, deferMediaOnBoot = false, firstFeedPost = false, onOpenComments }: VideoCardProps) {
+const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, playAudioInline = false, aboveFold = false, deferMediaOnBoot = false, firstFeedPost = false, onOpenComments, onPostPlayback }: VideoCardProps) {
   const { previewHandoff, openAudienceProfile } = usePreviewAudienceProfile(
     video.id, video.title, video.creatorUsername ? `@${video.creatorUsername}` : video.channel, video.channelAvatar,
   );
@@ -871,7 +874,6 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
   const [segmentDrawerMounted, setSegmentDrawerMounted] = useState(false);
   const [showSegmentDrawer, setShowSegmentDrawer] = useState(false);
   const [showTipModal, setShowTipModal] = useState(false);
-  const [showQuoteModal, setShowQuoteModal] = useState(false);
   const { data: tipCount = 0 } = usePostTipCount(video.id, video.totalTips);
   // In this account's watch history — one shared query behind every card.
   const isWatchedVideo = useIsWatchedVideo(video.id);
@@ -1096,25 +1098,27 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
     }
   }, [video.id, walletAddress, openLoginModal, queryClient, _copy]);
 
-  const handleQuote = useCallback(() => {
-    if (!walletAddress) { openLoginModal(); return; }
-    setShowQuoteModal(true);
-  }, [walletAddress, openLoginModal]);
-
-
-  const videoAsNFT = {
-    tokenId: parseInt(video.id, 10) || 0,
+  const handleQuote = useCallback(() => openQuoteComposer({
+    tokenId: Number(video.id),
     name: video.title || '',
     description: video.description || '',
     imageUrl: thumbnail || '',
     videoUrl: video.videoUrl || '',
-    postType: (video.isAudio ? 'feed-audio' : 'video') as any,
+    postType: video.isAudio ? 'audio' : 'video',
     minter: video.creatorId || '',
     minterUsername: video.creatorUsername || '',
     minterDisplayName: video.channel,
     minterAvatarUrl: video.channelAvatar,
     createdAt: video.createdAt || '',
-  };
+    visibility: video.visibility,
+    quotePolicy: video.quotePolicy,
+    isOwner: !!isOwnPost,
+    isUnlocked: video.isUnlocked,
+    is_locked: video.isLocked,
+    locked_price: video.lockedPrice,
+    is_ppv: video.isPPV,
+    ...(video.subscriberPlans?.length ? { plansDetails: video.subscriberPlans } : {}),
+  }), [video, isOwnPost, thumbnail]);
 
   // Feed song cards move a playing track to the corner player when scrolled
   // away (see AudioVisualizer cornerOnScrollAway) instead of stopping it.
@@ -1941,6 +1945,16 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
   useEffect(() => {
     if (!ownsVideoElement) videoPlaybackManager.stop(instanceId);
   }, [ownsVideoElement, instanceId]);
+
+  // Use the displayed dimensions, including rotation and a late metadata
+  // correction. Never promote a portrait clip on the default 16:9 guess.
+  const widePost = resolvedVideoAspect != null && measuredAspect >= WIDE_RAILS_MAX_ASPECT;
+  const canSeekPost = ownsVideoElement && !isContentGated && !!playableVideoUrl && duration > 0 && Number.isFinite(duration);
+  useLayoutEffect(() => {
+    if (!onPostPlayback || video.isAudio || video.isLivePost) return;
+    onPostPlayback({ id: video.id, wide: widePost, player: canSeekPost ? videoRef.current : null });
+    return () => onPostPlayback(null);
+  }, [onPostPlayback, video.id, video.isAudio, video.isLivePost, widePost, canSeekPost, playableVideoUrl]);
 
   // A chapter or timestamp link (/app/post/123?t=95) opens the post at that
   // moment. Read once: scrubbing afterwards must not snap back to it.
@@ -3696,6 +3710,10 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
           </div>
         )}
         {!video.isAudio && !video.isAd && <StitchAttribution tokenId={video.id} postPage={postPage} className="mt-2" />}
+        {video.isQuotePost && !video.quoteRevoked && video.quotedPost && (
+          <QuotedPostEmbed quotedPost={video.quotedPost} quoteTokenId={video.id} className="mt-2" />
+        )}
+        {video.isQuotePost && video.quoteRevoked && <RemovedQuoteNotice className="mt-2" />}
         <div data-video-metadata className="mb-3">
           <PostMetadata 
             className="!mt-3"
@@ -4256,12 +4274,6 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
         </Drawer>
       )}
 
-      {/* Quote Post Modal */}
-      <QuotePostModalLazy
-        open={showQuoteModal}
-        onOpenChange={setShowQuoteModal}
-        quotedPost={videoAsNFT as any}
-      />
     </div>
   );
 });

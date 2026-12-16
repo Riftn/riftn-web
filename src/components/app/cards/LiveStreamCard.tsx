@@ -2701,6 +2701,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                       liveShare
                       articleSlug={stream.articleSlug}
                       visibility={stream.visibility}
+                      quotePolicy={stream.quotePolicy}
+                      isOwnPost={isOwnStream}
                       quickRepost={isFullscreen}
                       onLiveReaction={stream.isLive && !streamEnded ? sendLiveReaction : undefined}
                       postId={stream.id}
@@ -2980,6 +2982,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 liveShare
                 articleSlug={stream.articleSlug}
                 visibility={stream.visibility}
+                quotePolicy={stream.quotePolicy}
+                isOwnPost={isOwnStream}
                 onLiveReaction={stream.isLive && !streamEnded ? sendLiveReaction : undefined}
                 postId={stream.id}
                 tokenId={parseInt(stream.id, 10) || undefined}
@@ -3013,6 +3017,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             liveShare
             articleSlug={stream.articleSlug}
             visibility={stream.visibility}
+            quotePolicy={stream.quotePolicy}
+            isOwnPost={isOwnStream}
             onLiveReaction={stream.isLive && !streamEnded ? sendLiveReaction : undefined}
             onShareToPublicChat={shareToPublicChat}
             postId={stream.id}
