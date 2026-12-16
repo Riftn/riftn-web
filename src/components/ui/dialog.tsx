@@ -68,6 +68,7 @@ const DialogContent = React.forwardRef<
     <OverlayOpenTracker />
     <DialogOverlay className={overlayClassName} />
     <DialogPrimitive.Content
+        data-theme-overlay="dialog"
       ref={surfaceRef}
       className={cn(
         // Mobile: bottom sheet style
