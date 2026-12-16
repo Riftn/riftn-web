@@ -27,6 +27,23 @@ describe('Winter', () => {
     expect(css).toContain('[data-winter-snow][data-playing]');
   });
 
+  it('keeps discussion text legible against both the night sky and the post panel', () => {
+    const winter = source('styles/post-stage.css').split("html[data-theme='winter'] {")[1].split('}')[0];
+    const colors = Object.fromEntries([...winter.matchAll(/--stage-([\w-]+): #([a-f0-9]{6});/g)].map(([, name, hex]) => [name, hex]));
+    const luminance = (hex: string) => {
+      const channel = (offset: number) => {
+        const v = parseInt(hex.slice(offset, offset + 2), 16) / 255;
+        return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+      };
+      return 0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4);
+    };
+    for (const ink of [colors.ink, colors.muted, colors.accent]) {
+      for (const bg of ['071423', colors.solid, colors['on-accent']]) {
+        expect((luminance(ink) + 0.05) / (luminance(bg) + 0.05)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
   it('respects motion changes and leaves media alone while it snows', () => {
     const scene = source('components/app/WinterSnow.tsx');
     expect(scene).toContain('prefers-reduced-motion: reduce');
