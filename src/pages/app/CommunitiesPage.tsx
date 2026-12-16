@@ -221,7 +221,7 @@ export default function CommunitiesPage() {
       {/* Content */}
       <PageBody measure className="mx-auto">
       {tab === 'groups' ? (
-        <div className="space-y-2">
+        <div data-community-directory className="space-y-2">
           <CleanWords<GroupSort>
             layoutId="community-groups-sort"
             value={groupSort}
