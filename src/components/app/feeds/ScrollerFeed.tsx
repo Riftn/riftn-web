@@ -1,4 +1,5 @@
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
+import { createPortal } from 'react-dom';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Link, useNavigate } from 'react-router-dom';
@@ -12,6 +13,7 @@ import { useVerticalOptOuts } from '@/hooks/use-stream-overlay';
 import { interleaveLive, isVerticalFeedLive, liveToShort } from '@/lib/live-shorts';
 import { toReelShorts } from '@/lib/profile-reel';
 import { ShortsViewer } from '../cards/ShortsViewer';
+import { ScrollerSkeleton } from './ScrollerSkeleton';
 
 const types = [
   ['all', 'filters.all'], ['short', 'feed.shorts'], ['video', 'filters.videos'],
@@ -141,18 +143,29 @@ function ScrollerSource({ following, postType, choose, showFilters }: {
       </div>
     </section>
   );
-  if (!slides.length) return <div className="scroller-empty">
-    {header}
-    <Drawer open={menu} onOpenChange={setMenu}>
-      <DrawerContent scrollable hideHandle={false} className="scroller-drawer">
-        <DrawerTitle className="p-4">{t('explorePage.filters')}</DrawerTitle>
-        {options}
-      </DrawerContent>
-    </Drawer>
-    {isFetching ? <span role="status">{t('common.loading')}</span> :
+  if (!slides.length) {
+    const drawer = (
+      <Drawer open={menu} onOpenChange={setMenu}>
+        <DrawerContent scrollable hideHandle={false} className="scroller-drawer">
+          <DrawerTitle className="p-4">{t('explorePage.filters')}</DrawerTitle>
+          {options}
+        </DrawerContent>
+      </Drawer>
+    );
+    // Still fetching (or about to): hold the slide's shape, not a word.
+    if (isFetching || (!feed.data && !isError)) return (
+      <ScrollerSkeleton chrome={header}>
+        {drawer}
+        <span role="status" className="sr-only">{t('common.loading')}</span>
+      </ScrollerSkeleton>
+    );
+    return createPortal(<div className="scroller-empty">
+      {header}
+      {drawer}
       <button onClick={() => void feed.refetch()}>{isError ? t('common.retry') :
-        t(following ? 'feed.followingEmptyTitle' : 'feed.emptyTitle', 'No posts yet')}</button>}
-  </div>;
+        t(following ? 'feed.followingEmptyTitle' : 'feed.emptyTitle', 'No posts yet')}</button>
+    </div>, document.body);
+  }
   return <ShortsViewer onFeedMenu={openMenu} feedOptions={options} menuOpen={menu} scrollerHeader={header} shorts={slides}
     initialIndex={0} onClose={onClose} hasMore={!!hasNextPage && !isError}
     isLoadingMore={isFetching} onLoadMore={() => void fetchNextPage()} />;
