@@ -887,7 +887,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
       ref={rootRef}
       className={cn(
         panelActions
-          ? 'absolute inset-0 flex min-h-0 flex-col px-3 pb-3'
+          ? 'absolute inset-0 flex min-h-0 flex-col'
           : overlay
             ? 'relative flex min-h-0 flex-1 flex-col justify-end'
             : 'relative mt-3 border-t border-white/[0.08] pt-3'
@@ -897,7 +897,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, isOffline = fals
           numbers over the picture, and a title bar is the panel this layout
           is trying not to be. */}
       <div className={cn('flex items-center justify-between', overlay && 'hidden',
-        panelActions ? 'mb-2 shrink-0 flex-wrap gap-1 border-b border-white/10 pb-2 pt-3' : 'mb-3')}>
+        panelActions ? 'mb-2 shrink-0 flex-wrap gap-1 py-1' : 'mb-3')}>
         <div className="flex min-w-0 items-center gap-2">
           {!panelActions && <MessageSquare className="w-4 h-4 text-zinc-400" />}
           <h3 className={panelActions ? "truncate text-[17px] font-bold" : "font-semibold text-white text-sm"}>{_copy("copy.c4ea7311107b", { defaultValue: "Live Chat" })}</h3>
