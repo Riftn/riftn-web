@@ -20,7 +20,7 @@ import {
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { PostModal } from "@/features/post";
-import { tokenIdFromPostUrl } from "@/lib/remix/reactions";
+import { resolvePostTarget } from "@/lib/resolve-post-target";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEditorStore, selectTimelineDuration } from "@/store/editorStore";
 import { exportProject, isExportSupported } from "@/lib/editor/exporter";
@@ -100,13 +100,19 @@ export function PostToDeHub({ iconOnly = false }: { iconOnly?: boolean }) {
 
   // A reaction is its own post; once it exists it is linked to the original,
   // which credits it, notifies its creator and shares tips with them.
-  const reactionSourceId = settings.remixSource?.mode === 'react'
-    ? settings.remixSource.tokenId ?? tokenIdFromPostUrl(settings.remixSource.url)
-    : null;
+  const [reactionSourceId, setReactionSourceId] = useState<number | null>(null);
   /** Re-checked here, right before posting: the creator may have turned duets, stitches or reactions off since recording. */
   const prepareDuet = async (): Promise<boolean> => {
-    if (reactionSourceId) {
-      const verdict = await checkRemix(reactionSourceId, 'react');
+    setReactionSourceId(null);
+    const reactionInput = settings.remixSource;
+    if (reactionInput?.mode === 'react') {
+      const id = Number(reactionInput.tokenId ?? await resolvePostTarget(reactionInput.url).catch(() => null));
+      if (!Number.isSafeInteger(id) || id <= 0) {
+        toast.error(_copy('remixLinks.react.unavailable', { defaultValue: 'This video is no longer available for reactions.' }));
+        return false;
+      }
+      const verdict = await checkRemix(id, 'react');
+      if (verdict.allowed) setReactionSourceId(id);
       if (!verdict.allowed) toast.error(verdict.reason || _copy('remixLinks.react.unavailable', { defaultValue: 'This video is no longer available for reactions.' }));
       return verdict.allowed;
     }
