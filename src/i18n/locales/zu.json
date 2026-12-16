@@ -136,6 +136,9 @@
     "destructSecs": "{{n}} imizuzwana"
   },
   "postBg": {
+    "names": {
+      "photo": "Isithombe sakho"
+    },
     "addMedia": "Engeza isithombe, i-GIF noma ividiyo",
     "changeMedia": "Shintsha isithombe, i-GIF noma ividiyo",
     "mediaType": "Khetha isithombe, i-GIF noma ividiyo.",

@@ -153,6 +153,9 @@
     "destructShortSecs": "{{n}}с"
   },
   "postBg": {
+    "names": {
+      "photo": "Ваша фотография"
+    },
     "addMedia": "Добавить фото, GIF или видео",
     "changeMedia": "Сменить фото, GIF или видео",
     "mediaType": "Выберите фото, GIF или видео.",

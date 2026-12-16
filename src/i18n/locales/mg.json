@@ -136,6 +136,9 @@
     "destructSecs": "{{n}} segondra"
   },
   "postBg": {
+    "names": {
+      "photo": "Ny sarinao"
+    },
     "addMedia": "Ampio sary, GIF na horonan-tsary",
     "changeMedia": "Ovay ny sary, GIF na horonan-tsary",
     "mediaType": "Mifidiana sary, GIF na horonan-tsary.",

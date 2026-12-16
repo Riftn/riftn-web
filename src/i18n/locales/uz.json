@@ -136,6 +136,9 @@
     "destructSecs": "{{n}} soniya"
   },
   "postBg": {
+    "names": {
+      "photo": "Sizning rasmingiz"
+    },
     "addMedia": "Rasm, GIF yoki video qo‘shish",
     "changeMedia": "Rasm, GIF yoki videoni almashtirish",
     "mediaType": "Rasm, GIF yoki video tanlang.",

@@ -135,6 +135,9 @@
     "destructSecs": "{{n}} sek"
   },
   "postBg": {
+    "names": {
+      "photo": "Vaša slika"
+    },
     "addMedia": "Dodaj sliku, GIF ili video",
     "changeMedia": "Promijeni sliku, GIF ili video",
     "mediaType": "Odaberite sliku, GIF ili video.",

@@ -135,6 +135,9 @@
     "destructSecs": "{{n}} s"
   },
   "postBg": {
+    "names": {
+      "photo": "Váš obrázek"
+    },
     "addMedia": "Přidat obrázek, GIF nebo video",
     "changeMedia": "Změnit obrázek, GIF nebo video",
     "mediaType": "Vyberte obrázek, GIF nebo video.",

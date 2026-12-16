@@ -109,6 +109,9 @@
     "timerTimeBody": "I di komot for una two {{value1}} after you send am."
   },
   "postBg": {
+    "names": {
+      "photo": "Your picture"
+    },
     "addMedia": "Add pikcha, GIF or video",
     "changeMedia": "Chenj pikcha, GIF or video",
     "mediaType": "Chos pikcha, GIF or video.",

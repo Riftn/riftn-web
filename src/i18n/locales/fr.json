@@ -748,6 +748,9 @@
     "cancel": "Pas maintenant"
   },
   "postBg": {
+    "names": {
+      "photo": "Votre image"
+    },
     "photoSize": "Ce fichier dépasse 15 Mo. Choisis-en un plus petit.",
     "moving": "Animés",
     "yours": "Les tiens",

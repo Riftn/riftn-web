@@ -134,6 +134,9 @@
     "destructSecs": "{{n}} sekọnd"
   },
   "postBg": {
+    "names": {
+      "photo": "Foto gị"
+    },
     "addMedia": "Tinye foto, GIF ma ọ bụ vidiyo",
     "changeMedia": "Gbanwee foto, GIF ma ọ bụ vidiyo",
     "mediaType": "Họrọ foto, GIF ma ọ bụ vidiyo.",

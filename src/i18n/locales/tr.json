@@ -753,6 +753,9 @@
     "cancel": "Şimdi değil"
   },
   "postBg": {
+    "names": {
+      "photo": "Senin resmin"
+    },
     "photoSize": "Bu dosya 15 MB'tan büyük. Daha küçük bir tane seç.",
     "moving": "Hareketli",
     "yours": "Seninkiler",

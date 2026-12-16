@@ -136,6 +136,9 @@
     "destructSecs": "{{n}} 秒"
   },
   "postBg": {
+    "names": {
+      "photo": "你嘅圖片"
+    },
     "addMedia": "加圖片、GIF 或者影片",
     "changeMedia": "換圖片、GIF 或者影片",
     "mediaType": "揀一張圖片、GIF 或者一條影片。",

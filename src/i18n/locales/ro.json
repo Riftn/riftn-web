@@ -134,6 +134,9 @@
     }
   },
   "postBg": {
+    "names": {
+      "photo": "Imaginea ta"
+    },
     "addMedia": "Adaugă o imagine, un GIF sau un videoclip",
     "changeMedia": "Schimbă imaginea, GIF-ul sau videoclipul",
     "mediaType": "Alege o imagine, un GIF sau un videoclip.",

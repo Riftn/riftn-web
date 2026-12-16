@@ -137,6 +137,9 @@
     "destructShortSecs": "{{n}}წმ"
   },
   "postBg": {
+    "names": {
+      "photo": "თქვენი სურათი"
+    },
     "addMedia": "სურათის, GIF-ის ან ვიდეოს დამატება",
     "changeMedia": "სურათის, GIF-ის ან ვიდეოს შეცვლა",
     "mediaType": "აირჩიეთ სურათი, GIF ან ვიდეო.",

@@ -136,6 +136,9 @@
     "destructSecs": "{{n}} سیکنڈ"
   },
   "postBg": {
+    "names": {
+      "photo": "آپ کی تصویر"
+    },
     "addMedia": "تصویر، GIF یا ویڈیو شامل کریں",
     "changeMedia": "تصویر، GIF یا ویڈیو تبدیل کریں",
     "mediaType": "کوئی تصویر، GIF یا ویڈیو منتخب کریں۔",
