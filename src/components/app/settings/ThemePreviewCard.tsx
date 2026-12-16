@@ -3,6 +3,7 @@ import { useAppTheme } from '@/contexts/ThemeContext';
 import { isBuildingTheme } from '@/lib/building-theme';
 import type { CSSProperties } from 'react';
 
+import { winterSky, winterSwatch } from '@/lib/winterSky';
 import { cn } from '@/lib/utils';
 
 /**
@@ -47,7 +48,7 @@ export const THEME_SWATCHES: Record<string, Swatch> = {
   hazy: { page: '#0a0714', image: 'hazy', ...GLASS },
   swarms: { page: '#03080d', image: 'swarms', ...GLASS },
   lavalamp: { page: '#120704', image: 'lavalamp', ...GLASS },
-  winter: { page: '#05070a', image: 'winter', ...GLASS },
+  winter: { ...winterSwatch, wash: `url("data:image/svg+xml,${encodeURIComponent(winterSky(true))}") center / 100% 100%` },
   war: { page: '#060a09', image: 'war', bento: 'rgba(14,20,18,0.82)', border: 'rgba(79,227,224,0.4)', line: 'rgba(214,208,190,0.9)', faint: 'rgba(79,227,224,0.3)', accent: '#4fe3e0', square: true },
   scroller: { page: '#000000', bento: '#1c1c1e', border: '#333333', line: '#ffffff', faint: '#888888', accent: '#c1ff39' },
   osaka: { page: '#0a0812', image: 'osaka', bento: 'rgba(17,14,28,0.8)', border: 'rgba(255,111,181,0.28)', line: 'rgba(236,233,245,0.9)', faint: 'rgba(176,170,196,0.35)', accent: '#ff6fb5' },

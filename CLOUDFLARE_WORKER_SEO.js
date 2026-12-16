@@ -8,7 +8,7 @@ import { handleEditorPresence } from './server/editor-presence.ts';
 import { stageShareImageUrl } from './server/stage-share-card.js';
 import { entityShareImageUrl } from './server/entity-share-card.js';
 import { publicThreadAllowed, applyPostShareImage, applyProfileShareImage, postShareImageUrl, profileShareImageUrl } from './server/post-share-card.js';
-import { listingPreview, proposalSummary, requestPreview, searchCopy, searchDocument } from './server/search-copy.js';
+import { readableSlug, listingPreview, proposalSummary, requestPreview, searchCopy, searchDocument } from './server/search-copy.js';
 import { feedbackPage } from './server/feedback-page.js';
 import { broadcastVideo, liveShareCopy, liveShareState } from './server/live-share-copy.js';
 import { handleFinanceRequest } from './server/finance-stats.js';
@@ -653,6 +653,8 @@ function jsonLdScript(value) {
 }
 
 function absolutize(url) {
+  // These legacy upload paths contain text instead of decodable PNG data.
+  if (/\/store-media\/.*\/(?:1775912272432|1775912293623|1775908506864-fnk3m30j2u|1775908514373-02tn7356hztj)\.png(?:[?#]|$)/.test(url || '')) return APP_URL + '/og/stores.jpg';
   if (!url) return null;
   if (/^https?:\/\//i.test(url)) return url;
   return `${APP_URL}${url.startsWith('/') ? '' : '/'}${url}`;
@@ -2762,8 +2764,9 @@ function escJsonText(s) {
 /** [noun, verb] for a post's format; the og:video sniff covers a missing record. */
 function postKind(nft, html) {
   const type = String((nft && nft.postType) || '').toLowerCase();
-  if (type === 'video' || type === 'feed-video') return ['video', 'Watch'];
-  if (type === 'feed-audio') return ['audio post', 'Listen to'];
+  if (nft?.articleBody) return ['article', 'Read'];
+  if (type === 'video' || type === 'short' || type === 'feed-video') return ['video', 'Watch'];
+  if (type === 'audio' || type === 'feed-audio') return ['audio post', 'Listen to'];
   if (type === 'feed-images' || type === 'feed-image') return ['photo post', 'See'];
   if (type) return ['post', 'Read'];
   return /property="og:video"/.test(html) ? ['video', 'Watch'] : ['post', 'Read'];
@@ -2871,7 +2874,7 @@ function enrichPostMeta(html, postId, nft) {
     // A title that already carries the brand needs no branding, and one that
     // already has an em-dash clause reads badly with a second one bolted on
     // (`A — B — davyJones on Riftn`). Both are distinctive enough as they are.
-    const alreadyShaped = /\bon Riftn\b/i.test(chosen) || chosen.includes(' — ') || chosen.includes(' | ');
+    const alreadyShaped = chosen.toLowerCase().endsWith(' by ' + authorName.toLowerCase()) || /\bon Riftn\b/i.test(chosen) || chosen.includes(' — ') || chosen.includes(' | ');
     const next = suffixed && !alreadyShaped ? suffixed : chosen;
     if (next !== title) out = replacePostTitle(out, title, next);
   } else if (chosen !== title) {
@@ -3364,7 +3367,7 @@ function postLabel(row) {
   const author = row.displayName || row.username || row.mintername;
   const day = /^\d{4}-\d{2}-\d{2}/.exec(String(row.createdAt || ''))?.[0];
   const label = format.charAt(0).toUpperCase() + format.slice(1);
-  return label + (author ? ' by ' + author : '') + (day ? ' on ' + day : ' #' + Number(row.tokenId));
+  return label + (author ? ' by ' + author : '') + (day ? ' on ' + day : '');
 }
 
 function postListHtml(heading, rows, { author = true } = {}) {
@@ -3861,6 +3864,12 @@ function socialPostingLd(value, record, comments = [], bylineHandle = '') {
       { '@type': 'InteractionCounter', interactionType: 'https://schema.org/CommentAction', userInteractionCount: comments },
     ];
   }
+  if (record?.articleBody) posting['@type'] = 'Article';
+  if (record?.postType === 'feed-audio' || record?.postType === 'audio') {
+    posting.audio = { '@type': 'AudioObject', name: fields.headline || fields.name || name,
+      ...(fields.datePublished ? { uploadDate: fields.datePublished } : {}),
+      ...(fields.url ? { url: fields.url } : {}) };
+  }
   if (comments.length) posting.comment = comments;
   if (videoNode) {
     const { '@context': _videoContext, ...video } = videoNode;
@@ -4078,6 +4087,7 @@ function riftnFallbackCard(html) {
  * drops the second s there.
  */
 function fixCommunityPossessive(html) {
+  html = html.replace(/Join Riftn's community on Riftn today/g, 'Riftn Community');
   return html.replace(/Join ([^<"]+?)'s community on Riftn today/g, (m, name) =>
     /s$/i.test(name) ? `Join ${name}' community on Riftn today` : m);
 }
@@ -4120,6 +4130,66 @@ function listingIsIndexable(listing) {
     description: listing.description,
     image: absolutize(Array.isArray(listing.images) ? listing.images[0] : null),
   });
+}
+
+async function sharedItemPreview(section, url) {
+  const param = name => url.searchParams.get(name) || '';
+  const card = (path, title, description, image, type = 'WebPage') => {
+    const canonicalUrl = APP_URL + path;
+    return entityHtml({
+      title, description, canonicalUrl, image: image || SHARE_IMAGE, heading: title, noindex: true,
+      breadcrumb: '', bodyHtml: `<p>${escHtml(description)}</p>`,
+      jsonLd: { '@context': 'https://schema.org', '@type': type, name: title, description, url: canonicalUrl },
+    });
+  };
+  const read = async (endpoint, headers = {}) => {
+    const response = await fetch(endpoint, { headers, redirect: 'error', signal: AbortSignal.timeout(3000) });
+    return response.ok ? response.json() : null;
+  };
+  try {
+    if (section === 'fractions' && param('tab') === 'nfts') {
+      return card('/fractions?tab=nfts', 'NFT Marketplace | Riftn', 'Browse NFTs listed by creators and collectors on Riftn.', shareImage('fractions'));
+    }
+    if (section === 'music' && /^[a-f0-9-]{36}$/i.test(param('station'))) {
+      const id = param('station').toLowerCase();
+      const stations = await read('https://de1.api.radio-browser.info/json/stations/byuuid?uuids=' + id,
+        { 'User-Agent': 'Riftn/1.0 (https://riftn.com)' });
+      const radio = stations?.find(row => row.stationuuid === id);
+      if (radio?.name) return card('/music?station=' + id, `${radio.name} | Riftn Radio`,
+        `Listen to ${radio.name}${radio.country ? ' from ' + radio.country : ''} on Riftn.`,
+        shareImage('music'), 'RadioStation');
+    }
+    if (section === 'assistant' && /^[a-z0-9_-]{1,100}$/i.test(param('skill'))) {
+      const slug = param('skill');
+      const skill = await supabaseLookup(`user_skills?slug=eq.${slug}&select=name,description,creator_username&limit=1`);
+      if (skill?.name) return card('/app/assistant?skill=' + slug, `${skill.name} | Riftn Skills`,
+        skill.description || `Open ${skill.name} in the Riftn assistant.`, shareImage('assistant'));
+    }
+    if (['usernames', 'accounts'].includes(section) && /^[a-z0-9_-]{1,64}$/i.test(param('handle'))) {
+      const handle = param('handle').toLowerCase();
+      const market = section === 'accounts' ? 'account' : 'username';
+      const data = await read(`${DEHUB_API}/${market}_market/listings?search=${handle}&limit=20`);
+      const listing = data?.result?.listings?.find(row => row.username?.toLowerCase() === handle &&
+        (!row.status || row.status === 'active'));
+      if (listing) return card(`/${section}?handle=${handle}`,
+        `@${listing.username} | Riftn ${market === 'account' ? 'Account' : 'Username'} Marketplace`,
+        `View the current listing for @${listing.username} on the Riftn ${market} marketplace.`, shareImage(section));
+    }
+    const cinema = section.match(/^cinema\/(film|series|movie|show)\/([0-9]{1,15})$/);
+    if (cinema) {
+      const series = ['series', 'show'].includes(cinema[1]);
+      const data = await read(`${SUPABASE_FN_BASE}/justwatch?action=offers&locale=en_US&object_type=${series ? 'show' : 'movie'}&id_type=justwatch&id=${cinema[2]}`,
+        { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY });
+      const item = data?.title;
+      if (item?.title) return card(`/cinema/${series ? 'series' : 'film'}/${cinema[2]}`,
+        `${item.title} | Riftn Cinema`, item.shortDescription || `Find out where to watch ${item.title}.`,
+        /^https:\/\/images\.justwatch\.com\//i.test(item.poster || '') ? item.poster : shareImage('cinema'),
+        series ? 'TVSeries' : 'Movie');
+    }
+  } catch {
+    // A catalog outage must not prevent opening the underlying page.
+  }
+  return null;
 }
 
 function buildStoreHtml(store) {
@@ -4522,10 +4592,12 @@ const DUETS_PATH = /^\/(?:app\/)?post\/(\d{1,15})\/duets\/?$/;
 
 function buildDuetsHtml(post, tokenId) {
   const canonicalUrl = `${APP_URL}/app/post/${tokenId}/duets`;
-  const name = truncate(String(post.name || '').trim() || `Video #${tokenId}`, 90);
+  const [kind] = postKind(post, '');
+  const raw = cleanComposerText(post.name || post.title || '');
+  const name = truncate(titleSaysNothing(raw) ? postCaption('', post, false) || kind : raw, 90);
   const creator = post.minterUsername || post.mintername || '';
   const title = creator ? `Duets of ${name} by @${creator}` : `Duets of ${name}`;
-  const description = truncate(`Watch every duet of ${creator ? `@${creator}'s` : 'this'} video on Riftn, or record your own side by side.`, 200);
+  const description = truncate(`Watch every duet of ${creator ? `@${creator}'s` : 'this'} ${kind} on Riftn, or record your own side by side.`, 200);
   return entityHtml({
     canonicalUrl,
     title: `${title} | Riftn`,
@@ -4542,7 +4614,7 @@ function buildDuetsHtml(post, tokenId) {
       name: title,
       description,
       url: canonicalUrl,
-      about: { '@type': 'VideoObject', name, url: `${APP_URL}/app/post/${tokenId}` },
+      about: { '@type': kind === 'video' ? 'VideoObject' : kind === 'audio post' ? 'AudioObject' : kind === 'article' ? 'Article' : 'SocialMediaPosting', name, url: `${APP_URL}/app/post/${tokenId}` },
     },
   });
 }
@@ -4552,10 +4624,12 @@ const REACTIONS_PATH = /^\/(?:app\/)?post\/(\d{1,15})\/reactions\/?$/;
 
 function buildReactionsHtml(post, tokenId) {
   const canonicalUrl = `${APP_URL}/app/post/${tokenId}/reactions`;
-  const name = truncate(String(post.name || '').trim() || `Video #${tokenId}`, 90);
+  const [kind] = postKind(post, '');
+  const raw = cleanComposerText(post.name || post.title || '');
+  const name = truncate(titleSaysNothing(raw) ? postCaption('', post, false) || kind : raw, 90);
   const creator = post.minterUsername || post.mintername || '';
   const title = creator ? `Reactions to ${name} by @${creator}` : `Reactions to ${name}`;
-  const description = truncate(`Watch creators react to ${creator ? `@${creator}'s` : 'this'} video on Riftn, recorded and live, or record your own reaction.`, 200);
+  const description = truncate(`Watch creators react to ${creator ? `@${creator}'s` : 'this'} ${kind} on Riftn, recorded and live, or record your own reaction.`, 200);
   return entityHtml({
     canonicalUrl,
     title: `${title} | Riftn`,
@@ -4572,13 +4646,13 @@ function buildReactionsHtml(post, tokenId) {
       name: title,
       description,
       url: canonicalUrl,
-      about: { '@type': 'VideoObject', name, url: `${APP_URL}/app/post/${tokenId}` },
+      about: { '@type': kind === 'video' ? 'VideoObject' : kind === 'audio post' ? 'AudioObject' : kind === 'article' ? 'Article' : 'SocialMediaPosting', name, url: `${APP_URL}/app/post/${tokenId}` },
     },
   });
 }
 
 /** A posted live clip, /clip/<n>. Columns are the ones anon may read. */
-const LIVE_CLIP_PATH = /^\/clip\/(\d{1,15})\/?$/;
+const LIVE_CLIP_PATH = /^\/(?:app\/)?clip\/(\d{1,15})\/?$/;
 const LIVE_CLIP_COLUMNS = 'short_id,title,stream_title,stream_token_id,streamer_username,clipper_username,kind,video_url,poster_url,card_url,duration_seconds,post_token_id,posted_at';
 
 function buildClipHtml(clip) {
@@ -4727,7 +4801,7 @@ function buildCoStreamHtml(room) {
 }
 
 /** A filter someone made: its name, who made it and the Filters card. */
-const FILTER_PATH = /^\/filter\/([a-f\d]{24})\/?$/i;
+const FILTER_PATH = /^\/(?:app\/)?filter\/([a-f\d]{24})\/?$/i;
 
 async function fetchMadeFilter(id) {
   try {
@@ -4770,7 +4844,7 @@ function buildFilterHtml(id, filter) {
 }
 
 /** A moment (24-hour story): the poster as the card, never indexed. */
-const MOMENT_PATH = /^\/moment\/([a-f\d]{24})\/?$/i;
+const MOMENT_PATH = /^\/(?:app\/)?moment\/([a-f\d]{24})\/?$/i;
 
 async function fetchMoment(id) {
   try {
@@ -5972,7 +6046,7 @@ export function postSitemapXml(posts, { byNumber = false } = {}) {
     // The readable link, where the post has one: /app/post/<id> moves there
     // with a 301, and a sitemap of redirects is read as "page with redirect"
     // rather than indexed.
-    const slug = typeof post.slug === 'string' && /^[a-z0-9-]+$/.test(post.slug) ? post.slug : '';
+    const slug = typeof post.slug === 'string' && /^[a-z0-9-]+$/.test(post.slug) ? readableSlug(post.slug) : '';
     rows.push({ id, slug, createdAt: post.createdAt, image: postSitemapImage(post), video: byNumber ? null : postSitemapVideo(post) });
   }
   rows.sort((a, b) => a.id - b.id);
@@ -7352,7 +7426,7 @@ const SSR_CACHE_SECONDS = 300;
 
 function ssrCacheKey(requestUrl) {
   const u = new URL(requestUrl);
-  u.searchParams.set('__dh_ssr', '2');
+  u.searchParams.set('__dh_ssr', '3');
   return new Request(u.toString(), { method: 'GET' });
 }
 
@@ -7588,7 +7662,16 @@ async function handleRequest(request, env, ctx) {
   request = canonicalOriginRequest(request);
   const url = new URL(request.url);
   const pathname = url.pathname;
-  // The handle follows the current broadcast. Each recording keeps its own URL.
+  let replyPreview = null;
+  // Detail and remix pages use numeric IDs, even when shared from a readable post URL.
+  const child = pathname.match(/^\/(?:app\/)?post\/([a-z0-9-]+)\/(info|duets|reactions)\/?$/i);
+  if (child && articleSlugOf('/app/post/' + child[1]) && ['GET', 'HEAD'].includes(request.method)) {
+    const token = await resolveArticleSlugTokenId(child[1].toLowerCase());
+    if (token) return new Response(null, { status: 302, headers: {
+      Location: `${APP_URL}/app/post/${token}/${child[2].toLowerCase()}${url.search}`, 'Cache-Control': 'no-store',
+    } });
+    return new Response(null, { status: token === null ? 404 : 503, headers: { 'Cache-Control': 'no-store' } });
+  }
   const liveHandle = pathname.match(/^\/@([a-z0-9_.-]{1,64})\/live\/?$/i);
   if (liveHandle && ['GET', 'HEAD'].includes(request.method)) {
     const account = await fetchAccountInfo(liveHandle[1]);
@@ -7657,6 +7740,10 @@ async function handleRequest(request, env, ctx) {
     if (resp.status === 200 && !NOINDEX_META.test(html) && !pageHeaders.get('X-Robots-Tag')?.includes('noindex')) {
       const language = html.match(/<html[^>]* lang="([^"]+)"/i)?.[1] || 'en';
       html = searchDocument(html, route, language, searchPost, searchHandle, stream, catalogPage);
+      if (replyPreview) {
+        html = html.replace(/(<meta (?:property|name)="(?:og|twitter):(title|description|url)" content=")[^"]*"/gi,
+          (_, before, key) => before + escFnAttr(replyPreview[key.toLowerCase()]) + '"');
+      }
       // Bing reports nonstandard fields in robots.txt as syntax errors.
       // Keep the signal local to public pages and respect creator reservations.
       if (!pageHeaders.has('Content-Signal') && pageHeaders.get('tdm-reservation') !== '1' &&
@@ -8956,6 +9043,11 @@ async function handleRequest(request, env, ctx) {
   // Feed section pages (/explore, /videos, /shorts). Accept the /app-prefixed
   // twin too and canonicalize both to the bare path so they index as one.
   const sectionKey = cleanPath.replace(/^\/app\//, '/').replace(/^\/+|\/+$/g, '').toLowerCase();
+  // An item link should show the public item, not the directory containing it.
+  const preview = await sharedItemPreview(sectionKey, url);
+  if (preview) return guard(new Response(preview, {
+    headers: { ...blogHeaders, 'Cache-Control': 'public, max-age=60, s-maxage=120', 'X-Robots-Tag': 'noindex, follow' },
+  }));
   if (sectionKey === 'feedback') {
     return guard(new Response(buildMarketingHtml(sectionKey, feedbackPage), { headers: blogHeaders }));
   }
@@ -8978,11 +9070,7 @@ async function handleRequest(request, env, ctx) {
   // which means a film link shared to Twitter or Discord unfurls with no card
   // at all, and the share button exists precisely to produce those links.
   //
-  // They serve the Cinema page's own HTML and canonicalize onto /cinema. Per
-  // title metadata would be better and is not possible yet: the titles live
-  // behind the JustWatch partner API, which needs a token the worker does not
-  // have. Revisit when that is provisioned — the shape to copy is the stores
-  // branch below, which reads PostgREST directly.
+  // Fall back to the Cinema directory when the catalog has no public details.
   if (
     /^cinema\/(?:film|series|movie|show)\/[A-Za-z0-9_-]{1,64}$/.test(sectionKey) &&
     Object.hasOwn(MARKETING_PAGES, 'cinema')
@@ -9189,7 +9277,7 @@ async function handleRequest(request, env, ctx) {
   const momentMatch = cleanPath.match(MOMENT_PATH);
   if (momentMatch) {
     const moment = await fetchMoment(momentMatch[1]);
-    if (moment) return guard(new Response(buildMomentHtml(momentMatch[1], moment), { status: 200, headers: { ...blogHeaders, 'X-Robots-Tag': 'noindex, follow' } }));
+    if (moment) return guard(new Response(buildMomentHtml(momentMatch[1], moment), { status: 200, headers: { ...blogHeaders, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, follow' } }));
     return entityMiss(moment);
   }
 
@@ -9584,7 +9672,7 @@ async function handleRequest(request, env, ctx) {
       // An article lives at its readable slug. Asked for by number (or any
       // other shape), it moves there for good, keeping ?ref and the rest of
       // the query; asked for by slug, every self-link on the page says so.
-      const recordSlug = record && typeof record.articleSlug === 'string' ? record.articleSlug : '';
+      const recordSlug = readableSlug(record?.articleSlug);
       if (recordSlug && /^[a-z0-9-]+$/.test(recordSlug)) {
         if (articleSlug !== recordSlug && (articleSlug || /^\/(?:app\/)?(?:post|newpost)\/\d+\/?$/.test(pathname))) {
           const search = new URL(request.url).search;
@@ -9608,7 +9696,7 @@ async function handleRequest(request, env, ctx) {
       if (oembedTag) html = html.replace('</head>', () => `${oembedTag}</head>`);
       // The VideoObject is repaired first, while it is still its own node;
       // socialPostingLd then nests it under the post as it stands.
-      const postUrl = APP_URL + '/app/post/' + encodeURIComponent(recordSlug || articleSlug || proxiedPostId);
+      const postUrl = APP_URL + '/app/post/' + encodeURIComponent(recordSlug || readableSlug(articleSlug) || proxiedPostId);
       html = enrichVideoPost(html, record, postUrl);
       const pageParam = url.searchParams.get('replies') || '0';
       const page = /^\d{1,5}$/.test(pageParam) ? Number(pageParam) : 0;
@@ -9619,6 +9707,18 @@ async function handleRequest(request, env, ctx) {
       if (page && !thread.items.length) return entityNotFound();
       const threadRecord = readable ? { ...record, comments: thread?.items || record.comments } : null;
       const nodes = threadNodes(threadRecord, postUrl);
+      const focus = url.searchParams.get('c') || url.searchParams.get('comment');
+      if (readable && focus && /^\d+$/.test(focus) && !NOINDEX_META.test(html)) {
+        const replies = [...nodes];
+        for (const reply of replies) {
+          if (reply.url === postUrl + '?c=' + focus + '#comment-' + focus) {
+            const label = reply.author?.name ? `Reply by ${reply.author.name} on Riftn` : 'Reply on Riftn';
+            replyPreview = { title: truncate(label, 70), description: truncate(reply.text, 160), url: postUrl + '?c=' + focus };
+            break;
+          }
+          if (reply.comment) replies.push(...reply.comment);
+        }
+      }
       const pageUrl = page ? postUrl + '?replies=' + page : postUrl;
       if (page) html = html.replace(/<link rel="canonical" href="[^"]*">/, '<link rel="canonical" href="' + pageUrl + '">');
       const body = readable ? cleanComposerText(record.articleBody || record.description) : '';

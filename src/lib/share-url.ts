@@ -1,3 +1,10 @@
+import { readableSlug } from '../../server/search-copy.js';
+
+export const postSharePath = (id: string | number | undefined, slug?: string | null): string => {
+  if (slug && id != null && /^\d+$/.test(String(id)) && !readableSlug(slug)) return `/posts/${id}`;
+  return `/app/post/${slug || id}`;
+};
+
 // Share links that credit the sharer. App sets the code at sign-in (see
 // useAffiliateShareUrl.ts), so handlers read it synchronously, inside the tap.
 

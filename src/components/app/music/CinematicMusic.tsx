@@ -72,7 +72,7 @@ function RadioHero({ station }: { station: RadioStation }) {
   const listen = () => (isCurrent ? togglePlayPause() : play(station));
 
   const share = async () => {
-    const url = viewerShareUrl(`${window.location.origin}/app`);
+    const url = viewerShareUrl(`${window.location.origin}/app/music?station=${encodeURIComponent(station.stationuuid)}`);
     const text = _copy("copy.b12d153bb3ac", { defaultValue: "Listening to {{value1}} on Riftn", value1: station.name });
     try {
       if (navigator.share) {

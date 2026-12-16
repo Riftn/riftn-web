@@ -60,8 +60,7 @@ export const BARE_CANONICAL_KEYS: ReadonlySet<string> = new Set([
  * - /communities/:slug collapses onto /app/communities/:slug (invite links at
  *   /communities/join/:code are left alone, as the worker leaves them);
  * - /stores/:id is canonical bare, so /app/stores/:id collapses onto it;
- * - a single cinema title canonicalises onto /cinema (the worker has no
- *   per-title metadata, so it serves the /cinema card for every title).
+ * - numeric catalog IDs have their own cinema page. Other keys fall back to the directory.
  */
 export function canonicalPath(pathname: string): string {
   const p = pathname.replace(/\/+$/, '') || '/';
@@ -78,6 +77,8 @@ export function canonicalPath(pathname: string): string {
   const store = p.match(/^\/app\/stores\/([^/]+)$/i);
   if (store) return `/stores/${store[1]}`;
 
+  const title = noApp.match(/^\/cinema\/(film|series|movie|show)\/([0-9]{1,15})$/i);
+  if (title) return `/cinema/${/^(series|show)$/i.test(title[1]) ? 'series' : 'film'}/${title[2]}`;
   if (/^\/cinema\/(?:film|series|movie|show)\/[^/]+$/i.test(noApp)) return '/cinema';
 
   return p;
