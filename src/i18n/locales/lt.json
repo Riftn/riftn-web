@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Nepakanka istorijos šiam intervalui palyginti", "total": "Iš viso", "previous": "Ankstesnis laikotarpis", "change": "{{abs}} ({{pct}}%), palyginti su ankstesniu laikotarpiu", "compare": "Palyginti su ankstesniu laikotarpiu"},
   "buildActivity": {"loadingSource": "Įkeliama…", "sourceError": "Nepavyko įkelti šaltinio. Bandykite dar kartą", "parentFolder": "Tėvinis aplankas", "docsOnly": "Tik dokumentacija", "people": "Žmonės", "repositories": "Saugyklos", "copyLink": "Kopijuoti „Riftn“ nuorodą į „Git“", "linkCopied": "Nuoroda nukopijuota", "share": "Bendrinti", "backToBuild": "← „Build“"},
   "upload": {"editVideo": "Redaguoti vaizdo įrašą"},
   "collected": {

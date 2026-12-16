@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "ഈ ശ്രേണി താരതമ്യം ചെയ്യാൻ മതിയായ ചരിത്രമില്ല", "total": "ആകെ", "previous": "മുൻ കാലയളവ്", "change": "മുൻ കാലയളവിനെ അപേക്ഷിച്ച് {{abs}} ({{pct}}%)", "compare": "മുൻ കാലയളവുമായി താരതമ്യം ചെയ്യുക"},
   "buildActivity": {"loadingSource": "ലോഡ് ചെയ്യുന്നു…", "sourceError": "ഉറവിടം ലോഡ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക", "parentFolder": "പാരന്റ് ഫോൾഡർ", "docsOnly": "ഡോക്യുമെന്റേഷൻ മാത്രം", "people": "ആളുകൾ", "repositories": "റിപ്പോസിറ്ററികൾ", "copyLink": "Riftn Git ലിങ്ക് പകർത്തുക", "linkCopied": "ലിങ്ക് പകർത്തി", "share": "പങ്കിടുക", "backToBuild": "← നിർമ്മിക്കുക"},
   "upload": {"editVideo": "വീഡിയോ എഡിറ്റ് ചെയ്യുക"},
   "collected": {

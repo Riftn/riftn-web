@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "لا يوجد سجل كافٍ لمقارنة هذا النطاق", "total": "الإجمالي", "previous": "الفترة السابقة", "change": "{{abs}} ({{pct}}%) مقارنة بالفترة السابقة", "compare": "قارن بالفترة السابقة"},
   "buildActivity": {"loadingSource": "عم بتحميل…", "sourceError": "مش قادرين نحمّل المصدر. جرّب كمان مرة", "parentFolder": "المجلّد الأب", "docsOnly": "التوثيق بس", "people": "أشخاص", "repositories": "مستودعات", "copyLink": "انسخ رابط Git تبع Riftn", "linkCopied": "تم نسخ الرابط", "share": "مشاركة", "backToBuild": "← بناء"},
   "upload": {"editVideo": "عدّل الفيديو"},
   "collected": {

@@ -1,3 +1,4 @@
+import { useWheelSideways } from '@/hooks/use-wheel-sideways';
 import { notificationKeys } from '@/hooks/use-notifications';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -410,6 +411,8 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
   });
 
   const phonePill = usePhonePill();
+  const settingsRootRef = useRef<HTMLDivElement>(null);
+  useWheelSideways(settingsRootRef);
   const settingsTabRow = (
     <>
       {/* Tab Icons. Ten of them no longer fit a phone-width bento, so the
@@ -471,7 +474,7 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
   }
 
   return (
-    <div className="min-h-screen" data-im-settings={immersiveSettings || undefined}>
+    <div ref={settingsRootRef} className="min-h-screen" data-im-settings={immersiveSettings || undefined}>
       {signOutDialog}
       <SEOHead title={_copy("copy.5171c5a15461", { defaultValue: "Settings: Manage Your Account" })} description={_copy("copy.6f1213e68e58", { defaultValue: "Customize your Riftn experience. Update your profile, privacy settings, notification preferences, and connected wallets." })} url="https://riftn.com/app/settings" />
       <h1 className="sr-only">{_copy("copy.4761c6b1cd64", { defaultValue: "Riftn Settings — Decentralised Social Media, Censorship Resistant & Freedom of Speech" })}</h1>

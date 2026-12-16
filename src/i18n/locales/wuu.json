@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "历史数据不足，无法比较此范围", "total": "总计", "previous": "上一周期", "change": "较上一周期 {{abs}}（{{pct}}%）", "compare": "与上一周期比较"},
   "buildActivity": {"loadingSource": "加载中…", "sourceError": "无法加载源代码。重试", "parentFolder": "上级文件夹", "docsOnly": "仅文档", "people": "成员", "repositories": "代码仓库", "copyLink": "复制 Riftn Git 链接", "linkCopied": "链接已复制", "share": "分享", "backToBuild": "← Build"},
   "upload": {"editVideo": "编辑视频"},
   "collected": {

@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Bu aralığı karşılaştırmak için yeterli geçmiş yok", "total": "Toplam", "previous": "Önceki dönem", "change": "Önceki döneme göre {{abs}} ({{pct}}%)", "compare": "Önceki dönemle karşılaştır"},
   "upload": {"editVideo": "Videoyu düzenle"},
   "moderationPage": {
     "title": "Merkeziyetsiz moderasyon",

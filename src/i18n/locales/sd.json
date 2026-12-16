@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "هن عرصي جي ڀيٽ لاءِ ڪافي تاريخ ناهي", "total": "ڪل", "previous": "پويون عرصو", "change": "{{abs}} ({{pct}}%) پوئين عرصي جي ڀيٽ ۾", "compare": "پوئين عرصي سان ڀيٽ ڪريو"},
   "buildActivity": {"loadingSource": "لوڊ ٿي رهيو آهي…", "sourceError": "ذريعو لوڊ نه ٿي سگهيو. ٻيهر ڪوشش ڪريو", "parentFolder": "والدين فولڊر", "docsOnly": "صرف دستاويز", "people": "ماڻهو", "repositories": "ريپوزٽريون", "copyLink": "Riftn Git لنڪ ڪاپي ڪريو", "linkCopied": "لنڪ ڪاپي ٿي ويو", "share": "شيئر ڪريو", "backToBuild": "← ٺاهيو"},
   "upload": {"editVideo": "وڊيو تدوين ڪريو"},
   "collected": {

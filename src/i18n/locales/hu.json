@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Nincs elég előzmény ennek az időszaknak az összehasonlításához", "total": "Összesen", "previous": "Előző időszak", "change": "{{abs}} ({{pct}}%) az előző időszakhoz képest", "compare": "Összehasonlítás az előző időszakkal"},
   "buildActivity": {"loadingSource": "Betöltés…", "sourceError": "A forrás nem tölthető be. Próbáld újra", "parentFolder": "Szülőmappa", "docsOnly": "Csak dokumentáció", "people": "Személyek", "repositories": "Adattárak", "copyLink": "Riftn Git-hivatkozás másolása", "linkCopied": "Hivatkozás másolva", "share": "Megosztás", "backToBuild": "← Build"},
   "upload": {"editVideo": "Videó szerkesztése"},
   "collected": {

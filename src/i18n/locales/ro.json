@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Istoric insuficient pentru a compara acest interval", "total": "Total", "previous": "Perioada anterioară", "change": "{{abs}} ({{pct}}%) față de perioada anterioară", "compare": "Compară cu perioada anterioară"},
   "buildActivity": {"loadingSource": "Se încarcă…", "sourceError": "Sursa nu s-a putut încărca. Încearcă din nou", "parentFolder": "Dosar părinte", "docsOnly": "Doar documentație", "people": "Persoane", "repositories": "Depozite", "copyLink": "Copiază linkul Riftn", "linkCopied": "Link copiat", "share": "Distribuie", "backToBuild": "← Build"},
   "upload": {"editVideo": "Editează videoclipul"},
   "collected": {

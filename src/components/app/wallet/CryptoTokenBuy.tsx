@@ -57,9 +57,9 @@ export function CryptoTokenBuy({ onDelivered, active = true }: { onDelivered?: (
               {CRYPTO_TOKEN_PACKS.map(tokens => (
                 <button key={tokens} type="button" disabled={locked} aria-pressed={picked === tokens}
                   onClick={() => setPicked(tokens)}
-                  className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-[10px] border border-white/15 text-zinc-400 hover:text-white aria-pressed:border-[#f4d49c]/60 aria-pressed:text-white">
+                  className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-[10px] border border-white/15 text-zinc-400 hover:text-white aria-pressed:text-white token-pack-option">
                   <span className="font-semibold tabular-nums">{tokens.toLocaleString()}</span>
-                  <span className={picked === tokens ? 'text-sm text-[#f4d49c]' : 'text-sm'}>{usd(tokens)}</span>
+                  <span className={picked === tokens ? 'text-sm token-gold' : 'text-sm'}>{usd(tokens)}</span>
                 </button>
               ))}
             </div>
@@ -99,19 +99,19 @@ function BadgePreview({ owned, pack }: { owned: number; pack: number }) {
         </div>
       </div>
       {!preview.tier && <div className="h-1 overflow-hidden rounded-full bg-white/20">
-        <div className="h-full bg-[#f4d49c]" style={{ width: `${preview.progress * 100}%` }} />
+        <div className="h-full token-gold-fill" style={{ width: `${preview.progress * 100}%` }} />
       </div>}
       <ol className="relative grid grid-cols-4 gap-y-4">
         {!expanded && preview.tier && <li aria-hidden className="absolute inset-x-[12.5%] top-[45px] h-0.5 bg-white/20">
-          <div className="h-full bg-[#f4d49c]" style={{ width: `${fill * 100}%` }} />
+          <div className="h-full token-gold-fill" style={{ width: `${fill * 100}%` }} />
         </li>}
         {visible.map((tier, i) => {
           const reached = (expanded ? i : start + i) <= preview.index;
           return <li key={tier.name} className="relative flex flex-col items-center gap-1 text-center text-xs">
             <img src={badgeImage(tier.name) || undefined} alt="" className="size-9 object-contain" />
-            <span className={reached ? 'size-3 rounded-full border-2 border-black bg-[#f4d49c]' : 'size-3 rounded-full border-2 border-black bg-zinc-600'} />
+            <span className={reached ? 'size-3 rounded-full border-2 border-black token-gold-fill' : 'size-3 rounded-full border-2 border-black bg-zinc-600'} />
             <span className="text-balance">{label(tier.name)}</span>
-            <span className={reached ? 'mt-auto text-[#f4d49c]' : 'mt-auto text-zinc-400'} title={tier.min.toLocaleString()}>{formatCount(tier.min)}</span>
+            <span className={reached ? 'mt-auto token-gold' : 'mt-auto text-zinc-400'} title={tier.min.toLocaleString()}>{formatCount(tier.min)}</span>
           </li>;
         })}
       </ol>

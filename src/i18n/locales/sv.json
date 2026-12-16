@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Inte tillräckligt med historik för att jämföra det här intervallet", "total": "Totalt", "previous": "Föregående period", "change": "{{abs}} ({{pct}}%) jämfört med föregående period", "compare": "Jämför med föregående period"},
   "buildActivity": {"loadingSource": "Laddar…", "sourceError": "Det gick inte att läsa in källan. Försök igen", "parentFolder": "Överordnad mapp", "docsOnly": "Endast dokumentation", "people": "Personer", "repositories": "Arkiv", "copyLink": "Kopiera Riftn Git-länk", "linkCopied": "Länk kopierad", "share": "Dela", "backToBuild": "← Bygge"},
   "upload": {"editVideo": "Redigera video"},
   "collected": {

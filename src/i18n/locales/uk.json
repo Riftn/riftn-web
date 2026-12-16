@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Недостатньо історії для порівняння цього періоду", "total": "Усього", "previous": "Попередній період", "change": "{{abs}} ({{pct}}%) порівняно з попереднім періодом", "compare": "Порівняти з попереднім періодом"},
   "buildActivity": {"loadingSource": "Завантаження…", "sourceError": "Не вдалося завантажити джерело. Повторити", "parentFolder": "Батьківська папка", "docsOnly": "Лише документація", "people": "Люди", "repositories": "Репозиторії", "copyLink": "Скопіювати посилання Riftn Git", "linkCopied": "Посилання скопійовано", "share": "Поділитися", "backToBuild": "← Build"},
   "upload": {"editVideo": "Редагувати відео"},
   "collected": {

@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Babu isasshen tarihi don kwatanta wannan lokaci", "total": "Jimilla", "previous": "Lokacin baya", "change": "{{abs}} ({{pct}}%) idan aka kwatanta da lokacin baya", "compare": "Kwatanta da lokacin baya"},
   "buildActivity": {"loadingSource": "Ana lodawa…", "sourceError": "An kasa loda tushen. Sake gwadawa", "parentFolder": "Babban babban fayil", "docsOnly": "Takardu kawai", "people": "Mutane", "repositories": "Ma’ajiyar bayanai", "copyLink": "Kwafi hanyar haɗin Riftn", "linkCopied": "An kwafi hanyar haɗin", "share": "Raba", "backToBuild": "← Gina"},
   "upload": {"editVideo": "Gyara bidiyo"},
   "collected": {

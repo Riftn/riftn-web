@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Awukho umlando owanele wokuqhathanisa lolu hlu", "total": "Isamba", "previous": "Isikhathi esedlule", "change": "{{abs}} ({{pct}}%) uma kuqhathaniswa nesikhathi esedlule", "compare": "Qhathanisa nesikhathi esedlule"},
   "buildActivity": {"loadingSource": "Iyalayisha…", "sourceError": "Ayikwazanga ukulayisha umthombo. Zama futhi", "parentFolder": "Ifolda engenhla", "docsOnly": "Imibhalo kuphela", "people": "Abantu", "repositories": "Izinqolobane", "copyLink": "Kopisha isixhumanisi se-Riftn Git", "linkCopied": "Isixhumanisi sikopishiwe", "share": "Yabelana", "backToBuild": "← Build"},
   "upload": {"editVideo": "Hlela ividiyo"},
   "collected": {

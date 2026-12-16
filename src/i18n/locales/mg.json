@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Tsy ampy ny tantara hampitahana ity elanelana ity", "total": "Totaliny", "previous": "Vanim-potoana teo aloha", "change": "{{abs}} ({{pct}}%) raha oharina amin'ny vanim-potoana teo aloha", "compare": "Ampitahao amin'ny vanim-potoana teo aloha"},
   "buildActivity": {"loadingSource": "Eo am-pampidirana…", "sourceError": "Tsy afaka nampidirina ny loharano. Andramo indray", "parentFolder": "Lahatahiry ray", "docsOnly": "Tahirin-kevitra ihany", "people": "Olona", "repositories": "Tahiry kaody", "copyLink": "Adikao ny rohy Riftn Git", "linkCopied": "Voakopia ny rohy", "share": "Zarao", "backToBuild": "← Build"},
   "upload": {"editVideo": "Ovay ny horonan-tsary"},
   "collected": {

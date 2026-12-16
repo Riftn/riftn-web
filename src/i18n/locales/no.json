@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Ikke nok historikk til å sammenligne dette tidsrommet", "total": "Totalt", "previous": "Forrige periode", "change": "{{abs}} ({{pct}}%) mot forrige periode", "compare": "Sammenlign med forrige periode"},
   "buildActivity": {"loadingSource": "Laster inn …", "sourceError": "Kunne ikke laste inn kilden. Prøv igjen", "parentFolder": "Overordnet mappe", "docsOnly": "Kun dokumentasjon", "people": "Personer", "repositories": "Repositorier", "copyLink": "Kopier Riftn Git-lenke", "linkCopied": "Lenke kopiert", "share": "Del", "backToBuild": "← Build"},
   "upload": {"editVideo": "Rediger video"},
   "collected": {

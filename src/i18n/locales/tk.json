@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Bu aralygy deňeşdirmek üçin ýeterlik taryh ýok", "total": "Jemi", "previous": "Öňki döwür", "change": "Öňki döwre görä {{abs}} ({{pct}}%)", "compare": "Öňki döwür bilen deňeşdir"},
   "buildActivity": {"loadingSource": "Ýüklenýär…", "sourceError": "Çeşmäni ýükläp bolmady. Gaýtadan synanyşyň", "parentFolder": "Ýokarky bukja", "docsOnly": "Diňe resminamalar", "people": "Adamlar", "repositories": "Repository-ler", "copyLink": "Riftn Git baglanyşygyny göçür", "linkCopied": "Baglanyşyk göçürildi", "share": "Paýlaş", "backToBuild": "← Build"},
   "upload": {"editVideo": "Wideony üýtget"},
   "collected": {

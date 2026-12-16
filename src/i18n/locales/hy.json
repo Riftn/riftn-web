@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Բավարար պատմություն չկա այս միջակայքը համեմատելու համար", "total": "Ընդամենը", "previous": "Նախորդ ժամանակահատված", "change": "{{abs}} ({{pct}}%) նախորդ ժամանակահատվածի համեմատ", "compare": "Համեմատել նախորդ ժամանակահատվածի հետ"},
   "buildActivity": {"loadingSource": "Բեռնում…", "sourceError": "Չհաջողվեց բեռնել սկզբնաղբյուրը։ Կրկին փորձեք", "parentFolder": "Ծնող պանակ", "docsOnly": "Միայն փաստաթղթավորում", "people": "Մարդիկ", "repositories": "Պահոցներ", "copyLink": "Պատճենել Riftn-ի Git հղումը", "linkCopied": "Հղումը պատճենված է", "share": "Կիսվել", "backToBuild": "← Build"},
   "upload": {"editVideo": "Խմբագրել տեսանյութը"},
   "collected": {

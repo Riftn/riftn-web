@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import type { PostEngagedTotals, PostReachRange, PostStats } from '@/lib/api/dehub/post-stats';
 import { formatPostDate } from '@/i18n/post-timestamp';
 import { StatsSection, StatTile, fmt, fmtDuration } from './stats-parts';
+import { DateRangeInputs } from '@/components/app/charts/TrendChart';
 
 export type ReachRangeId = '24h' | '7' | '30' | '90' | 'all' | 'custom';
 
@@ -131,10 +132,18 @@ function fmtTotal(seconds: number, t: (k: string, o: Record<string, unknown>) =>
   return t('postStats.hoursShort', { defaultValue: '{{n}}h', n: fmt(Math.round(seconds / 360) / 10) });
 }
 
-export function ReachSources({ stats, range }: { stats: Pick<PostStats, 'sources' | 'engaged' | 'daily'>; range: ReachRangeId }) {
+export function ReachSources({ stats, range, custom: shared, onCustom }: {
+  stats: Pick<PostStats, 'sources' | 'engaged' | 'daily'>;
+  range: ReachRangeId;
+  /** The custom range, when the page keeps one across tabs. */
+  custom?: CustomDays;
+  onCustom?: (next: CustomDays) => void;
+}) {
   const { t, i18n } = useTranslation();
   const days = stats.daily?.days ?? [];
-  const [custom, setCustom] = useState<CustomDays>(() => defaultCustomDays(days));
+  const [own, setOwn] = useState<CustomDays>(() => defaultCustomDays(days));
+  const custom = shared ?? own;
+  const setCustom = onCustom ?? setOwn;
   const w = useMemo(() => reachWindow(stats, range, custom), [stats, range, custom]);
   const sources = stats.sources;
   if (!sources || !w) return null;
@@ -166,29 +175,8 @@ export function ReachSources({ stats, range }: { stats: Pick<PostStats, 'sources
   return (
     <>
       {range === 'custom' && days.length ? (
-        <div className="flex items-center gap-2 text-xs" data-reach-custom>
-          <label className="flex flex-1 min-w-0 flex-col gap-1 text-white/60">
-            {t('postStats.customFrom', 'From')}
-            <input
-              type="date"
-              className="h-10 rounded-xl border border-white/15 bg-white/[0.04] px-3 text-sm text-white"
-              min={days[0]}
-              max={custom.to}
-              value={custom.from}
-              onChange={(ev) => { const v = ev.target.value; if (v) setCustom(c => ({ ...c, from: v > c.to ? c.to : v })); }}
-            />
-          </label>
-          <label className="flex flex-1 min-w-0 flex-col gap-1 text-white/60">
-            {t('postStats.customTo', 'To')}
-            <input
-              type="date"
-              className="h-10 rounded-xl border border-white/15 bg-white/[0.04] px-3 text-sm text-white"
-              min={custom.from}
-              max={days[days.length - 1]}
-              value={custom.to}
-              onChange={(ev) => { const v = ev.target.value; if (v) setCustom(c => ({ ...c, to: v < c.from ? c.from : v })); }}
-            />
-          </label>
+        <div data-reach-custom>
+          <DateRangeInputs value={custom} onChange={setCustom} min={days[0]} max={days[days.length - 1]} />
         </div>
       ) : null}
 

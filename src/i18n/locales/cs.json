@@ -1,4 +1,5 @@
 {
+  "charts": {"noPrevious": "Pro porovnání tohoto rozsahu není dost historie", "total": "Celkem", "previous": "Předchozí období", "change": "{{abs}} ({{pct}}%) oproti předchozímu období", "compare": "Porovnat s předchozím obdobím"},
   "buildActivity": {"loadingSource": "Načítání…", "sourceError": "Zdroj se nepodařilo načíst. Zkuste to znovu", "parentFolder": "Nadřazená složka", "docsOnly": "Pouze dokumentace", "people": "Lidé", "repositories": "Repozitáře", "copyLink": "Zkopírovat odkaz na Riftn", "linkCopied": "Odkaz zkopírován", "share": "Sdílet", "backToBuild": "← Sestavení"},
   "upload": {"editVideo": "Upravit video"},
   "collected": {
