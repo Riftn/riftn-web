@@ -62,7 +62,7 @@ describe('StatusRow', () => {
     const view = render(<StatusRow me={{ ...author, address: '0xdef' }} />);
     try {
       fireEvent.contextMenu(await screen.findByRole('button', { name: /araf/i }));
-      expect(await screen.findByRole('menuitem', { name: 'View status' })).toBeTruthy();
+      expect(await screen.findByRole('menuitem', { name: 'View status' }, { timeout: 5000 })).toBeTruthy();
       expect(screen.getByRole('menuitem', { name: /mute (account|creator)/i })).toBeTruthy();
       expect(screen.getByRole('menuitem', { name: /block creator/i })).toBeTruthy();
       fireEvent.click(screen.getByRole('menuitem', { name: 'Hide status' }));

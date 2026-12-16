@@ -1,3 +1,4 @@
+import { keepChatTurn } from '@/lib/keep-chat-turn';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useAssistantPrefs } from '@/hooks/use-assistant-prefs';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -909,7 +910,7 @@ function AssistantPageForAccount() {
       // Regular chat for voice - use general-ai-chat endpoint
       const { data, error } = await supabase.functions.invoke('general-ai-chat', {
         body: {
-          messages: [...messages, userMessage].map(m => ({
+          messages: [...messages, userMessage].filter(keepChatTurn).map(m => ({
             role: m.role,
             content: m.content
           })),
@@ -980,7 +981,7 @@ function AssistantPageForAccount() {
 
     try {
       const chatBody = {
-        messages: [...messages, userMessage].map(m => ({
+        messages: [...messages, userMessage].filter(keepChatTurn).map(m => ({
           role: m.role,
           content: m.content,
         })),
@@ -1862,7 +1863,7 @@ function AssistantPageForAccount() {
       } else {
         // Regular chat - use streaming for token-by-token rendering
         const chatBody = {
-          messages: [...messages, userMessage].map(m => ({
+          messages: [...messages, userMessage].filter(keepChatTurn).map(m => ({
             role: m.role,
             content: m.content
           })),
