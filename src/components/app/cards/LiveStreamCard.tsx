@@ -16,6 +16,8 @@ import { tokenLabel } from '@/lib/token-label';
 
 import { lazy, Suspense, useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { getNFTInfo } from '@/lib/api/dehub/feed';
+import { useFeedFrameAspect } from '@/hooks/use-feed-frame-aspect';
+import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { rememberVideoAspect, useMediaAspect } from '@/hooks/use-media-aspect';
 import { extractReplayUrl, formatReplayTime } from '@/lib/live-replay';
 import { SEEK_JUMP_SECONDS } from '@/lib/video-hold-gestures';
@@ -629,7 +631,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
    */
   const replayKey = streamEnded && stream.replayUrl ? `replay:${stream.replayUrl}` : undefined;
   const [replaySize, setReplaySize] = useState<{ key: string; ratio: number }>();
-  const replayAspect = useMediaAspect(replayKey ? stream.thumbnail : undefined,
+  const measuredReplayAspect = useMediaAspect(replayKey ? stream.thumbnail : undefined,
     replaySize && replaySize.key === replayKey ? replaySize.ratio : undefined, undefined, replayKey);
   const replayRef = useRef<HTMLVideoElement>(null);
   useEffect(() => {
@@ -698,6 +700,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const liveClip = useLiveClip(stream.id, getReplayTime);
   const containerRef = useRef<HTMLDivElement>(null);
   const { isFullscreen, toggleFullscreen } = useVideoFullscreen(videoRef, containerRef, { escapeAncestors: true });
+  const desktop = useIsDesktopViewport();
+  const inlineReplay = desktop && !!replayKey && !postPage && !immersive && !isFullscreen;
+  const replayAspect = useFeedFrameAspect(`replay:${stream.id}`, measuredReplayAspect, containerRef, inlineReplay);
   // Fullscreen chat open: the picture steps left to sit beside the chat
   // column instead of running under it.
   const chatBeside = !immersive && isFullscreen && fullscreenChat && !!chatSlot;
@@ -2426,6 +2431,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       <div
         ref={containerRef}
         data-live-fullscreen={isFullscreen || undefined}
+        data-media-frame-key={inlineReplay ? `replay:${stream.id}` : undefined}
         data-media-full
         className={cn(
           'bg-black overflow-hidden',

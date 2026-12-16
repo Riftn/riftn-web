@@ -1,10 +1,38 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { isWideVideoPost, rememberVideoAspect, useMediaAspect } from '@/hooks/use-media-aspect';
+import { isWideVideoPost, rememberPosterAspect, rememberVideoAspect, useMediaAspect } from '@/hooks/use-media-aspect';
 
 afterEach(() => vi.unstubAllGlobals());
 
 describe('feed video dimensions', () => {
+  it('uses the rendered poster before a slower thumbnail probe, then trusts playback', () => {
+    const images: Array<{ onload: () => void }> = [];
+    vi.stubGlobal('Image', class {
+      naturalWidth = 160;
+      naturalHeight = 90;
+      onload = () => {};
+      constructor() { images.push(this); }
+    });
+    const view = renderHook(({ played }) => useMediaAspect('rendered-replay', played, undefined, 'replay-one'),
+      { initialProps: { played: null as number | null } });
+    rememberPosterAspect('rendered-replay', 9 / 16);
+    view.rerender({ played: null });
+    expect(view.result.current).toBe(9 / 16);
+    act(() => images[0].onload());
+    expect(view.result.current).toBe(9 / 16);
+    view.rerender({ played: 4 / 3 });
+    expect(view.result.current).toBe(4 / 3);
+  });
+
+  it('uses a rotation-aware upload before an old cached track and skips a redundant probe', () => {
+    const probe = vi.fn();
+    vi.stubGlobal('Image', probe);
+    rememberVideoAspect('upright-upload', 16 / 9);
+    const view = renderHook(() => useMediaAspect('custom-still', null, undefined, 'upright-upload', 9 / 16, true));
+    expect(view.result.current).toBe(9 / 16);
+    expect(probe).not.toHaveBeenCalled();
+  });
+
   it('keeps the video shape after its player unmounts and its cover URL changes', () => {
     rememberVideoAspect('portrait', 9 / 16);
     const view = renderHook(({ poster }) => useMediaAspect(poster, null, undefined, 'portrait'), {

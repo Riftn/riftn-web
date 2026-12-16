@@ -190,7 +190,7 @@ import { StitchAttribution } from './StitchAttribution';
 import { useBlockAuthor } from '@/hooks/use-block-author';
 import { useMuteAuthor } from '@/hooks/use-mute-author';
 import { useBlankPoster, BLANK_PROBE_WIDTH } from '@/hooks/use-blank-poster';
-import { useMediaAspect, getMeasuredMediaAspect, rememberVideoAspect, isWideVideoPost, DEFAULT_ASPECT, THIN_MIN_RATIO } from '@/hooks/use-media-aspect';
+import { useMediaAspect, getMeasuredMediaAspect, rememberPosterAspect, rememberVideoAspect, isWideVideoPost, DEFAULT_ASPECT, THIN_MIN_RATIO } from '@/hooks/use-media-aspect';
 import { useFeedFrameAspect } from '@/hooks/use-feed-frame-aspect';
 import { FEED_VIDEO_MIN_ASPECT, useFeedVideoShape } from '@/lib/feed-video-shape';
 import { useWideVideoMode, WIDE_RAILS_MAX_ASPECT } from '@/lib/wide-video-mode';
@@ -1819,8 +1819,14 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
     video.storedAspectShown,
   );
   const resolvedVideoAspect = intrinsicAspect ?? (video.storedAspectShown ? video.storedAspect : null) ?? getMeasuredMediaAspect(thumbnail) ?? video.storedAspect ?? null;
-  const mediaAspect = useFeedFrameAspect(`video:${video.id}`, video.isAudio ? DEFAULT_ASPECT : measuredAspect, containerRef, !isImmersive && !isFullscreen,
-    !video.isAudio && resolvedVideoAspect != null ? measuredAspect : undefined);
+  // A desktop frame may learn its size ahead of the viewport. Once it
+  // reaches the reader, a late cover, replay or new rendition must fit
+  // inside that reservation, even after wheel momentum stops.
+  const phoneCorrection = isPhone && !video.isAudio
+    ? (resolvedVideoAspect == null ? null : measuredAspect)
+    : undefined;
+  const mediaAspect = useFeedFrameAspect(`video:${video.id}`, video.isAudio ? DEFAULT_ASPECT : measuredAspect,
+    containerRef, !postPage && !isImmersive && !isFullscreen, phoneCorrection);
   const headerAboveMedia = firstFeedPost && !video.isAudio && !video.isLivePost && mediaAspect >= 1;
   const cropFeedVideo = !isImmersive && !isFullscreen && !video.isAudio;
   // Settings > Video size in your feed: a tall clip letterboxes inside a
@@ -1859,7 +1865,9 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
   const [posterShape, setPosterShape] = useState<{ url: string; ratio: number } | null>(null);
   const notePosterShape = useCallback((event: React.SyntheticEvent<HTMLImageElement>) => {
     const { naturalWidth: w, naturalHeight: h } = event.currentTarget;
-    if (w && h && thumbnail) setPosterShape((previous) => (previous?.url === thumbnail ? previous : { url: thumbnail, ratio: w / h }));
+    if (!w || !h || !thumbnail) return;
+    rememberPosterAspect(thumbnail, w / h);
+    setPosterShape((previous) => (previous?.url === thumbnail ? previous : { url: thumbnail, ratio: w / h }));
   }, [thumbnail]);
   // Only where the frame is exactly the clip's shape (Glass rails), so the
   // filled cover never shows around the playing picture.
@@ -2731,7 +2739,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
         data-wide-rails-frame={wideRails || undefined}
         tabIndex={0}
         data-feed-preview={(phoneFeedFrame && !tabletPortrait) || undefined}
-        data-media-frame-key={!isImmersive && !isFullscreen ? `video:${video.id}` : undefined}
+        data-media-frame-key={!postPage && !isImmersive && !isFullscreen ? `video:${video.id}` : undefined}
         data-media-frame-measured={resolvedVideoAspect == null ? undefined : measuredAspect}
         data-audio-frame={video.isAudio || undefined}
         data-video-pointer-hidden={(isFullscreen && overlayControls && !controlsVisible) || undefined}

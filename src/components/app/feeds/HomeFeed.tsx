@@ -143,7 +143,7 @@ import type { ServedAd } from '@/lib/ads/povr';
 import { useServedAds } from '@/hooks/use-ad-serving';
 import { SponsoredAdCard } from '@/components/app/cards/SponsoredAdCard';
 import { toStoryboard } from '@/lib/storyboard';
-import { storedVideoAspect } from '@/lib/video-aspect';
+import { storedVideoAspect, storedVideoSizeShown } from '@/lib/video-aspect';
 import { useFollowTag } from './FollowTagBar';
 import type { FeedFilterLineItem } from './FeedFilterLine';
 // Inside the filter panel: kept off the boot path.
@@ -600,6 +600,8 @@ function nftToFeedItem(pinnedPost: any): FeedItemType {
         thumbnail,
         videoUrl,
         hlsUrl: buildHlsUrl(pinnedPost.hlsUrl),
+        storedAspect: storedVideoAspect(pinnedPost.videoInfo),
+        storedAspectShown: storedVideoSizeShown(pinnedPost.videoInfo),
         duration: formatDuration(pinnedPost.videoDuration || pinnedPost.duration || 0),
         title: pinnedPost.name || pinnedPost.description?.split('\n')[0] || '',
         channel: pinnedPost.minterDisplayName || pinnedPost.mintername || _translateCopy("copy.056823642989", { defaultValue: "Unknown Creator" }),
@@ -2088,7 +2090,9 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
 
   // Detect number of masonry columns based on viewport + sidebar state
   // Multi-column masonry only when sidebar is collapsed; standard mode is always 1 column
-  const [colCount, setColCount] = useState(1);
+  // A saved collapsed sidebar opens straight into the grid. Only a later
+  // sidebar toggle needs to wait for the width animation.
+  const [colCount, setColCount] = useState(isCollapsed ? 3 : 1);
   const colChangeTimer = useRef<ReturnType<typeof setTimeout>>();
   useEffect(() => {
     // Clear any pending deferred update

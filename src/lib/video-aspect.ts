@@ -11,7 +11,8 @@ export function storedVideoAspect(info: unknown): number | undefined {
   if (!info || typeof info !== 'object') return undefined;
   const { w, h } = info as { w?: unknown; h?: unknown };
   if (typeof w !== 'number' || typeof h !== 'number' || !(w > 0) || !(h > 0)) return undefined;
-  return w / h;
+  const ratio = w / h;
+  return Number.isFinite(ratio) && ratio > 0 ? ratio : undefined;
 }
 
 /**
