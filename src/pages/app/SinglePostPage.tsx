@@ -653,6 +653,8 @@ function toLiveStream(nft: DeHubNFT): LiveStream {
     quotePolicy: nft.quotePolicy,
     visibility: nft.visibility,
     quoteRevoked: nft.quoteRevoked,
+    isQuotePost: nft.isQuotePost,
+    quotedPost: nft.quoteRevoked ? null : nft.quotedPost,
     replyPolicy: nft.replyPolicy,
     // The Shop board rides straight through to LiveStreamCard, which is what
     // renders the player here — the button lives inside it.

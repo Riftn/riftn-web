@@ -2,7 +2,8 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useAccountDraftKey, useDraftState } from '@/hooks/use-draft-state';
 import { lazy, Suspense, useEffect, useState, useCallback, useRef } from 'react';
 import { postTextLimit } from '@/lib/post-text-limit';
-import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
+import X from '@/components/ui/cut-icons/close';
+import { Drawer, DrawerClose, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 import { usePostForm } from './hooks/usePostForm';
 import { useVideoSuggestions, withHashtags, withoutHashtag, hasHashtag } from './hooks/useVideoSuggestions';
@@ -71,10 +72,7 @@ interface PostModalProps {
   initialLiveMode?: 'video';
   /** Open with "Mint" switched on, e.g. from Fractions > Create > Fraction. */
   initialMint?: boolean;
-  /**
-   * Quote this post. Same composer — media, poll, rating, mint — minus what a
-   * quote cannot be: a livestream, stage, article, scheduled or paywalled post.
-   */
+  /** The original to display below the new post and publish with it. */
   quotedPost?: DeHubNFT | null;
   initialQuoteDraft?: Draft;
   /** Called with the new post's token id as soon as it exists. */
@@ -162,7 +160,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   const loadDraftIntoComposer = (draft: Draft) => {
     // Restored quotes use their own source and draft scope. Never load the
     // author's words into a plain post when the source cannot be resolved.
-    if (draft.payload?.quotedTokenId != null && !isQuoting) {
+    if (draft.payload?.quotedTokenId != null && Number(draft.payload.quotedTokenId) !== Number(quotedPost?.tokenId)) {
       onClose();
       openQuoteComposer(Number(draft.payload.quotedTokenId), draft);
       return;
@@ -312,9 +310,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   };
 
   // Closing a post that was being written keeps it: anything over three words
-  // goes into Drafts and the composer opens empty next time. Quotes and live
-  // setups are left as they were — a quote loses its target outside this
-  // composer, and a broadcast has already published its post.
+  // goes into Drafts and the composer opens empty next time. A live setup stays open for its broadcast.
   const closeKeepingDraft = () => {
     const opened = openedDraftRef.current;
     openedDraftRef.current = null;
@@ -322,7 +318,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
     // Attached photos, video and audio (and their alt text) cannot go into a
     // draft, so a post carrying them stays in the composer as it was.
     const hasMedia = computed.hasImage || computed.hasVideo || computed.hasAudio;
-    if (isQuoting || liveStream || state.liveMode !== null || state.isPosting || hasMedia || words <= AUTO_DRAFT_MIN_WORDS) {
+    if (liveStream || state.liveMode !== null || state.isPosting || hasMedia || words <= AUTO_DRAFT_MIN_WORDS) {
       handleClose();
       return;
     }
@@ -383,13 +379,20 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
     actions.setIsSubscribersOnly(false);
   };
 
-  const postModes = !isQuoting && (
+  const original = quotedPost && (
+    <div className="mt-3 pointer-events-none">
+      <QuotedPostEmbed quotedPost={quotedPost} compact />
+    </div>
+  );
+  const postModes = (
     <div className="flex items-center justify-center flex-wrap gap-x-3 gap-y-1 px-4 pt-2 pb-1 text-xs font-medium">
       <button type="button" aria-pressed={!articleMode && state.liveMode === null} onClick={selectPostMode} className={cn('transition-colors', !articleMode && state.liveMode === null ? 'text-white' : 'text-white/55 hover:text-white')}>{_copy("copy.a5554622c655", { defaultValue: "Post" })}</button>
       <span className="text-white/25" aria-hidden="true">|</span>
       <button type="button" aria-pressed={state.liveMode === 'video'} onClick={() => selectLiveMode('video')} className={cn('transition-colors', state.liveMode === 'video' ? 'text-white' : 'text-white/55 hover:text-white')}>{_copy("copy.9d4e6fe6676d", { defaultValue: "Livestream" })}</button>
-      <span className="text-white/25" aria-hidden="true">|</span>
-      <button type="button" aria-pressed={state.liveMode === 'townhall'} onClick={() => selectLiveMode('townhall')} className={cn('transition-colors', state.liveMode === 'townhall' ? 'text-white' : 'text-white/55 hover:text-white')}>{_copy("copy.3a17aa4e4abb", { defaultValue: "Stages" })}</button>
+      {!isQuoting && <>
+        <span className="text-white/25" aria-hidden="true">|</span>
+        <button type="button" aria-pressed={state.liveMode === 'townhall'} onClick={() => selectLiveMode('townhall')} className={cn('transition-colors', state.liveMode === 'townhall' ? 'text-white' : 'text-white/55 hover:text-white')}>{_copy("copy.3a17aa4e4abb", { defaultValue: "Stages" })}</button>
+      </>}
       <span className="text-white/25" aria-hidden="true">|</span>
       <button type="button" aria-pressed={articleMode} onClick={selectArticleMode} className={cn('transition-colors', articleMode ? 'text-white' : 'text-white/55 hover:text-white')}>{_copy("copy.29d94922512b", { defaultValue: "Article" })}</button>
     </div>
@@ -404,9 +407,17 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
     </div>
   ) : (
     <>
-      {articleMode && <div className="pt-2">{postModes}</div>}
+      {articleMode && (
+        <div className="flex items-center px-4 pt-4">
+          <div className="min-w-0 flex-1">{postModes}</div>
+          <DrawerClose className="flex size-10 shrink-0 items-center justify-center text-white/70 hover:text-white" aria-label={_copy("copy.7d9eb7acb13e", { defaultValue: "Close" })}>
+            <X className="size-5" />
+          </DrawerClose>
+        </div>
+      )}
       {articleMode ? (
         <ArticleComposer
+          quotedContent={original}
           title={state.titleText}
           setTitle={actions.setTitleText}
           summary={state.text}
@@ -431,11 +442,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
       <>
       <PostContentArea
         modeTabs={postModes}
-        quotedContent={quotedPost && (
-          <div className="mt-3 pointer-events-none">
-            <QuotedPostEmbed quotedPost={quotedPost} compact />
-          </div>
-        )}
+        quotedContent={original}
         text={state.text}
         maxChars={postTextLimit(computed.postQuota)}
         dictation={isOpen && authUser && !state.isPosting && !state.isRecording && !state.isCameraModalOpen && !state.liveMode && (
@@ -488,15 +495,14 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         dripCount={!isQuoting && !comicMode && state.liveMode === null && !computed.hasVideo && !computed.hasAudio ? state.media.filter(m => m.type === 'image').length : 0}
         dripGap={state.dripGap}
         onDripChange={actions.setDripGap}
-        drafts={state.drafts}
+        drafts={quotedPost ? state.drafts.filter(d => Number(d.payload?.quotedTokenId) === Number(quotedPost.tokenId)) : state.drafts}
         onSaveDraft={() => {
           // The draft is the copy of record from here on, so the composer is
           // emptied and closed behind it. It used to stay open holding the same
           // content — and because the composer is mounted behind a one-way
           // latch, that content was still sitting there on the next open,
           // one Post away from being published or saved twice.
-          actions.saveDraft(undefined, initialQuoteDraft?.id);
-          if (isQuoting) toast.success(_copy('drafts.saved', { defaultValue: 'Draft saved' }));
+          actions.saveDraft(undefined, openedDraftRef.current?.id ?? initialQuoteDraft?.id);
           actions.resetForm();
           handleClose();
         }}
@@ -516,7 +522,6 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         onQuizChange={actions.setQuiz}
         onMediaFullscreenChange={setMediaFullscreenOpen}
         draftVideo={state.draftVideo}
-        hideScheduleAndDrafts={isQuoting}
         mediaSlot={comicMode ? (
           <div className="space-y-3">
             <ComicPagesEditor
@@ -595,7 +600,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         setStitchPolicy={state.media.some(m => m.type === 'video') ? actions.setStitchPolicy : undefined}
         visibility={state.visibility}
         // A quote and a livestream are always public.
-        setVisibility={isQuoting || state.liveMode ? undefined : actions.setVisibility}
+        setVisibility={state.liveMode ? undefined : actions.setVisibility}
         isForKids={state.isForKids}
         setIsForKids={actions.setIsForKids}
         shopLinks={state.shopLinks}
@@ -615,7 +620,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
 
       <PostActionBar
         extraTool={!state.liveMode && !isQuoting && state.visibility === 'public' ? <CrossPostPicker /> : undefined}
-        hideLive={isQuoting}
+        quoteMode={isQuoting}
         imageInputRef={refs.imageInputRef}
         videoInputRef={refs.videoInputRef}
         audioInputRef={refs.audioInputRef}
@@ -652,7 +657,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
           });
         }}
         // Photos, a video or plain text: what the feed card can show as it will post.
-        onPreview={articleMode || computed.hasAudio || state.poll ? undefined : () => setPreviewOpen(true)}
+        onPreview={isQuoting || articleMode || computed.hasAudio || state.poll ? undefined : () => setPreviewOpen(true)}
         canPost={computed.canPost}
         isEnhancing={state.isEnhancing}
         isPosting={state.isPosting}
@@ -672,14 +677,14 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         onCloseModal={closeKeepingDraft}
         onTogglePoll={handleTogglePoll}
         hasPoll={!!state.poll}
-        onToggleQuiz={isQuoting ? undefined : () => actions.setQuiz(state.quiz ? null : { topic: '', questions: [], pointsPerQuestion: 10 })}
+        onToggleQuiz={() => actions.setQuiz(state.quiz ? null : { topic: '', questions: [], pointsPerQuestion: 10 })}
         hasQuiz={!!state.quiz}
         onTagPeople={computed.hasImage && !comicMode ? () => setTaggerOpen(true) : undefined}
         tagCount={state.photoTags.length}
-        onToggleComic={isQuoting ? undefined : () => (comicMode ? exitComicMode() : selectComicMode())}
+        onToggleComic={() => (comicMode ? exitComicMode() : selectComicMode())}
         isComic={comicMode}
         onTextImage={state.text.trim() && !state.media.length && !state.liveMode && !state.poll && !state.quiz && !articleMode && !state.isPosting ? attachTextImage : undefined}
-        onOpenPainting={isQuoting ? undefined : () => setPaintingOpen(true)}
+        onOpenPainting={() => setPaintingOpen(true)}
         onOpenFreeImages={() => setFreeImagesTarget('post')}
         onToggleContentWarning={() => actions.setContentWarning(state.contentWarning === null ? '' : null)}
         hasContentWarning={state.contentWarning !== null}
