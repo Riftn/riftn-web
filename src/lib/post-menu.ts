@@ -21,6 +21,7 @@ import { useCallback, useRef, useSyncExternalStore, type MouseEvent as ReactMous
 import type { PostVisibility, QuotePolicy } from '@/lib/api/dehub/types';
 import type { PostReaction } from '@/lib/reactions';
 import { cdnImageSource } from '@/lib/media-url';
+import type { WhySignals } from '@/lib/why-seeing';
 
 /** What a card can do better than the menu on its own: open its comments in place, its own modals. */
 export interface PostMenuHostActions {
@@ -68,6 +69,8 @@ export interface PostMenuTarget {
   videoUrl?: string | null;
   /** The picture or video under the pointer (set from where the right-click landed). */
   media?: PostMenuMedia;
+  /** What "Why am I seeing this?" reads to explain the post. */
+  why?: WhySignals;
 }
 
 export interface PostMenuMedia {
@@ -190,6 +193,42 @@ const subscribe = (l: () => void) => {
 
 export function usePostMenuState(): PostMenuOpen | null {
   return useSyncExternalStore(subscribe, () => current, () => null);
+}
+
+// ── "Why am I seeing this?" ────────────────────────────────────────────────
+// Opened from the right-click menu and from each card's options sheet; one
+// sheet (post-menu/WhySeeingSheet) serves them all, mounted by PostMenuGate.
+
+export interface WhySeeingOpen {
+  target: PostMenuTarget;
+  /** Whether the viewer follows the author, when the opener already knows. */
+  following?: boolean | null;
+  seq: number;
+}
+
+let whyOpen: WhySeeingOpen | null = null;
+const whyListeners = new Set<() => void>();
+const emitWhy = () => whyListeners.forEach((l) => l());
+
+export function openWhySeeing(target: PostMenuTarget, following?: boolean | null) {
+  seq += 1;
+  whyOpen = { target, following, seq };
+  emitWhy();
+}
+
+export function closeWhySeeing() {
+  if (!whyOpen) return;
+  whyOpen = null;
+  emitWhy();
+}
+
+const subscribeWhy = (l: () => void) => {
+  whyListeners.add(l);
+  return () => { whyListeners.delete(l); };
+};
+
+export function useWhySeeingState(): WhySeeingOpen | null {
+  return useSyncExternalStore(subscribeWhy, () => whyOpen, () => null);
 }
 
 // ── Bridge to the card's ActionBar ──────────────────────────────────────────

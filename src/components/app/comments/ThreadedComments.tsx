@@ -56,6 +56,7 @@ import type { CommentLikersResponse } from '@/lib/api/dehub';
 import { CommentPhotoEditor, EditPhotoBadge, useEditPhotoLabel, type CommentPhotoEdit, type CommentPhotoSource } from './CommentPhotoEditor';
 import { COMMENT_ATTACH_ACCEPT, COMMENT_ATTACH_LIMITS, commentAttachmentKind, dragHasFiles, firstAttachableFile } from '@/lib/comment-attachments';
 import { createVoiceRecorder, voiceRecordingBlob, voiceRecordingFile, VOICE_RECORDING_SECONDS } from '@/lib/voice-recording';
+import { writeUpTake } from '@/lib/dictation-take';
 import {
   countThreadComments,
   type CommentMediaInput,
@@ -155,6 +156,8 @@ export interface ThreadedCommentsMedia {
 export interface ThreadedCommentsProps<C extends ThreadedComment> {
   draftScope: string;
   translateDraft?: boolean;
+  /** The mic writes what was said into the box instead of attaching a voice note. */
+  dictate?: boolean;
   threads: CommentThread<C>[] | undefined;
   isLoading: boolean;
   isError: boolean;
@@ -196,10 +199,14 @@ export interface ThreadedCommentsProps<C extends ThreadedComment> {
 }
 
 const NOOP = () => {};
+/** Dictation is typed text, so a take may run longer than a voice note. */
+const DICTATION_SECONDS = 120;
+const formatClock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
 export function ThreadedComments<C extends ThreadedComment>({
   draftScope,
   translateDraft = false,
+  dictate = false,
   threads,
   isLoading,
   isError,
@@ -255,7 +262,9 @@ export function ThreadedComments<C extends ThreadedComment>({
   const [extraImages, setExtraImages] = useState<PendingMedia[]>([]);
   const [uploading, setUploading] = useState(false);
   const [recording, setRecording] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
+  const recordLimit = dictate ? DICTATION_SECONDS : VOICE_RECORDING_SECONDS;
   const [dragOver, setDragOver] = useState(false);
   const recordSecondsRef = useRef(0);
   recordSecondsRef.current = recordSeconds;
@@ -478,10 +487,10 @@ export function ThreadedComments<C extends ThreadedComment>({
     const timer = window.setInterval(() => {
       const elapsed = Math.floor((Date.now() - started) / 1000);
       setRecordSeconds(elapsed);
-      if (elapsed >= VOICE_RECORDING_SECONDS) stopRecording();
+      if (elapsed >= recordLimit) stopRecording();
     }, 250);
     return () => window.clearInterval(timer);
-  }, [recording, stopRecording]);
+  }, [recording, stopRecording, recordLimit]);
 
   const startRecording = useCallback(async () => {
     if (!media) return;
@@ -496,6 +505,17 @@ export function ThreadedComments<C extends ThreadedComment>({
         setRecording(false);
         const blob = voiceRecordingBlob(chunksRef.current, recorder.mimeType);
         if (blob.size === 0) return;
+        if (dictate) {
+          setTranscribing(true);
+          void writeUpTake(voiceRecordingFile(blob), t('editor.captions.noSpeech'))
+            .then((spoken) => setText((current) => {
+              const joined = current.trim() ? `${current.replace(/\s+$/, '')} ${spoken}` : spoken;
+              return joined.slice(0, maxLength);
+            }))
+            .catch((error) => toast.error(error instanceof Error && error.message ? error.message : t('copy.ccb684944295')))
+            .finally(() => setTranscribing(false));
+          return;
+        }
         const seconds = Math.max(1, recordSecondsRef.current);
         void attachFile(voiceRecordingFile(blob), true).then(() => {
           setAttachment((current) => (current && current.type === 'voice' ? { ...current, duration: seconds } : current));
@@ -508,7 +528,7 @@ export function ThreadedComments<C extends ThreadedComment>({
     } catch {
       toast.error(t('stages.micUnreachable'));
     }
-  }, [media, isAuthenticated, openLoginModal, attachFile, t]);
+  }, [media, isAuthenticated, openLoginModal, attachFile, t, dictate, setText, maxLength]);
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!isAuthenticated) { openLoginModal(); return; }
@@ -541,7 +561,7 @@ export function ThreadedComments<C extends ThreadedComment>({
   };
 
   const totalComments = countThreadComments(threads);
-  const canSend = (!!text.trim() || !!attachment) && !submitting && !uploading && !recording && !translator.busy;
+  const canSend = (!!text.trim() || !!attachment) && !submitting && !uploading && !recording && !transcribing && !translator.busy;
 
   const rowFor = (comment: C, extra: { isReply?: boolean; threadLineAbove?: boolean; threadLineBelow?: boolean }) => {
     const row = shaped.get(comment.id);
@@ -660,16 +680,20 @@ export function ThreadedComments<C extends ThreadedComment>({
       {editingPhoto && attachment?.photo && (
         <CommentPhotoEditor source={attachment.photo} onClose={() => setEditingPhoto(false)} onDone={(edit) => { void applyPhotoEdit(edit); }} />
       )}
-      {(attachment || uploading || recording) && (
+      {(attachment || uploading || recording || transcribing) && (
         <div className="relative mb-2 inline-flex max-w-full items-center gap-2 overflow-x-auto rounded-xl border border-white/10 bg-white/5 p-1.5" data-comment-attachment>
           {uploading ? (
             <span className="flex items-center gap-2 px-2 py-1 text-xs text-zinc-400">
               <Loader2 className="w-3.5 h-3.5 animate-spin" />{t('toasts.uploading')}
             </span>
+          ) : transcribing ? (
+            <span className="flex items-center gap-2 px-2 py-1 text-xs text-zinc-400" role="status">
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />{t('features.voiceWorking')}
+            </span>
           ) : recording ? (
             <span className="flex items-center gap-2 px-2 py-1 text-xs text-white" role="status">
               <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" aria-hidden />
-              {`0:${String(recordSeconds).padStart(2, '0')} / 0:${VOICE_RECORDING_SECONDS}`}
+              {`${formatClock(recordSeconds)} / ${formatClock(recordLimit)}`}
             </span>
           ) : attachment?.photo ? (
             <button
@@ -817,12 +841,13 @@ export function ThreadedComments<C extends ThreadedComment>({
                 <button
                   type="button"
                   onClick={() => { if (recording) stopRecording(); else void startRecording(); }}
-                  disabled={uploading || (!recording && !!attachment)}
+                  disabled={uploading || transcribing || (!recording && !dictate && !!attachment)}
                   className={cn(
                     'w-8 h-8 shrink-0 flex items-center justify-center rounded-lg border backdrop-blur-xl disabled:opacity-30 transition-colors',
                     recording ? 'bg-red-500/80 border-red-400/60 text-white' : 'bg-white/[0.08] border-white/[0.12] text-zinc-400 hover:text-red-400',
                   )}
-                  aria-label={recording ? t('comments.stopRecording') : t('comments.recordVoiceNote')}
+                  aria-label={recording ? t('comments.stopRecording') : dictate ? t('copy.a7c1e0f4b2d9') : t('comments.recordVoiceNote')}
+                  title={recording ? t('comments.stopRecording') : dictate ? t('copy.a7c1e0f4b2d9') : undefined}
                 >
                   {recording ? <Square className="w-3.5 h-3.5 fill-current" /> : <Mic className="w-4 h-4" />}
                 </button>

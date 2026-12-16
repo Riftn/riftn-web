@@ -40,6 +40,7 @@ import Pencil from '@/components/ui/cut-icons/edit';
 import Trash2 from '@/components/ui/cut-icons/delete';
 import Stats from '@/components/ui/cut-icons/stats';
 import Superpowers from '@/components/ui/cut-icons/superpowers';
+import Help from '@/components/ui/cut-icons/help';
 import AssistantNavIcon from '@/components/ui/AssistantNavIcon';
 import { useAuth } from '@/contexts/AuthContext';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -57,7 +58,7 @@ import { viewerLiveShareUrl, viewerShareUrl } from '@/lib/share-url';
 import { getVoteCache } from '@/lib/vote-cache';
 import { isPostReposted, markReposted, unmarkReposted } from '@/lib/repost-cache';
 import { REACTION_LIST, type PostReaction } from '@/lib/reactions';
-import { askPostBar, closePostMenu, openPostLook, usePostMenuState, type PostMenuOpen, type PostMenuTarget } from '@/lib/post-menu';
+import { askPostBar, closePostMenu, openPostLook, openWhySeeing, usePostMenuState, type PostMenuOpen, type PostMenuTarget } from '@/lib/post-menu';
 import { canQuotePost, openQuoteComposer } from '@/features/post/lib/quote-composer';
 import { ReportModal } from '@/components/app/modals/ReportModal';
 
@@ -337,12 +338,16 @@ function PostMenuBody({ open, target, sheet, setSheet }: {
         key: 'unfollow', label: t('profileOptions.unfollow', 'Unfollow'), icon: <UserCheck />, divided: true,
         onSelect: () => { if (needLogin()) return; void toggleFollow(true, { name: authorName || name }); },
       });
+      add({
+        key: 'why', label: t('whySeeing.menu'), icon: <Help />, divided: following === null,
+        onSelect: () => openWhySeeing(target, following),
+      });
       add(tokenId > 0 && {
-        key: 'not-interested', label: t('postOptions.notInterested', 'Not interested'), icon: <EyeOff />, divided: following === null,
+        key: 'not-interested', label: t('postOptions.notInterested', 'Not interested'), icon: <EyeOff />,
         onSelect: () => { if (needLogin()) return; markNotInterested(open?.point ?? null); },
       });
       add({
-        key: 'mute', label: t('postOptions.muteCreator', 'Mute creator'), icon: <VolumeX />, divided: following === null && !(tokenId > 0),
+        key: 'mute', label: t('postOptions.muteCreator', 'Mute creator'), icon: <VolumeX />,
         onSelect: () => { if (needLogin()) return; muteAuthor(target.authorId!, authorName); },
       });
       add({

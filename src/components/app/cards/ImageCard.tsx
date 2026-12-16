@@ -28,13 +28,14 @@ import { AssetRefCards, useAssetRefsInText } from '@/components/app/cards/AssetR
 import { stripDehubLinkMatches } from '@/lib/dehub-links';
 import { stripAssetRefs } from '@/lib/asset-refs';
 import { useAutoOpenComments } from '@/hooks/use-auto-open-comments';
-import { usePostMenuContext } from '@/lib/post-menu';
+import { openWhySeeing, usePostMenuContext, type PostMenuTarget } from '@/lib/post-menu';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, ChevronUp, ChevronLeft, Globe, Ticket, BarChart2, Star, UserRound, UserX } from "lucide-react";
 import { setPhotoTags as savePhotoTags, removeMyPhotoTag } from "@/lib/api/dehub";
 import Eye from "@/components/ui/cut-icons/visibility";
 import Flag from "@/components/ui/cut-icons/report";
+import Help from "@/components/ui/cut-icons/help";
 import Ban from "@/components/ui/cut-icons/blocked";
 import VolumeX from "@/components/ui/cut-icons/mute";
 import EyeOff from "@/components/ui/cut-icons/hidden";
@@ -1194,7 +1195,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
   }, [openPost, showPPVDrawer, showBountyDrawer, showLockedDrawer]);
 
   // Right-click anywhere on the card: every action for the post at the pointer.
-  const onPostContextMenu = usePostMenuContext(() => ({
+  const buildMenuTarget = (): PostMenuTarget => ({
     id: post.id,
     newPostId: post.status === 'signed' ? post.newPostId ?? null : null,
     articleSlug: post.articleSlug,
@@ -1209,6 +1210,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
     myReaction: post.myReaction,
     isReposted: post.isReposted,
     noTip: !!post.creatorPaymentsDisabled,
+    why: { boosted, createdAt: post.createdAt, likes: post.likes, comments: post.comments, views: post.views, categories: post.categories },
     actions: {
       comments: () => {
         if (onOpenComments) { onOpenComments(); return; }
@@ -1228,7 +1230,8 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
       edit: isOwnPost ? () => setShowEditModal(true) : undefined,
       delete: isOwnPost ? () => setShowDeleteModal(true) : undefined,
     },
-  }));
+  });
+  const onPostContextMenu = usePostMenuContext(buildMenuTarget);
 
   const headerRow = (
     <div data-card-head={stage ? undefined : 'plain'} className={stage ? 'contents' : 'flex items-start justify-between'} style={{ paddingBottom: 0 }}>
@@ -1314,6 +1317,14 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
               {canDownloadImage && (
                 <button onClick={handleDownloadImage} disabled={isDownloading} className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left disabled:opacity-50">
                   <Download className="w-5 h-5" /> {t('postOptions.download')}
+                </button>
+              )}
+              {!isOwnPost && (
+                <button
+                  onClick={() => { setShowOptionsDrawer(false); const target = buildMenuTarget(); setTimeout(() => openWhySeeing(target, undefined), 300); }}
+                  className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
+                >
+                  <Help className="w-5 h-5" /> {t('whySeeing.menu')}
                 </button>
               )}
               <button
