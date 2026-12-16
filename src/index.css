@@ -1809,8 +1809,9 @@ html[data-theme="horror"] {
 html[data-theme="hacker"] :is([data-feed-item], [data-side-panel], [data-page-bento], [data-feed-nav], [data-bottom-nav] > nav, [data-search-bento], [data-theme-option]) {
   border-radius: 0 !important;
 }
-html[data-theme="hacker"] :is([role="tab"][aria-selected="true"], [data-state="active"][role="tab"]),
-html[data-theme="hacker"] :is([role="tab"][aria-selected="true"], [data-state="active"][role="tab"]) svg {
+/* Kit chips fill green when picked, so they keep their own dark ink. */
+html[data-theme="hacker"] :is([role="tab"][aria-selected="true"], [data-state="active"][role="tab"]):not([data-kit-chip]),
+html[data-theme="hacker"] :is([role="tab"][aria-selected="true"], [data-state="active"][role="tab"]):not([data-kit-chip]) svg {
   color: rgb(57 255 136) !important;
 }
 /* Filled shared controls use the same material tokens as the active panels.
@@ -1859,7 +1860,7 @@ html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-
 html[data-theme="hacker"] { --theme-control-foreground: rgb(57 255 136); }
 html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"])
   :is([data-theme-button], button:is([class^="bg-white"], [class*=" bg-white"], [class^="bg-black"], [class*=" bg-black"], [class^="bg-zinc-"], [class*=" bg-zinc-"])):not([data-keep-dark]):not([data-keep-white]):not([class*="aspect-"])
-  :is(.text-black, .text-zinc-900, .text-zinc-800, .text-zinc-700) {
+  :is(.text-black, .text-zinc-900, .text-zinc-800, .text-zinc-700):not(:is(span, div, p, i, b, strong, small).bg-white, :is(span, div, p, i, b, strong, small).bg-white *) {
   color: var(--theme-control-foreground, #fff) !important;
 }
 
@@ -1887,6 +1888,13 @@ html[data-theme="winter"] {
   --glass-highlight: linear-gradient(155deg, rgb(196 232 255 / .10), rgb(179 224 255 / .015) 46%, rgb(155 211 251 / .05));
   --glass-edge-flat: inset 0 0 0 1px rgb(185 227 255 / .19), inset 0 1px 0 rgb(222 246 255 / .19);
   --glass-edge: var(--glass-edge-flat), 0 8px 28px rgb(0 10 24 / .26);
+}
+
+/* Use a tinted pane over moving snow so each scrolling post does not
+   sample the full background again on every paint. */
+html[data-theme="winter"] [data-feed-item] {
+  --glass-blur: none;
+  --glass-thin: .68;
 }
 
 /* Post bentos — thin glass. */
