@@ -1,9 +1,29 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { postSummary, profileSummary, searchCopy, searchDocument } from '../../server/search-copy.js';
+import { postSummary, profileSummary, requestPreview, searchCopy, searchDocument } from '../../server/search-copy.js';
 
 describe('public search results', () => {
+  it('keeps the topic of short public entries in the summary', () => {
+    const store = searchCopy('/stores/abc', 'en', 'Ceramics | Riftn Stores', 'Pottery');
+    expect(store.title).toContain('Ceramics');
+    const request = requestPreview('Captions', 'Add subtitles', 'planned');
+    expect(request.description).toContain('planned');
+    for (const text of [store.description, request.description, profileSummary('ava', 'Potter'), postSummary('Hello', 'Hi', '42')]) {
+      expect(Array.from(text).length).toBeGreaterThanOrEqual(110);
+      expect(Array.from(text).length).toBeLessThanOrEqual(160);
+    }
+  });
+  it('repairs a post without a main landmark and keeps the card title escaped', () => {
+    const input = '<title>Post #43 by A &amp; B on Riftn</title><meta property="og:title" content="Old"><body><img data-alt="label"></body>';
+    const output = searchDocument(input, '/app/post/43', 'en', '43');
+    expect(output).toContain('<body><h1>Post #43 by A &amp; B on Riftn</h1>');
+    expect(output).toContain('<img alt="Post #43 by A &amp; B on Riftn"');
+    expect(output).toContain('property="og:title" content="Post #43 by A &amp; B on Riftn | Creator Posts and Replies"');
+  });
+  it.each([['/pricing', 'ar'], ['/docs/guidelines', 'es'], ['/leaderboard', 'en'], ['/builder', 'en']])('expands the %s title in %s', (route, lang) => {
+    expect(Array.from(searchCopy(route, lang, 'Riftn', '').title).length).toBeGreaterThanOrEqual(40);
+  });
   it('keeps translated titles and descriptions distinct and within the search limits', () => {
     type Page = { title: string; description: string };
     const pages: Record<string, Record<string, Page>> = JSON.parse(

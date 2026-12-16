@@ -1,3 +1,4 @@
+import { creatorComparisonGuides } from './posts/creatorComparisonGuides';
 import { illustratedCreatorGuides } from './posts/illustratedCreatorGuides';
 import { creatorDecisionGuides } from './posts/creatorDecisionGuides';
 import { BlogPost as BlogPostType } from '@/types/blog';
@@ -1447,6 +1448,7 @@ const bnbPoolUpdatePost: BlogPostType = {
 };
 
 export const newPosts: BlogPostType[] = [
+  ...creatorComparisonGuides,
   ...illustratedCreatorGuides,
   ...creatorDecisionGuides,
   blockchainsMostCommits2026Post,
