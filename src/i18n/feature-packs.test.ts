@@ -1,5 +1,8 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// A delayed pack announcement can otherwise reach the next test's store
+// through the shared i18next instance, even after resetModules().
+beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); localStorage.clear(); });
 describe('feature language packs', () => {
   it('loads an English feature only when its strings are used', async () => {
@@ -84,7 +87,6 @@ describe('announcing language packs', () => {
     const { default: i18n } = await import('./index');
     // The default waitFor interval and the announcement timer are both
     // 50ms. Resolve the mocked downloads before advancing that timer.
-    vi.useFakeTimers();
     const announced = vi.fn();
     i18n.store.on('added', announced);
 
