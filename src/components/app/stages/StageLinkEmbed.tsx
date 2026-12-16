@@ -184,8 +184,12 @@ export function StageLinkEmbed({ stageId, stageShortId, fallback = null }: Stage
               className={cn(
                 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium shrink-0',
                 'transition-colors',
+                // The card is itself a button, so the theme control rules
+                // repaint every text-black/text-white inside it with the
+                // control ink. A solid white chip kept its white fill and got
+                // white ink: a blank Join. A wash chip reads in every theme.
                 isLive
-                  ? 'bg-white text-black group-hover:bg-white/90'
+                  ? 'bg-white/20 text-white font-semibold group-hover:bg-white/30'
                   : 'bg-white/10 text-white group-hover:bg-white/20',
               )}
             >

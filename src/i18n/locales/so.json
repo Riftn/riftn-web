@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "{{name}} ka saar boorsadaada lacagta",
+    "oldestFirst": "Kuwa ugu da’da weyn marka hore",
+    "newestFirst": "Kuwa ugu cusub marka hore"
+  },
   "ownKeys": {
     "working": "Ka shaqeynta",
     "invalid": "Waa la diiday, beddel",
@@ -2693,6 +2698,7 @@
     "searchResultCountPlural": "{{count}} natiijo oo ku saabsan \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "Dalka",
     "seoTitle": "Telefishanka tooska ah: Khaanadaha bilaashka ah ee ka imanaya adduunka oo dhan",
     "seoDescription": "Halkan Ka Daawo Idaacadaha Tv-ga Tooska Ah Ee Bilaashka Ah Ee Dunida Oo Dhan | Dhaymoole News Wararka, isboortiga, madadaalada iyo in ka badan, ayaa ku qulqulaya biraawsarka, looma baahna is-diiwaangelin.",
     "srHeading": "Riftn Live TV — Baraha Bulshada ee Aan Dhexe Ahayn, Ka Adkaysta Faafreebka & Xorriyadda Hadalka",
@@ -5061,6 +5067,9 @@
     "shopAllowanceUsed": "{{allowance}} oo ah {{allowance}} ayaa la isticmaalay. Ku kaydi Riftn tokens badan dallad sare iyo meel kale."
   },
   "stages": {
+    "lowerHand": "Gacanta hoos u dhig",
+    "raiseHand": "Gacanta kor u taag",
+    "show": "Muuji",
     "allStages": "Dhammaan qolalka codka",
     "title": "Qolalka codka",
     "tabLive": "Ku noolow",

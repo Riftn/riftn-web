@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Pašalinkite {{name}} iš savo piniginės",
+    "oldestFirst": "Seniausi pirmiausia",
+    "newestFirst": "Naujausi pirmiausia"
+  },
   "ownKeys": {
     "working": "Dirbama",
     "invalid": "Atmestas, pakeiskite jį",
@@ -2688,6 +2693,7 @@
     "searchResultCountPlural": "{{count}} rezultatų už \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "Šalis",
     "seoTitle": "Tiesioginė televizija: nemokami kanalai iš viso pasaulio",
     "seoDescription": "Žiūrėkite nemokamus tiesioginės televizijos kanalus iš viso pasaulio per Riftn. Naujienos, sportas, pramogos ir kt., transliuojama naršyklėje, nereikia abonemento.",
     "srHeading": "Riftn tiesioginė televizija – decentralizuota socialinė žiniasklaida, atspari cenzūrai ir žodžio laisvė",
@@ -5056,6 +5062,9 @@
     "shopAllowanceUsed": "Naudota {{allowance}} iš {{allowance}}. Statykite daugiau Riftn žetonų, kad gautumėte aukštesnį ženklelį ir papildomą vietą."
   },
   "stages": {
+    "lowerHand": "Nuleisti ranką",
+    "raiseHand": "Pakelti ranką",
+    "show": "Rodyti",
     "allStages": "Visi garso kambariai",
     "title": "Garso kambariai",
     "tabLive": "Tiesiogiai",

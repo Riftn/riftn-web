@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Cire {{name}} daga walat ɗinka",
+    "oldestFirst": "Mafi daɗewa da farko",
+    "newestFirst": "Mafi sababbi da farko"
+  },
   "ownKeys": {
     "working": "Aiki",
     "invalid": "An ƙi, maye gurbinsa",
@@ -2690,6 +2695,7 @@
     "searchResultCountPlural": "{{count}} sakamakon don \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "Ƙasa",
     "seoTitle": "Live TV: Kyauta Channels Daga Ko'ina cikin Duniya",
     "seoDescription": "Watch free live TV tashoshi daga ko'ina cikin duniya a kan Riftn. Labarai, wasanni, nishaɗi da ƙari, yawo a cikin mai bincike, babu biyan kuɗi da ake buƙata.",
     "srHeading": "Riftn Live TV — Decentralised Social Media, Censorship Resistant & 'Yancin Magana",
@@ -5068,6 +5074,9 @@
     "shopAllowanceUsed": "{{allowance}} daga cikin {{allowance}} an yi amfani da su. Sanya ƙarin Riftn tokens don samun babba badge da wani wuri."
   },
   "stages": {
+    "lowerHand": "Rage hannu",
+    "raiseHand": "Ɗaga hannu",
+    "show": "Nuna",
     "allStages": "Duk dakunan sauti",
     "title": "Dakunan sauti",
     "tabLive": "Rayuwa",

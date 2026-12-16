@@ -5,12 +5,16 @@
  * Viewer and creator are separate chunks. The shelf warms the viewer while
  * Moments are on screen; the creator (camera, filters, sound picker) is about
  * 70 files that only people tapping + need, so it waits for that tap.
+ *
+ * A post opened from a Moment goes over the viewer: the viewer stays mounted,
+ * hidden and held (parked), and Back shows it again in the same render as the
+ * page under it, on the same Moment. Closing it and opening it again on the
+ * way back showed that page first.
  */
 import { lazy, Suspense, useEffect } from 'react';
-import { useLocation, useNavigationType } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useStoriesStore } from '@/store/storiesStore';
-import { useBrainrotSession } from '@/lib/brainrot-feed';
 
 export const loadStoryViewer = () => import('./StoryViewer');
 const StoryViewer = lazy(() => loadStoryViewer().then(m => ({ default: m.StoryViewer })));
@@ -19,26 +23,31 @@ const StoryCreator = lazy(() => loadStoryCreator().then(m => ({ default: m.Story
 
 export default function StoriesHost() {
   const { key, pathname } = useLocation();
-  const action = useNavigationType();
-  const shorts = useBrainrotSession();
   const { walletAddress } = useAuth();
+  const parked = useStoriesStore(s => s.parked);
   useEffect(() => {
-    const { postReturn: saved, openViewer } = useStoriesStore.getState();
+    const { parked: saved, closeViewer } = useStoriesStore.getState();
     if (!saved) return;
-    const sameAccount = saved.wallet === (walletAddress?.toLowerCase() ?? null);
-    // Shorts covers the current route. Restore the Moment when the player closes.
-    const overlay = saved.path === null;
-    if (sameAccount && (overlay ? shorts && key === saved.origin : pathname === saved.path)) return;
-    useStoriesStore.setState({ postReturn: null });
-    const moment = saved.entries[saved.author]?.items[saved.item];
-    if (sameAccount && (overlay || action === 'POP') && key === saved.origin && moment && Date.parse(moment.expiresAt) > Date.now()) {
-      openViewer(saved.entries, saved.author, { item: saved.item });
+    if (saved.wallet !== (walletAddress?.toLowerCase() ?? null)) return closeViewer();
+    if (key === saved.origin) {
+      // Back on the page it was opened from: the viewer is in front again.
+      if (saved.away) useStoriesStore.setState({ parked: null });
+      return;
     }
-  }, [key, pathname, action, walletAddress, shorts]);
+    if (pathname === saved.path) {
+      if (!saved.away) useStoriesStore.setState({ parked: { ...saved, away: true } });
+      return;
+    }
+    // Somewhere else from the post: the Moments are left behind.
+    closeViewer();
+  }, [key, pathname, walletAddress, parked]);
   const viewer = useStoriesStore(s => s.viewer);
   const creator = useStoriesStore(s => s.creator);
   const closeViewer = useStoriesStore(s => s.closeViewer);
   const closeCreator = useStoriesStore(s => s.closeCreator);
+  // Worked out here, not in the effect, so the viewer shows in the same
+  // render as the page Back returns to.
+  const covered = !!parked && !(parked.away && key === parked.origin);
   return (
     <>
       {viewer && (
@@ -49,6 +58,7 @@ export default function StoriesHost() {
             startAuthor={viewer.author}
             startItem={viewer.item}
             openComments={viewer.openComments}
+            covered={covered}
             onClose={closeViewer}
           />
         </Suspense>

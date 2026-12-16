@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "پنهنجي والٽ مان {{name}} ڪڍو",
+    "oldestFirst": "پراڻو پهرين",
+    "newestFirst": "نئون پهرين"
+  },
   "ownKeys": {
     "working": "ڪم ڪندڙ",
     "invalid": "رد ٿيل، ان کي بدلايو",
@@ -2695,6 +2700,7 @@
     "searchResultCountPlural": "{{count}} نتيجن لاءِ \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "ملڪ",
     "seoTitle": "لائيو ٽي وي: مفت چينلز س aroundي دنيا مان",
     "seoDescription": "Riftn تي دنيا جي آس پاس کان مفت لائيو ٽي وي چينل ڏسو. خبرون، رانديون، تفريح ۽ وڌيڪ, برائوزر ۾ اسٽريم ٿيل، رڪنيت جي ضرورت ناهي.",
     "srHeading": "Riftn Live TV — Decentralized سوشل ميڊيا، سينسرشپ مزاحمتي ۽ تقرير جي آزادي",
@@ -5063,6 +5069,9 @@
     "shopAllowanceUsed": "{{allowance}} مان {{allowance}} استعمال ٿيو. اعليٰ بيج ۽ ٻئي سلاٽ لاءِ وڌيڪ Riftn ٽوڪن اسٽيڪ ڪريو."
   },
   "stages": {
+    "lowerHand": "هٿ هيٺ ڪريو",
+    "raiseHand": "هٿ مٿي ڪريو",
+    "show": "ڏيکاريو",
     "allStages": "سڀ آڊيو روم",
     "title": "آڊيو روم",
     "tabLive": "لائيو",

@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "ເອົາ {{name}} ອອກຈາກກະເປົາເງິນຂອງທ່ານ",
+    "oldestFirst": "ເກົ່າສຸດກ່ອນ",
+    "newestFirst": "ໃໝ່ສຸດກ່ອນ"
+  },
   "ownKeys": {
     "working": "ເຮັດວຽກ",
     "invalid": "ຖືກປະຕິເສດ, ປ່ຽນມັນ",
@@ -2693,6 +2698,7 @@
     "searchResultCountPlural": "{{count}} ຜົນ ສໍາ ເລັດ ສໍາ ລັບ \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "ປະເທດ",
     "seoTitle": "ໂທລະພາບສົດ - ຊ່ອງທາງຟຣີຈາກທົ່ວໂລກ",
     "seoDescription": "ເບິ່ງຊ່ອງໂທລະພາບສົດຟຣີຈາກທົ່ວໂລກໃນ Riftn. ຂ່າວ, ກິລາ, ການບັນເທີງແລະອື່ນໆ, ຖ່າຍທອດໃນຕົວທ່ອງເວັບ, ບໍ່ ຈໍາ ເປັນຕ້ອງລົງທະບຽນ.",
     "srHeading": "Riftn Live TV — ສື່ສັງຄົມທີ່ decentralized, censorship resistant & ເສລີພາບໃນການເວົ້າ",
@@ -5061,6 +5067,9 @@
     "shopAllowanceUsed": "{{allowance}} ຂອງ {{allowance}} ໃຊ້ແລ້ວ. ສະເຕກຫຼາຍ Riftn tokens ສໍາລັບປ້າຍທີ່ສູງຂຶ້ນແລະສະລັອດຕິງອື່ນ."
   },
   "stages": {
+    "lowerHand": "ວາງມືລົງ",
+    "raiseHand": "ຍົກມືຂຶ້ນ",
+    "show": "ສະແດງ",
     "allStages": "ຫ້ອງສຽງທັງໝົດ",
     "title": "ຫ້ອງສຽງ",
     "tabLive": "ຖ່າຍທອດສົດ",

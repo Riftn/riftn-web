@@ -47,6 +47,7 @@ export function StageTTS() {
   });
   const [apiKeyInput, setApiKeyInput] = useState('');
   const [isListening, setIsListening] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const previewAudioRef = useRef<HTMLAudioElement | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout>>();
   const recognitionRef = useRef<any>(null);
@@ -227,10 +228,28 @@ export function StageTTS() {
   return (
     <>
       <div className="space-y-2 p-3 bg-white/5 rounded-xl border border-white/10">
-        <h3 className="text-sm font-medium text-white flex items-center gap-2">
-          <Volume2 className="w-4 h-4" />
-          {t('stages.textToSpeech')}
-        </h3>
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-medium text-white flex items-center gap-2">
+            <Volume2 className="w-4 h-4" />
+            {t('stages.textToSpeech')}
+          </h3>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setCollapsed((c) => !c)}
+            aria-expanded={!collapsed}
+            className={cn(
+              'h-6 px-2 text-[10px] rounded-lg',
+              !collapsed
+                ? 'bg-white/15 text-white'
+                : 'text-white/50 hover:text-white hover:bg-white/10',
+            )}
+          >
+            {collapsed ? t('stages.show') : t('stages.hide')}
+          </Button>
+        </div>
+
+        {!collapsed && (<>
 
         {/* Custom voices section */}
         {customVoices.length > 0 && !search && (
@@ -358,6 +377,7 @@ export function StageTTS() {
             )}
           </Button>
         </div>
+        </>)}
       </div>
 
       {/* Voice Training Drawer */}

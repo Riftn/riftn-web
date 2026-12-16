@@ -126,7 +126,7 @@
     "share": "Paylaş",
     "shareText": "Podcast yayıncıları: programınızı Riftn'e getirin. Bölüm paylaşın, canlı yayın yapın ve dinleyicilerinizden kazanın."
   },
-  "collected": {"tab": "Koleksiyon", "walletTitle": "NFT'ler", "all": "Tümü", "chains": "Ağlar", "showOnProfile": "Profilimde göster", "showOnProfileOn": "Herkes NFT'lerini Koleksiyon sekmesinde görebilir.", "showOnProfileOff": "Koleksiyon sekmeni yalnızca sen görebilirsin.", "private": "Koleksiyon gizli", "privateBody": "Bu kişi sahip olduğu NFT'leri kendine saklıyor.", "error": "NFT'ler şu anda okunamadı", "emptyOwn": "Cüzdanında henüz NFT yok", "empty": "Henüz NFT yok", "emptyBody": "BNB, Base, Ethereum, Polygon ve Robinhood'daki NFT'ler burada görünür.", "someFailed": "{{chains}} şu anda okunamadı.", "more": "Daha fazla göster", "settingsTitle": "NFT'lerimi profilimde göster", "settingsDesc": "Koleksiyon sekmen, cüzdanının her ağdaki NFT'lerini listeler."},
+  "collected": {"tab": "Koleksiyon", "walletTitle": "NFT'ler", "all": "Tümü", "chains": "Ağlar", "showOnProfile": "Profilimde göster", "showOnProfileOn": "Herkes NFT'lerini Koleksiyon sekmesinde görebilir.", "showOnProfileOff": "Koleksiyon sekmeni yalnızca sen görebilirsin.", "private": "Koleksiyon gizli", "privateBody": "Bu kişi sahip olduğu NFT'leri kendine saklıyor.", "error": "NFT'ler şu anda okunamadı", "emptyOwn": "Cüzdanında henüz NFT yok", "empty": "Henüz NFT yok", "emptyBody": "BNB, Base, Ethereum, Polygon ve Robinhood'daki NFT'ler burada görünür.", "someFailed": "{{chains}} şu anda okunamadı.", "more": "Daha fazla göster", "settingsTitle": "NFT'lerimi profilimde göster", "settingsDesc": "Koleksiyon sekmen, cüzdanının her ağdaki NFT'lerini listeler.", "newestFirst": "En yeniden eskiye", "oldestFirst": "En eskiden yeniye", "removeShown": "{{name}}'ı cüzdanından çıkar"},
   "tvAppPage": {
     "title": "TV uygulaması",
     "metaTitle": "Android TV, Google TV ve Fire TV için Riftn TV uygulaması | Riftn",
@@ -3949,6 +3949,7 @@
     "searchResultCountPlural": "\"{{query}}\" için {{count}} sonuç"
   },
   "tv": {
+    "filterCountry": "Ülke",
     "seoTitle": "Canlı TV: Dünyanın dört bir yanından ücretsiz kanallar",
     "seoDescription": "Riftn'da dünyanın dört bir yanından ücretsiz canlı TV kanallarını izleyin. Haber, spor, eğlence ve daha fazlası, tarayıcıda yayınlanır, abonelik gerekmez.",
     "srHeading": "Riftn Canlı TV — Merkeziyetsiz sosyal medya, sansüre dirençli ve ifade özgürlüğüne açık",
@@ -6531,6 +6532,9 @@
     "shopAllowanceUsed": "{{allowance}} / {{allowance}} kullanıldı. Daha yüksek bir rozet ve başka bir yuva için daha fazla Riftn jetonu stake edin."
   },
   "stages": {
+    "lowerHand": "Elini indir",
+    "raiseHand": "Elini kaldır",
+    "show": "Göster",
     "showChat": "Sohbeti göster",
     "hideChat": "Sohbeti gizle",
     "radioShow": {

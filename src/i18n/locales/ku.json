@@ -126,6 +126,9 @@
     "shareText": "Podcaster: pêşandana xwe bînin Riftnê. Beşan biweşînin, rasterast weşanê bikin û ji guhdarên xwe pere bistînin."
   },
   "collected": {
+    "removeShown": "{{name}} ji berîka xwe derxe",
+    "oldestFirst": "Kevirîn pêşî",
+    "newestFirst": "Nûtirîn pêşî",
     "tab": "Berhevkirî",
     "walletTitle": "NFT",
     "all": "Hemû",
@@ -3926,6 +3929,7 @@
     "searchResultCountPlural": "{{count}} encam ji bo \"{{query}}\""
   },
   "tv": {
+    "filterCountry": "Welat",
     "seoTitle": "TV ya zindî: Kanalên belaş ji çar aliyên cîhanê",
     "seoDescription": "Li Riftn kanalên TV yên zindî yên belaş ji çar aliyên cîhanê temaşe bike. Nûçe, werziş, şahî û hîn zêdetir, di gerokê de tên weşandin, abonetî ne pêwîst e.",
     "srHeading": "TV ya zindî ya Riftn — Medyaya civakî ya nenavendî, li hember sansûrê berxwedêr û azadiya axaftinê",
@@ -6643,6 +6647,9 @@
     "shopAllowanceUsed": "{{allowance}} ji {{allowance}} hatiye bikaranîn. Ji bo nîşaneke bilindtir û cihekî din, bêtir tokenên Riftn stake bike."
   },
   "stages": {
+    "lowerHand": "Destê xwe nizm bike",
+    "raiseHand": "Destê xwe bilind bike",
+    "show": "Nîşan bide",
     "showChat": "Nîşandana sohbetê",
     "hideChat": "Veşartina sohbetê",
     "radioShow": {

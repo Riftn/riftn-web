@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "{{name}}-y gapjygyňyzdan aýryň",
+    "oldestFirst": "Ilki iň köneleri",
+    "newestFirst": "Ilki iň täzeleri"
+  },
   "ownKeys": {
     "working": "Iş",
     "invalid": "Ret edildi, ony çalşyň",
@@ -2691,6 +2696,7 @@
     "searchResultCountPlural": "{{count}} \"{{query}}\" üçin netijeler"
   },
   "tv": {
+    "filterCountry": "Ýurt",
     "seoTitle": "Telewizýa - Dünýäniň ähli künjeginden pulsuz kanallar",
     "seoDescription": "Riftn-de dünýäniň dürli ýerlerinden mugt göni TW kanallaryny görüň. Habarlar, sport, güýmenje we başgalar, brauzerde ýaýlymda, abuna gerek däl.",
     "srHeading": "Riftn Live TV — Merkezileşmemiş Sosial Media, Senzura Döşemeli & Söz Azadlygyň Özgürlügi",
@@ -5059,6 +5065,9 @@
     "shopAllowanceUsed": "{{allowance}} sanly wagtyň {{allowance}} ulanyldy. Has ýokary nyşan we başga bir ýer üçin has köp Riftn sanly wagt goýuň."
   },
   "stages": {
+    "lowerHand": "Elleriňizi aşak düşüriň",
+    "raiseHand": "Elleriňizi galdyryň",
+    "show": "Görkez",
     "allStages": "Ähli ses otaglary",
     "title": "Ses otaglary",
     "tabLive": "Ýaşaý",

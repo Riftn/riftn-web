@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "अपना बटुआ से {{name}} हटा द",
+    "oldestFirst": "सबसे पुरान पहिले",
+    "newestFirst": "नवीनतम पहिले"
+  },
   "ownKeys": {
     "working": "कार्यलय सहयोगि",
     "invalid": "नामंजूर, बदलऽ",
@@ -2695,6 +2700,7 @@
     "searchResultCountPlural": "\"{{query}}\" लेल {{count}} नतीजा"
   },
   "tv": {
+    "filterCountry": "देश",
     "seoTitle": "Free के तरीका से Promote करे: पूरी दुनिया से",
     "seoDescription": "Riftn पर दुनिया भर के मुफ्त लाइव टेलीविजन चैनल देखें । समाचार, खेल, मनोरंजन और अधिक, ब्राउज़र में स्ट्रीम, कोई सदस्यता की आवश्यकता नहीं ।",
     "srHeading": "Riftn Live TV — विकेन्द्रीकृत सोशल मीडिया, सेंसरशिप प्रतिरोधी और अभिव्यक्ति की स्वतंत्रता",
@@ -5063,6 +5069,9 @@
     "shopAllowanceUsed": "{{allowance}} में से {{allowance}} इस्तेमाल भईल बा। ऊँच बैज आ दोसर स्लॉट खातिर आउर Riftn टोकन स्टेक करs।"
   },
   "stages": {
+    "lowerHand": "हाथ नीचे करऽ",
+    "raiseHand": "हाथ ऊपर उठा",
+    "show": "देखावऽ",
     "allStages": "सब ऑडियो रूम",
     "title": "ऑडियो रूम",
     "tabLive": "आगामी",

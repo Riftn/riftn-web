@@ -81,7 +81,7 @@ export function RoomChatPane({ community, onBack, headerActions }: {
             </span>
           </span>
         </button>
-        {isAuthenticated && (
+        {isAuthenticated && !headerActions && (
           <button
             type="button"
             data-room-chat-background
@@ -93,7 +93,7 @@ export function RoomChatPane({ community, onBack, headerActions }: {
             <ImageIcon className="h-4 w-4" />
           </button>
         )}
-        {isAuthenticated && (
+        {isAuthenticated && !headerActions && (
           <button
             type="button"
             data-room-chat-media

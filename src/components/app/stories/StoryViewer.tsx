@@ -63,6 +63,8 @@ interface Props {
   startAuthor: number;
   startItem: number;
   openComments?: boolean;
+  /** The Moment's shared post is open over it: hidden and held where it is until Back. */
+  covered?: boolean;
   onClose: () => void;
 }
 
@@ -128,7 +130,7 @@ const REPORT_REASONS = [
   ['other', 'Something else'],
 ] as const;
 
-export function StoryViewer({ entries: initial, startAuthor, startItem, openComments = false, onClose }: Props) {
+export function StoryViewer({ entries: initial, startAuthor, startItem, openComments = false, covered = false, onClose }: Props) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { isAuthenticated, walletAddress, openLoginModal } = useAuth();
@@ -202,7 +204,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     staleTime: 60_000,
     retry: false,
   });
-  const paused = held || typing || sending || sheet !== null || openingOriginal || !loaded;
+  const paused = covered || held || typing || sending || sheet !== null || openingOriginal || !loaded;
   const room = useMomentComments(item?.id, isAuthenticated, !!item && (item.commentCount ?? 1) > 0);
   const roomComments = room.data?.comments ?? [];
 
@@ -352,8 +354,19 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     if (next?.posterUrl) new Image().src = next.posterUrl;
   }, [entry, entries, authorIdx, itemIdx]);
 
+  // Covered by the post: the tap that opened it lets go, so Back finds the
+  // Moment playing on from where it was.
+  useEffect(() => {
+    if (!covered) return;
+    if (press.current) window.clearTimeout(press.current.timer);
+    press.current = null;
+    setHeld(false);
+    setDrag(null);
+  }, [covered]);
+
   // ── Keys ──────────────────────────────────────────────────────────
   useEffect(() => {
+    if (covered) return;
     const onKey = (e: KeyboardEvent) => {
       if (typing) {
         if (e.key === 'Escape') (document.activeElement as HTMLElement | null)?.blur();
@@ -371,13 +384,14 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [goItem, close, typing, sheet, openingOriginal, dismissSheet]);
+  }, [goItem, close, typing, sheet, openingOriginal, dismissSheet, covered]);
 
-  // No page scroll behind the viewer.
+  // No page scroll behind the viewer (the post open over it scrolls as usual).
   useEffect(() => {
+    if (covered) return;
     const unlockScroll = lockBodyScroll('story-viewer');
     return () => { unlockScroll(); };
-  }, []);
+  }, [covered]);
 
   // ── Touch: tap, hold, swipe ───────────────────────────────────────
   const press = useRef<{ x: number; y: number; t: number; timer: number; onViewers: boolean; onCard: boolean } | null>(null);
@@ -556,12 +570,12 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     if ((details?.authorPrivate || !details) && author) return openProfile(author);
 
     // Always the post page. Handing a shared video to the shorts player
-    // left people on a paused clip with no way into the post itself.
+    // left people on a paused clip with no way into the post itself. The
+    // viewer stays mounted under it, hidden and held, so Back shows it again
+    // at once on the same Moment instead of the page it was opened over.
     const path = `/app/post/${item.postTokenId}`;
-    close();
-    useStoriesStore.setState({ postReturn: {
-      origin: window.history.state?.key ?? 'default', path, wallet: me, entries, author: authorIdx, item: itemIdx,
-    } });
+    if (changedRef.current) refreshShelf();
+    useStoriesStore.getState().parkViewer({ origin: window.history.state?.key ?? 'default', path, wallet: me });
     navigate(path);
   };
 
@@ -720,6 +734,8 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       role="dialog"
       aria-modal="true"
       aria-label={nameOf(a)}
+      aria-hidden={covered || undefined}
+      style={covered ? { display: 'none' } : undefined}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}

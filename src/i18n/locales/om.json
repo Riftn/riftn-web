@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Walleetii kee irraa {{name}} baasi",
+    "oldestFirst": "Moofaa dura",
+    "newestFirst": "Haaraa dura"
+  },
   "ownKeys": {
     "working": "Hojjechuu",
     "invalid": "Didame, bakka buusi",
@@ -2704,6 +2709,7 @@
     "searchResultCountPlural": "{{count}} bu&#39;aa &quot;{{query}}&quot;"
   },
   "tv": {
+    "filterCountry": "Biyya",
     "seoTitle": "Live TV: Chaanaalii Bilisaa Addunyaa Irraa",
     "seoDescription": "Chaanaalii TV kallattiin bilisaan addunyaa irraa Riftn irratti ilaalaa. Oduu, ispoortii, bashannanaa fi kkf, browser keessatti tamsa'e, maallaqa galchuun hin barbaachisu.",
     "srHeading": "Riftn Live TV — Miidiyaa Hawaasaa Giddugaleessa Hin Qabne, Saansa'uu Danda'u & Bilisummaa Dubbachuu",
@@ -5072,6 +5078,9 @@
     "shopAllowanceUsed": "{{allowance}} kan {{allowance}} fayyadame. Baajii ol'aanaa fi bakka biraatiif mallattoolee Riftn dabalataa kaa'i."
   },
   "stages": {
+    "lowerHand": "Harka gadi buusi",
+    "raiseHand": "Harka ol kaasi",
+    "show": "Agarsiisi",
     "allStages": "Kutaalee sagalee hunda",
     "title": "Kutaalee sagalee",
     "tabLive": "Jiraachuu",
