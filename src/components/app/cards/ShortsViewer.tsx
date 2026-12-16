@@ -2155,7 +2155,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
 
                   {/* Subtitles: the playing short puts its CC button in here. */}
                   {!currentShort?.reelPost && !currentShort?.imageUrls?.length && (
-                    <div ref={setCaptionSlot} data-shorts-caption-slot className="relative flex h-10 w-10 shrink-0 items-center justify-center empty:hidden" />
+                    <div ref={setCaptionSlot} data-shorts-caption-slot className={cn(VIEWER_CONTROL, "relative shrink-0 empty:hidden")} />
                   )}
 
                   {/* Full screen: a wide video also turns sideways where the browser allows it. */}
@@ -2443,7 +2443,9 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
                       onSeekStart={beginTimelineSeek}
                       onSeekEnd={endTimelineSeek}
                       showPlayIndicator={isActive ? showPlayIndicator : null}
-                      letterbox
+                      // Phones fill the screen with upright clips; only wide ones
+                      // keep their stage. Desktop shows the whole frame.
+                      letterbox={!phoneStage}
                       phoneStage={phoneStage}
                       stageInsetTop={0}
                       onRatio={isActive ? (ratio: number) => setSlideRatio({ id: short.id, ratio }) : undefined}
