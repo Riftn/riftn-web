@@ -101,7 +101,7 @@ export function couldBeProfileSegment(segment, systemRoutes) {
  * slugs and handles can carry a dot and must still reach the SPA; .html is
  * left out because a real HTML file and the SPA fallback look the same.
  */
-const FILE_EXTENSION = /\.(?:php\d?|phtml|aspx?|jsp|cgi|env|ini|cfg|conf|config|ya?ml|toml|sql|bak|old|orig|swp|log|txt|md|csv|json|xml|rss|atom|js|mjs|cjs|map|ts|css|pdf|docx?|xlsx?|pptx?|zip|gz|tgz|tar|rar|7z|exe|dmg|apk|ipa|png|jpe?g|gif|webp|avif|svg|ico|bmp|mp3|mp4|m4a|mov|webm|ogg|opus|wav|woff2?|ttf|otf|eot|wasm|webmanifest|glb|fbx)$/i;
+const FILE_EXTENSION = /\.(?:php\d?|phtml|aspx?|jsp|cgi|env|ini|cfg|conf|config|ya?ml|toml|sql|bak|old|orig|swp|log|txt|md|csv|json|xml|xhtml|rss|atom|js|mjs|cjs|map|ts|css|pdf|docx?|xlsx?|pptx?|zip|gz|tgz|tar|rar|7z|exe|dmg|apk|ipa|png|jpe?g|gif|webp|avif|svg|ico|bmp|mp3|mp4|m4a|mov|webm|ogg|opus|wav|woff2?|ttf|otf|eot|wasm|webmanifest|glb|fbx)$/i;
 export function isFilePath(pathname) {
   const segments = String(pathname).split('/').filter(Boolean);
   if (!segments.length) return false;
@@ -5305,6 +5305,8 @@ const SPA_REDIRECTS = {
   '/developer': '/docs/developers',
   // The sign-in help link in the app opens /support.
   '/support': '/docs/contact',
+  // A relative Telegram link on the old site. Contact lists the current channel.
+  '/t.me/dehubofficial': '/docs/contact',
   // Activity is the Market's Activity tab (App.tsx redirects it the same way).
   '/activity': '/fractions?tab=activity&scope=all',
   '/app/activity': '/fractions?tab=activity&scope=all',
@@ -7718,6 +7720,7 @@ async function handleRequest(request, env, ctx) {
   // Google keeps in the index and shows for brand queries. Every target below
   // is a real page that renders its own meta.
   const LEGACY_NET_PATHS = {
+    '/t.me/dehubofficial': SPA_REDIRECTS['/t.me/dehubofficial'],
     '/staking': '/stake',
     '/claim': '/stake',
     '/buy': '/docs/token/where-to-buy',

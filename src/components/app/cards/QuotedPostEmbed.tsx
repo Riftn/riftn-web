@@ -199,6 +199,7 @@ function QuotedPollPreview({ tokenId }: { tokenId: number }) {
 
 interface QuotedPostEmbedProps {
   quotedPost: DeHubNFT;
+  compact?: boolean;
   className?: string;
   /**
    * The quote this embed sits in. Given, the quoted post's author sees a
@@ -217,7 +218,7 @@ export function RemovedQuoteNotice({ className }: { className?: string }) {
   );
 }
 
-export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, className, quoteTokenId }: QuotedPostEmbedProps) {
+export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, className, quoteTokenId, compact = false }: QuotedPostEmbedProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -292,7 +293,7 @@ export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, class
 
   return (
     <div
-      onClick={handleClick}
+      onClick={compact ? undefined : handleClick}
       data-glass-embed
       className={`border border-foreground/20 rounded-2xl overflow-hidden cursor-pointer bg-foreground/[0.04] hover:bg-foreground/[0.07] transition-colors ${className || ''}`}
     >
@@ -333,13 +334,13 @@ export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, class
         {quotedPost.articleBody && <span className="mb-1 block text-xs font-semibold uppercase tracking-widest text-white/60">{_copy("copy.29d94922512b", { defaultValue: "Article" })}</span>}
         {quotedPost.articleBody && quotedPost.name?.trim() && <h3 className="text-lg font-semibold text-white">{quotedPost.name}</h3>}
         {content && (
-          <p className="text-base leading-6 text-foreground whitespace-pre-wrap break-words">{content}</p>
+          <p className={`text-base leading-6 text-foreground whitespace-pre-wrap break-words${compact ? ' line-clamp-3' : ''}`}>{content}</p>
         )}
 
         {/* Poll attached to the quoted post */}
         <QuotedPollPreview tokenId={Number(quotedPost.tokenId) || 0} />
       </div>
-      <QuotedPostMedia post={quotedPost} prominent />
+      <QuotedPostMedia post={quotedPost} prominent={!compact} className={compact ? "!max-h-36" : undefined} />
     </div>
   );
 });
