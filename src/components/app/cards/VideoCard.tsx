@@ -1305,7 +1305,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
     if (!video.isAudio) {
       if (!playableVideoUrl) return;
       videoRef.current?.pause();
-      await downloadVideo({ url: playableVideoUrl, title: video.title || String(video.id), username: video.creatorUsername });
+      await downloadVideo({ url: playableVideoUrl, title: video.title || String(video.id), username: video.creatorUsername, postId: video.id, thumbnail: video.thumbnail || null });
       return;
     }
     try {
@@ -1317,7 +1317,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
       a.href = url; a.download = (video.title || String(video.id)) + (blob.type.includes("mpeg") ? ".mp3" : blob.type.includes("wav") ? ".wav" : blob.type.includes("ogg") ? ".ogg" : ".m4a"); a.click();
       setTimeout(() => URL.revokeObjectURL(url), 30000);
     } catch { toast.error(t("editor.export.failed")); }
-  }, [isContentGated, video.videoUrl, playableVideoUrl, video.isAudio, video.title, video.id, video.creatorUsername, downloadVideo, t]);
+  }, [isContentGated, video.videoUrl, playableVideoUrl, video.isAudio, video.title, video.id, video.creatorUsername, video.thumbnail, downloadVideo, t]);
 
 
 

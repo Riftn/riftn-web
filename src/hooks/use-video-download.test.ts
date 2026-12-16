@@ -1,19 +1,18 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useVideoDownload } from "./use-video-download";
+import { useDownloadStore } from "@/lib/downloads/store";
 
-const mocks = vi.hoisted(() => ({
-  render: vi.fn(), loading: vi.fn(), success: vi.fn(), info: vi.fn(), error: vi.fn(),
-}));
-vi.mock("sonner", () => ({ toast: mocks }));
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+const mocks = vi.hoisted(() => ({ render: vi.fn(), copy: vi.fn() }));
 vi.mock("@/lib/editor/downloadVideo", () => ({ renderVideoDownload: mocks.render }));
-const request = { url: "https://example.com/video.mp4", username: "creator" };
-const output = () => ({ blob: new Blob(["video"], { type: "video/mp4" }), filename: "video.mp4" });
-const terminal = { id: "branded-video-download", action: undefined, duration: 6000 };
+vi.mock("@/lib/api/dehub/post-stats", () => ({ requestDownloadCopy: mocks.copy }));
+const request = { url: "https://example.com/video.mp4", username: "creator", title: "Clip" };
+const output = () => ({ blob: new Blob(["video"], { type: "video/mp4" }), filename: "Clip.mp4" });
+const item = () => useDownloadStore.getState().items[0];
 
 beforeEach(() => {
-  vi.clearAllMocks(); vi.useFakeTimers();
+  vi.clearAllMocks();
+  useDownloadStore.setState({ items: [], hidden: false });
   const OriginalURL = URL;
   vi.stubGlobal("URL", class extends OriginalURL {
     static createObjectURL = vi.fn(() => "blob:download");
@@ -22,73 +21,56 @@ beforeEach(() => {
   vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
 });
-afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
-describe("video download terminal notifications", () => {
-  it("removes cancellation on success and ignores progress and Cancel from the finished job", async () => {
-    let progress!: (fraction: number, label?: string) => void;
-    let signal!: AbortSignal;
-    mocks.render.mockImplementation(async (_request, currentSignal, onProgress) => {
-      signal = currentSignal; progress = onProgress; progress(0.47, "Encoding frames"); return output();
-    });
+describe("video downloads", () => {
+  it("queues the download and saves the on-device copy when there is no post", async () => {
+    mocks.render.mockImplementation(async (_request, _signal, onProgress) => { onProgress(0.47, "Encoding frames"); return output(); });
     const { result } = renderHook(useVideoDownload);
     await act(async () => { await result.current(request); });
-    expect(mocks.success).toHaveBeenCalledWith("editor.export.done", terminal);
-    expect(mocks.loading).toHaveBeenCalledTimes(2);
-    const oldCancel = mocks.loading.mock.calls[0][1].action.onClick;
-    oldCancel(); progress(0.9, "Late progress");
-    expect(signal.aborted).toBe(false);
-    expect(mocks.loading).toHaveBeenCalledTimes(2);
-    await act(async () => { await result.current(request); });
-    expect(mocks.render).toHaveBeenCalledTimes(2);
+    await vi.waitFor(() => expect(item()?.state).toBe("done"));
+    expect(mocks.copy).not.toHaveBeenCalled();
+    expect(mocks.render).toHaveBeenCalledTimes(1);
+    expect(HTMLAnchorElement.prototype.click).toHaveBeenCalledTimes(1);
+    expect(item()).toMatchObject({ title: "Clip", bytes: 5, openUrl: "blob:download" });
   });
 
-  it("removes the action and pinned duration when the active export is cancelled", async () => {
-    let progress!: (fraction: number) => void;
-    mocks.render.mockImplementation((_request, signal: AbortSignal, onProgress) => {
-      progress = onProgress;
-      return new Promise((_resolve, reject) => signal.addEventListener("abort", () => reject(new DOMException("Cancelled", "AbortError")), { once: true }));
-    });
+  it("falls back to the on-device copy when the server says the post is gated", async () => {
+    mocks.copy.mockResolvedValue({ kind: "unavailable" });
+    mocks.render.mockResolvedValue(output());
     const { result } = renderHook(useVideoDownload);
-    const pending = result.current(request);
-    await vi.waitFor(() => expect(mocks.render).toHaveBeenCalledTimes(1));
-    mocks.loading.mock.calls[0][1].action.onClick();
-    await act(async () => { await pending; });
-    expect(mocks.info).toHaveBeenCalledWith("editor.export.cancelled", terminal);
-    const loadingCount = mocks.loading.mock.calls.length;
-    progress(0.8);
-    expect(mocks.loading).toHaveBeenCalledTimes(loadingCount);
-    expect(mocks.success).not.toHaveBeenCalled(); expect(mocks.error).not.toHaveBeenCalled();
+    await act(async () => { await result.current({ ...request, postId: "42" }); });
+    await vi.waitFor(() => expect(item()?.state).toBe("done"));
+    expect(mocks.copy).toHaveBeenCalledWith("42", expect.any(AbortSignal));
+    expect(mocks.render).toHaveBeenCalledTimes(1);
   });
 
-  it("clears cancellation after failure, retains diagnostics and allows another download", async () => {
+  it("keeps the failure and its diagnostics, and Retry runs it again", async () => {
     mocks.render.mockImplementationOnce(async (_request, _signal, progress) => {
       progress(0.47, "Encoding frame 450"); throw new Error("Encoder stalled");
     }).mockResolvedValue(output());
     const { result } = renderHook(useVideoDownload);
     await act(async () => { await result.current(request); });
-    expect(mocks.error).toHaveBeenCalledWith("editor.export.failed", terminal);
+    await vi.waitFor(() => expect(item()?.state).toBe("failed"));
+    expect(item().failedAt).toBeCloseTo(0.47);
     expect(console.warn).toHaveBeenCalledWith("[Video download] Failed", expect.objectContaining({ stage: "Encoding frame 450", progress: 0.47 }));
-    await act(async () => { await result.current(request); });
-    expect(mocks.success).toHaveBeenCalledWith("editor.export.done", terminal);
+    useDownloadStore.getState().retry(item().id);
+    await vi.waitFor(() => expect(item()?.state).toBe("done"));
+    expect(mocks.render).toHaveBeenCalledTimes(2);
   });
 
-  it("does not let a completed notification cancel a subsequent active download", async () => {
-    mocks.render.mockResolvedValueOnce(output());
-    const { result } = renderHook(useVideoDownload);
-    await act(async () => { await result.current(request); });
-    const oldCancel = mocks.loading.mock.calls[0][1].action.onClick;
+  it("cancel aborts the work and removes the row quietly", async () => {
     let signal!: AbortSignal;
     mocks.render.mockImplementation((_request, currentSignal: AbortSignal) => {
       signal = currentSignal;
       return new Promise((_resolve, reject) => currentSignal.addEventListener("abort", () => reject(new DOMException("Cancelled", "AbortError")), { once: true }));
     });
-    const pending = result.current(request);
-    await vi.waitFor(() => expect(mocks.render).toHaveBeenCalledTimes(2));
-    oldCancel();
-    expect(signal.aborted).toBe(false);
-    mocks.loading.mock.calls.at(-1)![1].action.onClick();
-    await act(async () => { await pending; });
-    expect(mocks.info).toHaveBeenCalledWith("editor.export.cancelled", terminal);
+    const { result } = renderHook(useVideoDownload);
+    await act(async () => { await result.current(request); });
+    await vi.waitFor(() => expect(mocks.render).toHaveBeenCalledTimes(1));
+    useDownloadStore.getState().cancel(item().id);
+    expect(signal.aborted).toBe(true);
+    expect(useDownloadStore.getState().items).toEqual([]);
+    expect(console.warn).not.toHaveBeenCalled();
   });
 });

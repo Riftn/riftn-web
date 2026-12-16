@@ -253,3 +253,37 @@ export function reportPostDownload(tokenId: string | number | null | undefined):
     // A lost tally, never the viewer's problem.
   }
 }
+
+export type DownloadCopyReply =
+  | { kind: 'ready'; url: string; bytes: number | null }
+  | { kind: 'building' }
+  | { kind: 'unavailable' };
+
+/**
+ * Asks the server for the post's ready-made download copy (the video with the
+ * creator ending already on it). 'unavailable' covers gated posts (403), posts
+ * with no video (404), a failed build and any other answer: the caller then
+ * makes the copy on the device instead. Network errors throw.
+ */
+export async function requestDownloadCopy(tokenId: string | number, signal?: AbortSignal): Promise<DownloadCopyReply> {
+  const id = Number(tokenId);
+  if (!Number.isInteger(id) || id <= 0) return { kind: 'unavailable' };
+  const headers: Record<string, string> = { 'Content-Type': 'application/json', 'x-viewer-id': getAnonViewerId() };
+  const token = getAuthToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(`${DEHUB_API_REQUEST_BASE}/api/post-stats/download-copy`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ tokenId: id }),
+    signal,
+  });
+  if (!res.ok) return { kind: 'unavailable' };
+  const body = await res.json().catch(() => null) as { status?: boolean; state?: string; url?: unknown; bytes?: unknown } | null;
+  if (!body || body.status !== true) return { kind: 'unavailable' };
+  if (body.state === 'ready' && typeof body.url === 'string' && body.url) {
+    const bytes = typeof body.bytes === 'number' && Number.isFinite(body.bytes) && body.bytes > 0 ? body.bytes : null;
+    return { kind: 'ready', url: body.url, bytes };
+  }
+  if (body.state === 'building') return { kind: 'building' };
+  return { kind: 'unavailable' };
+}
