@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Laai tans…", "sourceError": "Kan nie bron laai nie. Probeer weer", "parentFolder": "Ouerlêergids", "docsOnly": "Slegs dokumentasie", "people": "Mense", "repositories": "Bewaarplekke", "copyLink": "Kopieer Riftn-Git-skakel", "linkCopied": "Skakel gekopieer", "share": "Deel", "backToBuild": "← Bou"},
+  "upload": {"editVideo": "Wysig video"},
   "collected": {
     "removeShown": "Haal {{name}} uit jou beursie",
     "oldestFirst": "Oudste eerste",
@@ -1485,6 +1487,7 @@
     "about": "Oor"
   },
   "common": {
+    "play": "Speel",
     "copy": "Kopieer",
     "confirm": "Bevestig",
     "mute": "Stilte",
@@ -2382,6 +2385,8 @@
     "followBack": "Volg Terug"
   },
   "features": {
+    "videoEditFailed": "Kon nie hierdie video uitvoer nie. Kanselleer om die oorspronklike te behou.",
+    "topBuilders": {"showEveryone_other": "Wys alle {{count}} bouers", "showEveryone_one": "Wys {{count}} bouer", "replyBreakdown": "{{shipped}} versend ({{sp}}) · {{votes}} opstemme ({{vp}}) · {{comments}} opmerkings + {{replies}} antwoorde ({{cp}})", "infoReply": "vir jou eerste reaksie ná elke Assistent-boodskap op jou eie Bou (tot {{n}} per Bou)", "commentCap": "Opmerkings verdien tot {{n}} punte per tydperk. Bou-antwoorde tel daarby, tot {{r}} punte per Bou.", "you": "Jy", "votes": "Stemme", "viewProfile": "Profiel kyk", "title": "Topbouers", "showMore": "Wys nog {{n}}", "showLess": "Toon minder", "shipped": "Gestuur", "pts": "{{n}} pte", "pt": "1 pt", "points": "Punte", "month": "Hierdie maand", "join": "Plaas 'n opdrag wat afgehandel word om by die bord aan te sluit", "infoVote": "per opstem op jou versoeke", "infoTitle": "Hoe punte werk", "infoShipped": "per afgehandelde versoek", "infoLabel": "Hoe punte werk", "infoComment": "per kommentaar op iemand anders se versoek", "gap": "{{n}} pte om {{name}} verby te steek", "comments": "Kommentaar", "allTime": "Alle tye"},
     "prompts": "Aanvrae",
     "queued": "Wagtou",
     "promptPageTitle": "Bou",
@@ -9945,6 +9950,9 @@
     "priceChartCleared": "Prys grafiek skoongemaak. Vaste verwysingsprys: $ 0.0001. Uitvoeringspryse hang af van beskikbare bestellings."
   },
   "editor": {
+    "original": "Oorspronklik",
+    "end": "Einde",
+    "start": "Begin",
     "stage": {
       "create": "Voeg 'n 3D-verhoog by",
       "title": "3D-toneelverhoog",
@@ -13504,6 +13512,22 @@
     "reminderLater": "Nie nou nie"
   },
   "copy": {
+    "9db7b5ba03bb": "Teruggeskuif na versoeke",
+    "bb2be752e079": "Kon nie die status verander nie",
+    "ae6a0ffbe609": "As In tou gemerk",
+    "ad389aa4c08e": "Hoekom:",
+    "89b4d1850766": "Versoeke wat ons nie nou kan bou nie, wys hier, met die rede.",
+    "79688f176607": "As Nie haalbaar nie gemerk",
+    "78b3ae9561ee": "Niks uitgesluit nie",
+    "63eb38b938b8": "Merk as In tou",
+    "465fe84f18fc": "Merk as Nie haalbaar nie",
+    "3ee050a08bfa": "Terug na Bou",
+    "3d024b567634": "Kort rede wat mense sal sien",
+    "366cb56b38ce": "As Afgehandel gemerk",
+    "2fffca525795": "Merk as Afgehandel",
+    "2ab63e6ced90": "Nie haalbaar nie",
+    "0d24977e6943": "Wysig rede",
+    "0a54f1d10336": "Hoekom is dit nie haalbaar nie? (opsioneel)",
     "1944d5ab19cd": "Vertaal na",
     "98cdcf4f2415": "Soek tale",
     "48bec8529d3f": "Vertaal uit {{language}}",

@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Naglo-load…", "sourceError": "Hindi ma-load ang source. Subukang muli", "parentFolder": "Parent folder", "docsOnly": "Dokumentasyon lang", "people": "Mga tao", "repositories": "Mga repository", "copyLink": "Kopyahin ang link ng Riftn Git", "linkCopied": "Nakopya ang link", "share": "Ibahagi", "backToBuild": "← Build"},
+  "upload": {"editVideo": "I-edit ang video"},
   "collected": {
     "removeShown": "Alisin ang {{name}} sa iyong wallet",
     "oldestFirst": "Pinakaluma muna",
@@ -1500,6 +1502,7 @@
     "publicChatInBarDesc": "Isang tap papunta sa Public Chat mula sa bar sa ibaba ng screen"
   },
   "common": {
+    "play": "I-play",
     "copy": "Kopyahin",
     "download": "I-download",
     "confirm": "Kumpirmahin",
@@ -2419,6 +2422,8 @@
     "followBack": "Sumunod sa Pagbabalik"
   },
   "features": {
+    "videoEditFailed": "Hindi ma-export ang video na ito. I-cancel para panatilihin ang orihinal.",
+    "topBuilders": {"showEveryone_other": "Ipakita ang lahat ng {{count}} builder", "showEveryone_one": "Ipakita ang {{count}} builder", "replyBreakdown": "{{shipped}} na-ship ({{sp}}) · {{votes}} upvote ({{vp}}) · {{comments}} komento + {{replies}} sagot ({{cp}})", "infoReply": "para sa una mong sagot pagkatapos ng bawat mensahe ng Assistant sa sarili mong Build (hanggang {{n}} bawat Build)", "commentCap": "Ang mga komento ay kumikita ng hanggang {{n}} puntos bawat panahon. Dagdag pa ang mga sagot sa Build, hanggang {{r}} puntos bawat Build.", "you": "Ikaw", "votes": "Boto", "viewProfile": "Tingnan ang profile", "title": "Mga nangungunang builder", "showMore": "Ipakita ang {{n}} pa", "showLess": "Magpakita ng mas kaunti", "shipped": "Ipinadala", "pts": "{{n}} pts", "pt": "1 pt", "points": "Puntos", "month": "Ngayong buwan", "join": "Mag-post ng prompt na mai-ship para makasali sa board", "infoVote": "bawat upvote sa mga request mo", "infoTitle": "Paano gumagana ang puntos", "infoShipped": "bawat na-ship na request", "infoLabel": "Paano gumagana ang puntos", "infoComment": "bawat komento sa request ng iba", "gap": "{{n}} pts para malampasan si {{name}}", "comments": "Mga Komento", "allTime": "Lahat ng oras"},
     "prompts": "Mga Prompt",
     "queued": "Naka-antay",
     "promptPageTitle": "Bumuo",
@@ -9933,6 +9938,9 @@
     "priceChartCleared": "Na - clear ang tsart ng presyo. Nakatakdang presyo ng sanggunian: $ 0.0001. Ang mga presyo ng pagpapatupad ay depende sa mga magagamit na order."
   },
   "editor": {
+    "original": "Orihinal",
+    "end": "Wakas",
+    "start": "Simula",
     "stage": {
       "create": "Magdagdag ng 3D stage",
       "title": "3D scene stage",
@@ -13548,6 +13556,22 @@
     "reminderLater": "Huwag ngayon"
   },
   "copy": {
+    "9db7b5ba03bb": "Ibinalik sa Requests",
+    "bb2be752e079": "Hindi mabago ang status",
+    "ae6a0ffbe609": "Minarkahang Nakapila",
+    "ad389aa4c08e": "Dahilan:",
+    "89b4d1850766": "Lalabas dito ang mga request na hindi namin magagawa sa ngayon, kasama ang dahilan.",
+    "79688f176607": "Minarkahang Hindi magagawa",
+    "78b3ae9561ee": "Walang tinanggihan",
+    "63eb38b938b8": "Markahang Nakapila",
+    "465fe84f18fc": "Markahang Hindi magagawa",
+    "3ee050a08bfa": "Bumalik sa Build",
+    "3d024b567634": "Maikling dahilan na makikita ng mga tao",
+    "366cb56b38ce": "Minarkahang Na-ship",
+    "2fffca525795": "Markahang Na-ship",
+    "2ab63e6ced90": "Hindi magagawa",
+    "0d24977e6943": "I-edit ang dahilan",
+    "0a54f1d10336": "Bakit hindi ito magagawa? (opsyonal)",
     "3f9b2c71d0a4": "{{n}} resulta",
     "8c4e1a6b2f57": "para sa “{{query}}”",
     "1d7234ff1b79": "sa {{feed}}",

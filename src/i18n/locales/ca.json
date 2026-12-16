@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "S'està carregant…", "sourceError": "No s'ha pogut carregar la font. Torna-ho a provar", "parentFolder": "Carpeta superior", "docsOnly": "Només documentació", "people": "Persones", "repositories": "Repositoris", "copyLink": "Copia l'enllaç de Riftn", "linkCopied": "Enllaç copiat", "share": "Comparteix", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Edita el vídeo"},
   "collected": {
     "removeShown": "Treu {{name}} de la cartera",
     "oldestFirst": "Els més antics primer",
@@ -1332,6 +1334,7 @@
     "chatTextSize": "Mida del text del xat"
   },
   "common": {
+    "play": "Reprodueix",
     "confirm": "Confirma",
     "mute": "Silenciar",
     "unmute": "Activa el silenci",
@@ -2207,6 +2210,8 @@
     "followBack": "Segueix en retorn"
   },
   "features": {
+    "videoEditFailed": "No s'ha pogut exportar aquest vídeo. Cancel·la per conservar l'original.",
+    "topBuilders": {"showEveryone_other": "Mostra tots els {{count}} creadors", "showEveryone_one": "Mostra el creador {{count}}", "replyBreakdown": "{{shipped}} enviats ({{sp}}) · {{votes}} vots a favor ({{vp}}) · {{comments}} comentaris + {{replies}} respostes ({{cp}})", "infoReply": "per a la teva primera resposta després de cada missatge de l'Assistent al teu propi Build (fins a {{n}} per Build)", "commentCap": "Els comentaris sumen fins a {{n}} punts per període. Les respostes a Build compten a part, fins a {{r}} punts per Build.", "you": "Tu", "votes": "Vots", "viewProfile": "Mostra el perfil", "title": "Millors creadors", "showMore": "Mostra'n {{n}} més", "showLess": "Mostra'n menys", "shipped": "Lliurat", "pts": "{{n}} pts", "pt": "1 pt", "points": "Punts", "month": "Aquest mes", "join": "Publica una proposta que s'implementi per entrar a la classificació", "infoVote": "per vot a favor a les teves peticions", "infoTitle": "Com funcionen els punts", "infoShipped": "per petició implementada", "infoLabel": "Com funcionen els punts", "infoComment": "per comentari a la petició d'una altra persona", "gap": "{{n}} pts per superar {{name}}", "comments": "Comentaris", "allTime": "Tota la història"},
     "prompts": "Prompts",
     "queued": "En col·la",
     "promptPageTitle": "Construcció",
@@ -9683,6 +9688,9 @@
     "priceChartCleared": "S'ha eliminat el gràfic de preus. Preu de referència fix: $ 0,0001. Els preus d'execució depenen de les comandes disponibles."
   },
   "editor": {
+    "original": "Original",
+    "end": "Final",
+    "start": "Inici",
     "stage": {
       "camera": "Càmera",
       "yaw": "Rotació",
@@ -13207,6 +13215,22 @@
     "reminderLater": "No ara"
   },
   "copy": {
+    "9db7b5ba03bb": "Tornat a Sol·licituds",
+    "bb2be752e079": "No s'ha pogut canviar l'estat",
+    "ae6a0ffbe609": "Marcat com a A la cua",
+    "ad389aa4c08e": "Per què:",
+    "89b4d1850766": "Aquí es mostren les peticions que ara no podem fer, amb el motiu.",
+    "79688f176607": "Marcat com a No viable",
+    "78b3ae9561ee": "No s'ha descartat res",
+    "63eb38b938b8": "Marca com a A la cua",
+    "465fe84f18fc": "Marca com a No viable",
+    "3ee050a08bfa": "Torna a Crea",
+    "3d024b567634": "Motiu breu que veurà la gent",
+    "366cb56b38ce": "Marcat com a Implementat",
+    "2fffca525795": "Marca com a Implementat",
+    "2ab63e6ced90": "No viable",
+    "0d24977e6943": "Edita el motiu",
+    "0a54f1d10336": "Per què no és viable? (opcional)",
     "1944d5ab19cd": "Traduïu, si us plau.",
     "98cdcf4f2415": "Cerca idiomes",
     "48bec8529d3f": "Traduït de {{language}}",

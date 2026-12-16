@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "E di load…", "sourceError": "We no fit load di source. Try again", "parentFolder": "Parent folder", "docsOnly": "Na only documentation", "people": "People", "repositories": "Repository dem", "copyLink": "Copy Riftn Git link", "linkCopied": "Link don copy", "share": "Share", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Edit video"},
   "collected": {
     "removeShown": "Comot {{name}} for your wallet",
     "oldestFirst": "Na old one first",
@@ -1458,6 +1460,7 @@
     "publicChatInBarDesc": "One tap go Chat fo pablik from di bar fo down fo di screen"
   },
   "common": {
+    "play": "Play",
     "copy": "Kopi",
     "confirm": "Confam",
     "mute": "Off di sound",
@@ -2333,6 +2336,8 @@
     "followBack": "Follow Back"
   },
   "features": {
+    "videoEditFailed": "We no fit export dis video. Cancel make you keep di original.",
+    "topBuilders": {"showEveryone_other": "Show all {{count}} builder dem", "showEveryone_one": "Show {{count}} builder", "replyBreakdown": "{{shipped}} don ship ({{sp}}) · {{votes}} upvote ({{vp}}) · {{comments}} comment + {{replies}} reply ({{cp}})", "infoReply": "for your first reply after every Assistant message for your own Build (up to {{n}} for every Build)", "commentCap": "Comment dem fit get up to {{n}} point for every period. Build reply dem di count on top, up to {{r}} point for every Build.", "you": "Yu", "votes": "Vot", "viewProfile": "See profile", "title": "Top builders", "showMore": "Show {{n}} more", "showLess": "Show small", "shipped": "E don ship", "pts": "{{n}} pts", "pt": "1 pt", "points": "Points", "month": "Dis month", "join": "Post one prompt wey ship make you join the board", "infoVote": "for every upvote for your request dem", "infoTitle": "How points dey work", "infoShipped": "for every request wey ship", "infoLabel": "How points dey work", "infoComment": "for every comment for another person request", "gap": "{{n}} pts make you pass {{name}}", "comments": "Comment dem", "allTime": "Taim yu dey"},
     "prompts": "Promp",
     "queued": "Dequeue",
     "promptPageTitle": "Build",
@@ -9834,6 +9839,9 @@
     "priceChartCleared": "Pais fi clear. Paiti fi fix: $0.0001. Paiti fi execute depen a order fi available."
   },
   "editor": {
+    "original": "Original",
+    "end": "End",
+    "start": "Start",
     "stage": {
       "create": "Add 3D stage",
       "title": "3D scene stage",
@@ -13372,6 +13380,22 @@
     "reminderLater": "No be now"
   },
   "copy": {
+    "9db7b5ba03bb": "Don move back for Requests",
+    "bb2be752e079": "We no fit change the status",
+    "ae6a0ffbe609": "Dem mark am Queued",
+    "ad389aa4c08e": "Why:",
+    "89b4d1850766": "Request wey we no fit build now go show for here, with the reason.",
+    "79688f176607": "Dem mark am E no possible",
+    "78b3ae9561ee": "Nothing don rule out",
+    "63eb38b938b8": "Mark Queued",
+    "465fe84f18fc": "Mark E no possible",
+    "3ee050a08bfa": "Back for Build",
+    "3d024b567634": "Short reason wey people go see",
+    "366cb56b38ce": "Dem mark am Shipped",
+    "2fffca525795": "Mark Shipped",
+    "2ab63e6ced90": "E no possible",
+    "0d24977e6943": "Edit reason",
+    "0a54f1d10336": "Why this one no possible? (if you want)",
     "3f9b2c71d0a4": "{{n}} result",
     "8c4e1a6b2f57": "fo “{{query}}”",
     "1d7234ff1b79": "fo {{feed}}",

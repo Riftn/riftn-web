@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Ładowanie…", "sourceError": "Nie można wczytać źródła. Spróbuj ponownie", "parentFolder": "Folder nadrzędny", "docsOnly": "Tylko dokumentacja", "people": "Osoby", "repositories": "Repozytoria", "copyLink": "Kopiuj link Riftn", "linkCopied": "Link skopiowany", "share": "Udostępnij", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Edytuj wideo"},
   "collected": {
     "removeShown": "Zdejmij {{name}} z portfela",
     "oldestFirst": "Od najstarszych",
@@ -1504,6 +1506,7 @@
     "publicChatInBarDesc": "Jedno dotknięcie do Czatu publicznego z paska na dole ekranu"
   },
   "common": {
+    "play": "Odtwórz",
     "copy": "Kopiuj",
     "confirm": "Potwierdź",
     "mute": "Wyciszenie",
@@ -2381,6 +2384,8 @@
     "followBack": "Zwróć się wstecz"
   },
   "features": {
+    "videoEditFailed": "Nie udało się wyeksportować tego filmu. Anuluj, aby zachować oryginał.",
+    "topBuilders": {"showEveryone_other": "Pokaż wszystkich {{count}} twórców", "showEveryone_one": "Pokaż twórcę {{count}}", "replyBreakdown": "{{shipped}} wysłano ({{sp}}) · {{votes}} głosów za ({{vp}}) · {{comments}} komentarzy + {{replies}} odpowiedzi ({{cp}})", "infoReply": "za pierwszą odpowiedź po każdej wiadomości Asystenta w Twoim Build (do {{n}} na Build)", "commentCap": "Komentarze zapewniają do {{n}} punktów w okresie. Odpowiedzi w Build liczą się dodatkowo, do {{r}} punktów na Build.", "you": "Ty", "votes": "Głosy", "viewProfile": "Zobacz profil", "title": "Top builders", "showMore": "Pokaż jeszcze {{n}}", "showLess": "Pokaż mniej", "shipped": "Wdrożone", "pts": "{{n}} pkt", "pt": "1 pkt", "points": "Punkty", "month": "Ten miesiąc", "join": "Opublikuj prompt, który zostanie wdrożony, aby dołączyć do tablicy", "infoVote": "za głos za na Twoje zgłoszenia", "infoTitle": "Jak działają punkty", "infoShipped": "za wdrożone zgłoszenie", "infoLabel": "Jak działają punkty", "infoComment": "za komentarz pod cudzym zgłoszeniem", "gap": "{{n}} pkt, aby wyprzedzić {{name}}", "comments": "Komentarze", "allTime": "Cały czas"},
     "prompts": "Prompsy",
     "queued": "W kolejce",
     "promptPageTitle": "Buduj",
@@ -9895,6 +9900,9 @@
     "priceChartCleared": "Wyświetlona cena została usunięta. Cena referencyjna: $0,0001. Ceny wykonania zależą od dostępnych zamówień."
   },
   "editor": {
+    "original": "Oryginał",
+    "end": "Koniec",
+    "start": "Początek",
     "stage": {
       "create": "Dodaj scenę 3D",
       "title": "Scena 3D",
@@ -13497,6 +13505,22 @@
     "reminderLater": "Nie teraz"
   },
   "copy": {
+    "9db7b5ba03bb": "Przeniesiono z powrotem do próśb",
+    "bb2be752e079": "Nie można zmienić statusu",
+    "ae6a0ffbe609": "Oznaczono jako w kolejce",
+    "ad389aa4c08e": "Powód:",
+    "89b4d1850766": "Tu pojawiają się prośby, których nie możemy teraz zrealizować, wraz z powodem.",
+    "79688f176607": "Oznaczono jako niewykonalne",
+    "78b3ae9561ee": "Nic nie odrzucono",
+    "63eb38b938b8": "Oznacz jako w kolejce",
+    "465fe84f18fc": "Oznacz jako niewykonalne",
+    "3ee050a08bfa": "Wróć do Buduj",
+    "3d024b567634": "Krótki powód widoczny dla innych",
+    "366cb56b38ce": "Oznaczono jako wdrożone",
+    "2fffca525795": "Oznacz jako wdrożone",
+    "2ab63e6ced90": "Niewykonalne",
+    "0d24977e6943": "Edytuj powód",
+    "0a54f1d10336": "Dlaczego to niewykonalne? (opcjonalnie)",
     "3f9b2c71d0a4": "Wyniki: {{n}}",
     "8c4e1a6b2f57": "dla „{{query}}”",
     "1d7234ff1b79": "w {{feed}}",

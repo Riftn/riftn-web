@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Įkeliama…", "sourceError": "Nepavyko įkelti šaltinio. Bandykite dar kartą", "parentFolder": "Tėvinis aplankas", "docsOnly": "Tik dokumentacija", "people": "Žmonės", "repositories": "Saugyklos", "copyLink": "Kopijuoti „Riftn“ nuorodą į „Git“", "linkCopied": "Nuoroda nukopijuota", "share": "Bendrinti", "backToBuild": "← „Build“"},
+  "upload": {"editVideo": "Redaguoti vaizdo įrašą"},
   "collected": {
     "removeShown": "Pašalinkite {{name}} iš savo piniginės",
     "oldestFirst": "Seniausi pirmiausia",
@@ -1479,6 +1481,7 @@
     "publicChatInBarDesc": "Vienu bakstelėjimu į Viešą pokalbį iš juostos ekrano apačioje"
   },
   "common": {
+    "play": "Leisti",
     "copy": "Kopijuoti",
     "confirm": "Patvirtinti",
     "mute": "Nutildyti",
@@ -2354,6 +2357,8 @@
     "followBack": "Atgalinės nuorodos"
   },
   "features": {
+    "videoEditFailed": "Nepavyko eksportuoti šio vaizdo įrašo. Atšaukite, kad išsaugotumėte originalą.",
+    "topBuilders": {"showEveryone_other": "Rodyti visus {{count}} kūrėjus", "showEveryone_one": "Rodyti {{count}} kūrėją", "replyBreakdown": "Išsiųsta {{shipped}} ({{sp}}) · {{votes}} teigiamų įvertinimų ({{vp}}) · {{comments}} komentarų + {{replies}} atsakymų ({{cp}})", "infoReply": "už pirmąjį jūsų atsakymą po kiekvienos asistento žinutės savo „Build“ (iki {{n}} kiekviename „Build“)", "commentCap": "Už komentarus per laikotarpį galima gauti iki {{n}} taškų. Atsakymai „Build“ skaičiuojami papildomai – iki {{r}} taškų kiekviename „Build“.", "you": "Jūs", "votes": "Balsai", "viewProfile": "Peržiūrėti profilį", "title": "Geriausi kūrėjai", "showMore": "Rodyti dar {{n}}", "showLess": "Rodyti mažiau", "shipped": "Pristatyta", "pts": "{{n}} tšk.", "pt": "1 tšk.", "points": "Taškai", "month": "Šį mėnesį", "join": "Paskelbkite užklausą, kuri bus įgyvendinta, kad patektumėte į lentelę", "infoVote": "už balsą už jūsų užklausas", "infoTitle": "Kaip veikia taškai", "infoShipped": "už įgyvendintą užklausą", "infoLabel": "Kaip veikia taškai", "infoComment": "už komentarą prie kito žmogaus užklausos", "gap": "{{n}} tšk. iki {{name}} aplenkimo", "comments": "Komentarai", "allTime": "Visą laiką"},
     "prompts": "Užduotys",
     "queued": "Įeina į eilę",
     "promptPageTitle": "Kurti",
@@ -9868,6 +9873,9 @@
     "priceChartCleared": "Kainų schema išvalyta. Įstatytas nustatytas kainų rodiklis: $0,0001. Atliekamos kainos priklauso nuo prieinamų užsakymų."
   },
   "editor": {
+    "original": "Originalas",
+    "end": "Pabaiga",
+    "start": "Pradžia",
     "stage": {
       "create": "Pridėti 3D sceną",
       "title": "3D scenos aikštelė",
@@ -13405,6 +13413,22 @@
     "reminderLater": "Ne dabar"
   },
   "copy": {
+    "9db7b5ba03bb": "Perkelta atgal į užklausas",
+    "bb2be752e079": "Nepavyko pakeisti būsenos",
+    "ae6a0ffbe609": "Pažymėta kaip eilėje",
+    "ad389aa4c08e": "Kodėl:",
+    "89b4d1850766": "Čia rodomos užklausos, kurių šiuo metu negalime įgyvendinti, su priežastimi.",
+    "79688f176607": "Pažymėta kaip neįgyvendinama",
+    "78b3ae9561ee": "Niekas neatmesta",
+    "63eb38b938b8": "Pažymėti kaip eilėje",
+    "465fe84f18fc": "Pažymėti kaip neįgyvendinamą",
+    "3ee050a08bfa": "Atgal į „Build“",
+    "3d024b567634": "Trumpa priežastis, kurią matys žmonės",
+    "366cb56b38ce": "Pažymėta kaip įgyvendinta",
+    "2fffca525795": "Pažymėti kaip įgyvendintą",
+    "2ab63e6ced90": "Neįgyvendinama",
+    "0d24977e6943": "Redaguoti priežastį",
+    "0a54f1d10336": "Kodėl tai neįgyvendinama? (neprivaloma)",
     "3f9b2c71d0a4": "Rezultatų: {{n}}",
     "8c4e1a6b2f57": "pagal „{{query}}“",
     "1d7234ff1b79": "skiltyje {{feed}}",

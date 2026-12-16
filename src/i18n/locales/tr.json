@@ -1,4 +1,5 @@
 {
+  "upload": {"editVideo": "Videoyu düzenle"},
   "moderationPage": {
     "title": "Merkeziyetsiz moderasyon",
     "menuLabel": "Moderasyon",
@@ -2499,6 +2500,7 @@
     "blurMomentsDesc": "Diğer kişilerin Anları, sen açana kadar Ana sayfada bulanık kalır."
   },
   "common": {
+    "play": "Oynat",
     "changesConfirmed": "Değişiklikler onaylandı",
     "showMore": "Daha fazla göster",
     "send": "Gönder",
@@ -3545,6 +3547,8 @@
     "followBack": "Takip Et"
   },
   "features": {
+    "videoEditFailed": "Video dışa aktarılamadı. Orijinali korumak için iptal edin.",
+    "topBuilders": {"showEveryone_other": "{{count}} geliştiriciyi göster", "showEveryone_one": "{{count}} geliştiriciyi göster", "you": "Sen", "votes": "Oylar", "viewProfile": "Profili gör", "title": "En iyi geliştiriciler", "showMore": "{{n}} tane daha göster", "showLess": "Daha az göster", "shipped": "Yayınlanan", "replyBreakdown": "{{shipped}} teslim ({{sp}}) · {{votes}} olumlu oy ({{vp}}) · {{comments}} yorum + {{replies}} yanıt ({{cp}})", "pts": "{{n}} puan", "pt": "1 puan", "points": "Puan", "month": "Bu ay", "join": "Listeye girmek için yayınlanacak bir fikir paylaş", "infoVote": "isteklerine gelen her oy için", "infoTitle": "Puanlar nasıl çalışır", "infoShipped": "yayınlanan istek başına", "infoReply": "kendi önerinizde her asistan mesajından sonraki ilk yanıtınız için (öneri başına en fazla {{n}})", "infoLabel": "Puanlar nasıl çalışır", "infoComment": "başkasının isteğine yapılan yorum başına", "gap": "{{name}} kişisini geçmek için {{n}} puan", "comments": "Yorumlar", "commentCap": "Yorumlar dönem başına en fazla {{n}} puan kazandırır. Kendi önerinizdeki yanıtlar buna ek olarak öneri başına en fazla {{r}} puan kazandırır.", "allTime": "Tüm zamanlar"},
     "private": {"posted": "Gizli olarak paylaşıldı. Yalnızca sen ve ekip görebilir.", "madePrivate": "Gizli. Yalnızca sen ve ekip görebilir.", "madePublic": "Build'de herkese açık", "changeFailed": "Kimin göreceği değiştirilemedi", "bannerMine": "Gizli. Bunu yalnızca sen ve ekip görebilir.", "bannerTeam": "Gizli. Bunu yalnızca paylaşan kişi ve ekip görebilir.", "makePublic": "Herkese aç", "switch": "Gizli", "switchLabel": "Gizli: yalnızca sen ve ekip görür", "hint": "Yalnızca sen ve ekip göreceksiniz. İstediğin zaman Build'de herkese açabilirsin.", "sectionTitle": "Gizli"},
     "myRequests": "İstemlerim",
     "cropDraw": "Kırp ve çiz",
@@ -11967,6 +11971,9 @@
     "priceChartCleared": "Fiyat grafiği temizlendi. Sabit referans fiyatı: 0.0001 $. Uygulama fiyatları mevcut siparişlere bağlıdır."
   },
   "editor": {
+    "original": "Orijinal",
+    "end": "Bitiş",
+    "start": "Başlangıç",
     "stage": {
       "create": "3B sahne ekle",
       "title": "3B sahne",
@@ -14398,6 +14405,16 @@
     "step3Body": "Bağlantıyı herkes açabilir. Herhangi bir şeyi değiştirmek için sohbette yanıt verin."
   },
   "buildActivity": {
+    "loadingSource": "Yükleniyor…",
+    "sourceError": "Kaynak yüklenemedi. Tekrar dene",
+    "parentFolder": "Üst klasör",
+    "docsOnly": "Yalnızca belgeler",
+    "people": "Kişiler",
+    "repositories": "Depolar",
+    "copyLink": "Riftn Git bağlantısını kopyala",
+    "linkCopied": "Bağlantı kopyalandı",
+    "share": "Paylaş",
+    "backToBuild": "← Build",
     "retry": "Etkinliği yeniden yükle",
     "loading": "Etkinlik yükleniyor…",
     "builders": "Geliştiriciler",
@@ -15755,6 +15772,22 @@
     "reminderLater": "Şimdi değil"
   },
   "copy": {
+    "9db7b5ba03bb": "İsteklere geri taşındı",
+    "bb2be752e079": "Durum değiştirilemedi",
+    "ae6a0ffbe609": "Sıraya alındı olarak işaretlendi",
+    "ad389aa4c08e": "Neden:",
+    "89b4d1850766": "Şu an yapamadığımız istekler nedeniyle birlikte burada görünür.",
+    "79688f176607": "Uygulanamaz olarak işaretlendi",
+    "78b3ae9561ee": "Reddedilen bir şey yok",
+    "63eb38b938b8": "Sıraya alındı olarak işaretle",
+    "465fe84f18fc": "Uygulanamaz olarak işaretle",
+    "3ee050a08bfa": "İnşa Et’e dön",
+    "3d024b567634": "Herkesin göreceği kısa neden",
+    "366cb56b38ce": "Yayınlandı olarak işaretlendi",
+    "2fffca525795": "Yayınlandı olarak işaretle",
+    "2ab63e6ced90": "Uygulanamaz",
+    "0d24977e6943": "Nedeni düzenle",
+    "0a54f1d10336": "Bu neden uygulanamaz? (isteğe bağlı)",
     "3129e320b599": "Bu video için henüz bir döküm oluşturamadık.",
     "1944d5ab19cd": "Şuraya çevir",
     "98cdcf4f2415": "Dilleri ara",

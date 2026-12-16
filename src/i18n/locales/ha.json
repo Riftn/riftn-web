@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Ana lodawa…", "sourceError": "An kasa loda tushen. Sake gwadawa", "parentFolder": "Babban babban fayil", "docsOnly": "Takardu kawai", "people": "Mutane", "repositories": "Ma’ajiyar bayanai", "copyLink": "Kwafi hanyar haɗin Riftn", "linkCopied": "An kwafi hanyar haɗin", "share": "Raba", "backToBuild": "← Gina"},
+  "upload": {"editVideo": "Gyara bidiyo"},
   "collected": {
     "removeShown": "Cire {{name}} daga walat ɗinka",
     "oldestFirst": "Mafi daɗewa da farko",
@@ -1481,6 +1483,7 @@
     "publicChatInBarDesc": "Taɓa ɗaya zuwa Hirar Jama'a daga sandar da ke ƙasan allo"
   },
   "common": {
+    "play": "Kunna",
     "copy": "Kwafi",
     "confirm": "Tabbatar",
     "mute": "Kashe sauti",
@@ -2356,6 +2359,8 @@
     "followBack": "Bi Baya"
   },
   "features": {
+    "videoEditFailed": "An kasa fitar da wannan bidiyon. Soke don kiyaye na asali.",
+    "topBuilders": {"showEveryone_other": "Nuna duk {{count}} masu gini", "showEveryone_one": "Nuna mai gini {{count}}", "replyBreakdown": "An tura {{shipped}} ({{sp}}) · masu ƙuri’ar goyon baya {{votes}} ({{vp}}) · sharhi {{comments}} + amsoshi {{replies}} ({{cp}})", "infoReply": "don amsarka ta farko bayan kowane saƙon Mataimaki a kan Gina naka (har zuwa {{n}} a kowane Gina)", "commentCap": "Ana samun har zuwa maki {{n}} a kowane lokaci daga sharhi. Amsoshin Gina suna ƙaruwa a kai, har zuwa maki {{r}} a kowane Gina.", "you": "Kai", "votes": "Kuri'u", "viewProfile": "Duba bayanin martaba", "title": "Manyan masu gini", "showMore": "Nuna ƙarin {{n}}", "showLess": "Nuna ƙasa da ƙasa", "shipped": "An aika", "pts": "Maki {{n}}", "pt": "Maki 1", "points": "Maki", "month": "Wannan wata", "join": "Buga fadakarwa da aka kammala don shiga allon", "infoVote": "ga kowane goyon baya a kan buƙatunka", "infoTitle": "Yadda maki ke aiki", "infoShipped": "ga kowace buƙata da aka kammala", "infoLabel": "Yadda maki ke aiki", "infoComment": "ga kowane sharhi a kan buƙatar wani", "gap": "Maki {{n}} don wuce {{name}}", "comments": "Sharhi", "allTime": "Duk lokacin"},
     "prompts": "Ƙaddamarwa",
     "queued": "An saka a jerin gwano",
     "promptPageTitle": "Build",
@@ -9880,6 +9885,9 @@
     "priceChartCleared": "Price ginshiƙi share. Gyara reference farashin: $ 0.0001. Kisa farashin dogara ne akan samuwa umarni."
   },
   "editor": {
+    "original": "Asali",
+    "end": "Ƙarshe",
+    "start": "Farko",
     "stage": {
       "create": "Ƙara fagen 3D",
       "title": "Fagen wurin 3D",
@@ -13417,6 +13425,22 @@
     "reminderLater": "Ba yanzu ba"
   },
   "copy": {
+    "9db7b5ba03bb": "An mayar da shi zuwa Buƙatu",
+    "bb2be752e079": "Ba a iya canza matsayin ba",
+    "ae6a0ffbe609": "An yi alama A layi",
+    "ad389aa4c08e": "Dalili:",
+    "89b4d1850766": "Buƙatun da ba za mu iya ginawa yanzu ba suna bayyana a nan, tare da dalili.",
+    "79688f176607": "An yi alama Ba zai yiwu ba",
+    "78b3ae9561ee": "Babu abin da aka cire",
+    "63eb38b938b8": "Yi alama A layi",
+    "465fe84f18fc": "Yi alama Ba zai yiwu ba",
+    "3ee050a08bfa": "Komawa zuwa Build",
+    "3d024b567634": "Gajeren dalili da mutane za su gani",
+    "366cb56b38ce": "An yi alama An kammala",
+    "2fffca525795": "Yi alama An kammala",
+    "2ab63e6ced90": "Ba zai yiwu ba",
+    "0d24977e6943": "Gyara dalili",
+    "0a54f1d10336": "Me yasa wannan ba zai yiwu ba? (na zaɓi)",
     "1944d5ab19cd": "Fassara zuwa",
     "98cdcf4f2415": "Bincika harsuna",
     "48bec8529d3f": "An fassara daga {{language}}",
