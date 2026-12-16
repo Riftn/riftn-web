@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Sedang dimuatkan…", "sourceError": "Tidak dapat memuatkan sumber. Cuba lagi", "parentFolder": "Folder induk", "docsOnly": "Dokumentasi sahaja", "people": "Orang", "repositories": "Repositori", "copyLink": "Salin pautan Git Riftn", "linkCopied": "Pautan disalin", "share": "Kongsi", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Sunting video"},
   "collected": {
     "removeShown": "Keluarkan {{name}} daripada dompet anda",
     "oldestFirst": "Terlama dahulu",
@@ -1340,6 +1342,7 @@
     "chatTextSize": "Saiz teks sembang"
   },
   "common": {
+    "play": "Mainkan",
     "confirm": "Sahkan",
     "mute": "Bisu",
     "unmute": "Nyahsenyap",
@@ -2470,6 +2473,8 @@
     "followBack": "Ikuti Balik"
   },
   "features": {
+    "videoEditFailed": "Tidak dapat mengeksport video ini. Batal untuk mengekalkan yang asal.",
+    "topBuilders": {"showEveryone_other": "Tunjukkan semua {{count}} pembina", "showEveryone_one": "Tunjukkan {{count}} pembina", "replyBreakdown": "{{shipped}} dihantar ({{sp}}) · {{votes}} undian positif ({{vp}}) · {{comments}} komen + {{replies}} balasan ({{cp}})", "infoReply": "untuk respons pertama anda selepas setiap mesej Assistant pada Build anda sendiri (sehingga {{n}} bagi setiap Build)", "commentCap": "Komen memperoleh sehingga {{n}} mata setiap tempoh. Balasan pada Build dikira sebagai tambahan, sehingga {{r}} mata bagi setiap Build.", "you": "Anda", "votes": "Undian", "viewProfile": "Lihat profil", "title": "Pembina teratas", "showMore": "Tunjukkan {{n}} lagi", "showLess": "Tunjukkan sedikit", "shipped": "Dihantar", "pts": "{{n}} mata", "pt": "1 mata", "points": "Mata", "month": "Bulan ini", "join": "Siarkan gesaan yang dilancarkan untuk menyertai papan", "infoVote": "bagi setiap undian naik pada permintaan anda", "infoTitle": "Cara mata berfungsi", "infoShipped": "bagi setiap permintaan yang dilancarkan", "infoLabel": "Cara mata berfungsi", "infoComment": "bagi setiap komen pada permintaan orang lain", "gap": "{{n}} mata untuk memintas {{name}}", "comments": "Komen", "allTime": "Semua masa"},
     "prompts": "Promp",
     "queued": "Ditangguhkan",
     "promptPageTitle": "Bina",
@@ -9946,6 +9951,9 @@
     "priceChartCleared": "Graf harga dibersihkan. Harga rujukan tetap: $0.0001. Harga pelaksanaan bergantung pada pesanan yang tersedia."
   },
   "editor": {
+    "original": "Asal",
+    "end": "Tamat",
+    "start": "Mula",
     "stage": {
       "camera": "Kamera",
       "yaw": "Putaran",
@@ -13470,6 +13478,22 @@
     "reminderLater": "Bukan sekarang"
   },
   "copy": {
+    "9db7b5ba03bb": "Dipindahkan kembali ke Permintaan",
+    "bb2be752e079": "Tidak dapat menukar status",
+    "ae6a0ffbe609": "Ditanda Dalam Giliran",
+    "ad389aa4c08e": "Sebab:",
+    "89b4d1850766": "Permintaan yang tidak dapat kami bina sekarang dipaparkan di sini, bersama sebabnya.",
+    "79688f176607": "Ditanda Tidak boleh dilaksanakan",
+    "78b3ae9561ee": "Tiada yang ditolak",
+    "63eb38b938b8": "Tanda Dalam Giliran",
+    "465fe84f18fc": "Tanda Tidak boleh dilaksanakan",
+    "3ee050a08bfa": "Kembali ke Bina",
+    "3d024b567634": "Sebab ringkas yang akan dilihat orang",
+    "366cb56b38ce": "Ditanda Dihantar",
+    "2fffca525795": "Tanda Dihantar",
+    "2ab63e6ced90": "Tidak boleh dilaksanakan",
+    "0d24977e6943": "Sunting sebab",
+    "0a54f1d10336": "Kenapa ini tidak boleh dilaksanakan? (pilihan)",
     "55656b5e434f": "Tutup carian",
     "57e2faa5ec63": "Cari di Riftn",
     "96d7bff86b44": "Carian tidak dapat dimuatkan",

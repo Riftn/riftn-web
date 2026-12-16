@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Indlæser…", "sourceError": "Kilden kunne ikke indlæses. Prøv igen", "parentFolder": "Overordnet mappe", "docsOnly": "Kun dokumentation", "people": "Personer", "repositories": "Arkiver", "copyLink": "Kopiér Riftn Git-link", "linkCopied": "Link kopieret", "share": "Del", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Rediger video"},
   "collected": {
     "removeShown": "Fjern {{name}} fra din tegnebog",
     "oldestFirst": "Ældste først",
@@ -1484,6 +1486,7 @@
     "publicChatInBarDesc": "Ét tryk til Offentlig chat fra linjen nederst på skærmen"
   },
   "common": {
+    "play": "Afspil",
     "copy": "Kopiér",
     "confirm": "Bekræft",
     "mute": "Lydløs",
@@ -2359,6 +2362,8 @@
     "followBack": "Følg tilbage"
   },
   "features": {
+    "videoEditFailed": "Denne video kunne ikke eksporteres. Annuller for at beholde originalen.",
+    "topBuilders": {"showEveryone_other": "Vis alle {{count}} byggere", "showEveryone_one": "Vis {{count}} bygger", "replyBreakdown": "{{shipped}} lanceret ({{sp}}) · {{votes}} opstemmer ({{vp}}) · {{comments}} kommentarer + {{replies}} svar ({{cp}})", "infoReply": "for dit første svar efter hver assistentbesked på dit eget Build (op til {{n}} pr. Build)", "commentCap": "Kommentarer giver op til {{n}} point pr. periode. Svar i Build tæller oveni, op til {{r}} point pr. Build.", "you": "Du", "votes": "Stemmer", "viewProfile": "Vis profil", "title": "Topbyggere", "showMore": "Vis {{n}} mere", "showLess": "Vis mindre", "shipped": "Leveret", "pts": "{{n}} point", "pt": "1 point", "points": "Point", "month": "Denne måned", "join": "Slå en prompt op, der bliver gennemført, for at komme på tavlen", "infoVote": "pr. op-stemme på dine ønsker", "infoTitle": "Sådan fungerer point", "infoShipped": "pr. gennemført ønske", "infoLabel": "Sådan fungerer point", "infoComment": "pr. kommentar på en andens ønske", "gap": "{{n}} point for at overhale {{name}}", "comments": "Kommentarer", "allTime": "Hele tiden"},
     "prompts": "Prompt",
     "queued": "Afventer",
     "promptPageTitle": "Byg",
@@ -9887,6 +9892,9 @@
     "priceChartCleared": "Prisdiagrammet blev nulstillet. Fast referenceniveau: $0,0001. Udførelsespriser afhænger af tilgængelige bestillinger."
   },
   "editor": {
+    "original": "Original",
+    "end": "Slut",
+    "start": "Start",
     "stage": {
       "create": "Tilføj en 3D-scene",
       "title": "3D-scene",
@@ -13424,6 +13432,22 @@
     "reminderLater": "Ikke nu"
   },
   "copy": {
+    "9db7b5ba03bb": "Flyttet tilbage til Anmodninger",
+    "bb2be752e079": "Kunne ikke ændre status",
+    "ae6a0ffbe609": "Markeret som I kø",
+    "ad389aa4c08e": "Hvorfor:",
+    "89b4d1850766": "Ønsker, vi ikke kan bygge lige nu, vises her med begrundelsen.",
+    "79688f176607": "Markeret som Ikke muligt",
+    "78b3ae9561ee": "Intet udelukket",
+    "63eb38b938b8": "Markér som I kø",
+    "465fe84f18fc": "Markér som Ikke muligt",
+    "3ee050a08bfa": "Tilbage til opbygning",
+    "3d024b567634": "Kort begrundelse, som folk vil se",
+    "366cb56b38ce": "Markeret som Leveret",
+    "2fffca525795": "Markér som Leveret",
+    "2ab63e6ced90": "Ikke muligt",
+    "0d24977e6943": "Rediger begrundelse",
+    "0a54f1d10336": "Hvorfor er dette ikke muligt? (valgfrit)",
     "1944d5ab19cd": "Oversæt til",
     "98cdcf4f2415": "Søg sprog",
     "48bec8529d3f": "Oversat fra {{language}}",

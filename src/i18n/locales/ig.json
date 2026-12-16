@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Na-ebu…", "sourceError": "Enweghị ike ibu isi mmalite. Nwaa ọzọ", "parentFolder": "Nchekwa nne", "docsOnly": "Akwụkwọ naanị", "people": "Ndị mmadụ", "repositories": "Ebe nchekwa", "copyLink": "Detuo njikọ Riftn Git", "linkCopied": "E detuola njikọ", "share": "Kekọrịta", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Dezie vidiyo"},
   "collected": {
     "removeShown": "Wepụ {{name}} na obere akpa gị",
     "oldestFirst": "Nke kacha ochie n’elu",
@@ -1483,6 +1485,7 @@
     "publicChatInBarDesc": "Otu mpịakọta ruo Nkata Ọha site n'ogwe dị n'okpuru ihuenyo"
   },
   "common": {
+    "play": "Kpọọ",
     "copy": "Detuo",
     "confirm": "Gosi",
     "mute": "N 'ọnụ",
@@ -2358,6 +2361,8 @@
     "followBack": "Soro azụ"
   },
   "features": {
+    "videoEditFailed": "Enweghị ike ibupụ vidio a. Kaańchụọ ka i wee nwee nke mbụ ahụ.",
+    "topBuilders": {"showEveryone_other": "Gosi ndị na-ewu {{count}} niile", "showEveryone_one": "Gosi onye na-ewu {{count}}", "replyBreakdown": "{{shipped}} ebugoro ({{sp}}) · {{votes}} vootu elu ({{vp}}) · {{comments}} okwu + {{replies}} nzaghachi ({{cp}})", "infoReply": "maka nzaghachi mbụ gị mgbe ozi Onye enyemaka ọ bụla gachara na Build nke gị (ruo {{n}} kwa Build)", "commentCap": "Okwu na-enweta ruo {{n}} isi kwa oge. Nzaghachi Build na-agụkọ ọnụ, ruo {{r}} isi kwa Build.", "you": "Gị", "votes": "Ntuli aka", "viewProfile": "Lelee profaịlụ", "title": "Ndị na-ewu kacha elu", "showMore": "Gosi {{n}} ọzọ", "showLess": "Gosi obere", "shipped": "Ezipụla", "pts": "Akara {{n}}", "pt": "Akara 1", "points": "Akara", "month": "Ọnwa a", "join": "Biputa prompt nke e wepụtara ka ị banye na bọọdụ", "infoVote": "maka votu ọ bụla n'arịrịọ gị", "infoTitle": "Otú akara si arụ ọrụ", "infoShipped": "maka arịrịọ ọ bụla ewepụtara", "infoLabel": "Otú akara si arụ ọrụ", "infoComment": "maka nkwupụta ọ bụla n'arịrịọ onye ọzọ", "gap": "Akara {{n}} iji gafee {{name}}", "comments": "Okwu", "allTime": "Oge niile"},
     "prompts": "Ihe mkpali",
     "queued": "N'ahịrị",
     "promptPageTitle": "Mepụta",
@@ -9882,6 +9887,9 @@
     "priceChartCleared": "E kpochapụla chaatị ọnụahịa. Ọnụahịa ntụaka edobere: $0.0001. Ọnụahịa mmezu dabere na iwu ndị dị."
   },
   "editor": {
+    "original": "Nke mbụ",
+    "end": "Ọgwụgwụ",
+    "start": "Mmalite",
     "stage": {
       "create": "Tinye ogbo 3D",
       "title": "Ogbo ihe nkiri 3D",
@@ -13419,6 +13427,22 @@
     "reminderLater": "Ọ bụghị ugbu a"
   },
   "copy": {
+    "9db7b5ba03bb": "Ebugharala azụ na Arịrịọ",
+    "bb2be752e079": "Enweghị ike ịgbanwe ọnọdụ",
+    "ae6a0ffbe609": "Akara ya N'ahịrị",
+    "ad389aa4c08e": "Ihe kpatara:",
+    "89b4d1850766": "Arịrịọ anyị na-enweghị ike iwu ugbu a na-apụta ebe a, ya na ihe kpatara ya.",
+    "79688f176607": "Akara ya Enweghị ike ime ya",
+    "78b3ae9561ee": "Ọ dịghị ihe ajụrụ",
+    "63eb38b938b8": "Kaa ya N'ahịrị",
+    "465fe84f18fc": "Kaa ya Enweghị ike ime ya",
+    "3ee050a08bfa": "Weghachite na Mepụta",
+    "3d024b567634": "Ihe kpatara dị mkpụmkpụ ndị mmadụ ga-ahụ",
+    "366cb56b38ce": "Akara ya Ewepụtara",
+    "2fffca525795": "Kaa ya Ewepụtara",
+    "2ab63e6ced90": "Enweghị ike ime ya",
+    "0d24977e6943": "Dezie ihe kpatara",
+    "0a54f1d10336": "Gịnị mere na enweghị ike ime nke a? (nhọrọ)",
     "1944d5ab19cd": "Tụgharịa gaa n’asụsụ",
     "98cdcf4f2415": "Chọọ asụsụ ndị ọzọ",
     "48bec8529d3f": "Asụgharịrị site na {{language}}",

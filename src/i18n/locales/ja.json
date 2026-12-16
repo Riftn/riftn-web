@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "読み込み中…", "sourceError": "ソースを読み込めませんでした。再試行", "parentFolder": "親フォルダー", "docsOnly": "ドキュメントのみ", "people": "メンバー", "repositories": "リポジトリ", "copyLink": "Riftn Gitのリンクをコピー", "linkCopied": "リンクをコピーしました", "share": "共有", "backToBuild": "← Build"},
+  "upload": {"editVideo": "動画を編集"},
   "collected": {
     "removeShown": "ウォレットから {{name}} を削除",
     "oldestFirst": "古い順",
@@ -1506,6 +1508,7 @@
     "publicChatInBarDesc": "画面下のバーからワンタップで公開チャットへ"
   },
   "common": {
+    "play": "再生",
     "copy": "コピー",
     "confirm": "確認",
     "mute": "ミュート",
@@ -2381,6 +2384,8 @@
     "followBack": "フォローする"
   },
   "features": {
+    "videoEditFailed": "この動画を書き出せませんでした。オリジナルを残すにはキャンセルしてください。",
+    "topBuilders": {"showEveryone_other": "{{count}}人のビルダーをすべて表示", "showEveryone_one": "{{count}}人のビルダーを表示", "replyBreakdown": "{{shipped}}件リリース ({{sp}}) · {{votes}}件の高評価 ({{vp}}) · {{comments}}件のコメント + {{replies}}件の返信 ({{cp}})", "infoReply": "自分のBuildでアシスタントのメッセージの後に最初に返信するごと（Buildごとに最大{{n}}）", "commentCap": "コメントで獲得できるのは期間ごとに最大{{n}}ポイントです。Buildへの返信はそれとは別に、Buildごとに最大{{r}}ポイントまで加算されます。", "you": "あなた", "votes": "投票", "viewProfile": "プロフィールを表示", "title": "トップビルダー", "showMore": "あと{{n}}件表示", "showLess": "表示を少なく", "shipped": "リリース済み", "pts": "{{n}}ポイント", "pt": "1ポイント", "points": "ポイント", "month": "今月", "join": "出荷されるプロンプトを投稿してボードに参加しよう", "infoVote": "リクエストへのアップボート1件につき", "infoTitle": "ポイントの仕組み", "infoShipped": "出荷されたリクエスト1件につき", "infoLabel": "ポイントの仕組み", "infoComment": "他人のリクエストへのコメント1件につき", "gap": "{{name}}を追い抜くまであと{{n}}ポイント", "comments": "コメント", "allTime": "すべての時間"},
     "prompts": "プロンプト",
     "queued": "キュー",
     "promptPageTitle": "ビルド",
@@ -9907,6 +9912,9 @@
     "priceChartCleared": "価格表をクリアしました。固定価格: $0.0001。実行価格は入札がある場合に依存します。"
   },
   "editor": {
+    "original": "オリジナル",
+    "end": "終了",
+    "start": "開始",
     "stage": {
       "create": "3D ステージを追加",
       "title": "3D シーンステージ",
@@ -13444,6 +13452,22 @@
     "reminderLater": "今はしない"
   },
   "copy": {
+    "9db7b5ba03bb": "リクエストに戻しました",
+    "bb2be752e079": "ステータスを変更できませんでした",
+    "ae6a0ffbe609": "「キューに追加」とマークしました",
+    "ad389aa4c08e": "理由：",
+    "89b4d1850766": "現在構築できないリクエストが、その理由とともにここに表示されます。",
+    "79688f176607": "実行不可能とマーク済み",
+    "78b3ae9561ee": "除外されたものはありません",
+    "63eb38b938b8": "「キューに追加」とマーク",
+    "465fe84f18fc": "実行不可能としてマーク",
+    "3ee050a08bfa": "ビルドに戻る",
+    "3d024b567634": "ユーザーに表示される短い理由",
+    "366cb56b38ce": "「出荷済み」とマークしました",
+    "2fffca525795": "「出荷済み」とマーク",
+    "2ab63e6ced90": "実行不可能",
+    "0d24977e6943": "理由を編集",
+    "0a54f1d10336": "なぜ実行不可能ですか？（任意）",
     "3f9b2c71d0a4": "{{n}} 件の結果",
     "8c4e1a6b2f57": "「{{query}}」の検索結果",
     "1d7234ff1b79": "{{feed}} 内",

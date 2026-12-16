@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Po ngarkohet…", "sourceError": "Nuk mund të ngarkohej burimi. Provo sërish", "parentFolder": "Dosja mëmë", "docsOnly": "Vetëm dokumentacion", "people": "Njerëz", "repositories": "Depo", "copyLink": "Kopjo lidhjen e Riftn Build", "linkCopied": "Lidhja u kopjua", "share": "Shpërndaje", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Modifiko videon"},
   "collected": {
     "removeShown": "Hiq {{name}} nga portofoli yt",
     "oldestFirst": "Më të vjetrat në fillim",
@@ -1484,6 +1486,7 @@
     "publicChatInBarDesc": "Një prekje për në Chatin Publik nga shiriti në fund të ekranit"
   },
   "common": {
+    "play": "Luaj",
     "copy": "Kopjo",
     "confirm": "Konfirmo",
     "mute": "Pa zë",
@@ -2359,6 +2362,8 @@
     "followBack": "Kthehu në prapavijë"
   },
   "features": {
+    "videoEditFailed": "Nuk u eksportua dot kjo video. Anulo për ta mbajtur origjinalin.",
+    "topBuilders": {"showEveryone_other": "Shfaq të gjithë {{count}} ndërtuesit", "showEveryone_one": "Shfaq {{count}} ndërtuesin", "replyBreakdown": "{{shipped}} u publikuan ({{sp}}) · {{votes}} vota pro ({{vp}}) · {{comments}} komente + {{replies}} përgjigje ({{cp}})", "infoReply": "për përgjigjen tënde të parë pas çdo mesazhi të Asistentit në Build-in tënd (deri në {{n}} për çdo Build)", "commentCap": "Komentet fitojnë deri në {{n}} pikë për periudhë. Përgjigjet në Build numërohen veçmas, deri në {{r}} pikë për çdo Build.", "you": "Ju", "votes": "Votat", "viewProfile": "Shfaq profilin", "title": "Ndërtuesit kryesorë", "showMore": "Shfaq edhe {{n}}", "showLess": "Shfaq më pak", "shipped": "Realizuara", "pts": "{{n}} pikë", "pt": "1 pikë", "points": "Pikët", "month": "Këtë muaj", "join": "Posto një ide që realizohet për t'u futur në renditje", "infoVote": "për çdo votë pro te kërkesat e tua", "infoTitle": "Si funksionojnë pikët", "infoShipped": "për çdo kërkesë të realizuar", "infoLabel": "Si funksionojnë pikët", "infoComment": "për çdo koment te kërkesa e dikujt tjetër", "gap": "{{n}} pikë për të kaluar {{name}}", "comments": "Komente", "allTime": "Gjatë gjithë kohës"},
     "prompts": "Përshëritës",
     "queued": "Në listë",
     "promptPageTitle": "Ndërto",
@@ -9873,6 +9878,9 @@
     "priceChartCleared": "Grafiku i çmimeve u pastrua. Çmimi fiks i referencës: 0.0001 $. Çmimet e ekzekutimit varen nga porositë e disponueshme."
   },
   "editor": {
+    "original": "Origjinali",
+    "end": "Fundi",
+    "start": "Fillimi",
     "stage": {
       "create": "Shto një skenë 3D",
       "title": "Skena 3D",
@@ -13410,6 +13418,22 @@
     "reminderLater": "S'është koha"
   },
   "copy": {
+    "9db7b5ba03bb": "U kthye te Kërkesat",
+    "bb2be752e079": "Statusi nuk u ndryshua",
+    "ae6a0ffbe609": "U shënua Në radhë",
+    "ad389aa4c08e": "Pse:",
+    "89b4d1850766": "Kërkesat që nuk mund t'i ndërtojmë tani shfaqen këtu, me arsyen.",
+    "79688f176607": "U shënua E pamundur",
+    "78b3ae9561ee": "Asgjë e përjashtuar",
+    "63eb38b938b8": "Shëno Në radhë",
+    "465fe84f18fc": "Shëno E pamundur",
+    "3ee050a08bfa": "Kthehu te Ndërtimi",
+    "3d024b567634": "Arsye e shkurtër që do ta shohin njerëzit",
+    "366cb56b38ce": "U shënua E publikuar",
+    "2fffca525795": "Shëno E publikuar",
+    "2ab63e6ced90": "E pamundur",
+    "0d24977e6943": "Ndrysho arsyen",
+    "0a54f1d10336": "Pse nuk është e mundur? (opsionale)",
     "3f9b2c71d0a4": "{{n}} rezultate",
     "8c4e1a6b2f57": "për “{{query}}”",
     "1d7234ff1b79": "në {{feed}}",

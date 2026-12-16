@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Yüklənir…", "sourceError": "Mənbə yüklənə bilmir. Yenidən cəhd edin", "parentFolder": "Ana qovluq", "docsOnly": "Yalnız sənədləşmə", "people": "İnsanlar", "repositories": "Repozitoriyalar", "copyLink": "Riftn Git linkini kopyala", "linkCopied": "Link kopyalandı", "share": "Paylaş", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Videonu redaktə et"},
   "collected": {
     "removeShown": "{{name}}-ı pul kisəndən çıxar",
     "oldestFirst": "Ən köhnələr əvvəl",
@@ -1485,6 +1487,7 @@
     "publicChatInBarDesc": "Ekranın aşağısındakı paneldən bir toxunuşla İctimai söhbətə keçin"
   },
   "common": {
+    "play": "Oynat",
     "copy": "Kopyala",
     "confirm": "Təsdiq et",
     "mute": "Səssiz et",
@@ -2360,6 +2363,8 @@
     "followBack": "İzləyə qayıt"
   },
   "features": {
+    "videoEditFailed": "Bu videonu ixrac etmək mümkün olmadı. Orijinalı saxlamaq üçün ləğv edin.",
+    "topBuilders": {"showEveryone_other": "Bütün {{count}} qurucunu göstər", "showEveryone_one": "{{count}} qurucunu göstər", "replyBreakdown": "{{shipped}} göndərilib ({{sp}}) · {{votes}} bəyənmə ({{vp}}) · {{comments}} şərh + {{replies}} cavab ({{cp}})", "infoReply": "öz Build-inizdə hər Assistant mesajından sonra verdiyiniz ilk cavaba görə ({{n}}-ə qədər hər Build üçün)", "commentCap": "Şərhlər hər dövr ərzində {{n}}-ə qədər xal qazandırır. Build cavabları bunun üzərinə əlavə olunur, hər Build üçün {{r}}-ə qədər.", "you": "Siz", "votes": "Səsvermə", "viewProfile": "Profilini görüntülə", "title": "Top qurucular", "showMore": "Daha {{n}} göstər", "showLess": "Daha az göstər", "shipped": "Göndərildi", "pts": "{{n}} xal", "pt": "1 xal", "points": "Xallar", "month": "Bu ay", "join": "Lövhəyə qoşulmaq üçün göndərilən bir prompt paylaşın", "infoVote": "sorğularınıza hər səs üçün", "infoTitle": "Xallar necə işləyir", "infoShipped": "hər göndərilmiş sorğu üçün", "infoLabel": "Xallar necə işləyir", "infoComment": "başqasının sorğusuna hər şərh üçün", "gap": "{{name}} istifadəçisini keçmək üçün {{n}} xal", "comments": "Şərhlər", "allTime": "Hər zaman"},
     "prompts": "Sorğular",
     "queued": "Növbəli",
     "promptPageTitle": "Seçənəklər",
@@ -9884,6 +9889,9 @@
     "priceChartCleared": "Qiymət qrafiki təmizləndi. Sabit istinad qiyməti: $0.0001. İcra qiymətləri mövcud sifarişlərdən asılıdır."
   },
   "editor": {
+    "original": "Orijinal",
+    "end": "Son",
+    "start": "Başlanğıc",
     "stage": {
       "create": "3D səhnə əlavə et",
       "title": "3D səhnə",
@@ -13421,6 +13429,22 @@
     "reminderLater": "Artıq"
   },
   "copy": {
+    "9db7b5ba03bb": "Yenidən Sorğulara köçürüldü",
+    "bb2be752e079": "Status dəyişdirilə bilmədi",
+    "ae6a0ffbe609": "Növbədə kimi işarələndi",
+    "ad389aa4c08e": "Səbəb:",
+    "89b4d1850766": "Hazırda qura bilmədiyimiz sorğular səbəbi ilə birlikdə burada görünür.",
+    "79688f176607": "Mümkün deyil kimi işarələndi",
+    "78b3ae9561ee": "Heç nə istisna edilməyib",
+    "63eb38b938b8": "Növbədə kimi işarələ",
+    "465fe84f18fc": "Mümkün deyil kimi işarələ",
+    "3ee050a08bfa": "Yaratmaya qayıt",
+    "3d024b567634": "İnsanların görəcəyi qısa səbəb",
+    "366cb56b38ce": "Göndərildi kimi işarələndi",
+    "2fffca525795": "Göndərildi kimi işarələ",
+    "2ab63e6ced90": "Mümkün deyil",
+    "0d24977e6943": "Səbəbi redaktə et",
+    "0a54f1d10336": "Bu niyə mümkün deyil? (istəyə bağlı)",
     "98cdcf4f2415": "Dilləri axtarır",
     "48bec8529d3f": "{{language}}-dan tərcümə edilib",
     "d80d30a1c7fd": "Artıq {{language}}-da",

@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Ýüklenýär…", "sourceError": "Çeşmäni ýükläp bolmady. Gaýtadan synanyşyň", "parentFolder": "Ýokarky bukja", "docsOnly": "Diňe resminamalar", "people": "Adamlar", "repositories": "Repository-ler", "copyLink": "Riftn Git baglanyşygyny göçür", "linkCopied": "Baglanyşyk göçürildi", "share": "Paýlaş", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Wideony üýtget"},
   "collected": {
     "removeShown": "{{name}}-y gapjygyňyzdan aýryň",
     "oldestFirst": "Ilki iň köneleri",
@@ -1482,6 +1484,7 @@
     "publicChatInBarDesc": "Ekranyň aşagyndaky zolakdan Umumy çata bir basyşda giriň"
   },
   "common": {
+    "play": "Oýnat",
     "copy": "Göçür",
     "confirm": "Tassykla",
     "mute": "Sessizlik",
@@ -2357,6 +2360,8 @@
     "followBack": "Arkadan takip et"
   },
   "features": {
+    "videoEditFailed": "Bu wideony eksport edip bolmady. Asyl nusgasyny saklamak üçin «Ýatyr» düwmesine basyň.",
+    "topBuilders": {"showEveryone_other": "{{count}} döredijiniň hemmesini görkez", "showEveryone_one": "{{count}} döredijini görkez", "replyBreakdown": "{{shipped}} iberildi ({{sp}}) · {{votes}} ses beriş ({{vp}}) · {{comments}} teswir + {{replies}} jogap ({{cp}})", "infoReply": "öz Build-iňizde her Assistant habaryndan soňky ilkinji jogabyňyz üçin ({{n}}-a çenli, her Build üçin)", "commentCap": "Teswirlerden her döwürde {{n}}-a çenli bal gazanyp bolýar. Build-däki jogaplar goşmaça hasaplanýar, her Build üçin {{r}}-e çenli.", "you": "Siz", "votes": "Saýlamalar", "viewProfile": "Profil görüntüsi", "title": "Iň gowy gurujylar", "showMore": "Ýene {{n}} görkez", "showLess": "Az görkez", "shipped": "Iberilen", "pts": "{{n}} bal", "pt": "1 bal", "points": "Ballar", "month": "Bu aý", "join": "Tablisa goşulmak üçin ýerine ýetiriljek prompt goýuň", "infoVote": "haýyşlaryňyzdaky her goldaw sesi üçin", "infoTitle": "Ballar nähili işleýär", "infoShipped": "ýerine ýetirilen her haýyş üçin", "infoLabel": "Ballar nähili işleýär", "infoComment": "başga biriniň haýyşyndaky her teswir üçin", "gap": "{{name}}-dan geçmek üçin {{n}} bal", "comments": "Teswirler", "allTime": "Ähli wagt"},
     "prompts": "Sözler",
     "queued": "Sırada",
     "promptPageTitle": "Gurnamak",
@@ -9871,6 +9876,9 @@
     "priceChartCleared": "Baha tertibi arassalandy. Kesgitlenen salgylanma bahasy: $0.0001. Ýerine ýetiriş bahalary elýeterli sargytlara baglydyr."
   },
   "editor": {
+    "original": "Asyl nusga",
+    "end": "Tamamla",
+    "start": "Başla",
     "stage": {
       "create": "3D sahna goş",
       "title": "3D sahna meýdançasy",
@@ -13408,6 +13416,22 @@
     "reminderLater": "Häzir däl"
   },
   "copy": {
+    "9db7b5ba03bb": "Ýene-de Requests bölümine geçirildi",
+    "bb2be752e079": "Ýagdaýy üýtgedip bolmady",
+    "ae6a0ffbe609": "Nobatda diýip bellendi",
+    "ad389aa4c08e": "Sebäbi:",
+    "89b4d1850766": "Häzir gurup bilmeýän haýyşlarymyz sebäbi bilen şu ýerde görünýär.",
+    "79688f176607": "Mümkin däl diýip bellendi",
+    "78b3ae9561ee": "Hiç zat ret edilmedi",
+    "63eb38b938b8": "Nobatda diýip belle",
+    "465fe84f18fc": "Mümkin däl diýip belle",
+    "3ee050a08bfa": "Gurnamaga gaýdyp geliň",
+    "3d024b567634": "Adamlaryň görjek gysga sebäbi",
+    "366cb56b38ce": "Ýerine ýetirildi diýip bellendi",
+    "2fffca525795": "Ýerine ýetirildi diýip belle",
+    "2ab63e6ced90": "Mümkin däl",
+    "0d24977e6943": "Sebäbini üýtget",
+    "0a54f1d10336": "Näme üçin bu mümkin däl? (hökman däl)",
     "3f9b2c71d0a4": "{{n}} netije",
     "8c4e1a6b2f57": "“{{query}}” üçin",
     "1d7234ff1b79": "{{feed}} içinde",

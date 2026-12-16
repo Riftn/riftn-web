@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "載入緊…", "sourceError": "載入唔到原始碼。再試一次", "parentFolder": "上層資料夾", "docsOnly": "淨係文件", "people": "人", "repositories": "程式庫", "copyLink": "複製 Riftn Git 連結", "linkCopied": "已複製連結", "share": "分享", "backToBuild": "← Build"},
+  "upload": {"editVideo": "編輯影片"},
   "collected": {
     "removeShown": "從你嘅錢包移除 {{name}}",
     "oldestFirst": "由舊至新",
@@ -1505,6 +1507,7 @@
     "publicChatInBarDesc": "喺螢幕底部欄一㩒就入公共傾偈"
   },
   "common": {
+    "play": "播放",
     "copy": "複製",
     "confirm": "確定",
     "mute": "口",
@@ -2380,6 +2383,8 @@
     "followBack": "追隨返"
   },
   "features": {
+    "videoEditFailed": "匯出唔到呢條片。撳取消保留原本嗰條。",
+    "topBuilders": {"showEveryone_other": "顯示全部 {{count}} 位建造者", "showEveryone_one": "顯示 {{count}} 位建造者", "replyBreakdown": "{{shipped}} 個已推出 ({{sp}}) · {{votes}} 個讚好 ({{vp}}) · {{comments}} 個留言 + {{replies}} 個回覆 ({{cp}})", "infoReply": "喺你自己個 Build 度，每次助手發訊息之後你第一個回覆（每個 Build 最多 {{n}}）", "commentCap": "留言每個週期最多可以攞 {{n}} 分。Build 嘅回覆另外計，每個 Build 最多 {{r}} 分。", "you": "你", "votes": "票數", "viewProfile": "查看個人檔案", "title": "頂尖建構者", "showMore": "多顯示 {{n}} 個", "showLess": "顯示少啲", "shipped": "已推出", "pts": "{{n}} 分", "pt": "1 分", "points": "分數", "month": "今個月", "join": "發佈一個會推出嘅提示嚟上榜", "infoVote": "你嘅請求每個讚好", "infoTitle": "分數點計", "infoShipped": "每個已推出嘅請求", "infoLabel": "分數點計", "infoComment": "每個喺其他人請求嘅留言", "gap": "再 {{n}} 分就超越 {{name}}", "comments": "留言", "allTime": "全部時間"},
     "prompts": "提示",
     "queued": "排隊",
     "promptPageTitle": "建立",
@@ -9893,6 +9898,9 @@
     "priceChartCleared": "價格表清空。參考價格：$0.0001。執行價格取決於有關的訂單。"
   },
   "editor": {
+    "original": "原本",
+    "end": "結束",
+    "start": "開始",
     "stage": {
       "create": "加 3D 舞台",
       "title": "3D 場景舞台",
@@ -13430,6 +13438,22 @@
     "reminderLater": "而家唔得"
   },
   "copy": {
+    "9db7b5ba03bb": "已經搬返去請求",
+    "bb2be752e079": "更改唔到狀態",
+    "ae6a0ffbe609": "已標記為排隊中",
+    "ad389aa4c08e": "原因：",
+    "89b4d1850766": "我哋暫時做唔到嘅請求會連原因喺呢度顯示。",
+    "79688f176607": "已標記為不可行",
+    "78b3ae9561ee": "冇排除任何嘢",
+    "63eb38b938b8": "標記為排隊中",
+    "465fe84f18fc": "標記為不可行",
+    "3ee050a08bfa": "返去建立",
+    "3d024b567634": "大家會見到嘅簡短原因",
+    "366cb56b38ce": "已標記為已推出",
+    "2fffca525795": "標記為已推出",
+    "2ab63e6ced90": "不可行",
+    "0d24977e6943": "編輯原因",
+    "0a54f1d10336": "點解唔可行？（可選）",
     "3f9b2c71d0a4": "{{n}} 個結果",
     "8c4e1a6b2f57": "搜尋「{{query}}」",
     "1d7234ff1b79": "喺 {{feed}}",

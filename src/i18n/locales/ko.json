@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "불러오는 중…", "sourceError": "소스를 불러올 수 없습니다. 다시 시도", "parentFolder": "상위 폴더", "docsOnly": "문서만", "people": "사람", "repositories": "저장소", "copyLink": "Riftn Git 링크 복사", "linkCopied": "링크를 복사했습니다", "share": "공유", "backToBuild": "← Build"},
+  "upload": {"editVideo": "동영상 수정"},
   "collected": {
     "removeShown": "지갑에서 {{name}} 빼기",
     "oldestFirst": "오래된 순",
@@ -1506,6 +1508,7 @@
     "publicChatInBarDesc": "화면 하단 바에서 한 번만 눌러 공개 채팅으로 이동"
   },
   "common": {
+    "play": "재생",
     "copy": "복사",
     "confirm": "확인",
     "mute": "음소거",
@@ -2381,6 +2384,8 @@
     "followBack": "팔로우백"
   },
   "features": {
+    "videoEditFailed": "이 동영상을 내보낼 수 없습니다. 원본을 유지하려면 취소하세요.",
+    "topBuilders": {"showEveryone_other": "빌더 {{count}}명 모두 보기", "showEveryone_one": "빌더 {{count}}명 보기", "replyBreakdown": "출시 {{shipped}}개 ({{sp}}) · 추천 {{votes}}개 ({{vp}}) · 댓글 {{comments}}개 + 답글 {{replies}}개 ({{cp}})", "infoReply": "내 Build에서 어시스턴트 메시지 이후 첫 답글마다 (Build당 최대 {{n}})", "commentCap": "댓글은 기간당 최대 {{n}}포인트를 얻습니다. Build 답글은 별도로 Build당 최대 {{r}}포인트까지 추가됩니다.", "you": "귀하", "votes": "투표", "viewProfile": "프로필 보기", "title": "상위 빌더", "showMore": "{{n}}개 더 보기", "showLess": "간단히 표시", "shipped": "출시됨", "pts": "{{n}}점", "pt": "1점", "points": "포인트", "month": "이번 달", "join": "배포되는 프롬프트를 게시하여 순위표에 참여하세요", "infoVote": "내 요청에 받은 추천당", "infoTitle": "포인트 산정 방식", "infoShipped": "배포된 요청당", "infoLabel": "포인트 산정 방식", "infoComment": "다른 사람의 요청에 단 댓글당", "gap": "{{name}}님을 앞지르려면 {{n}}점 필요", "comments": "댓글", "allTime": "모든 시간"},
     "prompts": "프롬프트",
     "queued": "큐",
     "promptPageTitle": "빌드",
@@ -9899,6 +9904,9 @@
     "priceChartCleared": "가격 차트가 초기화되었습니다. 고정 참조 가격: $0.0001. 사용 가능한 주문에 따라 실행 가격이 결정됩니다."
   },
   "editor": {
+    "original": "원본",
+    "end": "끝",
+    "start": "시작",
     "stage": {
       "create": "3D 스테이지 추가",
       "title": "3D 장면 스테이지",
@@ -13436,6 +13444,22 @@
     "reminderLater": "나중에"
   },
   "copy": {
+    "9db7b5ba03bb": "요청으로 다시 옮겼습니다",
+    "bb2be752e079": "상태를 변경할 수 없습니다",
+    "ae6a0ffbe609": "대기열로 표시됨",
+    "ad389aa4c08e": "사유:",
+    "89b4d1850766": "지금 만들 수 없는 요청이 사유와 함께 여기에 표시됩니다.",
+    "79688f176607": "구현 불가로 표시됨",
+    "78b3ae9561ee": "제외된 항목 없음",
+    "63eb38b938b8": "대기열로 표시",
+    "465fe84f18fc": "구현 불가로 표시",
+    "3ee050a08bfa": "빌드로 돌아가기",
+    "3d024b567634": "사람들에게 표시될 짧은 사유",
+    "366cb56b38ce": "배포됨으로 표시됨",
+    "2fffca525795": "배포됨으로 표시",
+    "2ab63e6ced90": "구현 불가",
+    "0d24977e6943": "사유 수정",
+    "0a54f1d10336": "구현할 수 없는 이유는 무엇인가요? (선택 사항)",
     "3f9b2c71d0a4": "결과 {{n}}개",
     "8c4e1a6b2f57": "“{{query}}” 검색 결과",
     "1d7234ff1b79": "{{feed}}에서",

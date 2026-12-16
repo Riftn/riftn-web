@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Churachkan…", "sourceError": "Fuente nisqata kichayta manam atikunchu. Musuqmanta ruway", "parentFolder": "Tayta willañiqi", "docsOnly": "Qillqaykunalla", "people": "Runakuna", "repositories": "Repositorio-kuna", "copyLink": "Riftn Git tupanata kopiy", "linkCopied": "Tupanakuyqa kopiasqañam", "share": "Rakiy", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Videota tikray"},
   "collected": {
     "removeShown": "{{name}}-ta billeteraykimanta hurquy",
     "oldestFirst": "Ñawpaq kaqkunata ñawpaqpi",
@@ -1485,6 +1487,7 @@
     "publicChatInBarDesc": "Pantallaq uray barranmanta huk llapchaywan Llapanpaq Rimanakuyman"
   },
   "common": {
+    "play": "Pucllay",
     "copy": "Kikinchay",
     "confirm": "Yuyachiy",
     "mute": "Simi",
@@ -2361,6 +2364,8 @@
     "followBack": "Qatiy Kutiy"
   },
   "features": {
+    "videoEditFailed": "Kay video nisqa apachiyta atikunchu. Ñawpaq kaqta waqaychanaykipaq Sayachiy.",
+    "topBuilders": {"showEveryone_other": "Tukuy {{count}} ruwaqkunata rikuchiy", "showEveryone_one": "{{count}} ruwaqta rikuchiy", "replyBreakdown": "{{shipped}} apachisqa ({{sp}}) · {{votes}} upvote ({{vp}}) · {{comments}} rimaykuna + {{replies}} kutichiykuna ({{cp}})", "infoReply": "sapa Assistant willañiqimanta qhipaman ñawpaq kutichiykipaq, kikiykipaq Buildniykipi (sapa Buildpi {{n}} kama)", "commentCap": "Rimaykuna sapa pachapim {{n}} puntukama qun. Build kutichiykunaqa yapakun, sapa Buildpi {{r}} puntukama.", "you": "Qan", "votes": "Votos nisqa", "viewProfile": "Perfil qhaparichiy", "title": "Aswan allin ruraqkuna", "showMore": "{{n}} aswanta rikuchiy", "showLess": "Asllata qaway", "shipped": "Apachisqa", "pts": "{{n}} pts", "pt": "1 pt", "points": "Puntokuna", "month": "Kay killa", "join": "Ruwakuq prompt churay tablaman yaykunaykipaq", "infoVote": "sapa upvote mañakuyniykikunapi", "infoTitle": "Imaynatam puntokuna llamk'an", "infoShipped": "sapa ruwasqa mañakuymanta", "infoLabel": "Imaynatam puntokuna llamk'an", "infoComment": "sapa willay qillqay huk runap mañakuyninpi", "gap": "{{n}} pts {{name}} nisqata atipanaykipaq", "comments": "Rimaykuna", "allTime": "Llapallan pacha"},
     "prompts": "Imaymana mañakuykuna",
     "queued": "Churanapi kachkan",
     "promptPageTitle": "Ruway",
@@ -9905,6 +9910,9 @@
     "priceChartCleared": "Presyu tabla pichqasqa. Presyu fijadu: $0.0001. Ejecucion presyukuna dependen ordenes disponibles."
   },
   "editor": {
+    "original": "Ñawpaq kaq",
+    "end": "Tukuchiy",
+    "start": "Qallariy",
     "stage": {
       "create": "3D escenariota yapay",
       "title": "3D escena escenario",
@@ -13442,6 +13450,22 @@
     "reminderLater": "Kunan manam"
   },
   "copy": {
+    "9db7b5ba03bb": "Mañosqamanta mañakuykunaman kutirqan",
+    "bb2be752e079": "Mana estadota tikrayta atirqanchu",
+    "ae6a0ffbe609": "Suyachkan hina churasqa",
+    "ad389aa4c08e": "Imarayku:",
+    "89b4d1850766": "Kunan mana ruwayta atisqanchik mañakuykuna kaypi rikhurin, imaraykunwan.",
+    "79688f176607": "Mana atikuq nisqa hina churasqa",
+    "78b3ae9561ee": "Manam imapas qarqosqachu",
+    "63eb38b938b8": "Suyachkan hina churay",
+    "465fe84f18fc": "Mana atikuq hina churay",
+    "3ee050a08bfa": "Ruwanaman kutiy",
+    "3d024b567634": "Runakuna rikunanku pisi imarayku",
+    "366cb56b38ce": "Ruwasqa hina churasqa",
+    "2fffca525795": "Ruwasqa hina churay",
+    "2ab63e6ced90": "Mana atikuqchu",
+    "0d24977e6943": "Imaraykuta tikray",
+    "0a54f1d10336": "¿Imaraykutaq kayqa mana atikunchu? (munaspaqa)",
     "3f9b2c71d0a4": "{{n}} tarisqakuna",
     "8c4e1a6b2f57": "“{{query}}”-paq",
     "1d7234ff1b79": "{{feed}}-pi",

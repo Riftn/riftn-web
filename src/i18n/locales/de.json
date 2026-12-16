@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Wird geladen …", "sourceError": "Quelle konnte nicht geladen werden. Erneut versuchen", "parentFolder": "Übergeordneter Ordner", "docsOnly": "Nur Dokumentation", "people": "Personen", "repositories": "Repositories", "copyLink": "Riftn-Git-Link kopieren", "linkCopied": "Link kopiert", "share": "Teilen", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Video bearbeiten"},
   "collected": {
     "removeShown": "{{name}} aus deiner Wallet entfernen",
     "oldestFirst": "Älteste zuerst",
@@ -1522,6 +1524,7 @@
     "publicChatInBarDesc": "Mit einem Tipp in der Leiste unten zum öffentlichen Chat"
   },
   "common": {
+    "play": "Abspielen",
     "copy": "Kopieren",
     "confirm": "Bestätigen",
     "mute": "Stummschalten",
@@ -2400,6 +2403,8 @@
     "followBack": "Zurück folgen"
   },
   "features": {
+    "videoEditFailed": "Dieses Video konnte nicht exportiert werden. Abbrechen, um das Original beizubehalten.",
+    "topBuilders": {"showEveryone_other": "Alle {{count}} Ersteller anzeigen", "showEveryone_one": "Ersteller {{count}} anzeigen", "replyBreakdown": "{{shipped}} geliefert ({{sp}}) · {{votes}} Upvotes ({{vp}}) · {{comments}} Kommentare + {{replies}} Antworten ({{cp}})", "infoReply": "für deine erste Antwort nach jeder Nachricht des Assistenten in deinem eigenen Build (bis zu {{n}} pro Build)", "commentCap": "Kommentare bringen bis zu {{n}} Punkte pro Zeitraum. Build-Antworten werden zusätzlich angerechnet, bis zu {{r}} Punkte pro Build.", "you": "Du", "votes": "Stimmen", "viewProfile": "Profil ansehen", "title": "Top-Builder", "showMore": "{{n}} weitere anzeigen", "showLess": "Weniger anzeigen", "shipped": "Ausgeliefert", "pts": "{{n}} Pkt.", "pt": "1 Pkt.", "points": "Punkte", "month": "Dieser Monat", "join": "Poste einen Prompt, der umgesetzt wird, um auf die Rangliste zu kommen", "infoVote": "pro Upvote auf deine Anfragen", "infoTitle": "So funktionieren Punkte", "infoShipped": "pro umgesetzter Anfrage", "infoLabel": "So funktionieren Punkte", "infoComment": "pro Kommentar zur Anfrage eines anderen", "gap": "{{n}} Pkt. bis zum Überholen von {{name}}", "comments": "Kommentare", "allTime": "Gesamte Zeit"},
     "prompts": "Eingabeaufforderungen",
     "queued": "Angegebene Anfragen",
     "promptPageTitle": "Bauen",
@@ -9938,6 +9943,9 @@
     "priceChartCleared": "Preisdiagramm gelöscht. Fixer Referenzpreis: $0,0001. Ausführungspreise hängen von den verfügbaren Bestellungen ab."
   },
   "editor": {
+    "original": "Original",
+    "end": "Ende",
+    "start": "Start",
     "stage": {
       "create": "3D-Bühne hinzufügen",
       "title": "3D-Szenenbühne",
@@ -13475,6 +13483,22 @@
     "reminderLater": "Nicht jetzt"
   },
   "copy": {
+    "9db7b5ba03bb": "Zurück zu Anfragen gewechselt",
+    "bb2be752e079": "Status konnte nicht geändert werden",
+    "ae6a0ffbe609": "Als eingeplant markiert",
+    "ad389aa4c08e": "Grund:",
+    "89b4d1850766": "Anfragen, die wir derzeit nicht umsetzen können, erscheinen hier mit Begründung.",
+    "79688f176607": "Als nicht umsetzbar markiert",
+    "78b3ae9561ee": "Nichts ausgeschlossen",
+    "63eb38b938b8": "Als eingeplant markieren",
+    "465fe84f18fc": "Als nicht umsetzbar markieren",
+    "3ee050a08bfa": "Zurück zu Bauen",
+    "3d024b567634": "Kurzer Grund, den alle sehen",
+    "366cb56b38ce": "Als umgesetzt markiert",
+    "2fffca525795": "Als umgesetzt markieren",
+    "2ab63e6ced90": "Nicht umsetzbar",
+    "0d24977e6943": "Grund bearbeiten",
+    "0a54f1d10336": "Warum ist das nicht umsetzbar? (optional)",
     "1944d5ab19cd": "Übersetze nach",
     "98cdcf4f2415": "Sprachen suchen",
     "48bec8529d3f": "Übersetzt von {{language}}",

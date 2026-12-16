@@ -81,12 +81,14 @@ export interface BuilderCommentRow {
 export interface BuilderProfile {
   address: string;
   username?: string | null;
+  displayName?: string | null;
   avatarImageUrl?: string | null;
 }
 
 export interface TopBuilder {
   wallet: string;
   username: string | null;
+  displayName: string | null;
   avatar: string | null;
   shipped: number;
   votes: number;
@@ -142,6 +144,7 @@ export function rankBuilders(
       b = {
         wallet,
         username: profile?.username || null,
+        displayName: profile?.displayName || null,
         avatar: profile?.avatarImageUrl || null,
         shipped: 0, votes: 0, comments: 0, replies: 0,
         shippedPoints: 0, votePoints: 0, commentPoints: 0, points: 0,

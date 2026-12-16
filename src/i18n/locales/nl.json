@@ -1,4 +1,5 @@
 {
+  "upload": {"editVideo": "Video bewerken"},
   "moderationPage": {
     "title": "Gedecentraliseerde moderatie",
     "menuLabel": "Moderatie",
@@ -2494,6 +2495,7 @@
     "blurMomentsDesc": "Momenten van anderen blijven vaag op Home tot je ze opent."
   },
   "common": {
+    "play": "Afspelen",
     "changesConfirmed": "Wijzigingen bevestigd",
     "showMore": "Meer tonen",
     "send": "Versturen",
@@ -3729,6 +3731,8 @@
     "followBack": "Volg terug"
   },
   "features": {
+    "videoEditFailed": "Video exporteren mislukt. Annuleer om het origineel te behouden.",
+    "topBuilders": {"showEveryone_other": "Alle {{count}} bouwers weergeven", "showEveryone_one": "{{count}} bouwer weergeven", "you": "Jij", "votes": "Stemmen", "viewProfile": "Profiel bekijken", "title": "Top bouwers", "showMore": "Toon nog {{n}}", "showLess": "Minder tonen", "shipped": "Uitgebracht", "replyBreakdown": "{{shipped}} geleverd ({{sp}}) · {{votes}} stemmen ({{vp}}) · {{comments}} reacties + {{replies}} antwoorden ({{cp}})", "pts": "{{n}} pt", "pt": "1 pt", "points": "Punten", "month": "Deze maand", "join": "Plaats een idee dat wordt uitgebracht om op het bord te komen", "infoVote": "per upvote op je verzoeken", "infoTitle": "Zo werken punten", "infoShipped": "per uitgebracht verzoek", "infoReply": "voor je eerste antwoord na elk assistentbericht op je eigen voorstel (maximaal {{n}} per voorstel)", "infoLabel": "Zo werken punten", "infoComment": "per reactie op het verzoek van iemand anders", "gap": "{{n}} pt om {{name}} in te halen", "comments": "Reacties", "commentCap": "Reacties leveren maximaal {{n}} punten per periode op. Antwoorden op je eigen voorstel tellen daarbovenop, maximaal {{r}} punten per voorstel.", "allTime": "Altijd"},
     "private": {"posted": "Privé geplaatst. Alleen jij en het team kunnen het zien.", "madePrivate": "Privé. Alleen jij en het team kunnen het zien.", "madePublic": "Openbaar op Build", "changeFailed": "Kon niet wijzigen wie het ziet", "bannerMine": "Privé. Alleen jij en het team kunnen dit zien.", "bannerTeam": "Privé. Alleen de plaatser en het team kunnen dit zien.", "makePublic": "Openbaar maken", "switch": "Privé", "switchLabel": "Privé: alleen jij en het team zien het", "hint": "Alleen jij en het team zien het. Maak het openbaar op Build wanneer je wilt.", "sectionTitle": "Privé"},
     "myRequests": "Mijn prompts",
     "cropDraw": "Bijsnijden en tekenen",
@@ -12150,6 +12154,9 @@
     "priceChartCleared": "Prijsgrafiek is geleegd. Referentieprijs is vastgesteld op $0.0001. Uitvoeringsprijzen zijn afhankelijk van beschikbare orders."
   },
   "editor": {
+    "original": "Origineel",
+    "end": "Einde",
+    "start": "Start",
     "stage": {
       "create": "3D-scène toevoegen",
       "title": "3D-scène",
@@ -14634,6 +14641,16 @@
     "step3Body": "Iedereen kan de link openen. Reageer in de chat om iets te wijzigen."
   },
   "buildActivity": {
+    "loadingSource": "Laden…",
+    "sourceError": "Kan de bron niet laden. Probeer het opnieuw",
+    "parentFolder": "Bovenliggende map",
+    "docsOnly": "Alleen documentatie",
+    "people": "Personen",
+    "repositories": "Repositories",
+    "copyLink": "Riftn Git-link kopiëren",
+    "linkCopied": "Link gekopieerd",
+    "share": "Delen",
+    "backToBuild": "← Bouwen",
     "retry": "Activiteit opnieuw laden",
     "loading": "Activiteit laden…",
     "builders": "Bouwers",
@@ -15991,6 +16008,22 @@
     "reminderLater": "Niet nu"
   },
   "copy": {
+    "9db7b5ba03bb": "Teruggezet naar Verzoeken",
+    "bb2be752e079": "Kon de status niet wijzigen",
+    "ae6a0ffbe609": "Gemarkeerd als in wachtrij",
+    "ad389aa4c08e": "Waarom:",
+    "89b4d1850766": "Verzoeken die we nu niet kunnen bouwen staan hier, met de reden.",
+    "79688f176607": "Gemarkeerd als niet haalbaar",
+    "78b3ae9561ee": "Niets afgewezen",
+    "63eb38b938b8": "Markeren als in wachtrij",
+    "465fe84f18fc": "Markeer als niet haalbaar",
+    "3ee050a08bfa": "Terug naar Bouwen",
+    "3d024b567634": "Korte reden die mensen zien",
+    "366cb56b38ce": "Gemarkeerd als uitgebracht",
+    "2fffca525795": "Markeren als uitgebracht",
+    "2ab63e6ced90": "Niet haalbaar",
+    "0d24977e6943": "Reden bewerken",
+    "0a54f1d10336": "Waarom is dit niet haalbaar? (optioneel)",
     "3129e320b599": "We konden nog geen transcript voor deze video maken.",
     "1944d5ab19cd": "Vertaal naar",
     "98cdcf4f2415": "Talen zoeken",

@@ -1,4 +1,5 @@
 {
+  "upload": {"editVideo": "Modifier la vidéo"},
   "moderationPage": {
     "title": "Modération décentralisée",
     "menuLabel": "Modération",
@@ -2494,6 +2495,7 @@
     "blurMomentsDesc": "Les Moments des autres restent floutés sur l'accueil jusqu'à ce que tu les ouvres."
   },
   "common": {
+    "play": "Lire",
     "changesConfirmed": "Modifications confirmées",
     "showMore": "Afficher plus",
     "send": "Envoyer",
@@ -3540,6 +3542,8 @@
     "followBack": "Suivre en retour"
   },
   "features": {
+    "videoEditFailed": "Exportation impossible. Annulez pour conserver la vidéo originale.",
+    "topBuilders": {"showEveryone_other": "Afficher tous les développeurs {{count}}", "showEveryone_one": "Afficher le développeur {{count}}", "you": "Vous", "votes": "Votes", "viewProfile": "Voir le profil", "title": "Top bâtisseurs", "showMore": "Voir {{n}} de plus", "showLess": "Voir moins", "shipped": "Livrées", "replyBreakdown": "{{shipped}} livraisons ({{sp}}) · {{votes}} votes positifs ({{vp}}) · {{comments}} commentaires + {{replies}} réponses ({{cp}})", "pts": "{{n}} pts", "pt": "1 pt", "points": "Points", "month": "Ce mois-ci", "join": "Publiez une idée qui sera livrée pour entrer au classement", "infoVote": "par vote sur vos demandes", "infoTitle": "Comment fonctionnent les points", "infoShipped": "par demande livrée", "infoReply": "pour votre première réponse à chaque message de l’assistant sur votre proposition (jusqu’à {{n}} par proposition)", "infoLabel": "Comment fonctionnent les points", "infoComment": "par commentaire sur la demande de quelqu'un d'autre", "gap": "{{n}} pts pour dépasser {{name}}", "comments": "Commentaires", "commentCap": "Les commentaires rapportent jusqu’à {{n}} points par période. Les réponses sur votre proposition comptent en plus, jusqu’à {{r}} points par proposition.", "allTime": "Depuis toujours"},
     "private": {"posted": "Publié en privé. Seuls vous et l'équipe pouvez le voir.", "madePrivate": "Privé. Seuls vous et l'équipe pouvez le voir.", "madePublic": "Public sur Build", "changeFailed": "Impossible de changer qui peut le voir", "bannerMine": "Privé. Seuls vous et l'équipe pouvez voir ceci.", "bannerTeam": "Privé. Seuls l'auteur et l'équipe peuvent voir ceci.", "makePublic": "Rendre public", "switch": "Privé", "switchLabel": "Privé : seuls vous et l'équipe le voyez", "hint": "Seuls vous et l'équipe le verrez. Rendez-le public sur Build quand vous voulez.", "sectionTitle": "Privé"},
     "myRequests": "Mes prompts",
     "cropDraw": "Rogner et dessiner",
@@ -11963,6 +11967,9 @@
     "priceChartCleared": "Graphe des prix effacé. Prix de référence corrigé : $0.0001. Les prix d'exécution dépendent des ordres disponibles."
   },
   "editor": {
+    "original": "Original",
+    "end": "Fin",
+    "start": "Début",
     "stage": {
       "create": "Ajouter une scène 3D",
       "title": "Scène 3D",
@@ -14390,6 +14397,16 @@
     "step3Body": "Tout le monde peut ouvrir le lien. Répondez dans le chat pour changer quoi que ce soit."
   },
   "buildActivity": {
+    "loadingSource": "Chargement…",
+    "sourceError": "Impossible de charger la source. Réessayez",
+    "parentFolder": "Dossier parent",
+    "docsOnly": "Documentation uniquement",
+    "people": "Personnes",
+    "repositories": "Dépôts",
+    "copyLink": "Copier le lien Git Riftn",
+    "linkCopied": "Lien copié",
+    "share": "Partager",
+    "backToBuild": "← Construire",
     "retry": "Recharger l'activité",
     "loading": "Chargement de l'activité…",
     "builders": "Créateurs",
@@ -15747,6 +15764,22 @@
     "reminderLater": "Pas maintenant"
   },
   "copy": {
+    "9db7b5ba03bb": "Renvoyé dans les demandes",
+    "bb2be752e079": "Impossible de modifier le statut",
+    "ae6a0ffbe609": "Marqué en file",
+    "ad389aa4c08e": "Pourquoi :",
+    "89b4d1850766": "Les demandes que nous ne pouvons pas réaliser pour l'instant s'affichent ici, avec la raison.",
+    "79688f176607": "Marqué comme pas faisable",
+    "78b3ae9561ee": "Rien d'écarté",
+    "63eb38b938b8": "Marquer en file",
+    "465fe84f18fc": "Marquer comme pas faisable",
+    "3ee050a08bfa": "Retour à Construire",
+    "3d024b567634": "Courte raison visible par tous",
+    "366cb56b38ce": "Marqué comme livré",
+    "2fffca525795": "Marquer comme livré",
+    "2ab63e6ced90": "Pas faisable",
+    "0d24977e6943": "Modifier la raison",
+    "0a54f1d10336": "Pourquoi ce n'est pas faisable ? (facultatif)",
     "3129e320b599": "Nous n'avons pas encore pu créer de transcription pour cette vidéo.",
     "1944d5ab19cd": "Traduire en",
     "98cdcf4f2415": "Rechercher des langues",
