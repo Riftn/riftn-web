@@ -744,11 +744,15 @@ async function fetchUnifiedFeedFromAPI(
     };
     if (token) headers['Authorization'] = `Bearer ${token}`;
 
-    const response = await fetch(url.toString(), { headers });
-    if (!response.ok) {
-      throw new Error(`Feed API error: ${response.status}`);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await fetch(url.toString(), { headers, signal: controller.signal });
+      if (!response.ok) throw new Error(`Feed API error: ${response.status}`);
+      return await response.json();
+    } finally {
+      clearTimeout(timeout);
     }
-    return response.json();
   };
 
   let token = getAuthToken();
@@ -979,7 +983,7 @@ export function useUnifiedFeed(options: UseUnifiedFeedOptions = {}) {
     refetchOnWindowFocus: false,
     refetchOnMount: true,
     refetchOnReconnect: true,
-    retry: 2,
+    retry: (failures, error) => error.name !== 'AbortError' && failures < 2,
     placeholderData: keepPreviousData,
   });
 }
