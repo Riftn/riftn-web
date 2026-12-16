@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
-import { ArrowLeft, Check } from 'lucide-react';
-import { BuyIcon, BuyShortcuts } from './BuyShortcuts';
-import { fiatShortcuts } from './buyMethods';
-import { PeerCheckout } from './PeerCheckout';
-import { PeerIdentity } from './PeerIdentity';
 import { useTranslation } from 'react-i18next';
-import { currencies, usePeerEstimate } from './usePeerEstimate';
+import { BuyIcon, BuyShortcuts } from './BuyShortcuts';
+import { PackCurrency } from './PackCurrency';
+import { PeerCheckout } from './PeerCheckout';
 import { platforms } from './peerIdentityApi';
+import { formatPay, type PackPrice } from './packRates';
+import { usePackRates } from './usePackRates';
+import { usePackCheckout } from './usePackCheckout';
+import { currencies } from './usePeerEstimate';
+import './pack-payment.css';
 
 function localCurrency() {
   try {
@@ -17,69 +19,95 @@ function localCurrency() {
 }
 
 export function PeerEstimate({ onCrypto, usd, children }: { onCrypto?: () => void; usd?: number; children?: ReactNode }) {
-  const { t } = useTranslation();
-  const peer = usePeerEstimate(localCurrency());
-  const { route, preferred, state, cents, method, select, amount, changeAmount, check, disabled, currency, changeCurrency, rows, expired, message } = peer;
-  const chosen = rows.find(row => row.platform === method);
-  return (
-    <div className="space-y-3" data-peer-buy>
-      {!route ? <>
-        <BuyShortcuts onCrypto={onCrypto} onPeer={next => peer.open(next, usd)} />
-        {children}
-      </> : <>
-        <div className="flex min-h-11 items-center justify-between gap-3">
-          <button type="button" onClick={peer.close} className="flex min-h-11 items-center gap-2 text-sm font-semibold">
-            <ArrowLeft size={18} />{t('peerBuy.back')}
-          </button>
-          <h2 className="font-semibold">{t('peerBuy.title')}</h2>
-        </div>
-        <p className="text-sm opacity-80">{t('peerBuy.funding')}</p>
-        <div className="flex flex-wrap items-center gap-2">
-          <input className="w-24 flex-auto rounded-xl bg-white/5 px-3 py-2.5 text-xl font-semibold tabular-nums" inputMode="decimal"
-            aria-label={t('peerBuy.amount', { currency })} maxLength={10} value={amount} onChange={e => changeAmount(e.target.value)} />
-          <div className="flex flex-wrap items-center gap-1" role="group" aria-label={t('peerBuy.currency')}>
-            {fiatShortcuts.map(code => <button key={code} type="button" aria-pressed={currency === code}
-              className="min-h-11 rounded-lg px-2.5 text-sm font-semibold aria-pressed:bg-white/15" onClick={() => changeCurrency(code)}>{code}</button>)}
-            <select className="min-h-11 w-[4.5rem] rounded-lg bg-zinc-900 px-1 text-sm text-white" value={fiatShortcuts.some(code => code === currency) ? '' : currency}
-              aria-label={t('peerBuy.currency')} onChange={e => changeCurrency(e.target.value)}>
-              <option value="" disabled>…</option>
-              {currencies.filter(code => !fiatShortcuts.some(first => first === code)).map(code => <option key={code}>{code}</option>)}
-            </select>
-          </div>
-        </div>
-        <button type="button" disabled={disabled} onClick={check}
-          className="min-h-11 w-full rounded-xl bg-white/10 px-3 py-2 font-semibold disabled:opacity-60">
-          {state === 'loading' ? t('peerBuy.loading') : t('peerBuy.check')}
+  const { t, i18n } = useTranslation();
+  const tokens = Math.round((usd ?? 5) * 1000);
+  const rates = usePackRates(localCurrency(), tokens);
+  const checkout = usePackCheckout(tokens);
+  const { state, chosen, currency, other, showOther } = rates;
+  const { options, busy, start, status } = checkout;
+  const card = usd && options?.packs.includes(tokens) ? options.card : null;
+  const selected = chosen?.pay && state === 'ready' ? chosen : undefined;
+  const supported = selected && options?.methods.includes(selected.platform) && options.packs.includes(tokens);
+  const price = (amount: number) => formatPay(amount, currency, i18n.language);
+  const cardButton = card ? <button className="pack-card" type="button" disabled={busy} onClick={() => void start(card, 'USD')}>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+      <rect x="2" y="4" width="20" height="16" rx="3" /><path d="M2 9h20M6 15h4" />
+    </svg>{card === 'card' ? t('packPay.card') : t('packPay.walletCard')}
+    <bdi className="ms-auto tabular-nums">${usd?.toFixed(2)}</bdi>
+  </button> : null;
+  const method = ({ platform, pay, proof, deposit }: PackPrice) => {
+    const picked = platform === selected?.platform;
+    return <button key={platform} type="button" className="pack-method" aria-pressed={picked} disabled={!pay || busy}
+      onClick={() => rates.select(platform)}>
+      <span className="block size-10 shrink-0"><BuyIcon method={platform} /></span>
+      <span className="min-w-0 flex-1">
+        <strong>{platforms[platform]}</strong>
+        <small>{!pay ? t('packPay.noOffer') : deposit ? t('packPay.deposit') : proof ? t('packPay.proof') : t('packPay.auto')}</small>
+      </span>
+      {!!pay && <><bdi className="font-semibold tabular-nums">{price(pay)}</bdi><span className="pack-dot" aria-hidden /></>}
+    </button>;
+  };
+  return <div data-peer-buy className="pack-payment">
+    {checkout.receipt ? <div role="status" className="space-y-3">
+      <strong>{status.isFetching ? t('peerBuy.loading') : status.isError ? t('packPay.failed') :
+        status.data?.state === 'credited' ? t('packPay.added', { amount: status.data.tokens.toLocaleString() }) :
+        status.data?.state === 'cancelled' ? t('packPay.cancelled') : t('packPay.pending')}</strong>
+      {status.data?.state !== 'credited' && status.data?.state !== 'cancelled' &&
+        <button className="pack-submit" type="button" disabled={status.isFetching} onClick={() => void status.refetch()}>{t('packPay.check')}</button>}
+      <button type="button" className="block min-h-11" onClick={checkout.dismiss}>{t('peerBuy.back')}</button>
+    </div> : !rates.active ? <>
+      <BuyShortcuts onCrypto={onCrypto} onPeer={rates.open} />
+      {cardButton}{children}
+    </> : <fieldset disabled={busy} className="min-w-0 space-y-3">
+      <div className="flex items-center justify-between gap-3">
+        <button type="button" onClick={rates.close} className="flex min-h-11 items-center gap-2 text-sm font-semibold">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" className="rtl:rotate-180" aria-hidden><path d="M18 10H2m7-7-7 7 7 7" /></svg>
+          {t('tokenPacks.payWith')}
         </button>
-        <div role="status" className="text-sm">
-          {message && t(`peerBuy.${message}`)}
-          {preferred && !rows.some(row => row.platform === preferred) && <div className="flex items-center gap-3 py-2">
-            <span className="size-8"><BuyIcon method={preferred} /></span>{platforms[preferred]}
-            {state !== 'loading' && state !== 'idle' && state !== 'error' && <span className="ms-auto">{t('peerBuy.noRate')}</span>}
-          </div>}
+        <strong className="text-sm">{t('packPay.pack', { amount: tokens.toLocaleString() })}</strong>
+      </div>
+      <PackCurrency rates={rates} />
+      {rates.search === null && <>
+        <div className="pack-total" aria-live="polite">
+          <div>
+            <span>{t('packPay.estimate')}</span>
+            {selected?.pay ? <bdi>{price(selected.pay)}</bdi> : <strong>
+              {state === 'loading' ? t('peerBuy.loading') : state === 'expired' ? t('peerBuy.expired') :
+                state === 'error' ? t('peerBuy.error') : state === 'empty' ? t('packPay.empty') : t('packPay.pick')}
+            </strong>}
+          </div>
+          <button type="button" onClick={rates.refresh} disabled={state === 'loading'} aria-label={t('packPay.refresh')} title={t('packPay.refresh')}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+              <path d="M20 5v6h-6M20 11a8 8 0 1 0-1.7 6" />
+            </svg>
+          </button>
         </div>
-        <div className="space-y-1">
-          {rows.map(({ platform, offer }) => (
-            <button key={platform} type="button" aria-pressed={platform === method} onClick={() => select(platform)}
-              className="flex min-h-14 w-full items-center gap-3 rounded-xl px-2 py-2 text-start hover:bg-white/5 aria-pressed:bg-white/10">
-              <span className="size-9 shrink-0 text-xs"><BuyIcon method={platform} /></span>
-              <span className="min-w-0 flex-1">
-                <span className="flex flex-wrap justify-between gap-1">
-                  <strong>{platforms[platform]}</strong>
-                  <span className="text-sm tabular-nums">{offer && !expired ? '≈ ' + offer.net + ' USDC' : t('peerBuy.noRate')}</span>
-                </span>
-                {offer && !expired && <span className="block text-xs opacity-80">
-                  {t('peerBuy.fee', { fee: offer.fee })} {offer.stake && t('peerBuy.stake')}
-                </span>}
-              </span>
-              {platform === method && <Check size={17} className="shrink-0" />}
-            </button>
-          ))}
-        </div>
-        {method && chosen && <><p className="text-xs opacity-80">{t('peerBuy.note')}</p><PeerIdentity platform={method} /></>}
+        {state === 'loading' ? <div className="pack-skeleton" aria-hidden><i /><i /></div> :
+          (state === 'ready' || state === 'empty') && <>
+            <div className="pack-prices">{rates.visible.map(method)}</div>
+            {!!other.length && <button type="button" aria-expanded={showOther} onClick={() => rates.setShowOther(!showOther)}
+              className="flex min-h-11 w-full items-center justify-between gap-2 text-start text-sm">
+              {t('packPay.other', { total: other.length })}<span className="text-xl" aria-hidden>{showOther ? '−' : '+'}</span>
+            </button>}
+            {showOther && <div className="pack-prices">{other.map(method)}</div>}
+          </>}
+        {supported ? <>
+          <p className="pack-note">{t('packPay.review')}</p>
+          <button type="button" className="pack-submit" disabled={busy} onClick={() => {
+            if (!rates.expires || rates.expires <= Date.now()) rates.refresh();
+            else void start(selected!.platform, currency);
+          }}>{busy ? t('peerBuy.loading') : t('packPay.continue', { name: platforms[selected!.platform] })}</button>
+        </> : !checkout.loading && state !== 'loading' && (!options?.methods.length || !!selected) && <>
+          <p className="pack-note">{t('packPay.unavailable')}</p>
+          {onCrypto && <button type="button" className="pack-card" onClick={onCrypto}>
+            <span className="size-6"><BuyIcon method="crypto" /></span>{t('packPay.useCrypto')}
+          </button>}
+        </>}
+        {cardButton}
       </>}
-      <PeerCheckout choice={method && !expired && chosen?.offer && !chosen.offer.stake
-        ? { platform: method, cents, currency } : undefined} />
-    </div>
-  );
+    </fieldset>}
+    {checkout.error && <p role="alert" className="pack-note">{t('packPay.failed')}</p>}
+    {/* Recovery for earlier wallet orders. A Token purchase never starts a wallet top-up. */}
+    <PeerCheckout />
+  </div>;
 }
