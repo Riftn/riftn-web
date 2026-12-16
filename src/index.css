@@ -1658,21 +1658,30 @@ html[data-theme="hacker"] #app-root {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
 
-/* Winter theme — the snow overlay sits on top of the UI (z-9998), there is
-   no canvas behind content. Give the glass a cold night-sky backdrop to
-   refract instead: near-black slate with a faint moonlight glow. */
-html[data-theme="winter"] body,
-html[data-theme="winter"] #app-root,
-html[data-theme="winter"] #app-root > div > main {
+/* Winter sits behind the app, including the boot fill, post scroller and
+   its clipped backing. The sleigh owns the foreground only during play. */
+html[data-theme="winter"] :is(body, #root, #app-root, [data-main-panel], [data-glass-page],
+  [data-post-page], [data-post-overlay], [data-post-overlay-backdrop]):not([data-keep-dark]) {
   background-color: transparent !important;
 }
 html[data-theme="winter"] {
-  background-color: #05070a;
-  background-image:
-    radial-gradient(120rem 60rem at 85% -20%, rgb(164 196 228 / 0.10), transparent 55%),
-    radial-gradient(90rem 50rem at 0% 115%, rgb(164 196 228 / 0.05), transparent 60%);
-  background-attachment: fixed;
+  background-color: #071423 !important;
+  --nav-glass-base: rgb(7 20 35 / .72);
+  --nav-glass: rgb(155 211 251 / .14);
+  --tint-card: .54;
+  --tint-bento: .62;
+  --tint-bento-raised: .74;
+  --muted-foreground: 205 29% 76%;
 }
+[data-winter-sky] {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: #071423 center / 100% 100% no-repeat;
+}
+[data-winter-snow] { z-index: -1; }
+[data-winter-snow][data-playing] { z-index: 9998; }
 
 /* Canvas themes: remove the dark square box behind the top feed nav bar so
    the active glass pill and tab icons float over the shader/canvas
@@ -1704,7 +1713,7 @@ html[data-theme="winter"] [data-feed-nav-outer] {
 html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) {
   /* Safety net: body/main are transparent under these themes, so if the lazy
      canvas chunk hasn't painted yet the page must not fall back to browser
-     white behind white text. (Winter sets its own night-sky backdrop above.) */
+     white behind white text. (Winter has its own night sky.) */
   background-color: #050507;
 
   --glass-tint: 9 9 11;   /* zinc-950 smoke */
@@ -1864,6 +1873,14 @@ html[data-theme="hacker"] ::selection {
 }
 [data-theme-glyph="island"] { color: rgb(255 122 138); }
 [data-theme-glyph="horror"] { color: rgb(255 43 43); }
+
+/* Ice-blue rims on the existing glass. Keep uploads and dark media controls intact. */
+html[data-theme="winter"] {
+  --glass-tint: 9 26 44;
+  --glass-highlight: linear-gradient(155deg, rgb(196 232 255 / .10), rgb(179 224 255 / .015) 46%, rgb(155 211 251 / .05));
+  --glass-edge-flat: inset 0 0 0 1px rgb(185 227 255 / .19), inset 0 1px 0 rgb(222 246 255 / .19);
+  --glass-edge: var(--glass-edge-flat), 0 8px 28px rgb(0 10 24 / .26);
+}
 
 /* Post bentos — thin glass. */
 html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) [data-feed-item] {

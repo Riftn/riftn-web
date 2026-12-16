@@ -133,7 +133,7 @@ import { useAnyOverlayOpen } from '@/lib/overlay-open';
 import { watchShortsEngagement, type ShortsEngagement } from '@/lib/shorts-engaged';
 import { UserMentionDropdown } from '@/components/app/mentions';
 import { usePostLinkCopyCount, useLinkCopyFloor, useTrackPostLinkCopy } from '@/hooks/use-link-copy-count';
-import { viewerShareUrl } from '@/lib/share-url';
+import { viewerShareUrl, postSharePath } from '@/lib/share-url';
 import { ShareToDmModal } from '@/components/app/modals/ShareToDmModal';
 import {
   DOUBLE_TAP_LIKE_EVENT,
@@ -1859,7 +1859,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
   };
 
   const handleCopyLink = () => {
-    const url = viewerShareUrl(`${window.location.origin}/app/post/${currentShort.articleSlug || currentShort.id}`);
+    const url = viewerShareUrl(window.location.origin + postSharePath(currentShort.id, currentShort.articleSlug));
     navigator.clipboard.writeText(url);
     toast.success(_copy("copy.e91de547a0b8", { defaultValue: "Post URL copied to clipboard" }));
     // A copy is a share: it counts once per actor per post, next to reposts.
@@ -3049,7 +3049,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: ent
       <ShareToDmModal
         open={shareToDmOpen}
         onOpenChange={setShareToDmOpen}
-        url={viewerShareUrl(`${window.location.origin}/app/post/${currentShort.articleSlug || currentShort.id}`)}
+        url={viewerShareUrl(window.location.origin + postSharePath(currentShort.id, currentShort.articleSlug))}
       />
       <Drawer open={shareSheetOpen} onOpenChange={setShareSheetOpen}>
         {/* On desktop a centred column under the player, not a sheet across the whole window. */}

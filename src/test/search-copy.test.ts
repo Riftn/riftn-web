@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { listingPreview, postSummary, profileSummary, requestPreview, searchCopy, searchDocument } from '../../server/search-copy.js';
+import { readableSlug, listingPreview, postSummary, profileSummary, requestPreview, searchCopy, searchDocument } from '../../server/search-copy.js';
 
 describe('public search results', () => {
   it('keeps short item descriptions and gives shoppers useful context', () => {
@@ -22,6 +22,11 @@ describe('public search results', () => {
       expect(Array.from(text).length).toBeGreaterThanOrEqual(110);
       expect(Array.from(text).length).toBeLessThanOrEqual(160);
     }
+  });
+  it('keeps genuine names and skips internal upload slugs', () => {
+    expect(readableSlug('soundtrack-5373-audio-mp3')).toBe('');
+    expect(readableSlug('late-show-mp4')).toBe('');
+    expect(readableSlug('trance-classics-002')).toBe('trance-classics-002');
   });
   it('repairs a post without a main landmark and keeps the card title escaped', () => {
     const input = '<title>Post #43 by A &amp; B on Riftn</title><meta property="og:title" content="Old"><body><img data-alt="label"></body>';
