@@ -5,11 +5,11 @@ export const yearlyWrapUp2025Post: BlogPostType = {
   id: 'yearly-wrap-up-2025-and-2026-roadmap',
   slug: 'yearly-wrap-up-2025-and-2026-roadmap',
   title: 'Yearly Wrap Up and 2026 Roadmap',
-  excerpt: 'A look back at a defining year for Riftn, from the Coinbase listing and Google Play launch to BNB Chain recognition and the First Class partnership, and a deep dive into the explosive 2026 roadmap ahead.',
+  excerpt: "Riftn in 2025, from Google Play to the 2026 roadmap and the distinction between DEX access and an exchange listing.",
   content: `
 ## A Year That Changed Everything
 
-2025 was, without question, the most transformational year in Riftn's history. What began as a bootstrapped dream four years ago finally started to crystallize into something the world could see, touch, and use. The year kicked off with the momentum of our Coinbase CEX listing, a milestone that validated years of relentless building and gave DHB unprecedented exposure to a global audience. From there, the dominoes kept falling: our Google Play Store launch marked our first official app store presence, bringing the Riftn experience to Android users worldwide and proving that a self-funded crypto project could meet the rigorous standards of mainstream distribution.
+In 2025 we launched on Google Play and followed Coinbase’s rollout of decentralised trading on Base. We previously described that rollout incorrectly as a centralised listing for DHB.
 
 But 2025 wasn't just about listings and launches. It was the year our ecosystem truly came alive. We secured official recognition from BNB Chain, earning a spotlight introduction to the entire BNB community and integration into DApp Bay. Our partnership with First Class Agency went official, onboarding over 1,200 TikTok live streamers into the Riftn network and creating a direct pipeline between one of the world's largest creator networks and our platform. We won the Corporate LiveWire Innovation & Excellence Award, further cementing our reputation as genuine innovators in the space. The closed beta of Last Chad Standing, our flagship MMA battle royale game, delivered results that exceeded expectations for a self-funded indie title. And through it all, our community stood firm, growing stronger through every challenge, every delay, and every breakthrough.
 
@@ -75,5 +75,5 @@ The rest of the year focuses on expansion: consistent new features, publicity st
   featured: true,
   status: 'published',
   seoTitle: 'Yearly Wrap Up 2025 & 2026 Roadmap | Riftn',
-  seoDescription: 'Riftn\'s 2025 year in review, from Coinbase listing and Google Play launch to BNB Chain recognition, plus the full 2026 roadmap including Last Chad Standing, Apple App Store, DePIN, and more.',
+  seoDescription: "Riftn in 2025, from Google Play to the 2026 roadmap and the distinction between DEX access and an exchange listing.",
 };

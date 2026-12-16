@@ -73,7 +73,7 @@ Riftn runs on-chain tradable subscriptions as a first-class feature of the platf
 - **A transparent, chronological feed.** There is no opaque algorithm deciding who sees a creator's paid posts; the feed is chronological and transparent, so a paying member's access is predictable.
 - **Live and interactive.** Gated memberships pair naturally with Riftn's [Web3 live streaming, a decentralised Twitch alternative](/guides/web3-live-streaming-decentralised-twitch-alternative) built on Livepeer that has scaled to 50,000+ concurrent viewers, complete with on-chain animated tips.
 
-The ecosystem token is $DHB, which trades on DEXs and on Coinbase and underpins the on-chain economy across content, subscriptions and the play-to-earn arcade. If you want to participate, our [guide to buying the DHB token in the UK](/guides/how-to-buy-dhb-token-uk) walks through it step by step.
+For the distinction between legacy DHB and RIFT, see the [token status page](/guides/how-to-buy-dhb-token-uk).
 
 Ready to see on-chain memberships in practice? Open [the Riftn web app](https://riftn.com/app) or grab the app on [Google Play](https://play.google.com/store/apps/details?id=io.dehub.mobile) and follow a creator whose content you would actually pay to own.
 

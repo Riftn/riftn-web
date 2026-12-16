@@ -4430,6 +4430,7 @@
     },
     "definitions": {
       "title": "Maana ya takwimu hizi",
+      "members": "Kila akaunti kwenye Riftn, imehesabiwa mara moja.",
       "visitorsTerm": "Wageni",
       "visitors": "— anwani za IP za kipekee ambazo Cloudflare iliona siku hiyo. Karibu na idadi ya watu, lakini si sawa: ofisi moja kwenye muunganisho mmoja huhesabiwa mara moja, na simu inayohama kati ya wifi na data ya simu huhesabiwa mara mbili.",
       "pageViewsTerm": "Mionekano ya kurasa",

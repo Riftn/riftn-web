@@ -4452,6 +4452,7 @@
     },
     "definitions": {
       "title": "Wat die syfers beteken",
+      "members": "Elke rekening op Riftn, een keer getel.",
       "visitorsTerm": "Besoekers",
       "visitors": "— unieke IP-adresse wat Cloudflare daardie dag gesien het. Naby aan mense, maar nie dieselfde nie: 'n kantoor op een verbinding tel een keer, en 'n foon wat tussen wifi en mobiele data wissel, tel twee keer.",
       "pageViewsTerm": "Bladsyaansigte",

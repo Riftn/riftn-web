@@ -88,7 +88,6 @@ function applyManifestDisplayOverrides(posts) {
     if (p.slug === 'scaling-new-heights-livepeer-integration-for-50k-concurrent-viewers---a-dehub-milestone-from-q1-2025') {
       return { ...p, title: 'Scaling New Heights: Livepeer Integration for initially 50k+ Concurrent Viewers With Unlimited Viewer abilities as we scale up.' };
     }
-    if (p.slug === 'dhb-tradable-on-coinbase-soon') return { ...p, title: 'Confirmed! $DHB To Be Available Directly On Coinbase CEX' };
     return p;
   });
 }
@@ -226,18 +225,21 @@ const manifest = sorted.map((p) => ({
 fs.writeFileSync(path.join(PUBLIC, 'blog-manifest.json'), JSON.stringify(manifest));
 
 // 2. per-post rendered bodies
+const readingNotes = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/guide-reading-notes.json'), 'utf8'));
 const contentDir = path.join(PUBLIC, 'blog-content');
 fs.rmSync(contentDir, { recursive: true, force: true });
 fs.mkdirSync(contentDir, { recursive: true });
 for (const p of sorted) {
-  const html = mdToHtml(p.content);
+  const note = readingNotes[p.slug];
+  const md = note ? note + '\n\n' + p.content : p.content;
+  const html = mdToHtml(md);
   const wordCount = html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
   fs.writeFileSync(
     path.join(contentDir, `${p.slug}.json`),
     // `html` feeds the SEO pipelines (ssr-seo edge fn + CF worker) — keep it
     // exactly as before. `md` is the raw markdown (post-overrides, same string
     // the SPA used to bundle) fetched on demand by BlogPost.tsx.
-    JSON.stringify({ slug: p.slug, title: p.title, html, md: p.content, wordCount })
+    JSON.stringify({ slug: p.slug, title: p.title, html, md, wordCount })
   );
 }
 

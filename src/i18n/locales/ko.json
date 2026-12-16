@@ -4435,6 +4435,7 @@
     },
     "definitions": {
       "title": "숫자의 의미",
+      "members": "Riftn의 모든 계정, 한 번씩 집계됩니다.",
       "visitorsTerm": "방문자",
       "visitors": "— 그날 Cloudflare가 확인한 순 IP 주소입니다. 사람 수에 가깝지만 같지는 않습니다. 한 회선을 쓰는 사무실은 1로, Wi-Fi와 모바일 데이터를 오가는 휴대폰은 2로 계산됩니다.",
       "pageViewsTerm": "페이지뷰",

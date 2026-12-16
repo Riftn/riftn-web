@@ -179,6 +179,7 @@ import { ShareIconSetting } from '@/components/app/settings/ShareIconSetting';
 import { ChatTextSizeSetting } from '@/components/app/settings/ChatTextSizeSetting';
 import { setActivityBarHidden, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
 import { ChatOwnBubbleSetting, MessagesPillsSetting } from '@/components/app/settings/ChatOwnBubbleSetting';
+import { ChristmasIntroSetting } from '@/components/app/settings/ChristmasIntroSetting';
 import { NavBarColourSetting, NavCentreSetting, NavShrinkSetting } from '@/components/app/settings/NavBarSetting';
 import { LoginLookSetting } from '@/components/app/settings/LoginLookSetting';
 import { ArrivalLookSetting } from '@/components/app/settings/ArrivalLookSetting';
@@ -3117,6 +3118,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
           <AutoPlayMutedToggle />
           <DataSaverToggle />
           <ShowAnimationsToggle />
+          <ChristmasIntroSetting />
           <WideVideoModeRow />
           <ShortsEnabledToggle />
           <LeftHandedToggle />

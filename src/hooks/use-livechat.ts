@@ -60,6 +60,8 @@ export interface SupabaseLiveChatMessage {
   };
   audio_url?: string | null;
   audio_duration?: number | null;
+  /** Public Chat: a moderator moved this line's topic to this debate. */
+  moved_to_debate?: { id: string; title: string } | null;
   /**
    * Local only. The id a line of your own was first drawn under. It is carried
    * onto the server's copy so the row keeps its element when the send lands.
@@ -143,6 +145,15 @@ function normalizeMsgType(raw: string | undefined | null): string {
   return raw;
 }
 
+/** The debate a moderator moved a Public Chat line to, when they did. */
+function parseMovedToDebate(raw: unknown): SupabaseLiveChatMessage['moved_to_debate'] {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  const id = typeof r.id === 'string' ? r.id : '';
+  if (!id) return null;
+  return { id, title: typeof r.title === 'string' ? r.title : '' };
+}
+
 /** Public Chat downvotes on a server line; nothing on other rooms' lines. */
 function parseDownvotes(raw: Record<string, unknown>): Pick<SupabaseLiveChatMessage, 'downvotes' | 'downvoted'> {
   const out: Pick<SupabaseLiveChatMessage, 'downvotes' | 'downvoted'> = {};
@@ -178,6 +189,7 @@ function apiMsgToLocal(msg: LiveChatMessage & { gif?: { url?: string } }, roomId
     reply_to: parseReplyTo((raw as any).replyTo || (raw as any).reply_to || (raw as any).parentMessage),
     audio_url: msg.audioUrl || (raw.audioUrl as string) || (raw.audio_url as string) || null,
     audio_duration: msg.audioDuration || (raw.audioDuration as number) || (raw.audio_duration as number) || null,
+    moved_to_debate: parseMovedToDebate(raw.movedToDebate ?? raw.moved_to_debate),
   };
 }
 
@@ -394,6 +406,7 @@ export function socketMsgToLocal(msg: unknown, roomId: string): SupabaseLiveChat
     reply_to: parseReplyTo(m.replyTo || m.reply_to || m.parentMessage),
     audio_url: (m.audioUrl ?? m.audio_url ?? null) as string | null,
     audio_duration: (m.audioDuration ?? m.audio_duration ?? null) as number | null,
+    moved_to_debate: parseMovedToDebate(m.movedToDebate ?? m.moved_to_debate),
   };
 }
 
@@ -822,8 +835,12 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
         // payload is a fresh format of the message and carries no reply_to
         // sender name, so a straight replace would blank the reply header on
         // an edited line.
+        // A line moved to a debate comes through here too, without being
+        // rewritten: it keeps whatever edited state the server says it has.
         const next = prev.map((m) =>
-          m.id === local.id ? { ...m, ...local, is_edited: true, reply_to: local.reply_to || m.reply_to } : m
+          m.id === local.id
+            ? { ...m, ...local, is_edited: local.moved_to_debate ? (local.is_edited || !!m.is_edited) : true, reply_to: local.reply_to || m.reply_to }
+            : m
         );
         cacheRoomMessages(roomId, next);
         return next;

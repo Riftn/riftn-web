@@ -205,12 +205,12 @@ describe('post description enrichment', () => {
       '3145',
       { postType: 'video', category: ['cars'] },
     );
-    for (const tag of TITLE_TAGS) expect(valueOf(out, tag)).toBe('Video #3145 by A&K1618 on Riftn');
+    for (const tag of TITLE_TAGS) expect(valueOf(out, tag)).toBe('Video by A&K1618 on Riftn');
     const ld = jsonLd(out);
-    expect(ld['@graph'][0].headline).toBe('Video #3145 by A&K1618 on Riftn');
-    expect(ld['@graph'][1].name).toBe('Video #3145 by A&K1618 on Riftn');
+    expect(ld['@graph'][0].headline).toBe('Video by A&K1618 on Riftn');
+    expect(ld['@graph'][1].name).toBe('Video by A&K1618 on Riftn');
     expect(valueOf(out, 'description')).toBe(
-      'Watch video #3145 by A&K1618 on Riftn, the open source, user-owned social network. Topics: cars.',
+      'Watch video by A&K1618 on Riftn, the open source, user-owned social network. Topics: cars.',
     );
   });
 
@@ -243,7 +243,7 @@ describe('post titles that say nothing', () => {
     ['a single letter', 'F'],
   ])('replaces %s with the id, format and author', (_label, junk) => {
     const out = enrichPostMeta(postPage('122', junk, 'thorrrr 🤔😂'), '122', AUTHORED);
-    const expected = 'Video #122 by davyJones on Riftn';
+    const expected = 'Video by davyJones on Riftn';
     for (const tag of TITLE_TAGS) expect(valueOf(out, tag)).toBe(expected);
     expect(out).toContain(`<h1>${expected}</h1>`);
     expect(out).toContain(`alt="${expected}"`);
@@ -264,7 +264,7 @@ describe('post titles that say nothing', () => {
   it('reads the author off the JSON-LD when there is no record and no template', () => {
     // The description is an emoji too, so there is no caption to fall back on.
     const out = enrichPostMeta(postPage('122', '😂', '🔥🔥', true, 'Mart Vader'), '122', null);
-    expect(valueOf(out, 'title')).toBe('Video #122 by Mart Vader on Riftn');
+    expect(valueOf(out, 'title')).toBe('Video by Mart Vader on Riftn');
   });
 
   it('leaves a title that only looks filename-ish but reads as a sentence', () => {
@@ -307,7 +307,7 @@ describe('post titles that say nothing', () => {
       '5373',
       { postType: 'feed-audio', minterDisplayName: 'akcil', mintername: 'akcil', description: '' },
     );
-    expect(valueOf(out, 'title')).toBe('Audio post #5373 by akcil on Riftn');
+    expect(valueOf(out, 'title')).toBe('Audio post by akcil on Riftn');
     // …and the description no longer quotes the stand-in back at itself.
     expect(valueOf(out, 'description')).not.toContain('Post #5373 by akcil');
   });
@@ -360,7 +360,7 @@ describe('short post titles that collide', () => {
   it('titles an untitled post by id alone when nobody is named', () => {
     const anonymous = postPage('2376', '😂', '👍', false).replace(/,"author":\{[^}]*\}/, '');
     const out = enrichPostMeta(anonymous, '2376', null);
-    expect(valueOf(out, 'title')).toBe('Post #2376 on Riftn');
+    expect(valueOf(out, 'title')).toBe('Post on Riftn');
     expect(out).not.toContain('someone');
   });
 

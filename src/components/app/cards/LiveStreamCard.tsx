@@ -2699,6 +2699,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                     <ActionBar
                       compact
                       liveShare
+                      articleSlug={stream.articleSlug}
                       visibility={stream.visibility}
                       quickRepost={isFullscreen}
                       onLiveReaction={stream.isLive && !streamEnded ? sendLiveReaction : undefined}
@@ -2977,6 +2978,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 compact
                 onShareToPublicChat={shareToPublicChat}
                 liveShare
+                articleSlug={stream.articleSlug}
                 visibility={stream.visibility}
                 onLiveReaction={stream.isLive && !streamEnded ? sendLiveReaction : undefined}
                 postId={stream.id}
@@ -3009,6 +3011,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         <div className="pt-3">
           <ActionBar
             liveShare
+            articleSlug={stream.articleSlug}
             visibility={stream.visibility}
             onLiveReaction={stream.isLive && !streamEnded ? sendLiveReaction : undefined}
             onShareToPublicChat={shareToPublicChat}
