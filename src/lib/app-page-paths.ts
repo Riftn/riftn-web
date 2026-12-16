@@ -31,6 +31,7 @@ export const APP_PAGE_PATHS: readonly string[] = [
   '/app/bookmarks',
   '/app/command-centre',
   '/app/wallet',
+  '/app/files',
   '/app/events',
   '/app/leaderboard',
   '/leaderboard',
