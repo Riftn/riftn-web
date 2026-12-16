@@ -48,3 +48,15 @@ export function useOpenChatsRegistry(chatId: string, isOpen: boolean) {
 
   return { position, totalOpen: openChats.length };
 }
+
+/** How many chat windows are open, for whatever parks beside them (the minimised chat pills). */
+export function useOpenChatsCount() {
+  const [count, setCount] = useState(openChats.length);
+  useEffect(() => {
+    const listener = (chats: string[]) => setCount(chats.length);
+    listeners.add(listener);
+    setCount(openChats.length);
+    return () => { listeners.delete(listener); };
+  }, []);
+  return count;
+}
