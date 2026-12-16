@@ -790,7 +790,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
           // ui/drawer.
           column
           className={cn(
-            "max-h-[90dvh]",
+            "max-h-[90dvh] overflow-y-auto overscroll-contain",
             // The article writer is its own page, so it takes the full sheet.
             articleMode && "h-[92dvh] max-h-[92dvh] flex flex-col",
             // Setting up a live: one height from the first frame, so toggles,

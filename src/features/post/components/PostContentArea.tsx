@@ -597,7 +597,7 @@ export function PostContentArea({
         // A live setup sheet keeps one height (PostModal); this box takes the
         // room that is left, so switching Title or Category on adds a field
         // inside it instead of growing the sheet.
-        className={cn("px-4 pt-1 pb-4 min-h-0 overflow-y-auto overscroll-contain [touch-action:pan-y] relative", isLive ? "flex-1" : "max-h-[60dvh]", isQuote && "min-h-[min(7rem,25dvh)]")}
+        className={cn("px-4 pt-1 pb-4 min-h-0 overflow-y-auto overscroll-contain [touch-action:pan-y] relative", isLive ? "flex-1" : "max-h-[60dvh]", isQuote && "min-h-[min(7rem,25dvh)] [@media(max-height:390px)]:min-h-14")}
         data-vaul-no-drag
         onDragEnter={handleDragEnter}
         onDragLeave={handleDragLeave}

@@ -511,8 +511,9 @@ export function PostActionBar({
         </div>
       ) : null}
 
-    <div data-composer-action-bar className="px-4 py-2 border-t border-white/10 flex items-center justify-between gap-2">
-      <div className="flex items-center gap-0.5">
+    <div data-composer-action-bar className="flex shrink-0 items-center justify-between gap-1 border-t border-white/10 px-2 py-2 sm:gap-2 sm:px-4">
+      {/* Keep Post in view even when attachments or a translated label leave less room for the tools. */}
+      <div data-vaul-no-drag className="flex min-w-0 items-center gap-0.5 overflow-x-auto overscroll-x-contain scrollbar-none [&>button]:shrink-0">
         <input ref={imageInputRef} type="file" accept="image/*" multiple onChange={onImageSelect} className="hidden" />
         <input ref={videoInputRef} type="file" accept="video/*" onChange={onVideoSelect} className="hidden" />
         <input ref={audioInputRef} type="file" accept="audio/mp3,audio/mpeg,audio/wav,audio/ogg,audio/m4a,audio/*" onChange={onAudioSelect} className="hidden" />
@@ -841,7 +842,7 @@ export function PostActionBar({
 
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-1 sm:gap-2">
         {/* Enhance: Always use Drawer/Sheet on all devices */}
         <Button
           variant="outline"
