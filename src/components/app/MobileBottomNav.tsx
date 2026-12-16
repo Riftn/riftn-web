@@ -231,6 +231,25 @@ function kidsBar(items: MobileNavItem[], locked: boolean): MobileNavItem[] {
   return locked ? items.filter(item => item.label === 'Explore' || isKidsModePath(item.path)) : items;
 }
 
+/* Opening the folded bar puts the full bar's Home tab right under the finger,
+   so the lift of that same touch would land on it and scroll the feed to the
+   top. Swallow that one click; the feed stays where it was. */
+function unfoldNavBar(): void {
+  let timer = 0;
+  const stop = () => {
+    window.removeEventListener('click', eat, true);
+    window.clearTimeout(timer);
+  };
+  const eat = (event: MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    stop();
+  };
+  window.addEventListener('click', eat, true);
+  timer = window.setTimeout(stop, 700);
+  revealNavChrome();
+}
+
 export function MobileBottomNav() {
   const { t: _copy } = _useCopy();
   const location = useLocation();
@@ -607,7 +626,7 @@ export function MobileBottomNav() {
               aria-expanded={false}
               data-nav-active
               data-nav-unfold
-              onPointerDown={revealNavChrome}
+              onPointerDown={unfoldNavBar}
               onClick={revealNavChrome}
               className="absolute inset-y-0 left-0 flex w-12 md:w-14 touch-manipulation items-center justify-center text-white motion-safe:animate-in motion-safe:fade-in duration-300 active:scale-90 motion-safe:transition-transform"
             >
