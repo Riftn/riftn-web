@@ -253,7 +253,7 @@ export function usePostForm(
 
   // Form state — initialize from saved draft if available
   // Keep the previous quote text key so unfinished quotes survive the composer change.
-  const textScope = quotedPost
+  const textScope = quotedPost && !draftScope.startsWith('post:draft:')
     ? `field:${JSON.stringify(['components/app/modals/QuotePostModal.tsx:content', draftIdentity(quotedPost)])}`
     : draftScope + ":text";
   const [text, setText] = useDraftState(textScope, d?.text ?? '');
@@ -1340,6 +1340,7 @@ export function usePostForm(
       articleImageData: article?.imageData,
       socialImageData: article?.socialData,
       payload: {
+        ...(quotedPost ? { quotedTokenId: Number(quotedPost.tokenId) } : {}),
         titleText, showTitle, selectedCategory, isMature, isForKids, isSubscribersOnly,
         isPPV, ppvAmount, ppvPreviewSeconds, ppvCurrency,
         isWatch2Earn, w2eViews, w2eComments, w2eTotal, w2eCurrency,
@@ -1382,7 +1383,7 @@ export function usePostForm(
     isPPV, ppvAmount, ppvPreviewSeconds, ppvCurrency, isWatch2Earn, w2eViews, w2eComments, w2eTotal,
     w2eCurrency, isTokenGated, tokenContract, tokenSymbol, tokenAmount, poll,
     scheduledDate, chainId, shopLinks, shopListingIds,
-    visibility, contentWarning, quotePolicy, replyPolicy, licenseChoice]);
+    visibility, contentWarning, quotePolicy, replyPolicy, licenseChoice, quotedPost]);
 
   const loadDraft = useCallback((draft: Draft) => {
     setText(draft.text);
@@ -2721,6 +2722,7 @@ export function usePostForm(
           dislikeCount: 0,
           commentCount: 0,
           isOptimistic: true,
+          ...(isQuoting ? { isQuotePost: true, quotedPost } : {}),
         };
         addOptimisticPost({ id: optimisticId, type: 'video', data: videoPost, createdAt: new Date() });
         // The post is up; its transcode is not. The dock follows it from here,
@@ -2760,6 +2762,7 @@ export function usePostForm(
           dislikeCount: 0,
           commentCount: 0,
           isOptimistic: true,
+          ...(isQuoting ? { isQuotePost: true, quotedPost } : {}),
         };
         addOptimisticPost({ id: optimisticId, type: 'video', data: audioPost, createdAt: new Date() });
       } else if (hasImage && media[0]) {

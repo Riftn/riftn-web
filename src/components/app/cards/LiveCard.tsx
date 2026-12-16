@@ -246,6 +246,8 @@ export function LiveCard({ stream }: LiveCardProps) {
         <ActionBar
           liveShare
           visibility={stream.visibility}
+          quotePolicy={stream.quotePolicy}
+          isOwnPost={isOwnStream}
           onLiveReaction={stream.isLive ? sendLiveReaction : undefined}
           onShareToPublicChat={shareTokenId ? () => navigate('/app/messages?chat=public', { state: { shareLiveTokenId: shareTokenId } }) : undefined}
           postId={stream.id}
