@@ -135,6 +135,9 @@
     "destructShortSecs": "{{n}}h"
   },
   "postBg": {
+    "names": {
+      "photo": "Tō pikitia"
+    },
     "addMedia": "Tāpirihia he pikitia, he GIF, he ataata rānei",
     "changeMedia": "Hurihia te pikitia, te GIF, te ataata rānei",
     "mediaType": "Kōwhiria he pikitia, he GIF, he ataata rānei.",

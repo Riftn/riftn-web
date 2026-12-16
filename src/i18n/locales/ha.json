@@ -132,6 +132,9 @@
     "destructSecs": "{{n}} daƙiƙa"
   },
   "postBg": {
+    "names": {
+      "photo": "Hotonka"
+    },
     "addMedia": "Ƙara hoto, GIF ko bidiyo",
     "changeMedia": "Canza hoto, GIF ko bidiyo",
     "mediaType": "Zaɓi hoto, GIF ko bidiyo.",

@@ -136,6 +136,9 @@
     "destructSecs": "{{n}} sikundu"
   },
   "postBg": {
+    "names": {
+      "photo": "Rikch'ayki"
+    },
     "addMedia": "Siq'iyta, GIF-ta utaq videota yapay",
     "changeMedia": "Siq'iyta, GIF-ta utaq videota tikray",
     "mediaType": "Siq'iyta, GIF-ta utaq videota akllay.",

@@ -102,6 +102,9 @@
     "timerTimeBody": "E go comot for una two {{value1}} after you send am."
   },
   "postBg": {
+    "names": {
+      "photo": "Your picture"
+    },
     "addMedia": "Add picture, GIF or video",
     "changeMedia": "Change picture, GIF or video",
     "mediaType": "Pick picture, GIF or video.",
