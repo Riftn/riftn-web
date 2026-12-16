@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"loadFailed": "ተዓዘብትኻ ክጽዕኑ ኣይከኣሉን", "empty": "ኣብዞም ሰሙናት ክሳብ ሕጂ ዝኣተወ ተዓዛቢ የለን።", "soonBody": "ሓደሽቲ፣ ዝተመልሱን ስሩዓትን ተዓዘብትን ሰዓብትን ኣብዚ ሰሙን ብሰሙን ክረኣዩ እዮም።", "soonTitle": "ተዓዘብቲ ብሰሙን ቀልጢፉ ይመጽእ ኣሎ", "howCounted": "ሓደሽቲ: ንመጀመርታ ግዜ ጽሑፋትካ ዝርእዩ። ዝተመልሱ: ቅድሚ ሕጂ ዝረኣዩ። ስሩዓት: ኣብ 3 ካብ ዝሓለፉ 4 ሰሙናት ዝረኣዩ። ሰዓብቲ: ዝስዕቡኻ ተዓዘብቲ። ዝኣተዉ ተዓዘብቲ ጥራይ።", "perWeek": "ተዓዘብቲ ብሰሙን", "followersShare": "{{pct}}% ካብ ተዓዘብቲ", "followers": "ሰዓብቲ", "regular": "ስሩዓት", "returning": "ዝተመልሱ", "new": "ሓደሽቲ", "last7": "ዝሓለፉ 7 መዓልታት", "title": "ተዓዘብቲ ብሰሙን"},
   "charts": {"noPrevious": "ነዚ ግዜ ንምውድዳር እኹል ታሪኽ የለን", "total": "ጠቕላላ", "previous": "ዝሓለፈ ግዜ", "change": "{{abs}} ({{pct}}%) ምስ ዝሓለፈ ግዜ", "compare": "ምስ ዝሓለፈ ግዜ ኣወዳድር"},
   "buildActivity": {"loadingSource": "ይጽዕን ኣሎ…", "sourceError": "ምንጪ ምጽዓን ኣይተኻእለን። እንደገና ፈትን", "parentFolder": "ወላዲ ፎልደር", "docsOnly": "ሰነዳት ጥራይ", "people": "ሰባት", "repositories": "ማእከላት ማከማቻ", "copyLink": "ናይ Riftn Git መራኸቢ ቅዳሕ", "linkCopied": "መራኸቢ ተቐዲሑ", "share": "ኣካፍል", "backToBuild": "← ህነጽ"},
   "upload": {"editVideo": "ቪድዮ ኣርም"},

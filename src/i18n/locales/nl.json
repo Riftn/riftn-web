@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"loadFailed": "Kan je publiek niet laden", "empty": "Nog geen ingelogde kijkers in deze weken.", "soonBody": "Nieuwe, terugkerende en vaste kijkers en volgers verschijnen hier per week.", "soonTitle": "Publiek per week komt binnenkort", "howCounted": "Nieuw: ziet je posts voor het eerst. Terugkerend: heeft ze eerder gezien. Vast: keek in 3 van de laatste 4 weken. Volgers: kijkers die je volgen. Alleen ingelogde kijkers.", "perWeek": "Kijkers per week", "followersShare": "{{pct}}% van de kijkers", "followers": "Volgers", "regular": "Vast", "returning": "Terugkerend", "new": "Nieuw", "last7": "afgelopen 7 dagen", "title": "Publiek per week"},
   "charts": {"noPrevious": "Niet genoeg geschiedenis om deze periode te vergelijken", "total": "Totaal", "previous": "Vorige periode", "change": "{{abs}} ({{pct}}%) t.o.v. vorige periode", "compare": "Vergelijken met vorige periode"},
   "upload": {"editVideo": "Video bewerken"},
   "moderationPage": {

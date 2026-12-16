@@ -1,4 +1,5 @@
 {
+  "audienceWeeks": {"loadFailed": "無法載入你的受眾", "empty": "這幾週還沒有已登入的觀眾。", "soonBody": "新觀眾、回訪觀眾、常客和追蹤者將按週顯示在這裡。", "soonTitle": "每週受眾即將推出", "howCounted": "新觀眾：首次看到你的貼文。回訪：以前看過。常客：最近 4 週中有 3 週觀看。追蹤者：追蹤你的觀眾。僅計算已登入觀眾。", "perWeek": "每週觀眾", "followersShare": "{{pct}}% 的觀眾", "followers": "追蹤者", "regular": "常客", "returning": "回訪", "new": "新觀眾", "last7": "過去 7 天", "title": "每週受眾"},
   "charts": {"noPrevious": "歷史資料不足，無法比較此範圍", "total": "總計", "previous": "上一期間", "change": "較上一期間 {{abs}}（{{pct}}%）", "compare": "與上一期間比較"},
   "buildActivity": {"loadingSource": "載入中…", "sourceError": "無法載入原始碼。重試", "parentFolder": "上層資料夾", "docsOnly": "僅文件", "people": "成員", "repositories": "程式庫", "copyLink": "複製 Riftn Git 連結", "linkCopied": "已複製連結", "share": "分享", "backToBuild": "← Build"},
   "upload": {"editVideo": "編輯影片"},
