@@ -1,6 +1,8 @@
 import { SCROLLER_COLORS, scrollerColor } from '@/lib/scroller-colors';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { toReelShort } from '@/lib/profile-reel';
+import { isVideoSlide } from '@/lib/short-video';
 import { isBuildingTheme } from '@/lib/building-theme';
 import { expect, it } from 'vitest';
 
@@ -96,4 +98,18 @@ it('keeps the captions clear of the right rail in Scroller', () => {
   expect(css).toMatch(/\[data-scroller-caption\] \{\s+margin-right: 64px/);
   expect(css).toContain('[data-scroller-compact]');
   expect(css).toContain('var(--scroller-accent)');
+});
+
+it('keeps cast, download and remix off non-video posts with fallback video URLs', () => {
+  const text = toReelShort({ tokenId: 42, postType: 'text', description: 'Two lines' }, 0);
+  expect(text?.reelPost?.kind).toBe('text');
+  expect(isVideoSlide(text)).toBe(false);
+  const video = { tokenId: 43, postType: 'short', videoUrl: 'https://example.org/video.mp4' };
+  expect(isVideoSlide(toReelShort(video, 0))).toBe(true);
+  expect(isVideoSlide(toReelShort({ ...video, contentRating: 'mature' }, 0))).toBe(false);
+  expect(isVideoSlide(toReelShort({ ...video, streamInfo: { isPayPerView: true } }, 0))).toBe(false);
+  expect(isVideoSlide(toReelShort({ ...video, postType: 'feed-images', imageUrl: 'https://example.org/photo.jpg' }, 0))).toBe(false);
+  const viewer = read('components/app/cards/ShortsViewer.tsx');
+  expect(viewer).toContain('const playableVideo = isVideoSlide(currentShort)');
+  expect(viewer).not.toContain('!!currentShort.videoUrl && !currentShort.imageUrls?.length');
 });
