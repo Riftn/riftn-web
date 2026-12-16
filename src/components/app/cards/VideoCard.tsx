@@ -35,7 +35,7 @@ const BountyClaimActions = lazy(() => import('./BountyClaimActions'));
 import { DhbAmount } from '@/components/app/DhbAmount';
 import { cn } from '@/lib/utils';
 import { useAutoOpenComments } from '@/hooks/use-auto-open-comments';
-import { usePostMenuContext } from '@/lib/post-menu';
+import { openWhySeeing, usePostMenuContext, type PostMenuTarget } from '@/lib/post-menu';
 import { useNavigate } from 'react-router-dom';
 import { useHandoffVideo } from '@/hooks/use-handoff-video';
 import { useVideoCardOpen } from '@/hooks/use-video-card-open';
@@ -73,6 +73,7 @@ import { useOptionalGlobalDropZone } from '@/hooks/use-global-drop-zone';
 import { AltTextBadge } from './AltTextBadge';
 import Eye from "@/components/ui/cut-icons/visibility";
 import Flag from "@/components/ui/cut-icons/report";
+import Help from "@/components/ui/cut-icons/help";
 import Ban from "@/components/ui/cut-icons/blocked";
 import Volume2 from "@/components/ui/cut-icons/volume";
 import VolumeX from "@/components/ui/cut-icons/mute";
@@ -2595,7 +2596,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
   // keeps it unreachable by those nets, permanently — do not give it one again.
   // Same fix, same reason, as [data-post-overlay-backdrop] in index.css.
   // Right-click anywhere on the card: every action for the post at the pointer.
-  const onPostContextMenu = usePostMenuContext(() => ({
+  const buildMenuTarget = (): PostMenuTarget => ({
     id: video.id,
     newPostId: video.status === 'signed' ? video.newPostId ?? null : null,
     articleSlug: video.articleSlug,
@@ -2611,6 +2612,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
     isReposted: video.isReposted,
     noTip: !!video.creatorPaymentsDisabled,
     videoUrl: requiresVideoAccess || video.isAudio || video.isLivePost ? null : video.videoUrl,
+    why: { boosted, createdAt: video.createdAt, likes: video.likeCount, comments: video.commentCount, views: video.views, categories: video.categories },
     actions: {
       comments: () => {
         if (onOpenComments) { onOpenComments(); return; }
@@ -2630,7 +2632,8 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
       edit: isOwnPost ? () => setShowEditModal(true) : undefined,
       delete: isOwnPost ? () => setShowDeleteModal(true) : undefined,
     },
-  }));
+  });
+  const onPostContextMenu = usePostMenuContext(buildMenuTarget);
 
   return (
     <div
@@ -3960,6 +3963,14 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
                 className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
               />
               </Suspense>
+            )}
+            {!isOwnPost && (
+              <button
+                onClick={() => { setShowOptionsDrawer(false); const target = buildMenuTarget(); setTimeout(() => openWhySeeing(target, undefined), 300); }}
+                className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
+              >
+                <Help className="w-5 h-5" /> {t('whySeeing.menu')}
+              </button>
             )}
             <button 
               onClick={() => {
