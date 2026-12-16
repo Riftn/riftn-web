@@ -8,9 +8,11 @@ const browser = await chromium.launch();
 await fs.mkdir('performance-results', { recursive: true });
 const results = [];
 try {
-  for (const phone of [false, true]) {
+  for (const layout of ['desktop', 'grid', 'phone']) {
+    const phone = layout === 'phone';
     const context = await browser.newContext({ viewport: phone ? { width: 393, height: 852 } : { width: 1440, height: 900 }, isMobile: phone, hasTouch: phone });
     const page = await context.newPage();
+    if (layout === 'grid') await page.addInitScript(() => localStorage.setItem('sidebar-collapsed', 'true'));
     // A cold, delayed bitmap must keep the same frame as its placeholder.
     await page.route(/\/(?:cdn-cgi\/image|images|feed-images)\//, async route => {
       await new Promise(resolve => setTimeout(resolve, 900));
@@ -46,11 +48,11 @@ try {
           const differs = size => size && (Math.abs(size.width - width) > 3 || Math.abs(size.height - height) > 3);
           const record = (before, remount = false) => {
             const active = touching || performance.now() - lastMotion < 500;
-            const correction = !active && measured != null && measured !== before.measured &&
+            const correction = innerWidth < 768 && !active && measured != null && measured !== before.measured &&
               Math.abs(width / height - Number(measured)) < 0.01;
             const detail = { key: state.key, remount, previous: before, next: { width, height, measured }, active };
-            // Correcting an unknown video fallback is intentional only after
-            // settling. Same-dimension remounts and images must never resize.
+            // A phone can correct a fallback after settling. Desktop video
+            // frames must hold through late decoding, wheel stops and returns.
             window.frameAudit[correction ? 'corrections' : 'shifts'].push(detail);
           };
           if (state.visible && differs(previous)) record(previous);
@@ -97,17 +99,23 @@ try {
         await page.mouse.move(700, 600);
         await page.mouse.wheel(0, direction * 500);
       }
-      await page.waitForTimeout(250);
+      // Include pauses beyond the 500 ms scroll-settled timer.
+      await page.waitForTimeout(!phone && i % 4 === 2 ? 950 : 250);
     }
     await page.waitForTimeout(2000);
     const audit = await page.evaluate(() => window.frameAudit);
-    const result = { phone, version, ...audit, errors };
+    const result = { layout, phone, version, ...audit, errors };
     results.push(result);
     console.log(JSON.stringify(result));
-    await page.screenshot({ path: `performance-results/frames-${phone ? 'phone' : 'desktop'}.png` });
+    await page.screenshot({ path: `performance-results/frames-${layout}.png` });
     assert.ok(audit.seen.length >= 5, 'The audit did not exercise enough media frames');
     assert.equal(audit.shifts.length, 0, 'Media resized during motion or changed without newly measured video dimensions');
     assert.equal(errors.length, 0, 'Production raised page errors');
+    if (layout === 'grid') {
+      assert.equal(await page.locator('html').getAttribute('data-sidebar-collapsed'), 'true');
+      await context.close();
+      continue;
+    }
     const scrims = await page.evaluate(() => {
       document.documentElement.dataset.theme = 'system';
       document.documentElement.dataset.systemTone = 'light';
@@ -120,7 +128,7 @@ try {
     assert.equal(scrims.unmarked, 0, 'A picture scrim is missing its explicit colour scope');
     assert.ok(scrims.colours.length > 0, 'The light-theme check did not exercise overlay text');
     assert.ok(scrims.colours.every(colour => colour === 'rgb(255, 255, 255)'), 'Picture overlay text lost white contrast in System Light');
-    await page.screenshot({ path: `performance-results/scrims-light-${phone ? 'phone' : 'desktop'}.png` });
+    await page.screenshot({ path: `performance-results/scrims-light-${layout}.png` });
     await context.close();
   }
 } finally {

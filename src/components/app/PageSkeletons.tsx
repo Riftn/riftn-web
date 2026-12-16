@@ -1,3 +1,4 @@
+import { cdnImageSrcSet } from '@/lib/media-url';
 /** Route fallbacks reserve space for the page chrome and its first content. */
 import { Skeleton } from '@/components/ui/skeleton';
 import '@/styles/home-skeleton.css';
@@ -285,7 +286,15 @@ export function ProfileSkeleton({ seed }: { seed?: ProfileSkeletonSeed | null } 
           in exactly the spot the placeholder held instead of 4-8px higher. */}
       <div data-page-bento data-glass-loading-surface className="max-sm:-mx-[7px] sm:p-px bg-zinc-900 rounded-2xl overflow-hidden">
         {seed?.coverUrl ? (
-          <img src={seed.coverUrl} alt="" className="aspect-[3/1] w-full object-cover" decoding="async" />
+          <img
+            src={seed.coverUrl}
+            srcSet={cdnImageSrcSet(seed.coverUrl, [480, 736, 1100, 1500])}
+            sizes="(min-width: 1024px) 700px, 100vw"
+            fetchPriority="high"
+            alt=""
+            className="aspect-[3/1] w-full object-cover"
+            decoding="async"
+          />
         ) : (
           <Skeleton className={`aspect-[3/1] w-full ${SK}`} />
         )}
