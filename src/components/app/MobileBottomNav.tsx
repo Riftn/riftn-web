@@ -8,7 +8,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import React, { Suspense, lazy, useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { StageNavChip } from './spaces/StageNavChip';
 import { useStage } from '@/contexts/StageContext';
-import { useScrollDirection } from '@/hooks/use-scroll-direction';
+import { revealNavChrome, useScrollDirection } from '@/hooks/use-scroll-direction';
 import { useKeyboardOpen } from '@/hooks/use-keyboard-open';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { isHomePath, isOnLiveFeed } from '@/lib/home-path';
@@ -597,15 +597,22 @@ export function MobileBottomNav() {
             })}
           </div>
           {compact && (
-            <NavLink
-              to="/app"
+            /* The folded bar's one button opens the bar again, right where the
+               finger lands. It used to run Home's own tap (scroll to the top,
+               a second tap refetching the feed), so the bar only opened once
+               that long scroll got going and a second tap reloaded the feed. */
+            <button
+              type="button"
               aria-label={navLabel('Home')}
+              aria-expanded={false}
               data-nav-active
-              onClick={(event) => handleProtectedNavClick(event, '/app')}
-              className="absolute inset-y-0 left-0 flex w-12 md:w-14 items-center justify-center text-white motion-safe:animate-in motion-safe:fade-in duration-300"
+              data-nav-unfold
+              onPointerDown={revealNavChrome}
+              onClick={revealNavChrome}
+              className="absolute inset-y-0 left-0 flex w-12 md:w-14 touch-manipulation items-center justify-center text-white motion-safe:animate-in motion-safe:fade-in duration-300 active:scale-90 motion-safe:transition-transform"
             >
               <Home data-home-nav-glyph className="w-5 h-5 md:w-6 md:h-6 drop-shadow-[0_0_12px_rgba(255,255,255,0.9)]" />
-            </NavLink>
+            </button>
           )}
           {hasStageChip && <StageNavChip />}
         </nav>
