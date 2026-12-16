@@ -5,31 +5,34 @@ const displayed = new Map<string, number>();
 const subscriptions = new Map<Element, Set<(visible: boolean) => void>>();
 let observer: IntersectionObserver | undefined;
 
-/** Hold a feed frame once seen; late decoding must not move the next post. */
+/**
+ * Reserve a frame as it approaches the screen and reuse it on scroll-back.
+ * Omit measured to keep that frame through playback and idle periods. Callers
+ * that allow a correction after scrolling pass null until they have a size.
+ */
 export function useFeedFrameAspect(key: string, candidate: number, element: RefObject<HTMLElement>, enabled = true, measured?: number | null): number {
   const valid = Number.isFinite(candidate) && candidate > 0 ? candidate : 1;
   const latest = useRef({ key, candidate: valid });
   latest.current = { key, candidate: valid };
   const frame = useRef({ key, ratio: displayed.get(key) ?? valid, preparing: false });
   if (frame.current.key !== key) frame.current = { key, ratio: displayed.get(key) ?? valid, preparing: false };
-  // Video metadata and decoded posters can correct an initial fallback frame.
-  // Image galleries omit this value and retain their reserved scroll geometry.
-  if (enabled && measured != null && Number.isFinite(measured) && measured > 0 && !isFeedScrolling()) {
+  const allowCorrection = enabled && measured !== undefined;
+  if (allowCorrection && measured != null && Number.isFinite(measured) && measured > 0 && !isFeedScrolling()) {
     frame.current.ratio = measured;
     displayed.set(key, measured);
     if (displayed.size > 1000) displayed.delete(displayed.keys().next().value!);
   }
-  if (frame.current.preparing && !displayed.has(key)) frame.current.ratio = valid;
+  if (enabled && frame.current.preparing && !displayed.has(key)) frame.current.ratio = valid;
   const [, update] = useReducer(value => value + 1, 0);
   const pendingMeasurement = useRef(measured);
   pendingMeasurement.current = measured;
   useEffect(() => {
-    if (!enabled) return;
+    if (!allowCorrection) return;
     return subscribeFeedScrollSettled(() => {
       const ratio = pendingMeasurement.current;
       if (ratio != null && Number.isFinite(ratio) && ratio > 0 && displayed.get(key) !== ratio) update();
     });
-  }, [key, enabled]);
+  }, [key, allowCorrection]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -43,6 +46,7 @@ export function useFeedFrameAspect(key: string, candidate: number, element: RefO
     const sync = (visible: boolean) => {
       if (latest.current.key !== key) return;
       const next = frame.current;
+      const before = next.ratio;
       if (visible) {
         // Before the first observer delivery, conservatively retain the initial
         // frame. A cached bitmap may decode before visibility is reported.
@@ -55,7 +59,10 @@ export function useFeedFrameAspect(key: string, candidate: number, element: RefO
         next.preparing = true;
         if (!displayed.has(key)) next.ratio = latest.current.candidate;
       }
-      update();
+      // Crossing the observer boundary usually only changes a ref. Avoid
+      // rendering the whole card again when the layout is already right.
+      next.ratio = displayed.get(key) ?? next.ratio;
+      if (next.ratio !== before) update();
     };
     let listeners = subscriptions.get(node);
     if (!listeners) {

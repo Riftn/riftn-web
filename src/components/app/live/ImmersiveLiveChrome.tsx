@@ -32,6 +32,7 @@ import Volume2 from "@/components/ui/cut-icons/volume";
 import VolumeX from "@/components/ui/cut-icons/mute";
 
 import ChevronRight from "@/components/ui/cut-icons/next";
+import Quote from "@/components/ui/cut-icons/quote";
 import X from "@/components/ui/cut-icons/close";
 import Plus from "@/components/ui/cut-icons/add";
 
@@ -120,6 +121,7 @@ export interface ImmersiveLiveChromeProps {
   badgeBalance?: number;
   avatar?: string;
   title?: string;
+  quotedPost?: import('@/lib/api/dehub/types').DeHubNFT | null;
   isLive: boolean;
   isEnded: boolean;
   /** People in the room now, from the stream socket; null until it answers. */
@@ -158,6 +160,7 @@ export function ImmersiveLiveChrome({
   badgeBalance,
   avatar,
   title,
+  quotedPost,
   isLive,
   isEnded,
   viewers,
@@ -438,6 +441,16 @@ export function ImmersiveLiveChrome({
         </span>
 
         {isLive && tapCount != null ? <LikesChip count={tapCount} /> : null}
+
+        {quotedPost?.tokenId ? (
+          <button type="button" className={cn(PILL, 'max-w-[200px] pointer-events-auto')}
+            onClick={() => { onClose?.(); navigate('/app/post/' + quotedPost.tokenId); }}>
+            <Quote className="size-3 shrink-0" />
+            <span className="truncate text-[11px] font-semibold text-white">
+              {quotedPost.name || quotedPost.description || (quotedPost.minterUser?.username ? '@' + quotedPost.minterUser.username : '#' + quotedPost.tokenId)}
+            </span>
+          </button>
+        ) : null}
 
         {title ? (
           <span className={cn(PILL, 'max-w-[220px]')}>

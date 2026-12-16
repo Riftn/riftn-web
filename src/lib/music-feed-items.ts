@@ -8,6 +8,7 @@
 import type { DeHubNFT } from '@/lib/api/dehub';
 import { buildAvatarUrl, buildImageUrl, buildVideoUrl, buildHlsUrl, extractAvatarPath } from '@/lib/media-url';
 import { formatDuration, formatViews, formatTimeAgo } from '@/lib/feed-utils';
+import { storedVideoAspect, storedVideoSizeShown } from '@/lib/video-aspect';
 import { resolveViewCount } from '@/lib/engagement';
 import type { VideoItem } from '@/types/feed.types';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
@@ -77,6 +78,8 @@ export function mapNFTToVideoItem(nft: DeHubNFT, index: number): VideoItem {
     duration: formatDuration(duration),
     videoUrl: isAudioPost ? undefined : buildVideoUrl(tokenId),
     hlsUrl: isAudioPost ? undefined : buildHlsUrl(nft.hlsUrl),
+    storedAspect: isAudioPost ? undefined : storedVideoAspect(nft.videoInfo),
+    storedAspectShown: !isAudioPost && storedVideoSizeShown(nft.videoInfo),
     audioUrl,
     audioDuration: isAudioPost ? (typeof duration === 'number' ? duration : 0) : undefined,
     isAudio: isAudioPost,

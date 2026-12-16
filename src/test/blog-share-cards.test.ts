@@ -180,6 +180,29 @@ describe('public TV document', () => {
 });
 
 describe('blog post crawler markup', () => {
+  it('links companion guides in both directions using their canonical addresses', async () => {
+    const pairs: Record<string, string[]> = JSON.parse(readFileSync(resolve(ROOT, 'src/components/blog/guide-companions.json'), 'utf8'));
+    const links = new Map<string, Set<string>>();
+    for (const [slug, others] of Object.entries(pairs)) {
+      for (const other of others) {
+        expect(other).not.toBe(slug);
+        for (const [from, to] of [[slug, other], [other, slug]]) {
+          if (!links.has(from)) links.set(from, new Set());
+          links.get(from)!.add(to);
+        }
+      }
+    }
+    for (const [slug, expected] of links) {
+      expect(expected.size).toBeLessThanOrEqual(2);
+      expect(manifest.some(post => post.slug === slug), slug).toBe(true);
+      const response = await worker.fetch(new Request('https://riftn.com/guides/' + slug, {
+        headers: { 'User-Agent': 'Googlebot', Accept: 'text/html' },
+      }), makeEnv(), { waitUntil() {} });
+      const nav = (await response.text()).match(/<nav aria-label="More from the Riftn blog">([\s\S]*?)<\/nav>/)?.[1];
+      for (const target of expected) expect(nav, slug).toContain('href="https://riftn.com/guides/' + target + '"');
+    }
+  }, 20000);
+
   it('lists each current guide once with the same revision in both sitemaps', () => {
     const guides = readFileSync(resolve(ROOT, 'public/sitemap-guides.xml'), 'utf8');
     const all = readFileSync(resolve(ROOT, 'public/sitemap-static.xml'), 'utf8');
