@@ -1,80 +1,77 @@
-/* A feed click opens a fixed layer. Keep the underlying feed's column
-   widths and scroll position intact for Back. A direct link has no layer. */
 @media (min-width: 1024px) {
-  /* Before either the route chunk or its data is ready there is no post
-     shape yet. Hold the sidebars out of the first paint. A retained photo
-     or text card has its own layout already, so leave that one alone. */
-  [data-app-columns]:has(> [data-post-route]):not(:has([data-post-page], [data-retained-post-dock])) > :is([data-desktop-left-rail], [data-desktop-right-rail]),
-  [data-app-columns]:has([data-watch-post]) > :is([data-desktop-left-rail], [data-desktop-right-rail]) {
+  /* Keep the shell, including search, at its normal width throughout loading.
+     Only the contents below search can change on a post route. */
+  [data-app-columns]:has(> [data-post-route]) [data-right-rail-skeleton] > :not(:first-child),
+  [data-app-columns]:has(> [data-post-route]):not(:has([data-post-page], [data-retained-post-dock])) [data-rail-panels],
+  [data-app-columns]:has(> [data-post-route] [data-post-page] .post-quiet-loader) [data-rail-panels] {
     visibility: hidden;
   }
 
-  [data-app-columns]:has(> [data-post-route]):not(:has([data-post-page], [data-post-overlay])),
-  [data-app-columns]:has([data-watch-post]):not(:has([data-post-overlay])) {
-    max-width: 96rem !important;
+  [data-desktop-right-rail]:has([data-rail-discussion] > :not([hidden])) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
   }
 
-  [data-app-columns]:has(> [data-post-route]):not(:has([data-post-page], [data-post-overlay])) > :is([data-desktop-left-rail], [data-desktop-right-rail]),
-  [data-app-columns]:has([data-watch-post]):not(:has([data-post-overlay])) > :is([data-desktop-left-rail], [data-desktop-right-rail]) {
-    display: none !important;
+  [data-rail-panels]:has(+ [data-rail-discussion] > :not([hidden])),
+  [data-rail-discussion]:not(:has(> :not([hidden]))),
+  [data-watch-post]:has([data-discussion-open]) [data-post-head-actions] [data-head-options] {
+    display: none;
   }
 
-  [data-main-panel][data-post-route]:not(:has([data-post-page], [data-retained-post-dock])) > :is([data-post-overlay], [data-post-overlay-backdrop]),
-  [data-main-panel]:has([data-watch-post]) > :is([data-post-overlay], [data-post-overlay-backdrop]) {
-    left: 0 !important;
-    width: 100% !important;
+  [data-rail-discussion] {
+    flex: 1;
+    min-height: 0;
+    margin-top: 12px;
   }
 
-  [data-watch-post] {
-    margin-inline: auto;
-    width: min(100%, 96rem);
-    --post-media-max-h: max(20rem, calc(100dvh - 13rem));
+  /* Keep the player and full-width controls in place. Only the image layers
+     take the clip's natural width when the space beside them fits replies. */
+  [data-watch-body]:not([data-live-card]) {
+    position: relative;
   }
 
-  [data-watch-body][data-discussion-open] {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(21rem, 29%, 26rem);
-    gap: clamp(1rem, 1.5vw, 1.5rem);
+  [data-watch-anchor] {
+    display: none;
   }
 
-  /* The stream card owns both the transport and its single chat room.
-     Let the room span the picture and actions below the creator row. */
-  [data-live-card][data-discussion-open] {
-    grid-template-rows: auto min-content 1fr;
-    row-gap: 0;
+  [data-watch-inline] [data-watch-aspect] > [data-video-picture] {
+    width: var(--watch-picture-width);
+    right: auto;
+    overflow: hidden;
+    border-radius: inherit;
   }
 
-  [data-live-card][data-discussion-open] > [data-live-streamer] {
-    grid-column: 1 / -1;
+  [data-watch-inline] > [data-watch-anchor] {
+    display: block;
+    position: absolute;
+    z-index: 2;
   }
 
-  [data-live-card][data-watch-body] > [data-media-full]:not([data-live-fullscreen]) {
-    width: 100%;
-    min-width: 0;
-    max-height: var(--post-media-max-h);
-    align-self: start;
-  }
-
-  [data-live-card] > [data-watch-discussion] {
-    grid-column: 2;
-    grid-row: 2 / 4;
-    height: var(--discussion-height);
-    align-self: start;
+  /* Wide feeds have deliberately disabled their right column. */
+  [data-no-right-rail] [data-watch-body]:not([data-watch-inline]) > [data-watch-anchor]:has(> :not([hidden])) {
+    display: block;
+    height: min(70dvh, 38rem);
+    margin-top: 1rem;
   }
 
   [data-watch-discussion] {
     container-type: inline-size;
-    position: sticky;
-    top: 4rem;
-    /* The first frame also has the creator row above the video. Leave space
-       for both that row and the navigation so the entire composer is visible. */
-    --discussion-height: max(16rem, calc(100dvh - 8.5rem));
-    min-height: min(26rem, var(--discussion-height));
-    max-height: var(--discussion-height);
+    position: relative;
+    width: 100%;
+    height: 100%;
     min-width: 0;
-    border: 1px solid rgb(255 255 255 / 10%);
-    background: rgb(255 255 255 / 4%);
-    border-radius: 1rem;
+  }
+
+  html[data-theme] [data-watch-discussion] > [data-comments-wrapper] {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+
+  html[data-theme] [data-watch-discussion] [data-comments-wrapper] > [data-comments-section] {
+    padding-inline: 0 !important;
   }
 
   [data-watch-discussion] [data-comments-list] > div {
@@ -103,32 +100,28 @@
     grid-column: 1;
   }
 
-  .watch-sort-label {
-    display: none;
-  }
+  /* In the narrower sidebar, keep Options and Close together on the title
+     line, with the discussion tools on the second line. */
+  @container (max-width: 20rem) {
+    [data-stage-comments-head] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
 
-  @container (min-width: 25rem) {
-    .watch-sort-label {
-      display: inline;
+    [data-stage-comments-head] > div:last-child {
+      grid-area: 1 / 2;
+    }
+
+    [data-stage-comments-head] > div:not(:last-child) {
+      grid-column: 1 / -1;
+      width: 100%;
+      justify-content: space-between;
     }
   }
 
-  [data-watch-post] [data-live-details] {
-    display: flex;
-    flex-direction: column;
-  }
-
-  [data-watch-post] [data-live-title] {
-    order: -1;
-    margin: 0 0 0.5rem;
-  }
-
-  [data-watch-post] [data-live-title] h3,
-  [data-watch-post] [data-card-caption] h3 {
-    font-size: clamp(1.125rem, 1.6vw, 1.5rem);
-    font-weight: 600;
-    line-height: 1.25;
-    letter-spacing: -0.025em;
-    overflow-wrap: anywhere;
+  @container (width > 20rem) and (width < 25rem) {
+    .watch-sort-label {
+      display: none;
+    }
   }
 }
