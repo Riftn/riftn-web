@@ -80,6 +80,7 @@ const SheetContent = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Con
       <OverlayOpenTracker />
       <SheetOverlay />
       <SheetPrimitive.Content
+        data-theme-overlay="sheet"
         ref={surfaceRef}
         className={cn(sheetVariants({ side }), className)}
         {...props}
