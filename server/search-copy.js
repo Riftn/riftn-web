@@ -502,20 +502,6 @@ export function requestPreview(name, text, status) {
   return { title, description };
 }
 
-export function listingPreview(name, storeName, text) {
-  const label = name + ', ' + storeName;
-  const suffix = Array.from(label).length < 24 ? ' | Product Details on Riftn Stores' : ' on Riftn';
-  const title = fit(label, 70 - suffix.length) + suffix;
-  const description = withContext(text, [
-    `View ${name} from ${storeName} on Riftn. Check the current price and availability and explore other listings from the same seller.`,
-    `Check the price and availability of ${name} from ${storeName} and browse the seller’s other items on Riftn.`,
-    'Check the current price and availability on Riftn and explore more listings from the same seller.',
-    'View the price and availability in the seller’s Riftn store.',
-    'Check availability on Riftn.',
-  ]);
-  return { title, description };
-}
-
 export function proposalSummary(description, status, votes) {
   return withContext(description, [
     `This Riftn proposal is marked ${status} and has ${votes} ${votes === 1 ? 'vote' : 'votes'}. Read the discussion and review the voting results on the governance page.`,
