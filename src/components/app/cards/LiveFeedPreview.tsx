@@ -50,7 +50,9 @@ import type { WhepSubscription } from '@/lib/livepeer/whep';
 import { snapshot, stashLiveSession } from '@/lib/live-handoff';
 import { openLiveMini } from '@/lib/live-mini';
 import type { PreviewAudienceHandoff } from '../live/live-audience-profile';
-import { Minimize, PictureInPicture2 } from "lucide-react";
+import Minimize from "@/components/ui/cut-icons/exit-fullscreen";
+import PictureInPicture2 from "@/components/ui/cut-icons/picture-in-picture";
+import { MediaControlIcon } from "@/components/app/video/MediaControlIcon";
 import Volume2 from "@/components/ui/cut-icons/volume";
 import VolumeX from "@/components/ui/cut-icons/mute";
 import Maximize from "@/components/ui/cut-icons/fullscreen";
@@ -517,8 +519,8 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fal
         </div>
       )}
       {(controlsVisible || isFullscreen) && (
-        <div data-video-controls className="absolute bottom-0 inset-x-0 z-10 flex items-center gap-2 px-3 pb-3 pt-6 bg-gradient-to-t from-black/80 to-transparent" onClick={(event) => event.stopPropagation()}>
-          <button type="button" aria-label={paused ? _copy("copy.436e61016e26", { defaultValue: "Play" }) : _copy("copy.858e4ba7a29f", { defaultValue: "Pause" })} className="h-8 w-8 rounded-xl bg-black/40 border border-white/10 text-white flex items-center justify-center" onClick={() => {
+        <div data-video-controls data-video-button-row className="absolute bottom-0 inset-x-0 z-10 flex items-center gap-1 px-2 pb-1.5 pt-8 bg-gradient-to-t from-black/60 to-transparent" onClick={(event) => event.stopPropagation()}>
+          <button type="button" aria-label={paused ? _copy("copy.436e61016e26", { defaultValue: "Play" }) : _copy("copy.858e4ba7a29f", { defaultValue: "Pause" })} data-video-bare className="flex h-8 w-8 shrink-0 items-center justify-center text-white" onClick={() => {
             const el = videoRef.current;
             if (!el) return;
             if (failed) { setFailed(false); return; }
@@ -528,18 +530,18 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, className, fal
             }
             else el.pause();
           }}>
-            {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+            <MediaControlIcon icon={paused ? Play : Pause} />
           </button>
           <div className="flex-1" />
-          {onToggleMute && <button type="button" aria-label={muted ? _copy("copy.ce4ee4efc5e3", { defaultValue: "Unmute" }) : _copy("copy.8dd6857baf02", { defaultValue: "Mute" })} onClick={onToggleMute} className="h-8 w-8 rounded-xl bg-black/40 border border-white/10 text-white flex items-center justify-center">
-            {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+          {onToggleMute && <button type="button" aria-label={muted ? _copy("copy.ce4ee4efc5e3", { defaultValue: "Unmute" }) : _copy("copy.8dd6857baf02", { defaultValue: "Mute" })} onClick={onToggleMute} data-video-bare className="flex h-8 w-8 shrink-0 items-center justify-center text-white">
+            <MediaControlIcon icon={muted ? VolumeX : Volume2} />
           </button>}
-          {document.pictureInPictureEnabled && <button type="button" aria-label={_copy("copy.c49677dc5ccd", { defaultValue: "Picture in picture" })} className="h-8 w-8 rounded-xl bg-black/40 border border-white/10 text-white flex items-center justify-center" onClick={() => {
+          {document.pictureInPictureEnabled && <button type="button" aria-label={_copy("copy.c49677dc5ccd", { defaultValue: "Picture in picture" })} data-video-bare className="flex h-8 w-8 shrink-0 items-center justify-center text-white" onClick={() => {
             if (document.pictureInPictureElement) void document.exitPictureInPicture().catch(() => undefined);
             else void videoRef.current?.requestPictureInPicture().catch(() => undefined);
-          }}><PictureInPicture2 className="h-4 w-4" /></button>}
-          <button type="button" aria-label={isFullscreen ? _copy("copy.37fd4e355ba3", { defaultValue: "Exit fullscreen" }) : _copy("copy.c461dbb2bab7", { defaultValue: "Fullscreen" })} onClick={() => toggleFullscreen()} className="h-8 w-8 rounded-xl bg-black/40 border border-white/10 text-white flex items-center justify-center">
-            {isFullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
+          }}><MediaControlIcon icon={PictureInPicture2} /></button>}
+          <button type="button" aria-label={isFullscreen ? _copy("copy.37fd4e355ba3", { defaultValue: "Exit fullscreen" }) : _copy("copy.c461dbb2bab7", { defaultValue: "Fullscreen" })} onClick={() => toggleFullscreen()} data-video-bare className="flex h-8 w-8 shrink-0 items-center justify-center text-white">
+            <MediaControlIcon icon={isFullscreen ? Minimize : Maximize} />
           </button>
         </div>
       )}

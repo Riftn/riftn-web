@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Play from '@/components/ui/cut-icons/play';
 import Pause from '@/components/ui/cut-icons/pause';
+import { MediaControlIcon } from '@/components/app/video/MediaControlIcon';
 import { cn } from '@/lib/utils';
 import { formatBehind, isBehindLive, type TimeshiftSnap } from '@/lib/live/timeshift';
 
@@ -206,9 +207,10 @@ export function LiveTimelineBar({ timeshift, className }: { timeshift: LiveTimes
         data-on-media
         onClick={() => timeshift.togglePlay()}
         aria-label={snap.paused ? t('audioPost.play', 'Play') : t('audioPost.pause', 'Pause')}
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white transition-colors hover:bg-white/10"
+        data-video-bare
+        className="flex h-8 w-8 shrink-0 items-center justify-center text-white"
       >
-        {snap.paused ? <Play className="h-4 w-4 fill-white" /> : <Pause className="h-4 w-4 fill-white" />}
+        <MediaControlIcon icon={snap.paused ? Play : Pause} />
       </button>
       <LiveTag snap={snap} onGoLive={timeshift.goLive} className="shrink-0 py-0.5 text-xs" />
       <div
