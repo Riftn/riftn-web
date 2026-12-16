@@ -1,3 +1,4 @@
+import { useSharedListing } from '@/hooks/useSharedListing';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
 /**
@@ -11,8 +12,8 @@ import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
  */
 
 import { useTranslation } from 'react-i18next';
-import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import Check from "@/components/ui/cut-icons/check";
 
 import Search from "@/components/ui/cut-icons/search";
@@ -70,16 +71,20 @@ export function BrowseTab() {
     maxPriceDhb,
   });
 
-  // Drop the deep-link param once it has been read into the box, so a later
-  // search does not fight a stale URL.
-  useEffect(() => {
-    if (!searchParams.get('handle')) return;
+  const { pathname } = useLocation();
+  const handle = /^\/(?:app\/)?accounts\/?$/.test(pathname) ? searchParams.get('handle') || '' : '';
+  useSharedListing<AccountListing>(handle, debouncedSearch, data?.listings, setSelected, value => {
+    setMinPriceDhb(undefined);
+    setMaxPriceDhb(undefined);
+    setSort('newest');
+    setSearch(value);
+  });
+  const clearSharedHandle = () => {
+    if (!handle) return;
     const next = new URLSearchParams(searchParams);
     next.delete('handle');
     setSearchParams(next, { replace: true });
-    // Runs once for the incoming link.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  };
 
   const listings = data?.listings ?? [];
   const hasPriceFilter = minPriceDhb !== undefined || maxPriceDhb !== undefined;
@@ -99,7 +104,7 @@ export function BrowseTab() {
         <Input
           type="search"
           value={search}
-          onChange={e => setSearch(e.target.value)}
+          onChange={e => { clearSharedHandle(); setSearch(e.target.value); }}
           placeholder={t('accounts.searchPlaceholder')}
           spellCheck={false}
           autoCapitalize="none"
@@ -201,7 +206,7 @@ export function BrowseTab() {
       <BuyAccountDrawer
         listing={selected}
         open={!!selected}
-        onClose={() => setSelected(null)}
+        onClose={() => { setSelected(null); clearSharedHandle(); }}
       />
 
       {!isAuthenticated && listings.length > 0 && (
