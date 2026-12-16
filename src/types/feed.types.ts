@@ -427,6 +427,7 @@ export interface ImagePost extends BaseFeedItem {
  * Live stream content
  */
 export interface LiveStream extends BaseFeedItem {
+  articleSlug?: string;
   externalHls?: string;
   liveStatus?: string;
   type: 'live';

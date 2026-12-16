@@ -348,6 +348,18 @@ export async function unpinLiveChatMessage(_roomId: string, messageId: string): 
   });
 }
 
+/**
+ * Public Chat moderators: mark a line as moved to a debate they just started
+ * on the Debates board. The line stays and everyone sees a link to the debate.
+ */
+export async function moveLiveChatLineToDebate(messageId: string, debateId: string, title: string): Promise<void> {
+  await apiCall(`/api/livechat/mod/move-to-debate/${messageId}`, {
+    method: 'POST',
+    body: { debateId, title },
+    requiresAuth: true,
+  });
+}
+
 export async function banLiveChatUser(_roomId: string, userAddress: string): Promise<void> {
   await apiCall('/api/livechat/mod/ban', {
     method: 'POST',

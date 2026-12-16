@@ -1,17 +1,14 @@
 <div align="center">
 
-# DeHub
+# Riftn
 
-**The open, user-owned social network for Web3 creators and communities.**
+[Riftn](https://riftn.com) · [User guide](https://riftn.com/docs/dapps) · [Riftn Git](https://git.riftn.com/Riftn/riftn-web) · [GitHub mirror](https://github.com/Riftn/riftn-web)
 
-DeHub is a decentralized, wallet-native platform that blends social feeds, long-form
-video, shorts, live audio/video, communities, messaging, an on-chain creator economy,
-and an in-browser video editor — all in a single React application. It powers
-[dehub.io](https://riftn.com).
+The web client for publishing posts, watching live streams and replays, joining communities and editing video in the browser.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 ![React](https://img.shields.io/badge/React-18-61dafb.svg)
-![Vite](https://img.shields.io/badge/Vite-5-646cff.svg)
+![Vite](https://img.shields.io/badge/Vite-8-646cff.svg)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6.svg)
 
 </div>
@@ -34,19 +31,9 @@ and an in-browser video editor — all in a single React application. It powers
 
 ## Overview
 
-DeHub is a single-page web application that gives creators an identity, an audience, and
-a wallet in one place. Authentication is **wallet-native** — users sign in with a social,
-email, or SMS login and DeHub provisions a **self-custodial wallet in the browser**: a
-BIP-39 seed generated on the device, encrypted client-side with AES-256-GCM behind an
-Argon2id-derived key, and paired with a Safe smart account. No third-party key custodian
-is involved, and no plaintext key ever reaches a DeHub server. Content can be tokenized,
-monetized, and rewarded on-chain, while everyday social interactions (feed, comments, DMs,
-communities, live rooms) stay fast and familiar.
+Choose a feed, open a creator profile or join a conversation. On desktop, Scroller keeps navigation alongside the feed and offers nine accent colours. Colourful provides a separate navigation style.
 
-The web app is the frontend of a larger system: it talks to a core social API running on
-decentralized compute, a suite of serverless functions for AI/compute/payments, and
-several EVM chains plus Solana. **Post text lives on-chain** — permanently, immutably, and
-beyond the reach of any single host or takedown request.
+For the Android and iOS clients, see [Riftn Mobile](https://git.riftn.com/Riftn/riftn-mobile).
 
 ## Features
 
@@ -62,36 +49,30 @@ beyond the reach of any single host or takedown request.
 - Nine reactions weighted by the reactor's staking badge, threaded comments, and creator-set
   mature-content ratings that keep marked posts off public discovery
 - Automatic translation of posts, comments and live stage captions into 100+ languages
-- Ten appearance themes, two of which hide a playable game
+**Wallet and rewards**
 
-**Web3 & finance**
-- Built-in wallet: balances, send/receive, buy, and cross-chain bridging
-- Token swaps and staking with reward badges, priced in dollars against the live DHB price
-  and lendable to other accounts one delegation slot per tier climbed
-- A daily posting allowance that scales with your badge, with DHB charged pro-rata on overage
-- Governance proposals and voting
-- Leaderboards and market data
-- Tokenized posts / watch-to-earn, fractional ownership, and tokenized subscriptions —
-  minting is optional, so a post can publish off-chain and be minted later
+- On [Buy](https://riftn.com/buy), enter an amount and currency to compare Peer estimates for USDC on Base. Each offer shows the net amount, fee and any deposit requirement. Refresh expired estimates. With a verified account, you can review and confirm offers that release automatically and require no security deposit.
+- The $RIFT launch notification list is separate from Peer estimates.
+- See the [badge guide](https://riftn.com/docs/dapps#badges) for account tiers and posting allowances.
 
 **Creator & AI**
 - In-browser video editor with a timeline, multi-track editing, and export
 - AI assistant plus generation tools for images, video, music, and voice
-- AI agents, a no-code app Builder, and MCP connectors to bring DeHub into ChatGPT and Claude
+- AI agents, a no-code app Builder, and MCP connectors to bring Riftn into ChatGPT and Claude
 - An arcade of five browser games shipped in this repo — King's Gambit, Riftoff,
   Jungle Trail, Street Slayer and Trenchstar (which also runs in a WebXR headset)
 
 **Marketplace & commerce**
 - Self-serve advertising platform with campaign management
 - Affiliate/referral program with attribution
-- Bounty Hunting: a native task board with escrow and dispute arbitration, paid in DHB or USDC
+- Bounty Hunting: a native task board with escrow and dispute arbitration
 - Stores, events, and a premium subscription tier
 
 ## Tech stack
 
 | Area | Technologies |
 | --- | --- |
-| Framework | React 18, Vite 5, TypeScript 5, React Router 6 |
+| Framework | React 18, Vite 8, TypeScript 5, React Router 7 |
 | Styling / UI | Tailwind CSS 3, shadcn/ui on Radix UI, Framer Motion, lucide-react |
 | State / data | TanStack Query, Zustand, React Hook Form + Zod |
 | Web3 | wagmi, viem, RainbowKit, ethers, in-house self-custody wallet (BIP-39 + AES-256-GCM/Argon2id), account abstraction (Safe via Pimlico/permissionless), MetaMask & Coinbase & WalletConnect SDKs, Solana web3.js |
@@ -100,62 +81,13 @@ beyond the reach of any single host or takedown request.
 | Payments | Stripe |
 | i18n / content | i18next, react-markdown, react-helmet-async |
 | Tooling | ESLint 9, Vitest, Testing Library |
-| Infrastructure | Cloudflare Workers (SPA edge), Cloudflare R2 + CDN (media, zero egress), Akash Network (decentralized compute for the core API), DeHub DePIN nodes (storage/transcode/delivery) |
+| Infrastructure | Cloudflare Workers (SPA edge), Cloudflare R2 + CDN (media, zero egress), Akash Network (decentralized compute for the core API), Riftn DePIN nodes (storage/transcode/delivery) |
 
 ## Architecture
 
-DeHub's web app is a client to three backends: a core social API on decentralized compute,
-Supabase (serverless compute + data), and public blockchains. Nothing in the stack depends
-on a centralized cloud provider for the parts that matter — compute runs on Akash, media
-has a DePIN copy behind the CDN, and post text is written to chain.
+Cloudflare Workers serves the React app and handles routing, link previews and the stats endpoint. The browser uses the social API for feeds and messaging. Wallet code lives in `src/lib/wallet-core`. Publishing a post and minting it on-chain are separate actions.
 
-```mermaid
-flowchart TD
-    U[User's browser] --> SPA[DeHub SPA<br/>React + Vite on Cloudflare Workers]
-    SPA -->|feed, auth, DMs, payments| API[Core API<br/>NestJS · api.dehub.io<br/>on Akash Network]
-    SPA -->|AI, media, share images,<br/>sitemaps, webhooks| EF[Supabase Edge Functions<br/>Deno]
-    SPA -->|reads/writes| DB[(Supabase Postgres)]
-    SPA -->|wallet ops, swaps, staking,<br/>post text| CHAIN[EVM chains: Base · BNB · Ethereum<br/>+ Solana]
-    SPA -->|login → in-browser<br/>self-custody wallet| WALLET[DeHub wallet core<br/>BIP-39 · AES-256-GCM · Argon2id<br/>+ Safe smart account]
-    EF --> DB
-    API --> CHAIN
-    SPA -->|media| CDN[Cloudflare CDN + R2<br/>zero egress fees]
-    CDN -.->|replicated backup| DEPIN[(DeHub DePIN storage nodes)]
-    CHAIN --> TEXT[Post text: permanent,<br/>immutable, uncensorable]
-```
-
-- **Frontend** — a Vite + React SPA deployed as a Cloudflare Worker with static assets
-  (`CLOUDFLARE_WORKER_SEO.js` injects metadata for crawlers and serves the domain-move
-  301s for dehub.net and www). The wallet stack is aggressively code-split out of the
-  entry bundle and lazy-loaded to keep first paint fast.
-- **Core API (`api.dehub.io`)** — the primary social backend (feed, wallet auth, DMs over
-  Socket.IO, payments), deployed to **Akash Network** decentralized compute (it previously
-  ran on DigitalOcean droplets). The SPA prefetches the feed at boot for a fast cold start.
-- **Supabase** — Postgres plus a large set of Deno **edge functions** for AI (chat, image,
-  video, music, voice, translation, transcription), payments (Stripe), ads, on-chain data
-  sync, share-image rendering, sitemaps, and MCP.
-- **Identity & keys** — DeHub runs its **own** wallet/encryption stack (`src/lib/wallet-core`,
-  `src/lib/smart-wallet`); **Web3Auth is no longer part of the login path**. Login identity
-  comes from Supabase Auth (email OTP / social OAuth), and the wallet itself is derived from
-  a BIP-39 seed generated on-device, sealed with AES-256-GCM under an Argon2id key
-  (64 MiB, t=3 — well above the OWASP baseline, and stronger than the PBKDF2 wallets it
-  replaced), and only ever stored as ciphertext. Decrypted key material lives in JS memory
-  only — never in localStorage or sessionStorage. The derived EOA drives a Safe smart
-  account, and the core API issues a short-lived session token. The app no longer recovers
-  Web3Auth-era keys; a pre-migration account that was never moved over is handled by support.
-- **Chains** — EVM (Base, BNB Chain, Ethereum) and Solana. DHB is DeHub's native token.
-- **Text content is on-chain** — post bodies, comments and other text are written to chain
-  as part of the tokenized post, so they are **permanent, immutable and impossible to
-  censor**: no DeHub server, host, or CDN can edit or remove them, and the content survives
-  even if every DeHub-operated service disappears. Off-chain databases hold only indexes
-  and caches of that canonical on-chain text.
-- **Media, CDN & storage** — user media is served through **Cloudflare CDN backed by
-  Cloudflare R2**, chosen because R2 has **no egress fees** (video-heavy traffic on
-  per-GB-egress object storage was the single largest infra cost). Every object is also
-  **replicated to DeHub's DePIN storage nodes** as an independent backup, so the platform
-  keeps a decentralized copy of all media rather than trusting one provider. Some older
-  asset URLs still resolve through the previous object-storage host while the back catalog
-  finishes migrating.
+The frontend, database migrations and Edge Functions have separate release paths. A frontend deployment alone leaves backend code and schema unchanged.
 
 ## Project structure
 
@@ -193,9 +125,9 @@ flowchart TD
 ### Installation
 
 ```sh
-git clone https://github.com/Riftn/riftn-web.git
-cd dehubweb
-npm install --legacy-peer-deps
+git clone https://git.riftn.com/Riftn/riftn-web.git
+cd riftn-web
+npm ci --legacy-peer-deps
 ```
 
 > `--legacy-peer-deps` is required — it matches the CI build configuration.
@@ -213,8 +145,7 @@ profiles) is served by the production core API, which restricts cross-origin req
 ## Environment variables
 
 Copy `.env.example` to `.env` and fill in the values. All variables are **client-side
-(`VITE_*`) publishable keys** — they ship in the browser bundle by design and are safe to
-commit. Real secrets live in the Supabase/Cloudflare environment, never in the repo.
+(`VITE_*`) publishable keys** — they ship in the browser bundle by design. Real secrets live in the Supabase/Cloudflare environment, never in the repo.
 
 | Variable | Purpose |
 | --- | --- |
@@ -236,31 +167,9 @@ commit. Real secrets live in the Supabase/Cloudflare environment, never in the r
 
 ## Deployment
 
-The app builds with `npm run build` and deploys `dist/` as Cloudflare Worker static
-assets (see `wrangler.jsonc`; Workers Builds deploys on push to main). The worker handles
-the SPA fallback, crawler metadata, alias-host 301s, and the `/api/stats` endpoint behind
-the live-stats page; `public/_headers` carries cache and security headers. Supabase edge
-functions and database migrations live under `supabase/` and are deployed to the Supabase
-project separately from the frontend.
+Open a pull request against `main` on Riftn Git. Hosted checks cover types, guardrails, four Vitest groups and the web build. Verify the reviewed revision before publishing the Worker and its static assets to [riftn.com](https://riftn.com).
 
-### Worker secret — live stats
-
-`/stats` reads real visitor numbers from Cloudflare's GraphQL Analytics API, which needs
-one API token on the worker:
-
-```
-wrangler secret put CF_ANALYTICS_TOKEN
-```
-
-Create the token in the Cloudflare dashboard with **Zone → Analytics → Read** on
-`dehub.io` (nothing else — it is only ever used for read-only aggregate queries). The
-zone tag is not a secret and is compiled in; override it with a `CF_ZONE_TAG` var if the
-zone ever changes. Until the token is set, `/api/stats` answers `501 {"ok":false,
-"reason":"unconfigured"}` and the page says so rather than displaying invented numbers.
-
-The rest of the platform deploys outside this repo: the core API ships as a container to
-**Akash Network**, media lands in **Cloudflare R2** (fronted by the CDN, replicated to the
-DePIN storage nodes), and post text is committed on-chain by the tokenized-post contracts.
+For live stats, configure `CF_ANALYTICS_TOKEN` as a Worker secret with read access to zone analytics. Keep credentials out of the browser bundle.
 
 ## Contributing
 

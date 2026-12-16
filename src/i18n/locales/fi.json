@@ -4419,6 +4419,7 @@
     },
     "definitions": {
       "title": "Mitä luvut tarkoittavat",
+      "members": "Jokainen Riftn-tili, laskettu kerran.",
       "visitorsTerm": "Kävijät",
       "visitors": "— yksilölliset IP-osoitteet, jotka Cloudflare näki sinä päivänä. Lähellä ihmisten määrää, mutta ei sama: yhdellä yhteydellä oleva toimisto lasketaan kerran, ja wifin ja mobiilidatan välillä vaihtava puhelin kahdesti.",
       "pageViewsTerm": "Sivunäytöt",

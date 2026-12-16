@@ -81,7 +81,7 @@ Getting live is deliberately close to what you already know from other platforms
 4. **Decide how you monetise.** Enable tips, set up tokenised subscriptions, and choose whether specific content is free, pay-per-view or token-gated.
 5. **Go live and keep the audience.** Because your stream sits on a social feed, viewers who find you live can follow, subscribe and keep seeing your posts afterwards, so a single good stream compounds instead of evaporating.
 
-Earnings settle to the wallet you control. The DHB token ($DHB) is the ecosystem token underpinning tips, subscriptions and rewards, and Riftn also runs a card and crypto off-ramp so on-chain earnings can move into everyday spending.
+Before moving paid work, check how your account can receive and use earnings. Legacy DHB and in-app RIFT credits are separate assets.
 
 ## Is web3 live streaming ready for full-time creators?
 

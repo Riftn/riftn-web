@@ -228,12 +228,12 @@ export default function ComparePage() {
           </details>
           <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label={copy('viewLabel', 'Which features to show')}>
             {views.map(option => (
-              <button key={option.id} type="button" aria-pressed={view === option.id} onClick={() => setView(option.id)} className={cn('rounded-full border px-3 py-1 text-xs font-medium transition-colors', view === option.id ? 'border-white bg-white text-black' : 'border-white/15 text-zinc-300 hover:border-white/40 hover:text-white')}>
+              <button key={option.id} type="button" aria-pressed={view === option.id} onClick={() => setView(option.id)} className={cn('min-h-[34px] rounded-[10px] border px-3 py-1 text-xs font-medium transition-colors', view === option.id ? 'border-white bg-white text-black' : 'border-white/15 text-zinc-300 hover:border-white/40 hover:text-white')}>
                 {view === option.id && <svg viewBox="0 0 16 16" className="-ml-0.5 mr-1 inline h-3 w-3 align-[-1px]" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>}
                 {option.label}
               </button>
             ))}
-            {sort === 'category' && <button type="button" onClick={() => setCollapsed(allCollapsed ? new Set() : new Set(groups.map(g => g.category)))} className="ml-auto rounded-full px-2 py-1 text-xs text-zinc-400 underline-offset-4 hover:text-white hover:underline">
+            {sort === 'category' && <button type="button" onClick={() => setCollapsed(allCollapsed ? new Set() : new Set(groups.map(g => g.category)))} className="ml-auto min-h-[34px] rounded-[10px] px-2 py-1 text-xs text-zinc-400 underline-offset-4 hover:text-white hover:underline">
               {allCollapsed ? copy('expandAll', 'Open all sections') : copy('collapseAll', 'Close all sections')}
             </button>}
           </div>

@@ -389,6 +389,9 @@ export function PostActionBar({
     if (wasBroadcast) onCloseModal?.();
   };
 
+  const attachmentLabel = isLive
+    ? _copy("copy.baf75275d4f5", { defaultValue: "Set live preview image or video" })
+    : hasImage ? _copy("copy.04136060b40f", { defaultValue: "Add image" }) : hasVideo ? _copy("copy.e9594fc595b1", { defaultValue: "Replace video" }) : _copy("copy.9f343703fd8d", { defaultValue: "Add image or video" });
   const showUploadBar = isPosting && (uploadProgress ?? 0) > 0;
 
   return (
@@ -528,7 +531,8 @@ export function PostActionBar({
             <TooltipTrigger asChild>
               <button 
                 type="button" 
-                onClick={onCameraCapture} 
+                aria-label={t("post.takePhotoOrVideo")}
+                onClick={onCameraCapture}
                 className="p-2 hover:bg-white/10 rounded-xl transition-colors"
               >
                 <Camera className="w-5 h-5 text-white" />
@@ -546,6 +550,7 @@ export function PostActionBar({
             <TooltipTrigger asChild>
               <button
                 type="button"
+                aria-label={attachmentLabel}
                 onClick={() => attachmentInputRef.current?.click()}
                 className="p-2 hover:bg-white/10 rounded-xl transition-colors"
               >
@@ -553,9 +558,7 @@ export function PostActionBar({
               </button>
             </TooltipTrigger>
             <TooltipContent>
-              {isLive
-                ? _copy("copy.baf75275d4f5", { defaultValue: "Set live preview image or video" })
-                : hasImage ? _copy("copy.04136060b40f", { defaultValue: "Add image" }) : hasVideo ? _copy("copy.e9594fc595b1", { defaultValue: "Replace video" }) : _copy("copy.9f343703fd8d", { defaultValue: "Add image or video" })}
+              {attachmentLabel}
             </TooltipContent>
           </Tooltip>
         )}
@@ -714,6 +717,7 @@ export function PostActionBar({
 
         {/* Emoji/GIF picker - single working button */}
         <EmojiGifPicker 
+          triggerLabel={t("post.insertEmoji")}
           onEmojiSelect={onInsertEmoji}
           onGifSelect={onInsertGif}
           triggerClassName="h-auto w-auto p-2 rounded-xl text-white backdrop-blur-none hover:bg-white/10 [&_svg]:size-5"
@@ -839,6 +843,8 @@ export function PostActionBar({
         <Button
           variant="outline"
           size="sm"
+          aria-label={t("post.enhanceText")}
+          aria-busy={isEnhancing}
           disabled={(!hasText && !videoSuggest) || isEnhancing}
           data-ai-menu
           onClick={() => setEnhanceSheetOpen(true)}

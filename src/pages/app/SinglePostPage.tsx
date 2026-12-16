@@ -1,3 +1,4 @@
+import { liveShareCopy } from '../../../server/live-share-copy.js';
 import { postSummary } from '../../../server/search-copy.js';
 import { canShareToMoment } from '@/lib/moment-share';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -633,6 +634,7 @@ function toLiveStream(nft: DeHubNFT): LiveStream {
 
   return {
     id: String(nft.tokenId),
+    articleSlug: (nft as { articleSlug?: string }).articleSlug,
     contentRating: nft.contentRating,
     mediaDescriptions: nft.mediaDescriptions,
     layout: nft.layout,
@@ -1757,18 +1759,19 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   };
 
   const postAuthor = post?.minterDisplayName || post?.minterUsername;
-  const postLabel = [contentType || 'Post', post?.tokenId || id].filter(Boolean).join(' ');
-  const fallbackTitle = [postLabel, postAuthor].filter(Boolean).join(' by ') + ' | Riftn';
   const postLocked = !!(post?.is_locked || post?.streamInfo?.isLockContent);
   const publicExcerpt = postLocked ? '' : post?.description?.trim();
-
-  const displayTitle = post?.title || post?.name || fallbackTitle;
-  const searchTitle = post && !postLocked && Array.from(displayTitle.trim()).length < 15
-    ? displayTitle.trim() + ' · ' + fallbackTitle
-    : displayTitle;
-  const searchDescription = post && !postLocked && i18n.language?.startsWith('en')
+  const broadcast = post && !postLocked && contentType === 'live'
+    ? liveShareCopy({ ...post, postType: 'live' }, postAuthor)
+    : null;
+  const fallbackTitle = [contentType || 'Post', postAuthor].filter(Boolean).join(' by ') + ' | Riftn';
+  const displayTitle = post?.title?.trim() || post?.name?.trim() || publicExcerpt?.slice(0, 65);
+  const searchTitle = broadcast?.title || (displayTitle && displayTitle.length < 15 && !postLocked
+    ? displayTitle + ' · ' + fallbackTitle
+    : displayTitle || fallbackTitle);
+  const searchDescription = broadcast?.description || (post && !postLocked && i18n.language?.startsWith('en')
     ? postSummary(searchTitle, publicExcerpt || '', String(post.tokenId || id))
-    : publicExcerpt || searchTitle;
+    : publicExcerpt || searchTitle);
 
   // Both the phone feed-style page and the immersive player represent the
   // same video. SEOHead preserves the richer public thread graph on first load.

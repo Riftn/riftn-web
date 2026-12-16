@@ -4443,6 +4443,7 @@
     },
     "definitions": {
       "title": "数字の意味",
+      "members": "Riftn のすべてのアカウント（1 回ずつ集計）。",
       "visitorsTerm": "訪問者",
       "visitors": "— その日 Cloudflare が確認したユニーク IP アドレスです。人数に近いものの同一ではありません。1 回線のオフィスは 1 とカウントされ、Wi-Fi とモバイル回線を行き来する端末は 2 とカウントされます。",
       "pageViewsTerm": "ページビュー",

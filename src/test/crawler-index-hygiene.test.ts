@@ -377,7 +377,7 @@ describe('proxied render failures', () => {
     upstream = (u) => (u.pathname.endsWith('/ssr-seo') ? new Response('err', { status: 502 }) : undefined);
     const res = await get('/app/post/123', FACEBOOK);
     expect(res.status).toBe(200);
-    expect(res.body).toContain('Post #123 on Riftn');
+    expect(res.body).toContain('Post on Riftn');
   });
 });
 
@@ -547,8 +547,12 @@ describe('robots.txt', () => {
   const everyone = groups.find((g) => /^User-agent: \*$/m.test(g)) || '';
   const aiTraining = groups.find((g) => /^User-agent: Bytespider$/m.test(g)) || '';
 
-  it('has one group for everyone and one for aggressive AI scrapers', () => {
-    expect(groups).toHaveLength(2);
+  it('separates public previews, restricted crawlers and the default rules', () => {
+    expect(groups).toHaveLength(3);
+    const preview = groups.find((group) => /^User-agent: Twitterbot$/m.test(group)) || '';
+    expect(preview.match(/^User-agent: .*$/gm)).toEqual(['User-agent: Twitterbot']);
+    expect(preview.match(/^Allow: .*$/gm)).toEqual(['Allow: /']);
+    expect(preview.match(/^Disallow: .*$/gm)).toEqual(['Disallow: /_api/', 'Disallow: /_sb/', 'Disallow: /api/']);
     expect(everyone).toBeTruthy();
     expect(aiTraining).toMatch(/^Disallow: \/$/m);
   });
@@ -560,10 +564,10 @@ describe('robots.txt', () => {
   it('leaves Google-Extended on the rules for everyone, so Gemini can ground answers on Riftn', () => {
     expect(robots).not.toMatch(/^User-agent: Google-Extended$/im);
   });
-  it('never names a search engine, link previewer or AI search fetcher', () => {
+  it('keeps other previewers and search engines on the default rules', () => {
     // A named group replaces the * rules for that crawler, so naming one of
     // these would change what it may read.
-    for (const ua of ['Googlebot', 'Bingbot', 'Applebot', 'Twitterbot', 'facebookexternalhit', 'Discordbot',
+    for (const ua of ['Googlebot', 'Bingbot', 'Applebot', 'facebookexternalhit', 'Discordbot',
       'TelegramBot', 'OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot']) {
       expect(robots).not.toMatch(new RegExp(`^User-agent: ${ua}$`, 'im'));
     }

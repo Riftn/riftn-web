@@ -4427,6 +4427,7 @@
     },
     "definitions": {
       "title": "Ce înseamnă cifrele",
+      "members": "Fiecare cont de pe Riftn, numărat o singură dată.",
       "visitorsTerm": "Vizitatori",
       "visitors": "— adrese IP unice pe care Cloudflare le-a văzut în ziua respectivă. Aproape de numărul de oameni, dar nu identic: un birou pe o singură conexiune se numără o dată, iar un telefon care trece de la wifi la date mobile se numără de două ori.",
       "pageViewsTerm": "Afișări de pagină",

@@ -4457,6 +4457,7 @@
     },
     "definitions": {
       "title": "Arti angka-angka ini",
+      "members": "Setiap akun di Riftn, dihitung sekali.",
       "visitorsTerm": "Pengunjung",
       "visitors": "— alamat IP unik yang dilihat Cloudflare pada hari itu. Mendekati jumlah orang, tetapi tidak sama: satu kantor dengan satu koneksi terhitung sekali, dan ponsel yang berpindah antara wifi dan data seluler terhitung dua kali.",
       "pageViewsTerm": "Tampilan halaman",

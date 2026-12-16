@@ -50,6 +50,13 @@ Allow: /connect?
 Allow: /connect/
 Disallow: /
 
+# X receives the public card even for a link copied from the app shell.
+User-agent: Twitterbot
+Allow: /
+Disallow: /_api/
+Disallow: /_sb/
+Disallow: /api/
+
 User-agent: *
 # Public pages send their content preferences in the HTTP response.
 Allow: /

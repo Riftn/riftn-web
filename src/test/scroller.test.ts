@@ -61,3 +61,14 @@ it('resolves saved Scroller colors and falls back to lime for missing or unknown
     expect((luminance + 0.05) / 0.05).toBeGreaterThan(7);
   }
 });
+
+it('isolates each feed source and cancels a pending hold when scrolling', () => {
+  const feed = read('components/app/feeds/ScrollerFeed.tsx');
+  const viewer = read('components/app/cards/ShortsViewer.tsx');
+  expect(read('components/app/feeds/HomeFeed.tsx')).not.toContain('scroller-return');
+  expect(feed).toContain('key={String(following) + postType}');
+  expect(feed).toContain('onFeedMenu={openMenu}');
+  expect(viewer).toContain('if (menuOpen && holdOwnsGesture.current) event.stopPropagation()');
+  expect(viewer).toContain('event.clientY - start.y) > 10');
+  expect(viewer).toContain('!scrollerHeader && isMobile && currentIndex === 0');
+});
