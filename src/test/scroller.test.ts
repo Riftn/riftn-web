@@ -113,3 +113,13 @@ it('keeps cast, download and remix off non-video posts with fallback video URLs'
   expect(viewer).toContain('const playableVideo = isVideoSlide(currentShort)');
   expect(viewer).not.toContain('!!currentShort.videoUrl && !currentShort.imageUrls?.length');
 });
+
+it('carries Scroller through page controls and portal surfaces', () => {
+  const css = read('styles/scroller.css');
+  for (const marker of ['data-kit-section', 'data-menu-tile', 'data-chat-hold-sheet', 'data-theme-overlay', 'data-vaul-drawer', 'data-comment-tabs']) {
+    expect(css).toContain(marker);
+  }
+  for (const name of ['sheet', 'dialog']) {
+    expect(read('components/ui/' + name + '.tsx')).toContain('data-theme-overlay="' + name + '"');
+  }
+});
