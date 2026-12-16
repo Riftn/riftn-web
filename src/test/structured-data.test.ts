@@ -498,6 +498,23 @@ describe('proxied pages', () => {
     expect(body).not.toMatch(/<meta [^>]*6127\.jpg/);
   });
 
+  it('keeps the public byline URL without adding gated text or replies', async () => {
+    network({
+      [FN]: html('<html><head><title>Post</title><link rel="canonical" href="https://riftn.com/app/post/6128">' +
+        '<script type="application/ld+json">{"@type":"Article","author":{"@type":"Person","name":"Jesse"}}</script>' +
+        '</head><body><h1>Post</h1></body></html>'),
+      'https://api.dehub.io/api/nft_info/6128': json({
+        result: { tokenId: 6128, mintername: 'jesse', gated: true, description: 'Withheld caption', commentCount: 3 },
+      }),
+    });
+    const { body } = await crawl('/app/post/6128');
+    const [post] = jsonLd(body);
+    expect(post.author).toMatchObject({ url: 'https://riftn.com/jesse' });
+    expect(post.text).toBeUndefined();
+    expect(post.comment).toBeUndefined();
+    expect(post.commentCount).toBeUndefined();
+  });
+
   it('marks a community as a page, not an Organization, with a true-size card', async () => {
     const avatar = `${STORAGE}/community-media/dehub/avatar.jpg`;
     network({

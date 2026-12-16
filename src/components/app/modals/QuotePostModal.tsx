@@ -6,11 +6,11 @@
  * any other post — and, like any other post, publishes off-chain without a
  * wallet unless "Mint post" is on.
  *
- * Kept as its own component (and lazily loaded through QuotePostModalLazy) so
- * feed cards keep their existing `open` / `onOpenChange` / `quotedPost` API.
+ * Loaded once by the app-level quote host, outside the initiating card.
  */
 
-import { PostModal } from '@/features/post';
+import { PostModal } from '@/features/post/PostModal';
+import type { Draft } from '@/features/post/components/DraftsSheet';
 import type { DeHubNFT } from '@/lib/api/dehub/types';
 
 interface QuotePostModalProps {
@@ -18,14 +18,16 @@ interface QuotePostModalProps {
   onOpenChange: (open: boolean) => void;
   /** The post being quoted */
   quotedPost: DeHubNFT;
+  initialQuoteDraft?: Draft;
 }
 
-export function QuotePostModal({ open, onOpenChange, quotedPost }: QuotePostModalProps) {
+export function QuotePostModal({ open, onOpenChange, quotedPost, initialQuoteDraft }: QuotePostModalProps) {
   return (
     <PostModal
       isOpen={open}
       onClose={() => onOpenChange(false)}
       quotedPost={quotedPost}
+      initialQuoteDraft={initialQuoteDraft}
     />
   );
 }
