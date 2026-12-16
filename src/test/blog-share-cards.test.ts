@@ -180,6 +180,18 @@ describe('public TV document', () => {
 });
 
 describe('blog post crawler markup', () => {
+  it('lists each current guide once with the same revision in both sitemaps', () => {
+    const guides = readFileSync(resolve(ROOT, 'public/sitemap-guides.xml'), 'utf8');
+    const all = readFileSync(resolve(ROOT, 'public/sitemap-static.xml'), 'utf8');
+    expect(guides.match(/<loc>/g)).toHaveLength(manifest.length);
+    for (const post of JSON.parse(MANIFEST_TEXT)) {
+      const entry = '<loc>https://riftn.com/guides/' + post.slug + '</loc>\n    <lastmod>' +
+        (post.updatedAt || post.publishedAt) + '</lastmod>';
+      expect(guides).toContain(entry);
+      expect(all).toContain(entry);
+    }
+  });
+
   it('gives browser navigations a Docs skeleton and keeps the article as a no-JavaScript fallback', async () => {
     const response = await worker.fetch(new Request('https://riftn.com/guides/' + NEW_SLUG, {
       headers: { Accept: 'text/html', 'User-Agent': 'Mozilla/5.0 Chrome/149.0.0.0 Safari/537.36' },
@@ -193,6 +205,12 @@ describe('blog post crawler markup', () => {
     expect(html.replace(/<noscript>[\s\S]*?<\/noscript>/g, '')).not.toContain('<article>');
     expect(html).toContain('class="bskel-docs docs-loading-shell"');
     expect(html).toContain('class="docs-loading-cover"');
+    const hero = manifest.find(p => p.slug === NEW_SLUG)!.bannerImage;
+    expect(html.indexOf('imagesrcset="')).toBeGreaterThan(html.indexOf('name="viewport"'));
+    expect(html).toContain('imagesizes="(min-width: 896px) 896px, 100vw"');
+    for (const width of [480, 736, 1100, 1440]) {
+      expect(html).toContain('width=' + width + '/https://dehub.io' + hero + ' ' + width + 'w');
+    }
     expect(html).not.toContain('/feed-art.webp');
     expect(html).toContain('href="https://riftn.com/guides/' + NEW_SLUG + '"');
     expect(html).toContain('src="/assets/app.js"');
