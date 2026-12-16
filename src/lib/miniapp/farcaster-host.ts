@@ -23,6 +23,7 @@
  * overlap (ours is namespaced, Comlink's is not), and both are held to the
  * app's origin.
  */
+import { tapVibrate } from '@/lib/tap-vibration';
 import { useEffect, useRef, type RefObject } from 'react';
 import { AddMiniApp, SignIn, exposeToIframe } from '@farcaster/miniapp-host';
 import type { MiniAppHost, MiniAppHostCapability } from '@farcaster/miniapp-host';
@@ -70,7 +71,7 @@ export function useFarcasterHost(frame: RefObject<HTMLIFrameElement>, options: F
     const iframe = frame.current;
     if (!iframe || !origin || !host) return;
     const vibrate = () => {
-      navigator.vibrate?.(10);
+      tapVibrate(10);
     };
 
     // Adding goes through Riftn's sheet and notifications. No Farcaster

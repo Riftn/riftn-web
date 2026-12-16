@@ -21,6 +21,7 @@
  * Numbers read short (1.2M) by default; the 1.2M / 1,200,000 switch under the
  * balance shows every number in full instead, remembered on this device.
  */
+import { tapVibrate } from '@/lib/tap-vibration';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -300,7 +301,7 @@ function SillyGame({ wallet, data, onSignIn }: { wallet: string | null; data: Si
       }
     }
     setPop((p) => p + 1);
-    try { navigator.vibrate?.(6); } catch { /* not every browser has it */ }
+    try { tapVibrate(6); } catch { /* not every browser has it */ }
     const rect = event.currentTarget.getBoundingClientRect();
     const hasPoint = 'clientX' in event && event.clientX > 0;
     const x = hasPoint ? (event as ReactPointerEvent).clientX - rect.left : rect.width / 2;

@@ -1,3 +1,4 @@
+import { tapVibrate } from '@/lib/tap-vibration';
 import { useCallback, useEffect, useRef } from 'react';
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
 
@@ -30,7 +31,7 @@ export function useRowLongPress(onLongPress: (() => void) | undefined) {
     timer.current = setTimeout(() => {
       fired.current = true;
       cancel();
-      try { navigator.vibrate?.(10); } catch { /* not supported */ }
+      try { tapVibrate(10); } catch { /* not supported */ }
       callback.current?.();
     }, 450);
   }, [enabled, cancel]);

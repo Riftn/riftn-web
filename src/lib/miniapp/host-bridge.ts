@@ -20,6 +20,7 @@
  * asks miniapp-auth for a token whose audience is the domain THIS side loaded,
  * not a domain the frame names.
  */
+import { tapVibrate } from '@/lib/tap-vibration';
 import { useEffect, useRef, type RefObject } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getAuthToken } from '@/lib/api/dehub';
@@ -227,7 +228,7 @@ export function useMiniAppHost(frame: RefObject<HTMLIFrameElement>, options: Min
           }
         }
         case 'haptics.impact':
-          navigator.vibrate?.(10);
+          tapVibrate(10);
           return ok();
         default:
           return fail('unsupported', `${req.method} is not supported here.`);

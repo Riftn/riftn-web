@@ -120,7 +120,9 @@ export function PastStagesList({
     staleTime: 5 * 60_000,
   });
 
-  const pastStages = (spaces ?? fetched).filter(hasStageRecording);
+  // The Hosting tab keeps every ended room, recorded or not, so the host can
+  // still find and delete one that was never recorded.
+  const pastStages = spaces ? spaces.filter((s) => s.status === 'ended') : fetched.filter(hasStageRecording);
   const isLoadingStages = spaces ? !!isLoadingProp : isFetching;
 
   // Playback used to stop when you navigated away from /stages, because there
@@ -149,7 +151,7 @@ export function PastStagesList({
 
   const handleDelete = useCallback(
     async (space: AudioSpace) => {
-      if (!confirm(t('stages.deleteRecordingConfirm'))) return;
+      if (!confirm(t(space.recording_url ? 'stages.deleteRecordingConfirm' : 'stages.deleteStageConfirm'))) return;
       if (playingStageId === space.id) stopStageRecording();
       if (walletAddress) {
         // Everything under the stage's folder, not only the object the URL
@@ -356,7 +358,9 @@ export function PastStagesList({
                 </div>
               </div>
 
-              {/* The player: its own full-width line on every screen. */}
+              {/* The player: its own full-width line on every screen. A
+                  hosted stage that was never recorded has nothing to play. */}
+              {space.recording_url && (
               <div
                 data-no-navigate
                 data-recording-controls
@@ -440,6 +444,7 @@ export function PastStagesList({
                   </button>
                 )}
               </div>
+              )}
 
               {/* Phones: comments and transcript under the player. */}
               <div className="flex sm:hidden items-center gap-1 -mt-1">

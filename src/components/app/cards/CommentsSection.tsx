@@ -100,6 +100,8 @@ import { BannedAccountNotice } from '@/components/app/BannedAccountNotice';
 import { useBannedAccount } from '@/hooks/use-banned-account';
 import { DehubLinkEmbeds, useDehubLinks } from '@/components/app/cards/DehubLinkEmbedsLazy';
 import { FeedLinkPreviews } from '@/components/app/cards/FeedLinkPreviews';
+import { commentTextImageUrls } from '@/lib/comment-image-links';
+import { outsideImage } from '@/lib/outside-image';
 import { AssetRefCards, useAssetRefsInText } from '@/components/app/cards/AssetRefCards';
 import { AppState } from '@/components/app/AppState';
 import { checkImpersonation } from '@/lib/impersonation';
@@ -569,6 +571,11 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
   const { links: commentLinks, displayText: commentLinkFreeText } = useDehubLinks(commentBody);
   const { refs: commentAssetRefs, displayText: commentDisplayText } =
     useAssetRefsInText(commentLinkFreeText);
+  // Picture links in the words show as the picture, not as a link card.
+  const textImages = useMemo(() => commentTextImageUrls(comment.text, comment.imageUrl), [comment.text, comment.imageUrl]);
+  const [brokenTextImages, setBrokenTextImages] = useState<string[]>([]);
+  const shownTextImages = textImages.filter((url) => !brokenTextImages.includes(url));
+  const [textImageOpen, setTextImageOpen] = useState<number | null>(null);
 
   // One tray on the thumbs-up, holding every reaction with 👎 last — the same
   // tray a feed card's action bar has. Off on your own comment: its button is
@@ -925,7 +932,37 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
               </button>
             )}
             <DehubLinkEmbeds links={commentLinks} />
-            <FeedLinkPreviews text={commentBody} />
+            <FeedLinkPreviews text={commentBody} hidden={textImages} />
+            {shownTextImages.length > 0 && (
+              <>
+                <div data-comment-text-images className="mt-1.5 flex flex-wrap gap-1.5">
+                  {shownTextImages.map((url, index) => (
+                    <button
+                      key={url}
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); setTextImageOpen(index); }}
+                      className="block rounded-lg overflow-hidden cursor-zoom-in"
+                      aria-label={i18n.t('comments.imageAlt')}
+                    >
+                      <img
+                        src={outsideImage(url)}
+                        alt={i18n.t('comments.imageAlt')}
+                        className="block max-w-[240px] max-h-[200px] object-contain"
+                        loading="lazy"
+                        decoding="async"
+                        onError={() => setBrokenTextImages((prev) => (prev.includes(url) ? prev : [...prev, url]))}
+                      />
+                    </button>
+                  ))}
+                </div>
+                <FullscreenImageViewerLazy
+                  images={shownTextImages.map((url) => outsideImage(url))}
+                  initialIndex={textImageOpen ?? 0}
+                  isOpen={textImageOpen !== null}
+                  onClose={() => setTextImageOpen(null)}
+                />
+              </>
+            )}
             <AssetRefCards refs={commentAssetRefs} />
             {comment.imageUrl && (
               <>
