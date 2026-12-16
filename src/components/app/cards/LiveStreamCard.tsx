@@ -67,6 +67,7 @@ import { cn } from '@/lib/utils';
 import type Hls from 'hls.js';
 import { startupFailover } from '@/lib/live/startup-failover';
 import { CardHeader } from './CardHeader';
+import { PostHeaderOptionsButton } from './PostHeaderOptionsButton';
 import { ActionBar } from './ActionBar';
 import { VideoVolumeControl } from '@/components/app/video/VideoVolumeControl';
 import { useMediaVolume, setVolume as vpSetVolume } from '@/lib/video-preferences';
@@ -78,7 +79,7 @@ import { LiveAudienceProfileContext } from '../live/live-audience-profile';
 import { PASS_THROUGH_STYLE, VERTICAL_FRAME_STYLE, VERTICAL_WINDOW_STYLE, verticalCropStyle, type VerticalCrop } from '@/lib/live-overlay/vertical-crop';
 import { LiveClearedLayer } from '../live/LiveClearedLayer';
 import { WatchDiscussion } from '@/components/app/post-stage/WatchDiscussion';
-import { LiveChatHeaderActions, LiveViewerActionsProvider } from '../live/live-viewer-actions';
+import { LiveWatchPanelContext, LiveViewerActionsProvider } from '../live/live-viewer-actions';
 import { useLiveClip } from '../live/ClipButton';
 import { ReactingToChip } from '../remix/LazyReactionChips';
 import Scissors from '@/components/ui/cut-icons/trim';
@@ -2184,13 +2185,23 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     </DropdownMenuItem>
   ) : null;
 
+  const onOptionsClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    if (!walletAddress && !canToggleChatOverlay && !lightOption) {
+      event.preventDefault();
+      event.stopPropagation();
+      openLoginModal();
+    }
+  };
   const optionsTrigger = (
     <DropdownMenuTrigger asChild>
-      <button type="button" data-post-options onClick={(e) => { if (!walletAddress && !canToggleChatOverlay && !lightOption) { e.preventDefault(); e.stopPropagation(); openLoginModal(); } }} aria-label={_copy("copy.2545613b2ba8", { defaultValue: "Post options" })} className={immersive ? "flex h-10 w-10 items-center justify-center text-white [filter:drop-shadow(0_1px_2px_rgb(0_0_0/0.7))]"
-        : roomOpen ? "grid size-8 place-items-center rounded-lg hover:bg-white/10"
-        : "w-8 h-[37.5px] rounded-xl flex items-start justify-center pt-[6.25px] text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"}>
-        <MoreVertical className={roomOpen ? "size-5" : "w-[23.5px] h-[23.5px]"} />
-      </button>
+      {watchRoom ? (
+        <PostHeaderOptionsButton onClick={onOptionsClick} />
+      ) : (
+        <button type="button" data-post-options onClick={onOptionsClick} aria-label={_copy("copy.2545613b2ba8", { defaultValue: "Post options" })} className={immersive ? "flex h-10 w-10 items-center justify-center text-white [filter:drop-shadow(0_1px_2px_rgb(0_0_0/0.7))]"
+          : "w-8 h-[37.5px] rounded-xl flex items-start justify-center pt-[6.25px] text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"}>
+          <MoreVertical className="w-[23.5px] h-[23.5px]" />
+        </button>
+      )}
     </DropdownMenuTrigger>
   );
 
@@ -2404,7 +2415,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     >
       {/* Header with AI and menu buttons. Full-bleed has its own, drawn
           over the picture — see ImmersiveLiveChrome below. */}
-      <div data-live-streamer className={cn('flex items-center justify-between', immersive && 'hidden')}>
+      <div data-live-streamer className={cn('flex justify-between', watchRoom ? 'items-start' : 'items-center', immersive && 'hidden')}>
         <CardHeader
           postPage={postPage}
           username={stream.streamer}
@@ -2416,7 +2427,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           creatorUsername={stream.creatorUsername}
           badgeBalance={stream.creatorBadgeBalance}
         />
-        {!immersive && !roomOpen && <div className="flex items-center pr-3">{optionsMenu}</div>}
+        {!immersive && (watchRoom ? optionsMenu : <div className="flex items-center pr-3">{optionsMenu}</div>)}
       </div>
 
       {/* Video Player or Stream Ended State */}
@@ -3070,9 +3081,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       {watchRoom ? (
         !chatBeside && (
           <WatchDiscussion open={showComments} streamKey={roomMediaKey} label={t("copy.c4ea7311107b", "Live Chat")}>
-            <LiveChatHeaderActions.Provider value={optionsMenu}>
+            <LiveWatchPanelContext.Provider value={true}>
               {chatSlot}
-            </LiveChatHeaderActions.Provider>
+            </LiveWatchPanelContext.Provider>
           </WatchDiscussion>
         )
       ) : chatSlot ? (
