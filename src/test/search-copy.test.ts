@@ -1,9 +1,18 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { postSummary, profileSummary, requestPreview, searchCopy, searchDocument } from '../../server/search-copy.js';
+import { listingPreview, postSummary, profileSummary, requestPreview, searchCopy, searchDocument } from '../../server/search-copy.js';
 
 describe('public search results', () => {
+  it('keeps short item descriptions and gives shoppers useful context', () => {
+    const { title, description } = listingPreview('Cup', 'Art', 'Hand painted');
+    expect(title).toContain('Cup, Art');
+    expect(title.length).toBeGreaterThanOrEqual(30);
+    expect(description).toMatch(/^Hand painted.*price.*availability/);
+    expect(description.length).toBeGreaterThanOrEqual(90);
+    expect(description.length).toBeLessThanOrEqual(160);
+    expect(listingPreview('Cup', 'Art', description).description).toBe(description);
+  });
   it('keeps the topic of short public entries in the summary', () => {
     const store = searchCopy('/stores/abc', 'en', 'Ceramics | Riftn Stores', 'Pottery');
     expect(store.title).toContain('Ceramics');

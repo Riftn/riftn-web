@@ -5,7 +5,19 @@ export const e2eePost: BlogPost = {
   title: 'Privacy First: Open Source End To End Encryption (E2EE) on Riftn',
   slug: 'privacy-first-open-source-e2ee-dehub',
   excerpt: 'Military-grade End-to-End Encryption ensures your conversations remain completely private. Learn how Riftn protects your messages with battle-tested cryptography.',
-  content: `How Riftn's End-to-End Encryption Works
+  content: `## How to moderate a community with encrypted messages
+
+Use a shared space for published rules and moderator announcements. Keep private conversations in an encrypted channel. Before inviting members, check which conversations the client marks as encrypted. A private group, public live chat and a direct message can have different protections.
+
+| Situation | Moderator response |
+| --- | --- |
+| Abuse in a public channel | Review the visible post, apply the published rule and explain how to appeal |
+| Unwanted private contact | Help the recipient block the sender and report only the relevant material they choose to share |
+| Access changes | Remove the role, test access with a former member and assume previous recipients may still have copies |
+
+Never ask a member to share a recovery key or an entire conversation to resolve one report. Limit access to reports and set a deletion date. [Compare community tools](/guides/riftn-vs-discord-vs-telegram) before choosing a space for sensitive discussions.
+
+## How Riftn's End-to-End Encryption Works
 
 🔒 Military-Grade Privacy Protection
 
