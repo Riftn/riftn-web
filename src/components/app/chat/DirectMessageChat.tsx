@@ -205,6 +205,8 @@ interface DirectMessageChatProps {
   dock?: boolean;
   /** Window controls (minimise/close) for dock mode, pinned to the header end. */
   headerActions?: ReactNode;
+  /** Dock mode with a chat list behind it: the back arrow returns to that list. */
+  dockBack?: boolean;
   /** Opened from the New message drawer: the composer takes the caret at once. */
   focusComposer?: boolean;
   /**
@@ -1931,7 +1933,7 @@ const MAX_READ_SPOT_PAGES = 10;
 /** Room above the unread line when a chat opens on it, so the sticky day pill doesn't cover it. */
 const UNREAD_MARKER_TOP_GAP = 48;
 
-export function DirectMessageChat({ conversation, onBack, fullscreen = false, initialComposerText, dock = false, headerActions, focusComposer = false, cozy = false, phoneB = false, options }: DirectMessageChatProps) {
+export function DirectMessageChat({ conversation, onBack, fullscreen = false, initialComposerText, dock = false, headerActions, dockBack = false, focusComposer = false, cozy = false, phoneB = false, options }: DirectMessageChatProps) {
   const { t: _copy } = _useCopy();
   const { user, walletAddress, openLoginModal, connectionSource } = useAuth();
   const isChatActive = useContext(CachedPageActiveContext);
@@ -3866,15 +3868,16 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
       ) : (
       <div data-chat-header className={`flex items-center justify-between border-b border-white/[0.07] ${dock ? 'px-3 py-2' : 'px-4 py-3'}`}>
         <div className={`flex items-center min-w-0 ${dock ? 'gap-2' : 'gap-3'}`}>
-          {!dock && (
+          {(!dock || dockBack) && (
             <Button
               variant="ghost"
               size="icon"
               onClick={onBack}
+              aria-label={dock ? tr('common.back') : undefined}
               data-swipe-back
-              className="text-white hover:bg-[color-mix(in_srgb,currentColor_10%,transparent)]"
+              className={`text-white hover:bg-[color-mix(in_srgb,currentColor_10%,transparent)] ${dock ? 'h-8 w-8 -ml-1' : ''}`}
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className={dock ? 'w-4 h-4' : 'w-5 h-5'} />
             </Button>
           )}
 

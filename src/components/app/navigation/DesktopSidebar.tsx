@@ -618,7 +618,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
         signedIn={isAuthenticated}
         connecting={isConnecting}
         actionLabel={isAuthenticated ? t('nav.create') : isConnecting ? t('nav.connecting') : needsSignature ? t('nav.signMessage') : t('nav.login')}
-        account={isAuthenticated && !isKidsMode ? { name: displayName, avatar: userAvatarUrl ?? null, unread: totalNotifUnread } : undefined}
+        account={isAuthenticated && !isKidsMode ? { name: displayName, avatar: userAvatarUrl ?? null, unread: totalNotifUnread, messages: messagesUnread } : undefined}
       />}
       {/* motion.aside inherits the surface transition label (center/exit/enter)
           from SurfaceTransition — this is the left rail that slides OFF to the
