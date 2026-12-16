@@ -254,6 +254,7 @@ const CachedPage = memo(function CachedPage({
     <div
       ref={pageRef}
       data-cached-page={config.key}
+      data-page-visible={shouldStayVisible || undefined}
       style={
         shouldStayVisible
           ? undefined

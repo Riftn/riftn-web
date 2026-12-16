@@ -202,6 +202,7 @@ export default function ProfilePage() {
   const { t, i18n } = useTranslation();
   const { theme, themeChoice } = useAppTheme();
   // Colourful (Requests 58430b4a): the open tab row names each tab beside its icon.
+  const immersiveChannel = !!useImmersiveDesktop();
   const colourfulTabs = themeChoice === 'colourful';
   // UI-only state managed in orchestrator
   const location = useLocation();
@@ -464,7 +465,7 @@ export default function ProfilePage() {
 
   // At the top edge, the tabs become the single profile navigation row.
   const stuckSentinelRef = useRef<HTMLDivElement>(null);
-  const tabsStickyTop = PROFILE_TABS_STICKY_TOP + (useImmersiveDesktop() ? 56 : 0);
+  const tabsStickyTop = PROFILE_TABS_STICKY_TOP + (immersiveChannel ? 56 : 0);
   const [isTabsStuck, setIsTabsStuck] = useState(false);
   useEffect(() => {
     const el = stuckSentinelRef.current;
@@ -909,7 +910,7 @@ return () => rail.removeEventListener('wheel', onWheel);
               underline can sit on the row's bottom edge, clear of the counts. */}
           <div className="relative min-w-0 flex-1 overflow-hidden rounded-xl -mb-1 pb-1">
           <div ref={tabsIndicatorLayerRef} className="relative overflow-visible">
-            <TabBeam rect={profileDragDisplayRect} enableTransition={!isProfileDragging && tabTransition} wide={colourfulTabs && !isTabsStuck} drop={PROFILE_TAB_BEAM_DROP} />
+            {!immersiveChannel && <TabBeam rect={profileDragDisplayRect} enableTransition={!isProfileDragging && tabTransition} wide={colourfulTabs && !isTabsStuck} drop={PROFILE_TAB_BEAM_DROP} />}
             {/* Drag handle overlay */}
             {profileDragDisplayRect.ready && (
               <div
@@ -951,13 +952,13 @@ return () => rail.removeEventListener('wheel', onWheel);
                     className={cn(
                       'relative z-40 flex items-center justify-center rounded-xl transition-[color,opacity] duration-300 text-white',
                       !isActive && 'opacity-60 hover:opacity-90',
-                      colourfulTabs && !isTabsStuck
+                      immersiveChannel || (colourfulTabs && !isTabsStuck)
                         ? 'shrink-0 flex-row gap-1.5 px-3 h-11'
                         // Same tab size as the pinned bar, so the open pill doesn't squeeze them.
                         : cn('flex-col gap-px px-2', isTabsStuck ? 'shrink-0 w-14 h-11' : 'flex-1 min-w-14 h-11'),
                     )}
                   >
-                    {colourfulTabs && !isTabsStuck ? (
+                    {immersiveChannel || (colourfulTabs && !isTabsStuck) ? (
                       <>
                         <tab.icon data-tab-glyph className="relative z-10 size-[18px] shrink-0" />
                         <span className="relative z-10 whitespace-nowrap text-sm font-semibold leading-tight">{t(`profile.tabs.${tab.value}`, tab.label)}</span>
