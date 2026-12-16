@@ -58,6 +58,11 @@
     background-color: transparent;
   }
 
+  /* Only the temporary cover fills the column. Never crop the recording. */
+  [data-watch-cover] > [data-media-full] video {
+    object-fit: cover;
+  }
+
   [data-watch-body] {
     position: relative;
   }
