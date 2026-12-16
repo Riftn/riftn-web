@@ -786,6 +786,7 @@
     "videoSize": "Bu video {{n}} MB'tan büyük. Daha küçük bir tane seç."
   },
   "textFeed": {
+    "searchPlaceholder": "Metin gönderilerinde ara",
     "errorTitle": "Gönderiler yüklenemedi",
     "errorBody": "Metin akışını yeniden yüklemeyi dene.",
     "emptyTitle": "Henüz metin gönderisi yok",
@@ -3954,6 +3955,10 @@
     "searchResultCountPlural": "\"{{query}}\" için {{count}} sonuç"
   },
   "tv": {
+    "filterCountries": "Ülkeler",
+    "filterThemes": "Temalar",
+    "sortMostChannels": "En çok kanal",
+    "sortAZ": "A'dan Z'ye",
     "filterCountry": "Ülke",
     "seoTitle": "Canlı TV: Dünyanın dört bir yanından ücretsiz kanallar",
     "seoDescription": "Riftn'da dünyanın dört bir yanından ücretsiz canlı TV kanallarını izleyin. Haber, spor, eğlence ve daha fazlası, tarayıcıda yayınlanır, abonelik gerekmez.",

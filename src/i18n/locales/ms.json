@@ -18,6 +18,7 @@
     "videoSize": "Video itu melebihi {{n}} MB. Pilih yang lebih kecil."
   },
   "textFeed": {
+    "searchPlaceholder": "Cari siaran teks",
     "tab": "Teks",
     "errorTitle": "Siaran tidak dapat dimuatkan",
     "errorBody": "Cuba muatkan suapan teks sekali lagi.",
@@ -2815,6 +2816,10 @@
     "arrangeButton": "Susun siaran"
   },
   "tv": {
+    "filterCountries": "Negara",
+    "filterThemes": "Tema",
+    "sortMostChannels": "Saluran terbanyak",
+    "sortAZ": "A hingga Z",
     "filterCountry": "Negara",
     "seoTitle": "Live TV: Saluran Percuma Dari Seluruh Dunia",
     "seoDescription": "Tonton saluran TV langsung percuma dari seluruh dunia di Riftn. Berita, sukan, hiburan dan banyak lagi, disiarkan dalam pelayar, tiada langganan diperlukan.",

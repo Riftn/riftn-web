@@ -152,6 +152,7 @@
     "videoSize": "Video hiyo ni zaidi ya {{n}} MB. Chagua ndogo zaidi."
   },
   "textFeed": {
+    "searchPlaceholder": "Tafuta machapisho ya maandishi",
     "errorTitle": "Machapisho hayakuweza kupakia",
     "errorBody": "Jaribu kupakia tena mlisho wa maandishi.",
     "emptyTitle": "Bado hakuna machapisho ya maandishi",
@@ -2725,6 +2726,10 @@
     "searchResultCountPlural": "{{count}} matokeo ya \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "Nchi",
+    "filterThemes": "Mandhari",
+    "sortMostChannels": "Chaneli nyingi zaidi",
+    "sortAZ": "A hadi Z",
     "filterCountry": "Nchi",
     "seoTitle": "TV ya Moja kwa Moja: Vituo vya Bure Kutoka Ulimwenguni Pote",
     "seoDescription": "Tazama chaneli za TV za moja kwa moja za bure kutoka kote ulimwenguni kwenye Riftn. Habari, michezo, burudani na zaidi, zinazotiririka kwenye kivinjari, hakuna usajili unaohitajika.",

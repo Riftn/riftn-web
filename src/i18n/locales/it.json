@@ -167,6 +167,7 @@
     "videoSize": "Questo video supera i {{n}} MB. Scegline uno più piccolo."
   },
   "textFeed": {
+    "searchPlaceholder": "Cerca post di testo",
     "errorTitle": "Impossibile caricare i post",
     "errorBody": "Prova a ricaricare il feed di testo.",
     "emptyTitle": "Ancora nessun post di testo",
@@ -2739,6 +2740,10 @@
     "searchResultCountPlural": "{{count}} risultati per \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "Paesi",
+    "filterThemes": "Temi",
+    "sortMostChannels": "Più canali",
+    "sortAZ": "Dalla A alla Z",
     "filterCountry": "Paese",
     "seoTitle": "TV in diretta: Canali gratuiti da tutto il mondo",
     "seoDescription": "Guarda canali TV in diretta gratuiti da tutto il mondo su Riftn. Notizie, sport, intrattenimento e altro, trasmessi nel browser, nessun abbonamento necessario.",

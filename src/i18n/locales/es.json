@@ -781,6 +781,7 @@
     "videoSize": "Ese vídeo pesa más de {{n}} MB. Elige uno más pequeño."
   },
   "textFeed": {
+    "searchPlaceholder": "Buscar publicaciones de texto",
     "errorTitle": "No se pudieron cargar las publicaciones",
     "errorBody": "Intenta cargar de nuevo el feed de texto.",
     "emptyTitle": "Aún no hay publicaciones de texto",
@@ -3949,6 +3950,10 @@
     "searchResultCountPlural": "{{count}} resultados para \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "Países",
+    "filterThemes": "Temas",
+    "sortMostChannels": "Más canales",
+    "sortAZ": "De la A a la Z",
     "filterCountry": "País",
     "seoTitle": "TV en directo: Canales gratuitos de todo el mundo",
     "seoDescription": "Mira canales de TV en directo y gratuitos de todo el mundo en Riftn. Noticias, deportes, entretenimiento y más, en el navegador y sin suscripción.",

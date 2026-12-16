@@ -152,6 +152,7 @@
     "videoSize": "Neke atu i te {{n}} MB taua ataata. Kōwhiria he mea iti ake."
   },
   "textFeed": {
+    "searchPlaceholder": "Rapu pānui kupu",
     "errorTitle": "Kāore i taea te uta i ngā pānui",
     "errorBody": "Whakamātauria anō te uta i te whāngai kupu.",
     "emptyTitle": "Kāore anō he pānui kupu",
@@ -2704,6 +2705,10 @@
     "searchResultCountPlural": "{{count}} hua mō \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "Whenua",
+    "filterThemes": "Kaupapa",
+    "sortMostChannels": "Nui rawa ngā hongere",
+    "sortAZ": "A ki Z",
     "filterCountry": "Whenua",
     "seoTitle": "Te pouaka whakaata ora: Nga hongere koreutu mai i te ao katoa",
     "seoDescription": "Tirohia nga hongere pouaka whakaata ora koreutu mai i te ao katoa i Riftn. News, hākinakina, whakangahau me te maha atu, rere i roto i te pūtirotiro, kahore he ohaurunga e hiahiatia ana.",

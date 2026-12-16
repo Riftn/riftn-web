@@ -154,6 +154,7 @@
     "videoSize": "यह वीडियो {{n}} MB से बड़ा है। छोटा वीडियो चुनें।"
   },
   "textFeed": {
+    "searchPlaceholder": "टेक्स्ट पोस्ट खोजें",
     "errorTitle": "पोस्ट लोड नहीं हो सकीं",
     "errorBody": "टेक्स्ट फ़ीड को फिर से लोड करने का प्रयास करें।",
     "emptyTitle": "अभी तक कोई टेक्स्ट पोस्ट नहीं है",
@@ -2733,6 +2734,10 @@
     "searchResultCountPlural": "\"{{query}}\" के लिए {{count}} परिणाम"
   },
   "tv": {
+    "filterCountries": "देश",
+    "filterThemes": "थीम",
+    "sortMostChannels": "सबसे ज़्यादा चैनल",
+    "sortAZ": "A से Z",
     "filterCountry": "देश",
     "seoTitle": "लाइव TV: दुनिया भर के मुफ़्त चैनल",
     "seoDescription": "Riftn पर दुनिया भर के मुफ़्त लाइव TV चैनल देखिए। समाचार, खेल, मनोरंजन और भी बहुत कुछ, ब्राउज़र में ही, बिना किसी सब्सक्रिप्शन के।",

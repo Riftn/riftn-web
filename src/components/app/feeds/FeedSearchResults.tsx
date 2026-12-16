@@ -24,7 +24,7 @@ import { useFeedFilterValues } from '@/hooks/use-persisted-feed-filter';
 import { useUnifiedFeed, mapToImagePost, mapToVideoItem, type UnifiedFeedItem } from '@/hooks/use-unified-feed';
 import { useDeHubSearch, mapAccountToCreator } from '@/hooks/use-dehub-search';
 import { feedSearchParams, type FeedSearchTab } from '@/lib/feed-search';
-import { FEED_TABS } from '@/constants/app.constants';
+import { FEED_TABS, TEXT_FEED_TAB } from '@/constants/app.constants';
 import { mapToShortVideo } from '@/lib/short-video';
 import { MusicSearchShelves, useMusicSearchShelves } from '@/components/app/feeds/MusicSearchShelves';
 import { profilePath } from '@/lib/profile-path';
@@ -208,7 +208,8 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
   const { t: _copy } = _useCopy();
   const navigate = useNavigate();
   const { walletAddress } = useAuth();
-  const filters = useFeedFilterValues(tab);
+  // The Text feed has no toggles of its own; it follows Home's sort and date.
+  const filters = useFeedFilterValues(tab === 'text' ? 'home' : tab);
   const q = useDebounced(query, 250);
   const typing = q !== query;
   const params = useMemo(() => feedSearchParams(tab, filters, q), [tab, filters, q]);
@@ -242,7 +243,7 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
   }, items.length > 0);
 
   const open = (item: UnifiedFeedItem) => navigate(`/app/post/${item.tokenId}`, { state: { fromFeed: true } });
-  const feedLabel = FEED_TABS.find((t) => t.value === tab)?.label ?? '';
+  const feedLabel = [...FEED_TABS, TEXT_FEED_TAB].find((t) => t.value === tab)?.label ?? '';
   // Loading means "nothing to show yet for these words": while the next words
   // are on their way the previous results stay up, dimmed.
   const extraCount = (extras?.stages.length ?? 0) + (extras?.stations.length ?? 0);

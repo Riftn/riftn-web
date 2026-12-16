@@ -18,6 +18,7 @@
     "videoSize": "该视频超过 {{n}} MB，请选择更小的视频。"
   },
   "textFeed": {
+    "searchPlaceholder": "搜索文字帖子",
     "tab": "文字",
     "errorTitle": "帖子加载失败",
     "errorBody": "请重新加载文字动态。",
@@ -2559,6 +2560,10 @@
     "arrangeButton": "排列帖子"
   },
   "tv": {
+    "filterCountries": "国家/地区",
+    "filterThemes": "主题",
+    "sortMostChannels": "频道最多",
+    "sortAZ": "A 到 Z",
     "filterCountry": "国家/地区",
     "seoTitle": "直播电视: 全球免费频道",
     "seoDescription": "在 Riftn 上观看全球免费直播电视频道。新闻、体育、娱乐和更多内容, 在浏览器中流式传输，无需订阅。",

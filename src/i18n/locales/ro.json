@@ -151,6 +151,7 @@
     "videoSize": "Videoclipul depășește {{n}} MB. Alege unul mai mic."
   },
   "textFeed": {
+    "searchPlaceholder": "Caută postări text",
     "errorTitle": "Postările nu s-au putut încărca",
     "errorBody": "Încearcă din nou să încarci fluxul de text.",
     "emptyTitle": "Încă nu există postări text",
@@ -2723,6 +2724,10 @@
     "searchResultCountPlural": "Rezultatele {{count}} pentru „{{query}}”"
   },
   "tv": {
+    "filterCountries": "Țări",
+    "filterThemes": "Teme",
+    "sortMostChannels": "Cele mai multe canale",
+    "sortAZ": "De la A la Z",
     "filterCountry": "Țară",
     "seoTitle": "TV Live: Canale Gratuite Din Întreaga Lume",
     "seoDescription": "Urmărește canale TV live gratuite din întreaga lume pe Riftn. Știri, sport, divertisment și multe altele, transmise în browser, fără nevoie de abonament.",

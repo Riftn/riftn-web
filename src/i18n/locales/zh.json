@@ -154,6 +154,7 @@
     "videoSize": "该视频超过 {{n}} MB，请选择更小的视频。"
   },
   "textFeed": {
+    "searchPlaceholder": "搜索文字帖子",
     "errorTitle": "无法加载帖子",
     "errorBody": "请尝试重新加载文本信息流。",
     "emptyTitle": "暂无文本帖子",
@@ -2726,6 +2727,10 @@
     "searchResultCountPlural": "{{count}} 个结果为“{{query}}”"
   },
   "tv": {
+    "filterCountries": "国家/地区",
+    "filterThemes": "主题",
+    "sortMostChannels": "频道最多",
+    "sortAZ": "A 到 Z",
     "filterCountry": "国家/地区",
     "seoTitle": "电视直播: 来自世界各地的免费频道",
     "seoDescription": "在 Riftn 观看来自世界各地的免费电视直播频道。新闻、体育、娱乐等等, 直接在浏览器里看，无需订阅。",

@@ -153,6 +153,7 @@
     "videoSize": "Kay videoqa {{n}} MB-manta aswan hatunmi. Aswan huch'uyta akllay."
   },
   "textFeed": {
+    "searchPlaceholder": "Qillqa willakuykunata maskay",
     "errorTitle": "Churasqakuna mana cargakuyta atirqanchu",
     "errorBody": "Qillqa feedta hukmanta cargay.",
     "emptyTitle": "Manaraqmi qillqa churasqakuna kanchu",
@@ -2706,6 +2707,10 @@
     "searchResultCountPlural": "{{count}} &quot;{{query}}&quot; nisqapaq taripaykuna."
   },
   "tv": {
+    "filterCountries": "Suyukuna",
+    "filterThemes": "Yachaykuna",
+    "sortMostChannels": "Aswan kanalkuna",
+    "sortAZ": "A manta Z kama",
     "filterCountry": "Suyu",
     "seoTitle": "Kawsaq TV: Tukuy pachamanta mana qullqiyuq Canalkuna",
     "seoDescription": "Riftn nisqapi tukuy pachamanta mana qullqiyuq kawsaq TV canalkunata qhaway. Willakuykuna, pukllaykuna, kusirikuykuna chaymanta aswan, navegador kaqpi purichisqa, mana suscripción necesitakun.",

@@ -152,6 +152,7 @@
     "videoSize": "Video on yli {{n}} Mt. Valitse pienempi."
   },
   "textFeed": {
+    "searchPlaceholder": "Hae tekstijulkaisuja",
     "errorTitle": "Julkaisuja ei voitu ladata",
     "errorBody": "Yritä ladata tekstisyöte uudelleen.",
     "emptyTitle": "Ei vielä tekstijulkaisuja",
@@ -2704,6 +2705,10 @@
     "searchResultCountPlural": "{{count}} tulosta \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "Maat",
+    "filterThemes": "Teemat",
+    "sortMostChannels": "Eniten kanavia",
+    "sortAZ": "A–Ö",
     "filterCountry": "Maa",
     "seoTitle": "Live TV: Ilmaiset kanavat ympäri maailmaa",
     "seoDescription": "Katso ilmaisia live-TV-kanavia ympäri maailmaa Riftnissa. Uutiset, urheilu, viihde ja paljon muuta, suoratoistettuna selaimessa, ei tilauspalvelua tarvita.",

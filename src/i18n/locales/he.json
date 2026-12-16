@@ -154,6 +154,7 @@
     "videoSize": "הסרטון גדול מ-{{n}} MB. יש לבחור סרטון קטן יותר."
   },
   "textFeed": {
+    "searchPlaceholder": "חיפוש בפוסטים טקסטואליים",
     "errorTitle": "לא ניתן היה לטעון פוסטים",
     "errorBody": "נסו לטעון שוב את פיד הטקסט.",
     "emptyTitle": "אין עדיין פוסטים של טקסט",
@@ -2726,6 +2727,10 @@
     "searchResultCountPlural": "{{count}} תוצאות ל\"{{query}}\""
   },
   "tv": {
+    "filterCountries": "מדינות",
+    "filterThemes": "נושאים",
+    "sortMostChannels": "הכי הרבה ערוצים",
+    "sortAZ": "א עד ת",
     "filterCountry": "מדינה",
     "seoTitle": "Live TV: ערוצים חינמיים מסביב לעולם",
     "seoDescription": "צפה בערוצי טלוויזיה חינמיים בשידור חי מסביב לעולם ב-Riftn. חדשות, ספורט, בידור ועוד, משודרים בדפדפן, ללא צורך במנוי.",

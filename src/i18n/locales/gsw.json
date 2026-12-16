@@ -152,6 +152,7 @@
     "videoSize": "Das Video isch grösser als {{n}} MB. Wähl es chliiners."
   },
   "textFeed": {
+    "searchPlaceholder": "Textbeiträge durchsuchen",
     "errorTitle": "Biiträg händ nöd chöne glade wärde",
     "errorBody": "Lad de Text-Feed nomal.",
     "emptyTitle": "No kei Text-Biiträg",
@@ -2704,6 +2705,10 @@
     "searchResultCountPlural": "{{count}} Ergebnisse für \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "Länder",
+    "filterThemes": "Themen",
+    "sortMostChannels": "Meiste Kanäle",
+    "sortAZ": "A bis Z",
     "filterCountry": "Land",
     "seoTitle": "Live TV: Frei Kanäle us em ganze Wält",
     "seoDescription": "Schau kostenlos Live-TV-Kanäle aus der ganzen Welt auf Riftn. Nachrichten, Sport, Unterhaltung und mehr, direkt im Browser, ohne Abo.",

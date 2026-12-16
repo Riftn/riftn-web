@@ -153,6 +153,7 @@
     "videoSize": "Bu video {{n}} MB dan katta. Kichikroq birini tanlang."
   },
   "textFeed": {
+    "searchPlaceholder": "Matnli postlarni qidirish",
     "errorTitle": "Postlarni yuklab bo'lmadi",
     "errorBody": "Matnli lentani qayta yuklab ko'ring.",
     "emptyTitle": "Hali matnli postlar yo'q",
@@ -2723,6 +2724,10 @@
     "searchResultCountPlural": "{{count}} natijalari uchun \"{{query}}\""
   },
   "tv": {
+    "filterCountries": "Davlatlar",
+    "filterThemes": "Mavzular",
+    "sortMostChannels": "Eng koʻp kanal",
+    "sortAZ": "A dan Z gacha",
     "filterCountry": "Mamlakat",
     "seoTitle": "Jonli TV: Dunyo bo'ylab bepul kanallar",
     "seoDescription": "Riftn’da butun dunyo bo‘ylab bepul jonli telekanallarni tomosha qiling. Yangiliklar, sport, ko‘ngilochar va boshqa ko‘p narsalar, brauzerda translyatsiya qilinadi, obuna bo‘lish shart emas.",
