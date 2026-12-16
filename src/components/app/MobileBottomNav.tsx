@@ -15,7 +15,19 @@ import { isHomePath, isOnLiveFeed } from '@/lib/home-path';
 import { isHomeFeedRoute } from '@/lib/home-routes';
 import { disarmHomeNavIntent, resolveHomeNavIntent } from '@/lib/home-nav-intent';
 import { scrollDocumentToSmooth } from '@/lib/document-scroll';
-import { Loader2 } from "lucide-react";
+import Mic from "@/components/ui/cut-icons/mic";
+import Plug from "@/components/ui/cut-icons/connect";
+import Star from "@/components/ui/cut-icons/new-members";
+import GlossaryIcon from "@/components/ui/cut-icons/glossary";
+import Tv from "@/components/ui/cut-icons/live-tv";
+import Store from "@/components/ui/cut-icons/store";
+import AtSign from "@/components/ui/cut-icons/usernames";
+import Megaphone from "@/components/ui/cut-icons/advertising";
+import ArrowDownToLine from "@/components/ui/cut-icons/converter";
+import FolderInput from "@/components/ui/cut-icons/migrate";
+import Target from "@/components/ui/cut-icons/target";
+import Handshake from "@/components/ui/cut-icons/affiliate";
+import { Gavel, IdCard, ScrollText, Loader2 } from "lucide-react";
 import Trophy from "@/components/ui/cut-icons/leaderboard";
 import LayoutDashboard from "@/components/ui/cut-icons/command";
 import AssistantNavIcon from '@/components/ui/AssistantNavIcon';
@@ -75,7 +87,7 @@ import { useTranslation } from 'react-i18next';
 import { isKidsModePath } from '@/constants/app.constants';
 import { isKidsModeLocked } from '@/lib/kids-mode-lock';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
-import { applyNavOrder } from '@/lib/nav-order';
+import { applyNavOrder, liveNavId } from '@/lib/nav-order';
 import { useNavOrderEditor } from '@/hooks/use-nav-order';
 import { useDragReorder } from '@/hooks/use-drag-reorder';
 
@@ -116,7 +128,19 @@ const NAV_LABEL_KEYS: Record<string, string> = {
   Prompt: 'nav.prompt',
   Communities: 'nav.communities',
   'Live chat': 'publicChat.title',
-  // Same id as the app's bar (nav.market), so a pin carries across.
+  'Moderation': 'nav.moderation',
+  'Connect AI': 'nav.connectAi',
+  'Creators': 'nav.creators',
+  'Converter': 'nav.converter',
+  'Migrate': 'migrate.title',
+  'Compare Riftn': 'nav.compareRiftn',
+  'Live TV': 'nav.liveTv',
+  'Stores': 'stores.title',
+  'Usernames': 'usernames.title',
+  'Accounts': 'accounts.title',
+  'Bounties': 'work.title',
+  'Affiliate': 'nav.affiliate',
+  'Advertising': 'nav.advertising',
   Fractions: 'nav.market',
 };
 
@@ -139,13 +163,14 @@ const SCROLL_NAV_ITEMS = [
   { icon: Creator, label: 'Creator', path: '/creator' },
   { icon: User, label: 'Profile', path: '/app/profile', requiresAuth: true },
   { icon: Bell, label: 'Notifications', path: '/app/notifications' },
-  { icon: Gamepad2, label: 'Arcade', path: '/arcade' },
   { icon: CalendarDays, label: 'Events', path: '/app/events' },
+  { icon: Mic, label: 'Stages', path: '/stages' },
   { icon: LayoutDashboard, label: 'Command', path: '/app/command-centre' },
   { icon: Wallet, label: 'Wallet', path: '/app/wallet' },
   { icon: Vault, label: 'Staking', path: '/app/stake' },
   { icon: Zap, label: 'SuperPowers', path: '/app/superpowers' },
   { icon: ShieldCheck, label: 'Governance', path: '/governance' },
+  { icon: Gavel, label: 'Moderation', path: '/moderation' },
   { icon: Landmark, label: 'DAO', path: '/dao' },
   { icon: Trophy, label: 'Leaderboard', path: '/app/leaderboard' },
   { icon: Bookmark, label: 'Bookmarks', path: '/app/bookmarks' },
@@ -153,11 +178,25 @@ const SCROLL_NAV_ITEMS = [
   { icon: MessageSquare, label: 'Feedback', path: '/feedback' },
   { icon: Map, label: 'Guide', path: '/guide' },
   { icon: BarChart3, label: 'Stats', path: '/stats' },
+  { icon: Plug, label: 'Connect AI', path: '/connect' },
   { icon: BookOpen, label: 'Docs', path: '/docs' },
   { icon: FileText, label: 'Blog', path: '/docs/blog' },
   { icon: Briefcase, label: 'Careers', path: '/app/jobs' },
+  { icon: Star, label: 'Creators', path: '/creators' },
+  { icon: ArrowDownToLine, label: 'Converter', path: '/converter' },
+  { icon: FolderInput, label: 'Migrate', path: '/migrate-youtube' },
+  { icon: GlossaryIcon, label: 'Glossary', path: '/app/glossary' },
+  { icon: ScrollText, label: 'Compare Riftn', path: '/compare' },
+  { icon: Gamepad2, label: 'Arcade', path: '/arcade' },
   { icon: Users, label: 'Communities', path: '/app/communities' },
+  { icon: Tv, label: 'Live TV', path: '/tv' },
+  { icon: Store, label: 'Stores', path: '/app/stores' },
+  { icon: AtSign, label: 'Usernames', path: '/usernames' },
   { icon: MarketBasket, label: 'Fractions', path: '/app/fractions' },
+  { icon: IdCard, label: 'Accounts', path: '/accounts' },
+  { icon: Target, label: 'Bounties', path: '/work' },
+  { icon: Handshake, label: 'Affiliate', path: '/affiliate', requiresAuth: true },
+  { icon: Megaphone, label: 'Advertising', path: '/app/ads', requiresAuth: true },
 ] satisfies MobileNavItem[];
 
 /**
@@ -178,7 +217,9 @@ const CREATE_SLOT = 2;
 /** Saved under the destination's i18n key, which the app's bar shares. */
 /** Slots the pill shows without scrolling (each is w-1/5). */
 const VISIBLE_BAR_SLOTS = 5;
-const barItemId = (item: MobileNavItem) => NAV_LABEL_KEYS[item.label] ?? item.label;
+const barItemId = (item: MobileNavItem) => item.label === 'Compare Riftn'
+  ? item.label
+  : liveNavId(NAV_LABEL_KEYS[item.label] ?? item.label);
 /** The bar's default order. */
 export const DEFAULT_BAR_IDS = BAR_ITEMS.map(barItemId);
 

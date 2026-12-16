@@ -2407,7 +2407,7 @@
     "deleteAccountData": "Account of gegevens verwijderen",
     "deleteAccountDataDesc": "Verzoek om verwijdering van uw account of uw gegevens",
     "doNotDisturb": "Niet storen",
-    "doNotDisturbDesc": "Alle berichtmeldingen dempen",
+    "doNotDisturbDesc": "Meldingen van berichten dempen terwijl de app open is",
     "comingSoon": "Binnenkort",
     "tipsOffNote": "Fooien en verzendingen naar jou staan uit zolang dit aan staat. Zet het uit om weer fooien te krijgen.",
     "walletUnlockInterval": "Portemonnee ontgrendelprompt",
@@ -15428,6 +15428,8 @@
     "skippedOtherToast": "Overgeslagen {{platforms}}: ze konden dit bericht niet aannemen."
   },
   "dm": {
+    "trayAsk": "Vraag @assistant",
+    "attachFileOrAudio": "Bestand of audio",
     "videoNotePlay": "Videobericht afspelen",
     "videoNotePause": "Videobericht pauzeren",
     "videoNoteFailed": "Dit videobericht kan niet worden afgespeeld",
@@ -25069,6 +25071,10 @@
     "neverLink": "Het Riftn-team zal je nooit een DM sturen met een link om je profiel of wallet te herstellen. Open geen links, verbind je wallet niet en onderteken niets. Blokkeer en rapporteer dit account."
   },
   "post": {
+    "takePhotoOrVideo": "Foto maken of video opnemen",
+    "insertEmoji": "Emoji invoegen",
+    "enhanceText": "Tekst verbeteren",
+    "edited": "Bewerkt",
     "studio": {
       "music": "Muziek",
       "musicOn": "Muziekvideo",

@@ -59,7 +59,7 @@ export const PILL_TEXT = 'text-[14px] font-semibold leading-tight';
 /** A plain icon button in the pill (IslandAction's look), for triggers that
  *  need their own element, like a dropdown. */
 export const PILL_ACTION_CLASS =
-  'relative flex shrink-0 items-center justify-center rounded-xl px-2.5 py-2.5 text-zinc-400 transition-colors disabled:opacity-40 [@media(hover:hover)]:hover:bg-white/5 [@media(hover:hover)]:hover:text-white [&_svg]:!h-4 [&_svg]:!w-4 [&_svg]:!text-current';
+  'relative flex min-h-9 min-w-9 shrink-0 items-center justify-center rounded-xl px-2.5 py-2.5 after:absolute after:-inset-y-1 text-zinc-400 transition-colors disabled:opacity-40 [@media(hover:hover)]:hover:bg-white/5 [@media(hover:hover)]:hover:text-white [&_svg]:!h-4 [&_svg]:!w-4 [&_svg]:!text-current';
 
 type IconKey = Parameters<typeof ThemedIcon>[0]['icon'];
 

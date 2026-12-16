@@ -50,12 +50,15 @@ const MAX_IDS = 200;
  */
 export const RETIRED_NAV_IDS: Readonly<Record<string, string>> = {
   // Activity became the Market's Activity tab.
-  'nav.activity': 'nav.market',
+  'nav.activity': 'fractions.title',
 };
+
+// The renamed Market keeps its original shared id, including in hidden lists.
+const sharedId = (id: string) => id === 'nav.market' ? 'fractions.title' : id;
 
 /** The id to keep for a saved id: its new home if the row was retired. */
 export const liveNavId = (id: string): string =>
-  Object.prototype.hasOwnProperty.call(RETIRED_NAV_IDS, id) ? RETIRED_NAV_IDS[id] : id;
+  Object.prototype.hasOwnProperty.call(RETIRED_NAV_IDS, id) ? RETIRED_NAV_IDS[id] : sharedId(id);
 
 /**
  * `retire`: swap retired ids for the page that took them over. Off for
@@ -66,8 +69,9 @@ export function sanitiseNavOrder(value: unknown, retire = false): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
   for (const raw of value) {
-    const id = retire && typeof raw === 'string' ? liveNavId(raw) : raw;
-    if (typeof id !== 'string' || !id || id.length > 80 || seen.has(id)) continue;
+    if (typeof raw !== 'string') continue;
+    const id = retire ? liveNavId(raw) : sharedId(raw);
+    if (!id || id.length > 80 || seen.has(id)) continue;
     seen.add(id);
     out.push(id);
     if (out.length >= MAX_IDS) break;
@@ -101,7 +105,7 @@ export function readNavOrder(surface: NavOrderSurface): string[] {
 }
 
 export function writeNavOrder(surface: NavOrderSurface, ids: string[]) {
-  const clean = sanitiseNavOrder(ids);
+  const clean = sanitiseNavOrder(ids, surface !== 'railHidden');
   try {
     if (clean.length) localStorage.setItem(STORAGE_PREFIX + surface, JSON.stringify(clean));
     else localStorage.removeItem(STORAGE_PREFIX + surface);
@@ -133,10 +137,10 @@ export function useNavOrder(surface: NavOrderSurface): string[] {
 export function applyNavOrder<T>(items: T[], order: string[], idOf: (item: T) => string): T[] {
   if (!order.length) return items;
   const byId = new Map<string, T>();
-  items.forEach((item) => byId.set(idOf(item), item));
+  items.forEach((item) => byId.set(liveNavId(idOf(item)), item));
   const placed: T[] = [];
   const used = new Set<string>();
-  for (const id of order) {
+  for (const id of sanitiseNavOrder(order, true)) {
     const item = byId.get(id);
     if (item !== undefined && !used.has(id)) {
       placed.push(item);
@@ -145,7 +149,7 @@ export function applyNavOrder<T>(items: T[], order: string[], idOf: (item: T) =>
   }
   if (used.size === items.length) return placed;
   items.forEach((item, index) => {
-    const id = idOf(item);
+    const id = liveNavId(idOf(item));
     if (used.has(id)) return;
     // Find the nearest default predecessor that is already placed.
     let at = 0;
@@ -168,7 +172,8 @@ export function applyNavOrder<T>(items: T[], order: string[], idOf: (item: T) =>
  * the other platform) keep their place after the id they followed before.
  */
 export function mergeNavOrder(previous: string[], visible: string[]): string[] {
-  const result = [...visible];
+  previous = sanitiseNavOrder(previous, true);
+  const result = [...sanitiseNavOrder(visible, true)];
   const inResult = new Set(result);
   previous.forEach((id, index) => {
     if (inResult.has(id)) return;

@@ -861,12 +861,12 @@ export function PostMediaPreview({
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); if (onReplaceImage && m.file.type !== 'image/gif') setStudio({ index, tab: 'crop' }); else setFilterEditorIndex(index); }}
-                              className="flex h-7 w-7 items-center justify-center rounded-xl text-white transition-all duration-300 hover:scale-105
-                                bg-black/60 backdrop-blur-xl border border-white/20
-                                hover:bg-black/70 hover:border-white/40"
+                            className={cn("flex h-8 items-center justify-center gap-1 rounded-[10px] px-2 text-xs font-semibold backdrop-blur-xl border border-white/20 transition-colors",
+                              m.studioEdits || m.filterSettings || hasCropApplied(m.cropSettings) ? "bg-white text-black hover:bg-white/90" : "bg-black/70 text-white hover:bg-black/80")}
                               aria-label={_copy("post.media.editPhoto", { defaultValue: "Edit photo {{value1}}", value1: index + 1 })}
                             >
-                              <Pencil className="w-3 h-3 text-white" />
+                            <Pencil className="size-3.5" />
+                            <span>{m.studioEdits || m.filterSettings || hasCropApplied(m.cropSettings) ? _copy('post.edited') : _copy('common.edit')}</span>
                             </button>
                           </TooltipTrigger>
                           <TooltipContent>{_copy("post.media.editHint", { defaultValue: "Crop, looks, adjust, draw and alt text" })}</TooltipContent>

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ListChecks, Plus as PlusLine, SlidersHorizontal } from 'lucide-react';
-import { Check } from 'lucide-react';
+import { setDmMuted, useDmMute } from '@/hooks/use-dm-mute';
+import { Check, Moon, Settings } from 'lucide-react';
 import Search from '@/components/ui/cut-icons/search';
 import Plus from '@/components/ui/cut-icons/add';
 import CloseIcon from '@/components/ui/cut-icons/close';
@@ -29,8 +30,7 @@ import { cn } from '@/lib/utils';
  */
 
 const ROW = 'flex cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 text-[14px] text-zinc-100 outline-none focus:bg-white/10 data-[highlighted]:bg-white/10 data-[disabled]:opacity-40 [&>svg]:h-[17px] [&>svg]:w-[17px] [&>svg]:text-zinc-400';
-const TOOL_ROUND = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/[0.08] text-white transition-colors active:bg-white/15 [&>svg]:h-[18px] [&>svg]:w-[18px]';
-const TOOL = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-zinc-300 transition-colors active:bg-white/10 [@media(hover:hover)]:hover:bg-white/10 [@media(hover:hover)]:hover:text-white [&>svg]:h-5 [&>svg]:w-5';
+const TOOL = 'relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.08] text-zinc-300 transition-colors active:bg-white/15 [@media(hover:hover)]:hover:bg-white/10 after:absolute after:-inset-y-1 after:-inset-x-[3px] [&>svg]:h-[18px] [&>svg]:w-[18px]';
 
 export function PhoneChatListTop({
   title,
@@ -40,6 +40,7 @@ export function PhoneChatListTop({
   searchPlaceholder,
   onNewChat,
   onBack,
+  onOpenSettings,
   onRefresh,
   refreshing,
   picking,
@@ -63,6 +64,7 @@ export function PhoneChatListTop({
   searchPlaceholder: string;
   onNewChat: () => void;
   onBack: () => void;
+  onOpenSettings?: () => void;
   onRefresh: () => void;
   refreshing?: boolean;
   picking?: boolean;
@@ -75,6 +77,7 @@ export function PhoneChatListTop({
   const { t } = useTranslation();
   const [searchOpen, setSearchOpen] = useState(() => !!searchValue.trim());
   const inputRef = useRef<HTMLInputElement>(null);
+  const muted = useDmMute();
   const size = useChatTextSize();
   const sizes = useChatTextSizeOptions();
   useEffect(() => {
@@ -92,11 +95,11 @@ export function PhoneChatListTop({
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <button type="button" data-phone-chat-tool="menu" aria-label={menuLabel}
-          className={cn(big ? TOOL_ROUND : TOOL, picking && 'bg-white/15 text-white')}>
+          className={cn(TOOL, picking && 'bg-white/15 text-white')}>
           <SlidersHorizontal strokeWidth={1.9} />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" sideOffset={6} data-phone-chat-menu className={cn(CHAT_MENU_CONTENT, 'text-white')}>
+      <DropdownMenuContent align="end" sideOffset={6} data-phone-chat-menu className={cn(CHAT_MENU_CONTENT, 'max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto text-white')}>
         {onNewTab && (
           <DropdownMenuItem className={ROW} onSelect={onNewTab}>
             <PlusLine />{t('chatTabs.new', 'New tab')}
@@ -115,6 +118,17 @@ export function PhoneChatListTop({
         <DropdownMenuItem className={ROW} disabled={refreshing} onSelect={onRefresh}>
           <RefreshCw className={refreshing ? 'animate-spin' : undefined} />{t('copy.0e9161011702', 'Refresh')}
         </DropdownMenuItem>
+        {onOpenSettings && (
+          <>
+            <DropdownMenuItem className={ROW} onSelect={onOpenSettings}>
+              <Settings />{t('settings.messageSettings')}
+            </DropdownMenuItem>
+            <DropdownMenuItem className={ROW} role="menuitemcheckbox" aria-checked={muted}
+              onSelect={(event) => { event.preventDefault(); setDmMuted(!muted); }}>
+              <Moon />{t('settings.doNotDisturb')}{muted && <Check className="ms-auto" />}
+            </DropdownMenuItem>
+          </>
+        )}
         <DropdownMenuSeparator className="my-1 h-px bg-white/10" />
         <DropdownMenuLabel className="px-2.5 pb-1 pt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-500">
           {t('chatTextSize.title', 'Text size')}
@@ -138,7 +152,7 @@ export function PhoneChatListTop({
           <h1 data-phone-chat-title className="min-w-0 flex-1 truncate text-[30px] font-extrabold leading-none tracking-[-0.02em] text-white">{title}</h1>
           <div data-phone-chat-tools className="flex shrink-0 items-center gap-1.5">
             {menu}
-            <button type="button" data-phone-chat-tool="new" onClick={onNewChat} aria-label={newChatLabel} className={TOOL_ROUND}>
+            <button type="button" data-phone-chat-tool="new" onClick={onNewChat} aria-label={newChatLabel} className={TOOL}>
               <Plus />
             </button>
           </div>
@@ -160,7 +174,7 @@ export function PhoneChatListTop({
           />
           {searchValue && (
             <button type="button" data-phone-chat-tool="close-search" onClick={() => onSearch('')}
-              aria-label={t('common.close', 'Close')} className="absolute right-1 flex h-8 w-8 items-center justify-center rounded-full text-zinc-400 [&>svg]:h-4 [&>svg]:w-4">
+              aria-label={t('sidebar.clearSearch')} className="absolute right-1 flex h-9 w-9 items-center justify-center rounded-xl text-zinc-400 [&>svg]:h-4 [&>svg]:w-4">
               <CloseIcon />
             </button>
           )}
@@ -208,7 +222,7 @@ export function PhoneChatListTop({
         {chips ?? <h1 className="truncate px-4 text-[17px] font-semibold text-white">{title}</h1>}
       </div>
       {/* Pinned: the chips scroll under nothing, these never move. */}
-      <div data-phone-chat-tools className="flex shrink-0 items-center gap-0.5 pl-1 pr-2">
+      <div data-phone-chat-tools className="flex shrink-0 items-center gap-1.5 pl-1 pr-2">
         {menu}
         <button type="button" data-phone-chat-tool="new" onClick={onNewChat} aria-label={newChatLabel} className={TOOL}>
           <Plus />

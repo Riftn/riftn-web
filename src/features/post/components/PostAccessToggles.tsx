@@ -521,7 +521,7 @@ export function PostAccessToggles({
         {/* Mint post — off by default, so a first post needs no wallet at all */}
         <label
           className={cn(
-            'flex items-center justify-between py-0.5',
+            'flex min-h-10 items-center justify-between py-0.5',
             mintRequired ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
           )}
         >
@@ -535,34 +535,34 @@ export function PostAccessToggles({
               <span className="text-xs text-white/50 truncate">{_copy("copy.3bd09b121466", { defaultValue: "(required for bounty)" })}</span>
             )}
           </div>
-          <Switch
+          <Switch aria-label={_copy("copy.8059f6bc8ca0", { defaultValue: "Mint post" })}
             checked={shouldMint}
             onCheckedChange={setShouldMint}
             disabled={mintRequired}
-            className="data-[state=checked]:bg-white scale-75"
+            className="data-[state=checked]:bg-white"
           />
         </label>
         {(shouldMint || mintRequired) && <MintHomeAllowance className="pl-6 -mt-0.5 pb-0.5" />}
 
         {/* Title - forced on for video/audio, toggleable for others */}
         {!hasVideoOrAudio && (
-          <label className="flex items-center justify-between py-0.5 cursor-pointer">
+          <label className="flex min-h-10 items-center justify-between py-0.5 cursor-pointer">
             <div className="flex items-center gap-2 shrink-0">
               <Type className="w-4 h-4 text-white" />
               <span className="text-sm text-white">{_copy("copy.7e8cd2056da7", { defaultValue: "Title" })}</span>
             </div>
-            <Switch checked={showTitle} onCheckedChange={setShowTitle} className="data-[state=checked]:bg-white scale-75" />
+            <Switch aria-label={_copy("copy.7e8cd2056da7", { defaultValue: "Title" })} checked={showTitle} onCheckedChange={setShowTitle} className="data-[state=checked]:bg-white" />
           </label>
         )}
 
         {/* Category */}
         <div className="space-y-1.5">
-          <label className="flex items-center justify-between py-0.5 cursor-pointer" onClick={() => handleCategoryToggle(selectedCategoriesArray.length === 0)}>
+          <label className="flex min-h-10 items-center justify-between py-0.5 cursor-pointer">
             <div className="flex items-center gap-2 shrink-0">
               <Hash className="w-4 h-4 text-white" />
               <span className="text-sm text-white">{_copy("copy.292c06f0045a", { defaultValue: "Category" })}</span>
             </div>
-            <Switch checked={selectedCategoriesArray.length > 0} onCheckedChange={handleCategoryToggle} className="data-[state=checked]:bg-white scale-75" onClick={e => e.stopPropagation()} />
+            <Switch aria-label={_copy("copy.292c06f0045a", { defaultValue: "Category" })} checked={selectedCategoriesArray.length > 0} onCheckedChange={handleCategoryToggle} className="data-[state=checked]:bg-white" />
           </label>
             {selectedCategoriesArray.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5 pl-6">
@@ -597,12 +597,12 @@ export function PostAccessToggles({
         {/* Community */}
         {hasCommunities && !quoteMode && (
           <div className="space-y-1.5">
-            <label className="flex items-center justify-between py-0.5 cursor-pointer" onClick={() => { if (!selectedCommunitySlug) setCommunityDrawerOpen(true); }}>
+            <label className="flex min-h-10 items-center justify-between py-0.5 cursor-pointer">
               <div className="flex items-center gap-2 shrink-0">
                 <Users className="w-4 h-4 text-white" />
                 <span className="text-sm text-white">{_copy("copy.bb501d7877eb", { defaultValue: "Community" })}</span>
               </div>
-              <Switch
+              <Switch aria-label={_copy("copy.bb501d7877eb", { defaultValue: "Community" })}
                 checked={!!selectedCommunitySlug}
                 onCheckedChange={(checked) => {
                   if (checked) {
@@ -613,8 +613,7 @@ export function PostAccessToggles({
                     setSelectedCategory(next);
                   }
                 }}
-                className="data-[state=checked]:bg-white scale-75"
-                onClick={e => e.stopPropagation()}
+                className="data-[state=checked]:bg-white"
               />
             </label>
             {selectedCommunitySlug && (
@@ -657,13 +656,7 @@ export function PostAccessToggles({
             front of children — so it is nowhere near that one, and unlike that
             one it confirms before it arms. Turning it back OFF is free. */}
         <label
-          className="flex items-center justify-between py-0.5 cursor-pointer"
-          onClick={e => {
-            // The row, not just the switch — but never twice for one tap.
-            if ((e.target as HTMLElement).closest('[role="switch"]')) return;
-            e.preventDefault();
-            handleForKidsToggle(!isForKids);
-          }}
+          className="flex min-h-10 items-center justify-between py-0.5 cursor-pointer"
         >
           <div className="flex items-center gap-2 min-w-0">
             <Baby className="w-4 h-4 text-white shrink-0" />
@@ -672,10 +665,10 @@ export function PostAccessToggles({
               <span className="text-xs text-white/50 truncate">({t('drawers.madeForKidsHint', 'shown in Kids Mode')})</span>
             )}
           </div>
-          <Switch
+          <Switch aria-label={t('drawers.madeForKids', 'Made for kids')}
             checked={isForKids}
             onCheckedChange={handleForKidsToggle}
-            className="data-[state=checked]:bg-white scale-75"
+            className="data-[state=checked]:bg-white"
           />
         </label>
 
@@ -691,7 +684,7 @@ export function PostAccessToggles({
         {!solanaChain && !quoteMode && (
         <label
           className={cn(
-            'flex items-center justify-between py-0.5',
+            'flex min-h-10 items-center justify-between py-0.5',
             hasPlans ? 'cursor-pointer' : 'cursor-default',
           )}
         >
@@ -721,18 +714,18 @@ export function PostAccessToggles({
               </button>
             )}
           </div>
-          <Switch
+          <Switch aria-label={_copy("copy.a344c89d660e", { defaultValue: "Subscribers" })}
             checked={isSubscribersOnly}
             onCheckedChange={setIsSubscribersOnly}
             disabled={!hasPlans}
-            className="data-[state=checked]:bg-white scale-75 disabled:opacity-40"
+            className="data-[state=checked]:bg-white disabled:opacity-40"
           />
         </label>
         )}
 
         {/* PPV */}
         {!quoteMode && (
-        <label className="flex items-center justify-between py-0.5 cursor-pointer" onClick={() => handlePpvToggle(!isPPV)}>
+        <label className="flex min-h-10 items-center justify-between py-0.5 cursor-pointer">
           <div className="flex items-center gap-2">
             <Ticket className="w-4 h-4 text-white" />
             <span className="text-sm text-white">{_copy("copy.bd9e3879bc60", { defaultValue: "PPV" })}</span>
@@ -740,13 +733,13 @@ export function PostAccessToggles({
               <span className="text-xs text-white/50">(<TokenAmount amount={ppvAmount} currency={ppvCurrency} />)</span>
             )}
           </div>
-          <Switch checked={isPPV} onCheckedChange={handlePpvToggle} className="data-[state=checked]:bg-white scale-75" onClick={e => e.stopPropagation()} />
+          <Switch aria-label={_copy("copy.bd9e3879bc60", { defaultValue: "PPV" })} checked={isPPV} onCheckedChange={handlePpvToggle} className="data-[state=checked]:bg-white" />
         </label>
         )}
 
         {/* Bounty — EVM only */}
         {!solanaChain && !quoteMode && (
-        <label className="flex items-center justify-between py-0.5 cursor-pointer" onClick={() => handleBountyToggle(!isWatch2Earn)}>
+        <label className="flex min-h-10 items-center justify-between py-0.5 cursor-pointer">
           <div className="flex items-center gap-2">
             <Gift className="w-4 h-4 text-white" />
             <span className="text-sm text-white">{_copy("copy.0abbc4ecb2b0", { defaultValue: "Bounty" })}</span>
@@ -754,13 +747,13 @@ export function PostAccessToggles({
               <span className="text-xs text-white/50">({w2eTotal} <DhbCoin />)</span>
             )}
           </div>
-          <Switch checked={isWatch2Earn} onCheckedChange={handleBountyToggle} className="data-[state=checked]:bg-white scale-75" onClick={e => e.stopPropagation()} />
+          <Switch aria-label={_copy("copy.0abbc4ecb2b0", { defaultValue: "Bounty" })} checked={isWatch2Earn} onCheckedChange={handleBountyToggle} className="data-[state=checked]:bg-white" />
         </label>
         )}
 
         {/* Token Gated */}
         {!quoteMode && (
-        <label className="flex items-center justify-between py-0.5 cursor-pointer" onClick={() => handleTokenToggle(!isTokenGated)}>
+        <label className="flex min-h-10 items-center justify-between py-0.5 cursor-pointer">
           <div className="flex items-center gap-2">
             <Shield className="w-4 h-4 text-white" />
             <span className="text-sm text-white">{_copy("copy.b0c1d4150deb", { defaultValue: "Token Gated" })}</span>
@@ -768,7 +761,7 @@ export function PostAccessToggles({
               <span className="text-xs text-white/50">(<DhbAmount amount={tokenAmount} currency={tokenSymbol} />)</span>
             )}
           </div>
-          <Switch checked={isTokenGated} onCheckedChange={handleTokenToggle} className="data-[state=checked]:bg-white scale-75" onClick={e => e.stopPropagation()} />
+          <Switch aria-label={_copy("copy.b0c1d4150deb", { defaultValue: "Token Gated" })} checked={isTokenGated} onCheckedChange={handleTokenToggle} className="data-[state=checked]:bg-white" />
         </label>
         )}
 
@@ -776,8 +769,9 @@ export function PostAccessToggles({
             anywhere opens the editor, including when it is already on, so
             "add another link" is one tap rather than off-then-on. */}
         {setShopLinks && !quoteMode && (
-        <label className="flex items-center justify-between py-0.5 cursor-pointer" onClick={() => setShopDrawerOpen(true)}>
-          <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-center gap-2 py-0.5">
+          <button type="button" aria-haspopup="dialog" onClick={() => setShopDrawerOpen(true)}
+            className="flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-xl text-start">
             <ShoppingBag className="w-4 h-4 text-white shrink-0" />
             <span className="text-sm text-white">{_copy("copy.d00aae6b7fbf", { defaultValue: "Shop" })}</span>
             {shopEnabled && (
@@ -785,14 +779,13 @@ export function PostAccessToggles({
                 ({shopRows}{_copy("copy.a4282e4b2298", { defaultValue: " of " })}{shopAllowance.allowance})
               </span>
             )}
-          </div>
-          <Switch
+          </button>
+          <Switch aria-label={_copy("copy.d00aae6b7fbf", { defaultValue: "Shop" })}
             checked={shopEnabled}
             onCheckedChange={handleShopToggle}
-            className="data-[state=checked]:bg-white scale-75"
-            onClick={e => e.stopPropagation()}
+            className="data-[state=checked]:bg-white"
           />
-        </label>
+        </div>
         )}
 
         {/* Who may see / quote / stitch / reply. Each is one row with a
@@ -817,14 +810,14 @@ export function PostAccessToggles({
         )}
 
         {setAllowLyricSongs && (
-          <label className="flex items-center justify-between gap-3 py-1 cursor-pointer">
+          <label className="flex min-h-10 items-center justify-between gap-3 py-1 cursor-pointer">
             <span className="text-sm text-white">
               {t('lyricSongs.label', { defaultValue: 'Lyrics' })}
               <span className="block text-xs text-white/65">
                 {t('lyricSongs.allow', { defaultValue: 'Allow others to make and post AI songs with these words, crediting you.' })}
               </span>
             </span>
-            <Switch checked={allowLyricSongs} onCheckedChange={setAllowLyricSongs} className="data-[state=checked]:bg-white scale-75" />
+            <Switch aria-label={t('lyricSongs.label', { defaultValue: 'Lyrics' })} checked={allowLyricSongs} onCheckedChange={setAllowLyricSongs} className="data-[state=checked]:bg-white" />
           </label>
         )}
         {setQuotePolicy && visibility === 'public' && (
@@ -898,7 +891,7 @@ export function PostAccessToggles({
             creator reach on a post they believe is fine, and it used to sit
             second, inside a 140px strip people scroll with a thumb — one
             mis-tap and the post never reaches the public feed. */}
-        <label className="flex items-center justify-between py-0.5 cursor-pointer">
+        <label className="flex min-h-10 items-center justify-between py-0.5 cursor-pointer">
           <div className="flex items-center gap-2 min-w-0">
             <EyeOff className="w-4 h-4 text-white shrink-0" />
             <span className="text-sm text-white">{_copy("copy.9b8b53102e77", { defaultValue: "Mature content" })}</span>
@@ -906,7 +899,7 @@ export function PostAccessToggles({
               <span className="text-xs text-white/50 truncate">{_copy("copy.214371ade41e", { defaultValue: "(not shown on the public feed)" })}</span>
             )}
           </div>
-          <Switch checked={isMature} onCheckedChange={setIsMature} className="data-[state=checked]:bg-white scale-75" />
+          <Switch aria-label={_copy("copy.9b8b53102e77", { defaultValue: "Mature content" })} checked={isMature} onCheckedChange={setIsMature} className="data-[state=checked]:bg-white" />
         </label>
         </div>
       </div>
