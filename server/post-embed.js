@@ -37,16 +37,24 @@ export function embedRoute(pathname) {
 }
 
 /** The post id behind any dehub.io post URL (the shapes the worker accepts), else null. */
-export function postIdFromUrl(raw) {
-  let url;
+function embedTarget(raw) {
   try {
-    url = new URL(String(raw));
+    const url = new URL(String(raw));
+    if (!/^https?:$/.test(url.protocol) || !EMBED_HOSTS.test(url.hostname) || url.username || url.password || url.port) return null;
+    if (['c', 'comment', 'replies'].some(key => url.searchParams.has(key)) || /^#comment-/.test(url.hash)) return null;
+    const match = url.pathname.match(/^\/(?:app\/)?(post|posts|video|newpost)\/([^/]+)\/?$/);
+    if (!match) return null;
+    const key = decodeURIComponent(match[2]);
+    if (/^[1-9]\d{0,14}$/.test(key)) return match[1] === 'newpost' ? { newPost: key } : { id: key };
+    if (match[1] === 'newpost' || !/^[a-z0-9][a-z0-9-]{0,120}$/i.test(key) || !/[a-z]/i.test(key) || /^[a-f\d]{24}$/i.test(key)) return null;
+    return { slug: key.toLowerCase() };
   } catch {
     return null;
   }
-  if (!/^https?:$/.test(url.protocol) || !EMBED_HOSTS.test(url.hostname)) return null;
-  const m = url.pathname.match(/^\/(?:app\/)?(?:post|posts|video)\/([1-9]\d{0,14})(?:\/|$)/);
-  return m ? m[1] : null;
+}
+
+export function postIdFromUrl(raw) {
+  return embedTarget(raw)?.id ?? null;
 }
 
 function mediaKind(post) {
@@ -251,7 +259,10 @@ export async function handleOembed(request, deps) {
   const params = new URL(request.url).searchParams;
   const format = params.get('format');
   if (format && format !== 'json') return json(501, { error: 'Only format=json is supported' });
-  const id = postIdFromUrl(params.get('url'));
+  const target = embedTarget(params.get('url'));
+  const id = target?.slug ? await deps.resolveSlug(target.slug)
+    : target?.newPost ? await deps.resolveNewPost(target.newPost) : target?.id;
+  if (target?.slug && id === undefined) return json(503, { error: 'Post lookup unavailable' });
   if (!id) return json(404, { error: 'Not a Riftn post URL' });
   const record = await deps.fetchPost(id);
   if (!record || record.isHidden) return json(404, { error: 'No such post' });
