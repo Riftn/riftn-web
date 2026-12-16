@@ -368,8 +368,8 @@ export function HomeIntroPanel({
               key={s.title}
               aria-hidden={i === active ? undefined : 'true'}
               className={cn(
-                'col-start-1 row-start-1 transition-[opacity,transform] duration-300 ease-out',
-                i === active ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-5 opacity-0'
+                'col-start-1 row-start-1',
+                i === active ? 'visible' : 'invisible pointer-events-none'
               )}
             >
               <p
