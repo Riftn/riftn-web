@@ -4516,6 +4516,7 @@
     },
     "definitions": {
       "title": "Čo tie čísla znamenajú",
+      "members": "Každý účet na Riftn, započítaný raz.",
       "visitorsTerm": "Návštevníci",
       "visitors": "— jedinečné IP adresy, ktoré Cloudflare v ten deň videl. Blízko počtu ľudí, ale nie to isté: kancelária na jednom pripojení sa počíta raz a telefón prepínajúci medzi wifi a mobilnými dátami dvakrát.",
       "pageViewsTerm": "Zobrazenia stránok",

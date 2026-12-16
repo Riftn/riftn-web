@@ -714,46 +714,18 @@ As we rapidly enter the middle age of our development stages, we will no longer 
 
   const coinbasePost: BlogPost = {
     id: 'dhb-tradable-on-coinbase-soon',
-    title: 'Confirmed! $DHB Will Be Tradable on Coinbase Soon',
+    title: "Why Coinbase’s Base integration mattered to DHB holders",
     slug: 'dhb-tradable-on-coinbase-soon',
-    excerpt: 'In a landmark move for accessibility, $DHB, along with other Base tokens, will soon be tradable directly on Coinbase, bridging the gap between DEX and CEX liquidity.',
-    content: `## A Monumental Leap for Accessibility
-
-In a momentous move by the Coinbase team, you will soon be able to say "buy $DHB on Coinbase." This development addresses a major pain point in accessibility for what has traditionally been an all-DEX token.
-
-We're getting the best of both worlds: our token will be directly available on one of the biggest centralized exchanges in the world, used by over 200 million people, while remaining entirely on-chain. It almost feels like destiny is at play.
+    excerpt: "In June 2025 we expected easier access to swaps. We had no confirmed DHB listing date.",
+    content: `After leaving Gate.io we relied on decentralised markets. Readers who already had Coinbase still needed to understand a separate wallet and find a route on Base. That extra step was the reason we followed the integration.
 
 ![Coinbase and Base Integration](/media/435d9da9-f69a-405a-92e1-73c030728cd5.png)
 
-## The Future of On-Chain Trading on Coinbase
+## What remained uncertain?
 
-Coinbase is opening its doors to countless Base tokens with integrated DEX trading. Soon, you'll be able to trade tokens on Base straight from the Coinbase app, often on the very day they're created.
+We could explain why fewer steps might help existing holders. We could not promise when a particular asset would appear, which accounts would see it or whether a swap would have enough liquidity. Our earlier headline wrongly implied a confirmed centralised listing.
 
-A new chapter in on-chain access is coming, and Riftn is proud to be at the forefront of this evolution. This integration will significantly lower the barrier to entry for new users and provide our existing community with unprecedented liquidity and ease of use.
-
-## Why this matters more for us than for most
-
-DHB has been an all-DEX token by choice. We delisted from Gate.io voluntarily after they ended UK support, and we have stayed off centralised order books since, on the basis that our worst experience as a project came through an intermediary we could not audit.
-
-That decision had a real cost, and the cost was access. A meaningful part of any consumer audience will not open a self-custody wallet, will not learn what a router is, and will not bridge anything anywhere. Those people were simply unreachable, and no amount of arguing that decentralised exchanges are better changed it.
-
-Coinbase's DEX integration removes that trade-off rather than reversing the decision. The token stays on-chain. The trade settles on-chain. What changes is that the person doing it can be someone who has only ever used one app.
-
-## What is actually changing, precisely
-
-Nothing about DHB. There is no new contract, no wrapped version, no custodial listing, and no arrangement between us and an exchange to be negotiated or paid for.
-
-Coinbase is opening its app to Base tokens through integrated DEX trading. DHB qualifies because it is a standard token on Base with real liquidity, which is a direct consequence of two decisions made under pressure years ago: stripping everything out of the transfer path after our contract froze, and building automated liquidity provision as an external process.
-
-Both of those looked like damage control at the time. They are the reason nothing needs to be done now.
-
-## The honest caveat
-
-This is Coinbase's rollout, not ours. We do not control the timing, the ordering, or which tokens surface when, and we would rather say that plainly than imply an arrangement that does not exist.
-
-What we can say is that when it arrives, it will not require anything from you, and it will not require anything from us.
-
-Stay tuned for more updates as we approach this exciting milestone!`,
+[Coinbase on DEX trading](https://help.coinbase.com/en/coinbase/trading-and-funding/trade-on-dex/dex-intro)`,
     bannerImage: '/media/dhb-tradable-on-coinbase-soon-banner-r3.jpg',
     bannerImageAlt: 'Preview of Base token access on Coinbase',
     author: {
@@ -761,7 +733,7 @@ Stay tuned for more updates as we approach this exciting milestone!`,
     },
     publishedAt: '2025-06-15T10:00:00.000Z',
     tags: ['Coinbase', 'Exchange', 'Listing', 'Base', 'Accessibility'],
-    readingTime: 2,
+    readingTime: 1,
     featured: false,
     status: 'published',
   };
@@ -947,9 +919,6 @@ export const getAllBlogListPosts = (): BlogPost[] => {
         ...post,
         title: 'Scaling New Heights: Livepeer Integration for initially 50k+ Concurrent Viewers With Unlimited Viewer abilities as we scale up.'
       };
-    }
-    if (post.slug === 'dhb-tradable-on-coinbase-soon') {
-      return { ...post, title: 'Confirmed! $DHB To Be Available Directly On Coinbase CEX' };
     }
     return post;
   });

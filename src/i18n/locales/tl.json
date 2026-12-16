@@ -4469,6 +4469,7 @@
     },
     "definitions": {
       "title": "Ano ang ibig sabihin ng mga numero",
+      "members": "Bawat account sa Riftn, binilang nang isang beses.",
       "visitorsTerm": "Mga bisita",
       "visitors": "— mga natatanging IP address na nakita ng Cloudflare sa araw na iyon. Malapit sa bilang ng tao, pero hindi pareho: ang opisinang iisa ang koneksyon ay bibilangin nang isang beses, at ang teleponong lumilipat sa pagitan ng wifi at mobile data ay bibilangin nang dalawang beses.",
       "pageViewsTerm": "Mga page view",

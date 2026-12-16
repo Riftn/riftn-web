@@ -139,6 +139,7 @@ interface VideoSlideProps {
    * them to jump 10s. See useShortsSideGestures.
    */
   sideGestures?: boolean;
+  feedMenuEnabled?: boolean;
   /** A side hold owns the finger, so the pager must not page under it. */
   onHoldChange?: (active: boolean) => void;
 }
@@ -169,6 +170,7 @@ const VideoSlideBody = memo(function VideoSlideBody({
   playbackSrc,
   onPlaybackFailed,
   sideGestures = false,
+  feedMenuEnabled = false,
   onHoldChange,
 }: VideoSlideProps) {
   const { t: _copy } = _useCopy();
@@ -246,6 +248,7 @@ const VideoSlideBody = memo(function VideoSlideBody({
    * ShortsViewer owns the listener for these, since it renders no ActionBar.
    */
   const tapGestures = useTapGestures({
+    enableLongPress: !feedMenuEnabled,
     postId: short.id,
     // Play/pause is a toggle, so it can fire on the first tap and be toggled
     // straight back if a second one turns up — no 260ms wait to find out. The

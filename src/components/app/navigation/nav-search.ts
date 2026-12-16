@@ -320,7 +320,6 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
     'vote', 'upvote', 'wishlist', 'contribute',
   ],
   Staking: ['stake', 'unstake', 'deposit', 'apy', 'apr', 'yield', 'interest', 'rewards', 'earn', 'passive income', 'profit share', 'vault', 'lock', 'pool', 'badge', 'badges', 'tier', 'tiers', 'holder'],
-  Activity: ['activity', 'whats happening', "what's happening", 'live activity', 'recent trades', 'trades', 'sales', 'mints', 'drops', 'market activity'],
   Earnings: ['earnings', 'income', 'revenue', 'money', 'net', 'fees', 'statement', 'csv', 'payouts', 'my week', 'tips', 'tips received', 'likes received', 'my views', 'insights', 'analytics', 'how am i doing', 'creator stats'],
   SuperPowers: ['boost', 'boosts', 'second wind', 'promote', 'amplify', 'reach', 'top of feed', 'badge perks', 'perks', 'powers', 'abilities', 'unlock', 'upgrades'],
   Moderation: ['moderation', 'moderate', 'decentralized moderation', 'ban', 'banned', 'bans', 'appeal', 'appeals', 'unban', 'downvote', 'downvoted', 'downvotes', 'report', 'mods'],
@@ -350,6 +349,8 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
     'market', 'markets', 'buy a username', 'sell a username',
     // ...and so is Accounts, the account marketplace.
     'buy an account', 'sell an account', 'accounts for sale',
+    // Activity is the Market's Activity tab now, not a menu row.
+    'activity', 'whats happening', "what's happening", 'live activity', 'recent trades', 'sales', 'mints', 'drops', 'market activity',
   ],
   // Nobody hunting a handle types "usernames" — they type the thing they want
   // to change, which is their @name, or the thing they want to do with it.
@@ -430,7 +431,7 @@ export const NAV_FIND_WORDS: Record<string, string> = {
   Messages: 'messages', Friends: 'profile', Communities: 'communities', Assistant: 'assistant', Settings: 'settings',
   Leaderboard: 'leaderboard', Bookmarks: 'bookmarks', Command: 'command', Wallet: 'wallet',
   Events: 'events', Stages: 'stages', 'Feature Requests': 'featureRequests', Feedback: 'feedback',
-  Staking: 'staking', SuperPowers: 'superpowers', Earnings: 'earnings', Activity: 'activity', Governance: 'governance', Moderation: 'moderation', DAO: 'dao',
+  Staking: 'staking', SuperPowers: 'superpowers', Earnings: 'earnings', Governance: 'governance', Moderation: 'moderation', DAO: 'dao',
   Bounties: 'bounties', 'My Bounties': 'myBounties', Affiliate: 'affiliate', Careers: 'careers',
   Stores: 'stores', Fractions: 'fractions', Usernames: 'usernames', Accounts: 'accounts', Apps: 'apps',
   Arcade: 'arcade', PlayCoins: 'playcoins', Glossary: 'glossary', 'Compare Riftn': 'compare', Guide: 'guide', Stats: 'stats',

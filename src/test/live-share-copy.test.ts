@@ -1,6 +1,6 @@
 /**
  * A live stream's link reads like a stream, not an article: `pureglo is live
- * on Riftn` / `Watch pureglo live on Riftn now! "glo is live"` while it is on
+ * on Riftn` / `Watch pureglo live on Riftn. Join the chat, follow the creator and support the stream.` while it is on
  * air, the replay or a past stream once it has ended. Covers the copy
  * (server/live-share-copy.js), the crawler page rewrite in the worker and the
  * LIVE / REPLAY tag on the share card.
@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { liveShareCopy, liveShareState } from '../../server/live-share-copy.js';
+import { broadcastVideo, liveShareCopy, liveShareState } from '../../server/live-share-copy.js';
 import { postCardData, renderPostCardSvg } from '../../server/post-share-card.js';
 
 const WORKER = readFileSync(resolve(__dirname, '../../CLOUDFLARE_WORKER_SEO.js'), 'utf8');
@@ -42,24 +42,33 @@ const ended = (recording?: object) => ({
 const replay = ended({ status: 'ready', url: 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/replays/s-1.mp4' });
 
 describe('live share copy', () => {
+  it('keeps custom topics and ends broadcast markup with the replay', () => {
+    const topic = liveShareCopy({ ...live, name: 'Ranked' }, 'glo')!;
+    expect(topic.title).toBe('Ranked · glo Live | Riftn');
+    const url = 'https://riftn.com/app/post/ranked';
+    const video = broadcastVideo(replay, liveShareCopy(replay, 'glo')!, url, 'https://riftn.com/thumb.jpg');
+    expect(video?.publication?.endDate).toBe('2026-11-19T21:00:00.000Z');
+    expect(JSON.stringify(video)).not.toContain('s-1.mp4');
+    expect(broadcastVideo(live, topic, url, '')).toBeNull();
+  });
   it('reads like a stream while it is on air', () => {
     expect(liveShareCopy(live, 'pureglo')).toEqual({
       state: 'live',
-      title: 'pureglo is live on Riftn',
-      description: 'Watch pureglo live on Riftn now! "glo is live"',
+      title: 'pureglo is Live | Riftn',
+      description: 'Watch pureglo live on Riftn. Join the chat, follow the creator and support the stream.',
     });
   });
 
   it('points at the replay once the recording is ready, without repeating "is live"', () => {
     const copy = liveShareCopy(replay, 'pureglo')!;
     expect(copy.state).toBe('replay');
-    expect(copy.title).toBe("pureglo's live replay on Riftn, 19 Nov 2026");
+    expect(copy.title).toBe("pureglo's Live Replay · 19 Nov 2026 | Riftn");
     expect(copy.description).toBe("Watch pureglo's live replay on Riftn. Streamed on 19 Nov 2026.");
   });
 
   it('keeps a stream title the streamer chose', () => {
     const copy = liveShareCopy({ ...replay, name: 'Late night ranked' }, 'pureglo')!;
-    expect(copy.title).toBe("Late night ranked | pureglo's live replay on Riftn");
+    expect(copy.title).toBe("Late night ranked · pureglo | Riftn Replay");
     expect(copy.description).toBe(`Watch pureglo's live replay on Riftn: "Late night ranked". Streamed on 19 Nov 2026.`);
   });
 
@@ -74,7 +83,7 @@ describe('live share copy', () => {
 
   it('announces a scheduled stream', () => {
     const later = { ...live, stream: { status: 'SCHEDULED', scheduledFor: '2099-01-01T00:00:00Z' } };
-    expect(liveShareCopy(later, 'pureglo')!.description).toBe('pureglo is going live on Riftn soon! "glo is live"');
+    expect(liveShareCopy(later, 'pureglo')!.description).toBe('pureglo is going live on Riftn soon!');
   });
 
   it('leaves every other post alone', () => {
@@ -105,15 +114,15 @@ describe('crawler page for a live post', () => {
     const out = enrichLivePostMeta(page, liveShareCopy(live, 'pureglo'));
     expect(out).not.toContain('a post by');
     expect(out).not.toContain('Topics:');
-    expect(out.match(/pureglo is live on Riftn/g)).toHaveLength(5);
-    const desc = 'Watch pureglo live on Riftn now! &quot;glo is live&quot;';
+    expect(out.match(/pureglo is Live \| Riftn/g)).toHaveLength(5);
+    const desc = 'Watch pureglo live on Riftn. Join the chat, follow the creator and support the stream.';
     expect(out).toContain(`<meta name="description" content="${desc}">`);
     expect(out).toContain(`<meta property="og:description" content="${desc}">`);
     expect(out).toContain(`<meta name="twitter:description" content="${desc}">`);
     expect(out).toContain(`<p>${desc}</p>`);
     const ld = JSON.parse(out.match(/ld\+json">([^<]*)</)![1]);
-    expect(ld.description).toBe('Watch pureglo live on Riftn now! "glo is live"');
-    expect(ld.headline).toBe('pureglo is live on Riftn');
+    expect(ld.description).toBe('Watch pureglo live on Riftn. Join the chat, follow the creator and support the stream.');
+    expect(ld.headline).toBe('pureglo is Live | Riftn');
     expect(ld.author.name).toBe('pureglo');
   });
 

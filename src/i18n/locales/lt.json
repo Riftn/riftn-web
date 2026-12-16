@@ -4404,6 +4404,7 @@
     },
     "definitions": {
       "title": "Ką reiškia šie skaičiai",
+      "members": "Kiekviena Riftn paskyra, suskaičiuota vieną kartą.",
       "visitorsTerm": "Lankytojai",
       "visitors": "— unikalūs IP adresai, kuriuos Cloudflare matė tą dieną. Artima žmonių skaičiui, bet ne tas pat: biuras su vienu ryšiu skaičiuojamas kartą, o telefonas, kaitaliojantis tarp wifi ir mobiliųjų duomenų, — du kartus.",
       "pageViewsTerm": "Puslapių peržiūros",

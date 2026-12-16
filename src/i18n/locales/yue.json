@@ -4429,6 +4429,7 @@
     },
     "definitions": {
       "title": "呢啲數字係咩意思",
+      "members": "Riftn 上面每個帳戶，只計一次。",
       "visitorsTerm": "訪客",
       "visitors": "——Cloudflare 嗰日見到嘅獨立 IP 地址。接近真人數量，但唔係一樣：共用一條線嘅辦公室計一次，而喺 Wi-Fi 同流動數據之間切換嘅手機計兩次。",
       "pageViewsTerm": "頁面瀏覽量",

@@ -4409,6 +4409,7 @@
     },
     "definitions": {
       "title": "He aha te tikanga o ēnei tau",
+      "members": "Ia pūkete i Riftn, kotahi te tatau.",
       "visitorsTerm": "Manuhiri",
       "visitors": "— ngā wāhitau IP motuhake i kitea e Cloudflare i taua rā. E tata ana ki te tangata, engari ehara i te mea ōrite: ka tatauria kotahi te tari kei runga i te hononga kotahi, ā, ka tatauria rua te waea e huri ana i waenga i te wifi me te raraunga pūkoro.",
       "pageViewsTerm": "Tirohanga whārangi",

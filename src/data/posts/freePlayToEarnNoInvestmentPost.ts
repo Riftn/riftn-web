@@ -31,8 +31,6 @@ Below are titles you can genuinely start for free. We lead with Riftn's own arca
 
 **Last Chad Standing** is Riftn's flagship game: an MMA fighter battle royale featuring licensed fighters, playable straight from the browser at [the Riftn app](https://riftn.com/app) and through the arcade in the Google Play build. There is no NFT to buy before you fight and no starter pack to unlock the mode. You open it and play.
 
-What makes it a clean fit for this list is the plumbing around it. Riftn is a [decentralised social network](/guides/what-is-dehub) where the arcade sits next to the feed, live streaming and watch-to-earn bounties, so the game is one earning surface among several rather than a walled-off token machine. Rewards flow through the ecosystem token, $DHB, on Base. We will not quote you a figure, because your results depend on how you play and on live conditions, and honest coverage does not invent numbers.
-
 The practical appeal is the zero-friction start. Because Riftn's arcade is play-to-earn with no deposit, you can try the battle royale, see whether the loop clicks and only then decide how deep to go. There is a full breakdown in our guide to [Last Chad Standing, the crypto MMA battle royale](/guides/last-chad-standing-mma-battle-royale-play-to-earn).
 
 ### The wider Riftn arcade and watch-to-earn
@@ -81,11 +79,7 @@ You can get moving in an afternoon without opening your wallet for a purchase.
 
 The uncomfortable truth is that "play to earn games that actually pay" is a small subset of everything marketed as P2E. Use these filters:
 
-- **The deposit test.** If earning requires an upfront purchase, it is not no-investment, whatever the homepage says. That is not automatically a scam, but it changes the maths.
-- **The withdrawal test.** Can real players withdraw real value today? Search for recent, dated reports of successful cash-outs, not launch-day hype.
-- **The transparency test.** Is the token real and traceable on a public chain and listed on aggregators like CoinGecko or CoinMarketCap? Riftn's $DHB is on Base with contracts also on BNB Chain and Polygon, listed on both aggregators and tradable on Coinbase, which is the kind of verifiability you want.
-- **The pressure test.** Urgency, guaranteed returns, "send tokens to activate", and referral-only earning are all red flags. No honest game promises income.
-- **The team test.** Named, accountable people beat anonymous founders. Riftn is an independent DAO co-founded by Mike Hales and Indi Jay Cammish, with treasury and protocol decisions taken on-chain and in public.
+Check the entry cost, eligibility and withdrawal conditions. Keep a dated record of rewards and fees. Treat guaranteed returns and demands for an activation payment as warning signs.
 
 For a deeper account of what separates a working model from a Ponzi in disguise, our wider [Riftn decentralised social network](/guides/what-is-dehub) hub connects the arcade to the rest of the ecosystem, so you can see the earning is not the whole product.
 
@@ -101,7 +95,7 @@ Yes, but fewer than the marketing implies. Genuinely no-deposit options in 2026 
 
 ### Which free P2E games actually pay?
 
-The ones worth your time have a real, traceable token, a public earning path and dated evidence of players cashing out. Skill-based titles like Gods Unchained reward understanding over spending, and Riftn ties its arcade to watch-to-earn and a live social ecosystem with $DHB on Base. Be sceptical of any game that cannot show you an earning route requiring zero upfront spend.
+Check the event rules, the credited amount and any withdrawal receipt separately. A score or a balance alone cannot prove a cash payout.
 
 ### Is Splinterlands free to play?
 

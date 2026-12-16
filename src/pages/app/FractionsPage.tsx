@@ -17,16 +17,22 @@
  * still its own page. The account marketplace is the Accounts tab
  * (`?tab=accounts`, Browse or Sell in `?sub=`); /accounts is still its own page.
  *
- * The main view (no `?tab=`) is one scrolling page with every part in tab
- * order, each in a fixed row with "See all"; the tab bar follows the scroll
- * and a tab tap scrolls to its part. `?tab=<id>` is that part's full view.
+ * Four tabs (Requests 01a530f5, 6392636a, a34d8323):
+ *   - NFTs & Fractions (no `?tab=`): Fractions, NFTs and Drops, each in a
+ *     fixed row with "See all". Nothing else is mixed in.
+ *   - Mine (`?tab=mine`, part in `?sub=`): owned, created, for sale, on auction.
+ *   - Marketplace (`?tab=marketplace`): Accounts, Usernames and Stores.
+ *   - Activity (`?tab=activity`): the tape. /activity redirects here; the
+ *     menu no longer has its own Activity row.
+ * `?tab=<part>` (browse, nfts, drops, accounts, usernames, stores) is one
+ * part in full, under its tab; back returns to that tab. The old
+ * `?tab=portfolio` opens Mine.
  */
 
-import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ShoppingBag, Activity, AtSign, Gem, Loader2, Sparkles, Users } from "lucide-react";
-import Wallet from "@/components/ui/cut-icons/wallet";
+import { AtSign, Loader2, Users } from "lucide-react";
 import Plus from "@/components/ui/cut-icons/add";
 import Diamond from "@/components/ui/cut-icons/diamond";
 import PieChart from "@/components/ui/cut-icons/fractions";
@@ -36,10 +42,10 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/u
 import { SEOHead } from '@/components/SEOHead';
 import { IslandAction, PageBody, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
 import { BrowseFractionsTab } from '@/components/app/fractions/BrowseFractionsTab';
-import { PortfolioTab } from '@/components/app/fractions/PortfolioTab';
+import { MineTab, asMinePart } from '@/components/app/fractions/MineTab';
 import { ActivityTab } from '@/components/app/fractions/ActivityTab';
 import { DropsTab } from '@/components/app/collect/DropsTab';
-import { FractionsOverview, type NftTarget } from '@/components/app/fractions/FractionsOverview';
+import { FractionsOverview, type NftTarget, type OverviewSection } from '@/components/app/fractions/FractionsOverview';
 import { useOpenTrades } from '@/hooks/use-fraction-marketplace';
 import { useAuth } from '@/contexts/AuthContext';
 import { BrandIcon } from '@/components/app/war/WarHudIcon';
@@ -49,37 +55,41 @@ import { lazyWithRetry } from '@/lib/lazy-with-retry';
 const NftMarket = lazyWithRetry(() => import('@/pages/app/NftMarketPage'));
 const MarketUsernames = lazyWithRetry(() => import('@/components/app/usernames/MarketUsernamesPart'));
 const MarketAccounts = lazyWithRetry(() => import('@/components/app/accounts/MarketAccountsPart'));
+const StoresBrowse = lazyWithRetry(() => import('@/components/app/stores/BrowseTab').then((m) => ({ default: m.BrowseTab })));
 
-type Tab = 'browse' | 'nfts' | 'drops' | 'accounts' | 'usernames' | 'portfolio' | 'activity';
-const TABS: Tab[] = ['browse', 'nfts', 'drops', 'accounts', 'usernames', 'portfolio', 'activity'];
-/** The main view, every part on one page, or one part in full. */
-type View = 'overview' | Tab;
+/** The Market's tabs. */
+type Group = 'collect' | 'mine' | 'marketplace' | 'activity';
+/** One part of a tab, shown in full. */
+type Part = 'browse' | 'nfts' | 'drops' | 'accounts' | 'usernames' | 'stores';
+type View = Group | Part;
+const GROUP_OF: Record<View, Group> = {
+  collect: 'collect', browse: 'collect', nfts: 'collect', drops: 'collect',
+  mine: 'mine',
+  marketplace: 'marketplace', accounts: 'marketplace', usernames: 'marketplace', stores: 'marketplace',
+  activity: 'activity',
+};
+const SECTIONS: Record<'collect' | 'marketplace', OverviewSection[]> = {
+  collect: ['browse', 'nfts', 'drops'],
+  marketplace: ['accounts', 'usernames', 'stores'],
+};
 const MARKET_PARAMS = ['view', 'chain', 'contract', 'token', 'make'];
 const viewOf = (p: URLSearchParams): View => {
-  const asked = p.get('tab') as Tab | null;
-  return asked && TABS.includes(asked) ? asked : 'overview';
+  const asked = p.get('tab');
+  // Portfolio became the Mine tab.
+  if (asked === 'portfolio') return 'mine';
+  return asked && Object.prototype.hasOwnProperty.call(GROUP_OF, asked) ? (asked as View) : 'collect';
 };
-/**
- * Which part is current at scroll position `y`. Parts too near the bottom to
- * ever reach the bar share the last stretch of the page evenly, so each still
- * gets its turn before the end.
- */
-function activeAt(y: number, starts: number[], max: number): number {
-  const at = starts.map((v, i) => (i === 0 ? 0 : Math.max(0, v)));
-  let stuck = at.findIndex((v) => v > max - 1);
-  if (stuck > 0) {
-    // Start sharing earlier when the stretch left is too short to notice each turn.
-    while (stuck > 1 && (max - at[stuck - 1]) / (at.length - stuck) < 72) stuck--;
-    const from = at[stuck - 1];
-    const share = (Math.max(max, from) - from) / (at.length - stuck);
-    for (let i = stuck; i < at.length; i++) at[i] = from + (i - stuck + 1) * share;
-  }
-  let current = 0;
-  for (let i = 0; i < at.length; i++) if (at[i] <= y + 1) current = i;
-  return current;
-}
+const isPart = (v: View): v is Part => GROUP_OF[v] !== v;
 const ON_PAGE = /^\/(app\/)?fractions\/?$/;
 
+
+const MARKETPLACE_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Riftn Marketplace',
+  description: 'Buy and sell Riftn accounts, usernames and store goods in one place.',
+  url: 'https://riftn.com/fractions?tab=marketplace',
+};
 
 const NFT_JSON_LD = {
   '@context': 'https://schema.org',
@@ -93,7 +103,8 @@ export default function FractionsPage() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const [view, setViewState] = useState<View>(() => viewOf(params));
-  const tab: Tab | null = view === 'overview' ? null : view;
+  const group = GROUP_OF[view];
+  const part: Part | null = isPart(view) ? view : null;
   // The island slot the NFT market portals its own tabs and filters into.
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
   const location = useLocation();
@@ -113,95 +124,29 @@ export default function FractionsPage() {
     if (make && location.key !== firstKey.current) setNftKey((k) => k + 1);
   }, [make, location.key]);
 
-  const rootRef = useRef<HTMLDivElement>(null);
-  // The part the tab bar shows on the main view: follows the scroll, or the
-  // tab just tapped until the person scrolls again themselves.
-  const [spy, setSpy] = useState<Tab>('browse');
-  const lockRef = useRef<Tab | null>(null);
-  const pendingScroll = useRef<Tab | null>(null);
-  const reduceMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
-  const scrollToSection = useCallback((id: Tab, smooth: boolean) => {
-    const el = rootRef.current?.querySelector<HTMLElement>(`[data-fr-section="${id}"]`);
-    if (!el) return;
-    lockRef.current = id;
-    setSpy(id);
-    if (id === 'browse') window.scrollTo({ top: 0, behavior: smooth && !reduceMotion ? 'smooth' : 'instant' });
-    else el.scrollIntoView({ behavior: smooth && !reduceMotion ? 'smooth' : 'instant', block: 'start' });
-  }, [reduceMotion]);
-
   const setView = (next: View, extra?: Record<string, string>) => {
     setViewState(next);
     const p = new URLSearchParams(window.location.search);
-    if (next === 'overview') p.delete('tab');
+    if (next === 'collect') p.delete('tab');
     else p.set('tab', next);
-    // Only the main menu's Activity link includes wallet payments.
-    p.delete('scope');
+    // Only the old menu Activity link included wallet payments.
+    if (next !== 'activity') p.delete('scope');
     // Market-only params do not belong to the other views.
     if (next !== 'nfts') MARKET_PARAMS.forEach((k) => p.delete(k));
-    // Usernames and Accounts keep their own parts in ?sub=; a new view starts fresh.
+    // Usernames, Accounts and Mine keep their own parts in ?sub=; a new view starts fresh.
     if (next !== view || (next !== 'usernames' && next !== 'accounts')) ['sub', 'username', 'handle'].forEach((k) => p.delete(k));
     for (const [k, v] of Object.entries(extra ?? {})) p.set(k, v);
     setParams(p, { replace: true });
   };
-  const openFull = (next: Tab, extra?: Record<string, string>) => {
+  const openFull = (next: View, extra?: Record<string, string>) => {
     setView(next, extra);
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
-  const backToOverview = (at: Tab) => {
-    pendingScroll.current = at;
-    setView('overview');
-  };
   const openNft = (n: NftTarget) => openFull('nfts', { chain: String(n.chainId), contract: n.contract, token: n.tokenId });
-  // A tab tap on the main view scrolls to its part; from a full view it goes
-  // back to the main view, at that part.
-  const onTab = (next: Tab) => {
-    if (next === 'nfts' && view !== 'nfts') openFull('nfts');
-    else if (view === 'overview') scrollToSection(next, true);
-    else backToOverview(next);
+  // A tab tap opens that tab; from one of its parts it goes back to the tab.
+  const onTab = (next: Group) => {
+    if (next !== view) openFull(next);
   };
-
-  useLayoutEffect(() => {
-    if (view !== 'overview' || !pendingScroll.current) return;
-    const at = pendingScroll.current;
-    pendingScroll.current = null;
-    scrollToSection(at, false);
-  }, [view, scrollToSection]);
-
-  useEffect(() => {
-    if (view !== 'overview' || !onPage) return;
-    let raf = 0;
-    const measure = () => {
-      raf = 0;
-      const root = rootRef.current;
-      if (!root) return;
-      const island = root.querySelector<HTMLElement>('[data-feed-nav-outer]');
-      const stick = island ? (parseFloat(getComputedStyle(island).top) || 0) + island.offsetHeight : 0;
-      root.style.setProperty('--fr-stick', `${Math.round(stick + 8)}px`);
-      if (lockRef.current) return;
-      const sections = Array.from(root.querySelectorAll<HTMLElement>('[data-fr-section]'));
-      if (!sections.length) return;
-      const y = window.scrollY;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      // Where each part would start being current: as it passes just under the bar.
-      const starts = sections.map((el) => el.getBoundingClientRect().top + y - stick - 48);
-      setSpy(sections[activeAt(y, starts, max)].dataset.frSection as Tab);
-    };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(measure); };
-    // The person scrolling themselves hands the bar back to the scroll.
-    const release = () => { lockRef.current = null; };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    const inputs = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
-    inputs.forEach((e) => window.addEventListener(e, release, { passive: true }));
-    measure();
-    return () => {
-      if (raf) cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      inputs.forEach((e) => window.removeEventListener(e, release));
-    };
-  }, [view, onPage]);
   const { walletAddress } = useAuth();
   // Create (top right): a fraction is a minted post, so it opens the post
   // composer with Mint on; an NFT opens the market's own create flow.
@@ -218,21 +163,20 @@ export default function FractionsPage() {
   };
   // Selling a handle or a whole account opens that part on its Sell tab.
   const [saleKey, setSaleKey] = useState(0);
-  const startSale = (part: 'usernames' | 'accounts') => {
+  const startSale = (to: 'usernames' | 'accounts') => {
     setCreateOpen(false);
     setSaleKey((k) => k + 1);
-    openFull(part, { sub: 'sell' });
+    openFull(to, { sub: 'sell' });
   };
   const { data: openTrades } = useOpenTrades(walletAddress);
 
-  // Anything with a clock on it gets a count on the tab, so a delivery window
-  // cannot quietly run out while the user is on a different tab.
+  // Open trades waiting on you: counted on the Mine tab.
   const needsAction =
     (openTrades?.toDeliver.length || 0) + (openTrades?.toPay.length || 0);
 
   return (
-    <div ref={rootRef} className="min-h-screen">
-      {tab === 'drops' ? (
+    <div className="min-h-screen">
+      {view === 'drops' ? (
         <SEOHead
           title={t('collect.seoTitle', { defaultValue: 'Weekly NFT drop: hand-picked Riftn posts to collect | Riftn' })}
           description={t('collect.seoDescription', {
@@ -241,7 +185,7 @@ export default function FractionsPage() {
           url="https://riftn.com/fractions?tab=drops"
           image="https://riftn.com/og/nfts.jpg"
         />
-      ) : tab === 'nfts' ? (
+      ) : view === 'nfts' ? (
         <SEOHead
           title={t('nftMarket.seoTitle', { defaultValue: 'NFT Market: buy and sell NFTs on BNB and Base | Riftn' })}
           description={t('nftMarket.seoDescription', {
@@ -251,19 +195,34 @@ export default function FractionsPage() {
           image="https://riftn.com/og/nfts.jpg"
           jsonLd={NFT_JSON_LD}
         />
-      ) : tab === 'accounts' ? (
+      ) : view === 'accounts' ? (
         <SEOHead
           title={t('accounts.seoTitle')}
           description={t('accounts.seoDescription')}
           url="https://riftn.com/accounts"
           image="https://riftn.com/og/accounts.jpg"
         />
-      ) : tab === 'usernames' ? (
+      ) : view === 'usernames' ? (
         <SEOHead
           title={t('usernames.seoTitle')}
           description={t('usernames.seoDescription')}
           url="https://riftn.com/usernames"
           image="https://riftn.com/og/usernames.jpg"
+        />
+      ) : group === 'marketplace' ? (
+        <SEOHead
+          title={t('fractions.marketplaceSeoTitle', { defaultValue: 'Marketplace: accounts, usernames and stores | Riftn' })}
+          description={t('fractions.marketplaceSeoDescription', { defaultValue: 'Buy and sell Riftn accounts, usernames and store goods in one place, paid in tokens.' })}
+          url="https://riftn.com/fractions?tab=marketplace"
+          image="https://riftn.com/og/stores.jpg"
+          jsonLd={MARKETPLACE_JSON_LD}
+        />
+      ) : group === 'activity' ? (
+        <SEOHead
+          title={t('fractions.activitySeoTitle', { defaultValue: 'Market activity: live trades, mints and tips | Riftn' })}
+          description={t('fractions.activitySeoDescription', { defaultValue: 'Every NFT and fraction trade, new mint and listing on Riftn as it happens.' })}
+          url="https://riftn.com/fractions?tab=activity"
+          image="https://riftn.com/og/fractions.jpg"
         />
       ) : (
         <SEOHead
@@ -275,7 +234,7 @@ export default function FractionsPage() {
       )}
 
       <PageIsland
-        className={tab === 'nfts' ? 'max-w-7xl mx-auto' : 'max-w-4xl mx-auto'}
+        className={view === 'nfts' ? 'max-w-7xl mx-auto' : 'max-w-4xl mx-auto'}
         icon={
           <BrandIcon
             src="/theme-icons/system/market.webp"
@@ -289,70 +248,77 @@ export default function FractionsPage() {
             <Plus className="h-[18px] w-[18px]" />
           </IslandAction>
         }
-        back={tab ? true : undefined}
-        onBack={tab ? () => backToOverview(tab) : undefined}
-        subtitle={tab === 'browse' ? t('fractions.perUpload') : tab === 'usernames' ? t('usernames.subtitle') : tab === 'accounts' ? t('accounts.subtitle') : undefined}
+        back={part ? true : undefined}
+        onBack={part ? () => openFull(group) : undefined}
+        subtitle={view === 'browse' ? t('fractions.perUpload') : view === 'usernames' ? t('usernames.subtitle') : view === 'accounts' ? t('accounts.subtitle') : undefined}
         tabs={
           <PageTabs
             variant="underline"
-            value={tab ?? spy}
+            value={group}
             onChange={onTab}
             followSelection
             tabs={[
-              { id: 'browse', label: t('fractions.title'), icon: <ShoppingBag className="h-4 w-4" /> },
-              { id: 'nfts', label: t('nftMarket.shortTitle', { defaultValue: 'NFTs' }), icon: <Gem className="h-4 w-4" /> },
-              { id: 'drops', label: t('collect.dropsTab', { defaultValue: 'Drops' }), icon: <Sparkles className="h-4 w-4" /> },
-              { id: 'accounts', label: t('accounts.title'), icon: <Users className="h-4 w-4" /> },
-              { id: 'usernames', label: t('usernames.title'), icon: <AtSign className="h-4 w-4" /> },
-              {
-                id: 'portfolio',
-                label: needsAction > 0 ? t('fractions.tabPortfolioCount', { count: needsAction }) : t('fractions.tabPortfolio'),
-                icon: <Wallet className="h-4 w-4" />,
-              },
-              { id: 'activity', label: t('fractions.tabActivity'), icon: <Activity className="h-4 w-4" /> },
+              { id: 'collect', label: t('fractions.tabCollect', { defaultValue: 'NFTs & Fractions' }), icon: 'nfts' },
+              // Anything with a clock on it gets a count, so a delivery window
+              // cannot quietly run out while the user is on another tab.
+              { id: 'mine', label: t('fractions.tabMine', { defaultValue: 'Mine' }), icon: 'wallet', count: needsAction > 0 ? needsAction : undefined },
+              { id: 'marketplace', label: t('fractions.tabMarketplace', { defaultValue: 'Marketplace' }), icon: 'stores' },
+              { id: 'activity', label: t('fractions.tabActivity'), icon: 'stats' },
             ]}
           />
         }
       >
-        {tab === 'nfts' ? <div ref={setSlot} data-nft-island-slot className="space-y-2.5" /> : null}
+        {view === 'nfts' ? <div ref={setSlot} data-nft-island-slot className="space-y-2.5" /> : null}
       </PageIsland>
 
-      <PageBody className={tab === 'nfts' ? 'max-w-7xl mx-auto' : 'max-w-4xl mx-auto'}>
-        {view === 'overview' && (
+      <PageBody className={view === 'nfts' ? 'max-w-7xl mx-auto' : 'max-w-4xl mx-auto'}>
+        {view === 'collect' || view === 'marketplace' ? (
           <FractionsOverview
-            sections={TABS}
+            key={view}
+            sections={SECTIONS[view]}
             titles={{
               browse: t('fractions.title'),
               nfts: t('nftMarket.shortTitle', { defaultValue: 'NFTs' }),
               drops: t('collect.dropsTab', { defaultValue: 'Drops' }),
               accounts: t('accounts.title'),
               usernames: t('usernames.title'),
-              portfolio: needsAction > 0 ? t('fractions.tabPortfolioCount', { count: needsAction }) : t('fractions.tabPortfolio'),
-              activity: t('fractions.tabActivity'),
+              stores: t('stores.title'),
             }}
-            onSeeAll={openFull}
+            onSeeAll={(id) => openFull(id as Part)}
             onOpenNft={openNft}
           />
-        )}
-        {tab === 'browse' && <BrowseFractionsTab />}
-        {tab === 'nfts' && (
+        ) : null}
+        {view === 'browse' && <BrowseFractionsTab />}
+        {view === 'nfts' && (
           <Suspense fallback={<div className="flex justify-center py-16"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>}>
             <NftMarket key={nftKey} embedded islandSlot={slot} />
           </Suspense>
         )}
-        {tab === 'drops' && <DropsTab />}
-        {tab === 'accounts' && (
+        {view === 'drops' && <DropsTab />}
+        {view === 'accounts' && (
           <Suspense fallback={<div className="flex justify-center py-16"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>}>
             <MarketAccounts key={saleKey} />
           </Suspense>
         )}
-        {tab === 'usernames' && (
+        {view === 'usernames' && (
           <Suspense fallback={<div className="flex justify-center py-16"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>}>
             <MarketUsernames key={saleKey} />
           </Suspense>
         )}
-        {tab === 'portfolio' && <PortfolioTab />}
-        {tab === 'activity' && <ActivityTab includePayments={params.get('scope') === 'all'} onOpenNft={openNft} />}
+        {view === 'stores' && (
+          <Suspense fallback={<div className="flex justify-center py-16"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>}>
+            <StoresBrowse />
+          </Suspense>
+        )}
+        {view === 'mine' && (
+          <MineTab
+            initialPart={asMinePart(params.get('sub'))}
+            onOpenNft={openNft}
+            onOpenWallet={() => openFull('nfts', { view: 'sell' })}
+            onOpenMaker={() => openFull('nfts', { view: 'create' })}
+          />
+        )}
+        {view === 'activity' && <ActivityTab includePayments={params.get('scope') === 'all'} onOpenNft={openNft} />}
       </PageBody>
 
       <Drawer open={createOpen} onOpenChange={setCreateOpen}>

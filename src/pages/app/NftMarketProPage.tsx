@@ -13,6 +13,7 @@ import { SEOHead } from '@/components/SEOHead';
 import { PageBody, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { AuthContext } from '@/contexts/AuthContext';
+import { FractionSearchResults } from '@/components/app/nft-market/FractionSearchResults';
 import { RankingsDesk } from '@/components/app/nft-pro/RankingsDesk';
 import { CollectionDesk } from '@/components/app/nft-pro/CollectionDesk';
 import { LiveTape } from '@/components/app/nft-pro/LiveTape';
@@ -126,9 +127,9 @@ export default function NftMarketProPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('nftPro.search', { defaultValue: 'Search collections' })}
-              className="nft-pro-input h-10 min-w-0 flex-1 text-[16px] md:text-[14px]"
+              className="nft-pro-input h-10 min-w-0 flex-1 basis-full text-[16px] md:basis-0 md:text-[14px]"
             />
-            <div className="flex gap-1.5">
+            <div className="flex min-w-0 max-w-full gap-1.5 scrollbar-hide overflow-x-auto">
               {chains.map(([id, name]) => (
                 <button key={id || 'all'} type="button" data-kit-chip data-size="sm" data-active={chain === id ? 'true' : undefined} onClick={() => setChain(id)}>
                   {name}
@@ -157,6 +158,8 @@ export default function NftMarketProPage() {
             setChainId={setRiftnChain}
           />
         ) : (
+          <>
+          {query ? <div className="mb-3 empty:hidden"><FractionSearchResults search={query} /></div> : null}
           <RankingsDesk
             rows={rows}
             riftn={riftnRow}
@@ -171,6 +174,7 @@ export default function NftMarketProPage() {
             onOpen={open}
             showRiftn={!query && !chain && board !== 'saved'}
           />
+          </>
         )}
       </PageBody>
     </>

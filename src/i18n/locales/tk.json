@@ -4407,6 +4407,7 @@
     },
     "definitions": {
       "title": "Sanlar näme aňladýar",
+      "members": "Riftn-daky her hasap, bir gezek sanalýar.",
       "visitorsTerm": "Myhmanlar",
       "visitors": "— Cloudflare-yň şol gün gören täkrarsyz IP salgylary. Adamlara ýakyn, ýöne birmeňzeş däl: bir birikmedäki ofis bir gezek hasaplanýar, wifi bilen mobil maglumat arasynda geçýän telefon bolsa iki gezek hasaplanýar.",
       "pageViewsTerm": "Sahypa görnüşleri",

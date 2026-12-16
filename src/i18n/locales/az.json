@@ -4420,6 +4420,7 @@
     },
     "definitions": {
       "title": "Bu rəqəmlər nə deməkdir",
+      "members": "Riftn-dəki hər hesab, bir dəfə sayılır.",
       "visitorsTerm": "Ziyarətçilər",
       "visitors": "— Cloudflare-in həmin gün gördüyü unikal IP ünvanları. İnsan sayına yaxındır, amma eyni deyil: bir bağlantıdakı ofis bir dəfə, wifi ilə mobil data arasında keçən telefon iki dəfə sayılır.",
       "pageViewsTerm": "Səhifə baxışları",

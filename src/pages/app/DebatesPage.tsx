@@ -20,14 +20,14 @@ import { KitButton, PageBody, PageEmpty, PageIsland, PageSection } from '@/compo
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/contexts/AuthContext';
+import { CreateDebateDialog } from '@/components/app/debates/CreateDebateDialog';
 import { formatCount } from '@/lib/format-count';
 import { buildAvatarCdnFallbackUrl, buildAvatarUrl } from '@/lib/media-url';
 import {
-  TIME_LIMITS, answerChallenge, cancelChallenge, challengeDebater, createDebate, loadDebateBoard,
+  answerChallenge, cancelChallenge, challengeDebater, loadDebateBoard,
   persistableAvatar, removeDebate, setDebateSide, voteDebate,
-  type Debate, type DebateBoard, type DebateMatch, type DebateSide, type DebateVolunteer, type Me, type VolunteerSide,
+  type Debate, type DebateBoard, type DebateMatch, type DebateSide, type DebateVolunteer, type Me,
 } from '@/lib/debates';
 
 const PAGE_URL = 'https://riftn.com/debates';
@@ -75,111 +75,6 @@ function useStageLabel() {
 }
 
 // ------------------------------------------------------------ start a debate
-
-function CreateDialog({ open, onOpenChange, me, onCreated }: {
-  open: boolean; onOpenChange: (v: boolean) => void; me: Me | null; onCreated: (id: string) => void;
-}) {
-  const { t } = useTranslation();
-  const [title, setTitle] = useState('');
-  const [sideA, setSideA] = useState('');
-  const [sideB, setSideB] = useState('');
-  const [mySide, setMySide] = useState<VolunteerSide | null>('a');
-  const [moderator, setModerator] = useState(false);
-  const [timeLimit, setTimeLimit] = useState<number | null>(null);
-  const [votes, setVotes] = useState(true);
-  const [busy, setBusy] = useState(false);
-  const ready = title.trim().length >= 4 && sideA.trim() && sideB.trim();
-
-  const submit = async () => {
-    if (!me || !ready) return;
-    setBusy(true);
-    try {
-      const id = await createDebate(me, {
-        title: title.trim(), sideA: sideA.trim(), sideB: sideB.trim(), moderator, timeLimit, votes,
-        mySide: mySide === 'mod' && !moderator ? null : mySide,
-      });
-      setTitle(''); setSideA(''); setSideB('');
-      onCreated(id);
-    } catch (e) {
-      toast.error(errorText(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const sideChoices: { id: VolunteerSide | null; label: string }[] = [
-    { id: 'a', label: sideA.trim() || t('debates.sideA', { defaultValue: 'Side A' }) },
-    { id: 'b', label: sideB.trim() || t('debates.sideB', { defaultValue: 'Side B' }) },
-    ...(moderator ? [{ id: 'mod' as const, label: t('debates.moderate', { defaultValue: 'Moderate' }) }] : []),
-    { id: null, label: t('debates.justWatch', { defaultValue: 'Not yet' }) },
-  ];
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle>{t('debates.startTitle', { defaultValue: 'Start a debate' })}</DialogTitle>
-          <DialogDescription>{t('debates.startBody', { defaultValue: 'Pick a topic and its two sides. People put their face on a side and challenge each other.' })}</DialogDescription>
-        </DialogHeader>
-        <div className="flex flex-col gap-3">
-          <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
-            {t('debates.topic', { defaultValue: 'Topic' })}
-            <input className={INPUT} value={title} maxLength={140} onChange={e => setTitle(e.target.value)}
-              placeholder={t('debates.topicHint', { defaultValue: 'Is AI a bigger opportunity or threat?' })} />
-          </label>
-          <div className="grid grid-cols-2 gap-3">
-            <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
-              {t('debates.sideA', { defaultValue: 'Side A' })}
-              <input className={INPUT} value={sideA} maxLength={80} onChange={e => setSideA(e.target.value)}
-                placeholder={t('debates.sideAHint', { defaultValue: 'Opportunity' })} />
-            </label>
-            <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
-              {t('debates.sideB', { defaultValue: 'Side B' })}
-              <input className={INPUT} value={sideB} maxLength={80} onChange={e => setSideB(e.target.value)}
-                placeholder={t('debates.sideBHint', { defaultValue: 'Threat' })} />
-            </label>
-          </div>
-          <div className="flex flex-col gap-2 pt-1">
-            <p className="text-[13px] font-semibold">{t('debates.options', { defaultValue: 'Options' })}</p>
-            <label className="flex items-center justify-between gap-3 text-[14px]">
-              <span>{t('debates.optModerator', { defaultValue: 'Moderator' })}<span className="block text-[12px] opacity-70">{t('debates.optModeratorHint', { defaultValue: 'Someone runs the debate and keeps time' })}</span></span>
-              <Switch checked={moderator} onCheckedChange={setModerator} />
-            </label>
-            <label className="flex items-center justify-between gap-3 text-[14px]">
-              <span>{t('debates.optVotes', { defaultValue: 'Audience votes' })}<span className="block text-[12px] opacity-70">{t('debates.optVotesHint', { defaultValue: 'Listeners vote on who won' })}</span></span>
-              <Switch checked={votes} onCheckedChange={setVotes} />
-            </label>
-            <div className="flex flex-col gap-1.5">
-              <span className="text-[14px]">{t('debates.optTime', { defaultValue: 'Time limit' })}</span>
-              <div className="flex flex-wrap gap-2">
-                <button type="button" data-kit-chip data-size="sm" data-active={timeLimit === null} onClick={() => setTimeLimit(null)}>
-                  {t('debates.noLimit', { defaultValue: 'None' })}
-                </button>
-                {TIME_LIMITS.map(m => (
-                  <button key={m} type="button" data-kit-chip data-size="sm" data-active={timeLimit === m} onClick={() => setTimeLimit(m)}>
-                    {t('debates.minutes', { defaultValue: '{{n}} min', n: m })}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <span className="text-[13px] font-semibold">{t('debates.yourSide', { defaultValue: 'Your side' })}</span>
-            <div className="flex flex-wrap gap-2">
-              {sideChoices.map(c => (
-                <button key={String(c.id)} type="button" data-kit-chip data-size="sm" data-active={mySide === c.id}
-                  className="max-w-full truncate" onClick={() => setMySide(c.id)}>{c.label}</button>
-              ))}
-            </div>
-          </div>
-          <KitButton className="mt-1 w-full" disabled={!ready || busy} onClick={() => void submit()}>
-            {t('debates.post', { defaultValue: 'Post debate' })}
-          </KitButton>
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
-}
 
 // --------------------------------------------------------- answer a challenge
 
@@ -514,7 +409,7 @@ export default function DebatesPage() {
         )}
       </PageBody>
 
-      <CreateDialog open={creating} onOpenChange={setCreating} me={me}
+      <CreateDebateDialog open={creating} onOpenChange={setCreating} me={me}
         onCreated={id => { setCreating(false); void refresh(); toast.success(t('debates.posted', { defaultValue: 'Debate posted' })); setParams({ debate: id }); }} />
 
       <Dialog open={!!challenge} onOpenChange={v => !v && setChallenge(null)}>

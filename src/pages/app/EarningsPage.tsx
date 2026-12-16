@@ -240,8 +240,8 @@ function Overview({ data, onSource }: { data: EarningsSummary; onSource: (s: Ear
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           <Tile label={t('earnings.gross', 'Gross')} value={money(data.totals.gross, locale)} sub={t('earnings.payments', { defaultValue: '{{n}} payments', n: formatCount(data.totals.count) })} />
-          <Tile label={t('earnings.fees', 'Riftn fees')} value={`−${money(data.totals.fees, locale)}`} sub={t('earnings.feesSub', 'by your badge tier')} />
-          <Tile label={t('earnings.holders', 'To fraction holders')} value={`−${money(data.totals.holders, locale)}`} sub={t('earnings.holdersSub', 'their share of your posts')} />
+          <Tile label={t('earnings.fees', 'Riftn fees')} value={`${data.totals.fees ? '−' : ''}${money(data.totals.fees, locale)}`} sub={t('earnings.feesSub', 'by your badge tier')} />
+          <Tile label={t('earnings.holders', 'To fraction holders')} value={`${data.totals.holders ? '−' : ''}${money(data.totals.holders, locale)}`} sub={t('earnings.holdersSub', 'their share of your posts')} />
           <Tile
             label={t('earnings.pending', 'Pending')}
             value={money(data.totals.pending, locale)}
@@ -373,8 +373,8 @@ function TxRow({ tx }: { tx: EarningsTx }) {
       {open ? (
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 px-4 pb-3 text-[12.5px]">
           <dt className="text-zinc-400">{t('earnings.gross', 'Gross')}</dt><dd className="text-right tabular-nums text-white">{money(tx.gross, locale)}</dd>
-          <dt className="text-zinc-400">{t('earnings.fees', 'Riftn fees')}</dt><dd className="text-right tabular-nums text-white">−{money(tx.fee, locale)}</dd>
-          <dt className="text-zinc-400">{t('earnings.holders', 'To fraction holders')}</dt><dd className="text-right tabular-nums text-white">−{money(tx.holders, locale)}</dd>
+          <dt className="text-zinc-400">{t('earnings.fees', 'Riftn fees')}</dt><dd className="text-right tabular-nums text-white">{tx.fee ? '−' : ''}{money(tx.fee, locale)}</dd>
+          <dt className="text-zinc-400">{t('earnings.holders', 'To fraction holders')}</dt><dd className="text-right tabular-nums text-white">{tx.holders ? '−' : ''}{money(tx.holders, locale)}</dd>
           <dt className="text-zinc-400">{t('earnings.net', 'Net')}</dt><dd className="text-right font-semibold tabular-nums text-white">{money(tx.net, locale)}</dd>
           <dt className="text-zinc-400">{t('earnings.paidTo', 'Paid to')}</dt>
           <dd className="text-right text-white">{tx.paidTo === 'wallet' ? t('earnings.paidWallet', 'Your wallet') : t('earnings.paidBalance', 'Your Tokens balance')}</dd>

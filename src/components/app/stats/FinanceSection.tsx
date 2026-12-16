@@ -3,7 +3,14 @@
  * =================
  * The money half of the Stats page: what Riftn takes in — things people buy in
  * the app, and the fee kept on payments between people — against what it
- * spends to run, in USD, over the same range as every other chart here.
+ * spends to run, in USD.
+ *
+ * It reads in three parts. Today and this month come first, live, each figure
+ * with a plain line saying where it comes from. Then a month-by-month chart of
+ * revenue against costs, and the range-driven breakdown and ledger. Last, the
+ * 2021–2023 years of the original token sit in a History section of their own:
+ * those figures are real, but they are not today's business, so none of them
+ * is added into the live figures above it.
  *
  * Like the community half it renders nothing when its endpoint is down, and a
  * source the endpoint could not read is named as missing rather than drawn as
@@ -11,11 +18,12 @@
  * leaves out, for the same reason the traffic half publishes its query.
  */
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { ArrowDownRight, ArrowUpRight, ChevronDown, ListChecks } from "lucide-react";
 import Wallet from "@/components/ui/cut-icons/wallet";
+import HistoryIcon from "@/components/ui/cut-icons/history";
 import { Button } from '@/components/ui/button';
 
 
@@ -26,7 +34,7 @@ import {
   type FinanceSource,
   type FinanceStats,
 } from '@/hooks/use-finance-stats';
-import { GroupHeading, ShareRow, StatTile } from '@/components/app/stats/StatsPieces';
+import { GroupHeading, ShareRow } from '@/components/app/stats/StatsPieces';
 import { RevenueLedger } from '@/components/app/stats/RevenueLedger';
 import { TokenTaxSplit } from '@/components/app/stats/TokenTaxSplit';
 import { cn } from '@/lib/utils';
@@ -43,11 +51,21 @@ function windowDays(range: Range): number | null {
   return 1;
 }
 
-/** Past two months of days the chart switches to one point per month. */
-const MONTHLY_AFTER_DAYS = 62;
+/**
+ * The last day of the original token years. Every day up to it belongs to
+ * History; the live figures start the day after.
+ */
+const HISTORY_END = '2023-12-31';
+const HISTORY_LAST_YEAR = HISTORY_END.slice(0, 4);
+
+/** How many months the live chart shows. */
+const LIVE_MONTHS = 12;
 
 const REVENUE_GROUPS = ['buys', 'fees', 'tax'] as const;
 const COST_GROUPS = ['compute', 'ai_tools', 'infrastructure', 'payments', 'operations'] as const;
+
+/** Sources that only ever describe the original token: History, never live, whatever their date. */
+const isHistorySource = (source: FinanceSource) => source.group === 'tax';
 
 // ---------------------------------------------------------------------------
 // Formatting
@@ -61,9 +79,14 @@ function formatUsd(n: number): string {
   return `$${(abs / 1_000_000).toFixed(1)}M`;
 }
 
+/** A total that can dip below zero on a refund day keeps its sign. */
+function formatSignedUsd(n: number): string {
+  return (n <= -0.005 ? '−' : '') + formatUsd(n);
+}
+
 /**
  * Axis ticks: short, so a narrow axis never clips them. Whole dollars under a
- * thousand, then K and M without a trailing ".0", and a sign on refund days
+ * thousand, then K and M without a trailing ".0", and a sign on refund months
  * that dip below zero.
  */
 function formatAxisUsd(n: number): string {
@@ -75,14 +98,20 @@ function formatAxisUsd(n: number): string {
   return n < 0 ? `−${body}` : body;
 }
 
-function formatDay(iso: string): string {
-  const [, month, day] = iso.split('-');
-  return `${parseInt(day, 10)}/${parseInt(month, 10)}`;
-}
-
 function formatMonth(month: string): string {
   const [year, m] = month.split('-');
   return `${parseInt(m, 10)}/${year.slice(2)}`;
+}
+
+/** "December 2026" in the reader's language, falling back to English on a tag the runtime rejects. */
+function monthName(month: string, language: string): string {
+  const when = new Date(`${month}-01T00:00:00Z`);
+  const options: Intl.DateTimeFormatOptions = { month: 'long', year: 'numeric', timeZone: 'UTC' };
+  try {
+    return when.toLocaleDateString(language || 'en', options);
+  } catch {
+    return when.toLocaleDateString('en', options);
+  }
 }
 
 function sumValues(record: Record<string, number>): number {
@@ -91,80 +120,217 @@ function sumValues(record: Record<string, number>): number {
   return total;
 }
 
+/**
+ * Revenue over costs. Under one percent is not zero, and rounding it there
+ * would say nobody paid for anything. Past ten times over, a percentage stops
+ * being readable ("166203%"), so it reads as a multiple instead.
+ */
+function formatCovered(revenue: number, costs: number): string {
+  if (costs <= 0) return '—';
+  const pct = (revenue / costs) * 100;
+  if (pct > 0 && pct < 1) return '<1%';
+  if (pct >= 1000) return `${Math.round(pct / 100).toLocaleString('en-US')}×`;
+  return `${Math.round(Math.max(0, pct))}%`;
+}
+
+// ---------------------------------------------------------------------------
+// Arithmetic
+// ---------------------------------------------------------------------------
+
+interface Totals {
+  revenue: Map<string, number>;
+  costs: Map<string, number>;
+  revenueTotal: number;
+  costTotal: number;
+}
+
+function totalsOf(days: FinanceDay[]): Totals {
+  const revenue = new Map<string, number>();
+  const costs = new Map<string, number>();
+  for (const day of days) {
+    for (const [id, v] of Object.entries(day.revenue)) revenue.set(id, (revenue.get(id) ?? 0) + v);
+    for (const [id, v] of Object.entries(day.costs)) costs.set(id, (costs.get(id) ?? 0) + v);
+  }
+  return {
+    revenue,
+    costs,
+    revenueTotal: [...revenue.values()].reduce((a, v) => a + v, 0),
+    costTotal: [...costs.values()].reduce((a, v) => a + v, 0),
+  };
+}
+
+interface MonthRow {
+  label: string;
+  month: string;
+  revenue: number;
+  /** Costs read from a bill, an invoice or a usage record. */
+  confirmed: number;
+  /** Costs that are an estimate, not a bill. */
+  estimated: number;
+}
+
+function monthsOf(days: FinanceDay[], estimates: Set<string>): MonthRow[] {
+  const months = new Map<string, MonthRow>();
+  for (const day of days) {
+    const key = day.date.slice(0, 7);
+    const row = months.get(key) ?? { label: formatMonth(key), month: key, revenue: 0, confirmed: 0, estimated: 0 };
+    row.revenue += sumValues(day.revenue);
+    for (const [id, v] of Object.entries(day.costs)) {
+      if (estimates.has(id)) row.estimated += v;
+      else row.confirmed += v;
+    }
+    months.set(key, row);
+  }
+  return [...months.values()];
+}
+
 // ---------------------------------------------------------------------------
 // Pieces
 // ---------------------------------------------------------------------------
 
-interface ChartRow {
-  label: string;
-  /** Full date or month, for the tooltip. */
-  when: string;
-  /** Per day. On the monthly view, the month's average per day. */
-  revenue: number;
-  costs: number;
-  /** Monthly view only: the month's totals and how many of its days are in range. */
-  month?: { revenue: number; costs: number; days: number };
+/** A square of the page's ink at the bar's own strength, so the key matches the bars on every theme. */
+function LegendSwatch({ strength, label }: { strength: number; label: string }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-400">
+      <span aria-hidden className="text-white">
+        <span className="block h-2 w-2 rounded-[2px] bg-current" style={{ opacity: strength }} />
+      </span>
+      {label}
+    </span>
+  );
 }
 
-function FinanceTooltip({
+function MonthTooltip({
   active,
   payload,
   revenueLabel,
   costsLabel,
+  language,
 }: {
   active?: boolean;
-  payload?: { payload: ChartRow }[];
+  payload?: { payload: MonthRow }[];
   revenueLabel: string;
   costsLabel: string;
+  language: string;
 }) {
   const { t } = useTranslation();
   if (!active || !payload?.length) return null;
   const row = payload[0].payload;
-  const totals = row.month ?? row;
   return (
     <div data-glass-tooltip className="rounded-xl px-3 py-2">
-      <div className="text-[11px] opacity-80 mb-1">
-        {row.month
-          ? t('stats.money.tooltipMonth', '{{month}} · {{days}} days', { month: row.when, days: row.month.days })
-          : row.when}
+      <div className="text-[11px] opacity-80 mb-1">{monthName(row.month, language)}</div>
+      <div className="text-xs tabular-nums">
+        {formatSignedUsd(row.revenue)} <span className="opacity-80">{revenueLabel}</span>
       </div>
       <div className="text-xs tabular-nums">
-        {formatUsd(totals.revenue)} <span className="opacity-80">{revenueLabel}</span>
+        {formatUsd(row.confirmed + row.estimated)} <span className="opacity-80">{costsLabel}</span>
       </div>
-      <div className="text-xs tabular-nums">
-        {formatUsd(totals.costs)} <span className="opacity-80">{costsLabel}</span>
-      </div>
-      {row.month && (
+      {row.estimated >= 0.005 && (
         <div className="text-[11px] opacity-80 tabular-nums mt-1">
-          {t('stats.money.tooltipPerDay', '{{revenue}} / {{costs}} a day', {
-            revenue: formatUsd(row.revenue),
-            costs: formatUsd(row.costs),
-          })}
+          {t('stats.money.tooltipEstimated', { usd: formatUsd(row.estimated) })}
         </div>
       )}
     </div>
   );
 }
 
-/** Solid for revenue, dashed for costs — the line style carries identity, not a hue. */
-function LegendSwatch({ dashed, label }: { dashed?: boolean; label: string }) {
+/**
+ * Revenue against costs, one pair of bars per month. Costs stack what was
+ * billed under what was only estimated, so an estimate never passes for a bill.
+ */
+function MonthlyChart({ title, note, rows }: { title: string; note: string; rows: MonthRow[] }) {
+  const { t, i18n } = useTranslation();
+  const revenueLabel = t('stats.money.revenue', 'Revenue');
+  const costsLabel = t('stats.money.costs', 'Costs');
+  const estimatedLabel = t('stats.money.estimatedCosts');
+  const hasEstimate = rows.some((row) => row.estimated >= 0.005);
+
   return (
-    <span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-400">
-      <svg width="18" height="6" aria-hidden className="text-white">
-        <line
-          x1="1"
-          y1="3"
-          x2="17"
-          y2="3"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeDasharray={dashed ? '3 3' : undefined}
-          strokeOpacity={dashed ? 0.55 : 1}
-        />
-      </svg>
-      {label}
-    </span>
+    <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 p-4">
+      <div className="flex items-baseline justify-between gap-2 mb-3 flex-wrap">
+        <span className="text-sm font-semibold text-white">{title}</span>
+        <span className="flex items-center gap-3 flex-wrap">
+          <LegendSwatch strength={1} label={revenueLabel} />
+          <LegendSwatch strength={0.45} label={costsLabel} />
+          {hasEstimate && <LegendSwatch strength={0.2} label={estimatedLabel} />}
+        </span>
+      </div>
+      {rows.length === 0 ? (
+        <div className="flex items-center justify-center h-44 text-zinc-500 text-sm">
+          {t('stats.chart.empty', 'No data for this window yet')}
+        </div>
+      ) : (
+        <div className="text-white">
+          <ResponsiveContainer width="100%" height={180}>
+            <BarChart data={rows} margin={{ top: 4, right: 4, left: 0, bottom: 0 }} barGap={2} barCategoryGap="20%">
+              <XAxis
+                dataKey="label"
+                tick={{ fontSize: 10, fill: 'currentColor', opacity: 0.45 }}
+                tickLine={false}
+                axisLine={false}
+                interval="preserveStartEnd"
+                minTickGap={8}
+              />
+              <YAxis
+                tick={{ fontSize: 10, fill: 'currentColor', opacity: 0.45 }}
+                tickLine={false}
+                axisLine={false}
+                width={52}
+                tickFormatter={(v: number) => formatAxisUsd(v)}
+              />
+              <Tooltip
+                content={<MonthTooltip revenueLabel={revenueLabel} costsLabel={costsLabel} language={i18n.language} />}
+                cursor={{ fill: 'currentColor', fillOpacity: 0.06 }}
+              />
+              <Bar dataKey="revenue" name={revenueLabel} fill="currentColor" radius={[2, 2, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey="confirmed" stackId="costs" name={costsLabel} fill="currentColor" fillOpacity={0.45} isAnimationActive={false} />
+              <Bar dataKey="estimated" stackId="costs" name={estimatedLabel} fill="currentColor" fillOpacity={0.2} radius={[2, 2, 0, 0]} isAnimationActive={false} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+      <p className="mt-2 text-[11px] leading-relaxed text-zinc-500">{note}</p>
+    </div>
+  );
+}
+
+interface Figure {
+  label: string;
+  value: string;
+  /** Where the number comes from, in plain words. */
+  line: string;
+  onClick?: () => void;
+}
+
+/** A period's headline figures, each with its source line under it. */
+function FigureCard({ title, hint, figures }: { title: string; hint: string; figures: Figure[] }) {
+  return (
+    <div data-page-bento data-kit-section className="min-w-0 bg-zinc-900 border border-zinc-800 p-4">
+      <div className="flex items-baseline justify-between gap-2 mb-1 flex-wrap">
+        <h3 className="text-sm font-semibold text-white">{title}</h3>
+        <span className="text-[11px] text-zinc-500">{hint}</span>
+      </div>
+      <div className="divide-y divide-[color-mix(in_srgb,currentColor_8%,transparent)]">
+        {figures.map((figure) => {
+          const body: ReactNode = (
+            <>
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="text-[11px] uppercase tracking-wide text-zinc-500">{figure.label}</span>
+                <span className="text-xl font-bold text-white tabular-nums">{figure.value}</span>
+              </div>
+              <p className="mt-0.5 text-[11px] leading-snug text-zinc-500">{figure.line}</p>
+            </>
+          );
+          return figure.onClick ? (
+            <button key={figure.label} type="button" onClick={figure.onClick} className="block w-full py-2.5 text-left">
+              {body}
+            </button>
+          ) : (
+            <div key={figure.label} className="py-2.5">{body}</div>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
@@ -315,7 +481,7 @@ function FinanceDefinitions({ stats }: { stats: FinanceStats }) {
 // ---------------------------------------------------------------------------
 
 export function FinanceSection({ range }: { range: Range }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data: stats } = useFinanceStats();
   const span = windowDays(range);
   const ledgerParams = new URLSearchParams(window.location.search);
@@ -348,79 +514,59 @@ export function FinanceSection({ range }: { range: Range }) {
     );
   };
 
-  const view = useMemo(() => {
+  /** The live days and the history days, split once per read. */
+  const split = useMemo(() => {
     if (!stats) return null;
-    const days: FinanceDay[] = span == null ? stats.days : stats.days.slice(-span);
-
-    const revenue = new Map<string, number>();
-    const costs = new Map<string, number>();
-    for (const day of days) {
-      for (const [id, v] of Object.entries(day.revenue)) revenue.set(id, (revenue.get(id) ?? 0) + v);
-      for (const [id, v] of Object.entries(day.costs)) costs.set(id, (costs.get(id) ?? 0) + v);
-    }
-    const revenueTotal = [...revenue.values()].reduce((a, v) => a + v, 0);
-    const costTotal = [...costs.values()].reduce((a, v) => a + v, 0);
-
-    const byGroup = (totals: Map<string, number>, group: string) =>
-      stats.sources
-        .filter((s) => s.group === group)
-        .reduce((a, s) => a + (totals.get(s.id) ?? 0), 0);
-
-    let chart: ChartRow[];
-    if (days.length > MONTHLY_AFTER_DAYS) {
-      // Plotted as the month's average per day. The first and the running
-      // month only cover part of their days, and a raw total would draw that
-      // as a collapse every time a month starts.
-      const months = new Map<string, { revenue: number; costs: number; days: number }>();
-      for (const day of days) {
-        const key = day.date.slice(0, 7);
-        const m = months.get(key) ?? { revenue: 0, costs: 0, days: 0 };
-        m.revenue += sumValues(day.revenue);
-        m.costs += sumValues(day.costs);
-        m.days += 1;
-        months.set(key, m);
-      }
-      chart = [...months.entries()].map(([key, m]) => ({
-        label: formatMonth(key),
-        when: key,
-        revenue: m.revenue / m.days,
-        costs: m.costs / m.days,
-        month: m,
+    const historyIds = new Set(stats.sources.filter(isHistorySource).map((s) => s.id));
+    const estimates = new Set(stats.sources.filter((s) => s.origin === 'estimate').map((s) => s.id));
+    const live: FinanceDay[] = stats.days
+      .filter((day) => day.date > HISTORY_END)
+      .map((day) => ({
+        ...day,
+        revenue: Object.fromEntries(Object.entries(day.revenue).filter(([id]) => !historyIds.has(id))),
       }));
-    } else {
-      chart = days.map((day) => ({
-        label: formatDay(day.date),
-        when: day.date,
-        revenue: sumValues(day.revenue),
-        costs: sumValues(day.costs),
-      }));
-    }
-
+    const history = stats.days.filter((day) => day.date <= HISTORY_END);
+    const today = stats.fetchedAt.slice(0, 10);
+    const month = today.slice(0, 7);
     return {
-      days: days.length,
-      first: days[0]?.date ?? null,
-      monthly: days.length > MONTHLY_AFTER_DAYS,
-      revenue,
-      costs,
-      revenueTotal,
-      costTotal,
-      revenueByGroup: REVENUE_GROUPS.map((group) => ({ group, usd: byGroup(revenue, group) })),
-      chart,
+      live,
+      history,
+      estimates,
+      today: totalsOf(live.filter((day) => day.date === today)),
+      month: totalsOf(live.filter((day) => day.date.startsWith(month))),
+      monthKey: month,
+      liveMonths: monthsOf(live, estimates).slice(-LIVE_MONTHS),
+      historyMonths: monthsOf(history, estimates),
+      historyTotals: totalsOf(history),
     };
-  }, [stats, span]);
+  }, [stats]);
 
-  if (!stats || !view) return null;
+  /** The range tabs drive the breakdown below the chart, over live days only. */
+  const view = useMemo(() => {
+    if (!split) return null;
+    const days = span == null ? split.live : split.live.slice(-span);
+    return { ...totalsOf(days), days: days.length, first: days[0]?.date ?? null };
+  }, [split, span]);
 
-  const revenueSources = stats.sources.filter((s) => s.kind === 'revenue');
+  if (!stats || !split || !view) return null;
+
+  const historySources = stats.sources.filter(isHistorySource);
+  const revenueSources = stats.sources.filter((s) => s.kind === 'revenue' && !isHistorySource(s));
   const costSources: FinanceSource[] = stats.sources.filter((s) => s.kind === 'cost' && (s.id !== 'operations_reinvestment' || view.costs.has(s.id))).map(source => source.id === 'operations_reinvestment' && source.label === 'Estimated operations' ? {
       ...source,
       label: t("copy.f9b6484cf356", { defaultValue: "Estimated operations" }),
       note: source.note,
     } : source);
   const unavailable = stats.sources.filter((s) => s.status === 'unavailable');
+  const labelOf = new Map(
+    stats.sources.map((s) => [s.id, s.id === 'operations_reinvestment' && s.label === 'Estimated operations'
+      ? t("copy.f9b6484cf356", { defaultValue: "Estimated operations" })
+      : s.label.replace(/\$?\bDHB\b/g, t('buyCoins.tokensUnit'))] as const),
+  );
 
   const revenueLabel = t('stats.money.revenue', 'Revenue');
   const costsLabel = t('stats.money.costs', 'Costs');
+  const coveredLabel = t('stats.money.covered', 'Costs covered');
   const windowHint =
     span === 1
       ? t('stats.money.today', 'today so far, UTC')
@@ -429,18 +575,42 @@ export function FinanceSection({ range }: { range: Range }) {
           ? t('stats.money.since', 'since {{date}}', { date: view.first })
           : t('stats.community.allTime', 'All time')
         : t('stats.countries.window', 'last {{days}} days', { days: view.days });
-  const coveredPct = view.costTotal > 0 ? (view.revenueTotal / view.costTotal) * 100 : null;
-  // Under one percent is not zero, and rounding it there would say nobody paid for anything.
-  // Past ten times over, a percentage stops being readable ("166203%"), so it
-  // reads as a multiple instead.
-  const covered =
-    coveredPct == null
-      ? '—'
-      : coveredPct > 0 && coveredPct < 1
-        ? '<1%'
-        : coveredPct >= 1000
-          ? `${Math.round(coveredPct / 100).toLocaleString('en-US')}×`
-          : `${Math.round(coveredPct)}%`;
+
+  /** "From Tokens bought by card, AI generations." — the sources behind a total, biggest first. */
+  const fromLine = (totals: Map<string, number>) => t('stats.money.fromSources', {
+    sources: [...totals.entries()]
+      .filter(([, usd]) => Math.abs(usd) >= 0.005)
+      .sort((a, b) => b[1] - a[1])
+      .map(([id]) => labelOf.get(id) ?? id)
+      .join(', '),
+  });
+  const hasEstimate = (totals: Map<string, number>) =>
+    [...totals.entries()].some(([id, usd]) => split.estimates.has(id) && usd >= 0.005);
+
+  /** Revenue, costs and coverage for one live period, each with its source line. */
+  const liveFigures = (totals: Totals): Figure[] => [
+    {
+      label: revenueLabel,
+      value: formatSignedUsd(totals.revenueTotal),
+      line: Math.abs(totals.revenueTotal) >= 0.005 ? fromLine(totals.revenue) : t('stats.money.noRevenueYet'),
+    },
+    {
+      label: costsLabel,
+      value: formatUsd(totals.costTotal),
+      line: totals.costTotal >= 0.005
+        ? fromLine(totals.costs) + (hasEstimate(totals.costs) ? ' ' + t('stats.money.includesEstimates') : '')
+        : t('stats.money.noCostsYet'),
+    },
+    {
+      label: coveredLabel,
+      value: formatCovered(totals.revenueTotal, totals.costTotal),
+      line: t('stats.money.coveredLine'),
+    },
+  ];
+
+  const historyFrom = split.history[0]?.date.slice(0, 4) ?? HISTORY_LAST_YEAR;
+  const historyYears = { from: historyFrom, to: HISTORY_LAST_YEAR };
+  const showHistory = split.history.length > 0 || !!stats.taxSplit;
 
   const groupLabels: Record<string, string> = {
     buys: t('stats.money.group.buys', 'In-app buys'),
@@ -462,96 +632,25 @@ export function FinanceSection({ range }: { range: Range }) {
         hrefLabel="/finance-stats"
       />
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
-        <StatTile
-          label={revenueLabel}
-          value={formatUsd(view.revenueTotal)}
-          hint={
-            // Only the groups that earned something in this window — "$0.00
-            // fees" next to a year of token tax is noise.
-            view.revenueByGroup
-              .filter((g) => g.usd >= 0.005)
-              .map((g) => `${formatUsd(g.usd)} ${(groupLabels[g.group] ?? g.group).toLowerCase()}`)
-              .join(' · ') || windowHint
-          }
+      {/* Today and this month: live figures only, never the 2021–2023 history. */}
+      <div data-kit-flat-skip className="grid grid-cols-1 lg:grid-cols-2 gap-0 sm:gap-3">
+        <FigureCard
+          title={t('stats.money.todayTitle')}
+          hint={t('stats.money.today', 'today so far, UTC')}
+          figures={liveFigures(split.today)}
         />
-        <StatTile label={costsLabel} value={formatUsd(view.costTotal)} hint={windowHint} />
-        <button type="button" className="text-left" onClick={() => showTaxLedger('bsc_holder_share')}>
-        <StatTile
-          label={t('stats.money.profitShared', 'Net profit shared')}
-          value={stats.taxSplit ? formatUsd(stats.taxSplit.shared.usd) : '—'}
-          hint={stats.taxSplit ? t('stats.money.profitSharedHint', '{{usd}} paid to holders and stakers · {{from}}–{{to}}', { usd: formatUsd(stats.taxSplit.shared.usd), from: stats.taxSplit.period.from.slice(0, 4), to: stats.taxSplit.period.to.slice(0, 4) }) : undefined}
-        />
-        </button>
-        <StatTile
-          label={t('stats.money.covered', 'Costs covered')}
-          value={covered}
-          hint={t('stats.money.coveredHint', 'of costs paid by revenue')}
+        <FigureCard
+          title={t('stats.money.monthTitle')}
+          hint={t('stats.money.monthHint', { month: monthName(split.monthKey, i18n.language) })}
+          figures={liveFigures(split.month)}
         />
       </div>
 
-      <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 p-4">
-        <div className="flex items-baseline justify-between gap-2 mb-3 flex-wrap">
-          <span className="text-sm font-semibold text-white">
-            {view.monthly
-              ? t('stats.money.chartMonthly', 'Revenue and costs per day, monthly average')
-              : t('stats.money.chartDaily', 'Revenue and costs per day')}
-          </span>
-          <span className="flex items-center gap-3">
-            <LegendSwatch label={revenueLabel} />
-            <LegendSwatch dashed label={costsLabel} />
-          </span>
-        </div>
-        {view.chart.length === 0 ? (
-          <div className="flex items-center justify-center h-44 text-zinc-500 text-sm">
-            {t('stats.chart.empty', 'No data for this window yet')}
-          </div>
-        ) : (
-          <div className="text-white">
-            <ResponsiveContainer width="100%" height={180}>
-              <LineChart data={view.chart} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
-                <XAxis
-                  dataKey="label"
-                  tick={{ fontSize: 10, fill: 'currentColor', opacity: 0.45 }}
-                  tickLine={false}
-                  axisLine={false}
-                  interval="preserveStartEnd"
-                  minTickGap={16}
-                />
-                <YAxis
-                  tick={{ fontSize: 10, fill: 'currentColor', opacity: 0.45 }}
-                  tickLine={false}
-                  axisLine={false}
-                  width={52}
-                  tickFormatter={(v: number) => formatAxisUsd(v)}
-                />
-                <Tooltip
-                  content={<FinanceTooltip revenueLabel={revenueLabel} costsLabel={costsLabel} />}
-                  cursor={{ stroke: 'currentColor', strokeOpacity: 0.15 }}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="costs"
-                  name={costsLabel}
-                  stroke="currentColor"
-                  strokeOpacity={0.55}
-                  strokeDasharray="4 4"
-                  strokeWidth={2}
-                  dot={view.chart.length < 3}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="revenue"
-                  name={revenueLabel}
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  dot={view.chart.length < 3}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        )}
-      </div>
+      <MonthlyChart
+        title={t('stats.money.monthlyTitle')}
+        note={t('stats.money.monthlyNote', { months: split.liveMonths.length, to: HISTORY_LAST_YEAR })}
+        rows={split.liveMonths}
+      />
 
       <div data-kit-flat-skip className="grid grid-cols-1 lg:grid-cols-2 gap-0 sm:gap-3">
         <SourceList
@@ -598,21 +697,63 @@ export function FinanceSection({ range }: { range: Range }) {
         onSourceChange={setLedgerSource}
       />
 
-      {stats.taxSplit && (
+      {/* History: the original token years, closed and kept apart. Nothing
+          here is added into today, this month or the chart above. */}
+      {showHistory && (
         <>
-          <TokenTaxSplit split={stats.taxSplit} onOpen={showTaxLedger} />
-          <RevenueLedger
-            kind="tax"
-            windowDays={null}
-            open={taxOpen}
-            onOpenChange={setTaxOpen}
-            source={taxSource}
-            onSourceChange={setTaxSource}
-          />
+          <GroupHeading icon={HistoryIcon} title={t('stats.money.historyTitle', historyYears)} />
+          <p className="px-1 text-[13px] leading-relaxed text-zinc-400">{t('stats.money.historyIntro')}</p>
+
+          {split.history.length > 0 && (
+            <FigureCard
+              title={t('stats.money.historyTotals')}
+              hint={t('stats.money.historyRange', historyYears)}
+              figures={[
+                {
+                  label: revenueLabel,
+                  value: formatSignedUsd(split.historyTotals.revenueTotal),
+                  line: fromLine(split.historyTotals.revenue),
+                },
+                {
+                  label: costsLabel,
+                  value: formatUsd(split.historyTotals.costTotal),
+                  line: fromLine(split.historyTotals.costs) + (hasEstimate(split.historyTotals.costs) ? ' ' + t('stats.money.includesEstimates') : ''),
+                },
+                ...(stats.taxSplit ? [{
+                  label: t('stats.money.profitShared', 'Net profit shared'),
+                  value: formatUsd(stats.taxSplit.shared.usd),
+                  line: t('stats.money.profitSharedHint', '{{usd}} paid to holders and stakers · {{from}}–{{to}}', { usd: formatUsd(stats.taxSplit.shared.usd), from: stats.taxSplit.period.from.slice(0, 4), to: stats.taxSplit.period.to.slice(0, 4) }),
+                  onClick: () => showTaxLedger('bsc_holder_share'),
+                }] : []),
+              ]}
+            />
+          )}
+
+          {split.history.length > 0 && (
+            <MonthlyChart
+              title={t('stats.money.historyChart', historyYears)}
+              note={t('stats.money.historyNote')}
+              rows={split.historyMonths}
+            />
+          )}
+
+          {stats.taxSplit && (
+            <>
+              <TokenTaxSplit split={stats.taxSplit} onOpen={showTaxLedger} />
+              <RevenueLedger
+                kind="tax"
+                windowDays={null}
+                open={taxOpen}
+                onOpenChange={setTaxOpen}
+                source={taxSource}
+                onSourceChange={setTaxSource}
+              />
+            </>
+          )}
         </>
       )}
 
-      <FinanceDefinitions stats={{ ...stats, sources: [...revenueSources, ...costSources] }} />
+      <FinanceDefinitions stats={{ ...stats, sources: [...revenueSources, ...historySources, ...costSources] }} />
     </>
   );
 }

@@ -411,6 +411,7 @@ export function mapNFTToLiveStream(nft: DeHubNFT, index: number): LiveStream {
 
   return {
     id,
+    articleSlug: (nft as { articleSlug?: string }).articleSlug,
     type: 'live',
     streamer,
     avatar,
@@ -688,6 +689,7 @@ export function mapApiLiveStreamToLocal(stream: ApiLiveStream, index: number): L
 
   return {
     id,
+    articleSlug: (stream as { articleSlug?: string }).articleSlug,
     type: 'live',
     streamer: streamerName,
     avatar,

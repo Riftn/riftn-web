@@ -4419,6 +4419,7 @@
     },
     "definitions": {
       "title": "Što brojke znače",
+      "members": "Svaki račun na Riftnu, brojen jednom.",
       "visitorsTerm": "Posjetitelji",
       "visitors": "— jedinstvene IP adrese koje je Cloudflare vidio tog dana. Blizu broju ljudi, ali nije isto: ured na jednoj vezi broji se jednom, a telefon koji prelazi s wifija na mobilne podatke dvaput.",
       "pageViewsTerm": "Pregledi stranica",

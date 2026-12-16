@@ -77,9 +77,6 @@ export const getAllBlogListPosts = (): BlogPost[] => {
         title: 'Scaling New Heights: Livepeer Integration for initially 50k+ Concurrent Viewers With Unlimited Viewer abilities as we scale up.'
       };
     }
-    if (post.slug === 'dhb-tradable-on-coinbase-soon') {
-      return { ...post, title: 'Confirmed! $DHB To Be Available Directly On Coinbase CEX' };
-    }
     return post;
   });
 

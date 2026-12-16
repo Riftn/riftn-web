@@ -4409,6 +4409,7 @@
     },
     "definitions": {
       "title": "Çfarë kuptimi kanë shifrat",
+      "members": "Çdo llogari në Riftn, e numëruar një herë.",
       "visitorsTerm": "Vizitorë",
       "visitors": "— adresa IP unike që Cloudflare pa atë ditë. Afër numrit të njerëzve, por jo e njëjta gjë: një zyrë me një lidhje numërohet një herë, kurse një telefon që kalon mes wifi-t dhe të dhënave celulare numërohet dy herë.",
       "pageViewsTerm": "Shikime faqesh",

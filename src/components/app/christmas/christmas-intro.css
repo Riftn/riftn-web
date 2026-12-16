@@ -1,0 +1,64 @@
+/* December snow intro (ChristmasIntro.tsx). Plain classes, not Tailwind
+   colour utilities, so no theme sheet repaints it: it is black on every theme. */
+.riftn-xmas-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  cursor: pointer;
+  opacity: 1;
+  transition: opacity 350ms cubic-bezier(0.45, 0, 0.1, 1);
+}
+.riftn-xmas-intro[data-leaving] { opacity: 0; pointer-events: none; }
+.riftn-xmas-snow { position: absolute; inset: 0; pointer-events: none; }
+.riftn-xmas-snow > span {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: #fff;
+  transform: translate3d(0, 0, 0);
+  animation-name: riftn-xmas-fall;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+@keyframes riftn-xmas-fall {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(var(--xmas-drift, 0px), calc(100vh + 24px), 0); }
+}
+.riftn-xmas-centre {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 28px;
+  pointer-events: none;
+}
+.riftn-xmas-logo {
+  width: min(56vw, 280px);
+  height: auto;
+  animation: riftn-xmas-logo 560ms cubic-bezier(0.25, 0.8, 0.25, 1) both;
+}
+.riftn-xmas-greeting {
+  margin: 22px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: rgb(255 255 255 / 0.86);
+  text-align: center;
+  animation: riftn-xmas-copy 480ms cubic-bezier(0.25, 0.8, 0.25, 1) 400ms both;
+}
+@keyframes riftn-xmas-logo {
+  from { opacity: 0; transform: scale(1.08); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes riftn-xmas-copy {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .riftn-xmas-intro { display: none; }
+}

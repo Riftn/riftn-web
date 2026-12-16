@@ -4433,6 +4433,7 @@
     },
     "definitions": {
       "title": "Vad siffrorna betyder",
+      "members": "Varje konto på Riftn, räknat en gång.",
       "visitorsTerm": "Besökare",
       "visitors": "— unika IP-adresser Cloudflare såg den dagen. Nära antalet människor, men inte samma sak: ett kontor på en uppkoppling räknas en gång, och en telefon som växlar mellan wifi och mobildata räknas två gånger.",
       "pageViewsTerm": "Sidvisningar",

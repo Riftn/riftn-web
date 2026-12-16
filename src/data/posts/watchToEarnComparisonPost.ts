@@ -41,11 +41,11 @@ The consideration for an **xcad network alternative** is structural. Because XCA
 
 ### No purchase to start earning
 
-You do not buy glasses, a headset or any entry NFT to begin. You can join [the Riftn app](https://riftn.com/app), watch content and take part in watch-to-earn bounties without an upfront spend. That removes the single biggest risk in the Cheelee model, where your earnings depend on how much you were willing to pay for better items. The DHB token ($DHB) is the ecosystem token if you choose to engage with it, but it is not a gate you must pay through to start.
+Creators can receive tips. Viewer rewards depend on funded campaigns, and in-app RIFT credits have no guaranteed cash value.
 
-### On-chain-verifiable payouts
+### Checking a reward
 
-Because Riftn is built on-chain, rewards and the actions behind them are recorded on a public ledger you can inspect, rather than sitting in an opaque in-app balance you have to trust. Content can be minted on-chain when you upload or later, the feed is chronological and transparent with no hidden ranking algorithm, and the primary chain is Base, an Ethereum Layer 2, with contracts also on BNB Chain and Polygon. $DHB is tradable on decentralised exchanges and on Coinbase, and is listed on CoinGecko and CoinMarketCap. Verifiability does not guarantee you will earn a fortune, and nobody honest can promise that, but it does mean the payout logic is auditable rather than a black box.
+Check the event rules, the credited amount and any withdrawal receipt separately. A score or a balance alone cannot prove a cash payout.
 
 ### Watch-to-earn inside a full social network
 

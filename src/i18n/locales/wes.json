@@ -4371,6 +4371,7 @@
     },
     "definitions": {
       "title": "Wetin di number dem min",
+      "members": "Every account for Riftn, we count am one time.",
       "visitorsTerm": "Visitor dem",
       "visitors": "— unique IP address dem weh Cloudflare si dat dei. I klos to pesin dem, bot i no sem exact: wan office weh dei fo wan connection, dem count-am wan taim, an wan phone weh di muv bitwin wifi an mobile data, dem count-am tuways.",
       "pageViewsTerm": "Page view dem",

@@ -4443,6 +4443,7 @@
     },
     "definitions": {
       "title": "Co ta čísla znamenají",
+      "members": "Každý účet na Riftn, započítaný jednou.",
       "visitorsTerm": "Návštěvníci",
       "visitors": "— unikátní IP adresy, které Cloudflare ten den viděl. Blízko počtu lidí, ale ne totéž: kancelář na jednom připojení se počítá jednou a telefon přepínající mezi wifi a mobilními daty dvakrát.",
       "pageViewsTerm": "Zobrazení stránek",

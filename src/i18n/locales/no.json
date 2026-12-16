@@ -4409,6 +4409,7 @@
     },
     "definitions": {
       "title": "Hva tallene betyr",
+      "members": "Hver konto på Riftn, telt én gang.",
       "visitorsTerm": "Besøkende",
       "visitors": "— unike IP-adresser Cloudflare så den dagen. Nær antall mennesker, men ikke det samme: et kontor på én tilkobling telles én gang, og en telefon som veksler mellom wifi og mobildata telles to ganger.",
       "pageViewsTerm": "Sidevisninger",
