@@ -137,6 +137,9 @@
     "destructShortSecs": "{{n}}վ"
   },
   "postBg": {
+    "names": {
+      "photo": "Ձեր նկարը"
+    },
     "addMedia": "Ավելացնել նկար, GIF կամ տեսանյութ",
     "changeMedia": "Փոխել նկարը, GIF-ը կամ տեսանյութը",
     "mediaType": "Ընտրեք նկար, GIF կամ տեսանյութ։",

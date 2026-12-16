@@ -137,6 +137,9 @@
     "destructShortSecs": "{{n}}से"
   },
   "postBg": {
+    "names": {
+      "photo": "तोहर फोटो"
+    },
     "addMedia": "फोटो, GIF या वीडियो जोड़ा",
     "changeMedia": "फोटो, GIF या वीडियो बदला",
     "mediaType": "फोटो, GIF या वीडियो चुना।",

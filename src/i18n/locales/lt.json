@@ -130,6 +130,9 @@
     "destructSecs": "{{n}} sek."
   },
   "postBg": {
+    "names": {
+      "photo": "Jūsų paveikslėlis"
+    },
     "addMedia": "Pridėti nuotrauką, GIF ar vaizdo įrašą",
     "changeMedia": "Keisti nuotrauką, GIF ar vaizdo įrašą",
     "mediaType": "Pasirinkite nuotrauką, GIF ar vaizdo įrašą.",

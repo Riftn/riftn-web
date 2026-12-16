@@ -137,6 +137,9 @@
     "destructShortSecs": "{{n}}स"
   },
   "postBg": {
+    "names": {
+      "photo": "आपकी तस्वीर"
+    },
     "addMedia": "फ़ोटो, GIF या वीडियो जोड़ें",
     "changeMedia": "फ़ोटो, GIF या वीडियो बदलें",
     "mediaType": "कोई फ़ोटो, GIF या वीडियो चुनें।",
