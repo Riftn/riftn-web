@@ -47,8 +47,7 @@ import { searchNFTs, getBlockList, type DeHubNFT } from '@/lib/api/dehub';
 import { isBlockedCreator, mapNFTToVideoItem } from '@/lib/music-feed-items';
 import { resolveLikeCount, resolveViewCount } from '@/lib/engagement';
 import { fetchMusicVideoChart, MUSIC_VIDEO_CHART_SORTS, type MusicVideoChartSort } from '@/lib/music-video-chart';
-import { useLocation } from 'react-router-dom';
-import { getStationsByUuid, getPrimaryTags, getTopStations } from '@/lib/api/radio-browser';
+import { getPrimaryTags, getTopStations } from '@/lib/api/radio-browser';
 import { searchAudioUploads, searchMusicVideos, searchRadio } from '@/lib/music-search';
 import { getCuratedCarouselStations, type RadioStation } from '@/lib/api/radio-browser';
 import { useAuth } from '@/contexts/AuthContext';
@@ -452,14 +451,6 @@ interface MusicFeedProps {
 }
 
 export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = '' }: MusicFeedProps) {
-  const stationId = new URLSearchParams(useLocation().search).get('station') || '';
-  const sharedStation = useQuery({
-    queryKey: ['shared-radio-station', stationId],
-    enabled: /^[a-f0-9-]{36}$/i.test(stationId),
-    queryFn: async () => (await getStationsByUuid([stationId])).find(s => s.stationuuid === stationId) ?? null,
-    staleTime: 300_000,
-    retry: false,
-  });
   const [activeSubTab, setActiveSubTab] = usePersistedFeedFilter<MusicSubTab>('music', 'subTab', 'all', MUSIC_SUB_TAB_VALUES);
   useEffect(() => {
     const requested = MUSIC_SUB_TAB_VALUES.find(value => value === tab);
@@ -561,7 +552,6 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
     isDraggingRef: musicSubIsDraggingRef,
   });
 
-  if (sharedStation.data) return <RadioStage station={sharedStation.data} />;
 
   // System theme on phones: radio hero and a chart instead of carousels.
   if (cinematic) {

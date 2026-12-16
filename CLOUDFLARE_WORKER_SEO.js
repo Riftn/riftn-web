@@ -4155,7 +4155,7 @@ async function sharedItemPreview(section, url) {
       const stations = await read('https://de1.api.radio-browser.info/json/stations/byuuid?uuids=' + id,
         { 'User-Agent': 'Riftn/1.0 (https://riftn.com)' });
       const radio = stations?.find(row => row.stationuuid === id);
-      if (radio?.name) return card('/music?station=' + id, `${radio.name} | Riftn Radio`,
+      if (radio?.name) return card('/app/music?station=' + id, `${radio.name} | Riftn Radio`,
         `Listen to ${radio.name}${radio.country ? ' from ' + radio.country : ''} on Riftn.`,
         shareImage('music'), 'RadioStation');
     }
@@ -4171,7 +4171,7 @@ async function sharedItemPreview(section, url) {
       const data = await read(`${DEHUB_API}/${market}_market/listings?search=${handle}&limit=20`);
       const listing = data?.result?.listings?.find(row => row.username?.toLowerCase() === handle &&
         (!row.status || row.status === 'active'));
-      if (listing) return card(`/${section}?handle=${handle}`,
+      if (listing) return card(`/app/${section}?handle=${handle}`,
         `@${listing.username} | Riftn ${market === 'account' ? 'Account' : 'Username'} Marketplace`,
         `View the current listing for @${listing.username} on the Riftn ${market} marketplace.`, shareImage(section));
     }
