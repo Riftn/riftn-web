@@ -246,6 +246,7 @@ export interface LiveStreamHandoff {
  * back to the composer's default for it.
  */
 export interface DraftPayload {
+  quotedTokenId?: number;
   titleText?: string;
   showTitle?: boolean;
   selectedCategory?: string;

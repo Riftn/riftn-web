@@ -70,6 +70,10 @@ export interface BaseFeedItem {
   license?: string;
   /** People who saved its photo, each once. Shown on photo posts. */
   downloads?: number;
+  /** Whether this is a quote post */
+  isQuotePost?: boolean;
+  /** The quoted post data (for rendering embedded quote) */
+  quotedPost?: import('@/lib/api/dehub/types').DeHubNFT | null;
   /** A quote whose quoted author took their post back out of it. */
   quoteRevoked?: boolean;
   /** Who may reply; absent means anyone. */
@@ -149,10 +153,6 @@ export interface TextPost extends BaseFeedItem {
   reactionCounts?: ReactionCounts | null;
   /** Whether the current user has reposted this item */
   isReposted?: boolean;
-  /** Whether this is a quote post */
-  isQuotePost?: boolean;
-  /** The quoted post data (for rendering embedded quote) */
-  quotedPost?: import('@/lib/api/dehub/types').DeHubNFT | null;
   /** Post categories */
   categories?: string[];
   /** Community Alert tripped — border the link in the text, don't outline the whole card. */
@@ -411,10 +411,6 @@ export interface ImagePost extends BaseFeedItem {
   chainId?: number;
   /** Post categories */
   categories?: string[];
-  /** Whether this is a quote post */
-  isQuotePost?: boolean;
-  /** The quoted post data (for rendering embedded quote) */
-  quotedPost?: import('@/lib/api/dehub/types').DeHubNFT | null;
   /** Soundtrack URL (plays while the image is in view) */
   soundtrackUrl?: string;
   /** Soundtrack display title */
