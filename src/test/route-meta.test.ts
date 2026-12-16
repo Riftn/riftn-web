@@ -95,7 +95,9 @@ describe('canonical rules match the worker', () => {
     expect(WORKER).toContain('const canonicalUrl = `${APP_URL}/stores/${store.id}`;');
     expect(WORKER).toContain('ssrPath = `/app/post/${shortPostPath[1]}`;');
     expect(WORKER).toContain('ssrPath = `/app/communities/${bareCommunity[1]}`;');
-    expect(WORKER).toMatch(/canonicalize onto \/cinema/);
+    expect(canonicalPath('/cinema/movie/550')).toBe('/cinema/film/550');
+    expect(canonicalPath('/cinema/show/1399')).toBe('/cinema/series/1399');
+    expect(WORKER).toContain("series ? 'series' : 'film'");
   });
 
   it('normalises explicit dehub.io URLs and leaves other hosts alone', () => {

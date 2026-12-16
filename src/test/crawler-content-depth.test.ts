@@ -492,6 +492,8 @@ describe('communities', () => {
   const PUBLIC_ROW = { name: 'Last Chad Standing', description: 'The official community for the MMA battle-royale game.', avatar_url: 'a.png', is_private: false };
 
   it("writes the possessive of a name ending in s as English does", async () => {
+    const official = await serve('Riftn', 'dehub', { ...PUBLIC_ROW, name: 'Riftn' });
+    expect(titleOf(official)).toBe('Riftn Community');
     const html = await serve('Riftn Whales', 'dehub-whales', { ...PUBLIC_ROW, name: 'Riftn Whales' });
     expect(titleOf(html)).toBe("Join Riftn Whales' community on Riftn today");
     expect(html).not.toContain("Whales's");
