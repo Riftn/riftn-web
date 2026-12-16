@@ -21,13 +21,16 @@ function post(open = true, rail = true, aspect?: number) {
       </main>
       {rail && <aside data-desktop-right-rail>
         <div data-rail-panels />
-        <div data-rail-discussion />
       </aside>}
     </div>
   );
 }
 
 it('keeps the same video, navigation, sidebar and draft through a late rail and close/reopen', async () => {
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    const width = this.hasAttribute('data-desktop-right-rail') ? 320 : 681;
+    return { top: 0, left: 0, width, height: 384, right: width, bottom: 384, x: 0, y: 0, toJSON: () => ({}) };
+  });
   const { container, rerender, unmount } = render(post(true, false));
   const input = container.querySelector('textarea')!;
   const video = container.querySelector('video');
@@ -64,8 +67,7 @@ it('uses only the spare portrait area and returns to the rail if the picture nee
   for (const ratio of [0.95, 16 / 9]) {
     rerender(post(true, true, ratio));
     await waitFor(() => expect(container.querySelector('[data-rail-discussion] textarea')).toBe(input));
-    expect(gap.style.height).toBe('');
-    expect(input!.closest('aside')!.style.getPropertyValue('--watch-player-height')).toBe('544px');
+    expect(gap.style.height).toBe('544px');
   }
 });
 
@@ -81,7 +83,8 @@ it('tracks live and replay frames without a picture wrapper or a new chat mount'
     const frame = this.hasAttribute('data-media-full');
     const top = frame ? 116 : 56;
     const h = frame ? height : 540;
-    return { top, left: 0, width: 681, height: h, right: 681, bottom: top + h, x: 0, y: top, toJSON: () => ({}) };
+    const width = this.hasAttribute('data-desktop-right-rail') ? 320 : 681;
+    return { top, left: 0, width, height: h, right: width, bottom: top + h, x: 0, y: top, toJSON: () => ({}) };
   });
   const { container } = render(
     <div data-app-columns>
@@ -91,15 +94,37 @@ it('tracks live and replay frames without a picture wrapper or a new chat mount'
           <WatchDiscussion open label="Live Chat"><textarea /></WatchDiscussion>
         </div>
       </main>
-      <div data-rail-discussion />
+      <aside data-desktop-right-rail />
     </div>,
   );
-  const rail = container.querySelector<HTMLElement>('[data-rail-discussion] > aside')!;
-  const input = rail.querySelector('textarea');
-  expect(rail.style.getPropertyValue('--watch-rail-offset')).toBe('60px');
-  expect(rail.style.getPropertyValue('--watch-player-height')).toBe('383px');
+  const card = container.querySelector<HTMLElement>('[data-feed-item]')!;
+  const slot = card.querySelector<HTMLElement>('[data-watch-anchor]')!;
+  const input = slot.querySelector('textarea')!;
+  const video = card.querySelector('video')!;
+  expect(card.hasAttribute('data-watch-joined')).toBe(true);
+  expect(slot.style.top).toBe('60px');
+  expect(slot.style.height).toBe('383px');
+  expect(slot.style.width).toBe('300px');
   height = 257;
   refresh();
-  expect(rail.style.getPropertyValue('--watch-player-height')).toBe('257px');
-  expect(container.querySelector('textarea')).toBe(input);
+  expect(slot.style.height).toBe('257px');
+
+  Object.defineProperties(video, {
+    videoWidth: { value: 360, configurable: true },
+    videoHeight: { value: 640, configurable: true },
+  });
+  height = 505;
+  fireEvent.loadedMetadata(video);
+  expect(card.hasAttribute('data-watch-joined')).toBe(false);
+  expect(slot.closest('[data-watch-split]')).toBeTruthy();
+  expect(slot.style.left).toBe('348.5px');
+  expect(slot.style.width).toBe('332.5px');
+  expect(slot.style.height).toBe('505px');
+
+  Object.defineProperty(video, 'videoWidth', { value: 1280 });
+  fireEvent.resize(video);
+  expect(card.hasAttribute('data-watch-joined')).toBe(true);
+  expect(slot.closest('[data-watch-split]')).toBeNull();
+  expect(card.querySelector('video')).toBe(video);
+  expect(card.querySelector('textarea')).toBe(input);
 });
