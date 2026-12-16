@@ -145,6 +145,8 @@ import { profilePath } from '@/lib/profile-path';
 import { BoldText } from '@/lib/bold-markup';
 
 interface ShortsViewerProps {
+  onFeedMenu?: () => void;
+  menuOpen?: boolean;
   scrollerHeader?: import('react').ReactNode;
   shorts: ShortVideo[];
   initialIndex: number;
@@ -448,7 +450,7 @@ const CORNER_CONTROL =
  */
 const followAnswers = new Map<string, boolean>();
 
-export function ShortsViewer({ scrollerHeader, shorts: entries, initialIndex, onClose, onLoadMore, hasMore, isLoadingMore, reuseInitialVideo = false }: ShortsViewerProps) {
+export function ShortsViewer({ scrollerHeader, onFeedMenu, menuOpen, shorts: entries, initialIndex, onClose, onLoadMore, hasMore, isLoadingMore, reuseInitialVideo = false }: ShortsViewerProps) {
   const shorts = useMemo(() => entries.map(asViewerSlide), [entries]);
   const { t: _copy } = _useCopy();
   const { t } = useI18n();
@@ -672,7 +674,7 @@ export function ShortsViewer({ scrollerHeader, shorts: entries, initialIndex, on
     // rather than a dead button.
     allowSimulated: true,
   });
-  const mini = useInAppVideoMini(containerRef, currentIndex, !isFullscreen && !showComments, isMobile);
+  const mini = useInAppVideoMini(containerRef, currentIndex, !scrollerHeader && !isFullscreen && !showComments, isMobile);
 
   /**
    * Phones: a wide video and the way the phone is held.
@@ -745,6 +747,19 @@ export function ShortsViewer({ scrollerHeader, shorts: entries, initialIndex, on
   const handleHoldChange = useCallback((active: boolean) => {
     if (active) holdOwnsGesture.current = true;
   }, []);
+  const feedPress = useRef<{ x: number; y: number; timer: number } | null>(null);
+  const cancelFeedPress = useCallback(() => {
+    if (feedPress.current) window.clearTimeout(feedPress.current.timer);
+    feedPress.current = null;
+  }, []);
+  useEffect(() => {
+    if (!onFeedMenu) return;
+    window.addEventListener('blur', cancelFeedPress);
+    return () => {
+      window.removeEventListener('blur', cancelFeedPress);
+      cancelFeedPress();
+    };
+  }, [currentIndex, onFeedMenu, cancelFeedPress]);
   const minimizedRef = useRef(mini.minimized);
   minimizedRef.current = mini.minimized;
 
@@ -1330,6 +1345,7 @@ export function ShortsViewer({ scrollerHeader, shorts: entries, initialIndex, on
   useEffect(() => {
     if (mini.minimized) return;
     const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.closest?.('.scroller-options')) return;
       const tag = (e.target as HTMLElement)?.tagName;
       if (scrollerHeader && e.key === ' ' && (e.target as HTMLElement)?.closest?.('button, a')) return;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target as HTMLElement)?.isContentEditable) return;
@@ -1427,8 +1443,8 @@ export function ShortsViewer({ scrollerHeader, shorts: entries, initialIndex, on
 
   /** Phones: a drag down on the first short leaves, instead of paging back to nothing. */
   const dragLeaves = useCallback((info: PanInfo) =>
-    isMobile && currentIndex === 0 && info.offset.y > 0 && Math.abs(info.offset.y) > Math.abs(info.offset.x),
-  [isMobile, currentIndex]);
+    !scrollerHeader && isMobile && currentIndex === 0 && info.offset.y > 0 && Math.abs(info.offset.y) > Math.abs(info.offset.x),
+  [scrollerHeader, isMobile, currentIndex]);
 
   const handleDrag = useCallback((_: any, info: PanInfo) => {
     if (holdOwnsGesture.current) { stopPeek(); setDragOffset(0); return; }
@@ -1597,7 +1613,7 @@ export function ShortsViewer({ scrollerHeader, shorts: entries, initialIndex, on
   const handleTouchStart = (e: React.TouchEvent) => {
     e.stopPropagation();
     edgeSwipe.current = null;
-    if (!isMobile || showComments || anyOverlayOpen || e.touches.length !== 1) return;
+    if (scrollerHeader || !isMobile || showComments || anyOverlayOpen || e.touches.length !== 1) return;
     const touch = e.touches[0];
     const edge = swipeDirection < 0 ? window.innerWidth - touch.clientX : touch.clientX;
     if (edge < 0 || edge > EDGE_SWIPE_ZONE_PX) return;
@@ -2303,8 +2319,34 @@ export function ShortsViewer({ scrollerHeader, shorts: entries, initialIndex, on
           initial={false}
           animate={isMobile ? { height: showComments ? (theme === 'scroller' ? '41%' : '25%') : '100%' } : undefined}
           transition={SMOOTH_TRANSITION}
-          onPointerDownCapture={() => { holdOwnsGesture.current = false; }}
-          onPointerCancelCapture={() => { mini.cancel(); resetDragOffset(); endTimelineSeek(); }}
+          onPointerDownCapture={event => {
+            holdOwnsGesture.current = false;
+            cancelFeedPress();
+            if (!onFeedMenu || menuOpen || showComments || isFullscreen || !event.isPrimary || event.button !== 0 ||
+              (event.target as Element).closest('button,a,input,textarea,[role="slider"],[data-no-swipe],[data-shorts-scrubber]')) return;
+            feedPress.current = {
+              x: event.clientX, y: event.clientY,
+              timer: window.setTimeout(() => {
+                feedPress.current = null;
+                holdOwnsGesture.current = true;
+                onFeedMenu();
+              }, 450),
+            };
+          }}
+          onPointerMoveCapture={event => {
+            const start = feedPress.current;
+            if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) cancelFeedPress();
+          }}
+          onPointerUpCapture={event => {
+            cancelFeedPress();
+            if (menuOpen && holdOwnsGesture.current) event.stopPropagation();
+          }}
+          onPointerLeave={cancelFeedPress}
+          onContextMenuCapture={onFeedMenu ? event => { if (feedPress.current || menuOpen) event.preventDefault(); } : undefined}
+          onClickCapture={onFeedMenu ? event => {
+            if (holdOwnsGesture.current) { event.preventDefault(); event.stopPropagation(); }
+          } : undefined}
+          onPointerCancelCapture={() => { cancelFeedPress(); mini.cancel(); resetDragOffset(); endTimelineSeek(); }}
           onMouseMove={isMobile ? undefined : handleDesktopPointerMove}
           onMouseLeave={isMobile ? undefined : handleDesktopPointerLeave}
         >
@@ -2352,13 +2394,13 @@ export function ShortsViewer({ scrollerHeader, shorts: entries, initialIndex, on
                       {...(short.live || short.reelPost ? {} : postTileMenuProps(() => shortMenuTarget(short), { touch: false }))}
                     >
                     {short.live ? (
-                      <LiveSwipeSlide stream={short.live} isActive={isActive} onClose={onClose} />
+                      <LiveSwipeSlide stream={short.live} isActive={isActive && !menuOpen} onClose={onClose} />
                     ) : short.reelPost ? (
                       <PostSwipeSlide short={short} isActive={isActive} />
                     ) : (
                     <VideoSlide
                       short={short}
-                      isActive={isActive && !isPaused}
+                      isActive={isActive && !isPaused && !menuOpen}
                       handoffKey={reuseInitialVideo && index === initialIndex ? short.id : undefined}
                       isMuted={isMuted}
                       onAutoMuted={handleAutoMuted}
@@ -2368,7 +2410,8 @@ export function ShortsViewer({ scrollerHeader, shorts: entries, initialIndex, on
                       captionSlot={isActive ? captionSlot : null}
                       onTap={handleVideoTap}
                       onTapUndo={undoVideoTap}
-                      sideGestures={isMobile}
+                      feedMenuEnabled={!!onFeedMenu && !isFullscreen}
+                      sideGestures={isMobile && (!onFeedMenu || isFullscreen)}
                       onHoldChange={handleHoldChange}
                       onSeekStart={beginTimelineSeek}
                       onSeekEnd={endTimelineSeek}

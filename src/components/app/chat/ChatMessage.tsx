@@ -52,6 +52,7 @@ import { FullscreenImageViewerLazy } from '@/components/app/cards/FullscreenImag
 import { profilePath } from '@/lib/profile-path';
 import { stripBold } from '@/lib/bold-markup';
 import { formatCount } from '@/lib/format-count';
+import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 
 /** Avatar with cascading fallback: primary → CDN → initials */
 function ChatAvatar({ src, address, name, className }: { src?: string; address?: string; name: string; className?: string }) {
@@ -113,6 +114,8 @@ export interface Message {
   /** Public Chat: how many people downvoted it, and whether you did. */
   downvotes?: number;
   downvoted?: boolean;
+  /** Public Chat: a moderator moved this line's topic to this debate. */
+  movedToDebate?: { id: string; title: string };
 }
 
 interface ChatMessageProps {
@@ -141,6 +144,8 @@ interface ChatMessageProps {
   replying?: boolean;
   /** Moderators: pin or unpin this line for the room. */
   onTogglePin?: (message: Message) => void;
+  /** Public Chat moderators: start a debate from this line. */
+  onMoveToDebate?: (message: Message) => void;
   isPinned?: boolean;
   /** Public Chat: downvote this line, or take the downvote back. Never offered on your own line. */
   onDownvote?: (messageId: string) => void;
@@ -299,6 +304,7 @@ export const ChatMessage = memo(function ChatMessage({
   onForward,
   replying,
   onTogglePin,
+  onMoveToDebate,
   isPinned = false,
   onDownvote,
   downvotesToHide = 6,
@@ -462,6 +468,7 @@ export const ChatMessage = memo(function ChatMessage({
   if (onReply) menuActions.push({ key: 'reply', icon: menuIcons.reply, label: _copy('copy.c253f451bdd5', { defaultValue: 'Reply' }), onSelect: () => onReply(message), hint: 'R' });
   if (canEdit) menuActions.push({ key: 'edit', icon: menuIcons.edit, label: _copy('copy.464c4ffd019e', { defaultValue: 'Edit' }), onSelect: () => requestAnimationFrame(() => startEditing()), hint: 'E' });
   if (showActions && onTogglePin) menuActions.push({ key: 'pin', icon: isPinned ? menuIcons.unpin : menuIcons.pin, label: isPinned ? _copy('copy.ee3c71613054', { defaultValue: 'Unpin' }) : _copy('chatHold.pin', { defaultValue: 'Pin' }), onSelect: () => onTogglePin(message), hint: 'P' });
+  if (onMoveToDebate) menuActions.push({ key: 'move-to-debate', icon: menuIcons.debate, label: _copy('publicChat.moveToDebate', { defaultValue: 'Move to debate' }), onSelect: () => onMoveToDebate(message) });
   if (message.content?.trim()) menuActions.push({ key: 'copy', icon: menuIcons.copy, label: _copy('msgMenu.copyText', { defaultValue: 'Copy Text' }), onSelect: copyText, hint: 'C' });
   if (onCopyLink) menuActions.push({ key: 'copy-link', icon: menuIcons.link, label: copyLinkLabel(), onSelect: () => onCopyLink(message), hint: 'L' });
   if (onForward) menuActions.push({ key: 'forward', icon: menuIcons.forward, label: _copy('messages.forward', { defaultValue: 'Forward' }), onSelect: () => onForward(message), hint: 'F' });
@@ -479,6 +486,11 @@ export const ChatMessage = memo(function ChatMessage({
     key: 'pin', icon: isPinned ? menuIcons.unpin : menuIcons.pin,
     label: isPinned ? _copy('copy.ee3c71613054', { defaultValue: 'Unpin' }) : _copy('chatHold.pin', { defaultValue: 'Pin' }),
     onSelect: () => onTogglePin(message),
+  });
+  if (onMoveToDebate) holdActions.push({
+    key: 'move-to-debate', icon: menuIcons.debate,
+    label: _copy('publicChat.moveToDebate', { defaultValue: 'Move to debate' }),
+    onSelect: () => onMoveToDebate(message),
   });
   const canDownvote = !isMine && !!onDownvote && !message.sendState;
   const downvoteLabel = message.downvoted
@@ -705,6 +717,20 @@ export const ChatMessage = memo(function ChatMessage({
         {/* Link preview cards for URLs in message */}
         {message.type === 'text' && message.content && (
           <ChatLinkPreviews content={message.content} />
+        )}
+
+        {message.movedToDebate && (
+          <button
+            type="button"
+            data-kit-chip
+            data-size="sm"
+            className="mt-1 max-w-full"
+            onClick={() => navigate(`/debates?debate=${encodeURIComponent(message.movedToDebate!.id)}`)}
+          >
+            <ThemedIcon icon="debates" alt="" className="h-4 w-4 shrink-0 object-contain" />
+            <span className="shrink-0">{_copy('publicChat.movedToDebate', { defaultValue: 'Moved to debate' })}</span>
+            {message.movedToDebate.title && <span className="min-w-0 truncate font-normal opacity-80">{message.movedToDebate.title}</span>}
+          </button>
         )}
 
         {/* Reactions display */}

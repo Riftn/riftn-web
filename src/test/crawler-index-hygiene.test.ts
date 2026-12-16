@@ -97,6 +97,32 @@ async function get(path: string, ua = GOOGLEBOT, host = 'https://riftn.com') {
 
 const tag = (html: string, re: RegExp) => (html.match(re) || [])[1];
 const canonicalOf = (html: string) => tag(html, /<link rel="canonical" href="([^"]*)">/);
+
+describe('public feedback and private account pages', () => {
+  const bing = 'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)';
+  it('shares only the public introduction at a single address', async () => {
+    const page = await get('/feedback?source=migration', bing);
+    expect(page.status).toBe(200);
+    expect(page.robots).toBeNull();
+    expect(page.body).not.toContain('noindex');
+    expect(canonicalOf(page.body)).toBe('https://riftn.com/feedback');
+    expect(page.body).toContain('<h1>Share your experience with Riftn</h1>');
+    expect(upstreamCalls).toEqual([]);
+  });
+  it.each(['feedback', 'fractions', 'stores', 'leaderboard'])('consolidates the plain /app/%s alias', async key => {
+    const response = await get('/app/' + key, bing);
+    expect(response.status).toBe(301);
+    expect(response.location).toBe('https://riftn.com/' + key);
+  });
+  it('preserves the selected marketplace tab', async () => {
+    expect((await get('/app/fractions?tab=nfts', bing)).status).toBe(200);
+  });
+  it.each(['/app', '/app/profile', '/app/messages', '/app/messages?chat=public', '/app/notifications', '/app/settings', '/app/wallet'])('keeps %s out of search', async path => {
+    const page = await get(path, bing);
+    expect(page.robots).toContain('noindex');
+    expect(page.body).toContain('noindex');
+  });
+});
 const ogUrlOf = (html: string) => tag(html, /<meta property="og:url" content="([^"]*)">/);
 const twitterUrlOf = (html: string) => tag(html, /<meta name="twitter:url" content="([^"]*)">/);
 
@@ -349,7 +375,7 @@ describe('proxied render failures', () => {
     upstream = (u) => (u.pathname.endsWith('/ssr-seo') ? new Response('err', { status: 502 }) : undefined);
     const res = await get('/app/post/123', FACEBOOK);
     expect(res.status).toBe(200);
-    expect(res.body).toContain('Post #123 on Riftn');
+    expect(res.body).toContain('Post on Riftn');
   });
 });
 
@@ -532,10 +558,10 @@ describe('robots.txt', () => {
   it('leaves Google-Extended on the rules for everyone, so Gemini can ground answers on Riftn', () => {
     expect(robots).not.toMatch(/^User-agent: Google-Extended$/im);
   });
-  it('never names a search engine, link previewer or AI search fetcher', () => {
+  it('keeps other previewers and search engines on the default rules', () => {
     // A named group replaces the * rules for that crawler, so naming one of
     // these would change what it may read.
-    for (const ua of ['Googlebot', 'Bingbot', 'Applebot', 'Twitterbot', 'facebookexternalhit', 'Discordbot',
+    for (const ua of ['Googlebot', 'Bingbot', 'Applebot', 'facebookexternalhit', 'Discordbot',
       'TelegramBot', 'OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot']) {
       expect(robots).not.toMatch(new RegExp(`^User-agent: ${ua}$`, 'im'));
     }

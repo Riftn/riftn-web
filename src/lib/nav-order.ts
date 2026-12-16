@@ -43,11 +43,30 @@ const CHANGE_EVENT = 'nav-order-changed';
 const EMPTY: string[] = [];
 const MAX_IDS = 200;
 
-export function sanitiseNavOrder(value: unknown): string[] {
+/**
+ * Menu rows that were folded into another page. A saved order, pin or
+ * favourite that still names one points at the page that took it over.
+ * Same list in riftn-mobile libs/navOrder.ts (with the app's own ids).
+ */
+export const RETIRED_NAV_IDS: Readonly<Record<string, string>> = {
+  // Activity became the Market's Activity tab.
+  'nav.activity': 'nav.market',
+};
+
+/** The id to keep for a saved id: its new home if the row was retired. */
+export const liveNavId = (id: string): string =>
+  Object.prototype.hasOwnProperty.call(RETIRED_NAV_IDS, id) ? RETIRED_NAV_IDS[id] : id;
+
+/**
+ * `retire`: swap retired ids for the page that took them over. Off for
+ * `railHidden`, where it would hide that page instead.
+ */
+export function sanitiseNavOrder(value: unknown, retire = false): string[] {
   if (!Array.isArray(value)) return EMPTY;
   const seen = new Set<string>();
   const out: string[] = [];
-  for (const id of value) {
+  for (const raw of value) {
+    const id = retire && typeof raw === 'string' ? liveNavId(raw) : raw;
     if (typeof id !== 'string' || !id || id.length > 80 || seen.has(id)) continue;
     seen.add(id);
     out.push(id);
@@ -72,7 +91,7 @@ export function readNavOrder(surface: NavOrderSurface): string[] {
   let ids = EMPTY;
   if (raw) {
     try {
-      ids = sanitiseNavOrder(JSON.parse(raw));
+      ids = sanitiseNavOrder(JSON.parse(raw), surface !== 'railHidden');
     } catch {
       ids = EMPTY;
     }

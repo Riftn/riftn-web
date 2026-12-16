@@ -33,7 +33,9 @@ import { useHiddenLines } from '@/lib/public-chat-hidden';
 import { RoomSettingsModal } from './RoomSettingsModal';
 import { CommunityMuteNotice, isCommunityMuted } from './CommunityMuteNotice';
 import { useLiveChatRooms, useLiveChatMessages, useLiveChatRoomDetails, useLiveChatPresence, type SupabaseLiveChatMessage } from '@/hooks/use-livechat';
-import { getMediaUrl, banLiveChatUser, unbanLiveChatUser, uploadChatImage, uploadLiveChatVoice, pinLiveChatMessage, unpinLiveChatMessage, forwardPublicChatLine, type LiveChatRoom } from '@/lib/api/dehub';
+import { getMediaUrl, banLiveChatUser, unbanLiveChatUser, uploadChatImage, uploadLiveChatVoice, pinLiveChatMessage, unpinLiveChatMessage, forwardPublicChatLine, moveLiveChatLineToDebate, type LiveChatRoom } from '@/lib/api/dehub';
+import { CreateDebateDialog, debateTopicFrom } from '@/components/app/debates/CreateDebateDialog';
+import { persistableAvatar, type Me as DebateMe } from '@/lib/debates';
 import { getNFTInfo } from '@/lib/api/dehub/feed';
 import { canDraftPublicLivePost } from '@/lib/live-public-chat-share';
 import { PUBLIC_CHAT_PAGE_SIZE } from '@/lib/api/dehub/livechat';
@@ -137,6 +139,7 @@ function toLocalMessage(msg: SupabaseLiveChatMessage): Message {
       content: msg.reply_to.content,
       senderName: msg.reply_to.sender_name,
     } : undefined,
+    movedToDebate: msg.moved_to_debate || undefined,
   };
 }
 
@@ -174,7 +177,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const { isAuthenticated, walletAddress, openLoginModal } = useAuth();
+  const { isAuthenticated, walletAddress, openLoginModal, user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const shareTokenId = location.state?.shareLiveTokenId;
@@ -817,6 +820,26 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
     }
   }, [selectedRoomId, pinnedMessage, _copy]);
 
+  // Moderators: start a debate from a Public Chat line. The line stays and
+  // shows a "Moved to debate" link for everyone.
+  const [debateLine, setDebateLine] = useState<Message | null>(null);
+  const debateMe: DebateMe | null = useMemo(() => (walletAddress && isAuthenticated
+    ? { wallet: walletAddress.toLowerCase(), username: user?.username || null, avatar: persistableAvatar(user?.avatarImageUrl) }
+    : null), [walletAddress, isAuthenticated, user?.username, user?.avatarImageUrl]);
+  const handleMoveToDebate = useCallback((message: Message) => setDebateLine(message), []);
+  const finishMoveToDebate = useCallback(async (debateId: string, title: string) => {
+    const line = debateLine;
+    setDebateLine(null);
+    if (!line) return;
+    try {
+      await moveLiveChatLineToDebate(line.id, debateId, title);
+      toast.success(_copy('publicChat.movedToDebateDone', { defaultValue: 'Moved to debate' }));
+    } catch (err) {
+      // The debate is up either way; only the link in chat failed.
+      toast.error(err instanceof Error ? err.message : _copy('publicChat.moveToDebateFailed', { defaultValue: 'Debate posted, but the chat link failed' }));
+    }
+  }, [debateLine, _copy]);
+
   // Merge list-level room data with the richer single-room details
   const enrichedRoom = roomDetails || selectedRoom;
   const isLoading = (!selectedRoomId || messagesLoading) && apiMessages.length === 0;
@@ -877,6 +900,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
         onForward={isAuthenticated && /^[0-9a-f]{24}$/i.test(message.id) ? setForwardLine : undefined}
         replying={!!replyTo && replyTo.id === message.id}
         onTogglePin={isModerator ? handleTogglePin : undefined}
+        onMoveToDebate={isModerator && selectedRoomId === 'global' && /^[0-9a-f]{24}$/i.test(message.id) && !message.movedToDebate ? handleMoveToDebate : undefined}
         isPinned={pinnedMessage?.id === message.id}
         onDownvote={selectedRoomId === 'global' && !staff.includes(message.userId.toLowerCase())
           ? (isAuthenticated ? toggleDownvote : promptSignIn)
@@ -892,7 +916,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
           {row}
         </Fragment>
       );
-    }), [filteredMessages, buyBotHidden, hideBuyBot, isModerator, roomDetails?.moderators, walletAddress, handleBanUser, canBanSender, handleUnbanUser, handleDeleteMessage, handleEditMessage, isAuthenticated, addReaction, promptSignIn, removeReaction, handleReply, handleReplyPress, retrySend, discardSend, handleSeeMessages, handleCopyLink, replyTo, handleTogglePin, pinnedMessage?.id, unreadAnchor, selectedRoomId, staff, toggleDownvote]);
+    }), [filteredMessages, buyBotHidden, hideBuyBot, isModerator, roomDetails?.moderators, walletAddress, handleBanUser, canBanSender, handleUnbanUser, handleDeleteMessage, handleEditMessage, isAuthenticated, addReaction, promptSignIn, removeReaction, handleReply, handleReplyPress, retrySend, discardSend, handleSeeMessages, handleCopyLink, replyTo, handleTogglePin, handleMoveToDebate, pinnedMessage?.id, unreadAnchor, selectedRoomId, staff, toggleDownvote]);
 
   return (
     <div data-page-bento data-bento-flat data-whale-active={whalesOn ? '' : undefined} className="flex flex-col h-full overflow-hidden overflow-x-hidden">
@@ -1305,6 +1329,18 @@ export function PublicChat({ onBack, embedded = false, phoneB = false }: PublicC
         onOpenChange={(open) => { if (!open) setForwardLine(null); }}
         onSelect={handleForwardTo}
       />
+      {isModerator && (
+        <CreateDebateDialog
+          open={!!debateLine}
+          onOpenChange={(open) => { if (!open) setDebateLine(null); }}
+          me={debateMe}
+          initialTitle={debateLine ? debateTopicFrom(debateLine.content) : undefined}
+          heading={_copy('publicChat.moveToDebateTitle', { defaultValue: 'Move to debate' })}
+          body={_copy('publicChat.moveToDebateBody', { defaultValue: 'Start a debate on this topic. The chat keeps the message and shows a link to the debate.' })}
+          submitLabel={_copy('publicChat.moveToDebateSubmit', { defaultValue: 'Start debate' })}
+          onCreated={finishMoveToDebate}
+        />
+      )}
       <CreateTopicRoomModal
         open={createRoomOpen}
         onOpenChange={setCreateRoomOpen}

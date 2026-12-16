@@ -433,7 +433,7 @@ describe('profiles', () => {
       [{ tokenId: 3312, name: '', description: 'Morning light over the old city walls' }],
     );
     expect(robotsOf(html)).toBe('');
-    expect(titleOf(html)).toBe('Ahmad Rasheed (@almondbloom) on Riftn');
+    expect(titleOf(html)).toBe('Ahmad Rasheed (@almondbloom) | Posts and Videos on Riftn');
     expect(html).toContain('<a data-creator-copy href="https://riftn.com/app/post/3312">Morning light over the old city walls</a>');
   });
 

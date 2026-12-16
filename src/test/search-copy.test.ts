@@ -1,9 +1,29 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { postSummary, profileSummary, searchCopy, searchDocument } from '../../server/search-copy.js';
+import { postSummary, profileSummary, requestPreview, searchCopy, searchDocument } from '../../server/search-copy.js';
 
 describe('public search results', () => {
+  it('keeps the topic of short public entries in the summary', () => {
+    const store = searchCopy('/stores/abc', 'en', 'Ceramics | Riftn Stores', 'Pottery');
+    expect(store.title).toContain('Ceramics');
+    const request = requestPreview('Captions', 'Add subtitles', 'planned');
+    expect(request.description).toContain('planned');
+    for (const text of [store.description, request.description, profileSummary('ava', 'Potter'), postSummary('Hello', 'Hi', '42')]) {
+      expect(Array.from(text).length).toBeGreaterThanOrEqual(110);
+      expect(Array.from(text).length).toBeLessThanOrEqual(160);
+    }
+  });
+  it('repairs a post without a main landmark and keeps the card title escaped', () => {
+    const input = '<title>Post #43 by A &amp; B on Riftn</title><meta property="og:title" content="Old"><body><img data-alt="label"></body>';
+    const output = searchDocument(input, '/app/post/43', 'en', '43');
+    expect(output).toContain('<body><h1>Post #43 by A &amp; B on Riftn</h1>');
+    expect(output).toContain('<img alt="Post #43 by A &amp; B on Riftn"');
+    expect(output).toContain('property="og:title" content="Post #43 by A &amp; B on Riftn | Creator Posts and Replies"');
+  });
+  it.each([['/pricing', 'ar'], ['/docs/guidelines', 'es'], ['/leaderboard', 'en'], ['/builder', 'en']])('expands the %s title in %s', (route, lang) => {
+    expect(Array.from(searchCopy(route, lang, 'Riftn', '').title).length).toBeGreaterThanOrEqual(40);
+  });
   it('keeps translated titles and descriptions distinct and within the search limits', () => {
     type Page = { title: string; description: string };
     const pages: Record<string, Record<string, Page>> = JSON.parse(
@@ -56,13 +76,14 @@ describe('public search results', () => {
   it('leaves translated article copy intact', () => {
     expect(searchCopy('/guides/example', 'fr', 'Les réseaux sociaux', 'Guide').title).toBe('Les réseaux sociaux');
   });
-  it('distinguishes repeated broadcasts and repairs missing post markup without replacing existing alt text', () => {
+  it('keeps broadcast IDs out of metadata and repairs missing post markup without replacing existing alt text', () => {
     const doc = '<title>Alex &amp; DJ is live</title><meta name="description" content="Live"><main><img src="cover"><img alt="DJ"><img alt=""></main>';
     const render = (id: string) => searchDocument(doc, '/app/post/' + id, 'en', id, '', true);
     const first = render('6296');
-    expect(first.match(/<title>.*?<\/title>/)?.[0]).not.toBe(render('6734').match(/<title>.*?<\/title>/)?.[0]);
+    expect(first.match(/<title>.*?<\/title>/)?.[0]).toBe(render('6734').match(/<title>.*?<\/title>/)?.[0]);
     expect(first).toContain('<h1>Alex &amp; DJ is live</h1>');
     expect(first).toContain('<img alt="Alex &amp; DJ is live" src="cover"><img alt="DJ"><img alt="">');
-    expect(first.match(/name="description" content="([^"]*)"/)?.[1].length).toBeGreaterThan(90);
+    expect(first).not.toContain('6296');
+    expect(first).toContain('content="Live"');
   });
 });
