@@ -41,7 +41,7 @@ import { uniqueShortsCreators } from '@/lib/shorts-rotation';
 import { AutoplayVideo } from '@/components/app/AutoplayVideo';
 import '@/components/app/feeds/feed-view.css';
 import { FeedViewFilterRow } from '@/components/app/feeds/FeedViewFilterRow';
-import { useFeedViewMode, useListColumns } from '@/lib/feed-view-mode';
+import { useFeedViewMode, useImmersiveDesktop, useListColumns } from '@/lib/feed-view-mode';
 // List and Grid views (lib/feed-view-mode): only loaded once a reader picks one.
 const FeedListCard = lazy(() => import('@/components/app/feeds/FeedListCard').then((m) => ({ default: m.FeedListCard })));
 const ProfileMixedGrid = lazy(() => import('@/components/app/profile/ProfileMixedGrid').then((m) => ({ default: m.ProfileMixedGrid })));
@@ -456,6 +456,7 @@ function CategoryFilterSection({
 export function VideosFeed({ showFilters = false, refreshKey = 0, searchQuery = '' }: VideosFeedProps) {
   // Posts, List or Grid (lib/feed-view-mode), picked in the View row.
   const viewMode = useFeedViewMode();
+  const immersive = useImmersiveDesktop();
   // List rows hold several videos: shelves wait for the end of a row.
   const listCols = useListColumns();
   const rowEnd = (after: number) => viewMode === 'list' && listCols > 1 ? Math.ceil(after / listCols) * listCols : after;
@@ -904,9 +905,10 @@ export function VideosFeed({ showFilters = false, refreshKey = 0, searchQuery = 
           <div
             // List view: one video a row on phones, up to four on desktop (feed-view.css).
             data-feed-view-list-grid={viewMode === 'list' ? '' : undefined}
+            style={viewMode === 'list' ? { gridTemplateColumns: `repeat(${listCols}, minmax(0, 1fr))` } : undefined}
             className={viewMode === 'list' ? undefined : cn("space-y-5", isCollapsed && "sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0")}>
             {/* Skip first 3 videos ONLY if featured row is shown (only for "Latest" sort), then insert carousels at intervals */}
-            {(videos.length >= 3 && selectedSort.value === 'latest' ? videos.slice(3) : videos).map((video, index) => {
+            {(!immersive && videos.length >= 3 && selectedSort.value === 'latest' ? videos.slice(3) : videos).map((video, index) => {
               const elements: React.ReactNode[] = [];
               
               // Add video card wrapped in bento container

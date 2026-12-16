@@ -1,0 +1,84 @@
+import { useRef, type MouseEventHandler } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { ArrowLeft, Plus } from 'lucide-react';
+import Bell from '@/components/ui/cut-icons/alerts';
+import Menu from '@/components/ui/cut-icons/menu';
+import Search from '@/components/ui/cut-icons/search';
+import wordmark from '@/assets/riftn-wordmark-desktop-white.png';
+import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
+import { useSearchHistory } from '@/hooks/use-search-history';
+import { useAnyOverlayOpen } from '@/lib/overlay-open';
+import { closeCommentsSplit } from '@/lib/comments-split';
+import { exploreSearchHref } from './nav-search';
+
+interface Props {
+  post: boolean;
+  onHome: MouseEventHandler<HTMLButtonElement>;
+  onCreate: () => void;
+  onWarm: () => void;
+  actionLabel: string;
+  connecting: boolean;
+  signedIn: boolean;
+  account?: { name: string; avatar: string | null; unread: number };
+}
+
+export function ImmersiveHeader({ post, onHome, onCreate, onWarm, actionLabel, connecting, signedIn, account }: Props) {
+  const { t } = useTranslation();
+  const { toggleCollapse, isCollapsed } = useSidebarCollapse();
+  const { addToHistory } = useSearchHistory();
+  const navigate = useNavigate();
+  const input = useRef<HTMLInputElement>(null);
+  const overlay = useAnyOverlayOpen();
+
+  function goBack() {
+    if (closeCommentsSplit()) return;
+    if (window.history.state?.idx > 0) navigate(-1);
+    else navigate('/app', { replace: true });
+  }
+
+  return (
+    <header data-immersive-header style={{ zIndex: overlay ? 40 : 115 }}>
+      <div className="flex min-w-0 items-center gap-2">
+        <button type="button" className="im-icon" onClick={toggleCollapse} aria-expanded={!isCollapsed}
+          aria-label={t('copy.041aefc44394', { defaultValue: 'Toggle sidebar' })}>
+          <Menu className="size-6" />
+        </button>
+        <button type="button" onClick={onHome} aria-label={t('nav.home')}>
+          <img src={wordmark} alt="Riftn" width={108} height={36} />
+        </button>
+        {post && <button type="button" className="im-icon" onClick={goBack} data-post-nav-back
+          aria-label={t('copy.34c445f7d739', { defaultValue: 'Back to feed' })}>
+          <ArrowLeft className="size-5" />
+        </button>}
+      </div>
+      <form role="search" onSubmit={event => {
+        event.preventDefault();
+        const query = input.current?.value.trim();
+        if (!query) return input.current?.focus();
+        addToHistory(query);
+        navigate(exploreSearchHref(query));
+      }}>
+        <input ref={input} type="search" name="q" autoComplete="off"
+          aria-label={t('common.search')} placeholder={t('common.search')} />
+        <button type="submit" aria-label={t('common.search')}><Search className="size-[22px]" /></button>
+      </form>
+      <div className="flex min-w-0 items-center justify-end gap-3">
+        <button type="button" className="im-action" onClick={onCreate} onMouseEnter={onWarm}
+          onFocus={onWarm} onPointerDown={onWarm} disabled={connecting}>
+          {signedIn && <Plus className="size-5 shrink-0" />}
+          <span className="truncate">{actionLabel}</span>
+        </button>
+        {account && <>
+          <Link className="im-icon" to="/app/notifications" aria-label={t('nav.notifications')}>
+            <Bell className="size-[22px]" />
+            {account.unread > 0 && <span className="im-unread">{account.unread > 99 ? '99+' : account.unread}</span>}
+          </Link>
+          <Link to="/app/profile" aria-label={t('nav.profile')} className="im-account">
+            {account.avatar ? <img src={account.avatar} alt="" /> : account.name.slice(0, 1).toUpperCase()}
+          </Link>
+        </>}
+      </div>
+    </header>
+  );
+}
