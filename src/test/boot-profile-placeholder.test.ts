@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { isPostPagePath } from '@/lib/post-page-path';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ROUTE_SEGMENTS, WORKER_ASSET_ROUTES } from '@/lib/reserved-usernames.js';
@@ -54,4 +55,21 @@ describe('profile-shaped first frame', () => {
     expect(html).toMatch(/\.bprof \{ display: none;/);
     expect(html).toContain('<div class="bprof" aria-hidden="true">');
   });
+});
+
+describe('post loading before and after the router starts', () => {
+  it.each([
+    '/app/post/a-readable-title', '/post/123', '/app/video/7/', '/video/7',
+    '/newpost/42', '/app/newpost/42', '/posts/123', '/posts/123/b', '/posts/123/b/abc',
+  ])('uses the creator row on %s', path => {
+    expect(bootAttributes(path)).toEqual(['data-boot-post']);
+    expect(isPostPagePath(path)).toBe(true);
+  });
+
+  it.each(['/', '/app', '/app/post/7/info', '/post/7/reactions', '/videos', '/guides/music', '/alice'])(
+    'keeps the normal loading state on %s', path => {
+      expect(bootAttributes(path)).not.toContain('data-boot-post');
+      expect(isPostPagePath(path)).toBe(false);
+    },
+  );
 });
