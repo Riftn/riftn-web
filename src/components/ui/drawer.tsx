@@ -341,15 +341,32 @@ function DrawerAutoClose() {
   React.useLayoutEffect(() => {
     const sheet = probe.current?.closest("[data-vaul-drawer]");
     if (!sheet) return;
-    const check = () => {
-      const own = Array.from(sheet.querySelectorAll(OWN_CLOSE)).some(
-        (el) => !el.closest("[data-drawer-auto-close]") && el.closest("[data-vaul-drawer]") === sheet,
-      );
-      setNeeded(!own);
-    };
-    check();
+    const belongs = (el: Element) =>
+      !el.closest("[data-drawer-auto-close]") && el.closest("[data-vaul-drawer]") === sheet;
+    const findClose = (root: Element) => Array.from(root.querySelectorAll(OWN_CLOSE)).find(belongs);
+    let close = findClose(sheet);
+    setNeeded(!close);
     if (typeof MutationObserver === "undefined") return;
-    const observer = new MutationObserver(check);
+    const observer = new MutationObserver((records) => {
+      // Tile updates should only search the inserted subtrees. Rescan the
+      // sheet when the tracked close button leaves, in case another remains.
+      if (close) {
+        if (belongs(close)) return;
+        close = findClose(sheet);
+        if (!close) setNeeded(true);
+        return;
+      }
+      for (const record of records) {
+        for (const node of Array.from(record.addedNodes)) {
+          if (!(node instanceof Element) || !sheet.contains(node)) continue;
+          close = node.matches(OWN_CLOSE) && belongs(node) ? node : findClose(node);
+          if (close) {
+            setNeeded(false);
+            return;
+          }
+        }
+      }
+    });
     observer.observe(sheet, { childList: true, subtree: true });
     return () => observer.disconnect();
   }, []);

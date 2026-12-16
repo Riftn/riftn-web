@@ -338,6 +338,7 @@ function postLinkCodePlugin() {
   // files the page starts from. index.html asks for these INSTEAD of the feed
   // layout on a matching address.
   const ROUTES: Array<[string, string[]]> = [
+    ['^/arcade/gods-eye/?$', ['pages/ArcadeGamePage.tsx']],
     ['^/(?:docs|guides)(?:/|$)', ['pages/DocsSurface.tsx']],
     ['^/(?:guides|docs/blog)/[^/]+', ['pages/docs/BlogPost.tsx']],
   ];
@@ -657,6 +658,8 @@ function inlineCriticalCssPlugin() {
             `<style data-critical>${critical}</style>`,
             '<script>(function(){var d=document,s=d.documentElement.dataset,h=' + JSON.stringify(href) + ',p;',
             'if(s.theme==="system"&&s.systemTone==="dark"&&s.shortsEnabled==="true"&&s.sidebarCollapsed==="false"&&s.dimLights==="false"&&!("feedSep" in s)&&!("chatOwnBubble" in s)&&!("obsOverlay" in s)){',
+            // Overlap the stylesheet transfer with first paint without applying it early.
+            'if(!d.hidden&&!(navigator.connection&&navigator.connection.saveData)){var hint=d.createElement("link");hint.rel="preload";hint.as="style";hint.crossOrigin="";hint.fetchPriority="low";hint.href=h;hint.setAttribute("data-shell-style","");d.head.appendChild(hint);}',
             'window.__mainCss=function(){if(p)return p;var l=d.createElement("link"),c=d.querySelector("style[data-critical]");l.rel="stylesheet";l.crossOrigin="";l.href=h;l.setAttribute("data-main-css","");',
             'p=new Promise(function(r){l.onload=l.onerror=r;});if(c)c.insertAdjacentElement("afterend",l);else d.head.appendChild(l);return p;};}',
             `else{d.write('<link rel="stylesheet" crossorigin href="'+h+'">');}})();</script>`,
