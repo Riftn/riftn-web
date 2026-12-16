@@ -35,6 +35,7 @@ import type { DeHubNFT } from '@/lib/api/dehub/types';
 import { toast } from 'sonner';
 import { PhotoTagger } from '@/components/app/photo-tags/PhotoTagger';
 import type { Draft } from './components/DraftsSheet';
+import { openQuoteComposer } from './lib/quote-composer';
 import { onOpenDraftRequest, takePendingDraft } from './lib/open-draft';
 
 const PostPreviewSheet = lazy(() => import('./components/PostPreviewSheet').then((m) => ({ default: m.PostPreviewSheet })));
@@ -75,11 +76,12 @@ interface PostModalProps {
    * quote cannot be: a livestream, stage, article, scheduled or paywalled post.
    */
   quotedPost?: DeHubNFT | null;
+  initialQuoteDraft?: Draft;
   /** Called with the new post's token id as soon as it exists. */
   onPosted?: (tokenId: string) => void;
 }
 
-function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onFilesProcessed, initialText, initialCategory, initialSound, initialPoll, initialLiveMode, initialMint, draftScope, quotedPost, onPosted }: PostModalProps & { draftScope: string }) {
+function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onFilesProcessed, initialText, initialCategory, initialSound, initialPoll, initialLiveMode, initialMint, draftScope, quotedPost, initialQuoteDraft, onPosted }: PostModalProps & { draftScope: string }) {
   const { t: _copy } = _useCopy();
   const isQuoting = !!quotedPost;
   const { style: keyboardStyle, keyboardOpen } = useKeyboardSafeSheet(isOpen);
@@ -92,7 +94,10 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   const [articleBody, setArticleBody] = useDraftState(draftScope + ':articleBody', '');
   const [articleImage, setArticleImage] = useState<File | null>(null);
   const articleCoverEdited = useRef(false);
-  const finishPost = () => { setArticleBody.complete(articleBody, ''); setArticleBody.clear(); setArticleMode(false); setArticleMode.clear(); setArticleImage(null); onClose(); };
+  const finishPost = () => {
+    if (initialQuoteDraft) actions.deleteDraft(initialQuoteDraft.id);
+    setArticleBody.complete(articleBody, ''); setArticleBody.clear(); setArticleMode(false); setArticleMode.clear(); setArticleImage(null); onClose();
+  };
   const { user: authUser, walletAddress } = useAuth();
   const { state, actions, computed, refs } = usePostForm(finishPost, setLiveStream, draftScope, quotedPost, onPosted, isOpen, articleMode);
   const suggestVideo = state.media.find((m) => m.type === 'video');
@@ -155,6 +160,13 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   // draft rather than stacking a copy beside it.
   const openedDraftRef = useRef<{ id: string; text: string; body: string } | null>(null);
   const loadDraftIntoComposer = (draft: Draft) => {
+    // Restored quotes use their own source and draft scope. Never load the
+    // author's words into a plain post when the source cannot be resolved.
+    if (draft.payload?.quotedTokenId != null && !isQuoting) {
+      onClose();
+      openQuoteComposer(Number(draft.payload.quotedTokenId), draft);
+      return;
+    }
     setAllowLyricSongs(false);
     const opened = { id: draft.id, text: draft.text, body: draft.articleBody || '' };
     openedDraftRef.current = opened;
@@ -182,13 +194,17 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   loadDraftRef.current = loadDraftIntoComposer;
   useEffect(() => {
     if (!isOpen) return;
+    if (isQuoting) {
+      if (initialQuoteDraft && !state.text) loadDraftRef.current(initialQuoteDraft);
+      return;
+    }
     const take = () => {
       const draft = takePendingDraft();
       if (draft) loadDraftRef.current(draft);
     };
     take();
     return onOpenDraftRequest(take);
-  }, [isOpen]);
+  }, [isOpen, isQuoting, initialQuoteDraft]);
   const draftImageData = async (file: File | null): Promise<string | undefined> => {
     if (!file) return undefined;
     const bitmap = await createImageBitmap(file);
@@ -415,7 +431,11 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
       <>
       <PostContentArea
         modeTabs={postModes}
-        quoteMode={isQuoting}
+        quotedContent={quotedPost && (
+          <div className="mt-3 pointer-events-none">
+            <QuotedPostEmbed quotedPost={quotedPost} compact />
+          </div>
+        )}
         text={state.text}
         maxChars={postTextLimit(computed.postQuota)}
         dictation={isOpen && authUser && !state.isPosting && !state.isRecording && !state.isCameraModalOpen && !state.liveMode && (
@@ -475,13 +495,14 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
           // content — and because the composer is mounted behind a one-way
           // latch, that content was still sitting there on the next open,
           // one Post away from being published or saved twice.
-          actions.saveDraft();
+          actions.saveDraft(undefined, initialQuoteDraft?.id);
+          if (isQuoting) toast.success(_copy('drafts.saved', { defaultValue: 'Draft saved' }));
           actions.resetForm();
           handleClose();
         }}
         onLoadDraft={loadDraftIntoComposer}
         onDeleteDraft={actions.deleteDraft}
-        canSaveDraft={computed.hasContent}
+        canSaveDraft={computed.hasContent && (!isQuoting || (!state.isPosting && !state.media.length && !lyricSongFile))}
         isRecording={state.isRecording}
         recordingTime={state.recordingTime}
         onStopRecording={actions.stopRecording}
@@ -516,13 +537,6 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
           </div>
         ) : undefined}
       />
-      {quotedPost && (
-        // Shown as it will appear under the quote. Not a link from here —
-        // tapping it mid-compose would navigate away from the draft.
-        <div className="px-4 pb-3 pointer-events-none">
-          <QuotedPostEmbed quotedPost={quotedPost} />
-        </div>
-      )}
       {/* Under the editor, not above it: if it arrives late it takes room
           from the editor's box instead of pushing the editor down. */}
       {isOpen && state.liveMode === 'video' && <Suspense fallback={null}><ScheduledLivestreams onStart={setLiveStream} /></Suspense>}
@@ -698,6 +712,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         text={state.text}
         title={state.titleText}
         media={state.media}
+        quotedPost={quotedPost}
       />
       </Suspense>
       )}
@@ -761,6 +776,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
           hideHandle
           hideClose={!articleMode && !isBanned}
           data-post-modal
+          data-no-navigate
           onPointerDown={flick.onPointerDown}
           onPointerMove={flick.onPointerMove}
           style={keyboardStyle ?? undefined}
@@ -816,7 +832,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
 }
 
 export function PostModal(props: PostModalProps) {
-  const draftScope = props.quotedPost
+  const draftScope = props.initialQuoteDraft ? `post:draft:${props.initialQuoteDraft.id}` : props.quotedPost
     ? `post:${props.lyricSongFile ? "song" : "quote"}:${props.quotedPost.tokenId}`
     : props.playlistDraftKey ? `post:playlist:${props.playlistDraftKey}`
     : props.initialText ? `post:share:${props.initialText}` : 'post:new';

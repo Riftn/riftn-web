@@ -1,12 +1,4 @@
-/**
- * The quote composer, fetched the first time somebody opens it.
- * =============================================================
- *
- * Every post, image and video card mounts a `QuotePostModal` with `open` false,
- * so the composer and its embed rendering sat on the boot path for every
- * visitor. Same approach as `ShopSheetLazy`: mount nothing until `open` first
- * goes true, then keep it mounted so the close animation and the draft survive.
- */
+/** Keep the composer mounted after first use for the drawer exit and unfinished work. */
 import { Suspense, lazy, useEffect, useState } from 'react';
 import type { ComponentProps } from 'react';
 import type { QuotePostModal as QuotePostModalComponent } from './QuotePostModal';

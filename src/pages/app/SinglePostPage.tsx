@@ -321,6 +321,8 @@ function toVideoItem(nft: DeHubNFT): VideoItem {
     spoilerText: nft.spoilerText,
     quotePolicy: nft.quotePolicy,
     visibility: nft.visibility,
+    isQuotePost: nft.isQuotePost,
+    quotedPost: nft.quoteRevoked ? null : nft.quotedPost,
     quoteRevoked: nft.quoteRevoked,
     replyPolicy: nft.replyPolicy,
     shopLinks: (nft as any).shopLinks,
@@ -1206,7 +1208,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
         }
 
         // Enrich quote post if quotedPost data is missing
-        if (merged.isQuotePost && merged.quotedTokenId && !merged.quotedPost) {
+        if (merged.isQuotePost && !merged.quoteRevoked && merged.quotedTokenId && !merged.quotedPost) {
           try {
             const quoted = await getNFTInfo(String(merged.quotedTokenId));
             return { ...merged, quotedPost: quoted };

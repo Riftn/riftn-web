@@ -47,7 +47,7 @@ import { paintCashtags, clearCashtags } from '@/lib/cashtag-highlight';
 
 interface PostContentAreaProps {
   modeTabs?: React.ReactNode;
-  quoteMode?: boolean;
+  quotedContent?: React.ReactNode;
   text: string;
   /** Longest text this author may post — scales with their badge tier. */
   maxChars?: number;
@@ -199,7 +199,7 @@ function createLinkChip(url: string, mode: 'icon' | 'text' | 'label' | 'acronym'
 
 export function PostContentArea({
   modeTabs,
-  quoteMode = false,
+  quotedContent,
   maxChars = BASE_POST_TEXT_CHARS,
   text,
   setText,
@@ -524,15 +524,6 @@ export function PostContentArea({
     }
   }, [onFileDrop]);
 
-  // Put desktop users directly in the quote field without opening a phone keyboard.
-  useEffect(() => {
-    if (!quoteMode || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    const editor = editorRef.current;
-    if (!editor) return;
-    editor.focus({ preventScroll: true });
-    setEditorCaret(editor, serializeEditor(editor).length);
-  }, [quoteMode, editorRef]);
-
   // Write text that came from outside into the editor (draft restore, form
   // reset after posting, share text, removing a community link).
   useEffect(() => {
@@ -550,16 +541,44 @@ export function PostContentArea({
     if (linkDebounceRef.current) clearTimeout(linkDebounceRef.current);
   }, []);
 
+  // The share sheet can restore focus to its opener as the drawer mounts.
+  // Focus after draft restoration, then repair that hand-off once if needed.
+  const isQuote = !!quotedContent;
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (!isQuote || !editor) return;
+    const focus = () => {
+      editor.focus({ preventScroll: true });
+      setEditorCaret(editor, serializeEditor(editor).length);
+    };
+    focus();
+    const frame = requestAnimationFrame(() => {
+      const sheet = editor.closest('[data-post-modal]');
+      if (sheet && !sheet.contains(document.activeElement) && sheet.getAttribute('data-state') !== 'closed') focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [isQuote, editorRef]);
+
+  const placeholder = quotedContent
+    ? _copy('postStage.quoteHint', { defaultValue: 'Add your own words' })
+    : (showTitle || hasVideo || hasAudio)
+      ? _copy('postComposer.descriptionOptional', { defaultValue: 'Description (optional)' })
+      : _copy('postComposer.whatsHappening', { defaultValue: "What's happening?" });
   const headerAction = "flex h-10 w-10 items-center justify-center text-white/70 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2";
   const scheduleLabel = scheduledDate ? _copy("copy.559b3708d9b1", { defaultValue: "Edit schedule" }) : liveMode === 'townhall' ? _copy("copy.e6c671395de3", { defaultValue: "Schedule stage" }) : liveMode === 'video' ? _copy("copy.e8b72dfec3eb", { defaultValue: "Schedule livestream" }) : _copy("copy.f88c723a216b", { defaultValue: "Schedule post" });
 
   return (
     <>
-      <div className="flex shrink-0 items-center justify-between pl-4 pr-1.5 pt-4">
+      <div className="flex shrink-0 items-center justify-between px-4 pt-4">
         <Avatar className="h-10 w-10 shrink-0">
           <AvatarImage src={userAvatarUrl || undefined} />
           <AvatarFallback>{displayName.charAt(0).toUpperCase()}</AvatarFallback>
         </Avatar>
+        {isQuote && (
+          <span className="mx-3 min-w-0 flex-1 truncate font-semibold text-white">
+            {_copy('copy.6570c039b004', { defaultValue: 'Quote post' })}
+          </span>
+        )}
         <div className="flex items-center">
           {!hideScheduleAndDrafts && !isLive && (
             <Tooltip>
@@ -571,6 +590,11 @@ export function PostContentArea({
               </TooltipTrigger>
               <TooltipContent>{scheduleLabel}</TooltipContent>
             </Tooltip>
+          )}
+          {isQuote && canSaveDraft && (
+            <button type="button" aria-label={_copy('drafts.saveCurrent')} onClick={onSaveDraft} className={headerAction}>
+              <Save className="h-[18px] w-[18px]" />
+            </button>
           )}
           {!hideScheduleAndDrafts && (
             <Tooltip>
@@ -592,7 +616,7 @@ export function PostContentArea({
         // A live setup sheet keeps one height (PostModal); this box takes the
         // room that is left, so switching Title or Category on adds a field
         // inside it instead of growing the sheet.
-        className={cn("px-4 pt-1 pb-4 min-h-0 overflow-y-auto overscroll-contain [touch-action:pan-y] relative", isLive ? "flex-1" : "max-h-[60vh]")}
+        className={cn("px-4 pt-1 pb-4 min-h-0 overflow-y-auto overscroll-contain [touch-action:pan-y] relative", isLive ? "flex-1" : "max-h-[60dvh]", isQuote && "min-h-[min(7rem,25dvh)]")}
         data-vaul-no-drag
         onDragEnter={handleDragEnter}
         onDragLeave={handleDragLeave}
@@ -715,6 +739,9 @@ export function PostContentArea({
             <div
               ref={editorRef}
               contentEditable
+              role="textbox"
+              aria-label={placeholder}
+              aria-multiline="true"
               onInput={handleInput}
               onPaste={handlePaste}
               onBlur={event => {
@@ -790,11 +817,8 @@ export function PostContentArea({
                   }
                 }
               }}
-              data-placeholder={(showTitle || hasVideo || hasAudio) ? _copy('postComposer.descriptionOptional', { defaultValue: 'Description (optional)' }) : _copy('postComposer.whatsHappening', { defaultValue: "What's happening?" })}
-              className={cn(
-                "w-full bg-transparent text-white text-base sm:text-lg resize-none outline-none min-h-[72px] sm:min-h-[72px] empty:before:content-[attr(data-placeholder)] empty:before:text-white/50 sm:empty:before:text-white/70 empty:before:pointer-events-none empty:before:cursor-text focus:empty:before:content-['\\200b'] block",
-                quoteMode && "sm:rounded-xl sm:bg-foreground/5 sm:px-3 sm:py-2 sm:ring-1 sm:ring-foreground/25 sm:focus:ring-foreground/60",
-              )}
+              data-placeholder={placeholder}
+              className="relative block w-full min-h-[72px] cursor-text resize-none bg-transparent text-base text-white outline-none sm:text-lg empty:before:pointer-events-none empty:before:absolute empty:before:text-white/50 sm:empty:before:text-white/70 empty:before:content-[attr(data-placeholder)]"
               style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', caretColor: 'currentColor' }}
             />
             </PostTextContextMenu>
@@ -871,6 +895,8 @@ export function PostContentArea({
 
 
         </div>
+
+        {quotedContent}
 
         {/* Poll editor */}
         {poll && (

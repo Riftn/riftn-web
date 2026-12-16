@@ -92,7 +92,7 @@ const BoostModal = lazy(() =>
   import('../modals/BoostModal').then((m) => ({ default: m.BoostModal }))
 );
 import { applyOptimisticEdit } from '@/lib/optimistic-edit';
-import { QuotePostModalLazy } from '../modals/QuotePostModalLazy';
+import { openQuoteComposer } from '@/features/post/lib/quote-composer';
 import { QuotedPostEmbed, RemovedQuoteNotice } from './QuotedPostEmbed';
 import { TipModalLazy as TipModal } from '../modals/TipModalLazy';
 import { SwipeableCarousel } from '../SwipeableCarousel';
@@ -893,7 +893,6 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
   const stage = usePostStage();
   const imagesFeedScrollView = useImagesFeedScrollView();
   const [showTipModal, setShowTipModal] = useState(false);
-  const [showQuoteModal, setShowQuoteModal] = useState(false);
   const [showPollCreator, setShowPollCreator] = useState(false);
   /** People tagged on the photos, as saved from this card (until the feed refetches). */
   const [tagsOverride, setTagsOverride] = useState<PhotoTag[] | null>(null);
@@ -1154,24 +1153,27 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
   }, [post.id, walletAddress, openLoginModal, queryClient, _copy]);
 
   // Quote handler
-  const handleQuote = useCallback(() => {
-    if (!walletAddress) { openLoginModal(); return; }
-    setShowQuoteModal(true);
-  }, [walletAddress, openLoginModal]);
-
-  // Build minimal NFT for quote modal
-  const postAsNFT = {
-    tokenId: parseInt(post.id, 10) || 0,
+  const handleQuote = useCallback(() => openQuoteComposer({
+    tokenId: Number(post.id),
     name: post.title || post.caption || '',
     description: post.description || post.caption || '',
     imageUrl: post.image || '',
-    postType: 'feed-images' as const,
+    imageUrls: post.imageUrls,
+    postType: 'image',
     minter: post.creatorId || '',
     minterUsername: post.creatorUsername || '',
     minterDisplayName: post.username,
     minterAvatarUrl: post.avatar,
     createdAt: post.createdAt || '',
-  };
+    visibility: post.visibility,
+    quotePolicy: post.quotePolicy,
+    isOwner: !!isOwnPost,
+    isUnlocked: post.isUnlocked,
+    is_locked: post.isLocked,
+    locked_price: post.lockedPrice,
+    is_ppv: post.isPPV,
+    ...(post.subscriberPlans?.length ? { plansDetails: post.subscriberPlans } : {}),
+  }), [post, isOwnPost]);
 
   // Navigate to single post page when clicking non-interactive areas
   // Pre-cache post data for instant display on the single post page
@@ -1745,7 +1747,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
         )}
 
         {/* Quoted post embed (Twitter-style) */}
-        {post.isQuotePost && post.quotedPost && (
+        {post.isQuotePost && !post.quoteRevoked && post.quotedPost && (
           <QuotedPostEmbed quotedPost={post.quotedPost} quoteTokenId={post.id} className="mt-2" />
         )}
         {post.isQuotePost && post.quoteRevoked && <RemovedQuoteNotice className="mt-2" />}
@@ -1889,6 +1891,12 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
             setShowComments(true);
           },
           onRepost: handleRepost,
+          visibility: post.visibility,
+          quotePolicy: post.quotePolicy,
+          onQuote: () => {
+            setFullscreenOpen(false);
+            handleQuote();
+          },
           onTip: () => {
             setFullscreenOpen(false);
             setShowTipModal(true);
@@ -2118,12 +2126,6 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
         </Drawer>
       )}
 
-      {/* Quote Post Modal */}
-      <QuotePostModalLazy
-        open={showQuoteModal}
-        onOpenChange={setShowQuoteModal}
-        quotedPost={postAsNFT as any}
-      />
 
       {showTagger && postTokenId && (
         <Suspense fallback={null}>

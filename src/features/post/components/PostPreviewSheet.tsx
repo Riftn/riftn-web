@@ -22,12 +22,13 @@ interface Props {
   text: string;
   title: string;
   media: MediaFile[];
+  quotedPost?: import('@/lib/api/dehub/types').DeHubNFT | null;
 }
 
 // Numeric like a real token id, so per-post lookups stay valid queries; no post has it.
 const PREVIEW_ID = '-1';
 
-export function PostPreviewSheet({ open, onOpenChange, text, title, media }: Props) {
+export function PostPreviewSheet({ open, onOpenChange, text, title, media, quotedPost }: Props) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [width, setWidth] = useState<'phone' | 'desktop'>(() =>
@@ -41,12 +42,13 @@ export function PostPreviewSheet({ open, onOpenChange, text, title, media }: Pro
     const now = new Date().toISOString();
     const justNow = t('copy.66f53417d3b7', { defaultValue: 'Just now' });
     const body = text.trim();
+    const quote = quotedPost ? { isQuotePost: true, quotedPost } : {};
     const heading = title.trim() || stripPostTextStyles(body).split('\n')[0] || '';
     const video = media.find((m) => m.type === 'video');
     const images = media.filter((m) => m.type === 'image');
     if (video) {
       const v: VideoItem = {
-        id: PREVIEW_ID, type: 'video',
+        ...quote, id: PREVIEW_ID, type: 'video',
         thumbnail: video.thumbnail || video.preview, videoUrl: video.preview,
         duration: video.duration ? `${Math.floor(video.duration / 60)}:${String(Math.floor(video.duration % 60)).padStart(2, '0')}` : '0:00',
         title: heading, description: body, channel: username, channelAvatar: avatar, verified: false,
@@ -59,7 +61,7 @@ export function PostPreviewSheet({ open, onOpenChange, text, title, media }: Pro
     }
     if (images.length) {
       const p: ImagePost = {
-        id: PREVIEW_ID, type: 'image', username, verified: false, avatar,
+        ...quote, id: PREVIEW_ID, type: 'image', username, verified: false, avatar,
         image: images[0].preview, imageUrls: images.map((m) => m.preview),
         title: heading, description: body, caption: body,
         likes: 0, dislikes: 0, comments: 0, views: '0', timeAgo: justNow,
@@ -69,7 +71,7 @@ export function PostPreviewSheet({ open, onOpenChange, text, title, media }: Pro
       return <ImageCard post={p} />;
     }
     const p: TextPost = {
-      id: PREVIEW_ID, type: 'post',
+      ...quote, id: PREVIEW_ID, type: 'post',
       author: {
         id: user?.address || '', name: user?.displayName || username, handle: `@${username}`,
         verified: false, avatarSeed: avatar || undefined, badgeBalance: user?.badgeBalance,
@@ -78,7 +80,7 @@ export function PostPreviewSheet({ open, onOpenChange, text, title, media }: Pro
       stats: { comments: 0, reposts: 0, likes: 0, dislikes: 0 }, isOptimistic: true,
     };
     return <PostCard post={p} />;
-  }, [open, user, text, title, media, t]);
+  }, [open, user, text, title, media, quotedPost, t]);
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>

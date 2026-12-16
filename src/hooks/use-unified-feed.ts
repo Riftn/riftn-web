@@ -133,6 +133,8 @@ export interface UnifiedFeedItem {
   downloads?: number;
   /** A quote whose quoted author took their post back out of it. */
   quoteRevoked?: boolean;
+  isQuotePost?: boolean;
+  quotedPost?: import('@/lib/api/dehub/types').DeHubNFT | null;
   /** Who may reply; absent means anyone. */
   replyPolicy?: 'public' | 'followers' | 'following' | 'mentioned';
   /** Who may see it; absent means everyone. */
@@ -404,6 +406,8 @@ function mapVideoItem(item: UnifiedFeedItem, index: number): VideoItem {
     downloads: item.downloads,
     visibility: item.visibility,
     quoteRevoked: item.quoteRevoked,
+    isQuotePost: !!item.isQuotePost,
+    quotedPost: item.quoteRevoked ? null : item.quotedPost ?? null,
     replyPolicy: item.replyPolicy,
     forKids: item.forKids,
     duetOf: duetOfPost(item as any),
@@ -514,10 +518,10 @@ function mapImagePost(item: UnifiedFeedItem, index: number): ImagePost {
     downloads: item.downloads,
     visibility: item.visibility,
     quoteRevoked: item.quoteRevoked,
+    isQuotePost: !!item.isQuotePost,
+    quotedPost: item.quoteRevoked ? null : item.quotedPost ?? null,
     replyPolicy: item.replyPolicy,
     forKids: item.forKids,
-    isQuotePost: !!(item as any).isQuotePost,
-    quotedPost: (item as any).quotedPost || null,
     totalTips: item.totalTips ?? 0,
   };
 }
@@ -579,8 +583,6 @@ function mapTextPost(item: UnifiedFeedItem, index: number): TextPost {
     myReaction: resolveMyReaction(item),
     reactionCounts: resolveReactionCounts(item),
     isReposted: item.isReposted ?? false,
-    isQuotePost: !!(item as any).isQuotePost,
-    quotedPost: (item as any).quotedPost || null,
     categories: Array.isArray(item.category) ? item.category : item.category ? [item.category] : [],
     contentRating: item.contentRating,
     mediaDescriptions: item.mediaDescriptions,
@@ -598,6 +600,8 @@ function mapTextPost(item: UnifiedFeedItem, index: number): TextPost {
     downloads: item.downloads,
     visibility: item.visibility,
     quoteRevoked: item.quoteRevoked,
+    isQuotePost: !!item.isQuotePost,
+    quotedPost: item.quoteRevoked ? null : item.quotedPost ?? null,
     replyPolicy: item.replyPolicy,
     forKids: item.forKids,
     communityAlertPending: (item as any).communityAlertStatus === 'pending',
@@ -824,7 +828,7 @@ async function loadUnifiedFeedPage(args: {
   for (let i = 0; i < filteredItems.length; i++) {
     const item = filteredItems[i];
     const raw = item as any;
-    if (raw.isQuotePost && raw.quotedTokenId && !raw.quotedPost) {
+    if (raw.isQuotePost && !raw.quoteRevoked && raw.quotedTokenId && !raw.quotedPost) {
       needsEnrich.push({ idx: i, item: raw });
     }
   }

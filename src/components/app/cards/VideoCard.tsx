@@ -145,7 +145,8 @@ const BoostModal = lazy(() =>
   import('../modals/BoostModal').then((m) => ({ default: m.BoostModal }))
 );
 import { applyOptimisticEdit } from '@/lib/optimistic-edit';
-import { QuotePostModalLazy } from '../modals/QuotePostModalLazy';
+import { QuotedPostEmbed, RemovedQuoteNotice } from './QuotedPostEmbed';
+import { openQuoteComposer } from '@/features/post/lib/quote-composer';
 import { TipModalLazy as TipModal } from '../modals/TipModalLazy';
 import { CommentsWrapper } from './CommentsWrapper';
 import { LiveEndedMedia } from './LiveEndedMedia';
@@ -873,7 +874,6 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
   const [segmentDrawerMounted, setSegmentDrawerMounted] = useState(false);
   const [showSegmentDrawer, setShowSegmentDrawer] = useState(false);
   const [showTipModal, setShowTipModal] = useState(false);
-  const [showQuoteModal, setShowQuoteModal] = useState(false);
   const { data: tipCount = 0 } = usePostTipCount(video.id, video.totalTips);
   // In this account's watch history — one shared query behind every card.
   const isWatchedVideo = useIsWatchedVideo(video.id);
@@ -1098,25 +1098,27 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
     }
   }, [video.id, walletAddress, openLoginModal, queryClient, _copy]);
 
-  const handleQuote = useCallback(() => {
-    if (!walletAddress) { openLoginModal(); return; }
-    setShowQuoteModal(true);
-  }, [walletAddress, openLoginModal]);
-
-
-  const videoAsNFT = {
-    tokenId: parseInt(video.id, 10) || 0,
+  const handleQuote = useCallback(() => openQuoteComposer({
+    tokenId: Number(video.id),
     name: video.title || '',
     description: video.description || '',
     imageUrl: thumbnail || '',
     videoUrl: video.videoUrl || '',
-    postType: (video.isAudio ? 'feed-audio' : 'video') as any,
+    postType: video.isAudio ? 'audio' : 'video',
     minter: video.creatorId || '',
     minterUsername: video.creatorUsername || '',
     minterDisplayName: video.channel,
     minterAvatarUrl: video.channelAvatar,
     createdAt: video.createdAt || '',
-  };
+    visibility: video.visibility,
+    quotePolicy: video.quotePolicy,
+    isOwner: !!isOwnPost,
+    isUnlocked: video.isUnlocked,
+    is_locked: video.isLocked,
+    locked_price: video.lockedPrice,
+    is_ppv: video.isPPV,
+    ...(video.subscriberPlans?.length ? { plansDetails: video.subscriberPlans } : {}),
+  }), [video, isOwnPost, thumbnail]);
 
   // Feed song cards move a playing track to the corner player when scrolled
   // away (see AudioVisualizer cornerOnScrollAway) instead of stopping it.
@@ -3708,6 +3710,10 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
           </div>
         )}
         {!video.isAudio && !video.isAd && <StitchAttribution tokenId={video.id} postPage={postPage} className="mt-2" />}
+        {video.isQuotePost && !video.quoteRevoked && video.quotedPost && (
+          <QuotedPostEmbed quotedPost={video.quotedPost} quoteTokenId={video.id} className="mt-2" />
+        )}
+        {video.isQuotePost && video.quoteRevoked && <RemovedQuoteNotice className="mt-2" />}
         <div data-video-metadata className="mb-3">
           <PostMetadata 
             className="!mt-3"
@@ -4268,12 +4274,6 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
         </Drawer>
       )}
 
-      {/* Quote Post Modal */}
-      <QuotePostModalLazy
-        open={showQuoteModal}
-        onOpenChange={setShowQuoteModal}
-        quotedPost={videoAsNFT as any}
-      />
     </div>
   );
 });

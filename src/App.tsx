@@ -38,6 +38,7 @@ import { getFeedViewer, HOME_FEED_PAGE_SIZE, prefetchUnifiedFeed } from "@/hooks
 import { restoreQueryCache, startQueryPersist } from "@/lib/query-persist";
 import { setBackgroundPaused, scheduleBackgroundResume } from "@/lib/background-gate";
 import { QuickActionsHost } from "./components/app/QuickActionsHost";
+import { QuoteComposerHost } from "./components/app/modals/QuoteComposerHost";
 import { PostMenuGate } from "./components/app/post-menu/PostMenuGate";
 import { LoginModal } from "@/components/app/LoginModal";
 import { AfterSignIn } from "@/components/app/AfterSignIn";
@@ -671,6 +672,7 @@ function AppContent() {
       <DefaultChainSync />
       <QuickActionsHost />
       <PostMenuGate />
+      <QuoteComposerHost />
       <BadgeShowcaseHost />
       <CoAuthorSheetHost />
       <ViewingPreferencesSync />

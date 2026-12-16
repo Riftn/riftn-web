@@ -1,0 +1,44 @@
+import { createRef, type ComponentProps } from 'react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { PostContentArea } from './PostContentArea';
+
+vi.mock('react-i18next', () => ({ useTranslation: () => ({
+  t: (key: string, options?: { defaultValue?: string }) => options?.defaultValue || key,
+}) }));
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
+vi.mock('@/components/ui/drawer', () => ({ DrawerClose: 'button' }));
+vi.mock('@/components/app/TranslatableText', () => ({ createLinkScanRegex: () => /https?:\/\/\S+/g }));
+vi.mock('@/components/app/cards/ContentWarningGate', () => ({ CONTENT_WARNING_MAX: 140 }));
+vi.mock('@/components/app/mentions', () => ({ UserMentionDropdown: () => null }));
+vi.mock('@/components/app/assets/AssetPickerDropdown', () => ({ AssetPickerDropdown: () => null }));
+vi.mock('@/hooks/use-mention', () => ({ useMention: () => ({ handleInput: vi.fn() }) }));
+vi.mock('@/hooks/use-asset-picker', () => ({ useAssetPicker: () => ({ handleInput: vi.fn() }) }));
+vi.mock('@/hooks/use-asset-ref', () => ({ useAssetSearch: () => ({}) }));
+vi.mock('./PostSpacingSection', () => ({ usePostSpacing: () => ({}) }));
+vi.mock('./ScheduleSheet', () => ({ ScheduleSheet: () => null }));
+vi.mock('./DraftsSheet', () => ({ DraftsSheet: () => null }));
+vi.mock('./PostSelectionToolbar', () => ({ PostSelectionToolbar: () => null }));
+vi.mock('./PollEditor', () => ({ PollEditor: () => null }));
+vi.mock('./QuizEditor', () => ({ QuizEditor: () => null }));
+vi.mock('./PostMediaPreview', () => ({ PostMediaPreview: () => null }));
+vi.mock('./LinkPreviews', () => ({ LinkPreviews: () => null }));
+
+afterEach(cleanup);
+
+it('focuses the quote textbox and scrolls a tall source with it, separately from the close button', () => {
+  const setText = vi.fn();
+  const props = {
+    text: '', setText, editorRef: createRef<HTMLDivElement>(), media: [], destinations: [],
+    liveMode: null, hideScheduleAndDrafts: true, quotedContent: <div style={{ height: 1200 }}>Original</div>,
+  } as unknown as ComponentProps<typeof PostContentArea>;
+  render(<div data-post-modal><PostContentArea {...props} /></div>);
+  const editor = screen.getByRole('textbox', { name: 'Add your own words' });
+  const scroller = editor.closest('[data-vaul-no-drag]');
+  expect(scroller?.contains(screen.getByText('Original'))).toBe(true);
+  expect(scroller?.contains(screen.getByRole('button', { name: 'Close' }))).toBe(false);
+  expect(document.activeElement).toBe(editor);
+  editor.textContent = 'My own words';
+  fireEvent.input(editor);
+  expect(setText).toHaveBeenLastCalledWith('My own words');
+});

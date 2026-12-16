@@ -51,15 +51,14 @@ import { useNotInterested, type NotInterestedChoice } from '@/hooks/use-not-inte
 import { useBlockAuthor } from '@/hooks/use-block-author';
 import { useSuperpowers } from '@/hooks/use-superpowers';
 import { usePostLinkCopyCount, useTrackPostLinkCopy } from '@/hooks/use-link-copy-count';
-import { getNFTInfo, isFollowing as checkIsFollowing, reactToPost, repostPost, voteOnPost } from '@/lib/api/dehub';
-import type { DeHubNFT } from '@/lib/api/dehub/types';
+import { isFollowing as checkIsFollowing, reactToPost, repostPost, voteOnPost } from '@/lib/api/dehub';
 import { dehubLinkFor } from '@/lib/dehub-links';
 import { viewerLiveShareUrl, viewerShareUrl } from '@/lib/share-url';
 import { getVoteCache } from '@/lib/vote-cache';
 import { isPostReposted, markReposted, unmarkReposted } from '@/lib/repost-cache';
 import { REACTION_LIST, type PostReaction } from '@/lib/reactions';
 import { askPostBar, closePostMenu, openPostLook, usePostMenuState, type PostMenuOpen, type PostMenuTarget } from '@/lib/post-menu';
-import { QuotePostModalLazy } from '@/components/app/modals/QuotePostModalLazy';
+import { canQuotePost, openQuoteComposer } from '@/features/post/lib/quote-composer';
 import { ReportModal } from '@/components/app/modals/ReportModal';
 
 const ShareToDmModal = lazy(() => import('@/components/app/modals/ShareToDmModal').then((m) => ({ default: m.ShareToDmModal })));
@@ -73,7 +72,7 @@ const MENU_WIDTH = 304;
 /** Rows a phone leaves out because the post's action bar already has them. */
 const ON_ACTION_BAR = new Set(['comment', 'repost', 'quote', 'tip', 'bookmark', 'info']);
 
-type Sheet = null | 'dm' | 'quote' | 'tip' | 'report' | 'boost';
+type Sheet = null | 'dm' | 'tip' | 'report' | 'boost';
 
 function postPath(target: PostMenuTarget) {
   if (target.articleSlug) return `/app/post/${target.articleSlug}`;
@@ -170,7 +169,6 @@ function PostMenuBody({ open, target, sheet, setSheet }: {
   const canGiftBoost = !isOwn && !!powers?.powers.some((p) => p.key === 'deep_current' && p.unlocked && p.available);
   const { data: linkCopyCount = 0 } = usePostLinkCopyCount(showing ? target.id : undefined);
   const trackLinkCopy = useTrackPostLinkCopy();
-  const [quoted, setQuoted] = useState<DeHubNFT | null>(null);
 
   const needLogin = useCallback(() => {
     if (signedIn) return false;
@@ -218,21 +216,10 @@ function PostMenuBody({ open, target, sheet, setSheet }: {
     setSheet('dm');
   }, [needLogin, target.id, setSheet]);
 
-  const quote = useCallback(async () => {
-    if (needLogin()) return;
-    if (target.actions?.quote) { target.actions.quote(); return; }
-    try {
-      const nft = await queryClient.fetchQuery({
-        queryKey: ['pinned-post', String(tokenId)],
-        queryFn: () => getNFTInfo(String(tokenId)),
-        staleTime: 5 * 60 * 1000,
-      });
-      setQuoted(nft);
-      setSheet('quote');
-    } catch {
-      toast.error(t('common.somethingWentWrong', 'Something went wrong'));
-    }
-  }, [needLogin, target.actions, queryClient, tokenId, setSheet, t]);
+  const quote = useCallback(() => {
+    if (target.actions?.quote) target.actions.quote();
+    else openQuoteComposer(tokenId);
+  }, [target.actions, tokenId]);
 
   const copy = useCallback(async (text: string, done: string) => {
     try {
@@ -283,7 +270,7 @@ function PostMenuBody({ open, target, sheet, setSheet }: {
     add(isPublic && tokenId > 0 && {
       key: 'repost', label: reposted ? t('postStage.undoRepost', 'Undo repost') : t('postStage.repost', 'Repost'), icon: <Repeat2 />, hint: 'R', onSelect: repost,
     });
-    add(isPublic && tokenId > 0 && (isOwn || target.quotePolicy !== 'nobody') && { key: 'quote', label: t('postStage.quote', 'Quote'), icon: <Quote />, hint: 'Q', onSelect: quote });
+    add(canQuotePost(tokenId, target.visibility, target.quotePolicy, isOwn) && { key: 'quote', label: t('postStage.quote', 'Quote'), icon: <Quote />, hint: 'Q', onSelect: quote });
     add(!isOwn && !!target.authorId && !target.noTip && {
       key: 'tip', label: t('postOptions.sendTip', 'Send Tip'), icon: <Diamond />, hint: 'T',
       onSelect: () => { if (needLogin()) return; if (target.actions?.tip) target.actions.tip(); else setSheet('tip'); },
@@ -431,9 +418,6 @@ function PostMenuBody({ open, target, sheet, setSheet }: {
         <Suspense fallback={null}>
           <ShareToDmModal open onOpenChange={(o) => { if (!o) setSheet(null); }} url={shareLink(target, tokenId)} />
         </Suspense>
-      )}
-      {quoted && (
-        <QuotePostModalLazy open={sheet === 'quote'} onOpenChange={(o) => { if (!o) setSheet(null); }} quotedPost={quoted} />
       )}
       {sheet === 'tip' && (
         <Suspense fallback={null}>
