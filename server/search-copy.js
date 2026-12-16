@@ -528,7 +528,26 @@ export function proposalSummary(description, status, votes) {
 const escapeText = value => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const plain = value => value.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 
+// Some indexable post pages have a public preview but no readable thread.
+// Use only existing search tags. Leave share cards and page content alone.
+function previewDescription(html) {
+  return html.replace(/(<meta name="description" content=")([^"]*)"/i, (tag, start, raw) => {
+    const caption = plain(raw).replace(/\s+/gu, ' ').trim();
+    const length = Array.from(caption).length;
+    if (length >= 25 && length <= 160) return tag;
+    let text = caption;
+    if (length < 25) {
+      const title = plain(html.match(/<title>([^<]*)<\/title>/i)?.[1] || '')
+        .replace(/^Post #\d+ (by .+ on Riftn|on Riftn)$/, 'Post $1').replace(/\s+/gu, ' ').trim();
+      text = title.includes(caption) ? title : [caption, title].filter(Boolean).join(' · ');
+      if (Array.from(text).length < 25) text = withContext(text, ['View the post preview on Riftn.']);
+    }
+    return start + escapeText(fit(text, 160, 120)) + '"';
+  });
+}
+
 export function searchDocument(html, route, language, postId = '', handle = '', stream = false, catalogPage = false) {
+  if (!postId && /^\/app\/post\/[^/]+$/.test(route)) return previewDescription(html);
   const community = /^\/app\/communities\/[^/]+$/.test(route);
   if (!catalogPage && !community && !Object.hasOwn(titles, route) && !Object.hasOwn(translatedDescriptions, route) && !postId && !handle) return html;
   const original = plain(html.match(/<title>([^<]*)<\/title>/i)?.[1] || '');
