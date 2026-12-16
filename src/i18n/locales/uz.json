@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Yuklanmoqda…", "sourceError": "Manbani yuklab bo'lmadi. Qayta urinish", "parentFolder": "Yuqori papka", "docsOnly": "Faqat hujjatlar", "people": "Odamlar", "repositories": "Repozitoriylar", "copyLink": "Riftn Git havolasini nusxalash", "linkCopied": "Havola nusxalandi", "share": "Ulashish", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Videoni tahrirlash"},
   "collected": {
     "removeShown": "Hamyoningizdan {{name}} ni olib tashlang",
     "oldestFirst": "Eng eskisi avval",
@@ -1485,6 +1487,7 @@
     "publicChatInBarDesc": "Ekran pastidagi paneldan bir bosishda umumiy chatga o'tish"
   },
   "common": {
+    "play": "Ijro etish",
     "copy": "Nusxalash",
     "confirm": "Tasdiqlash",
     "mute": "Og&#39;iz",
@@ -2378,6 +2381,8 @@
     "followBack": "Orqaga qaytish"
   },
   "features": {
+    "videoEditFailed": "Bu videoni eksport qilib bo'lmadi. Aslini saqlash uchun Bekor qiling.",
+    "topBuilders": {"showEveryone_other": "Barcha {{count}} ta quruvchini ko'rsatish", "showEveryone_one": "{{count}} ta quruvchini ko'rsatish", "replyBreakdown": "{{shipped}} chiqarildi ({{sp}}) · {{votes}} ovoz ({{vp}}) · {{comments}} izoh + {{replies}} javob ({{cp}})", "infoReply": "o'z Build'ingizda har bir Yordamchi xabaridan keyingi birinchi javobingiz uchun (har bir Build uchun {{n}} tagacha)", "commentCap": "Izohlar har bir davrda {{n}} ballgacha beradi. Build javoblari bunga qo'shimcha, har bir Build uchun {{r}} ballgacha hisoblanadi.", "you": "Siz", "votes": "Ovozlar", "viewProfile": "Profilni ko&#39;rish", "title": "Eng yaxshi yaratuvchilar", "showMore": "Yana {{n}} tasini ko'rsatish", "showLess": "Kamroq ko&#39;rsatish", "shipped": "Chiqarilgan", "pts": "{{n}} ball", "pt": "1 ball", "points": "Ballar", "month": "Bu oy", "join": "Reytingga kirish uchun amalga oshadigan so'rov joylang", "infoVote": "so'rovlaringizga har bir ovoz uchun", "infoTitle": "Ballar qanday hisoblanadi", "infoShipped": "chiqarilgan har bir so'rov uchun", "infoLabel": "Ballar qanday hisoblanadi", "infoComment": "birovning so'roviga har bir izoh uchun", "gap": "{{name}}ni ortda qoldirish uchun {{n}} ball", "comments": "Izohlar", "allTime": "Hamma vaqt"},
     "prompts": "Tayyorlovlar",
     "queued": "Kuydirilgan",
     "promptPageTitle": "Qurish",
@@ -9900,6 +9905,9 @@
     "priceChartCleared": "Narxlar jadvali tozalandi. Belgilangan ma&#39;lumotnoma narxi: $0.0001. Bajarish narxlari mavjud buyurtmalarga bog&#39;liq."
   },
   "editor": {
+    "original": "Asl",
+    "end": "Tugash",
+    "start": "Boshlanish",
     "stage": {
       "create": "3D sahna qo'shish",
       "title": "3D sahna maydoni",
@@ -13437,6 +13445,22 @@
     "reminderLater": "Hozir qarzni saqlamayman"
   },
   "copy": {
+    "9db7b5ba03bb": "So'rovlarga qaytarildi",
+    "bb2be752e079": "Holatni o'zgartirib bo'lmadi",
+    "ae6a0ffbe609": "Navbatda deb belgilandi",
+    "ad389aa4c08e": "Sababi:",
+    "89b4d1850766": "Hozir yarata olmaydigan so'rovlarimiz sababi bilan shu yerda ko'rinadi.",
+    "79688f176607": "Amalga oshirib bo'lmaydi deb belgilandi",
+    "78b3ae9561ee": "Hech narsa rad etilmagan",
+    "63eb38b938b8": "Navbatda deb belgilash",
+    "465fe84f18fc": "Amalga oshirib bo'lmaydi deb belgilash",
+    "3ee050a08bfa": "Qurishga qaytish",
+    "3d024b567634": "Odamlar ko'radigan qisqa sabab",
+    "366cb56b38ce": "Chiqarildi deb belgilandi",
+    "2fffca525795": "Chiqarildi deb belgilash",
+    "2ab63e6ced90": "Amalga oshirib bo'lmaydi",
+    "0d24977e6943": "Sababni tahrirlash",
+    "0a54f1d10336": "Nega buni amalga oshirib bo'lmaydi? (ixtiyoriy)",
     "3f9b2c71d0a4": "{{n}} ta natija",
     "8c4e1a6b2f57": "“{{query}}” bo'yicha",
     "1d7234ff1b79": "{{feed}} ichida",

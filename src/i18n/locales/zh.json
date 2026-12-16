@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "加载中…", "sourceError": "无法加载源代码。重试", "parentFolder": "上级文件夹", "docsOnly": "仅文档", "people": "成员", "repositories": "代码仓库", "copyLink": "复制 Riftn Git 链接", "linkCopied": "链接已复制", "share": "分享", "backToBuild": "← Build"},
+  "upload": {"editVideo": "编辑视频"},
   "collected": {
     "removeShown": "从你的钱包中移除 {{name}}",
     "oldestFirst": "最旧优先",
@@ -1506,6 +1508,7 @@
     "publicChatInBarDesc": "在屏幕底部栏一键进入公共聊天"
   },
   "common": {
+    "play": "播放",
     "copy": "复制",
     "confirm": "确认",
     "mute": "静音",
@@ -2381,6 +2384,8 @@
     "followBack": "后退"
   },
   "features": {
+    "videoEditFailed": "无法导出此视频。点按取消以保留原视频。",
+    "topBuilders": {"showEveryone_other": "显示全部 {{count}} 位构建者", "showEveryone_one": "显示 {{count}} 位构建者", "replyBreakdown": "已发布 {{shipped}} ({{sp}}) · 点赞 {{votes}} ({{vp}}) · 评论 {{comments}} + 回复 {{replies}} ({{cp}})", "infoReply": "在你自己的 Build 中，每条助手消息之后你的第一条回复（每个 Build 最多 {{n}}）", "commentCap": "评论每个周期最多可获得 {{n}} 积分。Build 回复另行计算，每个 Build 最多 {{r}} 积分。", "you": "您", "votes": "投票", "viewProfile": "查看资料", "title": "顶级构建者", "showMore": "显示更多 {{n}}", "showLess": "显示更多", "shipped": "已发布", "pts": "{{n}} 分", "pt": "1 分", "points": "积分", "month": "本月", "join": "发布一个提示，发送以加入董事会", "infoVote": "每次你请求获得的投票", "infoTitle": "积分如何运作", "infoShipped": "每次发货请求", "infoLabel": "积分如何运作", "infoComment": "每次对他人请求的评论", "gap": "{{n}} 分通过 {{name}}", "comments": "评论", "allTime": "全部时间"},
     "prompts": "提示",
     "queued": "已排队",
     "promptPageTitle": "构建",
@@ -9899,6 +9904,9 @@
     "priceChartCleared": "价格图表已清除。固定参考价格：$0.0001。执行价格取决于可用订单。"
   },
   "editor": {
+    "original": "原始",
+    "end": "结束",
+    "start": "开始",
     "stage": {
       "create": "添加 3D 舞台",
       "title": "3D 场景舞台",
@@ -13436,6 +13444,22 @@
     "reminderLater": "暂时不要"
   },
   "copy": {
+    "9db7b5ba03bb": "已移回请求",
+    "bb2be752e079": "无法更改状态",
+    "ae6a0ffbe609": "已标记为已排队",
+    "ad389aa4c08e": "原因：",
+    "89b4d1850766": "我们目前无法构建的请求会显示在这里，并附带原因。",
+    "79688f176607": "已标记为不可行",
+    "78b3ae9561ee": "未排除任何内容",
+    "63eb38b938b8": "标记为已排队",
+    "465fe84f18fc": "标记为不可行",
+    "3ee050a08bfa": "返回“构建”",
+    "3d024b567634": "人们将看到的简短原因",
+    "366cb56b38ce": "已标记为已发布",
+    "2fffca525795": "标记为已发布",
+    "2ab63e6ced90": "不可行",
+    "0d24977e6943": "编辑原因",
+    "0a54f1d10336": "为什么这不可行？（可选）",
     "3f9b2c71d0a4": "{{n}} 个结果",
     "8c4e1a6b2f57": "关于“{{query}}”",
     "1d7234ff1b79": "在 {{feed}} 中",

@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Ó ń gbé e jáde…", "sourceError": "A kò lè gbé orísun jáde. Tún gbìyànjú", "parentFolder": "Fódà òbí", "docsOnly": "Ìwé àlàyé nìkan", "people": "Àwọn ènìyàn", "repositories": "Àwọn ibi ìpamọ́", "copyLink": "Da ìjápọ̀ Riftn Git kọ", "linkCopied": "A ti da ìjápọ̀ kọ", "share": "Pín", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Ṣàtúnṣe fídíò"},
   "collected": {
     "removeShown": "Yọ {{name}} kúrò nínú àpò owó rẹ",
     "oldestFirst": "Èyí tó ti pẹ́ jù lọ kọ́kọ́",
@@ -1485,6 +1487,7 @@
     "publicChatInBarDesc": "Tẹ̀ẹ́ lẹ́ẹ̀kan wọ Ìbánisọ̀rọ̀ Gbangba láti ọ̀pá ìsàlẹ̀ ìbòjú"
   },
   "common": {
+    "play": "Ṣe é",
     "copy": "Ṣe àdàkọ",
     "confirm": "Jẹrisi",
     "mute": "Pa ohùn",
@@ -2361,6 +2364,8 @@
     "followBack": "Tẹle Back"
   },
   "features": {
+    "videoEditFailed": "A kò lè gbé fídíò yìí jáde. Fagilé láti pa ojúlówó mọ́.",
+    "topBuilders": {"showEveryone_other": "Fi gbogbo olùkọ́ {{count}} hàn", "showEveryone_one": "Fi olùkọ́ {{count}} hàn", "replyBreakdown": "{{shipped}} tí a tẹ̀jáde ({{sp}}) · {{votes}} ìbò ({{vp}}) · {{comments}} àsọyé + {{replies}} ìdáhùn ({{cp}})", "infoReply": "fún ìdáhùn àkọ́kọ́ rẹ lẹ́yìn ìfiránṣẹ́ Olùrànlọ́wọ́ kọ̀ọ̀kan lórí Build tìrẹ (tó {{n}} fún Build kọ̀ọ̀kan)", "commentCap": "Àwọn àsọyé ń gba tó {{n}} àmì ní àkókò kọ̀ọ̀kan. Àwọn ìdáhùn Build ni a ń kà lékè, tó {{r}} àmì fún Build kọ̀ọ̀kan.", "you": "Iwọ", "votes": "Àwọn ìbò", "viewProfile": "Wo àkọọlẹ", "title": "Top builders", "showMore": "Fi {{n}} sí i hàn", "showLess": "Fihan diẹ", "shipped": "Ti ránṣẹ́", "pts": "{{n}} pts", "pt": "1 pt", "points": "Pọ́ọ̀nù", "month": "Oṣù yìí", "join": "Fi prompt kan tó parí ránṣẹ́ láti wọ inú àtẹ", "infoVote": "fún ìdìbò sókè kọ̀ọ̀kan lórí àwọn ìbéèrè rẹ", "infoTitle": "Bí pọ́ọ̀nù ṣe ń ṣiṣẹ́", "infoShipped": "fún ìbéèrè kọ̀ọ̀kan tí a parí", "infoLabel": "Bí pọ́ọ̀nù ṣe ń ṣiṣẹ́", "infoComment": "fún àsọyé kọ̀ọ̀kan lórí ìbéèrè ẹlòmíràn", "gap": "{{n}} pts láti kọjá {{name}}", "comments": "Àsọyé", "allTime": "Gbogbo àkókò"},
     "prompts": "Àwọn ìpolówó",
     "queued": "Ó ti wà nínú ìlà",
     "promptPageTitle": "Kọ́",
@@ -9875,6 +9880,9 @@
     "priceChartCleared": "Àkókò àti ìdánilòjú àkókò tí a ti ṣe. Àkókò ìdánilòjú: $0.0001. Àkókò àti ìdánilòjú àkókò yẹ sí ẹ̀ẹ̀ẹ̀ẹ̀ẹ̀."
   },
   "editor": {
+    "original": "Ojúlówó",
+    "end": "Òpin",
+    "start": "Ìbẹ̀rẹ̀",
     "stage": {
       "create": "Fi pẹpẹ 3D kún un",
       "title": "Pẹpẹ ìran 3D",
@@ -13412,6 +13420,22 @@
     "reminderLater": "Kò sí ní ìsinsin yìí"
   },
   "copy": {
+    "9db7b5ba03bb": "A ti dá a padà sí Àwọn ìbéèrè",
+    "bb2be752e079": "Kò ṣeé ṣe láti yí ipò padà",
+    "ae6a0ffbe609": "A sàmì sí i pé Ó wà nínú ìlà",
+    "ad389aa4c08e": "Ìdí:",
+    "89b4d1850766": "Àwọn ìbéèrè tí a kò lè kọ́ báyìí máa hàn níbí, pẹ̀lú ìdí rẹ̀.",
+    "79688f176607": "A sàmì sí i pé Kò ṣeé ṣe",
+    "78b3ae9561ee": "Kò sí ohun tí a yọ kúrò",
+    "63eb38b938b8": "Sàmì sí i pé Ó wà nínú ìlà",
+    "465fe84f18fc": "Sàmì sí i pé Kò ṣeé ṣe",
+    "3ee050a08bfa": "Padà sí Kíkọ́",
+    "3d024b567634": "Ìdí kúkúrú tí àwọn èèyàn máa rí",
+    "366cb56b38ce": "A sàmì sí i pé A ti parí",
+    "2fffca525795": "Sàmì sí i pé A ti parí",
+    "2ab63e6ced90": "Kò ṣeé ṣe",
+    "0d24977e6943": "Ṣàtúnṣe ìdí",
+    "0a54f1d10336": "Kí ló dé tí èyí kò fi ṣeé ṣe? (àṣàyàn)",
     "3f9b2c71d0a4": "Àbájáde {{n}}",
     "8c4e1a6b2f57": "fún “{{query}}”",
     "1d7234ff1b79": "nínú {{feed}}",

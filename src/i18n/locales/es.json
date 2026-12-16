@@ -1,4 +1,5 @@
 {
+  "upload": {"editVideo": "Editar vídeo"},
   "moderationPage": {
     "title": "Moderación descentralizada",
     "menuLabel": "Moderación",
@@ -2494,6 +2495,7 @@
     "blurMomentsDesc": "Los Momentos de otras personas se ven difuminados en Inicio hasta que los abras."
   },
   "common": {
+    "play": "Reproducir",
     "changesConfirmed": "Cambios confirmados",
     "showMore": "Mostrar más",
     "send": "Enviar",
@@ -3540,6 +3542,8 @@
     "followBack": "Seguir de vuelta"
   },
   "features": {
+    "videoEditFailed": "No se pudo exportar el vídeo. Cancela para conservar el original.",
+    "topBuilders": {"showEveryone_other": "Mostrar todos los creadores de {{count}}", "showEveryone_one": "Mostrar el creador de {{count}}", "you": "Tú", "votes": "Votos", "viewProfile": "Ver perfil", "title": "Top creadores", "showMore": "Ver {{n}} más", "showLess": "Ver menos", "shipped": "Lanzadas", "replyBreakdown": "{{shipped}} entregas ({{sp}}) · {{votes}} votos a favor ({{vp}}) · {{comments}} comentarios + {{replies}} respuestas ({{cp}})", "pts": "{{n}} pts", "pt": "1 pt", "points": "Puntos", "month": "Este mes", "join": "Publica una idea que se lance para entrar en la lista", "infoVote": "por voto a tus solicitudes", "infoTitle": "Cómo funcionan los puntos", "infoShipped": "por solicitud lanzada", "infoReply": "por tu primera respuesta tras cada mensaje del asistente en tu propia propuesta (hasta {{n}} por propuesta)", "infoLabel": "Cómo funcionan los puntos", "infoComment": "por comentario en la solicitud de otra persona", "gap": "{{n}} pts para superar a {{name}}", "comments": "Comentarios", "commentCap": "Los comentarios suman hasta {{n}} puntos por período. Las respuestas en tu propuesta cuentan aparte, hasta {{r}} puntos por propuesta.", "allTime": "Todo el tiempo"},
     "private": {"posted": "Publicado en privado. Solo tú y el equipo podéis verlo.", "madePrivate": "Privado. Solo tú y el equipo podéis verlo.", "madePublic": "Público en Build", "changeFailed": "No se pudo cambiar quién lo ve", "bannerMine": "Privado. Solo tú y el equipo podéis ver esto.", "bannerTeam": "Privado. Solo quien lo publicó y el equipo pueden verlo.", "makePublic": "Hacer público", "switch": "Privado", "switchLabel": "Privado: solo tú y el equipo lo veis", "hint": "Solo tú y el equipo lo veréis. Hazlo público en Build cuando quieras.", "sectionTitle": "Privado"},
     "myRequests": "Mis prompts",
     "cropDraw": "Recortar y dibujar",
@@ -11959,6 +11963,9 @@
     "priceChartCleared": "Gráfico de precios borrado. Precio de referencia fijo: $0.0001. Los precios de ejecución dependen de las órdenes disponibles."
   },
   "editor": {
+    "original": "Original",
+    "end": "Finalizar",
+    "start": "Iniciar",
     "stage": {
       "create": "Añadir escenario 3D",
       "title": "Escenario 3D",
@@ -14386,6 +14393,16 @@
     "step3Body": "Cualquiera puede abrir el enlace. Responde en el chat para cambiar cualquier cosa."
   },
   "buildActivity": {
+    "loadingSource": "Cargando…",
+    "sourceError": "No se pudo cargar el origen. Reintentar",
+    "parentFolder": "Carpeta principal",
+    "docsOnly": "Solo documentación",
+    "people": "Personas",
+    "repositories": "Repositorios",
+    "copyLink": "Copiar enlace Git de Riftn",
+    "linkCopied": "Enlace copiado",
+    "share": "Compartir",
+    "backToBuild": "← Compilar",
     "retry": "Reintentar cargar la actividad",
     "loading": "Cargando actividad…",
     "builders": "Creadores",
@@ -15743,6 +15760,22 @@
     "reminderLater": "Ahora no"
   },
   "copy": {
+    "9db7b5ba03bb": "Se devolvió a Solicitudes",
+    "bb2be752e079": "No se pudo cambiar el estado",
+    "ae6a0ffbe609": "Marcado en cola",
+    "ad389aa4c08e": "Motivo:",
+    "89b4d1850766": "Aquí aparecen las solicitudes que no podemos hacer ahora, con el motivo.",
+    "79688f176607": "Marcado como no viable",
+    "78b3ae9561ee": "Nada descartado",
+    "63eb38b938b8": "Marcar en cola",
+    "465fe84f18fc": "Marcar como no viable",
+    "3ee050a08bfa": "Volver a Construir",
+    "3d024b567634": "Motivo breve que verá la gente",
+    "366cb56b38ce": "Marcado como lanzado",
+    "2fffca525795": "Marcar como lanzado",
+    "2ab63e6ced90": "No viable",
+    "0d24977e6943": "Editar motivo",
+    "0a54f1d10336": "¿Por qué no es viable? (opcional)",
     "3129e320b599": "Aún no pudimos crear una transcripción de este video.",
     "1944d5ab19cd": "Traducir a",
     "98cdcf4f2415": "Buscar idiomas",

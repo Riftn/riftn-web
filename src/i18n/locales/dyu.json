@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Loading…", "sourceError": "Source ma se ka lajɛ. Segin ka a lajɛ", "parentFolder": "Parent folder", "docsOnly": "Documentation dɔrɔn", "people": "Mɔgɔw", "repositories": "Repositories", "copyLink": "Copy Riftn Git link", "linkCopied": "Link copied", "share": "Share", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Videyo labɛn"},
   "collected": {
     "removeShown": "Bɔ {{name}} wuli la",
     "oldestFirst": "Kɔrɔ bɛ fɔlɔ",
@@ -1339,6 +1341,7 @@
     "chatTextSize": "Baro sɛbɛn bonya"
   },
   "common": {
+    "play": "A ye",
     "confirm": "Ka sɔn",
     "mute": "O ye mankanba ye.",
     "unmute": "Fanga tɛ min na",
@@ -2214,6 +2217,8 @@
     "followBack": "Follow Back"
   },
   "features": {
+    "videoEditFailed": "A ye ka videyo in ka fanga don. Dabila walasa i ka original mara.",
+    "topBuilders": {"showEveryone_other": "Jira fanga kɛlaw bɛɛ {{count}}", "showEveryone_one": "Jira fanga kɛla {{count}}", "replyBreakdown": "{{shipped}} lajɛ ( {{sp}}) · {{votes}} upvotes ({{vp}}) · {{comments}} comments + {{replies}} replies ({{cp}})", "infoReply": "i ka jaabi fɔlɔ kelen-kelen na, Assistant message o bɛɛ kɔfɛ, i yɛrɛ ka Build kan (fo {{n}} Build kelen na)", "commentCap": "Comments bɛ se ka points {{n}} ɲini kɔnɔ. Build replies bɛ fara o kan, fo points {{r}} Build kelen na.", "you": "I", "votes": "Kalataw", "viewProfile": "Ɲɛjiracogo", "title": "Dilanbaga ɲumanw", "showMore": "{{n}} wɛrɛ yira", "showLess": "Yɛlɛma ka dɔgɔya", "shipped": "Kɔrɔbɔ", "pts": "point {{n}}", "pt": "point 1", "points": "Pointw", "month": "Kɔrɔbɔ", "join": "Prompt dɔ bila min bɛ bɔ, walisa ka don tabulo la", "infoVote": "upvote kelen-kelen bɛɛ i ka ɲininiw kan", "infoTitle": "Pointw bɛ baara cogo min na", "infoShipped": "ɲinini o ɲinini min bɔra", "infoLabel": "Pointw bɛ baara cogo min na", "infoComment": "commentaire kelen-kelen bɛɛ mɔgɔ wɛrɛ ka ɲinini kan", "gap": "point {{n}} ka tɛmɛ {{name}} kan", "comments": "Kɔrɔbɔ", "allTime": "Wagati bɛɛ"},
     "prompts": "Prompts",
     "queued": "A bɛ kɛrɛfɛ",
     "promptPageTitle": "Laba",
@@ -9700,6 +9705,9 @@
     "priceChartCleared": "O la, a ka kan ka kɛ ni wari ye min be se ka kɛ wari ye: $ 0.0001. O kama, a ka ɲi ka tɛmɛ fɛɛrɛ dɔw fɛ k'a yira ko a ka ɲi ka kɛ ni miiriya ɲuman ye."
   },
   "editor": {
+    "original": "Fɔlɔ",
+    "end": "Ban",
+    "start": "Damini",
     "stage": {
       "camera": "Kamara - kala lagaw ya",
       "yaw": "Munumununi",
@@ -13221,6 +13229,22 @@
     "reminderLater": "Sisan tɛ"
   },
   "copy": {
+    "9db7b5ba03bb": "Seginna ka segin ko ɲininkaliw la",
+    "bb2be752e079": "Statut ma se ka yɛlɛma",
+    "ae6a0ffbe609": "Taamasiyɛn bilara: Jɔnjɔn na",
+    "ad389aa4c08e": "Mun na:",
+    "89b4d1850766": "Ɲinini minnu tɛ se ka dilan sisan, olu bɛ bɔ yan ni u kun ye.",
+    "79688f176607": "Taamasiyɛn bilara: A tɛ se ka kɛ",
+    "78b3ae9561ee": "Foyi ma ban",
+    "63eb38b938b8": "Taamasiyɛn bila: Jɔnjɔn na",
+    "465fe84f18fc": "Taamasiyɛn bila: A tɛ se ka kɛ",
+    "3ee050a08bfa": "Ka kɔsegi ka bɔnɛ",
+    "3d024b567634": "Kun surun mɔgɔw bɛna min ye",
+    "366cb56b38ce": "Taamasiyɛn bilara: A bɔra",
+    "2fffca525795": "Taamasiyɛn bila: A bɔra",
+    "2ab63e6ced90": "A tɛ se ka kɛ",
+    "0d24977e6943": "Kun labɛn",
+    "0a54f1d10336": "Mun na nin tɛ se ka kɛ? (n'i y'a fɛ)",
     "1944d5ab19cd": "Ka bɛ k'a kɛ Jula kan na",
     "98cdcf4f2415": "Kanwɛli kanwɛli ɲinini",
     "48bec8529d3f": "Fɔlɔkan bɔra {{language}} la",

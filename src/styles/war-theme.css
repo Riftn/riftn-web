@@ -1029,11 +1029,11 @@ html[data-theme='war'] [role='slider']:focus-visible {
 }
 
 /* Progress: segmented meter, not a smooth pill. */
-html[data-theme='war'] [role='progressbar'] {
+html[data-theme='war'] [role='progressbar']:not([data-mission-bar]) {
   border-radius: 0 !important;
   background-color: rgb(var(--war-hud) / 0.1) !important;
 }
-html[data-theme='war'] [role='progressbar'] > * {
+html[data-theme='war'] [role='progressbar']:not([data-mission-bar]) > * {
   border-radius: 0 !important;
   background: repeating-linear-gradient(
     90deg,

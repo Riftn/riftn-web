@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Inapakia…", "sourceError": "Imeshindikana kupakia chanzo. Jaribu tena", "parentFolder": "Folda kuu", "docsOnly": "Nyaraka pekee", "people": "Watu", "repositories": "Hifadhi", "copyLink": "Nakili kiungo cha Riftn", "linkCopied": "Kiungo kimenakiliwa", "share": "Shiriki", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Hariri video"},
   "collected": {
     "removeShown": "Ondoa {{name}} kwenye pochi yako",
     "oldestFirst": "Ya zamani zaidi kwanza",
@@ -1504,6 +1506,7 @@
     "publicChatInBarDesc": "Mguso mmoja kuingia Gumzo la Umma kutoka kwenye upau wa chini wa skrini"
   },
   "common": {
+    "play": "Cheza",
     "copy": "Nakili",
     "confirm": "Thibitisha",
     "mute": "Nyamazisha",
@@ -2380,6 +2383,8 @@
     "followBack": "Fuatilia Nyuma"
   },
   "features": {
+    "videoEditFailed": "Haikuweza kuhamisha video hii. Ghairi ili kuhifadhi ya awali.",
+    "topBuilders": {"showEveryone_other": "Onyesha wajenzi wote {{count}}", "showEveryone_one": "Onyesha mjenzi {{count}}", "replyBreakdown": "{{shipped}} amesafirishwa ({{sp}}) · {{votes}} kura za kuunga mkono ({{vp}}) · {{comments}} maoni + {{replies}} majibu ({{cp}})", "infoReply": "kwa jibu lako la kwanza baada ya kila ujumbe wa Msaidizi kwenye Build yako mwenyewe (hadi {{n}} kwa kila Build)", "commentCap": "Maoni yanaweza kupata hadi pointi {{n}} kwa kipindi. Majibu kwenye Build huhesabiwa juu ya hizo, hadi pointi {{r}} kwa kila Build.", "you": "Wewe", "votes": "Kura", "viewProfile": "Onyesha profaili", "title": "Wajenzi bora", "showMore": "Onyesha {{n}} zaidi", "showLess": "Onyesha chache", "shipped": "Imetumwa", "pts": "Pointi {{n}}", "pt": "Pointi 1", "points": "Pointi", "month": "Mwezi huu", "join": "Chapisha kidokezi kinachotolewa ili ujiunge na ubao", "infoVote": "kwa kila kura ya juu kwenye maombi yako", "infoTitle": "Jinsi pointi zinavyofanya kazi", "infoShipped": "kwa kila ombi lililotolewa", "infoLabel": "Jinsi pointi zinavyofanya kazi", "infoComment": "kwa kila maoni kwenye ombi la mtu mwingine", "gap": "Pointi {{n}} kumpita {{name}}", "comments": "Maoni", "allTime": "Wakati wote"},
     "prompts": "Vidokezi",
     "queued": "Imezungushwa",
     "promptPageTitle": "Jenga",
@@ -9894,6 +9899,9 @@
     "priceChartCleared": "Chaguo za bei zilizoondolewa. Thamani ya kawaida iliyosimamiwa: $0.0001. Bei za kufanyia kazi zinategemea maagizo yanayopatikana."
   },
   "editor": {
+    "original": "Asili",
+    "end": "Mwisho",
+    "start": "Mwanzo",
     "stage": {
       "create": "Ongeza jukwaa la 3D",
       "title": "Jukwaa la tukio la 3D",
@@ -13431,6 +13439,22 @@
     "reminderLater": "Sasa si wakati"
   },
   "copy": {
+    "9db7b5ba03bb": "Imerudishwa kwenye Maombi",
+    "bb2be752e079": "Imeshindwa kubadilisha hali",
+    "ae6a0ffbe609": "Imewekwa alama Kwenye foleni",
+    "ad389aa4c08e": "Kwa nini:",
+    "89b4d1850766": "Maombi ambayo hatuwezi kuyajenga sasa hivi yanaonekana hapa, pamoja na sababu.",
+    "79688f176607": "Imewekwa alama Haiwezekani",
+    "78b3ae9561ee": "Hakuna kilichokataliwa",
+    "63eb38b938b8": "Weka alama Kwenye foleni",
+    "465fe84f18fc": "Weka alama Haiwezekani",
+    "3ee050a08bfa": "Rudi kwa Jenga",
+    "3d024b567634": "Sababu fupi ambayo watu wataiona",
+    "366cb56b38ce": "Imewekwa alama Imezinduliwa",
+    "2fffca525795": "Weka alama Imezinduliwa",
+    "2ab63e6ced90": "Haiwezekani",
+    "0d24977e6943": "Hariri sababu",
+    "0a54f1d10336": "Kwa nini hili haliwezekani? (si lazima)",
     "3f9b2c71d0a4": "Matokeo {{n}}",
     "8c4e1a6b2f57": "kwa “{{query}}”",
     "1d7234ff1b79": "katika {{feed}}",

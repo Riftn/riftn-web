@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "E uta ana…", "sourceError": "Kāore i taea te uta te pūtake. Ngana anō", "parentFolder": "Kōpaki matua", "docsOnly": "He tuhinga anake", "people": "Tāngata", "repositories": "Ngā pātaka waehere", "copyLink": "Tāruatia te hononga Git a Riftn", "linkCopied": "Kua tāruatia te hononga", "share": "Tiri", "backToBuild": "← Hanga"},
+  "upload": {"editVideo": "Whakatika ataata"},
   "collected": {
     "removeShown": "Tangohia a {{name}} i tō putea pūtea",
     "oldestFirst": "Ko ngā mea tawhito rawa i te tuatahi",
@@ -1484,6 +1486,7 @@
     "publicChatInBarDesc": "Kotahi pāwhiri ki Kōrerorero Tūmatanui mai i te pae i raro o te mata"
   },
   "common": {
+    "play": "Tākaro",
     "copy": "Tāruatia",
     "confirm": "Whakamātauria",
     "mute": "Whakangū",
@@ -2359,6 +2362,8 @@
     "followBack": "Whai Anō"
   },
   "features": {
+    "videoEditFailed": "Kāore i taea te kaweake i tēnei ataata. Pāwhiria te Whakakore kia puritia ai te mea taketake.",
+    "topBuilders": {"showEveryone_other": "Whakaaturia ngā kaihanga {{count}} katoa", "showEveryone_one": "Whakaaturia te kaihanga {{count}}", "replyBreakdown": "I tukuna {{shipped}} ({{sp}}) · Ngā pōti tautoko {{votes}} ({{vp}}) · Ngā kōrero {{comments}} + ngā whakautu {{replies}} ({{cp}})", "infoReply": "mō tō whakautu tuatahi i muri i ia karere a te Kaiāwhina i tō ake Hanga (tae atu ki te {{n}} mō ia Hanga)", "commentCap": "Ka whiwhi ngā kōrero i te {{n}} piro mō ia wā. Ka tāpirihia ngā whakautu ki te Hanga, tae atu ki te {{r}} piro mō ia Hanga.", "you": "Tō", "votes": "Ngā pōti", "viewProfile": "Tirohia te kōtaha", "title": "Kaihanga matua", "showMore": "Whakaatu {{n}} atu anō", "showLess": "Whakaatu iti iho", "shipped": "Kua tukuna", "pts": "{{n}} piro", "pt": "1 piro", "points": "Piro", "month": "Tēnei marama", "join": "Tukuna he kupu tohu ka puta hei uru ki te papa", "infoVote": "mō ia pōti tautoko i āu tono", "infoTitle": "Te mahi a ngā piro", "infoShipped": "mō ia tono kua puta", "infoLabel": "Te mahi a ngā piro", "infoComment": "mō ia kōrero i te tono a tētahi atu", "gap": "{{n}} piro hei hipa i a {{name}}", "comments": "Tākupu", "allTime": "Te wā katoa"},
     "prompts": "Ngā Hihiri",
     "queued": "Kei te rārangi tatari",
     "promptPageTitle": "Hanga",
@@ -9873,6 +9878,9 @@
     "priceChartCleared": "Ko te mahere utu kua oti te horoi. utu tohutoro kua whakaritea: $ 0.0001. Ko nga utu mo te tukunga ka whakawhirinaki ki nga ota e waatea ana."
   },
   "editor": {
+    "original": "Taketake",
+    "end": "Mutu",
+    "start": "Tīmata",
     "stage": {
       "create": "Tāpiri atamira 3D",
       "title": "Atamira whakaaturanga 3D",
@@ -13410,6 +13418,22 @@
     "reminderLater": "Kāore i tēnei wā"
   },
   "copy": {
+    "9db7b5ba03bb": "Kua whakahokia ki ngā Tono",
+    "bb2be752e079": "Kāore i taea te huri i te tūnga",
+    "ae6a0ffbe609": "Kua tohua Kei te tūtira",
+    "ad389aa4c08e": "Te take:",
+    "89b4d1850766": "Ka puta ki konei ngā tono kāore e taea e mātou te hanga ināianei, me te take.",
+    "79688f176607": "Kua tohua Kāore e taea",
+    "78b3ae9561ee": "Kāore he mea i whakakorea",
+    "63eb38b938b8": "Tohu Kei te tūtira",
+    "465fe84f18fc": "Tohu Kāore e taea",
+    "3ee050a08bfa": "Hoki ki te Hanga",
+    "3d024b567634": "He take poto ka kitea e te tangata",
+    "366cb56b38ce": "Kua tohua Kua puta",
+    "2fffca525795": "Tohu Kua puta",
+    "2ab63e6ced90": "Kāore e taea",
+    "0d24977e6943": "Whakatika take",
+    "0a54f1d10336": "He aha e kore ai e taea? (kōwhiringa)",
     "3f9b2c71d0a4": "{{n}} hua",
     "8c4e1a6b2f57": "mō “{{query}}”",
     "1d7234ff1b79": "i {{feed}}",

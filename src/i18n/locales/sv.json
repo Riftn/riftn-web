@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Laddar…", "sourceError": "Det gick inte att läsa in källan. Försök igen", "parentFolder": "Överordnad mapp", "docsOnly": "Endast dokumentation", "people": "Personer", "repositories": "Arkiv", "copyLink": "Kopiera Riftn Git-länk", "linkCopied": "Länk kopierad", "share": "Dela", "backToBuild": "← Bygge"},
+  "upload": {"editVideo": "Redigera video"},
   "collected": {
     "removeShown": "Ta bort {{name}} från din plånbok",
     "oldestFirst": "Äldsta först",
@@ -1504,6 +1506,7 @@
     "publicChatInBarDesc": "Ett tryck till Offentlig chatt från fältet längst ner på skärmen"
   },
   "common": {
+    "play": "Spela",
     "copy": "Kopiera",
     "confirm": "Bekräfta",
     "mute": "Mun",
@@ -2379,6 +2382,8 @@
     "followBack": "Följ tillbaka"
   },
   "features": {
+    "videoEditFailed": "Det gick inte att exportera den här videon. Avbryt för att behålla originalet.",
+    "topBuilders": {"showEveryone_other": "Visa alla {{count}} byggare", "showEveryone_one": "Visa {{count}} byggare", "replyBreakdown": "{{shipped}} levererade ({{sp}}) · {{votes}} uppröster ({{vp}}) · {{comments}} kommentarer + {{replies}} svar ({{cp}})", "infoReply": "för ditt första svar efter varje assistentmeddelande i ditt eget bygge (upp till {{n}} per bygge)", "commentCap": "Kommentarer ger upp till {{n}} poäng per period. Svar i bygget räknas utöver det, upp till {{r}} poäng per bygge.", "you": "Du", "votes": "Röster", "viewProfile": "Visa profil", "title": "Toppbyggare", "showMore": "Visa {{n}} till", "showLess": "Visa mindre", "shipped": "Levererad", "pts": "{{n}} p", "pt": "1 p", "points": "Poäng", "month": "Denna månad", "join": "Publicera en prompt som levereras för att komma med på tavlan", "infoVote": "per uppröst på dina förfrågningar", "infoTitle": "Så fungerar poängen", "infoShipped": "per levererad förfrågan", "infoLabel": "Så fungerar poängen", "infoComment": "per kommentar på någon annans förfrågan", "gap": "{{n}} p för att passera {{name}}", "comments": "Kommentarer", "allTime": "All tid"},
     "prompts": "Promptar",
     "queued": "I kö",
     "promptPageTitle": "Bygg",
@@ -9896,6 +9901,9 @@
     "priceChartCleared": "Prisdiagramet raderat. Fast referenspris: $0.0001. Utförandepriser beror på tillgängliga order."
   },
   "editor": {
+    "original": "Original",
+    "end": "Slut",
+    "start": "Start",
     "stage": {
       "create": "Lägg till en 3D-scen",
       "title": "3D-scen",
@@ -13433,6 +13441,22 @@
     "reminderLater": "Inte nu"
   },
   "copy": {
+    "9db7b5ba03bb": "Flyttade tillbaka till förfrågningar",
+    "bb2be752e079": "Kunde inte ändra statusen",
+    "ae6a0ffbe609": "Markerad som I kö",
+    "ad389aa4c08e": "Varför:",
+    "89b4d1850766": "Önskemål vi inte kan bygga just nu visas här, med anledningen.",
+    "79688f176607": "Markerad som Inte genomförbart",
+    "78b3ae9561ee": "Inget uteslutet",
+    "63eb38b938b8": "Markera som I kö",
+    "465fe84f18fc": "Markera som Inte genomförbart",
+    "3ee050a08bfa": "Tillbaka till Bygg",
+    "3d024b567634": "Kort anledning som andra kommer att se",
+    "366cb56b38ce": "Markerad som Levererad",
+    "2fffca525795": "Markera som Levererad",
+    "2ab63e6ced90": "Inte genomförbart",
+    "0d24977e6943": "Redigera anledning",
+    "0a54f1d10336": "Varför är det här inte genomförbart? (valfritt)",
     "3f9b2c71d0a4": "{{n}} resultat",
     "8c4e1a6b2f57": "för ”{{query}}”",
     "1d7234ff1b79": "i {{feed}}",

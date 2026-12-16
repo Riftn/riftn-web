@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Betöltés…", "sourceError": "A forrás nem tölthető be. Próbáld újra", "parentFolder": "Szülőmappa", "docsOnly": "Csak dokumentáció", "people": "Személyek", "repositories": "Adattárak", "copyLink": "Riftn Git-hivatkozás másolása", "linkCopied": "Hivatkozás másolva", "share": "Megosztás", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Videó szerkesztése"},
   "collected": {
     "removeShown": "Vedd le a tárcádról: {{name}}",
     "oldestFirst": "Legrégebbi elöl",
@@ -1486,6 +1488,7 @@
     "publicChatInBarDesc": "Egy koppintással a Nyilvános csevegésbe a képernyő alján lévő sávból"
   },
   "common": {
+    "play": "Lejátszás",
     "copy": "Másolás",
     "confirm": "Megerősítés",
     "mute": "Némítás",
@@ -2361,6 +2364,8 @@
     "followBack": "Követés Vissza"
   },
   "features": {
+    "videoEditFailed": "Nem sikerült exportálni ezt a videót. A Mégse gombra kattintva megtarthatod az eredetit.",
+    "topBuilders": {"showEveryone_other": "Mind a(z) {{count}} készítő megjelenítése", "showEveryone_one": "{{count}} készítő megjelenítése", "replyBreakdown": "{{shipped}} szállítva ({{sp}}) · {{votes}} pozitív értékelés ({{vp}}) · {{comments}} megjegyzés + {{replies}} válasz ({{cp}})", "infoReply": "az első válaszodért minden egyes Assistant-üzenet után a saját Buildeden (Buildenként legfeljebb {{n}})", "commentCap": "A megjegyzések időszakonként legfeljebb {{n}} pontot érnek. A Build-válaszok ezen felül számítanak, Buildenként legfeljebb {{r}} pontig.", "you": "Te", "votes": "Szavazatok", "viewProfile": "Profil megtekintése", "title": "Top építők", "showMore": "{{n}} további megjelenítése", "showLess": "Megmutatja kevesebbet", "shipped": "Kiszállítva", "pts": "{{n}} pont", "pt": "1 pont", "points": "Pontok", "month": "Ez a hónap", "join": "Posztolj egy megvalósuló promptot, hogy felkerülj a táblára", "infoVote": "szavazatonként a kéréseidre", "infoTitle": "Hogyan működnek a pontok", "infoShipped": "megvalósult kérésenként", "infoLabel": "Hogyan működnek a pontok", "infoComment": "hozzászólásonként más kérésére", "gap": "{{n}} pont kell, hogy megelőzd: {{name}}", "comments": "Hozzászólások", "allTime": "Az egész időtartam"},
     "prompts": "Utasítások",
     "queued": "Sorban",
     "promptPageTitle": "Build",
@@ -9889,6 +9894,9 @@
     "priceChartCleared": "Árgráf törölve. Rögzített referenciaár: $0.0001. Az végrehajtási árak az elérhető rendelésektől függnek."
   },
   "editor": {
+    "original": "Eredeti",
+    "end": "Vége",
+    "start": "Kezdete",
     "stage": {
       "create": "3D színpad hozzáadása",
       "title": "3D jelenetszínpad",
@@ -13426,6 +13434,22 @@
     "reminderLater": "Most nem"
   },
   "copy": {
+    "9db7b5ba03bb": "Visszahelyezve a Kérelmek közé",
+    "bb2be752e079": "Nem sikerült módosítani az állapotot",
+    "ae6a0ffbe609": "Sorban állóként jelölve",
+    "ad389aa4c08e": "Miért:",
+    "89b4d1850766": "Azok a kérések, amelyeket most nem tudunk megvalósítani, itt jelennek meg az indoklással.",
+    "79688f176607": "Nem megvalósíthatónak jelölve",
+    "78b3ae9561ee": "Semmi sincs kizárva",
+    "63eb38b938b8": "Megjelölés sorban állóként",
+    "465fe84f18fc": "Megjelölés nem megvalósíthatóként",
+    "3ee050a08bfa": "Vissza a Buildhez",
+    "3d024b567634": "Rövid indoklás, amelyet mások látni fognak",
+    "366cb56b38ce": "Megvalósítottként jelölve",
+    "2fffca525795": "Megjelölés megvalósítottként",
+    "2ab63e6ced90": "Nem megvalósítható",
+    "0d24977e6943": "Indoklás szerkesztése",
+    "0a54f1d10336": "Miért nem megvalósítható? (nem kötelező)",
     "1944d5ab19cd": "Fordítsd le magyarra",
     "98cdcf4f2415": "Nyelvek keresése",
     "48bec8529d3f": "A(z) {{language}}-ból fordítva",

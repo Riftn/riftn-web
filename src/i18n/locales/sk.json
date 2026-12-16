@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Načítava sa…", "sourceError": "Zdroj sa nepodarilo načítať. Skúste znova", "parentFolder": "Nadradený priečinok", "docsOnly": "Iba dokumentácia", "people": "Ľudia", "repositories": "Repozitáre", "copyLink": "Kopírovať odkaz na Riftn Git", "linkCopied": "Odkaz skopírovaný", "share": "Zdieľať", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Upraviť video"},
   "collected": {
     "removeShown": "Odober {{name}} z peňaženky",
     "oldestFirst": "Najstaršie ako prvé",
@@ -1488,6 +1490,7 @@
     "publicChatInBarDesc": "Jedným ťuknutím do Verejného chatu z lišty v dolnej časti obrazovky"
   },
   "common": {
+    "play": "Prehrať",
     "showMore": "Zobraziť viac",
     "copy": "Kopírovať",
     "download": "Stiahnuť",
@@ -2415,6 +2418,8 @@
     "followBack": "Sledovať späť"
   },
   "features": {
+    "videoEditFailed": "Toto video sa nepodarilo exportovať. Zrušením zachováte originál.",
+    "topBuilders": {"showEveryone_other": "Zobraziť všetkých {{count}} tvorcov", "showEveryone_one": "Zobraziť {{count}} tvorcu", "replyBreakdown": "{{shipped}} odoslaných ({{sp}}) · {{votes}} hlasov za ({{vp}}) · {{comments}} komentárov + {{replies}} odpovedí ({{cp}})", "infoReply": "za prvú odpoveď po každej správe asistenta vo vlastnom builde (až do {{n}} na každý build)", "commentCap": "Za komentáre môžete za obdobie získať až {{n}} bodov. Odpovede v builde sa započítavajú navyše, až do {{r}} bodov za každý build.", "you": "Vy", "votes": "Hlasy", "viewProfile": "Zobraziť profil", "title": "Top tvorcovia", "showMore": "Zobraziť ďalších {{n}}", "showLess": "Zobraziť menej", "shipped": "Vydané", "pts": "{{n}} b.", "pt": "1 b.", "points": "Body", "month": "Tento mesiac", "join": "Zverejnite prompt, ktorý sa dodá, a pridajte sa do rebríčka", "infoVote": "za hlas za pri vašich požiadavkách", "infoTitle": "Ako fungujú body", "infoShipped": "za dodanú požiadavku", "infoLabel": "Ako fungujú body", "infoComment": "za komentár k cudzej požiadavke", "gap": "{{n}} b. na predbehnutie {{name}}", "comments": "Komentáre", "allTime": "Celý čas"},
     "prompts": "Výzvy",
     "queued": "Vo fronte",
     "promptPageTitle": "Buduj",
@@ -9983,6 +9988,9 @@
     "priceChartCleared": "Cena lístka bola odstránená. Fixná referenčná cena: $0.0001. Exekučné ceny sú závislé od dostupných objednávok."
   },
   "editor": {
+    "original": "Originál",
+    "end": "Koniec",
+    "start": "Začiatok",
     "stage": {
       "create": "Pridať 3D scénu",
       "title": "3D scéna",
@@ -13520,6 +13528,22 @@
     "reminderLater": "Ne teraz"
   },
   "copy": {
+    "9db7b5ba03bb": "Presunuté späť do Žiadostí",
+    "bb2be752e079": "Stav sa nepodarilo zmeniť",
+    "ae6a0ffbe609": "Označené ako v poradí",
+    "ad389aa4c08e": "Dôvod:",
+    "89b4d1850766": "Požiadavky, ktoré teraz nemôžeme zrealizovať, sa tu zobrazia aj s dôvodom.",
+    "79688f176607": "Označené ako nerealizovateľné",
+    "78b3ae9561ee": "Nič nebolo vylúčené",
+    "63eb38b938b8": "Označiť ako v poradí",
+    "465fe84f18fc": "Označiť ako nerealizovateľné",
+    "3ee050a08bfa": "Späť na Build",
+    "3d024b567634": "Krátky dôvod, ktorý ľudia uvidia",
+    "366cb56b38ce": "Označené ako dodané",
+    "2fffca525795": "Označiť ako dodané",
+    "2ab63e6ced90": "Nerealizovateľné",
+    "0d24977e6943": "Upraviť dôvod",
+    "0a54f1d10336": "Prečo to nie je realizovateľné? (voliteľné)",
     "3f9b2c71d0a4": "Výsledky: {{n}}",
     "8c4e1a6b2f57": "pre „{{query}}“",
     "1d7234ff1b79": "v {{feed}}",

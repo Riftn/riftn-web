@@ -273,7 +273,7 @@ function ValueTag({ item, size, lane, still }: { item: ReactionParticle; size: n
     return () => animation.cancel();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  return <span ref={ref} data-live-reaction-value
+  return <span ref={ref} data-live-reaction-value data-keep-dark
     className="absolute left-0 top-0 whitespace-nowrap text-[15px] font-extrabold leading-none tabular-nums text-white"
     style={{ opacity: 0, willChange: 'transform, opacity', textShadow: '0 1px 2px rgb(0 0 0 / 0.8), 0 0 8px rgb(0 0 0 / 0.4)' }}
   >+{item.value}</span>;

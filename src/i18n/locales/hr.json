@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Učitavanje…", "sourceError": "Nije moguće učitati izvor. Pokušaj ponovno", "parentFolder": "Nadređena mapa", "docsOnly": "Samo dokumentacija", "people": "Osobe", "repositories": "Repozitoriji", "copyLink": "Kopiraj Riftn Git poveznicu", "linkCopied": "Poveznica je kopirana", "share": "Podijeli", "backToBuild": "← Izrada"},
+  "upload": {"editVideo": "Uredi video"},
   "collected": {
     "removeShown": "Uklonite {{name}} iz novčanika",
     "oldestFirst": "Najstarije prvo",
@@ -1484,6 +1486,7 @@
     "publicChatInBarDesc": "Jednim dodirom u Javni chat iz trake na dnu zaslona"
   },
   "common": {
+    "play": "Reproducir",
     "copy": "Kopiraj",
     "confirm": "Potvrdi",
     "mute": "Isključi zvuk",
@@ -2359,6 +2362,8 @@
     "followBack": "Slijedi nazad"
   },
   "features": {
+    "videoEditFailed": "Nije moguće izvesti ovaj videozapis. Odustani da bi sačuvao izvornik.",
+    "topBuilders": {"showEveryone_other": "Prikaži sve osobe koje izrađuju {{count}}", "showEveryone_one": "Prikaži osobu koja izrađuje {{count}}", "replyBreakdown": "{{shipped}} isporučeno ({{sp}}) · {{votes}} glasova za ({{vp}}) · {{comments}} komentara + {{replies}} odgovora ({{cp}})", "infoReply": "za tvoj prvi odgovor nakon svake poruke asistenta u vlastitoj izradi (do {{n}} po izradi)", "commentCap": "Komentari donose do {{n}} bodova po razdoblju. Odgovori u izradi računaju se povrh toga, do {{r}} bodova po izradi.", "you": "Vi", "votes": "Glasovi", "viewProfile": "Prikaži profil", "title": "Najbolji graditelji", "showMore": "Prikaži još {{n}}", "showLess": "Prikaži manje", "shipped": "Isporučeno", "pts": "{{n}} bod.", "pt": "1 bod", "points": "Bodovi", "month": "Ovaj mjesec", "join": "Objavite prijedlog koji bude isporučen i uđite na ljestvicu", "infoVote": "po glasu za vaše zahtjeve", "infoTitle": "Kako funkcioniraju bodovi", "infoShipped": "po isporučenom zahtjevu", "infoLabel": "Kako funkcioniraju bodovi", "infoComment": "po komentaru na tuđi zahtjev", "gap": "{{n}} bod. do prestizanja {{name}}", "comments": "Komentari", "allTime": "Sve vrijeme"},
     "prompts": "Podstaci",
     "queued": "U redu",
     "promptPageTitle": "Build",
@@ -9883,6 +9888,9 @@
     "priceChartCleared": "Grafikon cijena obrisan. Fiksna referentna cijena: $0.0001. Izvršne cijene ovisne su o dostupnim narudžbinama."
   },
   "editor": {
+    "original": "Izvorno",
+    "end": "Kraj",
+    "start": "Početak",
     "stage": {
       "create": "Dodaj 3D pozornicu",
       "title": "3D pozornica scene",
@@ -13420,6 +13428,22 @@
     "reminderLater": "Ne sada"
   },
   "copy": {
+    "9db7b5ba03bb": "Vraćeno u Zahtjeve",
+    "bb2be752e079": "Nije moguće promijeniti status",
+    "ae6a0ffbe609": "Označeno kao U redu čekanja",
+    "ad389aa4c08e": "Zašto:",
+    "89b4d1850766": "Ovdje se prikazuju zahtjevi koje trenutačno ne možemo izraditi, s razlogom.",
+    "79688f176607": "Označeno kao Nije izvedivo",
+    "78b3ae9561ee": "Ništa nije isključeno",
+    "63eb38b938b8": "Označi kao U redu čekanja",
+    "465fe84f18fc": "Označi kao Nije izvedivo",
+    "3ee050a08bfa": "Natrag na Build",
+    "3d024b567634": "Kratki razlog koji će ljudi vidjeti",
+    "366cb56b38ce": "Označeno kao Isporučeno",
+    "2fffca525795": "Označi kao Isporučeno",
+    "2ab63e6ced90": "Nije izvedivo",
+    "0d24977e6943": "Uredi razlog",
+    "0a54f1d10336": "Zašto ovo nije izvedivo? (neobavezno)",
     "1944d5ab19cd": "Prevedi na",
     "98cdcf4f2415": "Pretraži jezike",
     "48bec8529d3f": "Prevedeno s {{language}}",

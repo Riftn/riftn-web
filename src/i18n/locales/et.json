@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Laadimine…", "sourceError": "Lähtefaili ei õnnestunud laadida. Proovi uuesti", "parentFolder": "Vanemkaust", "docsOnly": "Ainult dokumentatsioon", "people": "Inimesed", "repositories": "Hoidlad", "copyLink": "Kopeeri Riftn Giti link", "linkCopied": "Link kopeeritud", "share": "Jaga", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Muuda videot"},
   "collected": {
     "removeShown": "Eemalda {{name}} oma rahakotist",
     "oldestFirst": "Vanemad eespool",
@@ -1484,6 +1486,7 @@
     "publicChatInBarDesc": "Ühe puudutusega avalikku vestlusse ekraani alumiselt ribalt"
   },
   "common": {
+    "play": "Esita",
     "copy": "Kopeeri",
     "confirm": "Kinnita",
     "mute": "Vaigista",
@@ -2359,6 +2362,8 @@
     "followBack": "Jälgi tagasi"
   },
   "features": {
+    "videoEditFailed": "Selle video eksportimine ebaõnnestus. Tühista, et originaal säiliks.",
+    "topBuilders": {"showEveryone_other": "Kuva kõik {{count}} ehitajat", "showEveryone_one": "Kuva {{count}} ehitaja", "replyBreakdown": "{{shipped}} saadetud ({{sp}}) · {{votes}} poolthäält ({{vp}}) · {{comments}} kommentaari + {{replies}} vastust ({{cp}})", "infoReply": "esimese vastuse eest pärast iga assistendi sõnumit sinu enda Buildis (kuni {{n}} Buildi kohta)", "commentCap": "Kommentaaride eest saab perioodi jooksul kuni {{n}} punkti. Buildi vastused annavad lisaks kuni {{r}} punkti Buildi kohta.", "you": "Sina", "votes": "Hääled", "viewProfile": "Vaata profiili", "title": "Parimad ehitajad", "showMore": "Näita veel {{n}}", "showLess": "Näita vähem", "shipped": "Tarnitud", "pts": "{{n}} p", "pt": "1 p", "points": "Punktid", "month": "Sel kuul", "join": "Tabelisse pääsemiseks postita viip, mis valmib", "infoVote": "iga poolthääle eest sinu taotlustel", "infoTitle": "Kuidas punktid toimivad", "infoShipped": "iga valmis taotluse eest", "infoLabel": "Kuidas punktid toimivad", "infoComment": "iga kommentaari eest kellegi teise taotlusel", "gap": "{{n}} p, et mööduda kasutajast {{name}}", "comments": "Kommentaarid", "allTime": "Kogu aeg"},
     "prompts": "Viibad",
     "queued": "Järjekorras",
     "promptPageTitle": "Ehita",
@@ -9883,6 +9888,9 @@
     "priceChartCleared": "Hinnaplaan on kustutatud. Stabiilne viitehind: $0.0001. Teostamise hinnad sõltuvad saadaval tellimustest."
   },
   "editor": {
+    "original": "Originaal",
+    "end": "Lõpp",
+    "start": "Algus",
     "stage": {
       "create": "Lisa 3D-lava",
       "title": "3D-stseeni lava",
@@ -13420,6 +13428,22 @@
     "reminderLater": "Ei praegu"
   },
   "copy": {
+    "9db7b5ba03bb": "Tõsteti tagasi jaotisse „Taotlused“",
+    "bb2be752e079": "Olekut ei õnnestunud muuta",
+    "ae6a0ffbe609": "Märgitud järjekorda",
+    "ad389aa4c08e": "Põhjus:",
+    "89b4d1850766": "Taotlused, mida me praegu ehitada ei saa, kuvatakse siin koos põhjusega.",
+    "79688f176607": "Märgitud teostamatuks",
+    "78b3ae9561ee": "Midagi pole välistatud",
+    "63eb38b938b8": "Märgi järjekorda",
+    "465fe84f18fc": "Märgi teostamatuks",
+    "3ee050a08bfa": "ehitama",
+    "3d024b567634": "Lühike põhjus, mida inimesed näevad",
+    "366cb56b38ce": "Märgitud valmis",
+    "2fffca525795": "Märgi valmis",
+    "2ab63e6ced90": "Pole teostatav",
+    "0d24977e6943": "Muuda põhjust",
+    "0a54f1d10336": "Miks see pole teostatav? (valikuline)",
     "1944d5ab19cd": "Tõlgi keelde",
     "98cdcf4f2415": "Otsi keeli",
     "48bec8529d3f": "Tõlgitud {{language}}",

@@ -16,6 +16,7 @@ export default function ChristmasIntro({ onDone }: { onDone: () => void }) {
     : t('settings.christmasIntroGreeting', { defaultValue: 'Happy holidays' });
   const rtl = i18n.dir() === 'rtl';
   const canvas = useRef<HTMLCanvasElement>(null);
+  const [ready, setReady] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
@@ -23,7 +24,10 @@ export default function ChristmasIntro({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     if (!canvas.current) return;
     try {
-      return playChristmasScene(canvas.current, scene, greeting, rtl);
+      const stop = playChristmasScene(canvas.current, scene, greeting, rtl);
+      // The first frame is drawn synchronously, so the page never sees an empty cover.
+      setReady(true);
+      return stop;
     } catch {
       // The intro is optional on devices without a working canvas.
       doneRef.current();
@@ -35,9 +39,10 @@ export default function ChristmasIntro({ onDone }: { onDone: () => void }) {
       const timer = window.setTimeout(() => doneRef.current(), FADE_MS);
       return () => window.clearTimeout(timer);
     }
+    if (!ready) return;
     const timer = window.setTimeout(() => setLeaving(true), PLAY_MS);
     return () => window.clearTimeout(timer);
-  }, [leaving]);
+  }, [leaving, ready]);
 
   return createPortal(
     <button
@@ -45,6 +50,7 @@ export default function ChristmasIntro({ onDone }: { onDone: () => void }) {
       className="riftn-xmas-intro"
       data-keep-dark
       data-scene={scene}
+      data-ready={ready ? '' : undefined}
       data-leaving={leaving ? '' : undefined}
       aria-label={greeting}
       onClick={() => setLeaving(true)}

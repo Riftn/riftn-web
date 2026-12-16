@@ -2895,7 +2895,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             beside the coins: reactions climb the lane below it and are
             pulled into it. Inline and fullscreen alike. */}
         {desktop && !immersive && stream.isLive && !streamEnded && (
-          <div data-live-likes-corner className={cn('pointer-events-none absolute top-3 z-20', isFullscreen && fullscreenChat && chatSlot ? 'right-[calc(min(380px,40%)+0.75rem)]' : 'right-3')}>
+          <div data-live-likes-corner data-keep-dark className={cn('pointer-events-none absolute top-3 z-20', isFullscreen && fullscreenChat && chatSlot ? 'right-[calc(min(380px,40%)+0.75rem)]' : 'right-3')}>
             <LikesChip count={liveTapCount} />
           </div>
         )}
