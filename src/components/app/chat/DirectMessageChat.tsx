@@ -3808,11 +3808,11 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
       {/* Header. The shell carries no fill now, so the bar is separated by a
           hairline instead of sitting on its own slightly-lighter slab. */}
       {phoneB ? (
-        <div data-chat-header data-chat-header-b className="flex items-start border-b border-white/[0.07] px-2 pb-2 pt-1">
-          <div className="flex w-[108px] shrink-0 items-center pt-1">
+        <div data-chat-header data-chat-header-b className="relative flex items-start border-b border-white/[0.07] px-2 pb-2 pt-1">
+          <div className="absolute start-2 top-1 z-10 flex h-10 items-center">
             <Button
               variant="ghost"
-              size="icon"
+              size="iconCompact"
               onClick={onBack}
               data-swipe-back
               aria-label={_copy('common.back', { defaultValue: 'Back' })}
@@ -3845,7 +3845,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
             </span>
             {!isGroupChat && (typingStatus || <span className="max-w-full truncate text-[11px] [&_p]:truncate [&_p]:text-[11px]"><LastSeenLine address={otherUser?.address} customs={peerProfile?.customs} /></span>)}
           </Link>
-          <div className="flex w-[108px] shrink-0 items-center justify-end gap-0.5 pt-1 [&_button]:h-8 [&_button]:w-8">
+          <div className="absolute end-2 top-1 z-10 flex h-10 items-center justify-end gap-1 [&_button]:h-9 [&_button]:w-9 [&_button]:rounded-xl">
             {!isGroupChat && isAssistantAddress(otherUser?.address) && (
               <>
                 <BuilderSpaceButton compact className="text-zinc-300 hover:text-white hover:bg-zinc-800" />

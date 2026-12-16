@@ -2407,7 +2407,7 @@
     "deleteAccountData": "Delete account or data",
     "deleteAccountDataDesc": "Request removal of your account or your data",
     "doNotDisturb": "Do not disturb",
-    "doNotDisturbDesc": "Mute all message notifications",
+    "doNotDisturbDesc": "Mute message alerts while the app is open",
     "comingSoon": "Coming soon",
     "tipsOffNote": "Tips and sends to you are off while this is on. Turn it off to get tipped again.",
     "walletUnlockInterval": "Wallet unlock prompt",
@@ -15178,6 +15178,8 @@
     "skippedOtherToast": "Skipped {{platforms}}: they couldn't take this post."
   },
   "dm": {
+    "trayAsk": "Ask @assistant",
+    "attachFileOrAudio": "File or audio",
     "videoNotePlay": "Play video note",
     "videoNotePause": "Pause video note",
     "videoNoteFailed": "This video note can't play",
@@ -24792,6 +24794,10 @@
     "neverLink": "The Riftn team will never DM you a link to fix your profile or wallet. Do not open links, connect your wallet or sign anything. Block and report this account."
   },
   "post": {
+    "takePhotoOrVideo": "Take photo or record video",
+    "insertEmoji": "Insert emoji",
+    "enhanceText": "Enhance text",
+    "edited": "Edited",
     "studio": {
       "music": "Music",
       "musicOn": "Music video",

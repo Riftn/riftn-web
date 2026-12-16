@@ -51,7 +51,7 @@ const SLIDE_EASE = 'cubic-bezier(0.45, 0, 0.1, 1)';
 const STRIP_REACH = 12;
 
 const ICON_BUTTON =
-  'flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-white transition-transform active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60';
+  'relative flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-white transition-transform after:absolute after:-inset-y-1 active:scale-[0.97] active:bg-black/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60';
 const ON_PICTURE = 'drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]';
 
 function ChannelLogo({ channel, size, eager }: { channel: TVChannel; size: number; eager?: boolean }) {

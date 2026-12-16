@@ -2412,7 +2412,7 @@
     "deleteAccountData": "Hesabı veya verileri sil",
     "deleteAccountDataDesc": "Hesabınızın veya verilerinizin kaldırılması için talepler",
     "doNotDisturb": "Rahatsız etmeyin",
-    "doNotDisturbDesc": "Tüm mesaj bildirimlerini sessize al",
+    "doNotDisturbDesc": "Uygulama açıkken mesaj bildirimlerini sessize al",
     "comingSoon": "Çok yakında",
     "tipsOffNote": "Bu açıkken sana bahşiş ve gönderim kapalıdır. Tekrar bahşiş almak için kapat.",
     "walletUnlockInterval": "Cüzdan şifresi açma uyarısı",
@@ -15192,6 +15192,8 @@
     "skippedOtherToast": "{{platforms}} atlandı: Bu gönderiyi alamadılar."
   },
   "dm": {
+    "trayAsk": "@assistant kullanıcısına sor",
+    "attachFileOrAudio": "Dosya veya ses",
     "videoNotePlay": "Görüntülü notu oynat",
     "videoNotePause": "Görüntülü notu duraklat",
     "videoNoteFailed": "Bu görüntülü not oynatılamıyor",
@@ -24833,6 +24835,10 @@
     "neverLink": "Riftn ekibi profilinizi veya cüzdanınızı düzeltmeniz için size asla bağlantı içeren bir DM göndermez. Bağlantıları açmayın, cüzdanınızı bağlamayın veya hiçbir şeyi imzalamayın. Bu hesabı engelleyin ve bildirin."
   },
   "post": {
+    "takePhotoOrVideo": "Fotoğraf çek veya video kaydet",
+    "insertEmoji": "Emoji ekle",
+    "enhanceText": "Metni iyileştir",
+    "edited": "Düzenlendi",
     "studio": {
       "music": "Müzik",
       "musicOn": "Müzik videosu",

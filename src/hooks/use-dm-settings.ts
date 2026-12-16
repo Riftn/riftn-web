@@ -1,5 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import { useState } from 'react';
+import { setDmMuted, useDmMute } from './use-dm-mute';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { apiCall } from '@/lib/api/dehub/core';
@@ -21,8 +21,6 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
  */
 export type WhoCanMessage = 'everyone' | 'no-new' | 'none';
 
-/** Shared with mobile's `DND_KEY`. */
-const DND_STORAGE_KEY = 'dehub_dm_dnd';
 
 interface DmStatusResponse {
   disables?: string[];
@@ -83,11 +81,7 @@ export function useDmSettings() {
 
   const whoCanMessage = deriveWhoCanMessage(dmStatus?.disables);
   const messageFee = dmStatus?.perMessageFee ?? 0;
-  // Do Not Disturb is device-local on both clients. Key matches mobile's
-  // `DND_KEY` (components/Settings/DMSettingsSection.tsx) so the two agree.
-  const [doNotDisturb, setDoNotDisturbLocal] = useState(() => {
-    try { return localStorage.getItem(DND_STORAGE_KEY) === 'true'; } catch { return false; }
-  });
+  const doNotDisturb = useDmMute();
 
   // Update DM status (who can message)
   const updateMutation = useMutation({
@@ -144,8 +138,10 @@ export function useDmSettings() {
       updateFeeMutation.mutate(fee, { onSuccess: onSaved });
     },
     updateDoNotDisturb: (enabled: boolean) => {
-      setDoNotDisturbLocal(enabled);
-      try { localStorage.setItem(DND_STORAGE_KEY, String(enabled)); } catch {}
+      if (!setDmMuted(enabled)) {
+        toast.error(_copy('copy.6191770d00b1', 'Failed to update DM settings'));
+        return;
+      }
       toast.success(_copy("copy.0f88edcda292", { defaultValue: "DM settings updated" }));
     },
   };

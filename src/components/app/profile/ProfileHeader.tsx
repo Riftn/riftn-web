@@ -419,7 +419,7 @@ export function ProfileHeader({
                   variant="glass"
                   size="sm"
                   className="rounded-xl gap-2"
-                  onClick={() => navigate('/app/settings')}
+                  onClick={() => navigate('/app/settings?highlight=display-name')}
                 >
                   <Pencil className="w-4 h-4" />{_copy("copy.fec2ac0f4cf1", { defaultValue: "Edit Profile" })}</Button>
               ) : isBlocked ? (

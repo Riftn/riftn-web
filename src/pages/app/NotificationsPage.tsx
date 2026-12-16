@@ -1337,7 +1337,7 @@ function NotificationFollowBack({ address, notification, onEngaged }: {
         void toggleFollow(false, { name: notification.actor?.username || notification.actorUsername });
       }}
       data-feed-pill="primary"
-      className="mt-2.5 h-[30px] px-3.5 rounded-full text-[13px] font-semibold flex items-center gap-1 transition-opacity"
+      className="mt-2.5 relative h-[30px] px-3.5 rounded-[10px] after:absolute after:-inset-y-[7px] after:-inset-x-1 text-[13px] font-semibold flex items-center gap-1 transition-opacity"
     >
       <UserPlus className="w-3 h-3" />{t('follow.followBack', { defaultValue: 'Follow back' })}
     </button>
@@ -1969,7 +1969,7 @@ export const NotificationItem = memo(function NotificationItem({
             type="button"
             onClick={(event) => { event.stopPropagation(); markEngaged(); navigate(watchLink); }}
             data-feed-pill="primary"
-            className="mt-2.5 h-[30px] px-3.5 rounded-full text-[13px] font-semibold flex items-center gap-1 transition-opacity"
+            className="mt-2.5 relative h-[30px] px-3.5 rounded-[10px] after:absolute after:-inset-y-[7px] after:-inset-x-1 text-[13px] font-semibold flex items-center gap-1 transition-opacity"
           >
             <Radio className="w-3 h-3" />{t('copy.42f3cc7b5f71', { defaultValue: 'Watch now' })}
           </button>
@@ -1992,19 +1992,19 @@ export const NotificationItem = memo(function NotificationItem({
 
         {/* Follow request accept/reject buttons — inline under text on mobile */}
         {isFollowRequest && !followRequestAction && (
-          <div className="flex items-center gap-2 mt-2.5" onClick={(e) => e.stopPropagation()}>
+          <div className="flex flex-wrap items-center gap-2 mt-2.5" onClick={(e) => e.stopPropagation()}>
             <button
               onClick={() => handleFollowRequestAction('accept')}
               disabled={followRequestLoading !== null}
               data-feed-pill="primary"
-              className="h-[30px] px-3.5 rounded-full text-[13px] font-semibold flex items-center gap-1 transition-opacity disabled:opacity-50"
+              className="relative h-[30px] px-3.5 rounded-[10px] after:absolute after:-inset-y-[7px] after:-inset-x-1 text-[13px] font-semibold flex items-center gap-1 transition-opacity disabled:opacity-50"
             >
               {followRequestLoading === 'accept' ? <Loader2 className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" />}{_copy("copy.89713b9c9c1b", { defaultValue: "Accept" })}</button>
             <button
               onClick={() => handleFollowRequestAction('reject')}
               disabled={followRequestLoading !== null}
               data-feed-pill="ghost"
-              className="h-[30px] px-3.5 rounded-full border border-white/20 text-white text-[13px] font-semibold flex items-center gap-1 transition-colors disabled:opacity-50"
+              className="relative h-[30px] px-3.5 rounded-[10px] after:absolute after:-inset-y-[7px] after:-inset-x-1 border border-white/20 text-white text-[13px] font-semibold flex items-center gap-1 transition-colors disabled:opacity-50"
             >
               {followRequestLoading === 'reject' ? <Loader2 className="w-3 h-3 animate-spin" /> : <XIcon className="w-3 h-3" />}{_copy("copy.ab604a360777", { defaultValue: "Reject" })}</button>
           </div>
@@ -2025,7 +2025,7 @@ export const NotificationItem = memo(function NotificationItem({
             <button
               onClick={() => setShowAppealDrawer(true)}
               data-feed-pill="ghost"
-              className="h-[30px] px-3.5 rounded-full border border-white/20 text-white text-[13px] font-semibold flex items-center gap-1 transition-colors"
+              className="relative h-[30px] px-3.5 rounded-[10px] after:absolute after:-inset-y-[7px] after:-inset-x-1 border border-white/20 text-white text-[13px] font-semibold flex items-center gap-1 transition-colors"
             >
               <Scale className="w-3 h-3" />{_copy("copy.b8b66bda14ac", { defaultValue: "Appeal" })}</button>
           </div>

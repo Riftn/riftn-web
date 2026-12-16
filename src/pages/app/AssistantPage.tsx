@@ -2198,7 +2198,7 @@ function AssistantPageForAccount() {
 
   // One message box for both spots: the middle of the empty screen, and the
   // bottom once a chat is going. Only one is ever mounted, so the refs hold.
-  const composerIconBtn = "h-9 w-9 shrink-0 rounded-full flex items-center justify-center text-white/65 hover:text-white hover:bg-white/10 transition-colors disabled:opacity-30 disabled:hover:bg-transparent";
+  const composerIconBtn = "h-9 w-9 shrink-0 rounded-xl flex items-center justify-center text-white/65 hover:text-white hover:bg-white/10 transition-colors disabled:opacity-30 disabled:hover:bg-transparent";
   const composer = (
     <div>
       {attachedImage && (
@@ -2358,8 +2358,8 @@ function AssistantPageForAccount() {
             type="button"
             onClick={() => fileInputRef.current?.click()}
             className={composerIconBtn}
-            aria-label={t('assistant.attachFile')}
-            title={t('assistant.attachFile')}
+            aria-label={t('comments.attachImage')}
+            title={t('comments.attachImage')}
           >
             <Paperclip className="w-[18px] h-[18px]" />
           </button>
@@ -2403,7 +2403,7 @@ function AssistantPageForAccount() {
             type="button"
             onClick={() => handleSend()}
             disabled={(!input.trim() && !isRecording) || isLoading}
-            className="h-9 w-9 shrink-0 rounded-full flex items-center justify-center bg-white text-black transition-opacity disabled:opacity-25 disabled:cursor-not-allowed"
+            className="h-9 w-9 shrink-0 rounded-xl flex items-center justify-center bg-white text-black transition-opacity disabled:opacity-25 disabled:cursor-not-allowed"
             aria-label={_copy("copy.f6f4688ff23d", { defaultValue: "Send" })}
           >
             <Send className="w-[17px] h-[17px]" />

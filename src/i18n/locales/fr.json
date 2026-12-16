@@ -2407,7 +2407,7 @@
     "deleteAccountData": "Supprimer le compte ou les données",
     "deleteAccountDataDesc": "Demander la suppression de votre compte ou de vos données",
     "doNotDisturb": "Ne pas déranger",
-    "doNotDisturbDesc": "Couper toutes les notifications de messages",
+    "doNotDisturbDesc": "Couper les alertes de messages lorsque l’application est ouverte",
     "comingSoon": "Bientôt",
     "tipsOffNote": "Les pourboires et envois vers toi sont désactivés tant que cette option est activée. Désactive-la pour recevoir à nouveau des pourboires.",
     "walletUnlockInterval": "Invite de déverrouillage du portefeuille",
@@ -15184,6 +15184,8 @@
     "skippedOtherToast": "{{platforms}} : ils n'ont pas pu accepter cette publication."
   },
   "dm": {
+    "trayAsk": "Demander à @assistant",
+    "attachFileOrAudio": "Fichier ou audio",
     "videoNotePlay": "Lire la note vidéo",
     "videoNotePause": "Mettre la note vidéo en pause",
     "videoNoteFailed": "Cette note vidéo ne peut pas être lue",
@@ -24825,6 +24827,10 @@
     "neverLink": "L'équipe Riftn ne vous enverra jamais de message privé avec un lien pour réparer votre profil ou votre portefeuille. N'ouvrez aucun lien, ne connectez pas votre portefeuille et ne signez rien. Bloquez et signalez ce compte."
   },
   "post": {
+    "takePhotoOrVideo": "Prendre une photo ou filmer une vidéo",
+    "insertEmoji": "Insérer un emoji",
+    "enhanceText": "Améliorer le texte",
+    "edited": "Modifiée",
     "studio": {
       "music": "Musique",
       "musicOn": "Clip musical",

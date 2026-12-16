@@ -1242,32 +1242,27 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
           </div>
           {trayOpen && (
             <div data-chat-tray className="grid grid-cols-4 gap-x-1 gap-y-3 px-0.5 pb-1 pt-3">
-              {onTipClick && (
-                <TrayCell label={_copy('dm.trayTip', { defaultValue: 'Tip' })}>
-                  <button type="button" onClick={() => { setTrayOpen(false); onTipClick(); }}><Gem /></button>
+              {allowDocuments && (
+                <TrayCell label={_copy('dm.attachFileOrAudio')} onClick={() => { setTrayOpen(false); fileInputRef.current?.click(); }}>
+                  <Paperclip />
                 </TrayCell>
+              )}
+              {onTipClick && (
+                <TrayCell label={_copy('dm.trayTip', { defaultValue: 'Tip' })} onClick={() => { setTrayOpen(false); onTipClick(); }}><Gem /></TrayCell>
               )}
               {onPollClick && (
-                <TrayCell label={_copy('dm.trayPoll', { defaultValue: 'Poll' })}>
-                  <button type="button" onClick={() => { setTrayOpen(false); onPollClick(); }}><BarChart3 /></button>
-                </TrayCell>
+                <TrayCell label={_copy('dm.trayPoll', { defaultValue: 'Poll' })} onClick={() => { setTrayOpen(false); onPollClick(); }}><BarChart3 /></TrayCell>
               )}
               {onScheduleClick && (
-                <TrayCell label={_copy('dm.traySchedule', { defaultValue: 'Schedule' })}>
-                  <button type="button" data-chat-tool="schedule" className="relative" onClick={() => { setTrayOpen(false); scheduleDraft(); }}>
+                <TrayCell label={_copy('dm.traySchedule', { defaultValue: 'Schedule' })} data-chat-tool="schedule" onClick={() => { setTrayOpen(false); scheduleDraft(); }}>
                     <Clock />
                     {scheduledCount > 0 && <span aria-hidden className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-current" />}
-                  </button>
-                </TrayCell>
+                  </TrayCell>
               )}
               {onNoteClick && (
-                <TrayCell label={_copy('notes.yourNote', { defaultValue: 'Your note' })}>
-                  <button type="button" data-chat-tool="note" onClick={() => { setTrayOpen(false); onNoteClick(); }}><Quote /></button>
-                </TrayCell>
+                <TrayCell label={_copy('notes.yourNote', { defaultValue: 'Your note' })} data-chat-tool="note" onClick={() => { setTrayOpen(false); onNoteClick(); }}><Quote /></TrayCell>
               )}
-              <TrayCell label={_copy('dm.trayAsk', { defaultValue: 'Ask @assistant' })}>
-                <button type="button" onClick={() => { setTrayOpen(false); handleAskAssistant(); }}><MessageCircleQuestion /></button>
-              </TrayCell>
+              <TrayCell label={_copy('dm.trayAsk', { defaultValue: 'Ask @assistant' })} onClick={() => { setTrayOpen(false); handleAskAssistant(); }}><MessageCircleQuestion /></TrayCell>
             </div>
           )}
         </>
@@ -1593,17 +1588,19 @@ export function ChatInput({ onSendMessage, onTypingActivity, groupPhotos = false
 const ROW_A_BUTTON = 'grid h-[38px] w-[38px] shrink-0 place-items-center rounded-[10px] bg-transparent p-0 transition-opacity disabled:cursor-default disabled:opacity-45 active:opacity-60 [&>svg]:h-5 [&>svg]:w-5';
 
 /** One tile in the phone composer's + drawer: the icon with its name under it. */
-function TrayCell({ label, children }: { label: string; children: ReactNode }) {
+function TrayCell({ label, children, onClick, ...props }: {
+  label: string;
+  children: ReactNode;
+  onClick: () => void;
+  'data-chat-tool'?: string;
+}) {
   return (
-    <div
-      data-tray-cell
-      className={cn(
-        'flex min-w-0 flex-col items-center gap-1.5 text-center',
-        '[&>button]:grid [&>button]:h-[54px] [&>button]:w-[54px] [&>button]:place-items-center [&>button]:rounded-[13px] [&>button]:text-white [&>button]:transition-opacity [&>button:disabled]:opacity-40 [&>button_svg]:!h-6 [&>button_svg]:!w-6',
-      )}
-    >
-      {children}
-      <span className="line-clamp-2 text-[11.5px] font-semibold leading-[14px] text-white">{label}</span>
-    </div>
+    <button type="button" data-tray-cell aria-label={label} onClick={onClick} {...props}
+      className="flex min-w-0 flex-col items-center gap-1.5 rounded-xl text-center text-white active:opacity-70">
+      <span data-tray-face className="relative grid size-[54px] place-items-center rounded-[13px] bg-white/[0.08] [&>svg]:size-[23px]">
+        {children}
+      </span>
+      <span className="line-clamp-2 text-[11.5px] font-semibold leading-[14px]">{label}</span>
+    </button>
   );
 }

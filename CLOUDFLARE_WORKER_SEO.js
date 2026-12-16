@@ -7498,7 +7498,7 @@ async function withInitialPublicContent(shell, page, pageStatus, showThread = fa
     : '');
   const body = page.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1] || '';
   const language = page.match(/<html\b[^>]*\blang="([^"]+)"/i)?.[1];
-  const style = `<style>#root .edge-public-content{box-sizing:border-box;max-width:74ch;margin:0 auto;padding:2rem 1rem;color:var(--boot-fg,CanvasText);background:var(--boot-bg,Canvas);line-height:1.55;overflow-wrap:anywhere}#root .edge-public-content img{max-width:100%;height:auto}#root .edge-public-content .dh-cta{display:none}
+  const style = `<style>#root .edge-public-content{box-sizing:border-box;max-width:74ch;margin:0 auto;padding:2rem 1rem;color:var(--boot-fg,CanvasText);background:var(--boot-bg,Canvas);line-height:1.55;overflow-wrap:anywhere}#root .edge-public-content img{max-width:100%;height:auto}#root .edge-public-content .dh-cta,#root>.edge-public-content~.bskel{display:none}
 #root .edge-public-content .dh-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 #root .edge-public-content .dh-head img{width:auto;height:26px}
 #root .edge-public-content .dh-watch-player{display:block;width:100%;aspect-ratio:16/9;max-height:70vh;object-fit:contain;background:#000;border-radius:16px}
@@ -7509,8 +7509,7 @@ async function withInitialPublicContent(shell, page, pageStatus, showThread = fa
   // in the open, the readable page sat there as plain text until the app
   // started and then swapped for a different layout. It stays as the
   // fallback for browsers without JavaScript, with its metadata in the head.
-  const readable = showThread ? body.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '') : body;
-  const initialBody = '<noscript><div class="edge-public-content">' + readable + '</div></noscript>';
+  const initialBody = showThread ? '<div class="edge-public-content">' + body.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '') + '</div>' : '<noscript><div class="edge-public-content">' + body + '</div></noscript>';
   const result = html.replace(PAGE_META_TAGS, '')
     .replace('<head>', () => '<head>' + meta + style + fallbackStyle)
     .replace(/<html\b[^>]*>/i, tag => language ? tag.replace(/\blang="[^"]*"/i, 'lang="' + language + '"') : tag)
@@ -8200,8 +8199,8 @@ async function handleRequest(request, env, ctx) {
       // The SPA shell names this deployment's chunks. Reusing an older shell
       // after a deploy can leave the editor importing files that no longer exist.
       // Hidden images still load during HTML parsing. Strip the homepage
-      // welcome panel from chat, Docs and posts before its art loads.
-      const stripHomeIntro = (initialPath === '/chat' || isDocsDocument || postDocument) && resp.ok && resp.body;
+      // welcome panel from chat and Docs before the browser sees its art.
+      const stripHomeIntro = (initialPath === '/chat' || isDocsDocument) && resp.ok && resp.body;
       const fresh = new Response(stripHomeIntro
         ? (await resp.text()).replace(/<!--home-intro-start-->[\s\S]*?<!--home-intro-end-->/, '')
         : resp.body, resp);

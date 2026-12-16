@@ -186,8 +186,8 @@ export default function AppsPage() {
                   type="button"
                   onClick={() => setCategory(c)}
                   aria-pressed={category === c}
-                  className={`shrink-0 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium transition-colors ${
-                    category === c ? 'text-white' : 'text-zinc-500 hover:text-zinc-300'
+                  className={`min-h-[30px] shrink-0 whitespace-nowrap rounded-[10px] px-3 py-1 text-xs font-medium transition-colors ${
+                    category === c ? 'bg-white/10 font-semibold text-white ring-1 ring-inset ring-white/20' : 'text-zinc-400 hover:text-zinc-300'
                   }`}
                 >
                   {c === 'all' ? t('miniApps.store.all') : t(`miniApps.category.${c}`)}

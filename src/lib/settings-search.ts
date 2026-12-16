@@ -45,6 +45,11 @@ export interface SettingsSearchEntry {
 export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   // Profile
   { tab: 'profile', anchor: 'cover-image', label: 'Cover Image', labelKey: 'copy.f94183029020', keywords: 'banner header photo' },
+  { tab: 'profile', anchor: 'account-type', label: 'Account type', labelKey: 'accountType.title', keywords: 'personal creator business category contact email professional brand shop' },
+  { tab: 'profile', anchor: 'github-link', label: 'GitHub', keywords: 'github git code developer connect verify link account' },
+  { tab: 'profile', anchor: 'own-ai-keys', label: 'Your own AI keys', labelKey: 'ownKeys.title', keywords: 'api key provider personal creator' },
+  { tab: 'profile', anchor: 'experience', label: 'Experience', labelKey: 'experience.title', keywords: 'career employer company job work history' },
+  { tab: 'profile', anchor: 'signed-follows', label: 'Your follows, on chain', labelKey: 'signedFollows.title', keywords: 'signed follows following onchain efp' },
   { tab: 'profile', anchor: 'profile-picture', label: 'Profile Picture', labelKey: 'settings.profilePicture', keywords: 'avatar photo pfp' },
   { tab: 'profile', anchor: 'display-name', label: 'Display Name', labelKey: 'settings.displayName', keywords: 'nickname rename' },
   { tab: 'profile', anchor: 'username', label: 'Username', labelKey: 'settings.username', keywords: 'handle rename @' },
@@ -102,6 +107,8 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
 
   // Notifications
   { tab: 'notifications', anchor: 'email-notifications', label: 'Email Notifications', labelKey: 'settings.emailNotifications', keywords: 'email inbox' },
+  { tab: 'notifications', anchor: 'muted-notification-accounts', label: 'Muted accounts', labelKey: 'notifications.mutedAccounts', keywords: 'alerts unmute silence muted users accounts' },
+  { tab: 'notifications', anchor: 'sms-notifications', label: 'Text Notifications', labelKey: 'settings.smsNotifications', keywords: 'text sms mobile phone alerts' },
   { tab: 'notifications', anchor: 'browser-notifications', label: 'Browser Notifications', labelKey: 'settings.browserNotifications', keywords: 'push desktop permission alerts' },
   { tab: 'notifications', anchor: 'notify-show-count', label: 'Show the number on the bell', labelKey: 'settings.notificationShowCount', keywords: 'badge count unread number bell red dot' },
   { tab: 'notifications', anchor: 'messages-show-count', label: 'Show the number on Messages', labelKey: 'settings.messagesShowCount', keywords: 'badge count unread number messages chat envelope red dot dms' },

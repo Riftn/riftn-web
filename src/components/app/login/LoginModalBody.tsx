@@ -969,7 +969,7 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
             value={email}
             onChange={(e) => { setEmail(e.target.value); if (emailError) setEmailError(''); if (emailSuggestion) setEmailSuggestion(null); }}
             disabled={isConnecting}
-            className="h-14 text-center bg-transparent border-white/30 text-white text-base placeholder:text-white/40 rounded-2xl"
+            className="h-14 text-center bg-transparent border-white/30 text-white text-base placeholder:text-white/40 rounded-xl"
           />
         </div>
         {emailError && <p className="text-red-400 text-sm">{emailError}</p>}
@@ -977,7 +977,7 @@ function LoginModalBodyInner({ open, step, setStep, layout = 'default', signingU
         <Button
           type="submit"
           disabled={isConnecting}
-          className="w-full h-14 bg-white hover:opacity-90 text-black text-base font-bold rounded-2xl"
+          className="w-full h-14 bg-white hover:opacity-90 text-black text-base font-bold rounded-xl"
         >
           {activeProvider === 'email' ? (
             <span className="flex items-center gap-2">
