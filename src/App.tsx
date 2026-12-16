@@ -64,6 +64,8 @@ const VotedOffToast = lazyWithRetry(() => import("@/components/app/VotedOffToast
 const DesktopWordmarkPreview = React.lazy(() => import("@/pages/DesktopWordmarkPreview"));
 const DexPoolPage = React.lazy(() => import("@/pages/app/DexPoolPage"));
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { isPostPagePath } from "@/lib/post-page-path";
+import { PostPageLoading } from "@/components/app/QuietPostLoading";
 import { loadPostPage } from "@/lib/preload-post-page";
 import { SurfaceTransition } from "@/components/transitions/SurfaceTransition";
 
@@ -340,6 +342,8 @@ const AppsDevPage = React.lazy(() => import("./pages/app/AppsDevPage"));
 // A route wait should not introduce a separate branded opening screen.
 const PageLoader = () => {
   const { t: copy } = _useCopy();
+  const { pathname } = useLocation();
+  if (isPostPagePath(pathname)) return <PostPageLoading />;
   return (
     <div role="status" aria-label={copy('copy.dc380888c4e2', { defaultValue: 'Loading' })} data-startup-skeleton className="min-h-[100dvh] w-full px-4 py-16">
       <div aria-hidden="true" className="mx-auto max-w-xl space-y-4">
@@ -1194,6 +1198,7 @@ function AppContent() {
 const WalletLoader = () => {
   const path = window.location.pathname;
   const isAppShellRoute = path === "/" || path === "/app" || path.startsWith("/app/");
+  if (isPostPagePath(path)) return <PostPageLoading />;
   if (isAppShellRoute) return <HomeShellSkeleton />;
   // Docs/blog readers (SEO landings) used to get a BLANK page here while the
   // wallet chunk loaded. Give them a neutral reading-page skeleton — plain
