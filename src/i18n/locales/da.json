@@ -4423,6 +4423,7 @@
     },
     "definitions": {
       "title": "Hvad tallene betyder",
+      "members": "Hver konto på Riftn, talt én gang.",
       "visitorsTerm": "Besøgende",
       "visitors": "— unikke IP-adresser, Cloudflare så den dag. Tæt på antal mennesker, men ikke det samme: et kontor på én forbindelse tæller én gang, og en telefon, der skifter mellem wifi og mobildata, tæller to gange.",
       "pageViewsTerm": "Sidevisninger",

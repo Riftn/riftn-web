@@ -4226,6 +4226,7 @@
     },
     "definitions": {
       "title": "搿些数字啥个意思",
+      "members": "Riftn 上每只账号，只算一趟。",
       "visitorsTerm": "访客",
       "visitors": "——Cloudflare 搿日看着个独立 IP 地址。接近真人数量，不过勿一样：共用一根线个办公室算一趟，而勒 Wi-Fi 搭移动数据之间切换个手机算两趟。",
       "pageViewsTerm": "页面浏览量",

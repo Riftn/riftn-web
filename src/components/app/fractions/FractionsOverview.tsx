@@ -1,9 +1,9 @@
 /**
  * Fractions overview
  * ==================
- * The main view of /fractions (the Market page): every part of the market on
- * one page, in the same order as the tabs (Fractions, NFTs, Drops, Accounts,
- * Usernames, Portfolio, Activity).
+ * The main views of /fractions (the Market page): the parts of one Market tab
+ * on one page. NFTs & Fractions shows Fractions, NFTs and Drops; Marketplace
+ * shows Accounts, Usernames and Stores.
  *
  * Each part gets the same fixed space, one row of square tiles, so a busy
  * market never pushes the next part down the page and nothing moves when the
@@ -15,7 +15,7 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { Activity, AtSign, Gem, Sparkles, Tag, Users } from 'lucide-react';
+import { Activity, AtSign, Gem, Sparkles, Store, Tag, Users } from 'lucide-react';
 import Wallet from '@/components/ui/cut-icons/wallet';
 import { AuthContext } from '@/contexts/AuthContext';
 import { PageSection } from '@/components/app/page-kit/PageKit';
@@ -37,6 +37,7 @@ import { useBrowseAccounts } from '@/hooks/use-account-market';
 import type { AccountListing } from '@/lib/api/dehub/account-market';
 import { buildAvatarUrl, deviceWidth } from '@/lib/media-url';
 import { formatCount } from '@/lib/format-count';
+import { useBrowseListings } from '@/hooks/use-stores';
 
 // The buy sheet carries the payment code; load it on the first tap.
 const BuyAccountDrawer = lazyWithRetry(() =>
@@ -45,8 +46,11 @@ const BuyAccountDrawer = lazyWithRetry(() =>
 const BuyUsernameDrawer = lazyWithRetry(() =>
   import('@/components/app/usernames/BuyUsernameDrawer').then((m) => ({ default: m.BuyUsernameDrawer })),
 );
+const ListingDetailDrawer = lazyWithRetry(() =>
+  import('@/components/app/stores/ListingDetailDrawer').then((m) => ({ default: m.ListingDetailDrawer })),
+);
 
-export type OverviewSection = 'browse' | 'nfts' | 'drops' | 'accounts' | 'usernames' | 'portfolio' | 'activity';
+export type OverviewSection = 'browse' | 'nfts' | 'drops' | 'accounts' | 'usernames' | 'stores' | 'portfolio' | 'activity';
 
 /** Tiles per row: phones scroll sideways through up to this many. */
 const ROW_MAX = 10;
@@ -434,6 +438,57 @@ function UsernamesRow() {
   );
 }
 
+interface StoreRowListing {
+  id: string;
+  title: string;
+  price: number | string;
+  images?: string[] | null;
+  stores?: { name?: string | null } | null;
+}
+
+function StoresRow() {
+  const { t } = useTranslation();
+  // Same query (and cache) as the Stores browse grid's first load.
+  const { data, isLoading } = useBrowseListings('all', 'newest', '');
+  const [selected, setSelected] = useState<StoreRowListing | null>(null);
+  const [drawerWanted, setDrawerWanted] = useState(false);
+  const rows = ((data ?? []) as StoreRowListing[]).slice(0, ROW_MAX);
+  const usd = (n: number | string) => `$${Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+  return (
+    <>
+      {drawerWanted ? (
+        <Suspense fallback={null}>
+          <ListingDetailDrawer listing={selected} open={!!selected} onClose={() => setSelected(null)} />
+        </Suspense>
+      ) : null}
+      {isLoading ? (
+        <RowFrame loading />
+      ) : !rows.length ? (
+        <RowFrame empty={<Empty icon={<Store />} text={t('fractions.storesNoneForSale', { defaultValue: 'Nothing in the stores yet' })} />} />
+      ) : (
+        <div className={ROW_CLASS}>
+          {rows.map((l) => {
+            const image = Array.isArray(l.images) ? l.images[0] : undefined;
+            return (
+              <Tile
+                key={l.id}
+                onClick={() => { setDrawerWanted(true); setSelected(l); }}
+                art={image ? (
+                  <img src={image} alt="" loading="lazy" className="h-full w-full object-cover" />
+                ) : (
+                  <span className="flex h-full w-full items-center justify-center pb-10 text-zinc-500 [&>svg]:h-8 [&>svg]:w-8"><Store /></span>
+                )}
+                title={l.title}
+                sub={l.stores?.name ? `${usd(l.price)} · ${l.stores.name}` : usd(l.price)}
+              />
+            );
+          })}
+        </div>
+      )}
+    </>
+  );
+}
+
 function PortfolioRow() {
   const { t } = useTranslation();
   const auth = useContext(AuthContext);
@@ -520,7 +575,7 @@ export function FractionsOverview({
   onOpenNft,
 }: {
   sections: OverviewSection[];
-  titles: Record<OverviewSection, string>;
+  titles: Partial<Record<OverviewSection, string>>;
   onSeeAll: (id: OverviewSection) => void;
   onOpenNft: (n: NftTarget) => void;
 }) {
@@ -530,13 +585,14 @@ export function FractionsOverview({
     drops: <DropsRow onOpenNft={onOpenNft} />,
     accounts: <AccountsRow />,
     usernames: <UsernamesRow />,
+    stores: <StoresRow />,
     portfolio: <PortfolioRow />,
     activity: <ActivityPart onOpenNft={onOpenNft} />,
   };
   return (
     <div className="flex flex-col gap-3" data-fractions-overview>
       {sections.map((id) => (
-        <Section key={id} id={id} title={titles[id]} onSeeAll={() => onSeeAll(id)}>
+        <Section key={id} id={id} title={titles[id] ?? ''} onSeeAll={() => onSeeAll(id)}>
           {body[id]}
         </Section>
       ))}

@@ -4362,6 +4362,7 @@
     },
     "definitions": {
       "title": "Wetin di numbers mean",
+      "members": "Every account for Riftn, we count am once.",
       "visitorsTerm": "Visitors",
       "visitors": "— unique IP addresses wey Cloudflare see dat day. E close to people, but no be exactly di same: office wey dey on one connection count once, and phone wey dey move between wifi and mobile data count twice.",
       "pageViewsTerm": "Page views",

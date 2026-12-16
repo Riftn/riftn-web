@@ -48,6 +48,8 @@ Riftn documents follower-data exports. Its original streaming whitepaper also de
 
 Pick a recording that still brings in questions. Put the next live date in its description and count how many people from that episode attend the second show. That gives you a better migration signal than the number of files copied.
 
+Count the people who come back. If 80 subscribers accept an invitation and 24 attend the second show, the return rate among those subscribers is 30%. Keep walk-ins separate.
+
 ## Sources
 
 [Riftn Converter and follower exports](https://riftn.com/docs/dapps) · [Riftn streaming guide](https://riftn.com/guides/how-to-stream-on-riftn) · [Riftn terms](https://riftn.com/docs/terms-of-service) · [Riftn streaming whitepaper](https://medium.com/@riftn/streaming-dapp-whitepaper-cc978c9ef83e) · [Riftn FAQ](https://riftn.com/docs/faq)
@@ -106,6 +108,8 @@ Ask a volunteer to leave the group, then reopen an old link. Check who can see t
 
 Post a harmless test question in the members’ room. Ask a guest to open the link before joining and again after losing access. If either visit reveals the question, resolve the permissions before accepting personal stories.
 
+Before moving a private group, remove a test member and try the old invitation, a direct recording link and a forwarded message. Each exposes a different boundary of the room.
+
 ## Sources
 
 [Riftn privacy policy](https://riftn.com/docs/privacy) · [Community guidelines and appeals](https://riftn.com/docs/guidelines) · [Riftn Build](https://riftn.com/build) · [Discord roles and permissions](https://support.discord.com/hc/en-us/articles/214836687-Discord-Roles-and-Permissions) · [Telegram FAQ](https://telegram.org/faq) · [Riftn creator tools](https://riftn.com/docs/dapps)
@@ -162,6 +166,8 @@ For a concert, try this announcement. “The whole set is live here. If you want
 
 Have a friend watch the simulcast from another service and read back the reward instructions. They should know exactly where to go, which session qualifies and whether they need to sign in before viewing.
 
+Give each channel a separate invitation link. If the same subscriber follows both links, count one returning subscriber when you reconcile the guest list.
+
 ## Sources
 
 [Riftn streaming guide](https://riftn.com/guides/how-to-stream-on-riftn) · [Live Studio](https://riftn.com/live-studio) · [Riftn reward eligibility](https://riftn.com/guides/is-watch-to-earn-legit) · [Riftn creator tools](https://riftn.com/docs/dapps) · [RIFT currency and launch status](https://riftn.com/docs/token/overview)
@@ -216,6 +222,8 @@ Riftn credits supported unlocks in the app when the purchase happens. Its curren
 ## How many buyers can you afford to lose?
 
 Divide the old net receipt per ticket by the new one. With 7 units before and 9 after, the threshold is 77.8%. For a room of 25 paying guests, round up to 20. Check the result again if the ticket price changes.
+
+A creator keeping 70% of 100 equal subscriptions earns the same as one keeping 87.5% of 80. Below 80 renewals the cheaper plan loses money, with other costs held equal.
 
 ## Sources
 
@@ -272,6 +280,8 @@ Standard email or social sign-in can create a wallet for you. You can try the in
 ## Can you try each earning route for free?
 
 Keep two columns in your notes. Record the costs you have to pay before opening the room in one and deductions from payments in the other. A free account only settles the first question.
+
+Look for a funded offer on the specific broadcast. A balance of 12 in-app credits after watching tells you how much you can spend there. It says nothing about a bank deposit.
 
 ## Sources
 
@@ -331,6 +341,8 @@ A debate society could post this on Riftn Build. “Show speakers in the order t
 
 Find a recent rule change and trace it from proposal to enforcement. Identify who accepted it, which servers or rooms it affects and where an affected member can ask for a review.
 
+Ask two moderators to review the same reported post separately. If they disagree, can a third person see the rule, both decisions and the record of who restored it?
+
 ## Sources
 
 [Community guidelines and appeals](https://riftn.com/docs/guidelines) · [Riftn Build](https://riftn.com/build) · [Bluesky on feeds and moderation](https://bsky.social/about/blog/02-22-2024-open-social-web) · [Owncast documentation](https://github.com/owncast/owncast) · [Mastodon network and timelines](https://docs.joinmastodon.org/user/network/) · [Riftn FAQ](https://riftn.com/docs/faq) · [Riftn creator tools](https://riftn.com/docs/dapps)
@@ -388,6 +400,8 @@ Write the acceptance test before approving the spend. For a highlight, specify t
 ## What can a sponsor independently verify?
 
 Ask for a sample campaign report. Match one qualifying view to a payout record and, where settlement is public, its transaction reference. The transaction alone cannot establish that the recipient watched the show.
+
+Trace a tip and a viewing reward separately. A receipt for a tip identifies a transfer to the host. The viewer needs a different record showing campaign eligibility and credit.
 
 ## Sources
 
@@ -448,6 +462,8 @@ The table shows the amount intended for viewers. If the campaign deducts a fee f
 
 For a rehearsal, reserve 2 units each for 25 eligible viewers. That puts 50 units in the reward budget. Price any equipment hire, paid imports and network charges separately so you can see which expense changes with attendance.
 
+For a budget of 120 units with 30 reserved for captions and 10 for imports, 80 remain for viewers. At two units per claim that covers 40 claims.
+
 ## Sources
 
 [Riftn platform guide](https://riftn.com/guides/what-is-dehub) · [Riftn streaming guide](https://riftn.com/guides/how-to-stream-on-riftn) · [Riftn reward eligibility](https://riftn.com/guides/is-watch-to-earn-legit) · [Riftn creator tools](https://riftn.com/docs/dapps) · [RIFT currency and launch status](https://riftn.com/docs/token/overview)
@@ -506,6 +522,8 @@ Ask an existing follower to find the opening time and a stranger to find the wor
 
 Publish an original photo with a reuse notice. Check whether changing feeds changes who discovers it, then open the original post and inspect the notice. These are different tests of distribution and rights.
 
+Try moving a single illustrated post. Check the text, image description, original timestamp and replies on the destination. A successful profile import can still leave a conversation behind.
+
 ## Sources
 
 [Bluesky on feeds and moderation](https://bsky.social/about/blog/02-22-2024-open-social-web) · [Mastodon account moves](https://docs.joinmastodon.org/user/moving/) · [Mastodon network and timelines](https://docs.joinmastodon.org/user/network/) · [Riftn video feed](https://riftn.com/videos) · [Riftn creator tools](https://riftn.com/docs/dapps)
@@ -562,6 +580,8 @@ Suppose an abusive comment appears under a Bluesky announcement while a second o
 
 Give a moderator a practice message to remove and ask a second viewer whether it disappears. Check separately whether a report on the public invitation reaches the same person.
 
+During rehearsal, ask a moderator to remove one chat message. Check whether it remains in the replay and where the author can challenge the decision.
+
 ## Sources
 
 [Live Studio](https://riftn.com/live-studio) · [Community guidelines and appeals](https://riftn.com/docs/guidelines) · [Bluesky on feeds and moderation](https://bsky.social/about/blog/02-22-2024-open-social-web) · [Bluesky Live Now](https://bsky.social/about/blog/01-26-2026-whats-next-at-bluesky) · [Riftn creator tools](https://riftn.com/docs/dapps) · [How to stream on Riftn](https://riftn.com/guides/how-to-stream-on-riftn)
@@ -617,6 +637,8 @@ If your show depends on YouTube discovery, keep a public preview there and offer
 ## Which amount attracts the commission?
 
 Ask for the settlement statement for one discounted ticket. Compare the list price, amount charged and amount used to calculate the fee. A discount funded by the platform can change which figure matters.
+
+On a 20-unit payment, moving from a 30% cut to 10% saves four units. A fixed monthly charge of 24 absorbs the entire saving on the first six payments.
 
 ## Sources
 
@@ -676,6 +698,8 @@ For a four-class series interrupted after week two, make a list of the people st
 
 Save the estimate, final statement and deposit for the same period. The first pair reveals an adjustment to the calculation. The second pair helps locate a transfer delay or deduction.
 
+Keep a dated copy of the rate in effect when work was delivered. If a new rate appears on the statement, match each line to its earning period before disputing it.
+
 ## Sources
 
 [Riftn terms](https://riftn.com/docs/terms-of-service) · [Community guidelines and appeals](https://riftn.com/docs/guidelines) · [RIFT currency and launch status](https://riftn.com/docs/token/overview) · [Riftn creator tools](https://riftn.com/docs/dapps)
@@ -734,6 +758,8 @@ Suppose two students each buy a ten-unit replay at a 10% fee. The creator receiv
 
 Price a month with no sales and a month with one sale. Include mandatory subscriptions even when there is no audience. This exposes the fixed cost of keeping a channel available between seasons.
 
+A plan costing 15 per month plus 5% breaks even with a 10% plan at 300 in monthly sales. Below that point the plan with no fixed charge costs less.
+
 ## Sources
 
 [Riftn platform guide](https://riftn.com/guides/what-is-dehub) · [Riftn FAQ](https://riftn.com/docs/faq) · [RIFT currency and launch status](https://riftn.com/docs/token/overview) · [Riftn creator tools](https://riftn.com/docs/dapps)
@@ -787,6 +813,8 @@ Voting in Riftn governance is free and existing badges affect vote weight. A DAO
 ## What counts as a completed assignment?
 
 For a subtitling job, publish the clip length, target language and acceptance criteria. Name the reviewer and set a correction window before a contributor starts working.
+
+For a commission split between an illustrator and a writer, record who accepts each deliverable and what happens to the second payment if only the artwork is approved.
 
 ## Sources
 
@@ -846,6 +874,8 @@ For a subscriber product, include the time needed to maintain private posts and 
 
 Compare the amount received with the buyer’s total. A seller receiving 89 on a payment of 100 misses the target even if the published platform commission is 10%. Trace the remaining unit on the receipt.
 
+On a five-unit sale, a 5% fee plus a fixed 0.30 costs 0.55. The creator keeps 89% even though the percentage fee looks small.
+
 ## Sources
 
 [Riftn creator tools](https://riftn.com/docs/dapps) · [Owncast documentation](https://github.com/owncast/owncast) · [Nostr zap specification](https://github.com/nostr-protocol/nips/blob/master/57.md) · [RIFT currency and launch status](https://riftn.com/docs/token/overview)
@@ -901,6 +931,8 @@ If the lesson ends without a payment, look at how many people reached the offer 
 ## When does the first tip become available?
 
 Write down the moment the supporter pays, when the tip appears and when you can use the funds. If the last step takes longer, a larger audience will not fix the delay.
+
+Record when a supporter sent the first tip, when the balance changed and when you could use it. Those three timestamps answer different questions about getting paid.
 
 ## Sources
 
@@ -960,6 +992,8 @@ Choose a short public test, inspect the player where the bounty appears and chec
 
 Draw an arrow from the sponsor to the eligible viewer and another from the supporter to the host. A full viewing campaign can distribute its entire budget even when the broadcaster receives no tips.
 
+Give the host and viewer separate checklists. The host needs a remaining budget. The viewer needs the qualifying watch time and the deadline for making a claim.
+
 ## Sources
 
 [Riftn reward eligibility](https://riftn.com/guides/is-watch-to-earn-legit) · [Nostr live events](https://github.com/nostr-protocol/nips/blob/master/53.md) · [Nostr zap specification](https://github.com/nostr-protocol/nips/blob/master/57.md) · [PeerTube live publishing](https://docs.joinpeertube.org/use/create-upload-video) · [Riftn creator tools](https://riftn.com/docs/dapps) · [RIFT currency and launch status](https://riftn.com/docs/token/overview)
@@ -1015,6 +1049,8 @@ Send a public sample, then find it from another client. Check whether an existin
 ## Will the same supporters find you in another app?
 
 Ask a willing follower to use a second compatible client. Check whether they can find your profile, see the newest announcement and send support without following a replacement account.
+
+Try recovering a follower list and a payment receipt on a second client. Being able to read a post there proves little about which parts of the business moved.
 
 ## Sources
 
@@ -1072,6 +1108,8 @@ For an account restriction, ask when the creator received a reason, how they sub
 
 Look for the time period, number of broadcasts, paying audience and deductions behind a testimonial. A single large payment gives no reliable estimate of what a new channel will earn in a typical week.
 
+A screenshot of a large balance leaves out the period, costs and audience size. A useful earnings report shows all three and distinguishes in-app spending from withdrawals.
+
 ## Sources
 
 [US App Store reviews](https://apps.apple.com/us/app/riftn/id6770382811) · [Riftn terms](https://riftn.com/docs/terms-of-service) · [Community guidelines and appeals](https://riftn.com/docs/guidelines) · [RIFT currency and launch status](https://riftn.com/docs/token/overview) · [Riftn creator tools](https://riftn.com/docs/dapps) · [What is Riftn?](https://riftn.com/guides/what-is-dehub)
@@ -1127,6 +1165,8 @@ Test the trailer link separately from the paid player. A collector can still hol
 ## What survives a change in distribution policy?
 
 Trace the journey from a discovery feed to a paid offer. List who can hide the announcement, who controls checkout and where existing buyers recover access if the announcement disappears.
+
+Take a paid post that disappears from a feed. Can the buyer still open it from a receipt, and can the publisher challenge the feed decision without cancelling the sale?
 
 ## Sources
 
@@ -1188,6 +1228,8 @@ For a weekly stream, rehearse one disruption. Ask a member to find the next date
 
 Ask a follower to open the direct link and then locate the same post in their usual feed. Record both results and the time. A working link with low visibility calls for a different response from a removal notice.
 
+Check an affected post from a signed-out window and an existing follower account. Save both results with the time and the exact URL before editing the post.
+
 ## Sources
 
 [Community guidelines and appeals](https://riftn.com/docs/guidelines) · [Riftn streaming guide](https://riftn.com/guides/how-to-stream-on-riftn) · [Riftn creator tools](https://riftn.com/docs/dapps) · [YouTube live restrictions](https://support.google.com/youtube/answer/2853834?hl=en)
@@ -1244,6 +1286,8 @@ Riftn’s documentation describes follower exports. Its 2022 streaming whitepape
 
 Try rebuilding one invitation list from an export. Mark the source and date of each permission and remove anyone who opted out. Keep purchase receipts separate from permission to send future announcements.
 
+Keep the signup wording beside the date and address. Someone who requested a single event reminder may never have agreed to a weekly newsletter.
+
 ## Sources
 
 [Riftn creator tools](https://riftn.com/docs/dapps) · [Riftn privacy policy](https://riftn.com/docs/privacy) · [Riftn FAQ](https://riftn.com/docs/faq) · [Riftn streaming whitepaper](https://medium.com/@riftn/streaming-dapp-whitepaper-cc978c9ef83e)
@@ -1297,6 +1341,8 @@ A useful appeal is brief. “Our workshop stopped at 19:42 UTC during the licens
 ## What belongs in an appeal?
 
 Include the broadcast address, the exact time of the interruption, the message shown to viewers and the part of the recording that explains the context. Remove unrelated personal details from screenshots.
+
+For a two-hour replay, include the minute and second where the disputed segment begins. Give the reviewer a short section before and after it for context.
 
 ## Sources
 
@@ -1354,6 +1400,8 @@ A 3 megabit-per-second stream delivered directly to one viewer for an hour trans
 
 Run the estimate twice with the same stream duration and twice as many viewers. Repeat with the original audience and twice as many paid transactions. This separates delivery costs from payment costs.
 
+If 200 viewers watch for half an hour, that is 100 viewer-hours. With only three tips, a provider billing per transfer would count three payment events.
+
 ## Sources
 
 [Riftn platform guide](https://riftn.com/guides/what-is-dehub) · [Owncast documentation](https://github.com/owncast/owncast) · [RIFT currency and launch status](https://riftn.com/docs/token/overview) · [Ethereum transaction costs](https://ethereum.org/en/developers/docs/gas/) · [Riftn creator tools](https://riftn.com/docs/dapps) · [How to stream on Riftn](https://riftn.com/guides/how-to-stream-on-riftn)
@@ -1408,6 +1456,8 @@ Add one more test. Ask the producer to pause spoken tip alerts while leaving the
 ## Who owns each incident during a paid event?
 
 Give the team two scenarios. A buyer loses access after payment and a participant disrupts the chat. Record who can restore access, issue a refund and act on a report.
+
+Write down who can stop the broadcast, reverse a payment or restore a chat account. For a disputed paid event, the organiser may need three separate support contacts.
 
 ## Sources
 
@@ -1467,6 +1517,8 @@ On Monday, post the rehearsal date and time zone. On Wednesday, open the campaig
 
 Publish a deadline and then a correction. Ask a follower to read the latest entry in the chronological view. They should see the corrected time before deciding whether to participate.
 
+Publish two posts ten minutes apart, then reply to the older one. Where it appears afterwards tells you whether the feed orders by publication time or recent activity.
+
 ## Sources
 
 [Riftn video feed](https://riftn.com/videos) · [Riftn reward eligibility](https://riftn.com/guides/is-watch-to-earn-legit) · [Riftn Work](https://riftn.com/work) · [Riftn creator tools](https://riftn.com/docs/dapps) · [Live Studio](https://riftn.com/live-studio) · [Riftn FAQ](https://riftn.com/docs/faq)
@@ -1523,6 +1575,8 @@ A ninety-minute meeting may fit your broadcast plan and exceed your remaining re
 ## What do you need for the first broadcast?
 
 Start with a camera, a connection and a test audience. Check whether the server permits live video, who pays for delivery and whether any setup step requires a token purchase.
+
+Rehearse with a fresh viewer account and no wallet connected. Test joining, playing the stream and sending a message separately before advertising open access.
 
 ## Sources
 
@@ -1581,6 +1635,8 @@ Run the test twice, once with a follower and once with a new visitor. Record the
 
 Send two readers the same list of accounts. Ask one to use a specialist feed and the other to use their usual client. Compare which posts appear first and whether both can switch back.
 
+Follow the same ten accounts in two clients. Compare which posts appear before and after switching feeds, then check whether the selection survives signing in again.
+
 ## Sources
 
 [Bluesky on feeds and moderation](https://bsky.social/about/blog/02-22-2024-open-social-web) · [Farcaster protocol overview](https://github.com/farcasterxyz/protocol/blob/main/docs/OVERVIEW.md) · [Farcaster Mini Apps](https://miniapps.farcaster.xyz/) · [Riftn streaming guide](https://riftn.com/guides/how-to-stream-on-riftn) · [Riftn creator tools](https://riftn.com/docs/dapps)
@@ -1637,6 +1693,8 @@ Publish a schedule, a correction and a final event link with distinct timestamps
 
 Keep one permanent event link with the time zone and latest start time. Edit that destination first, then send the correction through each social channel. Check it from a phone set to a different time zone.
 
+Schedule one public event in UTC and inspect it from two time zones. Send a correction to the start time and see which calendar entries actually change.
+
 ## Sources
 
 [Riftn video feed](https://riftn.com/videos) · [Bluesky on feeds and moderation](https://bsky.social/about/blog/02-22-2024-open-social-web) · [Mastodon account moves](https://docs.joinmastodon.org/user/moving/) · [Community guidelines and appeals](https://riftn.com/docs/guidelines) · [Mastodon network and timelines](https://docs.joinmastodon.org/user/network/) · [Owncast](https://github.com/owncast/owncast) · [Riftn creator tools](https://riftn.com/docs/dapps)
@@ -1690,6 +1748,8 @@ If you use IPFS, keep a copy pinned with a provider you can maintain and test re
 ## What should you archive before minting?
 
 Store a copy of the master file, a checksum and the agreed rights in the same project folder. Add the edition identifier afterwards so a future buyer can match the published excerpt to the source.
+
+Save the original file, its checksum and the rights statement together. A token identifier alone cannot recover the master file if its host disappears.
 
 ## Sources
 
@@ -1747,6 +1807,8 @@ The ERC-2981 royalty standard lets a contract indicate a recipient and royalty a
 
 Place the wallet receipt beside the seller statement. Match timestamps and identify who collected each amount. A network payment made during creation may appear even when the listing never sells.
 
+On a 50-unit sale with a 2.5% marketplace charge, the marketplace takes 1.25. List the separate network receipt once to avoid counting it twice.
+
 ## Sources
 
 [Riftn creator tools](https://riftn.com/docs/dapps) · [Riftn terms](https://riftn.com/docs/terms-of-service) · [ERC-2981 royalties](https://eips.ethereum.org/EIPS/eip-2981) · [Ethereum transaction costs](https://ethereum.org/en/developers/docs/gas/) · [OpenSea fee schedule](https://support.opensea.io/en/articles/8867091-what-fees-do-i-pay-on-opensea) · [Riftn minting guide](https://riftn.com/guides/mint-posts-and-live-streams)
@@ -1802,6 +1864,8 @@ If 20 supporters each buy a ten-unit unlock, a 10% platform fee leaves 180 units
 ## What exactly is the buyer purchasing?
 
 Write separate descriptions for admission, replay access and the collectible. List the viewing period and permitted uses for each so a ticket holder can tell whether a recording is included.
+
+Decide whether a live ticket includes the replay before opening sales. A buyer who misses the stream needs to know whether the edition costs extra.
 
 ## Sources
 
@@ -1861,6 +1925,8 @@ These are illustrative terms. At the same price, a one-unit cost paid only when 
 
 Suppose one offer costs 20 units upfront and another takes 2 units per sale with no fixed charge. They cost the same at 10 sales. Compare both offers again at your smallest realistic audience.
 
+A fixed mint charge of six equals 3% of a 200-unit sale. If the work never sells, an upfront mint charge can still be due.
+
 ## Sources
 
 [Riftn creator tools](https://riftn.com/docs/dapps) · [Riftn FAQ](https://riftn.com/docs/faq) · [Ethereum transaction costs](https://ethereum.org/en/developers/docs/gas/) · [OpenSea fee schedule](https://support.opensea.io/en/articles/8867091-what-fees-do-i-pay-on-opensea) · [Riftn minting guide](https://riftn.com/guides/mint-posts-and-live-streams)
@@ -1914,6 +1980,8 @@ A member who attended last year might keep a commemorative NFT after leaving whi
 ## How do you test the membership gate?
 
 Try the recording from an eligible wallet and from a second wallet without the required asset. Repeat after a transfer where permitted. Record when the old wallet loses access.
+
+Transfer a test membership and open the recording from both accounts. Check an already open player as well as a new session to catch stale permissions.
 
 ## Sources
 
@@ -1969,6 +2037,8 @@ A creator may have enough media allowance for the opening but miss the final dem
 ## Does watching the replay count towards a reward?
 
 Check the published campaign window against the replay date. State explicitly whether the campaign covers live attendance, later viewing or both before including a reward in the recording description.
+
+Keep a list of eligible live viewers before releasing an edition. Someone who buys a copy tomorrow may have missed the qualifying broadcast entirely.
 
 ## Sources
 
@@ -2029,6 +2099,8 @@ For a timed launch, rehearse the exact workflow with material you can share. Log
 
 Record when the replay becomes playable, when the mint is submitted, when it confirms and when the edition appears in the collection. Those timestamps identify the slowest stage for the next release.
 
+Start a timer at upload, mark when processing finishes and stop a second timer at confirmation. A long upload and a pending transaction have different remedies.
+
 ## Sources
 
 [Riftn streaming guide](https://riftn.com/guides/how-to-stream-on-riftn) · [Riftn creator tools](https://riftn.com/docs/dapps) · [Ethereum transaction costs](https://ethereum.org/en/developers/docs/gas/) · [Riftn minting guide](https://riftn.com/guides/mint-posts-and-live-streams)
@@ -2084,6 +2156,8 @@ A printmaker can include the network, contract address, edition number and licen
 ## What does a supporter get for a payment?
 
 Write the receipt you would expect for a tip and the one you would expect for an edition. Only the latter needs to identify the collectible, its issuer and the rights attached to it.
+
+A supporter who tips twice might still own zero editions. Show a buyer where to check the edition identifier separately from the tip receipt.
 
 ## Sources
 
@@ -2141,6 +2215,8 @@ Check the preview, direct media link and download path from a signed-out browser
 
 Try writing the membership rule in a single sentence. If it depends on several votes, a changing list of roles or a time limit, ask how each exception will be enforced before committing to a platform.
 
+Have a departing delegate sign out while another member tries to publish an edition. Confirm that removing the delegate also removes the ability to change access rules.
+
 ## Sources
 
 [Riftn creator tools](https://riftn.com/docs/dapps) · [Lens protocol contracts](https://github.com/lens-protocol/lens-v3) · [Riftn Build](https://riftn.com/build) · [Riftn terms](https://riftn.com/docs/terms-of-service) · [Riftn minting guide](https://riftn.com/guides/mint-posts-and-live-streams)
@@ -2197,6 +2273,8 @@ Give one collector the artist’s public handle and another the direct release l
 
 Publish a test announcement with one permanent collection link. Check its position in the follower view and try opening the collection without relying on a recommendation.
 
+Check where a new edition appears for a follower who has never liked your work. Run the same check with a direct link to isolate feed visibility from minting.
+
 ## Sources
 
 [Riftn video feed](https://riftn.com/videos) · [Riftn creator tools](https://riftn.com/docs/dapps) · [Lens protocol contracts](https://github.com/lens-protocol/lens-v3) · [Nostr zap specification](https://github.com/nostr-protocol/nips/blob/master/57.md) · [Farcaster Mini Apps](https://miniapps.farcaster.xyz/) · [Nostr events and relays](https://github.com/nostr-protocol/nips/blob/master/01.md) · [Riftn minting guide](https://riftn.com/guides/mint-posts-and-live-streams)
@@ -2252,6 +2330,8 @@ Before the full announcement, open the campaign from a viewer account. Ask that 
 ## How do you confirm the campaign is ready?
 
 Have a test viewer read the conditions, complete the required viewing and locate the result. Resolve any mismatch between the advertised reward and the displayed status before promoting the campaign.
+
+Try the shortest qualifying watch session before announcing the campaign. Compare the viewer credit with the amount deducted from the pool.
 
 ## Sources
 
@@ -2311,6 +2391,8 @@ Imagine a show receives 100 units in eligible Riftn tips at the standard rate. T
 
 Separate hosting, discovery, payment processing and customer support on a sample statement. Ask which expenses would move to your own team if you switched providers.
 
+Reconcile one statement from gross receipts to net credits. With 100 collected, eight refunded and a 10% fee on the remaining 92, the credit is 82.80.
+
 ## Sources
 
 [Riftn creator tools](https://riftn.com/docs/dapps) · [RIFT currency and launch status](https://riftn.com/docs/token/overview) · [YouTube partner earnings](https://support.google.com/youtube/answer/72902?hl=en)
@@ -2366,6 +2448,8 @@ Suppose 80 viewers qualify and 12 return. That is a 15% return rate. If a compar
 ## Would viewers return without another reward?
 
 Compare the share of first-time viewers who come back for the next unpromoted show with a similar earlier group. Keep the day, start time and programme format consistent.
+
+If 60 people qualify this week and 18 of them come back next week, retention is 30%. New arrivals can raise total views while that rate falls.
 
 ## Sources
 
@@ -2426,6 +2510,8 @@ A member dashboard could display the current claim window, remaining budget and 
 
 List the people who can issue an edition, change eligibility and release funds. Test whether replacing a departing organiser requires a new vote, a permission change or a transfer of control.
 
+Put two proposals to a rehearsal vote, one to mint an edition and one to increase the reward budget. Check whether passing the first also gives someone spending authority.
+
 ## Sources
 
 [Riftn creator tools](https://riftn.com/docs/dapps) · [Riftn mini-app documentation](https://riftn.com/docs/developers/mini-apps) · [RIFT currency and launch status](https://riftn.com/docs/token/overview) · [IPFS file persistence](https://docs.ipfs.tech/concepts/persistence/) · [Riftn minting guide](https://riftn.com/guides/mint-posts-and-live-streams)
@@ -2481,6 +2567,8 @@ Take a campaign that distributes 120 units and brings eight participants back to
 ## Who pays when a free viewer qualifies?
 
 Follow one reward from the funded pool to the viewer’s balance. Check what happens after the available places run out and whether the viewer faces a separate withdrawal charge.
+
+A pool of 500 credits can cover 100 awards of five. If 150 people qualify, state in advance how the final 50 will be treated.
 
 ## Sources
 
@@ -2540,6 +2628,8 @@ For an independently hosted network, ask what information you can export when an
 
 Ask each provider to demonstrate a qualifying view, a rejected duplicate and a payment record. Every missing step becomes a responsibility for the team operating the stream.
 
+Follow one viewing event from the player to a claim record. A public player repository alone cannot tell you who runs the eligibility service.
+
 ## Sources
 
 [Riftn reward eligibility](https://riftn.com/guides/is-watch-to-earn-legit) · [Nostr live events](https://github.com/nostr-protocol/nips/blob/master/53.md) · [Nostr zap specification](https://github.com/nostr-protocol/nips/blob/master/57.md) · [PeerTube live publishing](https://docs.joinpeertube.org/use/create-upload-video) · [Owncast](https://github.com/owncast/owncast) · [RIFT currency and launch status](https://riftn.com/docs/token/overview) · [Riftn creator tools](https://riftn.com/docs/dapps)
@@ -2597,6 +2687,8 @@ Riftn Work supports a funded brief and review of submissions. Riftn’s communit
 ## Can the team reward careful moderation?
 
 Pay for a scheduled review shift and sample the reasoning behind decisions. Include correct decisions to leave content visible so moderators have no financial reason to remove more posts.
+
+Compare two equally busy moderation shifts. If the person who resolves ten disputes peacefully earns less than the person who removes ten posts, the incentive favours removal.
 
 ## Sources
 
@@ -2656,6 +2748,8 @@ Demonstrate a qualifying view, a repeat attempt from the same account and an oth
 
 Build a small test that recognises one viewer across two visits and rejects a duplicate claim. Compare the work needed to launch it from a cast with the work needed to check membership on Lens.
 
+Reconnect a test viewer midway through a session. The application should preserve eligible time without issuing a second reward for the same minutes.
+
 ## Sources
 
 [Farcaster protocol overview](https://github.com/farcasterxyz/protocol/blob/main/docs/OVERVIEW.md) · [Lens protocol contracts](https://github.com/lens-protocol/lens-v3) · [Riftn reward eligibility](https://riftn.com/guides/is-watch-to-earn-legit) · [Farcaster Mini Apps](https://miniapps.farcaster.xyz/) · [RIFT currency and launch status](https://riftn.com/docs/token/overview) · [Riftn creator tools](https://riftn.com/docs/dapps)
@@ -2712,6 +2806,8 @@ Ask a listener to join from the cast and another to open Riftn directly. Can the
 ## When is a hosted campaign enough?
 
 Rehearse a single show with a fixed reward pool. If the organiser can explain the rules and reconcile payments without writing code, reserve custom development for a requirement the rehearsal could not meet.
+
+Open the event from a shared cast and follow the path to the reward. Record where a viewer first has to leave the social client or connect an account.
 
 ## Sources
 
@@ -2770,6 +2866,8 @@ For this reading group, choose Nostr when the author needs relay choice and dire
 ## Can the group recover after a service disappears?
 
 Ask members to recover the latest announcement through another client or relay. Then check whether the payment instructions still work. Restoring the conversation and restoring incentives may require different steps.
+
+Have a second organiser post a schedule change while the usual account is offline. Check which followers see it and whether the original payment instructions are still visible.
 
 ## Sources
 

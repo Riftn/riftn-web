@@ -4219,6 +4219,7 @@
     },
     "definitions": {
       "title": "Què volen dir les xifres",
+      "members": "Cada compte de Riftn, comptat una sola vegada.",
       "visitorsTerm": "Visitants",
       "visitors": "— adreces IP úniques que Cloudflare va veure aquell dia. Proper a les persones, però no idèntic: una oficina amb una sola connexió compta una vegada, i un mòbil que passa del wifi a les dades compta dues.",
       "pageViewsTerm": "Pàgines vistes",

@@ -4425,6 +4425,7 @@
     },
     "definitions": {
       "title": "Mit jelentenek a számok",
+      "members": "Minden Riftn-fiók, egyszer számolva.",
       "visitorsTerm": "Látogatók",
       "visitors": "— egyedi IP-címek, amelyeket a Cloudflare aznap látott. Közel áll az emberek számához, de nem azonos vele: egy iroda egy kapcsolaton egyszer számít, egy wifi és mobilnet között váltó telefon kétszer.",
       "pageViewsTerm": "Oldalmegtekintések",

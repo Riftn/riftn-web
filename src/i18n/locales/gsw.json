@@ -4449,6 +4449,7 @@
     },
     "definitions": {
       "title": "Was d'Zahle bedüted",
+      "members": "Jedes Konto uf Riftn, eimal zellt.",
       "visitorsTerm": "Bsucher",
       "visitors": "— eindütigi IP-Adrässe wo Cloudflare a däm Tag gseh het. Nooch bi de Mensche, aber nid identisch: es Büro mit eren Verbindig zellt einisch, und es Händy wo zwüsched WLAN und mobile Date wächslet, zellt zwei Mal.",
       "pageViewsTerm": "Syteufrüef",

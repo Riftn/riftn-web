@@ -6,8 +6,6 @@
  * Downloader app (riftn.com/tvapk, which the edge sends straight to the newest
  * APK), the steps for Fire TV and Google TV, and how to sign in with a phone.
  *
- * The APK is a GitHub release asset; `releases/latest/download/riftn-tv.apk`
- * always resolves to the newest build, so a new build needs no change here.
  */
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -25,8 +23,9 @@ import { TV_APP_COPY, type TvAppCopyKey } from '@/lib/tv-app-copy';
 
 const PAGE_URL = 'https://riftn.com/tv-app';
 const OG_IMAGE = 'https://riftn.com/og/tv-app.jpg';
-const RELEASE_API = 'https://api.github.com/repos/Riftn/riftn-tv/releases/latest';
-const CACHE_KEY = 'riftn-tv-apk-release';
+const TV_TAG = TV_APK_URL.split('/').at(-2) ?? '';
+const RELEASE_API = `https://git.riftn.com/api/v1/repos/RiftnApps/tv/releases/tags/${TV_TAG}`;
+const CACHE_KEY = `riftn-tv-apk-release-${TV_TAG}`;
 
 type Device = 'fire' | 'google';
 type Release = { version: string; size?: string };
@@ -46,16 +45,16 @@ function readCached(): Release | null {
   }
 }
 
-/** Newest build's version and size, read from GitHub. No guess when it fails. */
+/** Read the size for the exact release pinned in the download link. */
 function useTvRelease() {
   const [release, setRelease] = useState<Release | null>(readCached);
   useEffect(() => {
     let cancelled = false;
-    fetch(RELEASE_API, { headers: { Accept: 'application/vnd.github+json' } })
+    fetch(RELEASE_API, { headers: { Accept: 'application/json' } })
       .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((data: { tag_name?: string; assets?: { name?: string; size?: number }[] }) => {
         const tag = typeof data?.tag_name === 'string' ? data.tag_name.trim() : '';
-        if (cancelled || !tag) return;
+        if (cancelled || !tag || tag !== TV_TAG) return;
         const asset = (data.assets ?? []).find(a => a.name?.toLowerCase().endsWith('.apk'));
         const fresh: Release = {
           // v0.3.0-test.37 → 0.3.0
@@ -124,7 +123,7 @@ export default function TvAppPage() {
   };
 
   const meta = [
-    release ? tx('testBuild', { version: release.version }) : null,
+    tx('testBuild', { version: release?.version ?? TV_TAG.replace(/^v/, '').split('-')[0] }),
     release?.size,
     tx('metaDevices'),
   ]

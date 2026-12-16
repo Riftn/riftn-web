@@ -482,8 +482,8 @@ const ACTIVE_LAYERS = [
 ] as const;
 
 function CommunitySection({ range, section }: { range: Range; section: string }) {
-  // Overview stacks every block under the milestones, so people just scroll.
-  const show = (id: string) => section === id || section === 'overview';
+  // Overview is the missions board alone; every block here has its own tab.
+  const show = (id: string) => section === id;
   const { t } = useTranslation();
   const { data: stats } = useUserStats();
   const { data: agentStats } = useAgentStats();
@@ -831,7 +831,7 @@ function CommunitySection({ range, section }: { range: Range; section: string })
       <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 p-4">
         <ul className="space-y-2 text-xs text-zinc-400 leading-relaxed">
           <li>
-            <span className="text-zinc-300">{membersLabel}</span> — {provenance.note}
+            <span className="text-zinc-300">{membersLabel}</span> — {t('stats.definitions.members', 'Every account on Riftn, counted once.')}
           </li>
           <li>
             <span className="text-zinc-300">{activeLabel}</span> — {provenance.activeDefinition}
@@ -874,10 +874,12 @@ export default function StatsPage() {
   const { data, isLoading, isError } = useSiteStats();
   const stats: SiteStats | null = data && data.ok ? data : null;
   const unavailable = isUnavailable(data) ? data : null;
+  // Overview is the missions board and nothing else: everything below it
+  // already has its own tab, so stacking it there only repeated those tabs.
   const overview = section === 'overview';
-  const edge = overview || ['traffic', 'infrastructure', 'methodology'].includes(section);
-  const people = overview || ['community', 'activity', 'developers'].includes(section);
-  const show = (id: string) => section === id || overview;
+  const edge = ['traffic', 'infrastructure', 'methodology'].includes(section);
+  const people = ['community', 'activity', 'developers'].includes(section);
+  const show = (id: string) => section === id;
 
   /**
    * Everything on the page below the header derives from the selected range,
@@ -948,14 +950,14 @@ export default function StatsPage() {
     <div className="min-h-screen">
       <SEOHead
         title="RIFTN Insights"
-        description="Public Platform & Ecosystem Analytics"
+        description={t('copy.e1110847f32e')}
         url="https://riftn.com/stats"
         image="https://riftn.com/og/stats.jpg"
         jsonLd={{
           '@context': 'https://schema.org',
           '@type': 'Dataset',
           name: 'RIFTN Insights',
-          description: 'Public Platform & Ecosystem Analytics',
+          description: t('copy.e1110847f32e'),
           url: 'https://riftn.com/stats',
           creator: { '@type': 'Organization', name: 'Riftn' },
           isAccessibleForFree: true,
@@ -1006,11 +1008,11 @@ export default function StatsPage() {
               }}>{title}</a>
           ))}
         </nav>
-        {people && !community.data && (
+        {(people || overview) && !community.data && (
           community.isLoading ? <Skeleton className="h-64" /> :
-            <button onClick={() => community.refetch()}>Community data unavailable · Retry</button>
+            <button type="button" data-kit-button="quiet" onClick={() => community.refetch()}>{t('statsGrowth.retry')}</button>
         )}
-        {section === 'overview' && community.data && <GrowthOverview stats={community.data} />}
+        {overview && community.data && <GrowthOverview stats={community.data} />}
         {edge && <>
         {/* Same tiles and chart box as the loaded view, values blank, so the
             community half below never jumps when the traffic read lands. */}
