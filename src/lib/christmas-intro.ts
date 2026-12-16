@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * December snow intro (components/app/christmas): a short snowy Riftn logo
+ * December intro (components/app/christmas): a short Riftn intro
  * on the first load of the day in December. On by default; Settings >
  * Appearance turns it off. Saved per device. The app keeps the same choice
  * under its own `christmasIntro` pref (libs/christmasIntro).
@@ -79,4 +79,13 @@ export function claimChristmasIntro(now: Date = new Date()): boolean {
     // No storage, so no way to keep it to once a day: skip it.
     return false;
   }
+}
+
+/** Use the local calendar, including on devices either side of UTC midnight. */
+export function christmasIntroPlan(now: Date) {
+  const day = now.getDate();
+  return {
+    scene: day === 24 ? 'midnight-flyby' : 'golden-spiral',
+    countdown: day <= 24,
+  } as const;
 }
