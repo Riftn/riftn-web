@@ -78,7 +78,7 @@ import { LiveAudienceProfileContext } from '../live/live-audience-profile';
 import { PASS_THROUGH_STYLE, VERTICAL_FRAME_STYLE, VERTICAL_WINDOW_STYLE, verticalCropStyle, type VerticalCrop } from '@/lib/live-overlay/vertical-crop';
 import { LiveClearedLayer } from '../live/LiveClearedLayer';
 import X from '@/components/ui/cut-icons/close';
-import { scrollDocumentTo } from '@/lib/document-scroll';
+import { WatchDiscussion } from '@/components/app/post-stage/WatchDiscussion';
 import { LiveChatHeaderActions, LiveViewerActionsProvider } from '../live/live-viewer-actions';
 import { useLiveClip } from '../live/ClipButton';
 import { ReactingToChip } from '../remix/LazyReactionChips';
@@ -708,15 +708,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const chatBeside = !immersive && isFullscreen && fullscreenChat && !!chatSlot;
   const watchRoom = !!postPage && !immersive && !!chatSlot;
   const roomOpen = watchRoom && showComments && !chatBeside;
-  const toggleRoom = () => {
-    const frame = containerRef.current;
-    if (watchRoom && !showComments && frame && frame.getBoundingClientRect().top < 56) {
-      const overlay = frame.closest('[data-post-overlay]');
-      if (overlay) overlay.scrollTo({ top: 0 });
-      else scrollDocumentTo(0);
-    }
-    setShowComments(open => !open);
-  };
+  const toggleRoom = () => setShowComments(open => !open);
   // Records the view once the player has been on screen long enough to mean it.
   const viewRef = useFeedViewTracking(stream.tokenId || stream.id);
   // Read here rather than below the presence hook: whether this viewer is the
@@ -3074,9 +3066,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       {/* One room per stream. The fullscreen and phone viewers own the
           same slot while they are on screen. The player stays mounted. */}
       {watchRoom ? (
-        roomOpen && (
-          <aside data-watch-discussion data-no-navigate aria-label={t("copy.c4ea7311107b", "Live Chat")}
-            onClick={(e) => e.stopPropagation()}>
+        !chatBeside && (
+          <WatchDiscussion open={showComments} label={t("copy.c4ea7311107b", "Live Chat")}>
             <LiveChatHeaderActions.Provider value={
               <div className="flex shrink-0 items-center">
                 {optionsMenu}
@@ -3088,7 +3079,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             }>
               {chatSlot}
             </LiveChatHeaderActions.Provider>
-          </aside>
+          </WatchDiscussion>
         )
       ) : chatSlot ? (
         !immersive && showComments && !chatBeside && (

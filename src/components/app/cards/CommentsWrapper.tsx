@@ -435,7 +435,7 @@ export function CommentsWrapper({ open, onOpenChange, tokenId, initialTab, immer
   // CommentsSection lose their sticky containing block.
   if (forceInline) {
     return open ? (
-      <div data-comments-wrapper data-no-navigate className={watchPanel ? 'absolute inset-0 px-3 pb-3' : stage ? undefined : 'mt-3'} onClick={(e) => e.stopPropagation()}>
+      <div data-comments-wrapper data-no-navigate className={watchPanel ? 'absolute inset-0' : stage ? undefined : 'mt-3'} onClick={(e) => e.stopPropagation()}>
         <Suspense fallback={null}>
           <CommentsSection
             key={tokenId}
