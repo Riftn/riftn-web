@@ -79,6 +79,9 @@ describe('legacy.dehub.io', () => {
 
 describe('the dehub.net branch it sits beside still behaves', () => {
   it('keeps the path-preserving apex redirect and the subdomain remaps', async () => {
+    expect(await redirect('https://dehub.net/t.me/dehubofficial')).toEqual({
+      status: 301, to: 'https://riftn.com/docs/contact', robots: null,
+    });
     expect((await redirect('https://dehub.net/someuser')).to).toBe('https://riftn.com/someuser');
     expect((await redirect('https://staking.dehub.net/')).to).toBe('https://riftn.com/stake');
     expect((await redirect('https://dehub.net/web/legal/terms')).to).toBe('https://riftn.com/docs/terms');
