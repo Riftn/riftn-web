@@ -6,7 +6,7 @@ import { CoAuthorInviteBanner } from '@/components/app/co-authors/CoAuthorInvite
 import { useRouteContentReady } from '@/hooks/use-route-content-ready';
 import { bindRetainedComments } from '@/lib/retained-post-surface';
 import More from '@/components/ui/cut-icons/more';
-import { QuietPostLoading } from '@/components/app/QuietPostLoading';
+import { PostPageLoading, QuietPostLoading } from '@/components/app/QuietPostLoading';
 /**
  * Single Post Page
  * ================
@@ -35,7 +35,6 @@ import {
   mergeViewerState,
 } from '@/lib/engagement';
 import { SEOHead } from '@/components/SEOHead';
-import { Loader2 } from 'lucide-react';
 import { getAiScrapingPreference } from '@/lib/ai-scraping';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
@@ -995,10 +994,10 @@ export default function SinglePostPage(props: SinglePostPageProps = {}) {
 
   if (slug && slugQuery.isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <>
         <SEOHead title="Riftn" noindex noCanonical />
-        <Loader2 className="w-6 h-6 text-white/40 animate-spin" />
-      </div>
+        <PostPageLoading />
+      </>
     );
   }
   if (slug && !slugQuery.data) return <SlugNotFound />;

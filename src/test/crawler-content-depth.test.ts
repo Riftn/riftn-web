@@ -296,15 +296,33 @@ describe('video post', () => {
     },
   });
 
-  const serve = (record: unknown = RECORD) => {
+  const stubPost = (record: unknown = RECORD) => {
     stubUpstream((url) => {
       if (url.pathname.endsWith('/ssr-seo')) return FN;
       if (url.pathname === '/api/nft_info/6126') return { result: record };
       if (url.pathname === '/api/feed') return { result: [] };
       return undefined;
     });
+  };
+  const serve = (record: unknown = RECORD) => {
+    stubPost(record);
     return crawl(URL_).then((r) => r.text());
   };
+
+  it('opens straight into the app and keeps the readable video for browsers without scripts', async () => {
+    stubPost();
+    const shell = '<html><head></head><body><div id="root"><div class="bskel"></div></div></body></html>';
+    const response = await worker.fetch(new Request(URL_, {
+      headers: { Accept: 'text/html', 'User-Agent': 'Mozilla/5.0 Chrome/149.0.0.0 Safari/537.36' },
+    }), { ASSETS: { fetch: async () => new Response(shell, { headers: { 'Content-Type': 'text/html' } }) } }, ctx);
+    const html = await response.text();
+    const fallback = html.match(/<noscript><div class="edge-public-content">([\s\S]*?)<\/noscript>/)?.[1];
+    expect(fallback).toContain('class="dh-watch-player"');
+    const app = html.replace(/<noscript>[\s\S]*?<\/noscript>/g, '');
+    expect(app).toContain('class="bskel"');
+    expect(app).not.toContain('class="dh-main"');
+    expect(app).toContain('id="seo-jsonld"');
+  });
 
   it('puts the video ahead of the post details and keeps the thumbnail fallback', async () => {
     const html = await serve();
