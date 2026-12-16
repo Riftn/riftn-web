@@ -7,7 +7,7 @@
 
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 import Images from '@/components/ui/cut-icons/images';
 import { ExternalLink, Image as ImageIcon } from 'lucide-react';
 import ArrowLeft from '@/components/ui/cut-icons/back';
@@ -27,7 +27,12 @@ import { formatCount } from '@/lib/format-count';
 import { typingLine, useRoomTypers } from '@/lib/community-typing';
 
 const ChatMediaSheet = lazy(() => import('@/components/app/chat/ChatMediaSheet').then((m) => ({ default: m.ChatMediaSheet })));
-export function RoomChatPane({ community, onBack }: { community: Community; onBack: () => void }) {
+export function RoomChatPane({ community, onBack, headerActions }: {
+  community: Community;
+  onBack: () => void;
+  /** Window controls (minimise/close) when shown in the desktop chat window. */
+  headerActions?: ReactNode;
+}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const membershipQuery = useIsCommunityMember(community.id);
@@ -109,6 +114,7 @@ export function RoomChatPane({ community, onBack }: { community: Community; onBa
         >
           <ExternalLink className="h-4 w-4" />
         </button>
+        {headerActions}
       </div>
       <div className="relative isolate min-h-0 flex-1">
         <ChatBackgroundLayer background={background} />

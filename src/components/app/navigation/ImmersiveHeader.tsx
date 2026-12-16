@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Plus } from 'lucide-react';
 import Bell from '@/components/ui/cut-icons/alerts';
+import MessageEnvelope from '@/components/ui/cut-icons/message-envelope';
 import Menu from '@/components/ui/cut-icons/menu';
 import Search from '@/components/ui/cut-icons/search';
 import wordmark from '@/assets/riftn-wordmark-desktop-white.png';
@@ -11,6 +12,7 @@ import { useSearchHistory } from '@/hooks/use-search-history';
 import { useAnyOverlayOpen } from '@/lib/overlay-open';
 import { closeCommentsSplit } from '@/lib/comments-split';
 import { exploreSearchHref } from './nav-search';
+import { useChatInboxToggle } from '@/hooks/use-chat-inbox-dock';
 
 interface Props {
   post: boolean;
@@ -21,7 +23,7 @@ interface Props {
   actionLabel: string;
   connecting: boolean;
   signedIn: boolean;
-  account?: { name: string; avatar: string | null; unread: number };
+  account?: { name: string; avatar: string | null; unread: number; messages?: number };
 }
 
 export function ImmersiveHeader({ post, logo, onHome, onCreate, onWarm, actionLabel, connecting, signedIn, account }: Props) {
@@ -31,6 +33,8 @@ export function ImmersiveHeader({ post, logo, onHome, onCreate, onWarm, actionLa
   const navigate = useNavigate();
   const input = useRef<HTMLInputElement>(null);
   const overlay = useAnyOverlayOpen();
+  const inbox = useChatInboxToggle();
+  const messages = account?.messages ?? 0;
   const defaultLogo = <img src={wordmark} alt="Riftn" width={108} height={36} />;
 
   function goBack() {
@@ -72,6 +76,12 @@ export function ImmersiveHeader({ post, logo, onHome, onCreate, onWarm, actionLa
           <span className="truncate">{actionLabel}</span>
         </button>
         {account && <>
+          {/* Opens the bottom-corner Messages window: every chat without leaving the page. */}
+          <button type="button" className="im-icon" data-chat-inbox-toggle onClick={inbox.toggle}
+            aria-label={t('nav.messages')} aria-pressed={inbox.open}>
+            <MessageEnvelope className="size-[22px]" />
+            {messages > 0 && <span className="im-unread">{messages > 99 ? '99+' : messages}</span>}
+          </button>
           <Link className="im-icon" to="/app/notifications" aria-label={t('nav.notifications')}>
             <Bell className="size-[22px]" />
             {account.unread > 0 && <span className="im-unread">{account.unread > 99 ? '99+' : account.unread}</span>}
