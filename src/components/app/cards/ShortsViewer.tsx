@@ -113,7 +113,7 @@ import Captions from "@/components/ui/cut-icons/captions";
 import { cn } from '@/lib/utils';
 import type { ShortVideo } from '@/types/feed.types';
 import { useQueryClient } from '@tanstack/react-query';
-import { asViewerSlide } from '@/lib/short-video';
+import { asViewerSlide, isVideoSlide } from '@/lib/short-video';
 import { VideoSlide } from './VideoSlide';
 import { postTileMenuProps } from '@/lib/post-menu';
 import { shortMenuTarget } from '@/lib/post-menu-targets';
@@ -812,8 +812,9 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
   const cleanWide = isMobile && phoneStage === 'clean' && wideRatio > 0 && !isLiveSlide && !currentShort?.imageUrls?.length && !isFullscreen;
   const downloadVideo = useVideoDownload();
   const downloadGate = useMatureGate(currentShort?.contentRating);
+  const playableVideo = isVideoSlide(currentShort);
   /** Desktop puts the subtitles button in the top corner row, beside options. */
-  const hasDesktopCaptions = !isMobile && !isLiveSlide && !!currentShort?.videoUrl && !currentShort?.reelPost && !currentShort?.imageUrls?.length;
+  const hasDesktopCaptions = !isMobile && playableVideo;
   const isOwnShort = !!walletAddress && currentShort?.creatorId?.toLowerCase() === walletAddress.toLowerCase();
   // Boost, as on the feed card: the owner boosts their own post, and anyone
   // holding Deep Current can gift one to somebody else's.
@@ -1918,7 +1919,6 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
   // never rested, and the scrubber's row is left out on purpose.
   const autoFade = (inInfo: boolean) => cn("transition-opacity duration-[250ms] ease-out", !inInfo && autoHidden && "opacity-0");
   const scrollerPost = !!scrollerHeader && !isLiveSlide && !isFullscreen;
-  const playableVideo = !!currentShort?.videoUrl && !currentShort.imageUrls?.length && !currentShort.reelPost;
   const desktopFeed = !!scrollerHeader && !isMobile && !isFullscreen && !mini.minimized;
   // On the phone the actions run down the right edge, as in the app: Like at
   // the top, then Comments, Share, Tip, views and Save, each count under its
@@ -3202,7 +3202,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
                 )}
               </div>
             )}
-            {!!currentShort.videoUrl && !currentShort.imageUrls?.length && !currentShort.gated
+            {playableVideo && !currentShort.gated
               && !downloadGate.isGated && !currentShort.spoilerText
               && visibility === 'public' && (!currentShort.visibility || currentShort.visibility === 'public') && (
               <RemixMenuItems source={{ videoUrl: currentShort.videoUrl, sourceUrl: `https://riftn.com/app/post/${currentShort.id}`,
@@ -3225,7 +3225,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
             )}
             {/* Bookmark / pin / post info — the same three the feed card's
                 menu and action bar carry. */}
-            {!!currentShort.videoUrl && !currentShort.imageUrls?.length && !downloadGate.isGated && (
+            {playableVideo && !downloadGate.isGated && (
               <button onClick={() => {
                 setShareSheetOpen(false);
                 setIsPaused(true);
@@ -3234,7 +3234,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
                 <Download className="w-5 h-5" /> {t("postOptions.download")}
               </button>
             )}
-            {!!currentShort.videoUrl && !currentShort.imageUrls?.length && !currentShort.gated && !downloadGate.isGated && (
+            {playableVideo && !currentShort.gated && !downloadGate.isGated && (
               <CastMenuItem
                 onBeforeCast={() => setShareSheetOpen(false)}
                 onCasting={() => setIsPaused(true)}
@@ -3254,7 +3254,8 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
               postId={currentShort.id}
               tokenId={parseInt(currentShort.id, 10) || undefined}
               isOwnPost={isOwnShort}
-              canShareToMoment={!currentShort.gated && (!!currentShort.videoUrl || !!currentShort.imageUrls?.length) && canShareToMoment(currentShort)}
+              canShareToMoment={!currentShort.gated && currentShort.reelPost?.kind !== 'locked' && currentShort.reelPost?.kind !== 'mature'
+                && (!!currentShort.reelPost || playableVideo || !!currentShort.imageUrls?.length) && canShareToMoment(currentShort)}
               onBeforeNavigate={() => { setShareSheetOpen(false); onClose(); }}
             />
             <button
