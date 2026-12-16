@@ -76,7 +76,7 @@ import { useTranslateUp } from '@/hooks/use-translate-up';
 import { useOwnLineTranslate, usePickedTranslate } from './own-line-translate';
 import { TranslateLanguagePicker, TranslateLanguageSheet } from './TranslateLanguagePicker';
 import { translateTarget } from '@/hooks/use-compose-translate';
-import { useMessages, useSendMessage, useDeleteConversation, useCreateAndStart, messagesKeys, registerOpenConversation, createTransientBlobUrl, peerAddressForConversation, failedSendRetry, discardFailedSend } from '@/hooks/use-messages';
+import { useMessages, useSendMessage, useDeleteConversation, getDeletedConversationIds, useCreateAndStart, messagesKeys, registerOpenConversation, createTransientBlobUrl, peerAddressForConversation, failedSendRetry, discardFailedSend } from '@/hooks/use-messages';
 import { SendStatus } from './SendStatus';
 import { UnreadMarker, UnreadJumpButton } from './UnreadJump';
 import { findUnreadAnchor, type UnreadAnchor } from '@/lib/chat-unread-anchor';
@@ -2766,7 +2766,8 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
     if (!convId || convId.startsWith('new_')) return;
 
     const unsub = onConversationDeleted(({ dmId }) => {
-      if (dmId === convId) {
+      // Deleted from this very screen: its own delete already closes it.
+      if (dmId === convId && !getDeletedConversationIds().has(dmId)) {
         toast.info(_copy("copy.9b54f2919256", { defaultValue: "Conversation was deleted" }));
         onBack();
       }

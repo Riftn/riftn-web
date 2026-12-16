@@ -3788,6 +3788,14 @@
     "returnHome": "Ana Sayfaya Dön"
   },
   "profile": {
+    "ownerQueue": {
+      "scheduledEmpty": "Gönderi oluştururken zamanla, yayınlanana kadar burada bekler. Onu yalnızca sen görebilirsin.",
+      "scheduledEmptyTitle": "Planlanmış bir şey yok",
+      "keepEditing": "Düzenlemeye devam et",
+      "savedAt": "Kaydedildi: {{when}}",
+      "draftsEmpty": "Sonraya sakladığın gönderiler burada bekler. Onları yalnızca sen görebilirsin.",
+      "onlyYou": "Bunu yalnızca sen görebilirsin"
+    },
     "videoOptions": "Video seçenekleri",
     "localTime": "Yerel saat {{time}}",
     "lastSeen": "Son görülme {{when}}",
@@ -3875,6 +3883,8 @@
       "commentUnavailable": "Bu yorum artık mevcut değil"
     },
     "tabs": {
+      "scheduled": "Planlanan",
+      "drafts": "Taslaklar",
       "playlists": "Oynatma Listeleri",
       "dislikes": "Beğenilmeyenler",
       "likes": "Beğeniler",
@@ -22830,6 +22840,7 @@
   },
   "liveAudience": {
     "whosHere": "Kimler burada",
+    "viewers": "İzleyiciler",
     "watchingCount": "{{formatted}} izliyor",
     "hereCount": "{{formatted}} kişi burada",
     "startedAgo": "{{time}} başladı",

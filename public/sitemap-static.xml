@@ -1693,6 +1693,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/guides/best-decentralized-streaming-apps"/>
   </url>
   <url>
+    <loc>https://riftn.com/feedback</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://riftn.com/jobs</loc>
     <lastmod>2026-07-06T02:05:04.589Z</lastmod>
     <changefreq>weekly</changefreq>
