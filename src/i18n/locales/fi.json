@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Ladataan…", "sourceError": "Lähdettä ei voitu ladata. Yritä uudelleen", "parentFolder": "Yläkansio", "docsOnly": "Vain dokumentaatio", "people": "Henkilöt", "repositories": "Tietovarastot", "copyLink": "Kopioi Riftnin Git-linkki", "linkCopied": "Linkki kopioitu", "share": "Jaa", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Muokkaa videota"},
   "collected": {
     "removeShown": "Poista {{name}} lompakostasi",
     "oldestFirst": "Vanhimmat ensin",
@@ -1484,6 +1486,7 @@
     "publicChatInBarDesc": "Yhdellä napautuksella Julkiseen keskusteluun näytön alareunan palkista"
   },
   "common": {
+    "play": "Toista",
     "copy": "Kopioi",
     "confirm": "Vahvista",
     "mute": "Mykistä",
@@ -2359,6 +2362,8 @@
     "followBack": "Seuraa takaisin"
   },
   "features": {
+    "videoEditFailed": "Videon vienti epäonnistui. Peruuta, jos haluat säilyttää alkuperäisen.",
+    "topBuilders": {"showEveryone_other": "Näytä kaikki {{count}} rakentajaa", "showEveryone_one": "Näytä {{count}} rakentaja", "replyBreakdown": "{{shipped}} toimitusta ({{sp}}) · {{votes}} myönteistä ääntä ({{vp}}) · {{comments}} kommenttia + {{replies}} vastausta ({{cp}})", "infoReply": "ensimmäisestä vastauksestasi kuhunkin Assistant-viestiin omassa Buildissasi (enintään {{n}} per Build)", "commentCap": "Kommentit ansaitsevat enintään {{n}} pistettä jaksoa kohden. Build-vastaukset lasketaan lisäksi, enintään {{r}} pistettä per Build.", "you": "Sinä", "votes": "Äänet", "viewProfile": "Profiili", "title": "Top builders", "showMore": "Näytä {{n}} lisää", "showLess": "Näytä vähemmän", "shipped": "Toimitettu", "pts": "{{n}} p", "pt": "1 p", "points": "Pisteet", "month": "Tässä kuussa", "join": "Julkaise toteutuva ehdotus päästäksesi listalle", "infoVote": "jokaisesta äänestä pyyntöihisi", "infoTitle": "Miten pisteet toimivat", "infoShipped": "jokaisesta toteutetusta pyynnöstä", "infoLabel": "Miten pisteet toimivat", "infoComment": "jokaisesta kommentista toisen pyyntöön", "gap": "{{n}} p ohittaaksesi käyttäjän {{name}}", "comments": "Kommentit", "allTime": "Kaikki aika"},
     "prompts": "Kehotteet",
     "queued": "Jonossa",
     "promptPageTitle": "Rakenne",
@@ -9883,6 +9888,9 @@
     "priceChartCleared": "Hintakaavio tyhjennetty. Kiinteä viitehinta: $0.0001. Toteutushinnat riippuvat saatavilla olevista tilauksista."
   },
   "editor": {
+    "original": "Alkuperäinen",
+    "end": "Loppu",
+    "start": "Alku",
     "stage": {
       "create": "Lisää 3D-lava",
       "title": "3D-kohtauslava",
@@ -13420,6 +13428,22 @@
     "reminderLater": "Ei nyt"
   },
   "copy": {
+    "9db7b5ba03bb": "Siirretty takaisin pyyntöihin",
+    "bb2be752e079": "Tilaa ei voitu muuttaa",
+    "ae6a0ffbe609": "Merkitty jonoon",
+    "ad389aa4c08e": "Syy:",
+    "89b4d1850766": "Pyynnöt, joita emme voi toteuttaa juuri nyt, näkyvät täällä syineen.",
+    "79688f176607": "Merkitty: Ei toteutettavissa",
+    "78b3ae9561ee": "Mitään ei ole suljettu pois",
+    "63eb38b938b8": "Merkitse jonoon",
+    "465fe84f18fc": "Merkitse: Ei toteutettavissa",
+    "3ee050a08bfa": "Takaisin kohtaan Rakennus",
+    "3d024b567634": "Lyhyt syy, jonka ihmiset näkevät",
+    "366cb56b38ce": "Merkitty toteutetuksi",
+    "2fffca525795": "Merkitse toteutetuksi",
+    "2ab63e6ced90": "Ei toteutettavissa",
+    "0d24977e6943": "Muokkaa syytä",
+    "0a54f1d10336": "Miksi tämä ei ole toteutettavissa? (valinnainen)",
     "1944d5ab19cd": "Käännä",
     "98cdcf4f2415": "Hae kieliä",
     "48bec8529d3f": "Käännetty kohteesta {{language}}",

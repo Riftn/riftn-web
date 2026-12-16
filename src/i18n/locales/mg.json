@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Eo am-pampidirana…", "sourceError": "Tsy afaka nampidirina ny loharano. Andramo indray", "parentFolder": "Lahatahiry ray", "docsOnly": "Tahirin-kevitra ihany", "people": "Olona", "repositories": "Tahiry kaody", "copyLink": "Adikao ny rohy Riftn Git", "linkCopied": "Voakopia ny rohy", "share": "Zarao", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Ovay ny horonan-tsary"},
   "collected": {
     "removeShown": "Esory ao amin’ny poketrao ny {{name}}",
     "oldestFirst": "Ny tranainy indrindra aloha",
@@ -1485,6 +1487,7 @@
     "publicChatInBarDesc": "Tsindry iray monja dia tafiditra ao amin'ny Chat Iraisana avy amin'ny bara eo ambanin'ny efijery"
   },
   "common": {
+    "play": "Alefaso",
     "copy": "Adikao",
     "confirm": "Hanamafy",
     "mute": "Tsisy feo",
@@ -2383,6 +2386,8 @@
     "followBack": "Hanaraka Indray"
   },
   "features": {
+    "videoEditFailed": "Tsy afaka nanondrana ity lahatsary ity. Safidio ny «Atsaharo» mba hitazonana ny tany am-boalohany.",
+    "topBuilders": {"showEveryone_other": "Asehoy ny mpanorina {{count}} rehetra", "showEveryone_one": "Asehoy ny mpanorina {{count}}", "replyBreakdown": "Nalefa ny {{shipped}} ({{sp}}) · vato fanohanana {{votes}} ({{vp}}) · fanehoan-kevitra {{comments}} + valiny {{replies}} ({{cp}})", "infoReply": "ho an’ny valinteninao voalohany aorian’ny hafatra tsirairay avy amin’ny Assistant ao amin’ny Build-nao (hatramin’ny {{n}} isaky ny Build)", "commentCap": "Mahazo hatramin’ny isa {{n}} isaky ny fe-potoana ny fanehoan-kevitra. Isaina ho fanampiny ny valin-teny ao amin’ny Build, hatramin’ny isa {{r}} isaky ny Build.", "you": "Nareo?", "votes": "Vatofidy", "viewProfile": "Jereo ny profily", "title": "Mpanamboatra ambony", "showMore": "Asehoy {{n}} fanampiny", "showLess": "Asehoy tsy", "shipped": "Vita", "pts": "Isa {{n}}", "pt": "Isa 1", "points": "Isa", "month": "Ity volana ity", "join": "Mamoaha prompt izay ho vita mba hidirana ao amin'ny tabilao", "infoVote": "isaky ny upvote amin'ny fangatahanao", "infoTitle": "Ahoana no fiasan'ny isa", "infoShipped": "isaky ny fangatahana vita", "infoLabel": "Ahoana no fiasan'ny isa", "infoComment": "isaky ny fanehoan-kevitra amin'ny fangatahan'olon-kafa", "gap": "Isa {{n}} vao mihoatra an'i {{name}}", "comments": "Fanehoan-kevitra", "allTime": "Fotoana rehetra"},
     "prompts": "Fangatahana",
     "queued": "Najanona",
     "promptPageTitle": "Manangana",
@@ -9897,6 +9902,9 @@
     "priceChartCleared": "Price tabilao nanala. Raikitra boky vidin'ny: $ 0.0001. Ny vidin'ny vokatra dia miankina amin'ny baiko rehetra."
   },
   "editor": {
+    "original": "Tany am-boalohany",
+    "end": "Tapitra",
+    "start": "Manomboka",
     "stage": {
       "create": "Ampio sehatra 3D",
       "title": "Sehatra 3D",
@@ -13434,6 +13442,22 @@
     "reminderLater": "Tsy ankehitriny"
   },
   "copy": {
+    "9db7b5ba03bb": "Nafindra niverina tany amin’ny Fangatahana",
+    "bb2be752e079": "Tsy voaova ny sata",
+    "ae6a0ffbe609": "Voamarika ho Miandry",
+    "ad389aa4c08e": "Antony:",
+    "89b4d1850766": "Miseho eto ny fangatahana tsy azonay atao amin'izao, miaraka amin'ny antony.",
+    "79688f176607": "Voamarika ho Tsy azo atao",
+    "78b3ae9561ee": "Tsy misy nolavina",
+    "63eb38b938b8": "Mariho ho Miandry",
+    "465fe84f18fc": "Mariho ho Tsy azo atao",
+    "3ee050a08bfa": "Miverina amin'ny Manangana",
+    "3d024b567634": "Antony fohy hitan'ny olona",
+    "366cb56b38ce": "Voamarika ho Vita",
+    "2fffca525795": "Mariho ho Vita",
+    "2ab63e6ced90": "Tsy azo atao",
+    "0d24977e6943": "Ovay ny antony",
+    "0a54f1d10336": "Nahoana no tsy azo atao ity? (tsy voatery)",
     "3f9b2c71d0a4": "Valiny {{n}}",
     "8c4e1a6b2f57": "ho an'ny “{{query}}”",
     "1d7234ff1b79": "ao amin'ny {{feed}}",

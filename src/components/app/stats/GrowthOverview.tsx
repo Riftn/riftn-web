@@ -31,6 +31,7 @@ function MissionCard({ mission, label, period, formatDate }: {
 }) {
   const { t } = useTranslation();
   const title = t('statsGrowth.roadTo', { target: formatCount(mission.target), label });
+  const complete = mission.done || (mission.value != null && mission.value >= mission.target);
   return (
     <article data-page-bento data-kit-section className="min-w-0 bg-zinc-900 border border-zinc-800 p-4">
       <div className="flex items-baseline justify-between gap-3">
@@ -47,17 +48,27 @@ function MissionCard({ mission, label, period, formatDate }: {
         <p className="mt-3 text-sm text-zinc-400">{t('statsGrowth.unavailable')}</p>
       ) : (
         <>
-          <div className="mt-2 flex items-baseline justify-between gap-3 tabular-nums">
-            <strong className="text-2xl font-bold text-white">{formatCount(mission.value)}</strong>
-            <span className="text-xs text-zinc-400">{mission.percent}%</span>
-          </div>
-          {/* Fill and track are the page's ink, so the bar follows every theme. */}
-          <div className="mt-2 text-white">
+          {/* Thin rail lit in the theme colour; light themes draw it in ink, unlit, for contrast. */}
+          <div className="mt-3 flex items-center gap-3 tabular-nums">
             <div role="progressbar" aria-label={title} aria-valuemin={0} aria-valuemax={mission.target}
-              aria-valuenow={Math.min(mission.target, mission.value)}
-              className="h-1.5 overflow-hidden rounded-full bg-[color-mix(in_srgb,currentColor_14%,transparent)]">
-              <div className="h-full rounded-full bg-current" style={{ width: `${mission.percent ?? 0}%` }} />
+              aria-valuenow={Math.min(mission.target, mission.value)} data-mission-bar
+              className={cn(
+                'h-1.5 min-w-0 flex-1 rounded-full text-[var(--tint-accent)] bg-[color-mix(in_srgb,currentColor_16%,transparent)]',
+                '[html[data-theme=light]_&]:text-[#111114] [html[data-system-tone=light]_&]:text-[#111114]',
+              )}>
+              <div className={cn(
+                'h-full rounded-full bg-current shadow-[0_0_10px_currentColor,0_0_2px_currentColor]',
+                '[html[data-theme=light]_&]:shadow-none [html[data-system-tone=light]_&]:shadow-none',
+              )} style={{ width: `${Math.min(100, mission.percent ?? 0)}%` }} />
             </div>
+            {complete && (
+              <Check aria-hidden className={cn(
+                'h-4 w-4 shrink-0 text-[var(--tint-accent)]',
+                '[html[data-theme=light]_&]:text-[#111114] [html[data-system-tone=light]_&]:text-[#111114]',
+              )} />
+            )}
+            <span className="shrink-0 text-xs font-semibold text-white">{Math.min(100, mission.percent ?? 0)}%</span>
+            <span className="shrink-0 text-xs text-zinc-400">{formatCount(mission.value)} / {formatCount(mission.target)}</span>
           </div>
           <p className="mt-2 text-[13px] text-zinc-300">
             {mission.remaining ? t('statsGrowth.toGo', { remaining: formatCount(mission.remaining) }) : t('statsGrowth.targetMet')}

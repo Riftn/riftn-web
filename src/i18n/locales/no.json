@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Laster inn …", "sourceError": "Kunne ikke laste inn kilden. Prøv igjen", "parentFolder": "Overordnet mappe", "docsOnly": "Kun dokumentasjon", "people": "Personer", "repositories": "Repositorier", "copyLink": "Kopier Riftn Git-lenke", "linkCopied": "Lenke kopiert", "share": "Del", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Rediger video"},
   "collected": {
     "removeShown": "Fjern {{name}} fra lommeboken din",
     "oldestFirst": "Eldste først",
@@ -1484,6 +1486,7 @@
     "publicChatInBarDesc": "Ett trykk inn i Offentlig chat fra linjen nederst på skjermen"
   },
   "common": {
+    "play": "Spill av",
     "copy": "Kopier",
     "confirm": "Bekrefte",
     "mute": "Munn",
@@ -2359,6 +2362,8 @@
     "followBack": "Følg tilbake"
   },
   "features": {
+    "videoEditFailed": "Kunne ikke eksportere denne videoen. Avbryt for å beholde originalen.",
+    "topBuilders": {"showEveryone_other": "Vis alle {{count}} byggere", "showEveryone_one": "Vis {{count}} bygger", "replyBreakdown": "{{shipped}} sendt inn ({{sp}}) · {{votes}} stemmer ({{vp}}) · {{comments}} kommentarer + {{replies}} svar ({{cp}})", "infoReply": "for ditt første svar etter hver assistentmelding på ditt eget Build (opptil {{n}} per Build)", "commentCap": "Kommentarer gir opptil {{n}} poeng per periode. Svar på Build teller i tillegg, opptil {{r}} poeng per Build.", "you": "Du", "votes": "Stemmer", "viewProfile": "Se profil", "title": "Toppbyggere", "showMore": "Vis {{n}} til", "showLess": "Vis mindre", "shipped": "Levert", "pts": "{{n}} poeng", "pt": "1 poeng", "points": "Poeng", "month": "Denne måneden", "join": "Publiser en prompt som blir lansert for å komme på tavlen", "infoVote": "per oppstemme på forespørslene dine", "infoTitle": "Slik fungerer poeng", "infoShipped": "per lansert forespørsel", "infoLabel": "Slik fungerer poeng", "infoComment": "per kommentar på andres forespørsel", "gap": "{{n}} poeng for å gå forbi {{name}}", "comments": "Kommentarer", "allTime": "Hele tiden"},
     "prompts": "Prompter",
     "queued": "I kø",
     "promptPageTitle": "Bygg",
@@ -9873,6 +9878,9 @@
     "priceChartCleared": "Prisliste ryddet. Festet referanserapport: $0,0001. Utførelsespriser avhenger av tilgjengelige bestillinger."
   },
   "editor": {
+    "original": "Original",
+    "end": "Slutt",
+    "start": "Start",
     "stage": {
       "create": "Legg til en 3D-scene",
       "title": "3D-scene",
@@ -13410,6 +13418,22 @@
     "reminderLater": "Ikke nå"
   },
   "copy": {
+    "9db7b5ba03bb": "Flyttet tilbake til forespørsler",
+    "bb2be752e079": "Kunne ikke endre statusen",
+    "ae6a0ffbe609": "Merket som I kø",
+    "ad389aa4c08e": "Hvorfor:",
+    "89b4d1850766": "Forespørsler vi ikke kan bygge nå vises her, med begrunnelsen.",
+    "79688f176607": "Merket som Ikke gjennomførbart",
+    "78b3ae9561ee": "Ingenting avvist",
+    "63eb38b938b8": "Merk som I kø",
+    "465fe84f18fc": "Merk som Ikke gjennomførbart",
+    "3ee050a08bfa": "Tilbake til Bygg",
+    "3d024b567634": "Kort begrunnelse folk vil se",
+    "366cb56b38ce": "Merket som Levert",
+    "2fffca525795": "Merk som Levert",
+    "2ab63e6ced90": "Ikke gjennomførbart",
+    "0d24977e6943": "Rediger begrunnelse",
+    "0a54f1d10336": "Hvorfor er dette ikke gjennomførbart? (valgfritt)",
     "3f9b2c71d0a4": "{{n}} resultater",
     "8c4e1a6b2f57": "for «{{query}}»",
     "1d7234ff1b79": "i {{feed}}",

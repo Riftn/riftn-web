@@ -29,7 +29,7 @@ const VOTES_COLOR = 'rgb(245 200 75)';
 const COMMENTS_COLOR = 'rgb(125 211 252)';
 
 function displayName(b: TopBuilder) {
-  return b.username || `${b.wallet.slice(0, 6)}…${b.wallet.slice(-4)}`;
+  return b.username || b.displayName || `${b.wallet.slice(0, 6)}…${b.wallet.slice(-4)}`;
 }
 
 function BuilderAvatar({ builder, size = 30 }: { builder: TopBuilder; size?: number }) {
@@ -288,7 +288,7 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean } = {})
                   className="rounded-full bg-white/[0.07] px-3 py-1 text-xs text-zinc-300 transition-colors hover:text-white"
                 >
                   {limit === base
-                    ? t('features.topBuilders.showEveryone', 'Show all {{n}} builders', { n: builders.length })
+                    ? t('features.topBuilders.showEveryone', { count: builders.length })
                     : t('features.topBuilders.showMore', 'Show {{n}} more', { n: Math.min(PAGE, builders.length - limit) })}
                 </button>
               )}

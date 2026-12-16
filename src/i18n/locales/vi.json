@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Đang tải…", "sourceError": "Không thể tải mã nguồn. Thử lại", "parentFolder": "Thư mục cha", "docsOnly": "Chỉ tài liệu", "people": "Mọi người", "repositories": "Kho mã", "copyLink": "Sao chép liên kết Riftn Git", "linkCopied": "Đã sao chép liên kết", "share": "Chia sẻ", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Sửa video"},
   "collected": {
     "removeShown": "Gỡ {{name}} khỏi ví của bạn",
     "oldestFirst": "Cũ nhất trước",
@@ -1523,6 +1525,7 @@
     "publicChatInBarDesc": "Chạm một lần trên thanh cuối màn hình để vào Trò chuyện công khai"
   },
   "common": {
+    "play": "Phát",
     "copy": "Sao chép",
     "confirm": "Xác nhận",
     "mute": "Tắt tiếng",
@@ -2408,6 +2411,8 @@
     "followBack": "Theo dõi lại"
   },
   "features": {
+    "videoEditFailed": "Không thể xuất video này. Hủy để giữ bản gốc.",
+    "topBuilders": {"showEveryone_other": "Hiển thị tất cả {{count}} người xây dựng", "showEveryone_one": "Hiển thị {{count}} người xây dựng", "replyBreakdown": "{{shipped}} đã phát hành ({{sp}}) · {{votes}} lượt ủng hộ ({{vp}}) · {{comments}} bình luận + {{replies}} phản hồi ({{cp}})", "infoReply": "cho phản hồi đầu tiên của bạn sau mỗi tin nhắn của Trợ lý trong Build của chính bạn (tối đa {{n}} mỗi Build)", "commentCap": "Bình luận nhận tối đa {{n}} điểm mỗi kỳ. Phản hồi trong Build được tính thêm, tối đa {{r}} điểm mỗi Build.", "you": "Bạn", "votes": "Phiếu bầu", "viewProfile": "Xem hồ sơ", "title": "Top builders", "showMore": "Hiện thêm {{n}}", "showLess": "Hiển thị ít hơn", "shipped": "Đã ra mắt", "pts": "{{n}} điểm", "pt": "1 điểm", "points": "Điểm", "month": "Tháng này", "join": "Đăng một đề xuất được phát hành để vào bảng xếp hạng", "infoVote": "mỗi lượt ủng hộ cho yêu cầu của bạn", "infoTitle": "Cách tính điểm", "infoShipped": "mỗi yêu cầu đã phát hành", "infoLabel": "Cách tính điểm", "infoComment": "mỗi bình luận trên yêu cầu của người khác", "gap": "Còn {{n}} điểm để vượt {{name}}", "comments": "Bình luận", "allTime": "Tất cả thời gian"},
     "prompts": "Lời nhắc",
     "queued": "Đã xếp hàng",
     "promptPageTitle": "Xây dựng",
@@ -9922,6 +9927,9 @@
     "priceChartCleared": "Đã xóa biểu đồ giá. Giá tham chiếu cố định: $ 0,0001. Giá khớp lệnh phụ thuộc vào các lệnh có sẵn."
   },
   "editor": {
+    "original": "Bản gốc",
+    "end": "Kết thúc",
+    "start": "Bắt đầu",
     "stage": {
       "create": "Thêm sân khấu 3D",
       "title": "Sân khấu cảnh 3D",
@@ -13531,6 +13539,22 @@
     "reminderLater": "Không bây giờ"
   },
   "copy": {
+    "9db7b5ba03bb": "Đã chuyển lại về Yêu cầu",
+    "bb2be752e079": "Không thể thay đổi trạng thái",
+    "ae6a0ffbe609": "Đã đánh dấu Đã xếp hàng",
+    "ad389aa4c08e": "Lý do:",
+    "89b4d1850766": "Các yêu cầu chúng tôi chưa thể xây dựng lúc này sẽ hiện ở đây, kèm lý do.",
+    "79688f176607": "Đã đánh dấu Không khả thi",
+    "78b3ae9561ee": "Chưa loại trừ gì",
+    "63eb38b938b8": "Đánh dấu Đã xếp hàng",
+    "465fe84f18fc": "Đánh dấu Không khả thi",
+    "3ee050a08bfa": "Quay lại Xây dựng",
+    "3d024b567634": "Lý do ngắn mọi người sẽ thấy",
+    "366cb56b38ce": "Đã đánh dấu Đã phát hành",
+    "2fffca525795": "Đánh dấu Đã phát hành",
+    "2ab63e6ced90": "Không khả thi",
+    "0d24977e6943": "Sửa lý do",
+    "0a54f1d10336": "Vì sao điều này không khả thi? (không bắt buộc)",
     "3f9b2c71d0a4": "{{n}} kết quả",
     "8c4e1a6b2f57": "cho “{{query}}”",
     "1d7234ff1b79": "trong {{feed}}",

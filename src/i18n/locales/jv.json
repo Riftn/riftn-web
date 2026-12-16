@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Lagi dimuat…", "sourceError": "Ora bisa mbukak sumber. Coba manèh", "parentFolder": "Folder induk", "docsOnly": "Mung dokumentasi", "people": "Wong", "repositories": "Repositori", "copyLink": "Salin tautan Git Riftn", "linkCopied": "Tautan wis disalin", "share": "Bagikaké", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Sunting video"},
   "collected": {
     "removeShown": "Copot {{name}} saka dompetmu",
     "oldestFirst": "Paling lawas dhisik",
@@ -1486,6 +1488,7 @@
     "publicChatInBarDesc": "Sepisan tutul menyang Obrolan Umum saka bar ing ngisor layar"
   },
   "common": {
+    "play": "Puter",
     "copy": "Salin",
     "confirm": "Kuwuwus ngarani.",
     "mute": "Bisu",
@@ -2361,6 +2364,8 @@
     "followBack": "Ikuti Balik"
   },
   "features": {
+    "videoEditFailed": "Video iki ora bisa diekspor. Batal kanggo nyimpen sing asli.",
+    "topBuilders": {"showEveryone_other": "Tampilaké kabèh pambangun {{count}}", "showEveryone_one": "Tampilaké pambangun {{count}}", "replyBreakdown": "Wis dikirim {{shipped}} ({{sp}}) · entuk upvote {{votes}} ({{vp}}) · komentar {{comments}} + balesan {{replies}} ({{cp}})", "infoReply": "kanggo tanggapan pisananmu sawisé saben pesen Assistant ing Build-mu dhéwé (nganti {{n}} saben Build)", "commentCap": "Komentar éntuk nganti {{n}} poin saben periode. Balesan Build diétung tambahan, nganti {{r}} poin saben Build.", "you": "Sampeyan", "votes": "Swara", "viewProfile": "Ngliwati profil", "title": "Top builders", "showMore": "Tampilake {{n}} maneh", "showLess": "Tampilake luwih sethithik", "shipped": "Wis Diluncurake", "pts": "{{n}} poin", "pt": "1 poin", "points": "Poin", "month": "Sasi Iki", "join": "Kirim prompt sing dirilis kanggo mlebu papan", "infoVote": "saben upvote ing panjalukmu", "infoTitle": "Carane poin mlaku", "infoShipped": "saben panjaluk sing dirilis", "infoLabel": "Carane poin mlaku", "infoComment": "saben komentar ing panjaluk wong liya", "gap": "{{n}} poin kanggo nglangkahi {{name}}", "comments": "Komentar", "allTime": "Saben wektu"},
     "prompts": "Prompt",
     "queued": "Antrean",
     "promptPageTitle": "Build",
@@ -9885,6 +9890,9 @@
     "priceChartCleared": "Grafik harga dikosongin. Harga acuan ditetepi: $0.0001. Harga eksekusi ngandepke pesanan yang ada."
   },
   "editor": {
+    "original": "Asli",
+    "end": "Pungkasan",
+    "start": "Wiwitan",
     "stage": {
       "create": "Tambah panggung 3D",
       "title": "Panggung adegan 3D",
@@ -13422,6 +13430,22 @@
     "reminderLater": "Gwé nggoje."
   },
   "copy": {
+    "9db7b5ba03bb": "Dipindhah bali menyang Panjalukan",
+    "bb2be752e079": "Ora bisa ngganti status",
+    "ae6a0ffbe609": "Ditandhani Ngantri",
+    "ad389aa4c08e": "Kenapa:",
+    "89b4d1850766": "Panjaluk sing durung bisa kita gawe saiki katon ing kene, karo alesane.",
+    "79688f176607": "Ditandhani Ora bisa ditindakake",
+    "78b3ae9561ee": "Ora ana sing ditolak",
+    "63eb38b938b8": "Tandhani Ngantri",
+    "465fe84f18fc": "Tandhani Ora bisa ditindakake",
+    "3ee050a08bfa": "Balik menyang Build",
+    "3d024b567634": "Alesan cendhak sing bakal dideleng wong",
+    "366cb56b38ce": "Ditandhani Dirilis",
+    "2fffca525795": "Tandhani Dirilis",
+    "2ab63e6ced90": "Ora bisa ditindakake",
+    "0d24977e6943": "Sunting alesan",
+    "0a54f1d10336": "Kenapa iki ora bisa ditindakake? (opsional)",
     "3f9b2c71d0a4": "{{n}} asil",
     "8c4e1a6b2f57": "kanggo “{{query}}”",
     "1d7234ff1b79": "ing {{feed}}",

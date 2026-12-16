@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Fe’amaa jira…", "sourceError": "Madda fe’uu hin dandeenye. Irra deebi’i yaali", "parentFolder": "Galmee gubbaa", "docsOnly": "Sanada qofa", "people": "Namoota", "repositories": "Kuusdeetaa", "copyLink": "Geessituu Git Riftn waraabi", "linkCopied": "Geessituun waraabame", "share": "Qoodi", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Viidiyoo gulaali"},
   "collected": {
     "removeShown": "Walleetii kee irraa {{name}} baasi",
     "oldestFirst": "Moofaa dura",
@@ -1482,6 +1484,7 @@
     "publicChatInBarDesc": "Sararaa gadii iskiriinii irraa tuqaa tokkoon Haasawa Uummataatti seeni"
   },
   "common": {
+    "play": "Taphadhu",
     "copy": "Garagalchi",
     "confirm": "Mirkaneessuu",
     "mute": "Afaan",
@@ -2370,6 +2373,8 @@
     "followBack": "Hordofaa Duuba"
   },
   "features": {
+    "videoEditFailed": "Viidiyoo kana al-erguun hin dandeenye. Kan jalqabaa tursiisuuf Dhiisi filadhu.",
+    "topBuilders": {"showEveryone_other": "Ijaartota {{count}} hunda agarsiisi", "showEveryone_one": "Ijaaraa {{count}} agarsiisi", "replyBreakdown": "{{shipped}} ergame ({{sp}}) · sagalee deeggersaa {{votes}} ({{vp}}) · yaada {{comments}} + deebii {{replies}} ({{cp}})", "infoReply": "Deebii kee jalqabaa ergaa Gargaaraa hundaa booda Build kee irratti kennituuf (Build tokkoof hanga {{n}})", "commentCap": "Yaadonni yeroo tokko keessatti hanga qabxii {{n}} argamsiisu. Deebiin Build irratti kennamu dabalataan lakkaa’ama, Build tokkoof hanga qabxii {{r}}.", "you": "Ati", "votes": "Sagalee", "viewProfile": "Porofiila ilaaluu", "title": "Ijaartota olaanoo", "showMore": "Kan {{n}} dabalataa agarsiisi", "showLess": "Xiqqeessi", "shipped": "Ergame", "pts": "Qabxii {{n}}", "pt": "Qabxii 1", "points": "Qabxiiwwan", "month": "Ji'a kana keessa", "join": "Gabatee irratti makamuuf prompt ba'u maxxansi", "infoVote": "sagalee ol gaaffii kee irratti tokkoof", "infoTitle": "Qabxiin akkamitti hojjeta", "infoShipped": "gaaffii ba'e tokkoof", "infoLabel": "Qabxiin akkamitti hojjeta", "infoComment": "yaada gaaffii nama biraa irratti tokkoof", "gap": "{{name}} darbuuf qabxii {{n}}", "comments": "Yaada", "allTime": "Yeroo hunda"},
     "prompts": "Qajeelfamoota",
     "queued": "Tarree keessa jiru",
     "promptPageTitle": "Build",
@@ -9892,6 +9897,9 @@
     "priceChartCleared": "Chaartii gatii facaasuu. Gatii wabii dhaabbate: $0.0001. Gatiin fulkansaa ajajaa jiran irratti hundaa'a."
   },
   "editor": {
+    "original": "Jalqabaa",
+    "end": "Xumura",
+    "start": "Jalqaba",
     "stage": {
       "create": "Waltajjii 3D dabali",
       "title": "Waltajjii waltajjii 3D",
@@ -13429,6 +13437,22 @@
     "reminderLater": "Amma miti"
   },
   "copy": {
+    "9db7b5ba03bb": "Gara Gaaffiilee deebisee geesse",
+    "bb2be752e079": "Haala jijjiiruu hin dandeenye",
+    "ae6a0ffbe609": "Tarree jira jedhamee mallatteeffame",
+    "ad389aa4c08e": "Maaliif:",
+    "89b4d1850766": "Gaaffiiwwan amma ijaaruu hin dandeenye sababa isaanii waliin asitti mul'atu.",
+    "79688f176607": "Hin danda'amu jedhamee mallatteeffame",
+    "78b3ae9561ee": "Wanti dhiifame hin jiru",
+    "63eb38b938b8": "Tarree jira jedhii mallatteessi",
+    "465fe84f18fc": "Hin danda'amu jedhii mallatteessi",
+    "3ee050a08bfa": "Back to Build",
+    "3d024b567634": "Sababa gabaabaa namoonni argan",
+    "366cb56b38ce": "Ba'e jedhamee mallatteeffame",
+    "2fffca525795": "Ba'e jedhii mallatteessi",
+    "2ab63e6ced90": "Hin danda'amu",
+    "0d24977e6943": "Sababa gulaali",
+    "0a54f1d10336": "Kun maaliif hin danda'amu? (dirqama miti)",
     "3f9b2c71d0a4": "Bu'aa {{n}}",
     "8c4e1a6b2f57": "“{{query}}”f",
     "1d7234ff1b79": "{{feed}} keessatti",

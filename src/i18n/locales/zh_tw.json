@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "載入中…", "sourceError": "無法載入原始碼。重試", "parentFolder": "上層資料夾", "docsOnly": "僅文件", "people": "成員", "repositories": "程式庫", "copyLink": "複製 Riftn Git 連結", "linkCopied": "已複製連結", "share": "分享", "backToBuild": "← Build"},
+  "upload": {"editVideo": "編輯影片"},
   "collected": {
     "removeShown": "從你的錢包移除 {{name}}",
     "oldestFirst": "最舊在前",
@@ -1506,6 +1508,7 @@
     "publicChatInBarDesc": "在螢幕底部欄一鍵進入公共聊天"
   },
   "common": {
+    "play": "播放",
     "copy": "複製",
     "confirm": "確認",
     "mute": "靜音",
@@ -2381,6 +2384,8 @@
     "followBack": "後退"
   },
   "features": {
+    "videoEditFailed": "無法匯出此影片。點按取消以保留原影片。",
+    "topBuilders": {"showEveryone_other": "顯示全部 {{count}} 位建造者", "showEveryone_one": "顯示 {{count}} 位建造者", "replyBreakdown": "已發布 {{shipped}} ({{sp}}) · 按讚 {{votes}} ({{vp}}) · 留言 {{comments}} + 回覆 {{replies}} ({{cp}})", "infoReply": "在你自己的 Build 中，每則助理訊息之後你的第一則回覆（每個 Build 最多 {{n}}）", "commentCap": "留言每個週期最多可獲得 {{n}} 點。Build 回覆另外計算，每個 Build 最多 {{r}} 點。", "you": "您", "votes": "投票", "viewProfile": "檢視資料", "title": "頂級構建者", "showMore": "顯示更多 {{n}}", "showLess": "顯示更多", "shipped": "已釋出", "pts": "{{n}} 分", "pt": "1 分", "points": "積分", "month": "本月", "join": "釋出一個提示，傳送以加入董事會", "infoVote": "每次你請求獲得的投票", "infoTitle": "積分如何運作", "infoShipped": "每次發貨請求", "infoLabel": "積分如何運作", "infoComment": "每次對他人請求的評論", "gap": "{{n}} 分通過 {{name}}", "comments": "評論", "allTime": "全部時間"},
     "prompts": "提示",
     "queued": "已排隊",
     "promptPageTitle": "建構",
@@ -9899,6 +9904,9 @@
     "priceChartCleared": "價格圖表已清除。固定參考價格：$0.0001。執行價格取決於可用訂單。"
   },
   "editor": {
+    "original": "原始",
+    "end": "結束",
+    "start": "開始",
     "stage": {
       "create": "新增 3D 舞臺",
       "title": "3D 場景舞臺",
@@ -13436,6 +13444,22 @@
     "reminderLater": "暫時不要"
   },
   "copy": {
+    "9db7b5ba03bb": "已移回請求",
+    "bb2be752e079": "無法更改狀態",
+    "ae6a0ffbe609": "已標記為已排隊",
+    "ad389aa4c08e": "原因：",
+    "89b4d1850766": "我們目前無法構建的請求會顯示在這裡，並附帶原因。",
+    "79688f176607": "已標記為不可行",
+    "78b3ae9561ee": "未排除任何內容",
+    "63eb38b938b8": "標記為已排隊",
+    "465fe84f18fc": "標記為不可行",
+    "3ee050a08bfa": "返回“構建”",
+    "3d024b567634": "人們將看到的簡短原因",
+    "366cb56b38ce": "已標記為已釋出",
+    "2fffca525795": "標記為已釋出",
+    "2ab63e6ced90": "不可行",
+    "0d24977e6943": "編輯原因",
+    "0a54f1d10336": "為什麼這不可行？（可選）",
     "3f9b2c71d0a4": "{{n}} 個結果",
     "8c4e1a6b2f57": "關於“{{query}}”",
     "1d7234ff1b79": "在 {{feed}} 中",

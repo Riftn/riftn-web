@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Wird glade …", "sourceError": "Quell cha nöd glade werde. Nomol probiere", "parentFolder": "Übergeordnete Ordner", "docsOnly": "Nur Dokumentation", "people": "Lüt", "repositories": "Repositories", "copyLink": "Riftn-Link kopiere", "linkCopied": "Link kopiert", "share": "Teile", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Video bearbeite"},
   "collected": {
     "removeShown": "{{name}} us dim Portemonnaie näh",
     "oldestFirst": "S Ältischte zerscht",
@@ -1484,6 +1486,7 @@
     "publicChatInBarDesc": "Mit eim Tipp i Public Chat vo de Liiste unde am Bildschirm"
   },
   "common": {
+    "play": "Abspiele",
     "copy": "Kopiere",
     "confirm": "Bestätige.",
     "mute": "Stumm schalte",
@@ -2359,6 +2362,8 @@
     "followBack": "Folge zrück"
   },
   "features": {
+    "videoEditFailed": "Dieses Video chönnt nöd exportiert werde. Abbräche, zum s Original bhalte.",
+    "topBuilders": {"showEveryone_other": "Alli {{count}} Builder aazeige", "showEveryone_one": "{{count}} Builder aazeige", "replyBreakdown": "{{shipped}} verschickt ({{sp}}) · {{votes}} Upvotes ({{vp}}) · {{comments}} Kommentär + {{replies}} Antworte ({{cp}})", "infoReply": "für dini erscht Antwort nach jeder Assistant-Nachricht uf dim eigene Build (bis zu {{n}} pro Build)", "commentCap": "Mit Kommentär chasch pro Periode bis zu {{n}} Punkt verdiene. Build-Antworte zähled zusätzlich, bis zu {{r}} Punkt pro Build.", "you": "Du", "votes": "Stimmen", "viewProfile": "Profil aalue", "title": "Top-Builders", "showMore": "No {{n}} zeige", "showLess": "Zeig weniger", "shipped": "Useglieferet", "pts": "{{n}} Pkt", "pt": "1 Pkt", "points": "Pünkt", "month": "Dä Monet", "join": "Post en Prompt, wo umgsetzt wird, zum uf d Tabälle z cho", "infoVote": "pro Upvote uf dini Aafroge", "infoTitle": "Wie d Pünkt funktioniered", "infoShipped": "pro umgsetzti Aafrog", "infoLabel": "Wie d Pünkt funktioniered", "infoComment": "pro Kommentar uf d Aafrog vo öpper anderem", "gap": "{{n}} Pkt, zum {{name}} z überhole", "comments": "Kommentär", "allTime": "Gesamte Zeit"},
     "prompts": "Prompts",
     "queued": "In Warteschleef",
     "promptPageTitle": "Build",
@@ -9913,6 +9918,9 @@
     "priceChartCleared": "Preischart gschwärzt. Fixe Referenzpreis: 0,0001 $. Ausführungspreise hängen von den verfügbaren Bestellungen ab."
   },
   "editor": {
+    "original": "Original",
+    "end": "Ende",
+    "start": "Start",
     "stage": {
       "create": "3D-Bühni dezuefüege",
       "title": "3D-Szenebühni",
@@ -13450,6 +13458,22 @@
     "reminderLater": "Nöd jetzt"
   },
   "copy": {
+    "9db7b5ba03bb": "Wieder zrugg zu de Ahfrage",
+    "bb2be752e079": "De Status het nöd chönne gänderet wärde",
+    "ae6a0ffbe609": "Als iiplant markiert",
+    "ad389aa4c08e": "Werum:",
+    "89b4d1850766": "Aafroge, wo mir grad nöd chönd baue, erschiined do, mit em Grund.",
+    "79688f176607": "Als nöd machbar markiert",
+    "78b3ae9561ee": "Nüt usgschlosse",
+    "63eb38b938b8": "Als iiplant markiere",
+    "465fe84f18fc": "Als nöd machbar markiere",
+    "3ee050a08bfa": "Zrugg zum Build",
+    "3d024b567634": "Churze Grund, wo d Lüüt gsehnd",
+    "366cb56b38ce": "Als umgsetzt markiert",
+    "2fffca525795": "Als umgsetzt markiere",
+    "2ab63e6ced90": "Nöd machbar",
+    "0d24977e6943": "Grund bearbeite",
+    "0a54f1d10336": "Werum isch das nöd machbar? (optional)",
     "1944d5ab19cd": "Übersetze uf",
     "98cdcf4f2415": "Suech Schprooche",
     "d80d30a1c7fd": "Scho in {{language}}",

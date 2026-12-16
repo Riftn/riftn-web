@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Iyalayisha…", "sourceError": "Ayikwazanga ukulayisha umthombo. Zama futhi", "parentFolder": "Ifolda engenhla", "docsOnly": "Imibhalo kuphela", "people": "Abantu", "repositories": "Izinqolobane", "copyLink": "Kopisha isixhumanisi se-Riftn Git", "linkCopied": "Isixhumanisi sikopishiwe", "share": "Yabelana", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Hlela ividiyo"},
   "collected": {
     "removeShown": "Susa u-{{name}} esikhwameni sakho semali",
     "oldestFirst": "Okudala kakhulu kuqala",
@@ -1485,6 +1487,7 @@
     "publicChatInBarDesc": "Ukuthepha okukodwa ukungena ku-Ingxoxo Yomphakathi kusuka kubha engezansi kwesikrini"
   },
   "common": {
+    "play": "Dlala",
     "copy": "Kopisha",
     "confirm": "Qinisekisa",
     "mute": "Thulisa",
@@ -2361,6 +2364,8 @@
     "followBack": "Landela Ngemuva"
   },
   "features": {
+    "videoEditFailed": "Ayikwazanga ukukhipha le vidiyo. Khansela ukugcina okwangempela.",
+    "topBuilders": {"showEveryone_other": "Bonisa bonke abakhi abangu-{{count}}", "showEveryone_one": "Bonisa umakhi o-{{count}}", "replyBreakdown": "{{shipped}} okukhishiwe ({{sp}}) · {{votes}} amavoti ({{vp}}) · {{comments}} amazwana + {{replies}} izimpendulo ({{cp}})", "infoReply": "ngempendulo yakho yokuqala ngemuva komlayezo ngamunye we-Assistant ku-Build yakho (afika ku-{{n}} nge-Build ngayinye)", "commentCap": "Amazwana athola amaphuzu afika ku-{{n}} ngesikhathi ngasinye. Izimpendulo ze-Build zibalwa ngaphezulu, amaphuzu afika ku-{{r}} nge-Build ngayinye.", "you": "Wena", "votes": "Amavoti", "viewProfile": "Buka iphrofayili", "title": "Abakhi abaphezulu", "showMore": "Bonisa abanye abangu-{{n}}", "showLess": "Bonisa okuncane", "shipped": "Ithunyelwe", "pts": "Amaphuzu angu-{{n}}", "pt": "Iphuzu eli-1", "points": "Amaphuzu", "month": "Le nyanga", "join": "Thumela umyalo oqediwayo ukuze ujoyine ibhodi", "infoVote": "ngevoti ngalinye ezicelweni zakho", "infoTitle": "Indlela amaphuzu asebenza ngayo", "infoShipped": "esicelweni ngasinye esiqediwe", "infoLabel": "Indlela amaphuzu asebenza ngayo", "infoComment": "ngamazwana ngalinye esicelweni somunye umuntu", "gap": "Amaphuzu angu-{{n}} ukudlula u-{{name}}", "comments": "Amazwana", "allTime": "Sonke isikhathi"},
     "prompts": "Imibuzo",
     "queued": "Ilindile",
     "promptPageTitle": "Yakha",
@@ -9905,6 +9910,9 @@
     "priceChartCleared": "Ishadi lenani lisusiwe. Inani lereferensi elingaguquki: $ 0.0001. Amanani okubulawa ancike kuma-oda atholakalayo."
   },
   "editor": {
+    "original": "Okwangempela",
+    "end": "Ukuphela",
+    "start": "Ukuqala",
     "stage": {
       "create": "Engeza isiteji se-3D",
       "title": "Isiteji sesigcawu se-3D",
@@ -13442,6 +13450,22 @@
     "reminderLater": "Hhayi manje"
   },
   "copy": {
+    "9db7b5ba03bb": "Kubuyiselwe ku-Izicelo",
+    "bb2be752e079": "Ayikwazanga ukushintsha isimo",
+    "ae6a0ffbe609": "Kumakwe njengokusemugqeni",
+    "ad389aa4c08e": "Kungani:",
+    "89b4d1850766": "Izicelo esingakwazi ukuzakha manje zivela lapha, nesizathu.",
+    "79688f176607": "Kumakwe njengokungenakwenzeka",
+    "78b3ae9561ee": "Akukho okukhishiwe",
+    "63eb38b938b8": "Maka njengokusemugqeni",
+    "465fe84f18fc": "Maka njengokungenakwenzeka",
+    "3ee050a08bfa": "Buyela kuYakha",
+    "3d024b567634": "Isizathu esifushane abantu abazosibona",
+    "366cb56b38ce": "Kumakwe njengokuqediwe",
+    "2fffca525795": "Maka njengokuqediwe",
+    "2ab63e6ced90": "Akunakwenzeka",
+    "0d24977e6943": "Hlela isizathu",
+    "0a54f1d10336": "Kungani lokhu kungenakwenzeka? (akuphoqelekile)",
     "3f9b2c71d0a4": "Imiphumela engu-{{n}}",
     "8c4e1a6b2f57": "ye-“{{query}}”",
     "1d7234ff1b79": "ku-{{feed}}",

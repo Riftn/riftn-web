@@ -2361,8 +2361,28 @@ export function GoLiveBroadcaster({
     program.setCard(cardForScene(id, custom, sceneDefaults(id), image, sceneStartedAtRef.current));
   };
 
+  /** Takes the active scene off: the card comes down and the live picture is back. */
+  const clearScene = async () => {
+    const id = activeScene;
+    if (!id) return;
+    setSceneBusy(true);
+    try {
+      if (SCENES[id].layout === 'screen-bubble' && captureModeRef.current === 'screen') await stopScreenShare();
+      program.setCard(null);
+      restoreSceneMic();
+      setActiveScene(null);
+    } finally {
+      setSceneBusy(false);
+    }
+  };
+
   const applyScene = async (id: SceneId) => {
     if (sceneBusy) return;
+    // Tapping the scene that is on turns it off.
+    if (activeScene === id) {
+      await clearScene();
+      return;
+    }
     const def = SCENES[id];
     setSceneBusy(true);
     try {
@@ -2404,6 +2424,21 @@ export function GoLiveBroadcaster({
     // The card on air follows the edit.
     if (activeScene === id && SCENES[id].kind === 'card') void showCard(id, next);
   };
+
+  // A countdown card comes down by itself at zero, so the picture returns
+  // instead of sitting behind "0:00" until the creator finds the button.
+  const activeCountdownMinutes =
+    activeScene && SCENES[activeScene].kind === 'card'
+      ? sceneCustoms[activeScene]?.countdownMinutes ?? SCENES[activeScene].countdownMinutes ?? 0
+      : 0;
+  const clearSceneRef = useRef(clearScene);
+  clearSceneRef.current = clearScene;
+  useEffect(() => {
+    if (!activeScene || activeCountdownMinutes <= 0) return;
+    const endsAt = sceneStartedAtRef.current + activeCountdownMinutes * 60_000;
+    const timer = window.setTimeout(() => void clearSceneRef.current(), Math.max(0, endsAt - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [activeScene, activeCountdownMinutes]);
 
   // Widgets burned into the video. "In my video" is the same switch OBS
   // users flip: while it is on, Riftn viewers' apps stop drawing their own

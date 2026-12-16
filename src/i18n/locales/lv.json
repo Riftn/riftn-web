@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Notiek ielāde…", "sourceError": "Neizdevās ielādēt avotu. Mēģināt vēlreiz", "parentFolder": "Vecākmape", "docsOnly": "Tikai dokumentācija", "people": "Cilvēki", "repositories": "Repozitoriji", "copyLink": "Kopēt Riftn Git saiti", "linkCopied": "Saite nokopēta", "share": "Kopīgot", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Rediģēt video"},
   "collected": {
     "removeShown": "Izņemiet {{name}} no maka",
     "oldestFirst": "Vecākie vispirms",
@@ -1479,6 +1481,7 @@
     "publicChatInBarDesc": "Viens pieskāriens līdz Publiskajai tērzēšanai no joslas ekrāna apakšā"
   },
   "common": {
+    "play": "Atskaņot",
     "copy": "Kopēt",
     "confirm": "Apstiprināt",
     "mute": "Izslēgt skaņu",
@@ -2354,6 +2357,8 @@
     "followBack": "Atgriezties"
   },
   "features": {
+    "videoEditFailed": "Neizdevās eksportēt šo video. Nospiediet “Atcelt”, lai saglabātu oriģinālu.",
+    "topBuilders": {"showEveryone_other": "Rādīt visus {{count}} veidotājus", "showEveryone_one": "Rādīt {{count}} veidotāju", "replyBreakdown": "{{shipped}} nosūtīts ({{sp}}) · {{votes}} pozitīvie vērtējumi ({{vp}}) · {{comments}} komentāri + {{replies}} atbildes ({{cp}})", "infoReply": "par tavu pirmo atbildi pēc katra Asistenta ziņojuma tavā Build (līdz {{n}} par katru Build)", "commentCap": "Komentāri katrā periodā var nopelnīt līdz {{n}} punktiem. Build atbildes tiek pieskaitītas papildus — līdz {{r}} punktiem par katru Build.", "you": "Jūs", "votes": "Balsis", "viewProfile": "Skatīt profilu", "title": "Top būvētāji", "showMore": "Rādīt vēl {{n}}", "showLess": "Rādīt mazāk", "shipped": "Piegādāts", "pts": "{{n}} p.", "pt": "1 p.", "points": "Punkti", "month": "Šomēnes", "join": "Publicējiet ideju, kas tiek ieviesta, lai iekļūtu tabulā", "infoVote": "par katru balsi par jūsu pieprasījumiem", "infoTitle": "Kā darbojas punkti", "infoShipped": "par katru ieviesto pieprasījumu", "infoLabel": "Kā darbojas punkti", "infoComment": "par katru komentāru pie cita pieprasījuma", "gap": "{{n}} p., lai apsteigtu {{name}}", "comments": "Komentāri", "allTime": "Vislaikā"},
     "prompts": "Ieteikumi",
     "queued": "Iekārtots",
     "promptPageTitle": "Izveido",
@@ -9868,6 +9873,9 @@
     "priceChartCleared": "Pricēliena grafiks tika izdzēsts. Fixētā referenčpricēliena: $0.0001. Izpildes pricēliena ir atkarīgas no pieejamajām pasūtījumiem."
   },
   "editor": {
+    "original": "Oriģināls",
+    "end": "Beigas",
+    "start": "Sākums",
     "stage": {
       "create": "Pievienot 3D skatuvi",
       "title": "3D ainas skatuve",
@@ -13405,6 +13413,22 @@
     "reminderLater": "Nepaliek tagad"
   },
   "copy": {
+    "9db7b5ba03bb": "Pārvietots atpakaļ uz pieprasījumiem",
+    "bb2be752e079": "Neizdevās mainīt statusu",
+    "ae6a0ffbe609": "Atzīmēts kā rindā",
+    "ad389aa4c08e": "Kāpēc:",
+    "89b4d1850766": "Pieprasījumi, ko pašlaik nevaram izveidot, tiek rādīti šeit kopā ar iemeslu.",
+    "79688f176607": "Atzīmēts kā neīstenojams",
+    "78b3ae9561ee": "Nekas nav noraidīts",
+    "63eb38b938b8": "Atzīmēt kā rindā",
+    "465fe84f18fc": "Atzīmēt kā neīstenojamu",
+    "3ee050a08bfa": "Atpakaļ uz Izveidot",
+    "3d024b567634": "Īss iemesls, ko cilvēki redzēs",
+    "366cb56b38ce": "Atzīmēts kā ieviests",
+    "2fffca525795": "Atzīmēt kā ieviestu",
+    "2ab63e6ced90": "Nav īstenojams",
+    "0d24977e6943": "Rediģēt iemeslu",
+    "0a54f1d10336": "Kāpēc tas nav īstenojams? (neobligāti)",
     "3f9b2c71d0a4": "{{n}} rezultāti",
     "8c4e1a6b2f57": "vaicājumam „{{query}}”",
     "1d7234ff1b79": "plūsmā {{feed}}",

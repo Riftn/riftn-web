@@ -1,4 +1,5 @@
 {
+  "upload": {"editVideo": "Edit video"},
   "moderationPage": {
     "title": "Decentralized moderation",
     "menuLabel": "Moderation",
@@ -2494,6 +2495,7 @@
     "blurMomentsDesc": "Other people's Moments stay blurred on Home until you open them."
   },
   "common": {
+    "play": "Play",
     "changesConfirmed": "Changes confirmed",
     "showMore": "Show more",
     "send": "Send",
@@ -3540,6 +3542,8 @@
     "followBack": "Follow Back"
   },
   "features": {
+    "videoEditFailed": "Could not export this video. Cancel to keep the original.",
+    "topBuilders": {"showEveryone_other": "Show all {{count}} builders", "showEveryone_one": "Show {{count}} builder", "you": "You", "votes": "Votes", "viewProfile": "View profile", "title": "Top builders", "showMore": "Show {{n}} more", "showLess": "Show less", "shipped": "Shipped", "replyBreakdown": "{{shipped}} shipped ({{sp}}) · {{votes}} upvotes ({{vp}}) · {{comments}} comments + {{replies}} replies ({{cp}})", "pts": "{{n}} pts", "pt": "1 pt", "points": "Points", "month": "This month", "join": "Post a prompt that ships to join the board", "infoVote": "per upvote on your requests", "infoTitle": "How points work", "infoShipped": "per shipped request", "infoReply": "for your first response after each Assistant message on your own Build (up to {{n}} per Build)", "infoLabel": "How points work", "infoComment": "per comment on someone else's request", "gap": "{{n}} pts to pass {{name}}", "comments": "Comments", "commentCap": "Comments earn up to {{n}} points per period. Build replies count on top, up to {{r}} points per Build.", "allTime": "All time"},
     "private": {"posted": "Posted privately. Only you and the team can see it.", "madePrivate": "Private. Only you and the team can see it.", "madePublic": "Public on Build", "changeFailed": "Couldn't change who sees it", "bannerMine": "Private. Only you and the team can see this.", "bannerTeam": "Private. Only the poster and the team can see this.", "makePublic": "Make public", "switch": "Private", "switchLabel": "Private: only you and the team see it", "hint": "Only you and the team will see it. Make it public on Build whenever you want.", "sectionTitle": "Private"},
     "myRequests": "My prompts",
     "cropDraw": "Crop & draw",
@@ -11957,6 +11961,9 @@
     "priceChartCleared": "Price chart cleared. Fixed reference price: $0.0001. Execution prices depend on available orders."
   },
   "editor": {
+    "original": "Original",
+    "end": "End",
+    "start": "Start",
     "stage": {
       "create": "Add a 3D stage",
       "title": "3D scene stage",
@@ -14384,6 +14391,16 @@
     "step3Body": "Anyone can open the link. Reply in the chat to change anything."
   },
   "buildActivity": {
+    "loadingSource": "Loading…",
+    "sourceError": "Unable to load source. Retry",
+    "parentFolder": "Parent folder",
+    "docsOnly": "Documentation only",
+    "people": "People",
+    "repositories": "Repositories",
+    "copyLink": "Copy Riftn Git link",
+    "linkCopied": "Link copied",
+    "share": "Share",
+    "backToBuild": "← Build",
     "retry": "Retry loading activity",
     "loading": "Loading activity…",
     "builders": "Builders",
@@ -15741,6 +15758,22 @@
     "reminderLater": "Not now"
   },
   "copy": {
+    "bb2be752e079": "Couldn't change the status",
+    "ae6a0ffbe609": "Marked Queued",
+    "ad389aa4c08e": "Why:",
+    "9db7b5ba03bb": "Moved back to Requests",
+    "89b4d1850766": "Requests we can't build right now show here, with the reason.",
+    "79688f176607": "Marked Not feasible",
+    "78b3ae9561ee": "Nothing ruled out",
+    "63eb38b938b8": "Mark Queued",
+    "465fe84f18fc": "Mark Not feasible",
+    "3ee050a08bfa": "Back to Build",
+    "3d024b567634": "Short reason people will see",
+    "366cb56b38ce": "Marked Shipped",
+    "2fffca525795": "Mark Shipped",
+    "2ab63e6ced90": "Not feasible",
+    "0d24977e6943": "Edit reason",
+    "0a54f1d10336": "Why is this not feasible? (optional)",
     "3129e320b599": "We couldn't make a transcript for this video yet.",
     "1944d5ab19cd": "Translate to",
     "98cdcf4f2415": "Search languages",

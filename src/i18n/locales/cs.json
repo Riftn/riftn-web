@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Načítání…", "sourceError": "Zdroj se nepodařilo načíst. Zkuste to znovu", "parentFolder": "Nadřazená složka", "docsOnly": "Pouze dokumentace", "people": "Lidé", "repositories": "Repozitáře", "copyLink": "Zkopírovat odkaz na Riftn", "linkCopied": "Odkaz zkopírován", "share": "Sdílet", "backToBuild": "← Sestavení"},
+  "upload": {"editVideo": "Upravit video"},
   "collected": {
     "removeShown": "Odeberte {{name}} ze své peněženky",
     "oldestFirst": "Nejstarší jako první",
@@ -1504,6 +1506,7 @@
     "publicChatInBarDesc": "Jedním klepnutím do veřejného chatu z lišty ve spodní části obrazovky"
   },
   "common": {
+    "play": "Přehrát",
     "copy": "Kopírovat",
     "confirm": "Potvrdit",
     "mute": "Ztlumit",
@@ -2379,6 +2382,8 @@
     "followBack": "Vzájemně sledovat"
   },
   "features": {
+    "videoEditFailed": "Toto video se nepodařilo exportovat. Zrušte akci, aby zůstalo zachováno původní.",
+    "topBuilders": {"showEveryone_other": "Zobrazit všechny autory sestavení {{count}}", "showEveryone_one": "Zobrazit autora sestavení {{count}}", "replyBreakdown": "{{shipped}} vydáno ({{sp}}) · {{votes}} kladných hlasů ({{vp}}) · {{comments}} komentářů + {{replies}} odpovědí ({{cp}})", "infoReply": "za první odpověď po každé zprávě asistenta ve vlastním sestavení (až {{n}} za sestavení)", "commentCap": "Za komentáře získáte až {{n}} bodů za období. Odpovědi v sestaveních se počítají navíc, až do výše {{r}} bodů za sestavení.", "you": "Vy", "votes": "Hlasy", "viewProfile": "Zobrazit profil", "title": "Top tvůrci", "showMore": "Zobrazit dalších {{n}}", "showLess": "Zobrazit méně", "shipped": "Dodáno", "pts": "{{n}} b.", "pt": "1 b.", "points": "Body", "month": "Tento měsíc", "join": "Zveřejněte prompt, který se dokončí, a připojte se k žebříčku", "infoVote": "za hlas pro vaše žádosti", "infoTitle": "Jak fungují body", "infoShipped": "za dokončenou žádost", "infoLabel": "Jak fungují body", "infoComment": "za komentář u cizí žádosti", "gap": "{{n}} b. k předstižení {{name}}", "comments": "Komentáře", "allTime": "Všechny časy"},
     "prompts": "Dotazy",
     "queued": "V čekací řadě",
     "promptPageTitle": "Verze",
@@ -9907,6 +9912,9 @@
     "priceChartCleared": "Graf ceny vymazán. Fikní referenční cena: $0.0001. Výkonné ceny závisí na dostupných objedech."
   },
   "editor": {
+    "original": "Původní",
+    "end": "Konec",
+    "start": "Začátek",
     "stage": {
       "create": "Přidat 3D scénu",
       "title": "3D scéna",
@@ -13444,6 +13452,22 @@
     "reminderLater": "Nyní ne"
   },
   "copy": {
+    "9db7b5ba03bb": "Přesunuto zpět do Žádostí",
+    "bb2be752e079": "Stav se nepodařilo změnit",
+    "ae6a0ffbe609": "Označeno jako ve frontě",
+    "ad389aa4c08e": "Proč:",
+    "89b4d1850766": "Žádosti, které teď nemůžeme vytvořit, se zobrazí zde i s důvodem.",
+    "79688f176607": "Označeno jako neproveditelné",
+    "78b3ae9561ee": "Nic nebylo vyloučeno",
+    "63eb38b938b8": "Označit jako ve frontě",
+    "465fe84f18fc": "Označit jako neproveditelné",
+    "3ee050a08bfa": "Zpět na sestavení",
+    "3d024b567634": "Krátký důvod, který lidé uvidí",
+    "366cb56b38ce": "Označeno jako dokončené",
+    "2fffca525795": "Označit jako dokončené",
+    "2ab63e6ced90": "Neproveditelné",
+    "0d24977e6943": "Upravit důvod",
+    "0a54f1d10336": "Proč to není proveditelné? (volitelné)",
     "1944d5ab19cd": "Přeložte do",
     "98cdcf4f2415": "Hledat jazyky",
     "48bec8529d3f": "Přeloženo z {{language}}",

@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Memuat…", "sourceError": "Tidak dapat memuat sumber. Coba lagi", "parentFolder": "Folder induk", "docsOnly": "Hanya dokumentasi", "people": "Orang", "repositories": "Repositori", "copyLink": "Salin tautan Riftn Build", "linkCopied": "Tautan disalin", "share": "Bagikan", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Edit video"},
   "collected": {
     "removeShown": "Hapus {{name}} dari dompet Anda",
     "oldestFirst": "Terlama dahulu",
@@ -1522,6 +1524,7 @@
     "publicChatInBarDesc": "Buka Obrolan Publik dengan sekali ketuk dari bilah di bawah layar"
   },
   "common": {
+    "play": "Putar",
     "copy": "Salin",
     "confirm": "Konfirmasi",
     "mute": "Bisu",
@@ -2397,6 +2400,8 @@
     "followBack": "Ikuti Balik"
   },
   "features": {
+    "videoEditFailed": "Tidak dapat mengekspor video ini. Batalkan untuk mempertahankan yang asli.",
+    "topBuilders": {"showEveryone_other": "Tampilkan semua builder {{count}}", "showEveryone_one": "Tampilkan builder {{count}}", "replyBreakdown": "{{shipped}} terkirim ({{sp}}) · {{votes}} suara positif ({{vp}}) · {{comments}} komentar + {{replies}} balasan ({{cp}})", "infoReply": "untuk respons pertamamu setelah setiap pesan Asisten pada Build milikmu sendiri (maks. {{n}} per Build)", "commentCap": "Komentar menghasilkan hingga {{n}} poin per periode. Balasan Build dihitung terpisah, hingga {{r}} poin per Build.", "you": "Anda", "votes": "Suara", "viewProfile": "Lihat profil", "title": "Top builder", "showMore": "Tampilkan {{n}} lagi", "showLess": "Tampilkan lebih sedikit", "shipped": "Dikirim", "pts": "{{n}} poin", "pt": "1 poin", "points": "Poin", "month": "Bulan ini", "join": "Posting prompt yang dirilis untuk masuk papan", "infoVote": "per upvote di permintaan Anda", "infoTitle": "Cara kerja poin", "infoShipped": "per permintaan yang dirilis", "infoLabel": "Cara kerja poin", "infoComment": "per komentar di permintaan orang lain", "gap": "{{n}} poin untuk menyalip {{name}}", "comments": "Komentar", "allTime": "Seluruh waktu"},
     "prompts": "Prompt",
     "queued": "Antrian",
     "promptPageTitle": "Bangun",
@@ -9921,6 +9926,9 @@
     "priceChartCleared": "Grafik harga dibersihkan. Harga referensi tetap: $0,0001. Harga eksekusi bergantung pada pesanan yang tersedia."
   },
   "editor": {
+    "original": "Asli",
+    "end": "Akhiri",
+    "start": "Mulai",
     "stage": {
       "create": "Tambah panggung 3D",
       "title": "Panggung adegan 3D",
@@ -13458,6 +13466,22 @@
     "reminderLater": "Tidak sekarang"
   },
   "copy": {
+    "9db7b5ba03bb": "Dipindahkan kembali ke Permintaan",
+    "bb2be752e079": "Tidak dapat mengubah status",
+    "ae6a0ffbe609": "Ditandai Dalam antrean",
+    "ad389aa4c08e": "Alasan:",
+    "89b4d1850766": "Permintaan yang belum bisa kami buat saat ini muncul di sini, beserta alasannya.",
+    "79688f176607": "Ditandai Tidak memungkinkan",
+    "78b3ae9561ee": "Tidak ada yang ditolak",
+    "63eb38b938b8": "Tandai Dalam antrean",
+    "465fe84f18fc": "Tandai Tidak memungkinkan",
+    "3ee050a08bfa": "Kembali ke Bangun",
+    "3d024b567634": "Alasan singkat yang akan dilihat orang",
+    "366cb56b38ce": "Ditandai Dirilis",
+    "2fffca525795": "Tandai Dirilis",
+    "2ab63e6ced90": "Tidak memungkinkan",
+    "0d24977e6943": "Edit alasan",
+    "0a54f1d10336": "Mengapa ini tidak memungkinkan? (opsional)",
     "1944d5ab19cd": "Terjemahkan saja teks yang diberikan.",
     "98cdcf4f2415": "Cari bahasa-bahasa",
     "48bec8529d3f": "Diterjemahkan dari {{language}}",

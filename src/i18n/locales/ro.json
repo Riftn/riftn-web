@@ -1,4 +1,6 @@
 {
+  "buildActivity": {"loadingSource": "Se încarcă…", "sourceError": "Sursa nu s-a putut încărca. Încearcă din nou", "parentFolder": "Dosar părinte", "docsOnly": "Doar documentație", "people": "Persoane", "repositories": "Depozite", "copyLink": "Copiază linkul Riftn", "linkCopied": "Link copiat", "share": "Distribuie", "backToBuild": "← Build"},
+  "upload": {"editVideo": "Editează videoclipul"},
   "collected": {
     "removeShown": "Elimină {{name}} din portofel",
     "oldestFirst": "Cele mai vechi primele",
@@ -1503,6 +1505,7 @@
     "publicChatInBarDesc": "O singură atingere până la Chatul public din bara din partea de jos a ecranului"
   },
   "common": {
+    "play": "Redă",
     "copy": "Copiază",
     "confirm": "Confirmă",
     "mute": "Dezactivare sunet",
@@ -2378,6 +2381,8 @@
     "followBack": "Urmăriți înapoi"
   },
   "features": {
+    "videoEditFailed": "Nu s-a putut exporta acest videoclip. Anulează pentru a păstra originalul.",
+    "topBuilders": {"showEveryone_other": "Afișează toți cei {{count}} creatori", "showEveryone_one": "Afișează creatorul {{count}}", "replyBreakdown": "{{shipped}} lansări ({{sp}}) · {{votes}} voturi pozitive ({{vp}}) · {{comments}} comentarii + {{replies}} răspunsuri ({{cp}})", "infoReply": "pentru primul tău răspuns după fiecare mesaj al Asistentului pe propriul tău Build (până la {{n}} pentru fiecare Build)", "commentCap": "Comentariile aduc până la {{n}} puncte pe perioadă. Răspunsurile în Build se adaugă la acestea, până la {{r}} puncte pentru fiecare Build.", "you": "Tu", "votes": "Voturi", "viewProfile": "Afișează profilul", "title": "Top constructori", "showMore": "Arată încă {{n}}", "showLess": "Arată mai puțin", "shipped": "Expediat", "pts": "{{n}} pct.", "pt": "1 pct.", "points": "Puncte", "month": "Luna aceasta", "join": "Postează un prompt care e livrat pentru a intra în clasament", "infoVote": "pentru fiecare vot pozitiv la cererile tale", "infoTitle": "Cum funcționează punctele", "infoShipped": "pentru fiecare cerere livrată", "infoLabel": "Cum funcționează punctele", "infoComment": "pentru fiecare comentariu la cererea altcuiva", "gap": "{{n}} pct. până îl depășești pe {{name}}", "comments": "Comentarii", "allTime": "Toată perioada"},
     "prompts": "Prompțiuni",
     "queued": "Programate",
     "promptPageTitle": "Construiește",
@@ -9891,6 +9896,9 @@
     "priceChartCleared": "Tabloul de prețuri a fost curățat. Prețul de referință fixat: $0,0001. Prețurile de execuție depind de comenzi disponibile."
   },
   "editor": {
+    "original": "Original",
+    "end": "Sfârșit",
+    "start": "Început",
     "stage": {
       "create": "Adaugă o scenă 3D",
       "title": "Scenă 3D",
@@ -13433,6 +13441,22 @@
     "reminderLater": "Nu acum"
   },
   "copy": {
+    "9db7b5ba03bb": "Mutat înapoi la Solicitări",
+    "bb2be752e079": "Starea nu a putut fi schimbată",
+    "ae6a0ffbe609": "Marcat ca În coadă",
+    "ad389aa4c08e": "Motiv:",
+    "89b4d1850766": "Cererile pe care nu le putem construi acum apar aici, cu motivul.",
+    "79688f176607": "Marcat ca nerealizabil",
+    "78b3ae9561ee": "Nimic exclus",
+    "63eb38b938b8": "Marchează ca În coadă",
+    "465fe84f18fc": "Marchează ca nerealizabil",
+    "3ee050a08bfa": "Înapoi la Construire",
+    "3d024b567634": "Motiv scurt, vizibil pentru toți",
+    "366cb56b38ce": "Marcat ca Livrat",
+    "2fffca525795": "Marchează ca Livrat",
+    "2ab63e6ced90": "Nerealizabil",
+    "0d24977e6943": "Editează motivul",
+    "0a54f1d10336": "De ce nu este realizabil? (opțional)",
     "3f9b2c71d0a4": "{{n}} rezultate",
     "8c4e1a6b2f57": "pentru „{{query}}”",
     "1d7234ff1b79": "în {{feed}}",
