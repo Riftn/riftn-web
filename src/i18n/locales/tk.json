@@ -133,6 +133,9 @@
     "destructSecs": "{{n}} sekunt"
   },
   "postBg": {
+    "names": {
+      "photo": "Siziň suratyňyz"
+    },
     "addMedia": "Surat, GIF ýa-da wideo goş",
     "changeMedia": "Suraty, GIF-i ýa-da wideony üýtget",
     "mediaType": "Surat, GIF ýa-da wideo saýlaň.",
