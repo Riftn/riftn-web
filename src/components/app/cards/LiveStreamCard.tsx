@@ -77,7 +77,6 @@ import { ImmersiveLiveChrome } from '../live/ImmersiveLiveChrome';
 import { LiveAudienceProfileContext } from '../live/live-audience-profile';
 import { PASS_THROUGH_STYLE, VERTICAL_FRAME_STYLE, VERTICAL_WINDOW_STYLE, verticalCropStyle, type VerticalCrop } from '@/lib/live-overlay/vertical-crop';
 import { LiveClearedLayer } from '../live/LiveClearedLayer';
-import X from '@/components/ui/cut-icons/close';
 import { WatchDiscussion } from '@/components/app/post-stage/WatchDiscussion';
 import { LiveChatHeaderActions, LiveViewerActionsProvider } from '../live/live-viewer-actions';
 import { useLiveClip } from '../live/ClipButton';
@@ -2442,7 +2441,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 position: 'fixed', top: '50%', left: '50%', width: '100dvh', height: '100vw', zIndex: 60,
                 transform: 'translate(-50%, -50%) rotate(90deg)',
               }
-            : replayKey && !immersive && !isFullscreen ? { aspectRatio: replayAspect } : undefined
+            // Keep the desktop stage stable from cover to playback. A replay
+            // can report portrait dimensions behind a landscape cover.
+            : replayKey && !watchRoom && !immersive && !isFullscreen ? { aspectRatio: replayAspect } : undefined
         }
       >
 
@@ -3068,15 +3069,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       {watchRoom ? (
         !chatBeside && (
           <WatchDiscussion open={showComments} label={t("copy.c4ea7311107b", "Live Chat")}>
-            <LiveChatHeaderActions.Provider value={
-              <div className="flex shrink-0 items-center">
-                {optionsMenu}
-                <button type="button" className="grid size-8 place-items-center rounded-lg hover:bg-white/10"
-                  aria-label={t('stages.hideChat', 'Hide chat')} onClick={toggleRoom}>
-                  <X className="size-4" />
-                </button>
-              </div>
-            }>
+            <LiveChatHeaderActions.Provider value={optionsMenu}>
               {chatSlot}
             </LiveChatHeaderActions.Provider>
           </WatchDiscussion>
