@@ -45,7 +45,7 @@ TikTok decides your cut and does not disclose the formula. Riftn commits up to 9
 
 Riftn runs watch-to-earn bounties: creators can attach rewards that pay viewers in crypto for genuinely watching, which pulls real attention to your work instead of hollow, algorithm-farmed impressions. If you are new to the model, start with our pillar on [what watch-to-earn actually is](/guides/what-is-watch-to-earn). It reframes the relationship: attention becomes something you can reward directly, rather than something a platform harvests and resells.
 
-Payouts settle in $DHB, the ecosystem token, which lives primarily on Base, an Ethereum Layer 2, with contracts also on BNB Chain and Polygon. It is tradable on decentralised exchanges and on Coinbase, and listed on CoinGecko and CoinMarketCap. That means the value you earn is portable and liquid, not points stuck inside one app.
+Before moving paid work, check how your account can receive and use earnings. Legacy DHB and in-app RIFT credits are separate assets.
 
 ### Tradable subscriptions with resale royalties
 
@@ -101,7 +101,7 @@ Ready to build somewhere you own? [Start on Riftn](https://riftn.com) and claim 
 
 ### Is there a TikTok alternative in the UK that actually pays creators in crypto?
 
-Yes. Riftn is a UK-founded platform, now an independent DAO, that pays creators in $DHB through watch-to-earn bounties, tokenised uploads, tradable subscriptions, and up to a 90% ad-revenue share. Earnings settle in a liquid ecosystem token rather than closed platform points, so the value is portable off the app.
+Creators can receive tips. Viewer rewards depend on funded campaigns, and in-app RIFT credits have no guaranteed cash value.
 
 ### How does Riftn's revenue share compare with TikTok Creator Rewards?
 

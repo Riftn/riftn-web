@@ -99,3 +99,10 @@ describe('loadViewerAffiliateCode', () => {
     expect(m.viewerShareUrl('https://riftn.com/x')).toBe('https://riftn.com/x?ref=BOB0001');
   });
 });
+
+it('shares the public card without an app escape, including signed-out shares', () => {
+  const url = 'https://riftn.com/build?feature=a%2Fb&app=1&ref=ABC#top';
+  expect(withAffiliateRef(url, null)).toBe('https://riftn.com/build?feature=a%2Fb&ref=ABC#top');
+  expect(withAffiliateRef('https://riftn.com/build?app=1', null)).toBe('https://riftn.com/build');
+  expect(withAffiliateRef('https://example.org/?app=1', null)).toBe('https://example.org/?app=1');
+});

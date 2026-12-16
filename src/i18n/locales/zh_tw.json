@@ -4435,6 +4435,7 @@
     },
     "definitions": {
       "title": "這些數字的含義",
+      "members": "Riftn 上的每個帳號，只計一次。",
       "visitorsTerm": "訪客",
       "visitors": "——Cloudflare 當天看到的獨立 IP 地址。接近真人數量，但並不相同：共用一條線路的辦公室算一次，而在 Wi-Fi 和行動數據間切換的手機算兩次。",
       "pageViewsTerm": "頁面瀏覽量",

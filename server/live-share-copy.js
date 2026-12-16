@@ -51,12 +51,17 @@ export function liveShareCopy(post, name, { titleMax = 70, now = Date.now() } = 
   if (!state) return null;
   const who = clean(name) || clean(post.minterDisplayName || post.mintername || post.minterUsername) || 'A creator';
   const caption = clean(post.name || post.title);
-  const quoted = caption ? ` "${caption}"` : '';
+  const topic = saysOnlyLive(caption) ? '' : caption;
+  const quoted = topic ? ` "${caption}"` : '';
   const date = streamDate(post);
   const fit = (...candidates) => candidates.find((c) => c && c.length <= titleMax) || candidates[candidates.length - 1];
 
   if (state === 'live') {
-    return { state, title: fit(`${who} is live on Riftn`, `${who} is live`), description: `Watch ${who} live on Riftn now!${quoted}` };
+    return {
+      state,
+      title: fit(topic && `${topic} · ${who} Live | Riftn`, `${who} is Live | Riftn`, `${who} is Live`),
+      description: `Watch ${who} live on Riftn${topic ? ': ' + topic : ''}. Join the chat, follow the creator and support the stream.`,
+    };
   }
   if (state === 'upcoming') {
     return {
@@ -72,8 +77,8 @@ export function liveShareCopy(post, name, { titleMax = 70, now = Date.now() } = 
     return {
       state,
       title: own
-        ? fit(`${caption} | ${who}'s live replay on Riftn`, `${caption} | ${who} on Riftn`, caption)
-        : fit(`${who}'s live replay on Riftn${date ? `, ${date}` : ''}`, `${who}'s live replay on Riftn`, `${who}'s live replay`),
+        ? fit(`${caption} · ${who} | Riftn Replay`, `${caption} | ${who} on Riftn`, caption)
+        : fit(`${who}'s Live Replay${date ? ` · ${date}` : ''} | Riftn`, `${who}'s live replay on Riftn`, `${who}'s live replay`),
       description: `Watch ${who}'s live replay on Riftn${about}${streamed}`,
     };
   }
@@ -84,4 +89,25 @@ export function liveShareCopy(post, name, { titleMax = 70, now = Date.now() } = 
       : fit(`${who} was live on Riftn${date ? `, ${date}` : ''}`, `${who} was live on Riftn`, `${who} was live`),
     description: `${who} was live on Riftn${date ? ` on ${date}` : ''}${about} Follow ${who} to catch the next stream live.`,
   };
+}
+
+// Only the public watch page is exposed. Recording URLs can be signed.
+export function broadcastVideo(post, copy, url, thumbnailUrl) {
+  if (!['live', 'replay'].includes(copy.state) || !/^https:\/\//i.test(thumbnailUrl)) return null;
+  const stream = post.stream || {};
+  const start = Date.parse(stream.startedAt || post.createdAt);
+  const end = Date.parse(stream.endedAt);
+  if (!Number.isFinite(start)) return null;
+  const uploadDate = new Date(start).toISOString();
+  const video = {
+    '@context': 'https://schema.org', '@type': 'VideoObject', url,
+    name: copy.title, description: copy.description, thumbnailUrl, uploadDate,
+  };
+  if (copy.state === 'live' || end > start) {
+    video.publication = {
+      '@type': 'BroadcastEvent', isLiveBroadcast: true, startDate: uploadDate,
+      ...(end > start ? { endDate: new Date(end).toISOString() } : {}),
+    };
+  }
+  return video;
 }

@@ -4418,6 +4418,7 @@
     },
     "definitions": {
       "title": "Ihe ọnụọgụ ndị a pụtara",
+      "members": "Akaụntụ ọ bụla na Riftn, a gụrụ ya otu ugboro.",
       "visitorsTerm": "Ndị Ọbịa",
       "visitors": "— adreesị IP nke ọ bụla nke Cloudflare hụrụ n'ụbọchị ahụ. Ọ na-eyi mmadụ ma ọ bụghị otu ihe: ụlọ ọrụ nọ na otu njikọ ka a na-agụta otu ugbo, ma ekwentị na-agbanwe n'etiti wifi na data mobaịl ka a na-agụ ugboro abụọ.",
       "pageViewsTerm": "Ngosi Peeji",

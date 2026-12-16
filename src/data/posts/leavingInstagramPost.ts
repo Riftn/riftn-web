@@ -57,7 +57,7 @@ Riftn subscriptions are minted on-chain and are tradable, and the creator earns 
 
 Every upload can be free, pay-per-view, or token-gated, and that applies to image posts and carousels, not only video. Photographers, illustrators and designers, the people Instagram was originally for and has monetised least, get a per-piece business model rather than a portfolio that earns only when somebody hires them off it.
 
-Earnings settle in DHB, primarily on Base, an Ethereum Layer 2, with contracts on BNB Chain and Polygon. It trades on decentralised exchanges and on Coinbase and is listed on CoinGecko and CoinMarketCap.
+Before moving paid work, check how your account can receive and use earnings. Legacy DHB and in-app RIFT credits are separate assets.
 
 ![Move without the crash, migrate in this order and keep posting to Instagram while you do](/media/fig-instagram-move-without-crash-riftn.jpg)
 

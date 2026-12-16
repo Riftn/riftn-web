@@ -4460,6 +4460,7 @@
     },
     "definitions": {
       "title": "Ý nghĩa của các con số",
+      "members": "Mỗi tài khoản trên Riftn, chỉ đếm một lần.",
       "visitorsTerm": "Khách truy cập",
       "visitors": "— các địa chỉ IP duy nhất Cloudflare thấy trong ngày đó. Gần với số người nhưng không giống hệt: một văn phòng dùng chung một đường truyền tính là một, còn điện thoại chuyển giữa wifi và dữ liệu di động tính là hai.",
       "pageViewsTerm": "Lượt xem trang",

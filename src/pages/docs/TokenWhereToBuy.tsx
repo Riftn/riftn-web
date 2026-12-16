@@ -39,6 +39,16 @@ const TokenWhereToBuy = () => {
 
       <Card className="docs-glass">
         <CardHeader>
+          <CardTitle className="text-xl text-foreground">{_t('peerBuy.title')}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="mb-3 text-muted-foreground">{_t('peerBuy.note')}</p>
+          <Link to="/buy" className="underline underline-offset-4">{_t('peerBuy.check')}</Link>
+        </CardContent>
+      </Card>
+
+      <Card className="docs-glass">
+        <CardHeader>
           <CardTitle className="text-xl text-foreground">{t('tokenWhereToBuy.disclaimer')}</CardTitle>
         </CardHeader>
         <CardContent>

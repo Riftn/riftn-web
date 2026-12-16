@@ -40,7 +40,7 @@ Two extra points on crypto gaming tax HMRC watchers should note for 2026:
 
 You declare crypto through Self Assessment, with the online deadline on **31 January** following the tax year. Again, this is general information, not advice for your situation, so confirm the current thresholds and rates on GOV.UK or with an accountant before you file.
 
-For the token side of the equation, our [Riftn crypto buying guide](/guides/how-to-buy-dhb-token-uk) walks through acquiring and holding $DHB from the UK, which pairs naturally with tracking what your play earns.
+For the distinction between legacy DHB and RIFT, see the [token status page](/guides/how-to-buy-dhb-token-uk).
 
 ## Play-to-earn games UK players can actually use in 2026
 
@@ -48,7 +48,7 @@ Plenty of "earn" games are geo-blocked, pay in dead tokens, or demand a costly N
 
 ### Last Chad Standing
 
-Riftn's flagship game, [Last Chad Standing](/guides/last-chad-standing-mma-battle-royale-play-to-earn), is an MMA fighter battle royale built around licensed fighters. It runs inside the wider [Riftn, the decentralised social network](/guides/what-is-dehub) rather than as a standalone app, so your progress and rewards live alongside your feed, your uploads, and your wallet. Because it sits on the same on-chain rails as the rest of the platform, rewards settle in $DHB rather than in a throwaway in-game currency you can never cash out.
+Last Chad Standing is a Riftn battle royale featuring licensed MMA fighters. Match results and any promotional prizes have separate rules.
 
 ### The Riftn play-to-earn arcade
 
@@ -64,11 +64,7 @@ Whichever branch you pick, the tax logic above is identical: value the reward in
 
 A clean, above-board setup takes about an evening. Here is the practical sequence.
 
-- **Set up a wallet.** A self-custody wallet on Base (an Ethereum Layer 2) gives you control of your keys and low fees. Write your recovery phrase down offline and never share it. On Riftn, your rewards are paid on-chain and your content can be minted to your wallet, so the wallet is your hub.
-- **Start with no-spend games first.** Prove the mechanics pay out before you commit a penny. The arcade and watch-to-earn bounties let you test the full earn-and-withdraw loop with zero risk.
-- **Understand the token before you hold it.** If you decide to acquire $DHB rather than only earn it, read up first. $DHB trades on DEXs and on Coinbase and is listed on CoinGecko and CoinMarketCap. Never treat a game token as a savings account.
-- **Log every reward as you earn it.** Date, token, quantity, and the sterling value that day. This one habit turns January's Self Assessment from a nightmare into a copy-and-paste job.
-- **Keep the FCA warning front of mind.** Only ever risk what you can afford to lose entirely.
+Check the entry cost, eligibility and withdrawal conditions. Keep a dated record of rewards and fees. Treat guaranteed returns and demands for an activation payment as warning signs.
 
 When you are ready, you can jump straight into the games and the feed at the [Riftn web app](https://riftn.com/app), or grab it from [Google Play](https://play.google.com/store/apps/details?id=io.dehub.mobile). Everything is open-source and user-owned, so you are not renting access to your own rewards.
 
@@ -94,7 +90,7 @@ There is no dedicated gaming tax. HMRC applies its existing crypto-asset rules: 
 
 ### What is the best play-to-earn game for UK players?
 
-The best fit is one with no forced upfront spend and a genuinely tradable token. Riftn's [Last Chad Standing](/guides/last-chad-standing-mma-battle-royale-play-to-earn) MMA battle royale and its play-to-earn arcade meet both tests and, being built by a UK team, keep rewards on-chain in $DHB rather than in a locked in-game currency. Start with the no-cost options and prove the payout loop before spending anything.
+Start with a free round. Choose a game you would enjoy even if the session paid nothing.
 
 ### Can I play-to-earn without spending any money?
 

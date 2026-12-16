@@ -4236,6 +4236,7 @@
     },
     "definitions": {
       "title": "这些数字啥意思",
+      "members": "Riftn 上的每个账号，只算一次。",
       "visitorsTerm": "访客",
       "visitors": "— Cloudflare 那天瞧着嘞独立 IP 地址。跟人数差不多，可不是一回事：一个办公室共用一条线只算一回，一部手机在 wifi 跟移动数据间换来换去会算两回。",
       "pageViewsTerm": "页面访问量",

@@ -92,7 +92,12 @@ function PositionCard({
   );
 }
 
-export function PortfolioTab() {
+/**
+ * `part`: the Market's Mine tab shows this in pieces. 'owned' is what you hold
+ * (and offers on it), 'listed' only your open asks. Both leave the settlement
+ * rail to the Mine tab, which keeps it above every piece.
+ */
+export function PortfolioTab({ part = 'all' }: { part?: 'all' | 'owned' | 'listed' } = {}) {
   const { t } = useTranslation();
   const { walletAddress, isAuthenticated } = useAuth();
   const navigate = useNavigate();
@@ -116,6 +121,8 @@ export function PortfolioTab() {
   const positions = livePositions(allPositions);
   const activeListings = listings.filter(l => l.status === 'active');
   const totalHeld = positions.reduce((sum, p) => sum + p.balance, 0);
+  const showOwned = part !== 'listed';
+  const showListed = part !== 'owned';
 
   if (!isAuthenticated) {
     return (
@@ -156,9 +163,10 @@ export function PortfolioTab() {
         />
       )}
 
-      <SettlementRail />
+      {part === 'all' ? <SettlementRail /> : null}
 
       {/* Every share of post earnings paid for the fractions held here. */}
+      {showOwned && (
       <button
         type="button"
         onClick={() => navigate('/app/fraction-earnings')}
@@ -171,8 +179,10 @@ export function PortfolioTab() {
         </span>
         <ChevronRight className="h-4 w-4 shrink-0 text-white/40" />
       </button>
+      )}
 
       {/* Holdings */}
+      {showOwned && (
       <section className="space-y-3">
         <div className="flex items-baseline justify-between">
           <h2 className="text-sm font-medium text-white/60">{t('fractions.yourFractions')}</h2>
@@ -222,9 +232,10 @@ export function PortfolioTab() {
           </>
         )}
       </section>
+      )}
 
       {/* Your asks */}
-      {activeListings.length > 0 && (
+      {showListed && activeListings.length > 0 && (
         <section className="space-y-3">
           <h2 className="text-sm font-medium text-white/60">{t('fractions.listedForSale')}</h2>
           <div className="space-y-2">
@@ -273,7 +284,7 @@ export function PortfolioTab() {
       )}
 
       {/* Your bids */}
-      {!!offers?.made.length && (
+      {showOwned && !!offers?.made.length && (
         <section className="space-y-3">
           <h2 className="text-sm font-medium text-white/60">{t('fractions.offersYouMade')}</h2>
           <div className="space-y-2">
@@ -317,7 +328,7 @@ export function PortfolioTab() {
       )}
 
       {/* Bids aimed at you */}
-      {!!offers?.received.length && (
+      {showOwned && !!offers?.received.length && (
         <section className="space-y-3">
           <h2 className="text-sm font-medium text-white/60">{t('fractions.offersForYourFractions')}</h2>
           <div className="space-y-2">

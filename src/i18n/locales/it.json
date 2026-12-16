@@ -4454,6 +4454,7 @@
     },
     "definitions": {
       "title": "Cosa significano i numeri",
+      "members": "Ogni account su Riftn, contato una volta.",
       "visitorsTerm": "Visitatori",
       "visitors": "— indirizzi IP unici visti da Cloudflare quel giorno. Vicino alle persone, ma non identico: un ufficio su una sola connessione conta una volta, e un telefono che passa dal wifi ai dati conta due volte.",
       "pageViewsTerm": "Pagine viste",

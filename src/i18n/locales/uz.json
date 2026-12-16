@@ -4428,6 +4428,7 @@
     },
     "definitions": {
       "title": "Bu raqamlar nimani bildiradi",
+      "members": "Riftn’dagi har bir hisob, bir marta sanaladi.",
       "visitorsTerm": "Tashrif buyuruvchilar",
       "visitors": "— Cloudflare o'sha kuni ko'rgan noyob IP manzillar. Odamlar soniga yaqin, lekin bir xil emas: bitta ulanishdagi ofis bir marta, wifi va mobil internet o'rtasida almashadigan telefon ikki marta sanaladi.",
       "pageViewsTerm": "Sahifa ko'rishlari",

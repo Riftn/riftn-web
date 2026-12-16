@@ -1,8 +1,22 @@
 // Share links that credit the sharer. App sets the code at sign-in (see
 // useAffiliateShareUrl.ts), so handlers read it synchronously, inside the tap.
 
+
+// Remove only the SPA escape flag. Keep signed query bytes, attribution and fragments intact.
+function publicShareUrl(url: string): string {
+  if (!/^(?:https?:\/\/(?:www\.)?(?:riftn\.com|dehub\.io)(?=[/?#]|$)|\/(?!\/))/i.test(url)) return url;
+  const [beforeHash, ...fragment] = url.split('#');
+  const query = beforeHash.indexOf('?');
+  if (query < 0) return url;
+  const parts = beforeHash.slice(query + 1).split('&');
+  if (!parts.includes('app=1')) return url;
+  const keep = parts.filter(part => part !== 'app=1').join('&');
+  return [beforeHash.slice(0, query) + (keep ? '?' + keep : ''), ...fragment].join('#');
+}
+
 /** Append `ref=CODE`, keeping path, query and hash. Root-relative stays relative. */
 export const withAffiliateRef = (url: string, code: string | null | undefined, parameter = 'ref'): string => {
+  url = publicShareUrl(url);
   if (!code) return url;
   try {
     const relative = url.startsWith('/') && !url.startsWith('//');
@@ -43,8 +57,8 @@ const isDehub = (url: string) => {
 
 /** `url` with the viewer's `?ref=CODE`; unchanged without one or off Riftn. */
 export const viewerShareUrl = (url: string): string =>
-  viewerCode && isDehub(url) ? withAffiliateRef(url, viewerCode) : url;
+  viewerCode && isDehub(url) ? withAffiliateRef(url, viewerCode) : publicShareUrl(url);
 
 /** Public live shares use the viewer's code, and credit only a later signup. */
 export const viewerLiveShareUrl = (url: string, isPublic: boolean): string =>
-  isPublic && viewerCode && isDehub(url) ? withAffiliateRef(url, viewerCode, 'live_ref') : url;
+  isPublic && viewerCode && isDehub(url) ? withAffiliateRef(url, viewerCode, 'live_ref') : publicShareUrl(url);

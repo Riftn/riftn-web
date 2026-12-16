@@ -43,7 +43,7 @@ Riftn commits up to 90% of ad revenue back to the ecosystem and the creators in 
 
 Riftn runs watch-to-earn bounties: you can attach rewards that pay viewers in crypto for genuinely watching. That pulls real attention rather than the hollow, algorithm-farmed impressions that inflate a view count without moving anything. Our pillar on [what watch-to-earn actually is](/guides/what-is-watch-to-earn) explains the model, and [is watch-to-earn legit](/guides/is-watch-to-earn-legit) answers the obvious follow-up question directly.
 
-Earnings settle in DHB, which lives primarily on Base, an Ethereum Layer 2, with contracts on BNB Chain and Polygon. It trades on decentralised exchanges and on Coinbase, and is listed on CoinGecko and CoinMarketCap. What you earn is portable and liquid rather than points stranded inside one app.
+Before moving paid work, check how your account can receive and use earnings. Legacy DHB and in-app RIFT credits are separate assets.
 
 ### Subscriptions that keep paying after the sale
 
