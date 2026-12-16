@@ -8,6 +8,7 @@ import { DeHubPageLoader } from '@/components/app/DeHubLoader';
 import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
 import { FEED_TABS } from '@/constants/app.constants';
 import { expectedShelfSeat, isShelfPath } from '@/lib/story-shelf-seat';
+import { ScrollerSkeleton, scrollerHomeLoading } from './feeds/ScrollerSkeleton';
 import { useShortsEnabled } from '@/contexts/ShortsEnabledContext';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -123,6 +124,7 @@ export function ShelfSeatSkeleton() {
  * between boot HTML, Suspense fallback, and the real HomePage mounting.
  */
 export function FeedSkeleton() {
+  if (scrollerHomeLoading()) return <ScrollerSkeleton />;
   return (
     <div className="min-w-0 flex-1">
       <FeedTabBarSkeleton />
@@ -215,6 +217,7 @@ export function HomeRightSidebarSkeleton() {
  * with both sidebars on desktop.
  */
 export function HomeShellSkeleton() {
+  if (scrollerHomeLoading()) return <ScrollerSkeleton />;
   return (
     <div data-home-shell-skeleton aria-hidden="true" className="flex w-full mx-auto pt-11 lg:pt-0" style={{ maxWidth: '80rem' }}>
       <div className="home-skeleton-island">

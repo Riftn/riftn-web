@@ -64,6 +64,7 @@ import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
 import { useFeedFilterTransition } from '@/hooks/use-feed-filter-transition';
 import { useFeedIslandPortal } from '@/lib/feed-island-portal';
 import { isHomePath } from '@/lib/home-path';
+import { ScrollerSkeleton } from './ScrollerSkeleton';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { NewPostsBead, FEED_DRAWER_HEIGHT, type FeedDrawerFilters } from '@/components/app/navigation/NewPostsBead';
 import { feedDrawerClosed, feedDrawerOpen, feedDrawerExit, feedDrawerTransition } from '@/components/app/navigation/feed-drawer-motion';
@@ -134,7 +135,7 @@ import { useFollowGroupList } from '@/lib/follow-groups';
 import { AD_INTERVALS, useAdLoad } from '@/lib/ad-load';
 import { useOptimisticPosts } from '@/hooks/use-optimistic-posts';
 import { SwipeableCarousel } from '@/components/app/SwipeableCarousel';
-import { ImmersiveTopics } from '@/components/app/navigation/ImmersiveTopics';
+import { ImmersiveCategoryRow } from '@/components/app/navigation/ImmersiveCategoryRow';
 import { HomeShortcuts } from '../navigation/HomeShortcuts';
 import { StoryShelf } from '@/components/app/stories/StoryShelf';
 import { PromptFlowModalLazy as PromptFlowModal } from '@/components/app/feeds/PromptFlowModalLazy';
@@ -696,7 +697,7 @@ export function HomeFeed(props: HomeFeedProps) {
   const enabled = theme === 'scroller' && !kids && props.active !== false &&
     props.scrollerVisible !== false && !props.pinnedPostId && isHomePath(pathname);
   if (!enabled) return <StandardHomeFeed {...props} />;
-  return <Suspense fallback={null}><ScrollerFeed showFilters={props.showFilters} /></Suspense>;
+  return <Suspense fallback={<ScrollerSkeleton />}><ScrollerFeed showFilters={props.showFilters} /></Suspense>;
 }
 
 function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters = false, pinnedPostId, filtersPortalRef, chipsPortalRef, topicsHost }: HomeFeedProps) {
@@ -2424,20 +2425,15 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
       })()}
 
 
-      {topicsHost && !isKidsMode && categories.length > 0 && createPortal(
-        <ImmersiveTopics>
-          {categories.filter(cat => String(cat.id).toLowerCase() !== 'all').map(cat => {
-            const selected = optimisticCategories.includes(cat.id);
-            return (
-              <button key={cat.id} type="button" aria-pressed={selected} onClick={() => {
-                setSelectedCategories(selected ? [] : [cat.id]);
-                scrollDocumentTo(0);
-              }}>
-                {topicLabel(cat.name, t)}
-              </button>
-            );
-          })}
-        </ImmersiveTopics>, topicsHost,
+      {!isKidsMode && (
+        <ImmersiveCategoryRow
+          host={topicsHost ?? null}
+          selected={optimisticCategories}
+          onPick={(id) => {
+            setSelectedCategories(id ? [id] : []);
+            scrollDocumentTo(0);
+          }}
+        />
       )}
       <HomeShortcuts />
       {!showFilterLoader && <StoryShelf showCreateAboveActivity={theme === 'immersive' && !desktopFeed} />}

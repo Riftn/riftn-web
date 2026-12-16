@@ -221,7 +221,17 @@
     color: var(--im-page);
   }
   [data-immersive-desktop] [data-immersive-tabs] button:focus-visible { outline-offset: -2px; outline-color: #3ea6ff; }
-  .im-topics { position: relative; flex: 1; min-width: 140px; }
+  .im-topics { position: relative; flex: 1; min-width: 140px; margin-inline-start: 6px; }
+  /* A thin rule keeps the categories apart from the feed buttons before them. */
+  .im-topics::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: -12px;
+    top: 6px;
+    bottom: 6px;
+    width: 1px;
+    background-color: var(--im-hover);
+  }
   .im-topics:empty { display: none; }
   .im-topic-scroll { overflow-x: auto; overscroll-behavior-inline: contain; }
   .im-topic-track { display: flex; width: max-content; gap: 10px; }
