@@ -844,8 +844,7 @@ const VideoSlideBody = memo(function VideoSlideBody({
             initial={{ scale: 0, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
-            data-keep-dark
-            className="w-16 h-16 bg-black/30 backdrop-blur-[24px] backdrop-saturate-[180%] rounded-full flex items-center justify-center border border-white/20"
+            className="w-16 h-16 bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] rounded-xl flex items-center justify-center border border-white/10"
           >
             {showPlayIndicator === 'play' ? (
               <Play className="w-8 h-8 text-white fill-white ml-1" />

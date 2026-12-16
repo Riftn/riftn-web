@@ -331,7 +331,7 @@ describe('the two players share one fullscreen implementation', () => {
     // sheet opened from fullscreen would be completely invisible.
     expect(VIEWER).toContain('const leaveFullscreenThen = useCallback');
     expect(VIEWER).toContain('leaveFullscreenThen(() => setShowTipModal(true))');
-    expect(VIEWER).toContain('leaveFullscreenThen(() => setSharePanelOpen(true))');
+    expect(VIEWER).toContain('leaveFullscreenThen(() => setShareSheetOpen(true))');
   });
 
   it('makes Escape step back one level rather than close everything', () => {
