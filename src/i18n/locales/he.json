@@ -5108,6 +5108,7 @@
     "shopAllowanceUsed": "{{allowance}} מתוך {{allowance}} בשימוש. הפקד יותר אסימוני Riftn עבור תג גבוה יותר וחריץ נוסף."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "בוער", "buzzing": "תוסס", "warming": "מתחמם", "quiet": "שקט", "title": "אנרגיית הקהל"},
     "lowerHand": "הורד את היד",
     "raiseHand": "הרם את היד",
     "show": "הצג",

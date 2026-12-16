@@ -5077,6 +5077,7 @@
     "shopAllowanceUsed": "{{allowance}} पैकी {{allowance}} वापरले. उच्च बॅज आणि आणखी एका स्लॉटसाठी अधिक Riftn टोकन स्टेक करा."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "धमाकेदार", "buzzing": "जोशात", "warming": "रंगत येत आहे", "quiet": "शांत", "title": "गर्दीची ऊर्जा"},
     "lowerHand": "हात खाली करा",
     "raiseHand": "हात वर करा",
     "show": "दाखवा",

@@ -5084,6 +5084,7 @@
     "shopAllowanceUsed": "{{allowance}} ից {{allowance}} օգտագործված: Ավելի շատ Riftn տոկեն դրեք ավելի բարձր նշանի և մեկ այլ բնիկի համար:"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Կրակ է", "buzzing": "Եռում է", "warming": "Տաքանում է", "quiet": "Հանգիստ", "title": "Ամբոխի էներգիա"},
     "lowerHand": "Իջեցնել ձեռքը",
     "raiseHand": "Բարձրացնել ձեռքը",
     "show": "Ցուցադրել",

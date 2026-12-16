@@ -5083,6 +5083,7 @@
     "shopAllowanceUsed": "{{allowance}} ರಲ್ಲಿ {{allowance}} ಬಳಸಲಾಗಿದೆ. ಹೆಚ್ಚಿನ ಬ್ಯಾಡ್ಜ್ ಮತ್ತು ಇನ್ನೊಂದು ಸ್ಲಾಟ್‌ಗಾಗಿ ಹೆಚ್ಚಿನ Riftn ಟೋಕನ್‌ಗಳನ್ನು ಸ್ಟೇಕ್ ಮಾಡಿ."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "ಬೆಂಕಿ", "buzzing": "ಗದ್ದಲ", "warming": "ಬಿಸಿಯಾಗುತ್ತಿದೆ", "quiet": "ಶಾಂತ", "title": "ಜನಸಮೂಹದ ಶಕ್ತಿ"},
     "lowerHand": "ಕೈ ಕೆಳಗಿಳಿಸಿ",
     "raiseHand": "ಕೈ ಎತ್ತಿ",
     "show": "ತೋರಿಸಿ",

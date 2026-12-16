@@ -5083,6 +5083,7 @@
     "shopAllowanceUsed": "{{allowance}} / {{allowance}} istifadə edildi. Daha yüksək nişan və başqa bir yer üçün daha çox Riftn tokeni steykinq edin."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Alovlanır", "buzzing": "Coşqulu", "warming": "Qızışır", "quiet": "Sakit", "title": "İzdiham enerjisi"},
     "lowerHand": "Əlini aşağı sal",
     "raiseHand": "Əlini qaldır",
     "show": "Göstər",

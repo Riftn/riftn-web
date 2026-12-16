@@ -5077,6 +5077,7 @@
     "shopAllowanceUsed": "{{allowance}} од {{allowance}} коришћено. Уложите више ДеХуб токена за вишу значку и још једно место."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Гори", "buzzing": "Бруји", "warming": "Загрева се", "quiet": "Тихо", "title": "Енергија публике"},
     "lowerHand": "Спустите руку",
     "raiseHand": "Подигните руку",
     "show": "Прикажи",

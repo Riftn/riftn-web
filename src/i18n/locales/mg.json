@@ -5096,6 +5096,7 @@
     "shopAllowanceUsed": "{{allowance}} amin'ny {{allowance}} nampiasaina. Ampiakaro ny tapaho Riftn mba hahazoana mari-pahaizana ambony kokoa sy toerana hafa."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Mirehitra", "buzzing": "Mientanentana", "warming": "Mafana tsikelikely", "quiet": "Mangina", "title": "Herin'ny vahoaka"},
     "lowerHand": "Ampidino ny tanana",
     "raiseHand": "Asandrato ny tanana",
     "show": "Asehoy",

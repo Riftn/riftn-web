@@ -5102,6 +5102,7 @@
     "shopAllowanceUsed": "გამოყენებულია {{allowance}} {{allowance}}-დან. მეტი Riftn ტოკენის სტეიკინგი უფრო მაღალი სამკერდე ნიშნისთვის და კიდევ ერთი სლოტისთვის."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "ცეცხლი", "buzzing": "დუღს", "warming": "თბება", "quiet": "მშვიდი", "title": "ბრბოს ენერგია"},
     "lowerHand": "ხელი დაბლა",
     "raiseHand": "ხელი ასწიეთ",
     "show": "ჩვენება",

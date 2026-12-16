@@ -5072,6 +5072,7 @@
     "shopAllowanceUsed": "{{allowance}} nga {{allowance}} të përdorura. Stakoni më shumë tokena Riftn për një medalje më të lartë dhe një slot tjetër."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Në flakë", "buzzing": "Gumëzhin", "warming": "Po ngrohet", "quiet": "Qetë", "title": "Energjia e turmës"},
     "lowerHand": "Ule dorën",
     "raiseHand": "Ngrije dorën",
     "show": "Shfaq",

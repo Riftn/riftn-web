@@ -5134,6 +5134,7 @@
     "shopAllowanceUsed": "{{allowance}} από {{allowance}} χρησιμοποιήθηκαν. Ποντάρετε περισσότερες μάρκες Riftn για υψηλότερο σήμα και άλλη θέση."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Φωτιά", "buzzing": "Βουίζει", "warming": "Ζεσταίνεται", "quiet": "Ήσυχα", "title": "Ενέργεια κοινού"},
     "lowerHand": "Χαμήλωσε το χέρι",
     "raiseHand": "Σήκωσε το χέρι",
     "show": "Εμφάνιση",

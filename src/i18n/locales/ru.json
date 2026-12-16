@@ -5116,6 +5116,7 @@
     "shopAllowanceUsed": "Использовано {{allowance}} из {{allowance}}. Стейкайте больше токенов Riftn для получения более высокого значка и дополнительного слота."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Огонь", "buzzing": "Кипит", "warming": "Разогревается", "quiet": "Тихо", "title": "Энергия зала"},
     "lowerHand": "Опустить руку",
     "raiseHand": "Поднять руку",
     "show": "Показать",

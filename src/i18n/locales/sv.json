@@ -5095,6 +5095,7 @@
     "shopAllowanceUsed": "{{allowance}} av {{allowance}} använda. Staka fler Riftn-tokens för en högre badge och en plats till."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "I lågor", "buzzing": "Sprudlande", "warming": "Värms upp", "quiet": "Lugnt", "title": "Publikenergi"},
     "lowerHand": "Sänk handen",
     "raiseHand": "Räck upp handen",
     "show": "Visa",

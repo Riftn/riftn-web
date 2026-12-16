@@ -5104,6 +5104,7 @@
     "shopAllowanceUsed": "{{allowance}} kwezi-{{allowance}} kusetshenzisiwe. Beka amathuluzi engeziwe e-Riftn ukuze uthole ibheji eliphezulu nenye indawo."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Kuvutha", "buzzing": "Kuyagubha", "warming": "Kuyashisa kancane", "quiet": "Kuthule", "title": "Amandla esixuku"},
     "lowerHand": "Yehlisa isandla",
     "raiseHand": "Phakamisa isandla",
     "show": "Bonisa",

@@ -5133,6 +5133,7 @@
     "shopAllowanceUsed": "{{allowance}} از {{allowance}} استفاده شد. توکن‌های Riftn بیشتری را برای نشان بالاتر و یک اسلات دیگر استیک کنید."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "آتشین", "buzzing": "پرشور", "warming": "در حال گرم شدن", "quiet": "آرام", "title": "انرژی جمعیت"},
     "lowerHand": "پایین آوردن دست",
     "raiseHand": "بالا بردن دست",
     "show": "نمایش",

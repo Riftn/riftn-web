@@ -5074,6 +5074,7 @@
     "shopAllowanceUsed": "{{allowance}} له {{allowance}} څخه کارول شوي. د لوړ بیج (badge) او بل سلاټ (slot) لپاره نور ډی هب (Riftn) توکونه سټیک (stake) کړئ."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "اور اخیستی", "buzzing": "جوش کې", "warming": "تودېږي", "quiet": "ارام", "title": "د ګڼې انرژي"},
     "lowerHand": "لاس ښکته کړئ",
     "raiseHand": "لاس پورته کړئ",
     "show": "وښایئ",

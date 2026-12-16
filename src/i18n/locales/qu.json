@@ -5104,6 +5104,7 @@
     "shopAllowanceUsed": "{{allowance}} de {{allowance}} llamk'achisqa. Aswan Riftn tokenkunata apuesta huk aswan hatun insigniapaq chaymanta huk ranurapaq."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Ninapi", "buzzing": "Kusikuypi", "warming": "Q'uñirichkan", "quiet": "Upallalla", "title": "Runakunap kallpan"},
     "lowerHand": "Makiyki urayachiy",
     "raiseHand": "Makiyki wichachiy",
     "show": "Rikuchiy",

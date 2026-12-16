@@ -6528,6 +6528,7 @@
     "shopAllowanceUsed": "{{allowance}} de {{allowance}} usados. Haz más staking de tokens Riftn para obtener una insignia superior y otra ranura."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "En llamas", "buzzing": "Animado", "warming": "Calentando", "quiet": "Tranquilo", "title": "Energía del público"},
     "lowerHand": "Bajar la mano",
     "raiseHand": "Levantar la mano",
     "show": "Mostrar",

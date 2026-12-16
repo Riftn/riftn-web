@@ -5097,6 +5097,7 @@
     "shopAllowanceUsed": "{{allowance}} з {{allowance}} выкарыстана. Стейкайце больш токенаў Riftn для атрымання больш высокага значка і дадатковага слота."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Агонь", "buzzing": "Віруе", "warming": "Разаграваецца", "quiet": "Ціха", "title": "Энергія натоўпу"},
     "lowerHand": "Апусціць руку",
     "raiseHand": "Падняць руку",
     "show": "Паказаць",

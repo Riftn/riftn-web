@@ -5067,6 +5067,7 @@
     "shopAllowanceUsed": "Naudota {{allowance}} iš {{allowance}}. Statykite daugiau Riftn žetonų, kad gautumėte aukštesnį ženklelį ir papildomą vietą."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Liepsnoja", "buzzing": "Šurmulys", "warming": "Įsibėgėja", "quiet": "Tylu", "title": "Minios energija"},
     "lowerHand": "Nuleisti ranką",
     "raiseHand": "Pakelti ranką",
     "show": "Rodyti",

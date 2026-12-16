@@ -5083,6 +5083,7 @@
     "shopAllowanceUsed": "{{allowance}} saka {{allowance}} digunakake. Stake token Riftn luwih akeh kanggo badge sing luwih dhuwur lan slot liyane."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Murub", "buzzing": "Rame", "warming": "Wiwit panas", "quiet": "Sepi", "title": "Energi penonton"},
     "lowerHand": "Mudhunake tangan",
     "raiseHand": "Angkat tangan",
     "show": "Tuduhake",

@@ -5072,6 +5072,7 @@
     "shopAllowanceUsed": "{{allowance}} ຂອງ {{allowance}} ໃຊ້ແລ້ວ. ສະເຕກຫຼາຍ Riftn tokens ສໍາລັບປ້າຍທີ່ສູງຂຶ້ນແລະສະລັອດຕິງອື່ນ."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "ລຸກເປັນໄຟ", "buzzing": "ຄຶກຄື້ນ", "warming": "ກຳລັງອຸ່ນ", "quiet": "ງຽບ", "title": "ພະລັງຝູງຊົນ"},
     "lowerHand": "ວາງມືລົງ",
     "raiseHand": "ຍົກມືຂຶ້ນ",
     "show": "ສະແດງ",

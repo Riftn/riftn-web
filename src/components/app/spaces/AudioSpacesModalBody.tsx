@@ -67,6 +67,7 @@ import { LiveWaveform } from '@/components/app/audio/LiveWaveform';
 import { StageReactions, type AvatarReactions } from './StageReactions';
 import { StageChat } from './StageChat';
 import { StageSynthLoops, stageSynthInks } from './StageSynthLoops';
+import { StageCrowdEnergy } from './StageCrowdEnergy';
 import { StageCaptionsButton, StageCaptionsOverlay } from './StageCaptions';
 import { dubVoiceConsentGiven, setDubVoiceConsent } from '@/lib/stage-dub-voice';
 import { StageVoiceSetup } from './StageVoiceSetup';
@@ -945,6 +946,9 @@ export function AudioSpacesModalBody() {
                     </div>
                   )}
                 </div>
+
+              {/* How hot the room is, from everyone's reactions and chat. */}
+              <StageCrowdEnergy spaceId={currentSpace.id} />
 
               {myRole === 'host' && walletAddress && (
                 <StageEntryControls refreshSpaces={refreshSpaces} key={currentSpace.id} spaceId={currentSpace.id} wallet={walletAddress} />

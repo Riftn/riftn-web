@@ -5112,6 +5112,7 @@
     "shopAllowanceUsed": "{{allowance}} von {{allowance}} verwendet. Setzen Sie mehr Riftn-Tokens für einen höheren Badge und einen weiteren Slot."
   },
   "stages": {
+    "crowdEnergy": {"onFire": "Füür und Flamme", "buzzing": "Läbhaft", "warming": "Wärmt sich uf", "quiet": "Ruhig", "title": "Publikumsenergie"},
     "lowerHand": "Hand abe",
     "raiseHand": "Hand ufe",
     "show": "Aazeige",

@@ -5188,6 +5188,7 @@
     "shopAllowanceUsed": "{{allowance}} of {{allowance}} ব্যবহার করিয়ি আছে। আরো ডিহাব টোকেন স্টেক করিয়ি আরো হাই ব্যাজ আর অন্য স্লট পান।"
   },
   "stages": {
+    "crowdEnergy": {"onFire": "আগুন ঝরানো", "buzzing": "জমজমাট", "warming": "জমে উঠছে", "quiet": "শান্ত", "title": "দর্শকের উদ্দীপনা"},
     "lowerHand": "হাত নিচে নামাও",
     "raiseHand": "হাত উঠাও",
     "show": "দেহাও",
