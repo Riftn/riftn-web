@@ -70,6 +70,7 @@ import { CardHeader } from './CardHeader';
 import { PostHeaderOptionsButton } from './PostHeaderOptionsButton';
 import { ActionBar } from './ActionBar';
 import { VideoVolumeControl } from '@/components/app/video/VideoVolumeControl';
+import { MediaControlIcon } from '@/components/app/video/MediaControlIcon';
 import { useMediaVolume, setVolume as vpSetVolume } from '@/lib/video-preferences';
 import { CommentsWrapper } from './CommentsWrapper';
 import { LiveEndedMedia } from './LiveEndedMedia';
@@ -2687,22 +2688,23 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 onClick={togglePlay}
                 data-no-navigate
                 aria-label={isPlaying ? t('audioPost.pause', 'Pause') : t('audioPost.play', 'Play')}
-                className="w-16 h-16 rounded-xl bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] flex items-center justify-center border border-white/10 hover:bg-black/60 transition-colors"
+                data-video-bare
+                className="flex h-14 w-14 items-center justify-center bg-transparent text-white"
               >
-                {isPlaying ? <Pause className="w-8 h-8 text-white fill-white" /> : <Play className="w-8 h-8 text-white fill-white ml-1" />}
+                <MediaControlIcon icon={isPlaying ? Pause : Play} size={32} plain />
               </button>
             </div>}
             
             {/* The card's own control bar. Full-bleed replaces all of it:
                 the state moved to a pill, the audience to the header, and
                 mute to a chrome circle beside it. */}
-            <div className={cn('absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/80 to-transparent', immersive && 'hidden', isFullscreen && fullscreenChat && chatSlot && 'right-[min(380px,40%)]')}>
+            <div data-video-controls className={cn('absolute bottom-0 left-0 right-0 px-2 pb-1.5 pt-8 bg-gradient-to-t from-black/60 to-transparent', immersive && 'hidden', isFullscreen && fullscreenChat && chatSlot && 'right-[min(380px,40%)]')}>
               <div className="flex items-center justify-between">
                 {/* Pause, the LIVE tag and the last few minutes as a timeline:
                     behind live the tag goes white, and a click on it (or the
                     red end of the line) is back to live. */}
                 <LiveTimelineBar timeshift={timeshift} className="mr-3" />
-                <div className="flex items-center gap-2">
+                <div data-video-inline-tools className="flex items-center gap-1">
                   {/* Like (tap again and again, every tap floats one), the
                       emoji tray (hover or hold) and share, on the picture only
                       in fullscreen: the action row under the player has the
@@ -2753,9 +2755,10 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                       onClick={(e) => { e.stopPropagation(); setFullscreenChat(open => !open); }}
                       aria-pressed={fullscreenChat}
                       aria-label={fullscreenChat ? t('stages.hideChat', 'Hide chat') : t('stages.showChat', 'Show chat')}
-                      className={cn('p-2 text-white hover:bg-white/20 rounded transition-colors', fullscreenChat && 'bg-white/20')}
+                      data-video-bare
+                      className="flex h-8 w-8 shrink-0 items-center justify-center text-white"
                     >
-                      <MessageSquare className="w-5 h-5" />
+                      <MediaControlIcon icon={MessageSquare} active={fullscreenChat} />
                     </button>
                   )}
                   <VideoVolumeControl
@@ -2769,9 +2772,10 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                     label={isMuted || volume === 0 ? t('stages.unmute', 'Unmute') : t('stages.mute', 'Mute')}
                     sliderLabel={t('videoPlayer.volume')}
                     wrapperData={{ 'data-live-volume': true }}
-                    buttonClassName="p-2 text-white hover:bg-white/20 rounded transition-colors"
+                    buttonData={{ 'data-video-bare': true }}
+                    buttonClassName="flex h-8 w-8 shrink-0 items-center justify-center text-white"
                   >
-                    {isMuted || volume === 0 ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+                    <MediaControlIcon icon={isMuted || volume === 0 ? VolumeX : Volume2} />
                   </VideoVolumeControl>
                   {canMinimise && !immersive && (
                     <button
@@ -2780,17 +2784,19 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                       onClick={(e) => { e.stopPropagation(); void minimiseLive('video'); }}
                       aria-label={t('liveMini.minimiseHint', 'Keep watching while you browse')}
                       title={t('liveMini.minimiseHint', 'Keep watching while you browse')}
-                      className="p-2 text-white hover:bg-white/20 rounded transition-colors"
+                      data-video-bare
+                      className="flex h-8 w-8 shrink-0 items-center justify-center text-white"
                     >
-                      <ChevronDown className="w-5 h-5" />
+                      <MediaControlIcon icon={ChevronDown} />
                     </button>
                   )}
                   <button
                     onClick={toggleFullscreen}
                     aria-label={isFullscreen ? t('stages.exitFullscreen', 'Exit fullscreen') : t('stages.fullscreen', 'Fullscreen')}
-                    className="p-2 text-white hover:bg-white/20 rounded transition-colors"
+                    data-video-bare
+                      className="flex h-8 w-8 shrink-0 items-center justify-center text-white"
                   >
-                    {isFullscreen ? <Minimize className="w-5 h-5" /> : <Maximize className="w-5 h-5" />}
+                    <MediaControlIcon icon={isFullscreen ? Minimize : Maximize} />
                   </button>
                 </div>
               </div>
