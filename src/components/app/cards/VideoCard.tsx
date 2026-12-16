@@ -797,7 +797,6 @@ function ExpandableDescription({ description: rawDescription, isImmersive, clamp
 interface VideoCardProps {
   video: VideoItem;
   onPostPlayback?: (playback: PostPlayback | null) => void;
-  optionsInDiscussion?: boolean;
   /** Dedicated post: navigation stays on the player and utilities below it. */
   postPage?: boolean;
   onBack?: () => void;
@@ -842,7 +841,7 @@ function WideRailsRow({ enabled, rails, panel, children }: { enabled: boolean; r
   );
 }
 
-const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, playAudioInline = false, aboveFold = false, deferMediaOnBoot = false, firstFeedPost = false, onOpenComments, onPostPlayback, optionsInDiscussion }: VideoCardProps) {
+const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, playAudioInline = false, aboveFold = false, deferMediaOnBoot = false, firstFeedPost = false, onOpenComments, onPostPlayback }: VideoCardProps) {
   const { previewHandoff, openAudienceProfile } = usePreviewAudienceProfile(
     video.id, video.title, video.creatorUsername ? `@${video.creatorUsername}` : video.channel, video.channelAvatar,
   );
@@ -1855,7 +1854,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
   // Feed rails measure spare space beside the frame. A post uses the
   // original clip instead, even with a cropped cover or inline playback off.
   const widePost = !!onPostPlayback && isWideVideoPost(video.id, video.storedAspect, intrinsicAspect);
-  const wideRailsRow = !widePost && wideSlot && wideVideoMode === 'rails' && mediaAspect < WIDE_RAILS_MAX_ASPECT;
+  const wideRailsRow = !onPostPlayback && wideSlot && wideVideoMode === 'rails' && mediaAspect < WIDE_RAILS_MAX_ASPECT;
   const wideRails = wideRailsRow && !isFullscreen;
   const wideCentered = wideAmbient || wideRails;
   const wideMaxHeight = desktopFeedHug ? DESKTOP_FEED_MAX_HEIGHT : IMMERSIVE_MAX_MEDIA_HEIGHT;
@@ -2700,7 +2699,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
                 aria-label={isOwnPost ? t('postOptions.boostPost') : _copy("copy.c1f1c8819e33", { defaultValue: "Boosted" })}
               />
             )}
-            {!optionsInDiscussion && <PostHeaderOptionsButton onClick={openPostOptions} data-head-options />}
+            <PostHeaderOptionsButton onClick={openPostOptions} data-head-options />
           </div>,
           postHeadSlot,
         )}
@@ -2750,6 +2749,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, onBack,
         data-no-navigate
         data-feed-video-frame={cropFeedVideo || undefined}
         data-video-split-controls={splitControls || undefined}
+        data-watch-aspect={onPostPlayback && splitControls && !isFullscreen ? mediaAspect : undefined}
         data-video-fullscreen={isFullscreen || undefined}
         data-media-full
         className={`bg-black cursor-pointer group/thumb outline-none focus:outline-none focus-visible:outline-none overflow-hidden ${mediaRadius} ${isFullscreen ? 'fixed inset-0 z-[9999] w-screen h-[100dvh] flex items-center justify-center' : `relative ${isImmersive ? 'mx-auto' : ''} ${isImmersive && showComments ? 'aspect-[2/1]' : ''}`}`}
