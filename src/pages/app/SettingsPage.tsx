@@ -2935,6 +2935,7 @@ const THEME_OPTIONS = [
 function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; themeChoice: string; setTheme: (v: string) => void }) {
   const { t } = useTranslation();
   const { isCollapsed, setCollapsed } = useSidebarCollapse();
+  const navigate = useNavigate();
   const { ref: themePickerFadeRef, style: themePickerFadeStyle } = useScrollFadeMask<HTMLDivElement>();
   const [feedLayout, setFeedLayout] = useState('comfortable');
   const { defaultProfileTab, defaultProfileView, readerProfileView, updateSettings, isUpdating, isLoading } = usePrivacySettings();
@@ -2972,6 +2973,15 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
           </div>
         </div>
 
+        {theme === 'winter' && (
+          <button type="button" data-keep-dark
+            className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-sky-100/25 bg-sky-950/80 px-4 py-2 text-white hover:bg-sky-900/90"
+            onClick={() => navigate('/arcade/santa-dash', { state: { fromWinter: true } })}>
+            <img src="/santa-sleigh.png" width="70" height="40" alt="" />
+            <strong className="flex-1 text-start">Santa Dash</strong>
+            <span className="flex items-center gap-1.5 font-medium text-sky-100"><Play className="size-4" />{t('arcadeCard.play')}</span>
+          </button>
+        )}
         {theme === 'scroller' && <ScrollerColors />}
 
         {/* Custom color for hue-driven WebGL themes */}

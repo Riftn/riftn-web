@@ -24965,6 +24965,20 @@
     "one": "Mesajınıza {{emoji}} tepkisini verdi"
   },
   "games": {
+    "santa": {
+      "rules": "Hediyeleri topla ve kendi izinden kaçın. Kenarı geçince karşı taraftan dönersin.",
+      "star": "Her beşinci hediye seni bir çarpışmadan korur.",
+      "swipe": "Yön vermek için kaydır",
+      "keys": "Oklar veya WASD · Boşluk ile duraklat",
+      "protected": "Kalkan hazır",
+      "saved": "Kalkan seni kurtardı!",
+      "gifts": "Hediyeler",
+      "best": "En iyi skor",
+      "record": "Yeni rekor",
+      "won": "Tüm hediyeler toplandı!",
+      "crash": "Noel Baba çarptı!",
+      "leaders": "Tüm zamanların en iyileri"
+    },
     "spend": {
       "openInApp": "Riftn uygulamasında aç",
       "title": "SPEND!",

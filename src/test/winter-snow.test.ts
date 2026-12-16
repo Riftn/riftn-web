@@ -34,7 +34,9 @@ describe('Winter', () => {
     expect(source('pages/app/SinglePostPage.tsx').match(/data-post-page/g)).toHaveLength(3);
     expect(source('components/app/post-stage/PostStagePhone.tsx')).toContain('data-post-page');
     expect(css).toContain('[data-winter-snow] { z-index: -1; }');
-    expect(css).toContain('[data-winter-snow][data-playing]');
+    expect(source('App.tsx')).toContain('path="/arcade/santa-dash"');
+    expect(source('components/app/WinterSnow.tsx')).toContain("navigate('/arcade/santa-dash'");
+    expect(source('pages/app/SettingsPage.tsx')).toContain("navigate('/arcade/santa-dash'");
   });
 
   it('keeps discussion text legible against both the night sky and the post panel', () => {
