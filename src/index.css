@@ -1889,6 +1889,13 @@ html[data-theme="winter"] {
   --glass-edge: var(--glass-edge-flat), 0 8px 28px rgb(0 10 24 / .26);
 }
 
+/* Use a tinted pane over moving snow so each scrolling post does not
+   sample the full background again on every paint. */
+html[data-theme="winter"] [data-feed-item] {
+  --glass-blur: none;
+  --glass-thin: .68;
+}
+
 /* Post bentos — thin glass. */
 html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) [data-feed-item] {
   background: var(--glass-highlight), rgb(var(--glass-tint) / var(--glass-thin)) !important;
