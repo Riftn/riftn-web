@@ -79,6 +79,9 @@ export interface FullscreenViewerActions {
   enableDoubleTapLike?: boolean;
   onComment?: () => void;
   onRepost?: () => void;
+  onQuote?: () => void;
+  visibility?: import('@/lib/api/dehub/types').PostVisibility;
+  quotePolicy?: import('@/lib/api/dehub/types').QuotePolicy;
   onTip?: () => void;
 }
 
@@ -524,6 +527,9 @@ export function FullscreenImageViewer({
                 tokenId={actions?.tokenId}
                 onComment={actions?.onComment}
                 onRepost={actions?.onRepost}
+                visibility={actions?.visibility}
+                quotePolicy={actions?.quotePolicy}
+                onQuote={actions?.onQuote}
                 onTip={actions?.onTip}
               />
             </div>
