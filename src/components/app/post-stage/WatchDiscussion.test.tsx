@@ -2,7 +2,10 @@ import { fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { WatchDiscussion } from './WatchDiscussion';
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 function post(open = true, rail = true, aspect?: number) {
   return (
@@ -62,5 +65,41 @@ it('uses only the spare portrait area and returns to the rail if the picture nee
     rerender(post(true, true, ratio));
     await waitFor(() => expect(container.querySelector('[data-rail-discussion] textarea')).toBe(input));
     expect(gap.style.height).toBe('');
+    expect(input!.closest('aside')!.style.getPropertyValue('--watch-player-height')).toBe('544px');
   }
+});
+
+it('tracks live and replay frames without a picture wrapper or a new chat mount', () => {
+  let refresh!: () => void;
+  let height = 383;
+  vi.stubGlobal('ResizeObserver', class {
+    constructor(callback: () => void) { refresh = callback; }
+    observe() {}
+    disconnect() {}
+  });
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    const frame = this.hasAttribute('data-media-full');
+    const top = frame ? 116 : 56;
+    const h = frame ? height : 540;
+    return { top, left: 0, width: 681, height: h, right: 681, bottom: top + h, x: 0, y: top, toJSON: () => ({}) };
+  });
+  const { container } = render(
+    <div data-app-columns>
+      <main data-feed-item>
+        <div data-watch-body data-live-card>
+          <div data-media-full><video /></div>
+          <WatchDiscussion open label="Live Chat"><textarea /></WatchDiscussion>
+        </div>
+      </main>
+      <div data-rail-discussion />
+    </div>,
+  );
+  const rail = container.querySelector<HTMLElement>('[data-rail-discussion] > aside')!;
+  const input = rail.querySelector('textarea');
+  expect(rail.style.getPropertyValue('--watch-rail-offset')).toBe('60px');
+  expect(rail.style.getPropertyValue('--watch-player-height')).toBe('383px');
+  height = 257;
+  refresh();
+  expect(rail.style.getPropertyValue('--watch-player-height')).toBe('257px');
+  expect(container.querySelector('textarea')).toBe(input);
 });
