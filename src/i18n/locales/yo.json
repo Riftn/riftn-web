@@ -136,6 +136,9 @@
     "destructSecs": "{{n}} ìṣẹ́jú àáyá"
   },
   "postBg": {
+    "names": {
+      "photo": "Àwòrán rẹ"
+    },
     "addMedia": "Ṣàfikún àwòrán, GIF tàbí fídíò",
     "changeMedia": "Yí àwòrán, GIF tàbí fídíò padà",
     "mediaType": "Yan àwòrán, GIF tàbí fídíò.",

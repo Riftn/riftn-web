@@ -137,6 +137,9 @@
     "destructShortSecs": "{{n}} שניות"
   },
   "postBg": {
+    "names": {
+      "photo": "התמונה שלך"
+    },
     "addMedia": "הוספת תמונה, GIF או סרטון",
     "changeMedia": "החלפת תמונה, GIF או סרטון",
     "mediaType": "יש לבחור תמונה, GIF או סרטון.",

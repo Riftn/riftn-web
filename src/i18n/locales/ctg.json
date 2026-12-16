@@ -136,6 +136,9 @@
     "destructSecs": "{{n}} সেক"
   },
   "postBg": {
+    "names": {
+      "photo": "তোঁয়ার ছবি"
+    },
     "addMedia": "ছবি, GIF বা ভিডিও যোগ করুন",
     "changeMedia": "ছবি, GIF বা ভিডিও বদলান",
     "mediaType": "একটি ছবি, GIF বা ভিডিও বেছে নিন।",

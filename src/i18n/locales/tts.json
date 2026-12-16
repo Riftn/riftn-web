@@ -137,6 +137,9 @@
     "destructShortSecs": "{{n}}ว"
   },
   "postBg": {
+    "names": {
+      "photo": "ฮูปของเจ้า"
+    },
     "addMedia": "เพิ่มฮูบ GIF หรือวิดีโอ",
     "changeMedia": "เปลี่ยนฮูบ GIF หรือวิดีโอ",
     "mediaType": "เลือกฮูบ GIF หรือวิดีโอ",

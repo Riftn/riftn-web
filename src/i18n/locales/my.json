@@ -137,6 +137,9 @@
     "destructShortSecs": "{{n}} စက္ကန့်"
   },
   "postBg": {
+    "names": {
+      "photo": "သင့်ပုံ"
+    },
     "addMedia": "ပုံ၊ GIF သို့မဟုတ် ဗီဒီယို ထည့်ပါ",
     "changeMedia": "ပုံ၊ GIF သို့မဟုတ် ဗီဒီယို ပြောင်းပါ",
     "mediaType": "ပုံ၊ GIF သို့မဟုတ် ဗီဒီယို ရွေးပါ။",
