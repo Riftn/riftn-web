@@ -12,11 +12,8 @@
  * at a time. A player therefore never waits on it: it keeps playing the full
  * stream, asks for the light copy, and swaps over once its playlist answers.
  *
- * When to swap: on mobile data or the browser's Data Saver, or after two
- * stalls within 30 seconds. The viewer can always pick the full stream
- * ("Lighter video" off) or ask for the light one themselves.
- *
- * The app does the same in libs/liveLightCopy.ts.
+ * Auto requests a copy on a constrained connection or after two stalls.
+ * Source and Data Saver override the automatic decision for this visit.
  */
 
 import { API_ORIGIN } from '@/lib/api/api-origin';
@@ -93,7 +90,7 @@ export function onWeakConnection(): boolean {
     const conn = (navigator as any).connection || (navigator as any).mozConnection || (navigator as any).webkitConnection;
     if (!conn) return false;
     if (conn.saveData) return true;
-    if (conn.type === 'cellular') return true;
+    if (conn.effectiveType === '3g') return true;
     if (conn.effectiveType === '2g' || conn.effectiveType === 'slow-2g') return true;
     // Chrome's own estimate, in Mbps; the full stream needs several.
     return typeof conn.downlink === 'number' && conn.downlink > 0 && conn.downlink < 3;
