@@ -554,10 +554,10 @@ export const blogPostsMetadata: BlogPost[] = [
   {
     "id": "best-watch-to-earn-platforms-2026",
     "slug": "best-watch-to-earn-platforms-2026",
-    "title": "Best Watch-to-Earn Platforms 2026 (Honest, Tested for Real Payouts)",
-    "seoTitle": "Best Watch-to-Earn Platforms 2026: Real Payouts | Riftn",
-    "seoDescription": "An honest ranking of the best watch to earn platforms 2026: which watch-to-earn apps pay real money, which have quietly pivoted, and which to avoid.",
-    "excerpt": "A fair, up-to-date look at the best watch-to-earn platforms of 2026, which apps still pay real crypto, which have gone quiet, and how to avoid the scams.",
+    "title": "Watch-to-earn platforms compared by entry cost and reward type",
+    "seoTitle": "Watch-to-earn platforms compared by entry cost and reward type",
+    "seoDescription": "Compare in-app credits, transferable tokens and withdrawal conditions before spending time on a viewing campaign.",
+    "excerpt": "Compare in-app credits, transferable tokens and withdrawal conditions before spending time on a viewing campaign.",
     "content": "",
     "bannerImage": "/media/best-watch-to-earn-platforms-2026-banner-manrope.jpg",
     "bannerImageAlt": "Illustration ranking the best watch-to-earn platforms of 2026 with Riftn, Theta, XCAD and others",
@@ -723,8 +723,8 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "last-chad-standing-mma-battle-royale-play-to-earn",
     "title": "Last Chad Standing: Inside the World-First MMA Play-to-Earn Game",
     "seoTitle": "Last Chad Standing: MMA Play to Earn Game | Riftn",
-    "seoDescription": "Last Chad Standing is the MMA play to earn game from Riftn: a licensed-fighter battle royale where you earn $DHB on Base. How it works and how to play.",
-    "excerpt": "Last Chad Standing is Riftn's flagship MMA play-to-earn game, a licensed-fighter battle royale where skill in the cage converts into $DHB rewards on Base.",
+    "seoDescription": "Last Chad Standing, a Riftn MMA battle royale with licensed fighters. Learn how rounds work and which prize terms to check.",
+    "excerpt": "Last Chad Standing, a Riftn MMA battle royale with licensed fighters. Learn how rounds work and which prize terms to check.",
     "content": "",
     "bannerImage": "/media/last-chad-standing-mma-battle-royale-play-to-earn-banner-manrope.jpg",
     "bannerImageAlt": "Last Chad Standing, the Riftn MMA battle-royale play-to-earn game with licensed fighters",
@@ -968,9 +968,9 @@ export const blogPostsMetadata: BlogPost[] = [
   },
   {
     "id": "dhb-tradable-on-coinbase-soon",
-    "title": "Confirmed! $DHB Will Be Tradable on Coinbase Soon",
+    "title": "Why Coinbase’s Base integration mattered to DHB holders",
     "slug": "dhb-tradable-on-coinbase-soon",
-    "excerpt": "In a landmark move for accessibility, $DHB, along with other Base tokens, will soon be tradable directly on Coinbase, bridging the gap between DEX and CEX liquidity.",
+    "excerpt": "In June 2025 we expected easier access to swaps. We had no confirmed DHB listing date.",
     "content": "",
     "bannerImage": "/media/dhb-tradable-on-coinbase-soon-banner-r3.jpg",
     "bannerImageAlt": "Preview of Base token access on Coinbase",
@@ -985,7 +985,7 @@ export const blogPostsMetadata: BlogPost[] = [
       "Base",
       "Accessibility"
     ],
-    "readingTime": 2,
+    "readingTime": 1,
     "featured": false,
     "status": "published"
   },
@@ -2989,6 +2989,50 @@ export const blogPostsMetadata: BlogPost[] = [
 // The /docs/blog list corpus (getAllBlogListPosts) is combined from these two
 // arrays at runtime in blogUtils.ts — metadata-only logic, no third copy here.
 export const newPostsMetadata: BlogPost[] = [
+  {
+    "id": "riftn-vs-hive-blog-vs-3speak-creator-rewards",
+    "slug": "riftn-vs-hive-blog-vs-3speak-creator-rewards",
+    "title": "Riftn vs Hive Blog vs 3Speak for creator rewards",
+    "excerpt": "Compare a 100-unit tip with a Hive post payout and a 3Speak video. See who funds each reward, what gets deducted and when to check the receipt.",
+    "seoDescription": "Compare a 100-unit tip with a Hive post payout and a 3Speak video. See who funds each reward, what gets deducted and when to check the receipt.",
+    "bannerImage": "/media/social-media-monetization-2026-banner-riftn.jpg",
+    "bannerImageAlt": "Who pays and when, with falling coins",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-16T01:26:00.000Z",
+    "readingTime": 3,
+    "tags": [
+      "Creator income",
+      "Hive",
+      "3Speak"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
+  {
+    "id": "social-networks-with-chronological-feeds-2026",
+    "slug": "social-networks-with-chronological-feeds-2026",
+    "title": "Social networks with chronological feeds in 2026",
+    "excerpt": "Compare Following on Riftn and Bluesky with Home on Mastodon. Test the order of posts, replies and reshares before announcing a live show.",
+    "seoDescription": "Compare Following on Riftn and Bluesky with Home on Mastodon. Test the order of posts, replies and reshares before announcing a live show.",
+    "bannerImage": "/media/fig-desoc-networks-riftn.jpg",
+    "bannerImageAlt": "The big networks, with a megaphone",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-16T01:25:00.000Z",
+    "readingTime": 3,
+    "tags": [
+      "Social networks",
+      "Feeds",
+      "Creators"
+    ],
+    "status": "published",
+    "featured": false,
+    "content": ""
+  },
   {
     "id": "moving-from-youtube-or-instagram-without-losing-your-audience",
     "slug": "moving-from-youtube-or-instagram-without-losing-your-audience",
@@ -5190,7 +5234,7 @@ export const newPostsMetadata: BlogPost[] = [
     "id": "yearly-wrap-up-2025-and-2026-roadmap",
     "slug": "yearly-wrap-up-2025-and-2026-roadmap",
     "title": "Yearly Wrap Up and 2026 Roadmap",
-    "excerpt": "A look back at a defining year for Riftn, from the Coinbase listing and Google Play launch to BNB Chain recognition and the First Class partnership, and a deep dive into the explosive 2026 roadmap ahead.",
+    "excerpt": "Riftn in 2025, from Google Play to the 2026 roadmap and the distinction between DEX access and an exchange listing.",
     "content": "",
     "bannerImage": "/media/yearly-wrap-up-2025-and-2026-roadmap-banner-r2.jpg",
     "bannerImageAlt": "Riftn 2025 Yearly Wrap Up and 2026 Roadmap - fireworks celebration",
@@ -5213,7 +5257,7 @@ export const newPostsMetadata: BlogPost[] = [
     "featured": true,
     "status": "published",
     "seoTitle": "Yearly Wrap Up 2025 & 2026 Roadmap | Riftn",
-    "seoDescription": "Riftn's 2025 year in review, from Coinbase listing and Google Play launch to BNB Chain recognition, plus the full 2026 roadmap including Last Chad Standing, Apple App Store, DePIN, and more."
+    "seoDescription": "Riftn in 2025, from Google Play to the 2026 roadmap and the distinction between DEX access and an exchange listing."
   },
   {
     "id": "dehub-featured-in-press",
@@ -5617,11 +5661,11 @@ export const newPostsMetadata: BlogPost[] = [
   {
     "id": "dhb-now-trading-on-coinbase",
     "slug": "dhb-now-trading-on-coinbase",
-    "title": "$DHB now trading on Coinbase!",
-    "excerpt": "Coinbase officially lists all Base tokens, including $DHB with direct access to hundreds of millions of investors. A monumental step forward for decentralized trading.",
+    "title": "DHB and Coinbase DEX trading on Base",
+    "excerpt": "We incorrectly described DEX access as an official Coinbase listing. Here is how to distinguish the two.",
     "content": "",
     "bannerImage": "/media/dhb-now-trading-on-coinbase-banner-r3.jpg",
-    "bannerImageAlt": "Historical Coinbase listing of Base tokens including DHB",
+    "bannerImageAlt": "Coinbase DEX access on Base",
     "author": {
       "name": "Mal Jan"
     },
@@ -5634,11 +5678,11 @@ export const newPostsMetadata: BlogPost[] = [
       "Base",
       "DeFi"
     ],
-    "readingTime": 5,
+    "readingTime": 1,
     "featured": false,
     "status": "published",
-    "seoTitle": "$DHB now trading on Coinbase! | Riftn Decentralized Trading Revolution",
-    "seoDescription": "Coinbase officially lists all Base tokens including $DHB, providing direct access to hundreds of millions of investors. Riftn leads the way in decentralized, transparent trading."
+    "seoTitle": "DHB and Coinbase DEX trading on Base",
+    "seoDescription": "We incorrectly described DEX access as an official Coinbase listing. Here is how to distinguish the two."
   },
   {
     "id": "bnb-pool-update-recovery-876-bnb-stuck-2022-pool",
@@ -5669,22 +5713,22 @@ export const newPostsMetadata: BlogPost[] = [
 
 // getLatestPost() result — docs home hero.
 export const latestPostMetadata: BlogPost | undefined = {
-  "id": "moving-from-youtube-or-instagram-without-losing-your-audience",
-  "slug": "moving-from-youtube-or-instagram-without-losing-your-audience",
-  "title": "Moving from YouTube or Instagram without losing your audience",
-  "excerpt": "Plan a two-show move to Riftn with Converter, multistreaming and permission-based reminders. See which files, contacts and memberships travel with you.",
-  "seoDescription": "Plan a two-show move to Riftn with Converter, multistreaming and permission-based reminders. See which files, contacts and memberships travel with you.",
-  "bannerImage": "/media/creator-guides/moving-from-youtube-or-instagram-without-losing-your-audience-cover.jpg",
-  "bannerImageAlt": "Moving from YouTube or Instagram without losing your audience",
+  "id": "riftn-vs-hive-blog-vs-3speak-creator-rewards",
+  "slug": "riftn-vs-hive-blog-vs-3speak-creator-rewards",
+  "title": "Riftn vs Hive Blog vs 3Speak for creator rewards",
+  "excerpt": "Compare a 100-unit tip with a Hive post payout and a 3Speak video. See who funds each reward, what gets deducted and when to check the receipt.",
+  "seoDescription": "Compare a 100-unit tip with a Hive post payout and a 3Speak video. See who funds each reward, what gets deducted and when to check the receipt.",
+  "bannerImage": "/media/social-media-monetization-2026-banner-riftn.jpg",
+  "bannerImageAlt": "Who pays and when, with falling coins",
   "author": {
     "name": "Mal Jan"
   },
-  "publishedAt": "2026-12-13T05:33:05.000Z",
-  "updatedAt": "2026-12-13T07:09:10.000Z",
-  "readingTime": 2,
+  "publishedAt": "2026-12-16T01:26:00.000Z",
+  "readingTime": 3,
   "tags": [
-    "Creators",
-    "Communities"
+    "Creator income",
+    "Hive",
+    "3Speak"
   ],
   "status": "published",
   "featured": false,

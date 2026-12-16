@@ -90,6 +90,7 @@ async function get(path: string, ua = GOOGLEBOT, host = 'https://riftn.com') {
     status: res.status,
     location: res.headers.get('Location'),
     robots: res.headers.get('X-Robots-Tag'),
+    usage: res.headers.get('Content-Signal'),
     retryAfter: res.headers.get('Retry-After'),
     body,
   };
@@ -103,6 +104,7 @@ describe('public feedback and private account pages', () => {
   it('shares only the public introduction at a single address', async () => {
     const page = await get('/feedback?source=migration', bing);
     expect(page.status).toBe(200);
+    expect(page.usage).toBe('search=yes, ai-input=yes, ai-train=yes');
     expect(page.robots).toBeNull();
     expect(page.body).not.toContain('noindex');
     expect(canonicalOf(page.body)).toBe('https://riftn.com/feedback');
@@ -375,7 +377,7 @@ describe('proxied render failures', () => {
     upstream = (u) => (u.pathname.endsWith('/ssr-seo') ? new Response('err', { status: 502 }) : undefined);
     const res = await get('/app/post/123', FACEBOOK);
     expect(res.status).toBe(200);
-    expect(res.body).toContain('Post #123 on Riftn');
+    expect(res.body).toContain('Post on Riftn');
   });
 });
 
@@ -558,10 +560,10 @@ describe('robots.txt', () => {
   it('leaves Google-Extended on the rules for everyone, so Gemini can ground answers on Riftn', () => {
     expect(robots).not.toMatch(/^User-agent: Google-Extended$/im);
   });
-  it('never names a search engine, link previewer or AI search fetcher', () => {
+  it('keeps other previewers and search engines on the default rules', () => {
     // A named group replaces the * rules for that crawler, so naming one of
     // these would change what it may read.
-    for (const ua of ['Googlebot', 'Bingbot', 'Applebot', 'Twitterbot', 'facebookexternalhit', 'Discordbot',
+    for (const ua of ['Googlebot', 'Bingbot', 'Applebot', 'facebookexternalhit', 'Discordbot',
       'TelegramBot', 'OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot']) {
       expect(robots).not.toMatch(new RegExp(`^User-agent: ${ua}$`, 'im'));
     }
@@ -569,7 +571,8 @@ describe('robots.txt', () => {
   it('keeps everyone else out of the API relays and the ?app=1 shell copies, and nothing else', () => {
     const disallows = everyone.match(/^Disallow: .*$/gm);
     expect(disallows).toEqual(['Disallow: /_api/', 'Disallow: /_sb/', 'Disallow: /api/', 'Disallow: /*?app=1', 'Disallow: /*&app=1']);
-    expect(everyone).toContain('Content-Signal: search=yes, ai-input=yes, ai-train=yes');
+    const directives = robots.split('\n').map(line => line.split('#')[0].trim()).filter(Boolean);
+    for (const rule of directives) expect(rule).toMatch(/^(User-agent|Allow|Disallow|Sitemap):\s+\S+/i);
     expect(robots).toContain('Sitemap: https://riftn.com/sitemap.xml');
   });
 });

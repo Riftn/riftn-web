@@ -4419,6 +4419,7 @@
     },
     "definitions": {
       "title": "Mida numbrid tähendavad",
+      "members": "Iga Riftni konto, loetud üks kord.",
       "visitorsTerm": "Külastajad",
       "visitors": "— unikaalsed IP-aadressid, mida Cloudflare sel päeval nägi. Lähedal inimeste arvule, kuid mitte sama: üht ühendust kasutav kontor loetakse üks kord ja wifi ning mobiilse andmeside vahel liikuv telefon kaks korda.",
       "pageViewsTerm": "Lehevaatamised",

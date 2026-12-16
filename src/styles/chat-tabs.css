@@ -168,3 +168,13 @@ html:is([data-system-tone='light'], [data-theme='light'], [data-theme='minimal']
 @media (prefers-reduced-motion: reduce) {
   [data-chat-groups-switch] [data-track], [data-chat-groups-switch] [data-knob] { transition: none; }
 }
+
+/* Stats section row on canvas themes: theme glass instead of a black strip,
+   so the live background shows through like every other bar. */
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-stats-sections]:not(#_):not(#_):not(#_) {
+  background: var(--theme-control-raised, color-mix(in srgb, var(--tint-accent, #fff) 14%, rgb(12 12 16 / 0.62)));
+  backdrop-filter: var(--tint-glass-blur, blur(20px) saturate(1.3));
+  -webkit-backdrop-filter: var(--tint-glass-blur, blur(20px) saturate(1.3));
+  border-bottom: 0;
+  border-radius: 12px;
+}

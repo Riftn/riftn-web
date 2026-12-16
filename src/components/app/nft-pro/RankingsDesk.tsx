@@ -177,8 +177,8 @@ function CollectionCell({ name, image, verified, sub, riftn }: { name: string; i
     <div className="flex min-w-0 items-center gap-3">
       <NftArt src={image} alt="" className="h-9 w-9 shrink-0 overflow-hidden rounded-[20%]" />
       <div className="min-w-0">
-        <div className="flex items-center gap-1.5 text-[13.5px] font-bold">
-          <span className="max-w-[16rem] truncate">{name}</span>
+        <div className="flex min-w-0 items-center gap-1.5 text-[13.5px] font-bold">
+          <span className="min-w-0 max-w-[16rem] truncate">{name}</span>
           {verified ? <BadgeCheck className="nft-pro-ink h-3.5 w-3.5 shrink-0" /> : null}
           {riftn ? <span className="nft-pro-tag">Riftn</span> : null}
         </div>
@@ -194,8 +194,8 @@ function PhoneRow({ rank, name, image, verified, sub, price, change, onClick, ri
       <span className="nft-pro-muted2 w-4 shrink-0 text-[12px] font-semibold tabular-nums">{rank}</span>
       <NftArt src={image} alt="" className="h-9 w-9 shrink-0 overflow-hidden rounded-[20%]" />
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1.5 text-[13.5px] font-bold">
-          <span className="truncate">{name}</span>
+        <span className="flex min-w-0 items-center gap-1.5 text-[13.5px] font-bold">
+          <span className="min-w-0 truncate">{name}</span>
           {verified ? <BadgeCheck className="nft-pro-ink h-3.5 w-3.5 shrink-0" /> : null}
           {riftn ? <span className="nft-pro-tag">Riftn</span> : null}
         </span>

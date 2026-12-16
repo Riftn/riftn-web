@@ -4404,6 +4404,7 @@
     },
     "definitions": {
       "title": "Ko nozīmē šie skaitļi",
+      "members": "Katrs Riftn konts, skaitīts vienreiz.",
       "visitorsTerm": "Apmeklētāji",
       "visitors": "— unikālās IP adreses, ko Cloudflare redzēja tajā dienā. Tuvu cilvēku skaitam, bet ne tas pats: birojs ar vienu savienojumu tiek skaitīts vienreiz, bet telefons, kas pārslēdzas starp wifi un mobilajiem datiem, — divreiz.",
       "pageViewsTerm": "Lapu skatījumi",

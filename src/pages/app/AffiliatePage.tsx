@@ -42,6 +42,7 @@ import { Input } from "@/components/ui/input";
 import { PageBody } from "@/components/app/page-kit/PageKit";
 import { trackEvent } from "@/lib/analytics";
 import { AffiliateGuideCard } from "@/components/app/affiliate/AffiliateGuideCard";
+import { BulkInviteCard } from "@/components/app/affiliate/BulkInviteCard";
 
 import { formatCount } from '@/lib/format-count';
 const SITE = typeof window !== "undefined" ? window.location.origin : "https://riftn.com";
@@ -342,6 +343,15 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
               </Link>
             </CardContent>
           </Card>
+
+          {/* Email invites: paste friends' addresses, preview, send, see who joined */}
+          {stats?.code && wallet ? (
+            <BulkInviteCard
+              wallet={wallet}
+              active={active}
+              senderName={(user as { displayName?: string | null } | null)?.displayName || (username ? `@${username}` : null)}
+            />
+          ) : null}
 
           {/* Stats grid */}
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3">

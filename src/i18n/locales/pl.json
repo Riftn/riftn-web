@@ -4431,6 +4431,7 @@
     },
     "definitions": {
       "title": "Co oznaczają te liczby",
+      "members": "Każde konto na Riftn, liczone raz.",
       "visitorsTerm": "Odwiedzający",
       "visitors": "— unikalne adresy IP, które Cloudflare zobaczył tego dnia. Blisko liczby osób, ale nie to samo: biuro na jednym łączu liczy się raz, a telefon przełączający się między wi-fi a siecią komórkową dwa razy.",
       "pageViewsTerm": "Odsłony",

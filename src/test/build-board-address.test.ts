@@ -81,4 +81,25 @@ describe('Build board address', () => {
     expect(res.body).toContain('<link rel="canonical" href="https://riftn.com/build"');
     expect(existsSync(resolve(ROOT, 'public/og/build.jpg'))).toBe(true);
   });
+
+  it('puts a single public Build card early in the head for X even from an app link', async () => {
+    const { body } = await get('/build?app=1&ref=ABC');
+    expect(body.match(/name="twitter:image"/g)).toHaveLength(1);
+    expect(body.slice(0, 1024)).toContain('https://riftn.com/og/build.jpg?v=6');
+    expect(body).toContain('summary_large_image');
+  });
+
+  it('rejects unrelated image sources without forwarding the request', async () => {
+    expect((await get('/_og/x-card/v1.jpg?image=https://example.org/foo')).status).toBe(404);
+  });
+
+  it('uses the packaged fallback when a card transform fails', async () => {
+    const source = 'https://dehub.io/cdn-cgi/image/fit=cover,width=1200,height=630,format=jpeg,quality=80/https://dehub.io/_og/storage/feature-media/a.jpg';
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 503 })));
+    const env = makeEnv();
+    env.ASSETS.fetch.mockResolvedValue(new Response('fallback', { headers: { 'Content-Type': 'image/jpeg' } }));
+    const res = await worker.fetch(new Request('https://riftn.com/_og/x-card/v1.jpg?image=' + encodeURIComponent(source)), env, { waitUntil() {} });
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(await res.text()).toBe('fallback');
+  });
 });

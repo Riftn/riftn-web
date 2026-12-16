@@ -36,7 +36,6 @@ import BarChart3 from "@/components/ui/cut-icons/stats";
 import Gamepad2 from "@/components/ui/cut-icons/arcade";
 import { Gem, Gavel } from "lucide-react";
 import MarketBasket from "@/components/ui/cut-icons/market";
-import TrendingUp from "@/components/ui/cut-icons/trending";
 import Megaphone from "@/components/ui/cut-icons/advertising";
 
 import Home from "@/components/ui/cut-icons/home";
@@ -80,9 +79,8 @@ export const NAV_ITEMS: NavItem[] = [
   { icon: MessageSquare, label: 'Feedback', path: '/feedback' },
   // Your week of views, likes and tips (Money > Earnings).
   { icon: BarChart3, label: 'Earnings', path: '/app/earnings' },
-  // Everything happening on Riftn right now (trades, mints, drops): the
-  // Fractions Activity part on its own, so it isn't hidden down that page.
-  { icon: TrendingUp, label: 'Activity', path: '/app/activity' },
+  // Activity has no row of its own: it is the Market's Activity tab, and
+  // /app/activity redirects there.
   { icon: Vault, label: 'Staking', path: '/app/stake' },
   // Directly under Staking, because it is what staking buys. Without an entry
   // here a holder who has already staked has no route to the page at all.
