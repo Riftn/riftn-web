@@ -83,6 +83,12 @@
     "backupCodes": "Backup kodovi"
   },
   "chatTextSize": {
+    "preview": "Bok!",
+    "largest": "Najveća",
+    "larger": "Veće",
+    "large": "Veliko",
+    "default": "Zadano",
+    "small": "Malo",
     "title": "Velicina teksta"
   },
   "dmVideo": {

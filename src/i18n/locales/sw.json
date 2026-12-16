@@ -83,6 +83,12 @@
     "backupCodes": "Misimbo ya chelezo"
   },
   "chatTextSize": {
+    "preview": "Habari!",
+    "largest": "Kubwa zaidi",
+    "larger": "Kubwa zaidi",
+    "large": "Kubwa",
+    "default": "Chaguo-msingi",
+    "small": "Ndogo",
     "title": "Ukubwa wa maandishi"
   },
   "dmVideo": {

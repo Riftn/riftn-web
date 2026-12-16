@@ -83,6 +83,12 @@
     "backupCodes": "Рамзҳои эҳтиётӣ"
   },
   "chatTextSize": {
+    "preview": "Салом!",
+    "largest": "Калонтарин",
+    "larger": "Калонтар",
+    "large": "Калон",
+    "default": "Пешфарз",
+    "small": "Хурд",
     "title": "Андозаи матн"
   },
   "dmVideo": {

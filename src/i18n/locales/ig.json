@@ -81,6 +81,12 @@
     "newCodesTitle": "Nweta koodu nchekwa ọhụrụ"
   },
   "chatTextSize": {
+    "preview": "Ndewo!",
+    "largest": "Nke kachasị ukwuu",
+    "larger": "Ka ibu",
+    "large": "Nnukwu",
+    "default": "Dìfọ́ọ̀ltụ",
+    "small": "Obere",
     "title": "Ogo ederede"
   },
   "dmVideo": {

@@ -83,6 +83,12 @@
     "backupCodes": "백업 코드"
   },
   "chatTextSize": {
+    "preview": "안녕하세요!",
+    "largest": "가장 크게",
+    "larger": "더 크게",
+    "large": "크게",
+    "default": "기본",
+    "small": "작게",
     "title": "글자 크기"
   },
   "dmVideo": {

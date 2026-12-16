@@ -83,6 +83,12 @@
     "backupCodes": "Zaxira kodlari"
   },
   "chatTextSize": {
+    "preview": "Salom!",
+    "largest": "Eng katta",
+    "larger": "Kattaroq",
+    "large": "Katta",
+    "default": "Standart",
+    "small": "Kichik",
     "title": "Matn hajmi"
   },
   "dmVideo": {

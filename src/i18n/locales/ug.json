@@ -83,6 +83,12 @@
     "backupCodes": "زاپاس كودلار"
   },
   "chatTextSize": {
+    "preview": "ياخشىمۇسىز!",
+    "largest": "ئەڭ چوڭ",
+    "larger": "تېخىمۇ چوڭ",
+    "large": "چوڭ",
+    "default": "ئۆچۈرۈلگەن",
+    "small": "كىچىك",
     "title": "تېكىست چوڭلۇقى"
   },
   "dmVideo": {

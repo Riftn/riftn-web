@@ -83,6 +83,12 @@
     "backupCodes": "Koodhadhka kaydka"
   },
   "chatTextSize": {
+    "preview": "Salaan!",
+    "largest": "Ugu weyn",
+    "larger": "Ka weyn",
+    "large": "Weyn",
+    "default": "Naafo",
+    "small": "Yar",
     "title": "Cabbirka qoraalka"
   },
   "dmVideo": {

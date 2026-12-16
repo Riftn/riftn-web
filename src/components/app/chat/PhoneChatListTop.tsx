@@ -17,8 +17,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { CHAT_MENU_CONTENT } from '@/components/app/chat/ChatOptionsMenu';
 import ArrowLeft from '@/components/ui/cut-icons/back';
-import { CHAT_TEXT_SCALE, setChatTextSize, useChatTextSize } from '@/lib/chat-text-size';
-import { useChatTextSizeOptions } from '@/hooks/use-chat-text-size-options';
+import { ChatTextSizeSlider } from '@/components/app/chat/ChatTextSizeSlider';
 import { cn } from '@/lib/utils';
 
 /*
@@ -78,8 +77,6 @@ export function PhoneChatListTop({
   const [searchOpen, setSearchOpen] = useState(() => !!searchValue.trim());
   const inputRef = useRef<HTMLInputElement>(null);
   const muted = useDmMute();
-  const size = useChatTextSize();
-  const sizes = useChatTextSizeOptions();
   useEffect(() => {
     if (!searchOpen) return;
     const id = window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 40);
@@ -133,13 +130,7 @@ export function PhoneChatListTop({
         <DropdownMenuLabel className="px-2.5 pb-1 pt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-500">
           {t('chatTextSize.title', 'Text size')}
         </DropdownMenuLabel>
-        {sizes.map((o) => (
-          <DropdownMenuItem key={o.value} className={cn(ROW, 'justify-between')} onSelect={(e) => { e.preventDefault(); setChatTextSize(o.value); }}
-            role="menuitemradio" aria-checked={o.value === size}>
-            <span style={{ fontSize: `calc(0.875rem * ${CHAT_TEXT_SCALE[o.value]})` }}>{o.label}</span>
-            {o.value === size && <Check className="!text-white" />}
-          </DropdownMenuItem>
-        ))}
+        <ChatTextSizeSlider />
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -474,10 +474,9 @@ export function MobileBottomNav() {
         }}
       >
         <nav
-          className={cn("relative bg-zinc-900/10 backdrop-blur-2xl border border-white/10 rounded-2xl mx-auto max-w-[72%] md:max-w-md shadow-xl", hasStageChip && "flex items-center",
+          className={cn("relative bg-zinc-900/10 backdrop-blur-2xl border border-white/10 rounded-2xl mx-auto max-w-[72%] md:max-w-md shadow-xl", hasStageChip && "flex items-center max-w-[calc(72%_+_48px)] md:max-w-[calc(28rem_+_56px)]",
             foldHome && "overflow-hidden pointer-events-auto motion-safe:transition-[width] duration-300 ease-out ml-[14%] md:ml-[calc(50%_-_14rem)]",
             foldHome && (compact ? "w-[50px] md:w-[58px]" : "w-[72%] md:w-[28rem]"))}
-          style={hasStageChip ? { maxWidth: 'min(calc(72% + 44px), 492px)' } : undefined}
         >
           {/* Nav items container */}
           <div 

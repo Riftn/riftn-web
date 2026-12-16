@@ -83,6 +83,12 @@
     "backupCodes": "كودات النسخة الاحتياطية"
   },
   "chatTextSize": {
+    "preview": "مرحبًا!",
+    "largest": "الأكبر",
+    "larger": "أكبر",
+    "large": "كبير",
+    "default": "الافتراضي",
+    "small": "صغير",
     "title": "حجم النص"
   },
   "dmVideo": {

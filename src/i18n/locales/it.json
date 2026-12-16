@@ -83,6 +83,12 @@
     "backupCodes": "Codici di backup"
   },
   "chatTextSize": {
+    "preview": "Ciao!",
+    "largest": "Massimo",
+    "larger": "Più grande",
+    "large": "Grande",
+    "default": "Predefinito",
+    "small": "Piccolo",
     "title": "Dimensione del testo"
   },
   "dmVideo": {

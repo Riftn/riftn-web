@@ -78,6 +78,12 @@
     "backupCodes": "Rezerves kodi"
   },
   "chatTextSize": {
+    "preview": "Sveiki!",
+    "largest": "Vislielākais",
+    "larger": "Lielāks",
+    "large": "Liels",
+    "default": "Noklusējuma",
+    "small": "Mazs",
     "title": "Teksta lielums"
   },
   "dmVideo": {

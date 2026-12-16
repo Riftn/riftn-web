@@ -564,6 +564,12 @@
     "keyCopied": "Instelsleutel gekopieerd"
   },
   "chatTextSize": {
+    "preview": "Hallo daar!",
+    "largest": "Grootst",
+    "larger": "Groter",
+    "large": "Groot",
+    "default": "Standaard",
+    "small": "Klein",
     "title": "Tekstgrootte"
   },
   "savedFolders": {

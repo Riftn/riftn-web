@@ -83,6 +83,12 @@
     "backupCodes": "အထောက်အထားကုဒ်များ"
   },
   "chatTextSize": {
+    "preview": "မင်္ဂလာပါ!",
+    "largest": "အကြီးဆုံး",
+    "larger": "ပိုကြီးစေရန်",
+    "large": "ကြီး",
+    "default": "မူရင်း",
+    "small": "သေး",
     "title": "စာသားအရွယ်အစား"
   },
   "dmVideo": {

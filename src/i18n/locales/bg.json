@@ -83,6 +83,12 @@
     "backupCodes": "Резервни кодове"
   },
   "chatTextSize": {
+    "preview": "Здравей!",
+    "largest": "Най-голям",
+    "larger": "По - големи",
+    "large": "Голям",
+    "default": "По подразбиране",
+    "small": "Малък",
     "title": "Размер на текста"
   },
   "dmVideo": {

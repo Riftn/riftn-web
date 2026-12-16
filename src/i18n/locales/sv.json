@@ -83,6 +83,12 @@
     "backupCodes": "Reservkoder"
   },
   "chatTextSize": {
+    "preview": "Hej där!",
+    "largest": "Störst",
+    "larger": "Större",
+    "large": "Stor",
+    "default": "Standard",
+    "small": "Liten",
     "title": "Textstorlek"
   },
   "dmVideo": {

@@ -100,6 +100,12 @@
     "backupCodes": "Mã dự phòng"
   },
   "chatTextSize": {
+    "preview": "Xin chào!",
+    "largest": "Lớn nhất",
+    "larger": "Lớn hơn",
+    "large": "Lớn",
+    "default": "Mặc định",
+    "small": "Nhỏ",
     "title": "Cỡ chữ"
   },
   "dmVideo": {

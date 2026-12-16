@@ -83,6 +83,12 @@
     "backupCodes": "Kodet rezervë"
   },
   "chatTextSize": {
+    "preview": "Përshëndetje!",
+    "largest": "Më i madhi",
+    "larger": "Megjithmonë më i madh",
+    "large": "I madh",
+    "default": "E paracaktuar",
+    "small": "I vogël",
     "title": "Madhësia e tekstit"
   },
   "dmVideo": {

@@ -83,6 +83,12 @@
     "backupCodes": "Amakhodi okusekela"
   },
   "chatTextSize": {
+    "preview": "Sawubona!",
+    "largest": "Okukhulu kakhulu",
+    "larger": "Okukhulu",
+    "large": "Okukhulu",
+    "default": "Okuzenzakalelayo",
+    "small": "Okuncane",
     "title": "Usayizi wombhalo"
   },
   "dmVideo": {

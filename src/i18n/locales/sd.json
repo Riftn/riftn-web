@@ -83,6 +83,12 @@
     "backupCodes": "بيڪ اپ ڪوڊس"
   },
   "chatTextSize": {
+    "preview": "سلام!",
+    "largest": "سڀ کان وڏو",
+    "larger": "وڏو",
+    "large": "وڏو",
+    "default": "ڊفالٽ",
+    "small": "ننڍو",
     "title": "ٽيڪسٽ جي سائيز"
   },
   "dmVideo": {

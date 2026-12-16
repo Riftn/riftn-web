@@ -83,6 +83,12 @@
     "backupCodes": "ବ୍ୟାକଅପ୍ କୋଡ୍"
   },
   "chatTextSize": {
+    "preview": "ନମସ୍କାର!",
+    "largest": "ସବୁଠୁ ବଡ଼",
+    "larger": "ବୃହତ୍ତର",
+    "large": "ବଡ଼",
+    "default": "ପୂର୍ବନିର୍ଦ୍ଧାରିତ",
+    "small": "ଛୋଟ",
     "title": "ପାଠ୍ୟ ଆକାର"
   },
   "dmVideo": {

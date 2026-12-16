@@ -83,6 +83,12 @@
     "backupCodes": "Backup‑Codes"
   },
   "chatTextSize": {
+    "preview": "Hallo!",
+    "largest": "Am größten",
+    "larger": "Größer",
+    "large": "Groß",
+    "default": "Standard",
+    "small": "Klein",
     "title": "Textgröße"
   },
   "dmVideo": {

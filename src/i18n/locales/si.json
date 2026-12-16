@@ -83,6 +83,12 @@
     "backupCodes": "උපස්ථ කේත"
   },
   "chatTextSize": {
+    "preview": "ආයුබෝවන්!",
+    "largest": "විශාලතම",
+    "larger": "විශාල",
+    "large": "විශාල",
+    "default": "පෙරනිමි",
+    "small": "කුඩා",
     "title": "පෙළ ප්‍රමාණය"
   },
   "dmVideo": {

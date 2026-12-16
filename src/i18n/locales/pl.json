@@ -83,6 +83,12 @@
     "backupCodes": "Kody zapasowe"
   },
   "chatTextSize": {
+    "preview": "Cześć!",
+    "largest": "Największy",
+    "larger": "Większy",
+    "large": "Duży",
+    "default": "Domyślny",
+    "small": "Mały",
     "title": "Rozmiar tekstu"
   },
   "dmVideo": {

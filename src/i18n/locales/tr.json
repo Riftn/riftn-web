@@ -564,6 +564,7 @@
     "keyCopied": "Kurulum anahtarı kopyalandı"
   },
   "chatTextSize": {
+    "preview": "Merhaba!",
     "title": "Metin boyutu",
     "small": "Küçük",
     "default": "Varsayılan",

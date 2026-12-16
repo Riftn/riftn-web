@@ -83,6 +83,12 @@
     "backupCodes": "బ్యాకప్ కోడ్లు"
   },
   "chatTextSize": {
+    "preview": "నమస్కారం!",
+    "largest": "అతి పెద్దది",
+    "larger": "పెద్దది",
+    "large": "పెద్దది",
+    "default": "డిఫాల్ట్",
+    "small": "చిన్నది",
     "title": "వచన పరిమాణం"
   },
   "dmVideo": {

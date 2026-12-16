@@ -83,6 +83,12 @@
     "backupCodes": "बैकअप सङ्केताः"
   },
   "chatTextSize": {
+    "preview": "नमस्ते!",
+    "largest": "बृहत्तमम्",
+    "larger": "बृहत्तरम्",
+    "large": "बृहत्",
+    "default": "पूर्वनिर्धारितम्",
+    "small": "लघु",
     "title": "पाठ का आकार"
   },
   "dmVideo": {

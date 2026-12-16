@@ -83,6 +83,12 @@
     "backupCodes": "Záložné kódy"
   },
   "chatTextSize": {
+    "preview": "Ahoj!",
+    "largest": "Najväčšie",
+    "larger": "Väčšie",
+    "large": "Veľké",
+    "default": "Predvolené",
+    "small": "Malé",
     "title": "Veľkosť textu"
   },
   "dmVideo": {

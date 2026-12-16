@@ -12,7 +12,7 @@ export function StageNavChip() {
       type="button"
       onClick={() => openModal('live')}
       aria-label={t("copy.b1d159c83f4d", { defaultValue: "Expand stage: {{value1}}", value1: currentSpace.title })}
-      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-r-2xl border-l border-current/10 text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="flex h-12 w-12 md:h-14 md:w-14 shrink-0 items-center justify-center self-stretch rounded-r-2xl border-l border-current/10 text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
       data-stage-nav-chip
     >
       <Headphones aria-hidden="true" className="h-5 w-5 motion-safe:animate-pulse" />

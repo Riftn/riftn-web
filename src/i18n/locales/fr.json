@@ -564,6 +564,12 @@
     "keyCopied": "Clé de configuration copiée"
   },
   "chatTextSize": {
+    "preview": "Salut !",
+    "largest": "Très grand",
+    "larger": "Plus grand",
+    "large": "Grand",
+    "default": "Par défaut",
+    "small": "Petit",
     "title": "Taille du texte"
   },
   "savedFolders": {

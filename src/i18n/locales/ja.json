@@ -83,6 +83,12 @@
     "backupCodes": "バックアップコード"
   },
   "chatTextSize": {
+    "preview": "こんにちは！",
+    "largest": "最大",
+    "larger": "特大",
+    "large": "大",
+    "default": "標準",
+    "small": "小",
     "title": "文字サイズ"
   },
   "dmVideo": {

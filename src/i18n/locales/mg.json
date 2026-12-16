@@ -83,6 +83,12 @@
     "backupCodes": "Kaody backup"
   },
   "chatTextSize": {
+    "preview": "Manao ahoana!",
+    "largest": "Lehibe indrindra",
+    "larger": "Lehibe kokoa",
+    "large": "Lehibe",
+    "default": "Ny tso_tra ampiasaina",
+    "small": "Kely",
     "title": "Haben'ny Tab"
   },
   "dmVideo": {

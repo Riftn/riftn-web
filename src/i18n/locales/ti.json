@@ -83,6 +83,12 @@
     "backupCodes": "ናይ ምድጋፍ (backup) ኮዳት"
   },
   "chatTextSize": {
+    "preview": "ሰላም!",
+    "largest": "ዝዓበየ",
+    "larger": "ዝዓበየ",
+    "large": "ዓቢ",
+    "default": "ነቐፌታ",
+    "small": "ንእሽቶ",
     "title": "ዓቐን ጽሑፍ"
   },
   "dmVideo": {

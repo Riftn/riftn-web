@@ -83,6 +83,12 @@
     "backupCodes": "Qhipa yupaykuna (backup codes)"
   },
   "chatTextSize": {
+    "preview": "Allillanchu!",
+    "largest": "Aswan hatun",
+    "larger": "Aswan hatun",
+    "large": "Hatun",
+    "default": "Ñawpaqchasqa",
+    "small": "Huch'uy",
     "title": "Qillqap hatun kaynin"
   },
   "dmVideo": {

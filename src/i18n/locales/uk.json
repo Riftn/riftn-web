@@ -83,6 +83,12 @@
     "backupCodes": "Резервні коди"
   },
   "chatTextSize": {
+    "preview": "Привіт!",
+    "largest": "Найбільший",
+    "larger": "Більший",
+    "large": "Великий",
+    "default": "За замовчуванням",
+    "small": "Малий",
     "title": "Розмір шрифту"
   },
   "dmVideo": {

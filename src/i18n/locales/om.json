@@ -80,6 +80,12 @@
     "newCodesTitle": "Koodii eeggannoo haaraa argadhu"
   },
   "chatTextSize": {
+    "preview": "Akkam!",
+    "largest": "Baay'ee guddaa",
+    "larger": "Guddaa",
+    "large": "Guddaa",
+    "default": "Durtii",
+    "small": "Xiqqaa",
     "title": "Guddina barruu"
   },
   "dmVideo": {

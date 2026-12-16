@@ -70,6 +70,12 @@
     "newCodesTitle": "Collect new backup codes"
   },
   "chatTextSize": {
+    "preview": "How far!",
+    "largest": "Biggest",
+    "larger": "Bigger",
+    "large": "Big",
+    "default": "Normal",
+    "small": "Small",
     "title": "Size for text"
   },
   "dmVideo": {

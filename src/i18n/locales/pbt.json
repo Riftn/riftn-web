@@ -83,6 +83,12 @@
     "backupCodes": "د بیک اپ کوډونه"
   },
   "chatTextSize": {
+    "preview": "سلام!",
+    "largest": "تر ټولو لوی",
+    "larger": "لویې لویې",
+    "large": "لوی",
+    "default": "په ډیفالټ ډول",
+    "small": "کوچنی",
     "title": "د متن اندازه"
   },
   "dmVideo": {

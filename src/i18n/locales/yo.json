@@ -83,6 +83,12 @@
     "backupCodes": "Àwọn koodu àfẹ́yìn"
   },
   "chatTextSize": {
+    "preview": "Ẹ n lẹ!",
+    "largest": "Tó tóbi jùlọ",
+    "larger": "Tóbi jù",
+    "large": "Ńlá",
+    "default": "Àṣìṣe",
+    "small": "Kékeré",
     "title": "Ìtóbi ọ̀rọ̀"
   },
   "dmVideo": {

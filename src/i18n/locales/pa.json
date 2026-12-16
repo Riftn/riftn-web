@@ -83,6 +83,12 @@
     "backupCodes": "ਬੈਕਅੱਪ ਕੋਡਸ"
   },
   "chatTextSize": {
+    "preview": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ!",
+    "largest": "ਸਭ ਤੋਂ ਵੱਡਾ",
+    "larger": "ਵੱਡਾ",
+    "large": "ਵੱਡਾ",
+    "default": "ਡਿਫਾਲਟ",
+    "small": "ਛੋਟਾ",
     "title": "ਟੈਕਸਟ ਸਾਈਜ਼"
   },
   "dmVideo": {

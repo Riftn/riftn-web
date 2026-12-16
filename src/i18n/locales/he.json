@@ -83,6 +83,12 @@
     "backupCodes": "קודי גיבוי"
   },
   "chatTextSize": {
+    "preview": "שלום!",
+    "largest": "הגדול ביותר",
+    "larger": "גדול יותר",
+    "large": "גדול",
+    "default": "ברירת מחדל",
+    "small": "קטן",
     "title": "גודל טקסט"
   },
   "dmVideo": {

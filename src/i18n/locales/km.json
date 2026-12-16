@@ -83,6 +83,12 @@
     "backupCodes": "កូដបម្រុង"
   },
   "chatTextSize": {
+    "preview": "សួស្តី!",
+    "largest": "ធំបំផុត",
+    "larger": "ធំជាង",
+    "large": "ធំ",
+    "default": "លំនាំដើម",
+    "small": "តូច",
     "title": "ទំហំអត្ថបទ"
   },
   "dmVideo": {

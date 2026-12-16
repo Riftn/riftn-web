@@ -78,6 +78,12 @@
     "backupCodes": "Atsarginių kodų kopijos"
   },
   "chatTextSize": {
+    "preview": "Labas!",
+    "largest": "Didžiausias",
+    "larger": "Didesnis",
+    "large": "Didelis",
+    "default": "Numatytasis",
+    "small": "Mažas",
     "title": "Teksto dydis"
   },
   "dmVideo": {
