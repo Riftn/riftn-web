@@ -9,7 +9,8 @@
  */
 
 import { cn } from '@/lib/utils';
-import { FeedCardSkeleton } from '@/components/app/cards/FeedCardSkeleton';
+import { FeedCardSkeleton, ImmersiveGridSkeleton } from '@/components/app/cards/FeedCardSkeleton';
+import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
 
 // ============================================================================
@@ -126,6 +127,7 @@ export function ImageCollageSkeleton({ cols = 3 }: { cols?: number }) {
  */
 export function VideosFeedSkeleton() {
   const { isCollapsed } = useSidebarCollapse();
+  if (useImmersiveDesktop()?.mode === 'list') return <ImmersiveGridSkeleton />;
 
   return (
     <div className="space-y-3">

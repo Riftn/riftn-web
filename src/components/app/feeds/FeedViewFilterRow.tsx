@@ -15,6 +15,7 @@ import {
   FEED_VIEW_PREF_KEY,
   feedViewModesFor,
   useFeedViewMode,
+  useImmersiveDesktop,
   writeFeedViewModes,
   type FeedViewMode,
 } from '@/lib/feed-view-mode';
@@ -24,13 +25,15 @@ export function FeedViewFilterRow({ tab }: { tab: string }) {
   const { t } = useTranslation();
   const mode = useFeedViewMode();
   const prefs = useUserPreferences();
+  const immersive = useImmersiveDesktop();
 
   const select = useCallback((next: string) => {
     if (next !== 'posts' && next !== 'list' && next !== 'grid') return;
+    if (immersive) return immersive.select(next);
     const modes = feedViewModesFor(next as FeedViewMode);
     writeFeedViewModes(modes);
     prefs?.setPref(FEED_VIEW_PREF_KEY, modes);
-  }, [prefs]);
+  }, [prefs, immersive]);
 
   const icon = 'h-3.5 w-3.5 flex-shrink-0';
   const items = [

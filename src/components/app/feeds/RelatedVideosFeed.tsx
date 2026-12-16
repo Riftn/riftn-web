@@ -15,6 +15,8 @@ import { searchNFTs, getNFTInfo, getMediaUrl } from '@/lib/api/dehub';
 import { buildAvatarUrl, buildHlsUrl, extractAvatarPath } from '@/lib/media-url';
 import { mapNFTToVideoItem } from '@/hooks/use-dehub-feed';
 import { VideoCard } from '@/components/app/cards/VideoCard';
+import { FeedListCard } from './FeedListCard';
+import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import { SponsoredAdCard } from '@/components/app/cards/SponsoredAdCard';
 import { useServedAds } from '@/hooks/use-ad-serving';
 import { ProfileFormatFeed } from './ProfileFormatFeed';
@@ -79,6 +81,7 @@ export function RelatedVideosFeed(props: RelatedVideosFeedProps) {
 }
 
 function LatestVideosFeed({ currentVideoId, scrollContainerRef }: RelatedVideosFeedProps) {
+  const compact = useImmersiveDesktop()?.post;
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const isFetchingRef = useRef(false);
 
@@ -204,7 +207,9 @@ function LatestVideosFeed({ currentVideoId, scrollContainerRef }: RelatedVideosF
       ) : null}
 
       {/* Latest Videos */}
-      {videos.map((video) => (
+      {videos.map((video) => compact ? (
+        <FeedListCard key={video.id} entry={{ type: 'video', data: video }} />
+      ) : (
         <div key={video.id} data-feed-item className="rounded-xl bg-white/[0.03] p-3">
           <VideoCard video={video} disableAutoplay />
         </div>

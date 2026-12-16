@@ -134,6 +134,7 @@ import { useFollowGroupList } from '@/lib/follow-groups';
 import { AD_INTERVALS, useAdLoad } from '@/lib/ad-load';
 import { useOptimisticPosts } from '@/hooks/use-optimistic-posts';
 import { SwipeableCarousel } from '@/components/app/SwipeableCarousel';
+import { ImmersiveTopics } from '@/components/app/navigation/ImmersiveTopics';
 import { HomeShortcuts } from '../navigation/HomeShortcuts';
 import { StoryShelf } from '@/components/app/stories/StoryShelf';
 import { PromptFlowModalLazy as PromptFlowModal } from '@/components/app/feeds/PromptFlowModalLazy';
@@ -222,6 +223,8 @@ interface HomeFeedProps {
   pinnedPostId?: string;
   /** DOM node or ref to render the filter panel into; when omitted, the panel renders in-flow */
   filtersPortalRef?: React.RefObject<HTMLElement | null> | HTMLElement | null;
+  /** The desktop topic strip shares the same category selection as the drawer. */
+  topicsHost?: HTMLElement | null;
   /**
    * Where the active-filter chips go. Separate from `filtersPortalRef` because
    * the two want different places: the filter panel drops out of the bottom of
@@ -696,7 +699,7 @@ export function HomeFeed(props: HomeFeedProps) {
   return <Suspense fallback={null}><ScrollerFeed showFilters={props.showFilters} /></Suspense>;
 }
 
-function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters = false, pinnedPostId, filtersPortalRef, chipsPortalRef }: HomeFeedProps) {
+function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters = false, pinnedPostId, filtersPortalRef, chipsPortalRef, topicsHost }: HomeFeedProps) {
   // Posts, List or Grid (lib/feed-view-mode), picked in the View row.
   const viewMode = useFeedViewMode();
   const listCols = useListColumns();
@@ -2230,7 +2233,9 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
       return (
         // List view: one flowing grid, one video a row on phones and up to
         // four on desktop, like a video site (feed-view.css).
-        <div data-feed-view-list-grid={viewMode === 'list' ? '' : undefined} className={viewMode === 'list' ? 'mb-3' : 'mb-3 space-y-3'}>
+        <div data-feed-view-list-grid={viewMode === 'list' ? '' : undefined}
+          style={viewMode === 'list' ? { gridTemplateColumns: `repeat(${listCols}, minmax(0, 1fr))` } : undefined}
+          className={viewMode === 'list' ? 'mb-3' : 'mb-3 space-y-3'}>
           {pinnedInList && renderFeedItem(pinnedItem!, 0, 'pinned')}
           {segments.flatMap((segment, index) => [
             ...segment.items.map((item, offset) => renderFeedItem(item, segment.start + offset, 'feed',
@@ -2419,8 +2424,23 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
       })()}
 
 
+      {topicsHost && !isKidsMode && categories.length > 0 && createPortal(
+        <ImmersiveTopics>
+          {categories.filter(cat => String(cat.id).toLowerCase() !== 'all').map(cat => {
+            const selected = optimisticCategories.includes(cat.id);
+            return (
+              <button key={cat.id} type="button" aria-pressed={selected} onClick={() => {
+                setSelectedCategories(selected ? [] : [cat.id]);
+                scrollDocumentTo(0);
+              }}>
+                {topicLabel(cat.name, t)}
+              </button>
+            );
+          })}
+        </ImmersiveTopics>, topicsHost,
+      )}
       <HomeShortcuts />
-      {!showFilterLoader && <StoryShelf showCreateAboveActivity={theme === 'immersive'} />}
+      {!showFilterLoader && <StoryShelf showCreateAboveActivity={theme === 'immersive' && !desktopFeed} />}
       {deferredPostType === MODERATE_FEED ? (
         <Suspense fallback={<FeedCardSkeletonList count={3} columns={colCount} />}>
           <div className="px-1 pb-28" data-home-moderate>

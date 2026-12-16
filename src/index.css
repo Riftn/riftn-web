@@ -1666,8 +1666,10 @@ html[data-theme="winter"] :is(body, #root, #app-root, [data-main-panel], [data-g
 }
 html[data-theme="winter"] {
   background-color: #071423 !important;
-  --nav-glass-base: rgb(7 20 35 / .72);
-  --nav-glass: rgb(155 211 251 / .14);
+  --nav-glass-base: rgb(7 20 35 / .57);
+  --nav-glass: rgb(155 211 251 / .09);
+  --tint-glass-blur: blur(5px) saturate(120%);
+  --glass-blur: blur(5px);
   --tint-card: .54;
   --tint-bento: .62;
   --tint-bento-raised: .74;
@@ -1678,7 +1680,13 @@ html[data-theme="winter"] {
   inset: 0;
   z-index: -2;
   pointer-events: none;
-  background: #071423 center / 100% 100% no-repeat;
+  background: #071423 center / cover no-repeat;
+}
+[data-winter-sky]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(3 12 25 / .33), rgb(3 12 25 / .09) 32%, rgb(3 12 25 / .12) 72%, rgb(3 12 25 / .36));
 }
 [data-winter-snow] { z-index: -1; }
 [data-winter-snow][data-playing] { z-index: 9998; }
