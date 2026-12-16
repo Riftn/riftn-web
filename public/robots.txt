@@ -51,7 +51,7 @@ Allow: /connect/
 Disallow: /
 
 User-agent: *
-Content-Signal: search=yes, ai-input=yes, ai-train=yes
+# Public pages send their content preferences in the HTTP response.
 Allow: /
 Disallow: /_api/
 Disallow: /_sb/
