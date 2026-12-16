@@ -162,7 +162,7 @@ const GOOGLE_SITE_VERIFICATION = 'fCbsM2lCr6JdQuMh1uHAHwzbLC1OoXzvK-VKFnkbZnQ';
 
 // The Riftn TV app's APK (GitHub release asset, newest build) and the short
 // addresses people type on a TV remote to get it. Matches src/lib/tv-app.ts.
-const TV_APK_URL = 'https://git.riftn.com/RiftnApps/tv/releases/download/v0.4.6-test.66/riftn-tv.apk';
+const TV_APK_URL = 'https://git.riftn.com/RiftnApps/tv/releases/download/v0.4.8-test.69/riftn-tv.apk';
 const TV_APK_SHORT_LINKS = new Set(['/tvapk', '/tv-apk', '/tv/apk']);
 
 // Per-route share cards, rendered from the banner kit into public/og/ and
@@ -352,7 +352,7 @@ const HOME_INTRO_LINKS = [
 // always mounted in the SPA (stacked and cross-faded, never conditionally
 // rendered), so all three belong here too.
 const HOME_INTRO_SLIDES = [
-  ['Censorship resistant media for the next generation', 'Instantly monetize, never get deplatformed, keep up to 99% of revenue and create free from censorship or platform manipulation.'],
+  ['Censorship resistant media for the next generation', 'Start free without a wallet. Host a show and keep 90% of tips at the standard tier or 99% at Megalodon, before other costs.'],
   ['No bias or centralized authority', 'No algorithms that favor one side of the argument. Everyone is amplified equally and fairly with open source code.'],
   ['You will own everything and be happy', 'The ownership economy means your data, assets and audience are yours forever. Even the Riftn network is owned by its users, you.'],
 ];
@@ -7608,6 +7608,11 @@ async function handleRequest(request, env, ctx) {
     if (resp.status === 200 && !NOINDEX_META.test(html) && !resp.headers.get('X-Robots-Tag')?.includes('noindex')) {
       const language = html.match(/<html[^>]* lang="([^"]+)"/i)?.[1] || 'en';
       html = searchDocument(html, route, language, searchPost, searchHandle, stream, catalogPage);
+    }
+    // The translated TV pages also carry the original download in their
+    // saved HTML. Resolve both the page link and structured data here.
+    if (route === '/tv-app') {
+      html = html.replaceAll(MARKETING_PAGES['tv-app'].jsonLdExtra.significantLink, TV_APK_URL);
     }
     if (route === '/compare' && !requestedLocale(url)) {
       html = html.replace('</main>', comparisonHighlights() + '</main>');
