@@ -23,6 +23,7 @@ const NOT_IN_SITEMAP: Record<string, string> = {};
 
 type Page = { noindex?: boolean; path?: string };
 const routes = [
+  '/feedback',
   ...Object.entries(MARKETING_PAGES as Record<string, Page>)
     .filter(([, m]) => !m.noindex)
     .map(([key, m]) => m.path || `/${key}`),
