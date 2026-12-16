@@ -1061,6 +1061,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   const [showPageComments, setShowPageComments] = useState(() => !desktopView() || !!focusCommentId || askedForComments.current);
   const [playback, setPlayback] = useState<PostPlayback | null>(null);
   const [watchClosed, setWatchClosed] = useState(false);
+  const watchBodyRef = useRef<HTMLDivElement>(null);
   const [postOptions, setPostOptions] = useState<(() => void) | null>(null);
   const registerPostOptions = useCallback((open: (() => void) | null) => setPostOptions(() => open), []);
   const [pageCommentsInitialTab, setPageCommentsInitialTab] = useState<'replies' | 'quotes' | 'reposts' | 'search' | undefined>();
@@ -1529,6 +1530,13 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
   const splitComments = splitPhone && contentType !== 'live';
   const openPageComments = useCallback((tab?: 'replies' | 'quotes' | 'reposts' | 'search') => {
     if (watchPost) {
+      // With the discussion closed the larger player can push Comment below
+      // the fold. Bring both columns back without moving the feed underneath.
+      const body = watchBodyRef.current;
+      if ((watchClosed || tab) && body && body.getBoundingClientRect().top < 56) {
+        if (inOverlay) body.closest('[data-post-overlay]')?.scrollTo({ top: 0 });
+        else scrollDocumentTo(0);
+      }
       setPageCommentsInitialTab(tab);
       setWatchClosed(closed => tab ? false : !closed);
       return;
@@ -1540,7 +1548,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
     setPageCommentsInitialTab(tab ?? 'replies');
     setShowPageComments(true);
     setCommentsSplit(true);
-  }, [watchPost, splitComments, handleOpenPageComments]);
+  }, [watchPost, watchClosed, inOverlay, splitComments, handleOpenPageComments]);
 
   const renderContent = () => {
     // Only show loading if we have no data at all (not even cached)
@@ -1861,7 +1869,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
                   />
                   {/* Keep the same player mounted when the discussion closes or the
                       actual clip dimensions arrive after a custom cover. */}
-                  <div data-watch-body data-discussion-open={(watchPost && !watchClosed) || undefined}>
+                  <div ref={watchBodyRef} data-watch-body data-discussion-open={(watchPost && !watchClosed) || undefined}>
                     <div className="min-w-0">
                       {renderContent()}
                       {watchPost && postPlayback?.player && (

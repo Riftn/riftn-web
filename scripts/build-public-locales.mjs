@@ -8,7 +8,6 @@ import { pruneLocaleVersions } from './locale-retention.mjs';
 import { garbled } from './i18n-guards.mjs';
 import * as streamerPage from '../src/lib/streamer-page.js';
 import * as dehubAppPage from '../src/lib/dehub-app-page.js';
-import { feedbackPage } from '../server/feedback-page.js';
 
 export const PRIORITY_LOCALES = ['ar', 'es', 'fr', 'nl', 'tr'];
 // The crawler accepts ISO 639-1 codes. Publish a locale only after a route
@@ -122,7 +121,7 @@ export function collectPublicSources(root) {
         meta = { ...meta, heading: meta.title.replace(/ (?:—|\|) Riftn( Docs)?$/, '') };
       }
     } else {
-      meta = route === '/feedback' ? feedbackPage : marketing[route.slice(1)] || sections[route.slice(1)];
+      meta = marketing[route.slice(1)] || sections[route.slice(1)];
       if (meta) body = meta.bodyHtml || '';
     }
     if (meta) out[route] = { title: meta.title, description: meta.description, h1: meta.heading || meta.title, body, ...(md ? { md } : {}), ...(meta.intro ? { lede: meta.intro } : {}) };

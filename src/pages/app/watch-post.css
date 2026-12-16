@@ -33,8 +33,11 @@
   [data-watch-discussion] {
     position: sticky;
     top: 4rem;
-    min-height: min(26rem, calc(100dvh - 5rem));
-    max-height: calc(100dvh - 5rem);
+    /* The first frame also has the creator row above the video. Leave space
+       for both that row and the navigation so the entire composer is visible. */
+    --discussion-height: max(16rem, calc(100dvh - 8.5rem));
+    min-height: min(26rem, var(--discussion-height));
+    max-height: var(--discussion-height);
     min-width: 0;
     border: 1px solid rgb(255 255 255 / 10%);
     background: rgb(255 255 255 / 4%);
