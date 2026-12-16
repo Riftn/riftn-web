@@ -1,3 +1,4 @@
+import { canQuotePost, openQuoteComposer } from '@/features/post/lib/quote-composer';
 import { FEED_ICON_CLASS } from './feed-icon-size';
 import { TranslationText } from '@/components/TranslationText';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -975,16 +976,16 @@ export function ActionBar({
     setSheetOpen(false);
   };
 
-  // The author turned quotes off for everyone but themselves.
-  const canQuote = isPublicPost && (quotePolicy !== 'nobody' || isOwnPost);
+  // Proposals supply their own link composer. Other surfaces need a real post.
+  const canQuote = tokenId == null
+    ? !!onQuote && isPublicPost && (quotePolicy !== 'nobody' || !!isOwnPost)
+    : canQuotePost(tokenId, visibility, quotePolicy, isOwnPost);
 
   const handleQuote = () => {
-    if (onQuote) {
-      onQuote();
-    } else {
-      toast.info(_copy("copy.12124ce8fbf2", { defaultValue: "Quote not available for this post" }));
-    }
+    if (!canQuote) return;
     setSheetOpen(false);
+    if (onQuote) onQuote();
+    else if (tokenId != null) openQuoteComposer(tokenId);
   };
 
   // "Send in a message" — only for real posts (numeric tokenId). Feature-request

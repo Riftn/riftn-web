@@ -574,6 +574,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   return (
     <div id="app-root" className="min-h-screen bg-black text-white overflow-x-clip" style={{ touchAction: 'manipulation', overscrollBehavior: 'none' }}>
       <div
+        data-app-columns
         className="flex w-full relative min-h-screen mx-auto"
         style={{
           // Full-bleed width only where the mosaic uses it (home feed).

@@ -3992,6 +3992,13 @@
     "pairNewCodeIn": "رمز جديد بعد {{seconds}} ث"
   },
   "peerBuy": {
+    "crypto": "عملات رقمية",
+    "euro": "يورو",
+    "all": "كل الطرق",
+    "back": "رجوع",
+    "funding": "يرسل Peer عملة USDC إلى محفظتك على شبكة Base. شراء الرموز خطوة منفصلة.",
+    "available": "متاح",
+    "near": "NEAR Intents",
     "title": "Peer · USDC على شبكة Base",
     "note": "استخدم حسابًا موثقًا. تتوفر فقط عروض التحويل التلقائي دون تأمين.",
     "amount": "المبلغ بعملة {{currency}}",
