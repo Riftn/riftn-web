@@ -9223,6 +9223,9 @@
     "creatorEarnsDirect": "Les abonnés paient en jetons Riftn. Votre part atterrit dans votre portefeuille au moment où ils s'abonnent, moins les frais de plateforme pour votre niveau de badge."
   },
   "liveQuality": {
+    "auto": "Auto",
+    "source": "Qualité maximale",
+    "saver": "Économie de données",
     "lighter": "Vidéo plus légère (économise les données)"
   },
   "liveOverlay": {
