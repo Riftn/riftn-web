@@ -94,6 +94,8 @@ export interface ConversationDeletedData {
   dmId: string;
   /** A 1:1 chat the other person deleted for both of you. */
   forEveryone?: boolean;
+  /** Who deleted it, lowercased. Your own address when you did it on another device. */
+  by?: string;
 }
 
 export interface FeeConfirmedData {

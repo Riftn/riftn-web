@@ -38,7 +38,7 @@ export function getDefaultBanner(walletAddress?: string): string {
   return DEFAULT_BANNERS[hash % DEFAULT_BANNERS.length];
 }
 
-export type TabValue = 'home' | 'posts' | 'images' | 'videos' | 'subscribers' | 'songs' | 'live' | 'fractions' | 'pinned' | 'playlists' | 'likes' | 'dislikes' | 'articles' | 'collected';
+export type TabValue = 'home' | 'posts' | 'images' | 'videos' | 'subscribers' | 'songs' | 'live' | 'fractions' | 'pinned' | 'playlists' | 'likes' | 'dislikes' | 'articles' | 'collected' | 'drafts' | 'scheduled';
 
 /**
  * Canonical list of profile tabs a user can pick as the one visitors land on
@@ -65,8 +65,10 @@ export const PROFILE_TAB_OPTIONS: { value: TabValue; label: string }[] = [
  * copied playlist link still has to land on it. Likes and Dislikes are the same:
  * private unless the owner makes them public, so never a landing tab.
  * Articles, like Playlists, only shows once the profile has published one.
+ * Drafts and Scheduled only ever exist on your own profile; on anyone else's
+ * the link lands on a tab with nothing in it.
  */
-export const LINKABLE_PROFILE_TABS: TabValue[] = [...PROFILE_TAB_OPTIONS.map((o) => o.value), 'playlists', 'likes', 'dislikes', 'articles', 'collected'];
+export const LINKABLE_PROFILE_TABS: TabValue[] = [...PROFILE_TAB_OPTIONS.map((o) => o.value), 'playlists', 'likes', 'dislikes', 'articles', 'collected', 'drafts', 'scheduled'];
 
 export function isProfileTabValue(raw: unknown): raw is TabValue {
   return LINKABLE_PROFILE_TABS.includes(raw as TabValue);

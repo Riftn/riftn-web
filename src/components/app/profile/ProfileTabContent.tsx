@@ -51,6 +51,7 @@ import type { DeHubNFT } from '@/lib/api/dehub';
 import { useUserPins } from '@/hooks/use-pins';
 import { useProfileDislikes } from '@/hooks/use-profile-dislikes';
 import { useProfileLikes } from '@/hooks/use-profile-likes';
+import { DraftsTabPanel, ScheduledTabPanel } from '@/components/app/profile/OwnerQueueTabs';
 import { mapNFTToFeedItem } from '@/lib/nft-to-feed-item';
 import { PlaylistPlayButtons } from '@/components/app/bookmarks/PlaylistPlayButtons';
 import { loadAllPublicPlaylistItems } from '@/lib/playlist-play';
@@ -489,6 +490,14 @@ export function ProfileTabContent({
       {/* DISLIKES TAB — private unless the owner made it public */}
       <TabPanel activeTab={activeTab} visitedTabs={visitedTabs.current} tab="dislikes">
         <DislikesTabPanel profileAddress={profileAddress} isOwnProfile={!!isViewingOwnProfile} />
+      </TabPanel>
+
+      {/* DRAFTS + SCHEDULED: your own profile only */}
+      <TabPanel activeTab={activeTab} visitedTabs={visitedTabs.current} tab="drafts">
+        <DraftsTabPanel profileAddress={profileAddress} isOwnProfile={!!isViewingOwnProfile} />
+      </TabPanel>
+      <TabPanel activeTab={activeTab} visitedTabs={visitedTabs.current} tab="scheduled">
+        <ScheduledTabPanel profileAddress={profileAddress} isOwnProfile={!!isViewingOwnProfile} />
       </TabPanel>
 
       {/* On-scroll loading for content-backed tabs */}

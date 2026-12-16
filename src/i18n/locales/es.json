@@ -2407,7 +2407,7 @@
     "deleteAccountData": "Eliminar cuenta o datos",
     "deleteAccountDataDesc": "Solicitar la eliminación de tu cuenta o tus datos",
     "doNotDisturb": "No molestar",
-    "doNotDisturbDesc": "Silenciar todas las notificaciones de mensajes",
+    "doNotDisturbDesc": "Silenciar las alertas de mensajes mientras la aplicación esté abierta",
     "comingSoon": "Muy pronto",
     "tipsOffNote": "Las propinas y envíos hacia ti están desactivados mientras esto esté activado. Desactívalo para volver a recibir propinas.",
     "walletUnlockInterval": "Solicitud de desbloqueo de la billetera",
@@ -3783,6 +3783,14 @@
     "returnHome": "Volver al inicio"
   },
   "profile": {
+    "ownerQueue": {
+      "scheduledEmpty": "Programa una publicación al crearla y esperará aquí hasta que se publique. Solo tú puedes verla.",
+      "scheduledEmptyTitle": "Nada programado",
+      "keepEditing": "Seguir editando",
+      "savedAt": "Guardado {{when}}",
+      "draftsEmpty": "Las publicaciones que guardas para después esperan aquí. Solo tú puedes verlas.",
+      "onlyYou": "Solo tú puedes ver esto"
+    },
     "videoOptions": "Opciones del video",
     "localTime": "Hora local {{time}}",
     "lastSeen": "Últ. vez {{when}}",
@@ -3870,6 +3878,8 @@
       "commentUnavailable": "Este comentario ya no está disponible"
     },
     "tabs": {
+      "scheduled": "Programados",
+      "drafts": "Borradores",
       "playlists": "Listas de reproducción",
       "dislikes": "No me gusta",
       "likes": "Me gusta",
@@ -15180,6 +15190,8 @@
     "skippedOtherToast": "Omitió {{platforms}}: no pudo aceptar esta publicación."
   },
   "dm": {
+    "trayAsk": "Preguntar a @assistant",
+    "attachFileOrAudio": "Archivo o audio",
     "videoNotePlay": "Reproducir videonota",
     "videoNotePause": "Pausar videonota",
     "videoNoteFailed": "Esta videonota no se puede reproducir",
@@ -22816,6 +22828,7 @@
   },
   "liveAudience": {
     "whosHere": "Quién está aquí",
+    "viewers": "Espectadores",
     "watchingCount": "{{formatted}} viendo",
     "hereCount": "{{formatted}} aquí",
     "startedAgo": "Comenzó {{time}}",
@@ -24821,6 +24834,10 @@
     "neverLink": "El equipo de Riftn nunca te enviará un DM con un enlace para arreglar tu perfil o billetera. No abras enlaces, no conectes tu billetera ni firmes nada. Bloquea y reporta esta cuenta."
   },
   "post": {
+    "takePhotoOrVideo": "Hacer una foto o grabar un vídeo",
+    "insertEmoji": "Insertar emoji",
+    "enhanceText": "Mejorar el texto",
+    "edited": "Editada",
     "studio": {
       "music": "Música",
       "musicOn": "Video musical",

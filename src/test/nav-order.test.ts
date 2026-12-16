@@ -35,3 +35,17 @@ describe('nav order', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 });
+
+it('keeps the first Market pin across both spellings and preserves hidden neighbours', () => {
+  const old = ['nav.market', 'hidden', 'nav.home', 'fractions.title'];
+  expect(sanitiseNavOrder(old)).toEqual(['fractions.title', 'hidden', 'nav.home']);
+  expect(applyNavOrder(['nav.home', 'nav.market'], ['fractions.title', 'nav.home'], x => x))
+    .toEqual(['nav.market', 'nav.home']);
+  expect(mergeNavOrder(old, ['nav.home', 'nav.market'])).toEqual(['nav.home', 'fractions.title', 'hidden']);
+});
+
+it('moves Activity pins to Market without hiding Market for a retired Activity preference', () => {
+  expect(sanitiseNavOrder(['nav.activity', 'nav.market'], true)).toEqual(['fractions.title']);
+  expect(sanitiseNavOrder(['nav.activity'], false)).toEqual(['nav.activity']);
+  expect(sanitiseNavOrder(['nav.market'], false)).toEqual(['fractions.title']);
+});
