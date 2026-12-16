@@ -1601,6 +1601,7 @@ export default function MessagesPage({ fullscreen = false }: { fullscreen?: bool
       onRefresh={() => refetch()}
       refreshing={isRefetching}
       picking={picking}
+      onOpenSettings={guest ? undefined : () => navigate('/app/settings?highlight=allow-dms')}
       onTogglePicking={guest ? undefined : togglePicking}
       onNewTab={guest ? undefined : () => setTabEditor({})}
       onEditTabs={guest ? undefined : () => setTabManager(true)}

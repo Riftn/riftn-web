@@ -1396,8 +1396,8 @@ function BuildBoard() {
             onClick={handleSubmitClick}
             aria-label={t('features.promptNew', 'New prompt')}
             variant="glass"
-            className="h-9 w-9 shrink-0 rounded-xl"
-            size="icon"
+            className="shrink-0"
+            size="iconCompact"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
           </Button>
@@ -1492,6 +1492,13 @@ function BuildBoard() {
             category each keep their own glass indicator in the shared layer,
             so both selections stay visible and independent. */}
         <div className="flex items-center gap-2">
+            {!showNotFeasible && (
+              <BuildPersonPicker
+                person={person}
+                onPick={(next) => { setPerson(next); if (next) setMineOnly(false); }}
+                rows={[...(shippedFeatures ?? []), ...(inProgressFeatures ?? []), ...allFeatures]}
+              />
+            )}
             <div className="relative min-w-0 flex-1">
               <div ref={setFilterLayerRef} className="relative" style={{ overflowX: 'clip', overflowClipMargin: '8px' }}>
                 {!showNotFeasible && <GlassIndicator rect={featuresSortRect} borderRadius="0.5rem" />}
@@ -1517,11 +1524,6 @@ function BuildBoard() {
                         <span className="relative z-10">{t(s.labelKey)}</span>
                       </button>
                     ))}
-                    <BuildPersonPicker
-                      person={person}
-                      onPick={(next) => { setPerson(next); if (next) setMineOnly(false); }}
-                      rows={[...(shippedFeatures ?? []), ...(inProgressFeatures ?? []), ...allFeatures]}
-                    />
                     <span aria-hidden="true" className="shrink-0 self-stretch w-px my-1.5 bg-white/10" />
                   </>}
                   {CATEGORIES.map((cat) => (
@@ -1563,8 +1565,8 @@ function BuildBoard() {
               </div>
             </div>
             <button type="button" onClick={() => navigate('/build?tab=git')}
-              className="inline-flex shrink-0 items-center gap-1.5 px-2 py-2 text-sm text-zinc-300 hover:text-white">
-              <Code2 className="h-4 w-4" aria-hidden="true" /> Riftn Git
+              className="inline-flex h-9 min-w-9 shrink-0 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-sm text-zinc-300 hover:bg-white/10 hover:text-white">
+              <Code2 className="h-4 w-4" aria-hidden="true" /><span className="sr-only sm:not-sr-only">Riftn Git</span>
             </button>
         </div>
         </div>

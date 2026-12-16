@@ -112,3 +112,14 @@ describe('searchSettings', () => {
     expect(top('report a bug')?.tab).toBe('support');
   });
 });
+
+it('finds the controls by familiar terms on both phones', () => {
+  for (const [query, anchor] of [
+    ['camera button', 'bottom-bar-middle'],
+    ['gold bar', 'bottom-bar-colour'],
+    ['font size', 'chat-text-size'],
+    ['muted accounts', 'muted-notification-accounts'],
+  ]) {
+    expect(searchSettings(query, t).map(hit => hit.anchor)).toContain(anchor);
+  }
+});

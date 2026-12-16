@@ -724,6 +724,13 @@
       html:is([data-boot-chat],[data-boot-docs]) .bskel { display: none; }
       html[data-boot-chat] .bskel-chat { display: flex; }
       .bskel-docs { display: none; }
+      /* Keep the navigation and creator row while the post shape is unknown. */
+      html[data-boot-post]:has(#root > .bskel) { scrollbar-width: none; }
+      html[data-boot-post]:has(#root > .bskel)::-webkit-scrollbar { display: none; }
+      .bskel-post-loader { display: none; }
+      html[data-boot-post] .bskel-main > :not(.bskel-island, .bskel-tabs, .bskel-post-loader) { display: none; }
+      html[data-boot-post] .bskel-post-loader { display: flex; align-items: center; gap: 12px; padding: 12px 24px; }
+      .bskel-post-loader > :last-child { width: 112px; height: 12px; }
       @media (max-width: 1023px) { html[data-boot-page] .bskel-main > * { display: none; } }
       /* riftn.com/<name> on a phone or tablet waits in the profile's own shape:
          the sizes of ProfileSkeleton (src/components/app/PageSkeletons.tsx),
@@ -953,11 +960,11 @@
         if (/^\/(?:docs|guides)(?:\/|$)/.test(bootPath)) {
           document.documentElement.setAttribute('data-boot-docs', /^\/(?:guides|docs\/blog)\/[^/]+$/.test(bootPath) ? 'article' : 'page');
         }
-        // The placeholder below is the Home feed's shape. Only the feed and a
-        // single post open into that shape; on a phone every other page waits
-        // on a clear screen for its own placeholder instead of showing feed
-        // cards that then swap for a different layout.
-        else if (bootPath !== '/chat' && !/^(?:|\/app|\/videos|\/images|\/shorts|\/(?:app\/)?(?:post|video|posts)\/\d+(?:\/.*)?)$/.test(bootPath)) {
+        // Match isPostPagePath before the first paint, including readable links.
+        else if (/^\/(?:(?:app\/)?(?:post|video|newpost)\/[^/]+|posts\/[^/]+(?:\/b(?:\/[^/]+)?)?)$/i.test(bootPath)) {
+          document.documentElement.setAttribute('data-boot-post', '');
+        }
+        else if (bootPath !== '/chat' && !/^(?:|\/app|\/videos|\/images|\/shorts)$/.test(bootPath)) {
           document.documentElement.setAttribute('data-boot-page', '');
           // riftn.com/<name> is a profile when <name> is not one of the app's
           // own pages. The build fills the list in (vite.config.ts
@@ -997,6 +1004,7 @@
         <div class="bskel-tabs" data-feed-nav>
           <div><span class="bskel-wash"></span></div><div><span class="bskel-wash"></span></div><div class="bskel-shorts"><span class="bskel-wash"></span></div><div><span class="bskel-wash"></span></div><div><span class="bskel-wash"></span></div><div><span class="bskel-wash"></span></div><div><span class="bskel-wash"></span></div>
         </div>
+        <div class="bskel-post-loader"><div class="bskel-wash bskel-avatar"></div><div class="bskel-wash"></div></div>
         <div class="bskel-card" data-home-intro-slot></div>
         <div class="bskel-feed">
           <div class="bskel-shelf" aria-hidden="true"><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div></div>

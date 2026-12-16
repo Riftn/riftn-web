@@ -47,10 +47,10 @@ export function BuildPersonPicker({ person, onPick, rows }: {
         data-chip="by-person"
         onClick={() => onPick(null)}
         aria-label={t('features.clearPerson', 'Show everyone')}
-        className="relative z-40 flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-accent-foreground"
+        className="relative z-40 flex min-h-[34px] max-w-[36vw] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-accent-foreground"
       >
-        {label(person)}
-        <X className="size-3.5" aria-hidden="true" />
+        <span className="truncate">{label(person)}</span>
+        <X className="size-3.5 shrink-0" aria-hidden="true" />
       </button>
     );
   }
@@ -61,10 +61,10 @@ export function BuildPersonPicker({ person, onPick, rows }: {
         <button
           type="button"
           data-chip="by-person"
-          className="relative z-40 flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium text-foreground transition-colors duration-200 hover:bg-accent hover:text-accent-foreground"
+          className="relative z-40 flex min-h-[34px] max-w-[36vw] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium text-foreground transition-colors duration-200 hover:bg-accent hover:text-accent-foreground"
         >
           <Profile className="size-3.5" aria-hidden="true" />
-          {t('features.byPerson', 'By person')}
+          <span className="truncate">{t('features.byPerson', 'By person')}</span>
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[min(300px,calc(100vw-32px))] bg-popover p-2 text-popover-foreground">
