@@ -1,3 +1,7 @@
+import { useQuery } from '@tanstack/react-query';
+import { getStationsByUuid } from '@/lib/api/radio-browser';
+import { RadioStage } from '@/components/app/music/RadioStage';
+import { MusicFeedSkeleton } from '@/components/app/feeds/FeedSkeletons';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Music Page
@@ -22,6 +26,25 @@ export default function MusicPage() {
   const onThisPage = location.pathname === '/music' || location.pathname === '/app/music';
   const tab = onThisPage ? searchParams.get('tab') : null;
 
+  const stationId = onThisPage ? searchParams.get('station')?.toLowerCase() || '' : '';
+  const validStation = /^[a-f0-9-]{36}$/.test(stationId);
+  const station = useQuery({
+    queryKey: ['shared-radio-station', stationId],
+    enabled: validStation,
+    queryFn: async () => (await getStationsByUuid([stationId])).find(row => row.stationuuid === stationId) ?? null,
+    staleTime: 300_000,
+    retry: false,
+  });
+  if (validStation && station.isLoading) return <MusicFeedSkeleton />;
+  if (validStation && station.data) {
+    return (
+      <div className="min-h-screen">
+        <SEOHead title={`${station.data.name} | Riftn Radio`} description={station.data.name}
+          url={`https://riftn.com/app/music?station=${stationId}`} noindex />
+        <RadioStage key={stationId} station={station.data} />
+      </div>
+    );
+  }
   return (
     <div className="min-h-screen">
       <SEOHead title={_copy("copy.19760ad09dcb", { defaultValue: "Music: Listen & Discover on Riftn" })} description={_copy("copy.26458fb449be", { defaultValue: "Stream music, discover new artists, listen to live radio and watch music videos on Riftn, the decentralized open source media platform." })} url="https://riftn.com/music" jsonLd={{ '@context': 'https://schema.org', '@type': 'MusicPlaylist', name: 'Riftn Music', url: 'https://riftn.com/music', description: _copy("copy.ad1dab0c852d", { defaultValue: "Stream music, discover artists and listen to radio on Riftn." }) }} />
