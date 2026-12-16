@@ -101,7 +101,7 @@
           var homeCode = "__HOME_CODE__", noHome = "__NO_HOME_ROUTES__";
           var withHome = Array.isArray(homeCode) && !(noHome.charAt(0) === '^' && new RegExp(noHome).test(location.pathname));
           // This full-screen player imports its own route and no feed shell.
-          if (/^\/arcade\/gods-eye\/?$/i.test(location.pathname)) return;
+          if (!own.length && /^\/arcade\/gods-eye\/?$/i.test(location.pathname)) return;
           if (own.length) {
             window.__preloadRouteCode = function () { want(own); };
           } else if (Array.isArray(appLayoutCode) && !(conn && conn.saveData) && !/^\/(?:docs|guides)(?:\/|$)/.test(location.pathname)) {
@@ -585,7 +585,10 @@
                 var l = document.createElement("link");
                 l.rel = "preload";
                 l.as = "image";
-                l.href = "https://origin.dehub.io/cdn-cgi/image/format=auto,quality=80,width=" + w + "/" + src;
+                // Match cdnImage's ready-made copies, including the original above 800px.
+                src = src.replace(/\.w\d+\.webp(?=[?#]|$)/i, "");
+                var copy = w <= 160 ? 160 : w <= 400 ? 400 : w <= 800 ? 800 : 0;
+                l.href = copy ? src.replace(/\.(jpe?g|png|webp)(?=[?#]|$)/i, "$&.w" + copy + ".webp") : src;
                 l.setAttribute("fetchpriority", "high");
                 l.setAttribute("data-feed-poster", "");
                 document.head.appendChild(l);
