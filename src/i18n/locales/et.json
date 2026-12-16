@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Eemalda {{name}} oma rahakotist",
+    "oldestFirst": "Vanemad eespool",
+    "newestFirst": "Uuemad eespool"
+  },
   "ownKeys": {
     "working": "Töötab",
     "invalid": "Tagasi lükatud, asenda see",
@@ -2693,6 +2698,7 @@
     "searchResultCountPlural": "{{count}} tulemust otsingule „{{query}}“"
   },
   "tv": {
+    "filterCountry": "Riik",
     "seoTitle": "Live TV: tasuta kanalid kogu maailmast",
     "seoDescription": "Vaata tasuta otseülekandeid kanaleid kogu maailmast Riftnis. Uudised, sport, meelelahutus ja palju muud, striimitud brauseris, tellimust pole vaja.",
     "srHeading": "Riftn Live TV — detsentraliseeritud sotsiaalmeedia, tsensuurikindel ja sõnavabadus",
@@ -5071,6 +5077,9 @@
     "shopAllowanceUsed": "Kasutatud {{allowance}} {{allowance}}-st. Panustage rohkem Riftn märke, et saada kõrgem märk ja veel üks koht."
   },
   "stages": {
+    "lowerHand": "Langeta käsi",
+    "raiseHand": "Tõsta käsi",
+    "show": "Näita",
     "allStages": "Kõik helitoad",
     "title": "Helitoad",
     "tabLive": "Otse",

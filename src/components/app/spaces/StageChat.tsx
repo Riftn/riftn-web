@@ -82,6 +82,7 @@ export function StageChat({
       // the stage and nobody else can clean them up.
       canModerate={isHost}
       draftKey={`stage:${space.id}`}
+      showEmojiPicker
       icon={MessageSquare}
       title={ended ? t('stages.chatComments') : t('stages.chatLive')}
       emptyHint={

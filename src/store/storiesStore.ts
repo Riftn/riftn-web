@@ -20,14 +20,26 @@ export interface StoryRemixSource {
   name: string;
 }
 
+export interface ParkedViewer {
+  /** The history entry the post was opened from: Back to it shows the viewer again. */
+  origin: string;
+  /** The post page open over the viewer. */
+  path: string;
+  wallet: string | null;
+  /** Set once the post page is up, so the origin entry reads as a return. */
+  away?: boolean;
+}
+
 interface StoriesState {
-  postReturn: { origin: string; path: string | null; wallet: string | null; entries: ShelfEntry[]; author: number; item: number } | null;
+  /** The viewer is open but hidden under a post opened from it (see StoriesHost). */
+  parked: ParkedViewer | null;
   mounted: boolean;
   viewer: { entries: ShelfEntry[]; author: number; item: number; openComments: boolean; from?: DOMRect | null } | null;
   creator: { remixSource?: StoryRemixSource; postTokenId?: number } | null;
   pending: PendingMoment | null;
   openViewer: (entries: ShelfEntry[], author: number, opts?: { item?: number; openComments?: boolean; from?: DOMRect | null }) => void;
   closeViewer: () => void;
+  parkViewer: (parked: ParkedViewer) => void;
   openCreator: (remixSource?: StoryRemixSource) => void;
   /** "Share to Moment": the creator opens on one of your own posts. */
   openPostMoment: (postTokenId: number) => void;
@@ -37,15 +49,17 @@ interface StoriesState {
 
 export const useStoriesStore = create<StoriesState>((set) => ({
   mounted: false,
-  postReturn: null,
+  parked: null,
   viewer: null,
   creator: null,
   pending: null,
   openViewer: (entries, author, opts = {}) =>
-    set({ mounted: true, postReturn: null, viewer: { entries, author, item: opts.item ?? -1, openComments: opts.openComments ?? false, from: opts.from ?? null } }),
-  closeViewer: () => set({ viewer: null }),
-  openCreator: (remixSource) => set({ mounted: true, postReturn: null, creator: { remixSource } }),
-  openPostMoment: (postTokenId) => set({ mounted: true, postReturn: null, viewer: null, creator: { postTokenId } }),
+    set({ mounted: true, parked: null, viewer: { entries, author, item: opts.item ?? -1, openComments: opts.openComments ?? false, from: opts.from ?? null } }),
+  closeViewer: () => set({ viewer: null, parked: null }),
+  parkViewer: (parked) => set((s) => (s.viewer ? { parked } : {})),
+  // From the post page over a hidden viewer: that viewer is done with.
+  openCreator: (remixSource) => set((s) => ({ mounted: true, parked: null, creator: { remixSource }, ...(s.parked ? { viewer: null } : {}) })),
+  openPostMoment: (postTokenId) => set({ mounted: true, parked: null, viewer: null, creator: { postTokenId } }),
   closeCreator: () => set({ creator: null }),
   setPending: (pending) => set((s) => ({ pending: typeof pending === 'function' ? pending(s.pending) : pending })),
 }));

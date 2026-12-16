@@ -5,8 +5,8 @@
  */
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from 'lucide-react';
-import { PageEmpty, KitButton } from '@/components/app/page-kit/PageKit';
+import { Loader2, X } from 'lucide-react';
+import { PageEmpty, KitButton, PageTabs } from '@/components/app/page-kit/PageKit';
 import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { NftCard } from '@/components/app/nft-market/NftCard';
 import type { NftSheetTarget } from '@/components/app/nft-market/NftSheet';
@@ -14,7 +14,8 @@ import { Switch } from '@/components/ui/switch';
 import { useCollectedNfts } from '@/hooks/use-collected-nfts';
 import { usePrivacySettings } from '@/hooks/use-privacy-settings';
 import { useSyncedPreference } from '@/contexts/UserPreferencesContext';
-import { COLLECTED_CHAINS, COLLECTED_CHAIN_NAME, newestMintedFirst, outsideNftUrl, type CollectedNft } from '@/lib/market/collected';
+import { useMediaQuery } from '@/hooks/use-media-query';
+import { COLLECTED_CHAINS, COLLECTED_CHAIN_NAME, newestMintedFirst, oldestMintedFirst, outsideNftUrl, type CollectedNft, type CollectedSort } from '@/lib/market/collected';
 
 const NftSheet = lazy(() => import('@/components/app/nft-market/NftSheet').then((m) => ({ default: m.NftSheet })));
 
@@ -90,6 +91,34 @@ function HiddenNftsSync({ address, hidden, onRemote, pushRef }: {
   return null;
 }
 
+/** Wallet grid order the owner picked, synced with the app (same key). */
+const NFT_SORT_PREF = 'walletNftSort';
+
+function NftSortSync({ sort, onRemote }: { sort: CollectedSort; onRemote: (sort: CollectedSort) => void }) {
+  const { push } = useSyncedPreference<CollectedSort>(
+    NFT_SORT_PREF,
+    sort,
+    (value) => onRemote(value === 'oldest' ? 'oldest' : 'newest'),
+    'newest',
+  );
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    push(sort);
+  }, [sort, push]);
+  return null;
+}
+
+/** Columns of the NFT grid below; must match its grid-cols classes. */
+function useGridColumns(): number {
+  const sm = useMediaQuery('(min-width: 640px)');
+  const xl = useMediaQuery('(min-width: 1280px)');
+  return xl ? 4 : sm ? 3 : 2;
+}
+
+/** Full rows shown before "Show more". */
+const PREVIEW_ROWS = 3;
+
 export default function CollectedNfts({ address, own, showSwitch }: {
   address: string;
   /** The signed-in person is looking at their own wallet. */
@@ -143,9 +172,32 @@ export default function CollectedNfts({ address, own, showSwitch }: {
     setVisibility({ key: storageKey, hidden: ids });
     try { localStorage.setItem(storageKey, JSON.stringify(ids)); } catch { /* Session only */ }
   };
-  const sorted = useMemo(() => newestMintedFirst(q.items), [q.items]);
+  const [sort, setSort] = useState<CollectedSort>('newest');
+  const sortPicked = useRef(false);
+  const pickSort = (next: CollectedSort) => { sortPicked.current = true; setSort(next); };
+  const receiveSort = (next: CollectedSort) => { if (!sortPicked.current) setSort(next); };
+  const order = canEdit ? sort : 'newest';
+  const sorted = useMemo(() => (order === 'oldest' ? oldestMintedFirst : newestMintedFirst)(q.items), [q.items, order]);
   const selected = chain === 'all' ? sorted : sorted.filter((n) => n.chainId === chain);
   const shown = editing || !canEdit ? selected : selected.filter(n => !hidden.has(assetId(n)));
+
+  // Preview is always whole rows: columns x PREVIEW_ROWS, then a row block per "Show more".
+  const columns = useGridColumns();
+  const [blocks, setBlocks] = useState(1);
+  useEffect(() => { setBlocks(1); }, [chain, address]);
+  const limit = columns * PREVIEW_ROWS * blocks;
+  const visible = editing ? shown : shown.slice(0, limit);
+  const moreLeft = !editing && shown.length > limit;
+  const { hasNextPage, isFetchingNextPage, isFetchNextPageError, isLoading: firstLoad, fetchNextPage } = q;
+  // Pages from the API can be short (or mostly hidden picks): keep reading until the preview is full.
+  // The editor and oldest-first need every page to put them in order.
+  useEffect(() => {
+    if (firstLoad || !hasNextPage || isFetchingNextPage || isFetchNextPageError) return;
+    if (editing || order === 'oldest' || shown.length < limit) void fetchNextPage();
+  }, [firstLoad, hasNextPage, isFetchingNextPage, isFetchNextPageError, editing, order, shown.length, limit, fetchNextPage]);
+  const showMore = () => {
+    if (moreLeft || hasNextPage) setBlocks((b) => b + 1);
+  };
 
 
   const open = (n: CollectedNft) => {
@@ -182,6 +234,7 @@ export default function CollectedNfts({ address, own, showSwitch }: {
     <div data-collected-nfts className="space-y-2.5">
       {switchRow}
       {canEdit ? <HiddenNftsSync address={address} hidden={visibility.hidden} onRemote={receiveHidden} pushRef={pushHidden} /> : null}
+      {canEdit ? <NftSortSync sort={sort} onRemote={receiveSort} /> : null}
       {canEdit && q.items.length > 0 ? (
         <div className="flex items-center justify-between gap-2 px-1 text-sm">
           <span>{t("wallet.title")}</span>
@@ -199,11 +252,22 @@ export default function CollectedNfts({ address, own, showSwitch }: {
           ]}
         />
       ) : null}
+      {editing && canEdit && q.items.length > 1 ? (
+        <PageTabs<CollectedSort>
+          size="sm"
+          value={sort}
+          onChange={pickSort}
+          tabs={[
+            { id: 'newest', label: t('collected.newestFirst') },
+            { id: 'oldest', label: t('collected.oldestFirst') },
+          ]}
+        />
+      ) : null}
 
       {q.isLoading ? (
         // Same seats as the real tiles so nothing jumps when they land.
         <div aria-busy="true" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
-          {Array.from({ length: 4 }, (_, i) => (
+          {Array.from({ length: columns * PREVIEW_ROWS }, (_, i) => (
             <div key={i} data-page-bento className="aspect-[3/4] animate-pulse rounded-xl bg-white/[0.04]" />
           ))}
         </div>
@@ -223,25 +287,47 @@ export default function CollectedNfts({ address, own, showSwitch }: {
         />
       ) : (
         <div data-nft-grid className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
-          {shown.map((n, i) => (
-            <div className="min-w-0" key={assetId(n)}>
+          {visible.map((n, i) => {
+            const id = assetId(n);
+            const editable = editing && canEdit;
+            const off = editable && hidden.has(id);
+            const label = n.name || `#${n.tokenId}`;
+            return (
+            <div className="relative min-w-0" key={id}>
             <NftCard
               index={i}
-              name={n.name || `#${n.tokenId}`}
+              name={label}
               collection={n.collectionName ?? COLLECTED_CHAIN_NAME[n.chainId]}
               image={n.image}
               postTokenId={n.riftnPost ? n.tokenId : undefined}
               chainId={n.chainId}
-              badge={n.standard === 'erc1155' && n.balance !== '1' ? `×${n.balance}` : null}
-              onClick={() => editing && canEdit ? toggle(assetId(n)) : open(n)}
+              badge={!editable && n.standard === 'erc1155' && n.balance !== '1' ? `×${n.balance}` : null}
+              dimmed={off}
+              onClick={() => editable ? toggle(id) : open(n)}
             />
-            {editing && canEdit ? (
+            {editable && !off ? (
+              // Sits on the art, so its colours are pinned like the card's own badges.
+              <button
+                type="button"
+                data-on-media
+                onClick={() => toggle(id)}
+                aria-label={t('collected.removeShown', { name: label })}
+                title={t('collected.removeShown', { name: label })}
+                className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center active:scale-[0.97]"
+              >
+                <span className="flex h-6 w-6 items-center justify-center rounded-full ring-1 ring-white/25" style={{ background: 'rgba(0,0,0,0.62)', color: '#fff' }}>
+                  <X className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
+                </span>
+              </button>
+            ) : null}
+            {editable ? (
               <div className="flex min-h-11 items-center justify-center">
-                <Switch checked={!hidden.has(assetId(n))} onCheckedChange={() => toggle(assetId(n))} aria-label={n.name || `#${n.tokenId}`} />
+                <Switch checked={!off} onCheckedChange={() => toggle(id)} aria-label={label} />
               </div>
             ) : null}
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -257,10 +343,10 @@ export default function CollectedNfts({ address, own, showSwitch }: {
         </div>
       ) : null}
 
-      {q.hasNextPage ? (
+      {!q.isLoading && !q.isError && (moreLeft || (!editing && hasNextPage)) ? (
         <div className="flex justify-center pt-1">
-          <KitButton variant="quiet" disabled={q.isFetchingNextPage} onClick={() => void q.fetchNextPage()}>
-            {q.isFetchingNextPage
+          <KitButton variant="quiet" disabled={!moreLeft && q.isFetchingNextPage} onClick={showMore}>
+            {!moreLeft && q.isFetchingNextPage
               ? <Loader2 className="h-4 w-4 animate-spin" />
               : t('collected.more', { defaultValue: 'Show more' })}
           </KitButton>

@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "הוצא את {{name}} מהארנק שלך",
+    "oldestFirst": "הישנים ביותר תחילה",
+    "newestFirst": "החדשים ביותר תחילה"
+  },
   "ownKeys": {
     "working": "בעבודה",
     "invalid": "נדחה, החלף אותו",
@@ -2715,6 +2720,7 @@
     "searchResultCountPlural": "{{count}} תוצאות ל\"{{query}}\""
   },
   "tv": {
+    "filterCountry": "מדינה",
     "seoTitle": "Live TV: ערוצים חינמיים מסביב לעולם",
     "seoDescription": "צפה בערוצי טלוויזיה חינמיים בשידור חי מסביב לעולם ב-Riftn. חדשות, ספורט, בידור ועוד, משודרים בדפדפן, ללא צורך במנוי.",
     "srHeading": "Riftn Live TV — מדיה חברתית מבוזרת, עמידה לצנזורה וחופש דיבור",
@@ -5097,6 +5103,9 @@
     "shopAllowanceUsed": "{{allowance}} מתוך {{allowance}} בשימוש. הפקד יותר אסימוני Riftn עבור תג גבוה יותר וחריץ נוסף."
   },
   "stages": {
+    "lowerHand": "הורד את היד",
+    "raiseHand": "הרם את היד",
+    "show": "הצג",
     "allStages": "כל חדרי האודיו",
     "title": "חדרי אודיו",
     "tabLive": "שידור חי",

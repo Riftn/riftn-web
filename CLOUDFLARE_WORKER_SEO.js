@@ -4155,7 +4155,7 @@ async function sharedItemPreview(section, url) {
       const stations = await read('https://de1.api.radio-browser.info/json/stations/byuuid?uuids=' + id,
         { 'User-Agent': 'Riftn/1.0 (https://riftn.com)' });
       const radio = stations?.find(row => row.stationuuid === id);
-      if (radio?.name) return card('/music?station=' + id, `${radio.name} | Riftn Radio`,
+      if (radio?.name) return card('/app/music?station=' + id, `${radio.name} | Riftn Radio`,
         `Listen to ${radio.name}${radio.country ? ' from ' + radio.country : ''} on Riftn.`,
         shareImage('music'), 'RadioStation');
     }
@@ -4171,7 +4171,7 @@ async function sharedItemPreview(section, url) {
       const data = await read(`${DEHUB_API}/${market}_market/listings?search=${handle}&limit=20`);
       const listing = data?.result?.listings?.find(row => row.username?.toLowerCase() === handle &&
         (!row.status || row.status === 'active'));
-      if (listing) return card(`/${section}?handle=${handle}`,
+      if (listing) return card(`/app/${section}?handle=${handle}`,
         `@${listing.username} | Riftn ${market === 'account' ? 'Account' : 'Username'} Marketplace`,
         `View the current listing for @${listing.username} on the Riftn ${market} marketplace.`, shareImage(section));
     }
@@ -8807,6 +8807,15 @@ async function handleRequest(request, env, ctx) {
       ['/app/tv', '/app/buy', '/app/stores', '/app/leaderboard', '/app/fractions', '/app/feedback'].includes(pathname)) {
     return redirect301(APP_URL + initialPath);
   }
+  // These /app twins already canonical to their bare page and the bare path
+  // serves the same page, so fold them in with one 301 instead of leaving
+  // Search Console a pile of "alternate page with proper canonical" URLs.
+  if (isCanonicalHost && !url.search && ['GET', 'HEAD'].includes(request.method) &&
+      ['/app/music', '/app/explore', '/app/top-100', '/app/stages', '/app/jobs', '/app/agents',
+        '/app/governance', '/app/glossary', '/app/bridge', '/app/stake', '/app/communities',
+        '/app/affiliate', '/app/migrate-youtube'].includes(pathname)) {
+    return redirect301(APP_URL + pathname.replace(/^\/app/, ''));
+  }
   // The feed rows a section page lists. Held at the edge, and a browser's
   // page never waits long for them: a miss costs the list, never the page.
   const heldFeedRows = async (query, limit = 12) => (await edgeHeldRead(
@@ -8824,6 +8833,17 @@ async function handleRequest(request, env, ctx) {
   // does not fail, and neither version asks to be indexed.
   const entityNotFound = () => guard(new Response(buildFallbackHtml(pathname, request.url), {
     status: 404,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'public, s-maxage=300',
+      'Vary': 'User-Agent',
+      'X-Robots-Tag': 'noindex',
+    },
+  }));
+  // A post the API confirms is gone answers 410, so search engines drop it
+  // on the first visit instead of re-checking a 404 for weeks.
+  const entityGone = () => guard(new Response(buildFallbackHtml(pathname, request.url), {
+    status: 410,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'public, s-maxage=300',
@@ -9452,7 +9472,7 @@ async function handleRequest(request, env, ctx) {
     // Lookup failed: ask crawlers to come back instead of calling it gone.
     if (tokenId === undefined) return entityUnavailable();
     // A confirmed missing slug must not fall through to a generic share card.
-    if (tokenId === null) return entityNotFound();
+    if (tokenId === null) return entityGone();
     ssrPath = `/app/post/${tokenId}`;
   } else if (newPostSlug) {
     const tokenId = await resolveNewPostTokenId(newPostSlug[1]);

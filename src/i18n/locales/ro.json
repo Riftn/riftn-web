@@ -1,4 +1,9 @@
 {
+  "collected": {
+    "removeShown": "Elimină {{name}} din portofel",
+    "oldestFirst": "Cele mai vechi primele",
+    "newestFirst": "Cele mai noi primele"
+  },
   "ownKeys": {
     "working": "În curs",
     "invalid": "Respinsă, înlocuiește-o",
@@ -2712,6 +2717,7 @@
     "searchResultCountPlural": "Rezultatele {{count}} pentru „{{query}}”"
   },
   "tv": {
+    "filterCountry": "Țară",
     "seoTitle": "TV Live: Canale Gratuite Din Întreaga Lume",
     "seoDescription": "Urmărește canale TV live gratuite din întreaga lume pe Riftn. Știri, sport, divertisment și multe altele, transmise în browser, fără nevoie de abonament.",
     "srHeading": "Riftn Live TV — Social Media Descentralizat, Rezistent la Cenzură și Libertate de Exprimare",
@@ -5079,6 +5085,9 @@
     "shopAllowanceUsed": "{{allowance}} din {{allowance}} utilizate. Mizează mai multe token-uri Riftn pentru o insignă superioară și un alt slot."
   },
   "stages": {
+    "lowerHand": "Coboară mâna",
+    "raiseHand": "Ridică mâna",
+    "show": "Arată",
     "allStages": "Toate camerele audio",
     "title": "Camere audio",
     "tabLive": "Fază",
