@@ -1,14 +1,16 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { rememberVideoAspect, streamPostAspect } from '@/hooks/use-media-aspect';
 
 interface Props {
   open: boolean;
   label: string;
+  streamKey?: string;
   children: ReactNode;
 }
 
 // Keep the room and its draft in the post. Only the space reserved for the
 // room changes when metadata arrives or the desktop columns resize.
-export function WatchDiscussion({ open, label, children }: Props) {
+export function WatchDiscussion({ open, label, streamKey, children }: Props) {
   const anchor = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -32,8 +34,9 @@ export function WatchDiscussion({ open, label, children }: Props) {
         if (rail) sizes?.observe(rail);
       }
       const video = stream ? frame?.querySelector('video') : null;
-      const ratio = video?.videoWidth && video.videoHeight
-        ? video.videoWidth / video.videoHeight : Number(frame?.dataset.watchAspect);
+      const measured = video?.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : 0;
+      if (measured && streamKey) rememberVideoAspect(streamKey, measured);
+      const ratio = measured || (streamKey ? streamPostAspect(streamKey) : Number(frame?.dataset.watchAspect));
       const portrait = ratio > 0 && ratio < 1;
       const origin = body.getBoundingClientRect();
       const pictureHeight = picture?.getBoundingClientRect().height ?? 0;
@@ -43,14 +46,17 @@ export function WatchDiscussion({ open, label, children }: Props) {
       // Preserve the middle column. If both halves fit, the usual right
       // panels stay visible. Otherwise the same card extends under search.
       const railWidth = rail?.getBoundingClientRect().width ?? 0;
-      const joined = !inline && railWidth > 0 && (split ? origin.width < 560 : open);
-      const extra = joined ? Math.max(0, railWidth - 4) : 0;
+      // Keep the player width when chat closes, but return the sidebar.
+      const extend = !inline && railWidth > 0 && (!split || origin.width < 560);
+      const joined = open && extend;
+      const extra = extend ? Math.max(0, railWidth - 4) : 0;
 
       card.toggleAttribute('data-watch-joined', joined);
       card.style.setProperty('--watch-extension', extra + 'px');
       overlay?.style.setProperty('--watch-extension', extra + 'px');
       body.toggleAttribute('data-watch-inline', inline);
       body.toggleAttribute('data-watch-split', split);
+      body.toggleAttribute('data-watch-cover', split && !measured);
       slot.toggleAttribute('data-rail-discussion', joined);
       if (split) body.style.setProperty('--watch-stream-ratio', String(ratio));
       else body.style.removeProperty('--watch-stream-ratio');
@@ -93,10 +99,11 @@ export function WatchDiscussion({ open, label, children }: Props) {
       overlay?.style.removeProperty('--watch-extension');
       body.removeAttribute('data-watch-inline');
       body.removeAttribute('data-watch-split');
+      body.removeAttribute('data-watch-cover');
       body.style.removeProperty('--watch-picture-width');
       body.style.removeProperty('--watch-stream-ratio');
     };
-  }, [open]);
+  }, [open, streamKey]);
 
   return (
     <div data-watch-anchor ref={anchor} onClick={event => event.stopPropagation()}>
