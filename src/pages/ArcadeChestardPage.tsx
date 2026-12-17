@@ -31,6 +31,7 @@ import { drawChestardSnapshot } from '@/lib/chestard-snapshot';
 import { formatCount } from '@/lib/format-count';
 import { COLS, ROWS, drop, emptyBoard, perDrop, type ChestardBoard } from '@/lib/chestard';
 import { chestardRoll, chestardStart, chestardState, type ChestardState, type GamePlayer } from '@/lib/api/dehub/games';
+import { personName, personHandle } from '@/lib/person-name';
 
 const PAGE_URL = 'https://riftn.com/arcade/chestard';
 const OG_IMAGE = 'https://riftn.com/og/arcade-chestard.jpg';
@@ -52,7 +53,7 @@ const sleep = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
 const fallMs = (rowsFallen: number) => Math.round(150 + 24 * rowsFallen);
 /** Counters read short (1.2K); under 1,000 the score keeps the arcade zeros. */
 const scoreText = (n: number) => (n < 1000 ? String(n).padStart(6, '0') : formatCount(n));
-const nameOf = (p: GamePlayer) => (p.username ? `@${p.username}` : p.displayName || `${p.address.slice(0, 6)}…`);
+const nameOf = (p: GamePlayer) => personHandle(p, personName(p));
 
 function readLocal(key: string) {
   try { return window.localStorage.getItem(key); } catch { return null; }

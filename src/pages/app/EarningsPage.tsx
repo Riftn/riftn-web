@@ -37,6 +37,7 @@ import {
 } from '@/lib/api/dehub/earnings';
 import { getMyAudience } from '@/lib/api/dehub/post-stats';
 import { AudienceWeeks } from '@/components/app/post-stats/AudienceWeeks';
+import { personName, personHandle } from '@/lib/person-name';
 
 type Preset = 'today' | 'yesterday' | '7' | '30' | '90' | 'month' | 'year' | 'all' | 'custom';
 const PRESETS: Preset[] = ['today', 'yesterday', '7', '30', '90', 'month', 'year', 'all', 'custom'];
@@ -340,7 +341,7 @@ function TxRow({ tx }: { tx: EarningsTx }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language || 'en';
   const [open, setOpen] = useState(false);
-  const who = tx.from ? (tx.from.username ? `@${tx.from.username}` : `${tx.from.address.slice(0, 6)}…`) : null;
+  const who = tx.from ? personHandle(tx.from, personName(tx.from)) : null;
   const what = [tx.post?.name || tx.note, who].filter(Boolean).join(' · ');
   let when = tx.at;
   try {

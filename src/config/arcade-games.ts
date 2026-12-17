@@ -232,7 +232,7 @@ export interface ArcadeGameBoard {
  * game can be pointed at a standalone deploy without a code change; unset, the
  * app serves its own copy and works out of the box.
  */
-const CHESS_URL = (import.meta.env.VITE_CHESS_GAME_URL as string | undefined) || '/chess-game/index.html';
+const CHESS_URL = (import.meta.env.VITE_CHESS_GAME_URL as string | undefined) || '/chess-game/crown.html';
 const WAR_URL = (import.meta.env.VITE_WAR_GAME_URL as string | undefined) || '/war-game/index.html';
 const JUNGLE_URL = (import.meta.env.VITE_JUNGLE_GAME_URL as string | undefined) || '/jungle-game/index.html';
 const SLAYER_URL =
@@ -493,39 +493,29 @@ export const ARCADE_GAMES: ArcadeGame[] = [
   },
   {
     slug: 'kings-gambit',
+    creator: 'riftn',
     slowHref: '/arcade/correspondence-chess',
-    get title() { return _translateCopy("copy.f0052e2e699b", { defaultValue: "King's Gambit" }); },
-    get tagline() { return _translateCopy("copy.2493f427a7d1", { defaultValue: "Cinematic 3D chess. Three civilisations, one board." }); },
-    get description() { return _translateCopy("copy.81631a8fce75", { defaultValue: "Chess with an army behind every piece. Three rigged civilisations march, strike and fall across a marble board in four battlegrounds, at three engine strengths." }); },
+    title: 'Crownfall',
+    tagline: 'Live 3D chess beneath an eclipse.',
+    description: 'Challenge a player online, face the computer or share the board with a friend. Command ivory and blue steel in this Riftn original.',
     get action() { return _translateCopy("copy.436e61016e26", { defaultValue: "Play" }); },
-    art: '/arcade/kings-gambit.webp',
-    get artAlt() { return _translateCopy("copy.f5b17eee7801", { defaultValue: "Two armies of sculpted 3D chess figures facing each other across a lit board in King's Gambit" }); },
+    art: '/arcade/crownfall.svg',
+    artAlt: 'Two kings beneath a golden eclipse over the spires of Crownfall',
     credit: {
       name: "King's Gambit",
       url: 'https://github.com/alexngdev99/rork-medieval-3d-chess',
       licence: 'MIT',
       licenceFile: 'LICENSE-KingsGambit',
     },
-    // The engine reads no settings from the URL: it detects a quality preset
-    // itself, steps down on sustained bad frame times, and remembers the
-    // player's override. There is nothing useful to pass in.
     buildUrl: () => CHESS_URL,
-    // The game has a real loading screen with a real count ("carving 3 of 6
-    // figures"), driven by actual download completions, and it paints within
-    // a couple of seconds. The host's modelled bar only ever landed on top of
-    // it — two progress readouts for one boot — so the host draws none here.
-    // tau kept for the field's shape; nothing reads it while the flag is set.
     bootTauMs: 6000,
     hasOwnBootScreen: true,
     exitSource: 'chess-game',
     // Pointer lock is not requested: the board is driven by clicks and an orbit
     // drag, and grabbing the cursor would only make it harder to aim at a square.
     allow: 'fullscreen; autoplay',
-    // Softer than the other two on purpose. This engine has a documented
-    // fallback the others do not: if the sculpts cannot be had it builds the
-    // figures procedurally and plays on, so a weak GPU degrades instead of
-    // failing. WebGL2 is still required — it will not start without one.
-    checkCapability: () => requireHardwareWebgl("King's Gambit", true),
+    // Crownfall also has a flat board when GPU rendering is unavailable.
+    checkCapability: requireCanvas,
     /**
      * Elo, and only from online matches — the offline game is against an
      * engine, which is practice rather than a result.

@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "למה אני רואה את זה?", "title": "למה אני רואה את זה?", "subtitle": "הסיבות העיקריות לכך שהפוסט הזה מופיע בפיד שלך.", "reasonBoosted": "הוא מקודם: מישהו שילם כדי להציג אותו ליותר אנשים.", "reasonFollowing": "עקבת אחרי {{name}}.", "reasonFollowedTag": "עקבת אחרי {{topic}}.", "reasonTopic": "הוא עוסק בנושא {{topic}}.", "reasonPopular": "הרבה אנשים עושים לו לייק ומגיבים עליו.", "reasonNewCreator": "הוא מיוצר חדש שאנחנו עוזרים לאנשים לגלות.", "reasonRecent": "הוא פורסם ביממה האחרונה.", "reasonDiscover": "הוא כאן כדי לעזור לך למצוא יוצרים מעבר לאלה שאחריהם עקבת.", "tuneTitle": "התאמת הפיד שלך", "more": "עוד כאלה", "moreTopicHint": "מעקב אחרי {{topic}} יביא את הפוסטים שלו לפיד הנעקבים שלך", "moreCreatorHint": "מעקב אחרי {{name}}", "moreDone": "הבנו. יוצגו לך יותר פוסטים על {{topic}}.", "fewer": "פחות כאלה", "fewerHint": "הסתרת הפוסט הזה והצגת פחות פוסטים דומים", "mute": "השתקת {{topic}}", "muteHint": "הסתרת פוסטים עם התגית הזו מהפידים שלך. אפשר לבטל בכל עת במילים מושתקות.", "muteDone": "{{topic}} הושתק. פוסטים איתו מוסתרים מהפידים שלך."},
-  "audienceWeeks": {"loadFailed": "לא ניתן לטעון את הקהל שלך", "empty": "עדיין אין צופים מחוברים בשבועות האלה.", "soonBody": "צופים חדשים, חוזרים וקבועים ועוקבים יוצגו כאן שבוע אחר שבוע.", "soonTitle": "קהל לפי שבוע יגיע בקרוב", "howCounted": "חדשים: רואים את הפוסטים שלך בפעם הראשונה. חוזרים: ראו אותם בעבר. קבועים: צפו ב-3 מתוך 4 השבועות האחרונים. עוקבים: צופים שעוקבים אחריך. צופים מחוברים בלבד.", "perWeek": "צופים בשבוע", "followersShare": "{{pct}}% מהצופים", "followers": "עוקבים", "regular": "קבועים", "returning": "חוזרים", "new": "חדשים", "last7": "7 הימים האחרונים", "title": "קהל לפי שבוע"},
-  "charts": {"noPrevious": "אין מספיק היסטוריה כדי להשוות את הטווח הזה", "total": "סה״כ", "previous": "התקופה הקודמת", "change": "{{abs}} ({{pct}}%) לעומת התקופה הקודמת", "compare": "השוואה לתקופה הקודמת"},
-  "buildActivity": {"loadingSource": "טוען…", "sourceError": "לא ניתן לטעון את המקור. נסה שוב", "parentFolder": "תיקיית אב", "docsOnly": "תיעוד בלבד", "people": "אנשים", "repositories": "מאגרים", "copyLink": "העתק קישור Riftn Git", "linkCopied": "הקישור הועתק", "share": "שתף", "backToBuild": "← בנה"},
-  "upload": {"editVideo": "עריכת סרטון"},
+  "chat": {
+    "invalidFile": "קובץ מצורף לא נתמך בצ'אט.",
+    "emptyFile": "הקובץ ריק.",
+    "photoUploading": "מעלה תמונה",
+    "fileTooBig": "הקובץ גדול מ-{{size}} MB. בחרו קובץ קטן יותר."
+  },
+  "freeImages": {
+    "coverNote": "תמונות חופשיות לשימוש מהרשת. כשהבעלים מבקש קרדיט, הוא מתווסף לסוף המאמר שלך.",
+    "coverCredit": "תמונת שער: {{creator}}, {{license}}, דרך {{source}}"
+  },
+  "whySeeing": {
+    "menu": "למה אני רואה את זה?",
+    "title": "למה אני רואה את זה?",
+    "subtitle": "הסיבות העיקריות לכך שהפוסט הזה מופיע בפיד שלך.",
+    "reasonBoosted": "הוא מקודם: מישהו שילם כדי להציג אותו ליותר אנשים.",
+    "reasonFollowing": "עקבת אחרי {{name}}.",
+    "reasonFollowedTag": "עקבת אחרי {{topic}}.",
+    "reasonTopic": "הוא עוסק בנושא {{topic}}.",
+    "reasonPopular": "הרבה אנשים עושים לו לייק ומגיבים עליו.",
+    "reasonNewCreator": "הוא מיוצר חדש שאנחנו עוזרים לאנשים לגלות.",
+    "reasonRecent": "הוא פורסם ביממה האחרונה.",
+    "reasonDiscover": "הוא כאן כדי לעזור לך למצוא יוצרים מעבר לאלה שאחריהם עקבת.",
+    "tuneTitle": "התאמת הפיד שלך",
+    "more": "עוד כאלה",
+    "moreTopicHint": "מעקב אחרי {{topic}} יביא את הפוסטים שלו לפיד הנעקבים שלך",
+    "moreCreatorHint": "מעקב אחרי {{name}}",
+    "moreDone": "הבנו. יוצגו לך יותר פוסטים על {{topic}}.",
+    "fewer": "פחות כאלה",
+    "fewerHint": "הסתרת הפוסט הזה והצגת פחות פוסטים דומים",
+    "mute": "השתקת {{topic}}",
+    "muteHint": "הסתרת פוסטים עם התגית הזו מהפידים שלך. אפשר לבטל בכל עת במילים מושתקות.",
+    "muteDone": "{{topic}} הושתק. פוסטים איתו מוסתרים מהפידים שלך."
+  },
+  "audienceWeeks": {
+    "loadFailed": "לא ניתן לטעון את הקהל שלך",
+    "empty": "עדיין אין צופים מחוברים בשבועות האלה.",
+    "soonBody": "צופים חדשים, חוזרים וקבועים ועוקבים יוצגו כאן שבוע אחר שבוע.",
+    "soonTitle": "קהל לפי שבוע יגיע בקרוב",
+    "howCounted": "חדשים: רואים את הפוסטים שלך בפעם הראשונה. חוזרים: ראו אותם בעבר. קבועים: צפו ב-3 מתוך 4 השבועות האחרונים. עוקבים: צופים שעוקבים אחריך. צופים מחוברים בלבד.",
+    "perWeek": "צופים בשבוע",
+    "followersShare": "{{pct}}% מהצופים",
+    "followers": "עוקבים",
+    "regular": "קבועים",
+    "returning": "חוזרים",
+    "new": "חדשים",
+    "last7": "7 הימים האחרונים",
+    "title": "קהל לפי שבוע"
+  },
+  "charts": {
+    "noPrevious": "אין מספיק היסטוריה כדי להשוות את הטווח הזה",
+    "total": "סה״כ",
+    "previous": "התקופה הקודמת",
+    "change": "{{abs}} ({{pct}}%) לעומת התקופה הקודמת",
+    "compare": "השוואה לתקופה הקודמת"
+  },
+  "buildActivity": {
+    "loadingSource": "טוען…",
+    "sourceError": "לא ניתן לטעון את המקור. נסה שוב",
+    "parentFolder": "תיקיית אב",
+    "docsOnly": "תיעוד בלבד",
+    "people": "אנשים",
+    "repositories": "מאגרים",
+    "copyLink": "העתק קישור Riftn Git",
+    "linkCopied": "הקישור הועתק",
+    "share": "שתף",
+    "backToBuild": "← בנה"
+  },
+  "upload": {
+    "editVideo": "עריכת סרטון"
+  },
   "collected": {
     "removeShown": "הוצא את {{name}} מהארנק שלך",
     "oldestFirst": "הישנים ביותר תחילה",
@@ -877,6 +942,10 @@
     "heading": "הקצרים של Riftn"
   },
   "settings": {
+    "christmasDecor": "קישוטי חג המולד",
+    "christmasDecorDesc": "אייקונים ואורות חגיגיים עד 6 בינואר",
+    "doubleTapReactionDesc": "בטלפון, הקישו פעמיים על פוסט כדי לשלוח את זה. לחצו לחיצה ארוכה כדי לבחור תגובה אחרת.",
+    "doubleTapReaction": "תגובה בהקשה כפולה",
     "notificationShowCount": "הצג את המספר על הפעמון",
     "notificationShowCountDesc": "ראה כמה התראות לא נקראו במקום רק את הזוהר",
     "messagesShowCount": "הצג את המספר על הודעות",
@@ -2395,7 +2464,34 @@
   },
   "features": {
     "videoEditFailed": "לא ניתן היה לייצא סרטון זה. בטל כדי לשמור את המקור.",
-    "topBuilders": {"showEveryone_other": "הצג את כל ה-{{count}} בונים", "showEveryone_one": "הצג בונה {{count}}", "replyBreakdown": "{{shipped}} נשלח ({{sp}}) · {{votes}} הצבעות בעד ({{vp}}) · {{comments}} תגובות + {{replies}} תשובות ({{cp}})", "infoReply": "עבור התגובה הראשונה שלך לאחר כל הודעת עוזר ב-Build שלך (עד {{n}} לכל Build)", "commentCap": "תגובות מזכות בעד {{n}} נקודות לתקופה. תשובות ל-Build נספרות בנוסף, עד {{r}} נקודות לכל Build.", "you": "אתה", "votes": "הצבעות", "viewProfile": "צפייה בפרופיל", "title": "הבונים המובילים", "showMore": "הצג עוד {{n}}", "showLess": "הצג פחות", "shipped": "נשלח", "pts": "{{n}} נק׳", "pt": "נק׳ 1", "points": "נקודות", "month": "החודש", "join": "פרסם הנחיה שמושקת כדי להצטרף לטבלה", "infoVote": "לכל הצבעה בעד על הבקשות שלך", "infoTitle": "איך הנקודות עובדות", "infoShipped": "לכל בקשה שהושקה", "infoLabel": "איך הנקודות עובדות", "infoComment": "לכל תגובה על בקשה של מישהו אחר", "gap": "{{n}} נק׳ כדי לעקוף את {{name}}", "comments": "תגובות", "allTime": "כל הזמן"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} פורסמו ({{sp}}) · {{votes}} הצבעות בעד ({{vp}}) · {{comments}} תגובות ({{cp}}) · {{replies}} תשובות ב-Build ({{rp}})",
+      "showEveryone_other": "הצג את כל ה-{{count}} בונים",
+      "showEveryone_one": "הצג בונה {{count}}",
+      "replyBreakdown": "{{shipped}} נשלח ({{sp}}) · {{votes}} הצבעות בעד ({{vp}}) · {{comments}} תגובות + {{replies}} תשובות ({{cp}})",
+      "infoReply": "עבור התגובה הראשונה שלך לאחר כל הודעת עוזר ב-Build שלך (עד {{n}} לכל Build)",
+      "commentCap": "תגובות מזכות בעד {{n}} נקודות לתקופה. תשובות ל-Build נספרות בנוסף, עד {{r}} נקודות לכל Build.",
+      "you": "אתה",
+      "votes": "הצבעות",
+      "viewProfile": "צפייה בפרופיל",
+      "title": "הבונים המובילים",
+      "showMore": "הצג עוד {{n}}",
+      "showLess": "הצג פחות",
+      "shipped": "נשלח",
+      "pts": "{{n}} נק׳",
+      "pt": "נק׳ 1",
+      "points": "נקודות",
+      "month": "החודש",
+      "join": "פרסם הנחיה שמושקת כדי להצטרף לטבלה",
+      "infoVote": "לכל הצבעה בעד על הבקשות שלך",
+      "infoTitle": "איך הנקודות עובדות",
+      "infoShipped": "לכל בקשה שהושקה",
+      "infoLabel": "איך הנקודות עובדות",
+      "infoComment": "לכל תגובה על בקשה של מישהו אחר",
+      "gap": "{{n}} נק׳ כדי לעקוף את {{name}}",
+      "comments": "תגובות",
+      "allTime": "כל הזמן"
+    },
     "prompts": "אוצרות",
     "queued": "בתור",
     "promptPageTitle": "בנה",
@@ -2737,6 +2833,16 @@
   "tv": {
     "filterCountries": "מדינות",
     "filterThemes": "נושאים",
+    "filterMovies": "סרטים",
+    "filterSports": "ספורט",
+    "themeBusiness": "עסקים",
+    "themeEntertainment": "בידור",
+    "themeEducation": "חינוך",
+    "themeKids": "ילדים",
+    "themeMusic": "מוזיקה",
+    "themeNews": "חדשות",
+    "themeReligious": "דת",
+    "themeOther": "אחר",
     "sortMostChannels": "הכי הרבה ערוצים",
     "sortAZ": "א עד ת",
     "filterCountry": "מדינה",
@@ -3466,6 +3572,7 @@
     "requestSeeIt": "ראה זאת ב‑בנה"
   },
   "comments": {
+    "attachUploadFailed": "לא ניתן היה לצרף את הקובץ. בדקו את החיבור ונסו שוב.",
     "reportComment": "דווח על תגובה",
     "reportCommentTitle": "דיווח על תגובה זו",
     "reportCommentDescription": "ספרו לנו מה לא בסדר בתגובה הזו והמנהלים שלנו יבדקו אותה.",
@@ -4599,6 +4706,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} הודיע ל-{{count}} אנשים",
+    "flareNotified_one": "{{label}} הודיע ל-{{count}} אדם",
+    "errors": {
+      "flareFailed": "לא ניתן לשלוח את ה-Signal Flare הזה",
+      "tooManyRunning": "אפשר להחזיק {{max}} בוסטים פעילים או בתור בו-זמנית",
+      "matureBlocked": "אי אפשר לעשות בוסט לפוסטים למבוגרים בפיד הציבורי",
+      "ownPostsOnly": "אפשר לעשות בוסט רק לפוסטים שלך",
+      "publicOnly": "רק פוסטים ציבוריים יכולים לקבל בוסט",
+      "postUnavailable": "הפוסט הזה לא זמין",
+      "notAvailable": "כוח העל הזה עדיין לא זמין",
+      "unlocksAt": "{{power}} נפתח ב-{{tier}}",
+      "needsBadge": "SuperPowers דורשים תג סטייקינג. עשו סטייק לטוקנים כדי לפתוח אותם.",
+      "notificationNoSchedule": "כוחות התראה נשלחים מיד ולא ניתן לתזמן אותם",
+      "boostsUsedUp": "השתמשת בכל {{total}} הבוסטים שלך במחזור הזה. עוד ב-{{date}}.",
+      "flaresUsedUp": "השתמשת בכל {{total}} ה-Signal Flares שלך במחזור הזה. עוד ב-{{date}}.",
+      "flareAlreadySent": "כבר שלחת flare לפוסט הזה",
+      "flareCooldown": "אפשר לשלוח Signal Flare אחד כל 24 שעות"
+    },
     "title": "כוחות־על",
     "intro": "תג קונה הרבה יותר מהעיטור שליד השם שלכם. כל שבועיים הוא מעניק קידומים — כל קידום מציב פוסט בחריץ שבראש פיד הבית. שלוש עשרה דרגות, שלוש עשרה כוחות־על, פתיחה אחת בכל שלב.",
     "boost": "קידום",
@@ -5122,7 +5247,13 @@
     "shopAllowanceUsed": "{{allowance}} מתוך {{allowance}} בשימוש. הפקד יותר אסימוני Riftn עבור תג גבוה יותר וחריץ נוסף."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "בוער", "buzzing": "תוסס", "warming": "מתחמם", "quiet": "שקט", "title": "אנרגיית הקהל"},
+    "crowdEnergy": {
+      "onFire": "בוער",
+      "buzzing": "תוסס",
+      "warming": "מתחמם",
+      "quiet": "שקט",
+      "title": "אנרגיית הקהל"
+    },
     "lowerHand": "הורד את היד",
     "raiseHand": "הרם את היד",
     "show": "הצג",
@@ -8349,6 +8480,9 @@
     "notEnoughTokensForBounty": "אין מספיק אסימונים. נדרשים {{need}} אסימונים אך יש {{have}}."
   },
   "events": {
+    "coverUploadFailed": "לא ניתן היה להעלות את התמונה. נסו תמונה אחרת או הסירו אותה.",
+    "removeCover": "הסרת תמונה",
+    "changeCover": "החלפת תמונה",
     "seoTitle": "אירועים: מפגשים ואירועים קהילתיים בדהאב",
     "seoDescription": "עיין בקרוב באירועי קהילה של Riftn, RSVP למפגשים והנח את האירועים שלך בפלטפורמה חברתית מבוזרת ובבעלות משתמשים.",
     "defaultSeoDescription": "אירוע קהילתי ב - Riftn.",
@@ -9351,6 +9485,8 @@
     "yourChannelHint": "הדבק את כתובת הערוץ שלך — גם הידית פועלת מעצמה."
   },
   "calls": {
+    "reconnecting": "מתחבר מחדש...",
+    "ringing": "מצלצל...",
     "voiceCall": "שיחה קולית של Riftn",
     "videoCall": "שיחת וידאו עם Riftn",
     "incoming": "שיחה נכנסת",

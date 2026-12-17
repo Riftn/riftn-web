@@ -5,6 +5,7 @@
  */
 import { supabase } from '@/integrations/supabase/client';
 import { withWalletHeader } from '@/lib/supabase-wallet-client';
+import { personName } from '@/lib/person-name';
 
 export type ChatMediaKind = 'all' | 'image' | 'gif' | 'voice';
 export const CHAT_MEDIA_KINDS: ChatMediaKind[] = ['all', 'image', 'gif', 'voice'];
@@ -47,7 +48,7 @@ export function toChatMediaItem(row: Row): ChatMediaItem | null {
     caption: kind === 'image' ? (row.content ?? '').trim() : '',
     sender: {
       address: row.wallet_address,
-      name: row.display_name || row.username || `${row.wallet_address.slice(0, 6)}…${row.wallet_address.slice(-4)}`,
+      name: personName(row),
       avatarUrl: row.avatar_url,
     },
     at: row.created_at,

@@ -62,6 +62,8 @@ import {
 } from '@/lib/reactions';
 import { ReactionEmoji } from './ReactionEmoji';
 import { ThumbIcon } from './ThumbIcon';
+import { useHeartTap } from '@/lib/post-heart';
+import { LIKED_HEART_CLASS } from '@/lib/liked-heart';
 import { ReactionPicker } from './ReactionPicker';
 import { useReactionTray } from '@/hooks/use-reaction-tray';
 import { dehubLinkFor } from '@/lib/dehub-links';
@@ -136,6 +138,7 @@ function ThreadEntry({
   /** A 👍 or 👎 stays the plain thumb icon; your own fills and nods. */
   const thumbDown = leadReaction === 'dislike';
   const thumbMine = !isOwn && (thumbDown ? heldReaction === 'dislike' : !!state.isLiked);
+  const heartTap = useHeartTap(heldReaction, !!state.isLiked, heldReaction === 'dislike');
 
   if (removed) return null;
 
@@ -198,7 +201,7 @@ function ThreadEntry({
   };
 
   /** A plain tap casts whatever the thumb is wearing — see reactionForThumbTap. */
-  const handleLike = () => handleReact(reactionForThumbTap(heldReaction, state.reactionCounts));
+  const handleLike = () => handleReact(heartTap ?? reactionForThumbTap(heldReaction, state.reactionCounts));
 
   const handleShare = () => {
     trackShare('copy_link', { kind: 'comment' });
@@ -326,16 +329,16 @@ function ThreadEntry({
               )}
               aria-label={isOwn
                 ? t('postInfo.likes')
-                : t('comments.holdToReact', { reaction: reactionName(reactionForThumbTap(heldReaction, state.reactionCounts)) })}
+                : t('comments.holdToReact', { reaction: reactionName(heartTap ?? reactionForThumbTap(heldReaction, state.reactionCounts)) })}
               aria-haspopup={isOwn ? undefined : 'menu'}
               aria-expanded={isOwn ? undefined : likeTray.open}
             >
-              {leadReaction && !thumbDown ? (
+              {leadReaction && !thumbDown && !heartTap ? (
                 <span data-engaged-glyph className="w-3.5 h-3.5 flex items-center justify-center text-[0.8rem] leading-none" aria-hidden="true">
                   <ReactionEmoji reaction={leadReaction} animate={leadReaction === heldReaction} />
                 </span>
               ) : (
-                <ThumbIcon down={thumbDown} nod={thumbMine} className={cn('w-3.5 h-3.5', thumbMine && 'fill-current')} />
+                <ThumbIcon heart={!!heartTap} down={thumbDown} nod={thumbMine} className={cn('w-3.5 h-3.5', thumbMine && 'fill-current', heartTap && thumbMine && LIKED_HEART_CLASS)} />
               )}
               {(thumbCount > 0 || isOwn) && <span className="text-xs">{formatCount(thumbCount)}</span>}
             </button>

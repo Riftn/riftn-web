@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "Maxaan tan u arkaa?", "title": "Maxaan tan u arkaa?", "subtitle": "Sababaha ugu muhiimsan ee qoraalkani quudintaada ugu jiro.", "reasonBoosted": "Waa la xoojiyay: qof ayaa lacag bixiyay si dad badan loogu tuso.", "reasonFollowing": "Waxaad raacdaa {{name}}.", "reasonFollowedTag": "Waxaad raacdaa {{topic}}.", "reasonTopic": "Waxay ku saabsan tahay {{topic}}.", "reasonPopular": "Dad badan ayaa jecel oo faallo ka bixinaya.", "reasonNewCreator": "Waxay ka timid abuure cusub oo aan dadka ka caawinayno inay helaan.", "reasonRecent": "Waxaa la dhigay maalintii la soo dhaafay.", "reasonDiscover": "Waxay halkan u joogtaa inay kaa caawiso helitaanka abuurayaal ka baxsan kuwa aad raacdo.", "tuneTitle": "Hagaaji quudintaada", "more": "Kuwo kan oo kale badan", "moreTopicHint": "Raac {{topic}} si qoraalladiisu u gaaraan quudintaada La raaco", "moreCreatorHint": "Raac {{name}}", "moreDone": "Waa la fahmay. Waxaad arki doontaa qoraallo badan oo ku saabsan {{topic}}.", "fewer": "Kuwo kan oo kale yar", "fewerHint": "Qari qoraalkan oo arag kuwo la mid ah oo yar", "mute": "Aamusii {{topic}}", "muteHint": "Ka qari quudintaada qoraallada leh calaamaddan. Dib u celi wakhti kasta gudaha Erayada la aamusiiyay.", "muteDone": "{{topic}} waa la aamusiiyay. Qoraallada leh waa laga qariyay quudintaada."},
-  "audienceWeeks": {"loadFailed": "Lama soo gelin karin daawadayaashaada", "empty": "Weli ma jiraan daawadayaal soo galay toddobaadyadan.", "soonBody": "Daawadayaasha cusub, soo noqday iyo joogtada ah iyo taageerayaasha halkan ayay ka muuqan doonaan toddobaad kasta.", "soonTitle": "Daawadayaasha toddobaadkii dhowaan ayuu imanayaa", "howCounted": "Cusub: markii ugu horreysay ay arkaan qoraalladaada. Soo noqday: hore ayay u arkeen. Joogto: daawaday 3 ka mid ah 4-tii toddobaad ee u dambeeyay. Taageerayaal: daawadayaasha ku raacda. Kaliya daawadayaasha soo galay.", "perWeek": "Daawadayaal toddobaadkiiba", "followersShare": "{{pct}}% daawadayaasha", "followers": "Taageerayaal", "regular": "Joogto", "returning": "Soo noqday", "new": "Cusub", "last7": "7-dii maalmood ee la soo dhaafay", "title": "Daawadayaasha toddobaadkii"},
-  "charts": {"noPrevious": "Taariikh ku filan ma jirto si loo isbarbardhigo muddadan", "total": "Wadarta", "previous": "Muddadii hore", "change": "{{abs}} ({{pct}}%) marka loo eego muddadii hore", "compare": "Isbarbardhig muddadii hore"},
-  "buildActivity": {"loadingSource": "Waa la soo rarayaa…", "sourceError": "Lama soo rari karo isha. Isku day mar kale", "parentFolder": "Galka waalidka", "docsOnly": "Keliya dukumentiyada", "people": "Dadka", "repositories": "Kaydadka", "copyLink": "Nuqul ka samee xiriirka Riftn Git", "linkCopied": "Xiriirka waa la nuqulay", "share": "La wadaag", "backToBuild": "← Dhisme"},
-  "upload": {"editVideo": "Wax ka beddel muuqaalka"},
+  "chat": {
+    "invalidFile": "Lifaaqa sheekadan lama taageero.",
+    "emptyFile": "Faylkani waa madhan yahay.",
+    "photoUploading": "Sawirka waa la soo gelinayaa",
+    "fileTooBig": "Faylkani wuxuu ka weyn yahay {{size}} MB. Dooro mid ka yar."
+  },
+  "freeImages": {
+    "coverNote": "Sawirro bilaash ah oo laga helay shabakadda. Marka milkiiluhu codsado in magaciisa la xuso, waxaa lagu daraa dhammaadka maqaalkaaga.",
+    "coverCredit": "Sawirka daboolka: {{creator}}, {{license}}, iyadoo loo marayo {{source}}"
+  },
+  "whySeeing": {
+    "menu": "Maxaan tan u arkaa?",
+    "title": "Maxaan tan u arkaa?",
+    "subtitle": "Sababaha ugu muhiimsan ee qoraalkani quudintaada ugu jiro.",
+    "reasonBoosted": "Waa la xoojiyay: qof ayaa lacag bixiyay si dad badan loogu tuso.",
+    "reasonFollowing": "Waxaad raacdaa {{name}}.",
+    "reasonFollowedTag": "Waxaad raacdaa {{topic}}.",
+    "reasonTopic": "Waxay ku saabsan tahay {{topic}}.",
+    "reasonPopular": "Dad badan ayaa jecel oo faallo ka bixinaya.",
+    "reasonNewCreator": "Waxay ka timid abuure cusub oo aan dadka ka caawinayno inay helaan.",
+    "reasonRecent": "Waxaa la dhigay maalintii la soo dhaafay.",
+    "reasonDiscover": "Waxay halkan u joogtaa inay kaa caawiso helitaanka abuurayaal ka baxsan kuwa aad raacdo.",
+    "tuneTitle": "Hagaaji quudintaada",
+    "more": "Kuwo kan oo kale badan",
+    "moreTopicHint": "Raac {{topic}} si qoraalladiisu u gaaraan quudintaada La raaco",
+    "moreCreatorHint": "Raac {{name}}",
+    "moreDone": "Waa la fahmay. Waxaad arki doontaa qoraallo badan oo ku saabsan {{topic}}.",
+    "fewer": "Kuwo kan oo kale yar",
+    "fewerHint": "Qari qoraalkan oo arag kuwo la mid ah oo yar",
+    "mute": "Aamusii {{topic}}",
+    "muteHint": "Ka qari quudintaada qoraallada leh calaamaddan. Dib u celi wakhti kasta gudaha Erayada la aamusiiyay.",
+    "muteDone": "{{topic}} waa la aamusiiyay. Qoraallada leh waa laga qariyay quudintaada."
+  },
+  "audienceWeeks": {
+    "loadFailed": "Lama soo gelin karin daawadayaashaada",
+    "empty": "Weli ma jiraan daawadayaal soo galay toddobaadyadan.",
+    "soonBody": "Daawadayaasha cusub, soo noqday iyo joogtada ah iyo taageerayaasha halkan ayay ka muuqan doonaan toddobaad kasta.",
+    "soonTitle": "Daawadayaasha toddobaadkii dhowaan ayuu imanayaa",
+    "howCounted": "Cusub: markii ugu horreysay ay arkaan qoraalladaada. Soo noqday: hore ayay u arkeen. Joogto: daawaday 3 ka mid ah 4-tii toddobaad ee u dambeeyay. Taageerayaal: daawadayaasha ku raacda. Kaliya daawadayaasha soo galay.",
+    "perWeek": "Daawadayaal toddobaadkiiba",
+    "followersShare": "{{pct}}% daawadayaasha",
+    "followers": "Taageerayaal",
+    "regular": "Joogto",
+    "returning": "Soo noqday",
+    "new": "Cusub",
+    "last7": "7-dii maalmood ee la soo dhaafay",
+    "title": "Daawadayaasha toddobaadkii"
+  },
+  "charts": {
+    "noPrevious": "Taariikh ku filan ma jirto si loo isbarbardhigo muddadan",
+    "total": "Wadarta",
+    "previous": "Muddadii hore",
+    "change": "{{abs}} ({{pct}}%) marka loo eego muddadii hore",
+    "compare": "Isbarbardhig muddadii hore"
+  },
+  "buildActivity": {
+    "loadingSource": "Waa la soo rarayaa…",
+    "sourceError": "Lama soo rari karo isha. Isku day mar kale",
+    "parentFolder": "Galka waalidka",
+    "docsOnly": "Keliya dukumentiyada",
+    "people": "Dadka",
+    "repositories": "Kaydadka",
+    "copyLink": "Nuqul ka samee xiriirka Riftn Git",
+    "linkCopied": "Xiriirka waa la nuqulay",
+    "share": "La wadaag",
+    "backToBuild": "← Dhisme"
+  },
+  "upload": {
+    "editVideo": "Wax ka beddel muuqaalka"
+  },
   "collected": {
     "removeShown": "{{name}} ka saar boorsadaada lacagta",
     "oldestFirst": "Kuwa ugu da’da weyn marka hore",
@@ -875,6 +940,10 @@
     "heading": "Riftn Gaagaaban"
   },
   "settings": {
+    "christmasDecor": "Qurxinta Kirismaska",
+    "christmasDecorDesc": "Astaamo iyo nalal dabaaldeg ilaa 6 Janaayo",
+    "doubleTapReactionDesc": "Taleefannada, laba jeer taabo boost si aad tan u dirto. Hay si aad u doorato falcelin kale.",
+    "doubleTapReaction": "Falcelin laba taabasho",
     "notificationShowCount": "Muuji tirada dawanka",
     "notificationShowCountDesc": "Arag inta ogeysiis ee aan la akhrin halkii iftiinka oo keliya",
     "messagesShowCount": "Muuji tirada Fariimaha",
@@ -2373,7 +2442,34 @@
   },
   "features": {
     "videoEditFailed": "Fiidyowgan lama dhoofin karin. Jooji si aad kan asalka ah u haysato.",
-    "topBuilders": {"showEveryone_other": "Tus dhammaan {{count}} dhisayaasha", "showEveryone_one": "Tus {{count}} dhise", "replyBreakdown": "{{shipped}} la diray ({{sp}}) · {{votes}} cod oo taageero ah ({{vp}}) · {{comments}} faallooyin + {{replies}} jawaabood ({{cp}})", "infoReply": "jawaabtaada ugu horreysa ka dib farriin kasta oo Assistant ah ee Dhismahaaga (ilaa {{n}} Dhisme kasta)", "commentCap": "Faallooyinku waxay kasban karaan ilaa {{n}} dhibcood muddadiiba. Jawaabaha Dhismuhu intaas ayay ku darsamaan, ilaa {{r}} dhibcood Dhisme kasta.", "you": "Adiga", "votes": "Codadka", "viewProfile": "Eeg astaanta", "title": "Dhisayaasha ugu sarreeya", "showMore": "Muuji {{n}} kale", "showLess": "Muuji wax yar", "shipped": "La Diray", "pts": "{{n}} dhibcood", "pt": "1 dhibic", "points": "Dhibcaha", "month": "Bishan", "join": "Soo dhig codsi la sii daayo si aad ugu biirto liiska", "infoVote": "cod kasta oo codsiyadaada ah", "infoTitle": "Sida dhibcuhu u shaqeeyaan", "infoShipped": "codsi kasta oo la sii daayay", "infoLabel": "Sida dhibcuhu u shaqeeyaan", "infoComment": "faallo kasta oo ku saabsan codsi qof kale", "gap": "{{n}} dhibcood si aad uga gudubto {{name}}", "comments": "Faallooyinka", "allTime": "Waqtiga oo dhan"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} la sii daayay ({{sp}}) · {{votes}} codad taageero ({{vp}}) · {{comments}} faallooyin ({{cp}}) · {{replies}} jawaabaha Build ({{rp}})",
+      "showEveryone_other": "Tus dhammaan {{count}} dhisayaasha",
+      "showEveryone_one": "Tus {{count}} dhise",
+      "replyBreakdown": "{{shipped}} la diray ({{sp}}) · {{votes}} cod oo taageero ah ({{vp}}) · {{comments}} faallooyin + {{replies}} jawaabood ({{cp}})",
+      "infoReply": "jawaabtaada ugu horreysa ka dib farriin kasta oo Assistant ah ee Dhismahaaga (ilaa {{n}} Dhisme kasta)",
+      "commentCap": "Faallooyinku waxay kasban karaan ilaa {{n}} dhibcood muddadiiba. Jawaabaha Dhismuhu intaas ayay ku darsamaan, ilaa {{r}} dhibcood Dhisme kasta.",
+      "you": "Adiga",
+      "votes": "Codadka",
+      "viewProfile": "Eeg astaanta",
+      "title": "Dhisayaasha ugu sarreeya",
+      "showMore": "Muuji {{n}} kale",
+      "showLess": "Muuji wax yar",
+      "shipped": "La Diray",
+      "pts": "{{n}} dhibcood",
+      "pt": "1 dhibic",
+      "points": "Dhibcaha",
+      "month": "Bishan",
+      "join": "Soo dhig codsi la sii daayo si aad ugu biirto liiska",
+      "infoVote": "cod kasta oo codsiyadaada ah",
+      "infoTitle": "Sida dhibcuhu u shaqeeyaan",
+      "infoShipped": "codsi kasta oo la sii daayay",
+      "infoLabel": "Sida dhibcuhu u shaqeeyaan",
+      "infoComment": "faallo kasta oo ku saabsan codsi qof kale",
+      "gap": "{{n}} dhibcood si aad uga gudubto {{name}}",
+      "comments": "Faallooyinka",
+      "allTime": "Waqtiga oo dhan"
+    },
     "prompts": "Dhiirigelin",
     "queued": "La safay",
     "promptPageTitle": "Dhiso",
@@ -2715,6 +2811,16 @@
   "tv": {
     "filterCountries": "Waddamo",
     "filterThemes": "Mawduucyo",
+    "filterMovies": "Filimo",
+    "filterSports": "Ciyaaraha",
+    "themeBusiness": "Ganacsi",
+    "themeEntertainment": "Madadaalo",
+    "themeEducation": "Waxbarasho",
+    "themeKids": "Carruur",
+    "themeMusic": "Muusig",
+    "themeNews": "Warar",
+    "themeReligious": "Diin",
+    "themeOther": "Kale",
     "sortMostChannels": "Kanaallada ugu badan",
     "sortAZ": "A ilaa Z",
     "filterCountry": "Dalka",
@@ -3440,6 +3546,7 @@
     "requestSeeIt": "Aragtaada ku saabsan Dhisidda"
   },
   "comments": {
+    "attachUploadFailed": "Faylkaas lama lifaaqi karin. Hubi xiriirkaaga oo isku day mar kale.",
     "reportComment": "Faallo ka soo sheeg",
     "reportCommentTitle": "Ka warbixi faalladan",
     "reportCommentDescription": "Noo sheeg waxa ka qaldan faalladan iyo moderators our dib u eegi doonaa.",
@@ -4563,6 +4670,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} wuxuu ogeysiiyay {{count}} qof",
+    "flareNotified_one": "{{label}} wuxuu ogeysiiyay {{count}} qof",
+    "errors": {
+      "flareFailed": "Lama diri karin Signal Flare-kaas",
+      "tooManyRunning": "Hal mar waxaad yeelan kartaa {{max}} boost oo socda ama safka ku jira",
+      "matureBlocked": "Qoraallada dadka waaweyn looma boost gareyn karo feed-ka dadweynaha",
+      "ownPostsOnly": "Waxaad boost gareyn kartaa qoraalladaada oo keliya",
+      "publicOnly": "Qoraallada dadweynaha oo keliya ayaa la boost gareyn karaa",
+      "postUnavailable": "Qoraalkaas lama heli karo",
+      "notAvailable": "Awooddaas weyn weli lama heli karo",
+      "unlocksAt": "{{power}} wuxuu ka furmaa {{tier}}",
+      "needsBadge": "SuperPowers waxay u baahan yihiin calaamad staking. Stake garee tokens si aad u furto.",
+      "notificationNoSchedule": "Awoodaha ogeysiiska isla markiiba ayaa la diraa, lamana jadwalayn karo",
+      "boostsUsedUp": "Waxaad isticmaashay dhammaan {{total}} boost-kaaga wareeggan. Kuwo kale {{date}}.",
+      "flaresUsedUp": "Waxaad isticmaashay dhammaan {{total}} Signal Flares-kaaga wareeggan. Kuwo kale {{date}}.",
+      "flareAlreadySent": "Horey ayaad flare ugu dirtay qoraalkaas",
+      "flareCooldown": "Waxaad diri kartaa hal Signal Flare 24-kii saacadoodba mar"
+    },
     "title": "SuperPowers",
     "intro": "Calaamaddu waxay ku iibisaa wax ka badan sawirka magacaaga ku xigga. Laba toddobaad kasta wuxuu siiyaa boostyo — mid kasta wuxuu boostka geliyaa booska sare ee bogga hore. Saddex iyo toban heer, saddex iyo toban awood, mid la furo heer kasta.",
     "boost": "Boost",
@@ -5086,7 +5211,13 @@
     "shopAllowanceUsed": "{{allowance}} oo ah {{allowance}} ayaa la isticmaalay. Ku kaydi Riftn tokens badan dallad sare iyo meel kale."
   },
   "stages": {
-    "crowdEnergy": {"onFire": "Dab ah", "buzzing": "Firfircoon", "warming": "Kululaanaya", "quiet": "Aamusan", "title": "Tamarta dadweynaha"},
+    "crowdEnergy": {
+      "onFire": "Dab ah",
+      "buzzing": "Firfircoon",
+      "warming": "Kululaanaya",
+      "quiet": "Aamusan",
+      "title": "Tamarta dadweynaha"
+    },
     "lowerHand": "Gacanta hoos u dhig",
     "raiseHand": "Gacanta kor u taag",
     "show": "Muuji",
@@ -8313,6 +8444,9 @@
     "notEnoughTokensForBounty": "Kama filna tokens. Waxaad u baahan tahay {{need}} tokens laakiin waxaad haysataa {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Sawirka lama soo gelin karin. Isku day mid kale ama ka saar.",
+    "removeCover": "Ka saar sawirka",
+    "changeCover": "Beddel sawirka",
     "seoTitle": "Dhacdooyinka: Kulamada & Dhacdooyinka Bulshada ee Riftn",
     "seoDescription": "Browse dhacdooyinka bulshada Riftn ee soo socda, RSVP si aad ula kulanto oo aad u martigeliso dhacdooyinkaaga madal bulsho oo ay leedahay isticmaale.",
     "defaultSeoDescription": "Munaasabadda Jaaliyadda ee Riftn.",
@@ -9315,6 +9449,8 @@
     "yourChannelHint": "Ku dheji cinwaankaaga kanaalka — qabashada shaqooyinkeeda sidoo kale."
   },
   "calls": {
+    "reconnecting": "Dib ayaa loo xidhiidhinayaa...",
+    "ringing": "Wuu dhacayaa...",
     "voiceCall": "Riftn codka wicitaanka",
     "videoCall": "Riftn wicitaanka fiidiyowga",
     "incoming": "Wicitaanka soo socda",

@@ -11,6 +11,7 @@ vi.mock('@/components/ui/button', () => ({ Button: () => null }));
 vi.mock('@/lib/assistant', () => ({ ASSISTANT_AVATAR: '' }));
 const recovery = vi.hoisted(() => ({ result: 'reloading' as 'reloading' | 'exhausted' }));
 vi.mock('@/lib/lazy-with-retry', () => ({
+  CHUNK_RECOVERY_MAX_MS: 13_500,
   isChunkLoadError: () => true,
   recoverFromChunkError: () => recovery.result,
 }));
@@ -46,8 +47,12 @@ it('shows a loading state, not the crash screen, while a stale tab reloads onto 
   );
   expect(container.querySelector('[data-chunk-recovering]')).not.toBeNull();
   expect(container.querySelector('h1')).toBeNull();
+  // Still waiting while the recovery itself may be waiting for the file.
+  act(() => { vi.advanceTimersByTime(13_500); });
+  expect(container.querySelector('[data-chunk-recovering]')).not.toBeNull();
+  expect(container.querySelector('h1')).toBeNull();
   // The reload never happened: the crash screen and its buttons take over.
-  act(() => { vi.advanceTimersByTime(10_000); });
+  act(() => { vi.advanceTimersByTime(6_000); });
   expect(container.querySelector('[data-chunk-recovering]')).toBeNull();
   expect(container.querySelector('h1')).not.toBeNull();
 });

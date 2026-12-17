@@ -39,6 +39,7 @@ import medal10 from '@/assets/medal-10.png';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { isLightChoice } from '@/lib/theme-light';
 import { cn } from '@/lib/utils';
 import { useAuthPrompt, AuthPrompt } from '@/components/app/AuthPrompt';
 import { LeaderboardUserAvatar } from '@/components/app/LeaderboardUserAvatar';
@@ -62,6 +63,7 @@ import {
 
 import { formatCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
+import { someone } from '@/lib/person-name';
 // Same project URL and fallback as src/integrations/supabase/client.ts.
 const SUPABASE_URL =
   import.meta.env.VITE_SUPABASE_URL || 'https://aigxuutjaqsywioxjefr.supabase.co';
@@ -153,7 +155,7 @@ export default function LeaderboardPage() {
   const queryClient = useQueryClient();
   const { isAuthenticated, walletAddress } = useAuth();
   const { theme, themeChoice } = useAppTheme();
-  const isLightTheme = (theme === 'light' || themeChoice === 'system-light');
+  const isLightTheme = isLightChoice(themeChoice);
   const { isOpen: isAuthOpen, requireAuth, close: closeAuth } = useAuthPrompt();
 
   // Map category to API sort mode
@@ -324,7 +326,7 @@ export default function LeaderboardPage() {
     return null;
   };
 
-  const shortAccount = (entry: LeaderboardEntry) => `${entry.account.slice(0, 6)}...${entry.account.slice(-4)}`;
+  const shortAccount = (_entry: LeaderboardEntry) => someone();
 
   const getDisplayName = (entry: LeaderboardEntry) => {
     return entry.userDisplayName || entry.username || shortAccount(entry);

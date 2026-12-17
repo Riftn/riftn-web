@@ -33,6 +33,7 @@ import type { BadgeLock } from '@/lib/staking-badges';
 import { parseBadgeLock } from '@/lib/staking-badges';
 import stagesMicIcon from '@/assets/icons/stages-mic-icon.webp';
 import type { SpaceParticipant } from '@/types/audio-spaces.types';
+import { personName, personHandle } from '@/lib/person-name';
 
 /** One Stage or stream in the row and the sheet. */
 export interface LiveNowItem {
@@ -384,7 +385,7 @@ function NameWithBadge({ item, className }: { item: LiveNowItem; className?: str
 }
 
 function handleOf(item: LiveNowItem): string {
-  return `@${item.username || item.wallet?.slice(0, 6) || '?'}`;
+  return personHandle(item, personName(item));
 }
 
 /** LIVE, then who is in it in words: "8 watching" on a stream, "5 here" on a Stage. */

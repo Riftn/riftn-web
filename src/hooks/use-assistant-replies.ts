@@ -29,6 +29,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { isAssistantAddress } from '@/lib/assistant';
 import type { SupabaseLiveChatMessage } from './use-livechat';
+import { personName } from '@/lib/person-name';
 
 export interface AssistantReply {
   id: string;
@@ -133,13 +134,12 @@ export function useAssistantReplyEngine(messages: SupabaseLiveChatMessage[]) {
     const start = Math.max(0, idx - 6);
     const history = all.slice(start, idx + 1).map((m) => ({
       role: 'user' as const,
-      content: `${m.sender_display_name || m.sender_username || m.sender_address?.slice(0, 6) || 'User'}: ${m.content}`,
+      content: `${personName({ displayName: m.sender_display_name, username: m.sender_username })}: ${m.content}`,
     }));
     const userQuestion = candidate.content.replace(/@assistant/gi, '').trim() || 'Hello';
     const replyToName =
       candidate.sender_username ||
       candidate.sender_display_name ||
-      candidate.sender_address?.slice(0, 6) ||
       'User';
 
     (async () => {

@@ -133,13 +133,16 @@ html:is([data-theme='system'], [data-theme='immersive'], [data-theme='minimal'],
   color: var(--control-ink) !important;
   backdrop-filter: blur(12px);
 }
+/* Labels inside a solid white chip that sits in a card-sized button (the
+   stage card's Join) keep the chip's own ink; painting them with the control
+   ink put white type on the white chip. */
 html:is([data-theme='system'], [data-theme='immersive'], [data-theme='minimal'], [data-theme='light'])
   :is(#app-root, [data-theme-page-surface], [role='dialog'], [role='alertdialog'], [data-vaul-drawer])
   :is(
     [data-theme-button]:is([data-button-variant='default'], [data-button-variant='glass'], [data-button-variant='secondary'], [data-button-variant='outline']),
     :is(button, a[role='button']):is([class^='bg-white'], [class*=' bg-white'], [class^='bg-black'], [class*=' bg-black'], [class^='bg-zinc-'], [class*=' bg-zinc-'], [class^='from-white/'], [class*=' from-white/'])
   ):not([data-keep-dark]):not([data-keep-white]):not([data-on-media]):not([data-video-bare]):not([data-video-topbar] *):not([data-video-inline-tools] *):not([data-audio-player] *):not([class*='aspect-']):not([role='tab']):not([data-switch-track]):not(:empty)
-  :is(.text-black, .text-white, .text-zinc-900, .text-zinc-800, .text-zinc-700, svg):not([data-audio-player] *) {
+  :is(.text-black, .text-white, .text-zinc-900, .text-zinc-800, .text-zinc-700, svg):not([data-audio-player] *):not(:is(span, div, p, i, b, strong, small).bg-white, :is(span, div, p, i, b, strong, small).bg-white *) {
   color: var(--control-ink) !important;
 }
 html:is([data-theme='system'], [data-theme='immersive'], [data-theme='minimal'], [data-system-tone="light"])
@@ -148,7 +151,7 @@ html:is([data-theme='system'], [data-theme='immersive'], [data-theme='minimal'],
     [data-theme-button]:is([data-button-variant='default'], [data-button-variant='glass'], [data-button-variant='secondary'], [data-button-variant='outline']),
     :is(button, a[role='button']):is([class^='bg-white'], [class*=' bg-white'], [class^='bg-black'], [class*=' bg-black'], [class^='bg-zinc-'], [class*=' bg-zinc-'], [class^='from-white/'], [class*=' from-white/'])
   ):not([data-keep-dark]):not([data-keep-white]):not([data-on-media]):not([data-video-bare]):not([data-video-topbar] *):not([data-video-inline-tools] *):not([data-audio-player] *):not([class*='aspect-']):not([role='tab']):not([data-switch-track]):not(:empty)
-  :is(.text-black, .text-white, .text-zinc-900, .text-zinc-800, .text-zinc-700, svg):not([data-audio-player] *) {
+  :is(.text-black, .text-white, .text-zinc-900, .text-zinc-800, .text-zinc-700, svg):not([data-audio-player] *):not(:is(span, div, p, i, b, strong, small).bg-white, :is(span, div, p, i, b, strong, small).bg-white *) {
   color: var(--control-ink) !important;
 }
 
@@ -320,7 +323,7 @@ html:is([data-theme='war'], [data-theme='osaka'], [data-theme='jungle'])
     :is(button, a[role='button']):is([class^='bg-white'], [class*=' bg-white'], [class^='bg-black'], [class*=' bg-black'], [class^='bg-zinc-'], [class*=' bg-zinc-'], [class^='from-white/'], [class*=' from-white/']),
     [data-theme-control-surface]
   ):not([data-primary-cta]):not([data-follow-btn]):not([data-filter-chip]):not([data-comment-send]):not([data-keep-white]):not([data-keep-white] *):not([data-keep-dark]):not([data-keep-dark] *):not([data-on-media]):not([data-on-media] *):not([data-video-bare]):not([data-video-topbar] *):not([data-video-inline-tools] *):not([data-audio-player] *):not([class*='aspect-']):not([role='tab']):not([data-switch-track]):not(:empty)
-  :is(span, svg):not([data-audio-player] *) {
+  :is(span, svg):not([data-audio-player] *):not(:is(span, div, p, i, b, strong, small).bg-white, :is(span, div, p, i, b, strong, small).bg-white *) {
   color: var(--theme-control-foreground) !important;
 }
 

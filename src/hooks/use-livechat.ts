@@ -25,6 +25,7 @@ import { chatRefusalText, communityMuteText, isAuthRefusal, ShownChatError, wasS
 import { ensureFreshToken, refreshTokenShared } from '@/lib/api/dehub/core';
 import { parseChatBadges, type ChatCreatorBadge } from '@/lib/live/chat-badges';
 import { parseBadgeLock, type BadgeLock } from '@/lib/staking-badges';
+import { personName } from '@/lib/person-name';
 
 /** Shape of a livechat message used internally in the UI */
 export interface SupabaseLiveChatMessage {
@@ -988,7 +989,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
           replyToData = {
             id: original.id,
             content: original.content || 'Media',
-            sender_name: original.sender_display_name || original.sender_username || original.sender_address?.slice(0, 6) || 'User',
+            sender_name: personName({ displayName: original.sender_display_name, username: original.sender_username }),
           };
         }
       }

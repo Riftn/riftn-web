@@ -13,8 +13,8 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/u
 import { useStitchCount, useStitchList, useStitchSource } from '@/hooks/use-stitches';
 import { buildImageUrl } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
+import { personHandle, someone } from '@/lib/person-name';
 
-const shortAddress = (address: string) => `${address.slice(0, 6)}…${address.slice(-4)}`;
 
 export function StitchAttribution({ tokenId, postPage = false, className, onNavigate }: {
   tokenId: string | number;
@@ -45,7 +45,7 @@ export function StitchAttribution({ tokenId, postPage = false, className, onNavi
           <Scissors className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate">{t('remixLinks.stitch.from', {
             defaultValue: 'Stitched from {{name}}',
-            name: source.sourceUsername ? `@${source.sourceUsername}` : shortAddress(source.sourceAddress),
+            name: personHandle({ username: source.sourceUsername }, someone()),
           })}</span>
         </Link>
       )}
@@ -77,7 +77,7 @@ function StitchesSheet({ tokenId, open, onOpenChange, onNavigate }: {
           {data && !data.length && <p className="py-6 text-center text-sm text-white/60">{t('remixLinks.stitch.listEmpty', 'No stitches yet.')}</p>}
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {data?.map(({ link, post }) => {
-              const name = link.remixerUsername || post.minterUsername || shortAddress(link.remixerAddress);
+              const name = link.remixerUsername || post.minterUsername || someone();
               return (
                 <li key={link.id}>
                   <Link to={`/app/post/${link.remixTokenId}`} onClick={() => { onOpenChange(false); onNavigate?.(); }}

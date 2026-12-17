@@ -252,6 +252,12 @@ const CoStreamJoinPage = React.lazy(() => import("./pages/app/CoStreamJoinPage")
 const LinkTvPage = React.lazy(() => import("./pages/app/LinkTvPage"));
 const TvAppPage = React.lazy(() => import("./pages/app/TvAppPage"));
 const PodcastersPage = React.lazy(() => import("./pages/app/PodcastersPage"));
+const MyFilesPage = React.lazy(() => import("./pages/app/MyFilesPage"));
+const BooksPage = React.lazy(() => import("./pages/app/BooksPage"));
+const BookPage = React.lazy(() => import("./pages/app/BookPage"));
+const BookReaderPage = React.lazy(() => import("./pages/app/BookReaderPage"));
+const BookPublishPage = React.lazy(() => import("./pages/app/BookPublishPage"));
+const FileSharePage = React.lazy(() => import("./pages/FileSharePage"));
 const ModerationPage = React.lazy(() => import("./pages/app/ModerationPage"));
 // Binary Metal: type text, hear it as a metal riff, download WAV or MP3 (engine in public/binary-metal).
 const BinaryMetalPage = React.lazy(() => import("./pages/app/BinaryMetalPage"));
@@ -976,6 +982,11 @@ function AppContent() {
               <Route path="tv" element={null} />
               <Route path="tv-app" element={<Suspense fallback={<PageLoader />}><TvAppPage /></Suspense>} />
               <Route path="podcasters" element={<Suspense fallback={<PageLoader />}><PodcastersPage /></Suspense>} />
+              <Route path="files" element={<Suspense fallback={<PageLoader />}><MyFilesPage /></Suspense>} />
+              <Route path="books" element={<Suspense fallback={<PageLoader />}><BooksPage /></Suspense>} />
+              <Route path="books/new" element={<Suspense fallback={<PageLoader />}><BookPublishPage /></Suspense>} />
+              <Route path="book/:slug" element={<Suspense fallback={<PageLoader />}><BookPage /></Suspense>} />
+              <Route path="book/:slug/:no" element={<Suspense fallback={<PageLoader />}><BookReaderPage /></Suspense>} />
               <Route path="moderation" element={<Suspense fallback={<PageLoader />}><ModerationPage /></Suspense>} />
               <Route path="feedback" element={null} />
               <Route path="planned" element={null} />
@@ -1084,6 +1095,10 @@ function AppContent() {
             <Route path="/stores" element={null} />
             <Route path="/stores/:storeId" element={<Suspense fallback={<PageLoader />}><StoreDetailPage /></Suspense>} />
             <Route path="/fractions" element={null} />
+            <Route path="/books" element={<Suspense fallback={<PageLoader />}><BooksPage /></Suspense>} />
+            <Route path="/books/new" element={<Suspense fallback={<PageLoader />}><BookPublishPage /></Suspense>} />
+            <Route path="/book/:slug" element={<Suspense fallback={<PageLoader />}><BookPage /></Suspense>} />
+            <Route path="/book/:slug/:no" element={<Suspense fallback={<PageLoader />}><BookReaderPage /></Suspense>} />
             <Route path="/planned" element={null} />
             <Route path="/superpowers" element={<Suspense fallback={<PageLoader />}><SuperPowersPage /></Suspense>} />
             <Route path="/ads" element={null} />
@@ -1173,6 +1188,7 @@ function AppContent() {
             <Route path="/tv-app" element={<Suspense fallback={<PageLoader />}><TvAppPage /></Suspense>} />
             {/* The podcast partner kit: what Riftn gives a show and how to start. */}
             <Route path="/podcasters" element={<Suspense fallback={<PageLoader />}><PodcastersPage /></Suspense>} />
+            <Route path="/f/:slug" element={<Suspense fallback={<PageLoader />}><FileSharePage /></Suspense>} />
             <Route path="/moderation" element={<Suspense fallback={<PageLoader />}><ModerationPage /></Suspense>} />
             <Route path="/music/binary-metal" element={<Suspense fallback={<PageLoader />}><BinaryMetalPage /></Suspense>} />
             <Route path="/bridge" element={null} />

@@ -11,6 +11,8 @@ import Search from "@/components/ui/cut-icons/search";
 import compactMark from '@/assets/dehub-mark-tight.png';
 import Menu from "@/components/ui/cut-icons/menu";
 import { NotificationBell } from './NotificationBell';
+import { useChristmasDecor } from '@/lib/christmas-decor';
+import { LazyXmasHat } from '@/components/app/christmas/xmas-decor-lazy';
 
 import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger } from '@/components/ui/drawer';
 import { useTranslation } from 'react-i18next';
@@ -21,7 +23,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useUnreadNotificationCount } from '@/hooks/use-notifications';
 import { useCustomUnreadCount } from '@/hooks/use-custom-notifications';
 import { buildAvatarUrl } from '@/lib/media-url';
-import { useCallback, useLayoutEffect, useRef, memo } from 'react';
+import { useCallback, useLayoutEffect, useRef, memo, lazy, Suspense } from 'react';
 import { useAnyOverlayOpen } from '@/lib/overlay-open';
 import { useScrollDirection } from '@/hooks/use-scroll-direction';
 import { useAppTheme } from '@/contexts/ThemeContext';
@@ -37,6 +39,9 @@ import { scrollDocumentToSmooth } from '@/lib/document-scroll';
 import { FeedIslandCapsule } from './FeedIslandCapsule';
 import { MobileAccountButton } from './MobileAccountButton';
 import { usePostFeedLook } from '@/lib/post-feed-look';
+
+// Frost-over material for the menu sheet on canvas themes; loads on first open.
+const MenuFrost = lazy(() => import('./MenuFrost'));
 
 const HeaderLogo = memo(function HeaderLogo({ onClick, onPointerDown, isAuthenticated }: {
   onClick: (e: React.MouseEvent) => void;
@@ -180,7 +185,9 @@ export function MobileHeader({ isOpen, onOpenChange, children }: MobileHeaderPro
     ? buildAvatarUrl(user.address, user.avatarImageUrl)
     : null;
   const menuIcon = <Menu className="h-[26px] w-[26px] text-white" aria-hidden="true" />;
-  const menuFace = menuPhoto ? (
+  // Christmas decorations: a Santa hat on your own avatar, inside the button.
+  const xmas = useChristmasDecor();
+  const avatarFace = menuPhoto ? (
     <Avatar key={menuPhoto} data-own-avatar className={islandBar ? 'h-7 w-7' : 'h-[30px] w-[30px]'}>
       <AvatarImage src={menuPhoto} alt="" className="object-cover" loading="eager" />
       {/* Unlike feed initials, the control must stay visible during loading. */}
@@ -188,6 +195,9 @@ export function MobileHeader({ isOpen, onOpenChange, children }: MobileHeaderPro
         {menuIcon}
       </MenuFallback>
     </Avatar>
+  ) : null;
+  const menuFace = avatarFace ? (
+    xmas ? <span className="relative inline-flex">{avatarFace}<LazyXmasHat /></span> : avatarFace
   ) : menuIcon;
 
   // The centre logo opens the login drawer for guests. Warm it on touch-start
@@ -223,7 +233,8 @@ export function MobileHeader({ isOpen, onOpenChange, children }: MobileHeaderPro
                 the bottom of what is actually on screen. On iOS Safari that
                 pushed the top of the menu — the search field — off the top of
                 the screen, with no way to scroll it back into view. */}
-            <DrawerContent glass className="h-[85dvh] max-h-[85dvh]" style={keyboardStyle ?? undefined} aria-describedby={undefined}>
+            <DrawerContent glass data-menu-frost className="h-[85dvh] max-h-[85dvh]" style={keyboardStyle ?? undefined} aria-describedby={undefined}>
+              <Suspense fallback={null}><MenuFrost edge="sheet" /></Suspense>
               <DrawerTitle className="sr-only">{t('sidebar.searchMenu')}</DrawerTitle>
               {/* Column, not a scroller: the menu pins its profile + search to
                   the top and its account actions to the bottom, and scrolls

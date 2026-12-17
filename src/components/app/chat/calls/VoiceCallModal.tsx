@@ -26,6 +26,8 @@ const VoiceCallModal: React.FC = () => {
     isCallActive,
     isIncoming,
     isRinging,
+    peerReached,
+    isReconnecting,
     currentCall,
     peerAddress,
     isConnecting,
@@ -64,8 +66,10 @@ const VoiceCallModal: React.FC = () => {
   }
 
   const statusText = isRinging
-    ? t('calls.calling')
-    : isConnecting
+    ? t(peerReached ? 'calls.ringing' : 'calls.calling')
+    : isReconnecting
+      ? t('calls.reconnecting')
+      : isConnecting
       ? t('calls.connecting')
       : <CallDuration fallback="00:00" />;
 

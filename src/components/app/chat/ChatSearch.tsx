@@ -13,6 +13,7 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import { searchLiveChat, type LiveChatMessage, type LiveChatSearchPerson } from '@/lib/api/dehub';
 
 import { formatCount } from '@/lib/format-count';
+import { personName } from '@/lib/person-name';
 /*
  * Search inside one chat room, in one box.
  *
@@ -32,7 +33,7 @@ export interface ChatSearchPerson {
 
 export const personFromApi = (p: LiveChatSearchPerson): ChatSearchPerson => ({
   address: p.address,
-  name: p.displayName || p.username || `${p.address.slice(0, 6)}…`,
+  name: personName(p),
   username: p.username,
   avatarUrl: p.avatarUrl,
   messageCount: p.messageCount,
@@ -409,7 +410,7 @@ export function ChatSearchPanel({ text, person, search, signedIn, activeId, onSi
                   : _copy('chatSearch.messages', { defaultValue: 'Messages' })}
               </SectionLabel>
               {search.results.map((m, index) => {
-                const who = { address: m.sender.address, name: m.sender.displayName || m.sender.username || m.sender.address.slice(0, 8), avatarUrl: m.sender.avatarUrl || m.sender.avatarImageUrl };
+                const who = { address: m.sender.address, name: personName(m.sender), avatarUrl: m.sender.avatarUrl || m.sender.avatarImageUrl };
                 return (
                   <button
                     key={m.id}

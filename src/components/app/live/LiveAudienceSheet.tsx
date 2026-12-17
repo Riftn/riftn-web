@@ -29,6 +29,7 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import type { LiveAudience, LiveAudienceAccount } from '@/lib/api/dehub/livestream';
 import { profilePath } from '@/lib/profile-path';
 import { LiveAudienceProfileContext } from './live-audience-profile';
+import { personName } from '@/lib/person-name';
 
 const compact = (n: number) => {
   try {
@@ -39,7 +40,7 @@ const compact = (n: number) => {
 };
 
 export const audienceName = (a: LiveAudienceAccount) =>
-  a.displayName || a.username || (a.address ? `${a.address.slice(0, 6)}…${a.address.slice(-4)}` : '?');
+  personName(a);
 
 export const audienceAvatar = (a: LiveAudienceAccount) => buildAvatarUrl(a.address, a.avatarImageUrl);
 

@@ -39,6 +39,7 @@ import { drawFilterOverlay, hasOverlay, loadFrameImage, lookCss, takePendingFilt
 import { emptyDraft, FilterMaker, FilterOverlay, FilterRow, FilterShareChip, type MakerDraft } from './MomentFilters';
 import '@/styles/stories.css';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
+import { personName, personHandle } from '@/lib/person-name';
 
 const MAX_VIDEO_S = 60;
 const AUDIENCE_KEY = 'riftn.stories.audience';
@@ -523,7 +524,7 @@ function Editor({ media, onBack, onClose, onShared, remixSourceId, remixLabel, c
   }, [query, tool]);
   const addMention = (u: DeHubUser) => {
     if (!u.address) return;
-    const name = u.username || u.address.slice(0, 8);
+    const name = personName(u);
     setLayers(l => [...l, { id: uid(), kind: 'mention', text: `@${name}`, x: 0.5, y: 0.6, size: 0.06, color: '#ffffff', box: true, address: u.address!.toLowerCase() }]);
     setQuery('');
     setPeople([]);
@@ -789,7 +790,7 @@ function Editor({ media, onBack, onClose, onShared, remixSourceId, remixLabel, c
               <div className="flex flex-wrap gap-2">
                 {(closeFriends ?? []).map(user => (
                   <button key={user.address} type="button" data-sc-chip data-st-dark-glass
-                    onClick={() => changeCloseFriends((closeFriends ?? []).filter(item => item.address !== user.address))}>@{user.username || user.address?.slice(0, 8)} ×</button>
+                    onClick={() => changeCloseFriends((closeFriends ?? []).filter(item => item.address !== user.address))}>{personHandle(user, personName(user))} ×</button>
                 ))}
               </div>
               {people.filter(user => user.address && user.username && !(closeFriends ?? []).some(item => item.address?.toLowerCase() === user.address!.toLowerCase())).map(user => (

@@ -1,9 +1,74 @@
 {
-  "whySeeing": {"menu": "ይህን ለምን አያለሁ?", "title": "ይህን ለምን አያለሁ?", "subtitle": "ይህ ልጥፍ በምግብዎ ውስጥ ያለበት ዋና ምክንያቶች።", "reasonBoosted": "ከፍ ተደርጓል፦ አንድ ሰው ለብዙ ሰዎች እንዲታይ ከፍሏል።", "reasonFollowing": "{{name}}ን ይከተላሉ።", "reasonFollowedTag": "{{topic}}ን ይከተላሉ።", "reasonTopic": "ስለ {{topic}} ነው።", "reasonPopular": "ብዙ ሰዎች እየወደዱትና አስተያየት እየሰጡበት ነው።", "reasonNewCreator": "ሰዎች እንዲያገኙት የምናግዘው ከአዲስ ፈጣሪ ነው።", "reasonRecent": "ባለፈው ቀን ውስጥ ተለጥፏል።", "reasonDiscover": "ከሚከተሏቸው ውጪ ፈጣሪዎችን እንዲያገኙ ለማገዝ ነው።", "tuneTitle": "ምግብዎን ያስተካክሉ", "more": "እንደዚህ ያሉ ተጨማሪ", "moreTopicHint": "ልጥፎቹ የሚከተሉትን ምግብ እንዲደርሱ {{topic}}ን ይከተሉ", "moreCreatorHint": "{{name}}ን ይከተሉ", "moreDone": "ገባኝ። ስለ {{topic}} ተጨማሪ ልጥፎችን ያያሉ።", "fewer": "እንደዚህ ያሉ ያነሱ", "fewerHint": "ይህን ልጥፍ ደብቅና እንደሱ ያሉትን ያነሱ አሳይ", "mute": "{{topic}}ን ድምጸ-ከል አድርግ", "muteHint": "ይህ መለያ ያላቸውን ልጥፎች ከምግቦችዎ ደብቅ። በማንኛውም ጊዜ በድምጸ-ከል ቃላት ውስጥ ይቀልብሱ።", "muteDone": "{{topic}} ድምጸ-ከል ተደርጓል። ያሉት ልጥፎች ከምግቦችዎ ተደብቀዋል።"},
-  "audienceWeeks": {"loadFailed": "ታዳሚዎን መጫን አልተቻለም", "empty": "በእነዚህ ሳምንታት ውስጥ እስካሁን የገቡ ተመልካቾች የሉም።", "soonBody": "አዲስ፣ ተመላሽ እና መደበኛ ተመልካቾች እና ተከታዮች እዚህ በየሳምንቱ ይታያሉ።", "soonTitle": "ታዳሚ በሳምንት በቅርቡ ይመጣል", "howCounted": "አዲስ፦ ልጥፎችዎን ለመጀመሪያ ጊዜ የሚያዩ። ተመላሽ፦ ከዚህ በፊት ያዩአቸው። መደበኛ፦ ከመጨረሻዎቹ 4 ሳምንታት በ3ቱ ያዩ። ተከታዮች፦ እርስዎን የሚከተሉ ተመልካቾች። የገቡ ተመልካቾች ብቻ።", "perWeek": "ተመልካቾች በሳምንት", "followersShare": "ከተመልካቾች {{pct}}%", "followers": "ተከታዮች", "regular": "መደበኛ", "returning": "ተመላሽ", "new": "አዲስ", "last7": "ያለፉት 7 ቀናት", "title": "ታዳሚ በሳምንት"},
-  "charts": {"noPrevious": "ይህን ክልል ለማወዳደር በቂ ታሪክ የለም", "total": "ጠቅላላ", "previous": "ያለፈው ጊዜ", "change": "{{abs}} ({{pct}}%) ከቀደመው ጊዜ ጋር ሲነጻጸር", "compare": "ከቀደመው ጊዜ ጋር አወዳድር"},
-  "buildActivity": {"loadingSource": "በመጫን ላይ…", "sourceError": "ምንጩን መጫን አልተቻለም። እንደገና ሞክር", "parentFolder": "የወላጅ አቃፊ", "docsOnly": "ሰነዶች ብቻ", "people": "ሰዎች", "repositories": "ማከማቻዎች", "copyLink": "የRiftn Git አገናኝን ቅዳ", "linkCopied": "አገናኙ ተቀድቷል", "share": "አጋራ", "backToBuild": "← ገንባ"},
-  "upload": {"editVideo": "ቪዲዮ አርትዕ"},
+  "chat": {
+    "invalidFile": "የማይደገፍ የውይይት አባሪ።",
+    "emptyFile": "ይህ ፋይል ባዶ ነው።",
+    "photoUploading": "ፎቶ በመስቀል ላይ",
+    "fileTooBig": "ፋይሉ ከ{{size}} MB በላይ ነው። ትንሽ ፋይል ይምረጡ።"
+  },
+  "freeImages": {
+    "coverNote": "ከድር በነፃ ሊጠቀሙባቸው የሚችሉ ፎቶዎች። ባለቤቱ ምስጋና ሲጠይቅ፣ በጽሑፍዎ መጨረሻ ላይ ይታከላል።",
+    "coverCredit": "የሽፋን ፎቶ: {{creator}}, {{license}}, በ{{source}} በኩል"
+  },
+  "whySeeing": {
+    "menu": "ይህን ለምን አያለሁ?",
+    "title": "ይህን ለምን አያለሁ?",
+    "subtitle": "ይህ ልጥፍ በምግብዎ ውስጥ ያለበት ዋና ምክንያቶች።",
+    "reasonBoosted": "ከፍ ተደርጓል፦ አንድ ሰው ለብዙ ሰዎች እንዲታይ ከፍሏል።",
+    "reasonFollowing": "{{name}}ን ይከተላሉ።",
+    "reasonFollowedTag": "{{topic}}ን ይከተላሉ።",
+    "reasonTopic": "ስለ {{topic}} ነው።",
+    "reasonPopular": "ብዙ ሰዎች እየወደዱትና አስተያየት እየሰጡበት ነው።",
+    "reasonNewCreator": "ሰዎች እንዲያገኙት የምናግዘው ከአዲስ ፈጣሪ ነው።",
+    "reasonRecent": "ባለፈው ቀን ውስጥ ተለጥፏል።",
+    "reasonDiscover": "ከሚከተሏቸው ውጪ ፈጣሪዎችን እንዲያገኙ ለማገዝ ነው።",
+    "tuneTitle": "ምግብዎን ያስተካክሉ",
+    "more": "እንደዚህ ያሉ ተጨማሪ",
+    "moreTopicHint": "ልጥፎቹ የሚከተሉትን ምግብ እንዲደርሱ {{topic}}ን ይከተሉ",
+    "moreCreatorHint": "{{name}}ን ይከተሉ",
+    "moreDone": "ገባኝ። ስለ {{topic}} ተጨማሪ ልጥፎችን ያያሉ።",
+    "fewer": "እንደዚህ ያሉ ያነሱ",
+    "fewerHint": "ይህን ልጥፍ ደብቅና እንደሱ ያሉትን ያነሱ አሳይ",
+    "mute": "{{topic}}ን ድምጸ-ከል አድርግ",
+    "muteHint": "ይህ መለያ ያላቸውን ልጥፎች ከምግቦችዎ ደብቅ። በማንኛውም ጊዜ በድምጸ-ከል ቃላት ውስጥ ይቀልብሱ።",
+    "muteDone": "{{topic}} ድምጸ-ከል ተደርጓል። ያሉት ልጥፎች ከምግቦችዎ ተደብቀዋል።"
+  },
+  "audienceWeeks": {
+    "loadFailed": "ታዳሚዎን መጫን አልተቻለም",
+    "empty": "በእነዚህ ሳምንታት ውስጥ እስካሁን የገቡ ተመልካቾች የሉም።",
+    "soonBody": "አዲስ፣ ተመላሽ እና መደበኛ ተመልካቾች እና ተከታዮች እዚህ በየሳምንቱ ይታያሉ።",
+    "soonTitle": "ታዳሚ በሳምንት በቅርቡ ይመጣል",
+    "howCounted": "አዲስ፦ ልጥፎችዎን ለመጀመሪያ ጊዜ የሚያዩ። ተመላሽ፦ ከዚህ በፊት ያዩአቸው። መደበኛ፦ ከመጨረሻዎቹ 4 ሳምንታት በ3ቱ ያዩ። ተከታዮች፦ እርስዎን የሚከተሉ ተመልካቾች። የገቡ ተመልካቾች ብቻ።",
+    "perWeek": "ተመልካቾች በሳምንት",
+    "followersShare": "ከተመልካቾች {{pct}}%",
+    "followers": "ተከታዮች",
+    "regular": "መደበኛ",
+    "returning": "ተመላሽ",
+    "new": "አዲስ",
+    "last7": "ያለፉት 7 ቀናት",
+    "title": "ታዳሚ በሳምንት"
+  },
+  "charts": {
+    "noPrevious": "ይህን ክልል ለማወዳደር በቂ ታሪክ የለም",
+    "total": "ጠቅላላ",
+    "previous": "ያለፈው ጊዜ",
+    "change": "{{abs}} ({{pct}}%) ከቀደመው ጊዜ ጋር ሲነጻጸር",
+    "compare": "ከቀደመው ጊዜ ጋር አወዳድር"
+  },
+  "buildActivity": {
+    "loadingSource": "በመጫን ላይ…",
+    "sourceError": "ምንጩን መጫን አልተቻለም። እንደገና ሞክር",
+    "parentFolder": "የወላጅ አቃፊ",
+    "docsOnly": "ሰነዶች ብቻ",
+    "people": "ሰዎች",
+    "repositories": "ማከማቻዎች",
+    "copyLink": "የRiftn Git አገናኝን ቅዳ",
+    "linkCopied": "አገናኙ ተቀድቷል",
+    "share": "አጋራ",
+    "backToBuild": "← ገንባ"
+  },
+  "upload": {
+    "editVideo": "ቪዲዮ አርትዕ"
+  },
   "collected": {
     "removeShown": "ከኪስ ቦርሳዎ {{name}} ያውጡ",
     "oldestFirst": "አሮጌ መጀመሪያ",
@@ -874,6 +939,10 @@
     "heading": "Riftn ሾርትስ"
   },
   "settings": {
+    "christmasDecor": "የገና ማስጌጫዎች",
+    "christmasDecorDesc": "የበዓል አዶዎችና መብራቶች እስከ ጃንዋሪ 6",
+    "doubleTapReactionDesc": "በስልክ ላይ ይህንን ለመላክ ልጥፍን ሁለቴ መታ ያድርጉ። ሌላ ምላሽ ለመምረጥ ተጭነው ይያዙ።",
+    "doubleTapReaction": "ሁለቴ መታ የማድረግ ምላሽ",
     "notificationShowCount": "ቁጥሩን በደወሉ ላይ አሳይ",
     "notificationShowCountDesc": "ብርሃኑን ብቻ ሳይሆን ምን ያህል ማሳወቂያዎች እንዳልተነበቡ ይመልከቱ",
     "messagesShowCount": "ቁጥሩን በመልዕክቶች ላይ አሳይ",
@@ -2372,7 +2441,34 @@
   },
   "features": {
     "videoEditFailed": "ይህን ቪዲዮ ወደ ውጭ መላክ አልተቻለም። ዋናውን ለማቆየት ሰርዝ።",
-    "topBuilders": {"showEveryone_other": "ሁሉንም {{count}} ገንቢዎች አሳይ", "showEveryone_one": "{{count}} ገንቢ አሳይ", "replyBreakdown": "{{shipped}} ተልኳል ({{sp}}) · {{votes}} ድምጾች ({{vp}}) · {{comments}} አስተያየቶች + {{replies}} ምላሾች ({{cp}})", "infoReply": "በራስዎ Build ላይ ከእያንዳንዱ Assistant መልእክት በኋላ ለሚሰጡት የመጀመሪያ ምላሽ (በእያንዳንዱ Build እስከ {{n}})", "commentCap": "አስተያየቶች በአንድ ጊዜ እስከ {{n}} ነጥቦች ያስገኛሉ። የBuild ምላሾች በተጨማሪ ይቆጠራሉ፤ በእያንዳንዱ Build እስከ {{r}} ነጥቦች።", "you": "እርስዎ", "votes": "ድምጾች", "viewProfile": "መገለጫ ይመልከቱ", "title": "ምርጥ ገንቢዎች", "showMore": "{{n}} ተጨማሪ አሳይ", "showLess": "ያነሰ አሳይ", "shipped": "የተጠናቀቁ", "pts": "{{n}} ነጥቦች", "pt": "1 ነጥብ", "points": "ነጥቦች", "month": "በዚህ ወር", "join": "ሰሌዳውን ለመቀላቀል የሚለቀቅ ጥያቄ ይለጥፉ", "infoVote": "በጥያቄዎችዎ ላይ ለእያንዳንዱ ድጋፍ ድምፅ", "infoTitle": "ነጥቦች እንዴት እንደሚሰሩ", "infoShipped": "ለእያንዳንዱ የተለቀቀ ጥያቄ", "infoLabel": "ነጥቦች እንዴት እንደሚሰሩ", "infoComment": "በሌላ ሰው ጥያቄ ላይ ለእያንዳንዱ አስተያየት", "gap": "{{name}}ን ለማለፍ {{n}} ነጥቦች", "comments": "አስተያየቶች", "allTime": "ሁልጊዜ"},
+    "topBuilders": {
+      "splitBreakdown": "{{shipped}} የተለቀቁ ({{sp}}) · {{votes}} ድጋፍ ድምጾች ({{vp}}) · {{comments}} አስተያየቶች ({{cp}}) · {{replies}} የBuild ምላሾች ({{rp}})",
+      "showEveryone_other": "ሁሉንም {{count}} ገንቢዎች አሳይ",
+      "showEveryone_one": "{{count}} ገንቢ አሳይ",
+      "replyBreakdown": "{{shipped}} ተልኳል ({{sp}}) · {{votes}} ድምጾች ({{vp}}) · {{comments}} አስተያየቶች + {{replies}} ምላሾች ({{cp}})",
+      "infoReply": "በራስዎ Build ላይ ከእያንዳንዱ Assistant መልእክት በኋላ ለሚሰጡት የመጀመሪያ ምላሽ (በእያንዳንዱ Build እስከ {{n}})",
+      "commentCap": "አስተያየቶች በአንድ ጊዜ እስከ {{n}} ነጥቦች ያስገኛሉ። የBuild ምላሾች በተጨማሪ ይቆጠራሉ፤ በእያንዳንዱ Build እስከ {{r}} ነጥቦች።",
+      "you": "እርስዎ",
+      "votes": "ድምጾች",
+      "viewProfile": "መገለጫ ይመልከቱ",
+      "title": "ምርጥ ገንቢዎች",
+      "showMore": "{{n}} ተጨማሪ አሳይ",
+      "showLess": "ያነሰ አሳይ",
+      "shipped": "የተጠናቀቁ",
+      "pts": "{{n}} ነጥቦች",
+      "pt": "1 ነጥብ",
+      "points": "ነጥቦች",
+      "month": "በዚህ ወር",
+      "join": "ሰሌዳውን ለመቀላቀል የሚለቀቅ ጥያቄ ይለጥፉ",
+      "infoVote": "በጥያቄዎችዎ ላይ ለእያንዳንዱ ድጋፍ ድምፅ",
+      "infoTitle": "ነጥቦች እንዴት እንደሚሰሩ",
+      "infoShipped": "ለእያንዳንዱ የተለቀቀ ጥያቄ",
+      "infoLabel": "ነጥቦች እንዴት እንደሚሰሩ",
+      "infoComment": "በሌላ ሰው ጥያቄ ላይ ለእያንዳንዱ አስተያየት",
+      "gap": "{{name}}ን ለማለፍ {{n}} ነጥቦች",
+      "comments": "አስተያየቶች",
+      "allTime": "ሁልጊዜ"
+    },
     "prompts": "ጥያቄዎች",
     "queued": "ተሰልፏል",
     "promptPageTitle": "ይገንቡ",
@@ -2714,6 +2810,16 @@
   "tv": {
     "filterCountries": "አገሮች",
     "filterThemes": "ገጽታዎች",
+    "filterMovies": "ፊልሞች",
+    "filterSports": "ስፖርት",
+    "themeBusiness": "ንግድ",
+    "themeEntertainment": "መዝናኛ",
+    "themeEducation": "ትምህርት",
+    "themeKids": "ልጆች",
+    "themeMusic": "ሙዚቃ",
+    "themeNews": "ዜና",
+    "themeReligious": "ሃይማኖት",
+    "themeOther": "ሌላ",
     "sortMostChannels": "ብዙ ቻናሎች",
     "sortAZ": "ከA እስከ Z",
     "filterCountry": "ሀገር",
@@ -3469,6 +3575,7 @@
     "requestSeeIt": "በBuild ላይ ይመልከቱት"
   },
   "comments": {
+    "attachUploadFailed": "ያንን ፋይል ማያያዝ አልተቻለም። ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።",
     "reportComment": "አስተያየት ሪፖርት ያድርጉ",
     "reportCommentTitle": "ይህንን አስተያየት ሪፖርት ያድርጉ",
     "reportCommentDescription": "በዚህ አስተያየት ላይ ምን ስህተት እንዳለ ይንገሩን እና አስተባባሪዎቻችን ይገመግሙታል ።",
@@ -4602,6 +4709,24 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} ለ{{count}} ሰዎች አሳውቋል",
+    "flareNotified_one": "{{label}} ለ{{count}} ሰው አሳውቋል",
+    "errors": {
+      "flareFailed": "ያንን Signal Flare መላክ አልተቻለም",
+      "tooManyRunning": "በአንድ ጊዜ {{max}} ማበልጸጊያዎች በሂደት ወይም በወረፋ ሊኖሩዎት ይችላሉ",
+      "matureBlocked": "የአዋቂ ልጥፎች ወደ ይፋዊ ምግብ ሊበለጽጉ አይችሉም",
+      "ownPostsOnly": "ማበልጸግ የሚችሉት የራስዎን ልጥፎች ብቻ ነው",
+      "publicOnly": "ማበልጸግ የሚቻለው ይፋዊ ልጥፎችን ብቻ ነው",
+      "postUnavailable": "ያ ልጥፍ አይገኝም",
+      "notAvailable": "ያ ልዕለ ኃይል ገና አይገኝም",
+      "unlocksAt": "{{power}} በ{{tier}} ይከፈታል",
+      "needsBadge": "SuperPowers የstaking ባጅ ያስፈልጋቸዋል። ለመክፈት ቶከኖችን stake ያድርጉ።",
+      "notificationNoSchedule": "የማሳወቂያ ኃይሎች ወዲያውኑ ይላካሉ፤ መርሐግብር ሊወጣላቸው አይችልም",
+      "boostsUsedUp": "በዚህ ዙር ሁሉንም {{total}} ማበልጸጊያዎች ተጠቅመዋል። ተጨማሪ በ{{date}}።",
+      "flaresUsedUp": "በዚህ ዙር ሁሉንም {{total}} Signal Flares ተጠቅመዋል። ተጨማሪ በ{{date}}።",
+      "flareAlreadySent": "ለዚህ ልጥፍ አስቀድመው flare ልከዋል",
+      "flareCooldown": "በየ24 ሰዓቱ አንድ Signal Flare መላክ ይችላሉ"
+    },
     "title": "አስተንነው አስተንነው።",
     "intro": "ባጅ ከስምዎ አጠገብ ካለው ስዕል በላይ ይገዛል። በየሁለት ሳምንቱ ማስተዋወቂያዎችን ይሰጣል — እያንዳንዱ ልጥፍን በዋናው ገጽ ምግብ አናት ላይ ባለው ቦታ ያስቀምጣል። አስራ ሦስት ደረጃዎች፣ አስራ ሦስት ኃይሎች፣ በእያንዳንዱ ደረጃ አንድ መክፈቻ።",
     "boost": "አስተዋውቅ",
@@ -5125,7 +5250,13 @@
     "shopAllowanceUsed": "{{allowance}} ከ {{allowance}} ጥቅም ላይ ውሏል። ለከፍተኛ ባጅ እና ለሌላ ቦታ ተጨማሪ Riftn ቶከኖችን ይቆልፉ።"
   },
   "stages": {
-    "crowdEnergy": {"onFire": "በእሳት ላይ", "buzzing": "ደማቅ", "warming": "እየሞቀ ነው", "quiet": "ጸጥ ያለ", "title": "የተመልካች ጉልበት"},
+    "crowdEnergy": {
+      "onFire": "በእሳት ላይ",
+      "buzzing": "ደማቅ",
+      "warming": "እየሞቀ ነው",
+      "quiet": "ጸጥ ያለ",
+      "title": "የተመልካች ጉልበት"
+    },
     "lowerHand": "እጅ ዝቅ ያድርጉ",
     "raiseHand": "እጅ ያንሱ",
     "show": "አሳይ",
@@ -8352,6 +8483,9 @@
     "notEnoughTokensForBounty": "በቂ ቶከኖች የሉም። {{need}} ቶከኖች ያስፈልጋሉ ነገር ግን {{have}} አለዎት።"
   },
   "events": {
+    "coverUploadFailed": "ስዕሉን መስቀል አልተቻለም። ሌላ ይሞክሩ ወይም ያስወግዱት።",
+    "removeCover": "ስዕሉን አስወግድ",
+    "changeCover": "ስዕሉን ቀይር",
     "seoTitle": "ክስተቶች: በ Riftn ላይ Meetups & የማህበረሰብ ክስተቶች",
     "seoDescription": "መጪውን የ Riftn የማህበረሰብ ዝግጅቶችን ያስሱ ፣ RSVP ለማሟላት እና በተጠቃሚ ባለቤትነት ባላቸው ማህበራዊ መድረክ ላይ የራስዎን ዝግጅቶች ለማስተናገድ ።",
     "defaultSeoDescription": "በ Riftn ላይ የማህበረሰብ ክስተት ።",
@@ -9354,6 +9488,8 @@
     "yourChannelHint": "የሰርጥ አድራሻዎን ይለጥፉ — እጀታው በራሱ ሥራዎች ላይም እንዲሁ ።"
   },
   "calls": {
+    "reconnecting": "እንደገና በመገናኘት ላይ...",
+    "ringing": "እየደወለ ነው...",
     "voiceCall": "Riftn የድምፅ ጥሪ",
     "videoCall": "Riftn የቪዲዮ ጥሪ",
     "incoming": "ገቢ ጥሪ",

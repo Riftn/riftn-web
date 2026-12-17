@@ -27,7 +27,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { ChevronDown } from 'lucide-react';
 import Users from "@/components/ui/cut-icons/communities";
-import Like from "@/components/ui/cut-icons/like";
+import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
 import Volume2 from "@/components/ui/cut-icons/volume";
 import VolumeX from "@/components/ui/cut-icons/mute";
 
@@ -108,7 +108,7 @@ export function LikesChip({ count }: { count: number }) {
   }, [count]);
   return (
     <span className={PILL} data-live-likes>
-      <span ref={mark} className="flex"><Like className="h-3 w-3 text-white/85" /></span>
+      <span ref={mark} className="flex"><PostLikeIcon className="h-3 w-3 text-white/85" /></span>
       <span className="text-[11px] font-semibold tabular-nums text-white/90">{compact(Math.max(0, count))}</span>
     </span>
   );

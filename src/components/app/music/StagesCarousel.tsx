@@ -43,6 +43,8 @@ import type { AudioSpace } from '@/types/audio-spaces.types';
 import stagesMicIcon from '@/assets/icons/stages-mic-icon.webp';
 
 import { formatCount } from '@/lib/format-count';
+import { PersonName } from '@/components/app/person/PersonName';
+import { personHandle } from '@/lib/person-name';
 interface StagesCarouselProps {
   onOpenStages: () => void;
 }
@@ -107,7 +109,7 @@ function StageCard({ space, onClick, wide = false }: { space: AudioSpace; onClic
               lookupId={space.host_username || space.host_wallet_address}
               className="text-white text-xs font-medium group-hover/host:underline"
             >
-              @{space.host_username || space.host_wallet_address?.slice(0, 6)}
+              <PersonName handle address={space.host_wallet_address} person={{ username: space.host_username }} />
             </BadgedName>
           </div>
         </StageHostLink>
@@ -292,7 +294,7 @@ export function StagesChart(_props: StagesCarouselProps) {
   const findSpace = (id: string) => spaces.find(s => s.id === id) || otherMatches.find(s => s.id === id);
 
   const subtitle = (space: AudioSpace) => {
-    const host = space.host_username ? `@${space.host_username}` : space.host_wallet_address?.slice(0, 6) || '';
+    const host = personHandle({ username: space.host_username });
     if (space.status === 'live') return `${host} · ${_copy('music.listeningCount', { count: (space.speaker_count || 1) + (space.listener_count || 0) })}`;
     if (space.status === 'scheduled' && space.scheduled_at) return `${host} · ${new Date(space.scheduled_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`;
     return space.total_listens ? `${host} · ${_copy('audioPost.listens', { count: space.total_listens })}` : host;

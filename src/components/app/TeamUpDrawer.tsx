@@ -34,6 +34,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { SuperPowerIcon } from '@/components/app/SuperPowerIcon';
 import { DhbAmount } from '@/components/app/DhbAmount';
+import { personName, personHandle } from '@/lib/person-name';
 
 const compactNumber = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 // Pooled totals decide the team badge, so show the exact whole amount, never rounded up.
@@ -51,7 +52,7 @@ interface Named {
 
 function accountName(account: Named) {
   return account.displayName
-    || (account.username ? `@${account.username.replace(/^@/, '')}` : `${account.address.slice(0, 6)}...${account.address.slice(-4)}`);
+    || personHandle(account, personName(account));
 }
 
 function initials(account: Named) {

@@ -29,6 +29,7 @@ import {
   persistableAvatar, removeDebate, setDebateSide, voteDebate,
   type Debate, type DebateBoard, type DebateMatch, type DebateSide, type DebateVolunteer, type Me,
 } from '@/lib/debates';
+import { personHandle, someone } from '@/lib/person-name';
 
 const PAGE_URL = 'https://riftn.com/debates';
 const OG_IMAGE = 'https://riftn.com/og/debates.jpg';
@@ -36,7 +37,7 @@ const INPUT = 'h-11 w-full rounded-[10px] border border-white/10 bg-white/5 px-3
 
 type Person = { wallet: string; username: string | null; avatar: string | null };
 
-const nameOf = (p: Person) => (p.username ? `@${p.username}` : `${p.wallet.slice(0, 6)}…`);
+const nameOf = (p: Person) => personHandle(p, someone());
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 function Face({ person, size = 'h-9 w-9' }: { person: Person; size?: string }) {
