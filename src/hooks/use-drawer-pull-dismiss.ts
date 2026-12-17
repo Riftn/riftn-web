@@ -97,7 +97,10 @@ export function useDrawerPullDismiss<T extends HTMLElement>(onClose: (() => void
       const dy = touch.clientY - start.y;
       if (!dragging) {
         if (Math.max(Math.abs(dx), Math.abs(dy)) < 4) return;
-        if (dy <= Math.abs(dx) || event.defaultPrevented || !event.cancelable ||
+        // On iOS, vaul's document-level capture listener cancels every
+        // touchmove that would pull a list past its top, so it always arrives
+        // here prevented. Only the comments surface can honour that signal.
+        if (dy <= Math.abs(dx) || (comments && event.defaultPrevented) || !event.cancelable ||
             start.origin.closest(CONTROL) || scrolled(start.origin, root)) return cancel();
         if (recovering) {
           // Take over an interrupted return at its current visual position.

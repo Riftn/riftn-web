@@ -1,6 +1,7 @@
 import { canQuotePost, openQuoteComposer } from '@/features/post/lib/quote-composer';
 import { canShareToMoment } from '@/lib/moment-share';
 import { useTranslation as _useCopy } from 'react-i18next';
+import { cdnImageSource } from "@/lib/media-url";
 import { useVideoDownload } from "@/hooks/use-video-download";
 import { useMatureGate } from "./MatureContentGate";
 /**
@@ -21,7 +22,7 @@ import {
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { openPostInfo } from '@/lib/preload-post-page';
-import { ChevronUp, ChevronDown, UserCheck, Loader2, Globe, RotateCcw } from "lucide-react";
+import { ChevronUp, ChevronDown, UserCheck, Loader2, Globe, RotateCcw, Code } from "lucide-react";
 import Minimize from "@/components/ui/cut-icons/exit-fullscreen";
 import Volume2 from "@/components/ui/cut-icons/volume";
 import ArrowLeft from "@/components/ui/cut-icons/back";
@@ -49,7 +50,6 @@ import Play from "@/components/ui/cut-icons/play";
 import Pause from "@/components/ui/cut-icons/pause";
 import MessageSquare from "@/components/ui/cut-icons/messages";
 import Bookmark from "@/components/ui/cut-icons/save";
-import Share2 from "@/components/ui/cut-icons/feedshare";
 import PostShareIcon from "@/components/ui/cut-icons/postshare";
 import Send from "@/components/ui/cut-icons/send";
 import Gem from "@/components/ui/cut-icons/diamond";
@@ -71,6 +71,7 @@ import { useBlockAuthor } from '@/hooks/use-block-author';
 import { useAuth } from '@/contexts/AuthContext';
 import { useEngagementWeight } from '@/hooks/use-engagement-weight';
 import { useBookmarkPost } from '@/hooks/use-bookmarks';
+import { usePostSaveCount } from '@/hooks/use-post-save-count';
 import { voteOnPost, reactToPost, isFollowing as checkIsFollowing, updateTokenVisibility, type TokenVisibility } from '@/lib/api/dehub';
 import {
   applyReactionDelta,
@@ -109,6 +110,10 @@ import Link from "@/components/ui/cut-icons/link";
 
 import Repeat2 from "@/components/ui/cut-icons/repost";
 import Captions from "@/components/ui/cut-icons/captions";
+import { copyPostEmbedCode } from '@/lib/post-embed-code';
+import { trackShare } from '@/lib/analytics';
+import { useStoriesStore } from '@/store/storiesStore';
+import { MomentAdd } from '@/components/app/stories/moment-icons';
 
 import { cn } from '@/lib/utils';
 import type { ShortVideo } from '@/types/feed.types';
@@ -444,6 +449,9 @@ const BoostModal = lazy(() =>
 const CORNER_CONTROL =
   `absolute top-3 z-10 ${VIEWER_CONTROL} transition-opacity duration-300`;
 
+const SHARE_ROW =
+  'flex items-center gap-3 px-4 py-3 text-white [@media(hover:hover)]:hover:bg-white/10 rounded-xl transition-colors text-left';
+
 /**
  * Follow answers outlive one viewer, "not following" included: reopening the
  * reel or swiping back to a creator does not ask again, so the follow button
@@ -531,7 +539,9 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
   }, [showComments]);
   const [commentsInitialTab, setCommentsInitialTab] = useState<'replies' | 'quotes' | 'reposts' | 'search' | undefined>(undefined);
   const [shareSheetOpen, setShareSheetOpen] = useState(false);
-  const menuOpen = shareSheetOpen || !!filtersOpen;
+  // The Share button's own panel; the options drawer is the ⋯ menu.
+  const [sharePanelOpen, setSharePanelOpen] = useState(false);
+  const menuOpen = shareSheetOpen || !!filtersOpen || sharePanelOpen;
   const closeOptions = () => {
     if (filtersOpen) onClose();
     setShareSheetOpen(false);
@@ -932,6 +942,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
 
   // Bookmark hook
   const { isBookmarked, isLoading: isBookmarkLoading, toggleBookmark } = useBookmarkPost(postId || '');
+  const saveCount = usePostSaveCount(postId);
   
   // Sync voting state from short data when changing videos
   // Check vote cache first to preserve optimistic updates across scroll
@@ -1129,6 +1140,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
       const reaction = detail.reaction ?? 'like';
       if (myReaction === reaction) return;
       if (reaction === 'like' && isLiked) return;
+      if (detail.preferred && isLiked) return;
       // Past the guards, so the slide's burst may draw. Same reason as
       // ActionBar: the burst listens to the cast, never the gesture, so a
       // refused tap on something already liked stays silent.
@@ -1368,7 +1380,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
       else if (e.key === 'Escape') {
         // A sheet or dialog open over the viewer (options, share, report)
         // closes on its own; Esc must not also close the player under it.
-        if (shareSheetOpen || document.querySelector('[data-vaul-drawer][data-state="open"], [role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]')) return;
+        if (shareSheetOpen || sharePanelOpen || document.querySelector('[data-vaul-drawer][data-state="open"], [role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]')) return;
         // Esc steps back one level, it does not close everything: from
         // fullscreen it returns to the windowed viewer. Browsers normally
         // swallow the key themselves to exit native fullscreen, so in practice
@@ -1387,7 +1399,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [goToNext, goToPrev, onClose, isFullscreen, toggleFullscreen, showComments, toggleMute, mini.minimized, shareSheetOpen, menuOpen, scrollerHeader]);
+  }, [goToNext, goToPrev, onClose, isFullscreen, toggleFullscreen, showComments, toggleMute, mini.minimized, shareSheetOpen, sharePanelOpen, menuOpen, scrollerHeader]);
 
   /**
    * The short a drag is heading for, already playing (silently) while it
@@ -1768,6 +1780,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
       isDescriptionExpanded ||
       showComments ||
       shareSheetOpen ||
+      sharePanelOpen ||
       shareToDmOpen ||
       showReportModal ||
       showDeleteModal
@@ -1920,14 +1933,8 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
   const autoFade = (inInfo: boolean) => cn("transition-opacity duration-[250ms] ease-out", !inInfo && autoHidden && "opacity-0");
   const scrollerPost = !!scrollerHeader && !isLiveSlide && !isFullscreen;
   const desktopFeed = !!scrollerHeader && !isMobile && !isFullscreen && !mini.minimized;
-  // On the phone the actions run down the right edge, as in the app: Like at
-  // the top, then Comments, Share, Tip, views and Save, each count under its
-  // icon. Save carries a blank count line so it sits level with the rest.
-  // The rail ends above the scrubber's time readout, and each cell is a full
-  // 44px touch target.
-  const sideRail = (inInfo: boolean, desktop: boolean) => !desktop && !inInfo && theme !== 'scroller';
-  const sideCell = (inInfo: boolean, desktop: boolean, order: string) =>
-    sideRail(inInfo, desktop) ? cn("min-h-11 min-w-11 flex-col gap-0.5", order) : undefined;
+  // On the phone the actions sit in one row under the caption, as on feed
+  // cards: views, Tip, Share, Comments, then Like furthest right for the thumb.
   const actionRail = (inInfo: boolean, desktop = false) => (
     <div
       data-shorts-actions
@@ -1937,9 +1944,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
       data-shorts-scrollable={desktop || undefined}
       className={desktop ? "scroller-side-actions" : cn(theme === 'scroller'
         ? "absolute right-2 bottom-28 flex flex-col items-center gap-2 pointer-events-auto"
-        : sideRail(inInfo, desktop)
-          ? "absolute right-2 bottom-[7.25rem] flex flex-col items-center gap-[clamp(4px,calc(5dvh-30px),14px)] pointer-events-auto"
-          : "mt-3 px-4 flex items-center justify-between pointer-events-auto", autoFade(inInfo), isTimelineSeeking && "opacity-0", (showComments || chromeInert) && "pointer-events-none")}
+        : "mt-3 px-4 flex items-center justify-between pointer-events-auto", autoFade(inInfo), isTimelineSeeking && "opacity-0", (showComments || chromeInert) && "pointer-events-none")}
       onTouchStart={handleOverlayGestureTouchStart}
       onTouchEnd={handleOverlayGestureTouchEnd}
       onTouchCancel={() => { overlaySwipeStartY.current = null; overlaySwipeStartX.current = null; }}
@@ -1963,16 +1968,8 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
           <Bookmark className={isBookmarked ? "fill-yellow-500 text-yellow-500" : "text-white"} />
         </button>
       )}
-      {sideRail(inInfo, desktop) && (
-        <button data-scroller-save onClick={() => toggleBookmark()} disabled={isBookmarkLoading}
-          className="order-5 flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5"
-          aria-pressed={isBookmarked} aria-label={_copy("copy.1bac4007880b", { defaultValue: "Bookmark" })}>
-          <Bookmark className={cn("w-5 h-5 drop-shadow-lg", isBookmarked ? "fill-yellow-500 text-yellow-500" : "text-white")} />
-          <span aria-hidden="true" className="invisible text-xs font-medium">0</span>
-        </button>
-      )}
       {/* Views */}
-      {(!scrollerPost || desktop) && <div data-scroller-views className={cn("flex min-w-10 items-center justify-center gap-1", sideCell(inInfo, desktop, "order-4"))}>
+      {(!scrollerPost || desktop) && <div data-scroller-views className="flex min-w-10 items-center justify-center gap-1">
         <Eye className="w-5 h-5 text-white drop-shadow-lg" />
         <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{currentShort.views || '0'}</span>
       </div>}
@@ -1981,18 +1978,33 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
       <button
         data-scroller-tip
         onClick={() => setShowTipModal(true)}
-        className={cn("flex min-w-10 items-center justify-center gap-1", sideCell(inInfo, desktop, "order-3"))}
+        className="flex min-w-10 items-center justify-center gap-1"
         aria-label={_copy("copy.a4245a3c4f56", { defaultValue: "Tip" })}
       >
         <Gem className="w-5 h-5 text-white drop-shadow-lg" />
         <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{formatCount(tipCount)}</span>
       </button>
 
+      {/* Save, with how many people saved it, on the phone row. */}
+      {!desktop && theme !== 'scroller' && (
+        <button
+          data-shorts-save
+          onClick={() => toggleBookmark()}
+          disabled={isBookmarkLoading}
+          className="flex min-w-10 items-center justify-center gap-1"
+          aria-pressed={isBookmarked}
+          aria-label={_copy("copy.1bac4007880b", { defaultValue: "Bookmark" })}
+        >
+          <Bookmark className={cn("w-5 h-5 drop-shadow-lg", isBookmarked ? "fill-yellow-500 text-yellow-500" : "text-white")} />
+          <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{formatCount(saveCount)}</span>
+        </button>
+      )}
+
       {/* Share */}
       <button
         data-scroller-share
-        onClick={() => setShareSheetOpen(true)}
-        className={cn("flex min-w-10 items-center justify-center gap-1", sideCell(inInfo, desktop, "order-2"))}
+        onClick={() => setSharePanelOpen(true)}
+        className="flex min-w-10 items-center justify-center gap-1"
         aria-label={_copy("copy.29887a5ff984", { defaultValue: "Share" })}
       >
         <PostShareIcon className="w-5 h-5 text-white drop-shadow-lg" />
@@ -2003,7 +2015,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
       <button
         aria-expanded={desktop ? showComments : undefined}
         onClick={() => { if (desktop) setCommentsInitialTab("replies"); setShowComments(v => desktop ? !v : true); }}
-        className={cn("flex min-w-10 items-center justify-center gap-1", sideCell(inInfo, desktop, "order-1"))}
+        className="flex min-w-10 items-center justify-center gap-1"
         aria-label={_copy("copy.355f79f29d7d", { defaultValue: "Comments" })}
       >
         <MessageSquare className="w-5 h-5 text-white drop-shadow-lg" />
@@ -2011,7 +2023,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
       </button>
 
       {/* Like — furthest right for easy thumb reach, like feed cards */}
-      <span className={cn("relative flex items-center", sideRail(inInfo, desktop) && "order-first")} {...likeTray.areaProps}>
+      <span className="relative flex items-center" {...likeTray.areaProps}>
         <ReactionPicker
           open={likeTray.open}
           current={myReaction}
@@ -2030,7 +2042,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
           {...likeTray.buttonProps}
           disabled={isVoting}
           /* Same halo the tray puts on your pick — see ActionBar. */
-          className={cn("flex min-w-10 items-center justify-center gap-1 select-none touch-none", sideCell(inInfo, desktop, ""))}
+          className="flex min-w-10 items-center justify-center gap-1 select-none touch-none"
           animate={justVoted ? { scale: [1, 1.3, 1] } : {}}
           transition={{ duration: 0.3, ease: "easeOut" }}
           aria-label={myReaction ? _copy("copy.a3156ed263d2", { defaultValue: "{{value1}} — hold to change your reaction", value1: reactionMeta(myReaction).label }) : _copy("copy.12b91b0ac5dd", { defaultValue: "{{value1}} — hold to react", value1: reactionMeta(heartTap ?? reactionForThumbTap(myReaction, localReactionCounts)).label })}
@@ -2062,7 +2074,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
                   // Hidden chrome is opacity-0, which still takes taps — kill
                   // pointer events too so a restore tap can't hit an invisible
                   // avatar / follow button on its way in.
-                  className={cn("px-4 pointer-events-auto", sideRail(inInfo, false) && "pr-20", autoFade(inInfo), !isDescriptionExpanded && "touch-none", (showComments || chromeInert) && "pointer-events-none")}
+                  className={cn("px-4 pointer-events-auto", autoFade(inInfo), !isDescriptionExpanded && "touch-none", (showComments || chromeInert) && "pointer-events-none")}
                   onTouchStart={handleOverlayGestureTouchStart}
                   onTouchEnd={handleOverlayGestureTouchEnd}
                   onTouchCancel={() => { overlaySwipeStartY.current = null; overlaySwipeStartX.current = null; }}
@@ -2229,6 +2241,10 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
                 )}
                 </div>
   );
+
+  const shortIsPublic = visibility === 'public' && (!currentShort.visibility || currentShort.visibility === 'public');
+  const canMomentShort = !currentShort.gated && currentShort.reelPost?.kind !== 'locked' && currentShort.reelPost?.kind !== 'mature'
+    && (!!currentShort.reelPost || playableVideo || !!currentShort.imageUrls?.length) && canShareToMoment(currentShort);
 
   return createPortal(
     <motion.div
@@ -2459,7 +2475,9 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
                       onSeekStart={beginTimelineSeek}
                       onSeekEnd={endTimelineSeek}
                       showPlayIndicator={isActive ? showPlayIndicator : null}
-                      letterbox
+                      // Phones fill the screen with upright clips; only wide ones
+                      // keep their stage. Desktop shows the whole frame.
+                      letterbox={!phoneStage}
                       phoneStage={phoneStage}
                       stageInsetTop={0}
                       onRatio={isActive ? (ratio: number) => setSlideRatio({ id: short.id, ratio }) : undefined}
@@ -2662,7 +2680,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
 
                   {/* Share */}
                   <button
-                    onClick={() => leaveFullscreenThen(() => setShareSheetOpen(true))}
+                    onClick={() => leaveFullscreenThen(() => setSharePanelOpen(true))}
                     className="flex items-center gap-1"
                     aria-label={_copy("copy.29887a5ff984", { defaultValue: "Share" })}
                   >
@@ -3056,13 +3074,18 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
           animate={{ opacity: (chromeHidden || showComments) ? 0 : 1 }}
           transition={{ duration: 0.25, ease: 'easeOut' }}
         >
-          {/* Back button - top left. All four buttons wear the black/50 square
-              and cut icons of the app's picture-in-picture button. */}
+          {/* A soft shade in the corner so the bare Back arrow reads on a
+              white picture too; it fades out with no visible edge. */}
+          <div aria-hidden="true" data-shorts-back-shade
+            className="!pointer-events-none absolute left-0 top-0 h-40 w-40 bg-[radial-gradient(circle_at_0_0,rgb(0_0_0/0.28),rgb(0_0_0/0.12)_40%,transparent_70%)]" />
+          {/* Back button - top left: a bare icon like the action row, with a
+              full 44px touch target. */}
           <button
             onClick={onClose}
-            className={cn(VIEWER_CONTROL, 'absolute top-4 left-4 z-20')}
+            className="absolute top-3 left-3 z-20 flex h-11 w-11 items-center justify-center text-white"
+            aria-label={_copy('copy.7d9eb7acb13e', { defaultValue: 'Close' })}
           >
-            <ArrowLeft className="w-5 h-5 text-white" />
+            <ArrowLeft className="w-6 h-6 text-white drop-shadow-lg" />
           </button>
           
           {/* The player's own buttons live in the bottom stack (see `phoneStack`). */}
@@ -3086,7 +3109,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
         onOpenChange={setShareToDmOpen}
         url={viewerShareUrl(window.location.origin + postSharePath(currentShort.id, currentShort.articleSlug))}
       />
-      <Drawer open={menuOpen} onOpenChange={open => { if (!open) closeOptions(); }}>
+      <Drawer open={shareSheetOpen || !!filtersOpen} onOpenChange={open => { if (!open) closeOptions(); }}>
         {/* On desktop a centred column under the player, not a sheet across the whole window. */}
         <DrawerContent scrollable glass={!scrollerHeader} hideHandle={!scrollerHeader}
           className={scrollerHeader ? 'scroller-drawer' : 'px-4 pb-6 md:left-[calc(50%_-_15rem)] md:right-auto md:w-[30rem]'}>
@@ -3211,25 +3234,13 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
                 isOwner={!!isOwnShort}
                 onStart={() => { setIsPaused(true); setShareSheetOpen(false); onClose(); }} />
             )}
-            {visibility === 'public' && (!currentShort.visibility || currentShort.visibility === 'public') && (
-              <button
-                onClick={() => {
-                  setShareSheetOpen(false);
-                  if (!walletAddress) { openLoginModal(); return; }
-                  setShareToDmOpen(true);
-                }}
-                className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
-              >
-                <Share2 className="w-5 h-5" />{_copy("copy.20e392c29da3", { defaultValue: "Send in a message" })}
-              </button>
-            )}
             {/* Bookmark / pin / post info — the same three the feed card's
                 menu and action bar carry. */}
             {playableVideo && !downloadGate.isGated && (
               <button onClick={() => {
                 setShareSheetOpen(false);
                 setIsPaused(true);
-                void downloadVideo({ url: currentShort.videoUrl, title: currentShort.title || "video", username: currentShort.creatorUsername || currentShort.username, postId: currentShort.id, thumbnail: currentShort.thumbnail || null });
+                void downloadVideo({ url: currentShort.videoUrl, title: currentShort.title || "video", username: currentShort.creatorUsername || currentShort.username, avatarUrl: cdnImageSource(currentShort.avatar), postId: currentShort.id, thumbnail: currentShort.thumbnail || null });
               }} className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left">
                 <Download className="w-5 h-5" /> {t("postOptions.download")}
               </button>
@@ -3254,8 +3265,6 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
               postId={currentShort.id}
               tokenId={parseInt(currentShort.id, 10) || undefined}
               isOwnPost={isOwnShort}
-              canShareToMoment={!currentShort.gated && currentShort.reelPost?.kind !== 'locked' && currentShort.reelPost?.kind !== 'mature'
-                && (!!currentShort.reelPost || playableVideo || !!currentShort.imageUrls?.length) && canShareToMoment(currentShort)}
               onBeforeNavigate={() => { setShareSheetOpen(false); onClose(); }}
             />
             <button
@@ -3263,28 +3272,11 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
               className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
             >
               <Flag className="w-5 h-5" />{_copy("copy.5d0faf6c887c", { defaultValue: " Report" })}</button>
-            {!scrollerHeader && <button
-              onClick={handleCopyLink}
-              className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
-            >
-              <Link className="w-5 h-5" />{_copy("copy.d9a664a0310b", { defaultValue: " Copy Link" })}</button>}
             <button
               onClick={() => { setShareSheetOpen(false); setCommentsInitialTab('reposts'); setShowComments(true); }}
               className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
             >
               <Repeat2 className="w-5 h-5" />{_copy("copy.3c6161e34023", { defaultValue: " See Engagements" })}</button>
-            <button
-              onClick={handleRepost}
-              className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
-            >
-              <Share2 className="w-5 h-5" />{_copy("copy.ae3db03ac230", { defaultValue: " Repost" })}</button>
-            {canQuote && (
-              <button
-                onClick={handleQuote}
-                className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
-              >
-                <Quote className="w-5 h-5" />{_copy("copy.4b24c14ae0eb", { defaultValue: " Quote" })}</button>
-            )}
             {!isOwnShort && currentShort?.creatorId && !isCreatorFollowed(currentShort.creatorId) && (
               <button
                 onClick={handleFollow}
@@ -3352,6 +3344,78 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
             )}
           </div>
           )}
+        </DrawerContent>
+      </Drawer>
+
+      {/* Share, as in the app's share sheet: repost, quote, Moment, message,
+          link, WhatsApp, the device's own sheet and the embed code. Everything
+          else stays in the ⋯ options, so no action is in both. */}
+      <Drawer open={sharePanelOpen} onOpenChange={setSharePanelOpen}>
+        <DrawerContent scrollable glass className="px-4 pb-6 md:left-[calc(50%_-_15rem)] md:right-auto md:w-[30rem]">
+          <DrawerHeader className="relative pb-2">
+            <DrawerTitle className="text-white text-lg">{t('postOptions.share')}</DrawerTitle>
+          </DrawerHeader>
+          <div data-shorts-share-panel className="flex flex-col gap-1">
+            {shortIsPublic ? (
+              <button onClick={() => { setSharePanelOpen(false); if (!walletAddress) { openLoginModal(); return; } void handleRepost(); }} className={SHARE_ROW}>
+                <Repeat2 className="w-5 h-5" />{t('copy.f4fd9adb8f2d')}
+              </button>
+            ) : (
+              <p className="px-4 py-3 text-sm text-white/70">{t('postVisibility.noRepost')}</p>
+            )}
+            {canQuote && (
+              <button onClick={() => { setSharePanelOpen(false); handleQuote(); }} className={SHARE_ROW}>
+                <Quote className="w-5 h-5" />{t('copy.eb4cdebd82bf')}
+              </button>
+            )}
+            {canMomentShort && /^\d+$/.test(String(currentShort.id)) && (
+              <button data-share-to-moment onClick={() => {
+                setSharePanelOpen(false);
+                onClose();
+                const open = () => useStoriesStore.getState().openPostMoment(Number(currentShort.id));
+                if (isAuthenticated) open();
+                else openLoginModal({ then: open });
+              }} className={SHARE_ROW}>
+                <MomentAdd className="w-5 h-5" />{t('stories.shareToMoment')}
+              </button>
+            )}
+            {shortIsPublic && (
+              <button onClick={() => {
+                setSharePanelOpen(false);
+                if (!walletAddress) { openLoginModal(); return; }
+                setShareToDmOpen(true);
+              }} className={SHARE_ROW}>
+                <Send className="w-5 h-5" />{t('copy.20e392c29da3')}
+              </button>
+            )}
+            <button onClick={() => { setSharePanelOpen(false); handleCopyLink(); }} className={SHARE_ROW}>
+              <Link className="w-5 h-5" />{t('copy.724e78a3254c')}
+            </button>
+            <button onClick={() => {
+              setSharePanelOpen(false);
+              const url = viewerShareUrl(window.location.origin + postSharePath(currentShort.id, currentShort.articleSlug));
+              trackShare('whatsapp', { kind: 'post' });
+              window.open(`https://wa.me/?text=${encodeURIComponent(url)}`, '_blank', 'noopener,noreferrer');
+            }} className={SHARE_ROW}>
+              <MessageSquare className="w-5 h-5" />{t('copy.6a40edf1fc87')}
+            </button>
+            {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
+              <button onClick={() => {
+                setSharePanelOpen(false);
+                const url = viewerShareUrl(window.location.origin + postSharePath(currentShort.id, currentShort.articleSlug));
+                navigator.share({ title: currentShort.title || undefined, url })
+                  .then(() => trackShare('native', { kind: 'post' }))
+                  .catch(() => {});
+              }} className={SHARE_ROW}>
+                <PostShareIcon className="w-5 h-5" />{t('communities.shareLink')}
+              </button>
+            )}
+            {shortIsPublic && /^\d+$/.test(String(currentShort.id)) && (
+              <button onClick={() => { setSharePanelOpen(false); copyPostEmbedCode(currentShort.id, t); }} className={SHARE_ROW}>
+                <Code className="w-5 h-5" />{t('postOptions.copyEmbedCode')}
+              </button>
+            )}
+          </div>
         </DrawerContent>
       </Drawer>
 
