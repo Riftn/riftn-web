@@ -33,6 +33,10 @@ html[data-theme="scroller"] {
   --control-raised: #303034;
   --control-ink: #fff;
   --control-edge: #333;
+  --search-fill: var(--scroller-raised);
+  --search-fill-focus: #303035;
+  --search-depth: none;
+  --search-depth-focus: inset 0 0 0 1px var(--scroller-accent);
   --control-sheen: none;
   --control-shadow: none;
   background: black;
@@ -110,14 +114,6 @@ html[data-theme="scroller"] :is([data-main-panel], [data-theme-page-surface], [d
 html[data-theme="scroller"] :is([data-kit-section], [data-kit-pill], [data-kit-search-drawer]) {
   background-color: #1c1c1e;
   color: #fff;
-}
-html[data-theme="scroller"] [data-theme-button]:is([data-button-variant="secondary"], [data-button-variant="glass"]):not([data-on-media]) {
-  background: var(--control-raised);
-  color: var(--control-ink);
-}
-html[data-theme="scroller"] [data-theme-button][data-button-variant="default"]:not([data-on-media], [data-keep-dark], [data-keep-white], :disabled) {
-  background: var(--scroller-accent);
-  color: #000;
 }
 @media (max-height: 700px) {
   html[data-theme="scroller"] [data-scroller-rail] {
@@ -431,4 +427,61 @@ html[data-theme="scroller"] :is([data-glass-menu], [data-glass-tooltip], [data-c
   background-color: #1d1d20;
   color: #fafafa;
   border-color: var(--scroller-line);
+}
+
+/* Use the same action hierarchy in page content and portalled sheets. */
+html[data-theme="scroller"] {
+  & [data-theme-button]:is([data-button-variant="default"], [data-button-variant="secondary"], [data-button-variant="glass"], [data-button-variant="outline"]):not([data-on-media], [data-on-media] *, [data-keep-dark], [data-keep-white], [data-media-tile]),
+  & :is([data-follow-card], [data-follow-row]) [data-fc-follow] {
+    background: var(--scroller-raised);
+    color: hsl(var(--foreground));
+    border-color: transparent;
+    box-shadow: none;
+    text-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    font-weight: 700;
+    &:not(.rounded-full) { border-radius: 6px; }
+    &[data-button-variant="outline"] {
+      background: transparent;
+      border-color: var(--scroller-line);
+    }
+    &[data-button-variant="default"]:not(:disabled, [aria-disabled="true"]),
+    &[data-fc-follow]:enabled {
+      background: var(--scroller-accent);
+      color: #000;
+    }
+    &:active:not(:disabled) { filter: brightness(.85); }
+  }
+
+  /* The shared chat row supplies its own beam. Keep just one indicator. */
+  & [data-chat-tabs] [data-chat-tab][aria-selected="true"] {
+    box-shadow: none;
+    font-weight: 700;
+    &::after {
+      height: 3px;
+      bottom: 0;
+      background: var(--scroller-accent);
+      box-shadow: none;
+    }
+  }
+  & [data-search-surface]:not(.rounded-full) { border-radius: 8px; }
+  & [data-page-tabs][data-orientation="horizontal"] {
+    background: transparent;
+    border-radius: 0;
+    padding-block: 0;
+    box-shadow: inset 0 -1px var(--scroller-line);
+    & > [role="tab"] {
+      height: 100%;
+      background: transparent;
+      border-radius: 0;
+      color: hsl(var(--muted-foreground));
+      font-weight: 600;
+      &[aria-selected="true"] {
+        color: hsl(var(--foreground));
+        font-weight: 700;
+        box-shadow: inset 0 -3px var(--scroller-accent);
+      }
+    }
+  }
 }

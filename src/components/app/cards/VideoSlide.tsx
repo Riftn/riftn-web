@@ -27,6 +27,7 @@ import Pause from "@/components/ui/cut-icons/pause";
 import { motion } from 'framer-motion';
 import type { ShortVideo } from '@/types/feed.types';
 import { cn } from '@/lib/utils';
+import { VIEWER_CONTROL } from '@/lib/viewer-chrome';
 import { useResolvedThumbnail } from '@/lib/thumbnail-fallback';
 import { ShortsLiveGlow } from '@/components/app/video/ShortsLiveGlow';
 import { usePinchZoom } from '@/hooks/use-pinch-zoom';
@@ -807,7 +808,10 @@ const VideoSlideBody = memo(function VideoSlideBody({
       {isActive && captionSlot && !!short.videoUrl && !short.imageUrls?.length && (
         <div className="absolute inset-x-0 top-0 bottom-[34%] z-20 pointer-events-none">
           <Suspense fallback={null}>
-            <VideoSubtitleOverlay tokenId={short.id} videoRef={videoRef} buttonPortalTarget={captionSlot} plainButton />
+            <VideoSubtitleOverlay tokenId={short.id} videoRef={videoRef} buttonPortalTarget={captionSlot} plainButton
+              // On phones the CC button sits in the player row and wears the
+              // same control as speed, full screen and sound (and their theme tints).
+              buttonClassName={phoneStage ? VIEWER_CONTROL : undefined} />
           </Suspense>
         </div>
       )}

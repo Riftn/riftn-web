@@ -71,6 +71,7 @@ import { useBlockAuthor } from '@/hooks/use-block-author';
 import { useAuth } from '@/contexts/AuthContext';
 import { useEngagementWeight } from '@/hooks/use-engagement-weight';
 import { useBookmarkPost } from '@/hooks/use-bookmarks';
+import { usePostSaveCount } from '@/hooks/use-post-save-count';
 import { voteOnPost, reactToPost, isFollowing as checkIsFollowing, updateTokenVisibility, type TokenVisibility } from '@/lib/api/dehub';
 import {
   applyReactionDelta,
@@ -932,6 +933,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
 
   // Bookmark hook
   const { isBookmarked, isLoading: isBookmarkLoading, toggleBookmark } = useBookmarkPost(postId || '');
+  const saveCount = usePostSaveCount(postId);
   
   // Sync voting state from short data when changing videos
   // Check vote cache first to preserve optimistic updates across scroll
@@ -1972,6 +1974,21 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
         <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{formatCount(tipCount)}</span>
       </button>
 
+      {/* Save, with how many people saved it, on the phone row. */}
+      {!desktop && theme !== 'scroller' && (
+        <button
+          data-shorts-save
+          onClick={() => toggleBookmark()}
+          disabled={isBookmarkLoading}
+          className="flex min-w-10 items-center justify-center gap-1"
+          aria-pressed={isBookmarked}
+          aria-label={_copy("copy.1bac4007880b", { defaultValue: "Bookmark" })}
+        >
+          <Bookmark className={cn("w-5 h-5 drop-shadow-lg", isBookmarked ? "fill-yellow-500 text-yellow-500" : "text-white")} />
+          <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{formatCount(saveCount)}</span>
+        </button>
+      )}
+
       {/* Share */}
       <button
         data-scroller-share
@@ -2155,7 +2172,7 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
 
                   {/* Subtitles: the playing short puts its CC button in here. */}
                   {!currentShort?.reelPost && !currentShort?.imageUrls?.length && (
-                    <div ref={setCaptionSlot} data-shorts-caption-slot className={cn(VIEWER_CONTROL, "relative shrink-0 empty:hidden")} />
+                    <div ref={setCaptionSlot} data-shorts-caption-slot className="relative flex h-10 w-10 shrink-0 items-center justify-center empty:hidden" />
                   )}
 
                   {/* Full screen: a wide video also turns sideways where the browser allows it. */}
@@ -3042,13 +3059,18 @@ export function ShortsViewer({ scrollerHeader, onFeedMenu, feedOptions, menuOpen
           animate={{ opacity: (chromeHidden || showComments) ? 0 : 1 }}
           transition={{ duration: 0.25, ease: 'easeOut' }}
         >
-          {/* Back button - top left. All four buttons wear the black/50 square
-              and cut icons of the app's picture-in-picture button. */}
+          {/* A soft shade in the corner so the bare Back arrow reads on a
+              white picture too; it fades out with no visible edge. */}
+          <div aria-hidden="true" data-shorts-back-shade
+            className="!pointer-events-none absolute left-0 top-0 h-40 w-40 bg-[radial-gradient(circle_at_0_0,rgb(0_0_0/0.28),rgb(0_0_0/0.12)_40%,transparent_70%)]" />
+          {/* Back button - top left: a bare icon like the action row, with a
+              full 44px touch target. */}
           <button
             onClick={onClose}
-            className={cn(VIEWER_CONTROL, 'absolute top-4 left-4 z-20')}
+            className="absolute top-3 left-3 z-20 flex h-11 w-11 items-center justify-center text-white"
+            aria-label={_copy('copy.7d9eb7acb13e', { defaultValue: 'Close' })}
           >
-            <ArrowLeft className="w-5 h-5 text-white" />
+            <ArrowLeft className="w-6 h-6 text-white drop-shadow-lg" />
           </button>
           
           {/* The player's own buttons live in the bottom stack (see `phoneStack`). */}
