@@ -30,7 +30,7 @@ describe('live room reaction transport', () => {
     expect(mock.socket.emit).toHaveBeenCalledWith('stream.reaction', { streamId: 'room-a', reactionType: 'HEART', taps: 1 });
     expect(receiveA).not.toHaveBeenCalled();
     mock.listeners.get('stream.reaction')!.forEach(fn => fn({ streamId: 'room-a', reactionType: 'HEART', weight: 14, user: { address: '0xABC' } }));
-    expect(receiveA).toHaveBeenCalledExactlyOnceWith({ reactionType: 'HEART', weight: 14, address: '0xabc', isOwnReaction: false });
+    expect(receiveA).toHaveBeenCalledExactlyOnceWith({ reactionType: 'HEART', weight: 14, taps: 1, address: '0xabc', isOwnReaction: false });
     expect(receiveB).not.toHaveBeenCalled();
     a.leave(); b.leave();
     expect(mock.listeners.get('stream.reaction')!.size).toBe(0);
@@ -77,7 +77,7 @@ describe('live room reaction transport', () => {
     const sub = watchStreamReactions('room-a', receive);
     // A gateway that could not resolve the user still animates for the room.
     mock.listeners.get('stream.reaction')!.forEach(fn => fn({ streamId: 'room-a', reactionType: 'LIKE', weight: 1 }));
-    expect(receive).toHaveBeenCalledExactlyOnceWith({ reactionType: 'LIKE', weight: 1, address: null, isOwnReaction: false });
+    expect(receive).toHaveBeenCalledExactlyOnceWith({ reactionType: 'LIKE', weight: 1, taps: 1, address: null, isOwnReaction: false });
     sub.leave();
   });
   it('only marks the sending connection as the optimistic echo, even with the same wallet', () => {

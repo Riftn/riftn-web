@@ -705,7 +705,11 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
                           className="chat-body text-xs text-zinc-300"
                         />
                       ) : msg.message_type === 'image' && msg.image_url ? (
-                        <PublicAttachment url={msg.image_url}><img src={getMediaUrl(msg.image_url)} alt="" className="max-w-full max-h-24 rounded mt-0.5 cursor-zoom-in" onClick={() => setViewingImage(getMediaUrl(msg.image_url) || msg.image_url)} /></PublicAttachment>
+                        <>
+                          <PublicAttachment url={msg.image_url}><img src={getMediaUrl(msg.image_url)} alt="" className="max-w-full max-h-24 rounded mt-0.5 cursor-zoom-in" onClick={() => setViewingImage(getMediaUrl(msg.image_url) || msg.image_url)} /></PublicAttachment>
+                          {/* A picture sent with words keeps them: the caption rides in content. */}
+                          {msg.content?.trim() && <SidebarMessageBody content={msg.content} />}
+                        </>
                       ) : msg.message_type === 'gif' && (msg.image_url || msg.content) ? (
                         <img src={outsideImage(msg.image_url || msg.content)} alt="GIF" className="max-w-full max-h-20 rounded mt-0.5" />
                       ) : (msg.message_type === 'audio' || msg.message_type === 'voice') && (msg.audio_url || msg.image_url) ? (

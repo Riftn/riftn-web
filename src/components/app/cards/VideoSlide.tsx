@@ -27,6 +27,7 @@ import Pause from "@/components/ui/cut-icons/pause";
 import { motion } from 'framer-motion';
 import type { ShortVideo } from '@/types/feed.types';
 import { cn } from '@/lib/utils';
+import { VIEWER_CONTROL } from '@/lib/viewer-chrome';
 import { useResolvedThumbnail } from '@/lib/thumbnail-fallback';
 import { ShortsLiveGlow } from '@/components/app/video/ShortsLiveGlow';
 import { usePinchZoom } from '@/hooks/use-pinch-zoom';
@@ -807,7 +808,10 @@ const VideoSlideBody = memo(function VideoSlideBody({
       {isActive && captionSlot && !!short.videoUrl && !short.imageUrls?.length && (
         <div className="absolute inset-x-0 top-0 bottom-[34%] z-20 pointer-events-none">
           <Suspense fallback={null}>
-            <VideoSubtitleOverlay tokenId={short.id} videoRef={videoRef} buttonPortalTarget={captionSlot} plainButton />
+            <VideoSubtitleOverlay tokenId={short.id} videoRef={videoRef} buttonPortalTarget={captionSlot} plainButton
+              // On phones the CC button sits in the player row and wears the
+              // same control as speed, full screen and sound (and their theme tints).
+              buttonClassName={phoneStage ? VIEWER_CONTROL : undefined} />
           </Suspense>
         </div>
       )}
@@ -844,7 +848,8 @@ const VideoSlideBody = memo(function VideoSlideBody({
             initial={{ scale: 0, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
-            className="w-16 h-16 bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] rounded-xl flex items-center justify-center border border-white/10"
+            data-keep-dark
+            className="w-16 h-16 bg-black/30 backdrop-blur-[24px] backdrop-saturate-[180%] rounded-full flex items-center justify-center border border-white/20"
           >
             {showPlayIndicator === 'play' ? (
               <Play className="w-8 h-8 text-white fill-white ml-1" />
