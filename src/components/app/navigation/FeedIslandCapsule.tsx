@@ -1,3 +1,9 @@
+import { isHomePath } from '@/lib/home-path';
+import { Link, useLocation } from 'react-router-dom';
+import Search from '@/components/ui/cut-icons/search';
+import MessageEnvelope from '@/components/ui/cut-icons/message-envelope';
+import wordmark from '@/assets/riftn-wordmark-desktop-white.png';
+import { useChatInboxToggle } from '@/hooks/use-chat-inbox-dock';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useFeedRefresh } from '@/lib/feed-refresh';
 import { ElectricLogo } from './ElectricLogo';
@@ -14,7 +20,9 @@ import Menu from "@/components/ui/cut-icons/menu";
 import SlidersHorizontal from "@/components/ui/cut-icons/settings";
 import Plus from "@/components/ui/cut-icons/add";
 
-import { FEED_TABS } from '@/constants/app.constants';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { useShortsEnabled } from '@/contexts/ShortsEnabledContext';
+import { feedTabsFor } from '@/constants/app.constants';
 import { setFeedTabsOpen, toggleFeedTabs, useFeedTabsOpen } from '@/lib/feed-tabs-reveal';
 
 import { setFeedIslandPortal } from '@/lib/feed-island-portal';
@@ -58,6 +66,9 @@ export function FeedIslandCapsule({
   onCreatePost,
 }: FeedIslandCapsuleProps) {
   const { t: _copy } = _useCopy();
+  const { pathname } = useLocation();
+  const home = isHomePath(pathname);
+  const inbox = useChatInboxToggle();
   const refresh = useFeedRefresh();
   const show = visible || refresh.refreshing || refresh.progress > 0;
   const [tabValue, setTabValue] = useState(readActiveTab);
@@ -86,16 +97,49 @@ export function FeedIslandCapsule({
     document.addEventListener('pointerdown', close, true);
     return () => document.removeEventListener('pointerdown', close, true);
   }, [tabsOpen]);
-  const tab = FEED_TABS.find((t) => t.value === tabValue) ?? FEED_TABS[0];
+  const { shortsEnabled } = useShortsEnabled();
+  const tabs = feedTabsFor(useIsMobile(), shortsEnabled);
+  const tab = tabs.find((t) => t.value === tabValue) ?? tabs[0];
 
   return (
     <div
       ref={rootRef}
       data-feed-island
+      data-phone-home={home ? '' : undefined}
       aria-hidden={!show}
       className={`lg:hidden fixed left-1/2 z-[120] w-max h-11 isolate overflow-visible rounded-2xl transition-[opacity,transform] duration-300 ease-out ${show ? 'opacity-100 -translate-x-1/2 translate-y-0 scale-100' : 'pointer-events-none opacity-0 -translate-x-1/2 -translate-y-3 scale-90'}`}
       style={{ top: 'calc(env(safe-area-inset-top, 0px) + 0.375rem)' }}
     >
+      {home && <div className="relative z-10 bg-[#0f0f0f] text-white sm:hidden">
+        <div className="flex h-[50px] items-center pl-4 pr-1">
+          <button type="button" onClick={toggleFeedTabs} aria-expanded={tabsOpen} className="mr-auto flex h-11 items-center">
+            <FeedRefreshLogo><ElectricLogo active={show}><img src={wordmark} alt="Riftn" className="w-24 object-contain" /></ElectricLogo></FeedRefreshLogo>
+          </button>
+          <button onClick={onAvatarClick} aria-label={_copy('common.openMenu')} className="grid size-11 place-items-center">
+            {avatar ?? <Menu className="size-5" />}
+          </button>
+          <button data-chat-inbox-toggle onClick={isAuthenticated ? inbox.toggle : onAvatarClick} aria-label={_copy('nav.messages')} className="grid size-11 place-items-center">
+            <MessageEnvelope className="size-[22px]" />
+          </button>
+          <button onClick={onBellClick} aria-label={_copy('nav.notifications')} className="grid size-11 place-items-center">
+            <NotificationBell unread={unread} active={visible && !tabsOpen} />
+          </button>
+          <Link to="/app/explore" aria-label={_copy('common.search')} className="grid size-11 place-items-center"><Search className="size-[22px]" /></Link>
+        </div>
+        <div className="flex h-[46px] items-center overflow-x-auto px-1 [scrollbar-width:none]">
+          <button onClick={toggleFeedTabs} aria-expanded={tabsOpen} aria-label={_copy('common.openMenu')} className="grid size-11 shrink-0 place-items-center"><Plus className="size-5" /></button>
+          {tabs.map(({ value, label }) => (
+            <button key={value} aria-pressed={tabValue === value} className="h-11 shrink-0 text-[15px] font-semibold"
+              onClick={event => {
+                event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                setFeedTabsOpen(false);
+                window.dispatchEvent(new CustomEvent('home-feed-select', { detail: value }));
+              }}>
+              <span className={`rounded-full px-3 py-2 ${tabValue === value ? 'bg-white/10' : ''}`}>{label}</span>
+            </button>
+          ))}
+        </div>
+      </div>}
       {/* Centre crest: avatar left, bell right, mark dead centre. Guests
           open the login drawer from the mark; members open the feed list.
           The pill hugs its contents and the two side columns share one
@@ -150,7 +194,7 @@ export function FeedIslandCapsule({
           className="w-full overflow-hidden rounded-2xl pt-11 text-white pointer-events-auto"
         >
         <div className="p-1.5">
-          {FEED_TABS.map(({ value, label, icon: Icon }) => (
+          {tabs.map(({ value, label, icon: Icon }) => (
             <button
               key={value}
               role="menuitem"
