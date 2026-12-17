@@ -5,6 +5,7 @@ import Check from "@/components/ui/cut-icons/check";
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { isLightChoice } from '@/lib/theme-light';
 import { PremiumCheckoutModal } from '@/components/premium/PremiumCheckoutModal';
 import { toast } from 'sonner';
 import { usePlanFromLink } from '@/hooks/usePlanFromLink';
@@ -266,7 +267,7 @@ function BillingToggle({
   const { t } = useTranslation();
   const { theme, themeChoice } = useAppTheme();
   // The pale metallic key vanishes on paper; light themes use the solid ink key.
-  const light = theme === 'light' || themeChoice === 'system-light';
+  const light = isLightChoice(themeChoice);
   const active = billing === value;
   return (
     <button

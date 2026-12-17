@@ -1313,6 +1313,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
         voiceMaxDuration={29}
           onSendMessage={handleSendMessage}
           canSend={canSendPublic}
+          quickPhotos
           allowTimer={false}
           replyTo={replyTo}
           onCancelReply={handleCancelReply}

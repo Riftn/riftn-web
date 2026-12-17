@@ -808,6 +808,9 @@ export function ActionBar({
       // The third tap upgrades to ❤️ even though the second tap's 👍 already
       // set isLiked, so only the plain like defers to an existing positive vote.
       if (reaction === 'like' && isLiked) return;
+      // A phone double tap sends the preferred reaction only when you have no
+      // positive reaction yet; it never swaps one you already chose.
+      if (detail.preferred && isLiked) return;
       // Past the guards, so this one is really happening: tell the burst to
       // draw. It listens here rather than to the gesture so a refused tap
       // stays silent instead of replaying a like that never moved.
