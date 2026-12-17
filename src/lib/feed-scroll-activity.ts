@@ -1,4 +1,5 @@
 const settledListeners = new Set<() => void>();
+const startListeners = new Set<() => void>();
 let scrolling = false;
 let touching = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -16,11 +17,25 @@ function scheduleSettled() {
 }
 
 /** One passive listener set; dimension corrections wait for the gesture and momentum. */
-export function subscribeFeedScrollSettled(listener: () => void) {
+export function subscribeFeedScrollSettled(listener: () => void, onStart?: () => void) {
   if (!detach) {
-    const move = () => { scrolling = true; scheduleSettled(); };
+    const move = () => {
+      if (!scrolling) {
+        scrolling = true;
+        startListeners.forEach(startListener => startListener());
+      }
+      scheduleSettled();
+    };
     const start = () => { touching = true; move(); };
-    const end = () => { touching = false; scheduleSettled(); };
+    const end = (event: TouchEvent) => {
+      touching = (event.touches?.length ?? 0) > 0;
+      if (!touching) scheduleSettled();
+    };
+    const reset = () => {
+      touching = false;
+      if (scrolling) scheduleSettled();
+    };
+    window.addEventListener('blur', reset);
     window.addEventListener('wheel', move, { passive: true, capture: true });
     window.addEventListener('scroll', move, { passive: true, capture: true });
     window.addEventListener('touchstart', start, { passive: true, capture: true });
@@ -28,6 +43,7 @@ export function subscribeFeedScrollSettled(listener: () => void) {
     window.addEventListener('touchend', end, { passive: true, capture: true });
     window.addEventListener('touchcancel', end, { passive: true, capture: true });
     detach = () => {
+      window.removeEventListener('blur', reset);
       window.removeEventListener('wheel', move, { capture: true });
       window.removeEventListener('scroll', move, { capture: true });
       window.removeEventListener('touchstart', start, { capture: true });
@@ -38,8 +54,10 @@ export function subscribeFeedScrollSettled(listener: () => void) {
     };
   }
   settledListeners.add(listener);
+  if (onStart) startListeners.add(onStart);
   return () => {
     settledListeners.delete(listener);
+    if (onStart) startListeners.delete(onStart);
     if (!settledListeners.size) { detach?.(); detach = undefined; }
   };
 }

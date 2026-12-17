@@ -91,6 +91,16 @@ import { applyNavOrder, liveNavId } from '@/lib/nav-order';
 import { useNavOrderEditor } from '@/hooks/use-nav-order';
 import { useDragReorder } from '@/hooks/use-drag-reorder';
 
+// Tapped tab: a quick press-in and settle on the icon only, skipped under reduced motion.
+function popNavGlyph(tab: HTMLElement) {
+  const glyph = tab.querySelector<HTMLElement>('[data-nav-glyph]');
+  if (!glyph?.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
+  glyph.animate(
+    [{ transform: 'scale(1)' }, { transform: 'scale(0.82)', offset: 0.35 }, { transform: 'scale(1.06)', offset: 0.7 }, { transform: 'scale(1)' }],
+    { duration: 320, easing: 'cubic-bezier(0.25,0.8,0.25,1)' },
+  );
+}
+
 // Every link in this bar is an icon and nothing else, so without a name each
 // one reads to a screen reader as "link" — 25 of them on the 2026-09-02
 // Lighthouse run. The English `label` below is the lookup key for the
@@ -576,7 +586,7 @@ export function MobileBottomNav() {
                   // State as well as the query: a second tap after leaving the
                   // room has the same URL, and only fresh state reopens it.
                   state={item.path === LIVE_CHAT_PATH ? { openPublicChat: true } : undefined}
-                  onClick={(e) => handleProtectedNavClick(e, item.path, item.requiresAuth)}
+                  onClick={(e) => { popNavGlyph(e.currentTarget); handleProtectedNavClick(e, item.path, item.requiresAuth); }}
                   onTouchStart={() => preloadRoute(item.path)}
                   onPointerEnter={() => preloadRoute(item.path)}
                   aria-label={item.label === 'Explore' ? t('nav.explore') : navLabel(item.label)}
@@ -589,7 +599,7 @@ export function MobileBottomNav() {
                   )}
                   style={{ ...drag.style, width: '20%' }}
                 >
-                  <div className="relative w-5 h-5 md:w-6 md:h-6">
+                  <div data-nav-glyph className="relative w-5 h-5 md:w-6 md:h-6">
                     {item.label === 'Home' && isHomeRefreshing ? (
                       <Loader2 className="w-5 h-5 md:w-6 md:h-6 animate-spin drop-shadow-[0_0_12px_rgba(255,255,255,0.9)]" />
                     ) : item.label === 'Messages' ? (

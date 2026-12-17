@@ -49,6 +49,8 @@ import {
 } from '@/hooks/use-superpowers';
 import type { SuperPowerKey } from '@/lib/api/dehub/superpowers';
 import { waitForSignalFlareReceipt } from '@/lib/api/dehub/superpowers';
+import { localizeSuperPower } from '@/i18n/superpower-copy';
+import { superpowerErrorText } from '@/lib/superpower-error-text';
 import { LiveGiftBuyDrawer } from '@/components/app/live/LiveGiftBuyDrawer';
 
 interface BoostModalProps {
@@ -60,7 +62,7 @@ interface BoostModalProps {
 
 export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModalProps) {
   const { t: _copy } = _useCopy();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { walletAddress } = useAuth();
   // A teammate can change the allowance while this dialog is closed.
   const { data: status, isLoading, isError } = useSuperpowers(open, 0);
@@ -95,8 +97,11 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
   }, [postInfo?.minter, walletAddress]);
 
   const powers = useMemo(
-    () => spendablePowers(status, postInfo?.createdAt, isOwnPost),
-    [status, postInfo?.createdAt, isOwnPost],
+    () =>
+      spendablePowers(status, postInfo?.createdAt, isOwnPost).map(power =>
+        localizeSuperPower(power, i18n.language),
+      ),
+    [status, postInfo?.createdAt, isOwnPost, i18n.language],
   );
 
   // Clear the choice on close so every opening starts neutral and the user
@@ -138,14 +143,14 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
         onSuccess: booking => {
           const isNotification = chosen === 'signal_flare' || chosen === 'harpoon';
           if (isNotification) {
-            const label = chosen === 'harpoon' ? 'Harpoon' : 'Signal Flare';
+            const label = active?.label ?? '';
             toast.promise(waitForSignalFlareReceipt(booking.id), {
-              loading: _copy("copy.6310c4498df1", { defaultValue: "{{value1}} sent. Counting notifications...", value1: label }),
+              loading: _copy("copy.6310c4498df1", { value1: label }),
               success: recipients =>
                 recipients === null
-                  ? _copy("copy.f56abda33b4f", { defaultValue: "{{value1}} sent. The final count will appear in Past usage.", value1: label })
-                  : _copy("copy.465e9ba799d1", { defaultValue: "{{value1}} notified {{count}} people", value1: label, count: recipients }),
-              error: _copy("copy.f56abda33b4f", { defaultValue: "{{value1}} sent. The final count will appear in Past usage.", value1: label }),
+                  ? _copy("copy.f56abda33b4f", { value1: label })
+                  : t('superpowers.flareNotified', { label, count: recipients }),
+              error: _copy("copy.f56abda33b4f", { value1: label }),
             });
           } else {
             toast.success(
@@ -158,11 +163,16 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
           }
           onOpenChange(false);
         },
-        // The server writes these sentences for a person to read — "That post
-        // is over 14 days old", "That account is private and cannot be
-        // targeted". Show its words rather than a generic failure.
+        // Known server sentences are translated; unknown ones fall back to a translated line.
         onError: (error: unknown) =>
-          toast.error(error instanceof Error ? error.message : t('superpowers.boostFailed')),
+          toast.error(
+            superpowerErrorText(
+              error,
+              t,
+              i18n.language,
+              chosen === 'signal_flare' || chosen === 'harpoon' ? 'superpowers.errors.flareFailed' : 'superpowers.boostFailed',
+            ),
+          ),
       },
     );
   };
