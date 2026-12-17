@@ -1778,7 +1778,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
 
         {/* A photo post can carry a poll too, under the caption as on text posts.
             On the post page the page itself places it. */}
-        {!postPage && !isLocked && !isSubGated && !isPPV && parseInt(post.id, 10) > 0 && <PollCard tokenId={parseInt(post.id, 10)} />}
+        {!postPage && !isLocked && !isSubGated && !isPPV && parseInt(post.id, 10) > 0 && <PollCard tokenId={parseInt(post.id, 10)} postTranslated={isTranslated} />}
         {!postPage && !isLocked && !isSubGated && !isPPV && post.hasQuiz && parseInt(post.id, 10) > 0 && <LazyQuizCard tokenId={parseInt(post.id, 10)} />}
 
         {/* The creator's Shop board — affiliate links, opened in place. */}

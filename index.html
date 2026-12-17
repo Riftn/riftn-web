@@ -165,8 +165,10 @@
           if (now.getFullYear() === 2026 && now.getMonth() === 9 && now.getDate() === 31 &&
               localStorage.getItem('dehub.halloween2026.optOut') !== '1') t = 'horror';
           // System Light runs as System with a light tone (ThemeContext SYSTEM_LIGHT).
-          var tone = t === 'system-light' ? 'light' : 'dark';
-          if (tone === 'light') t = 'system';
+          // Scroller Light runs as Scroller with the same light tone (SCROLLER_LIGHT).
+          var tone = t === 'system-light' || t === 'scroller-light' ? 'light' : 'dark';
+          if (t === 'system-light') t = 'system';
+          if (t === 'scroller-light') t = 'scroller';
           // Colourful runs as System with colour on top (ThemeContext COLOURFUL).
           if (t === 'colourful') { t = 'system'; d.dataset.colourful = ''; }
           d.dataset.theme = t;
@@ -317,6 +319,8 @@
               };
               var lastY = 0; // nothing is scrolled at parse time
               var onScroll = function () {
+                // Once the welcome sheet clears, never force layout on feed scrolls.
+                if (d.dataset.feedLoading !== 'on') return;
                 var y = scrollTopNow();
                 if (y > lastY) unfrost();
                 lastY = y;
@@ -549,11 +553,14 @@
             window.__DEHUB_FEED_VIEWER__ = live
               ? (localStorage.getItem("dehub_wallet") || "").toLowerCase() || null
               : null;
+            var feedAbort = new AbortController();
+            var feedTimer = setTimeout(function () { feedAbort.abort(); }, 6000);
             window.__DEHUB_FEED__ = fetch(
               "https://api.dehub.io/api/feed?page=1&limit=10&sortBy=createdAt&sortOrder=desc&status=all",
-              { headers: h }
+              { headers: h, signal: feedAbort.signal }
             ).then(function (r) { return r.ok ? r.json() : null; })
-             .catch(function () { return null; });
+             .catch(function () { return null; })
+             .finally(function () { clearTimeout(feedTimer); });
 
             // First poster: on phones the first feed card's <video poster> is
             // the LCP, and the app only names it after the entry bundle has

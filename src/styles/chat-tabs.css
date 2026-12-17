@@ -8,8 +8,9 @@
   --ct-ink: #fff;
   --ct-idle: rgb(161 161 170);
 }
-html[data-theme='system'] [data-chat-tabs] { --ct-accent: #fff; --ct-accent-ink: #0b0b0c; }
-html:is([data-system-tone='light'], [data-theme='light'], [data-theme='minimal']) [data-chat-tabs] {
+html:is([data-theme='system'], [data-theme='minimal']) [data-chat-tabs] { --ct-accent: #fff; --ct-accent-ink: #0b0b0c; }
+/* Minimal is the black theme; only Minimal Light ('light') takes ink. */
+html:is([data-system-tone='light'], [data-theme='light']) [data-chat-tabs] {
   --ct-accent: #0b0b0c;
   --ct-accent-ink: #fff;
   --ct-soft: rgb(11 11 13 / 0.06);
@@ -171,7 +172,7 @@ html[data-theme]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
   transform: translateX(12px);
   background: #0b0b0c;
 }
-html:is([data-system-tone='light'], [data-theme='light'], [data-theme='minimal']) [data-chat-groups-switch][aria-checked='true'] [data-knob] {
+html:is([data-system-tone='light'], [data-theme='light']) [data-chat-groups-switch][aria-checked='true'] [data-knob] {
   background: #fff;
 }
 @media (prefers-reduced-motion: reduce) {
