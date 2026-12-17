@@ -4,9 +4,9 @@
  * and a chip beside it that opens the chooser.
  *
  * Typing lists matching channels under the field; picking one plays it.
- * The chip opens the filter chooser (All, Your channels, Movies, Sports, then
- * themes, then countries, A to Z or by channel count), which sets the
- * channels the player moves through.
+ * The chip opens the filter chooser (All, Your channels, then themes such as
+ * Movies, Sports and News, then countries, A to Z or by channel count), which
+ * sets the channels the player moves through.
  *
  * @module components/app/tv/TVFilterBar
  */
@@ -32,13 +32,13 @@ import {
   sortTVFilterOptions,
   getCountryFlag,
   searchTVChannels,
-  TV_FILTER_MOVIES,
-  TV_FILTER_SPORTS,
   TV_FILTER_STARRED,
+  themeOfFilter,
   type TVCategory,
   type TVChannel,
   type TVCountryFilter,
   type TVFilterSort,
+  type TVTheme,
 } from '@/lib/api/live-tv';
 import { toggleChannelStar, useStarredChannelIds } from '@/lib/tv-starred';
 import { TV_APP_COPY } from '@/lib/tv-app-copy';
@@ -58,6 +58,19 @@ interface TVFilterBarProps {
 }
 
 const SORT_KEY = 'tv-filter-sort';
+
+const THEME_KEYS: Record<TVTheme, string> = {
+  business: 'tv.themeBusiness',
+  entertainment: 'tv.themeEntertainment',
+  education: 'tv.themeEducation',
+  kids: 'tv.themeKids',
+  movies: 'tv.filterMovies',
+  music: 'tv.themeMusic',
+  news: 'tv.themeNews',
+  religious: 'tv.themeReligious',
+  sports: 'tv.filterSports',
+  other: 'tv.themeOther',
+};
 
 function readSort(): TVFilterSort {
   try { return localStorage.getItem(SORT_KEY) === 'count' ? 'count' : 'az'; } catch { return 'az'; }
@@ -112,19 +125,22 @@ export function TVFilterBar({ filter, onFilterChange, currentId, onPick, onActiv
     setSort(next);
     try { localStorage.setItem(SORT_KEY, next); } catch { /* private mode */ }
   };
-  const sorted = sortTVFilterOptions(baseCountries, sort);
+  // Themes sort by the label the viewer reads, not the English one.
+  const translated = baseCountries.map((c) => {
+    const theme = themeOfFilter(c.id);
+    return theme ? { ...c, label: t(THEME_KEYS[theme]) } : c;
+  });
+  const sorted = sortTVFilterOptions(translated, sort);
   const options: TVCategory[] = !starredIds.length || !sorted.length
     ? sorted
     : [sorted[0], { id: TV_FILTER_STARRED, label: 'Your channels', count: starredIds.length }, ...sorted.slice(1)];
 
   const label = (id: TVCountryFilter) => {
-    switch (id) {
-      case 'all': return t('tv.filterCountry');
-      case TV_FILTER_STARRED: return t('tv.filterYourChannels');
-      case TV_FILTER_MOVIES: return t('tv.filterMovies');
-      case TV_FILTER_SPORTS: return t('tv.filterSports');
-      default: return options.find((o) => o.id === id)?.label ?? id;
-    }
+    if (id === 'all') return t('tv.filterCountry');
+    if (id === TV_FILTER_STARRED) return t('tv.filterYourChannels');
+    const theme = themeOfFilter(id);
+    if (theme) return t(THEME_KEYS[theme]);
+    return options.find((o) => o.id === id)?.label ?? id;
   };
   const optionLabel = (cat: TVCategory) => (cat.id === 'all' ? t('tv.filterAll') : label(cat.id));
 

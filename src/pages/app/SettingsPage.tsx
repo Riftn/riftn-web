@@ -178,10 +178,12 @@ import { BrowserNotificationsSetting } from '@/components/app/settings/BrowserNo
 import { PostLandingSetting } from '@/components/app/settings/PostLandingSetting';
 import { FeedSeparatorSetting } from '@/components/app/settings/FeedSeparatorSetting';
 import { ShareIconSetting } from '@/components/app/settings/ShareIconSetting';
+import { DoubleTapReactionSetting } from '@/components/app/settings/DoubleTapReactionSetting';
 import { ChatTextSizeSetting } from '@/components/app/settings/ChatTextSizeSetting';
 import { setActivityBarHidden, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
 import { ChatOwnBubbleSetting, MessagesPillsSetting } from '@/components/app/settings/ChatOwnBubbleSetting';
 import { ChristmasIntroSetting } from '@/components/app/settings/ChristmasIntroSetting';
+import { ChristmasDecorSetting } from '@/components/app/settings/ChristmasDecorSetting';
 import { NavBarColourSetting, NavCentreSetting, NavShrinkSetting } from '@/components/app/settings/NavBarSetting';
 import { LoginLookSetting } from '@/components/app/settings/LoginLookSetting';
 import { ArrivalLookSetting } from '@/components/app/settings/ArrivalLookSetting';
@@ -487,9 +489,11 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
         subtitle={t('settings.manageAccount')}
         actions={
           <div className="flex items-center gap-1">
-            <IslandAction label={mode.label} onClick={mode.toggle}>
-              {mode.light ? <Moon className="size-[18px]" /> : <Sun className="size-[18px]" />}
-            </IslandAction>
+            {mode.available && (
+              <IslandAction label={mode.label} onClick={mode.toggle}>
+                {mode.light ? <Moon className="size-[18px]" /> : <Sun className="size-[18px]" />}
+              </IslandAction>
+            )}
             <div className="hidden md:flex">
             <IslandAction label={t('settings.logOut')} onClick={requestSignOut} disabled={isLoggingOut}>
               {isLoggingOut ? <ButtonLoader /> : <LogOut className="h-[18px] w-[18px]" />}
@@ -2948,6 +2952,7 @@ const THEME_OPTIONS = [
   { value: 'horror', labelKey: 'settings.horror', available: true },
   { value: 'colourful', labelKey: 'settings.colourful', available: true },
   { value: 'scroller', labelKey: 'settings.scroller', available: true },
+  { value: 'scroller-light', labelKey: 'settings.scroller', available: true },
   { value: 'immersive', labelKey: 'settings.immersive', available: true },
 ];
 
@@ -2977,7 +2982,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
               <ThemePreviewCard
                 key={option.value}
                 value={option.value}
-                label={option.value === 'scroller' ? 'Scroller' : t(option.labelKey)}
+                label={option.value === 'scroller' ? 'Scroller' : option.value === 'scroller-light' ? 'Scroller Light' : t(option.labelKey)}
                 active={themeChoice === option.value}
                 available={option.available}
                 onSelect={() => {
@@ -3073,6 +3078,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
           <FeedSeparatorSetting />
           <FeedPostBgSetting />
           <PostHeartSetting />
+          <DoubleTapReactionSetting />
           <ShareIconSetting />
           <NavBarColourSetting />
           <NavCentreSetting />
@@ -3148,6 +3154,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
           <DataSaverToggle />
           <ShowAnimationsToggle />
           <ChristmasIntroSetting />
+          <ChristmasDecorSetting />
           <WideVideoModeRow />
           <ShortsEnabledToggle />
           <LeftHandedToggle />

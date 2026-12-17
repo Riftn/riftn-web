@@ -29,6 +29,9 @@ import { FEED_TAB_ICON_SCALE, feedTabIconTransform, feedTabsFor } from '@/consta
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useShortsEnabled } from '@/contexts/ShortsEnabledContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { useChristmasDecor } from '@/lib/christmas-decor';
+import { LazyXmasHomeIcon, LazyXmasPillDecor } from '@/components/app/christmas/xmas-decor-lazy';
+import { isLightChoice } from '@/lib/theme-light';
 import { FeedFilterAnchor } from '@/components/app/navigation/FeedFilterAnchor';
 import { FeedPillGlow } from '@/components/app/navigation/FeedPillGlow';
 import { setFeedTabsOpen } from '@/lib/feed-tabs-reveal';
@@ -150,7 +153,9 @@ export default function HomePage() {
   const { isCollapsed: sidebarCollapsed } = useSidebarCollapse();
   const isCollapsed = sidebarCollapsed && !immersive;
   const { theme, themeChoice } = useAppTheme();
-  const isLightTheme = (theme === 'light' || themeChoice === 'system-light');
+  // Christmas decorations (Settings > Appearance): snowy Home, lights and a bow on the pill.
+  const xmas = useChristmasDecor();
+  const isLightTheme = isLightChoice(themeChoice);
   // Immersive theme on phones: the tab pill rests hidden and the island capsule
   // (FeedIslandCapsule) opens it.
   const islandTopBar = theme === 'immersive';
@@ -1265,7 +1270,9 @@ export default function HomePage() {
                       isActive ? 'text-white' : 'text-zinc-400 hover:text-white'
                     )}
                   >
-                    {immersive ? tab.label : <tab.icon data-home-nav-glyph={tab.value === 'home' || undefined} className="relative z-10 w-4 h-4 origin-center" style={{ transform: feedTabIconTransform(tab.value) }} />}
+                    {immersive ? tab.label : (xmas && tab.value === 'home'
+                    ? <LazyXmasHomeIcon data-home-nav-glyph className="relative z-10 w-4 h-4 origin-center" style={{ transform: feedTabIconTransform(tab.value) }} fallback={<tab.icon data-home-nav-glyph={tab.value === 'home' || undefined} className="relative z-10 w-4 h-4 origin-center" style={{ transform: feedTabIconTransform(tab.value) }} />} />
+                    : <tab.icon data-home-nav-glyph={tab.value === 'home' || undefined} className="relative z-10 w-4 h-4 origin-center" style={{ transform: feedTabIconTransform(tab.value) }} />)}
                   </button>
 
                 );
@@ -1293,6 +1300,7 @@ export default function HomePage() {
         </div>
         {theme !== 'system' && <div ref={homeFiltersRef} className="contents" />}
         {!islandTopBar && <FeedPillGlow refreshing={isRefreshing} />}
+        {xmas && <LazyXmasPillDecor bow="sm" />}
         </div>
         {theme === 'system' && <div ref={homeFiltersRef} className="absolute inset-x-0 top-0 z-0 pointer-events-none" />}
         </FeedFilterAnchor>

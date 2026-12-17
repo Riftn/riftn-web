@@ -7,6 +7,9 @@
 html {
   --post-meta-grey: #a1a1aa; /* 7.8:1 on black */
 }
+html[data-theme='winter'] {
+  --post-meta-grey: #d3e9fa;
+}
 html:is([data-theme='light'], [data-system-tone='light']) {
   --post-meta-grey: #71717a; /* 4.8:1 on white */
 }
