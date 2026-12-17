@@ -11,6 +11,7 @@ import { formatDuration, formatViews, formatTimeAgo } from '@/lib/feed-utils';
 import { resolveViewCount } from '@/lib/engagement';
 import type { VideoItem, ImagePost, TextPost, FeedItem } from '@/types/feed.types';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { bumpSaveCount } from '@/hooks/use-post-save-count';
 
 export type BookmarkType = 'all' | 'liked' | 'history' | 'folders' | 'recent' | 'oldest' | 'ppv' | 'images' | 'videos' | 'music' | 'text';
 
@@ -512,6 +513,7 @@ export function useBookmarkPost(tokenId: string | number) {
     },
     onError: (_err, { next }) => {
       setOverride(!next);
+      bumpSaveCount(queryClient, tokenId, next ? -1 : 1);
       toast.error(_copy("copy.eb59ee20e10b", { defaultValue: "Failed to update bookmark" }));
     },
   });
@@ -528,6 +530,7 @@ export function useBookmarkPost(tokenId: string | number) {
 
     const next = !isBookmarked;
     setOverride(next);
+    bumpSaveCount(queryClient, tokenId, next ? 1 : -1);
     toast.success(next ? _copy("copy.037df3bbbaee", { defaultValue: "Saved to bookmarks" }) : _copy("copy.e4d2fa5b248e", { defaultValue: "Removed from bookmarks" }));
     toggleMutation.mutate({ next, onSaved });
   };
