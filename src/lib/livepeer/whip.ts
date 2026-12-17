@@ -23,6 +23,8 @@
 
 import { createLogger } from '@/lib/logger';
 import { paceDisplayFrames, type DisplayFramePacer } from './display-frame-pacer';
+import { displaySurfaceOf } from './display-capture';
+import { encodingForTrack } from './capture-card';
 import { ICE_SERVERS, waitForIceGathering, resolveSessionResource } from './ice';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 
@@ -216,6 +218,45 @@ function preferH264(transceiver: RTCRtpTransceiver): void {
 }
 
 /**
+ * Keep a shared screen's frame rate when the uplink or encoder is squeezed.
+ *
+ * Chromium's default for a screen picture trades frames away to keep every
+ * pixel sharp, which on a game or a player reads as stutter. Asking for
+ * maintain-framerate makes it drop resolution instead. The bitrate ceiling is
+ * set here too, because a stream that starts on the camera and switches to a
+ * screen mid-live otherwise keeps the camera's default ceiling for good.
+ */
+export async function tuneVideoSender(
+  sender: RTCRtpSender | undefined,
+  source: MediaStreamTrack | null | undefined,
+  encoding?: VideoEncoding,
+): Promise<void> {
+  if (!sender || !source || typeof sender.getParameters !== 'function') return;
+  const screen = displaySurfaceOf(source) !== 'unknown' || source.contentHint === 'motion';
+  if (!screen && !encoding) return;
+  const apply = async (withPreference: boolean) => {
+    const params = sender.getParameters() as RTCRtpSendParameters & { degradationPreference?: string };
+    if (!params.encodings?.length) return;
+    if (screen && withPreference) params.degradationPreference = 'maintain-framerate';
+    if (encoding) {
+      params.encodings[0].maxBitrate = encoding.maxBitrateKbps * 1000;
+      if (encoding.maxFramerate) params.encodings[0].maxFramerate = encoding.maxFramerate;
+    }
+    await sender.setParameters(params);
+  };
+  try {
+    await apply(true);
+  } catch {
+    // Engines that refuse the preference still take the bitrate ceiling.
+    try {
+      await apply(false);
+    } catch (error) {
+      logger.warn('Could not tune the video sender', error);
+    }
+  }
+}
+
+/**
  * Opens a WHIP session and starts sending `stream` to Livepeer.
  *
  * Resolves once the SDP exchange succeeds — which means the server accepted
@@ -299,6 +340,9 @@ export async function publishToWhip({
       }
       displayPacer?.stop();
       displayPacer = nextPacer;
+      if (track && displaySurfaceOf(track) !== 'unknown') {
+        await tuneVideoSender(sender, track, encodingForTrack(track));
+      }
     });
   };
 
@@ -528,6 +572,7 @@ export async function publishToWhip({
     // so the answer gets the same parameters.
     await pc.setRemoteDescription({ type: 'answer', sdp: withOpusFec(answer) });
     logger.info('WHIP negotiation complete', { hasResource: !!resourceUrl });
+    await tuneVideoSender(transceivers.video?.sender, videoTrack, videoEncoding);
 
     return { stop, replaceTrack, syncVideoEnabled };
   } catch (error) {

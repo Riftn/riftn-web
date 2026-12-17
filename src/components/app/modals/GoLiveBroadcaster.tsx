@@ -527,8 +527,11 @@ export function GoLiveBroadcaster({
   const [starved, setStarved] = useState(false);
   // Only one drawer of extras at a time — the broadcast preview is the point
   // of this panel and two open boards would push it off a laptop screen.
+  // Chat is open from the start: a host on a phone used to go live with no
+  // chat on screen until they found the chat button. A computer shows the
+  // chat column for both 'none' and 'chat', so this changes nothing there.
   const [openPanel, setOpenPanel] = useState<'none' | 'voice' | 'looks' | 'sounds' | 'chat' | 'guests' | 'scenes' | 'sources' | 'audio'>(
-    'none'
+    'chat'
   );
   const [effect, setEffect] = useState<VoiceEffectId>('none');
   const [switchingEffect, setSwitchingEffect] = useState(false);
