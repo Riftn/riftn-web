@@ -7041,6 +7041,39 @@ html body [data-video-card] [data-video-inline-tools] button {
   html[data-theme="immersive"] [data-cinematic]:not([data-cinematic-first]) [data-video-card] [data-card-head]:not([data-card-head="plain"]) { right: 3.5rem; }
 }
 
+/* Phone videos keep identity and actions in flow, outside playback.
+   Leave warnings, ads, live and audio cards on their own layouts. */
+@media (max-width: 639px) {
+  html[data-theme="immersive"] [data-cinematic] [data-video-card][data-feed-video]:has(> [data-media-full]):has(> [data-card-head]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    & > [data-media-full] {
+      grid-area: 1 / 1;
+    }
+    & > [data-media-full]::after {
+      content: none;
+    }
+    & > [data-card-head] {
+      grid-area: 2 / 1;
+      position: relative;
+      inset: auto;
+      align-items: center;
+      margin: 0.625rem 0.875rem 0;
+    }
+    & [data-head-options],
+    & [data-head-boost] {
+      display: flex !important;
+    }
+    & [data-card-info] > [data-caption-options] {
+      display: none;
+    }
+    & [data-card-info] > [data-caption-options] + .relative {
+      padding-right: 0;
+    }
+  }
+}
+
 /* Suppress theme glass frames while preserving keyboard focus outlines. */
 html body [data-video-card] [data-video-inline-tools] button::before,
 html body [data-video-card] [data-video-inline-tools] button::after {

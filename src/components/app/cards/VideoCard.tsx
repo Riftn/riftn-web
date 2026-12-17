@@ -2641,6 +2641,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, postCre
       data-video-card
       data-stats-token={video.isAd ? undefined : video.id}
       onContextMenu={video.isAd ? undefined : onPostContextMenu}
+      data-feed-video={!postPage && !video.isAudio && !video.isLivePost && !video.isAd ? '' : undefined}
       data-video-header-above={headerAboveMedia ? '' : undefined}
       onClick={isImmersive || stage ? undefined : handleCardClick}
       className={isImmersive || stage
