@@ -31,16 +31,13 @@ export type TVGenre = 'movies' | 'sports';
 
 /**
  * Filter ids. 'all', an exact country name from the database ('Italy',
- * 'USA'), or one of the pinned filters below that lead the strip.
+ * 'USA'), Your channels, or a theme: '@movies', '@sports' or '@theme:<key>'.
  */
 export type TVCountryFilter = string;
 export const TV_FILTER_STARRED = '@starred';
 export const TV_FILTER_MOVIES = '@movies';
 export const TV_FILTER_SPORTS = '@sports';
-const GENRE_FILTERS: Record<string, TVGenre> = {
-  [TV_FILTER_MOVIES]: 'movies',
-  [TV_FILTER_SPORTS]: 'sports',
-};
+export const TV_FILTER_THEME_PREFIX = '@theme:';
 
 // Same words the TV-browser screen (public/tv-lite/screen.html) and the app
 // (services/liveTv.service.ts) use, so a channel lands in the same row
@@ -61,30 +58,78 @@ export interface TVCategory {
   id: string;
   label: string;
   count: number;
-  /** 'theme' for genre groups (Music, Religious, News...), 'country' for places. Pinned filters leave it unset. */
+  /** 'theme' for the themes (Movies, Music, News...), 'country' for places. Pinned filters leave it unset. */
   kind?: 'theme' | 'country';
 }
 
 /** How the theme and country groups are ordered in the filter chooser. */
 export type TVFilterSort = 'az' | 'count';
 
-// Group names in the channel list that are a genre, not a place. A group like
-// 'Music;Religious' is a theme when every part is one of these.
-const THEME_WORDS = new Set([
-  'animation', 'kids', 'religious', 'business', 'classic', 'comedy', 'public', 'series',
-  'documentaries', 'entertainment', 'family', 'general', 'lifestyle', 'relax', 'music',
-  'news', 'weather', 'undefined', 'other', 'shopping', 'education', 'culture', 'cooking',
-  'travel', 'science', 'auto', 'outdoor', 'legislative', 'movies', 'sports',
-]);
+/** The fixed set of themes the chooser lists, one entry each. */
+export type TVTheme =
+  | 'business' | 'entertainment' | 'education' | 'kids' | 'movies'
+  | 'music' | 'news' | 'religious' | 'sports' | 'other';
+
+const THEME_LABELS: Record<TVTheme, string> = {
+  business: 'Business', entertainment: 'Entertainment', education: 'Education', kids: 'Kids',
+  movies: 'Movies', music: 'Music', news: 'News', religious: 'Religious', sports: 'Sports', other: 'Other',
+};
+
+// Group names in the channel list that are a genre, not a place, and the theme
+// each one counts under. A group like 'Music;Religious' is a theme group when
+// every part is one of these, and its channels count under every part's theme.
+const THEME_OF_WORD: Record<string, TVTheme> = {
+  business: 'business',
+  entertainment: 'entertainment', comedy: 'entertainment', series: 'entertainment',
+  classic: 'entertainment', lifestyle: 'entertainment', relax: 'entertainment',
+  culture: 'entertainment', cooking: 'entertainment', travel: 'entertainment',
+  shopping: 'entertainment', auto: 'entertainment', outdoor: 'entertainment',
+  education: 'education', documentaries: 'education', science: 'education',
+  kids: 'kids', animation: 'kids', family: 'kids',
+  movies: 'movies',
+  music: 'music',
+  news: 'news', weather: 'news', legislative: 'news', public: 'news',
+  religious: 'religious',
+  sports: 'sports',
+  general: 'other', undefined: 'other', other: 'other',
+};
+
+function groupParts(group: string): string[] {
+  return group.split(';').map((p) => p.replace(/\(.*?\)/g, '').trim().toLowerCase()).filter(Boolean);
+}
 
 export function isThemeGroup(group: string): boolean {
-  const parts = group.split(';').map((p) => p.replace(/\(.*?\)/g, '').trim().toLowerCase()).filter(Boolean);
-  return parts.length > 0 && parts.every((p) => THEME_WORDS.has(p));
+  const parts = groupParts(group);
+  return parts.length > 0 && parts.every((p) => Object.prototype.hasOwnProperty.call(THEME_OF_WORD, p));
+}
+
+/** A channel's themes: its group's themes when the group is a theme group, plus Movies or Sports from its genre. */
+export function channelThemes(ch: Pick<TVChannel, 'country' | 'genre'>): Set<TVTheme> {
+  const themes = new Set<TVTheme>();
+  if (isThemeGroup(ch.country)) for (const p of groupParts(ch.country)) themes.add(THEME_OF_WORD[p]);
+  if (ch.genre) themes.add(ch.genre);
+  return themes;
+}
+
+/** Filter id for a theme. Movies and Sports keep their old ids so saved filters still work. */
+export function themeFilterId(theme: TVTheme): string {
+  if (theme === 'movies') return TV_FILTER_MOVIES;
+  if (theme === 'sports') return TV_FILTER_SPORTS;
+  return TV_FILTER_THEME_PREFIX + theme;
+}
+
+/** The theme a filter id stands for, or null when it is not a theme filter. */
+export function themeOfFilter(id: string): TVTheme | null {
+  if (id === TV_FILTER_MOVIES) return 'movies';
+  if (id === TV_FILTER_SPORTS) return 'sports';
+  if (!id.startsWith(TV_FILTER_THEME_PREFIX)) return null;
+  const key = id.slice(TV_FILTER_THEME_PREFIX.length);
+  return Object.prototype.hasOwnProperty.call(THEME_LABELS, key) ? key as TVTheme : null;
 }
 
 /**
  * Themes first, then countries; inside each, A to Z or by channel count.
- * Pinned filters (All, Movies, Sports...) keep their place at the top.
+ * Pinned filters (All, Your channels) keep their place at the top.
  */
 export function sortTVFilterOptions<T extends TVCategory>(options: T[], sort: TVFilterSort): T[] {
   const pinned = options.filter((o) => !o.kind);
@@ -387,13 +432,15 @@ export async function getTVChannelsByCountry(
   }
 
   let filtered: TVChannel[];
-  
+  const theme = themeOfFilter(country);
+
   if (country === 'all') {
     return inViewerOrder(allChannels, viewerLanguages()).slice(0, limit);
-  } else if (GENRE_FILTERS[country]) {
-    const genre = allChannels.filter((ch) => ch.genre === GENRE_FILTERS[country]);
-    return inViewerOrder(genre, viewerLanguages()).slice(0, limit);
+  } else if (theme) {
+    const themed = allChannels.filter((ch) => channelThemes(ch).has(theme));
+    return inViewerOrder(themed, viewerLanguages()).slice(0, limit);
   } else {
+    // Any other id is an exact group, so an old saved filter like 'Music;Religious' still works.
     filtered = allChannels.filter((ch) => ch.country === country);
   }
   
@@ -449,34 +496,35 @@ export async function searchTVChannels(
 }
 
 /**
- * Available filters with channel counts: All, Movies, Sports, then theme
- * groups, then countries, each A to Z. Re-sort with sortTVFilterOptions.
+ * Available filters with channel counts: All, then the themes (Movies,
+ * Sports, Music, News...), then countries, each A to Z. A channel with several
+ * themes counts under each. Re-sort with sortTVFilterOptions.
  */
 export async function getAvailableCountries(): Promise<TVCategory[]> {
   const allChannels = await fetchAllChannels();
   const countMap = new Map<string, number>();
+  const themeCounts = new Map<TVTheme, number>();
 
   for (const ch of allChannels) {
+    for (const theme of channelThemes(ch)) themeCounts.set(theme, (themeCounts.get(theme) || 0) + 1);
+    if (isThemeGroup(ch.country)) continue;
     countMap.set(ch.country, (countMap.get(ch.country) || 0) + 1);
   }
 
-  const countries: TVCategory[] = [
+  const options: TVCategory[] = [
     { id: 'all', label: 'All', count: allChannels.length },
   ];
 
-  // Movies and Sports lead the strip, right after All.
-  const movies = allChannels.filter((ch) => ch.genre === 'movies').length;
-  const sports = allChannels.filter((ch) => ch.genre === 'sports').length;
-  if (movies) countries.push({ id: TV_FILTER_MOVIES, label: 'Movies', count: movies });
-  if (sports) countries.push({ id: TV_FILTER_SPORTS, label: 'Sports', count: sports });
-
-  const groups: TVCategory[] = [];
-  for (const [country, count] of countMap) {
-    const displayName = COUNTRY_DISPLAY_OVERRIDES[country] || country.split(';').join(' · ');
-    groups.push({ id: country, label: displayName, count, kind: isThemeGroup(country) ? 'theme' : 'country' });
+  for (const [theme, count] of themeCounts) {
+    options.push({ id: themeFilterId(theme), label: THEME_LABELS[theme], count, kind: 'theme' });
   }
 
-  return sortTVFilterOptions([...countries, ...groups], 'az');
+  for (const [country, count] of countMap) {
+    const displayName = COUNTRY_DISPLAY_OVERRIDES[country] || country.split(';').join(' · ');
+    options.push({ id: country, label: displayName, count, kind: 'country' });
+  }
+
+  return sortTVFilterOptions(options, 'az');
 }
 
 /**

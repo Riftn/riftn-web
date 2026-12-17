@@ -18,7 +18,8 @@ import { stickerArtRect } from './sticker-geometry';
 import { SHOWCASE_CSS } from './showcase-ui';
 import { playAscension, type AscensionHandle } from './ascension';
 import type { BadgeMotion } from '@/lib/badge-motion';
-import { SYSTEM_LIGHT, useAppTheme } from '@/contexts/ThemeContext';
+import { useAppTheme } from '@/contexts/ThemeContext';
+import { isLightChoice } from '@/lib/theme-light';
 import { badgeAnimationStyle } from '@/lib/badge-animation-style';
 import type { MetalStage } from './metal-stage';
 import type { ThemeStage } from './theme-stage';
@@ -122,7 +123,7 @@ export function ShowcaseShell({
   const { theme, themeChoice } = useAppTheme();
   // Light themes recolour dialogs for a white page; the showcase is a dark
   // stage in every theme, so it opts out (see SHOWCASE_CSS).
-  const keepDark = themeChoice === 'light' || themeChoice === SYSTEM_LIGHT ? true : undefined;
+  const keepDark = isLightChoice(themeChoice) ? true : undefined;
   // An opened badge is the 3D badge dressed for the theme. A promotion keeps
   // its own ceremony: the themed scene, or the sticker's glitter.
   const [look] = useState(() => (intro ? null : badgeLook(theme)));

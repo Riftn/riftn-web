@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/AuthContext';
 import {
-  CLIP_MAX_S, CLIP_MIN_S, liveClipLink, postLiveClip, renderLiveClip, waitForClip, type LiveClip,
+  CLIP_MAX_S, CLIP_MIN_S, CLIP_WAIT_MS, liveClipLink, postLiveClip, renderLiveClip, waitForClip, type LiveClip,
 } from '@/lib/api/live-clips';
 
 interface Props {
@@ -27,6 +27,10 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   /** Told about every state the clip reaches, so a list can refresh. */
   onChange?: (clip: LiveClip) => void;
+  /** Why the first request failed, while there is no clip yet. */
+  startError?: string | null;
+  /** Start the clip over: a fresh grab of the stream. */
+  onRetry?: () => void;
 }
 
 const fmt = (s: number) => {
@@ -63,7 +67,7 @@ export function clampRange(start: number, end: number, lo: number, hi: number, m
   return [roundedStart, roundedEnd];
 }
 
-export function ClipEditorSheet({ clip: initial, open, onOpenChange, onChange }: Props) {
+export function ClipEditorSheet({ clip: initial, open, onOpenChange, onChange, startError, onRetry }: Props) {
   const { t } = useTranslation();
   const { walletAddress } = useAuth();
   const [clip, setClip] = useState<LiveClip | null>(initial);
@@ -71,6 +75,8 @@ export function ClipEditorSheet({ clip: initial, open, onOpenChange, onChange }:
   const [title, setTitle] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Bumped by Retry while the clip is still cutting, to wait for it again.
+  const [attempt, setAttempt] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
   const lastMoved = useRef<'start' | 'end'>('end');
 
@@ -96,7 +102,7 @@ export function ClipEditorSheet({ clip: initial, open, onOpenChange, onChange }:
   useEffect(() => {
     if (!open || !clipId || (status !== 'capturing' && status !== 'rendering')) return;
     const controller = new AbortController();
-    waitForClip(clipId, status, { signal: controller.signal })
+    waitForClip(clipId, status, { signal: controller.signal, timeoutMs: CLIP_WAIT_MS[status] })
       .then((next) => {
         update(next);
         if (next.status === 'draft' && status === 'capturing') {
@@ -108,7 +114,7 @@ export function ClipEditorSheet({ clip: initial, open, onOpenChange, onChange }:
         if (e.name !== 'AbortError') setError(e.message);
       });
     return () => controller.abort();
-  }, [open, clipId, status, update]);
+  }, [open, clipId, status, update, attempt]);
 
   // Loop the preview inside the picked stretch.
   const [start, end] = range;
@@ -181,11 +187,32 @@ export function ClipEditorSheet({ clip: initial, open, onOpenChange, onChange }:
     </div>
   );
 
+  const retry = () => {
+    setError(null);
+    if (clip?.status === 'rendering' || (clip?.status === 'capturing' && !onRetry)) setAttempt((n) => n + 1);
+    else onRetry?.();
+  };
+  const canRetry = !!onRetry || clip?.status === 'rendering' || clip?.status === 'capturing';
+  // Never a spinner with no end: a failed start, a grab or cut that ran out of
+  // time, or a failed grab all land here with a way to try again.
+  const stuck = !clip ? !!startError : (clip.status === 'capturing' || clip.status === 'rendering') && !!error;
+  const failedPanel = (reason?: string | null) => (
+    <div className="flex flex-col items-center gap-3 py-8 text-center">
+      <p className="text-sm font-medium">{t('liveClips.failed', 'This clip could not be made.')}</p>
+      {reason && <p className="text-xs text-muted-foreground">{reason}</p>}
+      {canRetry && (
+        <Button variant="secondary" onClick={retry}>{t('common.retry')}</Button>
+      )}
+    </div>
+  );
+
   let body: React.ReactNode = null;
-  if (!clip) body = waiting(t('liveClips.starting', 'Starting your clip…'));
+  if (stuck) body = failedPanel(clip ? error : startError);
+  else if (!clip) body = waiting(t('liveClips.starting', 'Starting your clip…'));
   else if (clip.status === 'capturing') body = waiting(t('liveClips.capturing', 'Grabbing the last minute of the stream…'));
   else if (clip.status === 'rendering') body = waiting(t('liveClips.rendering', 'Cutting your clip. This takes about half a minute…'));
-  else if (clip.status === 'failed' || clip.status === 'dismissed') {
+  else if (clip.status === 'failed') body = failedPanel(clip.error);
+  else if (clip.status === 'dismissed') {
     body = <p className="py-8 text-center text-sm text-muted-foreground">{clip.error || t('liveClips.failed', 'This clip could not be made.')}</p>;
   } else if (clip.status === 'draft' && clip.sourceUrl) {
     const length = end - start;
@@ -285,7 +312,7 @@ export function ClipEditorSheet({ clip: initial, open, onOpenChange, onChange }:
         </DrawerHeader>
         <div className="max-h-[80vh] overflow-y-auto px-4 pb-6">
           {body}
-          {error && <p className="mt-3 text-center text-sm text-destructive">{error}</p>}
+          {error && !stuck && <p className="mt-3 text-center text-sm text-destructive">{error}</p>}
         </div>
       </DrawerContent>
     </Drawer>
