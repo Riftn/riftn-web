@@ -4,6 +4,7 @@ import { useAssistantPrefs } from '@/hooks/use-assistant-prefs';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useAccountDraftKey, useDraftState } from '@/hooks/use-draft-state';
 import { withWalletHeader } from '@/lib/supabase-wallet-client';
+import { buildAvatarUrl } from "@/lib/media-url";
 import { useVideoDownload } from "@/hooks/use-video-download";
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 /**
@@ -3025,7 +3026,7 @@ function AssistantPageForAccount() {
                             <div className="absolute bottom-12 right-3 flex items-center gap-2">
                               {/* Download button */}
                               <button
-                                onClick={() => { if (message.videoUrl) void downloadVideo({ url: message.videoUrl, title: "dehub-video", username: user?.username }); }}
+                                onClick={() => { if (message.videoUrl) void downloadVideo({ url: message.videoUrl, title: "dehub-video", username: user?.username, avatarUrl: buildAvatarUrl(user?.address || "", user?.avatarImageUrl || user?.avatarUrl, 1024) }); }}
                                 aria-label={t("postOptions.download")}
                                 className="flex items-center justify-center w-10 h-10 rounded-xl text-white transition-all duration-300 hover:scale-110 active:scale-95
                                   bg-gradient-to-br from-white/25 via-white/15 to-white/5

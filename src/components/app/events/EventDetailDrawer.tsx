@@ -237,6 +237,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
 
           <div className="overflow-y-auto">
             {/* Cover */}
+            {event.cover_image_url && (
             <div className="h-48 lg:h-56 bg-gradient-to-br from-white/5 to-white/10 relative">
               {event.cover_image_url ? (
                 <img
@@ -265,8 +266,15 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                 </div>
               )}
             </div>
+            )}
 
             <div className="px-4 py-4 space-y-4">
+              {isPrivate && !event.cover_image_url && (
+                <div className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/[0.06]">
+                  <Lock className="w-3 h-3 text-zinc-400" />
+                  <span className="text-[10px] font-medium text-zinc-400">{t('events.private')}</span>
+                </div>
+              )}
               {/* Date/time + share */}
               <div className="flex items-start gap-3">
                 <div className="bg-white/10 rounded-lg px-3 py-2 text-center shrink-0">

@@ -178,6 +178,7 @@ import { BrowserNotificationsSetting } from '@/components/app/settings/BrowserNo
 import { PostLandingSetting } from '@/components/app/settings/PostLandingSetting';
 import { FeedSeparatorSetting } from '@/components/app/settings/FeedSeparatorSetting';
 import { ShareIconSetting } from '@/components/app/settings/ShareIconSetting';
+import { DoubleTapReactionSetting } from '@/components/app/settings/DoubleTapReactionSetting';
 import { ChatTextSizeSetting } from '@/components/app/settings/ChatTextSizeSetting';
 import { setActivityBarHidden, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
 import { ChatOwnBubbleSetting, MessagesPillsSetting } from '@/components/app/settings/ChatOwnBubbleSetting';
@@ -3073,6 +3074,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
           <FeedSeparatorSetting />
           <FeedPostBgSetting />
           <PostHeartSetting />
+          <DoubleTapReactionSetting />
           <ShareIconSetting />
           <NavBarColourSetting />
           <NavCentreSetting />
