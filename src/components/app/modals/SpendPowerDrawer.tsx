@@ -43,6 +43,7 @@ import X from "@/components/ui/cut-icons/close";
 import Play from "@/components/ui/cut-icons/play";
 
 import { toast } from 'sonner';
+import { superpowerErrorText } from '@/lib/superpower-error-text';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
@@ -73,7 +74,7 @@ interface SpendPowerDrawerProps {
 
 export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps) {
   const { t: _copy } = _useCopy();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { walletAddress } = useAuth();
   const { data: status } = useSuperpowers();
   const { data: ladder } = useSuperpowerLadder();
@@ -248,14 +249,14 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
       {
         onSuccess: booking => {
           if (power.key === 'signal_flare' || power.key === 'harpoon') {
-            const label = power.key === 'harpoon' ? 'Harpoon' : 'Signal Flare';
+            const label = power.label;
             toast.promise(waitForSignalFlareReceipt(booking.id), {
-              loading: _copy("copy.6310c4498df1", { defaultValue: "{{value1}} sent. Counting notifications...", value1: label }),
+              loading: _copy("copy.6310c4498df1", { value1: label }),
               success: recipients =>
                 recipients === null
-                  ? _copy("copy.f56abda33b4f", { defaultValue: "{{value1}} sent. The final count will appear in Past usage.", value1: label })
-                  : _copy("copy.465e9ba799d1", { defaultValue: "{{value1}} notified {{count}} people", value1: label, count: recipients }),
-              error: _copy("copy.f56abda33b4f", { defaultValue: "{{value1}} sent. The final count will appear in Past usage.", value1: label }),
+                  ? _copy("copy.f56abda33b4f", { value1: label })
+                  : t('superpowers.flareNotified', { label, count: recipients }),
+              error: _copy("copy.f56abda33b4f", { value1: label }),
             });
           } else {
             toast.success(
@@ -268,10 +269,18 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
           }
           onOpenChange(false);
         },
-        // The server writes these sentences for a person to read — "Post in
-        // that category first", "That post is over 14 days old". Show them.
+        // Known server sentences are translated; unknown ones fall back to a translated line.
         onError: (error: unknown) =>
-          toast.error(error instanceof Error ? error.message : t('superpowers.boostFailed')),
+          toast.error(
+            superpowerErrorText(
+              error,
+              t,
+              i18n.language,
+              power.key === 'signal_flare' || power.key === 'harpoon'
+                ? 'superpowers.errors.flareFailed'
+                : 'superpowers.boostFailed',
+            ),
+          ),
       },
     );
   };

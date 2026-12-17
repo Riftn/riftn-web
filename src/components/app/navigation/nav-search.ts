@@ -305,6 +305,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
     'delete account', 'deactivate', 'options', 'config', 'setup',
   ],
   Leaderboard: ['ranking', 'rankings', 'rank', 'top', 'top creators', 'top users', 'best', 'points', 'scores', 'high score', 'league'],
+  'My Files': ['files', 'drive', 'storage', 'upload', 'folder', 'folders', 'documents', 'cloud', 'backup', 'share link', 'pdf', 'zip'],
   Bookmarks: ['saved', 'saves', 'bookmark', 'favourites', 'favorites', 'watch later', 'read later', 'saved posts', 'library', 'collection'],
   Command: ['command centre', 'command center', 'dashboard', 'creator studio', 'creator dashboard', 'analytics', 'earnings', 'revenue', 'income', 'payouts', 'insights', 'audience', 'growth', 'views', 'moderation', 'my stats'],
   Wallet: ['balance', 'money', 'funds', 'cash', 'pay', 'payment', 'dhb', 'rift', 'tokens', 'coins', 'crypto', 'usdc', 'eth', 'bnb', 'deposit', 'withdraw', 'send', 'receive', 'transactions', 'top up', 'address', 'swap', 'seed phrase', 'recovery phrase', 'private key'],
@@ -440,7 +441,7 @@ export const NAV_FIND_WORDS: Record<string, string> = {
   Advertising: 'advertising', Premium: 'premium', Pricing: 'pricing', Creators: 'creators',
   'Get the App': 'getTheApp', 'TV App': 'tvApp', Podcasters: 'podcasters', 'Connect AI': 'connectAi', Packs: 'packs', 'Public Chat': 'publicChat',
   Planned: 'planned', 'Live Studio': 'liveStudio', Launchpad: 'launchpad',
-  'NFT Market': 'fractions',
+  'NFT Market': 'fractions', 'My Files': 'myFiles',
 };
 
 /** Commas in every script a translation came back in, plus semicolons. */

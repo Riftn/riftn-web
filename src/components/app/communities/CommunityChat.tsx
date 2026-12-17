@@ -152,6 +152,8 @@ import { SendStatus } from '@/components/app/chat/SendStatus';
 import { profilePath } from '@/lib/profile-path';
 import { typingLine, useAnnounceTyping, useRoomTypers } from '@/lib/community-typing';
 import { BoldText, stripBold } from '@/lib/bold-markup';
+import { chatBubbleVars, useChatBubbleColor } from '@/lib/chat-bubble-color';
+import '@/styles/chat-bubble-look.css';
 
 function ChatAvatar({ src, address, name }: { src?: string | null; address?: string; name: string }) {
   const [failed, setFailed] = useState(false);
@@ -246,6 +248,7 @@ const MAX_READ_SPOT_PAGES = 10;
 
 export function CommunityChat({ communityId, community, membership, isMember, membershipLoading = false, active = true, onJoin, joining, fill = false, onLeave, typingInHeader = false }: CommunityChatProps) {
   const { t: _copy, i18n } = _useCopy();
+  const bubbleColor = useChatBubbleColor(roomChatId(communityId));
   const [newMessage, setNewMessage] = useSurfaceDraft("components/app/communities/CommunityChat.tsx:newMessage", '', communityId);
   const [replyTo, setReplyTo] = useDraftState<CommunityChatMessage | null>(`community:${communityId}:reply`, null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -1181,7 +1184,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
   const originalSignal = 0;
 
   return (
-    <div data-room-chat={fill ? 'pane' : 'tab'} className={fill ? 'flex h-full min-h-0 flex-col' : 'flex flex-col'} style={fill ? undefined : { height: 'calc(100vh - 340px)', minHeight: '300px' }}>
+    <div data-room-chat={fill ? 'pane' : 'tab'} className={fill ? 'flex h-full min-h-0 flex-col' : 'flex flex-col'} style={{ ...(fill ? null : { height: 'calc(100vh - 340px)', minHeight: '300px' }), ...chatBubbleVars(bubbleColor) }}>
       <SharedTranslationContext.Provider value={{ translateSignal, originalSignal, requestTranslate: () => {}, requestOriginal: () => {} }}>
         {/* Search bar */}
         <div data-live-chat-toolbar className="px-1 pb-1 flex items-center justify-end gap-1">
