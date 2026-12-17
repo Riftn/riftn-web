@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeEach } from 'vitest';
 import { isTvBrowserUa, tvGuideHtml, tvScreenDecision } from '../../CLOUDFLARE_WORKER_SEO.js';
-import { channelGenre } from '@/lib/api/live-tv';
+import { channelGenre, channelThemes, isThemeGroup, themeFilterId, themeOfFilter } from '@/lib/api/live-tv';
 import { isTvBrowser, addressFromToken } from '@/lib/tv-browser-pair';
 import { getStarredChannelIds, toggleChannelStar, TV_STARRED_KEY } from '@/lib/tv-starred';
 
@@ -60,6 +60,26 @@ describe('Live TV rows', () => {
     expect(channelGenre('Rai News 24')).toBeNull();
     expect(channelGenre('Canale 21', 'sports')).toBe('sports');
     expect(channelGenre('Sport Movie Night', 'movies')).toBe('movies');
+  });
+
+  it('maps group tags onto single themes, and a channel counts under each', () => {
+    expect(isThemeGroup('Animation;Kids;Religious')).toBe(true);
+    expect(isThemeGroup('News (AR)')).toBe(true);
+    expect(isThemeGroup('Italy')).toBe(false);
+    expect([...channelThemes({ country: 'Animation;Kids;Religious', genre: null })].sort()).toEqual(['kids', 'religious']);
+    expect([...channelThemes({ country: 'Documentaries (EN);Weather', genre: 'movies' })].sort()).toEqual(['education', 'movies', 'news']);
+    expect([...channelThemes({ country: 'Italy', genre: 'sports' })]).toEqual(['sports']);
+    expect([...channelThemes({ country: 'Italy', genre: null })]).toEqual([]);
+  });
+
+  it('keeps the Movies and Sports filter ids and names the rest @theme:', () => {
+    expect(themeFilterId('movies')).toBe('@movies');
+    expect(themeFilterId('sports')).toBe('@sports');
+    expect(themeFilterId('kids')).toBe('@theme:kids');
+    expect(themeOfFilter('@movies')).toBe('movies');
+    expect(themeOfFilter('@theme:news')).toBe('news');
+    expect(themeOfFilter('@theme:nope')).toBeNull();
+    expect(themeOfFilter('Music;Religious')).toBeNull();
   });
 });
 

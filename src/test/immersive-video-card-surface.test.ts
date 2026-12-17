@@ -55,3 +55,13 @@ describe('immersive video card — the wrapper draws no surface of its own', () 
     expect(VIDEO_CARD).toMatch(/data-media-full\s+className=\{`bg-black/);
   });
 });
+
+it('places phone feed video actions below playback with one options menu', () => {
+  const css = readFileSync(resolve(__dirname, '../index.css'), 'utf8');
+  const phone = css.split('/* Phone videos keep')[1].split('/* Suppress theme glass')[0];
+  expect(VIDEO_CARD).toContain('data-feed-video={!postPage && !video.isAudio && !video.isLivePost && !video.isAd');
+  expect(phone).toContain('@media (max-width: 639px)');
+  expect(phone).toMatch(/data-media-full\] \{\s*grid-area: 1/);
+  expect(phone).toMatch(/data-card-head\] \{\s*grid-area: 2/);
+  expect(phone).toMatch(/data-caption-options\] \{\s*display: none/);
+});

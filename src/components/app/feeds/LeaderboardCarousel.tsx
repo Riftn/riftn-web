@@ -14,6 +14,7 @@ import ChevronRight from "@/components/ui/cut-icons/next";
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { isLightChoice } from '@/lib/theme-light';
 import { cn } from '@/lib/utils';
 import { getLeaderboard, type LeaderboardEntry } from '@/lib/api/dehub';
 import { buildAvatarUrl } from '@/lib/media-url';
@@ -47,7 +48,7 @@ const LeaderboardCard = memo(function LeaderboardCard({
 }) {
   const { t } = useTranslation();
   const { theme, themeChoice } = useAppTheme();
-  const isLightTheme = (theme === 'light' || themeChoice === 'system-light');
+  const isLightTheme = isLightChoice(themeChoice);
   const avatarUrl = entry.avatarUrl && entry.account
     ? buildAvatarUrl(entry.account, entry.avatarUrl)
     : null;

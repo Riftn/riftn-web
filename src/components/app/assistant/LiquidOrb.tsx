@@ -11,6 +11,7 @@
 
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { isLightChoice } from '@/lib/theme-light';
 import { cn } from '@/lib/utils';
 import './liquid-orb.css';
 
@@ -43,7 +44,7 @@ const CHROME_THEMES = new Set(['system', 'immersive', 'cosmic', 'light', 'minima
 
 function paletteFor(theme: string, choice: string): { name: string; style: CSSProperties } {
   if (CHROME_THEMES.has(theme) || !(theme in THEME_TINTS || TINT_THEMES.has(theme))) {
-    const onLight = choice === 'system-light' || theme === 'light' || theme === 'minimal';
+    const onLight = isLightChoice(choice) || theme === 'minimal';
     return { name: onLight ? 'chrome-light' : 'chrome', style: {} };
   }
   const [a, b] = THEME_TINTS[theme] ?? ['var(--tint-accent, #a855f7)', '#ffffff'];

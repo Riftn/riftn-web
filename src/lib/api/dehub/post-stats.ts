@@ -289,6 +289,9 @@ export function reportPostDownload(tokenId: string | number | null | undefined):
   }
 }
 
+// Pre-rendered copies must carry the same HD creator ending as device exports.
+const DOWNLOAD_ENDING_VERSION = 2;
+
 export type DownloadCopyReply =
   | { kind: 'ready'; url: string; bytes: number | null }
   | { kind: 'building' }
@@ -309,12 +312,12 @@ export async function requestDownloadCopy(tokenId: string | number, signal?: Abo
   const res = await fetch(`${DEHUB_API_REQUEST_BASE}/api/post-stats/download-copy`, {
     method: 'POST',
     headers,
-    body: JSON.stringify({ tokenId: id }),
+    body: JSON.stringify({ tokenId: id, endingVersion: DOWNLOAD_ENDING_VERSION }),
     signal,
   });
   if (!res.ok) return { kind: 'unavailable' };
-  const body = await res.json().catch(() => null) as { status?: boolean; state?: string; url?: unknown; bytes?: unknown } | null;
-  if (!body || body.status !== true) return { kind: 'unavailable' };
+  const body = await res.json().catch(() => null) as { status?: boolean; endingVersion?: number; state?: string; url?: unknown; bytes?: unknown } | null;
+  if (!body || body.status !== true || body.endingVersion !== DOWNLOAD_ENDING_VERSION) return { kind: 'unavailable' };
   if (body.state === 'ready' && typeof body.url === 'string' && body.url) {
     const bytes = typeof body.bytes === 'number' && Number.isFinite(body.bytes) && body.bytes > 0 ? body.bytes : null;
     return { kind: 'ready', url: body.url, bytes };
