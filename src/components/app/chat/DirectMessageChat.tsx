@@ -138,6 +138,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { toast } from 'sonner';
+import { dmLimitFor, fileTooBigMessage } from '@/lib/chat-file-limits';
 import { downloadMedia, messageImageDownloadName } from '@/lib/download-media';
 import { dhbText } from '@/lib/dhb-toast';
 import {
@@ -3488,7 +3489,11 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
            * any fee already paid included), so nothing goes back in the box
            * and nothing is charged twice.
            */
-          const reason = err instanceof Error && err.message ? err.message : '';
+          const sentFile = mediaFile ?? photoBatch?.files[0];
+          // The server's 413 is English; say it in the reader's language with the cap.
+          const reason = sentFile && (err as { status?: number } | null)?.status === 413
+            ? fileTooBigMessage(dmLimitFor(sentFile))
+            : err instanceof Error && err.message ? err.message : '';
           toast.error(reason || _copy("copy.66b8e077d85f", { defaultValue: "Failed to send message" }), { id: 'dm-send-failed' });
           // The composer already let go of the text; it lives on the bubble now.
           return true;

@@ -1,4 +1,5 @@
 {
+  "chat": {"invalidFile": "Okunamathiselwe kwengxoxo akusekelwe.", "emptyFile": "Leli fayela alinalutho.", "photoUploading": "Kulayishwa isithombe", "fileTooBig": "Leli fayela lingaphezu kwe-{{size}} MB. Khetha elincane."},
   "whySeeing": {"menu": "Kungani ngibona lokhu?", "title": "Kungani ngibona lokhu?", "subtitle": "Izizathu eziyinhloko zokuthi lokhu okuthunyelwe kukuphakelo lwakho.", "reasonBoosted": "Kukhuthaziwe: othile ukhokhele ukuze kuboniswe abantu abaningi.", "reasonFollowing": "Ulandela u-{{name}}.", "reasonFollowedTag": "Ulandela i-{{topic}}.", "reasonTopic": "Kumayelana ne-{{topic}}.", "reasonPopular": "Abantu abaningi bayakuthanda futhi bayaphawula.", "reasonNewCreator": "Kuvela kumdali omusha esisiza abantu ukuthi bamthole.", "reasonRecent": "Kuthunyelwe phakathi nosuku olwedlule.", "reasonDiscover": "Kulapha ukukusiza ukuthola abadali ngaphezu kwalabo obalandelayo.", "tuneTitle": "Lungisa uphakelo lwakho", "more": "Okunye okufana nalokhu", "moreTopicHint": "Landela i-{{topic}} ukuze okuthunyelwe kwayo kufike kuphakelo lwakho Lokulandelayo", "moreCreatorHint": "Landela u-{{name}}", "moreDone": "Kulungile. Uzobona okuthunyelwe okwengeziwe mayelana ne-{{topic}}.", "fewer": "Okuncane okufana nalokhu", "fewerHint": "Fihla lokhu okuthunyelwe futhi ubone okuncane okufana nakho", "mute": "Thulisa i-{{topic}}", "muteHint": "Fihla okuthunyelwe okunalo leli thegi kuziphakelo zakho. Hlehlisa noma nini kumagama Athulisiwe.", "muteDone": "I-{{topic}} ithulisiwe. Okuthunyelwe okunayo kufihliwe kuziphakelo zakho."},
   "audienceWeeks": {"loadFailed": "Ayikwazanga ukulayisha izethameli zakho", "empty": "Azikabikho izibukeli ezingene kulawa maviki.", "soonBody": "Izibukeli ezintsha, ezibuyayo nezijwayelekile kanye nabalandeli zizovela lapha iviki ngeviki.", "soonTitle": "Izethameli ngeviki ziza maduze", "howCounted": "Abasha: babona okuthunyelwe kwakho okokuqala. Ababuyayo: bake bakubona ngaphambili. Abajwayelekile: babuke amaviki ama-3 kwangu-4 edlule. Abalandeli: izibukeli ezikulandelayo. Izibukeli ezingene ngemvume kuphela.", "perWeek": "Izibukeli ngeviki", "followersShare": "{{pct}}% yezibukeli", "followers": "Abalandeli", "regular": "Abajwayelekile", "returning": "Ababuyayo", "new": "Abasha", "last7": "izinsuku ezi-7 ezedlule", "title": "Izethameli ngeviki"},
   "charts": {"noPrevious": "Awukho umlando owanele wokuqhathanisa lolu hlu", "total": "Isamba", "previous": "Isikhathi esedlule", "change": "{{abs}} ({{pct}}%) uma kuqhathaniswa nesikhathi esedlule", "compare": "Qhathanisa nesikhathi esedlule"},
@@ -2375,7 +2376,7 @@
   },
   "features": {
     "videoEditFailed": "Ayikwazanga ukukhipha le vidiyo. Khansela ukugcina okwangempela.",
-    "topBuilders": {"showEveryone_other": "Bonisa bonke abakhi abangu-{{count}}", "showEveryone_one": "Bonisa umakhi o-{{count}}", "replyBreakdown": "{{shipped}} okukhishiwe ({{sp}}) · {{votes}} amavoti ({{vp}}) · {{comments}} amazwana + {{replies}} izimpendulo ({{cp}})", "infoReply": "ngempendulo yakho yokuqala ngemuva komlayezo ngamunye we-Assistant ku-Build yakho (afika ku-{{n}} nge-Build ngayinye)", "commentCap": "Amazwana athola amaphuzu afika ku-{{n}} ngesikhathi ngasinye. Izimpendulo ze-Build zibalwa ngaphezulu, amaphuzu afika ku-{{r}} nge-Build ngayinye.", "you": "Wena", "votes": "Amavoti", "viewProfile": "Buka iphrofayili", "title": "Abakhi abaphezulu", "showMore": "Bonisa abanye abangu-{{n}}", "showLess": "Bonisa okuncane", "shipped": "Ithunyelwe", "pts": "Amaphuzu angu-{{n}}", "pt": "Iphuzu eli-1", "points": "Amaphuzu", "month": "Le nyanga", "join": "Thumela umyalo oqediwayo ukuze ujoyine ibhodi", "infoVote": "ngevoti ngalinye ezicelweni zakho", "infoTitle": "Indlela amaphuzu asebenza ngayo", "infoShipped": "esicelweni ngasinye esiqediwe", "infoLabel": "Indlela amaphuzu asebenza ngayo", "infoComment": "ngamazwana ngalinye esicelweni somunye umuntu", "gap": "Amaphuzu angu-{{n}} ukudlula u-{{name}}", "comments": "Amazwana", "allTime": "Sonke isikhathi"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} kukhishiwe ({{sp}}) · {{votes}} amavoti okweseka ({{vp}}) · {{comments}} amazwana ({{cp}}) · {{replies}} izimpendulo ze-Build ({{rp}})", "showEveryone_other": "Bonisa bonke abakhi abangu-{{count}}", "showEveryone_one": "Bonisa umakhi o-{{count}}", "replyBreakdown": "{{shipped}} okukhishiwe ({{sp}}) · {{votes}} amavoti ({{vp}}) · {{comments}} amazwana + {{replies}} izimpendulo ({{cp}})", "infoReply": "ngempendulo yakho yokuqala ngemuva komlayezo ngamunye we-Assistant ku-Build yakho (afika ku-{{n}} nge-Build ngayinye)", "commentCap": "Amazwana athola amaphuzu afika ku-{{n}} ngesikhathi ngasinye. Izimpendulo ze-Build zibalwa ngaphezulu, amaphuzu afika ku-{{r}} nge-Build ngayinye.", "you": "Wena", "votes": "Amavoti", "viewProfile": "Buka iphrofayili", "title": "Abakhi abaphezulu", "showMore": "Bonisa abanye abangu-{{n}}", "showLess": "Bonisa okuncane", "shipped": "Ithunyelwe", "pts": "Amaphuzu angu-{{n}}", "pt": "Iphuzu eli-1", "points": "Amaphuzu", "month": "Le nyanga", "join": "Thumela umyalo oqediwayo ukuze ujoyine ibhodi", "infoVote": "ngevoti ngalinye ezicelweni zakho", "infoTitle": "Indlela amaphuzu asebenza ngayo", "infoShipped": "esicelweni ngasinye esiqediwe", "infoLabel": "Indlela amaphuzu asebenza ngayo", "infoComment": "ngamazwana ngalinye esicelweni somunye umuntu", "gap": "Amaphuzu angu-{{n}} ukudlula u-{{name}}", "comments": "Amazwana", "allTime": "Sonke isikhathi"},
     "prompts": "Imibuzo",
     "queued": "Ilindile",
     "promptPageTitle": "Yakha",
@@ -3472,6 +3473,7 @@
     "requestSeeIt": "Bheka kuyo kuYakha"
   },
   "comments": {
+    "attachUploadFailed": "Ayikwazanga ukunamathisela lelo fayela. Hlola ukuxhumana kwakho bese uzama futhi.",
     "reportComment": "Bika ukuphawula",
     "reportCommentTitle": "Bika lokhu kuphawula",
     "reportCommentDescription": "Sitshele ukuthi yini engalungile ngalokhu kuphawula futhi abamenenja bethu bazoyibuyekeza.",
@@ -8345,6 +8347,9 @@
     "notEnoughTokensForBounty": "Awekho amathuluzi anele. Udinga amathuluzi angama-{{need}} kodwa unama-{{have}}."
   },
   "events": {
+    "coverUploadFailed": "Asikwazanga ukulayisha isithombe. Zama esinye noma usisuse.",
+    "removeCover": "Susa isithombe",
+    "changeCover": "Shintsha isithombe",
     "seoTitle": "Imicimbi: Imihlangano Nemicimbi Yomphakathi ku-Riftn",
     "seoDescription": "Bhrawuza imicimbi yomphakathi ye-Riftn ezayo, i-RSVP ukuze uhlangane futhi ubungaze imicimbi yakho enkundleni yezenhlalo ehlukanisiwe, ephethwe ngumsebenzisi.",
     "defaultSeoDescription": "Umcimbi womphakathi ku-Riftn.",
@@ -9347,6 +9352,8 @@
     "yourChannelHint": "Namathisela ikheli lakho lesiteshi — isibambo emisebenzini yaso futhi."
   },
   "calls": {
+    "reconnecting": "Ixhuma kabusha...",
+    "ringing": "Iyakhala...",
     "voiceCall": "Ucingo lwezwi lwe-Riftn",
     "videoCall": "Ucingo lwevidiyo lwe-Riftn",
     "incoming": "Ucingo olungenayo",

@@ -1,4 +1,5 @@
 {
+  "chat": {"invalidFile": "Chatvedhæftning understøttes ikke.", "emptyFile": "Filen er tom.", "photoUploading": "Uploader foto", "fileTooBig": "Filen er over {{size}} MB. Vælg en mindre."},
   "whySeeing": {"menu": "Hvorfor ser jeg dette?", "title": "Hvorfor ser jeg dette?", "subtitle": "De vigtigste grunde til, at dette opslag er i dit feed.", "reasonBoosted": "Det er boostet: nogen har betalt for at vise det til flere.", "reasonFollowing": "Du følger {{name}}.", "reasonFollowedTag": "Du følger {{topic}}.", "reasonTopic": "Det handler om {{topic}}.", "reasonPopular": "Mange synes godt om og kommenterer det.", "reasonNewCreator": "Det er fra en nyere skaber, som vi hjælper folk med at opdage.", "reasonRecent": "Det blev slået op inden for det seneste døgn.", "reasonDiscover": "Det er her for at hjælpe dig med at finde skabere ud over dem, du følger.", "tuneTitle": "Tilpas dit feed", "more": "Mere som dette", "moreTopicHint": "Følg {{topic}}, så opslagene når dit Følger-feed", "moreCreatorHint": "Følg {{name}}", "moreDone": "Forstået. Du vil se flere opslag om {{topic}}.", "fewer": "Mindre som dette", "fewerHint": "Skjul dette opslag, og se færre lignende", "mute": "Ignorer {{topic}}", "muteHint": "Skjul opslag med dette tag fra dine feeds. Fortryd når som helst under Ignorerede ord.", "muteDone": "{{topic}} ignoreres. Opslag med det er skjult fra dine feeds."},
   "audienceWeeks": {"loadFailed": "Kunne ikke indlæse dit publikum", "empty": "Ingen seere, der er logget ind, i disse uger endnu.", "soonBody": "Nye, tilbagevendende og faste seere og følgere vises her uge for uge.", "soonTitle": "Publikum pr. uge kommer snart", "howCounted": "Nye: ser dine opslag for første gang. Tilbagevendende: har set dem før. Faste: har set med i 3 af de sidste 4 uger. Følgere: seere, der følger dig. Kun seere, der er logget ind.", "perWeek": "Seere pr. uge", "followersShare": "{{pct}}% af seerne", "followers": "Følgere", "regular": "Faste", "returning": "Tilbagevendende", "new": "Nye", "last7": "sidste 7 dage", "title": "Publikum pr. uge"},
   "charts": {"noPrevious": "Ikke nok historik til at sammenligne dette interval", "total": "I alt", "previous": "Forrige periode", "change": "{{abs}} ({{pct}}%) i forhold til forrige periode", "compare": "Sammenlign med forrige periode"},
@@ -2373,7 +2374,7 @@
   },
   "features": {
     "videoEditFailed": "Denne video kunne ikke eksporteres. Annuller for at beholde originalen.",
-    "topBuilders": {"showEveryone_other": "Vis alle {{count}} byggere", "showEveryone_one": "Vis {{count}} bygger", "replyBreakdown": "{{shipped}} lanceret ({{sp}}) · {{votes}} opstemmer ({{vp}}) · {{comments}} kommentarer + {{replies}} svar ({{cp}})", "infoReply": "for dit første svar efter hver assistentbesked på dit eget Build (op til {{n}} pr. Build)", "commentCap": "Kommentarer giver op til {{n}} point pr. periode. Svar i Build tæller oveni, op til {{r}} point pr. Build.", "you": "Du", "votes": "Stemmer", "viewProfile": "Vis profil", "title": "Topbyggere", "showMore": "Vis {{n}} mere", "showLess": "Vis mindre", "shipped": "Leveret", "pts": "{{n}} point", "pt": "1 point", "points": "Point", "month": "Denne måned", "join": "Slå en prompt op, der bliver gennemført, for at komme på tavlen", "infoVote": "pr. op-stemme på dine ønsker", "infoTitle": "Sådan fungerer point", "infoShipped": "pr. gennemført ønske", "infoLabel": "Sådan fungerer point", "infoComment": "pr. kommentar på en andens ønske", "gap": "{{n}} point for at overhale {{name}}", "comments": "Kommentarer", "allTime": "Hele tiden"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} udgivet ({{sp}}) · {{votes}} op-stemmer ({{vp}}) · {{comments}} kommentarer ({{cp}}) · {{replies}} Build-svar ({{rp}})", "showEveryone_other": "Vis alle {{count}} byggere", "showEveryone_one": "Vis {{count}} bygger", "replyBreakdown": "{{shipped}} lanceret ({{sp}}) · {{votes}} opstemmer ({{vp}}) · {{comments}} kommentarer + {{replies}} svar ({{cp}})", "infoReply": "for dit første svar efter hver assistentbesked på dit eget Build (op til {{n}} pr. Build)", "commentCap": "Kommentarer giver op til {{n}} point pr. periode. Svar i Build tæller oveni, op til {{r}} point pr. Build.", "you": "Du", "votes": "Stemmer", "viewProfile": "Vis profil", "title": "Topbyggere", "showMore": "Vis {{n}} mere", "showLess": "Vis mindre", "shipped": "Leveret", "pts": "{{n}} point", "pt": "1 point", "points": "Point", "month": "Denne måned", "join": "Slå en prompt op, der bliver gennemført, for at komme på tavlen", "infoVote": "pr. op-stemme på dine ønsker", "infoTitle": "Sådan fungerer point", "infoShipped": "pr. gennemført ønske", "infoLabel": "Sådan fungerer point", "infoComment": "pr. kommentar på en andens ønske", "gap": "{{n}} point for at overhale {{name}}", "comments": "Kommentarer", "allTime": "Hele tiden"},
     "prompts": "Prompt",
     "queued": "Afventer",
     "promptPageTitle": "Byg",
@@ -3444,6 +3445,7 @@
     "requestSeeIt": "Se det på Build"
   },
   "comments": {
+    "attachUploadFailed": "Filen kunne ikke vedhæftes. Tjek din forbindelse, og prøv igen.",
     "reportComment": "Indberet kommentar",
     "reportCommentTitle": "Indberet denne kommentar",
     "reportCommentDescription": "Fortæl os, hvad der er galt med denne kommentar, så gennemgår vores moderatorer den.",
@@ -8327,6 +8329,9 @@
     "notEnoughTokensForBounty": "Ikke nok tokens. Behøver {{need}} tokens, men har {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Billedet kunne ikke uploades. Prøv et andet, eller fjern det.",
+    "removeCover": "Fjern billede",
+    "changeCover": "Skift billede",
     "seoTitle": "Events: Meetups & Community Events på Riftn",
     "seoDescription": "Gennemse kommende Riftn-fællesskabsbegivenheder, RSVP til meetups og host dine egne begivenheder på den decentraliserede, brugerejede sociale platform.",
     "defaultSeoDescription": "Fællesskabsbegivenhed på Riftn.",
@@ -9329,6 +9334,8 @@
     "yourChannelHint": "Indsæt din kanaladresse — håndtaget på sine egne værker også."
   },
   "calls": {
+    "reconnecting": "Genopretter forbindelse...",
+    "ringing": "Ringer...",
     "voiceCall": "Riftn-taleopkald",
     "videoCall": "Riftn videoopkald",
     "incoming": "Indgående opkald",

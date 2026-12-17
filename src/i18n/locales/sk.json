@@ -1,4 +1,5 @@
 {
+  "chat": {"invalidFile": "Nepodporovaná príloha chatu.", "emptyFile": "Tento súbor je prázdny.", "photoUploading": "Nahráva sa fotka", "fileTooBig": "Súbor má viac ako {{size}} MB. Vyberte menší."},
   "whySeeing": {"menu": "Prečo to vidím?", "title": "Prečo to vidím?", "subtitle": "Hlavné dôvody, prečo je tento príspevok vo vašom feede.", "reasonBoosted": "Je propagovaný: niekto zaplatil, aby ho videlo viac ľudí.", "reasonFollowing": "Sledujete {{name}}.", "reasonFollowedTag": "Sledujete {{topic}}.", "reasonTopic": "Je o {{topic}}.", "reasonPopular": "Veľa ľudí ho lajkuje a komentuje.", "reasonNewCreator": "Je od novšieho tvorcu, ktorého pomáhame ľuďom objaviť.", "reasonRecent": "Bol uverejnený za posledný deň.", "reasonDiscover": "Je tu, aby vám pomohol nájsť tvorcov aj mimo tých, ktorých sledujete.", "tuneTitle": "Prispôsobte si feed", "more": "Viac takýchto", "moreTopicHint": "Sledujte {{topic}}, aby sa príspevky dostali do feedu Sledované", "moreCreatorHint": "Sledovať {{name}}", "moreDone": "Rozumiem. Uvidíte viac príspevkov o {{topic}}.", "fewer": "Menej takýchto", "fewerHint": "Skryť tento príspevok a zobrazovať menej podobných", "mute": "Stlmiť {{topic}}", "muteHint": "Skryte príspevky s touto značkou vo svojich feedoch. Kedykoľvek to vrátite v Stlmených slovách.", "muteDone": "{{topic}} stlmené. Príspevky s ním sú vo vašich feedoch skryté."},
   "audienceWeeks": {"loadFailed": "Publikum sa nepodarilo načítať", "empty": "V týchto týždňoch zatiaľ nie sú žiadni prihlásení diváci.", "soonBody": "Noví, vracajúci sa a pravidelní diváci a sledovatelia sa tu zobrazia týždeň po týždni.", "soonTitle": "Publikum podľa týždňov už čoskoro", "howCounted": "Noví: vidia vaše príspevky prvýkrát. Vracajúci sa: videli ich už predtým. Pravidelní: pozerali v 3 z posledných 4 týždňov. Sledovatelia: diváci, ktorí vás sledujú. Iba prihlásení diváci.", "perWeek": "Diváci za týždeň", "followersShare": "{{pct}}% divákov", "followers": "Sledovatelia", "regular": "Pravidelní", "returning": "Vracajúci sa", "new": "Noví", "last7": "posledných 7 dní", "title": "Publikum podľa týždňov"},
   "charts": {"noPrevious": "Nedostatok histórie na porovnanie tohto rozsahu", "total": "Spolu", "previous": "Predchádzajúce obdobie", "change": "{{abs}} ({{pct}}%) oproti predchádzajúcemu obdobiu", "compare": "Porovnať s predchádzajúcim obdobím"},
@@ -2429,7 +2430,7 @@
   },
   "features": {
     "videoEditFailed": "Toto video sa nepodarilo exportovať. Zrušením zachováte originál.",
-    "topBuilders": {"showEveryone_other": "Zobraziť všetkých {{count}} tvorcov", "showEveryone_one": "Zobraziť {{count}} tvorcu", "replyBreakdown": "{{shipped}} odoslaných ({{sp}}) · {{votes}} hlasov za ({{vp}}) · {{comments}} komentárov + {{replies}} odpovedí ({{cp}})", "infoReply": "za prvú odpoveď po každej správe asistenta vo vlastnom builde (až do {{n}} na každý build)", "commentCap": "Za komentáre môžete za obdobie získať až {{n}} bodov. Odpovede v builde sa započítavajú navyše, až do {{r}} bodov za každý build.", "you": "Vy", "votes": "Hlasy", "viewProfile": "Zobraziť profil", "title": "Top tvorcovia", "showMore": "Zobraziť ďalších {{n}}", "showLess": "Zobraziť menej", "shipped": "Vydané", "pts": "{{n}} b.", "pt": "1 b.", "points": "Body", "month": "Tento mesiac", "join": "Zverejnite prompt, ktorý sa dodá, a pridajte sa do rebríčka", "infoVote": "za hlas za pri vašich požiadavkách", "infoTitle": "Ako fungujú body", "infoShipped": "za dodanú požiadavku", "infoLabel": "Ako fungujú body", "infoComment": "za komentár k cudzej požiadavke", "gap": "{{n}} b. na predbehnutie {{name}}", "comments": "Komentáre", "allTime": "Celý čas"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} vydané ({{sp}}) · {{votes}} hlasov za ({{vp}}) · {{comments}} komentárov ({{cp}}) · {{replies}} odpovedí v Build ({{rp}})", "showEveryone_other": "Zobraziť všetkých {{count}} tvorcov", "showEveryone_one": "Zobraziť {{count}} tvorcu", "replyBreakdown": "{{shipped}} odoslaných ({{sp}}) · {{votes}} hlasov za ({{vp}}) · {{comments}} komentárov + {{replies}} odpovedí ({{cp}})", "infoReply": "za prvú odpoveď po každej správe asistenta vo vlastnom builde (až do {{n}} na každý build)", "commentCap": "Za komentáre môžete za obdobie získať až {{n}} bodov. Odpovede v builde sa započítavajú navyše, až do {{r}} bodov za každý build.", "you": "Vy", "votes": "Hlasy", "viewProfile": "Zobraziť profil", "title": "Top tvorcovia", "showMore": "Zobraziť ďalších {{n}}", "showLess": "Zobraziť menej", "shipped": "Vydané", "pts": "{{n}} b.", "pt": "1 b.", "points": "Body", "month": "Tento mesiac", "join": "Zverejnite prompt, ktorý sa dodá, a pridajte sa do rebríčka", "infoVote": "za hlas za pri vašich požiadavkách", "infoTitle": "Ako fungujú body", "infoShipped": "za dodanú požiadavku", "infoLabel": "Ako fungujú body", "infoComment": "za komentár k cudzej požiadavke", "gap": "{{n}} b. na predbehnutie {{name}}", "comments": "Komentáre", "allTime": "Celý čas"},
     "prompts": "Výzvy",
     "queued": "Vo fronte",
     "promptPageTitle": "Buduj",
@@ -3547,6 +3548,7 @@
     "requestSeeIt": "Pozri si to na Build"
   },
   "comments": {
+    "attachUploadFailed": "Súbor sa nepodarilo priložiť. Skontroluj pripojenie a skús to znova.",
     "reportComment": "Nahlásiť komentár",
     "reportCommentTitle": "Nahlásiť tento komentár",
     "reportCommentDescription": "Povedzte nám, čo je na tomto komentári zlé, a naši moderátori ho skontrolujú.",
@@ -8423,6 +8425,9 @@
     "notEnoughTokensForBounty": "Nedostatok tokenov. Potrebujete {{need}} tokenov, ale máte {{have}}."
   },
   "events": {
+    "coverUploadFailed": "Obrázok sa nepodarilo nahrať. Skúste iný alebo ho odstráňte.",
+    "removeCover": "Odstrániť obrázok",
+    "changeCover": "Zmeniť obrázok",
     "seoTitle": "Události: Setkania & Komunitné Události na Riftn",
     "seoDescription": "Prehľad nadchádzajúcich komunitných udalostí na Riftn, prihláste sa na setkania a hostujte svoje vlastné udalosti na decentralizovanej, užívateľovlastnej sociálnej platforme.",
     "defaultSeoDescription": "Komunitná udalosť na Riftn.",
@@ -9425,6 +9430,8 @@
     "yourChannelHint": "Prilepte adresu svojho kanála — rukoväť funguje aj sama o sebe."
   },
   "calls": {
+    "reconnecting": "Obnovuje sa spojenie...",
+    "ringing": "Zvoní...",
     "voiceCall": "Hlasový hovor Riftn",
     "videoCall": "Videohovor Riftn",
     "incoming": "Prichádzajúci hovor",
