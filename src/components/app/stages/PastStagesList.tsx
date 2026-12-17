@@ -32,6 +32,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { deleteStageRecordings } from '@/lib/stage-recording-delete';
 import { useAuth } from '@/contexts/AuthContext';
 import { COLOURFUL, useAppTheme } from '@/contexts/ThemeContext';
+import { isLightChoice } from '@/lib/theme-light';
 import { StaticWaveform } from '@/components/app/audio/StaticWaveform';
 import { ProfileHoverCard } from '@/components/app/ProfileHoverCard';
 import { BadgedName } from '@/components/app/BadgedName';
@@ -87,7 +88,7 @@ export function PastStagesList({
   const navigate = useNavigate();
   // Light/minimal are paper themes: white waveform bars would be invisible on
   // them, so ink the bars instead (text/surfaces are handled by class choice).
-  const isPaper = (theme === 'light' || themeChoice === 'system-light') || theme === 'minimal';
+  const isPaper = isLightChoice(themeChoice) || theme === 'minimal';
   const queryClient = useQueryClient();
 
   const [transcriptStage, setTranscriptStage] = useState<AudioSpace | null>(null);

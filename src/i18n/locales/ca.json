@@ -1,4 +1,6 @@
 {
+  "chat": {"invalidFile": "Adjunt de xat no compatible.", "emptyFile": "Aquest fitxer és buit.", "photoUploading": "Pujant la foto", "fileTooBig": "Aquest fitxer supera els {{size}} MB. Tria'n un de més petit."},
+  "freeImages": {"coverNote": "Fotos d'ús lliure del web. Quan el propietari demana un crèdit, s'afegeix al final del teu article.", "coverCredit": "Foto de portada: {{creator}}, {{license}}, via {{source}}"},
   "whySeeing": {"menu": "Per què veig això?", "title": "Per què veig això?", "subtitle": "Els motius principals pels quals aquesta publicació és al teu feed.", "reasonBoosted": "Està promocionada: algú ha pagat per mostrar-la a més gent.", "reasonFollowing": "Segueixes {{name}}.", "reasonFollowedTag": "Segueixes {{topic}}.", "reasonTopic": "Tracta sobre {{topic}}.", "reasonPopular": "Molta gent li dona m'agrada i la comenta.", "reasonNewCreator": "És d'un creador nou que ajudem la gent a descobrir.", "reasonRecent": "Es va publicar durant l'últim dia.", "reasonDiscover": "És aquí per ajudar-te a trobar creadors més enllà dels que segueixes.", "tuneTitle": "Ajusta el teu feed", "more": "Més com aquesta", "moreTopicHint": "Segueix {{topic}} perquè les seves publicacions arribin al teu feed de Seguits", "moreCreatorHint": "Segueix {{name}}", "moreDone": "Entesos. Veuràs més publicacions sobre {{topic}}.", "fewer": "Menys com aquesta", "fewerHint": "Amaga aquesta publicació i mostra'n menys de semblants", "mute": "Silencia {{topic}}", "muteHint": "Amaga dels teus feeds les publicacions amb aquesta etiqueta. Desfés-ho quan vulguis a Paraules silenciades.", "muteDone": "{{topic}} silenciat. Les publicacions que el contenen s'amaguen dels teus feeds."},
   "audienceWeeks": {"loadFailed": "No s'ha pogut carregar la teva audiència", "empty": "Encara no hi ha espectadors amb la sessió iniciada aquestes setmanes.", "soonBody": "Aquí es mostraran setmana a setmana els espectadors nous, recurrents i habituals i els seguidors.", "soonTitle": "L'audiència per setmana arriba aviat", "howCounted": "Nous: veuen les teves publicacions per primera vegada. Recurrents: ja les havien vist. Habituals: han mirat 3 de les últimes 4 setmanes. Seguidors: espectadors que et segueixen. Només espectadors amb la sessió iniciada.", "perWeek": "Espectadors per setmana", "followersShare": "{{pct}}% dels espectadors", "followers": "Seguidors", "regular": "Habituals", "returning": "Recurrents", "new": "Nous", "last7": "últims 7 dies", "title": "Audiència per setmana"},
   "charts": {"noPrevious": "No hi ha prou historial per comparar aquest interval", "total": "Total", "previous": "Període anterior", "change": "{{abs}} ({{pct}}%) respecte al període anterior", "compare": "Compara amb el període anterior"},
@@ -716,6 +718,8 @@
     "heading": "Curts de Riftn"
   },
   "settings": {
+    "doubleTapReactionDesc": "Als telèfons, fes doble toc en una publicació per enviar-la. Mantén premut per triar una altra reacció.",
+    "doubleTapReaction": "Reacció amb doble toc",
     "postLanding": "Després de publicar",
     "postLandingDesc": "Com apareix la teva nova publicació al feed",
     "postLandingGhost": "Espai fantasma",
@@ -2214,7 +2218,7 @@
   },
   "features": {
     "videoEditFailed": "No s'ha pogut exportar aquest vídeo. Cancel·la per conservar l'original.",
-    "topBuilders": {"showEveryone_other": "Mostra tots els {{count}} creadors", "showEveryone_one": "Mostra el creador {{count}}", "replyBreakdown": "{{shipped}} enviats ({{sp}}) · {{votes}} vots a favor ({{vp}}) · {{comments}} comentaris + {{replies}} respostes ({{cp}})", "infoReply": "per a la teva primera resposta després de cada missatge de l'Assistent al teu propi Build (fins a {{n}} per Build)", "commentCap": "Els comentaris sumen fins a {{n}} punts per període. Les respostes a Build compten a part, fins a {{r}} punts per Build.", "you": "Tu", "votes": "Vots", "viewProfile": "Mostra el perfil", "title": "Millors creadors", "showMore": "Mostra'n {{n}} més", "showLess": "Mostra'n menys", "shipped": "Lliurat", "pts": "{{n}} pts", "pt": "1 pt", "points": "Punts", "month": "Aquest mes", "join": "Publica una proposta que s'implementi per entrar a la classificació", "infoVote": "per vot a favor a les teves peticions", "infoTitle": "Com funcionen els punts", "infoShipped": "per petició implementada", "infoLabel": "Com funcionen els punts", "infoComment": "per comentari a la petició d'una altra persona", "gap": "{{n}} pts per superar {{name}}", "comments": "Comentaris", "allTime": "Tota la història"},
+    "topBuilders": {"splitBreakdown": "{{shipped}} publicades ({{sp}}) · {{votes}} vots positius ({{vp}}) · {{comments}} comentaris ({{cp}}) · {{replies}} respostes a Build ({{rp}})", "showEveryone_other": "Mostra tots els {{count}} creadors", "showEveryone_one": "Mostra el creador {{count}}", "replyBreakdown": "{{shipped}} enviats ({{sp}}) · {{votes}} vots a favor ({{vp}}) · {{comments}} comentaris + {{replies}} respostes ({{cp}})", "infoReply": "per a la teva primera resposta després de cada missatge de l'Assistent al teu propi Build (fins a {{n}} per Build)", "commentCap": "Els comentaris sumen fins a {{n}} punts per període. Les respostes a Build compten a part, fins a {{r}} punts per Build.", "you": "Tu", "votes": "Vots", "viewProfile": "Mostra el perfil", "title": "Millors creadors", "showMore": "Mostra'n {{n}} més", "showLess": "Mostra'n menys", "shipped": "Lliurat", "pts": "{{n}} pts", "pt": "1 pt", "points": "Punts", "month": "Aquest mes", "join": "Publica una proposta que s'implementi per entrar a la classificació", "infoVote": "per vot a favor a les teves peticions", "infoTitle": "Com funcionen els punts", "infoShipped": "per petició implementada", "infoLabel": "Com funcionen els punts", "infoComment": "per comentari a la petició d'una altra persona", "gap": "{{n}} pts per superar {{name}}", "comments": "Comentaris", "allTime": "Tota la història"},
     "prompts": "Prompts",
     "queued": "En col·la",
     "promptPageTitle": "Construcció",
@@ -2556,6 +2560,16 @@
   "tv": {
     "filterCountries": "Països",
     "filterThemes": "Temes",
+    "filterMovies": "Pel·lícules",
+    "filterSports": "Esports",
+    "themeBusiness": "Negocis",
+    "themeEntertainment": "Entreteniment",
+    "themeEducation": "Educació",
+    "themeKids": "Infantil",
+    "themeMusic": "Música",
+    "themeNews": "Notícies",
+    "themeReligious": "Religió",
+    "themeOther": "Altres",
     "sortMostChannels": "Més canals",
     "sortAZ": "De la A a la Z",
     "filterCountry": "País",
@@ -3281,6 +3295,7 @@
     "requestSeeIt": "Consulta-ho a Build"
   },
   "comments": {
+    "attachUploadFailed": "No s'ha pogut adjuntar el fitxer. Comprova la connexió i torna-ho a provar.",
     "reportComment": "Denuncia el comentari",
     "reportCommentTitle": "Denuncia aquest comentari",
     "reportCommentDescription": "Explica'ns què passa amb aquest comentari i els nostres moderadors ho revisaran.",
@@ -4366,6 +4381,9 @@
     }
   },
   "superpowers": {
+    "flareNotified_other": "{{label}} ha notificat {{count}} persones",
+    "flareNotified_one": "{{label}} ha notificat {{count}} persona",
+    "errors": {"flareFailed": "No s'ha pogut enviar aquest Signal Flare", "tooManyRunning": "Pots tenir {{max}} impulsos actius o en cua alhora", "matureBlocked": "Les publicacions per a adults no es poden impulsar al feed públic", "ownPostsOnly": "Només pots impulsar les teves pròpies publicacions", "publicOnly": "Només es poden impulsar publicacions públiques", "postUnavailable": "Aquesta publicació no està disponible", "notAvailable": "Aquest superpoder encara no està disponible", "unlocksAt": "{{power}} es desbloqueja a {{tier}}", "needsBadge": "Els SuperPowers necessiten una insígnia de staking. Fes staking de tokens per desbloquejar-los.", "notificationNoSchedule": "Els poders de notificació s'envien immediatament i no es poden programar", "boostsUsedUp": "Has fet servir els {{total}} impulsos d'aquest cicle. Més el {{date}}.", "flaresUsedUp": "Has fet servir els {{total}} Signal Flares d'aquest cicle. Més el {{date}}.", "flareAlreadySent": "Ja has enviat un flare per a aquesta publicació", "flareCooldown": "Pots enviar un Signal Flare cada 24 hores"},
     "title": "Superpoders",
     "intro": "Una insígnia compra més que el dibuix del costat del teu nom. Cada quinze dies concedeix impulsos: cadascun posa una publicació a l'espai de dalt de tot del canal principal. Tretze nivells, tretze poders, un desbloqueig per esglaó.",
     "boost": "Impulsa",
@@ -8116,6 +8134,9 @@
     "screenInAppCta": "Baixa't l'app de Riftn"
   },
   "events": {
+    "coverUploadFailed": "No s'ha pogut pujar la imatge. Prova'n una altra o elimina-la.",
+    "removeCover": "Elimina la imatge",
+    "changeCover": "Canvia la imatge",
     "seoTitle": "Esdeveniments: Trobades i esdeveniments comunitaris a Riftn",
     "seoDescription": "Exploreu els propers esdeveniments comunitaris de Riftn, confirmeu l'assistència a trobades i organitzeu els vostres propis esdeveniments a la plataforma social descentralitzada i de propietat dels usuaris.",
     "defaultSeoDescription": "Esdeveniment comunitari a Riftn.",
@@ -9118,6 +9139,8 @@
     "yourChannelHint": "Enganxa l'adreça del canal, el gestor de les seves pròpies obres també."
   },
   "calls": {
+    "reconnecting": "Reconnectant...",
+    "ringing": "Trucant...",
     "voiceCall": "Trucada de veu Riftn",
     "videoCall": "Videoconferència Riftn",
     "incoming": "Trucada entrant",

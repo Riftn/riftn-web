@@ -39,6 +39,7 @@ import medal10 from '@/assets/medal-10.png';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { isLightChoice } from '@/lib/theme-light';
 import { cn } from '@/lib/utils';
 import { useAuthPrompt, AuthPrompt } from '@/components/app/AuthPrompt';
 import { LeaderboardUserAvatar } from '@/components/app/LeaderboardUserAvatar';
@@ -153,7 +154,7 @@ export default function LeaderboardPage() {
   const queryClient = useQueryClient();
   const { isAuthenticated, walletAddress } = useAuth();
   const { theme, themeChoice } = useAppTheme();
-  const isLightTheme = (theme === 'light' || themeChoice === 'system-light');
+  const isLightTheme = isLightChoice(themeChoice);
   const { isOpen: isAuthOpen, requireAuth, close: closeAuth } = useAuthPrompt();
 
   // Map category to API sort mode
