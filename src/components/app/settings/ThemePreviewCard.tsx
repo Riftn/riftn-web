@@ -63,7 +63,7 @@ export const THEME_SWATCHES: Record<string, Swatch> = {
 
 const COMING_SOON: Swatch = { page: '#0b0b0d', bento: '#18181b', border: 'rgba(255,255,255,0.06)', line: 'rgba(255,255,255,0.35)', faint: 'rgba(255,255,255,0.12)', accent: 'rgba(255,255,255,0.35)' };
 
-function MockPost({ s, media }: { s: Swatch; media?: boolean }) {
+function MockPost({ s, media, edge }: { s: Swatch; media?: boolean; edge?: boolean }) {
   const r = s.square ? 0 : 6;
   const style: CSSProperties = s.flat
     ? { borderBottom: `1px solid ${s.border}`, padding: '6px 2px' }
@@ -77,7 +77,7 @@ function MockPost({ s, media }: { s: Swatch; media?: boolean }) {
           <div style={{ height: 3, width: '38%', marginTop: 3, borderRadius: 2, background: s.faint }} />
         </div>
       </div>
-      {media ? <div style={{ height: 30, marginTop: 6, borderRadius: s.square ? 0 : 4, background: s.faint }} /> : null}
+      {media ? <div style={{ height: 30, marginTop: 6, marginInline: edge ? -9 : 0, borderRadius: edge || s.square ? 0 : 4, background: s.faint }} /> : null}
     </div>
   );
 }
@@ -134,8 +134,8 @@ export function ThemePreviewCard({ value, label, active, available, onSelect }: 
           <div
             style={{
               height: 12,
-              ...(value === 'immersive' ? { width: 52, alignSelf: 'center' as const } : {}),
-              borderRadius: pad,
+              ...(value === 'immersive' ? { marginInline: -7 } : {}),
+              borderRadius: value === 'immersive' ? 0 : pad,
               background: s.flat && value !== 'immersive' ? 'transparent' : s.bento,
               border: `1px solid ${s.border}`,
               display: 'flex',
@@ -148,14 +148,21 @@ export function ThemePreviewCard({ value, label, active, available, onSelect }: 
               <div key={i} style={{ width: 4, height: 4, borderRadius: s.square ? 0 : 999, background: i === 0 ? s.accent : s.faint }} />
             ))}
           </div>
-          <MockPost s={s} media />
+          {value === 'immersive' && (
+            <div className="flex h-[6px] items-center gap-1">
+              {[0, 1, 2, 3].map(i => (
+                <div key={i} style={{ flex: 1, height: i ? 2 : 6, borderRadius: 3, background: i ? s.faint : s.line }} />
+              ))}
+            </div>
+          )}
+          <MockPost s={s} media edge={value === 'immersive'} />
           <MockPost s={s} />
           <div className="flex-1" />
           <div
             style={{
               height: 14,
-              margin: '0 10px',
-              borderRadius: s.square ? 0 : 7,
+              margin: value === 'immersive' ? '0 -7px' : '0 10px',
+              borderRadius: s.square || value === 'immersive' ? 0 : 7,
               background: s.flat ? 'transparent' : s.bento,
               border: `1px solid ${s.border}`,
               display: 'flex',

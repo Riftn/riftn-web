@@ -7812,10 +7812,6 @@ html[data-text-dir="rtl"] [data-explore-list-section] > header [data-explore-lis
   }
   html[data-theme="immersive"] [data-phone-home] > [data-feed-island-surface] { display: none; }
   html[data-theme="immersive"] [data-phone-home] > .absolute { top: 52px; }
-  html[data-theme="immersive"] [data-phone-home] [data-feed-island-menu] {
-    width: min(18rem, 96vw);
-    margin-inline: auto;
-  }
   html[data-theme="immersive"]:has([data-phone-home]) #app-root [data-feed-root] [data-feed-item][data-cinematic-first] {
     padding-top: calc(env(safe-area-inset-top, 0px) + 96px) !important;
   }

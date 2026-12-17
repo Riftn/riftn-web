@@ -10,6 +10,7 @@ import { StageNavChip } from './spaces/StageNavChip';
 import { useStage } from '@/contexts/StageContext';
 import { revealNavChrome, useScrollDirection } from '@/hooks/use-scroll-direction';
 import { useKeyboardOpen } from '@/hooks/use-keyboard-open';
+import { useCinematicPhone } from '@/hooks/use-cinematic-phone';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { isHomePath, isOnLiveFeed } from '@/lib/home-path';
 import { isHomeFeedRoute } from '@/lib/home-routes';
@@ -234,6 +235,8 @@ const barItemId = (item: MobileNavItem) => item.label === 'Compare Riftn'
   : liveNavId(NAV_LABEL_KEYS[item.label] ?? item.label);
 /** The bar's default order. */
 export const DEFAULT_BAR_IDS = BAR_ITEMS.map(barItemId);
+const EXPLORE_ID = liveNavId('nav.explore');
+const PROFILE_ID = liveNavId('nav.profile');
 
 /**
  * Drop everything off the Kids Mode allowlist. Explore stays, as it always
@@ -289,7 +292,17 @@ export function MobileBottomNav() {
     () => applyNavOrder(kidsBar(BAR_ITEMS, kidsLocked), savedBarOrder, barItemId),
     [savedBarOrder, kidsLocked],
   );
-  const barById = useMemo(() => new globalThis.Map(barItems.map(item => [barItemId(item), item])), [barItems]);
+  // Immersive phones: the top bar already carries Search, so the slot Explore
+  // holds shows Profile instead (and Profile leaves the scrolled part). Ids
+  // stay as saved, so the order is the same on every other theme.
+  const cinematicPhone = useCinematicPhone();
+  const profileInExploreSlot = cinematicPhone && barItems.some(item => barItemId(item) === EXPLORE_ID)
+    && barItems.some(item => barItemId(item) === PROFILE_ID);
+  const barById = useMemo(() => {
+    const map = new globalThis.Map(barItems.map(item => [barItemId(item), item]));
+    if (profileInExploreSlot) map.set(EXPLORE_ID, map.get(PROFILE_ID)!);
+    return map;
+  }, [barItems, profileInExploreSlot]);
   const barIds = useMemo(() => barItems.map(barItemId), [barItems]);
   const onBarCommit = useCallback((next: string[]) => saveBarOrder(next), [saveBarOrder]);
   const { order: liveBarOrder, draggingId: barDraggingId, itemProps: barDragProps } = useDragReorder({
@@ -299,7 +312,7 @@ export function MobileBottomNav() {
     axis: 'x',
   });
   const barOrder = useMemo(() => {
-    const out = [...liveBarOrder];
+    const out = profileInExploreSlot ? liveBarOrder.filter(id => id !== PROFILE_ID) : [...liveBarOrder];
     if (scroller) {
       const labels = ['Home', 'Explore', 'Messages', 'Profile'];
       const rank = (id: string) => {
@@ -310,7 +323,7 @@ export function MobileBottomNav() {
     }
     out.splice(Math.min(CREATE_SLOT, out.length), 0, CREATE_ID);
     return out;
-  }, [liveBarOrder, barById, scroller]);
+  }, [liveBarOrder, barById, scroller, profileInExploreSlot]);
 
   const dmUnread = useTotalUnreadCount();
   const publicChatUnread = usePublicChatUnreadCount();
