@@ -1163,7 +1163,8 @@ export default function FeaturesPage() {
   return <BuildBoard />;
 }
 
-const NightOffice = lazy(() => import('./hq/Office'));
+const loadOffice = () => import('./hq/Office');
+const NightOffice = lazy(loadOffice);
 
 function BuildBoard() {
   const receiveDraft = useRef<((value: string) => boolean) | null>(null);
@@ -1439,7 +1440,11 @@ function BuildBoard() {
       <SEOHead title={_copy("copy.5d2d9bc248a3", { defaultValue: "Build Riftn by talking to it | Riftn" })} description={_copy("copy.2c94a53da07c", { defaultValue: "Build Riftn by talking to it. Post ideas and bug reports as prompts, vote on what others asked for, and follow them from Queued to Shipped." })} url="https://riftn.com/build" jsonLd={{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Build Riftn', url: 'https://riftn.com/build', description: _copy("copy.d2c76d7df46f", { defaultValue: "Build Riftn by talking to it. Post ideas and bug reports as prompts and vote on what gets built next." }), isPartOf: { '@type': 'WebSite', name: 'Riftn', url: 'https://riftn.com' } }} />
       <h1 className="sr-only">{_copy("copy.64ce9ca9f7d1", { defaultValue: "Build: shape Riftn by talking to it" })}</h1>
       {(office || searchParams.has('hq')) && (
-        <Suspense fallback={<button type="button" onClick={leaveOffice}>{t('hq.cancel', 'Cancel loading HQ')}</button>}>
+        <Suspense fallback={<div className="fixed inset-0 z-[10000] flex flex-col items-center justify-center gap-6 bg-[#07141e] text-white">
+          <strong className="text-xl tracking-widest">Riftn HQ</strong>
+          <div className="h-7 w-7 rounded-full border-2 border-white/25 border-t-white motion-safe:animate-spin" role="status" aria-label={t('hq.loading','Loading…')} />
+          <button type="button" className="rounded-full border border-white/20 px-4 py-2" onClick={leaveOffice}>{t('hq.cancel', 'Cancel loading HQ')}</button>
+        </div>}>
           <NightOffice lists={[featuresData ? allFeatures : undefined, inProgressFeatures, shippedFeatures]}
             errors={[isError, isErrorInProgress, isShippedLoadError]} close={leaveOffice} embedded={embedded}
             open={id => { setOffice(false); setSearchParams({feature:id}); }}
@@ -1470,7 +1475,7 @@ function BuildBoard() {
               <p className="text-zinc-500 text-sm">{t('features.promptSubtitle', 'Build Riftn by talking to it.')}</p>
             </div>
           </div>
-          <button type="button" className="ml-auto mr-2 shrink-0 rounded-full border border-white/20 px-3 py-2 text-sm text-white" onClick={() => setOffice(true)}>
+          <button type="button" className="ml-auto mr-2 shrink-0 rounded-full border border-white/20 px-3 py-2 text-sm text-white" onPointerEnter={() => void loadOffice().catch(() => {})} onFocus={() => void loadOffice().catch(() => {})} onClick={() => setOffice(true)}>
             {t('hq.enter', 'Enter HQ')}
           </button>
           <Button
